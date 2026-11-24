@@ -262,6 +262,7 @@ public class WorkoutSession {
             WorkoutBlockLog block = addBlock(ids.get(), planned.getKind(), first.distanceM(),
                     first.durationS(), first.target(), rest.recoveryS(), planned.getStation(), true);
             block.recoverBy(rest.recoveryM(), rest.recoveryMode());
+            block.name(planned.getCatalogId());
             for (TrainingPlanBlock.SetPlan set : sets) {
                 block.addRep(ids.get(), set);
             }

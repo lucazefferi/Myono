@@ -49,7 +49,8 @@ class TheWorkoutCataloguePageIsCurrentTest {
             SkillLevel.INTERMEDIATE, "Intermedio", SkillLevel.ADVANCED, "Avanzato");
     private static final Map<CatalogWorkout.Format, String> FORMATS = Map.of(
             CatalogWorkout.Format.SIMULATION, "simulazione", CatalogWorkout.Format.ROUNDS, "a giri",
-            CatalogWorkout.Format.INTERVALS, "ripetute", CatalogWorkout.Format.CONTINUOUS, "continuo");
+            CatalogWorkout.Format.INTERVALS, "ripetute", CatalogWorkout.Format.CONTINUOUS, "continuo",
+            CatalogWorkout.Format.AMRAP, "AMRAP", CatalogWorkout.Format.EMOM, "EMOM");
     private static final Map<CatalogWorkout.Stimulus, String> STIMULI = Map.of(
             CatalogWorkout.Stimulus.RACE_PACE, "ritmo gara", CatalogWorkout.Stimulus.THRESHOLD, "soglia",
             CatalogWorkout.Stimulus.AEROBIC, "aerobico", CatalogWorkout.Stimulus.STRENGTH_ENDURANCE, "forza resistente");
@@ -88,20 +89,28 @@ class TheWorkoutCataloguePageIsCurrentTest {
     private static String page() {
         StringBuilder page = new StringBuilder();
         page.append("# Il catalogo degli allenamenti\n\n");
-        page.append("Gli allenamenti di Hyrox (poi CrossFit e OCR), ognuno in tre versioni, una per livello. Oggi ne vengono i due\n");
-        page.append("modelli di Hyrox di «Nuovo circuito»; il piano che sceglie da qui le sue sedute è ancora da fare\n");
+        page.append("Gli allenamenti di Hyrox e di CrossFit (poi OCR), ognuno in tre versioni, una per livello. Oggi ne vengono i\n");
+        page.append("modelli di Hyrox e di CrossFit di «Nuovo circuito»; il piano che sceglie da qui le sue sedute è ancora da fare\n");
         page.append("(`docs/lavoro/DA-FARE.md` §104). **Questa pagina è scritta dal file**\n");
         page.append("`src/main/resources/catalogo/allenamenti.json` (`TheWorkoutCataloguePageIsCurrentTest`): non si corregge\n");
         page.append("qui. Si corregge il file, la prova lascia la pagina giusta in `target/catalogo-allenamenti.txt`, e si copia.\n\n");
         page.append("**Le regole di allenamento le decide Davide.** Gli allenamenti sono stati scritti su delega, dai\n");
-        page.append("formati della gara e dalla letteratura, e Davide li ha approvati il 24/11 («Il catalogo di allenamenti\n");
-        page.append("va bene»). Per ognuno si può sempre dire «cambia questi numeri», «toglilo», o darne uno nuovo.\n\n");
+        page.append("formati della gara, dagli allenamenti di riferimento del CrossFit e dalla letteratura. Quelli di Hyrox del\n");
+        page.append("lotto 1 Davide li ha approvati il 24/11 («Il catalogo di allenamenti va bene»); **quelli di CrossFit e i tre\n");
+        page.append("di Hyrox a tempo (AMRAP, EMOM) sono del lotto 2 e aspettano la sua rilettura**, carichi compresi. Per\n");
+        page.append("ognuno si può sempre dire «cambia questi numeri», «toglilo», o darne uno nuovo.\n\n");
         page.append("**Come si legge.** La corsa ha il passo dell'atleta: *lenta*, *al passo di gara* (dal tempo di Hyrox\n");
         page.append("dichiarato, o dal chilometro secco), *alla soglia*, *al passo delle ripetute*. Una stazione ha lo sforzo: per\n");
         page.append("quelle con un peso *leggero*, *peso gara*, *pesante*; per gli ergometri e i burpee *facile*,\n");
         page.append("*ritmo gara*, *forte*. **Il peso di gara l'atleta lo legge in chili**, quelli della categoria Open\n");
         page.append("per il suo sesso (la tabella qui sotto; «25 × 6 kg» sono 25 wall ball con la palla da 6); chi il sesso\n");
         page.append("non l'ha detto legge «peso gara». *Leggero* e *pesante* restano parole: di quanto non c'è una regola.\n");
+        page.append("**Nel CrossFit i chili li dice il file**, per le donne e per gli uomini («29/43 kg»): l'atleta legge i\n");
+        page.append("suoi. Un movimento a corpo libero si conta e basta («10 rip.»). Chi non ha ancora un movimento trova nella sua\n");
+        page.append("versione quello più facile (il rematore inverso al posto delle trazioni). Il livello di CrossFit è quello\n");
+        page.append("detto in «Cosa alleni»; chi non l'ha detto prende la versione del principiante.\n");
+        page.append("**AMRAP** è «più giri possibile» nel tempo dato; **EMOM** è un compito all'inizio di ogni finestra di tempo\n");
+        page.append("(«ogni 1:00»), e il recupero è quello che resta della finestra.\n");
         page.append("La durata è una stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto ")
                 .append(BlockFields.clock(PlanWriter.HYROX_ADVANCED_UNDER_S)).append(" avanzato, sotto ")
                 .append(BlockFields.clock(PlanWriter.HYROX_INTERMEDIATE_UNDER_S)).append("\nintermedio (")
@@ -154,10 +163,20 @@ class TheWorkoutCataloguePageIsCurrentTest {
         return page.toString();
     }
 
-    /** «Lavoro, 4 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Wall ball (25 × peso gara)». */
+    /**
+     * «Lavoro, 4 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Wall ball (25 × peso gara)»; un lavoro a
+     * tempo dice il suo: «più giri possibile in 12:00», «ogni 1:00 per 10:00».
+     */
     private static String line(Part part) {
         String steps = part.steps().stream().map(TheWorkoutCataloguePageIsCurrentTest::step)
                 .collect(Collectors.joining(" → "));
+        if (part.amrapS() != null) {
+            return KINDS.get(part.kind()) + ", più giri possibile in " + BlockFields.clock(part.amrapS()) + ": " + steps;
+        }
+        if (part.everyS() != null) {
+            return KINDS.get(part.kind()) + ", ogni " + BlockFields.clock(part.everyS()) + " per "
+                    + BlockFields.clock(part.everyS() * part.rounds() * part.steps().size()) + ": " + steps;
+        }
         if (part.rounds() == 1) {
             return KINDS.get(part.kind()) + ": " + steps;
         }

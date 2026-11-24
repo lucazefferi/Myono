@@ -32,7 +32,8 @@ import app.myono.model.TrainingPlanBlock.Kind;
  */
 public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
         Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
-        List<WorkoutBlockRepView> reps, app.myono.model.TrainingPlanBlock.Recovery recovery, Integer recoveryM) {
+        List<WorkoutBlockRepView> reps, app.myono.model.TrainingPlanBlock.Recovery recovery, Integer recoveryM,
+        String catalogId) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public WorkoutBlockLogView {
         reps = reps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(reps));
@@ -42,7 +43,16 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
     public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
             Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
             List<WorkoutBlockRepView> reps) {
-        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, null, null);
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, null, null,
+                null);
+    }
+
+    /** Senza l'esercizio del catalogo (V251): un blocco che non ne nomina, e quelli di prima. */
+    public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
+            Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
+            List<WorkoutBlockRepView> reps, app.myono.model.TrainingPlanBlock.Recovery recovery, Integer recoveryM) {
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, recovery,
+                recoveryM, null);
     }
 
     /** Con il modo ma senza i metri del recupero (V179): un recupero a tempo. */
@@ -50,7 +60,7 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
             Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
             List<WorkoutBlockRepView> reps, app.myono.model.TrainingPlanBlock.Recovery recovery) {
         this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, recovery,
-                null);
+                null, null);
     }
 
     /** Una casella della riga: cosa misura, e se si scrive o si calcola. */

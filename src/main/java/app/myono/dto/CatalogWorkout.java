@@ -46,8 +46,12 @@ public record CatalogWorkout(String id, String nameIt, String nameEn, List<Sport
         ROUNDS,
         /** Ripetute di una cosa sola, con il recupero fra l'una e l'altra. */
         INTERVALS,
-        /** Un lavoro continuo, senza giri: un lungo con le stazioni in fondo. */
-        CONTINUOUS
+        /** Un lavoro continuo, senza giri: un lungo con le stazioni in fondo, un «21-15-9», una lista da finire. */
+        CONTINUOUS,
+        /** Più giri possibile in un tempo dato ({@link Part#amrapS}). */
+        AMRAP,
+        /** Un compito all'inizio di ogni finestra di tempo ({@link Part#everyS}): «ogni minuto, per dieci minuti». */
+        EMOM
     }
 
     /** Cosa allena. */
@@ -100,20 +104,33 @@ public record CatalogWorkout(String id, String nameIt, String nameEn, List<Sport
      * Una parte: il riscaldamento, un lavoro, il defaticamento. Un lavoro con piu' di un giro ripete i suoi passi, con il
      * recupero fra un giro e l'altro.
      *
+     * <p>Dal lotto 2 (24/11) un lavoro puo' essere a tempo in due modi, mai insieme: {@code amrapS}, i secondi in cui si
+     * ripetono i passi piu' volte possibile, senza giri contati; {@code everyS}, la finestra all'inizio della quale si fa
+     * ogni passo - sessanta secondi e' «ogni minuto» - per tanti giri quanti ne dice {@code rounds}.
+     *
      * @param rounds quanti giri; nel file si puo' non scrivere, e vale uno
      * @param restS  il recupero fra un giro e l'altro, in secondi, o null
+     * @param amrapS i secondi di un «piu' giri possibile», o null
+     * @param everyS i secondi della finestra di ogni passo, o null
      */
-    public record Part(TrainingPlanBlock.Kind kind, Integer rounds, Integer restS, List<Step> steps) {
+    public record Part(TrainingPlanBlock.Kind kind, Integer rounds, Integer restS, Integer amrapS, Integer everyS,
+            List<Step> steps) {
 
         public Part {
             rounds = rounds == null ? Integer.valueOf(1) : rounds;
             steps = steps == null ? List.of() : List.copyOf(steps);
         }
+
+        /** Una parte che non e' a tempo: il riscaldamento, i giri, le ripetute. */
+        public Part(TrainingPlanBlock.Kind kind, Integer rounds, Integer restS, List<Step> steps) {
+            this(kind, rounds, restS, null, null, steps);
+        }
     }
 
     /**
      * Un passo: un tratto di corsa ({@code run}, i metri, con il suo {@code pace}) oppure un esercizio del catalogo
-     * ({@code exercise}, con una misura sola fra metri, secondi e ripetizioni, e il suo {@code effort}). Mai tutti e due.
+     * ({@code exercise}, con una misura sola fra metri, secondi e ripetizioni, e quanto forte: il suo {@code effort} a
+     * parole, oppure i chili, {@code kg}). Mai tutti e due.
      *
      * @param run      i metri di corsa, o null
      * @param pace     il passo della corsa
@@ -121,10 +138,21 @@ public record CatalogWorkout(String id, String nameIt, String nameEn, List<Sport
      * @param metres   i metri dell'esercizio (la slitta, il vogatore)
      * @param seconds  i secondi dell'esercizio
      * @param reps     le ripetizioni dell'esercizio (i wall ball)
-     * @param effort   quanto forte
+     * @param effort   quanto forte, a parole; null con i chili, e per un movimento a corpo libero che si conta e basta
+     * @param kg       i chili del carico, per le donne e per gli uomini, in quest'ordine: due numeri, o null
      */
     public record Step(Integer run, Pace pace, String exercise, Integer metres, Integer seconds, Integer reps,
-            Effort effort) {
+            Effort effort, List<java.math.BigDecimal> kg) {
+
+        public Step {
+            kg = kg == null ? null : List.copyOf(kg);
+        }
+
+        /** Un passo senza i chili: la corsa, una stazione di Hyrox, un movimento a corpo libero. */
+        public Step(Integer run, Pace pace, String exercise, Integer metres, Integer seconds, Integer reps,
+                Effort effort) {
+            this(run, pace, exercise, metres, seconds, reps, effort, null);
+        }
 
         /** Se e' un tratto di corsa. */
         public boolean isRun() {

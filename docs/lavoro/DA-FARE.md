@@ -4765,7 +4765,7 @@ passare. Luca, 23/11: *«Sì, in lista»*.
 **Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
 nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
-## 104. Il catalogo degli allenamenti di Hyrox, CrossFit e OCR — *lotto 1 fatto il 24/11; lotti 2, 3 e 4 da fare*
+## 104. Il catalogo degli allenamenti di Hyrox, CrossFit e OCR — *lotti 1 e 2 fatti il 24/11; lotti 3 e 4 da fare*
 
 Davide, 24/11: *«Abilitare Myono a generare schede per CrossFit, Hyrox e OCR [...] un database di schede sensate da cui
 attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regole sono in DECISIONI 2026-11-24 (2).
@@ -4776,9 +4776,10 @@ attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regol
    `docs/prodotto/CATALOGO-ALLENAMENTI.md`, scritta dal file. Lo stesso giorno, su richiesta di Davide: il titolo di un
    blocco è l'esercizio («Corsa», «Wall balls») con la misura sotto, e il peso di gara è in chili per il sesso dell'atleta
    («25 × 6 kg»).
-2. **Da fare: il CrossFit.** Un blocco oggi nomina una stazione di Hyrox o niente: per un WOD deve poter nominare un esercizio
-   del catalogo (una colonna e una migrazione, la pagina della scheda, il tracker), con le ripetizioni e il carico. Poi gli
-   allenamenti (AMRAP, EMOM, a tempo, intervalli), con i sostituti dei movimenti difficili per livello.
+2. **Fatto il 24/11: il CrossFit** (DECISIONI 2026-11-24 (4)). Un blocco di CrossFit nomina un esercizio del catalogo
+   (V251: il campo «Esercizio», il titolo della carta nella scheda e nel tracker), il catalogo sa dire AMRAP ed EMOM e i
+   chili per donne e uomini, e ci sono sedici allenamenti di CrossFit e tre di Hyrox a tempo, con tre modelli di CrossFit
+   in «Nuovo circuito». Scritto con i soli id di oggi del catalogo degli esercizi, che il catalogo nuovo tiene tutti.
 3. **Da fare: l'OCR.** Presa, trasporti, corsa su terreno vario: con il blocco del lotto 2.
 4. **Da fare: il piano sceglie dal catalogo.** Al posto della riga generica («Circuito», «Corsa sotto fatica», «WOD»), una
    seduta del piano è un allenamento del catalogo scelto da Java - il ruolo del giorno, la fase, il livello, il luogo, mai lo
@@ -4787,10 +4788,13 @@ attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regol
    di corsa (oggi dal ripiego di 5:00, anche più lente del passo di gara), e se i chilometri di una scheda devono contare
    i metri delle stazioni.
 
-**Approvato da Davide il 24/11** (*«Il catalogo di allenamenti va bene»*). **Aspetta Davide:** i chili di gara della
-tabella (categoria Open; la Pro non c'è, e «leggero» e «pesante» restano parole finché non dice di quanto). *Se non si
-fanno i lotti 2-4:* per CrossFit e OCR resta la riga generica, e sedici dei diciotto allenamenti di Hyrox
-restano dove l'atleta non li vede.
+**Approvato da Davide il 24/11** il lotto 1 (*«Il catalogo di allenamenti va bene»*). **Aspetta Davide:** i chili di gara
+della tabella (categoria Open; la Pro non c'è, e «leggero» e «pesante» restano parole finché non dice di quanto), e **la
+rilettura degli allenamenti di CrossFit**, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`). **Aspetta Luca e
+Davide:** se un blocco di Hyrox deve poter nominare un esercizio che non è una stazione (l'Hyrox «senza slitta»). **Dopo il
+catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. *Se non si fanno i lotti 3-4:* per
+l'OCR resta la riga generica, e gli allenamenti che non sono un modello di «Nuovo circuito» restano dove l'atleta non li
+vede.
 
 ## 105. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, fatto il 24/11 tranne il fusibile*
 
@@ -4923,7 +4927,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
-| **§104** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatto il lotto 1 (24/11): il file, diciotto allenamenti di Hyrox in tre versioni, i due modelli di «Nuovo circuito» dal catalogo, la pagina per Davide. Restano il CrossFit (un blocco che nomina un esercizio), l'OCR, e il piano che sceglie dal catalogo | Davide: i chili di gara (Open), e di quanto sono «leggero» e «pesante» | lotto 1 fatto e approvato (24/11), 2-4 in lista |
+| **§104** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatti i lotti 1 e 2 (24/11): il file, ventuno allenamenti di Hyrox e sedici di CrossFit in tre versioni, il blocco che nomina un esercizio (V251), i modelli di «Nuovo circuito» dal catalogo, la pagina per Davide. Restano l'OCR e il piano che sceglie dal catalogo | Davide: i chili di gara (Open), «leggero» e «pesante», e la rilettura del CrossFit; Luca e Davide: l'Hyrox con esercizi che non sono stazioni | lotti 1-2 fatti (il 2 da rileggere), 3-4 in lista |
 | **§105** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11); fatti i punti 1-9 (24/11), resta il 10 (il fusibile) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |

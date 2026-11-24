@@ -7291,7 +7291,15 @@ window.myonoDito = (function () {
     return !!(time && time.checked);
   }
 
-  // Il sommario di una carta: il nome - la stazione, «Corsa» per un lavoro di Hyrox, «Ripetute» per un lavoro ripetuto,
+  // L'esercizio del catalogo che un blocco nomina (V251), o vuoto. Il campo c'e' in ogni carta, e il foglio di stile lo
+  // mostra solo per CrossFit: si guarda la sua regola e non se si vede, perche' in una carta chiusa non si vede niente.
+  function exerciseNamedIn(card) {
+    var exercise = card.querySelector('[data-block-field="exercise"]');
+    if (!exercise || window.getComputedStyle(exercise.parentElement).display === 'none') return '';
+    return exercise.value.trim();
+  }
+
+  // Il sommario di una carta: il nome - l'esercizio che nomina, la stazione, «Corsa» per un lavoro di Hyrox, «Ripetute» per un lavoro ripetuto,
   // altrimenti il tipo: la regola di BlockFields.titleKey, la stessa del server - e sotto la misura con il passo,
   // «6 × 1000 m · 4:30/km», «4 sessioni» quando le serie non sono uguali, o «da scrivere».
   function summarise(row) {
@@ -7308,10 +7316,12 @@ window.myonoDito = (function () {
     }) : [];
     var many = sets.length > 1;
     var station = row.querySelector('[data-block-field="station"]');
+    var named = exerciseNamedIn(row);
     // Il nome e' quello dell'esercizio (24/11): data-run-label c'e' solo per Hyrox.
     if (name && kind) {
       var run = name.getAttribute('data-run-label');
-      name.textContent = station && station.value ? station.options[station.selectedIndex].text
+      name.textContent = named ? named
+          : station && station.value ? station.options[station.selectedIndex].text
           : run && kind.value === 'WORK' ? run
           : kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
           : kind.options[kind.selectedIndex].text;
@@ -7387,12 +7397,21 @@ window.myonoDito = (function () {
 
   // Il titolo della carta di una scheda salvata: la riga di testo sopra alla tendina (data-block-title, app.css) dice la
   // voce scelta. Anche al ritorno sulla pagina: il browser rimette nella tendina il valore lasciato, non nel testo.
+  // Un blocco di CrossFit che nomina un esercizio (V251) lo dice al posto del tipo: il campo «Esercizio» della sua carta,
+  // quando si vede e non e' vuoto.
   function titleOf(select) {
     var text = select.parentElement.querySelector('[data-block-title]');
-    if (text && select.selectedIndex >= 0) text.textContent = select.options[select.selectedIndex].text;
+    var card = select.closest('.plan-block-item');
+    var named = card ? exerciseNamedIn(card) : '';
+    if (text && select.selectedIndex >= 0) text.textContent = named || select.options[select.selectedIndex].text;
   }
   document.addEventListener('change', function (event) {
     if (event.target.matches && event.target.matches('select.plan-block-kind-name')) titleOf(event.target);
+  });
+  document.addEventListener('input', function (event) {
+    if (!event.target.matches || !event.target.matches('.plan-block-item [data-block-field="exercise"]')) return;
+    var title = event.target.closest('.plan-block-item').querySelector('select.plan-block-kind-name');
+    if (title) titleOf(title);
   });
   window.addEventListener('pageshow', function () {
     document.querySelectorAll('select.plan-block-kind-name').forEach(titleOf);

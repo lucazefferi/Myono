@@ -443,6 +443,77 @@ class AScheduleOfEverySportTest {
         assertThat(TemplatePages.element(running, "id=\"blocco-1\"")).containsOnlyOnce("name=\"blocks[1].kind\"");
     }
 
+    /**
+     * Un blocco di CrossFit nomina un esercizio del catalogo (V251, DA-FARE §104 lotto 2): il campo «Esercizio» della
+     * carta lo porta col suo nome, i suggerimenti sono l'elenco del catalogo una volta per pagina, e il titolo della carta
+     * e la riga di «Riordina» dicono il movimento. Un blocco che non ne nomina resta com'era, e così gli altri sport,
+     * dove il campo c'è ma non si vede (il foglio di stile) e l'elenco non si scarica nemmeno.
+     */
+    @Test
+    @DisplayName("sulla scheda di CrossFit un blocco ha il campo «Esercizio», e il suo titolo è il movimento")
+    void aCrossfitBlockNamesItsExercise() {
+        UUID thruster = UUID.randomUUID();
+        TrainingPlanView wod = new TrainingPlanView(UUID.randomUUID(), "21-15-9", null, List.of(), 0, SportType.CROSSFIT,
+                List.of(new app.myono.dto.PlanBlockView(thruster, Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.DISTANCE,
+                                null, List.of(new app.myono.dto.PlanBlockView.SetView(null, null, "21 × 43 kg", null)),
+                                app.myono.model.TrainingPlanBlock.Measure.TIME, "own_thruster", "Barbell thruster"),
+                        app.myono.dto.UniformBlocks.view(UUID.randomUUID(), Kind.COOLDOWN, 1, null, 300, "facile", null,
+                                null)));
+        GymPages.Server server = new GymPages.Server();
+        org.mockito.Mockito.when(server.templates.exerciseName(org.mockito.ArgumentMatchers.eq("own_thruster"),
+                org.mockito.ArgumentMatchers.any())).thenReturn("Thruster con bilanciere");
+        String page = blocksPage(server, wod, Map.of());
+
+        String named = TemplatePages.element(page, "id=\"blocco-0\"");
+        assertThat(TemplatePages.element(named, "data-block-field=\"exercise\""))
+                .contains("name=\"blocks[0].exercise\"").contains("value=\"Thruster con bilanciere\"")
+                .contains("list=\"exercise-names\"");
+        assertThat(named).contains(">Esercizio<");
+        assertThat(TemplatePages.element(named, "class=\"plan-line-name plan-block-title\""))
+                .as("il titolo dice il movimento; la tendina sotto resta quella del tipo")
+                .containsPattern("data-block-title[^>]*>Thruster con bilanciere<").contains("name=\"blocks[0].kind\"");
+        String plain = TemplatePages.element(page, "id=\"blocco-1\"");
+        assertThat(TemplatePages.element(plain, "class=\"plan-line-name plan-block-title\""))
+                .as("un blocco che non nomina niente dice il tipo").containsPattern("data-block-title[^>]*>Defaticamento<");
+        assertThat(plain).containsOnlyOnce("name=\"blocks[1].exercise\"");
+        String names = TemplatePages.element(page, "id=\"exercise-names\"");
+        assertThat(names).as("i suggerimenti: i nomi del catalogo, nella lingua della pagina")
+                .contains("value=\"Thruster con bilanciere\"").contains("value=\"Trazioni alla sbarra\"");
+        assertThat(page).containsOnlyOnce("id=\"exercise-names\"");
+
+        assertThat(TemplatePages.main("plan/blocks", server.openBlocks(wod, Map.of(), "1")))
+                .as("«Riordina» chiama il blocco col suo movimento").contains(">Thruster con bilanciere<");
+
+        // Un nome che il catalogo non ha: la frase dice il blocco e quello che c'era scritto, senza una «sessione».
+        Map<String, Object> flash = new HashMap<>();
+        flash.put("builderError", "plan.blocks.error.exercise");
+        flash.put("builderErrorWhere", new app.myono.dto.BlockFields.Where(1, 0, "Thruster volante"));
+        assertThat(blocksPage(server, wod, flash)).contains("Quell&#39;esercizio non è nell&#39;elenco")
+                .contains("Blocco 1: c&#39;è scritto «Thruster volante».").doesNotContain("sessione 0");
+
+        String running = blocksPage(new GymPages.Server(), intervals(), Map.of());
+        assertThat(running).as("una corsa non scarica l'elenco degli esercizi").doesNotContain("id=\"exercise-names\"");
+
+        // Nella creazione, da un modello del catalogo: il sommario della carta dice il movimento, sotto il carico.
+        PlanBlocksForm circuit = new PlanBlocksForm();
+        circuit.setName("21-15-9");
+        circuit.setSport("CROSSFIT");
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WORK, 1, null, null, "21 × 43 kg", null, null)
+                .naming("Thruster con bilanciere"));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WORK, 1, null, 720, "più giri possibile", null, null));
+        org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Template.CROSSFIT_FOR_TIME),
+                org.mockito.ArgumentMatchers.any())).thenReturn(circuit);
+        Map<String, Object> chosen = new HashMap<>();
+        assertThat(server.newPlan("CROSSFIT", "crossfit_for_time", chosen)).isEqualTo("plan/new");
+        String wizard = TemplatePages.main("plan/new", chosen);
+        assertThat(texts(wizard, "data-block-summary-name")).containsExactly("Thruster con bilanciere", "Lavoro", "Lavoro");
+        assertThat(texts(wizard, "data-block-summary-what")).startsWith("21 × 43 kg", "12:00 · più giri possibile");
+        assertThat(wizard).containsOnlyOnce("id=\"exercise-names\"");
+        assertThat(TemplatePages.element(wizard, "data-block-field=\"exercise\""))
+                .contains("name=\"blocks[0].exercise\"").contains("value=\"Thruster con bilanciere\"");
+    }
+
     /** Il testo di ogni elemento della pagina che porta {@code attribute}, nell'ordine. */
     private static java.util.List<String> texts(String page, String attribute) {
         java.util.List<String> texts = new java.util.ArrayList<>();

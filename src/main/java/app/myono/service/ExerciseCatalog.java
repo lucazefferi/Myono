@@ -206,6 +206,16 @@ public final class ExerciseCatalog {
     }
 
     /**
+     * Il nome dell'esercizio con questo id nella lingua di chi legge, o null se l'id è nullo o non c'è: il titolo di un
+     * blocco che nomina un movimento (V251). Null e non un {@code Optional}, perché lo chiede una pagina, e il vuoto lì
+     * è il nome di prima - il tipo del blocco.
+     */
+    public String nameOf(String id, String language) {
+        CatalogExercise exercise = id == null ? null : byId.get(id);
+        return exercise == null ? null : exercise.name(language);
+    }
+
+    /**
      * L'esercizio con questo id se ha le sue due foto, altrimenti null (26/10): la miniatura delle carte e di
      * «Sostituisci». Null e non un {@code Optional}, perché lo chiede una pagina, e il vuoto lì è l'icona del manubrio.
      */

@@ -2,7 +2,7 @@
   "source": {
     "author": "Myono",
     "written": "2026-11-24",
-    "note": "Scritti su delega, dai formati della gara e dalla letteratura; approvati da Davide il 24/11 (DA-FARE §104)."
+    "note": "Scritti su delega, dai formati della gara, dagli allenamenti di riferimento del CrossFit e dalla letteratura; l'Hyrox approvato da Davide il 24/11, il CrossFit da rileggere (DA-FARE §104)."
   },
   "workouts": [
     {
@@ -1737,6 +1737,1705 @@
               "steps": [
                 {"run": 2000, "pace": "THRESHOLD"},
                 {"exercise": "own_skierg", "metres": 1000, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_thruster_pull_up_21_15_9",
+      "nameIt": "21-15-9 thruster e trazioni",
+      "nameEn": "21-15-9 thrusters and pull-ups",
+      "sports": ["CROSSFIT"],
+      "format": "CONTINUOUS",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Uno sprint di pochi minuti, senza pause: 21, 15 e 9 thruster, ogni volta seguiti dalle stesse trazioni. Nel CrossFit è il «Fran». Insegna a tenere il ritmo quando brucia.",
+      "whyEn": "A sprint of a few minutes with no breaks: 21, 15 and 9 thrusters, each followed by the same pull-ups. CrossFit calls it “Fran”. It teaches you to hold the pace when it burns.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Kettlebell_Thruster", "reps": 21, "kg": [8, 12]},
+                {"exercise": "Inverted_Row", "reps": 21},
+                {"exercise": "Kettlebell_Thruster", "reps": 15, "kg": [8, 12]},
+                {"exercise": "Inverted_Row", "reps": 15},
+                {"exercise": "Kettlebell_Thruster", "reps": 9, "kg": [8, 12]},
+                {"exercise": "Inverted_Row", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "own_thruster", "reps": 21, "kg": [20, 30]},
+                {"exercise": "Pullups", "reps": 21},
+                {"exercise": "own_thruster", "reps": 15, "kg": [20, 30]},
+                {"exercise": "Pullups", "reps": 15},
+                {"exercise": "own_thruster", "reps": 9, "kg": [20, 30]},
+                {"exercise": "Pullups", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "own_thruster", "reps": 21, "kg": [29, 43]},
+                {"exercise": "own_kipping_pull_up", "reps": 21},
+                {"exercise": "own_thruster", "reps": 15, "kg": [29, 43]},
+                {"exercise": "own_kipping_pull_up", "reps": 15},
+                {"exercise": "own_thruster", "reps": 9, "kg": [29, 43]},
+                {"exercise": "own_kipping_pull_up", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_amrap_pull_push_squat",
+      "nameIt": "AMRAP trazioni, piegamenti e squat",
+      "nameEn": "AMRAP pull-ups, push-ups and squats",
+      "sports": ["CROSSFIT"],
+      "format": "AMRAP",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Più giri possibile di tre movimenti a corpo libero, a un ritmo che regge fino alla fine. Nel CrossFit è il «Cindy». Il numero di giri è il tuo riferimento: rifallo fra un mese.",
+      "whyEn": "As many rounds as possible of three bodyweight movements, at a pace you can hold to the end. CrossFit calls it “Cindy”. The round count is your benchmark: repeat it in a month.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 720,
+              "steps": [
+                {"exercise": "Inverted_Row", "reps": 5},
+                {"exercise": "Incline_Push-Up", "reps": 8},
+                {"exercise": "Bodyweight_Squat", "reps": 12}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 900,
+              "steps": [
+                {"exercise": "Pullups", "reps": 5},
+                {"exercise": "Pushups", "reps": 10},
+                {"exercise": "Bodyweight_Squat", "reps": 15}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 1200,
+              "steps": [
+                {"exercise": "Pullups", "reps": 5},
+                {"exercise": "Pushups", "reps": 10},
+                {"exercise": "Bodyweight_Squat", "reps": 15}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_run_swing_pull_up",
+      "nameIt": "Corsa, swing e trazioni a giri",
+      "nameEn": "Run, swings and pull-ups in rounds",
+      "sports": ["CROSSFIT"],
+      "format": "ROUNDS",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Tre giri veloci di corsa, swing e trazioni, da finire nel minor tempo. Nel CrossFit è l'«Helen». La corsa svelta fa arrivare al kettlebell con il fiato corto: è lì che si impara.",
+      "whyEn": "Three fast rounds of running, swings and pull-ups, for time. CrossFit calls it “Helen”. The quick run brings you to the kettlebell out of breath: that is where you learn.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "steps": [
+                {"run": 200, "pace": "FAST"},
+                {"exercise": "One-Arm_Kettlebell_Swings", "reps": 15, "kg": [8, 12]},
+                {"exercise": "Inverted_Row", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 400, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "steps": [
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "One-Arm_Kettlebell_Swings", "reps": 21, "kg": [12, 16]},
+                {"exercise": "Pullups", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 400, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "steps": [
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "One-Arm_Kettlebell_Swings", "reps": 21, "kg": [16, 24]},
+                {"exercise": "Pullups", "reps": 12}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 600, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_emom_swing_burpee",
+      "nameIt": "EMOM swing e burpee",
+      "nameEn": "EMOM swings and burpees",
+      "sports": ["CROSSFIT"],
+      "format": "EMOM",
+      "stimulus": "THRESHOLD",
+      "whyIt": "A ogni minuto un compito, alternando swing e burpee: il recupero è quello che resta del minuto. Se un minuto non ti lascia almeno quindici secondi, togli ripetizioni.",
+      "whyEn": "A task at the top of every minute, alternating swings and burpees: the rest is whatever is left of the minute. If a minute leaves you less than fifteen seconds, drop some reps.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "One-Arm_Kettlebell_Swings", "reps": 12, "kg": [8, 12]},
+                {"exercise": "own_burpee", "reps": 6}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 27,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "One-Arm_Kettlebell_Swings", "reps": 15, "kg": [12, 16]},
+                {"exercise": "own_burpee", "reps": 10}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 31,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 8,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "One-Arm_Kettlebell_Swings", "reps": 18, "kg": [16, 24]},
+                {"exercise": "own_burpee", "reps": 12}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_chipper_row_to_thruster",
+      "nameIt": "Lista lunga: dal vogatore ai thruster",
+      "nameEn": "Chipper: from the rower to thrusters",
+      "sports": ["CROSSFIT"],
+      "format": "CONTINUOUS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Una lista di movimenti da finire una volta sola, in ordine, con le ripetizioni che scendono. Si spezza in serie piccole fin dall'inizio: chi parte forte si ferma a metà.",
+      "whyEn": "A list of movements to get through once, in order, with the reps coming down. Break it into small sets from the start: go out hard and you stall halfway.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "EASY"},
+                {"exercise": "own_wall_ball", "reps": 30, "kg": [3, 4]},
+                {"exercise": "Sit-Up", "reps": 25},
+                {"exercise": "Box_Jump_Multiple_Response", "reps": 15},
+                {"exercise": "own_burpee", "reps": 10},
+                {"exercise": "Kettlebell_Thruster", "reps": 10, "kg": [8, 12]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "EASY"},
+                {"exercise": "own_wall_ball", "reps": 40, "kg": [4, 6]},
+                {"exercise": "Sit-Up", "reps": 40},
+                {"exercise": "Box_Jump_Multiple_Response", "reps": 30},
+                {"exercise": "own_burpee", "reps": 20},
+                {"exercise": "own_thruster", "reps": 10, "kg": [20, 30]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "HARD"},
+                {"exercise": "own_wall_ball", "reps": 50, "kg": [6, 9]},
+                {"exercise": "own_toes_to_bar", "reps": 40},
+                {"exercise": "Box_Jump_Multiple_Response", "reps": 30},
+                {"exercise": "own_burpee", "reps": 20},
+                {"exercise": "own_thruster", "reps": 10, "kg": [29, 43]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_deadlift_handstand_21_15_9",
+      "nameIt": "21-15-9 stacchi e piegamenti in verticale",
+      "nameEn": "21-15-9 deadlifts and handstand push-ups",
+      "sports": ["CROSSFIT"],
+      "format": "CONTINUOUS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "21, 15 e 9 stacchi, ogni volta seguiti da una spinta sopra la testa a corpo libero. Nel CrossFit è il «Diane». Lo stacco si fa con la schiena ferma anche all'ultima ripetizione: se cede, si toglie peso.",
+      "whyEn": "21, 15 and 9 deadlifts, each followed by a bodyweight overhead push. CrossFit calls it “Diane”. The deadlift keeps a still back on the last rep too: if it gives, take weight off.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Barbell_Deadlift", "reps": 21, "kg": [30, 40]},
+                {"exercise": "Incline_Push-Up", "reps": 21},
+                {"exercise": "Barbell_Deadlift", "reps": 15, "kg": [30, 40]},
+                {"exercise": "Incline_Push-Up", "reps": 15},
+                {"exercise": "Barbell_Deadlift", "reps": 9, "kg": [30, 40]},
+                {"exercise": "Incline_Push-Up", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Barbell_Deadlift", "reps": 21, "kg": [50, 70]},
+                {"exercise": "own_pike_push_up", "reps": 21},
+                {"exercise": "Barbell_Deadlift", "reps": 15, "kg": [50, 70]},
+                {"exercise": "own_pike_push_up", "reps": 15},
+                {"exercise": "Barbell_Deadlift", "reps": 9, "kg": [50, 70]},
+                {"exercise": "own_pike_push_up", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Barbell_Deadlift", "reps": 21, "kg": [70, 102]},
+                {"exercise": "Handstand_Push-Ups", "reps": 21},
+                {"exercise": "Barbell_Deadlift", "reps": 15, "kg": [70, 102]},
+                {"exercise": "Handstand_Push-Ups", "reps": 15},
+                {"exercise": "Barbell_Deadlift", "reps": 9, "kg": [70, 102]},
+                {"exercise": "Handstand_Push-Ups", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_clean_and_jerk_for_time",
+      "nameIt": "Trenta slanci a tempo",
+      "nameEn": "Thirty clean and jerks for time",
+      "sports": ["CROSSFIT"],
+      "format": "CONTINUOUS",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Un solo movimento, da terra a sopra la testa, ripetuto fino alla fine nel minor tempo. Nel CrossFit è il «Grace». Singole veloci con un respiro in mezzo battono le serie lunghe.",
+      "whyEn": "One movement, ground to overhead, repeated to the end as fast as you can. CrossFit calls it “Grace”. Quick singles with one breath in between beat long sets.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 20,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Clean_and_Press", "reps": 20, "kg": [15, 20]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 20,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Clean_and_Jerk", "reps": 30, "kg": [30, 43]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 20,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Clean_and_Jerk", "reps": 30, "kg": [43, 61]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_amrap_row_wall_ball_burpee",
+      "nameIt": "AMRAP vogatore, wall ball e burpee",
+      "nameEn": "AMRAP rower, wall balls and burpees",
+      "sports": ["CROSSFIT"],
+      "format": "AMRAP",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Un lavoro a ritmo costante fra vogatore, wall ball e burpee. Il primo giro deve sembrare facile: il lavoro vero comincia nella seconda metà.",
+      "whyEn": "A steady-pace piece between the rower, wall balls and burpees. The first round should feel easy: the real work starts in the second half.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 600,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 200, "effort": "EASY"},
+                {"exercise": "own_wall_ball", "reps": 10, "kg": [3, 4]},
+                {"exercise": "own_burpee", "reps": 6}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 900,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 250, "effort": "EASY"},
+                {"exercise": "own_wall_ball", "reps": 12, "kg": [4, 6]},
+                {"exercise": "own_burpee", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 1200,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 300, "effort": "HARD"},
+                {"exercise": "own_wall_ball", "reps": 15, "kg": [6, 9]},
+                {"exercise": "own_burpee", "reps": 12}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_emom_power_clean",
+      "nameIt": "EMOM girate al petto",
+      "nameEn": "EMOM power cleans",
+      "sports": ["CROSSFIT"],
+      "format": "EMOM",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Poche girate pulite a ogni minuto, con un carico che resta veloce fino all'ultimo. È tecnica sotto un po' di fatica, non una prova di forza: se il bilanciere rallenta, si scarica.",
+      "whyEn": "A few clean power cleans every minute, with a load that stays fast to the last one. It is technique under a little fatigue, not a strength test: if the bar slows down, take weight off.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 20,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 8,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "Power_Clean", "reps": 2, "kg": [15, 20]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 22,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 10,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "Power_Clean", "reps": 3, "kg": [30, 43]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 24,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 12,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "Power_Clean", "reps": 3, "kg": [43, 61]}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_run_pull_push_squat_run",
+      "nameIt": "Corsa, trazioni, piegamenti, squat, corsa",
+      "nameEn": "Run, pull-ups, push-ups, squats, run",
+      "sports": ["CROSSFIT"],
+      "format": "CONTINUOUS",
+      "stimulus": "AEROBIC",
+      "whyIt": "Un lavoro lungo: si corre, si fanno tutte le trazioni, i piegamenti e gli squat spezzandoli come si vuole, e si corre di nuovo. Nel CrossFit è il «Murph». Chi comincia ne fa un quarto.",
+      "whyEn": "A long one: run, do all the pull-ups, push-ups and squats broken up as you like, then run again. CrossFit calls it “Murph”. Beginners do a quarter of it.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 400, "pace": "THRESHOLD"},
+                {"exercise": "Inverted_Row", "reps": 25},
+                {"exercise": "Incline_Push-Up", "reps": 50},
+                {"exercise": "Bodyweight_Squat", "reps": 75},
+                {"run": 400, "pace": "THRESHOLD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 800, "pace": "THRESHOLD"},
+                {"exercise": "Pullups", "reps": 50},
+                {"exercise": "Pushups", "reps": 100},
+                {"exercise": "Bodyweight_Squat", "reps": 150},
+                {"run": 800, "pace": "THRESHOLD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 60,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 1600, "pace": "THRESHOLD"},
+                {"exercise": "Pullups", "reps": 100},
+                {"exercise": "Pushups", "reps": 200},
+                {"exercise": "Bodyweight_Squat", "reps": 300},
+                {"run": 1600, "pace": "THRESHOLD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_rope_sit_up_ladder",
+      "nameIt": "Scala di corda e sit-up",
+      "nameEn": "Jump rope and sit-up ladder",
+      "sports": ["CROSSFIT"],
+      "format": "CONTINUOUS",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Una scala che scende: salti con la corda e sit-up, sempre meno a ogni gradino. Nel CrossFit è l'«Annie», con i double under. Chi non li ha salta il doppio dei singoli.",
+      "whyEn": "A ladder coming down: rope jumps and sit-ups, fewer at every step. CrossFit calls it “Annie”, with double unders. If you do not have them yet, do twice as many singles.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 20,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rope_Jumping", "reps": 60},
+                {"exercise": "Sit-Up", "reps": 30},
+                {"exercise": "Rope_Jumping", "reps": 40},
+                {"exercise": "Sit-Up", "reps": 20},
+                {"exercise": "Rope_Jumping", "reps": 20},
+                {"exercise": "Sit-Up", "reps": 10}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 22,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rope_Jumping", "reps": 100},
+                {"exercise": "Sit-Up", "reps": 50},
+                {"exercise": "Rope_Jumping", "reps": 80},
+                {"exercise": "Sit-Up", "reps": 40},
+                {"exercise": "Rope_Jumping", "reps": 60},
+                {"exercise": "Sit-Up", "reps": 30},
+                {"exercise": "Rope_Jumping", "reps": 40},
+                {"exercise": "Sit-Up", "reps": 20},
+                {"exercise": "Rope_Jumping", "reps": 20},
+                {"exercise": "Sit-Up", "reps": 10}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 22,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "own_double_under", "reps": 50},
+                {"exercise": "Sit-Up", "reps": 50},
+                {"exercise": "own_double_under", "reps": 40},
+                {"exercise": "Sit-Up", "reps": 40},
+                {"exercise": "own_double_under", "reps": 30},
+                {"exercise": "Sit-Up", "reps": 30},
+                {"exercise": "own_double_under", "reps": 20},
+                {"exercise": "Sit-Up", "reps": 20},
+                {"exercise": "own_double_under", "reps": 10},
+                {"exercise": "Sit-Up", "reps": 10}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_row_intervals",
+      "nameIt": "Ripetute al vogatore",
+      "nameEn": "Rower intervals",
+      "sports": ["CROSSFIT"],
+      "format": "INTERVALS",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Tratti forti al vogatore con un recupero vero in mezzo. Il passo deve essere lo stesso dalla prima all'ultima: se l'ultima è più lenta di tre secondi, la prima era troppo forte.",
+      "whyEn": "Hard pieces on the rower with real rest in between. The pace should be the same from first to last: if the last one is three seconds slower, the first was too hard.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 120,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 300, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 120,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 90,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_dumbbell_snatch_burpee_run",
+      "nameIt": "Strappi con manubrio, burpee e corsa a giri",
+      "nameEn": "Dumbbell snatches, burpees and run in rounds",
+      "sports": ["CROSSFIT"],
+      "format": "ROUNDS",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Giri con un manubrio solo e poco spazio: strappi alternando il braccio, burpee e un tratto di corsa. Si fa ovunque. Il ritmo è quello a cui i burpee non si fermano mai.",
+      "whyEn": "Rounds with a single dumbbell and little room: snatches alternating arms, burpees and a short run. You can do it anywhere. The pace is the one at which the burpees never stop.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_dumbbell_snatch", "reps": 8, "kg": [7.5, 10]},
+                {"exercise": "own_burpee", "reps": 6},
+                {"run": 200, "pace": "THRESHOLD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 400, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 45,
+              "steps": [
+                {"exercise": "own_dumbbell_snatch", "reps": 10, "kg": [10, 15]},
+                {"exercise": "own_burpee", "reps": 8},
+                {"run": 200, "pace": "THRESHOLD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 400, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "steps": [
+                {"exercise": "own_dumbbell_snatch", "reps": 10, "kg": [15, 22.5]},
+                {"exercise": "own_burpee", "reps": 10},
+                {"run": 200, "pace": "FAST"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 600, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_aerobic_row_bike_run",
+      "nameIt": "Aerobico fra vogatore, bici e corsa",
+      "nameEn": "Aerobic on the rower, the bike and the run",
+      "sports": ["CROSSFIT"],
+      "format": "CONTINUOUS",
+      "stimulus": "AEROBIC",
+      "whyIt": "Un lavoro facile e lungo su tre attrezzi, a ritmo da conversazione: costruisce il motore che regge i WOD e fa recuperare da quelli duri.",
+      "whyEn": "A long, easy piece on three machines at a conversational pace: it builds the engine that carries you through the WODs and helps you recover from the hard ones.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 480, "effort": "EASY"},
+                {"exercise": "Bicycling_Stationary", "seconds": 480, "effort": "EASY"},
+                {"run": 1500, "pace": "EASY"},
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 600, "effort": "EASY"},
+                {"exercise": "Bicycling_Stationary", "seconds": 600, "effort": "EASY"},
+                {"run": 2000, "pace": "EASY"},
+                {"exercise": "Rowing_Stationary", "seconds": 600, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WORK",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 720, "effort": "EASY"},
+                {"exercise": "Bicycling_Stationary", "seconds": 720, "effort": "EASY"},
+                {"run": 3000, "pace": "EASY"},
+                {"exercise": "Rowing_Stationary", "seconds": 600, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_amrap_gymnastics",
+      "nameIt": "AMRAP ginnico",
+      "nameEn": "Gymnastics AMRAP",
+      "sports": ["CROSSFIT"],
+      "format": "AMRAP",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Movimenti ginnici in serie piccole e pulite, per più giri possibile. Conta la qualità: una ripetizione storta non vale, e chi non ha ancora il movimento usa quello più facile della sua versione.",
+      "whyEn": "Gymnastics in small, clean sets, for as many rounds as possible. Quality counts: a sloppy rep does not, and if you do not have a movement yet you use the easier one in your version.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 600,
+              "steps": [
+                {"exercise": "Inverted_Row", "reps": 6},
+                {"exercise": "Sit-Up", "reps": 10},
+                {"exercise": "Bodyweight_Squat", "reps": 12}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 27,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 720,
+              "steps": [
+                {"exercise": "Pullups", "reps": 5},
+                {"exercise": "Hanging_Leg_Raise", "reps": 8},
+                {"exercise": "Box_Jump_Multiple_Response", "reps": 10}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 27,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"exercise": "Rowing_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 720,
+              "steps": [
+                {"exercise": "own_bar_muscle_up", "reps": 3},
+                {"exercise": "own_toes_to_bar", "reps": 6},
+                {"exercise": "Box_Jump_Multiple_Response", "reps": 9}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cf_emom_wall_ball_bar_row",
+      "nameIt": "EMOM a tre: wall ball, addome e vogatore",
+      "nameEn": "Three-way EMOM: wall balls, core and rower",
+      "sports": ["CROSSFIT"],
+      "format": "EMOM",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Tre compiti che girano, uno a ogni minuto: gambe, addome, vogatore. Ogni minuto deve lasciare un po' di recupero: è un lavoro di ritmo, non uno sprint.",
+      "whyEn": "Three tasks in rotation, one each minute: legs, core, rower. Every minute should leave some rest: it is a pacing workout, not a sprint.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 25,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 10, "kg": [3, 4]},
+                {"exercise": "Sit-Up", "reps": 12},
+                {"exercise": "Rowing_Stationary", "metres": 150, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 28,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 800, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 14, "kg": [4, 6]},
+                {"exercise": "Hanging_Leg_Raise", "reps": 10},
+                {"exercise": "Rowing_Stationary", "metres": 180, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 31,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "everyS": 60,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 18, "kg": [6, 9]},
+                {"exercise": "own_toes_to_bar", "reps": 12},
+                {"exercise": "Rowing_Stationary", "metres": 220, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"exercise": "Bicycling_Stationary", "seconds": 300, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_emom_wall_balls_burpees",
+      "nameIt": "EMOM wall ball e burpee broad jump",
+      "nameEn": "EMOM wall balls and burpee broad jumps",
+      "sports": ["HYROX"],
+      "format": "EMOM",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Le due stazioni che chiudono le gambe, a finestre di due minuti: si lavora, si recupera quello che resta. Abitua a ripartire sui wall ball con il fiato corto, come in fondo alla gara.",
+      "whyEn": "The two stations that finish your legs, in two-minute windows: work, then rest whatever is left. It gets you used to starting wall balls out of breath, as at the end of the race.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "everyS": 120,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 15, "effort": "EASY"},
+                {"exercise": "own_burpee_broad_jump", "metres": 15, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "everyS": 120,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 20, "effort": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 20, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "everyS": 120,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 25, "effort": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 30, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_amrap_run_ski_row",
+      "nameIt": "AMRAP corsa, SkiErg e vogatore",
+      "nameEn": "AMRAP run, SkiErg and rower",
+      "sports": ["HYROX"],
+      "format": "AMRAP",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Senza fermarsi fra la corsa e i due ergometri, a un ritmo che regge fino alla fine. Conta i giri: è la misura di quanto reggi il passo quando le braccia sono stanche.",
+      "whyEn": "Non-stop between the run and the two ergs, at a pace you can hold to the end. Count the rounds: it measures how well you hold the pace once your arms are tired.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 900,
+              "steps": [
+                {"run": 300, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 200, "effort": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 200, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 1200,
+              "steps": [
+                {"run": 400, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 250, "effort": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 250, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 1500,
+              "steps": [
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 300, "effort": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 300, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_amrap_carry_lunges_wall_balls",
+      "nameIt": "AMRAP trasporto, affondi e wall ball",
+      "nameEn": "AMRAP carry, lunges and wall balls",
+      "sports": ["HYROX"],
+      "format": "AMRAP",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Le ultime tre stazioni della gara, in giri corti e senza correre: presa, gambe e spalle già stanche. Serve a non spezzare i wall ball quando ci arrivi dopo gli affondi.",
+      "whyEn": "The last three stations of the race, in short rounds with no running: grip, legs and shoulders already tired. It keeps you from breaking the wall balls when you reach them after the lunges.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 600,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 40, "effort": "EASY"},
+                {"exercise": "own_sandbag_lunge", "metres": 15, "effort": "EASY"},
+                {"exercise": "own_wall_ball", "reps": 10, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 900,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 50, "effort": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 20, "effort": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 15, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "amrapS": 1200,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 25, "effort": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 20, "effort": "RACE"}
               ]
             },
             {

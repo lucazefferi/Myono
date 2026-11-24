@@ -36,8 +36,8 @@ import app.myono.model.TrainingPlanBlock;
  * <p><b>Perché esiste.</b> Davide, 24/11: <i>«un database di schede sensate da cui attingere»</i>. Per questi sport il
  * piano scrive una riga generica («Circuito · 25' a ritmo costante») e «Nuovo circuito» aveva due modelli scritti nel
  * codice. Qui c'è l'elenco degli allenamenti, ognuno in tre versioni per livello, con i movimenti presi dal catalogo
- * degli esercizi. Oggi ne vengono i due modelli di Hyrox di «Nuovo circuito» ({@link ScheduleTemplates}); il piano che
- * sceglie da qui al posto della riga generica è il lotto 4, ancora da fare.
+ * degli esercizi. Oggi ne vengono i modelli di Hyrox e di CrossFit di «Nuovo circuito» ({@link ScheduleTemplates}); il
+ * piano che sceglie da qui al posto della riga generica è il lotto 4, ancora da fare.
  *
  * <p><b>Da dove.</b> {@code src/main/resources/catalogo/allenamenti.json}, l'unica sorgente, letta all'avvio; niente nel
  * database. La pagina che Davide rilegge, {@code docs/prodotto/CATALOGO-ALLENAMENTI.md}, è scritta da questo file, e una prova
@@ -64,9 +64,18 @@ public final class WorkoutCatalog {
     static final int LEAST_MINUTES = 15;
     static final int MOST_MINUTES = 150;
 
+    /** Un «più giri possibile» dura da un minuto a un'ora; la finestra di un EMOM va da trenta secondi a dieci minuti. */
+    static final int LEAST_TIMED = 60;
+    static final int MOST_TIMED = 3600;
+    static final int LEAST_WINDOW = 30;
+    static final int MOST_WINDOW = 600;
+
+    /** Il carico più pesante che un passo può dire, in chili: oltre è un errore di battitura. */
+    static final java.math.BigDecimal MOST_KG = java.math.BigDecimal.valueOf(300);
+
     /**
-     * Le stazioni di Hyrox come esercizi del catalogo. Una scheda a blocchi nomina una stazione, non un esercizio (V149):
-     * finché è così, un allenamento di Hyrox usa la corsa e questi otto, e nient'altro.
+     * Le stazioni di Hyrox come esercizi del catalogo. Una scheda di Hyrox nomina una stazione (V149), una di CrossFit un
+     * esercizio (V251): un allenamento di Hyrox usa la corsa e questi otto, e nient'altro.
      */
     static final Map<String, HyroxStation> STATIONS = Map.of(
             "own_skierg", HyroxStation.SKI_ERG,
@@ -140,12 +149,14 @@ public final class WorkoutCatalog {
 
     /**
      * Quanti blocchi fa una versione in una scheda: un passo solo ripetuto è un blocco con le sue serie, più passi a giri
-     * sono un blocco per passo e per giro. È il conto di {@link WorkoutBlocks}, che la scrive.
+     * sono un blocco per passo e per giro, e un «più giri possibile» è il blocco che dice il tempo più uno per passo. È il
+     * conto di {@link WorkoutBlocks}, che la scrive.
      */
     static int blocksOf(Version version) {
         int blocks = 0;
         for (Part part : version.parts()) {
-            blocks += part.steps().size() == 1 ? 1 : part.steps().size() * part.rounds();
+            blocks += part.amrapS() != null ? part.steps().size() + 1
+                    : part.steps().size() == 1 ? 1 : part.steps().size() * part.rounds();
         }
         return blocks;
     }
@@ -186,6 +197,7 @@ public final class WorkoutCatalog {
             boolean work = part.kind() == TrainingPlanBlock.Kind.WORK;
             works |= work;
             require(work || part.rounds() == 1, where, "riscaldamento e defaticamento non hanno giri");
+            timed(workout.format(), where, part, work);
             for (Step step : part.steps()) {
                 check(workout, where, step, exercises);
             }
@@ -194,11 +206,45 @@ public final class WorkoutCatalog {
             }
         }
         require(works, where, "nessun lavoro");
+        require(workout.format() != Format.AMRAP
+                || version.parts().stream().anyMatch(part -> part.amrapS() != null), where,
+                "un AMRAP vuole un lavoro con il suo tempo (amrapS)");
+        require(workout.format() != Format.EMOM
+                || version.parts().stream().anyMatch(part -> part.everyS() != null), where,
+                "un EMOM vuole un lavoro con la sua finestra (everyS)");
         require(workout.format() != Format.ROUNDS || version.parts().stream().anyMatch(
                 part -> part.kind() == TrainingPlanBlock.Kind.WORK && part.rounds() > 1 && part.steps().size() > 1),
                 where, "a giri vuole un lavoro di più passi ripetuto");
         require(blocksOf(version) <= TrainingPlan.MOST_BLOCKS, where,
                 "più blocchi di quanti una scheda ne tiene: " + blocksOf(version));
+    }
+
+    /**
+     * Un lavoro a tempo (lotto 2): «più giri possibile in dodici minuti» ({@code amrapS}) non ha giri contati né recupero,
+     * e sta solo in un AMRAP; «ogni minuto» ({@code everyS}) non ha recupero - è il resto della finestra - né corsa né
+     * passi a secondi, perché il tempo del blocco è la finestra, e sta solo in un EMOM. Mai tutti e due.
+     */
+    private static void timed(Format format, String where, Part part, boolean work) {
+        if (part.amrapS() == null && part.everyS() == null) {
+            return;
+        }
+        require(work && (part.amrapS() == null || part.everyS() == null), where,
+                "solo un lavoro è a tempo, e in un modo solo: amrapS o everyS");
+        require(part.restS() == null, where, "un lavoro a tempo non ha un recupero fra i giri");
+        if (part.amrapS() != null) {
+            require(format == Format.AMRAP, where, "amrapS sta solo in un AMRAP");
+            require(part.rounds() == 1, where, "un AMRAP non ha giri contati");
+            require(part.amrapS() >= LEAST_TIMED && part.amrapS() <= MOST_TIMED
+                    && part.amrapS() % 60 == 0, where, "il tempo di un AMRAP è in minuti interi, da uno a sessanta");
+            return;
+        }
+        require(format == Format.EMOM, where, "everyS sta solo in un EMOM");
+        require(part.everyS() >= LEAST_WINDOW && part.everyS() <= MOST_WINDOW, where,
+                "la finestra di un EMOM va da trenta secondi a dieci minuti");
+        for (Step step : part.steps()) {
+            require(!step.isRun() && step.seconds() == null, where,
+                    "in un EMOM un passo è un esercizio a ripetizioni o a metri: il tempo è la finestra");
+        }
     }
 
     /**
@@ -224,8 +270,9 @@ public final class WorkoutCatalog {
                     }
                 }
             }
-            case ROUNDS -> {
-                // La regola dei giri vale per la versione intera, non per ogni lavoro: la controlla chi chiama.
+            case ROUNDS, AMRAP, EMOM -> {
+                // La regola dei giri vale per la versione intera, non per ogni lavoro: la controlla chi chiama. E così
+                // quelle di un AMRAP e di un EMOM, che accanto al lavoro a tempo possono averne uno che non lo è.
             }
         }
         return last;
@@ -234,12 +281,30 @@ public final class WorkoutCatalog {
     private static void check(CatalogWorkout workout, String where, Step step, ExerciseCatalog exercises) {
         if (step.isRun()) {
             require(step.exercise() == null && step.metres() == null && step.seconds() == null && step.reps() == null
-                    && step.effort() == null, where, "un tratto di corsa ha solo i metri e il passo");
+                    && step.effort() == null && step.kg() == null, where, "un tratto di corsa ha solo i metri e il passo");
+            // Il passo di gara è la corsa dentro l'Hyrox: fuori di lì non c'è una gara da cui prenderlo.
+            require(step.pace() != CatalogWorkout.Pace.RACE || workout.sports().contains(SportType.HYROX), where,
+                    "il passo di gara è solo di un allenamento di Hyrox");
             require(step.run() >= 1 && step.run() <= BlockFields.MOST_METRES && step.pace() != null, where,
                     "un tratto di corsa vuole i metri e il passo");
             return;
         }
-        require(step.pace() == null && step.effort() != null, where, "un esercizio ha lo sforzo, non il passo");
+        boolean hyrox = workout.sports().contains(SportType.HYROX);
+        require(step.pace() == null, where, "un esercizio ha lo sforzo, non il passo");
+        require(step.effort() == null || step.kg() == null, where,
+                "quanto forte si dice in un modo solo: lo sforzo a parole o i chili");
+        // «Ritmo gara» e «peso gara» sono parole dell'Hyrox, come il passo di gara della corsa: un WOD non ha una gara.
+        require(hyrox || step.effort() != CatalogWorkout.Effort.RACE, where,
+                "lo sforzo di gara è solo di un allenamento di Hyrox");
+        require(!hyrox || (step.effort() != null && step.kg() == null), where,
+                "una stazione di Hyrox ha lo sforzo: i chili di gara li mette la tabella");
+        require(step.kg() == null || (step.kg().size() == 2 && step.kg().stream().allMatch(
+                kilos -> kilos != null && kilos.signum() > 0 && kilos.compareTo(MOST_KG) <= 0 && kilos.scale() <= 1)
+                && step.kg().get(0).compareTo(step.kg().get(1)) <= 0), where,
+                "i chili sono due, donne e uomini in quest'ordine, fino a " + MOST_KG + " e con un decimale al più");
+        // Il campo «Passo» di un blocco non resta vuoto: un passo dice quanto forte, o almeno quante volte.
+        require(step.effort() != null || step.kg() != null || step.reps() != null, where,
+                "un esercizio dice lo sforzo o i chili, o almeno le ripetizioni");
         CatalogExercise exercise = exercises.find(step.exercise()).orElse(null);
         require(exercise != null && !exercise.retired(), where, "l'esercizio non è nel catalogo: " + step.exercise());
         int measures = (step.metres() != null ? 1 : 0) + (step.seconds() != null ? 1 : 0) + (step.reps() != null ? 1 : 0);
@@ -250,8 +315,8 @@ public final class WorkoutCatalog {
                 "i secondi sono fuori misura");
         require(step.reps() == null || (step.reps() >= 1 && step.reps() <= 999), where,
                 "le ripetizioni sono fuori misura");
-        // Finché un blocco nomina solo una stazione (vedi STATIONS), un allenamento che è anche di Hyrox usa quelle.
-        require(!workout.sports().contains(SportType.HYROX) || stationOf(step.exercise()) != null, where,
+        // Un blocco di Hyrox nomina solo una stazione (vedi STATIONS): un allenamento che è anche di Hyrox usa quelle.
+        require(!hyrox || stationOf(step.exercise()) != null, where,
                 "in un allenamento di Hyrox un esercizio è una delle otto stazioni: " + step.exercise());
     }
 

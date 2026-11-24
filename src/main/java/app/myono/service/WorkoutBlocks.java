@@ -16,6 +16,7 @@ import app.myono.dto.CatalogWorkout.Step;
 import app.myono.dto.PlanBlocksForm.BlockRow;
 import app.myono.model.HyroxStation;
 import app.myono.model.Sex;
+import app.myono.model.SportType;
 import app.myono.model.TrainingPlanBlock.Kind;
 
 /**
@@ -28,9 +29,17 @@ import app.myono.model.TrainingPlanBlock.Kind;
  * recupero dopo l'ultimo passo di ogni giro tranne l'ultimo: un blocco non contiene blocchi (V149), e la corsa sotto
  * fatica è proprio «il chilometro, poi la stazione, poi di nuovo il chilometro».
  *
+ * <p><b>Un lavoro a tempo</b> (lotto 2): di un «più giri possibile» si scrive prima il blocco con il suo tempo - «12:00 ·
+ * più giri possibile» - e poi i passi di un giro, una volta; di un EMOM ogni passo è un blocco lungo quanto la finestra,
+ * con dentro quello che c'è da fare («1:00 · 12 × 16 kg»), e un passo solo ripetuto è un blocco con una serie per finestra.
+ *
+ * <p><b>Il nome del blocco</b>: in una scheda di Hyrox la stazione, nelle altre l'esercizio del catalogo (V251).
+ *
  * <p><b>Il passo di una serie</b> è testo corto, come lo scriverebbe l'atleta: la corsa al suo passo in secondi
  * ({@link Paces}), una stazione con il suo sforzo - il peso per quelle che ne hanno uno, il ritmo per le altre - e le
  * ripetizioni davanti («25 × 6 kg»), perché un blocco misura metri o tempo e i wall ball si contano.
+ *
+ * <p><b>I chili di un WOD</b> li dice il file, per le donne e per gli uomini ({@code kg}): si scrivono quelli dell'atleta.
  *
  * <p><b>Il peso di gara è in chili</b> quando si sa di chi è (Davide, 24/11: <i>«wall balls e sotto 25 per 6 kg»</i>):
  * quelli della categoria Open per il sesso dell'atleta ({@link #raceKg}). Senza il sesso resta «peso gara», e
@@ -86,50 +95,114 @@ public class WorkoutBlocks {
     /**
      * I blocchi di {@code version}, nell'ordine in cui si fanno. Le righe non hanno id: la scheda nasce al salvataggio.
      *
-     * @param sex il sesso dell'atleta, per i chili di gara; null se non l'ha detto
+     * @param sex   il sesso dell'atleta, per i chili; null se non l'ha detto
+     * @param sport lo sport della scheda che nasce: in una di Hyrox un blocco nomina la sua stazione, nelle altre
+     *              l'esercizio del catalogo, col nome che il salvataggio riconosce ({@link TrainingPlanService})
      */
-    public List<BlockRow> rows(CatalogWorkout.Version version, Paces paces, Sex sex, Locale locale) {
+    public List<BlockRow> rows(CatalogWorkout.Version version, Paces paces, Sex sex, Locale locale, SportType sport) {
+        Written how = new Written(paces, sex, locale, sport);
         List<BlockRow> rows = new ArrayList<>();
         for (Part part : version.parts()) {
+            if (part.amrapS() != null) {
+                // «Più giri possibile»: il blocco che dice il tempo, poi i passi di un giro, una volta. Un blocco non
+                // contiene blocchi (V149), e quanti giri verranno non lo sa nessuno prima.
+                rows.add(BlockRow.uniform(part.kind(), 1, null, part.amrapS(), say("workoutCatalog.amrap", locale), null,
+                        null));
+                part.steps().forEach(step -> rows.add(row(part.kind(), 1, step, null, null, how)));
+                continue;
+            }
             if (part.steps().size() == 1) {
-                rows.add(row(part.kind(), part.rounds(), part.steps().get(0), part.restS(), paces, sex, locale));
+                rows.add(row(part.kind(), part.rounds(), part.steps().get(0), part.restS(), part.everyS(), how));
                 continue;
             }
             for (int round = 1; round <= part.rounds(); round++) {
                 for (int at = 0; at < part.steps().size(); at++) {
                     boolean rests = at == part.steps().size() - 1 && round < part.rounds();
-                    rows.add(row(part.kind(), 1, part.steps().get(at), rests ? part.restS() : null, paces, sex,
-                            locale));
+                    rows.add(row(part.kind(), 1, part.steps().get(at), rests ? part.restS() : null, part.everyS(),
+                            how));
                 }
             }
         }
         return rows;
     }
 
-    private BlockRow row(Kind kind, int sets, Step step, Integer restS, Paces paces, Sex sex, Locale locale) {
-        if (step.isRun()) {
-            return BlockRow.uniform(kind, sets, step.run(), null, ScheduleTemplates.km(paces.of(step.pace())), restS,
-                    null);
-        }
-        HyroxStation station = WorkoutCatalog.stationOf(step.exercise());
-        return BlockRow.uniform(kind, sets, step.metres(), step.seconds(), target(step, sex, locale), restS,
-                station == null ? null : station.name());
+    /** Per chi si scrive: i suoi passi, il suo sesso, la sua lingua, e lo sport della scheda. */
+    private record Written(Paces paces, Sex sex, Locale locale, SportType sport) {
     }
 
     /**
-     * «152 kg», «forte», «25 × 6 kg»: lo sforzo, con le ripetizioni davanti quando la misura sono loro. Il peso di gara
-     * in chili se si sa il sesso ({@link #raceKg}), altrimenti «peso gara». Corto di proposito: il campo «Passo» è
-     * stretto, e «25 rip. · peso gara» ci stava a metà (visto sulla pagina, 24/11).
+     * Un blocco da un passo. {@code everyS} è la finestra di un EMOM: il tempo del blocco è lei, e quello che c'è da fare
+     * dentro - le ripetizioni, i metri - sta nel campo «Passo» («12 × 16 kg», «150 m»).
+     */
+    private BlockRow row(Kind kind, int sets, Step step, Integer restS, Integer everyS, Written how) {
+        if (step.isRun()) {
+            return BlockRow.uniform(kind, sets, step.run(), null, ScheduleTemplates.km(how.paces().of(step.pace())),
+                    restS, null);
+        }
+        String target = target(step, how.sex(), how.locale());
+        BlockRow row;
+        if (everyS != null) {
+            String inside = step.metres() == null ? target
+                    : step.metres() + " m" + (target == null ? "" : " · " + target);
+            row = BlockRow.uniform(kind, sets, null, everyS, inside, null, null);
+        } else {
+            row = BlockRow.uniform(kind, sets, step.metres(), step.seconds(), target, restS, null);
+        }
+        HyroxStation station = WorkoutCatalog.stationOf(step.exercise());
+        if (how.sport() == SportType.HYROX) {
+            row.setStation(station == null ? null : station.name());
+            return row;
+        }
+        return row.naming(exerciseName(step.exercise(), how.locale()));
+    }
+
+    /**
+     * Il nome di un esercizio del catalogo nella lingua della pagina, o null se non c'è: quello che il campo «Esercizio»
+     * di un blocco mostra, e che il salvataggio riconosce.
+     */
+    public String exerciseName(String catalogId, Locale locale) {
+        return exercises.nameOf(catalogId, locale.getLanguage());
+    }
+
+    /**
+     * «152 kg», «forte», «25 × 6 kg», «10 rip.»: quanto forte, con le ripetizioni davanti quando la misura sono loro;
+     * null per un movimento a metri o a secondi senza sforzo né carico. Il carico in chili se il passo li dice
+     * ({@link #kilos}) o se è il peso di gara di una stazione e si sa il sesso ({@link #raceKg}); altrimenti lo sforzo a
+     * parole. Corto di proposito: il campo «Passo» è stretto, e «25 rip. · peso gara» ci stava a metà (visto sulla
+     * pagina, 24/11).
      */
     String target(Step step, Sex sex, Locale locale) {
-        String kilos = step.effort() == CatalogWorkout.Effort.RACE
-                ? raceKg(WorkoutCatalog.stationOf(step.exercise()), sex) : null;
+        String kilos = step.kg() != null ? kilos(step.kg(), sex, locale)
+                : step.effort() == CatalogWorkout.Effort.RACE ? raceKg(WorkoutCatalog.stationOf(step.exercise()), sex)
+                : null;
         String effort = kilos != null ? kilos
+                : step.effort() == null ? null
                 : say("workoutCatalog.effort." + (weighted(step.exercise()) ? "weight." : "pace.")
                         + step.effort().name().toLowerCase(Locale.ROOT), locale);
-        return step.reps() == null ? effort
-                : messages.getMessage("workoutCatalog.reps", new Object[] {step.reps()}, step.reps() + " ×", locale) + " "
-                        + effort;
+        if (step.reps() == null) {
+            return effort;
+        }
+        if (effort == null) {
+            return messages.getMessage("workoutCatalog.repsOnly", new Object[] {step.reps()}, step.reps() + " rip.",
+                    locale);
+        }
+        return messages.getMessage("workoutCatalog.reps", new Object[] {step.reps()}, step.reps() + " ×", locale) + " "
+                + effort;
+    }
+
+    /**
+     * I chili di un passo come si scrivono: quelli del sesso dell'atleta («43 kg»), o tutti e due quando non l'ha detto
+     * («29/43 kg», donne e uomini), con la virgola in italiano («22,5 kg»).
+     */
+    static String kilos(List<java.math.BigDecimal> kg, Sex sex, Locale locale) {
+        String women = number(kg.get(0), locale);
+        String men = number(kg.get(1), locale);
+        return (sex == null ? (women.equals(men) ? men : women + "/" + men) : sex == Sex.FEMALE ? women : men) + " kg";
+    }
+
+    private static String number(java.math.BigDecimal kilos, Locale locale) {
+        String plain = kilos.stripTrailingZeros().toPlainString();
+        return "it".equals(locale.getLanguage()) ? plain.replace('.', ',') : plain;
     }
 
     /**

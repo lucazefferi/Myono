@@ -575,6 +575,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -51440,6 +51441,77 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
+
+Luca, 24/11: *«Fai 104 lotto 2 wod CrossFit e Hyrox»*, e dell'altra sessione che sta cambiando il catalogo degli esercizi
+e i suoi disegni: *«fai in modo che quando entra il nuovo database non si causano problematiche»*.
+
+**Prima.** Un blocco di una scheda nominava una stazione di Hyrox o niente (V149). Un WOD di CrossFit - «21 thruster, 21
+trazioni» - non aveva dove scrivere il movimento: finiva nel campo «Passo» insieme al carico, la carta si chiamava
+«Lavoro», e il tracker mostrava otto carte «Lavoro» in fila. Il catalogo degli allenamenti aveva solo l'Hyrox, e sapeva
+dire solo giri, ripetute e lavori continui.
+
+**Ora, lotto 2** (DA-FARE §104).
+
+- **Un blocco nomina un esercizio del catalogo** (`training_plan_blocks.catalog_id`, V251, e lo stesso sul blocco della
+  seduta, `workout_blocks.catalog_id`): l'id del catalogo degli esercizi, quello della palestra, con la stessa chiave
+  esterna. **Il nome non si copia**: la pagina lo chiede al catalogo nella lingua di chi legge (`ExerciseCatalog.nameOf`),
+  e un id che il catalogo non avesse lascia il titolo di prima, il tipo. Solo nel CrossFit
+  (`TrainingPlanBlock.NAMES_AN_EXERCISE`): l'Hyrox nomina le sue stazioni, e una stazione e un esercizio non stanno insieme
+  (un CHECK, e l'entità). Cambiando sport il nome se ne va, come la stazione lasciando l'Hyrox; «Duplica» ed «Esegui» lo
+  copiano.
+- **Il campo «Esercizio»** sulla carta di un blocco di CrossFit, nella scheda salvata e nella creazione: un campo di testo
+  con i suggerimenti del browser (`<datalist>`, i nomi del catalogo una volta per pagina), quindi senza script. Il server
+  riconosce il nome - italiano, inglese o un sinonimo (`CatalogLink.idNamed`) - e **un nome che il catalogo non ha rifiuta
+  il salvataggio intero**, come un numero che non si legge: un vuoto al suo posto cancellerebbe il movimento senza dirlo.
+  La frase dice il blocco e quello che c'era scritto («Blocco 3: c'è scritto «…»»), perché la scheda si salva da sola a
+  ogni campo.
+- **Il titolo è il movimento** (la regola di Davide del 24/11, «il titolo lavoro deve prendere il nome dell'esercizio»):
+  nella scheda, in «Riordina», nella creazione e nel tracker, dove un movimento che si conta dice anche ripetizioni e
+  carico a carta chiusa («Thruster con bilanciere · 21 × 43 kg»; vale anche per i wall ball di Hyrox).
+- **Il catalogo sa dire AMRAP ed EMOM**, con i blocchi che ci sono già e senza blocchi dentro ai blocchi: di un «più giri
+  possibile» si scrive il blocco con il suo tempo («12:00 · più giri possibile») e poi i passi di un giro, una volta; di un
+  EMOM ogni passo è un blocco lungo quanto la finestra, con dentro quello che c'è da fare («1:00 · 12 × 16 kg»), e un passo
+  solo ripetuto è un blocco con una serie per finestra.
+- **I chili li dice il file, per le donne e per gli uomini** (`kg`): l'atleta legge i suoi, chi il sesso non l'ha detto
+  tutti e due («29/43 kg»). Un movimento a corpo libero si conta e basta («10 rip.»).
+- **Sedici allenamenti di CrossFit e tre di Hyrox a tempo**, ognuno in tre versioni: i riferimenti noti (i 21-15-9, l'AMRAP
+  di trazioni, piegamenti e squat, la corsa con swing e trazioni, i trenta slanci, la lista lunga), EMOM, ripetute al
+  vogatore, un aerobico. Chi comincia trova il movimento più facile (il rematore inverso al posto delle trazioni).
+  **Tre modelli di CrossFit in «Nuovo circuito»**, nella versione del livello detto in «Cosa alleni»; chi non l'ha detto
+  prende quella del principiante, la scelta prudente come per l'Hyrox senza un tempo.
+- **Il coach** legge il movimento nella riga dei blocchi, col nome inglese del catalogo («work barbell thruster at 21 × 43
+  kg»). **I giri dell'orologio** saltano un blocco che nomina un esercizio, come
+  una stazione: i 500 metri al vogatore non sono un giro.
+
+**Perché regge il catalogo nuovo degli esercizi.** Gli allenamenti nominano gli esercizi **per id**, e usano solo id di
+oggi: sul ramo dell'altra sessione (controllato il 24/11) tutti i 204 id restano, e se ne aggiungono 78. Il catalogo non
+perde righe (V138: un esercizio tolto si segna `retired`), quindi la chiave esterna regge; una migrazione che un giorno
+togliesse un id, come la V228, deve spostare anche i blocchi, e l'avvio conta nel registro quelli rimasti su un ritirato. Un id che sparisse dal file ferma `TheWorkoutCatalogTest` prima
+del rilascio, non l'atleta. Nomi e disegni nuovi arrivano da soli, perché qui non se ne copia nessuno.
+
+**Cosa non si fa, di proposito.**
+
+- **Un blocco di Hyrox non nomina un esercizio**: resta alle otto stazioni. Un Hyrox «in palestra senza slitta», con i
+  sostituti, vorrebbe due nomi sulla stessa carta (la tendina delle stazioni e il campo): è una decisione di Luca e Davide.
+- **Le ripetizioni e il carico restano nel campo «Passo»** («21 × 43 kg»), come i wall ball del lotto 1: niente colonne
+  nuove, e il tracker non chiede i chili fatti. Un confronto nel tempo dei carichi di un WOD è un altro lavoro.
+- **Un esercizio ritirato senza un successore**: il suo nome il catalogo non lo riconosce più, e un blocco che lo nomina
+  non si risalva finché non si cambia. Oggi non ce ne sono: i ritirati hanno lasciato il nome a chi ne ha preso il posto.
+- **Di un AMRAP il tracker non conta i giri**: si spunta, e i giri si scrivono nella nota.
+- **La miniatura dell'esercizio sulla carta del blocco**: aspetta i disegni nuovi, per non toccare ora il frammento che
+  l'altra sessione sta cambiando.
+- **I numeri del CrossFit non li ha ancora riletti Davide**: i carichi delle versioni di chi comincia e degli intermedi
+  sono una scala sui carichi di riferimento, scritta su delega. La pagina `docs/prodotto/CATALOGO-ALLENAMENTI.md` lo dice in
+  cima.
+
+**Provato.** `ABlockNamesACatalogueExerciseTest` (il nome che diventa id, il rifiuto, lo sport, le copie),
+`TheWorkoutCatalogTest` (ogni versione di ogni allenamento si salva dal servizio vero, nelle due lingue e per i tre
+sessi dichiarati o no; le regole nuove rifiutano con il loro motivo), `AScheduleOfEverySportTest` e
+`ABlockWorkoutIsTrackedLikeTheGymTest` (le pagine rese), `PlanBlocksInWordsTest`, `TheWatchLapsFillTheRepeatsTest`: ognuna
+vista rossa togliendo la regola. V251 girata su un database con le schede di prima; la creazione, la scheda, il cambio
+di esercizio, il rifiuto e il tracker guardati a 360 e 390 punti.
 
 ## 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
 

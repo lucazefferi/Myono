@@ -792,12 +792,18 @@ Cosa tenere d'occhio:
 - **In memoria** il catalogo occupa qualche centinaio di KB, fisso: non cresce con gli atleti.
 
 **Il catalogo degli allenamenti si controlla all'avvio, e non scrive niente** (dal 24/11/2026). Accanto a quello degli
-esercizi c'è `src/main/resources/catalogo/allenamenti.json`, gli allenamenti di Hyrox (e poi CrossFit e OCR) da cui
+esercizi c'è `src/main/resources/catalogo/allenamenti.json`, gli allenamenti di Hyrox e di CrossFit (e poi OCR) da cui
 vengono i modelli di «Nuovo circuito»: sta in memoria, non va nel database, non ha variabili né migrazioni. **Se il file è
 sbagliato l'applicazione non parte**, come sopra: il registro dice `allenamenti: <id> <livello>: <cosa non va>` per una
 regola non rispettata, o l'errore di lettura del JSON per un campo scritto male; il deploy nuovo non passa il controllo di
 salute e resta attivo quello di prima; si corregge il file e si rilascia. Lo controlla `TheWorkoutCatalogTest`, nella
-suite. Un rollback non lascia niente indietro.
+suite. Un rollback non lascia niente indietro. **Gli allenamenti nominano gli esercizi per id**: un id tolto dal file degli
+esercizi (invece di segnarlo `retired`) è la stessa applicazione che non parte, con «l'esercizio non è nel catalogo».
+
+**`V251` è additiva** (24/11/2026): una colonna `catalog_id` nullabile su `training_plan_blocks` e su `workout_blocks`,
+con la chiave esterna al catalogo degli esercizi, un CHECK e un indice parziale ciascuna. Tabelle piccole, nessun
+riempimento. L'immagine di prima la colonna non la conosce e continua a scrivere i suoi blocchi: un rollback lascia
+nel database i nomi già scritti, che l'immagine vecchia non legge e non tocca.
 
 **Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di
 prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel registro) ha fatto il suo giro al primo

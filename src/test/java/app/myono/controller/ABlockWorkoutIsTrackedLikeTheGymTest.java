@@ -80,6 +80,31 @@ class ABlockWorkoutIsTrackedLikeTheGymTest {
                 .contains(">Km<").contains("Defaticamento · 10:00").contains("</main>");
     }
 
+    /**
+     * Un blocco che nomina un esercizio del catalogo (V251, DA-FARE §104 lotto 2) lo dice nel titolo della sua carta, come
+     * una stazione di Hyrox dice la sua: «Thruster con bilanciere», non «Lavoro». Il nome viene dal catalogo, nella lingua
+     * della pagina; un id che il catalogo non ha lascia il titolo di prima, il tipo, invece di rompere la pagina.
+     */
+    @Test
+    @DisplayName("nel tracker il titolo di un blocco che nomina un esercizio è il movimento")
+    void aNamedBlockSaysItsExercise() {
+        java.util.function.Function<String, WorkoutBlockLogView> block = id -> new WorkoutBlockLogView(UUID.randomUUID(),
+                1, Kind.WORK, null, null, "21 × 43 kg", null, null, null, false, SportType.CROSSFIT,
+                List.of(rep(1, null, false)), null, null, id);
+        WorkoutBlockLogView thruster = block.apply("own_thruster");
+        WorkoutBlockLogView gone = block.apply("un_id_che_non_c_e");
+        WorkoutSessionView workout = new WorkoutSessionView(UUID.randomUUID(), "21-15-9", Instant.now().minusSeconds(600),
+                null, null, null, List.of(), null, SportType.CROSSFIT, List.of(thruster, gone));
+        String page = new TrackerPages().with(workout).open(workout.id()).page();
+
+        assertThat(app.myono.view.TemplatePages.element(page, "id=\"session-block-" + thruster.id() + "\""))
+                .as("un movimento che si conta dice ripetizioni e carico al posto della misura, anche a carta chiusa")
+                .contains(">Thruster con bilanciere · 21 × 43 kg<");
+        assertThat(app.myono.view.TemplatePages.element(page, "id=\"session-block-" + gone.id() + "\""))
+                .contains(">Lavoro<").doesNotContain("un_id_che_non_c_e").doesNotContain("Lavoro · 21");
+        assertThat(page).contains("</main>");
+    }
+
     @Test
     @DisplayName("le caselle per sport: il nuoto per cento metri, gli ergometri per cinquecento, CrossFit tempo e recupero")
     void theColumnsFollowTheSport() {

@@ -75,6 +75,18 @@
               saved=${row != null and row.id != null},
               recByMetres=${row != null and row.recoversByDistance()},
               sets=${row == null or row.sets.isEmpty()} ? ${ {null} } : ${row.sets}">
+    <!--/* L'ESERCIZIO CHE IL BLOCCO NOMINA (V251, DA-FARE §104 lotto 2): il movimento di un WOD di CrossFit, dal catalogo
+         degli esercizi. Un campo di testo con i suggerimenti del browser (list=, l'elenco exerciseNames e' uno per
+         pagina), cosi' funziona senza script; il server riconosce il nome e rifiuta quello che il catalogo non ha
+         (TrainingPlanService.exerciseOf). Lo mostra il foglio di stile, solo per CrossFit, come la stazione per Hyrox; il
+         server lo butta su ogni altro sport. Il titolo della carta prende il suo nome (app.js: summarise, titleOf). */-->
+    <span class="planned-field plan-block-target plan-block-exercise">
+        <label th:attr="for=${index == null} ? null : ${'exercise-' + index}" th:text="#{plan.blocks.field.exercise}">Exercise</label>
+        <input type="text" autocomplete="off" list="exercise-names" data-block-field="exercise"
+               th:attr="id=${index == null} ? null : ${'exercise-' + index}, name=${base == null} ? null : ${base + 'exercise'}"
+               th:value="${row == null} ? null : ${row.exercise}"
+               th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}">
+    </span>
     <fieldset class="plan-filter plan-block-measure">
         <legend class="sr-only" th:text="#{plan.blocks.field.measure}">Measure</legend>
         <label class="programme-pill">
@@ -177,6 +189,12 @@
     </span>
 </div>
 
+<!--/* I nomi degli esercizi del catalogo, per i suggerimenti del campo «Esercizio» di ogni blocco: una volta per pagina,
+     nella lingua di chi legge, senza i ritirati. Il catalogo e' nel modello di ogni pagina (ExercisePhotosAdvice). */-->
+<datalist th:fragment="exerciseNames" id="exercise-names">
+    <th:block th:each="one : ${exercisePhotos?.all()}"><option th:unless="${one.retired()}" th:value="${one.name(#locale.language)}"></option></th:block>
+</datalist>
+
 <!--/* Le voci della tendina del tipo, una volta per le tre tendine che le mostrano. Il Recupero non si sceglie dal
      26/10: c'e' solo nel blocco che lo era gia'. */-->
 <th:block th:fragment="kindOptions(chosen)">
@@ -191,7 +209,8 @@
   «4 serie» quando le serie non sono uguali (V157) - e la spunta di «Duplica» (26/10); dentro il tipo, i campi del blocco e
   «Rimuovi blocco». IL NOME E' QUELLO DELL'ESERCIZIO (Davide, 24/11: «Il titolo lavoro deve prendere il nome
   dell'esercizio e sotto la misura»): la stazione di Hyrox («Wall balls», sotto «25 × 6 kg»), «Corsa» per un lavoro di Hyrox
-  senza stazione («Corsa», sotto «1000 m · 5:19/km»), altrimenti il tipo - la regola del tracker e di «Riordina», chiesta a
+  senza stazione («Corsa», sotto «1000 m · 5:19/km»), l'esercizio del catalogo che un blocco di CrossFit nomina («Thruster
+  con bilanciere», sotto «21 × 43 kg»; V251), altrimenti il tipo - la regola del tracker e di «Riordina», chiesta a
   Java (BlockFields.titleKey, da BlockRow.titleKeyOf). La riga sotto non ripete la stazione; piu' serie contate a ripetizioni, senza metri, dicono quante
   sono («4 sessioni · 20 × 6 kg»); senza misura ne' passo dice «da scrivere». Il sommario lo
   riscrive app.js mentre si scrive, con la stessa regola (summarise; data-run-label c'e' solo per Hyrox): chi cambia la
@@ -206,12 +225,13 @@
                    measured=${row != null and (!row.uniform() or (first != null and !#strings.isEmpty(first.amount)))},
                    aimed=${row != null and row.uniform() and first != null and !#strings.isEmpty(first.target)},
                    hyrox=${scheduleSport != null and scheduleSport.name() == 'HYROX'},
+                   named=${row != null and scheduleSport != null and scheduleSport.name() == 'CROSSFIT' and !#strings.isEmpty(row.exercise)},
                    titleKey=${T(app.myono.dto.PlanBlocksForm.BlockRow).titleKeyOf(row, scheduleSport)}">
     <summary class="plan-create-exercise-summary">
         <span class="plan-create-exercise-summary-copy">
             <strong class="plan-create-exercise-summary-name" data-block-summary-name
                     th:attr="data-run-label=${hyrox} ? #{sport.running} : null"
-                    th:text="#{${titleKey}}">Work</strong>
+                    th:text="${named} ? ${row.exercise} : #{${titleKey}}">Work</strong>
             <span class="plan-create-exercise-summary-meta" data-block-summary-what
                   th:attr="data-empty=#{plan.blocks.toFill}, data-sets=#{plan.blocks.setsCount(99)}"><th:block
                   th:unless="${measured or aimed}" th:text="#{plan.blocks.toFill}">to fill in</th:block><th:block

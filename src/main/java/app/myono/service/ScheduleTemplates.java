@@ -12,6 +12,7 @@ import app.myono.dto.BlockFields;
 import app.myono.dto.CatalogWorkout;
 import app.myono.dto.PlanBlocksForm;
 import app.myono.model.Sex;
+import app.myono.model.SkillLevel;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlanBlock.Kind;
 import app.myono.model.UserAccount;
@@ -70,7 +71,10 @@ public class ScheduleTemplates {
         WALK_BRISK(SportType.WALKING), HIKE_LONG(SportType.HIKING),
         SWIM_EASY(SportType.SWIMMING), SWIM_PACE(SportType.SWIMMING), SWIM_LONG(SportType.SWIMMING),
         HYROX_SIMULATION(SportType.HYROX, "hyrox_full_simulation"),
-        HYROX_STATIONS(SportType.HYROX, "hyrox_run_wall_balls");
+        HYROX_STATIONS(SportType.HYROX, "hyrox_run_wall_balls"),
+        CROSSFIT_AMRAP(SportType.CROSSFIT, "cf_amrap_pull_push_squat"),
+        CROSSFIT_FOR_TIME(SportType.CROSSFIT, "cf_thruster_pull_up_21_15_9"),
+        CROSSFIT_EMOM(SportType.CROSSFIT, "cf_emom_swing_burpee");
 
         private final SportType sport;
         private final String workout;
@@ -120,7 +124,7 @@ public class ScheduleTemplates {
         form.setName(name);
         form.setSport(template.sport().id());
         if (template.workout() != null) {
-            form.setBlocks(fromTheCatalog(disciplines.findFor(userId), template.workout(),
+            form.setBlocks(fromTheCatalog(disciplines.findFor(userId), template,
                     accounts.findById(userId).map(UserAccount::getSex).orElse(null), locale));
             return form;
         }
@@ -178,36 +182,52 @@ public class ScheduleTemplates {
             case SWIM_LONG -> {
                 rows.add(row(Kind.WORK, 1, 2000, null, hundred(swim + PlanWriter.SWIM_LONG_OFFSET), null, null));
             }
-            // I modelli di Hyrox sono usciti sopra: vengono dal catalogo degli allenamenti.
-            case HYROX_SIMULATION, HYROX_STATIONS -> { }
+            // I modelli di Hyrox e di CrossFit sono usciti sopra: vengono dal catalogo degli allenamenti.
+            case HYROX_SIMULATION, HYROX_STATIONS, CROSSFIT_AMRAP, CROSSFIT_FOR_TIME, CROSSFIT_EMOM -> { }
         }
         form.setBlocks(rows);
         return form;
     }
 
     /**
-     * I blocchi di un allenamento del catalogo per questo atleta: la versione del suo livello di Hyrox, la corsa al passo
-     * di gara del suo tempo dichiarato (o il chilometro secco più {@link PlanWriter#HYROX_RUN_OVER_FLAT}, come nei
-     * piani), gli altri passi dagli scarti dei piani, e il peso di gara del suo sesso. Le discipline e il sesso si leggono
-     * una volta, da chi chiama.
+     * Il nome dell'esercizio del catalogo che un blocco nomina (V251), nella lingua della pagina, o null: quello che la
+     * pagina della scheda scrive nel campo «Esercizio», e che il salvataggio riconosce.
      */
-    private List<PlanBlocksForm.BlockRow> fromTheCatalog(List<AthleteDiscipline> mine, String workoutId, Sex sex,
+    public String exerciseName(String catalogId, java.util.Locale locale) {
+        return blocks.exerciseName(catalogId, locale);
+    }
+
+    /**
+     * I blocchi di un allenamento del catalogo per questo atleta: la versione del suo livello, i passi di corsa dai suoi
+     * numeri e dagli scarti dei piani, e i chili del suo sesso. Le discipline e il sesso si leggono una volta, da chi
+     * chiama.
+     *
+     * <p><b>Il livello.</b> Di Hyrox viene dal tempo dichiarato ({@link PlanWriter#hyroxLevel}); di CrossFit è quello
+     * detto in «Cosa alleni» (V190), e chi non l'ha detto prende la versione di chi comincia - la scelta prudente, come
+     * per l'Hyrox senza un tempo: una scheda con le trazioni a chi non ne fa è peggio di una troppo facile, che si cambia.
+     *
+     * <p><b>La corsa di gara</b> è quella dell'Hyrox: dal tempo dichiarato, o il chilometro secco più
+     * {@link PlanWriter#HYROX_RUN_OVER_FLAT}. Un allenamento di CrossFit non la usa ({@link WorkoutCatalog}).
+     */
+    private List<PlanBlocksForm.BlockRow> fromTheCatalog(List<AthleteDiscipline> mine, Template template, Sex sex,
             java.util.Locale locale) {
         int flat = mine.stream()
                 .filter(row -> row.sport() == SportType.RUNNING && row.level() != null && row.level().paceOneKm() != null)
                 .map(row -> row.level().paceOneKm()).filter(pace -> pace > 0).findFirst().orElse(PACE_IF_UNSAID);
-        AthleteDiscipline.Level hyrox = mine.stream()
-                .filter(row -> row.sport() == SportType.HYROX && row.level() != null)
+        AthleteDiscipline.Level declared = mine.stream()
+                .filter(row -> row.sport() == template.sport() && row.level() != null)
                 .map(AthleteDiscipline::level).findFirst().orElse(AthleteDiscipline.Level.NOTHING_DECLARED);
-        Integer race = PlanWriter.hyroxRunPace(hyrox.hyroxFull(), hyrox.hyroxHalf());
-        CatalogWorkout workout = workouts.find(workoutId)
-                .orElseThrow(() -> new IllegalStateException("allenamenti: manca " + workoutId));
-        return blocks.rows(
-                workout.versions().get(PlanWriter.hyroxLevel(hyrox.hyroxFull(), hyrox.hyroxHalf(), hyrox.yearsTraining())),
+        Integer race = PlanWriter.hyroxRunPace(declared.hyroxFull(), declared.hyroxHalf());
+        SkillLevel level = template.sport() == SportType.HYROX
+                ? PlanWriter.hyroxLevel(declared.hyroxFull(), declared.hyroxHalf(), declared.yearsTraining())
+                : declared.skill() != null ? declared.skill() : SkillLevel.BEGINNER;
+        CatalogWorkout workout = workouts.find(template.workout())
+                .orElseThrow(() -> new IllegalStateException("allenamenti: manca " + template.workout()));
+        return blocks.rows(workout.versions().get(level),
                 new WorkoutBlocks.Paces(flat + PlanWriter.EASY_OFFSET,
                         race != null ? race : flat + PlanWriter.HYROX_RUN_OVER_FLAT,
                         flat + PlanWriter.THRESHOLD_OFFSET, flat + PlanWriter.INTERVALS_OFFSET),
-                sex, locale);
+                sex, locale, template.sport());
     }
 
     private int paceOf(UUID userId, SportType sport, int fallback) {

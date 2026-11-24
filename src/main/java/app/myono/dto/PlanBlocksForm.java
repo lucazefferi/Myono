@@ -80,7 +80,8 @@ public class PlanBlocksForm {
     }
 
     /**
-     * Un blocco come e' scritto nei campi: il tipo, la misura delle serie («Distanza | Tempo»), la stazione di Hyrox, la
+     * Un blocco come e' scritto nei campi: il tipo, la misura delle serie («Distanza | Tempo»), la stazione di Hyrox o
+     * l'esercizio del catalogo (V251), la
      * misura dei recuperi («Il recupero si misura a», V179) e le serie, una riga per serie (V157) con la sua riga di
      * recupero sotto.
      */
@@ -89,6 +90,7 @@ public class PlanBlocksForm {
         private String kind;
         private String measure;
         private String station;
+        private String exercise;
         private String recoveryMeasure;
         private List<SetRow> sets = new ArrayList<>();
 
@@ -182,6 +184,25 @@ public class PlanBlocksForm {
         /** Se i recuperi si misurano a distanza: la riga «REC» dice metri e non tempo. */
         public boolean recoversByDistance() {
             return "DISTANCE".equals(recoveryMeasure);
+        }
+
+        /**
+         * L'esercizio del catalogo che il blocco nomina, col suo nome com'è scritto nel campo («Thruster con bilanciere»):
+         * il servizio lo riconosce dal catalogo ({@code TrainingPlanService}), e un nome che non c'è rifiuta il
+         * salvataggio. Vuoto per nessuno.
+         */
+        public String getExercise() {
+            return exercise;
+        }
+
+        public void setExercise(String exercise) {
+            this.exercise = exercise;
+        }
+
+        /** Lo stesso blocco, con l'esercizio che nomina: per chi scrive le righe da un allenamento del catalogo. */
+        public BlockRow naming(String exerciseName) {
+            this.exercise = exerciseName;
+            return this;
         }
 
         public String getStation() {

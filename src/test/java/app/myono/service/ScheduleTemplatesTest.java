@@ -1,6 +1,5 @@
 package app.myono.service;
 
-import static app.myono.service.CatalogLinks.NO_CATALOG;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -92,7 +91,7 @@ class ScheduleTemplatesTest {
         return written(new WorkoutBlocks(exercises, messages).rows(
                 new WorkoutCatalog(app.myono.TestJson.mapper(), exercises).find(workout).orElseThrow().versions().get(level),
                 new WorkoutBlocks.Paces(270 + PlanWriter.EASY_OFFSET, racePace, 270 + PlanWriter.THRESHOLD_OFFSET,
-                        270 + PlanWriter.INTERVALS_OFFSET), sex, Locale.ITALIAN));
+                        270 + PlanWriter.INTERVALS_OFFSET), sex, Locale.ITALIAN, SportType.HYROX));
     }
 
     /**
@@ -224,7 +223,8 @@ class ScheduleTemplatesTest {
     void everyTemplateSaves() {
         TrainingPlanRepository repository = mock(TrainingPlanRepository.class);
         TrainingPlanService service = new TrainingPlanService(repository, new IdGenerator(), new RestPeriod(),
-                mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG, CatalogLinks.NO_SWAPS,
+                mock(org.springframework.context.ApplicationEventPublisher.class),
+                CatalogLinks.on(new ExerciseCatalog(app.myono.TestJson.mapper())), CatalogLinks.NO_SWAPS,
                 CatalogLinks.NO_HISTORY,
                 org.mockito.Mockito.mock(app.myono.repository.MacroCycleDayRepository.class));
         ScheduleTemplates templates = templates(300);

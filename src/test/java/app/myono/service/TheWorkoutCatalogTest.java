@@ -1,6 +1,5 @@
 package app.myono.service;
 
-import static app.myono.service.CatalogLinks.NO_CATALOG;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -84,7 +83,7 @@ class TheWorkoutCatalogTest {
                     for (Step step : part.steps()) {
                         if (step.isRun()) {
                             paces.add(step.pace());
-                        } else {
+                        } else if (step.effort() != null) {
                             efforts.add(step.effort());
                         }
                     }
@@ -123,8 +122,8 @@ class TheWorkoutCatalogTest {
     @DisplayName("ogni versione di ogni allenamento diventa una scheda che si salva, nelle due lingue, con i passi nei 40 caratteri")
     void everyVersionSavesAsASchedule() {
         TrainingPlanService service = new TrainingPlanService(mock(TrainingPlanRepository.class), new IdGenerator(),
-                new RestPeriod(), mock(org.springframework.context.ApplicationEventPublisher.class), NO_CATALOG,
-                CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY,
+                new RestPeriod(), mock(org.springframework.context.ApplicationEventPublisher.class),
+                CatalogLinks.on(EXERCISES), CatalogLinks.NO_SWAPS, CatalogLinks.NO_HISTORY,
                 mock(app.myono.repository.MacroCycleDayRepository.class));
         int saved = 0;
         for (CatalogWorkout workout : CATALOG.all()) {
@@ -132,7 +131,7 @@ class TheWorkoutCatalogTest {
                 for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
                   for (Sex sex : java.util.Arrays.asList(null, Sex.FEMALE, Sex.MALE)) {
                     String where = workout.id() + " " + version.getKey() + " " + locale + " " + sex;
-                    List<BlockRow> rows = BLOCKS.rows(version.getValue(), PACES, sex, locale);
+                    List<BlockRow> rows = BLOCKS.rows(version.getValue(), PACES, sex, locale, workout.sports().get(0));
                     assertThat(rows).as(where).isNotEmpty().hasSize(WorkoutCatalog.blocksOf(version.getValue()))
                             .hasSizeLessThanOrEqualTo(TrainingPlan.MOST_BLOCKS);
                     for (BlockRow row : rows) {
@@ -146,6 +145,15 @@ class TheWorkoutCatalogTest {
                     form.setName(locale == Locale.ITALIAN ? workout.nameIt() : workout.nameEn());
                     form.setSport(workout.sports().get(0).id());
                     form.setBlocks(rows);
+                    // Fuori dall'Hyrox ogni blocco di un esercizio lo nomina, con un nome che il salvataggio riconosce
+                    // (V251): il blocco che dice il tempo di un AMRAP e la corsa non nominano niente.
+                    if (workout.sports().get(0) != app.myono.model.SportType.HYROX) {
+                        assertThat(rows).as(where).allSatisfy(row -> assertThat(row.getStation()).isNull());
+                        assertThat(rows.stream().filter(row -> row.getExercise() != null).count()).as(where)
+                                .isEqualTo(named(version.getValue()));
+                    } else {
+                        assertThat(rows).as(where).allSatisfy(row -> assertThat(row.getExercise()).isNull());
+                    }
                     assertThat(service.createBlocks(UUID.randomUUID(), form, null).refusal()).as(where).isNull();
                     saved++;
                   }
@@ -154,6 +162,16 @@ class TheWorkoutCatalogTest {
         }
         assertThat(saved).as("tre livelli, due lingue, e chi non ha detto il sesso, una donna, un uomo")
                 .isEqualTo(CATALOG.all().size() * 18);
+    }
+
+    /** Quanti blocchi di {@code version} nominano un esercizio: uno per passo che non è corsa, contato come i blocchi. */
+    private static long named(Version version) {
+        long named = 0;
+        for (Part part : version.parts()) {
+            long exercises = part.steps().stream().filter(step -> !step.isRun()).count();
+            named += part.amrapS() != null || part.steps().size() == 1 ? exercises : exercises * part.rounds();
+        }
+        return named;
     }
 
     /**
@@ -167,7 +185,7 @@ class TheWorkoutCatalogTest {
                 new Part(Kind.WARMUP, null, null, List.of(new Step(1500, Pace.EASY, null, null, null, null, null))),
                 work(4, 60, station("own_wall_ball", null, 25), run(1000)),
                 new Part(Kind.COOLDOWN, null, null, List.of(new Step(1000, Pace.EASY, null, null, null, null, null)))));
-        List<BlockRow> rows = BLOCKS.rows(version, PACES, null, Locale.ITALIAN);
+        List<BlockRow> rows = BLOCKS.rows(version, PACES, null, Locale.ITALIAN, app.myono.model.SportType.HYROX);
 
         assertThat(rows).hasSize(WorkoutCatalog.blocksOf(version));
         assertThat(rows).extracting(BlockRow::getKind).containsExactly("WARMUP", "WORK", "WORK", "WORK", "WORK", "WORK",
@@ -188,7 +206,7 @@ class TheWorkoutCatalogTest {
         assertThat(run.getSets().get(0).getTarget()).as("la corsa al passo di gara").isEqualTo("5:19/km");
         assertThat(run.getSets().get(0).getRecovery()).as("il recupero dopo il giro").isEqualTo("1:00");
         assertThat(rows.get(8).getSets().get(0).getRecovery()).as("dopo l'ultimo giro, il defaticamento").isEmpty();
-        assertThat(BLOCKS.rows(version, PACES, null, Locale.ENGLISH).get(1).getSets().get(0).getTarget())
+        assertThat(BLOCKS.rows(version, PACES, null, Locale.ENGLISH, app.myono.model.SportType.HYROX).get(1).getSets().get(0).getTarget())
                 .isEqualTo("25 × race weight");
     }
 
@@ -210,14 +228,14 @@ class TheWorkoutCatalogTest {
                 new Step(null, null, "own_wall_ball", null, null, 20, Effort.EASY),
                 new Step(null, null, "Sled_Push", 25, null, null, Effort.HARD))));
 
-        assertThat(BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN).subList(0, 8))
+        assertThat(BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(0, 8))
                 .extracting(row -> row.getSets().get(0).getTarget())
                 .containsExactly("25 × 6 kg", "152 kg", "103 kg", "2 × 24 kg", "20 kg", "ritmo gara", "20 × leggero",
                         "pesante");
-        assertThat(BLOCKS.rows(version, PACES, Sex.FEMALE, Locale.ENGLISH).subList(0, 8))
+        assertThat(BLOCKS.rows(version, PACES, Sex.FEMALE, Locale.ENGLISH, app.myono.model.SportType.HYROX).subList(0, 8))
                 .extracting(row -> row.getSets().get(0).getTarget())
                 .containsExactly("25 × 4 kg", "102 kg", "78 kg", "2 × 16 kg", "10 kg", "race pace", "20 × light", "heavy");
-        assertThat(BLOCKS.rows(version, PACES, null, Locale.ITALIAN).subList(0, 5))
+        assertThat(BLOCKS.rows(version, PACES, null, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(0, 5))
                 .extracting(row -> row.getSets().get(0).getTarget())
                 .as("senza il sesso nessun numero: un peso sbagliato si carica").containsExactly("25 × peso gara",
                         "peso gara", "peso gara", "peso gara", "peso gara");
@@ -231,7 +249,7 @@ class TheWorkoutCatalogTest {
                 work(6, 120, new Step(null, null, "Sled_Push", 25, null, null, Effort.HARD)),
                 work(4, 120, new Step(null, null, "own_sled_pull", 25, null, null, Effort.EASY)),
                 work(3, null, new Step(null, null, "own_burpee_broad_jump", null, 60, null, Effort.EASY))));
-        List<BlockRow> rows = BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN);
+        List<BlockRow> rows = BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN, app.myono.model.SportType.HYROX);
 
         assertThat(rows).extracting(BlockRow::getStation).containsExactly("SKI_ERG", "SLED_PUSH", "SLED_PULL",
                 "BURPEE_BROAD_JUMP");
@@ -273,6 +291,130 @@ class TheWorkoutCatalogTest {
         }
         return new CatalogWorkout("prova", "Prova", "Trial", List.of(SportType.HYROX), format, Stimulus.RACE_PACE,
                 "Perché sì.", "Because.", change.apply(versions));
+    }
+
+    /** Un allenamento di CrossFit di prova: le stesse parti nelle tre versioni. */
+    private static CatalogWorkout crossfit(Format format, Part... parts) {
+        Map<SkillLevel, Version> versions = new EnumMap<>(SkillLevel.class);
+        for (SkillLevel level : SkillLevel.values()) {
+            versions.put(level, new Version(40, List.of(parts)));
+        }
+        return new CatalogWorkout("prova_cf", "Prova", "Trial", List.of(SportType.CROSSFIT), format, Stimulus.THRESHOLD,
+                "Perché sì.", "Because.", versions);
+    }
+
+    private static Step move(String exercise, Integer reps, Integer metres, List<java.math.BigDecimal> kg) {
+        return new Step(null, null, exercise, metres, null, reps, null, kg);
+    }
+
+    private static List<java.math.BigDecimal> kg(String women, String men) {
+        return List.of(new java.math.BigDecimal(women), new java.math.BigDecimal(men));
+    }
+
+    /**
+     * Il lotto 2 (24/11): un WOD di CrossFit. Scritto qui e non letto dal file, come le prove sopra. Un «più giri
+     * possibile» è il blocco con il suo tempo e poi un giro dei suoi passi; un EMOM è un blocco per finestra, con dentro
+     * quello che c'è da fare; i chili sono quelli del sesso dell'atleta; e ogni blocco nomina il suo esercizio con il nome
+     * del catalogo nella lingua della pagina - mai una stazione, che è solo dell'Hyrox.
+     */
+    @Test
+    @DisplayName("un AMRAP dice il tempo e poi un giro, un EMOM è un blocco per finestra, e i chili sono quelli dell'atleta")
+    void theTimedWorksBecomeBlocks() {
+        Version amrap = new Version(30, List.of(new Part(Kind.WORK, null, null, 720, null, List.of(
+                move("own_thruster", 10, null, kg("29", "43")), move("Pullups", 5, null, null),
+                new Step(null, null, "Rowing_Stationary", 250, null, null, Effort.HARD)))));
+        List<BlockRow> rows = BLOCKS.rows(amrap, PACES, Sex.MALE, Locale.ITALIAN, SportType.CROSSFIT);
+        assertThat(rows).hasSize(4).hasSize(WorkoutCatalog.blocksOf(amrap));
+        assertThat(rows.get(0).byTime()).isTrue();
+        assertThat(rows.get(0).getExercise()).as("il blocco del tempo non nomina niente").isNull();
+        assertThat(rows.get(0).getSets()).singleElement().satisfies(set -> {
+            assertThat(set.getAmount()).isEqualTo("12:00");
+            assertThat(set.getTarget()).isEqualTo("più giri possibile");
+        });
+        assertThat(rows.subList(1, 4)).extracting(BlockRow::getExercise)
+                .containsExactly("Thruster con bilanciere", "Trazioni alla sbarra", "Vogatore");
+        assertThat(rows.subList(1, 4)).extracting(row -> row.getSets().get(0).getTarget())
+                .containsExactly("10 × 43 kg", "5 rip.", "forte");
+        assertThat(rows.get(3).getSets().get(0).getAmount()).as("i metri del vogatore sono la misura").isEqualTo("250");
+        assertThat(rows).as("la stazione è solo dell'Hyrox, anche per il vogatore").allSatisfy(
+                row -> assertThat(row.getStation()).isNull());
+
+        assertThat(BLOCKS.rows(amrap, PACES, Sex.FEMALE, Locale.ENGLISH, SportType.CROSSFIT).get(1))
+                .satisfies(row -> {
+                    assertThat(row.getExercise()).isEqualTo(EXERCISES.find("own_thruster").orElseThrow().nameEn());
+                    assertThat(row.getSets().get(0).getTarget()).isEqualTo("10 × 29 kg");
+                });
+        assertThat(BLOCKS.rows(amrap, PACES, null, Locale.ITALIAN, SportType.CROSSFIT).get(1).getSets().get(0)
+                .getTarget()).as("chi il sesso non l'ha detto li legge tutti e due").isEqualTo("10 × 29/43 kg");
+        assertThat(WorkoutBlocks.kilos(kg("15", "22.5"), Sex.MALE, Locale.ITALIAN)).isEqualTo("22,5 kg");
+        assertThat(WorkoutBlocks.kilos(kg("15", "22.5"), Sex.MALE, Locale.ENGLISH)).isEqualTo("22.5 kg");
+        assertThat(WorkoutBlocks.kilos(kg("20", "20"), null, Locale.ITALIAN)).isEqualTo("20 kg");
+
+        // Un EMOM alternato: due passi, tre giri, sei finestre da un minuto. Uno solo: un blocco con una serie per minuto.
+        Version emom = new Version(30, List.of(
+                new Part(Kind.WORK, 3, null, null, 60, List.of(move("One-Arm_Kettlebell_Swings", 15, null, kg("12", "16")),
+                        new Step(null, null, "Rowing_Stationary", 150, null, null, Effort.EASY))),
+                new Part(Kind.WORK, 10, null, null, 90, List.of(move("own_burpee", 8, null, null)))));
+        List<BlockRow> minutes = BLOCKS.rows(emom, PACES, Sex.MALE, Locale.ITALIAN, SportType.CROSSFIT);
+        assertThat(minutes).hasSize(7).hasSize(WorkoutCatalog.blocksOf(emom));
+        assertThat(minutes.subList(0, 6)).allSatisfy(row -> {
+            assertThat(row.byTime()).as("il tempo del blocco è la finestra").isTrue();
+            assertThat(row.getSets()).singleElement().satisfies(set -> {
+                assertThat(set.getAmount()).isEqualTo("1:00");
+                assertThat(set.getRecovery()).as("il recupero è il resto del minuto").isEmpty();
+            });
+        });
+        assertThat(minutes.subList(0, 2)).extracting(row -> row.getSets().get(0).getTarget())
+                .containsExactly("15 × 16 kg", "150 m · facile");
+        assertThat(minutes.get(6).getSets()).hasSize(10).allSatisfy(set -> {
+            assertThat(set.getAmount()).isEqualTo("1:30");
+            assertThat(set.getTarget()).isEqualTo("8 rip.");
+        });
+        assertThat(minutes.get(6).getExercise()).isEqualTo("Burpee");
+    }
+
+    @Test
+    @DisplayName("le regole del lotto 2: un lavoro a tempo sta nella sua forma e non ha recupero, e i chili sono due")
+    void theTimedRulesRefuseWithTheirReason() {
+        Step thruster = move("own_thruster", 10, null, kg("29", "43"));
+        Step pull = move("Pullups", 5, null, null);
+        Part amrap = new Part(Kind.WORK, null, null, 720, null, List.of(thruster, pull));
+        Part emom = new Part(Kind.WORK, 5, null, null, 60, List.of(thruster, pull));
+        assertThat(WorkoutCatalog.of(List.of(crossfit(Format.AMRAP, amrap)), EXERCISES).all()).hasSize(1);
+        assertThat(WorkoutCatalog.of(List.of(crossfit(Format.EMOM, emom)), EXERCISES).all()).hasSize(1);
+
+        refused("amrapS sta solo in un AMRAP", crossfit(Format.CONTINUOUS, amrap));
+        refused("everyS sta solo in un EMOM", crossfit(Format.ROUNDS, emom));
+        refused("vuole un lavoro con il suo tempo", crossfit(Format.AMRAP, work(null, null, thruster, pull)));
+        refused("vuole un lavoro con la sua finestra", crossfit(Format.EMOM, work(null, null, thruster, pull)));
+        refused("in un modo solo", crossfit(Format.AMRAP, new Part(Kind.WORK, null, null, 720, 60, List.of(thruster))));
+        refused("solo un lavoro è a tempo",
+                crossfit(Format.AMRAP, amrap, new Part(Kind.COOLDOWN, null, null, 300, null, List.of(pull))));
+        refused("non ha giri contati", crossfit(Format.AMRAP, new Part(Kind.WORK, 3, null, 720, null, List.of(thruster))));
+        refused("non ha un recupero", crossfit(Format.EMOM, new Part(Kind.WORK, 5, 30, null, 60, List.of(thruster, pull))));
+        refused("in minuti interi", crossfit(Format.AMRAP, new Part(Kind.WORK, null, null, 750, null, List.of(thruster))));
+        refused("da trenta secondi", crossfit(Format.EMOM, new Part(Kind.WORK, 5, null, null, 20, List.of(thruster))));
+        refused("il tempo è la finestra", crossfit(Format.EMOM,
+                new Part(Kind.WORK, 5, null, null, 60, List.of(new Step(400, Pace.FAST, null, null, null, null, null)))));
+        refused("il tempo è la finestra", crossfit(Format.EMOM, new Part(Kind.WORK, 5, null, null, 60,
+                List.of(new Step(null, null, "Plank", null, 30, null, Effort.EASY)))));
+        refused("in un modo solo: lo sforzo a parole o i chili", crossfit(Format.AMRAP, amrap,
+                work(null, null, new Step(null, null, "own_thruster", null, null, 10, Effort.HARD, kg("29", "43")))));
+        refused("i chili sono due", crossfit(Format.AMRAP, amrap,
+                work(null, null, move("own_thruster", 10, null, List.of(new java.math.BigDecimal("43"))))));
+        refused("i chili sono due", crossfit(Format.AMRAP, amrap,
+                work(null, null, move("own_thruster", 10, null, kg("43", "29")))));
+        refused("i chili sono due", crossfit(Format.AMRAP, amrap,
+                work(null, null, move("own_thruster", 10, null, kg("29", "430")))));
+        refused("lo sforzo o i chili, o almeno le ripetizioni", crossfit(Format.AMRAP, amrap,
+                work(null, null, move("Rowing_Stationary", null, 500, null))));
+        refused("il passo di gara è solo di un allenamento di Hyrox",
+                crossfit(Format.AMRAP, amrap, work(null, null, run(400))));
+        refused("lo sforzo di gara è solo di un allenamento di Hyrox", crossfit(Format.AMRAP, amrap,
+                work(null, null, new Step(null, null, "Rowing_Stationary", 500, null, null, Effort.RACE))));
+        // Nell'Hyrox i chili di gara li mette la tabella: il file non li scrive.
+        refused("i chili di gara li mette la tabella", workout(Format.ROUNDS, UnaryOperator.identity(),
+                work(3, 60, run(1000), move("own_wall_ball", 20, null, kg("4", "6")))));
     }
 
     private static void refused(String why, CatalogWorkout... workouts) {

@@ -563,10 +563,13 @@
         th:replace="~{fragments/plan-builder :: refusalWhere}"></th:block></th:block>
 
 <!--/* Dove una scheda a blocchi e' stata rifiutata (19/10), dopo la frase: «Blocco 2, sessione 3: c'e' scritto «90».»
-     Il recupero scritto in secondi tornava con la frase sola, e non si capiva quale dei campi. */-->
+     Il recupero scritto in secondi tornava con la frase sola, e non si capiva quale dei campi. La sessione zero e' il
+     blocco stesso - l'esercizio che nomina (V251) - e la frase non dice una sessione: «Blocco 2: c'e' scritto «…».» */-->
 <th:block th:fragment="refusalWhere" th:if="${builderErrorWhere != null}"
-          th:text="' ' + #{plan.blocks.error.where(${builderErrorWhere.block()}, ${builderErrorWhere.set()},
-                   ${builderErrorWhere.written()})}"></th:block>
+          th:text="' ' + (${builderErrorWhere.set() == 0}
+                   ? #{plan.blocks.error.whereBlock(${builderErrorWhere.block()}, ${builderErrorWhere.written()})}
+                   : #{plan.blocks.error.where(${builderErrorWhere.block()}, ${builderErrorWhere.set()},
+                   ${builderErrorWhere.written()})})"></th:block>
 
 <!--/* L'avviso dell'orologio sotto «Esegui» (10/10): vedi sopra, nel costruttore. Senza parametri, quindi va bene anche
      dentro al <main> di una pagina. Dal 26/10 una riga sola (Luca, sulla parte alta della scheda: «fammi mock per compattare

@@ -2709,6 +2709,14 @@ informativo senza vendor lock-in.
 > della stazione e il tipo sta fra i campi; **il peso di gara è in chili**, quelli della categoria Open per il sesso del
 > profilo («peso gara» per chi non l'ha detto; «leggero» e «pesante» restano parole). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
 > le stazioni della simulazione senza misura.*
+> **[v4.606] (2026-11-24)** **Un blocco di CrossFit nomina un esercizio del catalogo** (V251, DECISIONI 2026-11-24 (4),
+> DA-FARE §104 lotto 2): la carta ha il campo «Esercizio», con i suggerimenti del catalogo; il nome scritto diventa l'id
+> del catalogo (`training_plan_blocks.catalog_id`, copiato a «Esegui» su `workout_blocks.catalog_id`), e un nome che il
+> catalogo non ha rifiuta il salvataggio. Il titolo della carta è il movimento, nella scheda, in «Riordina», nella
+> creazione e nel tracker («Thruster con bilanciere · 21 × 43 kg»). **Tre modelli di CrossFit** in «Nuovo circuito» -
+> un AMRAP, un 21-15-9, un EMOM - dal catalogo degli allenamenti, nella versione del livello detto in «Cosa alleni»
+> (principiante per chi non l'ha detto) e con i chili del sesso del profilo. *Fino alla v4.605 un blocco nominava solo
+> una stazione di Hyrox, e il CrossFit non aveva modelli: il movimento si scriveva nel campo «Passo».*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

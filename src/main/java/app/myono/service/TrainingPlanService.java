@@ -268,7 +268,7 @@ public class TrainingPlanService {
     @Transactional(readOnly = true)
     public List<TrainingPlanView> library(UUID userId) {
         return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId).stream()
-                .map(TrainingPlanService::toViewWithBlocks).toList();
+                .map(this::toViewWithBlocks).toList();
     }
 
     /**
@@ -337,7 +337,7 @@ public class TrainingPlanService {
     /** Una scheda, con i blocchi quando e' fatta di blocchi. */
     @Transactional(readOnly = true)
     public Optional<TrainingPlanView> find(UUID userId, UUID planId) {
-        return plans.findByIdAndUserId(planId, userId).map(TrainingPlanService::toViewWithBlocks);
+        return plans.findByIdAndUserId(planId, userId).map(this::toViewWithBlocks);
     }
 
     /**
@@ -565,10 +565,11 @@ public class TrainingPlanService {
 
     /** Un blocco letto e controllato, con le sue serie; si scrive dopo, quando tutte le righe sono state lette. */
     private record ParsedBlock(TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure measure, HyroxStation station,
-            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure) {
+            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId) {
 
         void writeOn(TrainingPlanBlock block, IdGenerator ids) {
             block.update(kind, measure, station, sets, ids::newId);
+            block.name(catalogId);
             block.measureRecoveryIn(recoveryMeasure);
         }
     }
@@ -597,7 +598,7 @@ public class TrainingPlanService {
      *
      * @param skipping la serie da non leggere, da uno (la X della serie); zero per nessuna
      */
-    private static ParsedBlock parse(PlanBlocksForm.BlockRow row, SportType sport, int skipping) {
+    private ParsedBlock parse(PlanBlocksForm.BlockRow row, SportType sport, int skipping) {
         TrainingPlanBlock.Kind kind = kindOf(row.getKind());
         TrainingPlanBlock.Measure measure = row.byTime() ? TrainingPlanBlock.Measure.TIME
                 : TrainingPlanBlock.Measure.DISTANCE;
@@ -640,7 +641,28 @@ public class TrainingPlanService {
         }
         // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
         HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
-        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure);
+        // L'esercizio del catalogo (V251) e' solo degli sport che ne nominano: altrove un valore mandato a mano non si
+        // scrive, come la stazione.
+        String catalogId = TrainingPlanBlock.NAMES_AN_EXERCISE.contains(sport) ? exerciseOf(row.getExercise()) : null;
+        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId);
+    }
+
+    /**
+     * L'id dell'esercizio che il campo «Esercizio» nomina, o null se e' vuoto. Il nome e' uno dei due del catalogo o un
+     * suo sinonimo ({@link CatalogLink#idNamed}). Un nome che il catalogo non ha rifiuta il salvataggio, come un numero
+     * che non si legge: un vuoto al suo posto cancellerebbe il movimento senza dirlo.
+     */
+    private String exerciseOf(String written) {
+        if (written == null || written.isBlank()) {
+            return null;
+        }
+        // Con il blocco e quello che c'era scritto (la regola del 19/10): la scheda si salva da sola a ogni campo, e un
+        // nome sbagliato in un blocco rifiuta anche il salvataggio di un altro - la frase deve dire quale.
+        if (written.strip().length() > TextLimits.EXERCISE_NAME) {
+            throw new BlockFields.Unreadable("plan.blocks.error.exercise").inSet(0, written);
+        }
+        return links.idNamed(written)
+                .orElseThrow(() -> new BlockFields.Unreadable("plan.blocks.error.exercise").inSet(0, written));
     }
 
     /** Il campo che una chiave di rifiuto riguarda, com'era scritto. */
@@ -1473,7 +1495,7 @@ public class TrainingPlanService {
     }
 
     /** La scheda con i blocchi, quando e' fatta di blocchi: la pagina della scheda e la libreria. */
-    private static TrainingPlanView toViewWithBlocks(TrainingPlan plan) {
+    private TrainingPlanView toViewWithBlocks(TrainingPlan plan) {
         if (!plan.getSport().usesBlocks()) {
             return toView(plan);
         }
@@ -1482,7 +1504,9 @@ public class TrainingPlanService {
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
                                         set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode()))
-                                .toList(), block.getRecoveryMeasure())).toList(), plan.isMyonoWrote());
+                                .toList(), block.getRecoveryMeasure(), block.getCatalogId(),
+                        links.englishName(block.getCatalogId()))).toList(),
+                plan.isMyonoWrote());
     }
 
     /**

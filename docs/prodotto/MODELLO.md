@@ -1056,7 +1056,9 @@ coach, il builder - legge solo quelle di palestra (`TrainingPlanService.gym`): u
 senza esercizi», che non è. **Una seduta legata a una scheda a blocchi** arriva invece con i blocchi in una riga e i conti
 fatti da Java (`PlanBlocksInWords`, al più dodici blocchi): «following the schedule "Ripetute", made of these blocks: warm-up
 2 km at 6:00/km; work 6 x 1000 m at 4:38/km, 90 s recovery; … Total 8 km, about 57 min»; dal V157 un blocco con le serie
-diverse le dice una per una, «work 4 sets: 1000 m at 4:30, 90 s recovery + … + 2000 m at 4:40». Il passo di una serie lo
+diverse le dice una per una, «work 4 sets: 1000 m at 4:30, 90 s recovery + … + 2000 m at 4:40»; dal 24/11 (V251) un blocco
+che nomina un esercizio del catalogo lo dice col suo nome inglese («work barbell thruster at 21 × 43
+kg»), come una stazione di Hyrox dice la sua. Il passo di una serie lo
 scrive l'atleta (al più 40 caratteri) e passa com'è, come la nota della seduta. `docs/DECISIONI.md` 2026-10-08 (19) e
 2026-10-09 (1). **Una seduta più corta della sua scheda** - accorciata da un dolore, da una riorganizzazione o a mano - lo dice
 subito dopo i blocchi: «THIS SESSION IS SHORTER than its schedule (10 km instead of the schedule's total): talk about this

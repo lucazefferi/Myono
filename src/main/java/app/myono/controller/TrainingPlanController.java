@@ -789,6 +789,10 @@ public class TrainingPlanController {
                 row.setKind(block.kind().name());
                 row.setMeasure(block.mode().name());
                 row.setStation(block.station() == null ? null : block.station().name());
+                // L'esercizio che il blocco nomina (V251) torna nel suo campo col nome del catalogo, nella lingua della
+                // pagina: salvare senza toccare niente lo riconosce e non cambia niente.
+                row.setExercise(templates.exerciseName(block.catalogId(),
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale()));
                 row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
                 for (app.myono.dto.PlanBlockView.SetView set : block.sets()) {
                     app.myono.dto.PlanBlocksForm.SetRow typedSet = new app.myono.dto.PlanBlocksForm.SetRow();
