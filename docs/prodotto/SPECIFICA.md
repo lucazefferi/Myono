@@ -2201,6 +2201,13 @@ informativo senza vendor lock-in.
     > «Scheda» (la proposta di Myono, la foto letta, quella scritta a mano): quando il nome sceglie un altro esercizio dal
     > menu, o diventa un nome libero, la miniatura cambia con lui. **E le due foto sfumano** una nell'altra in mezzo
     > secondo, ferme sette decimi su ognuna (un giro di 2,4 secondi), invece dello scatto secco a ogni secondo.
+    > **[v4.604] (2026-11-24)** **Sedici esercizi nostri hanno l'illustrazione di RepDB**, e «i nostri» della [v4.282] non
+    > sono più tutti con il manubrio: nove del CrossFit (wall ball, burpee, double under, thruster con bilanciere,
+    > muscle-up alla sbarra, pistol squat, piegamenti a V, strappo con manubrio, SkiErg) e sette degli altri. Due pose
+    > come le foto, o una sola (wall ball, burpee, corda, side plank, Copenhagen plank, dead hang): allora la miniatura
+    > non si alterna e il foglio mostra l'immagine senza «Partenza» e «Arrivo». Nel piè di pagina la citazione che la
+    > licenza chiede, «Exercise data by RepDB (repdb.co)». Gli altri nostri, e i nomi scritti a mano, restano con il
+    > manubrio. `docs/DECISIONI.md` 2026-11-24.
   - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
     server legge virgola e punto, e salvare senza toccarlo non cambia niente. La spunta è alta come le
     scatole accanto.

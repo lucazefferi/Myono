@@ -102,8 +102,18 @@ e per i nomi italiani.
 - ~~**Niente foto** (Luca). Il catalogo tiene le istruzioni scritte, tradotte. Se un giorno si vorranno le foto,
   sono nello stesso commit della sorgente, con la stessa licenza.~~ **Dal 26/10 le foto ci sono** (Luca, 25/10: *«Vorrei
   mettere anche le img?»*): le due della sorgente, partenza e arrivo, per i 169 esercizi di free-exercise-db, scaricate da
-  `tools/exercise-photos.py` in `static/img/esercizi/`; i nostri restano senza. Si vedono come miniatura nella scheda,
+  `tools/exercise-photos.py` in `static/img/esercizi/`; ~~i nostri restano senza~~. Si vedono come miniatura nella scheda,
   nella seduta e in «Sostituisci», e toccate si aprono grandi (`docs/DECISIONI.md` 2026-10-26 (1)).
+- **Dal 24/11 sedici dei nostri hanno l'illustrazione di [RepDB](https://github.com/RepDB/exercise-dataset)** (*«Trova
+  un GitHub per CrossFit con immagini degli esercizi e caricalo sull'app»*): nove del CrossFit (wall ball, burpee,
+  double under, thruster con bilanciere, muscle-up alla sbarra, pistol squat, piegamenti a V, strappo con manubrio,
+  SkiErg) e sette degli altri (nordic curl, bulgarian split squat, affondo laterale, bird dog, side plank, Copenhagen
+  plank, dead hang), ognuno guardato a vista contro il suo disegno. Nel catalogo il campo `illustration` (l'id di RepDB e
+  le pose, una o due); lo stesso strumento le scarica al commit fissato `f12da458`. **La licenza** (RepDB Free Tier
+  v1.0): gratis nelle app, anche a pagamento, con il collegamento visibile «Exercise data by RepDB (repdb.co)», che sta
+  nel piè di pagina; niente ridistribuzione come raccolta (il repository resta privato) e niente modelli generativi.
+  Restano col manubrio, di proposito, quelli che RepDB disegna diversi (toes to bar, hollow hold, swing americano, stacco
+  sumo con tirata alta, girata e spinta con manubrio) e quelli che non ha (`docs/DECISIONI.md` 2026-11-24).
 
 ## 4. I dati: un file, una tabella, e il catalogo in memoria
 

@@ -178,7 +178,9 @@ window.myonoSchermoAcceso = (function () {
  * «la miniatura se cliccata si deve espandere» (Luca). Uno per pagina e non uno per carta, perche' le carte del
  * tracker tornano da sole a ogni spunta e il foglio dentro si chiuderebbe sotto al dito; quindi qui, in cattura e
  * prima dell'apri di casa qui sotto (data-sheet-open), il foglio prende il nome, la spiegazione e le due foto della
- * miniatura toccata. Le parole le ha scritte il server sulla miniatura, e passano come testo.
+ * miniatura toccata. Le parole le ha scritte il server sulla miniatura, e passano come testo. Una miniatura senza
+ * data-photo-end ha una posa sola (le illustrazioni della wall ball, del burpee, della corda, 24/11): il foglio la
+ * mostra senza «Partenza» e «Arrivo» (is-one-pose), e l'arrivo dell'esercizio di prima se ne va.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -191,7 +193,10 @@ window.myonoSchermoAcceso = (function () {
     foglio.querySelector('[data-photo-name]').textContent = miniatura.getAttribute('data-photo-name') || '';
     foglio.querySelector('[data-photo-cue]').textContent = miniatura.getAttribute('data-photo-cue') || '';
     foglio.querySelector('img[data-photo-start]').src = miniatura.getAttribute('data-photo-start');
-    foglio.querySelector('img[data-photo-end]').src = miniatura.getAttribute('data-photo-end');
+    var fine = miniatura.getAttribute('data-photo-end');
+    var arrivo = foglio.querySelector('img[data-photo-end]');
+    if (fine) arrivo.src = fine; else arrivo.removeAttribute('src');
+    foglio.classList.toggle('is-one-pose', !fine);
   }, true);
 })();
 

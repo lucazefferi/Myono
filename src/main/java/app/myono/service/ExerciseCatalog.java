@@ -48,6 +48,9 @@ public final class ExerciseCatalog {
     /** La forma di un id: è una chiave del database e un valore che arriva dai moduli. */
     public static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,80}");
 
+    /** La forma di un id di RepDB, la sorgente delle illustrazioni: lo strumento ne fa un indirizzo. */
+    static final Pattern REPDB_ID = Pattern.compile("[a-z0-9]+(?:-[a-z0-9]+)*");
+
     /** La lunghezza delle colonne dei nomi ({@code V138}). */
     static final int NAME_LENGTH = 120;
 
@@ -166,6 +169,13 @@ public final class ExerciseCatalog {
             if (cue.length() > CUE_LENGTH) {
                 throw new IllegalStateException("catalogo: istruzioni troppo lunghe in " + id);
             }
+        }
+        // L'illustrazione (24/11): solo sui nostri, che le foto della sorgente non le hanno, con un id di RepDB e una o
+        // due pose. Una sul catalogo di free-exercise-db darebbe due immagini diverse allo stesso esercizio.
+        CatalogExercise.Illustration drawing = exercise.illustration();
+        if (drawing != null && (CatalogExercise.PHOTO_SOURCE.equals(exercise.source()) || drawing.repdb() == null
+                || !REPDB_ID.matcher(drawing.repdb()).matches() || drawing.poses() < 1 || drawing.poses() > 2)) {
+            throw new IllegalStateException("catalogo: illustrazione sbagliata in " + id);
         }
     }
 

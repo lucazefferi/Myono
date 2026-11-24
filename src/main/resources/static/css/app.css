@@ -6706,7 +6706,9 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .plan-line-name .exercise-order { margin-bottom: 4px; }
 
 /* Il foglio con le foto grandi: le due nello stesso posto, con «Partenza» e «Arrivo» sotto, che si accendono insieme
-   alla loro foto (lo stesso giro, con la partenza spostata di mezzo giro). */
+   alla loro foto (lo stesso giro, con la partenza spostata di mezzo giro). Le foto di free-exercise-db sono 3:2, le
+   illustrazioni di RepDB (24/11) quadrate: la misura e' quella dell'immagine arrivata, 3:2 finche' non arriva, cosi' una
+   testa o un piede non si tagliano. */
 .exercise-photo-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -6725,7 +6727,7 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: auto 3 / 2;
   object-fit: cover;
   border-radius: 16px;
   background: var(--field);
@@ -6744,6 +6746,11 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 }
 .exercise-zoom-start figcaption { grid-column: 1; justify-self: end; animation-delay: -1.2s; }
 .exercise-zoom-end figcaption { grid-column: 2; justify-self: start; }
+/* Una posa sola (24/11, le illustrazioni di RepDB della wall ball, del burpee, della corda e delle tenute): l'immagine
+   resta, ferma, e l'arrivo e le due parole se ne vanno - una posa non parte e non arriva. La mette app.js quando la
+   miniatura toccata non ha l'arrivo; vince anche sulle regole di «riduci movimento» qui sotto. */
+.exercise-photo-dialog.is-one-pose .exercise-zoom-end,
+.exercise-photo-dialog.is-one-pose .exercise-zoom figcaption { display: none; }
 @keyframes exercise-lit {
   0%, 29% { opacity: .35; }
   50%, 79% { opacity: 1; }

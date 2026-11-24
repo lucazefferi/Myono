@@ -43,7 +43,9 @@ class EveryCatalogPhotoIsThereTest {
         for (CatalogExercise exercise : CATALOG.all()) {
             if (exercise.hasPhotos()) {
                 names.add(exercise.id() + "-0.webp");
-                names.add(exercise.id() + "-1.webp");
+                if (!exercise.onePose()) {
+                    names.add(exercise.id() + "-1.webp");
+                }
             }
         }
         return names;
@@ -63,14 +65,40 @@ class EveryCatalogPhotoIsThereTest {
     }
 
     @Test
-    @DisplayName("i nostri esercizi non hanno foto, e il catalogo li dice senza")
-    void oursHaveNone() {
+    @DisplayName("i nostri esercizi senza illustrazione non hanno foto, e il catalogo li dice senza")
+    void oursWithoutADrawingHaveNone() {
         List<CatalogExercise> ours = CATALOG.all().stream()
                 .filter(exercise -> !CatalogExercise.PHOTO_SOURCE.equals(exercise.source())).toList();
-        assertThat(ours).isNotEmpty().noneMatch(CatalogExercise::hasPhotos);
-        assertThat(CATALOG.withPhotos(ours.get(0).id())).isNull();
+        List<CatalogExercise> bare = ours.stream().filter(exercise -> exercise.illustration() == null).toList();
+        assertThat(bare).isNotEmpty().noneMatch(CatalogExercise::hasPhotos);
+        assertThat(CATALOG.withPhotos(bare.get(0).id())).isNull();
         assertThat(CATALOG.withPhotos("Barbell_Squat")).isNotNull();
         assertThat(CATALOG.withPhotos(null)).isNull();
         assertThat(CATALOG.withPhotos("non-esiste")).isNull();
+    }
+
+    /**
+     * Le illustrazioni di RepDB (24/11): sui nostri, e i CrossFit che le hanno ci sono tutti. Una tolta per sbaglio dal
+     * catalogo tornerebbe al manubrio senza che niente lo dica, e la prova delle foto la scambierebbe per un file di
+     * nessuno.
+     */
+    @Test
+    @DisplayName("i nostri esercizi del CrossFit con un'illustrazione giusta in RepDB la hanno, e la sorgente non ne ha")
+    void theCrossFitOnesHaveTheirDrawing() {
+        assertThat(CATALOG.all()).filteredOn(exercise -> exercise.illustration() != null)
+                .hasSizeGreaterThanOrEqualTo(16)
+                .allMatch(exercise -> !CatalogExercise.PHOTO_SOURCE.equals(exercise.source()));
+        for (String id : List.of("own_wall_ball", "own_burpee", "own_double_under", "own_thruster", "own_bar_muscle_up",
+                "own_pistol_squat", "own_pike_push_up", "own_dumbbell_snatch", "own_skierg")) {
+            assertThat(CATALOG.withPhotos(id)).as(id).isNotNull();
+        }
+        CatalogExercise squat = CATALOG.find("Barbell_Squat").orElseThrow();
+        CatalogExercise drawn = new CatalogExercise(squat.id(), squat.source(), squat.nameIt(), squat.nameEn(),
+                squat.aliases(), squat.searchWords(), squat.pattern(), squat.equipment(), squat.level(), squat.role(),
+                squat.technique(), squat.unilateral(), squat.load(), squat.minPlace(), squat.serves(), squat.dose(),
+                squat.cueIt(), squat.cueEn(), squat.primaryMuscles(), squat.secondaryMuscles(), false,
+                new CatalogExercise.Illustration("barbell-squat", 2));
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ExerciseCatalog.of(List.of(drawn)))
+                .as("due immagini diverse per lo stesso esercizio").hasMessageContaining("illustrazione");
     }
 }

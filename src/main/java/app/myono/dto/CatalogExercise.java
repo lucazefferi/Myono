@@ -40,11 +40,15 @@ import app.myono.model.SportType;
  *                         sé»</i>): almeno uno. Quelli di free-exercise-db, corretti dove la voce è un altro esercizio
  * @param secondaryMuscles i muscoli che aiutano: coinvolti meno, mai anche fra i principali
  * @param retired     tolto: non si propone più, ma un id pubblicato non sparisce mai
+ * @param illustration l'illustrazione di RepDB di un esercizio nostro (24/11), o null: gli esercizi CrossFit scritti da
+ *                     noi erano tutti senza immagine, perché free-exercise-db non li ha. Solo sui nostri: quelli della
+ *                     sorgente hanno già le loro due foto
  */
 public record CatalogExercise(String id, String source, String nameIt, String nameEn, List<String> aliases,
         List<String> searchWords, Pattern pattern, Equipment equipment, Level level, Role role, int technique,
         boolean unilateral, ExerciseLoad load, GymPlace minPlace, List<SportType> serves, Dose dose, String cueIt,
-        String cueEn, List<Muscle> primaryMuscles, List<Muscle> secondaryMuscles, boolean retired) {
+        String cueEn, List<Muscle> primaryMuscles, List<Muscle> secondaryMuscles, boolean retired,
+        Illustration illustration) {
 
     public CatalogExercise {
         aliases = aliases == null ? List.of() : List.copyOf(aliases);
@@ -68,12 +72,34 @@ public record CatalogExercise(String id, String source, String nameIt, String na
     public static final String PHOTO_SOURCE = "free-exercise-db";
 
     /**
-     * Ha le due foto, partenza e arrivo (26/10, Luca: «Vorrei mettere anche le img?»): tutti quelli di free-exercise-db,
-     * scaricati da {@code tools/exercise-photos.py}; i nostri no. Che i file ci siano lo dice
-     * {@code EveryCatalogPhotoIsThereTest}, non un controllo del disco a ogni pagina.
+     * Ha le sue immagini in {@code static/img/esercizi}: le due foto di free-exercise-db, partenza e arrivo (26/10, Luca:
+     * «Vorrei mettere anche le img?»), o dal 24/11 l'illustrazione di RepDB di un esercizio nostro, con due pose o con una.
+     * Le scarica {@code tools/exercise-photos.py}; i nostri senza illustrazione restano con il manubrio. Che i file ci
+     * siano lo dice {@code EveryCatalogPhotoIsThereTest}, non un controllo del disco a ogni pagina.
      */
     public boolean hasPhotos() {
-        return PHOTO_SOURCE.equals(source);
+        return PHOTO_SOURCE.equals(source) || illustration != null;
+    }
+
+    /**
+     * Un'immagine sola, senza partenza e arrivo: l'illustrazione che la sorgente disegna in una posa (la wall ball, il
+     * burpee, la corda, le tenute). La miniatura non si alterna, e il foglio non dice «Partenza» e «Arrivo».
+     */
+    public boolean onePose() {
+        return illustration != null && illustration.poses() == 1;
+    }
+
+    /**
+     * L'illustrazione di un esercizio nostro, da RepDB (24/11, «Trova un GitHub per CrossFit con immagini degli esercizi
+     * e caricalo sull'app»): il suo id nella sorgente, e quante pose ha - due, partenza e arrivo, o una. La licenza
+     * permette l'uso nell'app, anche a pagamento, con la citazione visibile, che sta nel piè di pagina
+     * ({@code footer.exerciseData}); niente ridistribuzione dei file come raccolta, e niente modelli generativi: non si
+     * mandano al modello.
+     *
+     * @param repdb l'id nella sorgente ({@code wall-ball}): solo lo strumento lo legge, i file prendono l'id nostro
+     * @param poses 2 ({@code -start} e {@code -peak}) o 1 ({@code -main})
+     */
+    public record Illustration(String repdb, int poses) {
     }
 
     /** Lo schema di movimento: un personal trainer riempie una seduta per schemi, e solo dopo pensa ai muscoli. */

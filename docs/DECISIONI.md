@@ -573,6 +573,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (5) — Uno sport «Altro» si legge dal suo nome, una volta: il motocross non è più un carico leggero per le gambe
 - 2026-11-15 (8) — Le calorie degli allenamenti scritti a mano o dal vivo si vedono ovunque, il nome scritto resta il titolo, e un «Altro» non capito vale 6 MET finché la lettura del nome non lo ricalcola
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
+- 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
 
 ### Nutrizione, peso, check-up e salute
 
@@ -52925,3 +52926,72 @@ senza htmx; salvato e rifiutato tornano lì; un indirizzo fuori elenco torna al 
 `TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); `TheFoodPageHoldsTheMonitorTest.theOrder` (il monitor senza il
 piano, il piano nella sua pagina) e le prove del piano spostate su `/diet/piano`; la pagina, il foglio e il menu in Chromium, nei
 due stili.
+
+## 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
+
+**Cosa mancava.** Gli esercizi del catalogo scritti da noi (`own_…`) non avevano immagine: free-exercise-db, la
+sorgente delle foto (2026-10-26 (1)), non li ha, e sono proprio quelli del CrossFit e dell'Hyrox - wall ball, burpee,
+double under, thruster con bilanciere, muscle-up alla sbarra, pistol squat. Nella scheda e nell'allenamento avevano il
+manubrio. Chiesto il 24/11: *«Trova un GitHub per CrossFit con immagini degli esercizi e caricalo sull'app»*.
+
+**La fonte.** Su GitHub un archivio di movimenti CrossFit con immagini e una licenza usabile in un'app a pagamento non
+c'è: le raccolte CrossFit sono testo, o hanno immagini senza licenza. Guardati il 24/11:
+- **RepDB** (`RepDB/exercise-dataset`, commit `f12da458`): 708 esercizi, illustrazioni piatte 512×512 in WebP, con due
+  pose (partenza e arrivo) o una. Licenza «RepDB Free Tier v1.0»: gratis nelle app, anche a pagamento, **con un
+  collegamento visibile** «Exercise data by RepDB (repdb.co)»; le immagini si possono ridimensionare; **niente
+  ridistribuzione come raccolta**; **niente modelli generativi**. Secondo la licenza le immagini sono originali, fatte
+  con strumenti di AI per RepDB. **Scelto.**
+- `hasaneyldrm/exercises-dataset`: i dati sono MIT, le GIF no (di Gym visual: «clonare questo repository non è una
+  licenza»). Scartato.
+- `everkinetic/data`: CC BY-SA 4.0, le immagini non sono nel repository e il CrossFit non c'è. Scartato.
+- `zohar-ui/open-exercise-db`: CrossFit e kettlebell in CC BY-SA 4.0, ma solo testo. Scartato; il CC BY-SA era già
+  stato scartato per wger (`docs/lavoro/CATALOGO-ESERCIZI.md` §3).
+
+**Cosa entra.** Sedici esercizi nostri, ognuno guardato a vista contro il suo disegno: nove del CrossFit (wall ball,
+burpee, double under, thruster con bilanciere, muscle-up alla sbarra, pistol squat, piegamenti a V, strappo con
+manubrio, SkiErg) e sette degli altri (nordic curl, bulgarian split squat, affondo laterale, bird dog, side plank,
+Copenhagen plank, dead hang). Nel catalogo il campo `illustration` (`CatalogExercise.Illustration`: l'id di RepDB e le
+pose), che `ExerciseCatalog` accetta solo sui nostri - uno della sorgente avrebbe due immagini diverse. Le scarica
+`tools/exercise-photos.py` al commit fissato, nelle due misure delle foto e con l'id nostro: 360 KB in tutto. Le
+miniature, il foglio e «Sostituisci» le prendono da `hasPhotos()`, come le foto; cambia solo quello che una posa sola
+chiede, qui sotto.
+
+**Cosa resta fuori, di proposito.** Dove RepDB disegna un altro movimento l'esercizio resta con il manubrio: un disegno
+sbagliato insegna male, il manubrio no.
+- toes to bar: il disegno alza le ginocchia, non i piedi alla sbarra;
+- hollow hold: è una barchetta, con il busto alto;
+- swing americano: il kettlebell si ferma alle spalle, è lo swing russo (che ha già la sua foto);
+- stacco sumo con tirata alta e girata e spinta con manubrio: RepDB ha il kettlebell e due manubri, i nostri il
+  bilanciere e un manubrio;
+- kipping, chest-to-bar, GHD sit-up, devil press, wall walk, handstand walk, affondi con peso sopra la testa, sandbag,
+  burpee broad jump, sled pull, step-down, Y-T-W e tibial raise: RepDB non li ha.
+
+**Una posa sola.** Sei illustrazioni hanno un'immagine sola (wall ball, burpee, corda, side plank, Copenhagen plank, dead
+hang): la miniatura ha un'immagine che non si alterna e niente `data-photo-end`, e il foglio la mostra senza «Partenza» e
+«Arrivo» (`is-one-pose`, che `app.js` mette quando la miniatura toccata non ha l'arrivo, e toglie l'arrivo
+dell'esercizio di prima). **E il foglio prende la misura dell'immagine arrivata** (`aspect-ratio: auto 3 / 2`): le
+illustrazioni sono quadrate, e a 3:2 con `cover` perdevano la testa e i piedi; le foto restano 3:2.
+
+**La citazione.** Nel piè di pagina dell'app, sotto la frase sui dati: «Exercise data by RepDB (repdb.co)», la frase della
+licenza, uguale nelle due lingue, con il collegamento (nell'app si apre nel browser del telefono). La licenza dice anche
+«nel README», ma il repository è privato: il README non lo vede nessuno. `TheDrawingsSayWhereTheyComeFromTest` tiene
+legati il catalogo e il piè di pagina.
+
+**Due materie nella stessa lista.** Le foto di free-exercise-db (persone vere in palestra) e i disegni di RepDB (su fondo
+azzurro chiaro) stanno accanto nella stessa scheda. È il prezzo di non lasciare il CrossFit senza immagini. Rifare le 169
+foto con i disegni di RepDB, che ha quasi tutti quegli esercizi, darebbe una materia sola: è una scelta possibile, non
+fatta qui.
+
+**Il vincolo che resta.** Finché i file di RepDB sono nel repository, **il repository resta privato** (pubblico, sarebbe
+una ridistribuzione della raccolta) e **le immagini non vanno a nessun modello** (licenza, termine 5). Scritto in
+`OPERAZIONI.md` §6.1bis.
+
+**Un dubbio trovato cercando.** Le foto di free-exercise-db sono sotto la Unlicense del repository, ma il manutentore
+non dice da dove vengono: alla domanda se si possono usare in un'app commerciale (issue 12, aprile 2024) ha risposto che
+la licenza delle immagini la deve ancora scrivere. Non cambia niente oggi; è una ragione in più per la scelta qui sopra.
+
+**Prove.** `AnExerciseShowsItsPhotosTest.anIllustrationHasOnePoseOrTwo` (la miniatura con una posa e con due) e
+`theSheetIsFilledFromTheThumb` (lo script che lo legge), `AnExerciseWithOnePoseTest` (la cascata del foglio di una posa
+sola), `EveryCatalogPhotoIsThereTest` (i file di ognuno, e i CrossFit con il loro disegno; un'illustrazione su un
+esercizio della sorgente è rifiutata), `TheDrawingsSayWhereTheyComeFromTest` (la citazione). Viste rosse prima del
+codice.

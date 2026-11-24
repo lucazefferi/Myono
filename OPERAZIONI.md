@@ -768,7 +768,17 @@ If step 4 fails, restore from step 1 on the old tag - which is why step 1 includ
 Il catalogo degli esercizi sta in un file del jar, `src/main/resources/catalogo/esercizi.json` (204 esercizi dal 10/10,
 circa 155 KB), importato una volta da free-exercise-db (licenza Unlicense, pubblico dominio: nessun obbligo di citarla;
 la fonte e il commit sono scritti in testa al file) più gli esercizi scritti da noi: **l'applicazione non chiama mai GitHub**, e non c'è nessuna variabile da
-impostare. A ogni avvio, dopo Flyway e prima di aprire la porta, `ExerciseCatalogLoader` scrive gli id e i due nomi
+impostare.
+
+**Le illustrazioni di RepDB (dal 24/11/2026)**: sedici esercizi nostri, quasi tutti del CrossFit, hanno le immagini di
+RepDB in `static/img/esercizi/` (360 KB). La licenza (RepDB Free Tier v1.0, in testa al catalogo) ha tre obblighi che
+reggono finché i file ci sono:
+- **la citazione resta visibile**: «Exercise data by RepDB (repdb.co)» nel piè di pagina dell'app. Chi ridisegna il piè
+  di pagina la tiene (`TheDrawingsSayWhereTheyComeFromTest`);
+- **il repository resta privato**: i file in un repository pubblico sarebbero una ridistribuzione della raccolta, che la
+  licenza vieta. Prima di renderlo pubblico si tolgono, o si compra la licenza a pagamento;
+- **le immagini non vanno a nessun modello generativo**, nemmeno per provarle.
+Le domande sulla licenza: support@repdb.co. A ogni avvio, dopo Flyway e prima di aprire la porta, `ExerciseCatalogLoader` scrive gli id e i due nomi
 nella tabella `exercise_catalog` (`V138`), e nel registro compare una riga:
 
     Exercise catalogue: 204 exercises, 204 rows written

@@ -14,6 +14,11 @@
   restano allineate, e un esercizio senza foto non promette un foglio vuoto. Le foto piccole (mini/, 256 di lato) sono
   quelle della miniatura; il foglio prende le grandi.
 
+  Dal 24/11 anche gli esercizi nostri del CrossFit e dell'Hyrox, con l'illustrazione di RepDB
+  (CatalogExercise.Illustration): due pose come le foto, o una sola (la wall ball, il burpee, la corda, le tenute).
+  Con una posa sola la miniatura ha un'immagine, che non si alterna, e niente data-photo-end: app.js lo legge e il
+  foglio non dice «Partenza» e «Arrivo» (app.css, is-one-pose).
+
   Un collegamento e non un bottone: senza script porta alla foto di partenza, che e' meglio di niente; con lo script
   data-sheet-open apre il foglio «exercise-photo», uno per pagina, che il modulo «La foto di un esercizio» di app.js
   riempie dai data-photo-* di quella toccata. Il nome e la spiegazione li scrive comunque il server, qui. Dentro a un
@@ -28,9 +33,10 @@
                 data-photo-name=${photo.name(language)},
                 data-photo-cue=${photo.cue(language)},
                 data-photo-start=@{'/img/esercizi/' + ${photo.id()} + '-0.webp'},
-                data-photo-end=@{'/img/esercizi/' + ${photo.id()} + '-1.webp'}">
+                data-photo-end=${photo.onePose()} ? null : @{'/img/esercizi/' + ${photo.id()} + '-1.webp'}">
         <img alt="" width="56" height="56" th:src="@{'/img/esercizi/mini/' + ${photo.id()} + '-0.webp'}">
-        <img alt="" width="56" height="56" th:src="@{'/img/esercizi/mini/' + ${photo.id()} + '-1.webp'}">
+        <img alt="" width="56" height="56" th:unless="${photo.onePose()}"
+             th:src="@{'/img/esercizi/mini/' + ${photo.id()} + '-1.webp'}">
     </a>
     <span class="exercise-thumb" th:if="${photo == null}" aria-hidden="true">
         <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>
@@ -48,8 +54,8 @@
   tracker tornano da sole a ogni spunta, e un foglio dentro alla carta si chiuderebbe sotto al dito. Lo stesso per
   «Sostituisci», che e' gia' un foglio: questo gli sale sopra. Dal basso, con le classi del foglio di casa
   (src/main/resources/CLAUDE.md): l'occhiello «Come si esegue», il nome, la X; le due foto, con «Partenza» e «Arrivo»
-  che si accendono con la loro; sotto, come si esegue, dal catalogo. Vuoto finche' non si tocca una miniatura: le foto
-  non partono per niente.
+  che si accendono con la loro (con una posa sola l'immagine e basta, is-one-pose); sotto, come si esegue, dal catalogo.
+  Vuoto finche' non si tocca una miniatura: le foto non partono per niente.
 
   Con «riduci movimento» le due foto stanno una sotto l'altra, ognuna con la sua parola.
 */-->

@@ -121,7 +121,8 @@ class TheExerciseCatalogTest {
             List<CatalogExercise.Muscle> secondary) {
         return new CatalogExercise(row.id(), row.source(), row.nameIt(), row.nameEn(), row.aliases(), row.searchWords(),
                 row.pattern(), row.equipment(), row.level(), row.role(), row.technique(), row.unilateral(), row.load(),
-                row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(), primary, secondary, row.retired());
+                row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(), primary, secondary, row.retired(),
+                row.illustration());
     }
 
     /** Luca, 04/10: «la ricerca deve funzionare a prescindere dalla lingua». */

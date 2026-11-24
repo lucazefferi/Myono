@@ -4,7 +4,12 @@
   "url": "https://github.com/yuhonas/free-exercise-db",
   "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5",
   "license": "Unlicense (pubblico dominio)",
-  "imported": "2026-10-04"
+  "imported": "2026-10-04",
+  "illustrations": "RepDB",
+  "illustrationsUrl": "https://github.com/RepDB/exercise-dataset",
+  "illustrationsCommit": "f12da458a90f353a86c953f204304d5a8bd98275",
+  "illustrationsLicense": "RepDB Free Tier License v1.0: uso nelle app, anche a pagamento, con la citazione visibile «Exercise data by RepDB (repdb.co)»; niente ridistribuzione come raccolta, niente modelli generativi",
+  "illustrationsImported": "2026-11-24"
  },
  "exercises": [
   {
@@ -1037,7 +1042,11 @@
    ],
    "cueIt": "In ginocchio con i talloni bloccati, scendi in avanti il più lentamente possibile con il busto dritto, poi aiutati con le mani per tornare.",
    "cueEn": "Kneeling with your heels anchored, lower forward as slowly as you can with a straight body, then push back up with your hands.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "nordic-hamstring-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Lunges",
@@ -1463,7 +1472,11 @@
    ],
    "cueIt": "Piede dietro sulla panca: scendi in verticale sulla gamba davanti e risali spingendo con il tallone.",
    "cueEn": "Back foot on the bench: lower straight down on the front leg and drive up through the heel.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bulgarian-split-squat",
+    "poses": 2
+   }
   },
   {
    "id": "own_sandbag_lunge",
@@ -1543,7 +1556,11 @@
    ],
    "cueIt": "Passo laterale ampio, scendi sulla gamba piegata tenendo l'altra tesa, poi torna al centro spingendo.",
    "cueEn": "Take a wide step to the side, sit down on the bent leg with the other straight, then push back to the middle.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "side-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "own_step_down",
@@ -1620,7 +1637,11 @@
    ],
    "cueIt": "Su una gamba, l'altra tesa in avanti: scendi in squat completo col tallone a terra e risali senza appoggiare l'altra gamba.",
    "cueEn": "On one leg, the other straight in front: squat all the way down with your heel down and stand up without touching the other foot down.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pistol-squat",
+    "poses": 2
+   }
   },
   {
    "id": "own_overhead_walking_lunge",
@@ -3029,7 +3050,11 @@
    ],
    "cueIt": "Bacino alto e corpo a V rovesciata: piega i gomiti portando la testa verso il pavimento davanti alle mani, poi spingi su.",
    "cueEn": "Hips high in an upside-down V: bend your elbows bringing your head towards the floor in front of your hands, then push up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pike-push-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Split_Jerk",
@@ -4527,7 +4552,11 @@
    ],
    "cueIt": "Dal dondolo alla sbarra tira con forza verso l'anca, porta il busto sopra la sbarra e spingi fino a braccia tese.",
    "cueEn": "From a swing on the bar, pull hard towards your hips, bring your torso over the bar and press to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "muscle-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Curl",
@@ -5571,7 +5600,11 @@
    ],
    "cueIt": "Sul fianco su un avambraccio, corpo dritto e bacino alto: tieni senza farlo cadere, poi cambia lato.",
    "cueEn": "On your side on one forearm, body straight and hips up: hold without sagging, then switch sides.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "side-plank",
+    "poses": 1
+   }
   },
   {
    "id": "own_hollow_hold",
@@ -5640,7 +5673,11 @@
    ],
    "cueIt": "Plank laterale con il piede di sopra sulla panca e l'altra gamba sotto: tieni il bacino alto, poi cambia lato.",
    "cueEn": "Side plank with your top foot on the bench and the other leg underneath: keep your hips up, then switch sides.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "copenhagen-plank",
+    "poses": 1
+   }
   },
   {
    "id": "own_bird_dog",
@@ -5678,7 +5715,11 @@
    ],
    "cueIt": "A quattro zampe, allunga un braccio e la gamba opposta senza ruotare il bacino, poi cambia lato.",
    "cueEn": "On all fours, reach one arm and the opposite leg out without rotating your hips, then switch sides.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bird-dog",
+    "poses": 2
+   }
   },
   {
    "id": "Sit-Up",
@@ -5910,7 +5951,11 @@
    ],
    "cueIt": "Appeso alla sbarra a braccia tese e spalle attive, tieni il più a lungo possibile senza oscillare.",
    "cueEn": "Hang from the bar with straight arms and active shoulders, hold as long as you can without swinging.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "dead-hang",
+    "poses": 1
+   }
   },
   {
    "id": "One-Arm_Kettlebell_Swings",
@@ -6744,7 +6789,11 @@
    ],
    "cueIt": "Bilanciere sulle spalle, front squat completo e, risalendo senza fermarti, spingilo a braccia tese sopra la testa.",
    "cueEn": "Bar on your shoulders, full front squat and, standing up without stopping, drive it to locked arms overhead.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "thruster",
+    "poses": 2
+   }
   },
   {
    "id": "own_sumo_deadlift_high_pull",
@@ -6864,7 +6913,11 @@
    ],
    "cueIt": "Manubrio a terra fra i piedi, una mano: estendi con forza l'anca e portalo in un solo movimento a braccio teso sopra la testa.",
    "cueEn": "Dumbbell on the floor between your feet, one hand: drive your hips hard and take it to a locked arm overhead in one move.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-snatch",
+    "poses": 2
+   }
   },
   {
    "id": "own_dumbbell_clean_to_overhead",
@@ -7249,7 +7302,11 @@
    ],
    "cueIt": "Palla medica al petto, scendi in squat e risalendo lanciala al bersaglio sul muro; riprendila e riparti.",
    "cueEn": "Ball at your chest, squat and throw it to the target on the wall as you stand; catch it and go again.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "wall-ball",
+    "poses": 1
+   }
   },
   {
    "id": "own_burpee",
@@ -7291,7 +7348,11 @@
    ],
    "cueIt": "Scendi con il petto a terra, torna in piedi e salta con le mani sopra la testa.",
    "cueEn": "Drop your chest to the floor, get back up and jump with your hands overhead.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "burpees",
+    "poses": 1
+   }
   },
   {
    "id": "own_burpee_broad_jump",
@@ -7368,7 +7429,11 @@
    ],
    "cueIt": "Braccia in alto, tira le maniglie in basso piegando anca e ginocchia, poi torna su allungandoti.",
    "cueEn": "Arms up, pull the handles down by hinging at the hips and bending your knees, then reach back up.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "ski-erg",
+    "poses": 2
+   }
   },
   {
    "id": "own_sled_pull",
@@ -7523,7 +7588,11 @@
    ],
    "cueIt": "Un salto un po' più alto del solito e polsi veloci: la corda passa due volte sotto i piedi a ogni salto.",
    "cueEn": "Jump a little higher than usual with fast wrists: the rope passes under your feet twice on every jump.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "jump-rope",
+    "poses": 1
+   }
   }
  ]
 }

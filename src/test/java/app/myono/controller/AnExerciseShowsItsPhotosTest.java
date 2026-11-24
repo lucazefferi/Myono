@@ -237,6 +237,33 @@ class AnExerciseShowsItsPhotosTest {
         }
     }
 
+    /**
+     * Dal 24/11 anche i nostri, con l'illustrazione di RepDB («Trova un GitHub per CrossFit con immagini degli esercizi e
+     * caricalo sull'app»): due pose come le foto, o una sola, che non si alterna e non promette un arrivo che non c'è.
+     */
+    @Test
+    @DisplayName("un esercizio nostro con l'illustrazione ha la miniatura: due pose come le foto, una posa senza arrivo")
+    void anIllustrationHasOnePoseOrTwo() {
+        ExercisePhotoController controller = new ExercisePhotoController(CATALOG);
+        assertThat(CATALOG.find("own_wall_ball").orElseThrow().onePose()).isTrue();
+        assertThat(CATALOG.find("own_thruster").orElseThrow().onePose()).isFalse();
+        for (String id : List.of("own_thruster", "own_wall_ball")) {
+            org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
+            controller.thumb(id, model);
+            String thumb = thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(model)));
+            assertThat(thumb).as(id).startsWith("<a class=\"exercise-thumb has-photos\"")
+                    .contains("src=\"/img/esercizi/mini/" + id + "-0.webp\"")
+                    .contains("data-photo-start=\"/img/esercizi/" + id + "-0.webp\"");
+            if (CATALOG.find(id).orElseThrow().onePose()) {
+                assertThat(thumb).as(id).doesNotContain("-1.webp").doesNotContain("data-photo-end");
+                assertThat(thumb.split("<img", -1)).as(id + ": un'immagine sola").hasSize(2);
+            } else {
+                assertThat(thumb).as(id).contains("src=\"/img/esercizi/mini/" + id + "-1.webp\"")
+                        .contains("data-photo-end=\"/img/esercizi/" + id + "-1.webp\"");
+            }
+        }
+    }
+
     @Test
     @DisplayName("app.js chiede la miniatura nuova all'indirizzo del controller, quando il nome sceglie o lascia un esercizio")
     void theCreationAsksForTheNewThumb() throws IOException, NoSuchMethodException {
@@ -261,7 +288,8 @@ class AnExerciseShowsItsPhotosTest {
         assertThat(module).contains("querySelector('[data-photo-name]').textContent")
                 .contains("querySelector('[data-photo-cue]').textContent")
                 .contains("querySelector('img[data-photo-start]').src")
-                .contains("querySelector('img[data-photo-end]').src");
+                .contains("querySelector('img[data-photo-end]')")
+                .contains("classList.toggle('is-one-pose', !fine)");
         assertThat(fill).as("in cattura, e prima dell'apri di casa").isLessThan(js.indexOf("closest('[data-sheet-open]')"));
     }
 }
