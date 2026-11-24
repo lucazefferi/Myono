@@ -4763,7 +4763,7 @@ nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
 ## 104. Risolvere le falle trovate dal security audit — *per Luca (23/11)*
 
-I punti sono nel documento del report del security audit del 23/11 su `main` (`ee1bfe1`), fuori dal repository.
+I punti sono nel documento del report del security audit su `main` (`ee1bfe1`), giro 1 del 23/11 e giro 2 del 24/11, fuori dal repository.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
