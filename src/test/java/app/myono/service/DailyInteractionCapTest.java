@@ -40,15 +40,15 @@ class DailyInteractionCapTest {
             Path.of("src/main/java/app/myono/service/MealEstimateService.java"));
 
     /**
-     * Dal 22/11 i numeri sono per piano (lotto 4, {@link PlanCaps}): le domande al giorno del Pro e del Premium, e le cinque
-     * a settimana del Gratuito. I numeri interi li tiene {@code AthletePlanCapsTest}; qui che il file li dica.
+     * Dal 22/11 i numeri sono per piano (lotto 4, {@link PlanCaps}): le domande al giorno del Pro, e le cinque a settimana
+     * del Gratuito; dal 24/11 il Pro ne ha 25, e il Premium non c'è più. I numeri interi li tiene {@code AthletePlanCapsTest};
+     * qui che il file li dica.
      */
     @Test
-    @DisplayName("the allowance is the plan's: 15 a day on Pro, 50 on Premium, 5 a week on the Gratuito")
+    @DisplayName("the allowance is the plan's: 25 a day on Pro, 5 a week on the Gratuito")
     void theCapIsThePlans() throws IOException {
-        assertThat(read(CONFIG)).contains("app.ai.pro.daily-user-call-cap=15")
-                .contains("app.ai.premium.daily-user-call-cap=50")
-                .contains("app.ai.free.weekly-question-cap=5");
+        assertThat(read(CONFIG)).contains("app.ai.pro.daily-user-call-cap=25")
+                .contains("app.ai.free.weekly-question-cap=5").doesNotContain("app.ai.premium.");
     }
 
     /**
@@ -69,7 +69,7 @@ class DailyInteractionCapTest {
             assertThat(line.group(1)).as(fallback.group(1)).isEqualTo(fallback.group(2));
             seen++;
         }
-        assertThat(seen).as("the defaults are found").isGreaterThanOrEqualTo(17);
+        assertThat(seen).as("the defaults are found: ten since 24/11, without the Premium").isGreaterThanOrEqualTo(10);
     }
 
     @Test

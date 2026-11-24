@@ -51,8 +51,7 @@ public class AppUsageReport {
     }
 
     /** I piani che possono toccare un limite, nell'ordine della cattura. */
-    private static final List<PlanInForce> LIMITED = List.of(PlanInForce.FREE, PlanInForce.TRIAL, PlanInForce.PRO,
-            PlanInForce.PREMIUM);
+    private static final List<PlanInForce> LIMITED = List.of(PlanInForce.FREE, PlanInForce.TRIAL, PlanInForce.PRO);
 
     private final AppUsageRepository usage;
     private final Clock clock;

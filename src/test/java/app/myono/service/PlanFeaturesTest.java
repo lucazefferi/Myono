@@ -12,19 +12,17 @@ import app.myono.service.PlanFeatures.Feature;
 
 /**
  * Cosa può ogni piano (22/11, lotto 6): la tabella della decisione 2026-11-21 (7) e i piani della (6), in una classe sola.
- * Il Gratuito non ha niente di questo elenco, il Pro tutto tranne i piani gara, il Premium e la prova tutto, «Senza
- * limiti» tutto.
+ * Il Gratuito non ha niente di questo elenco, il Pro e la prova tutto, «Senza limiti» tutto. Fino al 24/11 i piani gara
+ * erano del Premium, che non c'è più (DA-FARE §105).
  */
 class PlanFeaturesTest {
 
     @Test
-    @DisplayName("il Gratuito non ha nessuna funzione dell'elenco; il Pro tutte tranne i piani gara; Premium, prova e Senza limiti tutte")
+    @DisplayName("il Gratuito non ha nessuna funzione dell'elenco; Pro, prova e Senza limiti tutte, i piani gara compresi")
     void theTable() {
         for (Feature feature : Feature.values()) {
             assertThat(PlanFeatures.allows(PlanInForce.FREE, feature)).as("Gratuito, %s", feature).isFalse();
-            assertThat(PlanFeatures.allows(PlanInForce.PRO, feature)).as("Pro, %s", feature)
-                    .isEqualTo(feature != Feature.RACE_PLANS);
-            for (PlanInForce plan : TestPlans.PREMIUM_AND_UP) {
+            for (PlanInForce plan : TestPlans.FROM_PRO) {
                 assertThat(PlanFeatures.allows(plan, feature)).as("%s, %s", plan, feature).isTrue();
             }
         }
@@ -55,7 +53,7 @@ class PlanFeaturesTest {
         for (Feature feature : Feature.values()) {
             String sentence = italian.getProperty(feature.messageKey());
             assertThat(sentence).as(feature.messageKey()).isNotBlank()
-                    .contains(feature.from() == PlanFeatures.Tier.PREMIUM ? "Premium" : "Pro");
+                    .contains("Pro").doesNotContain("Premium");
         }
         assertThat(PlanFeatures.PLANS_PAGE).as("non i piani di allenamento").isNotEqualTo("/piani").startsWith("/");
     }

@@ -60,7 +60,7 @@
                     th:with="key=${'trainingPlan.purpose.' + purpose.messageSuffix()}"
                     th:text="${#messages.msg(key)}">Race</option>
         </select>
-        <!--/* Il piano verso una gara è del Premium (22/11, lotto 6): la scelta resta, la frase dice dove sta, e il server
+        <!--/* Il piano verso una gara è del Pro (22/11, lotto 6; del Premium fino al 24/11): la scelta resta, la frase dice dove sta, e il server
              rifiuta il piano con la stessa frase (PlanBookService.create). */-->
         <th:block th:if="${planFeatures != null and !planFeatures.allows('RACE_PLANS')}">
             <p th:replace="~{fragments/plan-needed :: line('RACE_PLANS')}"></p>

@@ -4,11 +4,12 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Il piano salvato di un atleta, in {@code users.plan}: Gratuito, Pro o Premium.
+ * Il piano salvato di un atleta, in {@code users.plan}: Gratuito o Pro.
  *
- * <p><b>I tre piani sono decisi</b> ({@code docs/DECISIONI.md} 2026-11-21 (6) «I piani» e (8)): fino al 22/11 qui c'erano solo
+ * <p><b>I piani sono decisi</b> ({@code docs/DECISIONI.md} 2026-11-21 (6) «I piani» e (8)): fino al 22/11 qui c'erano solo
  * {@code FREE} e {@code PAID}, chi paga e chi no, perché i piani non c'erano ancora. {@code PAID} è diventato
- * {@link #PRO} (V245, la scelta di Luca del 22/11). Quello che un piano può fare - i tetti, le funzioni - non sta qui:
+ * {@link #PRO} (V245, la scelta di Luca del 22/11). Dal 22/11 al 24/11 c'era anche il Premium: Luca, 23/11, «Premium va
+ * via» (DECISIONI 2026-11-24 (3)), e la V250 ha portato sul Pro chi ce l'aveva. Quello che un piano può fare - i tetti, le funzioni - non sta qui:
  * sta in chi lo legge ({@code AiBudgetGuard}), e le cifre in {@code docs/prodotto/LIMITI.md}.
  *
  * <p><b>Il piano salvato non è il piano in vigore.</b> Una prova di 14 giorni in corso, o un admin «Senza limiti»,
@@ -28,11 +29,8 @@ public enum AthletePlan {
     /** Gratuito. Dove parte ogni account, e dove cade tutto quello che non si riconosce. */
     FREE,
 
-    /** Pro. Scritto a mano, o da un admin, finché non ci sono i pagamenti. */
-    PRO,
-
-    /** Premium. Il piano dei tester (DECISIONI 2026-11-21 (8), regola 7), e quello che la prova fa provare. */
-    PREMIUM;
+    /** Pro. Scritto a mano, o da un admin, finché non ci sono i pagamenti; il piano dei tester, e quello che la prova fa provare. */
+    PRO;
 
     /** The value stored in {@code users.plan}, and the suffix of its message key. */
     public String id() {
@@ -44,7 +42,7 @@ public enum AthletePlan {
      *
      * <p>Falls back to {@link #FREE}, never to a paying plan, and the direction is the whole point: a row edited by
      * hand into something this application does not recognise - {@code PAID} included, which V245 turned into
-     * {@code PRO} - must not hand out the larger allowance. The same rule, and the same reason, as
+     * {@code PRO}, and {@code PREMIUM}, which V250 did - must not hand out the larger allowance. The same rule, and the same reason, as
      * {@link AccountStatus#fromIdOrPending}.
      */
     public static AthletePlan fromIdOrFree(String id) {

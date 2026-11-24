@@ -1037,6 +1037,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
 - 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
+- 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, e le foto contate al giorno o alla settimana, che ripartono al cambio di piano e non contano se non lette
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51439,6 +51440,47 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, e le foto contate al giorno o alla settimana, che ripartono al cambio di piano e non contano se non lette
+
+DA-FARE §105, punti 1-6 e 9; deciso da Luca il 23/11 dopo il business plan B2C con un piano solo: *«Premium va via»*, *«Le foto
+rimangono 15 al giorno, le domande del Pro le portiamo a 25 al giorno»*, i tetti di spesa *«per pro è salito a 2.50€ mese, free a
+0,30»*, *«Pro 15 foto al giorno, free 3 a settimana»*; e il 24/11: *«fallo ora»*.
+
+**Prima.** Tre piani: il Gratuito (5 domande a settimana, 3 foto al mese, 0,20 €), il Pro (15 domande e 3 foto al giorno, 1 €) e il
+Premium (50 e 15, 3 €, i piani gara), con la prova di 14 giorni del Premium. Le foto del Pro erano un secchio: 2 di fila, poi una
+ogni otto ore, e non bastavano per i pasti di una giornata. Un tester passato dal Gratuito al Pro da «Utenti» continuava a non
+poter caricare foto: il secchio contava le ultime 24 ore qualunque fosse il piano. E una foto che il modello non aveva letto
+costava all'atleta una delle sue, come una letta.
+
+**Ora.**
+
+- **Due piani** (V250): chi aveva il Premium passa al Pro, con una migrazione, perché una riga rimasta `PREMIUM` l'applicazione la
+  leggerebbe Gratuito; il `CHECK` di `users.plan` ammette `FREE` e `PRO`. Il Pro ha quello che era del Premium: i piani gara
+  (`PlanFeatures.Feature.RACE_PLANS` da Pro), le 15 foto. «Vedi i piani» non va più al Pro, che non ha un piano sopra; alla prova
+  sì. «Utenti» offre Gratuito e Pro, e rifiuta un `PREMIUM` mandato da un modulo di prima.
+- **I tetti** (`PlanCaps`, `application.properties`): Pro 25 domande e 15 foto al giorno, 2,50 € al mese, 2.500.000 token al
+  giorno; Gratuito 5 domande e 3 foto a settimana, 0,30 €, 300.000 token. I token sono tre settimi della settimana del tetto in
+  euro, la regola di prima.
+- **La prova è del Pro**: i numeri del Pro e il tetto in euro del Pro per i suoi giorni su trenta, al centesimo (1,17 € per 14),
+  calcolato e non scritto (`PlanCaps.trialEuros`): un tetto del Pro cambiato non lascia indietro quello della prova. «Con la
+  carta» aspetta i pagamenti: fino ad allora la prova resta senza carta, come la landing dice.
+- **Le foto non sono un secchio**: le conta `MonthlySpend`, nel giorno del piano (il Pro, fuso di Roma come la spesa) o nella sua
+  settimana (il Gratuito), e si usano anche tutte di fila. **Ripartono piene al cambio di piano**: il giorno e la settimana si
+  contano dal più tardi fra il loro inizio e `plan_since`, come la spesa in euro, quindi il Pro assegnato da «Utenti» ha subito le
+  sue 15. Al limite la frase dice le foto e quando tornano («Hai finito le foto di oggi: tornano domani.»), non la spesa.
+- **Una foto non letta non conta** (punto 5): la sua riga del registro passa dalla corsia `photo:` alla nuova `unread:`
+  (`AiBudgetGuard.photoUnread`), che non è una foto ma pesa come una nella spesa in euro, nel tetto in token e nel fusibile. Si
+  smette di contarla come foto, non come costo.
+- **La landing e «I piani»** dicono due piani: il Gratuito con 3 foto a settimana, il Pro a 99 € l'anno o 12,99 € al mese con i
+  piani gara e 15 foto, 14 giorni di Pro gratis.
+
+**Non fatto, di proposito.** Il `CHECK` dei contatori anonimi della pagina «App» (`feature_uses`) tiene i valori del Premium: nel
+minuto del deploy l'applicazione di prima può ancora scriverli, e un `CHECK` stretto lì sarebbe un errore su una chiamata
+riuscita; i contatori del Premium sono sommati a quelli del Pro, e il `CHECK` si stringe in una migrazione dopo. Le altre corsie
+(domande, commenti, token) restano a secchio: lo chiedeva solo per le foto. Il fusibile di tutta l'app resta a 10 milioni di
+token al giorno: con 15 foto da circa 25.000 token, un Pro al tetto delle foto ne spende 375.000, e il fusibile ne regge una
+ventina così nello stesso giorno; si rilegge quando gli abbonati crescono (punto 10, `OPERAZIONI.md` §8).
 
 ## 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
 

@@ -48,21 +48,22 @@ SELECT email, account_status, created_at FROM users WHERE account_status = 'PEND
 UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 ```
 
-**Activating an account starts its 14-day Premium trial** (since V245, DECISIONI 2026-11-22 (10), punto 3), for accounts
+**Activating an account starts its 14-day trial** (of Premium until 24/11, of Pro since: V250, DECISIONI 2026-11-24 (3)) (since V245, DECISIONI 2026-11-22 (10), punto 3), for accounts
 created after V245 only: they are born with `users.trial_owed = true`, and the first time the application reads the plan
 of the account once it is `ACTIVE` - in practice the first sign-in after the activation, since every page asks for the
 plan to know which functions it shows (`PlanFeaturesAdvice`) - it writes
 `trial_ends_at = now + 14 days` and `trial_owed = false` in one statement (`AthletePlans`, `UserAccountRepository.startTrial`).
 Nothing to do by hand, and it starts once: an account deactivated and reactivated does not get a second one. The accounts
-that existed before V245 have `trial_owed = false` and get no trial (Luca: the testers are put on Premium by an admin).
+that existed before V245 have `trial_owed = false` and get no trial (Luca: the testers are put on a plan by an admin, Pro since 24/11).
 The length is `app.plan.trial-days` (`APP_PLAN_TRIAL_DAYS`, 14). The log says `Trial started for user <id> until <instant>`.
-**The trial is only for an athlete on `FREE` who is not an admin**: a plan given by hand (`PRO`, `PREMIUM`) wins over it, so
-putting a tester on Premium or Pro during the trial gives them that plan at once. If the write fails (the log says `Trial not
+**The trial is only for an athlete on `FREE` who is not an admin**: a plan given by hand (`PRO`) wins over it, so
+putting a tester on Pro during the trial gives them that plan at once. If the write fails (the log says `Trial not
 started for user <id>`), the page still works and the trial starts at a later read; the write has a transaction of its own,
 so it also starts from a read inside a read-only one.
 
-**The plan of an account** is `users.plan`: `FREE`, `PRO` or `PREMIUM` (V245; `PAID` became `PRO`). **Since V246 an admin
-sets it from «Utenti»**: the athlete's row opens the sheet with Gratuito, Pro and Premium, and the admin's own row also has
+**The plan of an account** is `users.plan`: `FREE` or `PRO` (V245; `PAID` became `PRO`; V250 turned `PREMIUM` into `PRO`
+and the `CHECK` no longer takes it). **Since V246 an admin sets it from «Utenti»**: the athlete's row opens the sheet with
+Gratuito and Pro, and the admin's own row also has
 «Senza limiti» (a plan on one's own row writes `admin_lives_plan = true`, «Senza limiti» writes it `false` and leaves the
 saved plan; an athlete's row leaves `admin_lives_plan` as it is). It writes `plan` and `plan_since = now()` and
 `trial_owed = false` (a plan given by hand uses up a trial not started yet), and **Gratuito on an athlete in trial ends the
@@ -72,7 +73,7 @@ month starts there. It counts at once (`AthletePlans.forget`), leaves a line in 
 admin's row is read-only**, and the server refuses a change to it with a 403 (DECISIONI 2026-11-22 (10), punto 7): an admin
 changes the other admin only by hand. Every row says the AI spend of today and of **the month of that athlete's plan**,
 from its renewal day (`RenewalMonth`, Europe/Rome, the same month the cap counts; «Senza limiti» from the 1st), against the
-plan's month cap from `app.ai.month-euro.*` (§8: 3 € Premium, 1 € Pro, 0,20 € Gratuito, 1,50 € the trial) - and the last
+plan's month cap from `app.ai.month-euro.*` (§8: 2,50 € Pro, 0,30 € Gratuito, 1,17 € the trial, since 24/11) - and the last
 access with its hour, Europe/Rome («Oggi 18:42 · 35 nel mese»; `users.last_seen_at`, V247, below), with the
 openings of today and of the same month (`app_opens`). Since 22/11 evening the row also shows **the account's email** (to the
 admins only). Three queries a page, never one a row. Until the merge with the caps per plan (22/11) it was the calendar month for everybody, with the caps written in
@@ -102,8 +103,8 @@ COMMIT;
 The SQL below is the fallback, with the day the month of the plan starts:
 
 ```sql
--- give a tester Premium, from today (a trial not started yet is used up)
-UPDATE users SET plan = 'PREMIUM', plan_since = now(), trial_owed = false WHERE email = 'someone@example.com';
+-- give a tester Pro, from today (a trial not started yet is used up)
+UPDATE users SET plan = 'PRO', plan_since = now(), trial_owed = false WHERE email = 'someone@example.com';
 
 -- back to Gratuito, its month from today, and a trial still running ends now
 UPDATE users SET plan = 'FREE', plan_since = now(), trial_owed = false,
@@ -119,9 +120,9 @@ SELECT email, plan, plan_since, trial_ends_at, trial_owed, admin_lives_plan FROM
 
 A plan changed by hand counts **within ten minutes** (the plan in force is kept that long per account, `AthletePlans`), or
 at once after a restart. The plan in force is computed and never stored: an admin (`ADMIN_ACCOUNTS`) with
-`admin_lives_plan = false` is «Senza limiti»; a trial running is «Prova Premium»; otherwise the saved plan. The athlete
+`admin_lives_plan = false` is «Senza limiti»; a trial running is «Prova Pro»; otherwise the saved plan. The athlete
 reads it on «I tuoi consensi». Each plan has its own AI ceilings (`PlanCaps`, §8) and its own functions (`PlanFeatures`,
-§8 «What each plan can do»). **The month of a plan** starts at `plan_since` for Pro and Premium (the registration if it is
+§8 «What each plan can do»). **The month of a plan** starts at `plan_since` for Pro (the registration if it is
 empty), at the start of the trial for the trial, and for the Gratuito at the latest of `plan_since`, the end of a trial
 already over and the registration: going back to Gratuito restarts its month. **V245 writes `plan_since = now()` on every
 account that exists when it runs** (Luca, 22/11): the Gratuito accounts of today start their month on the day of the deploy,
@@ -1709,7 +1710,7 @@ a variable restarted the service just the same, so the only thing given up is th
 | `OPENAI_API_KEY` | OpenAI provider key |
 | `SUPPORT_EMAIL` | Reachable support address, set by Luca on 2026-10-03 (scan S-243); `info@myono.it` since 2026-11-12. An email, so on Railway and not in the repository. |
 | `ADMIN_ACCOUNTS` | **The admins**, comma-separated emails (22/11/2026, Luca: one role in place of `AI_UNLIMITED_ACCOUNTS` and `AI_CONTEXT_ACCOUNTS`, *«se manca quella variabile, semplicemente nessun account è admin, stop»*). Missing or empty is nobody, and the two old variables are read by nothing, even if they are still on Railway: **Luca removed them from Railway on 22/11/2026**, after the deploy that brought `AdminAccounts`. An admin is exempt from the per-athlete caps (§8) - since V245 only while `users.admin_lives_plan` is false, «Senza limiti»; with it true the admin has the caps of its saved plan, to try it (§1.1) - and sees, in a fold above every chat reply, the context the model was given and, in the menu, what the model has spent (below). Nothing in the app adds an account here, and **only an active account counts**: registration does not verify the email, so an address listed before its account exists could be taken by whoever registers it first - it becomes admin only once somebody activates it. **Put an email here only when its account is already active.** `users.role` (`ROLE_ADMIN`) grants nothing: only `AdminAccounts` decides. A change to the variable restarts the service and counts at once; a listed account activated by hand afterwards becomes admin within ten minutes, and **an admin suspended by hand loses the powers within ten minutes**, because the answer is kept per account ten minutes from the reading (`AdminAccounts`; until 22/11 twelve hours from the last use, so an admin at work never left the cache). «Utenti» does not activate a listed email (§1.1): that one is activated with SQL. **Since V246 an admin sees the menu «Admin» with «Utenti» and «App»** (§1.1); for anybody else every address under `/admin/` answers «Non trovato». **Set in production on 2026-11-22 with two accounts, Luca's and Davide's**, without a redeploy (the code before `AdminAccounts` does not read it). |
-| `APP_PLAN_TRIAL_DAYS` | Optional, default `14`: how many days the Premium trial of a new account lasts (V245, §1.1). It starts at activation, once, and only for accounts created after V245; a change counts for the trials that start after it. At least 1, or the application does not start. |
+| `APP_PLAN_TRIAL_DAYS` | Optional, default `14`: how many days the trial of a new account lasts (of Pro since 24/11) (V245, §1.1). It starts at activation, once, and only for accounts created after V245; a change counts for the trials that start after it. At least 1, or the application does not start. |
 | `RAILWAY_*` | Injected by Railway. None is set by hand since 2026-11-12: the draining time is a setting of the service (§6.4). |
 
 `SPRING_PROFILES_ACTIVE=prod` is not a Railway variable: the image sets it (`Dockerfile`), and with it Spring reads
@@ -2098,6 +2099,21 @@ DELETE FROM persistent_logins;
 
 ## 8. AI budgets and operational limits
 
+> **[2026-11-24] Two plans, and the photos counted per day or per week** (DA-FARE §105, DECISIONI 2026-11-24 (3); Luca, 23/11:
+> «Premium va via»). V250 moves every `PREMIUM` to `PRO`. **Pro** 25 questions and 15 photos a day, 2,50 € a month; **the
+> trial** Pro's numbers with 2,50 € × 14 / 30 = 1,17 € (`PlanCaps.trialEuros`); **Gratuito** 5 questions and **3 photos a
+> week**, 0,30 €. Token caps per day: 300,000 Gratuito, 2,500,000 Pro and trial. **The photos are no longer a bucket**: 15 a
+> day (Rome) all usable at once, 3 a week, counted by `MonthlySpend` from the later of the day or week start and
+> `plan_since`, so **a plan change gives the photos back at once**; **a photo the model did not read is moved to the
+> `unread:` lane** (`AiBudgetGuard.photoUnread`) and gives the photo back, its tokens still counted in the spend. In the log:
+> `AI request refused: photos_day_reached` / `photos_week_reached` (`photos_month_reached` and the `photo_cap` bucket are
+> gone). The properties `app.ai.premium.*`, `app.ai.month-euro.premium`, `app.ai.month-euro.trial` and
+> `app.ai.free.monthly-photo-cap` are gone, `app.ai.free.weekly-photo-cap` is new; none was ever set on Railway, so the new
+> defaults count at the deploy. **What to watch the first week**: the spend per athlete on «Utenti» against 2,50 € and the
+> platform fuse (10 M tokens a day, `app.ai.daily-platform-token-cap`) - 15 photos at about 25,000 tokens each are 375,000
+> tokens for one Pro at the cap, so the fuse holds about 26 athletes all at their photo cap on the same day; reread it when
+> the subscribers pass a few dozen (DA-FARE §105, point 10).
+
 > **[2026-11-22] The caps are the plan's, and above them a month in euros** (lotto 4, DECISIONI 2026-11-22 (10), the note
 > «dopo»). Every per-athlete number is now chosen by the plan in force (`PlanCaps`): Pro 15 questions and 3 photos a day,
 > Premium and the trial 50 and 15, the Gratuito 5 questions **a week** and 3 photos **a month**; 16 home comments a day for
@@ -2323,34 +2339,34 @@ wrong number.
 
 ### The plans and the AI caps
 
-`users.plan` is `FREE`, `PRO` or `PREMIUM` (migration `V73`, default `FREE`; three values since `V245`, where `PAID`
-became `PRO`). **Nothing writes it automatically** — payments are a placeholder, so it is set by hand (§1.1), the same
+`users.plan` is `FREE` or `PRO` (migration `V73`, default `FREE`; `V245` turned `PAID` into `PRO` and added `PREMIUM`,
+`V250` turned `PREMIUM` into `PRO` on 24/11). **Nothing writes it automatically** — payments are a placeholder, so it is set by hand (§1.1), the same
 way `account_status` is set to `ACTIVE` while the beta is closed. What decides the caps is the plan **in force**
 (`AthletePlans`): the saved plan, the 14-day trial, or «Senza limiti» for an admin who has not chosen to live a plan.
 
 The AI caps are the plan's since 22/11 (lotto 4, `PlanCaps`; the numbers are DECISIONI 2026-11-21 (8), the token caps
-its rule 2 widened by 2026-11-22 (10), point 2). The trial has the Premium's numbers and its own month; an admin «Senza
+its rule 2 widened by 2026-11-22 (10), point 2). The trial has the Pro's numbers and its own month (since 24/11; the Premium's before); an admin «Senza
 limiti» has no lanes and no month, only a token ceiling. A number at zero means "this period does not count this lane"
 (the Gratuito has no questions or photos a day): it is never a bucket of one. All are plain values in
 `application.properties`, none set on Railway; changing one is a release, and `docs/prodotto/LIMITI.md` changes with it.
 
-| Property | Gratuito | Pro | Premium (and the trial) |
-|---|---|---|---|
-| `app.ai.month-euro.<plan>` — spend ceiling a month, in euros | `free` 0.20 | `pro` 1.00 | `premium` 3.00; `trial` 1.50 for its 14 days |
-| `app.ai.<plan>.daily-user-call-cap` — questions a day | — | 15 | 50 |
-| `app.ai.free.weekly-question-cap` — questions in the week of the plan's month | 5 | — | — |
-| `app.ai.<plan>.daily-photo-cap` — photos a day | — | 3 | 15 |
-| `app.ai.free.monthly-photo-cap` — photos in the plan's month | 3 | — | — |
-| `app.ai.<plan>.daily-box-advice-cap` — home comments a day | 16 | 16 | 16 |
-| `app.ai.<plan>.daily-athlete-token-cap` — tokens a day, every lane | 200,000 | 1,000,000 | 3,000,000 |
+| Property | Gratuito | Pro (and the trial) |
+|---|---|---|
+| `app.ai.month-euro.<plan>` — spend ceiling a month, in euros | `free` 0.30 | `pro` 2.50; the trial 1.17 for its 14 days, computed |
+| `app.ai.<plan>.daily-user-call-cap` — questions a day | — | 25 |
+| `app.ai.free.weekly-question-cap` — questions in the week of the plan's month | 5 | — |
+| `app.ai.<plan>.daily-photo-cap` — photos a day, all at once | — | 15 |
+| `app.ai.free.weekly-photo-cap` — photos in the week of the plan's month | 3 | — |
+| `app.ai.<plan>.daily-box-advice-cap` — home comments a day | 16 | 16 |
+| `app.ai.<plan>.daily-athlete-token-cap` — tokens a day, every lane | 300,000 | 2,500,000 |
 
 `app.ai.daily-athlete-token-cap` (`AI_DAILY_ATHLETE_TOKEN_CAP`, 500,000) is now only the base of the admin «Senza limiti»,
 who has four times it (2,000,000 a day).
 
 **The month of a plan** (`RenewalMonth`) runs from its starting day to the same day of the next month, on calendar days
 (28-31), in the **Europe/Rome** zone for everybody (not the athlete's zone, which the browser sends); a day the month does
-not have becomes its last, like Stripe, and every renewal is computed from the original day. The starting day: for Pro and
-Premium `users.plan_since` (empty: `created_at`); for the Gratuito the end of the trial if there was one, else
+not have becomes its last, like Stripe, and every renewal is computed from the original day. The starting day: for Pro
+`users.plan_since` (empty: `created_at`); for the Gratuito the end of the trial if there was one, else
 `created_at`; for the trial its start. **To restart a Pro's month by hand** (a plan given with SQL), write `plan_since =
 now()` with the plan: the month counts from that instant, and the spend before it does not. Three weeks of 7 days and a
 fourth up to the renewal (7-10), each with an equal share of the ceiling; inside a week, day *i* of *L* stops when the week
@@ -2373,10 +2389,11 @@ minutes, one changed from the «Utenti» page at once. An admin living a plan ha
 An unrecognised plan value, or an account that cannot be read, is treated as `FREE`.
 
 **What each plan can do** (since 22/11, lotto 6 of DA-FARE §97, `PlanFeatures`; DECISIONI 2026-11-21 (6) «I piani» and (7)). From
-Pro up — the trial counts as Premium, «Senza limiti» has everything: the home comments written by the model, the
+Pro up — the trial counts as Pro, «Senza limiti» has everything: the home comments written by the model, the
 good-morning / good-night / check-up reply written by the model in the chat, the morning card, the session proposals for a
 pain or for DOMS, the skipped runs won back in «Riorganizza», rearranging the week through the coach in the chat, and the
-uploaded eating plan (upload, edit, «Oggi mangi»). Premium only: a **new** plan with the purpose «Gara». Everybody keeps
+uploaded eating plan (upload, edit, «Oggi mangi»), and since 24/11 a **new** plan with the purpose «Gara» (Premium only
+until then). Everybody keeps
 «Riorganizza la settimana» by hand, analyses, reports, supplements, food in words, and the phone reading (Salute / Health
 Connect: the data still arrive and show; they reach the plan through the morning card).
 
@@ -2394,7 +2411,8 @@ Connect: the data still arrive and show; they reach the plan through the morning
 
 Per athlete, per day, counted in three lanes that do not borrow from each other:
 
-- **The questions of the plan** (since 22/11: 15 a day on Pro, 50 on Premium and the trial, 5 a week on the Gratuito; 25
+- **The questions of the plan** (since 24/11: 25 a day on Pro and the trial, 5 a week on the Gratuito; 15 on Pro and 50 on
+  Premium from 22/11 to 24/11; 25
   for everybody before) — everything the athlete starts by typing: chat, meal estimates, gym-card and training-plan
   generation.
 - **16 card comments** (`advice:*`) — the four cards that write on their own: three on the home, with no
@@ -2406,8 +2424,8 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
   of `/diet`, once a day - the same rule on both pages, and the same re-check before paying: **expect
   `advice:box-nutrition` to rise back** after that deploy to about one a day per athlete who opens the home,
   which is what it was before 26/09. Still nothing to set; the plan's `daily-box-advice-cap` still bounds it.
-- **The photographs of the plan** (`photo:*`; since 22/11 3 a day on Pro, 15 on Premium and the trial, 3 a month on the
-  Gratuito) — `diet-scan`, `gym-scan`, `blocks-scan`, `meal-estimate`, and a chat message that
+- **The photographs of the plan** (`photo:*`; since 24/11 15 a day on Pro and the trial, all usable at once, and 3 a week on
+  the Gratuito; a photo the model did not read moves to `unread:` and does not count) — `diet-scan`, `gym-scan`, `blocks-scan`, `meal-estimate`, and a chat message that
   carries images. An image is folded into the prompt as tokens and costs several times a sentence,
   so counting one as a question bounded the number of requests and not the bill.
 
@@ -3432,6 +3450,14 @@ brusco perde al più l'ultimo minuto); `App opening not counted for user <id>` u
 primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le aperture partono con il deploy. L'informativa
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
+
+**V250: via il Premium** (24/11, DECISIONI 2026-11-24 (3), DA-FARE §105). `users.plan = 'PREMIUM'` diventa `PRO` (i tester:
+il mese non riparte, `plan_since` resta), il `CHECK` ammette solo `FREE` e `PRO`, e i contatori anonimi della pagina «App» del
+Premium si sommano a quelli del Pro dello stesso giorno. **Durante il deploy** la versione di prima può ancora scrivere
+`PREMIUM` da «Utenti»: il `CHECK` nuovo la rifiuta con un errore, nel minuto dell'avvio; si rifà dopo. Il `CHECK` di
+`feature_uses` resta con i valori del Premium, apposta (un limite toccato nel minuto del deploy non è un errore), e si stringe
+in una migrazione dopo. **Tornare a una versione di prima** regge: legge i `PRO` come prima. **Dopo il deploy**: niente da
+fare su Railway; guardare la spesa dei Pro su «Utenti» nella prima settimana (§8).
 
 **V245: tre piani e la prova** (22/11, DECISIONI 2026-11-22 (10), lotto 3 di DA-FARE §97). Il `CHECK` di `users.plan`
 passa a `FREE`, `PRO`, `PREMIUM` (`PAID` diventa `PRO`: in produzione sono tutti `FREE`, l'`UPDATE` non tocca nessuno), e

@@ -38,7 +38,6 @@ class PlanLimitWordingTest {
         for (MonthlySpend.Stop stop : MonthlySpend.Stop.values()) {
             reasons.add(stop.name());
         }
-        reasons.add(PlanLimit.PHOTOS_FOR_NOW);
         reasons.add(PlanLimit.AI_FOR_NOW);
         for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
             for (String reason : reasons) {
@@ -67,14 +66,16 @@ class PlanLimitWordingTest {
     @DisplayName("i numeri di «I piani» si accordano: una domanda, cinque domande, un giorno, quattordici giorni")
     void thePlansCountAgree() {
         ResourceBundleMessageSource messages = messages();
-        assertThat(messages.getMessage("plans.FREE.ai", new Object[] {1, 3}, Locale.ITALIAN))
-                .isEqualTo("1 domanda al coach a settimana, 3 foto al mese");
+        assertThat(messages.getMessage("plans.FREE.ai", new Object[] {1, 1}, Locale.ITALIAN))
+                .isEqualTo("1 domanda al coach e 1 foto a settimana");
         assertThat(messages.getMessage("plans.FREE.ai", new Object[] {5, 3}, Locale.ITALIAN))
-                .isEqualTo("5 domande al coach a settimana, 3 foto al mese");
-        assertThat(messages.getMessage("plans.soon", new Object[] {1}, Locale.ITALIAN)).contains("con 1 giorno di Premium")
+                .isEqualTo("5 domande al coach e 3 foto a settimana");
+        assertThat(messages.getMessage("plans.FREE.ai", new Object[] {1, 1}, Locale.ENGLISH))
+                .isEqualTo("1 question to the coach and 1 photo a week");
+        assertThat(messages.getMessage("plans.soon", new Object[] {1}, Locale.ITALIAN)).contains("con 1 giorno di Pro")
                 .startsWith("L'abbonamento");
-        assertThat(messages.getMessage("plans.soon", new Object[] {14}, Locale.ENGLISH)).contains("with 14 days of Premium");
-        assertThat(messages.getMessage("plans.PREMIUM.ai", new Object[] {1, 1}, Locale.ENGLISH))
-                .isEqualTo("1 question and 1 photo a day");
+        assertThat(messages.getMessage("plans.soon", new Object[] {14}, Locale.ENGLISH)).contains("with 14 days of Pro");
+        assertThat(messages.getMessage("plans.PRO.photos", new Object[] {1}, Locale.ENGLISH))
+                .startsWith("1 photo a day");
     }
 }

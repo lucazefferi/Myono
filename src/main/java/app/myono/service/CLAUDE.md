@@ -7,7 +7,7 @@ Si carica quando Claude Code lavora in `src/main/java/app/myono/service/`, insie
 
 The expected bill is a few euros a month, and it stays there because four independent limits say
 so. They live in `AiBudgetGuard`: ten calls a minute per athlete, the plan's interactions a day
-per athlete (since 22/11 `PlanCaps`: 15 Pro, 50 Premium, the Gratuito 5 a week; twenty-five for all before) counted from
+per athlete (since 22/11 `PlanCaps`: since 24/11 25 Pro - it was 15, and 50 the Premium, gone - the Gratuito 5 a week; twenty-five for all before 22/11) counted from
 the `AiCall` ledger as a bucket since 04/11 (`AllowanceBucket`: three eighths of the number in a row, one back every
 day divided by the number, every lane of the athlete the same way; until then a window from the first call to midnight, and
 whoever ran out in the morning waited for tomorrow), twenty concurrent calls

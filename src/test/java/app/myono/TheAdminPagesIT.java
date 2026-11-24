@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -188,20 +189,22 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
     void aPlanChangeIsWrittenRecordedAndLive() throws Exception {
         assertThat(plans.of(athlete)).as("letto, e tenuto in memoria").isEqualTo(PlanInForce.FREE);
         CurrentUserPrincipal admin = who(me);
-        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PREMIUM").with(user(admin)).with(csrf()))
+        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PRO").with(user(admin)).with(csrf()))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/admin/utenti?p=0"));
 
         Map<String, Object> row = jdbc.queryForMap("SELECT plan, plan_since FROM users WHERE id = ?", athlete);
-        assertThat(row.get("plan")).isEqualTo("PREMIUM");
+        assertThat(row.get("plan")).isEqualTo("PRO");
         assertThat(row.get("plan_since")).isNotNull();
         assertThat(jdbc.queryForMap("SELECT actor_id, what, before_value, after_value FROM account_changes WHERE user_id = ?",
                 athlete)).containsEntry("actor_id", me).containsEntry("what", "PLAN")
-                .containsEntry("before_value", "FREE").containsEntry("after_value", "PREMIUM");
-        assertThat(plans.of(athlete)).as("senza aspettare i dieci minuti della cache").isEqualTo(PlanInForce.PREMIUM);
+                .containsEntry("before_value", "FREE").containsEntry("after_value", "PRO");
+        assertThat(plans.of(athlete)).as("senza aspettare i dieci minuti della cache").isEqualTo(PlanInForce.PRO);
 
-        mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PAID").with(user(admin)).with(csrf()))
-                .andExpect(status().isBadRequest());
-        assertThat(jdbc.queryForObject("SELECT plan FROM users WHERE id = ?", String.class, athlete)).isEqualTo("PREMIUM");
+        for (String gone : List.of("PAID", "PREMIUM")) {
+            mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", gone).with(user(admin)).with(csrf()))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(jdbc.queryForObject("SELECT plan FROM users WHERE id = ?", String.class, athlete)).isEqualTo("PRO");
     }
 
     @Test

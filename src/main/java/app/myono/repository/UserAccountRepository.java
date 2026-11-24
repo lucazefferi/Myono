@@ -73,7 +73,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
             @Param("replacement") String replacement);
 
     /**
-     * Fa partire la prova di 14 giorni di Premium, se spetta e l'account è attivo (V245; DECISIONI 2026-11-22 (10),
+     * Fa partire la prova di 14 giorni del Pro, se spetta e l'account è attivo (V245; DECISIONI 2026-11-22 (10),
      * punto 3: dall'attivazione, non dall'iscrizione), e dice se l'ha fatta partire lei.
      *
      * <p>Un'istruzione sola e condizionata, come {@link #openAllowanceWindow}: due richieste dello stesso atleta che

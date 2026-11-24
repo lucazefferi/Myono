@@ -51,12 +51,12 @@ class TheChatSaysWhatStoppedAndWhenTest {
     static MonthlySpend.Standing standing(MonthlySpend.Stop spend, MonthlySpend.Stop questions, MonthlySpend.Stop photos,
             boolean nearly) {
         return new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, spend, questions, photos, nearly,
-                0, 0);
+                0, 0, 0);
     }
 
     /** I contatori di quel piano, con il mese dove sta l'atleta. */
     static AiBudgetGuard.Allowance allowance(PlanInForce plan, MonthlySpend.Standing standing) {
-        return new AiBudgetGuard.Allowance(0, 5, 0, 16, false, standing, plan, true, true);
+        return new AiBudgetGuard.Allowance(0, 5, 0, 16, false, standing, plan, true);
     }
 
     @Test
@@ -79,7 +79,7 @@ class TheChatSaysWhatStoppedAndWhenTest {
     }
 
     @Test
-    @DisplayName("la spesa del giorno torna domani, quella del mese con il rinnovo; il Premium non riceve «Vedi i piani»")
+    @DisplayName("la spesa del giorno torna domani, quella del mese con il rinnovo; il Pro non riceve «Vedi i piani»")
     void theSpendSaysItsDay() {
         when(budget.chatAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.PLAN_DAY_REACHED);
         when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO,
@@ -90,28 +90,28 @@ class TheChatSaysWhatStoppedAndWhenTest {
         assertThat(day.saysTheDay()).as("«torna domani»: il giorno non si scrive").isFalse();
 
         when(budget.chatAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.PLAN_MONTH_REACHED);
-        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PREMIUM,
+        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO,
                 standing(MonthlySpend.Stop.SPEND_MONTH_REACHED, null, null, false)));
         PlanLimit month = service().ask(athlete, conversationId, "Come va?", List.of(), null).planLimit();
         assertThat(month.messageKey()).isEqualTo("ai.plan.limit.SPEND_MONTH_REACHED");
         assertThat(month.backOn()).as("il rinnovo").isEqualTo(LocalDate.of(2026, 12, 10));
         assertThat(month.dayPattern()).isEqualTo("d MMMM");
-        assertThat(month.offersPlans()).as("il Premium vede solo quando torna").isFalse();
+        assertThat(month.offersPlans()).as("il Pro, che non ha un piano sopra (dal 24/11), vede solo quando torna").isFalse();
     }
 
     @Test
-    @DisplayName("una foto al limite dice le foto del mese, non le domande")
+    @DisplayName("una foto al limite dice le foto della settimana, non le domande")
     void aPhotoSaysThePhotos() {
-        when(budget.photoAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.PLAN_MONTH_REACHED);
+        when(budget.photoAllowance(athlete)).thenReturn(AiBudgetGuard.Refusal.PHOTOS_WEEK_REACHED);
         when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.FREE,
-                standing(null, null, MonthlySpend.Stop.PHOTOS_MONTH_REACHED, false)));
+                standing(null, null, MonthlySpend.Stop.PHOTOS_WEEK_REACHED, false)));
 
         PlanLimit limit = service().ask(athlete, conversationId, "guarda", List.of(
                 new UploadedImage("image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1})), null).planLimit();
 
         assertThat(limit).isNotNull();
-        assertThat(limit.messageKey()).isEqualTo("ai.plan.limit.PHOTOS_MONTH_REACHED");
-        assertThat(limit.backOn()).isEqualTo(LocalDate.of(2026, 12, 10));
+        assertThat(limit.messageKey()).isEqualTo("ai.plan.limit.PHOTOS_WEEK_REACHED");
+        assertThat(limit.backOn()).as("il primo giorno della settimana dopo").isEqualTo(LocalDate.of(2026, 11, 24));
     }
 
     @Test

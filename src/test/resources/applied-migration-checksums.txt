@@ -250,3 +250,4 @@ V246__the_admin_pages.sql 1753356719
 V247__the_last_seen_hour.sql -1644132321
 V248__the_last_seen_hour_without_the_automatic_calls.sql -1273947053
 V249__the_night_that_arrives_after_the_morning.sql -1554981034
+V250__no_more_premium.sql 2125399583

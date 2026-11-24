@@ -91,7 +91,7 @@ public class SchedulePlanService {
     private final MessageSource messages;
 
     /**
-     * Cosa può il piano dell'atleta: un piano con la gara è del Premium (22/11, lotto 6). Tutto aperto nelle prove che
+     * Cosa può il piano dell'atleta: un piano con la gara è del Pro (22/11, lotto 6; del Premium fino al 24/11). Tutto aperto nelle prove che
      * costruiscono la classe a mano, come {@link PlanBookService}.
      */
     private PlanFeatures features = PlanFeatures.everything();
@@ -203,7 +203,7 @@ public class SchedulePlanService {
      * <p><b>Uno aperto per volta</b> (decisione 7): il lucchetto dei piani dell'atleta fa aspettare un secondo invio
      * nello stesso istante, che poi legge il primo e riceve la frase; l'indice unico di V150 resta la garanzia.
      *
-     * <p>Con una gara è un piano gara, del Premium ({@link #racePlansAllowed}): per gli altri la frase del piano.
+     * <p>Con una gara è un piano gara, del Pro ({@link #racePlansAllowed}): per gli altri la frase del piano.
      */
     @Transactional
     public Outcome create(UUID userId, Request request) {
@@ -328,7 +328,7 @@ public class SchedulePlanService {
      * anche durata e gara, «Sì, adesso»). Cambia solo il futuro: le sedute da fare che nessuno ha toccato si
      * riscrivono, quelle spostate, saltate o fatte restano. L'inizio no: e' il giorno da cui le settimane si contano.
      * Un piano accorciato perde le sedute da fare non toccate dopo la fine nuova; uno allungato lo riempie la finestra.
-     * Una gara su un piano che non lo era lo fa diventare un piano gara, del Premium ({@link #racePlansAllowed}); un piano
+     * Una gara su un piano che non lo era lo fa diventare un piano gara, del Pro ({@link #racePlansAllowed}); un piano
      * gara che c'è già cambia gara anche negli altri piani.
      */
     @Transactional
@@ -359,7 +359,7 @@ public class SchedulePlanService {
             if (race == null || race.eventOn().isBefore(plan.getStartedOn())) {
                 return Outcome.refused("schedulePlan.error.race");
             }
-            // Un piano che diventa «Gara» qui è un piano gara nuovo: del Premium. Uno che lo era resta, e può cambiare
+            // Un piano che diventa «Gara» qui è un piano gara nuovo: del Pro. Uno che lo era resta, e può cambiare
             // gara (le scelte prudenti del lotto 6: i piani gara che ci sono restano).
             if (!plan.getPurposes().contains(PlanPurpose.RACE) && !racePlansAllowed(userId)) {
                 return Outcome.refused(PlanFeatures.Feature.RACE_PLANS.messageKey());
@@ -400,7 +400,7 @@ public class SchedulePlanService {
     }
 
     /**
-     * Se il piano dell'atleta ha i piani gara ({@link PlanFeatures.Feature#RACE_PLANS}, solo Premium). Lo chiede
+     * Se il piano dell'atleta ha i piani gara ({@link PlanFeatures.Feature#RACE_PLANS}, da Pro). Lo chiede
      * {@link PlanBookService#create}, e la settimana tipo non passa da lì: un piano con la gara nasceva da «Nuovo piano»
      * con le schede, o diventava «Gara» da «Modifica il piano» (il campo {@code evento}), per ogni piano (revisione del
      * 22/11). Ora le due strade chiedono qui.

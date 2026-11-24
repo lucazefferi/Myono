@@ -118,10 +118,10 @@ public class DietVisionService {
             return switch (refusal) {
                 case TOO_FAST -> "diet.error.tooFast";
                 case DAILY_CAP_REACHED -> "diet.error.dailyCap";
-                case PHOTO_CAP_REACHED -> "diet.error.photoCap";
                 case SYSTEM_BUSY -> "diet.error.busy";
                 // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
-                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                        PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
             };
         }
         if (!budget.tryAcquireCallSlot(userId)) {
@@ -157,6 +157,8 @@ public class DietVisionService {
 
         } catch (RuntimeException e) {
             log.warn("Reading a diet sheet failed for user {}: {}", userId, e.toString());
+            // Una foto che il modello non ha letto non conta (24/11, DA-FARE §105 punto 5): la sua spesa sì.
+            budget.photoUnread(callId);
             return "diet.error.providerDown";
         } finally {
             budget.releaseCallSlot(userId);
@@ -164,10 +166,12 @@ public class DietVisionService {
 
         // A transcription: the nutritionist's sheet has the shape of a diet by definition.
         if (!topicPolicy.transcriptPasses(reply, "diet sheet")) {
+            budget.photoUnread(callId);
             return CoachTopicPolicy.WITHHELD_KEY;
         }
         WrittenDiet read = DietPlanJson.read(json, reply);
         if (!read.exists()) {
+            budget.photoUnread(callId);
             return "diet.scan.error.notReadable";
         }
         if (!store.replace(userId, read, DietPlanSource.SCANNED)) {

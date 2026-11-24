@@ -27,7 +27,7 @@ import app.myono.security.AdminAccounts;
  * Il piano in vigore di un atleta ({@link PlanInForce}), e il solo posto che lo calcola.
  *
  * <p><b>Perché una classe.</b> Il piano salvato ({@code users.plan}) non basta più a dire cosa vale: dal 22/11 ci sono
- * la prova di 14 giorni di Premium e l'admin che sceglie fra «Senza limiti» e un piano vero (DECISIONI 2026-11-21 (6) «I piani» e
+ * la prova di 14 giorni del Pro e l'admin che sceglie fra «Senza limiti» e un piano vero (DECISIONI 2026-11-21 (6) «I piani» e
  * (8), regola 9; 2026-11-22 (10), punto 3). Chi decide un tetto ({@link AiBudgetGuard}) e chi mostra il piano (la pagina
  * «I tuoi consensi») chiedono qui, così le due risposte non possono differire.
  *
@@ -79,7 +79,7 @@ public final class AthletePlans {
      *
      * @param plan        il piano che vale adesso
      * @param trialEndsAt la fine della prova se {@code plan} è {@link PlanInForce#TRIAL}, altrimenti null
-     * @param monthFrom   l'istante da cui parte il mese del piano ({@link RenewalMonth}, lotto 4): per Pro e Premium
+     * @param monthFrom   l'istante da cui parte il mese del piano ({@link RenewalMonth}, lotto 4): per il Pro
      *                    {@code plan_since}, o l'iscrizione se è vuoto; per il Gratuito il più tardi fra
      *                    {@code plan_since}, la fine di una prova passata e l'iscrizione; per la prova il suo inizio. Null
      *                    per {@link PlanInForce#UNLIMITED}, che non ha un mese, e per un account che non c'è
@@ -105,7 +105,7 @@ public final class AthletePlans {
         this.clock = clock;
     }
 
-    /** Quanti giorni dura la prova di Premium ({@code app.plan.trial-days}): la pagina «I piani» lo dice (lotto 5). */
+    /** Quanti giorni dura la prova del Pro ({@code app.plan.trial-days}): la pagina «I piani» lo dice (lotto 5). */
     public int trialDays() {
         return (int) trialLength.toDays();
     }
@@ -180,9 +180,9 @@ public final class AthletePlans {
         if (admin && !saved.adminLivesPlan()) {
             return new InForce(PlanInForce.UNLIMITED, null, null);
         }
-        // La prova è di chi è sul Gratuito e non è admin (revisione del 22/11): un piano assegnato a mano - Pro o
-        // Premium a un tester - vince sulla prova, e un admin che sceglie un piano per provarlo lo vive com'è (regola
-        // 9 della 2026-11-21 (8)), senza quattordici giorni di Premium sopra.
+        // La prova è di chi è sul Gratuito e non è admin (revisione del 22/11): un piano assegnato a mano - il Pro a
+        // un tester - vince sulla prova, e un admin che sceglie un piano per provarlo lo vive com'è (regola 9 della
+        // 2026-11-21 (8)), senza quattordici giorni di prova sopra.
         Instant now = clock.instant();
         Instant trialEnds = saved.trialEndsAt();
         if (!admin && saved.plan() == AthletePlan.FREE && trialEnds != null && trialEnds.isAfter(now)) {
@@ -193,7 +193,7 @@ public final class AthletePlans {
     }
 
     /**
-     * Da quando parte il mese di un piano salvato (DECISIONI 2026-11-22 (10), punti 3 e 4): Pro e Premium dal giorno in cui
+     * Da quando parte il mese di un piano salvato (DECISIONI 2026-11-22 (10), punti 3 e 4): il Pro dal giorno in cui
      * un admin l'ha assegnato, o dall'iscrizione se non c'è.
      *
      * <p><b>Il Gratuito dall'istante più tardi</b> fra il giorno in cui il piano è stato scritto ({@code plan_since}), la

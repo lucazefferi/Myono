@@ -21,7 +21,7 @@ import app.myono.repository.AiCallRepository;
 
 /**
  * Dove sta un atleta nel mese del suo piano: quanto ha speso in euro nel mese, nella settimana e oggi, e quante domande e
- * foto ha usato dove il piano le conta a settimana o a mese - una domanda è un messaggio in chat
+ * foto ha usato dove il piano le conta al giorno o a settimana - una domanda è un messaggio in chat
  * ({@link AiBudgetGuard#CHAT_FEATURE}, Luca 22/11: <i>«Solo i messaggi in chat»</i>), una foto una riga {@code photo:} (lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (7) e (8),
  * 2026-11-22 (10)). Decide {@link AiBudgetGuard}: questa classe misura e dice che cosa è finito, e quando torna.
  *
@@ -49,7 +49,12 @@ import app.myono.repository.AiCallRepository;
  *
  * <p><b>Tutto nel fuso {@link RenewalMonth#ZONE}</b>, e da quando parte il piano ({@link AthletePlans.InForce#monthFrom}):
  * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non conta nel mese del Pro, e quello
- * che si spende in prova non conta nei 0,20 € del Gratuito.
+ * che si spende in prova non conta nei 0,30 € del Gratuito. <b>E così le foto ripartono piene al cambio di piano</b> (DA-FARE
+ * §105, punto 4): il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano, e le foto
+ * usate da Gratuito non tolgono niente alle 15 del Pro.
+ * <p><b>Le foto si contano qui, non in un secchio</b> (dal 24/11, punto 6): le 15 del giorno del Pro e le 3 della settimana del
+ * Gratuito si usano anche tutte di fila, e tornano con il giorno o la settimana dopo. Una foto non letta non conta (la sua
+ * riga è passata a {@code unread:}, {@link AiBudgetGuard#photoUnread}): conta la sua spesa.
  *
  * <p><b>Il modello della chat ha un prezzo, o l'applicazione non parte</b> ({@link AiSpendMeter#requirePrice}, revisione
  * del 22/11): qui una chiamata di un modello senza prezzo si conta al prezzo del modello della chat, e se nemmeno quello
@@ -88,13 +93,17 @@ public final class MonthlySpend {
         this.clock = clock;
     }
 
-    /** Che cosa si è fermato: la spesa del giorno, della settimana o del mese, le domande della settimana, le foto del mese. */
+    /**
+     * Che cosa si è fermato: la spesa del giorno, della settimana o del mese, le domande della settimana, le foto del giorno
+     * (il Pro) o della settimana (il Gratuito).
+     */
     public enum Stop {
         SPEND_DAY_REACHED(Period.DAY),
         SPEND_WEEK_REACHED(Period.WEEK),
         SPEND_MONTH_REACHED(Period.MONTH),
         QUESTIONS_WEEK_REACHED(Period.WEEK),
-        PHOTOS_MONTH_REACHED(Period.MONTH);
+        PHOTOS_DAY_REACHED(Period.DAY),
+        PHOTOS_WEEK_REACHED(Period.WEEK);
 
         private final Period period;
 
@@ -121,20 +130,21 @@ public final class MonthlySpend {
      * @param today          oggi, nel fuso dei confini
      * @param spend          la spesa che si è fermata, o null
      * @param questions      le domande della settimana finite (il Gratuito: i messaggi in chat), o null
-     * @param photos         le foto del mese finite (il Gratuito), o null
+     * @param photos         le foto finite, del giorno (il Pro) o della settimana (il Gratuito), o null
      * @param weekNearlySpent la spesa della settimana è almeno all'{@link #WARN_PERCENT}% della sua parte
      * @param questionsThisWeek i messaggi in chat della settimana
-     * @param photosThisMonth le foto del mese
+     * @param photosToday    le foto di oggi, dalla partenza del piano se è di oggi
+     * @param photosThisWeek le foto della settimana
      */
     public record Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
-            boolean weekNearlySpent, long questionsThisWeek, long photosThisMonth) {
+            boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek) {
 
         /** Cosa ferma le domande: le domande della settimana o la spesa, quello che torna più tardi; null se niente. */
         public Stop forQuestions() {
             return later(questions, spend);
         }
 
-        /** Cosa ferma le foto: le foto del mese o la spesa, quello che torna più tardi; null se niente. */
+        /** Cosa ferma le foto: le foto del giorno o della settimana, o la spesa, quello che torna più tardi; null se niente. */
         public Stop forPhotos() {
             return later(photos, spend);
         }
@@ -187,7 +197,7 @@ public final class MonthlySpend {
             todayPhotos += call.isOf(AiBudgetGuard.PHOTO_PREFIX) ? 1 : 0;
         }
         long questions = earlier.weekQuestions() + todayQuestions;
-        long photos = earlier.monthPhotos() + todayPhotos;
+        long weekPhotos = earlier.weekPhotos() + todayPhotos;
 
         Stop spend = null;
         boolean nearly = false;
@@ -210,9 +220,9 @@ public final class MonthlySpend {
         }
         Stop questionsStop = caps.questionsPerWeek() > 0 && questions >= caps.questionsPerWeek()
                 ? Stop.QUESTIONS_WEEK_REACHED : null;
-        Stop photosStop = caps.photosPerMonth() > 0 && photos >= caps.photosPerMonth()
-                ? Stop.PHOTOS_MONTH_REACHED : null;
-        return new Standing(month, today, spend, questionsStop, photosStop, nearly, questions, photos);
+        Stop photosStop = caps.photosPerWeek() > 0 && weekPhotos >= caps.photosPerWeek() ? Stop.PHOTOS_WEEK_REACHED
+                : caps.photosPerDay() > 0 && todayPhotos >= caps.photosPerDay() ? Stop.PHOTOS_DAY_REACHED : null;
+        return new Standing(month, today, spend, questionsStop, photosStop, nearly, questions, todayPhotos, weekPhotos);
     }
 
     /**
@@ -271,7 +281,7 @@ public final class MonthlySpend {
             week = week.add(priced(model, value(row.getWeekInput()), value(row.getWeekCached()),
                     value(row.getWeekOutput())));
             questions += value(row.getWeekQuestions());
-            photos += value(row.getMonthPhotos());
+            photos += value(row.getWeekPhotos());
         }
         return new Before(month, week, questions, photos);
     }
@@ -295,7 +305,7 @@ public final class MonthlySpend {
     }
 
     /** La spesa e i contatori prima di oggi. */
-    private record Before(BigDecimal monthEuros, BigDecimal weekEuros, long weekQuestions, long monthPhotos) {
+    private record Before(BigDecimal monthEuros, BigDecimal weekEuros, long weekQuestions, long weekPhotos) {
 
         static final Before NOTHING = new Before(BigDecimal.ZERO, BigDecimal.ZERO, 0, 0);
     }

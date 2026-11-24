@@ -63,10 +63,10 @@ class MonthlySpendTest {
         return new AiCallMoment(Instant.parse(at), "chat", cents * A_CENT, MODEL, 0L, cents * A_CENT);
     }
 
-    /** Quello che la query dice di prima di oggi: euro del mese e della settimana, domande della settimana, foto del mese. */
-    private void before(long monthCents, long weekCents, long weekQuestions, long monthPhotos) {
+    /** Quello che la query dice di prima di oggi: euro del mese e della settimana, domande e foto della settimana. */
+    private void before(long monthCents, long weekCents, long weekQuestions, long weekPhotos) {
         when(calls.spentInTheMonthBefore(eq(athlete), any(), any(), any(), eq("chat"))).thenReturn(List.of(
-                new Row(MODEL, 0L, 0L, monthCents * A_CENT, 0L, 0L, weekCents * A_CENT, weekQuestions, monthPhotos)));
+                new Row(MODEL, 0L, 0L, monthCents * A_CENT, 0L, 0L, weekCents * A_CENT, weekQuestions, weekPhotos)));
     }
 
     @Test
@@ -131,12 +131,12 @@ class MonthlySpendTest {
 
     /**
      * Il Gratuito iscritto il primo ottobre: il mese va dal primo al primo, e il 12 novembre è nella seconda settimana
-     * (8-14). Tre domande prima di oggi più due oggi fanno le cinque della settimana; due foto prima più una oggi le tre del
-     * mese.
+     * (8-14). Tre domande prima di oggi più due oggi fanno le cinque della settimana; due foto prima più una oggi le tre della
+     * settimana (dal 24/11; erano tre nel mese).
      */
     @Test
-    @DisplayName("il Gratuito ha cinque domande nella settimana e tre foto nel mese, contate anche da oggi")
-    void theFreeCountsItsWeekAndItsMonth() {
+    @DisplayName("il Gratuito ha cinque domande e tre foto nella settimana, contate anche da oggi")
+    void theFreeCountsItsWeek() {
         AthletePlans.InForce free = new AthletePlans.InForce(PlanInForce.FREE, null,
                 Instant.parse("2026-10-01T08:00:00Z"));
         MonthlySpend spend = at("2026-11-12T15:00:00Z");
@@ -159,8 +159,10 @@ class MonthlySpendTest {
         MonthlySpend.Standing five = spend.standing(athlete, free, FREE, today);
         assertThat(five.questions()).isEqualTo(MonthlySpend.Stop.QUESTIONS_WEEK_REACHED);
         assertThat(five.backOn(five.forQuestions())).isEqualTo(LocalDate.of(2026, 11, 15));
-        assertThat(five.photos()).isEqualTo(MonthlySpend.Stop.PHOTOS_MONTH_REACHED);
-        assertThat(five.backOn(five.forPhotos())).isEqualTo(LocalDate.of(2026, 12, 1));
+        assertThat(five.photos()).isEqualTo(MonthlySpend.Stop.PHOTOS_WEEK_REACHED);
+        assertThat(five.backOn(five.forPhotos())).as("con la settimana dopo, non con il rinnovo")
+                .isEqualTo(LocalDate.of(2026, 11, 15));
+        assertThat(five.photosThisWeek()).isEqualTo(3);
         assertThat(five.spend()).as("nessun token speso").isNull();
 
         // Le domande di ieri non sono di oggi: vengono dalla query, non dalle chiamate delle ventiquattro ore.
@@ -222,8 +224,45 @@ class MonthlySpendTest {
         return new AiCallMoment(Instant.parse(at), "chat", 0L, MODEL, 0L, 0L);
     }
 
+    private static AiCallMoment photo(String at, String lane) {
+        return new AiCallMoment(Instant.parse(at), lane + "meal-estimate", 0L, MODEL, 0L, 0L);
+    }
+
+    /**
+     * Le foto del Pro dal 24/11 (DA-FARE §105, punti 4, 5 e 6; Luca, 23/11): quindici nel giorno, che si usano anche tutte di
+     * fila - il secchio ne dava due, e poi una ogni otto ore -; ripartono piene quando il piano cambia, perché il giorno si
+     * conta dalla partenza del piano; e una foto che il modello non ha letto non è una foto.
+     */
+    @Test
+    @DisplayName("le 15 foto del Pro sono del giorno, tutte di fila; ripartono al cambio di piano; una non letta non conta")
+    void theProPhotosAreTheDays() {
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        before(0, 0, 0, 0);
+        PlanCaps.Caps pro = new PlanCaps.Caps(25, 0, 16, 15, 0, 2_500_000, new BigDecimal("2.50"));
+        List<AiCallMoment> today = new ArrayList<>();
+        for (int minute = 0; minute < 14; minute++) {
+            today.add(photo("2026-11-12T09:%02d:00Z".formatted(minute), AiBudgetGuard.PHOTO_PREFIX));
+        }
+        assertThat(spend.standing(athlete, pro(), pro, today).photos()).as("quattordici in quattordici minuti").isNull();
+
+        today.add(photo("2026-11-12T09:20:00Z", AiBudgetGuard.UNREAD_PREFIX));
+        assertThat(spend.standing(athlete, pro(), pro, today).photos()).as("una foto non letta non conta").isNull();
+
+        today.add(photo("2026-11-12T09:30:00Z", AiBudgetGuard.PHOTO_PREFIX));
+        MonthlySpend.Standing full = spend.standing(athlete, pro(), pro, today);
+        assertThat(full.photos()).isEqualTo(MonthlySpend.Stop.PHOTOS_DAY_REACHED);
+        assertThat(full.photosToday()).isEqualTo(15);
+        assertThat(full.backOn(full.forPhotos())).as("domani").isEqualTo(LocalDate.of(2026, 11, 13));
+
+        AthletePlans.InForce upgraded = new AthletePlans.InForce(PlanInForce.PRO, null,
+                Instant.parse("2026-11-12T12:00:00Z"));
+        MonthlySpend.Standing fresh = spend.standing(athlete, upgraded, pro, today);
+        assertThat(fresh.photos()).as("il Pro assegnato alle 13: le foto di prima non contano").isNull();
+        assertThat(fresh.photosToday()).isZero();
+    }
+
     private record Row(String getModel, Long getMonthInput, Long getMonthCached, Long getMonthOutput, Long getWeekInput,
-            Long getWeekCached, Long getWeekOutput, Long getWeekQuestions, Long getMonthPhotos)
+            Long getWeekCached, Long getWeekOutput, Long getWeekQuestions, Long getWeekPhotos)
             implements AiCallRepository.MonthSpend {
     }
 }

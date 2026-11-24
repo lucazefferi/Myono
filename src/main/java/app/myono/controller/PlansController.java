@@ -11,7 +11,7 @@ import app.myono.service.PlanCaps;
 import app.myono.service.PlanFeatures;
 
 /**
- * «I piani»: Gratuito, Pro e Premium, e quale vale per chi guarda (lotto 5 di DA-FARE §97; DECISIONI 2026-11-22 (10), punto
+ * «I piani»: Gratuito e Pro (il Premium se n'è andato il 24/11, DA-FARE §105), e quale vale per chi guarda (lotto 5 di DA-FARE §97; DECISIONI 2026-11-22 (10), punto
  * 5). Ci porta «Vedi i piani» al limite - in chat, sotto un bottone delle foto spento - e la carta dell'abbonamento in «I
  * tuoi consensi».
  *
@@ -40,7 +40,7 @@ public class PlansController {
         this.currentUser = currentUser;
     }
 
-    /** La pagina, con il piano in vigore di chi guarda: «Il tuo piano», o per la prova «In prova fino al …» sul Premium. */
+    /** La pagina, con il piano in vigore di chi guarda: «Il tuo piano», o per la prova «In prova fino al …» sul Pro. */
     @GetMapping(PlanFeatures.PLANS_PAGE)
     public String plans(Model model) {
         AthletePlans.InForce inForce = plans.inForce(currentUser.get().id());
@@ -48,7 +48,6 @@ public class PlansController {
         model.addAttribute("trialEndsAt", inForce.plan() == PlanInForce.TRIAL ? inForce.trialEndsAt() : null);
         model.addAttribute("freeCaps", caps.of(PlanInForce.FREE));
         model.addAttribute("proCaps", caps.of(PlanInForce.PRO));
-        model.addAttribute("premiumCaps", caps.of(PlanInForce.PREMIUM));
         model.addAttribute("trialDays", plans.trialDays());
         return "user/plans";
     }

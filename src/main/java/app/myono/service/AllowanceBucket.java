@@ -24,12 +24,12 @@ import app.myono.repository.AiCallMoment;
  * del limite di prima già così.
  *
  * <p>Dal numero al giorno che la configurazione dice ({@link #daily}): il ritmo è un giorno diviso quel numero, la capacità
- * i tre ottavi. Dal 22/11 il numero è del piano ({@link PlanCaps}): le domande del Pro (15) sono 6 di fila e una ogni 96
- * minuti, del Premium (50) 19 e una ogni 29; i commenti della home (16) 6 e uno ogni 90 minuti; le foto del Pro (3) 2 e una
- * ogni 8 ore, del Premium (15) 6 e una ogni 96 minuti; le letture per le note e le note dai moduli (30) 12 e una ogni 48
- * minuti; i token del Pro (1.000.000) 375.000 e 694 al minuto. In una giornata sveglia di sedici ore fa circa il numero.
+ * i tre ottavi. Dal 22/11 il numero è del piano ({@link PlanCaps}): dal 24/11 le domande del Pro (25) sono 10 di fila e una
+ * ogni 58 minuti; i commenti della home (16) 6 e uno ogni 90 minuti; le letture per le note e le note dai moduli (30) 12 e
+ * una ogni 48 minuti; i token del Pro (2.500.000) 937.500 e 1.736 al minuto. Le foto non più, dal 24/11: si usano anche
+ * tutte di fila, contate nel giorno o nella settimana del piano ({@link MonthlySpend}). In una giornata sveglia di sedici ore fa circa il numero.
  * <b>Un numero a zero non si passa qui</b>: il secchio non scende sotto uno, e da zero farebbe un tetto da uno al giorno
- * che nessuno ha deciso; chi ha zero (le domande e le foto del Gratuito, contate a settimana e a mese) non chiama il
+ * che nessuno ha deciso; chi ha zero (le domande e le foto del Gratuito, contate a settimana) non chiama il
  * secchio.
  */
 public record AllowanceBucket(long capacity, Duration perUnit) {

@@ -186,7 +186,7 @@
                         <a class="lp-btn lp-btn--outline lp-btn--lg" th:href="@{/login}"
                            th:text="#{landing.signIn}">Sign in</a>
                     </div>
-                    <p class="lp-hero__note" th:text="#{landing.hero.note}">14 days of Premium free · No card required</p>
+                    <p class="lp-hero__note" th:text="#{landing.hero.note}">14 days of Pro free · No card required</p>
                 </div>
 
                 <!--/* L'invito, fuori dal testo: sul computer sta sotto, nella stessa colonna; sul telefono sopra al
@@ -363,7 +363,7 @@
                 <p class="lp-lead" th:text="#{landing.problem.lead}">Then you sleep five hours, or Thursday is out.</p>
             </div>
             <!--/* Tre coppie: il giorno che rompe il piano, e cosa fa l'app quel giorno. */-->
-            <div class="lp-cards lp-cards--3">
+            <div class="lp-cards lp-cards--2">
                 <article class="lp-card">
                     <span class="lp-card__if" th:text="#{landing.problem.1.if}">Short on sleep</span>
                     <h3 th:text="#{landing.problem.1.title}">It adapts every morning</h3>
@@ -618,10 +618,11 @@
 
     <!-- ====================== I PIANI ====================== -->
     <!--/*
-      Tre piani, e una riga onesta sotto.
+      Due piani, e una riga onesta sotto. Erano tre fino al 24/11: il terzo se n'e' andato (Luca, 23/11; DA-FARE §105), e il
+      Pro ha preso i suoi piani gara e le sue 15 foto.
 
       I pagamenti sono un segnaposto (CLAUDE.md in radice): i prezzi sono la proposta da provare, e la riga
-      landing.plans.payments lo dice sotto alle tre carte. I bottoni portano alla registrazione e basta.
+      landing.plans.payments lo dice sotto alle due carte. I bottoni portano alla registrazione e basta.
     */-->
     <section class="lp-section lp-section--soft" id="piani">
         <div class="lp-wrap">
@@ -629,7 +630,7 @@
                 <div class="lp-head">
                     <span class="lp-eyebrow" th:text="#{landing.plans.eyebrow}">The plans</span>
                     <h2 th:text="#{landing.plans.heading}">Try it all free, then choose how hard you push.</h2>
-                    <p class="lp-lead" th:text="#{landing.plans.lead}">Pro for training that adapts, Premium for a race.</p>
+                    <p class="lp-lead" th:text="#{landing.plans.lead}">One plan for training that adapts, and Free to get started.</p>
                 </div>
                 <!--/* La home vera in un telefono di sbieco, accanto al titolo: e' un ornamento, e lo screen reader lo salta. */-->
                 <div class="lp-iphone-stage" aria-hidden="true">
@@ -642,7 +643,7 @@
                     </div>
                 </div>
             </div>
-            <!--/* Il nastro rosso di sbieco sopra i tre piani (Luca, 08/11: «una riga rossa 45 gradi sopra e scrivi GRATIS DURANTE LA
+            <!--/* Il nastro rosso di sbieco sopra i piani (Luca, 08/11: «una riga rossa 45 gradi sopra e scrivi GRATIS DURANTE LA
                  BETA»): i prezzi sono la proposta, e oggi non si paga. Prima delle carte, cosi' lo screen reader lo legge per primo. */-->
             <div class="lp-plans">
                 <p class="lp-plans__beta" th:text="#{landing.plans.betaFree}">Free during the beta</p>
@@ -655,7 +656,7 @@
                             <li th:text="#{landing.plans.free.1}">Schedules, plans and calendar for all your sports</li>
                             <li th:text="#{landing.plans.free.2}">Live training and history</li>
                             <li th:text="#{landing.plans.free.3}">Nutrition in words</li>
-                            <li th:text="#{landing.plans.free.4}">3 photos to try it</li>
+                            <li th:text="#{landing.plans.free.4}">3 photos a week</li>
                             <li th:text="#{landing.plans.free.5}">A few questions to the coach</li>
                         </ul>
                         <a class="lp-btn lp-btn--ghost" th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>
@@ -671,28 +672,12 @@
                         <ul class="lp-plan__list">
                             <li th:text="#{landing.plans.pro.1}">The day that adapts every morning</li>
                             <li th:text="#{landing.plans.pro.2}">Apple Health and Health Connect in the plan</li>
-                            <li th:text="#{landing.plans.pro.3}">The coach: 15 questions a day</li>
-                            <li th:text="#{landing.plans.pro.4}">3 photos a day</li>
+                            <li th:text="#{landing.plans.pro.3}">The coach: 25 questions a day</li>
+                            <li th:text="#{landing.plans.pro.4}">15 photos a day</li>
                             <li th:text="#{landing.plans.pro.5}">Nutrition included</li>
+                            <li th:text="#{landing.plans.pro.6}">Race plans, with build-up and taper</li>
                         </ul>
-                        <a class="lp-btn lp-btn--primary" th:href="@{/register}" th:text="#{landing.plans.trial}">Start with 14 days of Premium free</a>
-                    </article>
-                    <article class="lp-plan">
-                        <span class="lp-plan__tag" th:text="#{landing.plans.premium.tag}">First 200: 99 € a year</span>
-                        <h3 th:text="#{landing.plans.premium.name}">Premium</h3>
-                        <p class="lp-plan__price">
-                            <span th:text="#{landing.plans.premium.price}">12.42 €</span>
-                            <small th:text="#{landing.plans.perMonth}">a month</small>
-                        </p>
-                        <p class="lp-plan__note"><b th:text="#{landing.plans.premium.year}">149 € a year</b> · <th:block th:text="#{landing.plans.premium.saving}">you save 38%</th:block></p>
-                        <p class="lp-plan__note lp-plan__note--minor" th:text="#{landing.plans.premium.monthly}">or 19.99 € paying monthly</p>
-                        <ul class="lp-plan__list">
-                            <li th:text="#{landing.plans.premium.1}">Everything in Pro</li>
-                            <li th:text="#{landing.plans.premium.2}">Race plans, with build-up and taper</li>
-                            <li th:text="#{landing.plans.premium.3}">Deeper explanations</li>
-                            <li th:text="#{landing.plans.premium.4}">50 questions and 15 photos a day</li>
-                        </ul>
-                        <a class="lp-btn lp-btn--ghost" th:href="@{/register}" th:text="#{landing.plans.trial}">Start with 14 days of Premium free</a>
+                        <a class="lp-btn lp-btn--primary" th:href="@{/register}" th:text="#{landing.plans.trial}">Start with 14 days of Pro free</a>
                     </article>
                 </div>
             </div>

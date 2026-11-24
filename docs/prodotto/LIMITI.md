@@ -24,8 +24,8 @@ euro del piano (22/11, sotto).
 
 | Funzione | Dove nell'app | Nel registro | Corsia e limite (i numeri del piano sono sotto) | Al minuto | Risposta al massimo (token) |
 |---|---|---|---|---|---|
-| Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **15** al giorno Pro, **50** Premium e prova, **5 a settimana** Gratuito (i soli messaggi in chat) | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
-| Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **3** invii al giorno Pro, **15** Premium e prova, **3 al mese** Gratuito (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
+| Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **25** al giorno Pro e prova (15 fino al 24/11), **5 a settimana** Gratuito (i soli messaggi in chat) | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
+| Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **15** invii al giorno Pro e prova, tutti di fila, **3 a settimana** Gratuito (dal 24/11; una foto non letta non conta) (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
 | Pasto scritto | Alimentazione, home | `meal-estimate` | domande, come la chat; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 1000` (con gli alimenti uno per uno, al più `MealEstimate.MAX_ITEMS = 15`) |
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto, come in chat | 10 | come sopra |
 | Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto, come in chat | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
@@ -57,22 +57,22 @@ euro del piano (22/11, sotto).
 | Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna. Dal 15/11 anche una lettura del dolore senza la chiusura «Ricorda che non sono un dispositivo medico…» (`DIAGNOSIS`): una riscrittura (circa 15.000 token con il prompt) e un controllo (circa 3.000), fino a due e due, senza un tetto per atleta - con un infortunio aperto, a ogni riscrittura del giorno dei riquadri che ne parlano. Cosa guardare e quando conviene il quinto verdetto: `OPERAZIONI.md` §8 | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
 
 I valori delle corsie, per piano (dal 22/11, lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (8) e 2026-11-22 (10)). Il
-piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Premium e il suo tetto al mese;
+piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Pro e il tetto in euro del Pro per i
+suoi giorni (`PlanCaps.trialEuros`: 2,50 € × 14 / 30 = 1,17 €). Dal 24/11 i piani sono due, Gratuito e Pro (Luca, 23/11,
+«Premium va via»; DA-FARE §105, DECISIONI 2026-11-24 (3));
 l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto in token.
 
 | Corsia | Fonte | Produzione |
 |---|---|---|
-| Tetto di spesa al mese, Gratuito (dalla fine della prova, o dall'iscrizione) | `app.ai.month-euro.free = 0.20` | 0,20 € |
-| Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-euro.pro = 1.00` | 1,00 € |
-| Tetto di spesa al mese, Premium | `app.ai.month-euro.premium = 3.00` | 3,00 € |
-| Tetto di spesa della prova, per i suoi 14 giorni | `app.ai.month-euro.trial = 1.50` | 1,50 € |
+| Tetto di spesa al mese, Gratuito (dalla fine della prova, o dall'iscrizione) | `app.ai.month-euro.free = 0.30` | 0,30 € |
+| Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-euro.pro = 2.50` | 2,50 € |
 | Domande alla settimana, Gratuito: i soli messaggi in chat (nessun secchio al giorno) | `app.ai.free.weekly-question-cap = 5` | 5 |
-| Domande al giorno, Pro e Premium (la prova come il Premium) | `app.ai.pro.daily-user-call-cap = 15`, `app.ai.premium.daily-user-call-cap = 50` | 15 / 50 |
-| Foto al mese, Gratuito (nessun secchio al giorno) | `app.ai.free.monthly-photo-cap = 3` | 3 |
-| Foto al giorno, Pro e Premium | `app.ai.pro.daily-photo-cap = 3`, `app.ai.premium.daily-photo-cap = 15` | 3 / 15 |
-| Commenti della home al giorno, Gratuito, Pro e Premium | `app.ai.free.daily-box-advice-cap = 16`, `app.ai.pro.daily-box-advice-cap = 16`, `app.ai.premium.daily-box-advice-cap = 16` | 16 / 16 / 16 |
+| Domande al giorno, Pro (la prova come il Pro) | `app.ai.pro.daily-user-call-cap = 25` | 25 |
+| Foto alla settimana, Gratuito (nessun secchio al giorno) | `app.ai.free.weekly-photo-cap = 3` | 3 |
+| Foto al giorno, Pro (nessun secchio: tutte di fila) | `app.ai.pro.daily-photo-cap = 15` | 15 |
+| Commenti della home al giorno, Gratuito e Pro | `app.ai.free.daily-box-advice-cap = 16`, `app.ai.pro.daily-box-advice-cap = 16` | 16 / 16 |
 | Riletture per le note al giorno, ogni piano | `app.ai.daily-note-read-cap = 30` | 30 |
-| Token al giorno, per atleta, tutte le corsie insieme: Gratuito, Pro, Premium | `app.ai.free.daily-athlete-token-cap = 200000`, `app.ai.pro.daily-athlete-token-cap = 1000000`, `app.ai.premium.daily-athlete-token-cap = 3000000` | 200.000 / 1.000.000 / 3.000.000 |
+| Token al giorno, per atleta, tutte le corsie insieme: Gratuito, Pro | `app.ai.free.daily-athlete-token-cap = 300000`, `app.ai.pro.daily-athlete-token-cap = 2500000` | 300.000 / 2.500.000 |
 | Token al giorno di un admin «Senza limiti» (`ADMIN_ACCOUNTS`): la base, per il multiplo sotto | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
 | Token al giorno di un admin, in volte la base | `AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE = 4` | 4 (2.000.000 al giorno) |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
@@ -88,8 +88,8 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   le prime tre di 7 giorni, la quarta fino al rinnovo (7-10); la prova è un mese di due settimane. Ognuna ha la sua parte
   uguale del tetto (un quarto; metà nella prova), e **il giorno i di una settimana di L giorni si ferma quando la settimana
   ha speso parte × i / L**: quello che lunedì non usa resta a martedì, e l'ultimo giorno ha la settimana intera; quello che
-  la settimana non usa non passa alla dopo. Il Pro, a 1 €, ha 0,25 € a settimana e 3,6 centesimi il primo giorno.
-  Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,20 € del Gratuito). **Una chiamata in
+  la settimana non usa non passa alla dopo. Il Pro, a 2,50 €, ha 0,625 € a settimana e 8,9 centesimi il primo giorno.
+  Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,30 € del Gratuito). **Una chiamata in
   volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto; una riga senza modello, o con un modello
   che la tabella non ha, al prezzo del modello della chat. **Il modello della chat ha un prezzo, o l'applicazione non
   parte** (dal 22/11, `AiSpendMeter.requirePrice`): con un modello senza prezzo le sue chiamate valevano zero, e i tetti in
@@ -100,8 +100,8 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a
-  `/abbonamento` (non al Premium); il bottone delle foto spento quando le foto del piano sono finite (il secchio del giorno, le 3
-  del mese) o l'AI è ferma (la spesa, i token del giorno), con la stessa frase sotto sulle pagine fuori dalla chat; sulla
+  `/abbonamento` (non al Pro, che dal 24/11 non ha un piano sopra); il bottone delle foto spento quando le foto del piano sono
+  finite (le 15 del giorno, le 3 della settimana) o l'AI è ferma (la spesa, i token del giorno), con la stessa frase sotto sulle pagine fuori dalla chat; sulla
   Home i riquadri sono il testo di base del Gratuito (sulla carta Oggi la nota di Java, senza «Myono dice») e dicono in grigio
   quando il coach torna, senza «Riprova» e senza il consiglio di prima. Le letture di foto e di
   testo fuori dalla chat, se arrivano al server lo stesso, dicono il motivo senza il giorno (`ai.plan.dayReached` e
@@ -114,21 +114,28 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   atleta (`AiCallRepository.spentInTheMonthBefore`), tenuta in memoria fino a mezzanotte (al più `MonthlySpend.REMEMBERED =
   10_000` atleti, sei ore). Una chiamata al modello non costa una query in più; la prima del giorno di un atleta ne costa
   una.
-- **Il Gratuito conta a settimana e a mese, non al giorno**: le 5 domande sono quelle della settimana del suo mese, le 3
-  foto quelle del mese, contate dal registro come le righe `chat` e le righe `photo:` (una chiamata fallita conta, come nei
-  secchi). **Una domanda è un messaggio in chat, e solo quello** (Luca, 22/11, alla domanda «cosa contiamo come
+- **Il Gratuito conta a settimana, non al giorno**: le 5 domande e le 3 foto sono quelle della settimana del suo mese (le foto
+  erano 3 al mese fino al 24/11), contate dal registro come le righe `chat` e le righe `photo:` (una domanda fallita conta,
+  come nei secchi). **Una domanda è un messaggio in chat, e solo quello** (Luca, 22/11, alla domanda «cosa contiamo come
   domanda?»: *«Solo i messaggi in chat»*; `AiBudgetGuard.CHAT_FEATURE`): un pasto scritto, una nota, una scheda o un piano
   scritti dal coach, e le altre righe senza corsia della colonna «Corsia» sopra, non tolgono niente alle 5 e si fermano solo
   al tetto in euro del piano e ai loro contatori (il tetto in token del giorno, il minuto). Un messaggio con una foto è una
-  delle 3 foto. Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
+  delle 3 foto.
+- **Le foto, dal 24/11** (Luca, 23/11; DA-FARE §105, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
+  Pro sono del giorno** (di Roma, come la spesa) e le 3 del Gratuito della settimana, e si usano anche tutte di fila: il
+  secchio del Pro ne dava 2 di fila e poi una ogni 8 ore, e non bastava per i pasti di una giornata. **Ripartono piene al
+  cambio di piano**: il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano
+  (`plan_since`), come la spesa, quindi le foto usate da Gratuito non tolgono niente al Pro appena assegnato. **Una foto che il
+  modello non ha letto non conta**: la sua riga passa dalla corsia `photo:` alla `unread:` (`AiBudgetGuard.photoUnread`,
+  chiamata dalla superficie che ha prenotato la foto quando la lettura non dà niente), e la foto torna disponibile; i suoi
+  token restano nella spesa in euro, nel tetto in token e nel fusibile. Si smette di contarla come foto, non come costo. Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
   settimana del coach.
 - **«Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
-  corsia dell'atleta - domande, foto, commenti, riletture, note dai moduli, token - tiene di fila i tre ottavi del suo numero
-  al giorno e ne restituisce uno ogni giorno diviso quel numero, contati dal registro delle ultime 24 ore. Le domande del
-  Pro sono 6 di fila e una ogni 96 minuti, del Premium 19 e una ogni 29; i commenti 6 e uno ogni 90 minuti; le foto del Pro 2
-  e una ogni 8 ore, del Premium 6 e una ogni 96 minuti; riletture e note dai moduli 12 e una ogni 48 minuti; i token del
-  Gratuito 75.000 e 139 al minuto, del Pro 375.000 e 694, del Premium 1.125.000 e 2.083. Un numero al giorno a zero (le
-  domande e le foto del Gratuito) non è un secchio: la corsia la conta la settimana o il mese. In una giornata sveglia fa
+  corsia dell'atleta - domande, commenti, riletture, note dai moduli, token; le foto no, dal 24/11 (sopra) - tiene di fila i
+  tre ottavi del suo numero al giorno e ne restituisce uno ogni giorno diviso quel numero, contati dal registro delle ultime
+  24 ore. Le domande del Pro (25) sono 10 di fila e una ogni 58 minuti; i commenti 6 e uno ogni 90 minuti; riletture e note dai
+  moduli 12 e una ogni 48 minuti; i token del Gratuito 112.500 e 208 al minuto, del Pro 937.500 e 1.736. Un numero al giorno a
+  zero (le domande e le foto del Gratuito) non è un secchio: la corsia la conta la settimana. In una giornata sveglia fa
   quanto il numero, e chi finisce una corsia aspetta al più un'unità, non l'indomani. Fino al 04/11 era una finestra dalla prima chiamata alla
   mezzanotte, mai meno di 20 ore: resta solo per il lavoro notturno (`AthleteClock.allowanceWindowStart`).
 - **I commenti della home aspettano cinque minuti dall'ultimo tocco** (04/11, `AthleteTouches.QUIET`): un consiglio di oggi

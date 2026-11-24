@@ -114,6 +114,33 @@ class TheModelsFreeTextIsCheckedTest {
                 .estimate(ATHLETE, typed, List.of());
     }
 
+    /**
+     * Luca, 23/11, su un tester che aveva finito le foto con letture fallite: <i>«Le foto non lette non devono contare come
+     * conteggio»</i> (DA-FARE §105, punto 5). La foto di un pasto che il modello non legge torna disponibile: la stima la
+     * dice al guardiano, con la riga della prenotazione; una letta no.
+     */
+    @Test
+    @DisplayName("la foto di un pasto che il modello non legge non conta: torna fra le foto, e una letta no")
+    void anUnreadPhotoGivesThePhotoBack() {
+        for (boolean readable : new boolean[] {false, true}) {
+            String reply = readable ? "{\"description\":\"Pasta al pomodoro\",\"kcal\":520}" : "Non vedo un piatto.";
+            ChatClient client = ChatClient.builder(new Model(reply, null)).build();
+            CoachClient coach = mock(CoachClient.class);
+            when(coach.withoutTools()).thenReturn(Optional.of(client));
+            AiBudgetGuard budget = mock(AiBudgetGuard.class);
+            when(budget.tryAcquireCallSlot(any())).thenReturn(true);
+            UUID callId = UUID.randomUUID();
+            when(budget.reservePhoto(any(), anyString())).thenReturn(new AiBudgetGuard.Reservation(null, callId));
+            MealEstimate meal = new MealEstimateService(coach, budget, app.myono.TestJson.mapper(),
+                    mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.noRewrite())
+                    .estimate(ATHLETE, "", List.of(new app.myono.dto.UploadedImage("image/jpeg",
+                            new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1})));
+
+            assertThat(meal.isEstimated()).as("letta: %s", readable).isEqualTo(readable);
+            org.mockito.Mockito.verify(budget, org.mockito.Mockito.times(readable ? 0 : 1)).photoUnread(callId);
+        }
+    }
+
     @Test
     @DisplayName("una giornata scritta tutta insieme si stima: è il pasto dell'atleta, non un menu del coach")
     void aDayLoggedAtOnceIsEstimated() {

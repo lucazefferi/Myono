@@ -375,7 +375,7 @@ Si prepara nella scheda *App Store* della stessa app, con la build già passata 
   l'integrazione con Salute.
 
 **Le regole di Apple che ci riguardano, da guardare prima di mandarla:**
-- **niente acquisti fuori dall'App Store**: un'app che mostra piani a pagamento (Pro, Premium) con un prezzo e un modo di
+- **niente acquisti fuori dall'App Store**: un'app che mostra piani a pagamento (il Pro; fino al 24/11 anche il Premium) con un prezzo e un modo di
   pagare che non è l'acquisto nell'app viene rifiutata (3.1.1). Oggi i pagamenti non ci sono (sono segnaposto); il giorno che
   ci saranno, sull'iPhone passano dagli acquisti di Apple o non si mostrano;
 - **non un sito in una cornice** (4.2): un'app che carica il sito deve dare qualcosa in più, e qui sono la lettura di Salute

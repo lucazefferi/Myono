@@ -115,10 +115,10 @@ public class LabVisionService {
             return Read.refused(switch (refusal) {
                 case TOO_FAST -> "diet.error.tooFast";
                 case DAILY_CAP_REACHED -> "diet.error.dailyCap";
-                case PHOTO_CAP_REACHED -> "diet.error.photoCap";
                 case SYSTEM_BUSY -> "diet.error.busy";
                 // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
-                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                        PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
             });
         }
         if (!budget.tryAcquireCallSlot(userId)) {
@@ -151,6 +151,8 @@ public class LabVisionService {
             reply = ModelReply.text(response);
         } catch (RuntimeException e) {
             log.warn("Reading a lab report failed for user {}: {}", userId, e.toString());
+            // Una foto che il modello non ha letto non conta (24/11, DA-FARE §105 punto 5): la sua spesa sì.
+            budget.photoUnread(reservation.callId());
             return Read.refused("labs.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);
@@ -159,11 +161,13 @@ public class LabVisionService {
         // Una trascrizione del documento dell'atleta, come la scheda della nutrizionista: si guardano solo le due cose
         // che riguardano il modello (un tentativo sulle regole, il fornitore che parla), e i nomi restano i suoi.
         if (!topicPolicy.transcriptPasses(reply, "lab report")) {
+            budget.photoUnread(reservation.callId());
             return Read.refused(CoachTopicPolicy.WITHHELD_KEY);
         }
         LabDraft draft = parse(json, reply);
         if (draft.isEmpty()) {
             // Tutto quello che c'era non si tiene (una pagina tossicologica sola): lo si dice, invece di «non leggo».
+            budget.photoUnread(reservation.callId());
             return Read.refused(draft.leftOut() > 0 ? "labs.scan.error.onlyLeftOut" : "labs.scan.error.notReadable");
         }
         log.info("Read {} lab value(s) for user {} from {} page(s)", draft.lines().size(), userId, media.size());

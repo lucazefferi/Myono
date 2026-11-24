@@ -274,6 +274,15 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.605] (2026-11-24)** **Due piani, e le foto contate al giorno o alla settimana** (V250, DECISIONI 2026-11-24 (3), DA-FARE
+> §105; Luca, 23/11: «Premium va via»). Restano il Gratuito e il Pro: V250 porta sul Pro chi aveva il Premium, e il `CHECK` di
+> `users.plan` non ammette più `PREMIUM`. Il Pro ha tutto quello che era del Premium, i piani gara compresi; la prova di 14
+> giorni è del Pro, con il suo tetto in euro in proporzione ai giorni. I tetti: Pro 25 domande e 15 foto al giorno e 2,50 € al
+> mese, Gratuito 5 domande e 3 foto a settimana e 0,30 €. **Le foto non sono più un secchio**: si usano anche tutte di fila,
+> ripartono piene al cambio di piano (il giorno e la settimana contano dalla partenza del piano), e una foto che il modello
+> non ha letto non conta (la sua riga passa da `photo:` a `unread:`, la sua spesa resta). Le note [v4.591] e [v4.595] qui
+> sotto dicono il Premium com'era fino al 24/11.
+
 > **[v4.591] (2026-11-22)** **Il piano dell'account e la prova di Premium** (V245, DECISIONI 2026-11-22 (10), lotto 3 di
 > DA-FARE §97). `users.plan` è `FREE`, `PRO` o `PREMIUM` (era `FREE`/`PAID` da V73: `PAID` è diventato `PRO`), e lo
 > scrive un admin dalla pagina «Utenti» (*[v4.593] fino al 22/11 a mano, con SQL*); accanto, `plan_since` (il giorno da cui parte il mese del
@@ -5429,11 +5438,11 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 | Livello | Meccanismo | Valore |
 |---|---|---|
 | Utente/minuto | Bucket4j | 10 chiamate |
-| **Utente/mese, in euro** | La spesa dei token su `ai_calls` ai prezzi di `AiSpendMeter`, nel mese del piano (dal giorno di partenza, fuso di Roma), divisa in settimane uguali e con il riporto dei giorni nella settimana (`MonthlySpend`, `RenewalMonth`) | 0,20 € Gratuito, 1 € Pro, 3 € Premium, 1,50 € la prova |
-| Utente/giorno | Un secchio su `ai_calls` per piano (`AllowanceBucket`, `PlanCaps`); il Gratuito a settimana | 15 Pro, 50 Premium e prova; 5 a settimana Gratuito |
-| **Foto/giorno** | Lo stesso registro, con il proprio prefisso, per piano; il Gratuito a mese | 3 Pro, 15 Premium e prova; 3 al mese Gratuito |
+| **Utente/mese, in euro** | La spesa dei token su `ai_calls` ai prezzi di `AiSpendMeter`, nel mese del piano (dal giorno di partenza, fuso di Roma), divisa in settimane uguali e con il riporto dei giorni nella settimana (`MonthlySpend`, `RenewalMonth`) | 0,30 € Gratuito, 2,50 € Pro, 1,17 € la prova (*[v4.605] fino al 24/11 0,20, 1, 3 il Premium, 1,50*) |
+| Utente/giorno | Un secchio su `ai_calls` per piano (`AllowanceBucket`, `PlanCaps`); il Gratuito a settimana | 25 Pro e prova; 5 a settimana Gratuito |
+| **Foto/giorno** | Lo stesso registro, con il proprio prefisso, contato nel giorno o nella settimana del piano (`MonthlySpend`, dal 24/11 non un secchio); una foto non letta non conta | 15 Pro e prova, tutte di fila; 3 a settimana Gratuito |
 | **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso, come secchio | 16 |
-| **Utente/giorno, in token** | La somma dei token dell'atleta, tutte le corsie, per piano | 200.000 Gratuito, 1.000.000 Pro, 3.000.000 Premium e prova |
+| **Utente/giorno, in token** | La somma dei token dell'atleta, tutte le corsie, per piano | 300.000 Gratuito, 2.500.000 Pro e prova |
 | Processo | Semaforo LLM concorrenti | 20 |
 | Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate; **1000 in produzione** |
 | **Piattaforma/giorno, in token** | La somma dei token sul registro, su tutti gli atleti | spento fuori produzione; **10 milioni in produzione** |

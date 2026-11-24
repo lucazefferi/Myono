@@ -297,7 +297,7 @@ public class UserAccount {
     private String accountStatus = AccountStatus.PENDING.id();
 
     /**
-     * The saved plan - Gratuito, Pro or Premium (V245) - which decides how much AI this athlete may spend.
+     * The saved plan - Gratuito or Pro (V245; the Premium went with V250, 24/11) - which decides how much AI this athlete may spend.
      *
      * <p>A string for the same reason the status above is one: the column is the truth, the enum
      * reads it defensively, and a value nobody recognises falls to the smaller allowance rather
@@ -309,7 +309,7 @@ public class UserAccount {
     private String plan = AthletePlan.FREE.id();
 
     /**
-     * Il giorno da cui parte il mese di Pro e Premium (V245; DECISIONI 2026-11-22 (10), punto 4), o null. Lo scriverà
+     * Il giorno da cui parte il mese del Pro (V245; DECISIONI 2026-11-22 (10), punto 4), o null. Lo scriverà
      * chi assegna il piano - la pagina «Utenti», un comando SQL, i pagamenti - mai un salvataggio dell'account: per
      * questo non è aggiornabile da qui, come la finestra dell'AI sopra (S-101).
      */
@@ -317,7 +317,7 @@ public class UserAccount {
     private Instant planSince;
 
     /**
-     * Quando finisce la prova di 14 giorni di Premium, o null se non c'è né c'è stata (V245). La scrive soltanto
+     * Quando finisce la prova di 14 giorni (del Pro dal 24/11; prima del Premium), o null se non c'è né c'è stata (V245). La scrive soltanto
      * {@link app.myono.repository.UserAccountRepository#startTrial}, con un UPDATE condizionato: un salvataggio
      * dell'account letto prima che la prova partisse non la può togliere.
      */

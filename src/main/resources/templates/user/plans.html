@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
   «I piani» (lotto 5, 22/11; la cattura approvata 0-piani): dove porta «Vedi i piani» al limite, e la carta dell'abbonamento
-  in «I tuoi consensi». Tre carte - Gratuito, Pro, Premium - con «Il tuo piano» su quella in vigore (la prova: «In prova
-  fino al …» sul Premium; l'admin «Senza limiti» non ne ha una), quello che ogni piano fa dalle decisioni 2026-11-21 (6) «I piani» e
+  in «I tuoi consensi». Due carte - Gratuito e Pro; il Premium se n'è andato il 24/11 (DA-FARE §105) - con «Il tuo piano» su
+  quella in vigore (la prova: «In prova fino al …» sul Pro; l'admin «Senza limiti» non ne ha una), quello che ogni piano fa dalle decisioni 2026-11-21 (6) «I piani» e
   (7), e i numeri dai tetti veri (PlanCaps, le proprietà app.ai.*): se un tetto cambia, la pagina cambia con lui.
 
   NESSUN PREZZO, NIENTE DA COMPRARE: i pagamenti sono un segnaposto, e l'ultima carta lo dice con la «i»
@@ -32,34 +32,23 @@
             <li th:text="#{plans.FREE.3}">Eating, written in words</li>
             <li th:text="#{plans.FREE.4}">Lab tests and reports, with the charts</li>
             <li th:text="#{plans.FREE.5}">«Rearrange the week» whenever you like</li>
-            <li th:text="#{plans.FREE.ai(${freeCaps.questionsPerWeek()}, ${freeCaps.photosPerMonth()})}">5 questions a week, 3 photos a month</li>
+            <li th:text="#{plans.FREE.ai(${freeCaps.questionsPerWeek()}, ${freeCaps.photosPerWeek()})}">5 questions and 3 photos a week</li>
         </ul>
     </section>
 
     <section class="card pain-back plan-tier">
         <p class="record-sub" th:if="${plan != null and plan.name() == 'PRO'}" th:text="#{plans.yours}">Your plan</p>
+        <p class="record-sub" th:if="${trialEndsAt != null}"
+           th:text="#{plans.trialUntil(${when.format(trialEndsAt, 'd MMM')})}">On trial until 6 Dec</p>
         <h2 th:text="#{privacy.plan.PRO}">Pro</h2>
         <p class="muted" th:text="#{plans.PRO.lead}">The week adapts to you, every morning.</p>
         <ul>
             <li th:text="#{plans.PRO.1}">All of Free</li>
             <li th:text="#{plans.PRO.2}">The day that adapts again</li>
             <li th:text="#{plans.PRO.3}">Health and Health Connect in the plan</li>
-            <li th:text="#{plans.PRO.questions(${proCaps.questionsPerDay()})}">The coach in chat, 15 questions a day</li>
-            <li th:text="#{plans.PRO.photos(${proCaps.photosPerDay()})}">3 photos a day</li>
-        </ul>
-    </section>
-
-    <section class="card pain-back plan-tier">
-        <p class="record-sub" th:if="${plan != null and plan.name() == 'PREMIUM'}" th:text="#{plans.yours}">Your plan</p>
-        <p class="record-sub" th:if="${trialEndsAt != null}"
-           th:text="#{plans.trialUntil(${when.format(trialEndsAt, 'd MMM')})}">On trial until 6 Dec</p>
-        <h2 th:text="#{privacy.plan.PREMIUM}">Premium</h2>
-        <p class="muted" th:text="#{plans.PREMIUM.lead}">For whoever is preparing a race.</p>
-        <ul>
-            <li th:text="#{plans.PREMIUM.1}">All of Pro</li>
-            <li th:text="#{plans.PREMIUM.2}">Race plans with build-up and taper</li>
-            <li th:text="#{plans.PREMIUM.3}">Deeper explanations</li>
-            <li th:text="#{plans.PREMIUM.ai(${premiumCaps.questionsPerDay()}, ${premiumCaps.photosPerDay()})}">50 questions and 15 photos a day</li>
+            <li th:text="#{plans.PRO.4}">Race plans with build-up and taper</li>
+            <li th:text="#{plans.PRO.questions(${proCaps.questionsPerDay()})}">The coach in chat, 25 questions a day</li>
+            <li th:text="#{plans.PRO.photos(${proCaps.photosPerDay()})}">15 photos a day</li>
         </ul>
     </section>
 

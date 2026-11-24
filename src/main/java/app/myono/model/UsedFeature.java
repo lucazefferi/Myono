@@ -39,10 +39,7 @@ public enum UsedFeature {
     LIMIT_TRIAL_SPEND,
     LIMIT_PRO_QUESTIONS,
     LIMIT_PRO_PHOTOS,
-    LIMIT_PRO_SPEND,
-    LIMIT_PREMIUM_QUESTIONS,
-    LIMIT_PREMIUM_PHOTOS,
-    LIMIT_PREMIUM_SPEND;
+    LIMIT_PRO_SPEND;
 
     /**
      * Quale limite si tocca: le domande al coach (il secchio del giorno, o i messaggi in chat della settimana del
