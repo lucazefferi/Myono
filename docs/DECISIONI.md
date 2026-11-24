@@ -574,6 +574,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (8) — Le calorie degli allenamenti scritti a mano o dal vivo si vedono ovunque, il nome scritto resta il titolo, e un «Altro» non capito vale 6 MET finché la lettura del nome non lo ricalcola
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
+- 2026-11-24 (2) — Uno stile solo: i disegni di RepDB al posto delle foto, e un'immagine per ogni esercizio, sempre
 
 ### Nutrizione, peso, check-up e salute
 
@@ -52995,3 +52996,56 @@ la licenza delle immagini la deve ancora scrivere. Non cambia niente oggi; è un
 sola), `EveryCatalogPhotoIsThereTest` (i file di ognuno, e i CrossFit con il loro disegno; un'illustrazione su un
 esercizio della sorgente è rifiutata), `TheDrawingsSayWhereTheyComeFromTest` (la citazione). Viste rosse prima del
 codice.
+
+## 2026-11-24 (2) — Uno stile solo: i disegni di RepDB al posto delle foto, e un'immagine per ogni esercizio, sempre
+
+**Cosa è stato chiesto.** Lo stesso giorno della sezione di prima, viste le foto e i disegni accanto nella stessa scheda:
+*«Sostituisci tutte le immagini realistiche per avere un solo stile»*, con la domanda se RepDB avesse gli stessi esercizi
+di free-exercise-db, *«prima valuta e dimmi se è fattibile»*. Valutato l'abbinamento: le sedici foto senza equivalente
+restano, e *«Varianti mettile tutte anche le 4 non giuste. Ogni esercizio deve avere un immagine correlata SEMPRE»*.
+
+**La valutazione.** Dei 169 esercizi con la foto, guardati a vista coppia per coppia (la posa d'arrivo della foto accanto
+a quella del disegno): 134 hanno in RepDB lo stesso esercizio con lo stesso attrezzo, 19 una variante vicina, 16 niente.
+**RepDB non sostituisce il catalogo, solo le immagini**: il catalogo resta il nostro - i nomi italiani, le spiegazioni
+riviste, i muscoli, le regole delle schede e gli id salvati nelle schede degli atleti. Prendere i dati di RepDB al posto
+dei nostri avrebbe rotto le schede salvate, e la loro licenza vieta di prenderli come raccolta. I dati di free-exercise-db
+sono di pubblico dominio: il dubbio era sulle foto.
+
+**Cosa cambia.**
+- **188 esercizi su 204 hanno il disegno**: i 134 uguali; tutte le 19 varianti, anche le quattro che mostrano un altro
+  esercizio (la calf alla pressa, la calf seduto su una gamba, le croci ai cavi su panca, il monster walk); i 16 nostri
+  della sezione di prima; e gli altri 19 nostri con il disegno più vicino - toes to bar, hollow hold, swing americano,
+  stacco sumo con tirata alta e girata e spinta con manubrio con i disegni scartati la prima volta, devil press con la
+  girata e spinta coi manubri, kipping e chest-to-bar con la trazione, GHD sit-up con il sit-up, wall walk e handstand
+  walk con la verticale, Y-T-W con la posizione prona sulla panca inclinata, l'affondo col sandbag con quello col
+  bilanciere, il sandbag alla spalla con il trasporto del sandbag, il burpee broad jump con il burpee, lo sled pull con
+  il rematore alla slitta, lo step-down con lo step-up, il tibial raise con quello col kettlebell, gli affondi con peso
+  sopra la testa con l'affondo camminato.
+- **I sedici senza equivalente tengono la foto**: squat sulla sedia, glute ham raise, rotazione esterna con manubrio,
+  scaption, piegamento con plank laterale, sollevamento del sandbag, passaggio al petto con palla medica, thruster con
+  kettlebell, girata con manubri, girata e spinta, salto in lungo da fermo, snatch balance, tirata di girata, tirata di
+  strappo, traino della slitta con imbracatura e all'indietro. Per loro resta il dubbio sull'origine delle foto.
+- **Un'immagine per ogni esercizio, sempre**: `EveryCatalogPhotoIsThereTest.everyExerciseHasItsPicture` è rossa se un
+  esercizio del catalogo resta senza (vista rossa togliendo il disegno allo sled pull). Il manubrio resta solo per i nomi
+  scritti a mano, che il catalogo non ha. La regola sta anche in `src/main/resources/CLAUDE.md`, dove si disegna la
+  miniatura.
+- **I disegni hanno una cartella loro**, `img/esercizi/disegni/`: le immagini restano in cache un anno, e i 153 che
+  avevano la foto, con lo stesso nome, l'avrebbero tenuta sul telefono. Il percorso lo dà il catalogo
+  (`CatalogExercise.picture`, `thumbnail`), e il template non lo compone più. Le 612 foto sostituite sono uscite dal
+  repository: la cartella passa da circa 8 a 6 MB.
+- `ExerciseCatalog` accetta il disegno anche sugli esercizi di free-exercise-db, dove vince sulla foto: la sezione di
+  prima lo vietava, quando i disegni erano solo per i nostri.
+
+**Il manubrio «di proposito» della sezione di prima non c'è più.** Allora un disegno impreciso sembrava peggio del
+manubrio; la scelta di oggi è che un'immagine vicina valga più di nessuna immagine, e la spiegazione sotto il disegno dice
+l'esercizio esatto.
+
+**Cosa non si fa, e perché.** Le immagini che mancano non si generano a somiglianza di RepDB (chiesto: *«Se non ci sono
+immagini uguali non puoi generarle te con lo stesso stile?»*): la licenza vieta di usare i loro disegni come riferimento
+per modelli generativi, e quello che ne esce conta come una raccolta derivata, che non si può usare nell'app. Per i sedici
+con la foto, e per un disegno esatto dove oggi c'è una variante, la strada pulita è il lavoro su misura di RepDB, a
+pagamento.
+
+**Prove.** `EveryCatalogPhotoIsThereTest`: ogni esercizio ha la sua immagine; ogni file sta nella cartella che il
+catalogo dice, nelle due misure, e nessuno è di nessuno; il disegno vince sulla foto. `AnExerciseShowsItsPhotosTest` e
+`ThePlanIsEditedWhereItIsReadTest` leggono i percorsi dal catalogo.

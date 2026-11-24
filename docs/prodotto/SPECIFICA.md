@@ -2208,6 +2208,11 @@ informativo senza vendor lock-in.
     > non si alterna e il foglio mostra l'immagine senza «Partenza» e «Arrivo». Nel piè di pagina la citazione che la
     > licenza chiede, «Exercise data by RepDB (repdb.co)». Gli altri nostri, e i nomi scritti a mano, restano con il
     > manubrio. `docs/DECISIONI.md` 2026-11-24.
+    > **[v4.605] (2026-11-24)** **Uno stile solo, e un'immagine per ogni esercizio del catalogo.** Le foto realistiche
+    > lasciano il posto ai disegni di RepDB dove RepDB ha l'esercizio o una variante vicina (153 su 169), e tutti i
+    > nostri hanno il disegno, il più vicino dove l'esercizio esatto non c'è (il toes to bar, l'hollow hold, il kipping):
+    > 188 esercizi su 204. I sedici che RepDB non ha tengono la foto. Il manubrio resta solo per i nomi scritti a mano, che
+    > il catalogo non ha. `docs/DECISIONI.md` 2026-11-24 (2).
   - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
     server legge virgola e punto, e salvare senza toccarlo non cambia niente. La spunta è alta come le
     scatole accanto.

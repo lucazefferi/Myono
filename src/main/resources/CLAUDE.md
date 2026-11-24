@@ -335,7 +335,10 @@ mandare a capo.
   di un blocco e del riepilogo di una seduta (`.session-exercise-n`). **Un esercizio di palestra ha la miniatura da 56**
   (26/10, `fragments/exercise-photo :: thumb`), con il manubrio dove le foto non ci sono, nella seduta, nelle carte della
   scheda, nella creazione guidata e in «Sostituisci», e il numero e' «Esercizio 1» sopra al nome: la stessa nelle tre, o le carte non si
-  incolonnano. Le righe
+  incolonnano. **Dal 24/11 ogni esercizio del catalogo ha la sua immagine, sempre** (*«Ogni esercizio deve avere un immagine
+  correlata SEMPRE»*): il disegno di RepDB, o la foto dove il disegno non c'è, e il manubrio solo per un nome scritto a mano. Un
+  esercizio nuovo nel catalogo nasce con il suo disegno (`EveryCatalogPhotoIsThereTest`), e il percorso lo dà il catalogo
+  (`CatalogExercise.picture`), mai scritto nel template. Le righe
   di «Riordina» sono quelle della libreria, senza disco. Nasce con la home del mock 01
   (26/09); dal taglio 5 lo portano anche lo storico allenamenti e gli import (era un segno da 22 dentro al
   nome). **Una sagoma generica prende l'accento del testo nella regola della riga** (`.agenda-list`,

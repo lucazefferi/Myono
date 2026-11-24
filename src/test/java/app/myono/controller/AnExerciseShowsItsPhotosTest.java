@@ -56,13 +56,16 @@ class AnExerciseShowsItsPhotosTest {
         return photos.isEmpty() ? TemplatePages.element(card, "class=\"exercise-thumb\"") : photos;
     }
 
+    /** Le immagini dello squat dove il catalogo le mette: dal 24/11 il disegno, nella cartella dei disegni. */
     private static void hasTheSquatPhotos(String thumb) {
+        app.myono.dto.CatalogExercise squat = CATALOG.find(SQUAT).orElseThrow();
+        assertThat(squat.thumbnail(0)).startsWith("/img/esercizi/disegni/mini/");
         assertThat(thumb).startsWith("<a class=\"exercise-thumb has-photos\"")
                 .contains("data-sheet-open=\"exercise-photo\"")
-                .contains("src=\"/img/esercizi/mini/" + SQUAT + "-0.webp\"")
-                .contains("src=\"/img/esercizi/mini/" + SQUAT + "-1.webp\"")
-                .contains("data-photo-start=\"/img/esercizi/" + SQUAT + "-0.webp\"")
-                .contains("data-photo-end=\"/img/esercizi/" + SQUAT + "-1.webp\"")
+                .contains("src=\"" + squat.thumbnail(0) + "\"")
+                .contains("src=\"" + squat.thumbnail(1) + "\"")
+                .contains("data-photo-start=\"" + squat.picture(0) + "\"")
+                .contains("data-photo-end=\"" + squat.picture(1) + "\"")
                 .contains("data-photo-name=\"Squat con bilanciere\"")
                 .contains("data-photo-cue=\"" + CATALOG.find(SQUAT).orElseThrow().cueIt() + "\"")
                 .contains("aria-label=\"Come si esegue Squat con bilanciere: foto\"");
@@ -125,7 +128,7 @@ class AnExerciseShowsItsPhotosTest {
             assertThat(card).as(option.id()).isNotEmpty();
             if (option.hasPhotos()) {
                 assertThat(thumb(label)).as(option.id()).startsWith("<a class=\"exercise-thumb has-photos\"")
-                        .contains("src=\"/img/esercizi/mini/" + option.id() + "-0.webp\"");
+                        .contains("src=\"" + option.thumbnail(0) + "\"");
             } else {
                 hasTheDumbbell(thumb(label));
             }
@@ -220,7 +223,7 @@ class AnExerciseShowsItsPhotosTest {
     }
 
     @Test
-    @DisplayName("la miniatura di un nome nuovo la rende il server: le foto, o il manubrio per un id senza foto o sbagliato")
+    @DisplayName("la miniatura di un nome nuovo la rende il server: le immagini, o il manubrio per un id che non c'è o sbagliato")
     void theServerDrawsTheThumbOfANewName() {
         ExercisePhotoController controller = new ExercisePhotoController(CATALOG);
 
@@ -228,8 +231,8 @@ class AnExerciseShowsItsPhotosTest {
         assertThat(controller.thumb(SQUAT, squat)).isEqualTo(ExercisePhotoController.THUMB);
         hasTheSquatPhotos(thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(squat))));
 
-        String ours = CATALOG.all().stream().filter(exercise -> !exercise.hasPhotos()).findFirst().orElseThrow().id();
-        for (String id : java.util.Arrays.asList(ours, "", null, "non-esiste", "<b>x</b>")) {
+        // Dal 24/11 ogni esercizio del catalogo ha la sua immagine: il manubrio resta per quello che il catalogo non ha.
+        for (String id : java.util.Arrays.asList("", null, "non-esiste", "<b>x</b>")) {
             org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
             controller.thumb(id, model);
             assertThat(model.get("photo")).as(String.valueOf(id)).isNull();
@@ -251,15 +254,16 @@ class AnExerciseShowsItsPhotosTest {
             org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
             controller.thumb(id, model);
             String thumb = thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(model)));
+            app.myono.dto.CatalogExercise exercise = CATALOG.find(id).orElseThrow();
             assertThat(thumb).as(id).startsWith("<a class=\"exercise-thumb has-photos\"")
-                    .contains("src=\"/img/esercizi/mini/" + id + "-0.webp\"")
-                    .contains("data-photo-start=\"/img/esercizi/" + id + "-0.webp\"");
-            if (CATALOG.find(id).orElseThrow().onePose()) {
+                    .contains("src=\"" + exercise.thumbnail(0) + "\"")
+                    .contains("data-photo-start=\"" + exercise.picture(0) + "\"");
+            if (exercise.onePose()) {
                 assertThat(thumb).as(id).doesNotContain("-1.webp").doesNotContain("data-photo-end");
                 assertThat(thumb.split("<img", -1)).as(id + ": un'immagine sola").hasSize(2);
             } else {
-                assertThat(thumb).as(id).contains("src=\"/img/esercizi/mini/" + id + "-1.webp\"")
-                        .contains("data-photo-end=\"/img/esercizi/" + id + "-1.webp\"");
+                assertThat(thumb).as(id).contains("src=\"" + exercise.thumbnail(1) + "\"")
+                        .contains("data-photo-end=\"" + exercise.picture(1) + "\"");
             }
         }
     }

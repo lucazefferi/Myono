@@ -14,9 +14,11 @@
   restano allineate, e un esercizio senza foto non promette un foglio vuoto. Le foto piccole (mini/, 256 di lato) sono
   quelle della miniatura; il foglio prende le grandi.
 
-  Dal 24/11 anche gli esercizi nostri del CrossFit e dell'Hyrox, con l'illustrazione di RepDB
-  (CatalogExercise.Illustration): due pose come le foto, o una sola (la wall ball, il burpee, la corda, le tenute).
-  Con una posa sola la miniatura ha un'immagine, che non si alterna, e niente data-photo-end: app.js lo legge e il
+  Dal 24/11 i disegni di RepDB (CatalogExercise.Illustration), uno stile solo: per ogni esercizio che in RepDB ha un
+  equivalente o una variante vicina, al posto della foto, e per tutti i nostri; la foto resta solo ai sedici senza
+  disegno. I due percorsi li dice il catalogo (picture, thumbnail): i disegni stanno in una cartella loro, perche' le
+  immagini restano in cache un anno. Due pose come le foto, o una sola (la wall ball, il burpee, la corda, le tenute):
+  con una posa sola la miniatura ha un'immagine, che non si alterna, e niente data-photo-end; app.js lo legge e il
   foglio non dice «Partenza» e «Arrivo» (app.css, is-one-pose).
 
   Un collegamento e non un bottone: senza script porta alla foto di partenza, che e' meglio di niente; con lo script
@@ -28,15 +30,14 @@
 <th:block th:fragment="thumb(photo)">
     <a class="exercise-thumb has-photos" th:if="${photo != null}" data-sheet-open="exercise-photo"
        th:with="language=${#locale.language}"
-       th:href="@{'/img/esercizi/' + ${photo.id()} + '-0.webp'}"
+       th:href="@{${photo.picture(0)}}"
        th:attr="aria-label=#{exercise.photo.open(${photo.name(language)})},
                 data-photo-name=${photo.name(language)},
                 data-photo-cue=${photo.cue(language)},
-                data-photo-start=@{'/img/esercizi/' + ${photo.id()} + '-0.webp'},
-                data-photo-end=${photo.onePose()} ? null : @{'/img/esercizi/' + ${photo.id()} + '-1.webp'}">
-        <img alt="" width="56" height="56" th:src="@{'/img/esercizi/mini/' + ${photo.id()} + '-0.webp'}">
-        <img alt="" width="56" height="56" th:unless="${photo.onePose()}"
-             th:src="@{'/img/esercizi/mini/' + ${photo.id()} + '-1.webp'}">
+                data-photo-start=@{${photo.picture(0)}},
+                data-photo-end=${photo.onePose()} ? null : @{${photo.picture(1)}}">
+        <img alt="" width="56" height="56" th:src="@{${photo.thumbnail(0)}}">
+        <img alt="" width="56" height="56" th:unless="${photo.onePose()}" th:src="@{${photo.thumbnail(1)}}">
     </a>
     <span class="exercise-thumb" th:if="${photo == null}" aria-hidden="true">
         <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>

@@ -40,9 +40,10 @@ import app.myono.model.SportType;
  *                         sé»</i>): almeno uno. Quelli di free-exercise-db, corretti dove la voce è un altro esercizio
  * @param secondaryMuscles i muscoli che aiutano: coinvolti meno, mai anche fra i principali
  * @param retired     tolto: non si propone più, ma un id pubblicato non sparisce mai
- * @param illustration l'illustrazione di RepDB di un esercizio nostro (24/11), o null: gli esercizi CrossFit scritti da
- *                     noi erano tutti senza immagine, perché free-exercise-db non li ha. Solo sui nostri: quelli della
- *                     sorgente hanno già le loro due foto
+ * @param illustration il disegno di RepDB (24/11), o null. Prima i nostri del CrossFit, che free-exercise-db non ha;
+ *                     poi, lo stesso giorno, tutti quelli che in RepDB hanno un equivalente o una variante vicina, al
+ *                     posto della foto, per avere uno stile solo. Null solo sui sedici di free-exercise-db senza
+ *                     equivalente, che tengono la loro foto
  */
 public record CatalogExercise(String id, String source, String nameIt, String nameEn, List<String> aliases,
         List<String> searchWords, Pattern pattern, Equipment equipment, Level level, Role role, int technique,
@@ -72,13 +73,40 @@ public record CatalogExercise(String id, String source, String nameIt, String na
     public static final String PHOTO_SOURCE = "free-exercise-db";
 
     /**
-     * Ha le sue immagini in {@code static/img/esercizi}: le due foto di free-exercise-db, partenza e arrivo (26/10, Luca:
-     * «Vorrei mettere anche le img?»), o dal 24/11 l'illustrazione di RepDB di un esercizio nostro, con due pose o con una.
-     * Le scarica {@code tools/exercise-photos.py}; i nostri senza illustrazione restano con il manubrio. Che i file ci
-     * siano lo dice {@code EveryCatalogPhotoIsThereTest}, non un controllo del disco a ogni pagina.
+     * Dove stanno i disegni di RepDB: una cartella loro, perché le immagini restano in cache un anno
+     * ({@code src/main/resources/static/CLAUDE.md}) e i 153 esercizi che avevano la foto hanno cambiato immagine con lo
+     * stesso id: con lo stesso nome il telefono avrebbe tenuto la foto.
+     */
+    public static final String DRAWINGS = "/img/esercizi/disegni/";
+
+    /** Dove stanno le foto di free-exercise-db, da sempre: dal 24/11 solo i sedici senza un disegno in RepDB. */
+    public static final String PHOTOS = "/img/esercizi/";
+
+    /**
+     * Ha la sua immagine: il disegno di RepDB, o la foto di free-exercise-db dove il disegno non c'è (26/10, Luca: «Vorrei
+     * mettere anche le img?»; 24/11, uno stile solo). Dal 24/11 vero per ogni esercizio del catalogo - «Ogni esercizio
+     * deve avere un immagine correlata SEMPRE» - e lo tiene {@code EveryCatalogPhotoIsThereTest}, con i file: un
+     * controllo del disco a ogni pagina no. Il manubrio resta per i nomi scritti a mano, che il catalogo non ha.
      */
     public boolean hasPhotos() {
-        return PHOTO_SOURCE.equals(source) || illustration != null;
+        return illustration != null || PHOTO_SOURCE.equals(source);
+    }
+
+    /**
+     * L'immagine grande di una posa, da {@code static}: {@code 0} la partenza (o la posa sola), {@code 1} l'arrivo. Il
+     * disegno vince sulla foto.
+     */
+    public String picture(int pose) {
+        return folder() + id + "-" + pose + ".webp";
+    }
+
+    /** La stessa posa nella misura della miniatura, nella cartella {@code mini/} accanto. */
+    public String thumbnail(int pose) {
+        return folder() + "mini/" + id + "-" + pose + ".webp";
+    }
+
+    private String folder() {
+        return illustration != null ? DRAWINGS : PHOTOS;
     }
 
     /**
@@ -90,11 +118,11 @@ public record CatalogExercise(String id, String source, String nameIt, String na
     }
 
     /**
-     * L'illustrazione di un esercizio nostro, da RepDB (24/11, «Trova un GitHub per CrossFit con immagini degli esercizi
-     * e caricalo sull'app»): il suo id nella sorgente, e quante pose ha - due, partenza e arrivo, o una. La licenza
-     * permette l'uso nell'app, anche a pagamento, con la citazione visibile, che sta nel piè di pagina
-     * ({@code footer.exerciseData}); niente ridistribuzione dei file come raccolta, e niente modelli generativi: non si
-     * mandano al modello.
+     * Il disegno di un esercizio, da RepDB (24/11, «Trova un GitHub per CrossFit con immagini degli esercizi e caricalo
+     * sull'app», poi «Sostituisci tutte le immagini realistiche per avere un solo stile»): il suo id nella sorgente, e
+     * quante pose ha - due, partenza e arrivo, o una. La licenza permette l'uso nell'app, anche a pagamento, con la
+     * citazione visibile, che sta nel piè di pagina ({@code footer.exerciseData}); niente ridistribuzione dei file come
+     * raccolta, e niente modelli generativi: non si mandano al modello, e non se ne fanno altri a loro somiglianza.
      *
      * @param repdb l'id nella sorgente ({@code wall-ball}): solo lo strumento lo legge, i file prendono l'id nostro
      * @param poses 2 ({@code -start} e {@code -peak}) o 1 ({@code -main})

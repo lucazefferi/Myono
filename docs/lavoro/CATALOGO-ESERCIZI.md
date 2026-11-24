@@ -112,8 +112,14 @@ e per i nomi italiani.
   le pose, una o due); lo stesso strumento le scarica al commit fissato `f12da458`. **La licenza** (RepDB Free Tier
   v1.0): gratis nelle app, anche a pagamento, con il collegamento visibile «Exercise data by RepDB (repdb.co)», che sta
   nel piè di pagina; niente ridistribuzione come raccolta (il repository resta privato) e niente modelli generativi.
-  Restano col manubrio, di proposito, quelli che RepDB disegna diversi (toes to bar, hollow hold, swing americano, stacco
-  sumo con tirata alta, girata e spinta con manubrio) e quelli che non ha (`docs/DECISIONI.md` 2026-11-24).
+  ~~Restano col manubrio, di proposito, quelli che RepDB disegna diversi (toes to bar, hollow hold, swing americano, stacco
+  sumo con tirata alta, girata e spinta con manubrio) e quelli che non ha~~ (`docs/DECISIONI.md` 2026-11-24).
+- **Dal 24/11, nello stesso giorno, uno stile solo e un'immagine per ogni esercizio** (*«Sostituisci tutte le immagini
+  realistiche per avere un solo stile»*, *«Ogni esercizio deve avere un immagine correlata SEMPRE»*): 188 dei 204 hanno
+  il disegno di RepDB - i 134 di free-exercise-db con l'equivalente esatto, le 19 varianti vicine, i 16 nostri di prima e
+  gli altri 19 nostri con il disegno più vicino - in `static/img/esercizi/disegni/`; i 16 di free-exercise-db senza
+  equivalente tengono la foto. L'abbinamento è stato guardato a vista, coppia per coppia. **Un esercizio nuovo nasce con
+  la sua immagine**: `EveryCatalogPhotoIsThereTest` è rossa altrimenti (`docs/DECISIONI.md` 2026-11-24 (2)).
 
 ## 4. I dati: un file, una tabella, e il catalogo in memoria
 

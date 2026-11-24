@@ -142,9 +142,10 @@ class ThePlanIsEditedWhereItIsReadTest {
         assertThat(oobIds(answer)).containsExactlyInAnyOrder("exercise-" + bench.id() + "-error",
                 "exercise-" + bench.id() + "-name", "exercise-" + bench.id() + "-doors",
                 "exercise-" + bench.id() + "-thumb", "set-" + noRest.id() + "-rest");
-        // La miniatura segue il nome, come la porta di «Sostituisci» (26/10): quella dell'esercizio di adesso.
+        // La miniatura segue il nome, come la porta di «Sostituisci» (26/10): quella dell'esercizio di adesso, dal 24/11
+        // il suo disegno.
         assertThat(TemplatePages.element(answer, "id=\"exercise-" + bench.id() + "-thumb\""))
-                .contains("src=\"/img/esercizi/mini/Barbell_Bench_Press_-_Medium_Grip-0.webp\"");
+                .contains("src=\"/img/esercizi/disegni/mini/Barbell_Bench_Press_-_Medium_Grip-0.webp\"");
         assertThat(answer).as("il collegamento non si vede: lo decide il nome").doesNotContain("collegato");
         assertThat(answer).contains(">Panca piana con bilanciere</textarea>")
                 .contains("name=\"exercises[0].sets[1].restSeconds\"");

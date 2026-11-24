@@ -51,7 +51,11 @@
    ],
    "cueIt": "Bilanciere sui trapezi, piedi alla larghezza delle spalle: scendi con il petto alto e le ginocchia in linea con le punte, risali spingendo con tutto il piede.",
    "cueEn": "Bar on your upper back, feet shoulder-width: sit down with your chest up and knees tracking your toes, then drive up through the whole foot.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "squat",
+    "poses": 2
+   }
   },
   {
    "id": "Front_Barbell_Squat",
@@ -88,7 +92,11 @@
    ],
    "cueIt": "Bilanciere sulle spalle davanti, gomiti alti: scendi con il busto dritto e risali senza far cadere i gomiti.",
    "cueEn": "Bar resting on the front of your shoulders, elbows high: squat with an upright torso and keep the elbows up on the way up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "front-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Goblet_Squat",
@@ -131,7 +139,11 @@
    ],
    "cueIt": "Tieni il manubrio o il kettlebell al petto, scendi tra le ginocchia con la schiena dritta e risali spingendo con i talloni.",
    "cueEn": "Hold the dumbbell or kettlebell at your chest, sit down between your knees with a straight back and stand up through your heels.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "goblet-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Squat",
@@ -171,7 +183,11 @@
    ],
    "cueIt": "Un manubrio per mano lungo i fianchi: scendi con il busto alto e le ginocchia in linea con le punte, poi risali.",
    "cueEn": "A dumbbell in each hand at your sides: squat down with your chest up and knees over your toes, then stand up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Bodyweight_Squat",
@@ -209,7 +225,11 @@
    ],
    "cueIt": "Braccia avanti per l'equilibrio, scendi come per sederti finché le cosce sono parallele e risali senza staccare i talloni.",
    "cueEn": "Arms forward for balance, sit back until your thighs are parallel and stand up without lifting your heels.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bodyweight-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Box_Squat",
@@ -246,7 +266,11 @@
    ],
    "cueIt": "Scendi controllato fino a sederti sul box senza rilassarti, poi risali spingendo con i talloni.",
    "cueEn": "Lower under control until you sit on the box without relaxing, then drive up through your heels.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-box-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Leg_Press",
@@ -288,7 +312,11 @@
    ],
    "cueIt": "Piedi alla larghezza delle spalle a metà pedana: scendi finché il bacino resta appoggiato e spingi senza bloccare le ginocchia.",
    "cueEn": "Feet shoulder-width in the middle of the platform: lower as far as your hips stay down and press without locking your knees.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "leg-press",
+    "poses": 2
+   }
   },
   {
    "id": "Hack_Squat",
@@ -323,7 +351,11 @@
    ],
    "cueIt": "Schiena appoggiata allo schienale, scendi con le ginocchia in linea con le punte e risali senza bloccarle in alto.",
    "cueEn": "Back flat against the pad, lower with your knees over your toes and push up without locking them at the top.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hack-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Smith_Machine_Squat",
@@ -362,7 +394,11 @@
    ],
    "cueIt": "Piedi un poco avanti rispetto al bilanciere: scendi con il busto alto e risali spingendo con tutto il piede.",
    "cueEn": "Feet slightly in front of the bar: squat down with your chest up and drive up through the whole foot.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Front_Squats_With_Two_Kettlebells",
@@ -398,7 +434,11 @@
    ],
    "cueIt": "Due kettlebell in posizione di rack sul petto: scendi con il busto dritto e risali tenendo i gomiti vicini.",
    "cueEn": "Two kettlebells racked at your chest: squat with an upright torso and keep your elbows tucked on the way up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-front-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Chair_Squat",
@@ -478,7 +518,11 @@
    ],
    "cueIt": "Bilanciere a braccia tese sopra la testa con presa larga, scendi in squat tenendo il busto alto e il bilanciere sopra i talloni.",
    "cueEn": "Bar locked out overhead with a wide grip, squat down keeping your chest up and the bar over your heels.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "overhead-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Deadlift",
@@ -522,7 +566,11 @@
    ],
    "cueIt": "Bilanciere sopra la metà del piede, schiena neutra: spingi il pavimento con le gambe e porta il bilanciere su vicino al corpo.",
    "cueEn": "Bar over mid-foot, neutral back: push the floor away with your legs and keep the bar close as it rises.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "deadlift",
+    "poses": 2
+   }
   },
   {
    "id": "Romanian_Deadlift",
@@ -561,7 +609,11 @@
    ],
    "cueIt": "Ginocchia appena flesse, porta il bacino indietro e scendi con il bilanciere lungo le cosce finché senti i femorali, poi risali.",
    "cueEn": "Knees soft, push your hips back and slide the bar down your thighs until you feel your hamstrings, then stand up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "romanian-deadlift",
+    "poses": 2
+   }
   },
   {
    "id": "Stiff-Legged_Dumbbell_Deadlift",
@@ -599,7 +651,11 @@
    ],
    "cueIt": "Manubri davanti alle cosce, ginocchia appena flesse: scendi spingendo il bacino indietro con la schiena dritta e risali.",
    "cueEn": "Dumbbells in front of your thighs, knees soft: hinge back with a straight back and stand up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-romanian-deadlift",
+    "poses": 2
+   }
   },
   {
    "id": "Trap_Bar_Deadlift",
@@ -636,7 +692,11 @@
    ],
    "cueIt": "Al centro della trap bar, schiena neutra: spingi con le gambe e alzati tenendo il petto alto.",
    "cueEn": "Stand in the middle of the trap bar, neutral back: push with your legs and stand up with your chest high.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hex-bar-deadlift",
+    "poses": 2
+   }
   },
   {
    "id": "Sumo_Deadlift",
@@ -674,7 +734,11 @@
    ],
    "cueIt": "Piedi larghi e punte in fuori, mani dentro le gambe: spingi le ginocchia in fuori e alzati con la schiena neutra.",
    "cueEn": "Wide stance, toes out, hands inside your legs: push your knees out and stand up with a neutral back.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "sumo-deadlift",
+    "poses": 2
+   }
   },
   {
    "id": "Kettlebell_One-Legged_Deadlift",
@@ -715,7 +779,11 @@
    ],
    "cueIt": "In equilibrio su una gamba, porta il bacino indietro e la gamba libera dietro, poi torna su contraendo il gluteo.",
    "cueEn": "Balance on one leg, hinge back as the free leg reaches behind, then return by squeezing the glute.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-single-leg-deadlift",
+    "poses": 2
+   }
   },
   {
    "id": "Good_Morning",
@@ -750,7 +818,11 @@
    ],
    "cueIt": "Bilanciere sui trapezi, ginocchia appena flesse: inclinati in avanti dal bacino con la schiena dritta, poi torna su.",
    "cueEn": "Bar on your upper back, knees soft: hinge forward from the hips with a straight back, then come back up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "good-morning",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Hip_Thrust",
@@ -787,7 +859,11 @@
    ],
    "cueIt": "Scapole sulla panca, bilanciere sul bacino: spingi in alto finché il busto è in linea con le cosce e stringi i glutei.",
    "cueEn": "Shoulder blades on the bench, bar over your hips: drive up until your torso is in line with your thighs and squeeze your glutes.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hip-thrust",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Glute_Bridge",
@@ -824,7 +900,11 @@
    ],
    "cueIt": "Schiena a terra, bilanciere sul bacino: solleva il bacino stringendo i glutei e scendi controllato.",
    "cueEn": "Lying on the floor, bar over your hips: lift your hips by squeezing your glutes and lower under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-glute-bridge",
+    "poses": 2
+   }
   },
   {
    "id": "Single_Leg_Glute_Bridge",
@@ -862,7 +942,11 @@
    ],
    "cueIt": "Schiena a terra e un piede a terra: solleva il bacino con una gamba sola tenendolo dritto, poi scendi piano.",
    "cueEn": "Lying down with one foot planted: lift your hips on one leg keeping them level, then lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-glute-bridge",
+    "poses": 2
+   }
   },
   {
    "id": "Hyperextensions_Back_Extensions",
@@ -900,7 +984,11 @@
    ],
    "cueIt": "Bacino sul cuscinetto, scendi con la schiena dritta e risali fino a essere in linea con le gambe, senza inarcarti.",
    "cueEn": "Hips on the pad, lower with a straight back and rise until you are in line with your legs, without arching.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "back-extension",
+    "poses": 2
+   }
   },
   {
    "id": "Pull_Through",
@@ -936,7 +1024,11 @@
    ],
    "cueIt": "Di spalle al cavo, corda tra le gambe: porta il bacino indietro e torna su spingendolo in avanti con i glutei.",
    "cueEn": "Facing away from the cable, rope between your legs: hinge back and drive your hips forward with your glutes.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-pull-through",
+    "poses": 2
+   }
   },
   {
    "id": "Glute_Ham_Raise",
@@ -1005,7 +1097,11 @@
    ],
    "cueIt": "A pancia in giù, solleva insieme braccia e gambe di pochi centimetri, tieni un momento e scendi.",
    "cueEn": "Face down, lift your arms and legs a few centimetres together, hold for a moment and lower.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "superman",
+    "poses": 2
+   }
   },
   {
    "id": "own_nordic_curl",
@@ -1086,7 +1182,11 @@
    ],
    "cueIt": "Un passo avanti lungo, scendi finché il ginocchio dietro sfiora il pavimento e torna spingendo con il piede davanti.",
    "cueEn": "Take a long step forward, lower until the back knee nearly touches the floor and push back with the front foot.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Lunge",
@@ -1123,7 +1223,11 @@
    ],
    "cueIt": "Bilanciere sui trapezi, un passo avanti e scendi con il busto alto, poi torna spingendo con il piede davanti.",
    "cueEn": "Bar on your upper back, step forward and lower with your chest up, then push back with the front foot.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Walking_Lunge",
@@ -1160,7 +1264,11 @@
    ],
    "cueIt": "Bilanciere sui trapezi, avanza un affondo dopo l'altro con il busto dritto e il ginocchio davanti sopra il piede.",
    "cueEn": "Bar on your upper back, walk forward one lunge after another with an upright torso and the front knee over the foot.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "Bodyweight_Walking_Lunge",
@@ -1201,7 +1309,11 @@
    ],
    "cueIt": "Avanza un affondo dopo l'altro, il ginocchio dietro vicino al pavimento e il busto dritto.",
    "cueEn": "Walk forward one lunge after another, back knee close to the floor, torso upright.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "walking-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Rear_Lunge",
@@ -1240,7 +1352,11 @@
    ],
    "cueIt": "Fai un passo indietro e scendi finché il ginocchio sfiora il pavimento, poi torna spingendo con il piede davanti.",
    "cueEn": "Step back and lower until your knee nearly touches the floor, then push back with the front foot.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "reverse-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "Elevated_Back_Lunge",
@@ -1274,7 +1390,11 @@
    ],
    "cueIt": "Davanti su un rialzo, passo indietro e scendi in profondità con il busto alto, poi torna spingendo con il piede sul rialzo.",
    "cueEn": "Front foot on a low step, step back and lower deep with your chest up, then push back through the raised foot.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-reverse-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "Split_Squat_with_Dumbbells",
@@ -1313,7 +1433,11 @@
    ],
    "cueIt": "Piedi sfalsati e fermi: scendi in verticale finché il ginocchio dietro sfiora il pavimento e risali.",
    "cueEn": "Staggered stance, feet fixed: lower straight down until the back knee nearly touches the floor, then rise.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-split-squat",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Step_Ups",
@@ -1355,7 +1479,11 @@
    ],
    "cueIt": "Sali sul gradino spingendo con il piede sopra, senza spinta da quello a terra, e scendi controllato.",
    "cueEn": "Step up driving through the foot on the box, not pushing off the floor, and step down under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "step-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Step_Ups",
@@ -1392,7 +1520,11 @@
    ],
    "cueIt": "Bilanciere sui trapezi, sali sul gradino spingendo con il piede sopra e scendi controllato.",
    "cueEn": "Bar on your upper back, step up driving through the top foot and step down under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "step-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Monster_Walk",
@@ -1430,7 +1562,11 @@
    "secondaryMuscles": [],
    "cueIt": "Elastico sopra le ginocchia, leggermente piegato: cammina di lato a passi piccoli senza far cedere le ginocchia verso dentro.",
    "cueEn": "Band above your knees, slight squat: walk sideways in small steps without letting your knees cave in.",
-   "dose": "METRES"
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "banded-lateral-walk",
+    "poses": 2
+   }
   },
   {
    "id": "own_bulgarian_split_squat",
@@ -1516,7 +1652,11 @@
    ],
    "cueIt": "Sandbag sulle spalle, affondo dopo affondo con il ginocchio dietro che sfiora il pavimento e il busto dritto.",
    "cueEn": "Sandbag on your shoulders, lunge after lunge with the back knee brushing the floor and your torso upright.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "own_lateral_lunge",
@@ -1597,7 +1737,11 @@
    ],
    "cueIt": "In piedi su un gradino, scendi lentamente con una gamba fino a sfiorare terra col tallone, ginocchio in linea col piede, e risali.",
    "cueEn": "Stand on a step and slowly lower one leg until the heel brushes the floor, knee in line with the foot, then stand back up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "step-ups",
+    "poses": 2
+   }
   },
   {
    "id": "own_pistol_squat",
@@ -1681,7 +1825,11 @@
    ],
    "cueIt": "Disco, manubrio o bilanciere a braccia tese sopra la testa: affondi camminando, ginocchio dietro a sfiorare terra, busto dritto.",
    "cueEn": "Plate, dumbbell or bar locked out overhead: walking lunges, back knee brushing the floor, torso upright.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "walking-lunge",
+    "poses": 2
+   }
   },
   {
    "id": "Leg_Extensions",
@@ -1714,7 +1862,11 @@
    "secondaryMuscles": [],
    "cueIt": "Schiena allo schienale, estendi le gambe fino in alto senza slanci e scendi lentamente.",
    "cueEn": "Back against the pad, straighten your legs fully without swinging and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "leg-extension",
+    "poses": 2
+   }
   },
   {
    "id": "Lying_Leg_Curls",
@@ -1750,7 +1902,11 @@
    "secondaryMuscles": [],
    "cueIt": "A pancia in giù, porta i talloni verso i glutei senza alzare il bacino e scendi lentamente.",
    "cueEn": "Face down, curl your heels towards your glutes without lifting your hips and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "leg-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Seated_Leg_Curl",
@@ -1785,7 +1941,11 @@
    "secondaryMuscles": [],
    "cueIt": "Seduto con il cuscinetto sopra le ginocchia, porta i talloni sotto la sedia e torna lentamente.",
    "cueEn": "Seated with the pad above your knees, pull your heels under the seat and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-leg-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Ball_Leg_Curl",
@@ -1822,7 +1982,11 @@
    ],
    "cueIt": "Talloni sulla fitball e bacino alto: porta la palla verso di te piegando le ginocchia e torna senza far scendere il bacino.",
    "cueEn": "Heels on the ball, hips up: roll the ball in by bending your knees and back out without dropping your hips.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ball-leg-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Standing_Calf_Raises",
@@ -1858,7 +2022,11 @@
    "secondaryMuscles": [],
    "cueIt": "In punta di piedi il più in alto possibile, un momento fermo, poi scendi lentamente sotto il gradino.",
    "cueEn": "Rise onto your toes as high as you can, pause, then lower slowly below the step.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "standing-calf-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Seated_Calf_Raise",
@@ -1891,7 +2059,11 @@
    "secondaryMuscles": [],
    "cueIt": "Ginocchia sotto il cuscinetto, sali in punta di piedi, fermati un momento e scendi lentamente.",
    "cueEn": "Knees under the pad, rise onto your toes, pause and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-calf-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Standing_Dumbbell_Calf_Raise",
@@ -1926,7 +2098,11 @@
    "secondaryMuscles": [],
    "cueIt": "Un manubrio in mano, sali in punta di piedi su un gradino, fermati un momento e scendi lentamente.",
    "cueEn": "Dumbbell in hand, rise onto your toes on a step, pause and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-calf-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Calf_Press_On_The_Leg_Press_Machine",
@@ -1960,7 +2136,11 @@
    "secondaryMuscles": [],
    "cueIt": "Punte dei piedi sul bordo della pedana, gambe quasi tese: spingi con le punte e torna lentamente.",
    "cueEn": "Balls of your feet on the edge of the platform, legs nearly straight: press with your toes and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-calf-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Seated_One-Leg_Calf_Raise",
@@ -1993,7 +2173,11 @@
    "secondaryMuscles": [],
    "cueIt": "Seduto, manubrio sul ginocchio e punta su un rialzo: alza il tallone il più possibile e scendi lentamente.",
    "cueEn": "Seated, dumbbell on your knee and toes on a raise: lift your heel as high as you can and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-calf-raise",
+    "poses": 2
+   }
   },
   {
    "id": "own_tibialis_raise",
@@ -2028,7 +2212,11 @@
    "secondaryMuscles": [],
    "cueIt": "Schiena al muro e talloni avanti: solleva le punte dei piedi il più possibile e scendi piano.",
    "cueEn": "Back against a wall, heels forward: lift your toes as high as you can and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-tibialis-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Bench_Press_-_Medium_Grip",
@@ -2065,7 +2253,11 @@
    ],
    "cueIt": "Scapole strette e piedi a terra: scendi con il bilanciere a metà petto e spingi in alto senza staccare i glutei.",
    "cueEn": "Shoulder blades pinched, feet planted: lower the bar to mid-chest and press up without lifting your glutes.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bench-press",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Incline_Bench_Press_-_Medium_Grip",
@@ -2100,7 +2292,11 @@
    ],
    "cueIt": "Panca a 30 gradi, scapole strette: scendi con il bilanciere sotto le clavicole e spingi in alto.",
    "cueEn": "Bench at 30 degrees, shoulder blades pinched: lower the bar below your collarbones and press up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "incline-bench-press",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Bench_Press",
@@ -2138,7 +2334,11 @@
    ],
    "cueIt": "Un manubrio per mano sopra il petto: scendi con i gomiti a 45 gradi dal corpo e spingi in alto.",
    "cueEn": "A dumbbell in each hand over your chest: lower with elbows at 45 degrees from your body and press up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-bench-press",
+    "poses": 2
+   }
   },
   {
    "id": "Incline_Dumbbell_Press",
@@ -2173,7 +2373,11 @@
    ],
    "cueIt": "Panca a 30 gradi, scendi con i manubri ai lati del petto alto e spingi in alto avvicinandoli.",
    "cueEn": "Bench at 30 degrees, lower the dumbbells beside your upper chest and press up bringing them together.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "incline-db-press",
+    "poses": 2
+   }
   },
   {
    "id": "Decline_Barbell_Bench_Press",
@@ -2206,7 +2410,11 @@
    ],
    "cueIt": "Piedi bloccati, scendi con il bilanciere sulla parte bassa del petto e spingi in alto.",
    "cueEn": "Feet locked, lower the bar to your lower chest and press up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "decline-bench-press-barbell",
+    "poses": 2
+   }
   },
   {
    "id": "Machine_Bench_Press",
@@ -2244,7 +2452,11 @@
    ],
    "cueIt": "Impugnature all'altezza del petto, spingi in avanti senza bloccare i gomiti e torna lentamente.",
    "cueEn": "Handles at chest height, press forward without locking your elbows and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chest-press-machine",
+    "poses": 2
+   }
   },
   {
    "id": "Leverage_Chest_Press",
@@ -2278,7 +2490,11 @@
    ],
    "cueIt": "Schiena allo schienale, spingi le leve in avanti e torna lentamente senza far toccare i pesi.",
    "cueEn": "Back against the pad, press the levers forward and return slowly without letting the weights touch.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chest-press-machine",
+    "poses": 2
+   }
   },
   {
    "id": "Close-Grip_Barbell_Bench_Press",
@@ -2313,7 +2529,11 @@
    ],
    "cueIt": "Mani alla larghezza delle spalle, gomiti vicini al corpo: scendi a metà petto e spingi in alto.",
    "cueEn": "Hands shoulder-width, elbows close to your body: lower to mid-chest and press up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-bench-press",
+    "poses": 2
+   }
   },
   {
    "id": "Pushups",
@@ -2358,7 +2578,11 @@
    ],
    "cueIt": "Mani sotto le spalle e corpo dritto dalla testa ai talloni: scendi con il petto vicino al pavimento e spingi su.",
    "cueEn": "Hands under your shoulders, body straight from head to heels: lower your chest near the floor and push up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "push-up",
+    "poses": 2
+   }
   },
   {
    "id": "Incline_Push-Up",
@@ -2395,7 +2619,11 @@
    ],
    "cueIt": "Mani su una panca o un rialzo, corpo dritto: scendi con il petto verso il bordo e spingi su.",
    "cueEn": "Hands on a bench or a step, body straight: lower your chest to the edge and push up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "incline-push-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Decline_Push-Up",
@@ -2432,7 +2660,11 @@
    ],
    "cueIt": "Piedi su un rialzo, corpo dritto: scendi con il petto vicino al pavimento e spingi su.",
    "cueEn": "Feet on a raise, body straight: lower your chest near the floor and push up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "decline-push-up",
+    "poses": 2
+   }
   },
   {
    "id": "Push-Ups_-_Close_Triceps_Position",
@@ -2468,7 +2700,11 @@
    ],
    "cueIt": "Mani vicine sotto il petto, gomiti lungo i fianchi: scendi controllato e spingi su.",
    "cueEn": "Hands close under your chest, elbows by your sides: lower under control and push up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-push-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Dips_-_Chest_Version",
@@ -2505,7 +2741,11 @@
    ],
    "cueIt": "Alle parallele, busto un po' in avanti: scendi finché le spalle sono all'altezza dei gomiti e spingi su.",
    "cueEn": "On the parallel bars, lean slightly forward: lower until your shoulders reach elbow height and push up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dips",
+    "poses": 2
+   }
   },
   {
    "id": "Ring_Dips",
@@ -2542,7 +2782,11 @@
    ],
    "cueIt": "In appoggio sugli anelli a braccia tese, anelli vicini al corpo: scendi finché le spalle passano i gomiti e torna su.",
    "cueEn": "Support on the rings with straight arms, rings close to your body: lower until your shoulders pass your elbows, then press up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ring-dips",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Flyes",
@@ -2572,7 +2816,11 @@
    "secondaryMuscles": [],
    "cueIt": "Gomiti appena flessi, apri le braccia ai lati finché senti il petto allungarsi e richiudi sopra il petto.",
    "cueEn": "Elbows slightly bent, open your arms until you feel your chest stretch and bring them back over your chest.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Incline_Dumbbell_Flyes",
@@ -2604,7 +2852,11 @@
    ],
    "cueIt": "Panca a 30 gradi, gomiti appena flessi: apri le braccia ai lati e richiudi sopra il petto.",
    "cueEn": "Bench at 30 degrees, elbows slightly bent: open your arms out and bring them back over your chest.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "incline-dumbbell-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Cable_Crossover",
@@ -2637,7 +2889,11 @@
    ],
    "cueIt": "Cavi alti, un passo avanti: porta le mani verso il basso e al centro con i gomiti appena flessi, poi torna lentamente.",
    "cueEn": "High cables, one step forward: bring your hands down and together with soft elbows, then return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Low_Cable_Crossover",
@@ -2670,7 +2926,11 @@
    ],
    "cueIt": "Cavi bassi: porta le mani verso l'alto e al centro con i gomiti appena flessi, poi torna lentamente.",
    "cueEn": "Low cables: bring your hands up and together with soft elbows, then return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Butterfly",
@@ -2702,7 +2962,11 @@
    "secondaryMuscles": [],
    "cueIt": "Schiena allo schienale, chiudi le braccia davanti al petto e torna lentamente senza far toccare i pesi.",
    "cueEn": "Back against the pad, close your arms in front of your chest and return slowly without letting the weights touch.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pec-deck",
+    "poses": 2
+   }
   },
   {
    "id": "Flat_Bench_Cable_Flyes",
@@ -2732,7 +2996,11 @@
    "secondaryMuscles": [],
    "cueIt": "Sdraiato tra i cavi bassi, apri le braccia ai lati con i gomiti appena flessi e richiudi sopra il petto.",
    "cueEn": "Lying between low cables, open your arms with soft elbows and bring them together over your chest.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Standing_Military_Press",
@@ -2769,7 +3037,11 @@
    ],
    "cueIt": "In piedi, glutei e addome stretti: spingi il bilanciere sopra la testa portando il viso sotto, poi scendi alle clavicole.",
    "cueEn": "Standing, glutes and abs tight: press the bar overhead moving your head through, then lower it to your collarbones.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ohp",
+    "poses": 2
+   }
   },
   {
    "id": "Seated_Barbell_Military_Press",
@@ -2803,7 +3075,11 @@
    ],
    "cueIt": "Seduto con la schiena allo schienale, spingi il bilanciere sopra la testa e scendi davanti al viso fino al mento.",
    "cueEn": "Seated with your back against the pad, press the bar overhead and lower it in front of your face to chin height.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-barbell-overhead-press",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Shoulder_Press",
@@ -2840,7 +3116,11 @@
    ],
    "cueIt": "Manubri all'altezza delle spalle, spingi in alto senza inarcare la schiena e scendi controllato.",
    "cueEn": "Dumbbells at shoulder height, press up without arching your back and lower under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-shoulder-press",
+    "poses": 2
+   }
   },
   {
    "id": "Arnold_Dumbbell_Press",
@@ -2871,7 +3151,11 @@
    ],
    "cueIt": "Parti con i palmi verso di te davanti alle spalle, ruota le mani mentre spingi in alto e torna ruotando.",
    "cueEn": "Start with palms facing you in front of your shoulders, rotate them as you press up and rotate back down.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "arnold-press",
+    "poses": 2
+   }
   },
   {
    "id": "Machine_Shoulder_Military_Press",
@@ -2905,7 +3189,11 @@
    ],
    "cueIt": "Impugnature all'altezza delle spalle, spingi in alto senza bloccare i gomiti e scendi lentamente.",
    "cueEn": "Handles at shoulder height, press up without locking your elbows and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-shoulder-press",
+    "poses": 2
+   }
   },
   {
    "id": "Push_Press",
@@ -2940,7 +3228,11 @@
    ],
    "cueIt": "Bilanciere sulle spalle, piccolo piegamento delle gambe e spinta esplosiva per portarlo sopra la testa a braccia tese.",
    "cueEn": "Bar on your shoulders, a quick dip of the knees and an explosive drive to press it overhead to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "push-press",
+    "poses": 2
+   }
   },
   {
    "id": "Two-Arm_Kettlebell_Military_Press",
@@ -2975,7 +3267,11 @@
    ],
    "cueIt": "Due kettlebell in rack, glutei e addome stretti: spingi sopra la testa e scendi controllato.",
    "cueEn": "Two kettlebells racked, glutes and abs tight: press overhead and lower under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "double-kettlebell-overhead-press",
+    "poses": 2
+   }
   },
   {
    "id": "Handstand_Push-Ups",
@@ -3011,7 +3307,11 @@
    ],
    "cueIt": "In verticale con i piedi al muro, scendi con la testa vicino al pavimento e spingi fino alle braccia tese.",
    "cueEn": "In a handstand against the wall, lower your head near the floor and press back to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "handstand-push-ups",
+    "poses": 2
+   }
   },
   {
    "id": "own_pike_push_up",
@@ -3092,7 +3392,11 @@
    ],
    "cueIt": "Bilanciere sulle spalle, piccolo piegamento e spinta: mentre lo mandi su apri i piedi avanti e indietro e ricevilo a braccia tese.",
    "cueEn": "Bar on your shoulders, dip and drive: as it goes up, split your feet front and back and catch it with locked arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "split-jerk",
+    "poses": 2
+   }
   },
   {
    "id": "Power_Jerk",
@@ -3133,7 +3437,11 @@
    ],
    "cueIt": "Bilanciere sulle spalle, piccolo piegamento e spinta di gambe: scendi sotto il bilanciere a gambe piegate e ricevilo a braccia tese.",
    "cueEn": "Bar on your shoulders, dip and drive with your legs: drop under it with bent knees and catch it with locked arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "push-jerk",
+    "poses": 2
+   }
   },
   {
    "id": "own_wall_walk",
@@ -3170,7 +3478,11 @@
    ],
    "cueIt": "Prono con i piedi al muro, sali con i piedi sul muro e avvicina le mani finché il naso lo sfiora; torna giù allo stesso modo.",
    "cueEn": "Face down with your feet at the wall, walk your feet up and your hands in until your nose nearly touches it; walk back down.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "handstand-hold",
+    "poses": 1
+   }
   },
   {
    "id": "own_handstand_walk",
@@ -3209,7 +3521,11 @@
    ],
    "cueIt": "In verticale libera, corpo contratto e spalle aperte: avanza a piccoli passi di mano mantenendo il bacino sopra le spalle.",
    "cueEn": "In a free handstand, body tight and shoulders open: move forward in small hand steps keeping your hips over your shoulders.",
-   "dose": "METRES"
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "handstand-hold",
+    "poses": 1
+   }
   },
   {
    "id": "Side_Lateral_Raise",
@@ -3240,7 +3556,11 @@
    "secondaryMuscles": [],
    "cueIt": "Gomiti appena flessi, alza i manubri ai lati fino all'altezza delle spalle e scendi lentamente.",
    "cueEn": "Elbows slightly bent, raise the dumbbells out to shoulder height and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "lateral-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Seated_Side_Lateral_Raise",
@@ -3269,7 +3589,11 @@
    "secondaryMuscles": [],
    "cueIt": "Seduto con la schiena dritta, alza i manubri ai lati fino alle spalle senza slanci e scendi lentamente.",
    "cueEn": "Seated tall, raise the dumbbells out to shoulder height without swinging and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-dumbbell-lateral-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Cable_Seated_Lateral_Raise",
@@ -3302,7 +3626,11 @@
    ],
    "cueIt": "Cavo basso dal lato opposto, alza il braccio di lato fino alla spalla e torna lentamente.",
    "cueEn": "Low cable from the opposite side, raise your arm out to shoulder height and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-lateral-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Front_Dumbbell_Raise",
@@ -3332,7 +3660,11 @@
    "secondaryMuscles": [],
    "cueIt": "Alza i manubri davanti fino all'altezza delle spalle con i gomiti appena flessi e scendi lentamente.",
    "cueEn": "Raise the dumbbells in front to shoulder height with soft elbows and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-front-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Reverse_Flyes",
@@ -3366,7 +3698,11 @@
    "secondaryMuscles": [],
    "cueIt": "Busto inclinato in avanti e schiena dritta, apri le braccia ai lati stringendo le scapole e torna lentamente.",
    "cueEn": "Hinged forward with a straight back, open your arms out squeezing your shoulder blades and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "rear-delt-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Reverse_Machine_Flyes",
@@ -3398,7 +3734,11 @@
    "secondaryMuscles": [],
    "cueIt": "Petto allo schienale, apri le braccia indietro stringendo le scapole e torna lentamente.",
    "cueEn": "Chest against the pad, open your arms back squeezing your shoulder blades and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-reverse-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Cable_Rear_Delt_Fly",
@@ -3430,7 +3770,11 @@
    "secondaryMuscles": [],
    "cueIt": "Cavi incrociati all'altezza delle spalle, apri le braccia indietro stringendo le scapole e torna lentamente.",
    "cueEn": "Cables crossed at shoulder height, open your arms back squeezing your shoulder blades and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-reverse-fly",
+    "poses": 2
+   }
   },
   {
    "id": "Face_Pull",
@@ -3465,7 +3809,11 @@
    ],
    "cueIt": "Corda all'altezza del viso, tira verso la fronte aprendo i gomiti in alto e ruotando le mani indietro.",
    "cueEn": "Rope at face height, pull towards your forehead with elbows high, rotating your hands back.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "face-pull",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Shrug",
@@ -3497,7 +3845,11 @@
    "secondaryMuscles": [],
    "cueIt": "Bilanciere davanti alle cosce, alza le spalle verso le orecchie senza ruotarle e scendi lentamente.",
    "cueEn": "Bar in front of your thighs, lift your shoulders towards your ears without rolling them and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "shrug",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Shrug",
@@ -3529,7 +3881,11 @@
    "secondaryMuscles": [],
    "cueIt": "Un manubrio per mano, alza le spalle verso le orecchie senza ruotarle e scendi lentamente.",
    "cueEn": "A dumbbell in each hand, lift your shoulders towards your ears without rolling them and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-shrug",
+    "poses": 2
+   }
   },
   {
    "id": "External_Rotation",
@@ -3602,7 +3958,11 @@
    "secondaryMuscles": [],
    "cueIt": "Elastico all'altezza del gomito, gomito al fianco a 90 gradi: ruota l'avambraccio verso l'esterno e torna lentamente.",
    "cueEn": "Band at elbow height, elbow at your side at 90 degrees: rotate your forearm out and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "band-shoulder-external-rotation",
+    "poses": 2
+   }
   },
   {
    "id": "Band_Pull_Apart",
@@ -3638,7 +3998,11 @@
    ],
    "cueIt": "Elastico davanti al petto a braccia tese, aprilo stringendo le scapole e torna lentamente.",
    "cueEn": "Band in front of your chest with straight arms, pull it apart squeezing your shoulder blades and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "band-pull-apart",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Scaption",
@@ -3712,7 +4076,11 @@
    ],
    "cueIt": "A pancia in giù, solleva le braccia tese a Y, poi a T, poi a W stringendo le scapole, senza alzare il petto.",
    "cueEn": "Face down, lift your straight arms into a Y, then a T, then a W, squeezing your shoulder blades without lifting your chest.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chest-supported-db-row",
+    "poses": 2
+   }
   },
   {
    "id": "Bent_Over_Barbell_Row",
@@ -3751,7 +4119,11 @@
    ],
    "cueIt": "Busto inclinato e schiena dritta, tira il bilanciere verso l'ombelico stringendo le scapole e scendi controllato.",
    "cueEn": "Hinged over with a straight back, row the bar to your belly button squeezing your shoulder blades and lower under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-row",
+    "poses": 2
+   }
   },
   {
    "id": "One-Arm_Dumbbell_Row",
@@ -3792,7 +4164,11 @@
    ],
    "cueIt": "Mano e ginocchio sulla panca, tira il manubrio verso il fianco con il gomito vicino al corpo e scendi lentamente.",
    "cueEn": "Hand and knee on the bench, row the dumbbell to your hip with your elbow close and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-arm-db-row",
+    "poses": 2
+   }
   },
   {
    "id": "Bent_Over_Two-Dumbbell_Row",
@@ -3829,7 +4205,11 @@
    ],
    "cueIt": "Busto inclinato e schiena dritta, tira i manubri verso i fianchi stringendo le scapole e scendi lentamente.",
    "cueEn": "Hinged over with a straight back, row the dumbbells to your hips squeezing your shoulder blades and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bent-over-db-row",
+    "poses": 2
+   }
   },
   {
    "id": "Seated_Cable_Rows",
@@ -3871,7 +4251,11 @@
    ],
    "cueIt": "Busto dritto, tira l'impugnatura verso l'addome portando le scapole indietro e torna senza piegarti in avanti.",
    "cueEn": "Sitting tall, pull the handle to your stomach drawing your shoulder blades back and return without rounding forward.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-cable-row",
+    "poses": 2
+   }
   },
   {
    "id": "T-Bar_Row_with_Handle",
@@ -3906,7 +4290,11 @@
    ],
    "cueIt": "Busto inclinato e schiena dritta, tira l'impugnatura verso il petto stringendo le scapole e scendi controllato.",
    "cueEn": "Hinged over with a straight back, pull the handle to your chest squeezing your shoulder blades and lower under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "t-bar-row",
+    "poses": 2
+   }
   },
   {
    "id": "Leverage_Iso_Row",
@@ -3942,7 +4330,11 @@
    ],
    "cueIt": "Petto allo schienale, tira le leve verso di te stringendo le scapole e torna lentamente.",
    "cueEn": "Chest against the pad, pull the levers towards you squeezing your shoulder blades and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chest-supported-machine-row",
+    "poses": 2
+   }
   },
   {
    "id": "Inverted_Row",
@@ -3979,7 +4371,11 @@
    ],
    "cueIt": "Sotto una sbarra bassa con il corpo dritto, tira il petto verso la sbarra e scendi controllato.",
    "cueEn": "Under a low bar with your body straight, pull your chest to the bar and lower under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "inverted-row",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Incline_Row",
@@ -4017,7 +4413,11 @@
    ],
    "cueIt": "Petto sulla panca inclinata, tira i manubri verso i fianchi stringendo le scapole e scendi lentamente.",
    "cueEn": "Chest on the incline bench, row the dumbbells to your hips squeezing your shoulder blades and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chest-supported-db-row",
+    "poses": 2
+   }
   },
   {
    "id": "Alternating_Renegade_Row",
@@ -4055,7 +4455,11 @@
    ],
    "cueIt": "In plank sui manubri, tira un manubrio al fianco senza ruotare il bacino, poi l'altro.",
    "cueEn": "In a plank on the dumbbells, row one to your hip without rotating your hips, then the other.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "renegade-row",
+    "poses": 2
+   }
   },
   {
    "id": "Pullups",
@@ -4096,7 +4500,11 @@
    ],
    "cueIt": "Presa più larga delle spalle, tira fino al mento sopra la sbarra partendo dalle scapole e scendi a braccia tese.",
    "cueEn": "Grip wider than your shoulders, pull your chin over the bar starting from your shoulder blades and lower to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pull-up",
+    "poses": 2
+   }
   },
   {
    "id": "Chin-Up",
@@ -4135,7 +4543,11 @@
    ],
    "cueIt": "Palmi verso di te, tira fino al mento sopra la sbarra e scendi lentamente a braccia tese.",
    "cueEn": "Palms facing you, pull your chin over the bar and lower slowly to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chin-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Band_Assisted_Pull-Up",
@@ -4172,7 +4584,11 @@
    ],
    "cueIt": "Elastico alla sbarra sotto le ginocchia o i piedi, tira fino al mento sopra la sbarra e scendi lentamente.",
    "cueEn": "Band on the bar under your knees or feet, pull your chin over the bar and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "band-assisted-pull-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Wide-Grip_Lat_Pulldown",
@@ -4215,7 +4631,11 @@
    ],
    "cueIt": "Presa larga, petto alto: tira la barra al petto portando i gomiti verso i fianchi e torna lentamente.",
    "cueEn": "Wide grip, chest up: pull the bar to your chest driving your elbows to your sides and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "lat-pulldown",
+    "poses": 2
+   }
   },
   {
    "id": "Close-Grip_Front_Lat_Pulldown",
@@ -4250,7 +4670,11 @@
    ],
    "cueIt": "Presa stretta, petto alto: tira la barra al petto con i gomiti vicini al corpo e torna lentamente.",
    "cueEn": "Close grip, chest up: pull the bar to your chest with your elbows close and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-lat-pulldown",
+    "poses": 2
+   }
   },
   {
    "id": "V-Bar_Pulldown",
@@ -4286,7 +4710,11 @@
    ],
    "cueIt": "Triangolo al cavo alto, tira verso il petto con i gomiti vicini al corpo e torna lentamente.",
    "cueEn": "V-handle on the high cable, pull to your chest with your elbows close and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "v-bar-lat-pulldown",
+    "poses": 2
+   }
   },
   {
    "id": "Underhand_Cable_Pulldowns",
@@ -4322,7 +4750,11 @@
    ],
    "cueIt": "Palmi verso di te, tira la barra al petto portando i gomiti in basso e torna lentamente.",
    "cueEn": "Palms facing you, pull the bar to your chest driving your elbows down and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "reverse-grip-lat-pulldown",
+    "poses": 2
+   }
   },
   {
    "id": "Straight-Arm_Pulldown",
@@ -4355,7 +4787,11 @@
    "secondaryMuscles": [],
    "cueIt": "Braccia quasi tese, porta la barra dal viso alle cosce con i dorsali e torna lentamente.",
    "cueEn": "Arms nearly straight, sweep the bar from face height to your thighs with your lats and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "straight-arm-pulldown",
+    "poses": 2
+   }
   },
   {
    "id": "Rope_Climb",
@@ -4393,7 +4829,11 @@
    ],
    "cueIt": "Mani alte sulla fune, blocca la fune tra i piedi, spingi con le gambe e riporta su le mani; scendi a mano a mano.",
    "cueEn": "Hands high on the rope, clamp it between your feet, stand up on it and reach higher; come down hand over hand.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "rope-climb",
+    "poses": 1
+   }
   },
   {
    "id": "Muscle_Up",
@@ -4435,7 +4875,11 @@
    ],
    "cueIt": "Presa falsa agli anelli, trazione esplosiva fino al petto, porta il busto sopra gli anelli e spingi fino a braccia tese.",
    "cueEn": "False grip on the rings, pull explosively to your chest, roll your torso over the rings and press to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ring-muscle-up",
+    "poses": 2
+   }
   },
   {
    "id": "own_kipping_pull_up",
@@ -4474,7 +4918,11 @@
    ],
    "cueIt": "Dondola alla sbarra alternando arco e posizione raccolta, e usa la spinta dell'anca per portare il mento sopra la sbarra.",
    "cueEn": "Swing on the bar between arch and hollow, and use the hip drive to bring your chin over the bar.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pull-up",
+    "poses": 2
+   }
   },
   {
    "id": "own_chest_to_bar",
@@ -4512,7 +4960,11 @@
    ],
    "cueIt": "Trazione completa, con o senza kipping, finché il petto tocca la sbarra sotto la clavicola; torna giù a braccia tese.",
    "cueEn": "A full pull-up, strict or kipping, until your chest touches the bar below the collarbone; return to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pull-up",
+    "poses": 2
+   }
   },
   {
    "id": "own_bar_muscle_up",
@@ -4587,7 +5039,11 @@
    ],
    "cueIt": "Gomiti fermi lungo i fianchi, porta il bilanciere alle spalle senza slanci e scendi lentamente.",
    "cueEn": "Elbows fixed at your sides, curl the bar to your shoulders without swinging and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-curl",
+    "poses": 2
+   }
   },
   {
    "id": "EZ-Bar_Curl",
@@ -4618,7 +5074,11 @@
    "secondaryMuscles": [],
    "cueIt": "Gomiti fermi lungo i fianchi, porta il bilanciere EZ alle spalle e scendi lentamente.",
    "cueEn": "Elbows fixed at your sides, curl the EZ bar to your shoulders and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Dumbbell_Bicep_Curl",
@@ -4653,7 +5113,11 @@
    ],
    "cueIt": "Gomiti fermi, porta i manubri alle spalle ruotando i palmi verso l'alto e scendi lentamente.",
    "cueEn": "Elbows still, curl the dumbbells up turning your palms up and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bicep-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Hammer_Curls",
@@ -4685,7 +5149,11 @@
    "secondaryMuscles": [],
    "cueIt": "Palmi uno verso l'altro e gomiti fermi, porta i manubri alle spalle e scendi lentamente.",
    "cueEn": "Palms facing each other, elbows still, curl the dumbbells to your shoulders and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hammer-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Incline_Dumbbell_Curl",
@@ -4715,7 +5183,11 @@
    "secondaryMuscles": [],
    "cueIt": "Schiena sulla panca inclinata e braccia lungo il corpo, porta i manubri alle spalle e scendi lentamente.",
    "cueEn": "Back on the incline bench, arms hanging, curl the dumbbells to your shoulders and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "incline-db-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Preacher_Curl",
@@ -4745,7 +5217,11 @@
    "secondaryMuscles": [],
    "cueIt": "Braccia appoggiate sulla panca Scott, porta il bilanciere in alto e scendi lentamente fino quasi alle braccia tese.",
    "cueEn": "Arms on the preacher pad, curl the bar up and lower slowly until your arms are nearly straight.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "preacher-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Concentration_Curls",
@@ -4777,7 +5253,11 @@
    ],
    "cueIt": "Seduto, gomito contro l'interno della coscia: porta il manubrio alla spalla e scendi lentamente.",
    "cueEn": "Seated, elbow against your inner thigh: curl the dumbbell to your shoulder and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "concentration-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Standing_Biceps_Cable_Curl",
@@ -4807,7 +5287,11 @@
    "secondaryMuscles": [],
    "cueIt": "Cavo basso, gomiti fermi lungo i fianchi: porta la barra alle spalle e scendi lentamente.",
    "cueEn": "Low cable, elbows fixed at your sides: curl the bar to your shoulders and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-curl",
+    "poses": 2
+   }
   },
   {
    "id": "Triceps_Pushdown",
@@ -4838,7 +5322,11 @@
    "secondaryMuscles": [],
    "cueIt": "Gomiti fermi lungo i fianchi, spingi la barra in basso fino alle braccia tese e torna lentamente.",
    "cueEn": "Elbows fixed at your sides, push the bar down to straight arms and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "tricep-pushdown",
+    "poses": 2
+   }
   },
   {
    "id": "Triceps_Pushdown_-_Rope_Attachment",
@@ -4868,7 +5356,11 @@
    "secondaryMuscles": [],
    "cueIt": "Gomiti fermi, spingi la corda in basso aprendola in fondo e torna lentamente.",
    "cueEn": "Elbows still, push the rope down, spreading it at the bottom, and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "tricep-pushdown",
+    "poses": 2
+   }
   },
   {
    "id": "Cable_Rope_Overhead_Triceps_Extension",
@@ -4898,7 +5390,11 @@
    "secondaryMuscles": [],
    "cueIt": "Di spalle al cavo con la corda dietro la testa, distendi le braccia in avanti e in alto e torna lentamente.",
    "cueEn": "Facing away from the cable, rope behind your head, extend your arms forward and up and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-overhead-tricep-extension",
+    "poses": 2
+   }
   },
   {
    "id": "EZ-Bar_Skullcrusher",
@@ -4930,7 +5426,11 @@
    ],
    "cueIt": "Sdraiato, braccia verso il soffitto: piega i gomiti portando il bilanciere vicino alla fronte e distendi.",
    "cueEn": "Lying down, arms up: bend your elbows bringing the bar near your forehead, then extend.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "skull-crusher",
+    "poses": 2
+   }
   },
   {
    "id": "Standing_Dumbbell_Triceps_Extension",
@@ -4960,7 +5460,11 @@
    "secondaryMuscles": [],
    "cueIt": "Manubrio sopra la testa con due mani, scendi dietro la testa piegando i gomiti e distendi.",
    "cueEn": "Dumbbell overhead in both hands, lower it behind your head by bending your elbows and extend.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "overhead-tricep-extension",
+    "poses": 2
+   }
   },
   {
    "id": "Tricep_Dumbbell_Kickback",
@@ -4990,7 +5494,11 @@
    "secondaryMuscles": [],
    "cueIt": "Busto inclinato, gomito alto e fermo: distendi l'avambraccio indietro e torna lentamente.",
    "cueEn": "Hinged over, elbow high and still: extend your forearm back and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "tricep-kickback",
+    "poses": 2
+   }
   },
   {
    "id": "Dips_-_Triceps_Version",
@@ -5029,7 +5537,11 @@
    ],
    "cueIt": "Alle parallele, busto dritto e gomiti indietro: scendi a 90 gradi e spingi fino alle braccia tese.",
    "cueEn": "On the parallel bars, torso upright and elbows back: lower to 90 degrees and press to straight arms.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "straight-bar-dips",
+    "poses": 2
+   }
   },
   {
    "id": "Bench_Dips",
@@ -5063,7 +5575,11 @@
    ],
    "cueIt": "Mani sul bordo della panca o di una sedia, scendi piegando i gomiti a 90 gradi e spingi su.",
    "cueEn": "Hands on the edge of a bench or chair, lower by bending your elbows to 90 degrees and push back up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bench-dips",
+    "poses": 2
+   }
   },
   {
    "id": "Plank",
@@ -5102,7 +5618,11 @@
    "secondaryMuscles": [],
    "cueIt": "Avambracci a terra e corpo dritto dalla testa ai talloni, addome e glutei stretti, respira senza far cadere il bacino.",
    "cueEn": "Forearms down, body straight from head to heels, abs and glutes tight, breathe without letting your hips sag.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "plank",
+    "poses": 1
+   }
   },
   {
    "id": "Dead_Bug",
@@ -5137,7 +5657,11 @@
    "secondaryMuscles": [],
    "cueIt": "A pancia in su con braccia e ginocchia in alto, allunga un braccio e la gamba opposta tenendo la schiena a terra.",
    "cueEn": "On your back, arms and knees up: reach one arm and the opposite leg out while keeping your lower back on the floor.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dead-bug",
+    "poses": 2
+   }
   },
   {
    "id": "Pallof_Press",
@@ -5176,7 +5700,11 @@
    ],
    "cueIt": "Di fianco al cavo, spingi l'impugnatura avanti dal petto e resisti alla rotazione, poi torna.",
    "cueEn": "Side-on to the cable, press the handle out from your chest resisting the twist, then bring it back.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-pallof-press",
+    "poses": 2
+   }
   },
   {
    "id": "Hanging_Leg_Raise",
@@ -5211,7 +5739,11 @@
    "secondaryMuscles": [],
    "cueIt": "Appeso alla sbarra senza oscillare, alza le gambe fino all'altezza del bacino o più su e scendi lentamente.",
    "cueEn": "Hanging from the bar without swinging, raise your legs to hip height or higher and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hanging-leg-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Flat_Bench_Lying_Leg_Raise",
@@ -5245,7 +5777,11 @@
    "secondaryMuscles": [],
    "cueIt": "Sdraiato con le mani sotto il bacino, alza le gambe tese fino in verticale e scendi senza staccare la schiena.",
    "cueEn": "Lying with your hands under your hips, raise straight legs to vertical and lower without arching your back.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "lying-leg-raise",
+    "poses": 2
+   }
   },
   {
    "id": "Ab_Roller",
@@ -5282,7 +5818,11 @@
    ],
    "cueIt": "In ginocchio, rotola in avanti con l'addome stretto finché riesci a tenere la schiena dritta, poi torna.",
    "cueEn": "Kneeling, roll forward with tight abs as far as your back stays straight, then roll back.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ab-wheel-rollout",
+    "poses": 2
+   }
   },
   {
    "id": "Barbell_Ab_Rollout_-_On_Knees",
@@ -5317,7 +5857,11 @@
    ],
    "cueIt": "In ginocchio con il bilanciere, rotola in avanti con l'addome stretto e torna senza inarcare la schiena.",
    "cueEn": "Kneeling with the bar, roll forward with tight abs and return without arching your back.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-ab-rollout",
+    "poses": 2
+   }
   },
   {
    "id": "Cable_Crunch",
@@ -5347,7 +5891,11 @@
    "secondaryMuscles": [],
    "cueIt": "In ginocchio sotto il cavo con la corda alla testa, arrotola il busto verso le ginocchia e torna lentamente.",
    "cueEn": "Kneeling under the cable with the rope at your head, curl your torso towards your knees and return slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-crunch",
+    "poses": 2
+   }
   },
   {
    "id": "Crunches",
@@ -5378,7 +5926,11 @@
    "secondaryMuscles": [],
    "cueIt": "A pancia in su con le ginocchia piegate, solleva le spalle dal pavimento contraendo l'addome e scendi lentamente.",
    "cueEn": "On your back with your knees bent, lift your shoulders off the floor by contracting your abs and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "crunches",
+    "poses": 2
+   }
   },
   {
    "id": "Reverse_Crunch",
@@ -5407,7 +5959,11 @@
    "secondaryMuscles": [],
    "cueIt": "A pancia in su con le ginocchia piegate, porta le ginocchia verso il petto sollevando il bacino e scendi lentamente.",
    "cueEn": "On your back with your knees bent, bring them to your chest lifting your hips and lower slowly.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "reverse-crunches",
+    "poses": 2
+   }
   },
   {
    "id": "Russian_Twist",
@@ -5441,7 +5997,11 @@
    ],
    "cueIt": "Seduto con il busto inclinato indietro, ruota le spalle da un lato all'altro tenendo la schiena dritta.",
    "cueEn": "Seated leaning back, rotate your shoulders from side to side keeping your back straight.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "russian-twist",
+    "poses": 2
+   }
   },
   {
    "id": "Mountain_Climbers",
@@ -5483,7 +6043,11 @@
    ],
    "cueIt": "In posizione di piegamento, porta le ginocchia al petto una dopo l'altra veloce tenendo il bacino basso.",
    "cueEn": "In a push-up position, drive your knees to your chest one after the other, fast, with your hips low.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "mountain-climbers",
+    "poses": 2
+   }
   },
   {
    "id": "Push_Up_to_Side_Plank",
@@ -5558,7 +6122,11 @@
    ],
    "cueIt": "Kettlebell sempre in alto a braccio teso: da sdraiato arriva in piedi passo dopo passo, poi torna giù allo stesso modo.",
    "cueEn": "Kettlebell always overhead on a straight arm: get up from lying to standing step by step, then return the same way.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-turkish-get-ups",
+    "poses": 2
+   }
   },
   {
    "id": "own_side_plank",
@@ -5637,7 +6205,11 @@
    "secondaryMuscles": [],
    "cueIt": "A pancia in su, schiena bassa a terra, braccia e gambe tese sollevate: tieni la posizione respirando.",
    "cueEn": "On your back, lower back pressed down, arms and legs straight and lifted: hold while breathing.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "hollow-body-hold",
+    "poses": 1
+   }
   },
   {
    "id": "own_copenhagen_plank",
@@ -5753,7 +6325,11 @@
    "secondaryMuscles": [],
    "cueIt": "Sdraiato, piante dei piedi unite o a terra: sali fino a seduto toccando i piedi con le mani e torna giù toccando terra dietro la testa.",
    "cueEn": "Lying down, soles together or feet flat: sit all the way up to touch your feet, then lie back and touch the floor behind your head.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "sit-ups",
+    "poses": 2
+   }
   },
   {
    "id": "own_toes_to_bar",
@@ -5791,7 +6367,11 @@
    ],
    "cueIt": "Appeso alla sbarra, spingi indietro con le braccia tese e porta le punte dei piedi a toccare la sbarra; scendi senza perdere il controllo.",
    "cueEn": "Hanging from the bar, press back with straight arms and bring your toes to touch the bar; come down under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "toes-to-bar",
+    "poses": 2
+   }
   },
   {
    "id": "own_ghd_sit_up",
@@ -5826,7 +6406,11 @@
    ],
    "cueIt": "Seduto sulla GHD con i piedi bloccati, scendi indietro fino a toccare terra con le mani e risali con forza toccando i piedi.",
    "cueEn": "Seated on the GHD with your feet locked, lean back until your hands touch the floor, then sit up hard to touch your feet.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "sit-ups",
+    "poses": 2
+   }
   },
   {
    "id": "Farmers_Walk",
@@ -5871,7 +6455,11 @@
    ],
    "cueIt": "Un peso pesante per mano, spalle basse e busto dritto: cammina a passi corti e decisi.",
    "cueEn": "A heavy weight in each hand, shoulders down and torso upright: walk with short, firm steps.",
-   "dose": "METRES"
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "dumbbell-farmers-walk",
+    "poses": 1
+   }
   },
   {
    "id": "Sandbag_Load",
@@ -5997,7 +6585,11 @@
    ],
    "cueIt": "Porta il kettlebell indietro tra le gambe con un movimento d'anca e spingilo avanti all'altezza del petto con i glutei.",
    "cueEn": "Hike the kettlebell back between your legs from the hips and swing it to chest height with your glutes.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-kettlebell-swing",
+    "poses": 2
+   }
   },
   {
    "id": "Box_Jump_Multiple_Response",
@@ -6040,7 +6632,11 @@
    ],
    "cueIt": "Salta sul box atterrando morbido con le ginocchia piegate, alzati in piedi e scendi con un passo.",
    "cueEn": "Jump onto the box landing softly with bent knees, stand up and step down.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "box-jump",
+    "poses": 2
+   }
   },
   {
    "id": "Freehand_Jump_Squat",
@@ -6079,7 +6675,11 @@
    ],
    "cueIt": "Scendi in mezzo squat e salta verso l'alto il più possibile, atterrando morbido sulle punte.",
    "cueEn": "Drop into a half squat and jump as high as you can, landing softly on the balls of your feet.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "jump-squat",
+    "poses": 2
+   }
   },
   {
    "id": "One-Arm_Medicine_Ball_Slam",
@@ -6116,7 +6716,11 @@
    ],
    "cueIt": "Porta la palla medica sopra la testa e lanciala a terra con forza davanti ai piedi, poi raccoglila.",
    "cueEn": "Raise the medicine ball overhead and slam it to the floor in front of your feet, then pick it up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "medicine-ball-slam",
+    "poses": 2
+   }
   },
   {
    "id": "Medicine_Ball_Chest_Pass",
@@ -6263,7 +6867,11 @@
    ],
    "cueIt": "Dal pavimento, tira il bilanciere con le gambe, estendi con forza l'anca e ricevilo sulle spalle in mezzo squat.",
    "cueEn": "From the floor, pull with your legs, extend your hips explosively and catch the bar on your shoulders in a half squat.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hang-power-clean",
+    "poses": 2
+   }
   },
   {
    "id": "Hang_Clean",
@@ -6302,7 +6910,11 @@
    ],
    "cueIt": "Bilanciere alle cosce, estendi con forza l'anca e ricevilo sulle spalle con i gomiti alti.",
    "cueEn": "Bar at your thighs, extend your hips explosively and catch it on your shoulders with your elbows high.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hang-clean",
+    "poses": 2
+   }
   },
   {
    "id": "Clean_and_Press",
@@ -6423,7 +7035,11 @@
    ],
    "cueIt": "Abbraccia il sandbag a terra, schiena neutra, e portalo al petto estendendo l'anca; poi spingilo su una spalla e alterna il lato.",
    "cueEn": "Hug the sandbag on the floor with a neutral back, bring it to your chest by driving your hips, then pop it onto one shoulder; alternate sides.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "sandbag-carry",
+    "poses": 1
+   }
   },
   {
    "id": "Clean",
@@ -6465,7 +7081,11 @@
    ],
    "cueIt": "Dal pavimento tira il bilanciere con le gambe, estendi l'anca con forza e scendi a riceverlo sulle spalle in squat completo; risali.",
    "cueEn": "From the floor, pull with your legs, extend your hips hard and drop to catch the bar on your shoulders in a full squat; stand up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "clean",
+    "poses": 2
+   }
   },
   {
    "id": "Clean_and_Jerk",
@@ -6509,7 +7129,11 @@
    ],
    "cueIt": "Girata al petto, poi un piccolo piegamento delle gambe e spinta esplosiva: ricevi il bilanciere a braccia tese sopra la testa e chiudi i piedi.",
    "cueEn": "Clean the bar to your shoulders, then dip and drive: catch it locked out overhead and bring your feet together.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "clean-and-jerk",
+    "poses": 2
+   }
   },
   {
    "id": "Snatch",
@@ -6551,7 +7175,11 @@
    ],
    "cueIt": "Presa larga, tira il bilanciere da terra con le gambe, estendi l'anca e scendi a riceverlo a braccia tese sopra la testa in squat; risali.",
    "cueEn": "Wide grip, pull the bar from the floor with your legs, extend your hips and drop to catch it locked out overhead in a squat; stand up.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "snatch",
+    "poses": 2
+   }
   },
   {
    "id": "Power_Snatch",
@@ -6592,7 +7220,11 @@
    ],
    "cueIt": "Come lo strappo, ma ricevi il bilanciere sopra la testa con le gambe appena piegate, sopra il parallelo.",
    "cueEn": "Like the snatch, but catch the bar overhead with only a slight bend in your knees, above parallel.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "snatch",
+    "poses": 2
+   }
   },
   {
    "id": "Hang_Snatch",
@@ -6633,7 +7265,11 @@
    ],
    "cueIt": "Bilanciere alle cosce, busto inclinato: estendi l'anca con forza e ricevilo a braccia tese sopra la testa.",
    "cueEn": "Bar at your thighs, torso leaning forward: extend your hips hard and catch it locked out overhead.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hang-snatch",
+    "poses": 2
+   }
   },
   {
    "id": "Snatch_Balance",
@@ -6833,7 +7469,11 @@
    ],
    "cueIt": "Piedi larghi e presa stretta, stacca il bilanciere e senza fermarti tiralo fino al mento con i gomiti alti; riabbassa controllando.",
    "cueEn": "Wide stance and narrow grip, deadlift the bar and keep going to pull it to your chin with high elbows; lower under control.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-sumo-high-pull",
+    "poses": 2
+   }
   },
   {
    "id": "own_devil_press",
@@ -6873,7 +7513,11 @@
    ],
    "cueIt": "Burpee con le mani sui manubri; risalendo, con un solo movimento d'anca porta i manubri da terra sopra la testa a braccia tese.",
    "cueEn": "A burpee with your hands on the dumbbells; coming up, swing them from the floor to locked arms overhead in one hip-driven move.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-clean-and-press",
+    "poses": 2
+   }
   },
   {
    "id": "own_dumbbell_snatch",
@@ -6957,7 +7601,11 @@
    ],
    "cueIt": "Girata del manubrio alla spalla con una spinta d'anca, poi spingilo sopra la testa a braccio teso, con o senza aiuto delle gambe.",
    "cueEn": "Clean the dumbbell to your shoulder with a hip drive, then get it to a locked arm overhead, with or without leg drive.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-clean-and-press",
+    "poses": 2
+   }
   },
   {
    "id": "own_american_swing",
@@ -6997,7 +7645,11 @@
    ],
    "cueIt": "Kettlebell a due mani, slancia con la spinta dell'anca fino sopra la testa a braccia tese, schiena neutra e glutei contratti.",
    "cueEn": "Kettlebell in both hands, swing it with a hip drive all the way overhead with straight arms, neutral back and squeezed glutes.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kettlebell-swing",
+    "poses": 2
+   }
   },
   {
    "id": "Sled_Push",
@@ -7035,7 +7687,11 @@
    ],
    "cueIt": "Mani sulle maniglie e corpo inclinato, spingi con passi corti e decisi senza fermarti.",
    "cueEn": "Hands on the handles, body leaning in, drive with short firm steps without stopping.",
-   "dose": "METRES"
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "sled-push",
+    "poses": 1
+   }
   },
   {
    "id": "Sled_Drag_-_Harness",
@@ -7103,7 +7759,11 @@
    ],
    "cueIt": "Corda alla slitta, tira la slitta verso di te mano dopo mano tenendo la schiena dritta.",
    "cueEn": "Rope tied to the sled, pull it towards you hand over hand keeping your back straight.",
-   "dose": "METRES"
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "sled-row",
+    "poses": 2
+   }
   },
   {
    "id": "Rowing_Stationary",
@@ -7149,7 +7809,11 @@
    ],
    "cueIt": "Spingi prima con le gambe, poi apri il busto e tira la maniglia all'addome; torna nello stesso ordine al contrario.",
    "cueEn": "Drive with your legs first, then lean back and pull the handle to your stomach; return in reverse order.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "rowing-machine",
+    "poses": 2
+   }
   },
   {
    "id": "Air_Bike",
@@ -7188,7 +7852,11 @@
    ],
    "cueIt": "Pedala e spingi-tira le maniglie insieme a ritmo costante, o a tutta negli intervalli.",
    "cueEn": "Pedal and push-pull the handles together at a steady pace, or all out in the intervals.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "air-bike",
+    "poses": 1
+   }
   },
   {
    "id": "Rope_Jumping",
@@ -7226,7 +7894,11 @@
    ],
    "cueIt": "Saltelli bassi sulle punte con i gomiti vicini al corpo, la corda girata dai polsi.",
    "cueEn": "Small bounces on the balls of your feet, elbows close, turning the rope from your wrists.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "jump-rope",
+    "poses": 1
+   }
   },
   {
    "id": "Bicycling_Stationary",
@@ -7264,7 +7936,11 @@
    ],
    "cueIt": "Sella all'altezza dell'anca, pedala a ritmo costante con le ginocchia in linea con i piedi.",
    "cueEn": "Saddle at hip height, pedal at a steady pace with your knees in line with your feet.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "stationary-bike",
+    "poses": 1
+   }
   },
   {
    "id": "own_wall_ball",
@@ -7390,7 +8066,11 @@
    ],
    "cueIt": "Burpee con il petto a terra, poi un salto in lungo a piedi uniti atterrando morbido.",
    "cueEn": "A chest-to-floor burpee, then a two-footed broad jump with a soft landing.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "burpees",
+    "poses": 1
+   }
   },
   {
    "id": "own_skierg",
@@ -7470,7 +8150,11 @@
    ],
    "cueIt": "Corda alla slitta, tira mano dopo mano con le gambe piegate e il busto fermo, raccogliendo la corda dietro di te.",
    "cueEn": "Rope tied to the sled, pull hand over hand with bent knees and a still torso, gathering the rope behind you.",
-   "dose": "METRES"
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "sled-row",
+    "poses": 2
+   }
   },
   {
    "id": "Backward_Drag",
@@ -7550,7 +8234,11 @@
    ],
    "cueIt": "Un capo per mano, ginocchia piegate e busto fermo: muovi le braccia su e giù veloci creando onde continue.",
    "cueEn": "One end in each hand, knees bent and torso still: move your arms up and down fast to keep the waves going.",
-   "dose": "SECONDS"
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "battle-ropes",
+    "poses": 1
+   }
   },
   {
    "id": "own_double_under",
