@@ -1086,7 +1086,7 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   pointer-events: none;
 }
 /* Il bottone del piano va in fondo alla carta, cosi' i tre bottoni sono allineati anche quando gli
-   elenchi hanno lunghezze diverse; e va a capo, perche' «Comincia con 14 giorni di Premium gratis»
+   elenchi hanno lunghezze diverse; e va a capo, perche' «Comincia con 14 giorni di Pro gratis»
    in una riga sola e' piu' largo della carta. */
 .lp-plan .lp-btn {
   margin-top: auto;

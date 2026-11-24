@@ -2099,6 +2099,14 @@ DELETE FROM persistent_logins;
 
 ## 8. AI budgets and operational limits
 
+> **[2026-11-24] One reading for lab results and medical reports** (DA-FARE §105, points 7 and 8; DECISIONI 2026-11-24 (3)).
+> The ledger rows `photo:labs-scan` and `photo:reports-scan` stop at this deploy: the reading is `photo:paper-scan`
+> (`MedicalPaperReader`), from both pages and from «+ Integra referto», and a reading that gave nothing becomes
+> `unread:paper-scan`. To see how often athletes upload the wrong thing:
+> `SELECT feature, count(*) FROM ai_calls WHERE feature IN ('photo:paper-scan', 'unread:paper-scan') AND created_at > now() - interval '7 days' GROUP BY 1;`
+> - many `unread:` against few `photo:` means the sorting or the photos are the problem, and it is paid for all the same.
+> The log says `Read a medical paper for user <id> from N page(s): M lab value(s), report true|false`. Nothing to set.
+
 > **[2026-11-24] Two plans, and the photos counted per day or per week** (DA-FARE §105, DECISIONI 2026-11-24 (3); Luca, 23/11:
 > «Premium va via»). V250 moves every `PREMIUM` to `PRO`. **Pro** 25 questions and 15 photos a day, 2,50 € a month; **the
 > trial** Pro's numbers with 2,50 € × 14 / 30 = 1,17 € (`PlanCaps.trialEuros`); **Gratuito** 5 questions and **3 photos a

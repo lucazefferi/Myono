@@ -77,7 +77,7 @@ class TheFreeHomeIsWrittenByTheCodeTest {
     }
 
     @Test
-    @DisplayName("Pro, Premium, prova e Senza limiti: il commento si scrive come sempre, dai fatti di oggi")
+    @DisplayName("Pro, prova e Senza limiti: il commento si scrive come sempre, dai fatti di oggi")
     void thePaidHomeIsWrittenByTheCoach() {
         for (PlanInForce plan : TestPlans.FROM_PRO) {
             DashboardCommentService paid = on(plan);

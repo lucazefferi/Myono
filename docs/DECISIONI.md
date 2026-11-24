@@ -1037,7 +1037,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
 - 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
-- 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, e le foto contate al giorno o alla settimana, che ripartono al cambio di piano e non contano se non lette
+- 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51441,7 +51441,7 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
-## 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, e le foto contate al giorno o alla settimana, che ripartono al cambio di piano e non contano se non lette
+## 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
 
 DA-FARE §105, punti 1-6 e 9; deciso da Luca il 23/11 dopo il business plan B2C con un piano solo: *«Premium va via»*, *«Le foto
 rimangono 15 al giorno, le domande del Pro le portiamo a 25 al giorno»*, i tetti di spesa *«per pro è salito a 2.50€ mese, free a
@@ -51474,6 +51474,38 @@ costava all'atleta una delle sue, come una letta.
   smette di contarla come foto, non come costo.
 - **La landing e «I piani»** dicono due piani: il Gratuito con 3 foto a settimana, il Pro a 99 € l'anno o 12,99 € al mese con i
   piani gara e 15 foto, 14 giorni di Pro gratis.
+
+**Lo stesso giorno, i punti 7 e 8: un caricamento solo per referti e analisi, e il motivo vero di un rifiuto.** Luca, 23/11:
+*«ci deve essere una sezione unica per caricare sia referti che analisi. Il modello deve capire: se è un referto scritto lo
+copia, se sono analisi lo mette nelle analisi»*, e *«Il messaggio deve spiegare qual è l'errore»*. **Prima**: due fogli quasi
+uguali e due letture, una per pagina; un referto caricato da «Le tue analisi» costava una foto e rispondeva «Non ho trovato
+valori da leggere. Prova con una foto più nitida», con una foto nitida del foglio sbagliato.
+
+- **Una lettura** (`MedicalPaperReader`, corsia `photo:paper-scan`): il modello dice che cosa c'è nelle foto e trascrive, i
+  valori con le regole delle analisi e il testo con quelle dei referti, che restano dov'erano (`LabVisionService`,
+  `ReportVisionService`: ora solo le istruzioni e la lettura della risposta).
+- **Un foglio** (`fragments/paper-upload`), lo stesso dalle due pagine, e **un giro** (`PaperUpload`): ogni parte va al suo
+  foglio «Controlla», che dice dove andrà prima di salvare («Questi valori vanno in «Le tue analisi»»), e se la pagina di
+  partenza era l'altra lo dice («Era un referto scritto, non una tabella di valori: lo salvo in «Referti»»). Con tutti e due
+  nelle stesse foto si controlla prima la parte della pagina da cui si è caricato, e l'altra subito dopo il salvataggio:
+  aspetta nella sessione, una sola, e si butta se l'atleta lascia il giro.
+- **Il consenso resta di ogni sezione.** Per leggere serve quello della pagina di partenza, come prima; la parte dell'altra
+  sezione si tiene solo se l'atleta ha già dato il consenso di quella sezione, altrimenti non si tiene e la frase dice dove
+  darlo. Un consenso ritirato per i referti non rientra da un caricamento delle analisi.
+- **Il motivo vero**: quando non c'è niente da tenere il modello dice perché in un vocabolario chiuso - che cosa c'è nella
+  foto, o che cosa la rende illeggibile - e la frase la scrive Java (`paper.scan.error.seen.*`, `paper.scan.error.trouble.*`):
+  «Nella foto c'è del cibo, non un referto né delle analisi», «il foglio è quello giusto, ma una parte della pagina è fuori
+  dalla foto». Una parola fuori dall'elenco è la frase generica: un testo libero del modello davanti all'atleta andrebbe
+  controllato. Ogni frase dice anche che la foto non è stata contata, perché è vero (punto 5).
+- **Dalla revisione indipendente del 24/11**: una lettura riuscita di cui non si tiene niente - un referto arrivato a «+ Integra
+  referto», o una parte senza il consenso della sua sezione - restituisce la foto anche lei (`MedicalPaperReader.giveBack`); la
+  parte che aspetta in sessione porta l'id dell'atleta, perché l'accesso copia gli attributi della sessione di prima e un
+  secondo account entrato senza uscire avrebbe aperto il referto dell'altro; e la pagina «App» conta fra le foto mandate anche
+  quelle non lette (`unread:`), o «iniziate» sarebbe sceso senza che niente fosse cambiato.
+- **Non fatto, di proposito**: «+ Integra referto» di una voce delle analisi usa la stessa lettura ma tiene solo i valori (un
+  referto scritto lì risponde di caricarlo da «Referti»); la risposta ha il tetto della scheda alimentare, 6.000 token, e un
+  caricamento con analisi lunghe e un referto lungo insieme può non starci: lo dice («riprova con meno pagine per volta»).
+  Le due sezioni restano due pagine: unirle è un'altra decisione.
 
 **Non fatto, di proposito.** Il `CHECK` dei contatori anonimi della pagina «App» (`feature_uses`) tiene i valori del Premium: nel
 minuto del deploy l'applicazione di prima può ancora scriverli, e un `CHECK` stretto lì sarebbe un errore su una chiamata

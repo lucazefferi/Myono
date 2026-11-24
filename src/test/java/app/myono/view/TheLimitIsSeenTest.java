@@ -188,8 +188,8 @@ class TheLimitIsSeenTest {
                 }
             }
         }
-        assertThat(seen).as("la chat, il pasto, la scheda, il piano alimentare, analisi, referti, l'ingresso, lo screenshot")
-                .isGreaterThanOrEqualTo(9);
+        assertThat(seen).as("la chat, il pasto, la scheda, il piano alimentare, analisi e referti (un foglio solo dal 24/11), "
+                + "l'integrazione di una voce, l'ingresso, lo screenshot").isGreaterThanOrEqualTo(8);
     }
 
     @Test

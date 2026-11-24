@@ -280,8 +280,12 @@ informativo senza vendor lock-in.
 > giorni è del Pro, con il suo tetto in euro in proporzione ai giorni. I tetti: Pro 25 domande e 15 foto al giorno e 2,50 € al
 > mese, Gratuito 5 domande e 3 foto a settimana e 0,30 €. **Le foto non sono più un secchio**: si usano anche tutte di fila,
 > ripartono piene al cambio di piano (il giorno e la settimana contano dalla partenza del piano), e una foto che il modello
-> non ha letto non conta (la sua riga passa da `photo:` a `unread:`, la sua spesa resta). Le note [v4.591] e [v4.595] qui
-> sotto dicono il Premium com'era fino al 24/11.
+> non ha letto non conta (la sua riga passa da `photo:` a `unread:`, la sua spesa resta). **Referti e analisi si caricano
+> dallo stesso foglio**, da «Le tue analisi» e da «Referti»: una lettura sola dice che cosa c'è nelle foto, i valori vanno al
+> foglio «Controlla» delle analisi e il testo a quello dei referti (anche tutti e due, uno dopo l'altro), e un rifiuto dice il
+> motivo vero - che cosa c'è nella foto, o perché non si legge. *Fino alla v4.604 erano due caricamenti e due letture, e un
+> referto caricato fra le analisi non arrivava da nessuna parte.* Le note [v4.591] e [v4.595] qui sotto dicono il Premium
+> com'era fino al 24/11.
 
 > **[v4.591] (2026-11-22)** **Il piano dell'account e la prova di Premium** (V245, DECISIONI 2026-11-22 (10), lotto 3 di
 > DA-FARE §97). `users.plan` è `FREE`, `PRO` o `PREMIUM` (era `FREE`/`PAID` da V73: `PAID` è diventato `PRO`), e lo

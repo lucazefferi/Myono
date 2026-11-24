@@ -36,7 +36,7 @@ import app.myono.repository.LabRepository;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.LabService;
-import app.myono.service.LabVisionService;
+import app.myono.service.MedicalPaperReader;
 
 /**
  * «Le tue analisi» (25/10): le tre pagine - le voci, una voce, un esame - si rendono intere con i messaggi veri, i fogli si
@@ -71,7 +71,7 @@ class TheLabPagesRenderTest {
             model.setVariable("overview", overview(false));
             model.setVariable("labScanAvailable", true);
             model.setVariable("labToday", "2026-10-25");
-            model.setVariable("labMaxPages", LabVisionService.MAX_PAGES);
+            model.setVariable("labMaxPages", MedicalPaperReader.MAX_PAGES);
             model.setVariable("openSheet", open);
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
             extra.accept(model);
@@ -100,6 +100,38 @@ class TheLabPagesRenderTest {
     void theConsentIsAskedOnce() {
         String html = page(null, model -> model.setVariable("overview", overview(true)));
         assertThat(html).doesNotContain("name=\"consenso\"");
+    }
+
+    /**
+     * Il caricamento è uno per analisi e referti (24/11, DA-FARE §105 punto 7): il foglio dice dove vanno i valori prima
+     * di salvarli, e che cosa è successo all'altra parte delle stesse foto.
+     */
+    @Test
+    @DisplayName("il foglio dei valori letti dice dove vanno, se arrivano da «Referti», e se c'è anche un referto da controllare dopo")
+    void theCheckSheetSaysWhereTheValuesGo() {
+        var read = new LabService.Sheet("Analisi del 21/10/2026", "2026-10-21", "", List.of(
+                new LabService.Row("ferritin", "Ferritina", "Ferritina", "28", "ng/mL", "30", "400", false)), 1, null);
+        String plain = page("controlla", model -> model.setVariable("labSheet", read));
+        assertThat(plain).contains("Questi valori vanno in «Le tue analisi».")
+                .doesNotContain("Erano valori di analisi").doesNotContain("c&#39;è anche un referto scritto");
+
+        String moved = page("controlla", model -> {
+            model.setVariable("labSheet", read);
+            model.setVariable("paperMoved", true);
+            model.setVariable("paperAlso", true);
+        });
+        assertThat(moved).contains("Erano valori di analisi, non un referto scritto: li salvo in «Le tue analisi».")
+                .contains("Nelle foto c&#39;è anche un referto scritto: lo controlli subito dopo aver salvato questi valori.");
+
+        String second = page("controlla", model -> {
+            model.setVariable("labSheet", read);
+            model.setVariable("paperSecond", true);
+        });
+        assertThat(second).contains("Il referto è salvato. Ora i valori di analisi delle stesse foto.");
+
+        var byHand = new LabService.Sheet("", "", "", List.of(), 0, null);
+        assertThat(page("controlla", model -> model.setVariable("labSheet", byHand)))
+                .as("scritto a mano non viene da una lettura: niente da dire").doesNotContain("Questi valori vanno in");
     }
 
     @Test
@@ -272,7 +304,7 @@ class TheLabPagesRenderTest {
             model.setVariable("report", autumn());
             model.setVariable("openSheet", "integra");
             model.setVariable("labScanAvailable", true);
-            model.setVariable("labMaxPages", LabVisionService.MAX_PAGES);
+            model.setVariable("labMaxPages", MedicalPaperReader.MAX_PAGES);
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
         assertThat(html).contains("href=\"/analisi/referto/" + REPORT + "?integra=true#integra\"")
@@ -370,9 +402,8 @@ class TheLabPagesRenderTest {
         CurrentAthlete now = mock(CurrentAthlete.class);
         when(now.now()).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), LocalDate.of(2026, 10, 25),
                 java.time.LocalTime.of(10, 0)));
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new LabController(labs, mock(LabVisionService.class),
-                mock(PhotoUploadLimit.class), mock(PhotoIntake.class), current, now,
-                mock(org.springframework.context.MessageSource.class))).build();
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new LabController(labs, mock(MedicalPaperReader.class),
+                mock(PaperUpload.class), mock(PhotoUploadLimit.class), mock(PhotoIntake.class), current, now)).build();
         when(labs.save(any(), any(), any(), any(), any(), any(), any())).thenReturn(new LabService.Saved(REPORT, null));
 
         mvc.perform(post("/analisi").param("reportName", "Check-up, autunno").param("takenOn", "2026-10-21")

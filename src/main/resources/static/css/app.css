@@ -2006,7 +2006,7 @@ input[type="file"] {
 .admin-periods .programme-pill { text-decoration: none; color: inherit; }
 .admin-periods .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
 /* Il piano a destra delle righe di «Utenti» (22/11, la cattura approvata): una colonna larga uguale su ogni riga, e le due
-   parole di «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
+   parole di «Senza limiti» e «Prova Pro» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
    i punti della riga piccola, che a 360 finiva nei puntini. */
 .admin-users .record-tile.body-row .record-state { width: 72px; min-width: 72px; white-space: normal; }
 /* L'email di ogni riga (22/11, Luca: «nel pannello admin devi mettere anche l'email»): la riga piccola, tagliata con i

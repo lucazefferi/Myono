@@ -33,6 +33,28 @@ class LandingPageTest {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 
+    /**
+     * Due piani dal 24/11 (Luca, 23/11: «Premium va via»; DA-FARE §105): il Gratuito e il Pro, in una griglia a due. Il
+     * giorno della modifica avevo cambiato la griglia di un'altra sezione a tre carte, e i piani erano rimasti in tre colonne
+     * con la terza vuota: visto solo sulla pagina. Qui si guarda la sezione dei piani, non la pagina intera.
+     */
+    @Test
+    @DisplayName("la sezione dei piani ha due carte, Gratuito e Pro, nella griglia a due, e non nomina il Premium")
+    void thePlansAreTwo() throws IOException {
+        String page = read(PAGE).replaceAll("(?s)<!--.*?-->", "");
+        int from = page.indexOf("id=\"piani\"");
+        String plans = page.substring(from, page.indexOf("</section>", from));
+
+        assertThat(plans.split("<article class=\"lp-plan\\b", -1)).as("due carte").hasSize(3);
+        assertThat(plans).contains("class=\"lp-cards lp-cards--2\"").doesNotContain("lp-cards--3")
+                .contains("landing.plans.free.name").contains("landing.plans.pro.name")
+                .doesNotContainIgnoringCase("premium");
+        for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {
+            assertThat(read(Path.of("src/main/resources", bundle)).lines().filter(line -> line.startsWith("landing.")))
+                    .as(bundle).noneMatch(line -> line.toLowerCase(java.util.Locale.ROOT).contains("premium"));
+        }
+    }
+
     /** Without this the page is a 302 to the sign-in form and nobody ever reads a word of it. */
     @Test
     @DisplayName("\"/\" is public")

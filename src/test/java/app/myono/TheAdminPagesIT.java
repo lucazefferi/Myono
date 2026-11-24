@@ -120,8 +120,9 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                 .as("la riga dell'altro admin non apre il foglio").doesNotContain("piano=" + other);
         String sheet = mvc.perform(get("/admin/utenti").param("piano", athlete.toString()).with(user(admin)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(sheet).contains("id=\"piano\"", "/admin/utenti/" + athlete + "/piano", "value=\"PREMIUM\"", "/js/app-")
-                .as("«Senza limiti» è solo per sé").doesNotContain("value=\"UNLIMITED\"");
+        assertThat(sheet).contains("id=\"piano\"", "/admin/utenti/" + athlete + "/piano", "value=\"PRO\"", "/js/app-")
+                .as("«Senza limiti» è solo per sé").doesNotContain("value=\"UNLIMITED\"")
+                .as("il Premium non c'è più (24/11)").doesNotContain("value=\"PREMIUM\"");
         String mine = mvc.perform(get("/admin/utenti").param("piano", me.toString()).with(user(admin)))
                 .andReturn().getResponse().getContentAsString();
         assertThat(mine).contains("value=\"UNLIMITED\"");

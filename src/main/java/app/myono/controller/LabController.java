@@ -11,7 +11,6 @@ import java.util.UUID;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,7 +27,7 @@ import app.myono.dto.LabTrendView;
 import app.myono.exception.NotFoundException;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.LabService;
-import app.myono.service.LabVisionService;
+import app.myono.service.MedicalPaperReader;
 
 /**
  * «Le tue analisi» (25/10): le voci - ogni referto con il nome che l'atleta gli ha dato e la data -, la pagina di una
@@ -55,16 +54,16 @@ import app.myono.service.LabVisionService;
 public class LabController {
 
     private final LabService labs;
-    private final LabVisionService reader;
+    private final MedicalPaperReader reader;
+    private final PaperUpload paper;
     private final PhotoUploadLimit photoLimit;
     private final PhotoIntake intake;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
-    private final MessageSource messages;
 
-    public LabController(LabService labs, LabVisionService reader, PhotoUploadLimit photoLimit, PhotoIntake intake,
-            CurrentUserProvider currentUser, CurrentAthlete athlete, MessageSource messages) {
-        this.messages = messages;
+    public LabController(LabService labs, MedicalPaperReader reader, PaperUpload paper, PhotoUploadLimit photoLimit,
+            PhotoIntake intake, CurrentUserProvider currentUser, CurrentAthlete athlete) {
+        this.paper = paper;
         this.labs = labs;
         this.reader = reader;
         this.photoLimit = photoLimit;
@@ -74,13 +73,17 @@ public class LabController {
     }
 
     @GetMapping("/analisi")
-    public String page(@RequestParam Map<String, String> asked, Model model) {
+    public String page(@RequestParam Map<String, String> asked, Model model, jakarta.servlet.http.HttpSession session) {
         UUID userId = currentUser.get().id();
+        // Tornato qui senza un foglio da controllare: la parte di un caricamento che aspettava non salta fuori dopo.
+        if (model.getAttribute("labSheet") == null) {
+            paper.forget(session);
+        }
         LabService.Overview overview = labs.overview(userId);
         model.addAttribute("overview", overview);
         model.addAttribute("labScanAvailable", reader.isAvailable());
         model.addAttribute("labToday", athlete.now().today().toString());
-        model.addAttribute("labMaxPages", LabVisionService.MAX_PAGES);
+        model.addAttribute("labMaxPages", MedicalPaperReader.MAX_PAGES);
         model.addAttribute("openSheet", sheetToOpen(model, asked));
         return "labs/index";
     }
@@ -112,7 +115,7 @@ public class LabController {
                 : labs.report(currentUser.get().id(), reportId)).orElseThrow(() -> new NotFoundException("referto"));
         model.addAttribute("report", report);
         model.addAttribute("labScanAvailable", reader.isAvailable());
-        model.addAttribute("labMaxPages", LabVisionService.MAX_PAGES);
+        model.addAttribute("labMaxPages", MedicalPaperReader.MAX_PAGES);
         // Un foglio arrivato dal flash è di questa voce solo se lo dice: uno di un'altra pagina non si apre qui.
         Object sheet = model.getAttribute("labSheet");
         if (sheet instanceof LabService.Sheet carried && !reportId.equals(carried.reportId())) {
@@ -163,15 +166,20 @@ public class LabController {
             view = refusedMore("photo.error.tooMany", back, redirect);
         } else {
             PhotoIntake.Taken taken = intake.from(photos);
-            LabVisionService.Read read = taken.refused() ? null : reader.read(userId, taken.images());
+            MedicalPaperReader.Read read = taken.refused() ? null : reader.read(userId, taken.images());
             if (taken.refused()) {
                 view = refusedMore(taken.errorKey(), back, redirect);
             } else if (read.errorKey() != null) {
                 view = refusedMore(read.errorKey(), back, redirect);
+            } else if (read.labs() == null) {
+                // La lettura è una per analisi e referti (24/11): qui si aggiungono valori a una voce, e un referto
+                // scritto non ne ha. Lo si dice, con dove caricarlo.
+                reader.giveBack(read);
+                view = refusedMore("paper.scan.error.notLabs", back, redirect);
             } else {
                 redirect.addFlashAttribute("labSheet",
-                        LabService.Sheet.adding(read.draft(), reportId, LocaleContextHolder.getLocale()));
-                redirect.addFlashAttribute("labLeftOut", read.draft().leftOut());
+                        LabService.Sheet.adding(read.labs(), reportId, LocaleContextHolder.getLocale()));
+                redirect.addFlashAttribute("labLeftOut", read.labs().leftOut());
                 view = "redirect:" + back + "?controlla#controlla";
             }
         }
@@ -289,45 +297,17 @@ public class LabController {
     }
 
     /**
-     * Legge le foto di un referto, e manda quello che ha letto al foglio «Controlla i valori». Il consenso prima della
-     * lettura: la foto va al fornitore del modello, e alla prima volta lo dice la casella del foglio
-     * ({@code consenso}), che il server scrive con il suo momento.
+     * Legge le foto caricate da qui - analisi, un referto scritto, o tutti e due: il giro è uno per le due pagine
+     * ({@link PaperUpload}, 24/11) - e manda ogni parte al suo foglio «Controlla». Il consenso prima della lettura: la
+     * foto va al fornitore del modello, e alla prima volta lo dice la casella del foglio ({@code consenso}), che il
+     * server scrive con il suo momento.
      */
     @PostMapping("/analisi/leggi")
     public String read(@RequestParam(value = "photo", required = false) List<MultipartFile> photos,
             @RequestParam(value = "consenso", required = false) String consent,
             RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
-        return HtmxRedirect.answer(readAndHandOver(photos, "true".equals(consent), redirect), redirect, request,
-                response);
-    }
-
-    private String readAndHandOver(List<MultipartFile> photos, boolean ticked, RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-        if (!labs.consentToRead(userId, ticked, Instant.now())) {
-            return refusedScan("labs.consent.needed", redirect);
-        }
-        if (photoLimit.blocks(userId, photos)) {
-            return refusedScan("photo.error.tooMany", redirect);
-        }
-        PhotoIntake.Taken taken = intake.from(photos);
-        if (taken.refused()) {
-            return refusedScan(taken.errorKey(), redirect);
-        }
-        LabVisionService.Read read = reader.read(userId, taken.images());
-        if (read.errorKey() != null) {
-            return refusedScan(read.errorKey(), redirect);
-        }
-        // Il nome proposto porta la data letta; senza, un nome senza data, e la data la sceglie l'atleta.
-        LocalDate day = read.draft().takenOn();
-        String proposed = day == null
-                ? messages.getMessage("labs.report.defaultNameUndated", null, LocaleContextHolder.getLocale())
-                : messages.getMessage("labs.report.defaultName",
-                        new Object[] {day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))},
-                        LocaleContextHolder.getLocale());
-        redirect.addFlashAttribute("labSheet",
-                LabService.Sheet.of(read.draft(), proposed, LocaleContextHolder.getLocale()));
-        redirect.addFlashAttribute("labLeftOut", read.draft().leftOut());
-        return "redirect:/analisi?controlla#controlla";
+        return HtmxRedirect.answer(paper.handOver(PaperUpload.From.LABS, currentUser.get().id(), photos,
+                "true".equals(consent), redirect, request.getSession()), redirect, request, response);
     }
 
     /**
@@ -335,7 +315,8 @@ public class LabController {
      * solo («14,2») Spring lo spezzerebbe sulla virgola, se letto come {@code List<String>}.
      */
     @PostMapping("/analisi")
-    public String save(@RequestParam MultiValueMap<String, String> form, RedirectAttributes redirect) {
+    public String save(@RequestParam MultiValueMap<String, String> form, RedirectAttributes redirect,
+            jakarta.servlet.http.HttpSession session) {
         List<LabService.Row> rows = rowsOf(form);
         String name = form.getFirst("reportName");
         String takenOn = form.getFirst("takenOn");
@@ -347,6 +328,11 @@ public class LabController {
             redirect.addFlashAttribute("labSheet", new LabService.Sheet(name == null ? "" : name,
                     takenOn == null ? "" : takenOn, lab == null ? "" : lab, rows, readCount(form), null));
             return "redirect:/analisi?controlla#controlla";
+        }
+        // Nelle stesse foto c'era anche un referto scritto: adesso il suo foglio (PaperUpload, 24/11).
+        String next = paper.next(PaperUpload.From.LABS, currentUser.get().id(), redirect, session);
+        if (next != null) {
+            return next;
         }
         // Si arriva sulla voce appena nata: è lì che si vede quello che è stato salvato.
         redirect.addFlashAttribute("labSaved", rows.stream().filter(row -> !row.dropped() && !row.untouched()).count());
@@ -434,9 +420,4 @@ public class LabController {
         }
     }
 
-    /** Una lettura che non è andata torna nel suo foglio, aperto, con la frase dentro: le foto vanno scelte di nuovo. */
-    private static String refusedScan(String errorKey, RedirectAttributes redirect) {
-        redirect.addFlashAttribute("labScanError", errorKey);
-        return "redirect:/analisi?carica#carica";
-    }
 }

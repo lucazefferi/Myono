@@ -18,8 +18,8 @@ import java.time.LocalDate;
  *
  * @param reason      che cosa si è fermato: il nome di {@code MonthlySpend.Stop}, o {@link #AI_FOR_NOW} (il tetto in token
  *                    del giorno)
- * @param period      quando torna: {@code DAY}, {@code WEEK}, {@code MONTH}, o null per un secchio che si riempie da solo
- * @param backOn      il giorno in cui torna, o null per un secchio
+ * @param period      quando torna: {@code DAY}, {@code WEEK}, {@code MONTH}, o null per il tetto in token, che si riempie da solo
+ * @param backOn      il giorno in cui torna, o null per il tetto in token
  * @param offersPlans se sotto la frase va «Vedi i piani»: non al Pro, che dal 24/11 non ha un piano sopra (regola 8, che
  *                    lo diceva del Premium: «vede solo quando torna»)
  */

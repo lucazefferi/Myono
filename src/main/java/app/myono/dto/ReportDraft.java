@@ -11,7 +11,9 @@ import app.myono.model.BodyArea;
  * @param area  la zona scelta dal modello nell'elenco chiuso, o nulla
  */
 public record ReportDraft(String name, MedicalReport.Kind kind, BodyArea area, BodyArea.Side side, LocalDate takenOn,
-        LocalDate reportedOn, String center, String body, java.util.UUID injuryId) {
+        LocalDate reportedOn, String center, String body, java.util.UUID injuryId) implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** Una bozza senza collegamento a un infortunio (V239): la lettura di una foto non ne sceglie uno. */
     public ReportDraft(String name, MedicalReport.Kind kind, BodyArea area, BodyArea.Side side, LocalDate takenOn,

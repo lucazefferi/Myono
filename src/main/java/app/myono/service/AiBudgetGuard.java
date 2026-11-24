@@ -61,7 +61,8 @@ import app.myono.util.RateLimiter;
  * <p><b>E dal 22/11 i tetti del piano</b> (lotto 4 di DA-FARE §97, DECISIONI 2026-11-21 (8)): ogni numero per atleta
  * qui sopra è quello del piano in vigore ({@link PlanCaps}, chiesto ad {@link AthletePlans}), e sopra le corsie c'è il
  * mese del piano ({@link MonthlySpend}): un tetto di spesa in euro diviso per settimane e per giorni, e per il Gratuito
- * 5 domande a settimana e 3 foto al mese. Il fusibile di tutta l'applicazione resta in token (decisione di Luca, 2026-11-22
+ * 5 domande e 3 foto a settimana (le foto al mese fino al 24/11), e per il Pro le foto del giorno, che dal 24/11 non sono un
+ * secchio. Il fusibile di tutta l'applicazione resta in token (decisione di Luca, 2026-11-22
  * (6)).
  *
  * <p>The chat used to be the only caller, so the daily cap was counted from stored chat messages —
@@ -229,8 +230,8 @@ public class AiBudgetGuard {
      * sent photographs cost several times somebody who only asked questions, with both of them
      * inside the same limit and neither of them visibly doing anything unusual.
      *
-     * <p>Its own ceiling, {@code app.ai.<piano>.daily-photo-cap} (the Gratuito: {@code monthly-photo-cap}), deliberately
-     * small. Everything else still applies: the per-minute limiter, because sending a photograph <em>is</em> somebody pressing a
+     * <p>Its own ceiling, {@code app.ai.pro.daily-photo-cap} (the Gratuito: {@code app.ai.free.weekly-photo-cap}); since
+     * 24/11 not a bucket but a count of the plan's day or week ({@link MonthlySpend}), fifteen a day on Pro. Everything else still applies: the per-minute limiter, because sending a photograph <em>is</em> somebody pressing a
      * button, unlike a page filling five panels; the platform ceiling; and a row in the ledger.
      */
     public static final String PHOTO_PREFIX = "photo:";
@@ -389,7 +390,8 @@ public class AiBudgetGuard {
      * chiamano il client senza strumenti ({@code CoachClient.withoutTools}), un completamento per riga.
      */
     static boolean toolTurn(String feature) {
-        return CHAT_FEATURE.equals(feature) || (PHOTO_PREFIX + CHAT_FEATURE).equals(feature);
+        return CHAT_FEATURE.equals(feature) || (PHOTO_PREFIX + CHAT_FEATURE).equals(feature)
+                || (UNREAD_PREFIX + CHAT_FEATURE).equals(feature);
     }
 
     /** La stima di un completamento solo della corsia. */
@@ -544,11 +546,11 @@ public class AiBudgetGuard {
     }
 
     /**
-     * Il percorso di ogni corsia che si prenota: il secchio della corsia, poi il mese del piano, poi i token dell'atleta,
-     * poi la piattaforma.
+     * Il percorso di ogni corsia che si prenota: il secchio della corsia (le foto no, dal 24/11: {@link #NOT_A_BUCKET}),
+     * poi il mese del piano, poi i token dell'atleta, poi la piattaforma.
      *
      * <p>Il mese del piano (22/11, lotto 4, {@link #planMonth}) sta prima del tetto in token: la spesa in euro del giorno,
-     * della settimana e del mese, e per il Gratuito le domande della settimana e le foto del mese. Un numero al giorno a
+     * della settimana e del mese, e per il Gratuito le domande e le foto della settimana, per il Pro le foto del giorno. Un numero al giorno a
      * zero non chiama il secchio ({@link PlanCaps}): il Gratuito non ha domande né foto al giorno, e un secchio da zero
      * sarebbe un secchio da uno.
      *
@@ -576,9 +578,9 @@ public class AiBudgetGuard {
         if (plan.plan() != PlanInForce.UNLIMITED) {
             long daily = perDay.applyAsLong(caps);
             if (daily > 0 && !roomIn(daily, moments, prefix)) {
-                if (prefix == null || PHOTO_PREFIX.equals(prefix)) {
-                    securityLog.info("AI {} bucket empty userId={}", prefix == null ? "question" : "photo", userId);
-                    limitTouched(userId, prefix == null ? UsedFeature.Limit.QUESTIONS : UsedFeature.Limit.PHOTOS);
+                if (prefix == null) {
+                    securityLog.info("AI question bucket empty userId={}", userId);
+                    limitTouched(userId, UsedFeature.Limit.QUESTIONS);
                 }
                 return laneFull(reason, full);
             }
@@ -593,7 +595,7 @@ public class AiBudgetGuard {
 
     /**
      * Il mese del piano, per una corsia (22/11, lotto 4): le domande della settimana del Gratuito per i messaggi in chat,
-     * le foto del mese per le foto, e per ogni corsia la spesa del giorno, della settimana e del mese. Un rifiuto passa da
+     * le foto del giorno o della settimana per le foto (dal 24/11), e per ogni corsia la spesa del giorno, della settimana e del mese. Un rifiuto passa da
      * {@link #laneFull} con il nome di quello che si è fermato ({@code spend_day_reached}, {@code questions_week_reached}…),
      * e il motivo dice quando torna ({@link Refusal#of}). Nessuna lettura per un piano senza niente da contare nel mese.
      *
@@ -603,7 +605,7 @@ public class AiBudgetGuard {
      * fermano solo alla spesa in euro del piano, e ai loro contatori.
      *
      * <p>Ogni rifiuto conta un limite toccato per la pagina «App» ({@link #limitTouched}), con il piano in vigore: le
-     * domande della settimana come domande, le foto del mese come foto, la spesa del giorno, della settimana o del mese
+     * domande della settimana come domande, le foto del giorno o della settimana come foto, la spesa del giorno, della settimana o del mese
      * come spesa.
      *
      * @param prefix      la corsia, o null per le domande

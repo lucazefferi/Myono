@@ -29,8 +29,7 @@ euro del piano (22/11, sotto).
 | Pasto scritto | Alimentazione, home | `meal-estimate` | domande, come la chat; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 1000` (con gli alimenti uno per uno, al più `MealEstimate.MAX_ITEMS = 15`) |
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto, come in chat | 10 | come sopra |
 | Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto, come in chat | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
-| Referto delle analisi fotografato (fino a `LabVisionService.MAX_PAGES = 6` foto) | Corpo e nutrizione → Analisi | `photo:labs-scan` | foto, come in chat | 10 | `LabVisionService.MAX_REPLY_TOKENS = 5000` |
-| Referto medico fotografato o in screenshot (20/11, `ReportVisionService`): il testo clinico, senza nome, codice fiscale e data di nascita | Corpo e nutrizione → Referti | `photo:reports-scan` | foto, come in chat | 10 | `ReportVisionService.MAX_REPLY_TOKENS = 5000` |
+| Analisi o referto medico fotografati o in screenshot, anche insieme (fino a `MedicalPaperReader.MAX_PAGES = 6` foto): **una lettura sola dal 24/11**, che dice che cosa sono e manda i valori ad Analisi e il testo clinico a Referti (senza nome, codice fiscale e data di nascita); fino ad allora due letture, `photo:labs-scan` e `photo:reports-scan` | Corpo e nutrizione → Analisi, Referti, e «+ Integra referto» di una voce | `photo:paper-scan` | foto, come in chat; una lettura che non dà niente non conta | 10 | `MedicalPaperReader.MAX_REPLY_TOKENS = 6000` |
 | Spiegazione di un referto in parole semplici (20/11, `MedicalReportService.explain`): una chiamata a ogni «Spiegamelo» premuto, scritta sul referto | Referti → pagina del referto | `report-explain` | domande, come la chat | 10 | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Scheda di palestra fotografata | Allenamenti → nuova scheda | `photo:gym-scan` | foto, come in chat | 10 | `ScheduleVisionService.MAX_REPLY_TOKENS = 2500` |
 | Seduta a blocchi fotografata | Allenamenti → nuova seduta | `photo:blocks-scan` | foto, come in chat | 10 | come sopra |
@@ -128,7 +127,9 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   (`plan_since`), come la spesa, quindi le foto usate da Gratuito non tolgono niente al Pro appena assegnato. **Una foto che il
   modello non ha letto non conta**: la sua riga passa dalla corsia `photo:` alla `unread:` (`AiBudgetGuard.photoUnread`,
   chiamata dalla superficie che ha prenotato la foto quando la lettura non dà niente), e la foto torna disponibile; i suoi
-  token restano nella spesa in euro, nel tetto in token e nel fusibile. Si smette di contarla come foto, non come costo. Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
+  token restano nella spesa in euro, nel tetto in token e nel fusibile. Si smette di contarla come foto, non come costo. Vale
+  anche per una lettura riuscita di cui non si tiene niente (un referto a «+ Integra referto», una parte senza il consenso
+  della sua sezione: `MedicalPaperReader.giveBack`). Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
   settimana del coach.
 - **«Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
   corsia dell'atleta - domande, commenti, riletture, note dai moduli, token; le foto no, dal 24/11 (sopra) - tiene di fila i

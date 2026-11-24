@@ -126,7 +126,7 @@ public class AppUsageRepository {
                     SELECT 'CARD_CREATED', user_id FROM training_plans WHERE created_at >= ?
                     UNION ALL
                     SELECT 'CARD_PHOTO', user_id FROM ai_calls
-                     WHERE feature IN ('photo:gym-scan', 'photo:blocks-scan') AND created_at >= ?
+                     WHERE feature IN ('photo:gym-scan', 'photo:blocks-scan', 'unread:gym-scan', 'unread:blocks-scan') AND created_at >= ?
                     UNION ALL
                     SELECT 'LAB_OR_REPORT', user_id FROM lab_reports WHERE created_at >= ?
                     UNION ALL
@@ -156,8 +156,8 @@ public class AppUsageRepository {
                 SELECT (SELECT count(*) FROM workout_sessions WHERE started_at >= ?) AS started,
                        (SELECT count(*) FROM workout_sessions WHERE started_at >= ? AND finished_at IS NOT NULL) AS closed,
                        (SELECT count(*) FROM ai_calls
-                         WHERE feature IN ('photo:gym-scan', 'photo:blocks-scan') AND created_at >= ?) AS card_photos,
-                       (SELECT count(*) FROM ai_calls WHERE feature = 'photo:meal-estimate' AND created_at >= ?) AS meal_photos,
+                         WHERE feature IN ('photo:gym-scan', 'photo:blocks-scan', 'unread:gym-scan', 'unread:blocks-scan') AND created_at >= ?) AS card_photos,
+                       (SELECT count(*) FROM ai_calls WHERE feature IN ('photo:meal-estimate', 'unread:meal-estimate') AND created_at >= ?) AS meal_photos,
                        (SELECT count(*) FROM nutrition_entries WHERE source = 'PHOTO' AND created_at >= ?) AS meals_saved,
                        (SELECT count(*) FROM macro_cycles WHERE created_at >= ?) AS plans_saved
                 """, (rs, n) -> new StartedAndFinished(rs.getLong("started"), rs.getLong("closed"),

@@ -4792,13 +4792,14 @@ tabella (categoria Open; la Pro non c'è, e «leggero» e «pesante» restano pa
 fanno i lotti 2-4:* per CrossFit e OCR resta la riga generica, e sedici dei diciotto allenamenti di Hyrox
 restano dove l'atleta non li vede.
 
-## 105. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, in corso (24/11)*
+## 105. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, fatto il 24/11 tranne il fusibile*
 
 **Fatti il 24/11** (DECISIONI 2026-11-24 (3), ramo `catalogo-allenamenti`): i punti 1-6 e 9 - via il Premium (V250), i tetti
 nuovi, la prova del Pro con 1,17 €, le foto contate al giorno o alla settimana che ripartono al cambio di piano, le foto non lette
-che non contano (in ogni lettura di foto), la landing e «I piani» con due piani. **Restano**: il punto 7 (un caricamento per
-referti e analisi), l'8 (i messaggi che dicono il motivo vero) e il 10 (il fusibile, da rileggere quando gli abbonati crescono:
-oggi i conti sono in `OPERAZIONI.md` §8).
+che non contano (in ogni lettura di foto), la landing e «I piani» con due piani. Lo stesso giorno anche il 7 (un caricamento e una lettura per referti e analisi,
+`MedicalPaperReader` e `PaperUpload`) e l'8 (il rifiuto dice che cosa c'è nella foto o perché non si legge). **Resta** il 10: il
+fusibile, da rileggere quando gli abbonati crescono (oggi i conti sono in `OPERAZIONI.md` §8). E «con la carta» per la prova,
+che aspetta i pagamenti.
 
 *Era il §104 sul ramo in cui è stata scritta; il numero l'ha preso il catalogo degli allenamenti, arrivato prima su questo
 ramo, e Luca il 24/11: «104 coi tetti rinominalo con un altro numero e fallo ora assieme al resto dei lotti del 104 sulle
@@ -4923,7 +4924,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
 | **§104** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatto il lotto 1 (24/11): il file, diciotto allenamenti di Hyrox in tre versioni, i due modelli di «Nuovo circuito» dal catalogo, la pagina per Davide. Restano il CrossFit (un blocco che nomina un esercizio), l'OCR, e il piano che sceglie dal catalogo | Davide: i chili di gara (Open), e di quanto sono «leggero» e «pesante» | lotto 1 fatto e approvato (24/11), 2-4 in lista |
-| **§105** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11); fatti i punti 1-6 e 9 (24/11), restano 7, 8 e 10 |
+| **§105** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11); fatti i punti 1-9 (24/11), resta il 10 (il fusibile) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
