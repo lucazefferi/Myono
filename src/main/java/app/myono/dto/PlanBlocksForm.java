@@ -117,6 +117,26 @@ public class PlanBlocksForm {
             return row;
         }
 
+        /**
+         * La chiave del nome di {@code row} sulla carta della creazione: la regola di {@link BlockFields#titleKey}, quella
+         * del tracker e di «Riordina», letta da quello che c'è scritto nel modulo. {@code row} nullo è lo stampo che lo
+         * script clona: un lavoro vuoto. Un tipo o una stazione che non si leggono valgono «lavoro» e «nessuna»: è un
+         * titolo, e il rifiuto lo dà il salvataggio.
+         */
+        public static String titleKeyOf(BlockRow row, app.myono.model.SportType sport) {
+            app.myono.model.TrainingPlanBlock.Kind kind = app.myono.model.TrainingPlanBlock.Kind.WORK;
+            app.myono.model.HyroxStation station = null;
+            if (row != null) {
+                for (app.myono.model.TrainingPlanBlock.Kind one : app.myono.model.TrainingPlanBlock.Kind.values()) {
+                    kind = one.name().equals(row.kind) ? one : kind;
+                }
+                for (app.myono.model.HyroxStation one : app.myono.model.HyroxStation.values()) {
+                    station = one.name().equals(row.station) ? one : station;
+                }
+            }
+            return BlockFields.titleKey(kind, row == null ? 1 : row.sets.size(), station, sport);
+        }
+
         public UUID getId() {
             return id;
         }
@@ -170,11 +190,6 @@ public class PlanBlocksForm {
 
         public void setStation(String station) {
             this.station = station;
-        }
-
-        /** Le serie con qualcosa di scritto, per il «da scrivere» del sommario della creazione. */
-        public long filled() {
-            return sets.stream().filter(set -> set != null && !set.isEmpty()).count();
         }
 
         /** Se le serie dicono tutte la stessa misura e lo stesso passo: il sommario dice «6 × 1000 m» e non «6 serie». */
@@ -239,12 +254,6 @@ public class PlanBlocksForm {
 
         public void setRecoveryMode(String recoveryMode) {
             this.recoveryMode = recoveryMode;
-        }
-
-        /** Una riga senza niente scritto: il modo da solo non conta, senza un recupero non dice niente. */
-        public boolean isEmpty() {
-            return (amount == null || amount.isBlank()) && (target == null || target.isBlank())
-                    && (recovery == null || recovery.isBlank());
         }
     }
 }

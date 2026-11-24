@@ -19644,7 +19644,8 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 
 .plan-blocks-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 /* La carta di un blocco di una scheda salvata (09/10), come la carta di un esercizio (.plan-read-item): il numero, il tipo
-   al posto del nome - un <select> che si legge come il titolo della carta - e le frecce e la X nella stessa riga, non
+   al posto del nome - un <select> che si legge come il titolo della carta; per Hyrox dal 24/11 e' la tendina della
+   stazione, con la stessa classe - e le frecce e la X nella stessa riga, non
    sopra (la X della palestra sta sopra alla riga, da cui i 50 punti a destra che qui non servono). */
 .plan-block-item .plan-read-top { padding-right: 0; }
 .plan-block-commands { display: flex; flex: none; gap: 4px; }
@@ -19663,9 +19664,37 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 20px;
   font-weight: 500;
 }
+/* Il titolo si legge intero (24/11): una tendina non va a capo, e a 360 punti «Burpee broad jump» si leggeva «Burpee bro»
+   («Riscaldamento» si tagliava gia'). Con lo script il nome lo scrive una riga di testo che va a capo (data-block-title,
+   tenuta al valore della tendina da app.js) e la tendina le sta sopra, invisibile, a prendere il tocco; il fuoco da
+   tastiera si vede sul testo. Senza script la riga non c'e' e resta la tendina, come prima. */
+.plan-block-title-text {
+  display: none;
+  padding: 0 8px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+@media (scripting: enabled) {
+  .plan-line-name.plan-block-title { position: relative; display: flex; align-items: center; min-height: 40px; }
+  .plan-block-title .plan-block-title-text { display: block; }
+  .plan-line-name.plan-block-title select.plan-block-kind-name {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+  .plan-block-title select.plan-block-kind-name:focus-visible + .plan-block-title-text {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+}
 /* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», quelle del recupero, la griglia delle
    serie della palestra - il numero, due scatole e la X nella colonna da 44, e sotto ogni serie la sua riga di recupero - e
-   «+ Aggiungi serie»; sotto, la stazione di Hyrox. */
+   «+ Aggiungi serie»; sotto, la stazione di Hyrox (sulla scheda salvata di Hyrox, dove la stazione fa da titolo, il tipo). */
 .plan-block-fields { margin-top: 4px; }
 .plan-block-fields .plan-block-measure { margin: 4px 0 16px; padding: 0; border: 0; }
 /* Le pastiglie sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate. */
@@ -19775,7 +19804,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --button-extra: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
 }
 [data-block-kind] .plan-create-exercise-summary-name,
-.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name { color: var(--block-tone); }
+.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name,
+.plan-block-item[data-block-kind] .plan-block-title-text { color: var(--block-tone); }
 /* La spunta di «Duplica» (26/10): una casella da 22 in un bersaglio da 44, prima della freccia della carta o della X. E' un
    <label> che non e' l'etichetta di un campo: la regola delle etichette dei moduli (margini, maiuscolo) non la tocca. */
 .plan-block-pick {

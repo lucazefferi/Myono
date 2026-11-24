@@ -51463,20 +51463,42 @@ codice, la simulazione con le stazioni senza metri e «Corsa e wall ball», con 
   lingue.
 - **Diciotto allenamenti di Hyrox**, con la corsa e le otto stazioni: le simulazioni (intera e le due metà), la corsa sotto
   fatica con ogni stazione, le ripetute agli ergometri e alle slitte, i trasporti, l'aerobico misto, il lungo con le stazioni
-  in fondo. **I chili non sono scritti**: il peso di gara dipende dalla categoria, e il passo di una stazione dice
-  «leggero», «peso gara», «pesante» (per ergometri e burpee «facile», «ritmo gara», «forte»).
+  in fondo. **Nel file i chili non sono scritti**: lo sforzo di una stazione è «leggero», «peso gara», «pesante» (per
+  ergometri e burpee «facile», «ritmo gara», «forte»), e il peso di gara in chili lo mette chi scrive la scheda (sotto).
 - **La pagina che Davide rilegge**, `docs/prodotto/CATALOGO-ALLENAMENTI.md`, è scritta dal file:
   `TheWorkoutCataloguePageIsCurrentTest` la confronta, e quando il file cambia lascia la pagina giusta in `target/`.
 - **I due modelli di Hyrox di «Nuovo circuito» vengono dal catalogo** (`ScheduleTemplates`, `WorkoutBlocks`): nella versione
   del livello dell'atleta, con le stazioni che hanno i loro metri e le ripetizioni, e la corsa al passo di gara del suo tempo
   dichiarato (o il chilometro secco più 40", come nei piani) invece della soglia. Un passo ripetuto è un blocco con le sue
   serie; più passi a giri sono un blocco per passo e per giro, con il recupero dopo il giro. Il campo «Passo» è stretto, e le
-  parole sono corte apposta: «25× peso gara», «leggero», «forte».
+  parole sono corte apposta: «25 × 6 kg», «leggero», «forte».
 - **Nella corsa sotto fatica la stazione viene prima della corsa** (dalla revisione indipendente del 24/11): con il giro
   scritto «corsa, stazione, recupero» non si correva mai subito dopo la stazione, che è lo scopo della seduta. I giri di
   wall ball, slitte, trasporti e burpee sono «stazione, corsa, recupero».
-- **Il riassunto di un blocco con una stazione senza metri** comincia dal nome della stazione: il server metteva « · »
-  davanti, e «4 × » davanti a niente (`fragments/plan-blocks.html`); app.js lo scriveva già giusto.
+- **Il titolo di un blocco è l'esercizio, e sotto c'è la misura** (Davide, 24/11, con le catture del lotto davanti: *«Il
+  titolo lavoro deve prendere il nome dell'esercizio e sotto la misura (esempio, titolo corsa e sotto 1000 metri col target
+  di passo. Altro esempio, wall balls e sotto 25 per 6 kg)»*). Ogni carta di «Nuovo circuito» diceva «Lavoro», e l'esercizio
+  stava nella riga piccola («Wall balls · 25× peso gara»). Ora il nome è la stazione, o «Corsa» per un lavoro di Hyrox senza
+  stazione, e la riga sotto è la misura con il passo, senza ripetere la stazione: «Corsa», «1000 m · 5:19/km»; «Wall balls»,
+  «25 × 6 kg». È la regola che il tracker e «Riordina» avevano già (`BlockFields.titleKey`): il riscaldamento resta
+  «Riscaldamento», e gli altri sport, che non hanno stazioni, restano com'erano («Lavoro», «Ripetute»). Più serie contate a
+  ripetizioni dicono quante sono («4 sessioni · 20 × 6 kg»), e una carta senza misura né passo dice «da scrivere». Il server e
+  `app.js` scrivono la stessa cosa (`fragments/plan-blocks.html`, `summarise`). **Sulla scheda salvata di Hyrox** il titolo
+  della carta è una tendina: è quella della stazione, con «Corsa» per nessuna, e la tendina del tipo scende fra i campi, dove
+  stava la stazione. Gli stessi due campi con gli stessi nomi, scambiati di posto: il server non vede differenza. Lì un
+  riscaldamento si intitola «Corsa» in azzurro, con «Riscaldamento» nel tipo (e un vecchio blocco di recupero «Corsa» in
+  bianco): una tendina mostra il suo valore. **E il titolo si legge intero**: una tendina non va a capo, e a 360 punti
+  «Burpee broad jump» si leggeva «Burpee bro» (visto sulla pagina; «Riscaldamento» si tagliava già, su ogni sport). Con lo
+  script il nome lo scrive una riga di testo, che va a capo, e la tendina le sta sopra invisibile a prendere il tocco
+  (`data-block-title`); senza script resta la tendina di prima. La regola del nome è una in Java; `app.js` ne ha la sua copia, perché riscrive
+  il sommario mentre si scrive, e chi cambia l'una cambia l'altra.
+- **Il peso di gara è in chili, quelli del sesso dell'atleta** (stessa richiesta: *«25 per 6 kg»*). `WorkoutBlocks.raceKg`
+  ha i pesi della categoria Open, dal regolamento di Hyrox come lo riportano le guide di Red Bull e di Puma: slitta a spinta
+  102 e 152 kg, a tiro 78 e 103, farmers carry 2 × 16 e 2 × 24, sacco 10 e 20, palla 4 e 6 (donne e uomini). Il sesso è
+  quello del profilo; chi non l'ha detto legge «peso gara», perché un numero sbagliato si carica. **«Leggero» e «pesante»
+  restano parole**: di quanto alleggerire o caricare non c'è una regola scritta, e la decide Davide. **La Pro non c'è**: la
+  categoria l'atleta non la dice ancora, e la Open è quella di chi comincia; chi gareggia in Pro corregge il numero nel campo,
+  che è testo. I pesi sono nella pagina del catalogo, in una tabella, e vanno riguardati a ogni stagione.
 - **Il livello di Hyrox viene dal tempo** (`PlanWriter.hyroxLevel`): l'Hyrox non ha un livello a parole come CrossFit e OCR.
   Sotto 1:15:00 avanzato, sotto 1:40:00 intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di
   allenamento in su, altrimenti principiante. Mai avanzato senza un tempo.
@@ -51489,8 +51511,8 @@ lasciate come sono**: i chilometri di una scheda sommano anche i metri delle sta
 intera dice 12,5 km, 10 di corsa e 2,5 fra ergometri, slitte e trasporti), e con il tempo di Hyrox dichiarato ma senza il
 passo di corsa la soglia e le ripetute escono dal ripiego di 5:00 e possono essere più lente del passo di gara - i due
 modelli di oggi usano solo il lento e il passo di gara, e si sistema con il lotto 4, quando gli altri allenamenti arrivano
-all'atleta. **I numeri sono
-proposte da confermare con Davide**, che decide le regole di allenamento: gli allenamenti uno per uno, e le soglie del livello.
+all'atleta. **Il catalogo l'ha approvato Davide**, che decide le regole di allenamento, il 24/11 sulla pagina: *«Il
+catalogo di allenamenti va bene»*. Restano da confermargli i chili di gara, aggiunti dopo.
 
 ## 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 

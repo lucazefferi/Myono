@@ -352,36 +352,104 @@ class AScheduleOfEverySportTest {
     }
 
     /**
-     * Una stazione contata a ripetizioni non ha metri (24/11, il catalogo degli allenamenti: «Wall balls · 25× peso gara»): il sommario scritto dal server metteva comunque « · » davanti alla stazione, e «4 × » davanti a niente. app.js
-     * lo scriveva già giusto, ma solo dopo il primo tasto.
+     * Davide, 24/11, con «Nuovo circuito» di Hyrox davanti: <i>«Il titolo lavoro deve prendere il nome dell'esercizio e sotto
+     * la misura (esempio, titolo corsa e sotto 1000 metri col target di passo. Altro esempio, wall balls e sotto 25 per 6
+     * kg)»</i>. Ogni carta diceva «Lavoro», e l'esercizio stava nella riga piccola. Ora il nome è la stazione, o «Corsa»
+     * per un lavoro di Hyrox senza stazione; la riga sotto è la misura con il passo, e non ripete la stazione. Il
+     * riscaldamento resta «Riscaldamento», come nel tracker ({@code BlockFields.titleKey}).
      */
     @Test
-    @DisplayName("il sommario di una stazione senza metri comincia dal suo nome: niente punto davanti, niente «4 ×» a vuoto")
-    void aStationWithoutMetresStartsWithItsName() {
+    @DisplayName("il titolo di un blocco di Hyrox è l'esercizio - Corsa, Wall balls - e sotto c'è la misura")
+    void theTitleIsTheExercise() {
         GymPages.Server server = new GymPages.Server();
         PlanBlocksForm circuit = new PlanBlocksForm();
         circuit.setName("Corsa e wall ball");
         circuit.setSport("HYROX");
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 1, 1000,
-                null, "5:19/km", null, null));
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 1, null,
-                null, "25× peso gara", 60, "WALL_BALLS"));
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 4, null,
-                null, "20× peso gara", 60, "WALL_BALLS"));
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 6, 25,
-                null, "peso gara", 90, "SLED_PUSH"));
+        Kind work = Kind.WORK;
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WARMUP, 1, 1500, null, "6:04/km", null, null));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 1, 1000, null, "5:19/km", null, null));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 1, null, null, "25 × 6 kg", 60, "WALL_BALLS"));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 4, null, null, "20 × 6 kg", 60, "WALL_BALLS"));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 6, 25, null, "152 kg", 90, "SLED_PUSH"));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 6, 1000, null, "4:40/km", 90, null));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 1, null, null, " ", null, "SKI_ERG"));
         org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Template.HYROX_STATIONS),
                 org.mockito.ArgumentMatchers.any())).thenReturn(circuit);
         Map<String, Object> chosen = new HashMap<>();
         assertThat(server.newPlan("HYROX", "hyrox_stations", chosen)).isEqualTo("plan/new");
-        java.util.List<String> summaries = new java.util.ArrayList<>();
-        java.util.regex.Matcher what = java.util.regex.Pattern.compile("data-block-summary-what[^>]*>([^<]*)<")
-                .matcher(TemplatePages.main("plan/new", chosen));
-        while (what.find()) {
-            summaries.add(what.group(1).strip());
+        String page = TemplatePages.main("plan/new", chosen);
+        // Lo stampo che lo script clona e' l'ultima carta: un lavoro vuoto, che per Hyrox nasce «Corsa».
+        assertThat(texts(page, "data-block-summary-name")).containsExactly("Riscaldamento", "Corsa", "Wall balls",
+                "Wall balls", "Sled push", "Corsa", "SkiErg", "Corsa");
+        assertThat(texts(page, "data-block-summary-what")).as("la misura e il passo, senza ripetere la stazione; più "
+                + "serie senza metri dicono quante sono; niente punto davanti e niente «4 ×» a vuoto; e un passo di soli "
+                + "spazi non è un passo, come per lo script")
+                .containsExactly("1500 m · 6:04/km", "1000 m · 5:19/km", "25 × 6 kg", "4 sessioni · 20 × 6 kg",
+                        "6 × 25 m · 152 kg", "6 × 1000 m · 4:40/km", "da scrivere", "da scrivere");
+        assertThat(page).as("lo script riscrive il nome con la stessa regola: gli serve la parola «Corsa»")
+                .contains("data-run-label=\"Corsa\"");
+
+        // Un altro sport non ha stazioni: il titolo resta il tipo, e lo script non riceve «Corsa».
+        PlanBlocksForm intervals = new PlanBlocksForm();
+        intervals.setName("Ripetute 6×1000");
+        intervals.setSport("RUNNING");
+        intervals.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WARMUP, 1, 2000, null, "6:05/km", null, null));
+        intervals.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 6, 1000, null, "4:40/km", 90, null));
+        org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Template.RUN_INTERVALS),
+                org.mockito.ArgumentMatchers.any())).thenReturn(intervals);
+        Map<String, Object> runs = new HashMap<>();
+        server.newPlan("RUNNING", "run_intervals", runs);
+        String running = TemplatePages.main("plan/new", runs);
+        assertThat(texts(running, "data-block-summary-name")).containsExactly("Riscaldamento", "Ripetute", "Lavoro");
+        assertThat(running).doesNotContain("data-run-label");
+    }
+
+    /**
+     * Sulla scheda salvata il titolo della carta è una tendina: per Hyrox è quella della stazione, con «Corsa» per
+     * nessuna, e la tendina del tipo scende fra i campi. Gli stessi due campi con gli stessi nomi, una volta sola: il
+     * server non vede differenza, e una seconda {@code blocks[n].kind} gli manderebbe due valori.
+     */
+    @Test
+    @DisplayName("sulla scheda salvata di Hyrox il titolo della carta è l'esercizio, e il tipo scende fra i campi")
+    void theSavedTitleIsTheExercise() {
+        TrainingPlanView hyrox = new TrainingPlanView(UUID.randomUUID(), "Corsa e wall ball", null, List.of(), 0,
+                SportType.HYROX, List.of(
+                        app.myono.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, 1000, null, "5:19/km", null, null),
+                        app.myono.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, null, null, "25 × 6 kg", 60,
+                                app.myono.model.HyroxStation.WALL_BALLS)));
+        String page = blocksPage(new GymPages.Server(), hyrox, Map.of());
+        String run = TemplatePages.element(page, "id=\"blocco-0\"");
+        String title = TemplatePages.element(run, "class=\"plan-line-name plan-block-title\"");
+        assertThat(title).contains("name=\"blocks[0].station\"")
+                .as("con la classe del titolo della carta").containsPattern("class=\"[^\"]*\\bplan-block-kind-name\\b")
+                .as("nessuna stazione è la corsa, e si legge così").containsPattern("<option value=\"\"[^>]*>Corsa<")
+                .doesNotContain("blocks[0].kind");
+        assertThat(title).as("e il nome scritto anche in una riga di testo, che a 360 punti va a capo dove la tendina si "
+                + "taglierebbe: lo script la mostra sopra alla tendina").containsPattern("data-block-title[^>]*>Corsa<");
+        assertThat(run).as("il tipo fra i campi, una volta sola").containsOnlyOnce("name=\"blocks[0].kind\"")
+                .containsOnlyOnce("name=\"blocks[0].station\"").contains(">Tipo di blocco<")
+                .containsPattern("value=\"WORK\"\\s+selected");
+        String wallBalls = TemplatePages.element(page, "id=\"blocco-1\"");
+        assertThat(TemplatePages.element(wallBalls, "class=\"plan-line-name plan-block-title\""))
+                .containsPattern("value=\"WALL_BALLS\"\\s+selected").containsPattern("data-block-title[^>]*>Wall balls<");
+        assertThat(wallBalls).contains("value=\"25 × 6 kg\"");
+
+        String running = blocksPage(new GymPages.Server(), intervals(), Map.of());
+        assertThat(TemplatePages.element(TemplatePages.element(running, "id=\"blocco-1\""), "class=\"plan-line-name plan-block-title\""))
+                .as("gli altri sport restano com'erano: il titolo è il tipo").contains("name=\"blocks[1].kind\"")
+                .doesNotContain("station").containsPattern("data-block-title[^>]*>Lavoro<");
+        assertThat(TemplatePages.element(running, "id=\"blocco-1\"")).containsOnlyOnce("name=\"blocks[1].kind\"");
+    }
+
+    /** Il testo di ogni elemento della pagina che porta {@code attribute}, nell'ordine. */
+    private static java.util.List<String> texts(String page, String attribute) {
+        java.util.List<String> texts = new java.util.ArrayList<>();
+        java.util.regex.Matcher found = java.util.regex.Pattern.compile(attribute + "[^>]*>([^<]*)<").matcher(page);
+        while (found.find()) {
+            texts.add(found.group(1).strip());
         }
-        assertThat(summaries).startsWith("1000 m · 5:19/km", "Wall balls · 25× peso gara",
-                "Wall balls · 20× peso gara", "6 × 25 m · Sled push · peso gara");
+        return texts;
     }
 }

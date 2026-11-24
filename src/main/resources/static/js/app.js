@@ -7208,7 +7208,7 @@ window.myonoDito = (function () {
  * Luca: «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
  * esercizi palestra». Le carte sono quelle degli esercizi (.plan-create-exercise-card) e si comportano uguale: una
  * aperta per volta, «+ Aggiungi blocco» ne apre una nuova in fondo, «Rimuovi blocco» c'e' solo se ne resta un'altra,
- * e il sommario chiuso dice il tipo e la misura mentre si scrive. Dentro, le serie come quelle della palestra: «+ Aggiungi
+ * e il sommario chiuso dice il nome del blocco e la misura mentre si scrive. Dentro, le serie come quelle della palestra: «+ Aggiungi
  * serie» copia l'ultima, la X la toglie (non l'unica). I nomi dei campi li scrive il server; qui si rinumerano dopo un
  * blocco o una serie aggiunti o tolti, dal data-block-field e dal data-set-field di ogni campo. Senza script la scheda
  * nasce con i blocchi e le serie che ci sono, e le serie si aggiungono dalla scheda salvata.
@@ -7291,8 +7291,9 @@ window.myonoDito = (function () {
     return !!(time && time.checked);
   }
 
-  // «Ripetute» per un lavoro ripetuto, come la scheda salvata; poi «6 × 1000 m · 4:30/km», «4 serie» quando le serie non
-  // sono uguali, o «da scrivere».
+  // Il sommario di una carta: il nome - la stazione, «Corsa» per un lavoro di Hyrox, «Ripetute» per un lavoro ripetuto,
+  // altrimenti il tipo: la regola di BlockFields.titleKey, la stessa del server - e sotto la misura con il passo,
+  // «6 × 1000 m · 4:30/km», «4 sessioni» quando le serie non sono uguali, o «da scrivere».
   function summarise(row) {
     var kind = row.querySelector('[data-block-field="kind"]');
     var name = row.querySelector('[data-block-summary-name]');
@@ -7306,28 +7307,27 @@ window.myonoDito = (function () {
       return { amount: value('amount'), target: value('target'), recovery: value('recovery') };
     }) : [];
     var many = sets.length > 1;
+    var station = row.querySelector('[data-block-field="station"]');
+    // Il nome e' quello dell'esercizio (24/11): data-run-label c'e' solo per Hyrox.
     if (name && kind) {
-      name.textContent = kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
+      var run = name.getAttribute('data-run-label');
+      name.textContent = station && station.value ? station.options[station.selectedIndex].text
+          : run && kind.value === 'WORK' ? run
+          : kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
           : kind.options[kind.selectedIndex].text;
     }
     if (!what) return;
-    var station = row.querySelector('[data-block-field="station"]');
-    var filled = sets.some(function (set) { return set.amount || set.target || set.recovery; });
-    if (!filled && !(station && station.value)) {
-      what.textContent = what.getAttribute('data-empty') || '';
-      return;
-    }
     var first = sets[0] || { amount: '', target: '' };
     var uniform = sets.every(function (set) { return set.amount === first.amount && set.target === first.target; });
     var parts = [];
-    if (!uniform) {
-      parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
-    } else if (first.amount) {
+    if (uniform && first.amount) {
       parts.push((many ? sets.length + ' × ' : '') + first.amount + (byTime(row) ? '' : ' m'));
+    } else if (!uniform || (many && first.target)) {
+      // Serie diverse, o piu' serie contate a ripetizioni («4 sessioni · 20 × 6 kg»): quante sono.
+      parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
     }
-    if (station && station.value) parts.push(station.options[station.selectedIndex].text);
     if (uniform && first.target) parts.push(first.target);
-    what.textContent = parts.join(' · ');
+    what.textContent = parts.length ? parts.join(' · ') : what.getAttribute('data-empty') || '';
   }
 
   document.addEventListener('toggle', function (event) {
@@ -7380,9 +7380,22 @@ window.myonoDito = (function () {
   // Il tipo scelto passa alla carta: il colore lo decide il foglio di stile da data-block-kind.
   document.addEventListener('change', function (event) {
     var kind = event.target;
-    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name')) return;
+    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name:not([data-block-field])')) return;
     var card = kind.closest('[data-block-kind]');
     if (card) card.setAttribute('data-block-kind', kind.value);
+  });
+
+  // Il titolo della carta di una scheda salvata: la riga di testo sopra alla tendina (data-block-title, app.css) dice la
+  // voce scelta. Anche al ritorno sulla pagina: il browser rimette nella tendina il valore lasciato, non nel testo.
+  function titleOf(select) {
+    var text = select.parentElement.querySelector('[data-block-title]');
+    if (text && select.selectedIndex >= 0) text.textContent = select.options[select.selectedIndex].text;
+  }
+  document.addEventListener('change', function (event) {
+    if (event.target.matches && event.target.matches('select.plan-block-kind-name')) titleOf(event.target);
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('select.plan-block-kind-name').forEach(titleOf);
   });
 
   // La spunta non arriva al modulo: sulla scheda salvata il cambio la salverebbe da sola, per niente.

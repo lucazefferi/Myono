@@ -2691,7 +2691,10 @@ informativo senza vendor lock-in.
 > gara nel suo ordine con il riscaldamento e il defaticamento (intera per intermedi e avanzati, a metà distanza per chi
 > comincia), «Corsa e wall ball» i giri di wall ball e corsa subito dopo, nella versione del livello dell'atleta (dal tempo di
 > Hyrox dichiarato; senza un tempo e senza un anno di allenamento, principiante) e con la corsa al suo passo di gara; le
-> stazioni hanno i metri o le ripetizioni e lo sforzo («25× peso gara»). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
+> stazioni hanno i metri o le ripetizioni e lo sforzo. **Il titolo di ogni blocco è l'esercizio** - la stazione, o «Corsa» - con la
+> misura sotto («Corsa», «1000 m · 5:19/km»; «Wall balls», «25 × 6 kg»), anche sulla scheda salvata, dove il titolo è la tendina
+> della stazione e il tipo sta fra i campi; **il peso di gara è in chili**, quelli della categoria Open per il sesso del
+> profilo («peso gara» per chi non l'ha detto; «leggero» e «pesante» restano parole). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
 > le stazioni della simulazione senza misura.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara

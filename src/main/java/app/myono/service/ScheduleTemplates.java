@@ -11,8 +11,11 @@ import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.BlockFields;
 import app.myono.dto.CatalogWorkout;
 import app.myono.dto.PlanBlocksForm;
+import app.myono.model.Sex;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlanBlock.Kind;
+import app.myono.model.UserAccount;
+import app.myono.repository.UserAccountRepository;
 import app.myono.repository.UserDisciplineRepository;
 
 /**
@@ -27,7 +30,8 @@ import app.myono.repository.UserDisciplineRepository;
  *
  * <p><b>I modelli di Hyrox vengono dal catalogo degli allenamenti</b> ({@link WorkoutCatalog}, 24/11, DA-FARE §104): la
  * simulazione e «Corsa e wall ball» erano scritti qui, con le stazioni senza metri; ora sono due allenamenti del catalogo,
- * nella versione del livello dell'atleta ({@link PlanWriter#hyroxLevel}) e con la corsa al suo passo di gara.
+ * nella versione del livello dell'atleta ({@link PlanWriter#hyroxLevel}), con la corsa al suo passo di gara e il peso di
+ * gara in chili per il suo sesso ({@link WorkoutBlocks}).
  *
  * <p><b>Il modello riempie la pagina e non salva niente</b>: «Nuova scheda» si apre con i blocchi gia' scritti, e la
  * scheda nasce quando l'atleta preme «Salva la scheda» - si corregge prima, come la proposta della palestra.
@@ -44,9 +48,11 @@ public class ScheduleTemplates {
     private final org.springframework.context.MessageSource messages;
     private final WorkoutCatalog workouts;
     private final WorkoutBlocks blocks;
+    private final UserAccountRepository accounts;
 
     public ScheduleTemplates(UserDisciplineRepository disciplines, org.springframework.context.MessageSource messages,
-            WorkoutCatalog workouts, WorkoutBlocks blocks) {
+            WorkoutCatalog workouts, WorkoutBlocks blocks, UserAccountRepository accounts) {
+        this.accounts = accounts;
         this.disciplines = disciplines;
         this.messages = messages;
         this.workouts = workouts;
@@ -114,7 +120,8 @@ public class ScheduleTemplates {
         form.setName(name);
         form.setSport(template.sport().id());
         if (template.workout() != null) {
-            form.setBlocks(fromTheCatalog(disciplines.findFor(userId), template.workout(), locale));
+            form.setBlocks(fromTheCatalog(disciplines.findFor(userId), template.workout(),
+                    accounts.findById(userId).map(UserAccount::getSex).orElse(null), locale));
             return form;
         }
         int flat = paceOf(userId, SportType.RUNNING, PACE_IF_UNSAID);
@@ -181,9 +188,10 @@ public class ScheduleTemplates {
     /**
      * I blocchi di un allenamento del catalogo per questo atleta: la versione del suo livello di Hyrox, la corsa al passo
      * di gara del suo tempo dichiarato (o il chilometro secco più {@link PlanWriter#HYROX_RUN_OVER_FLAT}, come nei
-     * piani) e gli altri passi dagli scarti dei piani. Le discipline si leggono una volta, da chi chiama.
+     * piani), gli altri passi dagli scarti dei piani, e il peso di gara del suo sesso. Le discipline e il sesso si leggono
+     * una volta, da chi chiama.
      */
-    private List<PlanBlocksForm.BlockRow> fromTheCatalog(List<AthleteDiscipline> mine, String workoutId,
+    private List<PlanBlocksForm.BlockRow> fromTheCatalog(List<AthleteDiscipline> mine, String workoutId, Sex sex,
             java.util.Locale locale) {
         int flat = mine.stream()
                 .filter(row -> row.sport() == SportType.RUNNING && row.level() != null && row.level().paceOneKm() != null)
@@ -199,7 +207,7 @@ public class ScheduleTemplates {
                 new WorkoutBlocks.Paces(flat + PlanWriter.EASY_OFFSET,
                         race != null ? race : flat + PlanWriter.HYROX_RUN_OVER_FLAT,
                         flat + PlanWriter.THRESHOLD_OFFSET, flat + PlanWriter.INTERVALS_OFFSET),
-                locale);
+                sex, locale);
     }
 
     private int paceOf(UUID userId, SportType sport, int fallback) {

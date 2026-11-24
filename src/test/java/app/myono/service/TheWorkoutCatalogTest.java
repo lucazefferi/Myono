@@ -32,6 +32,7 @@ import app.myono.dto.PlanBlocksForm;
 import app.myono.dto.PlanBlocksForm.BlockRow;
 import app.myono.dto.TextLimits;
 import app.myono.model.HyroxStation;
+import app.myono.model.Sex;
 import app.myono.model.SkillLevel;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlan;
@@ -129,14 +130,14 @@ class TheWorkoutCatalogTest {
         for (CatalogWorkout workout : CATALOG.all()) {
             for (Map.Entry<SkillLevel, Version> version : workout.versions().entrySet()) {
                 for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
-                    String where = workout.id() + " " + version.getKey() + " " + locale;
-                    List<BlockRow> rows = BLOCKS.rows(version.getValue(), PACES, locale);
+                  for (Sex sex : java.util.Arrays.asList(null, Sex.FEMALE, Sex.MALE)) {
+                    String where = workout.id() + " " + version.getKey() + " " + locale + " " + sex;
+                    List<BlockRow> rows = BLOCKS.rows(version.getValue(), PACES, sex, locale);
                     assertThat(rows).as(where).isNotEmpty().hasSize(WorkoutCatalog.blocksOf(version.getValue()))
                             .hasSizeLessThanOrEqualTo(TrainingPlan.MOST_BLOCKS);
                     for (BlockRow row : rows) {
                         assertThat(row.getSets()).as(where).isNotEmpty().allSatisfy(set -> {
-                            assertThat(set.isEmpty()).as(where + ": una serie senza niente").isFalse();
-                            assertThat(set.getTarget()).as(where).isNotBlank()
+                            assertThat(set.getTarget()).as(where + ": una serie senza il suo passo").isNotBlank()
                                     .hasSizeLessThanOrEqualTo(TextLimits.BLOCK_TARGET)
                                     .as(where + ": una chiave senza la sua frase").doesNotContain("workoutCatalog.");
                         });
@@ -147,10 +148,12 @@ class TheWorkoutCatalogTest {
                     form.setBlocks(rows);
                     assertThat(service.createBlocks(UUID.randomUUID(), form, null).refusal()).as(where).isNull();
                     saved++;
+                  }
                 }
             }
         }
-        assertThat(saved).isEqualTo(CATALOG.all().size() * 6);
+        assertThat(saved).as("tre livelli, due lingue, e chi non ha detto il sesso, una donna, un uomo")
+                .isEqualTo(CATALOG.all().size() * 18);
     }
 
     /**
@@ -164,7 +167,7 @@ class TheWorkoutCatalogTest {
                 new Part(Kind.WARMUP, null, null, List.of(new Step(1500, Pace.EASY, null, null, null, null, null))),
                 work(4, 60, station("own_wall_ball", null, 25), run(1000)),
                 new Part(Kind.COOLDOWN, null, null, List.of(new Step(1000, Pace.EASY, null, null, null, null, null)))));
-        List<BlockRow> rows = BLOCKS.rows(version, PACES, Locale.ITALIAN);
+        List<BlockRow> rows = BLOCKS.rows(version, PACES, null, Locale.ITALIAN);
 
         assertThat(rows).hasSize(WorkoutCatalog.blocksOf(version));
         assertThat(rows).extracting(BlockRow::getKind).containsExactly("WARMUP", "WORK", "WORK", "WORK", "WORK", "WORK",
@@ -177,15 +180,47 @@ class TheWorkoutCatalogTest {
         BlockRow wallBalls = rows.get(1);
         assertThat(wallBalls.getSets()).hasSize(1);
         assertThat(wallBalls.getSets().get(0).getAmount()).as("i wall ball si contano: nessun metro").isEmpty();
-        assertThat(wallBalls.getSets().get(0).getTarget()).isEqualTo("25× peso gara");
+        assertThat(wallBalls.getSets().get(0).getTarget()).as("chi non ha detto il sesso: il peso di gara a parole")
+                .isEqualTo("25 × peso gara");
         assertThat(wallBalls.getSets().get(0).getRecovery()).as("fra la stazione e la corsa non ci si ferma").isEmpty();
         BlockRow run = rows.get(2);
         assertThat(run.getSets().get(0).getAmount()).isEqualTo("1000");
         assertThat(run.getSets().get(0).getTarget()).as("la corsa al passo di gara").isEqualTo("5:19/km");
         assertThat(run.getSets().get(0).getRecovery()).as("il recupero dopo il giro").isEqualTo("1:00");
         assertThat(rows.get(8).getSets().get(0).getRecovery()).as("dopo l'ultimo giro, il defaticamento").isEmpty();
-        assertThat(BLOCKS.rows(version, PACES, Locale.ENGLISH).get(1).getSets().get(0).getTarget())
-                .isEqualTo("25× race weight");
+        assertThat(BLOCKS.rows(version, PACES, null, Locale.ENGLISH).get(1).getSets().get(0).getTarget())
+                .isEqualTo("25 × race weight");
+    }
+
+    /**
+     * Davide, 24/11: <i>«wall balls e sotto 25 per 6 kg»</i>. Il peso di gara è un numero, e l'atleta lo carica: in chili,
+     * quelli della categoria Open per il suo sesso. «Leggero» e «pesante» restano parole - di quanto non c'è una regola -
+     * e un ergometro non ha chili.
+     */
+    @Test
+    @DisplayName("il peso di gara è in chili, quelli del sesso dell'atleta: 25 × 6 kg, 25 × 4 kg; leggero e pesante restano parole")
+    void theRaceWeightIsInKilos() {
+        Version version = new Version(45, List.of(work(2, 60,
+                station("own_wall_ball", null, 25),
+                new Step(null, null, "Sled_Push", 50, null, null, Effort.RACE),
+                new Step(null, null, "own_sled_pull", 50, null, null, Effort.RACE),
+                new Step(null, null, "Farmers_Walk", 200, null, null, Effort.RACE),
+                new Step(null, null, "own_sandbag_lunge", 100, null, null, Effort.RACE),
+                new Step(null, null, "own_skierg", 1000, null, null, Effort.RACE),
+                new Step(null, null, "own_wall_ball", null, null, 20, Effort.EASY),
+                new Step(null, null, "Sled_Push", 25, null, null, Effort.HARD))));
+
+        assertThat(BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN).subList(0, 8))
+                .extracting(row -> row.getSets().get(0).getTarget())
+                .containsExactly("25 × 6 kg", "152 kg", "103 kg", "2 × 24 kg", "20 kg", "ritmo gara", "20 × leggero",
+                        "pesante");
+        assertThat(BLOCKS.rows(version, PACES, Sex.FEMALE, Locale.ENGLISH).subList(0, 8))
+                .extracting(row -> row.getSets().get(0).getTarget())
+                .containsExactly("25 × 4 kg", "102 kg", "78 kg", "2 × 16 kg", "10 kg", "race pace", "20 × light", "heavy");
+        assertThat(BLOCKS.rows(version, PACES, null, Locale.ITALIAN).subList(0, 5))
+                .extracting(row -> row.getSets().get(0).getTarget())
+                .as("senza il sesso nessun numero: un peso sbagliato si carica").containsExactly("25 × peso gara",
+                        "peso gara", "peso gara", "peso gara", "peso gara");
     }
 
     @Test
@@ -196,7 +231,7 @@ class TheWorkoutCatalogTest {
                 work(6, 120, new Step(null, null, "Sled_Push", 25, null, null, Effort.HARD)),
                 work(4, 120, new Step(null, null, "own_sled_pull", 25, null, null, Effort.EASY)),
                 work(3, null, new Step(null, null, "own_burpee_broad_jump", null, 60, null, Effort.EASY))));
-        List<BlockRow> rows = BLOCKS.rows(version, PACES, Locale.ITALIAN);
+        List<BlockRow> rows = BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN);
 
         assertThat(rows).extracting(BlockRow::getStation).containsExactly("SKI_ERG", "SLED_PUSH", "SLED_PULL",
                 "BURPEE_BROAD_JUMP");

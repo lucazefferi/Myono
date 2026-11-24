@@ -33,11 +33,18 @@ class ScheduleTemplatesTest {
         when(disciplines.findFor(ATHLETE)).thenReturn(paceOneKm == null ? List.of()
                 : List.of(new AthleteDiscipline(SportType.RUNNING, null, 3,
                         new AthleteDiscipline.Level(null, paceOneKm, null, null, null))));
-        return withCatalogues(disciplines);
+        return withCatalogues(disciplines, null);
     }
 
-    /** Con i due cataloghi veri: i modelli di Hyrox vengono da quello degli allenamenti (24/11, DA-FARE §104). */
-    private static ScheduleTemplates withCatalogues(UserDisciplineRepository disciplines) {
+    /**
+     * Con i due cataloghi veri: i modelli di Hyrox vengono da quello degli allenamenti (24/11, DA-FARE §104). {@code sex} è
+     * quello del profilo dell'atleta, o null per chi non l'ha detto.
+     */
+    private static ScheduleTemplates withCatalogues(UserDisciplineRepository disciplines, app.myono.model.Sex sex) {
+        app.myono.model.UserAccount account = mock(app.myono.model.UserAccount.class);
+        when(account.getSex()).thenReturn(sex);
+        app.myono.repository.UserAccountRepository accounts = mock(app.myono.repository.UserAccountRepository.class);
+        when(accounts.findById(ATHLETE)).thenReturn(java.util.Optional.of(account));
         ExerciseCatalog exercises = new ExerciseCatalog(app.myono.TestJson.mapper());
         org.springframework.context.support.ReloadableResourceBundleMessageSource messages =
                 new org.springframework.context.support.ReloadableResourceBundleMessageSource();
@@ -45,15 +52,21 @@ class ScheduleTemplatesTest {
         messages.setDefaultEncoding("UTF-8");
         messages.setFallbackToSystemLocale(false);
         return new ScheduleTemplates(disciplines, messages,
-                new WorkoutCatalog(app.myono.TestJson.mapper(), exercises), new WorkoutBlocks(exercises, messages));
+                new WorkoutCatalog(app.myono.TestJson.mapper(), exercises), new WorkoutBlocks(exercises, messages),
+                accounts);
     }
 
     private static ScheduleTemplates hyrox(AthleteDiscipline.Level running, AthleteDiscipline.Level hyrox) {
+        return hyrox(running, hyrox, null);
+    }
+
+    private static ScheduleTemplates hyrox(AthleteDiscipline.Level running, AthleteDiscipline.Level hyrox,
+            app.myono.model.Sex sex) {
         UserDisciplineRepository disciplines = mock(UserDisciplineRepository.class);
         when(disciplines.findFor(ATHLETE)).thenReturn(List.of(
                 new AthleteDiscipline(SportType.RUNNING, null, 3, running),
                 new AthleteDiscipline(SportType.HYROX, null, 3, hyrox)));
-        return withCatalogues(disciplines);
+        return withCatalogues(disciplines, sex);
     }
 
     /** Un blocco come si confronta: il tipo, la stazione, la misura e le sue serie. */
@@ -65,6 +78,11 @@ class ScheduleTemplatesTest {
 
     /** La versione di un allenamento del catalogo come la scriverebbe {@link WorkoutBlocks}, con questo passo di gara. */
     private static List<String> fromTheFile(String workout, app.myono.model.SkillLevel level, int racePace) {
+        return fromTheFile(workout, level, racePace, null);
+    }
+
+    private static List<String> fromTheFile(String workout, app.myono.model.SkillLevel level, int racePace,
+            app.myono.model.Sex sex) {
         ExerciseCatalog exercises = new ExerciseCatalog(app.myono.TestJson.mapper());
         org.springframework.context.support.ReloadableResourceBundleMessageSource messages =
                 new org.springframework.context.support.ReloadableResourceBundleMessageSource();
@@ -74,7 +92,7 @@ class ScheduleTemplatesTest {
         return written(new WorkoutBlocks(exercises, messages).rows(
                 new WorkoutCatalog(app.myono.TestJson.mapper(), exercises).find(workout).orElseThrow().versions().get(level),
                 new WorkoutBlocks.Paces(270 + PlanWriter.EASY_OFFSET, racePace, 270 + PlanWriter.THRESHOLD_OFFSET,
-                        270 + PlanWriter.INTERVALS_OFFSET), Locale.ITALIAN));
+                        270 + PlanWriter.INTERVALS_OFFSET), sex, Locale.ITALIAN));
     }
 
     /**
@@ -110,6 +128,26 @@ class ScheduleTemplatesTest {
         assertThat(written(wallBalls.getBlocks())).as("1:10:00 è avanzato, e fa 4:23 di corsa in gara")
                 .isEqualTo(fromTheFile("hyrox_run_wall_balls", app.myono.model.SkillLevel.ADVANCED, 263));
         assertThat(wallBalls.getBlocks()).extracting(PlanBlocksForm.BlockRow::getStation).contains("WALL_BALLS");
+    }
+
+    /**
+     * Davide, 24/11: <i>«wall balls e sotto 25 per 6 kg»</i>. Il peso di gara in chili è quello del sesso dell'atleta, letto
+     * dal suo profilo; chi non l'ha detto legge «peso gara» (la prova qui sopra).
+     */
+    @Test
+    @DisplayName("il peso di gara dei modelli di Hyrox è in chili, quelli del sesso dell'atleta")
+    void theRaceWeightIsTheAthletes() {
+        AthleteDiscipline.Level runs = new AthleteDiscipline.Level(null, 270, null, null, null);
+        AthleteDiscipline.Level fast = new AthleteDiscipline.Level(null, null, null, null, null, null, 4200, null, null);
+        PlanBlocksForm hers = hyrox(runs, fast, app.myono.model.Sex.FEMALE).fill(ATHLETE,
+                ScheduleTemplates.Template.HYROX_STATIONS, Locale.ITALIAN);
+        assertThat(written(hers.getBlocks()))
+                .isEqualTo(fromTheFile("hyrox_run_wall_balls", app.myono.model.SkillLevel.ADVANCED, 263,
+                        app.myono.model.Sex.FEMALE))
+                .isNotEqualTo(fromTheFile("hyrox_run_wall_balls", app.myono.model.SkillLevel.ADVANCED, 263));
+        assertThat(hers.getBlocks()).flatExtracting(PlanBlocksForm.BlockRow::getSets)
+                .extracting(PlanBlocksForm.SetRow::getTarget).as("la palla da 4")
+                .anyMatch(target -> target.endsWith("× 4 kg")).noneMatch(target -> target.contains("peso gara"));
     }
 
     @Test
@@ -155,7 +193,7 @@ class ScheduleTemplatesTest {
         UserDisciplineRepository disciplines = mock(UserDisciplineRepository.class);
         when(disciplines.findFor(ATHLETE)).thenReturn(List.of(new AthleteDiscipline(SportType.SWIMMING, null, 3,
                 new AthleteDiscipline.Level(null, null, null, null, null, 105, null, null, null))));
-        ScheduleTemplates templates = withCatalogues(disciplines);
+        ScheduleTemplates templates = withCatalogues(disciplines, null);
 
         assertThat(templates.fill(ATHLETE, ScheduleTemplates.Template.SWIM_PACE, Locale.ITALIAN).getBlocks().get(1)
                 .getSets().get(0).getTarget()).isEqualTo("1:40/100m");

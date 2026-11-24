@@ -471,7 +471,9 @@ le sedute del piano (lotto 4). Un allenamento nuovo, o un numero corretto, è un
 del file: le regole le controlla l'avvio (un file sbagliato non fa partire l'applicazione, quindi `TheWorkoutCatalogTest` prima
 del push), i blocchi li scrive `WorkoutBlocks`, e la pagina che Davide rilegge (`docs/prodotto/CATALOGO-ALLENAMENTI.md`) si
 copia da `target/` quando `TheWorkoutCataloguePageIsCurrentTest` va rossa. Finché un blocco nomina solo una stazione, un
-allenamento di Hyrox usa la corsa e le otto stazioni. Il livello di Hyrox viene dal tempo (`PlanWriter.hyroxLevel`).
+allenamento di Hyrox usa la corsa e le otto stazioni. Il livello di Hyrox viene dal tempo (`PlanWriter.hyroxLevel`). **I
+chili non stanno nel file**: lo sforzo è una parola, e il peso di gara in chili lo scrive `WorkoutBlocks.raceKg` (categoria
+Open, dal sesso del profilo; senza, «peso gara»). «Leggero» e «pesante» restano parole finché Davide non dice di quanto.
 
 **Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
 serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul

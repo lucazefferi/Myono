@@ -21,6 +21,8 @@ import app.myono.dto.CatalogWorkout.Part;
 import app.myono.dto.CatalogWorkout.Step;
 import app.myono.dto.CatalogWorkout.Version;
 import app.myono.model.GymPlace;
+import app.myono.model.HyroxStation;
+import app.myono.model.Sex;
 import app.myono.model.SkillLevel;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlanBlock.Kind;
@@ -40,7 +42,8 @@ class TheWorkoutCataloguePageIsCurrentTest {
 
     private static final ExerciseCatalog EXERCISES = new ExerciseCatalog(app.myono.TestJson.mapper());
     private static final WorkoutCatalog CATALOG = new WorkoutCatalog(app.myono.TestJson.mapper(), EXERCISES);
-    private static final WorkoutBlocks BLOCKS = new WorkoutBlocks(EXERCISES, messages());
+    private static final ReloadableResourceBundleMessageSource STATIONS = messages();
+    private static final WorkoutBlocks BLOCKS = new WorkoutBlocks(EXERCISES, STATIONS);
 
     private static final Map<SkillLevel, String> LEVELS = Map.of(SkillLevel.BEGINNER, "Principiante",
             SkillLevel.INTERMEDIATE, "Intermedio", SkillLevel.ADVANCED, "Avanzato");
@@ -91,18 +94,29 @@ class TheWorkoutCataloguePageIsCurrentTest {
         page.append("`src/main/resources/catalogo/allenamenti.json` (`TheWorkoutCataloguePageIsCurrentTest`): non si corregge\n");
         page.append("qui. Si corregge il file, la prova lascia la pagina giusta in `target/catalogo-allenamenti.txt`, e si copia.\n\n");
         page.append("**Le regole di allenamento le decide Davide.** Gli allenamenti sono stati scritti su delega, dai\n");
-        page.append("formati della gara e dalla letteratura: sono proposte da rivedere, uno per uno. Per ognuno si può dire\n");
-        page.append("«va bene», «cambia questi numeri», «toglilo», o darne uno nuovo.\n\n");
+        page.append("formati della gara e dalla letteratura, e Davide li ha approvati il 24/11 («Il catalogo di allenamenti\n");
+        page.append("va bene»). Per ognuno si può sempre dire «cambia questi numeri», «toglilo», o darne uno nuovo.\n\n");
         page.append("**Come si legge.** La corsa ha il passo dell'atleta: *lenta*, *al passo di gara* (dal tempo di Hyrox\n");
         page.append("dichiarato, o dal chilometro secco), *alla soglia*, *al passo delle ripetute*. Una stazione ha lo sforzo: per\n");
         page.append("quelle con un peso *leggero*, *peso gara*, *pesante*; per gli ergometri e i burpee *facile*,\n");
-        page.append("*ritmo gara*, *forte*. I chili non sono scritti: il peso di gara dipende dalla categoria. La durata è una\n");
-        page.append("stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto ")
+        page.append("*ritmo gara*, *forte*. **Il peso di gara l'atleta lo legge in chili**, quelli della categoria Open\n");
+        page.append("per il suo sesso (la tabella qui sotto; «25 × 6 kg» sono 25 wall ball con la palla da 6); chi il sesso\n");
+        page.append("non l'ha detto legge «peso gara». *Leggero* e *pesante* restano parole: di quanto non c'è una regola.\n");
+        page.append("La durata è una stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto ")
                 .append(BlockFields.clock(PlanWriter.HYROX_ADVANCED_UNDER_S)).append(" avanzato, sotto ")
                 .append(BlockFields.clock(PlanWriter.HYROX_INTERMEDIATE_UNDER_S)).append("\nintermedio (")
                 .append(BlockFields.clock(PlanWriter.HYROX_HALF_ADVANCED_UNDER_S)).append(" e ")
                 .append(BlockFields.clock(PlanWriter.HYROX_HALF_INTERMEDIATE_UNDER_S))
                 .append(" sul mezzo); senza un tempo, intermedio da un anno di allenamento in su.\n\n");
+        page.append("| Peso di gara (Open) | Donne | Uomini |\n|---|---|---|\n");
+        for (HyroxStation station : HyroxStation.values()) {
+            if (WorkoutBlocks.raceKg(station, Sex.MALE) != null) {
+                page.append("| ").append(STATIONS.getMessage("programme.station." + station.messageSuffix(), null,
+                        Locale.ITALIAN)).append(" | ").append(WorkoutBlocks.raceKg(station, Sex.FEMALE)).append(" | ")
+                        .append(WorkoutBlocks.raceKg(station, Sex.MALE)).append(" |\n");
+            }
+        }
+        page.append('\n');
 
         for (SportType sport : List.of(SportType.HYROX, SportType.CROSSFIT, SportType.OCR)) {
             List<CatalogWorkout> ofSport = CATALOG.all().stream().filter(one -> one.sports().contains(sport)).toList();
@@ -140,7 +154,7 @@ class TheWorkoutCataloguePageIsCurrentTest {
         return page.toString();
     }
 
-    /** «Lavoro, 4 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Wall ball, 25× peso gara». */
+    /** «Lavoro, 4 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Wall ball (25 × peso gara)». */
     private static String line(Part part) {
         String steps = part.steps().stream().map(TheWorkoutCataloguePageIsCurrentTest::step)
                 .collect(Collectors.joining(" → "));
@@ -160,7 +174,7 @@ class TheWorkoutCataloguePageIsCurrentTest {
         String name = EXERCISES.find(step.exercise()).orElseThrow().nameIt();
         String measure = step.metres() != null ? " " + step.metres() + " m"
                 : step.seconds() != null ? " " + BlockFields.clock(step.seconds()) : "";
-        return name + measure + " (" + BLOCKS.target(step, Locale.ITALIAN) + ")";
+        return name + measure + " (" + BLOCKS.target(step, null, Locale.ITALIAN) + ")";
     }
 
     /** Il luogo più ricco che un suo esercizio chiede: una slitta vuole la palestra completa, la sola corsa niente. */

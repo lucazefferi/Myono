@@ -7,15 +7,25 @@ modelli di Hyrox di «Nuovo circuito»; il piano che sceglie da qui le sue sedut
 qui. Si corregge il file, la prova lascia la pagina giusta in `target/catalogo-allenamenti.txt`, e si copia.
 
 **Le regole di allenamento le decide Davide.** Gli allenamenti sono stati scritti su delega, dai
-formati della gara e dalla letteratura: sono proposte da rivedere, uno per uno. Per ognuno si può dire
-«va bene», «cambia questi numeri», «toglilo», o darne uno nuovo.
+formati della gara e dalla letteratura, e Davide li ha approvati il 24/11 («Il catalogo di allenamenti
+va bene»). Per ognuno si può sempre dire «cambia questi numeri», «toglilo», o darne uno nuovo.
 
 **Come si legge.** La corsa ha il passo dell'atleta: *lenta*, *al passo di gara* (dal tempo di Hyrox
 dichiarato, o dal chilometro secco), *alla soglia*, *al passo delle ripetute*. Una stazione ha lo sforzo: per
 quelle con un peso *leggero*, *peso gara*, *pesante*; per gli ergometri e i burpee *facile*,
-*ritmo gara*, *forte*. I chili non sono scritti: il peso di gara dipende dalla categoria. La durata è una
-stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto 1:15:00 avanzato, sotto 1:40:00
+*ritmo gara*, *forte*. **Il peso di gara l'atleta lo legge in chili**, quelli della categoria Open
+per il suo sesso (la tabella qui sotto; «25 × 6 kg» sono 25 wall ball con la palla da 6); chi il sesso
+non l'ha detto legge «peso gara». *Leggero* e *pesante* restano parole: di quanto non c'è una regola.
+La durata è una stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto 1:15:00 avanzato, sotto 1:40:00
 intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di allenamento in su.
+
+| Peso di gara (Open) | Donne | Uomini |
+|---|---|---|
+| Sled push | 102 kg | 152 kg |
+| Sled pull | 78 kg | 103 kg |
+| Farmers carry | 2 × 16 kg | 2 × 24 kg |
+| Sandbag lunges | 10 kg | 20 kg |
+| Wall balls | 4 kg | 6 kg |
 
 ## Hyrox — 18 allenamenti
 
@@ -49,19 +59,19 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 **Principiante** · circa 55′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro: 500 m di corsa al passo di gara → SkiErg 500 m (facile) → 500 m di corsa al passo di gara → Spinta della slitta 25 m (leggero) → 500 m di corsa al passo di gara → Traino della slitta con la fune 25 m (leggero) → 500 m di corsa al passo di gara → Burpee con salto in lungo 40 m (facile) → 500 m di corsa al passo di gara → Vogatore 500 m (facile) → 500 m di corsa al passo di gara → Farmer's walk 100 m (leggero) → 500 m di corsa al passo di gara → Affondi con sandbag 50 m (leggero) → 500 m di corsa al passo di gara → Wall ball (50× leggero)
+- Lavoro: 500 m di corsa al passo di gara → SkiErg 500 m (facile) → 500 m di corsa al passo di gara → Spinta della slitta 25 m (leggero) → 500 m di corsa al passo di gara → Traino della slitta con la fune 25 m (leggero) → 500 m di corsa al passo di gara → Burpee con salto in lungo 40 m (facile) → 500 m di corsa al passo di gara → Vogatore 500 m (facile) → 500 m di corsa al passo di gara → Farmer's walk 100 m (leggero) → 500 m di corsa al passo di gara → Affondi con sandbag 50 m (leggero) → 500 m di corsa al passo di gara → Wall ball (50 × leggero)
 - Defaticamento: 500 m di corsa lenta
 
 **Intermedio** · circa 95′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro: 1000 m di corsa al passo di gara → SkiErg 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Spinta della slitta 50 m (peso gara) → 1000 m di corsa al passo di gara → Traino della slitta con la fune 50 m (peso gara) → 1000 m di corsa al passo di gara → Burpee con salto in lungo 80 m (ritmo gara) → 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100× peso gara)
+- Lavoro: 1000 m di corsa al passo di gara → SkiErg 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Spinta della slitta 50 m (peso gara) → 1000 m di corsa al passo di gara → Traino della slitta con la fune 50 m (peso gara) → 1000 m di corsa al passo di gara → Burpee con salto in lungo 80 m (ritmo gara) → 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 **Avanzato** · circa 90′
 
 - Riscaldamento: 2000 m di corsa lenta
-- Lavoro: 1000 m di corsa al passo di gara → SkiErg 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Spinta della slitta 50 m (peso gara) → 1000 m di corsa al passo di gara → Traino della slitta con la fune 50 m (peso gara) → 1000 m di corsa al passo di gara → Burpee con salto in lungo 80 m (ritmo gara) → 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100× peso gara)
+- Lavoro: 1000 m di corsa al passo di gara → SkiErg 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Spinta della slitta 50 m (peso gara) → 1000 m di corsa al passo di gara → Traino della slitta con la fune 50 m (peso gara) → 1000 m di corsa al passo di gara → Burpee con salto in lungo 80 m (ritmo gara) → 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 ### Prima metà di gara
@@ -97,19 +107,19 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 **Principiante** · circa 40′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro: 800 m di corsa al passo di gara → Vogatore 500 m (facile) → 800 m di corsa al passo di gara → Farmer's walk 100 m (leggero) → 800 m di corsa al passo di gara → Affondi con sandbag 50 m (leggero) → 800 m di corsa al passo di gara → Wall ball (50× leggero)
+- Lavoro: 800 m di corsa al passo di gara → Vogatore 500 m (facile) → 800 m di corsa al passo di gara → Farmer's walk 100 m (leggero) → 800 m di corsa al passo di gara → Affondi con sandbag 50 m (leggero) → 800 m di corsa al passo di gara → Wall ball (50 × leggero)
 - Defaticamento: 500 m di corsa lenta
 
 **Intermedio** · circa 55′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro: 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100× peso gara)
+- Lavoro: 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 **Avanzato** · circa 60′
 
 - Riscaldamento: 2000 m di corsa lenta
-- Lavoro: 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100× peso gara)
+- Lavoro: 1000 m di corsa al passo di gara → Vogatore 1000 m (ritmo gara) → 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → 1000 m di corsa al passo di gara → Affondi con sandbag 100 m (peso gara) → 1000 m di corsa al passo di gara → Wall ball (100 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 ### Corsa e wall ball
@@ -121,19 +131,19 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 **Principiante** · circa 35′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro, 3 giri con 1:30 di recupero: Wall ball (15× leggero) → 800 m di corsa al passo di gara
+- Lavoro, 3 giri con 1:30 di recupero: Wall ball (15 × leggero) → 800 m di corsa al passo di gara
 - Defaticamento: 500 m di corsa lenta
 
 **Intermedio** · circa 45′
 
 - Riscaldamento: 1500 m di corsa lenta
-- Lavoro, 4 giri con 1:00 di recupero: Wall ball (25× peso gara) → 1000 m di corsa al passo di gara
+- Lavoro, 4 giri con 1:00 di recupero: Wall ball (25 × peso gara) → 1000 m di corsa al passo di gara
 - Defaticamento: 1000 m di corsa lenta
 
 **Avanzato** · circa 55′
 
 - Riscaldamento: 2000 m di corsa lenta
-- Lavoro, 5 giri con 1:00 di recupero: Wall ball (30× peso gara) → 1000 m di corsa al passo di gara
+- Lavoro, 5 giri con 1:00 di recupero: Wall ball (30 × peso gara) → 1000 m di corsa al passo di gara
 - Defaticamento: 1000 m di corsa lenta
 
 ### Corsa e slitte
@@ -295,21 +305,21 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 **Principiante** · circa 30′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro: 4 × Wall ball (15× leggero), con 1:00 di recupero
+- Lavoro: 4 × Wall ball (15 × leggero), con 1:00 di recupero
 - Lavoro: 4 × Affondi con sandbag 20 m (leggero), con 1:00 di recupero
 - Defaticamento: 500 m di corsa lenta
 
 **Intermedio** · circa 40′
 
 - Riscaldamento: 1500 m di corsa lenta
-- Lavoro: 5 × Wall ball (20× peso gara), con 1:00 di recupero
+- Lavoro: 5 × Wall ball (20 × peso gara), con 1:00 di recupero
 - Lavoro: 5 × Affondi con sandbag 25 m (peso gara), con 1:00 di recupero
 - Defaticamento: 1000 m di corsa lenta
 
 **Avanzato** · circa 50′
 
 - Riscaldamento: 1500 m di corsa lenta
-- Lavoro: 6 × Wall ball (25× peso gara), con 0:45 di recupero
+- Lavoro: 6 × Wall ball (25 × peso gara), con 0:45 di recupero
 - Lavoro: 6 × Affondi con sandbag 25 m (peso gara), con 0:45 di recupero
 - Defaticamento: 1000 m di corsa lenta
 
@@ -367,19 +377,19 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 **Principiante** · circa 35′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro, 2 giri con 2:00 di recupero: 400 m di corsa al passo delle ripetute → Wall ball (10× peso gara) → 400 m di corsa al passo delle ripetute → Burpee con salto in lungo 10 m (ritmo gara)
+- Lavoro, 2 giri con 2:00 di recupero: 400 m di corsa al passo delle ripetute → Wall ball (10 × peso gara) → 400 m di corsa al passo delle ripetute → Burpee con salto in lungo 10 m (ritmo gara)
 - Defaticamento: 500 m di corsa lenta
 
 **Intermedio** · circa 45′
 
 - Riscaldamento: 1500 m di corsa lenta
-- Lavoro, 3 giri con 2:00 di recupero: 400 m di corsa al passo delle ripetute → Wall ball (15× peso gara) → 400 m di corsa al passo delle ripetute → Burpee con salto in lungo 20 m (ritmo gara)
+- Lavoro, 3 giri con 2:00 di recupero: 400 m di corsa al passo delle ripetute → Wall ball (15 × peso gara) → 400 m di corsa al passo delle ripetute → Burpee con salto in lungo 20 m (ritmo gara)
 - Defaticamento: 1000 m di corsa lenta
 
 **Avanzato** · circa 55′
 
 - Riscaldamento: 2000 m di corsa lenta
-- Lavoro, 4 giri con 1:30 di recupero: 400 m di corsa al passo delle ripetute → Wall ball (15× peso gara) → 400 m di corsa al passo delle ripetute → Burpee con salto in lungo 20 m (ritmo gara)
+- Lavoro, 4 giri con 1:30 di recupero: 400 m di corsa al passo delle ripetute → Wall ball (15 × peso gara) → 400 m di corsa al passo delle ripetute → Burpee con salto in lungo 20 m (ritmo gara)
 - Defaticamento: 1000 m di corsa lenta
 
 ### Affondi e corsa
@@ -415,19 +425,19 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 **Principiante** · circa 45′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro, 2 giri con 3:00 di recupero: SkiErg 250 m (facile) → Spinta della slitta 25 m (leggero) → Traino della slitta con la fune 25 m (leggero) → Burpee con salto in lungo 20 m (facile) → Vogatore 250 m (facile) → Farmer's walk 50 m (leggero) → Affondi con sandbag 25 m (leggero) → Wall ball (25× leggero)
+- Lavoro, 2 giri con 3:00 di recupero: SkiErg 250 m (facile) → Spinta della slitta 25 m (leggero) → Traino della slitta con la fune 25 m (leggero) → Burpee con salto in lungo 20 m (facile) → Vogatore 250 m (facile) → Farmer's walk 50 m (leggero) → Affondi con sandbag 25 m (leggero) → Wall ball (25 × leggero)
 - Defaticamento: 500 m di corsa lenta
 
 **Intermedio** · circa 60′
 
 - Riscaldamento: 1000 m di corsa lenta
-- Lavoro, 2 giri con 3:00 di recupero: SkiErg 500 m (ritmo gara) → Spinta della slitta 25 m (peso gara) → Traino della slitta con la fune 25 m (peso gara) → Burpee con salto in lungo 40 m (ritmo gara) → Vogatore 500 m (ritmo gara) → Farmer's walk 100 m (peso gara) → Affondi con sandbag 50 m (peso gara) → Wall ball (50× peso gara)
+- Lavoro, 2 giri con 3:00 di recupero: SkiErg 500 m (ritmo gara) → Spinta della slitta 25 m (peso gara) → Traino della slitta con la fune 25 m (peso gara) → Burpee con salto in lungo 40 m (ritmo gara) → Vogatore 500 m (ritmo gara) → Farmer's walk 100 m (peso gara) → Affondi con sandbag 50 m (peso gara) → Wall ball (50 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 **Avanzato** · circa 75′
 
 - Riscaldamento: 1500 m di corsa lenta
-- Lavoro, 2 giri con 3:00 di recupero: SkiErg 750 m (ritmo gara) → Spinta della slitta 50 m (peso gara) → Traino della slitta con la fune 50 m (peso gara) → Burpee con salto in lungo 40 m (ritmo gara) → Vogatore 750 m (ritmo gara) → Farmer's walk 150 m (peso gara) → Affondi con sandbag 50 m (peso gara) → Wall ball (60× peso gara)
+- Lavoro, 2 giri con 3:00 di recupero: SkiErg 750 m (ritmo gara) → Spinta della slitta 50 m (peso gara) → Traino della slitta con la fune 50 m (peso gara) → Burpee con salto in lungo 40 m (ritmo gara) → Vogatore 750 m (ritmo gara) → Farmer's walk 150 m (peso gara) → Affondi con sandbag 50 m (peso gara) → Wall ball (60 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 ### Lungo con finale di stazioni
@@ -438,17 +448,17 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 
 **Principiante** · circa 45′
 
-- Lavoro: 4000 m di corsa lenta → Vogatore 500 m (ritmo gara) → Farmer's walk 100 m (leggero) → Wall ball (30× leggero)
+- Lavoro: 4000 m di corsa lenta → Vogatore 500 m (ritmo gara) → Farmer's walk 100 m (leggero) → Wall ball (30 × leggero)
 - Defaticamento: 500 m di corsa lenta
 
 **Intermedio** · circa 60′
 
-- Lavoro: 6000 m di corsa lenta → Vogatore 1000 m (ritmo gara) → Farmer's walk 200 m (peso gara) → Wall ball (50× peso gara)
+- Lavoro: 6000 m di corsa lenta → Vogatore 1000 m (ritmo gara) → Farmer's walk 200 m (peso gara) → Wall ball (50 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 **Avanzato** · circa 80′
 
-- Lavoro: 8000 m di corsa lenta → Vogatore 1000 m (ritmo gara) → Farmer's walk 200 m (peso gara) → Affondi con sandbag 100 m (peso gara) → Wall ball (75× peso gara)
+- Lavoro: 8000 m di corsa lenta → Vogatore 1000 m (ritmo gara) → Farmer's walk 200 m (peso gara) → Affondi con sandbag 100 m (peso gara) → Wall ball (75 × peso gara)
 - Defaticamento: 1000 m di corsa lenta
 
 ### Blocchi a soglia
