@@ -3567,7 +3567,11 @@ Lasciate fuori di proposito dall'ingresso rifatto (DECISIONI 2026-10-31 (9)):
 
 **Se non si fa:** chi ha un iPhone legge anche Health Connect, e viceversa; il benvenuto resta una schermata in più.
 
-## 60. I piani leggono il livello nuovo di ogni disciplina — *seguito del 31/10, da fare (Davide, 06/11: in un'altra sessione)*
+## 60. I piani leggono il livello nuovo di ogni disciplina — *fatto il 24/11*
+
+**Fatto il 24/11** (DECISIONI 2026-11-24): il nuoto ha i tempi dal passo sui 100 m, la corsa sotto fatica dell'Hyrox il passo
+di gara dal tempo dichiarato, il circuito e il WOD di CrossFit e OCR durano secondo il livello. I numeri sono da confermare con
+Davide. Il testo sotto è la richiesta com'era.
 
 Dal 31/10 «Cosa alleni» chiede il livello di ogni disciplina: il passo sui 100 m del nuoto, i tempi di Hyrox intero e mezzo,
 principiante, intermedio o avanzato per CrossFit e OCR, i km a settimana di camminata e trekking (V190, DECISIONI 2026-10-31
@@ -4836,7 +4840,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |
 | ~~**§58**~~ | I riquadri della home leggono la scheda del giorno | fatta: lo stesso blocco della chat nel prompt dei riquadri, nell'impronta e nella chiave della cache | — | fatta il 13/11 |
 | **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
-| **§60** | I piani leggono il livello nuovo | nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: le regole | in lista (31/10) |
+| ~~**§60**~~ | I piani leggono il livello nuovo | fatta: nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: conferma i numeri | fatta il 24/11 |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
 | **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); la build nuova (il permesso delle Foto, 16/11) aspetta il rinnovo dei minuti di Actions; Android aspetta i segreti della firma su GitHub | Luca: il rinnovo dei minuti, i segreti Android | in lista (16/11) |
 | **§65** | Il piano usa le schede dell'atleta e le sedute a mano | fatti il 02/11: le sedute a mano contate, i recuperi sulla griglia, «Uso le mie» con la rotazione A/B, le schede che mancano scritte da Myono, una strada sola; il 03/11 le righe del piano che aprono la scheda e i chili dell'ultima volta nelle schede di Myono, lo scarico messo dal tracker e la forma che manca nelle schede di Myono, la creazione guidata che va nel piano dell'atleta e i chili anche nella sua scheda sola. Resta: Hyrox e le gare (passo 5) | Luca: il campo del recupero (proporre o rifiutare), se potare `SchedulePlanService.create`; Davide: le soglie della forma, le famiglie delle schede che completano, i chili dell'ultima volta, `TRAINING` come palestra | passi 0-4, R, F fatti (02/11), il resto del 4 e lo scarico nel tracker (03/11); il 5 in lista |

@@ -33,8 +33,8 @@ public class ScheduleTemplates {
 
     /** Il chilometro secco di chi non l'ha detto: lo stesso ripiego di {@code PlanCalendar.specOf}. */
     static final int PACE_IF_UNSAID = 300;
-    /** I cento metri in vasca di chi non l'ha detto. */
-    static final int SWIM_PACE_IF_UNSAID = 120;
+    /** I cento metri in vasca di chi non l'ha detto: quelli del piano ({@link PlanWriter#SWIM_PACE_IF_UNSAID}). */
+    static final int SWIM_PACE_IF_UNSAID = PlanWriter.SWIM_PACE_IF_UNSAID;
 
     private final UserDisciplineRepository disciplines;
     private final org.springframework.context.MessageSource messages;
@@ -132,16 +132,16 @@ public class ScheduleTemplates {
             }
             case SWIM_EASY -> {
                 rows.add(row(Kind.WARMUP, 1, 200, null, null, null, null));
-                rows.add(row(Kind.WORK, 1, 1000, null, hundred(swim + 10), null, null));
+                rows.add(row(Kind.WORK, 1, 1000, null, hundred(swim + PlanWriter.SWIM_EASY_OFFSET), null, null));
                 rows.add(row(Kind.COOLDOWN, 1, 200, null, null, null, null));
             }
             case SWIM_PACE -> {
                 rows.add(row(Kind.WARMUP, 1, 300, null, null, null, null));
-                rows.add(row(Kind.WORK, 10, 100, null, hundred(swim - 5), 20, null));
+                rows.add(row(Kind.WORK, 10, 100, null, hundred(swim + PlanWriter.SWIM_PACE_OFFSET), 20, null));
                 rows.add(row(Kind.COOLDOWN, 1, 200, null, null, null, null));
             }
             case SWIM_LONG -> {
-                rows.add(row(Kind.WORK, 1, 2000, null, hundred(swim + 15), null, null));
+                rows.add(row(Kind.WORK, 1, 2000, null, hundred(swim + PlanWriter.SWIM_LONG_OFFSET), null, null));
             }
             case HYROX_SIMULATION -> {
                 for (HyroxStation station : HyroxStation.values()) {

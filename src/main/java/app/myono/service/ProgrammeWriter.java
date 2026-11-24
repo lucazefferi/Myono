@@ -87,7 +87,7 @@ public final class ProgrammeWriter {
     private static final int THRESHOLD_OVER_FLAT = 25;
     private static final int MARATHON_PACE_OVER_FLAT = 70;
     private static final int HALF_PACE_OVER_FLAT = 50;
-    private static final int HYROX_RUN_OVER_FLAT = 40;
+    private static final int HYROX_RUN_OVER_FLAT = PlanWriter.HYROX_RUN_OVER_FLAT;
     private static final int LONG_OVER_FLAT = 85;
     private static final int EASY_OVER_FLAT = 95;
 
