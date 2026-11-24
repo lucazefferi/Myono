@@ -790,6 +790,14 @@ Cosa tenere d'occhio:
   conosce, e la `V138` è additiva (§4, «Rolling back a deploy»).
 - **In memoria** il catalogo occupa qualche centinaio di KB, fisso: non cresce con gli atleti.
 
+**Il catalogo degli allenamenti si controlla all'avvio, e non scrive niente** (dal 24/11/2026). Accanto a quello degli
+esercizi c'è `src/main/resources/catalogo/allenamenti.json`, gli allenamenti di Hyrox (e poi CrossFit e OCR) da cui
+vengono i modelli di «Nuovo circuito»: sta in memoria, non va nel database, non ha variabili né migrazioni. **Se il file è
+sbagliato l'applicazione non parte**, come sopra: il registro dice `allenamenti: <id> <livello>: <cosa non va>` per una
+regola non rispettata, o l'errore di lettura del JSON per un campo scritto male; il deploy nuovo non passa il controllo di
+salute e resta attivo quello di prima; si corregge il file e si rilascia. Lo controlla `TheWorkoutCatalogTest`, nella
+suite. Un rollback non lascia niente indietro.
+
 **Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di
 prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel registro) ha fatto il suo giro al primo
 avvio dopo il catalogo, e dal 05/10 è tolto - Luca: un nome libero è un esercizio a sé. Un nome si collega quando si

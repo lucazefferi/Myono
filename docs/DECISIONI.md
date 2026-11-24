@@ -574,6 +574,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (8) — Le calorie degli allenamenti scritti a mano o dal vivo si vedono ovunque, il nome scritto resta il titolo, e un «Altro» non capito vale 6 MET finché la lettura del nome non lo ricalcola
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
+- 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -51438,6 +51439,58 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+
+Davide, 24/11: *«Adesso dobbiamo abilitare Myono a generare schede per CrossFit, Hyrox e OCR. Come possiamo fare per fargli
+un database di schede sensate da cui attingere?»*, e sulla proposta in quattro lotti: *«Ok fai come dici te»*.
+
+**Prima.** Per la palestra Myono compone una scheda dallo scheletro e dal catalogo degli esercizi. Per Hyrox, CrossFit e OCR
+no: il piano scrive una riga generica («Circuito · 25' a ritmo costante»), e «Nuovo circuito» aveva due modelli scritti nel
+codice, la simulazione con le stazioni senza metri e «Corsa e wall ball», con la corsa alla soglia per tutti.
+
+**Ora, lotto 1** (DA-FARE §104): **il catalogo degli allenamenti**, il gemello di quello degli esercizi.
+
+- **Un file**, `src/main/resources/catalogo/allenamenti.json`, letto all'avvio da `WorkoutCatalog`; niente nel database. Ogni
+  allenamento ha i due nomi, a cosa serve, la forma (simulazione, a giri, ripetute, continuo), lo stimolo (ritmo gara, soglia,
+  aerobico, forza resistente) e **tre versioni, una per livello**, sempre tutte e tre. Una versione è fatta di parti
+  (riscaldamento, lavoro, defaticamento) e di passi: un tratto di corsa con il suo passo, o **un esercizio del catalogo degli
+  esercizi, per id**, con una misura sola fra metri, secondi e ripetizioni e il suo sforzo.
+- **Il file si controlla all'avvio, e un file sbagliato non fa partire l'applicazione**, come una migrazione e come il catalogo
+  degli esercizi; `TheWorkoutCatalogTest` lo legge prima di ogni push. Le regole sono quelle che fanno di ogni versione una
+  scheda che si salva: l'esercizio c'è nel catalogo, una simulazione incontra le stazioni nell'ordine di gara, le ripetute sono
+  un passo solo ripetuto, e i blocchi non superano i venti di una scheda. Ogni versione passa dal salvataggio vero, nelle due
+  lingue.
+- **Diciotto allenamenti di Hyrox**, con la corsa e le otto stazioni: le simulazioni (intera e le due metà), la corsa sotto
+  fatica con ogni stazione, le ripetute agli ergometri e alle slitte, i trasporti, l'aerobico misto, il lungo con le stazioni
+  in fondo. **I chili non sono scritti**: il peso di gara dipende dalla categoria, e il passo di una stazione dice
+  «leggero», «peso gara», «pesante» (per ergometri e burpee «facile», «ritmo gara», «forte»).
+- **La pagina che Davide rilegge**, `docs/prodotto/CATALOGO-ALLENAMENTI.md`, è scritta dal file:
+  `TheWorkoutCataloguePageIsCurrentTest` la confronta, e quando il file cambia lascia la pagina giusta in `target/`.
+- **I due modelli di Hyrox di «Nuovo circuito» vengono dal catalogo** (`ScheduleTemplates`, `WorkoutBlocks`): nella versione
+  del livello dell'atleta, con le stazioni che hanno i loro metri e le ripetizioni, e la corsa al passo di gara del suo tempo
+  dichiarato (o il chilometro secco più 40", come nei piani) invece della soglia. Un passo ripetuto è un blocco con le sue
+  serie; più passi a giri sono un blocco per passo e per giro, con il recupero dopo il giro. Il campo «Passo» è stretto, e le
+  parole sono corte apposta: «25× peso gara», «leggero», «forte».
+- **Nella corsa sotto fatica la stazione viene prima della corsa** (dalla revisione indipendente del 24/11): con il giro
+  scritto «corsa, stazione, recupero» non si correva mai subito dopo la stazione, che è lo scopo della seduta. I giri di
+  wall ball, slitte, trasporti e burpee sono «stazione, corsa, recupero».
+- **Il riassunto di un blocco con una stazione senza metri** comincia dal nome della stazione: il server metteva « · »
+  davanti, e «4 × » davanti a niente (`fragments/plan-blocks.html`); app.js lo scriveva già giusto.
+- **Il livello di Hyrox viene dal tempo** (`PlanWriter.hyroxLevel`): l'Hyrox non ha un livello a parole come CrossFit e OCR.
+  Sotto 1:15:00 avanzato, sotto 1:40:00 intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di
+  allenamento in su, altrimenti principiante. Mai avanzato senza un tempo.
+
+**Non fatto, di proposito, e in lista** (DA-FARE §104): il CrossFit e l'OCR (lotti 2 e 3), che chiedono a un blocco di
+nominare un esercizio del catalogo e non solo una stazione; il piano che sceglie dal catalogo al posto della riga generica
+(lotto 4). Per questo oggi un allenamento di Hyrox usa solo la corsa e le otto stazioni, e il server lo fa rispettare. Gli
+allenamenti non usati dai due modelli sono nel file e nella pagina, e non ancora in nessuna schermata. **Due cose note,
+lasciate come sono**: i chilometri di una scheda sommano anche i metri delle stazioni (la regola c'era già: la simulazione
+intera dice 12,5 km, 10 di corsa e 2,5 fra ergometri, slitte e trasporti), e con il tempo di Hyrox dichiarato ma senza il
+passo di corsa la soglia e le ripetute escono dal ripiego di 5:00 e possono essere più lente del passo di gara - i due
+modelli di oggi usano solo il lento e il passo di gara, e si sistema con il lotto 4, quando gli altri allenamenti arrivano
+all'atleta. **I numeri sono
+proposte da confermare con Davide**, che decide le regole di allenamento: gli allenamenti uno per uno, e le soglie del livello.
 
 ## 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 

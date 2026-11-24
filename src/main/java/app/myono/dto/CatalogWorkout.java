@@ -1,0 +1,134 @@
+package app.myono.dto;
+
+import java.util.List;
+import java.util.Map;
+
+import app.myono.model.SkillLevel;
+import app.myono.model.SportType;
+import app.myono.model.TrainingPlanBlock;
+
+/**
+ * Un allenamento del catalogo di Hyrox, CrossFit e OCR, come sta nel file ({@code catalogo/allenamenti.json}; 24/11,
+ * DA-FARE §104, lotto 1): cos'e', a cosa serve, e le sue tre versioni - una per livello - fatte di parti che una scheda a
+ * blocchi sa tenere.
+ *
+ * <p><b>Perche' esiste.</b> Davide, 24/11: <i>«Abilitare Myono a generare schede per CrossFit, Hyrox e OCR [...] un
+ * database di schede sensate da cui attingere»</i>. Per la palestra Myono compone una scheda da uno scheletro e dal
+ * catalogo degli esercizi; per questi sport una seduta e' un allenamento intero - una simulazione, i giri di corsa e
+ * stazione, le ripetute di una stazione - e si sceglie fra allenamenti gia' scritti, non si compone un pezzo alla volta.
+ *
+ * <p>I movimenti sono gli esercizi del catalogo ({@link CatalogExercise}), per id: un nome solo per lo stesso esercizio,
+ * nella scheda di palestra e nell'allenamento. Le regole del file le controlla {@code WorkoutCatalog} all'avvio.
+ *
+ * @param id       la chiave, stabile: lettere minuscole, cifre e trattino basso
+ * @param nameIt   il nome in italiano
+ * @param nameEn   il nome in inglese
+ * @param sports   le discipline a cui serve
+ * @param format   com'e' fatto
+ * @param stimulus cosa allena: e' quello che decide in che giorno del piano sta
+ * @param whyIt    a cosa serve, in una frase, in italiano
+ * @param whyEn    a cosa serve, in una frase, in inglese
+ * @param versions le tre versioni, una per livello: tutte e tre, sempre
+ */
+public record CatalogWorkout(String id, String nameIt, String nameEn, List<SportType> sports, Format format,
+        Stimulus stimulus, String whyIt, String whyEn, Map<SkillLevel, Version> versions) {
+
+    public CatalogWorkout {
+        sports = sports == null ? List.of() : List.copyOf(sports);
+        versions = versions == null ? Map.of() : Map.copyOf(versions);
+    }
+
+    /** Com'e' fatto un allenamento. Le regole di ogni forma le controlla {@code WorkoutCatalog}. */
+    public enum Format {
+        /** La gara o un suo pezzo: corsa e stazione, nell'ordine di gara, senza giri. */
+        SIMULATION,
+        /** Giri uguali di piu' cose di fila: corsa e stazione, o piu' stazioni. */
+        ROUNDS,
+        /** Ripetute di una cosa sola, con il recupero fra l'una e l'altra. */
+        INTERVALS,
+        /** Un lavoro continuo, senza giri: un lungo con le stazioni in fondo. */
+        CONTINUOUS
+    }
+
+    /** Cosa allena. */
+    public enum Stimulus {
+        /** Il ritmo e l'ordine della gara. */
+        RACE_PACE,
+        /** Un lavoro sostenuto, appena sotto il limite. */
+        THRESHOLD,
+        /** Volume facile: il motore. */
+        AEROBIC,
+        /** La forza che dura: slitte, trasporti, affondi, wall ball. */
+        STRENGTH_ENDURANCE
+    }
+
+    /** Il passo di un tratto di corsa, rispetto ai passi dell'atleta: i secondi li mette chi scrive la scheda. */
+    public enum Pace {
+        /** La corsa lenta. */
+        EASY,
+        /** Il passo della corsa in gara. */
+        RACE,
+        /** Il passo della soglia. */
+        THRESHOLD,
+        /** Il passo delle ripetute. */
+        FAST
+    }
+
+    /** Quanto forte si fa una stazione: il carico per quelle con un peso, il ritmo per le altre. */
+    public enum Effort {
+        /** Piu' leggero del peso di gara, o un ritmo facile. */
+        EASY,
+        /** Il peso e il ritmo di gara. */
+        RACE,
+        /** Piu' del peso di gara, o un ritmo forte. */
+        HARD
+    }
+
+    /**
+     * Una versione: quanto dura, piu' o meno, e le sue parti nell'ordine in cui si fanno.
+     *
+     * @param minutes la durata stimata, riscaldamento e defaticamento compresi
+     */
+    public record Version(int minutes, List<Part> parts) {
+
+        public Version {
+            parts = parts == null ? List.of() : List.copyOf(parts);
+        }
+    }
+
+    /**
+     * Una parte: il riscaldamento, un lavoro, il defaticamento. Un lavoro con piu' di un giro ripete i suoi passi, con il
+     * recupero fra un giro e l'altro.
+     *
+     * @param rounds quanti giri; nel file si puo' non scrivere, e vale uno
+     * @param restS  il recupero fra un giro e l'altro, in secondi, o null
+     */
+    public record Part(TrainingPlanBlock.Kind kind, Integer rounds, Integer restS, List<Step> steps) {
+
+        public Part {
+            rounds = rounds == null ? Integer.valueOf(1) : rounds;
+            steps = steps == null ? List.of() : List.copyOf(steps);
+        }
+    }
+
+    /**
+     * Un passo: un tratto di corsa ({@code run}, i metri, con il suo {@code pace}) oppure un esercizio del catalogo
+     * ({@code exercise}, con una misura sola fra metri, secondi e ripetizioni, e il suo {@code effort}). Mai tutti e due.
+     *
+     * @param run      i metri di corsa, o null
+     * @param pace     il passo della corsa
+     * @param exercise l'id dell'esercizio nel catalogo, o null
+     * @param metres   i metri dell'esercizio (la slitta, il vogatore)
+     * @param seconds  i secondi dell'esercizio
+     * @param reps     le ripetizioni dell'esercizio (i wall ball)
+     * @param effort   quanto forte
+     */
+    public record Step(Integer run, Pace pace, String exercise, Integer metres, Integer seconds, Integer reps,
+            Effort effort) {
+
+        /** Se e' un tratto di corsa. */
+        public boolean isRun() {
+            return run != null;
+        }
+    }
+}

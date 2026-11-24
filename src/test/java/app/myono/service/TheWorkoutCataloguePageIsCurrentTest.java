@@ -1,0 +1,181 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+
+import app.myono.dto.BlockFields;
+import app.myono.dto.CatalogWorkout;
+import app.myono.dto.CatalogWorkout.Part;
+import app.myono.dto.CatalogWorkout.Step;
+import app.myono.dto.CatalogWorkout.Version;
+import app.myono.model.GymPlace;
+import app.myono.model.SkillLevel;
+import app.myono.model.SportType;
+import app.myono.model.TrainingPlanBlock.Kind;
+
+/**
+ * {@code docs/prodotto/CATALOGO-ALLENAMENTI.md} è il catalogo degli allenamenti, scritto da qui (24/11, DA-FARE §104).
+ *
+ * <p><b>Perché.</b> Gli allenamenti li rivede Davide, che decide le regole di allenamento, e li rivede leggendo: una
+ * pagina scritta a mano accanto a un file JSON invecchia al primo numero corretto in uno solo dei due. Questa prova scrive
+ * la pagina dal file, la confronta con quella del repository, e quando non è uguale lascia quella giusta in
+ * {@code target/catalogo-allenamenti.txt}: si copia, e il commit porta il file e la sua pagina insieme.
+ */
+class TheWorkoutCataloguePageIsCurrentTest {
+
+    private static final Path PAGE = Path.of("docs/prodotto/CATALOGO-ALLENAMENTI.md");
+    private static final Path FRESH = Path.of("target/catalogo-allenamenti.txt");
+
+    private static final ExerciseCatalog EXERCISES = new ExerciseCatalog(app.myono.TestJson.mapper());
+    private static final WorkoutCatalog CATALOG = new WorkoutCatalog(app.myono.TestJson.mapper(), EXERCISES);
+    private static final WorkoutBlocks BLOCKS = new WorkoutBlocks(EXERCISES, messages());
+
+    private static final Map<SkillLevel, String> LEVELS = Map.of(SkillLevel.BEGINNER, "Principiante",
+            SkillLevel.INTERMEDIATE, "Intermedio", SkillLevel.ADVANCED, "Avanzato");
+    private static final Map<CatalogWorkout.Format, String> FORMATS = Map.of(
+            CatalogWorkout.Format.SIMULATION, "simulazione", CatalogWorkout.Format.ROUNDS, "a giri",
+            CatalogWorkout.Format.INTERVALS, "ripetute", CatalogWorkout.Format.CONTINUOUS, "continuo");
+    private static final Map<CatalogWorkout.Stimulus, String> STIMULI = Map.of(
+            CatalogWorkout.Stimulus.RACE_PACE, "ritmo gara", CatalogWorkout.Stimulus.THRESHOLD, "soglia",
+            CatalogWorkout.Stimulus.AEROBIC, "aerobico", CatalogWorkout.Stimulus.STRENGTH_ENDURANCE, "forza resistente");
+    private static final Map<CatalogWorkout.Pace, String> PACES = Map.of(
+            CatalogWorkout.Pace.EASY, "lenta", CatalogWorkout.Pace.RACE, "al passo di gara",
+            CatalogWorkout.Pace.THRESHOLD, "alla soglia", CatalogWorkout.Pace.FAST, "al passo delle ripetute");
+    private static final Map<Kind, String> KINDS = Map.of(Kind.WARMUP, "Riscaldamento", Kind.WORK, "Lavoro",
+            Kind.COOLDOWN, "Defaticamento");
+    private static final Map<GymPlace, String> PLACES = Map.of(GymPlace.FULL_GYM, "palestra completa",
+            GymPlace.BASIC_GYM, "palestra piccola", GymPlace.HOME_DUMBBELLS, "casa con i manubri",
+            GymPlace.BODYWEIGHT, "ovunque");
+    private static final Map<SportType, String> SPORTS = Map.of(SportType.HYROX, "Hyrox", SportType.CROSSFIT, "CrossFit",
+            SportType.OCR, "OCR");
+
+    private static ReloadableResourceBundleMessageSource messages() {
+        ReloadableResourceBundleMessageSource source = new ReloadableResourceBundleMessageSource();
+        source.setBasename("file:" + Path.of("src/main/resources/messages").toString().replace('\\', '/'));
+        source.setDefaultEncoding("UTF-8");
+        source.setFallbackToSystemLocale(false);
+        return source;
+    }
+
+    @Test
+    @DisplayName("la pagina del catalogo degli allenamenti è quella che il file scrive")
+    void thePageIsTheFile() throws IOException {
+        String fresh = page();
+        String written = Files.exists(PAGE) ? Files.readString(PAGE, StandardCharsets.UTF_8).replace("\r\n", "\n") : "";
+        if (!fresh.equals(written)) {
+            Files.createDirectories(FRESH.getParent());
+            Files.writeString(FRESH, fresh, StandardCharsets.UTF_8);
+        }
+        assertThat(written).as(PAGE + " non è più il catalogo: la pagina giusta è in " + FRESH + ", da copiare")
+                .isEqualTo(fresh);
+    }
+
+    private static String page() {
+        StringBuilder page = new StringBuilder();
+        page.append("# Il catalogo degli allenamenti\n\n");
+        page.append("Gli allenamenti di Hyrox (poi CrossFit e OCR), ognuno in tre versioni, una per livello. Oggi ne vengono i due\n");
+        page.append("modelli di Hyrox di «Nuovo circuito»; il piano che sceglie da qui le sue sedute è ancora da fare\n");
+        page.append("(`docs/lavoro/DA-FARE.md` §104). **Questa pagina è scritta dal file**\n");
+        page.append("`src/main/resources/catalogo/allenamenti.json` (`TheWorkoutCataloguePageIsCurrentTest`): non si corregge\n");
+        page.append("qui. Si corregge il file, la prova lascia la pagina giusta in `target/catalogo-allenamenti.txt`, e si copia.\n\n");
+        page.append("**Le regole di allenamento le decide Davide.** Gli allenamenti sono stati scritti su delega, dai\n");
+        page.append("formati della gara e dalla letteratura: sono proposte da rivedere, uno per uno. Per ognuno si può dire\n");
+        page.append("«va bene», «cambia questi numeri», «toglilo», o darne uno nuovo.\n\n");
+        page.append("**Come si legge.** La corsa ha il passo dell'atleta: *lenta*, *al passo di gara* (dal tempo di Hyrox\n");
+        page.append("dichiarato, o dal chilometro secco), *alla soglia*, *al passo delle ripetute*. Una stazione ha lo sforzo: per\n");
+        page.append("quelle con un peso *leggero*, *peso gara*, *pesante*; per gli ergometri e i burpee *facile*,\n");
+        page.append("*ritmo gara*, *forte*. I chili non sono scritti: il peso di gara dipende dalla categoria. La durata è una\n");
+        page.append("stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto ")
+                .append(BlockFields.clock(PlanWriter.HYROX_ADVANCED_UNDER_S)).append(" avanzato, sotto ")
+                .append(BlockFields.clock(PlanWriter.HYROX_INTERMEDIATE_UNDER_S)).append("\nintermedio (")
+                .append(BlockFields.clock(PlanWriter.HYROX_HALF_ADVANCED_UNDER_S)).append(" e ")
+                .append(BlockFields.clock(PlanWriter.HYROX_HALF_INTERMEDIATE_UNDER_S))
+                .append(" sul mezzo); senza un tempo, intermedio da un anno di allenamento in su.\n\n");
+
+        for (SportType sport : List.of(SportType.HYROX, SportType.CROSSFIT, SportType.OCR)) {
+            List<CatalogWorkout> ofSport = CATALOG.all().stream().filter(one -> one.sports().contains(sport)).toList();
+            if (ofSport.isEmpty()) {
+                continue;
+            }
+            page.append("## ").append(SPORTS.get(sport)).append(" — ").append(ofSport.size()).append(" allenamenti\n\n");
+            page.append("| Allenamento | Forma | Stimolo | Durata (P · I · A) | Dove |\n|---|---|---|---|---|\n");
+            for (CatalogWorkout workout : ofSport) {
+                page.append("| ").append(workout.nameIt()).append(" | ").append(FORMATS.get(workout.format())).append(" | ")
+                        .append(STIMULI.get(workout.stimulus())).append(" | ")
+                        .append(List.of(SkillLevel.values()).stream()
+                                .map(level -> workout.versions().get(level).minutes() + "′")
+                                .collect(Collectors.joining(" · ")))
+                        .append(" | ").append(PLACES.get(placeOf(workout))).append(" |\n");
+            }
+            page.append('\n');
+            for (CatalogWorkout workout : ofSport) {
+                page.append("### ").append(workout.nameIt()).append("\n\n");
+                page.append('`').append(workout.id()).append("` · ").append(FORMATS.get(workout.format())).append(" · ")
+                        .append(STIMULI.get(workout.stimulus())).append(" · in inglese «").append(workout.nameEn())
+                        .append("»\n\n");
+                page.append("> ").append(workout.whyIt()).append("\n\n");
+                for (SkillLevel level : SkillLevel.values()) {
+                    Version version = workout.versions().get(level);
+                    page.append("**").append(LEVELS.get(level)).append("** · circa ").append(version.minutes())
+                            .append("′\n\n");
+                    for (Part part : version.parts()) {
+                        page.append("- ").append(line(part)).append('\n');
+                    }
+                    page.append('\n');
+                }
+            }
+        }
+        return page.toString();
+    }
+
+    /** «Lavoro, 4 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Wall ball, 25× peso gara». */
+    private static String line(Part part) {
+        String steps = part.steps().stream().map(TheWorkoutCataloguePageIsCurrentTest::step)
+                .collect(Collectors.joining(" → "));
+        if (part.rounds() == 1) {
+            return KINDS.get(part.kind()) + ": " + steps;
+        }
+        String rest = part.restS() == null ? "senza recupero" : "con " + BlockFields.clock(part.restS()) + " di recupero";
+        return part.steps().size() == 1
+                ? KINDS.get(part.kind()) + ": " + part.rounds() + " × " + steps + ", " + rest
+                : KINDS.get(part.kind()) + ", " + part.rounds() + " giri " + rest + ": " + steps;
+    }
+
+    private static String step(Step step) {
+        if (step.isRun()) {
+            return step.run() + " m di corsa " + PACES.get(step.pace());
+        }
+        String name = EXERCISES.find(step.exercise()).orElseThrow().nameIt();
+        String measure = step.metres() != null ? " " + step.metres() + " m"
+                : step.seconds() != null ? " " + BlockFields.clock(step.seconds()) : "";
+        return name + measure + " (" + BLOCKS.target(step, Locale.ITALIAN) + ")";
+    }
+
+    /** Il luogo più ricco che un suo esercizio chiede: una slitta vuole la palestra completa, la sola corsa niente. */
+    private static GymPlace placeOf(CatalogWorkout workout) {
+        GymPlace place = GymPlace.BODYWEIGHT;
+        for (Version version : workout.versions().values()) {
+            for (Part part : version.parts()) {
+                for (Step step : part.steps()) {
+                    if (!step.isRun()) {
+                        GymPlace needs = EXERCISES.find(step.exercise()).orElseThrow().minPlace();
+                        place = needs.ordinal() < place.ordinal() ? needs : place;
+                    }
+                }
+            }
+        }
+        return place;
+    }
+}

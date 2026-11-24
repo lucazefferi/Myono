@@ -464,6 +464,15 @@ dalla seduta dell'indirizzo (`PlannedSessionService.measuredByDistance`), con il
 mai un campo del corpo del telefono. E al modello non arrivano
 mai insieme una consegna («giudicalo tu») e un numero di Java che la contraddice: ha creduto al numero.
 
+**Un allenamento di Hyrox, CrossFit o OCR è una riga del catalogo, non codice** (24/11, DA-FARE §104). Per questi sport una
+seduta è un allenamento intero, e viene da `catalogo/allenamenti.json` (`WorkoutCatalog`), dove ognuno ha tre
+versioni per livello con i movimenti del catalogo degli esercizi per id: oggi i due modelli di Hyrox di «Nuovo circuito», poi
+le sedute del piano (lotto 4). Un allenamento nuovo, o un numero corretto, è una riga
+del file: le regole le controlla l'avvio (un file sbagliato non fa partire l'applicazione, quindi `TheWorkoutCatalogTest` prima
+del push), i blocchi li scrive `WorkoutBlocks`, e la pagina che Davide rilegge (`docs/prodotto/CATALOGO-ALLENAMENTI.md`) si
+copia da `target/` quando `TheWorkoutCataloguePageIsCurrentTest` va rossa. Finché un blocco nomina solo una stazione, un
+allenamento di Hyrox usa la corsa e le otto stazioni. Il livello di Hyrox viene dal tempo (`PlanWriter.hyroxLevel`).
+
 **Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
 serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul
 catalogo in memoria. Una regola nuova di palestra è una costante o una riga di tabella lì, con il perché accanto, e un

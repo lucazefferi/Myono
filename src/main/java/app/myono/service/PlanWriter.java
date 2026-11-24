@@ -176,6 +176,35 @@ public final class PlanWriter {
     }
 
     /**
+     * Sotto quale tempo un atleta di Hyrox e' avanzato, e sotto quale intermedio (DA-FARE §104): 1:15:00 e 1:40:00 sulla
+     * gara intera, 36:00 e 48:00 sul mezzo. L'Hyrox non ha un livello a parole come CrossFit e OCR (V190): ha il tempo, e la
+     * versione di un allenamento del catalogo ({@code WorkoutCatalog}) si sceglie da li'. Numeri da confermare con Davide.
+     */
+    static final int HYROX_ADVANCED_UNDER_S = 75 * 60;
+    static final int HYROX_INTERMEDIATE_UNDER_S = 100 * 60;
+    static final int HYROX_HALF_ADVANCED_UNDER_S = 36 * 60;
+    static final int HYROX_HALF_INTERMEDIATE_UNDER_S = 48 * 60;
+
+    /**
+     * Il livello di un atleta di Hyrox dal miglior tempo dichiarato: l'intero se c'e', se no il mezzo. Senza un tempo
+     * decide da quanto si allena: almeno un anno e' intermedio, meno - o non detto - principiante, la scelta prudente. Mai
+     * avanzato senza un tempo che lo dica.
+     *
+     * @param yearsTraining da quanti anni si allena nella disciplina, o null
+     */
+    public static SkillLevel hyroxLevel(Integer fullSeconds, Integer halfSeconds, Integer yearsTraining) {
+        if (fullSeconds != null && fullSeconds > 0) {
+            return fullSeconds < HYROX_ADVANCED_UNDER_S ? SkillLevel.ADVANCED
+                    : fullSeconds < HYROX_INTERMEDIATE_UNDER_S ? SkillLevel.INTERMEDIATE : SkillLevel.BEGINNER;
+        }
+        if (halfSeconds != null && halfSeconds > 0) {
+            return halfSeconds < HYROX_HALF_ADVANCED_UNDER_S ? SkillLevel.ADVANCED
+                    : halfSeconds < HYROX_HALF_INTERMEDIATE_UNDER_S ? SkillLevel.INTERMEDIATE : SkillLevel.BEGINNER;
+        }
+        return yearsTraining != null && yearsTraining >= 1 ? SkillLevel.INTERMEDIATE : SkillLevel.BEGINNER;
+    }
+
+    /**
      * Il piano come lo legge il generatore, con i ripieghi gia' applicati da chi chiama.
      *
      * @param discipline la disciplina del piano, o null per uno sport che non e' di Myono

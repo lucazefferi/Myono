@@ -2686,6 +2686,13 @@ informativo senza vendor lock-in.
 > **[v4.167] (2026-10-09)** **«Parti da un modello di Myono»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
 > Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox; **[v4.181]** e il fartlek. Il modello riempie la pagina con i passi dell'atleta
 > (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
+> **[v4.604] (2026-11-24)** **I due modelli di Hyrox vengono dal catalogo degli allenamenti**
+> (`catalogo/allenamenti.json`, `docs/prodotto/CATALOGO-ALLENAMENTI.md`; DECISIONI 2026-11-24 (2)): «Simulazione Hyrox» è la
+> gara nel suo ordine con il riscaldamento e il defaticamento (intera per intermedi e avanzati, a metà distanza per chi
+> comincia), «Corsa e wall ball» i giri di wall ball e corsa subito dopo, nella versione del livello dell'atleta (dal tempo di
+> Hyrox dichiarato; senza un tempo e senza un anno di allenamento, principiante) e con la corsa al suo passo di gara; le
+> stazioni hanno i metri o le ripetizioni e lo sforzo («25× peso gara»). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
+> le stazioni della simulazione senza misura.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

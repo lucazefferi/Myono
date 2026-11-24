@@ -4765,6 +4765,30 @@ passare. Luca, 23/11: *«Sì, in lista»*.
 **Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
 nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
+## 104. Il catalogo degli allenamenti di Hyrox, CrossFit e OCR — *lotto 1 fatto il 24/11; lotti 2, 3 e 4 da fare*
+
+Davide, 24/11: *«Abilitare Myono a generare schede per CrossFit, Hyrox e OCR [...] un database di schede sensate da cui
+attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regole sono in DECISIONI 2026-11-24 (2).
+
+1. **Fatto il 24/11: il catalogo e l'Hyrox.** Il file `catalogo/allenamenti.json` con diciotto allenamenti di Hyrox in tre
+   versioni per livello, `WorkoutCatalog` che lo legge e lo controlla all'avvio, `WorkoutBlocks` che ne fa i blocchi di una
+   scheda, i due modelli di Hyrox di «Nuovo circuito» che vengono da lì, e la pagina per Davide,
+   `docs/prodotto/CATALOGO-ALLENAMENTI.md`, scritta dal file.
+2. **Da fare: il CrossFit.** Un blocco oggi nomina una stazione di Hyrox o niente: per un WOD deve poter nominare un esercizio
+   del catalogo (una colonna e una migrazione, la pagina della scheda, il tracker), con le ripetizioni e il carico. Poi gli
+   allenamenti (AMRAP, EMOM, a tempo, intervalli), con i sostituti dei movimenti difficili per livello.
+3. **Da fare: l'OCR.** Presa, trasporti, corsa su terreno vario: con il blocco del lotto 2.
+4. **Da fare: il piano sceglie dal catalogo.** Al posto della riga generica («Circuito», «Corsa sotto fatica», «WOD»), una
+   seduta del piano è un allenamento del catalogo scelto da Java - il ruolo del giorno, la fase, il livello, il luogo, mai lo
+   stesso a breve - con la sua scheda. Con le catture prima di unire. Qui gli allenamenti che oggi sono solo nel file
+   arrivano all'atleta. Da sistemare qui: la soglia e le ripetute di chi ha dichiarato il tempo di Hyrox ma non il passo
+   di corsa (oggi dal ripiego di 5:00, anche più lente del passo di gara), e se i chilometri di una scheda devono contare
+   i metri delle stazioni.
+
+**Aspetta Davide:** la revisione degli allenamenti di Hyrox sulla pagina, uno per uno, e le soglie del livello (1:15:00 e
+1:40:00). *Se non si fanno i lotti 2-4:* per CrossFit e OCR resta la riga generica, e sedici dei diciotto allenamenti di Hyrox
+restano dove l'atleta non li vede.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4829,6 +4853,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
+| **§104** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatto il lotto 1 (24/11): il file, diciotto allenamenti di Hyrox in tre versioni, i due modelli di «Nuovo circuito» dal catalogo, la pagina per Davide. Restano il CrossFit (un blocco che nomina un esercizio), l'OCR, e il piano che sceglie dal catalogo | Davide: la revisione degli allenamenti e le soglie del livello | lotto 1 fatto (24/11), 2-4 in lista |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

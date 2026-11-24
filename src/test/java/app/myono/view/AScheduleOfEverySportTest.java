@@ -350,4 +350,38 @@ class AScheduleOfEverySportTest {
                 .as("si apre sul passo «Scheda»").contains("data-plan-create-start=\"2\"")
                 .as("il sommario dice la misura").contains("6 × 1000 m · 4:40/km");
     }
+
+    /**
+     * Una stazione contata a ripetizioni non ha metri (24/11, il catalogo degli allenamenti: «Wall balls · 25× peso gara»): il sommario scritto dal server metteva comunque « · » davanti alla stazione, e «4 × » davanti a niente. app.js
+     * lo scriveva già giusto, ma solo dopo il primo tasto.
+     */
+    @Test
+    @DisplayName("il sommario di una stazione senza metri comincia dal suo nome: niente punto davanti, niente «4 ×» a vuoto")
+    void aStationWithoutMetresStartsWithItsName() {
+        GymPages.Server server = new GymPages.Server();
+        PlanBlocksForm circuit = new PlanBlocksForm();
+        circuit.setName("Corsa e wall ball");
+        circuit.setSport("HYROX");
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 1, 1000,
+                null, "5:19/km", null, null));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 1, null,
+                null, "25× peso gara", 60, "WALL_BALLS"));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 4, null,
+                null, "20× peso gara", 60, "WALL_BALLS"));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 6, 25,
+                null, "peso gara", 90, "SLED_PUSH"));
+        org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Template.HYROX_STATIONS),
+                org.mockito.ArgumentMatchers.any())).thenReturn(circuit);
+        Map<String, Object> chosen = new HashMap<>();
+        assertThat(server.newPlan("HYROX", "hyrox_stations", chosen)).isEqualTo("plan/new");
+        java.util.List<String> summaries = new java.util.ArrayList<>();
+        java.util.regex.Matcher what = java.util.regex.Pattern.compile("data-block-summary-what[^>]*>([^<]*)<")
+                .matcher(TemplatePages.main("plan/new", chosen));
+        while (what.find()) {
+            summaries.add(what.group(1).strip());
+        }
+        assertThat(summaries).startsWith("1000 m · 5:19/km", "Wall balls · 25× peso gara",
+                "Wall balls · 20× peso gara", "6 × 25 m · Sled push · peso gara");
+    }
 }

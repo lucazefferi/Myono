@@ -1,0 +1,1753 @@
+{
+  "source": {
+    "author": "Myono",
+    "written": "2026-11-24",
+    "note": "Proposte scritte su delega, dai formati della gara e dalla letteratura; i numeri sono da confermare con Davide (DA-FARE §104)."
+  },
+  "workouts": [
+    {
+      "id": "hyrox_full_simulation",
+      "nameIt": "Simulazione completa",
+      "nameEn": "Full simulation",
+      "sports": ["HYROX"],
+      "format": "SIMULATION",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Tutta la gara nel suo ordine, corsa e stazioni: si impara a dosare lo sforzo e si vede dove si perde tempo. Chi comincia la fa a metà distanza.",
+      "whyEn": "The whole race in its order, runs and stations: you learn to pace the effort and see where the time goes. Beginners do it at half distance.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "EASY"},
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "Sled_Push", "metres": 25, "effort": "EASY"},
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "EASY"},
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 40, "effort": "EASY"},
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "EASY"},
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "EASY"},
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 50, "effort": "EASY"},
+                {"run": 500, "pace": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 50, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 95,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Sled_Push", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 80, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 200, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 100, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 100, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 90,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Sled_Push", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 80, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 200, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 100, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 100, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_first_half",
+      "nameIt": "Prima metà di gara",
+      "nameEn": "First half of the race",
+      "sports": ["HYROX"],
+      "format": "SIMULATION",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Le prime quattro stazioni con la loro corsa: SkiErg, le due slitte e i burpee, dove la gara si può già perdere.",
+      "whyEn": "The first four stations with their runs: SkiErg, both sleds and the burpees, where a race can already be lost.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "Sled_Push", "metres": 25, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 40, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Sled_Push", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 80, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_skierg", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Sled_Push", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 80, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_second_half",
+      "nameIt": "Seconda metà di gara",
+      "nameEn": "Second half of the race",
+      "sports": ["HYROX"],
+      "format": "SIMULATION",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Le ultime quattro stazioni con la loro corsa: vogatore, farmers carry, affondi e wall ball, con la fatica che sale.",
+      "whyEn": "The last four stations with their runs: rowing, farmers carry, lunges and wall balls, as the fatigue builds.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 50, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 50, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 200, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 100, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 100, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 60,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 200, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 100, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 100, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_run_wall_balls",
+      "nameIt": "Corsa e wall ball",
+      "nameEn": "Run and wall balls",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Si corre al passo di gara subito dopo i wall ball, con le gambe già cariche: è l'ultima stazione, quella che decide il finale.",
+      "whyEn": "You run at race pace straight after the wall balls, on legs already loaded: it is the last station, the one that decides the finish.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 15, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 25, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 30, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_run_sleds",
+      "nameIt": "Corsa e slitte",
+      "nameEn": "Run and sleds",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "La corsa dopo le slitte è la più dura della gara: qui si riparte subito, con le gambe piene.",
+      "whyEn": "The run after the sleds is the hardest of the race: here you set off at once, on heavy legs.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 120,
+              "steps": [
+                {"exercise": "Sled_Push", "metres": 25, "effort": "EASY"},
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "EASY"},
+                {"run": 600, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 90,
+              "steps": [
+                {"exercise": "Sled_Push", "metres": 25, "effort": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "RACE"},
+                {"run": 800, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 60,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 90,
+              "steps": [
+                {"exercise": "Sled_Push", "metres": 25, "effort": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_run_ergs",
+      "nameIt": "Corsa ed ergometri",
+      "nameEn": "Run and ergs",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Tratti lunghi a ritmo sostenuto fra corsa, SkiErg e vogatore: alza il ritmo che si riesce a tenere per tutta la gara.",
+      "whyEn": "Long sustained stretches of running, SkiErg and rowing: raises the pace you can hold for the whole race.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "restS": 120,
+              "steps": [
+                {"run": 1000, "pace": "THRESHOLD"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 90,
+              "steps": [
+                {"run": 1000, "pace": "THRESHOLD"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 60,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 90,
+              "steps": [
+                {"run": 1000, "pace": "THRESHOLD"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_run_carry_lunges",
+      "nameIt": "Corsa, farmers carry e affondi",
+      "nameEn": "Run, farmers carry and lunges",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Presa e gambe sotto carico, e subito dopo la corsa: prepara la sesta e la settima stazione.",
+      "whyEn": "Grip and legs under load, and straight after that the run: prepares the sixth and seventh stations.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 120,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 50, "effort": "EASY"},
+                {"exercise": "own_sandbag_lunge", "metres": 25, "effort": "EASY"},
+                {"run": 600, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 90,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 50, "effort": "RACE"},
+                {"run": 800, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 60,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 90,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 50, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_run_burpees",
+      "nameIt": "Corsa e burpee broad jump",
+      "nameEn": "Run and burpee broad jumps",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "RACE_PACE",
+      "whyIt": "I burpee con salto in lungo tolgono il fiato più di ogni altra stazione: si impara a tenerli regolari e a ripartire subito.",
+      "whyEn": "Burpee broad jumps take your breath more than any other station: you learn to keep them steady and run straight after.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_burpee_broad_jump", "metres": 20, "effort": "EASY"},
+                {"run": 800, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_burpee_broad_jump", "metres": 40, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_burpee_broad_jump", "metres": 40, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_erg_intervals",
+      "nameIt": "Ripetute agli ergometri",
+      "nameEn": "Erg intervals",
+      "sports": ["HYROX"],
+      "format": "INTERVALS",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Ripetute brevi e forti a SkiErg e vogatore: migliorano la potenza e la tecnica delle due stazioni più lunghe.",
+      "whyEn": "Short, hard repeats on the SkiErg and the rower: they build power and technique on the two longest stations.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_skierg", "metres": 250, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 60,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 250, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_skierg", "metres": 500, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 90,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 75,
+              "steps": [
+                {"exercise": "own_skierg", "metres": 500, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 75,
+              "steps": [
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_sled_intervals",
+      "nameIt": "Ripetute di slitta",
+      "nameEn": "Sled intervals",
+      "sports": ["HYROX"],
+      "format": "INTERVALS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Tratti corti di spinta e di traino con recupero pieno: costruiscono la forza per le due slitte senza la fatica della corsa.",
+      "whyEn": "Short pushes and pulls with full recovery: they build the strength for both sleds without the fatigue of running.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 120,
+              "steps": [
+                {"exercise": "Sled_Push", "metres": 25, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 120,
+              "steps": [
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 90,
+              "steps": [
+                {"exercise": "Sled_Push", "metres": 25, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 120,
+              "steps": [
+                {"exercise": "Sled_Push", "metres": 25, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 120,
+              "steps": [
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_wall_balls_lunges",
+      "nameIt": "Wall ball e affondi",
+      "nameEn": "Wall balls and lunges",
+      "sports": ["HYROX"],
+      "format": "INTERVALS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Serie di wall ball e di affondi con poco recupero: le gambe imparano a lavorare stanche, come nelle ultime due stazioni.",
+      "whyEn": "Sets of wall balls and lunges on short rest: the legs learn to work tired, as in the last two stations.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 15, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_sandbag_lunge", "metres": 20, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 20, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 60,
+              "steps": [
+                {"exercise": "own_sandbag_lunge", "metres": 25, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 45,
+              "steps": [
+                {"exercise": "own_wall_ball", "reps": 25, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 45,
+              "steps": [
+                {"exercise": "own_sandbag_lunge", "metres": 25, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_carry_pull",
+      "nameIt": "Presa e trasporti",
+      "nameEn": "Grip and carries",
+      "sports": ["HYROX"],
+      "format": "INTERVALS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Farmers carry e traino della slitta lavorano sulla presa, che in gara cede prima delle gambe.",
+      "whyEn": "Farmers carry and sled pull work the grip, which gives out before the legs in a race.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 30,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 60,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 50, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 60,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 60,
+              "steps": [
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 6,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "HARD"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_aerobic_mix",
+      "nameIt": "Aerobico misto",
+      "nameEn": "Mixed aerobic",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "AEROBIC",
+      "whyIt": "Volume facile fra corsa ed ergometri: costruisce il motore senza pesare sulle gambe come la sola corsa.",
+      "whyEn": "Easy volume across running and the ergs: builds the engine without loading the legs as running alone would.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "steps": [
+                {"run": 1000, "pace": "EASY"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "steps": [
+                {"run": 1500, "pace": "EASY"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 65,
+          "parts": [
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "steps": [
+                {"run": 1500, "pace": "EASY"},
+                {"exercise": "own_skierg", "metres": 750, "effort": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 750, "effort": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_fast_runs_short_stations",
+      "nameIt": "Corsa veloce e stazioni brevi",
+      "nameEn": "Fast runs and short stations",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Tratti corti e veloci alternati a stazioni brevi: abitua ai cambi di ritmo e alle ripartenze.",
+      "whyEn": "Short fast runs alternated with short stations: gets you used to changes of pace and to restarting.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "restS": 120,
+              "steps": [
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "own_wall_ball", "reps": 10, "effort": "RACE"},
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "own_burpee_broad_jump", "metres": 10, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 120,
+              "steps": [
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "own_wall_ball", "reps": 15, "effort": "RACE"},
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "own_burpee_broad_jump", "metres": 20, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 90,
+              "steps": [
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "own_wall_ball", "reps": 15, "effort": "RACE"},
+                {"run": 400, "pace": "FAST"},
+                {"exercise": "own_burpee_broad_jump", "metres": 20, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_lunges_then_run",
+      "nameIt": "Affondi e corsa",
+      "nameEn": "Lunges then run",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "RACE_PACE",
+      "whyIt": "Si corre subito dopo gli affondi, quando le gambe non rispondono: è la sensazione dell'ultimo chilometro.",
+      "whyEn": "You run straight after the lunges, when the legs do not answer: it is how the last kilometre feels.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 35,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 120,
+              "steps": [
+                {"exercise": "own_sandbag_lunge", "metres": 20, "effort": "EASY"},
+                {"run": 600, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 4,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_sandbag_lunge", "metres": 30, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 55,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 5,
+              "restS": 90,
+              "steps": [
+                {"exercise": "own_sandbag_lunge", "metres": 40, "effort": "RACE"},
+                {"run": 1000, "pace": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_station_tour",
+      "nameIt": "Giro delle stazioni",
+      "nameEn": "Station tour",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "STRENGTH_ENDURANCE",
+      "whyIt": "Tutte e otto le stazioni di fila, senza la corsa in mezzo: si ripassa la tecnica di ognuna e ci si allena a passare da una all'altra.",
+      "whyEn": "All eight stations in a row, with no running between: you rehearse the technique of each and practise moving from one to the next.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "restS": 180,
+              "steps": [
+                {"exercise": "own_skierg", "metres": 250, "effort": "EASY"},
+                {"exercise": "Sled_Push", "metres": 25, "effort": "EASY"},
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "EASY"},
+                {"exercise": "own_burpee_broad_jump", "metres": 20, "effort": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 250, "effort": "EASY"},
+                {"exercise": "Farmers_Walk", "metres": 50, "effort": "EASY"},
+                {"exercise": "own_sandbag_lunge", "metres": 25, "effort": "EASY"},
+                {"exercise": "own_wall_ball", "reps": 25, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 60,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "restS": 180,
+              "steps": [
+                {"exercise": "own_skierg", "metres": 500, "effort": "RACE"},
+                {"exercise": "Sled_Push", "metres": 25, "effort": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 25, "effort": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 40, "effort": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 50, "effort": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 50, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 75,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "restS": 180,
+              "steps": [
+                {"exercise": "own_skierg", "metres": 750, "effort": "RACE"},
+                {"exercise": "Sled_Push", "metres": 50, "effort": "RACE"},
+                {"exercise": "own_sled_pull", "metres": 50, "effort": "RACE"},
+                {"exercise": "own_burpee_broad_jump", "metres": 40, "effort": "RACE"},
+                {"exercise": "Rowing_Stationary", "metres": 750, "effort": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 150, "effort": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 50, "effort": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 60, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_long_run_stations",
+      "nameIt": "Lungo con finale di stazioni",
+      "nameEn": "Long run with stations to finish",
+      "sports": ["HYROX"],
+      "format": "CONTINUOUS",
+      "stimulus": "AEROBIC",
+      "whyIt": "Un lungo facile e poi le stazioni a ritmo gara, con le gambe già stanche: resistenza per la seconda metà di gara.",
+      "whyEn": "An easy long run and then stations at race pace, on legs already tired: endurance for the second half of the race.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 45,
+          "parts": [
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 4000, "pace": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 500, "effort": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 100, "effort": "EASY"},
+                {"exercise": "own_wall_ball", "reps": 30, "effort": "EASY"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 60,
+          "parts": [
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 6000, "pace": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 200, "effort": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 50, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 80,
+          "parts": [
+            {
+              "kind": "WORK",
+              "steps": [
+                {"run": 8000, "pace": "EASY"},
+                {"exercise": "Rowing_Stationary", "metres": 1000, "effort": "RACE"},
+                {"exercise": "Farmers_Walk", "metres": 200, "effort": "RACE"},
+                {"exercise": "own_sandbag_lunge", "metres": 100, "effort": "RACE"},
+                {"exercise": "own_wall_ball", "reps": 75, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hyrox_threshold_bricks",
+      "nameIt": "Blocchi a soglia",
+      "nameEn": "Threshold bricks",
+      "sports": ["HYROX"],
+      "format": "ROUNDS",
+      "stimulus": "THRESHOLD",
+      "whyIt": "Tratti lunghi di corsa a soglia seguiti dal SkiErg: ci si allena a tenere un ritmo alto per molti minuti di fila.",
+      "whyEn": "Long threshold runs followed by the SkiErg: trains you to hold a high pace for many minutes in a row.",
+      "versions": {
+        "BEGINNER": {
+          "minutes": 40,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "restS": 120,
+              "steps": [
+                {"run": 1500, "pace": "THRESHOLD"},
+                {"exercise": "own_skierg", "metres": 500, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 500, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "INTERMEDIATE": {
+          "minutes": 50,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 1500, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 2,
+              "restS": 120,
+              "steps": [
+                {"run": 2000, "pace": "THRESHOLD"},
+                {"exercise": "own_skierg", "metres": 1000, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        },
+        "ADVANCED": {
+          "minutes": 65,
+          "parts": [
+            {
+              "kind": "WARMUP",
+              "steps": [
+                {"run": 2000, "pace": "EASY"}
+              ]
+            },
+            {
+              "kind": "WORK",
+              "rounds": 3,
+              "restS": 120,
+              "steps": [
+                {"run": 2000, "pace": "THRESHOLD"},
+                {"exercise": "own_skierg", "metres": 1000, "effort": "RACE"}
+              ]
+            },
+            {
+              "kind": "COOLDOWN",
+              "steps": [
+                {"run": 1000, "pace": "EASY"}
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

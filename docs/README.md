@@ -37,6 +37,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`SPECIFICA.md`](prodotto/SPECIFICA.md) | cosa fa il prodotto; dove il codice è cambiato, il passaggio è corretto e ha una nota datata `> **[vN]**` |
 | [`LIMITI.md`](prodotto/LIMITI.md) | i limiti: le funzioni del modello con la corsia e il tetto di ciascuna, e i contatori dell'applicazione intera; `TheLimitsPageIsCurrentTest` la confronta con il codice |
 | [`MODELLO.md`](prodotto/MODELLO.md) | cosa fa e non fa l'intelligenza artificiale: salute, nome, controlli del server, argomenti, dati, costi; e in fondo (§10) il perimetro della chat con le prove a mano |
+| [`CATALOGO-ALLENAMENTI.md`](prodotto/CATALOGO-ALLENAMENTI.md) | il catalogo degli allenamenti di Hyrox (poi CrossFit e OCR), ognuno in tre versioni per livello, da cui vengono i modelli di «Nuovo circuito» e, dal lotto 4 di DA-FARE §104, le sedute del piano: la pagina che Davide rilegge, scritta dal file `catalogo/allenamenti.json`; `TheWorkoutCataloguePageIsCurrentTest` la confronta e lascia in `target/` quella giusta |
 | [`CHECK-UP.md`](prodotto/CHECK-UP.md) | il check-up giornaliero |
 | [`PROMEMORIA-PESO.md`](prodotto/PROMEMORIA-PESO.md) | il promemoria settimanale del peso |
 | [`APP-MOBILE.md`](prodotto/APP-MOBILE.md) | l'app mobile (Capacitor) e i dati di salute letti dal telefono |
