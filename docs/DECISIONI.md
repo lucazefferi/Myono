@@ -217,6 +217,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 - 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
+- 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
+- 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -576,7 +578,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
 - 2026-11-24 (2) — Uno stile solo: i disegni di RepDB al posto delle foto, e un'immagine per ogni esercizio, sempre
 - 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
-- 2026-11-25 — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
+- 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
+- 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1025,6 +1028,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
+- 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 
 ### Sicurezza, dati e produzione
 
@@ -1116,6 +1120,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
+- 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -51442,6 +51447,36 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
+## 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
+
+DA-FARE §60, fatto il 24/11 (Davide: *«fai 60»*). Dal 31/10 «Cosa alleni» chiede il livello di ogni disciplina (V190): il passo
+sui 100 m del nuoto, il miglior tempo su Hyrox intero e mezzo, principiante, intermedio o avanzato per CrossFit e OCR. Il coach lo
+leggeva; il generatore dei piani (`PlanWriter`) no: usava solo il passo della corsa e gli anni. **Prima**: le sedute di nuoto
+del piano non avevano tempi, e *«un nuotatore che ha scritto 1:45 sui 100 m riceve gli stessi tempi di chi non ha scritto
+niente»*; la corsa sotto fatica dell'Hyrox andava al chilometro secco più 40", qualunque tempo di gara l'atleta avesse; il
+circuito e il WOD di CrossFit e OCR duravano uguale per il principiante e per l'avanzato.
+
+**Ora** (`PlanWriter.Levels`, letto da «Cosa alleni» in `PlanCalendar.levelsOf`, per tutte le discipline: un piano misto le usa
+insieme):
+
+- **Nuoto, dal passo sui 100 m** (o 2:00 se non l'ha detto, il ripiego che i modelli delle schede usavano già): l'aerobico 10"
+  sopra, il lungo 15" sopra, le 100 a ritmo 5" sotto, le 50 veloci a metà di 15" sotto (1:45 → 45" la 50); la tecnica resta
+  senza tempi. Sono gli scarti dei modelli delle schede e della ricalibrazione del test di nuoto, che ora li leggono da
+  `PlanWriter` (`SWIM_*_OFFSET`): una 100 a ritmo ha lo stesso tempo nel piano, nella scheda e nel test. Il nuoto salvato
+  prima del 31/10 aveva il passo sul km: diviso dieci.
+- **Hyrox, dal tempo dichiarato**: metà del tempo è corsa (`HYROX_RUN_SHARE`), su 8 km l'intero e 4 il mezzo, e quel passo è
+  la corsa sotto fatica: 1:25:00 fa 5:19 al km. L'intero prima del mezzo; senza nessuno dei due, il chilometro secco più 40"
+  come prima (`HYROX_RUN_OVER_FLAT`, che ora legge anche il programma verso la gara).
+- **CrossFit e OCR, dal livello**: il lavoro del circuito e del WOD un quinto in meno per il principiante, un quinto in più
+  per l'avanzato (`SKILL_BEGINNER`, `SKILL_ADVANCED`); intermedio, o non detto, come prima.
+
+**Non fatto, di proposito.** Il programma verso una gara Hyrox (`ProgrammeWriter`) resta sul passo che l'atleta scrive nel
+modulo del piano: ha la sua domanda, e quella vale per quel piano. I modelli delle schede Hyrox («Simulazione», «Stazioni»)
+restano sul chilometro secco. I piani già scritti cambiano quando si riscrivono (un nuovo piano, «Riorganizza», un test che
+ricalibra): non si riscrivono da soli. **I numeri sono da confermare con Davide**, che decide le regole di allenamento: la
+metà di corsa nell'Hyrox, gli scarti del nuoto, il quinto del livello; sono costanti in `PlanWriter`, con il perché
+(`APlanReadsTheLevelOfEachDisciplineTest`).
+
 ## 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
 
 **Riferito** (Luca, 23/11): *«Perché quando apro l'app fa 3 [ricaricamenti] consecutivi? Lo vedo dalla barra della condizione
@@ -52930,6 +52965,286 @@ senza htmx; salvato e rifiutato tornano lì; un indirizzo fuori elenco torna al 
 piano, il piano nella sua pagina) e le prove del piano spostate su `/diet/piano`; la pagina, il foglio e il menu in Chromium, nei
 due stili.
 
+## 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
+
+Luca, 25/11: *«Nella chat myono voglio aggiungere la chat vocale [...] quando termini la chat vocale devi vedere lo storico
+[...] poi sarebbe bello poter far fare delle azioni al bot come avviene già in chat»*, e durante il lavoro: *«iniziamo con b a
+turni voce telefono [...] soluzione semplice ma solida, sicurezza, costi server/ai alla base [...] per ora disponibile solo in
+chat [...] quando parli devi vedere domanda e risposta in chat»*, *«comunque è una prova»*, *«non usare "chiamata vocale" [...]
+ma "chat vocale"»*.
+
+**Le strade guardate.** Una voce in tempo reale vera (un modello che ascolta e parla) costa da 0,18 a 1,30 € ogni dieci
+minuti contro i 0,05-0,07 di questa, non gira sul modello della chat, e dice la risposta prima che il server l'abbia letta:
+la regola «ogni risposta del modello controllata dal server» non si tiene. Un canale sempre aperto fra pagina e server
+(l'ascolto fatto dal fornitore) apre una porta nuova, fa cadere le conversazioni a ogni rilascio e fa pagare i minuti di
+ascolto. **Scelta: a turni, con il riconoscimento e la voce del telefono.** Il telefono trasforma la voce in testo come la
+dettatura, la domanda parte dal modulo della chat come ogni messaggio (con `voice=1`), e la risposta la legge la sintesi del
+telefono. Al server non arriva audio, non c'è un endpoint né un fornitore nuovo, e la conversazione è la chat: lo storico c'è
+perché ogni turno è un messaggio, e gli strumenti del coach sono quelli di sempre.
+
+**Decise da Luca** (domande del 25/11): la possono usare **Pro e Premium** (`PlanFeatures.Feature.VOICE_CHAT`; la prova di 14
+giorni come il Premium, il Gratuito legge la frase del piano); ogni scambio a voce **conta come una domanda della chat**, nello
+stesso secchio e nella stessa riga del registro (Pro 6 di fila, Premium 19), senza contatori né spesa nuovi; una proposta del
+coach si conferma **solo con il bottone**; l'ascolto **si riapre da solo** dopo ogni risposta, fino a «Termina»; e quanto
+ragiona una risposta a voce **lo decide una misura** dei tempi.
+
+**Cosa ha trovato la revisione** (architetto, sviluppo e sicurezza, sulla bozza, prima del codice):
+
+- **«A voce non si conferma» non era vero.** In chat un «sì» scritto applica la proposta aperta, un numero da 0 a 10 scrive un
+  dolore, «passato» lo chiude, «toglile» cambia le sedute (`CoachActionTurns.resolve`), prima del modello e senza un bottone; e
+  il testo di un turno a voce è un messaggio scritto. Con il microfono che si riapre subito dopo «Confermi?», la voce del coach
+  tornata indietro o una parola capita male avrebbero cambiato la settimana. Ora un turno a voce con una proposta aperta **si
+  ferma con una frase**, senza scrivere niente e senza chiamare il modello, e non chiude la proposta; il telefono, sotto una
+  risposta con dei bottoni, dice di rispondere sullo schermo e aspetta un tocco.
+- **Il telefono che risponde a se stesso.** Ogni turno è una domanda pagata: un'eco avrebbe finito le domande di un Premium in
+  due minuti. Mentre il coach parla il microfono è chiuso, una frase che sta dentro all'ultima risposta letta non parte, una
+  parola sola non è una domanda; il server conta al più quattro turni a voce al minuto per atleta, prima di scrivere; venti
+  secondi di silenzio, otto turni di fila senza un tocco o dieci minuti chiudono o chiedono un tocco; una risposta che non
+  arriva chiude, senza un altro tentativo.
+- **Le parole sentite non diventano note**: il riconoscimento può riconsegnare come parole dell'atleta un'ipotesi che il coach
+  ha appena detto, e una nota la farebbe diventare un fatto.
+  > **Cambiato lo stesso giorno** (2026-11-25 (4)): le parole dette si leggono per le osservazioni come quelle scritte; a
+  > tenere fuori la voce del coach è la pagina.
+- **Il tetto della risposta sceglie la strada del modello**: sotto 400 token una chiamata non ragiona (`ModelParameters`). Il
+  tetto a voce è 600, di proposito sopra la soglia, e il livello ha una proprietà sua (`app.ai.reasoning.voice`): lo decide
+  una riga, non un numero sceso per caso.
+
+**Com'è fatta.** Il segno `voice=1` lo scrive chi manda la richiesta, quindi può solo stringere: risposta più corta, un
+ritmo in più, nessuna decisione (e, fino al (3) dello stesso giorno, nessuna nota) (`ChatController`, `ChatService.ask(…, spoken)`). Chi la vede e chi la può fare
+lo dice `VoiceChat`, per la pagina e per il server. Il prompt del turno a voce aggiunge `CoachPrompt.SPOKEN` dopo le regole,
+il tono e la lingua (l'inizio uguale per tutti resta in cache dal fornitore): due-quattro frasi, niente elenchi, e se la
+domanda non ha senso chiedere di ripetere invece di indovinare. Quello che il telefono legge lo scrive il server sul filo
+(`data-spoken`, `data-voice-next`), dalla risposta **com'è salvata**, cioè già passata dai controlli, senza segni e al più 900
+caratteri (`CoachReplyRenderer.toSpokenText`): lo script non legge mai un fumetto. Nella pagina è un bottone accanto alla
+macchina fotografica e una barra al posto della casella, con la conversazione sopra.
+
+**È una prova, e si spegne senza un revert.** `app.voice-chat.audience`: `off`, `admins` (la partenza), `plans`. Parte per i
+soli admin perché tre cose si scoprono solo su un telefono vero e l'informativa non ne parla ancora. Nessuna migrazione: un
+revert del commit riporta tutto com'era.
+
+**Non fatto, di proposito, e cosa resta aperto.**
+
+- **La misura dei tempi non c'è**: in locale la chiave del modello è vuota. Il livello di ragionamento a voce parte uguale
+  a quello della chat (`low`); la misura si fa in produzione con gli admin, dagli istanti che il registro e i messaggi già
+  hanno (la domanda, la riga `chat`, la riga `check:chat`, la risposta).
+- **Mai provata su un iPhone.** Il banco ha un riconoscimento e una sintesi finti. Da provare: se il telefono riapre il
+  microfono senza un tocco (dove non lo fa, la barra dice «Tocca per parlare»), il volume e le prime sillabe quando si passa
+  da ascoltare a parlare, il tasto silenzioso, la musica delle altre app che riparte dopo «Termina».
+- **Nell'app Android non c'è**: la WebView non ha né il riconoscimento né la sintesi; il bottone resta nascosto. Servirebbe un
+  pezzo nativo.
+- **Le risposte arrivano tutte insieme**, come in chat: dieci-quindici secondi di silenzio prima della voce. La risposta a
+  pezzi, controllata frase per frase, è un lavoro a parte, da decidere con i tempi in mano.
+- **Prima di aprirla a Pro e Premium**: il paragrafo nell'informativa (l'audio va al riconoscitore del telefono, mai a Myono;
+  il microfono resta aperto fino a «Termina»; le risposte si sentono ad alta voce) con la versione nuova, e una build mobile
+  con le frasi del microfono aggiornate (`mobile/scripts/prepare.mjs`, già scritte: fino ad allora l'app dice «solo mentre
+  detti»).
+- **Chi è nella stanza può chiedere**: la voce non si riconosce. La chat vocale parte solo da un tocco, si chiude quando
+  l'app va dietro, e legge solo la risposta salvata.
+- **Con una proposta aperta senza bottoni** (il coach ha scritto altro dopo) la chat vocale si ferma e chiede di rispondere
+  in chat: lì serve scrivere.
+
+**La revisione indipendente del codice**, prima del merge, ha trovato due difetti, corretti: il conto dei venti secondi di
+silenzio ripartiva a ogni riapertura del microfono, e dove il telefono dice «niente da sentire» ogni pochi secondi non
+scattava mai (una stanza zitta teneva la chat vocale aperta fino ai dieci minuti); e una foto scelta prima di aprire la chat
+vocale partiva con la prima domanda detta, che il server trattava allora come un messaggio scritto, con una foto del piano
+spesa e senza le garanzie del turno a voce. Ora il conto continua da dov'era quando nessuno ha parlato, e il campo delle
+foto è spento finché la chat vocale è aperta. Con loro: la bozza scritta nella casella torna alla chiusura, la guardia fa
+tacere la voce prima di riaprire il microfono, e il punto di «5.20» non spezza una frase.
+
+Prove: `ASpokenTurnDecidesNothingTest`, `AVoiceTurnIsOneChatQuestionTest`, `TheVoiceChatIsATrialTest`,
+`ASpokenAnswerIsPlainAndShortTest`, `TheVoiceChatIsInTheChatBoxTest`, e le uscite in `EveryWayOutLetsGoOfTheMicTest`.
+
+## 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+
+**Chiesto** (Luca, 25/11): *«Escludi Davide e Luca dai conteggi sul pannello admin>app. Vogliamo vedere cosa fanno gli utenti non
+i founder e creatori»*. Con pochi tester i due account che costruiscono l'app pesavano su ogni barra: le aperture, le domande al
+coach, le schede in foto.
+
+**Come.** Chi non si conta lo dice `ADMIN_ACCOUNTS`, la stessa variabile che dice chi è admin (`AdminAccounts`): niente nomi né
+email nel codice. Le due fonti della pagina:
+- **le letture con l'atleta** (`AppUsageRepository`: le funzioni, «Iniziate e finite», chi torna, temi e palette) lasciano fuori le
+  righe degli account con quelle email, una condizione nella stessa query. Vale anche per i giorni passati;
+- **i contatori anonimi** (`feature_uses`: il dispositivo di un'apertura, i limiti toccati, le schede lette, i piani e
+  «Riorganizza» aperti) non sanno di chi sono una volta scritti: `FeatureUses.count(userId, …)` non conta un uso di un admin.
+  Vale da questo rilascio: i giorni contati prima li hanno dentro, e se ne vanno da soli, come ogni contatore, dopo 90 giorni
+  (`FeatureUses.KEPT_DAYS`). Se la lettura dell'account non riesce, l'uso si conta: un numero di troppo, non un errore
+  sull'apertura dell'app.
+
+Un admin è quello di `AdminAccounts.isAdmin` in tutte e due le fonti: l'email in elenco, in minuscolo come l'indice unico, e
+l'account attivo. Un account in attesa con l'email di un admin non ancora iscritto si conta come un atleta.
+
+Le aperture degli admin restano in `app_opens`: l'ultimo accesso della pagina «Utenti» le legge. Sotto il titolo di «App» la riga
+dice «senza gli account degli admin».
+
+**Non fatto, di proposito**: togliere a mano dai contatori dei giorni passati gli usi degli admin, che non si sa quanti fossero.
+
+Provato: `TheAdminPagesQueriesIT.theAdminsAreLeftOut` (un atleta e un admin con le stesse righe: conta solo l'atleta, in tutte e
+quattro le letture), vista fallire senza il filtro; `FeatureUsesTest.theAdminsAreNotCounted`, vista fallire senza il controllo.
+## 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+
+Luca, il giorno del rilascio della chat vocale (sopra), da Android: *«pk su app mobile non vedo il bottone vocale chat?»*,
+poi, visto che dal browser dello stesso telefono c'era: *«implementa la chat vocale anche su app android»*.
+
+**Prima.** Il bottone nell'app Android era nascosto di proposito: l'app è una WebView che mostra il sito, e la WebView di
+Android non ha il riconoscimento della voce che il browser ha, né l'app dichiarava il permesso del microfono. Per lo stesso
+motivo lì non funzionava nemmeno la dettatura.
+
+**Ora.** Il pezzo nativo dell'app (`MyonoHealthPlugin`, con la classe nuova `Voice`) ascolta una frase e ne legge una ad alta
+voce con il riconoscitore e la voce **del sistema** (`SpeechRecognizer`, `TextToSpeech`), e chiede lui il permesso del
+microfono, la prima volta che si tocca il microfono. Cinque metodi per la pagina fidata e per nessun'altra: `voiceStart`,
+`voicePoll`, `voiceStop`, `speak`, `speakStop`. Nel sito un file nuovo, `native-voice.js`, mette davanti a quei metodi le stesse due
+cose che il browser dà alla pagina - un riconoscimento con i suoi eventi, una sintesi con `speak` e `cancel` - e il modulo
+del microfono di `app.js` prende quelle dove ci sono (`myonoNativeVoice`). **La chat vocale non ha una seconda copia**: le sue
+regole (il microfono chiuso mentre il coach parla, il silenzio, i turni, «Tocca per parlare») sono le stesse righe, qualunque
+telefono le esegua. Il server non sa niente di tutto questo: gli arriva il testo, come dal browser.
+
+**Scelte, e perché.**
+
+- **La pagina chiede, il telefono non avvisa.** Quello che il telefono ha capito la pagina lo chiede ogni 150 ms
+  (`voicePoll`), come fa con i punti della corsa (`runFixes`). Gli avvisi dal nativo alla pagina passano da un pezzo di
+  Capacitor che una pagina servita dal sito non carica.
+- **Il permesso con un lanciatore nostro**, non con i permessi dichiarati sul plugin: quelli aprono alla pagina due metodi di
+  Capacitor (`checkPermissions`, `requestPermissions`) che non controllano da quale pagina arriva la richiesta.
+- **Un'app installata prima non cambia.** Il ponte c'è solo se il pezzo nativo ha tutti e cinque i metodi: in un'app di
+  prima `myonoNativeVoice` è nullo, e il bottone resta nascosto com'era.
+- **Alla pagina e a Myono arriva solo testo**: nessuna registrazione, nessun file, nessuna rete da `Voice`. L'audio va al
+  riconoscitore del sistema, come quando si detta sulla tastiera, **e quello può elaborarlo sui server di chi lo fa** (Google,
+  di solito): non resta per forza nel telefono, ed è così che l'informativa lo deve dire. La pagina il microfono non lo ha
+  mai: l'app non dichiara `MODIFY_AUDIO_SETTINGS`, che è quello che servirebbe alla WebView per darglielo. La lingua da un
+  elenco chiuso, e al più 1.200 caratteri letti per volta.
+- **Tutto tace quando l'app va dietro, la pagina cambia o l'app si chiude**, come nel browser quando la pagina si nasconde.
+- **Android ascolta una frase per volta**: finito di parlare il riconoscitore si chiude. La chat vocale manda la domanda; la
+  dettatura riparte da sola, come già fa su Safari.
+
+**Viene con lei: la dettatura della chat nell'app Android.** Il microfono della barra, che lì era solo un collegamento alla
+chat, ora detta, perché il modulo è uno. La casella del pasto no: resta com'era, e si decide a parte.
+
+**Non fatto, e cosa resta aperto.**
+
+- **Serve una build Android nuova** (workflow `mobile`, da `main`): è codice del contenitore, non arriva con il rilascio del
+  sito. Fino ad allora nell'app Android non cambia niente.
+- **Mai provata su un telefono.** Il Kotlin lo compila e lo controlla la CI («Mobile validation», a ogni pull request che
+  tocca `mobile/`); il ponte gira nelle prove con un pezzo nativo finto. Da provare su Android vero: il permesso alla prima
+  volta, il segnale acustico che molti telefoni fanno a ogni apertura del riconoscitore (a ogni turno), l'eco fra la voce e
+  il microfono, la voce italiana installata o no, un telefono senza i servizi di Google.
+- **L'informativa** non dice ancora che l'app Android chiede il microfono: va scritto con il paragrafo della chat vocale,
+  prima di aprirla agli atleti; e sulla scheda dell'app sugli store, quando ci sarà.
+- **iPhone non cambia**: lì ascolta e legge la WebView, e il pezzo nativo non ha questi metodi.
+
+- **Un telefono senza riconoscitore, o senza l'italiano**, mostra lo stesso il bottone: toccandolo dice che non funziona in
+  questo momento. Senza una voce italiana installata la risposta non si legge ad alta voce (resta scritta in chat): la voce
+  di un'altra lingua su quelle parole non si capirebbe.
+
+**La revisione indipendente del codice**, prima del commit, ha trovato due difetti, corretti: chiudendo la chat vocale mentre
+Android chiedeva il permesso del microfono, al «Consenti» il telefono cominciava ad ascoltare una frase per una pagina che
+aveva già smesso; e nell'app Android la chiusura del microfono arriva dentro alla chiamata che lo chiude, non al giro dopo
+come nel browser, così un rumore scartato faceva chiedere un tocco e rimetteva da capo il conto del silenzio (in una stanza
+rumorosa la chat vocale non si chiudeva più da sola). E una frase falsa in questi stessi documenti: «solo testo esce dal
+telefono» (sopra, com'è ora).
+
+Prove: `mobile/tests/native-voice.test.mjs` (il ponte, che gira con un pezzo nativo finto, e il pezzo nativo letto dal sorgente),
+`TheAndroidAppTalksThroughThePhoneTest`.
+
+## 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
+
+Tre cose chieste da Luca il giorno stesso del rilascio della prova (sopra, 2026-11-25), viste le prime ore d'uso.
+
+### Le osservazioni anche dalla voce
+
+**Prima.** Un turno a voce non mandava le parole dell'atleta alla rilettura per le note (`SelfReportNotes`, le «Osservazioni
+AI»): il riconoscimento può riconsegnare come parole dell'atleta una frase che il coach ha appena detto ad alta voce, e
+un'ipotesi del coach sarebbe diventata un fatto sull'atleta. Era scritto come «scelta della prova».
+
+Luca, quando gliel'ho spiegato: *«beh ma si perde la domanda? [...] significa che se parlo non ricavo note di
+osservazione?»*, poi *«sì riaccendi le osservazioni»*. La domanda non si perdeva (resta nella conversazione), ma chi dice al
+coach «da due settimane mi fa male il ginocchio» si aspetta che lo ricordi come se l'avesse scritto, e non c'era modo di
+saperlo dallo schermo.
+
+**Ora.** Le parole dette si leggono per le osservazioni come quelle scritte: stessa rilettura, stesso tetto (30 letture al
+giorno, `docs/prodotto/LIMITI.md`). Un turno a voce resta diverso dallo scritto in **tre** cose, non più quattro: non decide
+una proposta, con una proposta aperta si ferma con una frase, e la risposta è scritta per chi ascolta
+(`docs/prodotto/MODELLO.md`).
+
+**Cosa tiene fuori la voce del coach, allora.** La pagina, non il server: il microfono è chiuso mentre il coach parla, e una
+frase capita che sta dentro all'ultima risposta letta si scarta prima di partire. Non c'è una seconda regola nel server
+perché il server non sa distinguere un'eco da una frase vera: gli arriva testo. **Il rischio che resta, detto:** un'eco che
+passa quei due filtri (il telefono che sente la coda della risposta dopo che il microfono si è riaperto, con parole capite
+diverse da quelle lette) può diventare un'osservazione sbagliata. Le osservazioni si vedono e si cancellano una per una dalla pagina della memoria; se
+nella prova succede, la correzione è nella pagina (un'attesa più lunga prima di riaprire), non un ritorno a «la voce non si
+ricorda».
+
+Con una proposta aperta niente si legge: il turno si ferma prima (`ASpokenTurnDecidesNothingTest`).
+
+### Il globo della voce
+
+**Prima.** La barra della chat vocale diceva lo stato con un puntino da otto punti che cambiava colore, e una frase. Luca:
+*«rendi la gui e l'animazione di chat vocale più figa»*. Aveva ragione sul merito, non solo sull'estetica: con il telefono
+appoggiato, mentre ci si allena, un puntino non dice a colpo d'occhio se tocca a te o al coach.
+
+**Ora.** Al posto del puntino un tondo da 56 con cinque barrette, e un movimento per stato:
+
+- **ascolta**: pieno nell'accento, le barrette salgono e scendono svelte, ognuna col suo passo, e un anello si allarga (il
+  gesto del microfono che detta, ma fino a una volta e mezza: al doppio, guardato nel browser, usciva dalla casella);
+- **pensa**: le barrette si fanno puntini, e un'onda li attraversa;
+- **parla**: il colore di dettaglio (`--accent-2`), barrette più larghe e lente, niente anello perché il microfono è chiuso;
+- **aspetta un tocco, o ha finito**: spento e fermo.
+
+A ogni parola capita il globo ha un piccolo battito (120 ms, da `app.js`): è l'unico movimento legato a quello che succede
+davvero, e dice che il telefono sente. La casella in chat vocale prende il bordo dell'accento, e la barra entra dal basso.
+Con «Tocca per parlare» a vista e niente di capito da mostrare, la riga di quello che si è capito lascia il posto al bottone
+(restava un vuoto di due righe).
+
+**Regole di casa tenute**, e sorvegliate da `TheVoiceOrbSaysWhoHasTheWordTest`: si animano solo `transform` e `opacity` - le
+barrette, l'anello, e il tondo solo nel battito, una `scale` che non lo ridipinge; i colori del tondo cambiano di colpo, senza
+transizione; con «riduci movimento» restano il colore e le barrette ferme, alte; nessun alone fuori da Galassia, dove il
+globo è vetro come ogni pieno (accento mentre ascolta, dettaglio mentre parla); le parole - lo stato, quello che si è
+capito - entrano con la barra e poi non si muovono, perché si leggono mentre si parla. Il globo è `aria-hidden`: a chi usa
+un lettore di schermo lo stato lo dice la frase, che è `role="status"` com'era.
+
+**La revisione indipendente del codice**, prima del commit, ha trovato un difetto, corretto: con «riduci movimento»
+barrette e anello continuavano a muoversi. Le regole che li spengono c'erano, ma scritte senza lo stato pesavano meno di
+quelle che li accendono (`[data-state="listening"]`), e perdevano; la prova cercava le frasi nel foglio e restava verde.
+Ora i selettori del blocco nominano lo stato, e la prova lo chiede alla cascata, stato per stato (vista fallire sul foglio
+di prima). La stessa revisione ha fatto togliere una transizione sui colori del tondo, che contraddiceva «solo `transform`
+e `opacity`», e correggere tre frasi rimaste false in un javadoc e in questi documenti.
+
+**Non fatto, di proposito.**
+
+- **Le barrette non seguono il volume della voce.** Servirebbe il microfono alla pagina (`getUserMedia`), cioè una seconda
+  richiesta di permesso e l'audio dentro alla pagina, che oggi non ci entra mai: il riconoscimento è del telefono. Il battito
+  a ogni parola capita è il segno vero che c'è, senza aprire niente.
+- **Nessuna schermata intera** «da telefonata». La domanda e la risposta devono vedersi in chat mentre si parla (richiesta
+  della prima ora), e una schermata sopra le coprirebbe.
+- **La voce del modello** al posto di quella del telefono: chiesta come costo, non decisa. I conti sono in chat con Luca del
+  25/11 (circa mezzo centesimo a risposta, cioè il doppio di uno scambio di oggi); se si fa, è un tetto nuovo in
+  `AiBudgetGuard` e una riga in `LIMITI.md`.
+
+### I nomi del codice in inglese
+
+Luca, viste le funzioni della chat vocale in `app.js` (`apriVocale`, `chiudiVocale`, `battitoDelGlobo`): *«le funzioni devono
+essere in inglese, il repo è in inglese»*, e subito dopo *«i doc possono rimanere in italiano, il codice in inglese»*. Le
+avevo scritte in italiano perché il modulo del microfono intorno lo è (`smetti`, `ascolta`, `scrivi`): imitare il vicino era
+la scelta sbagliata.
+
+**Ora.** Tutto il JavaScript della chat vocale ha i nomi in inglese: le funzioni (`openVoiceChat`, `closeVoiceChat`,
+`listenAgain`, `sendVoiceTurn`, `speakTheReply`, `setVoiceState`, `beatTheOrb`…), le costanti (`VOICE_REOPEN_MS`,
+`VOICE_TURNS`…), lo stato (`voiceChat` con i suoi campi) e le variabili dentro. Il ponte di Android si chiama
+`native-voice.js` (era `voce.js`), dà alla pagina `myonoNativeVoice` con `Recognition`, `synthesis` e `Utterance`, e le sue
+prove sono `mobile/tests/native-voice.test.mjs`. Java e Kotlin lo erano già. Nessun comportamento cambia: stesse righe,
+altri nomi; riprovato nel browser con un riconoscimento finto, e con le 21 prove del ponte.
+
+**La regola**, scritta dove si scrive lo script (`src/main/resources/static/CLAUDE.md`): i nomi nuovi nascono in inglese,
+anche accanto a quelli italiani di prima.
+
+**Non fatto, e da decidere.**
+
+- **I nomi italiani di prima** in `app.js` e negli altri script (il resto del modulo del microfono, la chat, la barra…):
+  sono centinaia, e le prove li cercano per nome. È un lavoro a sé, come quello dei nomi per esteso in Java (DA-FARE §104).
+- **I commenti** del codice della chat vocale sono rimasti in italiano, come quelli recenti del resto della casa: Luca ha
+  detto «il codice», e se i commenti contano come codice è una sua decisione.
+
+È sempre la prova: nessuna migrazione, e il commit si annulla da solo.
+
 ## 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
 
 **Cosa mancava.** Gli esercizi del catalogo scritti da noi (`own_…`) non avevano immagine: free-exercise-db, la
@@ -53110,7 +53425,7 @@ serve ancora una disciplina (tutte e due viste rosse con un esercizio guastato a
 `EveryCatalogPhotoIsThereTest`: le immagini dei 282, nelle due misure e nella cartella giusta.
 `AGymWeekIsWrittenLikeATrainerWouldTest`: la guardia sopra la testa e il suo pattern.
 
-## 2026-11-25 — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
+## 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
 
 **Cosa era.** Il catalogo è passato a 282 esercizi, e si trovavano in tre modi: scrivendo il nome con il menu a tendina,
 fra i quattro simili di «Sostituisci», o nelle schede di Myono. Luca, 24/11: *«Potremmo mettere un filtro a tendina [...]

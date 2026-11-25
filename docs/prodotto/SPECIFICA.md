@@ -686,6 +686,17 @@ informativo senza vendor lock-in.
 - Interfaccia chat nella dashboard e in pagina dedicata: input testuale + pulsante di
   dettatura vocale (Web Speech API, progressive enhancement: il pulsante appare solo
   se il browser la supporta).
+  > **[v4.604] (2026-11-25)** **La chat vocale, in prova.** Oltre alla dettatura, nella casella della chat c'è un bottone
+  > che apre la chat vocale: l'atleta parla, la domanda parte da sola dopo una pausa e compare nella conversazione, il coach
+  > risponde e il telefono legge la risposta ad alta voce, poi ascolta di nuovo, fino a «Termina». A turni, con il
+  > riconoscimento e la voce del telefono: al server arriva solo il testo, sulla strada di ogni messaggio, e ogni scambio è
+  > una domanda della chat (stessi tetti). A voce non si conferma niente: una proposta del coach si conferma con i bottoni.
+  > Visibile ai soli admin finché la prova non si apre (`app.voice-chat.audience`), poi a Pro e Premium
+  > (`docs/DECISIONI.md`, 2026-11-25).
+  > **[v4.605] (2026-11-25)** **Anche nell'app Android**, dove la WebView non ha il riconoscimento della voce del browser:
+  > lì ascolta e legge il pezzo nativo dell'app, con il riconoscitore e la voce del sistema e il permesso del microfono
+  > chiesto da Android al primo uso; con lei funziona lì anche la dettatura della chat. Serve una build nuova dell'app
+  > (`docs/DECISIONI.md`, 2026-11-25 (3)).
 - **[v1.1] Fotografie nella chat, lette come allenamenti.** L'atleta può allegare fino a tre
   immagini a un messaggio (il pulsante graffetta), e quando l'immagine è uno schermo di un
   allenamento — orologio, Garmin, un'app di fitness, tapis roulant — il coach **legge i numeri e commenta in
@@ -1962,7 +1973,7 @@ informativo senza vendor lock-in.
   > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando
   > in fondo. Serie, ripetizioni e recuperi restano; il carico si toglie, perché era dell'esercizio di prima ([v4.120]:
   > e prende quello dell'ultima seduta dell'esercizio nuovo, se c'è). Un
-  > esercizio che non ne ha (il sollevamento del sandbag; **[v4.606] (2026-11-24)** *fino alla v4.605 il farmer's walk,
+  > esercizio che non ne ha (il sollevamento del sandbag; **[v4.608] (2026-11-24)** *fino alla v4.607 il farmer's walk,
   > che ora ha accanto quello con i kettlebell*) apre il foglio con la frase che lo dice. Un esercizio scritto a
   > mano fuori dalla lista non ha il comando. Senza script è un collegamento (`?sostituisci=`) e il foglio arriva
   > aperto. Nelle linguette della proposta no: le schede si creano insieme e si correggono dopo, una per una.
@@ -2202,30 +2213,30 @@ informativo senza vendor lock-in.
     > «Scheda» (la proposta di Myono, la foto letta, quella scritta a mano): quando il nome sceglie un altro esercizio dal
     > menu, o diventa un nome libero, la miniatura cambia con lui. **E le due foto sfumano** una nell'altra in mezzo
     > secondo, ferme sette decimi su ognuna (un giro di 2,4 secondi), invece dello scatto secco a ogni secondo.
-    > **[v4.604] (2026-11-24)** **Sedici esercizi nostri hanno l'illustrazione di RepDB**, e «i nostri» della [v4.282] non
+    > **[v4.606] (2026-11-24)** **Sedici esercizi nostri hanno l'illustrazione di RepDB**, e «i nostri» della [v4.282] non
     > sono più tutti con il manubrio: nove del CrossFit (wall ball, burpee, double under, thruster con bilanciere,
     > muscle-up alla sbarra, pistol squat, piegamenti a V, strappo con manubrio, SkiErg) e sette degli altri. Due pose
     > come le foto, o una sola (wall ball, burpee, corda, side plank, Copenhagen plank, dead hang): allora la miniatura
     > non si alterna e il foglio mostra l'immagine senza «Partenza» e «Arrivo». Nel piè di pagina la citazione che la
     > licenza chiede, «Exercise data by RepDB (repdb.co)». Gli altri nostri, e i nomi scritti a mano, restano con il
     > manubrio. `docs/DECISIONI.md` 2026-11-24.
-    > **[v4.605] (2026-11-24)** **Uno stile solo, e un'immagine per ogni esercizio del catalogo.** Le foto realistiche
+    > **[v4.607] (2026-11-24)** **Uno stile solo, e un'immagine per ogni esercizio del catalogo.** Le foto realistiche
     > lasciano il posto ai disegni di RepDB dove RepDB ha l'esercizio o una variante vicina (153 su 169), e tutti i
     > nostri hanno il disegno, il più vicino dove l'esercizio esatto non c'è (il toes to bar, l'hollow hold, il kipping):
     > 188 esercizi su 204. I sedici che RepDB non ha tengono la foto. Il manubrio resta solo per i nomi scritti a mano, che
     > il catalogo non ha. `docs/DECISIONI.md` 2026-11-24 (2).
-    > **[v4.606] (2026-11-24)** **78 esercizi nuovi, da RepDB**: kettlebell (girate, strappi, jerk, push press, stacchi,
+    > **[v4.608] (2026-11-24)** **78 esercizi nuovi, da RepDB**: kettlebell (girate, strappi, jerk, push press, stacchi,
     > affondi, curl, rematori, trasporti e tenute), anelli (rematore, piegamenti, face pull, tenuta, L-sit, plank,
     > sospensione), L-sit alla sbarra e alle parallele, muscle snatch, double slam con le battle rope e alcuni a corpo
     > libero: il catalogo passa da 204 a 282, e 266 hanno il disegno. Si trovano scrivendo il nome, nelle due lingue, e in
     > «Sostituisci»; la scheda che costruisce Myono li propone per schema di movimento, non ancora per la disciplina
     > dell'atleta, che decide Davide. `docs/DECISIONI.md` 2026-11-24 (3).
-    > **[v4.607] (2026-11-25)** **Il catalogo con i filtri.** «+ Aggiungi esercizio» della scheda, della seduta e della
+    > **[v4.609] (2026-11-25)** **Il catalogo con i filtri.** «+ Aggiungi esercizio» della scheda, della seduta e della
     > creazione guidata apre il catalogo: la ricerca, Zona, Attrezzo e Tipo in tendine a due colonne con il numero accanto a
     > ogni voce, i filtri scelti con la X, i più usati in cima; se ne scelgono anche più d'uno. I cursori accanto al nome di
     > un esercizio aprono lo stesso catalogo per sceglierne uno. «Sostituisci» ha sotto ai simili «O cerca fra tutti», con
-    > la zona e il tipo dell'esercizio già scelti, e accetta ogni esercizio contato allo stesso modo (fino alla v4.606 solo i
-    > simili). Anelli, slitta, corda e sandbag sono attrezzi a sé, non più «altro». `docs/DECISIONI.md` 2026-11-25.
+    > la zona e il tipo dell'esercizio già scelti, e accetta ogni esercizio contato allo stesso modo (fino alla v4.608 solo i
+    > simili). Anelli, slitta, corda e sandbag sono attrezzi a sé, non più «altro». `docs/DECISIONI.md` 2026-11-25 (5).
   - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
     server legge virgola e punto, e salvare senza toccarlo non cambia niente. La spunta è alta come le
     scatole accanto.
@@ -4419,7 +4430,7 @@ una per riga: l'elenco autoritativo resta la cartella delle migrazioni, arrivata
 | Sincronizzazioni | — | **[v4.240] (2026-10-19)** Le tre tabelle del collegamento esterno (`provider_connections`, `provider_events` e quella dell'iscrizione al webhook) sono tolte da V167, con il collegamento; prima `provider_events` era la coda degli eventi (V55) |
 | Sessione | `persistent_logins` | «Ricordami», con il token ruotato a ogni uso |
 | Dolori | `pain_reports` | **[v4.129] (2026-10-05)** Un dolore detto alla chat (V143): zona e lato da un elenco chiuso, quanto fa male da 1 a 10, il primo giorno in cui l'ha detto. Una riga per zona e lato (`UNIQUE`), scritta con `ON CONFLICT`; «passato» la cancella, come il reset e l'account. Non è un infortunio: non sta in `athlete_injuries`. **[v4.136] (2026-10-06)** Al settimo giorno diventa un infortunio con zona e lato (`athlete_injuries.body_area`, `body_side`, V145), e la riga se ne va. **[v4.144] (2026-10-06)** `rated_at`, l'ultimo numero (era `updated_at`, che si sposta a ogni scrittura), e `added_proposed_at`, quando la home ne ha proposto le sedute aggiunte (V147) |
-| Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 282 esercizi (**[v4.186] (2026-10-10)** erano 169: 35 in più per l'Hyrox e il CrossFit; **[v4.606] (2026-11-24)** erano 204: 78 in più da RepDB) di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db (**[v4.606]** e i 78 di RepDB): la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
+| Catalogo degli esercizi | `exercise_catalog` | **[v4.106] (2026-10-04)** L'id e i due nomi (italiano, inglese) dei 282 esercizi (**[v4.186] (2026-10-10)** erano 169: 35 in più per l'Hyrox e il CrossFit; **[v4.608] (2026-11-24)** erano 204: 78 in più da RepDB) di `src/main/resources/catalogo/esercizi.json`, l'unica sorgente, importata una volta da free-exercise-db (**[v4.608]** e i 78 di RepDB): la riempie l'avvio (`ExerciseCatalogLoader`), non una migrazione, e non si cancella mai (un esercizio tolto è `retired`). Uguale per tutti, nessun dato di un atleta. Il resto del catalogo sta in memoria (`ExerciseCatalog`); il piano è `docs/lavoro/CATALOGO-ESERCIZI.md` |
 
 > **Perché l'indice `(user_id, start_time DESC)`.** Corrisponde esattamente al pattern
 > di accesso dominante ("le attività dell'utente X, più recenti prima, eventualmente
@@ -5602,7 +5613,7 @@ modifica di dipendenza+config, non di codice.
 | **[v4.596] (2026-11-22)** `/abbonamento` | user/plans | «I piani», dove porta «Vedi i piani» al limite: Gratuito, Pro e Premium con quello che fa ognuno (DECISIONI 2026-11-21 (6) e (7)) e i numeri dai tetti veri (`PlanCaps`, `app.plan.trial-days`), «Il tuo piano» sulla carta in vigore (la prova: «In prova fino al …» sul Premium; «Senza limiti» nessuna), e in fondo che l'abbonamento arriva presto. **Nessun prezzo e niente da comprare** | USER |
 | **[v4.593] (2026-11-22)** `/admin/utenti`, `POST /admin/utenti/{id}/piano`, `POST /admin/utenti/{id}/attiva` | admin/users | «Utenti», **solo per gli admin** (`ADMIN_ACCOUNTS`): «In attesa» con «Attiva» e «Iscritti», **[v4.600] (2026-11-22)** cinquanta per pagina (`?p=`; *fino alla v4.599 dieci*) e con la **ricerca** in cima (`?q=`: ogni parola nel nome o nell'email, in qualunque ordine, senza maiuscole; al più 100 caratteri e cinque parole; la ricerca resta nei fogli, nel pager e dopo un cambio; i totali in testa sono dell'elenco intero, sotto il campo quanti ne trova e «Mostra tutti»), con il piano in vigore a destra, la spesa dell'AI di oggi e del mese «su» il tetto del piano (Premium 3 €, Pro 1 €, Gratuito 0,20 €, prova 1,50 €) e l'ultimo accesso con le aperture di oggi e del mese. **[v4.594] (2026-11-22)** Il mese di ogni riga è quello del piano di quell'atleta, dal suo rinnovo (`RenewalMonth`, come lo conta il tetto; «Senza limiti» dal primo del mese), e il tetto è quello di `PlanCaps` (`app.ai.month-euro.*`): *fino alla v4.593 il mese di calendario per tutti, e i tetti scritti nella pagina.* La riga apre il foglio del piano (`?piano=<id>`): Gratuito, Pro, Premium, e per sé anche «Senza limiti»; il piano vale da subito, con `plan_since` adesso. La riga dell'altro admin si legge e non si cambia, e il server rifiuta il cambio (403); un valore che non è un piano è un 400. Per chiunque non sia admin ogni rotta sotto `/admin/` risponde «Non trovato» (`AdminGate`), `Cache-Control: no-store` **[v4.598] (2026-11-22)** anche con il metodo sbagliato (*fino alla v4.597 un 405, che diceva che la pagina c'è*); «Attiva» rifiuta (403) un account in attesa con l'email di un admin, e la riga lo dice («Email admin: si attiva solo a mano»): si attiva con SQL; `?p=` enorme è la prima pagina, non un 500. **[v4.599] (2026-11-22)** Ogni riga dice **l'email** sotto il nome (intera nei fogli), e **l'ultimo accesso con l'ora** di Roma, «Oggi 18:42 · 35 nel mese», «Ieri 09:10 · …», «12 giorni fa · …», o «Nessun accesso registrato» (`users.last_seen_at`, V247: ogni apertura contata e ogni accesso con la password) - *fino alla v4.598 il solo giorno dell'ultima apertura, e «Mai negli ultimi 90 giorni» per chi non era entrato da V246*. **«Elimina l'account»**: la riga rossa in fondo al foglio del piano di un atleta, o la riga stessa per chi è in attesa o sospeso, apre il foglio della conferma (`?elimina=<id>`), dove si riscrive l'email dell'account; `POST /admin/utenti/{id}/elimina` cancella l'account e tutti i suoi dati per la strada dell'atleta (`GdprService.erase`) e ne chiude le sessioni; sé stessi e l'altro admin sono un 403, un id che non c'è un 404, un'email sbagliata torna al foglio con la frase e non tocca niente; al più dieci all'ora per admin | ADMIN |
 | **[v4.599] (2026-11-22)** `POST /api/apertura` | — | Il ritorno all'app: lo script lo manda quando la pagina torna visibile dopo almeno mezz'ora nascosta (nell'app tornare dal multitasking non ricarica la pagina), con il solo gettone; il server conta un'apertura con la regola delle pagine (`AppOpens`: mezz'ora di silenzio **per atleta e dispositivo**, *fino alla v4.598 per atleta: l'app aperta dopo Safari sullo stesso iPhone non contava*). 204 | USER |
-| **[v4.593] (2026-11-22)** `/admin/app` | admin/app | «App», **solo per gli admin**: il periodo (`?giorni=7\|30\|90`, 30 di partenza), le funzioni con la percentuale sugli usi del periodo e «N usi · M persone» (le persone dalle tabelle dell'atleta; «Riorganizza» solo gli usi, da un contatore), iniziate e finite, il dispositivo delle aperture, i limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni (gli iscritti della settimana finita 31 giorni fa), stili e palette degli atleti attivi (chi ha aperto l'app nel periodo). Contato senza sapere chi, niente cache | ADMIN |
+| **[v4.593] (2026-11-22)** `/admin/app` | admin/app | «App», **solo per gli admin**: il periodo (`?giorni=7\|30\|90`, 30 di partenza), le funzioni con la percentuale sugli usi del periodo e «N usi · M persone» (le persone dalle tabelle dell'atleta; «Riorganizza» solo gli usi, da un contatore), iniziate e finite, il dispositivo delle aperture, i limiti toccati per piano, chi torna dopo 1, 7 e 30 giorni (gli iscritti della settimana finita 31 giorni fa), stili e palette degli atleti attivi (chi ha aperto l'app nel periodo). Contato senza sapere chi, niente cache | ADMIN **[v4.605] (2026-11-25)** Senza gli account degli admin: le letture con l'atleta lasciano fuori gli account attivi con un'email di `ADMIN_ACCOUNTS`, e i contatori anonimi non contano i loro usi da quel giorno; diceva solo «contato senza sapere chi» (DECISIONI 2026-11-25 (2)). |
 | `/error/*` | error/403\|404\|500 | Pagine errore pulite. **[v4.41]** Con l'aspetto dell'atleta (tema, colore, cassetto; sul 500 senza chiedere niente al database), il marchio grande solo per chi non ha fatto l'accesso; `/error/403` è servita (il rifiuto dei filtri di sicurezza per chi ha l'accesso). **[v4.42]** Il disegno del mock 30: il numero (404, 403), la frase, «Torna alla home» e, con l'accesso, «Oppure apri il menu» | — |
 
 > **[v2.5] (2026-09-22)** **«Storico e record» è un gruppo del cassetto, non una schermata sola.**

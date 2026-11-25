@@ -33,7 +33,22 @@
          senza non vibrava niente - ne' il tic dei bottoni, ne' PAUSA e RIPRENDI della corsa, ne' il recupero. Un permesso
          normale: Android lo concede installando, senza chiedere niente all'atleta. -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <queries><package android:name="com.google.android.apps.healthdata" /></queries>
+    <!-- Il microfono, per la chat vocale e la dettatura (25/11): la WebView non ha il riconoscimento della voce del
+         browser, e lo fa il riconoscitore del sistema (Voice), che senza questo permesso non sente niente. Android lo
+         chiede all'atleta la prima volta che tocca il microfono, mai prima. L'audio va al riconoscitore del telefono, come
+         quando si detta sulla tastiera (e quello puo' elaborarlo sui suoi server): non arriva alla pagina ne' al server
+         di Myono, e niente si registra. Il microfono non e' richiesto per installare l'app: senza, Play la nasconderebbe
+         ai telefoni che non ce l'hanno. NON si dichiara MODIFY_AUDIO_SETTINGS: e' quello che manca alla WebView per dare
+         il microfono a una pagina (getUserMedia), e senza la pagina non lo puo' avere - solo il testo, da Voice. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Da Android 11 un'app vede solo i servizi che dichiara di cercare: senza queste due righe il telefono risponde
+         che non ha ne' un riconoscitore della voce ne' una voce per leggere, anche quando li ha. -->
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
     <application>
         <service android:name="app.myono.health.RunTrackingService" android:exported="false"
             android:foregroundServiceType="location" />

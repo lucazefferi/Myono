@@ -155,6 +155,40 @@
               script; l'aspetto è quello di .btn:disabled (app.css, «Le foto spente»). Il perché lo dice il titolo, e il
               fumetto al limite quando si scrive; il server rifiuta comunque (AiBudgetGuard.photoAllowance).
             */-->
+            <!--/*
+              La chat vocale con il coach (25/11, in prova: VoiceChat). Solo per chi la può fare: il modello dice «on».
+
+              Il bottone nasce nascosto e lo scopre app.js dove il telefono sa ascoltare e leggere ad alta voce
+              (SpeechRecognition e speechSynthesis): senza script, o dove mancano, non c'è niente da premere. Toccato, la
+              casella lascia il posto alla barra della chat vocale - lo stato, quello che il telefono sta capendo, «Termina» - e
+              la conversazione resta sopra, dove compaiono la domanda detta e la risposta, come ogni messaggio.
+
+              Il campo nascosto «voice» parte spento: lo accende lo script solo durante la chat vocale, così un messaggio scritto
+              non lo porta mai. Lo scrive comunque chi manda la richiesta, e il server lo tratta così (ChatController).
+              Le frasi dei tre stati e delle chiusure viaggiano sulla barra: lo script non ne scrive nessuna.
+            */-->
+            <th:block th:if="${voiceChat == 'on'}">
+                <input type="hidden" name="voice" value="1" disabled data-voice-flag>
+                <button type="button" class="chat-voice" data-voice-start hidden
+                        th:attr="aria-label=#{chat.voice.start}" th:title="#{chat.voice.start}">
+                    <span th:replace="~{fragments/icons :: icon('voice')}"></span>
+                </button>
+                <div class="chat-voice-bar" data-voice-bar hidden
+                     th:attr="data-listening=#{chat.voice.listening},data-thinking=#{chat.voice.thinking},data-speaking=#{chat.voice.speaking},data-tap=#{chat.voice.tap},data-waiting=#{chat.voice.waiting},data-ended-silence=#{chat.voice.ended.silence},data-ended-long=#{chat.voice.ended.long},data-ended-failed=#{chat.voice.ended.failed}">
+                    <!--/* Il globo della voce (25/11, Luca: «rendi la gui e l'animazione di chat vocale più figa»): cinque
+                         barrette in un tondo, che si muovono in modo diverso mentre il telefono ascolta, il coach pensa e
+                         il coach parla. Solo un disegno: lo stato lo dice la frase accanto, a chi legge e a chi ascolta lo
+                         schermo. */-->
+                    <span class="chat-voice-orb" data-voice-orb aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+                    <p class="chat-voice-status" data-voice-status role="status"></p>
+                    <button type="button" class="btn btn-secondary btn-small chat-voice-end" data-voice-end
+                            th:text="#{chat.voice.end}">End</button>
+                    <p class="chat-voice-heard" data-voice-heard></p>
+                    <button type="button" class="btn btn-primary chat-voice-talk" data-voice-talk hidden
+                            th:text="#{chat.voice.tap}">Tap to speak</button>
+                </div>
+            </th:block>
+
             <th:block th:if="${canSendPhotos}"
                       th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()},
                                offDay=${photosOff != null and photosOff.saysTheDay() and when != null} ? ${when.formatDate(photosOff.backOn(), photosOff.dayPattern())} : '',
@@ -206,6 +240,13 @@
                  (app.js, «Una foto parte piccola», 05/10). Vuoto non occupa posto. */-->
             <div class="chat-photo-error" id="chat-photo-error" data-photo-lost-here></div>
         </form>
+
+        <!--/* Chi vede la chat vocale ma ha un piano che non la include legge la frase del piano, come per ogni funzione chiusa
+             (25/11). Con l'interruttore su «admins», la partenza, la legge solo un admin che ha scelto di vivere il piano
+             Gratuito. */-->
+        <th:block th:if="${voiceChat == 'plan'}">
+            <p th:replace="~{fragments/plan-needed :: line('VOICE_CHAT')}"></p>
+        </th:block>
 
     </div>
 

@@ -637,7 +637,7 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 
 ### 7.5 Il catalogo con i filtri (25/11)
 
-Un foglio, quattro posti (`docs/DECISIONI.md` 2026-11-25): il «+» della scheda e della seduta (più scelte, che partono con il
+Un foglio, quattro posti (`docs/DECISIONI.md` 2026-11-25 (5)): il «+» della scheda e della seduta (più scelte, che partono con il
 modulo come `catalogId`, o il nome scritto come `name`), i cursori accanto a un nome (una scelta, scritta nel campo come una
 del menu a tendina), il «+» della creazione guidata (le carte le fa il browser) e «Sostituisci» (sotto ai simili, i soli
 contati allo stesso modo: `GymCandidates.countedAlike`).

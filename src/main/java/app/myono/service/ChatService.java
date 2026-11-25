@@ -35,6 +35,9 @@ import app.myono.model.SupportedLanguage;
 import app.myono.repository.ChatMessageRepository;
 import app.myono.repository.ChatRepository;
 import app.myono.util.IdGenerator;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * Runs one turn of conversation with the coach (RF-10, spec §9.1).
@@ -118,6 +121,29 @@ public class ChatService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setReasoningEffort(@org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.chat:low}") String effort) {
         this.reasoningEffort = effort == null || effort.isBlank() ? "low" : effort.strip();
+    }
+
+    /**
+     * Quanto può essere lunga una risposta detta a voce (25/11, la chat vocale in prova, {@link VoiceChat}).
+     *
+     * <p>Il prompt chiede due-quattro frasi ({@link CoachPrompt#SPOKEN}), un centinaio di token: il tetto è largo sei volte
+     * perché tagliare una frase a metà mentre il telefono la legge è peggio di una frase in più. Sta sopra la soglia da
+     * cui una chiamata ragiona ({@code ModelParameters.SHORTEST_THAT_REASONS}, 400) di proposito: sotto, la risposta
+     * uscirebbe senza ragionamento per effetto di un numero, senza che nessuno l'abbia deciso. Quanto ragiona lo dice
+     * {@code app.ai.reasoning.voice}.
+     */
+    static final int MAX_SPOKEN_REPLY_TOKENS = 600;
+
+    /** La frase di un turno a voce arrivato con una proposta aperta: a voce non si conferma e non si lascia niente. */
+    static final String SPOKEN_OVER_A_PROPOSAL = "chat.voice.useTheButtons";
+
+    /** Il livello di ragionamento delle risposte dette a voce: una proprietà sua, {@code app.ai.reasoning.voice}. */
+    private String spokenReasoningEffort = "low";
+
+    @Autowired(required = false)
+    public void setSpokenReasoningEffort(
+            @Value("${app.ai.reasoning.voice:low}") String effort) {
+        this.spokenReasoningEffort = effort == null || effort.isBlank() ? "low" : effort.strip();
     }
 
     private final CoachPrompt prompt;
@@ -416,6 +442,34 @@ public class ChatService {
      */
     public ChatReply ask(UUID userId, UUID conversationId, String question,
             List<UploadedImage> images, String coachQuestion, boolean theirWords, UUID onto) {
+        return ask(userId, conversationId, question, images, coachQuestion, theirWords, onto, false);
+    }
+
+    /**
+     * The same, for a question the athlete said aloud in a voice chat (25/11, in prova: {@link VoiceChat}, which the
+     * caller has already asked). What arrives is the text the phone's recogniser heard, and this is what follows from that.
+     *
+     * <p><b>It never decides a proposal.</b> A typed «sì», a number from 0 to 10, «passato», «toglile» are decisions here
+     * ({@link CoachActionTurns#resolve}): heard by a microphone that reopens right after «Confermi?» - the coach's own
+     * voice, somebody else in the room, a word misheard - they would change the athlete's week. A spoken turn with a
+     * proposal open is refused with a sentence, nothing stored and no call; it does not close the proposal either
+     * ({@link CoachActionTurns#letGoOfTheIgnored}), or a noise would. The proposal is answered with its buttons.
+     *
+     * <p><b>It is read for notes like any written question</b> (Luca, 25/11: «significa che se parlo non ricavo note di
+     * osservazione? [...] sì riaccendi le osservazioni»). For a few hours it was not: the recogniser could hand back the
+     * coach's own spoken hypothesis as the athlete's words, and a note written from it would be a fact they never said.
+     * What keeps that out is in the page - the microphone is closed while the coach speaks, and a sentence contained in the
+     * answer just read is dropped - and an athlete who says «mi fa male il ginocchio» expects the coach to remember it
+     * exactly as if they had typed it.
+     *
+     * <p><b>The answer is written to be heard</b>: {@link CoachPrompt#SPOKEN} after the rules, a shorter cap
+     * ({@link #MAX_SPOKEN_REPLY_TOKENS}) and its own reasoning level. Everything else is this method as it is: the gate,
+     * the same allowance and ledger row as any chat question, the tools, the server's checks on the answer.
+     *
+     * @param spoken true only for a turn of a voice chat; with photographs it is an ordinary question
+     */
+    public ChatReply ask(UUID userId, UUID conversationId, String question,
+            List<UploadedImage> images, String coachQuestion, boolean theirWords, UUID onto, boolean spoken) {
         String cleaned = question == null ? "" : question.strip();
         List<UploadedImage> photos = images == null ? List.of() : images;
         if (cleaned.isBlank()) {
@@ -439,7 +493,12 @@ public class ChatService {
         // before topic, budget and provider checks: "sì" must apply the exact summary already shown,
         // even when the provider is unavailable, and must never depend on the model reading it as a
         // yes instead of proposing the same change again.
-        if (photos.isEmpty()) {
+        // Detta a voce non decide e non lascia niente (vedi il javadoc): con una proposta aperta si ferma qui.
+        boolean aloud = spoken && photos.isEmpty();
+        if (aloud && actionTurns.current(userId, conversationId).isPresent()) {
+            return ChatReply.unavailable(SPOKEN_OVER_A_PROPOSAL);
+        }
+        if (photos.isEmpty() && !aloud) {
             Optional<CoachActionTurns.ResolvedAction> action =
                     actionTurns.resolve(userId, conversationId, cleaned);
             if (action.isPresent()) {
@@ -448,7 +507,9 @@ public class ChatService {
         }
         // Un messaggio che non risponde alla proposta aperta la lascia: si chiude, e il coach la ripropone se serve (09/11,
         // CoachActionTurns.letGoOfTheIgnored). Prima di tutto il resto, e prima che il giro legga la proposta viva.
-        actionTurns.letGoOfTheIgnored(userId, conversationId);
+        if (!aloud) {
+            actionTurns.letGoOfTheIgnored(userId, conversationId);
+        }
 
         // A deterministic perimeter runs before budget checks and before provider lookup: an
         // explicitly forbidden subject or an attempt to rewrite the rules, a request for a diet
@@ -515,7 +576,7 @@ public class ChatService {
         // every path can return early - a busy slot, a rejected answer, a provider failure - and a
         // note that only gets written when the reply succeeds is a note lost exactly when the
         // athlete has to say the thing twice. Only their own words: the line written for a photograph
-        // alone says nothing about them.
+        // alone says nothing about them. The words said aloud in a voice chat are theirs too (25/11).
         if (theirWords) {
             selfReports.readAndRemember(userId, cleaned, "chat");
         }
@@ -560,7 +621,7 @@ public class ChatService {
             AthleteNow now = clock.now(userId);
             DashboardSummary summary = dashboard.summaryFor(userId);
             ChatResponse response = callModel(client, userId, conversation.getId(), turnId, history, cleaned,
-                    photos, offered, read, toSay, now, summary, given, onto);
+                    photos, offered, read, toSay, now, summary, given, onto, aloud);
             List<ChatTurnContext.ToolUse> toolsUsed = toolRounds.toolsUsedBy(turnId);
             // The final response's usage is already the whole turn: Spring AI accumulates it across
             // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
@@ -1040,7 +1101,8 @@ public class ChatService {
     private ChatResponse callModel(ChatClient client, UUID userId, UUID conversationId, UUID turnId,
             List<Message> history,
             String question, List<UploadedImage> images, List<String> offered, List<LookedAt.Days> read,
-            List<String> toSay, AthleteNow now, DashboardSummary summary, List<ChatTurnContext> given, UUID onto) {
+            List<String> toSay, AthleteNow now, DashboardSummary summary, List<ChatTurnContext> given, UUID onto,
+            boolean aloud) {
 
         String untrustedContext = athleteDataFor(userId, now, summary);
 
@@ -1066,7 +1128,10 @@ public class ChatService {
         String rulesAndTone = prompt.systemPrompt(users.getCoachTones(userId));
         String athleteFacts = measuredFactsFor(userId, now);
         logThePromptsWeight(rulesAndTone, speak, athleteFacts, untrustedContext, history, question);
-        String system = rulesAndTone + speak + language.registerFor(speaks) + athleteFacts + speak;
+        // Detta a voce (25/11): come si scrive una risposta da ascoltare, dopo le regole e il tono, che restano l'inizio
+        // uguale per tutti e in cache dal fornitore, e prima dei dati dell'atleta.
+        String system = rulesAndTone + speak + language.registerFor(speaks) + (aloud ? CoachPrompt.SPOKEN : "")
+                + athleteFacts + speak;
         if (turnContexts.shownTo(userId)) {
             // Solo per gli admin (ADMIN_ACCOUNTS) (Luca, 04/10), e come lo legge il modello: i dati
             // dell'atleta con i farmaci senza nome, come li riscrive UnnamedMedicines alla partenza, e le
@@ -1090,8 +1155,10 @@ public class ChatService {
                 // Il ragionamento della chat più basso di quello del resto (20/11, «ci mette davvero troppo tempo a
                 // rispondere in chat»): a medium la risposta di una domanda semplice aspettava il ragionamento prima di
                 // scrivere la prima parola. app.ai.reasoning.chat (low di partenza); medium resta agli altri.
-                .options(org.springframework.ai.openai.OpenAiChatOptions.builder().maxTokens(MAX_REPLY_TOKENS)
-                        .reasoningEffort(reasoningEffort))
+                // Detta a voce ha il suo tetto e il suo livello (MAX_SPOKEN_REPLY_TOKENS, app.ai.reasoning.voice).
+                .options(OpenAiChatOptions.builder()
+                        .maxTokens(aloud ? MAX_SPOKEN_REPLY_TOKENS : MAX_REPLY_TOKENS)
+                        .reasoningEffort(aloud ? spokenReasoningEffort : reasoningEffort))
                 .system(system)
                 .messages(modelHistory)
                 // The question, with the photographs attached to it when there are any. Media on the

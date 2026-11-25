@@ -31,6 +31,14 @@ deployment. Four, and not one, so that no single mistake removes them all.
   chiusa, e `ChatService.decide` la applica o risponde con una frase fissa: mandati come messaggio, su una
   proposta scaduta diventavano una domanda pagata, per una parola (26/09, taglio 7, D5). Un comando che ha una
   risposta scritta dal server non passa dal modello per arrivarci.
+- **Un turno detto a voce non decide niente** (25/11, la chat vocale in prova, `VoiceChat`). In chat una parola scritta può
+  essere una decisione che il server applica senza il modello - «sì», un numero, «passato» (`CoachActionTurns.resolve`) - e
+  in una chat vocale quella parola la sente un microfono che si riapre da solo. `ChatService.ask(…, spoken)` con una
+  proposta aperta si ferma con una frase, senza scrivere, senza chiamare il modello e senza chiudere la proposta. Per il
+  resto le parole dette sono dell'atleta come quelle scritte: si leggono per le osservazioni (Luca, 25/11: *«riaccendi le
+  osservazioni»*; tenere fuori la voce del coach è lavoro della pagina, che chiude il microfono mentre lui parla). Una
+  strada nuova che porta in chat un testo non scritto dall'atleta (la voce, domani un orologio) passa `spoken`, o eredita
+  le decisioni della parola scritta (`ASpokenTurnDecidesNothingTest`).
 - **Quello che il coach scrive da solo in chat è di Java** (05/11, Luca: *«messaggi sempre gestiti da Java, quindi che non
   costano calcolo»*): `CoachNudges`, un motivo per voce di `Kind`, una regola in `due`, le frasi `nudge.*`, una volta per
   soggetto (`coach_nudges`, V206). Un messaggio nuovo di quel tipo va lì, non in un prompt; il modello entra solo quando

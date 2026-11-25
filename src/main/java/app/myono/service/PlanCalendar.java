@@ -1155,7 +1155,33 @@ public class PlanCalendar {
                 // I giorni «no» del piano, e solo loro (13/11): la regola di raceBlock.
                 ProgrammeService.readDays(plan.getUnavailableDays()),
                 taken, weeklyKm,
-                pace == null ? 300 : pace, novice);
+                pace == null ? 300 : pace, novice, Map.of(), levelsOf(mine));
+    }
+
+    /**
+     * Il livello dichiarato nelle discipline che non sono la corsa (V190, «Cosa alleni»; DA-FARE §60): il passo sui 100 m del
+     * nuoto, il tempo dell'Hyrox come passo della corsa di gara, il livello di CrossFit e OCR. Tutte, anche quelle che non
+     * sono del piano: un piano misto le usa insieme. Il nuoto salvato prima del 31/10 aveva il passo sul km: diviso dieci,
+     * come nei modelli delle schede.
+     */
+    static PlanWriter.Levels levelsOf(List<AthleteDiscipline> mine) {
+        AthleteDiscipline swim = rowFor(mine, SportType.SWIMMING);
+        Integer hundred = null;
+        if (swim != null && swim.level() != null) {
+            hundred = swim.level().paceHundredM() != null ? swim.level().paceHundredM()
+                    : swim.level().paceOneKm() != null ? Integer.valueOf(swim.level().paceOneKm() / 10) : null;
+        }
+        AthleteDiscipline hyrox = rowFor(mine, SportType.HYROX);
+        Integer race = hyrox == null || hyrox.level() == null ? null
+                : PlanWriter.hyroxRunPace(hyrox.level().hyroxFull(), hyrox.level().hyroxHalf());
+        Map<SportType, app.myono.model.SkillLevel> skills = new java.util.EnumMap<>(SportType.class);
+        for (SportType sport : List.of(SportType.CROSSFIT, SportType.OCR)) {
+            AthleteDiscipline row = rowFor(mine, sport);
+            if (row != null && row.level() != null && row.level().skill() != null) {
+                skills.put(sport, row.level().skill());
+            }
+        }
+        return new PlanWriter.Levels(hundred, race, skills);
     }
 
     /**
@@ -1178,7 +1204,7 @@ public class PlanCalendar {
     private static PlanWriter.Spec withoutTaken(PlanWriter.Spec spec) {
         return new PlanWriter.Spec(spec.purpose(), spec.discipline(), spec.family(), spec.planStart(),
                 spec.writeFrom(), spec.end(), spec.raceDay(), spec.sessionsPerWeek(), spec.unavailable(), Set.of(),
-                spec.weeklyKm(), spec.flatPace(), spec.novice(), spec.tested());
+                spec.weeklyKm(), spec.flatPace(), spec.novice(), spec.tested(), spec.levels());
     }
 
     private static int count(List<PlanWriter.Week> weeks) {

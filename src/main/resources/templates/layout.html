@@ -1168,6 +1168,8 @@
   own data-chart-src, so it is requested by the page that needs it and by no other.
 */-->
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
+<!--/* Prima di app.js: il modulo del microfono legge la voce del telefono (myonoNativeVoice) quando parte. */-->
+<script th:src="@{/js/native-voice.js}" defer></script>
 <script th:src="@{/js/app.js}" defer></script>
 <script th:src="@{/js/indietro.js}" defer></script>
 <script th:src="@{/js/checkin.js}" defer></script>
