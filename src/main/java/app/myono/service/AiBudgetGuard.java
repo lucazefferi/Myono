@@ -601,7 +601,7 @@ public class AiBudgetGuard {
         if (stop == null) {
             return null;
         }
-        limitTouched(plan.plan(), switch (stop) {
+        limitTouched(userId, plan.plan(), switch (stop) {
             case QUESTIONS_WEEK_REACHED -> UsedFeature.Limit.QUESTIONS;
             case PHOTOS_MONTH_REACHED -> UsedFeature.Limit.PHOTOS;
             case SPEND_DAY_REACHED, SPEND_WEEK_REACHED, SPEND_MONTH_REACHED -> UsedFeature.Limit.SPEND;
@@ -1221,13 +1221,13 @@ public class AiBudgetGuard {
 
     /** Un limite toccato, contato per il piano in vigore: un admin «Senza limiti» non ne ha uno da contare. */
     private void limitTouched(UUID userId, UsedFeature.Limit limit) {
-        limitTouched(plans.of(userId), limit);
+        limitTouched(userId, plans.of(userId), limit);
     }
 
     /** Lo stesso, per chi ha già il piano in vigore in mano. */
-    private void limitTouched(PlanInForce plan, UsedFeature.Limit limit) {
+    private void limitTouched(UUID userId, PlanInForce plan, UsedFeature.Limit limit) {
         if (limitUses != null) {
-            limitUses.count(UsedFeature.limitOf(plan, limit));
+            limitUses.count(userId, UsedFeature.limitOf(plan, limit));
         }
     }
 

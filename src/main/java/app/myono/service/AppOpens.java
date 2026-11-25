@@ -129,7 +129,7 @@ public class AppOpens {
             log.warn("App opening not counted for user {}: {}", userId, e.getClass().getSimpleName());
             return false;
         }
-        uses.count(from.counter);
+        uses.count(userId, from.counter);
         return true;
     }
 

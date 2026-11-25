@@ -2,6 +2,7 @@ package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -56,8 +57,8 @@ class AppOpensTest {
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isTrue();
 
         verify(usage, times(2)).countAnOpening(athlete, LocalDate.of(2026, 11, 22), Instant.parse("2026-11-22T10:00:00Z"));
-        verify(uses).count(UsedFeature.OPEN_IPHONE);
-        verify(uses).count(UsedFeature.OPEN_WEB);
+        verify(uses).count(any(), eq(UsedFeature.OPEN_IPHONE));
+        verify(uses).count(any(), eq(UsedFeature.OPEN_WEB));
     }
 
     @Test
@@ -94,8 +95,8 @@ class AppOpensTest {
         assertThat(opens.heard(athlete, true, AppOpens.Device.IPHONE)).as("la stessa app, ancora dentro").isFalse();
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isFalse();
 
-        verify(uses).count(UsedFeature.OPEN_WEB);
-        verify(uses).count(UsedFeature.OPEN_IPHONE);
+        verify(uses).count(any(), eq(UsedFeature.OPEN_WEB));
+        verify(uses).count(any(), eq(UsedFeature.OPEN_IPHONE));
         verify(usage, times(2)).countAnOpening(any(), any(), any());
     }
 
@@ -114,6 +115,6 @@ class AppOpensTest {
     void aFailureIsNotAPageError() {
         doThrow(new QueryTimeoutException("lento")).when(usage).countAnOpening(any(), any(), any());
         assertThat(opens.heard(athlete, true, AppOpens.Device.ANDROID)).isFalse();
-        verify(uses, never()).count(any());
+        verify(uses, never()).count(any(), any());
     }
 }

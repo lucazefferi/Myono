@@ -1114,6 +1114,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
+- 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -53044,3 +53045,30 @@ tacere la voce prima di riaprire il microfono, e il punto di «5.20» non spezza
 
 Prove: `ASpokenTurnDecidesNothingTest`, `AVoiceTurnIsOneChatQuestionTest`, `TheVoiceChatIsATrialTest`,
 `ASpokenAnswerIsPlainAndShortTest`, `TheVoiceChatIsInTheChatBoxTest`, e le uscite in `EveryWayOutLetsGoOfTheMicTest`.
+
+## 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+
+**Chiesto** (Luca, 25/11): *«Escludi Davide e Luca dai conteggi sul pannello admin>app. Vogliamo vedere cosa fanno gli utenti non
+i founder e creatori»*. Con pochi tester i due account che costruiscono l'app pesavano su ogni barra: le aperture, le domande al
+coach, le schede in foto.
+
+**Come.** Chi non si conta lo dice `ADMIN_ACCOUNTS`, la stessa variabile che dice chi è admin (`AdminAccounts`): niente nomi né
+email nel codice. Le due fonti della pagina:
+- **le letture con l'atleta** (`AppUsageRepository`: le funzioni, «Iniziate e finite», chi torna, temi e palette) lasciano fuori le
+  righe degli account con quelle email, una condizione nella stessa query. Vale anche per i giorni passati;
+- **i contatori anonimi** (`feature_uses`: il dispositivo di un'apertura, i limiti toccati, le schede lette, i piani e
+  «Riorganizza» aperti) non sanno di chi sono una volta scritti: `FeatureUses.count(userId, …)` non conta un uso di un admin.
+  Vale da questo rilascio: i giorni contati prima li hanno dentro, e se ne vanno da soli, come ogni contatore, dopo 90 giorni
+  (`FeatureUses.KEPT_DAYS`). Se la lettura dell'account non riesce, l'uso si conta: un numero di troppo, non un errore
+  sull'apertura dell'app.
+
+Un admin è quello di `AdminAccounts.isAdmin` in tutte e due le fonti: l'email in elenco, in minuscolo come l'indice unico, e
+l'account attivo. Un account in attesa con l'email di un admin non ancora iscritto si conta come un atleta.
+
+Le aperture degli admin restano in `app_opens`: l'ultimo accesso della pagina «Utenti» le legge. Sotto il titolo di «App» la riga
+dice «senza gli account degli admin».
+
+**Non fatto, di proposito**: togliere a mano dai contatori dei giorni passati gli usi degli admin, che non si sa quanti fossero.
+
+Provato: `TheAdminPagesQueriesIT.theAdminsAreLeftOut` (un atleta e un admin con le stesse righe: conta solo l'atleta, in tutte e
+quattro le letture), vista fallire senza il filtro; `FeatureUsesTest.theAdminsAreNotCounted`, vista fallire senza il controllo.
