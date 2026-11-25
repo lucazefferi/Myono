@@ -38,8 +38,8 @@ import app.myono.repository.PainReportRepository;
 import app.myono.util.IdGenerator;
 
 /**
- * <b>Un turno detto a voce non decide niente, non diventa una nota, e ha la risposta di chi ascolta</b> (25/11, la chat
- * vocale in prova: {@link VoiceChat}).
+ * <b>Un turno detto a voce non decide niente, diventa un'osservazione come uno scritto, e ha la risposta di chi
+ * ascolta</b> (25/11, la chat vocale in prova: {@link VoiceChat}).
  *
  * <p><b>Il rischio da cui nasce.</b> In chat un «sì» scritto applica la proposta aperta, un numero da 0 a 10 scrive un
  * dolore, «passato» lo chiude ({@link CoachActionTurns#resolve}), prima del modello e senza un bottone. In una chat
@@ -98,16 +98,30 @@ class ASpokenTurnDecidesNothingTest {
         verify(actionTurns).letGoOfTheIgnored(athlete, conversationId);
     }
 
+    /**
+     * Per qualche ora, il 25/11, le parole dette non si leggevano per le note: il microfono poteva riprendere la voce del
+     * coach. Luca: <i>«significa che se parlo non ricavo note di osservazione? [...] sì riaccendi le osservazioni»</i>. Quello
+     * che tiene fuori la voce del coach sta nella pagina (il microfono chiuso mentre parla, l'eco scartata), e chi dice una
+     * cosa al coach si aspetta che la ricordi come se l'avesse scritta.
+     */
     @Test
-    @DisplayName("le parole sentite da un microfono non si leggono per le note; quelle scritte sì")
-    void whatTheMicrophoneHeardIsNotANote() {
+    @DisplayName("le parole dette a voce si leggono per le osservazioni, come quelle scritte")
+    void whatIsSaidAloudIsRememberedLikeWhatIsWritten() {
         service().ask(athlete, conversationId, "Da due settimane mi fa male il ginocchio destro.", List.of(), null, true,
                 null, true);
-        verify(selfReports, never()).readAndRemember(any(), anyString(), anyString());
+
+        verify(selfReports).readAndRemember(eq(athlete), eq("Da due settimane mi fa male il ginocchio destro."), eq("chat"));
+    }
+
+    @Test
+    @DisplayName("ma non con una proposta aperta: lì il turno a voce si ferma prima, e niente si legge")
+    void nothingIsRememberedFromATurnThatStopped() {
+        when(actionTurns.current(athlete, conversationId)).thenReturn(Optional.of(mock(CoachPendingActions.Pending.class)));
 
         service().ask(athlete, conversationId, "Da due settimane mi fa male il ginocchio destro.", List.of(), null, true,
-                null, false);
-        verify(selfReports).readAndRemember(eq(athlete), eq("Da due settimane mi fa male il ginocchio destro."), eq("chat"));
+                null, true);
+
+        verify(selfReports, never()).readAndRemember(any(), anyString(), anyString());
     }
 
     @Test

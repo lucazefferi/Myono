@@ -399,21 +399,28 @@ lì la domanda **parte da sola** dopo una pausa, senza la freccia, e il microfon
 senza un tocco. Valgono solo in una chat vocale aperta con un tocco sul suo bottone, e finiscono con lei; fuori, la dettatura
 è quella di sopra. Sta nello stesso modulo del microfono della chat (il riconoscimento è uno) e passa da `ascolta` e
 `smetti`: un terzo modo di aprire il microfono non si scrive. Tre cose che chi la tocca deve tenere: **mentre il coach parla
-il microfono è chiuso** (`abort` prima di mandare, e si riapre `VOCALE_RIAPRE_MS` dopo l'ultima parola), o il telefono
-risponde a se stesso e ogni risposta è una domanda pagata; **ogni uscita chiude voce e microfono insieme** (`chiudiVocale`:
+il microfono è chiuso** (`abort` prima di mandare, e si riapre `VOICE_REOPEN_MS` dopo l'ultima parola), o il telefono
+risponde a se stesso e ogni risposta è una domanda pagata; **ogni uscita chiude voce e microfono insieme** (`closeVoiceChat`:
 «Termina», la pagina nascosta, la pagina che cambia, un errore), perché la pagina cambia senza ricaricare e la sintesi
 continuerebbe a leggere sulla Home; **quello che si legge e cosa si fa dopo lo dice il server** (`data-spoken`,
 `data-voice-next` sul filo), mai il testo di un fumetto. Dove il telefono rifiuta di riaprire il microfono senza un tocco la
 barra dice «Tocca per parlare»: non si insiste con un altro `start`. E in un'espressione regolare di `app.js` niente
 asterisco davanti alla barra: `ScriptSource` toglie i commenti, e lo leggerebbe come la fine di uno.
 
+**I nomi nel codice sono in inglese: funzioni, costanti, variabili, file** (Luca, 25/11, viste le funzioni della chat
+vocale - `apriVocale`, `chiudiVocale`: *«le funzioni devono essere in inglese, il repo è in inglese»*, e *«i doc possono
+rimanere in italiano, il codice in inglese»*). In `app.js` molti nomi di prima sono in italiano (`smetti`, `ascolta`,
+`misura`): **non si imitano**. Uno script nuovo o una funzione nuova nasce con i nomi in inglese anche accanto a quelli; i
+nomi vecchi restano finché non si decide di rinominarli, e non si rinominano di passaggio (le prove li cercano per nome).
+La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 2026-11-25 (3)).
+
 **Chi ascolta o legge ad alta voce non chiede al browser: prende quello che il modulo del microfono ha in mano** (25/11,
 DECISIONI 2026-11-25 (2)). Nell'app Android la WebView non ha il riconoscimento della voce, e lo fa il pezzo nativo:
-`voce.js`, caricato **prima** di `app.js`, lo veste con le stesse due cose del browser (`myonoVoceNativa`: `Riconoscimento`,
-`sintesi`, `Frase`), e il modulo del microfono sceglie una volta, in cima (`nativa`). Un `window.SpeechRecognition` o un
+`native-voice.js`, caricato **prima** di `app.js`, lo veste con le stesse due cose del browser (`myonoNativeVoice`: `Recognition`,
+`synthesis`, `Utterance`), e il modulo del microfono sceglie una volta, in cima (`nativeVoice`). Un `window.SpeechRecognition` o un
 `window.speechSynthesis` scritti altrove nel modulo funzionano nel browser e nell'app Android no, senza un errore. Il ponte
 c'è solo dove il pezzo nativo ha tutti i suoi metodi: un'app installata prima resta com'era. Si prova in
-`mobile/tests/voce.test.mjs`, con un pezzo nativo finto: è l'unico script della pagina, con `run.js` e `indietro.js`, che
+`mobile/tests/native-voice.test.mjs`, con un pezzo nativo finto: è l'unico script della pagina, con `run.js` e `indietro.js`, che
 gira davvero in una prova.
 
 **Un 429 o un 503 a una richiesta htmx lo dice un modulo solo di `app.js`** («I rifiuti che si vedono», 15/11): il tracker

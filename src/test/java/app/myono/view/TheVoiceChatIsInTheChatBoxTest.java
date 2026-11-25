@@ -106,7 +106,7 @@ class TheVoiceChatIsInTheChatBoxTest {
         String script = script();
 
         Set<String> states = new TreeSet<>();
-        Matcher state = Pattern.compile("statoVocale\\('([a-z]+)'\\)").matcher(script);
+        Matcher state = Pattern.compile("setVoiceState\\('([a-z]+)'\\)").matcher(script);
         while (state.find()) {
             states.add(state.group(1));
         }
@@ -115,7 +115,7 @@ class TheVoiceChatIsInTheChatBoxTest {
         for (String name : states) {
             assertThat(bar).as("la frase di «%s»", name).containsPattern("data-" + name + "=\"[^\"]{3,}\"");
         }
-        Matcher ended = Pattern.compile("chiudiVocale\\('ended([A-Z][a-z]+)'\\)").matcher(script);
+        Matcher ended = Pattern.compile("closeVoiceChat\\('ended([A-Z][a-z]+)'\\)").matcher(script);
         Set<String> endings = new TreeSet<>();
         while (ended.find()) {
             endings.add(ended.group(1).toLowerCase());
@@ -151,8 +151,8 @@ class TheVoiceChatIsInTheChatBoxTest {
         assertThat(typed).doesNotContain("data-spoken").doesNotContain("data-voice-next");
 
         // E le tre parole che il server scrive sono quelle che lo script conosce: le altre due hanno un ramo, «listen» è il resto.
-        String after = ScriptSource.function(script(), "dopoLaRisposta");
-        assertThat(after).contains("poi === 'end'").contains("poi === 'wait'");
-        assertThat(script()).contains("filo.dataset.voiceNext").contains("filo.dataset.spoken");
+        String after = ScriptSource.function(script(), "afterTheReply");
+        assertThat(after).contains("next === 'end'").contains("next === 'wait'");
+        assertThat(script()).contains("threadEl.dataset.voiceNext").contains("threadEl.dataset.spoken");
     }
 }

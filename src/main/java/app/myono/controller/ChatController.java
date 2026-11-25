@@ -349,7 +349,7 @@ public class ChatController {
      *     ({@link CoachActionTurns#tapOf}); anything else is no decision at all
      * @param voice {@code 1} for a question said aloud in a voice chat (25/11, in prova): its bar sends it with
      *     the text the phone heard. Whoever sends the request writes it, so it only ever tightens: a shorter answer, one
-     *     more pace limit, no decision and no note taken from the words ({@link ChatService#ask}). Without it the same
+     *     more pace limit, no decision taken from the words ({@link ChatService#ask}; they are read for notes like typed ones). Without it the same
      *     words are an ordinary question. With a button, a photograph or a home card it is ignored.
      */
     @PostMapping("/chat/messages")

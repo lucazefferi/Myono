@@ -1975,10 +1975,10 @@ window.myonoDito = (function () {
     return;
   }
 
-  // Nell'app Android ascolta e legge il telefono, con il suo pezzo nativo (voce.js, 25/11): la WebView non ha il
+  // Nell'app Android ascolta e legge il telefono, con il suo pezzo nativo (native-voice.js, 25/11): la WebView non ha il
   // riconoscimento del browser. Dove quel pezzo c'e' si usa lui, per la dettatura e per la chat vocale; altrove il browser.
-  const nativa = window.myonoVoceNativa || null;
-  const SpeechRecognition = (nativa && nativa.Riconoscimento) || window.SpeechRecognition
+  const nativeVoice = window.myonoNativeVoice || null;
+  const SpeechRecognition = (nativeVoice && nativeVoice.Recognition) || window.SpeechRecognition
     || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
     return; // same, on a browser that cannot transcribe
@@ -2023,18 +2023,18 @@ window.myonoDito = (function () {
   let definitive = 0;    // quante ne sono gia' finite in "detto", per non contarle due volte
   let riprese = 0;       // quante volte il browser ha chiuso da solo e siamo ripartiti
   let tenuto = false;    // il dito e' giu' (sul microfono, o sul «+» con parla): finche' e' giu', non e' dimenticato
-  let vocale = null;     // la chat vocale in corso (25/11, in fondo al modulo), o null: allora e' la dettatura di sempre
+  let voiceChat = null;     // la chat vocale in corso (25/11, in fondo al modulo), o null: allora e' la dettatura di sempre
   // La voce del telefono e i numeri della chat vocale: qui in cima e non accanto alle sue funzioni, perche' la pagina
   // che arriva (myonoPagina.quando, sotto) le chiama subito, prima che il modulo sia arrivato in fondo.
-  const sintesi = nativa ? nativa.sintesi : window.speechSynthesis;
-  const Frase = nativa ? nativa.Frase : window.SpeechSynthesisUtterance;
-  const VOCALE_PAUSA_MS = 1200;     // zitti dopo una frase finita: la domanda parte
-  const VOCALE_ATTESA_MS = 2500;    // lo stesso, quando il telefono non dice mai che la frase e' finita
-  const VOCALE_RIAPRE_MS = 400;     // dopo l'ultima parola del coach, prima di riaprire il microfono
-  const VOCALE_ZITTA_MS = 20000;    // nessuno parla: si chiude
-  const VOCALE_DURATA_MS = 600000;  // dieci minuti
-  const VOCALE_TURNI = 8;           // turni di fila senza un tocco
-  const VOCALE_LETTERE_MIN = 8;     // una domanda ha almeno due parole e otto lettere: sotto e' un rumore
+  const synth = nativeVoice ? nativeVoice.synthesis : window.speechSynthesis;
+  const Utterance = nativeVoice ? nativeVoice.Utterance : window.SpeechSynthesisUtterance;
+  const VOICE_PAUSE_MS = 1200;     // zitti dopo una frase finita: la domanda parte
+  const VOICE_WAIT_MS = 2500;    // lo stesso, quando il telefono non dice mai che la frase e' finita
+  const VOICE_REOPEN_MS = 400;     // dopo l'ultima parola del coach, prima di riaprire il microfono
+  const VOICE_SILENCE_MS = 20000;    // nessuno parla: si chiude
+  const VOICE_MAX_MS = 600000;  // dieci minuti
+  const VOICE_TURNS = 8;           // turni di fila senza un tocco
+  const VOICE_MIN_LETTERS = 8;     // una domanda ha almeno due parole e otto lettere: sotto e' un rumore
   let premutoInAscolto = false; // il dito si e' posato su un microfono che ascoltava gia': e' il secondo tocco
   const silenzio = window.myonoSilenzio(ferma); // dimenticato acceso, si ferma da solo
 
@@ -2063,8 +2063,8 @@ window.myonoDito = (function () {
   window.myonoPagina.quando(function () {
     // Una chat vocale non segue la pagina: cambiata pagina si chiude, voce compresa (la pagina cambia senza ricaricare, e
     // il telefono continuerebbe a leggere la risposta sulla Home). Poi il bottone della chat vocale della pagina nuova, se e' la chat.
-    chiudiVocale(null);
-    scopriLaVocale();
+    closeVoiceChat(null);
+    revealVoiceChat();
     // Arrivati alla chat mentre si parla (il microfono premuto sulla home): si continua, e quello che si e' gia'
     // capito compare nel campo. Su qualunque altra pagina la dettatura si chiude.
     if (dettando && campo()) {
@@ -2102,7 +2102,7 @@ window.myonoDito = (function () {
    */
   function ferma() {
     // In chat vocale il microfono della barra non comanda niente: si chiude con «Termina».
-    if (!dettando || vocale) {
+    if (!dettando || voiceChat) {
       return;
     }
     dettando = false;
@@ -2130,7 +2130,7 @@ window.myonoDito = (function () {
   // l'ha chiesta.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      chiudiVocale(null);
+      closeVoiceChat(null);
       smetti();
     }
   });
@@ -2171,8 +2171,8 @@ window.myonoDito = (function () {
   /** Scrive nel campo quello che si e' capito finora, e avvisa chi lo fa crescere. */
   function scrivi(provvisorio) {
     // In chat vocale le parole non vanno nella casella, che e' nascosta: le mostra la barra, e partono da sole dopo la pausa.
-    if (vocale) {
-      sentitoInVocale(provvisorio);
+    if (voiceChat) {
+      heardInVoiceChat(provvisorio);
       return;
     }
     const dove = campo();
@@ -2218,7 +2218,7 @@ window.myonoDito = (function () {
    * conIlDito come ascolta.
    */
   function avvia(conIlDito) {
-    if (vocale) {
+    if (voiceChat) {
       return; // in chat vocale ascolta lei, con i suoi turni: il microfono della barra non ne apre un altro
     }
     if (campo()) {
@@ -2290,7 +2290,7 @@ window.myonoDito = (function () {
     // Alzato: smette e manda quello che c'e' nella casella, se c'e'. L'invio vero e' nel gestore di "end", perche' le
     // ultime parole possono ancora arrivare fra lo stop e la chiusura della sessione.
     manda: function () {
-      if (!dettando || vocale) {
+      if (!dettando || voiceChat) {
         return;
       }
       inviare = true;
@@ -2298,7 +2298,7 @@ window.myonoDito = (function () {
       recognition.stop();
     },
     lascia: function () {
-      if (!dettando || vocale) {
+      if (!dettando || voiceChat) {
         return;
       }
       smetti();
@@ -2325,8 +2325,8 @@ window.myonoDito = (function () {
     definitive = 0;
     // Il silenzio si conta dalla prima partenza, non da ogni ripartenza da sola: Safari chiude dopo qualche secondo di
     // silenzio e si riparte (sotto), e ricominciare il conto a ogni giro terrebbe acceso un microfono dimenticato.
-    // Non in chat vocale: li' il silenzio lungo e' il suo (VOCALE_ZITTA_MS), che dopo cinque secondi non si chiude.
-    if (riprese === 0 && !tenuto && !vocale) {
+    // Non in chat vocale: li' il silenzio lungo e' il suo (VOICE_SILENCE_MS), che dopo cinque secondi non si chiude.
+    if (riprese === 0 && !tenuto && !voiceChat) {
       silenzio.ancora();
     }
     // Mentre si parla lo schermo non si spegne: con il telefono bloccato la dettatura si fermava e il messaggio non
@@ -2334,7 +2334,7 @@ window.myonoDito = (function () {
     schermo(true);
     // In chat vocale lo stato lo dice la sua barra: il microfono della barra in basso non si accende, o le tessere delle
     // azioni si aprirebbero sopra (chi guarda «listening» apre la barra delle azioni), con «In ascolto…» in mezzo.
-    if (vocale) {
+    if (voiceChat) {
       return;
     }
     button.classList.add('listening');
@@ -2364,13 +2364,13 @@ window.myonoDito = (function () {
     }
     dettando = false;
     silenzio.basta();
-    // In chat vocale lo schermo resta acceso fra un turno e l'altro: lo spegne chi la chiude (chiudiVocale).
-    if (!vocale) {
+    // In chat vocale lo schermo resta acceso fra un turno e l'altro: lo spegne chi la chiude (closeVoiceChat).
+    if (!voiceChat) {
       schermo(false);
-    } else if (vocale.stato === 'listening' && !vocale.riapre) {
+    } else if (voiceChat.state === 'listening' && !voiceChat.reopenTimer) {
       // Il telefono ha chiuso il microfono e non l'ha riaperto, senza che lo chiudessimo noi per mandare o per riaprire:
       // la chat vocale non resta ad ascoltare a microfono spento, chiede un tocco.
-      statoVocale('tap');
+      setVoiceState('tap');
     }
     button.classList.remove('listening');
     comando();
@@ -2399,8 +2399,8 @@ window.myonoDito = (function () {
     silenzio.basta();
     button.classList.remove('listening');
     // In chat vocale un errore non e' una dettatura finita: decide lei se riascoltare, chiedere un tocco o chiudere.
-    if (vocale) {
-      erroreInVocale(event.error);
+    if (voiceChat) {
+      voiceChatError(event.error);
       return;
     }
     schermo(false);
@@ -2439,7 +2439,7 @@ window.myonoDito = (function () {
      * Il campo non prende il fuoco: su un telefono aprirebbe la tastiera sopra a meta' schermo
      * proprio mentre si sta parlando.
      */
-    if (dettando && !tenuto && !vocale) {
+    if (dettando && !tenuto && !voiceChat) {
       silenzio.ancora(); // qualcuno parla: il microfono non e' dimenticato
     }
     let provvisorio = '';
@@ -2470,12 +2470,12 @@ window.myonoDito = (function () {
    * tengono al sicuro, e ognuna e' un numero qui sotto:
    *
    * - Il telefono non deve rispondere a se stesso. Mentre il coach parla il microfono e' chiuso (abort, non stop: le
-   *   parole in arrivo si buttano), si riapre VOCALE_RIAPRE_MS dopo l'ultima parola, e una frase che sta dentro
+   *   parole in arrivo si buttano), si riapre VOICE_REOPEN_MS dopo l'ultima parola, e una frase che sta dentro
    *   all'ultima risposta letta non parte. Ogni turno e' una domanda pagata del piano: un'eco che si risponde da sola
    *   finisce le domande di una giornata in due minuti.
-   * - Un rumore non e' una domanda: parte solo un testo di almeno due parole e VOCALE_LETTERE_MIN lettere.
-   * - Nessuno la dimentica accesa: VOCALE_ZITTA_MS senza una parola la chiude, dopo VOCALE_TURNI turni di fila chiede
-   *   un tocco, e VOCALE_DURATA_MS e' il massimo. Una risposta che non e' una risposta (un tetto, il fornitore giu')
+   * - Un rumore non e' una domanda: parte solo un testo di almeno due parole e VOICE_MIN_LETTERS lettere.
+   * - Nessuno la dimentica accesa: VOICE_SILENCE_MS senza una parola la chiude, dopo VOICE_TURNS turni di fila chiede
+   *   un tocco, e VOICE_MAX_MS e' il massimo. Una risposta che non e' una risposta (un tetto, il fornitore giu')
    *   la chiude: mai un altro tentativo da sola.
    *
    * Sono comodita', non il confine: il ritmo dei turni a voce e i tetti del piano li tiene il server (ChatController).
@@ -2488,286 +2488,304 @@ window.myonoDito = (function () {
    * Cosa leggere e cosa fare dopo lo dice il server, su #thread: data-spoken e data-voice-next (listen, wait, end).
    * Le frasi degli stati viaggiano sulla barra. Qui non si scrive una parola e non si legge un fumetto.
    * ----------------------------------------------------------------------- */
-  function barraVocale() {
+  function voiceBar() {
     return document.querySelector('[data-voice-bar]');
   }
 
   /** Se questo telefono sa fare una chat vocale: ascoltare c'e' gia' (siamo qui), serve anche leggere ad alta voce. */
-  function saParlare() {
+  function canSpeak() {
     // Nell'app Android la WebView non ha il riconoscimento che serve: li' la chat vocale c'e' solo con il pezzo nativo
-    // (voce.js), cioe' in un'app costruita dal 25/11 in poi. In un'app di prima il bottone resta nascosto, com'era.
+    // (native-voice.js), cioe' in un'app costruita dal 25/11 in poi. In un'app di prima il bottone resta nascosto, com'era.
     const capacitor = window.Capacitor;
     const android = capacitor && typeof capacitor.getPlatform === 'function' && capacitor.getPlatform() === 'android';
-    return !!sintesi && typeof Frase === 'function' && (!android || !!nativa);
+    return !!synth && typeof Utterance === 'function' && (!android || !!nativeVoice);
   }
 
   /** Scopre il bottone della chat vocale, dove c'e' e dove il telefono la sa fare. */
-  function scopriLaVocale() {
-    const comincia = document.querySelector('[data-voice-start]');
-    if (comincia && saParlare()) {
-      comincia.hidden = false;
+  function revealVoiceChat() {
+    const startButton = document.querySelector('[data-voice-start]');
+    if (startButton && canSpeak()) {
+      startButton.hidden = false;
     }
   }
-  scopriLaVocale();
+  revealVoiceChat();
 
-  /** Lo stato a vista: il puntino (dal foglio di stile), la frase, e «Tocca per parlare» solo quando serve un tocco. */
-  function statoVocale(nome) {
-    const barra = barraVocale();
-    if (!vocale || !barra) {
+  /** Lo stato a vista: il globo (dal foglio di stile), la frase, e «Tocca per parlare» solo quando serve un tocco. */
+  function setVoiceState(name) {
+    const bar = voiceBar();
+    if (!voiceChat || !bar) {
       return;
     }
-    vocale.stato = nome;
-    if (nome !== 'listening') {
+    voiceChat.state = name;
+    if (name !== 'listening') {
       // Il silenzio lungo e la pausa contano solo mentre si ascolta: rimasti armati su «Tocca per parlare» chiudevano la
       // chat vocale da soli, e una pausa scattata dopo buttava le parole senza dirlo.
-      window.clearTimeout(vocale.zitta);
-      window.clearTimeout(vocale.pausa);
-      vocale.zitta = 0;
+      window.clearTimeout(voiceChat.silenceTimer);
+      window.clearTimeout(voiceChat.pauseTimer);
+      voiceChat.silenceTimer = 0;
     }
-    barra.dataset.state = nome;
-    const frase = barra.querySelector('[data-voice-status]');
-    if (frase) {
-      frase.textContent = barra.dataset[nome] || '';
+    bar.dataset.state = name;
+    const line = bar.querySelector('[data-voice-status]');
+    if (line) {
+      line.textContent = bar.dataset[name] || '';
     }
-    const tocco = barra.querySelector('[data-voice-talk]');
-    if (tocco) {
-      const prima = tocco.hidden;
-      tocco.hidden = nome !== 'tap' && nome !== 'waiting';
-      if (prima !== tocco.hidden) {
-        rimisuraLaChat(); // il bottone e' una riga in piu' della barra: la conversazione le lascia il posto
+    const talk = bar.querySelector('[data-voice-talk]');
+    if (talk) {
+      const before = talk.hidden;
+      talk.hidden = name !== 'tap' && name !== 'waiting';
+      if (before !== talk.hidden) {
+        remeasureChat(); // il bottone e' una riga in piu' della barra: la conversazione le lascia il posto
       }
     }
     schermo(true);
   }
 
   /** La casella e la barra si scambiano il posto: il riquadro della conversazione si rimisura da quello che resta. */
-  function rimisuraLaChat() {
+  function remeasureChat() {
     window.dispatchEvent(new Event('resize'));
   }
 
   /** Apre la chat vocale: dentro al tocco sul bottone, che e' quello che lascia ascoltare e parlare al telefono. */
-  function apriVocale() {
-    const dove = campo();
-    const barra = barraVocale();
-    if (vocale || !dove || !dove.form || !barra || !saParlare()) {
+  function openVoiceChat() {
+    const field = campo();
+    const bar = voiceBar();
+    if (voiceChat || !field || !field.form || !bar || !canSpeak()) {
       return;
     }
     smetti(); // una dettatura in corso si chiude: il microfono e' uno
-    vocale = { stato: '', turni: 0, pausa: 0, zitta: 0, durata: 0, riapre: 0, guardia: 0,
-      provvisorio: '', letta: '', inVolo: false, sentita: false, bozza: dove.value, foto: null };
+    voiceChat = { state: '', turns: 0, pauseTimer: 0, silenceTimer: 0, maxTimer: 0, reopenTimer: 0, speechGuard: 0,
+      interim: '', lastSpoken: '', inFlight: false, heardSomething: false, draft: field.value, photo: null };
     // Quello che era gia' scritto nella casella si mette da parte e torna alla chiusura: la domanda detta passa dalla
     // casella per partire, e ci scriveva sopra.
-    dove.value = '';
+    field.value = '';
     // E una foto gia' scelta non parte con la prima domanda detta: con una foto il server la tratta, giustamente, come un
     // messaggio scritto - una foto del piano spesa, e le garanzie del turno a voce perse. Il campo si spegne (un campo
     // spento non parte e tiene la sua foto) e si riaccende alla chiusura.
-    const foto = dove.form.querySelector('input[type="file"]');
-    if (foto && !foto.disabled) {
-      foto.disabled = true;
-      vocale.foto = foto;
+    const photo = field.form.querySelector('input[type="file"]');
+    if (photo && !photo.disabled) {
+      photo.disabled = true;
+      voiceChat.photo = photo;
     }
-    const segno = dove.form.querySelector('[data-voice-flag]');
-    if (segno) {
-      segno.disabled = false;
+    const flag = field.form.querySelector('[data-voice-flag]');
+    if (flag) {
+      flag.disabled = false;
     }
-    dove.form.classList.add('is-voice');
-    barra.hidden = false;
+    field.form.classList.add('is-voice');
+    bar.hidden = false;
     // La prima frase della sintesi vuole un tocco, su iPhone: una frase muta, adesso, apre la strada alle risposte.
     try {
-      sintesi.cancel();
-      const muta = new Frase(' ');
-      muta.volume = 0;
-      sintesi.speak(muta);
+      synth.cancel();
+      const silent = new Utterance(' ');
+      silent.volume = 0;
+      synth.speak(silent);
     } catch (e) {
       // la sintesi che non parte adesso non partira' dopo: la risposta si legge comunque in chat
     }
-    vocale.durata = window.setTimeout(() => chiudiVocale('endedLong'), VOCALE_DURATA_MS);
-    riascoltaVocale();
-    rimisuraLaChat();
+    voiceChat.maxTimer = window.setTimeout(() => closeVoiceChat('endedLong'), VOICE_MAX_MS);
+    listenAgain();
+    remeasureChat();
   }
 
   /**
-   * Un turno nuovo: il microfono si apre e si aspetta una domanda. tieniIlSilenzio: il microfono si riapre senza che
+   * Un turno nuovo: il microfono si apre e si aspetta una domanda. keepSilenceCount: il microfono si riapre senza che
    * nessuno abbia parlato (il telefono ha detto «niente da sentire», o quello che ha sentito era un rumore o un'eco), e il
    * conto del silenzio lungo continua da dov'era. Ripartendo da capo a ogni riapertura non scattava mai: in una stanza
    * zitta la chat vocale restava aperta, con lo schermo acceso, fino ai dieci minuti.
    */
-  function riascoltaVocale(tieniIlSilenzio) {
-    if (!vocale) {
+  function listenAgain(keepSilenceCount) {
+    if (!voiceChat) {
       return;
     }
-    window.clearTimeout(vocale.riapre);
-    vocale.riapre = 0;
-    vocale.provvisorio = '';
-    const sentito = barraVocale() && barraVocale().querySelector('[data-voice-heard]');
-    if (sentito) {
-      sentito.textContent = '';
+    window.clearTimeout(voiceChat.reopenTimer);
+    voiceChat.reopenTimer = 0;
+    voiceChat.interim = '';
+    const heardLine = voiceBar() && voiceBar().querySelector('[data-voice-heard]');
+    if (heardLine) {
+      heardLine.textContent = '';
     }
-    statoVocale('listening');
+    setVoiceState('listening');
     ascolta(null, false);
     if (!dettando) {
-      statoVocale('tap'); // il telefono non ha aperto il microfono: lo apre un tocco
+      setVoiceState('tap'); // il telefono non ha aperto il microfono: lo apre un tocco
       return;
     }
-    if (tieniIlSilenzio !== true || !vocale.zitta) {
-      zittaVocale();
+    if (keepSilenceCount !== true || !voiceChat.silenceTimer) {
+      restartSilenceCount();
     }
   }
 
   /** Il conto del silenzio lungo, da capo. */
-  function zittaVocale() {
-    if (!vocale) {
+  function restartSilenceCount() {
+    if (!voiceChat) {
       return;
     }
-    window.clearTimeout(vocale.zitta);
-    vocale.zitta = window.setTimeout(() => chiudiVocale('endedSilence'), VOCALE_ZITTA_MS);
+    window.clearTimeout(voiceChat.silenceTimer);
+    voiceChat.silenceTimer = window.setTimeout(() => closeVoiceChat('endedSilence'), VOICE_SILENCE_MS);
   }
 
   /** Quello che il riconoscimento ha capito finora (scrivi, in chat vocale): a vista sulla barra, e il conto della pausa. */
-  function sentitoInVocale(provvisorio) {
-    if (!vocale || vocale.stato !== 'listening') {
+  function heardInVoiceChat(interim) {
+    if (!voiceChat || voiceChat.state !== 'listening') {
       return;
     }
-    vocale.sentita = true;
-    vocale.provvisorio = provvisorio;
-    const testo = unisci(detto, provvisorio);
-    const sentito = barraVocale() && barraVocale().querySelector('[data-voice-heard]');
-    if (sentito) {
-      sentito.textContent = testo;
+    voiceChat.heardSomething = true;
+    voiceChat.interim = interim;
+    const text = unisci(detto, interim);
+    const heardLine = voiceBar() && voiceBar().querySelector('[data-voice-heard]');
+    if (heardLine) {
+      heardLine.textContent = text;
     }
-    zittaVocale();
-    window.clearTimeout(vocale.pausa);
-    if (testo) {
+    restartSilenceCount();
+    window.clearTimeout(voiceChat.pauseTimer);
+    if (text) {
       // Una frase finita e poi silenzio: parte. Safari a volte non chiude mai la frase: allora dopo un silenzio piu' lungo.
-      vocale.pausa = window.setTimeout(mandaVocale, detto && !provvisorio ? VOCALE_PAUSA_MS : VOCALE_ATTESA_MS);
+      voiceChat.pauseTimer = window.setTimeout(sendVoiceTurn, detto && !interim ? VOICE_PAUSE_MS : VOICE_WAIT_MS);
     }
+    beatTheOrb(); // per ultimo: e' un disegno, e i conti che fanno partire la domanda non dipendono da lui
+  }
+
+  /**
+   * Un piccolo battito del globo a ogni parola capita (25/11): e' il segno che il telefono sente davvero, non un disegno
+   * che gira per conto suo. Dura quanto il tocco di casa (--motion-tap), non parte sopra a quello di prima - le parole
+   * arrivano ogni poche decine di millisecondi - e con «riduci movimento» non parte.
+   */
+  function beatTheOrb() {
+    const bar = voiceBar();
+    const orb = bar && bar.querySelector('[data-voice-orb]');
+    if (!orb || typeof orb.animate !== 'function' || typeof orb.getAnimations !== 'function') {
+      return;
+    }
+    if (orb.getAnimations().length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    orb.animate([{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], { duration: 120, easing: 'ease-out' });
   }
 
   /** Lettere e cifre soltanto, minuscole e senza accenti: per confrontare quello che si e' sentito con quello che si e' letto. */
-  function soloParole(testo) {
-    return (testo || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  function wordsOnly(text) {
+    return (text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
   /** La domanda parte, se e' una domanda: non un rumore, e non la voce del coach tornata indietro dal microfono. */
-  function mandaVocale() {
-    if (!vocale || vocale.stato !== 'listening') {
+  function sendVoiceTurn() {
+    if (!voiceChat || voiceChat.state !== 'listening') {
       return;
     }
-    const testo = unisci(detto, vocale.provvisorio).trim();
-    const parole = soloParole(testo);
-    const eco = parole.length >= VOCALE_LETTERE_MIN && vocale.letta.indexOf(parole) !== -1;
-    if (parole.length < VOCALE_LETTERE_MIN || parole.split(' ').length < 2 || eco) {
+    const text = unisci(detto, voiceChat.interim).trim();
+    const words = wordsOnly(text);
+    const echo = words.length >= VOICE_MIN_LETTERS && voiceChat.lastSpoken.indexOf(words) !== -1;
+    if (words.length < VOICE_MIN_LETTERS || words.split(' ').length < 2 || echo) {
       // Si butta e si continua ad ascoltare: il silenzio lungo, se nessuno parla davvero, la chiude. La riapertura si
       // prenota PRIMA di chiudere il microfono: nell'app Android la chiusura arriva dentro a smetti, e trovando lo stato
       // «in ascolto» senza una riapertura prenotata chiedeva un tocco e rimetteva da capo il conto del silenzio.
-      vocale.riapre = window.setTimeout(() => riascoltaVocale(true), VOCALE_RIAPRE_MS);
+      voiceChat.reopenTimer = window.setTimeout(() => listenAgain(true), VOICE_REOPEN_MS);
       smetti();
       return;
     }
-    const dove = campo();
-    if (!dove || !dove.form) {
-      chiudiVocale('endedFailed');
+    const field = campo();
+    if (!field || !field.form) {
+      closeVoiceChat('endedFailed');
       return;
     }
     // Lo stato prima, il microfono dopo: chiuso per mandare, non e' un microfono che il telefono ha lasciato da solo.
-    statoVocale('thinking');
+    setVoiceState('thinking');
     smetti(); // abort: quello che arriverebbe dopo e' gia' la domanda dopo, o la voce del coach
-    vocale.inVolo = false;
-    dove.value = testo;
-    if (typeof dove.form.requestSubmit === 'function') {
-      dove.form.requestSubmit();
+    voiceChat.inFlight = false;
+    field.value = text;
+    if (typeof field.form.requestSubmit === 'function') {
+      field.form.requestSubmit();
     } else {
-      dove.form.submit();
+      field.form.submit();
     }
     // Il gruppo della chat lascia cadere una richiesta mentre un'altra viaggia (hx-sync), senza dirlo: se questa non e'
     // partita, la domanda resta nella casella e serve un tocco.
     window.setTimeout(() => {
-      if (vocale && vocale.stato === 'thinking' && !vocale.inVolo) {
-        statoVocale('tap');
+      if (voiceChat && voiceChat.state === 'thinking' && !voiceChat.inFlight) {
+        setVoiceState('tap');
       }
     }, 600);
   }
 
   // La domanda e' partita davvero: lo dice htmx, non requestSubmit.
   document.body.addEventListener('htmx:beforeRequest', (event) => {
-    if (vocale && vocale.stato === 'thinking' && event.target && event.target.classList
+    if (voiceChat && voiceChat.state === 'thinking' && event.target && event.target.classList
         && event.target.classList.contains('chat-form')) {
-      vocale.inVolo = true;
+      voiceChat.inFlight = true;
     }
   });
 
   // La risposta e' nel filo: si legge quello che il server ha scritto per la voce, e si fa quello che dice dopo.
   document.body.addEventListener('htmx:afterSwap', (event) => {
-    if (!vocale || !vocale.inVolo || !event.target || event.target.id !== 'thread') {
+    if (!voiceChat || !voiceChat.inFlight || !event.target || event.target.id !== 'thread') {
       return;
     }
-    vocale.inVolo = false;
-    const filo = document.getElementById('thread');
-    const poi = filo && filo.dataset.voiceNext;
+    voiceChat.inFlight = false;
+    const threadEl = document.getElementById('thread');
+    const next = threadEl && threadEl.dataset.voiceNext;
     // Un filo senza i due attributi non risponde a un turno a voce (il server non l'ha preso per tale): si chiede un tocco.
-    leggiLaRisposta(filo && poi ? filo.dataset.spoken || '' : '', poi || 'tap');
+    speakTheReply(threadEl && next ? threadEl.dataset.spoken || '' : '', next || 'tap');
   });
 
   // Una richiesta che non torna (un errore, la rete): la chat vocale si chiude, e la domanda torna nella casella (sopra).
-  ['htmx:responseError', 'htmx:sendError', 'htmx:sendAbort', 'htmx:timeout'].forEach((nome) => {
-    document.body.addEventListener(nome, (event) => {
-      if (vocale && vocale.inVolo && event.target && event.target.classList
+  ['htmx:responseError', 'htmx:sendError', 'htmx:sendAbort', 'htmx:timeout'].forEach((name) => {
+    document.body.addEventListener(name, (event) => {
+      if (voiceChat && voiceChat.inFlight && event.target && event.target.classList
           && event.target.classList.contains('chat-form')) {
-        chiudiVocale('endedFailed');
+        closeVoiceChat('endedFailed');
       }
     });
   });
 
   /** Legge la risposta, una frase alla volta, e poi fa quello che il server ha detto: ascoltare, aspettare, chiudere. */
-  function leggiLaRisposta(testo, poi) {
-    if (!vocale) {
+  function speakTheReply(text, next) {
+    if (!voiceChat) {
       return;
     }
-    statoVocale('speaking');
-    vocale.letta = soloParole(testo);
-    const frasi = frasiDi(testo);
-    let finito = false;
-    const dopo = () => {
-      if (finito) {
+    setVoiceState('speaking');
+    voiceChat.lastSpoken = wordsOnly(text);
+    const sentences = sentencesOf(text);
+    let done = false;
+    const finish = () => {
+      if (done) {
         return;
       }
-      finito = true;
-      if (vocale) {
-        window.clearTimeout(vocale.guardia);
+      done = true;
+      if (voiceChat) {
+        window.clearTimeout(voiceChat.speechGuard);
       }
-      dopoLaRisposta(poi);
+      afterTheReply(next);
     };
-    if (!frasi.length) {
-      dopo();
+    if (!sentences.length) {
+      finish();
       return;
     }
-    const lingua = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
+    const lang = document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB';
     try {
-      sintesi.cancel();
-      frasi.forEach((frase, i) => {
-        const voce = new Frase(frase);
-        voce.lang = lingua;
-        if (i === frasi.length - 1) {
-          voce.onend = dopo;
-          voce.onerror = dopo;
+      synth.cancel();
+      sentences.forEach((sentence, i) => {
+        const utterance = new Utterance(sentence);
+        utterance.lang = lang;
+        if (i === sentences.length - 1) {
+          utterance.onend = finish;
+          utterance.onerror = finish;
         }
-        sintesi.speak(voce);
+        synth.speak(utterance);
       });
     } catch (e) {
-      dopo();
+      finish();
       return;
     }
     // Una sintesi che non dice mai di aver finito (succede, con i testi lunghi) non tiene il microfono chiuso per sempre.
     // E prima di riaprirlo la si fa tacere: una voce lenta o in pausa starebbe ancora parlando nel microfono aperto.
-    vocale.guardia = window.setTimeout(() => {
+    voiceChat.speechGuard = window.setTimeout(() => {
       try {
-        sintesi.cancel();
+        synth.cancel();
       } catch (e) {
         // gia' zitta
       }
-      dopo();
-    }, 6000 + testo.length * 90);
+      finish();
+    }, 6000 + text.length * 90);
   }
 
   /**
@@ -2776,72 +2794,72 @@ window.myonoDito = (function () {
    * un'espressione regolare: quella giusta vuole guardare indietro, e un Safari di qualche anno fa si ferma a leggere il
    * file (tutto app.js) su un'espressione che non conosce.
    */
-  function frasiDi(testo) {
-    const frasi = [];
-    let da = 0;
-    for (let i = 0; i < testo.length; i += 1) {
-      const chiude = '.!?…'.indexOf(testo.charAt(i)) !== -1;
-      const poi = testo.charAt(i + 1);
-      if (chiude && (poi === '' || poi === ' ')) {
-        frasi.push(testo.slice(da, i + 1).trim());
-        da = i + 1;
+  function sentencesOf(text) {
+    const sentences = [];
+    let from = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      const closes = '.!?…'.indexOf(text.charAt(i)) !== -1;
+      const next = text.charAt(i + 1);
+      if (closes && (next === '' || next === ' ')) {
+        sentences.push(text.slice(from, i + 1).trim());
+        from = i + 1;
       }
     }
-    frasi.push(testo.slice(da).trim());
-    return frasi.filter(Boolean);
+    sentences.push(text.slice(from).trim());
+    return sentences.filter(Boolean);
   }
 
-  function dopoLaRisposta(poi) {
-    if (!vocale) {
+  function afterTheReply(next) {
+    if (!voiceChat) {
       return;
     }
-    if (poi === 'end') {
-      chiudiVocale(null); // il motivo l'ha appena detto, ed e' scritto in chat
-    } else if (poi === 'wait') {
-      statoVocale('waiting');
-    } else if (poi === 'tap') {
-      statoVocale('tap');
+    if (next === 'end') {
+      closeVoiceChat(null); // il motivo l'ha appena detto, ed e' scritto in chat
+    } else if (next === 'wait') {
+      setVoiceState('waiting');
+    } else if (next === 'tap') {
+      setVoiceState('tap');
     } else {
-      vocale.turni += 1;
-      if (vocale.turni >= VOCALE_TURNI) {
-        statoVocale('tap');
+      voiceChat.turns += 1;
+      if (voiceChat.turns >= VOICE_TURNS) {
+        setVoiceState('tap');
       } else {
-        vocale.riapre = window.setTimeout(riascoltaVocale, VOCALE_RIAPRE_MS);
+        voiceChat.reopenTimer = window.setTimeout(listenAgain, VOICE_REOPEN_MS);
       }
     }
   }
 
   /** Un errore del riconoscimento, in chat vocale. */
-  function erroreInVocale(codice) {
-    if (!vocale || codice === 'aborted') {
+  function voiceChatError(code) {
+    if (!voiceChat || code === 'aborted') {
       return; // la chiusura chiesta da smetti: fra un turno e l'altro e' la regola
     }
-    if (vocale.stato !== 'listening') {
+    if (voiceChat.state !== 'listening') {
       return;
     }
-    if (codice === 'no-speech') {
+    if (code === 'no-speech') {
       // Nessuno ha parlato: si continua ad ascoltare, e il silenzio lungo continua a contare da dov'era.
-      vocale.riapre = window.setTimeout(() => riascoltaVocale(true), VOCALE_RIAPRE_MS);
-    } else if (codice === 'not-allowed' || codice === 'service-not-allowed') {
-      if (vocale.sentita) {
-        statoVocale('tap'); // il telefono non riapre il microfono da solo: lo riapre un tocco
+      voiceChat.reopenTimer = window.setTimeout(() => listenAgain(true), VOICE_REOPEN_MS);
+    } else if (code === 'not-allowed' || code === 'service-not-allowed') {
+      if (voiceChat.heardSomething) {
+        setVoiceState('tap'); // il telefono non riapre il microfono da solo: lo riapre un tocco
       } else {
-        chiudiVocale(null);
-        diUnErrore(codice); // il permesso negato alla prima: la frase della dettatura
+        closeVoiceChat(null);
+        sayMicError(code); // il permesso negato alla prima: la frase della dettatura
       }
     } else {
-      chiudiVocale('endedFailed');
+      closeVoiceChat('endedFailed');
     }
   }
 
   /** La frase di un errore del microfono, nella riga di stato della dettatura, per qualche secondo. */
-  function diUnErrore(codice) {
+  function sayMicError(code) {
     if (!status) {
       return;
     }
-    const motivo = status.dataset['error' + errorSuffix(codice)] || status.dataset.errorGeneric;
-    status.textContent = motivo || '';
-    status.hidden = !motivo;
+    const reason = status.dataset['error' + errorSuffix(code)] || status.dataset.errorGeneric;
+    status.textContent = reason || '';
+    status.hidden = !reason;
     window.setTimeout(() => {
       status.hidden = true;
       status.textContent = status.dataset.listening || '';
@@ -2851,44 +2869,44 @@ window.myonoDito = (function () {
   /**
    * Chiude la chat vocale, da ogni uscita: «Termina», la pagina nascosta o cambiata, un errore, il silenzio, la durata.
    * La voce tace, il microfono si libera (la musica delle altre app puo' ripartire), lo schermo torna a spegnersi, e
-   * torna la casella. perche': il nome della frase sulla barra (endedSilence, endedLong, endedFailed), o null.
+   * torna la casella. why: il nome della frase sulla barra (endedSilence, endedLong, endedFailed), o null.
    */
-  function chiudiVocale(perche) {
-    if (!vocale) {
+  function closeVoiceChat(why) {
+    if (!voiceChat) {
       return;
     }
-    const era = vocale;
-    vocale = null;
-    [era.pausa, era.zitta, era.durata, era.riapre, era.guardia].forEach((conto) => window.clearTimeout(conto));
+    const was = voiceChat;
+    voiceChat = null;
+    [was.pauseTimer, was.silenceTimer, was.maxTimer, was.reopenTimer, was.speechGuard].forEach((timer) => window.clearTimeout(timer));
     try {
-      sintesi.cancel();
+      synth.cancel();
     } catch (e) {
       // gia' zitta
     }
     smetti();
     schermo(false);
-    if (era.foto) {
-      era.foto.disabled = false;
+    if (was.photo) {
+      was.photo.disabled = false;
     }
-    const barra = barraVocale();
-    const dove = campo();
-    if (dove && dove.form) {
-      dove.form.classList.remove('is-voice');
-      const segno = dove.form.querySelector('[data-voice-flag]');
-      if (segno) {
-        segno.disabled = true;
+    const bar = voiceBar();
+    const field = campo();
+    if (field && field.form) {
+      field.form.classList.remove('is-voice');
+      const flag = field.form.querySelector('[data-voice-flag]');
+      if (flag) {
+        flag.disabled = true;
       }
       // Quello che era scritto prima torna, se la casella e' vuota: se intanto ci e' tornata una domanda rifiutata, resta lei.
-      if (era.bozza && !dove.value.trim()) {
-        dove.value = era.bozza;
+      if (was.draft && !field.value.trim()) {
+        field.value = was.draft;
       }
-      dove.dispatchEvent(new Event('input', { bubbles: true })); // la casella torna a vista: si rimisura sul suo testo
+      field.dispatchEvent(new Event('input', { bubbles: true })); // la casella torna a vista: si rimisura sul suo testo
     }
-    if (barra) {
-      barra.hidden = true;
-      delete barra.dataset.state;
-      if (perche && status && barra.dataset[perche]) {
-        status.textContent = barra.dataset[perche];
+    if (bar) {
+      bar.hidden = true;
+      delete bar.dataset.state;
+      if (why && status && bar.dataset[why]) {
+        status.textContent = bar.dataset[why];
         status.hidden = false;
         window.setTimeout(() => {
           status.hidden = true;
@@ -2896,24 +2914,24 @@ window.myonoDito = (function () {
         }, 4000);
       }
     }
-    rimisuraLaChat();
+    remeasureChat();
   }
 
   // I tre comandi della barra, delegati sul documento: la chat arriva anche senza ricaricare, e i bottoni sono nuovi.
   document.addEventListener('click', (event) => {
-    const su = event.target && event.target.closest
+    const hit = event.target && event.target.closest
       ? event.target.closest('[data-voice-start], [data-voice-end], [data-voice-talk]') : null;
-    if (!su) {
+    if (!hit) {
       return;
     }
     event.preventDefault();
-    if (su.hasAttribute('data-voice-start')) {
-      apriVocale();
-    } else if (su.hasAttribute('data-voice-end')) {
-      chiudiVocale(null);
-    } else if (vocale) {
-      vocale.turni = 0; // un tocco: i turni di fila ripartono, e l'ascolto si apre dentro al tocco
-      riascoltaVocale();
+    if (hit.hasAttribute('data-voice-start')) {
+      openVoiceChat();
+    } else if (hit.hasAttribute('data-voice-end')) {
+      closeVoiceChat(null);
+    } else if (voiceChat) {
+      voiceChat.turns = 0; // un tocco: i turni di fila ripartono, e l'ascolto si apre dentro al tocco
+      listenAgain();
     }
   });
 })();

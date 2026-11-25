@@ -15,17 +15,17 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Luca, da Android: <i>«pk su app mobile non vedo il bottone vocale chat?»</i>, e poi <i>«implementa la chat vocale
  * anche su app android»</i>. Il bottone era nascosto di proposito: la WebView dell'app non ha il riconoscimento della voce
- * che il browser ha. Ora il pezzo nativo ascolta e legge, e {@code voce.js} gli mette davanti le stesse due cose del
- * browser ({@code myonoVoceNativa}); il modulo del microfono di {@code app.js} prende quelle dove ci sono.
+ * che il browser ha. Ora il pezzo nativo ascolta e legge, e {@code native-voice.js} gli mette davanti le stesse due cose del
+ * browser ({@code myonoNativeVoice}); il modulo del microfono di {@code app.js} prende quelle dove ci sono.
  *
- * <p>Come gira il ponte lo provano le prove del progetto mobile ({@code mobile/tests/voce.test.mjs}), con un pezzo
+ * <p>Come gira il ponte lo provano le prove del progetto mobile ({@code mobile/tests/native-voice.test.mjs}), con un pezzo
  * nativo finto. Qui i legami fra i file, che quelle non vedono: l'ordine in cui la pagina carica gli script, e chi usa
  * cosa.
  */
 class TheAndroidAppTalksThroughThePhoneTest {
 
     private static final Path LAYOUT = Path.of("src/main/resources/templates/layout.html");
-    private static final Path BRIDGE = Path.of("src/main/resources/static/js/voce.js");
+    private static final Path BRIDGE = Path.of("src/main/resources/static/js/native-voice.js");
 
     /** Il modulo del microfono della chat, dall'inizio della sua funzione alla chiusura. */
     private static String microphone() throws IOException {
@@ -41,9 +41,9 @@ class TheAndroidAppTalksThroughThePhoneTest {
     void theBridgeLoadsBeforeTheApp() throws IOException {
         String layout = Files.readString(LAYOUT, StandardCharsets.UTF_8).replaceAll("(?s)<!--/\\*.*?\\*/-->", "");
 
-        int bridge = layout.indexOf("<script th:src=\"@{/js/voce.js}\" defer></script>");
+        int bridge = layout.indexOf("<script th:src=\"@{/js/native-voice.js}\" defer></script>");
         int app = layout.indexOf("<script th:src=\"@{/js/app.js}\" defer></script>");
-        assertThat(bridge).as("voce.js è nella pagina, con defer come gli altri").isPositive();
+        assertThat(bridge).as("native-voice.js è nella pagina, con defer come gli altri").isPositive();
         assertThat(app).as("e viene prima di app.js: defer tiene l'ordine del documento").isGreaterThan(bridge);
     }
 
@@ -52,20 +52,20 @@ class TheAndroidAppTalksThroughThePhoneTest {
     void theMicrophoneTakesThePhonesVoice() throws IOException {
         String module = microphone();
 
-        assertThat(module).contains("const nativa = window.myonoVoceNativa || null;")
-                .contains("(nativa && nativa.Riconoscimento) || window.SpeechRecognition")
-                .contains("const sintesi = nativa ? nativa.sintesi : window.speechSynthesis;")
-                .contains("const Frase = nativa ? nativa.Frase : window.SpeechSynthesisUtterance;");
-        assertThat(module.indexOf("const nativa =")).as("scelta prima di costruire il riconoscimento")
+        assertThat(module).contains("const nativeVoice = window.myonoNativeVoice || null;")
+                .contains("(nativeVoice && nativeVoice.Recognition) || window.SpeechRecognition")
+                .contains("const synth = nativeVoice ? nativeVoice.synthesis : window.speechSynthesis;")
+                .contains("const Utterance = nativeVoice ? nativeVoice.Utterance : window.SpeechSynthesisUtterance;");
+        assertThat(module.indexOf("const nativeVoice =")).as("scelta prima di costruire il riconoscimento")
                 .isLessThan(module.indexOf("const recognition = new SpeechRecognition();"));
     }
 
     @Test
     @DisplayName("nell'app Android la chat vocale c'è solo con il pezzo nativo: in un'app di prima il bottone resta nascosto")
     void anOlderAndroidAppKeepsTheButtonHidden() throws IOException {
-        assertThat(ScriptSource.function(microphone(), "saParlare"))
+        assertThat(ScriptSource.function(microphone(), "canSpeak"))
                 .contains("capacitor.getPlatform() === 'android'")
-                .contains("(!android || !!nativa)");
+                .contains("(!android || !!nativeVoice)");
     }
 
     /**
@@ -77,14 +77,14 @@ class TheAndroidAppTalksThroughThePhoneTest {
     @Test
     @DisplayName("il modulo dice cosa sta facendo prima di chiudere il microfono, perché la chiusura può arrivare subito")
     void theModuleSaysWhatItIsDoingBeforeClosingTheMicrophone() throws IOException {
-        String send = ScriptSource.function(microphone(), "mandaVocale");
+        String send = ScriptSource.function(microphone(), "sendVoiceTurn");
 
-        int reopens = send.indexOf("vocale.riapre = window.setTimeout(() => riascoltaVocale(true), VOCALE_RIAPRE_MS);");
+        int reopens = send.indexOf("voiceChat.reopenTimer = window.setTimeout(() => listenAgain(true), VOICE_REOPEN_MS);");
         assertThat(reopens).as("un rumore scartato: la riapertura si prenota").isPositive()
                 .as("prima di chiudere il microfono").isLessThan(send.indexOf("smetti();", reopens));
         assertThat(send.substring(0, reopens)).as("e non c'è una chiusura prima, nel ramo del rumore")
                 .doesNotContain("smetti();");
-        int thinking = send.indexOf("statoVocale('thinking');");
+        int thinking = send.indexOf("setVoiceState('thinking');");
         assertThat(thinking).as("una domanda mandata: lo stato cambia").isPositive()
                 .as("prima di chiudere il microfono").isLessThan(send.indexOf("smetti();", thinking));
         assertThat(send.substring(reopens + 1, thinking)).as("fra il ramo del rumore e lo stato, una sola chiusura: la sua")
@@ -96,9 +96,9 @@ class TheAndroidAppTalksThroughThePhoneTest {
     void theBridgeGivesWhatTheModuleReads() throws IOException {
         String bridge = ScriptSource.code(BRIDGE);
 
-        assertThat(bridge).contains("return { Riconoscimento: Riconoscimento, Frase: Frase, sintesi: sintesi };")
-                .contains("root.myonoVoceNativa = nativo ? crea(nativo, root) : null;")
-                .contains("var METODI = ['voiceStart', 'voicePoll', 'voiceStop', 'speak', 'speakStop'];");
+        assertThat(bridge).contains("return { Recognition: Recognition, Utterance: Utterance, synthesis: synthesis };")
+                .contains("root.myonoNativeVoice = bridge ? create(bridge, root) : null;")
+                .contains("var METHODS = ['voiceStart', 'voicePoll', 'voiceStop', 'speak', 'speakStop'];");
         assertThat(bridge).as("nessuna parola a schermo e nessuna richiesta di rete da qui: solo il pezzo nativo")
                 .doesNotContain("fetch(").doesNotContain("XMLHttpRequest").doesNotContain("innerHTML");
     }

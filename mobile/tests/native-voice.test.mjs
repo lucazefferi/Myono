@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const voce = require('../../src/main/resources/static/js/voce.js');
+const nativeVoice = require('../../src/main/resources/static/js/native-voice.js');
 
 /*
  * La voce del telefono nell'app Android (25/11, Luca: «implementa la chat vocale anche su app android»). La WebView non
- * ha il riconoscimento della voce del browser: ascolta e legge il pezzo nativo, e voce.js gli mette davanti le stesse due
+ * ha il riconoscimento della voce del browser: ascolta e legge il pezzo nativo, e native-voice.js gli mette davanti le stesse due
  * cose che il browser da' alla pagina, cosi' il modulo del microfono di app.js non cambia. Qui il ponte gira davvero, con
  * un pezzo nativo e un orologio finti; il Kotlin, che qui non si compila, si legge dal sorgente in fondo.
  */
@@ -72,7 +72,7 @@ function phone() {
 
 /** Un riconoscimento con gli ascolti del modulo del microfono, che scrive quello che sente in un elenco. */
 function listening(bridge, events) {
-  const recognition = new bridge.Riconoscimento();
+  const recognition = new bridge.Recognition();
   recognition.lang = 'it-IT';
   for (const name of ['start', 'result', 'error', 'end']) {
     recognition.addEventListener(name, event => {
@@ -89,16 +89,16 @@ function listening(bridge, events) {
 
 test('the bridge is there only where the phone has all five methods: an app built before has none', () => {
   const whole = { voiceStart() {}, voicePoll() {}, voiceStop() {}, speak() {}, speakStop() {} };
-  assert.equal(voce.telefono({ Plugins: { MyonoHealth: whole } }), whole);
-  assert.equal(voce.telefono({ Plugins: { MyonoHealth: { keepScreenOn() {}, haptic() {} } } }), null, 'un\'app di prima');
-  assert.equal(voce.telefono({ Plugins: { MyonoHealth: { ...whole, speakStop: undefined } } }), null, 'un metodo che manca');
-  assert.equal(voce.telefono({ Plugins: {} }), null);
-  assert.equal(voce.telefono(undefined), null, 'il browser');
+  assert.equal(nativeVoice.nativePlugin({ Plugins: { MyonoHealth: whole } }), whole);
+  assert.equal(nativeVoice.nativePlugin({ Plugins: { MyonoHealth: { keepScreenOn() {}, haptic() {} } } }), null, 'un\'app di prima');
+  assert.equal(nativeVoice.nativePlugin({ Plugins: { MyonoHealth: { ...whole, speakStop: undefined } } }), null, 'un metodo che manca');
+  assert.equal(nativeVoice.nativePlugin({ Plugins: {} }), null);
+  assert.equal(nativeVoice.nativePlugin(undefined), null, 'il browser');
 });
 
 test('a sentence is heard as the browser would tell it: start, the words while they come, the final ones, end', async () => {
   const native = phone(), time = clock(), events = [];
-  const recognition = listening(voce.crea(native, time), events);
+  const recognition = listening(nativeVoice.create(native, time), events);
 
   recognition.start();
   await time.forward(200);
@@ -118,7 +118,7 @@ test('a sentence is heard as the browser would tell it: start, the words while t
 
 test('starting twice throws like the browser, and after the end it starts again', async () => {
   const native = phone(), time = clock(), events = [];
-  const recognition = listening(voce.crea(native, time), events);
+  const recognition = listening(nativeVoice.create(native, time), events);
 
   recognition.start();
   assert.throws(() => recognition.start(), { name: 'InvalidStateError' });
@@ -132,7 +132,7 @@ test('starting twice throws like the browser, and after the end it starts again'
 
 test('abort closes at once, inside the call, and nothing heard afterwards is written', async () => {
   const native = phone(), time = clock(), events = [];
-  const recognition = listening(voce.crea(native, time), events);
+  const recognition = listening(nativeVoice.create(native, time), events);
 
   recognition.start();
   await time.forward(200);
@@ -151,7 +151,7 @@ test('abort closes at once, inside the call, and nothing heard afterwards is wri
 
 test('stop keeps the last words; with nothing said it is an end, not an error; and it never waits for ever', async () => {
   const native = phone(), time = clock(), events = [];
-  const bridge = voce.crea(native, time);
+  const bridge = nativeVoice.create(native, time);
 
   const said = listening(bridge, events);
   said.start();
@@ -178,7 +178,7 @@ test('stop keeps the last words; with nothing said it is an end, not an error; a
   stuck.start();
   await time.forward(200);
   stuck.stop(); // e il telefono resta su "listening" per sempre
-  await time.forward(voce.OGNI_MS * (voce.DOPO_LO_STOP + 4));
+  await time.forward(nativeVoice.POLL_MS * (nativeVoice.POLLS_AFTER_STOP + 4));
   assert.deepEqual(events, ['start', 'end']);
   assert.equal(time.running, 0);
   assert.deepEqual(native.calls.at(-1), ['voiceStop', true], 'e il telefono si chiude con lei: non resta ad ascoltare da solo');
@@ -191,19 +191,19 @@ test('a refusal and an error carry the names the microphone module reads', async
     ['ORIGIN', 'service-not-allowed'], ['BUSY', 'aborted'], ['ABORTED', 'aborted']]) {
     const native = phone(), time = clock(), events = [];
     native.refuse = code;
-    listening(voce.crea(native, time), events).start();
+    listening(nativeVoice.create(native, time), events).start();
     await time.forward(200);
     assert.deepEqual(events, [`error:${name}`, 'end'], code);
   }
   const native = phone(), time = clock(), events = [];
-  listening(voce.crea(native, time), events).start();
+  listening(nativeVoice.create(native, time), events).start();
   await time.forward(200);
   Object.assign(native, { state: 'error', error: 'no-speech' });
   await time.forward(200);
   assert.deepEqual(events, ['start', 'error:no-speech', 'end'], 'nessuno ha parlato: come nel browser');
 
   const gone = phone(), later = clock(), seen = [];
-  listening(voce.crea(gone, later), seen).start();
+  listening(nativeVoice.create(gone, later), seen).start();
   await later.forward(200);
   gone.state = 'idle'; // l'app e' andata dietro, e il telefono ha lasciato il microfono
   await later.forward(200);
@@ -217,7 +217,7 @@ test('closed while Android was asking for the microphone, the phone is told to s
     native.calls.push(['voiceStart', options.lang]);
     return new Promise(resolve => { allow = () => { native.state = 'listening'; resolve({ listening: true }); }; });
   };
-  const recognition = listening(voce.crea(native, time), events);
+  const recognition = listening(nativeVoice.create(native, time), events);
 
   recognition.start(); // il telefono mostra «Consentire a Myono di registrare audio?»
   await time.forward(200);
@@ -234,7 +234,7 @@ test('closed while Android was asking for the microphone, the phone is told to s
 
 test('the property handlers work too: the meal box writes onresult, not addEventListener', async () => {
   const native = phone(), time = clock(), events = [];
-  const recognition = new (voce.crea(native, time).Riconoscimento)();
+  const recognition = new (nativeVoice.create(native, time).Recognition)();
   recognition.onstart = () => events.push('start');
   recognition.onresult = event => events.push(event.results[0][0].transcript);
   recognition.onend = () => events.push('end');
@@ -247,18 +247,18 @@ test('the property handlers work too: the meal box writes onresult, not addEvent
 
 test('sentences are read one after the other, and the last one says when it has finished', async () => {
   const native = phone(), time = clock(), done = [];
-  const { sintesi, Frase } = voce.crea(native, time);
+  const { synthesis, Utterance } = nativeVoice.create(native, time);
 
-  const mute = new Frase(' ');
+  const mute = new Utterance(' ');
   mute.volume = 0;
-  sintesi.speak(mute); // la frase muta che apre la sintesi nel browser: al telefono non va
-  const first = new Frase('Bene: tre sedute su tre.');
+  synthesis.speak(mute); // la frase muta che apre la sintesi nel browser: al telefono non va
+  const first = new Utterance('Bene: tre sedute su tre.');
   first.lang = 'it-IT';
-  const last = new Frase('Vuoi che guardiamo domani?');
+  const last = new Utterance('Vuoi che guardiamo domani?');
   last.onend = () => done.push('end');
   last.onerror = () => done.push('error');
-  sintesi.speak(first);
-  sintesi.speak(last);
+  synthesis.speak(first);
+  synthesis.speak(last);
   await time.forward(100);
 
   assert.deepEqual(native.said, ['Bene: tre sedute su tre.'], 'una alla volta');
@@ -273,15 +273,15 @@ test('sentences are read one after the other, and the last one says when it has 
 
 test('cancel silences the phone and forgets the queue: no sentence cut short says it has finished', async () => {
   const native = phone(), time = clock(), done = [];
-  const { sintesi, Frase } = voce.crea(native, time);
+  const { synthesis, Utterance } = nativeVoice.create(native, time);
   for (const text of ['Prima frase.', 'Seconda frase.']) {
-    const sentence = new Frase(text);
+    const sentence = new Utterance(text);
     sentence.onend = () => done.push(`end:${text}`);
     sentence.onerror = () => done.push(`error:${text}`);
-    sintesi.speak(sentence);
+    synthesis.speak(sentence);
   }
   await time.forward(100);
-  sintesi.cancel();
+  synthesis.cancel();
   await time.forward(200);
 
   assert.deepEqual(native.calls.at(-1), ['speakStop']);
@@ -289,9 +289,9 @@ test('cancel silences the phone and forgets the queue: no sentence cut short say
   assert.deepEqual(done, [], 'chi ha chiesto di tacere decide da se\' cosa fare dopo');
 
   // E dopo si puo' parlare di nuovo.
-  const again = new Frase('Di nuovo.');
+  const again = new Utterance('Di nuovo.');
   again.onend = () => done.push('end:again');
-  sintesi.speak(again);
+  synthesis.speak(again);
   await time.forward(100);
   native.speaking({ done: true });
   await time.forward(100);
@@ -300,14 +300,14 @@ test('cancel silences the phone and forgets the queue: no sentence cut short say
 
 test('a sentence the phone did not finish stops the ones in the queue, and the reader is told once', async () => {
   const native = phone(), time = clock(), done = [];
-  const { sintesi, Frase } = voce.crea(native, time);
-  const first = new Frase('Prima frase.');
-  const last = new Frase('Ultima frase.');
+  const { synthesis, Utterance } = nativeVoice.create(native, time);
+  const first = new Utterance('Prima frase.');
+  const last = new Utterance('Ultima frase.');
   last.onend = () => done.push('end');
   last.onerror = () => done.push('error');
-  sintesi.speak(first);
-  sintesi.speak(new Frase('Seconda frase.'));
-  sintesi.speak(last);
+  synthesis.speak(first);
+  synthesis.speak(new Utterance('Seconda frase.'));
+  synthesis.speak(last);
   await time.forward(100);
   native.speaking({ done: false }); // l'app e' andata dietro: il telefono ha fatto tacere la voce
   await time.forward(200);
@@ -319,11 +319,11 @@ test('a sentence the phone did not finish stops the ones in the queue, and the r
 test('a voice that fails still lets the conversation go on', async () => {
   const native = phone(), time = clock(), done = [];
   native.speak = () => Promise.reject(new Error('no engine'));
-  const { sintesi, Frase } = voce.crea(native, time);
-  const sentence = new Frase('Non si sente.');
+  const { synthesis, Utterance } = nativeVoice.create(native, time);
+  const sentence = new Utterance('Non si sente.');
   sentence.onend = () => done.push('end');
   sentence.onerror = () => done.push('error');
-  sintesi.speak(sentence);
+  synthesis.speak(sentence);
   await time.forward(100);
   assert.deepEqual(done, ['error']);
 });
