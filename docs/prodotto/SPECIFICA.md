@@ -2729,7 +2729,9 @@ informativo senza vendor lock-in.
 > terzi dei minuti e senza simulazioni, e la nota lo dice; la corsa sotto fatica e il circuito del blocco verso una gara di
 > Hyrox sono allenamenti del catalogo con la loro scheda, e la pagina del programma li nomina; le schede del catalogo
 > non contano nel tetto delle cinquanta e chi è al tetto le riceve lo stesso. *Fino alla v4.607 in scarico e nel blocco
-> restava la riga generica, e al tetto la seduta senza scheda.*
+> restava la riga generica, e al tetto la seduta senza scheda.* Lo stesso giorno: **leggero e pesante di una stazione di
+> Hyrox sono chili**, due terzi e il 110% della Open (*fino ad allora parole*), e **la seduta del catalogo dice i suoi
+> chilometri**, la corsa e le stazioni.
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

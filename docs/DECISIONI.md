@@ -575,7 +575,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
-- 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede
+- 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
 - 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
 - 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 
@@ -51444,7 +51444,7 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
-## 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede
+## 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
 
 Luca, 25/11, su quello che il lotto 4 aveva lasciato fuori: *«Per la settimana di scarico fai te la cosa più logica e
 migliore»*, poi *«Scarico a 2/3 del carico»*; del blocco verso una gara di Hyrox, *«fallo»*; e del tetto delle schede:
@@ -51469,11 +51469,20 @@ aveva le sue righe generiche; chi era al tetto delle cinquanta schede non riceve
   schede sue ha lo stesso il piano con ogni seduta eseguibile. Quelle che ha già dal catalogo si riusano, le altre si
   scrivono. Il tetto resta per le schede che scrive lui.
 
+- **Leggero e pesante sono numeri** (Luca, 25/11: *«leggero a 2/3 del carico, pesante al 110%»*): due terzi e il 110% dei
+  chili Open della stazione, arrotondati al chilo, per il sesso dell'atleta (`WorkoutBlocks.raceKg`); senza il sesso
+  restano le parole, come «peso gara». Un uomo alla slitta a spinta legge 101 kg, 152, 167.
+- **I chilometri contano le stazioni** (*«I chilometri in una scheda, sì, devono contare i metri delle stazioni»*): la
+  scheda già li contava (`BlockSummary`), ora c'è la prova; e la seduta del piano presa dal catalogo dice i suoi
+  chilometri, la corsa e le stazioni della versione per ogni giro (due terzi in scarico), che contano nella settimana come
+  quelli di ogni altra seduta. Prima non ne diceva.
+
 **Cosa non si fa, di proposito.** La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
 terzi li dice la seduta. Una scheda dimezzata per ogni allenamento raddoppierebbe le schede, e cambiare la scheda
 cambierebbe anche le settimane piene.
 
-**Provato.** `CatalogCardsTest` (lo scarico a due terzi con la stessa scheda, le giornate di un blocco di Hyrox come sul
+**Provato.** `TheWorkoutCatalogTest` (leggero e pesante in chili, i metri di una versione), `ABlockScheduleAddsUpTest`
+(le stazioni nei chilometri), `CatalogCardsTest` (lo scarico a due terzi con la stessa scheda, le giornate di un blocco di Hyrox come sul
 calendario, la scrittura che non riprova), `CatalogSessionsTest` (nessuna simulazione in scarico),
 `TheCatalogueSessionsOfAPlanIT` su PostgreSQL (le sedute di scarico con la loro scheda, il piano di un atleta con
 cinquanta schede sue, il blocco verso una gara di Hyrox).
@@ -51529,8 +51538,8 @@ nel file.
   seconda metà alla nona (l'ottava è scarico). Sta nella seconda metà, ma se sia il punto giusto è di Davide.
 - **Una scheda già scritta non si riscrive** quando l'atleta cambia passo o livello: resta quella, finché non la cambia
   o non la butta. Un livello nuovo ne scrive un'altra.
-- **Se i chilometri di una scheda devono contare i metri delle stazioni** resta una domanda per Davide: la seduta dal
-  catalogo non dice chilometri.
+- ~~**Se i chilometri di una scheda devono contare i metri delle stazioni**~~ - sì, deciso da Luca il 25/11
+  (2026-11-25 (1)).
 
 **Provato.** `CatalogSessionsTest` sul catalogo vero (il giro, la simulazione, la settimana riscritta, cosa resta al
 generatore), `CatalogCardsTest` (la scheda scritta una volta e ritrovata, lo scarico, il tetto),

@@ -50,7 +50,7 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
 
     private List<Map<String, Object>> sessionsOf(UUID planId) {
         return jdbc.queryForList("""
-                SELECT s.note, s.plan_id, s.duration_min, s.session_kind AS kind, p.from_workout, p.myono_wrote, p.sport AS card_sport
+                SELECT s.note, s.plan_id, s.duration_min, s.distance_km, s.session_kind AS kind, p.from_workout, p.myono_wrote, p.sport AS card_sport
                   FROM planned_sessions s LEFT JOIN training_plans p ON p.id = s.plan_id
                  WHERE s.macro_cycle_id = ? ORDER BY s.planned_on""", planId);
     }
@@ -73,6 +73,9 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
             assertThat(row.get("card_sport")).isEqualTo("HYROX");
             assertThat((String) row.get("kind")).isIn("COMPROMISED", "METCON");
             assertThat(row.get("duration_min")).as("i minuti della versione").isNotNull();
+            if ("COMPROMISED".equals(row.get("kind"))) {
+                assertThat(row.get("distance_km")).as("i chilometri: la corsa e le stazioni (25/11)").isNotNull();
+            }
             assertThat((String) row.get("note")).as("il nome dell'allenamento, quanto dura, a cosa serve")
                     .containsPattern("^[^·]+ · " + row.get("duration_min") + "' · \\S")
                     .doesNotStartWith("Circuito").doesNotStartWith("Corsa sotto fatica");

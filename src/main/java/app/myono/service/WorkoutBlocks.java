@@ -41,10 +41,10 @@ import app.myono.model.TrainingPlanBlock.Kind;
  *
  * <p><b>I chili di un WOD</b> li dice il file, per le donne e per gli uomini ({@code kg}): si scrivono quelli dell'atleta.
  *
- * <p><b>Il peso di gara è in chili</b> quando si sa di chi è (Davide, 24/11: <i>«wall balls e sotto 25 per 6 kg»</i>):
- * quelli della categoria Open per il sesso dell'atleta ({@link #raceKg}). Senza il sesso resta «peso gara», e
- * «leggero» e «pesante» restano parole: di quanto alleggerire non c'è una regola scritta, e un numero inventato qui
- * l'atleta lo caricherebbe.
+ * <p><b>Il peso di una stazione è in chili</b> quando si sa di chi è (Davide, 24/11: <i>«wall balls e sotto 25 per 6
+ * kg»</i>): quelli della categoria Open per il sesso dell'atleta, e dal 25/11 anche leggero e pesante, due terzi e il 110%
+ * (Luca: <i>«leggero a 2/3 del carico, pesante al 110%»</i>; {@link #raceKg}). Senza il sesso restano le parole -
+ * «peso gara», «leggero», «pesante» - perché un numero sbagliato l'atleta lo caricherebbe.
  */
 @Component
 public class WorkoutBlocks {
@@ -66,22 +66,37 @@ public class WorkoutBlocks {
     }
 
     /**
-     * I chili di gara di ogni stazione che ha un peso, categoria Open: donne e uomini. Dal regolamento di Hyrox come lo
-     * riportano le guide di Red Bull e di Puma, lette il 24/11/2026: slitta a spinta 102 e 152 kg, slitta compresa, a
-     * tiro 78 e 103, farmers carry due kettlebell da 16 e da 24, sacco 10 e 20, palla 4 e 6. La Pro è più pesante
-     * (per le donne i pesi Open degli uomini): la categoria l'atleta non la dice ancora, e la Open è quella di chi
-     * comincia. Scritti come si leggono nel campo «Passo», che è testo. Da riguardare a ogni stagione.
+     * I chili di gara di ogni stazione che ha un peso, categoria Open: quanti attrezzi, e i chili di ognuno per donne e
+     * uomini. Dal regolamento di Hyrox come lo riportano le guide di Red Bull e di Puma, lette il 24/11/2026: slitta a
+     * spinta 102 e 152 kg, slitta compresa, a tiro 78 e 103, farmers carry due kettlebell da 16 e da 24, sacco 10 e 20,
+     * palla 4 e 6. La Pro è più pesante (per le donne i pesi Open degli uomini): la categoria l'atleta non la dice ancora, e
+     * la Open è quella di chi comincia. Da riguardare a ogni stagione.
      */
-    private static final Map<HyroxStation, String[]> RACE_KG = openWeights();
+    private record RaceWeight(int count, double women, double men) {
+    }
 
-    private static Map<HyroxStation, String[]> openWeights() {
-        Map<HyroxStation, String[]> kilos = new EnumMap<>(HyroxStation.class);
-        kilos.put(HyroxStation.SLED_PUSH, new String[] {"102 kg", "152 kg"});
-        kilos.put(HyroxStation.SLED_PULL, new String[] {"78 kg", "103 kg"});
-        kilos.put(HyroxStation.FARMERS_CARRY, new String[] {"2 × 16 kg", "2 × 24 kg"});
-        kilos.put(HyroxStation.SANDBAG_LUNGES, new String[] {"10 kg", "20 kg"});
-        kilos.put(HyroxStation.WALL_BALLS, new String[] {"4 kg", "6 kg"});
+    private static final Map<HyroxStation, RaceWeight> RACE_KG = openWeights();
+
+    private static Map<HyroxStation, RaceWeight> openWeights() {
+        Map<HyroxStation, RaceWeight> kilos = new EnumMap<>(HyroxStation.class);
+        kilos.put(HyroxStation.SLED_PUSH, new RaceWeight(1, 102, 152));
+        kilos.put(HyroxStation.SLED_PULL, new RaceWeight(1, 78, 103));
+        kilos.put(HyroxStation.FARMERS_CARRY, new RaceWeight(2, 16, 24));
+        kilos.put(HyroxStation.SANDBAG_LUNGES, new RaceWeight(1, 10, 20));
+        kilos.put(HyroxStation.WALL_BALLS, new RaceWeight(1, 4, 6));
         return kilos;
+    }
+
+    /**
+     * Quanto pesa uno sforzo rispetto al peso di gara (Luca, 25/11: <i>«leggero a 2/3 del carico, pesante al 110%»</i>):
+     * leggero due terzi, di gara uguale, pesante il 110%. Arrotondato al chilo.
+     */
+    static double shareOf(CatalogWorkout.Effort effort) {
+        return switch (effort) {
+            case EASY -> 2.0 / 3.0;
+            case RACE -> 1.0;
+            case HARD -> 1.1;
+        };
     }
 
     private final ExerciseCatalog exercises;
@@ -167,13 +182,13 @@ public class WorkoutBlocks {
     /**
      * «152 kg», «forte», «25 × 6 kg», «10 rip.»: quanto forte, con le ripetizioni davanti quando la misura sono loro;
      * null per un movimento a metri o a secondi senza sforzo né carico. Il carico in chili se il passo li dice
-     * ({@link #kilos}) o se è il peso di gara di una stazione e si sa il sesso ({@link #raceKg}); altrimenti lo sforzo a
-     * parole. Corto di proposito: il campo «Passo» è stretto, e «25 rip. · peso gara» ci stava a metà (visto sulla
+     * ({@link #kilos}) o se è una stazione con un peso e si sa il sesso - il peso di gara, i suoi due terzi per leggero, il
+     * 110% per pesante ({@link #raceKg}); altrimenti lo sforzo a parole. Corto di proposito: il campo «Passo» è stretto, e «25 rip. · peso gara» ci stava a metà (visto sulla
      * pagina, 24/11).
      */
     String target(Step step, Sex sex, Locale locale) {
         String kilos = step.kg() != null ? kilos(step.kg(), sex, locale)
-                : step.effort() == CatalogWorkout.Effort.RACE ? raceKg(WorkoutCatalog.stationOf(step.exercise()), sex)
+                : step.effort() != null ? raceKg(WorkoutCatalog.stationOf(step.exercise()), sex, step.effort())
                 : null;
         String effort = kilos != null ? kilos
                 : step.effort() == null ? null
@@ -210,8 +225,20 @@ public class WorkoutBlocks {
      * peso (gli ergometri, i burpee), nessuna stazione, o un atleta che il sesso non l'ha detto.
      */
     static String raceKg(HyroxStation station, Sex sex) {
-        String[] kilos = station == null || sex == null ? null : RACE_KG.get(station);
-        return kilos == null ? null : kilos[sex == Sex.FEMALE ? 0 : 1];
+        return raceKg(station, sex, CatalogWorkout.Effort.RACE);
+    }
+
+    /**
+     * Lo stesso, per uno sforzo: il peso di gara per la sua parte ({@link #shareOf}), arrotondato al chilo e mai sotto uno.
+     * «Leggero» per un uomo alla slitta a spinta sono 101 kg, «pesante» 167.
+     */
+    static String raceKg(HyroxStation station, Sex sex, CatalogWorkout.Effort effort) {
+        RaceWeight weight = station == null || sex == null || effort == null ? null : RACE_KG.get(station);
+        if (weight == null) {
+            return null;
+        }
+        long kilos = Math.max(1, Math.round((sex == Sex.FEMALE ? weight.women() : weight.men()) * shareOf(effort)));
+        return (weight.count() > 1 ? weight.count() + " × " : "") + kilos + " kg";
     }
 
     /**

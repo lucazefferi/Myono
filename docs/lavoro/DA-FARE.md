@@ -4788,9 +4788,9 @@ attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regol
    il passo di corsa. Il 25/11, su decisione di Luca (DECISIONI 2026-11-25 (1)): lo scarico è lo stesso allenamento a due
    terzi, il blocco verso una gara di Hyrox prende dal catalogo anche lui, e le schede del catalogo non sentono il tetto.
 
-**Approvato da Davide il 24/11** il lotto 1 (*«Il catalogo di allenamenti va bene»*). **Aspetta Davide:** i chili di gara
-della tabella (categoria Open; la Pro non c'è, e «leggero» e «pesante» restano parole finché non dice di quanto), e **la
-rilettura degli allenamenti di CrossFit**, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`). **Aspetta Luca e
+**Approvato da Davide il 24/11** il lotto 1 (*«Il catalogo di allenamenti va bene»*). **Deciso da Luca il 25/11:** i chili
+della categoria Open vanno bene, leggero è due terzi e pesante il 110% (la Pro non c'è ancora). **Aspetta Luca:** la
+rilettura degli allenamenti di CrossFit, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`), più avanti. **Aspetta Luca e
 Davide:** se un blocco di Hyrox deve poter nominare un esercizio che non è una stazione (l'Hyrox «senza slitta»). **Dopo il
 catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Deciso da Luca il 25/11:** le simulazioni di gara a metà piano vanno bene; la rilettura dei WOD di CrossFit la fa lui più
 avanti; l'OCR (lotto 3) più avanti. **Aspetta Luca:** se chiedere all'atleta dove si allena (palestra con la slitta o

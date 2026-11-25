@@ -138,6 +138,12 @@ class CatalogCardsTest {
         CatalogCards.Chosen shortest = new CatalogCards.Chosen(full.workout(),
                 new app.myono.dto.CatalogWorkout.Version(15, full.version().parts()), full.cardId(), true);
         assertThat(shortest.minutes()).as("mai sotto il quarto d'ora").isEqualTo(15);
+
+        // I chilometri: la corsa e le stazioni della versione, due terzi in scarico (25/11).
+        int metres = full.version().metres();
+        assertThat(metres).isPositive();
+        assertThat(full.km()).isEqualByComparingTo(java.math.BigDecimal.valueOf(metres / 100 / 10.0));
+        assertThat(eased.km()).isEqualByComparingTo(java.math.BigDecimal.valueOf(Math.round(metres * 2 / 3.0 / 100) / 10.0));
     }
 
     @Test

@@ -98,6 +98,22 @@ public record CatalogWorkout(String id, String nameIt, String nameEn, List<Sport
         public Version {
             parts = parts == null ? List.of() : List.copyOf(parts);
         }
+
+        /**
+         * I metri della versione: la corsa e le stazioni a metri, per ogni giro (Luca, 25/11: <i>«I chilometri in una
+         * scheda, sì, devono contare i metri delle stazioni»</i>). Un «più giri possibile» conta un giro, quello che la
+         * scheda scrive: quanti ne verranno non lo sa nessuno prima. Un movimento che si conta non ha metri.
+         */
+        public int metres() {
+            int metres = 0;
+            for (Part part : parts) {
+                int rounds = part.amrapS() != null ? 1 : part.rounds();
+                for (Step step : part.steps()) {
+                    metres += rounds * ((step.run() == null ? 0 : step.run()) + (step.metres() == null ? 0 : step.metres()));
+                }
+            }
+            return metres;
+        }
     }
 
     /**

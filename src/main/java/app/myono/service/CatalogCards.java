@@ -74,6 +74,18 @@ public class CatalogCards {
         public int minutes() {
             return eased ? Math.max(15, Math.round(version.minutes() * EASED / 5f) * 5) : version.minutes();
         }
+
+        /**
+         * I chilometri della seduta, con un decimale, o null senza metri: la corsa e le stazioni della versione
+         * ({@link CatalogWorkout.Version#metres}), due terzi in scarico. Li contano la settimana e i totali del piano come
+         * quelli di ogni altra seduta.
+         */
+        public java.math.BigDecimal km() {
+            double metres = version.metres() * (eased ? EASED : 1);
+            return metres < 50 ? null
+                    : java.math.BigDecimal.valueOf(metres).divide(java.math.BigDecimal.valueOf(1000), 1,
+                            java.math.RoundingMode.HALF_UP);
+        }
     }
 
     /** Quanto resta di una seduta in una settimana di scarico: due terzi (Luca, 25/11). */

@@ -104,7 +104,8 @@ class TheWorkoutCataloguePageIsCurrentTest {
         page.append("quelle con un peso *leggero*, *peso gara*, *pesante*; per gli ergometri e i burpee *facile*,\n");
         page.append("*ritmo gara*, *forte*. **Il peso di gara l'atleta lo legge in chili**, quelli della categoria Open\n");
         page.append("per il suo sesso (la tabella qui sotto; «25 × 6 kg» sono 25 wall ball con la palla da 6); chi il sesso\n");
-        page.append("non l'ha detto legge «peso gara». *Leggero* e *pesante* restano parole: di quanto non c'è una regola.\n");
+        page.append("non l'ha detto legge «peso gara». **Leggero è due terzi del peso di gara, pesante il 110%**, arrotondati al\n");
+        page.append("chilo (Luca, 25/11), e anche loro l'atleta li legge in chili; senza il sesso restano parole.\n");
         page.append("**Nel CrossFit i chili li dice il file**, per le donne e per gli uomini («29/43 kg»): l'atleta legge i\n");
         page.append("suoi. Un movimento a corpo libero si conta e basta («10 rip.»). Chi non ha ancora un movimento trova nella sua\n");
         page.append("versione quello più facile (il rematore inverso al posto delle trazioni). Il livello di CrossFit è quello\n");
@@ -117,12 +118,12 @@ class TheWorkoutCataloguePageIsCurrentTest {
                 .append(BlockFields.clock(PlanWriter.HYROX_HALF_ADVANCED_UNDER_S)).append(" e ")
                 .append(BlockFields.clock(PlanWriter.HYROX_HALF_INTERMEDIATE_UNDER_S))
                 .append(" sul mezzo); senza un tempo, intermedio da un anno di allenamento in su.\n\n");
-        page.append("| Peso di gara (Open) | Donne | Uomini |\n|---|---|---|\n");
+        page.append("| Stazione (Open) | Donne: leggero · gara · pesante | Uomini: leggero · gara · pesante |\n|---|---|---|\n");
         for (HyroxStation station : HyroxStation.values()) {
             if (WorkoutBlocks.raceKg(station, Sex.MALE) != null) {
                 page.append("| ").append(STATIONS.getMessage("programme.station." + station.messageSuffix(), null,
-                        Locale.ITALIAN)).append(" | ").append(WorkoutBlocks.raceKg(station, Sex.FEMALE)).append(" | ")
-                        .append(WorkoutBlocks.raceKg(station, Sex.MALE)).append(" |\n");
+                        Locale.ITALIAN)).append(" | ").append(threeOf(station, Sex.FEMALE)).append(" | ")
+                        .append(threeOf(station, Sex.MALE)).append(" |\n");
             }
         }
         page.append('\n');
@@ -194,6 +195,12 @@ class TheWorkoutCataloguePageIsCurrentTest {
         String measure = step.metres() != null ? " " + step.metres() + " m"
                 : step.seconds() != null ? " " + BlockFields.clock(step.seconds()) : "";
         return name + measure + " (" + BLOCKS.target(step, null, Locale.ITALIAN) + ")";
+    }
+
+    /** «68 · 102 · 112 kg»: leggero, di gara e pesante di una stazione. */
+    private static String threeOf(HyroxStation station, Sex sex) {
+        return java.util.stream.Stream.of(CatalogWorkout.Effort.EASY, CatalogWorkout.Effort.RACE, CatalogWorkout.Effort.HARD)
+                .map(effort -> WorkoutBlocks.raceKg(station, sex, effort)).collect(Collectors.joining(" · "));
     }
 
     /** Il luogo più ricco che un suo esercizio chiede: una slitta vuole la palestra completa, la sola corsa niente. */

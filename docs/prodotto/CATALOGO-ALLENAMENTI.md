@@ -17,7 +17,8 @@ dichiarato, o dal chilometro secco), *alla soglia*, *al passo delle ripetute*. U
 quelle con un peso *leggero*, *peso gara*, *pesante*; per gli ergometri e i burpee *facile*,
 *ritmo gara*, *forte*. **Il peso di gara l'atleta lo legge in chili**, quelli della categoria Open
 per il suo sesso (la tabella qui sotto; «25 × 6 kg» sono 25 wall ball con la palla da 6); chi il sesso
-non l'ha detto legge «peso gara». *Leggero* e *pesante* restano parole: di quanto non c'è una regola.
+non l'ha detto legge «peso gara». **Leggero è due terzi del peso di gara, pesante il 110%**, arrotondati al
+chilo (Luca, 25/11), e anche loro l'atleta li legge in chili; senza il sesso restano parole.
 **Nel CrossFit i chili li dice il file**, per le donne e per gli uomini («29/43 kg»): l'atleta legge i
 suoi. Un movimento a corpo libero si conta e basta («10 rip.»). Chi non ha ancora un movimento trova nella sua
 versione quello più facile (il rematore inverso al posto delle trazioni). Il livello di CrossFit è quello
@@ -27,13 +28,13 @@ detto in «Cosa alleni»; chi non l'ha detto prende la versione del principiante
 La durata è una stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto 1:15:00 avanzato, sotto 1:40:00
 intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di allenamento in su.
 
-| Peso di gara (Open) | Donne | Uomini |
+| Stazione (Open) | Donne: leggero · gara · pesante | Uomini: leggero · gara · pesante |
 |---|---|---|
-| Sled push | 102 kg | 152 kg |
-| Sled pull | 78 kg | 103 kg |
-| Farmers carry | 2 × 16 kg | 2 × 24 kg |
-| Sandbag lunges | 10 kg | 20 kg |
-| Wall balls | 4 kg | 6 kg |
+| Sled push | 68 kg · 102 kg · 112 kg | 101 kg · 152 kg · 167 kg |
+| Sled pull | 52 kg · 78 kg · 86 kg | 69 kg · 103 kg · 113 kg |
+| Farmers carry | 2 × 11 kg · 2 × 16 kg · 2 × 18 kg | 2 × 16 kg · 2 × 24 kg · 2 × 26 kg |
+| Sandbag lunges | 7 kg · 10 kg · 11 kg | 13 kg · 20 kg · 22 kg |
+| Wall balls | 3 kg · 4 kg · 4 kg | 4 kg · 6 kg · 7 kg |
 
 ## Hyrox — 21 allenamenti
 

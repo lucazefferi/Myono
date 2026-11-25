@@ -610,7 +610,7 @@ public class PlanCalendar {
      * dell'allenamento, quanto dura e a cosa serve - «Corsa e slitte · 40' · La corsa dopo le slitte…», come «Forza · 55' ·
      * …» della palestra: dopo il primo punto la pagina del piano e il calendario mostrano la spiegazione - con il perché
      * del giorno in coda. In una settimana di scarico i minuti sono due terzi e la nota lo dice per prima cosa: la scheda
-     * resta intera, ed è l'atleta a fermarsi prima. Niente chilometri: quelli di una scheda li conta la scheda.
+     * resta intera, ed è l'atleta a fermarsi prima. I chilometri sono la corsa e le stazioni della versione (25/11).
      */
     private PlannedSession catalogRow(UUID userId, UUID planId, LocalDate day, SportType sport, SessionKind kind,
             CatalogCards.Chosen chosen, String why, Locale locale) {
@@ -619,7 +619,7 @@ public class PlanCalendar {
                 + chosen.minutes() + "' · " + (chosen.eased() ? say("planCatalog.note.eased", locale) + " " : "")
                 + (english ? chosen.workout().whyEn() : chosen.workout().whyIt())
                 + (why == null ? "" : " " + say(why, locale));
-        PlannedSession session = row(userId, planId, day, sport, kind, null, chosen.minutes(),
+        PlannedSession session = row(userId, planId, day, sport, kind, chosen.km(), chosen.minutes(),
                 note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
         session.openWith(chosen.cardId());
         return session;

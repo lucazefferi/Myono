@@ -212,11 +212,11 @@ class TheWorkoutCatalogTest {
 
     /**
      * Davide, 24/11: <i>«wall balls e sotto 25 per 6 kg»</i>. Il peso di gara è un numero, e l'atleta lo carica: in chili,
-     * quelli della categoria Open per il suo sesso. «Leggero» e «pesante» restano parole - di quanto non c'è una regola -
-     * e un ergometro non ha chili.
+     * quelli della categoria Open per il suo sesso. E dal 25/11 anche leggero e pesante (Luca: <i>«leggero a 2/3 del carico,
+     * pesante al 110%»</i>), arrotondati al chilo; un ergometro non ha chili, e senza il sesso restano le parole.
      */
     @Test
-    @DisplayName("il peso di gara è in chili, quelli del sesso dell'atleta: 25 × 6 kg, 25 × 4 kg; leggero e pesante restano parole")
+    @DisplayName("il peso di una stazione è in chili, quelli del sesso dell'atleta: di gara, leggero a due terzi, pesante al 110%")
     void theRaceWeightIsInKilos() {
         Version version = new Version(45, List.of(work(2, 60,
                 station("own_wall_ball", null, 25),
@@ -230,15 +230,23 @@ class TheWorkoutCatalogTest {
 
         assertThat(BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(0, 8))
                 .extracting(row -> row.getSets().get(0).getTarget())
-                .containsExactly("25 × 6 kg", "152 kg", "103 kg", "2 × 24 kg", "20 kg", "ritmo gara", "20 × leggero",
-                        "pesante");
+                .containsExactly("25 × 6 kg", "152 kg", "103 kg", "2 × 24 kg", "20 kg", "ritmo gara", "20 × 4 kg",
+                        "167 kg");
         assertThat(BLOCKS.rows(version, PACES, Sex.FEMALE, Locale.ENGLISH, app.myono.model.SportType.HYROX).subList(0, 8))
                 .extracting(row -> row.getSets().get(0).getTarget())
-                .containsExactly("25 × 4 kg", "102 kg", "78 kg", "2 × 16 kg", "10 kg", "race pace", "20 × light", "heavy");
+                .containsExactly("25 × 4 kg", "102 kg", "78 kg", "2 × 16 kg", "10 kg", "race pace", "20 × 3 kg", "112 kg");
+        assertThat(WorkoutBlocks.raceKg(app.myono.model.HyroxStation.FARMERS_CARRY, Sex.MALE, Effort.EASY))
+                .as("due terzi di 24, a ogni kettlebell").isEqualTo("2 × 16 kg");
+        assertThat(WorkoutBlocks.raceKg(app.myono.model.HyroxStation.SLED_PULL, Sex.FEMALE, Effort.HARD))
+                .as("il 110% di 78, al chilo").isEqualTo("86 kg");
+        assertThat(WorkoutBlocks.raceKg(app.myono.model.HyroxStation.ROWING, Sex.MALE, Effort.HARD))
+                .as("un ergometro non ha chili").isNull();
         assertThat(BLOCKS.rows(version, PACES, null, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(0, 5))
                 .extracting(row -> row.getSets().get(0).getTarget())
                 .as("senza il sesso nessun numero: un peso sbagliato si carica").containsExactly("25 × peso gara",
                         "peso gara", "peso gara", "peso gara", "peso gara");
+        assertThat(BLOCKS.rows(version, PACES, null, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(6, 8))
+                .extracting(row -> row.getSets().get(0).getTarget()).containsExactly("20 × leggero", "pesante");
     }
 
     @Test
@@ -260,8 +268,9 @@ class TheWorkoutCatalogTest {
         });
         assertThat(ski.getSets().get(0).getRecovery()).isEqualTo("1:30");
         assertThat(ski.getSets().get(4).getRecovery()).as("dopo l'ultima, niente").isEmpty();
-        assertThat(rows.get(1).getSets().get(0).getTarget()).as("una slitta ha un peso").isEqualTo("pesante");
-        assertThat(rows.get(2).getSets().get(0).getTarget()).isEqualTo("leggero");
+        assertThat(rows.get(1).getSets().get(0).getTarget()).as("una slitta ha un peso: pesante, il 110% di 152")
+                .isEqualTo("167 kg");
+        assertThat(rows.get(2).getSets().get(0).getTarget()).as("leggero, due terzi di 103").isEqualTo("69 kg");
         BlockRow burpees = rows.get(3);
         assertThat(burpees.byTime()).as("una stazione a tempo").isTrue();
         assertThat(burpees.getSets()).hasSize(3);
@@ -371,6 +380,17 @@ class TheWorkoutCatalogTest {
             assertThat(set.getTarget()).isEqualTo("8 rip.");
         });
         assertThat(minutes.get(6).getExercise()).isEqualTo("Burpee");
+    }
+
+    @Test
+    @DisplayName("i metri di una versione: la corsa e le stazioni per ogni giro; un AMRAP un giro; i wall ball niente")
+    void theMetresOfAVersion() {
+        Version rounds = new Version(40, List.of(work(3, 60, run(1000), station("own_wall_ball", null, 20)),
+                work(null, null, new Step(null, null, "Sled_Push", 50, null, null, Effort.RACE))));
+        assertThat(rounds.metres()).as("3 × 1000 di corsa, e la slitta").isEqualTo(3050);
+        Version amrap = new Version(30, List.of(new Part(Kind.WORK, null, null, 720, null, List.of(run(400),
+                new Step(null, null, "Rowing_Stationary", 250, null, null, Effort.EASY)))));
+        assertThat(amrap.metres()).as("un giro di un AMRAP").isEqualTo(650);
     }
 
     @Test
