@@ -20,7 +20,7 @@ import app.myono.dto.ReportDraft;
 import app.myono.model.BodyArea;
 import app.myono.repository.MedicalReportRepository;
 import app.myono.service.MedicalReportService;
-import app.myono.service.ReportVisionService;
+import app.myono.service.MedicalPaperReader;
 
 /**
  * «Referti» (20/11): la pagina per zona, il foglio per leggere, il foglio «Controlla cosa ho letto» e la pagina di un referto si
@@ -69,7 +69,7 @@ class TheReportPagesRenderTest {
         return TheConsentsPageTest.render("reports/index", Set.of("main"), model -> {
             model.setVariable("overview", overview(consent));
             model.setVariable("reportScanAvailable", true);
-            model.setVariable("reportMaxPages", ReportVisionService.MAX_PAGES);
+            model.setVariable("reportMaxPages", MedicalPaperReader.MAX_PAGES);
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
             sheetModel(model, open, draft, null);
             extra.accept(model);
@@ -102,8 +102,12 @@ class TheReportPagesRenderTest {
                 .contains("nome, codice fiscale e data di nascita del foglio no");
         String later = index(true, "carica", null, model -> { });
         assertThat(later).contains("id=\"carica\"").doesNotContain("name=\"consenso\"");
-        String refused = index(true, "carica", null, model -> model.setVariable("reportScanError", "reports.scan.error.notReadable"));
-        assertThat(refused).contains("Non riesco a leggere un referto in queste immagini").contains("Scegli di nuovo le foto");
+        assertThat(first).as("il foglio è quello di referti e analisi insieme (24/11)").contains("Carica referti o analisi")
+                .contains("action=\"/referti/leggi\"");
+        // Un rifiuto dice il motivo vero (DA-FARE §107 punto 8): cosa c'è nella foto, non «una foto più luminosa».
+        String refused = index(true, "carica", null, model -> model.setVariable("reportScanError", "paper.scan.error.seen.FOOD"));
+        assertThat(refused).contains("Nella foto c&#39;è del cibo, non un referto né delle analisi")
+                .contains("Le foto vanno scelte di nuovo");
     }
 
     @Test
@@ -121,6 +125,10 @@ class TheReportPagesRenderTest {
                 .containsPattern("(?s)<option value=\"KNEE\"\\s+selected[^>]*>\\s*Ginocchio")
                 .containsPattern("(?s)<option value=\"RIGHT\"\\s+selected[^>]*>\\s*Destro")
                 .contains("NOTIZIE CLINICHE: algie atraumatiche").contains("Salva il referto");
+        // Il caricamento è uno per analisi e referti (24/11): il foglio dice dove va il testo, e da dove arriva.
+        assertThat(html).contains("Questo testo va in «Referti».").doesNotContain("Era un referto scritto");
+        String moved = index(true, "controlla", draft, model -> model.setVariable("paperMoved", true));
+        assertThat(moved).contains("Era un referto scritto, non una tabella di valori: lo salvo in «Referti».");
     }
 
     private static String page(MedicalReport report, ReportDraft sheet, String error) {

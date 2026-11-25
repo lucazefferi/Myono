@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/*
+  ---------- il foglio del catalogo, con i filtri (25/11) ----------
+
+  Luca, 24/11: «Potremmo mettere un filtro a tendina [...] oltre a quello col nome [...] Sennò diventano tanti da
+  scorrere», e il 25/11, sul mock: «Filtri adesso», le pastiglie delle tendine «tutte allineate non mischiate». Il mock
+  approvato e' in docs/lavoro/CATALOGO-ESERCIZI.md §7.5: il campo di ricerca, tre pastiglie (Zona, Attrezzo, Tipo) che
+  aprono la loro tendina, i filtri scelti con la X e «Azzera», il conto, e l'elenco con la miniatura, il nome e la riga
+  piccola (attrezzo · zona). La Disciplina, la quarta pastiglia del mock, aspetta la revisione di Davide (DA-FARE).
+
+  Arriva in #trend-slot quando lo si apre (CatalogSheetController), e lo apre il modulo dei fogli di app.js
+  (data-trend-sheet). Le righe le scrive il server, una volta, con le loro voci nei data-*: catalogo.js filtra, conta e
+  sceglie sul telefono, senza un'altra richiesta. Non e' un modulo che parte: la scelta torna a chi ha aperto il foglio
+  (il «+» della scheda, i cursori accanto a un nome), e la manda lui. Per questo il form e' method="dialog".
+*/-->
+<dialog th:fragment="sheet" class="trend-dialog checkin-dialog replace-dialog catalog-dialog" data-trend-sheet
+        data-catalog-sheet th:with="sheet=${catalogSheet}"
+        th:attr="aria-label=${sheet.many()} ? #{catalog.title.add} : #{catalog.title.pick},
+                 data-catalog-many=${sheet.many()} ? 'true' : null">
+    <form class="plan-edit-sheet checkin-form" method="dialog">
+        <header class="checkin-dialog-head">
+            <div>
+                <!--/* L'occhiello lo copia catalogo.js da chi ha aperto il foglio (la scheda, l'esercizio): scritto dal server
+                     su di lui, come le parole della miniatura. */-->
+                <p class="eyebrow" data-catalog-eyebrow th:text="#{catalog.eyebrow}">Catalogo</p>
+                <h2 th:text="${sheet.many()} ? #{catalog.title.add} : #{catalog.title.pick}">Aggiungi esercizi</h2>
+            </div>
+            <button class="orb-x" type="button" data-trend-close th:attr="aria-label=#{plan.editClose}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </button>
+        </header>
+
+        <div class="replace-scroll">
+            <div th:replace="~{fragments/catalog-sheet :: browser(${sheet}, 'pick')}"></div>
+        </div>
+
+        <div class="checkin-save-row">
+            <button class="btn btn-primary checkin-submit" type="submit" data-catalog-done disabled
+                    th:if="${sheet.many()}" th:text="#{catalog.submit.none}"
+                    th:attr="data-none=#{catalog.submit.none}, data-one=#{catalog.submit.one},
+                             data-many=#{catalog.submit.many}">Aggiungi</button>
+            <button class="btn btn-primary checkin-submit" type="submit" data-catalog-done disabled
+                    th:unless="${sheet.many()}" th:text="#{catalog.submit.pick}">Scegli</button>
+        </div>
+    </form>
+</dialog>
+
+<!--/*
+  Il catalogo con i filtri, dentro un foglio: la ricerca, le tre pastiglie con le loro tendine, i filtri scelti, il conto
+  e le righe. Le voci di ogni tendina sono quelle che il catalogo ha (CatalogSheet), in due colonne uguali, il nome a
+  sinistra e il numero a destra (lo scrive catalogo.js: conta gli altri filtri, e una voce a zero si spegne). Le frasi che
+  lo script compone stanno qui, con %N% e %s: lo script non scrive parole sue.
+
+  inputName: il nome delle scelte. Le caselle per l'aggiunta, i pallini per un nome solo.
+*/-->
+<div th:fragment="browser(sheet, inputName)" class="catalog-browser" data-catalog-browser
+     th:attr="data-count-one=#{catalog.count.one}, data-count-many=#{catalog.count.many},
+              data-show-one=#{catalog.show.one}, data-show-many=#{catalog.show.many},
+              data-remove=#{catalog.remove}">
+    <label class="catalog-search">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+             aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" autocomplete="off" data-catalog-search
+               th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}"
+               th:attr="placeholder=#{catalog.search}, aria-label=#{catalog.search}">
+    </label>
+
+    <nav class="programme-kinds sport-chips catalog-filters" th:attr="aria-label=#{catalog.filters}">
+        <button class="programme-pill sport-chip catalog-filter" type="button" th:each="filter : ${ {'zone', 'tool', 'kind'} }"
+                aria-expanded="false" th:attr="data-catalog-filter=${filter}, aria-controls='catalog-panel-' + ${filter}">
+            <span th:text="#{'catalog.filter.' + ${filter}}">Zona</span><small data-catalog-filter-count hidden></small>
+            <svg class="catalog-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+    </nav>
+
+    <th:block th:each="filter : ${ {'zone', 'tool', 'kind'} }"
+              th:with="values=${filter == 'zone'} ? ${sheet.zones()} : (${filter == 'tool'} ? ${sheet.tools()} : ${sheet.kinds()})">
+        <div class="card catalog-panel" hidden th:id="'catalog-panel-' + ${filter}" th:attr="data-catalog-panel=${filter}">
+            <p class="catalog-panel-label"><span th:text="#{'catalog.filter.' + ${filter}}">Zona</span> · <span
+               th:text="#{catalog.panel.many}">anche più d'uno</span></p>
+            <div class="catalog-grid">
+                <label class="programme-pill catalog-entry" th:each="value : ${values}">
+                    <input type="checkbox" th:value="${value}" th:attr="data-catalog-option=${filter}"
+                           th:checked="${sheet.presetHas(filter, value)}">
+                    <span class="catalog-entry-name" th:text="#{'catalog.' + ${filter} + '.' + ${value}}">Petto</span>
+                    <small data-catalog-option-count></small>
+                </label>
+            </div>
+            <p class="catalog-note" th:if="${filter == 'zone'}" th:text="#{catalog.note.zone}">La zona dei muscoli
+                principali.</p>
+            <p class="catalog-note" th:if="${filter == 'kind'}" th:text="#{catalog.note.kind}">I macchinari isolanti.</p>
+            <button class="btn btn-secondary catalog-show" type="button" data-catalog-show></button>
+        </div>
+    </th:block>
+
+    <!--/* I filtri scelti, ognuno con la sua X: le pastiglie le clona catalogo.js da questo stampo. */-->
+    <div class="catalog-chosen" data-catalog-chosen hidden>
+        <template data-catalog-chip-template>
+            <button class="programme-pill catalog-chip" type="button"><span data-catalog-chip-name></span><span
+                    th:replace="~{fragments/icons :: icon('remove')}"></span></button>
+        </template>
+        <button class="catalog-clear" type="button" data-catalog-clear th:text="#{catalog.clear}">Azzera</button>
+    </div>
+
+    <p class="catalog-count" data-catalog-count></p>
+
+    <div class="plan-create-choice catalog-results">
+        <label class="plan-create-choice-card catalog-row" th:each="row : ${sheet.rows()}"
+               th:with="exercise=${row.exercise()}"
+               th:attr="data-zones=${row.zones()}, data-tool=${row.tool()}, data-kind=${row.kind()},
+                        data-keys=${row.keys()}, data-name-it=${exercise.nameIt()}, data-name-en=${exercise.nameEn()}">
+            <input th:type="${sheet.many()} ? 'checkbox' : 'radio'" th:name="${inputName}" th:value="${exercise.id()}">
+            <th:block th:replace="~{fragments/exercise-photo :: thumb(${exercise})}"></th:block>
+            <span class="plan-create-choice-body">
+                <span class="plan-create-choice-title catalog-row-name" th:text="${exercise.name(#locale.language)}">
+                    Squat con bilanciere</span>
+                <span class="catalog-row-meta"><span th:if="${row.saidTool() != null}"
+                      th:text="#{'catalog.toolOne.' + ${row.saidTool()}}">Bilanciere</span><span
+                      th:each="zone : ${row.saidZones()}" th:text="#{'catalog.zone.' + ${zone}}">Gambe</span></span>
+            </span>
+        </label>
+    </div>
+
+    <!--/* Niente da mostrare: lo si dice, e con un nome scritto lo si puo' aggiungere com'e' (Luca, 08/10: «qualsiasi
+         momento devo poter inserire esercizi che non hai in archivio»). */-->
+    <div class="catalog-empty" data-catalog-empty hidden>
+        <p class="muted" th:text="#{catalog.empty}">Nessun esercizio con questi filtri.</p>
+        <button class="btn btn-secondary" type="button" data-catalog-by-name hidden th:if="${sheet.byName()}"
+                th:attr="data-label=${sheet.many()} ? #{catalog.byName.add} : #{catalog.byName.pick}"></button>
+    </div>
+</div>
+
+</body>
+</html>

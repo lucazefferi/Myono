@@ -77,7 +77,7 @@ class TheBuilderSaysWhyAfterARedirectTest {
         when(plans.addExercise(ATHLETE, PLAN)).thenReturn(Optional.empty());
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String view = controller.addExercise(PLAN, null, new ExtendedModelMap(), redirect,
+        String view = controller.addExercise(PLAN, null, null, null, new ExtendedModelMap(), redirect,
                 new org.springframework.mock.web.MockHttpServletResponse());
 
         // Di là la lista degli esercizi, dove il comando stava (dal 05/10 la scheda si modifica dove si legge).

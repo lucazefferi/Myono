@@ -58,56 +58,11 @@
         </div>
     </th:block>
 
-    <!--/* carica: le foto (fino a sei), il costo, l'attesa, la riga sulla privacy; la prima volta, la casella del consenso. */-->
-    <dialog class="checkin-dialog" id="carica" th:if="${reportScanAvailable}"
-            th:with="apre=${openSheet == 'carica'}"
-            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{reports.load}">
-        <form class="checkin-form" th:action="@{/referti/leggi}" method="post" enctype="multipart/form-data"
-              th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}"
-              th:hx-post="@{/referti/leggi}" hx-encoding="multipart/form-data" hx-swap="none"
-              hx-indicator="#report-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch data-read-seconds="10"
-              th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
-            <header class="checkin-dialog-head">
-                <div>
-                    <p class="eyebrow" th:text="#{reports.title}">Reports</p>
-                    <h2 th:text="#{reports.load}">Upload a report</h2>
-                </div>
-                <a class="orb-x" data-sheet-close th:href="@{/referti}" th:attr="aria-label=#{records.edit.close}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </a>
-            </header>
-            <div class="record-sheet-body">
-                <div id="carica-error" data-photo-lost-here></div>
-                <th:block th:if="${reportScanError}">
-                    <p class="alert alert-error" data-arrive-here th:text="#{${reportScanError}}">That did not work.</p>
-                    <p class="alert alert-error" th:text="#{reports.scan.photoAgain}">Choose the photos again.</p>
-                </th:block>
-                <p class="muted diet-lead" th:text="#{reports.scan.lead(${reportMaxPages})}">Photograph the report.</p>
-                <label class="btn btn-secondary" for="report-photo" th:text="#{reports.scan.choose}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">Choose the photos</label>
-                <input type="file" id="report-photo" name="photo" accept="image/*" multiple hidden th:disabled="${photosOff != null}">
-                <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
-                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
-                <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
-                <p class="magic-fill-status waiting-wrap htmx-indicator" id="report-wait">
-                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{reports.scan.waiting})}"></th:block>
-                </p>
-                <div class="checkbox-row lab-consent" th:unless="${overview.consentGiven()}">
-                    <input type="checkbox" id="report-consent" name="consenso" value="true" required>
-                    <label for="report-consent">
-                        <th:block th:text="#{reports.consent.ask}">I agree that Myono reads my medical reports.</th:block>
-                        <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
-                    </label>
-                </div>
-                <p class="muted diet-scan-privacy" th:text="#{reports.scan.privacy}">
-                    The photos are processed once and are not stored.</p>
-            </div>
-            <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{reports.scan.action}"
-                        th:disabled="${photosOff != null}">Read it</button>
-            </div>
-        </form>
-    </dialog>
+    <!--/* «Carica»: il foglio unico di referti e analisi (fragments/paper-upload, 24/11), con il consenso dei referti. */-->
+    <th:block th:if="${reportScanAvailable}">
+        <th:block th:replace="~{fragments/paper-upload :: sheet('/referti/leggi', '/referti', ${reportScanError},
+                ${!overview.consentGiven()}, 'reports.consent.ask', ${reportMaxPages})}"></th:block>
+    </th:block>
 
     <th:block th:replace="~{fragments/report-form :: sheet}"></th:block>
 </main>

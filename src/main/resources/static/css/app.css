@@ -2006,7 +2006,7 @@ input[type="file"] {
 .admin-periods .programme-pill { text-decoration: none; color: inherit; }
 .admin-periods .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
 /* Il piano a destra delle righe di «Utenti» (22/11, la cattura approvata): una colonna larga uguale su ogni riga, e le due
-   parole di «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
+   parole di «Senza limiti» e «Prova Pro» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
    i punti della riga piccola, che a 360 finiva nei puntini. */
 .admin-users .record-tile.body-row .record-state { width: 72px; min-width: 72px; white-space: normal; }
 /* L'email di ogni riga (22/11, Luca: «nel pannello admin devi mettere anche l'email»): la riga piccola, tagliata con i
@@ -6875,7 +6875,9 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .plan-line-name .exercise-order { margin-bottom: 4px; }
 
 /* Il foglio con le foto grandi: le due nello stesso posto, con «Partenza» e «Arrivo» sotto, che si accendono insieme
-   alla loro foto (lo stesso giro, con la partenza spostata di mezzo giro). */
+   alla loro foto (lo stesso giro, con la partenza spostata di mezzo giro). Le foto di free-exercise-db sono 3:2, le
+   illustrazioni di RepDB (24/11) quadrate: la misura e' quella dell'immagine arrivata, 3:2 finche' non arriva, cosi' una
+   testa o un piede non si tagliano. */
 .exercise-photo-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -6894,7 +6896,7 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: auto 3 / 2;
   object-fit: cover;
   border-radius: 16px;
   background: var(--field);
@@ -6913,6 +6915,11 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 }
 .exercise-zoom-start figcaption { grid-column: 1; justify-self: end; animation-delay: -1.2s; }
 .exercise-zoom-end figcaption { grid-column: 2; justify-self: start; }
+/* Una posa sola (24/11, le illustrazioni di RepDB della wall ball, del burpee, della corda e delle tenute): l'immagine
+   resta, ferma, e l'arrivo e le due parole se ne vanno - una posa non parte e non arriva. La mette app.js quando la
+   miniatura toccata non ha l'arrivo; vince anche sulle regole di «riduci movimento» qui sotto. */
+.exercise-photo-dialog.is-one-pose .exercise-zoom-end,
+.exercise-photo-dialog.is-one-pose .exercise-zoom figcaption { display: none; }
 @keyframes exercise-lit {
   0%, 29% { opacity: .35; }
   50%, 79% { opacity: 1; }
@@ -14089,6 +14096,91 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 .sport-chips > .sport-chip:has(input:focus-visible),
 .sport-chips > .sport-chip:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
+/* IL CATALOGO CON I FILTRI (25/11, fragments/catalog-sheet.html; Luca: «Filtri adesso», e le tendine «tutte allineate non
+   mischiate»). Il foglio di «Sostituisci» con dentro la ricerca, tre pastiglie che aprono la loro tendina, i filtri scelti
+   e l'elenco. Le pastiglie sono bottoni: button[class] darebbe loro la faccia dei comandi, quindi le regole qui nominano
+   il foglio e l'elemento, e ripetono la faccia delle pastiglie (src/main/resources/static/CLAUDE.md, «A bare class»). */
+.catalog-browser { padding: 0 16px 16px; }
+.catalog-browser .catalog-search { position: relative; display: block; margin: 16px 0 8px; font: inherit;
+  letter-spacing: normal; text-transform: none; }
+.catalog-search .ico { position: absolute; left: 16px; top: 50%; translate: 0 -50%; width: 18px; height: 18px;
+  color: var(--mut); pointer-events: none; }
+.catalog-search input[type="search"] { width: 100%; padding-left: 48px; }
+.catalog-browser .catalog-filters { margin-bottom: 0; }
+.catalog-browser .sport-chips > button.catalog-filter,
+.catalog-browser .sport-chips > button.catalog-filter:active {
+  gap: 4px;
+  --solid: var(--field);
+  background: var(--plain-face);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+  color: var(--ink);
+}
+.catalog-caret { display: block; width: 16px; height: 16px; color: var(--mut); }
+.catalog-browser .sport-chips > button.catalog-filter.is-open { border-color: var(--accent-line); color: var(--accent-text); }
+.catalog-filter.is-open .catalog-caret { rotate: 180deg; color: var(--accent-text); }
+.catalog-browser .sport-chips > button.catalog-filter.is-active,
+.catalog-browser .sport-chips > button.catalog-filter.is-active:active {
+  --solid: var(--accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.catalog-filter.is-active small,
+.catalog-filter.is-active .catalog-caret { color: var(--on-accent); }
+.catalog-browser .catalog-panel { margin: 8px 0 0; padding: 16px; }
+.catalog-panel-label { margin: 0 0 8px; font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mut); }
+/* Due colonne uguali, il nome a sinistra con i puntini e il numero a destra: «allineate, non mischiate». */
+.catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* In riga: le etichette dei moduli di un foglio sono colonne (checkin.css), e il nome finiva sopra al numero. */
+.catalog-grid .programme-pill { display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+  gap: 8px; width: 100%; min-width: 0;
+  margin: 0; padding: 4px 16px; font-family: var(--sans); font-size: 15px; letter-spacing: normal; text-transform: none; }
+.catalog-entry-name { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  text-align: left; }
+.catalog-grid .programme-pill small { flex: 0 0 auto; margin-left: auto; color: var(--mut2); font-family: var(--cond);
+  font-size: 12.5px; }
+.catalog-grid .programme-pill.is-empty { opacity: .45; }
+.catalog-grid .programme-pill:has(input:checked) { --solid: var(--accent); background: var(--accent);
+  border-color: var(--accent); color: var(--on-accent); }
+.catalog-grid .programme-pill:has(input:checked) small { color: var(--on-accent); }
+.catalog-note { margin: 8px 0 0; color: var(--mut); font-size: 13px; line-height: 1.45; }
+.catalog-panel .catalog-show { width: 100%; margin-top: 16px; }
+.catalog-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
+.catalog-browser .catalog-chosen > button.catalog-chip,
+.catalog-browser .catalog-chosen > button.catalog-chip:active {
+  min-height: 36px; padding: 4px 8px 4px 16px; gap: 4px; font-size: 14px; color: var(--accent-text);
+  --solid: var(--field); background: var(--plain-face); border: 1px solid var(--accent-line);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+}
+.catalog-chip .ico { display: block; width: 14px; height: 14px; }
+.catalog-browser .catalog-chosen > button.catalog-clear,
+.catalog-browser .catalog-chosen > button.catalog-clear:active {
+  min-height: 36px; margin-left: 4px; padding: 0 4px; background: none; border: 0; box-shadow: none; color: var(--mut);
+  font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
+}
+.catalog-count { margin: 16px 0 8px; font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mut); }
+.catalog-results { margin: 0; grid-template-columns: minmax(0, 1fr); }
+.catalog-results .plan-create-choice-card.catalog-row { min-height: 0; gap: 16px; padding: 8px 16px 8px 8px; }
+.catalog-row-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.catalog-row-meta { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
+/* Il separatore lo scrive il foglio sul pezzo che separa, cosi' se ne va con lui (src/main/resources/CLAUDE.md). */
+.catalog-row-meta > span + span::before { content: " · "; }
+.catalog-empty { display: grid; gap: 8px; margin: 8px 0 0; }
+.catalog-empty p { margin: 0; }
+/* I cursori accanto al nome di un esercizio: un segno da 44 con la tessera da 27, nell'accento. */
+.catalog-browse-row { display: flex; align-items: center; gap: 8px; }
+.catalog-browse-row > :first-child { flex: 1 1 0; min-width: 0; }
+.catalog-browse.orb-x { flex: 0 0 auto; color: var(--accent-text); }
+@media (scripting: none) { .catalog-browse { display: none; } }
+/* «Sostituisci»: i simili e «O cerca fra tutti» hanno un titolo piccolo, come le sezioni dei fogli. */
+.replace-dialog .catalog-section { margin: 8px 16px; font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mut); }
+.replace-dialog .catalog-section + .replace-copy { margin-top: 0; }
+
 .programme-goals legend {
   padding: 0;
   font-family: var(--cond);
@@ -17496,6 +17588,9 @@ input.meal-past-date { margin: 8px 0 0; }
 .programme-kinds.profile-picks > .programme-pill { justify-content: flex-start; padding-left: 16px; }
 .programme-kinds.profile-sex > .programme-pill { flex: 1 1 0; }
 .profile-sheet-note { margin: 8px 0 16px; font-size: 13px; line-height: 1.45; }
+/* Che cosa c'e' in ogni luogo di «Dove ti alleni» (25/11): una riga per luogo, senza pallini. */
+.profile-place-notes { padding: 0; list-style: none; }
+.profile-place-notes li + li { margin-top: 4px; }
 
 /* /connections (mock 25): quello che il telefono ha letto - due caselle della casa (`.tiles`), sotto le sue
    righe - poi la via a mano e la riga rossa, ognuna nella sua carta, e la riga su di chi sono i dati, con il
@@ -19813,7 +19908,8 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 
 .plan-blocks-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 /* La carta di un blocco di una scheda salvata (09/10), come la carta di un esercizio (.plan-read-item): il numero, il tipo
-   al posto del nome - un <select> che si legge come il titolo della carta - e le frecce e la X nella stessa riga, non
+   al posto del nome - un <select> che si legge come il titolo della carta; per Hyrox dal 24/11 e' la tendina della
+   stazione, con la stessa classe - e le frecce e la X nella stessa riga, non
    sopra (la X della palestra sta sopra alla riga, da cui i 50 punti a destra che qui non servono). */
 .plan-block-item .plan-read-top { padding-right: 0; }
 .plan-block-commands { display: flex; flex: none; gap: 4px; }
@@ -19832,9 +19928,37 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 20px;
   font-weight: 500;
 }
+/* Il titolo si legge intero (24/11): una tendina non va a capo, e a 360 punti «Burpee broad jump» si leggeva «Burpee bro»
+   («Riscaldamento» si tagliava gia'). Con lo script il nome lo scrive una riga di testo che va a capo (data-block-title,
+   tenuta al valore della tendina da app.js) e la tendina le sta sopra, invisibile, a prendere il tocco; il fuoco da
+   tastiera si vede sul testo. Senza script la riga non c'e' e resta la tendina, come prima. */
+.plan-block-title-text {
+  display: none;
+  padding: 0 8px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+@media (scripting: enabled) {
+  .plan-line-name.plan-block-title { position: relative; display: flex; align-items: center; min-height: 40px; }
+  .plan-block-title .plan-block-title-text { display: block; }
+  .plan-line-name.plan-block-title select.plan-block-kind-name {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+  .plan-block-title select.plan-block-kind-name:focus-visible + .plan-block-title-text {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+}
 /* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», quelle del recupero, la griglia delle
    serie della palestra - il numero, due scatole e la X nella colonna da 44, e sotto ogni serie la sua riga di recupero - e
-   «+ Aggiungi serie»; sotto, la stazione di Hyrox. */
+   «+ Aggiungi serie»; sotto, la stazione di Hyrox (sulla scheda salvata di Hyrox, dove la stazione fa da titolo, il tipo). */
 .plan-block-fields { margin-top: 4px; }
 .plan-block-fields .plan-block-measure { margin: 4px 0 16px; padding: 0; border: 0; }
 /* Le pastiglie sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate. */
@@ -19910,7 +20034,14 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* La stazione e' solo di Hyrox: la mostra il foglio di stile, anche senza script, sulla scheda salvata di Hyrox
    (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
 .plan-block-station,
+.plan-block-exercise,
 .plan-block-recovery { display: none; }
+/* L'esercizio del catalogo che un blocco nomina (V251): CrossFit e, dal 25/11, Hyrox (TrainingPlanBlock.NAMES_AN_EXERCISE),
+   in cima ai campi del blocco, staccato dalle pastiglie sotto. */
+.plan-blocks[data-sport="CROSSFIT"] .plan-block-exercise,
+.plan-blocks[data-sport="HYROX"] .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-exercise { display: block; margin-bottom: 16px; }
 /* Come si recupera: corsa e trail (V165), e dal 26/10 Hyrox e CrossFit (Recovery.SAID_IN), come la stazione solo Hyrox;
    dalla V179 e' la tendina della riga di recupero di ogni serie. */
 .plan-blocks[data-sport="RUNNING"] .plan-block-recovery,
@@ -19944,7 +20075,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --button-extra: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
 }
 [data-block-kind] .plan-create-exercise-summary-name,
-.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name { color: var(--block-tone); }
+.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name,
+.plan-block-item[data-block-kind] .plan-block-title-text { color: var(--block-tone); }
 /* La spunta di «Duplica» (26/10): una casella da 22 in un bersaglio da 44, prima della freccia della carta o della X. E' un
    <label> che non e' l'etichetta di un campo: la regola delle etichette dei moduli (margini, maiuscolo) non la tocca. */
 .plan-block-pick {

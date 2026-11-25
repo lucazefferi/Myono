@@ -178,7 +178,9 @@ window.myonoSchermoAcceso = (function () {
  * «la miniatura se cliccata si deve espandere» (Luca). Uno per pagina e non uno per carta, perche' le carte del
  * tracker tornano da sole a ogni spunta e il foglio dentro si chiuderebbe sotto al dito; quindi qui, in cattura e
  * prima dell'apri di casa qui sotto (data-sheet-open), il foglio prende il nome, la spiegazione e le due foto della
- * miniatura toccata. Le parole le ha scritte il server sulla miniatura, e passano come testo.
+ * miniatura toccata. Le parole le ha scritte il server sulla miniatura, e passano come testo. Una miniatura senza
+ * data-photo-end ha una posa sola (le illustrazioni della wall ball, del burpee, della corda, 24/11): il foglio la
+ * mostra senza «Partenza» e «Arrivo» (is-one-pose), e l'arrivo dell'esercizio di prima se ne va.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -191,7 +193,10 @@ window.myonoSchermoAcceso = (function () {
     foglio.querySelector('[data-photo-name]').textContent = miniatura.getAttribute('data-photo-name') || '';
     foglio.querySelector('[data-photo-cue]').textContent = miniatura.getAttribute('data-photo-cue') || '';
     foglio.querySelector('img[data-photo-start]').src = miniatura.getAttribute('data-photo-start');
-    foglio.querySelector('img[data-photo-end]').src = miniatura.getAttribute('data-photo-end');
+    var fine = miniatura.getAttribute('data-photo-end');
+    var arrivo = foglio.querySelector('img[data-photo-end]');
+    if (fine) arrivo.src = fine; else arrivo.removeAttribute('src');
+    foglio.classList.toggle('is-one-pose', !fine);
   }, true);
 })();
 
@@ -7241,12 +7246,28 @@ window.myonoDito = (function () {
   // cui uno dei due viene corretto.
   var COSTRUTTORE = '#plan-read .plan-read-item';
 
+  var QUANTE = 'planScrollNewCount';
+
+  function segna(comando, quante) {
+    document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;
+    document.body.dataset[QUANTE] = String(quante > 0 ? quante : 1);
+  }
+
   document.addEventListener('click', function (event) {
     if (!event.target.closest) return;
     var comando = event.target.closest('[data-add-exercise-cards], [data-plan-add-exercise]');
     if (!comando) return;
-    document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;
+    segna(comando, 1);
   });
+
+  // Il «+» che apre il catalogo con i filtri (25/11) ferma il suo click, e il modulo parte dopo, dalla scelta: segna da
+  // catalogo.js, con quante carte arrivano, perche' si va alla PRIMA delle nuove (revisione della PR #210: dopo
+  // «Aggiungi 3 esercizi» la pagina non si muoveva).
+  window.myonoSegnaNuoveCarte = function (modulo, quante) {
+    var comando = modulo && modulo.querySelector('[data-add-exercise-cards], [data-plan-add-exercise]');
+    if (!comando && modulo && modulo.matches('[data-add-exercise-cards], [data-plan-add-exercise]')) comando = modulo;
+    if (comando) segna(comando, quante);
+  };
 
   function contenitore(carta) {
     // Il primo antenato che scorre davvero, altrimenti niente e allora si muove la finestra.
@@ -7262,11 +7283,14 @@ window.myonoDito = (function () {
   function vai() {
     var dove = document.body.dataset[SEGNO];
     if (!dove) return;
+    var quante = parseInt(document.body.dataset[QUANTE] || '1', 10) || 1;
     delete document.body.dataset[SEGNO];
+    delete document.body.dataset[QUANTE];
 
     var carte = document.querySelectorAll(dove);
     if (!carte.length) return;
-    var nuova = carte[carte.length - 1];
+    // Le carte nuove stanno in fondo: si va alla prima di quelle arrivate.
+    var nuova = carte[Math.max(0, carte.length - quante)];
 
     var scorre = contenitore(nuova);
     var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -7427,7 +7451,7 @@ window.myonoDito = (function () {
   function addExercise(form) {
     var exercises = exerciseRows(form);
     var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
-    if (exercises.length >= max) return;
+    if (exercises.length >= max) return null;
 
     var template = form.querySelector('[data-plan-create-exercise-template]');
     var list = form.querySelector('[data-plan-create-exercise-list]');
@@ -7441,7 +7465,25 @@ window.myonoDito = (function () {
 
     var input = row.querySelector('.plan-create-exercise-name input');
     if (input) input.focus();
+    return row;
   }
+
+  /* Le carte delle scelte fatte nel catalogo con i filtri (25/11, catalogo.js): una per esercizio, con il nome e l'id
+     scritti come una scelta del menu a tendina, cosi' il riassunto e la miniatura seguono. Fino al tetto delle carte. */
+  window.myonoNuoveCarte = function (comando, scelte) {
+    var form = comando.closest('[data-plan-create-wizard]');
+    if (!form) return;
+    // Prima le carte ancora senza nome (la creazione parte con una vuota), poi carte nuove.
+    var vuote = exerciseRows(form).filter(function (row) {
+      var campo = row.querySelector('[data-catalog-field]');
+      return campo && !campo.value.trim();
+    });
+    scelte.forEach(function (scelta) {
+      var row = vuote.length ? vuote.shift() : addExercise(form);
+      var field = row && row.querySelector('[data-catalog-field]');
+      if (field && typeof window.myonoSceltaDelCatalogo === 'function') window.myonoSceltaDelCatalogo(field, scelta);
+    });
+  };
 
   function removeExercise(form, button) {
     var exercises = exerciseRows(form);
@@ -7736,7 +7778,7 @@ window.myonoDito = (function () {
  * Luca: «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
  * esercizi palestra». Le carte sono quelle degli esercizi (.plan-create-exercise-card) e si comportano uguale: una
  * aperta per volta, «+ Aggiungi blocco» ne apre una nuova in fondo, «Rimuovi blocco» c'e' solo se ne resta un'altra,
- * e il sommario chiuso dice il tipo e la misura mentre si scrive. Dentro, le serie come quelle della palestra: «+ Aggiungi
+ * e il sommario chiuso dice il nome del blocco e la misura mentre si scrive. Dentro, le serie come quelle della palestra: «+ Aggiungi
  * serie» copia l'ultima, la X la toglie (non l'unica). I nomi dei campi li scrive il server; qui si rinumerano dopo un
  * blocco o una serie aggiunti o tolti, dal data-block-field e dal data-set-field di ogni campo. Senza script la scheda
  * nasce con i blocchi e le serie che ci sono, e le serie si aggiungono dalla scheda salvata.
@@ -7819,8 +7861,17 @@ window.myonoDito = (function () {
     return !!(time && time.checked);
   }
 
-  // «Ripetute» per un lavoro ripetuto, come la scheda salvata; poi «6 × 1000 m · 4:30/km», «4 serie» quando le serie non
-  // sono uguali, o «da scrivere».
+  // L'esercizio del catalogo che un blocco nomina (V251), o vuoto. Il campo c'e' in ogni carta, e il foglio di stile lo
+  // mostra solo per CrossFit: si guarda la sua regola e non se si vede, perche' in una carta chiusa non si vede niente.
+  function exerciseNamedIn(card) {
+    var exercise = card.querySelector('[data-block-field="exercise"]');
+    if (!exercise || window.getComputedStyle(exercise.parentElement).display === 'none') return '';
+    return exercise.value.trim();
+  }
+
+  // Il sommario di una carta: il nome - l'esercizio che nomina, la stazione, «Corsa» per un lavoro di Hyrox, «Ripetute» per un lavoro ripetuto,
+  // altrimenti il tipo: la regola di BlockFields.titleKey, la stessa del server - e sotto la misura con il passo,
+  // «6 × 1000 m · 4:30/km», «4 sessioni» quando le serie non sono uguali, o «da scrivere».
   function summarise(row) {
     var kind = row.querySelector('[data-block-field="kind"]');
     var name = row.querySelector('[data-block-summary-name]');
@@ -7834,28 +7885,29 @@ window.myonoDito = (function () {
       return { amount: value('amount'), target: value('target'), recovery: value('recovery') };
     }) : [];
     var many = sets.length > 1;
+    var station = row.querySelector('[data-block-field="station"]');
+    var named = exerciseNamedIn(row);
+    // Il nome e' quello dell'esercizio (24/11): data-run-label c'e' solo per Hyrox.
     if (name && kind) {
-      name.textContent = kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
+      var run = name.getAttribute('data-run-label');
+      name.textContent = named ? named
+          : station && station.value ? station.options[station.selectedIndex].text
+          : run && kind.value === 'WORK' ? run
+          : kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
           : kind.options[kind.selectedIndex].text;
     }
     if (!what) return;
-    var station = row.querySelector('[data-block-field="station"]');
-    var filled = sets.some(function (set) { return set.amount || set.target || set.recovery; });
-    if (!filled && !(station && station.value)) {
-      what.textContent = what.getAttribute('data-empty') || '';
-      return;
-    }
     var first = sets[0] || { amount: '', target: '' };
     var uniform = sets.every(function (set) { return set.amount === first.amount && set.target === first.target; });
     var parts = [];
-    if (!uniform) {
-      parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
-    } else if (first.amount) {
+    if (uniform && first.amount) {
       parts.push((many ? sets.length + ' × ' : '') + first.amount + (byTime(row) ? '' : ' m'));
+    } else if (!uniform || (many && first.target)) {
+      // Serie diverse, o piu' serie contate a ripetizioni («4 sessioni · 20 × 6 kg»): quante sono.
+      parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
     }
-    if (station && station.value) parts.push(station.options[station.selectedIndex].text);
     if (uniform && first.target) parts.push(first.target);
-    what.textContent = parts.join(' · ');
+    what.textContent = parts.length ? parts.join(' · ') : what.getAttribute('data-empty') || '';
   }
 
   document.addEventListener('toggle', function (event) {
@@ -7908,9 +7960,31 @@ window.myonoDito = (function () {
   // Il tipo scelto passa alla carta: il colore lo decide il foglio di stile da data-block-kind.
   document.addEventListener('change', function (event) {
     var kind = event.target;
-    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name')) return;
+    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name:not([data-block-field])')) return;
     var card = kind.closest('[data-block-kind]');
     if (card) card.setAttribute('data-block-kind', kind.value);
+  });
+
+  // Il titolo della carta di una scheda salvata: la riga di testo sopra alla tendina (data-block-title, app.css) dice la
+  // voce scelta. Anche al ritorno sulla pagina: il browser rimette nella tendina il valore lasciato, non nel testo.
+  // Un blocco di CrossFit che nomina un esercizio (V251) lo dice al posto del tipo: il campo «Esercizio» della sua carta,
+  // quando si vede e non e' vuoto.
+  function titleOf(select) {
+    var text = select.parentElement.querySelector('[data-block-title]');
+    var card = select.closest('.plan-block-item');
+    var named = card ? exerciseNamedIn(card) : '';
+    if (text && select.selectedIndex >= 0) text.textContent = named || select.options[select.selectedIndex].text;
+  }
+  document.addEventListener('change', function (event) {
+    if (event.target.matches && event.target.matches('select.plan-block-kind-name')) titleOf(event.target);
+  });
+  document.addEventListener('input', function (event) {
+    if (!event.target.matches || !event.target.matches('.plan-block-item [data-block-field="exercise"]')) return;
+    var title = event.target.closest('.plan-block-item').querySelector('select.plan-block-kind-name');
+    if (title) titleOf(title);
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('select.plan-block-kind-name').forEach(titleOf);
   });
 
   // La spunta non arriva al modulo: sulla scheda salvata il cambio la salverebbe da sola, per niente.
@@ -11193,6 +11267,12 @@ document.addEventListener('toggle', function (event) {
   function anchorOf(field) {
     return field.closest('label') || field;
   }
+
+  /* La scelta fatta nel foglio del catalogo (catalogo.js, i cursori accanto al nome, 25/11): la stessa di una riga di
+     questo menu, con gli stessi eventi, cosi' la carta si salva e la miniatura cambia come per il menu. */
+  window.myonoSceltaDelCatalogo = function (field, row) {
+    pick(field, row);
+  };
 
   function show(field) {
     var hits = search(field.value);

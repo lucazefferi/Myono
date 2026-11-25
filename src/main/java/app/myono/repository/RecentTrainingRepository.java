@@ -1,6 +1,7 @@
 package app.myono.repository;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -91,6 +92,28 @@ public class RecentTrainingRepository {
                  WHERE user_id = ? AND kind = 'RACE' AND event_on >= ? AND event_on <= ?
                 """, (rs, n) -> new Race(rs.getString(1), rs.getDate(2).toLocalDate(), rs.getString(3)),
                 userId, java.sql.Date.valueOf(from), java.sql.Date.valueOf(to));
+    }
+
+    /** Quanti esercizi del catalogo al più mette in cima il foglio del catalogo: dopo, l'ordine del catalogo. */
+    public static final int MOST_USED = 40;
+
+    /**
+     * Gli esercizi del catalogo che l'atleta fa più spesso dal giorno {@code since}, il più fatto prima (25/11, il foglio
+     * del catalogo: «i più usati prima»): le sedute di palestra finite, gli esercizi non lasciati fuori. Al più
+     * {@value #MOST_USED}, a pari merito l'id: il resto del foglio segue l'ordine del catalogo, che mette prima il più
+     * comune. Una query, con l'indice {@code (user_id, started_at)} sulle sedute.
+     */
+    public List<String> mostUsed(UUID userId, Instant since) {
+        return jdbc.queryForList("""
+                SELECT n.catalog_id
+                  FROM workout_exercise_notes n
+                  JOIN workout_sessions s ON s.id = n.session_id
+                 WHERE s.user_id = ? AND s.started_at >= ? AND s.finished_at IS NOT NULL
+                   AND n.catalog_id IS NOT NULL AND NOT n.left_out
+                 GROUP BY n.catalog_id
+                 ORDER BY COUNT(*) DESC, n.catalog_id
+                 LIMIT ?
+                """, String.class, userId, Timestamp.from(since), MOST_USED);
     }
 
     /** La mezzanotte di un giorno nel fuso dell'atleta, come parametro: un {@code Instant} il driver lo rifiuta. */

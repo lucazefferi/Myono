@@ -142,7 +142,8 @@ public class WatchLaps {
         int next = 0;
         for (int b = 0; b < blocks.size(); b++) {
             WorkoutBlockLogView block = blocks.get(b);
-            if (block.station() != null) {
+            // E così un blocco che nomina un esercizio (V251): i 500 metri al vogatore di un WOD non sono un giro.
+            if (block.station() != null || block.catalogId() != null) {
                 continue;
             }
             List<WorkoutBlockRepView> reps = block.reps();

@@ -1,5 +1,6 @@
 package app.myono.controller;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -596,9 +597,16 @@ public class WorkoutSessionController {
      */
     @PostMapping("/sessions/{sessionId}/exercises")
     public String addExercise(@PathVariable UUID sessionId,
+            @RequestParam(name = "catalogId", required = false) List<String> catalogIds,
+            @RequestParam(name = "name", required = false) String name,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
-        UUID added = sessions.addExercise(currentUser.get().id(), sessionId).orElse(null);
+        UUID userId = currentUser.get().id();
+        // Dal catalogo con i filtri (25/11): gli esercizi scelti, o il nome scritto; senza nessuno dei due, il «+» di sempre.
+        // Gli id del catalogo non hanno virgole: la lista che Spring spezza sulla virgola con un valore solo non li tocca.
+        boolean chosen = (catalogIds != null && !catalogIds.isEmpty()) || (name != null && !name.isBlank());
+        UUID added = (chosen ? sessions.addFromCatalog(userId, sessionId, catalogIds, name, language())
+                : sessions.addExercise(userId, sessionId)).orElse(null);
         model.addAttribute("openExerciseId", added);
         return answer(sessionId, added, null, WHILE_OPEN, htmx, model, redirect, response);
     }
@@ -647,9 +655,12 @@ public class WorkoutSessionController {
      */
     @GetMapping("/sessions/{sessionId}/exercises/{exerciseId}/similar")
     public String similarToday(@PathVariable UUID sessionId, @PathVariable UUID exerciseId, Model model) {
-        return sessions.todaySwapsFor(currentUser.get().id(), sessionId, exerciseId)
+        UUID userId = currentUser.get().id();
+        return sessions.todaySwapsFor(userId, sessionId, exerciseId)
                 .map(swap -> {
-                    model.addAttribute("todaySwap", new TodaySwapSheet(sessionId, exerciseId, swap, language()));
+                    app.myono.service.CatalogSheet.Sheet all = catalogSheets == null ? null
+                            : catalogSheets.toReplace(userId, swap.catalogId(), swap.options());
+                    model.addAttribute("todaySwap", new TodaySwapSheet(sessionId, exerciseId, swap, language(), all));
                     return "fragments/replace-exercise :: today";
                 })
                 .orElse("fragments/load-trend :: nothing");
@@ -659,7 +670,23 @@ public class WorkoutSessionController {
      * Cosa mostra il foglio «Sostituisci per oggi»: la seduta e la riga a cui risponde, e le alternative.
      */
     public record TodaySwapSheet(UUID sessionId, UUID exerciseId, WorkoutSessionService.TodaySwap swap,
-            String language) {
+            String language, app.myono.service.CatalogSheet.Sheet all) {
+
+        /** Senza «O cerca fra tutti»: le alternative e basta. */
+        public TodaySwapSheet(UUID sessionId, UUID exerciseId, WorkoutSessionService.TodaySwap swap, String language) {
+            this(sessionId, exerciseId, swap, language, null);
+        }
+    }
+
+    /**
+     * Il catalogo con i filtri sotto alle alternative di «Sostituisci per oggi» (25/11). Con un setter e opzionale: le
+     * prove che costruiscono il controller a mano hanno il foglio di prima.
+     */
+    private app.myono.service.CatalogSheet catalogSheets;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setCatalogSheets(app.myono.service.CatalogSheet catalogSheets) {
+        this.catalogSheets = catalogSheets;
     }
 
     /**
@@ -671,7 +698,7 @@ public class WorkoutSessionController {
 
     /**
      * Mette per oggi l'alternativa scelta nel foglio, il nome che l'atleta ha scritto (anche fuori dal catalogo, con la scelta {@link #SWAP_OTHER}), o con
-     * {@code undo} rimette l'esercizio della scheda. Solo questa seduta: la scheda non cambia. L'id lo controlla il servizio contro le stesse alternative; un id che non lo
+     * {@code undo} rimette l'esercizio della scheda. Solo questa seduta: la scheda non cambia. L'id lo controlla il servizio: le alternative, o uno contato allo stesso modo; un id che non lo
      * è non scrive niente. Torna la carta, come per il dolore.
      */
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/swap")

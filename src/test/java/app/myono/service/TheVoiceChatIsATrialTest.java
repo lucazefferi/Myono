@@ -18,7 +18,7 @@ import app.myono.service.PlanFeatures.Feature;
  *
  * <p>Luca, il giorno stesso: <i>«comunque è una prova»</i>. Parte per i soli admin - va provata su un iPhone vero prima
  * che la veda un atleta, e l'informativa non ne parla ancora - e aprirla a tutti è una riga di configurazione, con il
- * piano che decide (Pro e Premium). Il confine è il server: la pagina che non disegna il bottone è una comodità.
+ * piano che decide (Pro e prova). Il confine è il server: la pagina che non disegna il bottone è una comodità.
  */
 class TheVoiceChatIsATrialTest {
 
@@ -44,16 +44,16 @@ class TheVoiceChatIsATrialTest {
     @Test
     @DisplayName("per gli admin, la partenza: la vede e la fa solo chi è in ADMIN_ACCOUNTS, qualunque piano abbiano gli altri")
     void adminsOnlyAtTheStart() {
-        VoiceChat voice = new VoiceChat(TestPlans.on(PlanInForce.PREMIUM), admins(), "admins");
+        VoiceChat voice = new VoiceChat(TestPlans.on(PlanInForce.PRO), admins(), "admins");
 
         assertThat(voice.offeredTo(admin)).isTrue();
         assertThat(voice.refusalFor(admin)).isNull();
-        assertThat(voice.offeredTo(athlete)).as("un Premium che non è admin").isFalse();
+        assertThat(voice.offeredTo(athlete)).as("un Pro che non è admin").isFalse();
         assertThat(voice.refusalFor(athlete)).isEqualTo(VoiceChat.CLOSED_KEY);
     }
 
     @Test
-    @DisplayName("aperta a tutti la vedono tutti, e decide il piano: Pro, Premium e prova sì, il Gratuito legge la frase del piano")
+    @DisplayName("aperta a tutti la vedono tutti, e decide il piano: Pro e prova sì, il Gratuito legge la frase del piano")
     void openToEveryoneThePlanDecides() {
         for (PlanInForce plan : PlanInForce.values()) {
             VoiceChat voice = new VoiceChat(TestPlans.on(plan), AdminAccounts.none(), "PLANS");

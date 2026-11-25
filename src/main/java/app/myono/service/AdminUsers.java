@@ -240,14 +240,13 @@ public class AdminUsers {
     }
 
     /**
-     * Il valore del piano scritto nel modulo, letto severo: {@code FREE}, {@code PRO}, {@code PREMIUM} o
-     * {@code UNLIMITED}, e nient'altro. Non {@link AthletePlan#fromIdOrFree}, che di un valore sbagliato fa un Gratuito:
+     * Il valore del piano scritto nel modulo, letto severo: {@code FREE}, {@code PRO} o {@code UNLIMITED}, e nient'altro
+     * ({@code PREMIUM} non c'è più dal 24/11: un modulo di prima che lo manda si rifiuta). Non {@link AthletePlan#fromIdOrFree}, che di un valore sbagliato fa un Gratuito:
      * qui un valore sbagliato è un modulo che non abbiamo scritto noi, e si rifiuta senza scrivere niente.
      */
     static PlanInForce planOf(String value) {
         if (value != null) {
-            for (PlanInForce plan : List.of(PlanInForce.FREE, PlanInForce.PRO, PlanInForce.PREMIUM,
-                    PlanInForce.UNLIMITED)) {
+            for (PlanInForce plan : List.of(PlanInForce.FREE, PlanInForce.PRO, PlanInForce.UNLIMITED)) {
                 if (plan.name().equals(value)) {
                     return plan;
                 }
@@ -257,7 +256,7 @@ public class AdminUsers {
     }
 
     /**
-     * Cambia il piano di un account: per un atleta Gratuito, Pro o Premium; per sé anche «Senza limiti». Il piano scritto
+     * Cambia il piano di un account: per un atleta Gratuito o Pro; per sé anche «Senza limiti». Il piano scritto
      * vale da adesso, con il suo mese che parte oggi (DECISIONI 2026-11-22 (10), punto 4); per sé un piano vuol dire
      * viverlo com'è, «Senza limiti» tornare senza tetti con il piano salvato lasciato com'è. Un piano scritto consuma la
      * prova non ancora partita, e il Gratuito chiude quella in corso ({@link AdminUsersRepository#setPlan}, Luca 22/11):
@@ -428,8 +427,8 @@ public class AdminUsers {
     /** Per il foglio del piano: le scelte di una riga, nell'ordine della cattura. */
     public static List<PlanInForce> choicesFor(AdminUsersPage.Who who) {
         return who == AdminUsersPage.Who.ME
-                ? List.of(PlanInForce.UNLIMITED, PlanInForce.FREE, PlanInForce.PRO, PlanInForce.PREMIUM)
-                : List.of(PlanInForce.FREE, PlanInForce.PRO, PlanInForce.PREMIUM);
+                ? List.of(PlanInForce.UNLIMITED, PlanInForce.FREE, PlanInForce.PRO)
+                : List.of(PlanInForce.FREE, PlanInForce.PRO);
     }
 
     /** Il valore spuntato nel foglio: la prova non è una scelta, e chi è in prova parte dal suo Gratuito. */

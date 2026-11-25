@@ -66,6 +66,20 @@ public class CatalogLink {
     }
 
     /**
+     * L'id dell'esercizio che questo nome indica senza dubbi - uno dei suoi due nomi o un sinonimo, nelle due lingue - o
+     * vuoto: il blocco di una scheda che nomina un movimento (V251). Un esercizio ritirato ha lasciato i suoi nomi a chi
+     * ne ha preso il posto ({@link ExerciseCatalog#named}): un blocco che lo nominava, risalvato, passa a quello.
+     */
+    public java.util.Optional<String> idNamed(String name) {
+        return catalog.named(name).map(app.myono.dto.CatalogExercise::id);
+    }
+
+    /** Il nome inglese dell'esercizio con questo id, o null: come il coach legge il movimento di un blocco (V251). */
+    public String englishName(String catalogId) {
+        return catalog.nameOf(catalogId, "en");
+    }
+
+    /**
      * I nomi degli esercizi dell'atleta che il catalogo non ha, per il menu a tendina dopo quelli del catalogo (09/10,
      * Luca: «se scrivo Pip anche se nel catalogo standard non c'è nessun esercizio deve comparire il nome pescato dal
      * catalogo custom dello user»): dalle sue schede e dai suoi allenamenti, anche quelli mai tenuti in una scheda. Suoi

@@ -198,7 +198,8 @@
 
             <ul class="programme-days">
                 <li th:each="day : ${week.days()}" class="programme-day"
-                    th:classappend="'programme-' + ${day.kind().intensityClass()}">
+                    th:classappend="'programme-' + ${day.kind().intensityClass()}"
+                    th:with="named=${catalogueDays?.get(day.day())}">
                     <span class="programme-weekday"
                           th:text="${day.label(#locale)}">Mon 14</span>
                     <span class="programme-what"
@@ -210,6 +211,12 @@
                       stessa giornata si legge in italiano e in inglese senza che il generatore sappia
                       in che lingua sta parlando.
                     */-->
+                    <!--/* La corsa sotto fatica e il circuito di un blocco di Hyrox sono allenamenti del catalogo (25/11,
+                         CatalogCards.ofTheBlock, dalle sedute del calendario): la riga dice il nome che l'atleta trova sul calendario, con la sua scheda,
+                         e i suoi minuti e chilometri con il volume del piano, al posto dei numeri e delle stazioni dello
+                         scheletro - due descrizioni della stessa seduta si contraddirebbero. named e' nullo per ogni altra giornata e per ogni altra gara. */-->
+                    <span class="programme-detail" th:if="${named != null}" th:text="${named}">Corsa e slitte · 50' · 4,2 km</span>
+                    <th:block th:if="${named == null}">
                     <span class="programme-detail" th:if="${day.hasIntervals()}"
                           th:text="#{programme.detail.reps(${day.reps()}, ${day.repMetres()}, ${day.pace()}, ${day.recoverySec()})}">
                         6&#215;1000 m @ 4:15 · rec 90&#8243;
@@ -229,6 +236,7 @@
                             th:with="key=${'programme.station.' + station.messageSuffix()}"
                             th:text="${#messages.msg(key)}">Sled push</li>
                     </ul>
+                    </th:block>
                 </li>
             </ul>
 

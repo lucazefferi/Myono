@@ -76,6 +76,7 @@ public final class BlockFields {
 
     /**
      * Dove un blocco è stato rifiutato: il numero del blocco e della sessione, da uno, e quello che c'era scritto (19/10).
+     * La sessione zero è il blocco stesso, non una sua serie: l'esercizio che nomina (V251).
      * Luca, con «Il recupero si scrive in secondi (90)» sopra a quattro recuperi che dicevano 90: la frase non diceva quale
      * campo, e il campo sbagliato poteva essere in un altro blocco. Si scrive sotto la frase, con le parole dell'atleta.
      */

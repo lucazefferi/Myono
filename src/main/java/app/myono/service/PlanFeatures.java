@@ -25,7 +25,8 @@ import app.myono.model.PlanInForce;
  *   <li>{@link Feature#ADAPTIVE_WEEK}: la settimana che si riadatta da sola - la carta del mattino con condizione, sonno e
  *       Salute, le proposte per un dolore o per i DOMS, le corse saltate riprese sui lenti - da Pro;</li>
  *   <li>{@link Feature#COACH_REARRANGES}: riorganizzare la settimana parlando con il coach, da Pro;</li>
- *   <li>{@link Feature#RACE_PLANS}: i piani verso una gara, con avvicinamento e scarico, solo Premium;</li>
+ *   <li>{@link Feature#RACE_PLANS}: i piani verso una gara, con avvicinamento e scarico, da Pro (fino al 24/11 solo
+ *       Premium, che non c'è più: DECISIONI 2026-11-24 (6));</li>
  *   <li>{@link Feature#DIET_PLAN}: il piano alimentare caricato e il suo monitor, da Pro; l'alimentazione a parole resta a
  *       tutti;</li>
  *   <li>{@link Feature#VOICE_CHAT}: la chat vocale con il coach in chat (25/11, in prova: chi la vede lo decide
@@ -34,7 +35,7 @@ import app.myono.model.PlanInForce;
  * «Riorganizza la settimana» a mano, analisi, referti e integrazione non sono qui perché sono di tutti: una funzione che
  * nessun piano chiude non ha bisogno di una voce.
  *
- * <p><b>Il piano è quello in vigore</b> ({@link AthletePlans}), mai {@code users.plan}: la prova vale come il Premium, e
+ * <p><b>Il piano è quello in vigore</b> ({@link AthletePlans}), mai {@code users.plan}: la prova vale come il Pro, e
  * l'admin «Senza limiti» ha tutto. Un account che non c'è è il Gratuito, il lato chiuso.
  *
  * <p>Dipende solo da {@link AthletePlans}, che non porta al modello: la chiamano anche le classi sotto gli strumenti del
@@ -52,17 +53,16 @@ public final class PlanFeatures {
 
     /** Il piano più basso che ha una funzione: in ordine, così «da Pro in su» è un confronto. */
     public enum Tier {
-        FREE, PRO, PREMIUM;
+        FREE, PRO;
 
-        /** Il gradino di un piano in vigore: la prova come il Premium, «Senza limiti» sopra a tutto. */
+        /** Il gradino di un piano in vigore: la prova come il Pro, «Senza limiti» sopra a tutto. */
         static int of(PlanInForce plan) {
             if (plan == null) {
                 return FREE.ordinal();
             }
             return switch (plan) {
                 case FREE -> FREE.ordinal();
-                case PRO -> PRO.ordinal();
-                case PREMIUM, TRIAL -> PREMIUM.ordinal();
+                case PRO, TRIAL -> PRO.ordinal();
                 case UNLIMITED -> Integer.MAX_VALUE;
             };
         }
@@ -74,7 +74,7 @@ public final class PlanFeatures {
         DAY_MESSAGES(Tier.PRO),
         ADAPTIVE_WEEK(Tier.PRO),
         COACH_REARRANGES(Tier.PRO),
-        RACE_PLANS(Tier.PREMIUM),
+        RACE_PLANS(Tier.PRO),
         DIET_PLAN(Tier.PRO),
         VOICE_CHAT(Tier.PRO);
 

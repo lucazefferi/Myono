@@ -53,37 +53,37 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("«Utenti»: in attesa prima, poi chi guarda, l'altro admin, Premium, Pro; le aperture e i totali nella stessa query")
+    @DisplayName("«Utenti»: in attesa prima, poi chi guarda, l'altro admin, il Pro, il Gratuito; le aperture e i totali nella stessa query")
     void theUsersPage() {
         UUID viewer = athlete("guarda", "ACTIVE", "FREE");
         UUID otherAdmin = athlete("altro-admin", "ACTIVE", "FREE");
-        UUID premium = athlete("premium", "ACTIVE", "PREMIUM");
+        UUID pro = athlete("pro", "ACTIVE", "PRO");
         UUID free = athlete("gratuito", "ACTIVE", "FREE");
         UUID pending = athlete("attesa", "PENDING", "FREE");
         String adminEmail = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, otherAdmin);
-        usage.countAnOpening(premium, DAY, SEEN);
-        usage.countAnOpening(premium, DAY, SEEN);
-        usage.countAnOpening(premium, DAY.minusDays(3), SEEN);
-        usage.countAnOpening(premium, DAY.minusMonths(1), SEEN);
+        usage.countAnOpening(pro, DAY, SEEN);
+        usage.countAnOpening(pro, DAY, SEEN);
+        usage.countAnOpening(pro, DAY.minusDays(3), SEEN);
+        usage.countAnOpening(pro, DAY.minusMonths(1), SEEN);
 
         List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, List.of(), 100_000, 0);
         List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
         assertThat(order.indexOf(pending)).isLessThan(order.indexOf(viewer));
         assertThat(order.indexOf(viewer)).isLessThan(order.indexOf(otherAdmin));
-        assertThat(order.indexOf(otherAdmin)).isLessThan(order.indexOf(premium));
-        assertThat(order.indexOf(premium)).isLessThan(order.indexOf(free));
+        assertThat(order.indexOf(otherAdmin)).isLessThan(order.indexOf(pro));
+        assertThat(order.indexOf(pro)).isLessThan(order.indexOf(free));
 
-        AdminUsersRepository.Row row = rows.get(order.indexOf(premium));
+        AdminUsersRepository.Row row = rows.get(order.indexOf(pro));
         assertThat(row.todayOpens()).isEqualTo(2);
-        // Le aperture del mese dal primo giorno del mese di ogni atleta, diverso per ognuno: il Premium dal 5, il Gratuito
+        // Le aperture del mese dal primo giorno del mese di ogni atleta, diverso per ognuno: il Pro dal 5, il Gratuito
         // dal 9, e chi non ha aperto non c'è.
-        assertThat(users.monthOpens(List.of(premium, free), List.of(DAY.minusDays(5), DAY.minusDays(1))))
-                .containsExactly(Map.entry(premium, 3L));
-        assertThat(users.monthOpens(List.of(premium), List.of(DAY.minusDays(2)))).containsEntry(premium, 2L);
+        assertThat(users.monthOpens(List.of(pro, free), List.of(DAY.minusDays(5), DAY.minusDays(1))))
+                .containsExactly(Map.entry(pro, 3L));
+        assertThat(users.monthOpens(List.of(pro), List.of(DAY.minusDays(2)))).containsEntry(pro, 2L);
         assertThat(row.lastSeenAt()).as("l'ultima apertura scrive l'ora dell'ultimo accesso (V247)").isEqualTo(SEEN);
         assertThat(rows.get(order.indexOf(free)).lastSeenAt()).isNull();
         assertThat(row.email()).isEqualTo(jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class,
-                premium));
+                pro));
         Long pendingAll = jdbc.queryForObject("SELECT count(*) FROM users WHERE account_status = 'PENDING'", Long.class);
         Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
         assertThat(row.pending()).isEqualTo(pendingAll);
@@ -223,7 +223,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?", Timestamp.class, onTrial)
                 .toInstant()).as("una prova già finita non si sposta").isEqualTo(FUTURE);
 
-        users.setPlan(owed, "PREMIUM", true, FUTURE);
+        users.setPlan(owed, "PRO", true, FUTURE);
         assertThat(users.lockForChange(owed).adminLivesPlan()).as("il proprio piano si vive").isTrue();
         users.setPlan(owed, "FREE", false, FUTURE);
         assertThat(users.lockForChange(owed).adminLivesPlan()).as("e un cambio d'altri non lo toglie").isTrue();

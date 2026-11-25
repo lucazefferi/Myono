@@ -61,7 +61,8 @@ import app.myono.util.RateLimiter;
  * <p><b>E dal 22/11 i tetti del piano</b> (lotto 4 di DA-FARE §97, DECISIONI 2026-11-21 (8)): ogni numero per atleta
  * qui sopra è quello del piano in vigore ({@link PlanCaps}, chiesto ad {@link AthletePlans}), e sopra le corsie c'è il
  * mese del piano ({@link MonthlySpend}): un tetto di spesa in euro diviso per settimane e per giorni, e per il Gratuito
- * 5 domande a settimana e 3 foto al mese. Il fusibile di tutta l'applicazione resta in token (decisione di Luca, 2026-11-22
+ * 5 domande e 3 foto a settimana (le foto al mese fino al 24/11), e per il Pro le foto del giorno, che dal 24/11 non sono un
+ * secchio. Il fusibile di tutta l'applicazione resta in token (decisione di Luca, 2026-11-22
  * (6)).
  *
  * <p>The chat used to be the only caller, so the daily cap was counted from stored chat messages —
@@ -229,8 +230,8 @@ public class AiBudgetGuard {
      * sent photographs cost several times somebody who only asked questions, with both of them
      * inside the same limit and neither of them visibly doing anything unusual.
      *
-     * <p>Its own ceiling, {@code app.ai.<piano>.daily-photo-cap} (the Gratuito: {@code monthly-photo-cap}), deliberately
-     * small. Everything else still applies: the per-minute limiter, because sending a photograph <em>is</em> somebody pressing a
+     * <p>Its own ceiling, {@code app.ai.pro.daily-photo-cap} (the Gratuito: {@code app.ai.free.weekly-photo-cap}); since
+     * 24/11 not a bucket but a count of the plan's day or week ({@link MonthlySpend}), fifteen a day on Pro. Everything else still applies: the per-minute limiter, because sending a photograph <em>is</em> somebody pressing a
      * button, unlike a page filling five panels; the platform ceiling; and a row in the ledger.
      */
     public static final String PHOTO_PREFIX = "photo:";
@@ -297,9 +298,24 @@ public class AiBudgetGuard {
      */
     public static final String CHECK_PREFIX = "check:";
 
+    /**
+     * La riga di una foto che il modello non ha letto (24/11, DA-FARE §107 punto 5): Luca, 23/11, sul tester che aveva finito
+     * le foto con letture fallite - <i>«Le foto non lette non devono contare come conteggio»</i>. Nasce {@link #PHOTO_PREFIX},
+     * e quando la superficie sa che non ha letto niente la sposta qui ({@link #photoUnread}): non conta più fra le foto del
+     * giorno o della settimana, e i suoi token restano dove sono, nella spesa in euro del piano, nel tetto in token
+     * dell'atleta e in quello della piattaforma. Si smette di contarla come foto, non come costo.
+     */
+    public static final String UNREAD_PREFIX = "unread:";
+
+    /**
+     * La corsia delle foto non ha un secchio (dal 24/11, DA-FARE §107 punto 6): le foto le conta il mese del piano, al giorno o
+     * alla settimana ({@link MonthlySpend}), e si usano anche tutte di fila.
+     */
+    private static final ToLongFunction<PlanCaps.Caps> NOT_A_BUCKET = caps -> 0;
+
     /** Every lane, each a prefix ending in a colon; a feature with a colon names one of these. */
     private static final java.util.List<String> LANES = java.util.List.of(UNCAPPED_PREFIX,
-            ADVICE_PREFIX, PHOTO_PREFIX, NOTES_PREFIX, SERVICE_PREFIX, CHECK_PREFIX);
+            ADVICE_PREFIX, PHOTO_PREFIX, UNREAD_PREFIX, NOTES_PREFIX, SERVICE_PREFIX, CHECK_PREFIX);
 
     // I TOKEN PRENOTATI PRIMA DELLA CHIAMATA (14/11). I token veri si scrivono a chiamata finita (recordSpend), e fino ad
     // allora la riga del registro non pesava niente: otto chiamate dello stesso atleta in volo (SLOTS_PER_ATHLETE) e venti
@@ -374,7 +390,8 @@ public class AiBudgetGuard {
      * chiamano il client senza strumenti ({@code CoachClient.withoutTools}), un completamento per riga.
      */
     static boolean toolTurn(String feature) {
-        return CHAT_FEATURE.equals(feature) || (PHOTO_PREFIX + CHAT_FEATURE).equals(feature);
+        return CHAT_FEATURE.equals(feature) || (PHOTO_PREFIX + CHAT_FEATURE).equals(feature)
+                || (UNREAD_PREFIX + CHAT_FEATURE).equals(feature);
     }
 
     /** La stima di un completamento solo della corsia. */
@@ -385,7 +402,7 @@ public class AiBudgetGuard {
         if (feature.startsWith(CHECK_PREFIX)) {
             return feature.endsWith(" rewrite") ? REWRITE_ESTIMATE : CHECK_ESTIMATE;
         }
-        if (feature.startsWith(PHOTO_PREFIX)) {
+        if (feature.startsWith(PHOTO_PREFIX) || feature.startsWith(UNREAD_PREFIX)) {
             return PHOTO_ESTIMATE;
         }
         if (feature.startsWith(ADVICE_PREFIX)) {
@@ -437,16 +454,18 @@ public class AiBudgetGuard {
         TOO_FAST(null),
         /** Daily allowance used up. */
         DAILY_CAP_REACHED(null),
-        /** The separate, smaller daily allowance for photographs is used up. */
-        PHOTO_CAP_REACHED(null),
         /** The process is already handling as many model calls as it will. */
         SYSTEM_BUSY(null),
         /** La spesa del giorno del piano: torna domani. */
         PLAN_DAY_REACHED("ai.plan.dayReached"),
         /** La spesa della settimana, o le domande della settimana del Gratuito: torna con la settimana dopo. */
         PLAN_WEEK_REACHED("ai.plan.weekReached"),
-        /** La spesa del mese, o le foto del mese del Gratuito: torna con il rinnovo. */
-        PLAN_MONTH_REACHED("ai.plan.monthReached");
+        /** La spesa del mese: torna con il rinnovo. */
+        PLAN_MONTH_REACHED("ai.plan.monthReached"),
+        /** Le foto del giorno del Pro, tutte usate (dal 24/11 non un secchio: DA-FARE §107): tornano domani. */
+        PHOTOS_DAY_REACHED("ai.plan.photosDayReached"),
+        /** Le foto della settimana del Gratuito: tornano con la settimana nuova. */
+        PHOTOS_WEEK_REACHED("ai.plan.photosWeekReached");
 
         private final String planMessageKey;
 
@@ -459,8 +478,14 @@ public class AiBudgetGuard {
             return planMessageKey;
         }
 
-        /** Il motivo di un tetto del piano, da quando torna quello che si è fermato. */
+        /** Il motivo di un tetto del piano, da quando torna quello che si è fermato; le foto con la loro frase. */
         static Refusal of(MonthlySpend.Stop stop) {
+            if (stop == MonthlySpend.Stop.PHOTOS_DAY_REACHED) {
+                return PHOTOS_DAY_REACHED;
+            }
+            if (stop == MonthlySpend.Stop.PHOTOS_WEEK_REACHED) {
+                return PHOTOS_WEEK_REACHED;
+            }
             return switch (stop.period()) {
                 case DAY -> PLAN_DAY_REACHED;
                 case WEEK -> PLAN_WEEK_REACHED;
@@ -521,11 +546,11 @@ public class AiBudgetGuard {
     }
 
     /**
-     * Il percorso di ogni corsia che si prenota: il secchio della corsia, poi il mese del piano, poi i token dell'atleta,
-     * poi la piattaforma.
+     * Il percorso di ogni corsia che si prenota: il secchio della corsia (le foto no, dal 24/11: {@link #NOT_A_BUCKET}),
+     * poi il mese del piano, poi i token dell'atleta, poi la piattaforma.
      *
      * <p>Il mese del piano (22/11, lotto 4, {@link #planMonth}) sta prima del tetto in token: la spesa in euro del giorno,
-     * della settimana e del mese, e per il Gratuito le domande della settimana e le foto del mese. Un numero al giorno a
+     * della settimana e del mese, e per il Gratuito le domande e le foto della settimana, per il Pro le foto del giorno. Un numero al giorno a
      * zero non chiama il secchio ({@link PlanCaps}): il Gratuito non ha domande né foto al giorno, e un secchio da zero
      * sarebbe un secchio da uno.
      *
@@ -553,9 +578,9 @@ public class AiBudgetGuard {
         if (plan.plan() != PlanInForce.UNLIMITED) {
             long daily = perDay.applyAsLong(caps);
             if (daily > 0 && !roomIn(daily, moments, prefix)) {
-                if (prefix == null || PHOTO_PREFIX.equals(prefix)) {
-                    securityLog.info("AI {} bucket empty userId={}", prefix == null ? "question" : "photo", userId);
-                    limitTouched(userId, prefix == null ? UsedFeature.Limit.QUESTIONS : UsedFeature.Limit.PHOTOS);
+                if (prefix == null) {
+                    securityLog.info("AI question bucket empty userId={}", userId);
+                    limitTouched(userId, UsedFeature.Limit.QUESTIONS);
                 }
                 return laneFull(reason, full);
             }
@@ -570,7 +595,7 @@ public class AiBudgetGuard {
 
     /**
      * Il mese del piano, per una corsia (22/11, lotto 4): le domande della settimana del Gratuito per i messaggi in chat,
-     * le foto del mese per le foto, e per ogni corsia la spesa del giorno, della settimana e del mese. Un rifiuto passa da
+     * le foto del giorno o della settimana per le foto (dal 24/11), e per ogni corsia la spesa del giorno, della settimana e del mese. Un rifiuto passa da
      * {@link #laneFull} con il nome di quello che si è fermato ({@code spend_day_reached}, {@code questions_week_reached}…),
      * e il motivo dice quando torna ({@link Refusal#of}). Nessuna lettura per un piano senza niente da contare nel mese.
      *
@@ -580,7 +605,7 @@ public class AiBudgetGuard {
      * fermano solo alla spesa in euro del piano, e ai loro contatori.
      *
      * <p>Ogni rifiuto conta un limite toccato per la pagina «App» ({@link #limitTouched}), con il piano in vigore: le
-     * domande della settimana come domande, le foto del mese come foto, la spesa del giorno, della settimana o del mese
+     * domande della settimana come domande, le foto del giorno o della settimana come foto, la spesa del giorno, della settimana o del mese
      * come spesa.
      *
      * @param prefix      la corsia, o null per le domande
@@ -603,7 +628,7 @@ public class AiBudgetGuard {
         }
         limitTouched(userId, plan.plan(), switch (stop) {
             case QUESTIONS_WEEK_REACHED -> UsedFeature.Limit.QUESTIONS;
-            case PHOTOS_MONTH_REACHED -> UsedFeature.Limit.PHOTOS;
+            case PHOTOS_DAY_REACHED, PHOTOS_WEEK_REACHED -> UsedFeature.Limit.PHOTOS;
             case SPEND_DAY_REACHED, SPEND_WEEK_REACHED, SPEND_MONTH_REACHED -> UsedFeature.Limit.SPEND;
         });
         return laneFull(stop.name().toLowerCase(java.util.Locale.ROOT), Refusal.of(stop));
@@ -725,8 +750,8 @@ public class AiBudgetGuard {
      * restituito un po' alla volta. Chi lo vuota aspetta minuti, non l'indomani.
      *
      * <p>Dal 22/11 per piano ({@link PlanCaps}, regola 2 della 2026-11-21 (8), allargata dal punto 2 della 2026-11-22
-     * (6)): tre settimi della settimana del tetto in euro, circa 200.000 il Gratuito, 1.000.000 il Pro, 3.000.000 il
-     * Premium e la prova; così resta un freno contro un giorno esagerato e non cancella il riporto della settimana.
+     * (6)): tre settimi della settimana del tetto in euro, dal 24/11 circa 300.000 il Gratuito e 2.500.000 il Pro e la prova;
+     * così resta un freno contro un giorno esagerato e non cancella il riporto della settimana.
      *
      * @param caps    i tetti del piano dell'atleta ({@link PlanCaps#of}), con i suoi token al giorno
      * @param moments le chiamate dell'atleta delle ultime ventiquattro ore ({@link #momentsOf})
@@ -788,14 +813,11 @@ public class AiBudgetGuard {
      * @param plan      dove sta l'atleta nel mese del suo piano (22/11, lotto 4): cosa si è fermato, quando torna, e se la
      *                  settimana è oltre l'80%, per l'avviso e il blocco del lotto 5 ({@link #questionsLimit},
      *                  {@link #weekRenewsSoon}); null senza un mese da contare
-     * @param inForce   il piano in vigore: «Vedi i piani» non va al Premium (lotto 5)
-     * @param photosLeft se il secchio delle foto del giorno ha una foto (Pro e Premium; vero dove il piano non le conta al
-     *                  giorno): spento, il bottone delle foto si spegne (lotto 5)
+     * @param inForce   il piano in vigore: «Vedi i piani» non va al Pro, che non ha un piano sopra (lotto 5; dal 24/11)
      * @param tokensLeft se il tetto in token del giorno ha ancora posto: pieno, l'AI è ferma per qualche ora
      */
     public record Allowance(long left, long cap, long adviceLeft, long adviceCap,
-            boolean unlimited, MonthlySpend.Standing plan, PlanInForce inForce, boolean photosLeft,
-            boolean tokensLeft) {
+            boolean unlimited, MonthlySpend.Standing plan, PlanInForce inForce, boolean tokensLeft) {
 
         /**
          * Il limite del piano che ferma le domande in chat, con il giorno in cui tornano: le domande della settimana del
@@ -807,8 +829,8 @@ public class AiBudgetGuard {
         }
 
         /**
-         * Perché il bottone delle foto è spento, o null se non lo è (lotto 5): le foto del mese del Gratuito o la spesa,
-         * con il giorno; poi il tetto in token del giorno e il secchio delle foto del giorno, che tornano da soli.
+         * Perché il bottone delle foto è spento, o null se non lo è (lotto 5): le foto del giorno o della settimana, o la
+         * spesa, con il giorno; poi il tetto in token del giorno, che torna da solo.
          */
         public app.myono.dto.PlanLimit photosLimit() {
             if (unlimited) {
@@ -818,11 +840,8 @@ public class AiBudgetGuard {
             if (stopped != null) {
                 return stopped;
             }
-            if (!tokensLeft) {
-                return new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.AI_FOR_NOW, null, null, offersPlans());
-            }
-            return photosLeft ? null
-                    : new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.PHOTOS_FOR_NOW, null, null, offersPlans());
+            return tokensLeft ? null
+                    : new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.AI_FOR_NOW, null, null, offersPlans());
         }
 
         /** Il limite che ferma i commenti della home: la spesa del piano, con il giorno; null se non c'è (lotto 5). */
@@ -851,9 +870,12 @@ public class AiBudgetGuard {
                     : new app.myono.dto.PlanLimit(stop.name(), stop.period().name(), plan.backOn(stop), offersPlans());
         }
 
-        /** «Vedi i piani» sotto la frase: non al Premium, che non ha un piano sopra (regola 8 della 2026-11-21 (8)). */
+        /**
+         * «Vedi i piani» sotto la frase: non al Pro, che dal 24/11 non ha un piano sopra (regola 8 della 2026-11-21 (8), che
+         * lo diceva del Premium). La prova sì: è il Pro da abbonare.
+         */
         private boolean offersPlans() {
-            return inForce != PlanInForce.PREMIUM;
+            return inForce != PlanInForce.PRO;
         }
 
         /**
@@ -930,7 +952,7 @@ public class AiBudgetGuard {
         if (plan.plan() == PlanInForce.UNLIMITED) {
             return new Allowance(caps.questionsPerDay(), caps.questionsPerDay(),
                     caps.advicePerDay(), caps.advicePerDay(),
-                    true, null, plan.plan(), true, true);
+                    true, null, plan.plan(), true);
         }
         // I due secchi, dalla stessa lettura dei rifiuti (04/11): la barra dice quanto c'è adesso nel secchio, e un secchio
         // che si riempie risale da solo. Una lettura sola per i tre numeri: la barra e' su ogni pagina
@@ -947,16 +969,15 @@ public class AiBudgetGuard {
             // Al tetto in token le domande e i commenti sono finiti anche se i secchi no: la barra che dice
             // «ne restano 10» sopra a un rifiuto dice il falso. Senza la riga del rifiuto e senza contare un limite
             // toccato (athleteTokens): questa è una pagina che guarda, non una chiamata rifiutata (lotto 5).
-            return new Allowance(0, questionCap, 0, advice.capacity(), false, standing, plan.plan(), false, false);
+            return new Allowance(0, questionCap, 0, advice.capacity(), false, standing, plan.plan(), false);
         }
         Instant now = Instant.now();
-        boolean photosLeft = caps.photosPerDay() <= 0 || roomIn(caps.photosPerDay(), moments, PHOTO_PREFIX);
         long questionsLeft = weekly ? Math.max(0, caps.questionsPerWeek() - standing.questionsThisWeek())
                 : questions.left(questions.level(lane(moments, null), one -> 1, now));
         return new Allowance(
                 questionsStopped ? 0 : questionsLeft, questionCap,
                 adviceStopped ? 0 : advice.left(advice.level(lane(moments, ADVICE_PREFIX), one -> 1, now)),
-                advice.capacity(), false, standing, plan.plan(), photosLeft, true);
+                advice.capacity(), false, standing, plan.plan(), true);
     }
 
     /**
@@ -993,7 +1014,7 @@ public class AiBudgetGuard {
             refused("too_fast");
             return Refusal.TOO_FAST;
         }
-        return laneThenTokens(userId, PlanCaps.Caps::photosPerDay, PHOTO_PREFIX, "photo_cap", Refusal.PHOTO_CAP_REACHED);
+        return laneThenTokens(userId, NOT_A_BUCKET, PHOTO_PREFIX, null, null);
     }
 
     /**
@@ -1055,14 +1076,33 @@ public class AiBudgetGuard {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
             try {
-                Refusal refusal = laneThenTokens(userId, PlanCaps.Caps::photosPerDay, PHOTO_PREFIX, "photo_cap",
-                        Refusal.PHOTO_CAP_REACHED);
+                Refusal refusal = laneThenTokens(userId, NOT_A_BUCKET, PHOTO_PREFIX, null, null);
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
                 lock.unlock();
             }
         } catch (RuntimeException ledgerDown) {
             return ledgerUnavailable(userId, ledgerDown);
+        }
+    }
+
+    /**
+     * Una foto che il modello non ha letto: la sua riga passa da {@link #PHOTO_PREFIX} a {@link #UNREAD_PREFIX}, e la foto
+     * torna disponibile, nel conto del giorno e in quello della settimana (24/11, DA-FARE §107 punto 5). La spesa della chiamata
+     * resta. La chiama la superficie che ha prenotato la foto, quando la lettura non ha dato niente: il modello non ha
+     * risposto, o ha risposto che nella foto non c'era quello che si cercava. Un errore del registro non ferma niente: la foto
+     * resta contata, e la riga di registro lo dice.
+     *
+     * @param callId la riga della prenotazione ({@link Reservation#callId}); null non fa niente
+     */
+    public void photoUnread(UUID callId) {
+        if (callId == null) {
+            return;
+        }
+        try {
+            calls.markPhotoUnread(callId, PHOTO_PREFIX, UNREAD_PREFIX);
+        } catch (RuntimeException ledgerDown) {
+            log.warn("AI ledger: an unread photo stays counted: {}", ledgerDown.getClass().getSimpleName());
         }
     }
 
@@ -1452,7 +1492,7 @@ public class AiBudgetGuard {
      *
      * <p>The admins are {@code ADMIN_ACCOUNTS} ({@link app.myono.security.AdminAccounts}), and since 22/11 an admin is
      * unlimited only while it has not chosen to live a plan ({@code users.admin_lives_plan}, DECISIONI 2026-11-21 (8),
-     * regola 9): an admin on Gratuito, Pro or Premium has that plan's ceilings like anybody else, to try it. So the
+     * regola 9): an admin on Gratuito or Pro has that plan's ceilings like anybody else, to try it. So the
      * question goes to {@link AthletePlans}, not to the admin list. The admin's powers that are not ceilings - the chat's
      * context, the spend in the menu - stay with the list ({@code ChatTurnContexts}).
      *

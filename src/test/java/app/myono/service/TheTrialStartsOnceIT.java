@@ -159,14 +159,16 @@ class TheTrialStartsOnceIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("il piano è FREE, PRO o PREMIUM: PAID non c'è più")
-    void theThreePlans() {
+    @DisplayName("il piano è FREE o PRO: PAID non c'è più, e dal 24/11 nemmeno PREMIUM (V250)")
+    void theTwoPlans() {
         UUID id = ItUsers.insert(jdbc, "trial-plans");
-        for (String plan : new String[] {"FREE", "PRO", "PREMIUM"}) {
+        for (String plan : new String[] {"FREE", "PRO"}) {
             jdbc.update("UPDATE users SET plan = ? WHERE id = ?", plan, id);
         }
-        assertThatThrownBy(() -> jdbc.update("UPDATE users SET plan = 'PAID' WHERE id = ?", id))
-                .isInstanceOf(DataIntegrityViolationException.class);
+        for (String gone : new String[] {"PAID", "PREMIUM"}) {
+            assertThatThrownBy(() -> jdbc.update("UPDATE users SET plan = ? WHERE id = ?", gone, id)).as(gone)
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        }
     }
 
     private static int await(CountDownLatch go, java.util.function.IntSupplier work) {

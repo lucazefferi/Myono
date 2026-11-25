@@ -250,3 +250,8 @@ V246__the_admin_pages.sql 1753356719
 V247__the_last_seen_hour.sql -1644132321
 V248__the_last_seen_hour_without_the_automatic_calls.sql -1273947053
 V249__the_night_that_arrives_after_the_morning.sql -1554981034
+V250__no_more_premium.sql 235031680
+V251__a_block_names_a_catalogue_exercise.sql -1605041065
+V252__a_schedule_written_from_the_workout_catalogue.sql 2075985839
+V253__where_the_athlete_trains.sql 2006197643
+V254__the_running_inside_a_hyrox_session.sql 256062778

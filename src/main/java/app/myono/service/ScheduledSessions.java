@@ -173,7 +173,11 @@ public class ScheduledSessions {
             Optional<MarkedDates.Race> test = MarkedDates.testOn(marked, row.getPlannedOn(), row.getSport());
             SessionKind kind = test.isPresent() ? SessionKind.QUALITY : WeekRearranger.kindOf(row.getSessionKind(),
                     row.getSport(), row.getNote(), row.getDistanceKm(), null);
-            boolean hasACard = row.getPlanId() != null && byPlan.containsKey(row.getPlanId());
+            // Una scheda a blocchi non ha esercizi da cui leggere il carico: «nessun carico» sarebbe falso, e la seduta di
+            // Hyrox o di CrossFit presa dal catalogo (24/11) perderebbe il suo, con l'avviso del giorno dopo. Carica come
+            // la sua disciplina e il suo tipo, come prima di avere una scheda.
+            boolean hasACard = row.getPlanId() != null && byPlan.containsKey(row.getPlanId())
+                    && (row.getSport() == null || !row.getSport().usesBlocks());
             // Il nome letto di una seduta «Altro» (14/11), o null: senza, «Altro» carica come la corsa. Con una scheda
             // attaccata decide la scheda, come per ogni seduta, e la lettura del nome non si usa.
             SportLoad read = hasACard ? null : NamedSports.readFor(named, row.getSportName());

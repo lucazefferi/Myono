@@ -97,6 +97,14 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     private Short stations;
 
     /**
+     * I chilometri di corsa dentro una seduta di Hyrox presa dal catalogo (V254): {@code distanceKm} conta anche i metri
+     * delle stazioni, questi solo la corsa. Fatta la seduta, contano nei chilometri di corsa della settimana (Luca, 25/11:
+     * <i>«Allenamento hyrox se ci sono km di corsa deve contarli»</i>). Nulli per ogni altra seduta.
+     */
+    @Column(name = "run_km", precision = 5, scale = 1)
+    private BigDecimal runKm;
+
+    /**
      * Il blocco di preparazione da cui questa seduta è stata scritta, quando viene da uno.
      *
      * <p>Nulla per la maggioranza: una seduta scritta a mano o accettata dalla proposta del coach non
@@ -314,10 +322,21 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     /**
      * La seduta si esegue con questa scheda (06/11): la seduta del test di forza di un piano, che nasce senza scheda dal
-     * generatore, prende quella del test ({@code StrengthTestCard}). Solo su una riga nuova, prima di salvarla.
+     * generatore, prende quella del test ({@code StrengthTestCard}); e dal 24/11 la seduta di Hyrox o di CrossFit presa dal
+     * catalogo degli allenamenti prende la sua ({@code CatalogCards}). Solo su una riga nuova, prima di salvarla.
      */
     public void openWith(UUID cardId) {
         this.planId = cardId;
+    }
+
+    /** I chilometri di corsa dentro la seduta, vedi {@link #getRunKm}. Solo su una riga nuova, prima di salvarla. */
+    public void runInside(BigDecimal km) {
+        this.runKm = km;
+    }
+
+    /** I chilometri di corsa dentro una seduta di Hyrox presa dal catalogo, o null. */
+    public BigDecimal getRunKm() {
+        return runKm;
     }
 
     /** Segna da quale blocco viene. Solo alla scrittura: una seduta non cambia origine. */

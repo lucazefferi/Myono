@@ -102,8 +102,30 @@ e per i nomi italiani.
 - ~~**Niente foto** (Luca). Il catalogo tiene le istruzioni scritte, tradotte. Se un giorno si vorranno le foto,
   sono nello stesso commit della sorgente, con la stessa licenza.~~ **Dal 26/10 le foto ci sono** (Luca, 25/10: *«Vorrei
   mettere anche le img?»*): le due della sorgente, partenza e arrivo, per i 169 esercizi di free-exercise-db, scaricate da
-  `tools/exercise-photos.py` in `static/img/esercizi/`; i nostri restano senza. Si vedono come miniatura nella scheda,
+  `tools/exercise-photos.py` in `static/img/esercizi/`; ~~i nostri restano senza~~. Si vedono come miniatura nella scheda,
   nella seduta e in «Sostituisci», e toccate si aprono grandi (`docs/DECISIONI.md` 2026-10-26 (1)).
+- **Dal 24/11 sedici dei nostri hanno l'illustrazione di [RepDB](https://github.com/RepDB/exercise-dataset)** (*«Trova
+  un GitHub per CrossFit con immagini degli esercizi e caricalo sull'app»*): nove del CrossFit (wall ball, burpee,
+  double under, thruster con bilanciere, muscle-up alla sbarra, pistol squat, piegamenti a V, strappo con manubrio,
+  SkiErg) e sette degli altri (nordic curl, bulgarian split squat, affondo laterale, bird dog, side plank, Copenhagen
+  plank, dead hang), ognuno guardato a vista contro il suo disegno. Nel catalogo il campo `illustration` (l'id di RepDB e
+  le pose, una o due); lo stesso strumento le scarica al commit fissato `f12da458`. **La licenza** (RepDB Free Tier
+  v1.0): gratis nelle app, anche a pagamento, con il collegamento visibile «Exercise data by RepDB (repdb.co)», che sta
+  nel piè di pagina; niente ridistribuzione come raccolta (il repository resta privato) e niente modelli generativi.
+  ~~Restano col manubrio, di proposito, quelli che RepDB disegna diversi (toes to bar, hollow hold, swing americano, stacco
+  sumo con tirata alta, girata e spinta con manubrio) e quelli che non ha~~ (`docs/DECISIONI.md` 2026-11-24).
+- **Dal 24/11, nello stesso giorno, uno stile solo e un'immagine per ogni esercizio** (*«Sostituisci tutte le immagini
+  realistiche per avere un solo stile»*, *«Ogni esercizio deve avere un immagine correlata SEMPRE»*): 188 dei 204 hanno
+  il disegno di RepDB - i 134 di free-exercise-db con l'equivalente esatto, le 19 varianti vicine, i 16 nostri di prima e
+  gli altri 19 nostri con il disegno più vicino - in `static/img/esercizi/disegni/`; i 16 di free-exercise-db senza
+  equivalente tengono la foto. L'abbinamento è stato guardato a vista, coppia per coppia. **Un esercizio nuovo nasce con
+  la sua immagine**: `EveryCatalogPhotoIsThereTest` è rossa altrimenti (`docs/DECISIONI.md` 2026-11-24 (2)).
+- **Dal 24/11, ancora lo stesso giorno, 78 esercizi interi di RepDB** (*«Aggiungi gli 80 di CrossFit»*): kettlebell,
+  anelli, L-sit, muscle snatch, battle rope e alcuni a corpo libero che il catalogo non aveva, con `source` `repdb` e l'id di
+  RepDB: 282 in tutto. Da RepDB il nome inglese, il livello, i muscoli, i lati e il disegno; nostri i nomi italiani, la
+  classificazione e le istruzioni, che rivede Davide. **Non servono ancora nessuna disciplina** (`serves` vuoto): con quelle
+  proposte il costruttore cambiava il primo esercizio in 1.042 spazi su 6.921, alcuni in peggio; le decide Davide, dal
+  foglio con la proposta (`docs/DECISIONI.md` 2026-11-24 (3)).
 
 ## 4. I dati: un file, una tabella, e il catalogo in memoria
 
@@ -120,13 +142,13 @@ L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
 
 | Campo | Cosa | Lotto |
 |---|---|---|
-| `id` | l'id della sorgente (`Barbell_Squat`), o `own_…` per i nostri (con gli id di prima fino al 12/11: rimasti nel file, ritirati, DECISIONI 2026-11-12 (2), fino al 14/11, quando V228 li ha tolti); `[A-Za-z0-9_-]{1,80}` | 1 |
-| `source` | `free-exercise-db` o `own` (sui 35 ritirati, fino al 14/11, il nome di prima) | 1 |
+| `id` | l'id della sorgente (`Barbell_Squat`; dal 24/11 anche di RepDB, `kettlebell-swing-clean`), o `own_…` per i nostri (con gli id di prima fino al 12/11: rimasti nel file, ritirati, DECISIONI 2026-11-12 (2), fino al 14/11, quando V228 li ha tolti); `[A-Za-z0-9_-]{1,80}` | 1 |
+| `source` | `free-exercise-db`, `own` o, dal 24/11, `repdb` (sui 35 ritirati, fino al 14/11, il nome di prima) | 1 |
 | `nameIt`, `nameEn` | il nome nelle due lingue, tutti e due obbligatori, al più 120 caratteri | 1 |
 | `aliases` | **i sinonimi univoci**, nelle due lingue: collegano un nome scritto a mano a questo esercizio («panca piana», «bench press flat»). Unici in tutto il catalogo | 1 |
 | `searchWords` | **le parole di ricerca**: suggeriscono soltanto, non collegano mai («panca», «curl», «rematore» stanno su più esercizi) | 1 |
 | `pattern` | lo schema di movimento (§5.3) | 1 |
-| `equipment`, `level` | dalla sorgente | 1 |
+| `equipment`, `level` | dalla sorgente; dal 25/11 gli attrezzi che free-exercise-db chiamava tutti `OTHER` hanno il loro (`RINGS` 9, `SLED` 5, `ROPE` 5 - la fune, la corda per saltare, le battle rope -, `SANDBAG` 3, e la trazione con l'elastico in `BANDS`), perché il filtro «Attrezzo» li cerca per nome; in `OTHER` restano i 10 senza un attrezzo suo (trap bar, ruota, sbarra, box, TRX). `TheCatalogFiltersTest` rifiuta un `OTHER` che nel nome dice il suo attrezzo | 1 |
 | `retired` | tolto: non si propone più, non si cancella mai | 1 |
 | `role`, `technique`, `unilateral`, `load`, `minPlace`, `serves` | ruolo nella seduta, tecnica 1-3, un lato, cosa carica (`ExerciseLoad`), il luogo più povero dove si fa (corretto a mano: le trazioni vogliono una sbarra), le discipline che serve (§5.9) | 2 |
 | `cueIt`, `cueEn` | come si esegue, una o due frasi, testo semplice | 2 |
@@ -173,7 +195,8 @@ un nome libero può contenere cose personali («panca, spalla dx operata»).
 
 `ExerciseCatalog`: le righe del JSON, una volta all'avvio, in mappe immutabili per id e per nome o sinonimo, e un elenco
 delle chiavi di ricerca (gli schemi si filtrano scorrendo le righe: sono 169; il 05/10 lo scan del ramo ha trovato
-scritto «per schema e per parola», che non c'erano). Circa 170 righe, meno di un megabyte. **Non è una cache** nel senso di `CacheConfig` (un risultato
+scritto «per schema e per parola», che non c'erano). Circa 170 righe, meno di un megabyte (282 dal 24/11, ancora sotto il
+megabyte). **Non è una cache** nel senso di `CacheConfig` (un risultato
 ricalcolabile con un tetto e una scadenza): sono dati di riferimento fissi, che cambiano solo con un rilascio, cioè
 con un riavvio. Lo dice il javadoc. Nessuna query per proporre una scheda, nessuna per un sinonimo o una ricerca.
 
@@ -610,6 +633,22 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 > «collegato a» *«togli tutto»*. Il collegamento lo decide il nome (§7.3); `V140` ha sciolto i collegamenti fatti a mano,
 > con le sedute che «Collega» aveva portato con sé. Un nome che il catalogo non riconosce è un esercizio a sé, e
 > «Panca personal» resta «Panca personal». DECISIONI 2026-10-05 (13).
+
+
+### 7.5 Il catalogo con i filtri (25/11)
+
+Un foglio, quattro posti (`docs/DECISIONI.md` 2026-11-25 (5)): il «+» della scheda e della seduta (più scelte, che partono con il
+modulo come `catalogId`, o il nome scritto come `name`), i cursori accanto a un nome (una scelta, scritta nel campo come una
+del menu a tendina), il «+» della creazione guidata (le carte le fa il browser) e «Sostituisci» (sotto ai simili, i soli
+contati allo stesso modo: `GymCandidates.countedAlike`).
+- **Le voci**: Zona dai muscoli principali (`Muscle.zone`), Attrezzo (`Equipment.tool`: l'EZ col bilanciere, «nessuno» col
+  corpo libero), Tipo dallo schema (`Pattern.kind`). Solo le voci che il catalogo ha, nell'ordine degli enum.
+- **Le righe**: `CatalogSheet`, scritte dal server all'apertura (`GET /esercizi/scegli?modo=tanti|uno`), con le voci nei
+  `data-*` e le chiavi di ricerca normalizzate da `ExerciseCatalog.normalize`; i più usati dall'atleta nell'ultimo anno in
+  cima (`RecentTrainingRepository.mostUsed`).
+- **Lo script**: `static/js/catalogo.js`, le regole pure provate in `mobile/tests/catalogo.test.mjs`. Chi apre il foglio
+  porta `data-catalog-open`; la scelta va a `form[data-catalog-adds]`, al campo di `data-catalog-for`, o alle carte
+  (`data-catalog-cards`).
 
 ## 8. «Sostituisci»
 

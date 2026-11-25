@@ -243,7 +243,7 @@ public class TrainingPlanController {
                     // lo stesso foglio arriva da similar(), dentro #trend-slot.
                     if (sostituisci != null) {
                         plans.swapsFor(userId, planId, sostituisci).ifPresent(swap -> model.addAttribute("swap",
-                                new SwapSheet(planId, sostituisci, swap, language(), true)));
+                                swapSheet(userId, planId, sostituisci, swap, true)));
                     }
                     typedBack(plan, model);
                     builderReads(userId, plan, model);
@@ -789,6 +789,10 @@ public class TrainingPlanController {
                 row.setKind(block.kind().name());
                 row.setMeasure(block.mode().name());
                 row.setStation(block.station() == null ? null : block.station().name());
+                // L'esercizio che il blocco nomina (V251) torna nel suo campo col nome del catalogo, nella lingua della
+                // pagina: salvare senza toccare niente lo riconosce e non cambia niente.
+                row.setExercise(templates.exerciseName(block.catalogId(),
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale()));
                 row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
                 for (app.myono.dto.PlanBlockView.SetView set : block.sets()) {
                     app.myono.dto.PlanBlocksForm.SetRow typedSet = new app.myono.dto.PlanBlocksForm.SetRow();
@@ -1150,12 +1154,24 @@ public class TrainingPlanController {
      *
      * <p>Nessun campo da portarsi dietro: con lo script i campi delle carte si salvano da soli, e la richiesta di
      * questo comando parte in fila dopo di loro (hx-sync), quindi la scheda che torna li ha gia'.
+     *
+     * <p><b>Dal 25/11 il «+» apre il catalogo con i filtri</b> (Luca: «5 ok»): tornano gli esercizi scelti
+     * ({@code catalogId}, anche piu' d'uno) o il nome scritto nella ricerca ({@code name}), e si aggiungono quelli
+     * ({@link TrainingPlanService#addFromCatalog}); la pagina va alla prima carta nuova. Senza script il modulo parte
+     * vuoto, e nasce «Nuovo esercizio».
      */
     @PostMapping("/plans/{planId}/exercises")
     public String addExercise(@PathVariable UUID planId,
+            @RequestParam(name = "catalogId", required = false) List<String> catalogIds,
+            @RequestParam(name = "name", required = false) String name,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
-        UUID added = plans.addExercise(currentUser.get().id(), planId).orElse(null);
+        UUID userId = currentUser.get().id();
+        // Dal catalogo con i filtri (25/11): gli esercizi scelti, o il nome scritto; senza nessuno dei due, il «+» di sempre.
+        // Gli id del catalogo non hanno virgole: la lista che Spring spezza sulla virgola con un valore solo non li tocca.
+        boolean chosen = (catalogIds != null && !catalogIds.isEmpty()) || (name != null && !name.isBlank());
+        UUID added = (chosen ? plans.addFromCatalog(userId, planId, catalogIds, name, language())
+                : plans.addExercise(userId, planId)).orElse(null);
         if (added == null) {
             // A full schedule (scan S-109): nothing was added, and "saved" would say otherwise.
             if (htmx == null) {
@@ -1175,7 +1191,30 @@ public class TrainingPlanController {
      * @param pageOpen vero quando arriva con la pagina ({@code ?sostituisci=}): aperto, e la X è un collegamento
      */
     public record SwapSheet(UUID planId, UUID exerciseId, TrainingPlanService.Swap swap, String language,
+            boolean pageOpen, app.myono.service.CatalogSheet.Sheet all) {
+
+        /** Senza «O cerca fra tutti»: i simili e basta. */
+        public SwapSheet(UUID planId, UUID exerciseId, TrainingPlanService.Swap swap, String language, boolean pageOpen) {
+            this(planId, exerciseId, swap, language, pageOpen, null);
+        }
+    }
+
+    /**
+     * Il catalogo con i filtri sotto ai simili di «Sostituisci» (25/11, il mock D). Con un setter e opzionale: le prove
+     * che costruiscono il controller a mano hanno il foglio con i simili soltanto, com'era.
+     */
+    private app.myono.service.CatalogSheet catalogSheets;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setCatalogSheets(app.myono.service.CatalogSheet catalogSheets) {
+        this.catalogSheets = catalogSheets;
+    }
+
+    private SwapSheet swapSheet(UUID userId, UUID planId, UUID exerciseId, TrainingPlanService.Swap swap,
             boolean pageOpen) {
+        app.myono.service.CatalogSheet.Sheet all = catalogSheets == null ? null
+                : catalogSheets.toReplace(userId, swap.catalogId(), swap.options());
+        return new SwapSheet(planId, exerciseId, swap, language(), pageOpen, all);
     }
 
     /** «it» o «en», la lingua della pagina: i nomi del catalogo si scrivono in quella. */
@@ -1192,9 +1231,10 @@ public class TrainingPlanController {
      */
     @GetMapping("/plans/{planId}/exercises/{exerciseId}/similar")
     public String similar(@PathVariable UUID planId, @PathVariable UUID exerciseId, Model model) {
-        return plans.swapsFor(currentUser.get().id(), planId, exerciseId)
+        UUID userId = currentUser.get().id();
+        return plans.swapsFor(userId, planId, exerciseId)
                 .map(swap -> {
-                    model.addAttribute("swap", new SwapSheet(planId, exerciseId, swap, language(), false));
+                    model.addAttribute("swap", swapSheet(userId, planId, exerciseId, swap, false));
                     return "fragments/replace-exercise :: sheet";
                 })
                 .orElse("fragments/load-trend :: nothing");
@@ -1202,7 +1242,8 @@ public class TrainingPlanController {
 
     /**
      * Sostituisce l'esercizio con quello scelto nel foglio, e torna alla scheda. L'id lo controlla il servizio contro
-     * i simili che il foglio ha proposto; un id che non lo è non scrive niente, e la pagina lo dice.
+     * i simili o, dal 25/11, gli esercizi contati allo stesso modo («O cerca fra tutti»); un id che non lo è non scrive
+     * niente, e la pagina lo dice.
      */
     @PostMapping("/plans/{planId}/exercises/{exerciseId}/replace")
     public String replace(@PathVariable UUID planId, @PathVariable UUID exerciseId,

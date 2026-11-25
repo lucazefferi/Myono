@@ -354,7 +354,7 @@ class TheMorningCheckTest {
     }
 
     @Test
-    @DisplayName("Pro, Premium, prova e Senza limiti: la carta del mattino come sempre")
+    @DisplayName("Pro, prova e Senza limiti: la carta del mattino come sempre")
     void thePaidPlansHaveTheMorningCard() {
         for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
             morning.setPlanFeatures(TestPlans.on(plan));

@@ -33,8 +33,8 @@ import app.myono.dto.CatalogExercise;
  * ne tiene solo gli id e i nomi ({@link ExerciseCatalogLoader}), per le chiavi esterne delle schede.
  *
  * <p><b>Non è una cache</b> nel senso di {@code CacheConfig} (un risultato ricalcolabile, con un tetto e una scadenza):
- * sono circa 170 righe fisse, meno di un megabyte, che cambiano solo con un rilascio, cioè con un riavvio. Nessuna query
- * per cercare, collegare o proporre.
+ * sono poche centinaia di righe fisse (282 dal 24/11), meno di un megabyte, che cambiano solo con un rilascio, cioè con
+ * un riavvio. Nessuna query per cercare, collegare o proporre.
  *
  * <p><b>Il file si controlla qui</b>, e se è sbagliato l'applicazione non parte, come con una migrazione sbagliata: per
  * questo {@code TheExerciseCatalogTest} lo legge prima di ogni push.
@@ -47,6 +47,14 @@ public final class ExerciseCatalog {
 
     /** La forma di un id: è una chiave del database e un valore che arriva dai moduli. */
     public static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,80}");
+
+    /**
+     * La forma di un id di RepDB, la sorgente delle illustrazioni: lo strumento ne fa un indirizzo. Parole di lettere minuscole
+     * e cifre unite da un trattino, senza trattini in testa, in coda o doppi. Scritta senza un gruppo ripetuto dentro una
+     * ripetizione ({@code [a-z0-9]+(?:-[a-z0-9]+)*}, la forma di prima): SpotBugs la rifiutava come espressione che si può
+     * far girare a lungo (REDOS), e la lunghezza ha un tetto.
+     */
+    static final Pattern REPDB_ID = Pattern.compile("(?!-)(?!.*--)[a-z0-9-]{1,80}(?<!-)");
 
     /** La lunghezza delle colonne dei nomi ({@code V138}). */
     static final int NAME_LENGTH = 120;
@@ -167,6 +175,13 @@ public final class ExerciseCatalog {
                 throw new IllegalStateException("catalogo: istruzioni troppo lunghe in " + id);
             }
         }
+        // Il disegno (24/11): un id di RepDB e una o due pose. Sta anche sugli esercizi di free-exercise-db, e vince sulla
+        // loro foto (CatalogExercise.picture).
+        CatalogExercise.Illustration drawing = exercise.illustration();
+        if (drawing != null && (drawing.repdb() == null || !REPDB_ID.matcher(drawing.repdb()).matches()
+                || drawing.poses() < 1 || drawing.poses() > 2)) {
+            throw new IllegalStateException("catalogo: illustrazione sbagliata in " + id);
+        }
     }
 
     private static String text(String value, String id) {
@@ -203,6 +218,16 @@ public final class ExerciseCatalog {
     /** L'esercizio con questo id, anche ritirato: una scheda vecchia lo cita ancora. */
     public Optional<CatalogExercise> find(String id) {
         return id == null ? Optional.empty() : Optional.ofNullable(byId.get(id));
+    }
+
+    /**
+     * Il nome dell'esercizio con questo id nella lingua di chi legge, o null se l'id è nullo o non c'è: il titolo di un
+     * blocco che nomina un movimento (V251). Null e non un {@code Optional}, perché lo chiede una pagina, e il vuoto lì
+     * è il nome di prima - il tipo del blocco.
+     */
+    public String nameOf(String id, String language) {
+        CatalogExercise exercise = id == null ? null : byId.get(id);
+        return exercise == null ? null : exercise.name(language);
     }
 
     /**

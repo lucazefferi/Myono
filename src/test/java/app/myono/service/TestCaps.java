@@ -20,7 +20,7 @@ final class TestCaps {
     /** Gli stessi tetti al giorno per ogni piano, senza il mese: l'admin «Senza limiti» con i token per quattro. */
     static PlanCaps same(long questions, long advice, long photos, long tokens) {
         PlanCaps.Caps caps = daily(questions, advice, photos, tokens);
-        return new PlanCaps(caps, caps, caps, caps,
+        return new PlanCaps(caps, caps, caps,
                 daily(questions, advice, photos, tokens * AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE));
     }
 
@@ -32,7 +32,7 @@ final class TestCaps {
     /** Un piano con il suo tetto al mese in euro, oltre ai numeri al giorno. */
     static PlanCaps.Caps withMonth(PlanCaps.Caps caps, String euros) {
         return new PlanCaps.Caps(caps.questionsPerDay(), caps.questionsPerWeek(), caps.advicePerDay(),
-                caps.photosPerDay(), caps.photosPerMonth(), caps.tokensPerDay(), new BigDecimal(euros));
+                caps.photosPerDay(), caps.photosPerWeek(), caps.tokensPerDay(), new BigDecimal(euros));
     }
 
     /** Il mese del piano sul registro finto, con l'orologio di sistema: per le prove dove il mese non conta niente. */

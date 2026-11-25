@@ -46,7 +46,7 @@ public class PrivacyController {
      * for a refusal, which comes back to it with its sentence.
      *
      * <p>And the plan of whoever is looking (T9-D10, Luca, 27/09: «Carta abbonamento deve dire che abbonamento sei»):
-     * since 22/11 the plan in force ({@link AthletePlans}), so a trial says «Prova Premium» with the day it ends, and an
+     * since 22/11 the plan in force ({@link AthletePlans}), so a trial says «Prova Pro» with the day it ends, and an
      * admin without limits «Senza limiti». The subscription card says it with the word of its value. Nothing else about
      * subscriptions is there, because nothing else exists (payments are placeholders). Reading it is also what starts
      * the trial of an account just activated, if nothing else has read the plan before.

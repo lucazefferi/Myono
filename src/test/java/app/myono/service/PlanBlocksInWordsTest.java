@@ -41,4 +41,22 @@ class PlanBlocksInWordsTest {
                         HyroxStation.SLED_PUSH)));
         assertThat(PlanBlocksInWords.of(hyrox)).isEqualTo("work 2 x 50 m sled push, 60 s recovery. Total 0.1 km.");
     }
+
+    /**
+     * Un blocco di CrossFit nomina un esercizio del catalogo (V251): al coach arriva col suo nome inglese - senza, il
+     * modello leggeva «work at 21 × 43 kg» e non sapeva di che cosa. Il nome e non l'id: «One-Arm_Kettlebell_Swings» è lo
+     * swing a due mani, e detto dall'id il coach avrebbe parlato di swing a un braccio (trovato dalla revisione, 24/11).
+     */
+    @Test
+    @DisplayName("l'esercizio che un blocco nomina arriva al coach, col suo nome inglese")
+    void anExerciseIsNamed() {
+        java.util.function.Function<String, app.myono.dto.PlanBlockView> block = name -> new app.myono.dto.PlanBlockView(
+                UUID.randomUUID(), Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.DISTANCE, null,
+                List.of(new app.myono.dto.PlanBlockView.SetView(null, null, "21 × 43 kg", null)),
+                app.myono.model.TrainingPlanBlock.Measure.TIME, name == null ? null : "un_id", name);
+        TrainingPlanView wod = new TrainingPlanView(UUID.randomUUID(), "WOD", null, List.of(), 0, SportType.CROSSFIT,
+                List.of(block.apply("Barbell thruster"), block.apply("Kettlebell swing"), block.apply(null)));
+        assertThat(PlanBlocksInWords.of(wod)).isEqualTo("work barbell thruster at 21 × 43 kg; work kettlebell swing"
+                + " at 21 × 43 kg; work at 21 × 43 kg.");
+    }
 }

@@ -61,12 +61,11 @@ class TheLimitIsSeenTest {
     private static MonthlySpend.Standing standing(MonthlySpend.Stop spend, MonthlySpend.Stop questions,
             MonthlySpend.Stop photos, boolean nearly) {
         return new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, spend, questions, photos, nearly,
-                0, 0);
+                0, 0, 0);
     }
 
-    private static AiBudgetGuard.Allowance allowance(PlanInForce plan, MonthlySpend.Standing standing,
-            boolean photosLeft) {
-        return new AiBudgetGuard.Allowance(3, 15, 10, 16, plan == PlanInForce.UNLIMITED, standing, plan, photosLeft, true);
+    private static AiBudgetGuard.Allowance allowance(PlanInForce plan, MonthlySpend.Standing standing) {
+        return new AiBudgetGuard.Allowance(3, 15, 10, 16, plan == PlanInForce.UNLIMITED, standing, plan, true);
     }
 
     /** Il testo che si legge: senza i tag, con gli apostrofi veri. */
@@ -86,13 +85,13 @@ class TheLimitIsSeenTest {
     void theChatSaysTheDayOfEveryStop() {
         Map<String, AiBudgetGuard.Allowance> stops = Map.of(
                 "Per oggi hai usato l'AI che il tuo piano ti dà: torna domani.",
-                allowance(PlanInForce.PRO, standing(MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, true), true),
+                allowance(PlanInForce.TRIAL, standing(MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, true)),
                 "Per questa settimana hai usato l'AI che il tuo piano ti dà: torna martedì 24.",
-                allowance(PlanInForce.PRO, standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true),
+                allowance(PlanInForce.TRIAL, standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true)),
                 "Per questo mese hai usato l'AI che il tuo piano ti dà: torna il 10 dicembre.",
-                allowance(PlanInForce.PRO, standing(MonthlySpend.Stop.SPEND_MONTH_REACHED, null, null, true), true),
+                allowance(PlanInForce.TRIAL, standing(MonthlySpend.Stop.SPEND_MONTH_REACHED, null, null, true)),
                 "Hai finito le domande di questa settimana: tornano martedì 24.",
-                allowance(PlanInForce.FREE, standing(null, MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, null, false), true));
+                allowance(PlanInForce.FREE, standing(null, MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, null, false)));
         stops.forEach((sentence, now) -> {
             String thread = threadAt(now.questionsLimit(), "ai.plan.weekReached");
             assertThat(read(thread)).as(sentence).contains(sentence);
@@ -101,14 +100,14 @@ class TheLimitIsSeenTest {
             assertThat(thread).as("la domanda torna nella casella").contains("data-question-kept=\"false\"");
         });
 
-        PlanLimit photos = allowance(PlanInForce.FREE, standing(null, null, MonthlySpend.Stop.PHOTOS_MONTH_REACHED, false),
-                true).photosLimit();
-        assertThat(read(threadAt(photos, "ai.plan.monthReached")))
-                .contains("Hai finito le foto di questo mese: tornano il 10 dicembre.");
+        PlanLimit photos = allowance(PlanInForce.FREE, standing(null, null, MonthlySpend.Stop.PHOTOS_WEEK_REACHED, false))
+                .photosLimit();
+        assertThat(read(threadAt(photos, "ai.plan.photosWeekReached")))
+                .contains("Hai finito le foto di questa settimana: tornano martedì 24.");
 
-        PlanLimit premium = allowance(PlanInForce.PREMIUM,
-                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true).questionsLimit();
-        assertThat(threadAt(premium, "ai.plan.weekReached")).as("il Premium vede solo quando torna")
+        PlanLimit pro = allowance(PlanInForce.PRO,
+                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true)).questionsLimit();
+        assertThat(threadAt(pro, "ai.plan.weekReached")).as("il Pro, senza un piano sopra dal 24/11, vede solo quando torna")
                 .contains("torna martedì 24").doesNotContain("/abbonamento");
     }
 
@@ -117,16 +116,18 @@ class TheLimitIsSeenTest {
     void thePhotoButtonIsOff() {
         CoachPages.Chat chat = new CoachPages.Chat();
         AiBudgetGuard.Allowance off = allowance(PlanInForce.FREE,
-                standing(null, null, MonthlySpend.Stop.PHOTOS_MONTH_REACHED, false), true);
+                standing(null, null, MonthlySpend.Stop.PHOTOS_WEEK_REACHED, false));
         String clip = clip(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> off)))));
         assertThat(clip).contains("aria-disabled=\"true\"").contains("photo-off").contains("disabled=\"disabled\"");
-        assertThat(read(clip)).contains("Hai finito le foto di questo mese: tornano il 10 dicembre.");
+        assertThat(read(clip)).contains("Hai finito le foto di questa settimana: tornano martedì 24.");
 
-        AiBudgetGuard.Allowance today = allowance(PlanInForce.PRO, standing(null, null, null, false), false);
-        assertThat(clip(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> today))))))
-                .as("le foto del giorno del Pro finite: spenta anche lei").contains("aria-disabled=\"true\"");
+        AiBudgetGuard.Allowance today = allowance(PlanInForce.PRO,
+                standing(null, null, MonthlySpend.Stop.PHOTOS_DAY_REACHED, false));
+        String todayClip = clip(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> today)))));
+        assertThat(todayClip).as("le foto del giorno del Pro finite: spenta anche lei").contains("aria-disabled=\"true\"");
+        assertThat(read(todayClip)).contains("Hai finito le foto di oggi: tornano domani.");
 
-        AiBudgetGuard.Allowance on = allowance(PlanInForce.PRO, standing(null, null, null, false), true);
+        AiBudgetGuard.Allowance on = allowance(PlanInForce.PRO, standing(null, null, null, false));
         String lit = clip(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> on)))));
         assertThat(lit).doesNotContain("aria-disabled").doesNotContain("photo-off").doesNotContain("disabled=");
     }
@@ -187,8 +188,8 @@ class TheLimitIsSeenTest {
                 }
             }
         }
-        assertThat(seen).as("la chat, il pasto, la scheda, il piano alimentare, analisi, referti, l'ingresso, lo screenshot")
-                .isGreaterThanOrEqualTo(9);
+        assertThat(seen).as("la chat, il pasto, la scheda, il piano alimentare, analisi e referti (un foglio solo dal 24/11), "
+                + "l'integrazione di una voce, l'ingresso, lo screenshot").isGreaterThanOrEqualTo(8);
     }
 
     @Test
@@ -197,22 +198,22 @@ class TheLimitIsSeenTest {
         CoachPages.Chat chat = new CoachPages.Chat();
         String warning = "Quasi finita l'AI della settimana: si rinnova martedì 24.";
 
-        AiBudgetGuard.Allowance nearly = allowance(PlanInForce.PRO, standing(null, null, null, true), true);
+        AiBudgetGuard.Allowance nearly = allowance(PlanInForce.PRO, standing(null, null, null, true));
         String page = read(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> nearly)))));
         assertThat(page).contains(warning).doesNotContain("%");
 
-        AiBudgetGuard.Allowance under = allowance(PlanInForce.PRO, standing(null, null, null, false), true);
+        AiBudgetGuard.Allowance under = allowance(PlanInForce.PRO, standing(null, null, null, false));
         assertThat(read(CoachPages.render(chat.get("/chat", Map.of("aiLimits", new AiLimits(() -> under))))))
                 .doesNotContain("Quasi finita");
 
         AiBudgetGuard.Allowance over = allowance(PlanInForce.PRO,
-                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true);
+                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true));
         assertThat(over.weekRenewsSoon()).as("a settimana finita parla il fumetto, non «quasi»").isNull();
         AiBudgetGuard.Allowance dayOnly = allowance(PlanInForce.PRO,
-                standing(MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, true), true);
+                standing(MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, true));
         assertThat(dayOnly.weekRenewsSoon()).as("il giorno fermo, la settimana quasi finita: vero").isEqualTo(
                 LocalDate.of(2026, 11, 24));
-        AiBudgetGuard.Allowance unlimited = allowance(PlanInForce.UNLIMITED, standing(null, null, null, true), true);
+        AiBudgetGuard.Allowance unlimited = allowance(PlanInForce.UNLIMITED, standing(null, null, null, true));
         assertThat(unlimited.weekRenewsSoon()).as("l'admin «Senza limiti»").isNull();
     }
 
@@ -237,7 +238,7 @@ class TheLimitIsSeenTest {
         when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", app.myono.model.Role.USER));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO,
-                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true), true));
+                standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, true)));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
@@ -304,7 +305,7 @@ class TheLimitIsSeenTest {
         assertThat(limits).as("pronto, e vuoto finché una pagina non chiede").isNotNull();
 
         when(admins.isAdmin(athlete)).thenReturn(true);
-        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.UNLIMITED, null, true));
+        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.UNLIMITED, null));
         assertThat(advice.allowance()).as("un admin: il contatore").isNotNull();
     }
 
@@ -314,7 +315,7 @@ class TheLimitIsSeenTest {
         Map<String, Object> model = new HashMap<>();
         model.put("aiAllowance", null);
         assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).doesNotContain("ai-left");
-        model.put("aiAllowance", allowance(PlanInForce.PRO, null, true));
+        model.put("aiAllowance", allowance(PlanInForce.PRO, null));
         assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).contains("ai-left");
     }
 }

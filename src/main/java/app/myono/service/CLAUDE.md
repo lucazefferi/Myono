@@ -7,7 +7,7 @@ Si carica quando Claude Code lavora in `src/main/java/app/myono/service/`, insie
 
 The expected bill is a few euros a month, and it stays there because four independent limits say
 so. They live in `AiBudgetGuard`: ten calls a minute per athlete, the plan's interactions a day
-per athlete (since 22/11 `PlanCaps`: 15 Pro, 50 Premium, the Gratuito 5 a week; twenty-five for all before) counted from
+per athlete (since 22/11 `PlanCaps`: since 24/11 25 Pro - it was 15, and 50 the Premium, gone - the Gratuito 5 a week; twenty-five for all before 22/11) counted from
 the `AiCall` ledger as a bucket since 04/11 (`AllowanceBucket`: three eighths of the number in a row, one back every
 day divided by the number, every lane of the athlete the same way; until then a window from the first call to midnight, and
 whoever ran out in the morning waited for tomorrow), twenty concurrent calls
@@ -471,6 +471,24 @@ distanza** (15/11): la pagina dal vivo di quella seduta usa il GPS, e i km di un
 dalla seduta dell'indirizzo (`PlannedSessionService.measuredByDistance`), con il tetto di `LiveWorkoutService.FASTEST_NAMED_MPS` -
 mai un campo del corpo del telefono. E al modello non arrivano
 mai insieme una consegna («giudicalo tu») e un numero di Java che la contraddice: ha creduto al numero.
+
+**Un allenamento di Hyrox, CrossFit o OCR è una riga del catalogo, non codice** (24/11, DA-FARE §108). Per questi sport una
+seduta è un allenamento intero, e viene da `catalogo/allenamenti.json` (`WorkoutCatalog`), dove ognuno ha tre
+versioni per livello con i movimenti del catalogo degli esercizi per id: ne vengono i modelli di «Nuovo circuito» e le
+sedute di Hyrox e di CrossFit di un piano (`CatalogSessions` sceglie, `CatalogCards` ne tiene la scheda, una per
+allenamento e livello, riconosciuta da `from_workout`). Un allenamento nuovo, o un numero corretto, è una riga
+del file: le regole le controlla l'avvio (un file sbagliato non fa partire l'applicazione, quindi `TheWorkoutCatalogTest` prima
+del push), i blocchi li scrive `WorkoutBlocks`, e la pagina che Davide rilegge (`docs/prodotto/CATALOGO-ALLENAMENTI.md`) si
+copia da `target/` quando `TheWorkoutCataloguePageIsCurrentTest` va rossa. **Un blocco di Hyrox nomina una stazione o un
+esercizio, uno di CrossFit un esercizio del catalogo** (V251, `TrainingPlanBlock.NAMES_AN_EXERCISE`): un esercizio che è una
+stazione è la stazione, e il nome di un esercizio non si copia mai - lo dà il catalogo a chi legge. Gli allenamenti di Hyrox
+«al posto delle stazioni» (`standIn`) li riceve solo chi non ha la palestra completa (`CatalogSessions.Where`). Il livello di Hyrox viene dal
+tempo (`PlanWriter.hyroxLevel`), quello di CrossFit da «Cosa alleni», e chi non l'ha detto è un principiante. **Nell'Hyrox i
+chili di una stazione non stanno nel file**: lo sforzo è una parola, e i chili li scrive `WorkoutBlocks.raceKg` (categoria
+Open, dal sesso del profilo; leggero due terzi, pesante il 110%; senza il sesso, le parole). Un esercizio che non è una
+stazione dice i suoi chili nel file, come nel CrossFit.
+**Nel CrossFit li dice il file**, donne e uomini (`kg`), e «di gara» lì non si dice. Un AMRAP e un EMOM si scrivono con i
+blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 
 **Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
 serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul

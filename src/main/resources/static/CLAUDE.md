@@ -337,6 +337,12 @@ campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolt
 rinumera anche l'id, o la scelta finisce sulla riga accanto; il server decide comunque (`CatalogLink`). Lo tiene
 `ANameFieldOffersTheCatalogueTest`.
 
+**Un comando che apre il catalogo con i filtri porta `data-catalog-open` con l'indirizzo del foglio** (25/11, `catalogo.js`): il
+foglio arriva in `#trend-slot`, e la scelta va a chi l'ha aperto - un `form[data-catalog-adds]` (gli id come `catalogId`, un nome
+scritto come `name`, e il modulo parte), il campo di `data-catalog-for` (vuoto: il campo accanto) o le carte della creazione
+(`data-catalog-cards`). Una pagina nuova che lo usa ha il suo `#trend-slot` fuori da ogni bersaglio di scambio, e senza script il
+comando fa quello di prima. Le regole del filtro sono funzioni pure, provate in `mobile/tests/catalogo.test.mjs`.
+
 **Su iPhone un tocco toglie il fuoco al campo prima del click.** WebKit manda il `mousedown` anche dopo un `pointerdown`
 fermato, Chromium no: un elenco che si chiude all'uscita dal campo si chiudeva sotto al dito, e il nome scelto restava
 quello scritto a metà (12/10, il menu del catalogo). Chi chiude qualcosa su `focusout` guarda se il dito è lì sopra e

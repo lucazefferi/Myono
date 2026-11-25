@@ -65,30 +65,31 @@ class ALimitReachedIsCountedTest {
 
         onPlan(AthletePlan.PRO);
         ledger.called(athlete, "photo:chat", 5);
-        assertThat(guard.photoAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PHOTO_CAP_REACHED);
+        assertThat(guard.photoAllowance(athlete)).as("le foto del giorno, tutte usate: non un secchio dal 24/11")
+                .isEqualTo(AiBudgetGuard.Refusal.PHOTOS_DAY_REACHED);
         verify(uses).count(any(), eq(UsedFeature.LIMIT_PRO_PHOTOS));
     }
 
     /**
      * I rifiuti del mese del piano (lotto 4) contano anche loro (22/11): i messaggi in chat della settimana del Gratuito
-     * come domande, le foto del mese come foto, la spesa in euro del giorno, della settimana o del mese come spesa.
+     * come domande, le foto della settimana come foto, la spesa in euro del giorno, della settimana o del mese come spesa.
      */
     @Test
-    @DisplayName("i tetti del mese del piano contano: le domande della settimana, le foto del mese, la spesa in euro")
+    @DisplayName("i tetti del mese del piano contano: le domande della settimana, le foto della settimana, la spesa in euro")
     void thePlanMonthCountsToo() {
         PlanCaps.Caps free = TestCaps.withMonth(new PlanCaps.Caps(0, 5, 16, 0, 3, 0, null), "0.20");
         PlanCaps.Caps pro = TestCaps.withMonth(TestCaps.daily(10, 10, 10, 0), "1.00");
         MonthlySpend monthly = mock(MonthlySpend.class);
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(), plans,
-                new PlanCaps(free, pro, pro, pro, TestCaps.daily(10, 10, 10, 0)), monthly, 100, 1000, 20, 0, 30);
+                new PlanCaps(free, pro, pro, TestCaps.daily(10, 10, 10, 0)), monthly, 100, 1000, 20, 0, 30);
         guard.countLimitsWith(uses);
 
         onPlan(AthletePlan.FREE);
         when(monthly.standing(any(), any(), any(), anyList())).thenReturn(standing(null,
-                MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, MonthlySpend.Stop.PHOTOS_MONTH_REACHED));
+                MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, MonthlySpend.Stop.PHOTOS_WEEK_REACHED));
         assertThat(guard.chatAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
         verify(uses).count(any(), eq(UsedFeature.LIMIT_FREE_QUESTIONS));
-        assertThat(guard.photoAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_MONTH_REACHED);
+        assertThat(guard.photoAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PHOTOS_WEEK_REACHED);
         verify(uses).count(any(), eq(UsedFeature.LIMIT_FREE_PHOTOS));
 
         onPlan(AthletePlan.PRO);
@@ -102,16 +103,16 @@ class ALimitReachedIsCountedTest {
             MonthlySpend.Stop photos) {
         java.time.LocalDate today = java.time.LocalDate.of(2026, 11, 22);
         return new MonthlySpend.Standing(RenewalMonth.containing(today, today), today, spend, questions, photos, false,
-                0, 0);
+                0, 0, 0);
     }
 
     @Test
     @DisplayName("una domanda che passa non conta niente")
     void aCallThatPassesCountsNothing() {
         AiBudgetGuard guard = guard();
-        onPlan(AthletePlan.PREMIUM);
+        onPlan(AthletePlan.PRO);
         assertThat(guard.checkAllowance(athlete)).isNull();
-        verify(uses, never()).count(any(), eq(UsedFeature.LIMIT_PREMIUM_QUESTIONS));
+        verify(uses, never()).count(any(), eq(UsedFeature.LIMIT_PRO_QUESTIONS));
     }
 
     @Test

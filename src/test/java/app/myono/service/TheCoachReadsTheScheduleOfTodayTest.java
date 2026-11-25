@@ -92,6 +92,30 @@ class TheCoachReadsTheScheduleOfTodayTest {
         verify(plans, never()).forCoach(any());
     }
 
+    /**
+     * Una seduta di Hyrox con la scheda di un allenamento del catalogo (24/11, DA-FARE §108 lotto 4). Una scheda a blocchi
+     * non ha esercizi da cui leggere il carico: letta come una palestra dava «nessun carico», e l'avviso per le ripetute
+     * del giorno dopo spariva proprio quando ogni seduta di Hyrox di un piano ha preso una scheda. Carica come la sua
+     * disciplina e il suo tipo.
+     */
+    @Test
+    @DisplayName("una seduta di Hyrox con una scheda a blocchi carica come la sua disciplina, e il conflitto di domani si dice")
+    void aBlockScheduleDoesNotHideTheLoadOfItsSession() {
+        UUID card = UUID.randomUUID();
+        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                session(SportType.HYROX, SessionKind.COMPROMISED, TODAY, card),
+                session(SportType.RUNNING, SessionKind.QUALITY, TODAY.plusDays(1), null)));
+        when(plans.find(ATHLETE, card)).thenReturn(Optional.of(new TrainingPlanView(card, "Corsa e slitte", null,
+                List.of(), 0, SportType.HYROX, List.of(), true)));
+        when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of(card, SessionLoads.Load.NOTHING));
+
+        StringBuilder text = new StringBuilder();
+        scheduled.appendTo(text, ATHLETE, TODAY, ROME, List.of());
+
+        assertThat(text.toString()).contains("CLASH: tomorrow's session wants fresh legs")
+                .contains(SessionLoads.describe(SessionLoads.ofSession(SportType.HYROX, SessionKind.COMPROMISED, null)));
+    }
+
     @Test
     @DisplayName("una scheda qualunque per id, non solo le dieci più recenti; una che non è sua non c'è")
     void anyScheduleById() {

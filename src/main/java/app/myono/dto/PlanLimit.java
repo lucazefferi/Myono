@@ -16,19 +16,16 @@ import java.time.LocalDate;
  *
  * <p>{@link Serializable} perché senza script la chat torna con un rimando, e il limite viaggia nel flash.
  *
- * @param reason      che cosa si è fermato: il nome di {@code MonthlySpend.Stop}, o {@link #PHOTOS_FOR_NOW} (il secchio
- *                    delle foto del giorno), o {@link #AI_FOR_NOW} (il tetto in token del giorno)
- * @param period      quando torna: {@code DAY}, {@code WEEK}, {@code MONTH}, o null per un secchio che si riempie da solo
- * @param backOn      il giorno in cui torna, o null per un secchio
- * @param offersPlans se sotto la frase va «Vedi i piani»: non al Premium, che non ha un piano sopra (regola 8: «Il Premium
- *                    vede solo quando torna»)
+ * @param reason      che cosa si è fermato: il nome di {@code MonthlySpend.Stop}, o {@link #AI_FOR_NOW} (il tetto in token
+ *                    del giorno)
+ * @param period      quando torna: {@code DAY}, {@code WEEK}, {@code MONTH}, o null per il tetto in token, che si riempie da solo
+ * @param backOn      il giorno in cui torna, o null per il tetto in token
+ * @param offersPlans se sotto la frase va «Vedi i piani»: non al Pro, che dal 24/11 non ha un piano sopra (regola 8, che
+ *                    lo diceva del Premium: «vede solo quando torna»)
  */
 public record PlanLimit(String reason, String period, LocalDate backOn, boolean offersPlans) implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
-    /** Le foto del secchio del giorno (Pro e Premium): ne torna una fra qualche ora. */
-    public static final String PHOTOS_FOR_NOW = "PHOTOS_FOR_NOW";
 
     /** Il tetto in token del giorno: l'AI torna fra qualche ora. */
     public static final String AI_FOR_NOW = "AI_FOR_NOW";

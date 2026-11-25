@@ -62,7 +62,7 @@ class ThePlanSaysWhereItHurtsTest {
         when(server.plans.addExercise(GymPages.ATHLETE, plan.id())).thenReturn(Optional.empty());
 
         ExtendedModelMap model = new ExtendedModelMap();
-        String view = server.controller.addExercise(plan.id(), "true", model, new RedirectAttributesModelMap(),
+        String view = server.controller.addExercise(plan.id(), null, null, "true", model, new RedirectAttributesModelMap(),
                 new MockHttpServletResponse());
 
         assertThat(view).isEqualTo("fragments/plan-builder :: builder");

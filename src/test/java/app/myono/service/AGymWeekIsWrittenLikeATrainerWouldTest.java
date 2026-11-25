@@ -378,7 +378,7 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
         CatalogExercise both = new CatalogExercise(row.id() + "_both", row.source(), row.nameIt(), row.nameEn(),
                 row.aliases(), row.searchWords(), row.pattern(), row.equipment(), row.level(), row.role(),
                 row.technique(), false, row.load(), row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(),
-                row.primaryMuscles(), row.secondaryMuscles(), false);
+                row.primaryMuscles(), row.secondaryMuscles(), false, null);
         GymSkeleton.Slot pull = new GymSkeleton.Slot(Pattern.HORIZONTAL_PULL, row.role(), null, 3, "8-10", 60, false);
         assertThat(GymCandidates.score(both, pull, plain)).isGreaterThan(GymCandidates.score(row, pull, plain));
 
@@ -395,6 +395,51 @@ class AGymWeekIsWrittenLikeATrainerWouldTest {
     void theOverheadListNamesRealExercises() {
         ExerciseCatalog catalog = new ExerciseCatalog(app.myono.TestJson.mapper());
         assertThat(GymCandidates.OVERHEAD).allMatch(id -> catalog.find(id).isPresent());
+    }
+
+    /**
+     * Le parole di un nome inglese che dicono «sopra la testa» o «appeso»: lo strappo (non la sua tirata), lo slancio,
+     * i trasporti e le estensioni overhead, il thruster, la wall ball, lo slam, il get-up, il windmill, l'halo, le
+     * sospensioni, una spinta dopo una girata o un affondo.
+     */
+    private static final java.util.regex.Pattern SAYS_OVERHEAD = java.util.regex.Pattern.compile(
+            "\\b(?:overhead|jerk|windmill|halo|dead hang|hanging|thruster|wall ball|devil press|get up|skierg|slam"
+                    + "|toes to bar|american)\\b|\\bsnatch\\b(?! pull)|\\b(?:and|lunge) press\\b");
+
+    /**
+     * L'elenco degli esercizi sopra la testa si scrive a mano, e un esercizio dimenticato lì finiva nella scheda di chi
+     * ha una spalla da proteggere senza che niente diventasse rosso (24/11: l'affondo con la spinta sopra la testa, nel
+     * confronto delle schede prima e dopo i 78 esercizi di RepDB). Un nome che lo dice è una spinta o una tirata
+     * verticale, che si tolgono da sole, o sta nell'elenco.
+     */
+    @Test
+    @DisplayName("un esercizio che nel nome va sopra la testa si toglie a chi ha una spalla da proteggere")
+    void anExerciseNamedOverheadIsKeptFromAShoulderToProtect() {
+        List<String> forgotten = new ArrayList<>();
+        for (CatalogExercise exercise : new ExerciseCatalog(app.myono.TestJson.mapper()).all()) {
+            if (!exercise.retired() && SAYS_OVERHEAD.matcher(ExerciseCatalog.normalize(exercise.nameEn())).find()
+                    && exercise.pattern() != Pattern.VERTICAL_PUSH && exercise.pattern() != Pattern.VERTICAL_PULL
+                    && !GymCandidates.OVERHEAD.contains(exercise.id())) {
+                forgotten.add(exercise.id());
+            }
+        }
+        assertThat(forgotten).as("da aggiungere a GymCandidates.OVERHEAD").isEmpty();
+    }
+
+    /** La guardia sopra prova anche il suo pattern: ogni forma che promette di vedere, e quelle che deve lasciare. */
+    @Test
+    @DisplayName("il pattern dei nomi sopra la testa vede ogni forma, e lascia la tirata, la girata e le distensioni")
+    void theOverheadWordsSeeEverySpelling() {
+        for (String name : List.of("Overhead squat", "Split jerk", "Kettlebell windmill", "Kettlebell halo", "Dead hang",
+                "Hanging leg raise", "Barbell thruster", "Wall ball", "Devil press", "Turkish get-up", "SkiErg",
+                "Medicine ball slam", "Toes to bar", "American kettlebell swing", "Power snatch",
+                "Double kettlebell swing snatch", "Clean and press", "Kettlebell lunge press")) {
+            assertThat(SAYS_OVERHEAD.matcher(ExerciseCatalog.normalize(name)).find()).as(name).isTrue();
+        }
+        for (String name : List.of("Snatch pull", "Hang clean", "Barbell bench press", "Kettlebell floor press",
+                "Kettlebell Svend press", "Pallof press", "Kettlebell swing", "Face pull")) {
+            assertThat(SAYS_OVERHEAD.matcher(ExerciseCatalog.normalize(name)).find()).as(name).isFalse();
+        }
     }
     /**
      * Un esercizio chiesto con le parole dell'atleta («mi piace lo stacco rumeno», letto al passo B) passa davanti agli

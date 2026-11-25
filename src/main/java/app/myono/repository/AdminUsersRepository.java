@@ -49,7 +49,7 @@ public class AdminUsersRepository {
 
     /**
      * Una pagina dell'elenco, in una query sola con le aperture di ogni riga (mai una query per riga): prima chi è in
-     * attesa, dal più recente; poi chi guarda, gli altri admin, e gli iscritti per piano salvato (Premium, Pro, il resto) e
+     * attesa, dal più recente; poi chi guarda, gli altri admin, e gli iscritti per piano salvato (Pro, poi il Gratuito) e
      * dal più recente. L'id chiude ogni pari merito, o una riga cambia pagina fra una richiesta e l'altra.
      *
      * @param viewer      l'admin che guarda: la sua riga viene per prima fra gli iscritti
@@ -84,7 +84,7 @@ public class AdminUsersRepository {
                         WHERE NOT (u.display_name ILIKE w.pattern ESCAPE '\\' OR u.email ILIKE w.pattern ESCAPE '\\'))
                  ORDER BY CASE WHEN u.account_status = 'PENDING' THEN 0 ELSE 1 END,
                           CASE WHEN u.id = ? THEN 0 WHEN lower(u.email) = ANY(CAST(? AS text[])) THEN 1 ELSE 2 END,
-                          CASE u.plan WHEN 'PREMIUM' THEN 0 WHEN 'PRO' THEN 1 ELSE 2 END,
+                          CASE u.plan WHEN 'PRO' THEN 0 ELSE 1 END,
                           u.created_at DESC, u.id
                  LIMIT ? OFFSET ?
                 """, (rs, n) -> new Row(rs.getObject("id", UUID.class), rs.getString("display_name"),

@@ -839,6 +839,15 @@
             Your training data stays yours: export or delete it at any time.
         </p>
 
+        <!--/* La citazione che la licenza di RepDB chiede, visibile (24/11): le illustrazioni degli esercizi nostri vengono
+             da li' (CatalogExercise.Illustration). La frase e' quella della licenza, uguale nelle due lingue; nell'app il
+             collegamento si apre nel browser del telefono, fuori da Myono (MyonoHealthPlugin.shouldOverrideLoad). */-->
+        <p class="footer-note">
+            <span th:text="#{footer.exerciseData}">Exercise data by</span>
+            <a href="https://repdb.co" target="_blank" rel="noopener nofollow"
+               th:text="#{footer.exerciseDataSource}">RepDB (repdb.co)</a>
+        </p>
+
         <p class="footer-copy"
            th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">
             © 2026 Myono. All rights reserved.
@@ -1164,5 +1173,6 @@
 <script th:src="@{/js/app.js}" defer></script>
 <script th:src="@{/js/indietro.js}" defer></script>
 <script th:src="@{/js/checkin.js}" defer></script>
+<script th:src="@{/js/catalogo.js}" defer></script>
 </body>
 </html>

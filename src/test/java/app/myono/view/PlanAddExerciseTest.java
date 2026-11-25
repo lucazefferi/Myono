@@ -117,9 +117,11 @@ class PlanAddExerciseTest {
         String markup = withoutComments(read(BUILDER));
         String tracker = withoutComments(Files.readString(Path.of("src/main/resources/templates/fragments/workout-tracker.html"),
                 StandardCharsets.UTF_8));
-        String button = "<button class=\"plan-new plan-add-open\" type=\"submit\">";
-        assertThat(command(markup)).contains(button).contains("class=\"plan-new-plus\"").contains("class=\"plan-add-title\"");
-        assertThat(tracker).as("lo stesso del tracker").contains(button);
+        String button = "<button class=\"plan-new plan-add-open\" type=\"submit\"";
+        assertThat(command(markup)).contains(button).contains("class=\"plan-new-plus\"").contains("class=\"plan-add-title\"")
+                .as("dal 25/11 apre il catalogo con i filtri").contains("data-catalog-open=@{/esercizi/scegli(modo='tanti')}");
+        assertThat(tracker).as("lo stesso del tracker").contains(button)
+                .contains("data-catalog-open=@{/esercizi/scegli(modo='tanti')}");
     }
 
     /**
@@ -134,7 +136,7 @@ class PlanAddExerciseTest {
     @DisplayName("nella creazione guidata «+ Aggiungi esercizio» e' lo stesso bottone pieno, con il titolo nella sua misura")
     void theWizardHasTheSameFilledButton() throws IOException {
         String wizard = withoutComments(read(Path.of("src/main/resources/templates/fragments/plan-create.html")));
-        int start = wizard.indexOf("data-plan-create-add-exercise>");
+        int start = wizard.indexOf("data-plan-create-add-exercise data-catalog-cards");
         assertThat(start).as("il comando esiste").isGreaterThan(0);
         String tag = wizard.substring(wizard.lastIndexOf("<button", start), wizard.indexOf("</button>", start));
         assertThat(tag).contains("class=\"plan-new plan-create-add-exercise\"").contains("class=\"plan-new-plus\"")

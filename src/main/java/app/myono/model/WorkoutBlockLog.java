@@ -82,6 +82,10 @@ public class WorkoutBlockLog {
     @Column(name = "station", length = 17, updatable = false)
     private HyroxStation station;
 
+    /** L'esercizio del catalogo che il blocco nomina, copiato dalla scheda a «Esegui» (V251), o null. */
+    @Column(name = "catalog_id", length = 80, updatable = false)
+    private String catalogId;
+
     @Column(name = "added_during_session", nullable = false, updatable = false)
     private boolean addedDuringSession;
 
@@ -121,6 +125,15 @@ public class WorkoutBlockLog {
     void recoverBy(Integer metres, TrainingPlanBlock.Recovery mode) {
         this.recoveryM = metres;
         this.recoveryMode = mode;
+    }
+
+    /** L'esercizio del catalogo della scheda (V251): si scrive alla nascita del blocco, come il resto del piano. */
+    void name(String catalogId) {
+        this.catalogId = station == null ? catalogId : null;
+    }
+
+    public String getCatalogId() {
+        return catalogId;
     }
 
     public TrainingPlanBlock.Recovery getRecoveryMode() {

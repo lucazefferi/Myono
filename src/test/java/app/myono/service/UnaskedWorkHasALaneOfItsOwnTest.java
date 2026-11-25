@@ -109,7 +109,7 @@ class UnaskedWorkHasALaneOfItsOwnTest {
         assertThat(guard.reserveAdvice(athlete, AiBudgetGuard.ADVICE_PREFIX + "box-run").refused()).isTrue();
         assertThat(guard.reserveNoteRead(athlete, "self-report").refused()).isTrue();
 
-        assertThat(refusals("photo_cap")).isEqualTo(1);
+        assertThat(refusals("photos_day_reached")).as("le foto del giorno: dal 24/11 non un secchio").isEqualTo(1);
         assertThat(refusals("advice_cap")).isEqualTo(1);
         assertThat(refusals("note_cap")).as("la corsia delle note mordeva con il contatore fermo").isEqualTo(1);
     }

@@ -42,6 +42,10 @@
             <div class="record-sheet-body">
                 <p class="alert alert-error" data-arrive-here th:if="${labSaveError}" th:text="#{${labSaveError}}">
                     A value is not a number.</p>
+                <!--/* Da una lettura delle foto, per una voce nuova: dove vanno questi valori (paper-upload :: where). */-->
+                <th:block th:if="${!adds and labSheet.read() > 0}">
+                    <th:block th:replace="~{fragments/paper-upload :: where('LABS')}"></th:block>
+                </th:block>
                 <p class="muted lab-check-intro" th:text="${adds} ? #{labs.check.addingIntro} : #{labs.check.intro}">
                     Correct what is wrong.</p>
                 <!--/* Gli esami che non si tengono (25/10: le sostanze, le infezioni, la gravidanza...): lasciati fuori, e lo

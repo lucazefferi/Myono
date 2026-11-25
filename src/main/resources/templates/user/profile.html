@@ -130,6 +130,19 @@
                                        : #{profile.short.unset}">Hybrid</span>
                     </a>
                 </li>
+                <!--/* Dove si allena (25/11, V253, Luca: «Aggiungi le domande dove si allena l'atleta al profilo adesso»): il
+                     piano sceglie gli allenamenti di Hyrox e di CrossFit che vi si fanno. */-->
+                <li class="record-tile body-row">
+                    <a class="record-open" th:href="@{/profile(luogo=true)} + '#luogo'" data-sheet-open="luogo">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('pin')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{profile.row.trainingPlace}">Where you train</span>
+                        </span>
+                        <span class="record-state"
+                              th:text="${#strings.isEmpty(profileSaved['trainingPlace'])} ? #{profile.short.unset}
+                                       : #{'gym.place.' + ${profileSaved['trainingPlace']}}">Gym</span>
+                    </a>
+                </li>
                 <li class="record-tile body-row">
                     <a class="record-open" th:href="@{/profile(attivita=true)} + '#attivita'" data-sheet-open="attivita">
                         <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('volume')}"></span></span>
@@ -520,6 +533,51 @@
                     </label>
                 </fieldset>
                 <p class="muted profile-sheet-note" th:text="#{profile.athleteTypeHint}">It sets the tone of what the coach tells you.</p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{profile.sheet.save}">Save</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* «Dove ti alleni» (25/11, V253): le quattro scelte della creazione delle schede di palestra, con la riga che dice
+         che cosa c'è, e «Non l'ho detto» per prima - il piano sceglie allora come per la palestra completa. */-->
+    <dialog class="checkin-dialog" id="luogo"
+            th:with="apre=${openSheet == 'luogo'}"
+            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                     data-sheet-autoopen-drop=${apre} ? 'luogo' : null, aria-label=#{profile.row.trainingPlace}">
+        <form class="checkin-form" th:action="@{/profile/luogo}" method="post" data-send-once>
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{profile.section.training}">How you train</p>
+                    <h2 th:text="#{profile.row.trainingPlace}">Where you train</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/profile}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <fieldset class="programme-kinds profile-picks">
+                    <label class="programme-pill">
+                        <input type="radio" name="trainingPlace" value=""
+                               th:checked="${#strings.isEmpty(profileTyped['trainingPlace'])}">
+                        <span th:text="#{field.trainingPlace.unset}">Not stated</span>
+                    </label>
+                    <label class="programme-pill" th:each="option : ${trainingPlaces}">
+                        <input type="radio" name="trainingPlace" th:value="${option.id()}"
+                               th:checked="${profileTyped['trainingPlace'] == option.id()}">
+                        <span th:text="#{'gym.place.' + ${option.id()}}">Gym</span>
+                    </label>
+                </fieldset>
+                <ul class="muted profile-sheet-note profile-place-notes">
+                    <li th:each="option : ${trainingPlaces}"><b th:text="#{'gym.place.' + ${option.id()}}">Gym</b>:
+                        <span th:text="#{'gym.place.what.' + ${option.id()}}">Barbells, cables and machines.</span></li>
+                </ul>
+                <p class="muted profile-sheet-note" th:text="#{profile.trainingPlaceHint}">The plan picks what you can do there.</p>
             </div>
             <div class="checkin-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save

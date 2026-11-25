@@ -228,6 +228,15 @@ public class ProgrammeService {
                 .orElse(List.of());
     }
 
+    /**
+     * Il volume del blocco aperto, che «Meno volume» e «Più volume» spostano: 1 senza un blocco. La pagina del programma lo
+     * dà alle sedute di Hyrox prese dal catalogo, come {@link ProgrammeWriter} lo dà alle altre (25/11).
+     */
+    @Transactional(readOnly = true)
+    public java.math.BigDecimal volumeOf(UUID userId) {
+        return cycles.current(userId).map(cycle -> setupOf(cycle).volumeFactor()).orElse(java.math.BigDecimal.ONE);
+    }
+
     /** La settimana in cui si è oggi, che è quella su cui la pagina si apre. */
     @Transactional(readOnly = true)
     public int weekNumberOn(UUID userId, LocalDate day) {

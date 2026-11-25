@@ -137,7 +137,7 @@ class AVoiceTurnIsOneChatQuestionTest {
     @Test
     @DisplayName("quattro turni a voce al minuto: il quinto non arriva alla chat, e la chat vocale si chiude con la sua frase")
     void theFifthSpokenTurnInAMinuteStops() {
-        ChatController controller = open(PlanInForce.PREMIUM);
+        ChatController controller = open(PlanInForce.PRO);
         for (int turn = 0; turn < ChatController.VOICE_TURNS_PER_MINUTE; turn++) {
             send(controller, "Come sto andando oggi?", "1", null, new ExtendedModelMap());
         }

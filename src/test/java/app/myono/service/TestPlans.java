@@ -24,13 +24,11 @@ import app.myono.security.AdminAccounts;
  */
 public final class TestPlans {
 
-    /** I piani in vigore che hanno ogni funzione da Pro in su: le prove li passano tutti, uno per uno. */
-    public static final List<PlanInForce> FROM_PRO = List.of(PlanInForce.PRO, PlanInForce.PREMIUM, PlanInForce.TRIAL,
-            PlanInForce.UNLIMITED);
-
-    /** I piani in vigore che hanno i piani gara: il Premium, la prova che vale come lui, e «Senza limiti». */
-    public static final List<PlanInForce> PREMIUM_AND_UP = List.of(PlanInForce.PREMIUM, PlanInForce.TRIAL,
-            PlanInForce.UNLIMITED);
+    /**
+     * I piani in vigore che hanno ogni funzione da Pro in su, i piani gara compresi dal 24/11: le prove li passano tutti, uno
+     * per uno.
+     */
+    public static final List<PlanInForce> FROM_PRO = List.of(PlanInForce.PRO, PlanInForce.TRIAL, PlanInForce.UNLIMITED);
 
     private TestPlans() {
     }

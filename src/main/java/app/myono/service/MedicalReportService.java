@@ -28,7 +28,7 @@ import app.myono.repository.MedicalReportRepository;
  * I referti medici dell'atleta (20/11): il consenso, il salvataggio del testo controllato, la pagina per zona, la
  * spiegazione in parole semplici a richiesta, e il blocco per il coach ({@link ReportFacts}).
  *
- * <p><b>Il giro è in tre passi, e solo l'ultimo scrive</b>, come le analisi: la lettura delle foto ({@link ReportVisionService})
+ * <p><b>Il giro è in tre passi, e solo l'ultimo scrive</b>, come le analisi: la lettura delle foto ({@link MedicalPaperReader}, una per analisi e referti dal 24/11)
  * non salva niente, l'atleta controlla il foglio, e {@link #save} scrive il testo che ha confermato.
  *
  * <p><b>Ogni scrittura avvisa la home</b> ({@link ReportSaved}): un referto nuovo, corretto o tolto cambia quello che il coach

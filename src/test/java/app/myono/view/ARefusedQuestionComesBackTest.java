@@ -107,7 +107,7 @@ class ARefusedQuestionComesBackTest {
     @Test
     @DisplayName("la bozza è quello che l'atleta ha scritto: una foto sola non rimette la frase del pacchetto")
     void aPhotoAloneLeavesNoDraft() {
-        CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.unavailable("chat.error.photoCap"));
+        CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.unavailable("ai.plan.photosDayReached"));
         org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any()))
                 .thenReturn(new app.myono.controller.PhotoIntake.Taken(java.util.List.of(
                         new app.myono.dto.UploadedImage("image/jpeg", new byte[] {1, 2, 3})), null));
@@ -117,7 +117,7 @@ class ARefusedQuestionComesBackTest {
         for (String message : new String[] {null, "", "  "}) {
             BodyPages.Answer refused = chat.sendWithPhoto(false, message);
 
-            assertThat(refused.flash()).containsEntry("errorKey", "chat.error.photoCap");
+            assertThat(refused.flash()).containsEntry("errorKey", "ai.plan.photosDayReached");
             assertThat(refused.flash().get("chatDraft"))
                     .as("«Guarda questa foto» l'ha scritta il server, non l'atleta («%s»)", message)
                     .isNull();

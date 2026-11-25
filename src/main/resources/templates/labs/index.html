@@ -58,63 +58,11 @@
         </ul>
     </div>
 
-    <!--/*
-      ---------- carica ----------
-
-      Come la scheda della nutrizionista: le foto (multiple, fino a sei), il costo, l'attesa, la riga sulla privacy. La
-      prima volta, prima della lettura, la casella del consenso: è un dato sanitario che va al fornitore del modello, e
-      il sì si scrive con il suo momento (LabService.consentToRead). La casella è obbligatoria per il browser, e il
-      server la ricontrolla: senza, non legge.
-    */-->
-    <dialog class="checkin-dialog" id="carica" th:if="${labScanAvailable}"
-            th:with="apre=${openSheet == 'carica'}"
-            th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{labs.load}">
-        <form class="checkin-form" th:action="@{/analisi/leggi}" method="post" enctype="multipart/form-data"
-              th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}"
-              th:hx-post="@{/analisi/leggi}" hx-encoding="multipart/form-data" hx-swap="none"
-              hx-indicator="#lab-wait" hx-disabled-elt="find button[type='submit']" data-photo-watch data-read-seconds="10"
-              th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
-            <header class="checkin-dialog-head">
-                <div>
-                    <p class="eyebrow" th:text="#{labs.title}">Your lab results</p>
-                    <h2 th:text="#{labs.load}">Upload results</h2>
-                </div>
-                <a class="orb-x" data-sheet-close th:href="@{/analisi}" th:attr="aria-label=#{records.edit.close}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </a>
-            </header>
-            <div class="record-sheet-body">
-                <div id="carica-error" data-photo-lost-here></div>
-                <th:block th:if="${labScanError}">
-                    <p class="alert alert-error" data-arrive-here th:text="#{${labScanError}}">That did not work.</p>
-                    <p class="alert alert-error" th:text="#{labs.scan.photoAgain}">Choose the photos again.</p>
-                </th:block>
-                <p class="muted diet-lead" th:text="#{labs.scan.lead(${labMaxPages})}">Photograph the report.</p>
-                <label class="btn btn-secondary" for="lab-photo" th:text="#{labs.scan.choose}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">Choose the photos</label>
-                <input type="file" id="lab-photo" name="photo" accept="image/*" multiple hidden th:disabled="${photosOff != null}">
-                <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
-                <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
-                <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
-                <p class="magic-fill-status waiting-wrap htmx-indicator" id="lab-wait">
-                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{labs.scan.waiting})}"></th:block>
-                </p>
-                <div class="checkbox-row lab-consent" th:if="${overview.consent().isEmpty()}">
-                    <input type="checkbox" id="lab-consent" name="consenso" value="true" required>
-                    <label for="lab-consent">
-                        <th:block th:text="#{labs.consent.ask}">I agree that Myono reads my lab reports.</th:block>
-                        <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
-                    </label>
-                </div>
-                <p class="muted diet-scan-privacy" th:text="#{labs.scan.privacy}">
-                    The photos are processed once and are not stored.</p>
-            </div>
-            <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{labs.scan.action}"
-                        th:disabled="${photosOff != null}">Read them</button>
-            </div>
-        </form>
-    </dialog>
+    <!--/* «Carica»: il foglio unico di referti e analisi (fragments/paper-upload, 24/11), con il consenso delle analisi. */-->
+    <th:block th:if="${labScanAvailable}">
+        <th:block th:replace="~{fragments/paper-upload :: sheet('/analisi/leggi', '/analisi', ${labScanError},
+                ${overview.consent().isEmpty()}, 'labs.consent.ask', ${labMaxPages})}"></th:block>
+    </th:block>
 
     <!--/* «Controlla i valori», lo stesso foglio della pagina di una voce: fragments/lab-check.html. */-->
     <th:block th:replace="~{fragments/lab-check :: sheet}"></th:block>

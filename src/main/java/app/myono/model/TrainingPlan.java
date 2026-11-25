@@ -101,6 +101,13 @@ public class TrainingPlan {
     private boolean strengthTest;
 
     /**
+     * L'allenamento del catalogo e la versione da cui il piano ha scritto la scheda (V252), o null per ogni altra scheda.
+     * È il segno con cui il piano la riconosce, non il nome, che l'atleta può cambiare.
+     */
+    @Column(name = "from_workout", length = 80)
+    private String fromWorkout;
+
+    /**
      * Se l'ha scritta Myono (08/11, V220): «Scegli la scheda» mette le schede dell'atleta e quelle di Myono in due gruppi
      * (Luca: <i>«metti una separazione tra le schede create dall'utente e le schede create da Myono»</i>). Vero per ogni scheda
      * nata da una bozza di Myono ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Myono»);
@@ -166,6 +173,20 @@ public class TrainingPlan {
         return strengthTest;
     }
 
+    /**
+     * La scheda viene da questo allenamento del catalogo, in questa versione («hyrox_run_wall_balls:INTERMEDIATE»), ed è
+     * di Myono (V252, DA-FARE §108 lotto 4): il piano la ritrova da qui quando la stessa seduta torna, invece di scriverne
+     * un'altra uguale.
+     */
+    public void writtenFrom(String workoutAndLevel) {
+        this.fromWorkout = workoutAndLevel;
+        this.myonoWrote = true;
+    }
+
+    public String getFromWorkout() {
+        return fromWorkout;
+    }
+
     /** Segna la scheda come scritta da Myono (V220). */
     public void markWrittenByMyono() {
         this.myonoWrote = true;
@@ -214,7 +235,8 @@ public class TrainingPlan {
 
     /**
      * Un altro sport a blocchi (una corsa che diventa un nuoto): fra gli sport a blocchi soltanto, perche' la palestra ha
-     * esercizi e non blocchi. Lasciando Hyrox le stazioni si tolgono, che sono solo sue.
+     * esercizi e non blocchi. Lasciando Hyrox le stazioni si tolgono, che sono solo sue, e così l'esercizio che un blocco nomina
+     * (V251) passando a uno sport che non ne nomina.
      *
      * @throws IllegalArgumentException fra la palestra e un altro sport: il servizio lo impedisce prima
      */
@@ -228,6 +250,9 @@ public class TrainingPlan {
         if (sport == SportType.HYROX) {
             blocks.forEach(TrainingPlanBlock::forgetStation);
         }
+        if (!TrainingPlanBlock.NAMES_AN_EXERCISE.contains(next)) {
+            blocks.forEach(TrainingPlanBlock::forgetExercise);
+        }
         sport = next;
         touch();
     }
@@ -239,7 +264,7 @@ public class TrainingPlan {
 
     /**
      * «Duplica» (26/10, Luca: «seleziono i primi blocchi lavoro+recupero e duplico 3 volte»): una copia di ogni blocco
-     * scelto - il tipo, la misura, la stazione, la misura del recupero e le serie con i loro recuperi - in fondo e nello stesso ordine della scheda, non
+     * scelto - il tipo, la misura, la stazione o l'esercizio, la misura del recupero e le serie con i loro recuperi - in fondo e nello stesso ordine della scheda, non
      * in quello in cui sono stati spuntati. Un id che la scheda non ha non si copia.
      *
      * @return quanti blocchi sono stati copiati
@@ -251,6 +276,7 @@ public class TrainingPlan {
             TrainingPlanBlock copy = addBlock(ids.get(), source.getKind());
             copy.update(source.getKind(), source.getMeasure(), source.getStation(),
                     source.getSets().stream().map(TrainingPlanBlockSet::plan).toList(), ids);
+            copy.name(source.getCatalogId());
             copy.measureRecoveryIn(source.getRecoveryMeasure());
         }
         return chosen.size();

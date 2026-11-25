@@ -70,8 +70,7 @@ class TheReportNoticeIsOnTheHomeTest {
         when(reports.answerNotice(any(), eq(true), eq(false), any())).thenReturn(false);
         HomePages home = new HomePages();
         MedicalReportController controller = new MedicalReportController(reports,
-                mock(app.myono.service.ReportVisionService.class), mock(app.myono.controller.PhotoUploadLimit.class),
-                mock(app.myono.controller.PhotoIntake.class), home.currentUser, home.athlete);
+                mock(app.myono.controller.PaperUpload.class), home.currentUser, home.athlete);
         var mvc = MockMvcBuilders.standaloneSetup(controller).build();
 
         mvc.perform(post("/referti/novita").param("risposta", "carica").param("consenso", "true"))

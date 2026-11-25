@@ -75,10 +75,16 @@ class TheAthletesCardsLandOnTheCalendarTest {
         when(planCards.ofPlan(ATHLETE, plan.getId())).thenReturn(List.of(
                 new MacroCycleCard(ATHLETE, plan.getId(), push, 0, false),
                 new MacroCycleCard(ATHLETE, plan.getId(), legs, 1, false)));
-        when(library.library(ATHLETE)).thenReturn(List.of(
+        List<TrainingPlanView> cards = List.of(
                 new TrainingPlanView(legs, "Gambe", null, List.of(exercise("Squat"), exercise("Stacco rumeno"),
                         exercise("Pressa"), exercise("Affondi"), exercise("Polpacci")), 15),
-                new TrainingPlanView(push, "Spinta", null, List.of(exercise("Panca")), 4)));
+                new TrainingPlanView(push, "Spinta", null, List.of(exercise("Panca")), 4));
+        when(library.library(ATHLETE)).thenReturn(cards);
+        // La pagina del piano legge solo le schede della settimana (24/11): quelle dell'atleta fra gli id chiesti.
+        when(library.withIds(eq(ATHLETE), any())).thenAnswer(call -> {
+            java.util.Collection<UUID> asked = call.getArgument(1);
+            return cards.stream().filter(card -> asked.contains(card.id())).toList();
+        });
         SessionLoads.Load heavyLegs = new SessionLoads.Load(
                 Map.of(SessionLoads.Region.LOWER, SessionLoads.Intensity.HEAVY), Map.of(), List.of(), true);
         when(loads.ofCards(eq(ATHLETE), any())).thenReturn(Map.of(

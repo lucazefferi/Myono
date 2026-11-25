@@ -52,6 +52,26 @@ class ABlockScheduleAddsUpTest {
                 .as("nessuna distanza: i km non si dicono").isNull();
     }
 
+    /**
+     * I chilometri di una scheda contano anche i metri delle stazioni (Luca, 25/11: <i>«I chilometri in una scheda, sì,
+     * devono contare i metri delle stazioni»</i>): la slitta e il vogatore sono metri fatti. Un movimento che si conta - i
+     * wall ball - non ha metri, e non aggiunge niente.
+     */
+    @Test
+    @DisplayName("i chilometri contano i metri delle stazioni: la corsa, la slitta e il vogatore; i wall ball no")
+    void theStationsMetresCount() {
+        List<PlanBlockView> hyrox = List.of(
+                block(Kind.WORK, 1, 1000, null, "5:00/km", null),
+                UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, 50, null, "152 kg", null,
+                        app.myono.model.HyroxStation.SLED_PUSH),
+                UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, 1000, null, "ritmo gara", null,
+                        app.myono.model.HyroxStation.ROWING),
+                UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, null, null, "25 × 6 kg", null,
+                        app.myono.model.HyroxStation.WALL_BALLS));
+        assertThat(BlockSummary.of(hyrox, SportType.HYROX).metres()).isEqualTo(2050);
+        assertThat(BlockSummary.of(hyrox, SportType.HYROX).km()).isEqualByComparingTo(new BigDecimal("2.1"));
+    }
+
     @Test
     @DisplayName("il passo in vasca e' per 100 metri")
     void aSwimPaceIsPerHundred() {
