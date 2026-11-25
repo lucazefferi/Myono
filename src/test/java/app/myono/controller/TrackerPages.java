@@ -157,7 +157,7 @@ final class TrackerPages {
     }
 
     Answer add(UUID sessionId, boolean htmx) {
-        return answer((model, flash, response) -> controller.addExercise(sessionId,
+        return answer((model, flash, response) -> controller.addExercise(sessionId, null, null,
                 htmx ? "true" : null, model, flash, response));
     }
 

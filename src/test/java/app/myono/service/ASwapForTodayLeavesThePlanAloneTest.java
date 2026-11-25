@@ -133,10 +133,12 @@ class ASwapForTodayLeavesThePlanAloneTest {
     }
 
     @Test
-    @DisplayName("un id che non è fra le alternative, un esercizio senza catalogo, o la seduta di un altro non scrivono niente")
+    @DisplayName("un id contato in un altro modo, un esercizio senza catalogo, o la seduta di un altro non scrivono niente")
     void anythingElseWritesNothing() {
-        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), "Barbell_Bench_Press_-_Medium_Grip", "it", NONE))
-                .as("un radio cambiato a mano").isFalse();
+        // Dal 25/11 «O cerca fra tutti» accetta ogni esercizio contato a ripetizioni come lo squat
+        // (ReplacingSearchesTheWholeCatalogTest); il plank, contato a secondi, no.
+        assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), "Plank", "it", NONE))
+                .as("un radio cambiato a mano, contato a secondi").isFalse();
         assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), SQUAT, "it", NONE))
                 .as("lui stesso non è un'alternativa").isFalse();
         assertThat(service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it", NONE))

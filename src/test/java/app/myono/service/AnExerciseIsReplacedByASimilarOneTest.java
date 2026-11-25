@@ -104,12 +104,14 @@ class AnExerciseIsReplacedByASimilarOneTest {
     }
 
     @Test
-    @DisplayName("un id che non è fra i simili, o la scheda di un altro, non scrive niente")
+    @DisplayName("un id contato in un altro modo, o la scheda di un altro, non scrive niente")
     void anythingElseWritesNothing() {
         aCardWithASquat();
 
-        assertThat(service.replace(ATHLETE, plan.getId(), squat.getId(), "Barbell_Bench_Press_-_Medium_Grip", "it"))
-                .as("la panca non è uno squat").isFalse();
+        // Dal 25/11 «O cerca fra tutti»: la panca, contata a ripetizioni come lo squat, può prenderne il posto
+        // (ReplacingSearchesTheWholeCatalogTest). Il plank no: si conta a secondi, e le serie della carta sarebbero sbagliate.
+        assertThat(service.replace(ATHLETE, plan.getId(), squat.getId(), "Plank", "it"))
+                .as("il plank si conta a secondi").isFalse();
         assertThat(service.replace(ATHLETE, plan.getId(), squat.getId(), null, "it")).isFalse();
         UUID stranger = UUID.randomUUID();
         assertThat(service.replace(stranger, plan.getId(), squat.getId(),

@@ -6904,7 +6904,7 @@ window.myonoDito = (function () {
   function addExercise(form) {
     var exercises = exerciseRows(form);
     var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
-    if (exercises.length >= max) return;
+    if (exercises.length >= max) return null;
 
     var template = form.querySelector('[data-plan-create-exercise-template]');
     var list = form.querySelector('[data-plan-create-exercise-list]');
@@ -6918,7 +6918,25 @@ window.myonoDito = (function () {
 
     var input = row.querySelector('.plan-create-exercise-name input');
     if (input) input.focus();
+    return row;
   }
+
+  /* Le carte delle scelte fatte nel catalogo con i filtri (25/11, catalogo.js): una per esercizio, con il nome e l'id
+     scritti come una scelta del menu a tendina, cosi' il riassunto e la miniatura seguono. Fino al tetto delle carte. */
+  window.myonoNuoveCarte = function (comando, scelte) {
+    var form = comando.closest('[data-plan-create-wizard]');
+    if (!form) return;
+    // Prima le carte ancora senza nome (la creazione parte con una vuota), poi carte nuove.
+    var vuote = exerciseRows(form).filter(function (row) {
+      var campo = row.querySelector('[data-catalog-field]');
+      return campo && !campo.value.trim();
+    });
+    scelte.forEach(function (scelta) {
+      var row = vuote.length ? vuote.shift() : addExercise(form);
+      var field = row && row.querySelector('[data-catalog-field]');
+      if (field && typeof window.myonoSceltaDelCatalogo === 'function') window.myonoSceltaDelCatalogo(field, scelta);
+    });
+  };
 
   function removeExercise(form, button) {
     var exercises = exerciseRows(form);
@@ -10670,6 +10688,12 @@ document.addEventListener('toggle', function (event) {
   function anchorOf(field) {
     return field.closest('label') || field;
   }
+
+  /* La scelta fatta nel foglio del catalogo (catalogo.js, i cursori accanto al nome, 25/11): la stessa di una riga di
+     questo menu, con gli stessi eventi, cosi' la carta si salva e la miniatura cambia come per il menu. */
+  window.myonoSceltaDelCatalogo = function (field, row) {
+    pick(field, row);
+  };
 
   function show(field) {
     var hits = search(field.value);

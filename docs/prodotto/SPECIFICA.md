@@ -2220,6 +2220,12 @@ informativo senza vendor lock-in.
     > libero: il catalogo passa da 204 a 282, e 266 hanno il disegno. Si trovano scrivendo il nome, nelle due lingue, e in
     > «Sostituisci»; la scheda che costruisce Myono li propone per schema di movimento, non ancora per la disciplina
     > dell'atleta, che decide Davide. `docs/DECISIONI.md` 2026-11-24 (3).
+    > **[v4.607] (2026-11-25)** **Il catalogo con i filtri.** «+ Aggiungi esercizio» della scheda, della seduta e della
+    > creazione guidata apre il catalogo: la ricerca, Zona, Attrezzo e Tipo in tendine a due colonne con il numero accanto a
+    > ogni voce, i filtri scelti con la X, i più usati in cima; se ne scelgono anche più d'uno. I cursori accanto al nome di
+    > un esercizio aprono lo stesso catalogo per sceglierne uno. «Sostituisci» ha sotto ai simili «O cerca fra tutti», con
+    > la zona e il tipo dell'esercizio già scelti, e accetta ogni esercizio contato allo stesso modo (fino alla v4.606 solo i
+    > simili). Anelli, slitta, corda e sandbag sono attrezzi a sé, non più «altro». `docs/DECISIONI.md` 2026-11-25.
   - **Nella scatola il carico si legge come nella lingua**, «62,5», come il numero del piano sopra; il
     server legge virgola e punto, e salvare senza toccarlo non cambia niente. La spunta è alta come le
     scatole accanto.

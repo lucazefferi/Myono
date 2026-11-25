@@ -248,6 +248,28 @@ public class GymCandidates {
                 .toList();
     }
 
+    /**
+     * Tutti gli esercizi che possono prendere il posto di questo, oltre ai simili (25/11, il catalogo con i filtri in
+     * «Sostituisci»: «O cerca fra tutti»): quelli contati allo stesso modo - ripetizioni, secondi o metri, perché la
+     * sostituzione tiene le serie e i recuperi della carta - non ritirati, e non lui. Qualunque schema: chi cerca fra tutti
+     * sceglie da sé, i filtri del foglio partono dalla sua zona e dal suo tipo. Nell'ordine del catalogo; niente per un id
+     * che il catalogo non conosce.
+     */
+    public List<CatalogExercise> countedAlike(String catalogId) {
+        CatalogExercise exercise = catalog.find(catalogId).orElse(null);
+        if (exercise == null) {
+            return List.of();
+        }
+        return catalog.all().stream()
+                .filter(other -> !other.retired() && !other.id().equals(exercise.id()) && other.dose() == exercise.dose())
+                .toList();
+    }
+
+    /** Se un esercizio può prendere il posto di un altro: uno dei simili, o uno contato allo stesso modo. */
+    public boolean canReplace(String catalogId, String withId) {
+        return withId != null && countedAlike(catalogId).stream().anyMatch(other -> other.id().equals(withId));
+    }
+
     private List<CatalogExercise> fitting(GymSkeleton.Slot slot, GymNeeds needs) {
         List<CatalogExercise> fitting = new ArrayList<>();
         for (CatalogExercise exercise : catalog.all()) {

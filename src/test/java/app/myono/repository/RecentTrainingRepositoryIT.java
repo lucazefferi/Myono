@@ -94,6 +94,41 @@ class RecentTrainingRepositoryIT extends DatabaseIntegrationTestBase {
                 new RecentTrainingRepository.Race(null, TODAY.minusDays(2), "Gara senza disciplina"));
     }
 
+    /**
+     * «I più usati prima» nel foglio del catalogo (25/11): gli esercizi collegati delle sedute finite, il più fatto prima;
+     * non quelli lasciati fuori, non una seduta aperta, non prima della finestra, non di un altro atleta.
+     */
+    @Test
+    @DisplayName("i più usati: il più fatto prima, solo sedute finite e sue, dalla data chiesta")
+    void theMostUsedComeFirst() {
+        UUID athlete = ItUsers.insert(jdbc, "recenti-usati");
+        UUID other = ItUsers.insert(jdbc, "recenti-usati-altro");
+        String squat = "Barbell_Squat";
+        String bench = "Barbell_Bench_Press_-_Medium_Grip";
+        String row = "Bent_Over_Barbell_Row";
+        for (int day = 1; day <= 3; day++) {
+            linked(session(athlete, at(TODAY.minusDays(day), 18, 0), true), 1, bench, false);
+        }
+        linked(session(athlete, at(TODAY.minusDays(4), 18, 0), true), 1, squat, false);
+        linked(session(athlete, at(TODAY.minusDays(5), 18, 0), true), 1, row, true);
+        linked(session(athlete, at(TODAY.minusDays(1), 8, 0), false), 1, row, false);
+        linked(session(athlete, at(TODAY.minusDays(400), 18, 0), true), 1, row, false);
+        for (int day = 1; day <= 5; day++) {
+            linked(session(other, at(TODAY.minusDays(day), 18, 0), true), 1, row, false);
+        }
+        exercise(session(athlete, at(TODAY.minusDays(2), 7, 0), true), 1, "Esercizio mio", false, true);
+
+        assertThat(repository.mostUsed(athlete, at(TODAY.minusDays(365), 0, 0).toInstant()))
+                .containsExactly(bench, squat);
+    }
+
+    private void linked(UUID session, int position, String catalogId, boolean leftOut) {
+        jdbc.update("""
+                INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name, left_out, catalog_id)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?)
+                """, session, position, catalogId, leftOut, catalogId);
+    }
+
     private void event(UUID athlete, LocalDate day, String kind, String sport, String title) {
         jdbc.update("""
                 INSERT INTO athlete_events (id, user_id, event_on, kind, sport, title)

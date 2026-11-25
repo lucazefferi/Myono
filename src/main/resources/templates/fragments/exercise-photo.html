@@ -21,6 +21,9 @@
   con una posa sola la miniatura ha un'immagine, che non si alterna, e niente data-photo-end; app.js lo legge e il
   foglio non dice «Partenza» e «Arrivo» (app.css, is-one-pose).
 
+  Le immagini arrivano quando si vedono (loading="lazy", 25/11): il foglio del catalogo ha una miniatura per esercizio, e
+  aprendolo il telefono non deve scaricarle tutte.
+
   Un collegamento e non un bottone: senza script porta alla foto di partenza, che e' meglio di niente; con lo script
   data-sheet-open apre il foglio «exercise-photo», uno per pagina, che il modulo «La foto di un esercizio» di app.js
   riempie dai data-photo-* di quella toccata. Il nome e la spiegazione li scrive comunque il server, qui. Dentro a un
@@ -36,8 +39,8 @@
                 data-photo-cue=${photo.cue(language)},
                 data-photo-start=@{${photo.picture(0)}},
                 data-photo-end=${photo.onePose()} ? null : @{${photo.picture(1)}}">
-        <img alt="" width="56" height="56" th:src="@{${photo.thumbnail(0)}}">
-        <img alt="" width="56" height="56" th:unless="${photo.onePose()}" th:src="@{${photo.thumbnail(1)}}">
+        <img alt="" width="56" height="56" loading="lazy" th:src="@{${photo.thumbnail(0)}}">
+        <img alt="" width="56" height="56" loading="lazy" th:unless="${photo.onePose()}" th:src="@{${photo.thumbnail(1)}}">
     </a>
     <span class="exercise-thumb" th:if="${photo == null}" aria-hidden="true">
         <th:block th:replace="~{fragments/icons :: icon('gym')}"></th:block>

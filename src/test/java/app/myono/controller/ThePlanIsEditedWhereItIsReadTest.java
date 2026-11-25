@@ -266,7 +266,7 @@ class ThePlanIsEditedWhereItIsReadTest {
         UUID born = UUID.randomUUID();
         when(server.plans.addExercise(GymPages.ATHLETE, plan.id())).thenReturn(Optional.of(born));
         RedirectAttributesModelMap added = new RedirectAttributesModelMap();
-        assertThat(server.controller.addExercise(plan.id(), null, new ExtendedModelMap(), added, NO_RESPONSE))
+        assertThat(server.controller.addExercise(plan.id(), null, null, null, new ExtendedModelMap(), added, NO_RESPONSE))
                 .isEqualTo("redirect:/plans/" + plan.id() + "#exercise-" + born);
     }
 
@@ -279,14 +279,14 @@ class ThePlanIsEditedWhereItIsReadTest {
         when(server.plans.addExercise(GymPages.ATHLETE, plan.id())).thenReturn(Optional.empty());
 
         ExtendedModelMap model = new ExtendedModelMap();
-        String view = server.controller.addExercise(plan.id(), "true", model, new RedirectAttributesModelMap(),
+        String view = server.controller.addExercise(plan.id(), null, null, "true", model, new RedirectAttributesModelMap(),
                 NO_RESPONSE);
         assertThat(view).isEqualTo(TrainingPlanController.BUILDER);
         assertThat(TemplatePages.element(TemplatePages.view(view, new HashMap<>(model)), "data-arrive-here"))
                 .contains("La scheda è piena");
 
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
-        server.controller.addExercise(plan.id(), null, new ExtendedModelMap(), flash, NO_RESPONSE);
+        server.controller.addExercise(plan.id(), null, null, null, new ExtendedModelMap(), flash, NO_RESPONSE);
         Map<String, Object> after = new HashMap<>(flash.getFlashAttributes());
         assertThat(after).containsEntry("builderError", "plan.exercise.full");
         assertThat(TemplatePages.element(GymPages.planPage(server.open(plan, null, after)), "data-arrive-here"))

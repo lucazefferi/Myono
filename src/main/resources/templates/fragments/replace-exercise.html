@@ -14,7 +14,8 @@
   (pageOpen), un pannello con la X che è un collegamento alla scheda (CLAUDE.md delle risorse, «Un foglio che il
   server manda aperto»).
 
-  L'id lo controlla il server contro gli stessi simili: un radio cambiato a mano non scrive niente. Un esercizio senza
+  L'id lo controlla il server: uno dei simili o, dal 25/11, uno contato allo stesso modo («O cerca fra tutti», sotto ai
+  simili); un radio cambiato a mano non scrive niente. Un esercizio senza
   simili contati allo stesso modo (un trasporto) ha il foglio lo stesso, con la frase che lo dice e senza invio.
 */-->
 <dialog th:fragment="sheet" class="trend-dialog checkin-dialog replace-dialog" data-trend-sheet
@@ -40,15 +41,31 @@
             </button>
         </header>
 
+        <div class="replace-scroll">
         <p class="muted replace-copy" th:unless="${#lists.isEmpty(swap.swap().options())}"
            th:text="#{plan.replace.copy}">
             The same movement. Sets, reps and rests stay; you put the load back in.</p>
         <p class="muted replace-copy" th:if="${#lists.isEmpty(swap.swap().options())}" th:text="#{plan.replace.none}">
             No exercise of the same movement is counted the same way.</p>
 
+        <p class="catalog-section" th:if="${swap.all() != null and !#lists.isEmpty(swap.swap().options())}"
+           th:text="#{catalog.replace.similar}">Simili</p>
         <div th:replace="~{fragments/replace-exercise :: options(${swap.swap().options()}, ${swap.language()})}"></div>
+        <!--/* «O cerca fra tutti» (25/11, il mock D dei filtri): il catalogo con i filtri, solo gli esercizi contati allo stesso
+             modo (GymCandidates.countedAlike, la regola con cui il server accetta la scelta), con la zona e il tipo di questo gia'
+             scelti. I pallini sono dello stesso gruppo dei simili: si sceglie uno, sopra o sotto. */-->
+        <th:block th:if="${swap.all() != null and !#lists.isEmpty(swap.all().rows())}">
+            <p class="catalog-section" th:text="#{catalog.replace.all}">O cerca fra tutti</p>
+            <p class="muted replace-copy catalog-dose"
+               th:with="doseKey=${'catalog.replace.dose.' + swap.all().rows()[0].exercise().dose()}"
+               th:text="#{${doseKey}(${swap.swap().exerciseName()})}">Solo
+                quelli contati a ripetizioni.</p>
+            <div th:replace="~{fragments/catalog-sheet :: browser(${swap.all()}, 'catalogId')}"></div>
+        </th:block>
+        </div>
 
-        <div class="checkin-save-row" th:unless="${#lists.isEmpty(swap.swap().options())}">
+        <div class="checkin-save-row"
+             th:unless="${#lists.isEmpty(swap.swap().options()) and (swap.all() == null or #lists.isEmpty(swap.all().rows()))}">
             <button class="btn btn-primary checkin-submit" type="submit"
                     th:text="#{plan.replace.submit}">Replace</button>
         </div>
@@ -170,7 +187,20 @@
                 <input type="hidden" name="pickedId" data-catalog-id value="">
             </span>
         </label>
+        <p class="catalog-section" th:if="${todaySwap.all() != null and !#lists.isEmpty(todaySwap.swap().options())}"
+           th:text="#{catalog.replace.similar}">Simili</p>
         <div th:replace="~{fragments/replace-exercise :: options(${todaySwap.swap().options()}, ${todaySwap.language()})}"></div>
+        <!--/* «O cerca fra tutti» (25/11, il mock D dei filtri): il catalogo con i filtri, solo gli esercizi contati allo stesso
+             modo (GymCandidates.countedAlike, la regola con cui il server accetta la scelta), con la zona e il tipo di questo gia'
+             scelti. I pallini sono dello stesso gruppo dei simili: si sceglie uno, sopra o sotto. */-->
+        <th:block th:if="${todaySwap.all() != null and !#lists.isEmpty(todaySwap.all().rows())}">
+            <p class="catalog-section" th:text="#{catalog.replace.all}">O cerca fra tutti</p>
+            <p class="muted replace-copy catalog-dose"
+               th:with="doseKey=${'catalog.replace.dose.' + todaySwap.all().rows()[0].exercise().dose()}"
+               th:text="#{${doseKey}(${todaySwap.swap().exerciseName()})}">Solo
+                quelli contati a ripetizioni.</p>
+            <div th:replace="~{fragments/catalog-sheet :: browser(${todaySwap.all()}, 'catalogId')}"></div>
+        </th:block>
         <th:block th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
             <div th:replace="~{fragments/replace-exercise :: figures(${todaySwap.swap()})}"></div>
         </th:block>

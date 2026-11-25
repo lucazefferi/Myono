@@ -4843,6 +4843,24 @@ serve (`GymCandidates.score`). Può darsi che la regola dei punti vada ritoccata
 mette mai negli spazi della disciplina: a chi fa CrossFit o Hyrox la scheda automatica non propone i loro kettlebell e
 anelli. E i nomi e le istruzioni restano quelli che ho scritto io, senza la revisione che il 04/10 ha avuto ogni voce.
 
+## 106. Il filtro Disciplina e «Altro»: le schede per ogni sport — *rimandato da Luca (25/11: «gli altri vedremo dopo»)*
+
+**Cos'è.** Il mock dei filtri del catalogo aveva una quarta pastiglia, Disciplina (gli esercizi che servono una disciplina,
+dal campo `serves`), e il 25/11 Luca ha chiesto di aggiungerle «Altro», *«che apre tendina per inserire nome a mano e
+crearsi schede a mano per qualsiasi sport»*. I filtri sono andati senza tutte e due (`docs/DECISIONI.md` 2026-11-25).
+
+**Cosa va deciso.**
+1. La Disciplina adesso, sapendo che 106 esercizi su 282 non ne hanno nessuna (fra loro i 78 di RepDB, §105), o insieme
+   alla revisione di Davide.
+2. «Altro»: la decima pastiglia apre «Che sport fai?»; il catalogo non sa quali esercizi servono quello sport, quindi la
+   lista non si restringe, e il nome va sulla scheda. Le schede di uno sport scritto a mano stanno in «Scegli la scheda»
+   sotto «Altro sport» (oggi solo «Inizia» a tempo): fatte di esercizi del catalogo, come la palestra (la proposta), o a
+   blocchi come corsa e nuoto. Serve una migrazione: oggi una scheda è solo di nove sport (V149) e non ha un nome di sport.
+   Mock: `altro-1-tendina`, `altro-2-nome`, `altro-3-scegli-la-scheda` (25/11).
+
+**Se non si fa.** Chi cerca gli esercizi di una disciplina li trova per zona, attrezzo e tipo, non per sport; e chi fa uno
+sport che l'app non ha non può farsene una scheda: solo una sessione a tempo.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

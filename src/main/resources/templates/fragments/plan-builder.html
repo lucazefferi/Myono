@@ -274,13 +274,17 @@
           serie vuota". In fondo alle carte, dove c'era «Modifica scheda» (mock del 05/10), e nessun
           campo da portarsi dietro: i campi delle carte si sono gia' salvati, in fila prima di lui.
         */-->
-        <form class="plan-add-new" data-plan-add-exercise th:unless="${reordering == true}"
+        <form class="plan-add-new" data-plan-add-exercise data-catalog-adds th:unless="${reordering == true}"
               th:action="@{'/plans/' + ${plan.id()} + '/exercises'}" method="post"
               th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises'}"
               hx-target="#plan-builder" hx-swap="outerHTML" hx-sync="closest main:queue all">
             <!--/* Il bottone pieno del tracker, «Aggiungi un esercizio», con le sue classi (Luca, 05/10: la scheda
                  come l'allenamento, e «procedi» sul bottone pieno): il «+» e' un buco nell'accento. */-->
-            <button class="plan-new plan-add-open" type="submit">
+            <!--/* Con lo script apre il catalogo (25/11, Luca: «5 ok»): si cerca o si filtra, e se ne scelgono anche piu'
+                 d'uno, che partono con questo modulo come catalogId (catalogo.js); o il nome scritto, come name. Senza,
+                 crea «Nuovo esercizio» come sempre. */-->
+            <button class="plan-new plan-add-open" type="submit"
+                    th:attr="data-catalog-open=@{/esercizi/scegli(modo='tanti')}, data-catalog-eyebrow=${plan.name()}">
                 <span class="plan-new-plus" aria-hidden="true">+</span>
                 <span class="plan-add-title" th:text="#{plan.exercise.add}">Add exercise</span>
             </button>
@@ -329,11 +333,21 @@
                  nomi») - e su Android, con il campo misurato sul testo, tagliava il nome a meta'. */-->
             <div class="plan-line-name">
                 <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${number})}">Esercizio 1</span>
-                <label class="plan-line-name-field">
-                    <th:block th:replace="~{fragments/plan-builder :: nameField(false)}"></th:block>
-                    <input type="hidden" name="exercises[0].catalogId" data-catalog-id
-                           th:value="${exercise.catalogId()}">
-                </label>
+                <!--/* I cursori accanto al nome (25/11, il mock A dei filtri): aprono il catalogo con i filtri, e la scelta
+                     scrive il nome e l'id come una riga del menu a tendina (catalogo.js). Solo con lo script. */-->
+                <div class="catalog-browse-row">
+                    <label class="plan-line-name-field">
+                        <th:block th:replace="~{fragments/plan-builder :: nameField(false)}"></th:block>
+                        <input type="hidden" name="exercises[0].catalogId" data-catalog-id
+                               th:value="${exercise.catalogId()}">
+                    </label>
+                    <button class="orb-x catalog-browse" type="button"
+                            th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')},
+                                     data-catalog-for='exercise-' + ${exercise.id()} + '-name',
+                                     data-catalog-eyebrow=${exercise.name()}, aria-label=#{catalog.open}">
+                        <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
+                    </button>
+                </div>
             </div>
         </div>
 

@@ -576,6 +576,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
 - 2026-11-24 (2) — Uno stile solo: i disegni di RepDB al posto delle foto, e un'immagine per ogni esercizio, sempre
 - 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
+- 2026-11-25 — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -53108,3 +53109,52 @@ disegno restano, come nella sezione di prima.
 serve ancora una disciplina (tutte e due viste rosse con un esercizio guastato apposta); gli id pubblicati crescono di 78.
 `EveryCatalogPhotoIsThereTest`: le immagini dei 282, nelle due misure e nella cartella giusta.
 `AGymWeekIsWrittenLikeATrainerWouldTest`: la guardia sopra la testa e il suo pattern.
+
+## 2026-11-25 — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
+
+**Cosa era.** Il catalogo è passato a 282 esercizi, e si trovavano in tre modi: scrivendo il nome con il menu a tendina,
+fra i quattro simili di «Sostituisci», o nelle schede di Myono. Luca, 24/11: *«Potremmo mettere un filtro a tendina [...]
+oltre a quello col nome (tipo per disciplina, tipo di attrezzo [...], zona muscolare [...], macchinari isolanti, macchinari
+non isolanti [...]) Sennò diventano tanti da scorrere. Anche in sostituzione esercizio e scheda da creare mentre la fai»*.
+Sul mock: le tendine *«tutte allineate non mischiate»*, e il 25/11 *«Filtri adesso, 3 come tua proposta, 5 ok, gli altri
+vedremo dopo»*.
+
+**Cosa fa ora.** Un foglio solo, il catalogo con i filtri (`fragments/catalog-sheet.html`, `CatalogSheet`,
+`static/js/catalogo.js`), in quattro posti:
+- **la scheda**: «+ Aggiungi esercizio» apre il catalogo, se ne scelgono anche più d'uno e arrivano come carte, col nome,
+  collegate, con come si esegue e una serie (`TrainingPlanService.addFromCatalog`); accanto al nome di ogni carta i cursori
+  aprono il catalogo per un esercizio solo, che si scrive come una scelta del menu a tendina;
+- **la seduta**, anche la palestra libera: il «+» fa lo stesso (`WorkoutSessionService.addFromCatalog`);
+- **la creazione guidata**: il «+» e i cursori, e le carte le crea il browser come prima;
+- **«Sostituisci»**, nella scheda e per oggi: sopra i simili, sotto «O cerca fra tutti» con la zona e il tipo dell'esercizio
+  già scelti. Il server accetta ogni esercizio contato allo stesso modo - ripetizioni, secondi o metri - perché la
+  sostituzione tiene le serie e i recuperi della carta (`GymCandidates.countedAlike`); fino a ieri solo i quattro simili.
+
+Dentro il foglio la ricerca (quella del menu a tendina, nelle due lingue), tre pastiglie che aprono la loro tendina - Zona,
+Attrezzo, Tipo - con le voci in due colonne uguali e il numero accanto, i filtri scelti con la X e «Azzera», e l'elenco con
+i più usati dall'atleta nell'ultimo anno in cima (`RecentTrainingRepository.mostUsed`), poi l'ordine del catalogo. Dentro
+una tendina le voci si sommano, fra tendine si restringe; il numero accanto a una voce conta gli altri filtri e la ricerca,
+non il suo, e una voce a zero si spegne. Un nome che non c'è si aggiunge com'è scritto, dal vuoto dell'elenco. Senza
+script il «+» fa quello di sempre («Nuovo esercizio») e il nome si scrive a mano.
+
+**Le scelte della proposta.**
+- *Macchinari isolanti e non* (la 3): non sono voci. Sono «Macchine» in Attrezzo con «Isolamento» o «Multiarticolari» in
+  Tipo: 8 e 9 oggi; la panca piana è Bilanciere con Multiarticolari. La nota della tendina Tipo lo dice.
+- *Gli attrezzi di «altro»*: free-exercise-db chiamava «altro» 33 esercizi; anelli (9), slitta (5), corda (5, la fune, la
+  corda per saltare, le battle rope), sandbag (3) hanno ora il loro attrezzo, la trazione con l'elastico va agli elastici,
+  e in «Altro» restano i 10 senza un attrezzo suo. Nessun conto cambiava con «altro» (`LoadProgression.kitOf` li tiene
+  dove stavano). `TheCatalogFiltersTest` rifiuta un «altro» che nel nome dice il suo attrezzo.
+- *Il tipo*: «Cardio e trasporti» del mock sono due voci, «Cardio» e «Trasporti»: insieme non stavano nella pastiglia, e
+  un vogatore e un farmer's walk non si cercano insieme.
+
+**Scostamenti dal mock, detti con le catture.** La Disciplina non c'è: è la 4 rimandata, con «Altro» (DA-FARE §106). Il
+foglio arriva dal server all'apertura, una richiesta (circa 38 KB compressi), e non dal catalogo che il menu a tendina tiene
+un giorno: così le righe, le parole e le miniature le scrive Thymeleaf nella lingua dell'atleta, e lo script non ha una
+copia del markup. Le miniature arrivano quando si vedono (`loading="lazy"`), anche nelle carte. Il vuoto dice cosa fare.
+
+**Non fatto, di proposito.** La ricerca del foglio non ordina per somiglianza come il menu: filtra e tiene l'ordine dei
+più usati. Il foglio non si tiene in cache: i più usati sono dell'atleta.
+
+**Prove**: `TheCatalogFiltersTest`, `TheCatalogSheetTest`, `ExercisesAreAddedFromTheCatalogTest`,
+`ReplacingSearchesTheWholeCatalogTest`, `RecentTrainingRepositoryIT.theMostUsedComeFirst` (su PostgreSQL), e le regole del
+filtro in `mobile/tests/catalogo.test.mjs`; tutte viste fallire togliendo la regola che tengono.

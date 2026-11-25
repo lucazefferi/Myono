@@ -634,6 +634,22 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 > con le sedute che «Collega» aveva portato con sé. Un nome che il catalogo non riconosce è un esercizio a sé, e
 > «Panca personal» resta «Panca personal». DECISIONI 2026-10-05 (13).
 
+
+### 7.5 Il catalogo con i filtri (25/11)
+
+Un foglio, quattro posti (`docs/DECISIONI.md` 2026-11-25): il «+» della scheda e della seduta (più scelte, che partono con il
+modulo come `catalogId`, o il nome scritto come `name`), i cursori accanto a un nome (una scelta, scritta nel campo come una
+del menu a tendina), il «+» della creazione guidata (le carte le fa il browser) e «Sostituisci» (sotto ai simili, i soli
+contati allo stesso modo: `GymCandidates.countedAlike`).
+- **Le voci**: Zona dai muscoli principali (`Muscle.zone`), Attrezzo (`Equipment.tool`: l'EZ col bilanciere, «nessuno» col
+  corpo libero), Tipo dallo schema (`Pattern.kind`). Solo le voci che il catalogo ha, nell'ordine degli enum.
+- **Le righe**: `CatalogSheet`, scritte dal server all'apertura (`GET /esercizi/scegli?modo=tanti|uno`), con le voci nei
+  `data-*` e le chiavi di ricerca normalizzate da `ExerciseCatalog.normalize`; i più usati dall'atleta nell'ultimo anno in
+  cima (`RecentTrainingRepository.mostUsed`).
+- **Lo script**: `static/js/catalogo.js`, le regole pure provate in `mobile/tests/catalogo.test.mjs`. Chi apre il foglio
+  porta `data-catalog-open`; la scelta va a `form[data-catalog-adds]`, al campo di `data-catalog-for`, o alle carte
+  (`data-catalog-cards`).
+
 ## 8. «Sostituisci»
 
 Sotto ogni esercizio, nelle linguette della proposta e sulla scheda: un foglio con 3-4 esercizi **simili** -
