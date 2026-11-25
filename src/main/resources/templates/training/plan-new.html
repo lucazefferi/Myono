@@ -217,20 +217,29 @@
             <fieldset class="programme-start">
                 <legend th:text="#{trainingPlan.form.duration}">How long</legend>
                 <label class="programme-pill">
-                    <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}">
+                    <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}" data-plan-duration>
                     <span th:text="#{trainingPlan.form.duration.weeks}">In weeks</span>
                 </label>
                 <label class="programme-pill">
-                    <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}">
+                    <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}" data-plan-duration>
                     <span th:text="#{trainingPlan.form.duration.date}">Until a date</span>
                 </label>
             </fieldset>
-            <label for="plan-weeks" th:text="#{trainingPlan.form.weeks(${mostWeeks})}">Weeks (1 to 52)</label>
-            <input type="text" id="plan-weeks" name="settimane" inputmode="numeric"
-                   th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
-                   th:value="${draft.weeks()}">
-            <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
-            <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
+            <!--/* Un campo per volta, quello della durata scelta (25/11, Luca: «se seleziono in weeks devo vedere solo
+                 "Weeks, 1 to 52" se seleziono Until vedo solo il campo Until»): con tutti e due a vista si scrivevano le
+                 settimane con «Fino al» scelto, e il server, che legge il campo della scelta, rispondeva di scegliere la
+                 durata. Lo script nasconde e spegne l'altro; senza script si vedono tutti e due, e il server legge lo stesso
+                 solo quello della scelta. */-->
+            <div data-plan-duration-for="settimane">
+                <label for="plan-weeks" th:text="#{trainingPlan.form.weeks(${mostWeeks})}">Weeks (1 to 52)</label>
+                <input type="text" id="plan-weeks" name="settimane" inputmode="numeric"
+                       th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
+                       th:value="${draft.weeks()}">
+            </div>
+            <div data-plan-duration-for="data">
+                <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
+                <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
+            </div>
         </div>
 
         <!--/*

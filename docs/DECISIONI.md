@@ -583,6 +583,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
 - 2026-11-25 (9) — «Me lo scrive Myono» per Hyrox e CrossFit: sceglie dal catalogo degli allenamenti, per il livello e il luogo
 - 2026-11-25 (10) — «Nuovo piano»: i giorni partono spenti, e le domande si staccano dalle pastiglie
+- 2026-11-25 (11) — «Quanto dura» mostra solo il campo della scelta
 - 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
 - 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
 - 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
@@ -51455,6 +51456,29 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-25 (11) — «Quanto dura» mostra solo il campo della scelta
+
+Luca, 25/11: *«il campo "Weeks, 1 to 52" non viene letto, anche se metto un valore il form si salva solo se metto valore nel
+campo "Until", tra l'altro che senso ha averli tutti e due visibili contemporaneamente, se seleziono in weeks devo vedere solo
+"Weeks, 1 to 52" se seleziono Until vedo solo il campo Until, il server deve prendere il valore in base al tipo di "how long"
+selezionato»*.
+
+**La causa**: il server leggeva già il campo della scelta (`durata`: le settimane con «In settimane», il giorno con «Fino a un
+giorno»), ma la pagina mostrava i due campi insieme sotto le due pastiglie. Con «Fino a un giorno» scelto le settimane scritte
+non contavano, e il piano rispondeva di scegliere la durata finché non si scriveva il giorno: il campo a vista non diceva quale
+dei due valeva.
+
+- **Un campo per scelta.** Ognuno sta in un contenitore con il valore della sua pastiglia (`data-plan-duration-for`), e lo
+  script del modulo (`app.js`, «Nuovo piano») nasconde e spegne quello dell'altra scelta, a ogni cambio. Spento non parte.
+  Senza script si vedono tutti e due, e il server legge comunque quello della scelta.
+- `TheDurationIsReadFromItsChoiceTest`: il server con tutti e due i campi pieni legge quello della scelta, nei due versi, e la
+  pagina lega ogni contenitore al valore della sua pastiglia. Provato nel browser con lo script vero: un tocco sulla pastiglia
+  scambia il campo.
+
+**Non fatto**: 52 settimane con «Inizia lunedì» finiscono oltre l'anno da oggi, e il piano le rifiuta con la frase della
+durata, anche se l'etichetta dice «da 1 a 52». È un'altra causa, nel servizio (`PlanBookService`, il tetto contato da oggi e
+non dall'inizio): da decidere con Luca.
 
 ## 2026-11-25 (10) — «Nuovo piano»: i giorni partono spenti, e le domande si staccano dalle pastiglie
 
