@@ -86,6 +86,31 @@ class AWorkoutPickedFromTheCatalogueTest {
                 .workout().format()).as("ritmo gara non è la simulazione").isNotEqualTo(CatalogWorkout.Format.SIMULATION);
     }
 
+    /**
+     * La pagina costruisce la chiave di ogni scelta dallo sport ({@code plan.catalogPick.HYROX.race_pace}): una scelta che il
+     * catalogo apre a uno sport nuovo senza la sua frase sarebbe una pastiglia «??…??» (revisione del 25/11). E la frase
+     * senza argomenti ha l'apostrofo singolo: Spring la rende com'è scritta.
+     */
+    @Test
+    @DisplayName("ogni scelta che il catalogo dà ha la sua frase nelle due lingue, e gli apostrofi sono singoli")
+    void everyChoiceHasItsWords() throws Exception {
+        ScheduleTemplates templates = templates(null);
+        for (String bundle : List.of("src/main/resources/messages_it.properties", "src/main/resources/messages.properties")) {
+            java.util.Properties words = new java.util.Properties();
+            try (var in = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of(bundle),
+                    java.nio.charset.StandardCharsets.UTF_8)) {
+                words.load(in);
+            }
+            for (SportType sport : SportType.values()) {
+                for (Pick pick : templates.picksFor(ATHLETE, sport)) {
+                    assertThat(words.getProperty("plan.catalogPick." + sport.id() + "." + pick.id()))
+                            .as(bundle + " " + sport + " " + pick).isNotBlank();
+                }
+            }
+            assertThat(words.getProperty("plan.catalogPick.none")).as(bundle).doesNotContain("''");
+        }
+    }
+
     @Test
     @DisplayName("chi si allena a casa con i manubri riceve solo quello che a casa si fa")
     void whereTheAthleteTrains() {

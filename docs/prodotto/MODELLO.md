@@ -163,8 +163,10 @@ dall'atleta al primo passo, mai dalla foto. Stessa chiamata della palestra (un m
 riserva delle foto, il posto, la ricevuta con l'etichetta `photo:blocks-scan`, il controllo delle trascrizioni). Quello
 che torna lo pulisce Java (`BlocksJson`: tipi che non ci sono, misure fuori scala, due misure su un blocco, stazioni
 fuori da Hyrox, al più 20 blocchi) e **riempie il passo «Scheda» senza salvarlo**: la scheda nasce con «Crea scheda»,
-con gli stessi controlli di una scritta a mano. «Me la scrive Myono» per questi sport è «A breve»: il modello non scrive
-ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi.
+con gli stessi controlli di una scritta a mano. «Me lo scrive Myono» per questi sport è «A breve»: il modello non scrive
+ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi. **Tranne Hyrox e CrossFit, dal 25/11**:
+lì la carta sceglie Java, dal catalogo degli allenamenti, per lo stimolo chiesto, il livello e il luogo dell'atleta
+(`ScheduleTemplates.pickFor`), e il modello non entra (DECISIONI 2026-11-25 (9)).
 
 **Dal 25/10 il coach legge le analisi** (`LabFacts`, nella chat e in `AthletePortrait`, non nei riquadri della home): l'ultimo
 valore di ogni esame **del catalogo**, per chiave (`ferritin`, non il nome scritto), con i giorni dal prelievo contati da

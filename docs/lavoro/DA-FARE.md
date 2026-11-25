@@ -2947,7 +2947,7 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
   - **«Me la scrive Myono» per gli sport a blocchi** (in lista per decisione di Luca, 09/10: *«In DA-FARE»*). **Fatta il 25/11
     per Hyrox e CrossFit**, dal catalogo degli allenamenti (DECISIONI 2026-11-25 (9)); quello che segue resta per corsa, nuoto e
     gli altri. Oggi la carta
-    c'e', spenta e «A breve», nel passo «Come» di corsa, nuoto, Hyrox e degli altri. Il primo giro sarebbe come la palestra:
+    c'e', spenta e «A breve», nel passo «Come» di corsa, nuoto, OCR e degli altri. Il primo giro sarebbe come la palestra:
     Java imposta la scheda (i modelli di L6, adattati al livello e ai passi dichiarati), il modello sceglie e spiega, e
     l'atleta la vede nel passo «Scheda» prima di crearla. **Prima servono le regole di Davide**: per livello e per sport,
     quante ripetute e di che lunghezza, a che ritmo rispetto al chilometro secco o alla soglia, quanto recupero, e quanto
