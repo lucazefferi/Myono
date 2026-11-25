@@ -29,7 +29,7 @@ import app.myono.repository.UserDisciplineRepository;
  * configurazione, {@code AthleteDiscipline.Level.paceOneKm}), 5:00 se non l'ha detto, e gli stessi scarti che usa
  * {@link PlanWriter} per le sue sedute ({@link PlanWriter#EASY_OFFSET} e i fratelli): una regola in un posto.
  *
- * <p><b>I modelli di Hyrox vengono dal catalogo degli allenamenti</b> ({@link WorkoutCatalog}, 24/11, DA-FARE §104): la
+ * <p><b>I modelli di Hyrox vengono dal catalogo degli allenamenti</b> ({@link WorkoutCatalog}, 24/11, DA-FARE §108): la
  * simulazione e «Corsa e wall ball» erano scritti qui, con le stazioni senza metri; ora sono due allenamenti del catalogo,
  * nella versione del livello dell'atleta ({@link PlanWriter#hyroxLevel}), con la corsa al suo passo di gara e il peso di
  * gara in chili per il suo sesso ({@link WorkoutBlocks}).
@@ -202,7 +202,7 @@ public class ScheduleTemplates {
 
     /**
      * Un allenamento del catalogo scritto come la scheda di questo atleta in {@code sport}, col nome dell'allenamento:
-     * quello che il piano salva per una sua seduta ({@link CatalogCards}; DA-FARE §104, lotto 4). Le discipline e il sesso
+     * quello che il piano salva per una sua seduta ({@link CatalogCards}; DA-FARE §108, lotto 4). Le discipline e il sesso
      * li ha già letti chi chiama, una volta per tutte le schede di un piano.
      */
     public PlanBlocksForm written(List<AthleteDiscipline> mine, Sex sex, SportType sport, CatalogWorkout workout,

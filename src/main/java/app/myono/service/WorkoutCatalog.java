@@ -30,7 +30,7 @@ import app.myono.model.TrainingPlan;
 import app.myono.model.TrainingPlanBlock;
 
 /**
- * Il catalogo degli allenamenti di Hyrox, CrossFit e OCR, in memoria (24/11, DA-FARE §104, lotto 1): il gemello di
+ * Il catalogo degli allenamenti di Hyrox, CrossFit e OCR, in memoria (24/11, DA-FARE §108, lotto 1): il gemello di
  * {@link ExerciseCatalog}, per le sedute che non si compongono un esercizio alla volta.
  *
  * <p><b>Perché esiste.</b> Davide, 24/11: <i>«un database di schede sensate da cui attingere»</i>. Per questi sport il

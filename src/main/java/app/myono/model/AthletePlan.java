@@ -9,7 +9,7 @@ import java.util.Locale;
  * <p><b>I piani sono decisi</b> ({@code docs/DECISIONI.md} 2026-11-21 (6) «I piani» e (8)): fino al 22/11 qui c'erano solo
  * {@code FREE} e {@code PAID}, chi paga e chi no, perché i piani non c'erano ancora. {@code PAID} è diventato
  * {@link #PRO} (V245, la scelta di Luca del 22/11). Dal 22/11 al 24/11 c'era anche il Premium: Luca, 23/11, «Premium va
- * via» (DECISIONI 2026-11-24 (3)), e la V250 ha portato sul Pro chi ce l'aveva. Quello che un piano può fare - i tetti, le funzioni - non sta qui:
+ * via» (DECISIONI 2026-11-24 (6)), e la V250 ha portato sul Pro chi ce l'aveva. Quello che un piano può fare - i tetti, le funzioni - non sta qui:
  * sta in chi lo legge ({@code AiBudgetGuard}), e le cifre in {@code docs/prodotto/LIMITI.md}.
  *
  * <p><b>Il piano salvato non è il piano in vigore.</b> Una prova di 14 giorni in corso, o un admin «Senza limiti»,

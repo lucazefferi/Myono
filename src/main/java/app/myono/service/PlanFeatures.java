@@ -26,7 +26,7 @@ import app.myono.model.PlanInForce;
  *       Salute, le proposte per un dolore o per i DOMS, le corse saltate riprese sui lenti - da Pro;</li>
  *   <li>{@link Feature#COACH_REARRANGES}: riorganizzare la settimana parlando con il coach, da Pro;</li>
  *   <li>{@link Feature#RACE_PLANS}: i piani verso una gara, con avvicinamento e scarico, da Pro (fino al 24/11 solo
- *       Premium, che non c'è più: DECISIONI 2026-11-24 (3));</li>
+ *       Premium, che non c'è più: DECISIONI 2026-11-24 (6));</li>
  *   <li>{@link Feature#DIET_PLAN}: il piano alimentare caricato e il suo monitor, da Pro; l'alimentazione a parole resta a
  *       tutti.</li>
  * </ul>

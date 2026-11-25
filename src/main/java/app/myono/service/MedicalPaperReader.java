@@ -26,7 +26,7 @@ import app.myono.repository.UserAccountRepository;
 
 /**
  * Legge le foto di un foglio medico, e dice che cos'è: una tabella di valori di laboratorio, il testo di un referto, o
- * tutti e due (24/11, DA-FARE §105 punti 7 e 8).
+ * tutti e due (24/11, DA-FARE §107 punti 7 e 8).
  *
  * <p><b>Perché una lettura sola.</b> Luca, 23/11: <i>«ci deve essere una sezione unica per caricare sia referti che
  * analisi. Il modello deve capire: se è un referto scritto lo copia, se sono analisi lo mette nelle analisi»</i>. Fino ad
@@ -167,7 +167,7 @@ public class MedicalPaperReader {
             reply = ModelReply.text(response);
         } catch (RuntimeException e) {
             log.warn("Reading a medical paper failed for user {}: {}", userId, e.toString());
-            // Una foto che il modello non ha letto non conta (DA-FARE §105 punto 5): la sua spesa sì.
+            // Una foto che il modello non ha letto non conta (DA-FARE §107 punto 5): la sua spesa sì.
             budget.photoUnread(reservation.callId());
             return Read.refused("paper.error.providerDown");
         } finally {

@@ -37,7 +37,7 @@ class ScheduleTemplatesTest {
     }
 
     /**
-     * Con i due cataloghi veri: i modelli di Hyrox vengono da quello degli allenamenti (24/11, DA-FARE §104). {@code sex} è
+     * Con i due cataloghi veri: i modelli di Hyrox vengono da quello degli allenamenti (24/11, DA-FARE §108). {@code sex} è
      * quello del profilo dell'atleta, o null per chi non l'ha detto.
      */
     private static ScheduleTemplates withCatalogues(UserDisciplineRepository disciplines, app.myono.model.Sex sex) {
@@ -96,7 +96,7 @@ class ScheduleTemplatesTest {
     }
 
     /**
-     * I due modelli di Hyrox vengono dal catalogo degli allenamenti (24/11, DA-FARE §104): prima erano scritti qui, la
+     * I due modelli di Hyrox vengono dal catalogo degli allenamenti (24/11, DA-FARE §108): prima erano scritti qui, la
      * simulazione con le stazioni senza metri e la corsa alla soglia per tutti. Ora la versione è quella del livello
      * dell'atleta, e la corsa va al passo di gara del suo tempo dichiarato. La prova confronta con la versione del file, e
      * non con i suoi numeri: quelli li corregge Davide.

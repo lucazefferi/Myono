@@ -1,7 +1,7 @@
 SET LOCAL lock_timeout = '5s';
 
--- Un blocco di una scheda nomina un esercizio del catalogo (24/11, docs/lavoro/DA-FARE.md §104, lotto 2; DECISIONI
--- 2026-11-24 (4)). Fino a qui un blocco nominava una stazione di Hyrox o niente: un WOD di CrossFit - «21 thruster, 21
+-- Un blocco di una scheda nomina un esercizio del catalogo (24/11, docs/lavoro/DA-FARE.md §108, lotto 2; DECISIONI
+-- 2026-11-24 (7)). Fino a qui un blocco nominava una stazione di Hyrox o niente: un WOD di CrossFit - «21 thruster, 21
 -- trazioni» - non aveva dove scrivere il movimento, se non nel campo «Passo» insieme al carico.
 --
 -- catalog_id è l'id del catalogo degli esercizi, lo stesso degli esercizi della palestra (V139): un nome solo per lo

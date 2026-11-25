@@ -679,7 +679,7 @@ public class ChatService {
             BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
             toolRounds.toolsUsedBy(turnId);
             budget.recordRounds(callId, rounds.promptTokens(), rounds.completionTokens());
-            // Una foto mandata con un messaggio senza risposta non conta fra le foto (24/11, DA-FARE §105 punto 5): i
+            // Una foto mandata con un messaggio senza risposta non conta fra le foto (24/11, DA-FARE §107 punto 5): i
             // giri pagati sì. Un messaggio senza foto ha una riga senza corsia, che photoUnread lascia com'è.
             budget.photoUnread(callId);
             if (e instanceof BoundedToolRounds.RoundsSpent) {

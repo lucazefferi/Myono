@@ -320,7 +320,7 @@ public class MealEstimateService {
             // testo nullo, che lo spezzava: l'eccezione finiva qui sotto in «fornitore non raggiungibile», e il
             // pasto non si registrava col messaggio sbagliato («"Una mela" va, "due carote" no», Luca).
             if (!estimate.isEstimated()) {
-                // Una foto che il modello non ha letto non conta (24/11, DA-FARE §105 punto 5); un pasto scritto senza
+                // Una foto che il modello non ha letto non conta (24/11, DA-FARE §107 punto 5); un pasto scritto senza
                 // foto ha una riga senza corsia, che photoUnread lascia com'è.
                 budget.photoUnread(callId);
                 return MealEstimate.unavailable("nutrition.error.notReadable");

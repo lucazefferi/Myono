@@ -13,7 +13,7 @@ import app.myono.service.PlanFeatures.Feature;
 /**
  * Cosa può ogni piano (22/11, lotto 6): la tabella della decisione 2026-11-21 (7) e i piani della (6), in una classe sola.
  * Il Gratuito non ha niente di questo elenco, il Pro e la prova tutto, «Senza limiti» tutto. Fino al 24/11 i piani gara
- * erano del Premium, che non c'è più (DA-FARE §105).
+ * erano del Premium, che non c'è più (DA-FARE §107).
  */
 class PlanFeaturesTest {
 

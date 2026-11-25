@@ -444,7 +444,7 @@ class AScheduleOfEverySportTest {
     }
 
     /**
-     * Un blocco di CrossFit nomina un esercizio del catalogo (V251, DA-FARE §104 lotto 2): il campo «Esercizio» della
+     * Un blocco di CrossFit nomina un esercizio del catalogo (V251, DA-FARE §108 lotto 2): il campo «Esercizio» della
      * carta lo porta col suo nome, i suggerimenti sono l'elenco del catalogo una volta per pagina, e il titolo della carta
      * e la riga di «Riordina» dicono il movimento. Un blocco che non ne nomina resta com'era, e così gli altri sport,
      * dove il campo c'è ma non si vede (il foglio di stile) e l'elenco non si scarica nemmeno.

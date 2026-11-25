@@ -157,7 +157,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     }
 
     /**
-     * Chi ha detto il tempo di Hyrox ma non il passo di corsa (24/11, DA-FARE §104 lotto 4): il piano prende il chilometro
+     * Chi ha detto il tempo di Hyrox ma non il passo di corsa (24/11, DA-FARE §108 lotto 4): il piano prende il chilometro
      * secco dal tempo, come le schede del catalogo ({@code ScheduleTemplates.flatPaceOf}). Prima era il ripiego di 5:00, e
      * la corsa facile del piano e quella della scheda dello stesso atleta dicevano due passi diversi.
      */

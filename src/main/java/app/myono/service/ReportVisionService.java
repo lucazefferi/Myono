@@ -15,7 +15,7 @@ import app.myono.model.BodyArea;
 /**
  * Le regole per leggere il testo di un referto medico dalle sue foto (20/11): le istruzioni e la lettura della risposta.
  * Dal 24/11 la chiamata al modello non è più qui: la fa {@link MedicalPaperReader}, una per analisi e referti insieme
- * (DA-FARE §105, punto 7), con queste istruzioni come la sua parte dei referti.
+ * (DA-FARE §107, punto 7), con queste istruzioni come la sua parte dei referti.
  *
  * <p><b>Trascrive, non giudica</b>, come le analisi ({@link LabVisionService}): il modello copia il testo clinico come l'ha
  * scritto il medico - tecnica, notizie cliniche, referto, conclusioni - e non dice cosa ne pensa. Una diagnosi non la fa

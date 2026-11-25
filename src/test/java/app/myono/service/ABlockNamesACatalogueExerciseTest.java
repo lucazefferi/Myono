@@ -23,7 +23,7 @@ import app.myono.repository.TrainingPlanRepository;
 import app.myono.util.IdGenerator;
 
 /**
- * <b>Un blocco di CrossFit nomina un esercizio del catalogo</b> (V251, DA-FARE §104, lotto 2).
+ * <b>Un blocco di CrossFit nomina un esercizio del catalogo</b> (V251, DA-FARE §108, lotto 2).
  *
  * <p>Fino a qui un blocco nominava una stazione di Hyrox o niente, e il movimento di un WOD - «21 thruster» - stava nel
  * campo «Passo» insieme al carico. Ora il campo «Esercizio» porta il nome, il server lo riconosce dal catalogo e scrive

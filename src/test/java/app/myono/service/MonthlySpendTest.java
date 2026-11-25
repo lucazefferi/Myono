@@ -229,7 +229,7 @@ class MonthlySpendTest {
     }
 
     /**
-     * Le foto del Pro dal 24/11 (DA-FARE §105, punti 4, 5 e 6; Luca, 23/11): quindici nel giorno, che si usano anche tutte di
+     * Le foto del Pro dal 24/11 (DA-FARE §107, punti 4, 5 e 6; Luca, 23/11): quindici nel giorno, che si usano anche tutte di
      * fila - il secchio ne dava due, e poi una ogni otto ore -; ripartono piene quando il piano cambia, perché il giorno si
      * conta dalla partenza del piano; e una foto che il modello non ha letto non è una foto.
      */

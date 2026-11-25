@@ -11,7 +11,7 @@ import app.myono.service.PlanCaps;
 import app.myono.service.PlanFeatures;
 
 /**
- * «I piani»: Gratuito e Pro (il Premium se n'è andato il 24/11, DA-FARE §105), e quale vale per chi guarda (lotto 5 di DA-FARE §97; DECISIONI 2026-11-22 (10), punto
+ * «I piani»: Gratuito e Pro (il Premium se n'è andato il 24/11, DA-FARE §107), e quale vale per chi guarda (lotto 5 di DA-FARE §97; DECISIONI 2026-11-22 (10), punto
  * 5). Ci porta «Vedi i piani» al limite - in chat, sotto un bottone delle foto spento - e la carta dell'abbonamento in «I
  * tuoi consensi».
  *

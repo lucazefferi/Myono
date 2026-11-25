@@ -15,7 +15,7 @@ import app.myono.model.SportType;
 import app.myono.service.PlanWriter.Workout;
 
 /**
- * <b>Una seduta di Hyrox o di CrossFit di un piano è un allenamento del catalogo, scelto da Java</b> (24/11, DA-FARE §104,
+ * <b>Una seduta di Hyrox o di CrossFit di un piano è un allenamento del catalogo, scelto da Java</b> (24/11, DA-FARE §108,
  * lotto 4).
  *
  * <p>Il piano scriveva una riga generica - «Circuito · 25' a ritmo costante» - e sedici dei diciotto allenamenti di Hyrox

@@ -34,7 +34,7 @@ class LandingPageTest {
     }
 
     /**
-     * Due piani dal 24/11 (Luca, 23/11: «Premium va via»; DA-FARE §105): il Gratuito e il Pro, in una griglia a due. Il
+     * Due piani dal 24/11 (Luca, 23/11: «Premium va via»; DA-FARE §107): il Gratuito e il Pro, in una griglia a due. Il
      * giorno della modifica avevo cambiato la griglia di un'altra sezione a tre carte, e i piani erano rimasti in tre colonne
      * con la terza vuota: visto solo sulla pagina. Qui si guarda la sezione dei piani, non la pagina intera.
      */

@@ -11,7 +11,7 @@ import app.myono.dto.CatalogWorkout.Stimulus;
 import app.myono.model.SportType;
 
 /**
- * Quale allenamento del catalogo è una seduta del piano (24/11, DA-FARE §104, lotto 4).
+ * Quale allenamento del catalogo è una seduta del piano (24/11, DA-FARE §108, lotto 4).
  *
  * <p><b>Perché esiste.</b> Davide, 24/11: <i>«un database di schede sensate da cui attingere»</i>. Per Hyrox e CrossFit il
  * piano scriveva una riga generica - «Circuito · 25' a ritmo costante», «Corsa sotto fatica», «WOD» - e l'atleta doveva

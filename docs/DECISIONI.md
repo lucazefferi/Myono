@@ -574,12 +574,12 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (8) — Le calorie degli allenamenti scritti a mano o dal vivo si vedono ovunque, il nome scritto resta il titolo, e un «Altro» non capito vale 6 MET finché la lettura del nome non lo ricalcola
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
-- 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
-- 2026-11-25 (3) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
-- 2026-11-25 (2) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
-- 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
-- 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
-- 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
+- 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
+- 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
+- 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
+- 2026-11-24 (8) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
+- 2026-11-24 (7) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1042,7 +1042,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
 - 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
-- 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
+- 2026-11-24 (6) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -51446,9 +51446,9 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
-## 2026-11-25 (3) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
+## 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
 
-Luca, 25/11, sulle due conseguenze che la 2026-11-25 (1) aveva scritto come accettate: *«Allenamento hyrox se ci sono km di
+Luca, 25/11, sulle due conseguenze che la 2026-11-25 (6) aveva scritto come accettate: *«Allenamento hyrox se ci sono km di
 corsa deve contarli che caZo dici? Perche sparisce meno volume e più volume?»*. Avevano torto tutte e due.
 
 - **La corsa dentro una seduta di Hyrox conta nei chilometri di corsa della settimana.** La seduta presa dal catalogo
@@ -51475,7 +51475,7 @@ pagina con il volume e lo scarico), `TheCatalogueSessionsOfAPlanIT` su PostgreSQ
 una seduta fatta nella settimana di corsa senza il giorno, «Meno volume» che accorcia le sedute riscritte). Viste rosse
 togliendo il volume dalla scrittura, dalla pagina, e la corsa dalla settimana.
 
-## 2026-11-25 (2) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
+## 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
 
 Luca, 25/11: *«L'aerobics [l'Hyrox] con esercizi che non sono stazioni adesso»*, e *«Aggiungi le domande dove si allena
 l'atleta al profilo adesso»*.
@@ -51515,14 +51515,14 @@ di»), `CatalogCardsTest` (il luogo del profilo decide), `WhereTheAthleteTrainsT
 riga, il foglio, il vincolo, il valore sconosciuto), `EveryProfileSheetWritesOnlyItsFieldsIT` su PostgreSQL, `AScheduleOfEverySportTest` e `ABlockWorkoutIsTrackedLikeTheGymTest` (la pagina e il tracker): ognuna vista rossa
 togliendo la regola.
 
-## 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
+## 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
 
 Luca, 25/11, su quello che il lotto 4 aveva lasciato fuori: *«Per la settimana di scarico fai te la cosa più logica e
 migliore»*, poi *«Scarico a 2/3 del carico»*; del blocco verso una gara di Hyrox, *«fallo»*; e del tetto delle schede:
 *«Non sapevo ci fosse un tetto di schede. Detto ciò, il piano si deve scrivere lo stesso, ma usando eventualmente le schede
 che ha già l'utente»*.
 
-**Prima** (DECISIONI 2026-11-24 (5)): in scarico restava la riga generica senza scheda; il blocco verso una gara di Hyrox
+**Prima** (DECISIONI 2026-11-24 (8)): in scarico restava la riga generica senza scheda; il blocco verso una gara di Hyrox
 aveva le sue righe generiche; chi era al tetto delle cinquanta schede non riceveva schede dal catalogo.
 
 **Ora.**
@@ -51555,10 +51555,10 @@ aveva le sue righe generiche; chi era al tetto delle cinquanta schede non riceve
   il giorno del test d'inizio, una riscrittura a metà blocco e un luogo cambiato dopo.
 - **Le sedute del blocco prese dal catalogo sono di Hyrox**, come quelle dei piani: prima la corsa sotto fatica era una
   corsa e il circuito un «Altro». ~~I chilometri della settimana di corsa non le contano più~~ - dal 25/11 la loro corsa
-  conta (2026-11-25 (3)). Un allenamento dell'orologio registrato come corsa non le chiude da solo.
+  conta (2026-11-25 (8)). Un allenamento dell'orologio registrato come corsa non le chiude da solo.
 
 **Cosa non si fa, di proposito.** ~~«Meno volume» e «Più volume» della pagina del programma non toccano le sedute prese
-dal catalogo~~ - dal 25/11 le toccano (2026-11-25 (3)). La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
+dal catalogo~~ - dal 25/11 le toccano (2026-11-25 (8)). La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
 terzi li dice la seduta. Una scheda dimezzata per ogni allenamento raddoppierebbe le schede, e cambiare la scheda
 cambierebbe anche le settimane piene.
 
@@ -51568,7 +51568,7 @@ calendario, la scrittura che non riprova), `CatalogSessionsTest` (nessuna simula
 `TheCatalogueSessionsOfAPlanIT` su PostgreSQL (le sedute di scarico con la loro scheda, il piano di un atleta con
 cinquanta schede sue, il blocco verso una gara di Hyrox).
 
-## 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
+## 2026-11-24 (8) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
 
 Luca, 24/11: *«Fai 104.4»*. Davide, lo stesso giorno, del catalogo: *«un database di schede sensate da cui attingere»*.
 
@@ -51577,7 +51577,7 @@ ball, kettlebell)», «Corsa sotto fatica · 6 × 1 km, poi una stazione», «WO
 seduta. Gli allenamenti del catalogo arrivavano solo dai cinque modelli di «Nuovo circuito»: gli altri trentadue stavano
 nel file.
 
-**Ora, lotto 4** (DA-FARE §104).
+**Ora, lotto 4** (DA-FARE §108).
 
 - **Il generatore decide ancora il giorno e che cosa serve quel giorno** (`PlanWriter`: la corsa sotto fatica, il
   circuito, il WOD, l'aerobico); **quale allenamento lo fa lo sceglie `CatalogSessions`**, un conto senza il modello. Lo
@@ -51606,13 +51606,13 @@ nel file.
 **Cosa non si fa, di proposito.**
 
 - ~~**Le settimane di scarico e di avvicinamento restano la riga generica**~~ - dal 25/11 lo stesso allenamento a due
-  terzi (2026-11-25 (1)).
+  terzi (2026-11-25 (6)).
 - ~~**Il luogo dove l'atleta si allena non si guarda**~~ - dal 25/11 il profilo lo chiede, e il piano lo legge
-  (2026-11-25 (2)).
-- ~~**Il blocco verso una gara di Hyrox** resta com'è~~ - dal 25/11 prende dal catalogo anche lui (2026-11-25 (1)).
+  (2026-11-25 (7)).
+- ~~**Il blocco verso una gara di Hyrox** resta com'è~~ - dal 25/11 prende dal catalogo anche lui (2026-11-25 (6)).
 - **L'OCR** non è nel catalogo (lotto 3), **il test** resta il suo, **la corsa e la forza** restano del generatore.
 - ~~**Chi è già al tetto con le sue schede** non ne riceve dal catalogo~~ - dal 25/11 le riceve: quelle del catalogo non
-  sentono il tetto (2026-11-25 (1)).
+  sentono il tetto (2026-11-25 (6)).
 - **Una seduta accorciata** (da un dolore, o riorganizzando) ha meno minuti, ma «Esegui» apre la scheda intera: come
   per ogni seduta con una scheda.
 - **Dove cadono le simulazioni** lo decide l'ordine del file: in dodici settimane la gara intera alla settima, la
@@ -51620,7 +51620,7 @@ nel file.
 - **Una scheda già scritta non si riscrive** quando l'atleta cambia passo o livello: resta quella, finché non la cambia
   o non la butta. Un livello nuovo ne scrive un'altra.
 - ~~**Se i chilometri di una scheda devono contare i metri delle stazioni**~~ - sì, deciso da Luca il 25/11
-  (2026-11-25 (1)).
+  (2026-11-25 (6)).
 
 **Provato.** `CatalogSessionsTest` sul catalogo vero (il giro, la simulazione, la settimana riscritta, cosa resta al
 generatore), `CatalogCardsTest` (la scheda scritta una volta e ritrovata, lo scarico, il tetto),
@@ -51629,7 +51629,7 @@ schede, la riscrittura che non ne aggiunge, la pagina del piano, l'OCR che resta
 chilometro secco dal tempo): ognuna vista rossa togliendo la regola. Un piano di Hyrox creato dal vivo e guardato a 360
 punti.
 
-## 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
+## 2026-11-24 (7) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 
 Luca, 24/11: *«Fai 104 lotto 2 wod CrossFit e Hyrox»*, e dell'altra sessione che sta cambiando il catalogo degli esercizi
 e i suoi disegni: *«fai in modo che quando entra il nuovo database non si causano problematiche»*.
@@ -51639,7 +51639,7 @@ trazioni» - non aveva dove scrivere il movimento: finiva nel campo «Passo» in
 «Lavoro», e il tracker mostrava otto carte «Lavoro» in fila. Il catalogo degli allenamenti aveva solo l'Hyrox, e sapeva
 dire solo giri, ripetute e lavori continui.
 
-**Ora, lotto 2** (DA-FARE §104).
+**Ora, lotto 2** (DA-FARE §108).
 
 - **Un blocco nomina un esercizio del catalogo** (`training_plan_blocks.catalog_id`, V251, e lo stesso sul blocco della
   seduta, `workout_blocks.catalog_id`): l'id del catalogo degli esercizi, quello della palestra, con la stessa chiave
@@ -51700,9 +51700,9 @@ sessi dichiarati o no; le regole nuove rifiutano con il loro motivo), `ASchedule
 vista rossa togliendo la regola. V251 girata su un database con le schede di prima; la creazione, la scheda, il cambio
 di esercizio, il rifiuto e il tracker guardati a 360 e 390 punti.
 
-## 2026-11-24 (3) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
+## 2026-11-24 (6) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
 
-DA-FARE §105, punti 1-6 e 9; deciso da Luca il 23/11 dopo il business plan B2C con un piano solo: *«Premium va via»*, *«Le foto
+DA-FARE §107, punti 1-6 e 9; deciso da Luca il 23/11 dopo il business plan B2C con un piano solo: *«Premium va via»*, *«Le foto
 rimangono 15 al giorno, le domande del Pro le portiamo a 25 al giorno»*, i tetti di spesa *«per pro è salito a 2.50€ mese, free a
 0,30»*, *«Pro 15 foto al giorno, free 3 a settimana»*; e il 24/11: *«fallo ora»*.
 
@@ -51773,7 +51773,7 @@ riuscita; i contatori del Premium sono sommati a quelli del Pro, e il `CHECK` si
 token al giorno: con 15 foto da circa 25.000 token, un Pro al tetto delle foto ne spende 375.000, e il fusibile ne regge una
 ventina così nello stesso giorno; si rilegge quando gli abbonati crescono (punto 10, `OPERAZIONI.md` §8).
 
-## 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+## 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
 
 Davide, 24/11: *«Adesso dobbiamo abilitare Myono a generare schede per CrossFit, Hyrox e OCR. Come possiamo fare per fargli
 un database di schede sensate da cui attingere?»*, e sulla proposta in quattro lotti: *«Ok fai come dici te»*.
@@ -51782,7 +51782,7 @@ un database di schede sensate da cui attingere?»*, e sulla proposta in quattro 
 no: il piano scrive una riga generica («Circuito · 25' a ritmo costante»), e «Nuovo circuito» aveva due modelli scritti nel
 codice, la simulazione con le stazioni senza metri e «Corsa e wall ball», con la corsa alla soglia per tutti.
 
-**Ora, lotto 1** (DA-FARE §104): **il catalogo degli allenamenti**, il gemello di quello degli esercizi.
+**Ora, lotto 1** (DA-FARE §108): **il catalogo degli allenamenti**, il gemello di quello degli esercizi.
 
 - **Un file**, `src/main/resources/catalogo/allenamenti.json`, letto all'avvio da `WorkoutCatalog`; niente nel database. Ogni
   allenamento ha i due nomi, a cosa serve, la forma (simulazione, a giri, ripetute, continuo), lo stimolo (ritmo gara, soglia,
@@ -51836,7 +51836,7 @@ codice, la simulazione con le stazioni senza metri e «Corsa e wall ball», con 
   Sotto 1:15:00 avanzato, sotto 1:40:00 intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di
   allenamento in su, altrimenti principiante. Mai avanzato senza un tempo.
 
-**Non fatto, di proposito, e in lista** (DA-FARE §104): il CrossFit e l'OCR (lotti 2 e 3), che chiedono a un blocco di
+**Non fatto, di proposito, e in lista** (DA-FARE §108): il CrossFit e l'OCR (lotti 2 e 3), che chiedono a un blocco di
 nominare un esercizio del catalogo e non solo una stazione; il piano che sceglie dal catalogo al posto della riga generica
 (lotto 4). Per questo oggi un allenamento di Hyrox usa solo la corsa e le otto stazioni, e il server lo fa rispettare. Gli
 allenamenti non usati dai due modelli sono nel file e nella pagina, e non ancora in nessuna schermata. **Due cose note,

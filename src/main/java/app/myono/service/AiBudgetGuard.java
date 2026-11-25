@@ -299,7 +299,7 @@ public class AiBudgetGuard {
     public static final String CHECK_PREFIX = "check:";
 
     /**
-     * La riga di una foto che il modello non ha letto (24/11, DA-FARE §105 punto 5): Luca, 23/11, sul tester che aveva finito
+     * La riga di una foto che il modello non ha letto (24/11, DA-FARE §107 punto 5): Luca, 23/11, sul tester che aveva finito
      * le foto con letture fallite - <i>«Le foto non lette non devono contare come conteggio»</i>. Nasce {@link #PHOTO_PREFIX},
      * e quando la superficie sa che non ha letto niente la sposta qui ({@link #photoUnread}): non conta più fra le foto del
      * giorno o della settimana, e i suoi token restano dove sono, nella spesa in euro del piano, nel tetto in token
@@ -308,7 +308,7 @@ public class AiBudgetGuard {
     public static final String UNREAD_PREFIX = "unread:";
 
     /**
-     * La corsia delle foto non ha un secchio (dal 24/11, DA-FARE §105 punto 6): le foto le conta il mese del piano, al giorno o
+     * La corsia delle foto non ha un secchio (dal 24/11, DA-FARE §107 punto 6): le foto le conta il mese del piano, al giorno o
      * alla settimana ({@link MonthlySpend}), e si usano anche tutte di fila.
      */
     private static final ToLongFunction<PlanCaps.Caps> NOT_A_BUCKET = caps -> 0;
@@ -462,7 +462,7 @@ public class AiBudgetGuard {
         PLAN_WEEK_REACHED("ai.plan.weekReached"),
         /** La spesa del mese: torna con il rinnovo. */
         PLAN_MONTH_REACHED("ai.plan.monthReached"),
-        /** Le foto del giorno del Pro, tutte usate (dal 24/11 non un secchio: DA-FARE §105): tornano domani. */
+        /** Le foto del giorno del Pro, tutte usate (dal 24/11 non un secchio: DA-FARE §107): tornano domani. */
         PHOTOS_DAY_REACHED("ai.plan.photosDayReached"),
         /** Le foto della settimana del Gratuito: tornano con la settimana nuova. */
         PHOTOS_WEEK_REACHED("ai.plan.photosWeekReached");
@@ -1088,7 +1088,7 @@ public class AiBudgetGuard {
 
     /**
      * Una foto che il modello non ha letto: la sua riga passa da {@link #PHOTO_PREFIX} a {@link #UNREAD_PREFIX}, e la foto
-     * torna disponibile, nel conto del giorno e in quello della settimana (24/11, DA-FARE §105 punto 5). La spesa della chiamata
+     * torna disponibile, nel conto del giorno e in quello della settimana (24/11, DA-FARE §107 punto 5). La spesa della chiamata
      * resta. La chiama la superficie che ha prenotato la foto, quando la lettura non ha dato niente: il modello non ha
      * risposto, o ha risposto che nella foto non c'era quello che si cercava. Un errore del registro non ferma niente: la foto
      * resta contata, e la riga di registro lo dice.

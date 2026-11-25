@@ -20,7 +20,7 @@ import app.myono.model.Sex;
 /**
  * Le regole per leggere i valori di un referto di analisi dalle sue foto (25/10): le istruzioni e la lettura della
  * risposta. Dal 24/11 la chiamata al modello non è più qui: la fa {@link MedicalPaperReader}, una per analisi e referti
- * insieme (DA-FARE §105, punto 7), con queste istruzioni come la sua parte delle analisi.
+ * insieme (DA-FARE §107, punto 7), con queste istruzioni come la sua parte delle analisi.
  *
  * <p><b>Trascrive, non giudica.</b> Come la scheda della nutrizionista ({@link DietVisionService}): il modello copia
  * esame, numero, unità e riferimento come li ha scritti il laboratorio, e non dice cosa ne pensa. «Basso» e «alto» li

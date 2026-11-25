@@ -40,7 +40,7 @@ import app.myono.repository.TrainingPlanRepository;
 import app.myono.util.IdGenerator;
 
 /**
- * <b>Il catalogo degli allenamenti</b> di Hyrox, CrossFit e OCR (24/11, DA-FARE §104, lotto 1; Davide: <i>«un database
+ * <b>Il catalogo degli allenamenti</b> di Hyrox, CrossFit e OCR (24/11, DA-FARE §108, lotto 1; Davide: <i>«un database
  * di schede sensate da cui attingere»</i>): il file si legge, ogni allenamento ha le sue tre versioni, ogni versione
  * diventa una scheda che il salvataggio accetta, e una riga sbagliata si rifiuta con il suo perché.
  *

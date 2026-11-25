@@ -28,7 +28,7 @@ import app.myono.model.SportType;
 import app.myono.model.TrainingPlanBlock.Kind;
 
 /**
- * {@code docs/prodotto/CATALOGO-ALLENAMENTI.md} è il catalogo degli allenamenti, scritto da qui (24/11, DA-FARE §104).
+ * {@code docs/prodotto/CATALOGO-ALLENAMENTI.md} è il catalogo degli allenamenti, scritto da qui (24/11, DA-FARE §108).
  *
  * <p><b>Perché.</b> Gli allenamenti li rivede Davide, che decide le regole di allenamento, e li rivede leggendo: una
  * pagina scritta a mano accanto a un file JSON invecchia al primo numero corretto in uno solo dei due. Questa prova scrive
@@ -91,7 +91,7 @@ class TheWorkoutCataloguePageIsCurrentTest {
         page.append("# Il catalogo degli allenamenti\n\n");
         page.append("Gli allenamenti di Hyrox e di CrossFit (poi OCR), ognuno in tre versioni, una per livello. Ne vengono i\n");
         page.append("modelli di «Nuovo circuito» e le sedute di Hyrox e di CrossFit di un piano, che Java sceglie per lo stimolo\n");
-        page.append("del giorno e a giro (`docs/lavoro/DA-FARE.md` §104). **Questa pagina è scritta dal file**\n");
+        page.append("del giorno e a giro (`docs/lavoro/DA-FARE.md` §108). **Questa pagina è scritta dal file**\n");
         page.append("`src/main/resources/catalogo/allenamenti.json` (`TheWorkoutCataloguePageIsCurrentTest`): non si corregge\n");
         page.append("qui. Si corregge il file, la prova lascia la pagina giusta in `target/catalogo-allenamenti.txt`, e si copia.\n\n");
         page.append("**Le regole di allenamento le decide Davide.** Gli allenamenti sono stati scritti su delega, dai\n");

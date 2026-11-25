@@ -21,7 +21,7 @@ import app.myono.model.TrainingPlanBlock.Kind;
 
 /**
  * Una versione di un allenamento del catalogo ({@link WorkoutCatalog}) scritta come i blocchi di una scheda, con i passi
- * dell'atleta (24/11, DA-FARE §104, lotto 1): le righe che «Nuovo circuito» mostra e che il salvataggio accetta, come se
+ * dell'atleta (24/11, DA-FARE §108, lotto 1): le righe che «Nuovo circuito» mostra e che il salvataggio accetta, come se
  * le avesse scritte l'atleta.
  *
  * <p><b>Come diventa blocchi.</b> Un passo solo ripetuto è un blocco con le sue serie e il recupero fra l'una e l'altra

@@ -251,7 +251,7 @@ public class ScheduleVisionService {
     /**
      * What the model said, or why it said nothing: the text has passed the checks when it is there. {@code callId} is the
      * photo's row in the ledger, for {@link AiBudgetGuard#photoUnread} when the text turns out to hold nothing readable
-     * (24/11, DA-FARE §105 punto 5: a photo the model did not read does not count).
+     * (24/11, DA-FARE §107 punto 5: a photo the model did not read does not count).
      */
     private record Reply(String text, String messageKey, UUID callId) {
 

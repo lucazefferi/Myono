@@ -58,7 +58,7 @@ euro del piano (22/11, sotto).
 I valori delle corsie, per piano (dal 22/11, lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (8) e 2026-11-22 (10)). Il
 piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Pro e il tetto in euro del Pro per i
 suoi giorni (`PlanCaps.trialEuros`: 2,50 € × 14 / 30 = 1,17 €). Dal 24/11 i piani sono due, Gratuito e Pro (Luca, 23/11,
-«Premium va via»; DA-FARE §105, DECISIONI 2026-11-24 (3));
+«Premium va via»; DA-FARE §107, DECISIONI 2026-11-24 (6));
 l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto in token.
 
 | Corsia | Fonte | Produzione |
@@ -120,7 +120,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   scritti dal coach, e le altre righe senza corsia della colonna «Corsia» sopra, non tolgono niente alle 5 e si fermano solo
   al tetto in euro del piano e ai loro contatori (il tetto in token del giorno, il minuto). Un messaggio con una foto è una
   delle 3 foto.
-- **Le foto, dal 24/11** (Luca, 23/11; DA-FARE §105, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
+- **Le foto, dal 24/11** (Luca, 23/11; DA-FARE §107, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
   Pro sono del giorno** (di Roma, come la spesa) e le 3 del Gratuito della settimana, e si usano anche tutte di fila: il
   secchio del Pro ne dava 2 di fila e poi una ogni 8 ore, e non bastava per i pasti di una giornata. **Ripartono piene al
   cambio di piano**: il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano

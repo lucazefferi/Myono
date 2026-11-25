@@ -1,7 +1,7 @@
 SET LOCAL lock_timeout = '5s';
 
--- Una scheda sa da quale allenamento del catalogo il piano l'ha scritta (24/11, docs/lavoro/DA-FARE.md §104, lotto 4;
--- DECISIONI 2026-11-24 (5)). Da oggi una seduta di Hyrox o di CrossFit di un piano è un allenamento del catalogo con la
+-- Una scheda sa da quale allenamento del catalogo il piano l'ha scritta (24/11, docs/lavoro/DA-FARE.md §108, lotto 4;
+-- DECISIONI 2026-11-24 (8)). Da oggi una seduta di Hyrox o di CrossFit di un piano è un allenamento del catalogo con la
 -- sua scheda, e la stessa seduta torna più volte in un piano e in quello dopo: senza questo segno ogni riscrittura del
 -- piano scriverebbe un'altra scheda uguale, fino al tetto delle schede dell'atleta.
 --

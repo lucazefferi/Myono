@@ -9,7 +9,7 @@ import app.myono.model.TrainingPlanBlock;
 
 /**
  * Un allenamento del catalogo di Hyrox, CrossFit e OCR, come sta nel file ({@code catalogo/allenamenti.json}; 24/11,
- * DA-FARE §104, lotto 1): cos'e', a cosa serve, e le sue tre versioni - una per livello - fatte di parti che una scheda a
+ * DA-FARE §108, lotto 1): cos'e', a cosa serve, e le sue tre versioni - una per livello - fatte di parti che una scheda a
  * blocchi sa tenere.
  *
  * <p><b>Perche' esiste.</b> Davide, 24/11: <i>«Abilitare Myono a generare schede per CrossFit, Hyrox e OCR [...] un

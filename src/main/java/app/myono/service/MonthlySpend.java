@@ -50,7 +50,7 @@ import app.myono.repository.AiCallRepository;
  * <p><b>Tutto nel fuso {@link RenewalMonth#ZONE}</b>, e da quando parte il piano ({@link AthletePlans.InForce#monthFrom}):
  * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non conta nel mese del Pro, e quello
  * che si spende in prova non conta nei 0,30 € del Gratuito. <b>E così le foto ripartono piene al cambio di piano</b> (DA-FARE
- * §105, punto 4): il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano, e le foto
+ * §107, punto 4): il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano, e le foto
  * usate da Gratuito non tolgono niente alle 15 del Pro.
  * <p><b>Le foto si contano qui, non in un secchio</b> (dal 24/11, punto 6): le 15 del giorno del Pro e le 3 della settimana del
  * Gratuito si usano anche tutte di fila, e tornano con il giorno o la settimana dopo. Una foto non letta non conta (la sua

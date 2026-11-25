@@ -157,7 +157,7 @@ public class DietVisionService {
 
         } catch (RuntimeException e) {
             log.warn("Reading a diet sheet failed for user {}: {}", userId, e.toString());
-            // Una foto che il modello non ha letto non conta (24/11, DA-FARE §105 punto 5): la sua spesa sì.
+            // Una foto che il modello non ha letto non conta (24/11, DA-FARE §107 punto 5): la sua spesa sì.
             budget.photoUnread(callId);
             return "diet.error.providerDown";
         } finally {

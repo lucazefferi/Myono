@@ -161,7 +161,7 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
     /**
      * Quello che un atleta ha speso nel mese del suo piano prima di oggi, per modello, con la parte della settimana a parte;
      * e quante domande e quante foto ha fatto nella settimana (lotto 4, i tetti per piano: DECISIONI 2026-11-21 (8); le foto
-     * a settimana dal 24/11, DA-FARE §105). Le righe di oggi non ci sono ({@code < :day}): quelle le legge {@link #momentsFor}, che il guardiano legge
+     * a settimana dal 24/11, DA-FARE §107). Le righe di oggi non ci sono ({@code < :day}): quelle le legge {@link #momentsFor}, che il guardiano legge
      * comunque, e la parte prima di oggi non cambia più, quindi chi chiama la tiene in memoria (una lettura al giorno per
      * atleta, non una per chiamata).
      *

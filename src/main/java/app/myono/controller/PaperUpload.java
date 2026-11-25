@@ -23,7 +23,7 @@ import app.myono.service.MedicalPaperReader;
 import app.myono.service.MedicalReportService;
 
 /**
- * Il caricamento unico di referti e analisi (24/11, DA-FARE §105 punto 7): lo stesso giro per le due pagine che lo
+ * Il caricamento unico di referti e analisi (24/11, DA-FARE §107 punto 7): lo stesso giro per le due pagine che lo
  * aprono, «Le tue analisi» e «Referti».
  *
  * <p><b>Perché una classe.</b> Luca, 23/11: <i>«ci deve essere una sezione unica per caricare sia referti che analisi»</i>.

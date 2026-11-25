@@ -175,7 +175,7 @@ public class TrainingPlan {
 
     /**
      * La scheda viene da questo allenamento del catalogo, in questa versione («hyrox_run_wall_balls:INTERMEDIATE»), ed è
-     * di Myono (V252, DA-FARE §104 lotto 4): il piano la ritrova da qui quando la stessa seduta torna, invece di scriverne
+     * di Myono (V252, DA-FARE §108 lotto 4): il piano la ritrova da qui quando la stessa seduta torna, invece di scriverne
      * un'altra uguale.
      */
     public void writtenFrom(String workoutAndLevel) {

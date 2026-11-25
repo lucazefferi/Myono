@@ -176,7 +176,7 @@ public final class PlanWriter {
     }
 
     /**
-     * Sotto quale tempo un atleta di Hyrox e' avanzato, e sotto quale intermedio (DA-FARE §104): 1:15:00 e 1:40:00 sulla
+     * Sotto quale tempo un atleta di Hyrox e' avanzato, e sotto quale intermedio (DA-FARE §108): 1:15:00 e 1:40:00 sulla
      * gara intera, 36:00 e 48:00 sul mezzo. L'Hyrox non ha un livello a parole come CrossFit e OCR (V190): ha il tempo, e la
      * versione di un allenamento del catalogo ({@code WorkoutCatalog}) si sceglie da li'. Numeri da confermare con Davide.
      */

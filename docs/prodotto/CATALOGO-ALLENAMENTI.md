@@ -2,7 +2,7 @@
 
 Gli allenamenti di Hyrox e di CrossFit (poi OCR), ognuno in tre versioni, una per livello. Ne vengono i
 modelli di «Nuovo circuito» e le sedute di Hyrox e di CrossFit di un piano, che Java sceglie per lo stimolo
-del giorno e a giro (`docs/lavoro/DA-FARE.md` §104). **Questa pagina è scritta dal file**
+del giorno e a giro (`docs/lavoro/DA-FARE.md` §108). **Questa pagina è scritta dal file**
 `src/main/resources/catalogo/allenamenti.json` (`TheWorkoutCataloguePageIsCurrentTest`): non si corregge
 qui. Si corregge il file, la prova lascia la pagina giusta in `target/catalogo-allenamenti.txt`, e si copia.
 

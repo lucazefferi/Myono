@@ -11,7 +11,7 @@ import app.myono.model.PlanInForce;
 
 /**
  * I tetti dell'AI di ogni piano, come li scrive la configurazione (DECISIONI 2026-11-21 (8), la tabella; 2026-11-22 (10),
- * punto 2; lotto 4 di DA-FARE §97; dal 24/11 i numeri di DA-FARE §105, DECISIONI 2026-11-24 (3)).
+ * punto 2; lotto 4 di DA-FARE §97; dal 24/11 i numeri di DA-FARE §107, DECISIONI 2026-11-24 (6)).
  *
  * <p><b>Perché una classe.</b> Sono una dozzina di numeri in tre gruppi, e {@link AiBudgetGuard} - che decide - ne
  * prendeva già sette dal costruttore; e la domanda non è mai «quante foto al giorno» ma «quali tetti ha questo piano»: un
@@ -23,7 +23,7 @@ import app.myono.model.PlanInForce;
  * secchio da uno (il secchio non scende sotto uno), cioè un tetto al giorno che nessuno ha deciso: per questo chi legge un
  * numero zero non chiama il secchio. Una corsia che deve essere chiusa del tutto non si scrive come zero qui: non si chiama.
  *
- * <p><b>Le foto non sono un secchio</b> (dal 24/11, DA-FARE §105 punto 6): le 15 del Pro e le 3 del Gratuito si usano anche
+ * <p><b>Le foto non sono un secchio</b> (dal 24/11, DA-FARE §107 punto 6): le 15 del Pro e le 3 del Gratuito si usano anche
  * tutte di fila, contate nel giorno o nella settimana del mese del piano da {@link MonthlySpend}. Le altre corsie restano a
  * secchio.
  *

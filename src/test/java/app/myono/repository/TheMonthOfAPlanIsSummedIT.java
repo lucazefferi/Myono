@@ -61,7 +61,7 @@ class TheMonthOfAPlanIsSummedIT extends DatabaseIntegrationTestBase {
         call(me, MONTH.minusSeconds(60), "chat", MINI, 9_000, 0, 900);
         call(me, DAY, "chat", MINI, 7_000, 0, 700);
         call(other, WEEK.plusSeconds(60), "chat", MINI, 4_000, 0, 400);
-        // Una foto che il modello non ha letto (24/11, DA-FARE §105): la riga passa a «unread:», e non è più una foto.
+        // Una foto che il modello non ha letto (24/11, DA-FARE §107): la riga passa a «unread:», e non è più una foto.
         UUID unread = UUID.randomUUID();
         jdbc.update("INSERT INTO ai_calls (id, user_id, feature, created_at) VALUES (?, ?, 'photo:labs-scan', ?)", unread,
                 me, Timestamp.from(WEEK.plusSeconds(300)));

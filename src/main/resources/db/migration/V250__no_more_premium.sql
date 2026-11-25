@@ -1,6 +1,6 @@
 SET LOCAL lock_timeout = '5s';
 
--- Il Premium va via (Luca, 23/11: «Premium va via»; docs/lavoro/DA-FARE.md §105, punto 1; DECISIONI 2026-11-24 (3)).
+-- Il Premium va via (Luca, 23/11: «Premium va via»; docs/lavoro/DA-FARE.md §107, punto 1; DECISIONI 2026-11-24 (6)).
 --
 -- Restano il Gratuito e il Pro. Chi oggi ha il Premium - i tester, messi lì a mano da un admin dalla pagina «Utenti»,
 -- perché i pagamenti non sono attivi e nessuno l'ha comprato - passa al Pro, che dal 24/11 ha le foto e i piani gara che

@@ -103,7 +103,7 @@ class TheLabPagesRenderTest {
     }
 
     /**
-     * Il caricamento è uno per analisi e referti (24/11, DA-FARE §105 punto 7): il foglio dice dove vanno i valori prima
+     * Il caricamento è uno per analisi e referti (24/11, DA-FARE §107 punto 7): il foglio dice dove vanno i valori prima
      * di salvarli, e che cosa è successo all'altra parte delle stesse foto.
      */
     @Test

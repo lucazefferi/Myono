@@ -25,7 +25,7 @@ import app.myono.model.PlanPurpose;
 import app.myono.model.SportType;
 
 /**
- * <b>Le sedute di Hyrox e di CrossFit di un piano vengono dal catalogo, ognuna con la sua scheda</b> (V252, DA-FARE §104
+ * <b>Le sedute di Hyrox e di CrossFit di un piano vengono dal catalogo, ognuna con la sua scheda</b> (V252, DA-FARE §108
  * lotto 4), su PostgreSQL.
  *
  * <p>Il piano scriveva «Circuito · 25' a ritmo costante» e l'atleta si inventava la seduta. Ora la riga del calendario

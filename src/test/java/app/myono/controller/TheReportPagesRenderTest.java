@@ -104,7 +104,7 @@ class TheReportPagesRenderTest {
         assertThat(later).contains("id=\"carica\"").doesNotContain("name=\"consenso\"");
         assertThat(first).as("il foglio è quello di referti e analisi insieme (24/11)").contains("Carica referti o analisi")
                 .contains("action=\"/referti/leggi\"");
-        // Un rifiuto dice il motivo vero (DA-FARE §105 punto 8): cosa c'è nella foto, non «una foto più luminosa».
+        // Un rifiuto dice il motivo vero (DA-FARE §107 punto 8): cosa c'è nella foto, non «una foto più luminosa».
         String refused = index(true, "carica", null, model -> model.setVariable("reportScanError", "paper.scan.error.seen.FOOD"));
         assertThat(refused).contains("Nella foto c&#39;è del cibo, non un referto né delle analisi")
                 .contains("Le foto vanno scelte di nuovo");

@@ -93,7 +93,7 @@ class TheCoachReadsTheScheduleOfTodayTest {
     }
 
     /**
-     * Una seduta di Hyrox con la scheda di un allenamento del catalogo (24/11, DA-FARE §104 lotto 4). Una scheda a blocchi
+     * Una seduta di Hyrox con la scheda di un allenamento del catalogo (24/11, DA-FARE §108 lotto 4). Una scheda a blocchi
      * non ha esercizi da cui leggere il carico: letta come una palestra dava «nessun carico», e l'avviso per le ripetute
      * del giorno dopo spariva proprio quando ogni seduta di Hyrox di un piano ha preso una scheda. Carica come la sua
      * disciplina e il suo tipo.

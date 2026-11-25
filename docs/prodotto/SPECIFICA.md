@@ -274,8 +274,8 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.605] (2026-11-24)** **Due piani, e le foto contate al giorno o alla settimana** (V250, DECISIONI 2026-11-24 (3), DA-FARE
-> §105; Luca, 23/11: «Premium va via»). Restano il Gratuito e il Pro: V250 porta sul Pro chi aveva il Premium, e il `CHECK` di
+> **[v4.611] (2026-11-24)** **Due piani, e le foto contate al giorno o alla settimana** (V250, DECISIONI 2026-11-24 (6), DA-FARE
+> §107; Luca, 23/11: «Premium va via»). Restano il Gratuito e il Pro: V250 porta sul Pro chi aveva il Premium, e il `CHECK` di
 > `users.plan` non ammette più `PREMIUM`. Il Pro ha tutto quello che era del Premium, i piani gara compresi; la prova di 14
 > giorni è del Pro, con il suo tetto in euro in proporzione ai giorni. I tetti: Pro 25 domande e 15 foto al giorno e 2,50 € al
 > mese, Gratuito 5 domande e 3 foto a settimana e 0,30 €. **Le foto non sono più un secchio**: si usano anche tutte di fila,
@@ -283,7 +283,7 @@ informativo senza vendor lock-in.
 > non ha letto non conta (la sua riga passa da `photo:` a `unread:`, la sua spesa resta). **Referti e analisi si caricano
 > dallo stesso foglio**, da «Le tue analisi» e da «Referti»: una lettura sola dice che cosa c'è nelle foto, i valori vanno al
 > foglio «Controlla» delle analisi e il testo a quello dei referti (anche tutti e due, uno dopo l'altro), e un rifiuto dice il
-> motivo vero - che cosa c'è nella foto, o perché non si legge. *Fino alla v4.604 erano due caricamenti e due letture, e un
+> motivo vero - che cosa c'è nella foto, o perché non si legge. *Fino alla v4.610 erano due caricamenti e due letture, e un
 > referto caricato fra le analisi non arrivava da nessuna parte.* Le note [v4.591] e [v4.595] qui sotto dicono il Premium
 > com'era fino al 24/11.
 
@@ -2699,50 +2699,50 @@ informativo senza vendor lock-in.
 > **[v4.167] (2026-10-09)** **«Parti da un modello di Myono»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
 > Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox; **[v4.181]** e il fartlek. Il modello riempie la pagina con i passi dell'atleta
 > (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
-> **[v4.604] (2026-11-24)** **I due modelli di Hyrox vengono dal catalogo degli allenamenti**
-> (`catalogo/allenamenti.json`, `docs/prodotto/CATALOGO-ALLENAMENTI.md`; DECISIONI 2026-11-24 (2)): «Simulazione Hyrox» è la
+> **[v4.610] (2026-11-24)** **I due modelli di Hyrox vengono dal catalogo degli allenamenti**
+> (`catalogo/allenamenti.json`, `docs/prodotto/CATALOGO-ALLENAMENTI.md`; DECISIONI 2026-11-24 (5)): «Simulazione Hyrox» è la
 > gara nel suo ordine con il riscaldamento e il defaticamento (intera per intermedi e avanzati, a metà distanza per chi
 > comincia), «Corsa e wall ball» i giri di wall ball e corsa subito dopo, nella versione del livello dell'atleta (dal tempo di
 > Hyrox dichiarato; senza un tempo e senza un anno di allenamento, principiante) e con la corsa al suo passo di gara; le
-> stazioni hanno i metri o le ripetizioni e lo sforzo. **Il titolo di ogni blocco è l'esercizio** - la stazione, o «Corsa», e dal 25/11 (v4.609) l'esercizio che il blocco nomina - con la
+> stazioni hanno i metri o le ripetizioni e lo sforzo. **Il titolo di ogni blocco è l'esercizio** - la stazione, o «Corsa», e dal 25/11 (v4.615) l'esercizio che il blocco nomina - con la
 > misura sotto («Corsa», «1000 m · 5:19/km»; «Wall balls», «25 × 6 kg»), anche sulla scheda salvata, dove il titolo è la tendina
 > della stazione e il tipo sta fra i campi; **il peso di gara è in chili**, quelli della categoria Open per il sesso del
-> profilo («peso gara» per chi non l'ha detto; dal 25/11, v4.608, anche «leggero» e «pesante» sono chili, due terzi e il 110%). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
+> profilo («peso gara» per chi non l'ha detto; dal 25/11, v4.614, anche «leggero» e «pesante» sono chili, due terzi e il 110%). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
 > le stazioni della simulazione senza misura.*
-> **[v4.606] (2026-11-24)** **Un blocco di CrossFit nomina un esercizio del catalogo** (V251, DECISIONI 2026-11-24 (4),
-> DA-FARE §104 lotto 2): la carta ha il campo «Esercizio», con i suggerimenti del catalogo; il nome scritto diventa l'id
+> **[v4.612] (2026-11-24)** **Un blocco di CrossFit nomina un esercizio del catalogo** (V251, DECISIONI 2026-11-24 (7),
+> DA-FARE §108 lotto 2): la carta ha il campo «Esercizio», con i suggerimenti del catalogo; il nome scritto diventa l'id
 > del catalogo (`training_plan_blocks.catalog_id`, copiato a «Esegui» su `workout_blocks.catalog_id`), e un nome che il
 > catalogo non ha rifiuta il salvataggio. Il titolo della carta è il movimento, nella scheda, in «Riordina», nella
 > creazione e nel tracker («Thruster con bilanciere · 21 × 43 kg»). **Tre modelli di CrossFit** in «Nuovo circuito» -
 > un AMRAP, un 21-15-9, un EMOM - dal catalogo degli allenamenti, nella versione del livello detto in «Cosa alleni»
-> (principiante per chi non l'ha detto) e con i chili del sesso del profilo. *Fino alla v4.605 un blocco nominava solo
+> (principiante per chi non l'ha detto) e con i chili del sesso del profilo. *Fino alla v4.611 un blocco nominava solo
 > una stazione di Hyrox, e il CrossFit non aveva modelli: il movimento si scriveva nel campo «Passo».*
-> **[v4.607] (2026-11-24)** **Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo** (V252,
-> DECISIONI 2026-11-24 (5), DA-FARE §104 lotto 4): la corsa sotto fatica e il circuito di Hyrox, il WOD, il circuito e
+> **[v4.613] (2026-11-24)** **Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo** (V252,
+> DECISIONI 2026-11-24 (8), DA-FARE §108 lotto 4): la corsa sotto fatica e il circuito di Hyrox, il WOD, il circuito e
 > l'aerobico di CrossFit portano il nome dell'allenamento, i minuti e a cosa serve, e si eseguono con la loro scheda,
 > scritta da Myono nella versione del livello dell'atleta e riusata quando lo stesso allenamento torna
 > (`training_plans.from_workout`). Lo sceglie Java: lo stimolo del giorno, mai lo stesso finché non sono passati tutti,
 > la simulazione di gara solo nella seconda metà del piano. Nel test e per l'OCR resta la riga di prima. *Fino alla
-> v4.606 la riga era generica («Circuito · 25' a ritmo costante»), senza scheda.*
-> **[v4.608] (2026-11-25)** **In scarico lo stesso allenamento a due terzi, e il blocco verso una gara di Hyrox dal
-> catalogo** (DECISIONI 2026-11-25 (1)): una seduta di scarico è l'allenamento che toccherebbe, con la sua scheda, a due
+> v4.612 la riga era generica («Circuito · 25' a ritmo costante»), senza scheda.*
+> **[v4.614] (2026-11-25)** **In scarico lo stesso allenamento a due terzi, e il blocco verso una gara di Hyrox dal
+> catalogo** (DECISIONI 2026-11-25 (6)): una seduta di scarico è l'allenamento che toccherebbe, con la sua scheda, a due
 > terzi dei minuti e senza simulazioni, e la nota lo dice; la corsa sotto fatica e il circuito del blocco verso una gara di
 > Hyrox sono allenamenti del catalogo con la loro scheda, e la pagina del programma li nomina; le schede del catalogo
-> non contano nel tetto delle cinquanta e chi è al tetto le riceve lo stesso. *Fino alla v4.607 in scarico e nel blocco
+> non contano nel tetto delle cinquanta e chi è al tetto le riceve lo stesso. *Fino alla v4.613 in scarico e nel blocco
 > restava la riga generica, e al tetto la seduta senza scheda.* Lo stesso giorno: **leggero e pesante di una stazione di
 > Hyrox sono chili**, due terzi e il 110% della Open (*fino ad allora parole*), e **la seduta del catalogo dice i suoi
 > chilometri**, la corsa e le stazioni.
-> **[v4.609] (2026-11-25)** **Un blocco di Hyrox nomina anche un esercizio che non è una stazione** (DECISIONI 2026-11-25
+> **[v4.615] (2026-11-25)** **Un blocco di Hyrox nomina anche un esercizio che non è una stazione** (DECISIONI 2026-11-25
 > (2)): il campo «Esercizio» c'è anche nelle schede di Hyrox; un esercizio che è una stazione diventa la stazione, e una
 > stazione con un altro esercizio si rifiuta. Il catalogo ha sei allenamenti di Hyrox al posto delle stazioni che mancano,
-> per chi non si allena in una palestra completa. *Fino alla v4.608 un blocco di Hyrox nominava solo le otto stazioni.*
+> per chi non si allena in una palestra completa. *Fino alla v4.614 un blocco di Hyrox nominava solo le otto stazioni.*
 > Lo stesso giorno **il profilo chiede «Dove ti alleni»** (V253, `users.training_place`, `/profile?luogo`): palestra,
 > palestra piccola, casa con i manubri, corpo libero, o non detto; il piano sceglie gli allenamenti che lì si fanno.
-> **[v4.610] (2026-11-25)** **Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e il volume le
-> sposta** (V254, `planned_sessions.run_km`; DECISIONI 2026-11-25 (3)): fatta una seduta di Hyrox presa dal catalogo, i suoi
+> **[v4.616] (2026-11-25)** **Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e il volume le
+> sposta** (V254, `planned_sessions.run_km`; DECISIONI 2026-11-25 (8)): fatta una seduta di Hyrox presa dal catalogo, i suoi
 > chilometri di corsa vanno nei chilometri di corsa della settimana (non il giorno); «Meno volume» e «Più volume» ne spostano
 > minuti e chilometri, la nota dice quanto farne della scheda, e la pagina del programma ne mostra i numeri accanto al nome.
-> *Fino alla v4.609 la corsa di un Hyrox non contava, i due bottoni non toccavano quelle sedute e la pagina ne diceva il nome
+> *Fino alla v4.615 la corsa di un Hyrox non contava, i due bottoni non toccavano quelle sedute e la pagina ne diceva il nome
 > solo.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
@@ -5477,7 +5477,7 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 | Livello | Meccanismo | Valore |
 |---|---|---|
 | Utente/minuto | Bucket4j | 10 chiamate |
-| **Utente/mese, in euro** | La spesa dei token su `ai_calls` ai prezzi di `AiSpendMeter`, nel mese del piano (dal giorno di partenza, fuso di Roma), divisa in settimane uguali e con il riporto dei giorni nella settimana (`MonthlySpend`, `RenewalMonth`) | 0,30 € Gratuito, 2,50 € Pro, 1,17 € la prova (*[v4.605] fino al 24/11 0,20, 1, 3 il Premium, 1,50*) |
+| **Utente/mese, in euro** | La spesa dei token su `ai_calls` ai prezzi di `AiSpendMeter`, nel mese del piano (dal giorno di partenza, fuso di Roma), divisa in settimane uguali e con il riporto dei giorni nella settimana (`MonthlySpend`, `RenewalMonth`) | 0,30 € Gratuito, 2,50 € Pro, 1,17 € la prova (*[v4.611] fino al 24/11 0,20, 1, 3 il Premium, 1,50*) |
 | Utente/giorno | Un secchio su `ai_calls` per piano (`AllowanceBucket`, `PlanCaps`); il Gratuito a settimana | 25 Pro e prova; 5 a settimana Gratuito |
 | **Foto/giorno** | Lo stesso registro, con il proprio prefisso, contato nel giorno o nella settimana del piano (`MonthlySpend`, dal 24/11 non un secchio); una foto non letta non conta | 15 Pro e prova, tutte di fila; 3 a settimana Gratuito |
 | **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso, come secchio | 16 |

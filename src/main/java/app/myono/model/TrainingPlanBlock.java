@@ -147,7 +147,7 @@ public class TrainingPlanBlock {
     private HyroxStation station;
 
     /**
-     * L'esercizio del catalogo che il blocco nomina (V251, DA-FARE §104 lotto 2), o null: «Thruster», «Trazioni alla
+     * L'esercizio del catalogo che il blocco nomina (V251, DA-FARE §108 lotto 2), o null: «Thruster», «Trazioni alla
      * sbarra». È l'id del catalogo, quello degli esercizi della palestra; il nome lo dà il catalogo, nella lingua di chi
      * legge. Solo negli sport di {@link #NAMES_AN_EXERCISE}, e mai insieme a una stazione: una stazione è già un nome.
      */

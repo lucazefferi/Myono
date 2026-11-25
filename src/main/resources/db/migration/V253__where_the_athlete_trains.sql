@@ -1,7 +1,7 @@
 SET LOCAL lock_timeout = '5s';
 
 -- Dove si allena l'atleta, nel profilo (25/11, Luca: «Aggiungi le domande dove si allena l'atleta al profilo adesso»;
--- DECISIONI 2026-11-25 (2)). Da qui il piano sceglie gli allenamenti di Hyrox e di CrossFit che vi si fanno, e a chi
+-- DECISIONI 2026-11-25 (7)). Da qui il piano sceglie gli allenamenti di Hyrox e di CrossFit che vi si fanno, e a chi
 -- non ha la palestra completa dà quelli di Hyrox al posto delle stazioni che mancano (CatalogSessions.Where). Prima il
 -- luogo lo chiedeva solo la creazione delle schede di palestra, per quella scheda, e non restava da nessuna parte.
 --

@@ -81,7 +81,7 @@ class ABlockWorkoutIsTrackedLikeTheGymTest {
     }
 
     /**
-     * Un blocco che nomina un esercizio del catalogo (V251, DA-FARE §104 lotto 2) lo dice nel titolo della sua carta, come
+     * Un blocco che nomina un esercizio del catalogo (V251, DA-FARE §108 lotto 2) lo dice nel titolo della sua carta, come
      * una stazione di Hyrox dice la sua: «Thruster con bilanciere», non «Lavoro». Il nome viene dal catalogo, nella lingua
      * della pagina; un id che il catalogo non ha lascia il titolo di prima, il tipo, invece di rompere la pagina.
      */

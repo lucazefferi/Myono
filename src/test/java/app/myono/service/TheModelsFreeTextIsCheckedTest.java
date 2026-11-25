@@ -116,7 +116,7 @@ class TheModelsFreeTextIsCheckedTest {
 
     /**
      * Luca, 23/11, su un tester che aveva finito le foto con letture fallite: <i>«Le foto non lette non devono contare come
-     * conteggio»</i> (DA-FARE §105, punto 5). La foto di un pasto che il modello non legge torna disponibile: la stima la
+     * conteggio»</i> (DA-FARE §107, punto 5). La foto di un pasto che il modello non legge torna disponibile: la stima la
      * dice al guardiano, con la riga della prenotazione; una letta no.
      */
     @Test

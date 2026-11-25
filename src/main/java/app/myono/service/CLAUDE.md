@@ -464,7 +464,7 @@ dalla seduta dell'indirizzo (`PlannedSessionService.measuredByDistance`), con il
 mai un campo del corpo del telefono. E al modello non arrivano
 mai insieme una consegna («giudicalo tu») e un numero di Java che la contraddice: ha creduto al numero.
 
-**Un allenamento di Hyrox, CrossFit o OCR è una riga del catalogo, non codice** (24/11, DA-FARE §104). Per questi sport una
+**Un allenamento di Hyrox, CrossFit o OCR è una riga del catalogo, non codice** (24/11, DA-FARE §108). Per questi sport una
 seduta è un allenamento intero, e viene da `catalogo/allenamenti.json` (`WorkoutCatalog`), dove ognuno ha tre
 versioni per livello con i movimenti del catalogo degli esercizi per id: ne vengono i modelli di «Nuovo circuito» e le
 sedute di Hyrox e di CrossFit di un piano (`CatalogSessions` sceglie, `CatalogCards` ne tiene la scheda, una per

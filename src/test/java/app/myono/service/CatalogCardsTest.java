@@ -30,7 +30,7 @@ import app.myono.repository.UserDisciplineRepository;
 import app.myono.service.PlanWriter.Workout;
 
 /**
- * <b>La scheda di una seduta presa dal catalogo si scrive una volta e si ritrova</b> (V252, DA-FARE §104, lotto 4).
+ * <b>La scheda di una seduta presa dal catalogo si scrive una volta e si ritrova</b> (V252, DA-FARE §108, lotto 4).
  *
  * <p>Lo stesso allenamento torna più volte in un piano, e il piano si riscrive: senza il segno sulla scheda ogni volta ne
  * nascerebbe un'altra uguale, fino al tetto delle cinquanta schede dell'atleta. Le regole: la prima seduta scrive la

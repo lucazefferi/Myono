@@ -101,7 +101,7 @@ public class PlanCalendar {
     /** La scheda del test di forza (06/11): la seduta del test la apre con «Esegui». Nulla nelle prove che non la chiedono. */
     private final StrengthTestCard strengthTestCard;
     /**
-     * Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti, ognuna con la sua scheda (24/11, DA-FARE §104 lotto
+     * Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti, ognuna con la sua scheda (24/11, DA-FARE §108 lotto
      * 4). Nulla nelle prove che non le chiedono: lì una seduta resta la riga generica.
      */
     private final CatalogCards catalogCards;
@@ -606,7 +606,7 @@ public class PlanCalendar {
     }
 
     /**
-     * La seduta di un allenamento del catalogo (24/11, DA-FARE §104 lotto 4): la disciplina e il tipo del generatore, i
+     * La seduta di un allenamento del catalogo (24/11, DA-FARE §108 lotto 4): la disciplina e il tipo del generatore, i
      * minuti della versione dell'atleta, la scheda con cui si esegue ({@code plan_id}), e nella nota il nome
      * dell'allenamento, quanto dura e a cosa serve - «Corsa e slitte · 40' · La corsa dopo le slitte…», come «Forza · 55' ·
      * …» della palestra: dopo il primo punto la pagina del piano e il calendario mostrano la spiegazione - con il perché

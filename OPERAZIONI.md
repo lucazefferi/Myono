@@ -48,7 +48,7 @@ SELECT email, account_status, created_at FROM users WHERE account_status = 'PEND
 UPDATE users SET account_status = 'ACTIVE' WHERE email = 'someone@example.com';
 ```
 
-**Activating an account starts its 14-day trial** (of Premium until 24/11, of Pro since: V250, DECISIONI 2026-11-24 (3)) (since V245, DECISIONI 2026-11-22 (10), punto 3), for accounts
+**Activating an account starts its 14-day trial** (of Premium until 24/11, of Pro since: V250, DECISIONI 2026-11-24 (6)) (since V245, DECISIONI 2026-11-22 (10), punto 3), for accounts
 created after V245 only: they are born with `users.trial_owed = true`, and the first time the application reads the plan
 of the account once it is `ACTIVE` - in practice the first sign-in after the activation, since every page asks for the
 plan to know which functions it shows (`PlanFeaturesAdvice`) - it writes
@@ -2116,7 +2116,7 @@ DELETE FROM persistent_logins;
 
 ## 8. AI budgets and operational limits
 
-> **[2026-11-24] One reading for lab results and medical reports** (DA-FARE §105, points 7 and 8; DECISIONI 2026-11-24 (3)).
+> **[2026-11-24] One reading for lab results and medical reports** (DA-FARE §107, points 7 and 8; DECISIONI 2026-11-24 (6)).
 > The ledger rows `photo:labs-scan` and `photo:reports-scan` stop at this deploy: the reading is `photo:paper-scan`
 > (`MedicalPaperReader`), from both pages and from «+ Integra referto», and a reading that gave nothing becomes
 > `unread:paper-scan`. To see how often athletes upload the wrong thing:
@@ -2124,7 +2124,7 @@ DELETE FROM persistent_logins;
 > - many `unread:` against few `photo:` means the sorting or the photos are the problem, and it is paid for all the same.
 > The log says `Read a medical paper for user <id> from N page(s): M lab value(s), report true|false`. Nothing to set.
 
-> **[2026-11-24] Two plans, and the photos counted per day or per week** (DA-FARE §105, DECISIONI 2026-11-24 (3); Luca, 23/11:
+> **[2026-11-24] Two plans, and the photos counted per day or per week** (DA-FARE §107, DECISIONI 2026-11-24 (6); Luca, 23/11:
 > «Premium va via»). V250 moves every `PREMIUM` to `PRO`. **Pro** 25 questions and 15 photos a day, 2,50 € a month; **the
 > trial** Pro's numbers with 2,50 € × 14 / 30 = 1,17 € (`PlanCaps.trialEuros`); **Gratuito** 5 questions and **3 photos a
 > week**, 0,30 €. Token caps per day: 300,000 Gratuito, 2,500,000 Pro and trial. **The photos are no longer a bucket**: 15 a
@@ -2137,7 +2137,7 @@ DELETE FROM persistent_logins;
 > defaults count at the deploy. **What to watch the first week**: the spend per athlete on «Utenti» against 2,50 € and the
 > platform fuse (10 M tokens a day, `app.ai.daily-platform-token-cap`) - 15 photos at about 25,000 tokens each are 375,000
 > tokens for one Pro at the cap, so the fuse holds about 26 athletes all at their photo cap on the same day; reread it when
-> the subscribers pass a few dozen (DA-FARE §105, point 10).
+> the subscribers pass a few dozen (DA-FARE §107, point 10).
 
 > **[2026-11-22] The caps are the plan's, and above them a month in euros** (lotto 4, DECISIONI 2026-11-22 (10), the note
 > «dopo»). Every per-athlete number is now chosen by the plan in force (`PlanCaps`): Pro 15 questions and 3 photos a day,
@@ -3476,7 +3476,7 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
-**V250: via il Premium** (24/11, DECISIONI 2026-11-24 (3), DA-FARE §105). `users.plan = 'PREMIUM'` diventa `PRO` (i tester:
+**V250: via il Premium** (24/11, DECISIONI 2026-11-24 (6), DA-FARE §107). `users.plan = 'PREMIUM'` diventa `PRO` (i tester:
 il mese non riparte, `plan_since` resta), il `CHECK` ammette solo `FREE` e `PRO`, e i contatori anonimi della pagina «App» del
 Premium si sommano a quelli del Pro dello stesso giorno. **Durante il deploy** la versione di prima può ancora scrivere
 `PREMIUM` da «Utenti»: il `CHECK` nuovo la rifiuta con un errore, nel minuto dell'avvio; si rifà dopo. Il `CHECK` di

@@ -31,7 +31,7 @@ import app.myono.service.MedicalPaperReader;
 import app.myono.service.MedicalReportService;
 
 /**
- * Lo stesso caricamento dalle due pagine, e ogni parte al suo foglio (24/11, DA-FARE §105 punto 7).
+ * Lo stesso caricamento dalle due pagine, e ogni parte al suo foglio (24/11, DA-FARE §107 punto 7).
  *
  * <p>Luca, 23/11: <i>«ci deve essere una sezione unica per caricare sia referti che analisi [...] se è un referto scritto lo
  * copia, se sono analisi lo mette nelle analisi»</i>. Un referto caricato da «Le tue analisi» costava una foto e non

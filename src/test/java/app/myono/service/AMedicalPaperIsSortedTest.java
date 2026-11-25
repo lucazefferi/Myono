@@ -26,7 +26,7 @@ import app.myono.dto.UploadedImage;
 import app.myono.repository.UserAccountRepository;
 
 /**
- * Una lettura sola per referti e analisi, che smista e dice il motivo vero di un rifiuto (24/11, DA-FARE §105 punti 7 e 8).
+ * Una lettura sola per referti e analisi, che smista e dice il motivo vero di un rifiuto (24/11, DA-FARE §107 punti 7 e 8).
  *
  * <p>Luca, 23/11, con un tester che caricava un referto da «Le tue analisi» e leggeva «non ho trovato valori, prova con una
  * foto più nitida»: <i>«ci deve essere una sezione unica per caricare sia referti che analisi. Il modello deve capire [...]

@@ -34,7 +34,7 @@ import app.myono.util.RateLimiter;
  *
  * <p>First asked for in one line: <i>"per ora separa solo utente con abbonamento / utente senza abbonamento, poi
  * decidiamo i piani"</i>. Since 22/11 the plans and a trial (DECISIONI 2026-11-21 (6) «I piani» and (8)), and with lotto 4
- * every plan has its own ceilings ({@link PlanCaps}); since 24/11 the plans are two (DA-FARE §105): the trial has those of
+ * every plan has its own ceilings ({@link PlanCaps}); since 24/11 the plans are two (DA-FARE §107): the trial has those of
  * Pro with its own month, the Gratuito questions and photos a week instead of a bucket a day. What is pinned here is that the plan in force picks the
  * group, that the shipped configuration says the numbers decided, and that the guard asks the month of the plan.
  */

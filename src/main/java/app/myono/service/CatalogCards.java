@@ -21,7 +21,7 @@ import app.myono.repository.UserAccountRepository;
 import app.myono.repository.UserDisciplineRepository;
 
 /**
- * <b>Le schede delle sedute che il piano prende dal catalogo degli allenamenti</b> (24/11, DA-FARE §104, lotto 4).
+ * <b>Le schede delle sedute che il piano prende dal catalogo degli allenamenti</b> (24/11, DA-FARE §108, lotto 4).
  *
  * <p>Una seduta di Hyrox o di CrossFit di un piano è un allenamento del catalogo ({@link CatalogSessions}), e si esegue
  * con «Esegui» come ogni scheda: qui l'allenamento diventa la scheda dell'atleta - la versione del suo livello, i suoi
