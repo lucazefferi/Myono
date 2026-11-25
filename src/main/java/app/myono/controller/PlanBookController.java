@@ -1,9 +1,11 @@
 package app.myono.controller;
 
 import java.io.Serializable;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
@@ -939,8 +941,12 @@ public class PlanBookController {
          * sono «Gara», un rientro un rientro, un intervento il rientro da un infortunio; un'altra data
          * nessuno, e il menu dice «Scegli». Si cambia in un tocco; vuoto, chi arriva da «Crea un piano per questo rientro» dovrebbe dire due volte la
          * stessa cosa.
+         *
+         * <p>I giorni in cui si può allenare partono tutti spenti (25/11, Luca: <i>«sembra che devi selezionare ma in realtà
+         * li stai togliendo, sarebbe meglio averli tutti disattivati»</i>): l'atleta accende quelli che vuole, e senza
+         * nessuno il server lo dice invece di fare un piano senza giorni.
          */
-        static PlanDraft fresh(EventKind from) {
+        public static PlanDraft fresh(EventKind from) {
             String purpose = from == null ? null : switch (from) {
                 case RACE, TEST -> PlanPurpose.RACE.name();
                 case RETURN -> PlanPurpose.ACTIVITY_RETURN.name();
@@ -948,19 +954,24 @@ public class PlanBookController {
                 case OTHER -> null;
             };
             return new PlanDraft(purpose, null, null, null, "settimane", "8", null, null, null, null,
-                    null, null, (short) 5, null, null, null, null);
+                    null, null, (short) 5, null, null, null, null, List.of(), Map.of(), null, null, null, NO_DAY_CHOSEN);
         }
+
+        /** Ogni giorno della settimana come riposo: nessun giorno spuntato in «Scegli i giorni in cui puoi allenarti». */
+        private static final List<String> NO_DAY_CHOSEN =
+                Arrays.stream(DayOfWeek.values()).map(Enum::name).toList();
 
         /**
          * Il modulo per le schede appena create dalla creazione guidata (03/11): la palestra, migliorare nello sport, le volte
-         * a settimana dei passi di prima (da 2 a 7 come le pastiglie) e le schede spuntate sotto «Uso le mie».
+         * a settimana dei passi di prima (da 2 a 7 come le pastiglie) e le schede spuntate sotto «Uso le mie». I giorni partono
+         * spenti, come nel modulo vuoto ({@link #fresh}).
          */
         public static PlanDraft forTheCards(List<String> cards, Integer times) {
             int perWeek = times == null ? PlanBookService.MOST_CARDS_PER_GYM_DAY : Math.max(2, Math.min(7, times));
             return new PlanDraft(PlanPurpose.IMPROVE_SPORT.name(), null, SportType.STRENGTH.name(), null, "settimane", "8",
                     null, null, null, null, null, null, (short) perWeek, null, null, null, null, List.of(),
                     Map.of(SportType.STRENGTH.name(), Integer.toString(Math.min(perWeek,
-                            app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null, List.of());
+                            app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null, NO_DAY_CHOSEN);
         }
 
         public boolean is(String wanted) {

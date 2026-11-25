@@ -14017,9 +14017,14 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
    "quanti giorni alla settimana vuoi allenarti?", che andava a capo. La versione lunga aveva fatto
    pensare di cambiare la voce di tutto il modulo; accorciare la domanda risolve la stessa cosa senza
    toccare niente, ed e' l'atleta ad averlo visto. Quando una riga non ci sta, la prima cosa da
-   provare e' scriverla piu' corta. */
+   provare e' scriverla piu' corta.
+
+   Otto punti sotto, come un'etichetta dal suo campo (25/11, Luca su «Nuovo piano»: «le etichette di tutti i bottoni sono
+   troppo vicine ai bottoni», «basta mettere un po di spazio tra etichetta e bottone»): senza margine la pastiglia
+   toccava la domanda. */
 .programme-setup legend {
   width: 100%;
+  margin-bottom: 8px;
   padding: 0;
   font-family: var(--cond);
   font-size: 11.5px;

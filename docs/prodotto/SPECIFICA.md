@@ -1277,8 +1277,8 @@ informativo senza vendor lock-in.
 > volute, nel carattere delle altre tessere: il più apre «Che attività
 > aggiungi?», che ha tre righe - avvia, programma, registra - e non più «Fissa una gara o un evento» (sostituisce, nel [v4.384] e
 > nel [v4.339], la quarta riga); la data si fissa dalla tessera accanto a «Crea un piano» (`docs/DECISIONI.md`, 2026-11-03 (14)).
-> **[v4.551] (2026-11-13)** **«Nuovo piano» chiede i giorni in cui puoi allenarti**, tutti spuntati in partenza: i riposi del
-> piano sono quelli tolti, e senza un giorno spuntato il piano non nasce e lo dice (sostituisce, nel [v4.387], «chiede di nuovo i
+> **[v4.551] (2026-11-13)** **«Nuovo piano» chiede i giorni in cui puoi allenarti**, tutti spenti in partenza dal [v4.618]: i
+> riposi del piano sono quelli non spuntati, e senza un giorno spuntato il piano non nasce e lo dice (sostituisce, nel [v4.387], «chiede di nuovo i
 > giorni in cui non puoi allenarti»; `docs/DECISIONI.md`, 2026-11-13 (26)).
 > **[v4.387] (2026-11-03)** **Un piano nuovo conta gli allenamenti già fatti nella settimana in cui nasce**: una palestra fatta
 > lunedì, in un piano di tre palestre creato martedì, è una delle tre. **«Nuovo piano» chiede di nuovo i giorni in cui non puoi
@@ -2785,6 +2785,9 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.618] (2026-11-25)** **«Scegli i giorni in cui puoi allenarti» parte con tutti i giorni spenti**, e le domande di «Nuovo
+> piano» hanno 8 punti d'aria sopra alle loro pastiglie (DECISIONI 2026-11-25 (10)). *Fino alla v4.617 i sette giorni erano
+> spuntati in partenza e si toglievano i riposi, e la pastiglia toccava la domanda.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara
