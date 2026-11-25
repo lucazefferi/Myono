@@ -61,10 +61,13 @@ public class TrainingPlanBlock {
     }
 
     /**
-     * Gli sport in cui un blocco nomina un esercizio del catalogo (V251): il CrossFit, dove un WOD è fatto di movimenti.
-     * L'Hyrox nomina le sue stazioni ({@link HyroxStation}); la corsa e il nuoto non nominano niente.
+     * Gli sport in cui un blocco nomina un esercizio del catalogo (V251): il CrossFit, dove un WOD è fatto di movimenti, e
+     * dal 25/11 l'Hyrox, accanto alle sue stazioni ({@link HyroxStation}) - un affondo con i manubri al posto della slitta
+     * di chi non ce l'ha (Luca: «L'Hyrox con esercizi che non sono stazioni adesso»). Un blocco ha comunque un nome solo:
+     * la stazione o l'esercizio. La corsa e il nuoto non nominano niente.
      */
-    public static final java.util.Set<SportType> NAMES_AN_EXERCISE = java.util.EnumSet.of(SportType.CROSSFIT);
+    public static final java.util.Set<SportType> NAMES_AN_EXERCISE = java.util.EnumSet.of(SportType.CROSSFIT,
+            SportType.HYROX);
 
     /** Al piu' tante serie per blocco ({@code chk_training_plan_block_sets_position}), come le ripetute della seduta. */
     public static final int MOST_SETS = 50;

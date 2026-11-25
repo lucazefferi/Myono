@@ -33,7 +33,8 @@ import app.myono.model.TrainingPlanBlock.Kind;
  * più giri possibile» - e poi i passi di un giro, una volta; di un EMOM ogni passo è un blocco lungo quanto la finestra,
  * con dentro quello che c'è da fare («1:00 · 12 × 16 kg»), e un passo solo ripetuto è un blocco con una serie per finestra.
  *
- * <p><b>Il nome del blocco</b>: in una scheda di Hyrox la stazione, nelle altre l'esercizio del catalogo (V251).
+ * <p><b>Il nome del blocco</b>: in una scheda di Hyrox la stazione, e ogni altro esercizio col suo nome del catalogo
+ * (V251), come nel CrossFit.
  *
  * <p><b>Il passo di una serie</b> è testo corto, come lo scriverebbe l'atleta: la corsa al suo passo in secondi
  * ({@link Paces}), una stazione con il suo sforzo - il peso per quelle che ne hanno uno, il ritmo per le altre - e le
@@ -164,8 +165,9 @@ public class WorkoutBlocks {
             row = BlockRow.uniform(kind, sets, step.metres(), step.seconds(), target, restS, null);
         }
         HyroxStation station = WorkoutCatalog.stationOf(step.exercise());
-        if (how.sport() == SportType.HYROX) {
-            row.setStation(station == null ? null : station.name());
+        // In una scheda di Hyrox una stazione è la stazione; un altro esercizio (25/11) si nomina, come nel CrossFit.
+        if (how.sport() == SportType.HYROX && station != null) {
+            row.setStation(station.name());
             return row;
         }
         return row.naming(exerciseName(step.exercise(), how.locale()));

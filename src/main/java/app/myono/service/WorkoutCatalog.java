@@ -74,8 +74,9 @@ public final class WorkoutCatalog {
     static final java.math.BigDecimal MOST_KG = java.math.BigDecimal.valueOf(300);
 
     /**
-     * Le stazioni di Hyrox come esercizi del catalogo. Una scheda di Hyrox nomina una stazione (V149), una di CrossFit un
-     * esercizio (V251): un allenamento di Hyrox usa la corsa e questi otto, e nient'altro.
+     * Le stazioni di Hyrox come esercizi del catalogo. Una scheda di Hyrox nomina una stazione (V149) o, dal 25/11, un altro
+     * esercizio (V251): questi otto diventano la stazione, gli altri restano l'esercizio - il sostituto della slitta di chi
+     * non ce l'ha.
      */
     static final Map<String, HyroxStation> STATIONS = Map.of(
             "own_skierg", HyroxStation.SKI_ERG,
@@ -93,6 +94,8 @@ public final class WorkoutCatalog {
 
     private final List<CatalogWorkout> all;
     private final Map<String, CatalogWorkout> byId;
+    /** Il luogo che ogni allenamento chiede ({@link #placeOf}), calcolato all'avvio dal catalogo degli esercizi. */
+    private final Map<String, app.myono.model.GymPlace> places;
 
     /** Il catalogo dell'applicazione, dal file nel jar. */
     @Autowired
@@ -110,6 +113,22 @@ public final class WorkoutCatalog {
             }
         }
         this.byId = Map.copyOf(ids);
+        Map<String, app.myono.model.GymPlace> needs = new LinkedHashMap<>();
+        for (CatalogWorkout workout : all) {
+            app.myono.model.GymPlace place = app.myono.model.GymPlace.BODYWEIGHT;
+            for (Version version : workout.versions().values()) {
+                for (Part part : version.parts()) {
+                    for (Step step : part.steps()) {
+                        if (!step.isRun()) {
+                            app.myono.model.GymPlace asks = exercises.find(step.exercise()).orElseThrow().minPlace();
+                            place = asks.ordinal() < place.ordinal() ? asks : place;
+                        }
+                    }
+                }
+            }
+            needs.put(workout.id(), place);
+        }
+        this.places = Map.copyOf(needs);
     }
 
     /** Un catalogo da queste righe: per le prove, senza file. */
@@ -169,6 +188,8 @@ public final class WorkoutCatalog {
         require(named(workout.nameIt()) && named(workout.nameEn()), id, "manca un nome, o è troppo lungo");
         require(said(workout.whyIt()) && said(workout.whyEn()), id, "manca il perché, o è troppo lungo");
         require(!workout.sports().isEmpty(), id, "nessuna disciplina");
+        require(!workout.standIn() || workout.sports().equals(List.of(SportType.HYROX)), id,
+                "un allenamento al posto delle stazioni che mancano è solo di Hyrox");
         require(workout.format() != null && workout.stimulus() != null, id, "manca la forma o lo stimolo");
         require(workout.versions().keySet().equals(EnumSet.allOf(SkillLevel.class)), id,
                 "le versioni sono tre, una per livello");
@@ -296,7 +317,8 @@ public final class WorkoutCatalog {
         // «Ritmo gara» e «peso gara» sono parole dell'Hyrox, come il passo di gara della corsa: un WOD non ha una gara.
         require(hyrox || step.effort() != CatalogWorkout.Effort.RACE, where,
                 "lo sforzo di gara è solo di un allenamento di Hyrox");
-        require(!hyrox || (step.effort() != null && step.kg() == null), where,
+        boolean station = stationOf(step.exercise()) != null;
+        require(!hyrox || !station || (step.effort() != null && step.kg() == null), where,
                 "una stazione di Hyrox ha lo sforzo: i chili di gara li mette la tabella");
         require(step.kg() == null || (step.kg().size() == 2 && step.kg().stream().allMatch(
                 kilos -> kilos != null && kilos.signum() > 0 && kilos.compareTo(MOST_KG) <= 0 && kilos.scale() <= 1)
@@ -307,6 +329,9 @@ public final class WorkoutCatalog {
                 "un esercizio dice lo sforzo o i chili, o almeno le ripetizioni");
         CatalogExercise exercise = exercises.find(step.exercise()).orElse(null);
         require(exercise != null && !exercise.retired(), where, "l'esercizio non è nel catalogo: " + step.exercise());
+        // «Di gara» c'è solo per una stazione: un affondo con i manubri non ha un peso di gara da cui prenderlo.
+        require(!hyrox || station || step.effort() != CatalogWorkout.Effort.RACE, where,
+                "lo sforzo di gara è solo di una stazione: un altro esercizio dice i chili o lo sforzo a parole");
         int measures = (step.metres() != null ? 1 : 0) + (step.seconds() != null ? 1 : 0) + (step.reps() != null ? 1 : 0);
         require(measures == 1, where, "un esercizio ha una misura sola: metri, secondi o ripetizioni");
         require(step.metres() == null || (step.metres() >= 1 && step.metres() <= BlockFields.MOST_METRES), where,
@@ -315,9 +340,22 @@ public final class WorkoutCatalog {
                 "i secondi sono fuori misura");
         require(step.reps() == null || (step.reps() >= 1 && step.reps() <= 999), where,
                 "le ripetizioni sono fuori misura");
-        // Un blocco di Hyrox nomina solo una stazione (vedi STATIONS): un allenamento che è anche di Hyrox usa quelle.
-        require(!hyrox || stationOf(step.exercise()) != null, where,
-                "in un allenamento di Hyrox un esercizio è una delle otto stazioni: " + step.exercise());
+        // Un allenamento al posto delle stazioni che mancano (standIn, 25/11) non ne chiede una che manca: è il suo scopo.
+        require(!workout.standIn() || stationsMissing(exercise), where,
+                "un allenamento senza le stazioni che mancano non può chiederne una: " + step.exercise());
+    }
+
+    /** Se un esercizio si fa anche dove manca la palestra completa: quello che chiede un allenamento «al posto di». */
+    private static boolean stationsMissing(CatalogExercise exercise) {
+        return exercise.minPlace() != app.myono.model.GymPlace.FULL_GYM;
+    }
+
+    /**
+     * Il luogo più ricco che un allenamento chiede: quello del suo esercizio più esigente, in una versione qualunque. La
+     * sola corsa si fa ovunque.
+     */
+    public app.myono.model.GymPlace placeOf(CatalogWorkout workout) {
+        return places.getOrDefault(workout.id(), app.myono.model.GymPlace.BODYWEIGHT);
     }
 
     private static boolean named(String name) {

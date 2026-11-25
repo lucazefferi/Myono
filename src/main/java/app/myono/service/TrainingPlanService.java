@@ -674,6 +674,19 @@ public class TrainingPlanService {
         // L'esercizio del catalogo (V251) e' solo degli sport che ne nominano: altrove un valore mandato a mano non si
         // scrive, come la stazione.
         String catalogId = TrainingPlanBlock.NAMES_AN_EXERCISE.contains(sport) ? exerciseOf(row.getExercise()) : null;
+        // Nell'Hyrox (25/11) un esercizio che è una stazione - «Vogatore», «Wall ball» - è la stazione: un nome solo per la
+        // stessa cosa, e la stazione ha i suoi chili di gara e il suo posto nella simulazione. Una stazione e un altro
+        // esercizio insieme sono due nomi per un blocco: si rifiuta, dicendo il blocco, come un numero che non si legge.
+        if (sport == SportType.HYROX && catalogId != null) {
+            HyroxStation named = WorkoutCatalog.stationOf(catalogId);
+            if (station != null && named != station) {
+                throw new BlockFields.Unreadable("plan.blocks.error.oneName").inSet(0, row.getExercise());
+            }
+            if (named != null) {
+                station = named;
+                catalogId = null;
+            }
+        }
         return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId);
     }
 

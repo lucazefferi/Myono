@@ -78,8 +78,9 @@
     <!--/* L'ESERCIZIO CHE IL BLOCCO NOMINA (V251, DA-FARE §104 lotto 2): il movimento di un WOD di CrossFit, dal catalogo
          degli esercizi. Un campo di testo con i suggerimenti del browser (list=, l'elenco exerciseNames e' uno per
          pagina), cosi' funziona senza script; il server riconosce il nome e rifiuta quello che il catalogo non ha
-         (TrainingPlanService.exerciseOf). Lo mostra il foglio di stile, solo per CrossFit, come la stazione per Hyrox; il
-         server lo butta su ogni altro sport. Il titolo della carta prende il suo nome (app.js: summarise, titleOf). */-->
+         (TrainingPlanService.exerciseOf). Lo mostra il foglio di stile per CrossFit e, dal 25/11, per Hyrox accanto alla
+         stazione (un esercizio che e' una stazione diventa la stazione, e i due insieme si rifiutano); il server lo butta su
+         ogni altro sport. Il titolo della carta prende il suo nome (app.js: summarise, titleOf). */-->
     <span class="planned-field plan-block-target plan-block-exercise">
         <label th:attr="for=${index == null} ? null : ${'exercise-' + index}" th:text="#{plan.blocks.field.exercise}">Exercise</label>
         <input type="text" autocomplete="off" list="exercise-names" data-block-field="exercise"
@@ -225,7 +226,7 @@
                    measured=${row != null and (!row.uniform() or (first != null and !#strings.isEmpty(first.amount)))},
                    aimed=${row != null and row.uniform() and first != null and !#strings.isEmpty(first.target)},
                    hyrox=${scheduleSport != null and scheduleSport.name() == 'HYROX'},
-                   named=${row != null and scheduleSport != null and scheduleSport.name() == 'CROSSFIT' and !#strings.isEmpty(row.exercise)},
+                   named=${row != null and scheduleSport != null and (scheduleSport.name() == 'CROSSFIT' or hyrox) and !#strings.isEmpty(row.exercise)},
                    titleKey=${T(app.myono.dto.PlanBlocksForm.BlockRow).titleKeyOf(row, scheduleSport)}">
     <summary class="plan-create-exercise-summary">
         <span class="plan-create-exercise-summary-copy">

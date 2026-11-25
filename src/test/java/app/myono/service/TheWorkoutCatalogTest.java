@@ -147,13 +147,15 @@ class TheWorkoutCatalogTest {
                     form.setBlocks(rows);
                     // Fuori dall'Hyrox ogni blocco di un esercizio lo nomina, con un nome che il salvataggio riconosce
                     // (V251): il blocco che dice il tempo di un AMRAP e la corsa non nominano niente.
-                    if (workout.sports().get(0) != app.myono.model.SportType.HYROX) {
+                    // Una stazione di Hyrox è la stazione; ogni altro esercizio si nomina, come nel CrossFit (25/11).
+                    boolean hyrox = workout.sports().get(0) == app.myono.model.SportType.HYROX;
+                    if (!hyrox) {
                         assertThat(rows).as(where).allSatisfy(row -> assertThat(row.getStation()).isNull());
-                        assertThat(rows.stream().filter(row -> row.getExercise() != null).count()).as(where)
-                                .isEqualTo(named(version.getValue()));
-                    } else {
-                        assertThat(rows).as(where).allSatisfy(row -> assertThat(row.getExercise()).isNull());
                     }
+                    assertThat(rows).as(where).allSatisfy(row -> assertThat(row.getStation() != null
+                            && row.getExercise() != null).as("un nome solo").isFalse());
+                    assertThat(rows.stream().filter(row -> row.getExercise() != null).count()).as(where)
+                            .isEqualTo(named(version.getValue(), hyrox));
                     assertThat(service.createBlocks(UUID.randomUUID(), form, null).refusal()).as(where).isNull();
                     saved++;
                   }
@@ -164,11 +166,15 @@ class TheWorkoutCatalogTest {
                 .isEqualTo(CATALOG.all().size() * 18);
     }
 
-    /** Quanti blocchi di {@code version} nominano un esercizio: uno per passo che non è corsa, contato come i blocchi. */
-    private static long named(Version version) {
+    /**
+     * Quanti blocchi di {@code version} nominano un esercizio: uno per passo che non è corsa - e nell'Hyrox nemmeno una
+     * stazione - contato come i blocchi.
+     */
+    private static long named(Version version, boolean hyrox) {
         long named = 0;
         for (Part part : version.parts()) {
-            long exercises = part.steps().stream().filter(step -> !step.isRun()).count();
+            long exercises = part.steps().stream().filter(step -> !step.isRun()
+                    && !(hyrox && WorkoutCatalog.stationOf(step.exercise()) != null)).count();
             named += part.amrapS() != null || part.steps().size() == 1 ? exercises : exercises * part.rounds();
         }
         return named;
@@ -437,6 +443,35 @@ class TheWorkoutCatalogTest {
                 work(3, 60, run(1000), move("own_wall_ball", 20, null, kg("4", "6")))));
     }
 
+    /**
+     * Gli allenamenti di Hyrox al posto delle stazioni che mancano (25/11): solo di Hyrox, e senza un esercizio che chiede
+     * la palestra completa - è il loro scopo. Il luogo di un allenamento è quello del suo esercizio più esigente.
+     */
+    @Test
+    @DisplayName("un allenamento «al posto delle stazioni» è solo di Hyrox e non chiede la palestra completa")
+    void aStandInAsksNoFullGym() {
+        Map<SkillLevel, Version> versions = new EnumMap<>(SkillLevel.class);
+        Part home = work(3, 60, run(800), new Step(null, null, "Dumbbell_Lunges", null, null, 20, null, kg("8", "12")));
+        Part sled = work(3, 60, run(800), new Step(null, null, "Sled_Push", 25, null, null, Effort.RACE));
+        java.util.function.BiFunction<List<SportType>, Part, CatalogWorkout> standIn = (sports, part) -> {
+            for (SkillLevel level : SkillLevel.values()) {
+                versions.put(level, new Version(40, List.of(part)));
+            }
+            return new CatalogWorkout("prova_casa", "Prova", "Trial", sports, Format.ROUNDS, Stimulus.RACE_PACE,
+                    "Perché sì.", "Because.", versions, true);
+        };
+        WorkoutCatalog fine = WorkoutCatalog.of(List.of(standIn.apply(List.of(SportType.HYROX), home)), EXERCISES);
+        assertThat(fine.placeOf(fine.all().get(0))).isEqualTo(app.myono.model.GymPlace.HOME_DUMBBELLS);
+        refused("non può chiederne una", standIn.apply(List.of(SportType.HYROX), sled));
+        refused("solo di Hyrox", standIn.apply(List.of(SportType.CROSSFIT), home));
+
+        assertThat(CATALOG.all()).as("nel file ce ne sono, e tutti si fanno senza la palestra completa")
+                .filteredOn(CatalogWorkout::standIn).isNotEmpty()
+                .allSatisfy(one -> assertThat(CATALOG.placeOf(one)).isNotEqualTo(app.myono.model.GymPlace.FULL_GYM));
+        assertThat(CATALOG.placeOf(CATALOG.find("hyrox_full_simulation").orElseThrow()))
+                .isEqualTo(app.myono.model.GymPlace.FULL_GYM);
+    }
+
     private static void refused(String why, CatalogWorkout... workouts) {
         assertThatThrownBy(() -> WorkoutCatalog.of(List.of(workouts), EXERCISES))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining(why);
@@ -456,8 +491,12 @@ class TheWorkoutCatalogTest {
         }, rounds));
         refused("non è nel catalogo", workout(Format.ROUNDS, UnaryOperator.identity(),
                 work(3, 60, run(1000), station("Inventato", null, 20))));
-        refused("una delle otto stazioni", workout(Format.ROUNDS, UnaryOperator.identity(),
+        // Dal 25/11 un allenamento di Hyrox nomina anche esercizi che non sono stazioni, ma «di gara» resta delle stazioni.
+        refused("lo sforzo di gara è solo di una stazione", workout(Format.ROUNDS, UnaryOperator.identity(),
                 work(3, 60, run(1000), station("Barbell_Squat", null, 20))));
+        assertThat(WorkoutCatalog.of(List.of(workout(Format.ROUNDS, UnaryOperator.identity(), work(3, 60, run(1000),
+                new Step(null, null, "Dumbbell_Lunges", null, null, 20, null, kg("8", "12"))))), EXERCISES).all())
+                .as("un affondo con i manubri, con i suoi chili").hasSize(1);
         refused("una misura sola", workout(Format.ROUNDS, UnaryOperator.identity(),
                 work(3, 60, run(1000), station("own_wall_ball", 50, 20))));
         refused("una misura sola", workout(Format.ROUNDS, UnaryOperator.identity(),

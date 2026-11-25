@@ -131,7 +131,45 @@ class ABlockNamesACatalogueExerciseTest {
                 .as("su una corsa il campo non si legge nemmeno: un valore mandato a mano non rifiuta").isEmpty();
         assertThat(block.getCatalogId()).isNull();
         assertThat(TrainingPlanBlock.NAMES_AN_EXERCISE).as("chi aggiunge uno sport guarda la pagina e il foglio di stile")
-                .containsExactly(SportType.CROSSFIT);
+                .containsExactlyInAnyOrder(SportType.CROSSFIT, SportType.HYROX);
+    }
+
+    /**
+     * L'Hyrox nomina anche esercizi che non sono stazioni (Luca, 25/11): un affondo con i manubri al posto della slitta di
+     * chi non ce l'ha. Un esercizio che è una stazione diventa la stazione - un nome solo per la stessa cosa - e una
+     * stazione con un altro esercizio si rifiuta dicendo il blocco.
+     */
+    @Test
+    @DisplayName("nell'Hyrox un esercizio si nomina, una stazione scritta per nome è la stazione, e i due insieme si rifiutano")
+    void hyroxNamesAnExerciseToo() {
+        TrainingPlan hyrox = new TrainingPlan(PLAN, ATHLETE, "Senza slitta", SportType.HYROX);
+        TrainingPlanBlock one = hyrox.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        when(repository.findByIdAndUserId(PLAN, ATHLETE)).thenReturn(Optional.of(hyrox));
+        java.util.function.BiFunction<String, String, PlanBlocksForm> typed = (station, exercise) -> {
+            PlanBlocksForm form = form(null, exercise, "20 × 12 kg");
+            form.getBlocks().get(0).setId(one.getId());
+            form.getBlocks().get(0).setStation(station);
+            return form;
+        };
+
+        assertThat(service.saveBlocks(ATHLETE, PLAN, typed.apply(null, "Affondi con manubri"), null)).isEmpty();
+        assertThat(one.getCatalogId()).isEqualTo("Dumbbell_Lunges");
+        assertThat(one.getStation()).isNull();
+
+        assertThat(service.saveBlocks(ATHLETE, PLAN, typed.apply(null,
+                EXERCISES.find("own_wall_ball").orElseThrow().nameIt()), null)).isEmpty();
+        assertThat(one.getStation()).as("un esercizio che è una stazione è la stazione")
+                .isEqualTo(app.myono.model.HyroxStation.WALL_BALLS);
+        assertThat(one.getCatalogId()).isNull();
+
+        assertThat(service.saveBlocks(ATHLETE, PLAN, typed.apply("WALL_BALLS",
+                EXERCISES.find("own_wall_ball").orElseThrow().nameIt()), null))
+                .as("la stazione e lo stesso esercizio per nome: un nome solo, e va bene").isEmpty();
+
+        PlanBlocksForm both = typed.apply("SLED_PUSH", "Affondi con manubri");
+        assertThat(service.saveBlocks(ATHLETE, PLAN, both, null)).contains("plan.blocks.error.oneName");
+        assertThat(both.getRefusedAt()).isEqualTo(new app.myono.dto.BlockFields.Where(1, 0, "Affondi con manubri"));
+        assertThat(one.getStation()).as("tutto o niente").isEqualTo(app.myono.model.HyroxStation.WALL_BALLS);
     }
 
     @Test

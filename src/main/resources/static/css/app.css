@@ -19772,10 +19772,12 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-block-station,
 .plan-block-exercise,
 .plan-block-recovery { display: none; }
-/* L'esercizio del catalogo che un blocco nomina (V251): solo CrossFit (TrainingPlanBlock.NAMES_AN_EXERCISE), in cima ai
-   campi del blocco, staccato dalle pastiglie sotto. */
+/* L'esercizio del catalogo che un blocco nomina (V251): CrossFit e, dal 25/11, Hyrox (TrainingPlanBlock.NAMES_AN_EXERCISE),
+   in cima ai campi del blocco, staccato dalle pastiglie sotto. */
 .plan-blocks[data-sport="CROSSFIT"] .plan-block-exercise,
-.plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-exercise { display: block; margin-bottom: 16px; }
+.plan-blocks[data-sport="HYROX"] .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-exercise { display: block; margin-bottom: 16px; }
 /* Come si recupera: corsa e trail (V165), e dal 26/10 Hyrox e CrossFit (Recovery.SAID_IN), come la stazione solo Hyrox;
    dalla V179 e' la tendina della riga di recupero di ogni serie. */
 .plan-blocks[data-sport="RUNNING"] .plan-block-recovery,

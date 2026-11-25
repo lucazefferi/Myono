@@ -111,7 +111,9 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         if (sport == SportType.CROSSFIT || sport == SportType.OCR) {
             return List.of(Column.TIME, Column.RECOVERY);
         }
-        if (station != null && !ergometer()) {
+        // Una stazione che non è un ergometro, e dal 25/11 un esercizio che un blocco di Hyrox nomina: il tempo e il
+        // recupero, come la slitta. Un passo al chilometro su cinquanta metri di affondi non vuol dire niente.
+        if (station != null && !ergometer() || catalogId != null) {
             return List.of(Column.TIME, Column.RECOVERY);
         }
         if (distanceM != null) {

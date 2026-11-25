@@ -29,13 +29,22 @@ import app.myono.model.TrainingPlanBlock;
  * @param whyIt    a cosa serve, in una frase, in italiano
  * @param whyEn    a cosa serve, in una frase, in inglese
  * @param versions le tre versioni, una per livello: tutte e tre, sempre
+ * @param standIn  un allenamento di Hyrox al posto delle stazioni che mancano a chi non si allena in una palestra completa
+ *                 (25/11): il piano lo dà solo a lui, e a lui al posto di quelli che non può fare. Nel file si può non
+ *                 scrivere, e vale no
  */
 public record CatalogWorkout(String id, String nameIt, String nameEn, List<SportType> sports, Format format,
-        Stimulus stimulus, String whyIt, String whyEn, Map<SkillLevel, Version> versions) {
+        Stimulus stimulus, String whyIt, String whyEn, Map<SkillLevel, Version> versions, boolean standIn) {
 
     public CatalogWorkout {
         sports = sports == null ? List.of() : List.copyOf(sports);
         versions = versions == null ? Map.of() : Map.copyOf(versions);
+    }
+
+    /** Un allenamento per chi ha tutto: quelli scritti prima del 25/11, e le prove. */
+    public CatalogWorkout(String id, String nameIt, String nameEn, List<SportType> sports, Format format,
+            Stimulus stimulus, String whyIt, String whyEn, Map<SkillLevel, Version> versions) {
+        this(id, nameIt, nameEn, sports, format, stimulus, whyIt, whyEn, versions, false);
     }
 
     /** Com'e' fatto un allenamento. Le regole di ogni forma le controlla {@code WorkoutCatalog}. */

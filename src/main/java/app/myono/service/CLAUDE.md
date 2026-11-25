@@ -471,12 +471,14 @@ sedute di Hyrox e di CrossFit di un piano (`CatalogSessions` sceglie, `CatalogCa
 allenamento e livello, riconosciuta da `from_workout`). Un allenamento nuovo, o un numero corretto, è una riga
 del file: le regole le controlla l'avvio (un file sbagliato non fa partire l'applicazione, quindi `TheWorkoutCatalogTest` prima
 del push), i blocchi li scrive `WorkoutBlocks`, e la pagina che Davide rilegge (`docs/prodotto/CATALOGO-ALLENAMENTI.md`) si
-copia da `target/` quando `TheWorkoutCataloguePageIsCurrentTest` va rossa. **Un blocco di Hyrox nomina una stazione, uno di
-CrossFit un esercizio del catalogo** (V251, `TrainingPlanBlock.NAMES_AN_EXERCISE`): un allenamento di Hyrox usa la corsa e
-le otto stazioni, e il nome di un esercizio non si copia mai - lo dà il catalogo a chi legge. Il livello di Hyrox viene dal
+copia da `target/` quando `TheWorkoutCataloguePageIsCurrentTest` va rossa. **Un blocco di Hyrox nomina una stazione o un
+esercizio, uno di CrossFit un esercizio del catalogo** (V251, `TrainingPlanBlock.NAMES_AN_EXERCISE`): un esercizio che è una
+stazione è la stazione, e il nome di un esercizio non si copia mai - lo dà il catalogo a chi legge. Gli allenamenti di Hyrox
+«al posto delle stazioni» (`standIn`) li riceve solo chi non ha la palestra completa (`CatalogSessions.Where`). Il livello di Hyrox viene dal
 tempo (`PlanWriter.hyroxLevel`), quello di CrossFit da «Cosa alleni», e chi non l'ha detto è un principiante. **Nell'Hyrox i
-chili non stanno nel file**: lo sforzo è una parola, e il peso di gara in chili lo scrive `WorkoutBlocks.raceKg` (categoria
-Open, dal sesso del profilo; senza, «peso gara»); «leggero» e «pesante» restano parole finché Davide non dice di quanto.
+chili di una stazione non stanno nel file**: lo sforzo è una parola, e i chili li scrive `WorkoutBlocks.raceKg` (categoria
+Open, dal sesso del profilo; leggero due terzi, pesante il 110%; senza il sesso, le parole). Un esercizio che non è una
+stazione dice i suoi chili nel file, come nel CrossFit.
 **Nel CrossFit li dice il file**, donne e uomini (`kg`), e «di gara» lì non si dice. Un AMRAP e un EMOM si scrivono con i
 blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 

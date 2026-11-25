@@ -103,6 +103,12 @@ class ABlockWorkoutIsTrackedLikeTheGymTest {
         assertThat(app.myono.view.TemplatePages.element(page, "id=\"session-block-" + gone.id() + "\""))
                 .contains(">Lavoro<").doesNotContain("un_id_che_non_c_e").doesNotContain("Lavoro · 21");
         assertThat(page).contains("</main>");
+
+        // Un blocco di Hyrox che nomina un esercizio (25/11): il tempo e il recupero, come la slitta - non un passo al
+        // chilometro su cinquanta metri di affondi.
+        WorkoutBlockLogView lunges = new WorkoutBlockLogView(UUID.randomUUID(), 1, Kind.WORK, 50, null, "12 kg", null,
+                null, null, false, SportType.HYROX, List.of(rep(1, null, false)), null, null, "Dumbbell_Lunges");
+        assertThat(lunges.columns()).containsExactly(WorkoutBlockLogView.Column.TIME, WorkoutBlockLogView.Column.RECOVERY);
     }
 
     @Test

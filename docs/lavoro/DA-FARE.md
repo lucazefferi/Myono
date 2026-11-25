@@ -4790,8 +4790,8 @@ attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regol
 
 **Approvato da Davide il 24/11** il lotto 1 (*«Il catalogo di allenamenti va bene»*). **Deciso da Luca il 25/11:** i chili
 della categoria Open vanno bene, leggero è due terzi e pesante il 110% (la Pro non c'è ancora). **Aspetta Luca:** la
-rilettura degli allenamenti di CrossFit, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`), più avanti. **Aspetta Luca e
-Davide:** se un blocco di Hyrox deve poter nominare un esercizio che non è una stazione (l'Hyrox «senza slitta»). **Dopo il
+rilettura degli allenamenti di CrossFit, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`), più avanti. **Fatto il 25/11** (DECISIONI 2026-11-25 (2)): un blocco di Hyrox
+nomina anche un esercizio che non è una stazione, e chi non ha la palestra completa ha i suoi allenamenti. **Dopo il
 catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Deciso da Luca il 25/11:** le simulazioni di gara a metà piano vanno bene; la rilettura dei WOD di CrossFit la fa lui più
 avanti; l'OCR (lotto 3) più avanti. **Aspetta Luca:** se chiedere all'atleta dove si allena (palestra con la slitta o
 no), per non dargli «Corsa e slitte» dove la slitta non c'è. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.

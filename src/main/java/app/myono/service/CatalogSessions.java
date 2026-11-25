@@ -30,8 +30,9 @@ import app.myono.model.SportType;
  * toccherebbe, perché lo scarico toglie volume e non cambia lavoro - ma senza simulazioni di gara, e chi scrive la
  * seduta la porta a due terzi ({@link CatalogCards.Chosen#minutes}). Luca, 25/11: <i>«Scarico a 2/3 del carico»</i>.
  *
- * <p><b>Cosa non guarda</b>, di proposito: il luogo dove l'atleta si allena, che il profilo non ha (lo chiede solo il
- * costruttore delle schede di palestra).
+ * <p><b>Dove si allena l'atleta</b> ({@link Where}, 25/11): fuori dalla palestra completa restano gli allenamenti che vi
+ * si fanno, e per l'Hyrox entrano quelli al posto delle stazioni che mancano. Chi non l'ha detto ha la scelta di prima,
+ * per la palestra completa.
  */
 final class CatalogSessions {
 
@@ -88,6 +89,33 @@ final class CatalogSessions {
      */
     static Optional<CatalogWorkout> pick(List<CatalogWorkout> all, SportType sport, PlanWriter.Workout workout, int week,
             int total, String last, boolean easyWeek) {
+        return pick(all, sport, workout, week, total, last, easyWeek, Where.EVERYTHING);
+    }
+
+    /**
+     * Dove si allena l'atleta, per la scelta (25/11): quali allenamenti può fare, e se gli spettano quelli di Hyrox al
+     * posto delle stazioni che mancano ({@link CatalogWorkout#standIn}).
+     */
+    record Where(java.util.function.Predicate<CatalogWorkout> fits, boolean standIns) {
+
+        /** Chi ha la palestra completa, o non l'ha detto: tutto, tranne gli allenamenti «al posto di». */
+        static final Where EVERYTHING = new Where(workout -> true, false);
+
+        /**
+         * Chi si allena in {@code place}: gli allenamenti che vi si fanno, e - fuori dalla palestra completa - quelli al
+         * posto delle stazioni che mancano. Senza un luogo detto vale la palestra completa: la scelta di prima.
+         */
+        static Where at(app.myono.model.GymPlace place, WorkoutCatalog catalog) {
+            if (place == null || place == app.myono.model.GymPlace.FULL_GYM) {
+                return EVERYTHING;
+            }
+            return new Where(workout -> catalog.placeOf(workout).ordinal() >= place.ordinal(), true);
+        }
+    }
+
+    /** Lo stesso, per un atleta che si allena {@code where}. */
+    static Optional<CatalogWorkout> pick(List<CatalogWorkout> all, SportType sport, PlanWriter.Workout workout, int week,
+            int total, String last, boolean easyWeek, Where where) {
         Set<Stimulus> wanted = stimuliOf(sport, workout);
         if (wanted.isEmpty()) {
             return Optional.empty();
@@ -95,6 +123,7 @@ final class CatalogSessions {
         boolean secondHalf = week * 2 > total;
         List<CatalogWorkout> fit = all.stream()
                 .filter(one -> one.sports().contains(sport) && wanted.contains(one.stimulus()))
+                .filter(one -> (!one.standIn() || where.standIns()) && where.fits().test(one))
                 .filter(one -> one.format() != Format.SIMULATION || (secondHalf && !easyWeek))
                 .toList();
         if (fit.isEmpty()) {

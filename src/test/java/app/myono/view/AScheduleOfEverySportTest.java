@@ -514,6 +514,30 @@ class AScheduleOfEverySportTest {
                 .contains("name=\"blocks[0].exercise\"").contains("value=\"Thruster con bilanciere\"");
     }
 
+    /**
+     * L'Hyrox nomina anche esercizi che non sono stazioni (25/11): la carta ha il campo «Esercizio» accanto alla tendina
+     * della stazione, e il titolo dice il movimento al posto di «Corsa».
+     */
+    @Test
+    @DisplayName("sulla scheda di Hyrox un blocco con un esercizio che non è una stazione lo dice nel titolo")
+    void aHyroxBlockNamesItsExercise() {
+        TrainingPlanView hyrox = new TrainingPlanView(UUID.randomUUID(), "Senza slitta", null, List.of(), 0,
+                SportType.HYROX, List.of(new app.myono.dto.PlanBlockView(UUID.randomUUID(), Kind.WORK,
+                        app.myono.model.TrainingPlanBlock.Measure.DISTANCE, null,
+                        List.of(new app.myono.dto.PlanBlockView.SetView(null, null, "20 × 12 kg", null)),
+                        app.myono.model.TrainingPlanBlock.Measure.TIME, "Dumbbell_Lunges", "Dumbbell lunges")));
+        GymPages.Server server = new GymPages.Server();
+        org.mockito.Mockito.when(server.templates.exerciseName(org.mockito.ArgumentMatchers.eq("Dumbbell_Lunges"),
+                org.mockito.ArgumentMatchers.any())).thenReturn("Affondi con manubri");
+        String page = blocksPage(server, hyrox, Map.of());
+        String card = TemplatePages.element(page, "id=\"blocco-0\"");
+        assertThat(TemplatePages.element(card, "class=\"plan-line-name plan-block-title\""))
+                .contains("name=\"blocks[0].station\"").containsPattern("data-block-title[^>]*>Affondi con manubri<");
+        assertThat(TemplatePages.element(card, "data-block-field=\"exercise\""))
+                .contains("value=\"Affondi con manubri\"").contains("list=\"exercise-names\"");
+        assertThat(page).containsOnlyOnce("id=\"exercise-names\"");
+    }
+
     /** Il testo di ogni elemento della pagina che porta {@code attribute}, nell'ordine. */
     private static java.util.List<String> texts(String page, String attribute) {
         java.util.List<String> texts = new java.util.ArrayList<>();

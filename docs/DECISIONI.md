@@ -575,6 +575,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-25 (2) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
 - 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
 - 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
 - 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
@@ -51443,6 +51444,38 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-25 (2) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
+
+Luca, 25/11: *«L'aerobics [l'Hyrox] con esercizi che non sono stazioni adesso»*, e *«Aggiungi le domande dove si allena
+l'atleta al profilo adesso»*.
+
+**Prima.** Un blocco di Hyrox nominava una delle otto stazioni o niente (V149, V251: l'esercizio solo nel CrossFit), e
+tutti gli allenamenti di Hyrox del catalogo chiedevano la palestra completa - la slitta, lo SkiErg, il vogatore. Chi si
+allena a casa riceveva «Corsa e slitte».
+
+**Ora.**
+
+- **Un blocco di Hyrox nomina anche un esercizio del catalogo** (`TrainingPlanBlock.NAMES_AN_EXERCISE` con l'Hyrox): il
+  campo «Esercizio» accanto alla tendina della stazione, il titolo della carta col movimento. **Un nome solo per la
+  stessa cosa**: un esercizio che è una stazione («Wall ball», «Vogatore») diventa la stazione, con i suoi chili di gara;
+  una stazione con un altro esercizio si rifiuta, dicendo il blocco. Nel tracker un blocco che nomina un esercizio ha il
+  tempo e il recupero, come la slitta.
+- **Nel catalogo** un allenamento di Hyrox usa anche esercizi che non sono stazioni, con i loro chili per donne e uomini;
+  «di gara» resta delle stazioni. **Sei allenamenti al posto delle stazioni che mancano** (`standIn`): la corsa sotto
+  fatica con gli affondi con i manubri, con il trasporto e il goblet squat, a corpo libero; le ripetute di devil press,
+  un AMRAP con i manubri, la soglia a corpo libero. Il catalogo controlla che non chiedano la palestra completa.
+- **La scelta guarda il luogo** (`CatalogSessions.Where`): fuori dalla palestra completa restano gli allenamenti che vi si
+  fanno, ed entrano quelli al posto delle stazioni; chi ha la palestra completa, o non l'ha detto, non li riceve mai.
+
+**Cosa non si fa, di proposito.** Le simulazioni di gara non hanno una versione senza slitta: senza la slitta non sono la
+gara. Chi si allena a casa non le riceve, e la seconda metà del piano gira sugli altri allenamenti di ritmo gara.
+
+**Provato.** `ABlockNamesACatalogueExerciseTest` (l'Hyrox con un esercizio, la stazione scritta per nome, i due insieme
+rifiutati), `TheWorkoutCatalogTest` (le regole degli allenamenti «al posto di», il luogo di ognuno),
+`CatalogSessionsTest` (ogni luogo ha i suoi allenamenti in ogni settimana, e la palestra completa mai quelli «al posto
+di»), `AScheduleOfEverySportTest` e `ABlockWorkoutIsTrackedLikeTheGymTest` (la pagina e il tracker): ognuna vista rossa
+togliendo la regola.
 
 ## 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
 

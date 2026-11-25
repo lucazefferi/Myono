@@ -127,7 +127,7 @@
                  bro» («Riscaldamento» si tagliava gia' prima). Con lo script il nome lo scrive una riga di testo, che va a
                  capo, e la tendina le sta sopra invisibile e prende il tocco (data-block-title, app.css, app.js); senza
                  script la riga non c'e' e resta la tendina di prima. */-->
-            <th:block th:if="${plan.sport().name() == 'CROSSFIT'}">
+            <th:block th:if="${plan.sport().name() == 'CROSSFIT' or plan.sport().name() == 'HYROX'}">
                 <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
             </th:block>
             <ol class="plan-read-list plan-blocks-list" th:with="stationOnTop=${plan.sport().name() == 'HYROX'}">
@@ -159,8 +159,10 @@
                                         th:selected="${station.name() == row.station}"
                                         th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
                             </select>
+                            <!--/* Un esercizio che non è una stazione (25/11) dice il suo nome, al posto di «Corsa». */-->
                             <span class="plan-block-title-text" aria-hidden="true" data-block-title
-                                  th:text="${#strings.isEmpty(row.station)} ? #{sport.running} : #{'programme.station.' + ${#strings.toLowerCase(row.station)}}">Sled push</span>
+                                  th:text="${!#strings.isEmpty(row.exercise)} ? ${row.exercise}
+                                          : (${#strings.isEmpty(row.station)} ? #{sport.running} : #{'programme.station.' + ${#strings.toLowerCase(row.station)}})">Sled push</span>
                         </div>
                         <!--/* La spunta di «Duplica» (26/10): parte con il modulo, e solo «Duplica» la legge. Dopo «Duplica»
                              resta (blocksPicked), cosi' gli stessi blocchi si duplicano tre volte di fila. */-->

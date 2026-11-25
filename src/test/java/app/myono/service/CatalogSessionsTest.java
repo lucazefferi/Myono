@@ -26,8 +26,9 @@ import app.myono.service.PlanWriter.Workout;
  */
 class CatalogSessionsTest {
 
-    private static final List<CatalogWorkout> ALL = new WorkoutCatalog(app.myono.TestJson.mapper(),
-            new ExerciseCatalog(app.myono.TestJson.mapper())).all();
+    private static final WorkoutCatalog CATALOG = new WorkoutCatalog(app.myono.TestJson.mapper(),
+            new ExerciseCatalog(app.myono.TestJson.mapper()));
+    private static final List<CatalogWorkout> ALL = CATALOG.all();
 
     /** Gli allenamenti di un piano di {@code weeks} settimane per questa seduta, una alla settimana, come li sceglie il piano. */
     private static List<CatalogWorkout> plan(SportType sport, Workout workout, int weeks) {
@@ -73,10 +74,42 @@ class CatalogSessionsTest {
     void everyFittingWorkoutHasItsTurn() {
         long fitting = ALL.stream().filter(one -> one.sports().contains(SportType.HYROX)
                 && CatalogSessions.stimuliOf(SportType.HYROX, Workout.HYB_METCON).contains(one.stimulus())
-                && one.format() != Format.SIMULATION).count();
+                && one.format() != Format.SIMULATION && !one.standIn()).count();
         assertThat(fitting).isGreaterThan(3);
         assertThat(plan(SportType.HYROX, Workout.HYB_METCON, (int) fitting * 2).stream().map(CatalogWorkout::id).distinct())
                 .as("in due giri passano tutti").hasSize((int) fitting);
+    }
+
+    /**
+     * Dove si allena l'atleta (25/11): fuori dalla palestra completa solo gli allenamenti che vi si fanno, e per l'Hyrox
+     * quelli al posto delle stazioni che mancano - che a chi ha la palestra completa, o non l'ha detto, non arrivano mai.
+     * Ogni seduta di Hyrox ha il suo allenamento anche a casa con i manubri e a corpo libero, in ogni settimana.
+     */
+    @Test
+    @DisplayName("il luogo dell'atleta decide gli allenamenti: senza palestra completa quelli al posto delle stazioni")
+    void wherePicks() {
+        for (app.myono.model.GymPlace place : app.myono.model.GymPlace.values()) {
+            CatalogSessions.Where where = CatalogSessions.Where.at(place, CATALOG);
+            for (Workout asked : List.of(Workout.HYB_COMPROMISED, Workout.HYB_METCON)) {
+                String last = null;
+                for (int week = 1; week <= 12; week++) {
+                    CatalogWorkout one = CatalogSessions.pick(ALL, SportType.HYROX, asked, week, 12, last, false, where)
+                            .orElseThrow(() -> new AssertionError(place + " " + asked + ": nessun allenamento"));
+                    assertThat(CATALOG.placeOf(one).ordinal()).as(place + " " + asked + " " + one.id())
+                            .isGreaterThanOrEqualTo(place.ordinal());
+                    assertThat(one.standIn()).as(place + ": gli allenamenti al posto delle stazioni")
+                            .isEqualTo(one.standIn() && place != app.myono.model.GymPlace.FULL_GYM);
+                    last = one.id();
+                }
+            }
+        }
+        assertThat(CatalogSessions.Where.at(null, CATALOG)).as("chi non l'ha detto").isSameAs(CatalogSessions.Where.EVERYTHING);
+        assertThat(ALL).filteredOn(CatalogWorkout::standIn).isNotEmpty().allSatisfy(one -> assertThat(
+                CatalogSessions.Where.EVERYTHING.standIns() || !one.standIn()).isFalse());
+        assertThat(java.util.stream.IntStream.rangeClosed(1, 12).mapToObj(week -> CatalogSessions.pick(ALL, SportType.HYROX,
+                Workout.HYB_METCON, week, 12, null, false, CatalogSessions.Where.at(app.myono.model.GymPlace.HOME_DUMBBELLS,
+                        CATALOG)).orElseThrow()).filter(CatalogWorkout::standIn))
+                .as("a casa con i manubri, gli allenamenti al posto delle stazioni ci sono").isNotEmpty();
     }
 
     @Test

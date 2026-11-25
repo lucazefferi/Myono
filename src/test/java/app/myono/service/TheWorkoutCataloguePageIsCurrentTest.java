@@ -110,6 +110,10 @@ class TheWorkoutCataloguePageIsCurrentTest {
         page.append("suoi. Un movimento a corpo libero si conta e basta («10 rip.»). Chi non ha ancora un movimento trova nella sua\n");
         page.append("versione quello più facile (il rematore inverso al posto delle trazioni). Il livello di CrossFit è quello\n");
         page.append("detto in «Cosa alleni»; chi non l'ha detto prende la versione del principiante.\n");
+        page.append("**Al posto delle stazioni che mancano** (25/11): gli allenamenti di Hyrox per chi non si allena in una\n");
+        page.append("palestra completa - senza slitta, SkiErg e vogatore - con esercizi che non sono stazioni (gli affondi con i\n");
+        page.append("manubri al posto della spinta). Il piano li dà solo a chi ha detto dove si allena, e a lui al posto di quelli\n");
+        page.append("che non può fare.\n");
         page.append("**AMRAP** è «più giri possibile» nel tempo dato; **EMOM** è un compito all'inizio di ogni finestra di tempo\n");
         page.append("(«ogni 1:00»), e il recupero è quello che resta della finestra.\n");
         page.append("La durata è una stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto ")
@@ -148,7 +152,8 @@ class TheWorkoutCataloguePageIsCurrentTest {
                 page.append("### ").append(workout.nameIt()).append("\n\n");
                 page.append('`').append(workout.id()).append("` · ").append(FORMATS.get(workout.format())).append(" · ")
                         .append(STIMULI.get(workout.stimulus())).append(" · in inglese «").append(workout.nameEn())
-                        .append("»\n\n");
+                        .append("»").append(workout.standIn() ? " · **al posto delle stazioni che mancano**" : "")
+                        .append("\n\n");
                 page.append("> ").append(workout.whyIt()).append("\n\n");
                 for (SkillLevel level : SkillLevel.values()) {
                     Version version = workout.versions().get(level);

@@ -23,6 +23,10 @@ chilo (Luca, 25/11), e anche loro l'atleta li legge in chili; senza il sesso res
 suoi. Un movimento a corpo libero si conta e basta («10 rip.»). Chi non ha ancora un movimento trova nella sua
 versione quello più facile (il rematore inverso al posto delle trazioni). Il livello di CrossFit è quello
 detto in «Cosa alleni»; chi non l'ha detto prende la versione del principiante.
+**Al posto delle stazioni che mancano** (25/11): gli allenamenti di Hyrox per chi non si allena in una
+palestra completa - senza slitta, SkiErg e vogatore - con esercizi che non sono stazioni (gli affondi con i
+manubri al posto della spinta). Il piano li dà solo a chi ha detto dove si allena, e a lui al posto di quelli
+che non può fare.
 **AMRAP** è «più giri possibile» nel tempo dato; **EMOM** è un compito all'inizio di ogni finestra di tempo
 («ogni 1:00»), e il recupero è quello che resta della finestra.
 La durata è una stima. Il livello di Hyrox viene dal miglior tempo dichiarato: sotto 1:15:00 avanzato, sotto 1:40:00
@@ -36,7 +40,7 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 | Sandbag lunges | 7 kg · 10 kg · 11 kg | 13 kg · 20 kg · 22 kg |
 | Wall balls | 3 kg · 4 kg · 4 kg | 4 kg · 6 kg · 7 kg |
 
-## Hyrox — 21 allenamenti
+## Hyrox — 27 allenamenti
 
 | Allenamento | Forma | Stimolo | Durata (P · I · A) | Dove |
 |---|---|---|---|---|
@@ -61,6 +65,12 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 | EMOM wall ball e burpee broad jump | EMOM | forza resistente | 35′ · 40′ · 45′ | palestra piccola |
 | AMRAP corsa, SkiErg e vogatore | AMRAP | soglia | 35′ · 40′ · 50′ | palestra completa |
 | AMRAP trasporto, affondi e wall ball | AMRAP | forza resistente | 30′ · 35′ · 40′ | palestra completa |
+| Corsa, affondi e burpee broad jump senza slitta | a giri | ritmo gara | 35′ · 45′ · 55′ | casa con i manubri |
+| Corsa, trasporto e squat senza slitta | a giri | ritmo gara | 35′ · 45′ · 55′ | casa con i manubri |
+| Corsa, salti e affondi a corpo libero | a giri | ritmo gara | 35′ · 45′ · 55′ | ovunque |
+| Ripetute di devil press | ripetute | forza resistente | 30′ · 35′ · 40′ | casa con i manubri |
+| AMRAP squat, rematore e burpee | AMRAP | soglia | 30′ · 35′ · 40′ | casa con i manubri |
+| Soglia, affondi e piegamenti a corpo libero | continuo | soglia | 35′ · 45′ · 55′ | ovunque |
 
 ### Simulazione completa
 
@@ -567,6 +577,150 @@ intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di a
 
 - Riscaldamento: 2000 m di corsa lenta
 - Lavoro, più giri possibile in 20:00: Farmer's walk 100 m (peso gara) → Affondi con sandbag 25 m (peso gara) → Wall ball (20 × peso gara)
+- Defaticamento: 1000 m di corsa lenta
+
+### Corsa, affondi e burpee broad jump senza slitta
+
+`hyrox_home_run_lunges_broad_jumps` · a giri · ritmo gara · in inglese «Run, lunges and burpee broad jumps without a sled» · **al posto delle stazioni che mancano**
+
+> La corsa sotto fatica per chi non ha la slitta: gli affondi con i manubri caricano le gambe come la spinta, e i burpee con salto sono quelli della gara.
+
+**Principiante** · circa 35′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, 4 giri con 1:00 di recupero: 500 m di corsa al passo di gara → Affondi con manubri (16 × 6/10 kg) → Burpee con salto in lungo 20 m (facile)
+- Defaticamento: 500 m di corsa lenta
+
+**Intermedio** · circa 45′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, 5 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Affondi con manubri (20 × 8/12 kg) → Burpee con salto in lungo 30 m (ritmo gara)
+- Defaticamento: 1000 m di corsa lenta
+
+**Avanzato** · circa 55′
+
+- Riscaldamento: 2000 m di corsa lenta
+- Lavoro, 6 giri con 0:45 di recupero: 1000 m di corsa al passo di gara → Affondi con manubri (24 × 10/16 kg) → Burpee con salto in lungo 40 m (ritmo gara)
+- Defaticamento: 1000 m di corsa lenta
+
+### Corsa, trasporto e squat senza slitta
+
+`hyrox_home_run_carry_squats` · a giri · ritmo gara · in inglese «Run, carry and squats without a sled» · **al posto delle stazioni che mancano**
+
+> Presa e gambe sotto carico, e subito dopo la corsa: il trasporto con i manubri è quello della gara, e il goblet squat prende il posto degli affondi col sacco.
+
+**Principiante** · circa 35′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, 4 giri con 1:00 di recupero: 800 m di corsa al passo di gara → Farmer's walk 100 m (leggero) → Goblet squat (15 × 8/12 kg)
+- Defaticamento: 500 m di corsa lenta
+
+**Intermedio** · circa 45′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, 5 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Farmer's walk 150 m (peso gara) → Goblet squat (20 × 12/16 kg)
+- Defaticamento: 1000 m di corsa lenta
+
+**Avanzato** · circa 55′
+
+- Riscaldamento: 2000 m di corsa lenta
+- Lavoro, 6 giri con 0:45 di recupero: 1000 m di corsa al passo di gara → Farmer's walk 200 m (peso gara) → Goblet squat (20 × 16/24 kg)
+- Defaticamento: 1000 m di corsa lenta
+
+### Corsa, salti e affondi a corpo libero
+
+`hyrox_bodyweight_run_jumps_lunges` · a giri · ritmo gara · in inglese «Run, jumps and lunges with no equipment» · **al posto delle stazioni che mancano**
+
+> Quando non c'è niente: corsa, burpee con salto, affondi camminati e squat saltati. Le gambe arrivano alla corsa piene come dopo le stazioni.
+
+**Principiante** · circa 35′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, 3 giri con 1:00 di recupero: 500 m di corsa al passo di gara → Burpee con salto in lungo 20 m (facile) → Affondi in camminata (30 rip.) → Squat jump (12 rip.)
+- Defaticamento: 500 m di corsa lenta
+
+**Intermedio** · circa 45′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, 4 giri con 1:00 di recupero: 1000 m di corsa al passo di gara → Burpee con salto in lungo 30 m (ritmo gara) → Affondi in camminata (40 rip.) → Squat jump (15 rip.)
+- Defaticamento: 1000 m di corsa lenta
+
+**Avanzato** · circa 55′
+
+- Riscaldamento: 2000 m di corsa lenta
+- Lavoro, 4 giri con 0:45 di recupero: 1000 m di corsa al passo di gara → Burpee con salto in lungo 50 m (ritmo gara) → Affondi in camminata (60 rip.) → Squat jump (25 rip.)
+- Defaticamento: 1000 m di corsa lenta
+
+### Ripetute di devil press
+
+`hyrox_home_devil_press_intervals` · ripetute · forza resistente · in inglese «Devil press intervals» · **al posto delle stazioni che mancano**
+
+> Un movimento solo che prende tutto il corpo, come la slitta e il vogatore insieme: serie corte e pesanti, con un recupero vero.
+
+**Principiante** · circa 30′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro: 5 × Devil press (8 × 5/7,5 kg), con 1:30 di recupero
+- Defaticamento: 500 m di corsa lenta
+
+**Intermedio** · circa 35′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro: 6 × Devil press (10 × 7,5/12,5 kg), con 1:30 di recupero
+- Defaticamento: 1000 m di corsa lenta
+
+**Avanzato** · circa 40′
+
+- Riscaldamento: 1500 m di corsa lenta
+- Lavoro: 8 × Devil press (12 × 10/17,5 kg), con 1:15 di recupero
+- Defaticamento: 1000 m di corsa lenta
+
+### AMRAP squat, rematore e burpee
+
+`hyrox_home_amrap_squats_rows_burpees` · AMRAP · soglia · in inglese «AMRAP squats, rows and burpees» · **al posto delle stazioni che mancano**
+
+> A ritmo costante con i manubri: gambe, schiena e fiato, come le stazioni di forza della gara, senza fermarsi.
+
+**Principiante** · circa 30′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, più giri possibile in 10:00: Squat con manubri (12 × 6/10 kg) → Rematore con due manubri (10 × 6/10 kg) → Burpee (6 rip.)
+- Defaticamento: 500 m di corsa lenta
+
+**Intermedio** · circa 35′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro, più giri possibile in 15:00: Squat con manubri (15 × 8/14 kg) → Rematore con due manubri (12 × 8/14 kg) → Burpee (8 rip.)
+- Defaticamento: 1000 m di corsa lenta
+
+**Avanzato** · circa 40′
+
+- Riscaldamento: 1500 m di corsa lenta
+- Lavoro, più giri possibile in 20:00: Squat con manubri (15 × 12/20 kg) → Rematore con due manubri (12 × 12/20 kg) → Burpee (10 rip.)
+- Defaticamento: 1000 m di corsa lenta
+
+### Soglia, affondi e piegamenti a corpo libero
+
+`hyrox_bodyweight_threshold_run_lunges` · continuo · soglia · in inglese «Threshold, lunges and push-ups with no equipment» · **al posto delle stazioni che mancano**
+
+> Tratti lunghi alla soglia con il corpo libero in mezzo: alza il ritmo che si regge per tutta la gara, anche senza attrezzi.
+
+**Principiante** · circa 35′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro: 1500 m di corsa alla soglia → Affondi in camminata (30 rip.) → 1000 m di corsa alla soglia → Piegamenti sulle braccia (15 rip.) → 1000 m di corsa alla soglia
+- Defaticamento: 500 m di corsa lenta
+
+**Intermedio** · circa 45′
+
+- Riscaldamento: 1000 m di corsa lenta
+- Lavoro: 2000 m di corsa alla soglia → Affondi in camminata (40 rip.) → 1500 m di corsa alla soglia → Piegamenti sulle braccia (20 rip.) → 1500 m di corsa alla soglia
+- Defaticamento: 1000 m di corsa lenta
+
+**Avanzato** · circa 55′
+
+- Riscaldamento: 2000 m di corsa lenta
+- Lavoro: 2500 m di corsa alla soglia → Affondi in camminata (50 rip.) → 2000 m di corsa alla soglia → Piegamenti sulle braccia (25 rip.) → 2000 m di corsa alla soglia
 - Defaticamento: 1000 m di corsa lenta
 
 ## CrossFit — 16 allenamenti

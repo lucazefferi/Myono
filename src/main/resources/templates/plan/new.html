@@ -144,7 +144,7 @@
                 <p class="plan-create-step-copy" th:text="#{plan.createWizard.blocksCopy}">
                     Add every block and set its repeats, distance or time, pace and recovery here.
                 </p>
-                <th:block th:if="${scheduleSport != null and scheduleSport.name() == 'CROSSFIT'}">
+                <th:block th:if="${scheduleSport != null and (scheduleSport.name() == 'CROSSFIT' or scheduleSport.name() == 'HYROX')}">
                     <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
                 </th:block>
                 <div class="plan-create-exercise-list" data-plan-create-block-list th:attr="data-most=${mostBlocks}">
