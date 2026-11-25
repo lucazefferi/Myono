@@ -50,9 +50,12 @@ public class CatalogCards {
     private final TrainingPlanRepository plans;
     private final UserDisciplineRepository disciplines;
     private final UserAccountRepository accounts;
+    private final app.myono.repository.PlannedSessionRepository sessions;
 
     public CatalogCards(WorkoutCatalog workouts, ScheduleTemplates templates, TrainingPlanService cards,
-            TrainingPlanRepository plans, UserDisciplineRepository disciplines, UserAccountRepository accounts) {
+            TrainingPlanRepository plans, UserDisciplineRepository disciplines, UserAccountRepository accounts,
+            app.myono.repository.PlannedSessionRepository sessions) {
+        this.sessions = sessions;
         this.workouts = workouts;
         this.templates = templates;
         this.cards = cards;
@@ -93,28 +96,38 @@ public class CatalogCards {
     static final float EASED = 2f / 3f;
 
     /**
-     * Gli allenamenti delle giornate di un blocco verso una gara di Hyrox, per giorno, senza scrivere niente: la pagina
-     * del programma li nomina con la stessa scelta del calendario ({@link Writing#sessionFor}). Vuoto per ogni altra gara.
+     * Gli allenamenti delle giornate di un blocco verso una gara di Hyrox, per giorno, come stanno sul calendario: le
+     * sedute di quelle settimane con una scheda scritta dal catalogo ({@code from_workout}). La pagina del programma li
+     * nomina da qui, e non rifacendo la scelta: il calendario ha il test d'inizio, i giorni passati, quelli presi da un
+     * altro piano e il luogo del giorno in cui è stato scritto, e una seconda scelta li sbagliava (la revisione del
+     * 25/11). Vuoto per ogni altra gara. Due query: le sedute delle settimane, e le loro schede.
      */
     public Map<java.time.LocalDate, CatalogWorkout> ofTheBlock(UUID userId, app.myono.model.RaceGoal goal,
             List<app.myono.dto.WeekProgramme> weeks) {
         Map<java.time.LocalDate, CatalogWorkout> named = new HashMap<>();
-        if (goal != app.myono.model.RaceGoal.HYROX || weeks == null) {
+        if (goal != app.myono.model.RaceGoal.HYROX || weeks == null || weeks.isEmpty() || userId == null) {
             return named;
         }
-        CatalogSessions.Where where = CatalogSessions.Where.at(userId == null ? null
-                : accounts.findById(userId).map(UserAccount::getTrainingPlace).orElse(null), workouts);
-        Map<PlanWriter.Workout, String> last = new HashMap<>();
-        for (app.myono.dto.WeekProgramme week : weeks) {
-            for (app.myono.dto.PlannedDay day : week.days()) {
-                PlanWriter.Workout asked = CatalogSessions.ofTheBlock(day.kind());
-                CatalogSessions.pick(workouts.all(), SportType.HYROX, asked, week.week().number(), weeks.size(),
-                        last.get(asked), easy(week.week()), where).ifPresent(chosen -> {
-                            named.put(day.day(), chosen);
-                            last.put(asked, chosen.id());
-                        });
+        List<app.myono.model.PlannedSession> rows = sessions.between(userId, weeks.get(0).week().monday(),
+                weeks.get(weeks.size() - 1).week().sunday()).stream()
+                .filter(row -> row.getPlanId() != null && row.getMacroCycleId() != null).toList();
+        if (rows.isEmpty()) {
+            return named;
+        }
+        Map<UUID, CatalogWorkout> byCard = new HashMap<>();
+        for (TrainingPlan card : plans.findByUserIdAndIdIn(userId,
+                rows.stream().map(app.myono.model.PlannedSession::getPlanId).collect(java.util.stream.Collectors.toSet()))) {
+            String from = card.getFromWorkout();
+            if (from != null) {
+                workouts.find(from.substring(0, Math.max(0, from.indexOf(':')))).ifPresent(one -> byCard.put(card.getId(), one));
             }
         }
+        rows.forEach(row -> {
+            CatalogWorkout one = byCard.get(row.getPlanId());
+            if (one != null) {
+                named.putIfAbsent(row.getPlannedOn(), one);
+            }
+        });
         return named;
     }
 

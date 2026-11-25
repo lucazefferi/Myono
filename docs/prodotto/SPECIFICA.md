@@ -2704,10 +2704,10 @@ informativo senza vendor lock-in.
 > gara nel suo ordine con il riscaldamento e il defaticamento (intera per intermedi e avanzati, a metà distanza per chi
 > comincia), «Corsa e wall ball» i giri di wall ball e corsa subito dopo, nella versione del livello dell'atleta (dal tempo di
 > Hyrox dichiarato; senza un tempo e senza un anno di allenamento, principiante) e con la corsa al suo passo di gara; le
-> stazioni hanno i metri o le ripetizioni e lo sforzo. **Il titolo di ogni blocco è l'esercizio** - la stazione, o «Corsa» - con la
+> stazioni hanno i metri o le ripetizioni e lo sforzo. **Il titolo di ogni blocco è l'esercizio** - la stazione, o «Corsa», e dal 25/11 (v4.609) l'esercizio che il blocco nomina - con la
 > misura sotto («Corsa», «1000 m · 5:19/km»; «Wall balls», «25 × 6 kg»), anche sulla scheda salvata, dove il titolo è la tendina
 > della stazione e il tipo sta fra i campi; **il peso di gara è in chili**, quelli della categoria Open per il sesso del
-> profilo («peso gara» per chi non l'ha detto; «leggero» e «pesante» restano parole). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
+> profilo («peso gara» per chi non l'ha detto; dal 25/11, v4.608, anche «leggero» e «pesante» sono chili, due terzi e il 110%). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
 > le stazioni della simulazione senza misura.*
 > **[v4.606] (2026-11-24)** **Un blocco di CrossFit nomina un esercizio del catalogo** (V251, DECISIONI 2026-11-24 (4),
 > DA-FARE §104 lotto 2): la carta ha il campo «Esercizio», con i suggerimenti del catalogo; il nome scritto diventa l'id

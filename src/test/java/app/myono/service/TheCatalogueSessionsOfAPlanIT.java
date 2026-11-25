@@ -41,6 +41,8 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
     @Autowired private PlanCalendar calendar;
     @Autowired private TrainingPlanService library;
     @Autowired private app.myono.repository.TrainingPlanRepository schedules;
+    @Autowired private CatalogCards catalogCards;
+    @Autowired private ProgrammeService programme;
 
     private static PlanBookService.Request twelveWeeksOf(SportType sport) {
         return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, sport, null, 12, null, null, null,
@@ -159,6 +161,22 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
                 });
         assertThat(rows.stream().filter(row -> row.get("from_workout") == null).map(row -> (String) row.get("kind")))
                 .as("il resto del blocco com'era").contains("STRENGTH").doesNotContain("COMPROMISED");
+        assertThat(rows.stream().filter(row -> row.get("from_workout") != null).map(row -> (String) row.get("note")))
+                .as("verso la gara la nota dice l'avvicinamento, non lo scarico")
+                .anyMatch(note -> note.matches("(?s)[^·]+ · \\d+' · (Verso la gara|Towards the race): .*"));
+
+        // La pagina del programma nomina, giorno per giorno, l'allenamento che il calendario ha scritto (revisione del
+        // 25/11): con il test d'inizio e i giorni passati, una seconda scelta li sbagliava.
+        Map<java.time.LocalDate, String> onTheCalendar = new java.util.HashMap<>();
+        jdbc.queryForList("""
+                SELECT s.planned_on, p.from_workout FROM planned_sessions s JOIN training_plans p ON p.id = s.plan_id
+                 WHERE s.macro_cycle_id = ? AND p.from_workout IS NOT NULL""", outcome.planId())
+                .forEach(row -> onTheCalendar.put(((java.sql.Date) row.get("planned_on")).toLocalDate(),
+                        ((String) row.get("from_workout")).split(":")[0]));
+        Map<java.time.LocalDate, String> onThePage = new java.util.HashMap<>();
+        catalogCards.ofTheBlock(athlete, app.myono.model.RaceGoal.HYROX, programme.programme(athlete))
+                .forEach((day, workout) -> onThePage.put(day, workout.id()));
+        assertThat(onThePage).isNotEmpty().isEqualTo(onTheCalendar);
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 

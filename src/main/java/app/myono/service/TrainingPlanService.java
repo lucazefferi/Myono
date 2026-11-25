@@ -565,6 +565,16 @@ public class TrainingPlanService {
             plan.rename(name.strip());
         }
         plan.changeSport(sport);
+        // Passando all'Hyrox (25/11), un esercizio che è una stazione diventa la stazione anche nei blocchi che il modulo
+        // non ha mandato, come in parse: un nome solo per la stessa cosa, e la stazione ha i suoi chili di gara.
+        if (sport == SportType.HYROX) {
+            plan.getBlocks().forEach(block -> {
+                HyroxStation named = WorkoutCatalog.stationOf(block.getCatalogId());
+                if (block.getStation() == null && named != null) {
+                    block.becomeStation(named);
+                }
+            });
+        }
         writes.forEach((block, parsed) -> parsed.writeOn(block, ids));
         applyBlockCommand(plan, command, removing);
         if ("duplicate".equals(command)) {

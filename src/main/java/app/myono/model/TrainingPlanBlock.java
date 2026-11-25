@@ -31,7 +31,7 @@ import java.util.function.Supplier;
  * <p>La misura la sceglie il blocco ({@link Measure}, le pastiglie «Distanza | Tempo»), e tutte le sue serie la usano: la
  * colonna dei metri o quella del tempo. Il passo e' testo libero e corto («4:38/km», «Z2», «facile»). La stazione e' solo
  * di Hyrox; il servizio la toglie alle altre. Dalla V251 un blocco di CrossFit nomina un esercizio del catalogo
- * ({@link #NAMES_AN_EXERCISE}): il movimento di un WOD.
+ * ({@link #NAMES_AN_EXERCISE}): il movimento di un WOD; e dal 25/11 anche uno di Hyrox, quando non è una stazione.
  *
  * <p>Porta l'atleta della sua scheda, scritto alla nascita e mai cambiato: la chiave esterna composta
  * {@code (user_id, plan_id)} fa rifiutare al database un blocco con un atleta diverso da quello della scheda.
@@ -238,6 +238,12 @@ public class TrainingPlanBlock {
     /** La scheda non e' piu' di Hyrox: la stazione non vuol dire piu' niente. */
     void forgetStation() {
         this.station = null;
+    }
+
+    /** L'esercizio che il blocco nomina è questa stazione (25/11): il blocco la nomina, e l'esercizio se ne va. */
+    public void becomeStation(HyroxStation station) {
+        this.station = station;
+        this.catalogId = null;
     }
 
     /** La scheda passa a uno sport che non nomina esercizi: il nome se ne va, come la stazione lasciando l'Hyrox. */

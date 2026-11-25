@@ -428,6 +428,8 @@ class TheWorkoutCatalogTest {
                 work(null, null, new Step(null, null, "own_thruster", null, null, 10, Effort.HARD, kg("29", "43")))));
         refused("i chili sono due", crossfit(Format.AMRAP, amrap,
                 work(null, null, move("own_thruster", 10, null, List.of(new java.math.BigDecimal("43"))))));
+        refused("fuori dall'Hyrox una stazione con un peso dice i suoi chili", crossfit(Format.AMRAP, amrap,
+                work(null, null, new Step(null, null, "own_wall_ball", null, null, 20, Effort.HARD))));
         refused("i chili sono due", crossfit(Format.AMRAP, amrap,
                 work(null, null, move("own_thruster", 10, null, kg("43", "29")))));
         refused("i chili sono due", crossfit(Format.AMRAP, amrap,

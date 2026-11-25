@@ -172,6 +172,26 @@ class ABlockNamesACatalogueExerciseTest {
         assertThat(one.getStation()).as("tutto o niente").isEqualTo(app.myono.model.HyroxStation.WALL_BALLS);
     }
 
+    /**
+     * Una scheda di CrossFit che diventa di Hyrox (la revisione del 25/11): un blocco che nomina un esercizio che è una
+     * stazione - il vogatore - diventa la stazione anche se il modulo non lo ha mandato, come quando lo si scrive.
+     */
+    @Test
+    @DisplayName("passando all'Hyrox, un blocco che nomina una stazione diventa la stazione")
+    void toHyroxAStationExerciseBecomesTheStation() {
+        block.name("Rowing_Stationary");
+        TrainingPlanBlock other = plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        other.name("own_thruster");
+        PlanBlocksForm none = form(SportType.HYROX.id(), null, null);
+        none.setBlocks(new java.util.ArrayList<>());
+        assertThat(service.saveBlocks(ATHLETE, PLAN, none, null)).isEmpty();
+        assertThat(plan.getSport()).isEqualTo(SportType.HYROX);
+        assertThat(block.getStation()).isEqualTo(app.myono.model.HyroxStation.ROWING);
+        assertThat(block.getCatalogId()).isNull();
+        assertThat(other.getCatalogId()).as("un esercizio che non è una stazione resta l'esercizio").isEqualTo("own_thruster");
+        assertThat(other.getStation()).isNull();
+    }
+
     @Test
     @DisplayName("una stazione e un esercizio non stanno insieme: il blocco ha un nome solo")
     void oneNameOnly() {

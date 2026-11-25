@@ -318,6 +318,11 @@ public final class WorkoutCatalog {
         require(hyrox || step.effort() != CatalogWorkout.Effort.RACE, where,
                 "lo sforzo di gara è solo di un allenamento di Hyrox");
         boolean station = stationOf(step.exercise()) != null;
+        // Fuori dall'Hyrox una stazione con un peso - il sacco, la palla, i manubri del trasporto - dice i suoi chili: lo
+        // sforzo a parole prenderebbe i chili Open della gara di Hyrox (WorkoutBlocks.raceKg), che lì non c'entrano.
+        require(hyrox || !station || step.kg() != null
+                || WorkoutBlocks.raceKg(stationOf(step.exercise()), app.myono.model.Sex.MALE) == null, where,
+                "fuori dall'Hyrox una stazione con un peso dice i suoi chili");
         require(!hyrox || !station || (step.effort() != null && step.kg() == null), where,
                 "una stazione di Hyrox ha lo sforzo: i chili di gara li mette la tabella");
         require(step.kg() == null || (step.kg().size() == 2 && step.kg().stream().allMatch(

@@ -46,6 +46,8 @@ class CatalogCardsTest {
     private TrainingPlanRepository plans;
     private UserDisciplineRepository disciplines;
     private UserAccountRepository accounts;
+    private final app.myono.repository.PlannedSessionRepository sessions =
+            mock(app.myono.repository.PlannedSessionRepository.class);
     private CatalogCards catalogCards;
 
     @BeforeEach
@@ -62,7 +64,7 @@ class CatalogCardsTest {
         messages.setFallbackToSystemLocale(false);
         ScheduleTemplates templates = new ScheduleTemplates(disciplines, messages, workouts,
                 new WorkoutBlocks(exercises, messages), accounts);
-        catalogCards = new CatalogCards(workouts, templates, cards, plans, disciplines, accounts);
+        catalogCards = new CatalogCards(workouts, templates, cards, plans, disciplines, accounts, sessions);
         when(disciplines.findFor(ATHLETE)).thenReturn(List.of());
         when(accounts.findById(ATHLETE)).thenReturn(Optional.empty());
         when(plans.findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(ATHLETE)).thenReturn(List.of());
@@ -182,43 +184,48 @@ class CatalogCardsTest {
         assertThat(writing.sessionFor(SportType.OCR, Workout.HYB_METCON, 1, 8, false)).as("l'OCR").isEmpty();
         assertThat(writing.sessionFor(null, Workout.HYB_METCON, 1, 8, false)).isEmpty();
         assertThat(writing.sessionFor(SportType.HYROX, null, 1, 8, false)).isEmpty();
-        verifyNoInteractions(cards, plans, disciplines, accounts);
+        verifyNoInteractions(cards, plans, disciplines, accounts, sessions);
     }
 
     /**
-     * La pagina del programma di un blocco verso una gara di Hyrox nomina gli allenamenti con la stessa scelta del
-     * calendario, senza scrivere niente: la corsa sotto fatica e il circuito di ogni settimana, mai due uguali di fila; per
-     * una maratona, niente.
+     * La pagina del programma di un blocco verso una gara di Hyrox nomina gli allenamenti che stanno sul calendario (la
+     * revisione del 25/11): le sedute delle sue settimane con una scheda del catalogo, lette dalle righe e non rifacendo la
+     * scelta - il calendario ha il test d'inizio, i giorni passati e quelli presi, e una seconda scelta li sbagliava. Una
+     * seduta senza scheda del catalogo, e un'altra gara, non nominano niente.
      */
     @Test
-    @DisplayName("le giornate di un blocco di Hyrox hanno il loro allenamento, come sul calendario; un'altra gara no")
+    @DisplayName("le giornate di un blocco di Hyrox dicono l'allenamento che il calendario ha scritto; un'altra gara no")
     void theDaysOfAHyroxBlock() {
         java.time.LocalDate monday = java.time.LocalDate.of(2026, 11, 30);
         List<app.myono.dto.WeekProgramme> weeks = new java.util.ArrayList<>();
-        for (int n = 1; n <= 8; n++) {
+        for (int n = 1; n <= 2; n++) {
             java.time.LocalDate start = monday.plusWeeks(n - 1);
-            app.myono.dto.CycleWeek week = new app.myono.dto.CycleWeek(n, 8,
-                    n == 8 ? app.myono.model.CyclePhase.TAPER : app.myono.model.CyclePhase.BUILD, n == 4, start,
-                    start.plusDays(6));
-            weeks.add(new app.myono.dto.WeekProgramme(week, null, List.of(
-                    app.myono.dto.PlannedDay.gym(start, app.myono.model.SessionKind.METCON, 25),
-                    app.myono.dto.PlannedDay.gym(start.plusDays(1), app.myono.model.SessionKind.STRENGTH, 45))));
+            weeks.add(new app.myono.dto.WeekProgramme(new app.myono.dto.CycleWeek(n, 2, app.myono.model.CyclePhase.BUILD,
+                    false, start, start.plusDays(6)), null, List.of()));
         }
+        TrainingPlan sleds = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Corsa e slitte", SportType.HYROX);
+        sleds.writtenFrom("hyrox_run_sleds:BEGINNER");
+        TrainingPlan mine = new TrainingPlan(UUID.randomUUID(), ATHLETE, "La mia", SportType.HYROX);
+        UUID block = UUID.randomUUID();
+        java.util.function.BiFunction<java.time.LocalDate, UUID, app.myono.model.PlannedSession> row = (day, card) -> {
+            app.myono.model.PlannedSession one = new app.myono.model.PlannedSession(ATHLETE);
+            one.describe(SportType.HYROX, day, null, null, (short) 40, card, "nota");
+            one.writtenBy(block);
+            return one;
+        };
+        when(sessions.between(ATHLETE, monday, monday.plusDays(13))).thenReturn(List.of(
+                row.apply(monday.plusDays(2), sleds.getId()), row.apply(monday.plusDays(9), mine.getId()),
+                row.apply(monday.plusDays(11), null)));
+        when(plans.findByUserIdAndIdIn(eq(ATHLETE), any())).thenReturn(List.of(sleds, mine));
+
         var named = catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, weeks);
-        assertThat(named).as("un circuito per settimana, la forza no").hasSize(8)
-                .containsOnlyKeys(weeks.stream().map(week -> week.week().monday()).toList());
-        for (int n = 1; n < 8; n++) {
-            assertThat(named.get(monday.plusWeeks(n)).id()).isNotEqualTo(named.get(monday.plusWeeks(n - 1)).id());
-        }
-        CatalogCards.Writing writing = catalogCards.writing(ATHLETE, Locale.ITALIAN);
-        cardsAreBorn(SportType.HYROX);
-        for (int n = 1; n <= 8; n++) {
-            assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, n, 8, CatalogCards.easy(weeks.get(n - 1).week()))
-                    .orElseThrow().workout()).as("lo stesso del calendario, settimana " + n)
-                    .isSameAs(named.get(monday.plusWeeks(n - 1)));
-        }
-        assertThat(CatalogCards.easy(weeks.get(3).week())).as("lo scarico").isTrue();
-        assertThat(CatalogCards.easy(weeks.get(7).week())).as("l'avvicinamento").isTrue();
+        assertThat(named).as("solo la seduta con la scheda del catalogo").containsOnlyKeys(monday.plusDays(2));
+        assertThat(named.get(monday.plusDays(2)).id()).isEqualTo("hyrox_run_sleds");
+
+        assertThat(CatalogCards.easy(new app.myono.dto.CycleWeek(4, 8, app.myono.model.CyclePhase.BUILD, true, monday,
+                monday.plusDays(6)))).as("lo scarico").isTrue();
+        assertThat(CatalogCards.easy(new app.myono.dto.CycleWeek(8, 8, app.myono.model.CyclePhase.TAPER, false, monday,
+                monday.plusDays(6)))).as("l'avvicinamento").isTrue();
         assertThat(CatalogCards.easy(weeks.get(0).week())).isFalse();
         assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.MARATHON, weeks)).isEmpty();
         assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, null)).isEmpty();

@@ -51518,7 +51518,17 @@ aveva le sue righe generiche; chi era al tetto delle cinquanta schede non riceve
   chilometri, la corsa e le stazioni della versione per ogni giro (due terzi in scarico), che contano nella settimana come
   quelli di ogni altra seduta. Prima non ne diceva.
 
-**Cosa non si fa, di proposito.** La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
+- **Verso la gara la nota lo dice con le sue parole** («Verso la gara: fanne due terzi, a ritmo comodo»): non è uno
+  scarico.
+- **La pagina del programma nomina gli allenamenti del calendario** (`CatalogCards.ofTheBlock`, dalla revisione
+  indipendente): legge le sedute del blocco con la loro scheda, invece di rifare la scelta. Una seconda scelta sbagliava
+  il giorno del test d'inizio, una riscrittura a metà blocco e un luogo cambiato dopo.
+- **Le sedute del blocco prese dal catalogo sono di Hyrox**, come quelle dei piani: prima la corsa sotto fatica era una
+  corsa e il circuito un «Altro». I chilometri della settimana di corsa non le contano più, e un allenamento dell'orologio
+  registrato come corsa non le chiude da solo.
+
+**Cosa non si fa, di proposito.** «Meno volume» e «Più volume» della pagina del programma non toccano le sedute prese
+dal catalogo: il loro volume è quello della versione dell'atleta, e i due terzi in scarico e verso la gara. La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
 terzi li dice la seduta. Una scheda dimezzata per ogni allenamento raddoppierebbe le schede, e cambiare la scheda
 cambierebbe anche le settimane piene.
 
@@ -51567,8 +51577,8 @@ nel file.
 
 - ~~**Le settimane di scarico e di avvicinamento restano la riga generica**~~ - dal 25/11 lo stesso allenamento a due
   terzi (2026-11-25 (1)).
-- **Il luogo dove l'atleta si allena non si guarda**: il profilo non lo ha (lo chiede solo il costruttore delle schede
-  di palestra). Un atleta senza slitta trova «Corsa e slitte», e la scheda si cambia.
+- ~~**Il luogo dove l'atleta si allena non si guarda**~~ - dal 25/11 il profilo lo chiede, e il piano lo legge
+  (2026-11-25 (2)).
 - ~~**Il blocco verso una gara di Hyrox** resta com'è~~ - dal 25/11 prende dal catalogo anche lui (2026-11-25 (1)).
 - **L'OCR** non è nel catalogo (lotto 3), **il test** resta il suo, **la corsa e la forza** restano del generatore.
 - ~~**Chi è già al tetto con le sue schede** non ne riceve dal catalogo~~ - dal 25/11 le riceve: quelle del catalogo non

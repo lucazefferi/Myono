@@ -404,7 +404,7 @@ public class PlanCalendar {
                                 : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), week.deload());
                         if (fromCatalog.isPresent()) {
                             rows.add(catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
-                                    fromCatalog.get(), placed.why(), locale));
+                                    fromCatalog.get(), false, placed.why(), locale));
                             continue;
                         }
                         String note = note(one.workout(), one.args(), locale);
@@ -431,7 +431,8 @@ public class PlanCalendar {
                                 : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), easyWeek);
                         if (fromCatalog.isPresent()) {
                             rows.add(catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
-                                    fromCatalog.get(), null, locale));
+                                    fromCatalog.get(), week.load() == PlanWriter.Load.TAPER
+                                            || week.load() == PlanWriter.Load.RACE_WEEK, null, locale));
                             continue;
                         }
                         String note = note(one.workout(), one.args(), locale);
@@ -609,14 +610,16 @@ public class PlanCalendar {
      * minuti della versione dell'atleta, la scheda con cui si esegue ({@code plan_id}), e nella nota il nome
      * dell'allenamento, quanto dura e a cosa serve - «Corsa e slitte · 40' · La corsa dopo le slitte…», come «Forza · 55' ·
      * …» della palestra: dopo il primo punto la pagina del piano e il calendario mostrano la spiegazione - con il perché
-     * del giorno in coda. In una settimana di scarico i minuti sono due terzi e la nota lo dice per prima cosa: la scheda
-     * resta intera, ed è l'atleta a fermarsi prima. I chilometri sono la corsa e le stazioni della versione (25/11).
+     * del giorno in coda. In una settimana di scarico i minuti sono due terzi e la nota lo dice per prima cosa - e
+     * nell'avvicinamento alla gara ({@code taper}) lo dice con le sue parole, perché non è uno scarico: la scheda resta
+     * intera, ed è l'atleta a fermarsi prima. I chilometri sono la corsa e le stazioni della versione (25/11).
      */
     private PlannedSession catalogRow(UUID userId, UUID planId, LocalDate day, SportType sport, SessionKind kind,
-            CatalogCards.Chosen chosen, String why, Locale locale) {
+            CatalogCards.Chosen chosen, boolean taper, String why, Locale locale) {
         boolean english = "en".equals(locale.getLanguage());
+        String eased = taper ? "planCatalog.note.taper" : "planCatalog.note.eased";
         String note = (english ? chosen.workout().nameEn() : chosen.workout().nameIt()) + " · "
-                + chosen.minutes() + "' · " + (chosen.eased() ? say("planCatalog.note.eased", locale) + " " : "")
+                + chosen.minutes() + "' · " + (chosen.eased() ? say(eased, locale) + " " : "")
                 + (english ? chosen.workout().whyEn() : chosen.workout().whyIt())
                 + (why == null ? "" : " " + say(why, locale));
         PlannedSession session = row(userId, planId, day, sport, kind, chosen.km(), chosen.minutes(),
@@ -970,8 +973,8 @@ public class PlanCalendar {
                         : catalog.sessionFor(SportType.HYROX, CatalogSessions.ofTheBlock(day.kind()), week.week().number(),
                                 weeks.size(), CatalogCards.easy(week.week()));
                 if (fromCatalog.isPresent()) {
-                    rows.add(catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(), fromCatalog.get(), null,
-                            locale));
+                    rows.add(catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(), fromCatalog.get(),
+                            week.week().phase() == app.myono.model.CyclePhase.TAPER, null, locale));
                     continue;
                 }
                 rows.add(row(userId, plan.getId(), on, sport, day.kind(), day.km(),

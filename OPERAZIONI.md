@@ -807,13 +807,14 @@ nel database i nomi già scritti, che l'immagine vecchia non legge e non tocca.
 
 **`V252` è additiva, e da lì un piano scrive schede** (24/11/2026): `training_plans.from_workout`, nullabile, con un
 indice parziale. Un piano di Hyrox o di CrossFit scrive per l'atleta una scheda per ogni allenamento del catalogo che usa
-(fino a diciannove per l'Hyrox e sedici per il CrossFit, per livello; riusate dai piani dopo). **Non contano nel tetto
-delle cinquanta schede dell'atleta**, e dal 25/11 non lo sentono nemmeno: chi è al tetto con le sue le riceve lo stesso.
-Anche un blocco verso una gara di Hyrox ne scrive.
+(al più una per allenamento del catalogo - ventisette di Hyrox, sei dei quali per chi non ha la palestra completa, e
+sedici di CrossFit - e per livello; riusate dai piani dopo). **Non contano nel tetto delle cinquanta schede
+dell'atleta**, e dal 25/11 non lo sentono nemmeno: chi è al tetto con le sue le riceve lo stesso. Anche un blocco verso
+una gara di Hyrox ne scrive. Dopo un rollback le schede restano nella libreria dell'atleta come schede di Myono
+qualunque, e le sedute già scritte continuano ad aprirle.
 
 **`V253` è additiva** (25/11/2026): `users.training_place`, nullabile, con il suo CHECK sui quattro luoghi. Nessun
-riempimento: chi non l'ha detto ha la scelta di prima. Un rollback lascia la colonna, che l'immagine vecchia non legge. Dopo un rollback le schede restano nella libreria dell'atleta come schede
-di Myono qualunque, e le sedute già scritte continuano ad aprirle.
+riempimento: chi non l'ha detto ha la scelta di prima. Un rollback lascia la colonna, che l'immagine vecchia non legge.
 
 **Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di
 prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel registro) ha fatto il suo giro al primo
