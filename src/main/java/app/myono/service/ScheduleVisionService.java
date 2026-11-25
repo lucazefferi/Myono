@@ -195,7 +195,7 @@ public class ScheduleVisionService {
         }
         log.info("Schedule scan read {} exercises from {} photo(s) for user {}",
                 exercises.size(), photos.size(), userId);
-        countARead();
+        countARead(userId);
         return ScannedSchedule.read(exercises);
     }
 
@@ -224,14 +224,14 @@ public class ScheduleVisionService {
         }
         log.info("Blocks scan read {} blocks from {} photo(s) for user {}",
                 form.getBlocks().size(), photos.size(), userId);
-        countARead();
+        countARead(userId);
         return ScannedBlocks.read(form);
     }
 
     /** Una scheda letta bene, per «Iniziate e finite» della pagina «App»: le foto mandate le dice il registro. */
-    private void countARead() {
+    private void countARead(UUID userId) {
         if (uses != null) {
-            uses.count(app.myono.model.UsedFeature.CARD_PHOTO_READ);
+            uses.count(userId, app.myono.model.UsedFeature.CARD_PHOTO_READ);
         }
     }
 
