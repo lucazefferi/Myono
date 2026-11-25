@@ -10914,6 +10914,11 @@ document.addEventListener('toggle', function (event) {
       var corre = [disciplina].concat(tutte).some(function (una) { return CORRONO.indexOf(una) >= 0; });
       parte.hidden = !(garaContata || (scelto !== '' && corre));
     });
+    // La durata: si vede solo il campo della scelta, «Settimane» o «Fino al» (25/11).
+    var durata = form.querySelector('[data-plan-duration]:checked');
+    form.querySelectorAll('[data-plan-duration-for]').forEach(function (parte) {
+      parte.hidden = durata !== null && parte.getAttribute('data-plan-duration-for') !== durata.value;
+    });
     form.querySelectorAll('.plan-part input, .plan-part select').forEach(function (campo) {
       campo.disabled = campo.closest('[hidden]') !== null;
     });
@@ -11063,7 +11068,7 @@ document.addEventListener('toggle', function (event) {
           var parte = event.target.closest('[data-plan-gym]');
           if (parte) parte.dataset.toccate = '1';
         }
-        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport], [data-mix-days] input, [name="daysPerWeek"], [data-plan-gym] input')) {
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport], [data-mix-days] input, [name="daysPerWeek"], [data-plan-gym] input, [data-plan-duration]')) {
           aggiorna(form);
         }
       });

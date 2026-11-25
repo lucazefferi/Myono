@@ -2785,6 +2785,9 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.619] (2026-11-25)** **«Quanto dura» mostra un campo solo**: «In settimane» le settimane, «Fino a un giorno» il
+> giorno, e il piano legge solo quello della scelta (DECISIONI 2026-11-25 (11)). *Fino alla v4.618 si vedevano tutti e due, e
+> le settimane scritte con «Fino a un giorno» scelto non contavano.*
 > **[v4.618] (2026-11-25)** **«Scegli i giorni in cui puoi allenarti» parte con tutti i giorni spenti**, e le domande di «Nuovo
 > piano» hanno 8 punti d'aria sopra alle loro pastiglie (DECISIONI 2026-11-25 (10)). *Fino alla v4.617 i sette giorni erano
 > spuntati in partenza e si toglievano i riposi, e la pastiglia toccava la domanda.*
