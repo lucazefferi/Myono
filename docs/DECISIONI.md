@@ -53235,8 +53235,7 @@ anche accanto a quelli italiani di prima.
 **Non fatto, e da decidere.**
 
 - **I nomi italiani di prima** in `app.js` e negli altri script (il resto del modulo del microfono, la chat, la barra…):
-  sono centinaia, e le prove li cercano per nome. È un lavoro a sé, come quello dei nomi per esteso in Java (DA-FARE §104, scritto sul ramo `da-fare-nomi-per-esteso`,
-  che non è ancora su `main`).
+  sono centinaia, e le prove li cercano per nome. È un lavoro a sé, come quello dei nomi per esteso in Java (DA-FARE §104).
 - **I commenti** del codice della chat vocale sono rimasti in italiano, come quelli recenti del resto della casa: Luca ha
   detto «il codice», e se i commenti contano come codice è una sua decisione.
 
