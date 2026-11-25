@@ -575,6 +575,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-25 (3) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
 - 2026-11-25 (2) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
 - 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
 - 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
@@ -51445,6 +51446,35 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
+## 2026-11-25 (3) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
+
+Luca, 25/11, sulle due conseguenze che la 2026-11-25 (1) aveva scritto come accettate: *«Allenamento hyrox se ci sono km di
+corsa deve contarli che caZo dici? Perche sparisce meno volume e più volume?»*. Avevano torto tutte e due.
+
+- **La corsa dentro una seduta di Hyrox conta nei chilometri di corsa della settimana.** La seduta presa dal catalogo
+  scrive sulla riga, oltre ai chilometri di tutto (corsa e stazioni, come chiesto per le schede), quelli di corsa soli
+  (`planned_sessions.run_km`, V254, da `CatalogWorkout.Version.runMetres`). Fatta la seduta, `WeekProgressRepository.since`
+  li aggiunge alla corsa: l'Hyrox resta intero, giorno e metri, e la corsa prende i suoi chilometri, **non il giorno** -
+  un Hyrox non è una delle «3 corse a settimana». Prima una seduta di Hyrox non dava niente alla corsa.
+- **«Meno volume» e «Più volume» spostano anche le sedute del catalogo.** Il volume del blocco (`volumeFactor`, da 0,5 a
+  1,5) moltiplica i minuti e i chilometri della seduta come quelli dello scheletro (`CatalogCards.Chosen.withVolume`), lo
+  scarico e l'avvicinamento compresi (due terzi per il volume). La scheda resta quella intera, e la nota dice quanto farne:
+  «Il volume del piano: fanne il 90%». Prima il volume di quelle sedute era fisso.
+- **La pagina del programma ne dice i numeri.** Accanto al nome dell'allenamento i minuti e i chilometri, con il volume di
+  adesso: «Corsa e slitte · 45' · 3,8 km» (`CatalogCards.ofTheBlock`, con la versione della scheda e lo scarico della
+  settimana). Prima diceva il nome solo, e premendo i bottoni su quelle giornate non cambiava niente: per questo sembrava che
+  sparissero. Il calendario prende i numeri nuovi con «Salva nel calendario», come le altre giornate.
+
+**Cosa non si fa, di proposito.** Un Hyrox registrato dall'orologio che non chiude una seduta del catalogo non dà
+chilometri alla corsa: l'allenamento dice i metri di tutto, e quanti erano di corsa non si sa. Le sedute già scritte
+prendono la corsa alla prossima riscrittura del blocco (nessun riempimento nella migrazione). Una corsa saltata dentro un
+Hyrox non si riprende in «Riorganizza» come una corsa saltata.
+
+**Provato.** `CatalogCardsTest` (la corsa di una versione senza le stazioni, il volume sui minuti e sui chilometri, la
+pagina con il volume e lo scarico), `TheCatalogueSessionsOfAPlanIT` su PostgreSQL (la riga con la sua corsa, la corsa di
+una seduta fatta nella settimana di corsa senza il giorno, «Meno volume» che accorcia le sedute riscritte). Viste rosse
+togliendo il volume dalla scrittura, dalla pagina, e la corsa dalla settimana.
+
 ## 2026-11-25 (2) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
 
 Luca, 25/11: *«L'aerobics [l'Hyrox] con esercizi che non sono stazioni adesso»*, e *«Aggiungi le domande dove si allena
@@ -51524,11 +51554,11 @@ aveva le sue righe generiche; chi era al tetto delle cinquanta schede non riceve
   indipendente): legge le sedute del blocco con la loro scheda, invece di rifare la scelta. Una seconda scelta sbagliava
   il giorno del test d'inizio, una riscrittura a metà blocco e un luogo cambiato dopo.
 - **Le sedute del blocco prese dal catalogo sono di Hyrox**, come quelle dei piani: prima la corsa sotto fatica era una
-  corsa e il circuito un «Altro». I chilometri della settimana di corsa non le contano più, e un allenamento dell'orologio
-  registrato come corsa non le chiude da solo.
+  corsa e il circuito un «Altro». ~~I chilometri della settimana di corsa non le contano più~~ - dal 25/11 la loro corsa
+  conta (2026-11-25 (3)). Un allenamento dell'orologio registrato come corsa non le chiude da solo.
 
-**Cosa non si fa, di proposito.** «Meno volume» e «Più volume» della pagina del programma non toccano le sedute prese
-dal catalogo: il loro volume è quello della versione dell'atleta, e i due terzi in scarico e verso la gara. La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
+**Cosa non si fa, di proposito.** ~~«Meno volume» e «Più volume» della pagina del programma non toccano le sedute prese
+dal catalogo~~ - dal 25/11 le toccano (2026-11-25 (3)). La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
 terzi li dice la seduta. Una scheda dimezzata per ogni allenamento raddoppierebbe le schede, e cambiare la scheda
 cambierebbe anche le settimane piene.
 

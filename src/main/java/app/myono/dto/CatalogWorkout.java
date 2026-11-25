@@ -123,6 +123,21 @@ public record CatalogWorkout(String id, String nameIt, String nameEn, List<Sport
             }
             return metres;
         }
+
+        /**
+         * I metri di corsa della versione, i giri compresi, senza le stazioni (25/11, Luca: <i>«Allenamento hyrox se ci sono
+         * km di corsa deve contarli»</i>): quelli che la settimana di corsa dell'atleta conta, quando la seduta è fatta.
+         */
+        public int runMetres() {
+            int metres = 0;
+            for (Part part : parts) {
+                int rounds = part.amrapS() != null ? 1 : part.rounds();
+                for (Step step : part.steps()) {
+                    metres += rounds * (step.run() == null ? 0 : step.run());
+                }
+            }
+            return metres;
+        }
     }
 
     /**

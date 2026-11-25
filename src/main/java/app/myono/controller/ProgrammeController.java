@@ -198,10 +198,17 @@ public class ProgrammeController {
         int shown = Math.max(1, Math.min(weeks.size(), wanted));
 
         // La corsa sotto fatica e il circuito di un blocco di Hyrox sono allenamenti del catalogo (25/11): la pagina dice
-        // il nome che l'atleta trova sul calendario, al posto dei numeri dello scheletro.
+        // il nome che l'atleta trova sul calendario, con i minuti e i chilometri del volume di adesso - «Meno volume» e
+        // «Più volume» li spostano come quelli delle altre giornate. Prima diceva il nome solo, e i bottoni sembravano
+        // spariti (Luca, 25/11: «Perche sparisce meno volume e più volume?»).
         java.util.Map<java.time.LocalDate, String> catalogueDays = new java.util.HashMap<>();
-        catalogue.ofTheBlock(user.id(), open.get().goal(), weeks).forEach((day, workout) -> catalogueDays.put(day,
-                "en".equals(locale.getLanguage()) ? workout.nameEn() : workout.nameIt()));
+        boolean english = "en".equals(locale.getLanguage());
+        java.text.NumberFormat oneDecimal = java.text.NumberFormat.getNumberInstance(locale);
+        oneDecimal.setMaximumFractionDigits(1);
+        catalogue.ofTheBlock(user.id(), open.get().goal(), weeks, programme.volumeOf(user.id()))
+                .forEach((day, chosen) -> catalogueDays.put(day,
+                        (english ? chosen.workout().nameEn() : chosen.workout().nameIt()) + " · " + chosen.minutes() + "'"
+                                + (chosen.km() == null ? "" : " · " + oneDecimal.format(chosen.km()) + " km")));
         model.addAttribute("catalogueDays", catalogueDays);
         model.addAttribute("weeks", weeks);
         model.addAttribute("week", weeks.isEmpty() ? null : weeks.get(shown - 1));

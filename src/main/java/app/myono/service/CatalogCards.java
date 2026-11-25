@@ -65,27 +65,64 @@ public class CatalogCards {
     }
 
     /**
-     * Una seduta presa dal catalogo: l'allenamento, la versione dell'atleta, la scheda con cui si esegue, e se è una
-     * settimana di scarico o di avvicinamento alla gara.
+     * Una seduta presa dal catalogo: l'allenamento, la versione dell'atleta, la scheda con cui si esegue, se è una
+     * settimana di scarico o di avvicinamento alla gara, e il volume del piano.
+     *
+     * @param volume il volume del blocco verso una gara, che «Meno volume» e «Più volume» spostano
+     *               ({@code MacroCycle#nudgeVolume}, da 0,5 a 1,5); 1 per ogni altro piano. Prima le sedute del catalogo non
+     *               lo sentivano, e i due bottoni sembravano non fare niente (Luca, 25/11: <i>«Perche sparisce meno volume e
+     *               più volume?»</i>).
      */
-    public record Chosen(CatalogWorkout workout, CatalogWorkout.Version version, UUID cardId, boolean eased) {
+    public record Chosen(CatalogWorkout workout, CatalogWorkout.Version version, UUID cardId, boolean eased,
+            float volume) {
+
+        public Chosen(CatalogWorkout workout, CatalogWorkout.Version version, UUID cardId, boolean eased) {
+            this(workout, version, cardId, eased, 1f);
+        }
+
+        /** La stessa seduta con il volume di un blocco. */
+        public Chosen withVolume(java.math.BigDecimal factor) {
+            return new Chosen(workout, version, cardId, eased, factor == null ? 1f : factor.floatValue());
+        }
+
+        /** Quanto della versione si fa: due terzi in scarico (Luca, 25/11: <i>«Scarico a 2/3 del carico»</i>), per il volume. */
+        public float share() {
+            return (eased ? EASED : 1f) * volume;
+        }
+
+        /** Se la seduta non è la versione intera: la nota lo dice, perché la scheda resta quella. */
+        public boolean shortened() {
+            return Math.abs(share() - 1f) > 0.001f;
+        }
 
         /**
-         * I minuti della seduta: quelli della versione, o due terzi in una settimana di scarico, ai cinque minuti (Luca,
-         * 25/11: <i>«Scarico a 2/3 del carico»</i>). Lo scarico è lo stesso allenamento con meno volume, come per ogni
-         * altra seduta del piano; la scheda resta intera, e la nota dice di farne due terzi.
+         * I minuti della seduta: quelli della versione per {@link #share}, ai cinque minuti, mai sotto il quarto d'ora. Lo
+         * scarico è lo stesso allenamento con meno volume, come per ogni altra seduta del piano; la scheda resta intera, e la
+         * nota dice quanto farne.
          */
         public int minutes() {
-            return eased ? Math.max(15, Math.round(version.minutes() * EASED / 5f) * 5) : version.minutes();
+            return shortened() ? Math.max(15, Math.round(version.minutes() * share() / 5f) * 5) : version.minutes();
         }
 
         /**
          * I chilometri della seduta, con un decimale, o null senza metri: la corsa e le stazioni della versione
-         * ({@link CatalogWorkout.Version#metres}), due terzi in scarico. Li contano la settimana e i totali del piano come
+         * ({@link CatalogWorkout.Version#metres}), per {@link #share}. Li contano la settimana e i totali del piano come
          * quelli di ogni altra seduta.
          */
         public java.math.BigDecimal km() {
-            double metres = version.metres() * (eased ? EASED : 1);
+            return km(version.metres());
+        }
+
+        /**
+         * I chilometri di corsa della seduta, o null senza corsa ({@link CatalogWorkout.Version#runMetres}): fatta la
+         * seduta, contano nei chilometri di corsa della settimana.
+         */
+        public java.math.BigDecimal runKm() {
+            return km(version.runMetres());
+        }
+
+        private java.math.BigDecimal km(int whole) {
+            double metres = whole * share();
             return metres < 50 ? null
                     : java.math.BigDecimal.valueOf(metres).divide(java.math.BigDecimal.valueOf(1000), 1,
                             java.math.RoundingMode.HALF_UP);
@@ -100,11 +137,14 @@ public class CatalogCards {
      * sedute di quelle settimane con una scheda scritta dal catalogo ({@code from_workout}). La pagina del programma li
      * nomina da qui, e non rifacendo la scelta: il calendario ha il test d'inizio, i giorni passati, quelli presi da un
      * altro piano e il luogo del giorno in cui è stato scritto, e una seconda scelta li sbagliava (la revisione del
-     * 25/11). Vuoto per ogni altra gara. Due query: le sedute delle settimane, e le loro schede.
+     * 25/11). Con la versione della scheda, lo scarico della settimana e il volume di adesso: la pagina ne dice i minuti e
+     * i chilometri, che «Meno volume» e «Più volume» spostano subito come quelli delle altre giornate (Luca, 25/11:
+     * <i>«Perche sparisce meno volume e più volume?»</i>). Vuoto per ogni altra gara. Due query: le sedute delle
+     * settimane, e le loro schede.
      */
-    public Map<java.time.LocalDate, CatalogWorkout> ofTheBlock(UUID userId, app.myono.model.RaceGoal goal,
-            List<app.myono.dto.WeekProgramme> weeks) {
-        Map<java.time.LocalDate, CatalogWorkout> named = new HashMap<>();
+    public Map<java.time.LocalDate, Chosen> ofTheBlock(UUID userId, app.myono.model.RaceGoal goal,
+            List<app.myono.dto.WeekProgramme> weeks, java.math.BigDecimal volume) {
+        Map<java.time.LocalDate, Chosen> named = new HashMap<>();
         if (goal != app.myono.model.RaceGoal.HYROX || weeks == null || weeks.isEmpty() || userId == null) {
             return named;
         }
@@ -114,21 +154,37 @@ public class CatalogCards {
         if (rows.isEmpty()) {
             return named;
         }
-        Map<UUID, CatalogWorkout> byCard = new HashMap<>();
+        Map<UUID, Chosen> byCard = new HashMap<>();
         for (TrainingPlan card : plans.findByUserIdAndIdIn(userId,
                 rows.stream().map(app.myono.model.PlannedSession::getPlanId).collect(java.util.stream.Collectors.toSet()))) {
             String from = card.getFromWorkout();
-            if (from != null) {
-                workouts.find(from.substring(0, Math.max(0, from.indexOf(':')))).ifPresent(one -> byCard.put(card.getId(), one));
+            int colon = from == null ? -1 : from.indexOf(':');
+            if (colon > 0) {
+                SkillLevel level = levelOf(from.substring(colon + 1));
+                workouts.find(from.substring(0, colon)).ifPresent(one -> byCard.put(card.getId(),
+                        new Chosen(one, one.versions().get(level), card.getId(), false)));
             }
         }
         rows.forEach(row -> {
-            CatalogWorkout one = byCard.get(row.getPlanId());
-            if (one != null) {
-                named.putIfAbsent(row.getPlannedOn(), one);
+            Chosen one = byCard.get(row.getPlanId());
+            if (one == null || one.version() == null) {
+                return;
             }
+            boolean eased = weeks.stream().filter(week -> !row.getPlannedOn().isBefore(week.week().monday())
+                    && !row.getPlannedOn().isAfter(week.week().sunday())).anyMatch(week -> easy(week.week()));
+            named.putIfAbsent(row.getPlannedOn(),
+                    new Chosen(one.workout(), one.version(), one.cardId(), eased).withVolume(volume));
         });
         return named;
+    }
+
+    /** Il livello scritto dopo i due punti di {@code from_workout}; uno sconosciuto vale principiante. */
+    private static SkillLevel levelOf(String name) {
+        try {
+            return SkillLevel.valueOf(name);
+        } catch (IllegalArgumentException unknown) {
+            return SkillLevel.BEGINNER;
+        }
     }
 
     /** Se una settimana di un blocco è di scarico o di avvicinamento alla gara. */

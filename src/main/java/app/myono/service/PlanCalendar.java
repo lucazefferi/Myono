@@ -617,15 +617,31 @@ public class PlanCalendar {
     private PlannedSession catalogRow(UUID userId, UUID planId, LocalDate day, SportType sport, SessionKind kind,
             CatalogCards.Chosen chosen, boolean taper, String why, Locale locale) {
         boolean english = "en".equals(locale.getLanguage());
-        String eased = taper ? "planCatalog.note.taper" : "planCatalog.note.eased";
         String note = (english ? chosen.workout().nameEn() : chosen.workout().nameIt()) + " · "
-                + chosen.minutes() + "' · " + (chosen.eased() ? say(eased, locale) + " " : "")
+                + chosen.minutes() + "' · " + shareNote(chosen, taper, locale)
                 + (english ? chosen.workout().whyEn() : chosen.workout().whyIt())
                 + (why == null ? "" : " " + say(why, locale));
         PlannedSession session = row(userId, planId, day, sport, kind, chosen.km(), chosen.minutes(),
                 note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
         session.openWith(chosen.cardId());
+        session.runInside(chosen.runKm());
         return session;
+    }
+
+    /**
+     * Quanto fare della scheda, che resta intera: niente per la versione intera; due terzi in scarico e verso la gara (25/11);
+     * e con il volume del blocco spostato da «Meno volume» o «Più volume», la parte in percento (Luca, 25/11: <i>«Perche
+     * sparisce meno volume e più volume?»</i>).
+     */
+    private String shareNote(CatalogCards.Chosen chosen, boolean taper, Locale locale) {
+        if (Math.abs(chosen.volume() - 1f) > 0.001f) {
+            return messages.getMessage(chosen.eased() ? "planCatalog.note.volume.easy" : "planCatalog.note.volume",
+                    new Object[] {Math.round(chosen.share() * 100)}, locale) + " ";
+        }
+        if (!chosen.eased()) {
+            return "";
+        }
+        return say(taper ? "planCatalog.note.taper" : "planCatalog.note.eased", locale) + " ";
     }
 
     /**
@@ -973,7 +989,10 @@ public class PlanCalendar {
                         : catalog.sessionFor(SportType.HYROX, CatalogSessions.ofTheBlock(day.kind()), week.week().number(),
                                 weeks.size(), CatalogCards.easy(week.week()));
                 if (fromCatalog.isPresent()) {
-                    rows.add(catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(), fromCatalog.get(),
+                    // Con il volume del blocco, come le sedute dello scheletro (ProgrammeWriter): «Meno volume» e «Più
+                    // volume» toccano anche queste (25/11).
+                    rows.add(catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(),
+                            fromCatalog.get().withVolume(setup.volumeFactor()),
                             week.week().phase() == app.myono.model.CyclePhase.TAPER, null, locale));
                     continue;
                 }

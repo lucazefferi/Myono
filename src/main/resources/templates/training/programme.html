@@ -213,9 +213,9 @@
                     */-->
                     <!--/* La corsa sotto fatica e il circuito di un blocco di Hyrox sono allenamenti del catalogo (25/11,
                          CatalogCards.ofTheBlock, dalle sedute del calendario): la riga dice il nome che l'atleta trova sul calendario, con la sua scheda,
-                         al posto dei numeri e delle stazioni dello scheletro - due descrizioni della stessa seduta si
-                         contraddirebbero. named e' nullo per ogni altra giornata e per ogni altra gara. */-->
-                    <span class="programme-detail" th:if="${named != null}" th:text="${named}">Corsa e slitte</span>
+                         e i suoi minuti e chilometri con il volume del piano, al posto dei numeri e delle stazioni dello
+                         scheletro - due descrizioni della stessa seduta si contraddirebbero. named e' nullo per ogni altra giornata e per ogni altra gara. */-->
+                    <span class="programme-detail" th:if="${named != null}" th:text="${named}">Corsa e slitte · 50' · 4,2 km</span>
                     <th:block th:if="${named == null}">
                     <span class="programme-detail" th:if="${day.hasIntervals()}"
                           th:text="#{programme.detail.reps(${day.reps()}, ${day.repMetres()}, ${day.pace()}, ${day.recoverySec()})}">

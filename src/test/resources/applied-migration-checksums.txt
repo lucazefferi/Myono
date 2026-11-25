@@ -254,3 +254,4 @@ V250__no_more_premium.sql 2125399583
 V251__a_block_names_a_catalogue_exercise.sql -418702177
 V252__a_schedule_written_from_the_workout_catalogue.sql 1890421859
 V253__where_the_athlete_trains.sql 921419233
+V254__the_running_inside_a_hyrox_session.sql 1901323307

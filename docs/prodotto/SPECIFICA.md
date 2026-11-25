@@ -2738,6 +2738,12 @@ informativo senza vendor lock-in.
 > per chi non si allena in una palestra completa. *Fino alla v4.608 un blocco di Hyrox nominava solo le otto stazioni.*
 > Lo stesso giorno **il profilo chiede «Dove ti alleni»** (V253, `users.training_place`, `/profile?luogo`): palestra,
 > palestra piccola, casa con i manubri, corpo libero, o non detto; il piano sceglie gli allenamenti che lì si fanno.
+> **[v4.610] (2026-11-25)** **Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e il volume le
+> sposta** (V254, `planned_sessions.run_km`; DECISIONI 2026-11-25 (3)): fatta una seduta di Hyrox presa dal catalogo, i suoi
+> chilometri di corsa vanno nei chilometri di corsa della settimana (non il giorno); «Meno volume» e «Più volume» ne spostano
+> minuti e chilometri, la nota dice quanto farne della scheda, e la pagina del programma ne mostra i numeri accanto al nome.
+> *Fino alla v4.609 la corsa di un Hyrox non contava, i due bottoni non toccavano quelle sedute e la pagina ne diceva il nome
+> solo.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

@@ -1,6 +1,7 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -43,6 +44,7 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
     @Autowired private app.myono.repository.TrainingPlanRepository schedules;
     @Autowired private CatalogCards catalogCards;
     @Autowired private ProgrammeService programme;
+    @Autowired private app.myono.repository.WeekProgressRepository weekProgress;
 
     private static PlanBookService.Request twelveWeeksOf(SportType sport) {
         return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, sport, null, 12, null, null, null,
@@ -174,9 +176,54 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
                 .forEach(row -> onTheCalendar.put(((java.sql.Date) row.get("planned_on")).toLocalDate(),
                         ((String) row.get("from_workout")).split(":")[0]));
         Map<java.time.LocalDate, String> onThePage = new java.util.HashMap<>();
-        catalogCards.ofTheBlock(athlete, app.myono.model.RaceGoal.HYROX, programme.programme(athlete))
-                .forEach((day, workout) -> onThePage.put(day, workout.id()));
+        catalogCards.ofTheBlock(athlete, app.myono.model.RaceGoal.HYROX, programme.programme(athlete), null)
+                .forEach((day, chosen) -> onThePage.put(day, chosen.workout().id()));
         assertThat(onThePage).isNotEmpty().isEqualTo(onTheCalendar);
+
+        // La corsa dentro le sedute del catalogo (25/11, Luca: «Allenamento hyrox se ci sono km di corsa deve contarli»):
+        // la riga la dice, e mai più dei chilometri della seduta, che contano anche le stazioni.
+        List<Map<String, Object>> fromTheCatalogue = jdbc.queryForList("""
+                SELECT s.id, s.run_km, s.distance_km, s.duration_min, s.note FROM planned_sessions s
+                  JOIN training_plans p ON p.id = s.plan_id
+                 WHERE s.macro_cycle_id = ? AND p.from_workout IS NOT NULL ORDER BY s.planned_on""", outcome.planId());
+        assertThat(fromTheCatalogue).anySatisfy(row -> assertThat(row.get("run_km")).isNotNull())
+                .allSatisfy(row -> {
+                    if (row.get("run_km") != null) {
+                        assertThat((java.math.BigDecimal) row.get("run_km"))
+                                .isLessThanOrEqualTo((java.math.BigDecimal) row.get("distance_km"));
+                    }
+                });
+
+        // Fatta, la corsa conta nella settimana di corsa: i chilometri, non il giorno.
+        Map<String, Object> one = fromTheCatalogue.stream().filter(row -> row.get("run_km") != null).findFirst()
+                .orElseThrow();
+        UUID workout = UUID.randomUUID();
+        java.time.Instant when = java.time.Instant.now().minusSeconds(3600);
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, distance_m)
+                VALUES (?, ?, 'WATCH', ?, ?, 'HYROX', 3600, 9000)""", workout, athlete, workout.toString(),
+                java.sql.Timestamp.from(when));
+        jdbc.update("UPDATE planned_sessions SET done_activity_id = ? WHERE id = ?", workout, one.get("id"));
+        var week = weekProgress.since(athlete, when.minusSeconds(60), java.time.ZoneId.of("Europe/Rome"));
+        assertThat(week.get(SportType.RUNNING)).as("la corsa della seduta di Hyrox").isNotNull();
+        assertThat(week.get(SportType.RUNNING).distanceMeters())
+                .isEqualTo(((java.math.BigDecimal) one.get("run_km")).doubleValue() * 1000, within(0.5));
+        assertThat(week.get(SportType.RUNNING).days()).as("non è una corsa in più").isZero();
+        assertThat(week.get(SportType.HYROX).distanceMeters()).as("l'Hyrox resta intero").isEqualTo(9000, within(0.5));
+        jdbc.update("UPDATE planned_sessions SET done_activity_id = NULL WHERE id = ?", one.get("id"));
+
+        // «Meno volume» (25/11, «Perche sparisce meno volume e più volume?»): riscritto il blocco, le sedute del catalogo
+        // sono più corte, e la nota dice quanto farne della scheda.
+        int before = fromTheCatalogue.stream().mapToInt(row -> ((Number) row.get("duration_min")).intValue()).sum();
+        assertThat(programme.applyFeedback(athlete, 1, app.myono.model.ProgrammeAdjustment.LESS_VOLUME, null)).isTrue();
+        book.writeTheBlock(athlete, java.util.Locale.ITALIAN);
+        List<Map<String, Object>> less = jdbc.queryForList("""
+                SELECT s.duration_min, s.note FROM planned_sessions s JOIN training_plans p ON p.id = s.plan_id
+                 WHERE s.macro_cycle_id = ? AND p.from_workout IS NOT NULL""", outcome.planId());
+        assertThat(less.stream().mapToInt(row -> ((Number) row.get("duration_min")).intValue()).sum())
+                .as("meno minuti").isLessThan(before);
+        assertThat(less).extracting(row -> (String) row.get("note"))
+                .allMatch(note -> note.contains("Il volume del piano"));
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 

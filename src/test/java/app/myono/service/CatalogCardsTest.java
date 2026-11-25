@@ -146,6 +146,19 @@ class CatalogCardsTest {
         assertThat(metres).isPositive();
         assertThat(full.km()).isEqualByComparingTo(java.math.BigDecimal.valueOf(metres / 100 / 10.0));
         assertThat(eased.km()).isEqualByComparingTo(java.math.BigDecimal.valueOf(Math.round(metres * 2 / 3.0 / 100) / 10.0));
+
+        // La corsa dentro la seduta, senza le stazioni (25/11, «se ci sono km di corsa deve contarli»).
+        int run = full.version().runMetres();
+        assertThat(run).isPositive().isLessThan(metres);
+        assertThat(full.runKm()).isEqualByComparingTo(java.math.BigDecimal.valueOf(Math.round(run / 100.0) / 10.0));
+
+        // E il volume del blocco, che «Meno volume» e «Più volume» spostano: minuti e chilometri, la scheda resta quella.
+        CatalogCards.Chosen less = full.withVolume(java.math.BigDecimal.valueOf(0.8));
+        assertThat(less.cardId()).isEqualTo(full.cardId());
+        assertThat(less.shortened()).isTrue();
+        assertThat(less.minutes()).isEqualTo(Math.max(15, Math.round(full.version().minutes() * 0.8f / 5f) * 5));
+        assertThat(less.km()).isEqualByComparingTo(java.math.BigDecimal.valueOf(Math.round(metres * 0.8 / 100) / 10.0));
+        assertThat(full.withVolume(java.math.BigDecimal.ONE).shortened()).isFalse();
     }
 
     /**
@@ -201,7 +214,7 @@ class CatalogCardsTest {
         for (int n = 1; n <= 2; n++) {
             java.time.LocalDate start = monday.plusWeeks(n - 1);
             weeks.add(new app.myono.dto.WeekProgramme(new app.myono.dto.CycleWeek(n, 2, app.myono.model.CyclePhase.BUILD,
-                    false, start, start.plusDays(6)), null, List.of()));
+                    n == 2, start, start.plusDays(6)), null, List.of()));
         }
         TrainingPlan sleds = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Corsa e slitte", SportType.HYROX);
         sleds.writtenFrom("hyrox_run_sleds:BEGINNER");
@@ -215,20 +228,33 @@ class CatalogCardsTest {
         };
         when(sessions.between(ATHLETE, monday, monday.plusDays(13))).thenReturn(List.of(
                 row.apply(monday.plusDays(2), sleds.getId()), row.apply(monday.plusDays(9), mine.getId()),
-                row.apply(monday.plusDays(11), null)));
+                row.apply(monday.plusDays(11), null), row.apply(monday.plusDays(12), sleds.getId())));
         when(plans.findByUserIdAndIdIn(eq(ATHLETE), any())).thenReturn(List.of(sleds, mine));
 
-        var named = catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, weeks);
-        assertThat(named).as("solo la seduta con la scheda del catalogo").containsOnlyKeys(monday.plusDays(2));
-        assertThat(named.get(monday.plusDays(2)).id()).isEqualTo("hyrox_run_sleds");
+        var named = catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, weeks,
+                java.math.BigDecimal.valueOf(0.9));
+        assertThat(named).as("solo le sedute con la scheda del catalogo")
+                .containsOnlyKeys(monday.plusDays(2), monday.plusDays(12));
+        CatalogCards.Chosen full = named.get(monday.plusDays(2));
+        assertThat(full.workout().id()).isEqualTo("hyrox_run_sleds");
+        assertThat(full.version()).as("la versione della scheda").isSameAs(
+                full.workout().versions().get(app.myono.model.SkillLevel.BEGINNER));
+        // Il volume del piano (25/11, «Perche sparisce meno volume e più volume?»): la pagina ne dice i minuti, e lo scarico
+        // della settimana due vale anche qui.
+        int whole = full.version().minutes();
+        assertThat(full.eased()).isFalse();
+        assertThat(full.minutes()).as("il 90%").isEqualTo(Math.round(whole * 0.9f / 5f) * 5);
+        CatalogCards.Chosen eased = named.get(monday.plusDays(12));
+        assertThat(eased.eased()).as("la settimana di scarico").isTrue();
+        assertThat(eased.minutes()).isEqualTo(Math.max(15, Math.round(whole * 2 / 3f * 0.9f / 5f) * 5));
 
         assertThat(CatalogCards.easy(new app.myono.dto.CycleWeek(4, 8, app.myono.model.CyclePhase.BUILD, true, monday,
                 monday.plusDays(6)))).as("lo scarico").isTrue();
         assertThat(CatalogCards.easy(new app.myono.dto.CycleWeek(8, 8, app.myono.model.CyclePhase.TAPER, false, monday,
                 monday.plusDays(6)))).as("l'avvicinamento").isTrue();
         assertThat(CatalogCards.easy(weeks.get(0).week())).isFalse();
-        assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.MARATHON, weeks)).isEmpty();
-        assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, null)).isEmpty();
+        assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.MARATHON, weeks, null)).isEmpty();
+        assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, null, null)).isEmpty();
     }
 
     @Test
