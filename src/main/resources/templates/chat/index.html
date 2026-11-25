@@ -175,7 +175,11 @@
                 </button>
                 <div class="chat-voice-bar" data-voice-bar hidden
                      th:attr="data-listening=#{chat.voice.listening},data-thinking=#{chat.voice.thinking},data-speaking=#{chat.voice.speaking},data-tap=#{chat.voice.tap},data-waiting=#{chat.voice.waiting},data-ended-silence=#{chat.voice.ended.silence},data-ended-long=#{chat.voice.ended.long},data-ended-failed=#{chat.voice.ended.failed}">
-                    <span class="chat-voice-dot" aria-hidden="true"></span>
+                    <!--/* Il globo della voce (25/11, Luca: «rendi la gui e l'animazione di chat vocale più figa»): cinque
+                         barrette in un tondo, che si muovono in modo diverso mentre il telefono ascolta, il coach pensa e
+                         il coach parla. Solo un disegno: lo stato lo dice la frase accanto, a chi legge e a chi ascolta lo
+                         schermo. */-->
+                    <span class="chat-voice-orb" data-voice-orb aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
                     <p class="chat-voice-status" data-voice-status role="status"></p>
                     <button type="button" class="btn btn-secondary btn-small chat-voice-end" data-voice-end
                             th:text="#{chat.voice.end}">End</button>

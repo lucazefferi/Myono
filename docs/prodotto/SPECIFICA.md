@@ -693,6 +693,10 @@ informativo senza vendor lock-in.
   > una domanda della chat (stessi tetti). A voce non si conferma niente: una proposta del coach si conferma con i bottoni.
   > Visibile ai soli admin finché la prova non si apre (`app.voice-chat.audience`), poi a Pro e Premium
   > (`docs/DECISIONI.md`, 2026-11-25).
+  > **[v4.605] (2026-11-25)** **Anche nell'app Android**, dove la WebView non ha il riconoscimento della voce del browser:
+  > lì ascolta e legge il pezzo nativo dell'app, con il riconoscitore e la voce del sistema e il permesso del microfono
+  > chiesto da Android al primo uso; con lei funziona lì anche la dettatura della chat. Serve una build nuova dell'app
+  > (`docs/DECISIONI.md`, 2026-11-25 (3)).
 - **[v1.1] Fotografie nella chat, lette come allenamenti.** L'atleta può allegare fino a tre
   immagini a un messaggio (il pulsante graffetta), e quando l'immagine è uno schermo di un
   allenamento — orologio, Garmin, un'app di fitness, tapis roulant — il coach **legge i numeri e commenta in

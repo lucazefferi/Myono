@@ -218,6 +218,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 - 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
+- 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1023,6 +1024,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
+- 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 
 ### Sicurezza, dati e produzione
 
@@ -52997,12 +52999,14 @@ ragiona una risposta a voce **lo decide una misura** dei tempi.
   arriva chiude, senza un altro tentativo.
 - **Le parole sentite non diventano note**: il riconoscimento può riconsegnare come parole dell'atleta un'ipotesi che il coach
   ha appena detto, e una nota la farebbe diventare un fatto.
+  > **Cambiato lo stesso giorno** (2026-11-25 (4)): le parole dette si leggono per le osservazioni come quelle scritte; a
+  > tenere fuori la voce del coach è la pagina.
 - **Il tetto della risposta sceglie la strada del modello**: sotto 400 token una chiamata non ragiona (`ModelParameters`). Il
   tetto a voce è 600, di proposito sopra la soglia, e il livello ha una proprietà sua (`app.ai.reasoning.voice`): lo decide
   una riga, non un numero sceso per caso.
 
 **Com'è fatta.** Il segno `voice=1` lo scrive chi manda la richiesta, quindi può solo stringere: risposta più corta, un
-ritmo in più, nessuna decisione e nessuna nota (`ChatController`, `ChatService.ask(…, spoken)`). Chi la vede e chi la può fare
+ritmo in più, nessuna decisione (e, fino al (3) dello stesso giorno, nessuna nota) (`ChatController`, `ChatService.ask(…, spoken)`). Chi la vede e chi la può fare
 lo dice `VoiceChat`, per la pagina e per il server. Il prompt del turno a voce aggiunge `CoachPrompt.SPOKEN` dopo le regole,
 il tono e la lingua (l'inizio uguale per tutti resta in cache dal fornitore): due-quattro frasi, niente elenchi, e se la
 domanda non ha senso chiedere di ripetere invece di indovinare. Quello che il telefono legge lo scrive il server sul filo
@@ -53072,3 +53076,168 @@ dice «senza gli account degli admin».
 
 Provato: `TheAdminPagesQueriesIT.theAdminsAreLeftOut` (un atleta e un admin con le stesse righe: conta solo l'atleta, in tutte e
 quattro le letture), vista fallire senza il filtro; `FeatureUsesTest.theAdminsAreNotCounted`, vista fallire senza il controllo.
+## 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+
+Luca, il giorno del rilascio della chat vocale (sopra), da Android: *«pk su app mobile non vedo il bottone vocale chat?»*,
+poi, visto che dal browser dello stesso telefono c'era: *«implementa la chat vocale anche su app android»*.
+
+**Prima.** Il bottone nell'app Android era nascosto di proposito: l'app è una WebView che mostra il sito, e la WebView di
+Android non ha il riconoscimento della voce che il browser ha, né l'app dichiarava il permesso del microfono. Per lo stesso
+motivo lì non funzionava nemmeno la dettatura.
+
+**Ora.** Il pezzo nativo dell'app (`MyonoHealthPlugin`, con la classe nuova `Voice`) ascolta una frase e ne legge una ad alta
+voce con il riconoscitore e la voce **del sistema** (`SpeechRecognizer`, `TextToSpeech`), e chiede lui il permesso del
+microfono, la prima volta che si tocca il microfono. Cinque metodi per la pagina fidata e per nessun'altra: `voiceStart`,
+`voicePoll`, `voiceStop`, `speak`, `speakStop`. Nel sito un file nuovo, `native-voice.js`, mette davanti a quei metodi le stesse due
+cose che il browser dà alla pagina - un riconoscimento con i suoi eventi, una sintesi con `speak` e `cancel` - e il modulo
+del microfono di `app.js` prende quelle dove ci sono (`myonoNativeVoice`). **La chat vocale non ha una seconda copia**: le sue
+regole (il microfono chiuso mentre il coach parla, il silenzio, i turni, «Tocca per parlare») sono le stesse righe, qualunque
+telefono le esegua. Il server non sa niente di tutto questo: gli arriva il testo, come dal browser.
+
+**Scelte, e perché.**
+
+- **La pagina chiede, il telefono non avvisa.** Quello che il telefono ha capito la pagina lo chiede ogni 150 ms
+  (`voicePoll`), come fa con i punti della corsa (`runFixes`). Gli avvisi dal nativo alla pagina passano da un pezzo di
+  Capacitor che una pagina servita dal sito non carica.
+- **Il permesso con un lanciatore nostro**, non con i permessi dichiarati sul plugin: quelli aprono alla pagina due metodi di
+  Capacitor (`checkPermissions`, `requestPermissions`) che non controllano da quale pagina arriva la richiesta.
+- **Un'app installata prima non cambia.** Il ponte c'è solo se il pezzo nativo ha tutti e cinque i metodi: in un'app di
+  prima `myonoNativeVoice` è nullo, e il bottone resta nascosto com'era.
+- **Alla pagina e a Myono arriva solo testo**: nessuna registrazione, nessun file, nessuna rete da `Voice`. L'audio va al
+  riconoscitore del sistema, come quando si detta sulla tastiera, **e quello può elaborarlo sui server di chi lo fa** (Google,
+  di solito): non resta per forza nel telefono, ed è così che l'informativa lo deve dire. La pagina il microfono non lo ha
+  mai: l'app non dichiara `MODIFY_AUDIO_SETTINGS`, che è quello che servirebbe alla WebView per darglielo. La lingua da un
+  elenco chiuso, e al più 1.200 caratteri letti per volta.
+- **Tutto tace quando l'app va dietro, la pagina cambia o l'app si chiude**, come nel browser quando la pagina si nasconde.
+- **Android ascolta una frase per volta**: finito di parlare il riconoscitore si chiude. La chat vocale manda la domanda; la
+  dettatura riparte da sola, come già fa su Safari.
+
+**Viene con lei: la dettatura della chat nell'app Android.** Il microfono della barra, che lì era solo un collegamento alla
+chat, ora detta, perché il modulo è uno. La casella del pasto no: resta com'era, e si decide a parte.
+
+**Non fatto, e cosa resta aperto.**
+
+- **Serve una build Android nuova** (workflow `mobile`, da `main`): è codice del contenitore, non arriva con il rilascio del
+  sito. Fino ad allora nell'app Android non cambia niente.
+- **Mai provata su un telefono.** Il Kotlin lo compila e lo controlla la CI («Mobile validation», a ogni pull request che
+  tocca `mobile/`); il ponte gira nelle prove con un pezzo nativo finto. Da provare su Android vero: il permesso alla prima
+  volta, il segnale acustico che molti telefoni fanno a ogni apertura del riconoscitore (a ogni turno), l'eco fra la voce e
+  il microfono, la voce italiana installata o no, un telefono senza i servizi di Google.
+- **L'informativa** non dice ancora che l'app Android chiede il microfono: va scritto con il paragrafo della chat vocale,
+  prima di aprirla agli atleti; e sulla scheda dell'app sugli store, quando ci sarà.
+- **iPhone non cambia**: lì ascolta e legge la WebView, e il pezzo nativo non ha questi metodi.
+
+- **Un telefono senza riconoscitore, o senza l'italiano**, mostra lo stesso il bottone: toccandolo dice che non funziona in
+  questo momento. Senza una voce italiana installata la risposta non si legge ad alta voce (resta scritta in chat): la voce
+  di un'altra lingua su quelle parole non si capirebbe.
+
+**La revisione indipendente del codice**, prima del commit, ha trovato due difetti, corretti: chiudendo la chat vocale mentre
+Android chiedeva il permesso del microfono, al «Consenti» il telefono cominciava ad ascoltare una frase per una pagina che
+aveva già smesso; e nell'app Android la chiusura del microfono arriva dentro alla chiamata che lo chiude, non al giro dopo
+come nel browser, così un rumore scartato faceva chiedere un tocco e rimetteva da capo il conto del silenzio (in una stanza
+rumorosa la chat vocale non si chiudeva più da sola). E una frase falsa in questi stessi documenti: «solo testo esce dal
+telefono» (sopra, com'è ora).
+
+Prove: `mobile/tests/native-voice.test.mjs` (il ponte, che gira con un pezzo nativo finto, e il pezzo nativo letto dal sorgente),
+`TheAndroidAppTalksThroughThePhoneTest`.
+
+## 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
+
+Tre cose chieste da Luca il giorno stesso del rilascio della prova (sopra, 2026-11-25), viste le prime ore d'uso.
+
+### Le osservazioni anche dalla voce
+
+**Prima.** Un turno a voce non mandava le parole dell'atleta alla rilettura per le note (`SelfReportNotes`, le «Osservazioni
+AI»): il riconoscimento può riconsegnare come parole dell'atleta una frase che il coach ha appena detto ad alta voce, e
+un'ipotesi del coach sarebbe diventata un fatto sull'atleta. Era scritto come «scelta della prova».
+
+Luca, quando gliel'ho spiegato: *«beh ma si perde la domanda? [...] significa che se parlo non ricavo note di
+osservazione?»*, poi *«sì riaccendi le osservazioni»*. La domanda non si perdeva (resta nella conversazione), ma chi dice al
+coach «da due settimane mi fa male il ginocchio» si aspetta che lo ricordi come se l'avesse scritto, e non c'era modo di
+saperlo dallo schermo.
+
+**Ora.** Le parole dette si leggono per le osservazioni come quelle scritte: stessa rilettura, stesso tetto (30 letture al
+giorno, `docs/prodotto/LIMITI.md`). Un turno a voce resta diverso dallo scritto in **tre** cose, non più quattro: non decide
+una proposta, con una proposta aperta si ferma con una frase, e la risposta è scritta per chi ascolta
+(`docs/prodotto/MODELLO.md`).
+
+**Cosa tiene fuori la voce del coach, allora.** La pagina, non il server: il microfono è chiuso mentre il coach parla, e una
+frase capita che sta dentro all'ultima risposta letta si scarta prima di partire. Non c'è una seconda regola nel server
+perché il server non sa distinguere un'eco da una frase vera: gli arriva testo. **Il rischio che resta, detto:** un'eco che
+passa quei due filtri (il telefono che sente la coda della risposta dopo che il microfono si è riaperto, con parole capite
+diverse da quelle lette) può diventare un'osservazione sbagliata. Le osservazioni si vedono e si cancellano una per una dalla pagina della memoria; se
+nella prova succede, la correzione è nella pagina (un'attesa più lunga prima di riaprire), non un ritorno a «la voce non si
+ricorda».
+
+Con una proposta aperta niente si legge: il turno si ferma prima (`ASpokenTurnDecidesNothingTest`).
+
+### Il globo della voce
+
+**Prima.** La barra della chat vocale diceva lo stato con un puntino da otto punti che cambiava colore, e una frase. Luca:
+*«rendi la gui e l'animazione di chat vocale più figa»*. Aveva ragione sul merito, non solo sull'estetica: con il telefono
+appoggiato, mentre ci si allena, un puntino non dice a colpo d'occhio se tocca a te o al coach.
+
+**Ora.** Al posto del puntino un tondo da 56 con cinque barrette, e un movimento per stato:
+
+- **ascolta**: pieno nell'accento, le barrette salgono e scendono svelte, ognuna col suo passo, e un anello si allarga (il
+  gesto del microfono che detta, ma fino a una volta e mezza: al doppio, guardato nel browser, usciva dalla casella);
+- **pensa**: le barrette si fanno puntini, e un'onda li attraversa;
+- **parla**: il colore di dettaglio (`--accent-2`), barrette più larghe e lente, niente anello perché il microfono è chiuso;
+- **aspetta un tocco, o ha finito**: spento e fermo.
+
+A ogni parola capita il globo ha un piccolo battito (120 ms, da `app.js`): è l'unico movimento legato a quello che succede
+davvero, e dice che il telefono sente. La casella in chat vocale prende il bordo dell'accento, e la barra entra dal basso.
+Con «Tocca per parlare» a vista e niente di capito da mostrare, la riga di quello che si è capito lascia il posto al bottone
+(restava un vuoto di due righe).
+
+**Regole di casa tenute**, e sorvegliate da `TheVoiceOrbSaysWhoHasTheWordTest`: si animano solo `transform` e `opacity` - le
+barrette, l'anello, e il tondo solo nel battito, una `scale` che non lo ridipinge; i colori del tondo cambiano di colpo, senza
+transizione; con «riduci movimento» restano il colore e le barrette ferme, alte; nessun alone fuori da Galassia, dove il
+globo è vetro come ogni pieno (accento mentre ascolta, dettaglio mentre parla); le parole - lo stato, quello che si è
+capito - entrano con la barra e poi non si muovono, perché si leggono mentre si parla. Il globo è `aria-hidden`: a chi usa
+un lettore di schermo lo stato lo dice la frase, che è `role="status"` com'era.
+
+**La revisione indipendente del codice**, prima del commit, ha trovato un difetto, corretto: con «riduci movimento»
+barrette e anello continuavano a muoversi. Le regole che li spengono c'erano, ma scritte senza lo stato pesavano meno di
+quelle che li accendono (`[data-state="listening"]`), e perdevano; la prova cercava le frasi nel foglio e restava verde.
+Ora i selettori del blocco nominano lo stato, e la prova lo chiede alla cascata, stato per stato (vista fallire sul foglio
+di prima). La stessa revisione ha fatto togliere una transizione sui colori del tondo, che contraddiceva «solo `transform`
+e `opacity`», e correggere tre frasi rimaste false in un javadoc e in questi documenti.
+
+**Non fatto, di proposito.**
+
+- **Le barrette non seguono il volume della voce.** Servirebbe il microfono alla pagina (`getUserMedia`), cioè una seconda
+  richiesta di permesso e l'audio dentro alla pagina, che oggi non ci entra mai: il riconoscimento è del telefono. Il battito
+  a ogni parola capita è il segno vero che c'è, senza aprire niente.
+- **Nessuna schermata intera** «da telefonata». La domanda e la risposta devono vedersi in chat mentre si parla (richiesta
+  della prima ora), e una schermata sopra le coprirebbe.
+- **La voce del modello** al posto di quella del telefono: chiesta come costo, non decisa. I conti sono in chat con Luca del
+  25/11 (circa mezzo centesimo a risposta, cioè il doppio di uno scambio di oggi); se si fa, è un tetto nuovo in
+  `AiBudgetGuard` e una riga in `LIMITI.md`.
+
+### I nomi del codice in inglese
+
+Luca, viste le funzioni della chat vocale in `app.js` (`apriVocale`, `chiudiVocale`, `battitoDelGlobo`): *«le funzioni devono
+essere in inglese, il repo è in inglese»*, e subito dopo *«i doc possono rimanere in italiano, il codice in inglese»*. Le
+avevo scritte in italiano perché il modulo del microfono intorno lo è (`smetti`, `ascolta`, `scrivi`): imitare il vicino era
+la scelta sbagliata.
+
+**Ora.** Tutto il JavaScript della chat vocale ha i nomi in inglese: le funzioni (`openVoiceChat`, `closeVoiceChat`,
+`listenAgain`, `sendVoiceTurn`, `speakTheReply`, `setVoiceState`, `beatTheOrb`…), le costanti (`VOICE_REOPEN_MS`,
+`VOICE_TURNS`…), lo stato (`voiceChat` con i suoi campi) e le variabili dentro. Il ponte di Android si chiama
+`native-voice.js` (era `voce.js`), dà alla pagina `myonoNativeVoice` con `Recognition`, `synthesis` e `Utterance`, e le sue
+prove sono `mobile/tests/native-voice.test.mjs`. Java e Kotlin lo erano già. Nessun comportamento cambia: stesse righe,
+altri nomi; riprovato nel browser con un riconoscimento finto, e con le 21 prove del ponte.
+
+**La regola**, scritta dove si scrive lo script (`src/main/resources/static/CLAUDE.md`): i nomi nuovi nascono in inglese,
+anche accanto a quelli italiani di prima.
+
+**Non fatto, e da decidere.**
+
+- **I nomi italiani di prima** in `app.js` e negli altri script (il resto del modulo del microfono, la chat, la barra…):
+  sono centinaia, e le prove li cercano per nome. È un lavoro a sé, come quello dei nomi per esteso in Java (DA-FARE §104, scritto sul ramo `da-fare-nomi-per-esteso`,
+  che non è ancora su `main`).
+- **I commenti** del codice della chat vocale sono rimasti in italiano, come quelli recenti del resto della casa: Luca ha
+  detto «il codice», e se i commenti contano come codice è una sua decisione.
+
+È sempre la prova: nessuna migrazione, e il commit si annulla da solo.

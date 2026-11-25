@@ -138,7 +138,7 @@ class EveryWayOutLetsGoOfTheMicTest {
         assertThat(ScriptSource.handler(modulo, "start", "schermo(true);"))
                 .as("dalla prima partenza, non dalle ripartenze di Safari, e mai col dito tenuto; e non in chat vocale, "
                         + "che ha il suo silenzio, più lungo")
-                .contains("if (riprese === 0 && !tenuto && !vocale) {");
+                .contains("if (riprese === 0 && !tenuto && !voiceChat) {");
         assertThat(ScriptSource.handler(modulo, "end", "schermo(false);")).contains("silenzio.basta();");
         assertThat(ScriptSource.handler(modulo, "error", "schermo(false);")).contains("silenzio.basta();");
     }
@@ -197,42 +197,42 @@ class EveryWayOutLetsGoOfTheMicTest {
     @DisplayName("la chat vocale si chiude da ogni uscita, voce e microfono insieme: Termina, la pagina dietro, la pagina che cambia")
     void theVoiceChatLetsGoFromEveryWayOut() throws IOException {
         String modulo = chat();
-        assertThat(ScriptSource.function(modulo, "chiudiVocale"))
+        assertThat(ScriptSource.function(modulo, "closeVoiceChat"))
                 .as("la voce tace, il microfono si libera, lo schermo torna a spegnersi, il segno voice si spegne")
-                .contains("sintesi.cancel();").contains("smetti();").contains("schermo(false);")
-                .contains("segno.disabled = true;");
-        assertThat(ScriptSource.handler(modulo, "visibilitychange", "smetti();")).contains("chiudiVocale(null);");
+                .contains("synth.cancel();").contains("smetti();").contains("schermo(false);")
+                .contains("flag.disabled = true;");
+        assertThat(ScriptSource.handler(modulo, "visibilitychange", "smetti();")).contains("closeVoiceChat(null);");
         int pagina = modulo.indexOf("window.myonoPagina.quando(function ()");
-        assertThat(ScriptSource.block(modulo, modulo.indexOf('{', pagina))).contains("chiudiVocale(null);");
-        assertThat(ScriptSource.handler(modulo, "click", "apriVocale();"))
-                .as("i tre comandi della barra, e «Termina» chiude").contains("chiudiVocale(null);");
-        assertThat(ScriptSource.function(modulo, "erroreInVocale"))
+        assertThat(ScriptSource.block(modulo, modulo.indexOf('{', pagina))).contains("closeVoiceChat(null);");
+        assertThat(ScriptSource.handler(modulo, "click", "openVoiceChat();"))
+                .as("i tre comandi della barra, e «Termina» chiude").contains("closeVoiceChat(null);");
+        assertThat(ScriptSource.function(modulo, "voiceChatError"))
                 .as("un errore che non è un silenzio la chiude, o chiede un tocco: mai un ascolto che resta aperto")
-                .contains("chiudiVocale('endedFailed');").contains("statoVocale('tap');");
+                .contains("closeVoiceChat('endedFailed');").contains("setVoiceState('tap');");
     }
 
     @Test
     @DisplayName("in chat vocale il telefono non risponde a se stesso, e non riprova da solo")
     void theVoiceChatDoesNotAnswerItself() throws IOException {
         String modulo = chat();
-        String manda = ScriptSource.function(modulo, "mandaVocale");
+        String manda = ScriptSource.function(modulo, "sendVoiceTurn");
         assertThat(manda).as("il microfono si chiude prima che la domanda parta, e resta chiuso mentre il coach parla")
-                .contains("smetti();").contains("vocale.letta.indexOf(parole) !== -1")
-                .contains("parole.split(' ').length < 2");
+                .contains("smetti();").contains("voiceChat.lastSpoken.indexOf(words) !== -1")
+                .contains("words.split(' ').length < 2");
         assertThat(manda.lastIndexOf("smetti();")).isPositive().isLessThan(manda.indexOf("requestSubmit"));
-        assertThat(ScriptSource.function(modulo, "leggiLaRisposta")).as("chi legge non ascolta")
+        assertThat(ScriptSource.function(modulo, "speakTheReply")).as("chi legge non ascolta")
                 .doesNotContain("ascolta(").doesNotContain("recognition.start");
-        assertThat(ScriptSource.function(modulo, "dopoLaRisposta"))
+        assertThat(ScriptSource.function(modulo, "afterTheReply"))
                 .as("quello che dice il server: chiudere, aspettare un tocco, o riascoltare dopo una pausa")
-                .contains("chiudiVocale(null);").contains("statoVocale('waiting');")
-                .contains("window.setTimeout(riascoltaVocale, VOCALE_RIAPRE_MS);")
-                .contains("vocale.turni >= VOCALE_TURNI");
+                .contains("closeVoiceChat(null);").contains("setVoiceState('waiting');")
+                .contains("window.setTimeout(listenAgain, VOICE_REOPEN_MS);")
+                .contains("voiceChat.turns >= VOICE_TURNS");
         assertThat(modulo).as("i numeri della chat vocale, uno per regola")
-                .contains("const VOCALE_ZITTA_MS = 20000;").contains("const VOCALE_DURATA_MS = 600000;")
-                .contains("const VOCALE_TURNI = 8;");
+                .contains("const VOICE_SILENCE_MS = 20000;").contains("const VOICE_MAX_MS = 600000;")
+                .contains("const VOICE_TURNS = 8;");
         assertThat(ScriptSource.function(modulo, "ferma")).as("il microfono della barra non comanda la chat vocale")
-                .contains("if (!dettando || vocale) {");
-        assertThat(ScriptSource.function(modulo, "avvia")).contains("if (vocale) {");
+                .contains("if (!dettando || voiceChat) {");
+        assertThat(ScriptSource.function(modulo, "avvia")).contains("if (voiceChat) {");
     }
 
     /**
@@ -245,17 +245,17 @@ class EveryWayOutLetsGoOfTheMicTest {
     @DisplayName("il silenzio lungo conta davvero: riaprire il microfono senza una parola non lo azzera, e fuori dall'ascolto non conta")
     void theLongSilenceReallyCounts() throws IOException {
         String modulo = chat();
-        assertThat(ScriptSource.function(modulo, "erroreInVocale"))
-                .as("«niente da sentire»: si riascolta tenendo il conto").contains("riascoltaVocale(true)")
-                .doesNotContain("window.setTimeout(riascoltaVocale,");
-        assertThat(ScriptSource.function(modulo, "mandaVocale"))
-                .as("un rumore o un'eco scartati: lo stesso").contains("riascoltaVocale(true)");
-        assertThat(ScriptSource.function(modulo, "riascoltaVocale"))
-                .contains("if (tieniIlSilenzio !== true || !vocale.zitta) {");
-        assertThat(ScriptSource.function(modulo, "statoVocale"))
+        assertThat(ScriptSource.function(modulo, "voiceChatError"))
+                .as("«niente da sentire»: si riascolta tenendo il conto").contains("listenAgain(true)")
+                .doesNotContain("window.setTimeout(listenAgain,");
+        assertThat(ScriptSource.function(modulo, "sendVoiceTurn"))
+                .as("un rumore o un'eco scartati: lo stesso").contains("listenAgain(true)");
+        assertThat(ScriptSource.function(modulo, "listenAgain"))
+                .contains("if (keepSilenceCount !== true || !voiceChat.silenceTimer) {");
+        assertThat(ScriptSource.function(modulo, "setVoiceState"))
                 .as("su «Tocca per parlare», mentre pensa e mentre parla, il silenzio e la pausa non contano")
-                .contains("if (nome !== 'listening') {").contains("window.clearTimeout(vocale.zitta);")
-                .contains("window.clearTimeout(vocale.pausa);");
+                .contains("if (name !== 'listening') {").contains("window.clearTimeout(voiceChat.silenceTimer);")
+                .contains("window.clearTimeout(voiceChat.pauseTimer);");
     }
 
     /** Dalla stessa revisione: una foto scelta prima di aprire la chat vocale partiva con la prima domanda detta. */
@@ -263,12 +263,12 @@ class EveryWayOutLetsGoOfTheMicTest {
     @DisplayName("in chat vocale una foto già scelta non parte e una bozza non si perde: tornano tutte e due alla chiusura")
     void aPhotoAndADraftWaitForTheVoiceChatToEnd() throws IOException {
         String modulo = chat();
-        assertThat(ScriptSource.function(modulo, "apriVocale"))
-                .contains("bozza: dove.value").contains("foto.disabled = true;").contains("vocale.foto = foto;");
-        assertThat(ScriptSource.function(modulo, "chiudiVocale"))
-                .contains("era.foto.disabled = false;").contains("dove.value = era.bozza;");
-        assertThat(ScriptSource.function(modulo, "leggiLaRisposta"))
-                .as("la guardia fa tacere la voce prima di riaprire il microfono").contains("sintesi.cancel();");
+        assertThat(ScriptSource.function(modulo, "openVoiceChat"))
+                .contains("draft: field.value").contains("photo.disabled = true;").contains("voiceChat.photo = photo;");
+        assertThat(ScriptSource.function(modulo, "closeVoiceChat"))
+                .contains("was.photo.disabled = false;").contains("field.value = was.draft;");
+        assertThat(ScriptSource.function(modulo, "speakTheReply"))
+                .as("la guardia fa tacere la voce prima di riaprire il microfono").contains("synth.cancel();");
     }
 
     @Test

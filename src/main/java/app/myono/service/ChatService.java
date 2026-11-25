@@ -447,7 +447,7 @@ public class ChatService {
 
     /**
      * The same, for a question the athlete said aloud in a voice chat (25/11, in prova: {@link VoiceChat}, which the
-     * caller has already asked). What arrives is the text the phone's recogniser heard, and three things follow from that.
+     * caller has already asked). What arrives is the text the phone's recogniser heard, and this is what follows from that.
      *
      * <p><b>It never decides a proposal.</b> A typed «sì», a number from 0 to 10, «passato», «toglile» are decisions here
      * ({@link CoachActionTurns#resolve}): heard by a microphone that reopens right after «Confermi?» - the coach's own
@@ -455,8 +455,12 @@ public class ChatService {
      * proposal open is refused with a sentence, nothing stored and no call; it does not close the proposal either
      * ({@link CoachActionTurns#letGoOfTheIgnored}), or a noise would. The proposal is answered with its buttons.
      *
-     * <p><b>It is not read for notes.</b> The recogniser can hand back the coach's own spoken hypothesis as the athlete's
-     * words, and a note written from it would be a fact the athlete never said. Deliberately not done in the trial.
+     * <p><b>It is read for notes like any written question</b> (Luca, 25/11: «significa che se parlo non ricavo note di
+     * osservazione? [...] sì riaccendi le osservazioni»). For a few hours it was not: the recogniser could hand back the
+     * coach's own spoken hypothesis as the athlete's words, and a note written from it would be a fact they never said.
+     * What keeps that out is in the page - the microphone is closed while the coach speaks, and a sentence contained in the
+     * answer just read is dropped - and an athlete who says «mi fa male il ginocchio» expects the coach to remember it
+     * exactly as if they had typed it.
      *
      * <p><b>The answer is written to be heard</b>: {@link CoachPrompt#SPOKEN} after the rules, a shorter cap
      * ({@link #MAX_SPOKEN_REPLY_TOKENS}) and its own reasoning level. Everything else is this method as it is: the gate,
@@ -572,9 +576,8 @@ public class ChatService {
         // every path can return early - a busy slot, a rejected answer, a provider failure - and a
         // note that only gets written when the reply succeeds is a note lost exactly when the
         // athlete has to say the thing twice. Only their own words: the line written for a photograph
-        // alone says nothing about them.
-        // E non le parole sentite da un microfono in una chat vocale: vedi il javadoc.
-        if (theirWords && !aloud) {
+        // alone says nothing about them. The words said aloud in a voice chat are theirs too (25/11).
+        if (theirWords) {
             selfReports.readAndRemember(userId, cleaned, "chat");
         }
 
