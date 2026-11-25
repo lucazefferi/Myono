@@ -412,10 +412,10 @@ vocale - `apriVocale`, `chiudiVocale`: *«le funzioni devono essere in inglese, 
 rimanere in italiano, il codice in inglese»*). In `app.js` molti nomi di prima sono in italiano (`smetti`, `ascolta`,
 `misura`): **non si imitano**. Uno script nuovo o una funzione nuova nasce con i nomi in inglese anche accanto a quelli; i
 nomi vecchi restano finché non si decide di rinominarli, e non si rinominano di passaggio (le prove li cercano per nome).
-La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 2026-11-25 (3)).
+La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 2026-11-25 (4)).
 
 **Chi ascolta o legge ad alta voce non chiede al browser: prende quello che il modulo del microfono ha in mano** (25/11,
-DECISIONI 2026-11-25 (2)). Nell'app Android la WebView non ha il riconoscimento della voce, e lo fa il pezzo nativo:
+DECISIONI 2026-11-25 (3)). Nell'app Android la WebView non ha il riconoscimento della voce, e lo fa il pezzo nativo:
 `native-voice.js`, caricato **prima** di `app.js`, lo veste con le stesse due cose del browser (`myonoNativeVoice`: `Recognition`,
 `synthesis`, `Utterance`), e il modulo del microfono sceglie una volta, in cima (`nativeVoice`). Un `window.SpeechRecognition` o un
 `window.speechSynthesis` scritti altrove nel modulo funzionano nel browser e nell'app Android no, senza un errore. Il ponte

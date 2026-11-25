@@ -169,7 +169,7 @@ public class PlannedSessionController {
             // si applica, quindi questo contatore è l'unico segno che è stato aperto.
             if (uses != null && ripianifica != null && !model.containsAttribute("replanRequest")
                     && !model.containsAttribute("replanError")) {
-                uses.count(app.myono.model.UsedFeature.REPLAN_OPENED);
+                uses.count(user.id(), app.myono.model.UsedFeature.REPLAN_OPENED);
             }
             replanSheet(user.id(), settimana, giorno, anteprima != null, locale, model);
         } else {

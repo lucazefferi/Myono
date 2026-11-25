@@ -128,7 +128,7 @@ build:
   2026-11-25), where the microphone stays open until «Termina» and not for one sentence: they reach the
   phones with the next build, and until then the installed app still says "only while you dictate" - one of
   the reasons the trial starts for the admins alone.
-- **The voice of the phone, in the Android app** (2026-11-25, `DECISIONI.md` 2026-11-25 (2)). The Android WebView has
+- **The voice of the phone, in the Android app** (2026-11-25, `DECISIONI.md` 2026-11-25 (3)). The Android WebView has
   no speech recognition of its own, so the voice chat - and the dictation of the chat - were hidden there. Since this
   build the native plugin listens and reads with the **system** recogniser and voice (`Voice.kt`: `SpeechRecognizer`,
   `TextToSpeech`), through five methods for the trusted page only (`voiceStart`, `voicePoll`, `voiceStop`, `speak`,

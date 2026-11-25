@@ -218,7 +218,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 - 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
-- 2026-11-25 (3) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
+- 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1024,7 +1024,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
-- 2026-11-25 (2) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+- 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 
 ### Sicurezza, dati e produzione
 
@@ -1116,6 +1116,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
+- 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -52998,7 +52999,7 @@ ragiona una risposta a voce **lo decide una misura** dei tempi.
   arriva chiude, senza un altro tentativo.
 - **Le parole sentite non diventano note**: il riconoscimento può riconsegnare come parole dell'atleta un'ipotesi che il coach
   ha appena detto, e una nota la farebbe diventare un fatto.
-  > **Cambiato lo stesso giorno** (2026-11-25 (3)): le parole dette si leggono per le osservazioni come quelle scritte; a
+  > **Cambiato lo stesso giorno** (2026-11-25 (4)): le parole dette si leggono per le osservazioni come quelle scritte; a
   > tenere fuori la voce del coach è la pagina.
 - **Il tetto della risposta sceglie la strada del modello**: sotto 400 token una chiamata non ragiona (`ModelParameters`). Il
   tetto a voce è 600, di proposito sopra la soglia, e il livello ha una proprietà sua (`app.ai.reasoning.voice`): lo decide
@@ -53049,7 +53050,33 @@ tacere la voce prima di riaprire il microfono, e il punto di «5.20» non spezza
 Prove: `ASpokenTurnDecidesNothingTest`, `AVoiceTurnIsOneChatQuestionTest`, `TheVoiceChatIsATrialTest`,
 `ASpokenAnswerIsPlainAndShortTest`, `TheVoiceChatIsInTheChatBoxTest`, e le uscite in `EveryWayOutLetsGoOfTheMicTest`.
 
-## 2026-11-25 (2) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+## 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+
+**Chiesto** (Luca, 25/11): *«Escludi Davide e Luca dai conteggi sul pannello admin>app. Vogliamo vedere cosa fanno gli utenti non
+i founder e creatori»*. Con pochi tester i due account che costruiscono l'app pesavano su ogni barra: le aperture, le domande al
+coach, le schede in foto.
+
+**Come.** Chi non si conta lo dice `ADMIN_ACCOUNTS`, la stessa variabile che dice chi è admin (`AdminAccounts`): niente nomi né
+email nel codice. Le due fonti della pagina:
+- **le letture con l'atleta** (`AppUsageRepository`: le funzioni, «Iniziate e finite», chi torna, temi e palette) lasciano fuori le
+  righe degli account con quelle email, una condizione nella stessa query. Vale anche per i giorni passati;
+- **i contatori anonimi** (`feature_uses`: il dispositivo di un'apertura, i limiti toccati, le schede lette, i piani e
+  «Riorganizza» aperti) non sanno di chi sono una volta scritti: `FeatureUses.count(userId, …)` non conta un uso di un admin.
+  Vale da questo rilascio: i giorni contati prima li hanno dentro, e se ne vanno da soli, come ogni contatore, dopo 90 giorni
+  (`FeatureUses.KEPT_DAYS`). Se la lettura dell'account non riesce, l'uso si conta: un numero di troppo, non un errore
+  sull'apertura dell'app.
+
+Un admin è quello di `AdminAccounts.isAdmin` in tutte e due le fonti: l'email in elenco, in minuscolo come l'indice unico, e
+l'account attivo. Un account in attesa con l'email di un admin non ancora iscritto si conta come un atleta.
+
+Le aperture degli admin restano in `app_opens`: l'ultimo accesso della pagina «Utenti» le legge. Sotto il titolo di «App» la riga
+dice «senza gli account degli admin».
+
+**Non fatto, di proposito**: togliere a mano dai contatori dei giorni passati gli usi degli admin, che non si sa quanti fossero.
+
+Provato: `TheAdminPagesQueriesIT.theAdminsAreLeftOut` (un atleta e un admin con le stesse righe: conta solo l'atleta, in tutte e
+quattro le letture), vista fallire senza il filtro; `FeatureUsesTest.theAdminsAreNotCounted`, vista fallire senza il controllo.
+## 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 
 Luca, il giorno del rilascio della chat vocale (sopra), da Android: *«pk su app mobile non vedo il bottone vocale chat?»*,
 poi, visto che dal browser dello stesso telefono c'era: *«implementa la chat vocale anche su app android»*.
@@ -53114,7 +53141,7 @@ telefono» (sopra, com'è ora).
 Prove: `mobile/tests/native-voice.test.mjs` (il ponte, che gira con un pezzo nativo finto, e il pezzo nativo letto dal sorgente),
 `TheAndroidAppTalksThroughThePhoneTest`.
 
-## 2026-11-25 (3) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
+## 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
 
 Tre cose chieste da Luca il giorno stesso del rilascio della prova (sopra, 2026-11-25), viste le prime ore d'uso.
 
