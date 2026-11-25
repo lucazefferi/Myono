@@ -201,12 +201,15 @@
                 quelli contati a ripetizioni.</p>
             <div th:replace="~{fragments/catalog-sheet :: browser(${todaySwap.all()}, 'catalogId')}"></div>
         </th:block>
-        <th:block th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
+        <!--/* Le cifre e il bottone ci sono quando c'è da scegliere: un simile, o una riga di «O cerca fra tutti» - anche senza
+             simili, come il sollevamento del sandbag (revisione della PR #210: il catalogo c'era e la scelta non partiva). */-->
+        <th:block th:unless="${#lists.isEmpty(todaySwap.swap().options()) and (todaySwap.all() == null or #lists.isEmpty(todaySwap.all().rows()))}">
             <div th:replace="~{fragments/replace-exercise :: figures(${todaySwap.swap()})}"></div>
         </th:block>
         </div>
 
-        <div class="checkin-save-row" th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
+        <div class="checkin-save-row"
+             th:unless="${#lists.isEmpty(todaySwap.swap().options()) and (todaySwap.all() == null or #lists.isEmpty(todaySwap.all().rows()))}">
             <button class="btn btn-primary checkin-submit" type="submit"
                     th:text="#{session.swap.submit}">Sostituisci per oggi</button>
         </div>

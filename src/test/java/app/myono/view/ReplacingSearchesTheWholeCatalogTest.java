@@ -80,6 +80,29 @@ class ReplacingSearchesTheWholeCatalogTest {
     }
 
     @Test
+    @DisplayName("«per oggi» senza simili, con il catalogo: le cifre e il bottone ci sono, e la scelta parte")
+    void todayWithoutSimilarStillChooses() {
+        // Il sollevamento del sandbag è il solo trasporto contato a ripetizioni: nessun simile, il catalogo sì. Fino alla
+        // revisione della PR #210 il foglio mostrava le righe di «O cerca fra tutti» senza il bottone che le manda.
+        String sandbag = "Sandbag_Load";
+        assertThat(CANDIDATES.similarTo(sandbag)).isEmpty();
+        RecentTrainingRepository recent = mock(RecentTrainingRepository.class);
+        when(recent.mostUsed(any(), any())).thenReturn(List.of());
+        CatalogSheet.Sheet all = new CatalogSheet(CATALOG, recent, CANDIDATES).toReplace(UUID.randomUUID(), sandbag,
+                List.of());
+        app.myono.service.WorkoutSessionService.TodaySwap swap = new app.myono.service.WorkoutSessionService.TodaySwap(
+                "Sollevamento del sandbag", null, 3, "8", (short) 90, List.of(), sandbag);
+        Map<String, Object> model = new HashMap<>();
+        model.put("todaySwap", new app.myono.controller.WorkoutSessionController.TodaySwapSheet(UUID.randomUUID(),
+                UUID.randomUUID(), swap, "it", all));
+        String sheet = TemplatePages.view("fragments/replace-exercise :: today", model);
+
+        String first = sheet.substring(0, sheet.indexOf("replace-custom"));
+        assertThat(first).contains(">O cerca fra tutti</p>").contains("name=\"catalogId\"")
+                .contains(">Sostituisci per oggi</button>").contains("name=\"sets\"");
+    }
+
+    @Test
     @DisplayName("il servizio della scheda prende uno squat al posto della panca, e rifiuta il plank, contato a secondi")
     void theServiceTakesTheSameCount() {
         UUID athlete = UUID.randomUUID();

@@ -95,6 +95,18 @@ class TheCatalogSheetTest {
         assertThat(english).contains(">Machines<").contains(">Isolation<").contains("Search by name, in Italian too");
     }
 
+    @Test
+    @DisplayName("dopo un'aggiunta dal catalogo la pagina va alla prima carta nuova: i due script si parlano")
+    void theNewCardsAreShown() throws Exception {
+        // Revisione della PR #210: il click del «+» si ferma in catalogo.js, e il segno di app.js non partiva più. Un legame
+        // fra due file si prova sui due lati: chi segna, e chi lo definisce e conta le carte nuove.
+        String catalog = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/catalogo.js"));
+        String app = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"));
+        assertThat(catalog).contains("window.myonoSegnaNuoveCarte(modulo, scelte.length)");
+        assertThat(app).contains("window.myonoSegnaNuoveCarte = function (modulo, quante)")
+                .contains("carte[Math.max(0, carte.length - quante)]");
+    }
+
     private static List<String> names(String panel) {
         return java.util.regex.Pattern.compile("class=\"catalog-entry-name\">([^<]+)<").matcher(panel).results()
                 .map(match -> match.group(1)).toList();

@@ -336,6 +336,8 @@
         campo.value = scelta.id || scelta.it;
         modulo.appendChild(campo);
       });
+      // La pagina va alla prima carta nuova: il click del «+» qui si ferma, e il segno lo mette chi manda il modulo.
+      if (typeof window.myonoSegnaNuoveCarte === 'function') window.myonoSegnaNuoveCarte(modulo, scelte.length);
       if (typeof modulo.requestSubmit === 'function') modulo.requestSubmit();
       else modulo.submit();
       return;

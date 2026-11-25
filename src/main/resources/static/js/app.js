@@ -7246,12 +7246,28 @@ window.myonoDito = (function () {
   // cui uno dei due viene corretto.
   var COSTRUTTORE = '#plan-read .plan-read-item';
 
+  var QUANTE = 'planScrollNewCount';
+
+  function segna(comando, quante) {
+    document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;
+    document.body.dataset[QUANTE] = String(quante > 0 ? quante : 1);
+  }
+
   document.addEventListener('click', function (event) {
     if (!event.target.closest) return;
     var comando = event.target.closest('[data-add-exercise-cards], [data-plan-add-exercise]');
     if (!comando) return;
-    document.body.dataset[SEGNO] = comando.getAttribute('data-add-exercise-cards') || COSTRUTTORE;
+    segna(comando, 1);
   });
+
+  // Il «+» che apre il catalogo con i filtri (25/11) ferma il suo click, e il modulo parte dopo, dalla scelta: segna da
+  // catalogo.js, con quante carte arrivano, perche' si va alla PRIMA delle nuove (revisione della PR #210: dopo
+  // «Aggiungi 3 esercizi» la pagina non si muoveva).
+  window.myonoSegnaNuoveCarte = function (modulo, quante) {
+    var comando = modulo && modulo.querySelector('[data-add-exercise-cards], [data-plan-add-exercise]');
+    if (!comando && modulo && modulo.matches('[data-add-exercise-cards], [data-plan-add-exercise]')) comando = modulo;
+    if (comando) segna(comando, quante);
+  };
 
   function contenitore(carta) {
     // Il primo antenato che scorre davvero, altrimenti niente e allora si muove la finestra.
@@ -7267,11 +7283,14 @@ window.myonoDito = (function () {
   function vai() {
     var dove = document.body.dataset[SEGNO];
     if (!dove) return;
+    var quante = parseInt(document.body.dataset[QUANTE] || '1', 10) || 1;
     delete document.body.dataset[SEGNO];
+    delete document.body.dataset[QUANTE];
 
     var carte = document.querySelectorAll(dove);
     if (!carte.length) return;
-    var nuova = carte[carte.length - 1];
+    // Le carte nuove stanno in fondo: si va alla prima di quelle arrivate.
+    var nuova = carte[Math.max(0, carte.length - quante)];
 
     var scorre = contenitore(nuova);
     var lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';

@@ -53473,3 +53473,18 @@ più usati. Il foglio non si tiene in cache: i più usati sono dell'atleta.
 **Prove**: `TheCatalogFiltersTest`, `TheCatalogSheetTest`, `ExercisesAreAddedFromTheCatalogTest`,
 `ReplacingSearchesTheWholeCatalogTest`, `RecentTrainingRepositoryIT.theMostUsedComeFirst` (su PostgreSQL), e le regole del
 filtro in `mobile/tests/catalogo.test.mjs`; tutte viste fallire togliendo la regola che tengono.
+
+**La revisione indipendente della PR #210** ha trovato due difetti, corretti prima del merge:
+- «Sostituisci per oggi» di un esercizio senza simili (il sollevamento del sandbag) mostrava le righe di «O cerca fra tutti»
+  senza il bottone che le manda né le cifre: la scelta non partiva. Il bottone e le cifre ci sono quando c'è da scegliere, un
+  simile o una riga del catalogo, come nel foglio della scheda (`ReplacingSearchesTheWholeCatalogTest.todayWithoutSimilarStillChooses`).
+- Dopo «Aggiungi N esercizi» la pagina non andava alla carta nuova: il «+» che apre il catalogo ferma il suo click, e il segno
+  dello scorrimento non si metteva. Lo mette `catalogo.js` quando manda il modulo (`window.myonoSegnaNuoveCarte`, in `app.js`),
+  con quante carte arrivano, e la pagina va alla **prima** delle nuove (`TheCatalogSheetTest.theNewCardsAreShown`; guardato in
+  Chromium).
+
+**Lasciati com'erano, di proposito**:
+- il foglio della scheda senza simili non obbliga a scegliere un pallino: senza scelta il server rifiuta e la pagina lo dice. Un
+  `required` su pallini che i filtri nascondono fermerebbe l'invio senza una parola;
+- l'aggiunta legge i carichi dell'ultima volta esercizio per esercizio: al più trenta letture, il tetto della scheda;
+- quando nessun id arrivato è valido (una pagina aperta prima di un rilascio), la frase è quella della scheda piena.
