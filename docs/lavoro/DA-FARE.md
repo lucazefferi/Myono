@@ -4765,6 +4765,74 @@ passare. Luca, 23/11: *«Sì, in lista»*.
 **Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
 nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
+## 104. Value proposition e retention: il coach che si ricorda, quello che hai costruito, la richiesta dopo lo sforzo — *in lista (25/11)*
+
+**Da dove viene.** Luca, 25/11, su un carosello di @buildercult (*«le app che guadagnano girano tutte su un trucco
+psicologico solo»*): fra i sei trucchi, quelli adatti a Myono sono tre. Il quarto, l'**attaccamento** (*«un coach che
+ricorda il tuo ultimo allenamento»*), il quinto, il **costo sommerso** (*«lascia accumulare i progressi, poi rendili
+qualcosa che si può perdere»*), e il sesto, lo **sforzo prima della richiesta** (*«fai costruire qualcosa, e chiedi i soldi
+solo quando è finito»*). Luca: *«Metti tutto da fare con spiegazione di ogni punto e chiamalo "value proposition e
+retention"»*. Il primo trucco, la **classifica** fra amici, resta fuori (dentro Myono ognuno vede solo i suoi dati); il
+terzo, la **paura di perdere**, entra solo nel 5.3, senza mai toccare la salute.
+
+**Cosa c'è già.** La memoria lunga del coach (`MemoryService`, `LongMemory`, le note che invecchiano) e la pagina «Cosa
+ricordo di te», dove l'atleta vede e toglie; i messaggi che il coach scrive in chat con le frasi del codice, gratis anche nel
+Gratuito (`CoachNudges`); il seguito di un dolore (`NoteFollowUp`); lo storico, i record e le carte da condividere;
+l'ingresso in otto passi fino al piano; la prova di 14 giorni di Premium all'attivazione (§97, lotto 3).
+
+**Cosa manca.** La memoria lavora, ma l'atleta non la sente; quello che ha costruito c'è, ma nessuno glielo mostra; e la
+fine della prova oggi non dice niente.
+
+### 4. Attaccamento: il coach che si ricorda di te
+
+- **4.1 Il perché, con il ricordo.** Quando il coach cambia una seduta o la settimana, dice da quale cosa detta viene:
+  *«Ho tolto gli affondi: martedì mi hai detto del femorale»*. La nota c'è già: manca la frase che la cita, scritta dal
+  codice dove la regola è del codice. È il messaggio dei contenuti social (il POV di motocross), che così diventa vero
+  nell'app.
+- **4.2 «Te lo ricordavi?»** Ogni tanto, su un traguardo vero, un messaggio del codice in chat: *«Un mese fa la tua prima
+  seduta su Myono. Da allora 14 allenamenti, e il femorale è chiuso»*. Una volta per traguardo, come gli altri motivi di
+  `CoachNudges`; costo zero.
+- **4.3 Il seguito di quello che hai detto**, oltre ai dolori: la gara (*«Com'è andata la mezza di domenica?»*),
+  l'obiettivo, la settimana pesante annunciata in chat.
+- **4.4 Una faccia per il coach**: un nome o un avatar fisso nella chat. È la parte più forte del trucco (Tolan), ed è una
+  scelta di marchio: la decidono Luca e Davide.
+- **Limite.** Il coach cita solo quello che l'atleta ha detto o fatto, mai una deduzione sulla salute che lo sorprenda; la
+  pagina «Cosa ricordo di te» resta il posto dove si toglie tutto.
+
+### 5. Costo sommerso: quello che hai costruito
+
+- **5.1 Una serie di settimane, non di giorni.** *«7 settimane di fila con il piano rispettato»*. Una serie di giorni punisce
+  chi lavora, e per Myono sarebbe il messaggio sbagliato: un giovedì di cena di lavoro la azzera. A settimane, i riposi
+  previsti e le sedute spostate con il coach non la rompono, e nemmeno una seduta saltata e poi recuperata. Quando una
+  settimana «vale» lo decide Davide, come le altre regole di allenamento.
+- **5.2 Il riepilogo di quello che hai accumulato**, nel profilo e nel messaggio della domenica: sedute, ore, chilometri,
+  record, settimane di fila, quante cose il coach ha imparato di te.
+- **5.3 La fine della prova.** È il pezzo che manca alla §97 (*«resta cosa vede quando finisce: oggi niente»*). Una schermata
+  onesta: *«In 14 giorni hai fatto 9 sedute e il coach ha imparato 6 cose di te. Con il Gratuito restano tutte; si fermano
+  la carta del mattino che si adatta e i piani gara»*. **I dati non si perdono mai**: si perde la parte che lavora per te.
+- **Limite.** I pagamenti sono ancora finti (la regola in `CLAUDE.md`): la schermata dice cosa cambia, ma non propone un
+  acquisto che non funziona finché non ci sono i pagamenti veri.
+
+### 6. Sforzo prima della richiesta: prima il piano, poi si paga
+
+- **6.1 La prova parte dal primo allenamento, non dall'attivazione.** Oggi i 14 giorni partono quando l'account viene
+  attivato: chi entra di venerdì e si allena dal mercoledì dopo ne ha già persi cinque.
+- **6.2 Prima di chiedere, un piano finito e una seduta fatta.** L'effetto IKEA vale solo se la cosa è finita: la schermata
+  della fine della prova arriva solo dopo almeno una seduta completata; se non c'è, si propone la prima seduta (o si
+  allunga la prova).
+- **6.3 L'attesa dell'attivazione.** Oggi ci si registra (lo sforzo) e poi si aspetta l'attivazione a mano, e lì si perde
+  lo slancio. Se l'ingresso si facesse prima dell'attivazione, chi aspetta avrebbe già il suo piano pronto. Tocca la beta
+  chiusa e la sicurezza: la decide Luca.
+- **Limite.** Mai la richiesta subito dopo le domande personali: è quello che dà a Stella, l'esempio del carosello, le
+  recensioni da una stella.
+
+**L'ordine proposto.** 4.1, poi 5.3 (chiude un buco della §97), poi 5.1, poi 6.1. Ogni interfaccia nuova si mostra prima in
+mockup (`CLAUDE.md`, 30/09).
+**Si sblocca** con l'ok di Luca sui mockup; per 5.1 le regole di Davide su quando una settimana vale; per 5.3 il testo
+definitivo dipende dai pagamenti veri (§97). *Se non si fa:* il coach che si ricorda resta una promessa dei contenuti che
+l'app non mostra, e chi finisce la prova torna al Gratuito senza sapere cosa ha costruito né cosa perde: è il momento in cui
+si decide se resta.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4829,6 +4897,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
+| **§104** | Value proposition e retention | il coach che dice da quale ricordo viene una modifica, «Te lo ricordavi?», il seguito di gare e obiettivi, una faccia per il coach (4); la serie di settimane, il riepilogo di quello che hai costruito, la schermata della fine della prova (5); la prova dal primo allenamento, la richiesta solo dopo una seduta fatta, l'ingresso prima dell'attivazione (6) | l'ok ai mockup; Davide per la serie di settimane; i pagamenti veri per 5.3 | in lista (25/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
