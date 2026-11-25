@@ -4785,15 +4785,15 @@ attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regol
    un piano di Hyrox, e il WOD, il circuito e l'aerobico di uno di CrossFit, sono allenamenti del catalogo scelti da Java -
    lo stimolo del giorno, mai lo stesso finché non sono passati tutti, la simulazione solo nella seconda metà - ognuno con
    la sua scheda (V252), riusata quando torna. Sistemato qui il chilometro secco di chi ha detto il tempo di Hyrox ma non
-   il passo di corsa. Restano fuori, di proposito: le settimane di scarico (la riga generica), il luogo (il profilo non lo
-   ha), il blocco verso una gara di Hyrox.
+   il passo di corsa. Il 25/11, su decisione di Luca (DECISIONI 2026-11-25 (1)): lo scarico è lo stesso allenamento a due
+   terzi, il blocco verso una gara di Hyrox prende dal catalogo anche lui, e le schede del catalogo non sentono il tetto.
 
 **Approvato da Davide il 24/11** il lotto 1 (*«Il catalogo di allenamenti va bene»*). **Aspetta Davide:** i chili di gara
 della tabella (categoria Open; la Pro non c'è, e «leggero» e «pesante» restano parole finché non dice di quanto), e **la
 rilettura degli allenamenti di CrossFit**, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`). **Aspetta Luca e
 Davide:** se un blocco di Hyrox deve poter nominare un esercizio che non è una stazione (l'Hyrox «senza slitta»). **Dopo il
-catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Aspetta Davide, dal lotto 4:** quale allenamento fare nelle settimane di scarico, in che settimane mettere le
-simulazioni di gara (oggi subito dopo metà piano), e se i chilometri di una scheda devono contare i metri delle stazioni. **Aspetta Luca:** se chiedere all'atleta dove si allena (palestra con la slitta o
+catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Deciso da Luca il 25/11:** le simulazioni di gara a metà piano vanno bene; la rilettura dei WOD di CrossFit la fa lui più
+avanti; l'OCR (lotto 3) più avanti. **Aspetta Luca:** se chiedere all'atleta dove si allena (palestra con la slitta o
 no), per non dargli «Corsa e slitte» dove la slitta non c'è. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.
 
 ## 105. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, fatto il 24/11 tranne il fusibile*

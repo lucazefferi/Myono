@@ -50,10 +50,13 @@ public class ProgrammeController {
     private final app.myono.service.RaceRuns raceRuns;
     /** I piani aperti, per il foglio «Vuoi collegarlo a un piano?» dopo una data salvata. */
     private final app.myono.service.PlanBookService planBook;
+    /** Gli allenamenti del catalogo delle giornate di un blocco di Hyrox (25/11): la pagina li nomina come il calendario. */
+    private final app.myono.service.CatalogCards catalogue;
 
     public ProgrammeController(ProgrammeService programme, CurrentAthlete athlete, CurrentUserProvider currentUser, AthleteEventService events,
             app.myono.service.AthleteResultService results, app.myono.service.RaceRuns raceRuns,
-            app.myono.service.PlanBookService planBook) {
+            app.myono.service.PlanBookService planBook, app.myono.service.CatalogCards catalogue) {
+        this.catalogue = catalogue;
         this.programme = programme;
         this.athlete = athlete;
         this.currentUser = currentUser;
@@ -194,6 +197,12 @@ public class ProgrammeController {
         // e' la prima o l'ultima (AWeekTooFarGivesTheFirstOrTheLastTest).
         int shown = Math.max(1, Math.min(weeks.size(), wanted));
 
+        // La corsa sotto fatica e il circuito di un blocco di Hyrox sono allenamenti del catalogo (25/11): la pagina dice
+        // il nome che l'atleta trova sul calendario, al posto dei numeri dello scheletro.
+        java.util.Map<java.time.LocalDate, String> catalogueDays = new java.util.HashMap<>();
+        catalogue.ofTheBlock(open.get().goal(), weeks).forEach((day, workout) -> catalogueDays.put(day,
+                "en".equals(locale.getLanguage()) ? workout.nameEn() : workout.nameIt()));
+        model.addAttribute("catalogueDays", catalogueDays);
         model.addAttribute("weeks", weeks);
         model.addAttribute("week", weeks.isEmpty() ? null : weeks.get(shown - 1));
         model.addAttribute("shown", shown);

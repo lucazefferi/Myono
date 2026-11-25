@@ -434,11 +434,26 @@ public class TrainingPlanService {
      */
     @Transactional
     public BlocksCreated createBlocks(UUID userId, PlanBlocksForm form, String command) {
+        return createBlocks(userId, form, command, true);
+    }
+
+    /**
+     * La scheda di un allenamento del catalogo, che il piano scrive per una sua seduta ({@code CatalogCards}, 25/11): la
+     * strada e le regole di {@link #createBlocks}, senza il tetto delle schede dell'atleta. Quelle del catalogo non lo
+     * consumano e non lo sentono: hanno il loro limite nel catalogo, e un atleta al tetto con le sue ha lo stesso un piano
+     * con le sedute eseguibili.
+     */
+    @Transactional
+    public BlocksCreated createFromTheCatalogue(UUID userId, PlanBlocksForm form) {
+        return createBlocks(userId, form, null, false);
+    }
+
+    private BlocksCreated createBlocks(UUID userId, PlanBlocksForm form, String command, boolean capped) {
         SportType sport = blockSportOf(form.getSport());
         if (sport == null) {
             return new BlocksCreated(null, "plan.blocks.error.sport");
         }
-        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
+        if (capped && plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return new BlocksCreated(null, null);
         }

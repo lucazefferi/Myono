@@ -34,7 +34,7 @@ class CatalogSessionsTest {
         List<CatalogWorkout> picked = new ArrayList<>();
         String last = null;
         for (int week = 1; week <= weeks; week++) {
-            CatalogWorkout one = CatalogSessions.pick(ALL, sport, workout, week, weeks, last).orElseThrow();
+            CatalogWorkout one = CatalogSessions.pick(ALL, sport, workout, week, weeks, last, false).orElseThrow();
             picked.add(one);
             last = one.id();
         }
@@ -85,6 +85,17 @@ class CatalogSessionsTest {
         List<CatalogWorkout> picked = plan(SportType.HYROX, Workout.HYB_COMPROMISED, 12);
         assertThat(picked.subList(0, 6)).as("le prime sei settimane").noneMatch(one -> one.format() == Format.SIMULATION);
         assertThat(picked.subList(6, 12)).as("le ultime sei").anyMatch(one -> one.format() == Format.SIMULATION);
+
+        // In una settimana di scarico o di avvicinamento il giro continua, ma una simulazione di gara non c'è mai.
+        for (int week = 1; week <= 12; week++) {
+            assertThat(CatalogSessions.pick(ALL, SportType.HYROX, Workout.HYB_COMPROMISED, week, 12, null, true))
+                    .as("scarico, settimana " + week).isPresent()
+                    .hasValueSatisfying(one -> assertThat(one.format()).isNotEqualTo(Format.SIMULATION));
+        }
+        assertThat(CatalogSessions.ofTheBlock(app.myono.model.SessionKind.COMPROMISED)).isEqualTo(Workout.HYB_COMPROMISED);
+        assertThat(CatalogSessions.ofTheBlock(app.myono.model.SessionKind.METCON)).isEqualTo(Workout.HYB_METCON);
+        assertThat(CatalogSessions.ofTheBlock(app.myono.model.SessionKind.LONG_RUN)).as("il lungo resta del blocco").isNull();
+        assertThat(CatalogSessions.pick(ALL, SportType.HYROX, null, 3, 12, null, false)).isEmpty();
     }
 
     @Test
@@ -94,27 +105,27 @@ class CatalogSessionsTest {
         List<CatalogWorkout> whole = plan(SportType.CROSSFIT, Workout.HYB_WOD, 12);
         String last = null;
         for (int week = 5; week <= 12; week++) {
-            CatalogWorkout again = CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, week, 12, last)
+            CatalogWorkout again = CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, week, 12, last, false)
                     .orElseThrow();
             assertThat(again.id()).as("settimana " + week).isEqualTo(whole.get(week - 1).id());
             last = again.id();
         }
-        Optional<CatalogWorkout> first = CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, 5, 12, null);
-        assertThat(CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, 5, 12, first.orElseThrow().id()))
+        Optional<CatalogWorkout> first = CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, 5, 12, null, false);
+        assertThat(CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, 5, 12, first.orElseThrow().id(), false))
                 .as("lo stesso della settimana prima: si prende il successivo").isPresent().isNotEqualTo(first);
     }
 
     @Test
     @DisplayName("la corsa, la palestra, il test e l'OCR restano al generatore")
     void whatTheCatalogueDoesNotCover() {
-        assertThat(CatalogSessions.pick(ALL, SportType.HYROX, Workout.RUN_LONG, 3, 12, null)).isEmpty();
-        assertThat(CatalogSessions.pick(ALL, SportType.HYROX, Workout.HYB_STRENGTH, 3, 12, null)).isEmpty();
-        assertThat(CatalogSessions.pick(ALL, SportType.HYROX, Workout.HYB_TEST, 3, 12, null)).isEmpty();
-        assertThat(CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_COMPROMISED, 3, 12, null)).isEmpty();
-        assertThat(CatalogSessions.pick(ALL, SportType.OCR, Workout.HYB_METCON, 3, 12, null))
+        assertThat(CatalogSessions.pick(ALL, SportType.HYROX, Workout.RUN_LONG, 3, 12, null, false)).isEmpty();
+        assertThat(CatalogSessions.pick(ALL, SportType.HYROX, Workout.HYB_STRENGTH, 3, 12, null, false)).isEmpty();
+        assertThat(CatalogSessions.pick(ALL, SportType.HYROX, Workout.HYB_TEST, 3, 12, null, false)).isEmpty();
+        assertThat(CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_COMPROMISED, 3, 12, null, false)).isEmpty();
+        assertThat(CatalogSessions.pick(ALL, SportType.OCR, Workout.HYB_METCON, 3, 12, null, false))
                 .as("l'OCR non è ancora nel catalogo (lotto 3)").isEmpty();
-        assertThat(CatalogSessions.pick(ALL, SportType.RUNNING, Workout.RUN_THRESHOLD, 3, 12, null)).isEmpty();
-        assertThat(CatalogSessions.pick(List.of(), SportType.HYROX, Workout.HYB_METCON, 3, 12, null))
+        assertThat(CatalogSessions.pick(ALL, SportType.RUNNING, Workout.RUN_THRESHOLD, 3, 12, null, false)).isEmpty();
+        assertThat(CatalogSessions.pick(List.of(), SportType.HYROX, Workout.HYB_METCON, 3, 12, null, false))
                 .as("un catalogo vuoto non rompe il piano").isEmpty();
     }
 }

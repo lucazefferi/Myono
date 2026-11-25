@@ -78,10 +78,11 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
                     .doesNotStartWith("Circuito").doesNotStartWith("Corsa sotto fatica");
         });
         assertThat(rows.stream().filter(row -> row.get("plan_id") == null).map(row -> (String) row.get("kind")))
-                .as("la corsa resta del generatore, e così il circuito delle settimane di scarico").isNotEmpty();
-        assertThat(rows.stream().filter(row -> row.get("plan_id") == null && "METCON".equals(row.get("kind")))
-                .map(row -> (String) row.get("note")))
-                .as("in scarico e nel test la riga di prima").isNotEmpty();
+                .as("la corsa, la forza e il test restano del generatore").isNotEmpty();
+        // Lo scarico (25/11): lo stesso giro, con la scheda, e la seduta a due terzi - la nota lo dice per prima cosa.
+        assertThat(fromCatalogue.stream().map(row -> (String) row.get("note"))
+                .filter(note -> note.matches("(?s)[^·]+ · \\d+' · (Settimana di scarico|Deload week): .*")))
+                .as("le settimane di scarico hanno la loro seduta dal catalogo").isNotEmpty();
 
         // Lo stesso allenamento che torna usa la stessa scheda: una per allenamento, non una per seduta.
         long cards = jdbc.queryForObject(
@@ -111,9 +112,50 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
         // E il coach legge ancora la sua scheda di palestra, anche con dieci schede a blocchi più recenti davanti.
         assertThat(cards).as("abbastanza da riempire la pagina del coach").isGreaterThanOrEqualTo(10);
         assertThat(library.isFull(athlete)).isFalse();
+
+        // Chi è al tetto con le sue cinquanta schede ha lo stesso il piano con le sedute eseguibili (Luca, 25/11): le
+        // schede del catalogo non sentono il tetto. Un altro piano, a un altro livello, ne scrive di nuove.
+        for (int n = 0; n < 49; n++) {
+            schedules.save(new app.myono.model.TrainingPlan(UUID.randomUUID(), athlete, "Scheda " + n));
+        }
+        assertThat(library.isFull(athlete)).as("cinquanta sue").isTrue();
+        jdbc.update("DELETE FROM training_plans WHERE user_id = ? AND from_workout IS NOT NULL", athlete);
+        calendar.write(athlete, outcome.planId(), Locale.ITALIAN);
+        assertThat(sessionsOf(outcome.planId()).stream().filter(row -> row.get("plan_id") != null).count())
+                .as("al tetto, le sedute hanno ancora la loro scheda").isEqualTo(fromCatalogue.size());
+        jdbc.update("DELETE FROM training_plans WHERE user_id = ? AND from_workout IS NULL AND name <> 'Gambe'", athlete);
         assertThat(library.count(athlete)).as("le sue: una").isEqualTo(1);
         assertThat(library.recent(athlete)).extracting(app.myono.dto.TrainingPlanView::name).containsExactly("Gambe");
         assertThat(library.forCoach(athlete)).extracting(app.myono.dto.TrainingPlanView::name).containsExactly("Gambe");
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * Il blocco verso una gara di Hyrox (25/11, Luca: «fallo»): la corsa sotto fatica e il circuito sono allenamenti del
+     * catalogo con la loro scheda anche lì, come nei piani; il lungo, la corsa facile e la forza restano del blocco.
+     */
+    @Test
+    @DisplayName("il blocco verso una gara di Hyrox: la corsa sotto fatica e il circuito dal catalogo, con la scheda")
+    void aHyroxRaceBlockToo() {
+        UUID athlete = ItUsers.pro(jdbc, "catalogue-hyrox-race");
+        var race = new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), null, null, null, null, null, null,
+                "Hyrox di prova", java.time.LocalDate.now().plusWeeks(12), app.myono.model.RaceGoal.HYROX, (short) 4, null,
+                null, false, Set.of(), PlanBookService.Choice.ASK, DisciplineMix.NONE, PlanBookService.Gym.NONE,
+                PlanWishes.NONE);
+        var outcome = book.create(athlete, race);
+        assertThat(outcome.error()).isNull();
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT s.sport_type, s.session_kind AS kind, s.note, p.from_workout
+                  FROM planned_sessions s LEFT JOIN training_plans p ON p.id = s.plan_id
+                 WHERE s.macro_cycle_id = ? ORDER BY s.planned_on""", outcome.planId());
+        assertThat(rows.stream().filter(row -> row.get("from_workout") != null).toList())
+                .as("le sedute dal catalogo").hasSizeGreaterThan(6).allSatisfy(row -> {
+                    assertThat(row.get("sport_type")).isEqualTo("HYROX");
+                    assertThat((String) row.get("kind")).isIn("COMPROMISED", "METCON");
+                    assertThat((String) row.get("from_workout")).startsWith("hyrox_");
+                });
+        assertThat(rows.stream().filter(row -> row.get("from_workout") == null).map(row -> (String) row.get("kind")))
+                .as("il resto del blocco com'era").contains("STRENGTH").doesNotContain("COMPROMISED");
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 

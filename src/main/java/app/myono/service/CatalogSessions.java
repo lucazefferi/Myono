@@ -26,9 +26,12 @@ import app.myono.model.SportType;
  * può dare l'altro. Una simulazione di gara sta solo nella seconda metà del piano. Il livello non si sceglie qui: ogni allenamento ha la versione di ogni livello,
  * e quella dell'atleta la prende chi scrive la scheda ({@link ScheduleTemplates#levelOf}).
  *
+ * <p><b>Nelle settimane di scarico e di avvicinamento alla gara</b> il giro continua - lo stesso allenamento che
+ * toccherebbe, perché lo scarico toglie volume e non cambia lavoro - ma senza simulazioni di gara, e chi scrive la
+ * seduta la porta a due terzi ({@link CatalogCards.Chosen#minutes}). Luca, 25/11: <i>«Scarico a 2/3 del carico»</i>.
+ *
  * <p><b>Cosa non guarda</b>, di proposito: il luogo dove l'atleta si allena, che il profilo non ha (lo chiede solo il
- * costruttore delle schede di palestra); e le settimane di scarico, dove resta la riga generica accorciata, perché quale
- * allenamento fare in scarico è una regola di Davide.
+ * costruttore delle schede di palestra).
  */
 final class CatalogSessions {
 
@@ -43,6 +46,9 @@ final class CatalogSessions {
      * dura. CrossFit: il WOD è il lavoro a tempo o di forza che dura, il circuito il ritmo costante, l'aerobico il motore.
      */
     static Set<Stimulus> stimuliOf(SportType sport, PlanWriter.Workout workout) {
+        if (workout == null) {
+            return EnumSet.noneOf(Stimulus.class);
+        }
         if (sport == SportType.HYROX) {
             return switch (workout) {
                 case HYB_COMPROMISED -> EnumSet.of(Stimulus.RACE_PACE);
@@ -62,6 +68,15 @@ final class CatalogSessions {
     }
 
     /**
+     * La seduta del generatore a cui corrisponde una giornata del blocco verso una gara di Hyrox
+     * ({@link ProgrammeWriter}): la corsa sotto fatica e il circuito; null per le altre, che restano del blocco.
+     */
+    static PlanWriter.Workout ofTheBlock(app.myono.model.SessionKind kind) {
+        return kind == app.myono.model.SessionKind.COMPROMISED ? PlanWriter.Workout.HYB_COMPROMISED
+                : kind == app.myono.model.SessionKind.METCON ? PlanWriter.Workout.HYB_METCON : null;
+    }
+
+    /**
      * L'allenamento della seduta, o vuoto se la seduta non viene dal catalogo.
      *
      * @param all   gli allenamenti del catalogo, nell'ordine del file
@@ -69,9 +84,10 @@ final class CatalogSessions {
      * @param total quante settimane ha il piano
      * @param last  l'id dell'ultimo allenamento scelto per la stessa seduta in questa scrittura, o null: non si ripete
      *              due volte di fila quando ce n'è un altro
+     * @param easyWeek una settimana di scarico o di avvicinamento alla gara: niente simulazione
      */
     static Optional<CatalogWorkout> pick(List<CatalogWorkout> all, SportType sport, PlanWriter.Workout workout, int week,
-            int total, String last) {
+            int total, String last, boolean easyWeek) {
         Set<Stimulus> wanted = stimuliOf(sport, workout);
         if (wanted.isEmpty()) {
             return Optional.empty();
@@ -79,7 +95,7 @@ final class CatalogSessions {
         boolean secondHalf = week * 2 > total;
         List<CatalogWorkout> fit = all.stream()
                 .filter(one -> one.sports().contains(sport) && wanted.contains(one.stimulus()))
-                .filter(one -> one.format() != Format.SIMULATION || secondHalf)
+                .filter(one -> one.format() != Format.SIMULATION || (secondHalf && !easyWeek))
                 .toList();
         if (fit.isEmpty()) {
             return Optional.empty();

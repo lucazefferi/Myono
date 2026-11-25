@@ -369,12 +369,12 @@ public class PlanCalendar {
         alsoTested.forEach((sport, weeks) -> tested.computeIfAbsent(sport, one -> new HashSet<>()).addAll(weeks));
         int dropped;
         int counted = 0;
+        // Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti (lotto 4): chi le sceglie e ne tiene le schede.
+        CatalogCards.Writing catalog = catalogCards == null ? null : catalogCards.writing(userId, locale);
         if (plan.isRaceBlock()) {
-            dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays);
+            dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays, catalog);
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken).withTested(tested);
-            // Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti (lotto 4): chi le sceglie e ne tiene le schede.
-            CatalogCards.Writing catalog = catalogCards == null ? null : catalogCards.writing(userId, locale);
             // Una disciplina sola si incastra come le discipline di un piano misto quando ha sedute dell'atleta da contare:
             // lo stesso conto, con una parte sola (02/11, DA-FARE §65).
             DisciplineMix mix = plan.disciplineMix().isMixed() ? plan.disciplineMix()
@@ -403,7 +403,8 @@ public class PlanCalendar {
                         Optional<CatalogCards.Chosen> fromCatalog = catalog == null ? Optional.empty()
                                 : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), week.deload());
                         if (fromCatalog.isPresent()) {
-                            rows.add(catalogRow(userId, plan.getId(), one, fromCatalog.get(), placed.why(), locale));
+                            rows.add(catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
+                                    fromCatalog.get(), placed.why(), locale));
                             continue;
                         }
                         String note = note(one.workout(), one.args(), locale);
@@ -429,7 +430,8 @@ public class PlanCalendar {
                         Optional<CatalogCards.Chosen> fromCatalog = catalog == null ? Optional.empty()
                                 : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), easyWeek);
                         if (fromCatalog.isPresent()) {
-                            rows.add(catalogRow(userId, plan.getId(), one, fromCatalog.get(), null, locale));
+                            rows.add(catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
+                                    fromCatalog.get(), null, locale));
                             continue;
                         }
                         String note = note(one.workout(), one.args(), locale);
@@ -607,16 +609,18 @@ public class PlanCalendar {
      * minuti della versione dell'atleta, la scheda con cui si esegue ({@code plan_id}), e nella nota il nome
      * dell'allenamento, quanto dura e a cosa serve - «Corsa e slitte · 40' · La corsa dopo le slitte…», come «Forza · 55' ·
      * …» della palestra: dopo il primo punto la pagina del piano e il calendario mostrano la spiegazione - con il perché
-     * del giorno in coda. Niente chilometri: quelli di una scheda li conta la scheda.
+     * del giorno in coda. In una settimana di scarico i minuti sono due terzi e la nota lo dice per prima cosa: la scheda
+     * resta intera, ed è l'atleta a fermarsi prima. Niente chilometri: quelli di una scheda li conta la scheda.
      */
-    private PlannedSession catalogRow(UUID userId, UUID planId, PlanWriter.Session one, CatalogCards.Chosen chosen,
-            String why, Locale locale) {
+    private PlannedSession catalogRow(UUID userId, UUID planId, LocalDate day, SportType sport, SessionKind kind,
+            CatalogCards.Chosen chosen, String why, Locale locale) {
         boolean english = "en".equals(locale.getLanguage());
         String note = (english ? chosen.workout().nameEn() : chosen.workout().nameIt()) + " · "
-                + chosen.version().minutes() + "' · " + (english ? chosen.workout().whyEn() : chosen.workout().whyIt())
+                + chosen.minutes() + "' · " + (chosen.eased() ? say("planCatalog.note.eased", locale) + " " : "")
+                + (english ? chosen.workout().whyEn() : chosen.workout().whyIt())
                 + (why == null ? "" : " " + say(why, locale));
-        PlannedSession session = row(userId, planId, one.day(), one.sport(), one.kind(), null,
-                chosen.version().minutes(), note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
+        PlannedSession session = row(userId, planId, day, sport, kind, null, chosen.minutes(),
+                note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
         session.openWith(chosen.cardId());
         return session;
     }
@@ -883,7 +887,8 @@ public class PlanCalendar {
     // ---------- il blocco di una gara ----------
 
     /**
-     * Le sedute del blocco, da {@link ProgrammeWriter}, con le spiegazioni dello stesso catalogo dei piani.
+     * Le sedute del blocco, da {@link ProgrammeWriter}, con le spiegazioni dello stesso catalogo dei piani; la corsa sotto
+     * fatica e il circuito di un blocco di Hyrox sono allenamenti del catalogo con la loro scheda ({@link CatalogCards}).
      * Una seduta su un giorno di un altro piano si sposta su un giorno libero della stessa settimana, o
      * resta fuori.
      *
@@ -891,7 +896,7 @@ public class PlanCalendar {
      */
     private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken,
             Map<SportType, Set<LocalDate>> tested, List<PlanTests.Marked> marked, Locale locale, List<PlannedSession> rows,
-            List<PlanTests.Test> testDays) {
+            List<PlanTests.Test> testDays, CatalogCards.Writing catalog) {
         // I giorni «no» del piano sono la regola dello scheletro, per tutte le sue settimane (13/11): fino ad allora vi si
         // aggiungevano i riposi della settimana tipo di «Stile di vita e orari». Un giorno tolto in «Riorganizza» vale per la
         // sua settimana sola, e lo sistema «Riorganizza», non lo scheletro.
@@ -958,6 +963,17 @@ public class PlanCalendar {
                     }
                 }
                 used.add(on);
+                // La corsa sotto fatica e il circuito di un blocco verso una gara di Hyrox sono allenamenti del catalogo, con
+                // la loro scheda, come nei piani (25/11, Luca: «fallo»): la settimana e la fase le dà il blocco.
+                Optional<CatalogCards.Chosen> fromCatalog = catalog == null || plan.getGoal() != RaceGoal.HYROX
+                        ? Optional.empty()
+                        : catalog.sessionFor(SportType.HYROX, CatalogSessions.ofTheBlock(day.kind()), week.week().number(),
+                                weeks.size(), CatalogCards.easy(week.week()));
+                if (fromCatalog.isPresent()) {
+                    rows.add(catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(), fromCatalog.get(), null,
+                            locale));
+                    continue;
+                }
                 rows.add(row(userId, plan.getId(), on, sport, day.kind(), day.km(),
                         day.minutes() == null ? null : day.minutes(), noteFor(plan.getGoal(), day, locale)));
             }

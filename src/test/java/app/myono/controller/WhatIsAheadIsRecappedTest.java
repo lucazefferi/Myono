@@ -76,7 +76,7 @@ class WhatIsAheadIsRecappedTest {
 
         new ProgrammeController(programme, athlete, currentUser, events,
                 mock(app.myono.service.AthleteResultService.class), mock(app.myono.service.RaceRuns.class),
-                mock(app.myono.service.PlanBookService.class))
+                mock(app.myono.service.PlanBookService.class), mock(app.myono.service.CatalogCards.class))
                 .page(null, null, null, null, model);
         return model;
     }

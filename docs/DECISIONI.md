@@ -575,6 +575,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede
 - 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
 - 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 
@@ -51443,6 +51444,40 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
+## 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede
+
+Luca, 25/11, su quello che il lotto 4 aveva lasciato fuori: *«Per la settimana di scarico fai te la cosa più logica e
+migliore»*, poi *«Scarico a 2/3 del carico»*; del blocco verso una gara di Hyrox, *«fallo»*; e del tetto delle schede:
+*«Non sapevo ci fosse un tetto di schede. Detto ciò, il piano si deve scrivere lo stesso, ma usando eventualmente le schede
+che ha già l'utente»*.
+
+**Prima** (DECISIONI 2026-11-24 (5)): in scarico restava la riga generica senza scheda; il blocco verso una gara di Hyrox
+aveva le sue righe generiche; chi era al tetto delle cinquanta schede non riceveva schede dal catalogo.
+
+**Ora.**
+
+- **Lo scarico è lo stesso allenamento a due terzi.** Il giro continua - l'allenamento che toccherebbe, con la sua scheda -
+  ma senza simulazioni di gara, e la seduta dura due terzi dei minuti, ai cinque (mai sotto il quarto d'ora). La nota lo
+  dice per prima cosa («Settimana di scarico: fanne due terzi, a ritmo comodo»). La scheda resta intera: lo scarico toglie
+  volume, non cambia lavoro, come per ogni altra seduta del piano. Vale anche per le settimane di avvicinamento alla gara.
+- **Il blocco verso una gara di Hyrox** prende dal catalogo la corsa sotto fatica e il circuito, con la loro scheda, come
+  i piani: la settimana e la fase le dà il blocco (`ProgrammeWriter`), l'allenamento la stessa scelta
+  (`CatalogSessions`). Il lungo, la corsa facile e la forza restano del blocco. La pagina del programma nomina quelle
+  giornate con l'allenamento che l'atleta trova sul calendario, al posto dei numeri e delle stazioni dello scheletro:
+  due descrizioni della stessa seduta si contraddirebbero.
+- **Le schede del catalogo non sentono il tetto** (`TrainingPlanService.createFromTheCatalogue`): chi ha già cinquanta
+  schede sue ha lo stesso il piano con ogni seduta eseguibile. Quelle che ha già dal catalogo si riusano, le altre si
+  scrivono. Il tetto resta per le schede che scrive lui.
+
+**Cosa non si fa, di proposito.** La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
+terzi li dice la seduta. Una scheda dimezzata per ogni allenamento raddoppierebbe le schede, e cambiare la scheda
+cambierebbe anche le settimane piene.
+
+**Provato.** `CatalogCardsTest` (lo scarico a due terzi con la stessa scheda, le giornate di un blocco di Hyrox come sul
+calendario, la scrittura che non riprova), `CatalogSessionsTest` (nessuna simulazione in scarico),
+`TheCatalogueSessionsOfAPlanIT` su PostgreSQL (le sedute di scarico con la loro scheda, il piano di un atleta con
+cinquanta schede sue, il blocco verso una gara di Hyrox).
+
 ## 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
 
 Luca, 24/11: *«Fai 104.4»*. Davide, lo stesso giorno, del catalogo: *«un database di schede sensate da cui attingere»*.
@@ -51480,14 +51515,14 @@ nel file.
 
 **Cosa non si fa, di proposito.**
 
-- **Le settimane di scarico e di avvicinamento restano la riga generica**, accorciata come prima: quale allenamento
-  del catalogo fare in scarico è una regola di Davide, e una versione «più leggera» non c'è nel file.
+- ~~**Le settimane di scarico e di avvicinamento restano la riga generica**~~ - dal 25/11 lo stesso allenamento a due
+  terzi (2026-11-25 (1)).
 - **Il luogo dove l'atleta si allena non si guarda**: il profilo non lo ha (lo chiede solo il costruttore delle schede
   di palestra). Un atleta senza slitta trova «Corsa e slitte», e la scheda si cambia.
-- **Il blocco verso una gara di Hyrox** (`ProgrammeWriter`) resta com'è: ha le sue sedute e la sua pagina.
+- ~~**Il blocco verso una gara di Hyrox** resta com'è~~ - dal 25/11 prende dal catalogo anche lui (2026-11-25 (1)).
 - **L'OCR** non è nel catalogo (lotto 3), **il test** resta il suo, **la corsa e la forza** restano del generatore.
-- **Chi è già al tetto con le sue schede** non ne riceve dal catalogo: la seduta resta la riga generica, e il piano si
-  scrive lo stesso.
+- ~~**Chi è già al tetto con le sue schede** non ne riceve dal catalogo~~ - dal 25/11 le riceve: quelle del catalogo non
+  sentono il tetto (2026-11-25 (1)).
 - **Una seduta accorciata** (da un dolore, o riorganizzando) ha meno minuti, ma «Esegui» apre la scheda intera: come
   per ogni seduta con una scheda.
 - **Dove cadono le simulazioni** lo decide l'ordine del file: in dodici settimane la gara intera alla settima, la

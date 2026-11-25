@@ -33,9 +33,12 @@ import app.myono.repository.UserDisciplineRepository;
  * seduta scrive la scheda, le altre la ritrovano, anche se l'atleta l'ha cambiata - è sua, e i numeri che ha corretto
  * restano. Una scheda buttata nel Cestino non si trova più, e la seduta dopo ne scrive una nuova.
  *
- * <p><b>Non consumano il tetto delle schede dell'atleta</b> ({@code countByUserIdAndFromWorkoutIsNull}): un piano di Hyrox
- * e CrossFit ne scrive anche trenta, e il loro limite è il catalogo - una per allenamento e livello. Chi è già al tetto
- * con le sue non ne riceve: la seduta resta la riga generica di prima, e il piano si scrive lo stesso.
+ * <p><b>Non consumano il tetto delle schede dell'atleta, e non lo sentono</b> ({@code countByUserIdAndFromWorkoutIsNull},
+ * {@link TrainingPlanService#createFromTheCatalogue}): un piano di Hyrox e CrossFit ne scrive anche trenta, e il loro limite
+ * è il catalogo - una per allenamento e livello. Chi è al tetto con le sue schede ha lo stesso il suo piano con le sue
+ * sedute eseguibili (Luca, 25/11: <i>«il piano si deve scrivere lo stesso, ma usando eventualmente le schede che ha già
+ * l'utente»</i>): quelle che ha già dal catalogo si riusano, le altre si scrivono. Se una non si scrive lo stesso - un
+ * rifiuto del salvataggio - la seduta resta la riga generica di prima.
  */
 @Service
 public class CatalogCards {
@@ -57,8 +60,52 @@ public class CatalogCards {
         this.accounts = accounts;
     }
 
-    /** Una seduta presa dal catalogo: l'allenamento, la versione dell'atleta, e la scheda con cui si esegue. */
-    public record Chosen(CatalogWorkout workout, CatalogWorkout.Version version, UUID cardId) {
+    /**
+     * Una seduta presa dal catalogo: l'allenamento, la versione dell'atleta, la scheda con cui si esegue, e se è una
+     * settimana di scarico o di avvicinamento alla gara.
+     */
+    public record Chosen(CatalogWorkout workout, CatalogWorkout.Version version, UUID cardId, boolean eased) {
+
+        /**
+         * I minuti della seduta: quelli della versione, o due terzi in una settimana di scarico, ai cinque minuti (Luca,
+         * 25/11: <i>«Scarico a 2/3 del carico»</i>). Lo scarico è lo stesso allenamento con meno volume, come per ogni
+         * altra seduta del piano; la scheda resta intera, e la nota dice di farne due terzi.
+         */
+        public int minutes() {
+            return eased ? Math.max(15, Math.round(version.minutes() * EASED / 5f) * 5) : version.minutes();
+        }
+    }
+
+    /** Quanto resta di una seduta in una settimana di scarico: due terzi (Luca, 25/11). */
+    static final float EASED = 2f / 3f;
+
+    /**
+     * Gli allenamenti delle giornate di un blocco verso una gara di Hyrox, per giorno, senza scrivere niente: la pagina
+     * del programma li nomina con la stessa scelta del calendario ({@link Writing#sessionFor}). Vuoto per ogni altra gara.
+     */
+    public Map<java.time.LocalDate, CatalogWorkout> ofTheBlock(app.myono.model.RaceGoal goal,
+            List<app.myono.dto.WeekProgramme> weeks) {
+        Map<java.time.LocalDate, CatalogWorkout> named = new HashMap<>();
+        if (goal != app.myono.model.RaceGoal.HYROX || weeks == null) {
+            return named;
+        }
+        Map<PlanWriter.Workout, String> last = new HashMap<>();
+        for (app.myono.dto.WeekProgramme week : weeks) {
+            for (app.myono.dto.PlannedDay day : week.days()) {
+                PlanWriter.Workout asked = CatalogSessions.ofTheBlock(day.kind());
+                CatalogSessions.pick(workouts.all(), SportType.HYROX, asked, week.week().number(), weeks.size(),
+                        last.get(asked), easy(week.week())).ifPresent(chosen -> {
+                            named.put(day.day(), chosen);
+                            last.put(asked, chosen.id());
+                        });
+            }
+        }
+        return named;
+    }
+
+    /** Se una settimana di un blocco è di scarico o di avvicinamento alla gara. */
+    static boolean easy(app.myono.dto.CycleWeek week) {
+        return week.deload() || week.phase() == app.myono.model.CyclePhase.TAPER;
     }
 
     /**
@@ -77,7 +124,7 @@ public class CatalogCards {
         private List<AthleteDiscipline> mine;
         private Sex sex;
         private Map<String, UUID> written;
-        /** Se una scheda non si è potuta scrivere: la libreria non si svuota a metà scrittura, e non si riprova. */
+        /** Se una scheda non si è potuta scrivere: non si riprova per ogni seduta dello stesso piano. */
         private boolean full;
         /** L'ultimo allenamento scelto per ogni seduta di ogni disciplina: non torna due volte di fila. */
         private final Map<String, String> last = new HashMap<>();
@@ -88,19 +135,20 @@ public class CatalogCards {
         }
 
         /**
-         * La seduta dal catalogo, o vuoto: una seduta che non viene dal catalogo ({@link CatalogSessions#stimuliOf}),
-         * una settimana di scarico, o una scheda che non si è potuta scrivere. Chi chiama scrive allora la riga di prima.
+         * La seduta dal catalogo, o vuoto: una seduta che non viene dal catalogo ({@link CatalogSessions#stimuliOf}), o
+         * una scheda che non si è potuta scrivere. Chi chiama scrive allora la riga di prima.
          *
-         * @param easyWeek una settimana di scarico o di avvicinamento alla gara: resta la riga generica accorciata
+         * @param easyWeek una settimana di scarico o di avvicinamento alla gara: lo stesso giro, senza simulazioni, e la
+         *                 seduta accorciata ({@link Chosen#minutes})
          */
         public Optional<Chosen> sessionFor(SportType sport, PlanWriter.Workout workout, int week, int total,
                 boolean easyWeek) {
-            if (easyWeek || sport == null || workout == null) {
+            if (sport == null || workout == null) {
                 return Optional.empty();
             }
             String turn = sport.name() + ' ' + workout.name();
             Optional<CatalogWorkout> picked = CatalogSessions.pick(workouts.all(), sport, workout, week, total,
-                    last.get(turn));
+                    last.get(turn), easyWeek);
             if (picked.isEmpty()) {
                 return Optional.empty();
             }
@@ -109,7 +157,7 @@ public class CatalogCards {
             CatalogWorkout chosen = picked.get();
             Optional<UUID> card = cardOf(sport, chosen, level);
             card.ifPresent(id -> last.put(turn, chosen.id()));
-            return card.map(id -> new Chosen(chosen, chosen.versions().get(level), id));
+            return card.map(id -> new Chosen(chosen, chosen.versions().get(level), id, easyWeek));
         }
 
         private void read() {
@@ -134,7 +182,8 @@ public class CatalogCards {
             if (full) {
                 return Optional.empty();
             }
-            UUID born = cards.createBlocks(userId, templates.written(mine, sex, sport, workout, locale), null).planId();
+            UUID born = cards.createFromTheCatalogue(userId, templates.written(mine, sex, sport, workout, locale))
+                    .planId();
             if (born == null) {
                 full = true;
                 return Optional.empty();

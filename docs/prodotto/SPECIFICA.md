@@ -2722,9 +2722,14 @@ informativo senza vendor lock-in.
 > l'aerobico di CrossFit portano il nome dell'allenamento, i minuti e a cosa serve, e si eseguono con la loro scheda,
 > scritta da Myono nella versione del livello dell'atleta e riusata quando lo stesso allenamento torna
 > (`training_plans.from_workout`). Lo sceglie Java: lo stimolo del giorno, mai lo stesso finché non sono passati tutti,
-> la simulazione di gara solo nella seconda metà del piano. Nelle settimane di scarico, nel test, per l'OCR e nel blocco
-> verso una gara resta la riga di prima. *Fino alla v4.606 la riga era generica («Circuito · 25' a ritmo costante»), senza
-> scheda.*
+> la simulazione di gara solo nella seconda metà del piano. Nel test e per l'OCR resta la riga di prima. *Fino alla
+> v4.606 la riga era generica («Circuito · 25' a ritmo costante»), senza scheda.*
+> **[v4.608] (2026-11-25)** **In scarico lo stesso allenamento a due terzi, e il blocco verso una gara di Hyrox dal
+> catalogo** (DECISIONI 2026-11-25 (1)): una seduta di scarico è l'allenamento che toccherebbe, con la sua scheda, a due
+> terzi dei minuti e senza simulazioni, e la nota lo dice; la corsa sotto fatica e il circuito del blocco verso una gara di
+> Hyrox sono allenamenti del catalogo con la loro scheda, e la pagina del programma li nomina; le schede del catalogo
+> non contano nel tetto delle cinquanta e chi è al tetto le riceve lo stesso. *Fino alla v4.607 in scarico e nel blocco
+> restava la riga generica, e al tetto la seduta senza scheda.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

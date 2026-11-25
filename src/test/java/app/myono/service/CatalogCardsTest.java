@@ -3,7 +3,6 @@ package app.myono.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -75,7 +74,7 @@ class CatalogCardsTest {
 
     /** {@code createBlocks} fa nascere una scheda nuova a ogni chiamata, come il servizio vero. */
     private void cardsAreBorn(SportType sport) {
-        when(cards.createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull())).thenAnswer(call -> {
+        when(cards.createFromTheCatalogue(eq(ATHLETE), any(PlanBlocksForm.class))).thenAnswer(call -> {
             TrainingPlan card = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Scheda", sport);
             born.add(card);
             when(plans.findByIdAndUserId(card.getId(), ATHLETE)).thenReturn(Optional.of(card));
@@ -105,7 +104,7 @@ class CatalogCardsTest {
         CatalogCards.Chosen again = writing.sessionFor(SportType.CROSSFIT, Workout.HYB_AEROBIC, 3, 8, false).orElseThrow();
         assertThat(again.workout()).isSameAs(first.workout());
         assertThat(again.cardId()).isEqualTo(card.getId());
-        verify(cards, times(2)).createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull());
+        verify(cards, times(2)).createFromTheCatalogue(eq(ATHLETE), any(PlanBlocksForm.class));
         verify(disciplines, times(1)).findFor(ATHLETE);
         verify(plans, times(1)).findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(ATHLETE);
 
@@ -114,30 +113,93 @@ class CatalogCardsTest {
         assertThat(catalogCards.writing(ATHLETE, Locale.ITALIAN)
                 .sessionFor(SportType.CROSSFIT, Workout.HYB_AEROBIC, 1, 8, false).orElseThrow().cardId())
                 .isEqualTo(card.getId());
-        verify(cards, times(2)).createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull());
+        verify(cards, times(2)).createFromTheCatalogue(eq(ATHLETE), any(PlanBlocksForm.class));
+    }
+
+    /**
+     * Lo scarico (Luca, 25/11: <i>«Scarico a 2/3 del carico»</i>): lo stesso allenamento che toccherebbe, con la sua scheda
+     * intera, e la seduta a due terzi dei minuti, ai cinque. Prima restava la riga generica di una volta, senza scheda.
+     */
+    @Test
+    @DisplayName("in una settimana di scarico la seduta è lo stesso allenamento, a due terzi dei minuti")
+    void aDeloadWeekIsTwoThirds() {
+        cardsAreBorn(SportType.HYROX);
+        CatalogCards.Chosen full = catalogCards.writing(ATHLETE, Locale.ITALIAN)
+                .sessionFor(SportType.HYROX, Workout.HYB_METCON, 4, 8, false).orElseThrow();
+        CatalogCards.Chosen eased = catalogCards.writing(ATHLETE, Locale.ITALIAN)
+                .sessionFor(SportType.HYROX, Workout.HYB_METCON, 4, 8, true).orElseThrow();
+        assertThat(eased.workout()).as("il giro non cambia").isSameAs(full.workout());
+        assertThat(eased.version()).isSameAs(full.version());
+        assertThat(full.eased()).isFalse();
+        assertThat(full.minutes()).isEqualTo(full.version().minutes());
+        assertThat(eased.eased()).isTrue();
+        assertThat(eased.minutes()).as("due terzi, ai cinque minuti")
+                .isEqualTo(Math.round(full.version().minutes() * 2 / 3f / 5f) * 5).isLessThan(full.minutes());
+        CatalogCards.Chosen shortest = new CatalogCards.Chosen(full.workout(),
+                new app.myono.dto.CatalogWorkout.Version(15, full.version().parts()), full.cardId(), true);
+        assertThat(shortest.minutes()).as("mai sotto il quarto d'ora").isEqualTo(15);
     }
 
     @Test
-    @DisplayName("una settimana di scarico e una seduta che il catalogo non copre non leggono e non scrivono niente")
+    @DisplayName("una seduta che il catalogo non copre non legge e non scrive niente")
     void nothingIsReadWhenNothingComesFromTheCatalogue() {
         CatalogCards.Writing writing = catalogCards.writing(ATHLETE, Locale.ITALIAN);
-        assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, 4, 8, true)).as("lo scarico").isEmpty();
         assertThat(writing.sessionFor(SportType.HYROX, Workout.RUN_LONG, 1, 8, false)).as("la corsa").isEmpty();
         assertThat(writing.sessionFor(SportType.OCR, Workout.HYB_METCON, 1, 8, false)).as("l'OCR").isEmpty();
         assertThat(writing.sessionFor(null, Workout.HYB_METCON, 1, 8, false)).isEmpty();
+        assertThat(writing.sessionFor(SportType.HYROX, null, 1, 8, false)).isEmpty();
         verifyNoInteractions(cards, plans, disciplines, accounts);
+    }
+
+    /**
+     * La pagina del programma di un blocco verso una gara di Hyrox nomina gli allenamenti con la stessa scelta del
+     * calendario, senza scrivere niente: la corsa sotto fatica e il circuito di ogni settimana, mai due uguali di fila; per
+     * una maratona, niente.
+     */
+    @Test
+    @DisplayName("le giornate di un blocco di Hyrox hanno il loro allenamento, come sul calendario; un'altra gara no")
+    void theDaysOfAHyroxBlock() {
+        java.time.LocalDate monday = java.time.LocalDate.of(2026, 11, 30);
+        List<app.myono.dto.WeekProgramme> weeks = new java.util.ArrayList<>();
+        for (int n = 1; n <= 8; n++) {
+            java.time.LocalDate start = monday.plusWeeks(n - 1);
+            app.myono.dto.CycleWeek week = new app.myono.dto.CycleWeek(n, 8,
+                    n == 8 ? app.myono.model.CyclePhase.TAPER : app.myono.model.CyclePhase.BUILD, n == 4, start,
+                    start.plusDays(6));
+            weeks.add(new app.myono.dto.WeekProgramme(week, null, List.of(
+                    app.myono.dto.PlannedDay.gym(start, app.myono.model.SessionKind.METCON, 25),
+                    app.myono.dto.PlannedDay.gym(start.plusDays(1), app.myono.model.SessionKind.STRENGTH, 45))));
+        }
+        var named = catalogCards.ofTheBlock(app.myono.model.RaceGoal.HYROX, weeks);
+        assertThat(named).as("un circuito per settimana, la forza no").hasSize(8)
+                .containsOnlyKeys(weeks.stream().map(week -> week.week().monday()).toList());
+        for (int n = 1; n < 8; n++) {
+            assertThat(named.get(monday.plusWeeks(n)).id()).isNotEqualTo(named.get(monday.plusWeeks(n - 1)).id());
+        }
+        CatalogCards.Writing writing = catalogCards.writing(ATHLETE, Locale.ITALIAN);
+        cardsAreBorn(SportType.HYROX);
+        for (int n = 1; n <= 8; n++) {
+            assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, n, 8, CatalogCards.easy(weeks.get(n - 1).week()))
+                    .orElseThrow().workout()).as("lo stesso del calendario, settimana " + n)
+                    .isSameAs(named.get(monday.plusWeeks(n - 1)));
+        }
+        assertThat(CatalogCards.easy(weeks.get(3).week())).as("lo scarico").isTrue();
+        assertThat(CatalogCards.easy(weeks.get(7).week())).as("l'avvicinamento").isTrue();
+        assertThat(CatalogCards.easy(weeks.get(0).week())).isFalse();
+        assertThat(catalogCards.ofTheBlock(app.myono.model.RaceGoal.MARATHON, weeks)).isEmpty();
+        assertThat(catalogCards.ofTheBlock(app.myono.model.RaceGoal.HYROX, null)).isEmpty();
     }
 
     @Test
     @DisplayName("se la scheda non si può scrivere la seduta resta quella di prima, e in quella scrittura non si riprova")
     void aCardThatCannotBeWrittenLeavesTheSessionAsItWas() {
-        when(cards.createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull()))
+        when(cards.createFromTheCatalogue(eq(ATHLETE), any(PlanBlocksForm.class)))
                 .thenReturn(new TrainingPlanService.BlocksCreated(null, null));
         CatalogCards.Writing writing = catalogCards.writing(ATHLETE, Locale.ITALIAN);
         assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, 1, 8, false)).as("la libreria al tetto").isEmpty();
         assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, 2, 8, false)).isEmpty();
         assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_COMPROMISED, 2, 8, false)).isEmpty();
-        verify(cards, times(1)).createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull());
+        verify(cards, times(1)).createFromTheCatalogue(eq(ATHLETE), any(PlanBlocksForm.class));
         verify(plans, never()).save(any(TrainingPlan.class));
 
         // Un'altra scrittura riprova: nel frattempo l'atleta può aver fatto posto.
