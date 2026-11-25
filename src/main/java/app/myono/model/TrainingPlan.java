@@ -101,6 +101,13 @@ public class TrainingPlan {
     private boolean strengthTest;
 
     /**
+     * L'allenamento del catalogo e la versione da cui il piano ha scritto la scheda (V252), o null per ogni altra scheda.
+     * È il segno con cui il piano la riconosce, non il nome, che l'atleta può cambiare.
+     */
+    @Column(name = "from_workout", length = 80)
+    private String fromWorkout;
+
+    /**
      * Se l'ha scritta Myono (08/11, V220): «Scegli la scheda» mette le schede dell'atleta e quelle di Myono in due gruppi
      * (Luca: <i>«metti una separazione tra le schede create dall'utente e le schede create da Myono»</i>). Vero per ogni scheda
      * nata da una bozza di Myono ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Myono»);
@@ -164,6 +171,20 @@ public class TrainingPlan {
     /** Se è la scheda del test di forza dell'atleta. */
     public boolean isStrengthTest() {
         return strengthTest;
+    }
+
+    /**
+     * La scheda viene da questo allenamento del catalogo, in questa versione («hyrox_run_wall_balls:INTERMEDIATE»), ed è
+     * di Myono (V252, DA-FARE §104 lotto 4): il piano la ritrova da qui quando la stessa seduta torna, invece di scriverne
+     * un'altra uguale.
+     */
+    public void writtenFrom(String workoutAndLevel) {
+        this.fromWorkout = workoutAndLevel;
+        this.myonoWrote = true;
+    }
+
+    public String getFromWorkout() {
+        return fromWorkout;
     }
 
     /** Segna la scheda come scritta da Myono (V220). */

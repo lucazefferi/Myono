@@ -100,13 +100,18 @@ public class PlanCalendar {
     private final PlanTests tests;
     /** La scheda del test di forza (06/11): la seduta del test la apre con «Esegui». Nulla nelle prove che non la chiedono. */
     private final StrengthTestCard strengthTestCard;
+    /**
+     * Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti, ognuna con la sua scheda (24/11, DA-FARE §104 lotto
+     * 4). Nulla nelle prove che non le chiedono: lì una seduta resta la riga generica.
+     */
+    private final CatalogCards catalogCards;
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
             TrainingPlanService schedules, AthleteClock clock, MessageSource messages,
             SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards, PlanTests tests) {
         this(plans, cycles, sessions, agenda, disciplines, days, schedules, clock, messages, loads, users, planCards,
-                tests, null);
+                tests, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -114,7 +119,8 @@ public class PlanCalendar {
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
             TrainingPlanService schedules, AthleteClock clock, MessageSource messages,
             SessionLoads loads, UserAccountRepository users, MacroCycleCardRepository planCards, PlanTests tests,
-            StrengthTestCard strengthTestCard) {
+            StrengthTestCard strengthTestCard, CatalogCards catalogCards) {
+        this.catalogCards = catalogCards;
         this.strengthTestCard = strengthTestCard;
         this.tests = tests;
         this.planCards = planCards;
@@ -367,6 +373,8 @@ public class PlanCalendar {
             dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays);
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken).withTested(tested);
+            // Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti (lotto 4): chi le sceglie e ne tiene le schede.
+            CatalogCards.Writing catalog = catalogCards == null ? null : catalogCards.writing(userId, locale);
             // Una disciplina sola si incastra come le discipline di un piano misto quando ha sedute dell'atleta da contare:
             // lo stesso conto, con una parte sola (02/11, DA-FARE §65).
             DisciplineMix mix = plan.disciplineMix().isMixed() ? plan.disciplineMix()
@@ -392,6 +400,12 @@ public class PlanCalendar {
                                     placed.why(), locale));
                             continue;
                         }
+                        Optional<CatalogCards.Chosen> fromCatalog = catalog == null ? Optional.empty()
+                                : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), week.deload());
+                        if (fromCatalog.isPresent()) {
+                            rows.add(catalogRow(userId, plan.getId(), one, fromCatalog.get(), placed.why(), locale));
+                            continue;
+                        }
                         String note = note(one.workout(), one.args(), locale);
                         if (PlanTests.Test.is(one.workout())) {
                             testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
@@ -410,7 +424,14 @@ public class PlanCalendar {
                 dropped = Math.max(0, wanted - rows.size() - counted);
             } else {
                 for (PlanWriter.Week week : PlanWriter.write(spec)) {
+                    boolean easyWeek = week.load() != PlanWriter.Load.LOAD && week.load() != PlanWriter.Load.START_TEST;
                     for (PlanWriter.Session one : week.sessions()) {
+                        Optional<CatalogCards.Chosen> fromCatalog = catalog == null ? Optional.empty()
+                                : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), easyWeek);
+                        if (fromCatalog.isPresent()) {
+                            rows.add(catalogRow(userId, plan.getId(), one, fromCatalog.get(), null, locale));
+                            continue;
+                        }
                         String note = note(one.workout(), one.args(), locale);
                         if (PlanTests.Test.is(one.workout())) {
                             testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
@@ -578,6 +599,25 @@ public class PlanCalendar {
         if (deload) {
             session.lightenTheLoads();
         }
+        return session;
+    }
+
+    /**
+     * La seduta di un allenamento del catalogo (24/11, DA-FARE §104 lotto 4): la disciplina e il tipo del generatore, i
+     * minuti della versione dell'atleta, la scheda con cui si esegue ({@code plan_id}), e nella nota il nome
+     * dell'allenamento, quanto dura e a cosa serve - «Corsa e slitte · 40' · La corsa dopo le slitte…», come «Forza · 55' ·
+     * …» della palestra: dopo il primo punto la pagina del piano e il calendario mostrano la spiegazione - con il perché
+     * del giorno in coda. Niente chilometri: quelli di una scheda li conta la scheda.
+     */
+    private PlannedSession catalogRow(UUID userId, UUID planId, PlanWriter.Session one, CatalogCards.Chosen chosen,
+            String why, Locale locale) {
+        boolean english = "en".equals(locale.getLanguage());
+        String note = (english ? chosen.workout().nameEn() : chosen.workout().nameIt()) + " · "
+                + chosen.version().minutes() + "' · " + (english ? chosen.workout().whyEn() : chosen.workout().whyIt())
+                + (why == null ? "" : " " + say(why, locale));
+        PlannedSession session = row(userId, planId, one.day(), one.sport(), one.kind(), null,
+                chosen.version().minutes(), note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
+        session.openWith(chosen.cardId());
         return session;
     }
 
@@ -1291,7 +1331,8 @@ public class PlanCalendar {
      * posto della disciplina, e cosa ne fa il piano al posto della spiegazione; senza nota, il titolo e' la disciplina. Una
      * scheda del piano ({@code card}) dice i suoi primi esercizi prima della spiegazione, e quella che Myono ha scritto
      * per il piano lo dice al posto della disciplina, «Scritta da Myono». Ogni seduta con una scheda dell'atleta - del
-     * piano, di Myono o messa a mano - porta la scheda, e la riga la apre (03/11).
+     * piano, di Myono o messa a mano - porta la scheda, e la riga la apre (03/11). Una scheda a blocchi - la seduta di un
+     * allenamento del catalogo (lotto 4) - non ha esercizi da elencare: la riga dice a cosa serve, e si apre lo stesso.
      */
     private PlanWeekView.Row rowOf(PlannedSession one, boolean ours, app.myono.dto.TrainingPlanView card,
             boolean byMyono, Locale locale) {
@@ -1309,7 +1350,7 @@ public class PlanCalendar {
             if (title.isBlank() && sport != null) {
                 title = say("sport." + sport, locale);
             }
-        } else if (card != null) {
+        } else if (card != null && !card.usesBlocks()) {
             tag = byMyono ? "trainingPlan.weeks.byMyono" : null;
             String exercises = exercisesOf(card, locale);
             how = how.isEmpty() ? exercises : exercises + " " + how;

@@ -53,6 +53,9 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 
     long countByUserId(UUID userId);
 
+    /** Le schede che il piano ha scritto dal catalogo degli allenamenti (V252), per ritrovarle: poche, con il loro indice. */
+    List<TrainingPlan> findByUserIdAndFromWorkoutIsNotNull(UUID userId);
+
     /**
      * Gli esercizi del catalogo che l'atleta ha su una scheda con un carico scritto: quelli che fa davvero, e su cui
      * la scheda nuova tiene la continuità ({@code GymCandidates.score}). Una query, al più tanti id quanti sono gli

@@ -1,0 +1,135 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import app.myono.DatabaseIntegrationTestBase;
+import app.myono.ItUsers;
+import app.myono.RequiresDocker;
+import app.myono.dto.DisciplineMix;
+import app.myono.dto.PlanWishes;
+import app.myono.model.PlanPurpose;
+import app.myono.model.SportType;
+
+/**
+ * <b>Le sedute di Hyrox e di CrossFit di un piano vengono dal catalogo, ognuna con la sua scheda</b> (V252, DA-FARE §104
+ * lotto 4), su PostgreSQL.
+ *
+ * <p>Il piano scriveva «Circuito · 25' a ritmo costante» e l'atleta si inventava la seduta. Ora la riga del calendario
+ * porta il nome dell'allenamento e la scheda con cui si esegue; la scheda è a blocchi, di Myono, segnata con l'allenamento
+ * e il livello da cui viene; lo stesso allenamento che torna usa la stessa scheda, e riscrivere il piano non ne aggiunge;
+ * le settimane di scarico e quello che il catalogo non copre restano le righe di prima.
+ */
+@SpringBootTest
+@RequiresDocker
+class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
+
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private PlanBookService book;
+    @Autowired private PlanCalendar calendar;
+    @Autowired private TrainingPlanService library;
+
+    private static PlanBookService.Request twelveWeeksOf(SportType sport) {
+        return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, sport, null, 12, null, null, null,
+                null, null, (short) 4, null, null, false, Set.of(), PlanBookService.Choice.ASK, DisciplineMix.NONE,
+                PlanBookService.Gym.NONE, PlanWishes.NONE);
+    }
+
+    private List<Map<String, Object>> sessionsOf(UUID planId) {
+        return jdbc.queryForList("""
+                SELECT s.note, s.plan_id, s.duration_min, s.session_kind AS kind, p.from_workout, p.myono_wrote, p.sport AS card_sport
+                  FROM planned_sessions s LEFT JOIN training_plans p ON p.id = s.plan_id
+                 WHERE s.macro_cycle_id = ? ORDER BY s.planned_on""", planId);
+    }
+
+    @Test
+    @DisplayName("un piano di Hyrox: la corsa sotto fatica e il circuito sono allenamenti del catalogo, con la scheda")
+    void aHyroxPlanTakesItsSessionsFromTheCatalogue() {
+        UUID athlete = ItUsers.insert(jdbc, "catalogue-hyrox");
+        var outcome = book.create(athlete, twelveWeeksOf(SportType.HYROX));
+        assertThat(outcome.error()).isNull();
+
+        List<Map<String, Object>> rows = sessionsOf(outcome.planId());
+        List<Map<String, Object>> fromCatalogue = rows.stream().filter(row -> row.get("plan_id") != null).toList();
+        assertThat(fromCatalogue).as("le sedute con una scheda").hasSizeGreaterThan(6).allSatisfy(row -> {
+            assertThat((String) row.get("from_workout")).as("la scheda dice da quale allenamento viene, e a che livello")
+                    .matches("hyrox_[a-z0-9_]+:BEGINNER");
+            assertThat(row.get("myono_wrote")).isEqualTo(true);
+            assertThat(row.get("card_sport")).isEqualTo("HYROX");
+            assertThat((String) row.get("kind")).isIn("COMPROMISED", "METCON");
+            assertThat(row.get("duration_min")).as("i minuti della versione").isNotNull();
+            assertThat((String) row.get("note")).as("il nome dell'allenamento, quanto dura, a cosa serve")
+                    .containsPattern("^[^·]+ · " + row.get("duration_min") + "' · \\S")
+                    .doesNotStartWith("Circuito").doesNotStartWith("Corsa sotto fatica");
+        });
+        assertThat(rows.stream().filter(row -> row.get("plan_id") == null).map(row -> (String) row.get("kind")))
+                .as("la corsa resta del generatore, e così il circuito delle settimane di scarico").isNotEmpty();
+        assertThat(rows.stream().filter(row -> row.get("plan_id") == null && "METCON".equals(row.get("kind")))
+                .map(row -> (String) row.get("note")))
+                .as("in scarico e nel test la riga di prima").isNotEmpty();
+
+        // Lo stesso allenamento che torna usa la stessa scheda: una per allenamento, non una per seduta.
+        long cards = jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ?", Long.class, athlete);
+        long distinct = fromCatalogue.stream().map(row -> row.get("from_workout")).distinct().count();
+        assertThat(cards).isEqualTo(distinct).isLessThan(fromCatalogue.size());
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM training_plan_blocks b JOIN training_plans p ON p.id = b.plan_id WHERE p.user_id = ?",
+                Long.class, athlete)).as("le schede hanno i loro blocchi").isGreaterThan(cards);
+
+        // Riscrivere il piano ritrova le schede, e le sedute tornano le stesse.
+        List<Object> before = fromCatalogue.stream().map(row -> row.get("plan_id")).toList();
+        calendar.write(athlete, outcome.planId(), Locale.ITALIAN);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ?", Long.class, athlete))
+                .as("nessuna scheda in più").isEqualTo(cards);
+        assertThat(sessionsOf(outcome.planId()).stream().filter(row -> row.get("plan_id") != null)
+                .map(row -> row.get("plan_id")).toList()).isEqualTo(before);
+
+        // La pagina del piano: la riga è l'allenamento, e porta la sua scheda.
+        var week = calendar.week(athlete, outcome.planId(), 2, Locale.ITALIAN).orElseThrow();
+        assertThat(week.rows()).filteredOn(row -> row.card() != null).isNotEmpty().allSatisfy(row -> {
+            assertThat(library.find(athlete, row.card())).isPresent();
+            assertThat(row.how()).as("a cosa serve, non «scheda senza esercizi»").isNotBlank()
+                    .doesNotContain("esercizi");
+        });
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    @Test
+    @DisplayName("un piano di CrossFit: il WOD, il circuito e l'aerobico dal catalogo; l'OCR resta com'era")
+    void aCrossfitPlanToo() {
+        UUID athlete = ItUsers.insert(jdbc, "catalogue-crossfit");
+        var outcome = book.create(athlete, twelveWeeksOf(SportType.CROSSFIT));
+        assertThat(outcome.error()).isNull();
+        List<Map<String, Object>> withCard = sessionsOf(outcome.planId()).stream()
+                .filter(row -> row.get("plan_id") != null).toList();
+        assertThat(withCard).hasSizeGreaterThan(6).allSatisfy(row -> {
+            assertThat((String) row.get("from_workout")).matches("cf_[a-z0-9_]+:BEGINNER");
+            assertThat(row.get("card_sport")).isEqualTo("CROSSFIT");
+        });
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM training_plan_blocks b JOIN training_plans p ON p.id = b.plan_id
+                 WHERE p.user_id = ? AND b.catalog_id IS NOT NULL""", Long.class, athlete))
+                .as("i blocchi nominano i loro esercizi (V251)").isPositive();
+
+        UUID other = ItUsers.insert(jdbc, "catalogue-ocr");
+        var ocr = book.create(other, twelveWeeksOf(SportType.OCR));
+        assertThat(ocr.error()).isNull();
+        assertThat(sessionsOf(ocr.planId())).as("l'OCR non è ancora nel catalogo: nessuna scheda").isNotEmpty()
+                .allSatisfy(row -> assertThat(row.get("plan_id")).isNull());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ?", Long.class, other))
+                .isZero();
+        jdbc.update("DELETE FROM users WHERE id IN (?, ?)", athlete, other);
+    }
+}

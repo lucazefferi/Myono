@@ -575,6 +575,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
 - 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-24 (2) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
 - 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 
 ### Nutrizione, peso, check-up e salute
@@ -51441,6 +51442,57 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-24 (5) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
+
+Luca, 24/11: *«Fai 104.4»*. Davide, lo stesso giorno, del catalogo: *«un database di schede sensate da cui attingere»*.
+
+**Prima.** Per Hyrox e CrossFit il piano scriveva una riga generica - «Circuito · 25' a ritmo costante (remo, burpee, wall
+ball, kettlebell)», «Corsa sotto fatica · 6 × 1 km, poi una stazione», «WOD · 45'» - e l'atleta doveva inventarsi la
+seduta. Gli allenamenti del catalogo arrivavano solo dai cinque modelli di «Nuovo circuito»: gli altri trentadue stavano
+nel file.
+
+**Ora, lotto 4** (DA-FARE §104).
+
+- **Il generatore decide ancora il giorno e che cosa serve quel giorno** (`PlanWriter`: la corsa sotto fatica, il
+  circuito, il WOD, l'aerobico); **quale allenamento lo fa lo sceglie `CatalogSessions`**, un conto senza il modello. Lo
+  stimolo che la seduta chiede restringe gli allenamenti della disciplina (Hyrox: la corsa sotto fatica è «ritmo gara»,
+  il circuito «soglia» o «forza resistente»; CrossFit: il WOD «ritmo gara» o «forza resistente», il circuito «soglia»,
+  l'aerobico «aerobico»); fra quelli si gira con il numero della settimana, nell'ordine del file, così **lo stesso non
+  torna finché non sono passati tutti** e una settimana riscritta dà lo stesso allenamento. **Una simulazione di gara
+  sta solo nella seconda metà del piano.**
+- **Ogni seduta ha la sua scheda** (`CatalogCards`): l'allenamento nella versione del livello dell'atleta, con i suoi
+  passi e i chili del suo sesso, scritto dalla strada di ogni scheda a blocchi. La riga del calendario dice il nome, i
+  minuti e a cosa serve («Corsa e slitte · 40' · La corsa dopo le slitte…») e si esegue con «Esegui».
+- **Una scheda per allenamento e livello, riusata** (`training_plans.from_workout`, V252): lo stesso allenamento torna più
+  volte in un piano e nel piano dopo, e senza il segno ogni riscrittura ne scriverebbe un'altra uguale, fino al tetto
+  delle cinquanta schede. Si riconosce dal segno e non dal nome, come la scheda del test di forza; se l'atleta l'ha
+  cambiata resta com'è - è sua. Sta fra le schede di Myono in «Scegli la scheda».
+- **Il chilometro secco di chi ha detto il tempo di Hyrox ma non il passo di corsa** viene dal tempo (la corsa di gara
+  meno lo scarto dei piani): prima era il ripiego di 5:00, e a chi corre l'Hyrox a 4:30 la soglia e le ripetute delle
+  schede uscivano più lente del passo di gara.
+
+**Cosa non si fa, di proposito.**
+
+- **Le settimane di scarico e di avvicinamento restano la riga generica**, accorciata come prima: quale allenamento
+  del catalogo fare in scarico è una regola di Davide, e una versione «più leggera» non c'è nel file.
+- **Il luogo dove l'atleta si allena non si guarda**: il profilo non lo ha (lo chiede solo il costruttore delle schede
+  di palestra). Un atleta senza slitta trova «Corsa e slitte», e la scheda si cambia.
+- **Il blocco verso una gara di Hyrox** (`ProgrammeWriter`) resta com'è: ha le sue sedute e la sua pagina.
+- **L'OCR** non è nel catalogo (lotto 3), **il test** resta il suo, **la corsa e la forza** restano del generatore.
+- **Se la scheda non si può scrivere** (la libreria al tetto) la seduta resta la riga generica: il piano si scrive lo
+  stesso.
+- **Una scheda già scritta non si riscrive** quando l'atleta cambia passo o livello: resta quella, finché non la cambia
+  o non la butta. Un livello nuovo ne scrive un'altra.
+- **Se i chilometri di una scheda devono contare i metri delle stazioni** resta una domanda per Davide: la seduta dal
+  catalogo non dice chilometri.
+
+**Provato.** `CatalogSessionsTest` sul catalogo vero (il giro, la simulazione, la settimana riscritta, cosa resta al
+generatore), `CatalogCardsTest` (la scheda scritta una volta e ritrovata, lo scarico, il tetto),
+`TheCatalogueSessionsOfAPlanIT` su PostgreSQL (un piano di Hyrox e uno di CrossFit di dodici settimane: le righe, le
+schede, la riscrittura che non ne aggiunge, la pagina del piano, l'OCR che resta com'era), `ScheduleTemplatesTest` (il
+chilometro secco dal tempo): ognuna vista rossa togliendo la regola. Un piano di Hyrox creato dal vivo e guardato a 360
+punti.
 
 ## 2026-11-24 (4) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 

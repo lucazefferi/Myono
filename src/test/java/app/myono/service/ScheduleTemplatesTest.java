@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.myono.dto.AthleteDiscipline;
+import app.myono.dto.CatalogWorkout;
 import app.myono.dto.PlanBlocksForm;
 import app.myono.model.SportType;
 import app.myono.repository.TrainingPlanRepository;
@@ -216,6 +217,38 @@ class ScheduleTemplatesTest {
         assertThat(fast.getSets().get(0).getRecovery()).isEqualTo("2:00");
         assertThat(fast.getSets().get(7).getRecovery()).as("dopo l'ultimo tratto, il defaticamento").isEmpty();
         assertThat(fast.getSets().get(0).getTarget()).as("4:30 secco, soglia a 4:55").isEqualTo("4:55/km");
+    }
+
+    /**
+     * Chi ha detto il tempo di Hyrox ma non il passo di corsa (lotto 4, 24/11): il suo chilometro secco viene dal tempo -
+     * la corsa di gara meno lo scarto dei piani - e da lì il lento, la soglia e le ripetute. Prima era il ripiego di 5:00
+     * per tutti: a chi corre l'Hyrox a 4:30 la soglia usciva a 5:25, più lenta del passo di gara.
+     */
+    @Test
+    @DisplayName("senza il passo di corsa, il chilometro secco viene dal tempo di Hyrox; senza niente, dal ripiego")
+    void theFlatPaceComesFromTheHyroxTime() {
+        AthleteDiscipline.Level unsaid = AthleteDiscipline.Level.NOTHING_DECLARED;
+        AthleteDiscipline.Level fast = new AthleteDiscipline.Level(2, null, null, null, null, null, 4320, null, null);
+        int race = PlanWriter.hyroxRunPace(4320, null);
+        assertThat(race).as("1:12:00: metà del tempo sugli otto chilometri").isEqualTo(270);
+        CatalogWorkout workout = new WorkoutCatalog(app.myono.TestJson.mapper(),
+                new ExerciseCatalog(app.myono.TestJson.mapper())).find("hyrox_run_wall_balls").orElseThrow();
+        java.util.function.Function<AthleteDiscipline.Level, PlanBlocksForm> card = hyrox -> hyrox(unsaid, hyrox).written(
+                List.of(new AthleteDiscipline(SportType.RUNNING, null, 3, unsaid),
+                        new AthleteDiscipline(SportType.HYROX, null, 3, hyrox)),
+                null, SportType.HYROX, workout, Locale.ITALIAN);
+
+        PlanBlocksForm known = card.apply(fast);
+        assertThat(known.getName()).as("la scheda prende il nome dell'allenamento").isEqualTo(workout.nameIt());
+        assertThat(known.getSport()).isEqualTo(SportType.HYROX.id());
+        assertThat(known.getBlocks().get(0).getSets().get(0).getTarget()).as("il lento dal secco ricavato: 270 - 40")
+                .isEqualTo(ScheduleTemplates.km(race - PlanWriter.HYROX_RUN_OVER_FLAT + PlanWriter.EASY_OFFSET));
+        assertThat(card.apply(unsaid).getBlocks().get(0).getSets().get(0).getTarget()).as("senza niente, il ripiego")
+                .isEqualTo(ScheduleTemplates.km(ScheduleTemplates.PACE_IF_UNSAID + PlanWriter.EASY_OFFSET));
+        assertThat(ScheduleTemplates.levelOf(List.of(new AthleteDiscipline(SportType.HYROX, null, 3, fast)),
+                SportType.HYROX)).isEqualTo(app.myono.model.SkillLevel.ADVANCED);
+        assertThat(ScheduleTemplates.levelOf(List.of(), SportType.CROSSFIT)).as("chi non l'ha detto comincia")
+                .isEqualTo(app.myono.model.SkillLevel.BEGINNER);
     }
 
     @Test

@@ -36,8 +36,8 @@ import app.myono.model.TrainingPlanBlock;
  * <p><b>Perché esiste.</b> Davide, 24/11: <i>«un database di schede sensate da cui attingere»</i>. Per questi sport il
  * piano scrive una riga generica («Circuito · 25' a ritmo costante») e «Nuovo circuito» aveva due modelli scritti nel
  * codice. Qui c'è l'elenco degli allenamenti, ognuno in tre versioni per livello, con i movimenti presi dal catalogo
- * degli esercizi. Oggi ne vengono i modelli di Hyrox e di CrossFit di «Nuovo circuito» ({@link ScheduleTemplates}); il
- * piano che sceglie da qui al posto della riga generica è il lotto 4, ancora da fare.
+ * degli esercizi. Ne vengono i modelli di Hyrox e di CrossFit di «Nuovo circuito» ({@link ScheduleTemplates}) e, dal lotto
+ * 4, le sedute di un piano al posto della riga generica ({@link CatalogSessions}, {@link CatalogCards}).
  *
  * <p><b>Da dove.</b> {@code src/main/resources/catalogo/allenamenti.json}, l'unica sorgente, letta all'avvio; niente nel
  * database. La pagina che Davide rilegge, {@code docs/prodotto/CATALOGO-ALLENAMENTI.md}, è scritta da questo file, e una prova

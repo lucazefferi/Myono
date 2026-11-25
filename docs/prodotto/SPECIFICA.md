@@ -2717,6 +2717,14 @@ informativo senza vendor lock-in.
 > un AMRAP, un 21-15-9, un EMOM - dal catalogo degli allenamenti, nella versione del livello detto in «Cosa alleni»
 > (principiante per chi non l'ha detto) e con i chili del sesso del profilo. *Fino alla v4.605 un blocco nominava solo
 > una stazione di Hyrox, e il CrossFit non aveva modelli: il movimento si scriveva nel campo «Passo».*
+> **[v4.607] (2026-11-24)** **Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo** (V252,
+> DECISIONI 2026-11-24 (5), DA-FARE §104 lotto 4): la corsa sotto fatica e il circuito di Hyrox, il WOD, il circuito e
+> l'aerobico di CrossFit portano il nome dell'allenamento, i minuti e a cosa serve, e si eseguono con la loro scheda,
+> scritta da Myono nella versione del livello dell'atleta e riusata quando lo stesso allenamento torna
+> (`training_plans.from_workout`). Lo sceglie Java: lo stimolo del giorno, mai lo stesso finché non sono passati tutti,
+> la simulazione di gara solo nella seconda metà del piano. Nelle settimane di scarico, nel test, per l'OCR e nel blocco
+> verso una gara resta la riga di prima. *Fino alla v4.606 la riga era generica («Circuito · 25' a ritmo costante»), senza
+> scheda.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

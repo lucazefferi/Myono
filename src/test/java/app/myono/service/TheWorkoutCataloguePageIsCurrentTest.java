@@ -89,9 +89,9 @@ class TheWorkoutCataloguePageIsCurrentTest {
     private static String page() {
         StringBuilder page = new StringBuilder();
         page.append("# Il catalogo degli allenamenti\n\n");
-        page.append("Gli allenamenti di Hyrox e di CrossFit (poi OCR), ognuno in tre versioni, una per livello. Oggi ne vengono i\n");
-        page.append("modelli di Hyrox e di CrossFit di «Nuovo circuito»; il piano che sceglie da qui le sue sedute è ancora da fare\n");
-        page.append("(`docs/lavoro/DA-FARE.md` §104). **Questa pagina è scritta dal file**\n");
+        page.append("Gli allenamenti di Hyrox e di CrossFit (poi OCR), ognuno in tre versioni, una per livello. Ne vengono i\n");
+        page.append("modelli di «Nuovo circuito» e le sedute di Hyrox e di CrossFit di un piano, che Java sceglie per lo stimolo\n");
+        page.append("del giorno e a giro (`docs/lavoro/DA-FARE.md` §104). **Questa pagina è scritta dal file**\n");
         page.append("`src/main/resources/catalogo/allenamenti.json` (`TheWorkoutCataloguePageIsCurrentTest`): non si corregge\n");
         page.append("qui. Si corregge il file, la prova lascia la pagina giusta in `target/catalogo-allenamenti.txt`, e si copia.\n\n");
         page.append("**Le regole di allenamento le decide Davide.** Gli allenamenti sono stati scritti su delega, dai\n");
