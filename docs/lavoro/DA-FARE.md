@@ -4793,8 +4793,8 @@ della categoria Open vanno bene, leggero è due terzi e pesante il 110% (la Pro 
 rilettura degli allenamenti di CrossFit, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`), più avanti. **Fatto il 25/11** (DECISIONI 2026-11-25 (2)): un blocco di Hyrox
 nomina anche un esercizio che non è una stazione, e chi non ha la palestra completa ha i suoi allenamenti. **Dopo il
 catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Deciso da Luca il 25/11:** le simulazioni di gara a metà piano vanno bene; la rilettura dei WOD di CrossFit la fa lui più
-avanti; l'OCR (lotto 3) più avanti. **Aspetta Luca:** se chiedere all'atleta dove si allena (palestra con la slitta o
-no), per non dargli «Corsa e slitte» dove la slitta non c'è. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.
+avanti; l'OCR (lotto 3) più avanti. **Fatto il 25/11:** il profilo chiede dove si allena l'atleta, e il piano lo legge
+(DECISIONI 2026-11-25 (2)). **Da decidere:** se la creazione delle schede di palestra debba partire dal luogo del profilo. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.
 
 ## 105. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, fatto il 24/11 tranne il fusibile*
 

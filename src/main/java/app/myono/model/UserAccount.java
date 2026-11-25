@@ -108,6 +108,14 @@ public class UserAccount {
     @Column(name = "athlete_type", length = 16)
     private String athleteType;
 
+    /**
+     * Dove si allena (V253, 25/11): la palestra completa, quella piccola, casa con i manubri, il corpo libero. Null: non
+     * l'ha detto, e il piano sceglie come per la palestra completa.
+     */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "training_place", length = 16)
+    private GymPlace trainingPlace;
+
     /** Corsa e palestra in giorni diversi. Null: non l'ha detto, e lo si ricava dallo storico. */
     @Column(name = "separate_run_and_gym")
     private Boolean separateRunAndGym;
@@ -477,6 +485,15 @@ public class UserAccount {
 
     public void setAthleteType(AthleteType value) {
         this.athleteType = value == null ? null : value.id();
+    }
+
+    /** Dove si allena, o null se non l'ha detto. */
+    public GymPlace getTrainingPlace() {
+        return trainingPlace;
+    }
+
+    public void setTrainingPlace(GymPlace trainingPlace) {
+        this.trainingPlace = trainingPlace;
     }
 
     public Boolean getSeparateRunAndGym() {

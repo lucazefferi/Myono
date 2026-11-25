@@ -146,6 +146,34 @@ class CatalogCardsTest {
         assertThat(eased.km()).isEqualByComparingTo(java.math.BigDecimal.valueOf(Math.round(metres * 2 / 3.0 / 100) / 10.0));
     }
 
+    /**
+     * Dove si allena l'atleta, dal profilo (V253, 25/11): a casa con i manubri la seduta è un allenamento che vi si fa -
+     * mai la slitta - e quelli di Hyrox al posto delle stazioni che mancano entrano nel giro. Anche la pagina del
+     * programma di un blocco nomina le sue giornate con la stessa scelta.
+     */
+    @Test
+    @DisplayName("chi si allena a casa con i manubri riceve allenamenti che vi si fanno, mai la slitta")
+    void thePlaceOfTheProfileDecides() {
+        app.myono.model.UserAccount account = org.mockito.Mockito.mock(app.myono.model.UserAccount.class);
+        when(account.getTrainingPlace()).thenReturn(app.myono.model.GymPlace.HOME_DUMBBELLS);
+        when(accounts.findById(ATHLETE)).thenReturn(Optional.of(account));
+        cardsAreBorn(SportType.HYROX);
+        WorkoutCatalog catalog = new WorkoutCatalog(app.myono.TestJson.mapper(),
+                new ExerciseCatalog(app.myono.TestJson.mapper()));
+        CatalogCards.Writing writing = catalogCards.writing(ATHLETE, Locale.ITALIAN);
+        boolean standIn = false;
+        for (int week = 1; week <= 8; week++) {
+            for (Workout asked : List.of(Workout.HYB_COMPROMISED, Workout.HYB_METCON)) {
+                app.myono.dto.CatalogWorkout one = writing.sessionFor(SportType.HYROX, asked, week, 8, false)
+                        .orElseThrow().workout();
+                assertThat(catalog.placeOf(one)).as(one.id()).isNotEqualTo(app.myono.model.GymPlace.FULL_GYM)
+                        .isNotEqualTo(app.myono.model.GymPlace.BASIC_GYM);
+                standIn |= one.standIn();
+            }
+        }
+        assertThat(standIn).as("gli allenamenti al posto delle stazioni entrano nel giro").isTrue();
+    }
+
     @Test
     @DisplayName("una seduta che il catalogo non copre non legge e non scrive niente")
     void nothingIsReadWhenNothingComesFromTheCatalogue() {
@@ -176,7 +204,7 @@ class CatalogCardsTest {
                     app.myono.dto.PlannedDay.gym(start, app.myono.model.SessionKind.METCON, 25),
                     app.myono.dto.PlannedDay.gym(start.plusDays(1), app.myono.model.SessionKind.STRENGTH, 45))));
         }
-        var named = catalogCards.ofTheBlock(app.myono.model.RaceGoal.HYROX, weeks);
+        var named = catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, weeks);
         assertThat(named).as("un circuito per settimana, la forza no").hasSize(8)
                 .containsOnlyKeys(weeks.stream().map(week -> week.week().monday()).toList());
         for (int n = 1; n < 8; n++) {
@@ -192,8 +220,8 @@ class CatalogCardsTest {
         assertThat(CatalogCards.easy(weeks.get(3).week())).as("lo scarico").isTrue();
         assertThat(CatalogCards.easy(weeks.get(7).week())).as("l'avvicinamento").isTrue();
         assertThat(CatalogCards.easy(weeks.get(0).week())).isFalse();
-        assertThat(catalogCards.ofTheBlock(app.myono.model.RaceGoal.MARATHON, weeks)).isEmpty();
-        assertThat(catalogCards.ofTheBlock(app.myono.model.RaceGoal.HYROX, null)).isEmpty();
+        assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.MARATHON, weeks)).isEmpty();
+        assertThat(catalogCards.ofTheBlock(ATHLETE, app.myono.model.RaceGoal.HYROX, null)).isEmpty();
     }
 
     @Test

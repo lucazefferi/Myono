@@ -37,7 +37,8 @@ import app.myono.repository.UserDisciplineRepository;
  * {@link TrainingPlanService#createFromTheCatalogue}): un piano di Hyrox e CrossFit ne scrive anche trenta, e il loro limite
  * è il catalogo - una per allenamento e livello. Chi è al tetto con le sue schede ha lo stesso il suo piano con le sue
  * sedute eseguibili (Luca, 25/11: <i>«il piano si deve scrivere lo stesso, ma usando eventualmente le schede che ha già
- * l'utente»</i>): quelle che ha già dal catalogo si riusano, le altre si scrivono. Se una non si scrive lo stesso - un
+ * l'utente»</i>): quelle che ha già dal catalogo si riusano, le altre si scrivono. La scelta guarda dove si allena
+ * l'atleta (V253, {@link CatalogSessions.Where}). Se una non si scrive lo stesso - un
  * rifiuto del salvataggio - la seduta resta la riga generica di prima.
  */
 @Service
@@ -95,18 +96,20 @@ public class CatalogCards {
      * Gli allenamenti delle giornate di un blocco verso una gara di Hyrox, per giorno, senza scrivere niente: la pagina
      * del programma li nomina con la stessa scelta del calendario ({@link Writing#sessionFor}). Vuoto per ogni altra gara.
      */
-    public Map<java.time.LocalDate, CatalogWorkout> ofTheBlock(app.myono.model.RaceGoal goal,
+    public Map<java.time.LocalDate, CatalogWorkout> ofTheBlock(UUID userId, app.myono.model.RaceGoal goal,
             List<app.myono.dto.WeekProgramme> weeks) {
         Map<java.time.LocalDate, CatalogWorkout> named = new HashMap<>();
         if (goal != app.myono.model.RaceGoal.HYROX || weeks == null) {
             return named;
         }
+        CatalogSessions.Where where = CatalogSessions.Where.at(userId == null ? null
+                : accounts.findById(userId).map(UserAccount::getTrainingPlace).orElse(null), workouts);
         Map<PlanWriter.Workout, String> last = new HashMap<>();
         for (app.myono.dto.WeekProgramme week : weeks) {
             for (app.myono.dto.PlannedDay day : week.days()) {
                 PlanWriter.Workout asked = CatalogSessions.ofTheBlock(day.kind());
                 CatalogSessions.pick(workouts.all(), SportType.HYROX, asked, week.week().number(), weeks.size(),
-                        last.get(asked), easy(week.week())).ifPresent(chosen -> {
+                        last.get(asked), easy(week.week()), where).ifPresent(chosen -> {
                             named.put(day.day(), chosen);
                             last.put(asked, chosen.id());
                         });
@@ -135,6 +138,8 @@ public class CatalogCards {
         private final Locale locale;
         private List<AthleteDiscipline> mine;
         private Sex sex;
+        /** Dove si allena l'atleta (V253), per la scelta: letto con il resto, la prima volta che serve. */
+        private CatalogSessions.Where where = CatalogSessions.Where.EVERYTHING;
         private Map<String, UUID> written;
         /** Se una scheda non si è potuta scrivere: non si riprova per ogni seduta dello stesso piano. */
         private boolean full;
@@ -158,13 +163,16 @@ public class CatalogCards {
             if (sport == null || workout == null) {
                 return Optional.empty();
             }
-            String turn = sport.name() + ' ' + workout.name();
-            Optional<CatalogWorkout> picked = CatalogSessions.pick(workouts.all(), sport, workout, week, total,
-                    last.get(turn), easyWeek);
-            if (picked.isEmpty()) {
+            if (CatalogSessions.stimuliOf(sport, workout).isEmpty()) {
                 return Optional.empty();
             }
             read();
+            String turn = sport.name() + ' ' + workout.name();
+            Optional<CatalogWorkout> picked = CatalogSessions.pick(workouts.all(), sport, workout, week, total,
+                    last.get(turn), easyWeek, where);
+            if (picked.isEmpty()) {
+                return Optional.empty();
+            }
             SkillLevel level = ScheduleTemplates.levelOf(mine, sport);
             CatalogWorkout chosen = picked.get();
             Optional<UUID> card = cardOf(sport, chosen, level);
@@ -177,7 +185,9 @@ public class CatalogCards {
                 return;
             }
             mine = disciplines.findFor(userId);
-            sex = accounts.findById(userId).map(UserAccount::getSex).orElse(null);
+            Optional<UserAccount> account = accounts.findById(userId);
+            sex = account.map(UserAccount::getSex).orElse(null);
+            where = CatalogSessions.Where.at(account.map(UserAccount::getTrainingPlace).orElse(null), workouts);
             written = new HashMap<>();
             for (TrainingPlan card : plans.findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(userId)) {
                 written.putIfAbsent(card.getFromWorkout(), card.getId());

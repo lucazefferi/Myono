@@ -200,7 +200,7 @@ public class ProgrammeController {
         // La corsa sotto fatica e il circuito di un blocco di Hyrox sono allenamenti del catalogo (25/11): la pagina dice
         // il nome che l'atleta trova sul calendario, al posto dei numeri dello scheletro.
         java.util.Map<java.time.LocalDate, String> catalogueDays = new java.util.HashMap<>();
-        catalogue.ofTheBlock(open.get().goal(), weeks).forEach((day, workout) -> catalogueDays.put(day,
+        catalogue.ofTheBlock(user.id(), open.get().goal(), weeks).forEach((day, workout) -> catalogueDays.put(day,
                 "en".equals(locale.getLanguage()) ? workout.nameEn() : workout.nameIt()));
         model.addAttribute("catalogueDays", catalogueDays);
         model.addAttribute("weeks", weeks);

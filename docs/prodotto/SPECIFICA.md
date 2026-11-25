@@ -2736,6 +2736,8 @@ informativo senza vendor lock-in.
 > (2)): il campo «Esercizio» c'è anche nelle schede di Hyrox; un esercizio che è una stazione diventa la stazione, e una
 > stazione con un altro esercizio si rifiuta. Il catalogo ha sei allenamenti di Hyrox al posto delle stazioni che mancano,
 > per chi non si allena in una palestra completa. *Fino alla v4.608 un blocco di Hyrox nominava solo le otto stazioni.*
+> Lo stesso giorno **il profilo chiede «Dove ti alleni»** (V253, `users.training_place`, `/profile?luogo`): palestra,
+> palestra piccola, casa con i manubri, corpo libero, o non detto; il piano sceglie gli allenamenti che lì si fanno.
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

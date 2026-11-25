@@ -32,7 +32,7 @@ public class ProfileForm {
      */
     public static final java.util.List<String> FIELDS = java.util.List.of(
             "displayName", "birthDate", "weightKg", "heightCm", "maxHr", "sex", "lifestyle",
-            "athleteType", "waistCm", "neckCm", "hipCm", "preferredLanguage");
+            "athleteType", "waistCm", "neckCm", "hipCm", "preferredLanguage", "trainingPlace");
 
     @NotBlank(message = "{validation.displayName.required}")
     @Size(max = TextLimits.DISPLAY_NAME, message = "{validation.displayName.tooLong}")
@@ -81,6 +81,9 @@ public class ProfileForm {
      * "non l'ha detto" e' una risposta che sa gestire — inventargli un'etichetta no.
      */
     private String athleteType;
+
+    /** Dove si allena (V253): l'id di un {@code GymPlace}, o vuoto per «non l'ho detto». */
+    private String trainingPlace;
 
     /**
      * The three circumferences the Navy body-fat estimate needs. All optional, and bounded like the
@@ -193,6 +196,14 @@ public class ProfileForm {
 
     public void setAthleteType(String athleteType) {
         this.athleteType = athleteType;
+    }
+
+    public String getTrainingPlace() {
+        return trainingPlace;
+    }
+
+    public void setTrainingPlace(String trainingPlace) {
+        this.trainingPlace = trainingPlace;
     }
 
     public BigDecimal getWaistCm() {

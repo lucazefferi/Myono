@@ -51465,16 +51465,24 @@ allena a casa riceveva «Corsa e slitte».
   «di gara» resta delle stazioni. **Sei allenamenti al posto delle stazioni che mancano** (`standIn`): la corsa sotto
   fatica con gli affondi con i manubri, con il trasporto e il goblet squat, a corpo libero; le ripetute di devil press,
   un AMRAP con i manubri, la soglia a corpo libero. Il catalogo controlla che non chiedano la palestra completa.
+- **«Dove ti alleni» nel profilo** (V253, `users.training_place`), nella sezione «Come ti alleni» accanto a «Che atleta
+  sei»: i quattro luoghi della creazione delle schede di palestra - palestra, palestra piccola, casa con i manubri, corpo
+  libero - con la riga che dice che cosa c'è, e «Non l'ho detto» per primo. Un valore fuori dall'elenco è «non l'ha
+  detto», mai la palestra completa.
 - **La scelta guarda il luogo** (`CatalogSessions.Where`): fuori dalla palestra completa restano gli allenamenti che vi si
-  fanno, ed entrano quelli al posto delle stazioni; chi ha la palestra completa, o non l'ha detto, non li riceve mai.
+  fanno, ed entrano quelli al posto delle stazioni; chi ha la palestra completa, o non l'ha detto, non li riceve mai. Lo
+  leggono il piano, il blocco verso una gara di Hyrox e la pagina del suo programma.
 
-**Cosa non si fa, di proposito.** Le simulazioni di gara non hanno una versione senza slitta: senza la slitta non sono la
+**Cosa non si fa, di proposito.** Cambiare il luogo nel profilo non riscrive il piano in corso: vale dalla prossima
+scrittura («Modifica il piano», un piano nuovo, la riscrittura di una settimana). La creazione delle schede di palestra
+continua a chiedere il luogo per quella scheda, e non lo prende ancora dal profilo. Le simulazioni di gara non hanno una versione senza slitta: senza la slitta non sono la
 gara. Chi si allena a casa non le riceve, e la seconda metà del piano gira sugli altri allenamenti di ritmo gara.
 
 **Provato.** `ABlockNamesACatalogueExerciseTest` (l'Hyrox con un esercizio, la stazione scritta per nome, i due insieme
 rifiutati), `TheWorkoutCatalogTest` (le regole degli allenamenti «al posto di», il luogo di ognuno),
 `CatalogSessionsTest` (ogni luogo ha i suoi allenamenti in ogni settimana, e la palestra completa mai quelli «al posto
-di»), `AScheduleOfEverySportTest` e `ABlockWorkoutIsTrackedLikeTheGymTest` (la pagina e il tracker): ognuna vista rossa
+di»), `CatalogCardsTest` (il luogo del profilo decide), `WhereTheAthleteTrainsTest` e `ThePlaceIsReadFromTheSheetTest` (la
+riga, il foglio, il vincolo, il valore sconosciuto), `EveryProfileSheetWritesOnlyItsFieldsIT` su PostgreSQL, `AScheduleOfEverySportTest` e `ABlockWorkoutIsTrackedLikeTheGymTest` (la pagina e il tracker): ognuna vista rossa
 togliendo la regola.
 
 ## 2026-11-25 (1) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri

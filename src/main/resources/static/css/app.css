@@ -17327,6 +17327,9 @@ input.meal-past-date { margin: 8px 0 0; }
 .programme-kinds.profile-picks > .programme-pill { justify-content: flex-start; padding-left: 16px; }
 .programme-kinds.profile-sex > .programme-pill { flex: 1 1 0; }
 .profile-sheet-note { margin: 8px 0 16px; font-size: 13px; line-height: 1.45; }
+/* Che cosa c'e' in ogni luogo di «Dove ti alleni» (25/11): una riga per luogo, senza pallini. */
+.profile-place-notes { padding: 0; list-style: none; }
+.profile-place-notes li + li { margin-top: 4px; }
 
 /* /connections (mock 25): quello che il telefono ha letto - due caselle della casa (`.tiles`), sotto le sue
    righe - poi la via a mano e la riga rossa, ognuna nella sua carta, e la riga su di chi sono i dati, con il
