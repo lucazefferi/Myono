@@ -581,6 +581,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
 - 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-25 (9) — «Me lo scrive Myono» per Hyrox e CrossFit: sceglie dal catalogo degli allenamenti, per il livello e il luogo
 - 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
 - 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
 - 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
@@ -51453,6 +51454,32 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-25 (9) — «Me lo scrive Myono» per Hyrox e CrossFit: sceglie dal catalogo degli allenamenti, per il livello e il luogo
+
+Luca, 25/11, con le catture di «Nuovo WOD» e «Nuovo circuito»: *«Abbiamo messo apposta nuovi esercizi per creare WOD e Hyrox e
+CrossFit, perché è ancora così?»*, e sulla proposta *«Sì, fallo»*. La carta «Me lo scrive Myono» del passo «Come» era spenta e
+«A breve» dal 09/10 (DA-FARE L6), in attesa delle regole di Davide per livello e sport; per Hyrox e CrossFit quelle regole sono
+il catalogo degli allenamenti (§108), approvato da Davide, che però usavano solo i piani.
+
+- **La carta si sceglie per Hyrox e CrossFit** e chiede «Che allenamento vuoi?»: una scelta per stimolo del catalogo
+  (`ScheduleTemplates.Pick`) - ritmo gara, soglia, forza resistente, motore aerobico, e per l'Hyrox la simulazione a parte;
+  il CrossFit dice «For time» e «Intenso». Si vedono solo le scelte che hanno almeno un allenamento dove l'atleta si allena.
+- **Java sceglie, il modello non entra**: l'allenamento di quello stimolo fra quelli che si fanno nel luogo del profilo, con la
+  regola del piano (`CatalogSessions.Where`), scritto come la scheda dell'atleta - la versione del suo livello, i suoi passi, i
+  chili del suo sesso (`ScheduleTemplates.written`, la stessa delle sedute dei piani). Niente costa e niente si conta.
+- **Si controlla prima di crearlo**: la pagina si apre sul passo «Scheda» già riempito, con il nome, il perché dell'allenamento e
+  «Un altro», che fa girare tutti quelli della stessa scelta nell'ordine del catalogo. La scheda nasce con «Crea», come ogni altra.
+
+**Cosa non si fa, di proposito.** La corsa, il nuoto e gli altri sport a blocchi restano «A breve»: il catalogo non ha i loro
+allenamenti, e le regole di Davide per scriverli mancano ancora (L6). Nemmeno l'OCR, finché il lotto 3 non porta i suoi. I 78
+esercizi di RepDB non entrano negli allenamenti finché Davide non ne decide le discipline (§105). «Un altro» non tiene conto
+delle schede che l'atleta ha già.
+
+**Provato.** `AWorkoutPickedFromTheCatalogueTest` (le scelte per sport, la simulazione solo per l'Hyrox, «Un altro» che le gira
+tutte e ricomincia, a casa con i manubri solo quello che lì si fa), `AScheduleOfEverySportTest.myonoWritesAHyroxCircuit` (la
+carta, le scelte, il passo «Scheda» riempito con «Un altro», una parola sconosciuta che non sceglie niente). Viste rosse togliendo
+la scelta dal controller, il giro di «Un altro» e il filtro del luogo. Catture in Bento e Galassia a 360 e 390.
 
 ## 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
 

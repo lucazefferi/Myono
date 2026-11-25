@@ -156,6 +156,15 @@ public final class GymPages {
             return newPlan(sport, null, into);
         }
 
+        /** {@code /plans/new?sport=&scrive=&dopo=}: «Me lo scrive Myono» di Hyrox e CrossFit (25/11). */
+        public String newPlanPicked(String sport, String scrive, String dopo, Map<String, Object> into) {
+            ExtendedModelMap model = new ExtendedModelMap();
+            model.addAllAttributes(into);
+            String view = controller.newPlan(null, sport, null, scrive, dopo, model);
+            into.putAll(model);
+            return view;
+        }
+
         /** {@code /plans/new?sport=&modello=}: il passo «Scheda» di uno sport a blocchi riempito da un modello di Myono. */
         public String newPlan(String sport, String modello, Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();
