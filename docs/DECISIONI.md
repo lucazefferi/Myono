@@ -1023,6 +1023,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
+- 2026-11-25 (2) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 
 ### Sicurezza, dati e produzione
 
@@ -53044,3 +53045,68 @@ tacere la voce prima di riaprire il microfono, e il punto di «5.20» non spezza
 
 Prove: `ASpokenTurnDecidesNothingTest`, `AVoiceTurnIsOneChatQuestionTest`, `TheVoiceChatIsATrialTest`,
 `ASpokenAnswerIsPlainAndShortTest`, `TheVoiceChatIsInTheChatBoxTest`, e le uscite in `EveryWayOutLetsGoOfTheMicTest`.
+
+## 2026-11-25 (2) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+
+Luca, il giorno del rilascio della chat vocale (sopra), da Android: *«pk su app mobile non vedo il bottone vocale chat?»*,
+poi, visto che dal browser dello stesso telefono c'era: *«implementa la chat vocale anche su app android»*.
+
+**Prima.** Il bottone nell'app Android era nascosto di proposito: l'app è una WebView che mostra il sito, e la WebView di
+Android non ha il riconoscimento della voce che il browser ha, né l'app dichiarava il permesso del microfono. Per lo stesso
+motivo lì non funzionava nemmeno la dettatura.
+
+**Ora.** Il pezzo nativo dell'app (`MyonoHealthPlugin`, con la classe nuova `Voice`) ascolta una frase e ne legge una ad alta
+voce con il riconoscitore e la voce **del sistema** (`SpeechRecognizer`, `TextToSpeech`), e chiede lui il permesso del
+microfono, la prima volta che si tocca il microfono. Cinque metodi per la pagina fidata e per nessun'altra: `voiceStart`,
+`voicePoll`, `voiceStop`, `speak`, `speakStop`. Nel sito un file nuovo, `voce.js`, mette davanti a quei metodi le stesse due
+cose che il browser dà alla pagina - un riconoscimento con i suoi eventi, una sintesi con `speak` e `cancel` - e il modulo
+del microfono di `app.js` prende quelle dove ci sono (`myonoVoceNativa`). **La chat vocale non ha una seconda copia**: le sue
+regole (il microfono chiuso mentre il coach parla, il silenzio, i turni, «Tocca per parlare») sono le stesse righe, qualunque
+telefono le esegua. Il server non sa niente di tutto questo: gli arriva il testo, come dal browser.
+
+**Scelte, e perché.**
+
+- **La pagina chiede, il telefono non avvisa.** Quello che il telefono ha capito la pagina lo chiede ogni 150 ms
+  (`voicePoll`), come fa con i punti della corsa (`runFixes`). Gli avvisi dal nativo alla pagina passano da un pezzo di
+  Capacitor che una pagina servita dal sito non carica.
+- **Il permesso con un lanciatore nostro**, non con i permessi dichiarati sul plugin: quelli aprono alla pagina due metodi di
+  Capacitor (`checkPermissions`, `requestPermissions`) che non controllano da quale pagina arriva la richiesta.
+- **Un'app installata prima non cambia.** Il ponte c'è solo se il pezzo nativo ha tutti e cinque i metodi: in un'app di
+  prima `myonoVoceNativa` è nullo, e il bottone resta nascosto com'era.
+- **Alla pagina e a Myono arriva solo testo**: nessuna registrazione, nessun file, nessuna rete da `Voice`. L'audio va al
+  riconoscitore del sistema, come quando si detta sulla tastiera, **e quello può elaborarlo sui server di chi lo fa** (Google,
+  di solito): non resta per forza nel telefono, ed è così che l'informativa lo deve dire. La pagina il microfono non lo ha
+  mai: l'app non dichiara `MODIFY_AUDIO_SETTINGS`, che è quello che servirebbe alla WebView per darglielo. La lingua da un
+  elenco chiuso, e al più 1.200 caratteri letti per volta.
+- **Tutto tace quando l'app va dietro, la pagina cambia o l'app si chiude**, come nel browser quando la pagina si nasconde.
+- **Android ascolta una frase per volta**: finito di parlare il riconoscitore si chiude. La chat vocale manda la domanda; la
+  dettatura riparte da sola, come già fa su Safari.
+
+**Viene con lei: la dettatura della chat nell'app Android.** Il microfono della barra, che lì era solo un collegamento alla
+chat, ora detta, perché il modulo è uno. La casella del pasto no: resta com'era, e si decide a parte.
+
+**Non fatto, e cosa resta aperto.**
+
+- **Serve una build Android nuova** (workflow `mobile`, da `main`): è codice del contenitore, non arriva con il rilascio del
+  sito. Fino ad allora nell'app Android non cambia niente.
+- **Mai provata su un telefono.** Il Kotlin lo compila e lo controlla la CI («Mobile validation», a ogni pull request che
+  tocca `mobile/`); il ponte gira nelle prove con un pezzo nativo finto. Da provare su Android vero: il permesso alla prima
+  volta, il segnale acustico che molti telefoni fanno a ogni apertura del riconoscitore (a ogni turno), l'eco fra la voce e
+  il microfono, la voce italiana installata o no, un telefono senza i servizi di Google.
+- **L'informativa** non dice ancora che l'app Android chiede il microfono: va scritto con il paragrafo della chat vocale,
+  prima di aprirla agli atleti; e sulla scheda dell'app sugli store, quando ci sarà.
+- **iPhone non cambia**: lì ascolta e legge la WebView, e il pezzo nativo non ha questi metodi.
+
+- **Un telefono senza riconoscitore, o senza l'italiano**, mostra lo stesso il bottone: toccandolo dice che non funziona in
+  questo momento. Senza una voce italiana installata la risposta non si legge ad alta voce (resta scritta in chat): la voce
+  di un'altra lingua su quelle parole non si capirebbe.
+
+**La revisione indipendente del codice**, prima del commit, ha trovato due difetti, corretti: chiudendo la chat vocale mentre
+Android chiedeva il permesso del microfono, al «Consenti» il telefono cominciava ad ascoltare una frase per una pagina che
+aveva già smesso; e nell'app Android la chiusura del microfono arriva dentro alla chiamata che lo chiude, non al giro dopo
+come nel browser, così un rumore scartato faceva chiedere un tocco e rimetteva da capo il conto del silenzio (in una stanza
+rumorosa la chat vocale non si chiudeva più da sola). E una frase falsa in questi stessi documenti: «solo testo esce dal
+telefono» (sopra, com'è ora).
+
+Prove: `mobile/tests/voce.test.mjs` (il ponte, che gira con un pezzo nativo finto, e il pezzo nativo letto dal sorgente),
+`TheAndroidAppTalksThroughThePhoneTest`.

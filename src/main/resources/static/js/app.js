@@ -1975,7 +1975,11 @@ window.myonoDito = (function () {
     return;
   }
 
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Nell'app Android ascolta e legge il telefono, con il suo pezzo nativo (voce.js, 25/11): la WebView non ha il
+  // riconoscimento del browser. Dove quel pezzo c'e' si usa lui, per la dettatura e per la chat vocale; altrove il browser.
+  const nativa = window.myonoVoceNativa || null;
+  const SpeechRecognition = (nativa && nativa.Riconoscimento) || window.SpeechRecognition
+    || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
     return; // same, on a browser that cannot transcribe
   }
@@ -2022,8 +2026,8 @@ window.myonoDito = (function () {
   let vocale = null;     // la chat vocale in corso (25/11, in fondo al modulo), o null: allora e' la dettatura di sempre
   // La voce del telefono e i numeri della chat vocale: qui in cima e non accanto alle sue funzioni, perche' la pagina
   // che arriva (myonoPagina.quando, sotto) le chiama subito, prima che il modulo sia arrivato in fondo.
-  const sintesi = window.speechSynthesis;
-  const Frase = window.SpeechSynthesisUtterance;
+  const sintesi = nativa ? nativa.sintesi : window.speechSynthesis;
+  const Frase = nativa ? nativa.Frase : window.SpeechSynthesisUtterance;
   const VOCALE_PAUSA_MS = 1200;     // zitti dopo una frase finita: la domanda parte
   const VOCALE_ATTESA_MS = 2500;    // lo stesso, quando il telefono non dice mai che la frase e' finita
   const VOCALE_RIAPRE_MS = 400;     // dopo l'ultima parola del coach, prima di riaprire il microfono
@@ -2490,11 +2494,11 @@ window.myonoDito = (function () {
 
   /** Se questo telefono sa fare una chat vocale: ascoltare c'e' gia' (siamo qui), serve anche leggere ad alta voce. */
   function saParlare() {
-    // Nell'app Android la WebView non ha ne' il riconoscimento ne' la sintesi che servono: li' il bottone resta nascosto
-    // anche se un giorno una delle due comparisse a meta'.
+    // Nell'app Android la WebView non ha il riconoscimento che serve: li' la chat vocale c'e' solo con il pezzo nativo
+    // (voce.js), cioe' in un'app costruita dal 25/11 in poi. In un'app di prima il bottone resta nascosto, com'era.
     const capacitor = window.Capacitor;
     const android = capacitor && typeof capacitor.getPlatform === 'function' && capacitor.getPlatform() === 'android';
-    return !!sintesi && typeof Frase === 'function' && !android;
+    return !!sintesi && typeof Frase === 'function' && (!android || !!nativa);
   }
 
   /** Scopre il bottone della chat vocale, dove c'e' e dove il telefono la sa fare. */
@@ -2654,9 +2658,11 @@ window.myonoDito = (function () {
     const parole = soloParole(testo);
     const eco = parole.length >= VOCALE_LETTERE_MIN && vocale.letta.indexOf(parole) !== -1;
     if (parole.length < VOCALE_LETTERE_MIN || parole.split(' ').length < 2 || eco) {
-      // Si butta e si continua ad ascoltare: il silenzio lungo, se nessuno parla davvero, la chiude.
-      smetti();
+      // Si butta e si continua ad ascoltare: il silenzio lungo, se nessuno parla davvero, la chiude. La riapertura si
+      // prenota PRIMA di chiudere il microfono: nell'app Android la chiusura arriva dentro a smetti, e trovando lo stato
+      // «in ascolto» senza una riapertura prenotata chiedeva un tocco e rimetteva da capo il conto del silenzio.
       vocale.riapre = window.setTimeout(() => riascoltaVocale(true), VOCALE_RIAPRE_MS);
+      smetti();
       return;
     }
     const dove = campo();
@@ -2664,9 +2670,9 @@ window.myonoDito = (function () {
       chiudiVocale('endedFailed');
       return;
     }
-    smetti(); // abort: quello che arriverebbe dopo e' gia' la domanda dopo, o la voce del coach
-    window.clearTimeout(vocale.zitta);
+    // Lo stato prima, il microfono dopo: chiuso per mandare, non e' un microfono che il telefono ha lasciato da solo.
     statoVocale('thinking');
+    smetti(); // abort: quello che arriverebbe dopo e' gia' la domanda dopo, o la voce del coach
     vocale.inVolo = false;
     dove.value = testo;
     if (typeof dove.form.requestSubmit === 'function') {

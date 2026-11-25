@@ -1,7 +1,9 @@
 package app.myono.health
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
@@ -9,6 +11,8 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.WindowManager
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.aggregate.AggregateMetric
@@ -83,7 +87,23 @@ class MyonoHealthPlugin : Plugin() {
     private var deadline: Job? = null
     private var readJob: Job? = null
 
+    /** La voce del telefono per la chat vocale e la dettatura (25/11): nasce alla prima richiesta, non con l'app. */
+    private var voice: Voice? = null
+    private lateinit var microphone: ActivityResultLauncher<String>
+    /** La richiesta di ascolto che aspetta la risposta dell'atleta al permesso del microfono: una per volta. */
+    private var listening: PluginCall? = null
+
     override fun load() {
+        // Il permesso del microfono lo chiede Android, la prima volta che la pagina vuole ascoltare. Con un lanciatore
+        // nostro e non con i permessi dichiarati sul plugin: quelli aprono alla pagina due metodi di Capacitor
+        // (checkPermissions, requestPermissions) che non controllano da quale pagina arriva la richiesta.
+        microphone = bridge.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val call = listening
+            listening = null
+            if (call != null) {
+                if (granted && trustedPage()) listen(call) else call.reject("Microphone not allowed", "PERMISSION")
+            }
+        }
         launcher = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
             scope.launch {
                 val call = pending ?: return@launch
@@ -110,6 +130,8 @@ class MyonoHealthPlugin : Plugin() {
         cancel("NAVIGATED")
         // Lo schermo acceso e' della pagina della corsa: lasciandola, si spegne come sempre.
         screenOn(false)
+        // E la voce e' della pagina che l'ha chiesta: cambiata pagina, niente resta ad ascoltare o a parlare.
+        voice?.quiet()
         if (url.scheme == "https" && url.host == "localhost" && url.port == -1 && url.path == "/offline.html") return false
         if (trusted(url)) return false
         if (url.scheme == "https" && trustedPage()) {
@@ -223,6 +245,95 @@ class MyonoHealthPlugin : Plugin() {
                 }
                 vibrator.vibrate(effect)
             } catch (_: Exception) { /* un telefono che non vibra non e' un errore */ }
+            call.resolve()
+        }
+    }
+
+    private fun voiceOfThePhone(): Voice = voice ?: Voice(context).also { voice = it }
+
+    /**
+     * Ascolta una frase, per la chat vocale e la dettatura (25/11, Luca da Android: «implementa la chat vocale anche su
+     * app android»). La WebView non ha il riconoscimento della voce del browser: lo fa il sistema ([Voice]), e alla pagina
+     * torna solo il testo, che lei chiede con [voicePoll]. Solo la pagina fidata. Il permesso del microfono lo chiede
+     * Android la prima volta, qui: negato, la pagina lo dice con la frase della dettatura. La lingua da un elenco chiuso.
+     */
+    @PluginMethod
+    fun voiceStart(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            if (allowed) { listen(call); return@runOnUiThread }
+            if (listening != null) { call.reject("Already asking", "BUSY"); return@runOnUiThread }
+            listening = call
+            try {
+                microphone.launch(Manifest.permission.RECORD_AUDIO)
+            } catch (_: Exception) {
+                listening = null
+                call.reject("Microphone not allowed", "PERMISSION")
+            }
+        }
+    }
+
+    private fun listen(call: PluginCall) {
+        try {
+            if (voiceOfThePhone().listen(Voice.language(call.getString("lang")))) {
+                call.resolve(JSObject().put("listening", true))
+            } else {
+                call.reject("Recognition unavailable", "UNAVAILABLE")
+            }
+        } catch (_: Exception) {
+            call.reject("Recognition unavailable", "UNAVAILABLE")
+        }
+    }
+
+    /** Cosa ha capito finora il telefono, e se ha finito: state, partial, final, error ([Voice]). */
+    @PluginMethod
+    fun voicePoll(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val now = voiceOfThePhone()
+            call.resolve(JSObject().put("state", now.state).put("partial", now.partial).put("final", now.heard)
+                .put("error", now.error))
+        }
+    }
+
+    /** Smette di ascoltare: con abort butta quello che arriverebbe, senza tiene le ultime parole. */
+    @PluginMethod
+    fun voiceStop(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            // Una richiesta di ascolto ancora ferma sul permesso del microfono si chiude qui: senza, al «Consenti» il
+            // telefono cominciava ad ascoltare per una pagina che aveva gia' smesso.
+            listening?.reject("Stopped", "ABORTED")
+            listening = null
+            if (call.getBoolean("abort") == true) voice?.cancel() else voice?.stop()
+            call.resolve()
+        }
+    }
+
+    /**
+     * Legge una frase ad alta voce con la voce del sistema, e risponde quando ha finito: done vero se l'ha detta tutta.
+     * Solo la pagina fidata, la lingua dall'elenco chiuso, e al piu' [Voice.MOST_SPOKEN] caratteri.
+     */
+    @PluginMethod
+    fun speak(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val text = (call.getString("text") ?: "").take(Voice.MOST_SPOKEN)
+            if (text.isBlank()) { call.resolve(JSObject().put("done", true)); return@runOnUiThread }
+            voiceOfThePhone().speak(text, Voice.language(call.getString("lang"))) { whole ->
+                call.resolve(JSObject().put("done", whole))
+            }
+        }
+    }
+
+    /** Tace subito. */
+    @PluginMethod
+    fun speakStop(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            voice?.stopSpeaking()
             call.resolve()
         }
     }
@@ -863,5 +974,8 @@ class MyonoHealthPlugin : Plugin() {
         call?.reject("Health read stopped", code)
     }
 
-    override fun handleOnDestroy() { cancel("CLOSED"); scope.cancel() }
+    /** L'app va dietro: il microfono si libera e la voce tace, come nel browser quando la pagina si nasconde. */
+    override fun handleOnPause() { voice?.quiet() }
+
+    override fun handleOnDestroy() { cancel("CLOSED"); scope.cancel(); voice?.shutdown(); voice = null }
 }

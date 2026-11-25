@@ -407,6 +407,15 @@ continuerebbe a leggere sulla Home; **quello che si legge e cosa si fa dopo lo d
 barra dice «Tocca per parlare»: non si insiste con un altro `start`. E in un'espressione regolare di `app.js` niente
 asterisco davanti alla barra: `ScriptSource` toglie i commenti, e lo leggerebbe come la fine di uno.
 
+**Chi ascolta o legge ad alta voce non chiede al browser: prende quello che il modulo del microfono ha in mano** (25/11,
+DECISIONI 2026-11-25 (2)). Nell'app Android la WebView non ha il riconoscimento della voce, e lo fa il pezzo nativo:
+`voce.js`, caricato **prima** di `app.js`, lo veste con le stesse due cose del browser (`myonoVoceNativa`: `Riconoscimento`,
+`sintesi`, `Frase`), e il modulo del microfono sceglie una volta, in cima (`nativa`). Un `window.SpeechRecognition` o un
+`window.speechSynthesis` scritti altrove nel modulo funzionano nel browser e nell'app Android no, senza un errore. Il ponte
+c'è solo dove il pezzo nativo ha tutti i suoi metodi: un'app installata prima resta com'era. Si prova in
+`mobile/tests/voce.test.mjs`, con un pezzo nativo finto: è l'unico script della pagina, con `run.js` e `indietro.js`, che
+gira davvero in una prova.
+
 **Un 429 o un 503 a una richiesta htmx lo dice un modulo solo di `app.js`** («I rifiuti che si vedono», 15/11): il tracker
 e ogni `form[data-autosave]` riprovano da soli tre volte e poi «Riprova», il riquadro del coach (`.box-comment`) dice
 «occupato», un modulo mandato tiene il testo e mette la frase nel suo posto dei rifiuti o subito dopo di sé. Un modulo nuovo
