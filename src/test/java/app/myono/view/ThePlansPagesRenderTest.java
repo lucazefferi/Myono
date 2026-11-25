@@ -136,9 +136,7 @@ class ThePlansPagesRenderTest {
     @DisplayName("il modulo «Nuovo piano»: lo scopo in un menu, la gara, il nome del piano, la durata, le domande del programma")
     void theNewPlanFormRenders() {
         String html = render("training/plan-new", model -> {
-            model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
-                    "settimane", "8", null, null, null, null, null, null, (short) 5, null, null,
-                    null, null));
+            model.setVariable("draft", PlanBookController.PlanDraft.fresh(EventKind.RACE));
             model.setVariable("purposes", PlanPurpose.values());
             model.setVariable("disciplines", SportType.declarable());
             model.setVariable("goals", RaceGoal.values());
@@ -179,11 +177,12 @@ class ThePlansPagesRenderTest {
                 .contains("indipendente dal nome della gara")
                 .as("lo sport e la settimana valgono per ogni scopo: ogni piano scrive le sue sedute (03/10)")
                 .contains("data-plan-sport-part").contains("plan-week-part")
-                .as("i giorni in cui puoi allenarti, tutti spuntati in partenza (13/11, Luca: «anziché i giorni no, gli direi"
-                        + " scegli i giorni in cui puoi allenarti»), in italiano, e il valore vuoto che arriva sempre")
+                .as("i giorni in cui puoi allenarti (13/11, Luca: «anziché i giorni no, gli direi scegli i giorni in cui puoi"
+                        + " allenarti»), tutti spenti in partenza (25/11, Luca: «sembra che devi selezionare ma in realtà li stai"
+                        + " togliendo, sarebbe meglio averli tutti disattivati»), in italiano, e il valore vuoto che arriva sempre")
                 .contains("Scegli i giorni in cui puoi allenarti").doesNotContain("I giorni in cui non puoi allenarti")
-                .containsPattern("name=\"giorni\" value=\"MONDAY\" checked")
-                .containsPattern("name=\"giorni\" value=\"SUNDAY\" checked")
+                .contains("name=\"giorni\" value=\"MONDAY\">").contains("name=\"giorni\" value=\"SUNDAY\">")
+                .doesNotContainPattern("name=\"giorni\" value=\"[A-Z]+\" checked")
                 .contains("<input type=\"hidden\" name=\"giorni\" value=\"\">").contains(">lun<")
                 .contains("vanno solo nei giorni che scegli qui sopra").doesNotContain("Stile di vita e orari")
                 .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")

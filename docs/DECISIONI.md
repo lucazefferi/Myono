@@ -582,6 +582,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
 - 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
 - 2026-11-25 (9) — «Me lo scrive Myono» per Hyrox e CrossFit: sceglie dal catalogo degli allenamenti, per il livello e il luogo
+- 2026-11-25 (10) — «Nuovo piano»: i giorni partono spenti, e le domande si staccano dalle pastiglie
 - 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
 - 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
 - 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
@@ -51454,6 +51455,25 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-25 (10) — «Nuovo piano»: i giorni partono spenti, e le domande si staccano dalle pastiglie
+
+Luca, 25/11, con la cattura di «Scegli i giorni in cui puoi allenarti»: *«non si capisce bene sembra che devi selezionare ma in
+realtà li stai togliendo, sarebbe meglio averli tutti disattivati, inoltre le etichette di tutti i bottoni sono troppo vicine ai
+bottoni»*, e poi *«basta mettere un po di spazio tra etichetta e bottone»*, *«sul crea piano»*, senza mock.
+
+- **I sette giorni partono spenti.** Dal 13/11 (2026-11-13 (26)) partivano tutti spuntati, e la domanda «in cui puoi» chiedeva di
+  togliere: si leggeva al contrario. Il modulo vuoto (`PlanDraft.fresh`) e quello che arriva dalle carte (`forTheCards`) mettono
+  tutta la settimana fra i riposi (`NO_DAY_CHOSEN`), e la pastiglia si accende toccandola. Un modulo respinto torna com'era
+  scritto, con i giorni scelti. Il server non cambia: senza un giorno spuntato il piano non nasce e lo dice.
+- **Otto punti sotto ogni legenda del modulo** (`.programme-setup legend`): erano zero, e la pastiglia toccava la domanda. Otto è
+  quanto un'etichetta sta dal suo campo; «Che cos'è» del foglio della gara resta a 16 (25/10). Vale anche per le legende dei
+  fogli dello stesso modulo, «Fissa una gara» e «Aggiungi attività» («Disciplina», «Giorno»): le pastiglie toccavano la
+  domanda anche lì. Misurato sulla pagina vera a 360: da 0 a 8 punti fra la legenda e la prima pastiglia. `ThePlanFormLegendsBreatheTest` lo chiede alla cascata,
+  `ThePlansPagesRenderTest.theNewPlanFormRenders` i giorni spenti.
+
+**Non fatto**: l'aiuto sotto le pastiglie («Le sedute del piano vanno solo nei giorni…») resta attaccato a loro come prima: Luca
+ha chiesto lo spazio fra etichetta e bottone, non quello sotto.
 
 ## 2026-11-25 (9) — «Me lo scrive Myono» per Hyrox e CrossFit: sceglie dal catalogo degli allenamenti, per il livello e il luogo
 
