@@ -4765,7 +4765,7 @@ passare. Luca, 23/11: *«Sì, in lista»*.
 **Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
 nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
-## 104. Value proposition e retention: il coach che si ricorda, quello che hai costruito, la richiesta dopo lo sforzo — *in lista (25/11)*
+## 106. Value proposition e retention: il coach che si ricorda, quello che hai costruito, la richiesta dopo lo sforzo — *in lista (25/11)*
 
 **Da dove viene.** Luca, 25/11, su un carosello di @buildercult (*«le app che guadagnano girano tutte su un trucco
 psicologico solo»*): fra i sei trucchi, quelli adatti a Myono sono tre. Il quarto, l'**attaccamento** (*«un coach che
@@ -4897,7 +4897,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
-| **§104** | Value proposition e retention | il coach che dice da quale ricordo viene una modifica, «Te lo ricordavi?», il seguito di gare e obiettivi, una faccia per il coach (4); la serie di settimane, il riepilogo di quello che hai costruito, la schermata della fine della prova (5); la prova dal primo allenamento, la richiesta solo dopo una seduta fatta, l'ingresso prima dell'attivazione (6) | l'ok ai mockup; Davide per la serie di settimane; i pagamenti veri per 5.3 | in lista (25/11) |
+| **§106** | Value proposition e retention | il coach che dice da quale ricordo viene una modifica, «Te lo ricordavi?», il seguito di gare e obiettivi, una faccia per il coach (4); la serie di settimane, il riepilogo di quello che hai costruito, la schermata della fine della prova (5); la prova dal primo allenamento, la richiesta solo dopo una seduta fatta, l'ingresso prima dell'attivazione (6) | l'ok ai mockup; Davide per la serie di settimane; i pagamenti veri per 5.3 | in lista (25/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
