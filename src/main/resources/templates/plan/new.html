@@ -13,8 +13,8 @@
       porta qui con lo sport (/plans/new?sport=): il passo «Che sport è?» di questa pagina, che c'era dal 09/10, non c'e'
       piu' (Luca: «Deve sparire anche questo», «Si centralizza tutto su schede»). «Indietro» torna alla scelta, su quello
       sport. Per la palestra e' la creazione guidata qui sotto, con le sue tre strade; per ogni altro sport «La scrivo io»
-      porta al passo dei blocchi e «Fotografa una scheda» lo riempie da una foto, mentre «Me la scrive Myono» c'e',
-      spenta e «A breve».
+      porta al passo dei blocchi e «Fotografa una scheda» lo riempie da una foto, mentre «Me lo scrive Myono» sceglie
+      dal catalogo degli allenamenti per Hyrox e CrossFit (25/11) ed e' spenta e «A breve» per gli altri.
 
       Per la palestra, poi, due passi: come la vuoi fare, e la scheda (il nome e gli esercizi).
 
@@ -41,8 +41,8 @@
 
     <!--/* UNO SPORT A BLOCCHI: il passo «Come» e il passo «Scheda», nello stesso modulo come per la palestra (Luca, 09/10:
          «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
-         esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me la scrive Myono» e' una carta
-         spenta, senza radio: c'e' per dire che arriva, non si sceglie. Un modello di Myono, una foto letta o un rifiuto
+         esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me lo scrive Myono» si sceglie
+         per Hyrox e CrossFit (25/11, il catalogo degli allenamenti); per gli altri e' una carta spenta, senza radio. Un modello di Myono, una foto letta o un rifiuto
          riaprono la pagina sul passo «Scheda» gia' riempito (data-plan-create-start). */-->
     <section class="card plan-create" th:if="${scheduleSport.usesBlocks()}"
              th:with="noun=${scheduleSport.planNoun()}">
@@ -73,7 +73,19 @@
                             </span>
                         </span>
                     </label>
-                    <div class="plan-create-choice-card is-soon" aria-disabled="true">
+                    <!--/* «Me lo scrive Myono» (25/11): per Hyrox e CrossFit sceglie dal catalogo degli allenamenti (catalogPicks,
+                         una scelta per stimolo), e si sceglie; per gli altri sport resta spenta e «A breve». */-->
+                    <label class="plan-create-choice-card" th:if="${!#lists.isEmpty(catalogPicks)}">
+                        <input type="radio" name="how" value="catalog" data-plan-create-how th:checked="${how == 'catalog'}">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title" th:text="#{${'plan.noun.myono.' + noun}}">Myono writes it</span>
+                            <span class="plan-create-choice-copy" th:text="#{plan.createWizard.how.myono.catalog}">
+                                Picked from its catalogue, for your level and where you train.
+                            </span>
+                        </span>
+                    </label>
+                    <div class="plan-create-choice-card is-soon" aria-disabled="true" th:if="${#lists.isEmpty(catalogPicks)}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-head">
@@ -95,6 +107,20 @@
                             </span>
                         </span>
                     </label>
+                </div>
+                <!--/* Che allenamento vuole chi ha scelto «Me lo scrive Myono»: un collegamento per scelta, che riapre la pagina sul
+                     passo «Scheda» con l'allenamento scelto (TrainingPlanController.fromTheCatalogue). Lo script lo mostra solo
+                     con quella carta scelta; senza script si vede sempre. */-->
+                <div class="plan-create-catalog" data-plan-create-catalog th:if="${!#lists.isEmpty(catalogPicks)}">
+                    <p class="plan-field-label" th:text="#{plan.catalogPick.heading}">Which workout do you want?</p>
+                    <p class="alert alert-notice" role="status" th:if="${catalogNone == true}" data-arrive-here
+                       th:text="#{plan.catalogPick.none}">None for this choice where you train.</p>
+                    <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.catalogPick.heading}">
+                        <a class="programme-pill" th:each="pick : ${catalogPicks}"
+                           th:href="@{/plans/new(sport=${scheduleSport.id()}, scrive=${pick.id()})}"
+                           th:attr="aria-current=${pick == catalogPick} ? 'page' : null"
+                           th:text="#{${'plan.catalogPick.' + scheduleSport.id() + '.' + pick.id()}}">Race pace</a>
+                    </nav>
                 </div>
                 <div class="plan-create-nav plan-create-nav-next">
                     <a class="btn btn-secondary" th:href="@{/allenamento(sport=${scheduleSport.id()})}"
@@ -118,6 +144,16 @@
                     <div class="alert alert-error" role="alert" data-arrive-here
                          th:insert="~{fragments/plan-builder :: refusal}">This block cannot take that.</div>
                 </th:block>
+                <!--/* L'allenamento che Myono ha scelto dal catalogo (25/11): il nome, perché, e «Un altro» della stessa scelta. */-->
+                <div class="plan-create-catalog-picked" th:if="${catalogPicked != null}"
+                     th:with="pickedName=${#locale.language == 'en'} ? ${catalogPicked.nameEn()} : ${catalogPicked.nameIt()},
+                              pickedWhy=${#locale.language == 'en'} ? ${catalogPicked.whyEn()} : ${catalogPicked.whyIt()}">
+                    <p class="alert alert-notice" role="status"
+                       th:text="#{plan.catalogPick.chosen(${pickedName}, ${pickedWhy})}">Myono picked it for your level.</p>
+                    <a class="btn btn-secondary" th:if="${catalogAnother == true}"
+                       th:href="@{/plans/new(sport=${scheduleSport.id()}, scrive=${catalogPick.id()}, dopo=${catalogPicked.id()})}"
+                       th:text="#{plan.catalogPick.another}">Another one</a>
+                </div>
                 <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
                    th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">

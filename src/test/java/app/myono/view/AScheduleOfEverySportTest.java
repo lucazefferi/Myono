@@ -323,6 +323,64 @@ class AScheduleOfEverySportTest {
         assertThat(new GymPages.Server().newBlocks("STRENGTH", null)).isEqualTo("redirect:/plans/new?sport=STRENGTH");
     }
 
+    /**
+     * «Me lo scrive Myono» per Hyrox e CrossFit (25/11, Luca: «Abbiamo messo apposta nuovi esercizi per creare WOD e Hyrox e
+     * CrossFit, perché è ancora così?», poi «Sì, fallo»): la carta si sceglie, chiede che allenamento, e la scelta riapre la
+     * pagina sul passo «Scheda» con l'allenamento del catalogo, il perché e «Un altro».
+     */
+    @Test
+    @DisplayName("«Me lo scrive Myono» dell'Hyrox: la carta si sceglie, le scelte, e l'allenamento scelto nel passo «Scheda»")
+    void myonoWritesAHyroxCircuit() {
+        GymPages.Server server = new GymPages.Server();
+        List<app.myono.service.ScheduleTemplates.Pick> picks = List.of(app.myono.service.ScheduleTemplates.Pick.RACE_PACE,
+                app.myono.service.ScheduleTemplates.Pick.SIMULATION);
+        org.mockito.Mockito.when(server.templates.picksFor(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(SportType.HYROX))).thenReturn(picks);
+
+        Map<String, Object> plain = new HashMap<>();
+        server.newPlan("HYROX", plain);
+        String page = TemplatePages.main("plan/new", plain);
+        String form = TemplatePages.element(page, "class=\"plan-create-wizard\"");
+        assertThat(form).contains("value=\"catalog\"").doesNotContain("A breve").doesNotContain("aria-disabled=\"true\"")
+                .contains("Lo sceglie dal suo catalogo");
+        assertThat(TemplatePages.element(form, "data-plan-create-catalog")).contains("Che allenamento vuoi?")
+                .contains("href=\"/plans/new?sport=HYROX&amp;scrive=race_pace\"").contains(">Ritmo gara<")
+                .contains("href=\"/plans/new?sport=HYROX&amp;scrive=simulation\"").contains(">Simulazione<");
+        assertThat(form).as("si apre sul passo «Come»").doesNotContain("data-plan-create-start");
+
+        app.myono.dto.CatalogWorkout simulation = new app.myono.service.WorkoutCatalog(app.myono.TestJson.mapper(),
+                new app.myono.service.ExerciseCatalog(app.myono.TestJson.mapper())).find("hyrox_full_simulation")
+                .orElseThrow();
+        PlanBlocksForm written = new PlanBlocksForm();
+        written.setName(simulation.nameIt());
+        written.setSport("HYROX");
+        written.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WORK, 1, 1000, null, "5:00/km", null, null));
+        org.mockito.Mockito.when(server.templates.pickFor(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(SportType.HYROX),
+                org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Pick.SIMULATION),
+                org.mockito.ArgumentMatchers.isNull()))
+                .thenReturn(java.util.Optional.of(new app.myono.service.ScheduleTemplates.Picked(simulation, true)));
+        org.mockito.Mockito.when(server.templates.writtenFor(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(SportType.HYROX), org.mockito.ArgumentMatchers.eq(simulation),
+                org.mockito.ArgumentMatchers.any())).thenReturn(written);
+        Map<String, Object> chosen = new HashMap<>();
+        server.newPlanPicked("HYROX", "simulation", null, chosen);
+        String picked = TemplatePages.main("plan/new", chosen);
+        String pickedForm = TemplatePages.element(picked, "class=\"plan-create-wizard\"");
+        assertThat(pickedForm).as("si apre sul passo «Scheda»").contains("data-plan-create-start=\"2\"")
+                .containsPattern("value=\"catalog\"\\s+data-plan-create-how\\s+checked");
+        assertThat(TemplatePages.element(pickedForm, "class=\"plan-create-catalog-picked\""))
+                .contains("Myono ha scelto «" + simulation.nameIt() + "»")
+                .contains("href=\"/plans/new?sport=HYROX&amp;scrive=simulation&amp;dopo=hyrox_full_simulation\"")
+                .contains(">Un altro<");
+        assertThat(TemplatePages.element(pickedForm, "id=\"blocchi\"")).contains("value=\"" + simulation.nameIt() + "\"");
+
+        Map<String, Object> unknown = new HashMap<>();
+        server.newPlanPicked("HYROX", "niente", null, unknown);
+        assertThat(unknown).as("una parola sconosciuta non sceglie niente").doesNotContainKey("catalogPicked");
+        assertThat(TemplatePages.main("plan/new", unknown)).doesNotContain("data-plan-create-start");
+    }
+
     @Test
     @DisplayName("«Nuova scheda» di corsa offre i modelli di Myono, e uno scelto riempie la pagina senza salvare")
     void aTemplateFillsThePage() {

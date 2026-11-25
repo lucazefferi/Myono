@@ -215,6 +215,94 @@ public class ScheduleTemplates {
     }
 
     /**
+     * Che allenamento chiede chi preme «Me lo scrive Myono» in «Nuovo WOD» o «Nuovo circuito» (25/11, Luca: «Abbiamo messo
+     * apposta nuovi esercizi per creare WOD e Hyrox e CrossFit, perché è ancora così?», poi «Sì, fallo»): lo stimolo del
+     * catalogo, e per l'Hyrox la simulazione a parte, che a «ritmo gara» non si chiede per sbaglio. Java sceglie
+     * l'allenamento ({@link #pickFor}), il modello non entra: niente costa e niente si conta.
+     */
+    public enum Pick {
+        RACE_PACE, SIMULATION, THRESHOLD, STRENGTH_ENDURANCE, AEROBIC;
+
+        /** La parola dell'indirizzo e dei messaggi, minuscola: {@code race_pace}. */
+        public String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        /** La scelta dell'indirizzo, o vuoto: una parola sconosciuta, o nessuna, non è una scelta. */
+        public static java.util.Optional<Pick> of(String id) {
+            return Arrays.stream(values()).filter(pick -> pick.id().equals(id)).findFirst();
+        }
+
+        /** Se un allenamento risponde a questa scelta. */
+        boolean takes(CatalogWorkout workout) {
+            boolean simulation = workout.format() == CatalogWorkout.Format.SIMULATION;
+            return switch (this) {
+                case SIMULATION -> simulation;
+                case RACE_PACE -> !simulation && workout.stimulus() == CatalogWorkout.Stimulus.RACE_PACE;
+                case THRESHOLD -> workout.stimulus() == CatalogWorkout.Stimulus.THRESHOLD;
+                case STRENGTH_ENDURANCE -> workout.stimulus() == CatalogWorkout.Stimulus.STRENGTH_ENDURANCE;
+                case AEROBIC -> workout.stimulus() == CatalogWorkout.Stimulus.AEROBIC;
+            };
+        }
+    }
+
+    /**
+     * Un allenamento scelto da Myono, e se ce n'è un altro per la stessa scelta («Un altro»). La scheda la scrive
+     * {@link #writtenFor}: il modulo cambia, e un record non lo tiene.
+     */
+    public record Picked(CatalogWorkout workout, boolean another) {
+    }
+
+    /** L'allenamento scritto come la scheda di questo atleta: il suo livello, i suoi passi, i chili del suo sesso. */
+    public PlanBlocksForm writtenFor(UUID userId, SportType sport, CatalogWorkout workout, java.util.Locale locale) {
+        Sex sex = accounts.findById(userId).map(UserAccount::getSex).orElse(null);
+        return written(disciplines.findFor(userId), sex, sport, workout, locale);
+    }
+
+    /**
+     * Le scelte che questo atleta ha in {@code sport}: quelle con almeno un allenamento che si fa dove si allena. Vuoto per
+     * uno sport senza allenamenti nel catalogo (la corsa, il nuoto, l'OCR fino al lotto 3): lì la carta resta «A breve».
+     */
+    public List<Pick> picksFor(UUID userId, SportType sport) {
+        List<CatalogWorkout> fit = fitting(userId, sport);
+        return Arrays.stream(Pick.values()).filter(pick -> fit.stream().anyMatch(pick::takes)).toList();
+    }
+
+    /**
+     * L'allenamento di questa scelta per questo atleta, fra quelli che si fanno dove si allena ({@link CatalogSessions.Where},
+     * la regola del piano). Il primo, o quello dopo {@code after} nell'ordine del catalogo, e dopo l'ultimo si ricomincia:
+     * «Un altro» li fa girare tutti. Vuoto se la scelta non ne ha.
+     *
+     * @param after l'id dell'allenamento mostrato prima, o null
+     */
+    public java.util.Optional<Picked> pickFor(UUID userId, SportType sport, Pick pick, String after) {
+        List<CatalogWorkout> fit = fitting(userId, sport).stream().filter(pick::takes).toList();
+        if (fit.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        int at = 0;
+        for (int i = 0; i < fit.size(); i++) {
+            if (fit.get(i).id().equals(after)) {
+                at = (i + 1) % fit.size();
+            }
+        }
+        return java.util.Optional.of(new Picked(fit.get(at), fit.size() > 1));
+    }
+
+    /** Gli allenamenti di {@code sport} che l'atleta può fare dove si allena, nell'ordine del catalogo. */
+    private List<CatalogWorkout> fitting(UUID userId, SportType sport) {
+        if (sport == null) {
+            return List.of();
+        }
+        CatalogSessions.Where where = CatalogSessions.Where.at(
+                accounts.findById(userId).map(UserAccount::getTrainingPlace).orElse(null), workouts);
+        return workouts.all().stream()
+                .filter(one -> one.sports().contains(sport))
+                .filter(one -> (!one.standIn() || where.standIns()) && where.fits().test(one))
+                .toList();
+    }
+
+    /**
      * Il livello di un atleta in uno sport del catalogo. Di Hyrox viene dal tempo dichiarato
      * ({@link PlanWriter#hyroxLevel}); di CrossFit è quello detto in «Cosa alleni» (V190), e chi non l'ha detto prende la
      * versione di chi comincia - la scelta prudente, come per l'Hyrox senza un tempo: una scheda con le trazioni a chi non

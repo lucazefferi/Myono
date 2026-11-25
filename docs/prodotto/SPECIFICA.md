@@ -2780,6 +2780,11 @@ informativo senza vendor lock-in.
 > minuti e chilometri, la nota dice quanto farne della scheda, e la pagina del programma ne mostra i numeri accanto al nome.
 > *Fino alla v4.615 la corsa di un Hyrox non contava, i due bottoni non toccavano quelle sedute e la pagina ne diceva il nome
 > solo.*
+> **[v4.617] (2026-11-25)** **«Me lo scrive Myono» per Hyrox e CrossFit** (DECISIONI 2026-11-25 (9)): in «Nuovo circuito» e
+> «Nuovo WOD» la carta si sceglie e chiede «Che allenamento vuoi?» (ritmo gara, simulazione, soglia, forza resistente, motore
+> aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
+> dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
+> «A breve» per ogni sport a blocchi; lo resta per gli altri.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara

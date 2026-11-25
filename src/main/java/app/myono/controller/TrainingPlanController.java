@@ -281,8 +281,8 @@ public class TrainingPlanController {
      * Il secondo passo, «Come vuoi farla?», di uno sport (09/10), e per gli sport a blocchi anche il terzo. La palestra
      * e' la creazione guidata di sempre, con le tre strade; ogni altro sport ha «La scrivo io», che porta al passo
      * «Scheda» con le carte dei blocchi come quelle degli esercizi (Luca: «stessa grafica»), e «Fotografa una scheda»,
-     * che lo riempie da una foto ({@link #importBlocks}). «Me la scrive Myono» c'e', spenta e «A breve»: per gli sport a
-     * blocchi il modello non scrive ancora schede.
+     * che lo riempie da una foto ({@link #importBlocks}). «Me lo scrive Myono» sceglie dal catalogo degli allenamenti
+     * per Hyrox e CrossFit (25/11, {@link #fromTheCatalogue}), ed e' spenta e «A breve» per gli altri sport a blocchi.
      *
      * <p>Un modello di Myono ({@code &modello=}), una foto letta o un rifiuto di {@link #createBlocks} (nel flash)
      * riaprono la pagina sul passo «Scheda» gia' riempito.
@@ -292,6 +292,20 @@ public class TrainingPlanController {
     @GetMapping(value = "/plans/new", params = "sport")
     public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport,
             @RequestParam(name = "modello", required = false) String modello, Model model) {
+        return newPlan(strada, sport, modello, null, null, model);
+    }
+
+    /**
+     * Lo stesso, con la scelta di «Me lo scrive Myono» per Hyrox e CrossFit (25/11): {@code scrive} è che allenamento
+     * l'atleta vuole ({@link app.myono.service.ScheduleTemplates.Pick}), e la pagina si apre sul passo «Scheda» con
+     * l'allenamento che Java ha scelto dal catalogo per il suo livello e il suo luogo, da controllare prima di crearlo;
+     * {@code dopo} è quello mostrato prima, per «Un altro». Niente si salva e il modello non entra.
+     */
+    @GetMapping(value = "/plans/new", params = {"sport", "scrive"})
+    public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport,
+            @RequestParam(name = "modello", required = false) String modello,
+            @RequestParam(name = "scrive", required = false) String scrive,
+            @RequestParam(name = "dopo", required = false) String dopo, Model model) {
         SportType chosen = scheduleSport(sport);
         UUID userId = currentUser.get().id();
         if (chosen.usesBlocks()) {
@@ -299,6 +313,7 @@ public class TrainingPlanController {
             boolean scanAvailable = vision.isAvailable();
             model.addAttribute("scanAvailable", scanAvailable);
             model.addAttribute("how", scanAvailable && "photo".equals(wayOf(strada)) ? "photo" : "own");
+            fromTheCatalogue(userId, chosen, scrive, dopo, model);
             blocksStep(userId, chosen, modello, model);
             return "plan/new";
         }
@@ -325,6 +340,32 @@ public class TrainingPlanController {
         SportType chosen = scheduleSport(sport);
         return "redirect:/plans/new?sport=" + chosen.id()
                 + (chosen.usesBlocks() && modello != null && !modello.isBlank() ? "&modello=" + modello.strip() : "");
+    }
+
+    /**
+     * «Me lo scrive Myono» di uno sport a blocchi (25/11): le scelte che l'atleta ha (vuote per gli sport senza
+     * allenamenti nel catalogo, e la carta resta «A breve»), e con una scelta nell'indirizzo l'allenamento scelto, già
+     * scritto nel passo «Scheda». Una scelta senza allenamenti dove l'atleta si allena lo dice, e resta sul passo «Come».
+     */
+    private void fromTheCatalogue(UUID userId, SportType sport, String scrive, String dopo, Model model) {
+        List<app.myono.service.ScheduleTemplates.Pick> picks = templates.picksFor(userId, sport);
+        model.addAttribute("catalogPicks", picks);
+        java.util.Optional<app.myono.service.ScheduleTemplates.Pick> pick =
+                app.myono.service.ScheduleTemplates.Pick.of(scrive).filter(picks::contains);
+        if (pick.isEmpty()) {
+            return;
+        }
+        model.addAttribute("how", "catalog");
+        model.addAttribute("catalogPick", pick.get());
+        if (model.containsAttribute("blocksTyped")) {
+            return;
+        }
+        templates.pickFor(userId, sport, pick.get(), dopo).ifPresentOrElse(picked -> {
+            model.addAttribute("blocksTyped",
+                    templates.writtenFor(userId, sport, picked.workout(), LocaleContextHolder.getLocale()));
+            model.addAttribute("catalogPicked", picked.workout());
+            model.addAttribute("catalogAnother", picked.another());
+        }, () -> model.addAttribute("catalogNone", true));
     }
 
     /**

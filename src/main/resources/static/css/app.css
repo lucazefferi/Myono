@@ -20104,6 +20104,12 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-create-wizard:has([data-block-pick]:checked) :is(.plan-blocks-duplicate, .plan-blocks-delete-picked) { display: flex; }
 /* «Parti da un modello di Myono» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
 .plan-create-templates-label { margin: 16px 0 8px; }
+/* «Me lo scrive Myono» di Hyrox e CrossFit (25/11): le scelte sotto le carte del passo «Come», e nel passo «Scheda»
+   l'allenamento scelto con «Un altro». */
+.plan-create-catalog { margin-top: 16px; }
+.plan-create-catalog .plan-field-label { margin: 0 0 8px; }
+.plan-create-catalog-picked { display: grid; gap: 8px; justify-items: start; margin: 0 0 16px; }
+.plan-create-catalog-picked .alert { margin: 0; }
 /* «Me la scrive Myono» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei
    campi come la carta del piano «A breve» (.soon-card), il segno e le parole spenti, e il bollino accanto al titolo:
    a destra stringeva la frase su cinque righe e allungava tutte e tre le carte (mock del 09/10). */

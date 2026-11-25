@@ -7642,10 +7642,14 @@ window.myonoDito = (function () {
     if (writerPanel && way !== 'coach') writerPanel.hidden = true;
     // Avanti c'e' per la scheda scritta a mano e per Myono, che ha i suoi passi: non per la foto. Solo Avanti:
     // «Indietro», allo sport, resta (09/10).
-    if (ownNav) ownNav.hidden = way === 'photo';
+    if (ownNav) ownNav.hidden = way === 'photo' || way === 'catalog';
     // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
     if (progress) progress.hidden = way === 'photo';
     if (photo) photo.hidden = way !== 'photo';
+    // «Me lo scrive Myono» per Hyrox e CrossFit (25/11): le scelte sono collegamenti che riaprono la pagina sul passo
+    // «Scheda» con l'allenamento scelto; Avanti non ha niente da portare.
+    var catalog = form.querySelector('[data-plan-create-catalog]');
+    if (catalog) catalog.hidden = way !== 'catalog';
   }
 
   function prepare(form) {
