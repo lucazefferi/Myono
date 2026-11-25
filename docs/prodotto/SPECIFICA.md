@@ -686,6 +686,13 @@ informativo senza vendor lock-in.
 - Interfaccia chat nella dashboard e in pagina dedicata: input testuale + pulsante di
   dettatura vocale (Web Speech API, progressive enhancement: il pulsante appare solo
   se il browser la supporta).
+  > **[v4.604] (2026-11-25)** **La chat vocale, in prova.** Oltre alla dettatura, nella casella della chat c'è un bottone
+  > che apre la chat vocale: l'atleta parla, la domanda parte da sola dopo una pausa e compare nella conversazione, il coach
+  > risponde e il telefono legge la risposta ad alta voce, poi ascolta di nuovo, fino a «Termina». A turni, con il
+  > riconoscimento e la voce del telefono: al server arriva solo il testo, sulla strada di ogni messaggio, e ogni scambio è
+  > una domanda della chat (stessi tetti). A voce non si conferma niente: una proposta del coach si conferma con i bottoni.
+  > Visibile ai soli admin finché la prova non si apre (`app.voice-chat.audience`), poi a Pro e Premium
+  > (`docs/DECISIONI.md`, 2026-11-25).
 - **[v1.1] Fotografie nella chat, lette come allenamenti.** L'atleta può allegare fino a tre
   immagini a un messaggio (il pulsante graffetta), e quando l'immagine è uno schermo di un
   allenamento — orologio, Garmin, un'app di fitness, tapis roulant — il coach **legge i numeri e commenta in

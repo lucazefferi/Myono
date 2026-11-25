@@ -33,6 +33,7 @@ import app.myono.service.CoachActionTurns;
 import app.myono.service.DailyCheckInService;
 import app.myono.service.DashboardCommentService;
 import app.myono.service.MemoryService;
+import app.myono.service.VoiceChat;
 import app.myono.util.RateLimiter;
 
 /**
@@ -79,6 +80,7 @@ public final class CoachPages {
         public final PhotoIntake intake = mock(PhotoIntake.class);
         public final PhotoUploadLimit photoLimit = mock(PhotoUploadLimit.class);
         public final MockMvc mvc;
+        private final ChatController controller;
 
         public Chat() {
             this(300);
@@ -89,11 +91,17 @@ public final class CoachPages {
             when(intake.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
             when(history.messagesOf(any(), any(), anyInt())).thenReturn(List.of());
             when(actionTurns.current(any(), any())).thenReturn(Optional.empty());
-            ChatController controller = new ChatController(chat, history, BodyPages.signedIn(), messages(),
+            controller = new ChatController(chat, history, BodyPages.signedIn(), messages(),
                     actionTurns, photoLimit, intake, mock(DashboardCommentService.class),
                     new RateLimiter(), messagesPerDay, mock(app.myono.service.ActivityService.class),
                     new app.myono.controller.PhotoBatches());
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        }
+
+        /** La chat vocale come la vuole la prova (25/11): di suo è chiusa per tutti, come per ogni controller fatto a mano. */
+        public Chat voice(VoiceChat voiceChat) {
+            controller.setVoiceChat(voiceChat);
+            return this;
         }
 
         /** Il servizio risponde così a ogni domanda. */

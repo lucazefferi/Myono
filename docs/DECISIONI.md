@@ -217,6 +217,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 - 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
+- 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -52956,3 +52957,90 @@ senza htmx; salvato e rifiutato tornano lì; un indirizzo fuori elenco torna al 
 `TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); `TheFoodPageHoldsTheMonitorTest.theOrder` (il monitor senza il
 piano, il piano nella sua pagina) e le prove del piano spostate su `/diet/piano`; la pagina, il foglio e il menu in Chromium, nei
 due stili.
+
+## 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
+
+Luca, 25/11: *«Nella chat myono voglio aggiungere la chat vocale [...] quando termini la chat vocale devi vedere lo storico
+[...] poi sarebbe bello poter far fare delle azioni al bot come avviene già in chat»*, e durante il lavoro: *«iniziamo con b a
+turni voce telefono [...] soluzione semplice ma solida, sicurezza, costi server/ai alla base [...] per ora disponibile solo in
+chat [...] quando parli devi vedere domanda e risposta in chat»*, *«comunque è una prova»*, *«non usare "chiamata vocale" [...]
+ma "chat vocale"»*.
+
+**Le strade guardate.** Una voce in tempo reale vera (un modello che ascolta e parla) costa da 0,18 a 1,30 € ogni dieci
+minuti contro i 0,05-0,07 di questa, non gira sul modello della chat, e dice la risposta prima che il server l'abbia letta:
+la regola «ogni risposta del modello controllata dal server» non si tiene. Un canale sempre aperto fra pagina e server
+(l'ascolto fatto dal fornitore) apre una porta nuova, fa cadere le conversazioni a ogni rilascio e fa pagare i minuti di
+ascolto. **Scelta: a turni, con il riconoscimento e la voce del telefono.** Il telefono trasforma la voce in testo come la
+dettatura, la domanda parte dal modulo della chat come ogni messaggio (con `voice=1`), e la risposta la legge la sintesi del
+telefono. Al server non arriva audio, non c'è un endpoint né un fornitore nuovo, e la conversazione è la chat: lo storico c'è
+perché ogni turno è un messaggio, e gli strumenti del coach sono quelli di sempre.
+
+**Decise da Luca** (domande del 25/11): la possono usare **Pro e Premium** (`PlanFeatures.Feature.VOICE_CHAT`; la prova di 14
+giorni come il Premium, il Gratuito legge la frase del piano); ogni scambio a voce **conta come una domanda della chat**, nello
+stesso secchio e nella stessa riga del registro (Pro 6 di fila, Premium 19), senza contatori né spesa nuovi; una proposta del
+coach si conferma **solo con il bottone**; l'ascolto **si riapre da solo** dopo ogni risposta, fino a «Termina»; e quanto
+ragiona una risposta a voce **lo decide una misura** dei tempi.
+
+**Cosa ha trovato la revisione** (architetto, sviluppo e sicurezza, sulla bozza, prima del codice):
+
+- **«A voce non si conferma» non era vero.** In chat un «sì» scritto applica la proposta aperta, un numero da 0 a 10 scrive un
+  dolore, «passato» lo chiude, «toglile» cambia le sedute (`CoachActionTurns.resolve`), prima del modello e senza un bottone; e
+  il testo di un turno a voce è un messaggio scritto. Con il microfono che si riapre subito dopo «Confermi?», la voce del coach
+  tornata indietro o una parola capita male avrebbero cambiato la settimana. Ora un turno a voce con una proposta aperta **si
+  ferma con una frase**, senza scrivere niente e senza chiamare il modello, e non chiude la proposta; il telefono, sotto una
+  risposta con dei bottoni, dice di rispondere sullo schermo e aspetta un tocco.
+- **Il telefono che risponde a se stesso.** Ogni turno è una domanda pagata: un'eco avrebbe finito le domande di un Premium in
+  due minuti. Mentre il coach parla il microfono è chiuso, una frase che sta dentro all'ultima risposta letta non parte, una
+  parola sola non è una domanda; il server conta al più quattro turni a voce al minuto per atleta, prima di scrivere; venti
+  secondi di silenzio, otto turni di fila senza un tocco o dieci minuti chiudono o chiedono un tocco; una risposta che non
+  arriva chiude, senza un altro tentativo.
+- **Le parole sentite non diventano note**: il riconoscimento può riconsegnare come parole dell'atleta un'ipotesi che il coach
+  ha appena detto, e una nota la farebbe diventare un fatto.
+- **Il tetto della risposta sceglie la strada del modello**: sotto 400 token una chiamata non ragiona (`ModelParameters`). Il
+  tetto a voce è 600, di proposito sopra la soglia, e il livello ha una proprietà sua (`app.ai.reasoning.voice`): lo decide
+  una riga, non un numero sceso per caso.
+
+**Com'è fatta.** Il segno `voice=1` lo scrive chi manda la richiesta, quindi può solo stringere: risposta più corta, un
+ritmo in più, nessuna decisione e nessuna nota (`ChatController`, `ChatService.ask(…, spoken)`). Chi la vede e chi la può fare
+lo dice `VoiceChat`, per la pagina e per il server. Il prompt del turno a voce aggiunge `CoachPrompt.SPOKEN` dopo le regole,
+il tono e la lingua (l'inizio uguale per tutti resta in cache dal fornitore): due-quattro frasi, niente elenchi, e se la
+domanda non ha senso chiedere di ripetere invece di indovinare. Quello che il telefono legge lo scrive il server sul filo
+(`data-spoken`, `data-voice-next`), dalla risposta **com'è salvata**, cioè già passata dai controlli, senza segni e al più 900
+caratteri (`CoachReplyRenderer.toSpokenText`): lo script non legge mai un fumetto. Nella pagina è un bottone accanto alla
+macchina fotografica e una barra al posto della casella, con la conversazione sopra.
+
+**È una prova, e si spegne senza un revert.** `app.voice-chat.audience`: `off`, `admins` (la partenza), `plans`. Parte per i
+soli admin perché tre cose si scoprono solo su un telefono vero e l'informativa non ne parla ancora. Nessuna migrazione: un
+revert del commit riporta tutto com'era.
+
+**Non fatto, di proposito, e cosa resta aperto.**
+
+- **La misura dei tempi non c'è**: in locale la chiave del modello è vuota. Il livello di ragionamento a voce parte uguale
+  a quello della chat (`low`); la misura si fa in produzione con gli admin, dagli istanti che il registro e i messaggi già
+  hanno (la domanda, la riga `chat`, la riga `check:chat`, la risposta).
+- **Mai provata su un iPhone.** Il banco ha un riconoscimento e una sintesi finti. Da provare: se il telefono riapre il
+  microfono senza un tocco (dove non lo fa, la barra dice «Tocca per parlare»), il volume e le prime sillabe quando si passa
+  da ascoltare a parlare, il tasto silenzioso, la musica delle altre app che riparte dopo «Termina».
+- **Nell'app Android non c'è**: la WebView non ha né il riconoscimento né la sintesi; il bottone resta nascosto. Servirebbe un
+  pezzo nativo.
+- **Le risposte arrivano tutte insieme**, come in chat: dieci-quindici secondi di silenzio prima della voce. La risposta a
+  pezzi, controllata frase per frase, è un lavoro a parte, da decidere con i tempi in mano.
+- **Prima di aprirla a Pro e Premium**: il paragrafo nell'informativa (l'audio va al riconoscitore del telefono, mai a Myono;
+  il microfono resta aperto fino a «Termina»; le risposte si sentono ad alta voce) con la versione nuova, e una build mobile
+  con le frasi del microfono aggiornate (`mobile/scripts/prepare.mjs`, già scritte: fino ad allora l'app dice «solo mentre
+  detti»).
+- **Chi è nella stanza può chiedere**: la voce non si riconosce. La chat vocale parte solo da un tocco, si chiude quando
+  l'app va dietro, e legge solo la risposta salvata.
+- **Con una proposta aperta senza bottoni** (il coach ha scritto altro dopo) la chat vocale si ferma e chiede di rispondere
+  in chat: lì serve scrivere.
+
+**La revisione indipendente del codice**, prima del merge, ha trovato due difetti, corretti: il conto dei venti secondi di
+silenzio ripartiva a ogni riapertura del microfono, e dove il telefono dice «niente da sentire» ogni pochi secondi non
+scattava mai (una stanza zitta teneva la chat vocale aperta fino ai dieci minuti); e una foto scelta prima di aprire la chat
+vocale partiva con la prima domanda detta, che il server trattava allora come un messaggio scritto, con una foto del piano
+spesa e senza le garanzie del turno a voce. Ora il conto continua da dov'era quando nessuno ha parlato, e il campo delle
+foto è spento finché la chat vocale è aperta. Con loro: la bozza scritta nella casella torna alla chiusura, la guardia fa
+tacere la voce prima di riaprire il microfono, e il punto di «5.20» non spezza una frase.
+
+Prove: `ASpokenTurnDecidesNothingTest`, `AVoiceTurnIsOneChatQuestionTest`, `TheVoiceChatIsATrialTest`,
+`ASpokenAnswerIsPlainAndShortTest`, `TheVoiceChatIsInTheChatBoxTest`, e le uscite in `EveryWayOutLetsGoOfTheMicTest`.

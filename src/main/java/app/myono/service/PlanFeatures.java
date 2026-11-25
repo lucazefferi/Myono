@@ -27,7 +27,9 @@ import app.myono.model.PlanInForce;
  *   <li>{@link Feature#COACH_REARRANGES}: riorganizzare la settimana parlando con il coach, da Pro;</li>
  *   <li>{@link Feature#RACE_PLANS}: i piani verso una gara, con avvicinamento e scarico, solo Premium;</li>
  *   <li>{@link Feature#DIET_PLAN}: il piano alimentare caricato e il suo monitor, da Pro; l'alimentazione a parole resta a
- *       tutti.</li>
+ *       tutti;</li>
+ *   <li>{@link Feature#VOICE_CHAT}: la chat vocale con il coach in chat (25/11, in prova: chi la vede lo decide
+ *       {@link VoiceChat}), da Pro; la dettatura resta a tutti.</li>
  * </ul>
  * «Riorganizza la settimana» a mano, analisi, referti e integrazione non sono qui perché sono di tutti: una funzione che
  * nessun piano chiude non ha bisogno di una voce.
@@ -73,7 +75,8 @@ public final class PlanFeatures {
         ADAPTIVE_WEEK(Tier.PRO),
         COACH_REARRANGES(Tier.PRO),
         RACE_PLANS(Tier.PREMIUM),
-        DIET_PLAN(Tier.PRO);
+        DIET_PLAN(Tier.PRO),
+        VOICE_CHAT(Tier.PRO);
 
         private final Tier from;
 
@@ -98,6 +101,7 @@ public final class PlanFeatures {
                 case COACH_REARRANGES -> "coachRearranges";
                 case RACE_PLANS -> "racePlans";
                 case DIET_PLAN -> "dietPlan";
+                case VOICE_CHAT -> "voiceChat";
             };
         }
     }

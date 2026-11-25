@@ -394,6 +394,19 @@ e su iPhone il tocco fuori dalla Home *«annulla totalmente la cattura e la tras
 arriva senza ricaricare da ogni pagina con il guscio (`myonoVersoLaChat`), così la sessione aperta dal tocco resta viva
 (`EveryWayOutLetsGoOfTheMicTest`, DECISIONI 2026-11-02 (30), (33) e (37)).
 
+**La chat vocale è l'eccezione scritta a due di quelle regole, e solo dentro di sé** (25/11, in prova; DECISIONI 2026-11-25):
+lì la domanda **parte da sola** dopo una pausa, senza la freccia, e il microfono **si riapre da solo** dopo ogni risposta,
+senza un tocco. Valgono solo in una chat vocale aperta con un tocco sul suo bottone, e finiscono con lei; fuori, la dettatura
+è quella di sopra. Sta nello stesso modulo del microfono della chat (il riconoscimento è uno) e passa da `ascolta` e
+`smetti`: un terzo modo di aprire il microfono non si scrive. Tre cose che chi la tocca deve tenere: **mentre il coach parla
+il microfono è chiuso** (`abort` prima di mandare, e si riapre `VOCALE_RIAPRE_MS` dopo l'ultima parola), o il telefono
+risponde a se stesso e ogni risposta è una domanda pagata; **ogni uscita chiude voce e microfono insieme** (`chiudiVocale`:
+«Termina», la pagina nascosta, la pagina che cambia, un errore), perché la pagina cambia senza ricaricare e la sintesi
+continuerebbe a leggere sulla Home; **quello che si legge e cosa si fa dopo lo dice il server** (`data-spoken`,
+`data-voice-next` sul filo), mai il testo di un fumetto. Dove il telefono rifiuta di riaprire il microfono senza un tocco la
+barra dice «Tocca per parlare»: non si insiste con un altro `start`. E in un'espressione regolare di `app.js` niente
+asterisco davanti alla barra: `ScriptSource` toglie i commenti, e lo leggerebbe come la fine di uno.
+
 **Un 429 o un 503 a una richiesta htmx lo dice un modulo solo di `app.js`** («I rifiuti che si vedono», 15/11): il tracker
 e ogni `form[data-autosave]` riprovano da soli tre volte e poi «Riprova», il riquadro del coach (`.box-comment`) dice
 «occupato», un modulo mandato tiene il testo e mette la frase nel suo posto dei rifiuti o subito dopo di sé. Un modulo nuovo

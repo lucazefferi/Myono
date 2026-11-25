@@ -4804,6 +4804,80 @@ fieldset.pain-rating {
   opacity: 0;
   pointer-events: none;
 }
+/*
+  ---------- la chat vocale, nella casella della chat (25/11, in prova) ----------
+
+  Il bottone della chat vocale e' il gemello della macchina fotografica: stesso tondo da 44, stesso filo, accanto a lei. E' un <button>,
+  e la regola dei bottoni con una classe gli darebbe la faccia piena di ogni bottone: per questo il selettore porta
+  l'antenato e ridice fondo, bordo e ombra (src/main/resources/static/CLAUDE.md, «the same trap has a button side»).
+  Con il bottone a vista e' lui a spingersi a destra, e la macchina fotografica gli sta accanto.
+
+  In chat vocale (`is-voice` sul modulo, messo da app.js) la casella, la macchina fotografica e la freccia lasciano il
+  posto alla barra: un puntino che dice lo stato con il colore, la frase dello stato, «Termina», e sotto quello che il
+  telefono sta capendo. Niente si muove: uno stato che si legge mentre si parla non si anima.
+*/
+.chat-form .chat-voice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  box-shadow: none;
+  color: var(--mut);
+  cursor: pointer;
+}
+.chat-form .chat-voice:hover,
+.chat-form .chat-voice:focus-visible { color: var(--accent-text); border-color: var(--accent-text); }
+.chat-form .chat-voice:not([hidden]) ~ .chat-clip { margin-left: 0; }
+.chat-form.is-voice #chat-input,
+.chat-form.is-voice .chat-voice,
+.chat-form.is-voice .chat-clip,
+.chat-form.is-voice .chat-send,
+.chat-form.is-voice .magic-fill-chosen { display: none; }
+.chat-voice-bar {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.chat-voice-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mut);
+}
+.chat-voice-bar[data-state="listening"] .chat-voice-dot { background: var(--accent); }
+.chat-voice-bar[data-state="speaking"] .chat-voice-dot { background: var(--accent-2); }
+.chat-voice-status {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.chat-form .chat-voice-end { flex: 0 0 auto; margin: 0; }
+/* Quello che il telefono sta capendo: due righe, sempre. Il posto c'e' anche da vuota: la barra che cresce alla prima
+   parola spingeva l'ultima riga sotto la barra in basso, perche' il riquadro della conversazione si misura all'apertura. */
+.chat-voice-heard {
+  flex: 0 0 100%;
+  margin: 0;
+  height: 2.7em;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+.chat-form .chat-voice-talk { flex: 0 0 100%; margin: 0; }
+
 .htmx-indicator { display: none; margin-top: 16px; font-size: 13.5px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
 
