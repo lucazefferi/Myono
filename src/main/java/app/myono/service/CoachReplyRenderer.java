@@ -5,6 +5,8 @@ import org.commonmark.renderer.html.HtmlRenderer;
 import org.owasp.html.HtmlPolicyBuilder;
 import org.owasp.html.PolicyFactory;
 import org.springframework.stereotype.Service;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Turns the coach's Markdown answer into HTML that is safe to put on the page (spec §7.8).
@@ -116,6 +118,55 @@ public class CoachReplyRenderer {
         }
         String stripped = html.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").strip();
         return unescape(stripped);
+    }
+
+    /** Dove finisce una frase: un punto, un punto di domanda o esclamativo, seguiti da uno spazio o dalla fine. */
+    private static final Pattern SENTENCE_END = Pattern.compile("[.!?…](?=\\s|$)");
+
+    /**
+     * Una risposta com'è salvata, come testo che una voce può leggere (25/11, la chat vocale in prova): senza segni,
+     * e al più {@code most} caratteri tagliati alla fine di una frase, con {@code andTheRest} in coda quando qualcosa
+     * resta fuori («Il resto lo trovi scritto in chat.»).
+     *
+     * <p>Il prompt di un turno a voce chiede due-quattro frasi ({@code CoachPrompt.SPOKEN}), ma il testo può essere quello
+     * del server - un rifiuto fisso, una risposta riscritta - o un modello che non ha obbedito: una tabella o un elenco di
+     * venti voci letti ad alta voce sono minuti in cui il microfono è chiuso e l'atleta non può dire niente. Una tabella e
+     * un blocco di codice non si leggono affatto: se ne va il contenuto, non solo i segni.
+     *
+     * <p>Come {@link #toPlainText}: quello che torna è testo, e in una pagina va scritto con l'escape ({@code th:attr},
+     * {@code th:text}), mai con {@code th:utext}.
+     *
+     * @param html la risposta resa da {@link #toSafeHtml}
+     */
+    public static String toSpokenText(String html, int most, String andTheRest) {
+        if (html == null || html.isBlank()) {
+            return "";
+        }
+        String heard = toPlainText(html
+                .replaceAll("(?s)<table.*?</table>", " ")
+                .replaceAll("(?s)<pre.*?</pre>", " ")
+                // La fine di un titolo, di una voce o di un paragrafo è una pausa: senza, «Come proteggerti Ritmo facile».
+                .replaceAll("</(h[1-6]|li|p)>", ". ")
+                // Una tabella scritta con le barre resta testo in un paragrafo (il markdown della chat non la disegna): le
+                // sue righe, quelle che cominciano e finiscono con una barra, se ne vanno intere.
+                .replaceAll("(?m)^(?:<[^>]+>)*[ \\t]*\\|.*\\|[ \\t]*(?:\\.[ \\t]*)?$", " "))
+                .replaceAll("\\s+([.,;:!?])", "$1")
+                .replaceAll("([.!?:;,])\\s*\\.", "$1")
+                .replaceAll("\\s+", " ").strip();
+        if (heard.length() <= most) {
+            return heard;
+        }
+        // Le fini di frase si cercano nel testo intero e si tiene l'ultima che ci sta: cercate nei primi caratteri soltanto,
+        // il punto di «5.20» rimasto in fondo al taglio passava per la fine di una frase.
+        Matcher end = SENTENCE_END.matcher(heard);
+        int cut = -1;
+        while (end.find() && end.end() <= most) {
+            cut = end.end();
+        }
+        // Senza una frase intera nei primi caratteri si taglia all'ultima parola: mai a metà di una.
+        String kept = heard.substring(0, most);
+        kept = cut > 0 ? heard.substring(0, cut) : kept.substring(0, Math.max(kept.lastIndexOf(' '), 0)).strip() + ".";
+        return andTheRest == null || andTheRest.isBlank() ? kept : kept + " " + andTheRest;
     }
 
     /**

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -24,6 +25,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import app.myono.dto.BoxAdvice;
+import app.myono.dto.ChatMessageView;
 import app.myono.dto.ChatReply;
 import app.myono.dto.UploadedImage;
 import app.myono.model.DashboardBox;
@@ -33,7 +35,9 @@ import app.myono.service.ActivityService;
 import app.myono.service.CoachActionTurns;
 import app.myono.service.ChatHistoryService;
 import app.myono.service.ChatService;
+import app.myono.service.CoachReplyRenderer;
 import app.myono.service.DashboardCommentService;
+import app.myono.service.VoiceChat;
 import app.myono.util.RateLimiter;
 
 /**
@@ -98,6 +102,30 @@ public class ChatController {
         this.messages = messages;
         this.actionTurns = actionTurns;
     }
+
+    /**
+     * Chi può fare la chat vocale (25/11, in prova): chiusa finché Spring non porta la sua, come nelle prove che
+     * costruiscono il controller a mano. Con un setter, perché i due costruttori restino quelli che le prove chiamano.
+     */
+    private VoiceChat voiceChat = VoiceChat.closed();
+
+    @Autowired
+    public void setVoiceChat(VoiceChat voiceChat) {
+        this.voiceChat = voiceChat;
+    }
+
+    /**
+     * Quanti turni a voce al minuto, per atleta. Un turno vero - la domanda detta, la risposta del modello, la risposta
+     * letta - dura più di quindici secondi, quindi quattro non fermano nessuna chat vocale; fermano il telefono che sente la
+     * sua stessa voce, o un televisore, e manda una domanda dopo l'altra, ognuna una chiamata pagata al modello.
+     */
+    static final long VOICE_TURNS_PER_MINUTE = 4;
+
+    /** Un turno a voce oltre il ritmo: la chat vocale si chiude con questa frase, e la domanda non si scrive. */
+    static final String VOICE_TOO_FAST = "chat.voice.error.tooFast";
+
+    /** Quanti caratteri di una risposta il telefono legge al più: il resto si legge in chat (CoachReplyRenderer.toSpokenText). */
+    static final int SPOKEN_CHARS = 900;
 
     /** Senza i messaggi del coach in chat: le prove che costruiscono il controller a mano. */
     public ChatController(ChatService chat, ChatHistoryService history,
@@ -319,6 +347,10 @@ public class ChatController {
      * @param decision {@code yes} or {@code no}, {@code drop} or {@code reduce} under a strong pain, {@code attach} or
      *     {@code new} under a workout read from a photo, a number from 0 to 10 under «quanto fa male?»
      *     ({@link CoachActionTurns#tapOf}); anything else is no decision at all
+     * @param voice {@code 1} for a question said aloud in a voice chat (25/11, in prova): its bar sends it with
+     *     the text the phone heard. Whoever sends the request writes it, so it only ever tightens: a shorter answer, one
+     *     more pace limit, no decision and no note taken from the words ({@link ChatService#ask}). Without it the same
+     *     words are an ordinary question. With a button, a photograph or a home card it is ignored.
      */
     @PostMapping("/chat/messages")
     public String sendMessage(
@@ -326,6 +358,7 @@ public class ChatController {
             @RequestParam(name = "photo", required = false) List<MultipartFile> photos,
             @RequestParam(required = false) String box,
             @RequestParam(required = false) String decision,
+            @RequestParam(required = false) String voice,
             @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
             Model model, RedirectAttributes redirect) {
 
@@ -334,7 +367,8 @@ public class ChatController {
         // used to carry the id back, and with it the only check standing between two athletes.
         UUID conversationId = history.mostRecentConversationId(user.id()).orElse(null);
         String tap = CoachActionTurns.tapOf(decision);
-        ChatReply reply = answer(user.id(), message, photos, conversationId, box, tap, null);
+        boolean spoken = "1".equals(voice) && tap == null && box == null && noneOf(photos);
+        ChatReply reply = answer(user.id(), message, photos, conversationId, box, tap, null, spoken);
 
         // The reply's own id when it has one - it is authoritative, including on failures that
         // happened after the thread was created. Falling back to the incoming id lost the thread
@@ -360,12 +394,62 @@ public class ChatController {
             model.addAttribute("questionKept", false);
         }
         putThreadOnModel(model, user.id(), thread);
+        if (spoken) {
+            sayItAloud(model, reply);
+        }
         // La risposta arriva nella chat aperta, e l'atleta la sta guardando: è vista (05/11). Senza, tornando alla Home il
         // pallino del fumetto si accendeva per la risposta appena letta. «Nuovo» no: è la risposta alla sua domanda.
         if (unread != null) {
             unread.seeNow(user.id());
         }
         return "fragments/chat-messages :: threadRefresh";
+    }
+
+    /** Se la richiesta non porta nessuna foto: un campo file vuoto arriva comunque, come una parte senza contenuto. */
+    private static boolean noneOf(List<MultipartFile> photos) {
+        return photos == null || photos.stream().allMatch(photo -> photo == null || photo.isEmpty());
+    }
+
+    /**
+     * Quello che il telefono legge dopo un turno a voce, e cosa fa la chat vocale dopo (25/11): due attributi sul filo
+     * ({@code data-spoken}, {@code data-voice-next}), scritti dal server e non ricavati dallo script dal fumetto, che porta
+     * anche l'ora, «Nuovo», la riga di cosa il coach ha guardato e i bottoni.
+     *
+     * <ul>
+     *   <li>Una risposta: il testo dell'ultimo messaggio del coach com'è salvato - quindi già passato dai controlli del
+     *       server - senza segni, al più {@link #SPOKEN_CHARS} caratteri; poi la chat vocale ascolta di nuovo
+     *       ({@code listen}).</li>
+     *   <li>Una risposta con dei bottoni sotto (una proposta, il numero di un dolore): una frase fissa che dice di
+     *       rispondere lì, e la chat vocale aspetta un tocco ({@code wait}). Il riepilogo di una proposta si legge sullo
+     *       schermo: a voce si conferma solo quello che si è visto.</li>
+     *   <li>Nessuna risposta (un tetto, il fornitore giù, una proposta aperta): la frase del motivo, e la chat vocale si
+     *       chiude ({@code end}). Mai un altro tentativo da sola: ogni tentativo è una domanda.</li>
+     * </ul>
+     */
+    private void sayItAloud(Model model, ChatReply reply) {
+        Locale locale = LocaleContextHolder.getLocale();
+        if (!reply.isAnswered()) {
+            model.addAttribute("spokenText", messages.getMessage(reply.messageKey(), null, "", locale));
+            model.addAttribute("voiceNext", "end");
+            return;
+        }
+        if (Boolean.TRUE.equals(model.getAttribute("hasPendingAction"))) {
+            model.addAttribute("spokenText", messages.getMessage("chat.voice.answerOnScreen", null, "", locale));
+            model.addAttribute("voiceNext", "wait");
+            return;
+        }
+        Object shown = model.getAttribute("messages");
+        String last = "";
+        if (shown instanceof List<?> thread) {
+            for (Object each : thread) {
+                if (each instanceof ChatMessageView message && message.fromCoach()) {
+                    last = message.content();
+                }
+            }
+        }
+        model.addAttribute("spokenText", CoachReplyRenderer.toSpokenText(last, SPOKEN_CHARS,
+                messages.getMessage("chat.voice.restInChat", null, "", locale)));
+        model.addAttribute("voiceNext", "listen");
     }
 
     /**
@@ -394,7 +478,7 @@ public class ChatController {
         String said = messages.getMessage("chat.photo.onto", new Object[] {sport}, locale);
         ChatReply reply;
         if (batch == null && part == null && of == null) {
-            reply = answer(user.id(), said, photos, conversationId, null, null, activityId);
+            reply = answer(user.id(), said, photos, conversationId, null, null, activityId, false);
         } else {
             reply = onePhotoOf(user.id(), said, photos, conversationId, activityId, batch, part, of);
             if (reply == null) {
@@ -536,9 +620,21 @@ public class ChatController {
      *
      * @param onto l'allenamento scelto con il «+» della sua riga, o null: la foto è la domanda, e la lettura sa già
      *     su quale riga scrivere
+     * @param spoken un turno di una chat vocale: prima di ogni altra cosa chi la può fare
+     *     ({@link VoiceChat#refusalFor}) e il suo ritmo ({@link #VOICE_TURNS_PER_MINUTE}), tutti e due prima che
+     *     qualcosa si scriva o si paghi
      */
     private ChatReply answer(UUID userId, String message, List<MultipartFile> photos, UUID conversationId,
-            String box, String tap, UUID onto) {
+            String box, String tap, UUID onto, boolean spoken) {
+        if (spoken) {
+            String closed = voiceChat.refusalFor(userId);
+            if (closed != null) {
+                return ChatReply.unavailable(closed);
+            }
+            if (!rateLimiter.tryConsumeFor(userId, "voice", VOICE_TURNS_PER_MINUTE, Duration.ofMinutes(1))) {
+                return ChatReply.unavailable(VOICE_TOO_FAST);
+            }
+        }
         // Per atleta, al giorno, e prima di tutto. Ogni messaggio scrive due righe, e le risposte
         // fisse del server - fuori tema, dieta, «chi sei» - non passano da nessun tetto AI: uno
         // script con la sessione riempiva il disco del database senza spendere un centesimo (scan
@@ -562,7 +658,7 @@ public class ChatController {
         if (taken.refused()) {
             return ChatReply.unavailable(taken.errorKey());
         }
-        return asked(userId, message, taken.images(), conversationId, box, onto);
+        return asked(userId, message, taken.images(), conversationId, box, onto, spoken);
     }
 
     /**
@@ -608,7 +704,7 @@ public class ChatController {
         if (!rateLimiter.tryConsumeFor(userId, "chat", messagesPerDay, Duration.ofDays(1))) {
             return ChatReply.unavailable("chat.error.dailyLimit");
         }
-        return asked(userId, said, all, conversationId, null, onto);
+        return asked(userId, said, all, conversationId, null, onto, false);
     }
 
     private static UUID batchId(String batch) {
@@ -621,7 +717,7 @@ public class ChatController {
 
     /** La domanda, con le foto già lette e ogni tetto già passato. */
     private ChatReply asked(UUID userId, String message, List<UploadedImage> images, UUID conversationId,
-            String box, UUID onto) {
+            String box, UUID onto, boolean spoken) {
         // Dal «+» di un allenamento la foto è la domanda: senza, non c'è niente da leggere né da chiedere.
         if (onto != null && images.isEmpty()) {
             return ChatReply.unavailable("photo.error.missing");
@@ -636,6 +732,10 @@ public class ChatController {
         boolean written = onto == null && message != null && !message.isBlank();
         String said = onto != null || written || images.isEmpty() ? message
                 : messages.getMessage("chat.photo.sent", null, LocaleContextHolder.getLocale());
+        // Detta a voce è la stessa domanda con una parola in più; ogni altra passa dalla strada di sempre, com'era.
+        if (spoken) {
+            return chat.ask(userId, conversationId, said, images, askedBy(userId, box), written, onto, true);
+        }
         return chat.ask(userId, conversationId, said, images, askedBy(userId, box), written, onto);
     }
 
@@ -680,6 +780,11 @@ public class ChatController {
         // Whether to draw the clip. Nothing to attach a photograph to when no provider is
         // configured, and a control that can only fail is worse than no control.
         model.addAttribute("canSendPhotos", chat.canSendPhotos());
+        // Il bottone della chat vocale (25/11, in prova): «on» per chi la può fare, «plan» per chi la vede ma ha un
+        // piano che non la include (la frase del piano al posto del comando), niente per tutti gli altri. Il confine resta
+        // il server, a ogni turno (answer).
+        model.addAttribute("voiceChat", !voiceChat.offeredTo(userId) ? null
+                : voiceChat.inThePlanOf(userId) ? "on" : "plan");
         return "chat/index";
     }
 

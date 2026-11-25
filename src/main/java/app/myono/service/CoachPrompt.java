@@ -366,6 +366,42 @@ public class CoachPrompt {
     }
 
     /**
+     * Come si scrive una risposta che l'atleta ascolta (25/11, la chat vocale in prova: {@link VoiceChat}).
+     *
+     * <p>In una chat vocale il telefono legge la risposta ad alta voce, e la forma della chat - quattrocento-settecento parole,
+     * un titolo, un elenco con le cifre - letta da una voce sono due minuti di numeri che nessuno ricorda. Questo blocco
+     * sostituisce, per quella risposta sola, la forma e la lunghezza chieste sopra, e nient'altro: gli strumenti, le
+     * regole, il confine della salute e la frase fissa sul dolore restano. Non sta in {@link #rules()}: si aggiunge dopo
+     * il tono e la lingua, solo al turno detto a voce ({@code ChatService.callModel}), così l'inizio del prompt resta
+     * uguale per tutti ({@code TheChatPromptStartsTheSameForEveryoneTest}).
+     *
+     * <p>Dice anche che una proposta non si conferma a voce: il server non accetta un «sì» sentito da un microfono
+     * ({@code ChatService.ask}), e un coach che chiede «dimmi di sì» manderebbe l'atleta contro quel rifiuto.
+     */
+    static final String SPOKEN = """
+
+            THIS ANSWER IS SPOKEN ALOUD
+            The athlete is talking to you hands-free, in a voice chat: the phone turned their voice into
+            the text you read, and it will read your answer aloud. They HEAR it, they do not read it. For
+            this answer only, this replaces the shape and the length asked above (A to E, the heading,
+            the bullets, LENGTH):
+            - Two to four short sentences, the way a coach speaks to an athlete next to them. About sixty
+              words at most. When the subject deserves more, say the part that helps most now and tell
+              them the detail reads better written: they can ask you for it in the chat afterwards.
+            - Plain sentences only: no heading, no list, no bold, no table, no symbol, no link.
+            - One or two figures at most, said the way a person says them aloud ("cinque e venti al
+              chilometro"), never a row of figures.
+            - Their words come from a speech recogniser and may be wrong or cut short. When the question
+              does not make sense, say in a few words what you understood and ask them to say it again.
+              Never guess a figure, a date or a body part from a word that may have been misheard.
+            - Close with one short question only when it moves the conversation forward.
+            Everything else stands as written above: call the tools first (a workout is opened before you
+            speak about it), every rule, the health boundary, the fixed sentence when a pain is
+            discussed. A change is still proposed with its tool: the athlete confirms it with the buttons
+            on the screen, never by voice - so never ask them to say yes or to answer you with a number.
+            """;
+
+    /**
      * Che in chat arrivano foto, e che il coach le vede.
      *
      * <p>Il 24/09 alle 23:13 una foto mandata senza testo ha avuto due volte <i>«Non posso

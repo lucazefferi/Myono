@@ -12,7 +12,8 @@ non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legg
 `prod`, come la legge la produzione.
 
 Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026; i token prenotati, gli account illimitati, gli
-allarmi, il fusibile in euro e la sezione 3 il 14/11/2026; i tetti per piano e il mese in euro il 22/11/2026 (lotto 4).
+allarmi, il fusibile in euro e la sezione 3 il 14/11/2026; i tetti per piano e il mese in euro il 22/11/2026 (lotto 4); le
+due righe della chat vocale il 25/11/2026.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -26,6 +27,7 @@ euro del piano (22/11, sotto).
 |---|---|---|---|---|---|
 | Domanda al coach in chat | Chat, barra del microfono | `chat` | domande: **15** al giorno Pro, **50** Premium e prova, **5 a settimana** Gratuito (i soli messaggi in chat) | 10 | `ChatService.MAX_REPLY_TOKENS = 3000` |
 | Domanda in chat con foto, screenshot dell'orologio o dei grafici | Chat, «+» dei grafici dell'allenamento | `photo:chat` | foto: **3** invii al giorno Pro, **15** Premium e prova, **3 al mese** Gratuito (fino a `ChatService.MAX_PHOTOS = 5` foto, `ChatService.MAX_WORKOUT_PHOTOS = 10` dai grafici) | 10 | come la chat |
+| Domanda detta nella chat vocale (25/11, in prova: `VoiceChat`) | Chat, il bottone della chat vocale nella casella | `chat` | domande: **la stessa riga e lo stesso secchio** della domanda scritta, nessun contatore in più per il piano; in più `ChatController.VOICE_TURNS_PER_MINUTE = 4` turni a voce al minuto per atleta, contati prima che qualcosa si scriva o si paghi; non si legge per le note | 10 | `ChatService.MAX_SPOKEN_REPLY_TOKENS = 600` (sopra la soglia da cui una chiamata ragiona; il telefono ne legge al più `ChatController.SPOKEN_CHARS = 900` caratteri) |
 | Pasto scritto | Alimentazione, home | `meal-estimate` | domande, come la chat; stesse parole già stimate: gratis | 10 | `MealEstimateService.MAX_REPLY_TOKENS = 1000` (con gli alimenti uno per uno, al più `MealEstimate.MAX_ITEMS = 15`) |
 | Pasto con foto | Alimentazione, home | `photo:meal-estimate` | foto, come in chat | 10 | come sopra |
 | Scheda alimentare fotografata | Alimentazione → scheda | `photo:diet-scan` | foto, come in chat | 10 | `DietVisionService.MAX_REPLY_TOKENS = 6000` |
@@ -208,6 +210,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Pagine di salute al minuto per rete | `/actuator/health` e le sue due sonde, aperte a tutti e contate insieme: dicono solo lo stato, e Railway chiama `/actuator/health/readiness` a ogni deploy (dal 12/11) | `HealthPageThrottle.PER_MINUTE = 30` | 30 |
 | Password richiesta di nuovo al minuto, per atleta | cancellazioni e reset | `PasswordAttempts.PER_MINUTE = 5` | 5 |
 | Messaggi in chat al giorno, per atleta | anche le risposte al giro del dolore e il numero di un dolore scritto nel check-up | `app.ratelimit.chat-messages-per-day = 300` | 300 |
+| Turni a voce al minuto, per atleta (25/11, la chat vocale in prova) | una domanda detta e mandata dalla chat vocale; un turno vero dura più di quindici secondi, quindi il tetto ferma solo il telefono che sente la sua voce o un televisore. Oltre, la chat vocale si chiude con la sua frase, e scrivere resta possibile | `ChatController.VOICE_TURNS_PER_MINUTE = 4` | 4 |
 | Check-up all'ora, per atleta | anche ogni frase di «Come stai oggi?» (03/11), che può far leggere le note | `app.ratelimit.check-ins-per-hour = 12` | 12 |
 | Caricamenti `.FIT` all'ora, per atleta | | `app.ratelimit.uploads-per-hour = 10` | 10 |
 | Foto caricate all'ora, per atleta | ogni foto dell'app, prima del modello | `app.ratelimit.photos-per-hour = 20` | 20 |

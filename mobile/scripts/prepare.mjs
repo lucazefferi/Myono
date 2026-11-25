@@ -222,8 +222,8 @@ const IOS_ITALIAN = {
   NSHealthUpdateUsageDescription: 'Myono non scrive mai niente in Salute: legge solo i dati descritti sopra, dopo che l\'hai permesso.',
   NSCameraUsageDescription: 'Myono usa la fotocamera solo quando scegli di scattare una foto: un pasto da stimare, una scheda di palestra o una dieta da trascrivere, o la tua foto del profilo. Le foto si leggono e si buttano; si tiene solo la foto del profilo.',
   NSPhotoLibraryAddUsageDescription: 'Myono aggiunge un\'immagine alle tue Foto solo quando scegli Salva immagine per la cartolina di un allenamento. Non legge mai la tua libreria di foto.',
-  NSMicrophoneUsageDescription: 'Myono usa il microfono solo mentre detti un messaggio al coach: da quando tocchi il microfono a quando tocchi invia.',
-  NSSpeechRecognitionUsageDescription: 'Myono trasforma la tua voce in testo mentre detti un messaggio al coach.',
+  NSMicrophoneUsageDescription: 'Myono usa il microfono solo mentre detti un messaggio al coach o parli con lui nella chat vocale: da quando tocchi il microfono o apri la chat vocale a quando mandi il messaggio o tocchi Termina. Myono riceve solo il testo.',
+  NSSpeechRecognitionUsageDescription: 'Myono trasforma la tua voce in testo mentre detti un messaggio al coach o parli con lui nella chat vocale.',
   NSLocationWhenInUseUsageDescription: 'Myono usa la tua posizione per misurare distanza e passo mentre corri: da quando tocchi Avvia a quando metti in pausa, fermi o salvi, anche a schermo bloccato o con un\'altra app aperta, e iOS mostra che è in uso. La posizione resta sul telefono e non viene mandata a Myono né salvata; quando tocchi Salva si salvano solo i totali.'
 };
 
@@ -376,8 +376,10 @@ for (const platform of platforms) {
     // con i permessi dell'app: senza questa frase iOS chiude l'app al tocco. Solo aggiungere: la libreria non si legge mai,
     // il selettore delle foto non chiede permessi (native-projects.test.mjs).
     info.NSPhotoLibraryAddUsageDescription = 'Myono adds a picture to your Photos only when you choose Save Image for the share card of a workout. It never reads your photo library.';
-    info.NSMicrophoneUsageDescription = 'Myono uses the microphone only while you dictate a message to the coach: from when you tap the microphone until you tap send.';
-    info.NSSpeechRecognitionUsageDescription = 'Myono turns your voice into text while you dictate a message to the coach.';
+    // Dal 25/11 anche la chat vocale (in prova): lì il microfono resta aperto fino a «Termina», non per una frase sola,
+    // e la frase di prima («until you tap send») non lo diceva. App Review tiene l'app alla frase.
+    info.NSMicrophoneUsageDescription = 'Myono uses the microphone only while you dictate a message to the coach or talk to it in the voice chat: from when you tap the microphone or open the voice chat until you send the message or tap End. Myono receives only the text.';
+    info.NSSpeechRecognitionUsageDescription = 'Myono turns your voice into text while you dictate a message to the coach or talk to it in the voice chat.';
     // La corsa dal vivo (10/10): la posizione «mentre la usi», mai «sempre» - niente NSLocationAlways*
     // (mobile/tests/run-native.test.mjs). Dal lotto 5 (15/10) una corsa partita continua a schermo spento e con un'altra
     // app davanti: la modalita' in sottofondo `location`, e la sola (RunTracker, con la barra blu di iOS). Resta sul

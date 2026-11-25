@@ -123,7 +123,12 @@ build:
   WebView's cookies out of iCloud and local backups** (S-124: a restore on another iPhone opened
   already signed in); and the usage strings for the **camera, the microphone and speech
   recognition** (S-095): the pages offer "take a photo" in ten places and dictation on the bar, and
-  without them iOS closes the app at the camera and App Review rejects the build.
+  without them iOS closes the app at the camera and App Review rejects the build. Since 2026-11-25 the
+  microphone and speech sentences also name the **voice chat** of the coach's chat (a trial, `DECISIONI.md`
+  2026-11-25), where the microphone stays open until «Termina» and not for one sentence: they reach the
+  phones with the next build, and until then the installed app still says "only while you dictate" - one of
+  the reasons the trial starts for the admins alone. In the **Android** app the voice chat is not offered: the
+  WebView has neither the recognition nor the speech synthesis it needs.
 - On both, `mailto:` links open the mail app instead of being swallowed (S-033) - the privacy
   notice's channel for the GDPR rights.
 
