@@ -1630,7 +1630,7 @@
     "sandbag"
    ],
    "pattern": "SINGLE_LEG",
-   "equipment": "OTHER",
+   "equipment": "SANDBAG",
    "level": "BEGINNER",
    "role": "ASSISTANCE",
    "technique": 1,
@@ -2763,7 +2763,7 @@
     "crossfit"
    ],
    "pattern": "HORIZONTAL_PUSH",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "INTERMEDIATE",
    "role": "ASSISTANCE",
    "technique": 3,
@@ -4564,7 +4564,7 @@
     "elastico"
    ],
    "pattern": "VERTICAL_PULL",
-   "equipment": "OTHER",
+   "equipment": "BANDS",
    "level": "BEGINNER",
    "role": "MAIN",
    "technique": 1,
@@ -4808,7 +4808,7 @@
     "ocr"
    ],
    "pattern": "VERTICAL_PULL",
-   "equipment": "OTHER",
+   "equipment": "ROPE",
    "level": "INTERMEDIATE",
    "role": "ASSISTANCE",
    "technique": 3,
@@ -4852,7 +4852,7 @@
     "crossfit"
    ],
    "pattern": "VERTICAL_PULL",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "INTERMEDIATE",
    "role": "ASSISTANCE",
    "technique": 3,
@@ -6475,7 +6475,7 @@
     "strongman"
    ],
    "pattern": "CARRY",
-   "equipment": "OTHER",
+   "equipment": "SANDBAG",
    "level": "BEGINNER",
    "role": "ASSISTANCE",
    "technique": 2,
@@ -7012,7 +7012,7 @@
     "crossfit"
    ],
    "pattern": "POWER",
-   "equipment": "OTHER",
+   "equipment": "SANDBAG",
    "level": "INTERMEDIATE",
    "role": "ASSISTANCE",
    "technique": 2,
@@ -7665,7 +7665,7 @@
     "hyrox"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "SLED",
    "level": "BEGINNER",
    "role": "ASSISTANCE",
    "technique": 1,
@@ -7706,7 +7706,7 @@
     "slitta"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "SLED",
    "level": "BEGINNER",
    "role": "ASSISTANCE",
    "technique": 1,
@@ -7741,7 +7741,7 @@
     "slitta"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "SLED",
    "level": "BEGINNER",
    "role": "ACCESSORY",
    "technique": 1,
@@ -7873,7 +7873,7 @@
     "cardio"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "ROPE",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 1,
@@ -8130,7 +8130,7 @@
     "slitta"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "SLED",
    "level": "BEGINNER",
    "role": "ASSISTANCE",
    "technique": 1,
@@ -8173,7 +8173,7 @@
     "quadricipiti"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "SLED",
    "level": "BEGINNER",
    "role": "ASSISTANCE",
    "technique": 1,
@@ -8214,7 +8214,7 @@
     "crossfit"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "ROPE",
    "level": "BEGINNER",
    "role": "ACCESSORY",
    "technique": 1,
@@ -8257,7 +8257,7 @@
     "crossfit"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "ROPE",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 2,
@@ -9106,7 +9106,7 @@
     "ginnastica"
    ],
    "pattern": "HORIZONTAL_PUSH",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "INTERMEDIATE",
    "role": "ASSISTANCE",
    "technique": 2,
@@ -9219,7 +9219,7 @@
     "dip"
    ],
    "pattern": "HORIZONTAL_PUSH",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 2,
@@ -9583,7 +9583,7 @@
     "scapole"
    ],
    "pattern": "SHOULDER_ISOLATION",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 1,
@@ -9620,7 +9620,7 @@
     "dorso"
    ],
    "pattern": "HORIZONTAL_PULL",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "BEGINNER",
    "role": "ASSISTANCE",
    "technique": 1,
@@ -10427,7 +10427,7 @@
     "ginnastica"
    ],
    "pattern": "CORE",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "EXPERT",
    "role": "ACCESSORY",
    "technique": 3,
@@ -10464,7 +10464,7 @@
     "anelli"
    ],
    "pattern": "CORE",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "EXPERT",
    "role": "ACCESSORY",
    "technique": 2,
@@ -10766,7 +10766,7 @@
     "ocr"
    ],
    "pattern": "CARRY",
-   "equipment": "OTHER",
+   "equipment": "RINGS",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 1,
@@ -11113,7 +11113,7 @@
     "crossfit"
    ],
    "pattern": "CONDITIONING",
-   "equipment": "OTHER",
+   "equipment": "ROPE",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 1,

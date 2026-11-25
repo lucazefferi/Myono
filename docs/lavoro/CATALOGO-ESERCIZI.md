@@ -148,7 +148,7 @@ L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
 | `aliases` | **i sinonimi univoci**, nelle due lingue: collegano un nome scritto a mano a questo esercizio («panca piana», «bench press flat»). Unici in tutto il catalogo | 1 |
 | `searchWords` | **le parole di ricerca**: suggeriscono soltanto, non collegano mai («panca», «curl», «rematore» stanno su più esercizi) | 1 |
 | `pattern` | lo schema di movimento (§5.3) | 1 |
-| `equipment`, `level` | dalla sorgente | 1 |
+| `equipment`, `level` | dalla sorgente; dal 25/11 gli attrezzi che free-exercise-db chiamava tutti `OTHER` hanno il loro (`RINGS` 9, `SLED` 5, `ROPE` 5 - la fune, la corda per saltare, le battle rope -, `SANDBAG` 3, e la trazione con l'elastico in `BANDS`), perché il filtro «Attrezzo» li cerca per nome; in `OTHER` restano i 10 senza un attrezzo suo (trap bar, ruota, sbarra, box, TRX). `TheCatalogFiltersTest` rifiuta un `OTHER` che nel nome dice il suo attrezzo | 1 |
 | `retired` | tolto: non si propone più, non si cancella mai | 1 |
 | `role`, `technique`, `unilateral`, `load`, `minPlace`, `serves` | ruolo nella seduta, tecnica 1-3, un lato, cosa carica (`ExerciseLoad`), il luogo più povero dove si fa (corretto a mano: le trazioni vogliono una sbarra), le discipline che serve (§5.9) | 2 |
 | `cueIt`, `cueEn` | come si esegue, una o due frasi, testo semplice | 2 |
