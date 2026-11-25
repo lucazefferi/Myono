@@ -4765,6 +4765,30 @@ passare. Luca, 23/11: *«Sì, in lista»*.
 **Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
 nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
+## 104. I nomi di classe scritti per esteso: sostituirli con gli import — *in lista (25/11)*
+
+**Cos'è.** Luca, 25/11, guardando il diff della chat vocale: *«ma perché usi i pck estesi?»*, e poi *«in da fare metti
+controlla i pck per verificare che non ci siano pck estesi nel caso cambiarli»*. In molte classi il codice scrive il nome
+intero di una classe dentro alla riga - `app.myono.model.BodyArea`, `@org.springframework.beans.factory.annotation.Autowired`,
+`java.util.Optional` - invece di importarla e usarne il nome corto. Contati su `main` il 25/11, fuori dagli import, dai
+commenti e dai `{@link}`: **circa 3.100 righe in 377 file su 750** di `src/main/java` e **circa 4.100 in 716 su 1.420** di
+`src/test/java`. I più carichi: `WorkoutSessionService` (151), `CoachOperations` (109), `DashboardController` (104),
+`PlannedSessionService` (84), e fra le prove `CoachOperationsTest` (262).
+
+**Come.** A lotti per cartella - `model` e `dto`, `repository`, `service`, `controller` e `config`, poi le prove - un commit
+per lotto, **senza cambiare niente di quello che il codice fa**: solo righe di import in più e nomi corti. Restano per esteso,
+e sono le sole eccezioni: due classi con lo stesso nome corto usate nello stesso file, e il `{@link}` di un javadoc verso una
+classe che il file non usa (il compilatore lo accetta solo così: `src/main/java/CLAUDE.md`, `-Xdoclint`). Ogni lotto si
+compila **da pulito** e passa dalla suite intera: una prova che legge un sorgente e ci cerca un nome per esteso diventa rossa,
+e si corregge la prova. In fondo una prova che rifiuta un nome per esteso nuovo, con l'elenco delle eccezioni, perché lo stile
+non torni: il codice nuovo usa già gli import dal 25/11.
+
+**Quando.** Un lotto tocca centinaia di file: si fa quando nessun ramo aperto lavora in quella cartella, o i conflitti del
+rebase costano più del lotto.
+
+*Se non si fa:* non si rompe niente. Il codice resta più lungo da leggere, e ogni modifica nuova eredita lo stile del file
+che tocca, come è successo il 25/11.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -4829,6 +4853,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
+| **§104** | I nomi di classe per esteso | sostituirli con gli import, a lotti per cartella, senza cambiare quello che il codice fa: circa 3.100 righe in 377 file del codice e 4.100 in 716 delle prove; in fondo una prova che li rifiuta | nessun ramo aperto sulla cartella del lotto | in lista (25/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
