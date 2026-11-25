@@ -66,7 +66,7 @@ class CatalogCardsTest {
         catalogCards = new CatalogCards(workouts, templates, cards, plans, disciplines, accounts);
         when(disciplines.findFor(ATHLETE)).thenReturn(List.of());
         when(accounts.findById(ATHLETE)).thenReturn(Optional.empty());
-        when(plans.findByUserIdAndFromWorkoutIsNotNull(ATHLETE)).thenReturn(List.of());
+        when(plans.findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(ATHLETE)).thenReturn(List.of());
         when(plans.save(any(TrainingPlan.class))).thenAnswer(call -> call.getArgument(0));
     }
 
@@ -107,10 +107,10 @@ class CatalogCardsTest {
         assertThat(again.cardId()).isEqualTo(card.getId());
         verify(cards, times(2)).createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull());
         verify(disciplines, times(1)).findFor(ATHLETE);
-        verify(plans, times(1)).findByUserIdAndFromWorkoutIsNotNull(ATHLETE);
+        verify(plans, times(1)).findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(ATHLETE);
 
         // E la scrittura dopo - il piano riscritto, o il piano nuovo - le trova fra le schede dell'atleta, dal segno.
-        when(plans.findByUserIdAndFromWorkoutIsNotNull(ATHLETE)).thenReturn(List.copyOf(born));
+        when(plans.findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(ATHLETE)).thenReturn(List.copyOf(born));
         assertThat(catalogCards.writing(ATHLETE, Locale.ITALIAN)
                 .sessionFor(SportType.CROSSFIT, Workout.HYB_AEROBIC, 1, 8, false).orElseThrow().cardId())
                 .isEqualTo(card.getId());
@@ -129,16 +129,20 @@ class CatalogCardsTest {
     }
 
     @Test
-    @DisplayName("se la scheda non si può scrivere la seduta resta quella di prima, e la prossima riprova")
+    @DisplayName("se la scheda non si può scrivere la seduta resta quella di prima, e in quella scrittura non si riprova")
     void aCardThatCannotBeWrittenLeavesTheSessionAsItWas() {
         when(cards.createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull()))
                 .thenReturn(new TrainingPlanService.BlocksCreated(null, null));
         CatalogCards.Writing writing = catalogCards.writing(ATHLETE, Locale.ITALIAN);
         assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, 1, 8, false)).as("la libreria al tetto").isEmpty();
+        assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, 2, 8, false)).isEmpty();
+        assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_COMPROMISED, 2, 8, false)).isEmpty();
+        verify(cards, times(1)).createBlocks(eq(ATHLETE), any(PlanBlocksForm.class), isNull());
         verify(plans, never()).save(any(TrainingPlan.class));
 
+        // Un'altra scrittura riprova: nel frattempo l'atleta può aver fatto posto.
         cardsAreBorn(SportType.HYROX);
-        assertThat(writing.sessionFor(SportType.HYROX, Workout.HYB_METCON, 1, 8, false)).isPresent()
-                .hasValueSatisfying(chosen -> assertThat(chosen.cardId()).isEqualTo(born.get(0).getId()));
+        assertThat(catalogCards.writing(ATHLETE, Locale.ITALIAN).sessionFor(SportType.HYROX, Workout.HYB_METCON, 1, 8, false))
+                .isPresent().hasValueSatisfying(chosen -> assertThat(chosen.cardId()).isEqualTo(born.get(0).getId()));
     }
 }

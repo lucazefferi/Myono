@@ -314,7 +314,8 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     /**
      * La seduta si esegue con questa scheda (06/11): la seduta del test di forza di un piano, che nasce senza scheda dal
-     * generatore, prende quella del test ({@code StrengthTestCard}). Solo su una riga nuova, prima di salvarla.
+     * generatore, prende quella del test ({@code StrengthTestCard}); e dal 24/11 la seduta di Hyrox o di CrossFit presa dal
+     * catalogo degli allenamenti prende la sua ({@code CatalogCards}). Solo su una riga nuova, prima di salvarla.
      */
     public void openWith(UUID cardId) {
         this.planId = cardId;

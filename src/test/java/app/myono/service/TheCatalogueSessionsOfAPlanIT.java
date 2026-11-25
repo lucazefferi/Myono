@@ -40,6 +40,7 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
     @Autowired private PlanBookService book;
     @Autowired private PlanCalendar calendar;
     @Autowired private TrainingPlanService library;
+    @Autowired private app.myono.repository.TrainingPlanRepository schedules;
 
     private static PlanBookService.Request twelveWeeksOf(SportType sport) {
         return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, sport, null, 12, null, null, null,
@@ -58,6 +59,8 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
     @DisplayName("un piano di Hyrox: la corsa sotto fatica e il circuito sono allenamenti del catalogo, con la scheda")
     void aHyroxPlanTakesItsSessionsFromTheCatalogue() {
         UUID athlete = ItUsers.insert(jdbc, "catalogue-hyrox");
+        // La scheda di palestra che l'atleta aveva già: la sua, scritta prima di quelle del piano.
+        schedules.save(new app.myono.model.TrainingPlan(UUID.randomUUID(), athlete, "Gambe"));
         var outcome = book.create(athlete, twelveWeeksOf(SportType.HYROX));
         assertThat(outcome.error()).isNull();
 
@@ -81,7 +84,8 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
                 .as("in scarico e nel test la riga di prima").isNotEmpty();
 
         // Lo stesso allenamento che torna usa la stessa scheda: una per allenamento, non una per seduta.
-        long cards = jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ?", Long.class, athlete);
+        long cards = jdbc.queryForObject(
+                "SELECT count(*) FROM training_plans WHERE user_id = ? AND from_workout IS NOT NULL", Long.class, athlete);
         long distinct = fromCatalogue.stream().map(row -> row.get("from_workout")).distinct().count();
         assertThat(cards).isEqualTo(distinct).isLessThan(fromCatalogue.size());
         assertThat(jdbc.queryForObject(
@@ -92,7 +96,7 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
         List<Object> before = fromCatalogue.stream().map(row -> row.get("plan_id")).toList();
         calendar.write(athlete, outcome.planId(), Locale.ITALIAN);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ?", Long.class, athlete))
-                .as("nessuna scheda in più").isEqualTo(cards);
+                .as("nessuna scheda in più: quelle del catalogo e la sua").isEqualTo(cards + 1);
         assertThat(sessionsOf(outcome.planId()).stream().filter(row -> row.get("plan_id") != null)
                 .map(row -> row.get("plan_id")).toList()).isEqualTo(before);
 
@@ -100,9 +104,16 @@ class TheCatalogueSessionsOfAPlanIT extends DatabaseIntegrationTestBase {
         var week = calendar.week(athlete, outcome.planId(), 2, Locale.ITALIAN).orElseThrow();
         assertThat(week.rows()).filteredOn(row -> row.card() != null).isNotEmpty().allSatisfy(row -> {
             assertThat(library.find(athlete, row.card())).isPresent();
-            assertThat(row.how()).as("a cosa serve, non «scheda senza esercizi»").isNotBlank()
-                    .doesNotContain("esercizi");
+            assertThat(row.how()).as("quanto dura e a cosa serve, senza la frase degli esercizi di una palestra")
+                    .matches("(?s)\\d+' · \\S.*");
         });
+        // Le schede del catalogo non consumano il tetto delle cinquanta dell'atleta, e non coprono le sue sulla dashboard.
+        // E il coach legge ancora la sua scheda di palestra, anche con dieci schede a blocchi più recenti davanti.
+        assertThat(cards).as("abbastanza da riempire la pagina del coach").isGreaterThanOrEqualTo(10);
+        assertThat(library.isFull(athlete)).isFalse();
+        assertThat(library.count(athlete)).as("le sue: una").isEqualTo(1);
+        assertThat(library.recent(athlete)).extracting(app.myono.dto.TrainingPlanView::name).containsExactly("Gambe");
+        assertThat(library.forCoach(athlete)).extracting(app.myono.dto.TrainingPlanView::name).containsExactly("Gambe");
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 

@@ -40,7 +40,7 @@ import app.myono.repository.UserDisciplineRepository;
 @Service
 public class ScheduleTemplates {
 
-    /** Il chilometro secco di chi non l'ha detto: lo stesso ripiego di {@code PlanCalendar.specOf}. */
+    /** Il chilometro secco di chi non l'ha detto né si ricava ({@link #flatPaceOf}): lo stesso ripiego di {@code PlanCalendar.specOf}. */
     static final int PACE_IF_UNSAID = 300;
     /** I cento metri in vasca di chi non l'ha detto: quelli del piano ({@link PlanWriter#SWIM_PACE_IF_UNSAID}). */
     static final int SWIM_PACE_IF_UNSAID = PlanWriter.SWIM_PACE_IF_UNSAID;
@@ -130,7 +130,8 @@ public class ScheduleTemplates {
                     accounts.findById(userId).map(UserAccount::getSex).orElse(null), locale));
             return form;
         }
-        int flat = paceOf(userId, SportType.RUNNING, PACE_IF_UNSAID);
+        Integer declared = flatPaceOf(disciplines.findFor(userId));
+        int flat = declared != null ? declared : PACE_IF_UNSAID;
         int swim = swimPaceOf(userId);
         List<PlanBlocksForm.BlockRow> rows = new ArrayList<>();
         switch (template) {
@@ -226,6 +227,25 @@ public class ScheduleTemplates {
                 : declared.skill() != null ? declared.skill() : SkillLevel.BEGINNER;
     }
 
+    /**
+     * Il chilometro secco dell'atleta, in secondi, o null se non si sa: quello detto per la corsa; altrimenti, per chi ha
+     * detto il tempo di Hyrox ma non il passo di corsa, la corsa di gara meno lo scarto dei piani
+     * ({@link PlanWriter#HYROX_RUN_OVER_FLAT}). Una regola sola per il piano ({@code PlanCalendar.specOf}), per i modelli e
+     * per le schede del catalogo (lotto 4, 24/11): prima chi non aveva detto il passo aveva il ripiego di 5:00 ovunque, e
+     * a chi corre l'Hyrox a 4:30 la soglia e le ripetute uscivano più lente del passo di gara.
+     */
+    public static Integer flatPaceOf(List<AthleteDiscipline> mine) {
+        Integer running = mine.stream()
+                .filter(row -> row.sport() == SportType.RUNNING && row.level() != null && row.level().paceOneKm() != null)
+                .map(row -> row.level().paceOneKm()).filter(pace -> pace > 0).findFirst().orElse(null);
+        if (running != null) {
+            return running;
+        }
+        AthleteDiscipline.Level hyrox = declared(mine, SportType.HYROX);
+        Integer race = PlanWriter.hyroxRunPace(hyrox.hyroxFull(), hyrox.hyroxHalf());
+        return race == null ? null : race - PlanWriter.HYROX_RUN_OVER_FLAT;
+    }
+
     private static AthleteDiscipline.Level declared(List<AthleteDiscipline> mine, SportType sport) {
         return mine.stream().filter(row -> row.sport() == sport && row.level() != null)
                 .map(AthleteDiscipline::level).findFirst().orElse(AthleteDiscipline.Level.NOTHING_DECLARED);
@@ -238,31 +258,19 @@ public class ScheduleTemplates {
      * <p><b>La corsa di gara</b> è quella dell'Hyrox: dal tempo dichiarato, o il chilometro secco più
      * {@link PlanWriter#HYROX_RUN_OVER_FLAT}. Un allenamento di CrossFit non la usa ({@link WorkoutCatalog}).
      *
-     * <p><b>Il chilometro secco di chi ha detto il tempo di Hyrox ma non il passo di corsa</b> viene dal tempo: la corsa
-     * di gara meno lo stesso scarto (lotto 4, 24/11). Prima era il ripiego di 5:00 per tutti, e a chi corre l'Hyrox a 4:30
-     * la soglia e le ripetute uscivano più lente del passo di gara.
+     * <p>Il chilometro secco è quello di {@link #flatPaceOf}, lo stesso del piano.
      */
     private List<PlanBlocksForm.BlockRow> fromTheCatalog(List<AthleteDiscipline> mine, SportType sport,
             CatalogWorkout workout, Sex sex, java.util.Locale locale) {
         AthleteDiscipline.Level hyrox = declared(mine, SportType.HYROX);
         Integer race = PlanWriter.hyroxRunPace(hyrox.hyroxFull(), hyrox.hyroxHalf());
-        int flat = mine.stream()
-                .filter(row -> row.sport() == SportType.RUNNING && row.level() != null && row.level().paceOneKm() != null)
-                .map(row -> row.level().paceOneKm()).filter(pace -> pace > 0).findFirst()
-                .orElse(race != null ? Math.max(1, race - PlanWriter.HYROX_RUN_OVER_FLAT) : PACE_IF_UNSAID);
+        Integer declared = flatPaceOf(mine);
+        int flat = declared != null ? declared : PACE_IF_UNSAID;
         return blocks.rows(workout.versions().get(levelOf(mine, sport)),
                 new WorkoutBlocks.Paces(flat + PlanWriter.EASY_OFFSET,
                         race != null ? race : flat + PlanWriter.HYROX_RUN_OVER_FLAT,
                         flat + PlanWriter.THRESHOLD_OFFSET, flat + PlanWriter.INTERVALS_OFFSET),
                 sex, locale, sport);
-    }
-
-    private int paceOf(UUID userId, SportType sport, int fallback) {
-        return disciplines.findFor(userId).stream()
-                .filter(row -> row.sport() == sport && row.level() != null && row.level().paceOneKm() != null)
-                .map(row -> row.level().paceOneKm())
-                .filter(pace -> pace > 0)
-                .findFirst().orElse(fallback);
     }
 
     /**

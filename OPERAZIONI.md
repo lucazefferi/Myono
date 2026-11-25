@@ -807,8 +807,9 @@ nel database i nomi già scritti, che l'immagine vecchia non legge e non tocca.
 
 **`V252` è additiva, e da lì un piano scrive schede** (24/11/2026): `training_plans.from_workout`, nullabile, con un
 indice parziale. Un piano di Hyrox o di CrossFit scrive per l'atleta una scheda per ogni allenamento del catalogo che usa
-(una decina al più, riusate dai piani dopo), dentro al tetto delle cinquanta schede: al tetto le sedute restano righe
-senza scheda, e il piano si scrive lo stesso. Dopo un rollback le schede restano nella libreria dell'atleta come schede
+(fino a diciannove per l'Hyrox e sedici per il CrossFit, per livello; riusate dai piani dopo). **Non contano nel tetto
+delle cinquanta schede dell'atleta**; chi è già al tetto con le sue non ne riceve, le sedute restano righe senza scheda,
+e il piano si scrive lo stesso. Dopo un rollback le schede restano nella libreria dell'atleta come schede
 di Myono qualunque, e le sedute già scritte continuano ad aprirle.
 
 **Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di

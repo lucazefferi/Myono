@@ -88,10 +88,18 @@ class CatalogSessionsTest {
     }
 
     @Test
-    @DisplayName("la stessa settimana riscritta dà lo stesso allenamento, e l'ultimo scelto non torna subito")
+    @DisplayName("riscrivere il piano da metà ridà gli stessi allenamenti, e l'ultimo scelto non torna subito")
     void aRewrittenWeekKeepsItsWorkout() {
+        // Il piano intero, e lo stesso piano riscritto dalla settimana 5: chi riscrive non sa che cosa c'era prima.
+        List<CatalogWorkout> whole = plan(SportType.CROSSFIT, Workout.HYB_WOD, 12);
+        String last = null;
+        for (int week = 5; week <= 12; week++) {
+            CatalogWorkout again = CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, week, 12, last)
+                    .orElseThrow();
+            assertThat(again.id()).as("settimana " + week).isEqualTo(whole.get(week - 1).id());
+            last = again.id();
+        }
         Optional<CatalogWorkout> first = CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, 5, 12, null);
-        assertThat(CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, 5, 12, null)).isEqualTo(first);
         assertThat(CatalogSessions.pick(ALL, SportType.CROSSFIT, Workout.HYB_WOD, 5, 12, first.orElseThrow().id()))
                 .as("lo stesso della settimana prima: si prende il successivo").isPresent().isNotEqualTo(first);
     }

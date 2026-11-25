@@ -855,13 +855,17 @@ public class PlanCalendar {
                     .filter(one -> planId.equals(one.getMacroCycleId())
                             || one.getMacroCycleId() == null && sports.contains(one.getSport()))
                     .toList();
-            // Le schede dell'atleta (e quelle che Myono ha scritto per il piano) dicono i loro esercizi e si aprono: la
-            // libreria e le righe del piano, solo quando la settimana ne ha una. La libreria è dell'atleta: una scheda che
-            // non è sua non si trova, e la riga non porta da nessuna parte.
+            // Le schede dell'atleta (e quelle che Myono ha scritto per il piano) dicono i loro esercizi e si aprono: le
+            // schede di questa settimana e le righe del piano, solo quando la settimana ne ha una. Solo quelle, e non la
+            // libreria intera: la proposta di un piano legge ogni settimana, e da quando le sedute di Hyrox e CrossFit hanno
+            // una scheda ogni settimana ne ha. Lette per atleta: una scheda che non è sua non si trova, e la riga non porta
+            // da nessuna parte.
             Map<UUID, app.myono.dto.TrainingPlanView> cards = new java.util.HashMap<>();
             Set<UUID> byMyono = new java.util.HashSet<>();
             if (mine.stream().anyMatch(one -> one.getPlanId() != null)) {
-                schedules.library(userId).forEach(view -> cards.put(view.id(), view));
+                schedules.withIds(userId, mine.stream().map(PlannedSession::getPlanId)
+                        .filter(java.util.Objects::nonNull).collect(Collectors.toSet()))
+                        .forEach(view -> cards.put(view.id(), view));
                 planCards.ofPlan(userId, planId).stream().filter(MacroCycleCard::isMyonoWrote)
                         .forEach(card -> byMyono.add(card.getPlanId()));
             }
@@ -1184,8 +1188,10 @@ public class PlanCalendar {
             weeklyKm = kmRow != null && kmRow.weeklyKm() != null && kmRow.weeklyKm().signum() > 0 ? kmRow.weeklyKm()
                     : BigDecimal.valueOf(discipline == SportType.HIKING ? 15 : 20);
         }
+        // Il passo scritto nel modulo, poi quello dell'atleta - detto per la corsa, o ricavato dal tempo di Hyrox: la regola
+        // dei modelli e delle schede del catalogo (ScheduleTemplates.flatPaceOf), perché piano e scheda dicano lo stesso.
         Integer pace = plan.getBaselinePaceSecPerKm() != null ? Integer.valueOf(plan.getBaselinePaceSecPerKm())
-                : running != null && running.level() != null ? running.level().paceOneKm() : null;
+                : ScheduleTemplates.flatPaceOf(mine);
         boolean novice = row != null && row.level() != null && Integer.valueOf(0).equals(row.level().yearsTraining());
         PlanPurpose purpose = leading(plan.getPurposes());
         int sessions = Math.max(2, Math.min(7, perWeek));

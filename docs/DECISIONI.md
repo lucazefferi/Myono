@@ -51458,19 +51458,25 @@ nel file.
   circuito, il WOD, l'aerobico); **quale allenamento lo fa lo sceglie `CatalogSessions`**, un conto senza il modello. Lo
   stimolo che la seduta chiede restringe gli allenamenti della disciplina (Hyrox: la corsa sotto fatica è «ritmo gara»,
   il circuito «soglia» o «forza resistente»; CrossFit: il WOD «ritmo gara» o «forza resistente», il circuito «soglia»,
-  l'aerobico «aerobico»); fra quelli si gira con il numero della settimana, nell'ordine del file, così **lo stesso non
-  torna finché non sono passati tutti** e una settimana riscritta dà lo stesso allenamento. **Una simulazione di gara
+  l'aerobico «aerobico»); fra quelli si gira con il numero della settimana, nell'ordine del file, così **ogni allenamento
+  ha il suo turno prima che uno torni** e riscrivere il piano da metà ridà gli stessi (salvo dove gli allenamenti sono
+  due, come l'aerobico di CrossFit: lì conta anche quello della seduta prima). **Una simulazione di gara
   sta solo nella seconda metà del piano.**
 - **Ogni seduta ha la sua scheda** (`CatalogCards`): l'allenamento nella versione del livello dell'atleta, con i suoi
   passi e i chili del suo sesso, scritto dalla strada di ogni scheda a blocchi. La riga del calendario dice il nome, i
   minuti e a cosa serve («Corsa e slitte · 40' · La corsa dopo le slitte…») e si esegue con «Esegui».
 - **Una scheda per allenamento e livello, riusata** (`training_plans.from_workout`, V252): lo stesso allenamento torna più
-  volte in un piano e nel piano dopo, e senza il segno ogni riscrittura ne scriverebbe un'altra uguale, fino al tetto
-  delle cinquanta schede. Si riconosce dal segno e non dal nome, come la scheda del test di forza; se l'atleta l'ha
+  volte in un piano e nel piano dopo, e senza il segno ogni riscrittura ne scriverebbe un'altra uguale. **Non consumano
+  il tetto delle cinquanta schede dell'atleta**: un piano di Hyrox e CrossFit ne scrive anche trenta, e il loro limite è
+  il catalogo. Non coprono le sue schede sulla dashboard, e il coach continua a leggere quelle di palestra. Si riconosce dal segno e non dal nome, come la scheda del test di forza; se l'atleta l'ha
   cambiata resta com'è - è sua. Sta fra le schede di Myono in «Scegli la scheda».
 - **Il chilometro secco di chi ha detto il tempo di Hyrox ma non il passo di corsa** viene dal tempo (la corsa di gara
   meno lo scarto dei piani): prima era il ripiego di 5:00, e a chi corre l'Hyrox a 4:30 la soglia e le ripetute delle
-  schede uscivano più lente del passo di gara.
+  schede uscivano più lente del passo di gara. Una regola sola (`ScheduleTemplates.flatPaceOf`) per le schede, i modelli
+  e **il piano**, che prima scriveva la corsa facile dello stesso atleta dal ripiego.
+- **Il carico di una seduta con una scheda a blocchi** è quello della sua disciplina e del suo tipo, come prima di avere
+  la scheda: una scheda a blocchi non ha esercizi da cui leggerlo, e al coach arrivava «nessun carico», senza l'avviso
+  per il giorno dopo.
 
 **Cosa non si fa, di proposito.**
 
@@ -51480,8 +51486,12 @@ nel file.
   di palestra). Un atleta senza slitta trova «Corsa e slitte», e la scheda si cambia.
 - **Il blocco verso una gara di Hyrox** (`ProgrammeWriter`) resta com'è: ha le sue sedute e la sua pagina.
 - **L'OCR** non è nel catalogo (lotto 3), **il test** resta il suo, **la corsa e la forza** restano del generatore.
-- **Se la scheda non si può scrivere** (la libreria al tetto) la seduta resta la riga generica: il piano si scrive lo
-  stesso.
+- **Chi è già al tetto con le sue schede** non ne riceve dal catalogo: la seduta resta la riga generica, e il piano si
+  scrive lo stesso.
+- **Una seduta accorciata** (da un dolore, o riorganizzando) ha meno minuti, ma «Esegui» apre la scheda intera: come
+  per ogni seduta con una scheda.
+- **Dove cadono le simulazioni** lo decide l'ordine del file: in dodici settimane la gara intera alla settima, la
+  seconda metà alla nona (l'ottava è scarico). Sta nella seconda metà, ma se sia il punto giusto è di Davide.
 - **Una scheda già scritta non si riscrive** quando l'atleta cambia passo o livello: resta quella, finché non la cambia
   o non la butta. Un livello nuovo ne scrive un'altra.
 - **Se i chilometri di una scheda devono contare i metri delle stazioni** resta una domanda per Davide: la seduta dal

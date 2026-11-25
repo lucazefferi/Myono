@@ -33,8 +33,9 @@ import app.myono.repository.UserDisciplineRepository;
  * seduta scrive la scheda, le altre la ritrovano, anche se l'atleta l'ha cambiata - è sua, e i numeri che ha corretto
  * restano. Una scheda buttata nel Cestino non si trova più, e la seduta dopo ne scrive una nuova.
  *
- * <p><b>Se non si può scrivere</b> - la libreria al tetto - la seduta resta la riga generica di prima: il piano si
- * scrive lo stesso.
+ * <p><b>Non consumano il tetto delle schede dell'atleta</b> ({@code countByUserIdAndFromWorkoutIsNull}): un piano di Hyrox
+ * e CrossFit ne scrive anche trenta, e il loro limite è il catalogo - una per allenamento e livello. Chi è già al tetto
+ * con le sue non ne riceve: la seduta resta la riga generica di prima, e il piano si scrive lo stesso.
  */
 @Service
 public class CatalogCards {
@@ -76,6 +77,8 @@ public class CatalogCards {
         private List<AthleteDiscipline> mine;
         private Sex sex;
         private Map<String, UUID> written;
+        /** Se una scheda non si è potuta scrivere: la libreria non si svuota a metà scrittura, e non si riprova. */
+        private boolean full;
         /** L'ultimo allenamento scelto per ogni seduta di ogni disciplina: non torna due volte di fila. */
         private final Map<String, String> last = new HashMap<>();
 
@@ -116,7 +119,7 @@ public class CatalogCards {
             mine = disciplines.findFor(userId);
             sex = accounts.findById(userId).map(UserAccount::getSex).orElse(null);
             written = new HashMap<>();
-            for (TrainingPlan card : plans.findByUserIdAndFromWorkoutIsNotNull(userId)) {
+            for (TrainingPlan card : plans.findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(userId)) {
                 written.putIfAbsent(card.getFromWorkout(), card.getId());
             }
         }
@@ -128,8 +131,12 @@ public class CatalogCards {
             if (known != null) {
                 return Optional.of(known);
             }
+            if (full) {
+                return Optional.empty();
+            }
             UUID born = cards.createBlocks(userId, templates.written(mine, sex, sport, workout, locale), null).planId();
             if (born == null) {
+                full = true;
                 return Optional.empty();
             }
             return plans.findByIdAndUserId(born, userId).map(card -> {

@@ -245,6 +245,7 @@ class ScheduleTemplatesTest {
                 .isEqualTo(ScheduleTemplates.km(race - PlanWriter.HYROX_RUN_OVER_FLAT + PlanWriter.EASY_OFFSET));
         assertThat(card.apply(unsaid).getBlocks().get(0).getSets().get(0).getTarget()).as("senza niente, il ripiego")
                 .isEqualTo(ScheduleTemplates.km(ScheduleTemplates.PACE_IF_UNSAID + PlanWriter.EASY_OFFSET));
+        assertThat(ScheduleTemplates.flatPaceOf(List.of())).as("niente di detto: non si sa").isNull();
         assertThat(ScheduleTemplates.levelOf(List.of(new AthleteDiscipline(SportType.HYROX, null, 3, fast)),
                 SportType.HYROX)).isEqualTo(app.myono.model.SkillLevel.ADVANCED);
         assertThat(ScheduleTemplates.levelOf(List.of(), SportType.CROSSFIT)).as("chi non l'ha detto comincia")

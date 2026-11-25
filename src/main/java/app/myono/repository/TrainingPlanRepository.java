@@ -51,10 +51,32 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 
     List<TrainingPlan> findByUserIdOrderByPositionAscUpdatedAtDesc(UUID userId);
 
-    long countByUserId(UUID userId);
+    /**
+     * Quante schede ha l'atleta, senza quelle che un piano ha scritto dal catalogo degli allenamenti (V252): è il conto
+     * del tetto delle schede. Quelle del catalogo non lo consumano - un piano di Hyrox e CrossFit ne scrive anche
+     * trenta, e toglierebbero il posto alle schede che l'atleta scrive da sé - e hanno il loro limite nel catalogo: una
+     * per allenamento e livello.
+     */
+    long countByUserIdAndFromWorkoutIsNull(UUID userId);
 
-    /** Le schede che il piano ha scritto dal catalogo degli allenamenti (V252), per ritrovarle: poche, con il loro indice. */
-    List<TrainingPlan> findByUserIdAndFromWorkoutIsNotNull(UUID userId);
+    /**
+     * Le schede che il piano ha scritto dal catalogo degli allenamenti (V252), per ritrovarle, dalla più vecchia: se due
+     * portano lo stesso segno - una ripristinata dal Cestino dopo che ne era nata un'altra - vale sempre la prima.
+     */
+    List<TrainingPlan> findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(UUID userId);
+
+    /**
+     * Le prime schede dell'atleta senza quelle scritte dal catalogo degli allenamenti (V252): la carta della dashboard,
+     * dove le sue schede non devono sparire dietro a quelle che un piano ha appena scritto.
+     */
+    List<TrainingPlan> findByUserIdAndFromWorkoutIsNullOrderByPositionAscUpdatedAtDesc(UUID userId, Pageable pageable);
+
+    /**
+     * Le prime schede dell'atleta in questi sport: quelle di palestra per il coach. Il filtro sta nella query e non dopo
+     * la pagina: con dieci schede a blocchi più recenti la pagina tornava vuota, e il coach non vedeva nessuna scheda.
+     */
+    List<TrainingPlan> findByUserIdAndSportInOrderByPositionAscUpdatedAtDesc(UUID userId,
+            java.util.Collection<app.myono.model.SportType> sports, Pageable pageable);
 
     /**
      * Gli esercizi del catalogo che l'atleta ha su una scheda con un carico scritto: quelli che fa davvero, e su cui

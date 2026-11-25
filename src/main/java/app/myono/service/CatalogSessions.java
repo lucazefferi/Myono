@@ -19,9 +19,11 @@ import app.myono.model.SportType;
  * qui si sceglie l'allenamento che lo fa: un conto, senza il modello, uguale ogni volta.
  *
  * <p><b>Come si sceglie.</b> Lo stimolo che la seduta chiede ({@link #stimuliOf}) restringe gli allenamenti della
- * disciplina; fra quelli si gira con il numero della settimana, nell'ordine del file, così lo stesso non torna finché non
- * sono passati tutti, e una settimana riscritta a metà piano dà lo stesso allenamento di prima. Una simulazione di gara
- * sta solo nella seconda metà del piano. Il livello non si sceglie qui: ogni allenamento ha la versione di ogni livello,
+ * disciplina; fra quelli si gira con il numero della settimana, nell'ordine del file: ogni allenamento ha il suo turno
+ * prima che uno torni, e la scelta dipende dalla settimana e non da quante volte si è scritto il piano - riscriverlo da
+ * metà ridà gli stessi allenamenti. Fa eccezione chi ha pochi allenamenti fra cui girare (l'aerobico di CrossFit ne ha
+ * due): lì conta anche quello della seduta prima, per non ripeterlo, e dopo una settimana di scarico una riscrittura
+ * può dare l'altro. Una simulazione di gara sta solo nella seconda metà del piano. Il livello non si sceglie qui: ogni allenamento ha la versione di ogni livello,
  * e quella dell'atleta la prende chi scrive la scheda ({@link ScheduleTemplates#levelOf}).
  *
  * <p><b>Cosa non guarda</b>, di proposito: il luogo dove l'atleta si allena, che il profilo non ha (lo chiede solo il
@@ -84,7 +86,8 @@ final class CatalogSessions {
         }
         int at = Math.floorMod(week - 1, fit.size());
         CatalogWorkout chosen = fit.get(at);
-        // La simulazione che entra a metà piano allunga il giro, e il conto potrebbe ridare quello di una settimana fa.
+        // Una settimana di scarico in mezzo, o due sedute uguali nella stessa settimana, e il conto ridarebbe l'allenamento
+        // della seduta prima: con pochi allenamenti fra cui girare capita.
         if (fit.size() > 1 && chosen.id().equals(last)) {
             chosen = fit.get((at + 1) % fit.size());
         }

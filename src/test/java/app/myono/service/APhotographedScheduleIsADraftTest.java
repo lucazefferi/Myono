@@ -77,7 +77,7 @@ class APhotographedScheduleIsADraftTest {
         assertThat(draft.exercises().get(0).sets().size()).isLessThan(40);
 
         assertThat(service(plans).scannedDraft(ATHLETE, List.of(new ScannedExercise("", List.of(), null)))).isEmpty();
-        when(plans.countByUserId(ATHLETE)).thenReturn(50L);
+        when(plans.countByUserIdAndFromWorkoutIsNull(ATHLETE)).thenReturn(50L);
         assertThat(service(plans).isFull(ATHLETE)).isTrue();
         assertThat(service(plans).scannedDraft(ATHLETE, many)).as("al tetto delle schede").isEmpty();
     }

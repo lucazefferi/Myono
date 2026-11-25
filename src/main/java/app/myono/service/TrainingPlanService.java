@@ -141,7 +141,7 @@ public class TrainingPlanService {
      */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> recent(UUID userId) {
-        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
+        return plans.findByUserIdAndFromWorkoutIsNullOrderByPositionAscUpdatedAtDesc(
                         userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
                 .stream().map(TrainingPlanService::toView).toList();
     }
@@ -272,6 +272,16 @@ public class TrainingPlanService {
     }
 
     /**
+     * Le schede dell'atleta con questi id, con i loro blocchi: quelle che non sono sue non tornano. Per chi ne mostra
+     * poche - le righe di una settimana di un piano - e non deve leggere la libreria intera a ogni settimana.
+     */
+    @Transactional(readOnly = true)
+    public List<TrainingPlanView> withIds(UUID userId, java.util.Collection<UUID> ids) {
+        return ids == null || ids.isEmpty() ? List.of()
+                : plans.findByUserIdAndIdIn(userId, ids).stream().map(this::toViewWithBlocks).toList();
+    }
+
+    /**
      * Le schede di palestra soltanto: per chi legge esercizi e carichi - il ritratto dell'atleta, la storia di un
      * esercizio. Una scheda di corsa li' sarebbe «una scheda senza esercizi», che non e'. Le schede a blocchi nel
      * prompt sono il lotto L5 (DA-FARE §37).
@@ -284,15 +294,20 @@ public class TrainingPlanService {
     /** The bounded, most relevant slice exposed to the conversational coach: gym schedules, as {@link #gym}. */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> forCoach(UUID userId) {
-        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
-                        userId, PageRequest.of(0, MAX_PLANS_FOR_COACH))
-                .stream().filter(plan -> !plan.getSport().usesBlocks()).map(TrainingPlanService::toView).toList();
+        List<SportType> gymSports = java.util.Arrays.stream(SportType.values()).filter(sport -> !sport.usesBlocks())
+                .toList();
+        return plans.findByUserIdAndSportInOrderByPositionAscUpdatedAtDesc(userId, gymSports,
+                        PageRequest.of(0, MAX_PLANS_FOR_COACH))
+                .stream().map(TrainingPlanService::toView).toList();
     }
 
-    /** How many there are, so the dashboard knows whether the list holds more than it showed. */
+    /**
+     * How many there are, so the dashboard knows whether the list holds more than it showed - without the ones a plan
+     * wrote from the workout catalogue (V252), which {@link #recent} does not show either.
+     */
     @Transactional(readOnly = true)
     public long count(UUID userId) {
-        return plans.countByUserId(userId);
+        return plans.countByUserIdAndFromWorkoutIsNull(userId);
     }
 
     /**
@@ -351,7 +366,7 @@ public class TrainingPlanService {
      */
     @Transactional
     public Optional<UUID> create(UUID userId, String name, SportType sport) {
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
@@ -380,7 +395,7 @@ public class TrainingPlanService {
      */
     @Transactional
     public Optional<FromWorkout> createFromWorkout(UUID userId, String name, List<app.myono.dto.KeepOffer.Kept> exercises) {
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; the workout is not kept as a schedule", userId);
             return Optional.empty();
         }
@@ -423,7 +438,7 @@ public class TrainingPlanService {
         if (sport == null) {
             return new BlocksCreated(null, "plan.blocks.error.sport");
         }
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return new BlocksCreated(null, null);
         }
@@ -749,7 +764,7 @@ public class TrainingPlanService {
      */
     @Transactional
     public Optional<UUID> createStarted(UUID userId, PlanSaveForm form) {
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
@@ -922,7 +937,7 @@ public class TrainingPlanService {
             boolean keepTheWords) {
         if (drafts == null || drafts.isEmpty()
                 || drafts.size() > MAX_COACH_PLANS_PER_DRAFT
-                || plans.countByUserId(userId) + drafts.size() > MAX_PLANS_PER_USER) {
+                || plans.countByUserIdAndFromWorkoutIsNull(userId) + drafts.size() > MAX_PLANS_PER_USER) {
             return Optional.empty();
         }
         for (CoachPlanDraft draft : drafts) {
@@ -1410,7 +1425,7 @@ public class TrainingPlanService {
 
     /** Se l'atleta ha gia' tutte le schede che puo' avere: una nuova non nascerebbe, e una foto non va letta per lei. */
     public boolean isFull(UUID userId) {
-        return plans.countByUserId(userId) >= MAX_PLANS_PER_USER;
+        return plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER;
     }
 
     /**

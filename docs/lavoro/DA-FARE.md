@@ -4792,8 +4792,8 @@ attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regol
 della tabella (categoria Open; la Pro non c'è, e «leggero» e «pesante» restano parole finché non dice di quanto), e **la
 rilettura degli allenamenti di CrossFit**, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`). **Aspetta Luca e
 Davide:** se un blocco di Hyrox deve poter nominare un esercizio che non è una stazione (l'Hyrox «senza slitta»). **Dopo il
-catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Aspetta Davide, dal lotto 4:** quale allenamento fare nelle settimane di scarico, e se i chilometri di una scheda
-devono contare i metri delle stazioni. **Aspetta Luca:** se chiedere all'atleta dove si allena (palestra con la slitta o
+catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Aspetta Davide, dal lotto 4:** quale allenamento fare nelle settimane di scarico, in che settimane mettere le
+simulazioni di gara (oggi subito dopo metà piano), e se i chilometri di una scheda devono contare i metri delle stazioni. **Aspetta Luca:** se chiedere all'atleta dove si allena (palestra con la slitta o
 no), per non dargli «Corsa e slitte» dove la slitta non c'è. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.
 
 ## 105. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, fatto il 24/11 tranne il fusibile*
