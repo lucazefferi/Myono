@@ -624,7 +624,10 @@ public class PlanCalendar {
         PlannedSession session = row(userId, planId, day, sport, kind, chosen.km(), chosen.minutes(),
                 note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
         session.openWith(chosen.cardId());
-        session.runInside(chosen.runKm());
+        // La corsa dentro la seduta, solo per l'Hyrox (V254): la settimana di corsa la conta, fatta la seduta.
+        if (sport == SportType.HYROX) {
+            session.runInside(chosen.runKm());
+        }
         return session;
     }
 

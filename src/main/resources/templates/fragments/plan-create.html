@@ -145,18 +145,27 @@
                 <div class="plan-create-exercise-body">
                     <label class="plan-create-field plan-create-exercise-name">
                         <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
-                               th:name="'exercises[' + ${exRow.index} + '].name'"
-                               th:value="${ex.name()}" data-catalog-field
-                               th:attr="placeholder=#{plan.add.exercisePlaceholder},
-                                        aria-label=#{plan.field.exercise},
-                                        data-catalog-suggest=#{exercise.catalog.suggest}">
-                        <!--/* L'id scelto dal menu a tendina (app.js, «Il menu a tendina degli esercizi»): vuoto finche'
-                             non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. In una
-                             proposta di Myono arriva gia' scritto: l'esercizio l'ha scelto Java dal catalogo
-                             (GymPlanFromCatalog), e cambiare il nome lo toglie come una scelta dal menu. */-->
-                        <input type="hidden" data-catalog-id
-                               th:name="'exercises[' + ${exRow.index} + '].catalogId'" th:value="${ex.catalogId()}">
+                        <!--/* I cursori accanto al nome (25/11, il mock A dei filtri): il catalogo con i filtri, e la scelta
+                             scrive il nome e l'id come il menu a tendina (catalogo.js). Il nome, l'id e i cursori stanno
+                             nello stesso contenitore: e' li' che il menu cerca l'id. */-->
+                        <div class="catalog-browse-row">
+                            <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
+                                   th:name="'exercises[' + ${exRow.index} + '].name'"
+                                   th:value="${ex.name()}" data-catalog-field
+                                   th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                                            aria-label=#{plan.field.exercise},
+                                            data-catalog-suggest=#{exercise.catalog.suggest}">
+                            <!--/* L'id scelto dal menu a tendina (app.js, «Il menu a tendina degli esercizi»): vuoto finche'
+                                 non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. In una
+                                 proposta di Myono arriva gia' scritto: l'esercizio l'ha scelto Java dal catalogo
+                                 (GymPlanFromCatalog), e cambiare il nome lo toglie come una scelta dal menu. */-->
+                            <input type="hidden" data-catalog-id
+                                   th:name="'exercises[' + ${exRow.index} + '].catalogId'" th:value="${ex.catalogId()}">
+                            <button class="orb-x catalog-browse" type="button" data-catalog-for=""
+                                    th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')}, aria-label=#{catalog.open}">
+                                <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
+                            </button>
+                        </div>
                     </label>
                     <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
                          nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
@@ -242,7 +251,10 @@
         <!--/* Il bottone pieno della scheda e del tracker (Luca, 05/10: «bottone pieno anche nella creazione guidata»).
              Il titolo senza .plan-add-title: quella classe porta i 20 punti di quando era un <h2>, e li perde solo
              dentro al modulo .plan-add-new. */-->
-        <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-exercise>
+        <!--/* Con lo script apre il catalogo (25/11): le carte delle scelte le crea il modulo della creazione
+             (app.js, myonoNuoveCarte), come il «+» faceva con una carta vuota. */-->
+        <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-exercise data-catalog-cards
+                th:attr="data-catalog-open=@{/esercizi/scegli(modo='tanti')}">
             <span class="plan-new-plus" aria-hidden="true">+</span>
             <span th:text="#{plan.exercise.add}">Add exercise</span>
         </button>
@@ -273,12 +285,18 @@
                 <div class="plan-create-exercise-body">
                     <label class="plan-create-field plan-create-exercise-name">
                         <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
-                               data-catalog-field
-                               th:attr="placeholder=#{plan.add.exercisePlaceholder},
-                                        aria-label=#{plan.field.exercise},
-                                        data-catalog-suggest=#{exercise.catalog.suggest}">
-                        <input type="hidden" data-catalog-id value="">
+                        <div class="catalog-browse-row">
+                            <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
+                                   data-catalog-field
+                                   th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                                            aria-label=#{plan.field.exercise},
+                                            data-catalog-suggest=#{exercise.catalog.suggest}">
+                            <input type="hidden" data-catalog-id value="">
+                            <button class="orb-x catalog-browse" type="button" data-catalog-for=""
+                                    th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')}, aria-label=#{catalog.open}">
+                                <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
+                            </button>
+                        </div>
                     </label>
                     <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
                          nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->

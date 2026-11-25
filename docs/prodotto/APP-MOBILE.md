@@ -123,7 +123,23 @@ build:
   WebView's cookies out of iCloud and local backups** (S-124: a restore on another iPhone opened
   already signed in); and the usage strings for the **camera, the microphone and speech
   recognition** (S-095): the pages offer "take a photo" in ten places and dictation on the bar, and
-  without them iOS closes the app at the camera and App Review rejects the build.
+  without them iOS closes the app at the camera and App Review rejects the build. Since 2026-11-25 the
+  microphone and speech sentences also name the **voice chat** of the coach's chat (a trial, `DECISIONI.md`
+  2026-11-25), where the microphone stays open until «Termina» and not for one sentence: they reach the
+  phones with the next build, and until then the installed app still says "only while you dictate" - one of
+  the reasons the trial starts for the admins alone.
+- **The voice of the phone, in the Android app** (2026-11-25, `DECISIONI.md` 2026-11-25 (3)). The Android WebView has
+  no speech recognition of its own, so the voice chat - and the dictation of the chat - were hidden there. Since this
+  build the native plugin listens and reads with the **system** recogniser and voice (`Voice.kt`: `SpeechRecognizer`,
+  `TextToSpeech`), through five methods for the trusted page only (`voiceStart`, `voicePoll`, `voiceStop`, `speak`,
+  `speakStop`), and the page reaches them through `static/js/native-voice.js`, which gives the microphone module of `app.js` the
+  same two things a browser gives. The app declares `RECORD_AUDIO` (not required to install) and Android asks for the
+  microphone the first time it is used. Only text reaches the page and Myono's server; the audio goes to the phone's own
+  recogniser, which may process it on its vendor's servers, as keyboard dictation does - the privacy notice has to say it
+  that way. `MODIFY_AUDIO_SETTINGS` is deliberately **not** declared: with it the WebView would hand the raw microphone to a
+  page (`getUserMedia`) with no origin check. **It needs a new Android build** (the `mobile`
+  workflow from `main`): an app installed before has none of the five methods and keeps the button hidden. Nothing changes
+  on iPhone, where the WebView does the listening and the reading itself. Tests: `mobile/tests/native-voice.test.mjs`.
 - On both, `mailto:` links open the mail app instead of being swallowed (S-033) - the privacy
   notice's channel for the GDPR rights.
 

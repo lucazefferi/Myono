@@ -157,17 +157,20 @@ public class TrainingPlanService {
         return plans.findByIdAndUserId(planId, userId)
                 .flatMap(plan -> plan.exercise(exerciseId))
                 .filter(exercise -> exercise.getCatalogId() != null)
-                .map(exercise -> new Swap(exercise.getName(), candidates.similarTo(exercise.getCatalogId())));
+                .map(exercise -> new Swap(exercise.getName(), candidates.similarTo(exercise.getCatalogId()),
+                        exercise.getCatalogId()));
     }
 
     /**
-     * Sostituisce un esercizio della scheda con uno dei suoi simili: il nome e come si esegue nella lingua dell'atleta,
+     * Sostituisce un esercizio della scheda con uno dei suoi simili, o dal 25/11 con uno qualunque contato allo stesso modo
+     * («O cerca fra tutti»): il nome e come si esegue nella lingua dell'atleta,
      * collegato per scelta. Restano le serie, le ripetizioni e i recuperi; i carichi no - erano dell'esercizio di
      * prima, e un numero sulla scheda è uno che l'atleta prova - e nemmeno il consiglio di salire, che era suo. I
      * carichi diventano quelli dell'ultima volta che l'esercizio nuovo è stato fatto, serie per serie, e restano vuoti
      * se non lo è mai stato (Luca, 05/10: «se dovessi inserire nuovamente panca avrei già dei dati»).
      *
-     * <p>Il server non crede all'id del modulo: deve essere fra i simili che {@link #swapsFor} propone, e la scheda
+     * <p>Il server non crede all'id del modulo: deve essere uno che può prenderne il posto ({@link GymCandidates#countedAlike}:
+     * i simili e tutti quelli contati allo stesso modo, così le serie restano giuste), e la scheda
      * dell'atleta (la proprietà dentro la query, come ovunque).
      *
      * @param language «it» o «en», la lingua della pagina
@@ -180,7 +183,8 @@ public class TrainingPlanService {
         if (exercise == null || catalogId == null) {
             return false;
         }
-        app.myono.dto.CatalogExercise chosen = candidates.similarTo(exercise.getCatalogId()).stream()
+        // Uno dei simili, o dal 25/11 uno qualunque contato allo stesso modo («O cerca fra tutti»): le serie restano giuste.
+        app.myono.dto.CatalogExercise chosen = candidates.countedAlike(exercise.getCatalogId()).stream()
                 .filter(option -> option.id().equals(catalogId))
                 .findFirst().orElse(null);
         if (chosen == null) {
@@ -216,8 +220,8 @@ public class TrainingPlanService {
         if (exercise == null || name == null || name.isBlank()) {
             return false;
         }
-        if (catalogId != null && exercise.getCatalogId() != null && candidates.similarTo(exercise.getCatalogId()).stream()
-                .anyMatch(option -> option.id().equals(catalogId))) {
+        if (catalogId != null && exercise.getCatalogId() != null
+                && candidates.canReplace(exercise.getCatalogId(), catalogId)) {
             return replace(userId, planId, exerciseId, catalogId, language);
         }
         exercise.update(exerciseName(name), null);
@@ -236,11 +240,17 @@ public class TrainingPlanService {
      *
      * @param exerciseName il nome com'è sulla scheda
      * @param options      i simili, il più adatto prima
+     * @param catalogId    l'esercizio del catalogo che si sostituisce: da lui il foglio cerca fra tutti (25/11)
      */
-    public record Swap(String exerciseName, List<app.myono.dto.CatalogExercise> options) {
+    public record Swap(String exerciseName, List<app.myono.dto.CatalogExercise> options, String catalogId) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Swap {
             options = options == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(options));
+        }
+
+        /** Senza l'esercizio del catalogo: il foglio ha solo i simili. */
+        public Swap(String exerciseName, List<app.myono.dto.CatalogExercise> options) {
+            this(exerciseName, options, null);
         }
     }
 
@@ -1102,6 +1112,51 @@ public class TrainingPlanService {
                     added.addSet(ids.newId(), null, null, null);
                     return added.getId();
                 });
+    }
+
+    /**
+     * Gli esercizi scelti nel catalogo con i filtri, in fondo alla scheda (25/11, Luca: «Filtri adesso», e il «+» che apre
+     * il catalogo: «5 ok»): uno per id, con il nome nella lingua dell'atleta, collegato per scelta, e come si esegue nelle
+     * note, come «Sostituisci»; o il nome scritto nella ricerca, che passa da {@link #addNamed} come ogni nome scritto. Ognuno
+     * con una serie vuota come il «+» di sempre, e i carichi dell'ultima volta se l'esercizio è già stato fatto. Un id che il
+     * catalogo non offre (ritirato, sconosciuto, ripetuto) si salta; ci si ferma al tetto della scheda.
+     *
+     * @param language «it» o «en», la lingua della pagina
+     * @return la prima carta nuova, o vuoto quando la scheda non è dell'atleta, è piena, o non c'era niente da aggiungere
+     */
+    @Transactional
+    public java.util.Optional<UUID> addFromCatalog(UUID userId, UUID planId, List<String> catalogIds, String name,
+            String language) {
+        TrainingPlan plan = plans.findByIdAndUserId(planId, userId).orElse(null);
+        if (plan == null) {
+            return java.util.Optional.empty();
+        }
+        List<TrainingPlanExercise> added = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String id : catalogIds == null ? List.<String>of() : catalogIds) {
+            app.myono.dto.CatalogExercise chosen = links.valid(id).orElse(null);
+            if (chosen == null || !seen.add(chosen.id())
+                    || plan.getExercises().size() >= WorkoutSessionService.MAX_EXERCISES_PER_SESSION) {
+                continue;
+            }
+            TrainingPlanExercise exercise = plan.addExercise(ids.newId(), exerciseName(chosen.name(language)),
+                    clean(chosen.cue(language), null, TextLimits.EXERCISE_NOTES));
+            link(exercise, new CatalogLink.Link(chosen.id(), app.myono.model.CatalogLinkedBy.CHOICE));
+            added.add(exercise);
+        }
+        if (name != null && !name.isBlank()
+                && plan.getExercises().size() < WorkoutSessionService.MAX_EXERCISES_PER_SESSION) {
+            added.add(addNamed(plan, userId, name, null, null));
+        }
+        for (TrainingPlanExercise exercise : added) {
+            exercise.addSet(ids.newId(), null, null, null);
+            loadsOfLastTime(userId, exercise);
+        }
+        if (added.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        exercisesWritten(userId);
+        return java.util.Optional.of(added.get(0).getId());
     }
 
     /**

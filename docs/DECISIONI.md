@@ -217,6 +217,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (3) — «Attività recenti»: «Carica foto, screen o file .FIT» è la tessera di «Avvia o registra», il commento sta sopra «Il giorno prima», via «Registra un allenamento» e «programma»
 - 2026-11-22 (6) — I prompt in sinergia: una lettura per ogni superficie, la Home e la chat si conoscono, il consiglio in testa tocca tutte le aree
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
+- 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
+- 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -573,7 +575,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (5) — Uno sport «Altro» si legge dal suo nome, una volta: il motocross non è più un carico leggero per le gambe
 - 2026-11-15 (8) — Le calorie degli allenamenti scritti a mano o dal vivo si vedono ovunque, il nome scritto resta il titolo, e un «Altro» non capito vale 6 MET finché la lettura del nome non lo ricalcola
 - 2026-11-20 (3) — La stessa disciplina a meno di un'ora è un allenamento solo, sempre
-- 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
+- 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
+- 2026-11-24 (2) — Uno stile solo: i disegni di RepDB al posto delle foto, e un'immagine per ogni esercizio, sempre
+- 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
+- 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
+- 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
 - 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
 - 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
 - 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
@@ -1028,6 +1034,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (13) — La password del sito dentro l'app iPhone: Associated Domains per le sole password, e il file che nomina l'app
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
+- 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 
 ### Sicurezza, dati e produzione
 
@@ -1120,6 +1127,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
+- 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -51847,7 +51855,7 @@ modelli di oggi usano solo il lento e il passo di gara, e si sistema con il lott
 all'atleta. **Il catalogo l'ha approvato Davide**, che decide le regole di allenamento, il 24/11 sulla pagina: *«Il
 catalogo di allenamenti va bene»*. Restano da confermargli i chili di gara, aggiunti dopo.
 
-## 2026-11-24 — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
+## 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 
 DA-FARE §60, fatto il 24/11 (Davide: *«fai 60»*). Dal 31/10 «Cosa alleni» chiede il livello di ogni disciplina (V190): il passo
 sui 100 m del nuoto, il miglior tempo su Hyrox intero e mezzo, principiante, intermedio o avanzato per CrossFit e OCR. Il coach lo
@@ -53364,3 +53372,531 @@ senza htmx; salvato e rifiutato tornano lì; un indirizzo fuori elenco torna al 
 `TheDrawerHasTheMockGroupsTest` (le tre voci in quest'ordine); `TheFoodPageHoldsTheMonitorTest.theOrder` (il monitor senza il
 piano, il piano nella sua pagina) e le prove del piano spostate su `/diet/piano`; la pagina, il foglio e il menu in Chromium, nei
 due stili.
+
+## 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
+
+Luca, 25/11: *«Nella chat myono voglio aggiungere la chat vocale [...] quando termini la chat vocale devi vedere lo storico
+[...] poi sarebbe bello poter far fare delle azioni al bot come avviene già in chat»*, e durante il lavoro: *«iniziamo con b a
+turni voce telefono [...] soluzione semplice ma solida, sicurezza, costi server/ai alla base [...] per ora disponibile solo in
+chat [...] quando parli devi vedere domanda e risposta in chat»*, *«comunque è una prova»*, *«non usare "chiamata vocale" [...]
+ma "chat vocale"»*.
+
+**Le strade guardate.** Una voce in tempo reale vera (un modello che ascolta e parla) costa da 0,18 a 1,30 € ogni dieci
+minuti contro i 0,05-0,07 di questa, non gira sul modello della chat, e dice la risposta prima che il server l'abbia letta:
+la regola «ogni risposta del modello controllata dal server» non si tiene. Un canale sempre aperto fra pagina e server
+(l'ascolto fatto dal fornitore) apre una porta nuova, fa cadere le conversazioni a ogni rilascio e fa pagare i minuti di
+ascolto. **Scelta: a turni, con il riconoscimento e la voce del telefono.** Il telefono trasforma la voce in testo come la
+dettatura, la domanda parte dal modulo della chat come ogni messaggio (con `voice=1`), e la risposta la legge la sintesi del
+telefono. Al server non arriva audio, non c'è un endpoint né un fornitore nuovo, e la conversazione è la chat: lo storico c'è
+perché ogni turno è un messaggio, e gli strumenti del coach sono quelli di sempre.
+
+**Decise da Luca** (domande del 25/11): la possono usare **Pro e Premium** (`PlanFeatures.Feature.VOICE_CHAT`; la prova di 14
+giorni come il Premium, il Gratuito legge la frase del piano); ogni scambio a voce **conta come una domanda della chat**, nello
+stesso secchio e nella stessa riga del registro (Pro 6 di fila, Premium 19), senza contatori né spesa nuovi; una proposta del
+coach si conferma **solo con il bottone**; l'ascolto **si riapre da solo** dopo ogni risposta, fino a «Termina»; e quanto
+ragiona una risposta a voce **lo decide una misura** dei tempi.
+
+*Unendo il ramo dei due piani (25/11): il Premium non c'è più (2026-11-24 (6)), e la chat vocale la usano il Pro e la
+prova, con il secchio delle domande del Pro di oggi; il resto di questa sezione dice il Premium com'era il giorno in cui è
+stata scritta.*
+
+**Cosa ha trovato la revisione** (architetto, sviluppo e sicurezza, sulla bozza, prima del codice):
+
+- **«A voce non si conferma» non era vero.** In chat un «sì» scritto applica la proposta aperta, un numero da 0 a 10 scrive un
+  dolore, «passato» lo chiude, «toglile» cambia le sedute (`CoachActionTurns.resolve`), prima del modello e senza un bottone; e
+  il testo di un turno a voce è un messaggio scritto. Con il microfono che si riapre subito dopo «Confermi?», la voce del coach
+  tornata indietro o una parola capita male avrebbero cambiato la settimana. Ora un turno a voce con una proposta aperta **si
+  ferma con una frase**, senza scrivere niente e senza chiamare il modello, e non chiude la proposta; il telefono, sotto una
+  risposta con dei bottoni, dice di rispondere sullo schermo e aspetta un tocco.
+- **Il telefono che risponde a se stesso.** Ogni turno è una domanda pagata: un'eco avrebbe finito le domande di un Premium in
+  due minuti. Mentre il coach parla il microfono è chiuso, una frase che sta dentro all'ultima risposta letta non parte, una
+  parola sola non è una domanda; il server conta al più quattro turni a voce al minuto per atleta, prima di scrivere; venti
+  secondi di silenzio, otto turni di fila senza un tocco o dieci minuti chiudono o chiedono un tocco; una risposta che non
+  arriva chiude, senza un altro tentativo.
+- **Le parole sentite non diventano note**: il riconoscimento può riconsegnare come parole dell'atleta un'ipotesi che il coach
+  ha appena detto, e una nota la farebbe diventare un fatto.
+  > **Cambiato lo stesso giorno** (2026-11-25 (4)): le parole dette si leggono per le osservazioni come quelle scritte; a
+  > tenere fuori la voce del coach è la pagina.
+- **Il tetto della risposta sceglie la strada del modello**: sotto 400 token una chiamata non ragiona (`ModelParameters`). Il
+  tetto a voce è 600, di proposito sopra la soglia, e il livello ha una proprietà sua (`app.ai.reasoning.voice`): lo decide
+  una riga, non un numero sceso per caso.
+
+**Com'è fatta.** Il segno `voice=1` lo scrive chi manda la richiesta, quindi può solo stringere: risposta più corta, un
+ritmo in più, nessuna decisione (e, fino al (3) dello stesso giorno, nessuna nota) (`ChatController`, `ChatService.ask(…, spoken)`). Chi la vede e chi la può fare
+lo dice `VoiceChat`, per la pagina e per il server. Il prompt del turno a voce aggiunge `CoachPrompt.SPOKEN` dopo le regole,
+il tono e la lingua (l'inizio uguale per tutti resta in cache dal fornitore): due-quattro frasi, niente elenchi, e se la
+domanda non ha senso chiedere di ripetere invece di indovinare. Quello che il telefono legge lo scrive il server sul filo
+(`data-spoken`, `data-voice-next`), dalla risposta **com'è salvata**, cioè già passata dai controlli, senza segni e al più 900
+caratteri (`CoachReplyRenderer.toSpokenText`): lo script non legge mai un fumetto. Nella pagina è un bottone accanto alla
+macchina fotografica e una barra al posto della casella, con la conversazione sopra.
+
+**È una prova, e si spegne senza un revert.** `app.voice-chat.audience`: `off`, `admins` (la partenza), `plans`. Parte per i
+soli admin perché tre cose si scoprono solo su un telefono vero e l'informativa non ne parla ancora. Nessuna migrazione: un
+revert del commit riporta tutto com'era.
+
+**Non fatto, di proposito, e cosa resta aperto.**
+
+- **La misura dei tempi non c'è**: in locale la chiave del modello è vuota. Il livello di ragionamento a voce parte uguale
+  a quello della chat (`low`); la misura si fa in produzione con gli admin, dagli istanti che il registro e i messaggi già
+  hanno (la domanda, la riga `chat`, la riga `check:chat`, la risposta).
+- **Mai provata su un iPhone.** Il banco ha un riconoscimento e una sintesi finti. Da provare: se il telefono riapre il
+  microfono senza un tocco (dove non lo fa, la barra dice «Tocca per parlare»), il volume e le prime sillabe quando si passa
+  da ascoltare a parlare, il tasto silenzioso, la musica delle altre app che riparte dopo «Termina».
+- **Nell'app Android non c'è**: la WebView non ha né il riconoscimento né la sintesi; il bottone resta nascosto. Servirebbe un
+  pezzo nativo.
+- **Le risposte arrivano tutte insieme**, come in chat: dieci-quindici secondi di silenzio prima della voce. La risposta a
+  pezzi, controllata frase per frase, è un lavoro a parte, da decidere con i tempi in mano.
+- **Prima di aprirla a Pro e Premium**: il paragrafo nell'informativa (l'audio va al riconoscitore del telefono, mai a Myono;
+  il microfono resta aperto fino a «Termina»; le risposte si sentono ad alta voce) con la versione nuova, e una build mobile
+  con le frasi del microfono aggiornate (`mobile/scripts/prepare.mjs`, già scritte: fino ad allora l'app dice «solo mentre
+  detti»).
+- **Chi è nella stanza può chiedere**: la voce non si riconosce. La chat vocale parte solo da un tocco, si chiude quando
+  l'app va dietro, e legge solo la risposta salvata.
+- **Con una proposta aperta senza bottoni** (il coach ha scritto altro dopo) la chat vocale si ferma e chiede di rispondere
+  in chat: lì serve scrivere.
+
+**La revisione indipendente del codice**, prima del merge, ha trovato due difetti, corretti: il conto dei venti secondi di
+silenzio ripartiva a ogni riapertura del microfono, e dove il telefono dice «niente da sentire» ogni pochi secondi non
+scattava mai (una stanza zitta teneva la chat vocale aperta fino ai dieci minuti); e una foto scelta prima di aprire la chat
+vocale partiva con la prima domanda detta, che il server trattava allora come un messaggio scritto, con una foto del piano
+spesa e senza le garanzie del turno a voce. Ora il conto continua da dov'era quando nessuno ha parlato, e il campo delle
+foto è spento finché la chat vocale è aperta. Con loro: la bozza scritta nella casella torna alla chiusura, la guardia fa
+tacere la voce prima di riaprire il microfono, e il punto di «5.20» non spezza una frase.
+
+Prove: `ASpokenTurnDecidesNothingTest`, `AVoiceTurnIsOneChatQuestionTest`, `TheVoiceChatIsATrialTest`,
+`ASpokenAnswerIsPlainAndShortTest`, `TheVoiceChatIsInTheChatBoxTest`, e le uscite in `EveryWayOutLetsGoOfTheMicTest`.
+
+## 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+
+**Chiesto** (Luca, 25/11): *«Escludi Davide e Luca dai conteggi sul pannello admin>app. Vogliamo vedere cosa fanno gli utenti non
+i founder e creatori»*. Con pochi tester i due account che costruiscono l'app pesavano su ogni barra: le aperture, le domande al
+coach, le schede in foto.
+
+**Come.** Chi non si conta lo dice `ADMIN_ACCOUNTS`, la stessa variabile che dice chi è admin (`AdminAccounts`): niente nomi né
+email nel codice. Le due fonti della pagina:
+- **le letture con l'atleta** (`AppUsageRepository`: le funzioni, «Iniziate e finite», chi torna, temi e palette) lasciano fuori le
+  righe degli account con quelle email, una condizione nella stessa query. Vale anche per i giorni passati;
+- **i contatori anonimi** (`feature_uses`: il dispositivo di un'apertura, i limiti toccati, le schede lette, i piani e
+  «Riorganizza» aperti) non sanno di chi sono una volta scritti: `FeatureUses.count(userId, …)` non conta un uso di un admin.
+  Vale da questo rilascio: i giorni contati prima li hanno dentro, e se ne vanno da soli, come ogni contatore, dopo 90 giorni
+  (`FeatureUses.KEPT_DAYS`). Se la lettura dell'account non riesce, l'uso si conta: un numero di troppo, non un errore
+  sull'apertura dell'app.
+
+Un admin è quello di `AdminAccounts.isAdmin` in tutte e due le fonti: l'email in elenco, in minuscolo come l'indice unico, e
+l'account attivo. Un account in attesa con l'email di un admin non ancora iscritto si conta come un atleta.
+
+Le aperture degli admin restano in `app_opens`: l'ultimo accesso della pagina «Utenti» le legge. Sotto il titolo di «App» la riga
+dice «senza gli account degli admin».
+
+**Non fatto, di proposito**: togliere a mano dai contatori dei giorni passati gli usi degli admin, che non si sa quanti fossero.
+
+Provato: `TheAdminPagesQueriesIT.theAdminsAreLeftOut` (un atleta e un admin con le stesse righe: conta solo l'atleta, in tutte e
+quattro le letture), vista fallire senza il filtro; `FeatureUsesTest.theAdminsAreNotCounted`, vista fallire senza il controllo.
+## 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+
+Luca, il giorno del rilascio della chat vocale (sopra), da Android: *«pk su app mobile non vedo il bottone vocale chat?»*,
+poi, visto che dal browser dello stesso telefono c'era: *«implementa la chat vocale anche su app android»*.
+
+**Prima.** Il bottone nell'app Android era nascosto di proposito: l'app è una WebView che mostra il sito, e la WebView di
+Android non ha il riconoscimento della voce che il browser ha, né l'app dichiarava il permesso del microfono. Per lo stesso
+motivo lì non funzionava nemmeno la dettatura.
+
+**Ora.** Il pezzo nativo dell'app (`MyonoHealthPlugin`, con la classe nuova `Voice`) ascolta una frase e ne legge una ad alta
+voce con il riconoscitore e la voce **del sistema** (`SpeechRecognizer`, `TextToSpeech`), e chiede lui il permesso del
+microfono, la prima volta che si tocca il microfono. Cinque metodi per la pagina fidata e per nessun'altra: `voiceStart`,
+`voicePoll`, `voiceStop`, `speak`, `speakStop`. Nel sito un file nuovo, `native-voice.js`, mette davanti a quei metodi le stesse due
+cose che il browser dà alla pagina - un riconoscimento con i suoi eventi, una sintesi con `speak` e `cancel` - e il modulo
+del microfono di `app.js` prende quelle dove ci sono (`myonoNativeVoice`). **La chat vocale non ha una seconda copia**: le sue
+regole (il microfono chiuso mentre il coach parla, il silenzio, i turni, «Tocca per parlare») sono le stesse righe, qualunque
+telefono le esegua. Il server non sa niente di tutto questo: gli arriva il testo, come dal browser.
+
+**Scelte, e perché.**
+
+- **La pagina chiede, il telefono non avvisa.** Quello che il telefono ha capito la pagina lo chiede ogni 150 ms
+  (`voicePoll`), come fa con i punti della corsa (`runFixes`). Gli avvisi dal nativo alla pagina passano da un pezzo di
+  Capacitor che una pagina servita dal sito non carica.
+- **Il permesso con un lanciatore nostro**, non con i permessi dichiarati sul plugin: quelli aprono alla pagina due metodi di
+  Capacitor (`checkPermissions`, `requestPermissions`) che non controllano da quale pagina arriva la richiesta.
+- **Un'app installata prima non cambia.** Il ponte c'è solo se il pezzo nativo ha tutti e cinque i metodi: in un'app di
+  prima `myonoNativeVoice` è nullo, e il bottone resta nascosto com'era.
+- **Alla pagina e a Myono arriva solo testo**: nessuna registrazione, nessun file, nessuna rete da `Voice`. L'audio va al
+  riconoscitore del sistema, come quando si detta sulla tastiera, **e quello può elaborarlo sui server di chi lo fa** (Google,
+  di solito): non resta per forza nel telefono, ed è così che l'informativa lo deve dire. La pagina il microfono non lo ha
+  mai: l'app non dichiara `MODIFY_AUDIO_SETTINGS`, che è quello che servirebbe alla WebView per darglielo. La lingua da un
+  elenco chiuso, e al più 1.200 caratteri letti per volta.
+- **Tutto tace quando l'app va dietro, la pagina cambia o l'app si chiude**, come nel browser quando la pagina si nasconde.
+- **Android ascolta una frase per volta**: finito di parlare il riconoscitore si chiude. La chat vocale manda la domanda; la
+  dettatura riparte da sola, come già fa su Safari.
+
+**Viene con lei: la dettatura della chat nell'app Android.** Il microfono della barra, che lì era solo un collegamento alla
+chat, ora detta, perché il modulo è uno. La casella del pasto no: resta com'era, e si decide a parte.
+
+**Non fatto, e cosa resta aperto.**
+
+- **Serve una build Android nuova** (workflow `mobile`, da `main`): è codice del contenitore, non arriva con il rilascio del
+  sito. Fino ad allora nell'app Android non cambia niente.
+- **Mai provata su un telefono.** Il Kotlin lo compila e lo controlla la CI («Mobile validation», a ogni pull request che
+  tocca `mobile/`); il ponte gira nelle prove con un pezzo nativo finto. Da provare su Android vero: il permesso alla prima
+  volta, il segnale acustico che molti telefoni fanno a ogni apertura del riconoscitore (a ogni turno), l'eco fra la voce e
+  il microfono, la voce italiana installata o no, un telefono senza i servizi di Google.
+- **L'informativa** non dice ancora che l'app Android chiede il microfono: va scritto con il paragrafo della chat vocale,
+  prima di aprirla agli atleti; e sulla scheda dell'app sugli store, quando ci sarà.
+- **iPhone non cambia**: lì ascolta e legge la WebView, e il pezzo nativo non ha questi metodi.
+
+- **Un telefono senza riconoscitore, o senza l'italiano**, mostra lo stesso il bottone: toccandolo dice che non funziona in
+  questo momento. Senza una voce italiana installata la risposta non si legge ad alta voce (resta scritta in chat): la voce
+  di un'altra lingua su quelle parole non si capirebbe.
+
+**La revisione indipendente del codice**, prima del commit, ha trovato due difetti, corretti: chiudendo la chat vocale mentre
+Android chiedeva il permesso del microfono, al «Consenti» il telefono cominciava ad ascoltare una frase per una pagina che
+aveva già smesso; e nell'app Android la chiusura del microfono arriva dentro alla chiamata che lo chiude, non al giro dopo
+come nel browser, così un rumore scartato faceva chiedere un tocco e rimetteva da capo il conto del silenzio (in una stanza
+rumorosa la chat vocale non si chiudeva più da sola). E una frase falsa in questi stessi documenti: «solo testo esce dal
+telefono» (sopra, com'è ora).
+
+Prove: `mobile/tests/native-voice.test.mjs` (il ponte, che gira con un pezzo nativo finto, e il pezzo nativo letto dal sorgente),
+`TheAndroidAppTalksThroughThePhoneTest`.
+
+## 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
+
+Tre cose chieste da Luca il giorno stesso del rilascio della prova (sopra, 2026-11-25), viste le prime ore d'uso.
+
+### Le osservazioni anche dalla voce
+
+**Prima.** Un turno a voce non mandava le parole dell'atleta alla rilettura per le note (`SelfReportNotes`, le «Osservazioni
+AI»): il riconoscimento può riconsegnare come parole dell'atleta una frase che il coach ha appena detto ad alta voce, e
+un'ipotesi del coach sarebbe diventata un fatto sull'atleta. Era scritto come «scelta della prova».
+
+Luca, quando gliel'ho spiegato: *«beh ma si perde la domanda? [...] significa che se parlo non ricavo note di
+osservazione?»*, poi *«sì riaccendi le osservazioni»*. La domanda non si perdeva (resta nella conversazione), ma chi dice al
+coach «da due settimane mi fa male il ginocchio» si aspetta che lo ricordi come se l'avesse scritto, e non c'era modo di
+saperlo dallo schermo.
+
+**Ora.** Le parole dette si leggono per le osservazioni come quelle scritte: stessa rilettura, stesso tetto (30 letture al
+giorno, `docs/prodotto/LIMITI.md`). Un turno a voce resta diverso dallo scritto in **tre** cose, non più quattro: non decide
+una proposta, con una proposta aperta si ferma con una frase, e la risposta è scritta per chi ascolta
+(`docs/prodotto/MODELLO.md`).
+
+**Cosa tiene fuori la voce del coach, allora.** La pagina, non il server: il microfono è chiuso mentre il coach parla, e una
+frase capita che sta dentro all'ultima risposta letta si scarta prima di partire. Non c'è una seconda regola nel server
+perché il server non sa distinguere un'eco da una frase vera: gli arriva testo. **Il rischio che resta, detto:** un'eco che
+passa quei due filtri (il telefono che sente la coda della risposta dopo che il microfono si è riaperto, con parole capite
+diverse da quelle lette) può diventare un'osservazione sbagliata. Le osservazioni si vedono e si cancellano una per una dalla pagina della memoria; se
+nella prova succede, la correzione è nella pagina (un'attesa più lunga prima di riaprire), non un ritorno a «la voce non si
+ricorda».
+
+Con una proposta aperta niente si legge: il turno si ferma prima (`ASpokenTurnDecidesNothingTest`).
+
+### Il globo della voce
+
+**Prima.** La barra della chat vocale diceva lo stato con un puntino da otto punti che cambiava colore, e una frase. Luca:
+*«rendi la gui e l'animazione di chat vocale più figa»*. Aveva ragione sul merito, non solo sull'estetica: con il telefono
+appoggiato, mentre ci si allena, un puntino non dice a colpo d'occhio se tocca a te o al coach.
+
+**Ora.** Al posto del puntino un tondo da 56 con cinque barrette, e un movimento per stato:
+
+- **ascolta**: pieno nell'accento, le barrette salgono e scendono svelte, ognuna col suo passo, e un anello si allarga (il
+  gesto del microfono che detta, ma fino a una volta e mezza: al doppio, guardato nel browser, usciva dalla casella);
+- **pensa**: le barrette si fanno puntini, e un'onda li attraversa;
+- **parla**: il colore di dettaglio (`--accent-2`), barrette più larghe e lente, niente anello perché il microfono è chiuso;
+- **aspetta un tocco, o ha finito**: spento e fermo.
+
+A ogni parola capita il globo ha un piccolo battito (120 ms, da `app.js`): è l'unico movimento legato a quello che succede
+davvero, e dice che il telefono sente. La casella in chat vocale prende il bordo dell'accento, e la barra entra dal basso.
+Con «Tocca per parlare» a vista e niente di capito da mostrare, la riga di quello che si è capito lascia il posto al bottone
+(restava un vuoto di due righe).
+
+**Regole di casa tenute**, e sorvegliate da `TheVoiceOrbSaysWhoHasTheWordTest`: si animano solo `transform` e `opacity` - le
+barrette, l'anello, e il tondo solo nel battito, una `scale` che non lo ridipinge; i colori del tondo cambiano di colpo, senza
+transizione; con «riduci movimento» restano il colore e le barrette ferme, alte; nessun alone fuori da Galassia, dove il
+globo è vetro come ogni pieno (accento mentre ascolta, dettaglio mentre parla); le parole - lo stato, quello che si è
+capito - entrano con la barra e poi non si muovono, perché si leggono mentre si parla. Il globo è `aria-hidden`: a chi usa
+un lettore di schermo lo stato lo dice la frase, che è `role="status"` com'era.
+
+**La revisione indipendente del codice**, prima del commit, ha trovato un difetto, corretto: con «riduci movimento»
+barrette e anello continuavano a muoversi. Le regole che li spengono c'erano, ma scritte senza lo stato pesavano meno di
+quelle che li accendono (`[data-state="listening"]`), e perdevano; la prova cercava le frasi nel foglio e restava verde.
+Ora i selettori del blocco nominano lo stato, e la prova lo chiede alla cascata, stato per stato (vista fallire sul foglio
+di prima). La stessa revisione ha fatto togliere una transizione sui colori del tondo, che contraddiceva «solo `transform`
+e `opacity`», e correggere tre frasi rimaste false in un javadoc e in questi documenti.
+
+**Non fatto, di proposito.**
+
+- **Le barrette non seguono il volume della voce.** Servirebbe il microfono alla pagina (`getUserMedia`), cioè una seconda
+  richiesta di permesso e l'audio dentro alla pagina, che oggi non ci entra mai: il riconoscimento è del telefono. Il battito
+  a ogni parola capita è il segno vero che c'è, senza aprire niente.
+- **Nessuna schermata intera** «da telefonata». La domanda e la risposta devono vedersi in chat mentre si parla (richiesta
+  della prima ora), e una schermata sopra le coprirebbe.
+- **La voce del modello** al posto di quella del telefono: chiesta come costo, non decisa. I conti sono in chat con Luca del
+  25/11 (circa mezzo centesimo a risposta, cioè il doppio di uno scambio di oggi); se si fa, è un tetto nuovo in
+  `AiBudgetGuard` e una riga in `LIMITI.md`.
+
+### I nomi del codice in inglese
+
+Luca, viste le funzioni della chat vocale in `app.js` (`apriVocale`, `chiudiVocale`, `battitoDelGlobo`): *«le funzioni devono
+essere in inglese, il repo è in inglese»*, e subito dopo *«i doc possono rimanere in italiano, il codice in inglese»*. Le
+avevo scritte in italiano perché il modulo del microfono intorno lo è (`smetti`, `ascolta`, `scrivi`): imitare il vicino era
+la scelta sbagliata.
+
+**Ora.** Tutto il JavaScript della chat vocale ha i nomi in inglese: le funzioni (`openVoiceChat`, `closeVoiceChat`,
+`listenAgain`, `sendVoiceTurn`, `speakTheReply`, `setVoiceState`, `beatTheOrb`…), le costanti (`VOICE_REOPEN_MS`,
+`VOICE_TURNS`…), lo stato (`voiceChat` con i suoi campi) e le variabili dentro. Il ponte di Android si chiama
+`native-voice.js` (era `voce.js`), dà alla pagina `myonoNativeVoice` con `Recognition`, `synthesis` e `Utterance`, e le sue
+prove sono `mobile/tests/native-voice.test.mjs`. Java e Kotlin lo erano già. Nessun comportamento cambia: stesse righe,
+altri nomi; riprovato nel browser con un riconoscimento finto, e con le 21 prove del ponte.
+
+**La regola**, scritta dove si scrive lo script (`src/main/resources/static/CLAUDE.md`): i nomi nuovi nascono in inglese,
+anche accanto a quelli italiani di prima.
+
+**Non fatto, e da decidere.**
+
+- **I nomi italiani di prima** in `app.js` e negli altri script (il resto del modulo del microfono, la chat, la barra…):
+  sono centinaia, e le prove li cercano per nome. È un lavoro a sé, come quello dei nomi per esteso in Java (DA-FARE §104).
+- **I commenti** del codice della chat vocale sono rimasti in italiano, come quelli recenti del resto della casa: Luca ha
+  detto «il codice», e se i commenti contano come codice è una sua decisione.
+
+È sempre la prova: nessuna migrazione, e il commit si annulla da solo.
+
+## 2026-11-24 — Le immagini degli esercizi CrossFit: le illustrazioni di RepDB per i nostri, con la citazione nel piè di pagina
+
+**Cosa mancava.** Gli esercizi del catalogo scritti da noi (`own_…`) non avevano immagine: free-exercise-db, la
+sorgente delle foto (2026-10-26 (1)), non li ha, e sono proprio quelli del CrossFit e dell'Hyrox - wall ball, burpee,
+double under, thruster con bilanciere, muscle-up alla sbarra, pistol squat. Nella scheda e nell'allenamento avevano il
+manubrio. Chiesto il 24/11: *«Trova un GitHub per CrossFit con immagini degli esercizi e caricalo sull'app»*.
+
+**La fonte.** Su GitHub un archivio di movimenti CrossFit con immagini e una licenza usabile in un'app a pagamento non
+c'è: le raccolte CrossFit sono testo, o hanno immagini senza licenza. Guardati il 24/11:
+- **RepDB** (`RepDB/exercise-dataset`, commit `f12da458`): 708 esercizi, illustrazioni piatte 512×512 in WebP, con due
+  pose (partenza e arrivo) o una. Licenza «RepDB Free Tier v1.0»: gratis nelle app, anche a pagamento, **con un
+  collegamento visibile** «Exercise data by RepDB (repdb.co)»; le immagini si possono ridimensionare; **niente
+  ridistribuzione come raccolta**; **niente modelli generativi**. Secondo la licenza le immagini sono originali, fatte
+  con strumenti di AI per RepDB. **Scelto.**
+- `hasaneyldrm/exercises-dataset`: i dati sono MIT, le GIF no (di Gym visual: «clonare questo repository non è una
+  licenza»). Scartato.
+- `everkinetic/data`: CC BY-SA 4.0, le immagini non sono nel repository e il CrossFit non c'è. Scartato.
+- `zohar-ui/open-exercise-db`: CrossFit e kettlebell in CC BY-SA 4.0, ma solo testo. Scartato; il CC BY-SA era già
+  stato scartato per wger (`docs/lavoro/CATALOGO-ESERCIZI.md` §3).
+
+**Cosa entra.** Sedici esercizi nostri, ognuno guardato a vista contro il suo disegno: nove del CrossFit (wall ball,
+burpee, double under, thruster con bilanciere, muscle-up alla sbarra, pistol squat, piegamenti a V, strappo con
+manubrio, SkiErg) e sette degli altri (nordic curl, bulgarian split squat, affondo laterale, bird dog, side plank,
+Copenhagen plank, dead hang). Nel catalogo il campo `illustration` (`CatalogExercise.Illustration`: l'id di RepDB e le
+pose), che `ExerciseCatalog` accetta solo sui nostri - uno della sorgente avrebbe due immagini diverse. Le scarica
+`tools/exercise-photos.py` al commit fissato, nelle due misure delle foto e con l'id nostro: 360 KB in tutto. Le
+miniature, il foglio e «Sostituisci» le prendono da `hasPhotos()`, come le foto; cambia solo quello che una posa sola
+chiede, qui sotto.
+
+**Cosa resta fuori, di proposito.** Dove RepDB disegna un altro movimento l'esercizio resta con il manubrio: un disegno
+sbagliato insegna male, il manubrio no.
+- toes to bar: il disegno alza le ginocchia, non i piedi alla sbarra;
+- hollow hold: è una barchetta, con il busto alto;
+- swing americano: il kettlebell si ferma alle spalle, è lo swing russo (che ha già la sua foto);
+- stacco sumo con tirata alta e girata e spinta con manubrio: RepDB ha il kettlebell e due manubri, i nostri il
+  bilanciere e un manubrio;
+- kipping, chest-to-bar, GHD sit-up, devil press, wall walk, handstand walk, affondi con peso sopra la testa, sandbag,
+  burpee broad jump, sled pull, step-down, Y-T-W e tibial raise: RepDB non li ha.
+
+**Una posa sola.** Sei illustrazioni hanno un'immagine sola (wall ball, burpee, corda, side plank, Copenhagen plank, dead
+hang): la miniatura ha un'immagine che non si alterna e niente `data-photo-end`, e il foglio la mostra senza «Partenza» e
+«Arrivo» (`is-one-pose`, che `app.js` mette quando la miniatura toccata non ha l'arrivo, e toglie l'arrivo
+dell'esercizio di prima). **E il foglio prende la misura dell'immagine arrivata** (`aspect-ratio: auto 3 / 2`): le
+illustrazioni sono quadrate, e a 3:2 con `cover` perdevano la testa e i piedi; le foto restano 3:2.
+
+**La citazione.** Nel piè di pagina dell'app, sotto la frase sui dati: «Exercise data by RepDB (repdb.co)», la frase della
+licenza, uguale nelle due lingue, con il collegamento (nell'app si apre nel browser del telefono). La licenza dice anche
+«nel README», ma il repository è privato: il README non lo vede nessuno. `TheDrawingsSayWhereTheyComeFromTest` tiene
+legati il catalogo e il piè di pagina.
+
+**Due materie nella stessa lista.** Le foto di free-exercise-db (persone vere in palestra) e i disegni di RepDB (su fondo
+azzurro chiaro) stanno accanto nella stessa scheda. È il prezzo di non lasciare il CrossFit senza immagini. Rifare le 169
+foto con i disegni di RepDB, che ha quasi tutti quegli esercizi, darebbe una materia sola: è una scelta possibile, non
+fatta qui.
+
+**Il vincolo che resta.** Finché i file di RepDB sono nel repository, **il repository resta privato** (pubblico, sarebbe
+una ridistribuzione della raccolta) e **le immagini non vanno a nessun modello** (licenza, termine 5). Scritto in
+`OPERAZIONI.md` §6.1bis.
+
+**Un dubbio trovato cercando.** Le foto di free-exercise-db sono sotto la Unlicense del repository, ma il manutentore
+non dice da dove vengono: alla domanda se si possono usare in un'app commerciale (issue 12, aprile 2024) ha risposto che
+la licenza delle immagini la deve ancora scrivere. Non cambia niente oggi; è una ragione in più per la scelta qui sopra.
+
+**Prove.** `AnExerciseShowsItsPhotosTest.anIllustrationHasOnePoseOrTwo` (la miniatura con una posa e con due) e
+`theSheetIsFilledFromTheThumb` (lo script che lo legge), `AnExerciseWithOnePoseTest` (la cascata del foglio di una posa
+sola), `EveryCatalogPhotoIsThereTest` (i file di ognuno, e i CrossFit con il loro disegno; un'illustrazione su un
+esercizio della sorgente è rifiutata), `TheDrawingsSayWhereTheyComeFromTest` (la citazione). Viste rosse prima del
+codice.
+
+## 2026-11-24 (2) — Uno stile solo: i disegni di RepDB al posto delle foto, e un'immagine per ogni esercizio, sempre
+
+**Cosa è stato chiesto.** Lo stesso giorno della sezione di prima, viste le foto e i disegni accanto nella stessa scheda:
+*«Sostituisci tutte le immagini realistiche per avere un solo stile»*, con la domanda se RepDB avesse gli stessi esercizi
+di free-exercise-db, *«prima valuta e dimmi se è fattibile»*. Valutato l'abbinamento: le sedici foto senza equivalente
+restano, e *«Varianti mettile tutte anche le 4 non giuste. Ogni esercizio deve avere un immagine correlata SEMPRE»*.
+
+**La valutazione.** Dei 169 esercizi con la foto, guardati a vista coppia per coppia (la posa d'arrivo della foto accanto
+a quella del disegno): 134 hanno in RepDB lo stesso esercizio con lo stesso attrezzo, 19 una variante vicina, 16 niente.
+**RepDB non sostituisce il catalogo, solo le immagini**: il catalogo resta il nostro - i nomi italiani, le spiegazioni
+riviste, i muscoli, le regole delle schede e gli id salvati nelle schede degli atleti. Prendere i dati di RepDB al posto
+dei nostri avrebbe rotto le schede salvate, e la loro licenza vieta di prenderli come raccolta. I dati di free-exercise-db
+sono di pubblico dominio: il dubbio era sulle foto.
+
+**Cosa cambia.**
+- **188 esercizi su 204 hanno il disegno**: i 134 uguali; tutte le 19 varianti, anche le quattro che mostrano un altro
+  esercizio (la calf alla pressa, la calf seduto su una gamba, le croci ai cavi su panca, il monster walk); i 16 nostri
+  della sezione di prima; e gli altri 19 nostri con il disegno più vicino - toes to bar, hollow hold, swing americano,
+  stacco sumo con tirata alta e girata e spinta con manubrio con i disegni scartati la prima volta, devil press con la
+  girata e spinta coi manubri, kipping e chest-to-bar con la trazione, GHD sit-up con il sit-up, wall walk e handstand
+  walk con la verticale, Y-T-W con la posizione prona sulla panca inclinata, l'affondo col sandbag con quello col
+  bilanciere, il sandbag alla spalla con il trasporto del sandbag, il burpee broad jump con il burpee, lo sled pull con
+  il rematore alla slitta, lo step-down con lo step-up, il tibial raise con quello col kettlebell, gli affondi con peso
+  sopra la testa con l'affondo camminato.
+- **I sedici senza equivalente tengono la foto**: squat sulla sedia, glute ham raise, rotazione esterna con manubrio,
+  scaption, piegamento con plank laterale, sollevamento del sandbag, passaggio al petto con palla medica, thruster con
+  kettlebell, girata con manubri, girata e spinta, salto in lungo da fermo, snatch balance, tirata di girata, tirata di
+  strappo, traino della slitta con imbracatura e all'indietro. Per loro resta il dubbio sull'origine delle foto.
+- **Un'immagine per ogni esercizio, sempre**: `EveryCatalogPhotoIsThereTest.everyExerciseHasItsPicture` è rossa se un
+  esercizio del catalogo resta senza (vista rossa togliendo il disegno allo sled pull). Il manubrio resta solo per i nomi
+  scritti a mano, che il catalogo non ha. La regola sta anche in `src/main/resources/CLAUDE.md`, dove si disegna la
+  miniatura.
+- **I disegni hanno una cartella loro**, `img/esercizi/disegni/`: le immagini restano in cache un anno, e i 153 che
+  avevano la foto, con lo stesso nome, l'avrebbero tenuta sul telefono. Il percorso lo dà il catalogo
+  (`CatalogExercise.picture`, `thumbnail`), e il template non lo compone più. Le 612 foto sostituite sono uscite dal
+  repository: la cartella passa da circa 8 a 6 MB.
+- `ExerciseCatalog` accetta il disegno anche sugli esercizi di free-exercise-db, dove vince sulla foto: la sezione di
+  prima lo vietava, quando i disegni erano solo per i nostri.
+
+**Il manubrio «di proposito» della sezione di prima non c'è più.** Allora un disegno impreciso sembrava peggio del
+manubrio; la scelta di oggi è che un'immagine vicina valga più di nessuna immagine, e la spiegazione sotto il disegno dice
+l'esercizio esatto.
+
+**Cosa non si fa, e perché.** Le immagini che mancano non si generano a somiglianza di RepDB (chiesto: *«Se non ci sono
+immagini uguali non puoi generarle te con lo stesso stile?»*): la licenza vieta di usare i loro disegni come riferimento
+per modelli generativi, e quello che ne esce conta come una raccolta derivata, che non si può usare nell'app. Per i sedici
+con la foto, e per un disegno esatto dove oggi c'è una variante, la strada pulita è il lavoro su misura di RepDB, a
+pagamento.
+
+**Prove.** `EveryCatalogPhotoIsThereTest`: ogni esercizio ha la sua immagine; ogni file sta nella cartella che il
+catalogo dice, nelle due misure, e nessuno è di nessuno; il disegno vince sulla foto. `AnExerciseShowsItsPhotosTest` e
+`ThePlanIsEditedWhereItIsReadTest` leggono i percorsi dal catalogo.
+
+## 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
+
+**Cosa è stato chiesto.** Dopo le due sezioni di prima: *«Il numero di esercizi in app dovrebbe Aumentare, aggiungendo
+quelli del CrossFit»*, *«Non sarebbe meglio metterli tutti così l'app è più completa?»*, e sui 79 di RepDB che il catalogo
+non aveva - CrossFit, Hyrox, kettlebell e anelli - *«Aggiungi gli 80 di CrossFit»*.
+
+**Cosa cambia.**
+- **Il catalogo passa da 204 a 282 esercizi.** I 78 nuovi hanno `source` `repdb` e come id l'id di RepDB
+  (`kettlebell-swing-clean`), lo stesso del loro disegno: girate, strappi, jerk e push press con uno o due kettlebell,
+  stacchi, affondi, curl, rematori, scrollate, estensioni, trasporti e tenute con il kettlebell; agli anelli rematore,
+  piegamenti, face pull, tenuta in appoggio, L-sit, plank e sospensione; l'L-sit alla sbarra e alle parallele, il muscle
+  snatch, il double slam con le battle rope; e alcuni a corpo libero (squat al box, sedia al muro, piegamenti al muro ed
+  esplosivi, affondi saltati, squat su una gamba al box). Tutti con il disegno: 63 con partenza e arrivo, 15 con una posa.
+- **Cosa viene da RepDB e cosa è nostro.** Da RepDB, allo stesso commit dei disegni: il nome inglese, il livello, i
+  muscoli (portati sui nostri diciotto: i deltoidi e il dentato sulle spalle, i romboidi sul dorso, i flessori dell'anca
+  lasciati all'addome), un lato o due, le pose. Nostri: i nomi italiani, i sinonimi, le parole di ricerca, lo schema,
+  l'attrezzo, il ruolo, la tecnica, il carico, il luogo più povero, la misura e le istruzioni brevi nelle due lingue,
+  scritte da noi e non copiate dalle loro. I nomi e le istruzioni li rivede Davide, come quelli del 04/10.
+- **Uno lasciato fuori**: lo stacco rumeno su una gamba con un kettlebell a un braccio, che è lo stacco su una gamba con
+  kettlebell già nel catalogo (`Kettlebell_One-Legged_Deadlift`, con il disegno di RepDB dal 24/11).
+- **La licenza è la stessa dei disegni**, e copre anche i dati: l'uso nell'app con la citazione visibile, che dice già
+  «Exercise data by RepDB»; niente ridistribuzione come raccolta o come API. Il JSON che il menu a tendina legge
+  (`/esercizi/catalogo.json`) dà solo id e nomi, e solo a chi è entrato: è l'app che lo usa.
+- **I sedici nuovi che vanno sopra la testa** (gli strappi e la girata e spinta con due kettlebell, il muscle snatch, i
+  trasporti e la tenuta sopra la testa, i due affondi con la spinta, il windmill, le estensioni, la sospensione agli
+  anelli, l'L-sit alla sbarra, lo slam con le corde e l'halo) sono in `GymCandidates.OVERHEAD`, e non si propongono a chi
+  ha una spalla da proteggere. Le spinte e le tirate verticali si tolgono già da sole.
+
+**Senza discipline, per ora.** Il campo `serves` dei 78 è vuoto: non servono nessuna disciplina finché Davide non dice
+quali. Il perché è nel confronto fatto prima di scriverli: le schede del costruttore per 336 atleti tipo (luogo,
+esperienza, scopo, sette combinazioni di discipline, con e senza spalla da proteggere), prima e dopo. Con le discipline
+proposte il primo esercizio cambiava in **1.042 spazi su 6.921**, e non sempre in meglio: per chi fa OCR la sedia al muro
+al posto dello squat con il bilanciere, i curl con il kettlebell al posto della sospensione e dei burpee nello spazio
+dell'OCR, lo stacco sumo con kettlebell al posto dello stacco rumeno per chi fa CrossFit da meno di due anni. È la regola
+dei candidati: una disciplina dell'atleta vale tre punti, il ruolo giusto uno (`GymCandidates.score`). Senza discipline
+il primo esercizio cambia in **138 spazi**, tutti negli spazi per schema, per ruolo e per varietà, e da allenatore: lo
+stacco con kettlebell come stacco secondario di un principiante al posto del pull-through ai cavi o del superman, lo
+stacco kickstand con due manubri a casa. Uno da guardare: chi comincia a corpo libero, il terzo giorno, fa i piegamenti
+al muro, perché la regola non ripete lo stesso esercizio nella settimana finché c'è un altro candidato. Le discipline
+proposte per ognuno sono nel foglio per Davide; `TheExerciseCatalogTest.theRepDbExercisesWaitForTheirDisciplines` tiene
+il campo vuoto finché non le decide, e chi lo riempie rifà il confronto.
+
+**La guardia sopra la testa.** L'elenco si scrive a mano, e finora una prova controllava solo che i nomi esistessero:
+nel confronto l'affondo con la spinta sopra la testa arrivava nella scheda di chi doveva evitarlo. Adesso un esercizio
+il cui nome inglese dice sopra la testa o appeso (overhead, snatch ma non la sua tirata, jerk, windmill, halo, dead hang,
+hanging, thruster, wall ball, slam, una spinta dopo una girata o un affondo) è una spinta o una tirata verticale, o sta
+nell'elenco (`AGymWeekIsWrittenLikeATrainerWouldTest.anExerciseNamedOverheadIsKeptFromAShoulderToProtect`, vista rossa
+togliendo l'halo), e il pattern ha la sua prova con ogni forma che promette di vedere e con quelle che deve lasciare.
+
+**Cosa non si fa, e perché.** Gli altri esercizi di RepDB non entrano: questi sono quelli del CrossFit, dell'Hyrox, dei
+kettlebell e degli anelli che il catalogo non aveva. Le discipline dei nuovi le decide Davide. Le sedici foto senza
+disegno restano, come nella sezione di prima.
+
+**Prove.** `TheExerciseCatalogTest`: le fonti sono tre, un esercizio di RepDB ha il disegno con il suo id, e nessuno
+serve ancora una disciplina (tutte e due viste rosse con un esercizio guastato apposta); gli id pubblicati crescono di 78.
+`EveryCatalogPhotoIsThereTest`: le immagini dei 282, nelle due misure e nella cartella giusta.
+`AGymWeekIsWrittenLikeATrainerWouldTest`: la guardia sopra la testa e il suo pattern.
+
+## 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
+
+**Cosa era.** Il catalogo è passato a 282 esercizi, e si trovavano in tre modi: scrivendo il nome con il menu a tendina,
+fra i quattro simili di «Sostituisci», o nelle schede di Myono. Luca, 24/11: *«Potremmo mettere un filtro a tendina [...]
+oltre a quello col nome (tipo per disciplina, tipo di attrezzo [...], zona muscolare [...], macchinari isolanti, macchinari
+non isolanti [...]) Sennò diventano tanti da scorrere. Anche in sostituzione esercizio e scheda da creare mentre la fai»*.
+Sul mock: le tendine *«tutte allineate non mischiate»*, e il 25/11 *«Filtri adesso, 3 come tua proposta, 5 ok, gli altri
+vedremo dopo»*.
+
+**Cosa fa ora.** Un foglio solo, il catalogo con i filtri (`fragments/catalog-sheet.html`, `CatalogSheet`,
+`static/js/catalogo.js`), in quattro posti:
+- **la scheda**: «+ Aggiungi esercizio» apre il catalogo, se ne scelgono anche più d'uno e arrivano come carte, col nome,
+  collegate, con come si esegue e una serie (`TrainingPlanService.addFromCatalog`); accanto al nome di ogni carta i cursori
+  aprono il catalogo per un esercizio solo, che si scrive come una scelta del menu a tendina;
+- **la seduta**, anche la palestra libera: il «+» fa lo stesso (`WorkoutSessionService.addFromCatalog`);
+- **la creazione guidata**: il «+» e i cursori, e le carte le crea il browser come prima;
+- **«Sostituisci»**, nella scheda e per oggi: sopra i simili, sotto «O cerca fra tutti» con la zona e il tipo dell'esercizio
+  già scelti. Il server accetta ogni esercizio contato allo stesso modo - ripetizioni, secondi o metri - perché la
+  sostituzione tiene le serie e i recuperi della carta (`GymCandidates.countedAlike`); fino a ieri solo i quattro simili.
+
+Dentro il foglio la ricerca (quella del menu a tendina, nelle due lingue), tre pastiglie che aprono la loro tendina - Zona,
+Attrezzo, Tipo - con le voci in due colonne uguali e il numero accanto, i filtri scelti con la X e «Azzera», e l'elenco con
+i più usati dall'atleta nell'ultimo anno in cima (`RecentTrainingRepository.mostUsed`), poi l'ordine del catalogo. Dentro
+una tendina le voci si sommano, fra tendine si restringe; il numero accanto a una voce conta gli altri filtri e la ricerca,
+non il suo, e una voce a zero si spegne. Un nome che non c'è si aggiunge com'è scritto, dal vuoto dell'elenco. Senza
+script il «+» fa quello di sempre («Nuovo esercizio») e il nome si scrive a mano.
+
+**Le scelte della proposta.**
+- *Macchinari isolanti e non* (la 3): non sono voci. Sono «Macchine» in Attrezzo con «Isolamento» o «Multiarticolari» in
+  Tipo: 8 e 9 oggi; la panca piana è Bilanciere con Multiarticolari. La nota della tendina Tipo lo dice.
+- *Gli attrezzi di «altro»*: free-exercise-db chiamava «altro» 33 esercizi; anelli (9), slitta (5), corda (5, la fune, la
+  corda per saltare, le battle rope), sandbag (3) hanno ora il loro attrezzo, la trazione con l'elastico va agli elastici,
+  e in «Altro» restano i 10 senza un attrezzo suo. Nessun conto cambiava con «altro» (`LoadProgression.kitOf` li tiene
+  dove stavano). `TheCatalogFiltersTest` rifiuta un «altro» che nel nome dice il suo attrezzo.
+- *Il tipo*: «Cardio e trasporti» del mock sono due voci, «Cardio» e «Trasporti»: insieme non stavano nella pastiglia, e
+  un vogatore e un farmer's walk non si cercano insieme.
+
+**Scostamenti dal mock, detti con le catture.** La Disciplina non c'è: è la 4 rimandata, con «Altro» (DA-FARE §106). Il
+foglio arriva dal server all'apertura, una richiesta (circa 38 KB compressi), e non dal catalogo che il menu a tendina tiene
+un giorno: così le righe, le parole e le miniature le scrive Thymeleaf nella lingua dell'atleta, e lo script non ha una
+copia del markup. Le miniature arrivano quando si vedono (`loading="lazy"`), anche nelle carte. Il vuoto dice cosa fare.
+
+**Non fatto, di proposito.** La ricerca del foglio non ordina per somiglianza come il menu: filtra e tiene l'ordine dei
+più usati. Il foglio non si tiene in cache: i più usati sono dell'atleta.
+
+**Prove**: `TheCatalogFiltersTest`, `TheCatalogSheetTest`, `ExercisesAreAddedFromTheCatalogTest`,
+`ReplacingSearchesTheWholeCatalogTest`, `RecentTrainingRepositoryIT.theMostUsedComeFirst` (su PostgreSQL), e le regole del
+filtro in `mobile/tests/catalogo.test.mjs`; tutte viste fallire togliendo la regola che tengono.
+
+**La revisione indipendente della PR #210** ha trovato due difetti, corretti prima del merge:
+- «Sostituisci per oggi» di un esercizio senza simili (il sollevamento del sandbag) mostrava le righe di «O cerca fra tutti»
+  senza il bottone che le manda né le cifre: la scelta non partiva. Il bottone e le cifre ci sono quando c'è da scegliere, un
+  simile o una riga del catalogo, come nel foglio della scheda (`ReplacingSearchesTheWholeCatalogTest.todayWithoutSimilarStillChooses`).
+- Dopo «Aggiungi N esercizi» la pagina non andava alla carta nuova: il «+» che apre il catalogo ferma il suo click, e il segno
+  dello scorrimento non si metteva. Lo mette `catalogo.js` quando manda il modulo (`window.myonoSegnaNuoveCarte`, in `app.js`),
+  con quante carte arrivano, e la pagina va alla **prima** delle nuove (`TheCatalogSheetTest.theNewCardsAreShown`; guardato in
+  Chromium).
+
+**Lasciati com'erano, di proposito**:
+- il foglio della scheda senza simili non obbliga a scegliere un pallino: senza scelta il server rifiuta e la pagina lo dice. Un
+  `required` su pallini che i filtri nascondono fermerebbe l'invio senza una parola;
+- l'aggiunta legge i carichi dell'ultima volta esercizio per esercizio: al più trenta letture, il tetto della scheda;
+- quando nessun id arrivato è valido (una pagina aperta prima di un rilascio), la frase è quella della scheda piena.

@@ -719,6 +719,39 @@ generica che andrebbe bene per qualunque settimana, e se un giorno non si legge 
 stesse regole, per la settimana che si riorganizza, le applica Java (`WeekRearranger`), che non dipende da come risponde il
 modello. `CoachPromptTest.theCoachReadsTheDaysAround`.
 
+### La chat vocale: lo stesso coach, sentito invece che letto (25/11, in prova)
+
+In chat l'atleta può parlare con il coach a turni (`VoiceChat`; `docs/DECISIONI.md`, 2026-11-25). Il telefono trasforma la
+voce in testo e legge la risposta: **al modello arriva il testo di una domanda, per la strada di ogni domanda** - gli
+argomenti, i dati, gli strumenti, i tetti e i controlli di questa pagina valgono tutti, senza una riga in più. Cambiano
+tre cose, e sono tutte del server - come risponde, cosa non decide, cosa legge il telefono; l'elenco dice anche quella che
+per qualche ora era cambiata e non lo è più, le osservazioni:
+
+- **Come risponde.** Il turno a voce aggiunge al prompt il blocco `CoachPrompt.SPOKEN`, dopo le regole, il tono e la lingua:
+  due-quattro frasi, niente titoli, elenchi o tabelle, una o due cifre dette come si dicono, e se la domanda non ha senso
+  (il riconoscimento può sbagliare) dire cosa si è capito e chiedere di ripetere, senza indovinare una cifra o una parte del
+  corpo. Sostituisce solo la forma e la lunghezza della chat; le regole, gli strumenti, il confine della salute e la frase
+  fissa sul dolore restano. La risposta ha al più `ChatService.MAX_SPOKEN_REPLY_TOKENS` token (600, sopra la soglia da cui
+  una chiamata ragiona) e il suo livello di ragionamento (`app.ai.reasoning.voice`).
+- **A voce non si decide niente.** Un «sì», un numero da 0 a 10, «passato», «toglile» scritti in chat sono decisioni che il
+  server applica senza il modello (§7). Sentiti da un microfono che si riapre subito dopo «Confermi?» - la voce del coach
+  tornata indietro, qualcuno nella stanza, una parola capita male - cambierebbero la settimana dell'atleta: un turno a voce
+  con una proposta aperta si ferma con una frase, senza scrivere niente e senza chiamare il modello, e non chiude nemmeno la
+  proposta. Una proposta nata da un turno a voce si legge e si conferma sullo schermo, con i suoi bottoni
+  (`ASpokenTurnDecidesNothingTest`).
+- **Le parole dette diventano osservazioni, come quelle scritte.** La rilettura per le note (§6) parte anche per un turno a
+  voce (Luca, 25/11: *«significa che se parlo non ricavo note di osservazione? [...] sì riaccendi le osservazioni»*). Per
+  qualche ora, alla nascita della prova, non partiva: il riconoscimento poteva riconsegnare come parole dell'atleta
+  un'ipotesi che il coach aveva appena detto ad alta voce. A tenerla fuori è la pagina - il microfono è chiuso mentre il
+  coach parla, e una frase che sta dentro all'ultima risposta letta si scarta - e non c'è una seconda regola nel server.
+- **Cosa legge il telefono.** Non il fumetto: il testo dell'ultima risposta com'è salvata, quindi già passata dal controllo
+  (§4), senza segni, senza tabelle e al più `ChatController.SPOKEN_CHARS` caratteri tagliati alla fine di una frase
+  (`CoachReplyRenderer.toSpokenText`). Sotto una risposta con dei bottoni legge una frase fissa che dice di rispondere sullo
+  schermo; se la risposta non c'è (un tetto, il fornitore giù) legge il motivo e la chat vocale si chiude, senza riprovare.
+
+L'audio non arriva al server e non c'è un fornitore per la voce: riconoscimento e lettura sono del telefono. Ogni scambio è
+una riga `chat` del registro, nello stesso secchio di una domanda scritta (`LIMITI.md`).
+
 ## 6. Dati: il modello non inventa
 
 - **Ogni coach che consiglia sa chi è l'atleta, e lo fa sentire** (07/11, Luca: *«Il modello deve sempre considerare anche

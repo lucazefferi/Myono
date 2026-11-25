@@ -126,8 +126,10 @@ class CoachAnswerShapeTest {
                 .as("una corsa letta tratto per tratto ci deve stare (15/10): almeno 3000, e mai sotto")
                 .isGreaterThanOrEqualTo(3000);
         assertThat(read(CHAT))
-                .as("applicato sulla chiamata, non sulla configurazione condivisa")
-                .contains(".maxTokens(MAX_REPLY_TOKENS)");
+                .as("applicato sulla chiamata, non sulla configurazione condivisa; dal 25/11 una risposta detta a voce "
+                        + "nella chat vocale ha il suo tetto, più corto, e tutte le altre quello lungo")
+                .contains(".maxTokens(aloud ? MAX_SPOKEN_REPLY_TOKENS : MAX_REPLY_TOKENS)");
+        assertThat(ChatService.MAX_SPOKEN_REPLY_TOKENS).isLessThan(ChatService.MAX_REPLY_TOKENS);
 
         assertThat(read(PROPERTIES))
                 .as("il tetto condiviso non si e' mosso: e' quello dei commenti brevi")

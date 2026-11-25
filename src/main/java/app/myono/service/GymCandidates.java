@@ -51,7 +51,12 @@ public class GymCandidates {
      * a braccia tese sopra la testa, e i toes to bar, appesi alla sbarra come il sollevamento delle gambe. E dal 10/10 (2)
      * le estensioni dei tricipiti sopra la testa e lo slam con la palla medica: la spalla in flessione completa sotto
      * carico, che il protocollo per il dolore subacromiale toglie nella prima fase. Il burpee no: le braccia salgono solo
-     * nel salto, senza carico.
+     * nel salto, senza carico. E dal 24/11 i nuovi di RepDB con le stesse ragioni: gli strappi e la girata e spinta con
+     * due kettlebell e il muscle snatch, i trasporti e la tenuta sopra la testa, i due affondi con la spinta, il
+     * windmill e le estensioni con il kettlebell; appesi, la sospensione agli anelli e l'L-sit alla sbarra; lo slam con
+     * le corde, come quello con la palla medica; e l'halo, che non arriva a braccia tese ma gira attorno alla testa con
+     * il gomito sopra la spalla. Che un nome che lo dice non manchi da qui lo guarda
+     * {@code AGymWeekIsWrittenLikeATrainerWouldTest}.
      */
     static final Set<String> OVERHEAD = Set.of("Kettlebell_Thruster", "Clean_and_Press", "own_wall_ball",
             "Kettlebell_Turkish_Get-Up_Squat_style", "Hanging_Leg_Raise", "own_dead_hang", "own_skierg",
@@ -59,7 +64,12 @@ public class GymCandidates {
             "Snatch_Balance", "own_thruster", "own_devil_press", "own_dumbbell_snatch",
             "own_dumbbell_clean_to_overhead", "own_american_swing", "own_overhead_walking_lunge",
             "own_toes_to_bar", "Cable_Rope_Overhead_Triceps_Extension", "Standing_Dumbbell_Triceps_Extension",
-            "One-Arm_Medicine_Ball_Slam");
+            "One-Arm_Medicine_Ball_Slam", "double-kettlebell-clean-and-press", "double-kettlebell-swing-snatch",
+            "double-kettlebell-dead-split-snatch", "muscle-snatch", "kettlebell-overhead-carry",
+            "double-kettlebell-overhead-carry", "double-db-overhead-carry", "kettlebell-overhead-hold",
+            "kettlebell-lunge-press", "kettlebell-offset-reverse-lunge-and-press", "kettlebell-windmills",
+            "kettlebell-overhead-tricep-extension", "ring-dead-hang", "hanging-l-sit", "battle-rope-double-slam",
+            "kettlebell-halo");
 
     /**
      * Lo schema che prende il posto di uno senza candidati, come farebbe un trainer: a casa senza sbarra la tirata
@@ -219,7 +229,8 @@ public class GymCandidates {
      * 05/10), non ritirati; prima quelli che si fanno dove si fa lui (il luogo dell'atleta la scheda non lo sa) e con
      * una tecnica non più difficile, poi quelli dello stesso ruolo, e a pari merito il più comune, che il catalogo
      * mette prima. Al più {@value #HOW_MANY}; niente per un id che il catalogo non conosce, e niente per chi è il
-     * solo del suo movimento contato così (il farmer's walk, il solo trasporto a metri).
+     * solo del suo movimento contato così (il sollevamento del sandbag, il solo trasporto a ripetizioni; il farmer's walk
+     * lo era fino al 24/11, quando sono arrivati quello con i kettlebell e i trasporti sopra la testa).
      */
     public List<CatalogExercise> similarTo(String catalogId) {
         CatalogExercise exercise = catalog.find(catalogId).orElse(null);
@@ -235,6 +246,28 @@ public class GymCandidates {
                         .thenComparingInt(other -> other.role() == exercise.role() ? 0 : 1))
                 .limit(HOW_MANY)
                 .toList();
+    }
+
+    /**
+     * Tutti gli esercizi che possono prendere il posto di questo, oltre ai simili (25/11, il catalogo con i filtri in
+     * «Sostituisci»: «O cerca fra tutti»): quelli contati allo stesso modo - ripetizioni, secondi o metri, perché la
+     * sostituzione tiene le serie e i recuperi della carta - non ritirati, e non lui. Qualunque schema: chi cerca fra tutti
+     * sceglie da sé, i filtri del foglio partono dalla sua zona e dal suo tipo. Nell'ordine del catalogo; niente per un id
+     * che il catalogo non conosce.
+     */
+    public List<CatalogExercise> countedAlike(String catalogId) {
+        CatalogExercise exercise = catalog.find(catalogId).orElse(null);
+        if (exercise == null) {
+            return List.of();
+        }
+        return catalog.all().stream()
+                .filter(other -> !other.retired() && !other.id().equals(exercise.id()) && other.dose() == exercise.dose())
+                .toList();
+    }
+
+    /** Se un esercizio può prendere il posto di un altro: uno dei simili, o uno contato allo stesso modo. */
+    public boolean canReplace(String catalogId, String withId) {
+        return withId != null && countedAlike(catalogId).stream().anyMatch(other -> other.id().equals(withId));
     }
 
     private List<CatalogExercise> fitting(GymSkeleton.Slot slot, GymNeeds needs) {

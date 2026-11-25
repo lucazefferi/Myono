@@ -973,6 +973,48 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Gli esercizi scelti nel catalogo con i filtri, in fondo alla seduta (25/11, Luca: «Filtri adesso»; il «+» della seduta
+     * apre il catalogo come quello della scheda): uno per id, con il nome nella lingua dell'atleta e il collegamento che il
+     * nome scelto dà ({@link CatalogLink#follow}), o il nome scritto nella ricerca, che resta un esercizio a sé se il
+     * catalogo non lo riconosce. Ognuno come il «+» di sempre: aggiunto in seduta, con una serie vuota non spuntata, e la
+     * scheda cambia solo con «Memorizza per prossime sedute». Un id che il catalogo non offre si salta; ci si ferma al tetto
+     * della seduta.
+     *
+     * @param language «it» o «en», la lingua della pagina
+     * @return il primo esercizio nuovo, o vuoto quando la seduta non è dell'atleta, è chiusa o piena, o non c'era niente
+     */
+    @Transactional
+    public Optional<UUID> addFromCatalog(UUID userId, UUID sessionId, List<String> catalogIds, String name,
+            String language) {
+        WorkoutSession session = sessions.findByIdAndUserId(sessionId, userId)
+                .filter(found -> !found.isFinished()).orElse(null);
+        if (session == null) {
+            return Optional.empty();
+        }
+        List<WorkoutExerciseLog> added = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String id : catalogIds == null ? List.<String>of() : catalogIds) {
+            app.myono.dto.CatalogExercise chosen = links.valid(id).orElse(null);
+            if (chosen != null && seen.add(chosen.id()) && session.getExercises().size() < MAX_EXERCISES_PER_SESSION) {
+                added.add(named(session, userId, chosen.name(language), chosen.id()));
+            }
+        }
+        if (name != null && !name.isBlank() && session.getExercises().size() < MAX_EXERCISES_PER_SESSION) {
+            added.add(named(session, userId, name, null));
+        }
+        return added.isEmpty() ? Optional.empty() : Optional.of(added.get(0).getId());
+    }
+
+    /** Un esercizio aggiunto in seduta con il suo nome, collegato come un nome scritto nella sua carta. */
+    private WorkoutExerciseLog named(WorkoutSession session, UUID userId, String name, String catalogId) {
+        WorkoutExerciseLog exercise = session.addExercise(ids.newId(), null, TrainingPlanService.NEW_EXERCISE_NAME);
+        exercise.addEmptySet(ids.newId());
+        exercise.rename(TrainingPlanService.exerciseName(name));
+        links.follow(exercise, TrainingPlanService.NEW_EXERCISE_NAME, catalogId, userId);
+        return exercise;
+    }
+
+    /**
      * «+ Aggiungi serie» sotto un esercizio: una serie vuota in fondo, segnata come aggiunta in seduta.
      *
      * <p>Segnalato il 29/09: <i>«non c'è la possibilità di inserire nuove serie»</i>. Prima solo
@@ -2216,15 +2258,16 @@ public class WorkoutSessionService {
                                 : candidates.similarTo(originalCatalogId(userId, exercise)).stream()
                                         .filter(option -> !option.name("it").equalsIgnoreCase(exercise.getExerciseName())
                                                 && !option.name("en").equalsIgnoreCase(exercise.getExerciseName()))
-                                        .toList()));
+                                        .toList(),
+                        originalCatalogId(userId, exercise)));
     }
 
     /**
      * Mette per oggi un'alternativa al posto dell'esercizio, o rimette quello della scheda.
      *
      * <p>Solo questa seduta: la scheda non cambia, e i carichi li scrive l'atleta (quelli di prima erano di un'altra
-     * macchina - {@link WorkoutExerciseLog#replaceWith}). L'id non lo crede nessuno: deve essere fra le alternative che
-     * {@link #todaySwapsFor} propone, o non si scrive niente. Con {@code catalogId} nullo si torna all'esercizio di
+     * macchina - {@link WorkoutExerciseLog#replaceWith}). L'id non lo crede nessuno: deve essere fra le alternative, o dal 25/11
+     * uno qualunque contato allo stesso modo ({@link GymCandidates#countedAlike}), o non si scrive niente. Con {@code catalogId} nullo si torna all'esercizio di
      * prima. I numeri di oggi ({@code figures}) valgono per questa seduta e basta: la riga sostituita non entra nei trend,
      * nelle prossime sedute né nella scheda.
      *
@@ -2247,7 +2290,8 @@ public class WorkoutSessionService {
         if (original == null) {
             return false;
         }
-        app.myono.dto.CatalogExercise chosen = candidates.similarTo(original).stream()
+        // Uno dei simili, o dal 25/11 uno qualunque contato allo stesso modo («O cerca fra tutti»).
+        app.myono.dto.CatalogExercise chosen = candidates.countedAlike(original).stream()
                 .filter(option -> option.id().equals(catalogId))
                 .findFirst().orElse(null);
         if (chosen == null) {
@@ -2461,12 +2505,19 @@ public class WorkoutSessionService {
      * @param exerciseName il nome com'è oggi sulla riga
      * @param replacedFrom l'esercizio della scheda quando oggi ne porta già un altro, altrimenti null
      * @param options      le alternative, la più adatta prima
+     * @param catalogId    l'esercizio della scheda nel catalogo: da lui il foglio cerca fra tutti (25/11), o null
      */
     public record TodaySwap(String exerciseName, String replacedFrom, int sets, String reps, Short restSeconds,
-            List<app.myono.dto.CatalogExercise> options) {
+            List<app.myono.dto.CatalogExercise> options, String catalogId) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public TodaySwap {
             options = options == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(options));
+        }
+
+        /** Senza l'esercizio della scheda nel catalogo: il foglio ha solo i simili. */
+        public TodaySwap(String exerciseName, String replacedFrom, int sets, String reps, Short restSeconds,
+                List<app.myono.dto.CatalogExercise> options) {
+            this(exerciseName, replacedFrom, sets, reps, restSeconds, options, null);
         }
     }
 

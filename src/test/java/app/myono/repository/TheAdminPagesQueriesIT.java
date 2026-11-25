@@ -275,7 +275,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         }
         jdbc.update("INSERT INTO ai_calls (id, user_id, feature, created_at) VALUES (?, ?, 'photo:gym-scan', ?)",
                 UUID.randomUUID(), one, Timestamp.from(FUTURE));
-        List<AppUsageRepository.FeatureCount> counted = usage.featuresSince(FUTURE.minusSeconds(3600));
+        List<AppUsageRepository.FeatureCount> counted = usage.featuresSince(FUTURE.minusSeconds(3600), NOBODY);
         assertThat(counted).extracting(AppUsageRepository.FeatureCount::feature)
                 .containsExactlyInAnyOrder("WEIGHT", "CARD_PHOTO");
         AppUsageRepository.FeatureCount weight = counted.stream().filter(c -> c.feature().equals("WEIGHT")).findFirst()
@@ -283,9 +283,59 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(weight.uses()).isEqualTo(3);
         assertThat(weight.people()).isEqualTo(2);
 
-        AppUsageRepository.StartedAndFinished pairs = usage.startedAndFinishedSince(FUTURE.minusSeconds(3600));
+        AppUsageRepository.StartedAndFinished pairs = usage.startedAndFinishedSince(FUTURE.minusSeconds(3600), NOBODY);
         assertThat(pairs.cardPhotos()).isEqualTo(1);
         assertThat(pairs.workoutsStarted()).isZero();
+    }
+
+    /** Dopo FUTURE: le righe di {@link #theFeatures}, che non se ne vanno, restano fuori dalla finestra di questa prova. */
+    private static final Instant LATER = Instant.parse("2099-06-10T10:00:00Z");
+
+    private void weighed(UUID athlete, int daysBefore) {
+        jdbc.update("INSERT INTO weight_entries (user_id, weighed_on, weight_kg, created_at) VALUES (?, ?, 70, ?)",
+                athlete, java.sql.Date.valueOf(DAY.minusDays(daysBefore)), Timestamp.from(LATER));
+    }
+
+    /** Nessun admin da lasciare fuori. */
+    private static final String[] NOBODY = {};
+
+    /**
+     * Gli admin fuori dai conti di «App» (25/11, Luca: «Escludi Davide e Luca dai conteggi sul pannello admin>app. Vogliamo
+     * vedere cosa fanno gli utenti non i founder e creatori»): le loro righe ci sono, e non contano.
+     */
+    @Test
+    @DisplayName("«App»: le righe degli admin non contano, in nessuna delle quattro letture")
+    void theAdminsAreLeftOut() {
+        UUID athlete = athlete("atleta-vero", "ACTIVE", "FREE");
+        UUID founder = athlete("fondatore", "ACTIVE", "FREE");
+        String[] admins = {jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, founder)};
+        weighed(athlete, 0);
+        weighed(founder, 1);
+        weighed(founder, 2);
+        jdbc.update("INSERT INTO ai_calls (id, user_id, feature, created_at) VALUES (?, ?, 'photo:gym-scan', ?)",
+                UUID.randomUUID(), founder, Timestamp.from(LATER));
+        List<AppUsageRepository.FeatureCount> counted = usage.featuresSince(LATER.minusSeconds(3600), admins);
+        assertThat(counted).as("solo il peso dell'atleta vero; la scheda in foto era del fondatore")
+                .singleElement().satisfies(count -> {
+                    assertThat(count.feature()).isEqualTo("WEIGHT");
+                    assertThat(count.uses()).isEqualTo(1);
+                    assertThat(count.people()).isEqualTo(1);
+                });
+        assertThat(usage.startedAndFinishedSince(LATER.minusSeconds(3600), admins).cardPhotos()).isZero();
+
+        jdbc.update("UPDATE users SET created_at = ? WHERE id IN (?, ?)",
+                Timestamp.from(Instant.parse("2098-08-03T09:00:00Z")), athlete, founder);
+        usage.countAnOpening(athlete, LocalDate.of(2098, 8, 11), SEEN);
+        usage.countAnOpening(founder, LocalDate.of(2098, 8, 11), SEEN);
+        AppUsageRepository.Returning returning = usage.returningOf(LocalDate.of(2098, 8, 1), LocalDate.of(2098, 8, 7),
+                "Europe/Rome", admins);
+        assertThat(returning.enrolled()).isEqualTo(1);
+        assertThat(returning.afterSeven()).isEqualTo(1);
+        assertThat(usage.looksOfTheActiveSince(LocalDate.of(2098, 8, 10), admins))
+                .extracting(AppUsageRepository.LookCount::athletes).containsExactly(1L);
+        // Le righe del 2099 contano per ogni prova che guarda da lì in poi: queste se ne vanno.
+        jdbc.update("DELETE FROM weight_entries WHERE user_id IN (?, ?)", athlete, founder);
+        jdbc.update("DELETE FROM ai_calls WHERE user_id IN (?, ?)", athlete, founder);
     }
 
     @Test
@@ -301,13 +351,13 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         usage.countAnOpening(gone, LocalDate.of(2098, 6, 5), SEEN);
 
         AppUsageRepository.Returning returning = usage.returningOf(LocalDate.of(2098, 6, 1), LocalDate.of(2098, 6, 7),
-                "Europe/Rome");
+                "Europe/Rome", NOBODY);
         assertThat(returning.enrolled()).isEqualTo(2);
         assertThat(returning.afterOne()).isEqualTo(1);
         assertThat(returning.afterSeven()).isEqualTo(1);
         assertThat(returning.afterThirty()).isZero();
 
-        List<AppUsageRepository.LookCount> looks = usage.looksOfTheActiveSince(LocalDate.of(2098, 6, 10));
+        List<AppUsageRepository.LookCount> looks = usage.looksOfTheActiveSince(LocalDate.of(2098, 6, 10), NOBODY);
         assertThat(looks).singleElement().satisfies(look -> {
             assertThat(look.style()).isEqualTo("galassia");
             assertThat(look.accent()).isEqualTo("neon");

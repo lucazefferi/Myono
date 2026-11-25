@@ -337,6 +337,12 @@ campo nascosto `data-catalog-id`** (04/10). Il menu a tendina di `app.js` ascolt
 rinumera anche l'id, o la scelta finisce sulla riga accanto; il server decide comunque (`CatalogLink`). Lo tiene
 `ANameFieldOffersTheCatalogueTest`.
 
+**Un comando che apre il catalogo con i filtri porta `data-catalog-open` con l'indirizzo del foglio** (25/11, `catalogo.js`): il
+foglio arriva in `#trend-slot`, e la scelta va a chi l'ha aperto - un `form[data-catalog-adds]` (gli id come `catalogId`, un nome
+scritto come `name`, e il modulo parte), il campo di `data-catalog-for` (vuoto: il campo accanto) o le carte della creazione
+(`data-catalog-cards`). Una pagina nuova che lo usa ha il suo `#trend-slot` fuori da ogni bersaglio di scambio, e senza script il
+comando fa quello di prima. Le regole del filtro sono funzioni pure, provate in `mobile/tests/catalogo.test.mjs`.
+
 **Su iPhone un tocco toglie il fuoco al campo prima del click.** WebKit manda il `mousedown` anche dopo un `pointerdown`
 fermato, Chromium no: un elenco che si chiude all'uscita dal campo si chiudeva sotto al dito, e il nome scelto restava
 quello scritto a metà (12/10, il menu del catalogo). Chi chiude qualcosa su `focusout` guarda se il dito è lì sopra e
@@ -393,6 +399,35 @@ arriva - la chat ricaricata con `?detta=1` lo faceva,
 e su iPhone il tocco fuori dalla Home *«annulla totalmente la cattura e la trascrizione audio»* (Luca, 02/11). La chat
 arriva senza ricaricare da ogni pagina con il guscio (`myonoVersoLaChat`), così la sessione aperta dal tocco resta viva
 (`EveryWayOutLetsGoOfTheMicTest`, DECISIONI 2026-11-02 (30), (33) e (37)).
+
+**La chat vocale è l'eccezione scritta a due di quelle regole, e solo dentro di sé** (25/11, in prova; DECISIONI 2026-11-25):
+lì la domanda **parte da sola** dopo una pausa, senza la freccia, e il microfono **si riapre da solo** dopo ogni risposta,
+senza un tocco. Valgono solo in una chat vocale aperta con un tocco sul suo bottone, e finiscono con lei; fuori, la dettatura
+è quella di sopra. Sta nello stesso modulo del microfono della chat (il riconoscimento è uno) e passa da `ascolta` e
+`smetti`: un terzo modo di aprire il microfono non si scrive. Tre cose che chi la tocca deve tenere: **mentre il coach parla
+il microfono è chiuso** (`abort` prima di mandare, e si riapre `VOICE_REOPEN_MS` dopo l'ultima parola), o il telefono
+risponde a se stesso e ogni risposta è una domanda pagata; **ogni uscita chiude voce e microfono insieme** (`closeVoiceChat`:
+«Termina», la pagina nascosta, la pagina che cambia, un errore), perché la pagina cambia senza ricaricare e la sintesi
+continuerebbe a leggere sulla Home; **quello che si legge e cosa si fa dopo lo dice il server** (`data-spoken`,
+`data-voice-next` sul filo), mai il testo di un fumetto. Dove il telefono rifiuta di riaprire il microfono senza un tocco la
+barra dice «Tocca per parlare»: non si insiste con un altro `start`. E in un'espressione regolare di `app.js` niente
+asterisco davanti alla barra: `ScriptSource` toglie i commenti, e lo leggerebbe come la fine di uno.
+
+**I nomi nel codice sono in inglese: funzioni, costanti, variabili, file** (Luca, 25/11, viste le funzioni della chat
+vocale - `apriVocale`, `chiudiVocale`: *«le funzioni devono essere in inglese, il repo è in inglese»*, e *«i doc possono
+rimanere in italiano, il codice in inglese»*). In `app.js` molti nomi di prima sono in italiano (`smetti`, `ascolta`,
+`misura`): **non si imitano**. Uno script nuovo o una funzione nuova nasce con i nomi in inglese anche accanto a quelli; i
+nomi vecchi restano finché non si decide di rinominarli, e non si rinominano di passaggio (le prove li cercano per nome).
+La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 2026-11-25 (4)).
+
+**Chi ascolta o legge ad alta voce non chiede al browser: prende quello che il modulo del microfono ha in mano** (25/11,
+DECISIONI 2026-11-25 (3)). Nell'app Android la WebView non ha il riconoscimento della voce, e lo fa il pezzo nativo:
+`native-voice.js`, caricato **prima** di `app.js`, lo veste con le stesse due cose del browser (`myonoNativeVoice`: `Recognition`,
+`synthesis`, `Utterance`), e il modulo del microfono sceglie una volta, in cima (`nativeVoice`). Un `window.SpeechRecognition` o un
+`window.speechSynthesis` scritti altrove nel modulo funzionano nel browser e nell'app Android no, senza un errore. Il ponte
+c'è solo dove il pezzo nativo ha tutti i suoi metodi: un'app installata prima resta com'era. Si prova in
+`mobile/tests/native-voice.test.mjs`, con un pezzo nativo finto: è l'unico script della pagina, con `run.js` e `indietro.js`, che
+gira davvero in una prova.
 
 **Un 429 o un 503 a una richiesta htmx lo dice un modulo solo di `app.js`** («I rifiuti che si vedono», 15/11): il tracker
 e ogni `form[data-autosave]` riprovano da soli tre volte e poi «Riprova», il riquadro del coach (`.box-comment`) dice

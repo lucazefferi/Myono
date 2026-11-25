@@ -136,7 +136,7 @@ class TheCoachSaysWhatIsNewTest {
                 mock(DashboardCommentService.class, RETURNS_DEEP_STUBS), new app.myono.util.RateLimiter(), 300,
                 mock(app.myono.service.ActivityService.class), new PhotoBatches(), mock(CoachNudges.class), unread, null);
 
-        String view = controller.sendMessage(null, null, null, "yes", "true", new ExtendedModelMap(),
+        String view = controller.sendMessage(null, null, null, "yes", null, "true", new ExtendedModelMap(),
                 new RedirectAttributesModelMap());
 
         assertThat(view).isEqualTo("fragments/chat-messages :: threadRefresh");

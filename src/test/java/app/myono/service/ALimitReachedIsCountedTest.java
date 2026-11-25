@@ -2,6 +2,7 @@ package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -60,13 +61,13 @@ class ALimitReachedIsCountedTest {
         onPlan(AthletePlan.FREE);
         ledger.called(athlete, "chat", 5);
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.DAILY_CAP_REACHED);
-        verify(uses).count(UsedFeature.LIMIT_FREE_QUESTIONS);
+        verify(uses).count(any(), eq(UsedFeature.LIMIT_FREE_QUESTIONS));
 
         onPlan(AthletePlan.PRO);
         ledger.called(athlete, "photo:chat", 5);
         assertThat(guard.photoAllowance(athlete)).as("le foto del giorno, tutte usate: non un secchio dal 24/11")
                 .isEqualTo(AiBudgetGuard.Refusal.PHOTOS_DAY_REACHED);
-        verify(uses).count(UsedFeature.LIMIT_PRO_PHOTOS);
+        verify(uses).count(any(), eq(UsedFeature.LIMIT_PRO_PHOTOS));
     }
 
     /**
@@ -87,15 +88,15 @@ class ALimitReachedIsCountedTest {
         when(monthly.standing(any(), any(), any(), anyList())).thenReturn(standing(null,
                 MonthlySpend.Stop.QUESTIONS_WEEK_REACHED, MonthlySpend.Stop.PHOTOS_WEEK_REACHED));
         assertThat(guard.chatAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
-        verify(uses).count(UsedFeature.LIMIT_FREE_QUESTIONS);
+        verify(uses).count(any(), eq(UsedFeature.LIMIT_FREE_QUESTIONS));
         assertThat(guard.photoAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PHOTOS_WEEK_REACHED);
-        verify(uses).count(UsedFeature.LIMIT_FREE_PHOTOS);
+        verify(uses).count(any(), eq(UsedFeature.LIMIT_FREE_PHOTOS));
 
         onPlan(AthletePlan.PRO);
         when(monthly.standing(any(), any(), any(), anyList()))
                 .thenReturn(standing(MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null));
         assertThat(guard.checkAllowance(athlete)).isEqualTo(AiBudgetGuard.Refusal.PLAN_WEEK_REACHED);
-        verify(uses).count(UsedFeature.LIMIT_PRO_SPEND);
+        verify(uses).count(any(), eq(UsedFeature.LIMIT_PRO_SPEND));
     }
 
     private static MonthlySpend.Standing standing(MonthlySpend.Stop spend, MonthlySpend.Stop questions,
@@ -111,7 +112,7 @@ class ALimitReachedIsCountedTest {
         AiBudgetGuard guard = guard();
         onPlan(AthletePlan.PRO);
         assertThat(guard.checkAllowance(athlete)).isNull();
-        verify(uses, never()).count(UsedFeature.LIMIT_PRO_QUESTIONS);
+        verify(uses, never()).count(any(), eq(UsedFeature.LIMIT_PRO_QUESTIONS));
     }
 
     @Test

@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
 
@@ -16,6 +17,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import app.myono.model.UsedFeature;
+import app.myono.security.AdminAccounts;
 import app.myono.repository.AppUsageRepository;
 import app.myono.util.SlicedPurge;
 import jakarta.annotation.PreDestroy;
@@ -36,6 +38,10 @@ import jakarta.annotation.PreDestroy;
  * soldi.
  *
  * <p>Il giorno è quello di Roma ({@link AppOpens#ZONE}), come le aperture: la pagina li legge insieme.
+ *
+ * <p><b>Gli admin non si contano</b> (25/11, Luca: «Vogliamo vedere cosa fanno gli utenti non i founder e creatori»): un
+ * contatore anonimo non sa più di chi è una volta scritto, quindi la scelta si fa qui, quando l'uso succede, con
+ * {@link AdminAccounts#isAdmin}. I giorni contati prima del 25/11 hanno dentro anche loro.
  */
 @Service
 public class FeatureUses {
@@ -49,26 +55,41 @@ public class FeatureUses {
     }
 
     private final AppUsageRepository usage;
+    private final AdminAccounts admins;
     private final Clock clock;
     private final Map<Key, LongAdder> pending = new ConcurrentHashMap<>();
 
     @Autowired
-    public FeatureUses(AppUsageRepository usage) {
-        this(usage, Clock.systemUTC().withZone(AppOpens.ZONE));
+    public FeatureUses(AppUsageRepository usage, AdminAccounts admins) {
+        this(usage, admins, Clock.systemUTC().withZone(AppOpens.ZONE));
     }
 
     /** Con l'orologio che si vuole, per le prove. */
-    FeatureUses(AppUsageRepository usage, Clock clock) {
+    FeatureUses(AppUsageRepository usage, AdminAccounts admins, Clock clock) {
         this.usage = usage;
+        this.admins = admins;
         this.clock = clock;
     }
 
-    /** Un uso di questa funzione, oggi. Non legge e non scrive il database. Una chiave nulla non conta niente. */
-    public void count(UsedFeature feature) {
-        if (feature == null) {
+    /**
+     * Un uso di questa funzione, oggi, di questo atleta: un admin non conta. Non scrive il database; chiede ad
+     * {@link AdminAccounts}, che tiene la risposta dieci minuti e alla prima volta legge l'account. Se quella lettura non
+     * riesce l'uso si conta: un numero di troppo su una pagina degli admin, invece di un errore su un'apertura dell'app
+     * ({@code AppOpens} conta mentre una pagina si apre). Una chiave nulla non conta niente.
+     */
+    public void count(UUID userId, UsedFeature feature) {
+        if (feature == null || anAdmin(userId)) {
             return;
         }
         pending.computeIfAbsent(new Key(LocalDate.now(clock), feature), key -> new LongAdder()).increment();
+    }
+
+    private boolean anAdmin(UUID userId) {
+        try {
+            return admins.isAdmin(userId);
+        } catch (org.springframework.dao.DataAccessException unreadable) {
+            return false;
+        }
     }
 
     /**

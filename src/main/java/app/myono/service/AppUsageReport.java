@@ -17,6 +17,7 @@ import app.myono.model.LookStyle;
 import app.myono.model.PlanInForce;
 import app.myono.model.UsedFeature;
 import app.myono.repository.AppUsageRepository;
+import app.myono.security.AdminAccounts;
 
 /**
  * La pagina «App» degli admin: per cosa si usa Myono, contato senza sapere chi (DECISIONI 2026-11-21 (8), regola 10;
@@ -54,15 +55,18 @@ public class AppUsageReport {
     private static final List<PlanInForce> LIMITED = List.of(PlanInForce.FREE, PlanInForce.TRIAL, PlanInForce.PRO);
 
     private final AppUsageRepository usage;
+    /** Chi non si conta (25/11): gli admin, cioè chi costruisce l'app e non chi la usa. */
+    private final AdminAccounts admins;
     private final Clock clock;
 
     @Autowired
-    public AppUsageReport(AppUsageRepository usage) {
-        this(usage, Clock.systemUTC().withZone(AppOpens.ZONE));
+    public AppUsageReport(AppUsageRepository usage, AdminAccounts admins) {
+        this(usage, admins, Clock.systemUTC().withZone(AppOpens.ZONE));
     }
 
-    AppUsageReport(AppUsageRepository usage, Clock clock) {
+    AppUsageReport(AppUsageRepository usage, AdminAccounts admins, Clock clock) {
         this.usage = usage;
+        this.admins = admins;
         this.clock = clock;
     }
 
@@ -77,10 +81,13 @@ public class AppUsageReport {
         int period = periodOf(days);
         LocalDate today = LocalDate.now(clock);
         LocalDate since = today.minusDays(period - 1L);
+        // Senza gli admin (25/11, Luca: «Vogliamo vedere cosa fanno gli utenti non i founder e creatori»): le letture con
+        // l'atleta lasciano fuori i loro account; i contatori anonimi non li hanno contati (FeatureUses.count).
+        String[] notCounted = admins.emails().toArray(String[]::new);
         Map<String, Long> counters = usage.usesSince(since);
 
         List<AppUsageRepository.FeatureCount> counted = new ArrayList<>(
-                usage.featuresSince(since.atStartOfDay(AppOpens.ZONE).toInstant()));
+                usage.featuresSince(since.atStartOfDay(AppOpens.ZONE).toInstant(), notCounted));
         long replans = counters.getOrDefault(UsedFeature.REPLAN_OPENED.name(), 0L);
         if (replans > 0) {
             counted.add(new AppUsageRepository.FeatureCount(Feature.REPLAN.name(), replans, -1));
@@ -95,7 +102,7 @@ public class AppUsageReport {
                 .toList();
 
         AppUsageRepository.StartedAndFinished pairs = usage.startedAndFinishedSince(
-                since.atStartOfDay(AppOpens.ZONE).toInstant());
+                since.atStartOfDay(AppOpens.ZONE).toInstant(), notCounted);
         long cardsRead = counters.getOrDefault(UsedFeature.CARD_PHOTO_READ.name(), 0L);
         long plansOpened = counters.getOrDefault(UsedFeature.PLAN_FORM_OPENED.name(), 0L);
         List<AppUsagePage.Bar> started = List.of(
@@ -123,13 +130,13 @@ public class AppUsageReport {
         // La settimana d'iscrizione che ha già avuto i suoi trenta giorni: quella finita trentun giorni fa.
         LocalDate cohortTo = today.minusDays(31);
         LocalDate cohortFrom = cohortTo.minusDays(6);
-        AppUsageRepository.Returning back = usage.returningOf(cohortFrom, cohortTo, AppOpens.ZONE.getId());
+        AppUsageRepository.Returning back = usage.returningOf(cohortFrom, cohortTo, AppOpens.ZONE.getId(), notCounted);
         List<AppUsagePage.Bar> returning = List.of(
                 returned("1", back.afterOne(), back.enrolled()),
                 returned("7", back.afterSeven(), back.enrolled()),
                 returned("30", back.afterThirty(), back.enrolled()));
 
-        List<AppUsageRepository.LookCount> looks = usage.looksOfTheActiveSince(since);
+        List<AppUsageRepository.LookCount> looks = usage.looksOfTheActiveSince(since, notCounted);
         long active = looks.stream().mapToLong(AppUsageRepository.LookCount::athletes).sum();
         List<AppUsagePage.Bar> styles = new ArrayList<>();
         for (LookStyle style : LookStyle.values()) {

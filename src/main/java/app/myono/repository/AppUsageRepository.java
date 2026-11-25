@@ -19,6 +19,12 @@ import org.springframework.stereotype.Repository;
  * .countCappedAcrossAllUsers}: rispondono a una domanda sull'applicazione intera, la pagina la vede solo un admin
  * ({@code AdminGate}), e tornano conteggi e nient'altro - nessun id, nessuna riga, nessun nome. Una query per domanda, mai
  * una per atleta o per funzione (src/main/java/app/myono/repository/CLAUDE.md).
+ *
+ * <p><b>Senza gli admin</b> (25/11, Luca: «Escludi Davide e Luca dai conteggi sul pannello admin>app. Vogliamo vedere cosa
+ * fanno gli utenti non i founder e creatori»): ogni lettura prende le email di {@code ADMIN_ACCOUNTS}
+ * ({@code AdminAccounts.emails}) e lascia fuori le righe dei loro account attivi, con la regola di
+ * {@code AdminAccounts.isAdmin} (l'email in minuscolo, come l'indice unico, e l'account attivo). I contatori anonimi non
+ * sanno di chi sono, e per loro gli admin non si contano quando succede ({@code FeatureUses.count}).
  */
 @Repository
 public class AppUsageRepository {
@@ -105,7 +111,7 @@ public class AppUsageRepository {
      * una lettura pagata del registro delle chiamate ({@code photo:gym-scan}, {@code photo:blocks-scan}), che si tiene
      * novanta giorni come il periodo più lungo della pagina.
      */
-    public List<FeatureCount> featuresSince(Instant since) {
+    public List<FeatureCount> featuresSince(Instant since, String[] adminEmails) {
         java.sql.Timestamp from = java.sql.Timestamp.from(since);
         return jdbc.query("""
                 SELECT feature, count(*) AS uses, count(DISTINCT user_id) AS people FROM (
@@ -136,9 +142,10 @@ public class AppUsageRepository {
                     UNION ALL
                     SELECT 'DIET_PLAN', user_id FROM diet_plans WHERE created_at >= ?
                 ) AS used
+                WHERE user_id NOT IN (SELECT id FROM users WHERE lower(email) = ANY(CAST(? AS text[])) AND account_status = 'ACTIVE')
                 GROUP BY feature
                 """, (rs, n) -> new FeatureCount(rs.getString("feature"), rs.getLong("uses"), rs.getLong("people")),
-                from, from, from, from, from, from, from, from, from, from, from, from);
+                from, from, from, from, from, from, from, from, from, from, from, from, adminEmails);
     }
 
     /** Le cifre di «Iniziate e finite» che stanno nelle tabelle degli atleti, contate senza chi. */
@@ -150,20 +157,27 @@ public class AppUsageRepository {
      * Gli allenamenti avviati e chiusi (le sedute, e quelle con la fine), le schede fotografate (le letture pagate), i
      * pasti fotografati (le stime pagate) e quelli salvati da una foto, i piani salvati. Una query sola.
      */
-    public StartedAndFinished startedAndFinishedSince(Instant since) {
+    public StartedAndFinished startedAndFinishedSince(Instant since, String[] adminEmails) {
         java.sql.Timestamp from = java.sql.Timestamp.from(since);
         return jdbc.queryForObject("""
-                SELECT (SELECT count(*) FROM workout_sessions WHERE started_at >= ?) AS started,
-                       (SELECT count(*) FROM workout_sessions WHERE started_at >= ? AND finished_at IS NOT NULL) AS closed,
+                WITH admins AS (SELECT id FROM users WHERE lower(email) = ANY(CAST(? AS text[])) AND account_status = 'ACTIVE')
+                SELECT (SELECT count(*) FROM workout_sessions WHERE started_at >= ?
+                         AND user_id NOT IN (SELECT id FROM admins)) AS started,
+                       (SELECT count(*) FROM workout_sessions WHERE started_at >= ? AND finished_at IS NOT NULL
+                         AND user_id NOT IN (SELECT id FROM admins)) AS closed,
                        (SELECT count(*) FROM ai_calls
-                         WHERE feature IN ('photo:gym-scan', 'photo:blocks-scan', 'unread:gym-scan', 'unread:blocks-scan') AND created_at >= ?) AS card_photos,
-                       (SELECT count(*) FROM ai_calls WHERE feature IN ('photo:meal-estimate', 'unread:meal-estimate') AND created_at >= ?) AS meal_photos,
-                       (SELECT count(*) FROM nutrition_entries WHERE source = 'PHOTO' AND created_at >= ?) AS meals_saved,
-                       (SELECT count(*) FROM macro_cycles WHERE created_at >= ?) AS plans_saved
+                         WHERE feature IN ('photo:gym-scan', 'photo:blocks-scan', 'unread:gym-scan', 'unread:blocks-scan') AND created_at >= ?
+                         AND user_id NOT IN (SELECT id FROM admins)) AS card_photos,
+                       (SELECT count(*) FROM ai_calls WHERE feature IN ('photo:meal-estimate', 'unread:meal-estimate') AND created_at >= ?
+                         AND user_id NOT IN (SELECT id FROM admins)) AS meal_photos,
+                       (SELECT count(*) FROM nutrition_entries WHERE source = 'PHOTO' AND created_at >= ?
+                         AND user_id NOT IN (SELECT id FROM admins)) AS meals_saved,
+                       (SELECT count(*) FROM macro_cycles WHERE created_at >= ?
+                         AND user_id NOT IN (SELECT id FROM admins)) AS plans_saved
                 """, (rs, n) -> new StartedAndFinished(rs.getLong("started"), rs.getLong("closed"),
                         rs.getLong("card_photos"), rs.getLong("meal_photos"), rs.getLong("meals_saved"),
                         rs.getLong("plans_saved")),
-                from, from, from, from, from, from);
+                adminEmails, from, from, from, from, from, from);
     }
 
     /** I contatori anonimi dal giorno dato, sommati per chiave: le chiavi che non hanno usi non tornano. */
@@ -185,14 +199,15 @@ public class AppUsageRepository {
      * Gli atleti attivi del periodo - chi ha aperto l'app almeno una volta dal giorno dato - per stile e palette salvati.
      * La somma delle righe è il numero degli attivi.
      */
-    public List<LookCount> looksOfTheActiveSince(LocalDate since) {
+    public List<LookCount> looksOfTheActiveSince(LocalDate since, String[] adminEmails) {
         return jdbc.query("""
                 SELECT u.preferred_style AS style, u.preferred_accent AS accent, count(*) AS athletes
                   FROM users u
                  WHERE u.id IN (SELECT o.user_id FROM app_opens o WHERE o.day >= ?)
+                   AND NOT (lower(u.email) = ANY(CAST(? AS text[])) AND u.account_status = 'ACTIVE')
                  GROUP BY u.preferred_style, u.preferred_accent
                 """, (rs, n) -> new LookCount(rs.getString("style"), rs.getString("accent"), rs.getLong("athletes")),
-                Date.valueOf(since));
+                Date.valueOf(since), adminEmails);
     }
 
     /** Gli iscritti di una settimana, e quanti sono tornati dopo 1, 7 e 30 giorni. */
@@ -204,7 +219,7 @@ public class AppUsageRepository {
      * almeno 1, 7 e 30 giorni dopo il giorno in cui sono nati. «Tornato dopo 7 giorni» vuol dire un'apertura il settimo
      * giorno o dopo, non quel giorno esatto.
      */
-    public Returning returningOf(LocalDate from, LocalDate to, String zone) {
+    public Returning returningOf(LocalDate from, LocalDate to, String zone, String[] adminEmails) {
         return jdbc.queryForObject("""
                 SELECT count(*) AS enrolled,
                        count(*) FILTER (WHERE last_day >= born + 1) AS after_one,
@@ -214,9 +229,10 @@ public class AppUsageRepository {
                                (SELECT max(o.day) FROM app_opens o WHERE o.user_id = u.id) AS last_day
                           FROM users u
                          WHERE u.created_at >= CAST(CAST(? AS date) AS timestamp) AT TIME ZONE ?
-                           AND u.created_at < CAST(CAST(? AS date) + 1 AS timestamp) AT TIME ZONE ?) AS cohort
+                           AND u.created_at < CAST(CAST(? AS date) + 1 AS timestamp) AT TIME ZONE ?
+                           AND NOT (lower(u.email) = ANY(CAST(? AS text[])) AND u.account_status = 'ACTIVE')) AS cohort
                 """, (rs, n) -> new Returning(rs.getLong("enrolled"), rs.getLong("after_one"),
                         rs.getLong("after_seven"), rs.getLong("after_thirty")),
-                zone, Date.valueOf(from), zone, Date.valueOf(to), zone);
+                zone, Date.valueOf(from), zone, Date.valueOf(to), zone, adminEmails);
     }
 }

@@ -55,7 +55,7 @@ class AFullScheduleSaysSoTest {
                 mock(app.myono.service.ScheduleTemplates.class), mock(app.myono.service.PlanBookService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        controller.addExercise(PLAN, "true", model, new RedirectAttributesModelMap(),
+        controller.addExercise(PLAN, null, null, "true", model, new RedirectAttributesModelMap(),
                 new org.springframework.mock.web.MockHttpServletResponse());
 
         assertThat(model.getAttribute("builderError")).isEqualTo("plan.exercise.full");

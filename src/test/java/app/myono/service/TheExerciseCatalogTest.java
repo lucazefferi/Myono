@@ -77,15 +77,32 @@ class TheExerciseCatalogTest {
     /**
      * I 35 esercizi di casa hanno l'id {@code own_…} dal 12/11 (Luca: <i>«Rinomina con un nome che non contiene
      * myono»</i>), e dal 14/11 quelli di prima non ci sono più, nemmeno ritirati (<i>«Sì, cancellali»</i>, V228): è
-     * l'eccezione scritta alla regola che un id pubblicato resta. Le fonti del file sono due, quella importata e la casa.
+     * l'eccezione scritta alla regola che un id pubblicato resta. Le fonti del file sono tre: quella importata, la casa
+     * e, dal 24/11 (<i>«Aggiungi gli 80 di CrossFit»</i>), RepDB, con l'id della sorgente, che è anche quello del suo
+     * disegno.
      */
     @Test
-    @DisplayName("gli esercizi di casa sono i 35 own_, aperti; le fonti del file sono due")
+    @DisplayName("gli esercizi di casa sono i 35 own_, aperti; le fonti del file sono tre, e uno di RepDB ha il suo disegno")
     void theHouseExercisesAreOwn() {
         List<CatalogExercise> ours = CATALOG.all().stream().filter(e -> e.id().startsWith("own_")).toList();
         assertThat(ours).hasSize(35).noneMatch(CatalogExercise::retired);
-        assertThat(CATALOG.all()).extracting(CatalogExercise::source).containsOnly("free-exercise-db", "own");
+        assertThat(CATALOG.all()).extracting(CatalogExercise::source).containsOnly("free-exercise-db", "own", "repdb");
         assertThat(CATALOG.all()).filteredOn(e -> "own".equals(e.source())).allMatch(e -> e.id().startsWith("own_"));
+        assertThat(CATALOG.all()).filteredOn(e -> "repdb".equals(e.source())).isNotEmpty()
+                .allMatch(e -> e.illustration() != null && e.id().equals(e.illustration().repdb()));
+    }
+
+    /**
+     * Gli esercizi di RepDB entrano senza discipline (24/11) finché Davide non le approva: con le discipline proposte il
+     * costruttore delle schede cambiava il primo esercizio in 1042 spazi su 6921, e per chi fa OCR la sedia al muro
+     * prendeva il posto dello squat con il bilanciere. Senza, contano solo per schema, ruolo e tecnica, dopo quelli che
+     * c'erano. Chi dà loro una disciplina toglie questa prova con il sì di Davide, e guarda di nuovo cosa cambia.
+     */
+    @Test
+    @DisplayName("gli esercizi di RepDB non servono ancora nessuna disciplina: le decide Davide")
+    void theRepDbExercisesWaitForTheirDisciplines() {
+        assertThat(CATALOG.all()).filteredOn(e -> "repdb".equals(e.source())).isNotEmpty()
+                .allMatch(e -> e.serves().isEmpty());
     }
 
     @Test
@@ -121,7 +138,8 @@ class TheExerciseCatalogTest {
             List<CatalogExercise.Muscle> secondary) {
         return new CatalogExercise(row.id(), row.source(), row.nameIt(), row.nameEn(), row.aliases(), row.searchWords(),
                 row.pattern(), row.equipment(), row.level(), row.role(), row.technique(), row.unilateral(), row.load(),
-                row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(), primary, secondary, row.retired());
+                row.minPlace(), row.serves(), row.dose(), row.cueIt(), row.cueEn(), primary, secondary, row.retired(),
+                row.illustration());
     }
 
     /** Luca, 04/10: «la ricerca deve funzionare a prescindere dalla lingua». */

@@ -16,8 +16,13 @@
   testo non torna nella risposta, che lo scriverebbe sopra a quello scritto nel frattempo. Mai su un
   GET ne' su «messaggi precedenti»: il modello non ha l'attributo.
 */-->
+<!--/*
+  data-spoken e data-voice-next soltanto sul filo che risponde a un turno della chat vocale (25/11, in prova:
+  ChatController.sayItAloud): il testo che il telefono legge, scritto dal server dalla risposta salvata, e cosa fa la
+  chat vocale dopo - listen, wait (ci sono dei bottoni da toccare) o end. Lo script legge solo questi due, mai il fumetto.
+*/-->
 <div th:fragment="thread" id="thread" class="thread" aria-live="polite"
-     th:attr="data-question-kept=${questionKept == false} ? 'false' : null">
+     th:attr="data-question-kept=${questionKept == false} ? 'false' : null,data-spoken=${voiceNext != null} ? ${spokenText} : null,data-voice-next=${voiceNext}">
 
     <p class="muted" th:if="${#lists.isEmpty(messages)}" th:text="#{chat.empty}">
         Ask your coach anything about your training.

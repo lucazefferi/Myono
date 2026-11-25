@@ -300,7 +300,7 @@ public class LoadProgression {
             case BARBELL, EZ_BAR -> Kit.BARBELL;
             case MACHINE, CABLE -> Kit.MACHINE;
             case KETTLEBELL -> Kit.KETTLEBELL;
-            case BODY_ONLY, BANDS, MEDICINE_BALL, EXERCISE_BALL, OTHER, NONE -> Kit.OTHER;
+            case BODY_ONLY, BANDS, MEDICINE_BALL, EXERCISE_BALL, OTHER, NONE, RINGS, SLED, ROPE, SANDBAG -> Kit.OTHER;
         };
     }
 

@@ -491,12 +491,15 @@
     </form>
     <p class="muted session-add-hint" th:if="${!workout.isFinished() and workout.usesBlocks()}"
        th:text="#{session.blocks.addHint}">It stays in this workout only: the schedule does not change.</p>
+    <!--/* Con lo script il «+» apre il catalogo con i filtri (25/11), come sulla scheda: gli esercizi scelti partono con questo
+         modulo come catalogId, il nome scritto come name (catalogo.js). Senza, nasce «Nuovo esercizio». */-->
     <form class="plan-add-new" th:if="${!workout.isFinished() and !workout.usesBlocks()}"
-          data-add-exercise-cards="#workout-tracker .session-exercise"
+          data-add-exercise-cards="#workout-tracker .session-exercise" data-catalog-adds
           th:action="@{'/sessions/' + ${workout.id()} + '/exercises'}" method="post"
           th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises'}"
           hx-target="#workout-tracker" hx-swap="outerHTML">
-        <button class="plan-new plan-add-open" type="submit">
+        <button class="plan-new plan-add-open" type="submit"
+                th:attr="data-catalog-open=@{/esercizi/scegli(modo='tanti')}, data-catalog-eyebrow=${workout.planName()}">
             <span class="plan-new-plus" aria-hidden="true">+</span>
             <span class="plan-add-title" th:text="#{session.exercise.addHeading}">Add an exercise</span>
         </button>

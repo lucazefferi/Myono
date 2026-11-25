@@ -205,7 +205,7 @@ public class PlanBookController {
         var user = currentUser.get();
         // Il modulo aperto, non quello che torna dopo un rifiuto (che ha la bozza): i piani salvati sono in macro_cycles.
         if (uses != null && !model.containsAttribute("draft")) {
-            uses.count(app.myono.model.UsedFeature.PLAN_FORM_OPENED);
+            uses.count(user.id(), app.myono.model.UsedFeature.PLAN_FORM_OPENED);
         }
         LocalDate today = athlete.now().today();
         var fromEvent = events.view(user.id(), evento, today).filter(found -> !found.isPast());
