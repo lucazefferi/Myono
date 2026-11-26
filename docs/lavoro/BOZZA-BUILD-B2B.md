@@ -158,6 +158,19 @@ clienti a 100-250 $ per molti, quasi sempre a scaglioni sul numero di atleti.
 
 ## 8. Gli utenti dai 16 anni
 
+**Deciso da Luca (26/11)**: **i 16-17enni si collegano a un trainer anche nella prova** - il primo trainer in prova segue atleti di 16
+e 17 anni, e non si vuole perdere quell'utenza. Il consenso lo dà l'atleta: a 16 anni può (in Italia dai 14). **Il genitore non si
+avvisa.** Il contratto si sistema. **Il trainer dichiara**, con una casella da spuntare, di rispettare le norme per chi lavora con i
+minori, e la responsabilità di una dichiarazione falsa resta sua. Il rischio è accettato da Luca per la fase di oggi (nessuna società
+ancora costituita), da rivedere quando ci sarà.
+
+Da tenere presente, scritto perché la decisione si riveda sapendolo (Claude, 26/11):
+- la dichiarazione del trainer sposta su di lui quello che dichiara, non le responsabilità di Myono come titolare dei dati
+  dell'atleta: verso il Garante e verso l'atleta, la sicurezza e il consenso restano nostri, e un contratto non esclude il dolo o la
+  colpa grave (art. 1229 c.c.);
+- senza una società, chi risponde è chi gestisce Myono, di persona;
+- le garanzie che costano poco restano proposte (§8 sotto): le foto del corpo mai al trainer sotto i 18 anni, niente obiettivi di peso.
+
 - **Si può fare, ed è la soglia prudente in Europa**: l'art. 8 GDPR lascia a ogni Paese l'età del consenso ai servizi online fra 13 e
   16 anni; l'Italia l'ha fissata a 14 (art. 2-quinquies del Codice privacy). Sedici copre il Paese più severo.
 - **I pagamenti**: un minorenne non firma un abbonamento. A 16-17 anni il Pro lo paga un genitore, arriva dal trainer, o non c'è.
@@ -257,7 +270,7 @@ Proposte da discutere, e da portare all'avvocato: non sono pareri legali. Fra pa
   le regole di Health Connect [DV].
 
 **I 16-17enni** (alta)
-- **Per il lancio, il collegamento con un trainer solo dai 18 anni**; l'app per l'atleta resta dai 16, com'è. *(Luca, 26/11, ha chiesto perché: aperto, da decidere con lui.)*
+- **Per il lancio, il collegamento con un trainer solo dai 18 anni**; l'app per l'atleta resta dai 16, com'è. *(Scartato da Luca il 26/11: vedi la §8, «Deciso da Luca».)*
 - Se si aprono: le foto del corpo mai condivisibili, nessuna chat libera trainer-minore, solo scelte attive, niente obiettivi di peso,
   l'informativa breve, la DPIA (obbligatoria già oggi: dati sanitari, AI, soggetti vulnerabili [M]), una verifica dell'età
   proporzionata (una data di nascita scritta è debole per dati sanitari di minori, EDPB 1/2025 [M]).
