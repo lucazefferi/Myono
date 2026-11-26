@@ -3,6 +3,7 @@ package app.myono.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -164,7 +165,7 @@ class ATestMovedOntoASessionIsOneStepIT extends DatabaseIntegrationTestBase {
         lucasWeek("test-then-move");
         // La bici nella stessa settimana del giorno nuovo del test: con il giorno dopo, quando quel giorno è una domenica (le
         // prove lanciate di giovedì, 26/11) la bici stava nella settimana dopo, e la mossa era rifiutata per quello.
-        LocalDate bikeDay = monday.getDayOfWeek() == java.time.DayOfWeek.SUNDAY ? monday.minusDays(1) : monday.plusDays(1);
+        LocalDate bikeDay = monday.getDayOfWeek() == DayOfWeek.SUNDAY ? monday.minusDays(1) : monday.plusDays(1);
         UUID bike = sessions.save(session(SportType.CYCLING, bikeDay, null, "Bici")).getId();
         ToolContext asked = turn("Il test lunedì al posto della soglia, togli la palestra e porta la bici a lunedì");
 

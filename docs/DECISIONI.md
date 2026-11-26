@@ -51474,7 +51474,7 @@ entrare, fra niente NDA a 16-17 anni, l'NDA firmato anche da un genitore e l'NDA
 
 **Cosa si accetta, sapendolo.** Un accordo firmato da chi ha 16 o 17 anni resta annullabile (art. 2 e 1425 c.c.): è il rischio
 che il 07/11 si voleva evitare, preso adesso per far entrare in beta chi può già avere l'account. Il testo dell'NDA non cambia:
-non ha mai detto «dichiaro di essere maggiorenne» (v1), quindi nessuna versione nuova e nessuna riaccettazione. Da rileggere con
+non ha mai detto «dichiaro di essere maggiorenne», in nessuna versione, quindi nessuna versione nuova e nessuna riaccettazione. Da rileggere con
 il legale se la beta si allarga.
 
 **Provato.** `TheTesterPathTest.tooYoungCannotSign` (sedici anni domani no, quindici no, sedici oggi sì; vista rossa con il
