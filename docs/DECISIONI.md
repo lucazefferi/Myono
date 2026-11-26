@@ -581,6 +581,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
 - 2026-11-26 — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
+- 2026-11-26 (2) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -53535,3 +53536,29 @@ calcola ogni seduta, ed è una regola di allenamento, quindi di Davide.
 **Prove**: `APaceIsTypedInBoxesTest` (la pagina resa, le caselle che arrivano dal telefono, Hyrox e nuoto, un tempo salvato nelle
 caselle) e `ThePlanKnowsThePaceAlreadyGivenTest`, viste rosse con il modulo di prima e senza il passo precompilato; le catture a 360
 in Bento e Galassia.
+
+## 2026-11-26 (2) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
+
+**Cosa era rotto.** Luca, 26/11: *«Voglio anche capire se i risultati dei test dei piani di Allenamento vengono realmente usati per
+rimodulare e adattare gli allenamenti o no? Perché io ho fatto finora solo un test di forza, ma non mi sembra che l'abbia usato per
+cambiare nulla»*. Il test di forza era usato (2026-11-03: solo i carichi, alla seduta dopo, con «Applica»), ma in tre modi
+invisibili: la proposta stava solo dentro alla seduta in corso; un esercizio della scheda **senza carico** si saltava, cioè il test
+non serviva proprio alle schede nuove; e quando non c'era niente da cambiare non compariva niente, e il test sembrava ignorato.
+
+**Cosa fa adesso** (Luca: *«A ok, B ok, C ok»*).
+- **A. Il carico che manca lo scrive il test**: un esercizio di squat, panca piana o stacco da terra senza carico nella prima serie
+  riceve il carico del test per le sue ripetute, con due in riserva (`StrengthTestLoads.rowsOf`); la riga dice «nuovo» al posto del
+  carico barrato. Dove il carico c'è, la regola di prima: si propone quando cambia di almeno un mezzo disco.
+- **B. La Home dice sempre cosa ha fatto il test**, per sette giorni (`StrengthTestLoads.summary`, `SUMMARY_DAYS`): le schede con i
+  carichi nuovi, ognuna con il collegamento alla sua pagina; o «Il test conferma i carichi delle tue schede»; o «Il test non ha
+  carichi da cambiare» quando nessuna scheda ha le tre alzate, con la frase che dice quali sono. Sparisce quando l'atleta ha risposto
+  per tutte le schede. Le risposte si leggono in una query (`TestLoadAnswerRepository.answeredPlans`), le schede a lotti.
+- **C. La proposta c'è anche sulla pagina della scheda** (`/plans/{id}/carichi-test`, `forPlan`, `applyToPlan`, `keepForPlan`),
+  con «Applica» e «Lascia com'è»: la seduta dopo ha già i carichi. Dentro alla seduta resta com'era, e una risposta data in un posto
+  vale per tutti e due.
+
+**Resta com'era, di proposito.** Il test non tocca esercizi, serie, ripetizioni né le altre alzate (2026-11-03). Il carico di
+partenza per un esercizio senza carico (A) è una regola di allenamento: Davide può rivederla.
+
+**Prove**: `TheStrengthTestSaysWhatItDidTest` (A dalla pagina della scheda su ogni serie; i tre esiti della Home; la carta che se ne
+va dopo sette giorni e dopo una risposta), vista rossa con la regola di prima.

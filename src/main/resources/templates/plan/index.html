@@ -14,6 +14,8 @@
       fragment for HTMX, a redirect back to this page for a plain form post. One definition, so the
       two can never show different things.
     */-->
+    <!--/* I carichi nuovi dal test di forza, anche qui e non solo nella seduta (26/11, proposta C). */-->
+    <div th:replace="~{fragments/test-loads :: planSlot(${plan.id()})}"></div>
     <div th:replace="~{fragments/plan-builder :: builder}">Builder.</div>
 
     <!--/* Il foglio del trend carichi arriva qui dentro su richiesta, una volta sola per la

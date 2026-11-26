@@ -19461,6 +19461,10 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .morning-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 17px; }
 .morning-what s { color: var(--mut); }
 .morning-what strong { font-weight: 400; }
+/* I carichi del test di forza (26/11): a sinistra c'e' il nome dell'esercizio e non un giorno, e in una colonna da 40 «Squat con
+   bilanciere» si accavallava al carico. Il nome su una riga sua, i carichi sotto; in Home il nome della scheda e quanti carichi. */
+.test-loads-change { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+.test-loads-change .morning-day { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .morning-badge { padding: 0 8px; border: 1px solid var(--accent-line); border-radius: 999px; font-size: 13px;
   color: var(--accent-text); }
 .morning-badge.is-skip { border-color: var(--warn); color: var(--warn); }

@@ -15,12 +15,9 @@
         <p class="card-eyebrow" th:text="#{testLoads.eyebrow}">Myono suggests · from the strength test</p>
         <h3 class="morning-h" id="carichi-test-titolo" th:text="#{testLoads.heading(${testLoads.planName()})}">New loads</h3>
         <ul class="morning-changes">
-            <li class="morning-change" th:each="row : ${testLoads.rows()}">
+            <li class="morning-change test-loads-change" th:each="row : ${testLoads.rows()}">
                 <span class="morning-day" th:text="${row.name()} + ' · ' + ${row.reps()}">Bench press · 4×6</span>
-                <span class="morning-what">
-                    <s th:text="${row.beforeLabel()}">60 kg</s>
-                    <strong th:text="${row.afterLabel()}">65 kg</strong>
-                </span>
+                <span th:replace="~{fragments/test-loads :: loads(${row})}">60 kg → 65 kg</span>
             </li>
         </ul>
         <p class="morning-sub" th:text="#{testLoads.note}">Only the loads change.</p>
@@ -32,6 +29,65 @@
                 <button type="submit" class="btn btn-secondary" th:text="#{week.keep}">Leave it</button>
             </form>
         </div>
+    </section>
+</div>
+
+<!--/* Il carico di prima barrato e quello nuovo; dove la scheda non ne aveva uno (26/11, proposta A) «nuovo» al posto del barrato. */-->
+<span th:fragment="loads(row)" class="morning-what">
+    <s th:if="${row.before() != null}" th:text="${row.beforeLabel()}">60 kg</s>
+    <span th:if="${row.before() == null}" class="muted" th:text="#{testLoads.fresh}">new</span>
+    <strong th:text="${row.afterLabel()}">65 kg</strong>
+</span>
+
+<!--/*
+  LA STESSA PROPOSTA SULLA PAGINA DELLA SCHEDA (26/11, Luca: la proposta C - fino ad allora c'era solo dentro alla seduta, e chi non
+  avviava la palestra non la vedeva mai). Arriva dopo la pagina; «Applica» cambia i carichi della scheda, e la seduta dopo li ha.
+*/-->
+<div th:fragment="planSlot(planId)" id="carichi-test-scheda" th:attr="hx-get=@{'/plans/' + ${planId} + '/carichi-test'}"
+     hx-trigger="load delay:300ms" hx-swap="outerHTML"></div>
+
+<div th:fragment="planCard" id="carichi-test-scheda" class="morning-slot" th:classappend="${testLoads != null} ? 'has-proposal'">
+    <section class="card morning-card" th:if="${testLoads != null}" aria-labelledby="carichi-test-scheda-titolo">
+        <p class="card-eyebrow" th:text="#{testLoads.eyebrow}">Myono suggests · from the strength test</p>
+        <h3 class="morning-h" id="carichi-test-scheda-titolo" th:text="#{testLoads.heading.card}">New loads for this card</h3>
+        <ul class="morning-changes">
+            <li class="morning-change test-loads-change" th:each="row : ${testLoads.rows()}">
+                <span class="morning-day" th:text="${row.name()} + ' · ' + ${row.reps()}">Bench press · 4×6</span>
+                <span th:replace="~{fragments/test-loads :: loads(${row})}">60 kg → 65 kg</span>
+            </li>
+        </ul>
+        <p class="morning-sub" th:text="#{testLoads.note}">Only the loads change.</p>
+        <div class="morning-actions">
+            <form th:action="@{'/plans/' + ${testLoads.planId()} + '/carichi-test/applica'}" method="post" data-send-once>
+                <button type="submit" class="btn btn-primary" th:text="#{week.apply}">Apply</button>
+            </form>
+            <form th:action="@{'/plans/' + ${testLoads.planId()} + '/carichi-test/lascia'}" method="post" data-send-once>
+                <button type="submit" class="btn btn-secondary" th:text="#{week.keep}">Leave it</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+<!--/*
+  COSA HA FATTO IL TEST, IN HOME (26/11, Luca: la proposta B, e la C). Per sette giorni dopo il test: le schede con i carichi nuovi,
+  ognuna con il collegamento alla sua pagina dove si applica; o che le schede hanno già i carichi giusti; o che nessuna scheda ha le
+  tre alzate del test. Fino ad allora, senza niente da cambiare non compariva niente, e il test sembrava non servire.
+*/-->
+<div th:fragment="summarySlot" id="test-forza" th:attr="hx-get=@{/proposte/forza}" hx-trigger="load delay:300ms"
+     hx-swap="outerHTML"></div>
+
+<div th:fragment="summary" id="test-forza" class="morning-slot" th:classappend="${strengthSummary != null} ? 'has-proposal'">
+    <section class="card morning-card" th:if="${strengthSummary != null}" aria-labelledby="test-forza-titolo"
+             th:with="outcome=${#strings.toLowerCase(strengthSummary.outcome().name())}">
+        <p class="card-eyebrow" th:text="#{testLoads.summary.eyebrow}">From your strength test</p>
+        <h3 class="morning-h" id="test-forza-titolo" th:text="#{${'testLoads.summary.' + outcome}}">What the test changed</h3>
+        <ul class="morning-changes" th:if="${!strengthSummary.cards().isEmpty()}">
+            <li class="morning-change test-loads-change" th:each="card : ${strengthSummary.cards()}">
+                <a class="morning-day" th:href="@{'/plans/' + ${card.planId()}}" th:text="${card.planName()}">Upper A</a>
+                <span class="morning-what" th:text="#{testLoads.summary.count(${card.rows().size()})}">2 loads</span>
+            </li>
+        </ul>
+        <p class="morning-sub" th:text="#{${'testLoads.summary.' + outcome + '.sub'}}">Open the card to apply them.</p>
     </section>
 </div>
 </body>

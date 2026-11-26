@@ -148,6 +148,20 @@ public class WorkoutSetLog {
     }
 
     /**
+     * Il carico del test di forza su una serie che non ne aveva (26/11, Luca: la proposta A): il previsto diventa quello del
+     * test, e anche il fatto se l'atleta non ne aveva scritto uno.
+     */
+    void loadFromTest(BigDecimal kg) {
+        if (plannedWeightKg != null || kg == null) {
+            return;
+        }
+        plannedWeightKg = kg;
+        if (weightKg == null) {
+            weightKg = kg;
+        }
+    }
+
+    /**
      * Shifts this set's planned load by {@code delta}, carrying the actual with it while the athlete
      * has not yet changed it themselves. Used to apply and to undo the coach's suggested increase:
      * a positive delta at start, a negative one on a decline. A set with no planned weight — a
