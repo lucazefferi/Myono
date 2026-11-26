@@ -33,21 +33,27 @@ utenti dai 16 anni.
 dentro alle categorie che l'atleta ha aperto. Le chat con il coach non si vedono mai nel testo, ma il trainer vede le osservazioni che
 il coach ne ricava; le analisi solo se l'atleta lo sceglie; i referti mai.
 
+**Deciso da Luca (26/11, dopo le valutazioni)**: **tutte le categorie sono chiuse per default**, note comprese; l'atleta le apre
+lui, una per una (la §10.1: un consenso già spuntato su dati sanitari non vale). **Il trainer vede solo quello che l'atleta gli
+condivide, e non gli si dice che l'atleta non condivide qualcosa**: nessun «non condivide il peso», nessun grafico vuoto, nessun
+conteggio di quello che manca - quello che non è condiviso per il trainer non c'è.
+
 | Categoria | Per default | L'atleta può aprirla al trainer? |
 |---|---|---|
-| Allenamenti, schede, piani, calendario | aperta | sì |
-| Check-up e condizione | aperta | sì |
-| Dolori e infortuni (senza i referti collegati) | aperta | sì |
+| Allenamenti, schede, piani, calendario | chiusa | sì |
+| Check-up e condizione | chiusa | sì |
+| Dolori e infortuni (senza i referti collegati) | chiusa | sì |
 | Peso e misure | chiusa | sì |
 | Alimentazione (pasti, obiettivi, piano alimentare) | chiusa | sì |
 | Dati del telefono (passi, sonno, battito, attive) | chiusa | sì |
 | Foto del corpo | chiusa | sì |
-| Osservazioni del coach (le note) | **aperta** | sì, e le toglie anche una per una |
+| Osservazioni del coach (le note) | **chiusa** | sì, e le toglie anche una per una |
 | Analisi (i valori e i loro grafici) | **chiusa** | **sì, con un consenso suo** |
 | **Testo delle chat con il coach** | **chiusa** | **no, mai** |
 | **Referti** | **chiusa** | **no, mai**: se vuole, li manda lui al trainer per conto suo |
 
-I default delle prime sette righe sono una proposta; le ultime quattro sono di Luca.
+Tutta la tabella è di Luca. L'invito può mostrare una selezione consigliata (§10.2), ma niente parte finché l'atleta non la
+conferma con un gesto suo.
 
 - **Il consenso è per categoria, si toglie in ogni momento, e resta scritto**: ogni sì e ogni no con la data, la versione del testo e
   la categoria, come i consensi della salute di oggi. Sono dati sanitari (art. 9 GDPR): un consenso esplicito, separato da quello per
@@ -89,9 +95,15 @@ I default delle prime sette righe sono una proposta; le ultime quattro sono di L
 
 - **La libreria del trainer**: schede fatte a mano, con il catalogo o con Myono, salvate e mandate a più atleti in un colpo; ognuno
   riceve la sua copia, con i suoi carichi dell'ultima volta.
-- **Chi comanda sul piano** (da decidere): oggi il coach AI riorganizza la settimana dell'atleta. Proposta: il piano del trainer
-  prevale; le proposte del coach AI che lo cambiano vanno al trainer da approvare, oppure all'atleta con «avvisa il trainer», con
-  un'impostazione per atleta.
+- **Chi comanda sul piano. Deciso da Luca (26/11): vince il piano del trainer.** Il coach AI scrive lo scheletro del piano; il
+  trainer lo modifica in tutto, a sua discrezione, e lo approva. Da lì il coach AI non lo cambia da sé: quello che oggi propone
+  all'atleta sulla settimana (spostare, alleggerire, togliere) per una seduta del trainer diventa una proposta al trainer. Resta da
+  dire con Luca il caso di sicurezza della §10.2 - un dolore nuovo, dove il coach dice subito all'atleta di fermarsi o alleggerire e
+  il trainer è avvisato.
+- **Il canale fra trainer e atleta. Deciso da Luca (26/11): una sezione a parte nella chat.** Da una parte la chat con Myono,
+  dall'altra la chat del trainer, che si sceglie dall'alto come oggi il bottone del buongiorno. Le due non si mescolano: il coach AI
+  non legge la chat del trainer se non lo si decide (e allora come testo di un terzo, §10.3), e il trainer non vede mai la chat con
+  Myono.
 - **Ogni versione resta**: si vede cosa ha cambiato chi, e quando.
 
 ## 5. I costi dell'AI e i tetti
@@ -140,8 +152,8 @@ clienti a 100-250 $ per molti, quasi sempre a scaglioni sul numero di atleti.
   - nell'UE, con il DMA, i collegamenti sono permessi con le condizioni e le commissioni di Apple;
   - Google ha regole parallele (Play Billing per i contenuti digitali, i programmi per le offerte esterne nello Spazio economico
     europeo e negli Stati Uniti).
-- **L'atleta che vuole il Pro da solo** è il caso a rischio: si compra solo sul web, l'app non ne parla, e resta usabile con il piano
-  gratuito. Il rischio concreto è una revisione respinta (regole 3.1.1 e 3.1.3 di Apple, nella versione di oggi).
+- **L'atleta che vuole il Pro da solo. Deciso da Luca (26/11): per adesso fuori**, se ne ragiona dopo. Era il caso a rischio: comprato
+  solo sul web fuori dagli Stati Uniti va contro la 3.1.3(b) di Apple (§10.1).
 - Oggi i pagamenti in Myono non sono attivi («Payments and subscriptions are placeholders»): c'è il tempo di deciderlo bene.
 
 ## 8. Gli utenti dai 16 anni
@@ -160,6 +172,13 @@ clienti a 100-250 $ per molti, quasi sempre a scaglioni sul numero di atleti.
   store, da guardare se si apre lì.
 - **Il trainer con un atleta minorenne**: il consenso alla condivisione lo dà l'atleta (in Italia sopra i 14 anni può); per prudenza
   il genitore informato, con una conferma per email. Da decidere con il legale.
+
+## 8.1 Gli stili, e l'avvocato
+
+- **Deciso da Luca (26/11)**: la dashboard e le pagine nuove nascono **in Bento e in Galassia**, come il resto dell'app (la §10.2
+  proponeva il solo Bento per la prova: scartato). **Da ragionare**: un terzo stile più semplice, intuitivo e pulito.
+- **L'avvocato più avanti** (Luca, 26/11): le domande della §10.1 restano pronte. Il legale consiglia di sentirlo prima della prova
+  con atleti veri: è una scelta di Luca.
 
 ## 9. Quello che cambia nel codice, e la regola che non si rompe
 
@@ -238,7 +257,7 @@ Proposte da discutere, e da portare all'avvocato: non sono pareri legali. Fra pa
   le regole di Health Connect [DV].
 
 **I 16-17enni** (alta)
-- **Per il lancio, il collegamento con un trainer solo dai 18 anni**; l'app per l'atleta resta dai 16, com'è.
+- **Per il lancio, il collegamento con un trainer solo dai 18 anni**; l'app per l'atleta resta dai 16, com'è. *(Luca, 26/11, ha chiesto perché: aperto, da decidere con lui.)*
 - Se si aprono: le foto del corpo mai condivisibili, nessuna chat libera trainer-minore, solo scelte attive, niente obiettivi di peso,
   l'informativa breve, la DPIA (obbligatoria già oggi: dati sanitari, AI, soggetti vulnerabili [M]), una verifica dell'età
   proporzionata (una data di nascita scritta è debole per dati sanitari di minori, EDPB 1/2025 [M]).
@@ -327,7 +346,8 @@ del trainer e il coach AI (da decidere prima del codice: cambia il modello dei d
   la selezione consigliata, con una riga d'esempio ciascuna), «Se vuoi, anche» (peso, cibo, telefono, foto, analisi), «Mai,
   nemmeno se vuoi» (chat e referti, con un lucchetto). La selezione consigliata si vede ma parte solo con «Condividi questi con
   Marco», con accanto «Scelgo io»: per l'art. 9 una casella già spuntata non è un consenso (da confermare con il legale).
-- **Un dato chiuso si dice chiuso**: nella vista del trainer «L'atleta non condivide il peso», non un grafico vuoto.
+- ~~**Un dato chiuso si dice chiuso**: nella vista del trainer «L'atleta non condivide il peso», non un grafico vuoto.~~ Scartata da
+  Luca il 26/11: al trainer non si dice che qualcosa non è condiviso (§2).
 - **«Cosa vede il mio trainer»**: le categorie con il loro interruttore in cima, «Marco ha guardato il tuo profilo martedì» (un
   registro degli accessi semplice), come si chiude il collegamento e cosa resta (le schede ricevute restano dell'atleta).
 - **La dashboard è una lista di cose da fare**, ordinata per «chi ha bisogno di me oggi»: nome, puntino della condizione,
@@ -451,8 +471,8 @@ blocco nuovo domani arriverebbe al trainer da solo)
 - **I farmaci**: sulla vista del trainer `UnnamedMedicines` e `CoachTopicPolicy.screen` sulle note; una nota che non passa non si
   mostra.
 - **I conteggi e le assenze dicono qualcosa** («nessun dato» contro «chiuso», un buco dove c'era una visita): le viste del trainer non
-  mostrano mai che qualcosa è nascosto. *(Da conciliare con la §10.2, che propone «L'atleta non condivide il peso»: chiaro per il
-  trainer, ma dice che il dato c'è.)*
+  mostrano mai che qualcosa è nascosto. *(Deciso da Luca il 26/11, come dice questa riga: al trainer non si dice che qualcosa
+  non è condiviso. La proposta della §10.2, «L'atleta non condivide il peso», è scartata.)*
 - La ricerca sulle note (pgvector) per il trainer filtra l'origine nella query del vettore; le foto del corpo da un endpoint con
   `no-store`, mai un URL a lunga durata.
 
