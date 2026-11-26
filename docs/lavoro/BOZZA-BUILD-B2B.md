@@ -180,6 +180,137 @@ Luca ha chiesto tre valutazioni indipendenti di questa bozza: un esperto legale 
 esperto di product design, un esperto di sicurezza informatica. I loro consigli si riportano qui sotto quando arrivano, come
 proposte da discutere, non come decisioni.
 
+### 10.1 Legale (valutazione del 26/11)
+
+Proposte da discutere, e da portare all'avvocato: non sono pareri legali. Fra parentesi quadre come è stata controllata ogni cosa:
+**[V]** verificata il 26/11 con la fonte, **[M]** a memoria da norma o giurisprudenza nota, **[DV]** da verificare.
+
+**Errori nella bozza**
+- **Le categorie aperte per default non valgono** (alta): un consenso già spuntato non è un consenso (art. 4(11) e 7 GDPR, considerando
+  32, CGUE *Planet49* [M]); dolori e infortuni, check-up e note sono dati sanitari, anche quando la salute si deduce (CGUE *OT*,
+  *Lindenapotheke* [M]). **Tutte chiuse**, l'atleta le apre con un gesto per categoria; un «seleziona tutto» va bene se è un gesto.
+  *(Lo stesso dicono la §10.2 e la §10.3: la tabella della §2 va corretta, su decisione di Luca.)*
+- **Il registro del consenso nomina il trainer** (alta): il consenso art. 9 è specifico sul destinatario; un trainer diverso, o uno
+  Studio, chiede un consenso nuovo.
+- **I 16 anni coprono l'art. 8, non tutto** (media): non regolano il consenso art. 9 di un minore né la capacità di firmare i termini
+  (diritto civile, in Italia art. 2 c.c. [M]). E la **L. 132/2025, art. 4 c. 4** (dal 10/10/2025): sotto i 14 anni l'AI con il
+  consenso dei genitori, dai 14 da sé con un'informativa facile da capire [V].
+- **Epic contro Apple**: negli USA i collegamenti sono permessi [V], ma il Nono Circuito (12/2025) ha detto che Apple può chiedere una
+  commissione legata ai costi, da fissare [V]: «permessi oggi, costo finale incerto».
+- **DMA, dal 1/10/2026 un modello unico UE** [V, dai riassunti del comunicato Apple del 18/08/2026]: acquisto in app 26%, pagamento
+  alternativo in app 20%, collegamento al web 15% sugli acquisti entro 7 giorni dal tocco (10% nei programmi ridotti), la scelta vale
+  12 mesi; **sotto i 18 anni un controllo dei genitori** su ogni collegamento o pagamento alternativo.
+- **Il Pro dell'atleta comprato solo sul web non è un rischio, è una violazione** fuori dagli USA (alta per il B2C): la 3.1.3(b)
+  permette di usare in app quello che si è comprato altrove solo se c'è anche come acquisto in app [V].
+- **Molti trainer non hanno la partita IVA** (collaboratori sportivi, D.Lgs. 36/2021 [M]): per noi sono consumatori - recesso di 14
+  giorni, prezzi IVA inclusa, clausole vessatorie. In B2B le clausole vessatorie vogliono la doppia firma (art. 1341-1342 c.c.), ed
+  escludere la colpa grave è nullo (art. 1229 c.c.) [M].
+- **La prova gratuita usa dati veri** (alta): ruoli, accordo sul trattamento, informative e DPIA pronti **prima**; il patto di
+  riservatezza dei tester esteso ai trainer.
+- **Il trainer che rivende Myono** diventa il professionista verso l'atleta (contenuti digitali, dir. 2019/770 [M]): un contratto di
+  rivendita con il regresso verso Myono.
+- **Fuori dalla bozza, nel repository**: `docs/prodotto/SPECIFICA.md` RF-01 dice che 16 anni è l'età del consenso in Italia (è 14) e
+  che la data di nascita è «verificata» (è dichiarata). Da correggere dopo aver guardato il codice.
+
+**Chi è titolare** (alta)
+- **Myono titolare autonomo** dell'account dell'atleta; **il trainer titolare autonomo** di quello che vede e usa per allenarlo, con
+  base nel consenso esplicito dell'atleta (non è un professionista sanitario: l'art. 9(2)(h) non c'è [M]); **Myono responsabile ex
+  art. 28 per il trainer** per quello che il trainer inserisce (indicazioni, bozze, libreria, versioni), con il fornitore del modello
+  come sub-responsabile e il suo trasferimento negli USA [DV].
+- Il passo della condivisione, che Myono progetta, potrebbe essere letto come **contitolarità** (art. 26; CGUE C-210/16, C-40/17
+  [M]): domanda per l'avvocato. La strada prudente: titolari autonomi con un accordo sulla condivisione, o un accordo art. 26 limitato
+  a quel passo.
+- **I contratti**: termini per i trainer da firmare (qualifica e assicurazione; il trainer risponde dei piani che approva; niente
+  diete né consigli medici - la nutrizione è riservata, art. 348 c.p. [M]; niente marketing con i dati; niente copie oltre il
+  necessario; cancellazione alla chiusura; regole sui minori; limiti di responsabilità validi); l'accordo art. 28 con i
+  sub-responsabili; l'allegato sulla condivisione; le informative (quella di Myono, un testo breve nella schermata del consenso, un
+  modello che il trainer dà ai suoi clienti); le regole di base del DSA per i contenuti che i trainer mandano [M] (bassa).
+
+**Il consenso e la revoca** (alta)
+- Esplicito per categoria e per trainer nominato, separato dai termini, mai condizionato (né Myono né il trainer fanno dipendere il
+  servizio dalle categorie non necessarie), revocabile con la stessa facilità.
+- **Da registrare**: atleta, **trainer**, categoria, sì o no, data e ora, versione del testo con l'impronta, la schermata, il
+  collegamento; la revoca con gli stessi campi; una conservazione definita [DV].
+- **Dopo la revoca**: la vista si blocca subito; quello che il trainer ha già visto o copiato perde la base e va cancellato (art.
+  17(1)(b)), scritto nei suoi termini; bozze e storico di quell'atleta cancellati o ridotti a modelli anonimi; i piani già mandati
+  restano all'atleta. **Il riassunto settimanale AI lo vede anche l'atleta** (art. 15).
+- **I dati del telefono**: quelli di HealthKit vanno a terzi solo con il permesso e per la gestione della salute (Apple 5.1.3(i) [V]);
+  le regole di Health Connect [DV].
+
+**I 16-17enni** (alta)
+- **Per il lancio, il collegamento con un trainer solo dai 18 anni**; l'app per l'atleta resta dai 16, com'è.
+- Se si aprono: le foto del corpo mai condivisibili, nessuna chat libera trainer-minore, solo scelte attive, niente obiettivi di peso,
+  l'informativa breve, la DPIA (obbligatoria già oggi: dati sanitari, AI, soggetti vulnerabili [M]), una verifica dell'età
+  proporzionata (una data di nascita scritta è debole per dati sanitari di minori, EDPB 1/2025 [M]).
+- **Il genitore**: il consenso al trattamento lo dà il minore (14+ in Italia), ma un'email al genitore rivela a un terzo che il
+  minore ha un trainer - da decidere con l'avvocato, non per default; termini e pagamenti li accetta un genitore (capacità a 18 anni
+  [M]). Un trainer che segue minori ha le regole di tutela dello sport (D.Lgs. 39/2021 [M]).
+
+**MDR, AI Act, responsabilità** (media-alta)
+- **MDR**: allenamento e benessere non sono un dispositivo; lo diventa se lo scopo dichiarato è prevenire, monitorare o attenuare una
+  malattia o una lesione (art. 2(1), e la regola 11 porta almeno alla classe IIa) [M]. Le zone a rischio, che il B2B amplifica: «Spiegamelo in
+  parole semplici» su un referto, le analisi segnate basso o alto, i piani adattati a un infortunio, un avviso sul carico presentato
+  come prevenzione. Quindi: uno scopo scritto (allenamento e benessere), mai «riabilitazione», «prevenzione infortuni» o «diagnosi»
+  nel marketing, nei termini e nell'interfaccia; il trainer approva il piano e per gli infortuni rimanda al medico o al fisioterapista;
+  un parere MDR mirato su referti e analisi (è il parere già in lista).
+- **AI Act**: il fitness non è ad alto rischio (lo sarebbe solo come dispositivo); con l'omnibus gli obblighi dell'Allegato III dal
+  2/12/2027 e dell'Allegato I dal 2/08/2028 [V]. Già in vigore la trasparenza dell'art. 50 [V]: un'etichetta sul piano, «scritto con
+  l'aiuto dell'AI, approvato dal tuo trainer».
+- **La responsabilità da prodotto** (dir. 2024/2853, per i prodotti messi sul mercato dopo il **9/12/2026** [M]): software e AI sono
+  prodotti, e la responsabilità per i danni alla persona è oggettiva. **La bozza scritta senza i referti (§2.1, punto 2) è proprio un
+  difetto di sicurezza**: prima di consegnare il piano, un controllo di Java sui vincoli completi dell'atleta, senza mostrarli al
+  trainer. Un'assicurazione RC prodotto e professionale.
+
+**Store e pagamenti** (alta)
+- **Il trainer** paga sul web o a contratto: permesso.
+- **L'atleta del trainer**: Google permette le app che danno accesso a contenuti pagati altrove se dentro non si compra e non si
+  rimanda al pagamento [V]; su Apple nessuna eccezione calza bene (la 3.1.3(c) parla di dipendenti e studenti, la 3.1.3(d) di servizi
+  in tempo reale) [V], e l'argomento più solido è che l'atleta non compra niente: è un utente gratuito invitato da un cliente B2B
+  [DV: come fanno oggi Trainerize e TrueCoach]. Per ridurre il rischio: l'app vale anche gratis, nessun «sblocca», «abbonati» o
+  prezzo fuori dagli USA, note per la revisione con un account di prova, e il Pro dell'atleta di un trainer mai presentato come
+  acquistabile.
+- **Il Pro dell'atleta da solo**: USA, collegamento al web permesso, commissione futura incerta; UE, acquisto in app al 26% o
+  collegamento al 15-10% con la scelta per 12 mesi e il controllo dei genitori sotto i 18; resto del mondo, acquisto in app
+  obbligatorio [V]; Google, dal 30/06/2026 tariffe nuove e la scelta della fatturazione in UE, Regno Unito e USA [V in parte].
+  **Strategia: il B2B subito (rischio basso); per il B2C l'acquisto in app del Pro ovunque, anche a un prezzo più alto, e il
+  collegamento al web solo dove è permesso.**
+
+**La crescita** (media)
+- Gli inviti per email che il trainer fa mandare a Myono: un messaggio solo, senza solleciti né riuso per marketing, con
+  l'informativa a chi è invitato; il Garante tratta l'«invita un amico» come promozione, con il consenso del destinatario [M/DV].
+- Un trainer che consiglia Myono con una commissione lo dice (pubblicità occulta, Codice del consumo art. 21-23 [M]); **niente
+  schemi a più livelli** [M].
+- Ai minori mai inviti diretti all'acquisto, niente profilazione pubblicitaria, niente immagini del corpo ideale; i dati sanitari mai
+  per il marketing. Le foto prima e dopo usate dai trainer: consenso scritto a parte, nessuna promessa di salute.
+
+**Le domande per l'avvocato**
+1. Myono e il trainer: titolari autonomi con un accordo, o contitolari per il passo della condivisione? E Myono responsabile art. 28
+   per lo spazio del trainer?
+2. Il trainer, che non è un professionista sanitario, tratta dati sanitari solo con il consenso art. 9(2)(a)? Le misure di garanzia
+   dell'art. 2-septies del Codice privacy ci sono?
+3. Il consenso art. 9 di un 16-17enne vale in Italia e nei Paesi dove si apre? I termini, anche gratuiti, li accetta un genitore?
+4. Informare il genitore di un minore che si collega a un trainer è lecito? Che obblighi di tutela ha un trainer autonomo su una
+   piattaforma (D.Lgs. 39/2021, il casellario del D.Lgs. 39/2014)?
+5. Dopo la revoca: gli obblighi di cancellazione nei termini del trainer, e quanto si tengono il registro dei consensi e le versioni.
+6. «Allenamento e benessere» basta a tenere fuori dall'MDR la spiegazione dei referti, il basso e alto sulle analisi e i piani per un
+   infortunio, usati da un trainer? Serve un parere sulla regola 11?
+7. La direttiva 2024/2853: come si dividono le responsabilità fra Myono e il trainer che approva? Che limiti valgono nei termini B2B?
+   Che polizze servono?
+8. AI Act: gli obblighi di Myono e del trainer (art. 50, e l'art. 4 dopo l'omnibus), e l'etichetta sui piani.
+9. Il trainer senza partita IVA è un consumatore? Come si firmano online le clausole vessatorie?
+10. La rivendita: contratto tipo, conformità verso l'atleta, regresso, IVA e OSS per i trainer esteri.
+11. Il modello «atleta invitato e gratuito, paga il trainer» regge con Apple 3.1.1 e 3.1.3? Conviene chiederlo prima ad Apple?
+12. Il Pro B2C: acquisto in app ovunque, o il collegamento al web in UE al 15% con la scelta per 12 mesi? Come entra il controllo dei
+    genitori sotto i 18?
+13. Inviti e referral: serve il consenso del destinatario (art. 130 del Codice privacy)? Come si dichiarano i premi ai trainer?
+14. La DPIA va aggiornata prima della prova con atleti veri? Serve una consultazione preventiva (art. 36)?
+15. Il trasferimento negli USA dei dati che inserisce il trainer: la base (DPF o clausole tipo) e la valutazione d'impatto sono a
+    posto anche per il ruolo di sub-responsabile?
+
+Fonti principali: App Store Review Guidelines; Fenwick e 9to5Mac (12/2025) su Epic contro Apple; MacRumors e 9to5Mac (08/2026) sul
+modello UE di Apple; Google Play, Payments policy (answer 10281818) e il blog degli sviluppatori (06/2026); Parlamento europeo e
+Orrick sull'omnibus dell'AI Act; Normattiva per la L. 132/2025; FRA per l'età dell'art. 8.
+
 ### 10.2 Prodotto e UX (valutazione del 26/11)
 
 Proposte da discutere, non decisioni. In breve: la bozza è solida su consenso e sicurezza, debole su tre punti - il primo giorno del
