@@ -982,6 +982,8 @@ informativo senza vendor lock-in.
 > carte di tutti i test del 06/11.
 > **[v4.492] (2026-11-07)** **Il coach sostituisce uno o più test con le sedute normali della loro disciplina**, con una proposta
 > e un «sì» (`docs/DECISIONI.md`, 2026-11-07 (15)).
+> **[v4.621] (2026-11-26)** **L'NDA dei tester si accetta dai 16 anni**, come l'account: sotto, la card dice «Per accettare
+> l'accordo devi avere almeno 16 anni» (`docs/DECISIONI.md`, 2026-11-26 (2)). Sostituisce il [v4.491].
 > **[v4.491] (2026-11-07)** **Un minorenne non accetta l'NDA**: con meno di 18 anni la card dice che serve la maggiore età e
 > non si va avanti (`docs/DECISIONI.md`, 2026-11-07 (11)).
 > **[v4.490] (2026-11-07)** **Un piano nuovo non rifà un test degli ultimi 60 giorni**, di qualunque piano: parte da quello. **Il

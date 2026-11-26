@@ -162,7 +162,10 @@ class ATestMovedOntoASessionIsOneStepIT extends DatabaseIntegrationTestBase {
     @DisplayName("dopo il test, una seduta d'altro spostata sul giorno del test non trova il giorno occupato dalla soglia")
     void aMoveOntoTheTestsNewDayAfterTheTest() {
         lucasWeek("test-then-move");
-        UUID bike = sessions.save(session(SportType.CYCLING, monday.plusDays(1), null, "Bici")).getId();
+        // La bici nella stessa settimana del giorno nuovo del test: con il giorno dopo, quando quel giorno è una domenica (le
+        // prove lanciate di giovedì, 26/11) la bici stava nella settimana dopo, e la mossa era rifiutata per quello.
+        LocalDate bikeDay = monday.getDayOfWeek() == java.time.DayOfWeek.SUNDAY ? monday.minusDays(1) : monday.plusDays(1);
+        UUID bike = sessions.save(session(SportType.CYCLING, bikeDay, null, "Bici")).getId();
         ToolContext asked = turn("Il test lunedì al posto della soglia, togli la palestra e porta la bici a lunedì");
 
         gestures.proposeEventChange(test.toString(), monday.toString(), null, null, asked);

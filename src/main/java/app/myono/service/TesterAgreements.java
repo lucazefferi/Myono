@@ -116,8 +116,8 @@ public class TesterAgreements {
         NEEDS_TICK,
         /** L'NDA senza nome, cognome o una data di nascita che regge: niente di scritto. */
         NEEDS_IDENTITY,
-        /** L'NDA con la data di nascita di un minorenne: un accordo firmato da un minore è nullo, niente di scritto. */
-        NEEDS_ADULT
+        /** L'NDA con la data di nascita di chi non ha {@link #NDA_YEARS} anni: niente di scritto. */
+        TOO_YOUNG
     }
 
     /** Il nome e il cognome si scrivono fino a qui, come la colonna. */
@@ -127,10 +127,13 @@ public class TesterAgreements {
     static final int OLDEST_YEARS = 110;
 
     /**
-     * L'età per accettare l'NDA (Luca, 07/11: «se risulta che è minorenne l'iscritto, non può andare avanti [...] l'NDA firmato
-     * da un minorenne sarebbe nullo»): la maggiore età, art. 2 c.c. Il giorno del diciottesimo compleanno si accetta.
+     * L'età per accettare l'NDA: sedici anni, come l'account ({@link app.myono.model.AccountAge#MINIMUM}). Luca, 26/11:
+     * «Abbassa il limite di iscrizione all'applicazione a 16 anni compiuti», e alla domanda sull'NDA «NDA anche a 16»,
+     * sapendo che un accordo firmato da un minorenne resta annullabile (art. 2 e 1425 c.c.). Fino ad allora era la maggiore
+     * età (Luca, 07/11), e in beta chi aveva 16 o 17 anni si iscriveva e non entrava. Il giorno del sedicesimo compleanno si
+     * accetta.
      */
-    static final int ADULT_YEARS = 18;
+    static final int NDA_YEARS = app.myono.model.AccountAge.MINIMUM;
 
     /**
      * Per quanto si tengono le righe di un account che non c'è più (Luca, 07/11: «devono rimanere anche a noi disponibili per
@@ -212,8 +215,8 @@ public class TesterAgreements {
         if (card == Card.NDA && !isWhole(identity, today)) {
             return Outcome.NEEDS_IDENTITY;
         }
-        if (card == Card.NDA && identity.birthDate().isAfter(today.minusYears(ADULT_YEARS))) {
-            return Outcome.NEEDS_ADULT;
+        if (card == Card.NDA && identity.birthDate().isAfter(today.minusYears(NDA_YEARS))) {
+            return Outcome.TOO_YOUNG;
         }
         if ((card == Card.NDA && !(accepted && clausesApproved)) || (card.isLast() && !accepted)) {
             return Outcome.NEEDS_TICK;
@@ -229,7 +232,7 @@ public class TesterAgreements {
 
     /**
      * Chi accetta l'NDA, come l'ha scritto: nome e cognome non vuoti e non più lunghi della colonna, e una data di nascita
-     * da {@link #OLDEST_YEARS} anni fa a oggi. Che sia maggiorenne lo dice {@link #ADULT_YEARS}, con la sua frase.
+     * da {@link #OLDEST_YEARS} anni fa a oggi. Che abbia l'età lo dice {@link #NDA_YEARS}, con la sua frase.
      */
     static boolean isWhole(Identity identity, LocalDate today) {
         if (identity == null || identity.birthDate() == null || today == null) {
