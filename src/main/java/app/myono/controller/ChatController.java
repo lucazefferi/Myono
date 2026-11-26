@@ -626,6 +626,11 @@ public class ChatController {
      */
     private ChatReply answer(UUID userId, String message, List<MultipartFile> photos, UUID conversationId,
             String box, String tap, UUID onto, boolean spoken) {
+        // Più foto di quelle che la domanda prende: fermata qui, prima di ogni conto e senza aprirne una (25/11).
+        String tooMany = PhotoIntake.overTheMost(photos, onto != null ? PhotoIntake.CHARTS : PhotoIntake.CHAT);
+        if (tooMany != null) {
+            return ChatReply.unavailable(tooMany);
+        }
         if (spoken) {
             String closed = voiceChat.refusalFor(userId);
             if (closed != null) {
@@ -654,7 +659,7 @@ public class ChatController {
         if (photoLimit.blocks(userId, photos)) {
             return ChatReply.unavailable("photo.error.tooMany");
         }
-        PhotoIntake.Taken taken = imagesIn(photos);
+        PhotoIntake.Taken taken = imagesIn(photos, onto != null ? PhotoIntake.CHARTS : PhotoIntake.CHAT);
         if (taken.refused()) {
             return ChatReply.unavailable(taken.errorKey());
         }
@@ -688,7 +693,7 @@ public class ChatController {
         if (part == 1 && !photoLimit.reserves(userId, of)) {
             return ChatReply.unavailable("photo.error.tooMany");
         }
-        PhotoIntake.Taken taken = imagesIn(sent);
+        PhotoIntake.Taken taken = imagesIn(sent, PhotoIntake.CHARTS);
         if (taken.refused() || taken.images().isEmpty()) {
             return ChatReply.unavailable(taken.refused() ? taken.errorKey() : "photo.error.missing");
         }
@@ -758,8 +763,8 @@ public class ChatController {
      * <p>The loop that used to live here called {@code getBytes()} on everything and judged it after,
      * so an oversized request was copied into the heap in full and then refused.
      */
-    private PhotoIntake.Taken imagesIn(List<MultipartFile> photos) {
-        return intake.from(photos);
+    private PhotoIntake.Taken imagesIn(List<MultipartFile> photos, PhotoIntake.Most most) {
+        return intake.from(photos, most);
     }
 
     /**

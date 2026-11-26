@@ -108,7 +108,7 @@ class ARefusedQuestionComesBackTest {
     @DisplayName("la bozza è quello che l'atleta ha scritto: una foto sola non rimette la frase del pacchetto")
     void aPhotoAloneLeavesNoDraft() {
         CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.unavailable("ai.plan.photosDayReached"));
-        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any()))
+        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(new app.myono.controller.PhotoIntake.Taken(java.util.List.of(
                         new app.myono.dto.UploadedImage("image/jpeg", new byte[] {1, 2, 3})), null));
 
@@ -133,7 +133,7 @@ class ARefusedQuestionComesBackTest {
     @DisplayName("una foto con parole: le parole sono dell'atleta, e il servizio lo sa")
     void aPhotoWithWordsIsTheirs() {
         CoachPages.Chat chat = new CoachPages.Chat().answering(ChatReply.answered(UUID.randomUUID()));
-        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any()))
+        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(new app.myono.controller.PhotoIntake.Taken(java.util.List.of(
                         new app.myono.dto.UploadedImage("image/jpeg", new byte[] {1, 2, 3})), null));
 

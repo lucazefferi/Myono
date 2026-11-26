@@ -60,7 +60,7 @@ class OneUploadForReportsAndLabsTest {
         StaticMessageSource messages = new StaticMessageSource();
         messages.setUseCodeAsDefaultMessage(true);
         paper = new PaperUpload(labs, reports, reader, limit, intake, messages);
-        when(intake.from(any())).thenReturn(new PhotoIntake.Taken(
+        when(intake.from(any(), any())).thenReturn(new PhotoIntake.Taken(
                 List.of(new UploadedImage("image/jpeg", new byte[] {1})), null));
         when(reports.withTheLikelyInjury(any(), any())).thenAnswer(call -> call.getArgument(1));
     }
@@ -200,5 +200,24 @@ class OneUploadForReportsAndLabsTest {
         assertThat(paper.handOver(PaperUpload.From.REPORTS, ATHLETE, List.of(), false, refused, session))
                 .isEqualTo("redirect:/referti?carica#carica");
         assertThat(flash(refused)).containsEntry("reportScanError", "paper.scan.error.seen.FOOD");
+    }
+
+    /**
+     * 25/11: sette pagine dove una lettura ne prende sei si fermano prima del consenso, del tetto delle foto all'ora e
+     * della lettura. Prima il numero lo contava solo il lettore, dopo aver copiato e decodificato ogni foto.
+     */
+    @Test
+    @DisplayName("più pagine di quelle che una lettura prende: la frase, e nessun tetto, consenso o lettura toccati")
+    void tooManyPagesAreRefusedBeforeAnythingElse() {
+        List<org.springframework.web.multipart.MultipartFile> seven = new java.util.ArrayList<>();
+        for (int i = 0; i < MedicalPaperReader.MAX_PAGES + 1; i++) {
+            seven.add(new org.springframework.mock.web.MockMultipartFile("photo", "p.jpg", "image/jpeg", new byte[] {1}));
+        }
+        RedirectAttributes redirect = new RedirectAttributesModelMap();
+
+        paper.handOver(PaperUpload.From.REPORTS, ATHLETE, seven, true, redirect, session);
+
+        assertThat(flash(redirect)).containsValue("paper.scan.error.tooManyPhotos");
+        org.mockito.Mockito.verifyNoInteractions(limit, intake, reader, labs, reports);
     }
 }

@@ -190,6 +190,11 @@ public class DietPlanController {
         if (!features.allows(currentUser.get().id(), PlanFeatures.Feature.DIET_PLAN)) {
             return refusedScan(PlanFeatures.Feature.DIET_PLAN.messageKey(), redirect);
         }
+        // Più pagine di quelle che una lettura prende: fermata prima del tetto e senza aprirne una (25/11).
+        String tooMany = PhotoIntake.overTheMost(photos, PhotoIntake.DIET);
+        if (tooMany != null) {
+            return refusedScan(tooMany, redirect);
+        }
         // Prima di leggere il file, non dopo. Il tetto AI conta le chiamate al modello e arriva
         // quando la foto e' gia' tutta nell'heap; questo bounda proprio quei megabyte.
         if (photoLimit.blocks(currentUser.get().id(), photos)) {
@@ -291,6 +296,6 @@ public class DietPlanController {
      * out five times, once per controller that takes a photograph.
      */
     private PhotoIntake.Taken read(List<MultipartFile> photos) {
-        return intake.from(photos);
+        return intake.from(photos, PhotoIntake.DIET);
     }
 }

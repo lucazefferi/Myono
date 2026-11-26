@@ -88,7 +88,7 @@ public final class CoachPages {
 
         public Chat(long messagesPerDay) {
             when(chat.canSendPhotos()).thenReturn(true);
-            when(intake.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
+            when(intake.from(any(), any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
             when(history.messagesOf(any(), any(), anyInt())).thenReturn(List.of());
             when(actionTurns.current(any(), any())).thenReturn(Optional.empty());
             controller = new ChatController(chat, history, BodyPages.signedIn(), messages(),

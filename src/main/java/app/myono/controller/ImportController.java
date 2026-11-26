@@ -80,6 +80,14 @@ public class ImportController {
 
         CurrentUser user = currentUserProvider.get();
 
+        // Il numero prima di tutto (25/11): più file di quelli che un invio prende non consumano il tetto dell'ora e non
+        // si apre nessuno. Fino ad allora il conto veniva dopo il tetto, e un invio rifiutato ne prendeva un posto.
+        List<MultipartFile> submitted = files.stream().filter(file -> !file.isEmpty()).toList();
+        if (submitted.size() > MAX_FILES_PER_REQUEST) {
+            redirectAttributes.addFlashAttribute("errorKey", "import.upload.too-many");
+            return "redirect:/import";
+        }
+
         // Per-athlete limit (spec §7.9): the cost of an upload is not the request but the parsing
         // it queues, so the ceiling belongs here rather than on bandwidth.
         if (!rateLimiter.tryConsumeFor(user.id(), "upload", uploadsPerHour, Duration.ofHours(1))) {
@@ -87,13 +95,8 @@ public class ImportController {
             return "redirect:/import";
         }
 
-        List<MultipartFile> submitted = files.stream().filter(file -> !file.isEmpty()).toList();
         if (submitted.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorKey", "import.upload.none-selected");
-            return "redirect:/import";
-        }
-        if (submitted.size() > MAX_FILES_PER_REQUEST) {
-            redirectAttributes.addFlashAttribute("errorKey", "import.upload.too-many");
             return "redirect:/import";
         }
 

@@ -623,7 +623,7 @@
         <div class="meal-row-fields">
             <label class="meal-photo" for="meal-photo" th:classappend="${photosOff != null} ? 'photo-off'"
                    th:attr="aria-label=#{nutrition.log.photo},aria-disabled=${photosOff != null} ? 'true' : null">
-                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}">
+                <input type="file" id="meal-photo" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).MEAL.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                      aria-hidden="true">

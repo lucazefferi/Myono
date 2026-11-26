@@ -3560,6 +3560,67 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * «Al più N file»: un selettore non tiene più file di quelli che il server prende (25/11).
+ *
+ * Luca, con 36 foto scelte sulla pagina dei referti sotto «fino a 6»: «ogni selettore di foto non deve permettere di
+ * selezionare piu delle foto possibili». Un `<input type="file" multiple>` non ha un massimo suo, quindi lo dice il
+ * server sul campo (`data-files-most`, dalla stessa costante con cui rifiuta) con la frase (`data-files-most-said`,
+ * `%N%` e `%CHOSEN%`). Oltre il numero la scelta si svuota e la frase va nel posto dei rifiuti del modulo: niente parte,
+ * niente si carica. Il server rifiuta comunque, prima di aprire un file: questa è la metà che evita il viaggio.
+ *
+ * IN CATTURA, prima degli ascolti di `change` che guardano i file: il nome delle foto scelte, «Analizza foto», il rimpicciolimento
+ * vedono già la scelta vuota, e non c'è un istante in cui la pagina dice «36 foto scelte».
+ * ------------------------------------------------------------------------ */
+(function () {
+  function slotFor(input) {
+    var form = input.form || input.closest('form');
+    var here = form ? form.querySelector('[data-photo-lost-here]') : null;
+    if (here) {
+      return { into: here };
+    }
+    // Senza un posto dei rifiuti (gli import dei .FIT): subito dopo l'etichetta che porta il campo.
+    return { after: input.closest('label') || input };
+  }
+
+  function clearSaid(input) {
+    var form = input.form || input.closest('form');
+    var scope = form || document;
+    scope.querySelectorAll('[data-files-most-error]').forEach(function (said) { said.remove(); });
+    var next = (input.closest('label') || input).nextElementSibling;
+    if (next && next.hasAttribute('data-files-most-error')) {
+      next.remove();
+    }
+  }
+
+  document.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.hasAttribute('data-files-most')) {
+      return;
+    }
+    clearSaid(input);
+    var most = parseInt(input.getAttribute('data-files-most'), 10);
+    var chosen = input.files ? input.files.length : 0;
+    if (!(most > 0) || chosen <= most) {
+      return;
+    }
+    input.value = '';
+    var said = document.createElement('p');
+    said.className = 'alert alert-error';
+    said.setAttribute('role', 'alert');
+    said.setAttribute('data-files-most-error', '');
+    // textContent: la frase la scrive il server, i numeri li mette lo script.
+    said.textContent = (input.getAttribute('data-files-most-said') || '')
+      .split('%N%').join(String(most)).split('%CHOSEN%').join(String(chosen));
+    var slot = slotFor(input);
+    if (slot.into) {
+      slot.into.appendChild(said);
+    } else {
+      slot.after.insertAdjacentElement('afterend', said);
+    }
+  }, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * Schedule scan: say which files were chosen.
  *
  * A file input shows "3 files" and nothing else, which is no help when the athlete

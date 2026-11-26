@@ -37,6 +37,66 @@ public class PhotoIntake {
 
     private static final Logger log = LoggerFactory.getLogger(PhotoIntake.class);
 
+    /**
+     * Quante foto prende al più un invio di una superficie, e la frase che lo dice quando sono di più (25/11, Luca, sui
+     * referti con 36 foto scelte e «fino a 6» scritto sopra: *«ogni selettore di foto non deve permettere di selezionare
+     * più delle foto possibili, e lato be [...] se superiore a max errore, non deve nemmeno leggerli o aprirli»*).
+     *
+     * <p>Un posto solo per il numero: il server lo chiede qui prima di ogni altra cosa ({@link #overTheMost}), e la pagina lo
+     * scrive sul selettore ({@code data-files-most}), che oltre il numero si svuota da sé (app.js, «Al più N file»). Il
+     * numero viene dal servizio che legge, che lo ricontrolla per i chiamanti che non passano da qui.
+     *
+     * @param photos   le foto che un invio può portare
+     * @param errorKey la frase del rifiuto, quella che il servizio usava già
+     */
+    public record Most(int photos, String errorKey) {
+    }
+
+    /** Un messaggio in chat. */
+    public static final Most CHAT = new Most(app.myono.service.ChatService.MAX_PHOTOS, "photo.read.error.tooMany");
+    /** Gli screenshot del «+» dei grafici di un allenamento, insieme o una raccolta alla volta ({@code of}). */
+    public static final Most CHARTS = new Most(app.myono.service.ChatService.MAX_WORKOUT_PHOTOS,
+            "photo.read.error.tooManyWorkout");
+    /** Un pasto. */
+    public static final Most MEAL = new Most(app.myono.service.MealEstimateService.MAX_PHOTOS, "nutrition.error.tooManyPhotos");
+    /** Le pagine di una scheda alimentare. */
+    public static final Most DIET = new Most(app.myono.service.DietVisionService.MAX_PAGES, "diet.scan.error.tooManyPhotos");
+    /** Le pagine di analisi e referti, anche aggiunte a una voce. */
+    public static final Most PAPER = new Most(app.myono.service.MedicalPaperReader.MAX_PAGES, "paper.scan.error.tooManyPhotos");
+    /** Una scheda di palestra o una seduta a blocchi fotografata. */
+    public static final Most SCHEDULE = new Most(app.myono.service.ScheduleVisionService.MAX_PHOTOS,
+            "plan.scan.error.tooManyPhotos");
+
+    /** La foto del profilo: il campo ne porta una sola, quindi non scatta mai; c'è perché ogni lettura dica il suo numero. */
+    public static final Most PROFILE = new Most(1, "photo.error.missing");
+
+    /**
+     * Quante foto ha scelto davvero chi manda: le parti vuote non contano, perché un campo file senza scelta ne manda una.
+     * Non legge niente: guarda solo se la parte c'è.
+     */
+    public static int chosen(List<MultipartFile> uploads) {
+        if (uploads == null) {
+            return 0;
+        }
+        int chosen = 0;
+        for (MultipartFile upload : uploads) {
+            if (upload != null && !upload.isEmpty()) {
+                chosen++;
+            }
+        }
+        return chosen;
+    }
+
+    /**
+     * La frase del rifiuto quando le foto sono più di quelle che {@code most} prende, o null. Si chiede prima di tutto -
+     * del tetto delle foto all'ora, del tetto dei messaggi, della lettura -: un invio troppo grande non apre un file e non
+     * consuma niente. Prima del 25/11 il numero lo contavano solo i servizi, cioè dopo che ogni foto era stata copiata e
+     * decodificata: 36 foto scelte su una pagina da sei erano 36 decodifiche per arrivare a «al massimo sei».
+     */
+    public static String overTheMost(List<MultipartFile> uploads, Most most) {
+        return chosen(uploads) > most.photos() ? most.errorKey() : null;
+    }
+
     /** La frase di una foto che non si è potuta leggere adesso: il server era occupato con altre (14/11). */
     public static final String BUSY = "photo.error.busy";
 
@@ -64,14 +124,22 @@ public class PhotoIntake {
      * whether or not anybody chose a file, and treating that as an error would refuse a chat message
      * for not having a photograph attached to it.
      *
+     * <p>More photographs than {@code most} end it before anything else, with nothing read.
+     *
      * <p>The first genuine problem ends the whole request. Reading three of six pages and sending
      * them would be worse than refusing: a diet plan read from half a document is wrong in a way the
      * athlete cannot see.
      */
-    public Taken from(List<MultipartFile> uploads) {
+    public Taken from(List<MultipartFile> uploads, Most most) {
         List<UploadedImage> images = new ArrayList<>();
         if (uploads == null) {
             return new Taken(images, null);
+        }
+        // Prima ancora di guardare le misure: oltre il numero della superficie non si apre niente (25/11). I controller lo
+        // chiedono già in cima; qui resta perché nessuna strada nuova arrivi alla lettura senza.
+        String tooMany = overTheMost(uploads, most);
+        if (tooMany != null) {
+            return new Taken(List.of(), tooMany);
         }
 
         // First pass: judge every part, read none of them.

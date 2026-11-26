@@ -598,7 +598,7 @@
             <input type="hidden" name="sport" th:if="${blocks}" th:value="${scheduleSport.id()}">
             <label class="magic-fill-drop" for="plan-import-photo" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
                 <input type="file" id="plan-import-photo" name="photo"
-                       accept="image/*" multiple required th:disabled="${photosOff != null}">
+                       accept="image/*" multiple required th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).SCHEDULE.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                 <span th:text="#{plan.scan.upload}">Choose one or more photos</span>
             </label>
             <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>

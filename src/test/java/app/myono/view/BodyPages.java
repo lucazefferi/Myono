@@ -264,7 +264,7 @@ public final class BodyPages {
             when(energy.today(any(), any()))
                     .thenReturn(new app.myono.dto.DailyEnergy(0, false));
             CurrentAthlete athlete = athlete();
-            when(photos.from(any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(List.of(), null));
+            when(photos.from(any(), any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(List.of(), null));
             // Lo storico dei pasti (22/11): una settimana con un giorno, per le pagine che lo disegnano.
             LocalDate yesterday = LocalDate.of(2026, 9, 25);
             when(trends.of(any(), any(), any(), any())).thenReturn(new app.myono.dto.NutritionTrendView(

@@ -160,12 +160,16 @@ public class LabController {
         String back = "/analisi/referto/" + reportId;
         UUID userId = currentUser.get().id();
         String view;
-        if (!labs.consentToRead(userId, false, Instant.now())) {
+        String tooMany = PhotoIntake.overTheMost(photos, PhotoIntake.PAPER);
+        if (tooMany != null) {
+            // Prima del consenso e del tetto delle foto: più pagine di quelle che una lettura prende non si aprono (25/11).
+            view = refusedMore(tooMany, back, redirect);
+        } else if (!labs.consentToRead(userId, false, Instant.now())) {
             view = refusedMore("labs.consent.missing", back, redirect);
         } else if (photoLimit.blocks(userId, photos)) {
             view = refusedMore("photo.error.tooMany", back, redirect);
         } else {
-            PhotoIntake.Taken taken = intake.from(photos);
+            PhotoIntake.Taken taken = intake.from(photos, PhotoIntake.PAPER);
             MedicalPaperReader.Read read = taken.refused() ? null : reader.read(userId, taken.images());
             if (taken.refused()) {
                 view = refusedMore(taken.errorKey(), back, redirect);

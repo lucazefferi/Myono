@@ -719,6 +719,14 @@ non porta da nessuna parte, e una dashboard vuota che nominava UNA delle tre vie
 imperativi che conosce si allunga di una riga quando ne serve uno nuovo, ed e' il prezzo di un
 controllo che non ha opinioni.
 
+**Un selettore di più file non lascia sceglierne più di quelli che il server prende** (25/11, Luca: *«ogni selettore di foto
+non deve permettere di selezionare più delle foto possibili»*). Ogni `<input type="file" multiple>` porta `data-files-most`,
+dalla costante con cui il server rifiuta (`th:with="filesMost=${T(app.myono.controller.PhotoIntake).PAPER.photos()}"` sul
+campo, mai un numero a mano e mai `T(...)` dentro `th:attr`), e `data-files-most-said` con la frase (`%N%`, `%CHOSEN%`); app.js
+(«Al più N file») svuota la scelta oltre il numero e mette la frase nel posto dei rifiuti del modulo. È la metà che evita il
+viaggio: il server rifiuta comunque, senza aprire niente (`src/main/java/CLAUDE.md`). `EveryFileChooserHasItsMostTest` rifiuta
+un selettore senza.
+
 **Un campo di testo ha un limite, uno solo, in `TextLimits`.** La pagina lo legge con
 `th:maxlength="${T(app.myono.dto.TextLimits).X}"` e il server applica la stessa costante: *«tutti i
 controlli devono essere speculari sia be che fe»*. Un numero scritto a mano nel template è un numero
