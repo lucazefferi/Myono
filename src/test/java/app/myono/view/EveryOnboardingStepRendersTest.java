@@ -107,8 +107,11 @@ class EveryOnboardingStepRendersTest {
                         .as("il titolo che rende il livello una sezione invece di due caselle")
                         .contains("Il tuo livello")
                         .as("i due passi della corsa, che sono due domande diverse")
-                        .containsPattern("<input type=\"text\"[^>]*value=\"3:40\"")
-                        .containsPattern("<input type=\"text\"[^>]*value=\"4:15\"")
+                        // In caselle dal 26/11 (la tastiera numerica dell'iPhone non ha i due punti): 3:40 e 4:15.
+                        .containsPattern("parts\\[oneKmM\\]\"[^>]*value=\"3\"")
+                        .containsPattern("parts\\[oneKmS\\]\"[^>]*value=\"40\"")
+                        .containsPattern("parts\\[fiveKmM\\]\"[^>]*value=\"4\"")
+                        .containsPattern("parts\\[fiveKmS\\]\"[^>]*value=\"15\"")
                         .as("i massimali della palestra")
                         .contains("110")
                         .as("e per ogni altra disciplina il suo dato (31/10): nuoto, Hyrox, CrossFit, camminata")

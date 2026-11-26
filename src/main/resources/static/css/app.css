@@ -8998,6 +8998,25 @@ input, select, textarea { color-scheme: inherit; }
 #disciplines .discipline-target > input:focus,
 #disciplines .discipline-target > input:focus-visible { outline: none; }
 #disciplines .discipline-target:has(> input:focus) { box-shadow: inset 0 0 0 1px var(--accent); }
+/* Un tempo in caselle (26/11, la tastiera numerica dell'iPhone non ha i due punti): minuti e secondi, o ore, minuti e
+   secondi, centrati nel riquadro come il numero degli altri, con i due punti fra loro come in «Nuovo piano». */
+.discipline-time-parts { display: flex; align-items: center; justify-content: flex-start; gap: 4px; }
+/* Le caselle hanno l'altezza e la faccia del campo degli anni accanto, piu' strette: due cifre ciascuna. */
+.discipline-target .discipline-time-parts input { width: 60px; min-width: 0; margin: 0; padding-left: 0; padding-right: 0; text-align: center; }
+#disciplines .discipline-time-parts { justify-content: center; }
+#disciplines .discipline-target .discipline-time-parts input {
+  width: 40px;
+  height: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 19px;
+  font-weight: 400;
+}
+#disciplines .discipline-target .discipline-time-parts input:focus,
+#disciplines .discipline-target .discipline-time-parts input:focus-visible { outline: none; }
+#disciplines .discipline-target:has(.discipline-time-parts input:focus) { box-shadow: inset 0 0 0 1px var(--accent); }
 #disciplines .discipline-target > input::-webkit-inner-spin-button,
 #disciplines .discipline-target > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* «I tuoi obiettivi» dopo un filo, in minuscolo, e a destra quelli scelti: la piega chiusa dice cosa c'e' dentro. */

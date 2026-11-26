@@ -220,8 +220,6 @@ public final class TextLimits {
      * massimali.
      */
     public static final int DISCIPLINE_NUMBER = 5;
-    /** Un tempo di gara dell'iscrizione, i due di Hyrox: «1:25:00» (31/10, V190). */
-    public static final int RACE_TIME = 8;
     /**
      * I km a settimana di una disciplina sulla pagina degli obiettivi, come si scrivono: «1999,5».
      * Un campo di testo dal 26/09 (taglio 6): in un campo numerico «12,5» diventava 125, valido, e si

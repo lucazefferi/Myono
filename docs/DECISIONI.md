@@ -580,6 +580,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
 - 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
+- 2026-11-26 — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -53488,3 +53489,31 @@ filtro in `mobile/tests/catalogo.test.mjs`; tutte viste fallire togliendo la reg
   `required` su pallini che i filtri nascondono fermerebbe l'invio senza una parola;
 - l'aggiunta legge i carichi dell'ultima volta esercizio per esercizio: al più trenta letture, il tetto della scheda;
 - quando nessun id arrivato è valido (una pagina aperta prima di un rilascio), la frase è quella della scheda piena.
+
+## 2026-11-26 — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
+
+**Cosa era rotto.** Luca, 26/11, con la foto del telefono di un tester nella registrazione («Il tuo livello — Corsa»): *«non
+permette di inserire il passo sul chilometro secco perché non si possono mettere i 2 punti. Adegualo in onboarding come è nel mio
+screenshot nel piano di allenamento»*. Il passo era una casella sola, «5:30», con la tastiera numerica, e la tastiera numerica
+dell'iPhone non ha i due punti: il passo non si poteva scrivere. Lo stesso difetto avevano il passo sui 100 m del nuoto e i due
+tempi di Hyrox («1:25:00»), sulla stessa schermata.
+
+**Cosa fa adesso.**
+- **Ogni tempo della registrazione è in caselle**, come il passo di «Nuovo piano»: minuti e secondi per un passo (km secco, 5 km,
+  100 m), ore, minuti e secondi per un tempo di Hyrox, con i due punti scritti fra loro. Il frammento è uno,
+  `fragments/time-boxes :: boxes`; le caselle mandano `disciplines[i].parts[oneKmM]`…, e `DisciplineChoice.joined` le rimette
+  insieme («5» nei secondi è 5:05, le ore vuote si tolgono). Il tempo intero (`paceOneKm`…) si legge ancora, per una pagina aperta
+  prima del rilascio, e un tempo salvato riempie le sue caselle (`DisciplineChoice.part`). Una casella che non è un numero rende il
+  tempo illeggibile, cioè «non l'ha detto», come sempre su quella schermata.
+- **«Nuovo piano» sa già il passo** (Luca: *«se c'è già compilato il passo sul chilometro secco, di metterlo precompilato col suo
+  passo e aggiungere la voce se il tuo passo è migliorato inseriscilo qua»*): il modulo nuovo prende il passo sul km del livello della
+  corsa (o del trail), e sotto dice «È il passo che ci hai detto alla registrazione: se è migliorato, scrivi qui quello nuovo».
+
+**Non fatto, di proposito.** Il passo scritto in «Nuovo piano» resta del piano: non riscrive il livello del profilo. Se si vuole che
+lo aggiorni, è una decisione a sé. **Il passo sui 5 km al posto del km secco**, proposto da Luca lo stesso giorno, cambia la base da
+cui `PlanWriter` calcola tutti i passi: è una regola di allenamento, quindi di Davide, ed è in attesa della risposta «adesso o in
+lista?».
+
+**Prove**: `APaceIsTypedInBoxesTest` (la pagina resa, le caselle che arrivano dal telefono, Hyrox e nuoto, un tempo salvato nelle
+caselle) e `ThePlanKnowsThePaceAlreadyGivenTest`, viste rosse con il modulo di prima e senza il passo precompilato; le catture a 360
+in Bento e Galassia.

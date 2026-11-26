@@ -415,6 +415,9 @@
                            th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
                 </div>
                 <p class="programme-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
+                <!--/* Il passo detto alla registrazione arriva scritto (26/11): la frase dice da dove viene e come cambiarlo. */-->
+                <p class="programme-help" th:if="${paceFromProfile == true}" th:text="#{programme.setup.pace.fromProfile}">It's the
+                    pace you told us: if it got better, write the new one.</p>
             </div>
             <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
                 <legend th:text="#{programme.setup.start}">You already have this week planned</legend>

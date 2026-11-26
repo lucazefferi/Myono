@@ -94,6 +94,35 @@ public class PlanBookController {
     static final String PENDING = "myono.planProposal";
 
     /**
+     * Il passo detto alla registrazione (26/11): il modulo nuovo, senza un passo scritto, lo prende dal livello della corsa
+     * (o del trail) e lo dice sotto («È il passo che ci hai detto: se è migliorato, scrivi quello nuovo»). Prima l'atleta lo
+     * scriveva due volte, e dal telefono la prima volta non poteva (i due punti, DECISIONI 2026-11-26).
+     */
+    private void withThePaceTheyGave(UUID userId, Model model) {
+        if (users == null || !(model.getAttribute("draft") instanceof PlanDraft draft) || draft.paceMin() != null) {
+            return;
+        }
+        users.getDisciplines(userId).stream()
+                .filter(found -> found.sport() == SportType.RUNNING || found.sport() == SportType.TRAIL)
+                .map(found -> found.level().paceOneKm())
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .ifPresent(seconds -> {
+                    model.addAttribute("draft", draft.withPace(String.valueOf(seconds / 60),
+                            String.format("%02d", seconds % 60)));
+                    model.addAttribute("paceFromProfile", true);
+                });
+    }
+
+    /** Le discipline dell'atleta, per il passo già detto. Con un setter e opzionale: le prove che costruiscono il controller a mano restano com'erano. */
+    private app.myono.service.UserService users;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setUsers(app.myono.service.UserService users) {
+        this.users = users;
+    }
+
+    /**
      * Quello che la conferma scrive: la richiesta già letta - il riquadro compreso, così il modello non lo legge due volte -,
      * il modulo com'era scritto per «Modifica», e chi l'ha chiesta.
      */
@@ -219,6 +248,7 @@ public class PlanBookController {
             model.addAttribute("draft", chosen.isEmpty() || fromEvent.isPresent()
                     ? PlanDraft.fresh(fromEvent.map(AthleteEventView::kind).orElse(null))
                     : PlanDraft.forTheCards(chosen, whole(sedute, TextLimits.WHOLE_COUNT)));
+            withThePaceTheyGave(user.id(), model);
         }
         model.addAttribute("purposes", PlanPurpose.values());
         model.addAttribute("disciplines", SportType.declarable());
@@ -892,6 +922,15 @@ public class PlanBookController {
         PlanDraft withNote(String words) {
             return new PlanDraft(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal,
                     daysPerWeek, baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, words);
+        }
+
+        /**
+         * Lo stesso modulo con il passo sul km già scritto (26/11, Luca: il passo detto alla registrazione arriva in «Nuovo
+         * piano», precompilato, e l'atleta lo cambia se è migliorato).
+         */
+        PlanDraft withPace(String minutes, String seconds) {
+            return new PlanDraft(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, minutes, seconds, start, others, times, gymSource, cards, alike, off, note);
         }
 
         /** Se il giorno ({@code MONDAY}...) è un riposo, cioè non spuntato in «Scegli i giorni in cui puoi allenarti». */
