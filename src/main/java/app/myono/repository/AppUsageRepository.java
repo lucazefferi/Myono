@@ -39,21 +39,26 @@ public class AppUsageRepository {
 
     /**
      * Un'apertura dell'app di questo atleta in questo giorno: la riga nasce con 1, o cresce di uno, e l'ora dell'ultimo
-     * accesso dell'account ({@code users.last_seen_at}, V247) diventa adesso. Un'istruzione sola, una andata e ritorno. La
+     * accesso dell'account ({@code users.last_seen_at}, V247) diventa adesso, e il suo dispositivo ({@code users.last_seen_on},
+     * V255) quello di questa apertura: {@code IPHONE}, {@code ANDROID} o {@code WEB}, il nome di {@code AppOpens.Device}.
+     * Un'istruzione sola, una andata e ritorno. La
      * riga la crea il database (ON CONFLICT), perché due aperture insieme - due schede del browser - non la possono creare
      * tutte e due.
      */
-    public void countAnOpening(java.util.UUID userId, LocalDate day, Instant at) {
+    public void countAnOpening(java.util.UUID userId, LocalDate day, Instant at, String device) {
         jdbc.update("""
-                WITH seen AS (UPDATE users SET last_seen_at = ? WHERE id = ?)
+                WITH seen AS (UPDATE users SET last_seen_at = ?, last_seen_on = ? WHERE id = ?)
                 INSERT INTO app_opens (user_id, day, opens) VALUES (?, ?, 1)
                 ON CONFLICT (user_id, day) DO UPDATE SET opens = app_opens.opens + 1
-                """, java.sql.Timestamp.from(at), userId, userId, Date.valueOf(day));
+                """, java.sql.Timestamp.from(at), device, userId, userId, Date.valueOf(day));
     }
 
-    /** L'ora dell'ultimo accesso, adesso: un accesso con la password, che non è un'apertura contata (V247). */
-    public void markSeen(java.util.UUID userId, Instant at) {
-        jdbc.update("UPDATE users SET last_seen_at = ? WHERE id = ?", java.sql.Timestamp.from(at), userId);
+    /**
+     * L'ora dell'ultimo accesso, adesso, e da dove: un accesso con la password, che non è un'apertura contata (V247, V255).
+     */
+    public void markSeen(java.util.UUID userId, Instant at, String device) {
+        jdbc.update("UPDATE users SET last_seen_at = ?, last_seen_on = ? WHERE id = ?", java.sql.Timestamp.from(at),
+                device, userId);
     }
 
     /**

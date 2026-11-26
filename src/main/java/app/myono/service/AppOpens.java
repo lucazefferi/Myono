@@ -39,7 +39,8 @@ import app.myono.util.SlicedPurge;
  * non contava mai: WKWebView non ricarica la pagina.
  *
  * <p><b>L'ora dell'ultimo accesso</b> ({@code users.last_seen_at}, V247) la scrive ogni apertura contata, nella stessa
- * istruzione, e ogni accesso con la password ({@link #signedIn}).
+ * istruzione, e ogni accesso con la password ({@link #signedIn}); e con l'ora il dispositivo di quell'accesso
+ * ({@code users.last_seen_on}, V255: iPhone, Android o il sito), che la pagina «Utenti» scrive sotto l'ora (Luca, 26/11).
  *
  * <p><b>Il giorno è quello di Roma</b> ({@link #ZONE}), non quello dell'atleta: la pagina «Utenti» mette insieme le righe
  * di tutti, e «oggi» deve essere lo stesso giorno per ogni riga e per l'admin che guarda. Per un atleta all'estero
@@ -49,7 +50,8 @@ import app.myono.util.SlicedPurge;
  * un numero più basso di uno, una pagina d'errore sarebbe l'app che non si apre. E un riavvio dimentica i silenzi: la prima
  * pagina dopo un riavvio conta come un'apertura, per chi era già dentro.
  *
- * <p>Ogni apertura conta anche il suo dispositivo, senza chi ({@link FeatureUses}): iPhone, Android o il sito.
+ * <p>Ogni apertura conta anche il suo dispositivo, senza chi ({@link FeatureUses}): iPhone, Android o il sito. Con chi, c'è
+ * solo quello dell'ultimo accesso, sulla riga dell'account.
  */
 @Service
 public class AppOpens {
@@ -124,7 +126,7 @@ public class AppOpens {
             return false;
         }
         try {
-            usage.countAnOpening(userId, LocalDate.now(clock), clock.instant());
+            usage.countAnOpening(userId, LocalDate.now(clock), clock.instant(), from.name());
         } catch (DataAccessException e) {
             log.warn("App opening not counted for user {}: {}", userId, e.getClass().getSimpleName());
             return false;
@@ -134,15 +136,18 @@ public class AppOpens {
     }
 
     /**
-     * Un accesso con la password riuscito: l'ora dell'ultimo accesso diventa adesso. Non è un'apertura - la pagina che
-     * segue lo è, se il silenzio c'era -, e come un'apertura non rompe mai l'accesso.
+     * Un accesso con la password riuscito: l'ora dell'ultimo accesso diventa adesso, e il dispositivo quello da cui è
+     * arrivato. Non è un'apertura - la pagina che segue lo è, se il silenzio c'era -, e come un'apertura non rompe mai
+     * l'accesso.
+     *
+     * @param device da dove arriva; null vale il sito, come per {@link #heard}
      */
-    public void signedIn(UUID userId) {
+    public void signedIn(UUID userId, Device device) {
         if (userId == null) {
             return;
         }
         try {
-            usage.markSeen(userId, clock.instant());
+            usage.markSeen(userId, clock.instant(), (device == null ? Device.WEB : device).name());
         } catch (DataAccessException e) {
             log.warn("Last sign-in not written for user {}: {}", userId, e.getClass().getSimpleName());
         }

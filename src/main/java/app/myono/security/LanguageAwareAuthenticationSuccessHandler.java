@@ -51,7 +51,9 @@ import org.springframework.web.servlet.LocaleResolver;
  * account used to see.
  *
  * <p>And it writes the hour of the last access ({@link AppOpens#signedIn}, V247), for the admins' «Utenti» page: the
- * page after is an opening only after half an hour of silence, and a sign-in is an access all the same.
+ * page after is an opening only after half an hour of silence, and a sign-in is an access all the same. With the hour goes
+ * the device the sign-in came from (V255: the iPhone app, the Android app or the site, read from the request as
+ * {@code AppOpenInterceptor#deviceOf} reads every page), which the page writes under it.
  */
 @Component
 public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
@@ -86,7 +88,7 @@ public class LanguageAwareAuthenticationSuccessHandler extends SavedRequestAware
 
         if (authentication.getPrincipal() instanceof CurrentUserPrincipal principal) {
             securityLog.info("Successful login userId={}", principal.userId());
-            opens.signedIn(principal.userId());
+            opens.signedIn(principal.userId(), app.myono.config.AppOpenInterceptor.deviceOf(request));
             applyPreferredLanguage(request, response, principal);
 
             if (onboarding.isOpen(principal.userId())) {

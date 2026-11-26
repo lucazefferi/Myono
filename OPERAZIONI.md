@@ -830,6 +830,13 @@ qualunque, e le sedute già scritte continuano ad aprirle.
 **`V253` è additiva** (25/11/2026): `users.training_place`, nullabile, con il suo CHECK sui quattro luoghi. Nessun
 riempimento: chi non l'ha detto ha la scelta di prima. Un rollback lascia la colonna, che l'immagine vecchia non legge.
 
+**`V255` è additiva** (26/11/2026, DECISIONI 2026-11-26 (5)): `users.last_seen_on`, nullabile, con il suo CHECK su
+`IPHONE`, `ANDROID`, `WEB`: il dispositivo dell'ultimo accesso, che la pagina «Utenti» scrive accanto all'ora. Nessun
+riempimento: le righe di prima restano senza «da» finché l'atleta non torna, e non è un difetto. Si scrive nella stessa
+istruzione dell'ora (un errore è sempre `App opening not counted…` o `Last sign-in not written…`). L'informativa passa
+alla **1.39**. Un rollback lascia la colonna, che l'immagine vecchia non legge né scrive: la riga terrebbe il dispositivo
+di prima con un'ora più nuova, finché il rilascio non torna.
+
 **Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di
 prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel registro) ha fatto il suo giro al primo
 avvio dopo il catalogo, e dal 05/10 è tolto - Luca: un nome libero è un esercizio a sé. Un nome si collega quando si

@@ -61,10 +61,10 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         UUID free = athlete("gratuito", "ACTIVE", "FREE");
         UUID pending = athlete("attesa", "PENDING", "FREE");
         String adminEmail = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, otherAdmin);
-        usage.countAnOpening(pro, DAY, SEEN);
-        usage.countAnOpening(pro, DAY, SEEN);
-        usage.countAnOpening(pro, DAY.minusDays(3), SEEN);
-        usage.countAnOpening(pro, DAY.minusMonths(1), SEEN);
+        usage.countAnOpening(pro, DAY, SEEN, "WEB");
+        usage.countAnOpening(pro, DAY, SEEN, "WEB");
+        usage.countAnOpening(pro, DAY.minusDays(3), SEEN, "WEB");
+        usage.countAnOpening(pro, DAY.minusMonths(1), SEEN, "WEB");
 
         List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, List.of(), 100_000, 0);
         List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
@@ -233,9 +233,9 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     @DisplayName("le aperture: una riga per giorno che cresce, e la notte toglie i giorni vecchi")
     void theOpenings() {
         UUID athlete = athlete("apre", "ACTIVE", "FREE");
-        usage.countAnOpening(athlete, DAY, SEEN);
-        usage.countAnOpening(athlete, DAY, SEEN);
-        usage.countAnOpening(athlete, DAY.minusYears(1), SEEN);
+        usage.countAnOpening(athlete, DAY, SEEN, "WEB");
+        usage.countAnOpening(athlete, DAY, SEEN, "WEB");
+        usage.countAnOpening(athlete, DAY.minusYears(1), SEEN, "WEB");
         assertThat(jdbc.queryForList("SELECT opens FROM app_opens WHERE user_id = ? ORDER BY day DESC", Integer.class,
                 athlete)).containsExactly(2, 1);
         int removed = 0;
@@ -325,8 +325,8 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
 
         jdbc.update("UPDATE users SET created_at = ? WHERE id IN (?, ?)",
                 Timestamp.from(Instant.parse("2098-08-03T09:00:00Z")), athlete, founder);
-        usage.countAnOpening(athlete, LocalDate.of(2098, 8, 11), SEEN);
-        usage.countAnOpening(founder, LocalDate.of(2098, 8, 11), SEEN);
+        usage.countAnOpening(athlete, LocalDate.of(2098, 8, 11), SEEN, "WEB");
+        usage.countAnOpening(founder, LocalDate.of(2098, 8, 11), SEEN, "WEB");
         AppUsageRepository.Returning returning = usage.returningOf(LocalDate.of(2098, 8, 1), LocalDate.of(2098, 8, 7),
                 "Europe/Rome", admins);
         assertThat(returning.enrolled()).isEqualTo(1);
@@ -347,8 +347,8 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
                 Timestamp.from(Instant.parse("2098-06-03T09:00:00Z")), back);
         jdbc.update("UPDATE users SET created_at = ? WHERE id = ?",
                 Timestamp.from(Instant.parse("2098-06-05T09:00:00Z")), gone);
-        usage.countAnOpening(back, LocalDate.of(2098, 6, 11), SEEN);
-        usage.countAnOpening(gone, LocalDate.of(2098, 6, 5), SEEN);
+        usage.countAnOpening(back, LocalDate.of(2098, 6, 11), SEEN, "WEB");
+        usage.countAnOpening(gone, LocalDate.of(2098, 6, 5), SEEN, "WEB");
 
         AppUsageRepository.Returning returning = usage.returningOf(LocalDate.of(2098, 6, 1), LocalDate.of(2098, 6, 7),
                 "Europe/Rome", NOBODY);

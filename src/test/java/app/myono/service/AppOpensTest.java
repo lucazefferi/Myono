@@ -56,7 +56,8 @@ class AppOpensTest {
         wait(Duration.ofMinutes(31));
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isTrue();
 
-        verify(usage, times(2)).countAnOpening(athlete, LocalDate.of(2026, 11, 22), Instant.parse("2026-11-22T10:00:00Z"));
+        verify(usage).countAnOpening(athlete, LocalDate.of(2026, 11, 22), Instant.parse("2026-11-22T10:00:00Z"), "IPHONE");
+        verify(usage).countAnOpening(athlete, LocalDate.of(2026, 11, 22), Instant.parse("2026-11-22T10:00:00Z"), "WEB");
         verify(uses).count(any(), eq(UsedFeature.OPEN_IPHONE));
         verify(uses).count(any(), eq(UsedFeature.OPEN_WEB));
     }
@@ -65,7 +66,7 @@ class AppOpensTest {
     @DisplayName("uno scambio o una richiesta dello script dopo il silenzio non è un'apertura, e non la consuma")
     void aSwapIsNotAnOpening() {
         assertThat(opens.heard(athlete, false, AppOpens.Device.WEB)).isFalse();
-        verify(usage, never()).countAnOpening(any(), any(), any());
+        verify(usage, never()).countAnOpening(any(), any(), any(), any());
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).as("la pagina subito dopo sì").isTrue();
     }
 
@@ -78,7 +79,7 @@ class AppOpensTest {
             opens.heard(athlete, false, AppOpens.Device.WEB);
         }
         assertThat(opens.heard(athlete, true, AppOpens.Device.WEB)).isFalse();
-        verify(usage, times(1)).countAnOpening(any(), any(), any());
+        verify(usage, times(1)).countAnOpening(any(), any(), any(), any());
     }
 
     /**
@@ -97,23 +98,25 @@ class AppOpensTest {
 
         verify(uses).count(any(), eq(UsedFeature.OPEN_WEB));
         verify(uses).count(any(), eq(UsedFeature.OPEN_IPHONE));
-        verify(usage, times(2)).countAnOpening(any(), any(), any());
+        verify(usage, times(2)).countAnOpening(any(), any(), any(), any());
     }
 
     @Test
-    @DisplayName("un accesso con la password scrive l'ora dell'ultimo accesso, e un errore non lo ferma")
+    @DisplayName("un accesso con la password scrive l'ora dell'ultimo accesso e da dove, e un errore non lo ferma")
     void aSignInIsSeen() {
-        opens.signedIn(athlete);
-        verify(usage).markSeen(athlete, Instant.parse("2026-11-22T10:00:00Z"));
-        doThrow(new QueryTimeoutException("lento")).when(usage).markSeen(any(), any());
-        opens.signedIn(athlete);
-        verify(usage, never()).countAnOpening(any(), any(), any());
+        opens.signedIn(athlete, AppOpens.Device.ANDROID);
+        verify(usage).markSeen(athlete, Instant.parse("2026-11-22T10:00:00Z"), "ANDROID");
+        opens.signedIn(athlete, null);
+        verify(usage).markSeen(athlete, Instant.parse("2026-11-22T10:00:00Z"), "WEB");
+        doThrow(new QueryTimeoutException("lento")).when(usage).markSeen(any(), any(), any());
+        opens.signedIn(athlete, AppOpens.Device.IPHONE);
+        verify(usage, never()).countAnOpening(any(), any(), any(), any());
     }
 
     @Test
     @DisplayName("un database che non risponde non rompe la pagina")
     void aFailureIsNotAPageError() {
-        doThrow(new QueryTimeoutException("lento")).when(usage).countAnOpening(any(), any(), any());
+        doThrow(new QueryTimeoutException("lento")).when(usage).countAnOpening(any(), any(), any(), any());
         assertThat(opens.heard(athlete, true, AppOpens.Device.ANDROID)).isFalse();
         verify(uses, never()).count(any(), any());
     }
