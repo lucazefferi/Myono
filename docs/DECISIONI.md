@@ -1093,6 +1093,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (10) — La home legge i commenti dei riquadri una volta: il conto delle query torna a 56
 - 2026-10-23 (11) — I valori di produzione nel file, non su Railway: su Railway restano le chiavi, il database e le email
 - 2026-10-25 (9) — Un rifiuto con il suo stato non è più un 500, e due prove d'integrazione non cadono più a caso
+- 2026-11-26 (2) — L'accordo dei tester si accetta dai 16 anni, come l'account: chi ha 16 o 17 anni entra anche in beta
 - 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
 - 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
 - 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
@@ -44064,7 +44065,7 @@ dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
   sono tutte `/il-test`, e il modulo che rimette la pagina dov'era riapriva la card nuova all'altezza di quella vecchia, sul
   bottone in fondo; la pagina porta `data-starts-at-top`, e quel modulo la lascia stare. Riletto, l'NDA non dice più «spunta le
   caselle in fondo», perché lì caselle non ce ne sono.
-- **Un minorenne non accetta l'NDA** (Luca, 07/11: *«se risulta che è minorenne l'iscritto, non può andare avanti, non può
+- ~~**Un minorenne non accetta l'NDA**~~ - dal 26/11 l'NDA si accetta dai 16 anni (2026-11-26 (2)). (Luca, 07/11: *«se risulta che è minorenne l'iscritto, non può andare avanti, non può
   procedere, perché in tal caso l'NDA firmato da un minorenne sarebbe nullo»*): con una data di nascita di meno di 18 anni fa
   (`TesterAgreements.ADULT_YEARS`, art. 2 c.c.) non si scrive niente e la card torna com'era scritta, con «Per accettare
   l'accordo devi essere maggiorenne…» (`NEEDS_ADULT`, `tester.nda.minor`); il giorno del diciottesimo compleanno si accetta. Il
@@ -51458,6 +51459,26 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-26 (2) — L'accordo dei tester si accetta dai 16 anni, come l'account: chi ha 16 o 17 anni entra anche in beta
+
+Luca, 26/11: *«Abbassa il limite di iscrizione all'applicazione a 16 anni compiuti»*. L'account era già dai 16 anni
+(`AccountAge.MINIMUM`, art. 8 GDPR e 2-quinquies del Codice privacy); a fermare chi ne aveva 16 o 17 era l'accordo dei tester,
+che dal 07/11 chiedeva la maggiore età (2026-11-07 (11)): in beta si iscrivevano e non entravano. Alla domanda su come farli
+entrare, fra niente NDA a 16-17 anni, l'NDA firmato anche da un genitore e l'NDA dai 16, Luca ha scelto **«NDA anche a 16»**.
+
+- **L'NDA si accetta dal giorno del sedicesimo compleanno** (`TesterAgreements.NDA_YEARS`, che è `AccountAge.MINIMUM`: un'età
+  sola per l'account e per l'accordo). Sotto, la card torna com'era scritta con «Per accettare l'accordo devi avere almeno 16
+  anni» (`Outcome.TOO_YOUNG`, `tester.nda.tooYoung`; erano `NEEDS_ADULT` e `tester.nda.minor`, nomi che dopo il cambio
+  dicevano il falso).
+
+**Cosa si accetta, sapendolo.** Un accordo firmato da chi ha 16 o 17 anni resta annullabile (art. 2 e 1425 c.c.): è il rischio
+che il 07/11 si voleva evitare, preso adesso per far entrare in beta chi può già avere l'account. Il testo dell'NDA non cambia:
+non ha mai detto «dichiaro di essere maggiorenne», in nessuna versione, quindi nessuna versione nuova e nessuna riaccettazione. Da rileggere con
+il legale se la beta si allarga.
+
+**Provato.** `TheTesterPathTest.tooYoungCannotSign` (sedici anni domani no, quindici no, sedici oggi sì; vista rossa con il
+limite a 18), `TheTesterMessageTest` (la frase e la card com'era scritta).
 
 ## 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 
