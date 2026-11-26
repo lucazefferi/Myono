@@ -22,8 +22,7 @@ Tutte in un posto, per chi riparte da qui. Il perché e i dettagli sono nelle se
 **I piani** (§4)
 
 8. **Vince il piano del trainer.** Il coach AI scrive lo scheletro; il trainer lo modifica in tutto, a sua discrezione, e lo
-   approva. Da lì il coach AI non lo cambia da sé: un suo cambio diventa una proposta al trainer. *(Aperto: il caso di un dolore
-   nuovo, §4.)*
+   approva. Da lì il coach AI non lo cambia da sé: un suo cambio diventa una proposta al trainer. Un dolore nuovo su una seduta del trainer **lo avvisa e gli chiede di guardarlo** (regola 16).
 
 **La chat** (§4)
 
@@ -43,6 +42,11 @@ Tutte in un posto, per chi riparte da qui. Il perché e i dettagli sono nelle se
 14. **Bento e Galassia per tutte le pagine nuove**, dashboard compresa; un terzo stile più semplice, intuitivo e pulito da
     ragionare.
 15. **L'avvocato più avanti**: le domande sono pronte nella §10.1.
+
+**Il dolore** (§4)
+
+16. **Un dolore nuovo segnalato su una seduta del trainer avvisa il trainer**: quell'atleta ha segnalato un dolore su quella scheda, e
+    si chiede la sua verifica e la sua presa visione.
 
 ## 0. Da dove nasce
 
@@ -136,9 +140,13 @@ conferma con un gesto suo.
   riceve la sua copia, con i suoi carichi dell'ultima volta.
 - **Chi comanda sul piano. Deciso da Luca (26/11): vince il piano del trainer.** Il coach AI scrive lo scheletro del piano; il
   trainer lo modifica in tutto, a sua discrezione, e lo approva. Da lì il coach AI non lo cambia da sé: quello che oggi propone
-  all'atleta sulla settimana (spostare, alleggerire, togliere) per una seduta del trainer diventa una proposta al trainer. Resta da
-  dire con Luca il caso di sicurezza della §10.2 - un dolore nuovo, dove il coach dice subito all'atleta di fermarsi o alleggerire e
-  il trainer è avvisato.
+  all'atleta sulla settimana (spostare, alleggerire, togliere) per una seduta del trainer diventa una proposta al trainer. **Un dolore nuovo
+  su una seduta del trainer (Luca, 26/11)**: al trainer arriva un avviso - quell'atleta ha segnalato un dolore su quella scheda - che
+  chiede la sua verifica e la sua presa visione; il trainer risponde con «Visto», o cambiando la seduta. Proposte di Claude, da
+  confermare: la notifica fuori dall'app non dice il dolore («Un tuo atleta chiede una verifica», §10.3), il dettaglio sta nella
+  dashboard; con dolori e infortuni non condivisi l'atleta, segnalando il dolore, si sente chiedere «Lo dico al tuo trainer?», perché
+  la regola 2 vale anche qui; e intanto il coach AI dice all'atleta le cose generiche di sempre (`WHEN_IT_HURTS`: fermarsi se il
+  dolore è acuto, ghiaccio, i segnali d'allarme) senza toccare la seduta, che resta del trainer.
 - **Il canale fra trainer e atleta. Deciso da Luca (26/11): una sezione a parte nella chat.** Da una parte la chat con Myono,
   dall'altra la chat del trainer, che si sceglie dall'alto come oggi il bottone del buongiorno. Le due non si mescolano: il coach AI
   non legge la chat del trainer se non lo si decide (e allora come testo di un terzo, §10.3), e il trainer non vede mai la chat con
