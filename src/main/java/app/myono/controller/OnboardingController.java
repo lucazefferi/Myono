@@ -566,6 +566,14 @@ public class OnboardingController {
                 errors.put(sport + "." + field, key);
             }
         });
+        // Un passo della corsa è obbligatorio per corsa e trail (26/11, Luca): il chilometro secco o i 5 km, da cui si ricava.
+        // Solo sulle righe spuntate, come i numeri sopra; tutti e due vuoti o illeggibili, la riga lo dice sotto al titolo.
+        for (int i = 0; rows != null && i < rows.size(); i++) {
+            app.myono.dto.DisciplineChoice row = rows.get(i);
+            if (row != null && ticked.contains(String.valueOf(i)) && !row.saysARunPace()) {
+                errors.put(row.getSport() + ".paceOneKm", "onboarding.sports.error.paceOneKm");
+            }
+        }
         if (!errors.isEmpty()) {
             return errors.values().iterator().next();
         }

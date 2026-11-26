@@ -97,7 +97,7 @@
                                th:name="|disciplines[${i.index}].weeklyKm|"
                                th:value="${goalsTyped.containsKey(row.sport + '.weeklyKm')}
                                          ? ${goalsTyped.get(row.sport + '.weeklyKm')} : ${row.weeklyKm}">
-                        <th:block th:each="field : ${ {'weeklySessions', 'weeklyKm', 'yearsTraining'} }">
+                        <th:block th:each="field : ${ {'weeklySessions', 'weeklyKm', 'yearsTraining', 'paceOneKm'} }">
                             <th:block th:if="${goalsErrors.get(row.sport + '.' + field) != null}"
                                       th:with="sentence=#{${goalsErrors.get(row.sport + '.' + field)}},
                                                sport=#{'sport.' + ${row.messageSuffix}}">
@@ -113,8 +113,11 @@
                           settimana per camminata e trekking, trail running come per corsa»). Quale campo a quale disciplina lo
                           dice DisciplineChoice (isPaceAsked e compagni), e il server tiene solo quello (DisciplineChoice.level).
 
-                          TUTTO FACOLTATIVO, e non per prudenza: un massimale o un tempo il giorno dell'iscrizione non lo sa
-                          nessuno a memoria, e un campo obbligatorio che non si sa compilare e' una procedura che si chiude.
+                          TUTTO FACOLTATIVO tranne un passo di corsa e trail, il km secco o i 5 km (26/11, Luca: «Chilometro secco
+                          obbligatorio»: tutti i passi dei piani escono da lui), e non per prudenza: un massimale o un tempo il giorno
+                          dell'iscrizione non lo sa nessuno a memoria, e un campo obbligatorio che non si sa compilare e' una procedura
+                          che si chiude. Il km secco lo rifiuta il server (OnboardingController.readTheNumbers), mai un required:
+                          la riga si nasconde quando la disciplina non e' spuntata.
 
                           CAMPI DI TESTO, SENZA VINCOLI DEL BROWSER: la carta la nasconde il foglio di stile quando la tessera
                           non e' spuntata, e un controllo nascosto che il browser vuole segnalare non lo puo' nemmeno mettere a
@@ -145,20 +148,10 @@
                             </span>
 
                             <th:block th:if="${row.paceAsked}">
-                                <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
-                                           th:field="*{disciplines[__${i.index}__].paceOneKm}"
-                                           th:attr="placeholder=#{field.pace.placeholder}, aria-label=#{field.paceOneKm}">
-                                    <label class="discipline-unit" th:for="${'disciplines' + i.index + '.paceOneKm'}"
-                                           th:text="#{field.paceOneKm}">Pace over 1 km</label>
-                                </span>
-                                <span class="discipline-target">
-                                    <input type="text" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
-                                           th:field="*{disciplines[__${i.index}__].paceFiveKm}"
-                                           th:attr="placeholder=#{field.pace.placeholder}, aria-label=#{field.paceFiveKm}">
-                                    <label class="discipline-unit" th:for="${'disciplines' + i.index + '.paceFiveKm'}"
-                                           th:text="#{field.paceFiveKm}">Pace over 5 km</label>
-                                </span>
+                                <th:block th:with="oneKm=#{field.paceOneKm}, fiveKm=#{field.paceFiveKm}, example=#{field.pace.placeholder}">
+                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'oneKm', ${oneKm}, ${example})}"></span>
+                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'fiveKm', ${fiveKm}, ${example})}"></span>
+                                </th:block>
                             </th:block>
 
                             <span class="discipline-target" th:if="${row.kmAsked}"
@@ -173,13 +166,10 @@
                                        th:text="#{field.weeklyKmAverage}">Average km a week</label>
                             </span>
 
-                            <span class="discipline-target" th:if="${row.swimPaceAsked}">
-                                <input type="text" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
-                                       th:field="*{disciplines[__${i.index}__].paceHundredM}"
-                                       th:attr="placeholder=#{field.paceHundredM.placeholder}, aria-label=#{field.paceHundredM}">
-                                <label class="discipline-unit" th:for="${'disciplines' + i.index + '.paceHundredM'}"
-                                       th:text="#{field.paceHundredM}">Pace over 100 m</label>
-                            </span>
+                            <th:block th:if="${row.swimPaceAsked}"
+                                      th:with="hundred=#{field.paceHundredM}, example=#{field.paceHundredM.placeholder}">
+                                <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'hundred', ${hundred}, ${example})}"></span>
+                            </th:block>
 
                             <th:block th:if="${row.maximalsAsked}">
                                 <span class="discipline-target">
@@ -199,20 +189,11 @@
                             </th:block>
 
                             <th:block th:if="${row.hyroxTimesAsked}">
-                                <span class="discipline-target">
-                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).RACE_TIME}"
-                                           th:field="*{disciplines[__${i.index}__].hyroxFull}"
-                                           th:attr="placeholder=#{field.hyroxFull.placeholder}, aria-label=#{field.hyroxFull}">
-                                    <label class="discipline-unit" th:for="${'disciplines' + i.index + '.hyroxFull'}"
-                                           th:text="#{field.hyroxFull}">Best HYROX time</label>
-                                </span>
-                                <span class="discipline-target">
-                                    <input type="text" class="discipline-time" inputmode="numeric" th:maxlength="${T(app.myono.dto.TextLimits).RACE_TIME}"
-                                           th:field="*{disciplines[__${i.index}__].hyroxHalf}"
-                                           th:attr="placeholder=#{field.hyroxHalf.placeholder}, aria-label=#{field.hyroxHalf}">
-                                    <label class="discipline-unit" th:for="${'disciplines' + i.index + '.hyroxHalf'}"
-                                           th:text="#{field.hyroxHalf}">Best half HYROX time</label>
-                                </span>
+<th:block th:with="full=#{field.hyroxFull}, half=#{field.hyroxHalf},
+                                                  fullExample=#{field.hyroxFull.placeholder}, halfExample=#{field.hyroxHalf.placeholder}">
+                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'full', ${full}, ${fullExample})}"></span>
+                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'half', ${half}, ${halfExample})}"></span>
+                                </th:block>
                             </th:block>
 
                             <span class="discipline-target" th:if="${row.skillAsked}">

@@ -1706,6 +1706,9 @@ input[type="file"] {
   padding: 4px 16px 16px;
 }
 .onboarding .discipline-body > .discipline-level { flex: 0 0 100%; }
+/* Le domande del livello una sotto l'altra (26/11, Luca: «Da quanti anni? Sotto, passo sul chilometro secco, sotto, passo sui
+   5 km»): affiancate, il passo finiva accanto agli anni e il secondo passo andava a capo da solo. */
+.onboarding .discipline-body > .discipline-target { flex: 0 0 100%; }
 .onboarding .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }
 
 /* La fine (mock 43): l'anello pieno con la spunta, il titolo con il nome, e le righe. */
@@ -8998,6 +9001,25 @@ input, select, textarea { color-scheme: inherit; }
 #disciplines .discipline-target > input:focus,
 #disciplines .discipline-target > input:focus-visible { outline: none; }
 #disciplines .discipline-target:has(> input:focus) { box-shadow: inset 0 0 0 1px var(--accent); }
+/* Un tempo in caselle (26/11, la tastiera numerica dell'iPhone non ha i due punti): minuti e secondi, o ore, minuti e
+   secondi, centrati nel riquadro come il numero degli altri, con i due punti fra loro come in «Nuovo piano». */
+.discipline-time-parts { display: flex; align-items: center; justify-content: flex-start; gap: 4px; }
+/* Le caselle hanno l'altezza e la faccia del campo degli anni accanto, piu' strette: due cifre ciascuna. */
+.discipline-target .discipline-time-parts input { width: 60px; min-width: 0; margin: 0; padding-left: 0; padding-right: 0; text-align: center; }
+#disciplines .discipline-time-parts { justify-content: center; }
+#disciplines .discipline-target .discipline-time-parts input {
+  width: 40px;
+  height: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 19px;
+  font-weight: 400;
+}
+#disciplines .discipline-target .discipline-time-parts input:focus,
+#disciplines .discipline-target .discipline-time-parts input:focus-visible { outline: none; }
+#disciplines .discipline-target:has(.discipline-time-parts input:focus) { box-shadow: inset 0 0 0 1px var(--accent); }
 #disciplines .discipline-target > input::-webkit-inner-spin-button,
 #disciplines .discipline-target > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* «I tuoi obiettivi» dopo un filo, in minuscolo, e a destra quelli scelti: la piega chiusa dice cosa c'e' dentro. */
@@ -19447,6 +19469,10 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .morning-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 17px; }
 .morning-what s { color: var(--mut); }
 .morning-what strong { font-weight: 400; }
+/* I carichi del test di forza (26/11): a sinistra c'e' il nome dell'esercizio e non un giorno, e in una colonna da 40 «Squat con
+   bilanciere» si accavallava al carico. Il nome su una riga sua, i carichi sotto; in Home il nome della scheda e quanti carichi. */
+.test-loads-change { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+.test-loads-change .morning-day { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .morning-badge { padding: 0 8px; border: 1px solid var(--accent-line); border-radius: 999px; font-size: 13px;
   color: var(--accent-text); }
 .morning-badge.is-skip { border-color: var(--warn); color: var(--warn); }

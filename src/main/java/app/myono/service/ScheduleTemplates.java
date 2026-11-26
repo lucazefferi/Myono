@@ -316,16 +316,18 @@ public class ScheduleTemplates {
     }
 
     /**
-     * Il chilometro secco dell'atleta, in secondi, o null se non si sa: quello detto per la corsa; altrimenti, per chi ha
+     * Il chilometro secco dell'atleta, in secondi, o null se non si sa: quello detto per la corsa, o ricavato dal suo passo
+     * sui 5 km ({@link AthleteDiscipline.Level#flatKilometre}, 26/11); altrimenti, per chi ha
      * detto il tempo di Hyrox ma non il passo di corsa, la corsa di gara meno lo scarto dei piani
      * ({@link PlanWriter#HYROX_RUN_OVER_FLAT}). Una regola sola per il piano ({@code PlanCalendar.specOf}), per i modelli e
      * per le schede del catalogo (lotto 4, 24/11): prima chi non aveva detto il passo aveva il ripiego di 5:00 ovunque, e
      * a chi corre l'Hyrox a 4:30 la soglia e le ripetute uscivano più lente del passo di gara.
      */
     public static Integer flatPaceOf(List<AthleteDiscipline> mine) {
+        // Il km secco detto, o ricavato dai 5 km con Riegel (26/11, Luca: «basandosi sul chilometro secco o i 5 km»).
         Integer running = mine.stream()
-                .filter(row -> row.sport() == SportType.RUNNING && row.level() != null && row.level().paceOneKm() != null)
-                .map(row -> row.level().paceOneKm()).filter(pace -> pace > 0).findFirst().orElse(null);
+                .filter(row -> row.sport() == SportType.RUNNING && row.level() != null && row.level().flatKilometre() != null)
+                .map(row -> row.level().flatKilometre()).filter(pace -> pace > 0).findFirst().orElse(null);
         if (running != null) {
             return running;
         }

@@ -176,8 +176,9 @@ class AFormSendsWhatItsHandlerReadsTest {
         assertThat(sentIn(plan))
                 .as("le domande del programma le legge «Nuovo piano»")
                 .as("i giorni in cui non puoi allenarti tornano nel modulo il 03/11 (dal 01/11 non c'erano, F2b)")
-                .contains("scopo", "goal", "daysPerWeek", "giorni", "paceMin", "paceSec", "baselineKm")
-                .isSubsetOf(readBy(PlanBookController.class, "save"));
+                .contains("scopo", "goal", "daysPerWeek", "giorni", "paceMin", "paceSec", "baselineKm", "paceFiveMin",
+                        "paceFiveSec")
+                .isSubsetOf(readWithTheMap(readBy(PlanBookController.class, "save"), "paceFiveMin", "paceFiveSec"));
     }
 
     /**
@@ -307,6 +308,16 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .filter(parameter -> !java.util.Map.class.isAssignableFrom(parameter.getType()))
                 .map(AFormSendsWhatItsHandlerReadsTest::nameOf)
                 .collect(Collectors.toSet());
+    }
+
+    /**
+     * I campi che un handler legge dalla mappa di tutti i parametri per nome (26/11, il passo sui 5 km di «Nuovo piano»,
+     * letto con {@code all.get("paceFiveMin")}): sono letti anche se non sono un parametro, e si scrivono qui per nome.
+     */
+    private static Set<String> readWithTheMap(Set<String> params, String... fromTheMap) {
+        Set<String> read = new java.util.HashSet<>(params);
+        read.addAll(Arrays.asList(fromTheMap));
+        return read;
     }
 
     private static String nameOf(Parameter parameter) {

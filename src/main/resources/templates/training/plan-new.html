@@ -426,6 +426,22 @@
                            th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
                 </div>
                 <p class="programme-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
+                <!--/* Il passo sui 5 km accanto al km secco (26/11, Luca): chi sa solo quello ha il piano lo stesso - il km secco viene
+                     da lui, con la regola dei test - e tutti e due vanno nel livello della corsa (PlanBookController.runPace). */-->
+                <label for="plan-pace-five-min" th:text="#{programme.setup.paceFive}">5 km pace</label>
+                <div class="programme-pace">
+                    <input type="text" id="plan-pace-five-min" name="paceFiveMin" inputmode="numeric" placeholder="5"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceFiveMin()}" th:attr="aria-label=#{programme.setup.paceFive.min}">
+                    <span class="programme-pace-sep" aria-hidden="true">:</span>
+                    <input type="text" id="plan-pace-five-sec" name="paceFiveSec" inputmode="numeric" placeholder="10"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceFiveSec()}" th:attr="aria-label=#{programme.setup.paceFive.sec}">
+                </div>
+                <p class="programme-help" th:text="#{programme.setup.paceFive.help}">The pace you hold over 5 km.</p>
+                <!--/* Il passo detto alla registrazione arriva scritto (26/11): la frase dice da dove viene e come cambiarlo. */-->
+                <p class="programme-help" th:if="${paceFromProfile == true}" th:text="#{programme.setup.pace.fromProfile}">It's the
+                    pace you told us: if it got better, write the new one.</p>
             </div>
             <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
                 <legend th:text="#{programme.setup.start}">You already have this week planned</legend>

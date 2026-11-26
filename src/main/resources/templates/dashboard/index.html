@@ -209,6 +209,8 @@
     <!--/* La proposta del passo dal risultato di un test (03/11, mock D): arriva dopo la pagina come il mattino, e come lui non
          mentre la home chiede un dolore (NoAdviceBeforeThePainIsToldTest). */-->
     <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/test-proposal :: slot}"></div></th:block>
+    <!--/* Cosa ha fatto il test di forza (26/11, proposte B e C): come la proposta del passo, non mentre la home chiede un dolore. */-->
+    <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/test-loads :: summarySlot}"></div></th:block>
     <section class="card proposals" id="proposte" th:if="${domsLine != null or painAdded != null}" aria-labelledby="proposte-titolo">
         <th:block th:if="${painAsk == null}"><div th:replace="~{fragments/morning-card :: slot}"></div></th:block>
         <p class="card-eyebrow proposals-head" id="proposte-titolo" th:text="#{home.proposals.eyebrow}">Myono suggests</p>

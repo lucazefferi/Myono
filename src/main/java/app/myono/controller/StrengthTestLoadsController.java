@@ -44,6 +44,36 @@ public class StrengthTestLoadsController {
         return "redirect:/sessions/" + sessionId;
     }
 
+    /** La carta della Home: cosa ha fatto il test di forza (26/11, proposta B), o la scatola vuota. */
+    @GetMapping("/proposte/forza")
+    public String summary(Model model) {
+        model.addAttribute("strengthSummary", loads.summary(currentUser.get().id(), athlete.now().today()).orElse(null));
+        return "fragments/test-loads :: summary";
+    }
+
+    /** La proposta sulla pagina della scheda (26/11, proposta C). */
+    @GetMapping("/plans/{planId}/carichi-test")
+    public String planCard(@PathVariable UUID planId, Model model) {
+        model.addAttribute("testLoads", loads.forPlan(currentUser.get().id(), planId, athlete.now().today()).orElse(null));
+        return "fragments/test-loads :: planCard";
+    }
+
+    @PostMapping("/plans/{planId}/carichi-test/applica")
+    public String applyToPlan(@PathVariable UUID planId, RedirectAttributes redirect) {
+        if (loads.applyToPlan(currentUser.get().id(), planId, athlete.now().today())) {
+            redirect.addFlashAttribute("successKey", "testLoads.done.applied");
+        }
+        return "redirect:/plans/" + planId;
+    }
+
+    @PostMapping("/plans/{planId}/carichi-test/lascia")
+    public String keepForPlan(@PathVariable UUID planId, RedirectAttributes redirect) {
+        if (loads.keepForPlan(currentUser.get().id(), planId, athlete.now().today())) {
+            redirect.addFlashAttribute("successKey", "testLoads.done.kept");
+        }
+        return "redirect:/plans/" + planId;
+    }
+
     @PostMapping("/sessions/{sessionId}/carichi-test/lascia")
     public String keep(@PathVariable UUID sessionId, RedirectAttributes redirect) {
         if (loads.keep(currentUser.get().id(), sessionId, athlete.now().today())) {

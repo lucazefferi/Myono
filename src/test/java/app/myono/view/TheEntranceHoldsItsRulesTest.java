@@ -124,8 +124,9 @@ class TheEntranceHoldsItsRulesTest {
     @DisplayName("gli anni d'allenamento: 80 passa, 81 torna con la frase")
     void eightyYearsIsTheCeiling() {
         OnboardingPages ok = new OnboardingPages();
+        // Il passo sul chilometro secco, obbligatorio per la corsa dal 26/11.
         ok.post("/welcome/sports", "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].yearsTraining", "80");
+                "disciplines[0].parts[oneKmM]", "5", "disciplines[0].parts[oneKmS]", "30", "disciplines[0].yearsTraining", "80");
         verify(ok.users).updateGoals(any(), any(), any());
         OnboardingPages over = new OnboardingPages();
         String page = OnboardingPages.render(over.post("/welcome/sports", "disciplines[0].sport", "RUNNING",

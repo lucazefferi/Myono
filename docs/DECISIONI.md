@@ -589,6 +589,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
 - 2026-11-24 (8) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
 - 2026-11-24 (7) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
+- 2026-11-26 (3) — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
+- 2026-11-26 (4) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -54041,3 +54043,75 @@ filtro in `mobile/tests/catalogo.test.mjs`; tutte viste fallire togliendo la reg
   `required` su pallini che i filtri nascondono fermerebbe l'invio senza una parola;
 - l'aggiunta legge i carichi dell'ultima volta esercizio per esercizio: al più trenta letture, il tetto della scheda;
 - quando nessun id arrivato è valido (una pagina aperta prima di un rilascio), la frase è quella della scheda piena.
+
+## 2026-11-26 (3) — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
+
+**Cosa era rotto.** Luca, 26/11, con la foto del telefono di un tester nella registrazione («Il tuo livello — Corsa»): *«non
+permette di inserire il passo sul chilometro secco perché non si possono mettere i 2 punti. Adegualo in onboarding come è nel mio
+screenshot nel piano di allenamento»*. Il passo era una casella sola, «5:30», con la tastiera numerica, e la tastiera numerica
+dell'iPhone non ha i due punti: il passo non si poteva scrivere. Lo stesso difetto avevano il passo sui 100 m del nuoto e i due
+tempi di Hyrox («1:25:00»), sulla stessa schermata.
+
+**Cosa fa adesso.**
+- **Ogni tempo della registrazione è in caselle**, come il passo di «Nuovo piano»: minuti e secondi per un passo (km secco, 5 km,
+  100 m), ore, minuti e secondi per un tempo di Hyrox, con i due punti scritti fra loro. Il frammento è uno,
+  `fragments/time-boxes :: boxes`; le caselle mandano `disciplines[i].parts[oneKmM]`…, e `DisciplineChoice.joined` le rimette
+  insieme («5» nei secondi è 5:05, le ore vuote si tolgono). Il tempo intero (`paceOneKm`…) si legge ancora, per una pagina aperta
+  prima del rilascio, e un tempo salvato riempie le sue caselle (`DisciplineChoice.part`). Una casella che non è un numero rende il
+  tempo illeggibile, cioè «non l'ha detto», come sempre su quella schermata.
+- **«Nuovo piano» sa già il passo** (Luca: *«se c'è già compilato il passo sul chilometro secco, di metterlo precompilato col suo
+  passo e aggiungere la voce se il tuo passo è migliorato inseriscilo qua»*): il modulo nuovo prende il passo sul km del livello della
+  corsa (o del trail), e sotto dice «È il passo che ci hai detto alla registrazione: se è migliorato, scrivi qui quello nuovo».
+
+**Il passo sui 5 km anche in «Nuovo piano»** (Luca, lo stesso giorno: *«Metti sia passo su km secco che passo sui 5km»*). Il
+modulo ha le due coppie di caselle, tutte e due già scritte dal profilo. **Il piano parte sempre dal chilometro secco**, la base di
+tutti i passi di `PlanWriter` e `ProgrammeWriter`; scritto solo il passo sui 5 km, il chilometro secco si ricava da lui con Riegel
+(`TestCalibration.flatKilometre`, la stessa regola dei test). **I due passi scritti lì vanno nel livello della corsa e del trail**
+(`UserService.rememberRunPaces`): sono il passo di oggi, e così il prossimo piano, i test e il coach li sanno. Si scrivono quando il
+modulo parte, anche se poi l'atleta dice «No» alla proposta del piano: un passo è un fatto dell'atleta, non del piano.
+
+**Nella registrazione il chilometro secco è obbligatorio, e le domande stanno una sotto l'altra** (Luca, lo stesso giorno: *«Da
+quanti anni? Sotto, passo sul chilometro secco, sotto, passo sui 5 km. Chilometro secco obbligatorio. Il passo nuovo inserito nel
+piano aggiorna il passo totale generale»*). Corretto lo stesso giorno (*«Almeno uno dei due deve essere obbligatoriamente inserito»*): per corsa e
+trail spuntati, senza il passo sul chilometro secco **e** senza quello sui 5 km la schermata non va avanti e la riga dice di
+scriverne uno (`OnboardingController.readTheNumbers`, `DisciplineChoice.saysARunPace`): lo rifiuta il server e non un `required`,
+perché la riga si nasconde quando la disciplina non è spuntata. **Il chilometro secco si ricava dai 5 km ovunque si legge**
+(*«calcolare tutti i valori dei test, delle soglie, delle ripetute di qualsiasi sport, basandosi sul chilometro secco o i 5 km»*):
+una regola sola, `AthleteDiscipline.Level.flatKilometre` con Riegel, per i piani (`PlanCalendar`), le schede a blocchi
+(`ScheduleTemplates`) e i test (`TestCalibration`). In «Nuovo piano» il passo non blocca: le caselle arrivano già scritte, e chi le
+svuota legge che senza passo il piano usa un passo medio e le sedute potrebbero non essere adatte (l'«avviso» che Luca dava come
+alternativa). Il resto del livello resta facoltativo, e
+la frase sopra lo dice. Il passo scritto in «Nuovo piano» aggiorna quello del profilo, come scritto sopra.
+
+**Non fatto, di proposito.** Il passo sui 5 km non diventa la base dei passi al posto del km secco: cambierebbe come `PlanWriter`
+calcola ogni seduta, ed è una regola di allenamento, quindi di Davide.
+
+**Prove**: `APaceIsTypedInBoxesTest` (la pagina resa, le caselle che arrivano dal telefono, Hyrox e nuoto, un tempo salvato nelle
+caselle) e `ThePlanKnowsThePaceAlreadyGivenTest`, viste rosse con il modulo di prima e senza il passo precompilato; le catture a 360
+in Bento e Galassia.
+
+## 2026-11-26 (4) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
+
+**Cosa era rotto.** Luca, 26/11: *«Voglio anche capire se i risultati dei test dei piani di Allenamento vengono realmente usati per
+rimodulare e adattare gli allenamenti o no? Perché io ho fatto finora solo un test di forza, ma non mi sembra che l'abbia usato per
+cambiare nulla»*. Il test di forza era usato (2026-11-03: solo i carichi, alla seduta dopo, con «Applica»), ma in tre modi
+invisibili: la proposta stava solo dentro alla seduta in corso; un esercizio della scheda **senza carico** si saltava, cioè il test
+non serviva proprio alle schede nuove; e quando non c'era niente da cambiare non compariva niente, e il test sembrava ignorato.
+
+**Cosa fa adesso** (Luca: *«A ok, B ok, C ok»*).
+- **A. Il carico che manca lo scrive il test**: un esercizio di squat, panca piana o stacco da terra senza carico nella prima serie
+  riceve il carico del test per le sue ripetute, con due in riserva (`StrengthTestLoads.rowsOf`); la riga dice «nuovo» al posto del
+  carico barrato. Dove il carico c'è, la regola di prima: si propone quando cambia di almeno un mezzo disco.
+- **B. La Home dice sempre cosa ha fatto il test**, per sette giorni (`StrengthTestLoads.summary`, `SUMMARY_DAYS`): le schede con i
+  carichi nuovi, ognuna con il collegamento alla sua pagina; o «Il test conferma i carichi delle tue schede»; o «Il test non ha
+  carichi da cambiare» quando nessuna scheda ha le tre alzate, con la frase che dice quali sono. Sparisce quando l'atleta ha risposto
+  per tutte le schede. Le risposte si leggono in una query (`TestLoadAnswerRepository.answeredPlans`), le schede a lotti.
+- **C. La proposta c'è anche sulla pagina della scheda** (`/plans/{id}/carichi-test`, `forPlan`, `applyToPlan`, `keepForPlan`),
+  con «Applica» e «Lascia com'è»: la seduta dopo ha già i carichi. Dentro alla seduta resta com'era, e una risposta data in un posto
+  vale per tutti e due.
+
+**Resta com'era, di proposito.** Il test non tocca esercizi, serie, ripetizioni né le altre alzate (2026-11-03). Il carico di
+partenza per un esercizio senza carico (A) è una regola di allenamento: Davide può rivederla.
+
+**Prove**: `TheStrengthTestSaysWhatItDidTest` (A dalla pagina della scheda su ogni serie; i tre esiti della Home; la carta che se ne
+va dopo sette giorni e dopo una risposta), vista rossa con la regola di prima.

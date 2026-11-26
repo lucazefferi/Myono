@@ -610,6 +610,11 @@ public class WorkoutExerciseLog {
         }
     }
 
+    /** Il carico del test di forza sulle serie che non ne avevano (26/11, proposta A): le altre restano. */
+    public void loadFromTest(BigDecimal kg) {
+        sets.forEach(set -> set.loadFromTest(kg));
+    }
+
     /** The athlete keeps the heavier load: the badge stays, the prompt goes. */
     public void confirmRaise() {
         if (coachRaiseStepKg != null) {
