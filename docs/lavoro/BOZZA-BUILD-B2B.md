@@ -179,3 +179,71 @@ prima eccezione, e va scritta come tale:
 Luca ha chiesto tre valutazioni indipendenti di questa bozza: un esperto legale di applicazioni per il fitness e la salute, un
 esperto di product design, un esperto di sicurezza informatica. I loro consigli si riportano qui sotto quando arrivano, come
 proposte da discutere, non come decisioni.
+
+### 10.2 Prodotto e UX (valutazione del 26/11)
+
+Proposte da discutere, non decisioni. In breve: la bozza è solida su consenso e sicurezza, debole su tre punti - il primo giorno del
+trainer (la dashboard è vuota finché nessuno accetta), la comunicazione fra trainer e atleta (manca), e il conflitto fra il piano
+del trainer e il coach AI (da decidere prima del codice: cambia il modello dei dati dei piani).
+
+- **Il primo giorno del trainer.** Un account aperto da un invito valido entra subito, senza l'attesa dell'admin (oggi ogni
+  registrazione è `PENDING`): è il blocco numero uno della prova. Il ruolo Trainer lo dà l'admin da «Utenti». Il trainer crea una
+  scheda nella libreria **prima** di invitare qualcuno: benvenuto → prima scheda → invito → «manda». Le indicazioni per una bozza in
+  un modulo solo per il computer, con «cosa mi ha detto l'atleta».
+- **Un canale fra trainer e atleta**: almeno il commento del trainer su una seduta o su un piano e la risposta dell'atleta,
+  separato dalla chat con il coach AI («Il tuo trainer» e «Myono»). Senza, il trainer resta su WhatsApp.
+- **Il consenso in tre blocchi, non undici interruttori**: «Per allenarti con Marco» (allenamenti, check-up, dolori, osservazioni:
+  la selezione consigliata, con una riga d'esempio ciascuna), «Se vuoi, anche» (peso, cibo, telefono, foto, analisi), «Mai,
+  nemmeno se vuoi» (chat e referti, con un lucchetto). La selezione consigliata si vede ma parte solo con «Condividi questi con
+  Marco», con accanto «Scelgo io»: per l'art. 9 una casella già spuntata non è un consenso (da confermare con il legale).
+- **Un dato chiuso si dice chiuso**: nella vista del trainer «L'atleta non condivide il peso», non un grafico vuoto.
+- **«Cosa vede il mio trainer»**: le categorie con il loro interruttore in cima, «Marco ha guardato il tuo profilo martedì» (un
+  registro degli accessi semplice), come si chiude il collegamento e cosa resta (le schede ricevute restano dell'atleta).
+- **La dashboard è una lista di cose da fare**, ordinata per «chi ha bisogno di me oggi»: nome, puntino della condizione,
+  aderenza a 7 giorni, ultimo allenamento, **quando finisce il piano**, e al più un avviso. Gli avvisi, in ordine: un dolore o un
+  infortunio nuovo; **il piano che finisce entro 7 giorni o la settimana dopo vuota** (manca nella bozza, ed è il lavoro del
+  trainer); sedute saltate di fila o giorni senza attività; un commento o una fatica alta su una seduta; un check-up in calo per più
+  giorni; un record, come motivo per un complimento. «Il carico che sale troppo in fretta» dopo: troppi falsi positivi. Ogni avviso
+  ha «Visto» o un'azione, così si arriva a zero. Una vista «Oggi» (chi si allena oggi, chi ha finito e cosa ha scritto).
+- **La bozza dice il perché** di ogni scelta di Myono («ho tolto gli affondi: dolore al ginocchio aperto») e i limiti del consenso
+  («peso non condiviso: carichi senza riferimento»). **Un editor a griglia per il computer** (esercizio, serie, ripetizioni,
+  carico, recupero, «duplica settimana», «copia seduta»). **«Manda a più atleti»** con una data d'inizio per ciascuno.
+- **Il conflitto con il coach AI, una regola sola senza impostazione per atleta**: il contenuto di una seduta del trainer il coach
+  AI non lo cambia; uno spostamento di giorno lo applica l'atleta («Applica» / «Lascia com'è») e il trainer lo vede negli avvisi; un
+  cambio di contenuto diventa una proposta mandata al trainer; **l'eccezione è la sicurezza**: con un dolore nuovo il coach può dire
+  subito all'atleta di fermarsi o alleggerire, e il trainer è avvisato. Le sedute dicono «dal tuo trainer» o «da Myono», e il prompt
+  del coach riceve «il piano è di Marco: non contraddirlo, rimanda a lui». Le versioni si salvano dal primo giorno (una migrazione
+  dopo costa), la pagina che le confronta dopo.
+- **L'interfaccia**: la dashboard ha regole sue per il computer (tabelle larghe, un pannello o un dialogo centrato con lo stesso
+  `<dialog>` e le stesse classi, scorciatoie nell'editor); i 360 punti restano per tutto quello che vede l'atleta. Uguali: i gettoni
+  dei colori, **gli stessi grafici dell'app**, i tre segni, le parole. Dal telefono il trainer usa l'elenco e la pagina dell'atleta;
+  l'editor è per il computer. **Solo Bento sulla dashboard della prova** (da chiedere a Luca: la regola dei due stili raddoppia il
+  lavoro su una superficie nuova). Thymeleaf e HTMX reggono.
+- **Il prezzo contro il mercato** (fonti di terze parti del 2026, da ricontrollare sui siti ufficiali):
+
+  | Prodotto | Prezzo |
+  |---|---|
+  | Hevy Coach | 25 $ fino a 10 clienti, 50 $ fino a 25, 90 $ fino a 50, 160 $ fino a 100 |
+  | TrueCoach | circa 30 $ fino a 5, 70 $ fino a 20, 165 $ fino a 50 |
+  | Trainerize | gratis per 1 cliente; da 23-25 $ per 5 a 225-250 $ per 200 |
+  | Everfit | gratis fino a 5; Pro da 19 $ per 5 |
+  | TrainingPeaks | 21,99 $ più 9 $ ad atleta Premium pagato dal coach |
+
+  29 € per 5 è in linea con TrueCoach; **59 € per 15 e 129 € per 40 sono cari** contro Hevy. Il prezzo regge solo vendendo quello
+  che gli altri non hanno: **un coach AI 24 ore su 24 per ogni atleta, incluso** («15 atleti con Myono Pro costerebbero 195 € al
+  mese»). Il modello consigliato è **il trainer che include Myono nel suo prezzo**; quando l'atleta lascia il trainer gli si offre il
+  Pro da solo, sul web. Scaglioni più larghi (5, 15, 30, 60). Niente piano gratuito permanente, una prova di 14-30 giorni senza carta,
+  e ai trainer della prova un prezzo da «trainer fondatore» bloccato, detto con la data in cui la prova finisce.
+- **La crescita**: il motore è trainer → atleti («Allenato da Marco» nell'app dell'atleta); poi «Invita il tuo trainer» dal profilo
+  dell'atleta e un referral fra trainer. **La prova**: 5-10 trainer con almeno 5 atleti maggiorenni ciascuno, 8-12 settimane,
+  incontri alla settimana 2 e 6, e alla fine la domanda sul prezzo. **Da misurare**: primo piano mandato entro 48 ore e 3 atleti
+  invitati entro 7 giorni; quanti accettano e quali categorie aprono; trainer attivi ogni settimana; piani per trainer, minuti per
+  un piano, bozze approvate senza modifiche; avvisi aperti e seguiti; aderenza e permanenza a 30 e 60 giorni contro gli atleti B2C;
+  la spesa AI. Un resoconto mensile che il trainer manda all'atleta.
+- **La prima versione**: l'invito con l'account attivo e il ruolo dato dall'admin; il consenso in tre blocchi e «Cosa vede il mio
+  trainer»; il cancello `TrainerAccess` con le prove; l'elenco per urgenza con 4-5 avvisi di Java; la pagina dell'atleta in sola
+  lettura; la bozza con il perché, l'editor a griglia, «manda»; la libreria con «manda a più atleti»; la regola unica del conflitto;
+  il commento del trainer e la risposta; la corsia in `AiBudgetGuard`; le versioni salvate; un'email per un piano nuovo finché non
+  ci sono le notifiche. **Dopo**: il riassunto del modello, le analisi, togliere le note una per una, il registro degli accessi, il
+  resoconto mensile, la pagina delle versioni, «Invita il tuo trainer», Stripe. **Più avanti**: lo Studio, l'avviso sul carico,
+  Galassia sulla dashboard, i 16-17enni (fuori dalla prova), gli orologi.
