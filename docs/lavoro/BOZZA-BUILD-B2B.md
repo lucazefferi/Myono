@@ -46,13 +46,13 @@ conteggio di quello che manca - quello che non è condiviso per il trainer non c
 | Peso e misure | chiusa | sì |
 | Alimentazione (pasti, obiettivi, piano alimentare) | chiusa | sì |
 | Dati del telefono (passi, sonno, battito, attive) | chiusa | sì |
-| Foto del corpo | chiusa | sì |
 | Osservazioni del coach (le note) | **chiusa** | sì, e le toglie anche una per una |
 | Analisi (i valori e i loro grafici) | **chiusa** | **sì, con un consenso suo** |
 | **Testo delle chat con il coach** | **chiusa** | **no, mai** |
 | **Referti** | **chiusa** | **no, mai**: se vuole, li manda lui al trainer per conto suo |
 
-Tutta la tabella è di Luca. L'invito può mostrare una selezione consigliata (§10.2), ma niente parte finché l'atleta non la
+Tutta la tabella è di Luca. **Le foto non ci sono**: Myono non tiene foto del corpo (quelle mandate al coach AI si leggono e si
+buttano, e la sola foto tenuta è quella del profilo), quindi al trainer non arriva nessuna foto (Luca, 26/11). L'invito può mostrare una selezione consigliata (§10.2), ma niente parte finché l'atleta non la
 conferma con un gesto suo.
 
 - **Il consenso è per categoria, si toglie in ogni momento, e resta scritto**: ogni sì e ogni no con la data, la versione del testo e
@@ -103,7 +103,8 @@ conferma con un gesto suo.
 - **Il canale fra trainer e atleta. Deciso da Luca (26/11): una sezione a parte nella chat.** Da una parte la chat con Myono,
   dall'altra la chat del trainer, che si sceglie dall'alto come oggi il bottone del buongiorno. Le due non si mescolano: il coach AI
   non legge la chat del trainer se non lo si decide (e allora come testo di un terzo, §10.3), e il trainer non vede mai la chat con
-  Myono.
+  Myono. **Nella chat del trainer solo testo, niente foto** (Luca, 26/11): una foto per il trainer l'atleta la manda fuori
+  dall'app, su WhatsApp. Così Myono non riceve e non tiene foto del corpo, nemmeno di passaggio.
 - **Ogni versione resta**: si vede cosa ha cambiato chi, e quando.
 
 ## 5. I costi dell'AI e i tetti
@@ -169,7 +170,8 @@ Da tenere presente, scritto perché la decisione si riveda sapendolo (Claude, 26
   dell'atleta: verso il Garante e verso l'atleta, la sicurezza e il consenso restano nostri, e un contratto non esclude il dolo o la
   colpa grave (art. 1229 c.c.);
 - senza una società, chi risponde è chi gestisce Myono, di persona;
-- le garanzie che costano poco restano proposte (§8 sotto): le foto del corpo mai al trainer sotto i 18 anni, niente obiettivi di peso.
+- la garanzia che costa poco resta una proposta: sotto i 18 anni niente obiettivi di peso. Le foto non sono un rischio: l'app non ne
+  tiene, e nella chat del trainer non si mandano (§4).
 
 - **Si può fare, ed è la soglia prudente in Europa**: l'art. 8 GDPR lascia a ogni Paese l'età del consenso ai servizi online fra 13 e
   16 anni; l'Italia l'ha fissata a 14 (art. 2-quinquies del Codice privacy). Sedici copre il Paese più severo.
