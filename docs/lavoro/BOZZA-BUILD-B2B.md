@@ -5,6 +5,45 @@
 > decisione, il perché va in `docs/DECISIONI.md`; quando diventa lavoro approvato, in `docs/lavoro/DA-FARE.md`.
 > Le regole degli store, i prezzi di mercato e le norme citate sono da verificare nella forma di oggi, con un legale.
 
+## Le regole decise da Luca (26/11)
+
+Tutte in un posto, per chi riparte da qui. Il perché e i dettagli sono nelle sezioni indicate.
+
+**Cosa vede il trainer** (§2)
+1. **Tutte le categorie sono chiuse per default**, note del coach comprese: l'atleta le apre lui, una per una, con un gesto suo.
+2. **Il trainer vede solo quello che l'atleta gli condivide, e non gli si dice mai che qualcosa non è condiviso**: niente «non
+   condivide il peso», niente grafici vuoti, niente conteggi di quello che manca.
+3. **Quello che è condiviso lo vede come l'atleta**: i valori graficati come in app, e lo storico di tutto.
+4. **Il testo delle chat con il coach AI non lo vede mai**; le osservazioni che il coach ne ricava solo se l'atleta le apre.
+5. **Le analisi solo con un consenso dell'atleta**: i valori e i loro grafici, mai il file.
+6. **I referti mai**: se vuole, l'atleta li manda al trainer per conto suo, fuori dall'app.
+7. **Nessuna foto al trainer**: Myono non tiene foto del corpo, e nella chat del trainer non si mandano.
+
+**I piani** (§4)
+
+8. **Vince il piano del trainer.** Il coach AI scrive lo scheletro; il trainer lo modifica in tutto, a sua discrezione, e lo
+   approva. Da lì il coach AI non lo cambia da sé: un suo cambio diventa una proposta al trainer. *(Aperto: il caso di un dolore
+   nuovo, §4.)*
+
+**La chat** (§4)
+
+9. **La chat del trainer è una sezione a parte della chat**, che si sceglie dall'alto come oggi il bottone del buongiorno: da una
+   parte Myono, dall'altra il trainer. **Solo testo, niente foto**: una foto per il trainer l'atleta la manda su WhatsApp.
+
+**I minori** (§8)
+
+10. **Dai 16 anni l'atleta si collega a un trainer, anche nella prova.** Il consenso lo dà l'atleta; **il genitore non si avvisa**.
+11. **Il trainer dichiara**, con una casella da spuntare, di rispettare le norme per chi lavora con i minori; una dichiarazione falsa
+    resta sua. Il contratto si sistema.
+12. **Sotto i 18 anni niente obiettivi di peso.**
+
+**Pagamenti, stili, legale** (§7, §8.1)
+
+13. **Il Pro dell'atleta che si abbona da solo per ora resta fuori.**
+14. **Bento e Galassia per tutte le pagine nuove**, dashboard compresa; un terzo stile più semplice, intuitivo e pulito da
+    ragionare.
+15. **L'avvocato più avanti**: le domande sono pronte nella §10.1.
+
 ## 0. Da dove nasce
 
 Luca, 26/11: *«sto prendendo dei personal trainer, testeranno l'app e dobbiamo fare in modo che il personal trainer abbia una
@@ -170,7 +209,7 @@ Da tenere presente, scritto perché la decisione si riveda sapendolo (Claude, 26
   dell'atleta: verso il Garante e verso l'atleta, la sicurezza e il consenso restano nostri, e un contratto non esclude il dolo o la
   colpa grave (art. 1229 c.c.);
 - senza una società, chi risponde è chi gestisce Myono, di persona;
-- la garanzia che costa poco resta una proposta: sotto i 18 anni niente obiettivi di peso. Le foto non sono un rischio: l'app non ne
+- **sotto i 18 anni niente obiettivi di peso: deciso da Luca il 26/11.** Le foto non sono un rischio: l'app non ne
   tiene, e nella chat del trainer non si mandano (§4).
 
 - **Si può fare, ed è la soglia prudente in Europa**: l'art. 8 GDPR lascia a ogni Paese l'età del consenso ai servizi online fra 13 e
