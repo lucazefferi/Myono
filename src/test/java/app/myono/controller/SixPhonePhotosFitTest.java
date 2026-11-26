@@ -44,7 +44,7 @@ class SixPhonePhotosFitTest {
             uploads.add(new MockMultipartFile("photos", "pagina" + page + ".jpg", "image/jpeg", phonePhoto));
         }
 
-        PhotoIntake.Taken taken = new PhotoIntake().from(uploads);
+        PhotoIntake.Taken taken = new PhotoIntake().from(uploads, app.myono.controller.PhotoIntake.PAPER);
 
         assertThat(taken.refused()).isFalse();
         assertThat(taken.images()).hasSize(6);
@@ -78,7 +78,7 @@ class SixPhonePhotosFitTest {
                 new MockMultipartFile("photos", "foto.heic", "image/heic", heic),
                 new MockMultipartFile("photos", "foto.webp", "image/webp", webp),
                 new MockMultipartFile("photos", "foto.jpg", "image/jpeg", notReallyAJpeg))) {
-            PhotoIntake.Taken taken = new PhotoIntake().from(List.of(upload));
+            PhotoIntake.Taken taken = new PhotoIntake().from(List.of(upload), app.myono.controller.PhotoIntake.PAPER);
 
             assertThat(taken.refused()).as(upload.getOriginalFilename()).isTrue();
             assertThat(taken.errorKey()).isEqualTo("photo.error.notAnImage");

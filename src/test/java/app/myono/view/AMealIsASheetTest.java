@@ -75,7 +75,7 @@ class AMealIsASheetTest {
     @DisplayName("una foto respinta lo dice, e il foglio la toglie: rimandarla la farebbe pagare di nuovo")
     void aRefusedPhotoIsDropped() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
-        when(food.photos.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), "photo.error.notAnImage"));
+        when(food.photos.from(any(), any())).thenReturn(new PhotoIntake.Taken(List.of(), "photo.error.notAnImage"));
         MockMultipartFile photo = new MockMultipartFile("photo", "IMG_2307.heic", "image/heic", new byte[] {1, 2});
 
         MvcResult htmx = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").file(photo)

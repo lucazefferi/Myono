@@ -159,7 +159,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
         CurrentUserProvider signedIn = mock(CurrentUserProvider.class);
         when(signedIn.get()).thenReturn(new CurrentUser(athlete, "atleta@example.com", "Atleta", Role.USER));
         PhotoIntake photos = mock(PhotoIntake.class);
-        when(photos.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
+        when(photos.from(any(), any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         NutritionController controller = new NutritionController(nutrition, users,
                 new NutritionCardModel(nutrition, users, energy, current, mock(app.myono.service.DashboardCommentService.class),
                         mock(app.myono.service.DietPlanStore.class), mock(app.myono.service.NutritionTrendService.class)),

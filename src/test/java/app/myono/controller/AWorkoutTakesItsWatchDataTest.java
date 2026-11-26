@@ -286,7 +286,7 @@ class AWorkoutTakesItsWatchDataTest {
         UUID id = UUID.randomUUID();
         Chat chat = chat();
         when(chat.activities().sportOf(id, ATHLETE)).thenReturn("TRAIL");
-        when(chat.intake().from(any())).thenReturn(new PhotoIntake.Taken(
+        when(chat.intake().from(any(), any())).thenReturn(new PhotoIntake.Taken(
                 List.of(new UploadedImage("image/jpeg", new byte[] {1, 2, 3})), null));
         when(chat.chat().ask(any(), any(), any(), any(), any(), anyBoolean(), any()))
                 .thenReturn(ChatReply.answered(UUID.randomUUID()));
@@ -315,7 +315,7 @@ class AWorkoutTakesItsWatchDataTest {
         UUID id = UUID.randomUUID();
         Chat chat = chat();
         when(chat.activities().sportOf(id, ATHLETE)).thenReturn("TRAIL");
-        when(chat.intake().from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
+        when(chat.intake().from(any(), any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         var redirect = new RedirectAttributesModelMap();
 
         String view = chat.controller().screenshotOnto(id, List.of(), null, null, null, redirect, new MockHttpServletRequest(),

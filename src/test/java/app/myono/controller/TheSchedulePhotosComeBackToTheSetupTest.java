@@ -54,7 +54,7 @@ class TheSchedulePhotosComeBackToTheSetupTest {
     @DisplayName("una foto letta dall'ingresso apre l'editor di sempre, che porta il ritorno fino a «Crea scheda»")
     void theEditorCarriesTheWayBack() {
         GymPages.Server server = new GymPages.Server();
-        when(server.intake.from(PHOTOS)).thenReturn(new PhotoIntake.Taken(
+        when(server.intake.from(org.mockito.ArgumentMatchers.eq(PHOTOS), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(
                 List.of(new app.myono.dto.UploadedImage("image/jpeg", new byte[] {1})), null));
         List<ScannedSchedule.ScannedExercise> read = List.of(new ScannedSchedule.ScannedExercise("Squat", List.of(), null));
         when(server.vision.read(eq(GymPages.ATHLETE), any())).thenReturn(ScannedSchedule.read(read));

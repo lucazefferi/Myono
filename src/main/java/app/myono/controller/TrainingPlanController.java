@@ -1098,11 +1098,17 @@ public class TrainingPlanController {
         }
         String refused = "redirect:/plans/new?sport=" + sport.id() + "&strada=foto#foto";
         UUID userId = currentUser.get().id();
+        // Più foto di quelle che una lettura prende: fermata prima del tetto e senza aprirne una (25/11).
+        String tooMany = PhotoIntake.overTheMost(photos, PhotoIntake.SCHEDULE);
+        if (tooMany != null) {
+            redirect.addFlashAttribute("scanError", tooMany);
+            return refused;
+        }
         if (photoLimit.blocks(userId, photos)) {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");
             return refused;
         }
-        PhotoIntake.Taken taken = intake.from(photos);
+        PhotoIntake.Taken taken = intake.from(photos, PhotoIntake.SCHEDULE);
         app.myono.dto.ScannedBlocks scanned = taken.refused() ? app.myono.dto.ScannedBlocks.unavailable(taken.errorKey())
                 : taken.images().isEmpty() ? app.myono.dto.ScannedBlocks.unavailable("plan.scan.error.noPhoto")
                 : vision.readBlocks(userId, sport, taken.images());
@@ -1124,6 +1130,12 @@ public class TrainingPlanController {
     private String imported(List<MultipartFile> photos, Integer welcome, RedirectAttributes redirect) {
         String refusedTo = welcome == null ? PHOTO_REFUSED : "redirect:/welcome/plan?giorni=" + welcome + "#giorni-scheda";
         UUID userId = currentUser.get().id();
+        // Più foto di quelle che una lettura prende: fermata prima del tetto e senza aprirne una (25/11).
+        String tooMany = PhotoIntake.overTheMost(photos, PhotoIntake.SCHEDULE);
+        if (tooMany != null) {
+            redirect.addFlashAttribute("scanError", tooMany);
+            return refusedTo;
+        }
         if (photoLimit.blocks(userId, photos)) {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");
             return refusedTo;
@@ -1174,7 +1186,7 @@ public class TrainingPlanController {
      * The uploads, checked before they are read: see {@link PhotoIntake}.
      */
     private ScannedSchedule read(UUID userId, List<MultipartFile> photos) {
-        PhotoIntake.Taken taken = intake.from(photos);
+        PhotoIntake.Taken taken = intake.from(photos, PhotoIntake.SCHEDULE);
         if (taken.refused()) {
             return ScannedSchedule.unavailable(taken.errorKey());
         }

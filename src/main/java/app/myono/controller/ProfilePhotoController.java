@@ -108,7 +108,7 @@ public class ProfilePhotoController {
         }
 
         // Dimensione e tipo giudicati prima di copiare: vedi PhotoIntake.
-        PhotoIntake.Taken taken = intake.from(java.util.List.of(photo));
+        PhotoIntake.Taken taken = intake.from(java.util.List.of(photo), PhotoIntake.PROFILE);
         if (taken.refused()) {
             redirect.addFlashAttribute("photoError", taken.errorKey());
             return BACK_TO_THE_SHEET;

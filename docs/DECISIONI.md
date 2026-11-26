@@ -1131,6 +1131,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+- 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -51456,6 +51457,38 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
+
+**Cosa c'era.** Luca, 25/11, con una cattura della pagina dei referti: sotto «fino a 6» la pagina diceva **«36 foto scelte»**.
+Nessun selettore di file aveva un massimo: un `<input type="file" multiple>` non ne ha uno suo, e la pagina non ne metteva.
+Il numero lo contava solo il servizio che legge (`MedicalPaperReader.MAX_PAGES` e i suoi fratelli), cioè dopo che
+`PhotoIntake` aveva copiato e decodificato ogni foto: 36 decodifiche, fino a 60 MB di memoria e 2 secondi di CPU l'una, per
+arrivare a «al massimo sei». E prima ancora il tetto delle foto all'ora prendeva un posto. Gli import dei `.FIT` contavano i
+file dopo il tetto degli invii. Luca: *«ogni selettore di file deve avere un controllo sia front-end che backend e rifiutare
+subito la richiesta se il numero di file è maggiore del max senza nemmeno leggerli, per non consumare memoria»*.
+
+**Cosa fa adesso.**
+- **Un numero per superficie, in un posto solo**: `PhotoIntake.Most` (chat 5, grafici di un allenamento 10, pasto 4, scheda
+  alimentare 6, analisi e referti 6, schede e sedute a blocchi 10), ognuno dalla costante del servizio che legge e con la sua
+  frase di prima; gli import con `ImportController.MAX_FILES_PER_REQUEST` (20).
+- **Il server lo chiede in cima a ogni handler** (`PhotoIntake.overTheMost`): prima del tetto delle foto all'ora, del tetto
+  dei messaggi della chat, del consenso, della lettura. Le parti vuote di un campo senza scelta non contano. Un invio
+  rifiutato non consuma niente e non apre un file. `PhotoIntake.from` vuole il numero, quindi una strada nuova non compila
+  senza, e lo ricontrolla prima di guardare le misure.
+- **La pagina lo porta sul selettore** (`data-files-most`, dalla stessa costante, e la frase `photo.most.chosen` /
+  `import.most.chosen`): oltre il numero app.js svuota la scelta in cattura, prima degli ascolti che guardano i file, e dice «Al più 6 foto
+  per volta: ne hai scelte 36» nel posto dei rifiuti del modulo. Niente parte.
+- La regola è scritta in `src/main/java/CLAUDE.md` e `src/main/resources/CLAUDE.md`; `EveryFileChooserHasItsMostTest` rifiuta
+  un selettore di più file senza il suo massimo o con un numero scritto a mano, `PhotoIntakeTest` e
+  `OneUploadForReportsAndLabsTest` provano che oltre il numero nessuna parte si apre e nessun tetto si tocca.
+
+**Lasciato com'era, di proposito.**
+- Il servizio che legge tiene il suo controllo: è lo stesso numero, e copre chi lo chiama senza passare da un controller.
+- Il multipart lo riceve comunque Tomcat prima dell'handler (al più 48 MB a richiesta): rifiutare prima di ricevere vorrebbe
+  un filtro che conta le parti, e il selettore già evita il viaggio a chi usa la pagina.
+- Il tetto delle 20 foto all'ora conta un invio, non una foto, tranne la raccolta dei grafici: visto nella stessa discussione,
+  è una scelta da fare a parte (resta aperta).
 
 ## 2026-11-25 (11) — «Quanto dura» mostra solo il campo della scelta
 

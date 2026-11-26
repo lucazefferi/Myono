@@ -201,7 +201,7 @@
                     <p class="onboarding-gym-day-name" th:text="#{onboarding.gym.day(${k})}">Day 2</p>
                     <label class="magic-fill-drop" th:for="${'gym-day-photo-' + k}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
                         <input type="file" th:id="${'gym-day-photo-' + k}" name="photo" accept="image/*" multiple required
-                               th:disabled="${photosOff != null}">
+                               th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).SCHEDULE.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                         <span th:text="#{onboarding.gym.dayPhotos}">The photos of this day's schedule</span>
                     </label>
                     <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>

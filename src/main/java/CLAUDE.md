@@ -197,6 +197,16 @@ solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo
   perdeva la foto sulla pagina d'accesso. Si chiede con `GracefulRememberMeServices.rememberedUsername`, che legge e basta:
   un secondo `autoLogin` sulla stessa richiesta ruota il token due volte, e la seconda rotazione è un furto (via i token
   dell'atleta su ogni dispositivo).
+- **Un invio di file ha un numero massimo, e oltre quello si rifiuta prima di aprirne uno** (Luca, 25/11, con 36 foto scelte
+  sotto «fino a 6»: *«ogni selettore di file deve avere un controllo sia front-end che backend e rifiutare subito la richiesta
+  se il numero di file è maggiore del max senza nemmeno leggerli, per non consumare memoria»*). Il numero è una costante sola
+  per superficie (`PhotoIntake.Most`: chat, grafici, pasto, scheda alimentare, analisi e referti, schede; gli import con
+  `ImportController.MAX_FILES_PER_REQUEST`), e l'handler lo chiede **in cima, prima di ogni tetto, consenso o lettura**
+  (`PhotoIntake.overTheMost`): un invio rifiutato non consuma il tetto dell'ora e non apre un file. `PhotoIntake.from` vuole il
+  numero (il compilatore lo chiede) e lo ricontrolla prima di guardare le misure; il servizio che legge tiene il suo per chi
+  non passa da lì. Fino al 25/11 lo contavano solo i servizi, dopo che ogni foto era stata copiata e decodificata. Un endpoint
+  nuovo che riceve file fa lo stesso, e il suo selettore porta il numero (`src/main/resources/CLAUDE.md`;
+  `PhotoIntakeTest`, `OneUploadForReportsAndLabsTest`, `EveryFileChooserHasItsMostTest`).
 - **Il BCrypt è uno alla volta, e mai dentro una transazione** (14/11, `BoundedPasswordEncoder`): un posto, due secondi
   di attesa, poi `ServerBusyException` (503, `Retry-After: 5`, «Troppe richieste in questo momento»); e una rete ha al
   più un calcolo in fila. Un servizio nuovo che controlla o calcola una password lo fa fuori da `@Transactional` - due

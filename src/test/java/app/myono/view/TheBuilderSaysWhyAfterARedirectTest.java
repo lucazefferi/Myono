@@ -95,7 +95,7 @@ class TheBuilderSaysWhyAfterARedirectTest {
     @Test
     @DisplayName("una foto che non si legge, senza script: la sua carta dice perché")
     void anUnreadPhotoSaysWhyAfterTheRedirect() {
-        when(intake.from(List.of())).thenReturn(new PhotoIntake.Taken(List.of(), null));
+        when(intake.from(org.mockito.ArgumentMatchers.eq(List.of()), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
         String view = controller.importPlan(List.of(), null, null, redirect, new org.springframework.mock.web.MockHttpServletRequest(),

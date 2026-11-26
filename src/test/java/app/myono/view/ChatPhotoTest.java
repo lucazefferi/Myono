@@ -52,7 +52,7 @@ class ChatPhotoTest {
     @DisplayName("una foto rifiutata risponde con il filo, non con la pagina intera")
     void arefusedPhotoAnswersWithTheThread() {
         CoachPages.Chat chat = new CoachPages.Chat();
-        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any()))
+        org.mockito.Mockito.when(chat.intake.from(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(new app.myono.controller.PhotoIntake.Taken(java.util.List.of(), "photo.error.notAnImage"));
         org.mockito.Mockito.when(chat.photoLimit.blocks(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any())).thenReturn(false);

@@ -73,7 +73,7 @@ class AVoiceTurnIsOneChatQuestionTest {
         messages.setDefaultEncoding("UTF-8");
         messages.setFallbackToSystemLocale(false);
         LocaleContextHolder.setLocale(Locale.ITALIAN);
-        when(intake.from(any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
+        when(intake.from(any(), any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
         when(history.mostRecentConversationId(athlete)).thenReturn(Optional.of(thread));
         when(chat.ask(eq(athlete), eq(thread), any(), any(), any(), anyBoolean(), any(), eq(true)))
                 .thenReturn(ChatReply.answered(thread));

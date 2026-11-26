@@ -106,6 +106,11 @@ public class PaperUpload {
      */
     public String handOver(From from, UUID userId, List<MultipartFile> photos, boolean ticked,
             RedirectAttributes redirect, HttpSession session) {
+        // Più pagine di quelle che una lettura prende: fermata prima del consenso e del tetto, senza aprirne una (25/11).
+        String tooMany = PhotoIntake.overTheMost(photos, PhotoIntake.PAPER);
+        if (tooMany != null) {
+            return refused(from, tooMany, redirect);
+        }
         Instant now = Instant.now();
         boolean consented = from == From.LABS ? labs.consentToRead(userId, ticked, now)
                 : reports.consentToRead(userId, ticked, now);
@@ -115,7 +120,7 @@ public class PaperUpload {
         if (photoLimit.blocks(userId, photos)) {
             return refused(from, "photo.error.tooMany", redirect);
         }
-        PhotoIntake.Taken taken = intake.from(photos);
+        PhotoIntake.Taken taken = intake.from(photos, PhotoIntake.PAPER);
         if (taken.refused()) {
             return refused(from, taken.errorKey(), redirect);
         }
