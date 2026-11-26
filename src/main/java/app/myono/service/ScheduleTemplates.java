@@ -161,8 +161,9 @@ public class ScheduleTemplates {
 
     private int paceOf(UUID userId, SportType sport, int fallback) {
         return disciplines.findFor(userId).stream()
-                .filter(row -> row.sport() == sport && row.level() != null && row.level().paceOneKm() != null)
-                .map(row -> row.level().paceOneKm())
+                .filter(row -> row.sport() == sport && row.level() != null && row.level().flatKilometre() != null)
+                // Il km secco detto, o ricavato dai 5 km (26/11).
+                .map(row -> row.level().flatKilometre())
                 .filter(pace -> pace > 0)
                 .findFirst().orElse(fallback);
     }

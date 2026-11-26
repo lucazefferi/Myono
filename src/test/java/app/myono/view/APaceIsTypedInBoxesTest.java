@@ -57,14 +57,23 @@ class APaceIsTypedInBoxesTest {
     }
 
     @Test
-    @DisplayName("corsa senza passo sul chilometro secco: non si salva, e la riga dice di scriverlo; il nuoto non lo chiede")
-    void theFlatKilometreIsRequired() {
+    @DisplayName("corsa senza nessun passo: non si salva, e la riga dice di scriverne uno; con i soli 5 km va; il nuoto non lo chiede")
+    void aRunPaceIsRequired() {
         OnboardingPages pages = new OnboardingPages();
         org.springframework.test.web.servlet.MvcResult result = pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING",
-                "disciplines[0].selected", "true", "disciplines[0].parts[fiveKmM]", "5", "disciplines[0].parts[fiveKmS]", "10");
+                "disciplines[0].selected", "true", "disciplines[0].yearsTraining", "3");
 
         verify(pages.users, org.mockito.Mockito.never()).updateGoals(any(), any(), any());
-        assertThat(OnboardingPages.render(result)).contains("Scrivi il passo sul chilometro secco, minuti e secondi");
+        assertThat(OnboardingPages.render(result)).contains("Scrivi il passo sul chilometro secco o quello sui 5 km");
+
+        OnboardingPages five = new OnboardingPages();
+        five.post("/welcome/sports", "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
+                "disciplines[0].parts[fiveKmM]", "5", "disciplines[0].parts[fiveKmS]", "10");
+        ArgumentCaptor<GoalsForm> form = ArgumentCaptor.forClass(GoalsForm.class);
+        verify(five.users).updateGoals(eq(OnboardingPages.ATHLETE), form.capture(), any());
+        AthleteDiscipline.Level level = form.getValue().selectedDisciplines().get(0).level();
+        assertThat(level.paceOneKm()).isNull();
+        assertThat(level.flatKilometre()).as("il km secco ricavato dai 5 km, per piani, schede e test").isBetween(275, 285);
 
         OnboardingPages swim = new OnboardingPages();
         swim.post("/welcome/sports", "disciplines[5].sport", "SWIMMING", "disciplines[5].selected", "true");

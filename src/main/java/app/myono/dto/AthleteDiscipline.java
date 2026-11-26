@@ -131,6 +131,24 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
         public String fiveKmAsWritten() {
             return asWritten(paceFiveKm);
         }
+
+        /** L'esponente di Riegel: il tempo cresce con la distanza alla 1,06 (Riegel 1981). */
+        public static final double RIEGEL = 1.06;
+
+        /**
+         * Il chilometro secco da cui escono i passi di piani, schede e test: quello detto, o ricavato dal passo sui 5 km con
+         * Riegel (26/11, Luca: «calcolare tutti i valori dei test, delle soglie, delle ripetute [...] basandosi sul chilometro
+         * secco o i 5 km, ricavando il chilometro secco»). Null quando l'atleta non ha detto nessuno dei due.
+         */
+        public Integer flatKilometre() {
+            return paceOneKm != null ? paceOneKm : paceFiveKm == null ? null : flatKilometreOf(paceFiveKm * 5, 5000);
+        }
+
+        /** Il chilometro secco che vale una prova di {@code seconds} su {@code metres}, con Riegel: il passo per (1000 / metri)^0,06. */
+        public static int flatKilometreOf(int seconds, double metres) {
+            double pace = seconds / (metres / 1000.0);
+            return (int) Math.round(pace * Math.pow(1000.0 / metres, RIEGEL - 1));
+        }
     }
 
     /** Senza niente di dichiarato, che e' ogni chiamante che del livello non sa nulla. */

@@ -53518,9 +53518,15 @@ modulo parte, anche se poi l'atleta dice «No» alla proposta del piano: un pass
 
 **Nella registrazione il chilometro secco è obbligatorio, e le domande stanno una sotto l'altra** (Luca, lo stesso giorno: *«Da
 quanti anni? Sotto, passo sul chilometro secco, sotto, passo sui 5 km. Chilometro secco obbligatorio. Il passo nuovo inserito nel
-piano aggiorna il passo totale generale»*). Per corsa e trail spuntati, senza il passo sul chilometro secco la schermata non va
-avanti e la riga dice di scriverlo (`OnboardingController.readTheNumbers`, `DisciplineChoice.saysTheFlatKilometre`): lo rifiuta il
-server e non un `required`, perché la riga si nasconde quando la disciplina non è spuntata. Il resto del livello resta facoltativo, e
+piano aggiorna il passo totale generale»*). Corretto lo stesso giorno (*«Almeno uno dei due deve essere obbligatoriamente inserito»*): per corsa e
+trail spuntati, senza il passo sul chilometro secco **e** senza quello sui 5 km la schermata non va avanti e la riga dice di
+scriverne uno (`OnboardingController.readTheNumbers`, `DisciplineChoice.saysARunPace`): lo rifiuta il server e non un `required`,
+perché la riga si nasconde quando la disciplina non è spuntata. **Il chilometro secco si ricava dai 5 km ovunque si legge**
+(*«calcolare tutti i valori dei test, delle soglie, delle ripetute di qualsiasi sport, basandosi sul chilometro secco o i 5 km»*):
+una regola sola, `AthleteDiscipline.Level.flatKilometre` con Riegel, per i piani (`PlanCalendar`), le schede a blocchi
+(`ScheduleTemplates`) e i test (`TestCalibration`). In «Nuovo piano» il passo non blocca: le caselle arrivano già scritte, e chi le
+svuota legge che senza passo il piano usa un passo medio e le sedute potrebbero non essere adatte (l'«avviso» che Luca dava come
+alternativa). Il resto del livello resta facoltativo, e
 la frase sopra lo dice. Il passo scritto in «Nuovo piano» aggiorna quello del profilo, come scritto sopra.
 
 **Non fatto, di proposito.** Il passo sui 5 km non diventa la base dei passi al posto del km secco: cambierebbe come `PlanWriter`

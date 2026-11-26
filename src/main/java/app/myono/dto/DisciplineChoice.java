@@ -288,11 +288,14 @@ public class DisciplineChoice {
     }
 
     /**
-     * Se la riga dice il passo sul chilometro secco, quando lo chiede (26/11, Luca: «Chilometro secco obbligatorio»): corsa e
-     * trail lo devono dire, perché tutti i passi dei piani escono da lui; gli altri sport non lo chiedono e lo dicono sempre.
+     * Se la riga dice un passo della corsa, quando lo chiede (26/11, Luca: «Almeno uno dei due deve essere obbligatoriamente
+     * inserito»): corsa e trail dicono il chilometro secco o il passo sui 5 km, da cui il km secco si ricava
+     * ({@link AthleteDiscipline.Level#flatKilometre}), perché tutti i passi dei piani escono da lui; gli altri sport non lo
+     * chiedono.
      */
-    public boolean saysTheFlatKilometre() {
-        return !runs(SportType.normalize(sport)) || paceInSeconds(time("oneKm")) != null;
+    public boolean saysARunPace() {
+        return !runs(SportType.normalize(sport)) || paceInSeconds(time("oneKm")) != null
+                || paceInSeconds(time("fiveKm")) != null;
     }
 
     public java.util.Map<String, String> getParts() {

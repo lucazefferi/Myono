@@ -45,8 +45,8 @@ public class TestCalibration {
     static final int ASK_DAYS = 14;
     /** Entro quanti giorni prima un secondo test peggiore conferma il primo. */
     static final int RETEST_DAYS = 10;
-    /** L'esponente di Riegel: il tempo cresce con la distanza alla 1,06 (Riegel 1981). */
-    static final double RIEGEL = 1.06;
+    /** L'esponente di Riegel, uno solo per i test e per il livello ({@link AthleteDiscipline.Level#RIEGEL}). */
+    static final double RIEGEL = AthleteDiscipline.Level.RIEGEL;
     /** Il passo di chi non l'ha dichiarato, come i piani e i modelli. */
     static final int RUN_IF_UNSAID = ScheduleTemplates.PACE_IF_UNSAID;
     static final int SWIM_IF_UNSAID = ScheduleTemplates.SWIM_PACE_IF_UNSAID;
@@ -110,8 +110,7 @@ public class TestCalibration {
 
     /** Il chilometro secco che un test su {@code metres} vale, con Riegel: il passo del test per (1000 / metri)^0,06. */
     public static int flatKilometre(int seconds, double metres) {
-        double pace = seconds / (metres / 1000.0);
-        return (int) Math.round(pace * Math.pow(1000.0 / metres, RIEGEL - 1));
+        return AthleteDiscipline.Level.flatKilometreOf(seconds, metres);
     }
 
     /** La velocità critica del nuoto, in secondi sui 100 m: (T400 − T200) / 2 (Wakayoshi 1992). */
@@ -198,7 +197,7 @@ public class TestCalibration {
                 .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity(), (a, b) -> a));
         AthleteDiscipline row = mine.get(swim ? SportType.SWIMMING : SportType.RUNNING);
         Integer pace = row == null || row.level() == null ? null
-                : swim ? row.level().paceHundredM() : row.level().paceOneKm();
+                : swim ? row.level().paceHundredM() : row.level().flatKilometre();
         return pace != null && pace > 0 ? pace : swim ? SWIM_IF_UNSAID : RUN_IF_UNSAID;
     }
 

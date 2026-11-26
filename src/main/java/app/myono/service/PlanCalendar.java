@@ -1145,7 +1145,7 @@ public class PlanCalendar {
                     : BigDecimal.valueOf(discipline == SportType.HIKING ? 15 : 20);
         }
         Integer pace = plan.getBaselinePaceSecPerKm() != null ? Integer.valueOf(plan.getBaselinePaceSecPerKm())
-                : running != null && running.level() != null ? running.level().paceOneKm() : null;
+                : running != null && running.level() != null ? running.level().flatKilometre() : null;
         boolean novice = row != null && row.level() != null && Integer.valueOf(0).equals(row.level().yearsTraining());
         PlanPurpose purpose = leading(plan.getPurposes());
         int sessions = Math.max(2, Math.min(7, perWeek));
