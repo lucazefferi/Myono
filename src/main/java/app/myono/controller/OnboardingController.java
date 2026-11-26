@@ -566,6 +566,14 @@ public class OnboardingController {
                 errors.put(sport + "." + field, key);
             }
         });
+        // Il passo sul chilometro secco è obbligatorio per corsa e trail (26/11, Luca): tutti i passi dei piani escono da lui.
+        // Solo sulle righe spuntate, come i numeri sopra; vuoto o illeggibile, la riga lo dice sotto al titolo.
+        for (int i = 0; rows != null && i < rows.size(); i++) {
+            app.myono.dto.DisciplineChoice row = rows.get(i);
+            if (row != null && ticked.contains(String.valueOf(i)) && !row.saysTheFlatKilometre()) {
+                errors.put(row.getSport() + ".paceOneKm", "onboarding.sports.error.paceOneKm");
+            }
+        }
         if (!errors.isEmpty()) {
             return errors.values().iterator().next();
         }

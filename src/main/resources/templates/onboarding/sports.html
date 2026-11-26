@@ -97,7 +97,7 @@
                                th:name="|disciplines[${i.index}].weeklyKm|"
                                th:value="${goalsTyped.containsKey(row.sport + '.weeklyKm')}
                                          ? ${goalsTyped.get(row.sport + '.weeklyKm')} : ${row.weeklyKm}">
-                        <th:block th:each="field : ${ {'weeklySessions', 'weeklyKm', 'yearsTraining'} }">
+                        <th:block th:each="field : ${ {'weeklySessions', 'weeklyKm', 'yearsTraining', 'paceOneKm'} }">
                             <th:block th:if="${goalsErrors.get(row.sport + '.' + field) != null}"
                                       th:with="sentence=#{${goalsErrors.get(row.sport + '.' + field)}},
                                                sport=#{'sport.' + ${row.messageSuffix}}">
@@ -113,8 +113,11 @@
                           settimana per camminata e trekking, trail running come per corsa»). Quale campo a quale disciplina lo
                           dice DisciplineChoice (isPaceAsked e compagni), e il server tiene solo quello (DisciplineChoice.level).
 
-                          TUTTO FACOLTATIVO, e non per prudenza: un massimale o un tempo il giorno dell'iscrizione non lo sa
-                          nessuno a memoria, e un campo obbligatorio che non si sa compilare e' una procedura che si chiude.
+                          TUTTO FACOLTATIVO tranne il passo sul chilometro secco di corsa e trail (26/11, Luca: «Chilometro secco
+                          obbligatorio»: tutti i passi dei piani escono da lui), e non per prudenza: un massimale o un tempo il giorno
+                          dell'iscrizione non lo sa nessuno a memoria, e un campo obbligatorio che non si sa compilare e' una procedura
+                          che si chiude. Il km secco lo rifiuta il server (OnboardingController.readTheNumbers), mai un required:
+                          la riga si nasconde quando la disciplina non e' spuntata.
 
                           CAMPI DI TESTO, SENZA VINCOLI DEL BROWSER: la carta la nasconde il foglio di stile quando la tessera
                           non e' spuntata, e un controllo nascosto che il browser vuole segnalare non lo puo' nemmeno mettere a

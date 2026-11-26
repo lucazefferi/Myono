@@ -53516,6 +53516,13 @@ tutti i passi di `PlanWriter` e `ProgrammeWriter`; scritto solo il passo sui 5 k
 (`UserService.rememberRunPaces`): sono il passo di oggi, e così il prossimo piano, i test e il coach li sanno. Si scrivono quando il
 modulo parte, anche se poi l'atleta dice «No» alla proposta del piano: un passo è un fatto dell'atleta, non del piano.
 
+**Nella registrazione il chilometro secco è obbligatorio, e le domande stanno una sotto l'altra** (Luca, lo stesso giorno: *«Da
+quanti anni? Sotto, passo sul chilometro secco, sotto, passo sui 5 km. Chilometro secco obbligatorio. Il passo nuovo inserito nel
+piano aggiorna il passo totale generale»*). Per corsa e trail spuntati, senza il passo sul chilometro secco la schermata non va
+avanti e la riga dice di scriverlo (`OnboardingController.readTheNumbers`, `DisciplineChoice.saysTheFlatKilometre`): lo rifiuta il
+server e non un `required`, perché la riga si nasconde quando la disciplina non è spuntata. Il resto del livello resta facoltativo, e
+la frase sopra lo dice. Il passo scritto in «Nuovo piano» aggiorna quello del profilo, come scritto sopra.
+
 **Non fatto, di proposito.** Il passo sui 5 km non diventa la base dei passi al posto del km secco: cambierebbe come `PlanWriter`
 calcola ogni seduta, ed è una regola di allenamento, quindi di Davide.
 

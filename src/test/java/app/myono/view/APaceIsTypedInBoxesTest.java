@@ -57,6 +57,21 @@ class APaceIsTypedInBoxesTest {
     }
 
     @Test
+    @DisplayName("corsa senza passo sul chilometro secco: non si salva, e la riga dice di scriverlo; il nuoto non lo chiede")
+    void theFlatKilometreIsRequired() {
+        OnboardingPages pages = new OnboardingPages();
+        org.springframework.test.web.servlet.MvcResult result = pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING",
+                "disciplines[0].selected", "true", "disciplines[0].parts[fiveKmM]", "5", "disciplines[0].parts[fiveKmS]", "10");
+
+        verify(pages.users, org.mockito.Mockito.never()).updateGoals(any(), any(), any());
+        assertThat(OnboardingPages.render(result)).contains("Scrivi il passo sul chilometro secco, minuti e secondi");
+
+        OnboardingPages swim = new OnboardingPages();
+        swim.post("/welcome/sports", "disciplines[5].sport", "SWIMMING", "disciplines[5].selected", "true");
+        verify(swim.users).updateGoals(eq(OnboardingPages.ATHLETE), any(), any());
+    }
+
+    @Test
     @DisplayName("Hyrox e nuoto: le ore vuote si tolgono, una casella che non è un numero non è un tempo")
     void raceTimesAndSwim() {
         DisciplineChoice hyrox = new DisciplineChoice(SportType.HYROX);

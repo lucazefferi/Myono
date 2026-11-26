@@ -287,6 +287,14 @@ public class DisciplineChoice {
         return at < 0 || at >= pieces.length ? null : pieces[at];
     }
 
+    /**
+     * Se la riga dice il passo sul chilometro secco, quando lo chiede (26/11, Luca: «Chilometro secco obbligatorio»): corsa e
+     * trail lo devono dire, perché tutti i passi dei piani escono da lui; gli altri sport non lo chiedono e lo dicono sempre.
+     */
+    public boolean saysTheFlatKilometre() {
+        return !runs(SportType.normalize(sport)) || paceInSeconds(time("oneKm")) != null;
+    }
+
     public java.util.Map<String, String> getParts() {
         return parts;
     }
