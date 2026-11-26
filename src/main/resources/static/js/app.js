@@ -3560,6 +3560,67 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * «Al più N file»: un selettore non tiene più file di quelli che il server prende (25/11).
+ *
+ * Luca, con 36 foto scelte sulla pagina dei referti sotto «fino a 6»: «ogni selettore di foto non deve permettere di
+ * selezionare piu delle foto possibili». Un `<input type="file" multiple>` non ha un massimo suo, quindi lo dice il
+ * server sul campo (`data-files-most`, dalla stessa costante con cui rifiuta) con la frase (`data-files-most-said`,
+ * `%N%` e `%CHOSEN%`). Oltre il numero la scelta si svuota e la frase va nel posto dei rifiuti del modulo: niente parte,
+ * niente si carica. Il server rifiuta comunque, prima di aprire un file: questa è la metà che evita il viaggio.
+ *
+ * IN CATTURA, prima degli ascolti di `change` che guardano i file: il nome delle foto scelte, «Analizza foto», il rimpicciolimento
+ * vedono già la scelta vuota, e non c'è un istante in cui la pagina dice «36 foto scelte».
+ * ------------------------------------------------------------------------ */
+(function () {
+  function slotFor(input) {
+    var form = input.form || input.closest('form');
+    var here = form ? form.querySelector('[data-photo-lost-here]') : null;
+    if (here) {
+      return { into: here };
+    }
+    // Senza un posto dei rifiuti (gli import dei .FIT): subito dopo l'etichetta che porta il campo.
+    return { after: input.closest('label') || input };
+  }
+
+  function clearSaid(input) {
+    var form = input.form || input.closest('form');
+    var scope = form || document;
+    scope.querySelectorAll('[data-files-most-error]').forEach(function (said) { said.remove(); });
+    var next = (input.closest('label') || input).nextElementSibling;
+    if (next && next.hasAttribute('data-files-most-error')) {
+      next.remove();
+    }
+  }
+
+  document.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.hasAttribute('data-files-most')) {
+      return;
+    }
+    clearSaid(input);
+    var most = parseInt(input.getAttribute('data-files-most'), 10);
+    var chosen = input.files ? input.files.length : 0;
+    if (!(most > 0) || chosen <= most) {
+      return;
+    }
+    input.value = '';
+    var said = document.createElement('p');
+    said.className = 'alert alert-error';
+    said.setAttribute('role', 'alert');
+    said.setAttribute('data-files-most-error', '');
+    // textContent: la frase la scrive il server, i numeri li mette lo script.
+    said.textContent = (input.getAttribute('data-files-most-said') || '')
+      .split('%N%').join(String(most)).split('%CHOSEN%').join(String(chosen));
+    var slot = slotFor(input);
+    if (slot.into) {
+      slot.into.appendChild(said);
+    } else {
+      slot.after.insertAdjacentElement('afterend', said);
+    }
+  }, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * Schedule scan: say which files were chosen.
  *
  * A file input shows "3 files" and nothing else, which is no help when the athlete
@@ -7642,10 +7703,14 @@ window.myonoDito = (function () {
     if (writerPanel && way !== 'coach') writerPanel.hidden = true;
     // Avanti c'e' per la scheda scritta a mano e per Myono, che ha i suoi passi: non per la foto. Solo Avanti:
     // «Indietro», allo sport, resta (09/10).
-    if (ownNav) ownNav.hidden = way === 'photo';
+    if (ownNav) ownNav.hidden = way === 'photo' || way === 'catalog';
     // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
     if (progress) progress.hidden = way === 'photo';
     if (photo) photo.hidden = way !== 'photo';
+    // «Me lo scrive Myono» per Hyrox e CrossFit (25/11): le scelte sono collegamenti che riaprono la pagina sul passo
+    // «Scheda» con l'allenamento scelto; Avanti non ha niente da portare.
+    var catalog = form.querySelector('[data-plan-create-catalog]');
+    if (catalog) catalog.hidden = way !== 'catalog';
   }
 
   function prepare(form) {
@@ -7778,7 +7843,7 @@ window.myonoDito = (function () {
  * Luca: «la creazione degli esercizi anche per tutti gli sport deve essere con la stessa grafica di quando inserisco
  * esercizi palestra». Le carte sono quelle degli esercizi (.plan-create-exercise-card) e si comportano uguale: una
  * aperta per volta, «+ Aggiungi blocco» ne apre una nuova in fondo, «Rimuovi blocco» c'e' solo se ne resta un'altra,
- * e il sommario chiuso dice il tipo e la misura mentre si scrive. Dentro, le serie come quelle della palestra: «+ Aggiungi
+ * e il sommario chiuso dice il nome del blocco e la misura mentre si scrive. Dentro, le serie come quelle della palestra: «+ Aggiungi
  * serie» copia l'ultima, la X la toglie (non l'unica). I nomi dei campi li scrive il server; qui si rinumerano dopo un
  * blocco o una serie aggiunti o tolti, dal data-block-field e dal data-set-field di ogni campo. Senza script la scheda
  * nasce con i blocchi e le serie che ci sono, e le serie si aggiungono dalla scheda salvata.
@@ -7861,8 +7926,17 @@ window.myonoDito = (function () {
     return !!(time && time.checked);
   }
 
-  // «Ripetute» per un lavoro ripetuto, come la scheda salvata; poi «6 × 1000 m · 4:30/km», «4 serie» quando le serie non
-  // sono uguali, o «da scrivere».
+  // L'esercizio del catalogo che un blocco nomina (V251), o vuoto. Il campo c'e' in ogni carta, e il foglio di stile lo
+  // mostra solo per CrossFit: si guarda la sua regola e non se si vede, perche' in una carta chiusa non si vede niente.
+  function exerciseNamedIn(card) {
+    var exercise = card.querySelector('[data-block-field="exercise"]');
+    if (!exercise || window.getComputedStyle(exercise.parentElement).display === 'none') return '';
+    return exercise.value.trim();
+  }
+
+  // Il sommario di una carta: il nome - l'esercizio che nomina, la stazione, «Corsa» per un lavoro di Hyrox, «Ripetute» per un lavoro ripetuto,
+  // altrimenti il tipo: la regola di BlockFields.titleKey, la stessa del server - e sotto la misura con il passo,
+  // «6 × 1000 m · 4:30/km», «4 sessioni» quando le serie non sono uguali, o «da scrivere».
   function summarise(row) {
     var kind = row.querySelector('[data-block-field="kind"]');
     var name = row.querySelector('[data-block-summary-name]');
@@ -7876,28 +7950,29 @@ window.myonoDito = (function () {
       return { amount: value('amount'), target: value('target'), recovery: value('recovery') };
     }) : [];
     var many = sets.length > 1;
+    var station = row.querySelector('[data-block-field="station"]');
+    var named = exerciseNamedIn(row);
+    // Il nome e' quello dell'esercizio (24/11): data-run-label c'e' solo per Hyrox.
     if (name && kind) {
-      name.textContent = kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
+      var run = name.getAttribute('data-run-label');
+      name.textContent = named ? named
+          : station && station.value ? station.options[station.selectedIndex].text
+          : run && kind.value === 'WORK' ? run
+          : kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
           : kind.options[kind.selectedIndex].text;
     }
     if (!what) return;
-    var station = row.querySelector('[data-block-field="station"]');
-    var filled = sets.some(function (set) { return set.amount || set.target || set.recovery; });
-    if (!filled && !(station && station.value)) {
-      what.textContent = what.getAttribute('data-empty') || '';
-      return;
-    }
     var first = sets[0] || { amount: '', target: '' };
     var uniform = sets.every(function (set) { return set.amount === first.amount && set.target === first.target; });
     var parts = [];
-    if (!uniform) {
-      parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
-    } else if (first.amount) {
+    if (uniform && first.amount) {
       parts.push((many ? sets.length + ' × ' : '') + first.amount + (byTime(row) ? '' : ' m'));
+    } else if (!uniform || (many && first.target)) {
+      // Serie diverse, o piu' serie contate a ripetizioni («4 sessioni · 20 × 6 kg»): quante sono.
+      parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
     }
-    if (station && station.value) parts.push(station.options[station.selectedIndex].text);
     if (uniform && first.target) parts.push(first.target);
-    what.textContent = parts.join(' · ');
+    what.textContent = parts.length ? parts.join(' · ') : what.getAttribute('data-empty') || '';
   }
 
   document.addEventListener('toggle', function (event) {
@@ -7950,9 +8025,31 @@ window.myonoDito = (function () {
   // Il tipo scelto passa alla carta: il colore lo decide il foglio di stile da data-block-kind.
   document.addEventListener('change', function (event) {
     var kind = event.target;
-    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name')) return;
+    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name:not([data-block-field])')) return;
     var card = kind.closest('[data-block-kind]');
     if (card) card.setAttribute('data-block-kind', kind.value);
+  });
+
+  // Il titolo della carta di una scheda salvata: la riga di testo sopra alla tendina (data-block-title, app.css) dice la
+  // voce scelta. Anche al ritorno sulla pagina: il browser rimette nella tendina il valore lasciato, non nel testo.
+  // Un blocco di CrossFit che nomina un esercizio (V251) lo dice al posto del tipo: il campo «Esercizio» della sua carta,
+  // quando si vede e non e' vuoto.
+  function titleOf(select) {
+    var text = select.parentElement.querySelector('[data-block-title]');
+    var card = select.closest('.plan-block-item');
+    var named = card ? exerciseNamedIn(card) : '';
+    if (text && select.selectedIndex >= 0) text.textContent = named || select.options[select.selectedIndex].text;
+  }
+  document.addEventListener('change', function (event) {
+    if (event.target.matches && event.target.matches('select.plan-block-kind-name')) titleOf(event.target);
+  });
+  document.addEventListener('input', function (event) {
+    if (!event.target.matches || !event.target.matches('.plan-block-item [data-block-field="exercise"]')) return;
+    var title = event.target.closest('.plan-block-item').querySelector('select.plan-block-kind-name');
+    if (title) titleOf(title);
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('select.plan-block-kind-name').forEach(titleOf);
   });
 
   // La spunta non arriva al modulo: sulla scheda salvata il cambio la salverebbe da sola, per niente.
@@ -10878,6 +10975,11 @@ document.addEventListener('toggle', function (event) {
       var corre = [disciplina].concat(tutte).some(function (una) { return CORRONO.indexOf(una) >= 0; });
       parte.hidden = !(garaContata || (scelto !== '' && corre));
     });
+    // La durata: si vede solo il campo della scelta, «Settimane» o «Fino al» (25/11).
+    var durata = form.querySelector('[data-plan-duration]:checked');
+    form.querySelectorAll('[data-plan-duration-for]').forEach(function (parte) {
+      parte.hidden = durata !== null && parte.getAttribute('data-plan-duration-for') !== durata.value;
+    });
     form.querySelectorAll('.plan-part input, .plan-part select').forEach(function (campo) {
       campo.disabled = campo.closest('[hidden]') !== null;
     });
@@ -11027,7 +11129,7 @@ document.addEventListener('toggle', function (event) {
           var parte = event.target.closest('[data-plan-gym]');
           if (parte) parte.dataset.toccate = '1';
         }
-        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport], [data-mix-days] input, [name="daysPerWeek"], [data-plan-gym] input')) {
+        if (event.target.matches && event.target.matches('[data-plan-purpose], [data-plan-sport], [data-plan-goal], [data-mix-sport], [data-mix-days] input, [name="daysPerWeek"], [data-plan-gym] input, [data-plan-duration]')) {
           aggiorna(form);
         }
       });

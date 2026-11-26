@@ -26,7 +26,7 @@ import app.myono.exception.NotFoundException;
 import app.myono.model.BodyArea;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.MedicalReportService;
-import app.myono.service.ReportVisionService;
+import app.myono.service.MedicalPaperReader;
 
 /**
  * «Referti» (20/11): i referti medici divisi per zona, la pagina di uno, e il giro per caricarne uno.
@@ -43,28 +43,28 @@ import app.myono.service.ReportVisionService;
 public class MedicalReportController {
 
     private final MedicalReportService reports;
-    private final ReportVisionService reader;
-    private final PhotoUploadLimit photoLimit;
-    private final PhotoIntake intake;
+    private final PaperUpload paper;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
 
-    public MedicalReportController(MedicalReportService reports, ReportVisionService reader, PhotoUploadLimit photoLimit,
-            PhotoIntake intake, CurrentUserProvider currentUser, CurrentAthlete athlete) {
+    public MedicalReportController(MedicalReportService reports, PaperUpload paper, CurrentUserProvider currentUser,
+            CurrentAthlete athlete) {
         this.reports = reports;
-        this.reader = reader;
-        this.photoLimit = photoLimit;
-        this.intake = intake;
+        this.paper = paper;
         this.currentUser = currentUser;
         this.athlete = athlete;
     }
 
     @GetMapping("/referti")
-    public String page(@RequestParam Map<String, String> asked, Model model) {
+    public String page(@RequestParam Map<String, String> asked, Model model, jakarta.servlet.http.HttpSession session) {
         UUID userId = currentUser.get().id();
+        // Tornato qui senza un foglio da controllare: la parte di un caricamento che aspettava non salta fuori dopo.
+        if (model.getAttribute("reportSheet") == null) {
+            paper.forget(session);
+        }
         model.addAttribute("overview", reports.overview(userId, LocaleContextHolder.getLocale()));
-        model.addAttribute("reportScanAvailable", reader.isAvailable());
-        model.addAttribute("reportMaxPages", ReportVisionService.MAX_PAGES);
+        model.addAttribute("reportScanAvailable", paper.isAvailable());
+        model.addAttribute("reportMaxPages", MedicalPaperReader.MAX_PAGES);
         fillSheet(model, null);
         model.addAttribute("openSheet", model.getAttribute("reportSheet") != null ? "controlla"
                 : model.getAttribute("reportScanError") != null || asked.containsKey("carica") ? "carica" : null);
@@ -100,40 +100,23 @@ public class MedicalReportController {
     }
 
     /**
-     * Legge le foto di un referto, e manda il testo al foglio «Controlla». Il consenso prima della lettura: la foto va al
-     * fornitore del modello, e alla prima volta lo dice la casella del foglio ({@code consenso}), che il server scrive con il suo
-     * momento.
+     * Legge le foto caricate da qui - un referto scritto, delle analisi, o tutti e due: il giro è uno per le due pagine
+     * ({@link PaperUpload}, 24/11) - e manda ogni parte al suo foglio «Controlla». Il consenso prima della lettura: la
+     * foto va al fornitore del modello, e alla prima volta lo dice la casella del foglio ({@code consenso}), che il
+     * server scrive con il suo momento.
      */
     @PostMapping("/referti/leggi")
     public String read(@RequestParam(value = "photo", required = false) List<MultipartFile> photos,
             @RequestParam(value = "consenso", required = false) String consent,
             RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
-        return HtmxRedirect.answer(readAndHandOver(photos, "true".equals(consent), redirect), redirect, request, response);
-    }
-
-    private String readAndHandOver(List<MultipartFile> photos, boolean ticked, RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-        if (!reports.consentToRead(userId, ticked, Instant.now())) {
-            return refusedScan("reports.consent.needed", redirect);
-        }
-        if (photoLimit.blocks(userId, photos)) {
-            return refusedScan("photo.error.tooMany", redirect);
-        }
-        PhotoIntake.Taken taken = intake.from(photos);
-        if (taken.refused()) {
-            return refusedScan(taken.errorKey(), redirect);
-        }
-        ReportVisionService.Read read = reader.read(userId, taken.images());
-        if (read.errorKey() != null) {
-            return refusedScan(read.errorKey(), redirect);
-        }
-        redirect.addFlashAttribute("reportSheet", reports.withTheLikelyInjury(userId, read.draft()));
-        return "redirect:/referti?controlla#controlla";
+        return HtmxRedirect.answer(paper.handOver(PaperUpload.From.REPORTS, currentUser.get().id(), photos,
+                "true".equals(consent), redirect, request.getSession()), redirect, request, response);
     }
 
     /** Salva quello che l'atleta ha confermato, e si arriva sul referto appena nato. */
     @PostMapping("/referti")
-    public String save(@RequestParam Map<String, String> form, RedirectAttributes redirect) {
+    public String save(@RequestParam Map<String, String> form, RedirectAttributes redirect,
+            jakarta.servlet.http.HttpSession session) {
         ReportDraft typed = draftOf(form);
         MedicalReportService.Saved saved = reports.save(currentUser.get().id(), typed, athlete.now().today(),
                 LocaleContextHolder.getLocale());
@@ -141,6 +124,11 @@ public class MedicalReportController {
             redirect.addFlashAttribute("reportSaveError", saved.errorKey());
             redirect.addFlashAttribute("reportSheet", typed);
             return "redirect:/referti?controlla#controlla";
+        }
+        // Nelle stesse foto c'erano anche dei valori di analisi: adesso il loro foglio (PaperUpload, 24/11).
+        String next = paper.next(PaperUpload.From.REPORTS, currentUser.get().id(), redirect, session);
+        if (next != null) {
+            return next;
         }
         redirect.addFlashAttribute("reportSaved", true);
         return "redirect:/referti/" + saved.reportId();
@@ -246,9 +234,4 @@ public class MedicalReportController {
         }
     }
 
-    /** Una lettura che non è andata torna nel suo foglio, aperto, con la frase dentro: le foto vanno scelte di nuovo. */
-    private static String refusedScan(String errorKey, RedirectAttributes redirect) {
-        redirect.addFlashAttribute("reportScanError", errorKey);
-        return "redirect:/referti?carica#carica";
-    }
 }

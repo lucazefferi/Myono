@@ -519,7 +519,7 @@
                             </span>
                         </label>
                         <input type="file" name="photo" accept="image/*" multiple class="add-data-input" th:id="${'carica-foto-' + sid}"
-                               th:disabled="${photosOff != null}">
+                               th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).CHARTS.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                         <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                         <noscript><button class="btn btn-primary" type="submit" th:text="#{lastSession.addData.send}">Send</button></noscript>
                         <div data-photo-lost-here></div>

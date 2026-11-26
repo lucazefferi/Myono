@@ -24,6 +24,10 @@
             <div class="record-sheet-body">
                 <p class="alert alert-error" data-arrive-here th:if="${reportSaveError}" th:text="#{${reportSaveError}}">
                     The text is empty.</p>
+                <!--/* Un referto nuovo, da una lettura delle foto: dove va questo testo (paper-upload :: where). */-->
+                <th:block th:if="${reportSheetId == null}">
+                    <th:block th:replace="~{fragments/paper-upload :: where('REPORTS')}"></th:block>
+                </th:block>
                 <p class="muted lab-check-intro" th:if="${reportSheetId == null}" th:text="#{reports.check.intro}">
                     Correct what is wrong.</p>
                 <p class="lab-review-date" th:text="#{reports.check.noIdentity}">Name, tax code and date of birth are not kept.</p>

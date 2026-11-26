@@ -118,24 +118,51 @@
 
             <!--/* Una carta per blocco, come la carta di un esercizio: il numero, il tipo al posto del nome e la X in alto;
                  sotto i campi (plan-blocks :: blockFields, gli stessi del passo «Scheda»). L'ordine sta in «Riordina», dopo
-                 questo modulo, come per la palestra: le frecce nella carta se ne sono andate il 09/10. */-->
-            <ol class="plan-read-list plan-blocks-list">
+                 questo modulo, come per la palestra: le frecce nella carta se ne sono andate il 09/10.
+                 PER HYROX IL TITOLO E' L'ESERCIZIO (Davide, 24/11: «Il titolo lavoro deve prendere il nome dell'esercizio»):
+                 la tendina della stazione sale al posto del nome, con «Corsa» per nessuna stazione, e quella del tipo
+                 scende fra i campi (stationOnTop, letto da blockFields). Gli stessi due campi con gli stessi name: il
+                 server non vede differenza.
+                 IL TITOLO SI LEGGE INTERO: una tendina non va a capo, e a 360 punti «Burpee broad jump» si leggeva «Burpee
+                 bro» («Riscaldamento» si tagliava gia' prima). Con lo script il nome lo scrive una riga di testo, che va a
+                 capo, e la tendina le sta sopra invisibile e prende il tocco (data-block-title, app.css, app.js); senza
+                 script la riga non c'e' e resta la tendina di prima. */-->
+            <th:block th:if="${plan.sport().name() == 'CROSSFIT' or plan.sport().name() == 'HYROX'}">
+                <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
+            </th:block>
+            <ol class="plan-read-list plan-blocks-list" th:with="stationOnTop=${plan.sport().name() == 'HYROX'}">
                 <li class="card plan-read-item plan-block-item" th:each="row, it : ${blocksTyped.blocks}"
                     th:id="'blocco-' + ${it.index}" th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind}">
                     <input type="hidden" th:if="${row.id != null}" th:name="'blocks[' + ${it.index} + '].id'" th:value="${row.id}">
                     <div class="plan-read-top">
                         <span class="session-exercise-n" aria-hidden="true" th:text="${it.count}">1</span>
-                        <div class="plan-line-name">
+                        <div class="plan-line-name plan-block-title" th:unless="${stationOnTop}">
                             <label class="sr-only" th:for="'kind-' + ${it.index}" th:text="#{plan.blocks.field.kind}">Kind</label>
                             <select class="plan-block-kind-name" th:id="'kind-' + ${it.index}"
                                     th:name="'blocks[' + ${it.index} + '].kind'">
-                                <option th:each="kind : ${blockKinds}" th:value="${kind.name()}"
-                                        th:selected="${kind.name() == row.kind}"
-                                        th:text="#{'plan.blocks.kind.' + ${kind.name()}}">Work</option>
-                                <!--/* Il Recupero non si sceglie dal 26/10: c'e' solo nel blocco che lo era gia'. */-->
-                                <option th:if="${row.kind == 'RECOVERY'}" value="RECOVERY" selected
-                                        th:text="#{plan.blocks.kind.RECOVERY}">Recovery</option>
+                                <th:block th:replace="~{fragments/plan-blocks :: kindOptions(${row.kind == null} ? 'WORK' : ${row.kind})}"></th:block>
                             </select>
+                            <!--/* Un blocco di CrossFit che nomina un esercizio (V251) lo dice nel titolo: «Thruster con
+                                 bilanciere». La tendina sotto resta quella del tipo; il nome si cambia nel campo
+                                 «Esercizio», e app.js (titleOf) tiene il titolo al passo. */-->
+                            <span class="plan-block-title-text" aria-hidden="true" data-block-title
+                                  th:with="shown=${row.kind == null} ? 'WORK' : ${row.kind},
+                                           named=${plan.sport().name() == 'CROSSFIT' and !#strings.isEmpty(row.exercise)}"
+                                  th:text="${named} ? ${row.exercise} : #{'plan.blocks.kind.' + ${shown}}">Work</span>
+                        </div>
+                        <div class="plan-line-name plan-block-title" th:if="${stationOnTop}">
+                            <label class="sr-only" th:for="'station-' + ${it.index}" th:text="#{plan.blocks.field.station}">Station</label>
+                            <select class="plan-block-kind-name" data-block-field="station" th:id="'station-' + ${it.index}"
+                                    th:name="'blocks[' + ${it.index} + '].station'">
+                                <option value="" th:text="#{sport.running}">Running</option>
+                                <option th:each="station : ${hyroxStations}" th:value="${station.name()}"
+                                        th:selected="${station.name() == row.station}"
+                                        th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
+                            </select>
+                            <!--/* Un esercizio che non è una stazione (25/11) dice il suo nome, al posto di «Corsa». */-->
+                            <span class="plan-block-title-text" aria-hidden="true" data-block-title
+                                  th:text="${!#strings.isEmpty(row.exercise)} ? ${row.exercise}
+                                          : (${#strings.isEmpty(row.station)} ? #{sport.running} : #{'programme.station.' + ${#strings.toLowerCase(row.station)}})">Sled push</span>
                         </div>
                         <!--/* La spunta di «Duplica» (26/10): parte con il modulo, e solo «Duplica» la legge. Dopo «Duplica»
                              resta (blocksPicked), cosi' gli stessi blocchi si duplicano tre volte di fila. */-->
@@ -196,7 +223,8 @@
                 <span class="plan-grip" aria-hidden="true"></span>
                 <span class="record-open">
                     <span class="record-head">
-                        <span class="record-what" th:text="#{${block.titleKey(plan.sport())}}">Ripetute</span>
+                        <span class="record-what" th:with="named=${exercisePhotos?.nameOf(block.catalogId(), #locale.language)}"
+                              th:text="${named != null} ? ${named} : #{${block.titleKey(plan.sport())}}">Ripetute</span>
                         <span class="record-sub"
                               th:text="${block.measure().isEmpty()} ? #{plan.order.noMeasure} : ${block.measure()}">6 × 1000 m</span>
                     </span>

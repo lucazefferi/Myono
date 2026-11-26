@@ -2944,8 +2944,10 @@ chiamata passa da `AiBudgetGuard`. Prova vista fallire, `*IT` per ogni query, do
 - **L6 — Myono propone schede.** *I modelli in Java fatti il 09/10 (DECISIONI 2026-10-09 (2)); la foto fatta il 09/10,
   con lo sport come primo passo di «Nuova scheda» (DECISIONI 2026-10-09 (10)); resta il modello che sceglie, che per gli
   sport a blocchi e' la carta «Me la scrive Myono», oggi «A breve».* I modelli in Java; poi la foto, poi il modello che sceglie. Dopo, la bici (lotto suo).
-  - **«Me la scrive Myono» per gli sport a blocchi** (in lista per decisione di Luca, 09/10: *«In DA-FARE»*). Oggi la carta
-    c'e', spenta e «A breve», nel passo «Come» di corsa, nuoto, Hyrox e degli altri. Il primo giro sarebbe come la palestra:
+  - **«Me la scrive Myono» per gli sport a blocchi** (in lista per decisione di Luca, 09/10: *«In DA-FARE»*). **Fatta il 25/11
+    per Hyrox e CrossFit**, dal catalogo degli allenamenti (DECISIONI 2026-11-25 (9)); quello che segue resta per corsa, nuoto e
+    gli altri. Oggi la carta
+    c'e', spenta e «A breve», nel passo «Come» di corsa, nuoto, OCR e degli altri. Il primo giro sarebbe come la palestra:
     Java imposta la scheda (i modelli di L6, adattati al livello e ai passi dichiarati), il modello sceglie e spiega, e
     l'atleta la vede nel passo «Scheda» prima di crearla. **Prima servono le regole di Davide**: per livello e per sport,
     quante ripetute e di che lunghezza, a che ritmo rispetto al chilometro secco o alla soglia, quanto recupero, e quanto
@@ -4833,7 +4835,19 @@ crearsi schede a mano per qualsiasi sport»*. I filtri sono andati senza tutte e
 **Se non si fa.** Chi cerca gli esercizi di una disciplina li trova per zona, attrezzo e tipo, non per sport; e chi fa uno
 sport che l'app non ha non può farsene una scheda: solo una sessione a tempo.
 
-## 107. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, da fare*
+## 107. I piani e le foto: via il Premium, i tetti nuovi, un caricamento solo per referti e analisi, la landing — *deciso il 23/11, fatto il 24/11 tranne il fusibile*
+
+**Fatti il 24/11** (DECISIONI 2026-11-24 (6), ramo `catalogo-allenamenti`): i punti 1-6 e 9 - via il Premium (V250), i tetti
+nuovi, la prova del Pro con 1,17 €, le foto contate al giorno o alla settimana che ripartono al cambio di piano, le foto non lette
+che non contano (in ogni lettura di foto), la landing e «I piani» con due piani. Lo stesso giorno anche il 7 (un caricamento e una lettura per referti e analisi,
+`MedicalPaperReader` e `PaperUpload`) e l'8 (il rifiuto dice che cosa c'è nella foto o perché non si legge). **Resta** il 10: il
+fusibile, da rileggere quando gli abbonati crescono (oggi i conti sono in `OPERAZIONI.md` §8). E «con la carta» per la prova,
+che aspetta i pagamenti.
+
+*I numeri, il 25/11: scritta come §104 su un altro ramo, poi §105 sul ramo del catalogo degli allenamenti (Luca, 24/11:
+«104 coi tetti rinominalo con un altro numero e fallo ora assieme al resto dei lotti del 104 sulle schede»). Con l'unione di
+`main` e del catalogo degli esercizi è il §107, il numero che quel ramo le aveva già dato; il catalogo degli allenamenti è il
+§108, e il §104 di `main` sono i nomi di classe per esteso.*
 
 **Cos'è.** Le correzioni decise da Luca il 23/11, dopo il business plan B2C (un piano solo) e la lista «Correzioni da fare:
 foto, referti e analisi». Luca: *«Premium va via»*; *«Le foto rimangono 15 al giorno, le domande del Pro le portiamo a 25 al
@@ -4889,6 +4903,37 @@ presentazione B2C, fuori dal repository perché riservati, dicono già questi nu
 cui due di fila e poi una ogni otto ore, non basta per fotografare i pasti di una giornata; una foto che il modello non legge
 costa all'atleta una delle sue; e un referto caricato da «Analisi» non finisce in «Referti».
 
+
+## 108. Il catalogo degli allenamenti di Hyrox, CrossFit e OCR — *lotti 1, 2 e 4 fatti il 24/11; resta il 3, l'OCR*
+
+Davide, 24/11: *«Abilitare Myono a generare schede per CrossFit, Hyrox e OCR [...] un database di schede sensate da cui
+attingere»*, e sulla proposta: *«Ok fai come dici te»*. Il perché e le regole sono in DECISIONI 2026-11-24 (5).
+
+1. **Fatto il 24/11: il catalogo e l'Hyrox.** Il file `catalogo/allenamenti.json` con diciotto allenamenti di Hyrox in tre
+   versioni per livello, `WorkoutCatalog` che lo legge e lo controlla all'avvio, `WorkoutBlocks` che ne fa i blocchi di una
+   scheda, i due modelli di Hyrox di «Nuovo circuito» che vengono da lì, e la pagina per Davide,
+   `docs/prodotto/CATALOGO-ALLENAMENTI.md`, scritta dal file. Lo stesso giorno, su richiesta di Davide: il titolo di un
+   blocco è l'esercizio («Corsa», «Wall balls») con la misura sotto, e il peso di gara è in chili per il sesso dell'atleta
+   («25 × 6 kg»).
+2. **Fatto il 24/11: il CrossFit** (DECISIONI 2026-11-24 (7)). Un blocco di CrossFit nomina un esercizio del catalogo
+   (V251: il campo «Esercizio», il titolo della carta nella scheda e nel tracker), il catalogo sa dire AMRAP ed EMOM e i
+   chili per donne e uomini, e ci sono sedici allenamenti di CrossFit e tre di Hyrox a tempo, con tre modelli di CrossFit
+   in «Nuovo circuito». Scritto con i soli id di oggi del catalogo degli esercizi, che il catalogo nuovo tiene tutti.
+3. **Da fare: l'OCR.** Presa, trasporti, corsa su terreno vario: con il blocco del lotto 2.
+4. **Fatto il 24/11: il piano sceglie dal catalogo** (DECISIONI 2026-11-24 (8)). La corsa sotto fatica e il circuito di
+   un piano di Hyrox, e il WOD, il circuito e l'aerobico di uno di CrossFit, sono allenamenti del catalogo scelti da Java -
+   lo stimolo del giorno, mai lo stesso finché non sono passati tutti, la simulazione solo nella seconda metà - ognuno con
+   la sua scheda (V252), riusata quando torna. Sistemato qui il chilometro secco di chi ha detto il tempo di Hyrox ma non
+   il passo di corsa. Il 25/11, su decisione di Luca (DECISIONI 2026-11-25 (6)): lo scarico è lo stesso allenamento a due
+   terzi, il blocco verso una gara di Hyrox prende dal catalogo anche lui, e le schede del catalogo non sentono il tetto.
+
+**Approvato da Davide il 24/11** il lotto 1 (*«Il catalogo di allenamenti va bene»*). **Deciso da Luca il 25/11:** i chili
+della categoria Open vanno bene, leggero è due terzi e pesante il 110% (la Pro non c'è ancora). **Aspetta Luca:** la
+rilettura degli allenamenti di CrossFit, carichi compresi (`docs/prodotto/CATALOGO-ALLENAMENTI.md`), più avanti. **Fatto il 25/11** (DECISIONI 2026-11-25 (7)): un blocco di Hyrox
+nomina anche un esercizio che non è una stazione, e chi non ha la palestra completa ha i suoi allenamenti. **Dopo il
+catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blocco. **Deciso da Luca il 25/11:** le simulazioni di gara a metà piano vanno bene; la rilettura dei WOD di CrossFit la fa lui più
+avanti; l'OCR (lotto 3) più avanti. **Fatto il 25/11:** il profilo chiede dove si allena l'atleta, e il piano lo legge
+(DECISIONI 2026-11-25 (7)). **Da decidere:** se la creazione delle schede di palestra debba partire dal luogo del profilo. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4955,7 +5000,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
 | **§104** | I nomi di classe per esteso | sostituirli con gli import, a lotti per cartella, senza cambiare quello che il codice fa: circa 3.100 righe in 377 file del codice e 4.100 in 716 delle prove; in fondo una prova che li rifiuta | nessun ramo aperto sulla cartella del lotto | in lista (25/11) |
-| **§107** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11), da fare |
+| **§107** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11); fatti i punti 1-9 (24/11), resta il 10 (il fusibile) |
+| **§108** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatti i lotti 1, 2 e 4 (24/11): il file, ventuno allenamenti di Hyrox e sedici di CrossFit in tre versioni, il blocco che nomina un esercizio (V251), i modelli di «Nuovo circuito», e le sedute del piano dal catalogo con la loro scheda (V252). Resta l'OCR | Davide: i chili di gara (Open), «leggero» e «pesante», la rilettura del CrossFit, lo scarico; Luca e Davide: l'Hyrox con esercizi che non sono stazioni; Luca: il luogo dell'atleta | lotti 1, 2 e 4 fatti (il 2 da rileggere), 3 in lista |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

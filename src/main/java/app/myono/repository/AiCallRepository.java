@@ -136,7 +136,7 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
 
     /**
      * Quello che {@link #spentInTheMonthBefore} restituisce: un modello, quanto hanno speso le sue righe nel mese e nella
-     * settimana (in entrata, di cui in cache, in uscita), e quante domande nella settimana e foto nel mese.
+     * settimana (in entrata, di cui in cache, in uscita), e quante domande e foto nella settimana.
      */
     interface MonthSpend {
         String getModel();
@@ -155,19 +155,20 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
 
         Long getWeekQuestions();
 
-        Long getMonthPhotos();
+        Long getWeekPhotos();
     }
 
     /**
      * Quello che un atleta ha speso nel mese del suo piano prima di oggi, per modello, con la parte della settimana a parte;
-     * e quante domande ha fatto nella settimana e quante foto nel mese (lotto 4, i tetti per piano: DECISIONI 2026-11-21
-     * (8)). Le righe di oggi non ci sono ({@code < :day}): quelle le legge {@link #momentsFor}, che il guardiano legge
+     * e quante domande e quante foto ha fatto nella settimana (lotto 4, i tetti per piano: DECISIONI 2026-11-21 (8); le foto
+     * a settimana dal 24/11, DA-FARE §107). Le righe di oggi non ci sono ({@code < :day}): quelle le legge {@link #momentsFor}, che il guardiano legge
      * comunque, e la parte prima di oggi non cambia più, quindi chi chiama la tiene in memoria (una lettura al giorno per
      * atleta, non una per chiamata).
      *
      * <p>Una domanda della settimana è un messaggio in chat, la riga {@code chat} ({@code AiBudgetGuard.CHAT_FEATURE}; Luca,
-     * 22/11: «Solo i messaggi in chat»), non ogni riga senza corsia; una foto una riga della corsia {@code photo:}. Una chiamata fallita è una domanda o una foto tentata, come nei secchi, e non costa niente
-     * (nessun token). Sull'indice {@code (user_id, created_at)}: un mese di un atleta, sommato nel database.
+     * 22/11: «Solo i messaggi in chat»), non ogni riga senza corsia; una foto una riga della corsia {@code photo:}, e una foto che
+     * il modello non ha letto non c'è più (è passata alla corsia {@code unread:}, {@code AiBudgetGuard.photoUnread}), ma i suoi
+     * token restano nella spesa. Una domanda fallita è una domanda tentata, come nei secchi, e non costa niente (nessun token). Sull'indice {@code (user_id, created_at)}: un mese di un atleta, sommato nel database.
      *
      * @param month l'inizio del mese (il più tardi fra il primo giorno e la partenza del piano)
      * @param week  l'inizio della settimana, mai prima di {@code month}
@@ -183,7 +184,7 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
                    COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.cachedInputTokens END), 0) AS weekCached,
                    COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.outputTokens END), 0) AS weekOutput,
                    SUM(CASE WHEN c.createdAt >= :week AND c.feature = :chat THEN 1 ELSE 0 END) AS weekQuestions,
-                   SUM(CASE WHEN c.feature LIKE 'photo:%' THEN 1 ELSE 0 END) AS monthPhotos
+                   SUM(CASE WHEN c.createdAt >= :week AND c.feature LIKE 'photo:%' THEN 1 ELSE 0 END) AS weekPhotos
             FROM AiCall c
             WHERE c.userId = :userId AND c.createdAt >= :month AND c.createdAt < :day
             GROUP BY c.model
@@ -253,6 +254,19 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             WHERE id IN (SELECT id FROM ai_calls WHERE created_at < :before LIMIT :limit)
             """, nativeQuery = true)
     int deleteOlderThan(@Param("before") Instant before, @Param("limit") int limit);
+
+    /**
+     * Sposta la riga di una foto che il modello non ha letto dalla corsia delle foto a quella delle foto non lette
+     * ({@code AiBudgetGuard.photoUnread}, 24/11): il nome della funzione resta, cambia il prefisso. Solo una riga che è
+     * ancora una foto, per id: una seconda chiamata non fa niente.
+     */
+    @Modifying
+    @Transactional
+    @Query(value = """
+            UPDATE ai_calls SET feature = :unread || substring(feature FROM length(:photo) + 1)
+            WHERE id = :id AND starts_with(feature, :photo)
+            """, nativeQuery = true)
+    int markPhotoUnread(@Param("id") UUID id, @Param("photo") String photo, @Param("unread") String unread);
 
     /**
      * Writes what a call cost, once it has answered.

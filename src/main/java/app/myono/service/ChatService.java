@@ -95,8 +95,8 @@ public class ChatService {
     /**
      * Quante immagini porta uno screenshot caricato dal «+» dei grafici di un allenamento (13/10, Luca: <i>«Alza limite
      * upload foto nei grafici a 10 ma segnati che sta solo per utenti premium»</i>). Dieci per tutti finche' gli
-     * abbonamenti sono segnaposto: «solo premium» e' in {@code docs/lavoro/DA-FARE.md} §41, e il giorno che l'abbonamento
-     * e' vero chi non l'ha torna a {@link #MAX_PHOTOS}. Il tetto in byte della richiesta resta quello
+     * abbonamenti sono segnaposto: «solo per chi paga» e' in {@code docs/lavoro/DA-FARE.md} §41 (il Premium non c'e' piu'
+     * dal 24/11: oggi vorrebbe dire il Pro), e il giorno che l'abbonamento e' vero chi non l'ha torna a {@link #MAX_PHOTOS}. Il tetto in byte della richiesta resta quello
      * ({@code PhotoLimits}): dieci screenshot ridisegnati dal telefono sono pochi megabyte.
      */
     public static final int MAX_WORKOUT_PHOTOS = 10;
@@ -740,6 +740,9 @@ public class ChatService {
             BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
             toolRounds.toolsUsedBy(turnId);
             budget.recordRounds(callId, rounds.promptTokens(), rounds.completionTokens());
+            // Una foto mandata con un messaggio senza risposta non conta fra le foto (24/11, DA-FARE §107 punto 5): i
+            // giri pagati sì. Un messaggio senza foto ha una riga senza corsia, che photoUnread lascia com'è.
+            budget.photoUnread(callId);
             if (e instanceof BoundedToolRounds.RoundsSpent) {
                 return ChatReply.unavailableInThread(conversation.getId(), "chat.error.tooManySteps");
             }
@@ -1384,10 +1387,10 @@ public class ChatService {
         return switch (refusal) {
             case TOO_FAST -> "chat.error.tooFast";
             case DAILY_CAP_REACHED -> "chat.error.dailyCap";
-            case PHOTO_CAP_REACHED -> "chat.error.photoCap";
             case SYSTEM_BUSY -> "chat.error.busy";
             // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
-            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                    PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
         };
     }
 }

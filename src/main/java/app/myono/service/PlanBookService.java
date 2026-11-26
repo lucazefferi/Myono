@@ -291,7 +291,7 @@ public class PlanBookService {
         if (purposes.size() != 1) {
             return Outcome.refused("trainingPlan.error.purpose");
         }
-        // Un piano verso una gara, con avvicinamento e scarico, è del Premium (22/11, lotto 6; DECISIONI 2026-11-21 (7) e
+        // Un piano verso una gara, con avvicinamento e scarico, è del Pro (22/11, lotto 6, quando era del Premium; dal 24/11 il Pro; DECISIONI 2026-11-21 (7) e
         // 2026-11-07 (27)): qui, perché la proposta e la conferma passano tutte e due da create. I piani gara che ci sono
         // restano, con le loro sedute: si chiude solo il nuovo.
         if (purposes.contains(PlanPurpose.RACE) && !features.allows(userId, PlanFeatures.Feature.RACE_PLANS)) {

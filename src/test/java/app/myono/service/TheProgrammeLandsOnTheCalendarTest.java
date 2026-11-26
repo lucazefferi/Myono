@@ -81,9 +81,12 @@ class TheProgrammeLandsOnTheCalendarTest {
         return calendar(true, mock(PlannedSessionService.class));
     }
 
+    /** Le discipline dell'atleta: nessuna, finché una prova non ne dichiara. */
+    private final UserDisciplineRepository disciplines = mock(UserDisciplineRepository.class);
+
     private PlanCalendar calendar(boolean on, PlannedSessionService theAgenda) {
         return new PlanCalendar(cycles, new MacroCycleService(cycles, clock, on), agenda, theAgenda,
-                mock(UserDisciplineRepository.class), mock(app.myono.repository.MacroCycleDayRepository.class),
+                disciplines, mock(app.myono.repository.MacroCycleDayRepository.class),
                 mock(TrainingPlanService.class), clock, words, mock(SessionLoads.class), mock(app.myono.repository.UserAccountRepository.class),
                 mock(app.myono.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
     }
@@ -151,6 +154,37 @@ class TheProgrammeLandsOnTheCalendarTest {
         assertThat(written()).as("nessuna seduta il lunedì o il venerdì, i giorni «no»").isNotEmpty()
                 .noneMatch(one -> one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.MONDAY
                         || one.getPlannedOn().getDayOfWeek() == java.time.DayOfWeek.FRIDAY);
+    }
+
+    /**
+     * Chi ha detto il tempo di Hyrox ma non il passo di corsa (24/11, DA-FARE §108 lotto 4): il piano prende il chilometro
+     * secco dal tempo, come le schede del catalogo ({@code ScheduleTemplates.flatPaceOf}). Prima era il ripiego di 5:00, e
+     * la corsa facile del piano e quella della scheda dello stesso atleta dicevano due passi diversi.
+     */
+    @Test
+    @DisplayName("il chilometro secco del piano: quello detto, o dal tempo di Hyrox, o il ripiego")
+    void theFlatPaceOfThePlan() {
+        MacroCycle plan = open();
+        assertThat(service().specOf(ATHLETE, plan, TODAY, java.util.Set.of()).flatPace())
+                .as("il passo scritto nel modulo del piano vince su tutto").isEqualTo(270);
+        // Senza un passo nel modulo decide quello che l'atleta ha dichiarato.
+        plan.startFrom((short) 5, null, new BigDecimal("40"), null);
+        assertThat(service().specOf(ATHLETE, plan, TODAY, java.util.Set.of()).flatPace()).as("niente di detto").isEqualTo(300);
+
+        app.myono.dto.AthleteDiscipline.Level hyrox =
+                new app.myono.dto.AthleteDiscipline.Level(2, null, null, null, null, null, 4320, null, null);
+        org.mockito.Mockito.when(disciplines.findFor(ATHLETE)).thenReturn(java.util.List.of(
+                new app.myono.dto.AthleteDiscipline(app.myono.model.SportType.HYROX, null, 3, hyrox)));
+        assertThat(service().specOf(ATHLETE, plan, TODAY, java.util.Set.of()).flatPace())
+                .as("1:12:00 di Hyrox: 4:30 in gara, 3:50 secco").isEqualTo(230);
+
+        app.myono.dto.AthleteDiscipline.Level running =
+                new app.myono.dto.AthleteDiscipline.Level(2, 255, null, null, null, null, null, null, null);
+        org.mockito.Mockito.when(disciplines.findFor(ATHLETE)).thenReturn(java.util.List.of(
+                new app.myono.dto.AthleteDiscipline(app.myono.model.SportType.HYROX, null, 3, hyrox),
+                new app.myono.dto.AthleteDiscipline(app.myono.model.SportType.RUNNING, null, 3, running)));
+        assertThat(service().specOf(ATHLETE, plan, TODAY, java.util.Set.of()).flatPace())
+                .as("il passo detto per la corsa vince").isEqualTo(255);
     }
 
     @Test

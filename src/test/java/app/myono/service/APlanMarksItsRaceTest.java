@@ -194,19 +194,16 @@ class APlanMarksItsRaceTest {
     }
 
     @Test
-    @DisplayName("un piano verso una gara è del Premium (22/11, lotto 6): Gratuito e Pro si fermano con la frase, prima di segnare niente")
-    void aRacePlanIsPremium() {
-        for (app.myono.model.PlanInForce plan : java.util.List.of(app.myono.model.PlanInForce.FREE,
-                app.myono.model.PlanInForce.PRO)) {
-            book.setPlanFeatures(TestPlans.on(plan));
-            assertThat(book.create(ATHLETE, race(null, "Mezza di Firenze", TODAY.plusWeeks(10), RaceGoal.HALF_MARATHON))
-                    .error()).as("%s", plan).isEqualTo("plan.feature.racePlans");
-        }
+    @DisplayName("un piano verso una gara è del Pro (22/11, lotto 6; del Premium fino al 24/11): il Gratuito si ferma con la frase, prima di segnare niente")
+    void aRacePlanIsPro() {
+        book.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
+        assertThat(book.create(ATHLETE, race(null, "Mezza di Firenze", TODAY.plusWeeks(10), RaceGoal.HALF_MARATHON))
+                .error()).isEqualTo("plan.feature.racePlans");
         verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
         verify(links, never()).save(any());
 
         when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
-        for (app.myono.model.PlanInForce plan : TestPlans.PREMIUM_AND_UP) {
+        for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
             book.setPlanFeatures(TestPlans.on(plan));
             assertThat(book.create(ATHLETE, race(null, "Mezza di Firenze", TODAY.plusWeeks(10), RaceGoal.HALF_MARATHON))
                     .created()).as("%s", plan).isTrue();
@@ -214,7 +211,7 @@ class APlanMarksItsRaceTest {
     }
 
     @Test
-    @DisplayName("e un piano che non è verso una gara resta di tutti: il Gratuito non si ferma alla frase del Premium")
+    @DisplayName("e un piano che non è verso una gara resta di tutti: il Gratuito non si ferma alla frase dei piani gara")
     void aPlanWithoutARaceIsForEveryone() {
         book.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
         assertThat(book.create(ATHLETE, new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null,

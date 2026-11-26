@@ -272,7 +272,7 @@ class ANewPlanHasThreeWaysTest {
     void aReadPhotoOpensTheEditor() {
         List<MultipartFile> photos = List.of(new MockMultipartFile("photo", "a.jpg", "image/jpeg", new byte[] {1}));
         GymPages.Server server = new GymPages.Server();
-        when(server.intake.from(photos)).thenReturn(new PhotoIntake.Taken(
+        when(server.intake.from(org.mockito.ArgumentMatchers.eq(photos), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(
                 List.of(new app.myono.dto.UploadedImage("image/jpeg", new byte[] {1})), null));
         List<ScannedSchedule.ScannedExercise> read = List.of(new ScannedSchedule.ScannedExercise("Calf raise in piedi",
                 List.of(new ScannedSchedule.ScannedSet("15", new java.math.BigDecimal("60"), (short) 60)), null));
@@ -318,14 +318,14 @@ class ANewPlanHasThreeWaysTest {
         assertThat(flash(first)).containsEntry("scanError", "photo.error.tooMany");
 
         GymPages.Server refused = new GymPages.Server();
-        when(refused.intake.from(photos)).thenReturn(new PhotoIntake.Taken(List.of(), "photo.error.type"));
+        when(refused.intake.from(org.mockito.ArgumentMatchers.eq(photos), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(List.of(), "photo.error.type"));
         RedirectAttributesModelMap second = new RedirectAttributesModelMap();
         assertThat(refused.controller.importPlan(photos, null, null, second, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(second)).containsEntry("scanError", "photo.error.type");
 
         GymPages.Server notCreated = new GymPages.Server();
-        when(notCreated.intake.from(photos)).thenReturn(new PhotoIntake.Taken(
+        when(notCreated.intake.from(org.mockito.ArgumentMatchers.eq(photos), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(
                 List.of(new app.myono.dto.UploadedImage("image/jpeg", new byte[] {1})), null));
         when(notCreated.vision.read(eq(GymPages.ATHLETE), any())).thenReturn(ScannedSchedule.read(List.of(
                 new ScannedSchedule.ScannedExercise("Squat", List.of(), null))));
@@ -419,7 +419,7 @@ class ANewPlanHasThreeWaysTest {
         app.myono.dto.UploadedImage image = new app.myono.dto.UploadedImage("image/jpeg", new byte[] {1});
 
         GymPages.Server read = new GymPages.Server();
-        when(read.intake.from(photos)).thenReturn(new PhotoIntake.Taken(List.of(image), null));
+        when(read.intake.from(org.mockito.ArgumentMatchers.eq(photos), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(List.of(image), null));
         app.myono.dto.PlanBlocksForm form = new app.myono.dto.PlanBlocksForm();
         form.setSport("SWIMMING");
         form.getBlocks().add(new app.myono.dto.PlanBlocksForm.BlockRow());
@@ -432,7 +432,7 @@ class ANewPlanHasThreeWaysTest {
         org.mockito.Mockito.verifyNoInteractions(read.plans);
 
         GymPages.Server unreadable = new GymPages.Server();
-        when(unreadable.intake.from(photos)).thenReturn(new PhotoIntake.Taken(List.of(image), null));
+        when(unreadable.intake.from(org.mockito.ArgumentMatchers.eq(photos), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(List.of(image), null));
         when(unreadable.vision.readBlocks(eq(GymPages.ATHLETE), any(), any()))
                 .thenReturn(app.myono.dto.ScannedBlocks.unavailable("plan.scan.error.unreadable"));
         RedirectAttributesModelMap no = new RedirectAttributesModelMap();

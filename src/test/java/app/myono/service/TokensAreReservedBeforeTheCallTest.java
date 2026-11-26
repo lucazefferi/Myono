@@ -166,7 +166,7 @@ class TokensAreReservedBeforeTheCallTest {
         PlanCaps.Caps free = new PlanCaps.Caps(0, 5, 16, 0, 3, 0, new java.math.BigDecimal("0.20"));
         PlanCaps.Caps paid = TestCaps.daily(1000, 16, 1000, 0);
         AiBudgetGuard guard = new AiBudgetGuard(calls, new RateLimiter(), new IdGenerator(), TestClocks.utc(),
-                TestPlans.of(accounts, AdminAccounts.none()), new PlanCaps(free, paid, paid, paid, paid),
+                TestPlans.of(accounts, AdminAccounts.none()), new PlanCaps(free, paid, paid, paid),
                 TestCaps.monthly(calls), 1000, 0, 50, 0, 30);
         // Tre centesimi spesi stamattina in un pasto scritto: 67.440 token in uscita, non una domanda della settimana.
         ledger.called(athlete, "meal-estimate", 1, java.time.Duration.ofMinutes(1), 3 * 22_480);

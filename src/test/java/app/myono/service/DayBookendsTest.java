@@ -393,7 +393,7 @@ class DayBookendsTest {
     }
 
     @Test
-    @DisplayName("Pro, Premium, prova e Senza limiti: il buongiorno lo scrive il modello come sempre")
+    @DisplayName("Pro, prova e Senza limiti: il buongiorno lo scrive il modello come sempre")
     void thePaidPlansHaveTheModelInTheDay() {
         at(8, 5);
         when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);

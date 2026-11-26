@@ -349,7 +349,7 @@ class AWorkoutIsKeptAsAScheduleTest {
                 + "/" + set.getRestSeconds()).containsExactly("8×40/90", "6×45/120");
         assertThat(created.lines()).containsEntry(bench, plan.getExercises().get(0).getId());
 
-        when(repository.countByUserId(athlete)).thenReturn(50L);
+        when(repository.countByUserIdAndFromWorkoutIsNull(athlete)).thenReturn(50L);
         assertThat(writer.createFromWorkout(athlete, "Un'altra", today)).as("al tetto").isEmpty();
     }
 }

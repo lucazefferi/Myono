@@ -81,22 +81,21 @@ class TheTesterPathTest {
     }
 
     @Test
-    @DisplayName("un minorenne non accetta l'NDA: un accordo firmato da un minore è nullo, e non si scrive niente")
-    void aMinorCannotSign() {
-        // Luca, 07/11: «se risulta che è minorenne l'iscritto, non può andare avanti [...] l'NDA firmato da un minorenne
-        // sarebbe nullo».
+    @DisplayName("sotto i sedici anni non si accetta l'NDA, e non si scrive niente; dai sedici sì")
+    void tooYoungCannotSign() {
+        // Luca, 26/11: «Abbassa il limite di iscrizione all'applicazione a 16 anni compiuti», e «NDA anche a 16». Fino ad
+        // allora 18 (07/11): chi aveva 16 o 17 anni si iscriveva e in beta non entrava.
         accepted();
         assertThat(path.accept(ATHLETE, Card.NDA, true, true,
-                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(18).plusDays(1)), TODAY, NOW))
-                .as("diciott'anni domani").isEqualTo(Outcome.NEEDS_ADULT);
+                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(16).plusDays(1)), TODAY, NOW))
+                .as("sedici anni domani").isEqualTo(Outcome.TOO_YOUNG);
         assertThat(path.accept(ATHLETE, Card.NDA, true, true,
                 new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(15)), TODAY, NOW))
-                .isEqualTo(Outcome.NEEDS_ADULT);
+                .isEqualTo(Outcome.TOO_YOUNG);
         verify(repository, never()).accept(any(), anyString(), anyInt(), any(), any());
-
         assertThat(path.accept(ATHLETE, Card.NDA, true, true,
-                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(18)), TODAY, NOW))
-                .as("diciott'anni oggi").isEqualTo(Outcome.NEXT);
+                new TesterAgreements.Identity("Davide", "Rossi", TODAY.minusYears(16)), TODAY, NOW))
+                .as("sedici anni oggi").isEqualTo(Outcome.NEXT);
     }
 
     @Test

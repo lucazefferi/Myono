@@ -282,10 +282,11 @@ public class OneShotCoach {
                 // Nessuno di questi chiamanti manda foto: la corsia delle immagini ha la sua
                 // guardia, e qui il valore non puo' arrivare. Mappato invece che ignorato perche'
                 // uno switch esaustivo e' cio' che ha fatto trovare tutti questi punti.
-                case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> dailyCap;
+                case DAILY_CAP_REACHED -> dailyCap;
                 case SYSTEM_BUSY -> busy;
                 // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
-                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                        PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
             };
         }
     }

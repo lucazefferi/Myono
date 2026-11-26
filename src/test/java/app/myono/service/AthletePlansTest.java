@@ -112,8 +112,8 @@ class AthletePlansTest {
         account(AthletePlan.PRO, AccountStatus.ACTIVE, false, MONDAY.plus(Duration.ofDays(5)));
         assertThat(plans(AdminAccounts.none()).of(athlete)).isEqualTo(PlanInForce.PRO);
 
-        account(AthletePlan.PREMIUM, AccountStatus.ACTIVE, true, null);
-        assertThat(plans(AdminAccounts.none()).of(athlete)).isEqualTo(PlanInForce.PREMIUM);
+        account(AthletePlan.PRO, AccountStatus.ACTIVE, true, null);
+        assertThat(plans(AdminAccounts.none()).of(athlete)).isEqualTo(PlanInForce.PRO);
         verify(accounts, never()).startTrial(any(), any());
     }
 
@@ -219,12 +219,12 @@ class AthletePlansTest {
         AthletePlans plans = plans(AdminAccounts.none());
         assertThat(plans.of(athlete)).isEqualTo(PlanInForce.FREE);
 
-        account(AthletePlan.PREMIUM, AccountStatus.ACTIVE, false, null);
+        account(AthletePlan.PRO, AccountStatus.ACTIVE, false, null);
         assertThat(plans.of(athlete)).as("ancora in memoria").isEqualTo(PlanInForce.FREE);
         verify(accounts, times(1)).findById(athlete);
 
         plans.forget(athlete);
-        assertThat(plans.of(athlete)).as("dimenticata").isEqualTo(PlanInForce.PREMIUM);
+        assertThat(plans.of(athlete)).as("dimenticata").isEqualTo(PlanInForce.PRO);
     }
 
     /**

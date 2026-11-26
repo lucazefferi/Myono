@@ -23,6 +23,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
 | **Foto di un referto delle analisi** | dal 25/10, la trascrizione dei valori - esame, numero con il suo segno («< 1,0»), unità, riferimento del laboratorio, campione (sangue o urine), data del prelievo o del referto, e laboratorio - senza giudizio; niente si salva finché l'atleta non conferma nel foglio «Controlla i valori». Fra più fasce prende quella del sesso dell'atleta (il sesso del profilo è l'unico suo dato che va al modello qui), del mattino, della sufficienza. Lascia fuori, nome e risultato, sostanze e alcol, infezioni a trasmissione sessuale e del sangue, gravidanza, genetica e il livello di un farmaco, e il server scarta comunque quelli che arrivano (`LabAnalyte.isLeftOut`) (`docs/DECISIONI.md` 2026-10-25 (3), (13) e (14)) | `LabVisionService` |
 | **Foto di un referto medico** | dal 20/11, la trascrizione del testo clinico - tecnica, notizie cliniche, referto, conclusioni - con il tipo, la zona e le date, **senza nome, codice fiscale, data di nascita e indirizzo**; non giudica | `ReportVisionService.INSTRUCTIONS` |
+| **Una lettura sola per analisi e referti** | dal 24/11 (DA-FARE §107, `MedicalPaperReader`): le due righe qui sopra sono una chiamata sola. Il modello dice che cosa c'è nelle foto e trascrive: i valori di laboratorio con le regole delle analisi, il testo clinico con quelle dei referti, tutti e due se ci sono tutti e due. Quando non c'è niente da tenere dice perché, **in un vocabolario chiuso** (che cosa c'è nella foto: una ricetta, un piano alimentare, una scheda, del cibo, una persona, un altro documento; o che cosa la rende illeggibile: sfocata, scura, tagliata, troppo piccola, un riflesso): la frase la scrive Java da quella parola, mai il modello. Niente giudizi né diagnosi, come prima | la stessa trascrizione delle due righe sopra (`transcriptPasses`), su tutta la risposta; una parola fuori dal vocabolario è la frase generica, e la lettura delle due parti resta di Java (`LabVisionService.parse`, `ReportVisionService.parse`) |
 | **Spiegazione di un referto** | dal 20/11, a richiesta (un bottone sul referto): il contenuto in parole di tutti i giorni, **finding per finding** (cos'è la struttura, cosa dice il referto di quella, cosa può voler dire nella vita e nello sport come possibilità), le cose a posto raggruppate, poi la conclusione e cosa significa per quella zona quando ci si allena; fino a circa 250 parole; solo quello che il referto dice, mai una certezza; vede gli sport che l'atleta allena, i nomi degli infortuni aperti e quello a cui il referto è collegato (mai le note); si salva sul referto e si rifà solo se lo si chiede | `MedicalReportService.EXPLAIN_RULES` |
 | **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
 | **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7); dal 09/11 **una nota per argomento** (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando era stata detta, e una nota che mescola più argomenti si divide (`docs/DECISIONI.md` 2026-11-09 (16)) | `NoteMerger` |
@@ -162,8 +163,10 @@ dall'atleta al primo passo, mai dalla foto. Stessa chiamata della palestra (un m
 riserva delle foto, il posto, la ricevuta con l'etichetta `photo:blocks-scan`, il controllo delle trascrizioni). Quello
 che torna lo pulisce Java (`BlocksJson`: tipi che non ci sono, misure fuori scala, due misure su un blocco, stazioni
 fuori da Hyrox, al più 20 blocchi) e **riempie il passo «Scheda» senza salvarlo**: la scheda nasce con «Crea scheda»,
-con gli stessi controlli di una scritta a mano. «Me la scrive Myono» per questi sport è «A breve»: il modello non scrive
-ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi.
+con gli stessi controlli di una scritta a mano. «Me lo scrive Myono» per questi sport è «A breve»: il modello non scrive
+ancora schede a blocchi, e i modelli in Java (L6) restano nella pagina dei blocchi. **Tranne Hyrox e CrossFit, dal 25/11**:
+lì la carta sceglie Java, dal catalogo degli allenamenti, per lo stimolo chiesto, il livello e il luogo dell'atleta
+(`ScheduleTemplates.pickFor`), e il modello non entra (DECISIONI 2026-11-25 (9)).
 
 **Dal 25/10 il coach legge le analisi** (`LabFacts`, nella chat e in `AthletePortrait`, non nei riquadri della home): l'ultimo
 valore di ogni esame **del catalogo**, per chiave (`ferritin`, non il nome scritto), con i giorni dal prelievo contati da
@@ -1088,7 +1091,9 @@ coach, il builder - legge solo quelle di palestra (`TrainingPlanService.gym`): u
 senza esercizi», che non è. **Una seduta legata a una scheda a blocchi** arriva invece con i blocchi in una riga e i conti
 fatti da Java (`PlanBlocksInWords`, al più dodici blocchi): «following the schedule "Ripetute", made of these blocks: warm-up
 2 km at 6:00/km; work 6 x 1000 m at 4:38/km, 90 s recovery; … Total 8 km, about 57 min»; dal V157 un blocco con le serie
-diverse le dice una per una, «work 4 sets: 1000 m at 4:30, 90 s recovery + … + 2000 m at 4:40». Il passo di una serie lo
+diverse le dice una per una, «work 4 sets: 1000 m at 4:30, 90 s recovery + … + 2000 m at 4:40»; dal 24/11 (V251) un blocco
+che nomina un esercizio del catalogo lo dice col suo nome inglese («work barbell thruster at 21 × 43
+kg»), come una stazione di Hyrox dice la sua. Il passo di una serie lo
 scrive l'atleta (al più 40 caratteri) e passa com'è, come la nota della seduta. `docs/DECISIONI.md` 2026-10-08 (19) e
 2026-10-09 (1). **Una seduta più corta della sua scheda** - accorciata da un dolore, da una riorganizzazione o a mano - lo dice
 subito dopo i blocchi: «THIS SESSION IS SHORTER than its schedule (10 km instead of the schedule's total): talk about this
@@ -1547,6 +1552,10 @@ il lavoro notturno prende al più il 30% del tetto di piattaforma, così la nott
 > controlli; i conti e le eccezioni sono in `docs/prodotto/LIMITI.md`, `docs/DECISIONI.md` 2026-10-23 (9). Un pasto scritto senza foto è una domanda, non una foto (S-092). Al tetto
 l'atleta legge un messaggio gentile e riprova più tardi: un rifiuto è meglio di una fattura senza
 fine.
+> **[24/11] Due piani** (DECISIONI 2026-11-24 (6), DA-FARE §107): il Premium non c'è più. Pro e prova 25 domande e 15 foto al
+> giorno, tutte di fila, 2,50 € al mese (la prova 1,17 € per i suoi 14 giorni); Gratuito 5 domande e 3 foto a settimana, 0,30 €.
+> Una foto che il modello non legge non conta (passa alla corsia `unread:`), e il suo costo sì. Il resto della nota sotto è
+> com'era il 22/11.
 > **[22/11] I tetti sono del piano, e sopra le corsie c'è il mese in euro** (lotto 4, `docs/DECISIONI.md` 2026-11-22 (10),
 > la nota «dopo»). Le 25 domande e le 10 foto di sopra erano di tutti: ora il Pro ha 15 domande e 3 foto al giorno, il
 > Premium e la prova 50 e 15, il Gratuito 5 domande **a settimana** (i soli messaggi in chat, Luca 22/11) e 3 foto **al

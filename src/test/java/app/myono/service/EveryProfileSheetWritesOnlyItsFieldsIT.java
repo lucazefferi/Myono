@@ -57,7 +57,7 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
             Map.entry("weightKg", "weight_kg"), Map.entry("heightCm", "height_cm"), Map.entry("maxHr", "max_hr"),
             Map.entry("sex", "sex"), Map.entry("lifestyle", "lifestyle"), Map.entry("athleteType", "athlete_type"),
             Map.entry("waistCm", "waist_cm"), Map.entry("neckCm", "neck_cm"), Map.entry("hipCm", "hip_cm"),
-            Map.entry("preferredLanguage", "preferred_language"));
+            Map.entry("preferredLanguage", "preferred_language"), Map.entry("trainingPlace", "training_place"));
 
     /** Un valore nuovo per ogni campo, scritto come lo scrive l'atleta nel foglio. */
     private static final Map<String, String> TYPED = Map.ofEntries(
@@ -65,7 +65,7 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
             Map.entry("weightKg", "63,5"), Map.entry("heightCm", "170"), Map.entry("maxHr", "181"),
             Map.entry("sex", "male"), Map.entry("lifestyle", "sedentary"), Map.entry("athleteType", "runner"),
             Map.entry("waistCm", "81,5"), Map.entry("neckCm", "34"), Map.entry("hipCm", "96"),
-            Map.entry("preferredLanguage", "en"));
+            Map.entry("preferredLanguage", "en"), Map.entry("trainingPlace", "home_dumbbells"));
 
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
@@ -117,7 +117,7 @@ class EveryProfileSheetWritesOnlyItsFieldsIT extends DatabaseIntegrationTestBase
         UUID athlete = ItUsers.insert(jdbc, "ogni-foglio");
         jdbc.update("""
                 UPDATE users SET display_name = 'Giulia', birth_date = DATE '1993-04-12', weight_kg = 62,
-                       height_cm = 168, max_hr = 190, sex = 'female', lifestyle = 'active', athlete_type = 'hybrid',
+                       height_cm = 168, max_hr = 190, sex = 'female', lifestyle = 'active', athlete_type = 'hybrid', training_place = 'FULL_GYM',
                        waist_cm = 80, neck_cm = 32, hip_cm = 94, preferred_language = 'it',
                        time_zone = 'Europe/Rome', onboarding_done_at = now()
                  WHERE id = ?""", athlete);

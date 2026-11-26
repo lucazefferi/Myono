@@ -39,7 +39,7 @@ class AdminUsersTest {
     private final AthletePlans plans = spy(new AthletePlans(mock(UserAccountRepository.class), admins, 14,
             Clock.fixed(NOW, AppOpens.ZONE)));
     /** I tetti al mese dei piani come la configurazione (DECISIONI 2026-11-21 (8)), dal posto che li fa rispettare. */
-    private final PlanCaps caps = new PlanCaps(month("0.20"), month("1.00"), month("3.00"), month("1.50"),
+    private final PlanCaps caps = new PlanCaps(month("0.20"), month("1.00"), month("1.50"),
             TestCaps.daily(10, 10, 10, 0));
     private final GdprService gdpr = mock(GdprService.class);
     private final app.myono.security.SessionTerminator sessions = mock(app.myono.security.SessionTerminator.class);
@@ -95,12 +95,20 @@ class AdminUsersTest {
     @DisplayName("il piano di un atleta: scritto da adesso, una riga nel registro, e il piano in vigore dimenticato")
     void aPlanIsWrittenRecordedAndForgotten() {
         exists(athlete, "atleta@example.test", "FREE");
-        users.changePlan(me, athlete, "PREMIUM");
-        verify(rows).setPlan(athlete, "PREMIUM", false, NOW);
+        users.changePlan(me, athlete, "PRO");
+        verify(rows).setPlan(athlete, "PRO", false, NOW);
         verify(rows).recordChange(any(), org.mockito.ArgumentMatchers.eq(me), org.mockito.ArgumentMatchers.eq(athlete),
                 org.mockito.ArgumentMatchers.eq("PLAN"), org.mockito.ArgumentMatchers.eq("FREE"),
-                org.mockito.ArgumentMatchers.eq("PREMIUM"));
+                org.mockito.ArgumentMatchers.eq("PRO"));
         verify(plans).forget(athlete);
+    }
+
+    @Test
+    @DisplayName("il Premium non si assegna più (24/11): un modulo di prima che lo manda si rifiuta senza scrivere niente")
+    void premiumIsGone() {
+        exists(athlete, "atleta@example.test", "FREE");
+        assertThatThrownBy(() -> users.changePlan(me, athlete, "PREMIUM")).isInstanceOf(AdminUsers.Refused.class);
+        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any());
     }
 
     @Test

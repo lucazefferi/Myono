@@ -191,6 +191,7 @@ public class ScheduleVisionService {
         }
         List<ScannedExercise> exercises = parse(reply.text());
         if (exercises.isEmpty()) {
+            budget.photoUnread(reply.callId());
             return ScannedSchedule.unavailable("plan.scan.error.unreadable");
         }
         log.info("Schedule scan read {} exercises from {} photo(s) for user {}",
@@ -220,6 +221,7 @@ public class ScheduleVisionService {
         }
         app.myono.dto.PlanBlocksForm form = parseBlocks(reply.text(), sport);
         if (form.getBlocks().isEmpty()) {
+            budget.photoUnread(reply.callId());
             return ScannedBlocks.unavailable("plan.scan.error.unreadable");
         }
         log.info("Blocks scan read {} blocks from {} photo(s) for user {}",
@@ -246,8 +248,16 @@ public class ScheduleVisionService {
                 stations);
     }
 
-    /** What the model said, or why it said nothing: the text has passed the checks when it is there. */
-    private record Reply(String text, String messageKey) {
+    /**
+     * What the model said, or why it said nothing: the text has passed the checks when it is there. {@code callId} is the
+     * photo's row in the ledger, for {@link AiBudgetGuard#photoUnread} when the text turns out to hold nothing readable
+     * (24/11, DA-FARE §107 punto 5: a photo the model did not read does not count).
+     */
+    private record Reply(String text, String messageKey, UUID callId) {
+
+        static Reply refused(String messageKey) {
+            return new Reply(null, messageKey, null);
+        }
     }
 
     /**
@@ -257,17 +267,17 @@ public class ScheduleVisionService {
      */
     private Reply call(UUID userId, List<UploadedImage> photos, String instructions, String ask, String label) {
         if (photos == null || photos.isEmpty()) {
-            return new Reply(null, "plan.scan.error.noPhoto");
+            return Reply.refused("plan.scan.error.noPhoto");
         }
         if (photos.size() > MAX_PHOTOS) {
-            return new Reply(null, "plan.scan.error.tooManyPhotos");
+            return Reply.refused("plan.scan.error.tooManyPhotos");
         }
 
         List<Media> images = new ArrayList<>();
         for (UploadedImage photo : photos) {
             String rejection = AiPhotoRules.reject(photo);
             if (rejection != null) {
-                return new Reply(null, rejection);
+                return Reply.refused(rejection);
             }
             images.add(new Media(AiPhotoRules.mimeTypeOf(photo.contentType()),
                     new ByteArrayResource(photo.content())));
@@ -275,22 +285,22 @@ public class ScheduleVisionService {
 
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
-            return new Reply(null, "plan.scan.error.unavailable");
+            return Reply.refused("plan.scan.error.unavailable");
         }
 
         AiBudgetGuard.Refusal refusal = budget.photoAllowance(userId);
         if (refusal != null) {
-            return new Reply(null, messageKeyFor(refusal));
+            return Reply.refused(messageKeyFor(refusal));
         }
         if (!budget.tryAcquireCallSlot(userId)) {
-            return new Reply(null, "plan.scan.error.busy");
+            return Reply.refused("plan.scan.error.busy");
         }
         // The gate that decides, as one step under the athlete's lock: the pre-check above is
         // for the fast refusal and its message. Security audit of September 2026, M-7.
         AiBudgetGuard.Reservation reservation = budget.reservePhoto(userId, AiBudgetGuard.PHOTO_PREFIX + label);
         if (reservation.refused()) {
             budget.releaseCallSlot(userId);
-            return new Reply(null, "plan.scan.error.busy");
+            return Reply.refused("plan.scan.error.busy");
         }
         UUID callId = reservation.callId();
 
@@ -308,13 +318,15 @@ public class ScheduleVisionService {
 
             String text = ModelReply.text(response);
             if (!topicPolicy.transcriptPasses(text, "schedule scan")) {
-                return new Reply(null, CoachTopicPolicy.WITHHELD_KEY);
+                budget.photoUnread(callId);
+                return Reply.refused(CoachTopicPolicy.WITHHELD_KEY);
             }
-            return new Reply(text, null);
+            return new Reply(text, null, callId);
 
         } catch (RuntimeException e) {
             log.warn("Schedule scan failed for user {}: {}", userId, e.toString());
-            return new Reply(null, "plan.scan.error.providerDown");
+            budget.photoUnread(callId);
+            return Reply.refused("plan.scan.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);
         }
@@ -371,10 +383,10 @@ public class ScheduleVisionService {
         return switch (refusal) {
             case TOO_FAST -> "plan.scan.error.tooFast";
             case DAILY_CAP_REACHED -> "plan.scan.error.dailyCap";
-                case PHOTO_CAP_REACHED -> "plan.scan.error.photoCap";
             case SYSTEM_BUSY -> "plan.scan.error.busy";
             // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
-            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                    PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
         };
     }
 }

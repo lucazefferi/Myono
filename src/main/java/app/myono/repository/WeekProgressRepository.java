@@ -84,12 +84,30 @@ public class WeekProgressRepository {
                     metersBySport.merge(sport, rs.getDouble("meters"), Double::sum);
                 }, zone.getId(), userId, java.sql.Timestamp.from(weekStart));
 
+        // E la corsa dentro una seduta di Hyrox fatta (25/11, Luca: «Allenamento hyrox se ci sono km di corsa deve
+        // contarli»): l'allenamento conta per l'Hyrox, giorno e metri tutti, e i chilometri di corsa che la seduta dice
+        // (run_km, V254) vanno anche alla corsa. Solo i chilometri: un giorno di Hyrox non è una delle «3 corse a settimana».
+        jdbc.query("""
+                SELECT COALESCE(sum(p.run_km), 0) AS run_km
+                FROM planned_sessions p
+                JOIN activities a ON a.id = p.done_activity_id AND a.user_id = p.user_id
+                WHERE p.user_id = ? AND p.run_km IS NOT NULL AND p.sport_type = 'HYROX' AND a.start_time >= ?
+                """,
+                (java.sql.ResultSet rs) -> {
+                    java.math.BigDecimal km = rs.getBigDecimal("run_km");
+                    if (km != null && km.signum() > 0) {
+                        metersBySport.merge(SportType.RUNNING, km.doubleValue() * 1000, Double::sum);
+                    }
+                }, userId, java.sql.Timestamp.from(weekStart));
+
         addTickedByHand(userId, weekStart, zone, daysBySport);
 
         Map<SportType, WeekTotals> bySport = new EnumMap<>(SportType.class);
         daysBySport.forEach((sport, days) ->
                 bySport.put(sport, new WeekTotals(days.size(),
                         metersBySport.getOrDefault(sport, 0.0), Set.copyOf(days))));
+        // La corsa di una seduta di Hyrox in una settimana senza corse: i chilometri, nessun giorno.
+        metersBySport.forEach((sport, metres) -> bySport.putIfAbsent(sport, new WeekTotals(0, metres, Set.of())));
         return bySport;
     }
 

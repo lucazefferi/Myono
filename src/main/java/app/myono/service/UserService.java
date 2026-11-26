@@ -228,6 +228,18 @@ public class UserService {
         return rawEmail.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** Dove si allena l'atleta (V253), o null se non l'ha detto. */
+    @Transactional(readOnly = true)
+    public app.myono.model.GymPlace trainingPlaceOf(UUID userId) {
+        return users.findById(userId).map(UserAccount::getTrainingPlace).orElse(null);
+    }
+
+    /** Il luogo che arriva dal foglio del profilo: uno dei quattro per id, o null. */
+    static app.myono.model.GymPlace placeOf(String id) {
+        return id == null ? null : java.util.Arrays.stream(app.myono.model.GymPlace.values())
+                .filter(place -> place.id().equals(id.strip())).findFirst().orElse(null);
+    }
+
     @Transactional(readOnly = true)
     public AthleteProfile getProfile(UUID userId) {
         return AthleteProfile.from(require(userId));
@@ -325,6 +337,11 @@ public class UserService {
         // un'etichetta che il coach poi legge come se fosse dell'atleta.
         if (fields.contains("athleteType")) {
             account.setAthleteType(app.myono.model.AthleteType.fromId(form.getAthleteType()).orElse(null));
+        }
+        // Dove si allena (V253): un valore fuori dall'elenco è «non l'ha detto», come il tipo di atleta - mai
+        // GymPlace.fromId, che per un valore sconosciuto risponde «palestra completa».
+        if (fields.contains("trainingPlace")) {
+            account.setTrainingPlace(placeOf(form.getTrainingPlace()));
         }
         if (fields.contains("waistCm")) {
             account.setWaistCm(form.getWaistCm());

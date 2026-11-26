@@ -143,6 +143,24 @@ class TheWatchLapsFillTheRepeatsTest {
                 new WatchLaps.Fill(2, 0, 3, 296, null, null));
     }
 
+    /**
+     * E così un blocco che nomina un esercizio del catalogo (V251): i mille metri al vogatore di un WOD non sono un giro
+     * dell'orologio, per la stessa ragione dello SkiErg di Hyrox. Senza la regola prendevano il giro della corsa dopo.
+     */
+    @Test
+    @DisplayName("un blocco che nomina un esercizio non prende il giro della corsa dopo")
+    void aNamedExerciseDoesNotTakeTheRunsLap() {
+        List<WorkoutBlockLogView> wod = List.of(block(1, Kind.WORK, 1000, null, null, null, 1),
+                new WorkoutBlockLogView(UUID.randomUUID(), 2, Kind.WORK, 1000, null, null, null, null, null, false,
+                        SportType.CROSSFIT, reps(1), null, null, "Rowing_Stationary"),
+                block(3, Kind.WORK, 1000, null, null, null, 1));
+        List<ActivityLap> laps = List.of(lap(1, 301.2, 1002.0), lap(2, 262, 40.0), lap(3, 296.4, 998.0));
+
+        assertThat(WatchLaps.match(wod, laps)).containsExactly(
+                new WatchLaps.Fill(0, 0, 1, 301, null, null),
+                new WatchLaps.Fill(2, 0, 3, 296, null, null));
+    }
+
     @Test
     @DisplayName("senza giri, o con giri che non sono i blocchi, non si riempie niente")
     void nothingFits() {

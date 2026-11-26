@@ -31,8 +31,8 @@ import app.myono.service.PlanFeatures;
  * «I piani», dove porta «Vedi i piani» al limite (lotto 5; DECISIONI 2026-11-22 (10), punto 5; la cattura approvata
  * 0-piani): tre carte, «Il tuo piano» su quella in vigore, i numeri dai tetti veri e niente che sembri un pagamento.
  *
- * <p>I tetti qui sono diversi da quelli di produzione di proposito - 7 domande a settimana, 4 foto al mese, 12 e 2 al giorno
- * del Pro, 40 e 9 del Premium, 21 giorni di prova -: una pagina che scrivesse a mano 5, 3, 15, 50 sarebbe verde con i numeri
+ * <p>I tetti qui sono diversi da quelli di produzione di proposito - 7 domande e 4 foto a settimana, 12 e 9 al giorno del
+ * Pro, 21 giorni di prova -: una pagina che scrivesse a mano 5, 3, 25, 15 sarebbe verde con i numeri
  * di oggi e direbbe il falso il giorno in cui una proprietà cambia.
  */
 class ThePlansPageTest {
@@ -41,9 +41,7 @@ class ThePlansPageTest {
 
     private static PlanCaps caps() {
         return new PlanCaps(7, 16, 4, 200_000, new BigDecimal("0.20"),
-                12, 16, 2, 1_000_000, new BigDecimal("1.00"),
-                40, 16, 9, 3_000_000, new BigDecimal("3.00"),
-                new BigDecimal("1.50"), 500_000);
+                12, 16, 9, 1_000_000, new BigDecimal("1.00"), 21, 500_000);
     }
 
     private static String page(PlanInForce plan) {
@@ -63,20 +61,22 @@ class ThePlansPageTest {
     }
 
     @Test
-    @DisplayName("tre carte, con quello che fa ogni piano e i numeri dalle proprietà")
-    void threeCardsWithTheRealNumbers() {
+    @DisplayName("due carte, con quello che fa ogni piano e i numeri dalle proprietà; il Premium non c'è più (24/11)")
+    void twoCardsWithTheRealNumbers() {
         String read = read(page(PlanInForce.FREE));
 
-        assertThat(read).contains("I piani").contains("Gratuito").contains("Pro").contains("Premium");
+        assertThat(read).contains("I piani").contains("Due piani").contains("Gratuito").contains("Pro")
+                .doesNotContain("Premium");
+        assertThat(read.split("class=\"card pain-back plan-tier\"", -1)).as("due carte").hasSize(1);
         assertThat(read).contains("Schede, piani e calendario per ogni sport")
                 .contains("«Riorganizza la settimana» quando vuoi")
-                .contains("7 domande al coach a settimana, 4 foto al mese")
+                .contains("7 domande al coach e 4 foto a settimana")
                 .contains("Il coach in chat, 12 domande al giorno")
-                .contains("2 foto al giorno: schede, piatti, piani, referti")
-                .contains("Piani gara con avvicinamento e scarico")
-                .contains("40 domande e 9 foto al giorno")
-                .contains("chi si iscrive comincia con 21 giorni di Premium");
-        assertThat(read).as("nessun numero scritto a mano").doesNotContain("5 domande", "15 domande", "50 domande");
+                .contains("9 foto al giorno: schede, piatti, piani, referti")
+                .as("i piani gara sono del Pro").contains("Piani gara con avvicinamento e scarico")
+                .contains("chi si iscrive comincia con 21 giorni di Pro");
+        assertThat(read).as("nessun numero scritto a mano").doesNotContain("5 domande", "15 domande", "25 domande");
+        assertThat(page(PlanInForce.FREE).split("plan-tier", -1)).as("due carte").hasSize(3);
     }
 
     @Test
@@ -94,17 +94,17 @@ class ThePlansPageTest {
     }
 
     @Test
-    @DisplayName("«Il tuo piano» sulla carta in vigore; la prova sul Premium, con il giorno in cui finisce; «Senza limiti» nessuna")
+    @DisplayName("«Il tuo piano» sulla carta in vigore; la prova sul Pro, con il giorno in cui finisce; «Senza limiti» nessuna")
     void yourPlanIsMarked() {
-        for (Map.Entry<PlanInForce, String> one : Map.of(PlanInForce.FREE, "Gratuito", PlanInForce.PRO, "Pro",
-                PlanInForce.PREMIUM, "Premium").entrySet()) {
+        for (Map.Entry<PlanInForce, String> one : Map.of(PlanInForce.FREE, "Gratuito", PlanInForce.PRO, "Pro")
+                .entrySet()) {
             String read = read(page(one.getKey()));
             assertThat(read).as(one.getKey().name()).contains("Il tuo piano " + one.getValue() + " ");
             assertThat(read.split("Il tuo piano", -1)).as("una carta sola").hasSize(2);
         }
         String trial = read(page(PlanInForce.TRIAL));
         // Il mese lo scrive l'orologio della pagina nella lingua dell'atleta; quello delle prove è in inglese.
-        assertThat(trial).containsPattern("In prova fino al 6 \\S+ Premium").doesNotContain("Il tuo piano");
+        assertThat(trial).containsPattern("In prova fino al 6 \\S+ Pro").doesNotContain("Il tuo piano");
         assertThat(read(page(PlanInForce.UNLIMITED))).doesNotContain("Il tuo piano").doesNotContain("In prova");
     }
 

@@ -7,7 +7,10 @@
 
   LA CARTA DELL'ESERCIZIO, CON I BLOCCHI AL POSTO DELLE SERIE: le stesse classi (.session-exercise, .session-grid,
   .plan-tick, .session-add-set, .session-note) e gli stessi gesti. Il disco con il numero, il titolo con il tipo - la
-  stazione di Hyrox, o «Corsa» per un lavoro di Hyrox senza stazione - e la misura («Ripetute · 6 × 1000 m»), il «2/6» delle ripetute spuntate; sotto, il bersaglio e il
+  stazione di Hyrox, «Corsa» per un lavoro di Hyrox senza stazione, o l'esercizio del catalogo che un blocco di CrossFit
+  nomina (V251: «Thruster con bilanciere») - e la misura; un movimento che si conta e non ha metri ne' tempo dice al
+  suo posto le ripetizioni e il carico («Thruster con bilanciere · 21 × 43 kg», «Wall balls · 25 × 6 kg»), perche' di un
+  WOD con le carte chiuse si deve leggere quanto c'e' da fare («Ripetute · 6 × 1000 m»), il «2/6» delle ripetute spuntate; sotto, il bersaglio e il
   recupero; una riga per ripetuta con le sue caselle e la spunta; «+ Aggiungi ripetuta»; la nota.
 
   LE CASELLE LE DECIDE IL BLOCCO (WorkoutBlockLogView.columns): tempo, passo calcolato dal tempo e recupero su un blocco a
@@ -37,8 +40,10 @@
          th:attr="open=${cardOpen == false} ? null : 'open'"
          th:id="'session-block-' + ${block.id()}"
          th:with="finished=${workout.isFinished()},
-                  title=#{${block.titleKey()}},
-                  heading=${block.uniform()} ? (${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()})
+                  named=${exercisePhotos?.nameOf(block.catalogId(), #locale.language)},
+                  title=${named != null} ? ${named} : #{${block.titleKey()}},
+                  counted=${block.measure().isEmpty() and (named != null or block.station() != null) and !#strings.isEmpty(block.target())},
+                  heading=${block.uniform()} ? (${counted} ? ${title} + ' · ' + ${block.target()} : (${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()}))
                           : ${title} + ' · ' + #{plan.blocks.setsCount(${block.reps().size()})}">
     <summary class="card-top session-exercise-head">
         <span class="session-exercise-n" aria-hidden="true" th:text="${block.number()}">1</span>

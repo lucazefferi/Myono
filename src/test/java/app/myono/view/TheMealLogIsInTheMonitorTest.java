@@ -90,7 +90,7 @@ class TheMealLogIsInTheMonitorTest {
         assertThat(camera).as("la macchina fotografica").isPositive();
         assertThat(field).as("poi la casella").isGreaterThan(camera);
         assertThat(send).as("poi l'invio, sulla stessa riga").isGreaterThan(field);
-        assertThat(row).containsPattern("<input type=\"file\" id=\"meal-photo\" name=\"photo\" accept=\"image/\\*\" multiple>");
+        assertThat(row).containsPattern("<input type=\"file\" id=\"meal-photo\" name=\"photo\" accept=\"image/\\*\" multiple[^>]*>");
         String text = opening(TemplatePages.element(row, "<input type=\"text\" name=\"meal\""));
         assertThat(text).as("il nome della foto nel segnaposto, il valore vuoto: viaggia al modello come parole")
                 .contains("data-chosen-name").contains("placeholder=\"O scrivi:").doesNotContainPattern("value=\"[^\"]");

@@ -95,15 +95,22 @@ public class ExerciseCatalogLoader implements InitializingBean {
      * database di produzione; scritto nel registro a ogni avvio lo legge chiunque veda il deploy. Solo due numeri:
      * nessun id, nessun atleta.
      *
-     * <p><b>Quanto costa.</b> Gli esercizi ritirati sono qualche decina, e le due tabelle hanno un indice su
-     * {@code catalog_id} (V139): una ricerca per id ritirato, una volta per avvio.
+     * <p>Dalla V251 contano anche i blocchi che nominano un esercizio, nelle schede e nelle sedute: una migrazione che
+     * un giorno togliesse un id deve prima spostare anche quelli, o la chiave esterna la ferma.
+     *
+     * <p><b>Quanto costa.</b> Gli esercizi ritirati sono qualche decina, e le quattro tabelle hanno un indice su
+     * {@code catalog_id} (V139, V251): una ricerca per id ritirato, una volta per avvio.
      */
     LeftBehind leftOnARetiredId() {
         return jdbc.queryForObject("""
                 SELECT (SELECT count(*) FROM training_plan_exercises e
-                         WHERE e.catalog_id IN (SELECT id FROM exercise_catalog WHERE retired)),
+                         WHERE e.catalog_id IN (SELECT id FROM exercise_catalog WHERE retired))
+                     + (SELECT count(*) FROM training_plan_blocks b
+                         WHERE b.catalog_id IN (SELECT id FROM exercise_catalog WHERE retired)),
                        (SELECT count(*) FROM workout_exercise_notes n
                          WHERE n.catalog_id IN (SELECT id FROM exercise_catalog WHERE retired))
+                     + (SELECT count(*) FROM workout_blocks w
+                         WHERE w.catalog_id IN (SELECT id FROM exercise_catalog WHERE retired))
                 """, (row, n) -> new LeftBehind(row.getLong(1), row.getLong(2)));
     }
 

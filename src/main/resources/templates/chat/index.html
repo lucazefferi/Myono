@@ -197,7 +197,7 @@
                        th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
                     <span th:replace="~{fragments/icons :: icon('camera')}"></span>
                     <span class="sr-only" th:text="${clipSays}">Attach a photo</span>
-                    <input type="file" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}">
+                    <input type="file" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).CHAT.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                 </label>
             </th:block>
 

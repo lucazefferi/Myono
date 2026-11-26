@@ -145,7 +145,7 @@ class APastMealTest {
         assertThat(refused.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: sheetError");
         assertThat(refused.getModelAndView().getModel()).containsEntry("nutritionError", "nutrition.error.dayOutOfReach");
         assertThat(refused.getResponse().getHeader("HX-Retarget")).isEqualTo("#pasto-error");
-        verify(food.photos, never()).from(any());
+        verify(food.photos, never()).from(any(), any());
         verify(food.nutrition, never()).log(any(), any(), any(), any());
 
         BodyPages.Answer back = BodyPages.perform(food.mvc, MockMvcRequestBuilders.multipart("/nutrition")

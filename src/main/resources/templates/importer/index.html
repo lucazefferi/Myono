@@ -20,7 +20,7 @@
             </summary>
             <p class="explain-body" th:text="#{explain.import}">Explanation.</p>
         </details>
-        <p class="muted" th:text="#{import.intro(${maxFiles})}">From your watch or bike computer, up to 20 files at a time.</p>
+        <p class="muted" th:text="#{import.intro(${maxFiles})}">From your watch or bike computer, up to 5 files at a time.</p>
     </header>
 
     <!--/* Un caricamento respinto (troppi file, nessun file, il limite dell'ora) si porta in vista
@@ -67,7 +67,7 @@
             </span>
             <span class="import-drop-title" th:text="#{import.drop}">Choose the .FIT files</span>
             <span class="import-drop-hint" th:text="#{import.drop.hint}">Uploading the same file twice is harmless.</span>
-            <input type="file" id="files" name="files" accept=".fit" multiple required>
+            <input type="file" id="files" name="files" accept=".fit" multiple required th:with="filesMost=${T(app.myono.controller.ImportController).MAX_FILES_PER_REQUEST}" th:attr="data-files-most=${filesMost},data-files-most-said=#{import.most.chosen}">
         </label>
         <p class="magic-fill-chosen" hidden th:attr="data-many=#{import.chosen.many}"></p>
         <!--/* Che fine fanno: si leggono sul server, e il file si butta quando l'importazione finisce

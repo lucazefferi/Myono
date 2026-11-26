@@ -76,7 +76,7 @@ public class NutritionController {
 
     /** The refusals that are about the photograph: sending the same one again would be refused again. */
     private static final Set<String> ABOUT_THE_PHOTO = Set.of("nutrition.error.notReadable",
-            "nutrition.error.photoCap", "nutrition.error.tooManyPhotos");
+            "nutrition.error.tooManyPhotos");
 
     private final NutritionService nutrition;
     private final PhotoUploadLimit photoLimit;
@@ -141,6 +141,11 @@ public class NutritionController {
         typed.put("mealWhen", cut(when, CHOICE));
         typed.put("mealDay", cut(day, CHOICE));
         Answer answer = new Answer(MEAL, pageOf(back), sentAPhoto(photos), typed, htmx, model, redirect, response);
+        // Più foto di quelle che un pasto prende: fermata qui, prima di ogni conto e senza aprirne una (25/11).
+        String tooMany = PhotoIntake.overTheMost(photos, PhotoIntake.MEAL);
+        if (tooMany != null) {
+            return answer.with(tooMany);
+        }
         java.time.LocalDate on = nutrition.dayOfMeal(userId, when, day);
         if (on == null) {
             return answer.with("nutrition.error.dayOutOfReach");
@@ -236,7 +241,7 @@ public class NutritionController {
      * out five times, once per controller that takes a photograph.
      */
     private PhotoIntake.Taken read(List<MultipartFile> photos) {
-        return intake.from(photos);
+        return intake.from(photos, PhotoIntake.MEAL);
     }
 
     /**

@@ -111,7 +111,7 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
                 {"nutrition.error.notReadable", "true"}, {"photo.error.tooMany", "true"}}) {
             BodyPages.Food food = new BodyPages.Food();
             when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed(refusal[0]));
-            when(food.photos.from(any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(java.util.List.of(),
+            when(food.photos.from(any(), any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(java.util.List.of(),
                     refusal[0].startsWith("photo.") ? refusal[0] : null));
 
             MvcResult refused = food.mvc.perform(MockMvcRequestBuilders.multipart("/nutrition").file(photo)

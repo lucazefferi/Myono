@@ -58,13 +58,17 @@ final class PlanBlocksInWords {
 
     /**
      * Un blocco: «work 6 x 1000 m at 4:38/km, 90 s recovery» quando le serie sono uguali, e serie per serie quando non lo
-     * sono (V157): «work 3 sets: 1000 m at 4:30/km, 90 s recovery + 1000 m at 4:25/km + 2000 m at 4:40/km».
+     * sono (V157): «work 3 sets: 1000 m at 4:30/km, 90 s recovery + 1000 m at 4:25/km + 2000 m at 4:40/km». Un blocco che
+     * nomina un movimento lo dice dopo la misura: «work 50 m sled push», «work barbell thruster at 21 × 43 kg».
      */
     private static String of(PlanBlockView block) {
         StringBuilder words = new StringBuilder(block.kind().name().toLowerCase(Locale.ROOT).replace("warmup", "warm-up")
                 .replace("cooldown", "cool-down"));
-        String station = block.station() == null ? ""
-                : " " + block.station().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        // La stazione di Hyrox, o l'esercizio del catalogo che il blocco nomina (V251), col suo nome inglese. Mai tutti e
+        // due: un blocco ha un nome solo.
+        String station = block.station() != null
+                ? " " + block.station().name().toLowerCase(Locale.ROOT).replace('_', ' ')
+                : block.exerciseEn() != null ? " " + block.exerciseEn().toLowerCase(Locale.ROOT).strip() : "";
         if (block.sets().isEmpty() || block.uniform()) {
             PlanBlockView.SetView set = block.sets().isEmpty() ? new PlanBlockView.SetView(null, null, null, null)
                     : block.sets().get(0);

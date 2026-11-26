@@ -320,6 +320,9 @@ public class MealEstimateService {
             // testo nullo, che lo spezzava: l'eccezione finiva qui sotto in «fornitore non raggiungibile», e il
             // pasto non si registrava col messaggio sbagliato («"Una mela" va, "due carote" no», Luca).
             if (!estimate.isEstimated()) {
+                // Una foto che il modello non ha letto non conta (24/11, DA-FARE §107 punto 5); un pasto scritto senza
+                // foto ha una riga senza corsia, che photoUnread lascia com'è.
+                budget.photoUnread(callId);
                 return MealEstimate.unavailable("nutrition.error.notReadable");
             }
             // The description is the athlete's meal told back - a day logged in one go reads as a menu,
@@ -331,6 +334,7 @@ public class MealEstimateService {
                 topicPolicy.recordWithheld(crossing, "meal estimate");
                 estimate = toldAgain(userId, typed, estimate, crossing);
                 if (estimate == null) {
+                    budget.photoUnread(callId);
                     return MealEstimate.unavailable(CoachTopicPolicy.WITHHELD_KEY);
                 }
             }
@@ -342,6 +346,7 @@ public class MealEstimateService {
 
         } catch (RuntimeException e) {
             log.warn("Meal estimate failed for user {}: {}", userId, e.toString());
+            budget.photoUnread(callId);
             return MealEstimate.unavailable("nutrition.error.providerDown");
         } finally {
             budget.releaseCallSlot(userId);
@@ -485,10 +490,10 @@ public class MealEstimateService {
         return switch (refusal) {
             case TOO_FAST -> "nutrition.error.tooFast";
             case DAILY_CAP_REACHED -> "nutrition.error.dailyCap";
-                case PHOTO_CAP_REACHED -> "nutrition.error.photoCap";
             case SYSTEM_BUSY -> "nutrition.error.busy";
             // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
-            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
+            case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                    PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
         };
     }
 

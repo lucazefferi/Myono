@@ -2325,7 +2325,7 @@ class CoachOperationsTest {
     }
 
     @Test
-    @DisplayName("Pro, Premium, prova e Senza limiti: lo strumento calcola la settimana come sempre")
+    @DisplayName("Pro, prova e Senza limiti: lo strumento calcola la settimana come sempre")
     void thePaidPlansRearrangeInTheChat() {
         for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
             operations.setPlanFeatures(TestPlans.on(plan));

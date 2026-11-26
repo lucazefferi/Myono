@@ -10,14 +10,17 @@ import app.myono.model.TrainingPlanBlock;
 /**
  * Un blocco di una scheda a blocchi, come la pagina lo legge e lo riscrive nei campi (V149, DA-FARE §37 L1): il tipo, il
  * modo delle serie ({@code mode}, le pastiglie «Distanza | Tempo»), la stazione di Hyrox, le serie (V157), ognuna con il
- * suo recupero e come si fa, e la misura dei recuperi ({@code recoveryMeasure}, «Il recupero si misura a», V179).
+ * suo recupero e come si fa, la misura dei recuperi ({@code recoveryMeasure}, «Il recupero si misura a», V179), e
+ * l'esercizio del catalogo che nomina ({@code catalogId}, V251), di cui la pagina chiede il nome al catalogo nella lingua
+ * di chi legge; {@code exerciseEn} è il suo nome inglese, per il coach, che legge i blocchi in inglese.
  *
  * <p>I numeri come sono salvati - metri e secondi - e le forme per i campi accanto, scritte come si leggono («1000»,
  * «45:00», «1:30»), perche' salvare senza toccare niente non cambi niente: la regola del carico con la virgola, sui
  * blocchi.
  */
 public record PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode,
-        HyroxStation station, List<SetView> sets, TrainingPlanBlock.Measure recoveryMeasure) {
+        HyroxStation station, List<SetView> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId,
+        String exerciseEn) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public PlanBlockView {
         sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
@@ -26,7 +29,13 @@ public record PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBl
     /** Un blocco con i recuperi a tempo: le schede di prima della V179, e le prove. */
     public PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode, HyroxStation station,
             List<SetView> sets) {
-        this(id, kind, mode, station, sets, TrainingPlanBlock.Measure.TIME);
+        this(id, kind, mode, station, sets, TrainingPlanBlock.Measure.TIME, null, null);
+    }
+
+    /** Un blocco che non nomina un esercizio del catalogo: quelli di prima della V251, e le prove. */
+    public PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode, HyroxStation station,
+            List<SetView> sets, TrainingPlanBlock.Measure recoveryMeasure) {
+        this(id, kind, mode, station, sets, recoveryMeasure, null, null);
     }
 
     /**

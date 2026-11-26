@@ -45,7 +45,7 @@ class TheSubscriptionDoesNotLookLikeItWorksTest {
             String card = TemplatePages.element(privacy.page(Map.of()), "class=\"card soon-card\"");
 
             assertThat(card).as("la carta c'è").contains("In arrivo").contains("Oggi Myono non si paga");
-            String word = plan == PlanInForce.TRIAL ? "Prova Premium fino al" : it.getProperty("privacy.plan." + plan.id());
+            String word = plan == PlanInForce.TRIAL ? "Prova Pro fino al" : it.getProperty("privacy.plan." + plan.id());
             assertThat(card).as("%s: il piano, con la sua parola", plan).contains("Il tuo piano").contains(word);
             assertThat(card).doesNotContain("<form", "<button", "<input");
             // Un collegamento solo, a «I piani» (lotto 5): una pagina che descrive i piani, senza prezzi né acquisti
@@ -78,7 +78,7 @@ class TheSubscriptionDoesNotLookLikeItWorksTest {
         }
         assertThat(it.getProperty("privacy.plan.FREE")).isEqualTo("Gratuito");
         assertThat(it.getProperty("privacy.plan.UNLIMITED")).isEqualTo("Senza limiti");
-        assertThat(it.getProperty("privacy.plan.trialUntil")).isEqualTo("Prova Premium fino al {0}");
+        assertThat(it.getProperty("privacy.plan.trialUntil")).isEqualTo("Prova Pro fino al {0}");
     }
 
     private static Properties bundle(String name) throws IOException {

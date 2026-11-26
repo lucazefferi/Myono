@@ -60,7 +60,7 @@
                     th:with="key=${'trainingPlan.purpose.' + purpose.messageSuffix()}"
                     th:text="${#messages.msg(key)}">Race</option>
         </select>
-        <!--/* Il piano verso una gara è del Premium (22/11, lotto 6): la scelta resta, la frase dice dove sta, e il server
+        <!--/* Il piano verso una gara è del Pro (22/11, lotto 6; del Premium fino al 24/11): la scelta resta, la frase dice dove sta, e il server
              rifiuta il piano con la stessa frase (PlanBookService.create). */-->
         <th:block th:if="${planFeatures != null and !planFeatures.allows('RACE_PLANS')}">
             <p th:replace="~{fragments/plan-needed :: line('RACE_PLANS')}"></p>
@@ -217,20 +217,29 @@
             <fieldset class="programme-start">
                 <legend th:text="#{trainingPlan.form.duration}">How long</legend>
                 <label class="programme-pill">
-                    <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}">
+                    <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}" data-plan-duration>
                     <span th:text="#{trainingPlan.form.duration.weeks}">In weeks</span>
                 </label>
                 <label class="programme-pill">
-                    <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}">
+                    <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}" data-plan-duration>
                     <span th:text="#{trainingPlan.form.duration.date}">Until a date</span>
                 </label>
             </fieldset>
-            <label for="plan-weeks" th:text="#{trainingPlan.form.weeks(${mostWeeks})}">Weeks (1 to 52)</label>
-            <input type="text" id="plan-weeks" name="settimane" inputmode="numeric"
-                   th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
-                   th:value="${draft.weeks()}">
-            <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
-            <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
+            <!--/* Un campo per volta, quello della durata scelta (25/11, Luca: «se seleziono in weeks devo vedere solo
+                 "Weeks, 1 to 52" se seleziono Until vedo solo il campo Until»): con tutti e due a vista si scrivevano le
+                 settimane con «Fino al» scelto, e il server, che legge il campo della scelta, rispondeva di scegliere la
+                 durata. Lo script nasconde e spegne l'altro; senza script si vedono tutti e due, e il server legge lo stesso
+                 solo quello della scelta. */-->
+            <div data-plan-duration-for="settimane">
+                <label for="plan-weeks" th:text="#{trainingPlan.form.weeks(${mostWeeks})}">Weeks (1 to 52)</label>
+                <input type="text" id="plan-weeks" name="settimane" inputmode="numeric"
+                       th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
+                       th:value="${draft.weeks()}">
+            </div>
+            <div data-plan-duration-for="data">
+                <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
+                <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
+            </div>
         </div>
 
         <!--/*
@@ -392,8 +401,10 @@
                  fase di creazione allenamenti»): un giorno di riposo detto qui non ha sedute del piano, e «Riorganizza la settimana» lo
                  tiene di riposo finché l'atleta non lo tocca per una settimana (WeekAvailabilityService).
                  Dal 13/11 si spuntano i giorni in cui PUOI (Luca: «anziché i giorni no, gli direi scegli i giorni in cui puoi
-                 allenarti»), tutti spuntati in partenza: i riposi sono quelli tolti. Il valore vuoto arriva sempre, anche con
-                 tutte le caselle tolte, e il server lo dice invece di fare un piano senza giorni. */-->
+                 allenarti»): i riposi sono quelli non spuntati. Dal 25/11 partono tutti spenti (Luca: «sembra che devi
+                 selezionare ma in realtà li stai togliendo, sarebbe meglio averli tutti disattivati»), PlanDraft.fresh. Il
+                 valore vuoto arriva sempre, anche con tutte le caselle tolte, e il server lo dice invece di fare un piano
+                 senza giorni. */-->
             <fieldset class="programme-days-off">
                 <legend th:text="#{programme.days.heading}">Choose the days you can train</legend>
                 <input type="hidden" name="giorni" value="">

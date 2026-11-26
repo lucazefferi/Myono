@@ -61,6 +61,14 @@ class TheMonthOfAPlanIsSummedIT extends DatabaseIntegrationTestBase {
         call(me, MONTH.minusSeconds(60), "chat", MINI, 9_000, 0, 900);
         call(me, DAY, "chat", MINI, 7_000, 0, 700);
         call(other, WEEK.plusSeconds(60), "chat", MINI, 4_000, 0, 400);
+        // Una foto che il modello non ha letto (24/11, DA-FARE §107): la riga passa a «unread:», e non è più una foto.
+        UUID unread = UUID.randomUUID();
+        jdbc.update("INSERT INTO ai_calls (id, user_id, feature, created_at) VALUES (?, ?, 'photo:labs-scan', ?)", unread,
+                me, Timestamp.from(WEEK.plusSeconds(300)));
+        assertThat(calls.markPhotoUnread(unread, "photo:", "unread:")).isEqualTo(1);
+        assertThat(calls.markPhotoUnread(unread, "photo:", "unread:")).as("una seconda volta non fa niente").isZero();
+        assertThat(jdbc.queryForObject("SELECT feature FROM ai_calls WHERE id = ?", String.class, unread))
+                .isEqualTo("unread:labs-scan");
 
         Map<String, AiCallRepository.MonthSpend> mine = calls.spentInTheMonthBefore(me, MONTH, WEEK, DAY, "chat").stream()
                 .collect(Collectors.toMap(row -> String.valueOf(row.getModel()), Function.identity()));
@@ -76,9 +84,10 @@ class TheMonthOfAPlanIsSummedIT extends DatabaseIntegrationTestBase {
                 .as("il controllo all'inizio esatto della settimana è della settimana").containsExactly(3_400L, 3_400L, 304L);
 
         long questions = mine.values().stream().mapToLong(AiCallRepository.MonthSpend::getWeekQuestions).sum();
-        long photos = mine.values().stream().mapToLong(AiCallRepository.MonthSpend::getMonthPhotos).sum();
+        long photos = mine.values().stream().mapToLong(AiCallRepository.MonthSpend::getWeekPhotos).sum();
         assertThat(questions).as("i messaggi in chat della settimana, non la nota (Luca, 22/11)").isEqualTo(1);
-        assertThat(photos).as("le foto del mese, anche una senza risposta").isEqualTo(2);
+        assertThat(photos).as("le foto della settimana (dal 24/11), anche una senza risposta, non quella non letta")
+                .isEqualTo(1);
         assertThat(mine.get("null").getMonthInput()).isZero();
     }
 }

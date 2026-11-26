@@ -39,8 +39,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class ImportController {
 
-    /** Matches the servlet multipart limits; enforced here to give a proper message. */
-    public static final int MAX_FILES_PER_REQUEST = 20;
+    /**
+     * File .FIT in un invio, al massimo: 5 dal 26/11 (Luca: «Abbassa numero massimo file fit a 5, ora è 20»; erano 20
+     * dalla specifica). Il selettore della pagina lo porta ({@code data-files-most}) e l'handler lo chiede prima del tetto
+     * degli invii, senza aprire un file.
+     */
+    public static final int MAX_FILES_PER_REQUEST = 5;
 
     private final UploadService uploadService;
     private final ImportJobService importJobs;
@@ -80,6 +84,14 @@ public class ImportController {
 
         CurrentUser user = currentUserProvider.get();
 
+        // Il numero prima di tutto (25/11): più file di quelli che un invio prende non consumano il tetto dell'ora e non
+        // si apre nessuno. Fino ad allora il conto veniva dopo il tetto, e un invio rifiutato ne prendeva un posto.
+        List<MultipartFile> submitted = files.stream().filter(file -> !file.isEmpty()).toList();
+        if (submitted.size() > MAX_FILES_PER_REQUEST) {
+            redirectAttributes.addFlashAttribute("errorKey", "import.upload.too-many");
+            return "redirect:/import";
+        }
+
         // Per-athlete limit (spec §7.9): the cost of an upload is not the request but the parsing
         // it queues, so the ceiling belongs here rather than on bandwidth.
         if (!rateLimiter.tryConsumeFor(user.id(), "upload", uploadsPerHour, Duration.ofHours(1))) {
@@ -87,13 +99,8 @@ public class ImportController {
             return "redirect:/import";
         }
 
-        List<MultipartFile> submitted = files.stream().filter(file -> !file.isEmpty()).toList();
         if (submitted.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorKey", "import.upload.none-selected");
-            return "redirect:/import";
-        }
-        if (submitted.size() > MAX_FILES_PER_REQUEST) {
-            redirectAttributes.addFlashAttribute("errorKey", "import.upload.too-many");
             return "redirect:/import";
         }
 

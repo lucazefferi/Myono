@@ -75,6 +75,19 @@
               saved=${row != null and row.id != null},
               recByMetres=${row != null and row.recoversByDistance()},
               sets=${row == null or row.sets.isEmpty()} ? ${ {null} } : ${row.sets}">
+    <!--/* L'ESERCIZIO CHE IL BLOCCO NOMINA (V251, DA-FARE §108 lotto 2): il movimento di un WOD di CrossFit, dal catalogo
+         degli esercizi. Un campo di testo con i suggerimenti del browser (list=, l'elenco exerciseNames e' uno per
+         pagina), cosi' funziona senza script; il server riconosce il nome e rifiuta quello che il catalogo non ha
+         (TrainingPlanService.exerciseOf). Lo mostra il foglio di stile per CrossFit e, dal 25/11, per Hyrox accanto alla
+         stazione (un esercizio che e' una stazione diventa la stazione, e i due insieme si rifiutano); il server lo butta su
+         ogni altro sport. Il titolo della carta prende il suo nome (app.js: summarise, titleOf). */-->
+    <span class="planned-field plan-block-target plan-block-exercise">
+        <label th:attr="for=${index == null} ? null : ${'exercise-' + index}" th:text="#{plan.blocks.field.exercise}">Exercise</label>
+        <input type="text" autocomplete="off" list="exercise-names" data-block-field="exercise"
+               th:attr="id=${index == null} ? null : ${'exercise-' + index}, name=${base == null} ? null : ${base + 'exercise'}"
+               th:value="${row == null} ? null : ${row.exercise}"
+               th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}">
+    </span>
     <fieldset class="plan-filter plan-block-measure">
         <legend class="sr-only" th:text="#{plan.blocks.field.measure}">Measure</legend>
         <label class="programme-pill">
@@ -157,7 +170,7 @@
             th:attr="data-most=${mostSets}">
         <span aria-hidden="true">+</span><span th:text="#{plan.blocks.set.add}">Add a session</span>
     </button>
-    <span class="planned-field plan-block-target plan-block-station">
+    <span class="planned-field plan-block-target plan-block-station" th:unless="${stationOnTop == true}">
         <label th:attr="for=${index == null} ? null : ${'station-' + index}" th:text="#{plan.blocks.field.station}">Station</label>
         <select data-block-field="station"
                 th:attr="id=${index == null} ? null : ${'station-' + index}, name=${base == null} ? null : ${base + 'station'}">
@@ -167,13 +180,42 @@
                     th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
         </select>
     </span>
+    <!--/* Sulla scheda salvata di Hyrox il titolo della carta e' la stazione (stationOnTop, plan/blocks.html), e il tipo
+         scende qui, dove stava lei: gli stessi due campi, scambiati di posto. */-->
+    <span class="planned-field plan-block-target" th:if="${stationOnTop == true}">
+        <label th:for="'kind-' + ${index}" th:text="#{plan.blocks.field.kind}">Kind</label>
+        <select data-block-field="kind" th:id="'kind-' + ${index}" th:name="${base + 'kind'}">
+            <th:block th:replace="~{fragments/plan-blocks :: kindOptions(${row.kind == null} ? 'WORK' : ${row.kind})}"></th:block>
+        </select>
+    </span>
 </div>
+
+<!--/* I nomi degli esercizi del catalogo, per i suggerimenti del campo «Esercizio» di ogni blocco: una volta per pagina,
+     nella lingua di chi legge, senza i ritirati. Il catalogo e' nel modello di ogni pagina (ExercisePhotosAdvice). */-->
+<datalist th:fragment="exerciseNames" id="exercise-names">
+    <th:block th:each="one : ${exercisePhotos?.all()}"><option th:unless="${one.retired()}" th:value="${one.name(#locale.language)}"></option></th:block>
+</datalist>
+
+<!--/* Le voci della tendina del tipo, una volta per le tre tendine che le mostrano. Il Recupero non si sceglie dal
+     26/10: c'e' solo nel blocco che lo era gia'. */-->
+<th:block th:fragment="kindOptions(chosen)">
+    <option th:each="choice : ${blockKinds}" th:value="${choice.name()}" th:selected="${choice.name() == chosen}"
+            th:text="#{'plan.blocks.kind.' + ${choice.name()}}">Work</option>
+    <option th:if="${chosen == 'RECOVERY'}" value="RECOVERY" selected th:text="#{plan.blocks.kind.RECOVERY}">Recovery</option>
+</th:block>
 
 <!--/*
   Un blocco nel passo «Scheda» della creazione guidata (09/10): la carta che si apre degli esercizi della palestra
-  (.plan-create-exercise-card), con il tipo e la misura nel sommario - «Ripetute», «6 × 1000 m · 4:30/km», o «4 serie»
-  quando le serie non sono uguali (V157) - e la spunta di «Duplica» (26/10); dentro il tipo, i campi del blocco e «Rimuovi
-  blocco». Il sommario lo riscrive app.js mentre si scrive. row nullo e index nullo sono lo stampo: un blocco di lavoro
+  (.plan-create-exercise-card), con il nome e sotto la misura nel sommario - «Ripetute», «6 × 1000 m · 4:30/km», o
+  «4 serie» quando le serie non sono uguali (V157) - e la spunta di «Duplica» (26/10); dentro il tipo, i campi del blocco e
+  «Rimuovi blocco». IL NOME E' QUELLO DELL'ESERCIZIO (Davide, 24/11: «Il titolo lavoro deve prendere il nome
+  dell'esercizio e sotto la misura»): la stazione di Hyrox («Wall balls», sotto «25 × 6 kg»), «Corsa» per un lavoro di Hyrox
+  senza stazione («Corsa», sotto «1000 m · 5:19/km»), l'esercizio del catalogo che un blocco di CrossFit nomina («Thruster
+  con bilanciere», sotto «21 × 43 kg»; V251), altrimenti il tipo - la regola del tracker e di «Riordina», chiesta a
+  Java (BlockFields.titleKey, da BlockRow.titleKeyOf). La riga sotto non ripete la stazione; piu' serie contate a ripetizioni, senza metri, dicono quante
+  sono («4 sessioni · 20 × 6 kg»); senza misura ne' passo dice «da scrivere». Il sommario lo
+  riscrive app.js mentre si scrive, con la stessa regola (summarise; data-run-label c'e' solo per Hyrox): chi cambia la
+  regola in Java la cambia anche li'. row nullo e index nullo sono lo stampo: un blocco di lavoro
   vuoto, senza name. Il colore del tipo lo prende la carta (data-block-kind, sulla <details> della pagina). Il Recupero non
   si sceglie dal 26/10: c'e' solo nel blocco che lo era gia' (Kind.CHOSEN).
 */-->
@@ -181,23 +223,25 @@
           th:with="kind=${row == null or row.kind == null} ? 'WORK' : ${row.kind},
                    many=${row != null and row.sets.size() > 1},
                    first=${row == null or row.sets.isEmpty()} ? null : ${row.sets[0]},
-                   empty=${row == null or (row.filled() == 0 and #strings.isEmpty(row.station))}">
+                   measured=${row != null and (!row.uniform() or (first != null and !#strings.isEmpty(first.amount)))},
+                   aimed=${row != null and row.uniform() and first != null and !#strings.isEmpty(first.target)},
+                   hyrox=${scheduleSport != null and scheduleSport.name() == 'HYROX'},
+                   named=${row != null and scheduleSport != null and (scheduleSport.name() == 'CROSSFIT' or hyrox) and !#strings.isEmpty(row.exercise)},
+                   titleKey=${T(app.myono.dto.PlanBlocksForm.BlockRow).titleKeyOf(row, scheduleSport)}">
     <summary class="plan-create-exercise-summary">
         <span class="plan-create-exercise-summary-copy">
             <strong class="plan-create-exercise-summary-name" data-block-summary-name
-                    th:text="${kind == 'WORK' and many} ? #{plan.blocks.kind.repeats} : #{'plan.blocks.kind.' + ${kind}}">Work</strong>
+                    th:attr="data-run-label=${hyrox} ? #{sport.running} : null"
+                    th:text="${named} ? ${row.exercise} : #{${titleKey}}">Work</strong>
             <span class="plan-create-exercise-summary-meta" data-block-summary-what
                   th:attr="data-empty=#{plan.blocks.toFill}, data-sets=#{plan.blocks.setsCount(99)}"><th:block
-                  th:if="${empty}" th:text="#{plan.blocks.toFill}">to fill in</th:block><th:block
-                  th:unless="${empty}"><th:block th:if="${row.uniform()}"><th:block th:if="${many}"
+                  th:unless="${measured or aimed}" th:text="#{plan.blocks.toFill}">to fill in</th:block><th:block
+                  th:if="${measured or aimed}"><th:block th:if="${row.uniform() and measured}"><th:block th:if="${many}"
                   th:text="${row.sets.size()} + ' × '">6 × </th:block><th:block
-                  th:if="${first != null and !#strings.isEmpty(first.amount)}"
                   th:text="${first.amount} + (${row.byTime()} ? '' : ' m')">1000 m</th:block></th:block><th:block
-                  th:unless="${row.uniform()}" th:text="#{plan.blocks.setsCount(${row.sets.size()})}">4 serie</th:block><th:block
-                  th:if="${!#strings.isEmpty(row.station)}" th:with="stationKey=${'programme.station.' + #strings.toLowerCase(row.station)}"
-                  th:text="' · ' + #{${stationKey}}"> · Sled push</th:block><th:block
-                  th:if="${row.uniform() and first != null and !#strings.isEmpty(first.target)}"
-                  th:text="' · ' + ${first.target}"> · 4:30/km</th:block></th:block></span>
+                  th:if="${!row.uniform() or (many and !measured)}" th:text="#{plan.blocks.setsCount(${row.sets.size()})}">4 serie</th:block><th:block
+                  th:if="${aimed}"
+                  th:text="(${measured or many} ? ' · ' : '') + ${first.target}"> · 4:30/km</th:block></th:block></span>
         </span>
         <!--/* La spunta di «Duplica» (26/10): dentro al sommario, dove Luca l'ha cerchiata, ma toccarla non apre la carta
              (app.js). Senza nome: nella creazione i blocchi non hanno ancora un id, e li copia lo script. */-->
@@ -211,10 +255,7 @@
             <select data-block-field="kind"
                     th:attr="name=${index == null} ? null : ${'blocks[' + index + '].kind'},
                              data-repeats-label=#{plan.blocks.kind.repeats}">
-                <option th:each="choice : ${blockKinds}" th:value="${choice.name()}"
-                        th:selected="${choice.name() == kind}"
-                        th:text="#{'plan.blocks.kind.' + ${choice.name()}}">Work</option>
-                <option th:if="${kind == 'RECOVERY'}" value="RECOVERY" selected th:text="#{plan.blocks.kind.RECOVERY}">Recovery</option>
+                <th:block th:replace="~{fragments/plan-blocks :: kindOptions(${kind})}"></th:block>
             </select>
         </label>
         <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${index})}">The block's fields.</div>

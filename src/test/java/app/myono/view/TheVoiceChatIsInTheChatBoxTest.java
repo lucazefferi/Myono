@@ -101,7 +101,7 @@ class TheVoiceChatIsInTheChatBoxTest {
     @Test
     @DisplayName("ogni stato e ogni chiusura che lo script mostra ha la sua frase sulla barra, e ogni gancio che cerca c'è")
     void theBarSaysWhatTheScriptReads() throws IOException {
-        String page = chatPage(new CoachPages.Chat().voice(openTo(PlanInForce.PREMIUM)));
+        String page = chatPage(new CoachPages.Chat().voice(openTo(PlanInForce.PRO)));
         String bar = TemplatePages.element(page, "data-voice-bar");
         String script = script();
 

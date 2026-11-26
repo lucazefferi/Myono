@@ -31,6 +31,7 @@ public enum ProfileSheet {
     CIRCONFERENZE("circonferenze", List.of("waistCm", "neckCm", "hipCm"),
             List.of("waistCm", "neckCm", "hipCm"), false),
     TIPO("tipo", List.of("athleteType"), List.of(), false),
+    LUOGO("luogo", List.of("trainingPlace"), List.of(), false),
     ATTIVITA("attivita", List.of("lifestyle"), List.of(), false),
     LINGUA("lingua", List.of("preferredLanguage"), List.of(), false);
 

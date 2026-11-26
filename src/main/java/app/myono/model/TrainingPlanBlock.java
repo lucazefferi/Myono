@@ -30,7 +30,8 @@ import java.util.function.Supplier;
  *
  * <p>La misura la sceglie il blocco ({@link Measure}, le pastiglie «Distanza | Tempo»), e tutte le sue serie la usano: la
  * colonna dei metri o quella del tempo. Il passo e' testo libero e corto («4:38/km», «Z2», «facile»). La stazione e' solo
- * di Hyrox; il servizio la toglie alle altre.
+ * di Hyrox; il servizio la toglie alle altre. Dalla V251 un blocco di CrossFit nomina un esercizio del catalogo
+ * ({@link #NAMES_AN_EXERCISE}): il movimento di un WOD; e dal 25/11 anche uno di Hyrox, quando non è una stazione.
  *
  * <p>Porta l'atleta della sua scheda, scritto alla nascita e mai cambiato: la chiave esterna composta
  * {@code (user_id, plan_id)} fa rifiutare al database un blocco con un atleta diverso da quello della scheda.
@@ -58,6 +59,15 @@ public class TrainingPlanBlock {
         /** I tipi che la pagina offre: tutti tranne il Recupero. */
         public static final java.util.List<Kind> CHOSEN = java.util.List.of(WARMUP, WORK, COOLDOWN);
     }
+
+    /**
+     * Gli sport in cui un blocco nomina un esercizio del catalogo (V251): il CrossFit, dove un WOD è fatto di movimenti, e
+     * dal 25/11 l'Hyrox, accanto alle sue stazioni ({@link HyroxStation}) - un affondo con i manubri al posto della slitta
+     * di chi non ce l'ha (Luca: «L'Hyrox con esercizi che non sono stazioni adesso»). Un blocco ha comunque un nome solo:
+     * la stazione o l'esercizio. La corsa e il nuoto non nominano niente.
+     */
+    public static final java.util.Set<SportType> NAMES_AN_EXERCISE = java.util.EnumSet.of(SportType.CROSSFIT,
+            SportType.HYROX);
 
     /** Al piu' tante serie per blocco ({@code chk_training_plan_block_sets_position}), come le ripetute della seduta. */
     public static final int MOST_SETS = 50;
@@ -137,6 +147,14 @@ public class TrainingPlanBlock {
     private HyroxStation station;
 
     /**
+     * L'esercizio del catalogo che il blocco nomina (V251, DA-FARE §108 lotto 2), o null: «Thruster», «Trazioni alla
+     * sbarra». È l'id del catalogo, quello degli esercizi della palestra; il nome lo dà il catalogo, nella lingua di chi
+     * legge. Solo negli sport di {@link #NAMES_AN_EXERCISE}, e mai insieme a una stazione: una stazione è già un nome.
+     */
+    @Column(name = "catalog_id", length = 80)
+    private String catalogId;
+
+    /**
      * La misura dei recuperi delle serie (V179): le due pastiglie «Il recupero si misura a». Il modo, che fino alla V178
      * era qui ({@code recovery_mode}), e' di ogni serie: la colonna resta nella tabella fino alla migrazione che la toglie,
      * e qui non si legge ne' si scrive.
@@ -174,7 +192,18 @@ public class TrainingPlanBlock {
         this.kind = kind;
         this.measure = measure;
         this.station = station;
+        if (station != null) {
+            this.catalogId = null;
+        }
         writeSets(plans, ids);
+    }
+
+    /**
+     * L'esercizio del catalogo che il blocco nomina, o null per nessuno. Con una stazione non si scrive: il blocco ha un
+     * nome solo ({@code chk_training_plan_blocks_one_name}).
+     */
+    public void name(String catalogId) {
+        this.catalogId = station == null ? catalogId : null;
     }
 
     /** Le serie, dalla prima: si riscrivono quelle che ci sono, si aggiungono quelle nuove, si tolgono quelle in piu'. */
@@ -211,6 +240,17 @@ public class TrainingPlanBlock {
         this.station = null;
     }
 
+    /** L'esercizio che il blocco nomina è questa stazione (25/11): il blocco la nomina, e l'esercizio se ne va. */
+    public void becomeStation(HyroxStation station) {
+        this.station = station;
+        this.catalogId = null;
+    }
+
+    /** La scheda passa a uno sport che non nomina esercizi: il nome se ne va, come la stazione lasciando l'Hyrox. */
+    void forgetExercise() {
+        this.catalogId = null;
+    }
+
     void moveTo(short position) {
         this.position = position;
     }
@@ -242,6 +282,10 @@ public class TrainingPlanBlock {
 
     public HyroxStation getStation() {
         return station;
+    }
+
+    public String getCatalogId() {
+        return catalogId;
     }
 
     /**

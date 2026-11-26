@@ -274,6 +274,19 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.611] (2026-11-24)** **Due piani, e le foto contate al giorno o alla settimana** (V250, DECISIONI 2026-11-24 (6), DA-FARE
+> §107; Luca, 23/11: «Premium va via»). Restano il Gratuito e il Pro: V250 porta sul Pro chi aveva il Premium, e il `CHECK` di
+> `users.plan` non ammette più `PREMIUM`. Il Pro ha tutto quello che era del Premium, i piani gara compresi; la prova di 14
+> giorni è del Pro, con il suo tetto in euro in proporzione ai giorni. I tetti: Pro 25 domande e 15 foto al giorno e 2,50 € al
+> mese, Gratuito 5 domande e 3 foto a settimana e 0,30 €. **Le foto non sono più un secchio**: si usano anche tutte di fila,
+> ripartono piene al cambio di piano (il giorno e la settimana contano dalla partenza del piano), e una foto che il modello
+> non ha letto non conta (la sua riga passa da `photo:` a `unread:`, la sua spesa resta). **Referti e analisi si caricano
+> dallo stesso foglio**, da «Le tue analisi» e da «Referti»: una lettura sola dice che cosa c'è nelle foto, i valori vanno al
+> foglio «Controlla» delle analisi e il testo a quello dei referti (anche tutti e due, uno dopo l'altro), e un rifiuto dice il
+> motivo vero - che cosa c'è nella foto, o perché non si legge. *Fino alla v4.610 erano due caricamenti e due letture, e un
+> referto caricato fra le analisi non arrivava da nessuna parte.* Le note [v4.591] e [v4.595] qui sotto dicono il Premium
+> com'era fino al 24/11.
+
 > **[v4.591] (2026-11-22)** **Il piano dell'account e la prova di Premium** (V245, DECISIONI 2026-11-22 (10), lotto 3 di
 > DA-FARE §97). `users.plan` è `FREE`, `PRO` o `PREMIUM` (era `FREE`/`PAID` da V73: `PAID` è diventato `PRO`), e lo
 > scrive un admin dalla pagina «Utenti» (*[v4.593] fino al 22/11 a mano, con SQL*); accanto, `plan_since` (il giorno da cui parte il mese del
@@ -398,8 +411,12 @@ informativo senza vendor lock-in.
 
 ### RF-05 — Upload massivo dello storico
 
-- Lo stesso form accetta selezione multipla: fino a **20 file per richiesta**, 120 MB
-  totali. Per storici più ampi l'utente ripete l'operazione (l'idempotenza via
+- Lo stesso form accetta selezione multipla: fino a ~~**20 file per richiesta**~~ **5 file per richiesta**, 120 MB
+  totali.
+  > **[v4.620] (2026-11-26)** Sostituisce «20 file per richiesta»: dal 26/11 sono 5 (Luca: *«Abbassa numero massimo file
+  > fit a 5»*). Il selettore della pagina non lascia sceglierne di più, e il server rifiuta un invio più grande prima del
+  > tetto degli invii e senza aprire un file (DECISIONI 2026-11-26). Il criterio di accettazione qui sotto e il perché
+  > restano quelli scritti allora, con 20. Per storici più ampi l'utente ripete l'operazione (l'idempotenza via
   SHA-256 rende sicuro anche il re-invio degli stessi file).
 - Ogni file genera un job indipendente: un file corrotto non blocca gli altri.
 - Criterio di accettazione: 20 file da ~5.000 sample ciascuno importati in meno di 2
@@ -691,7 +708,7 @@ informativo senza vendor lock-in.
   > risponde e il telefono legge la risposta ad alta voce, poi ascolta di nuovo, fino a «Termina». A turni, con il
   > riconoscimento e la voce del telefono: al server arriva solo il testo, sulla strada di ogni messaggio, e ogni scambio è
   > una domanda della chat (stessi tetti). A voce non si conferma niente: una proposta del coach si conferma con i bottoni.
-  > Visibile ai soli admin finché la prova non si apre (`app.voice-chat.audience`), poi a Pro e Premium
+  > Visibile ai soli admin finché la prova non si apre (`app.voice-chat.audience`), poi a Pro e prova
   > (`docs/DECISIONI.md`, 2026-11-25).
   > **[v4.605] (2026-11-25)** **Anche nell'app Android**, dove la WebView non ha il riconoscimento della voce del browser:
   > lì ascolta e legge il pezzo nativo dell'app, con il riconoscitore e la voce del sistema e il permesso del microfono
@@ -965,6 +982,8 @@ informativo senza vendor lock-in.
 > carte di tutti i test del 06/11.
 > **[v4.492] (2026-11-07)** **Il coach sostituisce uno o più test con le sedute normali della loro disciplina**, con una proposta
 > e un «sì» (`docs/DECISIONI.md`, 2026-11-07 (15)).
+> **[v4.621] (2026-11-26)** **L'NDA dei tester si accetta dai 16 anni**, come l'account: sotto, la card dice «Per accettare
+> l'accordo devi avere almeno 16 anni» (`docs/DECISIONI.md`, 2026-11-26 (2)). Sostituisce il [v4.491].
 > **[v4.491] (2026-11-07)** **Un minorenne non accetta l'NDA**: con meno di 18 anni la card dice che serve la maggiore età e
 > non si va avanti (`docs/DECISIONI.md`, 2026-11-07 (11)).
 > **[v4.490] (2026-11-07)** **Un piano nuovo non rifà un test degli ultimi 60 giorni**, di qualunque piano: parte da quello. **Il
@@ -1264,8 +1283,8 @@ informativo senza vendor lock-in.
 > volute, nel carattere delle altre tessere: il più apre «Che attività
 > aggiungi?», che ha tre righe - avvia, programma, registra - e non più «Fissa una gara o un evento» (sostituisce, nel [v4.384] e
 > nel [v4.339], la quarta riga); la data si fissa dalla tessera accanto a «Crea un piano» (`docs/DECISIONI.md`, 2026-11-03 (14)).
-> **[v4.551] (2026-11-13)** **«Nuovo piano» chiede i giorni in cui puoi allenarti**, tutti spuntati in partenza: i riposi del
-> piano sono quelli tolti, e senza un giorno spuntato il piano non nasce e lo dice (sostituisce, nel [v4.387], «chiede di nuovo i
+> **[v4.551] (2026-11-13)** **«Nuovo piano» chiede i giorni in cui puoi allenarti**, tutti spenti in partenza dal [v4.618]: i
+> riposi del piano sono quelli non spuntati, e senza un giorno spuntato il piano non nasce e lo dice (sostituisce, nel [v4.387], «chiede di nuovo i
 > giorni in cui non puoi allenarti»; `docs/DECISIONI.md`, 2026-11-13 (26)).
 > **[v4.387] (2026-11-03)** **Un piano nuovo conta gli allenamenti già fatti nella settimana in cui nasce**: una palestra fatta
 > lunedì, in un piano di tre palestre creato martedì, è una delle tre. **«Nuovo piano» chiede di nuovo i giorni in cui non puoi
@@ -2722,6 +2741,62 @@ informativo senza vendor lock-in.
 > **[v4.167] (2026-10-09)** **«Parti da un modello di Myono»** su «Nuova scheda» di corsa, trail, camminata, trekking, nuoto e
 > Hyrox: lento, ripetute, soglia, lungo, progressivo, vasche, simulazione Hyrox; **[v4.181]** e il fartlek. Il modello riempie la pagina con i passi dell'atleta
 > (scritti da Java, nessun modello) e la scheda nasce al salvataggio (`/plans/new?sport=&modello=`; `docs/DECISIONI.md`, 2026-10-09 (2)).
+> **[v4.610] (2026-11-24)** **I due modelli di Hyrox vengono dal catalogo degli allenamenti**
+> (`catalogo/allenamenti.json`, `docs/prodotto/CATALOGO-ALLENAMENTI.md`; DECISIONI 2026-11-24 (5)): «Simulazione Hyrox» è la
+> gara nel suo ordine con il riscaldamento e il defaticamento (intera per intermedi e avanzati, a metà distanza per chi
+> comincia), «Corsa e wall ball» i giri di wall ball e corsa subito dopo, nella versione del livello dell'atleta (dal tempo di
+> Hyrox dichiarato; senza un tempo e senza un anno di allenamento, principiante) e con la corsa al suo passo di gara; le
+> stazioni hanno i metri o le ripetizioni e lo sforzo. **Il titolo di ogni blocco è l'esercizio** - la stazione, o «Corsa», e dal 25/11 (v4.615) l'esercizio che il blocco nomina - con la
+> misura sotto («Corsa», «1000 m · 5:19/km»; «Wall balls», «25 × 6 kg»), anche sulla scheda salvata, dove il titolo è la tendina
+> della stazione e il tipo sta fra i campi; **il peso di gara è in chili**, quelli della categoria Open per il sesso del
+> profilo («peso gara» per chi non l'ha detto; dal 25/11, v4.614, anche «leggero» e «pesante» sono chili, due terzi e il 110%). *Fino alla v4.603 erano scritti nel codice, uguali per tutti: la corsa alla soglia, e
+> le stazioni della simulazione senza misura.*
+> **[v4.612] (2026-11-24)** **Un blocco di CrossFit nomina un esercizio del catalogo** (V251, DECISIONI 2026-11-24 (7),
+> DA-FARE §108 lotto 2): la carta ha il campo «Esercizio», con i suggerimenti del catalogo; il nome scritto diventa l'id
+> del catalogo (`training_plan_blocks.catalog_id`, copiato a «Esegui» su `workout_blocks.catalog_id`), e un nome che il
+> catalogo non ha rifiuta il salvataggio. Il titolo della carta è il movimento, nella scheda, in «Riordina», nella
+> creazione e nel tracker («Thruster con bilanciere · 21 × 43 kg»). **Tre modelli di CrossFit** in «Nuovo circuito» -
+> un AMRAP, un 21-15-9, un EMOM - dal catalogo degli allenamenti, nella versione del livello detto in «Cosa alleni»
+> (principiante per chi non l'ha detto) e con i chili del sesso del profilo. *Fino alla v4.611 un blocco nominava solo
+> una stazione di Hyrox, e il CrossFit non aveva modelli: il movimento si scriveva nel campo «Passo».*
+> **[v4.613] (2026-11-24)** **Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo** (V252,
+> DECISIONI 2026-11-24 (8), DA-FARE §108 lotto 4): la corsa sotto fatica e il circuito di Hyrox, il WOD, il circuito e
+> l'aerobico di CrossFit portano il nome dell'allenamento, i minuti e a cosa serve, e si eseguono con la loro scheda,
+> scritta da Myono nella versione del livello dell'atleta e riusata quando lo stesso allenamento torna
+> (`training_plans.from_workout`). Lo sceglie Java: lo stimolo del giorno, mai lo stesso finché non sono passati tutti,
+> la simulazione di gara solo nella seconda metà del piano. Nel test e per l'OCR resta la riga di prima. *Fino alla
+> v4.612 la riga era generica («Circuito · 25' a ritmo costante»), senza scheda.*
+> **[v4.614] (2026-11-25)** **In scarico lo stesso allenamento a due terzi, e il blocco verso una gara di Hyrox dal
+> catalogo** (DECISIONI 2026-11-25 (6)): una seduta di scarico è l'allenamento che toccherebbe, con la sua scheda, a due
+> terzi dei minuti e senza simulazioni, e la nota lo dice; la corsa sotto fatica e il circuito del blocco verso una gara di
+> Hyrox sono allenamenti del catalogo con la loro scheda, e la pagina del programma li nomina; le schede del catalogo
+> non contano nel tetto delle cinquanta e chi è al tetto le riceve lo stesso. *Fino alla v4.613 in scarico e nel blocco
+> restava la riga generica, e al tetto la seduta senza scheda.* Lo stesso giorno: **leggero e pesante di una stazione di
+> Hyrox sono chili**, due terzi e il 110% della Open (*fino ad allora parole*), e **la seduta del catalogo dice i suoi
+> chilometri**, la corsa e le stazioni.
+> **[v4.615] (2026-11-25)** **Un blocco di Hyrox nomina anche un esercizio che non è una stazione** (DECISIONI 2026-11-25
+> (2)): il campo «Esercizio» c'è anche nelle schede di Hyrox; un esercizio che è una stazione diventa la stazione, e una
+> stazione con un altro esercizio si rifiuta. Il catalogo ha sei allenamenti di Hyrox al posto delle stazioni che mancano,
+> per chi non si allena in una palestra completa. *Fino alla v4.614 un blocco di Hyrox nominava solo le otto stazioni.*
+> Lo stesso giorno **il profilo chiede «Dove ti alleni»** (V253, `users.training_place`, `/profile?luogo`): palestra,
+> palestra piccola, casa con i manubri, corpo libero, o non detto; il piano sceglie gli allenamenti che lì si fanno.
+> **[v4.616] (2026-11-25)** **Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e il volume le
+> sposta** (V254, `planned_sessions.run_km`; DECISIONI 2026-11-25 (8)): fatta una seduta di Hyrox presa dal catalogo, i suoi
+> chilometri di corsa vanno nei chilometri di corsa della settimana (non il giorno); «Meno volume» e «Più volume» ne spostano
+> minuti e chilometri, la nota dice quanto farne della scheda, e la pagina del programma ne mostra i numeri accanto al nome.
+> *Fino alla v4.615 la corsa di un Hyrox non contava, i due bottoni non toccavano quelle sedute e la pagina ne diceva il nome
+> solo.*
+> **[v4.617] (2026-11-25)** **«Me lo scrive Myono» per Hyrox e CrossFit** (DECISIONI 2026-11-25 (9)): in «Nuovo circuito» e
+> «Nuovo WOD» la carta si sceglie e chiede «Che allenamento vuoi?» (ritmo gara, simulazione, soglia, forza resistente, motore
+> aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
+> dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
+> «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.619] (2026-11-25)** **«Quanto dura» mostra un campo solo**: «In settimane» le settimane, «Fino a un giorno» il
+> giorno, e il piano legge solo quello della scelta (DECISIONI 2026-11-25 (11)). *Fino alla v4.618 si vedevano tutti e due, e
+> le settimane scritte con «Fino a un giorno» scelto non contavano.*
+> **[v4.618] (2026-11-25)** **«Scegli i giorni in cui puoi allenarti» parte con tutti i giorni spenti**, e le domande di «Nuovo
+> piano» hanno 8 punti d'aria sopra alle loro pastiglie (DECISIONI 2026-11-25 (10)). *Fino alla v4.617 i sette giorni erano
+> spuntati in partenza e si toglievano i riposi, e la pastiglia toccava la domanda.*
 > **[v4.168] (2026-10-09)** **Il piano fatto di schede**: «Crea un piano» chiede «Lo compongo con le mie schede» o «Me lo scrive
 > Myono». Il primo è la settimana tipo dell'atleta (ogni giorno zero, una o due schede) per 4, 8 o 12 settimane o fino a una gara
 > segnata, scritta subito nel calendario: i giorni già occupati si saltano e la pagina del piano lo dice, la settimana della gara
@@ -4683,7 +4758,7 @@ inline nei template.
 
 ## 7.7 Sicurezza dell'upload file
 
-- **Limiti**: 25 MB per file, ~~120 MB~~ **48 MB** e 20 file per richiesta. Rate limit: 10 richieste
+- **Limiti**: 25 MB per file, ~~120 MB~~ **48 MB** e ~~20~~ **5** file per richiesta ([v4.620], 2026-11-26). Rate limit: 10 richieste
   di upload/ora per utente.
   > **[v4.78] (2026-10-03)** Sostituisce «120 MB per richiesta» (dal 64 di settembre). Tomcat appoggia le parti su
   > `/dev/shm`, che su Railway ha 61 MB liberi: con 64 una richiesta fra 61 e 64 MB non ci stava e lo spool pieno
@@ -5455,11 +5530,11 @@ che quel conto la vedesse — ma su `ai_calls`, un registro unico a cui ogni chi
 | Livello | Meccanismo | Valore |
 |---|---|---|
 | Utente/minuto | Bucket4j | 10 chiamate |
-| **Utente/mese, in euro** | La spesa dei token su `ai_calls` ai prezzi di `AiSpendMeter`, nel mese del piano (dal giorno di partenza, fuso di Roma), divisa in settimane uguali e con il riporto dei giorni nella settimana (`MonthlySpend`, `RenewalMonth`) | 0,20 € Gratuito, 1 € Pro, 3 € Premium, 1,50 € la prova |
-| Utente/giorno | Un secchio su `ai_calls` per piano (`AllowanceBucket`, `PlanCaps`); il Gratuito a settimana | 15 Pro, 50 Premium e prova; 5 a settimana Gratuito |
-| **Foto/giorno** | Lo stesso registro, con il proprio prefisso, per piano; il Gratuito a mese | 3 Pro, 15 Premium e prova; 3 al mese Gratuito |
+| **Utente/mese, in euro** | La spesa dei token su `ai_calls` ai prezzi di `AiSpendMeter`, nel mese del piano (dal giorno di partenza, fuso di Roma), divisa in settimane uguali e con il riporto dei giorni nella settimana (`MonthlySpend`, `RenewalMonth`) | 0,30 € Gratuito, 2,50 € Pro, 1,17 € la prova (*[v4.611] fino al 24/11 0,20, 1, 3 il Premium, 1,50*) |
+| Utente/giorno | Un secchio su `ai_calls` per piano (`AllowanceBucket`, `PlanCaps`); il Gratuito a settimana | 25 Pro e prova; 5 a settimana Gratuito |
+| **Foto/giorno** | Lo stesso registro, con il proprio prefisso, contato nel giorno o nella settimana del piano (`MonthlySpend`, dal 24/11 non un secchio); una foto non letta non conta | 15 Pro e prova, tutte di fila; 3 a settimana Gratuito |
 | **Commenti non richiesti/giorno** | Lo stesso registro, con il proprio prefisso, come secchio | 16 |
-| **Utente/giorno, in token** | La somma dei token dell'atleta, tutte le corsie, per piano | 200.000 Gratuito, 1.000.000 Pro, 3.000.000 Premium e prova |
+| **Utente/giorno, in token** | La somma dei token dell'atleta, tutte le corsie, per piano | 300.000 Gratuito, 2.500.000 Pro e prova |
 | Processo | Semaforo LLM concorrenti | 20 |
 | Piattaforma/giorno | Lo stesso registro, su tutti gli atleti | 2000 chiamate; **1000 in produzione** |
 | **Piattaforma/giorno, in token** | La somma dei token sul registro, su tutti gli atleti | spento fuori produzione; **10 milioni in produzione** |
@@ -6023,7 +6098,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `POST /activities/{id}/time` | MVC | **[v4.30]** Il tempo effettivo: tre caselle di testo; un rifiuto torna a `#tempo` con i valori scritti |
 | `POST /activities/manual` | MVC | **[v4.30]** Un'attività scritta a mano; `back=/sessions` (lista chiusa) torna allo storico, senza torna alla home (**[v4.148]** su «Attività recenti», `#sezione-allenamenti`) |
 | `GET /sessions` | MVC | Lo storico allenamenti; **[v4.31]** `?inserisci` manda aperto il foglio «Inserisci attività manualmente» (**[v4.148]** «Registra un allenamento») |
-| `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
+| `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 5 file dal 26/11, [v4.620]; erano 20) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
 | `GET /chat` · `GET /chat/{id}` | MVC | La conversazione dell'atleta (una sola, **[v4.87]**), o la stessa per id. Legge soltanto |

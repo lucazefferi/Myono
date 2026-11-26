@@ -580,8 +580,17 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 (3) — Settantotto esercizi nuovi da RepDB: kettlebell, anelli e CrossFit, senza discipline finché Davide non le decide
 - 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 - 2026-11-25 (5) — Il catalogo con i filtri: Zona, Attrezzo e Tipo dove si sceglie un esercizio, e «Sostituisci» cerca fra tutti
-- 2026-11-26 — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
-- 2026-11-26 (2) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
+- 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+- 2026-11-25 (9) — «Me lo scrive Myono» per Hyrox e CrossFit: sceglie dal catalogo degli allenamenti, per il livello e il luogo
+- 2026-11-25 (10) — «Nuovo piano»: i giorni partono spenti, e le domande si staccano dalle pastiglie
+- 2026-11-25 (11) — «Quanto dura» mostra solo il campo della scelta
+- 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
+- 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
+- 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
+- 2026-11-24 (8) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
+- 2026-11-24 (7) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
+- 2026-11-26 (3) — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
+- 2026-11-26 (4) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1045,6 +1054,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-21 (7) — La riorganizzazione in tutti i piani, cambia quanto è automatica; e un tetto di spesa al mese per atleta, diviso per settimane e per giorni
 - 2026-11-21 (8) — I tetti dell'AI, tutti insieme: il mese in euro per piano, il giorno in token per piano, i contatori di oggi con i numeri del piano; Pro a 1 € e nessuna barra dell'utilizzo
 - 2026-11-22 (10) — I piani nel codice, le scelte che le regole lasciavano aperte: il mese dal giorno dato, l'avanzo che si usa, la prova dall'attivazione, il fusibile in token
+- 2026-11-24 (6) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
 - 2026-09-13 — Il 500 che teneva fermo il commento, ed era mio
 - 2026-09-13 (6) — La pagina che si fermava a metà, con stato 200
 - 2026-09-13 (14) — L'heap ha un tetto suo, e il limite del container non è la bolletta
@@ -1085,6 +1095,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-19 (10) — La home legge i commenti dei riquadri una volta: il conto delle query torna a 56
 - 2026-10-23 (11) — I valori di produzione nel file, non su Railway: su Railway restano le chiavi, il database e le email
 - 2026-10-25 (9) — Un rifiuto con il suo stato non è più un 500, e due prove d'integrazione non cadono più a caso
+- 2026-11-26 (2) — L'accordo dei tester si accetta dai 16 anni, come l'account: chi ha 16 o 17 anni entra anche in beta
 - 2026-11-07 (11) — Il percorso del test a card: l'NDA per prima, poi le tre card del messaggio, ognuna accettata e salvata con versione e momento
 - 2026-11-07 (24) — Il cancello delle card del test è spento nelle prove d'integrazione
 - 2026-11-12 (3) — Una pagina di salute sola, `/actuator/health`, pubblica e con un tetto; via `/healthz`, la porta 9091 e le metriche che nessuno leggeva
@@ -1123,6 +1134,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+- 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
+- 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -44054,7 +44067,7 @@ dell'accordo: *«NdA usa questo, revisionalo e fai modifiche se serve»*.
   sono tutte `/il-test`, e il modulo che rimette la pagina dov'era riapriva la card nuova all'altezza di quella vecchia, sul
   bottone in fondo; la pagina porta `data-starts-at-top`, e quel modulo la lascia stare. Riletto, l'NDA non dice più «spunta le
   caselle in fondo», perché lì caselle non ce ne sono.
-- **Un minorenne non accetta l'NDA** (Luca, 07/11: *«se risulta che è minorenne l'iscritto, non può andare avanti, non può
+- ~~**Un minorenne non accetta l'NDA**~~ - dal 26/11 l'NDA si accetta dai 16 anni (2026-11-26 (2)). (Luca, 07/11: *«se risulta che è minorenne l'iscritto, non può andare avanti, non può
   procedere, perché in tal caso l'NDA firmato da un minorenne sarebbe nullo»*): con una data di nascita di meno di 18 anni fa
   (`TesterAgreements.ADULT_YEARS`, art. 2 c.c.) non si scrive niente e la card torna com'era scritta, con «Per accettare
   l'accordo devi essere maggiorenne…» (`NEEDS_ADULT`, `tester.nda.minor`); il giorno del diciottesimo compleanno si accetta. Il
@@ -51449,6 +51462,542 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
 
+## 2026-11-26 (2) — L'accordo dei tester si accetta dai 16 anni, come l'account: chi ha 16 o 17 anni entra anche in beta
+
+Luca, 26/11: *«Abbassa il limite di iscrizione all'applicazione a 16 anni compiuti»*. L'account era già dai 16 anni
+(`AccountAge.MINIMUM`, art. 8 GDPR e 2-quinquies del Codice privacy); a fermare chi ne aveva 16 o 17 era l'accordo dei tester,
+che dal 07/11 chiedeva la maggiore età (2026-11-07 (11)): in beta si iscrivevano e non entravano. Alla domanda su come farli
+entrare, fra niente NDA a 16-17 anni, l'NDA firmato anche da un genitore e l'NDA dai 16, Luca ha scelto **«NDA anche a 16»**.
+
+- **L'NDA si accetta dal giorno del sedicesimo compleanno** (`TesterAgreements.NDA_YEARS`, che è `AccountAge.MINIMUM`: un'età
+  sola per l'account e per l'accordo). Sotto, la card torna com'era scritta con «Per accettare l'accordo devi avere almeno 16
+  anni» (`Outcome.TOO_YOUNG`, `tester.nda.tooYoung`; erano `NEEDS_ADULT` e `tester.nda.minor`, nomi che dopo il cambio
+  dicevano il falso).
+
+**Cosa si accetta, sapendolo.** Un accordo firmato da chi ha 16 o 17 anni resta annullabile (art. 2 e 1425 c.c.): è il rischio
+che il 07/11 si voleva evitare, preso adesso per far entrare in beta chi può già avere l'account. Il testo dell'NDA non cambia:
+non ha mai detto «dichiaro di essere maggiorenne», in nessuna versione, quindi nessuna versione nuova e nessuna riaccettazione. Da rileggere con
+il legale se la beta si allarga.
+
+**Provato.** `TheTesterPathTest.tooYoungCannotSign` (sedici anni domani no, quindici no, sedici oggi sì; vista rossa con il
+limite a 18), `TheTesterMessageTest` (la frase e la card com'era scritta).
+
+## 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
+
+**Cosa c'era.** «Carica .FIT» prendeva fino a 20 file per invio, il numero della specifica (RF-05). Luca, 26/11, subito dopo
+il limite per invio di tutti i selettori (2026-11-25 (12)): *«Abbassa numero massimo file fit a 5, ora è 20»*.
+
+**Cosa fa adesso.** `ImportController.MAX_FILES_PER_REQUEST` è 5: il selettore della pagina non lascia sceglierne di più
+(«Al massimo 5 file per volta»), la riga in cima alla pagina dice «fino a 5 file per volta», e il server rifiuta un invio più
+grande prima del tetto degli invii, senza aprire un file. SPECIFICA [v4.620] e `LIMITI.md` dicono 5.
+
+**Lasciato com'era, di proposito.** La coda dei file in attesa di un atleta resta 40 (`UploadService.MOST_PENDING`): erano
+due invii da 20, ora sono otto da 5, e abbassarla avrebbe rallentato chi carica uno storico lungo senza che fosse chiesto.
+La prova che legava i due numeri ora chiede che la coda tenga almeno due invii pieni. Il tetto delle parti di un multipart
+(`server.tomcat.max-part-count = 30`) resta: il modulo con più parti adesso è quello delle schede fotografate, 10 foto.
+
+## 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
+
+**Cosa c'era.** Luca, 25/11, con una cattura della pagina dei referti: sotto «fino a 6» la pagina diceva **«36 foto scelte»**.
+Nessun selettore di file aveva un massimo: un `<input type="file" multiple>` non ne ha uno suo, e la pagina non ne metteva.
+Il numero lo contava solo il servizio che legge (`MedicalPaperReader.MAX_PAGES` e i suoi fratelli), cioè dopo che
+`PhotoIntake` aveva copiato e decodificato ogni foto: 36 decodifiche, fino a 60 MB di memoria e 2 secondi di CPU l'una, per
+arrivare a «al massimo sei». E prima ancora il tetto delle foto all'ora prendeva un posto. Gli import dei `.FIT` contavano i
+file dopo il tetto degli invii. Luca: *«ogni selettore di file deve avere un controllo sia front-end che backend e rifiutare
+subito la richiesta se il numero di file è maggiore del max senza nemmeno leggerli, per non consumare memoria»*.
+
+**Cosa fa adesso.**
+- **Un numero per superficie, in un posto solo**: `PhotoIntake.Most` (chat 5, grafici di un allenamento 10, pasto 4, scheda
+  alimentare 6, analisi e referti 6, schede e sedute a blocchi 10), ognuno dalla costante del servizio che legge e con la sua
+  frase di prima; gli import con `ImportController.MAX_FILES_PER_REQUEST` (20).
+- **Il server lo chiede in cima a ogni handler** (`PhotoIntake.overTheMost`): prima del tetto delle foto all'ora, del tetto
+  dei messaggi della chat, del consenso, della lettura. Le parti vuote di un campo senza scelta non contano. Un invio
+  rifiutato non consuma niente e non apre un file. `PhotoIntake.from` vuole il numero, quindi una strada nuova non compila
+  senza, e lo ricontrolla prima di guardare le misure.
+- **La pagina lo porta sul selettore** (`data-files-most`, dalla stessa costante, e la frase `photo.most.chosen` /
+  `import.most.chosen`): oltre il numero app.js svuota la scelta in cattura, prima degli ascolti che guardano i file, e dice «Al massimo 6 foto
+  per volta: ne hai scelte 36» nel posto dei rifiuti del modulo. Niente parte. La frase è corta, solo il numero e quante ne hai scelte (Luca, 26/11: *«deve essere corta la frase di questi
+  errori»*).
+- La regola è scritta in `src/main/java/CLAUDE.md` e `src/main/resources/CLAUDE.md`; `EveryFileChooserHasItsMostTest` rifiuta
+  un selettore di più file senza il suo massimo o con un numero scritto a mano, `PhotoIntakeTest` e
+  `OneUploadForReportsAndLabsTest` provano che oltre il numero nessuna parte si apre e nessun tetto si tocca.
+
+**Lasciato com'era, di proposito.**
+- Il servizio che legge tiene il suo controllo: è lo stesso numero, e copre chi lo chiama senza passare da un controller.
+- Il multipart lo riceve comunque Tomcat prima dell'handler (al più 48 MB a richiesta): rifiutare prima di ricevere vorrebbe
+  un filtro che conta le parti, e il selettore già evita il viaggio a chi usa la pagina.
+- Il tetto delle 20 foto all'ora conta un invio, non una foto, tranne la raccolta dei grafici: visto nella stessa discussione,
+  è una scelta da fare a parte (resta aperta).
+
+## 2026-11-25 (11) — «Quanto dura» mostra solo il campo della scelta
+
+Luca, 25/11: *«il campo "Weeks, 1 to 52" non viene letto, anche se metto un valore il form si salva solo se metto valore nel
+campo "Until", tra l'altro che senso ha averli tutti e due visibili contemporaneamente, se seleziono in weeks devo vedere solo
+"Weeks, 1 to 52" se seleziono Until vedo solo il campo Until, il server deve prendere il valore in base al tipo di "how long"
+selezionato»*.
+
+**La causa**: il server leggeva già il campo della scelta (`durata`: le settimane con «In settimane», il giorno con «Fino a un
+giorno»), ma la pagina mostrava i due campi insieme sotto le due pastiglie. Con «Fino a un giorno» scelto le settimane scritte
+non contavano, e il piano rispondeva di scegliere la durata finché non si scriveva il giorno: il campo a vista non diceva quale
+dei due valeva.
+
+- **Un campo per scelta.** Ognuno sta in un contenitore con il valore della sua pastiglia (`data-plan-duration-for`), e lo
+  script del modulo (`app.js`, «Nuovo piano») nasconde e spegne quello dell'altra scelta, a ogni cambio. Spento non parte.
+  Senza script si vedono tutti e due, e il server legge comunque quello della scelta.
+- `TheDurationIsReadFromItsChoiceTest`: il server con tutti e due i campi pieni legge quello della scelta, nei due versi, e la
+  pagina lega ogni contenitore al valore della sua pastiglia. Provato nel browser con lo script vero: un tocco sulla pastiglia
+  scambia il campo.
+
+**Non fatto**: 52 settimane con «Inizia lunedì» finiscono oltre l'anno da oggi, e il piano le rifiuta con la frase della
+durata, anche se l'etichetta dice «da 1 a 52». È un'altra causa, nel servizio (`PlanBookService`, il tetto contato da oggi e
+non dall'inizio): da decidere con Luca.
+
+## 2026-11-25 (10) — «Nuovo piano»: i giorni partono spenti, e le domande si staccano dalle pastiglie
+
+Luca, 25/11, con la cattura di «Scegli i giorni in cui puoi allenarti»: *«non si capisce bene sembra che devi selezionare ma in
+realtà li stai togliendo, sarebbe meglio averli tutti disattivati, inoltre le etichette di tutti i bottoni sono troppo vicine ai
+bottoni»*, e poi *«basta mettere un po di spazio tra etichetta e bottone»*, *«sul crea piano»*, senza mock.
+
+- **I sette giorni partono spenti.** Dal 13/11 (2026-11-13 (26)) partivano tutti spuntati, e la domanda «in cui puoi» chiedeva di
+  togliere: si leggeva al contrario. Il modulo vuoto (`PlanDraft.fresh`) e quello che arriva dalle carte (`forTheCards`) mettono
+  tutta la settimana fra i riposi (`NO_DAY_CHOSEN`), e la pastiglia si accende toccandola. Un modulo respinto torna com'era
+  scritto, con i giorni scelti. Il server non cambia: senza un giorno spuntato il piano non nasce e lo dice.
+- **Otto punti sotto ogni legenda del modulo** (`.programme-setup legend`): erano zero, e la pastiglia toccava la domanda. Otto è
+  quanto un'etichetta sta dal suo campo; «Che cos'è» del foglio della gara resta a 16 (25/10). Vale anche per le legende dei
+  fogli dello stesso modulo, «Fissa una gara» e «Aggiungi attività» («Disciplina», «Giorno»): le pastiglie toccavano la
+  domanda anche lì. Misurato sulla pagina vera a 360: da 0 a 8 punti fra la legenda e la prima pastiglia. `ThePlanFormLegendsBreatheTest` lo chiede alla cascata,
+  `ThePlansPagesRenderTest.theNewPlanFormRenders` i giorni spenti.
+
+**Non fatto**: l'aiuto sotto le pastiglie («Le sedute del piano vanno solo nei giorni…») resta attaccato a loro come prima: Luca
+ha chiesto lo spazio fra etichetta e bottone, non quello sotto.
+
+## 2026-11-25 (9) — «Me lo scrive Myono» per Hyrox e CrossFit: sceglie dal catalogo degli allenamenti, per il livello e il luogo
+
+Luca, 25/11, con le catture di «Nuovo WOD» e «Nuovo circuito»: *«Abbiamo messo apposta nuovi esercizi per creare WOD e Hyrox e
+CrossFit, perché è ancora così?»*, e sulla proposta *«Sì, fallo»*. La carta «Me lo scrive Myono» del passo «Come» era spenta e
+«A breve» dal 09/10 (DA-FARE L6), in attesa delle regole di Davide per livello e sport; per Hyrox e CrossFit quelle regole sono
+il catalogo degli allenamenti (§108), approvato da Davide, che però usavano solo i piani.
+
+- **La carta si sceglie per Hyrox e CrossFit** e chiede «Che allenamento vuoi?»: una scelta per stimolo del catalogo
+  (`ScheduleTemplates.Pick`) - ritmo gara, soglia, forza resistente, motore aerobico, e per l'Hyrox la simulazione a parte;
+  il CrossFit dice «For time» e «Intenso». Si vedono solo le scelte che hanno almeno un allenamento dove l'atleta si allena.
+- **Java sceglie, il modello non entra**: l'allenamento di quello stimolo fra quelli che si fanno nel luogo del profilo, con la
+  regola del piano (`CatalogSessions.Where`), scritto come la scheda dell'atleta - la versione del suo livello, i suoi passi, i
+  chili del suo sesso (`ScheduleTemplates.written`, la stessa delle sedute dei piani). Niente costa e niente si conta.
+- **Si controlla prima di crearlo**: la pagina si apre sul passo «Scheda» già riempito, con il nome, il perché dell'allenamento e
+  «Un altro», che fa girare tutti quelli della stessa scelta nell'ordine del catalogo. La scheda nasce con «Crea», come ogni altra.
+
+**Cosa non si fa, di proposito.** La corsa, il nuoto e gli altri sport a blocchi restano «A breve»: il catalogo non ha i loro
+allenamenti, e le regole di Davide per scriverli mancano ancora (L6). Nemmeno l'OCR, finché il lotto 3 non porta i suoi. I 78
+esercizi di RepDB non entrano negli allenamenti finché Davide non ne decide le discipline (§105). «Un altro» non tiene conto
+delle schede che l'atleta ha già.
+
+**Provato.** `AWorkoutPickedFromTheCatalogueTest` (le scelte per sport, la simulazione solo per l'Hyrox, «Un altro» che le gira
+tutte e ricomincia, a casa con i manubri solo quello che lì si fa), `AScheduleOfEverySportTest.myonoWritesAHyroxCircuit` (la
+carta, le scelte, il passo «Scheda» riempito con «Un altro», una parola sconosciuta che non sceglie niente). Viste rosse togliendo
+la scelta dal controller, il giro di «Un altro» e il filtro del luogo. Catture in Bento e Galassia a 360 e 390.
+
+## 2026-11-25 (8) — Nel blocco verso una gara di Hyrox la corsa delle sedute conta come corsa, e «Meno volume» e «Più volume» toccano anche loro
+
+Luca, 25/11, sulle due conseguenze che la 2026-11-25 (6) aveva scritto come accettate: *«Allenamento hyrox se ci sono km di
+corsa deve contarli che caZo dici? Perche sparisce meno volume e più volume?»*. Avevano torto tutte e due.
+
+- **La corsa dentro una seduta di Hyrox conta nei chilometri di corsa della settimana.** La seduta presa dal catalogo
+  scrive sulla riga, oltre ai chilometri di tutto (corsa e stazioni, come chiesto per le schede), quelli di corsa soli
+  (`planned_sessions.run_km`, V254, da `CatalogWorkout.Version.runMetres`). Fatta la seduta, `WeekProgressRepository.since`
+  li aggiunge alla corsa: l'Hyrox resta intero, giorno e metri, e la corsa prende i suoi chilometri, **non il giorno** -
+  un Hyrox non è una delle «3 corse a settimana». Prima una seduta di Hyrox non dava niente alla corsa.
+- **«Meno volume» e «Più volume» spostano anche le sedute del catalogo.** Il volume del blocco (`volumeFactor`, da 0,5 a
+  1,5) moltiplica i minuti e i chilometri della seduta come quelli dello scheletro (`CatalogCards.Chosen.withVolume`), lo
+  scarico e l'avvicinamento compresi (due terzi per il volume). La scheda resta quella intera, e la nota dice quanto farne:
+  «Il volume del piano: fanne il 90%». Prima il volume di quelle sedute era fisso.
+- **La pagina del programma ne dice i numeri.** Accanto al nome dell'allenamento i minuti e i chilometri, con il volume di
+  adesso: «Corsa e slitte · 45' · 3,8 km» (`CatalogCards.ofTheBlock`, con la versione della scheda e lo scarico della
+  settimana). Prima diceva il nome solo, e premendo i bottoni su quelle giornate non cambiava niente: per questo sembrava che
+  sparissero. Il calendario prende i numeri nuovi con «Salva nel calendario», come le altre giornate.
+
+**Cosa non si fa, di proposito.** Un Hyrox registrato dall'orologio che non chiude una seduta del catalogo non dà
+chilometri alla corsa: l'allenamento dice i metri di tutto, e quanti erano di corsa non si sa. Le sedute già scritte
+prendono la corsa alla prossima riscrittura del blocco (nessun riempimento nella migrazione). Una corsa saltata dentro un
+Hyrox non si riprende in «Riorganizza» come una corsa saltata.
+
+**Provato.** `CatalogCardsTest` (la corsa di una versione senza le stazioni, il volume sui minuti e sui chilometri, la
+pagina con il volume e lo scarico), `TheCatalogueSessionsOfAPlanIT` su PostgreSQL (la riga con la sua corsa, la corsa di
+una seduta fatta nella settimana di corsa senza il giorno, «Meno volume» che accorcia le sedute riscritte). Viste rosse
+togliendo il volume dalla scrittura, dalla pagina, e la corsa dalla settimana.
+
+## 2026-11-25 (7) — L'Hyrox nomina anche esercizi che non sono stazioni, e chi non ha la palestra completa ha i suoi allenamenti
+
+Luca, 25/11: *«L'aerobics [l'Hyrox] con esercizi che non sono stazioni adesso»*, e *«Aggiungi le domande dove si allena
+l'atleta al profilo adesso»*.
+
+**Prima.** Un blocco di Hyrox nominava una delle otto stazioni o niente (V149, V251: l'esercizio solo nel CrossFit), e
+tutti gli allenamenti di Hyrox del catalogo chiedevano la palestra completa - la slitta, lo SkiErg, il vogatore. Chi si
+allena a casa riceveva «Corsa e slitte».
+
+**Ora.**
+
+- **Un blocco di Hyrox nomina anche un esercizio del catalogo** (`TrainingPlanBlock.NAMES_AN_EXERCISE` con l'Hyrox): il
+  campo «Esercizio» accanto alla tendina della stazione, il titolo della carta col movimento. **Un nome solo per la
+  stessa cosa**: un esercizio che è una stazione («Wall ball», «Vogatore») diventa la stazione, con i suoi chili di gara;
+  una stazione con un altro esercizio si rifiuta, dicendo il blocco. Nel tracker un blocco che nomina un esercizio ha il
+  tempo e il recupero, come la slitta.
+- **Nel catalogo** un allenamento di Hyrox usa anche esercizi che non sono stazioni, con i loro chili per donne e uomini;
+  «di gara» resta delle stazioni. **Sei allenamenti al posto delle stazioni che mancano** (`standIn`): la corsa sotto
+  fatica con gli affondi con i manubri, con il trasporto e il goblet squat, a corpo libero; le ripetute di devil press,
+  un AMRAP con i manubri, la soglia a corpo libero. Il catalogo controlla che non chiedano la palestra completa.
+- **«Dove ti alleni» nel profilo** (V253, `users.training_place`), nella sezione «Come ti alleni» accanto a «Che atleta
+  sei»: i quattro luoghi della creazione delle schede di palestra - palestra, palestra piccola, casa con i manubri, corpo
+  libero - con la riga che dice che cosa c'è, e «Non l'ho detto» per primo. Un valore fuori dall'elenco è «non l'ha
+  detto», mai la palestra completa.
+- **La scelta guarda il luogo** (`CatalogSessions.Where`): fuori dalla palestra completa restano gli allenamenti che vi si
+  fanno, ed entrano quelli al posto delle stazioni; chi ha la palestra completa, o non l'ha detto, non li riceve mai. Lo
+  leggono il piano, il blocco verso una gara di Hyrox e la pagina del suo programma.
+
+**Cosa non si fa, di proposito.** Cambiare il luogo nel profilo non riscrive il piano in corso: vale dalla prossima
+scrittura («Modifica il piano», un piano nuovo, la riscrittura di una settimana). La creazione delle schede di palestra
+continua a chiedere il luogo per quella scheda, e non lo prende ancora dal profilo. Le simulazioni di gara non hanno una versione senza slitta: senza la slitta non sono la
+gara. Chi si allena a casa non le riceve, e la seconda metà del piano gira sugli altri allenamenti di ritmo gara.
+
+**Provato.** `ABlockNamesACatalogueExerciseTest` (l'Hyrox con un esercizio, la stazione scritta per nome, i due insieme
+rifiutati), `TheWorkoutCatalogTest` (le regole degli allenamenti «al posto di», il luogo di ognuno),
+`CatalogSessionsTest` (ogni luogo ha i suoi allenamenti in ogni settimana, e la palestra completa mai quelli «al posto
+di»), `CatalogCardsTest` (il luogo del profilo decide), `WhereTheAthleteTrainsTest` e `ThePlaceIsReadFromTheSheetTest` (la
+riga, il foglio, il vincolo, il valore sconosciuto), `EveryProfileSheetWritesOnlyItsFieldsIT` su PostgreSQL, `AScheduleOfEverySportTest` e `ABlockWorkoutIsTrackedLikeTheGymTest` (la pagina e il tracker): ognuna vista rossa
+togliendo la regola.
+
+## 2026-11-25 (6) — Le decisioni di Luca sul catalogo: lo scarico a due terzi, il blocco verso una gara di Hyrox, il piano anche al tetto delle schede, leggero e pesante in chili, le stazioni nei chilometri
+
+Luca, 25/11, su quello che il lotto 4 aveva lasciato fuori: *«Per la settimana di scarico fai te la cosa più logica e
+migliore»*, poi *«Scarico a 2/3 del carico»*; del blocco verso una gara di Hyrox, *«fallo»*; e del tetto delle schede:
+*«Non sapevo ci fosse un tetto di schede. Detto ciò, il piano si deve scrivere lo stesso, ma usando eventualmente le schede
+che ha già l'utente»*.
+
+**Prima** (DECISIONI 2026-11-24 (8)): in scarico restava la riga generica senza scheda; il blocco verso una gara di Hyrox
+aveva le sue righe generiche; chi era al tetto delle cinquanta schede non riceveva schede dal catalogo.
+
+**Ora.**
+
+- **Lo scarico è lo stesso allenamento a due terzi.** Il giro continua - l'allenamento che toccherebbe, con la sua scheda -
+  ma senza simulazioni di gara, e la seduta dura due terzi dei minuti, ai cinque (mai sotto il quarto d'ora). La nota lo
+  dice per prima cosa («Settimana di scarico: fanne due terzi, a ritmo comodo»). La scheda resta intera: lo scarico toglie
+  volume, non cambia lavoro, come per ogni altra seduta del piano. Vale anche per le settimane di avvicinamento alla gara.
+- **Il blocco verso una gara di Hyrox** prende dal catalogo la corsa sotto fatica e il circuito, con la loro scheda, come
+  i piani: la settimana e la fase le dà il blocco (`ProgrammeWriter`), l'allenamento la stessa scelta
+  (`CatalogSessions`). Il lungo, la corsa facile e la forza restano del blocco. La pagina del programma nomina quelle
+  giornate con l'allenamento che l'atleta trova sul calendario, al posto dei numeri e delle stazioni dello scheletro:
+  due descrizioni della stessa seduta si contraddirebbero.
+- **Le schede del catalogo non sentono il tetto** (`TrainingPlanService.createFromTheCatalogue`): chi ha già cinquanta
+  schede sue ha lo stesso il piano con ogni seduta eseguibile. Quelle che ha già dal catalogo si riusano, le altre si
+  scrivono. Il tetto resta per le schede che scrive lui.
+
+- **Leggero e pesante sono numeri** (Luca, 25/11: *«leggero a 2/3 del carico, pesante al 110%»*): due terzi e il 110% dei
+  chili Open della stazione, arrotondati al chilo, per il sesso dell'atleta (`WorkoutBlocks.raceKg`); senza il sesso
+  restano le parole, come «peso gara». Un uomo alla slitta a spinta legge 101 kg, 152, 167.
+- **I chilometri contano le stazioni** (*«I chilometri in una scheda, sì, devono contare i metri delle stazioni»*): la
+  scheda già li contava (`BlockSummary`), ora c'è la prova; e la seduta del piano presa dal catalogo dice i suoi
+  chilometri, la corsa e le stazioni della versione per ogni giro (due terzi in scarico), che contano nella settimana come
+  quelli di ogni altra seduta. Prima non ne diceva.
+
+- **Verso la gara la nota lo dice con le sue parole** («Verso la gara: fanne due terzi, a ritmo comodo»): non è uno
+  scarico.
+- **La pagina del programma nomina gli allenamenti del calendario** (`CatalogCards.ofTheBlock`, dalla revisione
+  indipendente): legge le sedute del blocco con la loro scheda, invece di rifare la scelta. Una seconda scelta sbagliava
+  il giorno del test d'inizio, una riscrittura a metà blocco e un luogo cambiato dopo.
+- **Le sedute del blocco prese dal catalogo sono di Hyrox**, come quelle dei piani: prima la corsa sotto fatica era una
+  corsa e il circuito un «Altro». ~~I chilometri della settimana di corsa non le contano più~~ - dal 25/11 la loro corsa
+  conta (2026-11-25 (8)). Un allenamento dell'orologio registrato come corsa non le chiude da solo.
+
+**Cosa non si fa, di proposito.** ~~«Meno volume» e «Più volume» della pagina del programma non toccano le sedute prese
+dal catalogo~~ - dal 25/11 le toccano (2026-11-25 (8)). La scheda di scarico non è una seconda scheda accorciata: è quella di sempre, e i due
+terzi li dice la seduta. Una scheda dimezzata per ogni allenamento raddoppierebbe le schede, e cambiare la scheda
+cambierebbe anche le settimane piene.
+
+**Provato.** `TheWorkoutCatalogTest` (leggero e pesante in chili, i metri di una versione), `ABlockScheduleAddsUpTest`
+(le stazioni nei chilometri), `CatalogCardsTest` (lo scarico a due terzi con la stessa scheda, le giornate di un blocco di Hyrox come sul
+calendario, la scrittura che non riprova), `CatalogSessionsTest` (nessuna simulazione in scarico),
+`TheCatalogueSessionsOfAPlanIT` su PostgreSQL (le sedute di scarico con la loro scheda, il piano di un atleta con
+cinquanta schede sue, il blocco verso una gara di Hyrox).
+
+## 2026-11-24 (8) — Le sedute di Hyrox e di CrossFit di un piano sono allenamenti del catalogo, ognuna con la sua scheda (lotto 4)
+
+Luca, 24/11: *«Fai 104.4»*. Davide, lo stesso giorno, del catalogo: *«un database di schede sensate da cui attingere»*.
+
+**Prima.** Per Hyrox e CrossFit il piano scriveva una riga generica - «Circuito · 25' a ritmo costante (remo, burpee, wall
+ball, kettlebell)», «Corsa sotto fatica · 6 × 1 km, poi una stazione», «WOD · 45'» - e l'atleta doveva inventarsi la
+seduta. Gli allenamenti del catalogo arrivavano solo dai cinque modelli di «Nuovo circuito»: gli altri trentadue stavano
+nel file.
+
+**Ora, lotto 4** (DA-FARE §108).
+
+- **Il generatore decide ancora il giorno e che cosa serve quel giorno** (`PlanWriter`: la corsa sotto fatica, il
+  circuito, il WOD, l'aerobico); **quale allenamento lo fa lo sceglie `CatalogSessions`**, un conto senza il modello. Lo
+  stimolo che la seduta chiede restringe gli allenamenti della disciplina (Hyrox: la corsa sotto fatica è «ritmo gara»,
+  il circuito «soglia» o «forza resistente»; CrossFit: il WOD «ritmo gara» o «forza resistente», il circuito «soglia»,
+  l'aerobico «aerobico»); fra quelli si gira con il numero della settimana, nell'ordine del file, così **ogni allenamento
+  ha il suo turno prima che uno torni** e riscrivere il piano da metà ridà gli stessi (salvo dove gli allenamenti sono
+  due, come l'aerobico di CrossFit: lì conta anche quello della seduta prima). **Una simulazione di gara
+  sta solo nella seconda metà del piano.**
+- **Ogni seduta ha la sua scheda** (`CatalogCards`): l'allenamento nella versione del livello dell'atleta, con i suoi
+  passi e i chili del suo sesso, scritto dalla strada di ogni scheda a blocchi. La riga del calendario dice il nome, i
+  minuti e a cosa serve («Corsa e slitte · 40' · La corsa dopo le slitte…») e si esegue con «Esegui».
+- **Una scheda per allenamento e livello, riusata** (`training_plans.from_workout`, V252): lo stesso allenamento torna più
+  volte in un piano e nel piano dopo, e senza il segno ogni riscrittura ne scriverebbe un'altra uguale. **Non consumano
+  il tetto delle cinquanta schede dell'atleta**: un piano di Hyrox e CrossFit ne scrive anche trenta, e il loro limite è
+  il catalogo. Non coprono le sue schede sulla dashboard, e il coach continua a leggere quelle di palestra. Si riconosce dal segno e non dal nome, come la scheda del test di forza; se l'atleta l'ha
+  cambiata resta com'è - è sua. Sta fra le schede di Myono in «Scegli la scheda».
+- **Il chilometro secco di chi ha detto il tempo di Hyrox ma non il passo di corsa** viene dal tempo (la corsa di gara
+  meno lo scarto dei piani): prima era il ripiego di 5:00, e a chi corre l'Hyrox a 4:30 la soglia e le ripetute delle
+  schede uscivano più lente del passo di gara. Una regola sola (`ScheduleTemplates.flatPaceOf`) per le schede, i modelli
+  e **il piano**, che prima scriveva la corsa facile dello stesso atleta dal ripiego.
+- **Il carico di una seduta con una scheda a blocchi** è quello della sua disciplina e del suo tipo, come prima di avere
+  la scheda: una scheda a blocchi non ha esercizi da cui leggerlo, e al coach arrivava «nessun carico», senza l'avviso
+  per il giorno dopo.
+
+**Cosa non si fa, di proposito.**
+
+- ~~**Le settimane di scarico e di avvicinamento restano la riga generica**~~ - dal 25/11 lo stesso allenamento a due
+  terzi (2026-11-25 (6)).
+- ~~**Il luogo dove l'atleta si allena non si guarda**~~ - dal 25/11 il profilo lo chiede, e il piano lo legge
+  (2026-11-25 (7)).
+- ~~**Il blocco verso una gara di Hyrox** resta com'è~~ - dal 25/11 prende dal catalogo anche lui (2026-11-25 (6)).
+- **L'OCR** non è nel catalogo (lotto 3), **il test** resta il suo, **la corsa e la forza** restano del generatore.
+- ~~**Chi è già al tetto con le sue schede** non ne riceve dal catalogo~~ - dal 25/11 le riceve: quelle del catalogo non
+  sentono il tetto (2026-11-25 (6)).
+- **Una seduta accorciata** (da un dolore, o riorganizzando) ha meno minuti, ma «Esegui» apre la scheda intera: come
+  per ogni seduta con una scheda.
+- **Dove cadono le simulazioni** lo decide l'ordine del file: in dodici settimane la gara intera alla settima, la
+  seconda metà alla nona (l'ottava è scarico). Sta nella seconda metà, ma se sia il punto giusto è di Davide.
+- **Una scheda già scritta non si riscrive** quando l'atleta cambia passo o livello: resta quella, finché non la cambia
+  o non la butta. Un livello nuovo ne scrive un'altra.
+- ~~**Se i chilometri di una scheda devono contare i metri delle stazioni**~~ - sì, deciso da Luca il 25/11
+  (2026-11-25 (6)).
+
+**Provato.** `CatalogSessionsTest` sul catalogo vero (il giro, la simulazione, la settimana riscritta, cosa resta al
+generatore), `CatalogCardsTest` (la scheda scritta una volta e ritrovata, lo scarico, il tetto),
+`TheCatalogueSessionsOfAPlanIT` su PostgreSQL (un piano di Hyrox e uno di CrossFit di dodici settimane: le righe, le
+schede, la riscrittura che non ne aggiunge, la pagina del piano, l'OCR che resta com'era), `ScheduleTemplatesTest` (il
+chilometro secco dal tempo): ognuna vista rossa togliendo la regola. Un piano di Hyrox creato dal vivo e guardato a 360
+punti.
+
+## 2026-11-24 (7) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
+
+Luca, 24/11: *«Fai 104 lotto 2 wod CrossFit e Hyrox»*, e dell'altra sessione che sta cambiando il catalogo degli esercizi
+e i suoi disegni: *«fai in modo che quando entra il nuovo database non si causano problematiche»*.
+
+**Prima.** Un blocco di una scheda nominava una stazione di Hyrox o niente (V149). Un WOD di CrossFit - «21 thruster, 21
+trazioni» - non aveva dove scrivere il movimento: finiva nel campo «Passo» insieme al carico, la carta si chiamava
+«Lavoro», e il tracker mostrava otto carte «Lavoro» in fila. Il catalogo degli allenamenti aveva solo l'Hyrox, e sapeva
+dire solo giri, ripetute e lavori continui.
+
+**Ora, lotto 2** (DA-FARE §108).
+
+- **Un blocco nomina un esercizio del catalogo** (`training_plan_blocks.catalog_id`, V251, e lo stesso sul blocco della
+  seduta, `workout_blocks.catalog_id`): l'id del catalogo degli esercizi, quello della palestra, con la stessa chiave
+  esterna. **Il nome non si copia**: la pagina lo chiede al catalogo nella lingua di chi legge (`ExerciseCatalog.nameOf`),
+  e un id che il catalogo non avesse lascia il titolo di prima, il tipo. Solo nel CrossFit
+  (`TrainingPlanBlock.NAMES_AN_EXERCISE`): l'Hyrox nomina le sue stazioni, e una stazione e un esercizio non stanno insieme
+  (un CHECK, e l'entità). Cambiando sport il nome se ne va, come la stazione lasciando l'Hyrox; «Duplica» ed «Esegui» lo
+  copiano.
+- **Il campo «Esercizio»** sulla carta di un blocco di CrossFit, nella scheda salvata e nella creazione: un campo di testo
+  con i suggerimenti del browser (`<datalist>`, i nomi del catalogo una volta per pagina), quindi senza script. Il server
+  riconosce il nome - italiano, inglese o un sinonimo (`CatalogLink.idNamed`) - e **un nome che il catalogo non ha rifiuta
+  il salvataggio intero**, come un numero che non si legge: un vuoto al suo posto cancellerebbe il movimento senza dirlo.
+  La frase dice il blocco e quello che c'era scritto («Blocco 3: c'è scritto «…»»), perché la scheda si salva da sola a
+  ogni campo.
+- **Il titolo è il movimento** (la regola di Davide del 24/11, «il titolo lavoro deve prendere il nome dell'esercizio»):
+  nella scheda, in «Riordina», nella creazione e nel tracker, dove un movimento che si conta dice anche ripetizioni e
+  carico a carta chiusa («Thruster con bilanciere · 21 × 43 kg»; vale anche per i wall ball di Hyrox).
+- **Il catalogo sa dire AMRAP ed EMOM**, con i blocchi che ci sono già e senza blocchi dentro ai blocchi: di un «più giri
+  possibile» si scrive il blocco con il suo tempo («12:00 · più giri possibile») e poi i passi di un giro, una volta; di un
+  EMOM ogni passo è un blocco lungo quanto la finestra, con dentro quello che c'è da fare («1:00 · 12 × 16 kg»), e un passo
+  solo ripetuto è un blocco con una serie per finestra.
+- **I chili li dice il file, per le donne e per gli uomini** (`kg`): l'atleta legge i suoi, chi il sesso non l'ha detto
+  tutti e due («29/43 kg»). Un movimento a corpo libero si conta e basta («10 rip.»).
+- **Sedici allenamenti di CrossFit e tre di Hyrox a tempo**, ognuno in tre versioni: i riferimenti noti (i 21-15-9, l'AMRAP
+  di trazioni, piegamenti e squat, la corsa con swing e trazioni, i trenta slanci, la lista lunga), EMOM, ripetute al
+  vogatore, un aerobico. Chi comincia trova il movimento più facile (il rematore inverso al posto delle trazioni).
+  **Tre modelli di CrossFit in «Nuovo circuito»**, nella versione del livello detto in «Cosa alleni»; chi non l'ha detto
+  prende quella del principiante, la scelta prudente come per l'Hyrox senza un tempo.
+- **Il coach** legge il movimento nella riga dei blocchi, col nome inglese del catalogo («work barbell thruster at 21 × 43
+  kg»). **I giri dell'orologio** saltano un blocco che nomina un esercizio, come
+  una stazione: i 500 metri al vogatore non sono un giro.
+
+**Perché regge il catalogo nuovo degli esercizi.** Gli allenamenti nominano gli esercizi **per id**, e usano solo id di
+oggi: sul ramo dell'altra sessione (controllato il 24/11) tutti i 204 id restano, e se ne aggiungono 78. Il catalogo non
+perde righe (V138: un esercizio tolto si segna `retired`), quindi la chiave esterna regge; una migrazione che un giorno
+togliesse un id, come la V228, deve spostare anche i blocchi, e l'avvio conta nel registro quelli rimasti su un ritirato. Un id che sparisse dal file ferma `TheWorkoutCatalogTest` prima
+del rilascio, non l'atleta. Nomi e disegni nuovi arrivano da soli, perché qui non se ne copia nessuno.
+
+**Cosa non si fa, di proposito.**
+
+- **Un blocco di Hyrox non nomina un esercizio**: resta alle otto stazioni. Un Hyrox «in palestra senza slitta», con i
+  sostituti, vorrebbe due nomi sulla stessa carta (la tendina delle stazioni e il campo): è una decisione di Luca e Davide.
+- **Le ripetizioni e il carico restano nel campo «Passo»** («21 × 43 kg»), come i wall ball del lotto 1: niente colonne
+  nuove, e il tracker non chiede i chili fatti. Un confronto nel tempo dei carichi di un WOD è un altro lavoro.
+- **Un esercizio ritirato senza un successore**: il suo nome il catalogo non lo riconosce più, e un blocco che lo nomina
+  non si risalva finché non si cambia. Oggi non ce ne sono: i ritirati hanno lasciato il nome a chi ne ha preso il posto.
+- **Di un AMRAP il tracker non conta i giri**: si spunta, e i giri si scrivono nella nota.
+- **La miniatura dell'esercizio sulla carta del blocco**: aspetta i disegni nuovi, per non toccare ora il frammento che
+  l'altra sessione sta cambiando.
+- **I numeri del CrossFit non li ha ancora riletti Davide**: i carichi delle versioni di chi comincia e degli intermedi
+  sono una scala sui carichi di riferimento, scritta su delega. La pagina `docs/prodotto/CATALOGO-ALLENAMENTI.md` lo dice in
+  cima.
+
+**Provato.** `ABlockNamesACatalogueExerciseTest` (il nome che diventa id, il rifiuto, lo sport, le copie),
+`TheWorkoutCatalogTest` (ogni versione di ogni allenamento si salva dal servizio vero, nelle due lingue e per i tre
+sessi dichiarati o no; le regole nuove rifiutano con il loro motivo), `AScheduleOfEverySportTest` e
+`ABlockWorkoutIsTrackedLikeTheGymTest` (le pagine rese), `PlanBlocksInWordsTest`, `TheWatchLapsFillTheRepeatsTest`: ognuna
+vista rossa togliendo la regola. V251 girata su un database con le schede di prima; la creazione, la scheda, il cambio
+di esercizio, il rifiuto e il tracker guardati a 360 e 390 punti.
+
+## 2026-11-24 (6) — Due piani: via il Premium, i tetti nuovi, la prova del Pro, le foto contate al giorno o alla settimana, e un caricamento solo per referti e analisi che dice il motivo vero
+
+DA-FARE §107, punti 1-6 e 9; deciso da Luca il 23/11 dopo il business plan B2C con un piano solo: *«Premium va via»*, *«Le foto
+rimangono 15 al giorno, le domande del Pro le portiamo a 25 al giorno»*, i tetti di spesa *«per pro è salito a 2.50€ mese, free a
+0,30»*, *«Pro 15 foto al giorno, free 3 a settimana»*; e il 24/11: *«fallo ora»*.
+
+**Prima.** Tre piani: il Gratuito (5 domande a settimana, 3 foto al mese, 0,20 €), il Pro (15 domande e 3 foto al giorno, 1 €) e il
+Premium (50 e 15, 3 €, i piani gara), con la prova di 14 giorni del Premium. Le foto del Pro erano un secchio: 2 di fila, poi una
+ogni otto ore, e non bastavano per i pasti di una giornata. Un tester passato dal Gratuito al Pro da «Utenti» continuava a non
+poter caricare foto: il secchio contava le ultime 24 ore qualunque fosse il piano. E una foto che il modello non aveva letto
+costava all'atleta una delle sue, come una letta.
+
+**Ora.**
+
+- **Due piani** (V250): chi aveva il Premium passa al Pro, con una migrazione, perché una riga rimasta `PREMIUM` l'applicazione la
+  leggerebbe Gratuito; il `CHECK` di `users.plan` ammette `FREE` e `PRO`. Il Pro ha quello che era del Premium: i piani gara
+  (`PlanFeatures.Feature.RACE_PLANS` da Pro), le 15 foto. «Vedi i piani» non va più al Pro, che non ha un piano sopra; alla prova
+  sì. «Utenti» offre Gratuito e Pro, e rifiuta un `PREMIUM` mandato da un modulo di prima.
+- **I tetti** (`PlanCaps`, `application.properties`): Pro 25 domande e 15 foto al giorno, 2,50 € al mese, 2.500.000 token al
+  giorno; Gratuito 5 domande e 3 foto a settimana, 0,30 €, 300.000 token. I token sono tre settimi della settimana del tetto in
+  euro, la regola di prima.
+- **La prova è del Pro**: i numeri del Pro e il tetto in euro del Pro per i suoi giorni su trenta, al centesimo (1,17 € per 14),
+  calcolato e non scritto (`PlanCaps.trialEuros`): un tetto del Pro cambiato non lascia indietro quello della prova. «Con la
+  carta» aspetta i pagamenti: fino ad allora la prova resta senza carta, come la landing dice.
+- **Le foto non sono un secchio**: le conta `MonthlySpend`, nel giorno del piano (il Pro, fuso di Roma come la spesa) o nella sua
+  settimana (il Gratuito), e si usano anche tutte di fila. **Ripartono piene al cambio di piano**: il giorno e la settimana si
+  contano dal più tardi fra il loro inizio e `plan_since`, come la spesa in euro, quindi il Pro assegnato da «Utenti» ha subito le
+  sue 15. Al limite la frase dice le foto e quando tornano («Hai finito le foto di oggi: tornano domani.»), non la spesa.
+- **Una foto non letta non conta** (punto 5): la sua riga del registro passa dalla corsia `photo:` alla nuova `unread:`
+  (`AiBudgetGuard.photoUnread`), che non è una foto ma pesa come una nella spesa in euro, nel tetto in token e nel fusibile. Si
+  smette di contarla come foto, non come costo.
+- **La landing e «I piani»** dicono due piani: il Gratuito con 3 foto a settimana, il Pro a 99 € l'anno o 12,99 € al mese con i
+  piani gara e 15 foto, 14 giorni di Pro gratis.
+
+**Lo stesso giorno, i punti 7 e 8: un caricamento solo per referti e analisi, e il motivo vero di un rifiuto.** Luca, 23/11:
+*«ci deve essere una sezione unica per caricare sia referti che analisi. Il modello deve capire: se è un referto scritto lo
+copia, se sono analisi lo mette nelle analisi»*, e *«Il messaggio deve spiegare qual è l'errore»*. **Prima**: due fogli quasi
+uguali e due letture, una per pagina; un referto caricato da «Le tue analisi» costava una foto e rispondeva «Non ho trovato
+valori da leggere. Prova con una foto più nitida», con una foto nitida del foglio sbagliato.
+
+- **Una lettura** (`MedicalPaperReader`, corsia `photo:paper-scan`): il modello dice che cosa c'è nelle foto e trascrive, i
+  valori con le regole delle analisi e il testo con quelle dei referti, che restano dov'erano (`LabVisionService`,
+  `ReportVisionService`: ora solo le istruzioni e la lettura della risposta).
+- **Un foglio** (`fragments/paper-upload`), lo stesso dalle due pagine, e **un giro** (`PaperUpload`): ogni parte va al suo
+  foglio «Controlla», che dice dove andrà prima di salvare («Questi valori vanno in «Le tue analisi»»), e se la pagina di
+  partenza era l'altra lo dice («Era un referto scritto, non una tabella di valori: lo salvo in «Referti»»). Con tutti e due
+  nelle stesse foto si controlla prima la parte della pagina da cui si è caricato, e l'altra subito dopo il salvataggio:
+  aspetta nella sessione, una sola, e si butta se l'atleta lascia il giro.
+- **Il consenso resta di ogni sezione.** Per leggere serve quello della pagina di partenza, come prima; la parte dell'altra
+  sezione si tiene solo se l'atleta ha già dato il consenso di quella sezione, altrimenti non si tiene e la frase dice dove
+  darlo. Un consenso ritirato per i referti non rientra da un caricamento delle analisi.
+- **Il motivo vero**: quando non c'è niente da tenere il modello dice perché in un vocabolario chiuso - che cosa c'è nella
+  foto, o che cosa la rende illeggibile - e la frase la scrive Java (`paper.scan.error.seen.*`, `paper.scan.error.trouble.*`):
+  «Nella foto c'è del cibo, non un referto né delle analisi», «il foglio è quello giusto, ma una parte della pagina è fuori
+  dalla foto». Una parola fuori dall'elenco è la frase generica: un testo libero del modello davanti all'atleta andrebbe
+  controllato. Ogni frase dice anche che la foto non è stata contata, perché è vero (punto 5).
+- **Dalla revisione indipendente del 24/11**: una lettura riuscita di cui non si tiene niente - un referto arrivato a «+ Integra
+  referto», o una parte senza il consenso della sua sezione - restituisce la foto anche lei (`MedicalPaperReader.giveBack`); la
+  parte che aspetta in sessione porta l'id dell'atleta, perché l'accesso copia gli attributi della sessione di prima e un
+  secondo account entrato senza uscire avrebbe aperto il referto dell'altro; e la pagina «App» conta fra le foto mandate anche
+  quelle non lette (`unread:`), o «iniziate» sarebbe sceso senza che niente fosse cambiato.
+- **Non fatto, di proposito**: «+ Integra referto» di una voce delle analisi usa la stessa lettura ma tiene solo i valori (un
+  referto scritto lì risponde di caricarlo da «Referti»); la risposta ha il tetto della scheda alimentare, 6.000 token, e un
+  caricamento con analisi lunghe e un referto lungo insieme può non starci: lo dice («riprova con meno pagine per volta»).
+  Le due sezioni restano due pagine: unirle è un'altra decisione.
+
+**Non fatto, di proposito.** Il `CHECK` dei contatori anonimi della pagina «App» (`feature_uses`) tiene i valori del Premium: nel
+minuto del deploy l'applicazione di prima può ancora scriverli, e un `CHECK` stretto lì sarebbe un errore su una chiamata
+riuscita; i contatori del Premium sono sommati a quelli del Pro, e il `CHECK` si stringe in una migrazione dopo. Le altre corsie
+(domande, commenti, token) restano a secchio: lo chiedeva solo per le foto. Il fusibile di tutta l'app resta a 10 milioni di
+token al giorno: con 15 foto da circa 25.000 token, un Pro al tetto delle foto ne spende 375.000, e il fusibile ne regge una
+ventina così nello stesso giorno; si rilegge quando gli abbonati crescono (punto 10, `OPERAZIONI.md` §8).
+
+## 2026-11-24 (5) — Il catalogo degli allenamenti di Hyrox, CrossFit e OCR: un file, tre versioni per livello, e i modelli di Hyrox che vengono da lì (lotto 1)
+
+Davide, 24/11: *«Adesso dobbiamo abilitare Myono a generare schede per CrossFit, Hyrox e OCR. Come possiamo fare per fargli
+un database di schede sensate da cui attingere?»*, e sulla proposta in quattro lotti: *«Ok fai come dici te»*.
+
+**Prima.** Per la palestra Myono compone una scheda dallo scheletro e dal catalogo degli esercizi. Per Hyrox, CrossFit e OCR
+no: il piano scrive una riga generica («Circuito · 25' a ritmo costante»), e «Nuovo circuito» aveva due modelli scritti nel
+codice, la simulazione con le stazioni senza metri e «Corsa e wall ball», con la corsa alla soglia per tutti.
+
+**Ora, lotto 1** (DA-FARE §108): **il catalogo degli allenamenti**, il gemello di quello degli esercizi.
+
+- **Un file**, `src/main/resources/catalogo/allenamenti.json`, letto all'avvio da `WorkoutCatalog`; niente nel database. Ogni
+  allenamento ha i due nomi, a cosa serve, la forma (simulazione, a giri, ripetute, continuo), lo stimolo (ritmo gara, soglia,
+  aerobico, forza resistente) e **tre versioni, una per livello**, sempre tutte e tre. Una versione è fatta di parti
+  (riscaldamento, lavoro, defaticamento) e di passi: un tratto di corsa con il suo passo, o **un esercizio del catalogo degli
+  esercizi, per id**, con una misura sola fra metri, secondi e ripetizioni e il suo sforzo.
+- **Il file si controlla all'avvio, e un file sbagliato non fa partire l'applicazione**, come una migrazione e come il catalogo
+  degli esercizi; `TheWorkoutCatalogTest` lo legge prima di ogni push. Le regole sono quelle che fanno di ogni versione una
+  scheda che si salva: l'esercizio c'è nel catalogo, una simulazione incontra le stazioni nell'ordine di gara, le ripetute sono
+  un passo solo ripetuto, e i blocchi non superano i venti di una scheda. Ogni versione passa dal salvataggio vero, nelle due
+  lingue.
+- **Diciotto allenamenti di Hyrox**, con la corsa e le otto stazioni: le simulazioni (intera e le due metà), la corsa sotto
+  fatica con ogni stazione, le ripetute agli ergometri e alle slitte, i trasporti, l'aerobico misto, il lungo con le stazioni
+  in fondo. **Nel file i chili non sono scritti**: lo sforzo di una stazione è «leggero», «peso gara», «pesante» (per
+  ergometri e burpee «facile», «ritmo gara», «forte»), e il peso di gara in chili lo mette chi scrive la scheda (sotto).
+- **La pagina che Davide rilegge**, `docs/prodotto/CATALOGO-ALLENAMENTI.md`, è scritta dal file:
+  `TheWorkoutCataloguePageIsCurrentTest` la confronta, e quando il file cambia lascia la pagina giusta in `target/`.
+- **I due modelli di Hyrox di «Nuovo circuito» vengono dal catalogo** (`ScheduleTemplates`, `WorkoutBlocks`): nella versione
+  del livello dell'atleta, con le stazioni che hanno i loro metri e le ripetizioni, e la corsa al passo di gara del suo tempo
+  dichiarato (o il chilometro secco più 40", come nei piani) invece della soglia. Un passo ripetuto è un blocco con le sue
+  serie; più passi a giri sono un blocco per passo e per giro, con il recupero dopo il giro. Il campo «Passo» è stretto, e le
+  parole sono corte apposta: «25 × 6 kg», «leggero», «forte».
+- **Nella corsa sotto fatica la stazione viene prima della corsa** (dalla revisione indipendente del 24/11): con il giro
+  scritto «corsa, stazione, recupero» non si correva mai subito dopo la stazione, che è lo scopo della seduta. I giri di
+  wall ball, slitte, trasporti e burpee sono «stazione, corsa, recupero».
+- **Il titolo di un blocco è l'esercizio, e sotto c'è la misura** (Davide, 24/11, con le catture del lotto davanti: *«Il
+  titolo lavoro deve prendere il nome dell'esercizio e sotto la misura (esempio, titolo corsa e sotto 1000 metri col target
+  di passo. Altro esempio, wall balls e sotto 25 per 6 kg)»*). Ogni carta di «Nuovo circuito» diceva «Lavoro», e l'esercizio
+  stava nella riga piccola («Wall balls · 25× peso gara»). Ora il nome è la stazione, o «Corsa» per un lavoro di Hyrox senza
+  stazione, e la riga sotto è la misura con il passo, senza ripetere la stazione: «Corsa», «1000 m · 5:19/km»; «Wall balls»,
+  «25 × 6 kg». È la regola che il tracker e «Riordina» avevano già (`BlockFields.titleKey`): il riscaldamento resta
+  «Riscaldamento», e gli altri sport, che non hanno stazioni, restano com'erano («Lavoro», «Ripetute»). Più serie contate a
+  ripetizioni dicono quante sono («4 sessioni · 20 × 6 kg»), e una carta senza misura né passo dice «da scrivere». Il server e
+  `app.js` scrivono la stessa cosa (`fragments/plan-blocks.html`, `summarise`). **Sulla scheda salvata di Hyrox** il titolo
+  della carta è una tendina: è quella della stazione, con «Corsa» per nessuna, e la tendina del tipo scende fra i campi, dove
+  stava la stazione. Gli stessi due campi con gli stessi nomi, scambiati di posto: il server non vede differenza. Lì un
+  riscaldamento si intitola «Corsa» in azzurro, con «Riscaldamento» nel tipo (e un vecchio blocco di recupero «Corsa» in
+  bianco): una tendina mostra il suo valore. **E il titolo si legge intero**: una tendina non va a capo, e a 360 punti
+  «Burpee broad jump» si leggeva «Burpee bro» (visto sulla pagina; «Riscaldamento» si tagliava già, su ogni sport). Con lo
+  script il nome lo scrive una riga di testo, che va a capo, e la tendina le sta sopra invisibile a prendere il tocco
+  (`data-block-title`); senza script resta la tendina di prima. La regola del nome è una in Java; `app.js` ne ha la sua copia, perché riscrive
+  il sommario mentre si scrive, e chi cambia l'una cambia l'altra.
+- **Il peso di gara è in chili, quelli del sesso dell'atleta** (stessa richiesta: *«25 per 6 kg»*). `WorkoutBlocks.raceKg`
+  ha i pesi della categoria Open, dal regolamento di Hyrox come lo riportano le guide di Red Bull e di Puma: slitta a spinta
+  102 e 152 kg, a tiro 78 e 103, farmers carry 2 × 16 e 2 × 24, sacco 10 e 20, palla 4 e 6 (donne e uomini). Il sesso è
+  quello del profilo; chi non l'ha detto legge «peso gara», perché un numero sbagliato si carica. **«Leggero» e «pesante»
+  restano parole**: di quanto alleggerire o caricare non c'è una regola scritta, e la decide Davide. **La Pro non c'è**: la
+  categoria l'atleta non la dice ancora, e la Open è quella di chi comincia; chi gareggia in Pro corregge il numero nel campo,
+  che è testo. I pesi sono nella pagina del catalogo, in una tabella, e vanno riguardati a ogni stagione.
+- **Il livello di Hyrox viene dal tempo** (`PlanWriter.hyroxLevel`): l'Hyrox non ha un livello a parole come CrossFit e OCR.
+  Sotto 1:15:00 avanzato, sotto 1:40:00 intermedio (36:00 e 48:00 sul mezzo); senza un tempo, intermedio da un anno di
+  allenamento in su, altrimenti principiante. Mai avanzato senza un tempo.
+
+**Non fatto, di proposito, e in lista** (DA-FARE §108): il CrossFit e l'OCR (lotti 2 e 3), che chiedono a un blocco di
+nominare un esercizio del catalogo e non solo una stazione; il piano che sceglie dal catalogo al posto della riga generica
+(lotto 4). Per questo oggi un allenamento di Hyrox usa solo la corsa e le otto stazioni, e il server lo fa rispettare. Gli
+allenamenti non usati dai due modelli sono nel file e nella pagina, e non ancora in nessuna schermata. **Due cose note,
+lasciate come sono**: i chilometri di una scheda sommano anche i metri delle stazioni (la regola c'era già: la simulazione
+intera dice 12,5 km, 10 di corsa e 2,5 fra ergometri, slitte e trasporti), e con il tempo di Hyrox dichiarato ma senza il
+passo di corsa la soglia e le ripetute escono dal ripiego di 5:00 e possono essere più lente del passo di gara - i due
+modelli di oggi usano solo il lento e il passo di gara, e si sistema con il lotto 4, quando gli altri allenamenti arrivano
+all'atleta. **Il catalogo l'ha approvato Davide**, che decide le regole di allenamento, il 24/11 sulla pagina: *«Il
+catalogo di allenamenti va bene»*. Restano da confermargli i chili di gara, aggiunti dopo.
+
 ## 2026-11-24 (4) — I piani leggono il livello di nuoto, Hyrox, CrossFit e OCR: i tempi del nuoto, la corsa di gara dell'Hyrox, il lavoro secondo il livello
 
 DA-FARE §60, fatto il 24/11 (Davide: *«fai 60»*). Dal 31/10 «Cosa alleni» chiede il livello di ogni disciplina (V190): il passo
@@ -52990,6 +53539,10 @@ stesso secchio e nella stessa riga del registro (Pro 6 di fila, Premium 19), sen
 coach si conferma **solo con il bottone**; l'ascolto **si riapre da solo** dopo ogni risposta, fino a «Termina»; e quanto
 ragiona una risposta a voce **lo decide una misura** dei tempi.
 
+*Unendo il ramo dei due piani (25/11): il Premium non c'è più (2026-11-24 (6)), e la chat vocale la usano il Pro e la
+prova, con il secchio delle domande del Pro di oggi; il resto di questa sezione dice il Premium com'era il giorno in cui è
+stata scritta.*
+
 **Cosa ha trovato la revisione** (architetto, sviluppo e sicurezza, sulla bozza, prima del codice):
 
 - **«A voce non si conferma» non era vero.** In chat un «sì» scritto applica la proposta aperta, un numero da 0 a 10 scrive un
@@ -53491,7 +54044,7 @@ filtro in `mobile/tests/catalogo.test.mjs`; tutte viste fallire togliendo la reg
 - l'aggiunta legge i carichi dell'ultima volta esercizio per esercizio: al più trenta letture, il tetto della scheda;
 - quando nessun id arrivato è valido (una pagina aperta prima di un rilascio), la frase è quella della scheda piena.
 
-## 2026-11-26 — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
+## 2026-11-26 (3) — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
 
 **Cosa era rotto.** Luca, 26/11, con la foto del telefono di un tester nella registrazione («Il tuo livello — Corsa»): *«non
 permette di inserire il passo sul chilometro secco perché non si possono mettere i 2 punti. Adegualo in onboarding come è nel mio
@@ -53537,7 +54090,7 @@ calcola ogni seduta, ed è una regola di allenamento, quindi di Davide.
 caselle) e `ThePlanKnowsThePaceAlreadyGivenTest`, viste rosse con il modulo di prima e senza il passo precompilato; le catture a 360
 in Bento e Galassia.
 
-## 2026-11-26 (2) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
+## 2026-11-26 (4) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
 
 **Cosa era rotto.** Luca, 26/11: *«Voglio anche capire se i risultati dei test dei piani di Allenamento vengono realmente usati per
 rimodulare e adattare gli allenamenti o no? Perché io ho fatto finora solo un test di forza, ma non mi sembra che l'abbia usato per

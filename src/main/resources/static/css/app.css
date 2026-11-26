@@ -2009,7 +2009,7 @@ input[type="file"] {
 .admin-periods .programme-pill { text-decoration: none; color: inherit; }
 .admin-periods .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
 /* Il piano a destra delle righe di «Utenti» (22/11, la cattura approvata): una colonna larga uguale su ogni riga, e le due
-   parole di «Senza limiti» e «Prova Premium» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
+   parole di «Senza limiti» e «Prova Pro» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
    i punti della riga piccola, che a 360 finiva nei puntini. */
 .admin-users .record-tile.body-row .record-state { width: 72px; min-width: 72px; white-space: normal; }
 /* L'email di ogni riga (22/11, Luca: «nel pannello admin devi mettere anche l'email»): la riga piccola, tagliata con i
@@ -14039,9 +14039,14 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
    "quanti giorni alla settimana vuoi allenarti?", che andava a capo. La versione lunga aveva fatto
    pensare di cambiare la voce di tutto il modulo; accorciare la domanda risolve la stessa cosa senza
    toccare niente, ed e' l'atleta ad averlo visto. Quando una riga non ci sta, la prima cosa da
-   provare e' scriverla piu' corta. */
+   provare e' scriverla piu' corta.
+
+   Otto punti sotto, come un'etichetta dal suo campo (25/11, Luca su «Nuovo piano»: «le etichette di tutti i bottoni sono
+   troppo vicine ai bottoni», «basta mettere un po di spazio tra etichetta e bottone»): senza margine la pastiglia
+   toccava la domanda. */
 .programme-setup legend {
   width: 100%;
+  margin-bottom: 8px;
   padding: 0;
   font-family: var(--cond);
   font-size: 11.5px;
@@ -17610,6 +17615,9 @@ input.meal-past-date { margin: 8px 0 0; }
 .programme-kinds.profile-picks > .programme-pill { justify-content: flex-start; padding-left: 16px; }
 .programme-kinds.profile-sex > .programme-pill { flex: 1 1 0; }
 .profile-sheet-note { margin: 8px 0 16px; font-size: 13px; line-height: 1.45; }
+/* Che cosa c'e' in ogni luogo di «Dove ti alleni» (25/11): una riga per luogo, senza pallini. */
+.profile-place-notes { padding: 0; list-style: none; }
+.profile-place-notes li + li { margin-top: 4px; }
 
 /* /connections (mock 25): quello che il telefono ha letto - due caselle della casa (`.tiles`), sotto le sue
    righe - poi la via a mano e la riga rossa, ognuna nella sua carta, e la riga su di chi sono i dati, con il
@@ -19931,7 +19939,8 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 
 .plan-blocks-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 /* La carta di un blocco di una scheda salvata (09/10), come la carta di un esercizio (.plan-read-item): il numero, il tipo
-   al posto del nome - un <select> che si legge come il titolo della carta - e le frecce e la X nella stessa riga, non
+   al posto del nome - un <select> che si legge come il titolo della carta; per Hyrox dal 24/11 e' la tendina della
+   stazione, con la stessa classe - e le frecce e la X nella stessa riga, non
    sopra (la X della palestra sta sopra alla riga, da cui i 50 punti a destra che qui non servono). */
 .plan-block-item .plan-read-top { padding-right: 0; }
 .plan-block-commands { display: flex; flex: none; gap: 4px; }
@@ -19950,9 +19959,37 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 20px;
   font-weight: 500;
 }
+/* Il titolo si legge intero (24/11): una tendina non va a capo, e a 360 punti «Burpee broad jump» si leggeva «Burpee bro»
+   («Riscaldamento» si tagliava gia'). Con lo script il nome lo scrive una riga di testo che va a capo (data-block-title,
+   tenuta al valore della tendina da app.js) e la tendina le sta sopra, invisibile, a prendere il tocco; il fuoco da
+   tastiera si vede sul testo. Senza script la riga non c'e' e resta la tendina, come prima. */
+.plan-block-title-text {
+  display: none;
+  padding: 0 8px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+@media (scripting: enabled) {
+  .plan-line-name.plan-block-title { position: relative; display: flex; align-items: center; min-height: 40px; }
+  .plan-block-title .plan-block-title-text { display: block; }
+  .plan-line-name.plan-block-title select.plan-block-kind-name {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+  .plan-block-title select.plan-block-kind-name:focus-visible + .plan-block-title-text {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+}
 /* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», quelle del recupero, la griglia delle
    serie della palestra - il numero, due scatole e la X nella colonna da 44, e sotto ogni serie la sua riga di recupero - e
-   «+ Aggiungi serie»; sotto, la stazione di Hyrox. */
+   «+ Aggiungi serie»; sotto, la stazione di Hyrox (sulla scheda salvata di Hyrox, dove la stazione fa da titolo, il tipo). */
 .plan-block-fields { margin-top: 4px; }
 .plan-block-fields .plan-block-measure { margin: 4px 0 16px; padding: 0; border: 0; }
 /* Le pastiglie sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate. */
@@ -20028,7 +20065,14 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* La stazione e' solo di Hyrox: la mostra il foglio di stile, anche senza script, sulla scheda salvata di Hyrox
    (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
 .plan-block-station,
+.plan-block-exercise,
 .plan-block-recovery { display: none; }
+/* L'esercizio del catalogo che un blocco nomina (V251): CrossFit e, dal 25/11, Hyrox (TrainingPlanBlock.NAMES_AN_EXERCISE),
+   in cima ai campi del blocco, staccato dalle pastiglie sotto. */
+.plan-blocks[data-sport="CROSSFIT"] .plan-block-exercise,
+.plan-blocks[data-sport="HYROX"] .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-exercise { display: block; margin-bottom: 16px; }
 /* Come si recupera: corsa e trail (V165), e dal 26/10 Hyrox e CrossFit (Recovery.SAID_IN), come la stazione solo Hyrox;
    dalla V179 e' la tendina della riga di recupero di ogni serie. */
 .plan-blocks[data-sport="RUNNING"] .plan-block-recovery,
@@ -20062,7 +20106,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --button-extra: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
 }
 [data-block-kind] .plan-create-exercise-summary-name,
-.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name { color: var(--block-tone); }
+.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name,
+.plan-block-item[data-block-kind] .plan-block-title-text { color: var(--block-tone); }
 /* La spunta di «Duplica» (26/10): una casella da 22 in un bersaglio da 44, prima della freccia della carta o della X. E' un
    <label> che non e' l'etichetta di un campo: la regola delle etichette dei moduli (margini, maiuscolo) non la tocca. */
 .plan-block-pick {
@@ -20090,6 +20135,12 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-create-wizard:has([data-block-pick]:checked) :is(.plan-blocks-duplicate, .plan-blocks-delete-picked) { display: flex; }
 /* «Parti da un modello di Myono» nel passo «Scheda» di uno sport a blocchi: staccato dalla frase sul nome sopra. */
 .plan-create-templates-label { margin: 16px 0 8px; }
+/* «Me lo scrive Myono» di Hyrox e CrossFit (25/11): le scelte sotto le carte del passo «Come», e nel passo «Scheda»
+   l'allenamento scelto con «Un altro». */
+.plan-create-catalog { margin-top: 16px; }
+.plan-create-catalog .plan-field-label { margin: 0 0 8px; }
+.plan-create-catalog-picked { display: grid; gap: 8px; justify-items: start; margin: 0 0 16px; }
+.plan-create-catalog-picked .alert { margin: 0; }
 /* «Me la scrive Myono» per gli sport a blocchi (09/10): c'e', ma non si sceglie ancora. Tratteggiata e sul fondo dei
    campi come la carta del piano «A breve» (.soon-card), il segno e le parole spenti, e il bollino accanto al titolo:
    a destra stringeva la frase su cinque righe e allungava tutte e tre le carte (mock del 09/10). */

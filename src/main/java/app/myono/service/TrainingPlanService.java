@@ -141,7 +141,7 @@ public class TrainingPlanService {
      */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> recent(UUID userId) {
-        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
+        return plans.findByUserIdAndFromWorkoutIsNullOrderByPositionAscUpdatedAtDesc(
                         userId, PageRequest.of(0, RECENT_ON_DASHBOARD))
                 .stream().map(TrainingPlanService::toView).toList();
     }
@@ -278,7 +278,17 @@ public class TrainingPlanService {
     @Transactional(readOnly = true)
     public List<TrainingPlanView> library(UUID userId) {
         return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(userId).stream()
-                .map(TrainingPlanService::toViewWithBlocks).toList();
+                .map(this::toViewWithBlocks).toList();
+    }
+
+    /**
+     * Le schede dell'atleta con questi id, con i loro blocchi: quelle che non sono sue non tornano. Per chi ne mostra
+     * poche - le righe di una settimana di un piano - e non deve leggere la libreria intera a ogni settimana.
+     */
+    @Transactional(readOnly = true)
+    public List<TrainingPlanView> withIds(UUID userId, java.util.Collection<UUID> ids) {
+        return ids == null || ids.isEmpty() ? List.of()
+                : plans.findByUserIdAndIdIn(userId, ids).stream().map(this::toViewWithBlocks).toList();
     }
 
     /**
@@ -294,15 +304,20 @@ public class TrainingPlanService {
     /** The bounded, most relevant slice exposed to the conversational coach: gym schedules, as {@link #gym}. */
     @Transactional(readOnly = true)
     public List<TrainingPlanView> forCoach(UUID userId) {
-        return plans.findByUserIdOrderByPositionAscUpdatedAtDesc(
-                        userId, PageRequest.of(0, MAX_PLANS_FOR_COACH))
-                .stream().filter(plan -> !plan.getSport().usesBlocks()).map(TrainingPlanService::toView).toList();
+        List<SportType> gymSports = java.util.Arrays.stream(SportType.values()).filter(sport -> !sport.usesBlocks())
+                .toList();
+        return plans.findByUserIdAndSportInOrderByPositionAscUpdatedAtDesc(userId, gymSports,
+                        PageRequest.of(0, MAX_PLANS_FOR_COACH))
+                .stream().map(TrainingPlanService::toView).toList();
     }
 
-    /** How many there are, so the dashboard knows whether the list holds more than it showed. */
+    /**
+     * How many there are, so the dashboard knows whether the list holds more than it showed - without the ones a plan
+     * wrote from the workout catalogue (V252), which {@link #recent} does not show either.
+     */
     @Transactional(readOnly = true)
     public long count(UUID userId) {
-        return plans.countByUserId(userId);
+        return plans.countByUserIdAndFromWorkoutIsNull(userId);
     }
 
     /**
@@ -347,7 +362,7 @@ public class TrainingPlanService {
     /** Una scheda, con i blocchi quando e' fatta di blocchi. */
     @Transactional(readOnly = true)
     public Optional<TrainingPlanView> find(UUID userId, UUID planId) {
-        return plans.findByIdAndUserId(planId, userId).map(TrainingPlanService::toViewWithBlocks);
+        return plans.findByIdAndUserId(planId, userId).map(this::toViewWithBlocks);
     }
 
     /**
@@ -361,7 +376,7 @@ public class TrainingPlanService {
      */
     @Transactional
     public Optional<UUID> create(UUID userId, String name, SportType sport) {
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
@@ -390,7 +405,7 @@ public class TrainingPlanService {
      */
     @Transactional
     public Optional<FromWorkout> createFromWorkout(UUID userId, String name, List<app.myono.dto.KeepOffer.Kept> exercises) {
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; the workout is not kept as a schedule", userId);
             return Optional.empty();
         }
@@ -429,11 +444,26 @@ public class TrainingPlanService {
      */
     @Transactional
     public BlocksCreated createBlocks(UUID userId, PlanBlocksForm form, String command) {
+        return createBlocks(userId, form, command, true);
+    }
+
+    /**
+     * La scheda di un allenamento del catalogo, che il piano scrive per una sua seduta ({@code CatalogCards}, 25/11): la
+     * strada e le regole di {@link #createBlocks}, senza il tetto delle schede dell'atleta. Quelle del catalogo non lo
+     * consumano e non lo sentono: hanno il loro limite nel catalogo, e un atleta al tetto con le sue ha lo stesso un piano
+     * con le sedute eseguibili.
+     */
+    @Transactional
+    public BlocksCreated createFromTheCatalogue(UUID userId, PlanBlocksForm form) {
+        return createBlocks(userId, form, null, false);
+    }
+
+    private BlocksCreated createBlocks(UUID userId, PlanBlocksForm form, String command, boolean capped) {
         SportType sport = blockSportOf(form.getSport());
         if (sport == null) {
             return new BlocksCreated(null, "plan.blocks.error.sport");
         }
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (capped && plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return new BlocksCreated(null, null);
         }
@@ -545,6 +575,16 @@ public class TrainingPlanService {
             plan.rename(name.strip());
         }
         plan.changeSport(sport);
+        // Passando all'Hyrox (25/11), un esercizio che è una stazione diventa la stazione anche nei blocchi che il modulo
+        // non ha mandato, come in parse: un nome solo per la stessa cosa, e la stazione ha i suoi chili di gara.
+        if (sport == SportType.HYROX) {
+            plan.getBlocks().forEach(block -> {
+                HyroxStation named = WorkoutCatalog.stationOf(block.getCatalogId());
+                if (block.getStation() == null && named != null) {
+                    block.becomeStation(named);
+                }
+            });
+        }
         writes.forEach((block, parsed) -> parsed.writeOn(block, ids));
         applyBlockCommand(plan, command, removing);
         if ("duplicate".equals(command)) {
@@ -575,10 +615,11 @@ public class TrainingPlanService {
 
     /** Un blocco letto e controllato, con le sue serie; si scrive dopo, quando tutte le righe sono state lette. */
     private record ParsedBlock(TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure measure, HyroxStation station,
-            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure) {
+            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId) {
 
         void writeOn(TrainingPlanBlock block, IdGenerator ids) {
             block.update(kind, measure, station, sets, ids::newId);
+            block.name(catalogId);
             block.measureRecoveryIn(recoveryMeasure);
         }
     }
@@ -607,7 +648,7 @@ public class TrainingPlanService {
      *
      * @param skipping la serie da non leggere, da uno (la X della serie); zero per nessuna
      */
-    private static ParsedBlock parse(PlanBlocksForm.BlockRow row, SportType sport, int skipping) {
+    private ParsedBlock parse(PlanBlocksForm.BlockRow row, SportType sport, int skipping) {
         TrainingPlanBlock.Kind kind = kindOf(row.getKind());
         TrainingPlanBlock.Measure measure = row.byTime() ? TrainingPlanBlock.Measure.TIME
                 : TrainingPlanBlock.Measure.DISTANCE;
@@ -650,7 +691,41 @@ public class TrainingPlanService {
         }
         // La stazione e' solo di Hyrox: su un'altra scheda un valore mandato a mano non si scrive.
         HyroxStation station = sport == SportType.HYROX ? stationOf(row.getStation()) : null;
-        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure);
+        // L'esercizio del catalogo (V251) e' solo degli sport che ne nominano: altrove un valore mandato a mano non si
+        // scrive, come la stazione.
+        String catalogId = TrainingPlanBlock.NAMES_AN_EXERCISE.contains(sport) ? exerciseOf(row.getExercise()) : null;
+        // Nell'Hyrox (25/11) un esercizio che è una stazione - «Vogatore», «Wall ball» - è la stazione: un nome solo per la
+        // stessa cosa, e la stazione ha i suoi chili di gara e il suo posto nella simulazione. Una stazione e un altro
+        // esercizio insieme sono due nomi per un blocco: si rifiuta, dicendo il blocco, come un numero che non si legge.
+        if (sport == SportType.HYROX && catalogId != null) {
+            HyroxStation named = WorkoutCatalog.stationOf(catalogId);
+            if (station != null && named != station) {
+                throw new BlockFields.Unreadable("plan.blocks.error.oneName").inSet(0, row.getExercise());
+            }
+            if (named != null) {
+                station = named;
+                catalogId = null;
+            }
+        }
+        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId);
+    }
+
+    /**
+     * L'id dell'esercizio che il campo «Esercizio» nomina, o null se e' vuoto. Il nome e' uno dei due del catalogo o un
+     * suo sinonimo ({@link CatalogLink#idNamed}). Un nome che il catalogo non ha rifiuta il salvataggio, come un numero
+     * che non si legge: un vuoto al suo posto cancellerebbe il movimento senza dirlo.
+     */
+    private String exerciseOf(String written) {
+        if (written == null || written.isBlank()) {
+            return null;
+        }
+        // Con il blocco e quello che c'era scritto (la regola del 19/10): la scheda si salva da sola a ogni campo, e un
+        // nome sbagliato in un blocco rifiuta anche il salvataggio di un altro - la frase deve dire quale.
+        if (written.strip().length() > TextLimits.EXERCISE_NAME) {
+            throw new BlockFields.Unreadable("plan.blocks.error.exercise").inSet(0, written);
+        }
+        return links.idNamed(written)
+                .orElseThrow(() -> new BlockFields.Unreadable("plan.blocks.error.exercise").inSet(0, written));
     }
 
     /** Il campo che una chiave di rifiuto riguarda, com'era scritto. */
@@ -737,7 +812,7 @@ public class TrainingPlanService {
      */
     @Transactional
     public Optional<UUID> createStarted(UUID userId, PlanSaveForm form) {
-        if (plans.countByUserId(userId) >= MAX_PLANS_PER_USER) {
+        if (plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER) {
             log.warn("User {} is at the schedule limit; not creating another", userId);
             return Optional.empty();
         }
@@ -910,7 +985,7 @@ public class TrainingPlanService {
             boolean keepTheWords) {
         if (drafts == null || drafts.isEmpty()
                 || drafts.size() > MAX_COACH_PLANS_PER_DRAFT
-                || plans.countByUserId(userId) + drafts.size() > MAX_PLANS_PER_USER) {
+                || plans.countByUserIdAndFromWorkoutIsNull(userId) + drafts.size() > MAX_PLANS_PER_USER) {
             return Optional.empty();
         }
         for (CoachPlanDraft draft : drafts) {
@@ -1443,7 +1518,7 @@ public class TrainingPlanService {
 
     /** Se l'atleta ha gia' tutte le schede che puo' avere: una nuova non nascerebbe, e una foto non va letta per lei. */
     public boolean isFull(UUID userId) {
-        return plans.countByUserId(userId) >= MAX_PLANS_PER_USER;
+        return plans.countByUserIdAndFromWorkoutIsNull(userId) >= MAX_PLANS_PER_USER;
     }
 
     /**
@@ -1528,7 +1603,7 @@ public class TrainingPlanService {
     }
 
     /** La scheda con i blocchi, quando e' fatta di blocchi: la pagina della scheda e la libreria. */
-    private static TrainingPlanView toViewWithBlocks(TrainingPlan plan) {
+    private TrainingPlanView toViewWithBlocks(TrainingPlan plan) {
         if (!plan.getSport().usesBlocks()) {
             return toView(plan);
         }
@@ -1537,7 +1612,9 @@ public class TrainingPlanService {
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
                                         set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode()))
-                                .toList(), block.getRecoveryMeasure())).toList(), plan.isMyonoWrote());
+                                .toList(), block.getRecoveryMeasure(), block.getCatalogId(),
+                        links.englishName(block.getCatalogId()))).toList(),
+                plan.isMyonoWrote());
     }
 
     /**

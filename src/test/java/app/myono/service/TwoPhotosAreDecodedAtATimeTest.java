@@ -123,7 +123,7 @@ class TwoPhotosAreDecodedAtATimeTest {
         MockMultipartFile upload = new MockMultipartFile("photo", "pasto.png", "image/png", aPhoto());
         fillTheDecoders();
 
-        PhotoIntake.Taken taken = new PhotoIntake().from(List.of(upload));
+        PhotoIntake.Taken taken = new PhotoIntake().from(List.of(upload), app.myono.controller.PhotoIntake.PAPER);
 
         assertThat(taken.errorKey()).isEqualTo(PhotoIntake.BUSY).isEqualTo("photo.error.busy");
         assertThat(taken.images()).isEmpty();

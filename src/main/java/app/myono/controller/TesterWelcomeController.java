@@ -132,7 +132,7 @@ public class TesterWelcomeController {
         TesterAgreements.Identity identity = new TesterAgreements.Identity(nome, cognome, dateOf(nascita));
         TesterAgreements.Outcome outcome = agreements.accept(userId, which.get(), "si".equals(accetto),
                 "si".equals(approvo), identity, clock.today(userId), Instant.now());
-        if (outcome == TesterAgreements.Outcome.NEEDS_IDENTITY || outcome == TesterAgreements.Outcome.NEEDS_ADULT
+        if (outcome == TesterAgreements.Outcome.NEEDS_IDENTITY || outcome == TesterAgreements.Outcome.TOO_YOUNG
                 || outcome == TesterAgreements.Outcome.NEEDS_TICK) {
             // Torna com'era scritto (la regola dei moduli respinti), con la frase.
             redirect.addFlashAttribute("ndaFirst", nome == null ? "" : nome);
@@ -145,8 +145,8 @@ public class TesterWelcomeController {
                 redirect.addFlashAttribute("testerError", "tester.nda.identity");
                 yield "redirect:" + OnboardingGate.TESTER_PAGE + "#accetto";
             }
-            case NEEDS_ADULT -> {
-                redirect.addFlashAttribute("testerError", "tester.nda.minor");
+            case TOO_YOUNG -> {
+                redirect.addFlashAttribute("testerError", "tester.nda.tooYoung");
                 yield "redirect:" + OnboardingGate.TESTER_PAGE + "#accetto";
             }
             case NEEDS_TICK -> {

@@ -80,7 +80,7 @@ class PhotoIntakeTest {
     @Test
     @DisplayName("an ordinary photograph comes through, written again as a JPEG")
     void anOrdinaryPhotographPassesThrough() {
-        PhotoIntake.Taken taken = intake.from(List.of(photo(1024)));
+        PhotoIntake.Taken taken = intake.from(List.of(photo(1024)), PhotoIntake.PAPER);
 
         assertThat(taken.refused()).isFalse();
         assertThat(taken.images()).singleElement().satisfies(image -> {
@@ -95,7 +95,7 @@ class PhotoIntakeTest {
     void anOversizedUploadIsNeverRead() {
         MultipartFile huge = unreadableOfSize(PhotoLimits.maxBytesPerImage() + 1, "image/jpeg");
 
-        PhotoIntake.Taken taken = intake.from(List.of(huge));
+        PhotoIntake.Taken taken = intake.from(List.of(huge), PhotoIntake.PAPER);
 
         assertThat(taken.errorKey()).isEqualTo("photo.error.tooLarge");
         assertThat(taken.images()).isEmpty();
@@ -106,7 +106,7 @@ class PhotoIntakeTest {
     void aWrongTypeIsNeverReadEither() {
         MultipartFile pdf = unreadableOfSize(1024, "application/pdf");
 
-        assertThat(intake.from(List.of(pdf)).errorKey()).isEqualTo("photo.error.notAnImage");
+        assertThat(intake.from(List.of(pdf), PhotoIntake.PAPER).errorKey()).isEqualTo("photo.error.notAnImage");
     }
 
     /**
@@ -126,7 +126,7 @@ class PhotoIntakeTest {
                 unreadableOfSize(each, "image/jpeg"));
 
         assertThat(PhotoLimits.maxBytesPerRequest()).isEqualTo(4 * each);
-        assertThat(intake.from(many).errorKey()).isEqualTo("photo.error.tooLarge");
+        assertThat(intake.from(many, PhotoIntake.SCHEDULE).errorKey()).isEqualTo("photo.error.tooLarge");
     }
 
     /**
@@ -138,11 +138,11 @@ class PhotoIntakeTest {
     void emptyPartsAreNotAnError() {
         MultipartFile nothing = new MockMultipartFile("photo", "", "image/jpeg", new byte[0]);
 
-        PhotoIntake.Taken taken = intake.from(List.of(nothing));
+        PhotoIntake.Taken taken = intake.from(List.of(nothing), PhotoIntake.PAPER);
 
         assertThat(taken.refused()).isFalse();
         assertThat(taken.images()).isEmpty();
-        assertThat(intake.from(null).refused()).isFalse();
+        assertThat(intake.from(null, PhotoIntake.PAPER).refused()).isFalse();
     }
 
     /**
@@ -155,7 +155,7 @@ class PhotoIntakeTest {
         PhotoIntake.Taken taken = intake.from(List.of(
                 photo(1024),
                 unreadableOfSize(PhotoLimits.maxBytesPerImage() + 1, "image/jpeg"),
-                photo(1024)));
+                photo(1024)), PhotoIntake.PAPER);
 
         assertThat(taken.refused()).isTrue();
         assertThat(taken.images())
@@ -182,10 +182,52 @@ class PhotoIntakeTest {
             }
         };
 
-        PhotoIntake.Taken taken = intake.from(List.of(broken, photo(512)));
+        PhotoIntake.Taken taken = intake.from(List.of(broken, photo(512)), PhotoIntake.PAPER);
 
         assertThat(taken.refused()).isFalse();
         assertThat(taken.images()).hasSize(1);
     }
 
+
+    /**
+     * 25/11, Luca, con 36 foto scelte sulla pagina dei referti: oltre il numero della superficie il server risponde con la
+     * sua frase e non apre niente. Le parti qui esplodono se qualcuno le legge.
+     */
+    @Test
+    @DisplayName("una foto oltre il numero della superficie: rifiutato, e nessuna parte aperta")
+    void overTheMostNothingIsOpened() {
+        List<MultipartFile> seven = new java.util.ArrayList<>();
+        for (int i = 0; i < PhotoIntake.PAPER.photos() + 1; i++) {
+            seven.add(unreadableOfSize(1024, "image/jpeg"));
+        }
+
+        assertThat(PhotoIntake.overTheMost(seven, PhotoIntake.PAPER)).isEqualTo("paper.scan.error.tooManyPhotos");
+        PhotoIntake.Taken taken = intake.from(seven, PhotoIntake.PAPER);
+        assertThat(taken.errorKey()).isEqualTo("paper.scan.error.tooManyPhotos");
+        assertThat(taken.images()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("al numero esatto passa, e le parti vuote di un campo senza scelta non contano")
+    void theMostItselfPassesAndEmptyPartsDoNotCount() {
+        List<MultipartFile> six = new java.util.ArrayList<>();
+        for (int i = 0; i < PhotoIntake.PAPER.photos(); i++) {
+            six.add(photo(64));
+        }
+        six.add(new MockMultipartFile("photo", "", "application/octet-stream", new byte[0]));
+
+        assertThat(PhotoIntake.overTheMost(six, PhotoIntake.PAPER)).isNull();
+        assertThat(intake.from(six, PhotoIntake.PAPER).images()).hasSize(PhotoIntake.PAPER.photos());
+    }
+
+    @Test
+    @DisplayName("ogni superficie prende il numero del servizio che legge")
+    void everySurfaceTakesItsReadersNumber() {
+        assertThat(PhotoIntake.CHAT.photos()).isEqualTo(app.myono.service.ChatService.MAX_PHOTOS);
+        assertThat(PhotoIntake.CHARTS.photos()).isEqualTo(app.myono.service.ChatService.MAX_WORKOUT_PHOTOS);
+        assertThat(PhotoIntake.MEAL.photos()).isEqualTo(app.myono.service.MealEstimateService.MAX_PHOTOS);
+        assertThat(PhotoIntake.DIET.photos()).isEqualTo(app.myono.service.DietVisionService.MAX_PAGES);
+        assertThat(PhotoIntake.PAPER.photos()).isEqualTo(app.myono.service.MedicalPaperReader.MAX_PAGES);
+        assertThat(PhotoIntake.SCHEDULE.photos()).isEqualTo(app.myono.service.ScheduleVisionService.MAX_PHOTOS);
+    }
 }

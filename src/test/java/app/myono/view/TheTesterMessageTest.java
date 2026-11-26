@@ -207,12 +207,12 @@ class TheTesterMessageTest {
         controller.accept("nda", "si", "si", "", "Rossi", "non è una data", who);
         assertThat(who.getFlashAttributes().get("testerError")).isEqualTo("tester.nda.identity");
 
-        // Un minorenne (07/11): la sua frase, e torna com'era scritto.
+        // Chi non ha sedici anni (07/11, 16 dal 26/11): la sua frase, e torna com'era scritto.
         when(agreements.accept(eq(ATHLETE), eq(Card.NDA), anyBoolean(), anyBoolean(), any(), any(), any()))
-                .thenReturn(TesterAgreements.Outcome.NEEDS_ADULT);
+                .thenReturn(TesterAgreements.Outcome.TOO_YOUNG);
         RedirectAttributesModelMap minor = new RedirectAttributesModelMap();
         controller.accept("nda", "si", "si", "Davide", "Rossi", "2010-05-01", minor);
-        assertThat(minor.getFlashAttributes().get("testerError")).isEqualTo("tester.nda.minor");
+        assertThat(minor.getFlashAttributes().get("testerError")).isEqualTo("tester.nda.tooYoung");
         assertThat(minor.getFlashAttributes().get("ndaBirth")).isEqualTo("2010-05-01");
 
         when(agreements.accept(eq(ATHLETE), eq(Card.SHARE), anyBoolean(), anyBoolean(), any(), any(), any()))

@@ -185,10 +185,11 @@ public class GymPlanWriter {
         if (refusal != null) {
             return Draft.problem(switch (refusal) {
                 case TOO_FAST -> "plan.write.error.tooFast";
-                case DAILY_CAP_REACHED, PHOTO_CAP_REACHED -> "plan.write.error.dailyCap";
+                case DAILY_CAP_REACHED -> "plan.write.error.dailyCap";
                 case SYSTEM_BUSY -> "plan.write.error.busy";
                 // Un tetto del piano (lotto 4): una frase sola, che dice quando torna.
-                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED -> refusal.planMessageKey();
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                        PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
             });
         }
         if (!budget.tryAcquireCallSlot(userId)) {

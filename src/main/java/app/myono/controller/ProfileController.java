@@ -103,6 +103,7 @@ public class ProfileController {
         model.addAttribute("sexes", Sex.values());
         model.addAttribute("lifestyles", Lifestyle.values());
         model.addAttribute("athleteTypes", app.myono.model.AthleteType.values());
+        model.addAttribute("trainingPlaces", app.myono.model.GymPlace.values());
         model.addAttribute("bmi", body.bmi(profile));
         model.addAttribute("bodyFat", body.bodyFatPercent(profile));
         model.addAttribute("bodyFatMargin", BodyComposition.BODY_FAT_ERROR_POINTS);
@@ -155,7 +156,12 @@ public class ProfileController {
         model.addAttribute("profile", profile);
         // The rows say what is saved, the fields what was typed: after «620» refused, the row still
         // reads 62 kg and the sheet comes back with 620 in its field.
-        Map<String, String> saved = asTyped(ProfileForm.from(profile), locale);
+        ProfileForm stored = ProfileForm.from(profile);
+        // Dove si allena (V253) non sta nell'istantanea del profilo che il guscio legge per ogni pagina: lo legge solo
+        // questa, che lo mostra.
+        app.myono.model.GymPlace place = userService.trainingPlaceOf(user.id());
+        stored.setTrainingPlace(place == null ? null : place.id());
+        Map<String, String> saved = asTyped(stored, locale);
         model.addAttribute("profileSaved", saved);
         Map<String, String> typed = new java.util.HashMap<>(saved);
         Object refused = model.getAttribute("profileTyped");
@@ -203,6 +209,7 @@ public class ProfileController {
         typed.put("sex", form.getSex());
         typed.put("lifestyle", form.getLifestyle());
         typed.put("athleteType", form.getAthleteType());
+        typed.put("trainingPlace", form.getTrainingPlace());
         typed.put("preferredLanguage", form.getPreferredLanguage());
         return typed;
     }
@@ -332,6 +339,7 @@ public class ProfileController {
                 case "sex" -> form.setSex(text);
                 case "lifestyle" -> form.setLifestyle(text);
                 case "athleteType" -> form.setAthleteType(text);
+                case "trainingPlace" -> form.setTrainingPlace(text);
                 case "preferredLanguage" -> form.setPreferredLanguage(text);
                 default -> throw new IllegalStateException("A sheet names a field nobody reads: " + field);
             }
