@@ -53,9 +53,9 @@ class TheUploadQueueHasAPlacePerAthleteTest {
     }
 
     @Test
-    @DisplayName("la coda di un atleta sono due richieste piene, né una di più né una di meno")
+    @DisplayName("la coda di un atleta tiene almeno due richieste piene (dal 26/11 una richiesta è di 5 file, e la coda resta 40)")
     void theQueueIsTwoFullRequests() {
-        assertThat(UploadService.MOST_PENDING).isEqualTo(2 * ImportController.MAX_FILES_PER_REQUEST);
+        assertThat(UploadService.MOST_PENDING).isGreaterThanOrEqualTo(2 * ImportController.MAX_FILES_PER_REQUEST);
     }
 
     @Test

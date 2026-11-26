@@ -46,9 +46,10 @@ public class UploadService {
     static final int FILES_PER_DAY = 60;
 
     /**
-     * File di un atleta che aspettano di essere letti, al più (14/11): due richieste piene da
-     * {@code ImportController.MAX_FILES_PER_REQUEST}, cioè chi carica un anno di storia in due volte senza aspettare.
-     * {@code TheUploadQueueHasAPlacePerAthleteTest} tiene legati i due numeri.
+     * File di un atleta che aspettano di essere letti, al più (14/11): erano due richieste piene da 20, cioè chi carica un
+     * anno di storia in due volte senza aspettare. Dal 26/11 una richiesta ne porta 5
+     * ({@code ImportController.MAX_FILES_PER_REQUEST}) e la coda resta 40, otto richieste:
+     * {@code TheUploadQueueHasAPlacePerAthleteTest} chiede che ne tenga almeno due piene.
      */
     static final int MOST_PENDING = 40;
 

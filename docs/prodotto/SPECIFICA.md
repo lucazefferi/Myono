@@ -411,8 +411,12 @@ informativo senza vendor lock-in.
 
 ### RF-05 — Upload massivo dello storico
 
-- Lo stesso form accetta selezione multipla: fino a **20 file per richiesta**, 120 MB
-  totali. Per storici più ampi l'utente ripete l'operazione (l'idempotenza via
+- Lo stesso form accetta selezione multipla: fino a ~~**20 file per richiesta**~~ **5 file per richiesta**, 120 MB
+  totali.
+  > **[v4.620] (2026-11-26)** Sostituisce «20 file per richiesta»: dal 26/11 sono 5 (Luca: *«Abbassa numero massimo file
+  > fit a 5»*). Il selettore della pagina non lascia sceglierne di più, e il server rifiuta un invio più grande prima del
+  > tetto degli invii e senza aprire un file (DECISIONI 2026-11-26). Il criterio di accettazione qui sotto e il perché
+  > restano quelli scritti allora, con 20. Per storici più ampi l'utente ripete l'operazione (l'idempotenza via
   SHA-256 rende sicuro anche il re-invio degli stessi file).
 - Ogni file genera un job indipendente: un file corrotto non blocca gli altri.
 - Criterio di accettazione: 20 file da ~5.000 sample ciascuno importati in meno di 2
@@ -4752,7 +4756,7 @@ inline nei template.
 
 ## 7.7 Sicurezza dell'upload file
 
-- **Limiti**: 25 MB per file, ~~120 MB~~ **48 MB** e 20 file per richiesta. Rate limit: 10 richieste
+- **Limiti**: 25 MB per file, ~~120 MB~~ **48 MB** e ~~20~~ **5** file per richiesta ([v4.620], 2026-11-26). Rate limit: 10 richieste
   di upload/ora per utente.
   > **[v4.78] (2026-10-03)** Sostituisce «120 MB per richiesta» (dal 64 di settembre). Tomcat appoggia le parti su
   > `/dev/shm`, che su Railway ha 61 MB liberi: con 64 una richiesta fra 61 e 64 MB non ci stava e lo spool pieno
@@ -6092,7 +6096,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `POST /activities/{id}/time` | MVC | **[v4.30]** Il tempo effettivo: tre caselle di testo; un rifiuto torna a `#tempo` con i valori scritti |
 | `POST /activities/manual` | MVC | **[v4.30]** Un'attività scritta a mano; `back=/sessions` (lista chiusa) torna allo storico, senza torna alla home (**[v4.148]** su «Attività recenti», `#sezione-allenamenti`) |
 | `GET /sessions` | MVC | Lo storico allenamenti; **[v4.31]** `?inserisci` manda aperto il foglio «Inserisci attività manualmente» (**[v4.148]** «Registra un allenamento») |
-| `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 20 file) |
+| `GET/POST /import` | MVC | Pagina e upload multiplo (≤ 5 file dal 26/11, [v4.620]; erano 20) |
 | `GET /import/jobs-fragment` | MVC | Fragment lista job (polling) |
 | `GET /api/activities/{id}/telemetry?metrics=…` | REST | Serie decimate (≤ 1.200 punti/serie) |
 | `GET /chat` · `GET /chat/{id}` | MVC | La conversazione dell'atleta (una sola, **[v4.87]**), o la stessa per id. Legge soltanto |

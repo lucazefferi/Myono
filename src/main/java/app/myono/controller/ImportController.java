@@ -39,8 +39,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class ImportController {
 
-    /** Matches the servlet multipart limits; enforced here to give a proper message. */
-    public static final int MAX_FILES_PER_REQUEST = 20;
+    /**
+     * File .FIT in un invio, al massimo: 5 dal 26/11 (Luca: «Abbassa numero massimo file fit a 5, ora è 20»; erano 20
+     * dalla specifica). Il selettore della pagina lo porta ({@code data-files-most}) e l'handler lo chiede prima del tetto
+     * degli invii, senza aprire un file.
+     */
+    public static final int MAX_FILES_PER_REQUEST = 5;
 
     private final UploadService uploadService;
     private final ImportJobService importJobs;

@@ -1131,6 +1131,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+- 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -51457,6 +51458,20 @@ il gettone non arriva; iPhone le lascia passare. Se la registrazione dall'app An
 (un indirizzo dalla cattiva reputazione), si toglie la variabile, e si torna a prima in un minuto. **Provato da Luca la sera
 stessa, dopo il deploy**: il riquadro si spunta da solo nel browser del telefono e anche dentro l'app Android, senza aprire il
 browser esterno.
+
+## 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
+
+**Cosa c'era.** «Carica .FIT» prendeva fino a 20 file per invio, il numero della specifica (RF-05). Luca, 26/11, subito dopo
+il limite per invio di tutti i selettori (2026-11-25 (12)): *«Abbassa numero massimo file fit a 5, ora è 20»*.
+
+**Cosa fa adesso.** `ImportController.MAX_FILES_PER_REQUEST` è 5: il selettore della pagina non lascia sceglierne di più
+(«Al massimo 5 file per volta»), la riga in cima alla pagina dice «fino a 5 file per volta», e il server rifiuta un invio più
+grande prima del tetto degli invii, senza aprire un file. SPECIFICA [v4.620] e `LIMITI.md` dicono 5.
+
+**Lasciato com'era, di proposito.** La coda dei file in attesa di un atleta resta 40 (`UploadService.MOST_PENDING`): erano
+due invii da 20, ora sono otto da 5, e abbassarla avrebbe rallentato chi carica uno storico lungo senza che fosse chiesto.
+La prova che legava i due numeri ora chiede che la coda tenga almeno due invii pieni. Il tetto delle parti di un multipart
+(`server.tomcat.max-part-count = 30`) resta: il modulo con più parti adesso è quello delle schede fotografate, 10 foto.
 
 ## 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
 

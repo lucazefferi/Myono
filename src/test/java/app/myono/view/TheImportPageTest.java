@@ -98,7 +98,7 @@ class TheImportPageTest {
         assertThat(head).contains("<details class=\"explain\">").contains("Importa attività")
                 .as("il numero: un messaggio con un argomento passa da MessageFormat (l'apostrofo, che andava raddoppiato, se ne e' andato"
                         + " con «dall'orologio» il 30/09)")
-                .contains("Dal dispositivo indossabile o dal ciclocomputer, fino a 20 file per volta.");
+                .contains("Dal dispositivo indossabile o dal ciclocomputer, fino a 5 file per volta.");
     }
 
     /**
