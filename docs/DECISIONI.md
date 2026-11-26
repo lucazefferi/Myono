@@ -51493,7 +51493,8 @@ subito la richiesta se il numero di file è maggiore del max senza nemmeno legge
   senza, e lo ricontrolla prima di guardare le misure.
 - **La pagina lo porta sul selettore** (`data-files-most`, dalla stessa costante, e la frase `photo.most.chosen` /
   `import.most.chosen`): oltre il numero app.js svuota la scelta in cattura, prima degli ascolti che guardano i file, e dice «Al massimo 6 foto
-  per volta: ne hai scelte 36» nel posto dei rifiuti del modulo. Niente parte.
+  per volta: ne hai scelte 36» nel posto dei rifiuti del modulo. Niente parte. La frase è corta, solo il numero e quante ne hai scelte (Luca, 26/11: *«deve essere corta la frase di questi
+  errori»*).
 - La regola è scritta in `src/main/java/CLAUDE.md` e `src/main/resources/CLAUDE.md`; `EveryFileChooserHasItsMostTest` rifiuta
   un selettore di più file senza il suo massimo o con un numero scritto a mano, `PhotoIntakeTest` e
   `OneUploadForReportsAndLabsTest` provano che oltre il numero nessuna parte si apre e nessun tetto si tocca.
