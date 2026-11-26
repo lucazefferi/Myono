@@ -234,10 +234,10 @@ Le procedure sono skill in `.claude/skills/`: si caricano quando servono, o con 
 | `scan-voce` | una voce dello scan che cambia stato, e il memo che la segue |
 | `foto-carta` | una foto nuova per le carte della Home: inquadratura, filtro, nome nuovo |
 | `short-content-setting` | il video breve per i social da una foto: 3 secondi in loop, fumo che scorre, logo con glitch |
+| `strategia-marketing` | la revisione dei contenuti social da un agente esperto di marketing: il suo prompt e i consigli dati |
 
-E un hook, in `.claude/settings.json`: prima di ogni `git commit` di Claude Code compila e lancia le
-prove veloci (documenti, struttura, migrazioni). Nato dal commit che ha lasciato rossa la prova del
-memo, il 24/09: la CI l'ha trovata dopo il push.
+E un hook, in `.claude/settings.json`: prima di ogni `git commit` di Claude Code compila e lancia le prove veloci
+(documenti, struttura, migrazioni). Nato dal commit che ha lasciato rossa la prova del memo, il 24/09: la CI l'ha trovata dopo il push.
 
 ---
 
