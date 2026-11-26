@@ -109,7 +109,7 @@ public class TestCalibration {
     }
 
     /** Il chilometro secco che un test su {@code metres} vale, con Riegel: il passo del test per (1000 / metri)^0,06. */
-    static int flatKilometre(int seconds, double metres) {
+    public static int flatKilometre(int seconds, double metres) {
         double pace = seconds / (metres / 1000.0);
         return (int) Math.round(pace * Math.pow(1000.0 / metres, RIEGEL - 1));
     }

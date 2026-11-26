@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.Pages;
 import app.myono.dto.TextLimits;
@@ -104,14 +105,42 @@ public class PlanBookController {
         }
         users.getDisciplines(userId).stream()
                 .filter(found -> found.sport() == SportType.RUNNING || found.sport() == SportType.TRAIL)
-                .map(found -> found.level().paceOneKm())
-                .filter(java.util.Objects::nonNull)
+                .map(AthleteDiscipline::level)
+                .filter(level -> level != null && (level.paceOneKm() != null || level.paceFiveKm() != null))
                 .findFirst()
-                .ifPresent(seconds -> {
-                    model.addAttribute("draft", draft.withPace(String.valueOf(seconds / 60),
-                            String.format("%02d", seconds % 60)));
+                .ifPresent(level -> {
+                    model.addAttribute("draft", draft.withPace(minutesOf(level.paceOneKm()), secondsOf(level.paceOneKm()),
+                            minutesOf(level.paceFiveKm()), secondsOf(level.paceFiveKm())));
                     model.addAttribute("paceFromProfile", true);
                 });
+    }
+
+    private static String minutesOf(Integer pace) {
+        return pace == null ? null : String.valueOf(pace / 60);
+    }
+
+    private static String secondsOf(Integer pace) {
+        return pace == null ? null : String.format("%02d", pace % 60);
+    }
+
+    /**
+     * Il passo da cui il piano scrive le sue sedute, e i due passi ricordati nel profilo (26/11, Luca: «Metti sia passo su km
+     * secco che passo sui 5km»). Il piano parte dal chilometro secco; scritto solo il passo sui 5 km, il chilometro secco viene
+     * da lui con Riegel ({@link app.myono.service.TestCalibration#flatKilometre}, la stessa regola dei test). Quello che
+     * l'atleta scrive qui è il suo passo di oggi: va nel livello della corsa (e del trail), come se l'avesse scritto in
+     * «Obiettivi», così il prossimo piano e il coach lo sanno.
+     */
+    private Short runPace(UUID userId, Integer minutes, Integer seconds, Integer fiveMinutes, Integer fiveSeconds) {
+        Short flat = ProgrammeController.pace(minutes, seconds);
+        Short five = ProgrammeController.pace(fiveMinutes, fiveSeconds);
+        if (users != null && (flat != null || five != null)) {
+            users.rememberRunPaces(userId, flat == null ? null : flat.intValue(), five == null ? null : five.intValue());
+        }
+        if (flat == null && five != null) {
+            int fromFive = app.myono.service.TestCalibration.flatKilometre(five * 5, 5000);
+            return ProgrammeController.pace(fromFive / 60, fromFive % 60);
+        }
+        return flat;
     }
 
     /** Le discipline dell'atleta, per il passo già detto. Con un setter e opzionale: le prove che costruiscono il controller a mano restano com'erano. */
@@ -306,6 +335,9 @@ public class PlanBookController {
             @RequestParam(required = false) String nota,
             @RequestParam Map<String, String> all,
             Locale locale, RedirectAttributes redirect) {
+        // Il passo sui 5 km (26/11) dalla mappa dei campi, non come parametro: il modulo lo manda accanto al km secco.
+        String paceFiveMin = all.get("paceFiveMin");
+        String paceFiveSec = all.get("paceFiveSec");
         UUID userId = currentUser.get().id();
         // Le schede di palestra spuntate valgono con «Uso le mie»: senza script le righe si vedono anche con «Nuove».
         List<UUID> cards = "nuove".equals(schede) ? List.of() : uuids(scheda);
@@ -337,7 +369,7 @@ public class PlanBookController {
                 shortField(goal), daysPerWeek, shortField(baselineKm), shortField(paceMin), shortField(paceSec), shortField(start), others,
                 Map.copyOf(times), shortField(schede), cards.stream().map(UUID::toString).toList(), shortField(giorniDiFila),
                 off.stream().sorted().map(java.time.DayOfWeek::name).toList(),
-                TextLimits.clip(nota, TextLimits.PLAN_NOTE));
+                TextLimits.clip(nota, TextLimits.PLAN_NOTE), shortField(paceFiveMin), shortField(paceFiveSec));
         // Nessun giorno spuntato: un piano senza un giorno per allenarsi non è un piano, e senza questa riga nasceva con le
         // sedute buttate su giorni che l'atleta ha appena detto di non avere.
         if (off.size() == java.time.DayOfWeek.values().length) {
@@ -397,8 +429,8 @@ public class PlanBookController {
                 purposes, titolo, discipline,
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
-                ProgrammeController.pace(whole(paceMin, TextLimits.TIME_BOX),
-                        whole(paceSec, TextLimits.TIME_BOX)),
+                runPace(userId, whole(paceMin, TextLimits.TIME_BOX), whole(paceSec, TextLimits.TIME_BOX),
+                        whole(paceFiveMin, TextLimits.TIME_BOX), whole(paceFiveSec, TextLimits.TIME_BOX)),
                 // «Parto dalla prossima settimana» detto nel riquadro vale come «Inizia lunedì» (07/11).
                 "next".equals(start) || note.wishes().nextWeek(), java.util.Set.copyOf(allOff),
                 PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike), note.wishes());
@@ -888,7 +920,8 @@ public class PlanBookController {
             String mode, String weeks, String until, String event, String race, String raceName,
             String raceOn, String goal, Short daysPerWeek, String baselineKm, String paceMin,
             String paceSec, String start, List<String> others, Map<String, String> times, String gymSource,
-            List<String> cards, String alike, List<String> off, String note) implements Serializable {
+            List<String> cards, String alike, List<String> off, String note, String paceFiveMin, String paceFiveSec)
+            implements Serializable {
 
         /** Le collezioni copiate: vedi il commento dentro. */
         public PlanDraft {
@@ -907,7 +940,17 @@ public class PlanBookController {
                 String baselineKm, String paceMin, String paceSec, String start, List<String> others,
                 Map<String, String> times, String gymSource, List<String> cards, String alike, List<String> off) {
             this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
-                    baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, null);
+                    baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, null, null, null);
+        }
+
+        /** Senza il passo sui 5 km: com'era il modulo fino al 26/11. */
+        public PlanDraft(String purpose, String title, String discipline, String sport, String mode, String weeks,
+                String until, String event, String race, String raceName, String raceOn, String goal, Short daysPerWeek,
+                String baselineKm, String paceMin, String paceSec, String start, List<String> others,
+                Map<String, String> times, String gymSource, List<String> cards, String alike, List<String> off,
+                String note) {
+            this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
+                    baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, note, null, null);
         }
 
         /** Senza le altre discipline e senza la palestra: com'era il modulo fino al 31/10. */
@@ -921,16 +964,18 @@ public class PlanBookController {
         /** Lo stesso modulo con un altro testo nel riquadro: le parole di «No, cambio qualcosa» aggiunte (07/11). */
         PlanDraft withNote(String words) {
             return new PlanDraft(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, words);
+                    daysPerWeek, baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, words,
+                    paceFiveMin, paceFiveSec);
         }
 
         /**
          * Lo stesso modulo con il passo sul km già scritto (26/11, Luca: il passo detto alla registrazione arriva in «Nuovo
          * piano», precompilato, e l'atleta lo cambia se è migliorato).
          */
-        PlanDraft withPace(String minutes, String seconds) {
+        PlanDraft withPace(String minutes, String seconds, String fiveMinutes, String fiveSeconds) {
             return new PlanDraft(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, minutes, seconds, start, others, times, gymSource, cards, alike, off, note);
+                    daysPerWeek, baselineKm, minutes, seconds, start, others, times, gymSource, cards, alike, off, note,
+                    fiveMinutes, fiveSeconds);
         }
 
         /** Se il giorno ({@code MONDAY}...) è un riposo, cioè non spuntato in «Scegli i giorni in cui puoi allenarti». */

@@ -649,6 +649,17 @@ public class UserService {
     }
 
     /**
+     * I passi della corsa che l'atleta ha scritto in «Nuovo piano» (26/11), nel suo livello: il prossimo piano e il coach li
+     * leggono da lì. Un passo non scritto resta com'era; chi non ha la corsa né il trail non cambia niente.
+     */
+    @Transactional
+    public void rememberRunPaces(UUID userId, Integer oneKm, Integer fiveKm) {
+        if (oneKm != null || fiveKm != null) {
+            disciplines.setRunPaces(userId, oneKm, fiveKm);
+        }
+    }
+
+    /**
      * The sports this athlete says they train, with their weekly targets.
      *
      * <p>Read separately from {@link #getProfile} rather than folded into it: the dashboard needs

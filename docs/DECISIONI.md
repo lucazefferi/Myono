@@ -53509,10 +53509,15 @@ tempi di Hyrox («1:25:00»), sulla stessa schermata.
   passo e aggiungere la voce se il tuo passo è migliorato inseriscilo qua»*): il modulo nuovo prende il passo sul km del livello della
   corsa (o del trail), e sotto dice «È il passo che ci hai detto alla registrazione: se è migliorato, scrivi qui quello nuovo».
 
-**Non fatto, di proposito.** Il passo scritto in «Nuovo piano» resta del piano: non riscrive il livello del profilo. Se si vuole che
-lo aggiorni, è una decisione a sé. **Il passo sui 5 km al posto del km secco**, proposto da Luca lo stesso giorno, cambia la base da
-cui `PlanWriter` calcola tutti i passi: è una regola di allenamento, quindi di Davide, ed è in attesa della risposta «adesso o in
-lista?».
+**Il passo sui 5 km anche in «Nuovo piano»** (Luca, lo stesso giorno: *«Metti sia passo su km secco che passo sui 5km»*). Il
+modulo ha le due coppie di caselle, tutte e due già scritte dal profilo. **Il piano parte sempre dal chilometro secco**, la base di
+tutti i passi di `PlanWriter` e `ProgrammeWriter`; scritto solo il passo sui 5 km, il chilometro secco si ricava da lui con Riegel
+(`TestCalibration.flatKilometre`, la stessa regola dei test). **I due passi scritti lì vanno nel livello della corsa e del trail**
+(`UserService.rememberRunPaces`): sono il passo di oggi, e così il prossimo piano, i test e il coach li sanno. Si scrivono quando il
+modulo parte, anche se poi l'atleta dice «No» alla proposta del piano: un passo è un fatto dell'atleta, non del piano.
+
+**Non fatto, di proposito.** Il passo sui 5 km non diventa la base dei passi al posto del km secco: cambierebbe come `PlanWriter`
+calcola ogni seduta, ed è una regola di allenamento, quindi di Davide.
 
 **Prove**: `APaceIsTypedInBoxesTest` (la pagina resa, le caselle che arrivano dal telefono, Hyrox e nuoto, un tempo salvato nelle
 caselle) e `ThePlanKnowsThePaceAlreadyGivenTest`, viste rosse con il modulo di prima e senza il passo precompilato; le catture a 360

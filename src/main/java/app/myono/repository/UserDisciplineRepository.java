@@ -38,6 +38,20 @@ public class UserDisciplineRepository {
     }
 
     /**
+     * I due passi della corsa scritti in «Nuovo piano» (26/11): il chilometro secco e i 5 km, sulla corsa e sul trail che
+     * l'atleta ha. Un passo non scritto resta com'era.
+     *
+     * @return quante righe ha cambiato: 0 se l'atleta non corre
+     */
+    public int setRunPaces(UUID userId, Integer oneKm, Integer fiveKm) {
+        return jdbc.update("""
+                UPDATE user_disciplines
+                   SET pace_1k_s_km = COALESCE(?, pace_1k_s_km), pace_5k_s_km = COALESCE(?, pace_5k_s_km)
+                 WHERE user_id = ? AND discipline IN ('RUNNING', 'TRAIL')
+                """, oneKm, fiveKm, userId);
+    }
+
+    /**
      * Everything this athlete selected, in the vocabulary's own order.
      *
      * <p>Ordered by the enum rather than by insertion, so the profile page and the coach's prompt
