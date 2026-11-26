@@ -148,7 +148,7 @@ conferma con un gesto suo.
 
 ## 5. I costi dell'AI e i tetti
 
-- **I tetti di oggi**: il Pro ha 1,00 € al mese di spesa AI per atleta, che DA-FARE §107 porta a 2,50 €. È il tetto, non la spesa:
+- **I tetti di oggi**: il Pro ha 1,00 € al mese di spesa AI per atleta, che la decisione del 23/11 (via il Premium, i tetti nuovi delle foto e delle domande) porta a 2,50 €. È il tetto, non la spesa:
   la media vera si misura (`MonthlySpend`).
 - **Due voci separate**:
   - **l'atleta di un trainer** ha le funzioni del Pro con un tetto suo, più basso (proposta: 1,50 € al mese): chi ha un trainer parla
