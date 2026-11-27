@@ -18,7 +18,7 @@ public enum PlanInForce {
     PRO,
 
     /**
-     * La prova: vale come il Pro per le funzioni e per i contatori, e il suo tetto in euro è quello del Pro in proporzione ai
+     * La prova: vale come il Pro per le funzioni e per i contatori, e il suo tetto in dollari è quello del Pro in proporzione ai
      * suoi giorni ({@code PlanCaps}; DECISIONI 2026-11-24 (6)). Fino al 24/11 era la prova del Premium.
      */
     TRIAL,

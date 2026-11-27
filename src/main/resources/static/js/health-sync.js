@@ -210,14 +210,14 @@
   var AUTO_WINDOW_MS = 60 * 1000;
 
   /**
-   * Gli allenamenti delle ultime 48 ore, dentro la finestra che il server ha dato (27/11, Davide: «iPhone ma anche Android deve
-   * sincronizzare immediatamente!»). Fino ad allora la lettura automatica rileggeva gli allenamenti solo ogni mezz'ora
-   * (FULL_EVERY_MS: trenta giorni possono voler dire tre minuti), e l'allenamento appena arrivato in Salute dal Garmin
-   * arrivava solo con il bottone. Due giorni sono una lettura di pochi secondi, e prendono anche quello di ieri sera che
-   * l'orologio ha scritto stamattina. La finestra resta un pezzo di quella del server, che rifiuta il resto; e il server non
-   * cancella quello che un invio non porta, quindi chiedere meno giorni non toglie niente. Null se la finestra non si legge.
+   * Gli allenamenti degli ultimi 7 giorni, dentro la finestra che il server ha dato (27/11, Davide: «iPhone ma anche Android
+   * deve sincronizzare immediatamente!», e poi «Deve importare allenamenti degli ultimi 7 giorni non 48 ore»: i giorni di
+   * passi e sonno). Fino ad allora la lettura automatica rileggeva gli allenamenti solo ogni mezz'ora (FULL_EVERY_MS: trenta
+   * giorni possono voler dire tre minuti), e l'allenamento appena arrivato in Salute dal Garmin arrivava solo con il bottone.
+   * La finestra resta un pezzo di quella del server, che rifiuta il resto; e il server non cancella quello che un invio non
+   * porta, quindi chiedere meno giorni non toglie niente. Null se la finestra non si legge.
    */
-  var RECENT_WORKOUTS_MS = 48 * 60 * 60 * 1000;
+  var RECENT_WORKOUTS_MS = 7 * 24 * 60 * 60 * 1000;
   function recentWorkoutWindow(window) {
     var start = window && Date.parse(window.start);
     var end = window && Date.parse(window.end);
@@ -706,7 +706,7 @@
       var workouts = 0;
       var unfinished = 0;
       var failed = null;
-      // La lettura breve chiede gli allenamenti delle ultime 48 ore (recentWorkoutWindow), la lunga i trenta giorni.
+      // La lettura breve chiede gli allenamenti degli ultimi 7 giorni (recentWorkoutWindow), la lunga i trenta.
       var readWindow = quick ? recentWorkoutWindow(context.workoutWindow) : context.workoutWindow;
       if (!wanted.workouts) {
         // Spenti: niente da chiedere, e la riga dice «spento» invece di uno zero (detail).

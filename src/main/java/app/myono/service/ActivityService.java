@@ -381,12 +381,30 @@ public class ActivityService {
                 .orElse(null);
     }
 
+    /**
+     * Le fonti che non sono un dispositivo: scritto a mano, fatto nell'app, letto da una foto. Un elenco solo, che la SQL
+     * dell'energia del giorno ripete in {@code ActivityQueryRepository.DEVICE_KCAL} (le query sono costanti):
+     * {@code TheMeasuredRuleIsOneTest} tiene le due copie uguali. Fino al 27/11 la SQL contava anche la foto, e una seduta
+     * unita a uno screen era «misurata» per la giornata e «stima» nella pagina (revisione indipendente del 27/11).
+     */
+    public static final List<String> NOT_A_DEVICE =
+            List.of(Activity.SOURCE_MANUAL, Activity.SOURCE_IN_APP, Activity.SOURCE_PHOTO);
+
+    /** Se la fonte è un dispositivo: un nullo non lo è ({@code List.of(...).contains(null)} solleva). */
+    static boolean aDevice(String source) {
+        return source != null && !NOT_A_DEVICE.contains(source);
+    }
+
     /** Se un dispositivo ha già portato i suoi numeri a questo allenamento: un'osservazione che non è nostra. */
     public boolean measuredBySomething(UUID userId, UUID activityId) {
         return sources.findForActivity(userId, activityId).stream()
-                .map(stored -> stored.activity().source())
-                .anyMatch(source -> !Activity.SOURCE_MANUAL.equals(source) && !Activity.SOURCE_IN_APP.equals(source)
-                        && !Activity.SOURCE_PHOTO.equals(source));
+                .anyMatch(stored -> aDevice(stored.activity().source()));
+    }
+
+    /** Se un dispositivo ha portato a questo allenamento le sue calorie: uno senza calorie lascia la nostra stima. */
+    public boolean caloriesBroughtBySomething(UUID userId, UUID activityId) {
+        return sources.findForActivity(userId, activityId).stream()
+                .anyMatch(stored -> aDevice(stored.activity().source()) && stored.activity().calories() != null);
     }
 
     /**
@@ -511,7 +529,8 @@ public class ActivityService {
 
     /**
      * Se le calorie di un allenamento le ha misurate un dispositivo: la fonte della riga non è nostra, o un dispositivo
-     * l'ha osservato ({@link #measuredBySomething}). Solo la fonte non basta (revisione del 15/11): un orologio che si
+     * le ha portate ({@link #caloriesBroughtBySomething}; dal 27/11: un orologio unito senza calorie lascia la nostra stima, e
+     * la pagina diceva «misurata»). La stessa regola della giornata ({@code ActivityQueryRepository.TrainedEnergy#isMeasured}). Solo la fonte non basta (revisione del 15/11): un orologio che si
      * unisce a una registrazione dal vivo lascia la riga {@code IN_APP}, con le calorie sue, e la pagina diceva «stima».
      * Una regola per «Cosa hai fatto» e per la pagina dell'allenamento ({@code ActivityQueryService.detail}).
      */
@@ -521,7 +540,7 @@ public class ActivityService {
         }
         boolean ours = Activity.SOURCE_MANUAL.equals(activity.getSource())
                 || Activity.SOURCE_IN_APP.equals(activity.getSource());
-        return !ours || measuredBySomething(userId, activity.getId());
+        return !ours || caloriesBroughtBySomething(userId, activity.getId());
     }
 
     /**

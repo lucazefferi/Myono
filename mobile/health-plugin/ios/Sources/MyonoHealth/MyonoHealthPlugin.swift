@@ -111,16 +111,17 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func shareImage(_ call: CAPPluginCall) {
         let mode = call.getString("mode") ?? ""
         guard mode == "save" || mode == "share" else { call.reject("Unknown mode", "MODE"); return }
-        guard let text = call.getString("data"), text.count <= 16_000_000,
-              let data = Data(base64Encoded: text), data.count <= 12_000_000,
-              data.starts(with: [0xFF, 0xD8, 0xFF]),
-              let image = UIImage(data: data),
-              image.size.width * image.scale <= 4096, image.size.height * image.scale <= 4096 else {
-            call.reject("Not a picture", "IMAGE")
-            return
-        }
         DispatchQueue.main.async {
+            // Prima chi chiede, poi l'immagine: una pagina che non e' la nostra non fa decodificare niente.
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            guard let text = call.getString("data"), text.utf8.count <= 16_000_000,
+                  let data = Data(base64Encoded: text), data.count <= 12_000_000,
+                  data.starts(with: [0xFF, 0xD8, 0xFF]),
+                  let image = UIImage(data: data),
+                  image.size.width * image.scale <= 4096, image.size.height * image.scale <= 4096 else {
+                call.reject("Not a picture", "IMAGE")
+                return
+            }
             if mode == "save" {
                 PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
                     guard status == .authorized || status == .limited else {

@@ -184,6 +184,17 @@ public class ActivityQueryRepository {
     static final int NAMED_READ = 500;
 
     /**
+     * Se un dispositivo ha portato le sue calorie all'allenamento {@code a} (27/11): la regola di
+     * {@code ActivityService.caloriesMeasured}, con le fonti di {@code ActivityService.NOT_A_DEVICE} ripetute qui perché una
+     * query è una costante; {@code TheMeasuredRuleIsOneTest} le tiene uguali.
+     */
+    static final String DEVICE_KCAL = """
+            EXISTS (SELECT 1 FROM activity_sources s
+                     WHERE s.activity_id = a.id AND s.user_id = a.user_id
+                       AND s.calories IS NOT NULL
+                       AND s.provider NOT IN ('MANUAL', 'IN_APP', 'PHOTO'))""";
+
+    /**
      * Se un dispositivo ha osservato l'allenamento {@code a}: un'osservazione che non è nostra, né scritta a mano né fatta
      * nell'app. Quando un orologio si unisce a una riga fatta qui la fonte della riga resta {@code IN_APP} o {@code MANUAL}
      * ({@code DuplicateWorkoutMerge}), ma calorie e carico sono suoi: il ricalcolo di un nome letto non li deve toccare
@@ -289,10 +300,8 @@ public class ActivityQueryRepository {
                         OR EXISTS (SELECT 1 FROM activity_sources s
                                    WHERE s.activity_id = a.id AND s.user_id = a.user_id
                                      AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))) AS from_phone,
-                       EXISTS (SELECT 1 FROM activity_sources s
-                               WHERE s.activity_id = a.id AND s.user_id = a.user_id
-                                 AND s.calories IS NOT NULL
-                                 AND s.provider NOT IN ('IN_APP', 'MANUAL')) AS device_kcal
+                       """ + DEVICE_KCAL + """
+                 AS device_kcal
                 FROM activities a
                 WHERE a.user_id = ? AND a.start_time >= ?
                 """,

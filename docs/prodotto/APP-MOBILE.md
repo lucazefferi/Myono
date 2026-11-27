@@ -637,9 +637,9 @@ again - see the consent paragraph above.
    revalidates that range and reads at most 500 sessions in the foreground. Android consumes Health Connect
    page tokens; iOS asks for one sentinel row beyond the cap. A further page fails closed as
    `truncated` instead of silently presenting an incomplete import as success.
-   **The automatic read asks for the last 48 hours** (27/11, `recentWorkoutWindow` in `health-sync.js`): the whole 30 days at
+   **The automatic read asks for the last 7 days**, like steps and sleep (27/11, `recentWorkoutWindow` in `health-sync.js`): the whole 30 days at
    most every half hour (`FULL_EVERY_MS`, it can take minutes), and in between - every opening, every return to the
-   foreground, every five minutes with the Home open - the last two days, a read of seconds, inside the server's window. Until
+   foreground, every five minutes with the Home open - the last seven days, inside the server's window. Until
    then the reads in between skipped workouts, and a Garmin session that had just reached Apple Health waited for the button.
    Both native readers already accept any window inside the 31 days, so no new app is needed.
 2. HealthKit requests workout, energy, distance, heart-rate, step/stroke and supported running or

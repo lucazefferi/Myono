@@ -2059,6 +2059,10 @@
   }
 
   function shareFromTheBrowser() {
+    // La WebView di Android non ha navigator.share: senza, un TypeError fuori dal catch (revisione del 27/11).
+    if (typeof navigator.share !== "function") {
+      return;
+    }
     immagine().then(function (blob) {
       navigator.share({ files: [nuovoFile(blob)] }).catch(function () {
         // Annullare la condivisione non e' un errore, e non ha niente da dire all'atleta.
@@ -2081,6 +2085,13 @@
    */
   function shareFromThePhone(mode, button, otherwise) {
     var plugin = nativeImage();
+    // Un tocco alla volta: due tocchi su «Salva» erano due copie nelle Foto, e su iPhone due fogli uno sopra l'altro.
+    if (button && button.dataset.storyBusy) {
+      return;
+    }
+    if (button) {
+      button.dataset.storyBusy = "1";
+    }
     immagine().then(function (blob) {
       return new Promise(function (resolve, reject) {
         var reader = new FileReader();
@@ -2096,11 +2107,16 @@
       }
     }).catch(function (error) {
       var code = error && error.code;
-      if (code === "UNIMPLEMENTED" || code === "UNAVAILABLE") {
+      if (code === "UNIMPLEMENTED") {
         otherwise();
         return;
       }
-      sayOnTheButton(button, code === "DENIED" ? "storyDenied" : "storyFailed");
+      // UNAVAILABLE e' Android 9 e prima: li' la strada del browser nell'app non c'e', e il bottone lo dice invece di tacere.
+      sayOnTheButton(button, code === "DENIED" ? "storyDenied" : code === "UNAVAILABLE" ? "storyUnavailable" : "storyFailed");
+    }).then(function () {
+      if (button) {
+        delete button.dataset.storyBusy;
+      }
     });
   }
 

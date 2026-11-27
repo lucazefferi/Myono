@@ -309,16 +309,16 @@ test('an interrupted sync starts again from the reading it did not finish', () =
 
 // 27/11, Davide: «iPhone ma anche Android deve sincronizzare immediatamente!». La lettura automatica rileggeva gli allenamenti
 // solo ogni mezz'ora, e l'allenamento appena arrivato in Salute dal Garmin aspettava il bottone. Ora la lettura breve chiede le
-// ultime 48 ore, dentro la finestra del server.
-test('la lettura breve chiede gli allenamenti delle ultime 48 ore, dentro la finestra del server', () => {
+// ultimi 7 giorni (come passi e sonno), dentro la finestra del server.
+test('la lettura breve chiede gli allenamenti degli ultimi 7 giorni, dentro la finestra del server', () => {
   const { recentWorkoutWindow, RECENT_WORKOUTS_MS } = require('../../src/main/resources/static/js/health-sync.js');
   const end = '2026-11-27T19:00:00Z';
   const recent = recentWorkoutWindow({ start: '2026-10-28T19:00:00Z', end });
   assert.equal(recent.end, end);
   assert.equal(Date.parse(end) - Date.parse(recent.start), RECENT_WORKOUTS_MS);
-  assert.equal(RECENT_WORKOUTS_MS, 48 * 3600 * 1000);
-  const short = recentWorkoutWindow({ start: '2026-11-27T10:00:00Z', end });
-  assert.equal(short.start, '2026-11-27T10:00:00.000Z', 'mai prima dell\'inizio del server');
+  assert.equal(RECENT_WORKOUTS_MS, 7 * 24 * 3600 * 1000, 'i giorni di passi e sonno');
+  const short = recentWorkoutWindow({ start: '2026-11-25T10:00:00Z', end });
+  assert.equal(short.start, '2026-11-25T10:00:00.000Z', 'mai prima dell\'inizio del server');
   assert.equal(recentWorkoutWindow({ start: 'x', end }), null);
   assert.equal(recentWorkoutWindow({ start: end, end }), null);
   assert.equal(recentWorkoutWindow(null), null);

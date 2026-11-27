@@ -169,7 +169,9 @@ test('the story card is saved and shared by the phone, for the trusted page only
 test('the story page asks the phone first, and an app without the command falls back to the browser', () => {
   const story = readFileSync(new URL('../../src/main/resources/static/js/story.js', import.meta.url), 'utf8');
   assert.match(story, /plugin\.shareImage\(\{ mode: mode, data: data \}\)/);
-  assert.match(story, /code === "UNIMPLEMENTED" \|\| code === "UNAVAILABLE"/);
+  assert.match(story, /if \(code === "UNIMPLEMENTED"\) \{/);
+  assert.match(story, /code === "UNAVAILABLE" \? "storyUnavailable"/, "Android 9 says so instead of staying mute");
+  assert.match(story, /button\.dataset\.storyBusy/, "one tap at a time");
   assert.match(story, /shareFromThePhone\("save"/);
   assert.match(story, /shareFromThePhone\("share"/);
 });

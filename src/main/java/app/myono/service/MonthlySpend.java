@@ -32,7 +32,7 @@ import app.myono.repository.AiCallRepository;
  * settimana»), e l'ultimo giorno ha la settimana intera. Quello che la settimana non usa <b>non</b> passa alla settimana
  * dopo: la sua spesa non entra nella settimana nuova. Il mese si ferma comunque al suo tetto.
  *
- * <p><b>Da dove viene la spesa, senza una query in più per chiamata.</b> In euro dai token del registro {@code ai_calls}
+ * <p><b>Da dove viene la spesa, senza una query in più per chiamata.</b> In dollari dai token del registro {@code ai_calls}
  * con i prezzi di {@link AiSpendMeter#dollars} (un prezzo solo). Due parti:
  * <ul>
  *   <li><b>oggi</b>, dalle chiamate delle ultime ventiquattro ore che il guardiano ha già letto per i secchi

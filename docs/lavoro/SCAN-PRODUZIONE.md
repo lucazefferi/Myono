@@ -1351,6 +1351,13 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   (attive, durata)`; e una decisione sulle righe già salvate.
 - **Sforzo**: piccolo (medio con il ricalcolo).
 
+> **[27/11]** La correzione è stata rovesciata, perché è cambiato il plugin: dal 20/10 i due telefoni mandano già il totale
+> (su iPhone le statistiche dell'allenamento, attive più riposo; su Android `TotalCaloriesBurnedRecord`), e aggiungere il
+> riposo lo contava due volte (Davide, la palestra del Garmin: 415 totali, 539 in Myono). Ora `HealthWorkoutService` salva
+> le calorie come arrivano; `HealthWorkoutServiceTest.thePhonesCaloriesAreAlreadyTotal`. Lo stato resta CORRETTO: le calorie
+> del telefono sono totali, come la colonna. Le righe salvate dal 20/10 al 27/11 restano con il riposo in più (DECISIONI
+> 2026-11-27 (7)).
+
 ### S-071 — Nessun file `.FIT` diventa «palestra»: la forza è salvata come TRAINING
 **ALTO · VERIFICATO (codice riletto; banco del subagente con l'SDK FIT) · CORRETTO (il parser legge il sottosport: `TRAINING` + `STRENGTH_TRAINING` è palestra. Residuo dichiarato: le righe già importate si correggono solo rileggendo i file (vedi S-005). `AGymWatchFileIsGymTest` (file scritto con l'SDK FIT), vista fallire) · VERIFICATO (giro 2)**
 

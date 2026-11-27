@@ -661,7 +661,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
 - 2026-11-20 (6) — Le attive di oggi sono la giornata del telefono più gli allenamenti, e il telefono dice quali ha già
 - 2026-11-27 (7) — Le calorie di un allenamento dal telefono si salvano come arrivano, e la seduta di Myono unita all'orologio è misurata
-- 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti delle ultime 48 ore: quello appena arrivato in Salute non aspetta più il bottone
+- 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 
 ### Interfaccia e marchio
@@ -54423,8 +54423,15 @@ per un «annulla» e non diceva niente. Il sintomo è quello riferito: si tocca 
 punto di partenza per l'iPad). Su Android l'immagine va in Immagini/Myono con `MediaStore` (da Android 10, senza permessi; prima
 `UNAVAILABLE`), e «share» apre la scelta di Android con la stessa immagine, che quindi resta anche nella galleria. Solo la pagina
 fidata, solo un JPEG riconosciuto dai primi byte, al più 12 MB (e 4096 punti per lato su iPhone). Il bottone dice com'è andata
-per due secondi e mezzo: «Salvata nelle Foto», «Consenti le Foto nelle impostazioni», «Non riuscito, riprova»; l'annullamento
+per due secondi e mezzo: «Immagine salvata», «Consenti le Foto nelle impostazioni», «Non riuscito, riprova»; l'annullamento
 nel foglio non dice niente. Nel browser tutto com'era.
+
+**Dopo la revisione indipendente** (stesso giorno): il controllo della pagina fidata viene prima della decodifica, su Android la
+scrittura (fino a 12 MB) sta fuori dal thread dell'interfaccia e l'immagine resta nascosta alla galleria finché non è scritta
+(`IS_PENDING`); se la scelta di Android non si apre, l'immagine salvata non diventa «Non riuscito». Un tocco alla volta: due
+tocchi su «Salva» facevano due copie. **Su Android 9** (il plugin parte da Android 9, `MediaStore` senza permessi da Android 10)
+il bottone dice «Serve Android 10 o più» invece di tacere: salvarla lì vorrebbe il permesso di scrivere sulla memoria, da
+decidere. La frase è «Immagine salvata»: su Android non sono le «Foto».
 
 **Serve l'app nuova**: il comando sta nell'app, e un'app installata prima risponde `UNIMPLEMENTED` - la pagina allora fa come
 prima, con il guasto di prima. Il workflow `mobile` da `main` con TestFlight (e, per Android, l'APK quando ci saranno i segreti
@@ -54458,14 +54465,27 @@ totali non le attive.»*
    misurata (`ActivityQueryRepository.TrainedEnergy.deviceKcal`, dalle calorie di `activity_sources`), e fa il pavimento: oggi
    la più alta fra le 184 del telefono e le attive del Garmin (415 meno il riposo dei minuti, circa 290).
 
-**Non fatto.** Gli allenamenti già salvati da Salute o Health Connect dopo il 20/10 tengono la cifra gonfiata finché il telefono
-non li rimanda: una migrazione non sa quali righe abbiano il riposo in più (una seduta unita, un allenamento scritto a mano dopo).
-Il conto della giornata resta la regola del 21/11 (la più alta, non la somma).
+**Non fatto.**
+- **Gli allenamenti già salvati** da Salute o Health Connect fra il 20/10 e il 27/11 **restano con il riposo in più**, anche se il
+  telefono li rimanda: un invio nuovo riempie le calorie solo dove mancano (`NewActivity.gapsFilledBy`). Ricalcolarli è una
+  decisione chiesta a Davide; una migrazione dovrebbe sapere quali righe hanno ancora le calorie del telefono e non quelle di
+  un'altra fonte unita dopo. (La prima versione di questa voce diceva che si correggevano rimandandoli: la revisione
+  indipendente ha trovato che non è vero.)
+- **Su iOS 15**, e in un'app di prima del 20/10, il plugin manda `totalEnergyBurned`, che per Apple è energia attiva: salvata come
+  totale è un po' bassa, come il caso delle sole attive sopra. Le app di oggi sono tutte dopo il 20/10.
+- Il conto della giornata resta la regola del 21/11 (la più alta, non la somma).
+
+**E una regola sola per «misurata».** La revisione indipendente ha trovato la prima versione di `device_kcal` diversa dalla regola
+della pagina dell'allenamento (`ActivityService.caloriesMeasured`): la SQL contava anche la foto e chiedeva le calorie, la pagina
+no. Ora tutte e due tengono fuori le stesse fonti (`ActivityService.NOT_A_DEVICE`: a mano, nell'app, la foto) e chiedono che il
+dispositivo abbia portato le calorie: un orologio unito senza calorie lascia la nostra stima, e la pagina non la dice più
+misurata. `TheMeasuredRuleIsOneTest` tiene uguali le due copie, e `ActivityServiceSourcesTest` ha il caso dell'orologio senza
+calorie; tutte e due viste rosse sulla forma di prima.
 
 **Prove**: `HealthWorkoutServiceTest.thePhonesCaloriesAreAlreadyTotal` (prima chiedeva il riposo aggiunto),
 `DailyEnergyServiceTest.aSessionJoinedByTheWatchIsMeasured`, vista rossa senza `deviceKcal`.
 
-## 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti delle ultime 48 ore: quello appena arrivato in Salute non aspetta più il bottone
+## 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 
 Davide, 27/11: finita la palestra con il Garmin, la notifica di Strava era arrivata subito, ma per vederla in Myono ha dovuto
 aprire Garmin Connect, aspettare che la scrivesse in Salute e poi sincronizzare a mano due volte; poi *«indaga su come rendere
@@ -54478,10 +54498,12 @@ gli allenamenti li rileggeva **al più ogni mezz'ora** (`FULL_EVERY_MS`, 23/11),
 volere tre minuti. Le letture in mezzo prendevano passi, calorie e sonno e saltavano gli allenamenti: quello appena scritto
 in Salute arrivava solo con il bottone, che rilegge sempre tutto.
 
-**Ora.** La lettura breve chiede al telefono gli allenamenti delle **ultime 48 ore** (`recentWorkoutWindow`, `health-sync.js`),
-un pezzo della finestra di trenta giorni che il server ha dato, che il server valida come sempre. È una lettura di pochi
-secondi, prende anche l'allenamento di ieri sera scritto da Garmin stamattina, e non segna l'ora della lettura lunga: i trenta
-giorni restano ogni mezz'ora. Il server non cancella quello che un invio non porta, quindi chiedere meno giorni non toglie
+**Ora.** La lettura breve chiede al telefono gli allenamenti degli **ultimi 7 giorni** (`recentWorkoutWindow`, `health-sync.js`),
+i giorni di passi e sonno - Davide: *«Deve importare allenamenti degli ultimi 7 giorni non 48 ore. Se sonno e passi leggendo 7
+giorni è così rapida allora saranno anche gli allenamenti»* (la prima versione, di poco prima, ne chiedeva 48 ore). È un pezzo
+della finestra di trenta giorni che il server ha dato, che il server valida come sempre, e non segna l'ora della lettura lunga:
+i trenta giorni restano ogni mezz'ora. Un allenamento costa più di un giorno di passi (il battito, i giri, le distanze), ma
+in una settimana sono una decina: da misurare su un telefono vero. Il server non cancella quello che un invio non porta, quindi chiedere meno giorni non toglie
 niente. iPhone e Android insieme: i due lettori nativi accettano già ogni finestra dentro i 31 giorni, quindi arriva con il
 deploy, **senza un'app nuova**. I tetti reggono: una lettura automatica al più al minuto, contro sei invii di allenamenti al
 minuto per atleta (`HealthRequestFilter`).
@@ -54494,6 +54516,6 @@ minuto per atleta (`HealthRequestFilter`).
   ai partner approvati. Decisione di Luca.
 - **Quando Garmin Connect scrive in Salute**: non si comanda da qui.
 
-**Prove**: `mobile/tests/protocol.test.mjs`, *la lettura breve chiede gli allenamenti delle ultime 48 ore* (le 48 ore, mai
+**Prove**: `mobile/tests/protocol.test.mjs`, *la lettura breve chiede gli allenamenti degli ultimi 7 giorni* (i 7 giorni, mai
 prima dell'inizio del server, null su una finestra che non si legge), vista rossa senza la funzione.
 

@@ -6,7 +6,7 @@ import java.time.Instant;
  * Una chiamata al modello come la legge il secchio dell'atleta ({@code AllowanceBucket}): quando, di che corsia, e quanti
  * token. Le righe delle ultime ventiquattro ore in una lettura sola, per tutte le corsie e per la barra «Uso di oggi».
  *
- * <p>Dal 22/11 (lotto 4) anche quanto è costata: il modello e la parte in cache e in uscita, perché il tetto in euro del
+ * <p>Dal 22/11 (lotto 4) anche quanto è costata: il modello e la parte in cache e in uscita, perché il tetto in dollari del
  * piano conta la spesa di oggi da questa stessa lettura ({@code MonthlySpend}), senza una query in più per chiamata.
  *
  * @param tokens       entrata più uscita, o null quando la chiamata non li ha ancora scritti (in volo, o fallita): il

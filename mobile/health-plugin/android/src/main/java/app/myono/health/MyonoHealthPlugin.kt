@@ -264,45 +264,56 @@ class MyonoHealthPlugin : Plugin() {
     fun shareImage(call: PluginCall) {
         val mode = call.getString("mode")
         if (mode != "save" && mode != "share") { call.reject("Unknown mode", "MODE"); return }
-        val text = call.getString("data")
-        val bytes = try {
-            if (text == null || text.length > 16_000_000) null else Base64.decode(text, Base64.DEFAULT)
-        } catch (_: IllegalArgumentException) { null }
-        if (bytes == null || bytes.size > 12_000_000 || bytes.size < 3 || bytes[0] != 0xFF.toByte() ||
-            bytes[1] != 0xD8.toByte() || bytes[2] != 0xFF.toByte()) {
-            call.reject("Not a picture", "IMAGE")
-            return
-        }
         activity.runOnUiThread {
+            // Prima chi chiede, poi l'immagine: una pagina che non e' la nostra non fa decodificare niente.
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { call.reject("Not on this Android", "UNAVAILABLE"); return@runOnUiThread }
-            try {
+            // La decodifica e la scrittura (fino a 12 MB) fuori dal thread dell'interfaccia; il foglio di nuovo sopra.
+            Thread {
+                val text = call.getString("data")
+                val bytes = try {
+                    if (text == null || text.length > 16_000_000) null else Base64.decode(text, Base64.DEFAULT)
+                } catch (_: IllegalArgumentException) { null }
+                if (bytes == null || bytes.size > 12_000_000 || bytes.size < 3 || bytes[0] != 0xFF.toByte() ||
+                    bytes[1] != 0xD8.toByte() || bytes[2] != 0xFF.toByte()) {
+                    call.reject("Not a picture", "IMAGE")
+                    return@Thread
+                }
+                val resolver = context.contentResolver
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, "myono-${System.currentTimeMillis()}.jpg")
                     put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
                     put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Myono")
+                    // Nascosta alla galleria finche' non e' scritta tutta.
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
                 }
-                val resolver = context.contentResolver
-                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: run { call.reject("Not saved", "FAILED"); return@runOnUiThread }
+                val uri = try {
+                    resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                } catch (_: Exception) { null }
+                if (uri == null) { call.reject("Not saved", "FAILED"); return@Thread }
                 val written = try {
                     resolver.openOutputStream(uri)?.use { it.write(bytes); true } ?: false
                 } catch (_: Exception) { false }
                 if (!written) {
                     // Una riga vuota nella galleria e' peggio di nessuna.
-                    resolver.delete(uri, null, null)
+                    try { resolver.delete(uri, null, null) } catch (_: Exception) { }
                     call.reject("Not saved", "FAILED")
-                    return@runOnUiThread
+                    return@Thread
                 }
-                if (mode == "share") {
-                    val send = Intent(Intent.ACTION_SEND).setType("image/jpeg")
-                        .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    activity.startActivity(Intent.createChooser(send, null))
+                try {
+                    resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+                } catch (_: Exception) { }
+                if (mode == "save") { call.resolve(JSObject().put("done", true)); return@Thread }
+                activity.runOnUiThread {
+                    // L'immagine e' gia' salvata: se la scelta di Android non si apre, il salvataggio resta, e non e' un errore.
+                    try {
+                        val send = Intent(Intent.ACTION_SEND).setType("image/jpeg")
+                            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        activity.startActivity(Intent.createChooser(send, null))
+                    } catch (_: Exception) { }
+                    call.resolve(JSObject().put("done", true))
                 }
-                call.resolve(JSObject().put("done", true))
-            } catch (_: Exception) {
-                call.reject("Not saved", "FAILED")
-            }
+            }.start()
         }
     }
 

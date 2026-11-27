@@ -1364,7 +1364,7 @@ ancora di essere riprese, in sola lettura:
 **Un'app nuova da pubblicare, per salvare e condividere la cartolina** (27/11, DECISIONI 2026-11-27 (6)): nell'app «Salva
 l'immagine» e «Condividi» li fa il telefono (`shareImage`), e con l'app di prima continuano a non fare niente. Arriva con lo
 stesso workflow `mobile` da `main` della tastiera qui sotto. Da provare su TestFlight: «Salva l'immagine» chiede le Foto la prima
-volta e dice «Salvata nelle Foto»; «Condividi» apre il foglio di iOS; su iPad il foglio parte dal fondo della pagina.
+volta e dice «Immagine salvata»; «Condividi» apre il foglio di iOS; su iPad il foglio parte dal fondo della pagina.
 
 **Un'app nuova da pubblicare, per la tastiera su iPhone** (27/11, DECISIONI 2026-11-27 (3), «Su iPhone la tastiera accorcia
 la pagina»): con la tastiera aperta la pagina si accorcia invece di spostarsi, la barra in alto resta e la barra nera di iOS
@@ -2529,9 +2529,9 @@ hours on 2026-10-04 the reply held the whole turn instead (shown under it), and 
 `DROP COLUMN`, nothing to watch on deploy.
 
 **What a call costs, in the menu** (04/10, for the accounts in `AI_CONTEXT_ACCOUNTS`; since 22/11 the admins, `ADMIN_ACCOUNTS`): tokens and an estimate in
-euros, the viewer's and all users' together (the bill), today (from the athlete's midnight) and this month (from the 1st), summed
+dollars, like the OpenAI invoice (since 27/11; until then euros at a fixed rate of 1.124), the viewer's and all users' together (the bill), today (from the athlete's midnight) and this month (from the 1st), summed
 per model from `ai_calls` by `AiSpendMeter`. **The prices live in the code**, in `AiSpendMeter.PRICES` with the day
-they were read (`PRICES_OF`) and the exchange rate (`USD_PER_EUR`, 1.124 on 2026-10-04): when OpenAI changes a
+they were read (`PRICES_OF`): when OpenAI changes a
 price, or the chat model changes to one the table does not have, change the table and the date in the same commit.
 Until then a model without a price counts in tokens and not in dollars, and the menu says «Senza prezzo». It is an
 estimate; the bill is OpenAI's dashboard. Embeddings report no tokens and are not in it.
