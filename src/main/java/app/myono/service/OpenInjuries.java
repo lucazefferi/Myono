@@ -58,6 +58,52 @@ public class OpenInjuries {
     public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
         appendTo(text, history.openInjuries(userId), today);
         appendPains(text, pains.openFor(userId), today);
+        // Una lettura sola quando non c'è niente; il fuso solo per dire l'ora di quello che c'è. Senza un giorno di
+        // riferimento non si dice quando: le prove che non lo danno.
+        if (today == null) {
+            return;
+        }
+        List<PainReportRepository.Passed> passed = pains.passedSince(userId,
+                today.minusDays(PASSED_FOR_DAYS + 1L).atStartOfDay(java.time.ZoneOffset.UTC).toInstant());
+        if (passed != null && !passed.isEmpty()) {
+            appendPassed(text, passed, today, clock == null ? java.time.ZoneOffset.UTC : clock.zoneOf(userId));
+        }
+    }
+
+    /** Da quanti giorni un dolore passato arriva ai coach (27/11): due settimane, il tempo in cui una nota o un check-up di prima
+     * lo può ancora riportare. La tabella lo tiene trenta ({@code NightlyJobs.KEEP_PASSED_PAINS_FOR_DAYS}). */
+    static final int PASSED_FOR_DAYS = 14;
+
+    /** Il fuso dell'atleta, per dire «ieri alle 16:31»; null nelle prove che costruiscono la classe a mano (allora UTC). */
+    private AthleteClock clock;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setClock(AthleteClock clock) {
+        this.clock = clock;
+    }
+
+    /**
+     * I dolori che l'atleta ha detto passati, con quando, detto da Java (27/11). Segnalato: alle 16:31 «ho tolto il dolore
+     * (polpaccio, lato destro)», e il buongiorno del mattino dopo parlava ancora della «tensione al polpaccio destro», letta in
+     * una nota e nel check-up del giorno prima. Le note, il check-up e le parole di prima di quell'ora sono storia: il dolore
+     * è di nuovo attuale solo se l'atleta lo dice dopo, e allora è fra i dolori aperti o in un check-up più recente.
+     */
+    static void appendPassed(StringBuilder text, List<PainReportRepository.Passed> passed, LocalDate today,
+            java.time.ZoneId zone) {
+        if (passed == null || passed.isEmpty()) {
+            return;
+        }
+        text.append("\nPAINS THEY SAID HAVE PASSED (the app recorded when):\n");
+        passed.stream().limit(MOST).forEach(gone -> {
+            text.append("- ").append(gone.area().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+            if (gone.side() != BodyArea.Side.NONE) {
+                text.append(", ").append(gone.side().name().toLowerCase(java.util.Locale.ROOT));
+            }
+            text.append(": passed ").append(WhenSaid.of(gone.at(), today, zone)).append('\n');
+        });
+        text.append("- A note, a check-up or any words about one of these written BEFORE that time are history, not now:")
+                .append(" never speak of it as current, and never change a session for it. It is current again only if")
+                .append(" the athlete says so after that time - then it is among the open pains or in a newer check-up.\n");
     }
 
     /**

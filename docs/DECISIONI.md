@@ -219,6 +219,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 - 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
 - 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
+- 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
+- 2026-11-27 (2) — Secondo giro, con le decisioni del 27/11: decide Java anche nei messaggi della giornata, i dolori passati si ricordano, le note doppie si riordinano
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1040,6 +1042,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
 - 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+- 2026-11-27 (3) — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
 
 ### Sicurezza, dati e produzione
 
@@ -54145,3 +54148,191 @@ e l'export la porta con la riga di `users`.
 Android, la riga che lo dice, poi il sito; il `CHECK` rifiuta «iPhone 16 Pro») e `theReturnToTheAppCounts` (il ritorno
 all'app su iPhone scrive `IPHONE`), su PostgreSQL con il banco locale; `AppOpensTest`, `AdminUsersTest`,
 `ASignInSaysWhereFromTest` (l'handler vero: l'accesso dall'app su iPhone è iPhone, dal browser il sito).
+
+## 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
+
+**Cosa era rotto.** L'atleta, 27/11, con quattro catture: *«Le varie sezioni non dialogano bene tra loro: note annullate ma
+rimaste altre con stessi dolori; consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di
+annullare sedute non ha un'azione con anteprima, come invece c'è per abbassarle.»*
+
+**Le note «annullate» con gli stessi dolori di quelle aperte.** Delle cinque note in «Non più vere» della cattura, quattro non erano
+false: erano state **riunite** in una nota aperta che diceva la stessa cosa («dolore persistente nella parte posteriore della coscia
+sinistra» nella nota del 24/11 sugli ischiocrurali; due volte «palestra e corsa in giorni diversi» in quella del 21/11; «il dolore al
+ginocchio destro è risolto» in quella del 24/11 con la risonanza). L'unione (`NoteMerger`, 2026-10-22) le chiude con il perché
+`superseded` - o `split` quando divide una nota per argomento - e la pagina le metteva tutte sotto «Non più vere», barrate, con «Non
+è più vera» e «È tornato» (`memory-list.html`, `closed=${memories.?[!isHabit() and !isOpen()]}`): lo stesso dolore aperto sopra e
+chiuso sotto. Ora una nota riscritta in un'altra ha la sua sezione in fondo, **«Riunite in altre note»**, non barrata, con «Riunita il
+…» o «Divisa il …» e **«Ripristina»** (si riapre come prima, nel caso l'unione abbia perso qualcosa). «Non più vere» tiene le note
+chiuse perché non sono più vere: un dolore passato (`pain_gone`), il sì al coach, le copie di una data (`copy`). Il perché la pagina
+lo legge da `resolved_because` (V52), che nessuna lettura riportava: `MemoryEntry.resolvedBecause` e `isRewritten`, con i due perché
+di `MemoryService` tenuti insieme da `TheRewrittenReasonsAreTheServicesTest`. Le catture a 360, Bento e Galassia, aspettano l'ok di
+Luca: è un'interfaccia nuova.
+
+**Prove**: `ARewrittenNoteIsNotUntrueTest` (la pagina resa con una nota riunita, una divisa e una chiusa da un dolore passato: le
+prime due nella sezione loro, non barrate, la terza in «Non più vere»), vista rossa con il filtro di prima.
+
+**Il dolore tolto che torna.** Alle 16:31 del 26/11 il quadro dei dolori dice «ho tolto il dolore (polpaccio, lato destro)»:
+`CoachOperations.recordPainNumber` con 0 toglie la riga di `pain_reports` e chiama `MemoryService.closeNotesAboutAPainGone`. Il
+mattino dopo il buongiorno parla ancora della «tensione al polpaccio destro». Due cause nel codice, tutte e due nella chiusura
+delle note:
+- **una nota con due zone non si chiudeva, e restava com'era** (`NotesAPainCloses.closes`: `namedIn(note).equals(EnumSet.of(area))`,
+  la regola del 2026-11-04 (6)). La nota del 27/11 nella cattura - «fastidio agli ischiocrurali sinistri [...] tensione al polpaccio»
+  - è esattamente quella forma: il polpaccio detto passato non la tocca, e il coach la legge come vera. La regola resta (una nota con
+  due zone non si chiude per una sola), ma ora la nota **si divide** in una nota per argomento e si chiude il pezzo del dolore passato:
+  `MemoryService` pubblica `MixedNoteOnAPainGone` (`NotesAPainCloses.namesItAmongOthers`), `SelfReportNotes` lo riceve dopo il commit
+  - ha il modello, nella corsia delle note - e chiama `MemoryService.splitAndClose`, con le regole della divisione del riordino
+  (`SPLIT`, la data e la fonte della nota). Una nota che il modello non divide resta com'era, e non si richiede in un giro.
+- **«tensione» non era un dolore**: le parole del dolore (`DurableNote.PAIN_WORDS`) non avevano la tensione, la contrattura e la
+  rigidità, e «tensione al polpaccio destro», anche da sola in una nota, non si chiudeva mai. Aggiunte, in inglese anche (*tight*,
+  *stiff*). La stessa lista la usano il filtro dei numeri del dolore e la domanda sulle note vecchie (`NoteFollowUp`): ora vedono anche
+  quelle note, come devono.
+
+**Non fatto, e perché.** La nota del 27/11 è *nata dopo* la chiusura delle 16:31, quindi nessuna chiusura poteva prenderla: chi l'ha
+scritta non sapeva che il polpaccio era passato. Le strade possibili sono due, e dalla cattura non si sa quale: (1) il check-up del
+27/11 prima delle 8, scritto dall'atleta - allora è un dolore detto di nuovo, e il buongiorno aveva ragione; (2) il riassunto notturno
+della chat (`ChatCompactionService`), che riassume i messaggi **più vecchi** - quelli di prima delle 16:31 - con la data di quella notte,
+e tiene «injuries and how they resolved». In più il check-up resta nel prompt per 48 ore (`DailyCheckInService.RECENT_WINDOW`) con la
+sua ora in UTC e senza dire che è di ieri. Per chiudere davvero la strada (2) serve che un dolore passato si ricordi con il suo
+momento (oggi la riga di `pain_reports` si cancella e non resta niente) e che ogni coach lo legga: una tabella nuova, quindi una
+migrazione e una decisione di Luca. Si verifica in produzione con la fonte e l'ora della nota (`ai_memory.source`, `created_at`) e
+l'ora del check-up del 27/11.
+
+**Prove**: in `ANoteClosesWhenThePainHasGoneTest`, `aMixedNoteIsSplitAndItsPieceClosed` (la nota della cattura: l'evento, la
+divisione, il pezzo del polpaccio chiuso, quello degli ischiocrurali aperto; rossa senza l'evento e rossa senza «tension»),
+`onlyAPainAmongOthersAsksToSplit` e la riga della tensione in `whichNotes`.
+
+**Il mattino annulla, la sera tiene, e il consiglio di annullare non si può toccare.** Chi decide se una seduta va annullata, oggi:
+- **il controllo del mattino** (`MorningCheck` con `WeekAdaptation`): Java, dalla stanchezza delle zone e dai dolori segnati, con la
+  carta «Myono propone» sulla Home, «Applica» e «Lascia com'è», e lo stato salvato (`morning_checks`);
+- **un dolore con il numero** (`PainAdaptation`): Java, con la proposta in chat e la carta («Per il dolore cambio così»); è questa
+  l'«azione con anteprima» per abbassare che l'atleta ha visto;
+- **la chat**: il modello, con `proposePlannedSessionChange` `CANCEL` e la carta, solo quando l'atleta chiede;
+- **il buongiorno e la buonasera** (`DayBookends`): il modello, **in prosa e basta**. Scritti con `OneShotCoach.writeForTheChat`,
+  senza strumenti: «oggi annulla la Forza, senza spostarla» (la preferenza della nota del 25/11) non aveva niente sotto. E ogni
+  messaggio decideva da capo, dagli stessi dati: la sera non sapeva cosa aveva detto il mattino, il mattino non sapeva cosa aveva
+  detto la sera, e nessuno dei due sapeva cosa l'atleta aveva risposto.
+
+Nessuna decisione «questa seduta va annullata» era salvata da qualche parte che tutti leggono: l'unica salvata era quella del
+controllo del mattino, che nessun prompt legge. Corretti i due difetti dei messaggi della giornata, senza cambiare quando si
+annulla:
+- **il consiglio di annullare diventa la proposta della chat**, con la carta: le sedute di oggi e domani ancora da fare arrivano al
+  modello numerate (`DayBookends.sessionsFor`), e una riga `CANCEL: 1, 2` in fondo diventa la proposta di
+  `CoachOperations.proposeCancelsFromTheDay` - la stessa di `CANCEL` in chat, con le stesse regole e un pacchetto per più sedute -,
+  che il server scrive sotto il messaggio con «Confermi?», Sì e No. La riga non si legge mai in chat;
+- **una fonte sola di cosa è stato proposto e risposto**: la seduta proposta si segna in `coach_nudges` (`cancel:<id>`, sotto il
+  motivo del messaggio, nessuna migrazione), la risposta è lo stato della seduta (annullata al Sì, ancora da fare al No), e il
+  messaggio dopo li riceve, con il testo del messaggio di prima. La regola gli chiede di non riproporre una seduta tenuta se non è
+  cambiato niente, e di dire cosa è cambiato quando cambia consiglio.
+
+**Non fatto, e resta a Luca o a Davide.**
+- *Chi decide di annullare.* Resta il modello nei messaggi della giornata e Java nel controllo del mattino, con regole diverse: il
+  modello ha annullato per un «fastidio» senza numero, che Java non conta (la regola del 05/10 è che le sedute le cambia Java dal
+  numero del dolore). Farle decidere tutte a Java vuol dire che il buongiorno non consiglia più di annullare da sé: è una regola di
+  allenamento, di Davide, e una scelta di prodotto, di Luca.
+- *Il controllo del mattino nei prompt.* La sua proposta (alleggerire o saltare oggi) non arriva al buongiorno né alla chat: i due
+  possono ancora dire cose diverse dalla carta della Home. Si fa leggendo lo stato e i passi del controllo in `sessionsFor`.
+- *«Annullare, non spostare».* È una nota di testo libero, che solo il modello legge: le proposte di Java (`WeekRearranger`, il
+  controllo del mattino con «Il piano non torna») non la conoscono, e possono proporre di spostare. Farla diventare una preferenza
+  della settimana (`WeekPreferences`, un elenco chiuso) è una decisione di Luca.
+- *Il No* non lascia una traccia sua: il messaggio dopo legge «ancora da fare», che vale per un No e per una proposta senza
+  risposta. Basta per non riproporla; distinguerle chiede una riga in più.
+- *L'interfaccia è quella delle proposte in chat* (la carta, «Cambio così» o «Tolgo», Sì e No), sotto il messaggio della
+  giornata: è nuova lì, quindi aspetta l'ok di Luca con le catture, Bento e Galassia.
+
+**Prove**: `ADayMessageProposesTheCancelTest` (la riga tolta e la proposta con le due sedute, il segno in `coach_nudges`; senza
+riga o con un numero fuori lista niente; il messaggio dopo con «già deciso» e il messaggio di prima; il check-up e il sonno senza),
+vista rossa senza la proposta e senza il blocco; `CoachOperationsTest.theDayMessageProposesTheCancels` (le due sedute in un
+pacchetto, la seduta fatta fuori, il sì le toglie), vista rossa senza il controllo della seduta da fare.
+
+## 2026-11-27 (2) — Secondo giro, con le decisioni del 27/11: decide Java anche nei messaggi della giornata, i dolori passati si ricordano, le note doppie si riordinano
+
+Le decisioni dell'atleta, 27/11, sul rapporto della sezione di prima.
+
+**1. I messaggi della giornata seguono le regole della carta della Home.** Il commit di prima lasciava al modello *quando*
+annullare; deciso adesso: decide Java, con le regole che ci sono già, e il messaggio spiega. `SessionVerdicts` dice di ogni
+seduta di oggi e di domani tenere, alleggerire o annullare: la carta del mattino (`MorningCheck.facts`, cioè `WeekAdaptation`,
+solo oggi: «il giorno prima» di domani non è ancora successo) e il dolore con il numero (`WeekRearrangementService.forPain`, cioè
+`PainAdaptation`, oggi e domani: una riga con `drop` è annullare, con `reduce` alleggerire, una palestra nei giorni del dolore
+alleggerire). Vince la più forte. Il messaggio riceve il blocco, numera solo le sedute che si possono annullare, e
+`proposeTheCancels` prende solo quei numeri. **Il server ferma un testo che annulla o alleggerisce contro le regole**
+(`DayBookends.againstTheRules`): l'imperativo, l'infinito e la prima plurale di annullare, cancellare, rinunciare, «salta la
+seduta» e l'inglese; abbassare, alleggerire, ridurre, accorciare, dimezzare, «più leggera». Il participio no: «la soglia resta
+annullata» racconta. Il controllo è sul messaggio intero, non sulla seduta: largo di proposito, e il prezzo è un messaggio
+richiesto al giro dopo. Nessuna regola di allenamento nuova.
+
+**2. «Non riproporre una seduta tenuta se non è cambiato niente»: confermata dall'atleta.** E il «No» lascia una traccia:
+`CoachOperations.cancelPendingChange` pubblica `CancelRefused` con le sedute `CANCEL` della proposta (sola o in un pacchetto), e
+`SessionVerdicts.onCancelRefused` segna in `coach_nudges` la seduta tenuta e il numero che le regole davano allora. «Cambiato» è
+quel numero che sale (un dolore nuovo o più alto; la stanchezza, che le regole leggono con il sonno e la condizione); per
+«Lascia com'è» sulla carta, un'impronta nuova della carta. Una seduta tenuta e non cambiata si dice «kept by the athlete» e non
+si numera.
+
+**3. La memoria dei dolori passati** (V256, `pains_passed`). «Passato» (`PainReportRepository.passed`: lo 0 del quadro e della
+domanda in chat, la X di «Dolori e infortuni») e un infortunio guarito (`rememberPassed`) scrivono zona, lato e ora; un dolore
+detto di nuovo sulla stessa zona li toglie (`save`). Li leggono tutti i coach che leggono i dolori (`OpenInjuries`: chat, i
+quattro messaggi della giornata, la Home, la palestra, chi scrive un piano), per due settimane, con quando detto da Java
+(`WhenSaid`: «yesterday at 16:31») e la regola che quello scritto prima è storia. **Il check-up dice la sua età** («yesterday at
+21:40 - not today's»), non l'istante UTC. **Il riassunto della notte** perde le frasi che dicono attuale un dolore passato dopo i
+messaggi riassunti (`ChatCompactionService.withoutPassedPains`: la zona, una parola del dolore, e non «è passato»). La notte
+toglie le righe dopo trenta giorni; reset, account ed export come `pain_reports`. *Non fatto*: una nota scritta prima e
+ancora aperta non si chiude per questo (lo fa già la chiusura del 07/11 quando il dolore passa); il controllo sulle risposte
+non guarda le parole sul dolore passato, perché un «visto che il polpaccio è passato» è giusto: c'è la regola nel prompt.
+L'informativa dice già «dolori segnalati» fra i dati cancellati con l'account: i dolori passati sono quella categoria, e non
+cambia (da rivedere con Luca se vuole la riga).
+
+**4. Le note doppie si riordinano anche se costa una chiamata.** Un no del budget all'unione o alla divisione di una nota
+nuova (`NoteMerger`, corsie del giorno e della notte) non è più «niente da unire»: `MemoryService.NoteMerging.NotNow`, la nota
+si salva com'è e l'atleta torna fra quelli del riordino della notte (`AiMemoryRepository.markToTidy`), che la riprende finché il
+budget lo lascia fare (la corsia `service:`, al più 12 al giorno per atleta). V257 rimette nel riordino, una volta, chi ha
+almeno due note aperte: la stima di cosa costa è in `OPERAZIONI.md`.
+
+**5. La carta del controllo del mattino nei prompt della chat**: «assolutamente sì». `CoachPrompt.morningCheck`, dentro
+`ChatService.athleteDataFor`, quindi nella chat e nei quattro messaggi della giornata: cosa propone oggi (ricalcolato da Java,
+le stesse righe della carta) e la scelta dell'atleta (`morning_checks`: in attesa, applicata, lasciata com'è, o non ancora
+vista), con la regola di non contraddirla.
+
+**Le interfacce del giro di prima** («Riunite in altre note» e la carta per annullare sotto il messaggio) restano in attesa
+dell'ok di Luca. Questo giro non ne aggiunge: cambia cosa dicono i messaggi e quando la carta compare.
+
+**Prove**: `SessionVerdictsTest` (la carta della Home annulla, il dolore con il numero annulla domani, il «No» tiene finché il
+numero non sale, «Lascia com'è» tiene, la carta per la chat), `ADayMessageProposesTheCancelTest` (riscritta: le regole
+annullano e la carta segue; le regole tengono e «annulla la Forza» non si scrive; solo i numeri delle regole; una seduta
+tenuta non si numera; il blocco e il messaggio di prima), `APassedPainIsHistoryTest` (il blocco dei dolori passati, l'età del
+check-up, il riassunto della notte), `ANoteClosesWhenThePainHasGoneTest.aNoteStoredWithoutTheModelIsTidiedAtNight`,
+`CoachOperationsTest.aNoKeepsTheSessions`, `NoteMergerTest` e `CoachOperationsTest` aggiornate a `NotNow` e a `passed`. Viste
+rosse togliendo ciascuna correzione. Le IT della tabella nuova (`EveryStoredEnumFitsItsCheckIT`, `AnAthletesDataLeavesWholeIT`)
+qui non partono: girano in CI.
+
+## 2026-11-27 (3) — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
+
+**Cosa era segnalato.** Luca, con due catture del monitor nutrizionale sull'iPhone: *«aprendo monitor nutrizionale per
+inserire un pasto sparisce la barra nera da sopra (deve rimanere) e cosa mi rappresenta la barra nera [...] sopra alla
+[tastiera]. Inoltre la schermata continua ad essere caricata male»*. Nelle catture la barra in alto non c'è, le caselle
+dell'alimentazione passano sotto l'ora e la batteria, e sopra la tastiera c'è una barra nera con ˄ ˅ ✓.
+
+**La causa, una sola per le tre cose.** WebKit, quando si apre la tastiera, non accorcia la pagina: la sposta in su perché
+la casella resti sopra la tastiera. La barra in alto è appiccicata alla cima della pagina (`nav.top`, `position: sticky`),
+quindi esce dallo schermo insieme a lei; ed è lei che copre lo spazio dell'ora e della batteria (`--safe-top`), così il
+resto ci passa sotto - è la schermata «caricata male». La barra nera è quella che iOS mette sopra ogni modulo in un'app
+(campo prima, campo dopo, Fine): non è nostra, e dalla pagina non si toglie.
+
+**Cosa fa adesso.** Il controller nativo dell'app (`MyonoBridgeViewController`, generato da `mobile/scripts/prepare.mjs`)
+accorcia la WebView sopra la tastiera, come il modulo della tastiera di Capacitor in modalità «native», e toglie a WebKit le
+sue risposte alla tastiera, che sposterebbero la pagina lo stesso; la vista che riceve la tastiera non porta più la barra
+dei moduli. Con la pagina accorciata le due barre in basso starebbero sopra la tastiera, e la regola dice che la tastiera
+le copre: il controller scrive `keyboard-open` sulla radice della pagina e il foglio di stile le nasconde finché è aperta
+(`visibility`, così chiudendo non si sposta niente).
+
+**Di proposito non fatto.** Non il plugin `@capacitor/keyboard`: ogni plugin registrato lo chiama qualunque script della
+pagina, e il guscio ne registra uno solo, il nostro (S-035); le tre cose che servivano stanno in poche righe del controller
+che c'è già. Non lo script nel sito che avrebbe inseguito la barra in alto (la strada B): non toglie la barra di iOS e non
+si può provare qui senza un iPhone. In Safari, fuori dall'app, resta com'era. Android non cambia: la sua WebView si accorcia
+già da sé.
+
+**Arriva con un'app nuova**: il workflow `mobile` da `main`, con TestFlight spuntato (`OPERAZIONI.md`). Lo Swift qui non si
+compila: è la build iOS del workflow a dire se compila, e TestFlight se si comporta come scritto.
+
+**Prove**: `mobile/tests/keyboard.test.mjs` (il controller si aggancia al caricamento, accorcia la WebView, toglie le
+quattro risposte di WebKit e la barra dei moduli, e scrive la classe con il nome che il foglio di stile usa), vista rossa
+senza l'aggancio e con l'interpolazione Swift scritta male; `TheKeyboardCoversTheBottomBarsTest` (le due barre nascoste con
+la classe e visibili senza, alla cascata), vista rossa senza la regola.

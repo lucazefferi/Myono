@@ -20,7 +20,8 @@ import app.myono.model.BodyArea;
  * <li>«ha operato il crociato nel 2009», «lesione al menisco»: è la storia del ginocchio, e resta vera dopo che il dolore di
  * oggi è passato.</li>
  * </ul>
- * La nota chiusa va in «Non più vere», e si riapre.
+ * La nota chiusa va in «Non più vere», e si riapre. Una nota con quella zona e altre si divide prima
+ * ({@link #namesItAmongOthers}, 27/11), e si chiude il suo pezzo.
  */
 final class NotesAPainCloses {
 
@@ -54,6 +55,23 @@ final class NotesAPainCloses {
         }
         BodyArea.Side said = BodyArea.Side.namedIn(note);
         return !(oneSide(side) && oneSide(said) && said != side);
+    }
+
+    /**
+     * Se questa nota nomina il dolore passato insieme ad altre zone (27/11): la regola qui sopra non la chiude, e allora si
+     * divide, perché il dolore passato non resti dentro a una nota aperta. Le stesse condizioni di {@link #closes} - le
+     * parole del dolore, niente storia - tranne la zona sola; il lato si guarda sul pezzo, dopo la divisione.
+     */
+    static boolean namesItAmongOthers(String note, BodyArea area, BodyArea.Side side) {
+        if (note == null || note.isBlank() || area == null) {
+            return false;
+        }
+        java.util.Set<BodyArea> zones = BodyArea.namedIn(note);
+        if (!zones.contains(area) || zones.size() < 2) {
+            return false;
+        }
+        String plain = BodyArea.plain(note);
+        return PAIN.matcher(plain).find() && !HISTORY.matcher(plain).find();
     }
 
     private static boolean oneSide(BodyArea.Side side) {

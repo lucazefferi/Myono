@@ -140,6 +140,34 @@ public class SelfReportNotes {
         }
     }
 
+    /**
+     * Una nota che nomina un dolore appena passato insieme ad altre zone (27/11): divisa in una nota per argomento, e chiuso
+     * il pezzo sul dolore passato ({@link MemoryService#splitAndClose}). Qui perché qui c'è il modello, e la corsia è quella
+     * delle note, come la divisione di una nota nuova; dopo il commit della chiusura, su un altro filo. Un no del budget o
+     * del fornitore lascia la nota com'era, aperta.
+     */
+    @Async
+    @org.springframework.transaction.event.TransactionalEventListener(fallbackExecution = true)
+    public void onMixedNoteOnAPainGone(MemoryService.MixedNoteOnAPainGone mixed) {
+        ChatClient client = coach.withoutTools().orElse(null);
+        if (client == null || mixed == null || mixed.userId() == null) {
+            return;
+        }
+        UUID userId = mixed.userId();
+        if (!budget.tryAcquireCallSlot(userId)) {
+            log.info("A note of user {} naming a pain that has passed was not split: no call slot free", userId);
+            return;
+        }
+        try {
+            memory.splitAndClose(userId, mixed.noteId(), merger.with(client, userId, NoteMerger.Lane.DAY), mixed.area(),
+                    mixed.side());
+        } catch (RuntimeException e) {
+            log.warn("Could not split a note of user {} about a pain that has passed: {}", userId, e.toString());
+        } finally {
+            budget.releaseCallSlot(userId);
+        }
+    }
+
     private void read(UUID userId, String wrote, String where, int shortest) {
         String text = wrote == null ? "" : wrote.strip();
         // Prima di tutto, e senza il modello: un dolore che le parole dicono passato chiude le sue note (07/11, Luca: «se in

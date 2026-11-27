@@ -121,6 +121,31 @@ public class NightlyJobs {
     private final app.myono.repository.MorningCheckRepository morningChecks;
     private final int rememberMeDays;
 
+     /** Senza il collaboratore del 27/11, per le prove che costruiscono la classe a mano. */
+    public NightlyJobs(
+            UserActivitySummaryRepository activeUsers,
+            DashboardService dashboard,
+            PlannedSessionService planned,
+            WeightLogService weight,
+            DailyCheckInService checkIns,
+            NutritionService nutrition,
+            HealthSleepService sleep,
+            HealthStepsService steps,
+            MemoryService memory,
+            CoachClient coach,
+            ChatCompactionService compaction,
+            AthleteLanguage language,
+            HabitSentences sentences,
+            TrainingHistoryService history,
+            AthleteClock clock,
+            AiCallRepository aiCalls,
+            app.myono.repository.RememberedDeviceRepository rememberedDevices,
+            app.myono.repository.MorningCheckRepository morningChecks,
+            int rememberMeDays) {
+        this(activeUsers, dashboard, planned, weight, checkIns, nutrition, sleep, steps, memory, coach, compaction, language, sentences, history, clock, aiCalls, rememberedDevices, morningChecks, rememberMeDays, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public NightlyJobs(
             UserActivitySummaryRepository activeUsers,
             DashboardService dashboard,
@@ -141,8 +166,7 @@ public class NightlyJobs {
             app.myono.repository.RememberedDeviceRepository rememberedDevices,
             app.myono.repository.MorningCheckRepository morningChecks,
             @org.springframework.beans.factory.annotation.Value("${app.security.remember-me-days:30}")
-            int rememberMeDays) {
-        this.activeUsers = activeUsers;
+            int rememberMeDays, app.myono.repository.PainReportRepository passedPains) {        this.activeUsers = activeUsers;
         this.dashboard = dashboard;
         this.planned = planned;
         this.weight = weight;
@@ -161,6 +185,7 @@ public class NightlyJobs {
         this.rememberedDevices = rememberedDevices;
         this.morningChecks = morningChecks;
         this.rememberMeDays = rememberMeDays;
+        this.passedPains = passedPains;
     }
 
     /**
@@ -209,6 +234,35 @@ public class NightlyJobs {
         if (outcome.backlogLeft()) {
             log.warn("AI ledger purge stopped with rows older than {} days still there; it resumes "
                     + "tomorrow", KEEP_AI_CALLS_FOR.toDays());
+        }
+    }
+
+    /** Quanti giorni si tiene un dolore detto passato (V256, 27/11): un mese, poi non corregge più niente in un prompt. */
+    static final int KEEP_PASSED_PAINS_FOR_DAYS = 30;
+
+    /**
+     * I dolori detti passati (V256); null nelle prove che costruiscono la classe a mano, e allora non si pulisce. Dal
+     * costruttore: con un setter SpotBugs lo segnalava (EI_EXPOSE_REP2), e l'eccezione approvata copre solo i costruttori.
+     */
+    private final app.myono.repository.PainReportRepository passedPains;
+
+    /**
+     * Toglie i dolori detti passati più vecchi di {@link #KEEP_PASSED_PAINS_FOR_DAYS} giorni (V256, 27/11), a fette come il
+     * registro delle chiamate.
+     */
+    @Scheduled(cron = "${app.passed-pains.purge-cron:0 47 3 * * *}", zone = "Europe/Rome")
+    public void purgePassedPains() {
+        if (passedPains == null) {
+            return;
+        }
+        Instant before = Instant.now().minus(java.time.Duration.ofDays(KEEP_PASSED_PAINS_FOR_DAYS));
+        SlicedPurge.Outcome outcome = SlicedPurge.run(limit -> passedPains.deletePassedBefore(before, limit));
+        if (outcome.removed() > 0) {
+            log.info("Purged {} passed pains older than {} days", outcome.removed(), KEEP_PASSED_PAINS_FOR_DAYS);
+        }
+        if (outcome.backlogLeft()) {
+            log.warn("Passed pain purge stopped with rows older than {} days still there; it resumes tomorrow",
+                    KEEP_PASSED_PAINS_FOR_DAYS);
         }
     }
 

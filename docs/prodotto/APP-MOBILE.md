@@ -837,6 +837,16 @@ that already has a job: an open sheet, the drawer, a field, a container scrolled
 `touch-action: none` (the agenda's drag), a sideways gesture. The listeners are passive and never stop a scroll
 (`app.js`, «Tirare giu' per aggiornare»; `PullToRefreshTest`; `docs/DECISIONI.md` 2026-10-22 (1)).
 
+## The keyboard on iPhone (2026-11-27)
+
+With the keyboard open, WebKit used to move the whole page up instead of making it shorter: the sticky top bar left the
+screen with it, the content slid under the clock and the battery, and iOS put its form bar (˄ ˅ ✓) above the keys. The
+app's own controller (`MyonoBridgeViewController`, appended by `scripts/prepare.mjs`) now makes the WebView shorter above
+the keyboard, removes WebKit's own keyboard observers (or it would move the page anyway), hides the form bar, and writes
+`keyboard-open` on the page's root so the stylesheet hides the two bottom bars while the keyboard covers them. No
+`@capacitor/keyboard`: every registered plugin is callable from the page (S-035). Safari and Android are unchanged
+(`tests/keyboard.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (3)).
+
 ## Release gates and known limits
 
 - Keep the flag off until Java tests, native compilation/lint and the device checks below pass.

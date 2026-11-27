@@ -806,6 +806,19 @@ informativo senza vendor lock-in.
 > **[v4.536] (2026-11-12)** **La proposta per un dolore si legge come un messaggio**: una frase per cosa cambia, un
 > paragrafo per il resto, il giorno della settimana e non la data, il dolore detto una volta; e il test di forza si legge
 > sempre dalla sua scheda, la seduta «Altro» con il nome scritto dall'atleta (`docs/DECISIONI.md`, 2026-11-12 (4)).
+> **[v4.626] (2026-11-27)** **I messaggi della giornata seguono le regole della carta della Home**: per ogni seduta di oggi e
+> di domani decidono le regole di Java (la carta del mattino e il dolore con il numero), e il messaggio spiega; propone di
+> annullare solo quello che le regole annullano, e un testo che annulla o alleggerisce quello che le regole tengono non si
+> scrive. Una seduta tenuta con «No» o con «Lascia com'è» resta tenuta finché i dati delle regole non salgono. La carta del
+> mattino è nel prompt della chat e dei messaggi, il check-up dice quando è stato fatto, e i dolori detti passati si
+> ricordano per trenta giorni (`pains_passed`, V256): ogni coach sa che quello che è stato scritto prima è storia. Una nota
+> salvata senza unione perché il budget ha detto no si riordina di notte (V257). Sostituisce, nella [v4.625] qui sotto,
+> che il modello decidesse quando annullare (`docs/DECISIONI.md`, 2026-11-27 (2)).
+> **[v4.625] (2026-11-27)** **Il buongiorno e la buonasera che consigliano di annullare una seduta la propongono**: sotto il
+> messaggio la proposta della chat con la sua carta, «Confermi?», Sì e No, per le sedute di oggi e di domani ancora da fare; e il
+> messaggio dopo sa cosa è stato proposto, cosa ha risposto l'atleta e cosa diceva il messaggio di prima, e quando cambia
+> consiglio dice perché. Prima il consiglio era solo prosa, e la sera e il mattino decidevano ognuno da capo
+> (`docs/DECISIONI.md`, 2026-11-27).
 > **[v4.531] (2026-11-10)** **Il buongiorno e la buonanotte non si perdono nella chat**: una pastiglia accanto a «Chiedi a
 > Myono» porta all'ultimo messaggio della giornata di oggi, e con dei messaggi nuovi la chat si apre sul primo di loro invece
 > che in fondo (`docs/DECISIONI.md`, 2026-11-10 (5)).
@@ -1625,6 +1638,16 @@ informativo senza vendor lock-in.
   dolore, il sì al coach, un infortunio guarito, e le parole dell'atleta in chat, nel check-up o nella nota di un
   allenamento («il ginocchio non mi fa più male»; «va meglio» no). Solo una nota su quella zona sola, che nomina un
   dolore, non del lato opposto e non su un intervento o una lesione; chiusa con `pain_gone`, in «Non più vere».
+  > **[v4.624] (2026-11-27)** **Una nota che nomina il dolore passato insieme ad altre zone si divide**, una nota per
+  > argomento, e il pezzo del dolore passato si chiude; quello delle altre zone resta aperto. E la tensione, la contrattura e
+  > la rigidità sono parole del dolore: «tensione al polpaccio destro» si chiude come «dolore al polpaccio destro».
+  > `docs/DECISIONI.md` 2026-11-27.
+  > **[v4.623] (2026-11-27)** **Una nota riunita in un'altra, o divisa per argomento, non sta più in «Non più vere»**: ha la
+  > sua sezione in fondo alla pagina, «Riunite in altre note», non barrata, con «Riunita il …» o «Divisa il …» e «Ripristina».
+  > «Non più vere» tiene solo le note chiuse perché non sono più vere (un dolore passato, il sì al coach, le copie di una data).
+  > Segnalato così: *«note annullate ma rimaste altre con stessi dolori»* - la stessa nota, vera sopra e barrata sotto.
+  > Sostituisce «le vecchie si chiudono fra le "non più vere"» di [v4.246] e «le riunite vanno in "Non più vere"» di [v4.510].
+  > `docs/DECISIONI.md` 2026-11-27.
   > **[v4.510] (2026-11-08)** **Di notte, una volta per atleta, le note già superate si riuniscono**, comprese quelle
   > che l'atleta aveva chiesto di ricordare (`NotesSaidTwice` alle 03:40, `MemoryService.tidyOnce`): la nota unita prende
   > il posto di tutte, le riunite vanno in «Non più vere». L'atleta si segna in `users.notes_tidied_at` (V219); gli account

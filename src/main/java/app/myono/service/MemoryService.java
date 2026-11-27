@@ -270,6 +270,18 @@ public class MemoryService {
     @FunctionalInterface
     public interface NoteMerging {
 
+        /**
+         * Il budget ha detto no all'unione o alla divisione (27/11): la nota si salva com'è, e l'atleta torna fra quelli che
+         * il riordino della notte riprende ({@code AiMemoryRepository.markToTidy}). Non un «niente da unire»: quello vuol
+         * dire che il modello ha guardato.
+         */
+        class NotNow extends RuntimeException {
+            public NotNow(String why) {
+                super(why, null, false, false);
+            }
+        }
+
+
         /** Nessuna unione: chi scrive una nota senza un modello a portata di mano. */
         NoteMerging NONE = (note, older) -> Optional.empty();
 
@@ -301,7 +313,7 @@ public class MemoryService {
     /** Oltre quante parole una nota su una parte del corpo probabilmente parla anche d'altro. */
     static final int MIXED_WORDS = 40;
 
-    /** Il perché scritto su una nota divisa in note per argomento: in «Non più vere» anche lei, e si riapre. */
+    /** Il perché scritto su una nota divisa in note per argomento: in «Riunite in altre note» (27/11), e si ripristina. */
     static final String SPLIT = "split";
 
     /**
@@ -314,7 +326,10 @@ public class MemoryService {
     /** Quante note vicine si danno al modello: le più vicine, abbastanza per un argomento. */
     static final int SAME_SUBJECT_LOOKED_AT = 6;
 
-    /** Il perché scritto su una nota chiusa da una più recente: la pagina la mostra in «Non più vere». */
+    /**
+     * Il perché scritto su una nota chiusa da una più recente: la pagina la mostra in «Riunite in altre note» (27/11; fino ad
+     * allora in «Non più vere», accanto alla nota aperta che diceva la stessa cosa).
+     */
     static final String SUPERSEDED = "superseded";
 
     /** Il perché scritto su una nota chiusa da un dolore passato (07/11): in «Non più vere» anche lei. */
@@ -334,21 +349,82 @@ public class MemoryService {
      * @return quante note ha chiuso
      */
     public int closeNotesAboutAPainGone(UUID userId, app.myono.model.BodyArea area, app.myono.model.BodyArea.Side side) {
+        return closeNotesAboutAPainGone(userId, area, side, true);
+    }
+
+    /**
+     * Lo stesso, e per una nota che nomina quella zona insieme ad altre chiede se dividerla (27/11, {@code askToSplit}). La
+     * regola del 04/11 resta: una nota con due zone non si chiude per una sola. Ma restava aperta così com'era, e il dolore
+     * passato restava dentro: «fastidio agli ischiocrurali sinistri [...] tensione al polpaccio destro» dopo «ho tolto il
+     * dolore (polpaccio, lato destro)», e il buongiorno dopo parlava ancora del polpaccio (segnalato il 27/11: <i>«note
+     * annullate ma rimaste altre con stessi dolori»</i>). Questa classe non ha il modello: pubblica
+     * {@link MixedNoteOnAPainGone}, e chi lo ha la divide ({@link #splitAndClose}). Falso quando la chiusura viene da lì,
+     * perché una nota che il modello non ha saputo dividere non si richiede in un giro.
+     */
+    private int closeNotesAboutAPainGone(UUID userId, app.myono.model.BodyArea area, app.myono.model.BodyArea.Side side,
+            boolean askToSplit) {
         if (userId == null || area == null) {
             return 0;
         }
         app.myono.model.BodyArea.Side which = side == null ? app.myono.model.BodyArea.Side.NONE : side;
         int closed = 0;
         for (MemoryEntry note : memories.findOpen(userId, MAX_MEMORIES_PER_USER)) {
-            if (!note.isHabit() && SAID.contains(note.source()) && NotesAPainCloses.closes(note.content(), area, which)
-                    && memories.closeNote(note.id(), userId, PAIN_GONE)) {
-                closed++;
+            if (note.isHabit() || !SAID.contains(note.source())) {
+                continue;
+            }
+            if (NotesAPainCloses.closes(note.content(), area, which)) {
+                if (memories.closeNote(note.id(), userId, PAIN_GONE)) {
+                    closed++;
+                }
+            } else if (askToSplit && NotesAPainCloses.namesItAmongOthers(note.content(), area, which)) {
+                events.publishEvent(new MixedNoteOnAPainGone(userId, note.id(), area, which));
             }
         }
         if (closed > 0) {
             log.info("Closed {} notes of user {} about a pain that has passed", closed, userId);
         }
         return closed;
+    }
+
+    /**
+     * Una nota aperta che nomina un dolore appena passato insieme ad altre zone (27/11): da dividere, e poi chiudere il pezzo
+     * sul dolore passato. Lo riceve chi ha il modello ({@code SelfReportNotes}), dopo il commit della chiusura.
+     */
+    public record MixedNoteOnAPainGone(UUID userId, UUID noteId, app.myono.model.BodyArea area,
+            app.myono.model.BodyArea.Side side) {
+    }
+
+    /**
+     * Divide una nota aperta in una nota per argomento, come il riordino di notte ({@link #tidyOnce}: con la sua data e la sua
+     * fonte, chiusa con {@link #SPLIT}), e poi chiude i pezzi sul dolore passato (27/11). Niente se la nota non c'è più, non
+     * è più aperta, o il modello non la divide: resta com'era, e la regola del 04/11 la tiene aperta.
+     *
+     * @return quante note sul dolore passato ha chiuso dopo la divisione
+     */
+    public int splitAndClose(UUID userId, UUID noteId, NoteMerging merging, app.myono.model.BodyArea area,
+            app.myono.model.BodyArea.Side side) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null || merging == NoteMerging.NONE) {
+            return 0;
+        }
+        MemoryEntry note = memories.findOpen(userId, MAX_MEMORIES_PER_USER).stream()
+                .filter(open -> open.id().equals(noteId)).findFirst().orElse(null);
+        if (note == null || note.isHabit()) {
+            return 0;
+        }
+        Optional<List<String>> pieces = merging.split(note.content());
+        if (pieces.isEmpty()) {
+            log.info("A note of user {} naming a pain that has passed was not split; it stays open", userId);
+            return 0;
+        }
+        List<Piece> asPieces = pieces.get().stream().map(text -> new Piece(text, true, List.<UUID>of())).toList();
+        if (asPieces.stream().anyMatch(piece -> written(piece.note()).isBlank()
+                || written(piece.note()).length() > MAX_CONTENT_LENGTH)) {
+            return 0;
+        }
+        memories.saveReplacing(userId, dated(userId, model, asPieces, note.createdAt(), List.of(), note.source()),
+                List.of(note.id()), SPLIT);
+        return closeNotesAboutAPainGone(userId, area, side, false);
     }
 
     /**
@@ -375,14 +451,23 @@ public class MemoryService {
 
     /**
      * La riga: la nota com'è, o quella che riunisce le vecchie al loro posto. Le vecchie si chiudono e non si cancellano:
-     * restano in «Non più vere», e si riaprono. Una nota unita al posto di una che l'atleta aveva chiesto di ricordare è
+     * restano in «Riunite in altre note», e si ripristinano. Una nota unita al posto di una che l'atleta aveva chiesto di
+     * ricordare è
      * {@link MemorySource#CHAT_NOTE} anche lei (07/11): fuori dalla potatura come le parole che sostituisce.
      */
     private void store(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
             NoteMerging merging) {
         // Una nota nuova che mescola più argomenti si divide prima (09/11): ogni pezzo si salva da sé, con le sue vicine.
         if (merging != NoteMerging.NONE && mixed(cleaned)) {
-            Optional<List<String>> pieces = merging.split(cleaned);
+            Optional<List<String>> pieces;
+            try {
+                pieces = merging.split(cleaned);
+            } catch (NoteMerging.NotNow notNow) {
+                memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
+                toTidy(userId, notNow);
+                pruneIfNeeded(userId);
+                return;
+            }
             if (pieces.isPresent()) {
                 NoteMerging noFurtherSplit = merging::merge;
                 for (String piece : pieces.get()) {
@@ -401,8 +486,14 @@ public class MemoryService {
     /** Una nota sola: com'è, o con le vecchie sullo stesso argomento al suo posto. */
     private void storeOne(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
             NoteMerging merging) {
-        Optional<Merged> merge = merging == NoteMerging.NONE ? Optional.empty()
-                : mergeWithNeighbours(userId, cleaned, embedding, merging);
+        Optional<Merged> merge;
+        try {
+            merge = merging == NoteMerging.NONE ? Optional.empty()
+                    : mergeWithNeighbours(userId, cleaned, embedding, merging);
+        } catch (NoteMerging.NotNow notNow) {
+            merge = Optional.empty();
+            toTidy(userId, notNow);
+        }
         if (merge.isPresent()) {
             MemorySource kept = merge.get().replacesAnAskedNote() ? MemorySource.CHAT_NOTE : source;
             List<Piece> pieces = merge.get().merge().pieces();
@@ -490,6 +581,12 @@ public class MemoryService {
                         && offered.containsAll(piece.fromOlder()));
     }
 
+    /** La nota è salvata senza che il modello l'abbia guardata: il riordino della notte la riprende (27/11). */
+    private void toTidy(UUID userId, NoteMerging.NotNow why) {
+        memories.markToTidy(userId);
+        log.info("A note of user {} was stored without being merged ({}): the night tidies it", userId, why.getMessage());
+    }
+
     /** Quante note di un atleta il riordino guarda in una notte: tutte quelle di un atleta normale. */
     static final int TIDY_AT_MOST = 120;
 
@@ -505,7 +602,7 @@ public class MemoryService {
      * <p>Dal 07/11 una nota nuova prende da sé il posto delle vecchie sullo stesso argomento, comprese quelle che
      * l'atleta aveva chiesto di ricordare ({@link #mergeWithNeighbours}); restavano aperte quelle già superate prima. Dalla
      * più recente: ogni nota con le più vecchie vicine a lei va al modello, e se parlano della stessa cosa la nota che le
-     * unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Non più vere», che si riaprono. Una nota già
+     * unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Riunite in altre note», che si ripristinano. Una nota già
      * riunita non si riusa. La nota unita al posto di una chiesta dall'atleta è {@link MemorySource#CHAT_NOTE} anche lei,
      * come in {@link #store}. Poi i numeri del dolore escono dalle note scritte dall'applicazione che restano
      * ({@link DurableNote#withoutPainScores}). Alla fine l'atleta è segnato, anche quando non c'era niente da riunire. Se

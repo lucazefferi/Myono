@@ -52,7 +52,7 @@ public class AiMemoryRepository {
 
     /**
      * Stores one note in place of older ones on the same subject, in one transaction (22/10): the new row, and the old
-     * ones closed with the reason - in «Non più vere» on the memory page, not deleted. Only the athlete's own open notes
+     * ones closed with the reason - in «Riunite in altre note» on the memory page (27/11), not deleted. Only the athlete's own open notes
      * close: a habit is closed by the data, and somebody else's id closes nothing.
      */
     @org.springframework.transaction.annotation.Transactional
@@ -92,7 +92,7 @@ public class AiMemoryRepository {
     /** Le note aperte di un atleta che il riordino guarda, dalla più recente; al più {@code limit}. */
     public List<MemoryEntry> openNotesToTidy(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail, resolved_because
                 FROM ai_memory
                 WHERE user_id = ? AND resolved_at IS NULL AND hidden_at IS NULL AND embedding IS NOT NULL
                   AND source IN """ + NOTE_SOURCES + """
@@ -125,7 +125,15 @@ public class AiMemoryRepository {
                 userId, maxDistance);
     }
 
-    /** L'atleta le cui note sono state riordinate: la volta sola (V219). */
+    /**
+     * L'atleta torna fra quelli da riordinare (27/11): una sua nota è stata salvata senza unione né divisione, perché il budget
+     * ha detto no, e la notte la riprende finché non riesce.
+     */
+    public void markToTidy(UUID userId) {
+        jdbc.update("UPDATE users SET notes_tidied_at = NULL WHERE id = ?", userId);
+    }
+
+    /** Il riordino della notte ha guardato le note di questo atleta (V219). */
     public void markTidied(UUID userId) {
         jdbc.update("UPDATE users SET notes_tidied_at = now() WHERE id = ? AND notes_tidied_at IS NULL", userId);
     }
@@ -145,7 +153,7 @@ public class AiMemoryRepository {
         // fastidio passato e' esattamente il difetto per cui si e' potuta chiudere. E solo le righe
         // con un vettore: le abitudini a chiave non ne hanno (V129), e un operatore su NULL e' NULL.
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail,
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail, resolved_because,
                        embedding <=> ?::vector AS distance
                 FROM ai_memory
                 WHERE user_id = ?
@@ -167,7 +175,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findAll(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail, resolved_because
                 FROM ai_memory
                 WHERE user_id = ?
                 ORDER BY resolved_at IS NOT NULL, created_at DESC
@@ -184,7 +192,7 @@ public class AiMemoryRepository {
      */
     public List<MemoryEntry> findOpen(UUID userId, int limit) {
         return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail
+                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail, resolved_because
                 FROM ai_memory
                 WHERE user_id = ? AND resolved_at IS NULL AND hidden_at IS NULL
                 ORDER BY created_at DESC
@@ -213,7 +221,8 @@ public class AiMemoryRepository {
                 rs.getTimestamp("updated_at").toInstant(),
                 resolved == null ? null : resolved.toInstant(),
                 hidden == null ? null : hidden.toInstant(),
-                rs.getString("habit_detail"));
+                rs.getString("habit_detail"),
+                rs.getString("resolved_because"));
     }
 
     /**
