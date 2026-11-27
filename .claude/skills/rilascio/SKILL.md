@@ -93,4 +93,8 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
 8. **Dirlo** nella risposta: cosa è in produzione da adesso, cosa l'utente può provare, sul sito e nelle app, e **il numero
    della versione** che gli corrisponde (Luca, 07/11: *«Alla fine di ogni push devi dirmi che numero di versione
    corrisponde»*). Lo scrive `ReleaseNumber` nei log del deploy all'avvio, `Release v1.8.10 running`: si legge in sola lettura
-   dai log di Railway del deploy `SUCCESS`, e non si calcola a mente (un merge con più commit sale una volta sola).
+   dai log di Railway del deploy `SUCCESS`, e non si calcola a mente (un merge con più commit sale una volta sola). **Dove i log non si
+   leggono** (una sessione nel cloud, che Railway non raggiunge) si dice il numero atteso, detto come atteso: dalla versione
+   che l'utente vede accanto al logo, una sola cifra in più per ogni commit che arriva su `main` e va in deploy, la seconda con
+   `Versione: grande` nel messaggio, l'ultima altrimenti (Davide, 27/11: *«scrivimi sempre che numero devi vedere in app dopo
+   ogni push»*). Un push su un ramo non cambia il numero, e lo si dice; la regola è anche nel `CLAUDE.md` in radice.
