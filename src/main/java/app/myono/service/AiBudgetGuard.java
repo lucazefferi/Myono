@@ -418,12 +418,23 @@ public class AiBudgetGuard {
     }
 
     /**
-     * I token di una riga: quelli veri, o la stima della sua corsia finché la chiamata non li ha scritti; e la stima
-     * sempre per una riga che ha risposto senza dire quanto è costata ({@link #weighsItsEstimate}).
+     * Quante volte un token preso dalla cache pesa meno di uno pieno, nei tetti in token (27/11): un decimo, come costa sul
+     * modello della chat (gpt-6-luna, 0,01 contro 0,10 dollari al milione in {@code AiSpendMeter}). Il tetto giornaliero
+     * resta (Luca: «il tetto giornaliero deve rimanere»); conta il consumo vero. Fino ad allora ogni token in cache pesava
+     * come uno pieno, e quattro domande in chat con gli strumenti - in gran parte il contesto riletto dalla cache - vuotavano
+     * il secchio del Pro con pochi centesimi spesi (Ivan, tester, 0,04 € in un giorno).
+     */
+    static final long CACHED_WEIGHT = 10;
+
+    /**
+     * I token di una riga: quelli veri, con quelli presi dalla cache a un decimo ({@link #CACHED_WEIGHT}), o la stima della
+     * sua corsia finché la chiamata non li ha scritti; e la stima sempre per una riga che ha risposto senza dire quanto è
+     * costata ({@link #weighsItsEstimate}).
      */
     static long tokensOf(AiCallMoment call) {
         if (call.tokens() != null) {
-            return call.tokens();
+            long cached = call.cachedTokens() == null ? 0 : Math.max(0, Math.min(call.cachedTokens(), call.tokens()));
+            return call.tokens() - cached + (cached + CACHED_WEIGHT - 1) / CACHED_WEIGHT;
         }
         return weighsItsEstimate(call, Instant.now()) ? estimateOf(call.feature()) : 0;
     }
@@ -1384,7 +1395,7 @@ public class AiBudgetGuard {
      * The same, for a chat turn that used tools: its final response no longer says what was cached
      * (see {@link #cachedTokensOf}), and {@code cachedInFirstRound} is what the first round said.
      *
-     * @param cachedInFirstRound {@link BoundedToolRounds.Spent#cachedTokens()}, or null
+     * @param cachedInFirstRound {@link BoundedToolRounds.Spent#cachedForTheTurn()}, or null; never more than the turn's input
      */
     public void recordSpend(UUID callId, ChatResponse response, Integer cachedInFirstRound) {
         // One figure for the whole call. For a chat turn with tools that is still true: Spring AI
@@ -1407,7 +1418,8 @@ public class AiBudgetGuard {
             calls.recordSpend(callId,
                     measured ? usage.getPromptTokens() : null,
                     measured ? usage.getCompletionTokens() : null,
-                    cached != null ? cached : measured ? cachedInFirstRound : null,
+                    cached != null ? cached : measured && cachedInFirstRound != null
+                            ? Integer.valueOf((int) Math.min(cachedInFirstRound, valueOf(usage.getPromptTokens()))) : null,
                     model == null || model.isBlank() ? null : model);
         } catch (RuntimeException e) {
             // The answer is already on its way to the athlete; only the accounting is lost.

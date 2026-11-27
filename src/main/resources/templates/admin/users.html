@@ -2,7 +2,7 @@
 <!--
   «Utenti», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regola 9; DA-FARE §97, lotto 2), come la cattura approvata
   da Luca: la testata con i due totali, «In attesa» con «Attiva», «Iscritti» con il piano in vigore a destra e due righe
-  piccole - la spesa dell'AI di oggi e del mese sul tetto del piano, poi l'ultimo accesso e le aperture -, a destra il dispositivo dell'ultimo accesso sopra il piano (26/11), e sotto la frase
+  piccole - la spesa dell'AI di oggi e del mese sul tetto del piano, i token del modello di oggi (27/11), poi l'ultimo accesso e le aperture -, a destra il dispositivo dell'ultimo accesso sopra il piano (26/11), e sotto la frase
   per l'altro admin. Le righe sono quelle dell'account (.record-tile.body-row in .card.profile-rows).
 
   Chi arriva qui e' admin: lo dice AdminGate, prima del controller. La riga dell'altro admin non e' un collegamento, e il
@@ -116,6 +116,7 @@
                                 <span class="record-what" th:text="${name}">Marco R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">marco@example.com</span>
                                 <span class="record-sub" th:text="${spent}">0,02 € oggi · 0,31 su 1 €</span>
+                                <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
                                 <span class="record-sub" th:text="${opened}">Oggi 18:42 · 35 nel mese</span>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
@@ -129,6 +130,7 @@
                                 <span class="record-what" th:text="${name}">Sara B.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">sara@example.com</span>
                                 <span class="record-sub" th:text="${spent}">0,00 € oggi · 0,00 su 0,20 €</span>
+                                <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
                                 <span class="record-sub" th:text="${opened}">12 giorni fa · 0 nel mese</span>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
@@ -139,6 +141,7 @@
                                 <span class="record-what" th:text="${name}">Davide R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">davide@example.com</span>
                                 <span class="record-sub" th:text="${spent}">0,21 € oggi · 1,94 € nel mese</span>
+                                <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
                                 <span class="record-sub" th:text="${opened}">Oggi, 4 volte · 71 nel mese</span>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"

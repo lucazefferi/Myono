@@ -62,6 +62,21 @@ public class BoundedToolRounds implements ToolCallingManager {
      */
     public record Spent(int rounds, int promptTokens, int completionTokens, Integer cachedTokens) {
         static final Spent NOTHING = new Spent(0, 0, 0, null);
+
+        /**
+         * I token in cache del turno intero, stimati (27/11): quelli che il primo giro dice, più l'entrata dei giri prima
+         * dell'ultimo, che ogni giro dopo rimanda uguale in testa (la conversazione più la chiamata e la risposta dello
+         * strumento) e che il fornitore ha in cache da pochi secondi. È {@link #promptTokens}, l'entrata sommata fino
+         * all'ultimo giro con gli strumenti: l'ultimo giro, la risposta, non arriva qui. Senza, i giri dopo il primo si
+         * pagavano e si contavano pieni (Ivan, tester, fermato dal freno giornaliero con 0,04 € spesi). Null quando il
+         * primo giro non lo dice, come prima; il tetto all'entrata del turno lo mette {@code AiBudgetGuard.recordSpend}.
+         */
+        public Integer cachedForTheTurn() {
+            if (cachedTokens == null) {
+                return null;
+            }
+            return rounds == 0 ? cachedTokens : cachedTokens + promptTokens;
+        }
     }
 
     /**

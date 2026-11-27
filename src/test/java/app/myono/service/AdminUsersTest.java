@@ -44,7 +44,8 @@ class AdminUsersTest {
     private final GdprService gdpr = mock(GdprService.class);
     private final app.myono.security.SessionTerminator sessions = mock(app.myono.security.SessionTerminator.class);
     private final app.myono.util.RateLimiter limits = new app.myono.util.RateLimiter();
-    private final AdminUsers users = new AdminUsers(rows, admins, plans, caps, mock(AiSpendMeter.class),
+    private final AiSpendMeter meter = mock(AiSpendMeter.class);
+    private final AdminUsers users = new AdminUsers(rows, admins, plans, caps, meter,
             new IdGenerator(), Clock.fixed(NOW, AppOpens.ZONE), new AdminUsers.Erasure(gdpr, sessions, limits));
     private final UUID me = UUID.randomUUID();
     private final UUID other = UUID.randomUUID();
@@ -326,6 +327,44 @@ class AdminUsersTest {
         assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::email).containsOnly("x@example.test");
         assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::seenOn).as("e da dove, accanto all'ora")
                 .containsExactly("IPHONE", "IPHONE", "IPHONE", null);
+    }
+
+    /**
+     * I token di oggi di ogni riga (Luca, 27/11: «il numero di token che ha usato quell'utente in quel giorno»): quelli che
+     * il freno giornaliero conta, cache compresa, per vedere se un atleta è stato fermato da poche domande lunghe. Si dicono
+     * nella misura che si legge: sotto mille interi, poi in migliaia, poi in milioni con un decimale.
+     */
+    @Test
+    @DisplayName("i token di oggi arrivano alla riga, e si dicono in migliaia o milioni")
+    void theTokensOfTodayAreOnTheRow() {
+        UUID ivan = UUID.randomUUID();
+        UUID quiet = UUID.randomUUID();
+        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(java.util.List.of(seen(ivan, NOW), seen(quiet, NOW)));
+        when(meter.forAthletes(any())).thenReturn(java.util.Map.of(ivan, new app.myono.dto.AiSpend.Spent(
+                new app.myono.dto.AiSpend.Figure(912_345, new java.math.BigDecimal("0.04")),
+                new app.myono.dto.AiSpend.Figure(2_000_000, new java.math.BigDecimal("0.11")))));
+        java.util.List<app.myono.dto.AdminUsersPage.Line> lines = users.page(me, 0, null).members();
+        assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::todayTokens).containsExactly(912_345L, 0L);
+        assertThat(lines.get(0).tokensScale()).isEqualTo("thousands");
+        assertThat(lines.get(0).tokensFigure()).isEqualTo(912L);
+        assertThat(lines.get(1).tokensScale()).isEqualTo("few");
+    }
+
+    @Test
+    @DisplayName("la misura dei token: 640, 412 mila, 1,2 milioni")
+    void theTokensHaveTheirScale() {
+        assertThat(line(640).tokensScale()).isEqualTo("few");
+        assertThat(line(640).tokensFigure()).isEqualTo(640L);
+        assertThat(line(412_499).tokensFigure()).isEqualTo(412L);
+        assertThat(line(1_249_999).tokensScale()).isEqualTo("millions");
+        assertThat(line(1_249_999).tokensFigure()).isEqualTo(new java.math.BigDecimal("1.2"));
+    }
+
+    private static app.myono.dto.AdminUsersPage.Line line(long tokens) {
+        return new app.myono.dto.AdminUsersPage.Line(UUID.randomUUID(), "Nome", "x@example.test",
+                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, 0, 0, null,
+                null, null, 0, false, false);
     }
 
     private static AdminUsersRepository.Row seen(UUID id, Instant at) {
