@@ -5,7 +5,7 @@ Si carica quando Claude Code lavora in `src/main/java/app/myono/service/`, insie
 
 ### What does it cost when the model is involved?
 
-The expected bill is a few euros a month, and it stays there because four independent limits say
+The expected bill is a few dollars a month, and it stays there because four independent limits say
 so. They live in `AiBudgetGuard`: ten calls a minute per athlete, the plan's interactions a day
 per athlete (since 22/11 `PlanCaps`: since 24/11 25 Pro - it was 15, and 50 the Premium, gone - the Gratuito 5 a week; twenty-five for all before 22/11) counted from
 the `AiCall` ledger as a bucket since 04/11 (`AllowanceBucket`: three eighths of the number in a row, one back every
@@ -62,8 +62,8 @@ deployment. Four, and not one, so that no single mistake removes them all.
   l'admin «Senza limiti» non sono in `users.plan`, quindi chi legge `UserAccount.getPlan()` per un tetto o una funzione
   sbaglia la prova e gli admin. Chi cambia un piano chiama `AthletePlans.forget`, o vale dopo dieci minuti.
   **E il mese di un piano lo calcola solo `RenewalMonth`** (22/11, lotto 4): dal giorno di partenza come Stripe, nel fuso
-  di Roma per tutti, mai in quello dell'atleta; la spesa in euro e i contatori del mese li conta `MonthlySpend`, con i prezzi
-  di `AiSpendMeter.euros`. Chi ha bisogno del mese del rinnovo (la pagina «Utenti», il costo del mese) chiede lì, non
+  di Roma per tutti, mai in quello dell'atleta; la spesa in dollari (dal 27/11, come la fattura) e i contatori del mese li conta `MonthlySpend`, con i prezzi
+  di `AiSpendMeter.dollars`. Chi ha bisogno del mese del rinnovo (la pagina «Utenti», il costo del mese) chiede lì, non
   rifà il conto dal primo del mese. Un numero di `PlanCaps` a zero vuol dire «questo periodo non conta», e non va a un
   `AllowanceBucket`, che da zero fa un secchio da uno.
   **E cosa può fare un piano lo dice solo `PlanFeatures`** (22/11, lotto 6): una funzione che un piano non ha si chiude nel

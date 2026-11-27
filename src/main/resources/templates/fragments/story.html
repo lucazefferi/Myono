@@ -265,9 +265,11 @@
          salvataggio la via d'uscita per chi non ha la condivisione di sistema. Dove condividere non c'è (un computer),
          «Salva l'immagine» prende la riga intera. */-->
     <div class="story-out">
-        <button class="btn btn-secondary" type="button" data-story-save th:text="#{story.save}">Save</button>
-        <button class="btn btn-primary" type="button" data-story-share hidden
-                th:text="#{story.shareNative}">Share</button>
+        <button class="btn btn-secondary" type="button" data-story-save th:text="#{story.save}"
+                th:data-story-saved="#{story.saved}" th:data-story-denied="#{story.denied}"
+                th:data-story-failed="#{story.failed}">Save</button>
+        <button class="btn btn-primary" type="button" data-story-share hidden th:text="#{story.shareNative}"
+                th:data-story-denied="#{story.denied}" th:data-story-failed="#{story.failed}">Share</button>
     </div>
 
     <div class="story-actions">

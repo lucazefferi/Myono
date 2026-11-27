@@ -42,8 +42,8 @@ class ACachedTokenWeighsATenthTest {
     @Test
     @DisplayName("il decimo è il prezzo vero: sul modello della chat un token in cache costa un decimo di uno pieno")
     void theTenthIsThePrice() {
-        BigDecimal full = app.myono.service.AiSpendMeter.euros("gpt-6-luna", 1_000_000, 0, 0);
-        BigDecimal cached = app.myono.service.AiSpendMeter.euros("gpt-6-luna", 1_000_000, 1_000_000, 0);
+        BigDecimal full = app.myono.service.AiSpendMeter.dollars("gpt-6-luna", 1_000_000, 0, 0);
+        BigDecimal cached = app.myono.service.AiSpendMeter.dollars("gpt-6-luna", 1_000_000, 1_000_000, 0);
         assertThat(full.divide(cached, 0, RoundingMode.HALF_UP).longValue()).isEqualTo(AiBudgetGuard.CACHED_WEIGHT);
     }
 

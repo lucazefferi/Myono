@@ -387,8 +387,8 @@
 
     var condividi = sheet.querySelector("[data-story-share]");
     // Solo dove esiste davvero: su un portatile navigator.share o non c'e' o non accetta file, e
-    // un bottone che non fa niente e' peggio di un bottone che non c'e'.
-    if (navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] })) {
+    // un bottone che non fa niente e' peggio di un bottone che non c'e'. Nell'app c'e' sempre: lo fa il telefono.
+    if (nativeImage() || (navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] }))) {
       condividi.hidden = false;
       condividi.addEventListener("click", condividiNativo);
     }
@@ -1999,13 +1999,31 @@
 
   /*
    * «Salva l'immagine» (01/11, Luca dall'iPhone: «non permette di salvare l'immagine nel telefono, non la fa scaricare»). Un
-   * <a download> non porta l'immagine fra le foto: nell'app (Capacitor) non succede niente, e in Safari su iPhone finisce, se
-   * ci arriva, fra i file scaricati. Su iPhone e iPad e nell'app si salva dal foglio di condivisione del telefono, che ha
-   * «Salva immagine» in cima e la mette nelle Foto; altrove (il computer, Android nel browser) lo scaricamento di sempre.
+   * <a download> non porta l'immagine fra le foto: nell'app non succede niente, e in Safari su iPhone finisce, se ci arriva,
+   * fra i file scaricati.
+   *
+   * NELL'APP lo fa il telefono (27/11, Davide: «ancora non fa salvare né condividere storie dalla versione app mobile»): il
+   * comando shareImage del plugin di casa salva nelle Foto, o apre il foglio di condivisione di iOS e di Android, con
+   * l'immagine che gli diamo. Fino ad allora passava da navigator.share di WKWebView, che vuole il tocco ancora «vivo»
+   * quando parte: dopo la composizione della cartolina (toBlob, asincrona) il tocco non c'era piu', e WKWebView rifiutava
+   * in silenzio - il catch qui sotto lo prendeva per un «annulla». Un'app di prima, senza il comando, rifiuta e si ricade
+   * sulla strada del browser.
+   *
+   * NEL BROWSER, su iPhone e iPad si salva dal foglio di condivisione del telefono, che ha «Salva immagine» in cima e la
+   * mette nelle Foto; altrove (il computer, Android nel browser) lo scaricamento di sempre.
    */
-  function salva() {
+  function salva(event) {
+    var bottone = event && event.currentTarget;
+    if (nativeImage()) {
+      shareFromThePhone("save", bottone, function () { saveFromTheBrowser(); });
+      return;
+    }
+    saveFromTheBrowser();
+  }
+
+  function saveFromTheBrowser() {
     if (salvaDalFoglio()) {
-      condividiNativo();
+      shareFromTheBrowser();
       return;
     }
     immagine().then(function (blob) {
@@ -2031,11 +2049,73 @@
     return (nellApp || ios) && !!navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] });
   }
 
-  function condividiNativo() {
+  function condividiNativo(event) {
+    var bottone = event && event.currentTarget;
+    if (nativeImage()) {
+      shareFromThePhone("share", bottone, shareFromTheBrowser);
+      return;
+    }
+    shareFromTheBrowser();
+  }
+
+  function shareFromTheBrowser() {
     immagine().then(function (blob) {
       navigator.share({ files: [nuovoFile(blob)] }).catch(function () {
         // Annullare la condivisione non e' un errore, e non ha niente da dire all'atleta.
       });
     });
+  }
+
+  /* Il comando del telefono, nell'app; null nel browser. Il ponte risponde a qualunque nome: un'app di prima rifiuta. */
+  function nativeImage() {
+    var capacitor = window.Capacitor;
+    var inTheApp = !!(capacitor && typeof capacitor.isNativePlatform === "function" && capacitor.isNativePlatform());
+    var plugin = inTheApp && capacitor.Plugins && capacitor.Plugins.MyonoHealth;
+    return plugin && typeof plugin.shareImage === "function" ? plugin : null;
+  }
+
+  /*
+   * La cartolina al telefono, in JPEG e in base64 (il ponte porta testo). «save» la mette nelle Foto, «share» apre il foglio
+   * di condivisione. Il bottone dice com'e' andata per due secondi, con le frasi che il server ha scritto sul bottone; un
+   * annullamento nel foglio non dice niente. UNIMPLEMENTED (un'app di prima) ricade sulla strada del browser.
+   */
+  function shareFromThePhone(mode, button, otherwise) {
+    var plugin = nativeImage();
+    immagine().then(function (blob) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }).then(function (data) {
+      return plugin.shareImage({ mode: mode, data: data });
+    }).then(function (answer) {
+      if (mode === "save" && answer && answer.done) {
+        sayOnTheButton(button, "storySaved");
+      }
+    }).catch(function (error) {
+      var code = error && error.code;
+      if (code === "UNIMPLEMENTED" || code === "UNAVAILABLE") {
+        otherwise();
+        return;
+      }
+      sayOnTheButton(button, code === "DENIED" ? "storyDenied" : "storyFailed");
+    });
+  }
+
+  function sayOnTheButton(button, key) {
+    var words = button && button.dataset[key];
+    if (!words) {
+      return;
+    }
+    if (!button.dataset.storyWords) {
+      button.dataset.storyWords = button.textContent;
+    }
+    button.textContent = words;
+    clearTimeout(button.storyTimer);
+    button.storyTimer = setTimeout(function () {
+      button.textContent = button.dataset.storyWords;
+    }, 2500);
   }
 })();

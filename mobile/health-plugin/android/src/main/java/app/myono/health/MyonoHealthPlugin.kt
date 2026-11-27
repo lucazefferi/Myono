@@ -1,11 +1,15 @@
 package app.myono.health
 
 import android.Manifest
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -246,6 +250,59 @@ class MyonoHealthPlugin : Plugin() {
                 vibrator.vibrate(effect)
             } catch (_: Exception) { /* un telefono che non vibra non e' un errore */ }
             call.resolve()
+        }
+    }
+
+    /**
+     * La cartolina di un allenamento nella galleria o nel foglio di condivisione (27/11, Davide: «ancora non fa salvare né
+     * condividere storie dalla versione app mobile»). La WebView di Android non ha navigator.share, e un <a download> non
+     * scarica niente: «Salva l'immagine» non faceva nulla. Solo la pagina fidata, solo un JPEG (i primi byte), al piu'
+     * 12 MB. L'immagine va in Immagini/Myono con MediaStore (da Android 10 senza permessi; prima rifiuta UNAVAILABLE e la
+     * pagina fa come nel browser); «share» la manda poi dalla stessa riga, quindi resta anche nella galleria.
+     */
+    @PluginMethod
+    fun shareImage(call: PluginCall) {
+        val mode = call.getString("mode")
+        if (mode != "save" && mode != "share") { call.reject("Unknown mode", "MODE"); return }
+        val text = call.getString("data")
+        val bytes = try {
+            if (text == null || text.length > 16_000_000) null else Base64.decode(text, Base64.DEFAULT)
+        } catch (_: IllegalArgumentException) { null }
+        if (bytes == null || bytes.size > 12_000_000 || bytes.size < 3 || bytes[0] != 0xFF.toByte() ||
+            bytes[1] != 0xD8.toByte() || bytes[2] != 0xFF.toByte()) {
+            call.reject("Not a picture", "IMAGE")
+            return
+        }
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { call.reject("Not on this Android", "UNAVAILABLE"); return@runOnUiThread }
+            try {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "myono-${System.currentTimeMillis()}.jpg")
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Myono")
+                }
+                val resolver = context.contentResolver
+                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: run { call.reject("Not saved", "FAILED"); return@runOnUiThread }
+                val written = try {
+                    resolver.openOutputStream(uri)?.use { it.write(bytes); true } ?: false
+                } catch (_: Exception) { false }
+                if (!written) {
+                    // Una riga vuota nella galleria e' peggio di nessuna.
+                    resolver.delete(uri, null, null)
+                    call.reject("Not saved", "FAILED")
+                    return@runOnUiThread
+                }
+                if (mode == "share") {
+                    val send = Intent(Intent.ACTION_SEND).setType("image/jpeg")
+                        .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    activity.startActivity(Intent.createChooser(send, null))
+                }
+                call.resolve(JSObject().put("done", true))
+            } catch (_: Exception) {
+                call.reject("Not saved", "FAILED")
+            }
         }
     }
 

@@ -209,12 +209,12 @@ class AthletePlanCapsTest {
             context.refresh();
             shipped = context.getBean(PlanCaps.class);
         }
-        assertThat(shipped.of(PlanInForce.FREE)).as("Gratuito: 5 domande e 3 foto a settimana, 0,30 €").isEqualTo(
-                new PlanCaps.Caps(0, 5, 16, 0, 3, 300_000, new BigDecimal("0.30")));
-        assertThat(shipped.of(PlanInForce.PRO)).as("Pro: 25 domande e 15 foto al giorno, 2,50 €").isEqualTo(
-                new PlanCaps.Caps(25, 0, 16, 15, 0, 2_500_000, new BigDecimal("2.50")));
-        assertThat(shipped.of(PlanInForce.TRIAL)).as("la prova: il Pro, con 2,50 € per 14 giorni su 30").isEqualTo(
-                new PlanCaps.Caps(25, 0, 16, 15, 0, 2_500_000, new BigDecimal("1.17")));
+        assertThat(shipped.of(PlanInForce.FREE)).as("Gratuito: 5 domande e 3 foto a settimana, 0,34 $ (i 0,30 € del 24/11)").isEqualTo(
+                new PlanCaps.Caps(0, 5, 16, 0, 3, 300_000, new BigDecimal("0.34")));
+        assertThat(shipped.of(PlanInForce.PRO)).as("Pro: 25 domande e 15 foto al giorno, 2,81 $ (i 2,50 € del 24/11)").isEqualTo(
+                new PlanCaps.Caps(25, 0, 16, 15, 0, 2_500_000, new BigDecimal("2.81")));
+        assertThat(shipped.of(PlanInForce.TRIAL)).as("la prova: il Pro, con 2,81 $ per 14 giorni su 30").isEqualTo(
+                new PlanCaps.Caps(25, 0, 16, 15, 0, 2_500_000, new BigDecimal("1.31")));
         assertThat(shipped.of(PlanInForce.UNLIMITED)).as("Senza limiti: nessun mese, i token per quattro").isEqualTo(
                 new PlanCaps.Caps(25, 0, 16, 15, 0, 2_000_000, null));
         assertThat(shipped.of(null)).as("un piano che non si sa è il Gratuito").isEqualTo(shipped.of(PlanInForce.FREE));

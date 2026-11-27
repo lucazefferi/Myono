@@ -847,6 +847,17 @@ the keyboard, removes WebKit's own keyboard observers (or it would move the page
 `@capacitor/keyboard`: every registered plugin is callable from the page (S-035). Safari and Android are unchanged
 (`tests/keyboard.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (3)).
 
+## Saving and sharing the share card (2026-11-27)
+
+In the app «Salva l'immagine» and «Condividi» under the share card go through the plugin's own `shareImage`, not through
+WKWebView's `navigator.share`, which needs the tap to be still "alive" and had lost it while the page composed the image: the
+promise was refused and nothing happened. The page hands the phone the card as a JPEG (base64) and `mode`, `save` or `share`,
+nothing else. iPhone: `save` adds it to Photos with the add-only permission (`PHPhotoLibrary`, `.addOnly`, the
+`NSPhotoLibraryAddUsageDescription` sentence), `share` opens iOS's sheet (with a source point for the iPad). Android: the image
+goes to Pictures/Myono through `MediaStore` (Android 10 and later, no permission), and `share` opens Android's chooser with it.
+Trusted page only, a JPEG by its first bytes, at most 12 MB. An app built before answers `UNIMPLEMENTED` and the page falls
+back to the browser's way (`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (6)).
+
 ## Release gates and known limits
 
 - Keep the flag off until Java tests, native compilation/lint and the device checks below pass.

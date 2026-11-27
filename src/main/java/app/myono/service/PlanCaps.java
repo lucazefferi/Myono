@@ -27,8 +27,8 @@ import app.myono.model.PlanInForce;
  * tutte di fila, contate nel giorno o nella settimana del mese del piano da {@link MonthlySpend}. Le altre corsie restano a
  * secchio.
  *
- * <p><b>La prova vale come il Pro</b> nei contatori e nei token, e il suo tetto in euro è quello del Pro in proporzione ai
- * suoi giorni ({@code app.plan.trial-days} su trenta, al centesimo): 2,50 € per 14 giorni fanno 1,17 €. Calcolato e non
+ * <p><b>La prova vale come il Pro</b> nei contatori e nei token, e il suo tetto in dollari è quello del Pro in proporzione ai
+ * suoi giorni ({@code app.plan.trial-days} su trenta, al centesimo): 2,81 $ per 14 giorni fanno 1,31 $. Calcolato e non
  * scritto, così un tetto del Pro cambiato non lascia indietro quello della prova. <b>L'admin «Senza limiti»</b> salta i
  * contatori e il mese, e ha un tetto in token suo, la base di {@code app.ai.daily-athlete-token-cap} per
  * {@link AiBudgetGuard#UNLIMITED_TOKEN_MULTIPLE} (14/11, com'era).
@@ -53,15 +53,15 @@ public final class PlanCaps {
      *                       giorno
      * @param photosPerWeek  le foto nella settimana del mese del piano; zero: non contate
      * @param tokensPerDay   i token al giorno di tutte le corsie, come secchio; zero lo spegne
-     * @param monthEuros     il tetto di spesa del mese del piano, diviso per settimane e per giorni ({@link MonthlySpend});
+     * @param monthDollars  il tetto di spesa in dollari del mese del piano, diviso per settimane e per giorni ({@link MonthlySpend});
      *                       null o zero: nessun tetto al mese
      */
     public record Caps(long questionsPerDay, long questionsPerWeek, long advicePerDay, long photosPerDay,
-            long photosPerWeek, long tokensPerDay, BigDecimal monthEuros) {
+            long photosPerWeek, long tokensPerDay, BigDecimal monthDollars) {
 
         /** Se c'è qualcosa da contare nel mese del piano: la spesa, le domande della settimana o le foto. */
         public boolean countsTheMonth() {
-            return (monthEuros != null && monthEuros.signum() > 0) || questionsPerWeek > 0 || photosPerDay > 0
+            return (monthDollars != null && monthDollars.signum() > 0) || questionsPerWeek > 0 || photosPerDay > 0
                     || photosPerWeek > 0;
         }
     }
@@ -77,19 +77,19 @@ public final class PlanCaps {
             @Value("${app.ai.free.daily-box-advice-cap:16}") long freeAdvicePerDay,
             @Value("${app.ai.free.weekly-photo-cap:3}") long freePhotosPerWeek,
             @Value("${app.ai.free.daily-athlete-token-cap:300000}") long freeTokensPerDay,
-            @Value("${app.ai.month-euro.free:0.30}") BigDecimal freeMonthEuros,
+            @Value("${app.ai.month-usd.free:0.34}") BigDecimal freeMonthDollars,
             @Value("${app.ai.pro.daily-user-call-cap:25}") long proQuestionsPerDay,
             @Value("${app.ai.pro.daily-box-advice-cap:16}") long proAdvicePerDay,
             @Value("${app.ai.pro.daily-photo-cap:15}") long proPhotosPerDay,
             @Value("${app.ai.pro.daily-athlete-token-cap:2500000}") long proTokensPerDay,
-            @Value("${app.ai.month-euro.pro:2.50}") BigDecimal proMonthEuros,
+            @Value("${app.ai.month-usd.pro:2.81}") BigDecimal proMonthDollars,
             @Value("${app.plan.trial-days:14}") int trialDays,
             @Value("${app.ai.daily-athlete-token-cap:500000}") long unlimitedTokenBase) {
         this(new Caps(0, freeQuestionsPerWeek, freeAdvicePerDay, 0, freePhotosPerWeek, freeTokensPerDay,
-                        freeMonthEuros),
-                new Caps(proQuestionsPerDay, 0, proAdvicePerDay, proPhotosPerDay, 0, proTokensPerDay, proMonthEuros),
+                        freeMonthDollars),
+                new Caps(proQuestionsPerDay, 0, proAdvicePerDay, proPhotosPerDay, 0, proTokensPerDay, proMonthDollars),
                 new Caps(proQuestionsPerDay, 0, proAdvicePerDay, proPhotosPerDay, 0, proTokensPerDay,
-                        trialEuros(proMonthEuros, trialDays)),
+                        trialDollars(proMonthDollars, trialDays)),
                 new Caps(proQuestionsPerDay, 0, proAdvicePerDay, proPhotosPerDay, 0,
                         unlimitedTokenBase * AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE, null));
     }
@@ -97,8 +97,8 @@ public final class PlanCaps {
     /** Con i gruppi che si vogliono: per le prove, che danno a ogni piano i numeri della loro domanda. */
     PlanCaps(Caps free, Caps pro, Caps trial, Caps unlimited) {
         for (Caps caps : new Caps[] {free, pro, trial, unlimited}) {
-            if (caps.monthEuros() != null && caps.monthEuros().signum() < 0) {
-                throw new IllegalStateException("app.ai.month-euro.* cannot be negative");
+            if (caps.monthDollars() != null && caps.monthDollars().signum() < 0) {
+                throw new IllegalStateException("app.ai.month-usd.* cannot be negative");
             }
         }
         this.free = free;
@@ -108,14 +108,14 @@ public final class PlanCaps {
     }
 
     /**
-     * Il tetto in euro della prova: quello del Pro per i giorni della prova su {@link #MONTH_DAYS}, al centesimo. Null se il
+     * Il tetto in dollari della prova: quello del Pro per i giorni della prova su {@link #MONTH_DAYS}, al centesimo. Null se il
      * Pro non ne ha uno.
      */
-    static BigDecimal trialEuros(BigDecimal proMonthEuros, int trialDays) {
-        if (proMonthEuros == null) {
+    static BigDecimal trialDollars(BigDecimal proMonthDollars, int trialDays) {
+        if (proMonthDollars == null) {
             return null;
         }
-        return proMonthEuros.multiply(BigDecimal.valueOf(Math.max(1, trialDays)))
+        return proMonthDollars.multiply(BigDecimal.valueOf(Math.max(1, trialDays)))
                 .divide(BigDecimal.valueOf(MONTH_DAYS), 2, RoundingMode.HALF_UP);
     }
 

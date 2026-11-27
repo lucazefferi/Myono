@@ -30,21 +30,21 @@ import app.myono.repository.AiCallRepository;
  * (lotto 4; DECISIONI 2026-11-21 (7) e (8), 2026-11-22 (10)).
  *
  * <p>Un orologio fisso e chiamate a istanti fissi, nessun orologio vero (src/test/CLAUDE.md). I prezzi sono quelli di
- * {@link AiSpendMeter}: con gpt-6-luna un milione di token in uscita costa 0,50 $, e a 1,124 $ per euro 224.800 token in
- * uscita sono 0,10 € esatti.
+ * {@link AiSpendMeter}, in dollari come la fattura (27/11): con gpt-6-luna un milione di token in uscita costa 0,50 $, e
+ * 200.000 token in uscita sono 0,10 $ esatti.
  */
 class MonthlySpendTest {
 
     private static final String MODEL = "gpt-6-luna-2026-09-22";
-    /** Token in uscita che costano un centesimo di euro. */
-    private static final long A_CENT = 22_480;
+    /** Token in uscita che costano un centesimo di dollaro: 20.000 a 0,50 $ al milione. */
+    private static final long A_CENT = 20_000;
 
     private final AiCallRepository calls = mock(AiCallRepository.class);
     private final UUID athlete = UUID.randomUUID();
 
-    /** Il Pro, 1 € al mese: un quarto, 0,25 €, a settimana. */
+    /** Il Pro, 1 $ al mese: un quarto, 0,25 $, a settimana. */
     private static final PlanCaps.Caps PRO = new PlanCaps.Caps(15, 0, 16, 3, 0, 1_000_000, new BigDecimal("1.00"));
-    /** Il Gratuito: 5 domande a settimana, 3 foto al mese, 0,20 €. */
+    /** Il Gratuito: 5 domande a settimana, 3 foto al mese, 0,20 $. */
     private static final PlanCaps.Caps FREE = new PlanCaps.Caps(0, 5, 16, 0, 3, 200_000, new BigDecimal("0.20"));
 
     /** Il Pro assegnato il 10 novembre alle 10 di Roma: il mese va dal 10/11 al 10/12, la prima settimana dal 10 al 16. */
@@ -63,7 +63,7 @@ class MonthlySpendTest {
         return new AiCallMoment(Instant.parse(at), "chat", cents * A_CENT, MODEL, 0L, cents * A_CENT);
     }
 
-    /** Quello che la query dice di prima di oggi: euro del mese e della settimana, domande e foto della settimana. */
+    /** Quello che la query dice di prima di oggi: dollari del mese e della settimana, domande e foto della settimana. */
     private void before(long monthCents, long weekCents, long weekQuestions, long weekPhotos) {
         when(calls.spentInTheMonthBefore(eq(athlete), any(), any(), any(), eq("chat"))).thenReturn(List.of(
                 new Row(MODEL, 0L, 0L, monthCents * A_CENT, 0L, 0L, weekCents * A_CENT, weekQuestions, weekPhotos)));
@@ -72,7 +72,7 @@ class MonthlySpendTest {
     @Test
     @DisplayName("il terzo giorno della settimana spende anche quello che il primo e il secondo non hanno usato")
     void whatADayDoesNotUseGoesToTheNextOnes() {
-        // 12/11 alle 16 di Roma: il terzo giorno di sette, quindi la settimana si ferma a 0,25 * 3/7 = 0,107 €.
+        // 12/11 alle 16 di Roma: il terzo giorno di sette, quindi la settimana si ferma a 0,25 * 3/7 = 0,107 $.
         MonthlySpend spend = at("2026-11-12T15:00:00Z");
         before(0, 0, 0, 0);
 
@@ -174,7 +174,7 @@ class MonthlySpendTest {
     @Test
     @DisplayName("quello che si spende prima che il piano parta non conta nel suo mese")
     void nothingBeforeThePlanStartsCounts() {
-        // La prova è finita alle 13 di Roma: la domanda delle 12 era della prova, e non conta nei 0,20 € del Gratuito.
+        // La prova è finita alle 13 di Roma: la domanda delle 12 era della prova, e non conta nei 0,20 $ del Gratuito.
         AthletePlans.InForce free = new AthletePlans.InForce(PlanInForce.FREE, null,
                 Instant.parse("2026-11-12T12:00:00Z"));
         MonthlySpend spend = at("2026-11-12T15:00:00Z");
@@ -195,12 +195,12 @@ class MonthlySpendTest {
         AiCallMoment failed = new AiCallMoment(now.minusSeconds(3_600), "photo:chat", null, null, null, null);
 
         // Una foto in chat è un turno con gli strumenti: sette volte i 40.000 token di una foto, a 0,50 $ al milione,
-        // 0,14 $, 0,1246 € (revisione del 22/11: con la stima di un completamento solo erano 0,0178 €).
-        assertThat(spend.eurosOf(inFlight, now)).isEqualByComparingTo(AiSpendMeter.euros("gpt-6-luna", 0, 0, 280_000));
-        assertThat(spend.eurosOf(inFlight, now)).isPositive();
-        assertThat(spend.eurosOf(failed, now)).isZero();
+        // 0,14 $ (revisione del 22/11: con la stima di un completamento solo erano 0,02 $).
+        assertThat(spend.dollarsOf(inFlight, now)).isEqualByComparingTo(AiSpendMeter.dollars("gpt-6-luna", 0, 0, 280_000));
+        assertThat(spend.dollarsOf(inFlight, now)).isPositive();
+        assertThat(spend.dollarsOf(failed, now)).isZero();
         AiCallMoment unknownModel = new AiCallMoment(now, "chat", A_CENT, "un-modello-nuovo", 0L, A_CENT);
-        assertThat(spend.eurosOf(unknownModel, now)).as("un modello senza prezzo costa come la chat")
+        assertThat(spend.dollarsOf(unknownModel, now)).as("un modello senza prezzo costa come la chat")
                 .isEqualByComparingTo(new BigDecimal("0.01"));
     }
 

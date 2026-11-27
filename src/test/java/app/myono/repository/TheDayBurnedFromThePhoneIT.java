@@ -105,6 +105,33 @@ class TheDayBurnedFromThePhoneIT extends DatabaseIntegrationTestBase {
         assertThat(rows.stream().filter(ActivityQueryRepository.TrainedEnergy::fromPhone).count()).isEqualTo(2);
     }
 
+    /**
+     * Davide, 27/11: la palestra fatta con «Esegui» resta della fonte di Myono anche quando le si unisce l'allenamento del
+     * Garmin arrivato da Salute, che le porta le sue calorie. Letta come stimata non contava più nelle attive del giorno.
+     */
+    @Test
+    @DisplayName("una seduta di Myono a cui un dispositivo ha portato le calorie è misurata; senza le calorie no")
+    void aSessionJoinedByADeviceWithCaloriesIsMeasured() {
+        UUID joined = workout("IN_APP");
+        jdbc.update("""
+                INSERT INTO activity_sources (id, user_id, activity_id, provider, start_time, sport_type, data_quality, calories)
+                VALUES (?, ?, ?, 'HEALTHKIT', now(), 'STRENGTH', 50, 415)
+                """, UUID.randomUUID(), athlete, joined);
+        UUID withoutCalories = workout("IN_APP");
+        jdbc.update("""
+                INSERT INTO activity_sources (id, user_id, activity_id, provider, start_time, sport_type, data_quality)
+                VALUES (?, ?, ?, 'HEALTHKIT', now(), 'STRENGTH', 50)
+                """, UUID.randomUUID(), athlete, withoutCalories);
+        workout("IN_APP");
+
+        var rows = activities.energySince(athlete, Instant.now().minusSeconds(86_400));
+
+        assertThat(rows).hasSize(3);
+        assertThat(rows.stream().filter(ActivityQueryRepository.TrainedEnergy::isMeasured).count())
+                .as("solo quella con le calorie del dispositivo").isEqualTo(1);
+        assertThat(rows.stream().filter(ActivityQueryRepository.TrainedEnergy::fromPhone).count()).isEqualTo(2);
+    }
+
     private UUID workout(String source) {
         UUID id = UUID.randomUUID();
         jdbc.update("""

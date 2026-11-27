@@ -18,28 +18,28 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import app.myono.ProductionSettings;
 
 /**
- * Il fusibile della produzione, detto in euro: il caso peggiore di una giornata sta sotto il tetto scritto in
+ * Il fusibile della produzione, detto in dollari: il caso peggiore di una giornata sta sotto il tetto scritto in
  * {@code docs/prodotto/LIMITI.md} (14/11).
  *
  * <p>Il fusibile è in token ({@code app.ai.daily-platform-token-cap} in {@code application-prod.properties}), il conto in
- * euro, e fra i due c'è il prezzo del modello: cambiare modello, o alzare il fusibile, cambiava la bolletta possibile senza
+ * dollari, e fra i due c'è il prezzo del modello: cambiare modello, o alzare il fusibile, cambiava la bolletta possibile senza
  * che nessun numero lo dicesse. Il caso peggiore: tutti i token del fusibile al prezzo dell'uscita, il più caro, più le
  * chiamate che il fusibile non può fermare perché sono già in volo - le venti contemporanee, ognuna alla stima della corsia
- * più grande. Gli embedding stanno fuori dal fusibile e costano un cinquecentesimo di una domanda: non cambiano l'euro.
+ * più grande. Gli embedding stanno fuori dal fusibile e costano un cinquecentesimo di una domanda: non cambiano il dollaro.
  *
  * <p>È un fatto del sorgente - due proprietà, una tabella di prezzi, una riga del documento - e si legge dal sorgente, come
- * {@code TheLimitsPageIsCurrentTest}. Rossa vuol dire: si è alzato il fusibile o si è cambiato modello, e il tetto in euro
+ * {@code TheLimitsPageIsCurrentTest}. Rossa vuol dire: si è alzato il fusibile o si è cambiato modello, e il tetto in dollari
  * del documento va deciso di nuovo, con Luca, non ritoccato per farla tornare verde.
  */
-class TheFuseHasAPriceInEurosTest {
+class TheFuseHasAPriceInDollarsTest {
 
     private static final Path PAGE = Path.of("docs/prodotto/LIMITI.md");
 
-    /** «**Il fusibile in euro** … al più **5 €** al giorno»: il numero in grassetto con l'euro, sulla riga del fusibile. */
-    private static final Pattern CEILING = Pattern.compile("\\*\\*Il fusibile in euro\\*\\*[^*]*?\\*\\*(\\d+) €\\*\\*");
+    /** «**Il fusibile in dollari** … al più **8 $** al giorno»: il numero in grassetto con il dollaro, sulla riga del fusibile. */
+    private static final Pattern CEILING = Pattern.compile("\\*\\*Il fusibile in dollari\\*\\*[^*]*?\\*\\*(\\d+) \\$\\*\\*");
 
     @Test
-    @DisplayName("il caso peggiore del fusibile di produzione, al prezzo del modello configurato, sta sotto il tetto in euro")
+    @DisplayName("il caso peggiore del fusibile di produzione, al prezzo del modello configurato, sta sotto il tetto in dollari")
     void theWorstDayIsUnderTheCeiling() throws IOException {
         ConfigurableEnvironment production = ProductionSettings.environment();
         String model = production.getProperty("spring.ai.openai.chat.options.model");
@@ -53,14 +53,13 @@ class TheFuseHasAPriceInEurosTest {
 
         // Le chiamate in volo alla stima più grande: una foto in chat è un turno intero (22/11, revisione completa).
         long worstTokens = fuse + inFlight * AiBudgetGuard.PHOTO_ESTIMATE * AiBudgetGuard.TOOL_TURN_COMPLETIONS;
-        BigDecimal euros = price.output().multiply(BigDecimal.valueOf(worstTokens))
-                .divide(BigDecimal.valueOf(1_000_000), 10, RoundingMode.HALF_UP)
-                .divide(AiSpendMeter.USD_PER_EUR, 2, RoundingMode.HALF_UP);
+        BigDecimal dollars = price.output().multiply(BigDecimal.valueOf(worstTokens))
+                .divide(BigDecimal.valueOf(1_000_000), 2, RoundingMode.HALF_UP);
 
         Matcher written = CEILING.matcher(Files.readString(PAGE, StandardCharsets.UTF_8).replace("\r\n", "\n"));
-        assertThat(written.find()).as("docs/prodotto/LIMITI.md dice il tetto in euro del fusibile").isTrue();
+        assertThat(written.find()).as("docs/prodotto/LIMITI.md dice il tetto in dollari del fusibile").isTrue();
         BigDecimal ceiling = new BigDecimal(written.group(1));
-        assertThat(euros).as("%d token al giorno a %s $ per milione in uscita (%s): il tetto in euro di LIMITI.md è %s",
+        assertThat(dollars).as("%d token al giorno a %s $ per milione in uscita (%s): il tetto in dollari di LIMITI.md è %s",
                 worstTokens, price.output(), model, ceiling).isLessThanOrEqualTo(ceiling);
     }
 

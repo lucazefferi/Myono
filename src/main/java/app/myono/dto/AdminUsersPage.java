@@ -62,12 +62,12 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      * @param email       l'email dell'account, che la pagina scrive solo agli admin (Luca, 22/11: «nel pannello admin devi
      *                    mettere anche l'email»), con {@code th:text}, e mai nel registro
      * @param plan        il piano in vigore
-     * @param todayEuros  la spesa dell'AI di oggi
+     * @param todayDollars  la spesa dell'AI di oggi
      * @param todayTokens i token del modello di oggi, tutti (in entrata, dalla cache e in uscita), nel giorno di Roma: quelli che
      *                    il freno giornaliero conta (Luca, 27/11: «il numero di token che ha usato quell'utente in quel
      *                    giorno», per vedere se tre domande lunghissime l'hanno fermato)
-     * @param monthEuros  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
-     * @param capEuros    il tetto al mese del piano, o null per «Senza limiti»
+     * @param monthDollars  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
+     * @param capDollars    il tetto al mese del piano, o null per «Senza limiti»
      * @param todayOpens  le aperture di oggi
      * @param monthOpens  le aperture nello stesso mese
      * @param daysSinceSeen da quanti giorni l'ultimo accesso (0 oggi), nel giorno di Roma, o null se non è mai stato
@@ -80,8 +80,8 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      * @param adminEmail  se l'account è in attesa con l'email di un admin: la riga non ha «Attiva» e dice che si attiva
      *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
      */
-    public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayEuros,
-            long todayTokens, BigDecimal monthEuros, BigDecimal capEuros, long todayOpens, long monthOpens, Long daysSinceSeen,
+    public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayDollars,
+            long todayTokens, BigDecimal monthDollars, BigDecimal capDollars, long todayOpens, long monthOpens, Long daysSinceSeen,
             String seenTime, String seenOn, long daysSinceJoined, boolean suspended, boolean adminEmail) {
 
         /** Se la riga apre il foglio del piano: la propria e quella di un atleta, mai quella di un altro admin. */
@@ -97,9 +97,9 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
             return who == Who.ATHLETE;
         }
 
-        /** Se il tetto è un numero intero di euro, che si scrive senza decimali («su 3 €», ma «su 1,50 €»). */
+        /** Se il tetto è un numero intero di dollari, che si scrive senza decimali («su 3 $», ma «su 2,81 $»). */
         public boolean capWhole() {
-            return capEuros != null && capEuros.stripTrailingZeros().scale() <= 0;
+            return capDollars != null && capDollars.stripTrailingZeros().scale() <= 0;
         }
 
         /** In che misura si dicono i token di oggi: {@code few} sotto mille, {@code thousands}, {@code millions}. */

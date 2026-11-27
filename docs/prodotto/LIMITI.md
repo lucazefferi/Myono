@@ -12,8 +12,8 @@ non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legg
 `prod`, come la legge la produzione.
 
 Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026; i token prenotati, gli account illimitati, gli
-allarmi, il fusibile in euro e la sezione 3 il 14/11/2026; i tetti per piano e il mese in euro il 22/11/2026 (lotto 4); le
-due righe della chat vocale il 25/11/2026.
+allarmi, il fusibile e la sezione 3 il 14/11/2026; i tetti per piano e il mese il 22/11/2026 (lotto 4); le
+due righe della chat vocale il 25/11/2026; dal 27/11/2026 ogni cifra di spesa è in dollari, come la fattura di OpenAI.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -21,7 +21,7 @@ Ogni chiamata è una riga del registro `ai_calls`, con il nome della sua funzion
 corsia: senza prefisso è una delle **domande**; `advice:`, `photo:`, `notes:`, `service:`, `embed:`, `check:` sono le
 corsie separate. Per il Gratuito, che le domande le conta a settimana, **fra le 5 della settimana c'è solo `chat`**: le
 altre righe senza prefisso («domande, come la chat» qui sotto) non hanno un numero suo nel Gratuito e si fermano al tetto in
-euro del piano (22/11, sotto).
+dollari del piano (22/11, sotto).
 
 | Funzione | Dove nell'app | Nel registro | Corsia e limite (i numeri del piano sono sotto) | Al minuto | Risposta al massimo (token) |
 |---|---|---|---|---|---|
@@ -58,15 +58,15 @@ euro del piano (22/11, sotto).
 | Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna. Dal 15/11 anche una lettura del dolore senza la chiusura «Ricorda che non sono un dispositivo medico…» (`DIAGNOSIS`): una riscrittura (circa 15.000 token con il prompt) e un controllo (circa 3.000), fino a due e due, senza un tetto per atleta - con un infortunio aperto, a ogni riscrittura del giorno dei riquadri che ne parlano. Cosa guardare e quando conviene il quinto verdetto: `OPERAZIONI.md` §8 | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
 
 I valori delle corsie, per piano (dal 22/11, lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (8) e 2026-11-22 (10)). Il
-piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Pro e il tetto in euro del Pro per i
-suoi giorni (`PlanCaps.trialEuros`: 2,50 € × 14 / 30 = 1,17 €). Dal 24/11 i piani sono due, Gratuito e Pro (Luca, 23/11,
+piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Pro e il tetto in dollari del Pro per i
+suoi giorni (`PlanCaps.trialDollars`: 2,81 $ × 14 / 30 = 1,31 $). Dal 24/11 i piani sono due, Gratuito e Pro (Luca, 23/11,
 «Premium va via»; DA-FARE §107, DECISIONI 2026-11-24 (6));
 l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto in token.
 
 | Corsia | Fonte | Produzione |
 |---|---|---|
-| Tetto di spesa al mese, Gratuito (dalla fine della prova, o dall'iscrizione) | `app.ai.month-euro.free = 0.30` | 0,30 € |
-| Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-euro.pro = 2.50` | 2,50 € |
+| Tetto di spesa al mese, Gratuito (dalla fine della prova, o dall'iscrizione) | `app.ai.month-usd.free = 0.34` | 0,34 $ |
+| Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-usd.pro = 2.81` | 2,81 $ |
 | Domande alla settimana, Gratuito: i soli messaggi in chat (nessun secchio al giorno) | `app.ai.free.weekly-question-cap = 5` | 5 |
 | Domande al giorno, Pro (la prova come il Pro) | `app.ai.pro.daily-user-call-cap = 25` | 25 |
 | Foto alla settimana, Gratuito (nessun secchio al giorno) | `app.ai.free.weekly-photo-cap = 3` | 3 |
@@ -81,20 +81,21 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Chiamate contemporanee, per atleta | `AiBudgetGuard.SLOTS_PER_ATHLETE = 8` | 8 |
 | Giri di strumenti per una risposta della chat | `app.ai.max-tool-rounds = 5` | 5 |
 
-- **Il mese in euro è il livello più alto** (`MonthlySpend`, `RenewalMonth`): in euro dai token del registro con i prezzi di
-  `AiSpendMeter`, su tutte le chiamate dell'atleta, anche quelle che l'app fa da sola per lui (i commenti, il lavoro della
+- **Il mese in dollari è il livello più alto** (`MonthlySpend`, `RenewalMonth`): in dollari dai token del registro con i prezzi di
+  `AiSpendMeter`, gli stessi della fattura di OpenAI (dal 27/11, Davide: *«mostra le cifre di costo in dollari ovunque, tara
+  limite mensile di conseguenza»*: fino ad allora in euro a un cambio fisso, 2,50 € e 0,30 €, che sono questi due tetti), su tutte le chiamate dell'atleta, anche quelle che l'app fa da sola per lui (i commenti, il lavoro della
   notte), e ferma ogni corsia che si prenota prima del tetto in token. **Il mese** va dal giorno di partenza allo stesso
   giorno del mese dopo, sui giorni del calendario, nel fuso di Roma per tutti; un giorno che il mese non ha diventa
   l'ultimo del mese, come Stripe (chi parte il 31 gennaio rinnova il 28 febbraio e torna al 31 a marzo). **Le settimane**:
   le prime tre di 7 giorni, la quarta fino al rinnovo (7-10); la prova è un mese di due settimane. Ognuna ha la sua parte
   uguale del tetto (un quarto; metà nella prova), e **il giorno i di una settimana di L giorni si ferma quando la settimana
   ha speso parte × i / L**: quello che lunedì non usa resta a martedì, e l'ultimo giorno ha la settimana intera; quello che
-  la settimana non usa non passa alla dopo. Il Pro, a 2,50 €, ha 0,625 € a settimana e 8,9 centesimi il primo giorno.
-  Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,30 € del Gratuito). **Una chiamata in
+  la settimana non usa non passa alla dopo. Il Pro, a 2,81 $, ha 0,70 $ a settimana e 10 centesimi il primo giorno.
+  Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,34 $ del Gratuito). **Una chiamata in
   volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto; una riga senza modello, o con un modello
   che la tabella non ha, al prezzo del modello della chat. **Il modello della chat ha un prezzo, o l'applicazione non
   parte** (dal 22/11, `AiSpendMeter.requirePrice`): con un modello senza prezzo le sue chiamate valevano zero, e i tetti in
-  euro si spegnevano in silenzio; e il prezzo di un modello vale per il suo nome e per le sue versioni datate
+  dollari si spegnevano in silenzio; e il prezzo di un modello vale per il suo nome e per le sue versioni datate
   («gpt-6-luna-2026-10-05»), non per un altro nome che comincia uguale («gpt-6-luna-pro»). **Il mese del Gratuito** parte
   dal più tardi fra il giorno in cui il piano è stato scritto (`plan_since`), la fine della prova e l'iscrizione: passare a
   Gratuito lo fa ripartire, e gli account di prima dei piani lo cominciano il giorno del deploy di V245. Il registro tiene 90 giorni, e il mese ci sta.
@@ -120,7 +121,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   come nei secchi). **Una domanda è un messaggio in chat, e solo quello** (Luca, 22/11, alla domanda «cosa contiamo come
   domanda?»: *«Solo i messaggi in chat»*; `AiBudgetGuard.CHAT_FEATURE`): un pasto scritto, una nota, una scheda o un piano
   scritti dal coach, e le altre righe senza corsia della colonna «Corsia» sopra, non tolgono niente alle 5 e si fermano solo
-  al tetto in euro del piano e ai loro contatori (il tetto in token del giorno, il minuto). Un messaggio con una foto è una
+  al tetto in dollari del piano e ai loro contatori (il tetto in token del giorno, il minuto). Un messaggio con una foto è una
   delle 3 foto.
 - **Le foto, dal 24/11** (Luca, 23/11; DA-FARE §107, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
   Pro sono del giorno** (di Roma, come la spesa) e le 3 del Gratuito della settimana, e si usano anche tutte di fila: il
@@ -129,7 +130,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   (`plan_since`), come la spesa, quindi le foto usate da Gratuito non tolgono niente al Pro appena assegnato. **Una foto che il
   modello non ha letto non conta**: la sua riga passa dalla corsia `photo:` alla `unread:` (`AiBudgetGuard.photoUnread`,
   chiamata dalla superficie che ha prenotato la foto quando la lettura non dà niente), e la foto torna disponibile; i suoi
-  token restano nella spesa in euro, nel tetto in token e nel fusibile. Si smette di contarla come foto, non come costo. Vale
+  token restano nella spesa in dollari, nel tetto in token e nel fusibile. Si smette di contarla come foto, non come costo. Vale
   anche per una lettura riuscita di cui non si tiene niente (un referto a «+ Integra referto», una parte senza il consenso
   della sua sezione: `MedicalPaperReader.giveBack`). Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
   settimana del coach.
@@ -152,14 +153,14 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   servizio) e dal mese del piano, non dal limite al minuto né da quelli dell'applicazione intera, e dal 14/11 nemmeno dal
   tetto in token: il suo è quattro volte la base di 500.000, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
   illimitato poteva spendere da solo il fusibile di tutti.
-- **Il tetto in token dell'atleta** (dal 23/10, S-251; per piano dal 22/11, tre settimi della settimana del tetto in euro al
-  prezzo medio di 0,106 € per milione) sta sopra ai contatori: i contatori dicono quante volte, lui quanto. **Dal 27/11 conta il consumo vero**: un token preso dalla cache
+- **Il tetto in token dell'atleta** (dal 23/10, S-251; per piano dal 22/11, tre settimi della settimana del tetto al mese al
+  prezzo medio di 0,119 $ per milione) sta sopra ai contatori: i contatori dicono quante volte, lui quanto. **Dal 27/11 conta il consumo vero**: un token preso dalla cache
   del modello pesa un decimo (`AiBudgetGuard.CACHED_WEIGHT = 10`, il prezzo di gpt-6-luna: 0,01 contro 0,10 dollari al
   milione), gli altri pieni; e in un turno della chat con gli strumenti la cache dei giri dopo il primo si stima (l'entrata
   che ogni giro rimanda uguale in testa, `BoundedToolRounds.Spent.cachedForTheTurn`), perché il fornitore la dice solo per il
   primo. Fino ad allora quattro domande lunghe di un Pro - 150-250 mila token l'una, quasi tutti contesto riletto - vuotavano
-  i 937.500 di fila con pochi centesimi spesi (Ivan, tester, 0,04 € in un giorno), e la domanda dopo aspettava più di un'ora.
-  Il tetto giornaliero resta (Luca). La stessa stima della cache abbassa la spesa in euro di quei turni al costo vero: prima
+  i 937.500 di fila con pochi centesimi spesi (Ivan, tester, 4-5 centesimi in un giorno), e la domanda dopo aspettava più di un'ora.
+  Il tetto giornaliero resta (Luca). La stessa stima della cache abbassa la spesa in dollari di quei turni al costo vero: prima
   li contava pieni. Il fusibile dell'applicazione (sotto) conta ancora i token pieni, di proposito: è un freno contro un
   difetto, e più prudente va bene. Somma tutte le righe dell'atleta nella sua finestra, i controlli compresi, e ferma ogni corsia che si
   prenota (domande, foto, commenti, riletture, lavori notturni) con il messaggio del tetto giornaliero; non ferma mai un
@@ -255,11 +256,12 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   rifiutata. **E il credito del fornitore finito** (`insufficient_quota`, o il limite di spesa del conto) non si ritenta
   più e lascia una riga `SECURITY` WARN, «credito del fornitore finito», una volta ogni ventiquattro ore; l'atleta legge
   «non disponibile», come per ogni altro errore del fornitore.
-- **Il fusibile in euro**: con il fusibile in token di produzione, il modello configurato e la tabella dei prezzi di
-  `AiSpendMeter`, il caso peggiore di una giornata è al più **7 €** al giorno: tutti i 10.000.000 di token al prezzo
+- **Il fusibile in dollari**: con il fusibile in token di produzione, il modello configurato e la tabella dei prezzi di
+  `AiSpendMeter`, il caso peggiore di una giornata è al più **8 $** al giorno: tutti i 10.000.000 di token al prezzo
   dell'uscita di gpt-6-luna (0,50 $ al milione), più le 20 chiamate contemporanee alla stima più grande, una foto in chat
-  pesata come un turno intero (40.000 × 7), cioè 15.600.000 token, 7,80 $, circa 6,94 €. Erano 5 € fino al 22/11, quando
-  il turno della chat ha cominciato a pesare intero: Luca, *«lascia così il fusibile»*. `TheFuseHasAPriceInEurosTest` rifà il conto e va rossa sopra questo numero, o con un
+  pesata come un turno intero (40.000 × 7), cioè 15.600.000 token, 7,80 $. Erano 5 € fino al 22/11, quando il turno della
+  chat ha cominciato a pesare intero: Luca, *«lascia così il fusibile»*; poi 7 €, e dal 27/11 lo stesso tetto detto in
+  dollari. `TheFuseHasAPriceInDollarsTest` rifà il conto e va rossa sopra questo numero, o con un
   modello senza prezzo: alzare il fusibile o cambiare modello vuol dire decidere di nuovo questo tetto.
 
 **Una raccolta di foto del «+» dei grafici prenota tutte le sue foto alla prima** (14/11): dieci screenshot prendono dieci

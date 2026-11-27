@@ -21,7 +21,7 @@ import app.myono.service.AiSpendMeter;
  * alternative — read it only where the menu is opened — does not exist: a {@code <details>} in the
  * drawer opens with no request, which is the whole reason the menu works with a blocked script.
  *
- * <p>Since 04/10 the drawer also says what the model calls have cost, in tokens and euros, to the
+ * <p>Since 04/10 the drawer also says what the model calls have cost, in tokens and dollars, to the
  * admins ({@code ADMIN_ACCOUNTS}) ({@link #spend}); and it says it again each time the drawer
  * opens, through {@link AiSpendController}, because a chat reply arrives without a new page.
  *

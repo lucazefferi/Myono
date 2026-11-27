@@ -20,12 +20,12 @@ import app.myono.repository.AiCallMoment;
 import app.myono.repository.AiCallRepository;
 
 /**
- * Dove sta un atleta nel mese del suo piano: quanto ha speso in euro nel mese, nella settimana e oggi, e quante domande e
+ * Dove sta un atleta nel mese del suo piano: quanto ha speso in dollari nel mese, nella settimana e oggi, e quante domande e
  * foto ha usato dove il piano le conta al giorno o a settimana - una domanda è un messaggio in chat
  * ({@link AiBudgetGuard#CHAT_FEATURE}, Luca 22/11: <i>«Solo i messaggi in chat»</i>), una foto una riga {@code photo:} (lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (7) e (8),
  * 2026-11-22 (10)). Decide {@link AiBudgetGuard}: questa classe misura e dice che cosa è finito, e quando torna.
  *
- * <p><b>Le regole.</b> Il tetto al mese del piano ({@link PlanCaps.Caps#monthEuros}) si divide in parti uguali fra le
+ * <p><b>Le regole.</b> Il tetto al mese del piano ({@link PlanCaps.Caps#monthDollars}) si divide in parti uguali fra le
  * settimane del mese ({@link RenewalMonth}: un quarto ciascuna, metà nella prova); <b>il giorno i di una settimana di L
  * giorni si ferma quando la spesa della settimana arriva a quota × i / L</b>, quindi quello che lunedì e martedì non usano
  * resta a mercoledì (il riporto nella settimana, 2026-11-21 (7): «il giorno non usato passa ai giorni dopo della stessa
@@ -33,12 +33,12 @@ import app.myono.repository.AiCallRepository;
  * dopo: la sua spesa non entra nella settimana nuova. Il mese si ferma comunque al suo tetto.
  *
  * <p><b>Da dove viene la spesa, senza una query in più per chiamata.</b> In euro dai token del registro {@code ai_calls}
- * con i prezzi di {@link AiSpendMeter#euros} (un prezzo solo). Due parti:
+ * con i prezzi di {@link AiSpendMeter#dollars} (un prezzo solo). Due parti:
  * <ul>
  *   <li><b>oggi</b>, dalle chiamate delle ultime ventiquattro ore che il guardiano ha già letto per i secchi
  *       ({@link AiCallRepository#momentsFor}): nessuna lettura in più. Una chiamata ancora senza token, finché può essere in
  *       volo ({@link AiBudgetGuard#IN_FLIGHT}), vale la stima della sua corsia al prezzo dell'uscita, il più alto: la
- *       prenotazione del 14/11 detta in euro;</li>
+ *       prenotazione del 14/11 detta in dollari;</li>
  *   <li><b>prima di oggi</b>, da una query sola per atleta ({@link AiCallRepository#spentInTheMonthBefore}), che una volta
  *       letta non cambia più fino a mezzanotte: si tiene in memoria con la chiave dell'atleta, dell'inizio del mese, della
  *       settimana e di oggi (al più {@link #REMEMBERED} atleti, per {@link #REMEMBERED_FOR}). Con mille atleti è una query
@@ -49,7 +49,7 @@ import app.myono.repository.AiCallRepository;
  *
  * <p><b>Tutto nel fuso {@link RenewalMonth#ZONE}</b>, e da quando parte il piano ({@link AthletePlans.InForce#monthFrom}):
  * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non conta nel mese del Pro, e quello
- * che si spende in prova non conta nei 0,30 € del Gratuito. <b>E così le foto ripartono piene al cambio di piano</b> (DA-FARE
+ * che si spende in prova non conta nei 0,34 $ del Gratuito. <b>E così le foto ripartono piene al cambio di piano</b> (DA-FARE
  * §107, punto 4): il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano, e le foto
  * usate da Gratuito non tolgono niente alle 15 del Pro.
  * <p><b>Le foto si contano qui, non in un secchio</b> (dal 24/11, punto 6): le 15 del giorno del Pro e le 3 della settimana del
@@ -58,7 +58,7 @@ import app.myono.repository.AiCallRepository;
  *
  * <p><b>Il modello della chat ha un prezzo, o l'applicazione non parte</b> ({@link AiSpendMeter#requirePrice}, revisione
  * del 22/11): qui una chiamata di un modello senza prezzo si conta al prezzo del modello della chat, e se nemmeno quello
- * ce l'ha vale zero, e i tetti in euro di tutti si spengono senza dirlo. {@code final} perché il costruttore rifiuta una
+ * ce l'ha vale zero, e i tetti in dollari di tutti si spengono senza dirlo. {@code final} perché il costruttore rifiuta una
  * configurazione sbagliata (SpotBugs, {@code CT_CONSTRUCTOR_THROW}, come {@link AthletePlans}).
  */
 @Service
@@ -185,14 +185,14 @@ public final class MonthlySpend {
         Before earlier = before(userId, month.countsFrom(plan), later(RenewalMonth.startOf(week.start()), from),
                 dayStart, now);
 
-        BigDecimal todayEuros = BigDecimal.ZERO;
+        BigDecimal todayDollars = BigDecimal.ZERO;
         long todayQuestions = 0;
         long todayPhotos = 0;
         for (AiCallMoment call : moments) {
             if (call.at() == null || call.at().isBefore(todayFrom)) {
                 continue;
             }
-            todayEuros = todayEuros.add(eurosOf(call, now));
+            todayDollars = todayDollars.add(dollarsOf(call, now));
             todayQuestions += AiBudgetGuard.CHAT_FEATURE.equals(call.feature()) ? 1 : 0;
             todayPhotos += call.isOf(AiBudgetGuard.PHOTO_PREFIX) ? 1 : 0;
         }
@@ -201,10 +201,10 @@ public final class MonthlySpend {
 
         Stop spend = null;
         boolean nearly = false;
-        BigDecimal cap = caps.monthEuros();
+        BigDecimal cap = caps.monthDollars();
         if (cap != null && cap.signum() > 0) {
-            BigDecimal monthSpent = earlier.monthEuros().add(todayEuros);
-            BigDecimal weekSpent = earlier.weekEuros().add(todayEuros);
+            BigDecimal monthSpent = earlier.monthDollars().add(todayDollars);
+            BigDecimal weekSpent = earlier.weekDollars().add(todayDollars);
             BigDecimal weekShare = cap.divide(BigDecimal.valueOf(month.weeks().size()), 10, RoundingMode.HALF_UP);
             BigDecimal todayShare = weekShare.multiply(BigDecimal.valueOf(week.dayNumber(today)))
                     .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
@@ -226,27 +226,27 @@ public final class MonthlySpend {
     }
 
     /**
-     * Quanto costa in euro una chiamata di oggi: i suoi token al prezzo del suo modello; una senza token, finché può essere
+     * Quanto costa in dollari una chiamata di oggi: i suoi token al prezzo del suo modello; una senza token, finché può essere
      * in volo o se ha risposto senza dire quanto è costata, la stima della sua corsia al prezzo dell'uscita
      * ({@link AiBudgetGuard#weighsItsEstimate}); altrimenti niente (una chiamata fallita). Un modello che la tabella
      * non ha si conta al prezzo del modello della chat, come una riga senza modello: il tetto non lascia passare gratis
      * quello che non sa prezzare.
      */
-    BigDecimal eurosOf(AiCallMoment call, Instant now) {
+    BigDecimal dollarsOf(AiCallMoment call, Instant now) {
         if (call.tokens() == null) {
             long estimate = AiBudgetGuard.weighsItsEstimate(call, now) ? AiBudgetGuard.estimateOf(call.feature()) : 0;
             return estimate == 0 ? BigDecimal.ZERO : priced(chatModel, 0, 0, estimate);
         }
         long cached = call.cachedTokens() == null ? 0 : call.cachedTokens();
         long output = call.outputTokens() == null ? 0 : call.outputTokens();
-        BigDecimal euros = call.model() == null ? null
-                : AiSpendMeter.euros(call.model(), call.inputTokens(), cached, output);
-        return euros != null ? euros : priced(chatModel, call.inputTokens(), cached, output);
+        BigDecimal dollars = call.model() == null ? null
+                : AiSpendMeter.dollars(call.model(), call.inputTokens(), cached, output);
+        return dollars != null ? dollars : priced(chatModel, call.inputTokens(), cached, output);
     }
 
     private static BigDecimal priced(String model, long input, long cached, long output) {
-        BigDecimal euros = AiSpendMeter.euros(model, input, cached, output);
-        return euros == null ? BigDecimal.ZERO : euros;
+        BigDecimal dollars = AiSpendMeter.dollars(model, input, cached, output);
+        return dollars == null ? BigDecimal.ZERO : dollars;
     }
 
     /** La spesa e i contatori prima di oggi, dalla memoria o da una lettura sola. */
@@ -305,7 +305,7 @@ public final class MonthlySpend {
     }
 
     /** La spesa e i contatori prima di oggi. */
-    private record Before(BigDecimal monthEuros, BigDecimal weekEuros, long weekQuestions, long weekPhotos) {
+    private record Before(BigDecimal monthDollars, BigDecimal weekDollars, long weekQuestions, long weekPhotos) {
 
         static final Before NOTHING = new Before(BigDecimal.ZERO, BigDecimal.ZERO, 0, 0);
     }
