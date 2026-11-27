@@ -88,6 +88,7 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("week_targets", List.of("bersagli delle settimane passate", "targets of past weeks"));
         GOES.put("athlete_injuries", List.of("infortuni", "injuries"));
         GOES.put("pain_reports", List.of("dolori segnalati", "reported pains"));
+        GOES.put("pains_passed", List.of("dolori passati", "pains that have passed"));
         GOES.put("athlete_records", List.of("record scritti a mano", "hand-written records"));
         GOES.put("athlete_hidden_records", List.of("record nascosti", "hidden records"));
         GOES.put("athlete_results", List.of("risultati", "results"));

@@ -806,6 +806,14 @@ informativo senza vendor lock-in.
 > **[v4.536] (2026-11-12)** **La proposta per un dolore si legge come un messaggio**: una frase per cosa cambia, un
 > paragrafo per il resto, il giorno della settimana e non la data, il dolore detto una volta; e il test di forza si legge
 > sempre dalla sua scheda, la seduta «Altro» con il nome scritto dall'atleta (`docs/DECISIONI.md`, 2026-11-12 (4)).
+> **[v4.626] (2026-11-27)** **I messaggi della giornata seguono le regole della carta della Home**: per ogni seduta di oggi e
+> di domani decidono le regole di Java (la carta del mattino e il dolore con il numero), e il messaggio spiega; propone di
+> annullare solo quello che le regole annullano, e un testo che annulla o alleggerisce quello che le regole tengono non si
+> scrive. Una seduta tenuta con «No» o con «Lascia com'è» resta tenuta finché i dati delle regole non salgono. La carta del
+> mattino è nel prompt della chat e dei messaggi, il check-up dice quando è stato fatto, e i dolori detti passati si
+> ricordano per trenta giorni (`pains_passed`, V256): ogni coach sa che quello che è stato scritto prima è storia. Una nota
+> salvata senza unione perché il budget ha detto no si riordina di notte (V257). Sostituisce, nella [v4.625] qui sotto,
+> che il modello decidesse quando annullare (`docs/DECISIONI.md`, 2026-11-27 (2)).
 > **[v4.625] (2026-11-27)** **Il buongiorno e la buonasera che consigliano di annullare una seduta la propongono**: sotto il
 > messaggio la proposta della chat con la sua carta, «Confermi?», Sì e No, per le sedute di oggi e di domani ancora da fare; e il
 > messaggio dopo sa cosa è stato proposto, cosa ha risposto l'atleta e cosa diceva il messaggio di prima, e quando cambia

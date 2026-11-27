@@ -837,6 +837,31 @@ istruzione dell'ora (un errore è sempre `App opening not counted…` o `Last si
 alla **1.39**. Un rollback lascia la colonna, che l'immagine vecchia non legge né scrive: la riga terrebbe il dispositivo
 di prima con un'ora più nuova, finché il rilascio non torna.
 
+**`V256`, una tabella nuova** (27/11/2026, DECISIONI 2026-11-27 (2)): `pains_passed`, un dolore detto passato con zona, lato
+e ora, una riga per zona e lato. La scrivono «passato» (lo 0 del quadro dei dolori, il sì al coach, la X di «Dolori e
+infortuni») e un infortunio guarito; la cancella un dolore detto di nuovo sulla stessa zona; la notte toglie le righe più
+vecchie di trenta giorni (`NightlyJobs.purgePassedPains`, alle 03:47, `app.passed-pains.purge-cron`), «Ricomincia da capo»
+la svuota, l'account la porta via, l'export la porta. Nasce vuota: i dolori passati prima del rilascio non ci sono. Da
+guardare dopo qualche giorno:
+
+    SELECT count(*), count(DISTINCT user_id), max(passed_at) FROM pains_passed;
+
+Un rollback lascia la tabella, che l'immagine vecchia non legge: «passato» torna a cancellare la riga e basta.
+
+**`V257` rimette il riordino delle note per chi ha almeno due note aperte** (27/11/2026, DECISIONI 2026-11-27 (2)): azzera
+`users.notes_tidied_at`, e il riordino della notte (`NotesSaidTwice`, alle 03:40, al più 40 atleti a notte) li riprende
+una volta, come la prima notte del 08/11. **Cosa costa**: una chiamata al modello (`service:note-merge`, e
+`service:note-split` per una nota con più zone) per ogni nota aperta che ha note più vecchie vicine, circa 2.000 token
+ciascuna; per un atleta con una ventina di note di solito da 3 a 10 chiamate, mai più di
+`AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` in un giorno (oltre, la notte dopo riprende da dove è rimasta). Con 40 atleti a
+notte il giro finisce in tante notti quanti sono gli atleti con note diviso 40; poi un atleta torna nel giro solo quando una
+sua nota è stata salvata senza unione perché il budget ha detto no (`AiMemoryRepository.markToTidy`, la riga `A note of
+user … was stored without being merged` nel registro). Da guardare:
+
+    SELECT count(*) FROM users WHERE notes_tidied_at IS NULL;
+
+che deve scendere notte dopo notte; se resta ferma, nel registro ci sono `Notes of user … not merged: …` con il motivo.
+
 **Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di
 prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel registro) ha fatto il suo giro al primo
 avvio dopo il catalogo, e dal 05/10 è tolto - Luca: un nome libero è un esercizio a sé. Un nome si collega quando si

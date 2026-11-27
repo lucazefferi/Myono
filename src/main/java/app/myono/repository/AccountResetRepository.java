@@ -163,6 +163,8 @@ public class AccountResetRepository {
         // I dolori detti alla chat (V143): come gli infortuni, cose successe, e una riga aperta lascerebbe il coach a
         // ridurre le sedute per un dolore di un atleta che ha appena ricominciato da capo.
         "pain_reports",
+        // E i dolori detti passati (V256, 27/11): l'ora in cui un dolore se n'è andato, che senza i dolori non dice niente.
+        "pains_passed",
         "athlete_records",
         // La decisione "questo record non contarlo" riguarda numeri calcolati da attivita' e serie:
         // se quelle se ne vanno, la decisione non ha piu' niente da nascondere. Tenerla vorrebbe

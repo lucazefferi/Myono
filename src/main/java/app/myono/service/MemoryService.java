@@ -270,6 +270,18 @@ public class MemoryService {
     @FunctionalInterface
     public interface NoteMerging {
 
+        /**
+         * Il budget ha detto no all'unione o alla divisione (27/11): la nota si salva com'è, e l'atleta torna fra quelli che
+         * il riordino della notte riprende ({@code AiMemoryRepository.markToTidy}). Non un «niente da unire»: quello vuol
+         * dire che il modello ha guardato.
+         */
+        class NotNow extends RuntimeException {
+            public NotNow(String why) {
+                super(why, null, false, false);
+            }
+        }
+
+
         /** Nessuna unione: chi scrive una nota senza un modello a portata di mano. */
         NoteMerging NONE = (note, older) -> Optional.empty();
 
@@ -447,7 +459,15 @@ public class MemoryService {
             NoteMerging merging) {
         // Una nota nuova che mescola più argomenti si divide prima (09/11): ogni pezzo si salva da sé, con le sue vicine.
         if (merging != NoteMerging.NONE && mixed(cleaned)) {
-            Optional<List<String>> pieces = merging.split(cleaned);
+            Optional<List<String>> pieces;
+            try {
+                pieces = merging.split(cleaned);
+            } catch (NoteMerging.NotNow notNow) {
+                memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
+                toTidy(userId, notNow);
+                pruneIfNeeded(userId);
+                return;
+            }
             if (pieces.isPresent()) {
                 NoteMerging noFurtherSplit = merging::merge;
                 for (String piece : pieces.get()) {
@@ -466,8 +486,14 @@ public class MemoryService {
     /** Una nota sola: com'è, o con le vecchie sullo stesso argomento al suo posto. */
     private void storeOne(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
             NoteMerging merging) {
-        Optional<Merged> merge = merging == NoteMerging.NONE ? Optional.empty()
-                : mergeWithNeighbours(userId, cleaned, embedding, merging);
+        Optional<Merged> merge;
+        try {
+            merge = merging == NoteMerging.NONE ? Optional.empty()
+                    : mergeWithNeighbours(userId, cleaned, embedding, merging);
+        } catch (NoteMerging.NotNow notNow) {
+            merge = Optional.empty();
+            toTidy(userId, notNow);
+        }
         if (merge.isPresent()) {
             MemorySource kept = merge.get().replacesAnAskedNote() ? MemorySource.CHAT_NOTE : source;
             List<Piece> pieces = merge.get().merge().pieces();
@@ -553,6 +579,12 @@ public class MemoryService {
                 && merge.pieces().stream().allMatch(piece -> piece.note() != null
                         && !written(piece.note()).isBlank() && written(piece.note()).length() <= MAX_CONTENT_LENGTH
                         && offered.containsAll(piece.fromOlder()));
+    }
+
+    /** La nota è salvata senza che il modello l'abbia guardata: il riordino della notte la riprende (27/11). */
+    private void toTidy(UUID userId, NoteMerging.NotNow why) {
+        memories.markToTidy(userId);
+        log.info("A note of user {} was stored without being merged ({}): the night tidies it", userId, why.getMessage());
     }
 
     /** Quante note di un atleta il riordino guarda in una notte: tutte quelle di un atleta normale. */

@@ -125,7 +125,15 @@ public class AiMemoryRepository {
                 userId, maxDistance);
     }
 
-    /** L'atleta le cui note sono state riordinate: la volta sola (V219). */
+    /**
+     * L'atleta torna fra quelli da riordinare (27/11): una sua nota è stata salvata senza unione né divisione, perché il budget
+     * ha detto no, e la notte la riprende finché non riesce.
+     */
+    public void markToTidy(UUID userId) {
+        jdbc.update("UPDATE users SET notes_tidied_at = NULL WHERE id = ?", userId);
+    }
+
+    /** Il riordino della notte ha guardato le note di questo atleta (V219). */
     public void markTidied(UUID userId) {
         jdbc.update("UPDATE users SET notes_tidied_at = now() WHERE id = ? AND notes_tidied_at IS NULL", userId);
     }

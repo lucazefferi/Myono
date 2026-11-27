@@ -867,8 +867,53 @@ public class CoachOperations {
                 .orElseThrow(() -> new IllegalStateException(
                         "Coach cancellation executed outside its athlete conversation"));
         boolean existed = conversation.getPendingActionType() != null;
+        List<UUID> kept = cancelsIn(conversation);
         conversation.clearPendingAction();
+        // «No» a una proposta di annullare: la seduta è tenuta, e un messaggio dopo non la ripropone se non cambia niente (27/11).
+        if (!kept.isEmpty() && publisher != null) {
+            publisher.publishEvent(new CancelRefused(userId, kept));
+        }
         return Map.of("status", existed ? "cancelled" : "nothing_to_cancel");
+    }
+
+    /**
+     * Un «No» alla proposta di annullare queste sedute (27/11): le tiene {@link SessionVerdicts#onCancelRefused}, con il numero
+     * che le regole davano allora. Solo le parti {@code CANCEL} della proposta, sola o in un pacchetto.
+     */
+    public record CancelRefused(UUID userId, List<UUID> sessionIds) {
+
+        public CancelRefused {
+            sessionIds = sessionIds == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(sessionIds));
+        }
+    }
+
+    /** Le sedute che la proposta aperta vuole annullare, o nessuna. Una proposta illeggibile non ne ha. */
+    private List<UUID> cancelsIn(ChatConversation conversation) {
+        List<UUID> ids = new ArrayList<>();
+        if (conversation.getPendingActionType() == null) {
+            return ids;
+        }
+        try {
+            for (CoachPendingActions.Part part : CoachPendingActions.partsOf(CoachPendingActions.Pending.of(conversation))) {
+                if (WEEK_SESSION_EDIT.equals(part.type())) {
+                    WeekSessionEditPayload edit = json.readValue(part.payload(), WeekSessionEditPayload.class);
+                    if ("CANCEL".equals(edit.op()) && edit.sessionId() != null) {
+                        ids.add(edit.sessionId());
+                    }
+                }
+            }
+        } catch (JacksonException | IllegalArgumentException unreadable) {
+            return List.of();
+        }
+        return ids;
+    }
+
+    /** Chi riceve «No» a un annullamento (27/11); null nelle prove che costruiscono la classe a mano. */
+    private org.springframework.context.ApplicationEventPublisher publisher;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setEventPublisher(org.springframework.context.ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
     }
 
     private Map<String, Object> applyGoals(UUID userId, String document)
@@ -1616,7 +1661,7 @@ public class CoachOperations {
         String where = painLabel(area, side, locale);
         LocalDate today = clock.today(userId);
         if (rating == 0) {
-            pains.forget(userId, area, side);
+            pains.passed(userId, area, side);
             memory.closeNotesAboutAPainGone(userId, area, side);
             return rated(message(locale, "pain.passed", where) + back(userId, area, side, 0, today, locale));
         }
@@ -1671,7 +1716,7 @@ public class CoachOperations {
         }
         LocalDate today = clock.today(userId);
         if (rating == 0) {
-            pains.forget(userId, area, side);
+            pains.passed(userId, area, side);
             memory.closeNotesAboutAPainGone(userId, area, side);
         } else {
             pains.save(userId, area, side, rating, today);
@@ -1766,7 +1811,7 @@ public class CoachOperations {
         if (pains.intensityOf(userId, area, side).isEmpty()) {
             return java.util.Optional.empty();
         }
-        pains.forget(userId, area, side);
+        pains.passed(userId, area, side);
         memory.closeNotesAboutAPainGone(userId, area, side);
         return sessionsBack(userId, area, side, 0, clock.today(userId), localeFor(userId), "pain.forgotten.head");
     }
@@ -1786,6 +1831,8 @@ public class CoachOperations {
     public void onInjuryHealed(app.myono.event.InjuryHealed healed) {
         // E le note su quel dolore, come per un dolore passato (07/11).
         memory.closeNotesAboutAPainGone(healed.userId(), healed.area(), healed.side());
+        // E l'ora in cui è passato, che ogni coach legge (27/11): una nota o un check-up di prima sono storia.
+        pains.rememberPassed(healed.userId(), healed.area(), healed.side());
         rearrangements.restoreAfterPain(healed.userId(), new ForPain(healed.area(), healed.side()), 0,
                 clock.today(healed.userId()), pains.openFor(healed.userId()));
     }

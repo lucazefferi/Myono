@@ -220,6 +220,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
 - 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
 - 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
+- 2026-11-27 (2) — Secondo giro, deciso dall'atleta: decide Java anche nei messaggi della giornata, i dolori passati si ricordano, le note doppie si riordinano
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -54241,3 +54242,62 @@ annulla:
 riga o con un numero fuori lista niente; il messaggio dopo con «già deciso» e il messaggio di prima; il check-up e il sonno senza),
 vista rossa senza la proposta e senza il blocco; `CoachOperationsTest.theDayMessageProposesTheCancels` (le due sedute in un
 pacchetto, la seduta fatta fuori, il sì le toglie), vista rossa senza il controllo della seduta da fare.
+
+## 2026-11-27 (2) — Secondo giro, deciso dall'atleta: decide Java anche nei messaggi della giornata, i dolori passati si ricordano, le note doppie si riordinano
+
+Le decisioni dell'atleta, 27/11, sul rapporto della sezione di prima.
+
+**1. I messaggi della giornata seguono le regole della carta della Home.** Il commit di prima lasciava al modello *quando*
+annullare; deciso adesso: decide Java, con le regole che ci sono già, e il messaggio spiega. `SessionVerdicts` dice di ogni
+seduta di oggi e di domani tenere, alleggerire o annullare: la carta del mattino (`MorningCheck.facts`, cioè `WeekAdaptation`,
+solo oggi: «il giorno prima» di domani non è ancora successo) e il dolore con il numero (`WeekRearrangementService.forPain`, cioè
+`PainAdaptation`, oggi e domani: una riga con `drop` è annullare, con `reduce` alleggerire, una palestra nei giorni del dolore
+alleggerire). Vince la più forte. Il messaggio riceve il blocco, numera solo le sedute che si possono annullare, e
+`proposeTheCancels` prende solo quei numeri. **Il server ferma un testo che annulla o alleggerisce contro le regole**
+(`DayBookends.againstTheRules`): l'imperativo, l'infinito e la prima plurale di annullare, cancellare, rinunciare, «salta la
+seduta» e l'inglese; abbassare, alleggerire, ridurre, accorciare, dimezzare, «più leggera». Il participio no: «la soglia resta
+annullata» racconta. Il controllo è sul messaggio intero, non sulla seduta: largo di proposito, e il prezzo è un messaggio
+richiesto al giro dopo. Nessuna regola di allenamento nuova.
+
+**2. «Non riproporre una seduta tenuta se non è cambiato niente»: confermata dall'atleta.** E il «No» lascia una traccia:
+`CoachOperations.cancelPendingChange` pubblica `CancelRefused` con le sedute `CANCEL` della proposta (sola o in un pacchetto), e
+`SessionVerdicts.onCancelRefused` segna in `coach_nudges` la seduta tenuta e il numero che le regole davano allora. «Cambiato» è
+quel numero che sale (un dolore nuovo o più alto; la stanchezza, che le regole leggono con il sonno e la condizione); per
+«Lascia com'è» sulla carta, un'impronta nuova della carta. Una seduta tenuta e non cambiata si dice «kept by the athlete» e non
+si numera.
+
+**3. La memoria dei dolori passati** (V256, `pains_passed`). «Passato» (`PainReportRepository.passed`: lo 0 del quadro e della
+domanda in chat, la X di «Dolori e infortuni») e un infortunio guarito (`rememberPassed`) scrivono zona, lato e ora; un dolore
+detto di nuovo sulla stessa zona li toglie (`save`). Li leggono tutti i coach che leggono i dolori (`OpenInjuries`: chat, i
+quattro messaggi della giornata, la Home, la palestra, chi scrive un piano), per due settimane, con quando detto da Java
+(`WhenSaid`: «yesterday at 16:31») e la regola che quello scritto prima è storia. **Il check-up dice la sua età** («yesterday at
+21:40 - not today's»), non l'istante UTC. **Il riassunto della notte** perde le frasi che dicono attuale un dolore passato dopo i
+messaggi riassunti (`ChatCompactionService.withoutPassedPains`: la zona, una parola del dolore, e non «è passato»). La notte
+toglie le righe dopo trenta giorni; reset, account ed export come `pain_reports`. *Non fatto*: una nota scritta prima e
+ancora aperta non si chiude per questo (lo fa già la chiusura del 07/11 quando il dolore passa); il controllo sulle risposte
+non guarda le parole sul dolore passato, perché un «visto che il polpaccio è passato» è giusto: c'è la regola nel prompt.
+L'informativa dice già «dolori segnalati» fra i dati cancellati con l'account: i dolori passati sono quella categoria, e non
+cambia (da rivedere con Luca se vuole la riga).
+
+**4. Le note doppie si riordinano anche se costa una chiamata.** Un no del budget all'unione o alla divisione di una nota
+nuova (`NoteMerger`, corsie del giorno e della notte) non è più «niente da unire»: `MemoryService.NoteMerging.NotNow`, la nota
+si salva com'è e l'atleta torna fra quelli del riordino della notte (`AiMemoryRepository.markToTidy`), che la riprende finché il
+budget lo lascia fare (la corsia `service:`, al più 12 al giorno per atleta). V257 rimette nel riordino, una volta, chi ha
+almeno due note aperte: la stima di cosa costa è in `OPERAZIONI.md`.
+
+**5. La carta del controllo del mattino nei prompt della chat**: «assolutamente sì». `CoachPrompt.morningCheck`, dentro
+`ChatService.athleteDataFor`, quindi nella chat e nei quattro messaggi della giornata: cosa propone oggi (ricalcolato da Java,
+le stesse righe della carta) e la scelta dell'atleta (`morning_checks`: in attesa, applicata, lasciata com'è, o non ancora
+vista), con la regola di non contraddirla.
+
+**Le interfacce del giro di prima** («Riunite in altre note» e la carta per annullare sotto il messaggio) restano in attesa
+dell'ok di Luca. Questo giro non ne aggiunge: cambia cosa dicono i messaggi e quando la carta compare.
+
+**Prove**: `SessionVerdictsTest` (la carta della Home annulla, il dolore con il numero annulla domani, il «No» tiene finché il
+numero non sale, «Lascia com'è» tiene, la carta per la chat), `ADayMessageProposesTheCancelTest` (riscritta: le regole
+annullano e la carta segue; le regole tengono e «annulla la Forza» non si scrive; solo i numeri delle regole; una seduta
+tenuta non si numera; il blocco e il messaggio di prima), `APassedPainIsHistoryTest` (il blocco dei dolori passati, l'età del
+check-up, il riassunto della notte), `ANoteClosesWhenThePainHasGoneTest.aNoteStoredWithoutTheModelIsTidiedAtNight`,
+`CoachOperationsTest.aNoKeepsTheSessions`, `NoteMergerTest` e `CoachOperationsTest` aggiornate a `NotNow` e a `passed`. Viste
+rosse togliendo ciascuna correzione. Le IT della tabella nuova (`EveryStoredEnumFitsItsCheckIT`, `AnAthletesDataLeavesWholeIT`)
+qui non partono: girano in CI.

@@ -61,6 +61,8 @@ SELECT jsonb_build_object('table', 'athlete_records', 'row', to_jsonb(t))::text 
 UNION ALL
 SELECT jsonb_build_object('table', 'pain_reports', 'row', to_jsonb(t))::text FROM pain_reports t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'pains_passed', 'row', to_jsonb(t))::text FROM pains_passed t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'athlete_results', 'row', to_jsonb(t))::text FROM athlete_results t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'chat_conversations', 'row', to_jsonb(t))::text FROM chat_conversations t JOIN me ON t.user_id = me.id

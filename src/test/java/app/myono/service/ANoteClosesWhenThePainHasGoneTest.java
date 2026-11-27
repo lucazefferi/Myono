@@ -171,4 +171,35 @@ class ANoteClosesWhenThePainHasGoneTest {
         assertThat(NotesAPainCloses.namesItAmongOthers("Ha operato il menisco; dolore al polpaccio.", BodyArea.KNEE,
                 BodyArea.Side.NONE)).as("la storia di una zona resta").isFalse();
     }
+
+    /**
+     * 27/11, le due note aperte sugli stessi ischiocrurali: la seconda era stata salvata senza unione né divisione perché la
+     * corsia del budget aveva detto no, e il riordino della notte gira una volta sola. Ora quella nota si salva com'è e
+     * l'atleta torna fra quelli da riordinare.
+     */
+    @Test
+    @DisplayName("un no del budget all'unione o alla divisione: la nota si salva com'è, e la notte la riprende")
+    void aNoteStoredWithoutTheModelIsTidiedAtNight() {
+        when(memories.findSimilar(eq(athlete), any(), org.mockito.ArgumentMatchers.anyDouble(), anyInt()))
+                .thenReturn(List.of(note("Dolore agli ischiocrurali sinistri.", MemorySource.SELF_REPORT)));
+        MemoryService.NoteMerging refused = new MemoryService.NoteMerging() {
+            @Override
+            public java.util.Optional<MemoryService.Merge> merge(String note, List<MemoryEntry> older) {
+                throw new MemoryService.NoteMerging.NotNow("DAILY_CAP_REACHED");
+            }
+
+            @Override
+            public java.util.Optional<List<String>> split(String note) {
+                throw new MemoryService.NoteMerging.NotNow("DAILY_CAP_REACHED");
+            }
+        };
+
+        assertThat(memory.remember(athlete, "Fastidio agli ischiocrurali sinistri e tensione al polpaccio destro.",
+                MemorySource.SELF_REPORT, refused)).isTrue();
+        assertThat(memory.remember(athlete, "Fastidio agli ischiocrurali sinistri dopo la moto.",
+                MemorySource.SELF_REPORT, refused)).isTrue();
+
+        verify(memories, org.mockito.Mockito.times(2)).save(any(), eq(athlete), any(), any(), eq(MemorySource.SELF_REPORT));
+        verify(memories, org.mockito.Mockito.times(2)).markToTidy(athlete);
+    }
 }

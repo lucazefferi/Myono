@@ -853,6 +853,33 @@ public class CoachPrompt {
     }
 
     /**
+     * La carta del controllo del mattino di oggi, per ogni coach che consiglia (27/11, «assolutamente sì»): cosa propone e cosa
+     * ha fatto l'atleta, perché nessuno la contraddica. La chat diceva «fai le ripetute» sopra una carta che le toglieva, o
+     * «annulla» su una giornata che l'atleta aveva tenuto con «Lascia com'è». Le righe le scrive Java dagli enum
+     * ({@link SessionVerdicts#morningCard}); vuoto senza carta.
+     */
+    public String morningCheck(SessionVerdicts.MorningCard card) {
+        if (card == null) {
+            return "";
+        }
+        StringBuilder block = new StringBuilder(
+                "\nTHE APP'S MORNING CHECK TODAY (the card on their Home, decided by the app's training rules):\n");
+        if (card.changes().isEmpty()) {
+            block.append("- No change left to propose today.\n");
+        }
+        card.changes().forEach(change -> block.append("- It proposes: ").append(change).append('\n'));
+        block.append("- The athlete: ").append(card.state() == null ? "has not seen it yet"
+                : switch (card.state()) {
+                    case PROPOSED -> "has not answered yet";
+                    case APPROVED -> "approved it: the changes are applied";
+                    case KEPT -> "chose to keep the day as planned";
+                }).append('\n');
+        block.append("- Never contradict it: do not advise the opposite of what it proposes, and do not undo what the")
+                .append(" athlete chose. If they ask about it, explain it with the facts.\n");
+        return block.toString();
+    }
+
+    /**
      * Compact subjective context from the athlete's current waking day.
      *
      * <p>Direction is named on every scale because a bare 5 means the opposite for motivation and
@@ -861,6 +888,14 @@ public class CoachPrompt {
      * 29/10), and that is the only composite: the model is told not to make one of its own.
      */
     public String dailyCheckIn(DailyCheckInView checkIn) {
+        return dailyCheckIn(checkIn, null);
+    }
+
+    /**
+     * Lo stesso, con quando è stato fatto detto da Java (27/11, {@link WhenSaid}): «yesterday at 21:40», non l'istante UTC. Il
+     * check-up vale 48 ore, e quello di ieri si leggeva come di oggi accanto a «CHECK-UP TODAY: no».
+     */
+    public String dailyCheckIn(DailyCheckInView checkIn, app.myono.dto.AthleteNow now) {
         if (checkIn == null) {
             return "\nDAILY CHECK-UP (subjective self-report)\n"
                     + "- No recent check-up was supplied; use standard objective readiness.\n";
@@ -868,7 +903,10 @@ public class CoachPrompt {
 
         StringBuilder block = new StringBuilder(
                 "\nRECENT DAILY CHECK-UP (subjective self-report; context, not diagnosis or load score)\n");
-        block.append("- Updated: ").append(checkIn.updatedAt()).append("\n");
+        block.append("- Updated: ").append(now == null ? String.valueOf(checkIn.updatedAt())
+                : WhenSaid.of(checkIn.updatedAt(), now.today(), now.zone())
+                        + (now.today().equals(checkIn.updatedAt().atZone(now.zone()).toLocalDate()) ? ""
+                                : " - not today's: how they feel now may have changed")).append("\n");
         block.append("- Sleep quality: ").append(checkIn.sleepQuality())
                 .append("/5 (higher is better)\n");
         block.append("- General fatigue: ").append(checkIn.fatigueLevel())

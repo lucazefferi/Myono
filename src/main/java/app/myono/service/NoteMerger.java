@@ -46,9 +46,9 @@ public class NoteMerger {
     public enum Lane { DAY, NIGHT, TIDY }
 
     /** Il budget ha detto no al riordino delle note già superate: si riprova la notte dopo. */
-    public static final class Refused extends RuntimeException {
+    public static final class Refused extends MemoryService.NoteMerging.NotNow {
         Refused(String why) {
-            super(why, null, false, false);
+            super(why);
         }
     }
 
@@ -109,7 +109,7 @@ public class NoteMerger {
             // Il controllo di ogni testo che l'atleta legge: la nota unita si legge nella pagina delle note.
             return read(reply, older).filter(merged -> merged.pieces().stream()
                     .allMatch(piece -> topicPolicy.passes(piece.note(), "note merge")));
-        } catch (Refused e) {
+        } catch (MemoryService.NoteMerging.NotNow e) {
             throw e;
         } catch (RuntimeException e) {
             log.warn("Could not merge the notes of user {}: {}", userId, e.toString());
@@ -138,12 +138,16 @@ public class NoteMerger {
         return ModelReply.textOrNull(response);
     }
 
-    /** Un no del budget: «niente da unire» dove la nota nuova si salva comunque, {@link Refused} per le note già superate. */
+    /**
+     * Un no del budget: {@link Refused} per le note già superate, e dal 27/11 {@link MemoryService.NoteMerging.NotNow} anche per
+     * la nota nuova, che si salva com'è e rimette l'atleta fra quelli da riordinare. Fino ad allora qui era «niente da unire», e
+     * una nota con due zone salvata così restava doppia per sempre: il riordino della notte gira una volta per atleta.
+     */
     private static Optional<MemoryService.Merge> refused(Lane lane, String why) {
         if (lane == Lane.TIDY) {
             throw new Refused(why);
         }
-        return Optional.empty();
+        throw new MemoryService.NoteMerging.NotNow(why);
     }
 
     /** Le note come le legge il modello: la nuova, poi le vecchie numerate dalla più recente. */
@@ -257,7 +261,7 @@ public class NoteMerger {
             String reply = asked(client, userId, SPLIT_PROMPT, "NOTE:\n" + note.strip(), reservation);
             return readSplit(reply).filter(pieces -> pieces.stream()
                     .allMatch(piece -> topicPolicy.passes(piece, "note split")));
-        } catch (Refused e) {
+        } catch (MemoryService.NoteMerging.NotNow e) {
             throw e;
         } catch (RuntimeException e) {
             log.warn("Could not split a note of user {}: {}", userId, e.toString());
