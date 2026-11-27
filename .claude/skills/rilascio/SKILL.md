@@ -56,7 +56,12 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
      metterebbe in cima «Merge pull request #N», e la riga `Versione:` del passo 3 non la leggerebbe nessuno.
    - **Una PR di Dependabot** segue le stesse quattro condizioni di ogni altra.
    - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
-5. **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
+5. **La CI non ferma l'unione, dal 27/11** (Davide: *«D'ora in poi ignora sempre la CI»*, dopo il 26/11 di Luca, *«Unisci
+   senza ci»*, e la #223, *«Ignora la ci»*). Si unisce con la suite intera verde in locale (passo 1: le IT e SpotBugs
+   compresi), la revisione indipendente e l'ok; nella risposta si dice com'era la CI - verde, rossa (e cosa), o non partita -
+   perché chi legge sappia cosa non è stato controllato qui (l'immagine con Trivy, Dependency-Check, Gitleaks). Quello che
+   segue resta come funziona la CI quando gira.
+   **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul
    merge, perché prova già il ramo unito a `main`; e dal 22/11 su una PR di **soli documenti** (`docs/**` e i file `.md`)
    gira solo Gitleaks (il lavoro «Cosa cambia» salta gli altri; Luca: *«saltare la CI di soli documenti va bene»*): le
    prove dei documenti le ha già fatte l'hook del commit, e si unisce con l'ok di Luca. Dal 13/11 quattro controlli, i tre di Fedelix e il nostro: `Test,
