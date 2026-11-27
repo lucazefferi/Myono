@@ -54124,10 +54124,11 @@ dove si collegano, se da iPhone, da Android o da web app, o meglio da dove è st
 diceva l'ora dell'ultimo accesso (V247) e niente del dispositivo: le aperture per dispositivo c'erano solo nei contatori
 anonimi della pagina «App», senza chi.
 
-**Cosa fa adesso.** Sotto la riga dell'ora, una riga sua: «Ultimo accesso da iPhone», «da Android», «dalla web app».
-Su una riga sua di proposito: messa accanto all'ora («Oggi 18:42 dall'app per iPhone · 35 nel mese»), e anche corta
-(«· iPhone ·»), a 375 punti la riga si tagliava con i puntini e si mangiava il numero delle aperture del mese (visto nelle
-catture). Un accesso di cui non si sa il dispositivo non ha la riga. Una colonna nuova, `users.last_seen_on` (V255, `IPHONE`, `ANDROID` o `WEB` con un `CHECK`), scritta
+**Cosa fa adesso.** A destra di ogni riga, sopra il piano, il dispositivo dell'ultimo accesso: «iPhone», «Android»,
+«Web app», nel colore dell'accento - dove Luca l'ha segnato sulla cattura (*«Mettilo qua»*). Le due prove prima: accanto
+all'ora («Oggi 18:42 dall'app per iPhone · 35 nel mese», e anche corto, «· iPhone ·»), a 375 punti la riga si tagliava con i
+puntini e si mangiava il numero delle aperture del mese; su una riga sua sotto l'ora allungava ogni riga. Un accesso di cui
+non si sa il dispositivo lascia il piano da solo. Una colonna nuova, `users.last_seen_on` (V255, `IPHONE`, `ANDROID` o `WEB` con un `CHECK`), scritta
 insieme a `last_seen_at` dalle stesse due strade e nella stessa istruzione: l'apertura contata (`AppUsageRepository.countAnOpening`,
 con il dispositivo che `AppOpens.heard` aveva già) e l'accesso con la password (`markSeen`, dall'handler dell'accesso con
 `AppOpenInterceptor.deviceOf` sulla richiesta del modulo). Il dispositivo si riconosce come per i contatori: il segno

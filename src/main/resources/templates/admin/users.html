@@ -2,7 +2,7 @@
 <!--
   «Utenti», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regola 9; DA-FARE §97, lotto 2), come la cattura approvata
   da Luca: la testata con i due totali, «In attesa» con «Attiva», «Iscritti» con il piano in vigore a destra e due righe
-  piccole - la spesa dell'AI di oggi e del mese sul tetto del piano, poi l'ultimo accesso e le aperture, e da dove (26/11) -, e sotto la frase
+  piccole - la spesa dell'AI di oggi e del mese sul tetto del piano, poi l'ultimo accesso e le aperture -, a destra il dispositivo dell'ultimo accesso sopra il piano (26/11), e sotto la frase
   per l'altro admin. Le righe sono quelle dell'account (.record-tile.body-row in .card.profile-rows).
 
   Chi arriva qui e' admin: lo dice AdminGate, prima del controller. La riga dell'altro admin non e' un collegamento, e il
@@ -117,10 +117,9 @@
                                 <span class="record-sub admin-email" th:text="${line.email()}">marco@example.com</span>
                                 <span class="record-sub" th:text="${spent}">0,02 € oggi · 0,31 su 1 €</span>
                                 <span class="record-sub" th:text="${opened}">Oggi 18:42 · 35 nel mese</span>
-                                <span class="record-sub" th:if="${line.seenOn() != null}"
-                                      th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">Ultimo accesso da iPhone</span>
                             </span>
-                            <span class="record-state" th:text="${state}">Pro</span>
+                            <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
+                                  th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Pro</span></span>
                         </a>
                         <!--/* Un atleta sospeso non cambia piano, ma si elimina: la riga porta al foglio della conferma. */-->
                         <a class="record-open" th:if="${!line.changeable() and line.deletable()}"
@@ -131,10 +130,9 @@
                                 <span class="record-sub admin-email" th:text="${line.email()}">sara@example.com</span>
                                 <span class="record-sub" th:text="${spent}">0,00 € oggi · 0,00 su 0,20 €</span>
                                 <span class="record-sub" th:text="${opened}">12 giorni fa · 0 nel mese</span>
-                                <span class="record-sub" th:if="${line.seenOn() != null}"
-                                      th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">Ultimo accesso da Android</span>
                             </span>
-                            <span class="record-state" th:text="${state}">Sospeso</span>
+                            <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
+                                  th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Sospeso</span></span>
                         </a>
                         <div class="record-open" th:if="${!line.changeable() and !line.deletable()}">
                             <span class="record-head">
@@ -142,10 +140,9 @@
                                 <span class="record-sub admin-email" th:text="${line.email()}">davide@example.com</span>
                                 <span class="record-sub" th:text="${spent}">0,21 € oggi · 1,94 € nel mese</span>
                                 <span class="record-sub" th:text="${opened}">Oggi, 4 volte · 71 nel mese</span>
-                                <span class="record-sub" th:if="${line.seenOn() != null}"
-                                      th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">Ultimo accesso dalla web app</span>
                             </span>
-                            <span class="record-state" th:text="${state}">Senza limiti</span>
+                            <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
+                                  th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Senza limiti</span></span>
                         </div>
                     </th:block>
                 </li>

@@ -442,12 +442,12 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                 .isEqualTo("ANDROID");
         String page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()
                 .getResponse().getContentAsString();
-        assertThat(page).contains(">Ultimo accesso da Android<");
+        assertThat(page).contains("class=\"admin-device\">Android</span>");
 
         jdbc.update("UPDATE users SET last_seen_on = 'WEB' WHERE id = ?", athlete);
         page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()
                 .getResponse().getContentAsString();
-        assertThat(page).contains(">Ultimo accesso dalla web app<").doesNotContain("Ultimo accesso da Android");
+        assertThat(page).contains("class=\"admin-device\">Web app</span>").doesNotContain(">Android</span>");
         assertThatThrownBy(() -> jdbc.update("UPDATE users SET last_seen_on = 'iPhone 16 Pro' WHERE id = ?", athlete))
                 .as("una parola delle tre, non il modello del telefono").isInstanceOf(
                         org.springframework.dao.DataIntegrityViolationException.class);
