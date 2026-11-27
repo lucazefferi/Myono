@@ -2012,6 +2012,11 @@ input[type="file"] {
    parole di «Senza limiti» e «Prova Pro» vanno a capo dentro di lei, come nel mock - su una riga sola si prendevano
    i punti della riga piccola, che a 360 finiva nei puntini. */
 .admin-users .record-tile.body-row .record-state { width: 72px; min-width: 72px; white-space: normal; }
+/* Il dispositivo dell'ultimo accesso (26/11, Luca sulla cattura: «Mettilo qua»): sopra il piano, nella stessa colonna,
+   com'e' scritto - «IPHONE» in maiuscolo non e' il nome che si legge - e nel colore dell'accento, che lo stacca dal piano. In
+   una riga sotto l'ora, accanto alle aperture, a 375 punti si tagliava con i puntini. */
+.admin-users .record-tile.body-row .record-state { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.admin-users .record-state .admin-device { text-transform: none; letter-spacing: .3px; color: var(--accent-text); }
 /* L'email di ogni riga (22/11, Luca: «nel pannello admin devi mettere anche l'email»): la riga piccola, tagliata con i
    puntini come le altre, ma com'e' scritta - in maiuscolo un'email e' un'altra email da leggere. Intera nei fogli, dove
    va a capo dove serve. La riga di pericolo in fondo al foglio del piano sta staccata dal resto del corpo. */

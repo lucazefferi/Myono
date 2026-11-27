@@ -1,6 +1,7 @@
 package app.myono;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -422,6 +423,34 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                 athlete)).as("due ritorni nella stessa mezz'ora sono un'apertura").isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT last_seen_at IS NOT NULL FROM users WHERE id = ?", Boolean.class, athlete))
                 .isTrue();
+        assertThat(jdbc.queryForObject("SELECT last_seen_on FROM users WHERE id = ?", String.class, athlete))
+                .as("e da dove: l'app su un iPhone").isEqualTo("IPHONE");
+    }
+
+    /**
+     * Da dove l'ultimo accesso (Luca, 26/11: «a fianco a ognuno venga scritto da dove si collegano, se da iPhone, da
+     * Android o da web app, o meglio da dove è stato fatto l'ultimo accesso»): l'app su Android apre una pagina, la riga
+     * dell'atleta nella pagina «Utenti» lo dice accanto all'ora; poi lo stesso atleta dal sito, e la riga cambia.
+     */
+    @Test
+    @DisplayName("la pagina «Utenti» dice da dove l'ultimo accesso: l'app per Android, poi il sito")
+    void theLastAccessSaysWhereFrom() throws Exception {
+        String android = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Mobile MyonoApp/1";
+        mvc.perform(get("/dashboard").header("User-Agent", android).header("Sec-Fetch-Dest", "document")
+                .with(user(who(athlete))));
+        assertThat(jdbc.queryForObject("SELECT last_seen_on FROM users WHERE id = ?", String.class, athlete))
+                .isEqualTo("ANDROID");
+        String page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString();
+        assertThat(page).contains("class=\"admin-device\">Android</span>");
+
+        jdbc.update("UPDATE users SET last_seen_on = 'WEB' WHERE id = ?", athlete);
+        page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()
+                .getResponse().getContentAsString();
+        assertThat(page).contains("class=\"admin-device\">Web app</span>").doesNotContain(">Android</span>");
+        assertThatThrownBy(() -> jdbc.update("UPDATE users SET last_seen_on = 'iPhone 16 Pro' WHERE id = ?", athlete))
+                .as("una parola delle tre, non il modello del telefono").isInstanceOf(
+                        org.springframework.dao.DataIntegrityViolationException.class);
     }
 
     @Test

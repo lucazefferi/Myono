@@ -38,13 +38,15 @@ public class AdminUsersRepository {
      * @param todayOpens le aperture di oggi
      * @param lastSeenAt l'ora dell'ultimo accesso ({@code users.last_seen_at}, V247: l'ultima apertura contata o l'ultimo
      *                   accesso con la password), o null se non è mai stata registrata
+     * @param lastSeenOn il dispositivo di quell'accesso ({@code users.last_seen_on}, V255): {@code IPHONE}, {@code ANDROID}
+     *                   o {@code WEB}, o null per gli accessi di prima del 26/11
      * @param pending    quanti account sono in attesa, in tutto l'elenco (anche con una ricerca)
      * @param enrolled   quanti sono iscritti (tutti gli altri), in tutto l'elenco (anche con una ricerca)
      * @param matches    quante righe trova la ricerca, in tutte le pagine (senza ricerca, tutto l'elenco)
      */
     public record Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
             Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
-            long pending, long enrolled, long matches) {
+            String lastSeenOn, long pending, long enrolled, long matches) {
     }
 
     /**
@@ -75,7 +77,7 @@ public class AdminUsersRepository {
                            count(*) FILTER (WHERE account_status <> 'PENDING') AS enrolled
                       FROM users)
                 SELECT u.id, u.display_name, u.email, u.account_status, u.plan, u.admin_lives_plan, u.trial_ends_at,
-                       u.plan_since, u.created_at, u.last_seen_at,
+                       u.plan_since, u.created_at, u.last_seen_at, u.last_seen_on,
                        COALESCE(o.today_opens, 0) AS today_opens, t.pending, t.enrolled,
                        count(*) OVER () AS matches
                   FROM users u LEFT JOIN opens o ON o.user_id = u.id CROSS JOIN totals t
@@ -91,7 +93,8 @@ public class AdminUsersRepository {
                         rs.getString("email"), rs.getString("account_status"), rs.getString("plan"),
                         rs.getBoolean("admin_lives_plan"), instant(rs.getTimestamp("trial_ends_at")),
                         instant(rs.getTimestamp("plan_since")), rs.getTimestamp("created_at").toInstant(),
-                        rs.getLong("today_opens"), instant(rs.getTimestamp("last_seen_at")), rs.getLong("pending"),
+                        rs.getLong("today_opens"), instant(rs.getTimestamp("last_seen_at")), rs.getString("last_seen_on"),
+                        rs.getLong("pending"),
                         rs.getLong("enrolled"), rs.getLong("matches")), Date.valueOf(today),
                 words.toArray(String[]::new), viewer, adminEmails.toArray(String[]::new), limit, offset);
     }

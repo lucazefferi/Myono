@@ -200,7 +200,7 @@ public class AdminUsers {
                     mine == null ? BigDecimal.ZERO : mine.month().euros(),
                     caps.of(plan).monthEuros(), row.todayOpens(), monthOpens.getOrDefault(row.id(), 0L),
                     seen == null ? null : Math.max(0, ChronoUnit.DAYS.between(seen.toLocalDate(), today)),
-                    seen == null ? null : SEEN_AT.format(seen),
+                    seen == null ? null : SEEN_AT.format(seen), seen == null ? null : row.lastSeenOn(),
                     Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),
                     status == AccountStatus.SUSPENDED,
                     status == AccountStatus.PENDING && admins.listed(row.email()));

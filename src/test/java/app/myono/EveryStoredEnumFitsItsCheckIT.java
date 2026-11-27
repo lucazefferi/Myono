@@ -86,6 +86,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
      */
     private static final Map<String, List<String>> WRITTEN_AS_TEXT = Map.ofEntries(
             Map.entry("users.sex", ids(Sex.values(), Sex::id)),
+            // V255: il dispositivo dell'ultimo accesso, scritto da AppOpens con Device.name().
+            Map.entry("users.last_seen_on", ids(app.myono.service.AppOpens.Device.values(), Enum::name)),
             // Il controllo del mattino (V183): lo scrive MorningCheckRepository con name().
             Map.entry("week_adaptations.state", ids(app.myono.model.MorningCheckState.values(), Enum::name)),
             // I motivi dei messaggi del coach (V206): scritti da JDBC con name().

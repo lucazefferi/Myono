@@ -189,9 +189,9 @@ class AdminUsersTest {
 
         when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(new AdminUsersRepository.Row(stranger, "Sconosciuto", "davide@example.test",
-                        "PENDING", "FREE", false, null, null, NOW, 0, null, 2, 3, 5),
+                        "PENDING", "FREE", false, null, null, NOW, 0, null, null, 2, 3, 5),
                         new AdminUsersRepository.Row(athlete, "Paolo", "paolo@example.test", "PENDING", "FREE", false,
-                                null, null, NOW, 0, null, 2, 3, 5)));
+                                null, null, NOW, 0, null, null, 2, 3, 5)));
         assertThat(users.page(me, 0, null).waiting()).extracting(app.myono.dto.AdminUsersPage.Line::adminEmail)
                 .as("la riga lo dice, quella di un altro no").containsExactly(true, false);
     }
@@ -324,16 +324,18 @@ class AdminUsersTest {
                 .as("le 22:30 UTC del 21 sono le 23:30 di Roma del 21: ieri, con l'ora di Roma")
                 .containsExactly("09:42", "23:30", "10:00", null);
         assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::email).containsOnly("x@example.test");
+        assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::seenOn).as("e da dove, accanto all'ora")
+                .containsExactly("IPHONE", "IPHONE", "IPHONE", null);
     }
 
     private static AdminUsersRepository.Row seen(UUID id, Instant at) {
         return new AdminUsersRepository.Row(id, "Nome", "x@example.test", "ACTIVE", "FREE", false, null, null,
-                Instant.parse("2026-10-01T10:00:00Z"), 0, at, 0, 4, 4);
+                Instant.parse("2026-10-01T10:00:00Z"), 0, at, "IPHONE", 0, 4, 4);
     }
 
     private static AdminUsersRepository.Row row(UUID id, String email, String plan, boolean livesPlan, Instant trialEnds,
             Instant planSince, Instant createdAt) {
         return new AdminUsersRepository.Row(id, "Nome", email, "ACTIVE", plan, livesPlan, trialEnds, planSince, createdAt,
-                0, null, 0, 3, 3);
+                0, null, null, 0, 3, 3);
     }
 }
