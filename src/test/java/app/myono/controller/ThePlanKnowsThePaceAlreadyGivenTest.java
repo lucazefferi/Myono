@@ -45,13 +45,13 @@ class ThePlanKnowsThePaceAlreadyGivenTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "Ada", Role.USER));
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.now()).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), LocalDate.of(2026, 11, 26), LocalTime.NOON));
+        UserService users = mock(UserService.class);
+        when(users.getDisciplines(any())).thenReturn(disciplines);
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class), mock(ProgrammeService.class),
                 mock(AthleteEventService.class), mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), currentUser, athlete, new RateLimiter(),
                 30, mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
-                mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.PlanNoteReader.class));
-        UserService users = mock(UserService.class);
-        when(users.getDisciplines(any())).thenReturn(disciplines);
-        controller.setUsers(users);
+                mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.PlanNoteReader.class), null,
+                users);
         ExtendedModelMap model = new ExtendedModelMap();
         controller.create(null, null, null, Locale.ITALIAN, model);
         return model;
@@ -84,13 +84,12 @@ class ThePlanKnowsThePaceAlreadyGivenTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "Ada", Role.USER));
         PlanBookService book = mock(PlanBookService.class);
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 8, 0, 0));
+        UserService users = mock(UserService.class);
         PlanBookController controller = new PlanBookController(book, mock(ProgrammeService.class),
                 mock(AthleteEventService.class), mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS),
                 currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30, mock(app.myono.service.OnboardingService.class),
                 mock(GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class),
-                mock(app.myono.service.PlanNoteReader.class));
-        UserService users = mock(UserService.class);
-        controller.setUsers(users);
+                mock(app.myono.service.PlanNoteReader.class), null, users);
 
         controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
                 (short) 3, null, null, null, null, null, List.of(), null, null, null,

@@ -85,7 +85,7 @@ class TheSetupTakesACommaTest {
         OnboardingPages pages = new OnboardingPages();
         // Il passo sul chilometro secco, obbligatorio per la corsa dal 26/11.
         pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].parts[oneKmM]", "5", "disciplines[0].parts[oneKmS]", "30", "disciplines[0].weeklySessions", "3", "disciplines[0].weeklyKm", "12,5");
+                "disciplines[0].oneKmM", "5", "disciplines[0].oneKmS", "30", "disciplines[0].weeklySessions", "3", "disciplines[0].weeklyKm", "12,5");
 
         ArgumentCaptor<GoalsForm> form = ArgumentCaptor.forClass(GoalsForm.class);
         verify(pages.users).updateGoals(eq(OnboardingPages.ATHLETE), form.capture(), any());
@@ -149,7 +149,7 @@ class TheSetupTakesACommaTest {
         OnboardingPages pages = new OnboardingPages();
         MvcResult result = pages.post("/welcome/sports",
                 "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].weeklySessions", "3", "disciplines[0].parts[oneKmM]", "5", "disciplines[0].parts[oneKmS]", "30", 
+                "disciplines[0].weeklySessions", "3", "disciplines[0].oneKmM", "5", "disciplines[0].oneKmS", "30", 
                 "disciplines[2].sport", "WALKING", "disciplines[2].weeklyKm", "abc",
                 "disciplines[2].weeklySessions", "3,5");
 

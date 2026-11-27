@@ -5,7 +5,7 @@
   Un tempo in caselle separate (26/11), come il passo di «Nuovo piano»: minuti e secondi per un passo, ore, minuti e
   secondi per un tempo di gara. Un tester su iPhone non poteva scrivere il passo nella registrazione: il campo era uno
   solo, «5:30», con la tastiera numerica, e la tastiera numerica dell'iPhone non ha i due punti. Le caselle mandano
-  disciplines[i].parts[oneKmM]…, e DisciplineChoice.joined le rimette insieme; il valore di ogni casella viene da
+  disciplines[i].oneKmM… (un setter per casella), e DisciplineChoice.joined le rimette insieme; il valore di ogni casella viene da
   DisciplineChoice.part, cosi' un tempo salvato riempie le sue caselle.
 
   @param index       l'indice della disciplina nel modulo
@@ -25,7 +25,7 @@
             <span class="programme-pace-sep" aria-hidden="true" th:unless="${n.first}">:</span>
             <input type="text" inputmode="numeric" autocomplete="off" th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
                    th:id="${'disciplines' + index + '.' + time + suffix}"
-                   th:name="${'disciplines[' + index + '].parts[' + time + suffix + ']'}"
+                   th:name="${'disciplines[' + index + '].' + time + suffix}"
                    th:value="${row.part(time, n.index)}"
                    th:placeholder="${n.index < #arrays.length(examples) ? examples[n.index] : ''}"
                    th:aria-label="${label + ' · ' + names[n.index]}">

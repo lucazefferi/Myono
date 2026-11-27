@@ -145,13 +145,12 @@ public class PlanBookController {
         return flat;
     }
 
-    /** Le discipline dell'atleta, per il passo già detto. Con un setter e opzionale: le prove che costruiscono il controller a mano restano com'erano. */
-    private app.myono.service.UserService users;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    public void setUsers(app.myono.service.UserService users) {
-        this.users = users;
-    }
+    /**
+     * Le discipline dell'atleta, per il passo già detto; null nelle prove che costruiscono il controller senza. Dal
+     * costruttore come ogni collaboratore: con un setter SpotBugs lo segnalava (EI_EXPOSE_REP2), e l'eccezione approvata
+     * copre solo il costruttore (CI della PR #221).
+     */
+    private final app.myono.service.UserService users;
 
     /**
      * Quello che la conferma scrive: la richiesta già letta - il riquadro compreso, così il modello non lo legge due volte -,
@@ -195,6 +194,18 @@ public class PlanBookController {
                 weekDays, noteReader, null);
     }
 
+    /** Senza le discipline dell'atleta: il passo non si precompila (le prove che non lo guardano). */
+    public PlanBookController(PlanBookService book, ProgrammeService programme,
+            AthleteEventService events, PlannedSessionService planned,
+            CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
+            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.WeekAvailabilityService weekDays, app.myono.service.PlanNoteReader noteReader,
+            app.myono.service.PlanProposals proposals) {
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+                weekDays, noteReader, proposals, null);
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
@@ -203,7 +214,8 @@ public class PlanBookController {
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
             app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
             app.myono.service.WeekAvailabilityService weekDays, app.myono.service.PlanNoteReader noteReader,
-            app.myono.service.PlanProposals proposals) {
+            app.myono.service.PlanProposals proposals, app.myono.service.UserService users) {
+        this.users = users;
         this.proposals = proposals;
         this.noteReader = noteReader;
         this.weekDays = weekDays;

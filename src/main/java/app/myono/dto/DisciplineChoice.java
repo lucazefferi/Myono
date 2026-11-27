@@ -298,8 +298,56 @@ public class DisciplineChoice {
                 || paceInSeconds(time("fiveKm")) != null;
     }
 
-    public java.util.Map<String, String> getParts() {
-        return parts;
+    /*
+     * Una casella per setter (Spring le riempie da disciplines[i].oneKmM…): un getter della mappa la dava a chiunque, e
+     * SpotBugs lo bloccava (EI_EXPOSE_REP, CI della PR #221). La mappa resta di questa classe.
+     */
+    public void setOneKmM(String value) {
+        parts.put("oneKmM", value);
+    }
+
+    public void setOneKmS(String value) {
+        parts.put("oneKmS", value);
+    }
+
+    public void setFiveKmM(String value) {
+        parts.put("fiveKmM", value);
+    }
+
+    public void setFiveKmS(String value) {
+        parts.put("fiveKmS", value);
+    }
+
+    public void setHundredM(String value) {
+        parts.put("hundredM", value);
+    }
+
+    public void setHundredS(String value) {
+        parts.put("hundredS", value);
+    }
+
+    public void setFullH(String value) {
+        parts.put("fullH", value);
+    }
+
+    public void setFullM(String value) {
+        parts.put("fullM", value);
+    }
+
+    public void setFullS(String value) {
+        parts.put("fullS", value);
+    }
+
+    public void setHalfH(String value) {
+        parts.put("halfH", value);
+    }
+
+    public void setHalfM(String value) {
+        parts.put("halfM", value);
+    }
+
+    public void setHalfS(String value) {
+        parts.put("halfS", value);
     }
 
     /** Corsa e trail: il passo sul km secco e sui cinque. */

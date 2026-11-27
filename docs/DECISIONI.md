@@ -54056,7 +54056,7 @@ tempi di Hyrox («1:25:00»), sulla stessa schermata.
 **Cosa fa adesso.**
 - **Ogni tempo della registrazione è in caselle**, come il passo di «Nuovo piano»: minuti e secondi per un passo (km secco, 5 km,
   100 m), ore, minuti e secondi per un tempo di Hyrox, con i due punti scritti fra loro. Il frammento è uno,
-  `fragments/time-boxes :: boxes`; le caselle mandano `disciplines[i].parts[oneKmM]`…, e `DisciplineChoice.joined` le rimette
+  `fragments/time-boxes :: boxes`; le caselle mandano `disciplines[i].oneKmM`… (fino al 27/11 `parts[oneKmM]`, un getter della mappa che SpotBugs bloccava; ora un setter per casella), e `DisciplineChoice.joined` le rimette
   insieme («5» nei secondi è 5:05, le ore vuote si tolgono). Il tempo intero (`paceOneKm`…) si legge ancora, per una pagina aperta
   prima del rilascio, e un tempo salvato riempie le sue caselle (`DisciplineChoice.part`). Una casella che non è un numero rende il
   tempo illeggibile, cioè «non l'ha detto», come sempre su quella schermata.
