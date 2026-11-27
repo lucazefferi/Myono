@@ -151,7 +151,7 @@ public class AdminUsersRepository {
 
     /**
      * Quello che {@link #spendFrom} restituisce: un atleta, un modello, i token di oggi e quelli del mese del suo piano.
-     * Le stesse cifre di {@link AiCallRepository.ModelSpend}, che {@code AiSpendMeter} mette in euro.
+     * Le stesse cifre di {@link AiCallRepository.ModelSpend}, che {@code AiSpendMeter} mette in dollari.
      */
     public record Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
             long monthCached, long monthOut) implements AiCallRepository.UserModelSpend {

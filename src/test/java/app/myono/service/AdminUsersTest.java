@@ -152,7 +152,7 @@ class AdminUsersTest {
         verify(rows).monthOpens(java.util.List.of(me, pro, free), java.util.List.of(
                 java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 10),
                 java.time.LocalDate.of(2026, 10, 25)));
-        assertThat(page.members()).extracting(app.myono.dto.AdminUsersPage.Line::capEuros)
+        assertThat(page.members()).extracting(app.myono.dto.AdminUsersPage.Line::capDollars)
                 .as("«Senza limiti» senza tetto, poi Pro e Gratuito dai tetti del piano")
                 .containsExactly(null, new java.math.BigDecimal("1.00"), new java.math.BigDecimal("0.20"));
     }

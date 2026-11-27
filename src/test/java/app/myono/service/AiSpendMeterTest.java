@@ -30,7 +30,7 @@ import app.myono.repository.UserAccountRepository;
 import app.myono.security.AdminAccounts;
 
 /**
- * <b>Il contatore del menu: token e euro, oggi e nel mese, solo per chi è admin ({@code ADMIN_ACCOUNTS})</b>
+ * <b>Il contatore del menu: token e dollari, oggi e nel mese, solo per chi è admin ({@code ADMIN_ACCOUNTS})</b>
  * (04/10, Luca: «solo per Davide e Luca metterei un conteggio nel menu laterale di token giornalieri spesi e
  * token mensili spesi, ovviamente calcolando anche il costo»; «usa la stessa variabile»).
  */
@@ -83,7 +83,7 @@ class AiSpendMeterTest {
     }
 
     @Test
-    @DisplayName("il prezzo: entrata piena, entrata in cache, uscita, in dollari per milione e poi in euro")
+    @DisplayName("il prezzo: entrata piena, entrata in cache, uscita, in dollari per milione")
     void thePriceOfAMillion() {
         // Un milione in entrata di cui mezzo in cache, centomila in uscita, su gpt-4.1-mini:
         // 0,5 × 0,40 + 0,5 × 0,10 + 0,1 × 1,60 = 0,41 dollari.
@@ -112,11 +112,11 @@ class AiSpendMeterTest {
     }
 
     /**
-     * Un modello della chat senza prezzo spegneva i tetti in euro in silenzio: le sue chiamate valevano zero. Ora
+     * Un modello della chat senza prezzo spegneva i tetti in silenzio: le sue chiamate valevano zero. Ora
      * l'applicazione non parte, con un messaggio che dice il nome e cosa fare (revisione del 22/11).
      */
     @Test
-    @DisplayName("con un modello della chat senza prezzo il mese in euro non si costruisce, e dice perché")
+    @DisplayName("con un modello della chat senza prezzo il mese in dollari non si costruisce, e dice perché")
     void anUnpricedChatModelStopsTheStart() {
         AiCallRepository ledger = mock(AiCallRepository.class);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> new MonthlySpend(ledger, "gpt-6-luna-pro"))
@@ -126,7 +126,7 @@ class AiSpendMeterTest {
     }
 
     @Test
-    @DisplayName("oggi dalla mezzanotte di Roma, il mese dal primo; i token sommati, gli euro al cambio di oggi")
+    @DisplayName("oggi dalla mezzanotte di Roma, il mese dal primo; i token sommati, i dollari come la fattura")
     void theDrawerSaysTodayAndTheMonth() {
         AiCallRepository calls = mock(AiCallRepository.class);
         Instant month = Instant.parse("2026-09-30T22:00:00Z");
@@ -144,18 +144,17 @@ class AiSpendMeterTest {
 
         assertThat(spend.model()).isEqualTo("gpt-4.1-mini");
         assertThat(spend.mine().today().tokens()).isEqualTo(1_100_000);
-        // 0,41 $ / 1,124 = 0,364769 €
-        assertThat(spend.mine().today().euros()).isEqualByComparingTo("0.364769");
-        assertThat(spend.mine().today().underAEuro()).isTrue();
-        // Il mese: 0,82 $ del modello nominato e 0,40 $ della riga senza nome = 1,22 $ = 1,085409 €
+        // In dollari, come la fattura (27/11): 0,41 $
+        assertThat(spend.mine().today().dollars()).isEqualByComparingTo("0.41");
+        assertThat(spend.mine().today().underADollar()).isTrue();
+        // Il mese: 0,82 $ del modello nominato e 0,40 $ della riga senza nome = 1,22 $
         assertThat(spend.mine().month().tokens()).isEqualTo(3_200_000);
-        assertThat(spend.mine().month().euros()).isEqualByComparingTo("1.085409");
+        assertThat(spend.mine().month().dollars()).isEqualByComparingTo("1.22");
         assertThat(spend.all().month().tokens()).as("i token di un modello senza prezzo contano")
                 .isEqualTo(2_000_015);
-        assertThat(spend.all().month().euros()).as("i suoi euro no: 0,75 $ di gpt-4o-mini")
-                .isEqualByComparingTo("0.667260");
+        assertThat(spend.all().month().dollars()).as("i suoi dollari no: 0,75 $ di gpt-4o-mini")
+                .isEqualByComparingTo("0.75");
         assertThat(spend.unpriced()).containsExactly("gpt-5-mini");
-        assertThat(spend.usdPerEur()).isEqualByComparingTo("1.124");
     }
 
     @Test
@@ -170,7 +169,7 @@ class AiSpendMeterTest {
     }
 
     @Test
-    @DisplayName("niente speso: zero token e zero euro, non un contatore vuoto")
+    @DisplayName("niente speso: zero token e zero dollari, non un contatore vuoto")
     void nothingSpentIsZero() {
         AiCallRepository calls = mock(AiCallRepository.class);
         when(calls.spendByModelFor(eq(LUCA), any(), any())).thenReturn(List.of());
@@ -180,7 +179,7 @@ class AiSpendMeterTest {
                 .forDrawer(LUCA, SUNDAY_EVENING);
 
         assertThat(spend.mine().today().tokens()).isZero();
-        assertThat(spend.mine().today().euros()).isEqualByComparingTo("0");
+        assertThat(spend.mine().today().dollars()).isEqualByComparingTo("0");
         assertThat(spend.unpriced()).isEmpty();
     }
 }

@@ -43,7 +43,7 @@ public enum UsedFeature {
 
     /**
      * Quale limite si tocca: le domande al coach (il secchio del giorno, o i messaggi in chat della settimana del
-     * Gratuito), le foto (quelle del giorno del Pro, o della settimana del Gratuito), la spesa (il tetto in euro del giorno,
+     * Gratuito), le foto (quelle del giorno del Pro, o della settimana del Gratuito), la spesa (il tetto in dollari del giorno,
      * della settimana o del mese del piano, e il tetto in token del giorno). Tre e non otto, di proposito: la pagina «App»
      * dice per piano quale limite si tocca, e quale periodo lo dice il registro ({@code AI request refused: ...}).
      */

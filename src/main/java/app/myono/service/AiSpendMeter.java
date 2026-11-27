@@ -19,7 +19,7 @@ import app.myono.dto.AthleteNow;
 import app.myono.repository.AiCallRepository;
 
 /**
- * Quanto hanno speso le chiamate al modello, in token e in euro, per il menu laterale di chi è in
+ * Quanto hanno speso le chiamate al modello, in token e in dollari, per il menu laterale di chi è in
  * {@code ADMIN_ACCOUNTS}.
  *
  * <p><b>Perché esiste.</b> Luca, 04/10: <i>«solo per Davide e Luca metterei un conteggio nel menu laterale
@@ -33,26 +33,18 @@ import app.myono.repository.AiCallRepository;
  * ({@code ai_calls}), che ha di ogni chiamata i token e il modello che ha risposto.
  *
  * <p><b>È una stima.</b> I prezzi sono una tabella nostra, letta dalla pagina di OpenAI il giorno di
- * {@link #PRICES_OF}, e il cambio è quello medio di quel giorno, fisso: Luca, <i>«può fluttuare di qualche
- * centesimo, ma nel lungo periodo non fa molta differenza»</i>. La fattura vera è sulla dashboard di
- * OpenAI. Quando un prezzo cambia si cambiano la tabella e la data insieme.
+ * {@link #PRICES_OF}. <b>In dollari, come la fattura</b> (Davide, 27/11: <i>«mostra le cifre di costo in dollari ovunque, tara
+ * limite mensile di conseguenza»</i>): fino ad allora le cifre erano in euro a un cambio fisso del 05/10, e confrontate con la
+ * dashboard di OpenAI sembravano un'altra spesa. La fattura vera è lì. Quando un prezzo cambia si cambiano la tabella e la
+ * data insieme.
  */
 @Service
 public class AiSpendMeter {
 
     /**
-     * Il giorno dell'ultimo prezzo entrato in {@link #PRICES}: il 05/10, gpt-6-luna. Il cambio è del giorno
-     * prima ({@link #USD_PER_EUR}), e la pagina li dice con questa data sola.
+     * Il giorno dell'ultimo prezzo entrato in {@link #PRICES}: il 05/10, gpt-6-luna. La pagina lo dice sotto le cifre.
      */
     static final LocalDate PRICES_OF = LocalDate.of(2026, 10, 5);
-
-    /**
-     * Quanti dollari fa un euro: la media del 04/10/2026 fra il riferimento della BCE dell'ultimo giorno
-     * lavorativo (1,1225, il 02/10) e il mercato del giorno (1,1258). Tenuto il 05/10, quando la tabella ha
-     * preso gpt-6-luna: il riferimento del giorno non si è trovato, e il cambio si muove di qualche
-     * millesimo (Luca: <i>«nel lungo periodo non fa molta differenza»</i>).
-     */
-    static final BigDecimal USD_PER_EUR = new BigDecimal("1.124");
 
     private static final BigDecimal A_MILLION = BigDecimal.valueOf(1_000_000);
 
@@ -116,13 +108,13 @@ public class AiSpendMeter {
         TreeSet<String> unpriced = new TreeSet<>();
         AiSpend.Spent mine = spentOf(calls.spendByModelFor(userId, month, day), unpriced);
         AiSpend.Spent all = spentOf(calls.spendByModelAcrossAllUsers(month, day), unpriced);
-        return new AiSpend(chatModel, mine, all, PRICES_OF, USD_PER_EUR, new ArrayList<>(unpriced));
+        return new AiSpend(chatModel, mine, all, PRICES_OF, new ArrayList<>(unpriced));
     }
 
     /**
      * Quanto ha speso ogni atleta di un elenco, oggi e nel mese del suo piano: per la pagina «Utenti» degli admin (22/11,
      * DECISIONI 2026-11-21 (8), regola 9). Le righe le legge chi ha la pagina, una query per tutti gli atleti dell'elenco e
-     * mai una per atleta ({@code AdminUsersRepository.spendFrom}, dal mese del rinnovo di ognuno); qui si mettono in euro,
+     * mai una per atleta ({@code AdminUsersRepository.spendFrom}, dal mese del rinnovo di ognuno); qui si mettono in dollari,
      * con gli stessi prezzi del menu: due cifre diverse per la stessa spesa sarebbero una delle due falsa. Chi non ha speso
      * niente non è nella mappa. Un modello che la tabella non ha non si conta, come nel menu.
      */
@@ -143,8 +135,8 @@ public class AiSpendMeter {
     private AiSpend.Spent spentOf(List<AiCallRepository.ModelSpend> rows, TreeSet<String> unpriced) {
         long todayTokens = 0;
         long monthTokens = 0;
-        BigDecimal todayEuros = BigDecimal.ZERO;
-        BigDecimal monthEuros = BigDecimal.ZERO;
+        BigDecimal todayDollars = BigDecimal.ZERO;
+        BigDecimal monthDollars = BigDecimal.ZERO;
         for (AiCallRepository.ModelSpend row : rows) {
             long todayIn = value(row.getTodayInput());
             long todayOut = value(row.getTodayOutput());
@@ -156,34 +148,34 @@ public class AiSpendMeter {
             // (AiBudgetGuard.recordRounds): ha risposto il modello della chat. O una nota corretta, il suo embedding
             // (AiBudgetGuard.recordInputTokens): contato al prezzo della chat, per eccesso, su poche centinaia di token.
             String model = row.getModel() == null ? chatModel : row.getModel();
-            BigDecimal today = euros(model, todayIn, value(row.getTodayCached()), todayOut);
+            BigDecimal today = dollars(model, todayIn, value(row.getTodayCached()), todayOut);
             if (today == null) {
                 if (monthIn + monthOut > 0) {
                     unpriced.add(model);
                 }
                 continue;
             }
-            todayEuros = todayEuros.add(today);
-            monthEuros = monthEuros.add(euros(model, monthIn, value(row.getMonthCached()), monthOut));
+            todayDollars = todayDollars.add(today);
+            monthDollars = monthDollars.add(dollars(model, monthIn, value(row.getMonthCached()), monthOut));
         }
-        return new AiSpend.Spent(new AiSpend.Figure(todayTokens, todayEuros),
-                new AiSpend.Figure(monthTokens, monthEuros));
+        return new AiSpend.Spent(new AiSpend.Figure(todayTokens, todayDollars),
+                new AiSpend.Figure(monthTokens, monthDollars));
     }
 
     /**
-     * Quanto costa in euro una chiamata, o una somma di chiamate dello stesso modello: la tabella {@link #PRICES} e il
-     * cambio {@link #USD_PER_EUR}, l'unico posto dove un prezzo diventa euro. Lo legge anche il tetto al mese dei piani
+     * Quanto costa in dollari una chiamata, o una somma di chiamate dello stesso modello: la tabella {@link #PRICES}, l'unico
+     * posto dove dei token diventano una spesa. Lo legge anche il tetto al mese dei piani
      * ({@link MonthlySpend}, lotto 4): un prezzo solo, perché il menu degli admin e il tetto non dicano due cifre per la
      * stessa spesa.
      *
      * @param input  i token in entrata, compresi quelli in cache
      * @param cached quanti dell'entrata erano in cache
      * @param output i token in uscita
-     * @return gli euro, o null per un modello che la tabella non ha
+     * @return i dollari, o null per un modello che la tabella non ha
      */
-    public static BigDecimal euros(String model, long input, long cached, long output) {
+    public static BigDecimal dollars(String model, long input, long cached, long output) {
         Price price = priceOf(model);
-        return price == null ? null : euros(price.dollars(input, cached, output));
+        return price == null ? null : price.dollars(input, cached, output);
     }
 
     /**
@@ -216,22 +208,18 @@ public class AiSpendMeter {
 
     /**
      * Il modello della chat deve avere un prezzo, o l'applicazione non parte (revisione del 22/11). Il tetto al mese dei
-     * piani è in euro ({@link MonthlySpend}), e una chiamata di un modello senza prezzo valeva zero: un modello nuovo
-     * scritto in {@code spring.ai.openai.chat.options.model} prima della sua riga in {@link #PRICES} spegneva i tetti in
-     * euro di tutti, in silenzio.
+     * piani è in dollari ({@link MonthlySpend}), e una chiamata di un modello senza prezzo valeva zero: un modello nuovo
+     * scritto in {@code spring.ai.openai.chat.options.model} prima della sua riga in {@link #PRICES} spegneva i tetti
+     * in dollari di tutti, in silenzio.
      *
      * @throws IllegalStateException per un modello che la tabella non ha, con il nome e cosa fare
      */
     static void requirePrice(String chatModel) {
         if (priceOf(chatModel) == null) {
             throw new IllegalStateException("spring.ai.openai.chat.options.model is '" + chatModel
-                    + "', which has no price in AiSpendMeter.PRICES: the monthly caps in euros would count its calls as"
+                    + "', which has no price in AiSpendMeter.PRICES: the monthly caps in dollars would count its calls as"
                     + " free. Add its price (and PRICES_OF) before switching to it.");
         }
-    }
-
-    private static BigDecimal euros(BigDecimal dollars) {
-        return dollars.divide(USD_PER_EUR, 6, RoundingMode.HALF_UP);
     }
 
     private static long value(Long sum) {

@@ -210,6 +210,23 @@
   var AUTO_WINDOW_MS = 60 * 1000;
 
   /**
+   * Gli allenamenti degli ultimi 7 giorni, dentro la finestra che il server ha dato (27/11, Davide: «iPhone ma anche Android
+   * deve sincronizzare immediatamente!», e poi «Deve importare allenamenti degli ultimi 7 giorni non 48 ore»: i giorni di
+   * passi e sonno). Fino ad allora la lettura automatica rileggeva gli allenamenti solo ogni mezz'ora (FULL_EVERY_MS: trenta
+   * giorni possono voler dire tre minuti), e l'allenamento appena arrivato in Salute dal Garmin arrivava solo con il bottone.
+   * La finestra resta un pezzo di quella del server, che rifiuta il resto; e il server non cancella quello che un invio non
+   * porta, quindi chiedere meno giorni non toglie niente. Null se la finestra non si legge.
+   */
+  var RECENT_WORKOUTS_MS = 7 * 24 * 60 * 60 * 1000;
+  function recentWorkoutWindow(window) {
+    var start = window && Date.parse(window.start);
+    var end = window && Date.parse(window.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
+    var from = Math.max(start, end - RECENT_WORKOUTS_MS);
+    return { start: new Date(from).toISOString(), end: window.end };
+  }
+
+  /**
    * Se aprire l'app debba far partire una lettura da solo.
    *
    * Tre condizioni, e la prima non e' negoziabile: senza consenso registrato non si legge in
@@ -292,7 +309,8 @@
       validateSleepResult: validateSleepResult,
       validateEnergyResult: validateEnergyResult, withEnergy: withEnergy,
       withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped, readsOn: readsOn,
-      askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches };
+      askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches,
+      recentWorkoutWindow: recentWorkoutWindow, RECENT_WORKOUTS_MS: RECENT_WORKOUTS_MS };
     return;
   }
   // Una radice sola per due pagine: la carta delle connessioni, che ha i comandi, e un elemento
@@ -688,11 +706,11 @@
       var workouts = 0;
       var unfinished = 0;
       var failed = null;
+      // La lettura breve chiede gli allenamenti degli ultimi 7 giorni (recentWorkoutWindow), la lunga i trenta.
+      var readWindow = quick ? recentWorkoutWindow(context.workoutWindow) : context.workoutWindow;
       if (!wanted.workouts) {
         // Spenti: niente da chiedere, e la riga dice «spento» invece di uno zero (detail).
-      } else if (quick) {
-        // La lettura breve: gli allenamenti li ha letti l'apertura di poco fa (FULL_EVERY_MS).
-      } else if (!context.workoutWindow) {
+      } else if (!context.workoutWindow || !readWindow) {
         // Il server non ha mandato la finestra: sarebbe un difetto nostro, e va distinto dal
         // contenitore vecchio - altrimenti si manda l'atleta ad aggiornare un'app che va bene.
         failed = 'NOWINDOW';
@@ -702,8 +720,8 @@
         try {
           if (!automatic) message('workoutReading');
           var answer = await withTimeout(
-            native.readWorkouts({ window: context.workoutWindow, ask: ask }), 190000);
-          var read = validateWorkoutResult(answer, provider, context.workoutWindow);
+            native.readWorkouts({ window: readWindow, ask: ask }), 190000);
+          var read = validateWorkoutResult(answer, provider, readWindow);
           // Quante ne ha lasciate indietro perche' non ancora finite. Validato come tutto il resto
           // che arriva dal ponte: e' un numero che finisce sotto gli occhi dell'atleta.
           unfinished = Number.isSafeInteger(answer.skipped) && answer.skipped > 0 &&
@@ -716,7 +734,8 @@
             }, 60000);
           }
           workouts = read.length;
-          finished('workouts', Date.now());
+          // Solo la lettura lunga segna l'ora: la breve non toglie la mezz'ora ai trenta giorni.
+          if (!quick) finished('workouts', Date.now());
         } catch (error) { failed = codeOf(error); }
       }
       await refreshRead();

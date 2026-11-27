@@ -384,6 +384,28 @@ class DailyEnergyServiceTest {
         assertThat(energy.isApproximate()).isFalse();
     }
 
+    /**
+     * Davide, 27/11: la palestra fatta con «Esegui» e registrata dal Garmin. Prima che il Garmin arrivasse da Salute le
+     * attive del giorno erano 384 (le 184 del telefono più la seduta); arrivato, la seduta si è unita all'allenamento del
+     * Garmin, è diventata «dal telefono» ma è rimasta della fonte di Myono, quindi stimata: né sopra la giornata né come
+     * suo pavimento, e le attive sono scese alle 184 del telefono. Le calorie sono quelle del Garmin, e la seduta vale
+     * come misurata.
+     */
+    @Test
+    @DisplayName("una seduta di Myono unita all'orologio arrivato da Salute vale come misurata")
+    void aSessionJoinedByTheWatchIsMeasured() {
+        given(new TrainedEnergy(SportType.STRENGTH, 83 * 60 + 28, 415, app.myono.model.Activity.SOURCE_IN_APP, null, null,
+                true, true));
+        phoneSays(184, 1451);
+
+        DailyEnergy energy = service.today(ATHLETE, PROFILE);
+
+        int workout = (int) Math.max(0, Math.round(415 - RESTING_HOUR * (83 * 60 + 28) / 3600.0));
+        assertThat(workout).as("la prova ha senso solo se la seduta supera la giornata del telefono").isGreaterThan(184);
+        assertThat(energy.trainedKcal()).isEqualTo(workout);
+        assertThat(energy.isApproximate()).isFalse();
+    }
+
     @Test
     @DisplayName("un allenamento aggiunto con la nostra stima fa dire «stima» alla giornata")
     void anEstimatedWorkoutMarksTheDay() {

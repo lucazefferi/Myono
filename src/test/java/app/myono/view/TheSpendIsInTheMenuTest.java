@@ -33,7 +33,7 @@ class TheSpendIsInTheMenuTest {
                         new AiSpend.Figure(3_200_000, new BigDecimal("1.085409"))),
                 new AiSpend.Spent(new AiSpend.Figure(0, BigDecimal.ZERO),
                         new AiSpend.Figure(12_500_000, new BigDecimal("4.5"))),
-                LocalDate.of(2026, 10, 4), new BigDecimal("1.124"), unpriced);
+                LocalDate.of(2026, 10, 4), unpriced);
     }
 
     private static String meter(AiSpend spend, Locale locale) {
@@ -44,18 +44,19 @@ class TheSpendIsInTheMenuTest {
     }
 
     @Test
-    @DisplayName("il modello, tu e tutti gli utenti, oggi e il mese: i token, e i centesimi o gli euro")
-    void theMenuSaysTokensAndEuros() {
+    @DisplayName("il modello, tu e tutti gli utenti, oggi e il mese: i token, e i centesimi o i dollari, come la fattura")
+    void theMenuSaysTokensAndDollars() {
         String meter = meter(spend(List.of()), Locale.ITALIAN);
 
         assertThat(meter).contains("Consumo AI").contains("gpt-4.1-mini")
                 .contains(">Tu<").contains(">Tutti gli utenti<")
                 .contains(">Oggi<").contains(">Mese<")
                 .contains(">1.100.000<").contains("36,5 cent")
-                .contains(">3.200.000<").contains("1,09 €")
+                .contains(">3.200.000<").contains("1,09 $")
                 .contains(">0<").contains("0,0 cent")
-                .contains("Token in entrata e in uscita. Il costo è una stima con i prezzi OpenAI e il cambio del"
-                        + " 04/10/2026 (1 € = 1,124 $).")
+                .contains("Token in entrata e in uscita. Il costo è una stima in dollari con i prezzi OpenAI del"
+                        + " 04/10/2026, come la fattura.")
+                .doesNotContain("€")
                 .doesNotContain("Senza prezzo");
         assertThat(meter).as("si rilegge aprendo il menu")
                 .contains("hx-get=\"/ai/spend\"").contains("hx-trigger=\"drawer-opened\"")
@@ -68,7 +69,7 @@ class TheSpendIsInTheMenuTest {
         assertThat(meter(spend(List.of("gpt-5-mini")), Locale.ITALIAN))
                 .contains("Senza prezzo, contati solo i token: gpt-5-mini");
         assertThat(meter(spend(List.of()), Locale.ENGLISH)).contains(">1,100,000<").contains("36.5 cents")
-                .contains("€1.09").contains("(€1 = $1.124)");
+                .contains("$1.09").doesNotContain("€");
     }
 
     @Test

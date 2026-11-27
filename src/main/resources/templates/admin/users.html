@@ -96,11 +96,11 @@
         <div class="card profile-rows">
             <ul class="record-list">
                 <li class="record-tile body-row" th:each="line : ${users.members()}"
-                    th:with="today=${#numbers.formatDecimal(line.todayEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                             month=${#numbers.formatDecimal(line.monthEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                             cap=${line.capEuros() == null} ? null : (${line.capWhole()}
-                                 ? ${#numbers.formatDecimal(line.capEuros(), 1, 0)}
-                                 : ${#numbers.formatDecimal(line.capEuros(), 1, 'DEFAULT', 2, 'DEFAULT')})">
+                    th:with="today=${#numbers.formatDecimal(line.todayDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                             month=${#numbers.formatDecimal(line.monthDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                             cap=${line.capDollars() == null} ? null : (${line.capWhole()}
+                                 ? ${#numbers.formatDecimal(line.capDollars(), 1, 0)}
+                                 : ${#numbers.formatDecimal(line.capDollars(), 1, 'DEFAULT', 2, 'DEFAULT')})">
                     <th:block th:with="name=${line.who().name() == 'ME'} ? #{admin.users.me(${line.name()})} : ${line.name()},
                                        spent=${cap == null} ? #{admin.users.spendFree(${today}, ${month})}
                                            : #{admin.users.spendCap(${today}, ${month}, ${cap})},
@@ -115,7 +115,7 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Marco R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">marco@example.com</span>
-                                <span class="record-sub" th:text="${spent}">0,02 € oggi · 0,31 su 1 €</span>
+                                <span class="record-sub" th:text="${spent}">0,02 $ oggi · 0,31 su 2,81 $</span>
                                 <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
                                 <span class="record-sub" th:text="${opened}">Oggi 18:42 · 35 nel mese</span>
                             </span>
@@ -129,7 +129,7 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Sara B.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">sara@example.com</span>
-                                <span class="record-sub" th:text="${spent}">0,00 € oggi · 0,00 su 0,20 €</span>
+                                <span class="record-sub" th:text="${spent}">0,00 $ oggi · 0,00 su 0,34 $</span>
                                 <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
                                 <span class="record-sub" th:text="${opened}">12 giorni fa · 0 nel mese</span>
                             </span>
@@ -140,7 +140,7 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Davide R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">davide@example.com</span>
-                                <span class="record-sub" th:text="${spent}">0,21 € oggi · 1,94 € nel mese</span>
+                                <span class="record-sub" th:text="${spent}">0,21 $ oggi · 1,94 $ nel mese</span>
                                 <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
                                 <span class="record-sub" th:text="${opened}">Oggi, 4 volte · 71 nel mese</span>
                             </span>
@@ -168,11 +168,11 @@
     <dialog class="checkin-dialog" id="piano" th:if="${sheetLine != null}"
             open data-sheet-autoopen="1" data-sheet-autoopen-drop="piano"
             th:with="mine=${sheetLine.who().name() == 'ME'},
-                     today=${#numbers.formatDecimal(sheetLine.todayEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                     month=${#numbers.formatDecimal(sheetLine.monthEuros(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                     cap=${sheetLine.capEuros() == null} ? null : (${sheetLine.capWhole()}
-                         ? ${#numbers.formatDecimal(sheetLine.capEuros(), 1, 0)}
-                         : ${#numbers.formatDecimal(sheetLine.capEuros(), 1, 'DEFAULT', 2, 'DEFAULT')})"
+                     today=${#numbers.formatDecimal(sheetLine.todayDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                     month=${#numbers.formatDecimal(sheetLine.monthDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                     cap=${sheetLine.capDollars() == null} ? null : (${sheetLine.capWhole()}
+                         ? ${#numbers.formatDecimal(sheetLine.capDollars(), 1, 0)}
+                         : ${#numbers.formatDecimal(sheetLine.capDollars(), 1, 'DEFAULT', 2, 'DEFAULT')})"
             th:attr="aria-label=${sheetLine.name()}">
         <form class="checkin-form" method="post" th:action="@{'/admin/utenti/' + ${sheetLine.id()} + '/piano'}" data-send-once>
             <input type="hidden" name="p" th:value="${users.page()}">
@@ -191,7 +191,7 @@
                 <p class="muted profile-sheet-note" th:unless="${mine}"
                    th:text="${cap == null}
                             ? #{admin.sheet.summary(${today}, ${month}, ${sheetLine.todayOpens()}, ${sheetLine.monthOpens()})}
-                            : #{admin.sheet.summaryCap(${today}, ${month}, ${cap}, ${sheetLine.todayOpens()}, ${sheetLine.monthOpens()})}">AI: 0,02 € today.</p>
+                            : #{admin.sheet.summaryCap(${today}, ${month}, ${cap}, ${sheetLine.todayOpens()}, ${sheetLine.monthOpens()})}">AI: $0.02 today.</p>
                 <p class="field-label" th:text="#{admin.sheet.plan}">Plan</p>
                 <fieldset class="programme-kinds profile-picks">
                     <label class="programme-pill" th:each="choice : ${sheetChoices}">

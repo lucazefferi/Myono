@@ -1,5 +1,6 @@
 import Capacitor
 import HealthKit
+import Photos
 import UIKit
 import WebKit
 
@@ -20,6 +21,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startRunTracking", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopRunTracking", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "runFixes", returnType: CAPPluginReturnPromise)
@@ -97,6 +99,54 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.18 * Double(beat)) { generator.impactOccurred() }
             }
             call.resolve()
+        }
+    }
+
+    /// La cartolina di un allenamento nelle Foto o nel foglio di condivisione (27/11, Davide: «ancora non fa salvare né
+    /// condividere storie dalla versione app mobile»). La pagina passava da navigator.share di WKWebView, che dopo la
+    /// composizione della cartolina non aveva piu' il tocco e rifiutava in silenzio. Qui: solo la pagina fidata, solo un
+    /// JPEG (i primi byte), al piu' 12 MB e 4096 punti per lato. «save» lo aggiunge alle Foto con il permesso di sola
+    /// aggiunta (NSPhotoLibraryAddUsageDescription: la libreria non si legge mai); «share» apre il foglio di iOS. Il file
+    /// non resta da nessuna parte nell'app.
+    @objc func shareImage(_ call: CAPPluginCall) {
+        let mode = call.getString("mode") ?? ""
+        guard mode == "save" || mode == "share" else { call.reject("Unknown mode", "MODE"); return }
+        DispatchQueue.main.async {
+            // Prima chi chiede, poi l'immagine: una pagina che non e' la nostra non fa decodificare niente.
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            guard let text = call.getString("data"), text.utf8.count <= 16_000_000,
+                  let data = Data(base64Encoded: text), data.count <= 12_000_000,
+                  data.starts(with: [0xFF, 0xD8, 0xFF]),
+                  let image = UIImage(data: data),
+                  image.size.width * image.scale <= 4096, image.size.height * image.scale <= 4096 else {
+                call.reject("Not a picture", "IMAGE")
+                return
+            }
+            if mode == "save" {
+                PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+                    guard status == .authorized || status == .limited else {
+                        call.reject("Photos not allowed", "DENIED")
+                        return
+                    }
+                    PHPhotoLibrary.shared().performChanges({
+                        PHAssetChangeRequest.creationRequestForAsset(from: image)
+                    }, completionHandler: { done, _ in
+                        if done { call.resolve(["done": true]) } else { call.reject("Not saved", "FAILED") }
+                    })
+                }
+                return
+            }
+            guard let host = self.bridge?.viewController, let view = self.bridge?.webView else {
+                call.reject("No screen", "FAILED")
+                return
+            }
+            let sheet = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+            // Su iPad il foglio e' un fumetto, e senza un punto da cui parte iOS chiude l'app.
+            sheet.popoverPresentationController?.sourceView = view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80,
+                                                                      width: 1, height: 1)
+            sheet.completionWithItemsHandler = { _, completed, _, _ in call.resolve(["done": completed]) }
+            (host.presentedViewController ?? host).present(sheet, animated: true)
         }
     }
 

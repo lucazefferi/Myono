@@ -660,6 +660,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (4) — Le attive del giorno dal telefono non valgono meno degli allenamenti che il telefono ha portato
 - 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
 - 2026-11-20 (6) — Le attive di oggi sono la giornata del telefono più gli allenamenti, e il telefono dice quali ha già
+- 2026-11-27 (7) — Le calorie di un allenamento dal telefono si salvano come arrivano, e la seduta di Myono unita all'orologio è misurata
+- 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 
 ### Interfaccia e marchio
@@ -1043,6 +1045,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
 - 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 - 2026-11-27 (3) — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
+- 2026-11-27 (6) — La cartolina nell'app: «Salva l'immagine» e «Condividi» li fa il telefono, non la condivisione di WKWebView
 
 ### Sicurezza, dati e produzione
 
@@ -1138,6 +1141,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
 - 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi, e il freno giornaliero conta il consumo vero: la cache a un decimo
+- 2026-11-27 (5) — Le cifre di costo dell'AI in dollari, come la fattura, e il tetto al mese tarato in dollari
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54377,3 +54381,141 @@ token: dire l'ora vera vuol dire portarla attraverso le otto superfici che rifiu
 
 **Prove**: `ACachedTokenWeighsATenthTest` (il decimo, il legame con il listino, la stima dei giri, e sei domande lunghe di un Pro
 che non vuotano più il secchio), vista rossa togliendo il peso e la stima.
+
+## 2026-11-27 (5) — Le cifre di costo dell'AI in dollari, come la fattura, e il tetto al mese tarato in dollari
+
+Davide, 27/11, con la dashboard di OpenAI accanto al menu: 4,40 USD da una parte, 3,78 € dall'altra, e *«Ah ma ChatGPT è in
+dollari e noi in euro»*; poi *«D'ora in poi mostra le cifre di costo in dollari ovunque, tara limite mensile di conseguenza»*.
+
+**Prima.** I prezzi del modello sono in dollari, e `AiSpendMeter` li divideva per un cambio fisso del 05/10 (1 € = 1,124 $). Il
+menu, la pagina «Utenti» e il tetto al mese dei piani dicevano euro: lo stesso consumo, confrontato con la fattura, sembrava
+un'altra spesa, e un cambio fisso diventa falso col tempo.
+
+**Ora.** Nessun cambio: `AiSpendMeter.dollars` è l'unico posto dove dei token diventano una spesa, in dollari. Il menu laterale
+(«0,04 $», «36,5 cent»; sotto, la data dei prezzi e «come la fattura»), la pagina «Utenti» («0,04 $ oggi · 0,31 su 2,81 $») e il
+tetto al mese (`MonthlySpend`, `PlanCaps.Caps.monthDollars`). Il tetto è **lo stesso**, detto in dollari al cambio che il menu
+usava: Pro 2,50 € → **2,81 $** (0,70 $ a settimana, 10 centesimi il primo giorno), Gratuito 0,30 € → **0,34 $**, la prova 1,17 € →
+**1,31 $** (calcolata, come prima). La proprietà cambia nome, `app.ai.month-euro.*` → `app.ai.month-usd.*`: su Railway non c'è
+(i valori stanno in `application.properties`), quindi niente da fare a mano. Il fusibile di `LIMITI.md` è detto in dollari, 8 $
+(il caso peggiore è 7,80 $), e la prova si chiama `TheFuseHasAPriceInDollarsTest`.
+
+**Non toccato, di proposito.** I prezzi degli abbonamenti della pagina d'ingresso (8,25 €, 99 €) sono il prezzo per l'atleta, non
+un costo, e restano in euro. Le misure storiche di `OPERAZIONI.md` (il costo per utente del 21/11) restano come sono state lette.
+
+**Prove**: `AiSpendMeterTest`, `TheSpendIsInTheMenuTest` (nessun «€» nel menu), `MonthlySpendTest` (un centesimo è di dollaro),
+`AthletePlanCapsTest.theShippedNumbersAreTheDecidedOnes` (rossa con i numeri di prima), `TheFuseHasAPriceInDollarsTest`.
+
+## 2026-11-27 (6) — La cartolina nell'app: «Salva l'immagine» e «Condividi» li fa il telefono, non la condivisione di WKWebView
+
+Davide, 27/11: *«ancora non fa salvare né condividere storie dalla versione app mobile [...] ti avrò detto 4 volte di
+sistemarlo»*. Le volte prima: il 01/11 («Salva l'immagine» scaricava invece di aprire il foglio), il 16/11 (iOS chiudeva l'app
+senza `NSPhotoLibraryAddUsageDescription`, 2026-11-16 (1)). Il permesso c'è dalle build dopo il 16/11, e non bastava.
+
+**La causa, per quello che si può dire senza un iPhone qui.** Nell'app i due bottoni passavano da `navigator.share` di WKWebView,
+che apre il foglio solo se il tocco è ancora «vivo». Prima di chiamarlo la pagina compone la cartolina (`toBlob`, asincrona, 1080
+× 1920): in Safari la catena regge, in WKWebView il tocco era già scaduto e la promessa veniva rifiutata, e il `catch` la prendeva
+per un «annulla» e non diceva niente. Il sintomo è quello riferito: si tocca e non succede nulla. Su Android la WebView non ha
+`navigator.share`, e un `<a download>` non scarica: «Salva» non faceva niente, «Condividi» non c'era.
+
+**Ora.** Un comando del plugin di casa, `shareImage`, su iPhone e su Android: la pagina gli dà la cartolina in JPEG (base64) e
+`mode`, «save» o «share», e nient'altro. Su iPhone «save» la aggiunge alle Foto con il permesso di sola aggiunta
+(`PHPhotoLibrary`, `.addOnly`: la libreria non si legge mai), «share» apre il foglio di iOS (`UIActivityViewController`, con il
+punto di partenza per l'iPad). Su Android l'immagine va in Immagini/Myono con `MediaStore` (da Android 10, senza permessi; prima
+`UNAVAILABLE`), e «share» apre la scelta di Android con la stessa immagine, che quindi resta anche nella galleria. Solo la pagina
+fidata, solo un JPEG riconosciuto dai primi byte, al più 12 MB (e 4096 punti per lato su iPhone). Il bottone dice com'è andata
+per due secondi e mezzo: «Immagine salvata», «Consenti le Foto nelle impostazioni», «Non riuscito, riprova»; l'annullamento
+nel foglio non dice niente. Nel browser tutto com'era.
+
+**Dopo la revisione indipendente** (stesso giorno): il controllo della pagina fidata viene prima della decodifica, su Android la
+scrittura (fino a 12 MB) sta fuori dal thread dell'interfaccia e l'immagine resta nascosta alla galleria finché non è scritta
+(`IS_PENDING`); se la scelta di Android non si apre, l'immagine salvata non diventa «Non riuscito». Un tocco alla volta: due
+tocchi su «Salva» facevano due copie. **Su Android 9** (il plugin parte da Android 9, `MediaStore` senza permessi da Android 10)
+il bottone dice «Serve Android 10 o più» invece di tacere: salvarla lì vorrebbe il permesso di scrivere sulla memoria, da
+decidere. La frase è «Immagine salvata»: su Android non sono le «Foto».
+
+**Serve l'app nuova**: il comando sta nell'app, e un'app installata prima risponde `UNIMPLEMENTED` - la pagina allora fa come
+prima, con il guasto di prima. Il workflow `mobile` da `main` con TestFlight (e, per Android, l'APK quando ci saranno i segreti
+della firma, DA-FARE §64).
+
+**Non verificato**: su un telefono vero, né iPhone né Android. Le prove guardano il codice nativo (`run-native.test.mjs`: la
+pagina fidata, il JPEG, il tetto, `.addOnly`, il fumetto dell'iPad, `MediaStore`) e la pagina (chiede prima al telefono, e con
+un'app di prima ricade sul browser).
+
+## 2026-11-27 (7) — Le calorie di un allenamento dal telefono si salvano come arrivano, e la seduta di Myono unita all'orologio è misurata
+
+Davide, 27/11, con la palestra fatta con «Esegui» e registrata anche dal Garmin: in Garmin «Calorie totali 415», in Myono la
+carta dell'ultima sessione «539 kcal, di cui 415 attive»; e «Bruciate oggi», che diceva 384 attive in Home e in Alimentazione,
+sceso a 184 dopo la seconda sincronizzazione a mano, quella che ha portato l'allenamento del Garmin (da 8 a 9). *«Le 415 sono le
+totali non le attive.»*
+
+**Due difetti.**
+
+1. **Il riposo contato due volte.** Fino al 20/10 i telefoni mandavano le calorie attive dell'allenamento, e
+   `HealthWorkoutService` ci aggiungeva il riposo dei minuti per salvarle totali (S-070). Dal 20/10 (2026-10-20 (2)) il plugin
+   manda già il totale - su iPhone le statistiche dell'allenamento, attive più riposo; su Android `TotalCaloriesBurnedRecord` -
+   e il server ha continuato ad aggiungere il riposo: 415 + 124 di riposo per 83 minuti = 539. Ora il server salva quello che
+   arriva. Dove il telefono ha solo le attive (Garmin Connect in Salute non scrive il riposo) la cifra resta quella, un po'
+   bassa per Apple Watch e giusta per Garmin, che le scrive come il suo totale.
+2. **La seduta unita non contava più.** La palestra fatta qui resta della fonte di Myono (`IN_APP`) anche quando le si unisce
+   l'allenamento dell'orologio, che le porta le sue calorie (`DuplicateWorkoutMerge`: misurato batte stima). Per
+   `DailyEnergyService` era quindi «arrivata dal telefono» ma «stimata»: non si sommava alla giornata del telefono (ci è già
+   dentro) e non ne faceva il pavimento (solo le calorie misurate, revisione del 20/11). Prima che il Garmin arrivasse era una
+   seduta che il telefono non aveva visto, e si sommava: 184 + la seduta = 384. Dopo, restavano le 184 di Salute, che la
+   palestra del Garmin non la conta (come il 20/11). Ora una seduta con una fonte di dispositivo che ha portato calorie è
+   misurata (`ActivityQueryRepository.TrainedEnergy.deviceKcal`, dalle calorie di `activity_sources`), e fa il pavimento: oggi
+   la più alta fra le 184 del telefono e le attive del Garmin (415 meno il riposo dei minuti, circa 290).
+
+**Non fatto.**
+- **Gli allenamenti già salvati** da Salute o Health Connect fra il 20/10 e il 27/11 **restano con il riposo in più**, anche se il
+  telefono li rimanda: un invio nuovo riempie le calorie solo dove mancano (`NewActivity.gapsFilledBy`). Ricalcolarli è una
+  decisione chiesta a Davide; una migrazione dovrebbe sapere quali righe hanno ancora le calorie del telefono e non quelle di
+  un'altra fonte unita dopo. (La prima versione di questa voce diceva che si correggevano rimandandoli: la revisione
+  indipendente ha trovato che non è vero.)
+- **Su iOS 15**, e in un'app di prima del 20/10, il plugin manda `totalEnergyBurned`, che per Apple è energia attiva: salvata come
+  totale è un po' bassa, come il caso delle sole attive sopra. Le app di oggi sono tutte dopo il 20/10.
+- Il conto della giornata resta la regola del 21/11 (la più alta, non la somma).
+
+**E una regola sola per «misurata».** La revisione indipendente ha trovato la prima versione di `device_kcal` diversa dalla regola
+della pagina dell'allenamento (`ActivityService.caloriesMeasured`): la SQL contava anche la foto e chiedeva le calorie, la pagina
+no. Ora tutte e due tengono fuori le stesse fonti (`ActivityService.NOT_A_DEVICE`: a mano, nell'app, la foto) e chiedono che il
+dispositivo abbia portato le calorie: un orologio unito senza calorie lascia la nostra stima, e la pagina non la dice più
+misurata. `TheMeasuredRuleIsOneTest` tiene uguali le due copie, e `ActivityServiceSourcesTest` ha il caso dell'orologio senza
+calorie; tutte e due viste rosse sulla forma di prima.
+
+**Prove**: `HealthWorkoutServiceTest.thePhonesCaloriesAreAlreadyTotal` (prima chiedeva il riposo aggiunto),
+`DailyEnergyServiceTest.aSessionJoinedByTheWatchIsMeasured`, vista rossa senza `deviceKcal`.
+
+## 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
+
+Davide, 27/11: finita la palestra con il Garmin, la notifica di Strava era arrivata subito, ma per vederla in Myono ha dovuto
+aprire Garmin Connect, aspettare che la scrivesse in Salute e poi sincronizzare a mano due volte; poi *«indaga su come rendere
+più immediata sincronizzazione con garmin/salute»* e *«iPhone ma anche Android deve sincronizzare immediatamente!»*.
+
+**Cosa c'era.** La catena è orologio → Garmin Connect → Salute (o Health Connect) → Myono. Il primo tratto non dipende da noi:
+Garmin Connect scrive in Salute quando si sincronizza, all'apertura o quando iOS lo lascia lavorare in sottofondo. Il
+secondo sì: Myono legge il telefono a ogni apertura, al ritorno in primo piano e ogni cinque minuti con la Home aperta, ma
+gli allenamenti li rileggeva **al più ogni mezz'ora** (`FULL_EVERY_MS`, 23/11), perché trenta giorni di allenamenti possono
+volere tre minuti. Le letture in mezzo prendevano passi, calorie e sonno e saltavano gli allenamenti: quello appena scritto
+in Salute arrivava solo con il bottone, che rilegge sempre tutto.
+
+**Ora.** La lettura breve chiede al telefono gli allenamenti degli **ultimi 7 giorni** (`recentWorkoutWindow`, `health-sync.js`),
+i giorni di passi e sonno - Davide: *«Deve importare allenamenti degli ultimi 7 giorni non 48 ore. Se sonno e passi leggendo 7
+giorni è così rapida allora saranno anche gli allenamenti»* (la prima versione, di poco prima, ne chiedeva 48 ore). È un pezzo
+della finestra di trenta giorni che il server ha dato, che il server valida come sempre, e non segna l'ora della lettura lunga:
+i trenta giorni restano ogni mezz'ora. Un allenamento costa più di un giorno di passi (il battito, i giri, le distanze), ma
+in una settimana sono una decina: da misurare su un telefono vero. Il server non cancella quello che un invio non porta, quindi chiedere meno giorni non toglie
+niente. iPhone e Android insieme: i due lettori nativi accettano già ogni finestra dentro i 31 giorni, quindi arriva con il
+deploy, **senza un'app nuova**. I tetti reggono: una lettura automatica al più al minuto, contro sei invii di allenamenti al
+minuto per atleta (`HealthRequestFilter`).
+
+**Non fatto, e perché.**
+- **La lettura con l'app chiusa** (HealthKit che sveglia l'app quando Salute riceve un allenamento, la «consegna in
+  sottofondo»; su Android un lavoro periodico): vuole un'app nuova, un permesso in più, e un modo di mandare dati al server
+  senza la pagina, cioè una credenziale nel codice nativo. È una decisione di Luca, chiesta nella risposta.
+- **Garmin direttamente** (Garmin Health API, senza passare da Salute): l'unica strada davvero immediata, ma Garmin la dà solo
+  ai partner approvati. Decisione di Luca.
+- **Quando Garmin Connect scrive in Salute**: non si comanda da qui.
+
+**Prove**: `mobile/tests/protocol.test.mjs`, *la lettura breve chiede gli allenamenti degli ultimi 7 giorni* (i 7 giorni, mai
+prima dell'inizio del server, null su una finestra che non si legge), vista rossa senza la funzione.
+

@@ -88,22 +88,20 @@ class HealthWorkoutServiceTest {
     }
 
     /**
-     * Le calorie del telefono sono attive, e si salvano totali.
+     * Le calorie del telefono arrivano gia' totali, e si salvano come arrivano.
      *
-     * <p>Scan S-070. Health Connect manda {@code ActiveCaloriesBurnedRecord}, HealthKit il
-     * {@code totalEnergyBurned} di un allenamento, che per Apple e' energia attiva. La colonna invece
-     * vuol dire TOTALE - attive piu' il riposo dei minuti, come un orologio - e il monitor ne toglie il
-     * riposo: 620 attive salvate cosi' com'erano diventavano circa 530 nel conto del giorno.
+     * <p>Dal 20/10 il plugin manda il totale dell'allenamento (su iPhone le statistiche, attive piu' riposo; su Android
+     * {@code TotalCaloriesBurnedRecord}), e il server ci aggiungeva ancora il riposo dei minuti, come quando arrivavano le
+     * attive (scan S-070). Davide, 27/11, la palestra del Garmin: «415 calorie totali» in Garmin, «539 kcal, di cui 415
+     * attive» in Myono.
      */
     @Test
-    void thePhonesActiveCaloriesAreStoredAsTotal() {
+    void thePhonesCaloriesAreAlreadyTotal() {
         service.save(USER, upload(List.of(workout("kcal", NOW.minusSeconds(3600), NOW))), window());
 
         var captured = ArgumentCaptor.forClass(NewActivity.class);
         verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), any());
-        assertThat(captured.getValue().calories())
-                .isEqualTo(RestingMetabolism.totalKcal(620, 3600, profile()))
-                .isGreaterThan(620);
+        assertThat(captured.getValue().calories()).isEqualTo(620);
     }
 
     /**

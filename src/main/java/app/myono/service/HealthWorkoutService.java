@@ -262,24 +262,16 @@ public class HealthWorkoutService {
                 ? elapsed : workout.movingTimeSeconds();
         Double load = trainingLoad.calculate(
                 loadDuration, workout.averageHeartRate(), maxHr, null);
+        // Le calorie sono gia' totali, attive piu' riposo, e si salvano come arrivano (27/11). Fino al 20/10 i telefoni
+        // mandavano le attive e qui si aggiungeva il riposo dei minuti (scan S-070); dal 20/10 il plugin manda il totale
+        // (su iPhone le statistiche dell'allenamento, attive piu' riposo; su Android TotalCaloriesBurnedRecord), e il
+        // riposo si contava due volte. Davide, 27/11, la palestra del Garmin: «415 calorie totali» in Garmin, «539 kcal,
+        // di cui 415 attive» in Myono. Dove il telefono ha solo le attive (un'app che il riposo non lo scrive, come Garmin
+        // Connect in Salute) la cifra resta quella, un po' bassa come dice il plugin - e per Garmin e' il suo totale.
         return new NewActivity(workout.startTime(), sport.id(), elapsed,
                 workout.movingTimeSeconds(), workout.distanceMeters(), workout.averageHeartRate(),
                 workout.maxHeartRate(), pace, workout.averagePowerWatts(), workout.maxPowerWatts(),
-                cadence, workout.elevationGainMeters(), totalKcal(workout, elapsed, profile), load,
+                cadence, workout.elevationGainMeters(), workout.calories(), load,
                 workout.externalId(), provider);
-    }
-
-    /**
-     * Le calorie del telefono come le salva questa applicazione: totali.
-     *
-     * <p>Tutti e due i telefoni mandano calorie ATTIVE - Health Connect le legge da
-     * {@code ActiveCaloriesBurnedRecord}, HealthKit dal {@code totalEnergyBurned} dell'allenamento,
-     * che per Apple e' energia attiva. La colonna vuol dire totale, attive piu' il riposo dei minuti,
-     * come la scrive un orologio e come la scrive una seduta fatta qui (RestingMetabolism); salvate
-     * come arrivavano, il monitor ne toglieva il riposo una seconda volta. Scan S-070.
-     */
-    private static Integer totalKcal(HealthWorkoutUpload.Workout workout, int elapsedSeconds,
-            AthleteProfile profile) {
-        return RestingMetabolism.totalKcal(workout.calories(), elapsedSeconds, profile);
     }
 }

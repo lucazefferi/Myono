@@ -23,7 +23,7 @@ import app.myono.model.PlanInForce;
  * <p><b>Le settimane</b>: le prime hanno 7 giorni, l'ultima arriva fino al rinnovo e tiene i giorni che avanzano, quindi un
  * mese ha quattro settimane e la quarta ne ha 7-10. Ognuna ha la sua parte uguale del tetto (un quarto in un mese). La
  * regola è una sola anche per <b>la prova</b>, che è un mese di 14 giorni (15 date, perché parte e finisce a metà di un
- * giorno: la seconda settimana ne ha 8) con due settimane, metà dei 1,50 € ciascuna.
+ * giorno: la seconda settimana ne ha 8) con due settimane, metà del suo tetto ciascuna (1,31 $ dal 27/11).
  *
  * <p><b>Tutto nel fuso {@link #ZONE}</b>, non in quello dell'atleta: il fuso lo manda il browser, e cambiarlo sposterebbe i
  * confini del mese, della settimana e del giorno, cioè regalerebbe un giorno a chi lo cambia.
@@ -86,7 +86,7 @@ public record RenewalMonth(LocalDate start, LocalDate renewal) {
     /**
      * L'istante da cui conta il mese di questo piano: il primo giorno del mese, o la partenza del piano se è più tardi -
      * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non è del mese del Pro, e quello
-     * che si spende in prova non è dei 0,20 € del Gratuito. Lo chiedono il guardiano ({@link MonthlySpend}) e la pagina
+     * che si spende in prova non è dei 0,34 $ del Gratuito. Lo chiedono il guardiano ({@link MonthlySpend}) e la pagina
      * «Utenti», così la cifra «su» il tetto è quella che il tetto conta.
      */
     public Instant countsFrom(AthletePlans.InForce plan) {

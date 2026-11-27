@@ -184,6 +184,17 @@ public class ActivityQueryRepository {
     static final int NAMED_READ = 500;
 
     /**
+     * Se un dispositivo ha portato le sue calorie all'allenamento {@code a} (27/11): la regola di
+     * {@code ActivityService.caloriesMeasured}, con le fonti di {@code ActivityService.NOT_A_DEVICE} ripetute qui perché una
+     * query è una costante; {@code TheMeasuredRuleIsOneTest} le tiene uguali.
+     */
+    static final String DEVICE_KCAL = """
+            EXISTS (SELECT 1 FROM activity_sources s
+                     WHERE s.activity_id = a.id AND s.user_id = a.user_id
+                       AND s.calories IS NOT NULL
+                       AND s.provider NOT IN ('MANUAL', 'IN_APP', 'PHOTO'))""";
+
+    /**
      * Se un dispositivo ha osservato l'allenamento {@code a}: un'osservazione che non è nostra, né scritta a mano né fatta
      * nell'app. Quando un orologio si unisce a una riga fatta qui la fonte della riga resta {@code IN_APP} o {@code MANUAL}
      * ({@code DuplicateWorkoutMerge}), ma calorie e carico sono suoi: il ricalcolo di un nome letto non li deve toccare
@@ -288,7 +299,9 @@ public class ActivityQueryRepository {
                        (a.source IN ('HEALTHKIT', 'HEALTH_CONNECT')
                         OR EXISTS (SELECT 1 FROM activity_sources s
                                    WHERE s.activity_id = a.id AND s.user_id = a.user_id
-                                     AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))) AS from_phone
+                                     AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))) AS from_phone,
+                       """ + DEVICE_KCAL + """
+                 AS device_kcal
                 FROM activities a
                 WHERE a.user_id = ? AND a.start_time >= ?
                 """,
@@ -300,7 +313,8 @@ public class ActivityQueryRepository {
                         rs.getString("source"),
                         decimal(rs, "distance_m"),
                         decimal(rs, "elevation_gain_m"),
-                        rs.getBoolean("from_phone")),
+                        rs.getBoolean("from_phone"),
+                        rs.getBoolean("device_kcal")),
                 userId, java.sql.Timestamp.from(since));
     }
 
@@ -316,9 +330,17 @@ public class ActivityQueryRepository {
      * @param elevationGainMeters the climb, which that same equation charges for
      * @param fromPhone       whether it also arrived from the phone (Apple Health, Health Connect): its calories are then
      *                        already inside the phone's total of the day (20/10)
+     * @param deviceKcal      whether a device among its sources brought calories (27/11): a session done here and joined
+     *                        by the watch carries the watch's figure, which the merge writes over our estimate
      */
     public record TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal,
-            String source, Double distanceMeters, Double elevationGainMeters, boolean fromPhone) {
+            String source, Double distanceMeters, Double elevationGainMeters, boolean fromPhone, boolean deviceKcal) {
+
+        /** Senza sapere se un dispositivo ha portato calorie: quelle di una riga che non viene da qui sono sue. */
+        public TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal, String source,
+                Double distanceMeters, Double elevationGainMeters, boolean fromPhone) {
+            this(sport, durationSeconds, providerKcal, source, distanceMeters, elevationGainMeters, fromPhone, false);
+        }
 
         /** Senza sapere se è arrivato dal telefono: un allenamento che non c'è arrivato. */
         public TrainedEnergy(SportType sport, Integer durationSeconds, Integer providerKcal, String source,
@@ -339,11 +361,18 @@ public class ActivityQueryRepository {
          * calories out from what was typed, against the athlete's own metabolism. It is an estimate
          * like the tracker's, and it lost the «Stima» marker because only IN_APP was named here
          * (scan S-068).
+         *
+         * <p><b>Unless a device joined it</b> (27/11, Davide, «ha incasinato la lettura delle calorie attive»): the gym
+         * done here with «Esegui» and recorded by the Garmin keeps IN_APP as its source, and the merge writes the watch's
+         * calories over our estimate ({@code DuplicateWorkoutMerge}). Read as an estimate, it arrived from the phone and
+         * was not measured, so it counted neither on top of the phone's day nor as its floor: the day's active calories
+         * fell from 384 to the phone's 184 when the watch's session arrived.
          */
         public boolean isMeasured() {
             return providerKcal != null
-                    && !app.myono.model.Activity.SOURCE_IN_APP.equals(source)
-                    && !app.myono.model.Activity.SOURCE_MANUAL.equals(source);
+                    && (deviceKcal
+                        || !app.myono.model.Activity.SOURCE_IN_APP.equals(source)
+                            && !app.myono.model.Activity.SOURCE_MANUAL.equals(source));
         }
     }
 

@@ -170,7 +170,7 @@ class TokensAreReservedBeforeTheCallTest {
                 TestCaps.monthly(calls), 1000, 0, 50, 0, 30);
         // Tre centesimi spesi stamattina in un pasto scritto: 67.440 token in uscita, non una domanda della settimana.
         ledger.called(athlete, "meal-estimate", 1, java.time.Duration.ofMinutes(1), 3 * 22_480);
-        assertThat(AiSpendMeter.euros("gpt-6-luna", 0, 0, AiBudgetGuard.QUESTION_ESTIMATE))
+        assertThat(AiSpendMeter.dollars("gpt-6-luna", 0, 0, AiBudgetGuard.QUESTION_ESTIMATE))
                 .as("un completamento ci starebbe").isLessThan(new java.math.BigDecimal("0.02"));
 
         int attempts = 5;
@@ -225,7 +225,7 @@ class TokensAreReservedBeforeTheCallTest {
                 .as("ha risposto senza dire quanto: la stima, anche passato il volo").isEqualTo(AiBudgetGuard.QUESTION_ESTIMATE);
         assertThat(AiBudgetGuard.tokensOf(new AiCallMoment(old, "meal-estimate", null, null, null, null)))
                 .as("senza modello: fallita").isZero();
-        assertThat(TestCaps.monthly(calls).eurosOf(new AiCallMoment(old, "meal-estimate", null, "gpt-6-luna", null, null),
+        assertThat(TestCaps.monthly(calls).dollarsOf(new AiCallMoment(old, "meal-estimate", null, "gpt-6-luna", null, null),
                 Instant.now())).isPositive();
     }
 

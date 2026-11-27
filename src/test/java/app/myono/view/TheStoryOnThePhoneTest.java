@@ -56,11 +56,13 @@ class TheStoryOnThePhoneTest {
     }
 
     @Test
-    @DisplayName("«Salva l'immagine»: su iPhone e nell'app il foglio del telefono, altrove lo scaricamento")
+    @DisplayName("«Salva l'immagine»: nell'app il telefono, su iPhone nel browser il foglio, altrove lo scaricamento")
     void savingReachesThePhotos() throws IOException {
         String script = script();
-        assertThat(function(script, "salva")).contains("if (salvaDalFoglio())").contains("condividiNativo()")
-                .contains("a.download = \"myono.jpg\"");
+        assertThat(function(script, "salva")).as("nell'app prima il comando del telefono (27/11), poi la strada del browser")
+                .contains("if (nativeImage())").contains("shareFromThePhone(\"save\"").contains("saveFromTheBrowser()");
+        assertThat(function(script, "saveFromTheBrowser")).contains("if (salvaDalFoglio())")
+                .contains("shareFromTheBrowser()").contains("a.download = \"myono.jpg\"");
         assertThat(function(script, "salvaDalFoglio")).contains("iPhone|iPad|iPod").contains("isNativePlatform")
                 .contains("navigator.canShare");
     }

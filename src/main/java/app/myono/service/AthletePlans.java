@@ -198,7 +198,7 @@ public final class AthletePlans {
      *
      * <p><b>Il Gratuito dall'istante più tardi</b> fra il giorno in cui il piano è stato scritto ({@code plan_since}), la
      * fine di una prova già passata e l'iscrizione: quello che si spende in prova o su un altro piano non conta nei suoi
-     * 0,20 €. Fino alla revisione del 22/11 era la fine della prova o l'iscrizione, e {@code plan_since} non contava: chi
+     * 0,34 $. Fino alla revisione del 22/11 era la fine della prova o l'iscrizione, e {@code plan_since} non contava: chi
      * passava da Pro a Gratuito restava nel mese del Pro, contro il punto 4 («un cambio di piano lo fa ripartire»), e un
      * Gratuito di prima dei piani aveva il mese dall'iscrizione, con la spesa di prima del deploy dentro (V245 scrive
      * {@code plan_since} al giorno del deploy per gli account che c'erano: la [22/11, dopo] di Luca). Una prova ancora in

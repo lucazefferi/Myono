@@ -196,10 +196,10 @@ public class AdminUsers {
             AiSpend.Spent mine = spent.get(row.id());
             java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
-                    mine == null ? BigDecimal.ZERO : mine.today().euros(),
+                    mine == null ? BigDecimal.ZERO : mine.today().dollars(),
                     mine == null ? 0L : mine.today().tokens(),
-                    mine == null ? BigDecimal.ZERO : mine.month().euros(),
-                    caps.of(plan).monthEuros(), row.todayOpens(), monthOpens.getOrDefault(row.id(), 0L),
+                    mine == null ? BigDecimal.ZERO : mine.month().dollars(),
+                    caps.of(plan).monthDollars(), row.todayOpens(), monthOpens.getOrDefault(row.id(), 0L),
                     seen == null ? null : Math.max(0, ChronoUnit.DAYS.between(seen.toLocalDate(), today)),
                     seen == null ? null : SEEN_AT.format(seen), seen == null ? null : row.lastSeenOn(),
                     Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),

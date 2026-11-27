@@ -140,3 +140,38 @@ test('Android vibrates through haptic too, for the trusted page only, with the s
   assert.match(body, /else -> \{ call\.reject/);
   assert.doesNotMatch(body, /getInt|getDouble|getFloat|getLong/, 'no duration or rhythm comes from the page');
 });
+
+/*
+ * 27/11, Davide: «ancora non fa salvare né condividere storie dalla versione app mobile». Nell'app la cartolina passava da
+ * navigator.share di WKWebView, che dopo la composizione (asincrona) non aveva piu' il tocco e rifiutava in silenzio; su
+ * Android la WebView non ha navigator.share e un <a download> non scarica. Ora lo fa il telefono, con shareImage: solo la
+ * pagina fidata, solo un JPEG con un tetto, «save» o «share» e nient'altro dalla pagina.
+ */
+test('the story card is saved and shared by the phone, for the trusted page only, and only a bounded JPEG', () => {
+  const kotlin = readFileSync(new URL('../health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt',
+      import.meta.url), 'utf8');
+  assert.match(swift, /CAPPluginMethod\(name: "shareImage"/);
+  const ios = swift.split('@objc func shareImage')[1].split('@objc func')[0];
+  assert.match(ios, /self\.trusted\(/);
+  assert.match(ios, /mode == "save" \|\| mode == "share"/);
+  assert.match(ios, /0xFF, 0xD8, 0xFF/, 'a JPEG, by its first bytes');
+  assert.match(ios, /data\.count <= 12_000_000/);
+  assert.match(ios, /requestAuthorization\(for: \.addOnly\)/, 'adds to Photos, never reads them');
+  assert.match(ios, /popoverPresentationController\?\.sourceView/, 'on iPad the sheet needs a place to start from');
+  const android = kotlin.split('fun shareImage(call: PluginCall)')[1].split('@PluginMethod')[0];
+  assert.match(android, /trustedPage\(\)/);
+  assert.match(android, /mode != "save" && mode != "share"/);
+  assert.match(android, /0xD8\.toByte\(\)/);
+  assert.match(android, /bytes\.size > 12_000_000/);
+  assert.match(android, /MediaStore\.Images/);
+});
+
+test('the story page asks the phone first, and an app without the command falls back to the browser', () => {
+  const story = readFileSync(new URL('../../src/main/resources/static/js/story.js', import.meta.url), 'utf8');
+  assert.match(story, /plugin\.shareImage\(\{ mode: mode, data: data \}\)/);
+  assert.match(story, /if \(code === "UNIMPLEMENTED"\) \{/);
+  assert.match(story, /code === "UNAVAILABLE" \? "storyUnavailable"/, "Android 9 says so instead of staying mute");
+  assert.match(story, /button\.dataset\.storyBusy/, "one tap at a time");
+  assert.match(story, /shareFromThePhone\("save"/);
+  assert.match(story, /shareFromThePhone\("share"/);
+});

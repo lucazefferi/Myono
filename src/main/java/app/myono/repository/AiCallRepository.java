@@ -19,7 +19,7 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      *
      * <p>I token sono null per una riga che non li ha ancora scritti - una chiamata in volo, o una fallita - e non zero
      * (14/11): il tetto le conta alla stima della loro corsia ({@code AiBudgetGuard.estimateOf}), e uno zero le avrebbe
-     * fatte passare per gratis. Con il modello, la cache e l'uscita (22/11): la spesa in euro di oggi per il tetto del
+     * fatte passare per gratis. Con il modello, la cache e l'uscita (22/11): la spesa in dollari di oggi per il tetto del
      * piano ({@code MonthlySpend}) si calcola da qui, senza un'altra lettura.
      */
     @Query("""

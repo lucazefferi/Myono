@@ -12,7 +12,8 @@
 
   Due righe: chi guarda, e tutti gli utenti, cioe' la fattura («Tutta l'app che significa? Quanto ho speso io, o
   il costo totale di tutti gli user?», Luca, 04/10: l'etichetta dice la seconda). In testa il modello che risponde in chat.
-  Sotto, da dove viene la cifra: e' una stima, con i prezzi e il cambio di un giorno.
+  Sotto, da dove viene la cifra: e' una stima in dollari, come la fattura di OpenAI (dal 27/11; prima in euro a un cambio
+  fisso), con i prezzi di un giorno.
 
   Si rilegge APRENDO IL MENU (app.js manda «drawer-opened», AiSpendController risponde con questo frammento):
   una risposta della chat arriva senza una pagina nuova, e il menu avrebbe ancora le cifre di prima. Senza
@@ -38,15 +39,15 @@
             <td th:each="figure : ${ {row.today(), row.month()} }">
                 <span class="ai-spend-tokens" th:text="#{ai.spend.tokens(${figure.tokens()})}">43,210</span>
                 <span class="ai-spend-cost"
-                      th:text="${figure.underAEuro()} ? #{ai.spend.cents(${figure.cents()})}
-                                                   : #{ai.spend.euros(${figure.euros()})}">1.4 cents</span>
+                      th:text="${figure.underADollar()} ? #{ai.spend.cents(${figure.cents()})}
+                                                   : #{ai.spend.dollars(${figure.dollars()})}">1.4 cents</span>
             </td>
         </tr>
         </tbody>
     </table>
     <p class="ai-spend-note"
-       th:text="#{ai.spend.note(${when.formatDate(aiSpend.pricesOf(), 'dd/MM/yyyy')}, ${aiSpend.usdPerEur()})}">
-        Tokens in and out. The cost is an estimate with OpenAI prices and the exchange rate of 04/10/2026.</p>
+       th:text="#{ai.spend.note(${when.formatDate(aiSpend.pricesOf(), 'dd/MM/yyyy')})}">
+        Tokens in and out. The cost is an estimate in dollars with OpenAI prices of 05/10/2026, like the invoice.</p>
     <p class="ai-spend-note" th:unless="${#lists.isEmpty(aiSpend.unpriced())}"
        th:text="#{ai.spend.unpriced(${#strings.listJoin(aiSpend.unpriced(), ', ')})}">No price for: gpt-5</p>
 </section>

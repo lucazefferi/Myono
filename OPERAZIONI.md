@@ -73,7 +73,7 @@ month starts there. It counts at once (`AthletePlans.forget`), leaves a line in 
 admin's row is read-only**, and the server refuses a change to it with a 403 (DECISIONI 2026-11-22 (10), punto 7): an admin
 changes the other admin only by hand. Every row says the AI spend of today and of **the month of that athlete's plan**,
 from its renewal day (`RenewalMonth`, Europe/Rome, the same month the cap counts; «Senza limiti» from the 1st), against the
-plan's month cap from `app.ai.month-euro.*` (§8: 2,50 € Pro, 0,30 € Gratuito, 1,17 € the trial, since 24/11) - and the last
+plan's month cap from `app.ai.month-usd.*` (§8: 2,81 $ Pro, 0,34 $ Gratuito, 1,31 $ the trial; in dollars like the OpenAI invoice since 27/11, the same caps as the 2,50 € and 0,30 € of 24/11) - and the last
 access with its hour, Europe/Rome («Oggi 18:42 · 35 nel mese»; `users.last_seen_at`, V247, below), with the
 openings of today and of the same month (`app_opens`). Since 22/11 evening the row also shows **the account's email** (to the
 admins only). Three queries a page, never one a row. Until the merge with the caps per plan (22/11) it was the calendar month for everybody, with the caps written in
@@ -1361,6 +1361,11 @@ ancora di essere riprese, in sola lettura:
 
 **Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
 
+**Un'app nuova da pubblicare, per salvare e condividere la cartolina** (27/11, DECISIONI 2026-11-27 (6)): nell'app «Salva
+l'immagine» e «Condividi» li fa il telefono (`shareImage`), e con l'app di prima continuano a non fare niente. Arriva con lo
+stesso workflow `mobile` da `main` della tastiera qui sotto. Da provare su TestFlight: «Salva l'immagine» chiede le Foto la prima
+volta e dice «Immagine salvata»; «Condividi» apre il foglio di iOS; su iPad il foglio parte dal fondo della pagina.
+
 **Un'app nuova da pubblicare, per la tastiera su iPhone** (27/11, DECISIONI 2026-11-27 (3), «Su iPhone la tastiera accorcia
 la pagina»): con la tastiera aperta la pagina si accorcia invece di spostarsi, la barra in alto resta e la barra nera di iOS
 sopra la tastiera non c'è più. Arriva solo con il workflow `mobile` lanciato a mano da `main`, TestFlight spuntato. Da
@@ -1808,7 +1813,7 @@ variable, and a property that `application.properties` does not have (a misspelt
   names `temperature`, `max_completion_tokens` or `reasoning_effort`, and every AI feature failing for everybody).
   Changing it changes the bill per call (§8) - redo the arithmetic first. **A model without a row in
   `AiSpendMeter.PRICES` does not start** (since 22/11: `IllegalStateException` naming the model at boot, from
-  `MonthlySpend`): the monthly caps are in euros, and its calls would count as free. A dated version
+  `MonthlySpend`): the monthly caps are in dollars, and its calls would count as free. A dated version
   (`gpt-6-luna-2026-10-05`) takes its name's price; another name that only starts like one (`gpt-6-luna-pro`) does not.
   So a new model is its price in that table first, then this line. Reasoning is not this line: it is
   `APP_AI_REASONING`, below.
@@ -2235,7 +2240,7 @@ unbounded provider capacity.
 The plan's questions (`app.ai.<plan>.daily-user-call-cap`, the Gratuito's `app.ai.free.weekly-question-cap`) cover
 athlete-triggered AI interactions. **On the Gratuito the 5 a week are chat messages only** (ledger rows `chat`; Luca, 22/11:
 *«Solo i messaggi in chat»*): a meal typed in words, a note, a card or a plan written by the coach have no number of their
-own on the Gratuito and stop only at the plan's month in euros (and the token cap of the day); a chat message with a photo
+own on the Gratuito and stop only at the plan's month in dollars (and the token cap of the day); a chat message with a photo
 is one of the 3 photos. So `questions_week_reached` in the log is always the chat. `app.ai.<plan>.daily-box-advice-cap` (`AI_DAILY_BOX_ADVICE_CAP` until 22/11)
 controls the cards' advice separately: the home's cards and the food card, on «Alimentazione» (`/diet`)
 since 26/09/2026 and on the home again since 27/09/2026 (one advice a day for both pages). `ADMIN_ACCOUNTS` (since
@@ -2431,7 +2436,7 @@ limiti» has no lanes and no month, only a token ceiling. A number at zero means
 
 | Property | Gratuito | Pro (and the trial) |
 |---|---|---|
-| `app.ai.month-euro.<plan>` — spend ceiling a month, in euros | `free` 0.30 | `pro` 2.50; the trial 1.17 for its 14 days, computed |
+| `app.ai.month-usd.<plan>` — spend ceiling a month, in dollars like the OpenAI invoice (until 27/11 `app.ai.month-euro.*`, 0.30 and 2.50 €) | `free` 0.34 | `pro` 2.81; the trial 1.31 for its 14 days, computed |
 | `app.ai.<plan>.daily-user-call-cap` — questions a day | — | 25 |
 | `app.ai.free.weekly-question-cap` — questions in the week of the plan's month | 5 | — |
 | `app.ai.<plan>.daily-photo-cap` — photos a day, all at once | — | 15 |
@@ -2524,11 +2529,11 @@ hours on 2026-10-04 the reply held the whole turn instead (shown under it), and 
 `DROP COLUMN`, nothing to watch on deploy.
 
 **What a call costs, in the menu** (04/10, for the accounts in `AI_CONTEXT_ACCOUNTS`; since 22/11 the admins, `ADMIN_ACCOUNTS`): tokens and an estimate in
-euros, the viewer's and all users' together (the bill), today (from the athlete's midnight) and this month (from the 1st), summed
+dollars, like the OpenAI invoice (since 27/11; until then euros at a fixed rate of 1.124), the viewer's and all users' together (the bill), today (from the athlete's midnight) and this month (from the 1st), summed
 per model from `ai_calls` by `AiSpendMeter`. **The prices live in the code**, in `AiSpendMeter.PRICES` with the day
-they were read (`PRICES_OF`) and the exchange rate (`USD_PER_EUR`, 1.124 on 2026-10-04): when OpenAI changes a
+they were read (`PRICES_OF`): when OpenAI changes a
 price, or the chat model changes to one the table does not have, change the table and the date in the same commit.
-Until then a model without a price counts in tokens and not in euros, and the menu says «Senza prezzo». It is an
+Until then a model without a price counts in tokens and not in dollars, and the menu says «Senza prezzo». It is an
 estimate; the bill is OpenAI's dashboard. Embeddings report no tokens and are not in it.
 
 **What a call weighs**, per surface, averaged over the last week. Read before and after every change

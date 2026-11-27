@@ -637,6 +637,11 @@ again - see the consent paragraph above.
    revalidates that range and reads at most 500 sessions in the foreground. Android consumes Health Connect
    page tokens; iOS asks for one sentinel row beyond the cap. A further page fails closed as
    `truncated` instead of silently presenting an incomplete import as success.
+   **The automatic read asks for the last 7 days**, like steps and sleep (27/11, `recentWorkoutWindow` in `health-sync.js`): the whole 30 days at
+   most every half hour (`FULL_EVERY_MS`, it can take minutes), and in between - every opening, every return to the
+   foreground, every five minutes with the Home open - the last seven days, inside the server's window. Until
+   then the reads in between skipped workouts, and a Garmin session that had just reached Apple Health waited for the button.
+   Both native readers already accept any window inside the 31 days, so no new app is needed.
 2. HealthKit requests workout, energy, distance, heart-rate, step/stroke and supported running or
    cycling metric types. Health Connect requests exercise plus summary metric types. Neither platform
    requests routes, write or background permissions, and the health reads ask for no location. Optional
@@ -846,6 +851,17 @@ the keyboard, removes WebKit's own keyboard observers (or it would move the page
 `keyboard-open` on the page's root so the stylesheet hides the two bottom bars while the keyboard covers them. No
 `@capacitor/keyboard`: every registered plugin is callable from the page (S-035). Safari and Android are unchanged
 (`tests/keyboard.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (3)).
+
+## Saving and sharing the share card (2026-11-27)
+
+In the app «Salva l'immagine» and «Condividi» under the share card go through the plugin's own `shareImage`, not through
+WKWebView's `navigator.share`, which needs the tap to be still "alive" and had lost it while the page composed the image: the
+promise was refused and nothing happened. The page hands the phone the card as a JPEG (base64) and `mode`, `save` or `share`,
+nothing else. iPhone: `save` adds it to Photos with the add-only permission (`PHPhotoLibrary`, `.addOnly`, the
+`NSPhotoLibraryAddUsageDescription` sentence), `share` opens iOS's sheet (with a source point for the iPad). Android: the image
+goes to Pictures/Myono through `MediaStore` (Android 10 and later, no permission), and `share` opens Android's chooser with it.
+Trusted page only, a JPEG by its first bytes, at most 12 MB. An app built before answers `UNIMPLEMENTED` and the page falls
+back to the browser's way (`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (6)).
 
 ## Release gates and known limits
 

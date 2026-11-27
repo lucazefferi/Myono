@@ -88,7 +88,7 @@ class TheLimitsPageIsCurrentTest {
         List<String> missing = properties().keySet().stream()
                 .filter(key -> key.startsWith("app.ratelimit.")
                         || key.matches("app\\.ai\\.((free|pro|premium)\\.)?((daily|weekly|monthly)-[\\w-]+-cap|max-[\\w-]+)")
-                        || key.startsWith("app.ai.month-euro.")
+                        || key.startsWith("app.ai.month-usd.")
                         || SERVER_LIMIT.matcher(key).matches())
                 .filter(key -> !page.contains("`" + key + " = "))
                 .toList();

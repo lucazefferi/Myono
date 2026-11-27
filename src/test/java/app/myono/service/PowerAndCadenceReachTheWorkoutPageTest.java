@@ -65,7 +65,8 @@ class PowerAndCadenceReachTheWorkoutPageTest {
         ActivityService activities = mock(ActivityService.class);
         when(activities.requireOwned(WORKOUT, ATHLETE)).thenReturn(activity);
         when(activities.measuredBySomething(ATHLETE, WORKOUT)).thenReturn(watchJoined);
-        // La regola vera, sul servizio finto: chiede al finto se un dispositivo l'ha osservato.
+        when(activities.caloriesBroughtBySomething(ATHLETE, WORKOUT)).thenReturn(watchJoined);
+        // La regola vera, sul servizio finto: chiede al finto se un dispositivo ha portato le calorie.
         when(activities.caloriesMeasured(eq(ATHLETE), any())).thenCallRealMethod();
         UserService users = mock(UserService.class);
         when(users.getProfile(ATHLETE)).thenReturn(new AthleteProfile("Athlete", "a@b.c",

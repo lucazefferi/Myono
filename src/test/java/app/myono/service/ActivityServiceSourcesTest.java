@@ -353,6 +353,20 @@ class ActivityServiceSourcesTest {
         when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(
                 new StoredSource(workout(Activity.SOURCE_IN_APP, ACTIVITY.toString(), 25_000.0), "Motocross")));
         assertThat(service.caloriesOf(USER, ACTIVITY)).contains(new ActivityService.Spent(640, false));
+
+        // Revisione indipendente del 27/11: un orologio unito senza calorie lascia la nostra stima, e la giornata la dice
+        // stima (ActivityQueryRepository.DEVICE_KCAL); la pagina la diceva misurata.
+        NewActivity silent = workout("GARMIN", "garmin-2", 25_000.0);
+        NewActivity withoutCalories = new NewActivity(silent.startTime(), silent.sportType(), silent.durationSeconds(),
+                silent.movingTimeSeconds(), silent.distanceMeters(), silent.avgHeartRate(), silent.maxHeartRate(),
+                silent.avgPaceSecondsPerKm(), silent.avgPowerWatts(), silent.maxPowerWatts(),
+                silent.avgCadence(), silent.elevationGainMeters(), null, silent.trainingLoad(),
+                silent.externalId(), silent.source());
+        when(sources.findForActivity(USER, ACTIVITY)).thenReturn(List.of(
+                new StoredSource(workout(Activity.SOURCE_IN_APP, ACTIVITY.toString(), 25_000.0), "Motocross"),
+                new StoredSource(withoutCalories, null)));
+        assertThat(service.caloriesOf(USER, ACTIVITY)).as("un orologio senza calorie: la stima resta nostra")
+                .contains(new ActivityService.Spent(640, false));
     }
 
     private static NewActivity workout(String provider, String externalId, double distance) {

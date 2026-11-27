@@ -29,7 +29,7 @@ import app.myono.util.RateLimiter;
 /**
  * Keeps AI spending predictable (spec §9.9), across every feature that calls the model.
  *
- * <p>The expected cost of this application is a few euros a month. These limits do not exist for
+ * <p>The expected cost of this application is a few dollars a month. These limits do not exist for
  * the average case — they exist for the two situations that actually empty a budget: someone
  * abusing a feature, and a bug that loops. Four independent limits, so no single mistake removes
  * them all:
@@ -60,7 +60,7 @@ import app.myono.util.RateLimiter;
  *
  * <p><b>E dal 22/11 i tetti del piano</b> (lotto 4 di DA-FARE §97, DECISIONI 2026-11-21 (8)): ogni numero per atleta
  * qui sopra è quello del piano in vigore ({@link PlanCaps}, chiesto ad {@link AthletePlans}), e sopra le corsie c'è il
- * mese del piano ({@link MonthlySpend}): un tetto di spesa in euro diviso per settimane e per giorni, e per il Gratuito
+ * mese del piano ({@link MonthlySpend}): un tetto di spesa in dollari diviso per settimane e per giorni, e per il Gratuito
  * 5 domande e 3 foto a settimana (le foto al mese fino al 24/11), e per il Pro le foto del giorno, che dal 24/11 non sono un
  * secchio. Il fusibile di tutta l'applicazione resta in token (decisione di Luca, 2026-11-22
  * (6)).
@@ -88,7 +88,7 @@ public class AiBudgetGuard {
     private final AthletePlans plans;
     /** I tetti di ogni piano, dalla configurazione. */
     private final PlanCaps planCaps;
-    /** Il mese del piano: la spesa in euro e i contatori del Gratuito. */
+    /** Il mese del piano: la spesa in dollari e i contatori del Gratuito. */
     private final MonthlySpend monthly;
     private final long callsPerMinute;
     private final long platformCallsPerDay;
@@ -240,7 +240,7 @@ public class AiBudgetGuard {
      * La riga di un messaggio dell'atleta in chat ({@code ChatService}), senza corsia: la sola che conta fra le 5 domande a
      * settimana del Gratuito. Luca, 22/11, alla domanda «cosa contiamo come domanda?»: <i>«Solo i messaggi in chat»</i>.
      * Le altre righe senza corsia - un pasto scritto, una nota, una scheda scritta dal coach - restano sotto il tetto in
-     * euro del piano e i loro contatori; un messaggio con una foto è una foto ({@link #PHOTO_PREFIX}{@code chat}).
+     * dollari del piano e i loro contatori; un messaggio con una foto è una foto ({@link #PHOTO_PREFIX}{@code chat}).
      */
     public static final String CHAT_FEATURE = "chat";
 
@@ -302,7 +302,7 @@ public class AiBudgetGuard {
      * La riga di una foto che il modello non ha letto (24/11, DA-FARE §107 punto 5): Luca, 23/11, sul tester che aveva finito
      * le foto con letture fallite - <i>«Le foto non lette non devono contare come conteggio»</i>. Nasce {@link #PHOTO_PREFIX},
      * e quando la superficie sa che non ha letto niente la sposta qui ({@link #photoUnread}): non conta più fra le foto del
-     * giorno o della settimana, e i suoi token restano dove sono, nella spesa in euro del piano, nel tetto in token
+     * giorno o della settimana, e i suoi token restano dove sono, nella spesa in dollari del piano, nel tetto in token
      * dell'atleta e in quello della piattaforma. Si smette di contarla come foto, non come costo.
      */
     public static final String UNREAD_PREFIX = "unread:";
@@ -422,7 +422,7 @@ public class AiBudgetGuard {
      * modello della chat (gpt-6-luna, 0,01 contro 0,10 dollari al milione in {@code AiSpendMeter}). Il tetto giornaliero
      * resta (Luca: «il tetto giornaliero deve rimanere»); conta il consumo vero. Fino ad allora ogni token in cache pesava
      * come uno pieno, e quattro domande in chat con gli strumenti - in gran parte il contesto riletto dalla cache - vuotavano
-     * il secchio del Pro con pochi centesimi spesi (Ivan, tester, 0,04 € in un giorno).
+     * il secchio del Pro con pochi centesimi spesi (Ivan, tester, 4 centesimi di euro in un giorno).
      */
     static final long CACHED_WEIGHT = 10;
 
@@ -444,7 +444,7 @@ public class AiBudgetGuard {
      * e sempre se ha il modello, cioè una risposta che non aveva il blocco {@code usage} (revisione del 22/11). Fino ad
      * allora una risposta così scriveva zero token, e una chiamata pagata pesava niente per sempre; ora lascia i token
      * nulli con il modello ({@link #recordSpend}), e pesa come prenotata. Senza modello e passato il volo è una chiamata
-     * fallita, che non pesa. Una sola regola per il secchio, il mese in euro ({@code MonthlySpend.eurosOf}) e il fusibile
+     * fallita, che non pesa. Una sola regola per il secchio, il mese in dollari ({@code MonthlySpend.dollarsOf}) e il fusibile
      * ({@code AiCallRepository.tokensByFeatureSince}).
      */
     static boolean weighsItsEstimate(AiCallMoment call, Instant now) {
@@ -560,7 +560,7 @@ public class AiBudgetGuard {
      * Il percorso di ogni corsia che si prenota: il secchio della corsia (le foto no, dal 24/11: {@link #NOT_A_BUCKET}),
      * poi il mese del piano, poi i token dell'atleta, poi la piattaforma.
      *
-     * <p>Il mese del piano (22/11, lotto 4, {@link #planMonth}) sta prima del tetto in token: la spesa in euro del giorno,
+     * <p>Il mese del piano (22/11, lotto 4, {@link #planMonth}) sta prima del tetto in token: la spesa in dollari del giorno,
      * della settimana e del mese, e per il Gratuito le domande e le foto della settimana, per il Pro le foto del giorno. Un numero al giorno a
      * zero non chiama il secchio ({@link PlanCaps}): il Gratuito non ha domande né foto al giorno, e un secchio da zero
      * sarebbe un secchio da uno.
@@ -613,7 +613,7 @@ public class AiBudgetGuard {
      * <p><b>Le domande della settimana sono solo i messaggi in chat</b> (Luca, 22/11: <i>«Solo i messaggi in chat»</i>): un
      * pasto scritto, una nota, una scheda o un piano scritti dal coach sono righe senza corsia anche loro, e prima le 5 della
      * settimana le contavano tutte, così cinque pasti scritti finivano la settimana del coach. Ora le altre funzioni si
-     * fermano solo alla spesa in euro del piano, e ai loro contatori.
+     * fermano solo alla spesa in dollari del piano, e ai loro contatori.
      *
      * <p>Ogni rifiuto conta un limite toccato per la pagina «App» ({@link #limitTouched}), con il piano in vigore: le
      * domande della settimana come domande, le foto del giorno o della settimana come foto, la spesa del giorno, della settimana o del mese
@@ -761,7 +761,7 @@ public class AiBudgetGuard {
      * restituito un po' alla volta. Chi lo vuota aspetta minuti, non l'indomani.
      *
      * <p>Dal 22/11 per piano ({@link PlanCaps}, regola 2 della 2026-11-21 (8), allargata dal punto 2 della 2026-11-22
-     * (6)): tre settimi della settimana del tetto in euro, dal 24/11 circa 300.000 il Gratuito e 2.500.000 il Pro e la prova;
+     * (6)): tre settimi della settimana del tetto al mese, dal 24/11 circa 300.000 il Gratuito e 2.500.000 il Pro e la prova;
      * così resta un freno contro un giorno esagerato e non cancella il riporto della settimana.
      *
      * @param caps    i tetti del piano dell'atleta ({@link PlanCaps#of}), con i suoi token al giorno
@@ -1451,7 +1451,7 @@ public class AiBudgetGuard {
 
     /**
      * Quello che è costato un embedding con una riga sua (la nota corretta dall'atleta, {@code MemoryService.editNote}): i
-     * token in entrata, nessuna uscita, senza modello - un embedding costa meno di un completamento, e il mese in euro lo
+     * token in entrata, nessuna uscita, senza modello - un embedding costa meno di un completamento, e il mese in dollari lo
      * conta al prezzo del modello della chat, per eccesso. Fino al 22/11 la riga non li scriveva: pesava la stima di una
      * domanda mentre era in volo, e poi niente. Niente da scrivere se il fornitore non li dice: resta la stima, finché la
      * riga può essere in volo.
