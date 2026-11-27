@@ -129,15 +129,23 @@ public class ChatCompactionService {
     /** Il riassunto sullo stesso argomento di note vecchie prende il loro posto (22/10). */
     private final NoteMerger merger;
 
+     /** Senza il collaboratore del 27/11, per le prove che costruiscono la classe a mano. */
     public ChatCompactionService(
             ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
             AthleteLanguage language, CoachTopicPolicy topicPolicy, NoteMerger merger) {
-        this.messages = messages;
+        this(messages, memory, budget, language, topicPolicy, merger, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ChatCompactionService(
+            ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
+            AthleteLanguage language, CoachTopicPolicy topicPolicy, NoteMerger merger, app.myono.repository.PainReportRepository pains) {        this.messages = messages;
         this.memory = memory;
         this.budget = budget;
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.merger = merger;
+        this.pains = pains;
     }
 
     /** Athletes with enough history to be worth compacting. */
@@ -220,13 +228,11 @@ public class ChatCompactionService {
         return oldest.size();
     }
 
-    /** I dolori passati da leggere (V256); null nelle prove che costruiscono la classe a mano. */
-    private app.myono.repository.PainReportRepository pains;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    public void setPains(app.myono.repository.PainReportRepository pains) {
-        this.pains = pains;
-    }
+    /**
+     * I dolori passati da leggere (V256); null nelle prove che costruiscono la classe a mano. Dal costruttore: con un setter
+     * SpotBugs lo segnalava (EI_EXPOSE_REP2), e l'eccezione approvata copre solo i costruttori (CI della PR #222).
+     */
+    private final app.myono.repository.PainReportRepository pains;
 
     /** I dolori detti passati dopo l'ultimo dei messaggi riassunti: per quelli, le parole dei messaggi sono storia. */
     private List<app.myono.repository.PainReportRepository.Passed> passedAfter(UUID userId, List<ChatMessage> transcript) {

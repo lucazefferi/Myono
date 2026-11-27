@@ -77,11 +77,10 @@ class ADayMessageProposesTheCancelTest {
         messages = mock(app.myono.repository.ChatMessageRepository.class);
         when(messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(any(),
                 any(), anyString(), any())).thenReturn(Optional.empty());
+        verdicts = mock(SessionVerdicts.class);
         bookends = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users, checkIns,
                 followUps, mock(AiBudgetGuard.class), mock(org.springframework.context.ApplicationEventPublisher.class),
-                messages, mock(HealthSleepService.class), true);
-        verdicts = mock(SessionVerdicts.class);
-        bookends.setSessionVerdicts(verdicts);
+                messages, mock(HealthSleepService.class), true, verdicts);
     }
 
     private void rules(Verdict today, Verdict tomorrow) {

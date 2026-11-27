@@ -90,12 +90,21 @@ public class DayBookends {
     private final HealthSleepService sleep;
     private final boolean enabled;
 
+     /** Senza il collaboratore del 27/11, per le prove che costruiscono la classe a mano. */
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
             AiBudgetGuard budget, org.springframework.context.ApplicationEventPublisher events,
             app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
-            @Value("${app.day-bookends.enabled:true}") boolean enabled) {
-        this.events = events;
+            boolean enabled) {
+        this(active, clock, claims, coach, chat, users, checkIns, followUps, budget, events, messages, sleep, enabled, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
+            OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
+            AiBudgetGuard budget, org.springframework.context.ApplicationEventPublisher events,
+            app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
+            @Value("${app.day-bookends.enabled:true}") boolean enabled, SessionVerdicts verdicts) {        this.events = events;
         this.messages = messages;
         this.sleep = sleep;
         this.active = active;
@@ -108,6 +117,7 @@ public class DayBookends {
         this.followUps = followUps;
         this.budget = budget;
         this.enabled = enabled;
+        this.verdicts = verdicts;
     }
 
     /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
@@ -115,14 +125,10 @@ public class DayBookends {
 
     /**
      * Cosa dicono le regole di Java delle sedute di oggi e di domani (27/11, {@link #sessionsFor}); null nelle prove che
-     * costruiscono la classe a mano e non lo danno, e allora il messaggio è com'era.
+     * costruiscono la classe a mano e non lo danno, e allora il messaggio è com'era. Dal costruttore: con un setter SpotBugs
+     * lo segnalava (EI_EXPOSE_REP2), e l'eccezione approvata copre solo i costruttori (CI della PR #222).
      */
-    private SessionVerdicts verdicts;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    public void setSessionVerdicts(SessionVerdicts verdicts) {
-        this.verdicts = verdicts;
-    }
+    private final SessionVerdicts verdicts;
 
     @org.springframework.beans.factory.annotation.Autowired
     public void setPlanFeatures(PlanFeatures features) {
