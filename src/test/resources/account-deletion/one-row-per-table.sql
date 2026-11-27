@@ -28,6 +28,8 @@ INSERT INTO athlete_injuries (id, user_id, name, started_on, note) VALUES (gen_r
 INSERT INTO athlete_records (id, user_id, area, label, measure, value, note) VALUES (gen_random_uuid(), '{A}', 'GYM', '{MARK} squat', 'LOAD', 100, '{MARK}');
 INSERT INTO pain_reports (id, user_id, area, side, intensity, started_on) VALUES (gen_random_uuid(), '{A}', 'CALF', 'RIGHT', 4, current_date-1);
 INSERT INTO pain_reports (id, user_id, area, side, intensity, started_on) VALUES (gen_random_uuid(), '{B}', 'KNEE', 'LEFT', 6, current_date-2);
+INSERT INTO pains_passed (user_id, area, side, passed_at) VALUES ('{A}', 'HAMSTRINGS', 'LEFT', now() - interval '1 day');
+INSERT INTO pains_passed (user_id, area, side, passed_at) VALUES ('{B}', 'KNEE', 'RIGHT', now() - interval '2 days');
 INSERT INTO chat_conversations (id, user_id, title) VALUES ('{ID7}', '{A}', '{MARK} conversazione');
 INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES (gen_random_uuid(), '{ID7}', '{A}', 'USER', '{MARK} ho mal di schiena');
 INSERT INTO chat_messages (id, conversation_id, user_id, role, content) VALUES ('{ID18}', '{ID7}', '{A}', 'ASSISTANT', '{MARK} risposta');
