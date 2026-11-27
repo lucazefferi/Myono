@@ -20,6 +20,9 @@ import app.myono.model.MemorySource;
  * @param habitDetail the numbers behind a habit («7 sedute di forza saltate su 12 in agenda, ultime 4
  *                    settimane»), written by the night in the athlete's language (V131); null for a
  *                    note, and for a habit whose count carries no figure
+ * @param resolvedBecause perché è stata chiusa ({@code resolved_because}, V52), o null: aperta, o chiusa prima che il
+ *                    perché si scrivesse. La pagina lo legge per dire una nota riscritta in un'altra da una che non è
+ *                    più vera ({@link #isRewritten}, 27/11)
  */
 public record MemoryEntry(
         UUID id,
@@ -29,7 +32,21 @@ public record MemoryEntry(
         Instant updatedAt,
         Instant resolvedAt,
         Instant hiddenAt,
-        String habitDetail) {
+        String habitDetail,
+        String resolvedBecause) {
+
+    /**
+     * I perché di una nota chiusa perché il suo contenuto è passato in un'altra, aperta: unita a una più recente sullo stesso
+     * argomento ({@code superseded}) o divisa in una nota per argomento ({@code split}). Le stesse parole di
+     * {@code MemoryService.SUPERSEDED} e {@code MemoryService.SPLIT}, tenute insieme da {@code ARewrittenNoteIsNotUntrueTest}.
+     */
+    public static final java.util.Set<String> REWRITTEN = java.util.Set.of("superseded", "split");
+
+    /** A row as every read before 27/11 returned it, without the reason it was closed. */
+    public MemoryEntry(UUID id, String content, MemorySource source, Instant createdAt,
+            Instant updatedAt, Instant resolvedAt, Instant hiddenAt, String habitDetail) {
+        this(id, content, source, createdAt, updatedAt, resolvedAt, hiddenAt, habitDetail, null);
+    }
 
     /** A row without the numbers of a habit: the shape every caller had before V131. */
     public MemoryEntry(UUID id, String content, MemorySource source, Instant createdAt,
@@ -63,6 +80,15 @@ public record MemoryEntry(
     /** Vero quando la nota è più lunga di {@link #FOLDS_AFTER}: sulla pagina si piega, e toccandola si apre. */
     public boolean folds() {
         return content != null && content.length() > FOLDS_AFTER;
+    }
+
+    /**
+     * Chiusa perché quello che diceva è in un'altra nota, aperta (27/11). Non è una nota che non è più vera: la pagina la
+     * mostrava in «Non più vere» accanto alla nota aperta che dice la stessa cosa, e l'atleta leggeva due note uguali, una
+     * vera e una no (<i>«note annullate ma rimaste altre con stessi dolori»</i>).
+     */
+    public boolean isRewritten() {
+        return resolvedAt != null && resolvedBecause != null && REWRITTEN.contains(resolvedBecause);
     }
 
     /** A habit the athlete has set aside with «non è così». */

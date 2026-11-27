@@ -5271,6 +5271,9 @@ form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-ou
    its own under the open ones, which answer first the question "what holds now". */
 .memory-row.is-closed .record-what { color: var(--mut); text-decoration: line-through; text-decoration-color: var(--mut2); }
 .memory-row.is-closed > .record-erase { align-self: center; }
+/* Una nota riunita in un'altra non è falsa (27/11): spenta come una chiusa, ma non barrata - quello che dice è in una nota aperta. */
+.memory-row.is-rewritten .record-what { color: var(--mut); }
+.memory-row.is-rewritten > .record-erase { align-self: center; }
 /*
   "Forget" and its kind: a quiet pill, not underlined red text.
 

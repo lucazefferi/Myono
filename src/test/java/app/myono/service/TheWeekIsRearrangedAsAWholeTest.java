@@ -888,7 +888,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         CoachOperations.SessionsBack said = operations.forgetPain(ATHLETE, app.myono.model.BodyArea.CALF,
                 app.myono.model.BodyArea.Side.RIGHT).orElseThrow();
 
-        org.mockito.Mockito.verify(pains).forget(ATHLETE, app.myono.model.BodyArea.CALF,
+        org.mockito.Mockito.verify(pains).passed(ATHLETE, app.myono.model.BodyArea.CALF,
                 app.myono.model.BodyArea.Side.RIGHT);
         assertThat(easyFri.getStatus()).isEqualTo(PlannedStatus.PLANNED);
         assertThat(quality.getStatus()).as("mercoledì è passato: resta com'era").isEqualTo(PlannedStatus.SKIPPED);

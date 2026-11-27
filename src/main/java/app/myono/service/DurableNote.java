@@ -38,9 +38,12 @@ final class DurableNote {
 
     /**
      * The words that say a sentence is about a pain: here before a score, and in {@link NotesAPainCloses} to tell a note
-     * about a pain from one about a knee (07/11). One list, so the two cannot drift.
+     * about a pain from one about a knee (07/11). One list, so the two cannot drift. E dal 27/11 la tensione, la contrattura
+     * e la rigidità: «tensione al polpaccio destro» era una nota su un polpaccio e non su un dolore, e il polpaccio detto
+     * passato non la chiudeva.
      */
-    static final String PAIN_WORDS = "(?:dolor|fastidi|\\bmale\\b|dolent|indolenz|fitt|pain|ache|sore|discomfort)";
+    static final String PAIN_WORDS = "(?:dolor|fastidi|\\bmale\\b|dolent|indolenz|fitt|tension|contrattur|rigidit|pain|ache"
+            + "|sore|discomfort|tight|stiff)";
 
     /**
      * A pain word before a score, in the same sentence and at most 160 characters back: only then is «4/10» a pain and not a date (il 5/10) or a

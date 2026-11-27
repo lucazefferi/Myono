@@ -235,6 +235,16 @@ public class CoachActionTurns {
         return operations.forgetPain(userId, area, side);
     }
 
+    /**
+     * Le sedute che un messaggio della giornata consiglia di annullare, proposte con la loro carta (27/11,
+     * {@link CoachOperations#proposeCancelsFromTheDay}): la domanda con il riepilogo, che il server scrive sotto il messaggio,
+     * o vuoto quando nessuna seduta si può proporre.
+     */
+    public Optional<String> proposeCancelsFromTheDay(UUID userId, UUID conversationId, List<UUID> sessionIds) {
+        return operations.proposeCancelsFromTheDay(userId, conversationId, sessionIds)
+                .map(proposal -> confirmationPrompt(userId, proposal));
+    }
+
     /** Il quadro dei dolori detti sulla home, con la proposta se ce n'è una ({@link CoachOperations#painRound}). */
     public CoachOperations.HomeTurn painRound(UUID userId, UUID conversationId,
             List<CoachOperations.PainNumber> answers) {

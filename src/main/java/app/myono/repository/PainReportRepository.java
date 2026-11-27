@@ -76,6 +76,8 @@ public class PainReportRepository {
                 INSERT INTO pain_reports (id, user_id, area, side, intensity, started_on) VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT (user_id, area, side) DO UPDATE SET intensity = EXCLUDED.intensity, rated_at = now()
                 """, UUID.randomUUID(), userId, area.name(), side.name(), intensity, Date.valueOf(today));
+        // Detto di nuovo (27/11): quella zona non è più un dolore passato, su nessun lato.
+        jdbc.update("DELETE FROM pains_passed WHERE user_id = ? AND area = ?", userId, area.name());
     }
 
     /**
@@ -87,9 +89,50 @@ public class PainReportRepository {
                 java.sql.Timestamp.from(at), userId, area.name(), side.name());
     }
 
-    /** «Passato»: la riga se ne va. */
+    /** La riga se ne va: un dolore che diventa infortunio (V143). Un dolore passato passa da {@link #passed}. */
     public void forget(UUID userId, BodyArea area, BodyArea.Side side) {
         jdbc.update("DELETE FROM pain_reports WHERE user_id = ? AND area = ? AND side = ?",
                 userId, area.name(), side.name());
+    }
+
+    /**
+     * «Passato» (27/11): la riga se ne va, e l'ora in cui l'atleta l'ha detto resta in {@code pains_passed} (V256), perché ogni
+     * coach sappia che una nota o un check-up scritti prima sono storia. Fino al 27/11 la riga se ne andava e basta, e il
+     * mattino dopo il buongiorno riportava il polpaccio tolto alle 16:31 come attuale.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public void passed(UUID userId, BodyArea area, BodyArea.Side side) {
+        forget(userId, area, side);
+        rememberPassed(userId, area, side);
+    }
+
+    /** L'ora in cui un dolore è passato, senza una riga da togliere: un infortunio guarito (27/11). */
+    public void rememberPassed(UUID userId, BodyArea area, BodyArea.Side side) {
+        jdbc.update("""
+                INSERT INTO pains_passed (user_id, area, side, passed_at) VALUES (?, ?, ?, now())
+                ON CONFLICT (user_id, area, side) DO UPDATE SET passed_at = EXCLUDED.passed_at
+                """, userId, area.name(), side.name());
+    }
+
+    /** Un dolore passato, con l'ora in cui l'atleta l'ha detto. */
+    public record Passed(BodyArea area, BodyArea.Side side, java.time.Instant at) {
+    }
+
+    /** I dolori detti passati dopo {@code since}, dal più recente: per i prompt (27/11). */
+    public List<Passed> passedSince(UUID userId, java.time.Instant since) {
+        return jdbc.query("""
+                SELECT area, side, passed_at FROM pains_passed
+                WHERE user_id = ? AND passed_at >= ?
+                ORDER BY passed_at DESC
+                """, (rs, row) -> new Passed(BodyArea.valueOf(rs.getString("area")),
+                BodyArea.Side.valueOf(rs.getString("side")), rs.getTimestamp("passed_at").toInstant()),
+                userId, java.sql.Timestamp.from(since));
+    }
+
+    /** Una fetta dei dolori passati più vecchi di {@code before}, per il lavoro notturno (V256: si tengono trenta giorni). */
+    public int deletePassedBefore(java.time.Instant before, int limit) {
+        return jdbc.update("""
+                DELETE FROM pains_passed WHERE ctid IN (SELECT ctid FROM pains_passed WHERE passed_at < ? LIMIT ?)
+                """, java.sql.Timestamp.from(before), limit);
     }
 }

@@ -388,6 +388,60 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionType()).as("il pacchetto è chiuso").isNull();
     }
 
+    /**
+     * Il buongiorno che consiglia di annullare la forza di oggi e di domani (27/11): la stessa proposta della chat, in un
+     * pacchetto, che il sì applica. Una seduta già fatta, o che non è di oggi o di domani, non entra.
+     */
+    @Test
+    @DisplayName("dal messaggio della giornata: le sedute di oggi e domani da fare in un pacchetto, il resto fuori, e il sì le toglie")
+    void theDayMessageProposesTheCancels() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        java.util.UUID tomorrow = java.util.UUID.randomUUID();
+        java.util.UUID done = java.util.UUID.randomUUID();
+        PlannedSessionView finished = new PlannedSessionView(done, SportType.RUNNING, TODAY, null, null, null, null, null,
+                null, PlannedStatus.DONE, null, null);
+        when(planned.plannedBetween(athlete, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(tomorrow, SportType.STRENGTH, TODAY.plusDays(1)),
+                finished));
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(tomorrow, SportType.STRENGTH, TODAY.plusDays(1))));
+
+        var proposed = operations.proposeCancelsFromTheDay(athlete, conversationId,
+                List.of(gym, tomorrow, done, java.util.UUID.randomUUID()));
+
+        assertThat(proposed).isPresent();
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachPendingActions.TOGETHER);
+        assertThat(conversation.getPendingActionSummary()).startsWith("1. ").contains("\n2. ").doesNotContain("3. ");
+        verify(planned, never()).skip(any(), any());
+
+        Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
+
+        assertThat(applied).containsEntry("status", "applied").containsEntry("count", 2);
+        verify(planned).skip(athlete, gym);
+        verify(planned).skip(athlete, tomorrow);
+        verify(planned, never()).skip(athlete, done);
+        assertThat(operations.proposeCancelsFromTheDay(athlete, conversationId, List.of(done))).as("niente da proporre")
+                .isEmpty();
+    }
+
+    /** Un «No» alla proposta di annullare tiene le sedute (27/11): l'evento con le sedute, che SessionVerdicts segna. */
+    @Test
+    @DisplayName("«No» a un annullamento pubblica le sedute tenute")
+    void aNoKeepsTheSessions() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        when(planned.plannedBetween(athlete, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY)));
+        org.springframework.context.ApplicationEventPublisher publisher =
+                mock(org.springframework.context.ApplicationEventPublisher.class);
+        operations.setEventPublisher(publisher);
+        operations.proposeCancelsFromTheDay(athlete, conversationId, List.of(gym));
+
+        operations.cancelPendingChange(context("No"));
+
+        verify(publisher).publishEvent(new CoachOperations.CancelRefused(athlete, List.of(gym)));
+        verify(planned, never()).skip(any(), any());
+    }
+
     /** E se una delle due non si può più fare, non si applica niente, e la risposta dice quale. */
     @Test
     @DisplayName("una delle due non si può più fare: niente applicato, e la risposta la nomina")
@@ -906,7 +960,7 @@ class CoachOperationsTest {
         Map<String, Object> gone = operations.answerPainCheck(athlete, conversationId, CoachOperations.PainCheck.GONE);
 
         assertThat(gone).containsEntry("status", "rated");
-        verify(pains).forget(athlete, app.myono.model.BodyArea.HAMSTRINGS, app.myono.model.BodyArea.Side.LEFT);
+        verify(pains).passed(athlete, app.myono.model.BodyArea.HAMSTRINGS, app.myono.model.BodyArea.Side.LEFT);
         assertThat(conversation.getPendingActionType()).isNull();
     }
 
@@ -1094,7 +1148,7 @@ class CoachOperationsTest {
         Map<String, Object> gone = operations.ratePain(athlete, conversationId, 0);
 
         assertThat(gone.get("reply").toString()).contains("ho tolto il dolore (polpaccio, lato destro)");
-        verify(pains).forget(athlete, app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT);
+        verify(pains).passed(athlete, app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT);
     }
 
     @Test
@@ -1296,7 +1350,7 @@ class CoachOperationsTest {
 
         assertThat(operations.recordPainNumber(athlete, app.myono.model.BodyArea.KNEE,
                 app.myono.model.BodyArea.Side.RIGHT, 0)).isPresent();
-        verify(pains).forget(athlete, app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT);
+        verify(pains).passed(athlete, app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT);
         // E le note su quel dolore si chiudono (07/11, Luca: «se nel checkup mattutino sui dolori segna è passato»).
         verify(memory).closeNotesAboutAPainGone(athlete, app.myono.model.BodyArea.KNEE,
                 app.myono.model.BodyArea.Side.RIGHT);
@@ -1871,7 +1925,7 @@ class CoachOperationsTest {
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied")
                 .containsEntry("action", "pain_forgotten");
-        verify(pains).forget(athlete, app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT);
+        verify(pains).passed(athlete, app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT);
         verify(rearrangements).restoreAfterPain(eq(athlete), eq(new app.myono.repository.PlannedSessionEaseRepository
                 .ForPain(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT)), eq(0), any(), any());
     }

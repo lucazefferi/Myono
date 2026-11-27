@@ -197,6 +197,12 @@ public class ChatCompactionService {
             // Nothing stored, so nothing is deleted. Tomorrow's run tries the same messages again.
             return 0;
         }
+        // Un dolore che l'atleta ha detto passato dopo questi messaggi non entra nel riassunto come attuale (27/11): le frasi
+        // che lo dicono ancora presente escono, scelte da Java. Il riassunto della notte è dei messaggi più vecchi, e quello
+        // del 26/11 avrebbe riportato il polpaccio tolto alle 16:31 in una nota con la data di quella notte.
+        if (!NOTHING.equals(note)) {
+            note = withoutPassedPains(note, passedAfter(userId, oldest));
+        }
         if (!NOTHING.equals(note) && !memory.remember(userId, note, MemorySource.CHAT_SUMMARY,
                 merger.with(client, userId, NoteMerger.Lane.NIGHT))) {
             log.warn("Chat summary for user {} was not stored; keeping the messages", userId);
@@ -212,6 +218,51 @@ public class ChatCompactionService {
         log.info("Compacted {} chat messages {} for user {}", oldest.size(),
                 NOTHING.equals(note) ? "without a note" : "into a note", userId);
         return oldest.size();
+    }
+
+    /** I dolori passati da leggere (V256); null nelle prove che costruiscono la classe a mano. */
+    private app.myono.repository.PainReportRepository pains;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPains(app.myono.repository.PainReportRepository pains) {
+        this.pains = pains;
+    }
+
+    /** I dolori detti passati dopo l'ultimo dei messaggi riassunti: per quelli, le parole dei messaggi sono storia. */
+    private List<app.myono.repository.PainReportRepository.Passed> passedAfter(UUID userId, List<ChatMessage> transcript) {
+        java.time.Instant last = transcript.get(transcript.size() - 1).getCreatedAt();
+        if (pains == null || last == null) {
+            return List.of();
+        }
+        return pains.passedSince(userId, last);
+    }
+
+    private static final java.util.regex.Pattern A_PAIN = java.util.regex.Pattern.compile(DurableNote.PAIN_WORDS);
+
+    /**
+     * Il riassunto senza le frasi che dicono attuale un dolore passato dopo i messaggi riassunti (27/11): una frase che nomina
+     * quella zona e una parola del dolore, e non dice che è passato ({@link NoteCloseEvidence#saysItPassed}). Le altre frasi
+     * restano; senza frasi, niente da tenere.
+     */
+    static String withoutPassedPains(String note, List<app.myono.repository.PainReportRepository.Passed> passed) {
+        if (passed == null || passed.isEmpty()) {
+            return note;
+        }
+        java.util.Set<app.myono.model.BodyArea> gone = passed.stream()
+                .map(app.myono.repository.PainReportRepository.Passed::area)
+                .collect(java.util.stream.Collectors.toCollection(() -> java.util.EnumSet.noneOf(
+                        app.myono.model.BodyArea.class)));
+        StringBuilder kept = new StringBuilder();
+        for (String sentence : note.split("(?<=[.!?;])\\s+")) {
+            java.util.Set<app.myono.model.BodyArea> named = new java.util.HashSet<>(app.myono.model.BodyArea.namedIn(sentence));
+            named.retainAll(gone);
+            boolean stillHurts = !named.isEmpty() && A_PAIN.matcher(app.myono.model.BodyArea.plain(sentence)).find()
+                    && !NoteCloseEvidence.saysItPassed(named, sentence);
+            if (!stillHurts) {
+                kept.append(kept.length() == 0 ? "" : " ").append(sentence.strip());
+            }
+        }
+        return kept.toString().isBlank() ? NOTHING : kept.toString();
     }
 
     /** The oldest messages that fit {@link #MOST_CHARACTERS_PER_RUN} - and always the first. */

@@ -931,6 +931,20 @@ public class ChatService {
     }
 
     /**
+     * Sotto il buongiorno o la buonasera, la proposta di annullare le sedute che il messaggio consiglia di annullare (27/11,
+     * {@link DayBookends}): una riga del coach con il riepilogo e «Confermi?», e sotto la carta con Sì e No, come ogni
+     * proposta della chat. Nessuna chiamata al modello.
+     *
+     * @return se la proposta c'è
+     */
+    public boolean proposeCancelsFromTheDay(UUID userId, List<UUID> sessionIds) {
+        ChatConversation conversation = conversationOf(userId, null);
+        Optional<String> question = actionTurns.proposeCancelsFromTheDay(userId, conversation.getId(), sessionIds);
+        question.ifPresent(asked -> storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, asked));
+        return question.isPresent();
+    }
+
+    /**
      * «Proponimelo in chat» sotto i DOMS della home (lotto 3, 06/10). Si conferma in chat (L2): la richiesta
      * dell'atleta e il riepilogo con «Confermi?», con Sì e No sotto e «annulla» dopo, come ogni settimana
      * riorganizzata. Nessuna chiamata al modello; niente da proporre non scrive niente.
@@ -1021,7 +1035,10 @@ public class ChatService {
                 users.getGoalsForm(userId).getTargetWeightKg(), marked, day, day.targets().custom());
         // Self-reported and therefore explicitly labelled as subjective. Optional feedback is
         // free text, so the complete block belongs inside the untrusted athlete-data boundary.
-        var checkInBlock = prompt.dailyCheckIn(checkIns.recent(userId).orElse(null));
+        var checkInBlock = prompt.dailyCheckIn(checkIns.recent(userId).orElse(null), now)
+                // La carta del controllo del mattino (27/11): la chat, il buongiorno e la buonasera la sanno, e non la
+                // contraddicono. Un errore qui non ferma la risposta: la carta resta sulla Home.
+                + morningCheckFor(userId, now);
         // Gli infortuni che l'atleta ha segnato nella sua pagina, che la chat non vedeva (S-059).
         // Dentro ai dati dell'atleta: il nome e la nota li ha scritti lui.
         StringBuilder injuryBlock = new StringBuilder();
@@ -1063,6 +1080,28 @@ public class ChatService {
                 + training
                 + homeBlock
                 + "\n--- END ATHLETE DATA ---\n";
+    }
+
+    /** Cosa dicono le regole delle sedute di oggi e domani, e la carta del mattino (27/11); vuoto nelle prove a mano. */
+    private org.springframework.beans.factory.ObjectProvider<SessionVerdicts> verdicts;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setSessionVerdicts(org.springframework.beans.factory.ObjectProvider<SessionVerdicts> verdicts) {
+        this.verdicts = verdicts;
+    }
+
+    /** Il blocco della carta del mattino di oggi, o niente. */
+    String morningCheckFor(UUID userId, AthleteNow now) {
+        SessionVerdicts reader = verdicts == null ? null : verdicts.getIfAvailable();
+        if (reader == null) {
+            return "";
+        }
+        try {
+            return prompt.morningCheck(reader.morningCard(userId, now).orElse(null));
+        } catch (RuntimeException failed) {
+            log.warn("The morning check for the chat failed: {}", failed.toString());
+            return "";
+        }
     }
 
     /**

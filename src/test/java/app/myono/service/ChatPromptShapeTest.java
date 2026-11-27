@@ -89,7 +89,7 @@ class ChatPromptShapeTest {
         String source = source();
 
         int begins = source.indexOf("--- BEGIN ATHLETE DATA ---");
-        int checkIn = source.indexOf("prompt.dailyCheckIn(checkIns.recent(userId).orElse(null))");
+        int checkIn = source.indexOf("prompt.dailyCheckIn(checkIns.recent(userId).orElse(null), now)");
         int appended = source.indexOf("+ checkInBlock");
         int ends = source.indexOf("--- END ATHLETE DATA ---");
 

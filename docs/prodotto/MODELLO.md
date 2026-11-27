@@ -138,6 +138,28 @@ mattino, la notte corta, la pesata) non arrivano; senza, arrivano come prima (`d
 Dal 10/11 il server segna ognuno dei tre messaggi sulla sua riga (`ChatMessage.OfTheDay`), e la chat richiama l'ultimo di oggi con
 una pastiglia in cima, perché i messaggi dopo lo spingevano fuori vista (`docs/DECISIONI.md` 2026-11-10 (5)): il testo resta
 quello del modello, il segno no.
+**Dal 27/11 i messaggi della giornata seguono le regole della carta della Home: decide Java, il messaggio spiega** (segnalato:
+*«consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di annullare sedute non ha
+un'azione con anteprima, come invece c'è per abbassarle»*; deciso il 27/11). Per ogni seduta di oggi e di
+domani ancora da fare Java dice cosa dicono le regole che ci sono già - la carta del mattino (`MorningCheck`, `WeekAdaptation`:
+la stanchezza delle zone e i dolori, solo oggi) e il dolore con il numero (`PainAdaptation`, oggi e domani) -: tenerla,
+alleggerirla o annullarla (`SessionVerdicts`, il blocco «THE APP'S RULES FOR TODAY'S AND TOMORROW'S SESSIONS», solo enum).
+Il modello spiega. Propone di annullare solo una seduta che le regole annullano, con la riga `CANCEL: 1, 2` che Java toglie
+dal testo e fa diventare la proposta della chat con la sua carta (`CoachOperations.proposeCancelsFromTheDay`, Sì e No); un
+numero che non è fra quelle si ignora. **E non consiglia di annullare o di alleggerire quello che le regole tengono, nemmeno a
+parole**: lo controlla il server (`DayBookends.againstTheRules`, le parole che annullano - l'imperativo, non «resta
+annullata» - e quelle che alleggeriscono), e un testo contro le regole non si scrive: il giorno resta libero e il giro dopo
+lo richiede, al più due volte al giorno. Una seduta tenuta con «No», o con «Lascia com'è» sulla carta, resta tenuta finché il
+numero che le regole leggono (il dolore, o la stanchezza con il sonno e la condizione) non sale sopra quello del «No»
+(`coach_nudges`, `kept:<id>` e `kept-at:<id>:<n>`, scritti da `SessionVerdicts.onCancelRefused`). Il messaggio riceve anche il
+testo del messaggio di prima, e quando cambia consiglio dice perché. Vale per i quattro messaggi; la proposta con la carta
+per tutti e quattro, quando le regole annullano.
+**E la carta del mattino è nel prompt della chat e dei messaggi della giornata** (27/11): cosa propone e se l'atleta l'ha
+applicata, l'ha lasciata com'è o non l'ha ancora vista (`CoachPrompt.morningCheck`, dentro `ChatService.athleteDataFor`), con la
+regola di non contraddirla. **E il check-up dice quando** («yesterday at 21:40 - not today's», `WhenSaid`), non l'istante UTC.
+**E i dolori detti passati** arrivano a ogni coach con quando (`OpenInjuries`, «PAINS THEY SAID HAVE PASSED», due settimane,
+V256): una nota, un check-up o parole di prima di quell'ora sono storia; il riassunto della notte perde le frasi che li
+dicono ancora presenti (`ChatCompactionService.withoutPassedPains`). `docs/DECISIONI.md` 2026-11-27 e 2026-11-27 (2).
 
 **Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
 ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il

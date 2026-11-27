@@ -212,6 +212,37 @@ public class NightlyJobs {
         }
     }
 
+    /** Quanti giorni si tiene un dolore detto passato (V256, 27/11): un mese, poi non corregge più niente in un prompt. */
+    static final int KEEP_PASSED_PAINS_FOR_DAYS = 30;
+
+    /** I dolori detti passati (V256); null nelle prove che costruiscono la classe a mano, e allora non si pulisce. */
+    private app.myono.repository.PainReportRepository passedPains;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPassedPains(app.myono.repository.PainReportRepository passedPains) {
+        this.passedPains = passedPains;
+    }
+
+    /**
+     * Toglie i dolori detti passati più vecchi di {@link #KEEP_PASSED_PAINS_FOR_DAYS} giorni (V256, 27/11), a fette come il
+     * registro delle chiamate.
+     */
+    @Scheduled(cron = "${app.passed-pains.purge-cron:0 47 3 * * *}", zone = "Europe/Rome")
+    public void purgePassedPains() {
+        if (passedPains == null) {
+            return;
+        }
+        Instant before = Instant.now().minus(java.time.Duration.ofDays(KEEP_PASSED_PAINS_FOR_DAYS));
+        SlicedPurge.Outcome outcome = SlicedPurge.run(limit -> passedPains.deletePassedBefore(before, limit));
+        if (outcome.removed() > 0) {
+            log.info("Purged {} passed pains older than {} days", outcome.removed(), KEEP_PASSED_PAINS_FOR_DAYS);
+        }
+        if (outcome.backlogLeft()) {
+            log.warn("Passed pain purge stopped with rows older than {} days still there; it resumes tomorrow",
+                    KEEP_PASSED_PAINS_FOR_DAYS);
+        }
+    }
+
     /**
      * Toglie i controlli del mattino più vecchi di {@link #KEEP_MORNING_CHECKS_FOR_DAYS} giorni (V183), a fette come il
      * registro delle chiamate: una riga per atleta al giorno, e niente li legge dopo un mese.

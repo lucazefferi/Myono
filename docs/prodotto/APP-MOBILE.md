@@ -845,7 +845,7 @@ app's own controller (`MyonoBridgeViewController`, appended by `scripts/prepare.
 the keyboard, removes WebKit's own keyboard observers (or it would move the page anyway), hides the form bar, and writes
 `keyboard-open` on the page's root so the stylesheet hides the two bottom bars while the keyboard covers them. No
 `@capacitor/keyboard`: every registered plugin is callable from the page (S-035). Safari and Android are unchanged
-(`tests/keyboard.test.mjs`; `docs/DECISIONI.md` 2026-11-27).
+(`tests/keyboard.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (3)).
 
 ## Release gates and known limits
 
