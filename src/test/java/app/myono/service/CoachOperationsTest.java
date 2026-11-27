@@ -388,6 +388,42 @@ class CoachOperationsTest {
         assertThat(conversation.getPendingActionType()).as("il pacchetto è chiuso").isNull();
     }
 
+    /**
+     * Il buongiorno che consiglia di annullare la forza di oggi e di domani (27/11): la stessa proposta della chat, in un
+     * pacchetto, che il sì applica. Una seduta già fatta, o che non è di oggi o di domani, non entra.
+     */
+    @Test
+    @DisplayName("dal messaggio della giornata: le sedute di oggi e domani da fare in un pacchetto, il resto fuori, e il sì le toglie")
+    void theDayMessageProposesTheCancels() {
+        java.util.UUID gym = java.util.UUID.randomUUID();
+        java.util.UUID tomorrow = java.util.UUID.randomUUID();
+        java.util.UUID done = java.util.UUID.randomUUID();
+        PlannedSessionView finished = new PlannedSessionView(done, SportType.RUNNING, TODAY, null, null, null, null, null,
+                null, PlannedStatus.DONE, null, null);
+        when(planned.plannedBetween(athlete, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(tomorrow, SportType.STRENGTH, TODAY.plusDays(1)),
+                finished));
+        when(planned.plannedBetween(athlete, MON, NEXT_SUN)).thenReturn(List.of(
+                weekSession(gym, SportType.STRENGTH, TODAY), weekSession(tomorrow, SportType.STRENGTH, TODAY.plusDays(1))));
+
+        var proposed = operations.proposeCancelsFromTheDay(athlete, conversationId,
+                List.of(gym, tomorrow, done, java.util.UUID.randomUUID()));
+
+        assertThat(proposed).isPresent();
+        assertThat(conversation.getPendingActionType()).isEqualTo(CoachPendingActions.TOGETHER);
+        assertThat(conversation.getPendingActionSummary()).startsWith("1. ").contains("\n2. ").doesNotContain("3. ");
+        verify(planned, never()).skip(any(), any());
+
+        Map<String, Object> applied = operations.confirmPendingChange(context("Sì"));
+
+        assertThat(applied).containsEntry("status", "applied").containsEntry("count", 2);
+        verify(planned).skip(athlete, gym);
+        verify(planned).skip(athlete, tomorrow);
+        verify(planned, never()).skip(athlete, done);
+        assertThat(operations.proposeCancelsFromTheDay(athlete, conversationId, List.of(done))).as("niente da proporre")
+                .isEmpty();
+    }
+
     /** E se una delle due non si può più fare, non si applica niente, e la risposta dice quale. */
     @Test
     @DisplayName("una delle due non si può più fare: niente applicato, e la risposta la nomina")

@@ -219,7 +219,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 - 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
 - 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
-- 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera», e il dolore passato esce anche da una nota con altre zone
+- 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -54117,7 +54117,7 @@ partenza per un esercizio senza carico (A) è una regola di allenamento: Davide 
 **Prove**: `TheStrengthTestSaysWhatItDidTest` (A dalla pagina della scheda su ogni serie; i tre esiti della Home; la carta che se ne
 va dopo sette giorni e dopo una risposta), vista rossa con la regola di prima.
 
-## 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera», e il dolore passato esce anche da una nota con altre zone
+## 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
 
 **Cosa era rotto.** L'atleta, 27/11, con quattro catture: *«Le varie sezioni non dialogano bene tra loro: note annullate ma
 rimaste altre con stessi dolori; consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di
@@ -54168,3 +54168,46 @@ l'ora del check-up del 27/11.
 **Prove**: in `ANoteClosesWhenThePainHasGoneTest`, `aMixedNoteIsSplitAndItsPieceClosed` (la nota della cattura: l'evento, la
 divisione, il pezzo del polpaccio chiuso, quello degli ischiocrurali aperto; rossa senza l'evento e rossa senza «tension»),
 `onlyAPainAmongOthersAsksToSplit` e la riga della tensione in `whichNotes`.
+
+**Il mattino annulla, la sera tiene, e il consiglio di annullare non si può toccare.** Chi decide se una seduta va annullata, oggi:
+- **il controllo del mattino** (`MorningCheck` con `WeekAdaptation`): Java, dalla stanchezza delle zone e dai dolori segnati, con la
+  carta «Myono propone» sulla Home, «Applica» e «Lascia com'è», e lo stato salvato (`morning_checks`);
+- **un dolore con il numero** (`PainAdaptation`): Java, con la proposta in chat e la carta («Per il dolore cambio così»); è questa
+  l'«azione con anteprima» per abbassare che l'atleta ha visto;
+- **la chat**: il modello, con `proposePlannedSessionChange` `CANCEL` e la carta, solo quando l'atleta chiede;
+- **il buongiorno e la buonasera** (`DayBookends`): il modello, **in prosa e basta**. Scritti con `OneShotCoach.writeForTheChat`,
+  senza strumenti: «oggi annulla la Forza, senza spostarla» (la preferenza della nota del 25/11) non aveva niente sotto. E ogni
+  messaggio decideva da capo, dagli stessi dati: la sera non sapeva cosa aveva detto il mattino, il mattino non sapeva cosa aveva
+  detto la sera, e nessuno dei due sapeva cosa l'atleta aveva risposto.
+
+Nessuna decisione «questa seduta va annullata» era salvata da qualche parte che tutti leggono: l'unica salvata era quella del
+controllo del mattino, che nessun prompt legge. Corretti i due difetti dei messaggi della giornata, senza cambiare quando si
+annulla:
+- **il consiglio di annullare diventa la proposta della chat**, con la carta: le sedute di oggi e domani ancora da fare arrivano al
+  modello numerate (`DayBookends.sessionsFor`), e una riga `CANCEL: 1, 2` in fondo diventa la proposta di
+  `CoachOperations.proposeCancelsFromTheDay` - la stessa di `CANCEL` in chat, con le stesse regole e un pacchetto per più sedute -,
+  che il server scrive sotto il messaggio con «Confermi?», Sì e No. La riga non si legge mai in chat;
+- **una fonte sola di cosa è stato proposto e risposto**: la seduta proposta si segna in `coach_nudges` (`cancel:<id>`, sotto il
+  motivo del messaggio, nessuna migrazione), la risposta è lo stato della seduta (annullata al Sì, ancora da fare al No), e il
+  messaggio dopo li riceve, con il testo del messaggio di prima. La regola gli chiede di non riproporre una seduta tenuta se non è
+  cambiato niente, e di dire cosa è cambiato quando cambia consiglio.
+
+**Non fatto, e resta a Luca o a Davide.**
+- *Chi decide di annullare.* Resta il modello nei messaggi della giornata e Java nel controllo del mattino, con regole diverse: il
+  modello ha annullato per un «fastidio» senza numero, che Java non conta (la regola del 05/10 è che le sedute le cambia Java dal
+  numero del dolore). Farle decidere tutte a Java vuol dire che il buongiorno non consiglia più di annullare da sé: è una regola di
+  allenamento, di Davide, e una scelta di prodotto, di Luca.
+- *Il controllo del mattino nei prompt.* La sua proposta (alleggerire o saltare oggi) non arriva al buongiorno né alla chat: i due
+  possono ancora dire cose diverse dalla carta della Home. Si fa leggendo lo stato e i passi del controllo in `sessionsFor`.
+- *«Annullare, non spostare».* È una nota di testo libero, che solo il modello legge: le proposte di Java (`WeekRearranger`, il
+  controllo del mattino con «Il piano non torna») non la conoscono, e possono proporre di spostare. Farla diventare una preferenza
+  della settimana (`WeekPreferences`, un elenco chiuso) è una decisione di Luca.
+- *Il No* non lascia una traccia sua: il messaggio dopo legge «ancora da fare», che vale per un No e per una proposta senza
+  risposta. Basta per non riproporla; distinguerle chiede una riga in più.
+- *L'interfaccia è quella delle proposte in chat* (la carta, «Cambio così» o «Tolgo», Sì e No), sotto il messaggio della
+  giornata: è nuova lì, quindi aspetta l'ok di Luca con le catture, Bento e Galassia.
+
+**Prove**: `ADayMessageProposesTheCancelTest` (la riga tolta e la proposta con le due sedute, il segno in `coach_nudges`; senza
+riga o con un numero fuori lista niente; il messaggio dopo con «già deciso» e il messaggio di prima; il check-up e il sonno senza),
+vista rossa senza la proposta e senza il blocco; `CoachOperationsTest.theDayMessageProposesTheCancels` (le due sedute in un
+pacchetto, la seduta fatta fuori, il sì le toglie), vista rossa senza il controllo della seduta da fare.

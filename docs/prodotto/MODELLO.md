@@ -138,6 +138,18 @@ mattino, la notte corta, la pesata) non arrivano; senza, arrivano come prima (`d
 Dal 10/11 il server segna ognuno dei tre messaggi sulla sua riga (`ChatMessage.OfTheDay`), e la chat richiama l'ultimo di oggi con
 una pastiglia in cima, perché i messaggi dopo lo spingevano fuori vista (`docs/DECISIONI.md` 2026-11-10 (5)): il testo resta
 quello del modello, il segno no.
+**Dal 27/11 il buongiorno e la buonasera propongono di annullare una seduta, e sanno cosa è già stato proposto** (segnalato:
+*«consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di annullare sedute non ha
+un'azione con anteprima, come invece c'è per abbassarle»*). Java dà al modello le sedute di oggi e di domani ancora da fare,
+numerate e dette con gli enum (`DayBookends.sessionsFor`, nessuna parola dell'atleta fuori dal suo blocco); se il modello
+consiglia di annullarne una chiude il messaggio con la riga `CANCEL: 1, 2`, che Java toglie dal testo e trasforma nella proposta
+della chat con la sua carta (`CoachOperations.proposeCancelsFromTheDay`, la stessa di `proposePlannedSessionChange` `CANCEL`, Sì
+e No, al sì la applica il server). Ogni seduta proposta si segna in `coach_nudges` (`cancel:<id>` sotto il motivo del messaggio),
+e il messaggio dopo riceve «WHAT IS ALREADY DECIDED ABOUT THESE SESSIONS» - proposta da quale messaggio, annullata o ancora da
+fare - e il testo del messaggio di prima (la sera il buongiorno, il mattino la buonasera): la regola (`SESSION_RULES`) gli chiede
+di non riproporre una seduta che l'atleta ha tenuto se non è cambiato niente, e di dire cosa è cambiato quando il consiglio su una
+seduta non è più quello di prima. **Quando** consigliare di annullare resta del modello, come prima: non è una regola di Java.
+Senza la riga, o con un numero fuori dalla lista, nessuna proposta (`docs/DECISIONI.md` 2026-11-27).
 
 **Dal 01/11 i commenti dicono che una seduta da cambiare la ricalibra l'app, il giorno della seduta** (Luca: *«Deve SEMPRE
 ricordare all'utente che il giorno della scheda sarà l'app a dirgli come ricalibrare l'allenamento»*, dopo un «fai adattare il

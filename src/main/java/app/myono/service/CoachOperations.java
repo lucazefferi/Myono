@@ -1791,6 +1791,46 @@ public class CoachOperations {
     }
 
     /**
+     * Le sedute che il buongiorno o la buonasera consigliano di annullare, come proposta con la sua carta (27/11). Segnalato
+     * così: <i>«il consiglio di annullare sedute non ha un'azione con anteprima, come invece c'è per abbassarle»</i> - il
+     * messaggio della giornata diceva «oggi annulla la Forza» e sotto non c'era niente da toccare. È la stessa proposta di
+     * {@link #proposePlannedSessionChange} {@code CANCEL}, con le stesse regole: una seduta ancora da fare, non definitiva, di
+     * oggi o di domani; più sedute sono un pacchetto, tutte o nessuna, come in chat. Al «Sì» la applica il server, al «No» la
+     * seduta resta. Niente se nessuna seduta è valida.
+     *
+     * @return la proposta salvata, o vuoto
+     */
+    @Transactional
+    public java.util.Optional<CoachPendingActions.Pending> proposeCancelsFromTheDay(UUID userId, UUID conversationId,
+            List<UUID> sessionIds) {
+        if (sessionIds == null || sessionIds.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        Locale locale = localeFor(userId);
+        LocalDate today = clock.today(userId);
+        List<PlannedSessionView> days = planned.plannedBetween(userId, today, today.plusDays(1));
+        CoachPendingActions.Pending stored = null;
+        for (UUID id : new java.util.LinkedHashSet<>(sessionIds)) {
+            PlannedSessionView target = id == null ? null : find(days, id);
+            if (target == null || !target.isOpen() || target.isFinal(today)) {
+                continue;
+            }
+            String document;
+            try {
+                document = json.writeValueAsString(new WeekSessionEditPayload("CANCEL", id, null, null, null));
+            } catch (JacksonException impossible) {
+                continue;
+            }
+            CoachPendingActions.Proposed proposed = pending.propose(userId, conversationId, WEEK_SESSION_EDIT, document,
+                    cancelSummary(target, locale), Instant.now());
+            if (proposed.stored()) {
+                stored = proposed.pending();
+            }
+        }
+        return java.util.Optional.ofNullable(stored);
+    }
+
+    /**
      * Il quadro dei dolori di oggi, detti uno dopo l'altro sulla home (15/10): una riga dell'atleta con tutti i numeri e
      * una risposta sola - per ogni dolore la frase di sempre (passato, da 1 a 2, segnato, nessuna seduta che lo carica,
      * il medico da 7 in su), le sedute che il numero ha rimesso com'erano (03/11, {@link PainNumber#back}), e una proposta sola per le sedute, quella del dolore più forte che ne ha. Le regole sono

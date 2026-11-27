@@ -806,6 +806,11 @@ informativo senza vendor lock-in.
 > **[v4.536] (2026-11-12)** **La proposta per un dolore si legge come un messaggio**: una frase per cosa cambia, un
 > paragrafo per il resto, il giorno della settimana e non la data, il dolore detto una volta; e il test di forza si legge
 > sempre dalla sua scheda, la seduta «Altro» con il nome scritto dall'atleta (`docs/DECISIONI.md`, 2026-11-12 (4)).
+> **[v4.624] (2026-11-27)** **Il buongiorno e la buonasera che consigliano di annullare una seduta la propongono**: sotto il
+> messaggio la proposta della chat con la sua carta, «Confermi?», Sì e No, per le sedute di oggi e di domani ancora da fare; e il
+> messaggio dopo sa cosa è stato proposto, cosa ha risposto l'atleta e cosa diceva il messaggio di prima, e quando cambia
+> consiglio dice perché. Prima il consiglio era solo prosa, e la sera e il mattino decidevano ognuno da capo
+> (`docs/DECISIONI.md`, 2026-11-27).
 > **[v4.531] (2026-11-10)** **Il buongiorno e la buonanotte non si perdono nella chat**: una pastiglia accanto a «Chiedi a
 > Myono» porta all'ultimo messaggio della giornata di oggi, e con dei messaggi nuovi la chat si apre sul primo di loro invece
 > che in fondo (`docs/DECISIONI.md`, 2026-11-10 (5)).

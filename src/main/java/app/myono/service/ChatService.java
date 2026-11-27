@@ -931,6 +931,20 @@ public class ChatService {
     }
 
     /**
+     * Sotto il buongiorno o la buonasera, la proposta di annullare le sedute che il messaggio consiglia di annullare (27/11,
+     * {@link DayBookends}): una riga del coach con il riepilogo e «Confermi?», e sotto la carta con Sì e No, come ogni
+     * proposta della chat. Nessuna chiamata al modello.
+     *
+     * @return se la proposta c'è
+     */
+    public boolean proposeCancelsFromTheDay(UUID userId, List<UUID> sessionIds) {
+        ChatConversation conversation = conversationOf(userId, null);
+        Optional<String> question = actionTurns.proposeCancelsFromTheDay(userId, conversation.getId(), sessionIds);
+        question.ifPresent(asked -> storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, asked));
+        return question.isPresent();
+    }
+
+    /**
      * «Proponimelo in chat» sotto i DOMS della home (lotto 3, 06/10). Si conferma in chat (L2): la richiesta
      * dell'atleta e il riepilogo con «Confermi?», con Sì e No sotto e «annulla» dopo, come ogni settimana
      * riorganizzata. Nessuna chiamata al modello; niente da proporre non scrive niente.

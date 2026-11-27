@@ -113,6 +113,17 @@ public class DayBookends {
     /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
     private PlanFeatures features = PlanFeatures.everything();
 
+    /**
+     * Le sedute di oggi e di domani, per quelle che il messaggio può proporre di annullare (27/11, {@link #sessionsFor}); null
+     * nelle prove che costruiscono la classe a mano e non lo danno, e allora il messaggio è com'era.
+     */
+    private PlannedSessionService planned;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setPlannedSessions(PlannedSessionService planned) {
+        this.planned = planned;
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     public void setPlanFeatures(PlanFeatures features) {
         this.features = features;
@@ -195,6 +206,151 @@ public class DayBookends {
             this.feature = feature;
             this.rules = rules;
         }
+    }
+
+    /**
+     * Come il buongiorno e la buonasera propongono di annullare una seduta, e come non si contraddicono (27/11). Segnalato
+     * così: <i>«consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di annullare sedute
+     * non ha un'azione con anteprima, come invece c'è per abbassarle»</i>. La sera del 26/11 diceva la forza di domani da fare,
+     * il mattino dopo «annulla la Forza [...] e cancella anche quella di domani», in prosa e senza un comando sotto: ogni
+     * messaggio decideva da capo, senza sapere cosa aveva detto l'altro né cosa l'atleta aveva risposto.
+     *
+     * <p>Quando consigliare di annullare resta del modello, come prima - la regola di allenamento non cambia. Cambiano due
+     * cose: il consiglio diventa una proposta con la sua carta, che l'atleta conferma o no ({@link #CANCEL_LINE}); e quello
+     * che è già stato proposto e risposto, con il messaggio di prima, è nei dati di ogni messaggio dopo
+     * ({@link #sessionsFor}). Una regola per i due messaggi, nell'impronta di nessuna cache: non ne hanno.
+     */
+    static final String SESSION_RULES = """
+
+            SESSIONS YOU CAN PROPOSE TO CANCEL lists today's and tomorrow's sessions still to do, numbered. When the data
+            leads you to advise cancelling one of them, say so in the message, and end the message with one more line,
+            exactly: CANCEL: followed by its number, or several numbers separated by commas. The app shows the athlete a card
+            for it, which they confirm or refuse: never say that a session is cancelled, and never ask them to cancel it
+            themselves. Never write that line for a session that is not in the list, and leave it out when you do not
+            advise cancelling.
+            WHAT IS ALREADY DECIDED ABOUT THESE SESSIONS tells what was proposed before and what the athlete answered:
+            never advise again to cancel a session they kept, unless something new since then - a pain, a check-up, a night
+            - changes it, and then say what changed. YOUR PREVIOUS DAY MESSAGE is what you told them last time: when your
+            advice about a session now differs from it, say plainly what changed and why ("visto che").""";
+
+    /** La riga con cui il messaggio chiede di annullare: tolta dal testo prima che si salvi, e letta da Java. */
+    static final java.util.regex.Pattern CANCEL_LINE = java.util.regex.Pattern.compile(
+            "(?im)^[ \\t*_>-]*CANCEL[ \\t*_]*:([^\\n]*)$");
+
+    private static final java.util.regex.Pattern A_NUMBER = java.util.regex.Pattern.compile("\\d{1,2}");
+
+    /** Il soggetto in {@code coach_nudges} di una seduta che un messaggio della giornata ha proposto di annullare. */
+    static final String CANCEL_SUBJECT = "cancel:";
+
+    /** Il testo del messaggio senza la riga {@code CANCEL:}, e i numeri che la riga diceva. */
+    record Cut(String text, List<Integer> numbers) {
+
+        Cut {
+            numbers = numbers == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(numbers));
+        }
+    }
+
+    /** Toglie dal testo ogni riga {@code CANCEL:}, e ne legge i numeri. */
+    static Cut cut(String text) {
+        if (text == null) {
+            return new Cut(null, List.of());
+        }
+        List<Integer> numbers = new java.util.ArrayList<>();
+        java.util.regex.Matcher line = CANCEL_LINE.matcher(text);
+        while (line.find()) {
+            java.util.regex.Matcher number = A_NUMBER.matcher(line.group(1));
+            while (number.find()) {
+                numbers.add(Integer.parseInt(number.group()));
+            }
+        }
+        return new Cut(CANCEL_LINE.matcher(text).replaceAll("").strip(), numbers);
+    }
+
+    /**
+     * Le sedute che il messaggio può proporre di annullare, numerate, e il blocco che le dice al modello con quello che è già
+     * stato deciso e il messaggio di prima.
+     */
+    record DaySessions(String text, List<UUID> numbered) {
+
+        DaySessions {
+            numbered = numbered == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(numbered));
+        }
+
+        static DaySessions none() {
+            return new DaySessions("", List.of());
+        }
+    }
+
+    /**
+     * Il blocco delle sedute per il buongiorno e la buonasera (27/11): oggi e domani da fare, numerate; quelle che un messaggio
+     * della giornata ha già proposto di annullare, con la risposta dell'atleta letta dalla seduta (annullata, o ancora da
+     * fare); e il messaggio di prima - la sera il buongiorno di oggi, il mattino la buonasera di ieri. Solo enum e giorni:
+     * niente parole dell'atleta, che stanno nel blocco dei suoi dati.
+     */
+    DaySessions sessionsFor(UUID userId, AthleteNow now, Moment moment) {
+        if (planned == null || (moment != Moment.OPENING && moment != Moment.CLOSING)) {
+            return DaySessions.none();
+        }
+        java.time.LocalDate today = now.today();
+        List<app.myono.dto.PlannedSessionView> days = planned.plannedBetween(userId, today, today.plusDays(1));
+        StringBuilder text = new StringBuilder("\nSESSIONS YOU CAN PROPOSE TO CANCEL (today and tomorrow, still to do):\n");
+        List<UUID> numbered = new java.util.ArrayList<>();
+        for (app.myono.dto.PlannedSessionView session : days) {
+            if (session.isOpen() && !session.isFinal(today)) {
+                numbered.add(session.id());
+                text.append(numbered.size()).append(". ").append(described(session, today)).append('\n');
+            }
+        }
+        if (numbered.isEmpty()) {
+            text.append("- none\n");
+        }
+        List<String> subjects = days.stream().map(session -> CANCEL_SUBJECT + session.id()).toList();
+        java.util.Set<String> inTheMorning = subjects.isEmpty() ? java.util.Set.of()
+                : claims.takenAmong(userId, CoachNudges.Kind.DAY_OPEN.name(), subjects);
+        java.util.Set<String> inTheEvening = subjects.isEmpty() ? java.util.Set.of()
+                : claims.takenAmong(userId, CoachNudges.Kind.DAY_CLOSE.name(), subjects);
+        StringBuilder decided = new StringBuilder();
+        for (app.myono.dto.PlannedSessionView session : days) {
+            String subject = CANCEL_SUBJECT + session.id();
+            String by = inTheMorning.contains(subject) ? "a good-morning message"
+                    : inTheEvening.contains(subject) ? "an evening message" : null;
+            if (by == null) {
+                continue;
+            }
+            decided.append("- ").append(described(session, today)).append(": you proposed to cancel it in ").append(by)
+                    .append(session.status() == app.myono.model.PlannedStatus.SKIPPED
+                            ? "; the athlete confirmed: it is cancelled"
+                            : session.isOpen() ? "; the athlete has not confirmed it: it is still to do"
+                                    : "; it is no longer to do")
+                    .append('\n');
+        }
+        if (!decided.isEmpty()) {
+            text.append("\nWHAT IS ALREADY DECIDED ABOUT THESE SESSIONS:\n").append(decided);
+        }
+        ChatMessage.OfTheDay before = moment == Moment.OPENING ? ChatMessage.OfTheDay.CLOSING : ChatMessage.OfTheDay.OPENING;
+        java.time.LocalDate since = moment == Moment.OPENING ? today.minusDays(1) : today;
+        messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(userId,
+                        ChatMessage.Role.ASSISTANT, ChatMessage.markOf(before), since.atStartOfDay(now.zone()).toInstant())
+                .map(ChatMessage::getContent)
+                .filter(content -> content != null && !content.isBlank())
+                .ifPresent(content -> text.append("\nYOUR PREVIOUS DAY MESSAGE (")
+                        .append(moment == Moment.OPENING ? "last evening" : "this morning").append("):\n")
+                        .append(content.strip()).append('\n'));
+        return new DaySessions(text.toString(), numbered);
+    }
+
+    /** «today, STRENGTH, LONG_RUN, 12 km»: il giorno in parole, la disciplina e il tipo dagli enum, i chilometri. */
+    private static String described(app.myono.dto.PlannedSessionView session, java.time.LocalDate today) {
+        StringBuilder said = new StringBuilder(session.plannedOn().equals(today) ? "today"
+                : session.plannedOn().equals(today.plusDays(1)) ? "tomorrow" : session.plannedOn().toString());
+        said.append(", ").append(session.sport().name());
+        if (session.kind() != null) {
+            said.append(", ").append(session.kind().name());
+        }
+        if (session.distanceKm() != null) {
+            said.append(", ").append(session.distanceKm().stripTrailingZeros().toPlainString()).append(" km");
+        }
+        return said.toString();
     }
 
     /** Il messaggio di quest'ora, o null: dalle 8 a mezzogiorno l'apertura, dalle 20 a mezzanotte la chiusura. */
@@ -351,6 +507,8 @@ public class DayBookends {
             if (moment == Moment.OPENING) {
                 context += askedToday(userId, now);
             }
+            DaySessions sessions = sessionsFor(userId, now, moment);
+            context += sessions.text();
             if (moment == Moment.SLEEP) {
                 String morning = goodMorningOf(userId, now);
                 if (morning == null) {
@@ -361,9 +519,12 @@ public class DayBookends {
                         + morning + "\n";
             }
             Optional<String> text = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment), context);
-            if (text.isPresent() && !text.get().isBlank()) {
-                chat.fromTheCoach(userId, text.get().strip(), List.of(), null, moment.mark);
+            // La riga CANCEL: non si legge mai in chat (27/11): Java la toglie e ne fa la proposta, sotto il messaggio.
+            Cut cut = cut(text.orElse(null));
+            if (cut.text() != null && !cut.text().isBlank()) {
+                chat.fromTheCoach(userId, cut.text(), List.of(), null, moment.mark);
                 written = true;
+                proposeTheCancels(userId, moment, sessions, cut.numbers());
                 // Il consiglio della home si riscrive con il buongiorno (19/11, Davide): lo stesso giorno, gli stessi fatti.
                 if (moment == Moment.OPENING) {
                     events.publishEvent(new DayMessageWritten(userId));
@@ -379,6 +540,27 @@ public class DayBookends {
             }
         }
         return written;
+    }
+
+    /**
+     * La proposta di annullare le sedute che il messaggio ha detto con {@code CANCEL:} (27/11): solo numeri della lista data al
+     * modello, e la proposta la scrive la chat con la sua carta ({@link ChatService#proposeCancelsFromTheDay}). Ogni seduta
+     * proposta si segna in {@code coach_nudges}, sotto il motivo del messaggio, perché i messaggi dopo sappiano che è stata
+     * proposta ({@link #sessionsFor}). Un errore qui non toglie il messaggio, che è già scritto.
+     */
+    private void proposeTheCancels(UUID userId, Moment moment, DaySessions sessions, List<Integer> numbers) {
+        List<UUID> ids = numbers.stream().filter(n -> n >= 1 && n <= sessions.numbered().size())
+                .map(n -> sessions.numbered().get(n - 1)).distinct().toList();
+        if (ids.isEmpty()) {
+            return;
+        }
+        try {
+            if (chat.proposeCancelsFromTheDay(userId, ids)) {
+                ids.forEach(id -> claims.claim(userId, moment.kind.name(), CANCEL_SUBJECT + id));
+            }
+        } catch (RuntimeException failed) {
+            log.warn("The proposal to cancel a session from the day message failed: {}", failed.toString());
+        }
     }
 
     /** Il testo del buongiorno di oggi, o null: quello che il messaggio sul sonno conferma o cambia. */
@@ -409,7 +591,8 @@ public class DayBookends {
      */
     String rulesFor(UUID userId, Moment moment) {
         var tones = users.getCoachTones(userId);
-        return moment.rules + "\n\n" + tones.coach().instruction()
+        String sessions = moment == Moment.OPENING || moment == Moment.CLOSING ? SESSION_RULES : "";
+        return moment.rules + sessions + "\n\n" + tones.coach().instruction()
                 + "\nWhen you speak about food and intake, use this tone instead:\n" + tones.nutrition().instruction() + "\n";
     }
 
