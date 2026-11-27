@@ -1336,6 +1336,12 @@ ancora di essere riprese, in sola lettura:
 
 **Annullare**: un'immagine di prima non legge la colonna e riprende solo i km che toglie la riorganizzazione, come prima.
 
+**Un'app nuova da pubblicare, per la tastiera su iPhone** (27/11, DECISIONI 2026-11-27, «Su iPhone la tastiera accorcia
+la pagina»): con la tastiera aperta la pagina si accorcia invece di spostarsi, la barra in alto resta e la barra nera di iOS
+sopra la tastiera non c'è più. Arriva solo con il workflow `mobile` lanciato a mano da `main`, TestFlight spuntato. Da
+provare su TestFlight prima della revisione: «Registra un pasto» sulla Home e la chat, con la barra in alto che resta, le
+barre in basso nascoste a tastiera aperta e di nuovo lì chiudendola. Con l'app di prima tutto resta com'era.
+
 **Un'app nuova da pubblicare, per le vibrazioni** (02/11, DECISIONI 2026-11-02 (18)): il comando `haptic` ha lo stile `tap` su
 iPhone ed esiste anche su Android. Arriva ai telefoni solo con il workflow `mobile` lanciato a mano da `main` (TestFlight con la
 casella spuntata, l'APK nella release pilota). Con l'app di prima tutto funziona come prima: su iPhone il tic dei tocchi non

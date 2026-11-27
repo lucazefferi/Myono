@@ -6140,6 +6140,13 @@ nav.top .appearance-panel button.style-choice.is-current { border-color: var(--a
    is correct CSS, but it also hands the element to the compositor, and a composited fixed layer is
    exactly what mobile browsers reposition a frame late during a scroll. Two auto margins centre it
    with no layer at all. */
+/* Con la tastiera aperta nell'app su iPhone le due barre in basso non ci sono (27/11). Il guscio accorcia la pagina sopra la
+   tastiera, perche' la barra in alto non esca dallo schermo, e scrive «keyboard-open» sulla radice (mobile/scripts/prepare.mjs):
+   senza questa regola la barra in basso starebbe sopra la tastiera, e la tastiera la deve coprire. visibility e non display:
+   il posto resta, e chiudendo la tastiera niente si sposta. */
+html.keyboard-open .bottom-bar,
+html.keyboard-open .actions-bar { visibility: hidden; }
+
 /* ---------- la barra in fondo ----------
 
    DAL 29/09 E' LA BARRA DEL MOCK (Luca: «modifica anche la bar centrale»): un rettangolo dritto con gli angoli arrotondati, scuro,

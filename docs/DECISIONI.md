@@ -1040,6 +1040,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (14) — Il nome di prima sparisce anche per l'app vecchia: il server riconosce solo l'app nuova, l'accordo dei tester e i documenti dicono Myono
 - 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
 - 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
+- 2026-11-27 — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
 
 ### Sicurezza, dati e produzione
 
@@ -54145,3 +54146,37 @@ e l'export la porta con la riga di `users`.
 Android, la riga che lo dice, poi il sito; il `CHECK` rifiuta «iPhone 16 Pro») e `theReturnToTheAppCounts` (il ritorno
 all'app su iPhone scrive `IPHONE`), su PostgreSQL con il banco locale; `AppOpensTest`, `AdminUsersTest`,
 `ASignInSaysWhereFromTest` (l'handler vero: l'accesso dall'app su iPhone è iPhone, dal browser il sito).
+
+## 2026-11-27 — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
+
+**Cosa era segnalato.** Luca, con due catture del monitor nutrizionale sull'iPhone: *«aprendo monitor nutrizionale per
+inserire un pasto sparisce la barra nera da sopra (deve rimanere) e cosa mi rappresenta la barra nera [...] sopra alla
+[tastiera]. Inoltre la schermata continua ad essere caricata male»*. Nelle catture la barra in alto non c'è, le caselle
+dell'alimentazione passano sotto l'ora e la batteria, e sopra la tastiera c'è una barra nera con ˄ ˅ ✓.
+
+**La causa, una sola per le tre cose.** WebKit, quando si apre la tastiera, non accorcia la pagina: la sposta in su perché
+la casella resti sopra la tastiera. La barra in alto è appiccicata alla cima della pagina (`nav.top`, `position: sticky`),
+quindi esce dallo schermo insieme a lei; ed è lei che copre lo spazio dell'ora e della batteria (`--safe-top`), così il
+resto ci passa sotto - è la schermata «caricata male». La barra nera è quella che iOS mette sopra ogni modulo in un'app
+(campo prima, campo dopo, Fine): non è nostra, e dalla pagina non si toglie.
+
+**Cosa fa adesso.** Il controller nativo dell'app (`MyonoBridgeViewController`, generato da `mobile/scripts/prepare.mjs`)
+accorcia la WebView sopra la tastiera, come il modulo della tastiera di Capacitor in modalità «native», e toglie a WebKit le
+sue risposte alla tastiera, che sposterebbero la pagina lo stesso; la vista che riceve la tastiera non porta più la barra
+dei moduli. Con la pagina accorciata le due barre in basso starebbero sopra la tastiera, e la regola dice che la tastiera
+le copre: il controller scrive `keyboard-open` sulla radice della pagina e il foglio di stile le nasconde finché è aperta
+(`visibility`, così chiudendo non si sposta niente).
+
+**Di proposito non fatto.** Non il plugin `@capacitor/keyboard`: ogni plugin registrato lo chiama qualunque script della
+pagina, e il guscio ne registra uno solo, il nostro (S-035); le tre cose che servivano stanno in poche righe del controller
+che c'è già. Non lo script nel sito che avrebbe inseguito la barra in alto (la strada B): non toglie la barra di iOS e non
+si può provare qui senza un iPhone. In Safari, fuori dall'app, resta com'era. Android non cambia: la sua WebView si accorcia
+già da sé.
+
+**Arriva con un'app nuova**: il workflow `mobile` da `main`, con TestFlight spuntato (`OPERAZIONI.md`). Lo Swift qui non si
+compila: è la build iOS del workflow a dire se compila, e TestFlight se si comporta come scritto.
+
+**Prove**: `mobile/tests/keyboard.test.mjs` (il controller si aggancia al caricamento, accorcia la WebView, toglie le
+quattro risposte di WebKit e la barra dei moduli, e scrive la classe con il nome che il foglio di stile usa), vista rossa
+senza l'aggancio e con l'interpolazione Swift scritta male; `TheKeyboardCoversTheBottomBarsTest` (le due barre nascoste con
+la classe e visibili senza, alla cascata), vista rossa senza la regola.
