@@ -661,6 +661,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-20 (5) — Il Cestino: quello che l'atleta elimina resta 30 giorni, e si ripristina com'era
 - 2026-11-20 (6) — Le attive di oggi sono la giornata del telefono più gli allenamenti, e il telefono dice quali ha già
 - 2026-11-27 (7) — Le calorie di un allenamento dal telefono si salvano come arrivano, e la seduta di Myono unita all'orologio è misurata
+- 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti delle ultime 48 ore: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 
 ### Interfaccia e marchio
@@ -54463,3 +54464,36 @@ Il conto della giornata resta la regola del 21/11 (la più alta, non la somma).
 
 **Prove**: `HealthWorkoutServiceTest.thePhonesCaloriesAreAlreadyTotal` (prima chiedeva il riposo aggiunto),
 `DailyEnergyServiceTest.aSessionJoinedByTheWatchIsMeasured`, vista rossa senza `deviceKcal`.
+
+## 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti delle ultime 48 ore: quello appena arrivato in Salute non aspetta più il bottone
+
+Davide, 27/11: finita la palestra con il Garmin, la notifica di Strava era arrivata subito, ma per vederla in Myono ha dovuto
+aprire Garmin Connect, aspettare che la scrivesse in Salute e poi sincronizzare a mano due volte; poi *«indaga su come rendere
+più immediata sincronizzazione con garmin/salute»* e *«iPhone ma anche Android deve sincronizzare immediatamente!»*.
+
+**Cosa c'era.** La catena è orologio → Garmin Connect → Salute (o Health Connect) → Myono. Il primo tratto non dipende da noi:
+Garmin Connect scrive in Salute quando si sincronizza, all'apertura o quando iOS lo lascia lavorare in sottofondo. Il
+secondo sì: Myono legge il telefono a ogni apertura, al ritorno in primo piano e ogni cinque minuti con la Home aperta, ma
+gli allenamenti li rileggeva **al più ogni mezz'ora** (`FULL_EVERY_MS`, 23/11), perché trenta giorni di allenamenti possono
+volere tre minuti. Le letture in mezzo prendevano passi, calorie e sonno e saltavano gli allenamenti: quello appena scritto
+in Salute arrivava solo con il bottone, che rilegge sempre tutto.
+
+**Ora.** La lettura breve chiede al telefono gli allenamenti delle **ultime 48 ore** (`recentWorkoutWindow`, `health-sync.js`),
+un pezzo della finestra di trenta giorni che il server ha dato, che il server valida come sempre. È una lettura di pochi
+secondi, prende anche l'allenamento di ieri sera scritto da Garmin stamattina, e non segna l'ora della lettura lunga: i trenta
+giorni restano ogni mezz'ora. Il server non cancella quello che un invio non porta, quindi chiedere meno giorni non toglie
+niente. iPhone e Android insieme: i due lettori nativi accettano già ogni finestra dentro i 31 giorni, quindi arriva con il
+deploy, **senza un'app nuova**. I tetti reggono: una lettura automatica al più al minuto, contro sei invii di allenamenti al
+minuto per atleta (`HealthRequestFilter`).
+
+**Non fatto, e perché.**
+- **La lettura con l'app chiusa** (HealthKit che sveglia l'app quando Salute riceve un allenamento, la «consegna in
+  sottofondo»; su Android un lavoro periodico): vuole un'app nuova, un permesso in più, e un modo di mandare dati al server
+  senza la pagina, cioè una credenziale nel codice nativo. È una decisione di Luca, chiesta nella risposta.
+- **Garmin direttamente** (Garmin Health API, senza passare da Salute): l'unica strada davvero immediata, ma Garmin la dà solo
+  ai partner approvati. Decisione di Luca.
+- **Quando Garmin Connect scrive in Salute**: non si comanda da qui.
+
+**Prove**: `mobile/tests/protocol.test.mjs`, *la lettura breve chiede gli allenamenti delle ultime 48 ore* (le 48 ore, mai
+prima dell'inizio del server, null su una finestra che non si legge), vista rossa senza la funzione.
+
