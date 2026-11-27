@@ -1137,7 +1137,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
-- 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi di ogni atleta
+- 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi, e il freno giornaliero conta il consumo vero: la cache a un decimo
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54338,7 +54338,7 @@ quattro risposte di WebKit e la barra dei moduli, e scrive la classe con il nome
 senza l'aggancio e con l'interpolazione Swift scritta male; `TheKeyboardCoversTheBottomBarsTest` (le due barre nascoste con
 la classe e visibili senza, alla cascata), vista rossa senza la regola.
 
-## 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi di ogni atleta
+## 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi, e il freno giornaliero conta il consumo vero: la cache a un decimo
 
 **Cosa era chiesto.** Luca, 27/11, dopo la segnalazione di un tester (Ivan: *«dopo due o tre quattro domande finisci
 l'interazione e ti dice di aspettare un'ora»*): *«pannello ci deve essere per ogni utente. Sotto la voce dell'utente, il
@@ -54356,3 +54356,24 @@ con gli strumenti arriva a 150-250 mila token. Con questa riga si vede quanto ha
 
 **Prove**: `AdminUsersTest.theTokensOfTodayAreOnTheRow` (vista rossa con i token non passati alla riga) e
 `theTokensHaveTheirScale`; `TheAdminPagesIT` (la riga resa), sul banco PostgreSQL locale.
+
+**E il freno, deciso lo stesso giorno.** Luca: *«il tetto giornaliero deve rimanere»*, e alla domanda se la cache si
+toglieva dal conto: no, si conta per quanto costa. Un token preso dalla cache pesa un decimo nel tetto in token
+dell'atleta (`AiBudgetGuard.CACHED_WEIGHT`, il prezzo vero di gpt-6-luna, legato al listino da
+`ACachedTokenWeighsATenthTest.theTenthIsThePrice`). E nei turni della chat con gli strumenti la cache dei giri dopo il primo,
+che il fornitore non dice più dopo la somma di Spring AI, si stima: ogni giro rimanda in testa l'entrata del giro prima,
+quindi è l'entrata sommata fino all'ultimo giro con gli strumenti (`BoundedToolRounds.Spent.cachedForTheTurn`), con il tetto
+dell'entrata del turno. Il commento di `AiBudgetGuard.cachedTokensOf` lo diceva già: *«the later rounds [...] are almost all
+cached, and they are not counted»*. La stessa stima entra nella spesa in euro di quei turni, che era gonfiata.
+
+**Cosa cambia per il costo** (Davide: *«quindi in realtà l'utente ci costa di più?»*): niente. Il costo vero è quello di prima;
+la spesa in euro lo dice meglio (più bassa nei turni con gli strumenti), e il tetto mensile in euro del piano è lo stesso, quindi
+la spesa massima di un atleta in un mese non cambia. Cambia solo che il freno del giorno non scatta più a pochi centesimi.
+
+**Di proposito non fatto.** Il fusibile dell'applicazione conta ancora i token pieni (è un freno contro un difetto). I token in
+uscita pesano uno come quelli in entrata, anche se costano cinque volte: il freno resta largo su chi scrive molto, e il tetto in
+euro lo tiene. **E il messaggio del freno** dice ancora «se ne libera uno all'incirca ogni ora», giusto per le domande e non per i
+token: dire l'ora vera vuol dire portarla attraverso le otto superfici che rifiutano, ed è rimasto fuori da questo giro.
+
+**Prove**: `ACachedTokenWeighsATenthTest` (il decimo, il legame con il listino, la stima dei giri, e sei domande lunghe di un Pro
+che non vuotano più il secchio), vista rossa togliendo il peso e la stima.

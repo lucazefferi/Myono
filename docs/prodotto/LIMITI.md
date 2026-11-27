@@ -153,7 +153,15 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   tetto in token: il suo è quattro volte la base di 500.000, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
   illimitato poteva spendere da solo il fusibile di tutti.
 - **Il tetto in token dell'atleta** (dal 23/10, S-251; per piano dal 22/11, tre settimi della settimana del tetto in euro al
-  prezzo medio di 0,106 € per milione) sta sopra ai contatori: i contatori dicono quante volte, lui quanto. Somma tutte le righe dell'atleta nella sua finestra, i controlli compresi, e ferma ogni corsia che si
+  prezzo medio di 0,106 € per milione) sta sopra ai contatori: i contatori dicono quante volte, lui quanto. **Dal 27/11 conta il consumo vero**: un token preso dalla cache
+  del modello pesa un decimo (`AiBudgetGuard.CACHED_WEIGHT = 10`, il prezzo di gpt-6-luna: 0,01 contro 0,10 dollari al
+  milione), gli altri pieni; e in un turno della chat con gli strumenti la cache dei giri dopo il primo si stima (l'entrata
+  che ogni giro rimanda uguale in testa, `BoundedToolRounds.Spent.cachedForTheTurn`), perché il fornitore la dice solo per il
+  primo. Fino ad allora quattro domande lunghe di un Pro - 150-250 mila token l'una, quasi tutti contesto riletto - vuotavano
+  i 937.500 di fila con pochi centesimi spesi (Ivan, tester, 0,04 € in un giorno), e la domanda dopo aspettava più di un'ora.
+  Il tetto giornaliero resta (Luca). La stessa stima della cache abbassa la spesa in euro di quei turni al costo vero: prima
+  li contava pieni. Il fusibile dell'applicazione (sotto) conta ancora i token pieni, di proposito: è un freno contro un
+  difetto, e più prudente va bene. Somma tutte le righe dell'atleta nella sua finestra, i controlli compresi, e ferma ogni corsia che si
   prenota (domande, foto, commenti, riletture, lavori notturni) con il messaggio del tetto giornaliero; non ferma mai un
   embedding, un controllo o una nota da un modulo. **Gli embedding non ci sono**: la loro riga non scrive i token (fino al
   14/11 questa pagina diceva il contrario). Al tetto «Uso di oggi» (solo agli admin dal 22/11) dice zero domande e zero

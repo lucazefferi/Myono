@@ -625,9 +625,10 @@ public class ChatService {
             List<ChatTurnContext.ToolUse> toolsUsed = toolRounds.toolsUsedBy(turnId);
             // The final response's usage is already the whole turn: Spring AI accumulates it across
             // the tool rounds. Adding the rounds on top counted them twice or more (scan S-052).
-            // What the rounds add is the first one's cached tokens, which the sum drops (V117).
+            // What the rounds add is the cached tokens, which the sum drops (V117): the first round's, and the
+            // input the later rounds send again in front (27/11, BoundedToolRounds.Spent#cachedForTheTurn).
             BoundedToolRounds.Spent rounds = toolRounds.spentBy(turnId);
-            budget.recordSpend(callId, response, rounds.cachedTokens());
+            budget.recordSpend(callId, response, rounds.cachedForTheTurn());
             String answer = ModelReply.text(response);
             // The system prompt is a strong instruction, not an authorization boundary: a forbidden
             // subject, a diet, a medicine or the provider's name in the answer is not persisted or
