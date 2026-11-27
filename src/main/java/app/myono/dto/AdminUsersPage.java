@@ -63,6 +63,9 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    mettere anche l'email»), con {@code th:text}, e mai nel registro
      * @param plan        il piano in vigore
      * @param todayEuros  la spesa dell'AI di oggi
+     * @param todayTokens i token del modello di oggi, tutti (in entrata, dalla cache e in uscita), nel giorno di Roma: quelli che
+     *                    il freno giornaliero conta (Luca, 27/11: «il numero di token che ha usato quell'utente in quel
+     *                    giorno», per vedere se tre domande lunghissime l'hanno fermato)
      * @param monthEuros  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
      * @param capEuros    il tetto al mese del piano, o null per «Senza limiti»
      * @param todayOpens  le aperture di oggi
@@ -78,7 +81,7 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
      */
     public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayEuros,
-            BigDecimal monthEuros, BigDecimal capEuros, long todayOpens, long monthOpens, Long daysSinceSeen,
+            long todayTokens, BigDecimal monthEuros, BigDecimal capEuros, long todayOpens, long monthOpens, Long daysSinceSeen,
             String seenTime, String seenOn, long daysSinceJoined, boolean suspended, boolean adminEmail) {
 
         /** Se la riga apre il foglio del piano: la propria e quella di un atleta, mai quella di un altro admin. */
@@ -97,6 +100,22 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
         /** Se il tetto è un numero intero di euro, che si scrive senza decimali («su 3 €», ma «su 1,50 €»). */
         public boolean capWhole() {
             return capEuros != null && capEuros.stripTrailingZeros().scale() <= 0;
+        }
+
+        /** In che misura si dicono i token di oggi: {@code few} sotto mille, {@code thousands}, {@code millions}. */
+        public String tokensScale() {
+            return todayTokens < 1_000 ? "few" : todayTokens < 1_000_000 ? "thousands" : "millions";
+        }
+
+        /** Il numero da scrivere nella sua misura: 640, 412 (mila), 1,2 (milioni, con un decimale). */
+        public Number tokensFigure() {
+            if (todayTokens < 1_000) {
+                return todayTokens;
+            }
+            if (todayTokens < 1_000_000) {
+                return Math.round(todayTokens / 1_000.0);
+            }
+            return BigDecimal.valueOf(todayTokens).divide(BigDecimal.valueOf(1_000_000), 1, java.math.RoundingMode.HALF_UP);
         }
 
         /** La parola del piano in vigore, la stessa di «I tuoi consensi». */

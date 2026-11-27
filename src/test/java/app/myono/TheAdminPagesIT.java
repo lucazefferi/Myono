@@ -443,6 +443,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         String page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()
                 .getResponse().getContentAsString();
         assertThat(page).contains("class=\"admin-device\">Android</span>");
+        assertThat(page).as("i token di oggi sotto la spesa (Luca, 27/11)").contains(">0 token oggi</span>");
 
         jdbc.update("UPDATE users SET last_seen_on = 'WEB' WHERE id = ?", athlete);
         page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()

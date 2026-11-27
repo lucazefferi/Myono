@@ -1137,6 +1137,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+- 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi di ogni atleta
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54336,3 +54337,22 @@ compila: è la build iOS del workflow a dire se compila, e TestFlight se si comp
 quattro risposte di WebKit e la barra dei moduli, e scrive la classe con il nome che il foglio di stile usa), vista rossa
 senza l'aggancio e con l'interpolazione Swift scritta male; `TheKeyboardCoversTheBottomBarsTest` (le due barre nascoste con
 la classe e visibili senza, alla cascata), vista rossa senza la regola.
+
+## 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi di ogni atleta
+
+**Cosa era chiesto.** Luca, 27/11, dopo la segnalazione di un tester (Ivan: *«dopo due o tre quattro domande finisci
+l'interazione e ti dice di aspettare un'ora»*): *«pannello ci deve essere per ogni utente. Sotto la voce dell'utente, il
+numero di token che ha usato quell'utente in quel giorno, perché [...] magari ha consumato tanti token»*.
+
+**Cosa fa adesso.** Ogni riga di «Iscritti» ha, sotto la spesa, i token del modello di oggi nel giorno di Roma: tutti,
+quelli in entrata, quelli riletti dalla cache e quelli in uscita, cioè quelli che il freno giornaliero conta oggi. Si dicono
+nella misura che si legge: sotto mille interi, poi in migliaia («412 mila token oggi»), poi in milioni con un decimale. Il
+numero viene dallo stesso conto della spesa (`AiSpendMeter`), nessuna query in più.
+
+**Perché serve.** Il caso di Ivan: 0,04 € spesi in un giorno, e fermato dopo quattro domande. Il freno giornaliero del Pro
+tiene di fila 937.500 token e conta come pieni anche quelli riletti dalla cache, che costano un decimo; una domanda in chat
+con gli strumenti arriva a 150-250 mila token. Con questa riga si vede quanto ha usato, e la correzione del freno (decisa il
+27/11: il tetto giornaliero resta, la cache conta a un decimo) si misura sui numeri veri.
+
+**Prove**: `AdminUsersTest.theTokensOfTodayAreOnTheRow` (vista rossa con i token non passati alla riga) e
+`theTokensHaveTheirScale`; `TheAdminPagesIT` (la riga resa), sul banco PostgreSQL locale.
