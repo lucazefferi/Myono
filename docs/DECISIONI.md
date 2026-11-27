@@ -219,7 +219,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 - 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
 - 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
-- 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera»
+- 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera», e il dolore passato esce anche da una nota con altre zone
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -54117,7 +54117,7 @@ partenza per un esercizio senza carico (A) è una regola di allenamento: Davide 
 **Prove**: `TheStrengthTestSaysWhatItDidTest` (A dalla pagina della scheda su ogni serie; i tre esiti della Home; la carta che se ne
 va dopo sette giorni e dopo una risposta), vista rossa con la regola di prima.
 
-## 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera»
+## 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera», e il dolore passato esce anche da una nota con altre zone
 
 **Cosa era rotto.** L'atleta, 27/11, con quattro catture: *«Le varie sezioni non dialogano bene tra loro: note annullate ma
 rimaste altre con stessi dolori; consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di
@@ -54138,3 +54138,33 @@ Luca: è un'interfaccia nuova.
 
 **Prove**: `ARewrittenNoteIsNotUntrueTest` (la pagina resa con una nota riunita, una divisa e una chiusa da un dolore passato: le
 prime due nella sezione loro, non barrate, la terza in «Non più vere»), vista rossa con il filtro di prima.
+
+**Il dolore tolto che torna.** Alle 16:31 del 26/11 il quadro dei dolori dice «ho tolto il dolore (polpaccio, lato destro)»:
+`CoachOperations.recordPainNumber` con 0 toglie la riga di `pain_reports` e chiama `MemoryService.closeNotesAboutAPainGone`. Il
+mattino dopo il buongiorno parla ancora della «tensione al polpaccio destro». Due cause nel codice, tutte e due nella chiusura
+delle note:
+- **una nota con due zone non si chiudeva, e restava com'era** (`NotesAPainCloses.closes`: `namedIn(note).equals(EnumSet.of(area))`,
+  la regola del 2026-11-04 (6)). La nota del 27/11 nella cattura - «fastidio agli ischiocrurali sinistri [...] tensione al polpaccio»
+  - è esattamente quella forma: il polpaccio detto passato non la tocca, e il coach la legge come vera. La regola resta (una nota con
+  due zone non si chiude per una sola), ma ora la nota **si divide** in una nota per argomento e si chiude il pezzo del dolore passato:
+  `MemoryService` pubblica `MixedNoteOnAPainGone` (`NotesAPainCloses.namesItAmongOthers`), `SelfReportNotes` lo riceve dopo il commit
+  - ha il modello, nella corsia delle note - e chiama `MemoryService.splitAndClose`, con le regole della divisione del riordino
+  (`SPLIT`, la data e la fonte della nota). Una nota che il modello non divide resta com'era, e non si richiede in un giro.
+- **«tensione» non era un dolore**: le parole del dolore (`DurableNote.PAIN_WORDS`) non avevano la tensione, la contrattura e la
+  rigidità, e «tensione al polpaccio destro», anche da sola in una nota, non si chiudeva mai. Aggiunte, in inglese anche (*tight*,
+  *stiff*). La stessa lista la usano il filtro dei numeri del dolore e la domanda sulle note vecchie (`NoteFollowUp`): ora vedono anche
+  quelle note, come devono.
+
+**Non fatto, e perché.** La nota del 27/11 è *nata dopo* la chiusura delle 16:31, quindi nessuna chiusura poteva prenderla: chi l'ha
+scritta non sapeva che il polpaccio era passato. Le strade possibili sono due, e dalla cattura non si sa quale: (1) il check-up del
+27/11 prima delle 8, scritto dall'atleta - allora è un dolore detto di nuovo, e il buongiorno aveva ragione; (2) il riassunto notturno
+della chat (`ChatCompactionService`), che riassume i messaggi **più vecchi** - quelli di prima delle 16:31 - con la data di quella notte,
+e tiene «injuries and how they resolved». In più il check-up resta nel prompt per 48 ore (`DailyCheckInService.RECENT_WINDOW`) con la
+sua ora in UTC e senza dire che è di ieri. Per chiudere davvero la strada (2) serve che un dolore passato si ricordi con il suo
+momento (oggi la riga di `pain_reports` si cancella e non resta niente) e che ogni coach lo legga: una tabella nuova, quindi una
+migrazione e una decisione di Luca. Si verifica in produzione con la fonte e l'ora della nota (`ai_memory.source`, `created_at`) e
+l'ora del check-up del 27/11.
+
+**Prove**: in `ANoteClosesWhenThePainHasGoneTest`, `aMixedNoteIsSplitAndItsPieceClosed` (la nota della cattura: l'evento, la
+divisione, il pezzo del polpaccio chiuso, quello degli ischiocrurali aperto; rossa senza l'evento e rossa senza «tension»),
+`onlyAPainAmongOthersAsksToSplit` e la riga della tensione in `whichNotes`.

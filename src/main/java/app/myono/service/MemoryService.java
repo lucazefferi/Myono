@@ -337,21 +337,82 @@ public class MemoryService {
      * @return quante note ha chiuso
      */
     public int closeNotesAboutAPainGone(UUID userId, app.myono.model.BodyArea area, app.myono.model.BodyArea.Side side) {
+        return closeNotesAboutAPainGone(userId, area, side, true);
+    }
+
+    /**
+     * Lo stesso, e per una nota che nomina quella zona insieme ad altre chiede se dividerla (27/11, {@code askToSplit}). La
+     * regola del 04/11 resta: una nota con due zone non si chiude per una sola. Ma restava aperta così com'era, e il dolore
+     * passato restava dentro: «fastidio agli ischiocrurali sinistri [...] tensione al polpaccio destro» dopo «ho tolto il
+     * dolore (polpaccio, lato destro)», e il buongiorno dopo parlava ancora del polpaccio (segnalato il 27/11: <i>«note
+     * annullate ma rimaste altre con stessi dolori»</i>). Questa classe non ha il modello: pubblica
+     * {@link MixedNoteOnAPainGone}, e chi lo ha la divide ({@link #splitAndClose}). Falso quando la chiusura viene da lì,
+     * perché una nota che il modello non ha saputo dividere non si richiede in un giro.
+     */
+    private int closeNotesAboutAPainGone(UUID userId, app.myono.model.BodyArea area, app.myono.model.BodyArea.Side side,
+            boolean askToSplit) {
         if (userId == null || area == null) {
             return 0;
         }
         app.myono.model.BodyArea.Side which = side == null ? app.myono.model.BodyArea.Side.NONE : side;
         int closed = 0;
         for (MemoryEntry note : memories.findOpen(userId, MAX_MEMORIES_PER_USER)) {
-            if (!note.isHabit() && SAID.contains(note.source()) && NotesAPainCloses.closes(note.content(), area, which)
-                    && memories.closeNote(note.id(), userId, PAIN_GONE)) {
-                closed++;
+            if (note.isHabit() || !SAID.contains(note.source())) {
+                continue;
+            }
+            if (NotesAPainCloses.closes(note.content(), area, which)) {
+                if (memories.closeNote(note.id(), userId, PAIN_GONE)) {
+                    closed++;
+                }
+            } else if (askToSplit && NotesAPainCloses.namesItAmongOthers(note.content(), area, which)) {
+                events.publishEvent(new MixedNoteOnAPainGone(userId, note.id(), area, which));
             }
         }
         if (closed > 0) {
             log.info("Closed {} notes of user {} about a pain that has passed", closed, userId);
         }
         return closed;
+    }
+
+    /**
+     * Una nota aperta che nomina un dolore appena passato insieme ad altre zone (27/11): da dividere, e poi chiudere il pezzo
+     * sul dolore passato. Lo riceve chi ha il modello ({@code SelfReportNotes}), dopo il commit della chiusura.
+     */
+    public record MixedNoteOnAPainGone(UUID userId, UUID noteId, app.myono.model.BodyArea area,
+            app.myono.model.BodyArea.Side side) {
+    }
+
+    /**
+     * Divide una nota aperta in una nota per argomento, come il riordino di notte ({@link #tidyOnce}: con la sua data e la sua
+     * fonte, chiusa con {@link #SPLIT}), e poi chiude i pezzi sul dolore passato (27/11). Niente se la nota non c'è più, non
+     * è più aperta, o il modello non la divide: resta com'era, e la regola del 04/11 la tiene aperta.
+     *
+     * @return quante note sul dolore passato ha chiuso dopo la divisione
+     */
+    public int splitAndClose(UUID userId, UUID noteId, NoteMerging merging, app.myono.model.BodyArea area,
+            app.myono.model.BodyArea.Side side) {
+        EmbeddingModel model = embeddingModel.getIfAvailable();
+        if (model == null || merging == NoteMerging.NONE) {
+            return 0;
+        }
+        MemoryEntry note = memories.findOpen(userId, MAX_MEMORIES_PER_USER).stream()
+                .filter(open -> open.id().equals(noteId)).findFirst().orElse(null);
+        if (note == null || note.isHabit()) {
+            return 0;
+        }
+        Optional<List<String>> pieces = merging.split(note.content());
+        if (pieces.isEmpty()) {
+            log.info("A note of user {} naming a pain that has passed was not split; it stays open", userId);
+            return 0;
+        }
+        List<Piece> asPieces = pieces.get().stream().map(text -> new Piece(text, true, List.<UUID>of())).toList();
+        if (asPieces.stream().anyMatch(piece -> written(piece.note()).isBlank()
+                || written(piece.note()).length() > MAX_CONTENT_LENGTH)) {
+            return 0;
+        }
+        memories.saveReplacing(userId, dated(userId, model, asPieces, note.createdAt(), List.of(), note.source()),
+                List.of(note.id()), SPLIT);
+        return closeNotesAboutAPainGone(userId, area, side, false);
     }
 
     /**

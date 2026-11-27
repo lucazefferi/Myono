@@ -40,6 +40,8 @@ class ANoteClosesWhenThePainHasGoneTest {
     private final UUID athlete = UUID.randomUUID();
     private AiMemoryRepository memories;
     private MemoryService memory;
+    private ApplicationEventPublisher events;
+    private EmbeddingModel model;
 
     private static MemoryEntry note(String text, MemorySource source) {
         return new MemoryEntry(UUID.randomUUID(), text, source, Instant.parse("2026-10-13T08:00:00Z"), null, null, null);
@@ -50,8 +52,11 @@ class ANoteClosesWhenThePainHasGoneTest {
     void setUp() {
         memories = mock(AiMemoryRepository.class);
         ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
-        memory = new MemoryService(memories, provider, mock(AiBudgetGuard.class), new IdGenerator(), 0.70,
-                mock(ApplicationEventPublisher.class));
+        events = mock(ApplicationEventPublisher.class);
+        model = mock(EmbeddingModel.class);
+        when(model.embed(org.mockito.ArgumentMatchers.anyString())).thenReturn(new float[] {1f});
+        when(provider.getIfAvailable()).thenReturn(model);
+        memory = new MemoryService(memories, provider, mock(AiBudgetGuard.class), new IdGenerator(), 0.70, events);
         when(memories.closeNote(any(), eq(athlete), any())).thenReturn(true);
     }
 
@@ -68,6 +73,8 @@ class ANoteClosesWhenThePainHasGoneTest {
                 .as("due zone: si chiude per una sola no (2026-11-04 (6))").isFalse();
         assertThat(NotesAPainCloses.closes("Dolore al polpaccio destro.", BodyArea.KNEE, BodyArea.Side.RIGHT))
                 .as("un'altra zona").isFalse();
+        assertThat(NotesAPainCloses.closes("Riferisce tensione al polpaccio destro sotto sforzo.", BodyArea.CALF,
+                BodyArea.Side.RIGHT)).as("la tensione è un dolore anche lei (27/11)").isTrue();
         assertThat(NotesAPainCloses.closes("Ha operato il crociato del ginocchio destro nel 2009; a volte fa male.",
                 BodyArea.KNEE, BodyArea.Side.RIGHT)).as("un intervento resta storia").isFalse();
         assertThat(NotesAPainCloses.closes("Preferisce correre sul ginocchio... in pista.", BodyArea.KNEE, BodyArea.Side.NONE))
@@ -109,5 +116,59 @@ class ANoteClosesWhenThePainHasGoneTest {
                 "Il ginocchio non mi fa più male, la spalla invece fa ancora male")).isEqualTo(1);
         verify(memories).closeNote(knee.id(), athlete, MemoryService.PAIN_GONE);
         verify(memories, never()).closeNote(eq(shoulder.id()), any(), any());
+    }
+
+    /**
+     * 27/11, la cattura dell'atleta: alle 16:31 «ho tolto il dolore (polpaccio, lato destro)», e la nota aperta «fastidio agli
+     * ischiocrurali sinistri [...] tensione al polpaccio destro» restava com'era - due zone, e la regola del 04/11 non la
+     * chiude per una sola. Ora chi ha il modello la divide, e il pezzo sul polpaccio si chiude; quello sugli ischiocrurali resta.
+     */
+    @Test
+    @DisplayName("una nota con il dolore passato e un'altra zona si divide, e si chiude il pezzo del dolore passato")
+    void aMixedNoteIsSplitAndItsPieceClosed() {
+        MemoryEntry mixed = note("Riferisce fastidio agli ischiocrurali sinistri e tensione al polpaccio destro sotto sforzo.",
+                MemorySource.SELF_REPORT);
+        when(memories.findOpen(eq(athlete), anyInt())).thenReturn(List.of(mixed));
+
+        assertThat(memory.closeNotesAboutAPainGone(athlete, BodyArea.CALF, BodyArea.Side.RIGHT)).isZero();
+        verify(memories, never()).closeNote(any(), any(), any());
+        verify(events).publishEvent(new MemoryService.MixedNoteOnAPainGone(athlete, mixed.id(), BodyArea.CALF,
+                BodyArea.Side.RIGHT));
+
+        MemoryService.NoteMerging splits = new MemoryService.NoteMerging() {
+            @Override
+            public java.util.Optional<MemoryService.Merge> merge(String note, List<MemoryEntry> older) {
+                return java.util.Optional.empty();
+            }
+
+            @Override
+            public java.util.Optional<List<String>> split(String note) {
+                return java.util.Optional.of(List.of("Riferisce fastidio agli ischiocrurali sinistri sotto sforzo.",
+                        "Riferisce tensione al polpaccio destro sotto sforzo."));
+            }
+        };
+        MemoryEntry thigh = note("Riferisce fastidio agli ischiocrurali sinistri sotto sforzo.", MemorySource.SELF_REPORT);
+        MemoryEntry calf = note("Riferisce tensione al polpaccio destro sotto sforzo.", MemorySource.SELF_REPORT);
+        when(memories.findOpen(eq(athlete), anyInt())).thenReturn(List.of(mixed), List.of(thigh, calf));
+
+        assertThat(memory.splitAndClose(athlete, mixed.id(), splits, BodyArea.CALF, BodyArea.Side.RIGHT)).isEqualTo(1);
+        verify(memories).saveReplacing(eq(athlete), org.mockito.ArgumentMatchers.argThat(notes -> notes.size() == 2),
+                eq(List.of(mixed.id())), eq(MemoryService.SPLIT));
+        verify(memories).closeNote(calf.id(), athlete, MemoryService.PAIN_GONE);
+        verify(memories, never()).closeNote(eq(thigh.id()), any(), any());
+        verify(events, org.mockito.Mockito.times(1)).publishEvent(any(Object.class));
+    }
+
+    @Test
+    @DisplayName("una nota con due zone senza parole del dolore, o con un intervento, non si divide")
+    void onlyAPainAmongOthersAsksToSplit() {
+        assertThat(NotesAPainCloses.namesItAmongOthers("Dolore al ginocchio e alla spalla destra.", BodyArea.KNEE,
+                BodyArea.Side.NONE)).isTrue();
+        assertThat(NotesAPainCloses.namesItAmongOthers("Dolore al ginocchio destro.", BodyArea.KNEE, BodyArea.Side.RIGHT))
+                .as("una zona sola la chiude la regola di sempre").isFalse();
+        assertThat(NotesAPainCloses.namesItAmongOthers("Corre in pista per il ginocchio e il polpaccio.", BodyArea.KNEE,
+                BodyArea.Side.NONE)).as("nessun dolore").isFalse();
+        assertThat(NotesAPainCloses.namesItAmongOthers("Ha operato il menisco; dolore al polpaccio.", BodyArea.KNEE,
+                BodyArea.Side.NONE)).as("la storia di una zona resta").isFalse();
     }
 }

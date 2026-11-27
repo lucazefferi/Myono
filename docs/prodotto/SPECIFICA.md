@@ -1625,6 +1625,10 @@ informativo senza vendor lock-in.
   dolore, il sì al coach, un infortunio guarito, e le parole dell'atleta in chat, nel check-up o nella nota di un
   allenamento («il ginocchio non mi fa più male»; «va meglio» no). Solo una nota su quella zona sola, che nomina un
   dolore, non del lato opposto e non su un intervento o una lesione; chiusa con `pain_gone`, in «Non più vere».
+  > **[v4.623] (2026-11-27)** **Una nota che nomina il dolore passato insieme ad altre zone si divide**, una nota per
+  > argomento, e il pezzo del dolore passato si chiude; quello delle altre zone resta aperto. E la tensione, la contrattura e
+  > la rigidità sono parole del dolore: «tensione al polpaccio destro» si chiude come «dolore al polpaccio destro».
+  > `docs/DECISIONI.md` 2026-11-27.
   > **[v4.622] (2026-11-27)** **Una nota riunita in un'altra, o divisa per argomento, non sta più in «Non più vere»**: ha la
   > sua sezione in fondo alla pagina, «Riunite in altre note», non barrata, con «Riunita il …» o «Divisa il …» e «Ripristina».
   > «Non più vere» tiene solo le note chiuse perché non sono più vere (un dolore passato, il sì al coach, le copie di una data).
