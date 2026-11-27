@@ -219,6 +219,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 (3) — Il sonno di stanotte nel buongiorno: se non è arrivato lo dice, e quando arriva il coach riprende i consigli
 - 2026-11-25 — La chat vocale con il coach, in prova: a turni, con la voce del telefono, e a voce non si conferma niente
 - 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
+- 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -54115,3 +54116,25 @@ partenza per un esercizio senza carico (A) è una regola di allenamento: Davide 
 
 **Prove**: `TheStrengthTestSaysWhatItDidTest` (A dalla pagina della scheda su ogni serie; i tre esiti della Home; la carta che se ne
 va dopo sette giorni e dopo una risposta), vista rossa con la regola di prima.
+
+## 2026-11-27 — Le sezioni che non dialogavano: una nota riunita non è «non più vera»
+
+**Cosa era rotto.** L'atleta, 27/11, con quattro catture: *«Le varie sezioni non dialogano bene tra loro: note annullate ma
+rimaste altre con stessi dolori; consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di
+annullare sedute non ha un'azione con anteprima, come invece c'è per abbassarle.»*
+
+**Le note «annullate» con gli stessi dolori di quelle aperte.** Delle cinque note in «Non più vere» della cattura, quattro non erano
+false: erano state **riunite** in una nota aperta che diceva la stessa cosa («dolore persistente nella parte posteriore della coscia
+sinistra» nella nota del 24/11 sugli ischiocrurali; due volte «palestra e corsa in giorni diversi» in quella del 21/11; «il dolore al
+ginocchio destro è risolto» in quella del 24/11 con la risonanza). L'unione (`NoteMerger`, 2026-10-22) le chiude con il perché
+`superseded` - o `split` quando divide una nota per argomento - e la pagina le metteva tutte sotto «Non più vere», barrate, con «Non
+è più vera» e «È tornato» (`memory-list.html`, `closed=${memories.?[!isHabit() and !isOpen()]}`): lo stesso dolore aperto sopra e
+chiuso sotto. Ora una nota riscritta in un'altra ha la sua sezione in fondo, **«Riunite in altre note»**, non barrata, con «Riunita il
+…» o «Divisa il …» e **«Ripristina»** (si riapre come prima, nel caso l'unione abbia perso qualcosa). «Non più vere» tiene le note
+chiuse perché non sono più vere: un dolore passato (`pain_gone`), il sì al coach, le copie di una data (`copy`). Il perché la pagina
+lo legge da `resolved_because` (V52), che nessuna lettura riportava: `MemoryEntry.resolvedBecause` e `isRewritten`, con i due perché
+di `MemoryService` tenuti insieme da `TheRewrittenReasonsAreTheServicesTest`. Le catture a 360, Bento e Galassia, aspettano l'ok di
+Luca: è un'interfaccia nuova.
+
+**Prove**: `ARewrittenNoteIsNotUntrueTest` (la pagina resa con una nota riunita, una divisa e una chiusa da un dolore passato: le
+prime due nella sezione loro, non barrate, la terza in «Non più vere»), vista rossa con il filtro di prima.

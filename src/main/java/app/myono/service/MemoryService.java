@@ -301,7 +301,7 @@ public class MemoryService {
     /** Oltre quante parole una nota su una parte del corpo probabilmente parla anche d'altro. */
     static final int MIXED_WORDS = 40;
 
-    /** Il perché scritto su una nota divisa in note per argomento: in «Non più vere» anche lei, e si riapre. */
+    /** Il perché scritto su una nota divisa in note per argomento: in «Riunite in altre note» (27/11), e si ripristina. */
     static final String SPLIT = "split";
 
     /**
@@ -314,7 +314,10 @@ public class MemoryService {
     /** Quante note vicine si danno al modello: le più vicine, abbastanza per un argomento. */
     static final int SAME_SUBJECT_LOOKED_AT = 6;
 
-    /** Il perché scritto su una nota chiusa da una più recente: la pagina la mostra in «Non più vere». */
+    /**
+     * Il perché scritto su una nota chiusa da una più recente: la pagina la mostra in «Riunite in altre note» (27/11; fino ad
+     * allora in «Non più vere», accanto alla nota aperta che diceva la stessa cosa).
+     */
     static final String SUPERSEDED = "superseded";
 
     /** Il perché scritto su una nota chiusa da un dolore passato (07/11): in «Non più vere» anche lei. */
@@ -375,7 +378,8 @@ public class MemoryService {
 
     /**
      * La riga: la nota com'è, o quella che riunisce le vecchie al loro posto. Le vecchie si chiudono e non si cancellano:
-     * restano in «Non più vere», e si riaprono. Una nota unita al posto di una che l'atleta aveva chiesto di ricordare è
+     * restano in «Riunite in altre note», e si ripristinano. Una nota unita al posto di una che l'atleta aveva chiesto di
+     * ricordare è
      * {@link MemorySource#CHAT_NOTE} anche lei (07/11): fuori dalla potatura come le parole che sostituisce.
      */
     private void store(UUID userId, EmbeddingModel model, String cleaned, float[] embedding, MemorySource source,
@@ -505,7 +509,7 @@ public class MemoryService {
      * <p>Dal 07/11 una nota nuova prende da sé il posto delle vecchie sullo stesso argomento, comprese quelle che
      * l'atleta aveva chiesto di ricordare ({@link #mergeWithNeighbours}); restavano aperte quelle già superate prima. Dalla
      * più recente: ogni nota con le più vecchie vicine a lei va al modello, e se parlano della stessa cosa la nota che le
-     * unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Non più vere», che si riaprono. Una nota già
+     * unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Riunite in altre note», che si ripristinano. Una nota già
      * riunita non si riusa. La nota unita al posto di una chiesta dall'atleta è {@link MemorySource#CHAT_NOTE} anche lei,
      * come in {@link #store}. Poi i numeri del dolore escono dalle note scritte dall'applicazione che restano
      * ({@link DurableNote#withoutPainScores}). Alla fine l'atleta è segnato, anche quando non c'era niente da riunire. Se
