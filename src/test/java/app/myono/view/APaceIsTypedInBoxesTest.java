@@ -29,16 +29,16 @@ class APaceIsTypedInBoxesTest {
         String page = new OnboardingPages().page(OnboardingStep.SPORTS);
         String list = page;
 
-        assertThat(list).contains("name=\"disciplines[0].parts[oneKmM]\"").contains("name=\"disciplines[0].parts[oneKmS]\"")
-                .contains("name=\"disciplines[0].parts[fiveKmM]\"").contains("name=\"disciplines[0].parts[fiveKmS]\"")
+        assertThat(list).contains("name=\"disciplines[0].oneKmM\"").contains("name=\"disciplines[0].oneKmS\"")
+                .contains("name=\"disciplines[0].fiveKmM\"").contains("name=\"disciplines[0].fiveKmS\"")
                 .doesNotContain("name=\"disciplines[0].paceOneKm\"")
                 .doesNotContain("placeholder=\"5:30\"").doesNotContain("placeholder=\"1:25:00\"")
                 .doesNotContain("placeholder=\"1:45\"");
         assertThat(OnboardingPages.field(page, "disciplines0.oneKmM")).contains("inputmode=\"numeric\"")
                 .contains("placeholder=\"5\"");
         assertThat(OnboardingPages.field(page, "disciplines0.oneKmS")).contains("placeholder=\"30\"");
-        assertThat(list).containsPattern("parts\\[fullH\\]").containsPattern("parts\\[halfS\\]")
-                .containsPattern("parts\\[hundredM\\]");
+        assertThat(list).containsPattern("disciplines\\[\\d+\\]\\.fullH").containsPattern("disciplines\\[\\d+\\]\\.halfS")
+                .containsPattern("disciplines\\[\\d+\\]\\.hundredM");
     }
 
     @Test
@@ -46,8 +46,8 @@ class APaceIsTypedInBoxesTest {
     void theBoxesArrive() {
         OnboardingPages pages = new OnboardingPages();
         pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].parts[oneKmM]", "4", "disciplines[0].parts[oneKmS]", "45",
-                "disciplines[0].parts[fiveKmM]", "5", "disciplines[0].parts[fiveKmS]", "5");
+                "disciplines[0].oneKmM", "4", "disciplines[0].oneKmS", "45",
+                "disciplines[0].fiveKmM", "5", "disciplines[0].fiveKmS", "5");
 
         ArgumentCaptor<GoalsForm> form = ArgumentCaptor.forClass(GoalsForm.class);
         verify(pages.users).updateGoals(eq(OnboardingPages.ATHLETE), form.capture(), any());
@@ -68,7 +68,7 @@ class APaceIsTypedInBoxesTest {
 
         OnboardingPages five = new OnboardingPages();
         five.post("/welcome/sports", "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].parts[fiveKmM]", "5", "disciplines[0].parts[fiveKmS]", "10");
+                "disciplines[0].fiveKmM", "5", "disciplines[0].fiveKmS", "10");
         ArgumentCaptor<GoalsForm> form = ArgumentCaptor.forClass(GoalsForm.class);
         verify(five.users).updateGoals(eq(OnboardingPages.ATHLETE), form.capture(), any());
         AthleteDiscipline.Level level = form.getValue().selectedDisciplines().get(0).level();
@@ -85,23 +85,23 @@ class APaceIsTypedInBoxesTest {
     void raceTimesAndSwim() {
         DisciplineChoice hyrox = new DisciplineChoice(SportType.HYROX);
         hyrox.setSelected(true);
-        hyrox.getParts().put("fullH", "1");
-        hyrox.getParts().put("fullM", "25");
-        hyrox.getParts().put("fullS", "0");
-        hyrox.getParts().put("halfM", "45");
+        hyrox.setFullH("1");
+        hyrox.setFullM("25");
+        hyrox.setFullS("0");
+        hyrox.setHalfM("45");
         AthleteDiscipline.Level level = hyrox.toDiscipline().level();
         assertThat(level.hyroxFull()).isEqualTo(5100);
         assertThat(level.hyroxHalf()).isEqualTo(2700);
 
         DisciplineChoice swim = new DisciplineChoice(SportType.SWIMMING);
         swim.setSelected(true);
-        swim.getParts().put("hundredM", "1");
-        swim.getParts().put("hundredS", "45");
+        swim.setHundredM("1");
+        swim.setHundredS("45");
         assertThat(swim.toDiscipline().level().paceHundredM()).isEqualTo(105);
 
         DisciplineChoice wrong = new DisciplineChoice(SportType.RUNNING);
         wrong.setSelected(true);
-        wrong.getParts().put("oneKmM", "4:45");
+        wrong.setOneKmM("4:45");
         assertThat(wrong.toDiscipline().level().paceOneKm()).isNull();
     }
 

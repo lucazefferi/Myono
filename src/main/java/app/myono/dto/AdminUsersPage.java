@@ -70,6 +70,8 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      * @param daysSinceSeen da quanti giorni l'ultimo accesso (0 oggi), nel giorno di Roma, o null se non è mai stato
      *                    registrato ({@code users.last_seen_at}, V247)
      * @param seenTime    l'ora dell'ultimo accesso a Roma, «18:42», o null con {@code daysSinceSeen}
+     * @param seenOn      da dove l'ultimo accesso, {@code IPHONE}, {@code ANDROID} o {@code WEB} (V255; Luca, 26/11: «da
+     *                    dove è stato fatto l'ultimo accesso»), o null se quell'accesso non l'ha detto
      * @param daysSinceJoined da quanti giorni l'account c'è, per chi è in attesa
      * @param suspended   se l'account è sospeso
      * @param adminEmail  se l'account è in attesa con l'email di un admin: la riga non ha «Attiva» e dice che si attiva
@@ -77,7 +79,7 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      */
     public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayEuros,
             BigDecimal monthEuros, BigDecimal capEuros, long todayOpens, long monthOpens, Long daysSinceSeen,
-            String seenTime, long daysSinceJoined, boolean suspended, boolean adminEmail) {
+            String seenTime, String seenOn, long daysSinceJoined, boolean suspended, boolean adminEmail) {
 
         /** Se la riga apre il foglio del piano: la propria e quella di un atleta, mai quella di un altro admin. */
         public boolean changeable() {

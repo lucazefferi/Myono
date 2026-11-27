@@ -1135,6 +1135,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
+- 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
 
@@ -54056,7 +54057,7 @@ tempi di Hyrox («1:25:00»), sulla stessa schermata.
 **Cosa fa adesso.**
 - **Ogni tempo della registrazione è in caselle**, come il passo di «Nuovo piano»: minuti e secondi per un passo (km secco, 5 km,
   100 m), ore, minuti e secondi per un tempo di Hyrox, con i due punti scritti fra loro. Il frammento è uno,
-  `fragments/time-boxes :: boxes`; le caselle mandano `disciplines[i].parts[oneKmM]`…, e `DisciplineChoice.joined` le rimette
+  `fragments/time-boxes :: boxes`; le caselle mandano `disciplines[i].oneKmM`… (fino al 27/11 `parts[oneKmM]`, un getter della mappa che SpotBugs bloccava; ora un setter per casella), e `DisciplineChoice.joined` le rimette
   insieme («5» nei secondi è 5:05, le ore vuote si tolgono). Il tempo intero (`paceOneKm`…) si legge ancora, per una pagina aperta
   prima del rilascio, e un tempo salvato riempie le sue caselle (`DisciplineChoice.part`). Una casella che non è un numero rende il
   tempo illeggibile, cioè «non l'ha detto», come sempre su quella schermata.
@@ -54116,6 +54117,35 @@ partenza per un esercizio senza carico (A) è una regola di allenamento: Davide 
 
 **Prove**: `TheStrengthTestSaysWhatItDidTest` (A dalla pagina della scheda su ogni serie; i tre esiti della Home; la carta che se ne
 va dopo sette giorni e dopo una risposta), vista rossa con la regola di prima.
+
+## 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
+
+**Cosa era chiesto.** Luca, 26/11: *«D'ora in poi voglio che nel pannello admin utenti a fianco a ognuno venga scritto da
+dove si collegano, se da iPhone, da Android o da web app, o meglio da dove è stato fatto l'ultimo accesso.»* La pagina
+diceva l'ora dell'ultimo accesso (V247) e niente del dispositivo: le aperture per dispositivo c'erano solo nei contatori
+anonimi della pagina «App», senza chi.
+
+**Cosa fa adesso.** A destra di ogni riga, sopra il piano, il dispositivo dell'ultimo accesso: «iPhone», «Android»,
+«Web app», nel colore dell'accento - dove Luca l'ha segnato sulla cattura (*«Mettilo qua»*). Le due prove prima: accanto
+all'ora («Oggi 18:42 dall'app per iPhone · 35 nel mese», e anche corto, «· iPhone ·»), a 375 punti la riga si tagliava con i
+puntini e si mangiava il numero delle aperture del mese; su una riga sua sotto l'ora allungava ogni riga. Un accesso di cui
+non si sa il dispositivo lascia il piano da solo. Una colonna nuova, `users.last_seen_on` (V255, `IPHONE`, `ANDROID` o `WEB` con un `CHECK`), scritta
+insieme a `last_seen_at` dalle stesse due strade e nella stessa istruzione: l'apertura contata (`AppUsageRepository.countAnOpening`,
+con il dispositivo che `AppOpens.heard` aveva già) e l'accesso con la password (`markSeen`, dall'handler dell'accesso con
+`AppOpenInterceptor.deviceOf` sulla richiesta del modulo). Il dispositivo si riconosce come per i contatori: il segno
+`MyonoApp/N` dello User-Agent dice l'app, e il resto dello User-Agent Apple o Android; senza il segno è il sito, anche Safari
+sull'iPhone.
+
+**Di proposito non fatto.** Niente modello del telefono, versione, sistema o indirizzo: una parola delle tre, riscritta a ogni
+accesso, nessuna storia - è quello che la domanda chiedeva, e il minimo da tenere. Niente riempimento per gli accessi di
+prima: nessuno ha mai scritto il dispositivo, e la riga tace finché l'atleta non torna (l'ora resta, senza «da»). L'informativa
+passa alla **1.39**: diceva «senza l'indirizzo o il dispositivo», e ora il dispositivo c'è; la colonna se ne va con l'account
+e l'export la porta con la riga di `users`.
+
+**Prove**, viste rosse togliendo la correzione: `TheAdminPagesIT.theLastAccessSaysWhereFrom` (una pagina dall'app su
+Android, la riga che lo dice, poi il sito; il `CHECK` rifiuta «iPhone 16 Pro») e `theReturnToTheAppCounts` (il ritorno
+all'app su iPhone scrive `IPHONE`), su PostgreSQL con il banco locale; `AppOpensTest`, `AdminUsersTest`,
+`ASignInSaysWhereFromTest` (l'handler vero: l'accesso dall'app su iPhone è iPhone, dal browser il sito).
 
 ## 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
 
