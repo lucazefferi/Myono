@@ -46,6 +46,16 @@ class ThePausedCommentsSayUntilWhenTest {
     private static final String BEFORE = "La settimana è carica, il recupero di ieri regge.";
 
     static String markup(MonthlySpend.Stop spend) {
+        return markup(spend, true);
+    }
+
+    /** Il riquadro reso dopo il rifiuto: {@code again} se è già la seconda richiesta, quella dopo i venti secondi. */
+    static String markup(MonthlySpend.Stop spend, boolean again) {
+        return markup(spend, MonthlySpend.Stop.SPEND_DAY_REACHED, again);
+    }
+
+    /** Lo stesso, con la parte automatica ferma per oggi ({@code SPEND_DAY_REACHED}) o per la settimana. */
+    static String markup(MonthlySpend.Stop spend, MonthlySpend.Stop unprompted, boolean again) {
         UUID athlete = UUID.randomUUID();
         DashboardCommentService comments = mock(DashboardCommentService.class);
         when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
@@ -57,7 +67,7 @@ class ThePausedCommentsSayUntilWhenTest {
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", Role.USER));
         MonthlySpend.Standing standing = new MonthlySpend.Standing(RenewalMonth.containing(TODAY.minusDays(2), TODAY),
-                TODAY, spend, null, null, false, 0, 0, 0, MonthlySpend.Stop.SPEND_DAY_REACHED, new BigDecimal("0.17"),
+                TODAY, spend, null, null, false, 0, 0, 0, unprompted, new BigDecimal("0.17"),
                 new BigDecimal("0.70"), null, TODAY.plusDays(1));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.allowance(athlete)).thenReturn(
@@ -65,7 +75,7 @@ class ThePausedCommentsSayUntilWhenTest {
         ExtendedModelMap model = new ExtendedModelMap();
 
         new DashboardCommentController(comments, currentUser, mock(PainFollowUp.class), mock(AthleteClock.class),
-                new AthleteTouches(), budget).comment("load", true, model);
+                new AthleteTouches(), budget).comment("load", true, again, model);
         Map<String, Object> page = new HashMap<>(model);
         // Il formato dei giorni ha il costruttore del suo pacchetto: qui basta che risponda.
         page.put("when", mock(app.myono.controller.AthleteTimeFormat.class));
@@ -90,5 +100,36 @@ class ThePausedCommentsSayUntilWhenTest {
 
         assertThat(markup).doesNotContain(BEFORE).doesNotContain("ai.plan.homeBack");
         assertThat(markup).contains("ai.plan.coachBack.WEEK");
+    }
+
+    /**
+     * Al primo rifiuto il riquadro aspetta venti secondi e chiede ancora, una volta (28/11, l'analisi di Davide: «una volta
+     * scattato, il riquadro non riprova fino al giorno dopo», e i riquadri in volo potevano far scattare il tetto per qualche
+     * secondo). Intanto tiene il commento di prima; la seconda richiesta porta {@code again}, e il suo rifiuto resta.
+     */
+    @Test
+    @DisplayName("al primo rifiuto il riquadro richiede una volta dopo venti secondi, con il commento di prima")
+    void theFirstRefusalAsksOnceMore() {
+        String first = markup(null, false);
+
+        assertThat(first).contains(BEFORE).contains("hx-post=\"/dashboard/comment/load?auto=true&amp;again=true\"")
+                .contains("delay:20000ms").doesNotContain("ai.plan.homeBack");
+        assertThat(markup(null, true)).as("la seconda non richiede più").doesNotContain("again=true")
+                .contains("ai.plan.homeBack.DAY");
+    }
+
+    /**
+     * Con la chat ferma anche lei, per oggi, il riquadro richiede ma senza il commento di prima (revisione del 28/11: per
+     * venti secondi era firmato da un coach che non c'è, contro la 2026-11-28 (4)); e un tetto che torna fra giorni non
+     * richiede affatto, perché una chiamata finita non lo sblocca.
+     */
+    @Test
+    @DisplayName("con la chat ferma il riquadro richiede senza il commento di prima; un tetto di giorni non richiede")
+    void theRetryKeepsTheRules() {
+        String chatStopped = markup(MonthlySpend.Stop.SPEND_DAY_REACHED, false);
+        assertThat(chatStopped).contains("again=true").doesNotContain(BEFORE).doesNotContain("ai-feedback");
+
+        String forTheWeek = markup(null, MonthlySpend.Stop.SPEND_WEEK_REACHED, false);
+        assertThat(forTheWeek).doesNotContain("again=true").contains("ai.plan.homeBack.WEEK");
     }
 }

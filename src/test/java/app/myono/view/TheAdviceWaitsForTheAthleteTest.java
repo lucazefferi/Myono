@@ -66,7 +66,7 @@ class TheAdviceWaitsForTheAthleteTest {
     void theAdviceWaitsWhileTheAthleteTouches() {
         touches.touched(athlete, Instant.now().minusSeconds(60));
         ExtendedModelMap model = new ExtendedModelMap();
-        controller().comment("load", true, model);
+        controller().comment("load", true, true, model);
 
         verify(comments, never()).generate(any(), any(), anyBoolean());
         long wait = (Long) model.getAttribute("boxQuietMs");
@@ -85,11 +85,11 @@ class TheAdviceWaitsForTheAthleteTest {
         when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
                 .thenReturn(GymCoachReply.answered("<p>Nuovo.</p>"));
         touches.touched(athlete, Instant.now().minus(AthleteTouches.QUIET).minusSeconds(1));
-        controller().comment("load", true, new ExtendedModelMap());
+        controller().comment("load", true, true, new ExtendedModelMap());
 
         touches.touched(athlete, Instant.now());
         when(comments.stored(any())).thenReturn(new java.util.EnumMap<>(DashboardBox.class));
-        controller().comment("load", true, new ExtendedModelMap());
+        controller().comment("load", true, true, new ExtendedModelMap());
         verify(comments, org.mockito.Mockito.times(2)).generate(athlete, DashboardBox.LOAD, true);
     }
 
@@ -99,7 +99,7 @@ class TheAdviceWaitsForTheAthleteTest {
         when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
                 .thenReturn(GymCoachReply.unavailable("dashboard.comment.error.dailyCap"));
         ExtendedModelMap model = new ExtendedModelMap();
-        controller().comment("load", true, model);
+        controller().comment("load", true, true, model);
 
         model.addAttribute("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
         String markup = AWithheldAnswerLeavesTheBoxEmptyTest.render(model);
@@ -144,7 +144,7 @@ class TheAdviceWaitsForTheAthleteTest {
         when(comments.generate(any(), any(), anyBoolean())).thenThrow(new IllegalStateException("boom"));
         ExtendedModelMap model = new ExtendedModelMap();
 
-        controller().comment("load", true, model);
+        controller().comment("load", true, true, model);
 
         assertThat(model.getAttribute("boxCommentError")).isEqualTo("dashboard.comment.error.failed");
         assertThat(model.getAttribute("boxCommentPending")).isEqualTo(false);

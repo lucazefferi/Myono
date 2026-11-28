@@ -43,7 +43,8 @@ import app.myono.repository.AiCallRepository;
  *   <li><b>oggi</b>, dalle chiamate delle ultime ventiquattro ore che il guardiano ha già letto per i secchi
  *       ({@link AiCallRepository#momentsFor}): nessuna lettura in più. Una chiamata ancora senza token, finché può essere in
  *       volo ({@link AiBudgetGuard#IN_FLIGHT}), vale la stima della sua corsia al prezzo dell'uscita, il più alto: la
- *       prenotazione del 14/11 detta in dollari;</li>
+ *       prenotazione del 14/11 detta in dollari; un commento della home, dal 28/11, quello che costa di solito
+ *       ({@link AiBudgetGuard#ADVICE_ESTIMATE_OUTPUT});</li>
  *   <li><b>prima di oggi</b>, da una query sola per atleta ({@link AiCallRepository#spentInTheMonthBefore}), che una volta
  *       letta non cambia più fino a mezzanotte: si tiene in memoria con la chiave dell'atleta, dell'inizio del mese, della
  *       settimana e di oggi (al più {@link #REMEMBERED} atleti, per {@link #REMEMBERED_FOR}). Con mille atleti è una query
@@ -374,13 +375,21 @@ public final class MonthlySpend {
     /**
      * Quanto costa in dollari una chiamata di oggi: i suoi token al prezzo del suo modello; una senza token, finché può essere
      * in volo o se ha risposto senza dire quanto è costata, la stima della sua corsia al prezzo dell'uscita
-     * ({@link AiBudgetGuard#weighsItsEstimate}); altrimenti niente (una chiamata fallita). Un modello che la tabella
+     * ({@link AiBudgetGuard#weighsItsEstimate}) - un commento della home, dal 28/11, quello che costa di solito
+     * ({@link AiBudgetGuard#ADVICE_ESTIMATE_OUTPUT}); altrimenti niente (una chiamata fallita). Un modello che la tabella
      * non ha si conta al prezzo del modello della chat, come una riga senza modello: il tetto non lascia passare gratis
      * quello che non sa prezzare.
      */
     BigDecimal dollarsOf(AiCallMoment call, Instant now) {
         if (call.tokens() == null) {
-            long estimate = AiBudgetGuard.weighsItsEstimate(call, now) ? AiBudgetGuard.estimateOf(call.feature()) : 0;
+            if (!AiBudgetGuard.weighsItsEstimate(call, now)) {
+                return BigDecimal.ZERO;
+            }
+            if (call.isOf(AiBudgetGuard.ADVICE_PREFIX)) {
+                // Un commento della home in volo pesa quanto costa di solito, non il suo tetto (28/11, ADVICE_ESTIMATE_OUTPUT).
+                return priced(chatModel, AiBudgetGuard.ADVICE_ESTIMATE_INPUT, 0, AiBudgetGuard.ADVICE_ESTIMATE_OUTPUT);
+            }
+            long estimate = AiBudgetGuard.estimateOf(call.feature());
             return estimate == 0 ? BigDecimal.ZERO : priced(chatModel, 0, 0, estimate);
         }
         long cached = call.cachedTokens() == null ? 0 : call.cachedTokens();

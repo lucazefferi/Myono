@@ -64,7 +64,8 @@ public class DashboardCommentController {
     /** Today's advice for one section, generated if it does not exist yet. */
     @PostMapping("/dashboard/comment/{box}")
     public String comment(@PathVariable String box,
-            @RequestParam(value = "auto", defaultValue = "false") boolean automatic, Model model) {
+            @RequestParam(value = "auto", defaultValue = "false") boolean automatic,
+            @RequestParam(value = "again", defaultValue = "false") boolean again, Model model) {
         DashboardBox section = DashboardBox.fromId(box).orElse(null);
         if (section == null) {
             // A name nobody wrote. Send them back to the page rather than explain.
@@ -122,6 +123,22 @@ public class DashboardCommentController {
             model.addAttribute("boxCommentCapped", true);
             return render(model, section, storedAdvice(userId, section), null);
         }
+        AiBudgetGuard.Allowance stopped = DashboardCommentService.isThePlanLimit(reply) ? budget.allowance(userId) : null;
+        if (stopped != null && automatic && !again && worthAskingAgain(stopped)) {
+            // Una volta sola, fra venti secondi (28/11, l'analisi di Davide: «una volta scattato, il riquadro non riprova fino
+            // al giorno dopo»): i riquadri chiesti insieme pesano la loro stima finché sono in volo (weighsItsEstimate), e il
+            // tetto può dire di no per qualche secondo di troppo. Solo quando quello che li ferma torna domani: un tetto che
+            // torna fra giorni non lo sblocca una chiamata finita, e richiedere vorrebbe dire leggere i fatti due volte a ogni
+            // visita. Alla seconda il rifiuto resta, e il riquadro lo dice. Il commento di prima resta solo con la chat aperta,
+            // come sotto (revisione del 28/11: con la chat ferma era firmato per venti secondi da un coach che non c'è).
+            model.addAttribute("box", section);
+            model.addAttribute("boxAdvice", stopped.questionsLimit() == null ? storedAdvice(userId, section) : null);
+            model.addAttribute("boxCommentError", null);
+            model.addAttribute("boxCommentPending", true);
+            model.addAttribute("boxQuietMs", ASK_AGAIN_AFTER.toMillis());
+            model.addAttribute("boxAskAgain", true);
+            return "fragments/box-comment :: comment";
+        }
         if (DashboardCommentService.isThePlanLimit(reply)) {
             // Il tetto del piano (lotto 5; DECISIONI 2026-11-21 (8), regola 8: «i commenti della Home diventano testo di base»):
             // niente di rosso e niente «Riprova», che fino al giorno del ritorno rifiuterebbe ancora, e niente consiglio di
@@ -132,7 +149,7 @@ public class DashboardCommentController {
             // Solo i commenti fermi (la parte automatica, 25% della settimana) con la chat aperta: la riga dice «i commenti
             // della Home» e il loro giorno, non «il coach», che in chat risponde (Davide, 28/11). Con la chat ferma, «il coach
             // torna» con il giorno della chat, che può venire prima di quello dei commenti (revisione del 28/11).
-            AiBudgetGuard.Allowance allowance = budget.allowance(userId);
+            AiBudgetGuard.Allowance allowance = stopped;
             PlanLimit chat = allowance.questionsLimit();
             model.addAttribute("boxCoachBack", chat != null ? chat : coachBack(allowance));
             model.addAttribute("boxOnlyTheHome", chat == null);
@@ -161,6 +178,15 @@ public class DashboardCommentController {
     private static PlanLimit coachBack(AiBudgetGuard.Allowance allowance) {
         PlanLimit limit = allowance.adviceLimit();
         return limit != null ? limit : new PlanLimit("SPEND", null, null, false);
+    }
+
+    /**
+     * Se un riquadro fermato dal tetto può richiedere fra venti secondi: solo se quello che lo ferma torna domani, l'unico caso
+     * in cui una stima in volo può averlo fermato per niente.
+     */
+    private static boolean worthAskingAgain(AiBudgetGuard.Allowance allowance) {
+        PlanLimit limit = allowance.adviceLimit();
+        return limit != null && "DAY".equals(limit.period());
     }
 
     /** Fra quanto un riquadro rimasto senza posto richiede: abbastanza perché le chiamate in volo finiscano. */
