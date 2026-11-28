@@ -113,8 +113,9 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   conta. Perché: nella settimana fino al 27/11 i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $.
 - **La barra di consumo** (dal 28/11, DECISIONI 2026-11-28): nel menu di tutti tranne «Senza limiti», la spesa della
   settimana sulla sua parte del tetto al mese, e sotto quando si ripristina (fra ore e minuti se è finita la parte di oggi, il
-  giorno se è finita la settimana o il mese). La stessa, in piccolo, sotto ogni atleta della pagina «Utenti», con la spesa e i
-  token di oggi e del mese (i dollari del mese sul tetto, i token di oggi sul tetto del giorno). Prende il posto di «Uso adesso» degli admin.
+  giorno se è finita la settimana o il mese). Nella pagina «Utenti» sotto ogni atleta una barra per oggi, la settimana e il mese
+  del suo piano, con le date e i dollari sul massimo, e in cima la piega «Come funzionano i limiti», con i numeri di questa
+  pagina presi dalla configurazione. Prende il posto di «Uso adesso» degli admin.
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a

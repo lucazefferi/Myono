@@ -111,6 +111,34 @@ public class AdminUsers {
     record Erasure(GdprService gdpr, SessionTerminator sessions, RateLimiter limits) {
     }
 
+    /** Le chiamate al minuto di un atleta, per il riquadro dei limiti; letto dalla configurazione ({@link #limits}). */
+    private long perMinute = 10;
+    /** I giorni della prova, per il riquadro dei limiti. */
+    private int trialDays = 14;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setPerMinute(@org.springframework.beans.factory.annotation.Value("${app.ratelimit.ai-per-minute:10}") long perMinute) {
+        this.perMinute = perMinute;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setTrialDays(@org.springframework.beans.factory.annotation.Value("${app.plan.trial-days:14}") int trialDays) {
+        this.trialDays = trialDays;
+    }
+
+    /**
+     * Le regole dei limiti con i numeri di adesso, per il riquadro in cima alla pagina (28/11): dai tetti dei piani, mai
+     * scritti nel template.
+     */
+    public app.myono.dto.LimitsSummary limits() {
+        PlanCaps.Caps pro = caps.of(PlanInForce.PRO);
+        PlanCaps.Caps free = caps.of(PlanInForce.FREE);
+        return new app.myono.dto.LimitsSummary(pro.monthDollars(), free.monthDollars(),
+                caps.of(PlanInForce.TRIAL).monthDollars(), trialDays, AiBudgetGuard.UNPROMPTED_SHARE_PERCENT,
+                pro.questionsPerDay(), pro.photosPerDay(), free.questionsPerWeek(), free.photosPerWeek(), perMinute,
+                caps.of(PlanInForce.UNLIMITED).tokensPerDay(), AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION);
+    }
+
     /** Quante eliminazioni un admin fa in un'ora: abbastanza per pulire un elenco a mano, poche per un account rubato. */
     static final int DELETIONS_PER_HOUR = 10;
 
@@ -208,8 +236,6 @@ public class AdminUsers {
                     : admin ? AdminUsersPage.Who.OTHER_ADMIN : AdminUsersPage.Who.ATHLETE;
             AiSpend.Spent mine = spent.get(row.id());
             java.math.BigDecimal share = weekShares.get(i);
-            Integer weekPercent = share == null ? null : app.myono.dto.UsageBar.rounded(
-                    MonthlySpend.percentOf(weekSpent.getOrDefault(row.id(), java.math.BigDecimal.ZERO), share));
             long tokenCap = caps.of(plan).tokensPerDay();
             java.math.BigDecimal monthCap = share == null ? null : caps.of(plan).monthDollars();
             java.math.BigDecimal todaySpent = mine == null ? java.math.BigDecimal.ZERO : mine.today().dollars();
@@ -241,7 +267,7 @@ public class AdminUsers {
                     mine == null ? BigDecimal.ZERO : mine.today().dollars(),
                     mine == null ? 0L : mine.today().tokens(),
                     mine == null ? BigDecimal.ZERO : mine.month().dollars(),
-                    caps.of(plan).monthDollars(), weekPercent, figures,
+                    caps.of(plan).monthDollars(), figures,
                     row.todayOpens(),
                     monthOpens.getOrDefault(row.id(), 0L),
                     seen == null ? null : Math.max(0, ChronoUnit.DAYS.between(seen.toLocalDate(), today)),
