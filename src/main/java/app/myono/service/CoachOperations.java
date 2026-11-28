@@ -2808,8 +2808,12 @@ public class CoachOperations {
                     : before == null ? null : before.weeklySessions();
             desired.put(sport, new AthleteDiscipline(sport, weeklyKm, weeklySessions));
         }
-        return SportType.declarable().stream()
-                .map(desired::get).filter(java.util.Objects::nonNull).toList();
+        // La disciplina che l'app non ha (28/11, V261) non è fra quelle che il coach cambia, e resta com'era: tolta da qui,
+        // il «Sì» la cancellava con il resto dell'elenco (DELETE e INSERT di replaceAll), senza che il riepilogo lo dicesse.
+        List<AthleteDiscipline> kept = new ArrayList<>(SportType.declarable().stream()
+                .map(desired::get).filter(java.util.Objects::nonNull).toList());
+        current.stream().filter(row -> row.ownName() != null).forEach(kept::add);
+        return kept;
     }
 
     private static SportType declarableSport(String id) {

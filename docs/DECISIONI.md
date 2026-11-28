@@ -55143,6 +55143,21 @@ discipline una sotto l'altra con la loro carta aperta sotto, quindi «Cosa allen
 - **La lettura del carico della disciplina scritta** (`SportNameReader`, come per una seduta «Altro») non parte dall'ingresso: il
   coach la legge per nome; le sedute che l'atleta segnerà con quello sport passano dalla lettura di sempre.
 
+**Quello che ha trovato la revisione indipendente, corretto nello stesso ramo.**
+- **Il coach cancellava la disciplina scritta.** Una proposta sulle sedute di un'altra disciplina («porta la corsa a quattro»)
+  rifaceva l'elenco dalle sole discipline dichiarabili, e il «Sì» salvava l'elenco intero: «Motocross» spariva, senza che il
+  riepilogo lo dicesse. `CoachOperations.desiredDisciplines` rimette le righe con un nome (`theWrittenDisciplineSurvivesAProposal`).
+- **«Altro» nel riepilogo finale per tutti**: la riga `OTHER` del modulo è sempre spuntata, e la pagina «Fatto» la contava; ora
+  dice il nome, e solo se c'è.
+- **Una carta poteva restare chiusa con la tessera aperta** (A, B e di nuovo A in un attimo): l'uscita si chiude su
+  `animationend` e non nasconde la carta tornata aperta.
+- **Le barre della Home**: la riga `OTHER` non conta fra le discipline (con lei chi corre e basta passava alle barre per
+  disciplina). **Il referto e il prompt** dicono il nome, e il prompt lo passa da `CoachTopicPolicy.withoutMedicineNames`: è testo
+  dell'atleta nel messaggio di sistema, che `UnnamedMedicines` non riscrive (S-151). **Due righe dello stesso sport** in una
+  richiesta scritta a mano ne salvano una (prima, due INSERT sulla stessa chiave: un 500). **La griglia ha gli stessi sport di
+  `declarable()`** (una prova): uno sport nuovo fuori dalla griglia non partirebbe dall'ingresso, e il salva lo cancellerebbe.
+  **Il «+» sul campo vuoto** scrive il numero che il cursore mostra.
+
 **Prove**: `GoalsFormDisciplinesTest` (la riga `OTHER` si tiene solo con il nome, ripulito, e torna con nome e anni),
 `AWrittenDisciplineIsKeptIT` (il nome torna dalle due letture, anche dalla settimana congelata; il `CHECK` lo vuole solo sulla
 riga `OTHER` e non vuoto), `CoachPromptTest.theWrittenDisciplineIsNamed`, viste rosse togliendo le correzioni;

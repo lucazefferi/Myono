@@ -539,8 +539,11 @@ public class DashboardService {
      * apart.
      */
     private Map<Instant, List<DashboardSummary.DisciplineBar>> disciplineBars(
-            UUID userId, List<AthleteDiscipline> declared, ZoneId zone) {
+            UUID userId, List<AthleteDiscipline> all, ZoneId zone) {
 
+        // La disciplina scritta a mano (28/11, V261) non ha una barra sua: con lei chi corre e basta passava alle barre
+        // per disciplina, e la barra «Altro» prendeva anche le attività importate che nessuno sport riconosce.
+        List<AthleteDiscipline> declared = all.stream().filter(one -> one.sport() != SportType.OTHER).toList();
         if (declared.size() < 2) {
             return Map.of();
         }

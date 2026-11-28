@@ -79,6 +79,30 @@ class GoalsFormDisciplinesTest {
         });
     }
 
+    /** Uno sport in declarable() e non nella griglia non partirebbe dall'ingresso, e il suo salva lo cancellerebbe. */
+    @Test
+    @DisplayName("the entrance grid has exactly the declarable sports")
+    void theGridHasEverySport() {
+        assertThat(DisciplineChoice.ONBOARDING_GRID).containsExactlyInAnyOrderElementsOf(SportType.declarable());
+    }
+
+    /** Due righe dello stesso sport in una richiesta scritta a mano: la prima vince, come in of(), e non due INSERT. */
+    @Test
+    @DisplayName("two rows of one sport store one")
+    void oneSportIsStoredOnce() {
+        GoalsForm form = formWith(List.of());
+        DisciplineChoice first = new DisciplineChoice(SportType.OTHER);
+        first.setSelected(true);
+        first.setSportName("Motocross");
+        DisciplineChoice second = new DisciplineChoice(SportType.OTHER);
+        second.setSelected(true);
+        second.setSportName("Enduro");
+        List<DisciplineChoice> rows = new java.util.ArrayList<>(List.of(first, second));
+        rows.add(null);
+        form.setDisciplines(rows);
+        assertThat(form.selectedDisciplines()).extracting(AthleteDiscipline::ownName).containsExactly("Motocross");
+    }
+
     @Test
     @DisplayName("a stored OTHER comes back with its name and years")
     void aWrittenDisciplineComesBack() {

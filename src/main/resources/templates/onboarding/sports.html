@@ -81,13 +81,11 @@
                              domanda fatta due volte nella vita di un account, e due risposte con
                              due aspetti diversi sono due schermate da imparare. */-->
                         <!--/*
-                          LA DISCIPLINA COME TESSERA, la schermata 42 del mock, in una colonna (T10-D23): la tessera e'
-                          l'etichetta intera, alta 64, con l'icona, il nome e la spunta - un segno nell'accento del
-                          testo, senza bollo (con volt nel chiaro un bollo pieno non si vede). La casella c'e' ancora,
-                          fuori dalla vista e non dall'accessibilita'; senza script funziona. Sotto la tessera
-                          scelta, la sua carta: sedute, km, livello. Il 3+2 del mock e' una proposta: con le carte
-                          sotto le tessere chiede due giri sulle discipline o un ordine a schermo diverso da quello
-                          della tastiera (critica della pagina, E12).
+                          LA DISCIPLINA COME TESSERA: l'etichetta intera, con l'icona, il nome e la spunta - un segno
+                          nell'accento del testo, senza bollo (con volt nel chiaro un bollo pieno non si vede). La casella
+                          c'e' ancora, fuori dalla vista e non dall'accessibilita'; senza script funziona. Dal 28/11 tre
+                          colonne (fino ad allora una, T10-D23) e la carta sotto alla griglia, una per volta: il foglio
+                          di stile toglie il contenitore (`display: contents`) e manda le carte dopo le tessere.
                         */-->
                         <label class="discipline-pick">
                             <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">

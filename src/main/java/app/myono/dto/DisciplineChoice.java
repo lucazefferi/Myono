@@ -106,7 +106,8 @@ public class DisciplineChoice {
     }
 
     /**
-     * The row as something to store, or {@code null} when the athlete did not tick it.
+     * The row as something to store, or {@code null} when the athlete did not tick it - or, for the {@link SportType#OTHER}
+     * row, did not write a name.
      *
      * <p>Targets are cleared for the unit this sport does not use, so a value left behind by
      * switching a checkbox on and off cannot be saved against the wrong column.

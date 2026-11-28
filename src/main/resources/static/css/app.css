@@ -1652,10 +1652,10 @@ input[type="file"] {
 /* Il fuoco delle pastiglie nell'accento del testo: quello pieno con volt nel chiaro non si vede. */
 .onboarding .programme-pill:focus-within { outline-color: var(--accent-text); }
 
-/* Le discipline (mock 42) sono tessere in una colonna (T10-D23): l'etichetta intera, alta 64, con l'icona, il
-   nome e la spunta. La casella c'e', fuori dalla vista e non dalla tastiera; sotto la tessera scelta, la sua
-   carta. La carta di una non scelta la nasconde il foglio di stile: i suoi campi non portano vincoli del
-   browser, e partono vuoti o come erano. */
+/* Le discipline (mock 42) sono tessere: l'etichetta intera, con l'icona, il nome e la spunta. La casella c'e', fuori
+   dalla vista e non dalla tastiera. Dal 28/11 in tre colonne, con la carta sotto alla griglia (il ridisegno, più
+   giù); fino ad allora una colonna (T10-D23) con la carta sotto alla sua tessera. La carta di una non scelta la
+   nasconde il foglio di stile: i suoi campi non portano vincoli del browser, e partono vuoti o come erano. */
 .onboarding .onboarding-disciplines { display: grid; gap: 8px; margin: 4px 0 0; }
 .onboarding .onboarding-disciplines .discipline { display: block; padding: 0; border-bottom: 0; }
 .onboarding .discipline-pick {

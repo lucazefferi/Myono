@@ -12851,7 +12851,8 @@ document.addEventListener('toggle', function (event) {
 (function () {
   'use strict';
 
-  var LEAVE_MS = 120;
+  // Il ripiego se `animationend` non arriva (una scheda in sottofondo): la durata vera è --motion-tap, nel foglio.
+  var LEAVE_LATEST_MS = 400;
 
   function setUp(list) {
     if (list.dataset.tilesReady) return;
@@ -12864,17 +12865,25 @@ document.addEventListener('toggle', function (event) {
     function body(row) { return row.querySelector('.discipline-body'); }
     function name(row) { return (row.querySelector('.discipline-pick-name') || {}).textContent || ''; }
 
+    // Una carta che esce si nasconde alla fine della sua animazione, ma solo se nel frattempo non è tornata la carta
+    // aperta: A, B e di nuovo A in un attimo lasciava la carta di A nascosta con la tessera aperta (la revisione del 28/11).
     function close(row, then) {
       var card = body(row);
       if (!card || card.hidden) { if (then) then(); return; }
       var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (quiet) { card.hidden = true; if (then) then(); return; }
-      card.classList.add('is-leaving');
-      window.setTimeout(function () {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        card.removeEventListener('animationend', finish);
         card.classList.remove('is-leaving');
-        card.hidden = true;
+        if (open !== row) card.hidden = true;
         if (then) then();
-      }, LEAVE_MS);
+      }
+      card.classList.add('is-leaving');
+      card.addEventListener('animationend', finish);
+      window.setTimeout(finish, LEAVE_LATEST_MS);
     }
 
     function show(row) {
@@ -12882,9 +12891,10 @@ document.addEventListener('toggle', function (event) {
       if (open === row) return;
       var before = open;
       open = row;
-      close(before || row, function () {
+      var card = body(row);
+      if (card) card.classList.remove('is-leaving');
+      close(before && before !== row ? before : row, function () {
         if (open !== row) return;
-        var card = body(row);
         if (card) card.hidden = false;
       });
     }
@@ -12982,7 +12992,8 @@ document.addEventListener('toggle', function (event) {
       press.setAttribute('aria-label', label);
       press.addEventListener('click', function () {
         var now = read();
-        write((now === null ? start : now) + (sign === '+' ? step : -step));
+        // Sul campo vuoto il primo tocco scrive il numero che il cursore mostra, non quello accanto.
+        write(now === null ? start : now + (sign === '+' ? step : -step));
       });
       return press;
     }
