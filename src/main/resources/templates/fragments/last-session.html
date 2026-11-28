@@ -91,19 +91,9 @@
       in the tone the athlete chose.
     */-->
     <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
-    <!--/* SOTTO IL COMMENTO, LA RICHIESTA DEGLI SCREENSHOT (Davide, 22/11: «quando entra un allenamento e lui non ha i dati
-         precisi, soprattutto nella corsa, deve fare un commento in home sotto dicendo sempre carica gli screenshot del tuo
-         dispositivo di rilevamento, così posso approfondire maggiormente il tuo allenamento»). La scrive il server, non il
-         modello: c'è sempre, non costa niente, e apre lo stesso foglio di «Carica foto o file .FIT». Solo per l'allenamento più
-         recente con la sola distanza, il tempo e il passo (ActivitySummary.onlyTheBasics). */-->
-    <th:block th:with="newest=${#lists.isEmpty(latest.sessions()) ? null : latest.sessions()[0].activity()}">
-        <a th:if="${newest != null and newest.onlyTheBasics()}" class="last-session-ask"
-           th:href="@{/dashboard(dati=${newest.id()})} + '#carica-' + ${newest.id()}"
-           th:attr="data-sheet-open=${'carica-' + newest.id()}">
-            <span th:replace="~{fragments/icons :: icon('upload')}"></span>
-            <span th:text="#{lastSession.askScreenshots}">Upload your device's screenshots, so I can go deeper into this workout.</span>
-        </a>
-    </th:block>
+    <!--/* Sotto il commento non c'è più la richiesta degli screenshot (28/11, Luca: tolta, con la tessera del caricamento
+         che dice «del dispositivo»): dal 22/11 c'era per l'ultimo allenamento con la sola distanza, il tempo e il passo, e
+         ripeteva quello che la tessera sopra fa già. */-->
     <details class="last-session-more" th:if="${earlier != null}">
         <summary>
             <span class="last-session-fold">
@@ -441,7 +431,7 @@
        th:href="@{${page}(dati=${sid})} + '#carica-' + ${sid}"
        th:attr="data-sheet-open=${'carica-' + sid},aria-label=#{lastSession.addData}">
         <span class="manual-entry-plus manual-entry-upload" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('upload')}"></span></span>
-        <span class="manual-entry-what" th:text="#{lastSession.load}">Upload a photo, a screenshot or a .FIT file</span>
+        <span class="manual-entry-what" th:text="#{lastSession.load}">Upload your workout's screenshots or .FIT file</span>
     </a>
 </div>
 

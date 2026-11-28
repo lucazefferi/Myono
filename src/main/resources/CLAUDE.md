@@ -42,7 +42,7 @@ tavolozza; lo script lo cambia quando cambia la tendina del tipo.
 `--condition-good`, peggiorato `--condition-ease-off`, i gettoni del puntino della condizione, in Bento come `--solid` e in
 Galassia come `--vetro` (DECISIONI 2026-11-16 (4)).
 **E il colore di dettaglio pieno** (05/11, Luca: *«Colore dettaglio per ora solo lì»*): i tre quadrati con il «+» delle righe
-di comando della Home e, dal 22/11, quello con il caricamento di «Carica foto, screen o file .FIT» (Luca: *«in color dettaglio»*), il pallino sul fumetto della barra (messaggi del coach non visti) e i giorni passati di «Questa
+di comando della Home e, dal 22/11, quello con il caricamento di «Carica screen o file .FIT del tuo allenamento» (fino al 28/11 «Carica foto, screen o file .FIT») (Luca: *«in color dettaglio»*), il pallino sul fumetto della barra (messaggi del coach non visti) e i giorni passati di «Questa
 settimana» (dove oggi è nell'accento, `TheWeekPillsSayWhenTest`) sono `--accent-2`, e un segno sopra al
 dettaglio pieno è `--on-accent-2`, scuro su tutti e cinque. La bandierina di «Fissa una gara» resta nell'accento, e gli altri
 comandi pure (`TheCommandSquaresWearTheDetailTest`, `TheCoachSaysWhatIsNewTest`).
@@ -424,7 +424,7 @@ mandare a capo.
   storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
   prende il posto). **Dal 24/10 i comandi sono condividi, i grafici (dritti alla pagina) e la X**, alla stessa distanza
-  fra loro (mock A di Luca); il caricamento di una foto o di un `.FIT` è **«Carica foto, screen o file .FIT»** a tutta
+  fra loro (mock A di Luca); il caricamento di una foto o di un `.FIT` è **«Carica screen o file .FIT del tuo allenamento»** (fino al 28/11 «Carica foto, screen o file .FIT») a tutta
   larghezza sotto alle caselle (`.workout-load`; tratteggiato fino al 22/11, poi la tessera di «Avvia o registra un allenamento»), e dallo stesso giorno anche in fondo alla pagina dell'allenamento: un
   frammento solo con il suo foglio (`fragments/last-session :: workoutLoad`, `addDataSheet`), che dice da dove si parte. Dal 13/10 al 24/10 erano condividi, i grafici e i grafici con un
   piccolo «+», con la X sopra all'ultimo, nell'angolo della carta: *«troppo attaccata al bordo destro»*. La X equidistante
