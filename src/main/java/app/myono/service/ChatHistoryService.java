@@ -168,6 +168,20 @@ public class ChatHistoryService {
                         .findFirst());
     }
 
+    /**
+     * Se il buongiorno del coach di oggi è già in chat (27/11): l'impronta del Carico lo porta, perché dal 27/11 il Carico
+     * non si riscrive più quando il buongiorno arriva, e una Home aperta alle 7:30 avrebbe tenuto tutto il giorno un Carico
+     * scritto senza (Davide, 19/11: <i>«il consiglio in home non si aggiorni assieme»</i>). Una lettura sull'atleta e sul
+     * segno del messaggio, come {@code DayBookends.goodMorningOf}.
+     *
+     * @param since l'inizio di oggi, nel fuso dell'atleta
+     */
+    @Transactional(readOnly = true)
+    public boolean openedToday(UUID userId, java.time.Instant since) {
+        return messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(userId,
+                ChatMessage.Role.ASSISTANT, ChatMessage.markOf(ChatMessage.OfTheDay.OPENING), since).isPresent();
+    }
+
     private ChatMessageView toView(ChatMessage message, ChatTurnContext context) {
         boolean fromCoach = message.getRole() == ChatMessage.Role.ASSISTANT;
         return new ChatMessageView(

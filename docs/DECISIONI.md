@@ -1142,6 +1142,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
 - 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi, e il freno giornaliero conta il consumo vero: la cache a un decimo
 - 2026-11-27 (5) — Le cifre di costo dell'AI in dollari, come la fattura, e il tetto al mese tarato in dollari
+- 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54519,3 +54520,77 @@ minuto per atleta (`HealthRequestFilter`).
 **Prove**: `mobile/tests/protocol.test.mjs`, *la lettura breve chiede gli allenamenti degli ultimi 7 giorni* (i 7 giorni, mai
 prima dell'inizio del server, null su una finestra che non si legge), vista rossa senza la funzione.
 
+## 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
+
+**Che cosa non andava.** Il 27/11 la domanda era sui limiti (*«25 domande corte possono consumare molto di meno di 10
+domande lunghissime»*), e prima di cambiarli si è guardato dove va la spesa, con quattro query sul registro `ai_calls` lanciate
+da Railway e la pagina d'uso di OpenAI.
+
+- **Il registro conta giusto.** Dal 1 al 27/11 OpenAI dice 38.428.912 token e 4,47 $, il registro 37.406.941 token e 4,30 $:
+  il 2,7% dei token e il 4% della spesa in meno, che non cambia un tetto. Nessuna chiamata di gpt-6-luna è rimasta senza
+  token. Restano fuori, per come è fatto il registro, le chiamate degli account eliminati (si cancellano con l'account), gli
+  embedding (la riga non scrive i token) e un primo tentativo fatturato prima di un ritentativo; e il progetto di OpenAI si
+  chiama «Stoody test», quindi se la chiave è usata anche fuori dalla produzione quella parte il registro non la vede.
+- **I commenti della Home erano metà della spesa**: negli ultimi 7 giorni 0,77 $ su 1,50 $, contro 0,30 $ delle domande e 0,09 $
+  delle foto; con i messaggi della giornata il lavoro che l'atleta non chiede passava il 60%. Un commento costava più di una
+  domanda in chat (0,25 contro 0,20 centesimi).
+- **La fascia del giorno li riscriveva tre volte al giorno.** Il Carico, l'Ultima sessione e i Piani si riscrivevano 3,1-3,3
+  volte al giorno per atleta, una per fascia (mattina, pomeriggio, sera); l'Alimentazione, che la fascia non la guarda, 1,1.
+  Il Carico da solo era quasi un terzo della spesa dell'app (0,48 $).
+- **Il Carico si scriveva anche per chi non apriva la Home**: dal 19/11 lo riscriveva il buongiorno delle 8 (Davide: *«Non è
+  possibile che alle 8 del mattino arrivi il messaggio del buongiorno e di conseguenza il consiglio in home non si aggiorni
+  assieme»*), e 46 buongiorni in 7 giorni erano altrettanti Carichi pagati prima di sapere se qualcuno li avrebbe letti.
+- **Il ragionamento è il 90% dell'uscita dei commenti** (il Carico scrive circa 350 token e ne paga 3.732: i commenti ragionano
+  a `medium`, la chat a `low`). Resta così, per scelta: vedi sotto.
+
+**Cosa cambia.**
+
+1. **Il giorno al posto della fascia** nell'impronta dei riquadri (`DashboardCommentService.sharedFacts`): un riquadro si
+   riscrive quando cambia un fatto (un allenamento, una nota, un check-up, le sedute) e al giorno nuovo, non più a ogni fascia.
+   Il giorno e non niente, perché l'Ultima sessione e i Piani il giorno nuovo non li riscrive la loro regola (`ON_EVENT`), e un
+   «oggi» scritto ieri resterebbe lì. Il prompt dice al coach che il testo resta sullo schermo per il resto del giorno e non
+   va legato all'ora in cui è scritto (`AthleteMoment.HOLDS_FOR_THE_DAY`, nell'impronta del prompt: dopo il rilascio ogni
+   riquadro si riscrive una volta). `AthleteMoment.stretchOfDay` non c'è più.
+2. **Il Carico solo quando si apre la Home**: il buongiorno non lo riscrive più (`DashboardCommentService.onTheDayOpened` e
+   l'evento `DayMessageWritten` tolti). Chi apre la Home dopo il buongiorno ha il Carico di oggi dopo qualche secondo,
+   scritto con il buongiorno davanti (`HomeAndChat`), quindi i due dicono la stessa cosa; non è più pronto in anticipo.
+   **E l'impronta del Carico porta il buongiorno di oggi** (`ChatHistoryService.openedToday`, il segno `-open`): la
+   revisione indipendente ha visto che una Home aperta alle 7:30 avrebbe tenuto fino a sera un Carico scritto prima del
+   buongiorno, il difetto stesso del 19/11; con il segno si riscrive una volta alla prima apertura dopo le 8 (una lettura in
+   più per pagina, sull'atleta). Deciso il 27/11 sapendo della richiesta di Davide del 19/11.
+3. **Un tetto del 25% per quello che l'app fa da sola** (`AiBudgetGuard.UNPROMPTED_SHARE_PERCENT`, `isUnprompted`): tutta la
+   corsia dei commenti (`advice:`: i riquadri della Home, il commento sull'efficacia di un allenamento, il perché del controllo
+   del mattino, **e anche il bottone del riquadro del cibo**, che l'atleta preme ma che sta nella stessa corsia), i messaggi della
+   giornata (`service:day-`) e la domanda su una nota (`service:note-follow-up`) si fermano al 25% della quota della settimana,
+   con la regola del giorno i della spesa (`MonthlySpend`). Oltre, i riquadri hanno le frasi di Java del Gratuito e la riga
+   grigia «Il coach torna …», e i messaggi della giornata non si scrivono: il buongiorno del modello non è più «in arrivo»
+   (`DayBookends.openingExpected`, `AiBudgetGuard.unpromptedStopped`), quindi i messaggi di Java del mattino non lo aspettano
+   fino a mezzogiorno - la revisione indipendente l'ha trovato - e il giro ogni 5 minuti non prepara il contesto. **Le domande
+   in chat e le foto dell'atleta restano intatte**, con la spesa intera. Il rifiuto ha un nome suo nel registro
+   (`unprompted_spend_day_reached`, `unprompted_spend_week_reached`) e non conta come limite della spesa toccato nella pagina
+   «App», perché la spesa dell'atleta non è finita. Il resto del servizio (il riassunto della chat, la lettura degli
+   esercizi, le note unite o divise, i nomi degli sport, i tempi degli infortuni) non conta: pochi centesimi al mese, e senza
+   di lui si fermerebbero il dolore e la settimana. La query della spesa scrive gli stessi tre modelli come testo
+   (`TheUnpromptedShareIsOneRuleTest` li tiene uguali).
+
+**La stima**, sui numeri della settimana: i commenti da 0,77 $ a circa 0,37 $, tutta l'app da 1,50 $ a circa 1,05 $ (−30%); un
+Pro molto attivo spenderebbe in automatico circa 0,50 $ al mese, il 18% dei suoi 2,81 $, sotto il tetto. Si verifica con le
+stesse query una settimana dopo il rilascio.
+
+**Cosa non si fa, di proposito.**
+
+- **Il ragionamento dei commenti resta a `medium`**: scendere a `low` toglierebbe circa metà dell'uscita, ma il commento
+  potrebbe essere più piatto, e si è scelto di non toccarlo.
+- **I limiti per azione restano, per ora**: il tetto unico in dollari al posto delle 25 domande, delle 15 foto e degli altri
+  contatori (con l'ultima chiamata che può sforare e l'eccesso tolto dal giorno dopo, il Gratuito a sola spesa, i limiti
+  contro i picchi che restano) è deciso e viene in un lavoro suo, dopo questo.
+- **Il cambio di modello** si guarda dopo, sui numeri nuovi e con i controlli del server riprovati.
+- **I secondi controlli e le riscritture di quelle risposte** (`check:…`) non entrano nella parte automatica: la fanno
+  contare un po' meno del vero (sono l'11% della spesa, per tutte le superfici insieme).
+- **La cache** (OpenAI dice 47%, il registro 35%: nei turni con gli strumenti il registro ne conta meno del vero, quindi il conto
+  in dollari è prudente) e **l'ordine del prompt dei riquadri** per farne entrare di più non sono toccati.
+
+**Prove**: `ScheduleFingerprintTest.theDayRewritesTheAdviceAndTheEveningDoesNot` (la sera niente, il giorno dopo sì),
+`ScheduleFingerprintTest.theGoodMorningRewritesTheHeadlineOnce`, `DayBookendsTest.aStoppedShareLetsTheMorningSpeak`,
+`AthleteMomentTest.theAdviceHoldsForTheRestOfTheDay`, `MonthlySpendTest.theUnpromptedWorkStopsAtItsShare`,
+`TheUnpromptedShareIsOneRuleTest`, `TheMonthOfAPlanIsSummedIT.theUnpromptedPartOfTheWeekIsSummed`.

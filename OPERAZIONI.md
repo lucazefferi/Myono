@@ -2434,6 +2434,16 @@ limiti» has no lanes and no month, only a token ceiling. A number at zero means
 (the Gratuito has no questions or photos a day): it is never a bucket of one. All are plain values in
 `application.properties`, none set on Railway; changing one is a release, and `docs/prodotto/LIMITI.md` changes with it.
 
+**The part the application spends on its own** (27/11, DECISIONI 2026-11-27 (9)): the Home comments (`advice:`), the day
+messages in chat (`service:day-`) and the question on a note (`service:note-follow-up`) also stop at
+`AiBudgetGuard.UNPROMPTED_SHARE_PERCENT` = 25% of the week's share, a constant and not a property. Until then the comments
+were half of the AI bill. **A week after the release, run the cost-per-feature query again** (the third of DECISIONI
+2026-11-27 (9): `feature`, calls per athlete per day, average output, dollars, over `advice:%` and `service:%` for 7 days):
+the Last session and Plans boxes should be near one write a day per athlete, not three, the Load near two (the day, and once
+after the good morning), and the comments well under 0.77 $ a week. If the 25% refuses often (the log line `AI request
+refused: unprompted_spend_day_reached`, with Home boxes in grey «Il coach torna …» on ordinary days), the share is too tight
+for how often athletes open the app. The whole `advice:` lane counts, the eating card's own button included.
+
 | Property | Gratuito | Pro (and the trial) |
 |---|---|---|
 | `app.ai.month-usd.<plan>` — spend ceiling a month, in dollars like the OpenAI invoice (until 27/11 `app.ai.month-euro.*`, 0.30 and 2.50 €) | `free` 0.34 | `pro` 2.81; the trial 1.31 for its 14 days, computed |

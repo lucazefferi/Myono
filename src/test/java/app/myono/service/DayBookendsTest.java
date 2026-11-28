@@ -49,7 +49,6 @@ class DayBookendsTest {
     private AiBudgetGuard budget;
     private UserActivitySummaryRepository active;
     private DayBookends bookends;
-    private org.springframework.context.ApplicationEventPublisher events;
     private app.myono.repository.ChatMessageRepository messages;
     private HealthSleepService sleep;
 
@@ -68,11 +67,10 @@ class DayBookendsTest {
         followUps = mock(NoteFollowUp.class);
         when(followUps.questionFor(eq(ATHLETE), any())).thenReturn(Optional.empty());
         budget = mock(AiBudgetGuard.class);
-        events = mock(org.springframework.context.ApplicationEventPublisher.class);
         active = mock(UserActivitySummaryRepository.class);
         messages = mock(app.myono.repository.ChatMessageRepository.class);
         sleep = mock(HealthSleepService.class);
-        bookends = new DayBookends(active, clock, claims, coach, chat, users, checkIns, followUps, budget, events, messages,
+        bookends = new DayBookends(active, clock, claims, coach, chat, users, checkIns, followUps, budget, messages,
                 sleep, true);
     }
 
@@ -285,7 +283,7 @@ class DayBookendsTest {
     @DisplayName("spento dalla configurazione, non scrive niente")
     void switchedOff() {
         DayBookends off = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users,
-                checkIns, followUps, budget, events, messages, sleep, false);
+                checkIns, followUps, budget, messages, sleep, false);
         at(9, 0);
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         off.writeDue();
@@ -364,20 +362,6 @@ class DayBookendsTest {
         }
     }
 
-    /** Davide, 19/11: «alle 8 del mattino arrivi il messaggio del buongiorno e di conseguenza il consiglio in home non si aggiorni assieme». */
-    @Test
-    @DisplayName("il buongiorno scritto avvisa la home, che riscrive il suo consiglio; la chiusura no")
-    void theOpeningTellsTheHome() {
-        at(8, 5);
-        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
-        when(budget.serviceCallsSince(any(), any(), any())).thenReturn(0L);
-        when(coach.writeForTheChat(eq(ATHLETE), any(), any(), any())).thenReturn(Optional.of("Buongiorno"));
-
-        assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
-
-        org.mockito.Mockito.verify(events).publishEvent(new DayMessageWritten(ATHLETE));
-    }
-
     @Test
     @DisplayName("Gratuito (22/11, lotto 6): né apertura né chiusura né risposta al check-up dal modello; al mattino parlano i messaggi di Java")
     void theFreePlanHasNoModelInTheDay() {
@@ -390,6 +374,27 @@ class DayBookendsTest {
                 .as("il buongiorno del modello non arriva: i messaggi del mattino non lo aspettano").isFalse();
         verify(coach, never()).writeForTheChat(any(), anyString(), anyString(), anyString());
         verify(claims, never()).claim(any(), anyString(), anyString());
+    }
+
+    /**
+     * La parte automatica della settimana finita (27/11, il tetto del 25%): il buongiorno del modello non arriva, quindi i
+     * messaggi di Java del mattino non lo aspettano fino a mezzogiorno, e il giro non prepara un contesto per una chiamata
+     * che il guardiano rifiuterebbe.
+     */
+    @Test
+    @DisplayName("ferma la parte automatica, il buongiorno del modello non è atteso e non si prepara")
+    void aStoppedShareLetsTheMorningSpeak() {
+        at(8, 5);
+        when(active.isEngagedSince(any(), any(), any())).thenReturn(true);
+        when(budget.serviceCallsSince(any(), any(), any())).thenReturn(0L);
+        when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
+        assertThat(bookends.openingExpected(ATHLETE, new AthleteNow(ROME, MONDAY, LocalTime.of(7, 0))))
+                .as("con la parte libera il buongiorno è atteso").isTrue();
+
+        when(budget.unpromptedStopped(ATHLETE)).thenReturn(true);
+        assertThat(bookends.openingExpected(ATHLETE, new AthleteNow(ROME, MONDAY, LocalTime.of(7, 0)))).isFalse();
+        assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
+        verify(coach, never()).writeForTheChat(any(), anyString(), anyString(), anyString());
     }
 
     @Test

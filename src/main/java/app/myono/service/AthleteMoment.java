@@ -73,8 +73,20 @@ final class AthleteMoment {
                 .append(" as given: do not convert a time zone, do not work out a day from a date,")
                 .append(" and never describe something marked YESTERDAY or older as having happened")
                 .append(" today.\n")
-                .append("- ").append(partOfDay(moment.time())).append('\n');
+                .append("- ").append(partOfDay(moment.time())).append('\n')
+                .append("- ").append(HOLDS_FOR_THE_DAY).append('\n');
     }
+
+    /**
+     * Che il commento resta sullo schermo per il resto del giorno (27/11). Fino ad allora l'impronta dei riquadri portava la
+     * fascia del giorno e un commento si riscriveva a ogni fascia, tre volte al giorno; ora si riscrive al giorno nuovo e
+     * quando cambia un fatto, quindi un commento scritto alle otto si legge anche alle nove di sera, e non deve dire
+     * «stamattina» o «fra poco». Nell'impronta del prompt ({@code DashboardCommentService.PROMPT_FINGERPRINT}).
+     */
+    static final String HOLDS_FOR_THE_DAY = "What you write stays on screen for the rest of today, until a fact"
+            + " changes: it must still read true at any later hour of today. Do not tie it to the hour of writing"
+            + " (no \"this morning\", \"in a moment\", \"later\", \"tonight\" for something that may already have"
+            + " happened): name the day and the session instead.";
 
     /**
      * Solo come si leggono le date, senza ripetere che giorno e' oggi.
@@ -141,17 +153,5 @@ final class AthleteMoment {
         }
         return "It is the evening: the day is nearly over, so advise what is left of it and what the"
                 + " next day should look like.";
-    }
-
-    /**
-     * Which third of the day it is, as a token for the advice fingerprint.
-     *
-     * <p>Coarse on purpose. Advice keyed to the minute would be rewritten on every visit — the page
-     * pays for each rewrite — and advice keyed to nothing is what produced "i consigli non sono
-     * aggiornati": a sentence written at breakfast still on screen after an evening session.
-     */
-    static String stretchOfDay(LocalTime now) {
-        int hour = now.getHour();
-        return hour < 12 ? "am" : hour < 18 ? "pm" : "eve";
     }
 }

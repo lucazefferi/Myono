@@ -57,13 +57,17 @@ class ScheduleFingerprintTest {
     private DashboardCommentService service;
     /** Le sedute di oggi e di domani lette per intero (13/11): un finto, che la prova sul blocco accende. */
     private final ScheduledSessions scheduled = mock(ScheduledSessions.class);
+    /** La chat: se il buongiorno di oggi c'è già (27/11), per il consiglio in testa. Un finto, falso se non lo si accende. */
+    private final ChatHistoryService chats = mock(ChatHistoryService.class);
+    /** L'orologio dell'atleta: la prova sul giorno lo sposta alla sera e al giorno dopo. */
+    private AthleteClock clock;
 
     @BeforeEach
     void setUp() {
         comments = mock(DashboardCommentRepository.class);
         plans = mock(TrainingPlanService.class);
 
-        AthleteClock clock = mock(AthleteClock.class);
+        clock = mock(AthleteClock.class);
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneId.of("UTC"));
         when(clock.dayOfEating(any(ZoneId.class))).thenReturn(TODAY);
         // L'istante unico che ogni prompt riceve adesso. Mezzogiorno: prima delle tre di notte il
@@ -102,7 +106,7 @@ class ScheduleFingerprintTest {
                 mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))),
-                scheduled, null);
+                scheduled, chats);
         // Oggi e domani niente: l'impronta di prima, e le prove sotto restano quelle di sempre.
         when(scheduled.fingerprint(any(UUID.class), org.mockito.ArgumentMatchers.anyList())).thenReturn("");
     }
@@ -157,6 +161,29 @@ class ScheduleFingerprintTest {
         athleteHas(schedule("Gambe", 9, 27));
         adviceOnFileFrom(before);
         assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.PLANS);
+    }
+
+    /**
+     * Il giorno, non la fascia (27/11): gli stessi fatti la sera non riscrivono il commento di mezzogiorno, il giorno dopo
+     * sì. Con la fascia il Carico, l'Ultima sessione e i Piani si riscrivevano 3,1-3,3 volte al giorno per atleta, ed erano
+     * metà della spesa dell'AI; senza niente, un «oggi» dell'Ultima sessione e dei Piani, che il giorno nuovo non riscrive
+     * per regola, resterebbe lì il giorno dopo.
+     */
+    @Test
+    @DisplayName("gli stessi fatti la sera non riscrivono il commento; il giorno dopo sì")
+    void theDayRewritesTheAdviceAndTheEveningDoesNot() {
+        athleteHas(schedule("A-Forza", 9, 27));
+        String atNoon = pendingFingerprintFor(DashboardBox.PLANS);
+
+        when(clock.now(any(UUID.class))).thenReturn(
+                new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY, java.time.LocalTime.of(21, 30)));
+        adviceOnFileFrom(atNoon);
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("la sera, niente di nuovo").doesNotContain(DashboardBox.PLANS);
+
+        when(clock.now(any(UUID.class))).thenReturn(
+                new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY.plusDays(1), java.time.LocalTime.of(9, 0)));
+        adviceOnFileFrom(atNoon);
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("il giorno dopo").contains(DashboardBox.PLANS);
     }
 
     /** And editing one: nine exercises becoming eleven is a different schedule to advise on. */
@@ -242,6 +269,33 @@ class ScheduleFingerprintTest {
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, after)));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("scritto dopo quel check-up").doesNotContain(DashboardBox.LOAD);
+    }
+
+    /**
+     * Il buongiorno (27/11): dal 27/11 non riscrive più il Carico in sottofondo, e il giorno nell'impronta cambia solo a
+     * mezzanotte; una Home aperta alle 7:30 avrebbe tenuto fino a sera un Carico scritto prima del buongiorno. Con il segno
+     * il Carico si riscrive una volta alla prima apertura dopo il buongiorno; l'ultima sessione no.
+     */
+    @Test
+    @DisplayName("il buongiorno arrivato riscrive il consiglio in testa una volta, non quello dell'ultima sessione")
+    void theGoodMorningRewritesTheHeadlineOnce() {
+        athleteHas();
+        String before = DashboardCommentService.storable(sharedFacts());
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, before),
+                DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
+                        lastSessionFingerprint(""))));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("prima del buongiorno, niente")
+                .doesNotContain(DashboardBox.LOAD).doesNotContain(DashboardBox.LAST_SESSION);
+
+        when(chats.openedToday(org.mockito.ArgumentMatchers.eq(ATHLETE), any())).thenReturn(true);
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("arrivato il buongiorno").contains(DashboardBox.LOAD)
+                .doesNotContain(DashboardBox.LAST_SESSION);
+
+        String after = DashboardCommentService.storable(sharedFacts() + "-open");
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, after)));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("scritto dopo il buongiorno").doesNotContain(DashboardBox.LOAD);
     }
 
     /**
@@ -383,13 +437,12 @@ class ScheduleFingerprintTest {
         // piu' l'orologio per conto suo: riceve un AthleteNow e usa quello, quindi un rispecchiamento
         // che leggesse LocalTime.now() combacerebbe solo per caso - e smetterebbe di combaciare a
         // mezzogiorno preciso, cioe' una volta ogni tanto e senza un motivo visibile.
-        String stretch = AthleteMoment.stretchOfDay(NOW.time());
         return generation() + "-42p-aaaaaaaaaaaaaaaaaaaaaaaa-"
                 // Le note (vuote), gli orari (non compilati: il blocco fisso che lo dice, 03/10), gli
-                // infortuni (vuoti), poi la fascia del giorno.
+                // infortuni (vuoti), poi il giorno (fino al 27/11 la fascia del giorno).
                 + digest("none") + "-" + digest("") + "-"
                 + (withHours ? hoursDigest + "-" : "") + digest("")
-                + "-" + stretch;
+                + "-" + NOW.today();
     }
 
     /** L'impronta del prompt, letta dal servizio: non piu' una costante, un calcolo. */

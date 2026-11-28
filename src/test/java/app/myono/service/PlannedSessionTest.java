@@ -307,11 +307,11 @@ class PlannedSessionTest {
                 .as("behind the fingerprint of the prompt that wrote it, so rewording the coach"
                         + " retires every sentence the previous one produced")
                 .contains("String before = PROMPT_FINGERPRINT + \"-\" + summaryFacts")
-                .as("beside the two that were added with it: a note the athlete wrote and the third"
-                        + " of the day, which make a morning's sentence stale just as surely as a"
-                        + " session landing does")
+                .as("beside the two that were added with it: a note the athlete wrote and the day"
+                        + " (the third of the day until 27/11), which make an old sentence stale just as"
+                        + " surely as a session landing does")
                 .contains("shortDigest(notesFingerprint(userId))")
-                .contains("AthleteMoment.stretchOfDay(");
+                .contains("+ \"-\" + now.today();");
         assertThat(read(SERVICE))
                 .as("and the digest covers every field the prompt states, including the status -"
                         + " which is what stops the advice discussing a session already done")

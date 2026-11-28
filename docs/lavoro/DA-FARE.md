@@ -4935,6 +4935,35 @@ catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blo
 avanti; l'OCR (lotto 3) più avanti. **Fatto il 25/11:** il profilo chiede dove si allena l'atleta, e il piano lo legge
 (DECISIONI 2026-11-25 (7)). **Da decidere:** se la creazione delle schede di palestra debba partire dal luogo del profilo. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.
 
+## 109. I limiti dell'AI in dollari, e una barra di consumo per tutti — *deciso il 27/11, viene dopo il ramo sui commenti (DECISIONI 2026-11-27 (9))*
+
+Chiesto il 27/11: *«il focus deve essere sui token, 25 domande corte possono consumare molto di meno di 10 domande
+lunghissime»*, e *«l'app deve ragionare a token»*; poi *«un unica barra di consumo per tutti gli utenti, stile Claude, che ti
+dice anche tra quante ore ripristina l'uso del coach»*, e *«visibile anche nel pannello admin in piccolo sotto ogni utente,
+oltre al numero di dollari spesi / massimi e token spesi / massimi»*.
+
+1. **Un tetto solo, la spesa in dollari** (token pesati per prezzo: la cache a un decimo, l'uscita cinque volte l'entrata).
+   Via i contatori per azione come quota: le 25 domande al giorno, le 5 a settimana del Gratuito, le 15 e le 3 foto, i 16
+   commenti, le 30 riletture. Il tetto in token del giorno diventa doppio del giorno in dollari: si toglie, o resta solo come
+   freno contro un difetto, molto più alto. Il fusibile dell'applicazione resta.
+2. **L'ultima chiamata parte se c'è ancora budget, e quello che sfora si toglie dal giorno dopo** (al più una chiamata,
+   1-2 centesimi): la regola del giorno i della spesa lo fa già.
+3. **Il Gratuito a sola spesa** (0,34 $ al mese, divisi in settimane), con una stima «circa N domande» nella tabella dei
+   prezzi, detta come stima.
+4. **Restano i limiti contro i picchi**, che non sono soldi: al minuto, le foto all'ora, le chiamate contemporanee; e, se
+   serve, uno come «10 foto di pasti ogni 30 minuti».
+5. **La barra di consumo, per tutti**, nel menu al posto del contatore «Uso adesso» degli admin: quanto si è usato della
+   settimana, e sotto quando si ripristina, in ore e minuti quando è ferma la parte di oggi («tra 5 h 20 min», a mezzanotte
+   di Roma), il giorno quando è finita la settimana («lunedì»). **Ribalta la regola 5 di DECISIONI 2026-11-21 (8)** (*«mai
+   una barra né una percentuale»*) e il punto 6 della 2026-11-22 (10) (il contatore solo agli admin).
+6. **La pagina «Utenti» degli admin**: sotto ogni atleta la stessa barra in piccolo, con i dollari spesi / massimi e i
+   token spesi / massimi.
+7. **I messaggi al limite** dicono la spesa, non le domande: «Hai finito l'AI di questa settimana: torna lunedì 1».
+
+**Prima del codice**: le catture della barra nel menu e nella pagina «Utenti», a 360 e 402 (skill `controllo-ui`), e il via.
+**Se non si fa:** un atleta con 25 domande corte si ferma con metà della spesa ancora da usare, e uno con domande lunghe
+spende quanto vuole dentro le sue 25.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -5002,6 +5031,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§104** | I nomi di classe per esteso | sostituirli con gli import, a lotti per cartella, senza cambiare quello che il codice fa: circa 3.100 righe in 377 file del codice e 4.100 in 716 delle prove; in fondo una prova che li rifiuta | nessun ramo aperto sulla cartella del lotto | in lista (25/11) |
 | **§107** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11); fatti i punti 1-9 (24/11), resta il 10 (il fusibile) |
 | **§108** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatti i lotti 1, 2 e 4 (24/11): il file, ventuno allenamenti di Hyrox e sedici di CrossFit in tre versioni, il blocco che nomina un esercizio (V251), i modelli di «Nuovo circuito», e le sedute del piano dal catalogo con la loro scheda (V252). Resta l'OCR | Davide: i chili di gara (Open), «leggero» e «pesante», la rilettura del CrossFit, lo scarico; Luca e Davide: l'Hyrox con esercizi che non sono stazioni; Luca: il luogo dell'atleta | lotti 1, 2 e 4 fatti (il 2 da rileggere), 3 in lista |
+| **§109** | I limiti dell'AI in dollari, e una barra di consumo per tutti | deciso il 27/11: un tetto solo in dollari al posto dei contatori per azione, l'ultima chiamata che sfora e si toglie dal giorno dopo, il Gratuito a sola spesa, la barra della settimana nel menu per tutti e sotto ogni atleta nella pagina «Utenti» con dollari e token spesi / massimi | Luca: le catture della barra prima del codice | da fare, dopo il ramo sui commenti |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
