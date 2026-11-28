@@ -2,8 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <!--/*
-  Le cifre di un atleta nella pagina «Utenti» (28/11), in una tabellina sotto il nome: oggi e mese per la spesa in dollari,
-  i token e le aperture dell'app, poi la barra della settimana e l'ultimo accesso. Chiesto cosi': «oltre al numero di dollari
+  Le cifre di un atleta nella pagina «Utenti» (28/11), in una tabellina sotto il nome: oggi, la settimana e il mese del suo
+  piano, con le date sotto il nome della riga, per la spesa in dollari, i token e le aperture dell'app, ognuno sul suo massimo;
+  poi la barra della settimana e l'ultimo accesso. La settimana e il mese sono quelli del piano dell'atleta (dal giorno in cui
+  e' partito), non gli ultimi 7 o 30 giorni: per questo le date. Chiesto cosi': «oltre al numero di dollari
   spesi / massimi e token spesi / massimi», «Pk non metti anche token mese? E euro giorno?», e «Non si capisce più che
   significa 31 mese», «E oggi 18:42 che significa»: fino ad allora erano righe in fila senza etichetta («0,03 $ oggi · 0,31 su
   2,81 $», «Oggi 18:42 · 35 nel mese»), e a 360 punti si tagliavano.
@@ -12,34 +14,33 @@
   posti dove una cifra si dimentica. Solo <span>, perche' sta dentro a un collegamento. I massimi: il tetto al mese in dollari
   (niente per «Senza limiti») e il tetto in token del giorno; il mese non ha un tetto in token.
 */-->
-<th:block th:fragment="figures(line)"
-          th:with="money=${#numbers.formatDecimal(line.todayDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                   month=${#numbers.formatDecimal(line.monthDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                   cap=${line.capDollars() == null} ? null : (${line.capWhole()}
-                       ? ${#numbers.formatDecimal(line.capDollars(), 1, 0)}
-                       : ${#numbers.formatDecimal(line.capDollars(), 1, 'DEFAULT', 2, 'DEFAULT')}),
-                   tokensNow=#{${'admin.users.tokenFigure.' + line.tokensScale()}(${line.tokensFigure()})},
-                   tokensCap=#{${'admin.users.tokenFigure.' + line.tokenCapScale()}(${line.tokenCapFigure()})},
-                   tokensMonth=#{${'admin.users.tokenFigure.' + line.monthTokensScale()}(${line.monthTokensFigure()})}">
+<th:block th:fragment="figures(line)">
     <span class="admin-figures">
-        <span class="admin-fig-corner"></span>
-        <span class="admin-fig-head" th:text="#{admin.users.fig.today}">Oggi</span>
-        <span class="admin-fig-head" th:text="#{admin.users.fig.month}">Mese</span>
-
-        <span class="admin-fig-label" th:text="#{admin.users.fig.spend}">Spesa</span>
-        <span class="admin-fig" th:text="#{admin.users.money(${money})}">0,03 $</span>
-        <span class="admin-fig" th:text="${cap == null} ? #{admin.users.money(${month})} : #{admin.users.moneyOf(${month}, ${cap})}">0,52 / 2,81 $</span>
-
-        <span class="admin-fig-label" th:text="#{admin.users.fig.tokens}">Token</span>
-        <span class="admin-fig" th:text="${line.tokenCap() > 0} ? #{admin.users.of(${tokensNow}, ${tokensCap})} : ${tokensNow}">412k / 2,5M</span>
-        <span class="admin-fig" th:text="${tokensMonth}">9,1M</span>
-
-        <span class="admin-fig-label" th:text="#{admin.users.fig.opens}">Aperture</span>
-        <span class="admin-fig" th:text="${line.todayOpens()}">2</span>
-        <span class="admin-fig" th:text="${line.monthOpens()}">31</span>
+        <span class="admin-fig-head" th:text="#{admin.users.fig.spend}">Spesa $</span>
+        <span class="admin-fig-head" th:text="#{admin.users.fig.tokens}">Token</span>
+        <span class="admin-fig-head admin-fig-last" th:text="#{admin.users.fig.opens}">Aperture</span>
+        <th:block th:each="period, at : ${ {line.figures().today(), line.figures().week(), line.figures().month()} }"
+                  th:if="${period != null}"
+                  th:with="name=${at.index == 0} ? #{admin.users.fig.today} : (${at.index == 1} ? #{admin.users.fig.week} : #{admin.users.fig.month}),
+                           days=${when == null or period.from() == null} ? ''
+                               : (${period.oneDay()} ? ${when.formatDate(period.from(), 'd MMM')}
+                               : (${period.from().getMonth() == period.to().getMonth()}
+                                   ? ${when.formatDate(period.from(), 'd')} + '–' + ${when.formatDate(period.to(), 'd MMM')}
+                                   : ${when.formatDate(period.from(), 'd MMM')} + ' – ' + ${when.formatDate(period.to(), 'd MMM')})),
+                           spent=${#numbers.formatDecimal(period.dollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                           most=${period.dollarsMax() == null} ? null : ${#numbers.formatDecimal(period.dollarsMax(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                           tokens=#{${'admin.users.tokenFigure.' + period.tokensScale()}(${period.tokensFigure()})},
+                           tokensMost=#{${'admin.users.tokenFigure.' + period.tokensMaxScale()}(${period.tokensMaxFigure()})}">
+            <span class="admin-fig-period"><span class="admin-fig-label" th:text="${name}">Oggi</span><span
+                  class="admin-fig-days" th:text="${days}">28 nov</span></span>
+            <span class="admin-fig" th:text="${most == null} ? ${spent} : #{admin.users.of(${spent}, ${most})}">0,03 / 0,10</span>
+            <span class="admin-fig" th:text="${period.tokensMax() <= 0} ? ${tokens}
+                      : #{admin.users.of(${tokens}, (${period.estimated()} ? '≈' : '') + ${tokensMost})}">412k / 2,5M</span>
+            <span class="admin-fig admin-fig-last" th:text="${period.opens()}">2</span>
+        </th:block>
     </span>
     <span class="admin-week" th:if="${line.weekPercent() != null}">
-        <span class="admin-fig-label" th:text="#{admin.users.fig.week}">Settimana</span>
+        <span class="admin-fig-label" th:text="#{admin.users.fig.bar}">Settimana</span>
         <span class="ai-left-track admin-week-track"><span class="ai-left-fill"
               th:classappend="'fill-' + ${line.weekPercent()} + ' ' + ${line.weekLevel()}"></span></span>
         <span class="admin-week-pct" th:text="#{admin.users.percent(${line.weekPercent()})}">35%</span>
@@ -47,7 +48,7 @@
     <span class="record-sub" th:text="${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}
               : (${line.daysSinceSeen() == 0} ? #{admin.users.lastSeen.today(${line.seenTime()})}
               : (${line.daysSinceSeen() == 1} ? #{admin.users.lastSeen.yesterday(${line.seenTime()})}
-              : #{admin.users.lastSeen.daysAgo(${line.daysSinceSeen()})}))">Ultimo accesso oggi 18:42</span>
+              : #{admin.users.lastSeen.daysAgo(${line.daysSinceSeen()})}))">Ultimo accesso oggi alle 18:42</span>
 </th:block>
 </body>
 </html>

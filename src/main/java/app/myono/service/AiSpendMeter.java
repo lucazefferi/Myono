@@ -49,6 +49,23 @@ public class AiSpendMeter {
     private static final BigDecimal A_MILLION = BigDecimal.valueOf(1_000_000);
 
     /**
+     * Il prezzo medio misurato di un milione di token, cache e uscita comprese: 0,119 $ (22/11). È quello da cui sono
+     * tarati i tetti in token del giorno ({@code app.ai.<piano>.daily-athlete-token-cap}, il commento in
+     * {@code application.properties}), e dal 28/11 quello che dice nella pagina «Utenti» quanti token vale il tetto in dollari
+     * del mese: un tetto in token al mese non c'è, e quel numero è una stima, scritta con «≈».
+     */
+    public static final BigDecimal AVERAGE_DOLLARS_PER_MILLION = new BigDecimal("0.119");
+
+    /** Quanti token valgono dei dollari al prezzo medio ({@link #AVERAGE_DOLLARS_PER_MILLION}); zero senza dollari. */
+    public static long tokensWorth(BigDecimal dollars) {
+        if (dollars == null || dollars.signum() <= 0) {
+            return 0;
+        }
+        return dollars.multiply(A_MILLION).divide(AVERAGE_DOLLARS_PER_MILLION, 0, java.math.RoundingMode.HALF_UP)
+                .longValue();
+    }
+
+    /**
      * Dollari per milione di token: in entrata, in entrata già in cache, in uscita.
      *
      * @param input  il prezzo pieno dell'entrata

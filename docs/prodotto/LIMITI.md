@@ -75,7 +75,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Foto al giorno, Pro (nessun secchio: tutte di fila) | `app.ai.pro.daily-photo-cap = 15` | 15 |
 | Commenti della home al giorno, Gratuito e Pro | `app.ai.free.daily-box-advice-cap = 16`, `app.ai.pro.daily-box-advice-cap = 16` | 16 / 16 |
 | Riletture per le note al giorno, ogni piano | `app.ai.daily-note-read-cap = 30` | 30 |
-| Token al giorno, per atleta, tutte le corsie insieme: Gratuito, Pro | `app.ai.free.daily-athlete-token-cap = 300000`, `app.ai.pro.daily-athlete-token-cap = 2500000` | 300.000 / 2.500.000 |
+| Token al giorno, per atleta, tutte le corsie insieme: Gratuito, Pro (spento dal 28/11: zero) | `app.ai.free.daily-athlete-token-cap = 0`, `app.ai.pro.daily-athlete-token-cap = 0` | 0 / 0 |
 | Token al giorno di un admin «Senza limiti» (`ADMIN_ACCOUNTS`): la base, per il multiplo sotto | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
 | Token al giorno di un admin, in volte la base | `AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE = 4` | 4 (2.000.000 al giorno) |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
@@ -168,6 +168,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   servizio) e dal mese del piano, non dal limite al minuto né da quelli dell'applicazione intera, e dal 14/11 nemmeno dal
   tetto in token: il suo è quattro volte la base di 500.000, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
   illimitato poteva spendere da solo il fusibile di tutti.
+- **Spento per il Gratuito, il Pro e la prova dal 28/11** (DECISIONI 2026-11-28): i soldi li protegge già la settimana in
+  dollari, e i tre settimi facevano solo perdere a chi la usava tutta in un giorno quello che aveva messo da parte (un Pro fermo a
+  circa 0,30 $ con 0,70 $ della sua settimana). Resta per l'admin «Senza limiti», l'unico limite che ha. Quello che segue è la
+  storia del tetto, e la regola del conto (la cache a un decimo) che vale ancora per l'admin.
 - **Il tetto in token dell'atleta** (dal 23/10, S-251; per piano dal 22/11, tre settimi della settimana del tetto al mese al
   prezzo medio di 0,119 $ per milione) sta sopra ai contatori: i contatori dicono quante volte, lui quanto. **Dal 27/11 conta il consumo vero**: un token preso dalla cache
   del modello pesa un decimo (`AiBudgetGuard.CACHED_WEIGHT = 10`, il prezzo di gpt-6-luna: 0,01 contro 0,10 dollari al
