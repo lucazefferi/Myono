@@ -75,7 +75,7 @@ class TheCoachReadsEveryWorkoutTest {
 
         Map<String, Object> answer = tools(activities).getWorkoutsBetween(null, "", "RUNNING", null, true, context());
 
-        verify(activities).oldest(eq(ATHLETE), argThat(filter -> filter.from() == null && filter.to() == null
+        verify(activities).oldest(eq(ATHLETE), argThat(filter -> filter.from() == null && LocalDate.of(2026, 10, 4).equals(filter.to())
                 && "RUNNING".equals(filter.sportType()) && ROME.equals(filter.zone())),
                 eq(CoachTools.MAX_IN_PERIOD + 1));
         assertThat(answer).containsEntry("from", "the first workout on record").containsEntry("order", "oldest first")
@@ -133,7 +133,8 @@ class TheCoachReadsEveryWorkoutTest {
     void aLongPeriodIsCut() {
         ActivityQueryService activities = mock(ActivityQueryService.class);
         List<ActivitySummary> many = new ArrayList<>();
-        for (int i = 0; i <= CoachTools.MAX_IN_PERIOD; i++) {
+        // Dal più recente, come le dà il database: il taglio deve lasciare fuori il più vecchio.
+        for (int i = CoachTools.MAX_IN_PERIOD; i >= 0; i--) {
             many.add(workout("RUNNING", Instant.parse("2026-04-01T07:00:00Z").plusSeconds(86_400L * i).toString(),
                     80, null, null, null, null));
         }
@@ -142,6 +143,9 @@ class TheCoachReadsEveryWorkoutTest {
         Map<String, Object> answer = tools(activities).getWorkoutsBetween("2026-04-01", null, null, null, null, context());
 
         assertThat(workouts(answer)).hasSize(CoachTools.MAX_IN_PERIOD);
+        assertThat(workouts(answer).get(0)).as("il più recente in testa").containsEntry("date", "2026-04-16");
+        assertThat(workouts(answer)).as("e il più vecchio è quello tagliato").extracting(row -> row.get("date"))
+                .doesNotContain("2026-04-01");
         assertThat(answer).containsEntry("more", true).containsEntry("sport", "every sport")
                 .containsEntry("to", "today");
     }
