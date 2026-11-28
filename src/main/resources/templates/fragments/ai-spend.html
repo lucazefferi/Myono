@@ -38,9 +38,7 @@
             <th scope="row" th:text="${rowStat.first} ? #{ai.spend.mine} : #{ai.spend.all}">You</th>
             <td th:each="figure : ${ {row.today(), row.month()} }">
                 <span class="ai-spend-tokens" th:text="#{ai.spend.tokens(${figure.tokens()})}">43,210</span>
-                <span class="ai-spend-cost"
-                      th:text="${figure.underADollar()} ? #{ai.spend.cents(${figure.cents()})}
-                                                   : #{ai.spend.dollars(${figure.dollars()})}">1.4 cents</span>
+                <span class="ai-spend-cost" th:text="#{ai.spend.dollars(${figure.dollars()})}">$0.02</span>
             </td>
         </tr>
         </tbody>

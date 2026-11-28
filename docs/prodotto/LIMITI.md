@@ -112,7 +112,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   (`advice:`: i riquadri della Home con il bottone del cibo, l'efficacia di un allenamento, il perché del controllo del
   mattino), i messaggi della giornata in chat (`service:day-`) e la domanda su una nota (`service:note-follow-up`) si
   fermano anche al 25% della quota della settimana, con la regola del giorno i della spesa e un giorno di vantaggio (il
-  giorno i di una settimana di L giorni a 25% × parte × (i + 1) / L, mai oltre la settimana). Oltre, la Home è quella del limite della spesa - le frasi di Java, «Il coach torna …» - e i
+  giorno i di una settimana di L giorni a 25% × parte × (i + 1) / L, mai oltre la settimana). Oltre, ogni riquadro della Home tiene l'ultimo commento e dice «I commenti della Home tornano …: in chat il coach risponde», con il giorno vero e il collegamento alla chat (dal 28/11; «Il coach torna …» e il riquadro vuoto restano per la chat ferma), e i
   messaggi della giornata non si scrivono (al mattino parlano quelli di Java); le domande in chat e le foto dell'atleta
   restano, con la spesa intera. Nel registro il rifiuto è `unprompted_spend_day_reached` o `unprompted_spend_week_reached`.
   I secondi controlli di quelle risposte (`check:`) non contano nella parte. Il resto del
@@ -131,7 +131,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   `/abbonamento` (non al Pro, che dal 24/11 non ha un piano sopra); il bottone delle foto spento quando le foto del piano sono
   finite (le 15 del giorno, le 3 della settimana) o l'AI è ferma (la spesa, i token del giorno), con la stessa frase sotto sulle pagine fuori dalla chat; sulla
   Home i riquadri sono il testo di base del Gratuito (sulla carta Oggi la nota di Java, senza «Myono dice») e dicono in grigio
-  quando il coach torna, senza «Riprova» e senza il consiglio di prima. Le letture di foto e di
+  quando il coach torna, senza «Riprova» e senza il consiglio di prima (dal 28/11 solo con la chat ferma: finiti i soli commenti il consiglio di prima resta, con la riga dei commenti della Home). Le letture di foto e di
   testo fuori dalla chat, se arrivano al server lo stesso, dicono il motivo senza il giorno (`ai.plan.dayReached` e
   sorelle). **Prima del limite**: all'80% della spesa della settimana una riga nella casella della chat, «Quasi finita l'AI
   della settimana: si rinnova lunedì 24.», fino al 28/11 mai una barra o una percentuale; dal 28/11 c'è la barra sopra.

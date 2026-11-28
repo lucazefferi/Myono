@@ -1146,6 +1146,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
 - 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
 - 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
+- 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54797,3 +54798,50 @@ di testo per una riga.
 **Prove**: `TheLimitIsSeenTest.onlyTheHomeCommentsStop` e `CoachOperationsTest` (il riepilogo nuovo), viste rosse prima della
 correzione; `PlanLimitWordingTest` per le frasi nuove nelle due lingue.
 
+## 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
+
+**Cosa non andava.** Il giorno dopo il rilascio del limite in dollari, sulla Home di Davide i riquadri erano vuoti con la riga
+«Il coach torna domani». Luca: *«Comunque il msg il coach torna domani è sbagliato»*, *«E brutto»*. Sbagliato perché a fermarsi
+era solo la parte che l'app scrive da sola (il 25% della settimana, consumato il 26 e il 27 dai commenti riscritti a ogni fascia
+del giorno, prima della correzione): la chat, le foto e le domande rispondevano, e la frase diceva che il coach non c'era. E il
+giorno era «domani» per regola, non per conto: la parte automatica ha la sua scala (25% × quota × (i + 1) / L), e chi l'ha passata
+di molto non torna il giorno dopo. Brutto perché il riquadro perdeva il commento che aveva.
+
+Nelle stesse catture, altre due cose. Nel menu degli admin «Consumo AI» diceva «1,8 cent», «42,2 cent»: *«Ma non avevi detto che
+era passato in dollari? vedo ancora cent»* - erano centesimi di dollaro dal 27/11, ma la parola si leggeva come gli euro di prima.
+E nella pagina «Utenti», su un Pro riassegnato alle 13, «oggi» diceva 0,02 $ e la settimana 0,01 $: *«come fa la settimana ad
+avere un valore più basso di oggi?»* - «oggi» contava da mezzanotte, la settimana e il mese dalla partenza del piano.
+
+**Cosa si è deciso.**
+
+- **Finita la sola parte automatica, il riquadro tiene l'ultimo commento**, e la riga sotto ha il collegamento «Apri la
+  chat ›». Scelta di Luca fra tre: *«2 spiegando che ha finito i commenti automatici fino al e di scrivere in chat al bot»*.
+  **La frase è quella della 2026-11-28 (3)**, arrivata su `main` da un'altra sessione mentre questa era in corso: «I commenti
+  della Home tornano domani: in chat il coach risponde.» (`ai.plan.homeBack.*`). Le due modifiche toccavano la stessa riga; si
+  sono unite così: la frase della (3), e da questa il commento che resta, il collegamento e il giorno vero. La frase scritta
+  qui («I commenti automatici sono finiti fino a …») non è andata in produzione.
+- **Il giorno è quello vero**: il primo in cui la parte automatica ha di nuovo posto (`MonthlySpend.firstDayWithUnpromptedRoom`,
+  `Standing.unpromptedBackOn`), o quello della spesa se è più tardi.
+- **Con la chat ferma resta com'era**: riquadro senza commento e «Il coach torna …», con il giorno della chat (2026-11-28 (3);
+  regola 8 della 2026-11-21 (8)).
+- **Il menu dice sempre dollari**, due decimali, anche sotto il dollaro («0,02 $»), come la pagina «Utenti»: la regola del 04/10
+  «sotto il dollaro in centesimi» se ne va (`ai.spend.cents`, `AiSpend.Figure.underADollar`).
+- **«Oggi» nella pagina «Utenti» non parte prima del piano** (`AdminUsersRepository.spendFrom`: dal più tardi fra mezzanotte e
+  l'inizio del mese del piano), che è l'«oggi» che conta il tetto (`MonthlySpend`).
+- **«Utenti» ha venti righe per pagina** (Luca: *«Massimo 10 per pagina»*, e subito dopo *«Pagina da 20 non da 10»*): dal 22/11 erano cinquanta,
+  quando una riga era una riga sola; con le tre barre per atleta la pagina era lunga decine di schermi. Chi non è in pagina si
+  cerca.
+- **Il cambio euro/dollaro**: Luca ha chiesto se la costante c'è ancora (*«Va tolta»*). Nel codice non c'è dal 27/11: i tetti
+  sono numeri in dollari scritti in `application.properties` (2,81 e 0,34), e il cambio resta solo nei commenti che dicono da
+  dove vengono.
+
+**Far ripartire la settimana di un atleta.** Non c'è un comando apposta, e non serve: riassegnargli lo stesso piano da «Utenti»
+scrive `plan_since` adesso, e mese e settimana ripartono da lì, a zero (il rinnovo si sposta a quel giorno del mese). Scritto in
+`OPERAZIONI.md`.
+
+**Cosa non si fa, di proposito.** Il 25% resta com'è (Luca, 28/11: *«Lasciamo così per ora»*): si riguarda con la query dei
+costi dalla settimana del 3 dicembre, la prima intera dopo la correzione delle fasce.
+
+**Prove**: `MonthlySpendTest` (il giorno vero della parte automatica), `ThePausedCommentsSayUntilWhenTest` (il riquadro reso dal
+controller vero, nei due casi), `PlanLimitWordingTest` (le frasi nelle due lingue), `TheSpendIsInTheMenuTest` (mai «cent»),
+`TheAdminPagesQueriesIT` (oggi dalla partenza del piano). Catture del riquadro a 360 e 402, Bento e Galassia.

@@ -2445,8 +2445,13 @@ were half of the AI bill. **A week after the release, run the cost-per-feature q
 2026-11-27 (9): `feature`, calls per athlete per day, average output, dollars, over `advice:%` and `service:%` for 7 days):
 the Last session and Plans boxes should be near one write a day per athlete, not three, the Load near two (the day, and once
 after the good morning), and the comments well under 0.77 $ a week. If the 25% refuses often (the log line `AI request
-refused: unprompted_spend_day_reached`, with Home boxes in grey «Il coach torna …» on ordinary days), the share is too tight
+refused: unprompted_spend_day_reached`, with Home boxes keeping their last comment over the grey line «I commenti della Home tornano …» on ordinary days), the share is too tight
 for how often athletes open the app. The whole `advice:` lane counts, the eating card's own button included.
+
+**To restart one athlete's week from now** (28/11, Davide's Home stopped by the comments of the two days before the fix):
+on «Utenti», open the athlete's row and choose the plan they already have. `plan_since` is written as now, so their month
+and week start again from zero; the renewal day moves to today's day of the month, and the change is in the plan log
+(«PRO → PRO»). No SQL and no deploy.
 
 | Property | Gratuito | Pro (and the trial) |
 |---|---|---|

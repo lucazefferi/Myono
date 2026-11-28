@@ -34,14 +34,5 @@ public record AiSpend(String model, Spent mine, Spent all, LocalDate pricesOf,
      * @param dollars la stima in dollari
      */
     public record Figure(long tokens, BigDecimal dollars) {
-
-        /** Sotto il dollaro la cifra si dice in centesimi: «0,014 $» non si legge. */
-        public boolean underADollar() {
-            return dollars.compareTo(BigDecimal.ONE) < 0;
-        }
-
-        public BigDecimal cents() {
-            return dollars.movePointRight(2);
-        }
     }
 }

@@ -914,7 +914,11 @@ public class AiBudgetGuard {
          * da sola ({@link #UNPROMPTED_SHARE_PERCENT}), quella che torna più tardi, con il giorno; null se non c'è (lotto 5).
          */
         public app.myono.dto.PlanLimit adviceLimit() {
-            return plan == null ? null : limitOf(plan.forUnprompted());
+            if (plan == null) {
+                return null;
+            }
+            MonthlySpend.Stop stop = plan.forUnprompted();
+            return stop == null ? null : limitOf(stop, plan.unpromptedBackOn());
         }
 
         /**
@@ -937,7 +941,11 @@ public class AiBudgetGuard {
             if (stop == null) {
                 return null;
             }
-            java.time.LocalDate back = plan.backOn(stop);
+            return limitOf(stop, plan.backOn(stop));
+        }
+
+        /** Il limite con il giorno in cui torna già deciso: quello della parte automatica non è sempre {@code backOn}. */
+        private app.myono.dto.PlanLimit limitOf(MonthlySpend.Stop stop, java.time.LocalDate back) {
             if (stop == MonthlySpend.Stop.SPEND_DAY_REACHED && back.isAfter(plan.today().plusDays(1))) {
                 // La spesa di più giorni fatta in uno (28/11): non torna domani, e la frase dice il giorno.
                 return new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.SPEND_DAYS_REACHED,

@@ -146,7 +146,6 @@ class AiSpendMeterTest {
         assertThat(spend.mine().today().tokens()).isEqualTo(1_100_000);
         // In dollari, come la fattura (27/11): 0,41 $
         assertThat(spend.mine().today().dollars()).isEqualByComparingTo("0.41");
-        assertThat(spend.mine().today().underADollar()).isTrue();
         // Il mese: 0,82 $ del modello nominato e 0,40 $ della riga senza nome = 1,22 $
         assertThat(spend.mine().month().tokens()).isEqualTo(3_200_000);
         assertThat(spend.mine().month().dollars()).isEqualByComparingTo("1.22");

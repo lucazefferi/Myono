@@ -147,16 +147,34 @@ public final class MonthlySpend {
      * @param spendBackDay   con la spesa del giorno finita, il primo giorno della settimana in cui c'è di nuovo posto: di
      *                       solito domani, ma più in là per chi in un giorno ha speso la parte di più giorni (28/11); null
      *                       altrimenti
+     * @param unpromptedBackDay con la parte automatica del giorno finita, il primo giorno in cui ha di nuovo posto
+     *                       ({@link #firstDayWithUnpromptedRoom}); null altrimenti
      */
     public record Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
             boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek, Stop unprompted,
-            BigDecimal weekSpent, BigDecimal weekShare, LocalDate spendBackDay) {
+            BigDecimal weekSpent, BigDecimal weekShare, LocalDate spendBackDay, LocalDate unpromptedBackDay) {
 
         /** Senza la parte automatica e la settimana in dollari: per le prove che costruiscono una posizione a mano. */
         public Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
                 boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek) {
             this(month, today, spend, questions, photos, weekNearlySpent, questionsThisWeek, photosToday, photosThisWeek,
-                    null, null, null, null);
+                    null, null, null, null, null);
+        }
+
+        /**
+         * Il giorno in cui torna quello che l'app fa da sola (28/11, Luca sul «Il coach torna domani» di Davide: *«è
+         * sbagliato»*): per la parte automatica del giorno il primo giorno con posto ({@code unpromptedBackDay}), non domani
+         * per forza; e se anche la spesa è ferma, il più tardi dei due.
+         */
+        public LocalDate unpromptedBackOn() {
+            LocalDate own = unprompted == null ? null
+                    : unprompted == Stop.SPEND_DAY_REACHED && unpromptedBackDay != null ? unpromptedBackDay
+                    : backOn(unprompted);
+            LocalDate total = spend == null ? null : backOn(spend);
+            if (own == null || total == null) {
+                return own == null ? total : own;
+            }
+            return total.isAfter(own) ? total : own;
         }
 
         /**
@@ -247,6 +265,7 @@ public final class MonthlySpend {
         Stop spend = null;
         Stop unprompted = null;
         LocalDate spendBackDay = null;
+        LocalDate unpromptedBackDay = null;
         boolean nearly = false;
         BigDecimal weekSpent = null;
         BigDecimal weekShare = null;
@@ -270,7 +289,11 @@ public final class MonthlySpend {
             // passava in un giorno qualunque.
             BigDecimal aheadShare = weekShare.multiply(BigDecimal.valueOf(Math.min(week.days(), week.dayNumber(today) + 1)))
                     .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
-            unprompted = unpromptedStop(earlier.weekUnpromptedDollars().add(todayUnprompted), weekShare, aheadShare);
+            BigDecimal unpromptedSpent = earlier.weekUnpromptedDollars().add(todayUnprompted);
+            unprompted = unpromptedStop(unpromptedSpent, weekShare, aheadShare);
+            if (unprompted == Stop.SPEND_DAY_REACHED) {
+                unpromptedBackDay = firstDayWithUnpromptedRoom(week, today, unpromptedSpent, weekShare);
+            }
             nearly = weekSpent.multiply(BigDecimal.valueOf(100))
                     .compareTo(weekShare.multiply(BigDecimal.valueOf(WARN_PERCENT))) >= 0;
         }
@@ -279,7 +302,28 @@ public final class MonthlySpend {
         Stop photosStop = caps.photosPerWeek() > 0 && weekPhotos >= caps.photosPerWeek() ? Stop.PHOTOS_WEEK_REACHED
                 : caps.photosPerDay() > 0 && todayPhotos >= caps.photosPerDay() ? Stop.PHOTOS_DAY_REACHED : null;
         return new Standing(month, today, spend, questionsStop, photosStop, nearly, questions, todayPhotos, weekPhotos,
-                unprompted, weekSpent, weekShare, spendBackDay);
+                unprompted, weekSpent, weekShare, spendBackDay, unpromptedBackDay);
+    }
+
+    /**
+     * Il primo giorno dopo oggi in cui la parte automatica ha di nuovo posto: quello in cui il suo
+     * {@link AiBudgetGuard#UNPROMPTED_SHARE_PERCENT}% della quota, con il giorno di vantaggio di {@link #unpromptedStop}
+     * (il giorno k vale k + 1 giorni, mai più della settimana), supera la spesa automatica. Chi l'ha finita per oggi è
+     * sotto la parte della settimana, e con il giorno di vantaggio il penultimo giorno vale già la settimana intera: al più
+     * tardi è quello.
+     */
+    static LocalDate firstDayWithUnpromptedRoom(RenewalMonth.Week week, LocalDate today, BigDecimal spent,
+            BigDecimal weekShare) {
+        int days = week.days();
+        BigDecimal percent = BigDecimal.valueOf(AiBudgetGuard.UNPROMPTED_SHARE_PERCENT);
+        for (int day = week.dayNumber(today) + 1; day <= days; day++) {
+            BigDecimal share = weekShare.multiply(BigDecimal.valueOf(Math.min(days, day + 1))).multiply(percent)
+                    .divide(BigDecimal.valueOf(days * 100L), 10, RoundingMode.HALF_UP);
+            if (spent.compareTo(share) < 0) {
+                return week.start().plusDays(day - 1L);
+            }
+        }
+        return today.plusDays(1);
     }
 
     /**

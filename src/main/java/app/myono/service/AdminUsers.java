@@ -65,11 +65,12 @@ public class AdminUsers {
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
 
     /**
-     * Cinquanta righe sono una pagina, e non le dieci degli altri elenchi (src/main/resources/CLAUDE.md): Luca, 22/11,
-     * <i>«Utenti 50 righe per pagina»</i>, perché con dieci l'atleta cercato era a pagina 2 e non si vedeva. Il pager è lo
-     * stesso; la pagina è solo più lunga, ed è di due admin, non degli atleti.
+     * Venti righe sono una pagina, e non le dieci degli altri elenchi (src/main/resources/CLAUDE.md): Luca, 28/11,
+     * <i>«Pagina da 20»</i>, con le tre barre di ogni riga che fanno la riga alta mezzo schermo. Dal 22/11 al 28/11 erano
+     * cinquanta (<i>«Utenti 50 righe per pagina»</i>, quando la riga era una riga sola); chi non è in pagina si trova con
+     * la ricerca.
      */
-    public static final int A_PAGE = 50;
+    public static final int A_PAGE = 20;
 
     /** Quante parole della ricerca contano: nome, cognome e qualcosa; le altre si lasciano, come i caratteri oltre il tetto. */
     static final int SEARCH_WORDS = 5;

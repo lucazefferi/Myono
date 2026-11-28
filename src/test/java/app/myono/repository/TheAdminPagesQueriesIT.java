@@ -162,14 +162,15 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(byAthlete.get(one).getMonthOutput()).isEqualTo(300);
 
         // Il mese di ognuno parte dal suo rinnovo: per il primo da tre giorni fa, e la chiamata di cinque giorni fa non è
-        // del suo mese; un mese partito oggi dopo le chiamate di oggi ha zero, e oggi resta oggi.
+        // del suo mese; un mese partito oggi dopo le chiamate di oggi ha zero, e anche oggi: quello che si
+        // è speso prima della partenza del piano il tetto non lo conta, e «oggi» più alto della settimana non si legge (28/11).
         byAthlete.clear();
         users.spendFrom(List.of(one, two), List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)),
                         List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)), day)
                 .forEach(spend -> byAthlete.put(spend.getUserId(), spend));
         assertThat(byAthlete.get(one).getMonthInput()).isEqualTo(1000);
         assertThat(byAthlete.get(two).getMonthInput()).isZero();
-        assertThat(byAthlete.get(two).getTodayInput()).isEqualTo(10);
+        assertThat(byAthlete.get(two).getTodayInput()).isZero();
     }
 
     private void call(UUID athlete, Instant at, int in, int out) {

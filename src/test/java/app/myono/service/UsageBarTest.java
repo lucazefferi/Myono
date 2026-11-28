@@ -30,7 +30,7 @@ class UsageBarTest {
     private static AiBudgetGuard.Allowance allowance(PlanInForce plan, MonthlySpend.Stop spend, String spent,
             boolean tokensLeft, LocalDate backDay) {
         MonthlySpend.Standing standing = new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, spend,
-                null, null, false, 0, 0, 0, null, new BigDecimal(spent), new BigDecimal("0.70"), backDay);
+                null, null, false, 0, 0, 0, null, new BigDecimal(spent), new BigDecimal("0.70"), backDay, null);
         return new AiBudgetGuard.Allowance(3, 15, 10, 16, plan == PlanInForce.UNLIMITED, standing, plan, tokensLeft);
     }
 

@@ -270,7 +270,7 @@ class TheLimitIsSeenTest {
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO, new MonthlySpend.Standing(
                 RenewalMonth.containing(ORIGIN, TODAY), TODAY, null, null, null, false, 0, 0, 0,
-                MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, null)));
+                MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, null, null)));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
@@ -297,7 +297,7 @@ class TheLimitIsSeenTest {
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO, new MonthlySpend.Standing(
                 RenewalMonth.containing(ORIGIN, TODAY), TODAY, MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, false, 0, 0,
-                0, MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, null)));
+                0, MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, null, null)));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
@@ -388,6 +388,6 @@ class TheLimitIsSeenTest {
     /** Una settimana del Pro di prova, 0,70 $, con {@code dollars} spesi. */
     private static MonthlySpend.Standing week(String dollars) {
         return new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, null, null, null, false, 0, 0, 0,
-                null, new java.math.BigDecimal(dollars), new java.math.BigDecimal("0.70"), null);
+                null, new java.math.BigDecimal(dollars), new java.math.BigDecimal("0.70"), null, null);
     }
 }
