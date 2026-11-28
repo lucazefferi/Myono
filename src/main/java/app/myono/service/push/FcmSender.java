@@ -128,7 +128,8 @@ public final class FcmSender {
             if (status == 200) {
                 return PushOutcome.SENT;
             }
-            if (status == 404 || "UNREGISTERED".equals(code)) {
+            // Solo UNREGISTERED: un 404 senza codice è anche un project_id sbagliato, e cancellava i telefoni di tutti.
+            if ("UNREGISTERED".equals(code)) {
                 return PushOutcome.GONE;
             }
             if (status == 401 && !renewed) {
@@ -183,7 +184,14 @@ public final class FcmSender {
         if (response.statusCode() != 200) {
             throw new IllegalStateException("Google token " + response.statusCode());
         }
-        JsonNode answer = JSON.readTree(response.body());
+        JsonNode answer;
+        try {
+            answer = JSON.readTree(response.body());
+        } catch (tools.jackson.core.JacksonException unreadable) {
+            // Un 200 con un corpo che non è JSON (un proxy, una pagina): un rifiuto di questo telefono, non un errore che
+            // ferma il giro degli altri telefoni dell'atleta.
+            throw new IllegalStateException("Google token unreadable", unreadable);
+        }
         String token = answer.path("access_token").asString("");
         long seconds = answer.path("expires_in").asLong(0);
         if (token.isEmpty() || seconds <= 0) {

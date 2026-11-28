@@ -85,6 +85,11 @@ public class PushDeviceRepository {
                 .isEmpty();
     }
 
+    /** Toglie tutti i telefoni dell'atleta, con l'interruttore com'è: chi ha cambiato la password li richiede aprendo l'app. */
+    public void forgetAll(UUID userId) {
+        jdbc.update("DELETE FROM push_devices WHERE user_id = ?", userId);
+    }
+
     /** Accende o spegne l'interruttore; spento, i telefoni dell'atleta se ne vanno tutti. */
     @Transactional
     public void switchTo(UUID userId, boolean on) {

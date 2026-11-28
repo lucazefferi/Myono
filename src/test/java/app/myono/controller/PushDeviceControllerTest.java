@@ -77,6 +77,9 @@ class PushDeviceControllerTest {
                 .getStatusCode().value()).as("un codice che non è esadecimale").isEqualTo(400);
         assertThat(controller.register(sent(IPHONE, "{\"platform\":\"APNS\",\"token\":\"" + APNS + "\",\"userId\":\"x\"}"))
                 .getStatusCode().value()).as("un atleta scritto nel corpo").isEqualTo(400);
+        assertThat(controller.register(sent(ANDROID, "{\"platform\":\"FCM\",\"token\":\""
+                + "a".repeat(PushPlatform.TOKEN_MOST + 1) + "\"}")).getStatusCode().value())
+                .as("un codice oltre il tetto, che l'indice unico rifiuterebbe con un 500").isEqualTo(400);
         verify(devices, never()).register(any(), any(), anyString());
     }
 

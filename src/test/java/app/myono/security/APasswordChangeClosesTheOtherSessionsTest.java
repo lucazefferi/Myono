@@ -65,4 +65,25 @@ class APasswordChangeClosesTheOtherSessionsTest {
         assertThat(registry.getSessionInformation("intruso").isExpired()).isTrue();
         assertThat(registry.getSessionInformation("mia").isExpired()).isFalse();
     }
+
+    @Test
+    @DisplayName("e i telefoni delle notifiche se ne vanno: chi è stato chiuso fuori non legge più i messaggi del coach")
+    void thePhonesGoToo() {
+        SessionRegistryImpl registry = new SessionRegistryImpl();
+        MockHttpSession mine = new MockHttpSession(null, "mia");
+        registry.registerNewSession(mine.getId(), aSignIn());
+        CurrentUserPrincipal me = aSignIn();
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(me, null, me.getAuthorities()));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(mine);
+        app.myono.service.push.PushDevices phones = org.mockito.Mockito.mock(app.myono.service.push.PushDevices.class);
+        SessionTerminator terminator = new SessionTerminator(registry,
+                org.mockito.Mockito.mock(app.myono.repository.UserAccountRepository.class));
+        terminator.setPushDevices(phones);
+
+        terminator.endOtherSessions(request);
+
+        org.mockito.Mockito.verify(phones).forgetAll(athlete);
+    }
 }

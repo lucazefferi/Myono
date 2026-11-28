@@ -44,7 +44,7 @@ public class PushDeviceController {
 
     /** Il codice di Apple è esadecimale; quello di Google lettere, cifre e pochi segni. */
     static final Pattern APNS_TOKEN = Pattern.compile("[0-9a-f]{64,200}");
-    static final Pattern FCM_TOKEN = Pattern.compile("[A-Za-z0-9_:\\-]{100,4096}");
+    static final Pattern FCM_TOKEN = Pattern.compile("[A-Za-z0-9_:\\-]{100," + PushPlatform.TOKEN_MOST + "}");
 
     /** Quello che manda la pagina: la piattaforma e il codice; nient'altro passa. */
     record Registration(PushPlatform platform, String token) {
@@ -111,7 +111,7 @@ public class PushDeviceController {
     @ResponseBody
     public ResponseEntity<Map<String, String>> forget(HttpServletRequest request) throws IOException {
         Leaving sent = read(request, LEAVING, Leaving.class);
-        if (sent == null || sent.token() == null || sent.token().length() > 4096) {
+        if (sent == null || sent.token() == null || sent.token().length() > PushPlatform.TOKEN_MOST) {
             return ResponseEntity.badRequest().body(Map.of("code", "INVALID"));
         }
         devices.forget(currentUser.get().id(), sent.token());

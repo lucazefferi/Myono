@@ -101,6 +101,28 @@ class FcmSenderTest {
     }
 
     @Test
+    @DisplayName("un 404 senza UNREGISTERED (un progetto sbagliato) non cancella; un gettone illeggibile è un rifiuto, non un errore")
+    @SuppressWarnings("unchecked")
+    void aWrongSetUpDoesNotForgetThePhones() throws Exception {
+        HttpClient http = mock(HttpClient.class);
+        boolean[] brokenToken = {false};
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenAnswer(call -> {
+            HttpRequest request = call.getArgument(0);
+            if (request.uri().getHost().equals("oauth2.googleapis.com")) {
+                return brokenToken[0] ? answer(200, "<html>proxy</html>")
+                        : answer(200, "{\"access_token\":\"ya29.test\",\"expires_in\":3600}");
+            }
+            return answer(404, "{\"error\":{\"code\":404,\"status\":\"NOT_FOUND\"}}");
+        });
+        assertThat(new FcmSender(account(keys()), http, Clock.fixed(NOW, ZoneOffset.UTC))
+                .send(FCM_TOKEN, "Myono", "Ciao", "id-1")).isEqualTo(PushOutcome.FAILED);
+
+        brokenToken[0] = true;
+        assertThat(new FcmSender(account(keys()), http, Clock.fixed(NOW, ZoneOffset.UTC))
+                .send(FCM_TOKEN, "Myono", "Ciao", "id-1")).isEqualTo(PushOutcome.FAILED);
+    }
+
+    @Test
     @DisplayName("senza il service account, o con un JSON illeggibile, è spento")
     void withoutTheAccountItIsOff() {
         assertThat(new FcmSender("", mock(HttpClient.class), Clock.systemUTC()).enabled()).isFalse();

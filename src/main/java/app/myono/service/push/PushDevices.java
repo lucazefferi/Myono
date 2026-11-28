@@ -34,6 +34,14 @@ public class PushDevices {
         devices.forget(userId, token);
     }
 
+    /**
+     * Toglie tutti i telefoni dell'atleta (revisione del 28/11): quando si chiudono le sue altre sessioni, al cambio della
+     * password, chi veniva chiuso fuori non deve continuare a leggere i messaggi del coach sulla schermata di blocco.
+     */
+    public void forgetAll(UUID userId) {
+        devices.forgetAll(userId);
+    }
+
     /** Se l'interruttore dell'atleta è acceso. */
     public boolean switchedOn(UUID userId) {
         return devices.switchedOn(userId);

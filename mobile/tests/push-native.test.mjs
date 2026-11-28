@@ -86,3 +86,15 @@ test('the page asks the server first, registers with the session, and gives the 
   assert.match(page, /field\.name = 'pushToken'/);
   assert.match(page, /status\.state === 'denied'/);
 });
+
+test('page: the day is marked only after the phone is done, and the sign-in page clears it', () => {
+  // Revisione del 28/11: segnato prima della richiesta, la pagina d'accesso consumava il giorno e il telefono non si
+  // registrava fino a domani; e un altro atleta sullo stesso telefono non si prendeva la riga.
+  const register = body(page, 'function registerThePhone(force)', '\n  }\n');
+  const firstFetch = register.indexOf('fetch(');
+  assert.ok(firstFetch > 0);
+  assert.doesNotMatch(register.slice(0, firstFetch), /write\(DONE_KEY, today\(\)\);\s*fetch/, 'not marked before asking');
+  assert.match(register, /var done = function \(\) \{ write\(DONE_KEY, today\(\)\)/);
+  assert.match(register, /hasAttribute\('data-zone'\)\) \{\s*write\(DONE_KEY, null\);\s*return;/);
+  assert.match(register, /response\.ok \|\| response\.status === 409\) done\(\)/);
+});

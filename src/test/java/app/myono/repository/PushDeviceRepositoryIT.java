@@ -67,6 +67,20 @@ class PushDeviceRepositoryIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("il cambio della password toglie tutti i telefoni dell'atleta, con l'interruttore com'era, e non quelli di un altro")
+    void aPasswordChangeForgetsThePhones() {
+        devices.register(first, PushPlatform.APNS, apns(1), UUID.randomUUID());
+        devices.register(first, PushPlatform.APNS, apns(2), UUID.randomUUID());
+        devices.register(second, PushPlatform.APNS, apns(3), UUID.randomUUID());
+
+        devices.forgetAll(first);
+
+        assertThat(devices.devicesOf(first)).isEmpty();
+        assertThat(devices.switchedOn(first)).as("l'interruttore resta acceso").isTrue();
+        assertThat(devices.devicesOf(second)).hasSize(1);
+    }
+
+    @Test
     @DisplayName("al più cinque telefoni: il sesto toglie quello visto meno di recente")
     void atMostFive() {
         for (int n = 1; n <= 6; n++) {

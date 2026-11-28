@@ -65,8 +65,10 @@ class CoachMessagingService : FirebaseMessagingService() {
         }
     }
 
-    /** Un codice nuovo: lo si tiene qui, e la pagina lo registra alla prossima apertura (enableNotifications). */
-    override fun onNewToken(token: String) {
-        getSharedPreferences("myono-push", Context.MODE_PRIVATE).edit().putString("token", token).apply()
-    }
+    /**
+     * Un codice nuovo non si tiene qui: la pagina chiede il codice a Firebase (enableNotifications) e lo registra una volta
+     * al giorno, quindi il nuovo arriva al server alla prima apertura del giorno dopo. Fino al 28/11 si scriveva in una
+     * preferenza che nessuno leggeva.
+     */
+    override fun onNewToken(token: String) = Unit
 }

@@ -54535,22 +54535,31 @@ architetto (*«fagli fare un giro da un architetto [...] performance e sicurezza
   commit**, su un esecutore suo (`pushExecutor`, quattro, duemila in coda): l'atleta non aspetta Apple o Google, e un loro
   errore non diventa l'errore della richiesta che ha salvato il messaggio.
 - **Senza SDK nel server.** `ApnsSender`: HTTP/2 verso Apple con un JWT ES256 firmato con la .p8, tenuto cinquanta minuti.
-  `FcmSender`: l'API v1 di Firebase con un gettone OAuth2 chiesto firmando (RS256) con la chiave del service account. Un 410 o
-  un `UNREGISTERED` cancellano il telefono; un 429 o un 5xx si riprovano due volte; nel registro l'esito e l'impronta del
+  `FcmSender`: l'API v1 di Firebase con un gettone OAuth2 chiesto firmando (RS256) con la chiave del service account. Solo
+  quello che Apple o Google dicono morto cancella il telefono: un 410 o `Unregistered` di Apple, `UNREGISTERED` di Firebase.
+  `BadDeviceToken`, `DeviceTokenNotForTopic` e un 404 senza codice sono un rifiuto con la riga nel registro, perché arrivano
+  anche da un server configurato male (l'host sandbox, un topic o un progetto sbagliati), e presi per «via» cancellavano i
+  telefoni di tutti al primo messaggio (revisione del 28/11). Un 429 o un 5xx si riprovano due volte; nel registro l'esito e l'impronta del
   telefono, mai il codice né il testo. Spento finché mancano le chiavi (`MYONO_APNS_*`, `MYONO_FCM_SERVICE_ACCOUNT`).
 - **Nessun indirizzo pubblico** (la domanda di Luca): Apple e Google non chiamano Myono. La pagina dell'app, con la sessione e il
   CSRF, manda il codice del telefono a `POST /api/notifiche/dispositivo`, letto con un tetto e un lettore severo, della forma
   della sua piattaforma e della piattaforma del telefono che chiama (un iPhone registra solo Apple), al più dieci l'ora.
 - **Un codice, un telefono, un atleta** (V258 `push_devices`): il codice è unico, e se sullo stesso telefono entra un altro
-  atleta passa a lui; al più cinque telefoni per atleta. Se ne vanno con l'interruttore spento, con «Esci» (la pagina porta il
-  codice nel modulo, `PushLogout`), con un codice non più valido, dopo 60 giorni senza aperture (`NightlyJobs.purgeSilentPhones`)
-  e con l'account. «Ricomincia da capo» no: è un collegamento del telefono.
+  atleta passa a lui; al più cinque telefoni per atleta, al più `PushPlatform.TOKEN_MOST` caratteri. Se ne vanno con
+  l'interruttore spento, con «Esci» (la pagina porta il codice nel modulo, `PushLogout`), **tutti con il cambio della password**
+  (`SessionTerminator.endOtherSessions`: chi veniva chiuso fuori continuava a leggere i messaggi sulla schermata di blocco), con
+  un codice non più valido, dopo 60 giorni senza aperture (`NightlyJobs.purgeSilentPhones`) e con l'account. «Ricomincia da
+  capo» no: è un collegamento del telefono.
 - **Chi tace con la chat aperta è il telefono**, non il server: che l'atleta stia leggendo lo sa solo lui. Su iPhone il plugin
   guarda l'indirizzo della pagina; su Android la pagina glielo dice (`chatShown`), perché Home, Calendario e Chat cambiano senza
   ricaricare. Aperta la chat, le notifiche di Myono si tolgono dal centro notifiche. **Il tocco apre sempre la chat del sito
   fidato**, mai un indirizzo che arriva con la notifica.
 - **Il permesso** lo chiede il telefono alla prima apertura dell'app dopo l'accesso (iOS sempre, Android dal 13), solo con
   l'interruttore acceso, e una volta; poi la pagina registra il telefono una volta al giorno. Negato, non si chiede più.
+  **Il giorno si segna solo a cosa finita** (registrato, spento, negato) **e solo con un atleta entrato**; la pagina d'accesso
+  lo cancella. Segnato in partenza, la pagina d'accesso - che carica lo stesso script - lo consumava, e il primo accesso del
+  giorno non registrava il telefono fino a domani; e un secondo atleta sullo stesso telefono non si prendeva la riga
+  (revisione del 28/11).
 - **Nell'app**: solo il nostro plugin (S-035), con `notificationStatus`, `enableNotifications`, `clearNotifications` e, su
   Android, `chatShown`, tutti con il controllo della pagina fidata. Su iPhone l'AppDelegate passa il codice di Apple al plugin
   (`prepare.mjs`), e il permesso nella firma (`aps-environment`) c'è solo con `MYONO_IOS_PUSH=true`: senza il profilo nuovo la
@@ -54565,6 +54574,8 @@ architetto (*«fagli fare un giro da un architetto [...] performance e sicurezza
   riguardata con Luca prima dell'App Store.
 - **Un telefono senza Google Play Services** (i Huawei recenti) non riceve niente su Android.
 - **Il tetto delle notifiche e delle registrazioni è in memoria**, per un'istanza sola come oggi su Railway.
+- **Una sessione finita senza «Esci»** (il «ricordami» scaduto) lascia il telefono iscritto fino alla pulizia dei 60 giorni,
+  o finché un altro atleta entra da lì: è lo stesso telefono, e nessuno lo ha chiuso fuori. L'informativa lo dice.
 - **Non provato su un telefono vero**: le chiavi non ci sono ancora. Le prove guardano il server (gettoni firmati e verificati,
   risposte di Apple e Google con un client finto, la tabella sul PostgreSQL vero) e il sorgente nativo.
 

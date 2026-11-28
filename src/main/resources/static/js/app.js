@@ -12750,18 +12750,31 @@ document.addEventListener('toggle', function (event) {
     return new Date().toISOString().slice(0, 10);
   }
 
-  /** Il permesso, il codice, la registrazione: al più una volta al giorno, o subito con force (l'interruttore acceso). */
+  /**
+   * Il permesso, il codice, la registrazione: al più una volta al giorno, o subito con force (l'interruttore acceso).
+   *
+   * Il giorno si segna solo quando la cosa è finita davvero - il telefono registrato, l'interruttore spento, il permesso
+   * negato - mai prima di chiedere: segnato in partenza, la pagina d'accesso (che carica questo script, senza sessione) lo
+   * consumava, e il telefono non si registrava fino al giorno dopo (revisione del 28/11). E solo con un atleta entrato: la
+   * pagina d'accesso invece lo cancella, così chi entra dopo, anche un altro atleta sullo stesso telefono, registra subito
+   * il telefono a sé (la riga passa a lui) e i messaggi di prima non arrivano più sulla sua schermata di blocco.
+   */
   function registerThePhone(force) {
     var native = plugin();
     if (!native || !document.querySelector('meta[name="_csrf"]')) return;
+    if (!document.body || !document.body.hasAttribute('data-zone')) {
+      write(DONE_KEY, null);
+      return;
+    }
     if (!force && read(DONE_KEY) === today()) return;
-    write(DONE_KEY, today());
+    var done = function () { write(DONE_KEY, today()); return null; };
     fetch('/api/notifiche', { headers: { Accept: 'application/json' }, credentials: 'same-origin', redirect: 'manual' })
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (state) {
-        if (!state || state.on !== true) return null;
+        if (!state) return null;
+        if (state.on !== true) return done();
         return native.notificationStatus().then(function (status) {
-          if (!status || status.state === 'denied') return null;
+          if (!status || status.state === 'denied') return done();
           return native.enableNotifications();
         });
       })
@@ -12771,9 +12784,11 @@ document.addEventListener('toggle', function (event) {
         return fetch('/api/notifiche/dispositivo', {
           method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', redirect: 'manual',
           body: JSON.stringify({ platform: device.platform, token: device.token })
-        });
+        }).then(function (response) { if (response.ok || response.status === 409) done(); });
       })
-      .catch(function () { /* negato, o non configurato: nessuna frase, l'app funziona come prima */ });
+      // Un rifiuto del telefono (negato, Firebase non configurato) ha un codice e si riprova domani; la rete caduta no, si
+      // riprova alla pagina dopo. Nessuna frase: l'app funziona come prima.
+      .catch(function (refused) { if (refused && refused.code) done(); });
   }
 
   /** La chat sullo schermo: via le notifiche di Myono, e Android tace finché resta lì. */

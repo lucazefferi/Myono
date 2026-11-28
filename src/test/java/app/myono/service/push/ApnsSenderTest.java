@@ -105,6 +105,20 @@ class ApnsSenderTest {
     }
 
     @Test
+    @DisplayName("BadDeviceToken e DeviceTokenNotForTopic, che Apple dà anche a un server configurato male, non cancellano il telefono")
+    @SuppressWarnings("unchecked")
+    void aWrongSetUpDoesNotForgetThePhones() throws Exception {
+        HttpClient http = mock(HttpClient.class);
+        ApnsSender sender = new ApnsSender(keys().getPrivate(), "KEY1234567", "TEAM123456", "app.myono.mobile",
+                "api.sandbox.push.apple.com", http, Clock.fixed(NOW, ZoneOffset.UTC));
+        for (String reason : new String[] {"BadDeviceToken", "DeviceTokenNotForTopic"}) {
+            HttpResponse<String> refused = answer(400, "{\"reason\":\"" + reason + "\"}");
+            when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(refused);
+            assertThat(sender.send("ab".repeat(32), "Myono", "Ciao", "id-1")).as(reason).isEqualTo(PushOutcome.FAILED);
+        }
+    }
+
+    @Test
     @DisplayName("la richiesta: l'indirizzo del telefono, il topic, alert, priorità 10, e il messaggio come collapse id")
     @SuppressWarnings("unchecked")
     void theRequestIsWhatAppleAsks() throws Exception {

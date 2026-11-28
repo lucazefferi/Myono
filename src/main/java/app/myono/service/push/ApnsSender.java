@@ -109,8 +109,10 @@ public final class ApnsSender {
         boolean renewed = false;
         for (int attempt = 0; attempt < 3; attempt++) {
             HttpResponse<String> response;
+            String signed = token();
             try {
-                response = http.send(request(deviceToken, title, body, collapse), HttpResponse.BodyHandlers.ofString());
+                response = http.send(request(deviceToken, title, body, collapse, signed),
+                        HttpResponse.BodyHandlers.ofString());
             } catch (IOException failed) {
                 if (!pause(attempt)) {
                     return PushOutcome.FAILED;
@@ -125,13 +127,15 @@ public final class ApnsSender {
             if (status == 200) {
                 return PushOutcome.SENT;
             }
-            if (status == 410 || "BadDeviceToken".equals(reason) || "Unregistered".equals(reason)
-                    || "DeviceTokenNotForTopic".equals(reason)) {
+            // Solo il codice che Apple dice morto se ne va. BadDeviceToken e DeviceTokenNotForTopic Apple li dà anche a un server
+            // configurato male (l'host sandbox con un'app di TestFlight, un topic sbagliato): presi per «via», al primo messaggio
+            // si cancellavano i telefoni di tutti (revisione del 28/11). Restano un rifiuto, con la riga nel registro.
+            if (status == 410 || "Unregistered".equals(reason)) {
                 return PushOutcome.GONE;
             }
             if (status == 403 && "ExpiredProviderToken".equals(reason) && !renewed) {
                 renewed = true;
-                forgetToken();
+                forgetToken(signed);
                 continue;
             }
             if ((status == 429 || status >= 500) && pause(attempt)) {
@@ -143,14 +147,14 @@ public final class ApnsSender {
         return PushOutcome.FAILED;
     }
 
-    private HttpRequest request(String deviceToken, String title, String body, String collapse) {
+    private HttpRequest request(String deviceToken, String title, String body, String collapse, String signed) {
         Map<String, Object> payload = Map.of("aps", Map.of(
                 "alert", Map.of("title", title, "body", body),
                 "sound", "default",
                 "thread-id", "Myono"));
         return HttpRequest.newBuilder(URI.create("https://" + host + "/3/device/" + deviceToken))
                 .timeout(Duration.ofSeconds(10))
-                .header("authorization", "bearer " + token())
+                .header("authorization", "bearer " + signed)
                 .header("apns-topic", topic)
                 .header("apns-push-type", "alert")
                 .header("apns-priority", "10")
@@ -175,10 +179,16 @@ public final class ApnsSender {
         }
     }
 
-    private void forgetToken() {
+    /**
+     * Dimentica il gettone che Apple ha detto scaduto, e solo quello: con quattro invii insieme, ognuno che lo annullasse
+     * annullerebbe anche quello appena rifirmato da un altro, e Apple risponde TooManyProviderTokenUpdates.
+     */
+    private void forgetToken(String used) {
         lock.lock();
         try {
-            jwt = null;
+            if (used.equals(jwt)) {
+                jwt = null;
+            }
         } finally {
             lock.unlock();
         }

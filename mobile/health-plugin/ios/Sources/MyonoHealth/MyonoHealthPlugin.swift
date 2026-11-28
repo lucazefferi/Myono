@@ -139,10 +139,12 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
             guard self.pushCall == nil else { call.reject("Already asking", "BUSY"); return }
+            // Preso subito, prima della domanda del permesso: preso dopo, due chiamate ravvicinate passavano tutte e due, e la
+            // prima promessa restava appesa (revisione del 28/11).
+            self.pushCall = call
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
                 DispatchQueue.main.async {
-                    guard granted else { call.reject("Notifications not allowed", "DENIED"); return }
-                    self.pushCall = call
+                    guard granted else { self.finishPush(nil, "DENIED"); return }
                     let center = NotificationCenter.default
                     self.pushObservers = [
                         center.addObserver(forName: .capacitorDidRegisterForRemoteNotifications, object: nil, queue: .main) {

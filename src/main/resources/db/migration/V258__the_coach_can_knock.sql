@@ -8,10 +8,13 @@ SET LOCAL lock_timeout = '5s';
 -- telefono entra un altro atleta, la riga passa a lui (PushDeviceRepository.register, ON CONFLICT): un atleta non riceve
 -- mai i messaggi di un altro. Al piu' cinque telefoni per atleta.
 --
--- CHI CANCELLA, E QUANDO: lo spegnimento dell'interruttore (tutte le righe dell'atleta), l'uscita (la riga di quel telefono),
+-- CHI CANCELLA, E QUANDO: lo spegnimento dell'interruttore e il cambio della password (tutte le righe dell'atleta), l'uscita
+-- (la riga di quel telefono),
 -- una risposta di Apple o Google che dice il codice non piu' valido, il lavoro notturno dopo sessanta giorni senza
 -- un'apertura dell'app (NightlyJobs, a fette), e l'account (CASCADE). «Ricomincia da capo» no: e' un collegamento del
 -- telefono, non un dato dell'allenamento, come la sessione.
+--
+-- IL CODICE AL PIU' 1024 CARATTERI (PushPlatform.TOKEN_MOST): sotto ai circa 2700 byte di una voce dell'indice unico.
 --
 -- NIENTE DATI PERSONALI IN QUESTA MIGRAZIONE: una tabella vuota e una colonna uguale per tutti.
 
@@ -19,14 +22,14 @@ CREATE TABLE push_devices (
     id           UUID PRIMARY KEY,
     user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     platform     VARCHAR(8) NOT NULL,
-    token        VARCHAR(4096) NOT NULL,
+    token        VARCHAR(1024) NOT NULL,
     last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
 
     CONSTRAINT push_devices_token_unique UNIQUE (token),
     CONSTRAINT chk_push_devices_platform CHECK (platform IN ('APNS', 'FCM')),
-    CONSTRAINT chk_push_devices_token CHECK (length(token) BETWEEN 32 AND 4096)
+    CONSTRAINT chk_push_devices_token CHECK (length(token) BETWEEN 32 AND 1024)
 );
 
 -- I telefoni di un atleta, a ogni messaggio del coach.
