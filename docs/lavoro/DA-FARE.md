@@ -4765,7 +4765,7 @@ passare. Luca, 23/11: *«Sì, in lista»*.
 **Si sblocca** quando GitHub mette Xcode 27 sulle sue macchine macOS. *Se non si fa:* da aprile 2027 nessuna build iPhone
 nuova arriva su TestFlight o sull'App Store; quelle già pubblicate restano.
 
-## 106. Value proposition e retention: il coach che si ricorda, quello che hai costruito, la richiesta dopo lo sforzo — *in lista (25/11)*
+## 106. Value proposition e retention: il coach che si ricorda, quello che hai costruito, la richiesta dopo lo sforzo, gli amici — *in lista (25/11; gli amici il 28/11)*
 
 **Da dove viene.** Luca, 25/11, su un carosello di @buildercult (*«le app che guadagnano girano tutte su un trucco
 psicologico solo»*): fra i sei trucchi, quelli adatti a Myono sono tre. Il quarto, l'**attaccamento** (*«un coach che
@@ -4826,12 +4826,41 @@ fine della prova oggi non dice niente.
 - **Limite.** Mai la richiesta subito dopo le domande personali: è quello che dà a Stella, l'esempio del carosello, le
   recensioni da una stella.
 
-**L'ordine proposto.** 4.1, poi 5.3 (chiude un buco della §97), poi 5.1, poi 6.1. Ogni interfaccia nuova si mostra prima in
+### 7. Gli amici: allenarsi insieme, aiutarsi, passarsi le schede
+
+Luca, 28/11: *«rendere Myono più social [...] collegarsi tra loro [...] un carosello laterale che ti fa vedere gli ultimi
+allenamenti registrati [...] e io posso metterci like»*; e poi l'amico più esperto *«se lo porta con sé le prime volte, gli
+dà delle dritte [...] tante volte magari gli fanno anche le schede»*. Riusa il collegamento del personal trainer (invito con
+codice e consensi scelti dall'atleta), con meno permessi.
+- **7.1 L'amicizia è reciproca, non follower**: un invito o un codice, accettato da tutti e due. Niente profili pubblici e
+  niente conteggi: su un'app con dati di allenamento e di salute, uno sconosciuto che segue chiunque è il rischio più grosso.
+- **7.2 Il carosello degli amici in Home**, piccolo, solo con almeno un amico; senza, al suo posto *«Invita un amico che si
+  allena»*. Ogni card dice sport, data, durata e il numero principale (km, tonnellaggio, tempo), o un traguardo del 5.1
+  (*«7 settimane di fila»*). **Mai** dolori, peso, check-up, battito, note o memoria del coach; ogni allenamento si può
+  nascondere, e alla prima amicizia si sceglie se condividere (la proposta: di partenza niente).
+- **7.3 Solo like, niente commenti**: i commenti vogliono moderazione e segnalazioni (il regolamento europeo sui servizi
+  digitali). Il like arriva in chat, scritto dal codice, e poi come notifica (§101).
+- **7.4 Passarsi le schede**: «Manda a un amico» da una scheda; arriva come copia, con *«da Marco»*, e si cambia senza
+  toccare l'originale. Il coach la adatta come le altre ai dolori aperti: *«la scheda del tuo amico, adattata a come stai
+  oggi»*.
+- **7.5 «Aiutami»: l'amico come mentore.** L'atleta dà all'amico un permesso più stretto di quello del personal trainer:
+  vedere le sedute fatte e quanto segue la scheda, proporgli schede nuove. Lo dà l'atleta e lo toglie quando vuole; non
+  comprende mai dolori, peso o note.
+- **7.6 Fino a pochi amici gratis, oltre il piano «coach» leggero.** Si aiutano gratis fino a un tetto (3 o 5, da
+  decidere); oltre, la versione più piccola del B2B a prezzo basso. Myono non incassa e non media pagamenti fra utenti, e non
+  si progetta né si racconta niente per vendite non dichiarate: lascerebbe a Myono il rischio legale e fiscale, e quello di
+  chi si fa male con una scheda venduta, e svuoterebbe il piano dei personal trainer.
+- **Limite.** Con una trentina di beta tester il carosello resterebbe vuoto per quasi tutti: si fa con più utenti, o
+  partendo dagli inviti. Myono resta il coach, non un altro Strava.
+
+**L'ordine proposto.** 4.1, poi 5.3 (chiude un buco della §97), poi 5.1, poi 6.1; il 7 dopo il collegamento dei personal
+trainer, di cui riusa il meccanismo. Ogni interfaccia nuova si mostra prima in
 mockup (`CLAUDE.md`, 30/09).
 **Si sblocca** con l'ok di Luca sui mockup; per 5.1 le regole di Davide su quando una settimana vale; per 5.3 il testo
-definitivo dipende dai pagamenti veri (§97). *Se non si fa:* il coach che si ricorda resta una promessa dei contenuti che
+definitivo dipende dai pagamenti veri (§97); per il 7 il collegamento dei personal trainer, l'informativa aggiornata, il
+tetto di amici e il prezzo del piano «coach» (Luca e Davide). *Se non si fa:* il coach che si ricorda resta una promessa dei contenuti che
 l'app non mostra, e chi finisce la prova torna al Gratuito senza sapere cosa ha costruito né cosa perde: è il momento in cui
-si decide se resta.
+si decide se resta. Senza il 7, l'amico che oggi porta un altro in palestra e gli scrive la scheda lo fa fuori da Myono.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
@@ -4897,7 +4926,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§101** | Le notifiche push su iPhone e Android | il pezzo nativo del permesso e del gettone, la tabella dei telefoni, l'invio APNs e FCM, il giro dei messaggi del coach nel fuso di ognuno, una build nuova | Luca: chiave APNs, progetto Firebase, informativa, quali motivi e le ore di silenzio; i minuti di Actions | in lista (23/11) |
 | **§102** | Gli allenamenti sugli orologi | Garmin (Training API) e Apple Watch (WorkoutKit) prima, senza app per l'orologio; poi Suunto; per ultima un'app Apple Watch nostra per palestra e misti | il §101; Luca: i programmi Garmin e Suunto, l'informativa, i minuti di Actions | in lista (23/11) |
 | **§103** | La build iPhone con Xcode 27 | il passo «Use Xcode 26» del workflow `mobile` e la sua prova a Xcode 27, poi una build su TestFlight, entro aprile 2027 (avviso ITMS-90725 del 23/11) | GitHub con Xcode 27 sulle macchine macOS | in lista (23/11) |
-| **§106** | Value proposition e retention | il coach che dice da quale ricordo viene una modifica, «Te lo ricordavi?», il seguito di gare e obiettivi, una faccia per il coach (4); la serie di settimane, il riepilogo di quello che hai costruito, la schermata della fine della prova (5); la prova dal primo allenamento, la richiesta solo dopo una seduta fatta, l'ingresso prima dell'attivazione (6) | l'ok ai mockup; Davide per la serie di settimane; i pagamenti veri per 5.3 | in lista (25/11) |
+| **§106** | Value proposition e retention | il coach che dice da quale ricordo viene una modifica, «Te lo ricordavi?», il seguito di gare e obiettivi, una faccia per il coach (4); la serie di settimane, il riepilogo di quello che hai costruito, la schermata della fine della prova (5); la prova dal primo allenamento, la richiesta solo dopo una seduta fatta, l'ingresso prima dell'attivazione (6); l'amicizia reciproca, il carosello con i like, le schede passate, «Aiutami», il piano «coach» leggero oltre pochi amici (7) | l'ok ai mockup; Davide per la serie di settimane; i pagamenti veri per 5.3; il collegamento dei personal trainer per il 7 | in lista (25/11, il 7 il 28/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
