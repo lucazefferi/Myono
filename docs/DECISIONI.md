@@ -55017,9 +55017,13 @@ massa, forza, dimagrire, corsa, bici e Hyrox, un dolore alla spalla, un infortun
 scheda sola, le schede dentro un piano, una persona di 63 anni. Ogni risposta è passata dallo stesso controllo degli id
 (nessun esercizio fuori catalogo in nessun giro) ed è stata letta da un personal trainer severo, sulla letteratura. Il primo
 giro, su sei atleti, ha preso 5,9 su 10 (lo stesso stampo da massa per tutti, priorità senza volume, minuti non riempiti);
-con le regole riscritte, su quattordici, 7,25 e poi 7,2, «quasi»: giorni, recuperi, dolori e verità dei perché a livello
-professionale, scelta degli esercizi e distribuzione del volume ancora no. Le regole sono state affinate a ogni giro, fino
-all'elenco di controllo in fondo al testo (L). **Le schede di produzione possono uscire diverse**: un campione vero va
+con le regole riscritte, su quattordici, 7,25, poi 7,2, 7,4 e ancora 7,4: sempre «quasi», mai «professionali». Giorni
+attorno alle sedute dure, richieste e dolori rispettati, durata e verità dei perché sono a livello di un collega competente,
+e nessuna scheda è pericolosa; la scelta degli esercizi e dove vanno le serie no, soprattutto per gli atleti avanzati e per
+chi fa un altro sport (serie spese in accessori e addome, i fondamentali dei record lasciati fuori). Le regole sono state
+affinate a ogni giro, fino all'elenco di controllo in fondo al testo (L), e l'ultimo ritocco non è stato rigiudicato. A ogni
+giro i difetti cambiavano: un modello piccolo non tiene insieme tutte le regole, e il testo da solo non basta a salire.
+**La decisione se rilasciare così è di Luca**; le strade per salire sono in DA-FARE §112. **Le schede di produzione possono uscire diverse**: un campione vero va
 riletto dopo il deploy (DA-FARE §112).
 
 **Prove**: `TheCoachDesignsTheGymCardsTest` (il coach riceve regole, catalogo e parole; la sostituzione, l'uscita in
