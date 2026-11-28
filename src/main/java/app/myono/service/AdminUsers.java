@@ -115,6 +115,14 @@ public class AdminUsers {
     private long perMinute = 10;
     /** I giorni della prova, per il riquadro dei limiti. */
     private int trialDays = 14;
+    /** Le foto caricate all'ora di un atleta, per il riquadro dei limiti. */
+    private long photosPerHour = 20;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setPhotosPerHour(
+            @org.springframework.beans.factory.annotation.Value("${app.ratelimit.photos-per-hour:20}") long photosPerHour) {
+        this.photosPerHour = photosPerHour;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired
     void setPerMinute(@org.springframework.beans.factory.annotation.Value("${app.ratelimit.ai-per-minute:10}") long perMinute) {
@@ -131,11 +139,9 @@ public class AdminUsers {
      * scritti nel template.
      */
     public app.myono.dto.LimitsSummary limits() {
-        PlanCaps.Caps pro = caps.of(PlanInForce.PRO);
-        PlanCaps.Caps free = caps.of(PlanInForce.FREE);
-        return new app.myono.dto.LimitsSummary(pro.monthDollars(), free.monthDollars(),
-                caps.of(PlanInForce.TRIAL).monthDollars(), trialDays, AiBudgetGuard.UNPROMPTED_SHARE_PERCENT,
-                pro.questionsPerDay(), pro.photosPerDay(), free.questionsPerWeek(), free.photosPerWeek(), perMinute,
+        return new app.myono.dto.LimitsSummary(caps.of(PlanInForce.PRO).monthDollars(),
+                caps.of(PlanInForce.FREE).monthDollars(), caps.of(PlanInForce.TRIAL).monthDollars(), trialDays,
+                AiBudgetGuard.UNPROMPTED_SHARE_PERCENT, perMinute, photosPerHour,
                 caps.of(PlanInForce.UNLIMITED).tokensPerDay(), AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION);
     }
 
