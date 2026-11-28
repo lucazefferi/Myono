@@ -129,7 +129,7 @@ class PlanFromMyonoTest {
     /**
      * <b>I carichi restano vuoti anche quando il modello ne manda uno.</b> Nessuno — allenatore in
      * carne e ossa compreso — può dire quanto deve spingere uno sconosciuto, e un numero scritto
-     * sulla scheda è un numero che l'atleta proverà. {@code GymPlanWriter} li toglie a monte; qui si
+     * sulla scheda è un numero che l'atleta proverà. {@code GymCardCheck} non li scrive a monte; qui si
      * verifica che il modulo non li rimetta comunque per conto suo.
      */
     @Test

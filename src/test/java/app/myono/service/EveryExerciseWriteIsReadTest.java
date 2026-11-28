@@ -141,8 +141,7 @@ class EveryExerciseWriteIsReadTest {
                 }
             }
         }
-        // E pubblica chi chiama exercisesWritten, o un privato che lo chiama: createCoachPlans e
-        // createBuilderPlans lo lasciano a createDrafted, che scrive per tutti e due.
+        // E pubblica chi chiama exercisesWritten, o un privato che lo chiama.
         Set<String> publishers = new HashSet<>();
         grew = true;
         while (grew) {
@@ -166,9 +165,9 @@ class EveryExerciseWriteIsReadTest {
             assertThat(publishers).as(writer).contains(writer);
         }
         assertThat(publicWriters)
-                .as("createStarted, createCoachPlans, createBuilderPlans, saveAll, appendScanned (la foto di una scheda nuova "
-                        + "passa da createStarted dal 19/10)")
-                .isGreaterThanOrEqualTo(5);
+                .as("createStarted, createBuilderPlans, saveAll, appendScanned (la foto di una scheda nuova passa da "
+                        + "createStarted dal 19/10; la chat da createBuilderPlans dal 28/11)")
+                .isGreaterThanOrEqualTo(4);
 
         String session = Files.readString(Path.of(
                 "src/main/java/app/myono/service/WorkoutSessionService.java"), StandardCharsets.UTF_8);

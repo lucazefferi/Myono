@@ -161,8 +161,8 @@ public record SetFields(String reps, BigDecimal weightKg, Short restSeconds) {
     /**
      * I recuperi di una scheda, sulla griglia di Luca (02/11: <i>«I rest nelle schede devono sempre andare a intervalli di
      * 30 secondi, da un minimo di 60 a un massimo di</i> [300] <i>secondi»</i>): da {@value #LEAST_GRID_REST} a
-     * {@value #MOST_GRID_REST}, ogni {@value #GRID_REST_STEP}. Li scrivono così le schede di Myono ({@code GymSkeleton},
-     * {@code GymPlanWriter}) e li propone il campo del recupero della scheda; il server ne legge comunque uno qualunque
+     * {@value #MOST_GRID_REST}, ogni {@value #GRID_REST_STEP}. Li scrivono così le schede di Myono ({@code GymCardCheck}, che
+     * porta sulla griglia il recupero scritto dal coach) e li propone il campo del recupero della scheda; il server ne legge comunque uno qualunque
      * ({@link #planRest}), perché una scheda fotografata o di prima ne può avere un altro.
      */
     public static final int LEAST_GRID_REST = 60;

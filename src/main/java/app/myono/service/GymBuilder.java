@@ -6,93 +6,61 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
 import app.myono.dto.AthleteDiscipline;
-import app.myono.dto.AthleteEventView;
 import app.myono.dto.AthleteProfile;
 import app.myono.dto.GymBrief;
-import app.myono.model.GymPlace;
-import app.myono.model.GymExperience;
-import app.myono.model.GymFocus;
-import app.myono.model.GymSplit;
 import app.myono.dto.GymBuilderPage;
-import app.myono.dto.GymNeeds;
+import app.myono.dto.GymCard;
+import app.myono.dto.GymDraft;
 import app.myono.dto.PlannedSessionView;
-import app.myono.model.AthleteGoal;
-import app.myono.model.EventKind;
 import app.myono.model.PlannedStatus;
 import app.myono.model.SessionKind;
 import app.myono.model.SportType;
 
 /**
- * Il builder delle schede: quello che la pagina mostra prima della proposta, e il brief trasformato in
- * schede (in calendario le porta il piano dell'atleta, dal 03/11: {@code PlanBookService.takeTheGymDays}).
+ * Le schede di palestra chieste a Myono: quello che la pagina mostra prima della proposta, la proposta, e la creazione.
  *
- * <p><b>Perché esiste.</b> Luca, 04/10: <i>«Myono prima di creare la scheda deve raccogliere più dati, che
- * saranno utili per creare la/le schede; il builder deve permettere di creare o una singola scheda o più
- * schede in base ai giorni selezionati; il builder deve tener conto di stile di vita e orari e ovviamente
- * del profilo dello user»</i>, e sul mock: <i>«calendario sì, regole come oggi»</i>. Fino ad allora «Me la
- * scrive Myono» faceva le tre domande e proponeva una scheda sola, mentre {@link GymPlanWriter} sapeva già
- * scriverne fino a sei con la loro divisione e il loro scopo.
+ * <p><b>Perché esiste.</b> Luca, 04/10: <i>«Myono prima di creare la scheda deve raccogliere più dati, che saranno utili
+ * per creare la/le schede; [...] deve tener conto di stile di vita e orari e ovviamente del profilo dello user»</i>.
  *
- * <p><b>Raccoglie e passa dati</b> - i giorni per nome, la durata, l'esperienza, il luogo, le parole dell'atleta, le
- * sedute attorno - e dal 05/10 anche il bisogno da personal trainer ({@link #needs}, il passo A del catalogo). Le regole
- * stanno altrove: le schede le scrive {@link GymPlanFromCatalog}, con le regole in Java ({@link GymSkeleton},
- * {@link GymCandidates}). La strada di prima, il prompt di {@link GymPlanWriter} dietro un interruttore, è stata
- * tolta il 05/10 (Luca: «toglila subito»).
+ * <p><b>Raccoglie e passa.</b> Dal 28/11 le schede le progetta il coach ({@link GymDesigner}), da ogni ingresso - la
+ * creazione guidata, la chat, le palestre di un piano, la configurazione iniziale - e passano tutte di qui: questa classe
+ * legge la settimana in cui cadono (le altre sedute e i riposi, {@link #week}) e la forma delle schede che l'atleta ha
+ * già, e le scrive quando lui conferma. Fino ad allora sceglieva anche i giorni e raccoglieva i «bisogni» per le tabelle
+ * di Java ({@code GymSkeleton}), che non ci sono più: i giorni li sceglie il coach guardando la settimana.
  */
 @Service
 public class GymBuilder {
 
-    /** Quanto vicina è una gara perché la palestra vada in mantenimento (Rønnestad e Mujika, §5.9). */
-    static final int RACE_SOON_DAYS = 14;
-
-    /**
-     * I chilometri di una seduta tipo, per contare le sedute di chi ha scritto solo i chilometri a settimana: il peso di
-     * ogni disciplina nella scelta degli esercizi (§5.9). Proposta, da rivedere con Davide; una disciplina che non è
-     * qui, con i soli chilometri, conta una seduta.
-     */
-    static final Map<SportType, Integer> KM_PER_SESSION = Map.of(SportType.RUNNING, 8, SportType.TRAIL, 10,
-            SportType.CYCLING, 40, SportType.SWIMMING, 2, SportType.WALKING, 6, SportType.HIKING, 12);
-
-    /** Le abitudini dei check-up che dicono un recupero basso: una serie in meno sui principali (§5.7). */
-    static final Set<String> LOW_RECOVERY = Set.of("checkin.sleep.poor", "checkin.stress.high", "checkin.fatigue.high");
-
-    private final GymPlanFromCatalog fromCatalog;
+    private final GymDesigner designer;
     private final TrainingPlanService plans;
     private final PlannedSessionService planned;
     private final DaysOff daysOff;
     private final UserService users;
     private final HistoryAndRecordsService history;
-    private final AthleteEventService events;
-    private final MemoryService memory;
     private final AthleteClock clock;
     /** Che forma hanno le schede dell'atleta accanto a quelle da scrivere per un piano (03/11). */
     private final SessionLoads loads;
 
-    public GymBuilder(GymPlanFromCatalog fromCatalog, TrainingPlanService plans, PlannedSessionService planned,
-            DaysOff daysOff, UserService users, HistoryAndRecordsService history, AthleteEventService events,
-            MemoryService memory, AthleteClock clock, SessionLoads loads) {
+    public GymBuilder(GymDesigner designer, TrainingPlanService plans, PlannedSessionService planned,
+            DaysOff daysOff, UserService users, HistoryAndRecordsService history, AthleteClock clock,
+            SessionLoads loads) {
         this.loads = loads;
         this.clock = clock;
-        this.fromCatalog = fromCatalog;
+        this.designer = designer;
         this.plans = plans;
         this.planned = planned;
         this.daysOff = daysOff;
         this.users = users;
         this.history = history;
-        this.events = events;
-        this.memory = memory;
     }
 
     /**
@@ -134,95 +102,26 @@ public class GymBuilder {
         long gymDays = openBetween(userId, next.monday(), next.sunday()).stream()
                 .filter(session -> session.sport() == SportType.STRENGTH)
                 .map(PlannedSessionView::plannedOn).distinct().count();
-        int times = gymDays > 0 ? (int) Math.min(GymBrief.MOST_DAYS, gymDays) : DEFAULT_TIMES;
+        int times = gymDays > 0 ? (int) Math.min(GymBrief.MOST_DAYS, gymDays) : suggestedTimes(userId);
         return new GymBuilderPage(times, facts(userId, today));
     }
 
-    /** Le volte a settimana proposte a chi non ha palestre in calendario: tre, la frequenza più comune. */
-    static final int DEFAULT_TIMES = 3;
-
-    // ---------- i giorni, scelti da Myono ----------
-
-    /*
-     * Quanto costa un giorno di palestra, e una settimana di giorni (14/10, Luca: «togli selezione dei giorni e lascia solo
-     * quante volte a settimana»). I giorni li sceglie Myono come li sceglieva l'atleta guardando le caselle: liberi dalle
-     * altre sedute, mai il giorno prima delle ripetute o del lungo (la regola dell'avviso che c'era sotto i giorni,
-     * WeekRearranger.GYM_BEFORE_HARD), non in un suo giorno di riposo (i «no» dei piani e i tocchi di «Riorganizza»: fino al
-     * 13/11 i giorni senza ore di «Stile di vita e orari»), uno dei giorni con una palestra già in
-     * calendario, e distanziati: due giorni di fila costano. Proposte da confermare con Davide, come le altre.
-     */
-    static final int COST_OTHER_SESSION = 3;
-    static final int COST_BEFORE_HARD = 4;
-    static final int COST_REST_DAY = 2;
-    static final int COST_BACK_TO_BACK = 2;
-    static final int GAIN_GYM_ALREADY = 1;
-
-    /**
-     * I giorni della settimana dopo per {@code count} palestre, in ordine: la combinazione che costa meno, e fra due che
-     * costano uguale quella che comincia prima. Tutti e sette per sette volte.
-     */
-    public List<DayOfWeek> chooseDays(UUID userId, int count) {
-        LocalDate today = clock.today(userId);
-        TrainingWeek next = TrainingWeek.containing(today).next();
-        List<PlannedSessionView> week = openBetween(userId, next.monday().minusDays(1), next.sunday().plusDays(1));
-        return chooseDays(count, week, next.monday(), daysOff.restDays(userId, next.monday()));
+    /** Se c'è un coach a cui chiedere le schede: senza un modello il comando non si disegna. */
+    public boolean isAvailable() {
+        return designer.isAvailable();
     }
 
-    static List<DayOfWeek> chooseDays(int count, List<PlannedSessionView> week, LocalDate monday, Set<DayOfWeek> rest) {
-        int wanted = Math.max(1, Math.min(GymBrief.MOST_DAYS, count));
-        int[] cost = new int[7];
-        for (int index = 0; index < 7; index++) {
-            LocalDate date = monday.plusDays(index);
-            boolean other = week.stream().anyMatch(session -> session.plannedOn().equals(date)
-                    && session.sport() != SportType.STRENGTH);
-            boolean gym = week.stream().anyMatch(session -> session.plannedOn().equals(date)
-                    && session.sport() == SportType.STRENGTH);
-            cost[index] = (other ? COST_OTHER_SESSION : 0) + (hardOn(week, date.plusDays(1)) != null ? COST_BEFORE_HARD : 0)
-                    + (rest.contains(date.getDayOfWeek()) ? COST_REST_DAY : 0) - (gym ? GAIN_GYM_ALREADY : 0);
-        }
-        // Le combinazioni in ordine (lun-mar-mer, lun-mar-gio, ...): vince la prima che costa meno, cioè fra due che
-        // costano uguale quella che comincia prima.
-        int[] best = null;
-        int bestCost = Integer.MAX_VALUE;
-        int[] chosen = new int[wanted];
-        for (int i = 0; i < wanted; i++) {
-            chosen[i] = i;
-        }
-        while (true) {
-            int total = 0;
-            for (int i = 0; i < wanted; i++) {
-                total += cost[chosen[i]];
-            }
-            for (int i = 0; i < wanted; i++) {
-                // Il giorno dopo, anche la domenica col lunedì della settimana seguente: la stessa palestra torna.
-                int after = (chosen[i] + 1) % 7;
-                for (int j = 0; j < wanted; j++) {
-                    if (chosen[j] == after && wanted < 7) {
-                        total += COST_BACK_TO_BACK;
-                    }
-                }
-            }
-            if (total < bestCost) {
-                bestCost = total;
-                best = chosen.clone();
-            }
-            int i = wanted - 1;
-            while (i >= 0 && chosen[i] == 7 - wanted + i) {
-                i--;
-            }
-            if (i < 0) {
-                break;
-            }
-            chosen[i]++;
-            for (int j = i + 1; j < wanted; j++) {
-                chosen[j] = chosen[j - 1] + 1;
+    /**
+     * Quante volte a settimana proporre a chi non ha palestre in calendario: le sedute di forza che ha dichiarato, la
+     * stessa cifra da cui si scrivono i piani, o {@link GymBrief#DEFAULT_TIMES}.
+     */
+    public int suggestedTimes(UUID userId) {
+        for (AthleteDiscipline discipline : users.getDisciplines(userId)) {
+            if (discipline.sport() == SportType.STRENGTH && discipline.weeklySessions() != null) {
+                return Math.max(1, Math.min(GymBrief.MOST_DAYS, discipline.weeklySessions()));
             }
         }
-        List<DayOfWeek> days = new ArrayList<>();
-        for (int index : best) {
-            days.add(DayOfWeek.of(index + 1));
-        }
-        return List.copyOf(days);
+        return GymBrief.DEFAULT_TIMES;
     }
 
     /** La seduta dura di quel giorno - ripetute, lungo, gara, corsa compromessa -, o null. */
@@ -231,8 +130,7 @@ public class GymBuilder {
             if (!session.plannedOn().equals(date)) {
                 continue;
             }
-            SessionKind kind = WeekRearranger.kindOf(session.kind(), session.sport(), session.note(),
-                    session.distanceKm(), longestOtherRun(week, session));
+            SessionKind kind = kindOf(week, session);
             WeekRearranger.Weight weight = WeekRearranger.weightOf(kind, session.sport());
             if (weight == WeekRearranger.Weight.HARD || weight == WeekRearranger.Weight.RACE) {
                 return kind;
@@ -241,10 +139,15 @@ public class GymBuilder {
         return null;
     }
 
+    private static SessionKind kindOf(List<PlannedSessionView> week, PlannedSessionView session) {
+        return WeekRearranger.kindOf(session.kind(), session.sport(), session.note(), session.distanceKm(),
+                longestOtherRun(week, session));
+    }
+
     /**
      * La corsa più lunga fra le altre della settimana della seduta, che è quello che {@link WeekRearranger#kindOf}
-     * chiede: le gambe leggere leggono due giorni di più della pagina, e con le corse della settimana prima il lungo
-     * della domenica diventava una corsa facile - la pagina avvisava, la scheda no (scan del ramo, 05/10).
+     * chiede: con le corse della settimana prima il lungo della domenica diventava una corsa facile (scan del ramo,
+     * 05/10).
      */
     private static BigDecimal longestOtherRun(List<PlannedSessionView> week, PlannedSessionView session) {
         TrainingWeek itsWeek = TrainingWeek.containing(session.plannedOn());
@@ -270,176 +173,89 @@ public class GymBuilder {
 
     // ---------- la proposta ----------
 
-    /** Chiede le schede del brief al catalogo ({@link GymPlanFromCatalog}), senza scriverle. */
-    public GymPlanWriter.Draft propose(UUID userId, GymBrief brief) {
+    /** Chiede al coach le schede del brief ({@link GymDesigner}), senza scriverle. */
+    public GymDraft propose(UUID userId, GymBrief brief) {
         return propose(userId, brief, List.of());
     }
 
-    /** Le stesse, accanto alle schede dell'atleta di queste forme: le completano ({@link GymSkeleton#complementing}). */
-    private GymPlanWriter.Draft propose(UUID userId, GymBrief brief, List<SessionLoads.Shape> alongside) {
-        LocalDate today = clock.today(userId);
-        return fromCatalog.draft(userId, brief, needs(userId, today, brief).alongside(alongside),
-                around(userId, today, brief));
+    /** Le stesse, accanto alle schede dell'atleta di queste forme: il coach le completa. */
+    private GymDraft propose(UUID userId, GymBrief brief, List<SessionLoads.Shape> alongside) {
+        List<String> shapes = alongside.stream().map(shape -> shape.name().toLowerCase(Locale.ROOT)).toList();
+        return designer.design(userId, brief, week(userId, clock.today(userId)), shapes);
     }
 
     /**
-     * Quello che un personal trainer chiederebbe prima di scrivere la scheda, dai dati che Myono ha già: il passo A
-     * del catalogo (§5.1). Le parole libere - preferenze, limitazioni, infortuni - no: le legge
-     * {@link GymWordsReader}, perché Java non le legge in modo sicuro.
-     *
-     * <p>Una lettura per fonte: le discipline, gli obiettivi, le gare della settimana dopo e quella dopo ancora, le
-     * sedute in calendario attorno ai giorni scelti, le abitudini, gli esercizi con un carico.
+     * La settimana dopo, una riga per giorno, per il coach che sceglie i giorni delle schede: le altre sedute in
+     * calendario, quale è dura, e i giorni di riposo dell'atleta - «Friday: running, quality, 8 km (HARD)», «Sunday: REST
+     * DAY», «Tuesday: free». Le palestre già in calendario non contano: sono quelle che le schede riempiono.
      */
-    GymNeeds needs(UUID userId, LocalDate today, GymBrief brief) {
-        Map<SportType, Integer> disciplines = new EnumMap<>(SportType.class);
-        for (AthleteDiscipline discipline : users.getDisciplines(userId)) {
-            int sessions = sessionsOf(discipline);
-            if (discipline.sport() != SportType.STRENGTH && sessions > 0) {
-                disciplines.merge(discipline.sport(), sessions, Integer::sum);
-            }
-        }
-        SportType goalSport = users.getGoals(userId).stream()
-                .map(AthleteGoal::discipline)
-                .filter(sport -> sport != null && sport != SportType.STRENGTH)
-                .findFirst().orElse(null);
-        Set<String> habits = memory.habitKeys(userId);
-        boolean lowAdherence = habits.stream().anyMatch(key -> key.startsWith("adherence.") && key.endsWith(".missed"));
-        boolean lowRecovery = habits.stream().anyMatch(LOW_RECOVERY::contains);
-        boolean runsHurt = habits.stream().anyMatch(key -> key.startsWith(WeekHabits.RUNS_BACK_TO_BACK_HURT));
-
-        GymNeeds needs = new GymNeeds(brief.days(), brief.oneCard(), brief.split(), brief.minutes(), brief.focus(),
-                brief.experience(), brief.place(), disciplines, goalSport, false,
-                lightLegsDays(userId, today, brief, runsHurt), lowAdherence, lowRecovery, Set.of(), false,
-                plans.catalogIdsWithALoad(userId), Set.of());
-        SportType main = needs.mainDiscipline();
-        boolean raceSoon = main != null && events.between(userId, today, today.plusDays(RACE_SOON_DAYS)).stream()
-                .filter(event -> event.kind() == EventKind.RACE)
-                .map(AthleteEventView::sport)
-                // Una gara senza disciplina scritta conta: prudenza, il mantenimento costa poco.
-                .anyMatch(sport -> sport == null || sport == main);
-        return raceSoon ? new GymNeeds(needs.days(), needs.oneCard(), needs.split(), needs.minutes(), needs.focus(),
-                needs.experience(), needs.place(), needs.disciplines(), needs.goalSport(), true, needs.lightLegsDays(),
-                needs.lowAdherence(), needs.lowRecovery(), needs.excluded(), needs.avoidOverhead(), needs.withALoad(),
-                needs.preferred(), needs.wishes()) : needs;
-    }
-
-    /**
-     * Le sedute a settimana di una disciplina: quelle scritte, o i chilometri contati in sedute tipo, all'intero più
-     * vicino. La scala zero nella divisione: i km arrivano dal database con due decimali, e «20.00» diviso tenendo la
-     * scala era 2,50, cioè due sedute (scan del ramo, 05/10).
-     */
-    static int sessionsOf(AthleteDiscipline discipline) {
-        if (discipline.weeklySessions() != null) {
-            return Math.max(0, discipline.weeklySessions());
-        }
-        if (discipline.weeklyKm() == null || discipline.weeklyKm().signum() <= 0) {
-            return 0;
-        }
-        Integer perSession = KM_PER_SESSION.get(discipline.sport());
-        return perSession == null ? 1
-                : Math.max(1, discipline.weeklyKm()
-                        .divide(BigDecimal.valueOf(perSession), 0, java.math.RoundingMode.HALF_UP).intValue());
-    }
-
-    /**
-     * I giorni scelti in cui le gambe pesanti non vanno (§5.7): il giorno prima di una seduta dura - ripetute, lungo,
-     * gara -, la regola che l'avviso del builder già dice; e, per chi dopo due corse di fila sente dolore, il giorno
-     * accanto a due corse di fila.
-     */
-    private Set<DayOfWeek> lightLegsDays(UUID userId, LocalDate today, GymBrief brief, boolean runsHurt) {
+    List<String> week(UUID userId, LocalDate today) {
         TrainingWeek next = TrainingWeek.containing(today).next();
-        List<PlannedSessionView> week = openBetween(userId, next.monday().minusDays(2), next.sunday().plusDays(2));
-        Set<DayOfWeek> light = EnumSet.noneOf(DayOfWeek.class);
-        for (DayOfWeek day : brief.days()) {
-            LocalDate date = next.monday().plusDays(day.ordinal());
-            boolean hardTomorrow = hardOn(week, date.plusDays(1)) != null;
-            boolean besideTwoRuns = runsHurt && (runsOn(week, date.minusDays(1)) && runsOn(week, date.minusDays(2))
-                    || runsOn(week, date.plusDays(1)) && runsOn(week, date.plusDays(2)));
-            if (hardTomorrow || besideTwoRuns) {
-                light.add(day);
-            }
-        }
-        return light;
-    }
-
-    private static boolean runsOn(List<PlannedSessionView> week, LocalDate date) {
-        return week.stream().anyMatch(session -> session.plannedOn().equals(date)
-                && (session.sport() == SportType.RUNNING || session.sport() == SportType.TRAIL));
-    }
-
-    /**
-     * Le altre sedute della settimana dopo nei giorni scelti e in quelli accanto, una riga per seduta, per
-     * il modello: «Friday 2026-10-09: running, quality, 8 km». Il giorno dopo una palestra è quello che conta
-     * (le gambe), ma anche il giorno prima.
-     */
-    List<String> around(UUID userId, LocalDate today, GymBrief brief) {
-        TrainingWeek next = TrainingWeek.containing(today).next();
-        List<PlannedSessionView> week = openBetween(userId, next.monday().minusDays(1), next.sunday().plusDays(1));
+        List<PlannedSessionView> sessions = openBetween(userId, next.monday().minusDays(1), next.sunday().plusDays(1));
+        Set<DayOfWeek> rest = daysOff.restDays(userId, next.monday());
         List<String> lines = new ArrayList<>();
-        for (PlannedSessionView session : week) {
-            if (session.sport() == SportType.STRENGTH) {
-                continue;
+        for (int index = 0; index < 7; index++) {
+            LocalDate date = next.monday().plusDays(index);
+            List<String> said = new ArrayList<>();
+            for (PlannedSessionView session : sessions) {
+                if (session.plannedOn().equals(date) && session.sport() != SportType.STRENGTH) {
+                    said.add(describe(sessions, session));
+                }
             }
-            DayOfWeek day = session.plannedOn().getDayOfWeek();
-            boolean near = brief.days().stream().anyMatch(chosen -> chosen == day || chosen.plus(1) == day
-                    || chosen.minus(1) == day);
-            if (!near) {
-                continue;
+            if (rest.contains(date.getDayOfWeek())) {
+                said.add("REST DAY");
             }
-            SessionKind kind = WeekRearranger.kindOf(session.kind(), session.sport(), session.note(),
-                    session.distanceKm(), longestOtherRun(week, session));
-            StringBuilder line = new StringBuilder(day.getDisplayName(TextStyle.FULL, Locale.ENGLISH))
-                    .append(' ').append(session.plannedOn()).append(": ")
-                    .append(session.sport().name().toLowerCase(Locale.ROOT));
-            if (kind != null) {
-                line.append(", ").append(kind.name().toLowerCase(Locale.ROOT).replace('_', ' '));
-            }
-            if (session.distanceKm() != null) {
-                line.append(", ").append(session.distanceKm().stripTrailingZeros().toPlainString()).append(" km");
-            }
-            lines.add(line.toString());
+            lines.add(date.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + ": "
+                    + (said.isEmpty() ? "free" : String.join("; ", said)));
         }
         return lines;
+    }
+
+    /** Una seduta in una riga: la disciplina, il tipo, i chilometri, e se è dura. */
+    private static String describe(List<PlannedSessionView> week, PlannedSessionView session) {
+        StringBuilder line = new StringBuilder(session.sport().name().toLowerCase(Locale.ROOT));
+        SessionKind kind = kindOf(week, session);
+        if (kind != null) {
+            line.append(", ").append(kind.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+        }
+        if (session.distanceKm() != null) {
+            line.append(", ").append(session.distanceKm().stripTrailingZeros().toPlainString()).append(" km");
+        }
+        if (hardOn(week, session.plannedOn()) != null) {
+            line.append(" (HARD)");
+        }
+        return line.toString();
     }
 
     // ---------- le schede che mancano a un piano ----------
 
     /**
      * Le schede di palestra che mancano a un piano scritto da Myono (02/11, `docs/lavoro/DA-FARE.md` §65 passo 4: «Nuove,
-     * me le scrive Myono», o meno schede spuntate che palestre a settimana): una per palestra, dalla stessa strada del
-     * builder - lo scheletro e i candidati in Java ({@link GymSkeleton}, {@link GymCandidates}), il modello che sceglie fra
-     * loro nella corsia {@code gym-plan} sotto {@link AiBudgetGuard}, e il ripiego di Java senza modello o senza budget -
-     * con le scelte che il piano non chiede lasciate a Myono (la divisione, lo scopo, l'esperienza, un'ora, la palestra
-     * completa). Scritte nella libreria come schede vere, tutte o nessuna: diventano dell'atleta.
+     * me le scrive Myono», o meno schede spuntate che palestre a settimana): una per palestra, dalla stessa strada di
+     * ogni scheda ({@link GymDesigner}), con i giorni lasciati al piano. Scritte nella libreria come schede vere, tutte o
+     * nessuna: diventano dell'atleta.
      *
      * <p><b>Accanto alle schede dell'atleta le completano</b> (03/11, Luca: <i>«deve guardare che tipo di schede hai già
-     * (hai Gambe → scrive una parte alta)»</i>): la forma di quelle spuntate la dice {@link SessionLoads#ofCards}, con una
-     * query per tutte e l'atleta dentro, e le sedute che mancano le sceglie lo scheletro
-     * ({@link GymSkeleton#complementing}) - anche nel ripiego senza modello, che usa lo stesso scheletro.
+     * (hai Gambe → scrive una parte alta)»</i>): la forma di quelle spuntate la dice {@link SessionLoads#ofCards}, e il
+     * coach la riceve con la richiesta.
      *
      * <p>Fuori da ogni transazione: la chiamata al modello non tiene aperta una connessione al database.
      *
      * @param alongside le schede dell'atleta spuntate per il piano, nell'ordine; vuoto con «Nuove»
-     * @return gli id delle schede scritte, nell'ordine dei giorni; vuoto quando non si è potuto
+     * @return gli id delle schede scritte, nell'ordine; vuoto quando non si è potuto
      */
     public List<UUID> writeForAPlan(UUID userId, int count, List<UUID> alongside) {
         if (userId == null || count <= 0) {
             return List.of();
         }
-        GymBrief brief = new GymBrief(chooseDays(userId, Math.min(count, GymBrief.MOST_DAYS)), false,
-                GymSplit.COACH_DECIDES, GymBrief.DEFAULT_MINUTES, GymFocus.COACH_DECIDES, GymExperience.COACH_DECIDES,
-                GymPlace.FULL_GYM, null);
         List<SessionLoads.Shape> shapes = alongside == null || alongside.isEmpty() ? List.of()
                 : shapesOf(userId, alongside);
-        GymPlanWriter.Draft draft = propose(userId, brief, shapes);
-        if (draft.failed() || draft.days().isEmpty()) {
+        GymDraft draft = propose(userId, GymBrief.forAPlan(count), shapes);
+        if (draft.failed() || draft.cards().isEmpty()) {
             return List.of();
         }
-        List<TrainingPlanService.CoachPlanDraft> drafts = draft.days().stream()
-                .map(day -> new TrainingPlanService.CoachPlanDraft(day.name(), day.summary(), day.exercises()))
-                .toList();
-        return plans.createBuilderPlans(userId, drafts).map(TrainingPlanService.CoachPlansWritten::ids)
-                .orElse(List.of());
+        Created created = createAll(userId, draft.cards());
+        return created.failed() ? List.of() : created.ids();
     }
 
     /** La forma di ogni scheda dell'atleta, nell'ordine; una scheda che non c'è, o senza forma letta, resta fuori. */
@@ -459,7 +275,7 @@ public class GymBuilder {
      * qui (03/11): le schede vanno nel piano dell'atleta, una strada sola, e lo fa chi chiama
      * ({@code PlanBookService.takeTheGymDays}). Fino ad allora questa classe creava un piano di schede.
      */
-    public Created createAll(UUID userId, List<GymPlanWriter.Day> days) {
+    public Created createAll(UUID userId, List<GymCard> days) {
         if (days == null || days.isEmpty()) {
             return Created.problem("plan.write.error.notUsable");
         }

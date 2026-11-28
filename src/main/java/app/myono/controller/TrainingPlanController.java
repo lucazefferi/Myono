@@ -10,13 +10,14 @@ import app.myono.security.CurrentUserProvider;
 import app.myono.dto.AthleteIntakeForm;
 import app.myono.dto.GymBrief;
 import app.myono.dto.GymBriefForm;
+import app.myono.dto.GymCard;
+import app.myono.dto.GymDraft;
 import app.myono.model.GymExperience;
 import app.myono.model.GymFocus;
 import app.myono.model.GymPlace;
 import app.myono.model.GymSplit;
 import app.myono.model.SportType;
 import app.myono.service.GymBuilder;
-import app.myono.service.GymPlanWriter;
 import app.myono.service.UserService;
 import app.myono.service.ScheduleVisionService;
 import app.myono.service.TrainingPlanService;
@@ -143,7 +144,7 @@ public class TrainingPlanController {
     static final String BUILDER_PROPOSAL = "gymBuilderProposal";
 
     /** Quello che sta in sessione: le schede proposte e il brief da cui sono nate. */
-    record BuilderProposal(List<GymPlanWriter.Day> days, GymBrief brief) implements java.io.Serializable {
+    record BuilderProposal(List<GymCard> cards, GymBrief brief) implements java.io.Serializable {
     }
 
     private final TrainingPlanService plans;
@@ -151,7 +152,6 @@ public class TrainingPlanController {
     private final PhotoIntake intake;
     private final WorkoutSessionService sessions;
     private final ScheduleVisionService vision;
-    private final GymPlanWriter writer;
     private final UserService users;
     private final GymBuilder builder;
     private final CurrentUserProvider currentUser;
@@ -164,7 +164,7 @@ public class TrainingPlanController {
 
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
-            ScheduleVisionService vision, GymPlanWriter writer, UserService users,
+            ScheduleVisionService vision, UserService users,
             CurrentUserProvider currentUser,
             PhotoUploadLimit photoLimit,
             PhotoIntake intake,
@@ -180,7 +180,6 @@ public class TrainingPlanController {
         this.plans = plans;
         this.sessions = sessions;
         this.vision = vision;
-        this.writer = writer;
         this.users = users;
         this.currentUser = currentUser;
     }
@@ -407,7 +406,7 @@ public class TrainingPlanController {
     private void firstStep(UUID userId, String how, Model model) {
         // Lo sport scelto al primo passo: la creazione guidata e' della palestra.
         model.addAttribute("scheduleSport", SportType.STRENGTH);
-        boolean writeAvailable = writer.isAvailable();
+        boolean writeAvailable = builder.isAvailable();
         boolean scanAvailable = vision.isAvailable();
         model.addAttribute("writeAvailable", writeAvailable);
         model.addAttribute("scanAvailable", scanAvailable);
@@ -479,7 +478,7 @@ public class TrainingPlanController {
         // provider che va in timeout non deve anche perdere l'infortunio che ha appena scritto.
         users.saveIntake(userId, intake);
 
-        GymBriefForm.Read read = gym.read(times -> builder.chooseDays(userId, times));
+        GymBriefForm.Read read = gym.read();
         if (read.errorKey() != null) {
             model.addAttribute("briefError", read.errorKey());
             if (htmx != null) {
@@ -493,23 +492,19 @@ public class TrainingPlanController {
         }
 
         GymBrief brief = read.brief();
-        GymPlanWriter.Draft proposal = builder.propose(userId, brief);
+        GymDraft proposal = builder.propose(userId, brief);
         session.removeAttribute(BUILDER_PROPOSAL);
-        // Le schede scritte senza il modello (il ripiego del catalogo) lo dicono in una riga: il perche' e' quello fisso.
-        model.addAttribute("draftNotice", proposal.noticeKey());
-        if (proposal.failed() || proposal.days().isEmpty()) {
+        if (proposal.failed() || proposal.cards().isEmpty()) {
             model.addAttribute("draft", PlanDraftView.blank());
             model.addAttribute("draftError", proposal.failed() ? proposal.errorKey() : null);
-        } else if (proposal.days().size() == 1) {
-            model.addAttribute("draft", firstDayOf(proposal));
+        } else if (proposal.cards().size() == 1) {
+            model.addAttribute("draft", firstCardOf(proposal));
             model.addAttribute("brief", brief);
+            calendarOf(userId, proposal.cards(), model);
         } else {
-            BuilderProposal stored = new BuilderProposal(proposal.days(), brief);
+            BuilderProposal stored = new BuilderProposal(proposal.cards(), brief);
             session.setAttribute(BUILDER_PROPOSAL, stored);
             showProposal(userId, stored, 0, model);
-        }
-        if (proposal.days().size() == 1) {
-            calendarOf(userId, brief, 1, model);
         }
         if (htmx != null) {
             return PLAN_CREATE_STEPS;
@@ -523,27 +518,27 @@ public class TrainingPlanController {
     /** Le schede proposte in linguette, con quella accesa: dopo la proposta, e tornando da «Modifica o integra». */
     private void showProposal(UUID userId, BuilderProposal proposal, int tab, Model model) {
         model.addAttribute("draft", PlanDraftView.blank());
-        model.addAttribute("proposal", proposal.days());
+        model.addAttribute("proposal", proposal.cards());
         model.addAttribute("proposalTab", tab);
         model.addAttribute("brief", proposal.brief());
-        calendarOf(userId, proposal.brief(), proposal.days().size(), model);
+        calendarOf(userId, proposal.cards(), model);
     }
 
     /**
-     * La casella del calendario, e il giorno di ogni linguetta, corto e nella lingua di chi guarda: la prima scheda è del
-     * primo giorno scelto, e così via (GymPlanWriter.briefBlock lo dice al modello nello stesso ordine). I giorni solo
-     * quando le schede sono quante chieste (GymBrief.fitsTheDays); la casella sempre, perché dal 03/11 (Luca: «Mettila
-     * anche in calendario anche in guidata») le schede vanno nel piano dell'atleta, e lì il giorno lo decide il piano. La
-     * casella dice dove vanno: nel piano che ha la palestra, con il suo nome ({@code calendarPlan}), o in un piano nuovo.
+     * La casella del calendario, e il giorno di ogni linguetta, corto e nella lingua di chi guarda: dal 28/11 il giorno è
+     * quello che il coach ha proposto per la scheda ({@code GymCard.day}), e c'è solo quando ogni scheda ha il suo. La
+     * casella sempre, perché dal 03/11 (Luca: «Mettila anche in calendario anche in guidata») le schede vanno nel piano
+     * dell'atleta, e lì il giorno lo decide il piano. La casella dice dove vanno: nel piano che ha la palestra, con il suo
+     * nome ({@code calendarPlan}), o in un piano nuovo.
      */
-    private void calendarOf(UUID userId, GymBrief brief, int written, Model model) {
+    private void calendarOf(UUID userId, List<GymCard> cards, Model model) {
         model.addAttribute("calendarShown", true);
         model.addAttribute("calendarPlan", book.planWithGymTitle(userId, LocaleContextHolder.getLocale()).orElse(null));
-        if (!brief.fitsTheDays(written)) {
+        if (cards.size() < 2 || cards.stream().anyMatch(card -> card.day() == null)) {
             return;
         }
-        model.addAttribute("cardDays", brief.days().stream()
-                .map(day -> day.getDisplayName(java.time.format.TextStyle.SHORT, LocaleContextHolder.getLocale()))
+        model.addAttribute("cardDays", cards.stream()
+                .map(card -> card.day().getDisplayName(java.time.format.TextStyle.SHORT, LocaleContextHolder.getLocale()))
                 .toList());
     }
 
@@ -561,7 +556,7 @@ public class TrainingPlanController {
             RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)
-                || index < 0 || index >= proposal.days().size()) {
+                || index < 0 || index >= proposal.cards().size()) {
             return expired(redirect, request, response);
         }
         editing(proposal, index, null, model);
@@ -578,21 +573,21 @@ public class TrainingPlanController {
             RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)
-                || index < 0 || index >= proposal.days().size()) {
+                || index < 0 || index >= proposal.cards().size()) {
             return expired(redirect, request, response);
         }
         TrainingPlanService.EditedCard edited = TrainingPlanService.editedCard(form);
-        GymPlanWriter.Day before = proposal.days().get(index);
+        GymCard before = proposal.cards().get(index);
         if (edited.refused()) {
             // Con lo script il carico e il recupero hanno la forma del server, e il browser non manda un valore che non
             // si legge: questo è l'invio senza script, o uno fatto a mano. La scheda torna com'era, con la frase.
             editing(proposal, index, edited.errorKey(), model);
             return answer(userId, htmx, model);
         }
-        List<GymPlanWriter.Day> days = new java.util.ArrayList<>(proposal.days());
-        days.set(index, new GymPlanWriter.Day(edited.name() == null ? before.name() : edited.name(), before.summary(),
-                edited.exercises()));
-        BuilderProposal changed = new BuilderProposal(List.copyOf(days), proposal.brief());
+        List<GymCard> cards = new java.util.ArrayList<>(proposal.cards());
+        cards.set(index, new GymCard(edited.name() == null ? before.name() : edited.name(), before.day(),
+                before.summary(), edited.exercises()));
+        BuilderProposal changed = new BuilderProposal(List.copyOf(cards), proposal.brief());
         session.setAttribute(BUILDER_PROPOSAL, changed);
         showProposal(userId, changed, index, model);
         return answer(userId, htmx, model);
@@ -607,15 +602,15 @@ public class TrainingPlanController {
         if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)) {
             return expired(redirect, request, response);
         }
-        int at = tab == null || tab < 0 || tab >= proposal.days().size() ? 0 : tab;
+        int at = tab == null || tab < 0 || tab >= proposal.cards().size() ? 0 : tab;
         showProposal(userId, proposal, at, model);
         return answer(userId, htmx, model);
     }
 
     /** L'editor su una scheda della proposta, con la frase di un rifiuto se c'è. */
     private static void editing(BuilderProposal proposal, int index, String errorKey, Model model) {
-        GymPlanWriter.Day day = proposal.days().get(index);
-        model.addAttribute("draft", new PlanDraftView(day.name(), day.summary(), day.exercises()));
+        GymCard card = proposal.cards().get(index);
+        model.addAttribute("draft", new PlanDraftView(card.name(), card.summary(), card.exercises()));
         model.addAttribute("editingCard", index);
         model.addAttribute("brief", proposal.brief());
         model.addAttribute("proposalError", errorKey);
@@ -640,10 +635,10 @@ public class TrainingPlanController {
         return HtmxRedirect.answer("redirect:/plans/new?strada=coach", redirect, request, response);
     }
 
-    /** Il primo giorno proposto, che e' l'unico chiesto. */
-    private static PlanDraftView firstDayOf(GymPlanWriter.Draft proposal) {
-        GymPlanWriter.Day day = proposal.days().get(0);
-        return new PlanDraftView(day.name(), day.summary(), day.exercises());
+    /** La prima scheda proposta, che e' l'unica chiesta. */
+    private static PlanDraftView firstCardOf(GymDraft proposal) {
+        GymCard card = proposal.cards().get(0);
+        return new PlanDraftView(card.name(), card.summary(), card.exercises());
     }
 
     /**
@@ -662,14 +657,14 @@ public class TrainingPlanController {
             redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
             return "redirect:/plans/new?strada=coach";
         }
-        GymBuilder.Created created = builder.createAll(userId, proposal.days());
+        GymBuilder.Created created = builder.createAll(userId, proposal.cards());
         if (created.failed()) {
             redirect.addFlashAttribute("draftError", created.errorKey());
             return "redirect:/plans/new?strada=coach";
         }
         session.removeAttribute(BUILDER_PROPOSAL);
         if (gym.isGymCalendar()) {
-            return toThePlan(userId, created.ids(), proposal.brief().days().size(), true, redirect);
+            return toThePlan(userId, created.ids(), proposal.brief().times(), true, redirect);
         }
         redirect.addFlashAttribute("savedKey", "saved.plans");
         return "redirect:/allenamento";
@@ -695,10 +690,9 @@ public class TrainingPlanController {
                     if (welcome != null) {
                         return "redirect:/welcome/plan?giorni=" + welcome + "#giorni-scheda";
                     }
-                    GymBrief brief = gym.isGymCalendar()
-                            ? gym.read(times -> builder.chooseDays(userId, times)).brief() : null;
+                    GymBrief brief = gym.isGymCalendar() ? gym.read().brief() : null;
                     if (brief != null) {
-                        return toThePlan(userId, List.of(id), brief.days().size(), false, redirect);
+                        return toThePlan(userId, List.of(id), brief.times(), false, redirect);
                     }
                     redirect.addFlashAttribute("savedKey", "saved.plan");
                     return "redirect:/plans/" + id;
@@ -1178,8 +1172,6 @@ public class TrainingPlanController {
       la scheda si crea, non dopo averne creata una vuota, e non scrive niente finche' l'atleta non
       preme "Crea scheda": vedi draftPlan() qui sopra.
 
-      GymPlanWriter.write resta, e non e' avanzo: la usa l'onboarding, che di schede ne crea davvero
-      piu' di una in un colpo solo.
     */
 
     /**

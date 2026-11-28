@@ -39,8 +39,8 @@ class ASharedRecordKeepsItsOwnCollectionsTest {
         "app.myono.dto.ScannedSchedule$ScannedExercise",
         "app.myono.dto.TelemetrySeries",
         "app.myono.service.CheckUpTalk$Turn",
-        "app.myono.service.GymPlanWriter$Day",
-        "app.myono.service.GymWordsReader$Read",
+        "app.myono.dto.GymCard",
+        "app.myono.dto.GymDraft",
         "app.myono.service.PlanBookService$Request"})
     @DisplayName("un record condiviso non cambia quando chi l'ha creato cambia le sue collezioni")
     void theRecordKeepsItsCopy(String name) throws Exception {

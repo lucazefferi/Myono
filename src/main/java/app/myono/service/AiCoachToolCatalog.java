@@ -306,12 +306,22 @@ public class AiCoachToolCatalog {
     @Tool(description = "Generate exact new gym cards as a draft, with exercises, reps and rests "
             + "but never starting weights. Nothing is saved to the athlete's cards yet. Return the "
             + "server summary, show it clearly, and ask for explicit confirmation. Use only for a "
-            + "concrete request to create cards, never for a question about available capabilities.")
+            + "concrete request to create cards, never for a question about available capabilities. "
+            + "The cards are designed by a separate coach that knows the athlete's profile but NOT this "
+            + "conversation: everything the athlete asked about the cards must go in 'request'.")
     public Map<String, Object> proposeGymPlans(
-            @ToolParam(description = "Number of gym days/cards, 1 to 6") int days,
+            @ToolParam(description = "Number of gym sessions a week, 1 to 7") int days,
+            @ToolParam(description = "Minutes per session if the athlete said them: 30, 45, 60, 75 or 90",
+                    required = false) Integer minutes,
+            @ToolParam(description = "Where they train, if the athlete said it: full_gym, basic_gym, "
+                    + "home_dumbbells or bodyweight", required = false) String place,
+            @ToolParam(description = "Everything the athlete asked about these cards, in their own words and "
+                    + "language: goal, split, muscles to add or leave out, exercises wanted or refused, equipment. "
+                    + "At most 300 characters. Never invent anything they did not say.", required = false)
+            String request,
             ToolContext context) {
         requireAthlete(context);
-        return operations.proposeGymPlans(days, context);
+        return operations.proposeGymPlans(days, minutes, place, request, context);
     }
 
     @Tool(description = "Propose ONE concrete change to a single planned session of THIS WEEK OR "

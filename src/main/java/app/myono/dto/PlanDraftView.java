@@ -16,7 +16,7 @@ import java.util.List;
  * esercizio con una serie, che è esattamente come nasceva prima.
  *
  * <p>Le righe sono {@link ScannedExercise} e {@link ScannedSet}, cioè la stessa forma che esce da
- * una scheda fotografata e da {@code GymPlanWriter}. Un terzo tipo per dire le stesse tre cose
+ * una scheda fotografata e dal coach che progetta le schede ({@code GymDesigner}). Un terzo tipo per dire le stesse tre cose
  * sarebbe il tipo che il giorno in cui le serie cambiano resta indietro.
  */
 public record PlanDraftView(String name, String summary, List<ScannedExercise> exercises) {

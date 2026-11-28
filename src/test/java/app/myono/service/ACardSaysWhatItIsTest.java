@@ -309,30 +309,6 @@ class ACardSaysWhatItIsTest {
     }
 
     @Test
-    @DisplayName("ogni scheda che scrive Myono si riconosce per quello che è")
-    void myonoCardsReadBack() {
-        Map<GymSkeleton.Kind, Shape> expected = Map.ofEntries(Map.entry(GymSkeleton.Kind.FULL_A, Shape.FULL),
-                Map.entry(GymSkeleton.Kind.FULL_B, Shape.FULL), Map.entry(GymSkeleton.Kind.FULL_C, Shape.FULL),
-                Map.entry(GymSkeleton.Kind.UPPER, Shape.UPPER), Map.entry(GymSkeleton.Kind.LOWER, Shape.LEGS),
-                Map.entry(GymSkeleton.Kind.LEGS, Shape.LEGS), Map.entry(GymSkeleton.Kind.PUSH, Shape.PUSH),
-                Map.entry(GymSkeleton.Kind.PULL, Shape.PULL), Map.entry(GymSkeleton.Kind.CHEST, Shape.PUSH),
-                Map.entry(GymSkeleton.Kind.BACK, Shape.PULL), Map.entry(GymSkeleton.Kind.SHOULDERS, Shape.PUSH),
-                Map.entry(GymSkeleton.Kind.ARMS, Shape.UPPER));
-        assertThat(expected.keySet()).as("ogni seduta dello scheletro ha la sua forma attesa")
-                .containsExactlyInAnyOrder(GymSkeleton.Kind.values());
-        for (GymSkeleton.Kind kind : GymSkeleton.Kind.values()) {
-            plan = new TrainingPlan(UUID.randomUUID(), UUID.randomUUID(), kind.name());
-            for (CatalogExercise.Pattern pattern : kind.patterns()) {
-                CatalogExercise first = CATALOG.all().stream()
-                        .filter(exercise -> exercise.pattern() == pattern && !exercise.retired())
-                        .findFirst().orElseThrow();
-                linked(first.id(), 3, "8");
-            }
-            assertThat(card().shape()).as(kind.name()).isEqualTo(expected.get(kind));
-        }
-    }
-
-    @Test
     @DisplayName("una lettura sola per tutte le schede, nell'ordine dato, e il carico di prima è lo stesso")
     void oneQueryForAllTheCards() {
         UUID athlete = UUID.randomUUID();

@@ -33,10 +33,11 @@ import app.myono.dto.AthleteIntakeForm;
  */
 class IntakeTest {
 
-    private static final Path GYM = Path.of("src/main/java/app/myono/service/GymPlanWriter.java");
-    /** Il secondo che scrive una scheda (05/10); fino al 09/10 il secondo generatore era la settimana proposta (L7). */
-    private static final Path CATALOG =
-            Path.of("src/main/java/app/myono/service/GymPlanFromCatalog.java");
+    /**
+     * Chi scrive una scheda. Dal 28/11 è uno solo, il coach che le progetta da ogni ingresso; fino ad allora erano due
+     * (la chat e la creazione guidata), e fino al 09/10 il secondo generatore era la settimana proposta (L7).
+     */
+    private static final Path GYM = Path.of("src/main/java/app/myono/service/GymDesigner.java");
 
     /**
      * An injury is a constraint, and the prompt has to say so in those terms.
@@ -68,7 +69,7 @@ class IntakeTest {
     /**
      * A food condition is training information here and nothing more.
      *
-     * <p>These are the two writers that produce training. Neither may take a declared condition as an
+     * <p>This block goes to the writer that produces training. It may not take a declared condition as an
      * opening to write about food — that is the whole reason the eating-plan generator was removed.
      */
     @Test
@@ -129,20 +130,20 @@ class IntakeTest {
     }
 
     /**
-     * Both generators ask, and both are given the answers.
+     * The schedule writer asks, and is given the answers.
      *
-     * <p>Read from the source because what is being pinned is that neither was missed: one form
-     * fragment, used twice, and one prompt block, appended twice. The failure this guards against is
-     * somebody adding a third generator and wiring only the form.
+     * <p>Read from the source because what is being pinned is that the wiring was not missed: one form
+     * fragment and one prompt block, appended by the writer. The failure this guards against is
+     * somebody adding a second generator and wiring only the form. On the source without its comments:
+     * the sentence that explains the call is not the call.
      */
     @Test
-    @DisplayName("both schedule writers read the answers, and the schedule asks the questions")
-    void bothGeneratorsAreWired() throws IOException {
-        for (Path writer : new Path[] {GYM, CATALOG}) {
-            assertThat(Files.readString(writer, StandardCharsets.UTF_8))
-                    .as("%s reads the intake", writer.getFileName())
-                    .contains("IntakePrompt.appendTo(text, users.getIntake(userId));");
-        }
+    @DisplayName("the schedule writer reads the answers, and the schedule asks the questions")
+    void theGeneratorIsWired() throws IOException {
+        assertThat(Files.readString(GYM, StandardCharsets.UTF_8)
+                        .replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)//.*$", ""))
+                .as("%s reads the intake", GYM.getFileName())
+                .containsPattern("IntakePrompt\\.appendTo\\(\\w+, users\\.getIntake\\(userId\\)\\);");
         /*
           Le tre domande stanno dove si chiede la scheda, e da quando si chiede mentre la si crea
           stanno li': prima erano in una carta del costruttore, cioe' su una scheda gia' esistente.

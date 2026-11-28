@@ -11,9 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import app.myono.dto.GymBrief;
-import app.myono.dto.GymNeeds;
-import app.myono.model.GymFocus;
-import app.myono.model.GymSplit;
 
 /**
  * External model calls wait on a network we do not control. They must not inherit a database
@@ -47,12 +44,10 @@ class ExternalAiTransactionBoundaryTest {
 
     @Test
     void gymScheduleProviderEntryPointsAreNotTransactional() throws Exception {
-        assertNotTransactional(GymPlanWriter.class.getMethod(
-                "write", UUID.class, UUID.class, int.class, GymSplit.class, GymFocus.class));
-        assertNotTransactional(GymPlanWriter.class.getMethod(
-                "draft", UUID.class, int.class, GymSplit.class, GymFocus.class));
-        assertNotTransactional(GymPlanFromCatalog.class.getMethod(
-                "draft", UUID.class, GymBrief.class, GymNeeds.class, List.class));
+        assertNotTransactional(GymDesigner.class.getMethod(
+                "design", UUID.class, GymBrief.class, List.class, List.class));
+        assertNotTransactional(GymBuilder.class.getMethod("propose", UUID.class, GymBrief.class));
+        assertNotTransactional(GymBuilder.class.getMethod("writeForAPlan", UUID.class, int.class, List.class));
     }
 
     private static void assertNotTransactional(Method method) {

@@ -29,8 +29,8 @@ import app.myono.model.SorenessArea;
  *
  * <p>Regola di Luca, 03/10: <i>«quando costruisce un piano o una scheda deve tenere conto di tutte le
  * info, abitudini e dati strutturati»</i>. Le superfici che scrivono qualcosa che resta per settimane -
- * la settimana proposta dal coach (fino al 09/10, L7) e le schede ({@code GymPlanWriter},
- * {@code GymPlanFromCatalog}) - assemblavano il loro contesto con metodi privati: la scheda non aveva
+ * la settimana proposta dal coach (fino al 09/10, L7) e i due scrittori delle schede di allora (dal 28/11 uno
+ * solo, {@link GymDesigner}) - assemblavano il loro contesto con metodi privati: la scheda non aveva
  * storico né carichi, la settimana non aveva record, peso, recupero, check-up, infortuni guariti. È la trappola scritta nel
  * {@code CLAUDE.md} dei servizi: <i>a prompt block written as a private method reaches one surface</i>.
  *

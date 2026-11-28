@@ -1,8 +1,5 @@
 package app.myono.dto;
 
-import java.time.DayOfWeek;
-import java.util.List;
-import java.util.function.IntFunction;
 
 import app.myono.model.GymExperience;
 import app.myono.model.GymFocus;
@@ -18,8 +15,8 @@ import app.myono.model.GymSplit;
  *
  * <p>Niente si fida di quello che arriva: una durata che non è fra le cinque torna a un'ora, un'opzione sconosciuta
  * torna a «decide Myono». Il solo rifiuto è quello che il modello non può aggiustare: quante volte a settimana, che non
- * è un numero da 1 a 7. Dal 14/10 i giorni non arrivano dal modulo: li sceglie chi legge, dalle volte
- * ({@code GymBuilder.chooseDays}).
+ * è un numero da 1 a 7. Dal 14/10 i giorni non arrivano dal modulo; dal 28/11 li propone il coach che progetta le
+ * schede, guardando la settimana ({@code GymDesigner}), e fino ad allora li sceglieva Java dalle volte.
  */
 public class GymBriefForm {
 
@@ -42,21 +39,16 @@ public class GymBriefForm {
     public record Read(GymBrief brief, String errorKey) {
     }
 
-    /**
-     * Il brief letto, con i giorni che {@code chooser} sceglie per le volte a settimana.
-     *
-     * @param chooser i giorni per un numero di volte da 1 a {@link GymBrief#MOST_DAYS}
-     */
-    public Read read(IntFunction<List<DayOfWeek>> chooser) {
+    /** Il brief letto dal modulo: le volte a settimana sono la sola cosa che si deve aver detto. */
+    public Read read() {
         Integer times = times(gymTimes);
         if (times == null) {
             return new Read(null, "plan.brief.error.noTimes");
         }
-        List<DayOfWeek> days = chooser.apply(times);
         boolean oneCard = "one".equalsIgnoreCase(gymCards == null ? "" : gymCards.strip());
-        return new Read(new GymBrief(days, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
+        return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
                 GymFocus.fromId(gymFocus), GymExperience.fromId(gymExperience), GymPlace.fromId(gymPlace),
-                preferences(gymPreferences)), null);
+                preferences(gymPreferences), false), null);
     }
 
     /** Un numero da 1 a 7, o null. */

@@ -38,7 +38,7 @@ import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthleteClockForTests;
 import app.myono.service.GoalTextReader;
-import app.myono.service.GymPlanWriter;
+import app.myono.service.GymBuilder;
 import app.myono.service.OnboardingService;
 import app.myono.service.UserService;
 import app.myono.service.UserServiceForTests;
@@ -61,7 +61,7 @@ public final class OnboardingPages {
     public final UserService users = mock(UserService.class);
     public final app.myono.service.SelfReportNotes selfReports = mock(app.myono.service.SelfReportNotes.class);
     public final GoalTextReader reader = mock(GoalTextReader.class);
-    public final GymPlanWriter gym = mock(GymPlanWriter.class);
+    public final GymBuilder gym = mock(GymBuilder.class);
     public final app.myono.service.TrainingPlanService plans = mock(app.myono.service.TrainingPlanService.class);
     public final app.myono.service.PlanBookService book = mock(app.myono.service.PlanBookService.class);
     private final MockMvc mvc;

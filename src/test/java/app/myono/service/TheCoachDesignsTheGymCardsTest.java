@@ -1,0 +1,221 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.context.support.ResourceBundleMessageSource;
+
+import app.myono.dto.AthleteIntake;
+import app.myono.dto.GymBrief;
+import app.myono.dto.GymCard;
+import app.myono.dto.GymDraft;
+import app.myono.dto.ScannedSchedule.ScannedExercise;
+import app.myono.model.GymPlace;
+import app.myono.model.SupportedLanguage;
+import app.myono.repository.PainReportRepository;
+
+/**
+ * <b>Le schede le progetta il coach, e il server le controlla</b> (28/11). Fino ad allora Java costruiva la scheda e il
+ * modello sceglieva un esercizio fra quattro: Luca aveva chiesto «niente petto», e sotto a un perché che diceva «non li
+ * inserisco» c'era la panca. Il servizio vero, con il catalogo, i controlli e i messaggi veri; il modello è finto.
+ */
+class TheCoachDesignsTheGymCardsTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final GymBrief BRIEF = GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, "niente petto, più schiena");
+    private static final List<String> WEEK = List.of("Monday: free", "Tuesday: running, quality (HARD)");
+
+    private final CoachClient coach = mock(CoachClient.class);
+    private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
+    private final AthleteLanguage language = mock(AthleteLanguage.class);
+    private final UserService users = mock(UserService.class);
+    private final AthleteClock clock = mock(AthleteClock.class);
+    private final CoachTopicPolicy topicPolicy = mock(CoachTopicPolicy.class);
+    private final SecondCheck secondCheck = mock(SecondCheck.class);
+    private final PainReportRepository pains = mock(PainReportRepository.class);
+    private final HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+    private final GymDesigner designer = new GymDesigner(coach, budget, language, users, clock,
+            mock(AthletePortrait.class), topicPolicy, secondCheck,
+            new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history),
+            new GymCardCheck(app.myono.TestJson.mapper()), app.myono.TestJson.mapper(), messages());
+
+    private static ResourceBundleMessageSource messages() {
+        ResourceBundleMessageSource source = new ResourceBundleMessageSource();
+        source.setBasename("messages");
+        source.setDefaultEncoding("UTF-8");
+        source.setFallbackToSystemLocale(false);
+        return source;
+    }
+
+    @BeforeEach
+    void anAthleteWithNothingThatHurts() {
+        when(language.of(ATHLETE)).thenReturn(SupportedLanguage.ITALIAN);
+        when(language.instructionFor(any(SupportedLanguage.class))).thenReturn("");
+        when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());
+        when(clock.today(ATHLETE)).thenReturn(LocalDate.of(2026, 11, 28));
+        when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));
+        when(pains.openFor(ATHLETE)).thenReturn(List.of());
+        when(history.openInjuries(ATHLETE)).thenReturn(List.of());
+        when(topicPolicy.passes(anyString(), anyString())).thenReturn(true);
+        when(secondCheck.passes(any(), anyString(), anyString())).thenReturn(true);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
+        when(budget.reserve(any(), any())).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+    }
+
+    /** Il modello finto, che risponde nell'ordine: la scheda, poi le sostituzioni. */
+    private ChatClient answering(String... replies) {
+        ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
+        when(coach.withoutTools()).thenReturn(Optional.of(client));
+        var call = when(client.prompt().options(any()).system(anyString()).user(anyString()).call().chatResponse());
+        for (String reply : replies) {
+            call = call.thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(reply)))));
+        }
+        return client;
+    }
+
+    private static String back(String... ids) {
+        StringBuilder exercises = new StringBuilder();
+        for (String id : ids) {
+            exercises.append(exercises.isEmpty() ? "" : ",")
+                    .append("{\"id\":\"").append(id).append("\",\"sets\":3,\"reps\":10,\"rest\":120,\"note\":\"\"}");
+        }
+        return "{\"cards\":[{\"name\":\"Schiena e core\",\"why\":\"Tanta schiena, come hai chiesto.\",\"exercises\":["
+                + exercises + "]}],\"unwanted\":[]}";
+    }
+
+    @Test
+    @DisplayName("il coach riceve le regole, il catalogo e le parole dell'atleta, e la sua scheda arriva com'è, con il riscaldamento")
+    void theCoachDesignsFromTheCatalogueAndTheAthletesWords() {
+        ChatClient client = answering(back("Barbell_Deadlift", "Seated_Cable_Rows", "Plank"));
+
+        GymDraft draft = designer.design(ATHLETE, BRIEF, WEEK, List.of());
+
+        assertThat(draft.failed()).isFalse();
+        GymCard card = draft.cards().get(0);
+        assertThat(card.name()).isEqualTo("Schiena e core");
+        assertThat(card.exercises()).extracting(ScannedExercise::catalogId)
+                .containsExactly("Barbell_Deadlift", "Seated_Cable_Rows", "Plank");
+        assertThat(card.summary()).startsWith("Tanta schiena, come hai chiesto.")
+                .contains("Prima di cominciare: 8 minuti").contains("Stacco da terra");
+
+        ArgumentCaptor<String> system = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> user = ArgumentCaptor.forClass(String.class);
+        // «almeno una volta»: anche preparare il modello finto passa da qui, e l'ultima è la chiamata vera.
+        verify(client.prompt().options(any()), atLeastOnce()).system(system.capture());
+        verify(client.prompt().options(any()).system(anyString()), atLeastOnce()).user(user.capture());
+        assertThat(system.getValue()).contains("HOW MYONO TRAINS IN THE GYM").contains("THE EXERCISE CATALOGUE")
+                .contains("Barbell_Squat | ").endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
+        assertThat(user.getValue()).contains("niente petto, più schiena").contains("1 card(s)")
+                .contains("about 60 minutes");
+        verify(budget).reserve(ATHLETE, "gym-plan");
+        verify(budget).releaseCallSlot(ATHLETE);
+    }
+
+    @Test
+    @DisplayName("un esercizio che non esiste: il coach è richiamato una volta per cambiare solo quello, con il perché")
+    void anInventedExerciseIsAskedAgain() {
+        ChatClient client = answering(back("Barbell_Deadlift", "Rematore_Inventato", "Plank"),
+                "{\"replacements\":[{\"card\":1,\"position\":2,\"id\":\"Seated_Cable_Rows\",\"sets\":3,\"reps\":12,"
+                        + "\"rest\":90,\"note\":\"\"}]}");
+
+        GymDraft draft = designer.design(ATHLETE, BRIEF, WEEK, List.of());
+
+        assertThat(draft.cards().get(0).exercises()).extracting(ScannedExercise::catalogId)
+                .containsExactly("Barbell_Deadlift", "Seated_Cable_Rows", "Plank");
+        ArgumentCaptor<String> user = ArgumentCaptor.forClass(String.class);
+        verify(client.prompt().options(any()).system(anyString()), atLeastOnce()).user(user.capture());
+        assertThat(user.getValue()).contains("card 1, position 2")
+                .contains(GymCardCheck.Reason.NOT_IN_THE_CATALOGUE.said()).contains("2.Rematore_Inventato");
+        verify(budget, times(2)).reserve(ATHLETE, "gym-plan");
+    }
+
+    /**
+     * Dopo due richieste l'esercizio che non va esce dalla scheda, e l'atleta non legge niente: Luca, 28/11, «un coach non
+     * ti direbbe mai una cosa del genere». E nessuna terza chiamata: il conto resta di tre.
+     */
+    @Test
+    @DisplayName("dopo due correzioni fallite l'esercizio esce dalla scheda in silenzio, e non c'è una terza richiesta")
+    void afterTwoFailedRepairsTheExerciseIsDropped() {
+        String stillWrong = "{\"replacements\":[{\"card\":1,\"position\":2,\"id\":\"Ancora_Inventato\",\"sets\":3,"
+                + "\"reps\":12,\"rest\":90}]}";
+        ChatClient client = answering(back("Barbell_Deadlift", "Rematore_Inventato", "Plank", "Seated_Cable_Rows"),
+                stillWrong, stillWrong);
+
+        GymDraft draft = designer.design(ATHLETE, BRIEF, WEEK, List.of());
+
+        assertThat(draft.failed()).isFalse();
+        assertThat(draft.cards().get(0).exercises()).extracting(ScannedExercise::catalogId)
+                .containsExactly("Barbell_Deadlift", "Plank", "Seated_Cable_Rows");
+        assertThat(draft.cards().get(0).summary()).doesNotContain("Inventato");
+        verify(budget, times(1 + GymDesigner.REPAIRS)).reserve(ATHLETE, "gym-plan");
+    }
+
+    @Test
+    @DisplayName("se il coach non risponde non c'è una scheda di ripiego: la pagina lo dice e si riprova")
+    void noFallbackCardWhenTheCoachIsDown() {
+        ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
+        when(coach.withoutTools()).thenReturn(Optional.of(client));
+        when(client.prompt().options(any()).system(anyString()).user(anyString()).call().chatResponse())
+                .thenThrow(new IllegalStateException("provider down"));
+
+        GymDraft down = designer.design(ATHLETE, BRIEF, WEEK, List.of());
+        assertThat(down.errorKey()).isEqualTo("plan.write.error.providerDown");
+        assertThat(down.cards()).isEmpty();
+        verify(budget).releaseCallSlot(ATHLETE);
+
+        when(coach.withoutTools()).thenReturn(Optional.empty());
+        assertThat(designer.design(ATHLETE, BRIEF, WEEK, List.of()).errorKey()).isEqualTo("plan.write.error.unavailable");
+    }
+
+    @Test
+    @DisplayName("un tetto del piano si dice con la sua frase, senza chiamare il modello")
+    void aPlanLimitIsSaidWithoutCalling() {
+        answering(back("Barbell_Deadlift", "Seated_Cable_Rows", "Plank"));
+        when(budget.checkAllowance(ATHLETE)).thenReturn(AiBudgetGuard.Refusal.TOO_FAST);
+
+        assertThat(designer.design(ATHLETE, BRIEF, WEEK, List.of()).errorKey()).isEqualTo("plan.write.error.tooFast");
+        verify(budget, never()).reserve(any(), any());
+    }
+
+    @Test
+    @DisplayName("quello che il coach ha scritto a parole passa dai controlli sulla salute, o la scheda non si mostra")
+    void theWordsGoThroughTheHealthChecks() {
+        answering(back("Barbell_Deadlift", "Seated_Cable_Rows", "Plank"));
+        when(secondCheck.passes(any(), anyString(), anyString())).thenReturn(false);
+
+        assertThat(designer.design(ATHLETE, BRIEF, WEEK, List.of()).errorKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
+    }
+
+    @Test
+    @DisplayName("la richiesta dice al coach i giorni da scegliere, o che li decide il piano")
+    void theRequestSaysWhoChoosesTheDays() {
+        assertThat(GymDesigner.requestBlock(GymBrief.fromChat(3, 45, GymPlace.HOME_DUMBBELLS, null), WEEK, List.of()))
+                .contains("3 card(s)").contains("choose the days").contains("Tuesday: running, quality (HARD)")
+                .contains(GymPlace.HOME_DUMBBELLS.instruction());
+        assertThat(GymDesigner.requestBlock(GymBrief.forAPlan(2), WEEK, List.of("legs")))
+                .contains("leave \"day\" out").contains("COMPLETE them").contains("legs")
+                .doesNotContain("choose the days");
+    }
+}

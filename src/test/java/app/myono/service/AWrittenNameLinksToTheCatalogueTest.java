@@ -389,15 +389,6 @@ class AWrittenNameLinksToTheCatalogueTest {
         org.mockito.Mockito.verify(drafted).saveAll(written.capture());
         assertThat(written.getValue().get(0).getExercises().get(0).getSets().get(0).getWeightKg())
                 .as("il carico scritto dall'atleta").isEqualByComparingTo("8.5");
-
-        TrainingPlanRepository chat = mock(TrainingPlanRepository.class);
-        service(chat).createCoachPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spalle", null,
-                edited.exercises())));
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<TrainingPlan>> fromChat = ArgumentCaptor.forClass(List.class);
-        org.mockito.Mockito.verify(chat).saveAll(fromChat.capture());
-        assertThat(fromChat.getValue().get(0).getExercises().get(0).getSets().get(0).getWeightKg())
-                .as("la chat: nessun carico").isNull();
     }
 
     private static TrainingPlanService service(TrainingPlanRepository plans) {

@@ -34,7 +34,6 @@ import app.myono.security.CurrentUserProvider;
 import app.myono.service.GoalTextReader;
 import app.myono.model.GymFocus;
 import app.myono.model.GymSplit;
-import app.myono.service.GymPlanWriter;
 import app.myono.service.SelfReportNotes;
 import app.myono.service.OnboardingService;
 import app.myono.service.UserService;
@@ -99,7 +98,7 @@ public class OnboardingController {
     private final GoalTextReader goalReader;
     /** Le schede della palestra: i giorni gia' fatti del passo della scheda (31/10). */
     private final app.myono.service.TrainingPlanService plans;
-    private final GymPlanWriter gymWriter;
+    private final app.myono.service.GymBuilder gymBuilder;
     /** Legge le righe di «Altro che dovrei sapere?» per i fatti durevoli, come il check-up (03/10). */
     private final SelfReportNotes selfReports;
     /** I piani aperti, sul passo «Il tuo allenamento» (31/10). */
@@ -111,7 +110,7 @@ public class OnboardingController {
     public OnboardingController(OnboardingService onboarding, UserService users,
             CurrentUserProvider currentUser,
             LocaleResolver locales, GoalTextReader goalReader, app.myono.service.TrainingPlanService plans,
-            GymPlanWriter gymWriter, SelfReportNotes selfReports,
+            app.myono.service.GymBuilder gymBuilder, SelfReportNotes selfReports,
             app.myono.service.PlanBookService book,
             jakarta.validation.Validator validator, app.myono.service.WeightGuardrail guardrail) {
         this.onboarding = onboarding;
@@ -120,7 +119,7 @@ public class OnboardingController {
         this.locales = locales;
         this.goalReader = goalReader;
         this.plans = plans;
-        this.gymWriter = gymWriter;
+        this.gymBuilder = gymBuilder;
         this.selfReports = selfReports;
         this.book = book;
         this.validator = validator;
@@ -400,11 +399,12 @@ public class OnboardingController {
         // del modulo: i giorni li stringe il writer fra 1 e il suo massimo, e una divisione che
         // non esiste torna "decide il coach" invece di sollevare - e' un parametro facoltativo,
         // e un valore inventato non puo' essere un 500.
-        GymPlanWriter.Written written = gymWriter.write(userId, null,
-                days == null ? gymWriter.suggestedDays(userId) : days,
-                GymSplit.fromId(split), GymFocus.fromId(focus));
-        if (written.failed()) {
-            model.addAttribute("errorKey", written.errorKey());
+        app.myono.dto.GymBrief brief = app.myono.dto.GymBrief.forOnboarding(
+                days == null ? gymBuilder.suggestedTimes(userId) : days, GymSplit.fromId(split), GymFocus.fromId(focus));
+        app.myono.dto.GymDraft draft = gymBuilder.propose(userId, brief);
+        String problem = draft.failed() ? draft.errorKey() : gymBuilder.createAll(userId, draft.cards()).errorKey();
+        if (problem != null) {
+            model.addAttribute("errorKey", problem);
             return render(OnboardingStep.PLAN, model);
         }
         return "redirect:/welcome/" + OnboardingStep.PLAN.id() + "#giorni-scheda";
@@ -726,11 +726,11 @@ public class OnboardingController {
                         .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
                         .withLocale(org.springframework.context.i18n.LocaleContextHolder.getLocale())));
         model.addAttribute("goalTextAvailable", goalReader.isAvailable());
-        model.addAttribute("gymWriteAvailable", gymWriter.isAvailable());
-        model.addAttribute("gymWriteDays", gymWriter.suggestedDays(userId));
+        model.addAttribute("gymWriteAvailable", gymBuilder.isAvailable());
+        model.addAttribute("gymWriteDays", gymBuilder.suggestedTimes(userId));
         model.addAttribute("gymSplits", GymSplit.values());
         model.addAttribute("gymFocuses", GymFocus.values());
-        model.addAttribute("gymMostDays", GymPlanWriter.MOST_DAYS);
+        model.addAttribute("gymMostDays", app.myono.dto.GymBrief.MOST_DAYS);
         if (step == OnboardingStep.PLAN) {
             // Il piano o i piani gia' fatti, e la palestra solo a chi l'ha dichiarata.
             model.addAttribute("openPlans", book.openPlans(userId, org.springframework.context.i18n.LocaleContextHolder.getLocale()));
@@ -743,7 +743,7 @@ public class OnboardingController {
                     .filter(card -> card.sport() == app.myono.model.SportType.STRENGTH).toList();
             Object asked = model.getAttribute("gymCardDaysAsked");
             int days = asked instanceof Integer wanted ? wanted
-                    : Math.max(cards.size(), gymWriter.suggestedDays(userId));
+                    : Math.max(cards.size(), gymBuilder.suggestedTimes(userId));
             days = Math.max(1, Math.min(GYM_MOST_CARDS, days));
             model.addAttribute("gymCards", cards);
             model.addAttribute("gymCardDays", days);

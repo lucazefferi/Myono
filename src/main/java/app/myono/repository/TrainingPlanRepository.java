@@ -77,15 +77,4 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
      */
     List<TrainingPlan> findByUserIdAndSportInOrderByPositionAscUpdatedAtDesc(UUID userId,
             java.util.Collection<app.myono.model.SportType> sports, Pageable pageable);
-
-    /**
-     * Gli esercizi del catalogo che l'atleta ha su una scheda con un carico scritto: quelli che fa davvero, e su cui
-     * la scheda nuova tiene la continuità ({@code GymCandidates.score}). Una query, al più tanti id quanti sono gli
-     * esercizi del catalogo.
-     */
-    @Query("""
-            SELECT DISTINCT e.catalogId FROM TrainingPlan p JOIN p.exercises e JOIN e.sets s
-            WHERE p.userId = :userId AND e.catalogId IS NOT NULL AND s.weightKg > 0
-            """)
-    List<String> catalogIdsWithALoad(@Param("userId") UUID userId);
 }

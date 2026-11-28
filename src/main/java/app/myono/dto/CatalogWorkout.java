@@ -13,8 +13,8 @@ import app.myono.model.TrainingPlanBlock;
  * blocchi sa tenere.
  *
  * <p><b>Perche' esiste.</b> Davide, 24/11: <i>«Abilitare Myono a generare schede per CrossFit, Hyrox e OCR [...] un
- * database di schede sensate da cui attingere»</i>. Per la palestra Myono compone una scheda da uno scheletro e dal
- * catalogo degli esercizi; per questi sport una seduta e' un allenamento intero - una simulazione, i giri di corsa e
+ * database di schede sensate da cui attingere»</i>. Per la palestra il coach progetta una scheda dal catalogo degli
+ * esercizi ({@code GymDesigner}); per questi sport una seduta e' un allenamento intero - una simulazione, i giri di corsa e
  * stazione, le ripetute di una stazione - e si sceglie fra allenamenti gia' scritti, non si compone un pezzo alla volta.
  *
  * <p>I movimenti sono gli esercizi del catalogo ({@link CatalogExercise}), per id: un nome solo per lo stesso esercizio,

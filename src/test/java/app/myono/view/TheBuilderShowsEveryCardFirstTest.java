@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.DayOfWeek;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -26,11 +27,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import app.myono.dto.AthleteIntakeForm;
 import app.myono.dto.GymBriefForm;
+import app.myono.dto.GymCard;
+import app.myono.dto.GymDraft;
 import app.myono.dto.PlanSaveForm;
 import app.myono.dto.ScannedSchedule.ScannedExercise;
 import app.myono.dto.ScannedSchedule.ScannedSet;
 import app.myono.service.GymBuilder;
-import app.myono.service.GymPlanWriter;
 
 /**
  * <b>Il builder mostra ogni scheda prima di crearla</b> (04/10, Luca: <i>«il builder deve permettere di creare
@@ -39,7 +41,8 @@ import app.myono.service.GymPlanWriter;
  * <p>Fino al 04/10 la creazione guidata chiedeva un giorno solo, perché ogni scheda in più sarebbe nata senza
  * che nessuno l'avesse vista. La garanzia resta, cambiata di forma: più schede arrivano nelle linguette, una
  * per giorno, e si creano solo dal comando sotto di loro; una sola arriva nell'editor di sempre. Il controller
- * è quello vero ({@link GymPages}), le pagine sono rese.
+ * è quello vero ({@link GymPages}), le pagine sono rese. Dal 28/11 le schede le progetta il coach, che qui è il
+ * builder finto, e il giorno di ogni linguetta è quello che lui ha proposto per la scheda ({@code GymCard.day}).
  */
 class TheBuilderShowsEveryCardFirstTest {
 
@@ -54,13 +57,18 @@ class TheBuilderShowsEveryCardFirstTest {
         LocaleContextHolder.resetLocaleContext();
     }
 
-    private static GymPlanWriter.Day card(String name) {
-        return new GymPlanWriter.Day(name, "Perché " + name + ".",
+    /** Una scheda senza un giorno suo. */
+    private static GymCard card(String name) {
+        return card(name, null);
+    }
+
+    private static GymCard card(String name, DayOfWeek day) {
+        return new GymCard(name, day, "Perché " + name + ".",
                 List.of(new ScannedExercise("Panca piana",
                         List.of(new ScannedSet("8", null, null), new ScannedSet("8", null, null)), null)));
     }
 
-    /** Il modulo con quante volte a settimana, e una o una scheda per volta; i giorni li sceglie Myono (GymPages.chosenDays). */
+    /** Il modulo con quante volte a settimana, e una o una scheda per volta; i giorni li propone il coach. */
     private static GymBriefForm askingFor(String cards, Integer times) {
         GymBriefForm form = new GymBriefForm();
         form.setGymTimes(times == null ? null : String.valueOf(times));
@@ -81,7 +89,8 @@ class TheBuilderShowsEveryCardFirstTest {
     void threeCardsAreShownBeforeAnythingIsWritten() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione"), card("Gambe")), null));
+                .thenReturn(GymDraft.of(List.of(card("Spinta", DayOfWeek.TUESDAY), card("Trazione", DayOfWeek.THURSDAY),
+                        card("Gambe", DayOfWeek.SATURDAY))));
         MockHttpSession session = new MockHttpSession();
         ExtendedModelMap model = new ExtendedModelMap();
 
@@ -108,16 +117,16 @@ class TheBuilderShowsEveryCardFirstTest {
     }
 
     /**
-     * Il modello ne ha scritte due su tre: quale giorno manca non si sa, quindi niente giorni sulle linguette
-     * (GymBrief.fitsTheDays). La casella del calendario c'è (03/11): le schede vanno nel piano dell'atleta, e lì il giorno
-     * lo decide il piano - fino ad allora niente calendario, perché una scheda per giorno andava sul giorno sbagliato.
+     * Una scheda senza il suo giorno: un giorno su una linguetta e non sull'altra non dice una settimana, quindi niente
+     * giorni su nessuna. La casella del calendario c'è (03/11): le schede vanno nel piano dell'atleta, e lì il giorno lo
+     * decide il piano - fino ad allora niente calendario, perché una scheda per giorno andava sul giorno sbagliato.
      */
     @Test
-    @DisplayName("due schede su tre: niente giorni sulle linguette, e la casella del piano c'è")
-    void fewerCardsHaveNoDaysAndNoCalendar() {
+    @DisplayName("una scheda senza il suo giorno: niente giorni sulle linguette, e la casella del piano c'è")
+    void aCardWithoutItsDayLeavesTheTabsWithoutDays() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
+                .thenReturn(GymDraft.of(List.of(card("Spinta", DayOfWeek.TUESDAY), card("Trazione"))));
         ExtendedModelMap model = new ExtendedModelMap();
 
         server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 3),
@@ -133,7 +142,7 @@ class TheBuilderShowsEveryCardFirstTest {
     void oneCardGoesToTheEditor() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(card("Total body")), null));
+                .thenReturn(GymDraft.of(List.of(card("Total body"))));
         MockHttpSession session = new MockHttpSession();
         ExtendedModelMap model = new ExtendedModelMap();
 
@@ -196,7 +205,7 @@ class TheBuilderShowsEveryCardFirstTest {
         UUID push = UUID.randomUUID();
         UUID pull = UUID.randomUUID();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
+                .thenReturn(GymDraft.of(List.of(card("Spinta"), card("Trazione"))));
         when(server.builder.createAll(eq(GymPages.ATHLETE), any()))
                 .thenReturn(new GymBuilder.Created(List.of(push, pull), null));
         GymBriefForm calendar = new GymBriefForm();
@@ -240,7 +249,7 @@ class TheBuilderShowsEveryCardFirstTest {
     void theBoxNamesThePlan() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
+                .thenReturn(GymDraft.of(List.of(card("Spinta"), card("Trazione"))));
         when(server.book.planWithGymTitle(eq(GymPages.ATHLETE), any())).thenReturn(Optional.of("Forza e corsa"));
         ExtendedModelMap model = new ExtendedModelMap();
 
@@ -307,19 +316,20 @@ class TheBuilderShowsEveryCardFirstTest {
                 .contains("name=\"gymPreferences\"").contains("maxlength=\"300\"")
                 .contains("34 anni · 78,4 kg");
     }
+
     /**
-     * Una scheda scritta dal catalogo arriva nell'editor con l'id di ogni esercizio accanto al nome, e la scheda nasce
-     * collegata per scelta; scritta senza il modello, la pagina lo dice in una riga (05/10, lotto 3).
+     * Ogni esercizio di una scheda proposta è del catalogo: arriva nell'editor con il suo id accanto al nome, e la scheda
+     * nasce collegata per scelta (05/10, lotto 3). Fino al 28/11 qui c'era anche la riga «il perché è quello standard»
+     * delle schede scritte senza il modello, che non esistono più: se il coach non risponde la pagina lo dice.
      */
     @Test
-    @DisplayName("dal catalogo: l'id accanto al nome nell'editor, e la riga quando il perché è quello fisso")
-    void aCatalogueCardCarriesItsIdsAndSaysWhenItIsFixed() {
+    @DisplayName("dal catalogo: l'id accanto al nome nell'editor, e nessuna riga di avviso")
+    void aCatalogueCardCarriesItsIds() {
         GymPages.Server server = new GymPages.Server();
-        GymPlanWriter.Day day = new GymPlanWriter.Day("Total body", "Tutto il corpo in una seduta.",
+        GymCard day = new GymCard("Total body", "Tutto il corpo in una seduta.",
                 List.of(new ScannedExercise("Squat con bilanciere", List.of(new ScannedSet("6-10", null, (short) 105)),
                         "Piedi alla larghezza delle spalle.", "Barbell_Squat")));
-        when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(day), null, "plan.brief.notice.fixed"));
+        when(server.builder.propose(eq(GymPages.ATHLETE), any())).thenReturn(GymDraft.of(List.of(day)));
         ExtendedModelMap model = new ExtendedModelMap();
 
         server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", 1), "true", model,
@@ -327,22 +337,7 @@ class TheBuilderShowsEveryCardFirstTest {
 
         String page = steps(model);
         assertThat(page).containsPattern("name=\"exercises\\[0\\]\\.catalogId\" value=\"Barbell_Squat\"")
-                .contains("class=\"alert alert-notice\"")
-                .contains("il perché di ogni scheda, questa volta, è quello standard");
-    }
-
-    @Test
-    @DisplayName("una proposta del modello non ha la riga del ripiego")
-    void aModelCardHasNoNotice() {
-        GymPages.Server server = new GymPages.Server();
-        when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(card("Total body")), null));
-        ExtendedModelMap model = new ExtendedModelMap();
-
-        server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", 1), "true", model,
-                new MockHttpSession(), new MockHttpServletResponse());
-
-        assertThat(steps(model)).doesNotContain("alert-notice");
+                .doesNotContain("alert-notice");
     }
 
     // ---------- «Modifica o integra questa scheda» (14/10) ----------
@@ -350,7 +345,7 @@ class TheBuilderShowsEveryCardFirstTest {
     /** Una proposta di due schede in sessione, come la lascia «Fammi la proposta». */
     private static MockHttpSession proposed(GymPages.Server server) {
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
-                .thenReturn(new GymPlanWriter.Draft(List.of(card("Spinta"), card("Trazione")), null));
+                .thenReturn(GymDraft.of(List.of(card("Spinta"), card("Trazione"))));
         MockHttpSession session = new MockHttpSession();
         server.controller.draftPlan(new AthleteIntakeForm(), askingFor("day", 2), "true", new ExtendedModelMap(), session,
                 new MockHttpServletResponse());
@@ -420,7 +415,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .thenReturn(new GymBuilder.Created(List.of(UUID.randomUUID(), UUID.randomUUID()), null));
         server.controller.createProposed(new GymBriefForm(), session, new RedirectAttributesModelMap());
         verify(server.builder).createAll(eq(GymPages.ATHLETE), eq(List.of(card("Spinta"),
-                new GymPlanWriter.Day("Trazione e spalle", "Perché Trazione.", List.of(new ScannedExercise("Alzate laterali",
+                new GymCard("Trazione e spalle", "Perché Trazione.", List.of(new ScannedExercise("Alzate laterali",
                         List.of(new ScannedSet("12", new java.math.BigDecimal("8"), (short) 60)), null, null))))));
     }
 

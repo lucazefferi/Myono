@@ -1,0 +1,357 @@
+package app.myono.service;
+
+import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import app.myono.dto.GymBrief;
+import app.myono.dto.GymCard;
+import app.myono.dto.GymDraft;
+import app.myono.model.SupportedLanguage;
+import app.myono.service.GymCardCheck.Fault;
+import app.myono.service.GymCardCheck.Reading;
+
+/**
+ * Il coach che progetta le schede di palestra: la divisione, i nomi, i giorni, gli esercizi, l'ordine, le serie, le
+ * ripetizioni, i recuperi, una nota per esercizio e il perché di ogni scheda.
+ *
+ * <p><b>Perché esiste.</b> Fino al 28/11 le schede avevano due strade. Nella creazione guidata e nei piani Java costruiva
+ * lo scheletro e quattro candidati per spazio, e il modello sceglieva un id fra quelli, con l'ordine di preferire il
+ * primo ({@code GymPlanFromCatalog}); in chat il modello scriveva tutto, ma con nomi liberi e conoscendo solo il numero
+ * dei giorni ({@code GymPlanWriter}). Le schede uscivano peggio di quelle che lo stesso modello scrive se glielo si chiede
+ * e basta: Luca aveva chiesto «niente petto», e sotto a un perché che diceva «non li inserisco» c'era la panca, messa da
+ * Java al posto di una scelta rifiutata. Luca, 28/11: <i>«è il modello che deve progettare la scheda»</i>. Ora la strada è
+ * una, per ogni ingresso - la creazione guidata, la chat, le palestre di un piano, la configurazione iniziale:
+ * <ol>
+ *   <li>Java toglie dal catalogo solo quello che è impossibile ({@link GymCatalogue}: il luogo, un dolore forte, la
+ *       spalla);</li>
+ *   <li>il coach riceve quel catalogo, le regole di come allena Myono ({@link GymRules}), tutto quello che Myono sa
+ *       dell'atleta ({@link AthletePortrait}) e quello che l'atleta ha chiesto, con le sue parole, e progetta;</li>
+ *   <li>Java controlla ({@link GymCardCheck}); per un esercizio che non va richiama il coach e gli chiede di cambiare
+ *       solo quello, dicendo perché, fino a {@link #REPAIRS} volte; quello che non va ancora esce dalla scheda, senza una
+ *       parola all'atleta.</li>
+ * </ol>
+ *
+ * <p><b>Nessuna scheda di ripiego.</b> Se il coach non risponde la pagina lo dice e si riprova: la scheda di Java di
+ * prima era la scheda che non piaceva, e tenerla viva per quel caso voleva dire poterla ancora ricevere.
+ *
+ * <p><b>Nessun carico</b>, come sempre: il peso lo sceglie l'atleta alla prima seduta, e poi lo consiglia Java dallo
+ * storico ({@code LoadProgression}). Ogni chiamata passa da {@link AiBudgetGuard}, nella corsia {@code gym-plan}, fuori
+ * da ogni transazione.
+ */
+@Service
+public class GymDesigner {
+
+    private static final Logger log = LoggerFactory.getLogger(GymDesigner.class);
+
+    /**
+     * Sette schede da otto esercizi, con il perché e le note: circa 3.800 token. Il tetto per il caso peggiore, non un
+     * obiettivo; una risposta troncata non si legge.
+     */
+    private static final int MAX_REPLY_TOKENS = 5000;
+
+    /** Una sostituzione è poche righe; sotto i 400 token la chiamata non ragiona, ed è questione di secondi. */
+    private static final int MAX_REPAIR_TOKENS = 350;
+
+    /** Quante volte si chiede al coach di cambiare gli esercizi che non vanno. */
+    static final int REPAIRS = 2;
+
+
+    private static final String SURFACE = "gym designer";
+
+    private final CoachClient coach;
+    private final AiBudgetGuard budget;
+    private final AthleteLanguage language;
+    private final UserService users;
+    private final AthleteClock clock;
+    private final AthletePortrait portrait;
+    private final CoachTopicPolicy topicPolicy;
+    private final SecondCheck secondCheck;
+    private final GymCatalogue catalogue;
+    private final GymCardCheck check;
+    private final ObjectMapper json;
+    private final MessageSource messages;
+
+    public GymDesigner(CoachClient coach, AiBudgetGuard budget, AthleteLanguage language, UserService users,
+            AthleteClock clock, AthletePortrait portrait, CoachTopicPolicy topicPolicy, SecondCheck secondCheck,
+            GymCatalogue catalogue, GymCardCheck check, ObjectMapper json, MessageSource messages) {
+        this.coach = coach;
+        this.budget = budget;
+        this.language = language;
+        this.users = users;
+        this.clock = clock;
+        this.portrait = portrait;
+        this.topicPolicy = topicPolicy;
+        this.secondCheck = secondCheck;
+        this.catalogue = catalogue;
+        this.check = check;
+        this.json = json;
+        this.messages = messages;
+    }
+
+    /** Se c'è un modello a cui chiedere: senza, il comando non si disegna. */
+    public boolean isAvailable() {
+        return coach.withoutTools().isPresent();
+    }
+
+    /**
+     * Le schede che l'atleta ha chiesto, senza scriverle: la proposta.
+     *
+     * @param week      la settimana in cui cadono, una riga per giorno con le altre sedute e i riposi, per il coach
+     * @param alongside le schede che l'atleta ha già e che queste devono completare, come le chiama Myono; di solito vuoto
+     */
+    public GymDraft design(UUID userId, GymBrief brief, List<String> week, List<String> alongside) {
+        ChatClient client = coach.withoutTools().orElse(null);
+        if (client == null) {
+            return GymDraft.problem("plan.write.error.unavailable");
+        }
+        SupportedLanguage written = language.of(userId);
+        GymCatalogue.Allowed allowed = catalogue.allowedFor(userId, brief.place());
+        String system = language.instructionFor(written) + CONTRACT + GymRules.TEXT + allowed.promptBlock();
+        String request = requestBlock(brief, week, alongside);
+
+        StringBuilder athlete = new StringBuilder();
+        IntakePrompt.appendTo(athlete, users.getIntake(userId));
+        portrait.appendTo(athlete, userId, clock.today(userId), clock.zoneOf(userId));
+        Answer designed = ask(userId, client, system, athlete + request, MAX_REPLY_TOKENS);
+        if (designed.failed()) {
+            return GymDraft.problem(designed.errorKey());
+        }
+        Reading reading = check.read(designed.text(), brief);
+        if (reading == null) {
+            return GymDraft.problem("plan.write.error.notUsable");
+        }
+        for (int round = 0; round < REPAIRS; round++) {
+            List<Fault> faults = check.faults(reading, allowed);
+            if (faults.isEmpty()) {
+                break;
+            }
+            log.info("Gym cards for user {}: asking to replace {} exercise(s), round {}", userId, faults.size(), round + 1);
+            Answer repaired = ask(userId, client, system, repairRequest(reading, faults, request), MAX_REPAIR_TOKENS);
+            if (repaired.failed()) {
+                break;
+            }
+            reading = withReplacements(reading, repaired.text());
+        }
+        List<GymCard> cards = check.finish(reading, allowed, brief, written);
+        if (cards.isEmpty()) {
+            return GymDraft.problem("plan.write.error.notUsable");
+        }
+        String said = cards.stream().map(GymDesigner::wordsOf).collect(Collectors.joining("\n"));
+        if (!topicPolicy.passes(said, SURFACE) || !secondCheck.passes(userId, said, SURFACE)) {
+            return GymDraft.problem(CoachTopicPolicy.WITHHELD_KEY);
+        }
+        return GymDraft.of(cards.stream().map(card -> withWarmUp(card, written)).toList());
+    }
+
+    /**
+     * Il riscaldamento in fondo al perché, scritto da Java con una frase fissa: generale, poi due serie leggere del primo
+     * esercizio della scheda - quello vero, dopo i controlli.
+     */
+    private GymCard withWarmUp(GymCard card, SupportedLanguage written) {
+        String warmUp = messages.getMessage("plan.fixed.warmUp",
+                new Object[] {GymCardCheck.WARM_UP_MINUTES, card.exercises().get(0).name()}, written.toLocale());
+        String why = card.summary() == null ? warmUp : card.summary() + " " + warmUp;
+        return new GymCard(card.name(), card.day(), why, card.exercises());
+    }
+
+    /** Tutto quello che il coach ha scritto a parole in una scheda: il nome, il perché, le note. */
+    private static String wordsOf(GymCard card) {
+        StringBuilder text = new StringBuilder();
+        text.append(card.name() == null ? "" : card.name()).append(". ")
+                .append(card.summary() == null ? "" : card.summary());
+        card.exercises().forEach(exercise -> text.append(' ').append(exercise.notes() == null ? "" : exercise.notes()));
+        return text.toString();
+    }
+
+    // ---------- la chiamata ----------
+
+    /** Una risposta del coach, o la chiave della frase che dice perché non c'è. */
+    private record Answer(String text, String errorKey) {
+
+        boolean failed() {
+            return errorKey != null;
+        }
+    }
+
+    /**
+     * Una chiamata al modello sotto il guardiano dei costi: il permesso, il posto, la prenotazione, la spesa scritta. Le
+     * istruzioni le chiude qui, per ogni chiamata, quello che Myono non dice e il confine sulla salute.
+     */
+    private Answer ask(UUID userId, ChatClient client, String instructions, String user, int maxTokens) {
+        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
+        if (refusal != null) {
+            return new Answer(null, switch (refusal) {
+                case TOO_FAST -> "plan.write.error.tooFast";
+                case DAILY_CAP_REACHED -> "plan.write.error.dailyCap";
+                case SYSTEM_BUSY -> "plan.write.error.busy";
+                case PLAN_DAY_REACHED, PLAN_WEEK_REACHED, PLAN_MONTH_REACHED, PHOTOS_DAY_REACHED,
+                        PHOTOS_WEEK_REACHED -> refusal.planMessageKey();
+            });
+        }
+        if (!budget.tryAcquireCallSlot(userId)) {
+            return new Answer(null, "plan.write.error.busy");
+        }
+        try {
+            AiBudgetGuard.Reservation reservation = budget.reserve(userId, "gym-plan");
+            if (reservation.refused()) {
+                return new Answer(null, "plan.write.error.busy");
+            }
+            ChatResponse response = client.prompt()
+                    .options(ChatOptions.builder().maxTokens(maxTokens))
+                    .system(instructions + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY)
+                    .user(user)
+                    .call()
+                    .chatResponse();
+            budget.recordSpend(reservation.callId(), response);
+            return new Answer(ModelReply.text(response), null);
+        } catch (RuntimeException e) {
+            log.warn("Designing the gym cards failed for user {}: {}", userId, e.toString());
+            return new Answer(null, "plan.write.error.providerDown");
+        } finally {
+            budget.releaseCallSlot(userId);
+        }
+    }
+
+    // ---------- il contratto ----------
+
+    /** Che cosa si chiede al coach, e in che forma risponde: JSON, perché la risposta diventa righe di una scheda. */
+    static final String CONTRACT = """
+            You are an experienced personal trainer and this athlete's coach. Design their GYM CARDS for the week:
+            you decide the split, what each card is called, which day it goes on, the exercises and their order,
+            sets, repetitions and rests. The cards go straight into the application, so they must be usable as they are.
+
+            ANSWER WITH JSON AND NOTHING ELSE. No prose before or after, no code fences.
+
+            {"cards":[{"name":"Spinta","day":"MONDAY","why":"...","exercises":[
+               {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":8,"rest":150,"note":"..."}]}],
+             "unwanted":[]}
+
+            1. CARDS. Exactly as many as the athlete asked, in the order they are trained in the week.
+            2. "name": short, what the card trains - "Spinta", "Gambe e core", "Total body A". Never "Giorno 1".
+               The name is true: a card called "Braccia" trains arms.
+            3. "day": the weekday for that card, in English capitals (MONDAY...SUNDAY), one different day per card,
+               chosen from the week you are given: not on their rest days when another day is free, not the day before
+               a hard session unless the card is light on the legs, and with a day between two gym sessions when the
+               week allows. Leave "day" out when you are told the days are decided elsewhere or the card is repeated.
+            4. "exercises": 4 to 9 per card, in the order they are done. "id" is copied EXACTLY from the catalogue
+               below - never invent, translate or change an id, and never use an exercise that is not listed.
+               "sets": 1 to 6. "reps": ONE whole number - repetitions, or seconds for an exercise flagged "secs",
+               or metres for one flagged "metres". "rest": seconds, a multiple of 30 from 30 to 300.
+            5. "note": one short sentence for THIS athlete about this exercise - what to focus on, or why it is here
+               for them. Under 160 characters. Leave it empty when you have nothing specific: the application already
+               shows how each exercise is performed. Never a weight, a diet, a supplement or a medicine.
+            6. "why": two or three sentences on why this card suits THIS athlete: what it trains, how it is built,
+               what need of theirs it answers. Under 350 characters. Describe the card as it is - never say something
+               was left out, could not be done or is still to complete, and do not name single exercises.
+               Never a weight.
+            7. "unwanted": the catalogue ids of the exercises the athlete said, in their own words, they do NOT want.
+               Empty when they named none. No exercise in this list may appear in a card.
+            8. NEVER A WEIGHT anywhere. You do not know what this person lifts today; they choose the load.
+            9. Names, notes and "why" in the athlete's language. Ids stay as they are.
+            10. Before answering, check: every id is in the catalogue; no card contradicts what the athlete asked;
+                the fundamentals are there; pushing and pulling are balanced over the week; each card fits its time.
+            """;
+
+    /** Quello che l'atleta ha chiesto e la settimana in cui le schede cadono: lo stesso testo da ogni ingresso. */
+    static String requestBlock(GymBrief brief, List<String> week, List<String> alongside) {
+        StringBuilder text = new StringBuilder("\nTHE CARDS THEY ASK FOR:\n");
+        text.append(brief.oneCard()
+                ? "- ONE card, a complete session, repeated " + brief.times() + " time(s) a week. No \"day\".\n"
+                : "- " + brief.times() + " card(s), one per gym session of the week.\n");
+        text.append("- Each session lasts about ").append(brief.minutes()).append(" minutes, warm-up included.\n");
+        appendLine(text, brief.split().instruction() == null ? null
+                : "How they want the days split: " + brief.split().orSomethingThatFits(brief.cards()).instruction());
+        appendLine(text, brief.focus().instruction() == null ? null : "What they want from it: "
+                + brief.focus().instruction());
+        appendLine(text, brief.experience().instruction());
+        appendLine(text, brief.place().instruction());
+        if (brief.words() != null) {
+            text.append("- In their own words, about these cards: \"").append(brief.words().replace('"', '\''))
+                    .append("\"\n");
+        }
+        if (alongside != null && !alongside.isEmpty()) {
+            text.append("- They already have and keep these cards: ").append(String.join(", ", alongside))
+                    .append(". Design cards that COMPLETE them: train what those leave out.\n");
+        }
+        if (brief.daysByThePlan()) {
+            text.append("\nThe days are decided by their training plan: leave \"day\" out.\n");
+        } else if (!brief.oneCard()) {
+            text.append("\nTHE WEEK THE CARDS GO IN (from their calendar) - choose the days:\n");
+            week.forEach(line -> text.append("- ").append(line).append('\n'));
+        }
+        return text.toString();
+    }
+
+    private static void appendLine(StringBuilder text, String line) {
+        if (line != null) {
+            text.append("- ").append(line).append('\n');
+        }
+    }
+
+    // ---------- cambiare un esercizio ----------
+
+    /** La richiesta di cambiare solo gli esercizi che non vanno, ognuno con il suo perché. */
+    static String repairRequest(Reading reading, List<Fault> faults, String request) {
+        StringBuilder text = new StringBuilder(request);
+        text.append("\nYOU DESIGNED THESE CARDS:\n");
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            GymCardCheck.Sheet sheet = reading.sheets().get(card);
+            text.append("Card ").append(card + 1).append(sheet.name() == null ? "" : " (" + sheet.name() + ")");
+            if (sheet.day() != null) {
+                text.append(", ").append(sheet.day().getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+            }
+            text.append(": ");
+            List<String> ids = new ArrayList<>();
+            for (int position = 0; position < sheet.lines().size(); position++) {
+                ids.add((position + 1) + "." + sheet.lines().get(position).id());
+            }
+            text.append(String.join(", ", ids)).append('\n');
+        }
+        text.append("\nTHESE EXERCISES CANNOT BE USED. Replace each with another exercise from the catalogue that does"
+                + " the same job in that card, and change nothing else:\n");
+        for (Fault fault : faults) {
+            text.append("- card ").append(fault.card() + 1).append(", position ").append(fault.position() + 1)
+                    .append(": ").append(fault.reason().said()).append('\n');
+        }
+        text.append("""
+
+                ANSWER WITH THIS JSON AND NOTHING ELSE, one entry per exercise to replace:
+                {"replacements":[{"card":1,"position":3,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
+                """);
+        return text.toString();
+    }
+
+    /** Le schede con le sostituzioni della risposta al loro posto; una sostituzione che non si legge non cambia niente. */
+    Reading withReplacements(Reading reading, String reply) {
+        try {
+            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply));
+            for (JsonNode node : root.path("replacements")) {
+                int card = node.path("card").asInt(0) - 1;
+                int position = node.path("position").asInt(0) - 1;
+                boolean there = card >= 0 && card < reading.sheets().size() && position >= 0
+                        && position < reading.sheets().get(card).lines().size();
+                if (there) {
+                    reading = reading.with(card, position, check.line(node));
+                }
+            }
+        } catch (Exception notJson) {
+            log.info("The gym replacements were not usable JSON: {}", notJson.getClass().getSimpleName());
+        }
+        return reading;
+    }
+}

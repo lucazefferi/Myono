@@ -25,6 +25,9 @@ import org.springframework.context.support.ResourceBundleMessageSource;
 import tools.jackson.databind.ObjectMapper;
 
 import app.myono.dto.GoalsForm;
+import app.myono.dto.GymBrief;
+import app.myono.dto.GymCard;
+import app.myono.dto.GymDraft;
 import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.PlannedSessionView;
 import app.myono.dto.ScannedSchedule.ScannedExercise;
@@ -45,7 +48,7 @@ class CoachOperationsTest {
 
     private ChatRepository conversations;
     private UserService users;
-    private GymPlanWriter gymWriter;
+    private GymBuilder gymBuilder;
     private AthleteLanguage language;
     private PlannedSessionService planned;
     private AthleteClock clock;
@@ -75,7 +78,7 @@ class CoachOperationsTest {
         events = mock(AthleteEventService.class);
         history = mock(HistoryAndRecordsService.class);
         users = mock(UserService.class);
-        gymWriter = mock(GymPlanWriter.class);
+        gymBuilder = mock(GymBuilder.class);
         language = mock(AthleteLanguage.class);
         planned = mock(PlannedSessionService.class);
         clock = mock(AthleteClock.class);
@@ -87,9 +90,9 @@ class CoachOperationsTest {
         photos = mock(WorkoutFromPhoto.class);
         memory = mock(MemoryService.class);
         when(clock.today(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.of(2026, 8, 26));
-        ObjectProvider<GymPlanWriter> gymWriters = mock(ObjectProvider.class);
+        ObjectProvider<GymBuilder> gymBuilders = mock(ObjectProvider.class);
         ObjectProvider<NutritionService> nutrition = mock(ObjectProvider.class);
-        when(gymWriters.getObject()).thenReturn(gymWriter);
+        when(gymBuilders.getObject()).thenReturn(gymBuilder);
         when(nutrition.getObject()).thenReturn(mock(NutritionService.class));
         when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
         ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
@@ -112,7 +115,7 @@ class CoachOperationsTest {
                 mock(DietPlanStore.class),
                 planned,
                 trainingPlans,
-                gymWriters,
+                gymBuilders,
                 app.myono.TestJson.mapper(),
                 language,
                 messageSource,
@@ -218,35 +221,58 @@ class CoachOperationsTest {
                 .doesNotContain("Aggiornare", "MARATHON", "RUNNING");
     }
 
+    /**
+     * Quello che l'atleta ha detto in chat arriva al coach che progetta, con le sue parole (28/11): fino ad allora passava
+     * solo il numero dei giorni, e «a casa» o «45 minuti» si perdevano per strada.
+     */
     @Test
-    @DisplayName("generated gym cards stay inert until confirmation")
+    @DisplayName("generated gym cards stay inert until confirmation, and the athlete's words reach the designer")
     void gymDraftIsNotStoredBeforeConfirmation() {
-        List<GymPlanWriter.Day> draft = List.of(new GymPlanWriter.Day(
+        List<GymCard> draft = List.of(new GymCard(
                 "Gambe", "Una seduta per le gambe.",
                 List.of(new ScannedExercise(
                         "Squat",
                         List.of(new ScannedSet("5", null, (short) 120)),
                         "Piedi larghi quanto le spalle, schiena neutra."))));
-        when(gymWriter.draft(athlete, 1))
-                .thenReturn(new GymPlanWriter.Draft(draft, null));
-        when(gymWriter.applyDraft(athlete, draft))
-                .thenReturn(new GymPlanWriter.Written(1, 1, null));
+        when(gymBuilder.propose(eq(athlete), any(GymBrief.class))).thenReturn(GymDraft.of(draft));
+        when(gymBuilder.createAll(eq(athlete), any()))
+                .thenReturn(new GymBuilder.Created(List.of(UUID.randomUUID()), null));
 
-        Map<String, Object> proposed =
-                operations.proposeGymPlans(1, context("Preparami una scheda gambe."));
+        Map<String, Object> proposed = operations.proposeGymPlans(1, 45, "home_dumbbells", "  solo gambe, a casa ",
+                context("Preparami una scheda gambe."));
 
         assertThat(proposed.get("status")).isEqualTo("confirmation_required");
         assertThat(proposed.get("summary").toString())
                 .contains("Creare schede palestra", "Gambe", "1 serie");
         assertThat(conversation.getPendingActionType()).isEqualTo("GYM_PLAN_CREATE");
-        verify(gymWriter, never()).applyDraft(any(), any());
+        verify(gymBuilder, never()).createAll(any(), any());
+        org.mockito.ArgumentCaptor<GymBrief> brief = org.mockito.ArgumentCaptor.forClass(GymBrief.class);
+        verify(gymBuilder).propose(eq(athlete), brief.capture());
+        assertThat(brief.getValue().times()).isEqualTo(1);
+        assertThat(brief.getValue().minutes()).isEqualTo(45);
+        assertThat(brief.getValue().place()).isEqualTo(app.myono.model.GymPlace.HOME_DUMBBELLS);
+        assertThat(brief.getValue().words()).isEqualTo("solo gambe, a casa");
 
         Map<String, Object> confirmed = operations.confirmPendingChange(context("Procedi"));
 
         assertThat(confirmed)
                 .containsEntry("status", "applied")
                 .containsEntry("action", "gym_plans_created");
-        verify(gymWriter).applyDraft(eq(athlete), any());
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<List<GymCard>> written = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(gymBuilder).createAll(eq(athlete), written.capture());
+        assertThat(written.getValue()).as("le schede confermate sono quelle proposte").isEqualTo(draft);
+    }
+
+    @Test
+    @DisplayName("a designer that does not answer leaves nothing to confirm")
+    void aFailedGymDraftIsNotPending() {
+        when(gymBuilder.propose(eq(athlete), any(GymBrief.class))).thenReturn(GymDraft.problem("ai.error"));
+
+        Map<String, Object> proposed = operations.proposeGymPlans(2, null, null, null, context("Due schede."));
+
+        assertThat(proposed).containsEntry("status", "not_created").containsEntry("reason", "ai.error");
+        assertThat(conversation.getPendingActionType()).isNull();
     }
 
     /**

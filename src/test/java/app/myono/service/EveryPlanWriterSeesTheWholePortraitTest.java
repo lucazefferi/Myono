@@ -18,8 +18,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  * <p>Regola di Luca, 03/10: <i>«quando costruisce un piano o una scheda deve tenere conto di tutte le
  * info, abitudini e dati strutturati»</i>. Due superfici scrivevano qualcosa che resta per settimane, e
  * ognuna assemblava il suo contesto da sola: la scheda senza carichi né storico, la settimana senza
- * record, peso, recupero. La settimana proposta e' andata il 09/10 (L7); restano i due che scrivono una
- * scheda. Un fatto sul sorgente, come {@code EveryCoachReadsEveryNoteTest}: tutti e due chiamano
+ * record, peso, recupero. La settimana proposta e' andata il 09/10 (L7), e dal 28/11 le schede le progetta
+ * una classe sola ({@link GymDesigner}; prima erano due). Un fatto sul sorgente, come
+ * {@code EveryCoachReadsEveryNoteTest}: chi scrive una scheda chiama
  * {@link AthletePortrait}, e il ritratto chiama a sua volta i blocchi che quelle due
  * prove accettano per suo tramite - altrimenti «legge le note attraverso il ritratto» sarebbe una
  * promessa che nessuno controlla.
@@ -34,11 +35,11 @@ class EveryPlanWriterSeesTheWholePortraitTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"GymPlanWriter", "GymPlanFromCatalog"})
+    @ValueSource(strings = {"GymDesigner"})
     @DisplayName("chi scrive un piano o una scheda chiama il ritratto, e non ricopia i suoi pezzi")
     void everyPlanWriterCallsThePortrait(String writer) throws IOException {
         String source = source(writer);
-        assertThat(source).as(writer).contains("portrait.appendTo(text, userId, ");
+        assertThat(source).as(writer).containsPattern("portrait\\.appendTo\\(\\w+, userId, ");
         assertThat(source).as(writer + ": il profilo e le note stanno nel ritratto, una volta")
                 .doesNotContain("notes.appendTo(")
                 .doesNotContain("injuries.appendTo(")

@@ -2,7 +2,6 @@ package app.myono.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -32,7 +31,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import app.myono.dto.AthleteIntakeForm;
 import app.myono.dto.GymBriefForm;
 import app.myono.dto.ScannedSchedule;
-import app.myono.service.GymPlanWriter;
 import app.myono.view.GymPages;
 import app.myono.view.TemplatePages;
 
@@ -148,7 +146,7 @@ class ANewPlanHasThreeWaysTest {
     void choosingTheWayCostsNothing() {
         GymPages.Server server = new GymPages.Server();
         server.newPlan("coach");
-        verify(server.writer, never()).draft(any(), anyInt());
+        verify(server.builder, never()).propose(any(), any());
     }
 
     @Test
@@ -359,7 +357,7 @@ class ANewPlanHasThreeWaysTest {
     void theDraftWithoutAScriptKeepsTheThreeWays() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE),
-                any())).thenReturn(new GymPlanWriter.Draft(List.of(), "ai.error"));
+                any())).thenReturn(app.myono.dto.GymDraft.problem("ai.error"));
         GymBriefForm brief = new GymBriefForm();
         brief.setGymTimes("1");
         ExtendedModelMap model = new ExtendedModelMap();

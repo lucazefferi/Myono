@@ -27,6 +27,11 @@ import tools.jackson.databind.ObjectMapper;
 
 import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.GoalsForm;
+import app.myono.dto.GymBrief;
+import app.myono.dto.GymCard;
+import app.myono.dto.GymDraft;
+import app.myono.dto.TextLimits;
+import app.myono.model.GymPlace;
 import app.myono.dto.NutritionDay;
 import app.myono.dto.OpenSessions;
 import app.myono.dto.PlannedSessionView;
@@ -165,7 +170,7 @@ public class CoachOperations {
     private final DietPlanStore diets;
     private final PlannedSessionService planned;
     private final TrainingPlanService trainingPlans;
-    private final ObjectProvider<GymPlanWriter> gymWriters;
+    private final ObjectProvider<GymBuilder> gymBuilders;
     private final ObjectMapper json;
     private final AthleteLanguage language;
     private final MessageSource messages;
@@ -200,7 +205,7 @@ public class CoachOperations {
     public CoachOperations(ChatRepository conversations, CoachPendingActions pending,
             UserService users, ObjectProvider<NutritionService> nutrition, DietPlanStore diets,
             PlannedSessionService planned, TrainingPlanService trainingPlans,
-            ObjectProvider<GymPlanWriter> gymWriters, ObjectMapper json,
+            ObjectProvider<GymBuilder> gymBuilders, ObjectMapper json,
             AthleteLanguage language, MessageSource messages, AthleteClock clock,
             AthleteEventService events, WeekRearrangementService rearrangements,
             CoachTopicPolicy topicPolicy, HistoryAndRecordsService history, MemoryService memory,
@@ -224,7 +229,7 @@ public class CoachOperations {
         this.diets = diets;
         this.planned = planned;
         this.trainingPlans = trainingPlans;
-        this.gymWriters = gymWriters;
+        this.gymBuilders = gymBuilders;
         this.json = json;
         this.language = language;
         this.messages = messages;
@@ -399,7 +404,8 @@ public class CoachOperations {
      * <p>The provider call happens before the short pending-action transaction. No database
      * connection is held while waiting for the model.
      */
-    public Map<String, Object> proposeGymPlans(int days, ToolContext context) {
+    public Map<String, Object> proposeGymPlans(int days, Integer minutes, String place, String request,
+            ToolContext context) {
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
         Instant now = Instant.now();
@@ -408,13 +414,18 @@ public class CoachOperations {
             return pendingResult(false, already.get());
         }
 
-        GymPlanWriter.Draft draft = gymWriters.getObject().draft(userId, days);
+        // Quello che l'atleta ha chiesto in chat arriva al coach che progetta, con le sue parole (28/11): fino ad allora
+        // passava solo il numero dei giorni, e «a casa», «più glutei», «45 minuti» si perdevano per strada.
+        String words = request == null || request.isBlank() ? null
+                : request.strip().substring(0, Math.min(request.strip().length(), TextLimits.GYM_PREFERENCES));
+        GymBrief brief = GymBrief.fromChat(days, minutes, place == null ? null : GymPlace.fromId(place), words);
+        GymDraft draft = gymBuilders.getObject().propose(userId, brief);
         if (draft.failed()) {
             return Map.of("status", "not_created", "reason", draft.errorKey());
         }
-        GymDraftPayload payload = new GymDraftPayload(draft.days());
+        GymDraftPayload payload = new GymDraftPayload(draft.cards());
         return storePending(userId, conversationId, GYM_PLAN_CREATE, payload,
-                gymSummary(draft.days(), localeFor(userId)));
+                gymSummary(draft.cards(), localeFor(userId)));
     }
 
     /**
@@ -934,11 +945,11 @@ public class CoachOperations {
     private Map<String, Object> applyGymPlans(UUID userId, String document)
             throws JacksonException {
         GymDraftPayload payload = json.readValue(document, GymDraftPayload.class);
-        GymPlanWriter.Written written = gymWriters.getObject().applyDraft(userId, payload.days());
-        return written.failed()
-                ? Map.of("status", "not_applied", "reason", written.errorKey())
-                : Map.of("status", "applied", "action", "gym_plans_created",
-                        "plans", written.days(), "exercises", written.exercises());
+        GymBuilder.Created created = gymBuilders.getObject().createAll(userId, payload.days());
+        return created.failed()
+                ? Map.of("status", "not_applied", "reason", created.errorKey())
+                : Map.of("status", "applied", "action", "gym_plans_created", "plans", created.cards(),
+                        "exercises", payload.days().stream().mapToInt(card -> card.exercises().size()).sum());
     }
 
     /**
@@ -2854,13 +2865,13 @@ public class CoachOperations {
         return sport + (targets.isEmpty() ? "" : " " + String.join(", ", targets));
     }
 
-    private String gymSummary(List<GymPlanWriter.Day> days, Locale locale) {
+    private String gymSummary(List<GymCard> days, Locale locale) {
         StringBuilder detail = new StringBuilder();
         for (int dayIndex = 0; dayIndex < days.size(); dayIndex++) {
             if (dayIndex > 0) {
                 detail.append("; ");
             }
-            GymPlanWriter.Day day = days.get(dayIndex);
+            GymCard day = days.get(dayIndex);
             detail.append(day.name()).append(" [");
             for (int exerciseIndex = 0; exerciseIndex < day.exercises().size(); exerciseIndex++) {
                 if (exerciseIndex > 0) {
@@ -2985,7 +2996,7 @@ public class CoachOperations {
     }
 
     /** Exact generated cards, still inert while stored here. */
-    public record GymDraftPayload(List<GymPlanWriter.Day> days) {
+    public record GymDraftPayload(List<GymCard> days) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public GymDraftPayload {
             days = days == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(days));

@@ -29,9 +29,9 @@ import app.myono.util.IdGenerator;
  * <b>Una scheda scritta da Myono è come una scheda scritta nell'editor</b> (03/11, Luca, sulle schede che Myono scrive per un
  * piano: <i>«myono deve creare delle vere e proprie schede con l'editor, eseguibili. Lo strumento c'è già quindi
  * facciamoglielo usare»</i>). L'editor, a un esercizio che prende il nome, mette nelle serie senza carico i chili
- * dell'ultima volta che l'atleta l'ha fatto; le schede di Myono - il builder e quelle che mancano a un piano, una strada sola
- * ({@link TrainingPlanService#createBuilderPlans}) - nascevano tutte vuote. Un carico scritto dall'atleta non si tocca, un
- * esercizio mai fatto resta da riempire, e la chat continua a non scriverne.
+ * dell'ultima volta che l'atleta l'ha fatto; le schede di Myono - il builder, quelle che mancano a un piano e dal 28/11 quelle della chat,
+ * una strada sola ({@link TrainingPlanService#createBuilderPlans}) - nascevano tutte vuote. Un carico scritto dall'atleta
+ * non si tocca, e un esercizio mai fatto resta da riempire.
  */
 class AMyonoCardIsLikeAnEditorCardTest {
 
@@ -133,17 +133,5 @@ class AMyonoCardIsLikeAnEditorCardTest {
         bench.setSets(sets);
         form.setExercises(List.of(bench));
         return form;
-    }
-
-    @Test
-    @DisplayName("la chat: nessun carico, nemmeno quello dell'ultima volta")
-    void theChatStillWritesNoLoad() {
-        when(history.lastLoads(any(), any())).thenReturn(List.of(new BigDecimal("60")));
-
-        service.createCoachPlans(athlete, List.of(new TrainingPlanService.CoachPlanDraft("Spinta", List.of(
-                new ScannedExercise("Panca piana con bilanciere", three(null), null, BENCH)))));
-
-        assertThat(saved().get(0).getExercises().get(0).getSets()).extracting(TrainingPlanSet::getWeightKg)
-                .containsOnlyNulls();
     }
 }

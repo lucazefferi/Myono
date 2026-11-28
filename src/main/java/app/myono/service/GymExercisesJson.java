@@ -15,8 +15,8 @@ import app.myono.dto.ScannedSchedule.ScannedSet;
  * Reads a list of exercises out of a model's reply, and refuses everything else.
  *
  * <p>Two features send a gym schedule through this: {@link ScheduleVisionService}, which transcribes
- * photographs of a sheet the athlete already trains from, and {@link GymPlanWriter}, which asks the
- * coach to write one. They ask different questions and the shape of the answer is the same — a list of
+ * photographs of a sheet the athlete already trains from, and until 28/11 the chat's card writer, which asked
+ * the coach to write one (since then {@link GymDesigner} designs every card from the catalogue). They ask different questions and the shape of the answer is the same — a list of
  * exercises, each with a list of sets — so the reading lives here once. Two copies of it would be two
  * sets of caps to keep in step, and the caps are the safety.
  *
