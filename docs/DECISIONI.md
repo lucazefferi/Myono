@@ -54655,9 +54655,14 @@ spesa sul massimo (oggi quello che può ancora spendere in tutto, con il riporto
 mese il tetto), i token sul massimo (i dollari tradotti al prezzo medio, `AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION`, una stima)
 e le aperture dell'app.
 
-**Cosa non fa, ancora.** I contatori per azione ci sono (DA-FARE §109): un atleta fermato dalle 25 domande del giorno, o dalle
-5 della settimana del Gratuito, vede la barra non piena. Il messaggio al limite lo dice; la barra diventerà l'unico limite con
-il tetto unico in dollari.
+**E i contatori per azione sono spenti** (alla domanda «Dobbiamo togliere i limiti 25 ecc?», *«Sì, su questo ramo»*): le 25
+domande e le 15 foto al giorno del Pro, le 5 domande e le 3 foto a settimana del Gratuito, i 16 commenti della Home al giorno
+sono a zero nella configurazione, che in `PlanCaps` vuol dire «questo periodo non conta». Un atleta si fermava alla 25ª domanda,
+circa 5 centesimi, con la barra quasi vuota; ora il limite è la barra. Restano i freni contro i picchi, che non sono soldi: le
+chiamate al minuto, le foto all'ora, le chiamate contemporanee, il fusibile, il 25% della parte automatica, e i freni del lavoro
+in sottofondo (le 12 chiamate di servizio e le 30 riletture delle note al giorno, che fermano un giro che si ripete per errore).
+Il Gratuito diventa più generoso: 0,085 $ a settimana sono circa 40 domande corte invece di 5; se va tenuto più stretto si
+abbassa il suo tetto in dollari. Il codice dei contatori resta: un numero rimesso nella configurazione li riaccende.
 
 **Prove**: `UsageBarTest` (la percentuale, i colori, le cinque righe sotto, «Senza limiti»), `TheLimitIsSeenTest` (il menu
 reso, per un atleta, dalla lettura sola di `aiLimits`), `AiAllowanceTest` (dove sta, le frasi nelle due lingue),

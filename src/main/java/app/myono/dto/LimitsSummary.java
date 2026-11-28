@@ -13,17 +13,13 @@ import java.math.BigDecimal;
  * @param trialMonth        il tetto della prova, per i suoi giorni
  * @param trialDays         i giorni della prova
  * @param unpromptedPercent la parte della settimana che l'app può spendere da sola
- * @param proQuestionsDay   le domande al giorno del Pro
- * @param proPhotosDay      le foto al giorno del Pro
- * @param freeQuestionsWeek le domande a settimana del Gratuito
- * @param freePhotosWeek    le foto a settimana del Gratuito
- * @param perMinute         le chiamate al minuto, per atleta
+ * @param perMinute         le chiamate al minuto, per atleta: un freno contro i picchi, non un limite di soldi
+ * @param photosPerHour     le foto caricate all'ora, per atleta, come sopra (i contatori per azione sono spenti dal 28/11)
  * @param unlimitedTokens   i token al giorno di un admin «Senza limiti»
  * @param averagePrice      il prezzo medio di un milione di token, in dollari
  */
 public record LimitsSummary(BigDecimal proMonth, BigDecimal freeMonth, BigDecimal trialMonth, int trialDays,
-        int unpromptedPercent, long proQuestionsDay, long proPhotosDay, long freeQuestionsWeek, long freePhotosWeek,
-        long perMinute, long unlimitedTokens, BigDecimal averagePrice) {
+        int unpromptedPercent, long perMinute, long photosPerHour, long unlimitedTokens, BigDecimal averagePrice) {
 
     private static final BigDecimal WEEKS = BigDecimal.valueOf(4);
     private static final BigDecimal DAYS = BigDecimal.valueOf(7);

@@ -52,7 +52,7 @@
             <li th:text="#{admin.limits.day(${d}, ${fd})}">The day.</li>
             <li th:text="#{admin.limits.carry}">What is left.</li>
             <li th:text="#{admin.limits.unprompted(${limits.unpromptedPercent()})}">The app's own calls.</li>
-            <li th:text="#{admin.limits.counters(${limits.proQuestionsDay()}, ${limits.proPhotosDay()}, ${limits.freeQuestionsWeek()}, ${limits.freePhotosWeek()}, ${limits.perMinute()})}">Counters.</li>
+            <li th:text="#{admin.limits.brakes(${limits.perMinute()}, ${limits.photosPerHour()})}">Brakes.</li>
             <li th:text="#{admin.limits.unlimited(${ut})}">Unlimited admins.</li>
             <li th:text="#{admin.limits.tokens(${ap})}">Tokens.</li>
         </ul>

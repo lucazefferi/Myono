@@ -58,6 +58,12 @@ dollari del piano (22/11, sotto).
 | Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda; la riga c'è, i token no, e nessun tetto in token li conta | nessuno | — |
 | Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna. Dal 15/11 anche una lettura del dolore senza la chiusura «Ricorda che non sono un dispositivo medico…» (`DIAGNOSIS`): una riscrittura (circa 15.000 token con il prompt) e un controllo (circa 3.000), fino a due e due, senza un tetto per atleta - con un infortunio aperto, a ogni riscrittura del giorno dei riquadri che ne parlano. Cosa guardare e quando conviene il quinto verdetto: `OPERAZIONI.md` §8 | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
 
+**Dal 28/11 i contatori per azione sono spenti** (DECISIONI 2026-11-28): le domande, le foto e i commenti della Home non
+hanno più un numero al giorno o a settimana, e il limite di ogni piano è la spesa in dollari (il mese, la settimana, il giorno
+con il riporto), con la barra di consumo nel menu. Le frasi «domande: **25** al giorno…» della tabella qui sopra sono la
+storia; restano i freni contro i picchi (al minuto, le foto all'ora, le chiamate contemporanee) e il 25% della parte
+automatica.
+
 I valori delle corsie, per piano (dal 22/11, lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (8) e 2026-11-22 (10)). Il
 piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Pro e il tetto in dollari del Pro per i
 suoi giorni (`PlanCaps.trialDollars`: 2,81 $ × 14 / 30 = 1,31 $). Dal 24/11 i piani sono due, Gratuito e Pro (Luca, 23/11,
@@ -69,11 +75,11 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Tetto di spesa al mese, Gratuito (dalla fine della prova, o dall'iscrizione) | `app.ai.month-usd.free = 0.34` | 0,34 $ |
 | Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-usd.pro = 2.81` | 2,81 $ |
 | Parte della spesa della settimana che l'app fa da sola, ogni piano (dal 27/11): commenti della Home, messaggi della giornata, domanda su una nota | `AiBudgetGuard.UNPROMPTED_SHARE_PERCENT = 25` | 25% |
-| Domande alla settimana, Gratuito: i soli messaggi in chat (nessun secchio al giorno) | `app.ai.free.weekly-question-cap = 5` | 5 |
-| Domande al giorno, Pro (la prova come il Pro) | `app.ai.pro.daily-user-call-cap = 25` | 25 |
-| Foto alla settimana, Gratuito (nessun secchio al giorno) | `app.ai.free.weekly-photo-cap = 3` | 3 |
-| Foto al giorno, Pro (nessun secchio: tutte di fila) | `app.ai.pro.daily-photo-cap = 15` | 15 |
-| Commenti della home al giorno, Gratuito e Pro | `app.ai.free.daily-box-advice-cap = 16`, `app.ai.pro.daily-box-advice-cap = 16` | 16 / 16 |
+| Domande alla settimana, Gratuito: i soli messaggi in chat (spento dal 28/11: zero) | `app.ai.free.weekly-question-cap = 0` | 0 |
+| Domande al giorno, Pro (la prova come il Pro; spento dal 28/11) | `app.ai.pro.daily-user-call-cap = 0` | 0 |
+| Foto alla settimana, Gratuito (spento dal 28/11) | `app.ai.free.weekly-photo-cap = 0` | 0 |
+| Foto al giorno, Pro (spento dal 28/11) | `app.ai.pro.daily-photo-cap = 0` | 0 |
+| Commenti della home al giorno, Gratuito e Pro (spenti dal 28/11: li tiene il 25% della parte automatica) | `app.ai.free.daily-box-advice-cap = 0`, `app.ai.pro.daily-box-advice-cap = 0` | 0 / 0 |
 | Riletture per le note al giorno, ogni piano | `app.ai.daily-note-read-cap = 30` | 30 |
 | Token al giorno, per atleta, tutte le corsie insieme: Gratuito, Pro (spento dal 28/11: zero) | `app.ai.free.daily-athlete-token-cap = 0`, `app.ai.pro.daily-athlete-token-cap = 0` | 0 / 0 |
 | Token al giorno di un admin «Senza limiti» (`ADMIN_ACCOUNTS`): la base, per il multiplo sotto | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |

@@ -2447,11 +2447,16 @@ for how often athletes open the app. The whole `advice:` lane counts, the eating
 | Property | Gratuito | Pro (and the trial) |
 |---|---|---|
 | `app.ai.month-usd.<plan>` — spend ceiling a month, in dollars like the OpenAI invoice (until 27/11 `app.ai.month-euro.*`, 0.30 and 2.50 €) | `free` 0.34 | `pro` 2.81; the trial 1.31 for its 14 days, computed |
-| `app.ai.<plan>.daily-user-call-cap` — questions a day | — | 25 |
-| `app.ai.free.weekly-question-cap` — questions in the week of the plan's month | 5 | — |
-| `app.ai.<plan>.daily-photo-cap` — photos a day, all at once | — | 15 |
-| `app.ai.free.weekly-photo-cap` — photos in the week of the plan's month | 3 | — |
-| `app.ai.<plan>.daily-box-advice-cap` — home comments a day | 16 | 16 |
+| `app.ai.<plan>.daily-user-call-cap` — questions a day: switched off since 28/11 (zero), only the spend counts | — | 0 |
+| `app.ai.free.weekly-question-cap` — questions in the week: switched off since 28/11 | 0 | — |
+| `app.ai.<plan>.daily-photo-cap` — photos a day: switched off since 28/11 | — | 0 |
+| `app.ai.free.weekly-photo-cap` — photos in the week: switched off since 28/11 | 0 | — |
+| `app.ai.<plan>.daily-box-advice-cap` — home comments a day: switched off since 28/11, the 25% unprompted share holds them | 0 | 0 |
+
+**Since 28/11 the only per-athlete limit on the AI is the spend in dollars** (the month, the week, the day with the carry-over;
+DECISIONI 2026-11-28). The brakes against spikes stay: `app.ratelimit.ai-per-minute`, `app.ratelimit.photos-per-hour`, the
+concurrent calls, and the platform fuse. Putting a number back in one of the properties above turns that counter on again,
+with no code change.
 | `app.ai.<plan>.daily-athlete-token-cap` — tokens a day, every lane: switched off since 28/11 (zero), the dollars guard the week | 0 | 0 |
 
 `app.ai.daily-athlete-token-cap` (`AI_DAILY_ATHLETE_TOKEN_CAP`, 500,000) is now only the base of the admin «Senza limiti»,
