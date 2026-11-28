@@ -133,7 +133,9 @@
                             <li th:each="row, i : *{goals}" th:if="${row.category == suffix}"
                                 class="goal">
                                 <label class="goal-pick">
-                                    <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
+                                    <!--/* Dimagrire, prendere peso e mantenere si escludono (app.js, «Una direzione del peso»). */-->
+                                    <input type="checkbox" th:field="*{goals[__${i.index}__].selected}"
+                                           th:attr="data-weight-direction=${row.weightDirection} ? 'true' : null">
                                     <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
                                     <!--/* L'icona dell'obiettivo: con il ridisegno del 28/11 i quattro del peso sono tessere. */-->
                                     <span class="goal-pick-ico" aria-hidden="true"

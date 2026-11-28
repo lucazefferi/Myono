@@ -19,17 +19,8 @@
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">What do you train?</h1>
-        <p class="muted step-heading" th:text="#{onboarding.sports.intro}">
-            Pick what applies and say how much you are aiming for each week.
-        </p>
 
         <div class="step-body">
-            <!--/* Detto una volta sopra all'elenco invece che sotto a ogni campo: dieci
-                 "facoltativo" sono dieci volte la stessa parola, e nessuno la legge dalla
-                 seconda in poi. */-->
-            <p class="muted" th:text="#{onboarding.sports.levelHint}">
-                The rest is optional: how long you have been training, and how fast or strong you are.
-            </p>
 
             <!--/* Il rifiuto detto una volta: quello di una disciplina sta sotto il suo campo, nella sua carta, e dice
                  quale (piu' giu'); qui in cima solo quello che non ha un campo - nessuno sport scelto. Prima la frase

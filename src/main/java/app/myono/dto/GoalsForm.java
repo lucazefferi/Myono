@@ -251,6 +251,15 @@ public class GoalsForm {
             this.selected = selected;
         }
 
+        /**
+         * Dimagrire, prendere peso o mantenerlo: una sola delle tre (28/11, Davide: «prendere perdere o peso uguale escludono
+         * automaticamente le altre due»). La pagina toglie le altre quando se ne spunta una (app.js, «Una direzione del
+         * peso»), e il server rifiuta comunque due insieme ({@code goals.error.weightBothWays}); la ricomposizione resta libera.
+         */
+        public boolean isWeightDirection() {
+            return goal != null && AthleteGoal.weightDirections().contains(goal);
+        }
+
         /** Which extra controls this row draws, if any. Null-safe: Spring can hand us an empty row. */
         public boolean isNeedsText() {
             return goal != null && goal.needsText();

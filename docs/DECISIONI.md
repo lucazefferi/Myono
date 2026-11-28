@@ -55183,6 +55183,19 @@ discipline una sotto l'altra con la loro carta aperta sotto, quindi «Cosa allen
   `declarable()`** (una prova): uno sport nuovo fuori dalla griglia non partirebbe dall'ingresso, e il salva lo cancellerebbe.
   **Il «+» sul campo vuoto** scrive il numero che il cursore mostra.
 
+**Dopo la prova in app (v1.21.12), la sera stessa.**
+- **Le tre direzioni del peso si escludono anche sulla pagina** (Davide, con la cattura delle quattro tessere accese: *«Non devo
+  poter selezionare tutte, solo ricomposizione vs in più, prendere perdere o peso uguale escludono automaticamente le altre
+  due»*). Il server rifiutava già due direzioni insieme (`goals.error.weightBothWays`), ma la pagina le lasciava spuntare e
+  rispondeva solo dopo «Avanti». Le caselle delle tre portano `data-weight-direction` (`GoalsForm.Row.isWeightDirection`, dalla
+  lista di `AthleteGoal.weightDirections()`), nell'ingresso e in «Obiettivi»; spuntata una, app.js spegne le altre due
+  («Una direzione del peso»). La ricomposizione resta libera.
+- **La spunta delle discipline in un cerchio** (*«Le spunte dentro un cerchio per far capire che sono interagibili»*): è il solo
+  modo di togliere una disciplina, e un segno nudo si leggeva come uno stato.
+- **«Cosa alleni» senza le due frasi sotto il titolo** (*«Elimina questo testo e lascia solo "scegli almeno una
+  disciplina"»*): via «Scegline almeno uno: è il metro di ogni percentuale» e la spiegazione del livello. Le chiavi
+  `onboarding.sports.intro` e `onboarding.sports.levelHint` sono uscite dai due file dei messaggi.
+
 **Prove**: `GoalsFormDisciplinesTest` (la riga `OTHER` si tiene solo con il nome, ripulito, e torna con nome e anni),
 `AWrittenDisciplineIsKeptIT` (il nome torna dalle due letture, anche dalla settimana congelata; il `CHECK` lo vuole solo sulla
 riga `OTHER` e non vuoto), `CoachPromptTest.theWrittenDisciplineIsNamed`, viste rosse togliendo le correzioni;

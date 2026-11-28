@@ -24,7 +24,9 @@
          tag e non sul tag stesso: th:replace ha precedenza 100 e th:if 300, quindi sulla stessa
          etichetta l'inclusione avverrebbe comunque e la condizione non deciderebbe niente. */-->
     <label class="goal-pick">
-        <input type="checkbox" th:field="*{goals[__${index}__].selected}">
+        <!--/* Dimagrire, prendere peso e mantenere si escludono (app.js, «Una direzione del peso»). */-->
+        <input type="checkbox" th:field="*{goals[__${index}__].selected}"
+               th:attr="data-weight-direction=${row.weightDirection} ? 'true' : null">
         <input type="hidden" th:field="*{goals[__${index}__].goal}">
         <th:block th:if="${row.iconName != null}">
             <th:block th:replace="~{fragments/icons :: icon(${row.iconName})}"></th:block>
