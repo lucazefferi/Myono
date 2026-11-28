@@ -20461,16 +20461,13 @@ details.plan-create-exercise-card[data-block-kind][open] {
   color: var(--ink);
 }
 .workout-load-row .manual-entry-plus { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; }
-.workout-load-row .manual-entry-what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Dal 28/11 la frase va a capo (Luca: «Carica screen o file .FIT del tuo allenamento», che a 360 non sta in una riga): tagliata
+   con i puntini non diceva per cosa; la spiegazione intera è in cima al foglio che apre. */
+.workout-load-row .manual-entry-what { white-space: normal; overflow-wrap: anywhere; }
 /* Il caricamento al posto delle due barre del «+». */
 .manual-entry-upload::before,
 .manual-entry-upload::after { content: none; }
 .manual-entry-upload .ico { display: block; width: 18px; height: 18px; }
-/* La richiesta degli screenshot sotto il commento dell'ultima seduta (22/11); fuori dai gruppi di selettori, dove una regola nel mezzo ne ruba la metà: una riga che apre il foglio del caricamento, con
-   la sagoma del caricamento davanti; la sua frase va a capo, è il solo invito della carta. */
-.last-session-ask { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; line-height: 1.4;
-  color: var(--accent-text); text-decoration: none; }
-.last-session-ask .ico { flex: none; width: 18px; height: 18px; margin-top: 1px; }
 
 .schedule-plan-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 0; }
 /* Quattro in una riga anche a 360: «12 sett.» andava a capo dentro alla sua pastiglia (catture del 09/10). */

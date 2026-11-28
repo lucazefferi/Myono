@@ -844,8 +844,8 @@ public class DashboardCommentService {
 
     /**
      * Sotto una seduta che ha solo distanza, tempo e passo ({@link ActivitySummary#onlyTheBasics}), e solo dove i suoi giri
-     * sono stati cercati: la stessa regola della riga che chiede gli screenshot sotto la carta, così il commento e la carta
-     * dicono la stessa cosa della stessa seduta. I giri, quando ci sono, stanno sopra (22/11: diceva «niente giri» anche
+     * sono stati cercati: la stessa regola che fino al 28/11 accendeva la riga degli screenshot sotto la carta (tolta: lo
+     * chiede la tessera del caricamento della carta), così il commento e la carta dicono la stessa cosa della stessa seduta. I giri, quando ci sono, stanno sopra (22/11: diceva «niente giri» anche
      * dove i giri non erano stati cercati).
      */
     static final String ONLY_THE_BASICS = "- DETAIL: no heart rate, no cadence and no power were recorded for this session -"
