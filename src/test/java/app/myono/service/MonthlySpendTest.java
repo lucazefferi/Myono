@@ -118,6 +118,25 @@ class MonthlySpendTest {
         return new AiCallMoment(Instant.parse(at), "advice:box-load", cents * A_CENT, MODEL, 0L, cents * A_CENT);
     }
 
+    /**
+     * Chi spende in un giorno la parte di più giorni non torna domani (revisione del 28/11). Il 12/11 è il terzo giorno di
+     * sette, la settimana 25 centesimi: con 15 spesi la parte del quarto giorno (14,3) non basta, quella del quinto (17,9)
+     * sì, e il quinto giorno è sabato 14. Con 11 torna domani, come sempre.
+     */
+    @Test
+    @DisplayName("la spesa di più giorni fatta in uno torna il giorno in cui la settimana ha di nuovo posto, non domani")
+    void aBigDayComesBackWhenTheWeekHasRoom() {
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        before(0, 0, 0, 0);
+
+        MonthlySpend.Standing big = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 15)));
+        assertThat(big.spend()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(big.backOn(big.spend())).as("sabato, il quinto giorno").isEqualTo(LocalDate.of(2026, 11, 14));
+
+        MonthlySpend.Standing small = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 11)));
+        assertThat(small.backOn(small.spend())).as("di poco oltre la parte di oggi: domani").isEqualTo(LocalDate.of(2026, 11, 13));
+    }
+
     @Test
     @DisplayName("la settimana si ferma alla sua parte, e torna con la settimana dopo")
     void theWeekStopsAtItsShare() {

@@ -54665,6 +54665,21 @@ caricamento. «Senza limiti» non ha la barra: non ha un tetto in dollari.
 **Dalla revisione prima dell'unione** (28/11): la barra di un periodo spariva proprio con il massimo a zero, e ora è piena; il
 contesto di un commento si prepara dopo i tetti ma prima del posto e della prenotazione (`OneShotCoach`), o un errore nel
 costruirlo lasciava una riga prenotata che pesava la sua stima per un quarto d'ora; la barra del menu si rilegge all'apertura.
+E dalla revisione indipendente della pull request:
+
+- **La pagina «Piani» e la landing non dicono più numeri di domande e di foto.** «Piani» li leggeva dai tetti, e con i
+  contatori a zero avrebbe scritto «0 domande al coach e 0 foto a settimana»; la landing diceva «25 domande al giorno», «15
+  foto al giorno», «3 foto a settimana». Ora: Pro «Il coach in chat, ogni giorno» e «Foto da far leggere al coach: schede…»,
+  Gratuito «Qualche domanda al coach» e «Qualche foto da far leggere al coach». Scelto il 28/11 (*«Ok 1 ma da approvare con
+  Davide»*): il testo resta da approvare con Davide (DA-FARE §110). Le frasi «usa una delle domande di oggi» e «una
+  interazione» sotto i comandi che chiamano il modello dicono «usa un po' dell'AI del tuo piano».
+- **«Torna domani» solo quando è vero** (`MonthlySpend.firstDayWithRoom`, `Standing.spendBackDay`): chi spende in un giorno
+  la parte di più giorni - senza i contatori succede con una domanda lunga di un Gratuito - torna il giorno in cui la
+  settimana ha di nuovo posto, e la barra e le frasi lo dicono («Per ora hai finito: si ripristina giovedì 3», «…torna
+  giovedì 3», `PlanLimit.SPEND_DAYS_REACHED`). Prima la barra avrebbe ricominciato il conto delle ore a ogni mezzanotte. La
+  frase senza giorno delle pagine fuori dalla chat (`ai.plan.dayReached`) rimanda al menu.
+- **Sulle pagine d'errore la barra si legge dentro al `try`** (`LayoutModel`): è pigra, e letta dal template una lettura
+  fallita avrebbe fatto di «Non trovato» un errore di resa.
 
 **Cosa non si fa, di proposito.**
 

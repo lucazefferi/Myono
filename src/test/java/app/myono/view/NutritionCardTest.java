@@ -99,8 +99,8 @@ class NutritionCardTest {
         // Dal 04/11 il «?» dice a cosa serve, non le regole (Luca: «non dobbiamo spiegare all'utente le logiche ma solo a cosa
         // gli serve»): il prezzo della correzione lo dicono le due frasi sopra, dove si spende.
         assertThat(it.getProperty("explain.nutrition.cost"))
-                .as("the explainer says that it costs a question")
-                .contains("una delle domande");
+                .as("the explainer says that it costs something of the plan's AI (a question, until 28/11)")
+                .contains("usa un po' dell'AI del tuo piano");
     }
 
     /**

@@ -144,16 +144,19 @@ public final class MonthlySpend {
      * @param weekSpent      i dollari spesi nella settimana, oggi compreso, o null se il piano non ha un tetto al mese
      * @param weekShare      la parte del tetto al mese che tocca alla settimana, o null come sopra: la barra di consumo
      *                       (28/11) è {@code weekSpent} su lei
+     * @param spendBackDay   con la spesa del giorno finita, il primo giorno della settimana in cui c'è di nuovo posto: di
+     *                       solito domani, ma più in là per chi in un giorno ha speso la parte di più giorni (28/11); null
+     *                       altrimenti
      */
     public record Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
             boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek, Stop unprompted,
-            BigDecimal weekSpent, BigDecimal weekShare) {
+            BigDecimal weekSpent, BigDecimal weekShare, LocalDate spendBackDay) {
 
         /** Senza la parte automatica e la settimana in dollari: per le prove che costruiscono una posizione a mano. */
         public Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
                 boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek) {
             this(month, today, spend, questions, photos, weekNearlySpent, questionsThisWeek, photosToday, photosThisWeek,
-                    null, null, null);
+                    null, null, null, null);
         }
 
         /**
@@ -183,10 +186,13 @@ public final class MonthlySpend {
             return later(photos, spend);
         }
 
-        /** Il giorno in cui torna quello che si è fermato: domani, il primo della settimana dopo, il rinnovo. */
+        /**
+         * Il giorno in cui torna quello che si è fermato: domani, il primo della settimana dopo, il rinnovo. Per la spesa
+         * del giorno, il giorno vero ({@code spendBackDay}): chi ha speso oggi la parte di tre giorni non torna domani.
+         */
         public LocalDate backOn(Stop stop) {
             return switch (stop.period()) {
-                case DAY -> today.plusDays(1);
+                case DAY -> stop == Stop.SPEND_DAY_REACHED && spendBackDay != null ? spendBackDay : today.plusDays(1);
                 case WEEK -> month.weekOf(today).end();
                 case MONTH -> month.renewal();
             };
@@ -240,6 +246,7 @@ public final class MonthlySpend {
 
         Stop spend = null;
         Stop unprompted = null;
+        LocalDate spendBackDay = null;
         boolean nearly = false;
         BigDecimal weekSpent = null;
         BigDecimal weekShare = null;
@@ -256,6 +263,7 @@ public final class MonthlySpend {
                 spend = Stop.SPEND_WEEK_REACHED;
             } else if (weekSpent.compareTo(todayShare) >= 0) {
                 spend = Stop.SPEND_DAY_REACHED;
+                spendBackDay = firstDayWithRoom(week, today, weekSpent, weekShare);
             }
             // Con un giorno di vantaggio (revisione del 27/11): il 25% del solo primo giorno di un Pro è 2,5 centesimi, e
             // una Home con quattro riquadri da riscrivere dopo il buongiorno, pesati alla stima finché sono in volo, lo
@@ -271,7 +279,26 @@ public final class MonthlySpend {
         Stop photosStop = caps.photosPerWeek() > 0 && weekPhotos >= caps.photosPerWeek() ? Stop.PHOTOS_WEEK_REACHED
                 : caps.photosPerDay() > 0 && todayPhotos >= caps.photosPerDay() ? Stop.PHOTOS_DAY_REACHED : null;
         return new Standing(month, today, spend, questionsStop, photosStop, nearly, questions, todayPhotos, weekPhotos,
-                unprompted, weekSpent, weekShare);
+                unprompted, weekSpent, weekShare, spendBackDay);
+    }
+
+    /**
+     * Il primo giorno dopo oggi in cui la settimana ha di nuovo posto: quello in cui la sua parte, quota × k / L, supera la
+     * spesa. Domani per chi ha passato di poco la parte di oggi; più in là per chi ha speso in un giorno la parte di più
+     * giorni - e allora «torna domani» sarebbe falso, e la barra del menu ricomincerebbe il conto a ogni mezzanotte
+     * (revisione del 28/11: senza i contatori per azione succede a ogni domanda lunga di un Gratuito). La spesa è sotto la
+     * quota della settimana, quindi al più tardi è l'ultimo giorno.
+     */
+    static LocalDate firstDayWithRoom(RenewalMonth.Week week, LocalDate today, BigDecimal weekSpent, BigDecimal weekShare) {
+        int days = week.days();
+        for (int day = week.dayNumber(today) + 1; day <= days; day++) {
+            BigDecimal share = weekShare.multiply(BigDecimal.valueOf(day)).divide(BigDecimal.valueOf(days), 10,
+                    RoundingMode.HALF_UP);
+            if (weekSpent.compareTo(share) < 0) {
+                return week.start().plusDays(day - 1L);
+            }
+        }
+        return today.plusDays(1);
     }
 
     /**
