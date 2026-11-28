@@ -55195,7 +55195,10 @@ discipline una sotto l'altra con la loro carta aperta sotto, quindi «Cosa allen
   modo di togliere una disciplina, e un segno nudo si leggeva come uno stato.
 - **«Cosa alleni» senza le due frasi sotto il titolo** (*«Elimina questo testo e lascia solo "scegli almeno una
   disciplina"»*): via «Scegline almeno uno: è il metro di ogni percentuale» e la spiegazione del livello. Le chiavi
-  `onboarding.sports.intro` e `onboarding.sports.levelHint` sono uscite dai due file dei messaggi.
+  `onboarding.sports.intro` e `onboarding.sports.levelHint` sono uscite dai due file dei messaggi. E senza l'icona del passo
+  (*«Togli anche questa icona»*): la scarpa ripeteva la tessera della corsa, subito sotto. Gli altri passi la tengono.
+- **Il titolo è «Le tue discipline»** e non più «Cosa alleni?» (*«Cambia la scritta "cosa alleni" in "le tue discipline"»*),
+  anche nella scheda del browser; in inglese «Your disciplines».
 
 **Prove**: `GoalsFormDisciplinesTest` (la riga `OTHER` si tiene solo con il nome, ripulito, e torna con nome e anni),
 `AWrittenDisciplineIsKeptIT` (il nome torna dalle due letture, anche dalla settimana congelata; il `CHECK` lo vuole solo sulla

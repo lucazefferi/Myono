@@ -64,8 +64,9 @@
     */-->
     <header class="page-top" th:if="${step.asksSomething()}"
             th:with="name=#{'onboarding.' + ${stepId} + '.tab'}">
-        <!--/* L'icona del passo, nei due colori della tavolozza (il ridisegno del 28/11). */-->
-        <span class="onboarding-badge" aria-hidden="true"
+        <!--/* L'icona del passo, nei due colori della tavolozza (il ridisegno del 28/11). Non su «Cosa alleni» (Davide, la sera
+             stessa: «Togli anche questa icona»): la scarpa ripeteva la tessera della corsa, subito sotto. */-->
+        <span class="onboarding-badge" aria-hidden="true" th:unless="${stepId == 'sports'}"
               th:with="icon=${stepId == 'body'} ? 'person' : (${stepId == 'sports'} ? 'sport-running'
                           : (${stepId == 'goals'} ? 'race-flag' : (${stepId == 'notes'} ? 'doc'
                           : (${stepId == 'sync'} ? 'sync' : 'calendar'))))"><span
