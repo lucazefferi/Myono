@@ -46,6 +46,8 @@ public final class GymRules {
                and never two technical hip-hinge or bent-over exercises one after the other for a beginner.
                Several-joint exercises before single-joint ones for the same muscles; single-leg work straight after
                the main leg lifts; never a compound after the isolation of the muscles it needs.
+               The most demanding several-joint exercise of the card - a barbell lift, a pull-up - opens it, before
+               cable or machine work for the same muscles.
                Carries, sled and ergometer work come after all the strength work; larger muscle groups before
                smaller ones.
                At most two exercises of the same movement pattern in a card - and not both with the same tool
@@ -107,6 +109,13 @@ public final class GymRules {
                card is missing or a muscle the week under-serves, then with sets up to the limit above, then with
                longer rests on the main lifts - never with a second copy of a movement already there. "Few
                accessories" from the athlete means at most 3 after the main lifts.
+               WHERE THE SETS GO. The most sets go to what the goal needs. Spare minutes become a set or a second
+               movement for that, never shrugs, wrist curls, front raises or one more core exercise: at most 2 core
+               exercises and 6 core sets in a card. In a card that serves another sport, upper-body pushing never has
+               more sets than the legs or the pulling, and there is no chest isolation.
+               Someone with more than two years of training and recorded lifts keeps them: the week has each basic
+               lift in their records, or a close loaded variant, every leg day has a loaded hip hinge, and they never
+               get a bodyweight bridge or a band walk in an equipped gym.
                CHOOSE THE VARIANT FROM THEIR RECORDS. An exercise that is in their records, serves the goal and is in
                the catalogue is used (someone with a dumbbell Romanian deadlift in their records and "more glutes"
                gets it in every card). Never a light-tool variant for a strong lifter (no kettlebell hip thrust for
@@ -140,7 +149,7 @@ public final class GymRules {
                The gym leaves room for their other sport. Leg work is ANY loaded work for quadriceps, hamstrings,
                glutes or calves. The day before a hard session of that sport (intervals, a long run or ride, a race,
                a match, a simulation) the card has nothing for the muscles that session uses - no legs and no calves
-               before a run or a ride, and before a Hyrox simulation no heavy shoulder work either - and the grip is
+               before a run or a ride, and before a Hyrox simulation no heavy shoulder work, no sled and no ergometer either - and the grip is
                not exhausted.
                Put a card on a free day before you consider a day that already has a session; if it must share a day,
                the "why" says so. The heaviest leg card of the week goes on the free day that is at least
@@ -193,7 +202,7 @@ public final class GymRules {
                you say "two" of anything. Check each claim against the list: name only muscles that have an exercise
                in the card; "light" only for 2 sets or fewer; "the same exercises" only when the same names repeat;
                "rested grip" only when the card has no heavy pulling; name the exercise that is there (a lat pulldown
-               is not a pull-up). The card's name is what has the most sets in it. Do not describe a strength card
+               is not a pull-up). The card's name is what has the most sets in it, and fits its first exercise. Do not describe a strength card
                as endurance work, and say plainly when the place or a pain made you leave something out. Never speak
                of a load on a bodyweight card, or of machines when the card uses something else. When something is
                missing because of a pain, say the pain, not the gym. When a card is the day after a hard session, say

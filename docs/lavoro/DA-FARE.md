@@ -5062,10 +5062,15 @@ deve progettare la scheda»*. Quello che segue è rimasto fuori da quel giro, o 
   ponte per i glutei a due gambe (c'è solo quello su una gamba, troppo per chi rientra o non si è mai allenato) e una
   tirata; a casa con i manubri un hip thrust con carico. Il coach usa quello che c'è e lo dice. Sono dati di Davide.
   **Se non si fa:** chi si allena a corpo libero ha schede senza catena posteriore e quasi senza schiena.
-- **Il giudizio del personal trainer sulle schede di prova è «quasi», non «professionali»** (7,2 su 10 al secondo giro su
-  14 atleti; DECISIONI 2026-11-28 (9)): restavano esercizi doppi dello stesso schema, serie gonfiate per riempire i minuti,
-  esercizi poco adatti al livello. Le regole sono state affinate ancora dopo quel giro; il giudizio che conta è quello sul
-  campione vero dopo il deploy, sopra.
+- **Il giudizio del personal trainer sulle schede di prova è «quasi», non «professionali»**: 7,25, 7,2, 7,4 e 7,4 su 10
+  in quattro giri su 14 atleti (DECISIONI 2026-11-28 (9)). Nessuna scheda pericolosa; restano serie spese in accessori e
+  addome invece che nella priorità, fondamentali dei record lasciati fuori per gli avanzati, nomi che non dicono la scheda.
+  Riscrivere le regole non fa più salire il voto. Le strade, da scegliere con Luca: **(a)** provare il modello vero dopo il
+  deploy e far rileggere a Davide un campione; **(b)** una seconda chiamata in cui il coach rilegge la sua scheda contro
+  l'elenco L e la corregge (circa il doppio del costo); **(c)** far controllare a Java anche le regole che si contano -
+  al più due esercizi per schema, il tetto delle serie, al più due esercizi di addome - e richiederle al coach come oggi un
+  id sbagliato (è Java che giudica, cosa che il 28/11 Luca non voleva). **Se non si fa:** le schede sono corrette e sicure
+  ma un personal trainer ne rimanderebbe indietro una su due.
 - **La progressione fra le settimane non è stata toccata**, per scelta di Luca (*«per ora lasciamo la logica di
   progressione che c'è attualmente»*): i carichi li consiglia Java dallo storico, come prima, e il modello non scrive mai
   un peso. Non è lavoro da fare finché Luca non lo riapre: è scritto qui perché nessuno lo prenda per una dimenticanza.
