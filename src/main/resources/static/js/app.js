@@ -12839,3 +12839,192 @@ document.addEventListener('toggle', function (event) {
   document.addEventListener('htmx:afterSwap', chatOnScreen);
   window.addEventListener('popstate', chatOnScreen);
 })();
+
+/*
+ * Le tessere di «Cosa alleni» nell'ingresso (28/11, Davide, sul mock del ridisegno): una carta aperta alla volta. Toccata
+ * una tessera spenta si sceglie e si apre la sua carta, quella di prima si chiude con un'uscita breve; ritoccata una scelta
+ * si riapre con i suoi campi com'erano (non sono mai usciti dalla pagina: partono tutti con «Avanti»); si toglie solo dalla
+ * spunta in alto a destra, e allora non si apre un'altra carta: compare il riepilogo di quelle scelte, con quella tolta,
+ * così chi l'ha tolta per sbaglio lo vede. La carta si apre e si chiude con `hidden`, così il modulo che fa vedere quello che
+ * si apre la porta sullo schermo. Senza script la pagina mostra le carte di tutte le scelte, com'era.
+ */
+(function () {
+  'use strict';
+
+  // Il ripiego se `animationend` non arriva (una scheda in sottofondo): la durata vera è --motion-tap, nel foglio.
+  var LEAVE_LATEST_MS = 400;
+
+  function setUp(list) {
+    if (list.dataset.tilesReady) return;
+    list.dataset.tilesReady = 'true';
+    var recap = list.parentElement.querySelector('[data-discipline-recap]');
+    var rows = Array.prototype.slice.call(list.querySelectorAll('.discipline'));
+    var open = null;
+
+    function box(row) { return row.querySelector('.discipline-pick input[type="checkbox"]'); }
+    function body(row) { return row.querySelector('.discipline-body'); }
+    function name(row) { return (row.querySelector('.discipline-pick-name') || {}).textContent || ''; }
+
+    // Una carta che esce si nasconde alla fine della sua animazione, ma solo se nel frattempo non è tornata la carta
+    // aperta: A, B e di nuovo A in un attimo lasciava la carta di A nascosta con la tessera aperta (la revisione del 28/11).
+    function close(row, then) {
+      var card = body(row);
+      if (!card || card.hidden) { if (then) then(); return; }
+      var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (quiet) { card.hidden = true; if (then) then(); return; }
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        card.removeEventListener('animationend', finish);
+        card.classList.remove('is-leaving');
+        if (open !== row) card.hidden = true;
+        if (then) then();
+      }
+      card.classList.add('is-leaving');
+      card.addEventListener('animationend', finish);
+      window.setTimeout(finish, LEAVE_LATEST_MS);
+    }
+
+    function show(row) {
+      if (recap) recap.hidden = true;
+      if (open === row) return;
+      var before = open;
+      open = row;
+      var card = body(row);
+      if (card) card.classList.remove('is-leaving');
+      close(before && before !== row ? before : row, function () {
+        if (open !== row) return;
+        if (card) card.hidden = false;
+      });
+    }
+
+    function removed(row) {
+      if (open === row) open = null;
+      close(row);
+      if (!recap) return;
+      var chosen = rows.filter(function (one) { return box(one).checked; }).map(name);
+      var own = list.parentElement.querySelector('.onboarding-other input[type="text"]');
+      if (own && own.value.trim()) chosen.push(own.value.trim());
+      var sentence = chosen.length
+          ? list.dataset.recapChosen.replace('%LIST%', chosen.join(', '))
+          : list.dataset.recapNone;
+      recap.textContent = sentence + ' ' + list.dataset.recapRemoved.replace('%NAME%', name(row));
+      recap.hidden = false;
+    }
+
+    rows.forEach(function (row) {
+      var card = body(row);
+      if (card) card.hidden = true;
+    });
+    // Tornata da un rifiuto, la pagina apre la carta che lo dice.
+    var refused = rows.filter(function (row) { return row.querySelector('.field-error'); })[0];
+    if (refused) show(refused);
+
+    list.addEventListener('click', function (event) {
+      var pick = event.target.closest('.discipline-pick');
+      if (!pick) return;
+      var row = pick.closest('.discipline');
+      var tick = box(row);
+      // Il clic che arriva sulla casella (la tastiera, uno screen reader) lo segue il change qui sotto.
+      if (event.target === tick) return;
+      event.preventDefault();
+      if (tick.checked && event.target.closest('.discipline-pick-tick')) {
+        tick.checked = false;
+        removed(row);
+        return;
+      }
+      tick.checked = true;
+      show(row);
+    });
+    list.addEventListener('change', function (event) {
+      var row = event.target.closest('.discipline');
+      if (!row || event.target !== box(row)) return;
+      if (event.target.checked) show(row);
+      else removed(row);
+    });
+  }
+
+  function onPage() {
+    var list = document.querySelector('[data-discipline-tiles]');
+    if (list) setUp(list);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onPage);
+  else onPage();
+})();
+
+/*
+ * I cursori dell'ingresso (28/11, il ridisegno): peso, altezza e peso target portano `data-dial="min,max,passo,partenza"`, e
+ * qui prendono − e + accanto al numero e un cursore sotto. Il campo di testo resta quello che parte con il modulo: i bottoni
+ * e il cursore lo scrivono, con la virgola della lingua della pagina, e un numero scritto a mano sposta il cursore. Il cursore
+ * non ha un nome, quindi non parte. Senza script resta il campo di prima.
+ */
+(function () {
+  'use strict';
+
+  function setUp(dial) {
+    if (dial.classList.contains('is-dial')) return;
+    var field = dial.querySelector('input[type="text"]');
+    var spec = (dial.dataset.dial || '').split(',').map(Number);
+    if (!field || spec.length < 3 || spec.some(isNaN)) return;
+    var min = spec[0], max = spec[1], step = spec[2], start = spec.length > 3 ? spec[3] : (min + max) / 2;
+    var comma = (0.5).toLocaleString(document.documentElement.lang || undefined).charAt(1) === ',';
+    var decimals = String(step).indexOf('.') < 0 ? 0 : String(step).split('.')[1].length;
+
+    function read() {
+      var value = parseFloat(String(field.value).replace(',', '.'));
+      return isNaN(value) ? null : value;
+    }
+    function write(value) {
+      var kept = Math.min(max, Math.max(min, Math.round(value / step) * step));
+      var text = kept.toFixed(decimals);
+      if (decimals && /\.0+$/.test(text)) text = String(Math.round(kept));
+      field.value = comma ? text.replace('.', ',') : text;
+      range.value = String(kept);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function button(sign, label) {
+      var press = document.createElement('button');
+      press.type = 'button';
+      press.className = 'onboarding-dial-step';
+      press.textContent = sign;
+      press.setAttribute('aria-label', label);
+      press.addEventListener('click', function () {
+        var now = read();
+        // Sul campo vuoto il primo tocco scrive il numero che il cursore mostra, non quello accanto.
+        write(now === null ? start : now + (sign === '+' ? step : -step));
+      });
+      return press;
+    }
+
+    var steps = document.createElement('span');
+    steps.className = 'onboarding-dial-steps';
+    steps.appendChild(button('−', '−' + String(step)));
+    steps.appendChild(button('+', '+' + String(step)));
+    var range = document.createElement('input');
+    range.type = 'range';
+    range.className = 'onboarding-dial-range';
+    range.min = String(min);
+    range.max = String(max);
+    range.step = String(step);
+    range.value = String(read() === null ? start : read());
+    range.setAttribute('aria-label', field.getAttribute('aria-label') || '');
+    range.addEventListener('input', function () { write(parseFloat(range.value)); });
+    field.addEventListener('input', function (event) {
+      if (event.target !== field || !event.isTrusted) return;
+      var now = read();
+      if (now !== null) range.value = String(Math.min(max, Math.max(min, now)));
+    });
+    dial.appendChild(steps);
+    dial.appendChild(range);
+    dial.classList.add('is-dial');
+  }
+
+  function onPage() {
+    document.querySelectorAll('.onboarding [data-dial]').forEach(setUp);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onPage);
+  else onPage();
+})();

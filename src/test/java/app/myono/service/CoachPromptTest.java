@@ -259,6 +259,17 @@ class CoachPromptTest {
                 .contains("CROSSFIT (declared: 2 years, beginner)");
     }
 
+    /** La disciplina che l'app non ha, scritta nell'ingresso (28/11, V261): il coach la legge con il nome, non come «OTHER». */
+    @Test
+    @DisplayName("a discipline the app does not have reaches the coach by its written name")
+    void theWrittenDisciplineIsNamed() {
+        String context = prompt.athleteContext(profile("Sam", null, null), List.of(
+                new app.myono.dto.AthleteDiscipline(app.myono.model.SportType.OTHER, null, null,
+                        new app.myono.dto.AthleteDiscipline.Level(4, null, null, null, null), "Motocross")), null, null);
+        assertThat(context).contains("OTHER \"Motocross\" (a sport the app does not have, named by the athlete)"
+                + " (declared: 4 years)");
+    }
+
     @Test
     @DisplayName("memories are dated, because context ages - in the shared block, not in this one")
     void includesMemoryDates() {

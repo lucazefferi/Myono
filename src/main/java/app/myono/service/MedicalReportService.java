@@ -308,7 +308,9 @@ public class MedicalReportService {
     String athleteLine(UUID userId, MedicalReport report) {
         StringBuilder line = new StringBuilder();
         if (users != null) {
-            String sports = users.getDisciplines(userId).stream().map(d -> d.sport().name().toLowerCase(Locale.ROOT).replace('_', ' '))
+            String sports = users.getDisciplines(userId).stream().map(d -> d.ownName() != null
+                            ? CoachTopicPolicy.withoutMedicineNames(d.ownName())
+                            : d.sport().name().toLowerCase(Locale.ROOT).replace('_', ' '))
                     .distinct().collect(java.util.stream.Collectors.joining(", "));
             if (!sports.isEmpty()) {
                 line.append("ATHLETE TRAINS: ").append(sports).append('\n');

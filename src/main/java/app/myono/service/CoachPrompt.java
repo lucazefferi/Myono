@@ -534,7 +534,13 @@ public class CoachPrompt {
         if (level != null) {
             said.add("declared: " + level);
         }
-        return said.isEmpty() ? discipline.sport().id() : discipline.sport().id() + " (" + String.join("; ", said) + ")";
+        // La disciplina che l'app non ha (28/11, V261): il nome scritto nell'ingresso, come quello di una seduta «Altro»
+        // (DashboardCommentService), già ripulito da DisciplineChoice; senza, il coach leggerebbe solo «OTHER». È testo
+        // dell'atleta nel messaggio di sistema, che UnnamedMedicines non riscrive: un farmaco scritto lì non passa (S-151).
+        String name = discipline.ownName() == null ? discipline.sport().id()
+                : discipline.sport().id() + " \"" + CoachTopicPolicy.withoutMedicineNames(discipline.ownName())
+                        + "\" (a sport the app does not have, named by the athlete)";
+        return said.isEmpty() ? name : name + " (" + String.join("; ", said) + ")";
     }
 
     /**

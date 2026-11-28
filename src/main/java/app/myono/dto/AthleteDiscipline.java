@@ -23,9 +23,21 @@ import java.math.BigDecimal;
  * @param weeklySessions weekly session target, for the others
  * @param level          what the athlete says about how long they have trained this and how fast
  *     or strong they are. Never null; {@link Level#NOTHING_DECLARED} when they said nothing.
+ * @param sportName      the name the athlete wrote for a discipline the app does not have, on the {@link SportType#OTHER}
+ *     row only (28/11, V261); null everywhere else
  */
 public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions,
-        Level level) {
+        Level level, String sportName) {
+
+    /** A discipline the app has: no name of its own. */
+    public AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer weeklySessions, Level level) {
+        this(sport, weeklyKm, weeklySessions, level, null);
+    }
+
+    /** The name the page and the coach say: the one written for «Altro», or null to use the sport's own. */
+    public String ownName() {
+        return sport == SportType.OTHER && sportName != null && !sportName.isBlank() ? sportName : null;
+    }
 
     /**
      * Quello che l'atleta dichiara di se' in questa disciplina, e nient'altro.

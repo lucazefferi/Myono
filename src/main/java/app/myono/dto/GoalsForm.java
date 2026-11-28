@@ -38,7 +38,9 @@ public class GoalsForm {
      * edited on one page and read on another harder to reason about than it needed to be.
      *
      * <p>Every sport is present even when none is ticked, because a checkbox that is off still has
-     * to render and indexed binding needs the same list out and back. Filtering happens on save.
+     * to render and indexed binding needs the same list out and back. Filtering happens on save. Last comes the
+     * {@link SportType#OTHER} row (28/11, V261), always ticked: what decides whether it is kept is its name, so a page
+     * that lists the ticked rows skips it ({@link DisciplineChoice#isOwnDiscipline}) or says the name.
      */
     private List<DisciplineChoice> disciplines = new ArrayList<>();
 
@@ -76,6 +78,16 @@ public class GoalsForm {
             }
             form.disciplines.add(row);
         }
+        // In fondo, la disciplina che l'app non ha (28/11, V261): sempre presente, come le altre, cosi' le pagine che non la
+        // chiedono la portano nascosta e un salvataggio non la cancella. La spunta e' il nome: senza, la riga non si tiene.
+        DisciplineChoice own = new DisciplineChoice(SportType.OTHER);
+        AthleteDiscipline stored = bySport.get(SportType.OTHER);
+        own.setSelected(true);
+        if (stored != null) {
+            own.setSportName(stored.ownName());
+            own.setYearsTraining(stored.level().yearsTraining());
+        }
+        form.disciplines.add(own);
         return form;
     }
 
@@ -86,10 +98,15 @@ public class GoalsForm {
 
     /** The disciplines the athlete ticked, ready to store. */
     public List<AthleteDiscipline> selectedDisciplines() {
-        return disciplines.stream()
+        // La prima riga di uno sport vince, come in of(): una richiesta scritta a mano con due righe dello stesso sport -
+        // e dal 28/11 ogni testo sconosciuto è OTHER - faceva due INSERT sulla stessa chiave, un 500.
+        Map<SportType, AthleteDiscipline> bySport = new java.util.LinkedHashMap<>();
+        disciplines.stream()
+                .filter(java.util.Objects::nonNull)
                 .map(DisciplineChoice::toDiscipline)
                 .filter(java.util.Objects::nonNull)
-                .toList();
+                .forEach(row -> bySport.putIfAbsent(row.sport(), row));
+        return List.copyOf(bySport.values());
     }
 
     public List<DisciplineChoice> getDisciplines() {

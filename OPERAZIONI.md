@@ -3579,6 +3579,13 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
+**V261: la disciplina che l'app non ha** (28/11, DECISIONI 2026-11-28 (13)). Aggiunge `user_disciplines.sport_name`
+(`VARCHAR(40)`, vuota) con un `CHECK` che la vuole solo sulla riga `OTHER` e non vuota: una colonna senza default, nessuna
+riscrittura, e il `CHECK` vale su righe che oggi l'hanno tutte vuota. **Durante il deploy** la versione di prima non legge e non
+scrive la colonna: un atleta che salva «Cosa alleni» o gli obiettivi da lì perde la sua disciplina scritta, se l'aveva appena
+scritta nel minuto dell'avvio (nessuno l'ha prima del deploy). **Tornare a una versione di prima** regge: la riga `OTHER` si legge
+come «Altro», e un salvataggio degli obiettivi da quella versione la toglie. Niente da fare su Railway, nessuna variabile.
+
 **V250: via il Premium** (24/11, DECISIONI 2026-11-24 (6), DA-FARE §107). `users.plan = 'PREMIUM'` diventa `PRO` (i tester:
 il mese non riparte, `plan_since` resta), il `CHECK` ammette solo `FREE` e `PRO`, e i contatori anonimi della pagina «App» del
 Premium si sommano a quelli del Pro dello stesso giorno. **Durante il deploy** la versione di prima può ancora scrivere

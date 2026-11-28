@@ -77,9 +77,13 @@
                                                 </th:block>
                                                 <th:block th:case="'sports'">
                                                     <!--/* Solo il nome: quante volte a settimana lo chiede il piano (31/10). */-->
-                                                    <span th:each="row : ${goalsForm.disciplines}" th:if="${row.selected}"
+                                                    <span th:each="row : ${goalsForm.disciplines}" th:if="${row.selected and !row.ownDiscipline}"
                                                           th:with="sport=#{'sport.' + ${row.messageSuffix}}"
                                                           th:text="${sport}">Running</span>
+                                                    <!--/* La disciplina scritta a mano (V261), con il suo nome: la riga c'è sempre, il nome no. */-->
+                                                    <span th:each="row : ${goalsForm.disciplines}"
+                                                          th:if="${row.ownDiscipline and !#strings.isEmpty(row.sportName)}"
+                                                          th:text="${row.sportName}">Motocross</span>
                                                 </th:block>
                                                 <th:block th:case="'goals'">
                                                     <span th:each="goal : ${goalsForm.selected()}"

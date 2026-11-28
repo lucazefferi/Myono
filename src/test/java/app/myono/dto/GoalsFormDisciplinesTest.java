@@ -46,19 +46,72 @@ class GoalsFormDisciplinesTest {
     void everySportIsOffered() {
         GoalsForm form = formWith(List.of());
 
-        assertThat(form.getDisciplines()).hasSize(SportType.declarable().size());
+        // Le nove, e in fondo la riga della disciplina che l'app non ha (28/11, V261), che non è una tessera.
+        assertThat(form.getDisciplines()).hasSize(SportType.declarable().size() + 1);
         assertThat(form.getDisciplines())
                 .extracting(DisciplineChoice::getSport)
-                .containsExactly("RUNNING", "TRAIL", "STRENGTH", "WALKING", "HIKING", "SWIMMING", "HYROX", "OCR", "CROSSFIT");
-        assertThat(form.getDisciplines()).allSatisfy(row -> assertThat(row.isSelected()).isFalse());
+                .containsExactly("RUNNING", "TRAIL", "STRENGTH", "WALKING", "HIKING", "SWIMMING", "HYROX", "OCR", "CROSSFIT",
+                        "OTHER");
+        assertThat(form.getDisciplines()).filteredOn(row -> !row.isOwnDiscipline())
+                .allSatisfy(row -> assertThat(row.isSelected()).isFalse());
+        assertThat(form.selectedDisciplines()).isEmpty();
     }
 
-    /** OTHER is where unrecognised imports land; nobody sets out to train it. */
+    /**
+     * OTHER is where unrecognised imports land, and since 28/11 also the discipline the athlete writes in the entrance
+     * («La tua disciplina non è tra queste? Inseriscila qui»): stored only with a name, and the name is cleaned as a
+     * session's «Altro» is, because it reaches the coach.
+     */
     @Test
-    @DisplayName("OTHER is not offered as a choice")
-    void otherIsNotSelectable() {
-        assertThat(formWith(List.of()).getDisciplines())
-                .noneMatch(row -> "OTHER".equals(row.getSport()));
+    @DisplayName("OTHER is stored only with its name, cleaned")
+    void otherIsOnlyAWrittenDiscipline() {
+        GoalsForm form = formWith(List.of());
+        DisciplineChoice own = row(form, SportType.OTHER);
+        assertThat(own.isOwnDiscipline()).isTrue();
+        assertThat(form.selectedDisciplines()).as("senza nome non c'è niente da tenere").isEmpty();
+
+        own.setSportName("  Moto\"cross  ");
+        own.setYearsTraining(4);
+        assertThat(form.selectedDisciplines()).singleElement().satisfies(stored -> {
+            assertThat(stored.sport()).isEqualTo(SportType.OTHER);
+            assertThat(stored.ownName()).isEqualTo("Moto cross");
+            assertThat(stored.level().yearsTraining()).isEqualTo(4);
+        });
+    }
+
+    /** Uno sport in declarable() e non nella griglia non partirebbe dall'ingresso, e il suo salva lo cancellerebbe. */
+    @Test
+    @DisplayName("the entrance grid has exactly the declarable sports")
+    void theGridHasEverySport() {
+        assertThat(DisciplineChoice.ONBOARDING_GRID).containsExactlyInAnyOrderElementsOf(SportType.declarable());
+    }
+
+    /** Due righe dello stesso sport in una richiesta scritta a mano: la prima vince, come in of(), e non due INSERT. */
+    @Test
+    @DisplayName("two rows of one sport store one")
+    void oneSportIsStoredOnce() {
+        GoalsForm form = formWith(List.of());
+        DisciplineChoice first = new DisciplineChoice(SportType.OTHER);
+        first.setSelected(true);
+        first.setSportName("Motocross");
+        DisciplineChoice second = new DisciplineChoice(SportType.OTHER);
+        second.setSelected(true);
+        second.setSportName("Enduro");
+        List<DisciplineChoice> rows = new java.util.ArrayList<>(List.of(first, second));
+        rows.add(null);
+        form.setDisciplines(rows);
+        assertThat(form.selectedDisciplines()).extracting(AthleteDiscipline::ownName).containsExactly("Motocross");
+    }
+
+    @Test
+    @DisplayName("a stored OTHER comes back with its name and years")
+    void aWrittenDisciplineComesBack() {
+        GoalsForm form = formWith(List.of(new AthleteDiscipline(SportType.OTHER, null, null,
+                new AthleteDiscipline.Level(6, null, null, null, null, null, null, null, null), "Motocross")));
+        DisciplineChoice own = row(form, SportType.OTHER);
+        assertThat(own.getSportName()).isEqualTo("Motocross");
+        assertThat(own.getYearsTraining()).isEqualTo(6);
+        assertThat(form.selectedDisciplines()).extracting(AthleteDiscipline::ownName).containsExactly("Motocross");
     }
 
     @Test

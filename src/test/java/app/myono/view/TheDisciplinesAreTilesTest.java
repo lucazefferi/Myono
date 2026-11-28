@@ -51,15 +51,17 @@ class TheDisciplinesAreTilesTest {
     }
 
     @Test
-    @DisplayName("il foglio di stile: tessere in una colonna, la carta di una non scelta nascosta")
+    @DisplayName("il foglio di stile: tessere in tre colonne, la carta di una non scelta nascosta")
     void theSheetHidesTheUntickedCard() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css)
                 .contains(".onboarding .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }")
                 .contains(".onboarding .onboarding-disciplines { display: grid; gap: 8px;");
-        assertThat(css).as("una colonna: niente colonne della griglia sulle tessere")
-                .doesNotContainPattern("\\.onboarding-disciplines[^{]*\\{[^}]*grid-template-columns");
+        // Dal 28/11 tre righe da tre (Davide, sul mock del ridisegno): fino ad allora una colonna, con le carte sotto a ogni
+        // tessera; ora le carte stanno sotto alla griglia, una alla volta (app.js, «Le tessere di Cosa alleni»).
+        assertThat(css).as("tre colonne")
+                .contains(".onboarding .onboarding-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); }");
         // I 64 punti della tessera li chiede alla cascata TheDisciplineTileIs64Test: letti da questa regola, una
         // regola scritta dopo li riportava a 40 con la prova verde (verifiche del taglio 10, C4).
     }

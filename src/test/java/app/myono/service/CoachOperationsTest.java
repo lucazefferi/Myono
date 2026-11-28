@@ -347,6 +347,28 @@ class CoachOperationsTest {
                 .contains("\"weeklySessions\":4");
     }
 
+    /**
+     * La disciplina scritta nell'ingresso (28/11, V261) resta quando il coach cambia le sedute di un'altra: il «Sì» salva
+     * l'elenco intero (DELETE e INSERT), e la proposta che la lasciava fuori la cancellava senza dirlo (la revisione del 28/11).
+     */
+    @Test
+    @DisplayName("a discipline the athlete wrote stays when the coach changes another one")
+    void theWrittenDisciplineSurvivesAProposal() {
+        when(users.getGoalsForm(athlete)).thenReturn(GoalsForm.of(List.of(), null, List.of(
+                new AthleteDiscipline(SportType.RUNNING, null, 3),
+                new AthleteDiscipline(SportType.OTHER, null, null,
+                        new AthleteDiscipline.Level(4, null, null, null, null), "Motocross"))));
+        when(users.validateGoals(eq(athlete), any(GoalsForm.class))).thenReturn(null);
+
+        operations.proposeGoalChanges(null, null,
+                List.of(new CoachOperations.DisciplineTarget("RUNNING", null, 4, true)),
+                context("Porta la corsa a quattro sedute."));
+
+        assertThat(conversation.getPendingActionPayload())
+                .contains("\"sport\":\"OTHER\"")
+                .contains("\"sportName\":\"Motocross\"");
+    }
+
     // ---- Modifiche alla singola seduta, di questa settimana o della prossima ----
 
     private static final java.time.LocalDate MON = java.time.LocalDate.of(2026, 8, 24);

@@ -72,6 +72,12 @@ public class DisciplineChoice {
     private String skillLevel;
 
     /**
+     * Il nome della disciplina che l'app non ha, sulla riga {@link SportType#OTHER} (28/11, V261): «La tua disciplina non è
+     * tra queste? Inseriscila qui». La riga c'è quando il nome c'è: vuoto, non si tiene.
+     */
+    private String sportName;
+
+    /**
      * Le caselle dei tempi, una per parte (26/11): {@code oneKmM} e {@code oneKmS} per il passo sul km, {@code fiveKm…},
      * {@code hundred…}, e {@code fullH}, {@code fullM}, {@code fullS} (e {@code half…}) per i tempi di Hyrox. Un tester su
      * iPhone non poteva scrivere il passo: il campo era uno solo, «5:30», con la tastiera numerica, e la tastiera numerica
@@ -100,7 +106,8 @@ public class DisciplineChoice {
     }
 
     /**
-     * The row as something to store, or {@code null} when the athlete did not tick it.
+     * The row as something to store, or {@code null} when the athlete did not tick it - or, for the {@link SportType#OTHER}
+     * row, did not write a name.
      *
      * <p>Targets are cleared for the unit this sport does not use, so a value left behind by
      * switching a checkbox on and off cannot be saved against the wrong column.
@@ -110,6 +117,12 @@ public class DisciplineChoice {
             return null;
         }
         SportType type = SportType.normalize(sport);
+        // Una disciplina scritta a mano è il suo nome, ripulito come quello di una seduta «Altro» (cleanSportName: arriva
+        // al coach dentro ai dati dell'atleta); senza nome non c'è niente da tenere. Ha solo gli anni.
+        if (type == SportType.OTHER) {
+            String name = app.myono.model.PlannedSession.cleanSportName(sportName);
+            return name == null ? null : new AthleteDiscipline(type, null, null, level(type), name);
+        }
         // Both, not one or the other. This used to keep only the kilometres for a distance sport
         // and only the sessions for the rest, which meant a runner who wrote "15 km a week" had
         // declared no sessions at all - and the dashboard's percentage counts sessions, so their
@@ -140,6 +153,40 @@ public class DisciplineChoice {
 
     /** {@code chk_user_disciplines_km}. */
     private static final int MAX_WEEKLY_KM = 2000;
+
+    /**
+     * L'ordine delle nove tessere di «Cosa alleni» nell'ingresso, tre righe da tre (28/11, Davide: «corsa, palestra, hyrox,
+     * trail running, crossfit, OCR, camminata», poi «il trekking mettilo a fianco alla camminata, il nuoto per ultimo»).
+     * Solo lì: {@link app.myono.model.SportType#declarable()} resta l'ordine delle altre pagine e del prompt.
+     */
+    public static final java.util.List<SportType> ONBOARDING_GRID = java.util.List.of(
+            SportType.RUNNING, SportType.STRENGTH, SportType.HYROX,
+            SportType.TRAIL, SportType.CROSSFIT, SportType.OCR,
+            SportType.WALKING, SportType.HIKING, SportType.SWIMMING);
+
+    /**
+     * Le quattro fasce degli anni di pratica nell'ingresso (28/11, il ridisegno: Davide ha voluto quattro tessere, «meno di
+     * 1», «1-3», «3-5», «più di 5», al posto del numero esatto): il valore che ogni tessera manda, il numero che sta nel
+     * mezzo della sua fascia.
+     */
+    public static final java.util.List<Integer> YEARS_BANDS = java.util.List.of(0, 2, 4, 6);
+
+    /**
+     * La tessera accesa per gli anni salvati o scritti: il numero della sua fascia, o null se non c'è niente o non si
+     * legge.
+     */
+    public static Integer yearsBand(Object years) {
+        if (years == null) {
+            return null;
+        }
+        int value;
+        try {
+            value = Integer.parseInt(years.toString().strip());
+        } catch (NumberFormatException unreadable) {
+            return null;
+        }
+        return value < 1 ? 0 : value <= 3 ? 2 : value <= 5 ? 4 : 6;
+    }
 
     /**
      * I km a settimana come si scrivono sulla pagina degli obiettivi: fino a quattro cifre, la virgola o
@@ -552,6 +599,19 @@ public class DisciplineChoice {
 
     public String getSport() {
         return sport;
+    }
+
+    public String getSportName() {
+        return sportName;
+    }
+
+    public void setSportName(String sportName) {
+        this.sportName = sportName;
+    }
+
+    /** La riga della disciplina che l'app non ha: l'ingresso la disegna sotto alla griglia, non come una tessera. */
+    public boolean isOwnDiscipline() {
+        return SportType.normalize(sport) == SportType.OTHER;
     }
 
     public void setSport(String sport) {

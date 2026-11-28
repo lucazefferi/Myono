@@ -88,7 +88,7 @@
                   sedute a settimana, i chilometri dove vogliono dire qualcosa, e - se ne ha - la
                   tendina dei suoi obiettivi.
                 */-->
-                <li class="discipline" th:each="row, i : *{disciplines}">
+                <li class="discipline" th:each="row, i : *{disciplines}" th:unless="${row.ownDiscipline}">
                     <!--/* L'icona accanto al nome: "affianca tutte le icone alla disciplina nella
                          sezione di selezione delle attivita' che utente allena e obiettivi". Cinque
                          righe di testo si scorrono leggendole; con le sagome accanto si trova quella
@@ -192,6 +192,13 @@
                 </li>
 
             </ul>
+            <!--/* La disciplina che l'app non ha, scritta nell'ingresso (28/11, V261): qui non si chiede, e viaggia nascosta
+                 come gli obiettivi nell'ingresso, o il salva di questa pagina la toglierebbe. */-->
+            <th:block th:each="row, i : *{disciplines}" th:if="${row.ownDiscipline}">
+                <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
+                <input type="hidden" th:field="*{disciplines[__${i.index}__].sportName}">
+            </th:block>
 
         </details>
 
