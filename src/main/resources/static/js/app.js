@@ -12706,3 +12706,136 @@ document.addEventListener('toggle', function (event) {
     mostra(box, svg, punti[dopo]);
   });
 })();
+
+/*
+ * Le notifiche dei messaggi del coach, nell'app (27/11; DECISIONI 2026-11-27 (9)).
+ *
+ * Alla prima apertura dopo l'accesso, con l'interruttore acceso (lo chiede al server, /api/notifiche), il telefono chiede il
+ * suo permesso - iOS e Android 13+ lo mostrano una volta sola - e il codice che Apple o Google danno all'app va al server
+ * con la sessione. Poi una volta al giorno, per tenerlo vivo e per raccogliere un codice cambiato. Negato, non si chiede
+ * più: si riaccende dalle impostazioni del telefono. Il codice resta nel telefono (localStorage) solo per toglierlo
+ * all'uscita: il modulo di «Esci» lo porta (pushToken), e il server toglie quel telefono a chi esce.
+ *
+ * E la chat sullo schermo: le notifiche di Myono si tolgono dal centro notifiche, e su Android il servizio che le riceve sa
+ * che deve tacere (chatShown). Su iPhone lo sa il plugin da solo, dall'indirizzo della pagina.
+ *
+ * Fuori dall'app, o in un'app di prima senza i comandi, non fa niente.
+ */
+(function () {
+  'use strict';
+  var DONE_KEY = 'myono-push-day';
+  var TOKEN_KEY = 'myono-push-token';
+
+  function plugin() {
+    var capacitor = window.Capacitor;
+    var native = capacitor && typeof capacitor.isNativePlatform === 'function' && capacitor.isNativePlatform()
+      && capacitor.Plugins && capacitor.Plugins.MyonoHealth;
+    return native && typeof native.enableNotifications === 'function' ? native : null;
+  }
+
+  function read(key) {
+    try { return window.localStorage.getItem(key); } catch (blocked) { return null; }
+  }
+
+  function write(key, value) {
+    try {
+      if (value === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, value);
+    } catch (blocked) { /* senza memoria si rifà domani */ }
+  }
+
+  function csrfHeaders() {
+    var token = document.querySelector('meta[name="_csrf"]');
+    var header = document.querySelector('meta[name="_csrf_header"]');
+    var headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+    if (token && token.content && header && header.content) headers[header.content] = token.content;
+    return headers;
+  }
+
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  /**
+   * Il permesso, il codice, la registrazione: al più una volta al giorno, o subito con force (l'interruttore acceso).
+   *
+   * Il giorno si segna solo quando la cosa è finita davvero - il telefono registrato, l'interruttore spento, il permesso
+   * negato - mai prima di chiedere: segnato in partenza, la pagina d'accesso (che carica questo script, senza sessione) lo
+   * consumava, e il telefono non si registrava fino al giorno dopo (revisione del 28/11). E solo con un atleta entrato: la
+   * pagina d'accesso invece lo cancella, così chi entra dopo, anche un altro atleta sullo stesso telefono, registra subito
+   * il telefono a sé (la riga passa a lui) e i messaggi di prima non arrivano più sulla sua schermata di blocco.
+   */
+  function registerThePhone(force) {
+    var native = plugin();
+    if (!native || !document.querySelector('meta[name="_csrf"]')) return;
+    if (!document.body || !document.body.hasAttribute('data-zone')) {
+      write(DONE_KEY, null);
+      return;
+    }
+    if (!force && read(DONE_KEY) === today()) return;
+    var done = function () { write(DONE_KEY, today()); return null; };
+    fetch('/api/notifiche', { headers: { Accept: 'application/json' }, credentials: 'same-origin', redirect: 'manual' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (state) {
+        if (!state) return null;
+        if (state.on !== true) return done();
+        return native.notificationStatus().then(function (status) {
+          if (!status || status.state === 'denied') return done();
+          return native.enableNotifications();
+        });
+      })
+      .then(function (device) {
+        if (!device || !device.token || !device.platform) return null;
+        write(TOKEN_KEY, device.token);
+        return fetch('/api/notifiche/dispositivo', {
+          method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', redirect: 'manual',
+          body: JSON.stringify({ platform: device.platform, token: device.token })
+        }).then(function (response) { if (response.ok || response.status === 409) done(); });
+      })
+      // Un rifiuto del telefono (negato, Firebase non configurato) ha un codice e si riprova domani; la rete caduta no, si
+      // riprova alla pagina dopo. Nessuna frase: l'app funziona come prima.
+      .catch(function (refused) { if (refused && refused.code) done(); });
+  }
+
+  /** La chat sullo schermo: via le notifiche di Myono, e Android tace finché resta lì. */
+  function chatOnScreen() {
+    var native = plugin();
+    if (!native) return;
+    var onChat = /^\/chat(\/|$)/.test(window.location.pathname);
+    if (typeof native.chatShown === 'function') native.chatShown({ on: onChat }).catch(function () {});
+    if (onChat && typeof native.clearNotifications === 'function') native.clearNotifications().catch(function () {});
+  }
+
+  /** «Esci» porta il codice del telefono, e il server toglie quel telefono a chi esce. */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement) || !/\/logout$/.test(form.getAttribute('action') || '')) return;
+    var token = read(TOKEN_KEY);
+    if (!token || form.querySelector('input[name="pushToken"]')) return;
+    var field = document.createElement('input');
+    field.type = 'hidden';
+    field.name = 'pushToken';
+    field.value = token;
+    form.appendChild(field);
+    write(TOKEN_KEY, null);
+    write(DONE_KEY, null);
+  }, true);
+
+  function onPage() {
+    // «I tuoi consensi»: la sezione c'è solo se l'app sa fare le notifiche; appena accese, il telefono si registra subito.
+    var section = document.querySelector('[data-push-section]');
+    if (section && plugin()) {
+      section.hidden = false;
+      if (section.querySelector('.consent-now') && section.querySelector('[aria-checked="true"]')) {
+        registerThePhone(true);
+      }
+    }
+    registerThePhone(false);
+    chatOnScreen();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onPage);
+  else onPage();
+  // Home, Calendario e Chat cambiano senza ricaricare: la pagina nuova arriva nel <main>.
+  document.addEventListener('htmx:afterSwap', chatOnScreen);
+  window.addEventListener('popstate', chatOnScreen);
+})();

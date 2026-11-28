@@ -64,9 +64,17 @@ public class SessionTerminator {
     private final SessionRegistry sessions;
     private final UserAccountRepository accounts;
 
+    private app.myono.service.push.PushDevices pushDevices;
+
     public SessionTerminator(SessionRegistry sessions, UserAccountRepository accounts) {
         this.sessions = sessions;
         this.accounts = accounts;
+    }
+
+    /** I telefoni delle notifiche, che se ne vanno con le altre sessioni ({@link #endOtherSessions}). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPushDevices(app.myono.service.push.PushDevices pushDevices) {
+        this.pushDevices = pushDevices;
     }
 
     /**
@@ -121,6 +129,10 @@ public class SessionTerminator {
      * kept it alive for ever (scan S-024). An expired session is signed out by the concurrency
      * filter on its next request; its remember-me cookie is already worthless, because the password
      * change revoked the tokens behind it.
+     *
+     * <p>Dal 28/11 se ne vanno anche i telefoni delle notifiche dell'atleta, tutti: una sessione chiusa non apre più l'app,
+     * ma il suo telefono continuava a ricevere le prime righe dei messaggi del coach (revisione delle notifiche). Il telefono
+     * di chi cambia la password si registra di nuovo alla prossima apertura dell'app.
      */
     public void endOtherSessions(HttpServletRequest request) {
         Authentication signedIn = SecurityContextHolder.getContext().getAuthentication();
@@ -133,6 +145,9 @@ public class SessionTerminator {
             if (!session.getSessionId().equals(keep)) {
                 session.expireNow();
             }
+        }
+        if (pushDevices != null && signedIn.getPrincipal() instanceof CurrentUserPrincipal athlete) {
+            pushDevices.forgetAll(athlete.userId());
         }
     }
 

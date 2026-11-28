@@ -65,7 +65,9 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
             "import_jobs", Set.of("claim_token", "stored_path"),
             "ai_memory", Set.of("embedding"),
             // Chi ha cambiato il piano o lo stato (V246) è un admin, un'altra persona: la riga esce, il suo id no.
-            "account_changes", Set.of("actor_id"));
+            "account_changes", Set.of("actor_id"),
+            // Il codice di un telefono delle notifiche (V258) è l'indirizzo per mandargliene una: esce il telefono, non lui.
+            "push_devices", Set.of("token"));
 
     /** La colonna di una tabella figlia che nomina la madre, e la madre. */
     private record Parent(String column, String table) {

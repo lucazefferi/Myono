@@ -1046,6 +1046,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 - 2026-11-27 (3) — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
 - 2026-11-27 (6) — La cartolina nell'app: «Salva l'immagine» e «Condividi» li fa il telefono, non la condivisione di WKWebView
+- 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
 
 ### Sicurezza, dati e produzione
 
@@ -54695,6 +54696,69 @@ un atleta, dalla lettura sola di `aiLimits`, e che si rilegge), `AiAllowanceTest
 `AdminUsersTest` (il massimo di oggi, la barra di un periodo), `TheAdminPagesQueriesIT` (la settimana nella query),
 `TheAdminPagesIT` (la pagina resa), `AthletePlanCapsTest` e `TheLimitsPageIsCurrentTest` (i contatori a zero). Catture a 360 e
 402, Bento e Galassia.
+
+## 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
+
+Davide, 27/11: *«Aggiungi le notifiche push per i messaggi in chat del coach così mandiamo un solo workflow mobile con tutto»*.
+Le scelte, sue e di Luca, in quest'ordine: il testo del messaggio fino a tre righe sulla schermata di blocco; anche le
+risposte; in tempo reale (Luca: *«ci interessa avere le notifiche RealTime? Sì»*), quindi Firebase su Android e non un
+controllo ogni quindici minuti; il titolo **«Myono»**, non «Coach»; una notifica per messaggio; l'anteprima la nasconde il
+telefono; **l'interruttore acceso di default**; lo sviluppo sul ramo `notifiche-mobile`, il progetto passato prima da un
+architetto (*«fagli fare un giro da un architetto [...] performance e sicurezza»*). Le configurazioni le fa Luca dopo.
+
+**Come.**
+- **Un punto solo.** I messaggi della chat nascono in `ChatService`, in due metodi (`storeMessage`, `fromTheCoach`), e tutti e
+  due pubblicano `CoachWrote` per un messaggio del coach (`EveryCoachMessageIsAnnouncedTest`). `CoachPush` lo ascolta **dopo il
+  commit**, su un esecutore suo (`pushExecutor`, quattro, duemila in coda): l'atleta non aspetta Apple o Google, e un loro
+  errore non diventa l'errore della richiesta che ha salvato il messaggio.
+- **Senza SDK nel server.** `ApnsSender`: HTTP/2 verso Apple con un JWT ES256 firmato con la .p8, tenuto cinquanta minuti.
+  `FcmSender`: l'API v1 di Firebase con un gettone OAuth2 chiesto firmando (RS256) con la chiave del service account. Solo
+  quello che Apple o Google dicono morto cancella il telefono: un 410 o `Unregistered` di Apple, `UNREGISTERED` di Firebase.
+  `BadDeviceToken`, `DeviceTokenNotForTopic` e un 404 senza codice sono un rifiuto con la riga nel registro, perché arrivano
+  anche da un server configurato male (l'host sandbox, un topic o un progetto sbagliati), e presi per «via» cancellavano i
+  telefoni di tutti al primo messaggio (revisione del 28/11). Un 429 o un 5xx si riprovano due volte; nel registro l'esito e l'impronta del
+  telefono, mai il codice né il testo. Spento finché mancano le chiavi (`MYONO_APNS_*`, `MYONO_FCM_SERVICE_ACCOUNT`).
+- **Nessun indirizzo pubblico** (la domanda di Luca): Apple e Google non chiamano Myono. La pagina dell'app, con la sessione e il
+  CSRF, manda il codice del telefono a `POST /api/notifiche/dispositivo`, letto con un tetto e un lettore severo, della forma
+  della sua piattaforma e della piattaforma del telefono che chiama (un iPhone registra solo Apple), al più dieci l'ora.
+- **Un codice, un telefono, un atleta** (V258 `push_devices`): il codice è unico, e se sullo stesso telefono entra un altro
+  atleta passa a lui; al più cinque telefoni per atleta, al più `PushPlatform.TOKEN_MOST` caratteri. Se ne vanno con
+  l'interruttore spento, con «Esci» (la pagina porta il codice nel modulo, `PushLogout`), **tutti con il cambio della password**
+  (`SessionTerminator.endOtherSessions`: chi veniva chiuso fuori continuava a leggere i messaggi sulla schermata di blocco), con
+  un codice non più valido, dopo 60 giorni senza aperture (`NightlyJobs.purgeSilentPhones`) e con l'account. «Ricomincia da
+  capo» no: è un collegamento del telefono.
+- **Chi tace con la chat aperta è il telefono**, non il server: che l'atleta stia leggendo lo sa solo lui. Su iPhone il plugin
+  guarda l'indirizzo della pagina; su Android la pagina glielo dice (`chatShown`), perché Home, Calendario e Chat cambiano senza
+  ricaricare. Aperta la chat, le notifiche di Myono si tolgono dal centro notifiche. **Il tocco apre sempre la chat del sito
+  fidato**, mai un indirizzo che arriva con la notifica.
+- **Il permesso** lo chiede il telefono alla prima apertura dell'app dopo l'accesso (iOS sempre, Android dal 13), solo con
+  l'interruttore acceso, e una volta; poi la pagina registra il telefono una volta al giorno. Negato, non si chiede più.
+  **Il giorno si segna solo a cosa finita** (registrato, spento, negato) **e solo con un atleta entrato**; la pagina d'accesso
+  lo cancella. Segnato in partenza, la pagina d'accesso - che carica lo stesso script - lo consumava, e il primo accesso del
+  giorno non registrava il telefono fino a domani; e un secondo atleta sullo stesso telefono non si prendeva la riga
+  (revisione del 28/11).
+- **Nell'app**: solo il nostro plugin (S-035), con `notificationStatus`, `enableNotifications`, `clearNotifications` e, su
+  Android, `chatShown`, tutti con il controllo della pagina fidata. Su iPhone l'AppDelegate passa il codice di Apple al plugin
+  (`prepare.mjs`), e il permesso nella firma (`aps-environment`) c'è solo con `MYONO_IOS_PUSH=true`: senza il profilo nuovo la
+  build si fermerebbe. Su Android `firebase-messaging` e basta, senza Analytics né raccolta automatica, senza
+  `google-services.json`: i quattro valori pubblici arrivano dalle Variables del workflow (`MYONO_FCM_*`), tutti o nessuno.
+- **L'informativa** passa alla 1.40: Apple e Google fra i fornitori, con le prime righe del messaggio, la schermata di blocco e
+  il trasferimento fuori dall'UE; il codice del telefono e per quanto si tiene.
+
+**Non fatto, e perché.**
+- **L'interruttore acceso di default** è una scelta di Davide. Il dato che esce (le prime righe, che possono parlare di salute)
+  va ad Apple e Google senza un sì dato a quella frase: il permesso del telefono dice «notifiche», non «dati di salute». Va
+  riguardata con Luca prima dell'App Store.
+- **Un telefono senza Google Play Services** (i Huawei recenti) non riceve niente su Android.
+- **Il tetto delle notifiche e delle registrazioni è in memoria**, per un'istanza sola come oggi su Railway.
+- **Una sessione finita senza «Esci»** (il «ricordami» scaduto) lascia il telefono iscritto fino alla pulizia dei 60 giorni,
+  o finché un altro atleta entra da lì: è lo stesso telefono, e nessuno lo ha chiuso fuori. L'informativa lo dice.
+- **Non provato su un telefono vero**: le chiavi non ci sono ancora. Le prove guardano il server (gettoni firmati e verificati,
+  risposte di Apple e Google con un client finto, la tabella sul PostgreSQL vero) e il sorgente nativo.
+
+**Prove**: `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest`, `PushTextTest`, `PushDeviceControllerTest`,
+`PushDeviceRepositoryIT`, `EveryCoachMessageIsAnnouncedTest` (vista rossa senza l'avviso in `fromTheCoach`),
+`mobile/tests/push-native.test.mjs`; il registro dei checksum, la riga per tabella dell'account, `EveryStoredEnumFitsItsCheckIT`.
 
 ## 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
 

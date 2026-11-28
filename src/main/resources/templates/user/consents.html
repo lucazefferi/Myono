@@ -108,6 +108,35 @@
         </ul>
     </div>
 
+    <!--/* Le notifiche dei messaggi del coach (27/11): solo nell'app, e solo se l'app le sa fare (lo script la mostra:
+         un'app di prima non ha il comando). Acceso di default (Davide); il telefono chiede comunque il suo permesso alla
+         prima apertura. Un modulo vero, come le analisi; acceso con lo script, la pagina registra di nuovo il telefono. */-->
+    <section id="consensi-notifiche" th:if="${nativeApp == true and pushOn != null}" data-push-section hidden>
+        <h2 class="page-section-h consents-h" th:text="#{consents.push}">Notifications</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row consent-row">
+                    <div class="record-open">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chat')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{consents.push.coach}">Myono's messages</span>
+                            <span class="record-sub consent-now" th:if="${pushChanged != null}"
+                                  th:text="${pushOn} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
+                            <span class="record-sub" th:if="${pushChanged == null}"
+                                  th:text="${pushOn} ? #{consents.push.on} : #{consents.push.off}">On this phone</span>
+                        </span>
+                    </div>
+                    <form class="consent-form" method="post" th:action="@{/consensi/notifiche}" data-push-switch>
+                        <input type="hidden" name="acceso" th:value="${!pushOn}">
+                        <button type="submit" class="consent-switch" role="switch"
+                                th:attr="aria-checked=${pushOn},aria-label=#{consents.push.coach}"><i></i></button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+        <p class="muted consent-note" th:text="#{consents.push.note}">The text goes through Apple or Google.</p>
+    </section>
+
     <!--/* Le analisi (25/10): il consenso si dà alla prima lettura, nel foglio di «Le tue analisi», e qui si spegne «Analisi
          al coach» o si ritira tutto. Un modulo vero, senza htmx: la pagina torna con la riga che dice cosa è cambiato. Senza
          consenso l'interruttore è fermo, e la frase dice dove si dà. */-->

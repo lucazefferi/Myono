@@ -160,6 +160,7 @@ public class SecurityConfig {
             PersistentTokenBasedRememberMeServices rememberMeServices,
             SessionRegistry sessionRegistry,
             app.myono.util.ClientIpResolver clientIp,
+            app.myono.security.PushLogout pushLogout,
             @Value("${app.public-base-url:}") String publicBaseUrl)
             throws Exception {
         StaleVisit staleVisit = new StaleVisit(publicPages(), publicBaseUrl);
@@ -260,7 +261,9 @@ public class SecurityConfig {
                         // them; Clear-Site-Data clears what was written before, and the folds'
                         // open-or-closed memory goes with it, which is the price. The same handler
                         // runs after an account deletion, which until 24/09 did neither (S-178).
-                        .addLogoutHandler(app.myono.security.SessionTerminator.FORGET_THE_BROWSER))
+                        .addLogoutHandler(app.myono.security.SessionTerminator.FORGET_THE_BROWSER)
+                        // E il telefono che esce non riceve più le notifiche di chi esce (27/11, PushLogout).
+                        .addLogoutHandler(pushLogout))
                 // A stale form is a retry, not a dead end.
                 //
                 // Reported from production: "a volte quando accedi mi porta su questa pagina" -

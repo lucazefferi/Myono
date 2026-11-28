@@ -94,6 +94,9 @@ class MyonoHealthPlugin : Plugin() {
     /** La voce del telefono per la chat vocale e la dettatura (25/11): nasce alla prima richiesta, non con l'app. */
     private var voice: Voice? = null
     private lateinit var microphone: ActivityResultLauncher<String>
+    /** Il permesso delle notifiche (Android 13+), con un lanciatore nostro come il microfono; una richiesta per volta. */
+    private lateinit var notificationsAsk: ActivityResultLauncher<String>
+    private var enabling: PluginCall? = null
     /** La richiesta di ascolto che aspetta la risposta dell'atleta al permesso del microfono: una per volta. */
     private var listening: PluginCall? = null
 
@@ -108,6 +111,15 @@ class MyonoHealthPlugin : Plugin() {
                 if (granted && trustedPage()) listen(call) else call.reject("Microphone not allowed", "PERMISSION")
             }
         }
+        notificationsAsk = bridge.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val call = enabling
+            enabling = null
+            if (call != null) {
+                if (granted && trustedPage()) tokenFor(call) else call.reject("Notifications not allowed", "DENIED")
+            }
+        }
+        CoachMessagingService.channel(context)
+        openChatIfAsked(activity.intent)
         launcher = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
             scope.launch {
                 val call = pending ?: return@launch
@@ -315,6 +327,109 @@ class MyonoHealthPlugin : Plugin() {
                 }
             }.start()
         }
+    }
+
+    /** Lo stato del permesso delle notifiche: concesso, negato (spente dalle impostazioni), o da chiedere. */
+    @PluginMethod
+    fun notificationStatus(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val enabled = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+            val state = when {
+                enabled -> "granted"
+                Build.VERSION.SDK_INT >= 33 && !activity.shouldShowRequestPermissionRationale(
+                    Manifest.permission.POST_NOTIFICATIONS) && !asked() -> "prompt"
+                else -> "denied"
+            }
+            call.resolve(JSObject().put("version", 1).put("state", state))
+        }
+    }
+
+    /**
+     * Le notifiche dei messaggi del coach (27/11): il permesso (Android 13+, chiesto da Android una volta), poi il codice
+     * di Firebase, che la pagina manda al server con la sessione. Senza Firebase configurato nell'app: UNAVAILABLE.
+     */
+    @PluginMethod
+    fun enableNotifications(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            val allowed = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context,
+                Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (allowed) { tokenFor(call); return@runOnUiThread }
+            if (enabling != null) { call.reject("Already asking", "BUSY"); return@runOnUiThread }
+            enabling = call
+            context.getSharedPreferences("myono-push", Context.MODE_PRIVATE).edit().putBoolean("asked", true).apply()
+            try {
+                notificationsAsk.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } catch (_: Exception) {
+                enabling = null
+                call.reject("Notifications not allowed", "DENIED")
+            }
+        }
+    }
+
+    private fun asked() = context.getSharedPreferences("myono-push", Context.MODE_PRIVATE).getBoolean("asked", false)
+
+    /** Il codice di Firebase per questo telefono; senza Firebase nell'app (i valori mancano nella build) UNAVAILABLE. */
+    private fun tokenFor(call: PluginCall) {
+        val messaging = try {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance()
+        } catch (_: Exception) { null }
+        if (messaging == null) { call.reject("Notifications not configured", "UNAVAILABLE"); return }
+        messaging.token.addOnCompleteListener { task ->
+            val token = if (task.isSuccessful) task.result else null
+            if (token.isNullOrBlank()) call.reject("Not registered", "FAILED")
+            else call.resolve(JSObject().put("version", 1).put("platform", "FCM").put("token", token))
+        }
+    }
+
+    /** Toglie le notifiche di Myono: la chat e' aperta, e i messaggi sono li'. */
+    @PluginMethod
+    fun clearNotifications(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            androidx.core.app.NotificationManagerCompat.from(context).cancelAll()
+            call.resolve()
+        }
+    }
+
+    /**
+     * La pagina dice se e' la chat (27/11): Home, Calendario e Chat cambiano senza ricaricare, e il servizio che riceve i
+     * messaggi non vede la pagina. Con la chat sullo schermo la notifica tace; un si' da una pagina non fidata non conta.
+     */
+    @PluginMethod
+    fun chatShown(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            CoachMessagingService.chatOnScreen = call.getBoolean("on") == true
+            call.resolve()
+        }
+    }
+
+    /** Il tocco su una notifica: la pagina va alla chat del sito fidato, mai a un indirizzo arrivato con il messaggio. */
+    private fun openChatIfAsked(intent: Intent?) {
+        if (intent?.getBooleanExtra(CoachMessagingService.OPEN_CHAT, false) != true) return
+        intent.removeExtra(CoachMessagingService.OPEN_CHAT)
+        val origin = config.getString("origin") ?: return
+        val chat = Uri.parse(origin).buildUpon().path("/chat").build()
+        if (chat.scheme != "https") return
+        bridge.webView.post { bridge.webView.loadUrl(chat.toString()) }
+    }
+
+    override fun handleOnNewIntent(intent: Intent) {
+        super.handleOnNewIntent(intent)
+        openChatIfAsked(intent)
+    }
+
+    /** La chat sullo schermo, a app davanti: la notifica tace (CoachMessagingService). */
+    private fun watchTheChat() {
+        val url = bridge.webView.url?.let { Uri.parse(it) }
+        CoachMessagingService.chatOnScreen = trusted(url) && (url?.path == "/chat" || url?.path?.startsWith("/chat/") == true)
+    }
+
+    override fun handleOnResume() {
+        super.handleOnResume()
+        bridge.webView.post { watchTheChat() }
     }
 
     private fun voiceOfThePhone(): Voice = voice ?: Voice(context).also { voice = it }
@@ -1044,6 +1159,9 @@ class MyonoHealthPlugin : Plugin() {
 
     /** L'app va dietro: il microfono si libera e la voce tace, come nel browser quando la pagina si nasconde. */
     override fun handleOnPause() { voice?.quiet() }
+
+    /** L'app non si vede più: la chat non è sullo schermo, e le notifiche tornano (27/11). */
+    override fun handleOnStop() { CoachMessagingService.chatOnScreen = false }
 
     override fun handleOnDestroy() { cancel("CLOSED"); scope.cancel(); voice?.shutdown(); voice = null }
 }
