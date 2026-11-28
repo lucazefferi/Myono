@@ -221,6 +221,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 (4) — La chat vocale: le parole dette diventano osservazioni, un globo dice chi ha la parola, e i nomi del codice sono in inglese
 - 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
 - 2026-11-27 (2) — Secondo giro, con le decisioni del 27/11: decide Java anche nei messaggi della giornata, i dolori passati si ricordano, le note doppie si riordinano
+- 2026-11-28 (11) — Con i commenti della Home fermi la riga si vede subito: niente attesa dei gesti, e la riga anche nei venti secondi
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -55064,3 +55065,27 @@ dimagrire e prendere peso (`NutritionTargets`).
 (alla cascata), viste rosse prima della correzione; `OnboardingTargetWeightTest` e `AthleteGoalTest` dicono anche la
 ricomposizione.
 
+
+## 2026-11-28 (11) — Con i commenti della Home fermi la riga si vede subito: niente attesa dei gesti, e la riga anche nei venti secondi
+
+**Cosa non andava.** Davide, la sera del 28/11: *«il commento in home del coach non si aggiorna, è rimasto quello di ieri,
+nonostante siano entrati nuovi dati»*. Il commento era del 27/11 alle 20:08 (diceva ancora 4h43 di sonno, la Home 8h06), e
+sotto non c'era la riga «I commenti della Home tornano …» della 2026-11-28 (4). Il registro diceva il perché: la parte che
+l'app spende da sola per lui era finita dalle 11:58 (`unprompted_spend_day_reached`), quindi il commento restava quello di
+prima come deciso - ma la riga arrivava solo per caso. Due strade del riquadro la saltavano:
+
+- **l'attesa dei gesti** (04/11): con un salvataggio negli ultimi cinque minuti il riquadro mostrava il commento di prima e
+  richiedeva dopo, senza guardare se i commenti erano fermi. A ogni gesto si ripartiva da capo, e chi usa l'app di continuo
+  non arrivava mai al rifiuto, che è dove la riga si scrive;
+- **la richiesta dopo venti secondi** (2026-11-28 (6)): ricaricando la Home il primo rifiuto mostrava il commento di prima
+  senza la riga, e la riga arrivava solo con la seconda richiesta.
+
+**Cosa si è deciso.** Con i commenti già fermi (`AiBudgetGuard.Allowance.adviceLimit`) il riquadro non aspetta i gesti: va
+subito al rifiuto, che non chiama il modello e non costa niente, e la riga c'è. E nei venti secondi prima della seconda
+richiesta la riga c'è già; se quella scrive, la riga se ne va con lei (`DashboardCommentController`).
+
+**Cosa non si fa.** Il commento di prima resta anche quando i fatti sono cambiati, come deciso (Luca, 28/11: l'ultimo
+commento, e la chat a un tocco): non si segna come superato. La quota del 25% non è cambiata: alzarla è in DA-FARE §111.
+
+**Prove**: `ThePausedCommentsSayUntilWhenTest` (un gesto appena salvato non fa aspettare, la riga nei venti secondi), vista
+rossa senza la correzione.
