@@ -54894,8 +54894,12 @@ dovuto. E *«una volta scattato, il riquadro non riprova fino al giorno dopo»*.
   (`AiBudgetGuard.ADVICE_ESTIMATE_OUTPUT`, `MonthlySpend.dollarsOf`). Il Carico ne scrive circa 350 e ne paga circa 3.700 di
   ragionamento (le query del 27/11). La prenotazione resta, perché protegge da un picco; le altre corsie restano alla stima
   intera.
-- **Un riquadro fermato dal tetto richiede una volta, dopo venti secondi** (`DashboardCommentController`, `again`): intanto
-  tiene il commento di prima. La seconda richiesta porta `again`, e il suo rifiuto resta, con la riga di quando tornano.
+- **Un riquadro fermato dal tetto richiede una volta, dopo venti secondi** (`DashboardCommentController`, `again`), solo se
+  quello che lo ferma torna domani: un tetto che torna fra giorni non lo sblocca una chiamata finita. Intanto tiene il
+  commento di prima con la chat aperta, e resta vuoto con la chat ferma, come la riga della (4). La seconda richiesta porta
+  `again`, e il suo rifiuto resta, con la riga di quando tornano.
+- **Il prezzo scelto**: con la stima al costo di solito, cinque commenti in volo possono passare il 25% o la parte del giorno
+  di un paio di centesimi (prima la stima era il tetto, e lo sforamento al più quello).
 
 **Cosa non si fa, di proposito.**
 
@@ -54904,4 +54908,5 @@ dovuto. E *«una volta scattato, il riquadro non riprova fino al giorno dopo»*.
 - **Riscrivere solo il riquadro toccato e alzare il 25%** vanno in `docs/lavoro/DA-FARE.md` §111, da rivedere con la query
   dei costi della settimana del 3 dicembre.
 
-**Prove**: `MonthlySpendTest.anAdviceInFlightWeighsWhatAnAdviceCosts`, `ThePausedCommentsSayUntilWhenTest.theFirstRefusalAsksOnceMore`.
+**Prove**: `MonthlySpendTest.anAdviceInFlightWeighsWhatAnAdviceCosts`, `ThePausedCommentsSayUntilWhenTest.theFirstRefusalAsksOnceMore`
+e `theRetryKeepsTheRules` (con la chat ferma niente commento di prima, un tetto di giorni non richiede).
