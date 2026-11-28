@@ -216,6 +216,11 @@ public class AdminUsersRepository {
      * <p>E dal 28/11 la settimana di ognuno, per la barra di consumo sotto la riga ({@code weekFroms}: l'inizio della sua
      * settimana del piano, mai prima del mese).
      *
+     * <p><b>Oggi non parte prima del mese</b> (28/11, Luca con il Pro riassegnato alle 13: «come fa la settimana ad avere
+     * un valore più basso di oggi?»): con un piano partito oggi, la spesa di stamattina non è del suo mese né della sua
+     * settimana, e non è nemmeno dell'«oggi» che il tetto conta ({@code MonthlySpend}: da mezzanotte o dalla partenza del
+     * piano, il più tardi).
+     *
      * @param ids       gli atleti della pagina
      * @param froms     l'inizio del mese di ognuno, nello stesso ordine
      * @param weekFroms l'inizio della settimana di ognuno, nello stesso ordine
@@ -231,9 +236,9 @@ public class AdminUsersRepository {
                       FROM unnest(CAST(? AS uuid[]), CAST(CAST(? AS text[]) AS timestamptz[]),
                                   CAST(CAST(? AS text[]) AS timestamptz[])) AS s(user_id, month_from, week_from))
                 SELECT c.user_id, c.model,
-                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_in,
-                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_cached,
-                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_out,
+                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from)), 0) AS today_in,
+                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from)), 0) AS today_cached,
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from)), 0) AS today_out,
                        COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_in,
                        COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_cached,
                        COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_out,

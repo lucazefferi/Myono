@@ -113,6 +113,26 @@ class MonthlySpendTest {
         assertThat(morning.unprompted()).as("il buongiorno in chat conta con i commenti").isNotNull();
     }
 
+    /**
+     * I commenti tornano il giorno in cui la parte automatica ha di nuovo posto, non domani per forza (28/11, «Il coach torna
+     * domani» sulla Home di Davide). Il 12/11, terzo giorno di sette: il 25% della quota con il giorno di vantaggio vale 4,46
+     * centesimi il 13 e 5,36 il 14. Con 4 spesi tornano domani; con 5 il 13 non basta, e tornano sabato 14.
+     */
+    @Test
+    @DisplayName("i commenti automatici tornano il primo giorno con posto nella loro parte, non domani per forza")
+    void theUnpromptedWorkComesBackWhenItsShareHasRoom() {
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        before(0, 0, 0, 0);
+
+        MonthlySpend.Standing four = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 4)));
+        assertThat(four.unpromptedBackOn()).isEqualTo(LocalDate.of(2026, 11, 13));
+
+        MonthlySpend.Standing five = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 5)));
+        assertThat(five.unprompted()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(five.unpromptedBackOn()).as("il 13 la parte è 4,46: non basta").isEqualTo(LocalDate.of(2026, 11, 14));
+        assertThat(five.backOn(five.forUnprompted())).as("la regola della spesa direbbe domani").isEqualTo(LocalDate.of(2026, 11, 13));
+    }
+
     /** Un commento della Home di oggi che è costato {@code cents} centesimi. */
     private static AiCallMoment advice(String at, long cents) {
         return new AiCallMoment(Instant.parse(at), "advice:box-load", cents * A_CENT, MODEL, 0L, cents * A_CENT);

@@ -226,10 +226,17 @@
         limit reached, please wait.</p>
     <!--/* Al tetto del piano (lotto 5): una riga grigia come quella del tetto del giorno, che dice quando il coach torna -
          «Il coach torna lunedì 24.» - e mai un avviso rosso con «Riprova» (DashboardCommentController). */-->
+    <!--/* Dal 28/11, quando si sono fermati solo i commenti e la chat risponde (boxOnlyTheHome): il commento di prima resta
+         sopra, la riga dice «i commenti della Home» e il loro giorno, e la chat è a un tocco (Luca: «Il coach torna domani»
+         era sbagliato, perché il coach in chat c'era, e il riquadro vuoto brutto). */-->
     <th:block th:if="${boxCoachBack != null}"
               th:with="backDay=${boxCoachBack.saysTheDay() and when != null} ? ${when.formatDate(boxCoachBack.backOn(), boxCoachBack.dayPattern())} : ''">
-        <p class="muted box-comment-note box-coach-back" th:text="#{${boxOnlyTheHome == true ? boxCoachBack.homeBackKey() : boxCoachBack.coachBackKey()}(${backDay})}">The coach is
-            back tomorrow.</p>
+        <p class="muted box-comment-note box-coach-back" th:if="${boxOnlyTheHome == true}">
+            <span th:text="#{${boxCoachBack.homeBackKey()}(${backDay})}">The Home comments are back tomorrow: the coach answers in the chat.</span>
+            <a class="box-coach-chat" th:href="@{/chat}" th:text="#{ai.plan.homeBack.chat}">Open the chat</a>
+        </p>
+        <p class="muted box-comment-note box-coach-back" th:unless="${boxOnlyTheHome == true}"
+           th:text="#{${boxCoachBack.coachBackKey()}(${backDay})}">The coach is back tomorrow.</p>
     </th:block>
     <th:block th:if="${box.name() == 'LOAD'}">
         <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>

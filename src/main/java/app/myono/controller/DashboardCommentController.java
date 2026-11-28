@@ -136,7 +136,10 @@ public class DashboardCommentController {
             PlanLimit chat = allowance.questionsLimit();
             model.addAttribute("boxCoachBack", chat != null ? chat : coachBack(allowance));
             model.addAttribute("boxOnlyTheHome", chat == null);
-            return render(model, section, null, null);
+            // E con la chat aperta il riquadro tiene il commento di prima, con il collegamento alla chat nella riga (Luca,
+            // 28/11, sul riquadro vuoto: «è brutto»; la sua scelta: l'ultimo commento, e di scrivere in chat). Con la chat
+            // ferma resta vuoto, come quello del Gratuito: lì il commento di prima sarebbe firmato da un coach che non c'è.
+            return render(model, section, chat == null ? storedAdvice(userId, section) : null, null);
         }
         if (DashboardCommentService.isBusy(reply)) {
             // «Occupato» non si scrive (10/11, Luca: «Che cazzo vuol dire che è occupato??»): il riquadro resta in attesa, con il

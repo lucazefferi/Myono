@@ -1603,6 +1603,9 @@ fine.
 > (sulla carta Oggi la nota di Java, senza «Myono dice») con «Il coach torna lunedì 24.» - fino all'unione con il lotto 6
 > teneva il consiglio di prima; l'avviso all'80% della settimana è una riga di Java nella casella. Nessuna di queste frasi passa dal
 > modello, e nessuna gli dice i tetti (`docs/prodotto/LIMITI.md`, «Che cosa vede l'atleta»).
+> **[28/11]** Quando è finita solo la parte che l'app scrive da sola (il 25% della settimana) e la chat risponde, ogni riquadro
+> fermo tiene l'ultimo commento e sotto dice «I commenti della Home tornano …: in chat il coach risponde», con il collegamento
+> alla chat; «Il coach torna …» resta per la chat ferma (DECISIONI 2026-11-28 (3) e (4)).
 
 **Quanto spende il modello si legge nel menu, e solo lì** (04/10, Luca: *«l'unico punto dove poter vedere i
 token utilizzati e il costo deve essere il menù laterale»*). Per gli admin (`ADMIN_ACCOUNTS`, dal 22/11; prima `AI_CONTEXT_ACCOUNTS`), sotto

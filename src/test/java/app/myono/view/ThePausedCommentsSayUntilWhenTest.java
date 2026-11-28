@@ -1,0 +1,94 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.ui.ExtendedModelMap;
+
+import app.myono.controller.DashboardCommentController;
+import app.myono.dto.BoxAdvice;
+import app.myono.dto.GymCoachReply;
+import app.myono.model.DashboardBox;
+import app.myono.model.PlanInForce;
+import app.myono.model.Role;
+import app.myono.security.CurrentUser;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.AiBudgetGuard;
+import app.myono.service.AthleteClock;
+import app.myono.service.AthleteTouches;
+import app.myono.service.DashboardCommentService;
+import app.myono.service.MonthlySpend;
+import app.myono.service.PainFollowUp;
+import app.myono.service.RenewalMonth;
+
+/**
+ * Quando è finita solo la parte automatica il riquadro tiene il commento di prima e dice fino a quando, con la chat a un
+ * tocco (28/11, Luca sulla Home di Davide: «Il coach torna domani» *«è sbagliato»*, *«è brutto»* - il coach in chat
+ * c'era, e il riquadro era vuoto). Quando è finita la spesa intera, la chat è ferma anche lei, e resta «Il coach torna».
+ * Il frammento si rende con il modello che scrive il controller vero.
+ */
+class ThePausedCommentsSayUntilWhenTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 11, 28);
+    private static final String BEFORE = "La settimana è carica, il recupero di ieri regge.";
+
+    static String markup(MonthlySpend.Stop spend) {
+        UUID athlete = UUID.randomUUID();
+        DashboardCommentService comments = mock(DashboardCommentService.class);
+        when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
+                .thenReturn(GymCoachReply.unavailable("ai.plan.unprompted"));
+        Map<DashboardBox, BoxAdvice> stored = new EnumMap<>(DashboardBox.class);
+        stored.put(DashboardBox.LOAD, new BoxAdvice(BEFORE, Instant.parse("2026-11-27T18:00:00Z"),
+                TODAY.minusDays(1), false, 1, "facts"));
+        when(comments.stored(athlete)).thenReturn(stored);
+        CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
+        when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", Role.USER));
+        MonthlySpend.Standing standing = new MonthlySpend.Standing(RenewalMonth.containing(TODAY.minusDays(2), TODAY),
+                TODAY, spend, null, null, false, 0, 0, 0, MonthlySpend.Stop.SPEND_DAY_REACHED, new BigDecimal("0.17"),
+                new BigDecimal("0.70"), null, TODAY.plusDays(1));
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        when(budget.allowance(athlete)).thenReturn(
+                new AiBudgetGuard.Allowance(0, 0, 0, 0, false, standing, PlanInForce.PRO, true));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        new DashboardCommentController(comments, currentUser, mock(PainFollowUp.class), mock(AthleteClock.class),
+                new AthleteTouches(), budget).comment("load", true, model);
+        Map<String, Object> page = new HashMap<>(model);
+        // Il formato dei giorni ha il costruttore del suo pacchetto: qui basta che risponda.
+        page.put("when", mock(app.myono.controller.AthleteTimeFormat.class));
+        return AWithheldAnswerLeavesTheBoxEmptyTest.render(page);
+    }
+
+    @Test
+    @DisplayName("finita la parte automatica: il commento di prima resta, e la riga porta alla chat")
+    void theCommentStaysAndTheChatIsATouchAway() {
+        String markup = markup(null);
+
+        assertThat(markup).contains(BEFORE);
+        assertThat(markup).contains("ai.plan.homeBack.DAY").contains("href=\"/chat\"")
+                .contains("ai.plan.homeBack.chat");
+        assertThat(markup).doesNotContain("ai.plan.coachBack");
+    }
+
+    @Test
+    @DisplayName("finita la spesa intera: la chat è ferma anche lei, il riquadro è vuoto e dice quando torna il coach")
+    void withTheWholeSpendGoneTheCoachIsAway() {
+        String markup = markup(MonthlySpend.Stop.SPEND_WEEK_REACHED);
+
+        assertThat(markup).doesNotContain(BEFORE).doesNotContain("ai.plan.homeBack");
+        assertThat(markup).contains("ai.plan.coachBack.WEEK");
+    }
+}
