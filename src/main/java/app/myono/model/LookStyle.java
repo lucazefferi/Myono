@@ -26,7 +26,7 @@ public enum LookStyle {
     GALASSIA("galassia");
 
     /**
-     * Used whenever no valid preference is available, and the look every account starts with (V259). Galassia since 28/11,
+     * Used whenever no valid preference is available, and the look every account starts with (V260). Galassia since 28/11,
      * for everybody, existing accounts included (Davide: «Imposta per tutti tassativamente stile tema di default galassia. E
      * poi il Bento semmai se lo mettono loro»); Bento until then, when «nobody changes look without asking for it».
      */

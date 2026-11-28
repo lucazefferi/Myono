@@ -43,10 +43,20 @@ public class AdminUsersRepository {
      * @param pending    quanti account sono in attesa, in tutto l'elenco (anche con una ricerca)
      * @param enrolled   quanti sono iscritti (tutti gli altri), in tutto l'elenco (anche con una ricerca)
      * @param matches    quante righe trova la ricerca, in tutte le pagine (senza ricerca, tutto l'elenco)
+     * @param planAnchor il giorno vero del piano ({@code users.plan_anchor}, V259, 28/11): l'ultimo cambio verso un piano
+     *                   diverso, che riassegnare lo stesso piano non sposta; {@code planSince} se non è mai stato scritto
      */
     public record Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
             Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
-            String lastSeenOn, long pending, long enrolled, long matches) {
+            String lastSeenOn, long pending, long enrolled, long matches, Instant planAnchor) {
+
+        /** Senza il giorno vero del piano, che è allora {@code planSince}: per le prove che costruiscono una riga a mano. */
+        public Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
+                Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
+                String lastSeenOn, long pending, long enrolled, long matches) {
+            this(id, displayName, email, status, plan, adminLivesPlan, trialEndsAt, planSince, createdAt, todayOpens,
+                    lastSeenAt, lastSeenOn, pending, enrolled, matches, planSince);
+        }
     }
 
     /**
@@ -77,7 +87,8 @@ public class AdminUsersRepository {
                            count(*) FILTER (WHERE account_status <> 'PENDING') AS enrolled
                       FROM users)
                 SELECT u.id, u.display_name, u.email, u.account_status, u.plan, u.admin_lives_plan, u.trial_ends_at,
-                       u.plan_since, u.created_at, u.last_seen_at, u.last_seen_on,
+                       u.plan_since, COALESCE(u.plan_anchor, u.plan_since) AS plan_anchor, u.created_at, u.last_seen_at,
+                       u.last_seen_on,
                        COALESCE(o.today_opens, 0) AS today_opens, t.pending, t.enrolled,
                        count(*) OVER () AS matches
                   FROM users u LEFT JOIN opens o ON o.user_id = u.id CROSS JOIN totals t
@@ -95,7 +106,8 @@ public class AdminUsersRepository {
                         instant(rs.getTimestamp("plan_since")), rs.getTimestamp("created_at").toInstant(),
                         rs.getLong("today_opens"), instant(rs.getTimestamp("last_seen_at")), rs.getString("last_seen_on"),
                         rs.getLong("pending"),
-                        rs.getLong("enrolled"), rs.getLong("matches")), Date.valueOf(today),
+                        rs.getLong("enrolled"), rs.getLong("matches"), instant(rs.getTimestamp("plan_anchor"))),
+                Date.valueOf(today),
                 words.toArray(String[]::new), viewer, adminEmails.toArray(String[]::new), limit, offset);
     }
 
@@ -150,17 +162,19 @@ public class AdminUsersRepository {
     }
 
     /**
-     * Quello che {@link #spendFrom} restituisce: un atleta, un modello, i token di oggi e quelli del mese del suo piano.
+     * Quello che {@link #spendFrom} restituisce: un atleta, un modello, i token di oggi, della settimana e del mese del suo
+     * piano, e del mese vero (dal giorno in cui il piano è cambiato davvero, 28/11).
      * Le stesse cifre di {@link AiCallRepository.ModelSpend}, che {@code AiSpendMeter} mette in dollari.
      */
     public record Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
-            long monthCached, long monthOut, long weekIn, long weekCached, long weekOut)
+            long monthCached, long monthOut, long weekIn, long weekCached, long weekOut, long realIn, long realCached,
+            long realOut)
             implements AiCallRepository.UserModelSpend {
 
-        /** Senza la settimana: per le prove che costruiscono una riga a mano. */
+        /** Senza la settimana e il mese vero: per le prove che costruiscono una riga a mano. */
         public Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
                 long monthCached, long monthOut) {
-            this(userId, model, todayIn, todayCached, todayOut, monthIn, monthCached, monthOut, 0, 0, 0);
+            this(userId, model, todayIn, todayCached, todayOut, monthIn, monthCached, monthOut, 0, 0, 0, 0, 0, 0);
         }
 
         @Override
@@ -221,20 +235,27 @@ public class AdminUsersRepository {
      * settimana, e non è nemmeno dell'«oggi» che il tetto conta ({@code MonthlySpend}: da mezzanotte o dalla partenza del
      * piano, il più tardi).
      *
+     * <p><b>E il mese vero</b> (28/11, Luca: «se supera le 2,81 lo vedi graficamente o non lo puoi sapere?»): il mese dal
+     * giorno in cui il piano è cambiato davvero ({@code plan_anchor}, V259), che riassegnare lo stesso piano non sposta.
+     * Dopo un reset è la spesa vera di quel mese; per chi non è stato resettato è il mese stesso.
+     *
      * @param ids       gli atleti della pagina
      * @param froms     l'inizio del mese di ognuno, nello stesso ordine
      * @param weekFroms l'inizio della settimana di ognuno, nello stesso ordine
      * @param day       l'inizio di oggi
+     * @param realFroms l'inizio del mese vero di ognuno, nello stesso ordine
      */
-    public List<Spend> spendFrom(List<UUID> ids, List<Instant> froms, List<Instant> weekFroms, Instant day) {
+    public List<Spend> spendFrom(List<UUID> ids, List<Instant> froms, List<Instant> weekFroms, Instant day,
+            List<Instant> realFroms) {
         if (ids.isEmpty()) {
             return List.of();
         }
         return jdbc.query("""
                 WITH starts AS (
-                    SELECT s.user_id, s.month_from, s.week_from, CAST(? AS timestamptz) AS day
+                    SELECT s.user_id, s.month_from, s.week_from, s.real_from, CAST(? AS timestamptz) AS day
                       FROM unnest(CAST(? AS uuid[]), CAST(CAST(? AS text[]) AS timestamptz[]),
-                                  CAST(CAST(? AS text[]) AS timestamptz[])) AS s(user_id, month_from, week_from))
+                                  CAST(CAST(? AS text[]) AS timestamptz[]), CAST(CAST(? AS text[]) AS timestamptz[]))
+                           AS s(user_id, month_from, week_from, real_from))
                 SELECT c.user_id, c.model,
                        COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from)), 0) AS today_in,
                        COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from)), 0) AS today_cached,
@@ -244,9 +265,12 @@ public class AdminUsersRepository {
                        COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_out,
                        COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_in,
                        COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_cached,
-                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_out
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_out,
+                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_in,
+                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_cached,
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_out
                   FROM starts s
-                  JOIN ai_calls c ON c.user_id = s.user_id AND c.created_at >= LEAST(s.month_from, s.day)
+                  JOIN ai_calls c ON c.user_id = s.user_id AND c.created_at >= LEAST(s.month_from, s.day, s.real_from)
                  GROUP BY c.user_id, c.model
                 """, statement -> {
                     var connection = statement.getConnection();
@@ -256,10 +280,13 @@ public class AdminUsersRepository {
                             froms.stream().map(Instant::toString).toArray()));
                     statement.setArray(4, connection.createArrayOf("text",
                             weekFroms.stream().map(Instant::toString).toArray()));
+                    statement.setArray(5, connection.createArrayOf("text",
+                            realFroms.stream().map(Instant::toString).toArray()));
                 }, (rs, n) -> new Spend(rs.getObject("user_id", UUID.class), rs.getString("model"),
                         rs.getLong("today_in"), rs.getLong("today_cached"), rs.getLong("today_out"),
                         rs.getLong("month_in"), rs.getLong("month_cached"), rs.getLong("month_out"),
-                        rs.getLong("week_in"), rs.getLong("week_cached"), rs.getLong("week_out")));
+                        rs.getLong("week_in"), rs.getLong("week_cached"), rs.getLong("week_out"),
+                        rs.getLong("real_in"), rs.getLong("real_cached"), rs.getLong("real_out")));
     }
 
     private static Instant instant(Timestamp at) {
@@ -308,18 +335,27 @@ public class AdminUsersRepository {
      *   <li><b>{@code admin_lives_plan} diventa vero solo per il proprio piano</b> ({@code ownPlan}): per un atleta resta
      *       com'è. Scritto vero per tutti, un atleta che un giorno entra in {@code ADMIN_ACCOUNTS} viveva il piano invece
      *       di «Senza limiti».</li>
+     *   <li><b>il giorno vero del piano si sposta solo con un piano diverso</b> ({@code plan_anchor}, V259, 28/11): lo
+     *       stesso piano riassegnato fa ripartire mese e settimana ({@code plan_since}), ed è il reset; il giorno vero resta,
+     *       e la pagina ne conta il «mese vero», la spesa che il reset non azzera. Il primo reset lo fissa al
+     *       {@code plan_since} di prima, o all'iscrizione per chi non l'ha mai avuto (un account nato dopo la V245, una prova
+     *       finita da sola): {@code AthletePlans.monthFrom} parte da lì, e per il Gratuito comunque dalla fine della prova
+     *       (revisione del 28/11).</li>
      * </ul>
      *
      * @param ownPlan se l'admin cambia il proprio piano, e quindi lo vive com'è
+     * @param moves   se il piano cambia davvero (un altro piano in vigore, come lo scrive il registro dei cambi): solo
+     *                allora si sposta anche il giorno vero
      */
-    public void setPlan(UUID id, String plan, boolean ownPlan, Instant since) {
+    public void setPlan(UUID id, String plan, boolean ownPlan, Instant since, boolean moves) {
         Timestamp at = Timestamp.from(since);
         jdbc.update("""
                 UPDATE users SET plan = ?, plan_since = ?, trial_owed = false,
+                       plan_anchor = CASE WHEN ? THEN ? ELSE COALESCE(plan_anchor, plan_since, created_at) END,
                        admin_lives_plan = (admin_lives_plan OR ?),
                        trial_ends_at = CASE WHEN ? = 'FREE' AND trial_ends_at > ? THEN ? ELSE trial_ends_at END
                  WHERE id = ?
-                """, plan, at, ownPlan, plan, at, at, id);
+                """, plan, at, moves, at, ownPlan, plan, at, at, id);
     }
 
     /** L'admin torna «Senza limiti»: il piano salvato resta com'è, per quando sceglierà di nuovo di viverlo. */

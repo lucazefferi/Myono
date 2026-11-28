@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Galassia per tutti (Davide, 28/11: «Imposta per tutti tassativamente stile tema di default galassia. E poi il Bento semmai
  * se lo mettono loro»). Lo stile di chi non ha una scelta valida - le pagine prima dell'accesso, quelle d'errore, un valore
- * sconosciuto - è Galassia; Bento resta una scelta del profilo. Le righe di oggi le porta a Galassia la V259.
+ * sconosciuto - è Galassia; Bento resta una scelta del profilo. Le righe di oggi le porta a Galassia la V260.
  */
 class GalassiaIsTheDefaultTest {
 

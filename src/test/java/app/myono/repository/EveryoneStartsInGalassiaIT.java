@@ -12,7 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Un account nuovo nasce in Galassia (V259, Davide 28/11: «stile tema di default galassia»): il default della colonna, sul
+ * Un account nuovo nasce in Galassia (V260, Davide 28/11: «stile tema di default galassia»): il default della colonna, sul
  * PostgreSQL vero, e Bento resta un valore che il CHECK accetta, per chi lo sceglie dal profilo.
  */
 @SpringBootTest

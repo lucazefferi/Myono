@@ -10,8 +10,16 @@ import java.math.BigDecimal;
  * @param today oggi, nel giorno di Roma
  * @param week  la settimana del piano ({@code RenewalMonth}), o null per «Senza limiti», che non ne ha una
  * @param month il mese del piano, dal suo rinnovo
+ * @param realMonth il mese vero (28/11), dal giorno in cui il piano è cambiato davvero, che riassegnare lo stesso piano non
+ *                  sposta: solo per chi è stato resettato in quel mese, null per tutti gli altri, per cui è uguale a
+ *                  {@code month}
  */
-public record AdminFigures(Period today, Period week, Period month) {
+public record AdminFigures(Period today, Period week, Period month, Period realMonth) {
+
+    /** Senza il mese vero: chi non è stato resettato. */
+    public AdminFigures(Period today, Period week, Period month) {
+        this(today, week, month, null);
+    }
 
     /**
      * Un periodo.
@@ -51,6 +59,14 @@ public record AdminFigures(Period today, Period week, Period month) {
         public String level() {
             Integer used = percent();
             return used == null ? "" : UsageBar.levelFor(used);
+        }
+
+        /**
+         * Se la spesa ha passato il massimo: per il mese vero, che dopo un reset può andare oltre il tetto (la barra si ferma
+         * piena, e la cifra lo dice).
+         */
+        public boolean over() {
+            return dollarsMax != null && dollars != null && dollars.compareTo(dollarsMax) > 0;
         }
 
         /** Se la barra è sui dollari (e non sui token di «Senza limiti»). */

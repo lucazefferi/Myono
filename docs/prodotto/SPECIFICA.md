@@ -274,6 +274,12 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.636] (2026-11-28)** **«Utenti»: il «Mese vero» dopo un reset.** Riassegnare a un atleta lo stesso piano fa ripartire mese
+> e settimana da zero; sotto il «Mese» della sua riga compare allora il «Mese vero», dal giorno in cui il piano è cambiato
+> davvero (`users.plan_anchor`, V259), con la spesa vera e la cifra rossa sopra il tetto. Solo per chi è stato resettato nel
+> mese vero di adesso - *fino alla v4.635 la spesa di prima del reset non era in nessuna cifra della riga*. DECISIONI
+> 2026-11-28 (5).
+
 > **[v4.635] (2026-11-28)** **Con i soli commenti fermi il riquadro della Home tiene l'ultimo commento**, e la riga della
 > v4.634 ha il collegamento «Apri la chat ›» e il giorno vero in cui la parte automatica ha di nuovo posto - *fino alla v4.634
 > il riquadro si svuotava, e il giorno era sempre «domani»*; con la chat ferma resta vuoto, con «Il coach torna …». «Consumo AI»
@@ -282,7 +288,7 @@ informativo senza vendor lock-in.
 > *fino alla v4.634 da mezzanotte, e su un piano partito oggi superava la settimana*. DECISIONI 2026-11-28 (4).
 
 > **[v4.634] (2026-11-28)** **Sotto i riquadri della Home, quando si fermano solo i commenti, la riga lo dice**: *«I commenti della Home tornano domani: in chat il coach risponde»*; *«Il coach torna …»* resta per quando la spesa del piano è finita e si ferma anche la chat, con il giorno in cui riapre la chat. **E in chat la modifica di una nota da confermare** dice la nota nuova una volta, con le parole dell'atleta, senza ricopiare quella di prima (`docs/DECISIONI.md` 2026-11-28 (3)).
-> **[v4.635] (2026-11-28)** **Galassia è lo stile di tutti**: gli account di oggi ci passano, anche chi aveva scelto Bento, e un account nuovo nasce lì; Bento si rimette dal selettore accanto alla tavolozza. Anche le pagine prima dell'accesso e quelle d'errore sono in Galassia (Davide: *«Imposta per tutti tassativamente stile tema di default galassia. E poi il Bento semmai se lo mettono loro»*; V259, `docs/DECISIONI.md` 2026-11-28 (4)).
+> **[v4.637] (2026-11-28)** **Galassia è lo stile di tutti**: gli account di oggi ci passano, anche chi aveva scelto Bento, e un account nuovo nasce lì; Bento si rimette dal selettore accanto alla tavolozza. Anche le pagine prima dell'accesso e quelle d'errore sono in Galassia (Davide: *«Imposta per tutti tassativamente stile tema di default galassia. E poi il Bento semmai se lo mettono loro»*; V260, `docs/DECISIONI.md` 2026-11-28 (6)).
 > **[v4.632] (2026-11-28)** **Il limite dell'AI è solo la spesa in dollari, e una barra la mostra a tutti**: sostituisce i
 > numeri per azione della nota qui sotto (25 domande e 15 foto al giorno del Pro, 5 domande e 3 foto a settimana del Gratuito, i
 > 16 commenti della Home) e il tetto in token del giorno, che sono spenti; restano il tetto al mese del piano (Pro 2,81 $,
@@ -3492,12 +3498,12 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
 > **[v4.540] (2026-11-13)** **Accanto alla tavolozza si sceglie lo stile, Bento o Galassia**: un secondo selettore nella testata
 > (il pallino pieno, il pallino con l'alone), salvato sull'account (`users.preferred_style`, V226; dal 28/11 Galassia per tutti, e Bento si
-> sceglie: fino ad allora Bento finché non si sceglieva, v4.635). Galassia accende l'anello della condizione (un filo sottile che si assottiglia ai capi, con l'alone nei due colori,
+> sceglie: fino ad allora Bento finché non si sceglieva, v4.637). Galassia accende l'anello della condizione (un filo sottile che si assottiglia ai capi, con l'alone nei due colori,
 > più stretto: 146 punti), «Myono dice» (scuro, testo bianco, il bordo che sfuma dall'accento al dettaglio), i pallini della
 > settimana, il check-up da fare e l'onda del saluto; Bento è l'aspetto di prima. In tutti e due gli stili l'anello non ha più
 > le scintille (resta il battito), la porta del check-up è una tessera («Check-up» e sotto «Da fare» o «Fatto»), i bottoni con
 > una parola e quelli d'invio hanno il raggio delle tessere (16 punti) e la versione sta sotto «Beta». Le pagine prima
-> dell'accesso restano Bento (`docs/DECISIONI.md`, 2026-11-13 (1)).
+> dell'accesso sono in Galassia dal 28/11, come quelle d'errore (v4.637; fino ad allora Bento, `docs/DECISIONI.md`, 2026-11-13 (1)).
 > **[v4.552] (2026-11-14)** **In Galassia i bottoni pieni sono vetro**: ogni pieno - i bottoni nell'accento, il rosso delle
 > conferme, i quadratini delle righe di comando, «Registra un pasto» e la sua piega, «Come sto andando oggi?» - è un vetro scuro
 > tinto del suo colore, con il bordo e l'alone di quel colore solo e la scritta bianca; spento resta spento. **L'anello delle

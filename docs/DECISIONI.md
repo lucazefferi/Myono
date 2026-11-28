@@ -1146,8 +1146,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
 - 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
 - 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
-- 2026-11-28 (4) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
+- 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
+- 2026-11-28 (6) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -47634,6 +47635,9 @@ nuovo, e cosa fa una variabile `TESTER_*` scritta vuota) e allargata la guardia 
 
 ## 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 
+> **Superata in parte il 2026-11-28 (6)**: Galassia è lo stile di tutti, anche delle pagine prima dell'accesso, e Bento si
+> sceglie; «nessuno cambia aspetto senza chiederlo» e «le pagine prima dell'accesso sono in Bento» non valgono più.
+
 Luca, 12/11, su una serie di mock dell'anello della condizione e del riquadro «Myono dice»: un filo sottile con un alone forte
 nei colori della tavolozza, che *«si assottiglia»* all'inizio e alla fine; il riquadro *«scuro effetto liquid con alone color
 accento»*, *«testo bianco»*, *«la luce in basso a sinistra [...] color dettaglio e quello in alto a destra eventualmente color
@@ -54847,7 +54851,38 @@ costi dalla settimana del 3 dicembre, la prima intera dopo la correzione delle f
 controller vero, nei due casi), `PlanLimitWordingTest` (le frasi nelle due lingue), `TheSpendIsInTheMenuTest` (mai «cent»),
 `TheAdminPagesQueriesIT` (oggi dalla partenza del piano). Catture del riquadro a 360 e 402, Bento e Galassia.
 
-## 2026-11-28 (4) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
+## 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
+
+**Cosa non andava.** Riassegnare a un atleta lo stesso piano da «Utenti» fa ripartire da zero il suo mese e la sua settimana
+(`plan_since` adesso): è il modo di dargli un tetto nuovo, scritto in `OPERAZIONI.md` la mattina stessa per Davide. Ma la spesa
+di prima non era più in nessuna cifra della riga. Luca: *«se supera le 2,81 cioè lo vedi graficamente o non lo puoi sapere»*.
+Non si poteva: «Consumo AI» nel menu dice solo l'admin e il totale di tutti.
+
+**Cosa si è deciso** (Luca, fra tre proposte: *«Secondo me meglio 2»*, *«Sì, procedi con la 2»*).
+
+- **Il giorno vero del piano** è una colonna sua (`users.plan_anchor`, V259): si sposta quando il piano cambia davvero, un
+  altro piano in vigore come lo scrive il registro dei cambi (`AdminUsers.changePlan`, `AdminUsersRepository.setPlan(…,
+  moves)`). Lo stesso piano riassegnato sposta solo `plan_since`. Vuota vuol dire `plan_since`.
+- **Il «Mese vero»** è il mese che l'atleta avrebbe avuto senza il reset, dal giorno vero (`AdminUsers.realMonth`). Nella riga
+  compare sotto il «Mese» solo se l'atleta è stato resettato dentro al mese vero di adesso: per tutti gli altri sarebbe una
+  copia del «Mese». La barra si ferma piena, e sopra il tetto la cifra è rossa (`AdminFigures.Period.over`): l'atleta ha avuto
+  più AI di quella che il piano dà.
+- **Per chi era già stato resettato** prima della colonna, la V259 prende il giorno vero dal registro dei cambi: l'ultimo cambio
+  verso un piano diverso, se l'ultimo cambio è stato verso lo stesso piano. Senza un cambio vero nel registro resta vuota.
+- **In «Come funzionano i limiti»** una riga dice cos'è il reset e a cosa serve il «Mese vero».
+
+**Cosa non si fa, di proposito.**
+
+- **Gli «ultimi 30 giorni»**, proposti prima, non coincidono mai con il «Mese» (scorrono a cavallo di due mesi), e a cavallo
+  di un rinnovo possono superare il tetto senza niente di strano: Luca ha scelto il mese vero.
+- **Il reset non frena niente**: il «Mese vero» lo mostra, e basta. Un tetto sul mese vero toglierebbe al reset il suo scopo.
+- **La prova e «Senza limiti»** non hanno il «Mese vero»: la prima ha i suoi quattordici giorni, il secondo nessun tetto al
+  mese.
+
+**Prove**: `AdminUsersTest` (il reset non sposta il giorno vero, il mese vero solo dopo un reset nel mese, «over»),
+`TheAdminPagesQueriesIT` (la colonna con il reset e con un piano diverso, la spesa del mese vero nella query, la V259 sul
+registro dei cambi, letta dal file). Catture a 360 e 402, Bento e Galassia.
+## 2026-11-28 (6) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 
 Davide, 28/11: *«Imposta per tutti tassativamente stile tema di default galassia. E poi il Bento semmai se lo mettono loro»*.
 Fino a oggi un account nasceva in Bento e Galassia si sceglieva dal profilo (V226, 2026-11-13 (1)), con la regola «nessuno
@@ -54856,13 +54891,17 @@ cambia aspetto senza chiederlo».
 **Cosa cambia.**
 - **`LookStyle.DEFAULT` è Galassia**: lo stile di chi non ha una scelta valida, quindi anche le pagine prima dell'accesso e
   quelle d'errore (`ThemeAdvice.currentStyle`, `LayoutModel.withoutTheDatabase`).
-- **V259**: il default della colonna `users.preferred_style` è `galassia`, e **ogni account di oggi passa a Galassia**, anche chi
+- **V260**: il default della colonna `users.preferred_style` è `galassia`, e **ogni account di oggi passa a Galassia**, anche chi
   aveva scelto Bento: *«per tutti tassativamente»*. La regola del 13/11 («nessuno cambia aspetto senza chiederlo») cade per
   questa volta, per decisione.
 - **Bento resta**: il selettore accanto alla tavolozza c'è com'era, e una scelta di Bento da qui in poi resta.
 
-**Non fatto, e perché.** Il cookie dell'aspetto delle pagine prima dell'accesso (`LookCookie`) resta di due valori, tema e
-tavolozza: quelle pagine sono in Galassia per tutti, e un terzo valore cambierebbe un formato che i browser tengono un anno.
+**Non fatto, e perché.**
+- Il cookie dell'aspetto delle pagine prima dell'accesso (`LookCookie`) resta di due valori, tema e tavolozza: quelle pagine
+  sono in Galassia per tutti, e un terzo valore cambierebbe un formato che i browser tengono un anno. **Vale anche per la
+  pagina del 500** (`LayoutModel.withoutTheDatabase`, senza database): chi ha scelto Bento la vede in Galassia.
+- Un account registrato nei secondi del deploy, fra la migrazione e il codice nuovo, nasce in Bento: il codice di prima scrive
+  il valore, non il default della colonna. Si rimette dal selettore; non vale una seconda migrazione.
 
 **Prove**: `GalassiaIsTheDefaultTest` e `EveryoneStartsInGalassiaIT`, viste rosse prima della correzione.
 

@@ -259,4 +259,5 @@ V255__where_the_last_access_came_from.sql 870541439
 V256__a_passed_pain_is_remembered.sql 297261318
 V257__the_notes_are_tidied_once_more.sql -1879478968
 V258__the_coach_can_knock.sql -426127529
-V259__galassia_for_everyone.sql 1061677457
+V259__the_plan_remembers_its_real_start.sql 304703461
+V260__galassia_for_everyone.sql -28723672
