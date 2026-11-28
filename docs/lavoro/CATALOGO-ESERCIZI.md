@@ -14,7 +14,7 @@ Questo file **non** descrive com'è l'applicazione oggi: la §2 è una fotografi
 > `GymBuilder.chooseDays` non ci sono più; di `GymCandidates` resta quello che serve a «Sostituisci» (§8). Il catalogo (§3,
 > §4), il collegamento dei nomi (§7), «Sostituisci» e le barre restano com'erano; le §5 e §6 restano come la storia e le
 > fonti delle regole, con una nota del 28/11 dove il codice è cambiato. Com'è oggi: `docs/prodotto/MODELLO.md` §6 e
-> `docs/DECISIONI.md` 2026-11-28; quello che resta da fare, `DA-FARE.md` §112.
+> `docs/DECISIONI.md` 2026-11-28 (9); quello che resta da fare, `DA-FARE.md` §112.
 
 Tutti i nomi di file e di classe sono di `main` a `bcb2d81`. Chi implementa li ricontrolla.
 
@@ -401,7 +401,7 @@ con un'aderenza che conta più della prescrizione perfetta (ACSM 2026).
 > secondi (F), il conto dei minuti (G). Il server tiene i numeri nei limiti e i recuperi sulla griglia, e non accetta carichi
 > (`GymCardCheck`). **Una dose è cambiata e Davide la deve rileggere**: la palestra al servizio di uno sport di resistenza
 > (la riga «Condizione per altri sport», corsa, bici, Hyrox) era 3×8 sui fondamentali, ora è 3-4×5 lontano dal cedimento,
-> senza isolamento per le braccia. `docs/DECISIONI.md` 2026-11-28, `DA-FARE.md` §112.
+> senza isolamento per le braccia. `docs/DECISIONI.md` 2026-11-28 (9), `DA-FARE.md` §112.
 
 ### 5.6 Il volume, e la durata
 
@@ -486,7 +486,7 @@ pratica comune da confermare con Davide).
 > solo dei fatti (`GymCatalogue`: il luogo, un dolore forte da 6 in su, la spalla da 3 in su o con un infortunio aperto; il
 > livello non toglie niente); **E** `GymPlanFromCatalog` non c'è più: progetta `GymDesigner`, e un esercizio che non va si
 > richiede al modello, solo quello, fino a due volte, poi esce dalla scheda (`GymCardCheck`); **F** il ripiego senza
-> modello non c'è più: la pagina lo dice e si riprova. `docs/prodotto/MODELLO.md` §6, `docs/DECISIONI.md` 2026-11-28.
+> modello non c'è più: la pagina lo dice e si riprova. `docs/prodotto/MODELLO.md` §6, `docs/DECISIONI.md` 2026-11-28 (9).
 
 Java fa la struttura e i filtri; il modello fa solo quello che Java non sa leggere (le parole) e la scelta
 finale fra pochi candidati, con il perché. Ogni risposta del modello è controllata dal server, e **senza il
@@ -804,7 +804,7 @@ record scritto a mano con il menu a tendina (§7.1, punto 4) e collegato come gl
 | 4. «Sostituisci» | **fatto** (05/10, DECISIONI 2026-10-05 (4)): sulla scheda, non nelle linguette della proposta |
 | 5. I nomi che restano liberi | **fatto senza il modello** (05/10, DECISIONI 2026-10-05 (6)): collega, cambia, scollega, e le righe di prima con i sinonimi; il modello (5b) **non si fa** (Luca, 05/10, DECISIONI 2026-10-05 (8)); il giro all'avvio tolto (11), e «Collega», «Scollega» e «collegato a» tolti lo stesso giorno: lo decide il nome (DECISIONI 2026-10-05 (13)) |
 | 6. Lo storico e i record per esercizio | **fatto** (05/10, DECISIONI 2026-10-05 (5)): il record a mano si collega dal nome, senza colonna; il nome mostrato nella lingua del momento (§4.4) non si fa (Luca, 05/10) |
-| 2 e 3, dal 28/11 | **superati** (28/11, DECISIONI 2026-11-28): la scheda la progetta il modello con le regole come contesto (`GymDesigner`, `GymRules`, `GymCatalogue`, `GymCardCheck`); lo scheletro, i candidati a punteggio, la lettura delle parole e il ripiego senza modello sono tolti. Resta in `DA-FARE.md` §112 |
+| 2 e 3, dal 28/11 | **superati** (28/11, DECISIONI 2026-11-28 (9)): la scheda la progetta il modello con le regole come contesto (`GymDesigner`, `GymRules`, `GymCatalogue`, `GymCardCheck`); lo scheletro, i candidati a punteggio, la lettura delle parole e il ripiego senza modello sono tolti. Resta in `DA-FARE.md` §112 |
 | Scan del ramo | **fatto** (05/10, DECISIONI 2026-10-05 (7)): tre revisori, i rilievi corretti con le loro prove; quello che resta è in `DA-FARE.md` §33 |
 
 ## Appendice A — La selezione proposta

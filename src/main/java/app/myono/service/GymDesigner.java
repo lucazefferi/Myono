@@ -70,6 +70,9 @@ public class GymDesigner {
     /** Quante volte si chiede al coach di cambiare gli esercizi che non vanno. */
     static final int REPAIRS = 2;
 
+    /** Quanti esercizi si chiede di cambiare in una volta: quelli che stanno in {@link #MAX_REPAIR_TOKENS}. */
+    static final int MOST_REPAIRED_AT_ONCE = 6;
+
 
     private static final String SURFACE = "gym designer";
 
@@ -132,7 +135,8 @@ public class GymDesigner {
             return GymDraft.problem(designed.errorKey());
         }
         Reading reading = check.read(designed.text(), brief);
-        if (reading == null) {
+        // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
+        if (reading == null || reading.sheets().size() != brief.cards()) {
             return GymDraft.problem("plan.write.error.notUsable");
         }
         for (int round = 0; round < REPAIRS; round++) {
@@ -140,12 +144,14 @@ public class GymDesigner {
             if (faults.isEmpty()) {
                 break;
             }
-            log.info("Gym cards for user {}: asking to replace {} exercise(s), round {}", userId, faults.size(), round + 1);
-            Answer repaired = ask(userId, client, system, repairRequest(reading, faults, request), MAX_REPAIR_TOKENS);
+            // Pochi per volta: la risposta ha un tetto di token, e una risposta tagliata non cambia niente.
+            List<Fault> asked = faults.subList(0, Math.min(faults.size(), MOST_REPAIRED_AT_ONCE));
+            log.info("Gym cards for user {}: asking to replace {} exercise(s), round {}", userId, asked.size(), round + 1);
+            Answer repaired = ask(userId, client, system, repairRequest(reading, asked, request), MAX_REPAIR_TOKENS);
             if (repaired.failed()) {
                 break;
             }
-            reading = withReplacements(reading, repaired.text());
+            reading = withReplacements(reading, asked, repaired.text());
         }
         List<GymCard> cards = check.finish(reading, allowed, brief, written);
         if (cards.isEmpty()) {
@@ -274,8 +280,9 @@ public class GymDesigner {
                 ? "- ONE card, a complete session, repeated " + brief.times() + " time(s) a week. No \"day\".\n"
                 : "- " + brief.times() + " card(s), one per gym session of the week.\n");
         text.append("- Each session lasts about ").append(brief.minutes()).append(" minutes, warm-up included.\n");
-        appendLine(text, brief.split().instruction() == null ? null
-                : "How they want the days split: " + brief.split().orSomethingThatFits(brief.cards()).instruction());
+        // La divisione che entra nelle schede chieste: «spinta, trazione, gambe» con due schede diventa «decidi tu».
+        String split = brief.split().orSomethingThatFits(brief.cards()).instruction();
+        appendLine(text, split == null ? null : "How they want the days split: " + split);
         appendLine(text, brief.focus().instruction() == null ? null : "What they want from it: "
                 + brief.focus().instruction());
         appendLine(text, brief.experience().instruction());
@@ -336,17 +343,22 @@ public class GymDesigner {
         return text.toString();
     }
 
-    /** Le schede con le sostituzioni della risposta al loro posto; una sostituzione che non si legge non cambia niente. */
-    Reading withReplacements(Reading reading, String reply) {
+    /**
+     * Le schede con le sostituzioni della risposta al loro posto. Vale solo una sostituzione per un posto che era stato
+     * chiesto e con un id: un coach che conta le posizioni da zero cambierebbe l'esercizio buono accanto. Una risposta
+     * che non si legge non cambia niente.
+     */
+    Reading withReplacements(Reading reading, List<Fault> asked, String reply) {
         try {
             JsonNode root = json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply));
             for (JsonNode node : root.path("replacements")) {
                 int card = node.path("card").asInt(0) - 1;
                 int position = node.path("position").asInt(0) - 1;
-                boolean there = card >= 0 && card < reading.sheets().size() && position >= 0
-                        && position < reading.sheets().get(card).lines().size();
-                if (there) {
-                    reading = reading.with(card, position, check.line(node));
+                GymCardCheck.Line line = check.line(node);
+                boolean wasAsked = asked.stream()
+                        .anyMatch(fault -> fault.card() == card && fault.position() == position);
+                if (wasAsked && !line.id().isEmpty()) {
+                    reading = reading.with(card, position, line);
                 }
             }
         } catch (Exception notJson) {

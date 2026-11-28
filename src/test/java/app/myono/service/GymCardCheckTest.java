@@ -124,7 +124,8 @@ class GymCardCheckTest {
             assertThat(set.reps()).as("un intervallo diventa il suo primo numero").isEqualTo("8");
             assertThat(set.restSeconds() % 30).as("sulla griglia dei trenta secondi").isZero();
         });
-        assertThat(card.exercises().get(1).sets()).as("zero serie sono una").hasSize(1);
+        assertThat(card.exercises().get(1).sets()).as("senza un numero di serie valgono tre")
+                .hasSize(GymCardCheck.DEFAULT_SETS);
         assertThat(card.exercises().get(2).sets().get(0).reps()).as("quindici minuti di plank no").isEqualTo("120\"");
     }
 

@@ -593,6 +593,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-24 (7) — Un blocco nomina un esercizio del catalogo, e i WOD di CrossFit: AMRAP, EMOM e i chili per donne e uomini (lotto 2)
 - 2026-11-26 (3) — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
 - 2026-11-26 (4) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
+- 2026-11-28 (9) — Le schede di palestra le progetta il coach: le regole come contesto, tutto il catalogo, e Java controlla solo i fatti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -54952,3 +54953,79 @@ da i tuoi dati»*): la voce nel menu porta alla stessa pagina.
 
 **Prove**: `TheDrawerHasTheMockGroupsTest` (le voci di «Account», e il gruppo aperto e la voce accesa su `/consensi`).
 Catture a 360 e 402, Bento e Galassia.
+
+## 2026-11-28 (9) — Le schede di palestra le progetta il coach: le regole come contesto, tutto il catalogo, e Java controlla solo i fatti
+
+**Cosa non andava.** Una scheda la costruiva Java: la divisione, gli spazi per schema di movimento, serie, ripetizioni e
+recuperi (`GymSkeleton`), e per ogni spazio quattro candidati in ordine (`GymCandidates`); il modello sceglieva un id per
+spazio (`GymPlanFromCatalog`). Una scelta fuori dai candidati Java la sostituiva in silenzio, e senza modello scriveva una
+scheda sua. La chat aveva un secondo scrittore (`GymPlanWriter`) che riceveva solo il numero dei giorni. Lo scan a tre
+(architetto, personal trainer, sviluppatore) ha trovato schede povere - il goblet squat come fondamentale di un intermedio,
+i piegamenti al posto della panca per chi corre, perché l'ordine dei candidati premiava lo sport prima dei fondamentali - e
+«Perché questa scheda» che non voleva dire niente (Luca, 28/11: *«non hanno senso quelli»*). Luca: *«è il modello che deve
+progettare la scheda»*; e sulle regole di Davide: *«queste regole devono essere mantenute, ma devono essere passate come
+contesto all'IA che fa la scheda»*.
+
+**Cosa si è deciso.**
+
+- **Una strada sola, `GymDesigner`**, per la creazione guidata, la chat (che ora passa anche minuti, luogo e la richiesta a
+  parole), le schede dentro «Nuovo piano» e la configurazione iniziale. Il coach decide divisione, nomi, giorno di ogni
+  scheda, esercizi, ordine, serie, ripetizioni, recuperi, note e il perché. Sostituisce subito la logica di prima, per
+  tutti (Luca: *«Sostituisce subito»*).
+- **Le regole di allenamento sono un testo, `GymRules.TEXT`**, dato al coach come contesto: è il posto dove Davide cambia
+  una dose. Non sono più tabelle in Java. Una regola nel prompt il coach la segue quasi sempre, non sempre: quello che non
+  può saltare lo controlla il server.
+- **Java toglie e controlla solo fatti, mai giudizi.** Prima (`GymCatalogue`): il coach riceve tutto il catalogo meno
+  quello che per l'atleta è impossibile - il luogo; un dolore da 6 in su toglie gli esercizi che caricano la zona; una
+  spalla con dolore da 3 in su o un infortunio aperto toglie spinte e tirate verticali e il lavoro sopra la testa. Il
+  livello non filtra; un infortunio scritto a parole lo legge il coach nel ritratto. Dopo (`GymCardCheck`): ogni id fra i
+  permessi, una volta per scheda, non fra quelli che l'atleta ha rifiutato; i numeri nelle misure (fino a 6 serie, 10
+  esercizi, recuperi sui trenta secondi); mai un carico; una scheda oltre un quinto dei minuti chiesti si accorcia dal
+  fondo; nome e «come si esegue» dal catalogo; il riscaldamento lo scrive Java.
+- **Un esercizio che non va si richiede al coach, solo quello**, con il perché, al più due volte (proposta di Luca: *«richiama
+  il modello chiedendo di sostituire quell'esercizio»*), sei per volta. Quello che resta sbagliato **esce dalla scheda senza
+  una riga all'atleta** - *«un coach non ti direbbe mai una cosa del genere»* - e resta nel registro del server.
+- **Nessuna scheda di ripiego scritta da Java**: senza il coach la pagina dice di riprovare (*«penso che sia un caso
+  difficile che il modello sia giù»*). Anche meno schede di quelle chieste non sono una proposta.
+- **Dalla chat o dal modulo, la stessa richiesta** (`GymBrief`): quello che l'atleta sceglie o scrive arriva al coach nello
+  stesso blocco. Una scheda dalla chat ora tiene il perché e le note come le altre.
+- **Il costo**: corsia `gym-plan`, al più tre chiamate per proposta; il catalogo sono circa 9 mila token uguali per chi è
+  nello stesso luogo senza dolori, quindi in cache dal fornitore. Circa 0,4-0,7 centesimi per una settimana di schede,
+  contro circa 0,3. La corsia `gym-words` non c'è più.
+
+**Cosa non si fa, di proposito.**
+
+- **La progressione fra le settimane resta com'è** (Luca: *«per ora lasciamo la logica di progressione che c'è
+  attualmente»*).
+- **L'intensità (RIR) è un lotto dopo**: serve una migrazione (DA-FARE §112).
+- **Il giorno scelto dal coach è un'etichetta** sulle linguette della proposta: quando le schede entrano in un piano, i
+  giorni li decide ancora il calendario del piano.
+- **Un testo trattenuto dal controllo non si riscrive prima** (`SafeRewrite`): come nei due scrittori di prima, la proposta
+  intera non esce e si riprova (DA-FARE §112).
+- **Il catalogo non è stato toccato**: a corpo libero non c'è un ponte per i glutei a due gambe né una tirata, a casa con i
+  manubri non c'è un hip thrust con carico. Il personal trainer li ha notati; sono dati di Davide (DA-FARE §112).
+
+**Due regole di Davide cambiate nel testo, da rileggere.** La palestra di chi fa uno sport di resistenza (corsa, bici,
+Hyrox) aveva i fondamentali a 3×8: ora 3-4×5 lontano dal cedimento, senza isolamento per le braccia (Rønnestad, Beattie:
+forza massima, meno indolenzimento). E dai 60 anni la settimana ha sempre una cerniera d'anca o un ponte, un trasporto con
+carico e un esercizio di equilibrio. Tutto `GymRules.TEXT` è da rileggere da Davide.
+
+**Come è stato provato.** Dall'ambiente di sviluppo il modello di produzione non si raggiunge: il prompt vero (contratto,
+regole, catalogo filtrato) è stato dato a un modello più piccolo che ne faceva le veci, per 14 atleti tipo che coprono le
+combinazioni del modulo - da una a sei sedute, da 30 a 90 minuti, i quattro luoghi, principiante, intermedio ed esperto,
+massa, forza, dimagrire, corsa, bici e Hyrox, un dolore alla spalla, un infortunio guarito, le parole dell'atleta, una
+scheda sola, le schede dentro un piano, una persona di 63 anni. Ogni risposta è passata dallo stesso controllo degli id
+(nessun esercizio fuori catalogo in nessun giro) ed è stata letta da un personal trainer severo, sulla letteratura. Il primo
+giro, su sei atleti, ha preso 5,9 su 10 (lo stesso stampo da massa per tutti, priorità senza volume, minuti non riempiti);
+con le regole riscritte, su quattordici, 7,25 e poi 7,2, «quasi»: giorni, recuperi, dolori e verità dei perché a livello
+professionale, scelta degli esercizi e distribuzione del volume ancora no. Le regole sono state affinate a ogni giro, fino
+all'elenco di controllo in fondo al testo (L). **Le schede di produzione possono uscire diverse**: un campione vero va
+riletto dopo il deploy (DA-FARE §112).
+
+**Prove**: `TheCoachDesignsTheGymCardsTest` (il coach riceve regole, catalogo e parole; la sostituzione, l'uscita in
+silenzio, nessun ripiego, meno schede, i controlli sulla salute), `GymCardCheckTest`, `GymCatalogueTest`,
+`AnExerciseNamedOverheadIsKeptFromASoreShoulderTest`, `TheGymBuilderTest`, `CoachOperationsTest`, e le prove di struttura
+ripuntate su `GymDesigner` (`EveryCoachKeepsTheHealthBoundaryTest`, `EveryPlanWriterSeesTheWholePortraitTest`,
+`EverySurfaceAsksTheSecondCheckTest`, `TheLimitsPageIsCurrentTest`). Revisione indipendente del codice: nessun blocco; corretti
+«null» nel prompt per una divisione che non entra nei giorni, meno schede di quelle chieste, una sostituzione per un posto
+non chiesto, le serie mancanti.
