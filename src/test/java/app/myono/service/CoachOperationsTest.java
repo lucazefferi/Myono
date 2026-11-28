@@ -1819,8 +1819,10 @@ class CoachOperationsTest {
         Map<String, Object> proposed = operations.proposeNoteRewrite(bothNote.toString(),
                 "Fastidio alla spalla destra", "il ginocchio guarito", context(KNEE_HEALED));
         assertThat(proposed).containsEntry("status", "confirmation_required");
-        assertThat(proposed.get("summary").toString()).isEqualTo("Riscrivere la nota «Fastidio alla spalla destra e al"
-                + " ginocchio destro» così: «Fastidio alla spalla destra». Hai detto: «il ginocchio guarito».");
+        // Davide, 28/11, su una nota lunga riportata due volte quasi uguale: il riepilogo dice cosa si toglie e la nota nuova,
+        // non anche la vecchia per intero.
+        assertThat(proposed.get("summary").toString()).isEqualTo("Togliere dalla nota il ginocchio. Diventa:"
+                + " «Fastidio alla spalla destra». Hai detto: «il ginocchio guarito».");
         verify(memory, never()).editNote(any(), any(), any());
 
         Map<String, Object> confirmed = operations.confirmPendingChange(context("Sì"));

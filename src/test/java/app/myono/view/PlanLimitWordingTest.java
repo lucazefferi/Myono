@@ -54,6 +54,8 @@ class PlanLimitWordingTest {
                 String said = messages.getMessage(new PlanLimit("X", period, null, true).coachBackKey(),
                         new Object[] {"10 dicembre"}, locale);
                 assertThat(said).doesNotContain("{0}");
+                assertThat(messages.getMessage(new PlanLimit("X", period, null, true).homeBackKey(),
+                        new Object[] {"10 dicembre"}, locale)).doesNotContain("{0}").doesNotContain("''");
             }
             assertThat(messages.getMessage("ai.plan.nearly", new Object[] {"lunedì 24"}, locale))
                     .doesNotContain("''").contains("lunedì 24");

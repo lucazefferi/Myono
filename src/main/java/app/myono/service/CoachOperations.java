@@ -3360,8 +3360,26 @@ public class CoachOperations {
                     "instruction", THEIR_WORDS_INSTRUCTION);
         }
         return storePending(userId, conversationId, NOTE_REWRITE, new NoteRewritePayload(id, note.content(), text),
-                message(locale, "chat.action.summary.noteRewrite", note.content(), text) + " "
+                noteRewriteSummary(note.content(), text, words, locale) + " "
                         + message(locale, "chat.action.summary.theirWords", words));
+    }
+
+    /**
+     * Il riepilogo di una nota riscritta: le zone che escono dalla nota, quando ce ne sono, e la nota com'è dopo, una volta.
+     * Fino al 28/11 la nota di prima e quella dopo, intere e quasi uguali (Davide, sotto «Mi è passato il male alla coscia
+     * sinistra», un muro di testo per una riga). Il lato è quello delle parole dell'atleta: la nota ne nomina più d'uno.
+     */
+    private String noteRewriteSummary(String before, String after, String words, Locale locale) {
+        java.util.Set<BodyArea> gone = java.util.EnumSet.noneOf(BodyArea.class);
+        gone.addAll(BodyArea.namedIn(before));
+        gone.removeAll(BodyArea.namedIn(after));
+        if (gone.isEmpty()) {
+            return message(locale, "chat.action.summary.noteRewrite", after);
+        }
+        BodyArea.Side side = gone.size() == 1 ? BodyArea.Side.namedIn(words) : BodyArea.Side.NONE;
+        String zones = gone.stream().map(area -> PainAdaptation.zonePhrase(messages, area, side, locale))
+                .collect(java.util.stream.Collectors.joining(", "));
+        return message(locale, "chat.action.summary.noteDrops", zones, after);
     }
 
     /** La nota com'era quando il coach l'ha letta, e come diventa. */

@@ -1144,6 +1144,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (5) — Le cifre di costo dell'AI in dollari, come la fattura, e il tetto al mese tarato in dollari
 - 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
 - 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
+- 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54694,3 +54695,38 @@ un atleta, dalla lettura sola di `aiLimits`, e che si rilegge), `AiAllowanceTest
 `AdminUsersTest` (il massimo di oggi, la barra di un periodo), `TheAdminPagesQueriesIT` (la settimana nella query),
 `TheAdminPagesIT` (la pagina resa), `AthletePlanCapsTest` e `TheLimitsPageIsCurrentTest` (i contatori a zero). Catture a 360 e
 402, Bento e Galassia.
+
+## 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
+
+**Che cosa non andava.** Davide, 28/11, Pro, con l'app aperta da dieci minuti: sotto i riquadri della Home *«Il coach torna
+domani»*, e la chat gli rispondeva (*«Sono in pro ma come [...] ad aver consumato il giornaliero se ho letteralmente aperto
+l'app da 10 minuti»*). Non aveva consumato il giornaliero: il menu diceva la settimana al 25% e 0,2 centesimi di oggi. Si era
+fermata **solo la parte automatica** (2026-11-27 (9): i commenti della Home e i messaggi della giornata al 25% della quota della
+settimana, con un giorno di vantaggio), che per un Pro sono circa 17 centesimi a settimana; e i commenti erano metà della sua
+spesa. La regola faceva quello che deve, la frase diceva un'altra cosa: «il coach» è la chat, e la chat c'era.
+
+Nello stesso giro, in chat: a «Mi è passato il male alla coscia sinistra» il coach proponeva di riscrivere una nota con
+polpaccio e ginocchio, e il riepilogo da confermare riportava **la nota di prima e quella dopo, intere e quasi uguali**: un muro
+di testo per una riga.
+
+**Cosa cambia.**
+1. **Sotto la Home la riga dice che cosa si è fermato.** Con la chat aperta (`Allowance.questionsLimit()` nullo) è
+   *«I commenti della Home tornano domani: in chat il coach risponde»* (`ai.plan.homeBack.*`, `PlanLimit.homeBackKey`); con la
+   spesa del piano finita resta *«Il coach torna …»*, perché allora si ferma anche la chat (`TheLimitIsSeenTest`).
+2. **La nota riscritta si riassume in una riga e la nota nuova**: le zone che escono dalla nota (`BodyArea.namedIn` di prima
+   meno quelle di dopo, con il lato delle parole dell'atleta), poi *«Diventa: «…»»* una volta sola, e le sue parole
+   (`CoachOperations.noteRewriteSummary`, `chat.action.summary.noteDrops`). Senza zone che escono, solo la nota nuova
+   (`chat.action.summary.noteRewrite`). La nota di prima non si ripete: l'atleta l'ha nelle note, e la conferma la confronta
+   comunque con quella letta (`checkNoteRewrite`).
+
+**Non fatto, e perché.**
+- **Il 25% della parte automatica resta com'è.** Alzarlo costa (i commenti erano metà della spesa dell'AI), ed è una decisione
+  di Luca; qui cambia solo che cosa la riga dice.
+- **Le prenotazioni delle chiamate in volo** pesano nel tetto la stima intera mentre la chiamata è in corso, e cinque riquadri
+  chiesti insieme possono toccarlo qualche secondo prima: il comportamento resta quello della revisione del 22/11, voluto
+  perché un difetto nel conto non apra il tetto.
+- **«Diventa» mostra la nota intera**: se il modello la riscrive anche dove non toglie niente, l'atleta lo legge lì e dice no.
+
+**Prove**: `TheLimitIsSeenTest.onlyTheHomeCommentsStop` e `CoachOperationsTest` (il riepilogo nuovo), viste rosse prima della
+correzione; `PlanLimitWordingTest` per le frasi nuove nelle due lingue.
+
