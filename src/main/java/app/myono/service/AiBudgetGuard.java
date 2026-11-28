@@ -934,8 +934,16 @@ public class AiBudgetGuard {
         }
 
         private app.myono.dto.PlanLimit limitOf(MonthlySpend.Stop stop) {
-            return stop == null ? null
-                    : new app.myono.dto.PlanLimit(stop.name(), stop.period().name(), plan.backOn(stop), offersPlans());
+            if (stop == null) {
+                return null;
+            }
+            java.time.LocalDate back = plan.backOn(stop);
+            if (stop == MonthlySpend.Stop.SPEND_DAY_REACHED && back.isAfter(plan.today().plusDays(1))) {
+                // La spesa di più giorni fatta in uno (28/11): non torna domani, e la frase dice il giorno.
+                return new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.SPEND_DAYS_REACHED,
+                        app.myono.dto.PlanLimit.DAYS, back, offersPlans());
+            }
+            return new app.myono.dto.PlanLimit(stop.name(), stop.period().name(), back, offersPlans());
         }
 
         /**
@@ -967,6 +975,12 @@ public class AiBudgetGuard {
                         stop == MonthlySpend.Stop.SPEND_MONTH_REACHED ? "MONTH" : "WEEK", 0, 0, plan.backOn(stop));
             }
             if (stop == MonthlySpend.Stop.SPEND_DAY_REACHED) {
+                java.time.LocalDate back = plan.backOn(stop);
+                if (back.isAfter(plan.today().plusDays(1))) {
+                    // Ha speso oggi la parte di più giorni: non torna a mezzanotte, e la riga dice il giorno.
+                    return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)),
+                            "DAYS", 0, 0, back);
+                }
                 long minutes = Math.max(1, Duration.between(now,
                         RenewalMonth.startOf(plan.today().plusDays(1))).toMinutes());
                 return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)),

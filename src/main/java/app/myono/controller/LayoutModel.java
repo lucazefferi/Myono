@@ -78,7 +78,13 @@ public class LayoutModel {
             page.addObject("today", theme.today());
             page.addObject("athlete", setup.athlete());
             page.addObject("setupBanners", setup.setupBanners(request));
-            page.addObject("aiLimits", allowance.limits());
+            // La barra di consumo si legge qui, dentro al try (revisione del 28/11): è pigra, e letta dal template una
+            // lettura fallita avrebbe fatto di «Non trovato» un errore di resa. Una lettura fallita resta senza barra.
+            AiLimits limits = allowance.limits();
+            page.addObject("aiLimits", limits);
+            if (limits != null) {
+                limits.usage();
+            }
             page.addObject("aiSpend", allowance.spend());
             page.addObject("adminPages", adminPages.adminPages());
         } catch (RuntimeException unreadable) {

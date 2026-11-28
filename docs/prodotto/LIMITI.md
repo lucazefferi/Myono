@@ -120,7 +120,8 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   conta. Perché: nella settimana fino al 27/11 i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $.
 - **La barra di consumo** (dal 28/11, DECISIONI 2026-11-28): nel menu di tutti tranne «Senza limiti», la spesa della
   settimana sulla sua parte del tetto al mese, e sotto quando si ripristina (fra ore e minuti se è finita la parte di oggi, il
-  giorno se è finita la settimana o il mese); si rilegge quando il menu si apre (`GET /ai/usage`). Nella pagina «Utenti» sotto
+  giorno se è finita la settimana o il mese, o se in un giorno si è spesa la parte di più giorni: `MonthlySpend.firstDayWithRoom`);
+  si rilegge quando il menu si apre (`GET /ai/usage`). Nella pagina «Utenti» sotto
   ogni atleta una barra per oggi, la settimana e il mese del suo piano, con le date, i dollari sul massimo (oggi con il riporto
   della settimana) e sotto i token su quanti (i dollari al prezzo medio, «≈») e le aperture; in cima la piega «Come funzionano
   i limiti», con i numeri presi dalla configurazione. Prende il posto di «Uso adesso» degli admin.

@@ -15,12 +15,12 @@ import java.time.LocalDate;
  * @param percent quanto è speso, da 0 a 100 a passi di cinque
  * @param level   la classe del colore: vuota, {@code ai-left-fill--low} dal 70%, {@code ai-left-fill--spent} dal 90%
  * @param reset   che cosa dice la riga sotto: {@code TODAY} (finita la parte di oggi: fra ore e minuti, alla mezzanotte di
- *                Roma), {@code SOON} (il tetto in token del giorno, che si riempie da solo), {@code WEEK} (finita la
+ *                Roma), {@code DAYS} (spesa oggi la parte di più giorni: il giorno in cui torna), {@code SOON} (il tetto in token del giorno, che si riempie da solo), {@code WEEK} (finita la
  *                settimana: il giorno), {@code MONTH} (finito il mese: il giorno), {@code RENEWS} (niente di fermo: quando si
  *                rinnova la settimana)
  * @param hours   con {@code TODAY}, le ore che mancano
  * @param minutes con {@code TODAY}, i minuti oltre le ore
- * @param day     con {@code WEEK}, {@code MONTH} e {@code RENEWS}, il giorno; lo formatta la pagina nella lingua dell'atleta
+ * @param day     con {@code DAYS}, {@code WEEK}, {@code MONTH} e {@code RENEWS}, il giorno; lo formatta la pagina nella lingua dell'atleta
  */
 public record UsageBar(int percent, String level, String reset, long hours, long minutes, LocalDate day) {
 

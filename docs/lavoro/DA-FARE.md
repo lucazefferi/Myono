@@ -4965,6 +4965,19 @@ oltre al numero di dollari spesi / massimi e token spesi / massimi»*.
 **Se non si fa:** un atleta con 25 domande corte si ferma con metà della spesa ancora da usare, e uno con domande lunghe
 spende quanto vuole dentro le sue 25.
 
+## 110. Il testo dei piani senza numeri, da approvare con Davide — *scritto il 28/11, aspetta Davide*
+
+Con il limite in dollari (§109) le righe dei piani non possono più dire «25 domande al giorno», «15 foto al giorno», «5 domande
+e 3 foto a settimana». Il 28/11, alla scelta fra senza numeri e con le stime: *«Ok 1 ma da approvare con Davide»*.
+
+**Com'è adesso** (`messages*.properties`: `landing.plans.free.4`, `landing.plans.pro.3`, `landing.plans.pro.4`, `plans.FREE.ai`,
+`plans.PRO.questions`, `plans.PRO.photos`): Pro «Il coach in chat, ogni giorno» e «Foto da far leggere al coach: schede, piani
+alimentari, piatti, referti»; Gratuito «Qualche domanda al coach» e «Qualche foto da far leggere al coach».
+
+**Da decidere con Davide**: se va bene così, o se mettere delle stime dette come stime («circa 40 domande al giorno»: dai
+costi medi misurati, da rivedere se cambiano i tetti o il modello). **Se non si fa:** la landing resta vaga su quanto dà il
+Pro rispetto al Gratuito, che è l'argomento per abbonarsi.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -5033,6 +5046,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§107** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11); fatti i punti 1-9 (24/11), resta il 10 (il fusibile) |
 | **§108** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatti i lotti 1, 2 e 4 (24/11): il file, ventuno allenamenti di Hyrox e sedici di CrossFit in tre versioni, il blocco che nomina un esercizio (V251), i modelli di «Nuovo circuito», e le sedute del piano dal catalogo con la loro scheda (V252). Resta l'OCR | Davide: i chili di gara (Open), «leggero» e «pesante», la rilettura del CrossFit, lo scarico; Luca e Davide: l'Hyrox con esercizi che non sono stazioni; Luca: il luogo dell'atleta | lotti 1, 2 e 4 fatti (il 2 da rileggere), 3 in lista |
 | **§109** | I limiti dell'AI in dollari, e una barra di consumo per tutti | fatto il 28/11: un tetto solo in dollari (contatori per azione e tetto in token del giorno spenti), il Gratuito a sola spesa, i freni contro i picchi, la barra della settimana nel menu e le barre di ogni atleta nella pagina «Utenti» con «Come funzionano i limiti» | — | fatto |
+| **§110** | Il testo dei piani senza numeri (landing e «Piani») | scritto il 28/11 senza numeri di domande e di foto, perché il limite è la spesa | Davide: approvare il testo, o volere le stime | aspetta Davide |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

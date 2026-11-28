@@ -28,10 +28,34 @@ class UsageBarTest {
     private static final Instant NOW = Instant.parse("2026-11-20T19:40:00Z");
 
     private static AiBudgetGuard.Allowance allowance(PlanInForce plan, MonthlySpend.Stop spend, String spent,
-            boolean tokensLeft) {
+            boolean tokensLeft, LocalDate backDay) {
         MonthlySpend.Standing standing = new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, spend,
-                null, null, false, 0, 0, 0, null, new BigDecimal(spent), new BigDecimal("0.70"));
+                null, null, false, 0, 0, 0, null, new BigDecimal(spent), new BigDecimal("0.70"), backDay);
         return new AiBudgetGuard.Allowance(3, 15, 10, 16, plan == PlanInForce.UNLIMITED, standing, plan, tokensLeft);
+    }
+
+    private static AiBudgetGuard.Allowance allowance(PlanInForce plan, MonthlySpend.Stop spend, String spent,
+            boolean tokensLeft) {
+        return allowance(plan, spend, spent, tokensLeft, null);
+    }
+
+    /**
+     * Chi ha speso oggi la parte di più giorni non torna a mezzanotte (revisione del 28/11): la riga dice il giorno, e non
+     * un conto di ore che a mezzanotte ricomincerebbe.
+     */
+    @Test
+    @DisplayName("spesa oggi la parte di più giorni: la riga dice il giorno in cui torna, non le ore")
+    void aBigDayComesBackLater() {
+        UsageBar bar = allowance(PlanInForce.PRO, MonthlySpend.Stop.SPEND_DAY_REACHED, "0.55", true,
+                LocalDate.of(2026, 11, 22)).usage(NOW);
+        assertThat(bar.reset()).isEqualTo("DAYS");
+        assertThat(bar.day()).isEqualTo(LocalDate.of(2026, 11, 22));
+        assertThat(bar.resetKey()).isEqualTo("ai.usage.reset.DAYS");
+        assertThat(bar.dayPattern()).isEqualTo("EEEE d");
+
+        UsageBar tomorrow = allowance(PlanInForce.PRO, MonthlySpend.Stop.SPEND_DAY_REACHED, "0.45", true,
+                LocalDate.of(2026, 11, 21)).usage(NOW);
+        assertThat(tomorrow.reset()).as("domani: il conto delle ore").isEqualTo("TODAY");
     }
 
     @Test

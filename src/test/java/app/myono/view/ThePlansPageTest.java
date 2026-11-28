@@ -6,7 +6,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -24,32 +23,27 @@ import org.springframework.web.util.HtmlUtils;
 import app.myono.controller.PlansController;
 import app.myono.model.PlanInForce;
 import app.myono.service.AthletePlans;
-import app.myono.service.PlanCaps;
 import app.myono.service.PlanFeatures;
 
 /**
  * «I piani», dove porta «Vedi i piani» al limite (lotto 5; DECISIONI 2026-11-22 (10), punto 5; la cattura approvata
- * 0-piani): tre carte, «Il tuo piano» su quella in vigore, i numeri dai tetti veri e niente che sembri un pagamento.
+ * 0-piani): le carte, «Il tuo piano» su quella in vigore, e niente che sembri un pagamento.
  *
- * <p>I tetti qui sono diversi da quelli di produzione di proposito - 7 domande e 4 foto a settimana, 12 e 9 al giorno del
- * Pro, 21 giorni di prova -: una pagina che scrivesse a mano 5, 3, 25, 15 sarebbe verde con i numeri
- * di oggi e direbbe il falso il giorno in cui una proprietà cambia.
+ * <p><b>Nessun numero di domande o di foto, dal 28/11</b> (DECISIONI 2026-11-28): il limite di un piano è la spesa, e i
+ * contatori per azione sono spenti. Fino ad allora la pagina leggeva i numeri dai tetti, e con i contatori a zero avrebbe
+ * scritto «0 domande al coach e 0 foto a settimana». I giorni della prova, 21 qui e non i 14 di produzione, vengono dalla
+ * configurazione.
  */
 class ThePlansPageTest {
 
     private static final Instant TRIAL_ENDS = Instant.parse("2026-12-06T11:00:00Z");
-
-    private static PlanCaps caps() {
-        return new PlanCaps(7, 16, 4, 200_000, new BigDecimal("0.20"),
-                12, 16, 9, 1_000_000, new BigDecimal("1.00"), 21, 500_000);
-    }
 
     private static String page(PlanInForce plan) {
         AthletePlans plans = mock(AthletePlans.class);
         when(plans.inForce(BodyPages.ATHLETE)).thenReturn(new AthletePlans.InForce(plan,
                 plan == PlanInForce.TRIAL ? TRIAL_ENDS : null, null));
         when(plans.trialDays()).thenReturn(21);
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new PlansController(plans, caps(), BodyPages.signedIn())).build();
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new PlansController(plans, BodyPages.signedIn())).build();
         BodyPages.Answer answer = BodyPages.perform(mvc, MockMvcRequestBuilders.get("/abbonamento"));
         assertThat(answer.view()).isEqualTo("user/plans");
         return BodyPages.render(answer.view(), answer.model());
@@ -61,7 +55,7 @@ class ThePlansPageTest {
     }
 
     @Test
-    @DisplayName("due carte, con quello che fa ogni piano e i numeri dalle proprietà; il Premium non c'è più (24/11)")
+    @DisplayName("due carte, con quello che fa ogni piano e nessun numero di domande o di foto; il Premium non c'è più")
     void twoCardsWithTheRealNumbers() {
         String read = read(page(PlanInForce.FREE));
 
@@ -70,12 +64,13 @@ class ThePlansPageTest {
         assertThat(read.split("class=\"card pain-back plan-tier\"", -1)).as("due carte").hasSize(1);
         assertThat(read).contains("Schede, piani e calendario per ogni sport")
                 .contains("«Riorganizza la settimana» quando vuoi")
-                .contains("7 domande al coach e 4 foto a settimana")
-                .contains("Il coach in chat, 12 domande al giorno")
-                .contains("9 foto al giorno: schede, piatti, piani, referti")
+                .contains("Qualche domanda al coach e qualche foto da fargli leggere")
+                .contains("Il coach in chat, ogni giorno")
+                .contains("Foto da far leggere al coach: schede, piatti, piani, referti")
                 .as("i piani gara sono del Pro").contains("Piani gara con avvicinamento e scarico")
                 .contains("chi si iscrive comincia con 21 giorni di Pro");
-        assertThat(read).as("nessun numero scritto a mano").doesNotContain("5 domande", "15 domande", "25 domande");
+        assertThat(read).as("nessun numero di domande o di foto: il limite è la spesa")
+                .doesNotContainPattern("[0-9]+ domand").doesNotContainPattern("[0-9]+ foto");
         assertThat(page(PlanInForce.FREE).split("plan-tier", -1)).as("due carte").hasSize(3);
     }
 
