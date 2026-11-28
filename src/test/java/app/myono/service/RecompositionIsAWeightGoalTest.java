@@ -50,5 +50,13 @@ class RecompositionIsAWeightGoalTest {
 
         assertThat(service.updateGoals(athlete, form, app.myono.dto.AthleteDiscipline.Asked.NOTHING)).isNull();
         assertThat(account.getTargetWeightKg()).isEqualByComparingTo("80");
+
+        // Con il mantenimento il numero va via anche se c'è la ricomposizione: il peso a cui punta è quello di adesso, e
+        // passare da «dimagrire 70» a «mantenere» resta una spunta sola (revisione del 28/11).
+        GoalsForm keep = GoalsForm.of(List.of(
+                new UserGoalRepository.SelectedGoal(AthleteGoal.WEIGHT_MAINTENANCE, null, null, null),
+                new UserGoalRepository.SelectedGoal(AthleteGoal.BODY_RECOMPOSITION, null, null, null)), new BigDecimal("70"));
+        assertThat(service.updateGoals(athlete, keep, app.myono.dto.AthleteDiscipline.Asked.NOTHING)).isNull();
+        assertThat(account.getTargetWeightKg()).as("il mantenimento azzera il numero").isNull();
     }
 }

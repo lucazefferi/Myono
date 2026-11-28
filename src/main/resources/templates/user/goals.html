@@ -220,7 +220,8 @@
             </ul>
 
             <!--/*
-              Il peso target, una volta sola e sotto le due caselle che lo riguardano.
+              Il peso target, una volta sola e sotto le caselle che lo riguardano (dimagrire, prendere peso e, dal
+              28/11, la ricomposizione).
 
               Stava dentro alla riga dell'obiettivo, e le righe che lo chiedono sono due: veniva reso
               due volte con lo stesso nome, il browser inviava tutti e due i valori e Spring teneva
@@ -229,7 +230,7 @@
               numero.
 
               Sempre nel documento, anche senza nessuna delle due spuntate: il server lo azzera da
-              solo quando nessuno dei due obiettivi c'e' (UserService#updateGoals), e un campo che
+              solo quando nessuno di quegli obiettivi c'e', o c'e' il mantenimento (GoalsForm#wantsWeightTarget), e un campo che
               compare e sparisce col JavaScript e' esattamente cio' che questa pagina non usa.
             */-->
             <span class="goal-target goal-target-weight">

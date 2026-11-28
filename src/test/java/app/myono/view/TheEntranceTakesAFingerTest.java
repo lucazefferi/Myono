@@ -195,7 +195,6 @@ class TheEntranceTakesAFingerTest {
         return out;
     }
 
-    /** Il valore che vince, o null se nessuna regola lo dichiara. */
     /**
      * Il livello di una disciplina, nell'ingresso: un campo per riga, niente accanto agli anni (Davide, 28/11: «il passo sui
      * 5k deve stare sotto agli anni non affianco»). Fino ad allora i campi andavano in fila e il passo sul chilometro secco
@@ -214,6 +213,7 @@ class TheEntranceTakesAFingerTest {
         }
     }
 
+    /** Il valore che vince, o null se nessuna regola lo dichiara. */
     private static String value(Cascade.Winner winner) {
         return winner == null ? null : winner.value();
     }

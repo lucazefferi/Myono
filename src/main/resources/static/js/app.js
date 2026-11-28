@@ -6393,8 +6393,8 @@ window.myonoDito = (function () {
   script si puo' non avere, e senza il controllo la di la' basterebbe una pagina vecchia in una
   scheda aperta da ieri per salvarle entrambe.
 
-  La ricomposizione corporea non entra qui: e' cosa fa il corpo a parita' di peso, quindi sta bene
-  con una qualsiasi delle tre o da sola.
+  La ricomposizione corporea non entra qui: e' come cambia il corpo, meno grasso e piu' muscolo, quindi
+  sta bene con una qualsiasi delle tre o da sola.
 
   Delegato sul documento invece che legato alle due caselle: costa un ascoltatore invece di due, e
   soprattutto non ha bisogno che le caselle esistano quando lo script parte - su ogni altra pagina
