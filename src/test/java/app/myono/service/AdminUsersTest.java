@@ -365,7 +365,7 @@ class AdminUsersTest {
 
     private static app.myono.dto.AdminUsersPage.Line line(long tokens) {
         return new app.myono.dto.AdminUsersPage.Line(UUID.randomUUID(), "Nome", "x@example.test",
-                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, null, 0, 0, 0, 0, null,
+                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, null, null, 0, 0, null,
                 null, null, 0, false, false);
     }
 
@@ -378,5 +378,27 @@ class AdminUsersTest {
             Instant planSince, Instant createdAt) {
         return new AdminUsersRepository.Row(id, "Nome", email, "ACTIVE", plan, livesPlan, trialEnds, planSince, createdAt,
                 0, null, null, 0, 3, 3);
+    }
+
+    /**
+     * Il massimo di oggi nella pagina «Utenti» (28/11, «Soldi spesi oggi / massimo giorno»): la parte di oggi della settimana
+     * con il riporto, meno quello che la settimana ha già speso, mai oltre quello che resta del mese. Pro dal 10/11: la
+     * settimana dal 24 al 30, venerdì 28 è il quinto giorno, la parte di oggi 0,7025 × 5/7 = 0,5018.
+     */
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("il massimo di oggi: la parte del giorno con il riporto, mai oltre il mese")
+    void theMostForToday() {
+        AthletePlans.InForce pro = new AthletePlans.InForce(app.myono.model.PlanInForce.PRO, null,
+                Instant.parse("2026-11-09T23:00:00Z"));
+        java.time.LocalDate friday = java.time.LocalDate.of(2026, 11, 28);
+        java.math.BigDecimal share = new java.math.BigDecimal("0.7025");
+        java.math.BigDecimal cap = new java.math.BigDecimal("2.81");
+
+        assertThat(AdminUsers.dayMax(pro, friday, share, cap, new java.math.BigDecimal("0.20"), new java.math.BigDecimal("1.00")))
+                .as("0,5018 meno i 0,20 della settimana").isEqualByComparingTo("0.3017857143");
+        assertThat(AdminUsers.dayMax(pro, friday, share, cap, new java.math.BigDecimal("0.20"), new java.math.BigDecimal("2.70")))
+                .as("ma il mese ha solo 0,11").isEqualByComparingTo("0.11");
+        assertThat(AdminUsers.dayMax(pro, friday, share, cap, new java.math.BigDecimal("0.60"), new java.math.BigDecimal("1.00")))
+                .as("la settimana è già oltre: zero, mai sotto").isEqualByComparingTo("0");
     }
 }

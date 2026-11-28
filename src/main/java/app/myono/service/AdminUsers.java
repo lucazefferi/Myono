@@ -164,6 +164,7 @@ public class AdminUsers {
         List<Instant> weekFroms = new ArrayList<>(shown.size());
         List<java.math.BigDecimal> weekShares = new ArrayList<>(shown.size());
         List<LocalDate> monthDays = new ArrayList<>(shown.size());
+        List<LocalDate> weekDays = new ArrayList<>(shown.size());
         List<AthletePlans.InForce> inForce = new ArrayList<>(shown.size());
         for (AdminUsersRepository.Row row : shown) {
             AccountStatus status = AccountStatus.fromIdOrPending(row.status());
@@ -177,11 +178,18 @@ public class AdminUsers {
             weekFroms.add(weekFrom(plan, today, from));
             weekShares.add(weekShare(plan, today));
             monthDays.add(RenewalMonth.dayOf(from));
+            weekDays.add(RenewalMonth.dayOf(weekFroms.getLast()));
         }
         List<AdminUsersRepository.Spend> spendRows = rows.spendFrom(ids, monthFroms, weekFroms, RenewalMonth.startOf(today));
         Map<UUID, AiSpend.Spent> spent = spend.forAthletes(spendRows);
         Map<UUID, java.math.BigDecimal> weekSpent = spend.weekForAthletes(spendRows);
         Map<UUID, Long> monthOpens = rows.monthOpens(ids, monthDays);
+        // Le aperture della settimana di ognuno (28/11, «Anche settimana»): la stessa query, dal primo giorno della sua settimana.
+        Map<UUID, Long> weekOpens = rows.monthOpens(ids, weekDays);
+        Map<UUID, Long> weekTokens = new java.util.HashMap<>();
+        for (AdminUsersRepository.Spend row : spendRows) {
+            weekTokens.merge(row.userId(), row.weekIn() + row.weekOut(), Long::sum);
+        }
 
         List<AdminUsersPage.Line> waiting = new ArrayList<>();
         List<AdminUsersPage.Line> members = new ArrayList<>();
@@ -203,12 +211,37 @@ public class AdminUsers {
             Integer weekPercent = share == null ? null : app.myono.dto.UsageBar.rounded(
                     MonthlySpend.percentOf(weekSpent.getOrDefault(row.id(), java.math.BigDecimal.ZERO), share));
             long tokenCap = caps.of(plan).tokensPerDay();
+            java.math.BigDecimal monthCap = share == null ? null : caps.of(plan).monthDollars();
+            java.math.BigDecimal todaySpent = mine == null ? java.math.BigDecimal.ZERO : mine.today().dollars();
+            java.math.BigDecimal monthSpent = mine == null ? java.math.BigDecimal.ZERO : mine.month().dollars();
+            java.math.BigDecimal weekDollars = weekSpent.getOrDefault(row.id(), java.math.BigDecimal.ZERO);
+            java.math.BigDecimal dayMax = share == null ? null : dayMax(inForce.get(i), today, share, monthCap,
+                    weekDollars.subtract(todaySpent), monthSpent.subtract(todaySpent));
+            RenewalMonth renewal = plan == PlanInForce.UNLIMITED ? null : RenewalMonth.of(inForce.get(i), today);
+            RenewalMonth.Week week = renewal == null ? null : renewal.weekOf(today);
+            LocalDate monthStart = RenewalMonth.dayOf(monthFroms.get(i));
+            LocalDate monthEnd = renewal == null ? today.withDayOfMonth(today.lengthOfMonth())
+                    : renewal.renewal().minusDays(1);
+            app.myono.dto.AdminFigures figures = new app.myono.dto.AdminFigures(
+                    new app.myono.dto.AdminFigures.Period(todaySpent, dayMax, mine == null ? 0L : mine.today().tokens(),
+                            // Il tetto in token del giorno c'è solo per l'admin dal 28/11; per i piani il massimo di oggi è
+                            // quello in dollari, tradotto al prezzo medio.
+                            tokenCap > 0 ? tokenCap : AiSpendMeter.tokensWorth(dayMax), tokenCap <= 0, row.todayOpens(),
+                            today, today),
+                    // «Senza limiti» non ha una settimana del piano: niente riga.
+                    week == null ? null : new app.myono.dto.AdminFigures.Period(weekDollars, share,
+                            weekTokens.getOrDefault(row.id(), 0L), AiSpendMeter.tokensWorth(share), true,
+                            weekOpens.getOrDefault(row.id(), 0L), RenewalMonth.dayOf(weekFroms.get(i)),
+                            week.end().minusDays(1)),
+                    new app.myono.dto.AdminFigures.Period(monthSpent, monthCap, mine == null ? 0L : mine.month().tokens(),
+                            AiSpendMeter.tokensWorth(monthCap), true, monthOpens.getOrDefault(row.id(), 0L),
+                            monthStart, monthEnd));
             java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().dollars(),
                     mine == null ? 0L : mine.today().tokens(),
                     mine == null ? BigDecimal.ZERO : mine.month().dollars(),
-                    caps.of(plan).monthDollars(), weekPercent, tokenCap, mine == null ? 0L : mine.month().tokens(),
+                    caps.of(plan).monthDollars(), weekPercent, figures,
                     row.todayOpens(),
                     monthOpens.getOrDefault(row.id(), 0L),
                     seen == null ? null : Math.max(0, ChronoUnit.DAYS.between(seen.toLocalDate(), today)),
@@ -250,6 +283,24 @@ public class AdminUsers {
         }
         Instant week = RenewalMonth.startOf(RenewalMonth.of(plan, today).weekOf(today).start());
         return week.isBefore(monthFrom) ? monthFrom : week;
+    }
+
+    /**
+     * Quanto un atleta può spendere oggi in tutto (28/11, «Soldi spesi oggi / massimo giorno»): la parte di oggi della
+     * settimana - quota × i / L, la regola di {@link MonthlySpend} - meno quello che la settimana ha speso prima di oggi, e
+     * mai oltre quello che resta del mese prima di oggi. Mai sotto zero.
+     *
+     * @param weekBefore  la spesa della settimana prima di oggi
+     * @param monthBefore la spesa del mese prima di oggi
+     */
+    static java.math.BigDecimal dayMax(AthletePlans.InForce plan, LocalDate today, java.math.BigDecimal weekShare,
+            java.math.BigDecimal monthCap, java.math.BigDecimal weekBefore, java.math.BigDecimal monthBefore) {
+        RenewalMonth.Week week = RenewalMonth.of(plan, today).weekOf(today);
+        java.math.BigDecimal todayShare = weekShare.multiply(java.math.BigDecimal.valueOf(week.dayNumber(today)))
+                .divide(java.math.BigDecimal.valueOf(week.days()), 10, java.math.RoundingMode.HALF_UP);
+        java.math.BigDecimal byTheWeek = todayShare.subtract(weekBefore);
+        java.math.BigDecimal byTheMonth = monthCap == null ? byTheWeek : monthCap.subtract(monthBefore);
+        return byTheWeek.min(byTheMonth).max(java.math.BigDecimal.ZERO);
     }
 
     /** La parte della settimana del tetto al mese, come la conta {@link MonthlySpend}; null senza un tetto in dollari. */

@@ -54632,6 +54632,20 @@ commenti contati a numero di azioni. Ora la barra è una, per tutti tranne «Sen
 - **«Senza limiti» non ha la barra**: non ha un tetto in dollari, solo i 2.000.000 di token al giorno; nel menu resta il
   riquadro admin dei token e dei dollari.
 
+**E il tetto in token del giorno è spento per i piani** (28/11, alla domanda «perché dovrebbe perderli?»: *«Sì, toglilo»*).
+Un Pro aveva 2.500.000 token al giorno, circa 0,30 $, tre settimi della settimana: un Pro che metteva da parte la settimana e la
+usava tutta domenica si fermava a 0,30 $, e gli altri 0,40 $ si perdevano senza proteggere niente, perché la settimana in
+dollari tiene comunque. `app.ai.free.daily-athlete-token-cap` e `app.ai.pro.daily-athlete-token-cap` a zero (zero lo spegne:
+`AiBudgetGuard.tokensLeftIn`); il codice resta, perché lo usa l'admin «Senza limiti», per il quale è l'unico limite (2.000.000
+al giorno, dal 14/11: senza, un admin poteva spendere da solo il fusibile di tutti). Il fusibile dell'applicazione resta. Nella
+pagina «Utenti» il massimo dei token di oggi diventa il massimo in dollari di oggi tradotto al prezzo medio, con «≈».
+
+**E nella pagina «Utenti» oggi, la settimana e il mese**, ognuno con le sue date (chiesto: *«Anche settimana»*, e *«la riga
+settimana e mese come la leggo? Negli ultimi 7 giorni?»* - no: la settimana e il mese del piano dell'atleta): per ognuno la
+spesa sul massimo (oggi quello che può ancora spendere in tutto, con il riporto della settimana; la settimana la sua parte; il
+mese il tetto), i token sul massimo (i dollari tradotti al prezzo medio, `AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION`, una stima)
+e le aperture dell'app.
+
 **Cosa non fa, ancora.** I contatori per azione ci sono (DA-FARE §109): un atleta fermato dalle 25 domande del giorno, o dalle
 5 della settimana del Gratuito, vede la barra non piena. Il messaggio al limite lo dice; la barra diventerà l'unico limite con
 il tetto unico in dollari.

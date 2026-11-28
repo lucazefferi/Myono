@@ -2452,7 +2452,7 @@ for how often athletes open the app. The whole `advice:` lane counts, the eating
 | `app.ai.<plan>.daily-photo-cap` — photos a day, all at once | — | 15 |
 | `app.ai.free.weekly-photo-cap` — photos in the week of the plan's month | 3 | — |
 | `app.ai.<plan>.daily-box-advice-cap` — home comments a day | 16 | 16 |
-| `app.ai.<plan>.daily-athlete-token-cap` — tokens a day, every lane | 300,000 | 2,500,000 |
+| `app.ai.<plan>.daily-athlete-token-cap` — tokens a day, every lane: switched off since 28/11 (zero), the dollars guard the week | 0 | 0 |
 
 `app.ai.daily-athlete-token-cap` (`AI_DAILY_ATHLETE_TOKEN_CAP`, 500,000) is now only the base of the admin «Senza limiti»,
 who has four times it (2,000,000 a day).
