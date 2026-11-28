@@ -1146,6 +1146,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
 - 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
 - 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
+- 2026-11-28 (4) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
@@ -54845,3 +54846,23 @@ costi dalla settimana del 3 dicembre, la prima intera dopo la correzione delle f
 **Prove**: `MonthlySpendTest` (il giorno vero della parte automatica), `ThePausedCommentsSayUntilWhenTest` (il riquadro reso dal
 controller vero, nei due casi), `PlanLimitWordingTest` (le frasi nelle due lingue), `TheSpendIsInTheMenuTest` (mai «cent»),
 `TheAdminPagesQueriesIT` (oggi dalla partenza del piano). Catture del riquadro a 360 e 402, Bento e Galassia.
+
+## 2026-11-28 (4) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
+
+Davide, 28/11: *«Imposta per tutti tassativamente stile tema di default galassia. E poi il Bento semmai se lo mettono loro»*.
+Fino a oggi un account nasceva in Bento e Galassia si sceglieva dal profilo (V226, 2026-11-13 (1)), con la regola «nessuno
+cambia aspetto senza chiederlo».
+
+**Cosa cambia.**
+- **`LookStyle.DEFAULT` è Galassia**: lo stile di chi non ha una scelta valida, quindi anche le pagine prima dell'accesso e
+  quelle d'errore (`ThemeAdvice.currentStyle`, `LayoutModel.withoutTheDatabase`).
+- **V259**: il default della colonna `users.preferred_style` è `galassia`, e **ogni account di oggi passa a Galassia**, anche chi
+  aveva scelto Bento: *«per tutti tassativamente»*. La regola del 13/11 («nessuno cambia aspetto senza chiederlo») cade per
+  questa volta, per decisione.
+- **Bento resta**: il selettore accanto alla tavolozza c'è com'era, e una scelta di Bento da qui in poi resta.
+
+**Non fatto, e perché.** Il cookie dell'aspetto delle pagine prima dell'accesso (`LookCookie`) resta di due valori, tema e
+tavolozza: quelle pagine sono in Galassia per tutti, e un terzo valore cambierebbe un formato che i browser tengono un anno.
+
+**Prove**: `GalassiaIsTheDefaultTest` e `EveryoneStartsInGalassiaIT`, viste rosse prima della correzione.
+

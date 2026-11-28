@@ -594,7 +594,7 @@ public class UserAccount {
     }
 
     public LookStyle getPreferredStyle() {
-        // Parsed defensively, like the accent: an unexpected value in the column falls back to Bento.
+        // Parsed defensively, like the accent: an unexpected value falls back to the default (Galassia since 28/11).
         return LookStyle.fromIdOrDefault(preferredStyle);
     }
 
