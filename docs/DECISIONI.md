@@ -1150,6 +1150,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
+- 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54937,3 +54938,17 @@ cambia aspetto senza chiederlo».
 
 **Prove**: `GalassiaIsTheDefaultTest` e `EveryoneStartsInGalassiaIT`, viste rosse prima della correzione.
 
+
+## 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
+
+**Cosa non andava.** «I tuoi consensi» non era nel menu: ci si arrivava solo da «Dispositivi» → «Sincronizzazioni» (il
+bottone sotto la carta e il «qui» delle righe) e dalla nota della Home sotto la stima del carico. Luca, 28/11: *«I tuoi
+consensi devono stare sotto account»*.
+
+**Cosa si è deciso.** Una voce «I tuoi consensi» nel gruppo «Account» del menu, fra «Profilo e i tuoi dati» e «Il test»
+(`layout.html`), accesa sulla sua pagina. I due collegamenti di prima restano (Luca: *«Restano»*). Gli interruttori restano
+nella loro pagina e non entrano in «I tuoi dati» del profilo, come deciso il 23/10 (*«Gli switch solo su sincronizzazioni non
+da i tuoi dati»*): la voce nel menu porta alla stessa pagina.
+
+**Prove**: `TheDrawerHasTheMockGroupsTest` (le voci di «Account», e il gruppo aperto e la voce accesa su `/consensi`).
+Catture a 360 e 402, Bento e Galassia.
