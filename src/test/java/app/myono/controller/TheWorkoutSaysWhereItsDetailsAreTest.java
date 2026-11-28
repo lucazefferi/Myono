@@ -83,7 +83,7 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
                 .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
                 .contains("data-sheet-open=\"carica-" + id + "\"")
                 .contains("aria-label=\"Carica i dati di questo allenamento\"")
-                .contains("Carica foto, screen o file .FIT");
+                .contains("Carica screen o file .FIT del tuo allenamento");
         // Il nome resta il collegamento al dettaglio, e alla stessa pagina.
         assertThat(element(row, "a", "record-open"))
                 .contains("href=\"/activities/" + id + "\"")

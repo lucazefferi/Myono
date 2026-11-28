@@ -35,7 +35,7 @@ class TheWorkoutPageUploadsItsDataTest {
 
         assertThat(TemplatePages.element(page, "class=\"manual-entry manual-entry-open workout-load\""))
                 .contains("href=\"/activities/" + id + "?dati=" + id + "#carica-" + id + "\"")
-                .contains("data-sheet-open=\"carica-" + id + "\"").contains("Carica foto, screen o file .FIT");
+                .contains("data-sheet-open=\"carica-" + id + "\"").contains("Carica screen o file .FIT del tuo allenamento");
         String sheet = TemplatePages.element(page, "id=\"carica-" + id + "\"");
         assertThat(sheet).contains("action=\"/import/onto/" + id + "\"")
                 .contains("name=\"from\" value=\"attivita\"")

@@ -201,7 +201,7 @@ class TheLastSessionTakesAFingerTest {
      * «+», e la frase su una riga.
      */
     @Test
-    @DisplayName("«Carica foto, screen o file .FIT» e' la tessera di «Avvia o registra», con il caricamento nel quadrato di dettaglio (22/11)")
+    @DisplayName("La tessera del caricamento e' la tessera di «Avvia o registra», con il caricamento nel quadrato di dettaglio (22/11)")
     void theUploadIsADashedCommand() throws IOException {
         Cascade css = Cascade.app();
         List<El> row = with(with(CARD, El.of("div.last-session-block")), El.of("div.next-commands.next-commands-one.workout-load-row"));

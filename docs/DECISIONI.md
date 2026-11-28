@@ -991,6 +991,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (10) — «Pasti e nutrizione» è lo storico dei pasti con gli obiettivi; il monitor ha la sua voce
 - 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
 - 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
+- 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
 
 ### Mobile e integrazioni
 
@@ -55188,3 +55189,26 @@ discipline una sotto l'altra con la loro carta aperta sotto, quindi «Cosa allen
 riga `OTHER` e non vuoto), `CoachPromptTest.theWrittenDisciplineIsNamed`, viste rosse togliendo le correzioni;
 `TheDisciplinesAreTilesTest` dice le tre colonne. Il giro col dito (Playwright, tocchi veri, Galassia e Bento, 360 punti):
 palestra scelta, corsa, palestra riaperta, tolta dalla spunta, il riepilogo, «Motocross» con 1–3 anni salvato, il «+» del peso.
+
+## 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
+
+**Cosa non andava.** Sotto «Myono dice» dell'ultima seduta, per un allenamento con la sola distanza, il tempo e il passo, c'era
+dal 22/11 una riga rosa: *«Carica gli screenshot del tuo dispositivo di rilevamento: così posso approfondire il tuo
+allenamento»* (Davide, 22/11). Due righe sopra c'era già la tessera «Carica foto, screen o file .FIT», che apre lo stesso
+foglio: la carta chiedeva la stessa cosa due volte. Luca, 28/11, con la riga barrata: *«E migliora la frase carica foto o file
+fit ecc, prendendo spunto da quella che togli sotto»*.
+
+**Cosa si è deciso.** La riga se ne va (`fragments/last-session.html`, la regola `.last-session-ask`, la chiave
+`lastSession.askScreenshots`), e la tessera prende il suo «del dispositivo»: **«Carica screen o file .FIT del tuo allenamento»**
+(`lastSession.load`; in inglese «Upload your workout's screenshots or .FIT file»). La frase della pagina dell'allenamento che la nomina la segue. Luca, sulla prima versione («Carica screen o .FIT del
+dispositivo»): *«non si capisce per fare che cosa»*, e la frase l'ha scelta lui, con la spiegazione nel foglio che si apre.
+A 360 non sta in una riga, quindi lì va a capo (`.workout-load-row .manual-entry-what`), invece dei puntini; e la frase in cima
+al foglio (`lastSession.addData.lead`) prende quella tolta: *«Il file .FIT o gli screenshot del tuo orologio, del bracciale o
+della fascia: il coach li legge e approfondisce questo allenamento con i numeri veri, battito e cadenza compresi»*.
+
+**Cosa non si fa.** Il prompt del commento dice ancora al coach di non chiedere gli screenshot perché li chiede la carta
+(`DashboardCommentService.READ_THE_DETAIL`): resta vero - li chiede la tessera - e riscriverlo moverebbe l'impronta del prompt,
+cioè riscriverebbe una volta tutti i commenti della Home di tutti.
+
+**Prove**: `AWorkoutTakesItsWatchDataTest.theCommentHasNoScreenshotLineUnder`, `TheWorkoutPageUploadsItsDataTest`,
+`TheWorkoutSaysWhereItsDetailsAreTest`.
