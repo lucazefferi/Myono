@@ -55185,12 +55185,14 @@ discipline una sotto l'altra con la loro carta aperta sotto, quindi «Cosa allen
   **Il «+» sul campo vuoto** scrive il numero che il cursore mostra.
 
 **Dopo la prova in app (v1.21.12), la sera stessa.**
-- **Le tre direzioni del peso si escludono anche sulla pagina** (Davide, con la cattura delle quattro tessere accese: *«Non devo
+- **Le tre direzioni del peso si escludono anche nell'ingresso** (Davide, con la cattura delle quattro tessere accese: *«Non devo
   poter selezionare tutte, solo ricomposizione vs in più, prendere perdere o peso uguale escludono automaticamente le altre
-  due»*). Il server rifiutava già due direzioni insieme (`goals.error.weightBothWays`), ma la pagina le lasciava spuntare e
-  rispondeva solo dopo «Avanti». Le caselle delle tre portano `data-weight-direction` (`GoalsForm.Row.isWeightDirection`, dalla
-  lista di `AthleteGoal.weightDirections()`), nell'ingresso e in «Obiettivi»; spuntata una, app.js spegne le altre due
-  («Una direzione del peso»). La ricomposizione resta libera.
+  due»*). In «Obiettivi» si escludevano già: lo script (app.js, «dimagrire o prendere peso, non tutti e due») cerca le righe
+  per id, `goal-weight_loss` e compagni, e l'id lo scriveva solo `fragments/goal-row.html`. La riga dell'ingresso non l'aveva,
+  quindi lì non trovava niente, e restava solo il rifiuto del server dopo «Avanti». Ora la riga dell'ingresso porta lo stesso
+  id (`WeightGoalDirectionsTest.thePageAgrees` guarda i due lati), e lo script manda il `change` alle caselle che spegne,
+  così il contatore dell'area le conta. La ricomposizione resta libera. *Un primo giro ci aveva messo uno script nuovo accanto
+  a quello: la revisione indipendente l'ha visto, ed è uscito.*
 - **La spunta delle discipline in un cerchio** (*«Le spunte dentro un cerchio per far capire che sono interagibili»*): è il solo
   modo di togliere una disciplina, e un segno nudo si leggeva come uno stato.
 - **«Cosa alleni» senza le due frasi sotto il titolo** (*«Elimina questo testo e lascia solo "scegli almeno una

@@ -6385,7 +6385,9 @@ window.myonoDito = (function () {
 /*
   ---------- dimagrire o prendere peso, non tutti e due ----------
 
-  Le due caselle sulla pagina obiettivi sono l'una il contrario dell'altra e portano un numero solo
+  Le caselle della pagina obiettivi e dell'ingresso (dal 28/11: la riga dell'ingresso non aveva l'id, e lì le
+  quattro tessere si accendevano tutte insieme - Davide, «prendere perdere o peso uguale escludono automaticamente le
+  altre due») sono l'una il contrario dell'altra e portano un numero solo
   - il peso target - che non puo' essere insieme una soglia da non superare e una da raggiungere.
 
   Questo e' il modo comodo di impedirlo: si spunta l'una e l'altra si toglie da sola, senza inviare
@@ -6424,6 +6426,8 @@ window.myonoDito = (function () {
       var spunta = altra && altra.querySelector('input[type="checkbox"]');
       if (spunta && spunta.checked) {
         spunta.checked = false;
+        // Il contatore dell'area dell'ingresso («1 scelto») ascolta il change: tolta in silenzio, contava ancora due.
+        spunta.dispatchEvent(new Event('change', { bubbles: true }));
       }
     });
   });
@@ -13027,25 +13031,4 @@ document.addEventListener('toggle', function (event) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onPage);
   else onPage();
-})();
-
-/*
- * Una direzione del peso (28/11, Davide, sulla cattura dell'ingresso con le quattro tessere accese: «prendere perdere o peso
- * uguale escludono automaticamente le altre due»). Spuntata una fra dimagrire, prendere peso e mantenere, le altre due dello
- * stesso modulo si spengono; la ricomposizione non è una direzione e resta com'è. Le altre partono con un `change`, così chi
- * conta le scelte (il numero dell'area) le vede. Senza script il server rifiuta due direzioni insieme, con la sua frase.
- */
-(function () {
-  'use strict';
-
-  document.addEventListener('change', function (event) {
-    var picked = event.target;
-    if (!(picked instanceof HTMLInputElement) || !picked.checked || !picked.hasAttribute('data-weight-direction')) return;
-    var scope = picked.form || document;
-    scope.querySelectorAll('input[data-weight-direction]').forEach(function (other) {
-      if (other === picked || !other.checked) return;
-      other.checked = false;
-      other.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-  });
 })();

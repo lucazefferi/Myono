@@ -13,15 +13,14 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{onboarding.sports.title}">What you train</title>
+    <title th:text="#{onboarding.sports.title}">Your disciplines</title>
 </head>
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-        <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">What do you train?</h1>
+        <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">Your disciplines</h1>
 
         <div class="step-body">
-
             <!--/* Il rifiuto detto una volta: quello di una disciplina sta sotto il suo campo, nella sua carta, e dice
                  quale (piu' giu'); qui in cima solo quello che non ha un campo - nessuno sport scelto. Prima la frase
                  delle sedute era anche qui, senza la disciplina: due volte la stessa cosa, e quella in cima non diceva
