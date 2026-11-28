@@ -102,8 +102,9 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Coach")).as("la chat anche qui, oltre che nella barra (Luca: «Sì, tienili»)")
                 .containsExactly("/chat", "/memory", "/coach");
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
-        assertThat(groups.get("Account")).as("gli orari erano in «Organizza» dal 30/10 al 13/11; il messaggio del test si rilegge qui (04/11)")
-                .containsExactly("/profile", "/il-test");
+        assertThat(groups.get("Account")).as("gli orari erano in «Organizza» dal 30/10 al 13/11; il messaggio del test si rilegge qui "
+                + "(04/11); «I tuoi consensi» qui dal 28/11 («devono stare sotto account»)")
+                .containsExactly("/profile", "/consensi", "/il-test");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
                 .doesNotContainIgnoringCase("abbonamento");
     }
@@ -136,6 +137,8 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(openGroup(drawer("/orari"))).as("la pagina degli orari non c'è più (13/11)").isNull();
         assertThat(openGroup(drawer("/organizza"))).isEqualTo("Organizza");
         assertThat(openGroup(drawer("/privacy"))).as("i tuoi dati sono fusi nel profilo").isEqualTo("Account");
+        assertThat(openGroup(drawer("/consensi"))).isEqualTo("Account");
+        assertThat(drawer("/consensi")).containsPattern("<a href=\"/consensi\"\\s+aria-current=\"page\"");
         assertThat(openGroup(drawer("/dashboard"))).as("sulla home nessuno").isNull();
         assertThat(openGroup(drawer("/analisi/referto/1"))).isEqualTo("Analisi e referti");
         assertThat(openGroup(drawer("/referti/1"))).isEqualTo("Analisi e referti");
