@@ -283,6 +283,32 @@ class TheLimitIsSeenTest {
                 .doesNotContain("Il coach torna");
     }
 
+    /** Ferme tutte e due, la chat fino a domani e i commenti fino alla settimana dopo: il coach torna domani, non lunedì. */
+    @Test
+    @DisplayName("la chat ferma fino a domani e i commenti per la settimana: «Il coach torna domani»")
+    void theCoachLineSaysTheChatsDay() {
+        UUID athlete = UUID.randomUUID();
+        DashboardCommentService comments = mock(DashboardCommentService.class);
+        when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
+                .thenReturn(GymCoachReply.unavailable("ai.plan.dayReached"));
+        when(comments.stored(any())).thenReturn(new HashMap<>());
+        CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
+        when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", app.myono.model.Role.USER));
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO, new MonthlySpend.Standing(
+                RenewalMonth.containing(ORIGIN, TODAY), TODAY, MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, false, 0, 0,
+                0, MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, null)));
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
+                mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), budget)
+                .comment("load", true, model);
+        Map<String, Object> rendered = new HashMap<>(model);
+        rendered.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+
+        assertThat(read(TemplatePages.view(view, rendered))).contains("Il coach torna domani");
+    }
+
     /**
      * Il rovescio sulla carta Oggi: il riquadro al tetto arriva vuoto (sopra), e la nota di Java deve essere già nella
      * pagina per vedersi. Prima stava solo dove il commento mancava; con un commento salvato la pagina non l'aveva, e al

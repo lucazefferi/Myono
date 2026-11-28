@@ -129,11 +129,13 @@ public class DashboardCommentController {
             // carta Oggi resta la nota scritta da Java, che la pagina ha già sopra il riquadro (readiness-hero) -, e in fondo,
             // in grigio, quando il coach torna. Fino al lotto 5 la frase del piano usciva qui come un errore, con «Riprova»;
             // fino all'unione con il lotto 6 il riquadro teneva il consiglio di prima, firmato dal coach che non c'era.
-            AiBudgetGuard.Allowance allowance = budget.allowance(userId);
-            model.addAttribute("boxCoachBack", coachBack(allowance));
             // Solo i commenti fermi (la parte automatica, 25% della settimana) con la chat aperta: la riga dice «i commenti
-            // della Home», non «il coach», che in chat risponde (Davide, 28/11).
-            model.addAttribute("boxOnlyTheHome", allowance.questionsLimit() == null);
+            // della Home» e il loro giorno, non «il coach», che in chat risponde (Davide, 28/11). Con la chat ferma, «il coach
+            // torna» con il giorno della chat, che può venire prima di quello dei commenti (revisione del 28/11).
+            AiBudgetGuard.Allowance allowance = budget.allowance(userId);
+            PlanLimit chat = allowance.questionsLimit();
+            model.addAttribute("boxCoachBack", chat != null ? chat : coachBack(allowance));
+            model.addAttribute("boxOnlyTheHome", chat == null);
             return render(model, section, null, null);
         }
         if (DashboardCommentService.isBusy(reply)) {

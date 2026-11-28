@@ -54712,12 +54712,15 @@ di testo per una riga.
 **Cosa cambia.**
 1. **Sotto la Home la riga dice che cosa si è fermato.** Con la chat aperta (`Allowance.questionsLimit()` nullo) è
    *«I commenti della Home tornano domani: in chat il coach risponde»* (`ai.plan.homeBack.*`, `PlanLimit.homeBackKey`); con la
-   spesa del piano finita resta *«Il coach torna …»*, perché allora si ferma anche la chat (`TheLimitIsSeenTest`).
-2. **La nota riscritta si riassume in una riga e la nota nuova**: le zone che escono dalla nota (`BodyArea.namedIn` di prima
-   meno quelle di dopo, con il lato delle parole dell'atleta), poi *«Diventa: «…»»* una volta sola, e le sue parole
-   (`CoachOperations.noteRewriteSummary`, `chat.action.summary.noteDrops`). Senza zone che escono, solo la nota nuova
-   (`chat.action.summary.noteRewrite`). La nota di prima non si ripete: l'atleta l'ha nelle note, e la conferma la confronta
-   comunque con quella letta (`checkNoteRewrite`).
+   spesa del piano finita resta *«Il coach torna …»*, perché allora si ferma anche la chat, **con il giorno della chat**
+   (`questionsLimit`), che può venire prima di quello dei commenti: con la spesa del giorno e la parte automatica della
+   settimana ferme insieme diceva «lunedì» per una chat che riapre domani (`TheLimitIsSeenTest`).
+2. **La nota riscritta si riassume con la nota nuova, una volta, e le parole dell'atleta**: *«Aggiornare la nota così: «…».
+   Hai detto: «…»»* (`chat.action.summary.noteRewrite`). La nota di prima non si ripete: l'atleta l'ha nelle note, e la
+   conferma la confronta comunque con quella letta (`checkNoteRewrite`). **Le zone che escono non si nominano**: la prima
+   versione le diceva («Togliere dalla nota il femorale sinistro»), e la revisione indipendente ha visto che «coscia» e
+   «schiena» sono due zone ciascuna (sarebbe uscito «il quadricipite, il femorale» per la coscia di Davide) e che il lato
+   preso dalle parole dell'atleta può essere quello di un'altra zona. Cosa è passato lo dicono già le sue parole.
 
 **Non fatto, e perché.**
 - **Il 25% della parte automatica resta com'è.** Alzarlo costa (i commenti erano metà della spesa dell'AI), ed è una decisione

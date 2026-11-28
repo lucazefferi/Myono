@@ -1821,7 +1821,7 @@ class CoachOperationsTest {
         assertThat(proposed).containsEntry("status", "confirmation_required");
         // Davide, 28/11, su una nota lunga riportata due volte quasi uguale: il riepilogo dice cosa si toglie e la nota nuova,
         // non anche la vecchia per intero.
-        assertThat(proposed.get("summary").toString()).isEqualTo("Togliere dalla nota il ginocchio. Diventa:"
+        assertThat(proposed.get("summary").toString()).isEqualTo("Aggiornare la nota così:"
                 + " «Fastidio alla spalla destra». Hai detto: «il ginocchio guarito».");
         verify(memory, never()).editNote(any(), any(), any());
 

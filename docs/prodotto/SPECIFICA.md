@@ -274,7 +274,7 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.634] (2026-11-28)** **Sotto i riquadri della Home, quando si fermano solo i commenti, la riga lo dice**: *«I commenti della Home tornano domani: in chat il coach risponde»*; *«Il coach torna …»* resta per quando la spesa del piano è finita e si ferma anche la chat. **E in chat la modifica di una nota da confermare** dice la parte del corpo che esce dalla nota e la nota nuova una volta, senza ricopiare quella di prima (`docs/DECISIONI.md` 2026-11-28 (3)).
+> **[v4.634] (2026-11-28)** **Sotto i riquadri della Home, quando si fermano solo i commenti, la riga lo dice**: *«I commenti della Home tornano domani: in chat il coach risponde»*; *«Il coach torna …»* resta per quando la spesa del piano è finita e si ferma anche la chat, con il giorno in cui riapre la chat. **E in chat la modifica di una nota da confermare** dice la nota nuova una volta, con le parole dell'atleta, senza ricopiare quella di prima (`docs/DECISIONI.md` 2026-11-28 (3)).
 > **[v4.632] (2026-11-28)** **Il limite dell'AI è solo la spesa in dollari, e una barra la mostra a tutti**: sostituisce i
 > numeri per azione della nota qui sotto (25 domande e 15 foto al giorno del Pro, 5 domande e 3 foto a settimana del Gratuito, i
 > 16 commenti della Home) e il tetto in token del giorno, che sono spenti; restano il tetto al mese del piano (Pro 2,81 $,
