@@ -1152,6 +1152,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
+- 2026-11-28 (10) — Nell'ingresso la ricomposizione corporea porta il peso target, e i campi del livello stanno uno sotto l'altro
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -55033,3 +55034,33 @@ ripuntate su `GymDesigner` (`EveryCoachKeepsTheHealthBoundaryTest`, `EveryPlanWr
 `EverySurfaceAsksTheSecondCheckTest`, `TheLimitsPageIsCurrentTest`). Revisione indipendente del codice: nessun blocco; corretti
 «null» nel prompt per una divisione che non entra nei giorni, meno schede di quelle chieste, una sostituzione per un posto
 non chiesto, le serie mancanti.
+
+## 2026-11-28 (10) — Nell'ingresso la ricomposizione corporea porta il peso target, e i campi del livello stanno uno sotto l'altro
+
+Davide, 28/11, con le catture dell'ingresso: *«Ricomposizione deve valere come obiettivo, il passo sui 5k deve stare sotto agli
+anni non affianco»*.
+
+**Che cosa non andava.**
+- **La ricomposizione con un peso target non passava.** Spuntata da sola, con «80» nel peso target, l'ingresso rispondeva *«Hai
+  scritto un peso obiettivo ma non hai detto cosa vuoi farne»* e non andava avanti: il numero contava solo con una delle tre
+  direzioni (dimagrire, prendere peso, mantenere), e la ricomposizione era scritta «senza numero, a parità di peso».
+- **Il passo stava accanto agli anni.** La regola del 26/11 che doveva mettere le domande del livello una sotto l'altra
+  (`.onboarding .discipline-body > .discipline-target`) non prendeva niente: i campi stanno dentro a `.discipline-level`, non
+  direttamente nella carta. Il passo sul chilometro secco restava in fila con «Da quanti anni».
+
+**Cosa cambia.**
+1. **La ricomposizione porta il peso target** (`AthleteGoal.BODY_RECOMPOSITION` con `Detail.TARGET_WEIGHT`), come dimagrire e
+   prendere peso: con lei spuntata il numero si salva e resta, e passa dallo stesso controllo di sicurezza
+   (`WeightGuardrail`). Resta fuori dalle tre direzioni: si spunta da sola o insieme a una. La frase del rifiuto la nomina.
+2. **I campi del livello uno sotto l'altro**: la regola ora è `.onboarding .discipline-level > .discipline-target`, e ogni campo
+   prende la riga intera - anni, passo sul chilometro secco, passo sui 5 km, e così per gli altri sport.
+
+**E il mantenimento azzera il numero anche accanto alla ricomposizione** (`GoalsForm.wantsWeightTarget`; la revisione
+indipendente): con «dimagrire + ricomposizione, 70» passato a «mantenere + ricomposizione» il 70 restava, e il coach avrebbe
+letto insieme «mantenere» e un peso da raggiungere. Le calorie non ne sono toccate: deficit e surplus li decidono solo
+dimagrire e prendere peso (`NutritionTargets`).
+
+**Prove**: `RecompositionIsAWeightGoalTest` (anche il mantenimento) e `TheEntranceTakesAFingerTest.theLevelFieldsAreOneUnderTheOther`
+(alla cascata), viste rosse prima della correzione; `OnboardingTargetWeightTest` e `AthleteGoalTest` dicono anche la
+ricomposizione.
+

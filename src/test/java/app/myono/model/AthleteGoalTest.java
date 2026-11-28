@@ -60,15 +60,16 @@ class AthleteGoalTest {
         assertThat(grouped).isEqualTo(AthleteGoal.values().length);
     }
 
-    /** Only the weight target carries a number; a field beside any other goal would mean nothing. */
+    /** Only the weight goals that aim somewhere carry a number; a field beside any other goal would mean nothing. */
     @Test
-    @DisplayName("exactly one goal needs a target weight")
+    @DisplayName("the weight goals that carry a number: losing, gaining, and recomposition")
     void onlyTheWeightTargetNeedsANumber() {
-        // Both directions carry the number, and only those two. That is what puts them both behind
-        // WeightGuardrail: a floor can only refuse a target the application was given.
+        // Both directions carry the number, and since 28/11 recomposition too (Davide: «Ricomposizione deve valere come
+        // obiettivo»). That is what puts them all behind WeightGuardrail: a floor can only refuse a target the application
+        // was given.
         assertThat(java.util.Arrays.stream(AthleteGoal.values())
                 .filter(AthleteGoal::needsTargetWeight).toList())
-                .containsExactly(AthleteGoal.WEIGHT_LOSS, AthleteGoal.WEIGHT_GAIN);
+                .containsExactly(AthleteGoal.WEIGHT_LOSS, AthleteGoal.WEIGHT_GAIN, AthleteGoal.BODY_RECOMPOSITION);
     }
 
     /**

@@ -409,7 +409,8 @@ public class UserService {
      * goals, not the disciplines. Storing half a form because one field was refused would leave the
      * athlete looking at a page that disagrees with what they submitted.
      *
-     * <p>The target weight is cleared when the goal that needs one is not ticked: a number nothing
+     * <p>The target weight is cleared when no goal that carries one is ticked, or maintenance is (see
+     * {@link GoalsForm#wantsWeightTarget}): a number nothing
      * refers to would keep influencing the coach's context long after the athlete stopped aiming at it.
      *
      * @param asked what the page asked for besides the goals: the onboarding sports page asks the
@@ -444,8 +445,8 @@ public class UserService {
           una da raggiungere. Il coach leggerebbe entrambi e sceglierebbe da solo quale ignorare.
 
           Rifiutato qui e non solo nella pagina: la pagina lo impedisce con uno script, e uno script
-          si puo' non avere. La ricomposizione resta libera - e' cosa fa il corpo a parita' di peso,
-          quindi non e' in contraddizione con nessuna delle due.
+          si puo' non avere. La ricomposizione resta libera - e' come cambia il corpo, meno grasso e
+          piu' muscolo - quindi non e' in contraddizione con nessuna delle due.
         */
         List<AthleteGoal> wanted = form.selected();
         // Tre direzioni sullo stesso numero e non piu' due: dimagrire, prendere peso, mantenerlo.
@@ -458,8 +459,8 @@ public class UserService {
         /*
           Un numero scritto senza aver detto cosa farne.
 
-          Il peso obiettivo viene tenuto solo se e' spuntato un obiettivo che lo usa - dimagrire o
-          prendere peso - e azzerato altrimenti, perche' un numero a cui non punta piu' niente
+          Il peso obiettivo viene tenuto solo se e' spuntato un obiettivo che lo usa - dimagrire,
+          prendere peso o, dal 28/11, la ricomposizione, e mai con il mantenimento - e azzerato altrimenti, perche' un numero a cui non punta piu' niente
           continuerebbe a entrare nel contesto del coach molto dopo che l'atleta ha smesso di
           mirarci. La regola e' giusta e resta.
 
@@ -470,11 +471,13 @@ public class UserService {
           nel peso target della pagina peso".
 
           Ora se ne accorge. Il rifiuto scatta solo quando NESSUNA delle tre direzioni e' spuntata:
-          con "mantenimento" il numero viene comunque azzerato, ma li' e' l'atleta ad aver detto che
+          con "mantenimento" il numero viene comunque azzerato, anche accanto alla ricomposizione, ma li' e' l'atleta ad aver detto che
           il peso a cui punta e' quello di adesso, e passare da "dimagrire 70" a "mantenimento" deve
           restare una spunta sola, non una spunta piu' una cancellazione a mano.
         */
-        boolean saysWhatToDoWithIt = wanted.stream().anyMatch(AthleteGoal.weightDirections()::contains);
+        // E la ricomposizione, che porta il numero anche lei (28/11, Davide: «Ricomposizione deve valere come obiettivo»).
+        boolean saysWhatToDoWithIt = wanted.stream().anyMatch(AthleteGoal.weightDirections()::contains)
+                || wanted.contains(AthleteGoal.BODY_RECOMPOSITION);
         if (form.getTargetWeightKg() != null && !saysWhatToDoWithIt) {
             return "goals.error.targetWithoutDirection";
         }

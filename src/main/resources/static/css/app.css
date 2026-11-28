@@ -1707,8 +1707,10 @@ input[type="file"] {
 }
 .onboarding .discipline-body > .discipline-level { flex: 0 0 100%; }
 /* Le domande del livello una sotto l'altra (26/11, Luca: «Da quanti anni? Sotto, passo sul chilometro secco, sotto, passo sui
-   5 km»): affiancate, il passo finiva accanto agli anni e il secondo passo andava a capo da solo. */
-.onboarding .discipline-body > .discipline-target { flex: 0 0 100%; }
+   5 km»): affiancate, il passo finiva accanto agli anni e il secondo passo andava a capo da solo. Fino al 28/11 la regola
+   diceva `.discipline-body > .discipline-target`, ma i campi stanno dentro `.discipline-level`, e non prendeva niente: il passo
+   restava accanto agli anni (Davide: «il passo sui 5k deve stare sotto agli anni non affianco»). */
+.onboarding .discipline-level > .discipline-target { flex: 0 0 100%; }
 .onboarding .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }
 
 /* La fine (mock 43): l'anello pieno con la spunta, il titolo con il nome, e le righe. */

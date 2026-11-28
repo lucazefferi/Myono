@@ -186,9 +186,14 @@ public class GoalsForm {
         return of(selectedWithDetails(), targetWeightKg, selectedDisciplines());
     }
 
-    /** Whether a target weight is worth keeping: only when the goal that needs one is ticked. */
+    /**
+     * Whether a target weight is worth keeping: only when a goal that carries one is ticked (losing, gaining, and since
+     * 28/11 recomposition), and never with maintenance - the weight it aims at is today's, even beside recomposition, so
+     * switching from «lose to 70» to «maintain» stays one tick (review of 28/11).
+     */
     public boolean wantsWeightTarget() {
-        return selected().stream().anyMatch(AthleteGoal::needsTargetWeight);
+        List<AthleteGoal> chosen = selected();
+        return !chosen.contains(AthleteGoal.WEIGHT_MAINTENANCE) && chosen.stream().anyMatch(AthleteGoal::needsTargetWeight);
     }
 
     public List<Row> getGoals() {

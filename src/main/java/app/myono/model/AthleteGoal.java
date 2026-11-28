@@ -44,7 +44,7 @@ public enum AthleteGoal {
      * Losing weight, and gaining it: two goals rather than one "target weight", because they are
      * different intentions and the coach should not have to infer which one from the arithmetic.
      *
-     * <p>Both carry the number, and both therefore meet {@code WeightGuardrail} — which refuses a
+     * <p>Both carry the number (and since 28/11 recomposition too), and so meet {@code WeightGuardrail} — which refuses a
      * target below a safe weight for the athlete's height. That refusal is the reason losing weight
      * is a first-class goal here rather than a free-text wish: a floor can only block a number the
      * application knows about.
@@ -61,13 +61,19 @@ public enum AthleteGoal {
      * aver risposto. "Non voglio cambiare peso" e' un obiettivo, ed e' quello che dice a chi scrive
      * la dieta di puntare al pareggio invece che a un deficit.
      *
-     * <p>Nessun numero attaccato, come la ricomposizione: il peso a cui si punta e' quello di adesso,
-     * e chiederlo sarebbe far battere all'atleta un dato che l'applicazione ha gia'.
+     * <p>Nessun numero attaccato: il peso a cui si punta e' quello di adesso, e chiederlo sarebbe far
+     * battere all'atleta un dato che l'applicazione ha gia'. Con il mantenimento il peso target si azzera
+     * anche accanto alla ricomposizione ({@code GoalsForm.wantsWeightTarget}).
      */
     WEIGHT_MAINTENANCE(Category.WEIGHT),
 
-    /** Same weight, different composition — so deliberately no number attached. */
-    BODY_RECOMPOSITION(Category.WEIGHT);
+    /**
+     * Meno grasso e più muscolo. Fino al 28/11 senza numero («a parità di peso»); da allora porta il peso target come
+     * dimagrire e prendere peso (Davide: «Ricomposizione deve valere come obiettivo»): con lei spuntata e un numero scritto
+     * l'ingresso rispondeva «non hai detto cosa vuoi farne», e il numero si perdeva. Resta fuori dalle direzioni
+     * ({@link #weightDirections}): si spunta insieme a una di loro o da sola.
+     */
+    BODY_RECOMPOSITION(Category.WEIGHT, Detail.TARGET_WEIGHT);
 
     /**
      * I tre modi di volere qualcosa dal proprio peso, e sono uno solo per volta.
@@ -76,8 +82,9 @@ public enum AthleteGoal {
      * spuntate insieme non sono un obiettivo ambizioso, sono due direzioni opposte date a chi deve
      * scrivere una dieta.
      *
-     * <p>La ricomposizione non e' fra queste ed e' deliberato: e' cosa fa il corpo <em>a parita' di
-     * peso</em>, quindi sta bene con una qualsiasi delle tre o da sola.
+     * <p>La ricomposizione non e' fra queste ed e' deliberato: e' come cambia il corpo, meno grasso e
+     * piu' muscolo, quindi sta bene con una qualsiasi delle tre o da sola; dal 28/11 porta anche il peso
+     * target.
      */
     public static java.util.List<AthleteGoal> weightDirections() {
         return java.util.List.of(WEIGHT_LOSS, WEIGHT_GAIN, WEIGHT_MAINTENANCE);
