@@ -706,8 +706,7 @@ public class AdaptedWeekService {
      * Il consiglio per ogni palestra da fare che finisce in un giorno con meno tempo di lei (13/11, Luca: <i>«le schede che
      * hai in programma sono più lunghe, fai solo gli esercizi principali»</i>, o <i>«ti consiglio una scheda breve»</i>). Il
      * riorganizzatore la lascia lì ({@code WeekRearranger.Search#keepsItsDay}) e una scheda non si accorcia da sola: lo dice
-     * la frase. I principali sono i primi della scheda, i multiarticolari che {@link GymSkeleton} mette in testa e non toglie
-     * mai quando i minuti non bastano. Senza la durata della scheda si dice con il «se», mai con una durata inventata.
+     * la frase. I principali sono i primi della scheda, i multiarticolari che il coach mette in testa ({@link GymRules}). Senza la durata della scheda si dice con il «se», mai con una durata inventata.
      */
     private List<String> gymAdvice(WeekRearrangementService.ForTheWeek week, app.myono.dto.WeekRequest request,
             Map<UUID, LocalDate> dayOf, java.util.Set<UUID> dropped, Locale locale) {

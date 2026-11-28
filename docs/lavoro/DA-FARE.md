@@ -2629,6 +2629,13 @@ seconda serie non era spuntata (o era a corpo libero), il carico della terza fin
 > (`GymSkeleton.COMPLETES`), e quanto costa un giorno di palestra quando i giorni li sceglie Myono (`GymBuilder.chooseDays`:
 > un'altra seduta lo stesso giorno, il giorno prima delle ripetute o del lungo, nessuna fascia scritta, due giorni di fila).
 
+> **[28/11]** Il posto è cambiato. Dal 28/11 le schede le progetta il modello (DECISIONI 2026-11-28; §112): `GymSkeleton`,
+> `GymPlanFromCatalog`, `GymPlanWriter`, `GymBuilder.chooseDays`, i punteggi di `GymCandidates` e i testi fissi del ripiego
+> (`plan.fixed.why.*`) non ci sono più. Quello che in questa sezione è «di Davide» - serie, ripetizioni, recuperi, volume,
+> la palestra per ogni disciplina, gli accessori, i giorni - si rilegge e si cambia in **un testo solo, `GymRules.TEXT`**;
+> gli esercizi tolti a chi ha una spalla da proteggere sono in `GymCatalogue.OVERHEAD` (era `GymCandidates.OVERHEAD`); chi
+> progetta è `GymDesigner`. Di `GymCandidates` resta quello che serve a «Sostituisci».
+
 **Se non si fa.** Le schede restano scritte dal modello a nomi liberi: lo stesso esercizio con nomi diversi, lo
 storico che non li riconosce, le istruzioni di esecuzione riscritte ogni volta, e una struttura della scheda che
 nessun allenatore ha confermato.
@@ -3685,6 +3692,7 @@ crea un piano di allenamento deve integrare quelle sedute se sono della stessa d
 1. **Una strada sola**: «Me lo scrive Myono» assorbe «Lo compongo con le mie schede» (i piani `SCHEDULES`, V150).
 2. **Le schede «Nuove», o quelle che mancano, le scrive Myono come schede vere** dal primo rilascio: una chiamata al modello,
    nella corsia della scheda di palestra (`GymPlanFromCatalog`, sotto `AiBudgetGuard`).
+   > **[28/11]** Dal 28/11 le scrive `GymDesigner`, nella stessa corsia `gym-plan`, fino a tre chiamate (§112).
 3. **Più schede che sedute di palestra**: le schede **ruotano**, settimana A e settimana B.
 4. **Le sedute scritte a mano della stessa disciplina contano da sole**: quella settimana il piano ne mette di meno, le lascia
    sul loro giorno, e non le adotta né le cancella mai.
@@ -3717,6 +3725,10 @@ multiplo di 30).
 | **F** | Una strada sola | «Lo compongo con le mie schede» sparisce dentro «Me lo scrive Myono»; i piani `SCHEDULES` che ci sono si leggono come prima (`ScheduleWeeks`, `GymBuilder.putOnTheCalendar`), e uno nuovo non nasce più | **fatto (02/11)**: niente foglio, `/piani/schede/nuovo` porta a «Nuovo piano», la carta della home anche; «Modifica il piano» resta per quelli che ci sono. L'ultima porta che creava un piano di schede, «Mettila anche in calendario» della creazione guidata, dal 03/11 porta le schede nel piano dell'atleta o in «Nuovo piano» (Luca: *«Mettila anche in calendario anche in guidata»*, DECISIONI 2026-11-03 (7)). Resta `SchedulePlanService.create` senza chiamanti fuori da `ASchedulePlanLandsOnTheCalendarIT`, che lo usa per preparare i piani di schede: da potare riscrivendo quelle preparazioni. DECISIONI 2026-11-02 (42) |
 | **R** | La rotazione A/B | più schede che sedute: la settimana A ne usa una parte e la B il resto, nell'ordine scelto; la nota del giorno dice quale | **fatto (02/11)**, con il 3: A le prime, B le seguenti ricominciando dalla prima, al più il doppio delle palestre; la nota non dice «A» o «B», dice la scheda |
 
+> **[28/11]** Passo 4: dal 28/11 lo scheletro e i candidati non ci sono più. Le schede che mancano le progetta il modello
+> (`GymDesigner`, da `GymBuilder.writeForAPlan`), che riceve le forme delle schede spuntate e le completa seguendo
+> `GymRules.TEXT`; i giorni li decide ancora il calendario del piano. DECISIONI 2026-11-28, §112.
+
 **Da mostrare prima** (i mock, 30/09: *«prima voglio i mockup»*): la domanda nel modulo («Hai già 4 schede di palestra: uso
 quelle, ne scrivo di nuove, o le tue più quelle che mancano?»); l'elenco delle schede con l'etichetta e la spunta; la pagina del
 piano con le sedute a mano contate; una settimana A e una B.
@@ -3740,6 +3752,8 @@ piano con le sedute a mano contate; una settimana A e una B.
   **Fatto il 02/11** (DECISIONI 2026-11-02 (39)): il massimo è 300 (Luca), i recuperi dalle ripetizioni sulla griglia, la
   scheda dalla chat portata sulla griglia dal server, il campo che la propone. Resta per Luca: se il campo deve rifiutare (o
   arrotondare) un recupero fuori griglia, invece di proporla soltanto.
+  > **[28/11]** `GymSkeleton.dosage` non c'è più: i recuperi li decide il modello dalle regole di `GymRules.TEXT` (F), e il
+  > server li porta sulla griglia (`GymCardCheck`). §112.
 
 **Domande ancora aperte:**
 
@@ -3760,6 +3774,8 @@ piano con le sedute a mano contate; una settimana A e una B.
   (la regola dell'editor, DA-FARE §33); un carico dal massimale non c'è. E la tabella delle famiglie in
   `GymSkeleton.complementing` (ha gambe e ne manca una → parte alta; ne mancano due → spinta e tirata; ha un total body →
   total body), che è una proposta di Claude.
+  > **[28/11]** `GymSkeleton.complementing` non c'è più, e la tabella delle famiglie con lei: accanto alle schede spuntate
+  > decide il modello che cosa manca (`GymDesigner`, con `GymRules.TEXT`). A Davide resta da rileggere quel testo (§112).
 
 **Se non si fa:** chi ha già le sue schede e crea un piano di palestra si vede scrivere sedute «Palestra pesante» senza scheda,
 accanto alle sue schede che restano fuori dal piano; le sue sedute scritte a mano occupano il giorno ma il piano ne aggiunge
@@ -4174,6 +4190,11 @@ di schede base, *«da cui prendere spunto, non da copiare uno a uno»*.
 **Come.** Come per la palestra (`GymSkeleton`, `GymCandidates`): Java imposta il formato, la durata e gli spazi per schema di
 movimento dal livello e dallo scopo; il modello sceglie gli esercizi fra i candidati del catalogo (che ha già le 35 voci Hyrox e
 CrossFit del 10/10); il server tiene il formato e i numeri. La scheda si esegue con il modulo dal vivo del suo sport (§40).
+
+> **[28/11]** La palestra non è più fatta così: dal 28/11 la scheda la progetta il modello, con le regole come contesto e
+> tutto il catalogo permesso, e Java controlla dopo (`GymDesigner`, `GymRules`, `GymCatalogue`, `GymCardCheck`; §112).
+> `GymSkeleton` non c'è più. Quando si fa questa voce il modello da seguire è quello, non «Java imposta e il modello sceglie
+> fra i candidati»: da ridire a Luca prima di cominciare.
 
 **Da decidere con Davide**: le durate e i volumi per livello, e quando un WOD conta come seduta dura.
 
@@ -4813,6 +4834,15 @@ primo candidato cambia e guardandoli uno per uno. Il 24/11, con le discipline pr
 peggio: una disciplina pesa tre punti e il ruolo uno, quindi un accessorio della disciplina batte un principale che non la
 serve (`GymCandidates.score`). Può darsi che la regola dei punti vada ritoccata prima, e anche questo è di Davide.
 
+> **[28/11]** `GymCandidates.week` e `GymCandidates.score` non ci sono più: dal 28/11 le schede le progetta il modello
+> (`GymDesigner`, §112), che riceve **tutto** il catalogo permesso all'atleta (`GymCatalogue`), i 78 compresi, una riga per
+> esercizio con attrezzo, ruolo, tecnica e muscoli. **Le discipline (`serves`) su quella riga non ci sono**: quali esercizi
+> servono a uno sport lo dice `GymRules.TEXT` (H) e lo sa il modello. Quindi il confronto «prima e dopo» qui sopra non si
+> può più rifare così, la regola dei punti non c'è più da ritoccare, e il «Se non si fa» qui sotto è cambiato: la scheda
+> automatica i 78 li può già proporre. A Davide restano i punti 1-3 (nomi, istruzioni, classificazione, che il modello
+> legge); il 4, le discipline: dal 28/11 il campo `serves` del catalogo non lo legge più nessuno nel codice, e va deciso
+> se passarlo al modello sulla riga del catalogo, se tenerlo per il filtro del §106, o se toglierlo; il 5 è superato.
+
 **Se non si fa.** I 78 restano nella ricerca, in «Sostituisci» e nelle schede scritte a mano, ma il costruttore non li
 mette mai negli spazi della disciplina: a chi fa CrossFit o Hyrox la scheda automatica non propone i loro kettlebell e
 anelli. E i nomi e le istruzioni restano quelli che ho scritto io, senza la revisione che il 04/10 ha avuto ogni voce.
@@ -4994,6 +5024,44 @@ Dall'analisi di Davide del 28/11 sui commenti della Home che si fermano (le altr
 fasce (`OPERAZIONI.md`, «A week after the release»). **Se non si fa:** con un mattino di check-up e allenamento la parte
 automatica può finire presto, e la Home tiene i commenti di prima con la riga «I commenti della Home tornano …».
 
+## 112. Schede di palestra: l'intensità (RIR) e quello che Davide deve rileggere — *in lista il 28/11; aspetta Davide e il rilascio*
+
+Dal 28/11 le schede di palestra le progetta il modello, con le regole di Davide passate come contesto (`GymDesigner`,
+`GymRules`, `GymCatalogue`, `GymCardCheck`; DECISIONI 2026-11-28, `docs/prodotto/MODELLO.md` §6). Luca: *«è il modello che
+deve progettare la scheda»*. Quello che segue è rimasto fuori da quel giro, o è nato da lì.
+
+- **Lotto 2: l'intensità di ogni esercizio (RIR).** Quante ripetizioni tenere in riserva, esercizio per esercizio,
+  scritte dal coach che progetta la scheda e mostrate sulla scheda e in esecuzione. **Perché non è nel lotto 1:** serve
+  una colonna nuova sugli esercizi della scheda, cioè una migrazione, e va deciso con Davide come si scrive (RIR, o una
+  parola) e dove si legge. Le regole oggi dicono solo «lontano dal cedimento» dove conta (`GymRules.TEXT`, E).
+  **Se non si fa:** le schede dicono serie e ripetizioni ma non quanto forte: 4×5 «lontano dal cedimento» e 4×5 al limite
+  sono la stessa riga, e la differenza resta nel perché, se il coach la scrive.
+- **Davide rilegge `GymRules.TEXT`, tutto.** È il posto solo dove stanno ora le sue regole, in inglese perché è un
+  pezzo del prompt; le dosi vengono dalle tabelle di prima, ma il testo è stato ritoccato fra un giro di prove e l'altro.
+  Due punti in particolare:
+  - **la palestra al servizio di uno sport di resistenza** (corsa, bici, triathlon, Hyrox): era 3×8 sui fondamentali, ora
+    è 3-4×5 lontano dal cedimento, il lavoro di assistenza 2-3×8, e nessun isolamento per le braccia. **È una dose di
+    Davide cambiata senza di lui**: se non va, si cambia quel testo e vale per ogni scheda;
+  - **dai 60 anni** la settimana ha sempre un esercizio di cerniera d'anca o un ponte per i glutei, un trasporto con carico
+    e un esercizio su una gamba o di equilibrio con appoggio. È una regola nuova.
+
+  **Se non si fa:** le schede escono con regole che il capo allenatore non ha letto.
+- **Guardare un campione di schede vere dopo il rilascio.** Dall'ambiente di sviluppo il modello di produzione non si
+  raggiunge: il prompt è stato provato con un modello più piccolo al suo posto, su 14 atleti tipo (da 1 a 6 sedute, da 30 a
+  90 minuti, i quattro luoghi, i tre livelli, massa, forza, dimagrimento, sport di resistenza, dolori, richieste a parole,
+  dentro a un piano), con ogni id valido e le schede giudicate da una revisione severa contro la letteratura. Le schede di
+  produzione possono essere diverse. **Da fare:** dopo il deploy, alcune schede per gli stessi casi, lette da Davide o da
+  Luca; e nel log del server quante volte si chiede una sostituzione (`asking to replace`) e quante un esercizio esce
+  dalla scheda (`exercise dropped after the repairs`) o una scheda si accorcia (`trimmed to its minutes`).
+  **Se non si fa:** un difetto del modello vero lo trova il primo atleta.
+- **Un testo di una scheda trattenuto non si riscrive prima di trattenerlo.** Nomi, perché e note passano da
+  `CoachTopicPolicy` e da `SecondCheck`; se non passano, la proposta non c'è e la pagina dice di riprovare. Sulle altre
+  superfici un testo trattenuto si riscrive una volta (`SafeRewrite`); qui no, com'era anche prima del 28/11. **Se non si
+  fa:** una proposta intera, fino a tre chiamate pagate, si butta per una frase. Da fare se nei log succede.
+- **La progressione fra le settimane non è stata toccata**, per scelta di Luca (*«per ora lasciamo la logica di
+  progressione che c'è attualmente»*): i carichi li consiglia Java dallo storico, come prima, e il modello non scrive mai
+  un peso. Non è lavoro da fare finché Luca non lo riapre: è scritto qui perché nessuno lo prenda per una dimenticanza.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -5064,6 +5132,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§109** | I limiti dell'AI in dollari, e una barra di consumo per tutti | fatto il 28/11: un tetto solo in dollari (contatori per azione e tetto in token del giorno spenti), il Gratuito a sola spesa, i freni contro i picchi, la barra della settimana nel menu e le barre di ogni atleta nella pagina «Utenti» con «Come funzionano i limiti» | — | fatto |
 | **§110** | Il testo dei piani senza numeri (landing e «Piani») | scritto il 28/11 senza numeri di domande e di foto, perché il limite è la spesa | Davide: approvare il testo, o volere le stime | aspetta Davide |
 | **§111** | I commenti della Home: riscrivere solo il riquadro toccato, e il 25% | dall'analisi di Davide del 28/11: un riquadro riscritto solo per i fatti che legge; alzare la parte automatica | la query dei costi della settimana del 3/12; Luca per il 25% | in lista (28/11) |
+| **§112** | Schede di palestra: l'intensità (RIR) e quello che Davide deve rileggere | dal 28/11 le schede le progetta il modello con le regole di Davide come contesto; restano l'intensità per esercizio (lotto 2, con una migrazione), la rilettura di `GymRules.TEXT`, un campione di schede vere dopo il rilascio, la riscrittura di un testo trattenuto; la progressione non si tocca | Davide: `GymRules.TEXT`, la dose per gli sport di resistenza (3-4×5 al posto di 3×8) e la regola dai 60 anni; il rilascio, per il campione | in lista (28/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

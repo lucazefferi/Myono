@@ -17,7 +17,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Controllo del mattino** | dal 29/10, sulla home, il perché di una proposta già decisa: due righe colloquiali, una volta al giorno al più e solo quando c'è qualcosa da cambiare. **La decisione la prende Java** (`WeekAdaptation`: la stanchezza di una zona vale come un dolore, e la seduta di oggi si accorcia del 20% o salta): al modello arrivano i fatti in inglese - la condizione, i motivi senza i punti tolti, cosa è stato fatto ieri e l'altro ieri, i dolori, cosa manca - e la decisione «already decided» (dal 02/11 senza la percentuale né le soglie del sonno e della fatica); di non nominare mai una regola, una soglia o un punteggio lo dice la regola di ogni superficie, `SecureCoachPrompt.HOW_MYONO_DECIDES` (§3). Passa dai controlli di ogni superficie (`HEALTH_BOUNDARY`, `CoachTopicPolicy.screen`, `SafeRewrite`); se non risponde, o se i fatti cambiano nel giorno, la frase la scrive Java. Corsia `advice:week-adaptation` (`docs/DECISIONI.md` 2026-10-29 (8)) | `MorningCheck` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta (dal 21/10 il commento lo chiede la pagina della seduta appena finita, non «Termina», che risponde subito: una chiamata sola, poi resta scritto sulla seduta; `WorkoutSessionService.summarise`); solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 02/11 il coach della palestra parla solo a fine seduta**: «Chiedi al coach» sotto ogni esercizio (`gym-feedback`) e sotto ogni blocco di una seduta a blocchi (`block-feedback`, dal 09/10, V155) non c'è più (Luca: *«lascia solo commento alla fine»*, `docs/DECISIONI.md` 2026-11-02 (20)); di una seduta a blocchi si parla con il coach dalla riga in fondo alla pagina, che apre la chat | `GymCoachPrompt` → `OneShotCoach` |
 | ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
-| **Schede di palestra** | dal builder (05/10, catalogo, lotto 3): per ogni scheda un id per spazio scelto fra quattro candidati (dal 10/10 ognuno con i suoi muscoli principali, scritti nel catalogo), il nome e il perché - esercizi, serie, ripetizioni, recuperi e come si esegue li scrive Java (§6); dalla chat la scheda intera (la strada di prima del builder, dietro un interruttore, è tolta dal 05/10); dal 02/11 anche le schede che mancano a un piano scritto da Myono, dalla stessa strada del builder con le scelte lasciate a Myono, una chiamata per tutte dopo che il piano è nato (`GymBuilder.writeForAPlan`); dal 03/11 le sedute di quelle schede completano le schede spuntate dall'atleta (ha Gambe → una parte alta), e le sceglie lo scheletro in Java, non il prompt (`GymSkeleton.complementing`) | `GymPlanFromCatalog`; `GymPlanWriter` |
+| **Schede di palestra** | dal 28/11 **le progetta il modello, da qualunque parte siano chieste** (la creazione guidata «Nuova scheda», la chat, le palestre di un piano con `GymBuilder.writeForAPlan`, la configurazione iniziale): la divisione, il nome e il giorno di ogni scheda, gli esercizi per id dal catalogo, l'ordine, serie, ripetizioni, recuperi, una nota per esercizio e il perché. Java prima toglie dal catalogo solo quello che per l'atleta è impossibile (`GymCatalogue`), e dopo controlla ogni id e i numeri, non accetta carichi, e scrive i nomi e «come si esegue» dal catalogo (`GymCardCheck`, §6). Senza modello nessuna scheda: la pagina lo dice. *Fino al 28/11: dal builder un id per spazio scelto fra quattro candidati, con esercizi possibili, serie, ripetizioni e recuperi scritti da Java (`GymPlanFromCatalog`, `GymSkeleton`), e dalla chat la scheda intera con nomi liberi (`GymPlanWriter`); tutte tolte* (`docs/DECISIONI.md`, 2026-11-28) | `GymDesigner`, con le regole di `GymRules` |
 | **Stima di un pasto** | calorie e macro stimate, e la descrizione del pasto; nessun commento dal 02/10; dal 03/11, nella stessa risposta, gli alimenti uno per uno con le loro cifre (sotto) | `MealEstimateService` |
 | ~~**Foto di un documento**~~ | ~~cosa dice un referto o un foglio, da ricordare~~ - tolta il 23/10: non aveva più chiamanti da quando le foto della chat viaggiano con la domanda (DECISIONI 2026-10-23 (1)) | — |
 | **Foto della dieta del nutrizionista** | la trascrizione del foglio, così com'è | `DietVisionService` |
@@ -81,7 +81,7 @@ conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lett
 esercizio (dal 10/10 solo di un nome libero: un esercizio collegato al catalogo prende il carico dal catalogo, e i
 muscoli e le zone che lavora sono scritti lì; dal 04/11 un nome libero che il catalogo riconosce per nome prende le zone dal
 catalogo, e degli altri la lettura dice anche le zone, dall'elenco chiuso di `BodyArea`, V200), la lettura dell'obiettivo scritto, la trascrizione di una scheda di palestra fotografata, e dal
-05/10 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`, §6). Dal 30/10 anche la lettura di «Ripianifica la settimana»
+05/10 al 28/11 la lettura delle parole dell'atleta sugli esercizi in id del catalogo (`GymWordsReader`; dal 28/11 non c'è più: le parole le legge, così come sono, il coach che progetta la scheda, §6). Dal 30/10 anche la lettura di «Ripianifica la settimana»
 (`WeekRequestReader`): le parole dell'atleta sulla settimana diventano un elenco chiuso - date in cui non può, i codici delle
 sedute con il loro giorno (più d'una, dal 30/10), giorni con i minuti - e la settimana la calcola Java (`WeekRearranger`), come per lo strumento del
 coach in chat. Al modello vanno i giorni con le date e le sedute con un codice, mai il testo scritto sulle sedute; quello che non
@@ -186,6 +186,11 @@ devono sempre andare a intervalli di 30 secondi»*, da 60 a 300): la regola 5 de
 server lo fa vero comunque (`SetFields.onTheRestGrid`: 45 è 60, 75 è 90, 400 è 300), come toglie i carichi. La scheda del
 builder non chiede i recuperi al modello: li scrive Java dalle ripetizioni (`GymSkeleton.restFor`). Una scheda fotografata
 tiene il recupero che c'è scritto: è dell'atleta (`docs/DECISIONI.md`, 2026-11-02 (39)).
+
+> **[28/11]** La griglia resta, chi la chiede è cambiato. `GymPlanWriter` e `GymSkeleton` non ci sono più: i recuperi di ogni
+> scheda proposta, dal modulo come dalla chat, li decide il coach che la progetta (`GymDesigner`), con le regole di `GymRules`
+> (dalle ripetizioni, come li scriveva Java), e il server li porta comunque sulla griglia dei 30 secondi
+> (`GymCardCheck`, con `SetFields.onTheRestGrid`); un recupero che la risposta non dice è 90 secondi. §6.
 
 **Dal 09/10 si fotografa anche una scheda degli altri sport** (Luca: *«se scelgo qualsiasi altro sport devo avere solo due
 opzioni abilitate, la scrivo io, e fotografa una scheda»*). `ScheduleVisionService.readBlocks` trascrive la seduta in
@@ -488,8 +493,8 @@ competitor vedano le nostre logiche e gli algoritmi dietro le decisioni che pren
   che ha dormito) si dicono: sono la proposta e i suoi dati.
 - **Una regola sola, nel perimetro**: `SecureCoachPrompt.HOW_MYONO_DECIDES`, subito prima di `HEALTH_BOUNDARY`. La chat la
   ha nelle sue regole; `OneShotCoach` la aggiunge a ogni commento (i riquadri della home, il riepilogo della seduta di
-  palestra, il controllo del mattino, che fino al 02/11 aveva un divieto suo); le due schede di palestra
-  (`GymPlanWriter`, `GymPlanFromCatalog`) nel loro prompt. A chi chiede come decide il coach, la risposta è che pesa
+  palestra, il controllo del mattino, che fino al 02/11 aveva un divieto suo); chi progetta le schede di palestra
+  (`GymDesigner`, dal 28/11; prima `GymPlanWriter` e `GymPlanFromCatalog`) in fondo alle istruzioni di ogni sua chiamata. A chi chiede come decide il coach, la risposta è che pesa
   l'allenamento, il recupero, i dolori e gli obiettivi, e basta. `EveryCoachKeepsTheHealthBoundaryTest` rifiuta una
   chiamata che ha il confine sulla salute e non questa regola, se non è elencata con il perché (la riscrittura, il secondo
   controllo, le trascrizioni, la stima di un pasto, l'unione delle note, il riassunto della chat: nessuna consiglia).
@@ -1131,6 +1136,11 @@ subito dopo i blocchi: «THIS SESSION IS SHORTER than its schedule (10 km instea
 shorter session, and never tell them to do all the blocks of the schedule» (`DashboardCommentService.ScheduleText`, 09/10):
 la seduta e la scheda intera erano due numeri, e il modello poteva rimettere i 16 km a chi il dolore aveva portato a 10.
 
+> **[28/11]** I tre paragrafi che seguono, con le loro note (04/10, 05/10, 14/10), dicono com'erano scritte le schede di
+> palestra **fino al 28/11**, e restano per la storia: `GymPlanWriter`, `GymPlanFromCatalog`, `GymSkeleton`,
+> `GymWordsReader` e la corsia `gym-words` non ci sono più. Com'è oggi è scritto subito dopo, in «Le schede di palestra le
+> progetta il modello (28/11)».
+
 **Il builder delle schede, cosa aggiunge al ritratto (04/10).** Da «Crea una nuova scheda» → «Me la scrive Myono»
 lo scrittore delle schede riceve in più quello che l'atleta ha scelto nei due passi prima della proposta, scritto
 dal server in un blocco di soli dati (`GymPlanWriter.briefBlock`): i giorni per nome, **una scheda sola** da ripetere
@@ -1185,6 +1195,82 @@ e (7).
 > fra i candidati (`GymPlanFromCatalog`) giudica con quello che è conoscenza comune: le parole dell'atleta, una scheda che
 > allena quello che dice il suo nome, niente doppioni, un ordine sensato. Il server tiene sempre e solo il vocabolario chiuso
 > e gli id dei candidati. `docs/DECISIONI.md` 2026-10-14 (1).
+
+**Le schede di palestra le progetta il modello (28/11).** Fino al 28/11 una scheda la costruiva Java: la divisione, gli
+spazi per schema di movimento, serie, ripetizioni, recuperi e minuti (`GymSkeleton`), gli esercizi in ordine di punteggio
+tagliati a quattro candidati per spazio (`GymCandidates`), e al modello restava da scegliere un id per spazio
+(`GymPlanFromCatalog`). Una scelta rifiutata la sostituiva Java senza dirlo, senza modello la scheda era quella di ripiego
+di Java, la chat aveva un secondo scrittore che riceveva solo il numero dei giorni (`GymPlanWriter`), e le parole
+dell'atleta passavano da un vocabolario chiuso (`GymWordsReader`). Ne uscivano schede povere - il goblet squat come
+fondamentale di un intermedio, i piegamenti al posto della panca per chi corre - e dei «Perché questa scheda» che non
+stavano in piedi: a chi aveva chiesto «niente petto», sotto a un perché che diceva «non li inserisco» c'era la panca, messa
+da Java al posto di una scelta rifiutata. Luca, 28/11: *«è il modello che deve progettare la scheda»*; e sulle regole di
+Davide: *«queste regole devono essere mantenute, ma devono essere passate come contesto all'IA che fa la scheda»*.
+
+Oggi chi progetta è uno solo, `GymDesigner`, per i quattro ingressi: la creazione guidata («Nuova scheda»), la chat (lo
+strumento `proposeGymPlans`, che ora passa anche i minuti, il luogo e la richiesta dell'atleta con le sue parole, al più
+300 caratteri: chi progetta conosce il profilo ma non la conversazione), le palestre che mancano a un piano
+(`GymBuilder.writeForAPlan`) e la configurazione iniziale. **Il modello decide** la divisione, il nome di ogni scheda, il
+giorno della settimana di ognuna, gli esercizi, l'ordine, le serie, le ripetizioni, i recuperi, una nota per esercizio e il
+perché. **Riceve**:
+
+- **le regole del capo allenatore, come contesto** (`GymRules.TEXT`): un testo solo, ed è il posto dove stanno ora le
+  regole di Davide - la settimana prima della scheda, l'ordine dentro a una scheda, i fondamentali, le dosi per scopo, la
+  palestra accanto a un altro sport, l'età. Sono contesto e non un controllo: il modello le segue quasi sempre, non sempre;
+- **tutto il catalogo degli esercizi**, da cui Java toglie prima solo dei **fatti, mai dei giudizi** (`GymCatalogue`): il
+  luogo, cioè gli attrezzi che ci sono; con un dolore forte, da 6 in su, gli esercizi che caricano quella zona; con un
+  dolore alla spalla da 3 in su, o un infortunio aperto alla spalla, le spinte e le tirate verticali e l'elenco degli
+  esercizi sopra la testa (`GymCatalogue.OVERHEAD`). **Il livello dell'atleta non toglie niente**: prima a un intermedio
+  spariva lo squat con il bilanciere. Un dolore più lieve arriva al modello come un fatto del ritratto;
+- **il ritratto dell'atleta** (`AthletePortrait`, lo stesso di chi scrive un piano) e le tre domande (intake);
+- **la richiesta così com'è** (`GymBrief`): le scelte del modulo - quante volte, una scheda o più, la divisione, i minuti,
+  lo scopo, l'esperienza, il luogo - e le parole dell'atleta, scritte nel modulo o dette in chat, non più tradotte in un
+  vocabolario;
+- **la settimana in cui le schede cadono**: le altre sedute giorno per giorno, con i giorni duri segnati, e i riposi.
+
+**Cosa controlla Java sulla risposta** (`GymCardCheck`). Ogni id deve essere nel catalogo permesso a quell'atleta, non due
+volte nella stessa scheda, e non fra gli esercizi che l'atleta ha detto di non volere. Per un esercizio che non va **si
+richiama il modello e gli si chiede di cambiare solo quello, dicendo perché**, fino a due volte (`GymDesigner.REPAIRS`);
+quello che dopo non va ancora **esce dalla scheda in silenzio**: nessuna riga all'atleta (Luca: *«un coach non ti direbbe
+mai una cosa del genere»*), solo una riga nel log del server. Poi i numeri: le serie al più 6, al più 10 esercizi per
+scheda, i recuperi sulla griglia dei 30 secondi; **mai un carico dal modello**, come sempre; una scheda che passa di molto
+i minuti chiesti (oltre un quinto) perde gli ultimi esercizi, ma ne tiene almeno 3, e una scheda che resta con meno di 3
+non si propone. I nomi e «come si esegue» vengono dal catalogo nella lingua dell'atleta, e in fondo al perché Java
+aggiunge la frase fissa del riscaldamento (`plan.fixed.warmUp`, 8 minuti, poi due serie leggere del primo esercizio). Le
+parole - nomi, perché, note - passano da `CoachTopicPolicy` e da `SecondCheck` come prima, e le istruzioni di ogni chiamata
+finiscono con `SecureCoachPrompt.HOW_MYONO_DECIDES` e `HEALTH_BOUNDARY`. Un testo trattenuto non si riscrive prima di
+trattenerlo (`SafeRewrite` qui non c'è, come non c'era): la pagina dice di riprovare (`docs/lavoro/DA-FARE.md` §112).
+
+**Nessuna scheda di ripiego.** Se il modello è spento, non risponde, rifiuta, o le interazioni sono finite, la pagina lo
+dice e l'atleta riprova (`plan.write.error.*`): la scheda di Java di prima era la scheda che non piaceva, e tenerla viva
+per quel caso voleva dire poterla ancora ricevere. In un piano le palestre restano senza scheda, come già succedeva.
+
+**I giorni.** Il giorno che il modello sceglie per ogni scheda si legge sulle linguette della proposta; se non li scrive
+tutti, o ne ripete uno, nessuna scheda ha il giorno. Quando le schede entrano in un piano i giorni li decide ancora il
+calendario del piano, e al modello non si chiedono.
+
+**Quanto costa.** Corsia `gym-plan`, al più **3 chiamate per proposta**: una che progetta tutte le schede (al più 5.000
+token di risposta) e fino a 2 sostituzioni (350 l'una). Il catalogo sono circa 9 mila token in entrata, lo stesso testo
+per gli atleti dello stesso luogo senza dolori, così il fornitore lo tiene in cache. Stima: 0,4-0,7 centesimi per una
+settimana di schede (erano circa 0,3). La corsia `gym-words` e la cache `gymWords` non ci sono più. I tetti sono in
+`docs/prodotto/LIMITI.md`.
+
+**Cosa non è fatto, di proposito.** La progressione fra le settimane resta com'è (Luca: *«per ora lasciamo la logica di
+progressione che c'è attualmente»*). L'intensità di un esercizio (RIR) è un lotto a parte, perché chiede una migrazione
+(`docs/lavoro/DA-FARE.md` §112). Nessun peso dal modello.
+
+**Da far rileggere a Davide.** Tutto `GymRules.TEXT`. In particolare una dose è cambiata: la palestra al servizio di uno
+sport di resistenza (corsa, bici, Hyrox) era 3×8 sui fondamentali, ora è 3-4×5 lontano dal cedimento, senza isolamento
+per le braccia. Ed è nuova la regola dai 60 anni: nella settimana un esercizio di cerniera d'anca o un ponte, un trasporto e un
+esercizio di equilibrio o su una gamba.
+
+**Come è stato provato, e cosa non si sa.** Dall'ambiente di sviluppo il modello di produzione non si raggiunge. Il prompt
+è stato provato con un modello più piccolo al suo posto, su 14 atleti tipo che coprono le combinazioni del modulo (da 1 a
+6 sedute, da 30 a 90 minuti, i quattro luoghi, principiante, intermedio ed esperto, massa, forza, dimagrimento, sport di
+resistenza, dolori, richieste a parole, dentro a un piano): ogni id era valido, e le schede sono state giudicate da una
+revisione severa, da preparatore, contro la letteratura, con le regole ritoccate fra un giro e l'altro. **Le schede di
+produzione possono essere diverse**: un campione di schede vere va guardato dopo il rilascio (`docs/lavoro/DA-FARE.md`
+§112). `docs/DECISIONI.md`, 2026-11-28.
 
 **Una seduta fatta si racconta con i km corsi (10/10).** La riga della seduta nel prompt dice la divisione delle ripetute
 (riscaldamento, ripetute, defaticamento) come un ordine solo per una seduta da fare; a seduta fatta la dice come «the PLAN, not

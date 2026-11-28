@@ -110,7 +110,7 @@ public class TrainingPlan {
     /**
      * Se l'ha scritta Myono (08/11, V220): «Scegli la scheda» mette le schede dell'atleta e quelle di Myono in due gruppi
      * (Luca: <i>«metti una separazione tra le schede create dall'utente e le schede create da Myono»</i>). Vero per ogni scheda
-     * nata da una bozza di Myono ({@code TrainingPlanService.createCoachPlans} e la creazione guidata «Me la scrive Myono»);
+     * nata da una bozza di Myono ({@code TrainingPlanService.createBuilderPlans}: la creazione guidata, la chat, un piano);
      * falso per quelle scritte a mano, fotografate o copiate.
      */
     // La colonna e' myono_wrote dal 14/11 (V229; V230 ha tolto quella di prima e il trigger che le teneva in pari,

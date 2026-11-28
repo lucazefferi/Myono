@@ -155,7 +155,7 @@ class EveryOnboardingStepRendersTest {
                                 new app.myono.dto.AthleteDiscipline.Level(2, null, null,
                                         new BigDecimal("110"), new BigDecimal("80"))))));
         org.mockito.Mockito.when(pages.gym.isAvailable()).thenReturn(true);
-        org.mockito.Mockito.when(pages.gym.suggestedDays(OnboardingPages.ATHLETE)).thenReturn(3);
+        org.mockito.Mockito.when(pages.gym.suggestedTimes(OnboardingPages.ATHLETE)).thenReturn(3);
         return pages.page(step);
     }
 

@@ -131,7 +131,7 @@ share (`AiBudgetGuard.isUnprompted`, 25% of the week). The usage bar every athle
   internal, with the reason. The whole picture, in Italian, is `docs/prodotto/MODELLO.md`.
 - **Come decide Myono resta dentro, su ogni superficie che consiglia** (Luca, 02/11: *«li considero segreti
   industriali»*): la regola è una, `SecureCoachPrompt.HOW_MYONO_DECIDES`, subito prima di `HEALTH_BOUNDARY` - nella chat, in
-  `OneShotCoach` e nelle due schede di palestra. Una superficie nuova che consiglia l'atleta la aggiunge
+  `OneShotCoach` e nella scheda di palestra (`GymDesigner`). Una superficie nuova che consiglia l'atleta la aggiunge
   (`EveryCoachKeepsTheHealthBoundaryTest`), e una frase nuova di Java su una proposta dice cosa e la causa a parole, mai la
   percentuale, la soglia o la finestra che l'hanno decisa (`TheCoachKeepsItsRulesTest`). Le regole al modello arrivano come
   dati: non si tolgono, è l'istruzione che gli impedisce di ripeterle.
@@ -207,7 +207,7 @@ them, and *«le note AI sono usate? Mi sembra di no»* was right for exactly tho
 time, on 03/10: the card writer had no loads and no history, the week writer no records, weight or
 check-ups - *«quando costruisce un piano o una scheda deve tenere conto di tutte le info»* - so both
 called `AthletePortrait`, and `EveryPlanWriterSeesTheWholePortraitTest` refuses a copy of one of its
-pieces inside a card writer (`GymPlanWriter`, `GymPlanFromCatalog`; the week writer left on 09/10, L7).
+pieces inside a card writer (`GymDesigner` since 28/11; the week writer left on 09/10, L7).
 
 **Come si legge un dato e cosa si dicono le superfici sono due classi, non due frasi** (22/11, Davide: *«Ogni funzione deve
 avere contezza [...] di quello che dice e che consiglia nelle altre sezioni»*). `TheReading` è la regola della lettura - le cifre
@@ -496,17 +496,20 @@ stazione dice i suoi chili nel file, come nel CrossFit.
 **Nel CrossFit li dice il file**, donne e uomini (`kg`), e «di gara» lì non si dice. Un AMRAP e un EMOM si scrivono con i
 blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 
-**Una scheda di palestra la imposta Java, come un piano** (05/10). La divisione, gli spazi per schema di movimento,
-serie, ripetizioni, recuperi e minuti li decide `GymSkeleton`; gli esercizi adatti a ogni spazio `GymCandidates`, sul
-catalogo in memoria. Una regola nuova di palestra è una costante o una riga di tabella lì, con il perché accanto, e un
-atleta tipo in `AGymWeekIsWrittenLikeATrainerWouldTest`, che prova le regole e non gli esercizi esatti: i dati li
-rivede Davide. **Il modello sceglie, non scrive** (lotto 3): `GymPlanFromCatalog` gli chiede un id per spazio fra i
-candidati, il nome e il perché, e una scelta che non è fra i candidati la sostituisce `GymCandidates.pick`. Una cosa che
-la scheda deve fare - un esercizio da evitare, una dose, un ordine - non va nel suo prompt: va nello scheletro o nei
-candidati, dove vale anche per il ripiego senza modello. **E quello che l'atleta chiede alla forma della seduta** («spalle
-ogni giorno», «sempre bicipiti e tricipiti», «almeno 10 esercizi»: 14/10) lo legge `GymWordsReader` in un vocabolario chiuso
-(`GymWishes`) e lo fa lo scheletro: uno schema chiesto in ogni seduta non si toglie, e gli esercizi chiesti vincono sui
-minuti. **Il coach incrocia il catalogo con la conoscenza comune del settore** (Luca, 14/10: *«il coach deve sempre
-incrociare il suo database con la conoscenza comune nel settore»*): chi legge le parole e chi sceglie fra i candidati lo fa
-come un personal trainer esperto, con quello che sa del mestiere; il server tiene comunque solo il vocabolario chiuso e gli
-id dei candidati.
+**Una scheda di palestra la progetta il coach, e Java controlla i fatti** (28/11; fino ad allora la impostava Java -
+`GymSkeleton`, quattro candidati per spazio - e il modello sceglieva: il goblet squat come fondamentale di un intermedio, i
+piegamenti al posto della panca per chi corre. Luca: *«è il modello che deve progettare la scheda»*). Una strada sola,
+`GymDesigner`, per la creazione guidata, la chat, le schede dentro un piano e la configurazione iniziale: chi apre un
+ingresso nuovo costruisce un `GymBrief` e chiama `GymBuilder.propose`, non un secondo scrittore. **Le regole di
+allenamento stanno in `GymRules.TEXT`**, un testo solo, dato al coach come contesto (*«queste regole devono essere
+mantenute, ma devono essere passate come contesto all'IA che fa la scheda»*): una regola nuova di palestra, o una dose che
+Davide cambia, è una frase lì, non una tabella in Java. **Java toglie e controlla solo fatti, mai giudizi**: prima, dal
+catalogo, quello che per l'atleta è impossibile (`GymCatalogue`: il luogo, un dolore da 6 in su, la spalla; il livello non
+filtra); dopo, sulla risposta, che ogni id sia fra i permessi, una volta per scheda e non fra i rifiutati
+(`GymCardCheck`), e i numeri dentro le misure. Un esercizio che non va si richiede al coach, solo quello, al più
+`GymDesigner.REPAIRS` volte; quello che resta sbagliato esce dalla scheda **senza una riga all'atleta** (Luca: *«un coach
+non ti direbbe mai una cosa del genere»*), solo nel registro. **Non c'è una scheda di ripiego**: senza il coach la pagina lo
+dice e si riprova. Il modello non scrive mai un carico, e il riscaldamento lo scrive Java (`plan.fixed.warmUp`). Il testo
+del catalogo per il coach è lo stesso, byte per byte, per chi è nello stesso luogo senza dolori: è quello che il fornitore
+tiene in cache, quindi niente dell'atleta va in `GymCatalogue.Allowed.promptBlock`. Le regole si provano con atleti tipo
+letti da un personal trainer, non con una prova che fissa gli esercizi (DECISIONI 2026-11-28 (9)).

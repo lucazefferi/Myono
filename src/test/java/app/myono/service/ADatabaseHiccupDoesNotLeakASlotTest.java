@@ -62,7 +62,7 @@ class ADatabaseHiccupDoesNotLeakASlotTest {
     /*
       Qui c'era una seconda prova (giro 2, 24/09, S-049 riaperta): la proposta della settimana prendeva il
       posto e poi leggeva la data dell'atleta fuori dal try che lo rilascia. La proposta e' andata il 09/10
-      (L7); le due che restano a prenotare per una scheda (GymPlanWriter, GymPlanFromCatalog) leggono la data
-      dentro al try, con il rilascio nel finally, quindi non c'era una forma da portare altrove.
+      (L7); chi resta a prenotare per una scheda (dal 28/11 GymDesigner, uno solo) non legge niente dell'atleta fra
+      il posto preso e il try che lo rilascia nel finally, quindi non c'era una forma da portare altrove.
     */
 }

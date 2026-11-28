@@ -9,7 +9,8 @@ import app.myono.model.SportType;
  * Quello che la pagina del builder delle schede mostra prima di chiedere la proposta (04/10): quante volte a settimana
  * propone, e cosa sa già Myono. Fino al 14/10 c'erano i sette giorni della settimana dopo da spuntare, con gli avvisi
  * sui giorni prima di una seduta dura; Luca li ha tolti (<i>«togli selezione dei giorni e lascia solo quante volte a
- * settimana»</i>): i giorni li sceglie Myono ({@code GymBuilder.chooseDays}), con le stesse regole.
+ * settimana»</i>): i giorni li sceglie Myono, con le stesse regole - fino al 28/11 una funzione di Java, da allora il coach che progetta
+ * le schede, che riceve la settimana riga per riga ({@code GymBuilder.week}).
  *
  * @param times quante volte a settimana, già scelto quando la pagina si apre: le palestre già in calendario la
  *              settimana dopo, o tre

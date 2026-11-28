@@ -36,13 +36,6 @@ public class CacheConfig {
      */
     public static final String SIX_MONTHS = "sixMonths";
 
-    /**
-     * Le parole dell'atleta sugli esercizi lette in vincoli ({@code GymWordsReader}): per atleta e per impronta del
-     * testo, perché una seconda proposta con le stesse parole non paghi un'altra chiamata. Un giorno, poi si rilegge:
-     * una lettura è un risultato che si rifà, e il catalogo cambia con un rilascio.
-     */
-    public static final String GYM_WORDS = "gymWords";
-
     @Bean
     CacheManager cacheManager() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
@@ -54,11 +47,6 @@ public class CacheConfig {
         manager.registerCustomCache(SIX_MONTHS, Caffeine.newBuilder()
                 .maximumSize(5_000)
                 .expireAfterWrite(Duration.ofHours(6))
-                .recordStats()
-                .build());
-        manager.registerCustomCache(GYM_WORDS, Caffeine.newBuilder()
-                .maximumSize(2_000)
-                .expireAfterWrite(Duration.ofDays(1))
                 .recordStats()
                 .build());
         manager.registerCustomCache(ACTIVITY_TELEMETRY, Caffeine.newBuilder()

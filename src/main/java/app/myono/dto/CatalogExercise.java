@@ -26,9 +26,8 @@ import app.myono.model.SportType;
  * @param level       il livello della sorgente, quella del disegno per i {@code repdb}
  * @param role        il suo posto in una seduta (lotto 2, §5.4 del piano): principale, secondario, accessorio
  * @param technique   quanta tecnica chiede, da 1 a 3: un principiante non parte da un 3
- * @param unilateral  un lato alla volta: fuori dallo spazio a una gamba, a pari merito viene prima il gemello a due
- *                    lati ({@code GymCandidates.score}); lo spazio a una gamba conta già il lavoro due volte
- *                    ({@code GymSkeleton.Slot.seconds})
+ * @param unilateral  un lato alla volta: il coach lo legge nel catalogo («1side», {@code GymCatalogue}), e nei minuti
+ *                    di una scheda il suo lavoro conta due volte ({@code GymCardCheck})
  * @param load        cosa carica, come gli esercizi delle schede ({@link ExerciseLoad}): le gambe pesanti non vanno
  *                    il giorno prima di una seduta dura di corsa
  * @param minPlace    il luogo più povero dove si fa: una trazione vuole una sbarra, quindi non il corpo libero

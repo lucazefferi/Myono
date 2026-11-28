@@ -23,7 +23,7 @@ import app.myono.repository.UserDisciplineRepository;
  * <b>Le schede che propone Myono, scritte da Java</b> (DA-FARE §37 L6, decisione 11 dell'08/10): modelli fissi - il
  * lento, le ripetute, la soglia, il lungo, il fartlek, le vasche, la simulazione Hyrox - con i passi dell'atleta. Costo zero di
  * modello: «prima Java, poi il modello» ({@code src/main/java/app/myono/service/CLAUDE.md}). La foto di una scheda di
- * corsa e il modello che sceglie fra candidati sono dopo.
+ * corsa è dopo.
  *
  * <p><b>I passi sono quelli dei piani di Myono</b>: il chilometro secco dichiarato dall'atleta (la domanda della
  * configurazione, {@code AthleteDiscipline.Level.paceOneKm}), 5:00 se non l'ha detto, e gli stessi scarti che usa

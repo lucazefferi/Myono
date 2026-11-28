@@ -30,7 +30,6 @@ import app.myono.model.SportType;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.GymBuilder;
-import app.myono.service.GymPlanWriter;
 import app.myono.service.ScheduleVisionService;
 import app.myono.service.TrainingPlanService;
 import app.myono.service.UserService;
@@ -60,7 +59,6 @@ public final class GymPages {
         public final TrainingPlanService plans = mock(TrainingPlanService.class);
         public final WorkoutSessionService sessions = mock(WorkoutSessionService.class);
         public final ScheduleVisionService vision = mock(ScheduleVisionService.class);
-        public final GymPlanWriter writer = mock(GymPlanWriter.class);
         public final UserService users = mock(UserService.class);
         public final PhotoUploadLimit photoLimit = mock(PhotoUploadLimit.class);
         public final PhotoIntake intake = mock(PhotoIntake.class);
@@ -80,13 +78,11 @@ public final class GymPages {
         public Server(boolean writeAvailable, boolean scanAvailable) {
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
-            when(writer.isAvailable()).thenReturn(writeAvailable);
+            when(builder.isAvailable()).thenReturn(writeAvailable);
             when(vision.isAvailable()).thenReturn(scanAvailable);
             when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());
             when(builder.page(eq(ATHLETE), any())).thenReturn(builderPage());
-            when(builder.chooseDays(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt()))
-                    .thenAnswer(call -> chosenDays(call.getArgument(1)));
-            controller = new TrainingPlanController(plans, sessions, vision, writer, users, current,
+            controller = new TrainingPlanController(plans, sessions, vision, users, current,
                     photoLimit, intake, builder, templates, book, trash);
         }
 
@@ -194,21 +190,12 @@ public final class GymPages {
     }
 
     /**
-     * La pagina del builder: tre volte a settimana già scelte, e cosa sa già Myono. Dal 14/10 i giorni non si spuntano: li
-     * sceglie Myono ({@link #chosenDays}).
+     * La pagina del builder: tre volte a settimana già scelte, e cosa sa già Myono. Dal 14/10 i giorni non si spuntano, e dal
+     * 28/11 li propone il coach che progetta le schede.
      */
     public static GymBuilderPage builderPage() {
         return new GymBuilderPage(3,
                 new GymBuilderPage.Facts(34, new BigDecimal("78.4"), 2, List.of(SportType.RUNNING), 0, 3));
-    }
-
-    /** I giorni che Myono sceglie per una, due o tre volte in questa settimana di prova. */
-    public static List<java.time.DayOfWeek> chosenDays(int times) {
-        return switch (times) {
-            case 1 -> List.of(java.time.DayOfWeek.MONDAY);
-            case 2 -> List.of(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.THURSDAY);
-            default -> List.of(java.time.DayOfWeek.TUESDAY, java.time.DayOfWeek.THURSDAY, java.time.DayOfWeek.SATURDAY);
-        };
     }
 
     /** Una serie come la scrive la colonna: il carico con due decimali. */

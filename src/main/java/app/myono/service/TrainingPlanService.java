@@ -254,12 +254,6 @@ public class TrainingPlanService {
         }
     }
 
-    /** Gli esercizi del catalogo che l'atleta ha su una scheda con un carico: la continuità della scheda nuova. */
-    @Transactional(readOnly = true)
-    public java.util.Set<String> catalogIdsWithALoad(UUID userId) {
-        return java.util.Set.copyOf(plans.catalogIdsWithALoad(userId));
-    }
-
     /**
      * All of them, in the order the athlete put them in: for whoever reads a schedule by its name or its exercises - the
      * home, the session sheets, the coach. Without the blocks (V149): they are a read more, and the home is one query
@@ -952,37 +946,21 @@ public class TrainingPlanService {
     }
 
     /**
-     * Stores a confirmed coach draft as new gym schedules in one transaction.
+     * Le schede proposte da Myono (il builder, 04/10), tutte insieme, in una transazione: nessuna divisione scritta a
+     * metà, perché la capienza e ogni limite di struttura si controllano prima di salvare la prima scheda. Con «Perché
+     * questa scheda» e le note di esecuzione di ogni esercizio, che la proposta mostra prima della creazione; e dal 03/11
+     * con i chili dell'ultima volta nelle serie senza carico di un esercizio già fatto, come l'editor a un esercizio che
+     * prende il nome. È anche la strada delle schede che mancano a un piano ({@link GymBuilder#writeForAPlan}), della
+     * scheda del test di forza e, dal 28/11, delle schede confermate in chat: fino ad allora la chat aveva una strada
+     * sua ({@code createCoachPlans}), che buttava il perché, le note e ogni carico, perché le sue schede il modello le
+     * scriveva con nomi liberi. Ora le progetta lo stesso coach da ogni ingresso ({@link GymDesigner}), che un carico
+     * non lo scrive mai.
      *
-     * <p>No partially-created split: capacity and every structural bound are checked before the
-     * first aggregate is saved. Loads supplied by a model are discarded even if they somehow make
-     * it past the draft parser; an athlete chooses their own starting weights.
-     *
-     * @return what was written, or empty when the draft is invalid or the account lacks capacity
-     */
-    @Transactional
-    public Optional<CoachPlansWritten> createCoachPlans(
-            UUID userId, List<CoachPlanDraft> drafts) {
-        return createDrafted(userId, drafts, false);
-    }
-
-    /**
-     * Le schede proposte dal builder (04/10), tutte insieme: come {@link #createCoachPlans}, e in più con
-     * «Perché questa scheda» e le note di esecuzione di ogni esercizio, che il builder mostra prima della
-     * creazione e che la scheda singola del builder ha sempre salvato; e dal 03/11 con i chili dell'ultima volta
-     * nelle serie senza carico di un esercizio già fatto, come l'editor a un esercizio che prende il nome. È anche la
-     * strada delle schede che mancano a un piano ({@link GymBuilder#writeForAPlan}). La chat no: le sue schede restano
-     * come erano.
-     *
-     * @return quello che ha scritto, con gli id delle schede nell'ordine dei giorni, o vuoto
+     * @return quello che ha scritto, con gli id delle schede nell'ordine dei giorni, o vuoto quando la bozza non è
+     *         valida o l'atleta non ha posto per altre schede
      */
     @Transactional
     public Optional<CoachPlansWritten> createBuilderPlans(UUID userId, List<CoachPlanDraft> drafts) {
-        return createDrafted(userId, drafts, true);
-    }
-
-    private Optional<CoachPlansWritten> createDrafted(UUID userId, List<CoachPlanDraft> drafts,
-            boolean keepTheWords) {
         if (drafts == null || drafts.isEmpty()
                 || drafts.size() > MAX_COACH_PLANS_PER_DRAFT
                 || plans.countByUserIdAndFromWorkoutIsNull(userId) + drafts.size() > MAX_PLANS_PER_USER) {
@@ -1011,33 +989,28 @@ public class TrainingPlanService {
                     new TrainingPlan(ids.newId(), userId, clean(draft.name(), "Scheda", TextLimits.PLAN_NAME));
             // Ogni bozza qui l'ha scritta Myono: l'ingresso, un piano, il test di forza, la chat (V220).
             plan.markWrittenByMyono();
-            if (keepTheWords) {
-                plan.setSummary(clean(draft.summary(), null, 500));
-            }
+            plan.setSummary(clean(draft.summary(), null, 500));
             for (ScannedExercise exercise : draft.exercises()) {
-                // L'id c'e' quando l'esercizio l'ha scelto Java dal catalogo (GymPlanFromCatalog): la scheda nasce
-                // collegata per scelta. Senza, come dalla chat, il nome si collega da se'.
+                // L'id c'e' quando l'esercizio viene dal catalogo (le schede del coach, GymDesigner): la scheda nasce
+                // collegata per scelta. Senza, come nella scheda del test di forza, il nome si collega da se'.
                 TrainingPlanExercise added = addNamed(plan, userId, exercise.name(),
-                        keepTheWords ? clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES) : null,
-                        exercise.catalogId());
+                        clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES), exercise.catalogId());
                 for (ScannedSet set : exercise.sets()) {
                     if (set == null) {
                         continue;
                     }
                     String reps = clean(set.reps(), null, TextLimits.SET_REPS);
-                    // Il carico c'e' solo dal builder, quando l'atleta l'ha scritto lui con «Modifica o integra questa
-                    // scheda» (14/10): Myono non ne propone mai. La chat no, come prima.
-                    added.addSet(ids.newId(), reps, keepTheWords ? set.weightKg() : null,
+                    // Il carico c'e' solo quando l'atleta l'ha scritto lui con «Modifica o integra questa scheda»
+                    // (14/10): Myono non ne propone mai.
+                    added.addSet(ids.newId(), reps, set.weightKg(),
                             rest.fillIfMissing(reps, set.restSeconds()),
                             set.restSeconds() == null ? null : set.restUpToSeconds());
                 }
-                if (keepTheWords) {
-                    // Come nell'editor (03/11, Luca: «myono deve creare delle vere e proprie schede con l'editor,
-                    // eseguibili»): un esercizio già fatto porta i chili dell'ultima volta nelle serie senza carico,
-                    // la regola di «+ Aggiungi esercizio» e di «Sostituisci» (loadsOfLastTime). I chili sono
-                    // dell'atleta, non di Myono: il modello continua a non proporne.
-                    loadsOfLastTime(userId, added, lastTime);
-                }
+                // Come nell'editor (03/11, Luca: «myono deve creare delle vere e proprie schede con l'editor,
+                // eseguibili»): un esercizio già fatto porta i chili dell'ultima volta nelle serie senza carico,
+                // la regola di «+ Aggiungi esercizio» e di «Sostituisci» (loadsOfLastTime). I chili sono
+                // dell'atleta, non di Myono: il modello continua a non proporne.
+                loadsOfLastTime(userId, added, lastTime);
                 exerciseCount++;
             }
             created.add(plan);
@@ -1635,19 +1608,14 @@ public class TrainingPlanService {
     }
 
     /**
-     * One day in a generated draft; still inert until {@link #createCoachPlans} is called.
+     * One card in a generated draft; still inert until {@link #createBuilderPlans} is called.
      *
-     * @param summary «Perché questa scheda», kept only by {@link #createBuilderPlans}; null from the chat
+     * @param summary «Perché questa scheda», or null
      */
     public record CoachPlanDraft(String name, String summary, List<ScannedExercise> exercises) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public CoachPlanDraft {
             exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
-        }
-
-        /** The chat's draft: no summary. */
-        public CoachPlanDraft(String name, List<ScannedExercise> exercises) {
-            this(name, null, exercises);
         }
     }
 

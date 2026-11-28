@@ -1,0 +1,216 @@
+package app.myono.service;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Component;
+
+import app.myono.dto.CatalogExercise;
+import app.myono.dto.CatalogExercise.Dose;
+import app.myono.dto.CatalogExercise.Pattern;
+import app.myono.model.AthleteInjury;
+import app.myono.model.BodyArea;
+import app.myono.model.GymPlace;
+import app.myono.repository.PainReportRepository;
+
+/**
+ * Il catalogo degli esercizi come lo riceve il coach che progetta una scheda: tutto, meno quello che per questo atleta è
+ * impossibile.
+ *
+ * <p><b>Perché esiste.</b> Fino al 28/11 Java filtrava, ordinava e tagliava a quattro candidati per spazio
+ * ({@code GymCandidates}), e il modello sceglieva fra quelli: l'ordine premiava lo sport prima dei fondamentali, e a un
+ * intermedio toglieva lo squat con il bilanciere. Luca, 28/11: <i>«è il modello che deve progettare la scheda»</i>, con
+ * tutto il catalogo, e a Java solo un prefiltraggio «che ha senso». Qui c'è quello: <b>fatti, mai giudizi</b>.
+ *
+ * <ul>
+ *   <li><b>il luogo</b>: a casa con i manubri non si propone una macchina ({@link CatalogExercise#minPlace});</li>
+ *   <li><b>un dolore forte</b>, da 6 in su: via ogni esercizio che carica quella zona
+ *       ({@link PainAdaptation#loadedBy(CatalogExercise)}). Un dolore più lieve non toglie niente: arriva al coach come
+ *       un fatto, e alleggerisce i carichi durante la seduta come sempre ({@code GymPain});</li>
+ *   <li><b>la spalla</b>, con un dolore da 3 in su o un infortunio aperto: via le spinte e le tirate verticali e tutto
+ *       quello che porta il peso sopra la testa ({@link #OVERHEAD}), la regola di sempre.</li>
+ * </ul>
+ *
+ * <p>Un infortunio scritto a parole, senza una zona che Java sappia leggere, non toglie niente da qui: lo legge il coach
+ * nel ritratto dell'atleta. Il livello dell'atleta non filtra: è un'informazione per il coach, non un divieto.
+ *
+ * <p>L'ordine è sempre lo stesso, per schema e poi come nel file: due atleti nello stesso luogo e senza dolori ricevono lo stesso testo, byte per
+ * byte, e il fornitore lo tiene in cache.
+ */
+@Component
+public class GymCatalogue {
+
+    /** Da quale numero un dolore toglie gli esercizi della sua zona: la fascia forte di {@link PainAdaptation.Band}. */
+    static final int SEVERE_FROM = 6;
+
+    /** Da quale numero un dolore alla spalla toglie il lavoro sopra la testa. */
+    static final int SHOULDER_FROM = 3;
+
+    /**
+     * Gli esercizi che portano il peso sopra la testa senza essere una spinta o una tirata verticale: i sollevamenti
+     * olimpici, i thruster, i trasporti a braccia tese, le sospensioni. Con una spalla che fa male non si propongono.
+     */
+    static final Set<String> OVERHEAD = Set.of("Kettlebell_Thruster", "Clean_and_Press", "own_wall_ball",
+            "Kettlebell_Turkish_Get-Up_Squat_style", "Hanging_Leg_Raise", "own_dead_hang", "own_skierg",
+            "Push_Press", "Clean_and_Jerk", "Snatch", "Power_Snatch", "Hang_Snatch", "Overhead_Squat",
+            "Snatch_Balance", "own_thruster", "own_devil_press", "own_dumbbell_snatch",
+            "own_dumbbell_clean_to_overhead", "own_american_swing", "own_overhead_walking_lunge",
+            "own_toes_to_bar", "Cable_Rope_Overhead_Triceps_Extension", "Standing_Dumbbell_Triceps_Extension",
+            "One-Arm_Medicine_Ball_Slam", "double-kettlebell-clean-and-press", "double-kettlebell-swing-snatch",
+            "double-kettlebell-dead-split-snatch", "muscle-snatch", "kettlebell-overhead-carry",
+            "double-kettlebell-overhead-carry", "double-db-overhead-carry", "kettlebell-overhead-hold",
+            "kettlebell-lunge-press", "kettlebell-offset-reverse-lunge-and-press", "kettlebell-windmills",
+            "kettlebell-overhead-tricep-extension", "ring-dead-hang", "hanging-l-sit", "battle-rope-double-slam",
+            "kettlebell-halo");
+
+    /** Il luogo più povero prima: un esercizio si fa dove c'è il suo luogo o uno più ricco. */
+    static final List<GymPlace> PLACES = List.of(GymPlace.BODYWEIGHT, GymPlace.HOME_DUMBBELLS,
+            GymPlace.BASIC_GYM, GymPlace.FULL_GYM);
+
+    private final ExerciseCatalog catalog;
+    private final PainReportRepository pains;
+    private final HistoryAndRecordsService history;
+
+    public GymCatalogue(ExerciseCatalog catalog, PainReportRepository pains, HistoryAndRecordsService history) {
+        this.catalog = catalog;
+        this.pains = pains;
+        this.history = history;
+    }
+
+    /** Gli esercizi che questo atleta può fare in questo luogo, con i dolori e gli infortuni che ha adesso. */
+    public Allowed allowedFor(UUID userId, GymPlace place) {
+        Set<BodyArea> severe = EnumSet.noneOf(BodyArea.class);
+        boolean soreShoulder = false;
+        for (PainReportRepository.PainReport pain : pains.openFor(userId)) {
+            if (pain.intensity() >= SEVERE_FROM) {
+                severe.add(pain.area());
+            }
+            soreShoulder |= pain.area() == BodyArea.SHOULDER && pain.intensity() >= SHOULDER_FROM;
+        }
+        for (AthleteInjury injury : history.openInjuries(userId)) {
+            soreShoulder |= injury.zones().contains(BodyArea.SHOULDER);
+        }
+        return allowed(catalog.all(), place, severe, soreShoulder);
+    }
+
+    /** Lo stesso filtro, sui fatti già letti: per le prove, e per chi li ha in mano. */
+    static Allowed allowed(List<CatalogExercise> all, GymPlace place, Set<BodyArea> severe, boolean soreShoulder) {
+        List<CatalogExercise> kept = new ArrayList<>();
+        for (CatalogExercise exercise : all) {
+            if (exercise.retired() || !fitsThePlace(exercise, place)) {
+                continue;
+            }
+            if (soreShoulder && goesOverhead(exercise)) {
+                continue;
+            }
+            if (!severe.isEmpty() && loads(exercise, severe)) {
+                continue;
+            }
+            kept.add(exercise);
+        }
+        return new Allowed(kept);
+    }
+
+    private static boolean fitsThePlace(CatalogExercise exercise, GymPlace place) {
+        return PLACES.indexOf(exercise.minPlace()) <= PLACES.indexOf(place);
+    }
+
+    private static boolean goesOverhead(CatalogExercise exercise) {
+        return exercise.pattern() == Pattern.VERTICAL_PUSH || exercise.pattern() == Pattern.VERTICAL_PULL
+                || OVERHEAD.contains(exercise.id());
+    }
+
+    /** Se l'esercizio carica una delle zone; uno di cui non si sa cosa carica resta, e lo giudica il coach. */
+    private static boolean loads(CatalogExercise exercise, Set<BodyArea> zones) {
+        Optional<Set<BodyArea>> loaded = PainAdaptation.loadedBy(exercise);
+        return loaded.isPresent() && !Collections.disjoint(loaded.get(), zones);
+    }
+
+    /**
+     * Gli esercizi permessi a un atleta.
+     *
+     * @param exercises nell'ordine del catalogo
+     */
+    public record Allowed(List<CatalogExercise> exercises) {
+
+        /** Copiata, e con l'indice per id pronto: la proposta cerca ogni esercizio della risposta. */
+        public Allowed {
+            exercises = List.copyOf(exercises);
+        }
+
+        /** L'esercizio con questo id, se è fra i permessi. */
+        public Optional<CatalogExercise> find(String id) {
+            if (id == null) {
+                return Optional.empty();
+            }
+            return exercises.stream().filter(exercise -> exercise.id().equals(id)).findFirst();
+        }
+
+        /** Gli stessi, per id: chi ne cerca tanti lo chiede una volta. */
+        public Map<String, CatalogExercise> byId() {
+            Map<String, CatalogExercise> index = new HashMap<>();
+            exercises.forEach(exercise -> index.put(exercise.id(), exercise));
+            return index;
+        }
+
+        /**
+         * Il catalogo per il coach: una riga per esercizio sotto il titolo del suo schema di movimento. In inglese come
+         * il resto delle istruzioni, e senza i nomi nella lingua dell'atleta, così il testo è lo stesso per tutti.
+         */
+        public String promptBlock() {
+            StringBuilder text = new StringBuilder("""
+
+                    THE EXERCISE CATALOGUE. Every exercise you may use, grouped by movement pattern.
+                    One line each: id | name | equipment | role | technique 1-3 (3 = hardest to learn) | flags | \
+                    main muscles | helping muscles.
+                    Flags: "1side" = done one side at a time, "secs" = counted in seconds, "metres" = counted in metres.
+                    """);
+            // Per schema, e dentro allo schema nell'ordine del file: un ordinamento stabile, sempre lo stesso testo.
+            List<CatalogExercise> byPattern = exercises.stream()
+                    .sorted(java.util.Comparator.comparing(CatalogExercise::pattern)).toList();
+            Pattern current = null;
+            for (CatalogExercise exercise : byPattern) {
+                if (exercise.pattern() != current) {
+                    current = exercise.pattern();
+                    text.append('\n').append(current.name()).append(":\n");
+                }
+                text.append(line(exercise)).append('\n');
+            }
+            return text.toString();
+        }
+    }
+
+    /** Una riga del catalogo per il coach. */
+    static String line(CatalogExercise exercise) {
+        List<String> flags = new ArrayList<>();
+        if (exercise.unilateral()) {
+            flags.add("1side");
+        }
+        if (exercise.dose() == Dose.SECONDS) {
+            flags.add("secs");
+        }
+        if (exercise.dose() == Dose.METRES) {
+            flags.add("metres");
+        }
+        return String.join(" | ", exercise.id(), exercise.nameEn(), lower(exercise.equipment()), lower(exercise.role()),
+                "t" + exercise.technique(), flags.isEmpty() ? "-" : String.join(",", flags),
+                muscles(exercise.primaryMuscles()), muscles(exercise.secondaryMuscles()));
+    }
+
+    private static String muscles(List<CatalogExercise.Muscle> muscles) {
+        return muscles.isEmpty() ? "-" : muscles.stream().map(GymCatalogue::lower).collect(Collectors.joining(","));
+    }
+
+    private static String lower(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT);
+    }
+}

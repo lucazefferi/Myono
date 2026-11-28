@@ -39,7 +39,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "ExerciseReader.java", "classifica il carico di un esercizio, risponde in JSON",
             "GoalTextReader.java", "legge l'obiettivo scritto dall'atleta, risponde in JSON",
             "ScheduleVisionService.java", "trascrive una scheda fotografata, di palestra o a blocchi, in JSON",
-            "GymWordsReader.java", "traduce le parole dell'atleta in id del catalogo e una casella, in JSON",
             "WeekRequestReader.java", "traduce la richiesta per la settimana in date, un codice di seduta e minuti, in"
                     + " JSON",
             "PlanNoteReader.java", "traduce il riquadro di «Nuovo piano» in giorni della settimana e discipline del piano,"
@@ -128,8 +127,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "SelfReportNotes.java", "trascrive parole dell'atleta: «prendo l'Oki per il ginocchio»"
                     + " e' un fatto suo, e va ricordato",
             "GoalTextReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON",
-            "GymWordsReader.java", "risponde con nomi che diventano id del catalogo e schemi dell'enum, in"
-                    + " JSON: il resto si butta, e l'atleta non lo legge mai",
             "WeekRequestReader.java", "risponde con date della settimana, un codice fra quelli elencati e dei minuti,"
                     + " in JSON: il resto si butta, e l'atleta legge solo l'anteprima che ne fa Java",
             "PlanNoteReader.java", "risponde con giorni della settimana e discipline del piano, in JSON: il resto si"
@@ -154,7 +151,10 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " regole e il secondo controllo, mealWithinTheBoundary con la regola della descrizione del"
                     + " pasto, prima di restituirla (SafeRewriteTest, TheModelsFreeTextIsCheckedTest)",
             "NoteMerger.java", "asked fa la chiamata, una per l'unione e la divisione (09/11); merge e split"
-                    + " controllano ogni nota che ne esce con topicPolicy.passes prima di restituirla");
+                    + " controllano ogni nota che ne esce con topicPolicy.passes prima di restituirla",
+            "GymDesigner.java", "ask fa la chiamata, una per il progetto e le sostituzioni (28/11); design controlla"
+                    + " il nome, il perche' e le note di ogni scheda finita con topicPolicy.passes e il secondo"
+                    + " controllo, prima di restituirle");
 
     /**
      * Chiesto il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci deve

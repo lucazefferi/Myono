@@ -45,9 +45,10 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
      *     fotografata è quasi sempre null: sul foglio del suo istruttore non c'è scritto come si
      *     fa una panca. Su una scritta da Myono c'è, ed è metà del motivo per cui serve: una
      *     scheda per chi non ne ha mai avuta una è anche la prima volta che fa quei movimenti
-     * @param catalogId l'esercizio del catalogo che Java ha scelto ({@code GymPlanFromCatalog}, 05/10), o null:
-     *     una foto e il modello scrivono un nome, e il nome si collega da sé ({@code CatalogLink.byName}). Con
-     *     l'id la scheda nasce collegata per scelta, non per somiglianza
+     * @param catalogId l'esercizio del catalogo (05/10): dal 28/11 lo sceglie il coach che progetta la scheda, per
+     *     id, e il server tiene solo un id che il catalogo dell'atleta ha ({@code GymCardCheck}); o null: una foto
+     *     scrive un nome, e il nome si collega da sé ({@code CatalogLink.byName}). Con l'id la scheda nasce
+     *     collegata per scelta, non per somiglianza
      */
     public record ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId) implements java.io.Serializable {
 

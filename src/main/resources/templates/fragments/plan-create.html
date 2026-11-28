@@ -40,11 +40,6 @@
     <div class="alert alert-error" th:if="${draftError}" th:text="#{${draftError}}">
         Myono could not write it.
     </div>
-    <!--/* Le schede scritte dalle regole senza il modello (spento, interazioni finite, risposta illeggibile): gli
-         esercizi sono quelli giusti, il perché è quello fisso, e l'atleta lo sa (GymPlanFromCatalog, passo F). */-->
-    <p class="alert alert-notice" th:if="${draftNotice}" th:text="#{${draftNotice}}">
-        This time the why of each card is the standard one.
-    </p>
 
     <!--/*
       Perché questa scheda. Sta qui e non nella pagina perché è questo blocco a essere rimpiazzato:
@@ -157,8 +152,8 @@
                                             data-catalog-suggest=#{exercise.catalog.suggest}">
                             <!--/* L'id scelto dal menu a tendina (app.js, «Il menu a tendina degli esercizi»): vuoto finche'
                                  non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. In una
-                                 proposta di Myono arriva gia' scritto: l'esercizio l'ha scelto Java dal catalogo
-                                 (GymPlanFromCatalog), e cambiare il nome lo toglie come una scelta dal menu. */-->
+                                 proposta di Myono arriva gia' scritto: l'esercizio l'ha scelto il coach dal catalogo
+                                 (GymDesigner), e cambiare il nome lo toglie come una scelta dal menu. */-->
                             <input type="hidden" data-catalog-id
                                    th:name="'exercises[' + ${exRow.index} + '].catalogId'" th:value="${ex.catalogId()}">
                             <button class="orb-x catalog-browse" type="button" data-catalog-for=""

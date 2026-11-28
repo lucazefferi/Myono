@@ -62,7 +62,7 @@ import app.myono.repository.TrainingPlanExerciseRepository;
  * <ul>
  *   <li><b>Total body</b> quando gambe e busto hanno ciascuno almeno la frazione {@value #MINOR_SIDE_SHARE} delle serie
  *       che vanno all'uno o all'altro; sotto, il lato più piccolo è un complemento e decide l'altro. Le schede total body
- *       che scrive Myono ({@link GymSkeleton.Kind}) danno a ogni lato due o tre spazi su cinque, la scheda di gambe con un
+ *       che scrive Myono danno a ogni lato due o tre spazi su cinque, la scheda di gambe con un
  *       esercizio di braccia ne darebbe uno su sei.</li>
  *   <li><b>Spinta</b> o <b>trazione</b> quando una delle due ha almeno la frazione {@value #ONE_DIRECTION_SHARE} delle
  *       serie del busto, altrimenti <b>parte alta</b>: la trazione di Myono ne ha quattro su cinque, la parte alta tre su
@@ -125,7 +125,7 @@ public class SessionLoads {
             CatalogExercise.Pattern.HINGE, CatalogExercise.Pattern.SINGLE_LEG, CatalogExercise.Pattern.KNEE_ISOLATION,
             CatalogExercise.Pattern.CALVES);
 
-    /** Le spinte: petto, spalle e tricipiti, come la seduta {@code PUSH} di {@link GymSkeleton}. */
+    /** Le spinte: petto, spalle e tricipiti, come una seduta di spinta. */
     private static final Set<CatalogExercise.Pattern> PUSHES = EnumSet.of(CatalogExercise.Pattern.HORIZONTAL_PUSH,
             CatalogExercise.Pattern.VERTICAL_PUSH, CatalogExercise.Pattern.CHEST_ISOLATION,
             CatalogExercise.Pattern.SHOULDER_ISOLATION, CatalogExercise.Pattern.TRICEPS);
@@ -139,8 +139,9 @@ public class SessionLoads {
             Pattern.CASE_INSENSITIVE);
 
     /**
-     * La forma di una scheda. Il nome è quello delle schede che scrive Myono ({@code plan.fixed.name.*}): una scheda di
-     * gambe dell'atleta e una di Myono si chiamano allo stesso modo, e una chiave sola le dice tutte e due.
+     * La forma di una scheda, con il suo nome ({@code plan.fixed.name.*}). Le chiavi sono nate per i nomi fissi delle
+     * schede che Java scriveva senza il modello; dal 28/11 il nome di una scheda lo dà il coach, e qui restano le
+     * cinque che dicono che scheda è una dell'atleta.
      */
     public enum Shape {
         FULL, UPPER, LEGS, PUSH, PULL;

@@ -32,9 +32,7 @@ class LedgerRecordsSpendTest {
             "OneShotCoach",
             "MealEstimateService",
             "GoalTextReader",
-            "GymPlanWriter",
-            "GymPlanFromCatalog",
-            "GymWordsReader",
+            "GymDesigner",
             // Mancava, e paga anche lui (corsia di servizio): trovato dall'architetto del lotto 5 del catalogo, 05/10.
             "ExerciseReader",
             "DietVisionService",

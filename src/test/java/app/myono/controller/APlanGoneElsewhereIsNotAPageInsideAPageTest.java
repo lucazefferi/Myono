@@ -18,7 +18,6 @@ import app.myono.model.Role;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.GymBuilder;
-import app.myono.service.GymPlanWriter;
 import app.myono.service.ScheduleVisionService;
 import app.myono.service.TrainingPlanService;
 import app.myono.service.UserService;
@@ -51,7 +50,6 @@ class APlanGoneElsewhereIsNotAPageInsideAPageTest {
         TrainingPlanController controller = new TrainingPlanController(plans,
                 mock(WorkoutSessionService.class, RETURNS_DEEP_STUBS),
                 mock(ScheduleVisionService.class, RETURNS_DEEP_STUBS),
-                mock(GymPlanWriter.class, RETURNS_DEEP_STUBS),
                 mock(UserService.class, RETURNS_DEEP_STUBS),
                 currentUser,
                 mock(PhotoUploadLimit.class),
