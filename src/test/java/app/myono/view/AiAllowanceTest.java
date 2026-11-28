@@ -36,6 +36,9 @@ class AiAllowanceTest {
         int primaVoce = layout.indexOf("th:href=\"@{/dashboard}\"", testataDelMenu);
         assertThat(barra).as("the drawer draws it").isGreaterThan(0);
         assertThat(barra).isGreaterThan(testataDelMenu).isLessThan(primaVoce);
+        // E lo script la fa rileggere quando il menu si apre: il menu non si ridisegna fra Home, Calendario e Chat.
+        assertThat(read(Path.of("src/main/resources/static/js/app.js")))
+                .contains("window.htmx.trigger(usage, 'drawer-opened')");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package app.myono.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -13,13 +14,16 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import app.myono.dto.AdminFigures;
 import app.myono.dto.AdminUsersPage;
 import app.myono.dto.AiSpend;
+import app.myono.dto.LimitsSummary;
 import app.myono.exception.NotFoundException;
 import app.myono.model.AccountStatus;
 import app.myono.model.AthletePlan;
@@ -118,19 +122,19 @@ public class AdminUsers {
     /** Le foto caricate all'ora di un atleta, per il riquadro dei limiti. */
     private long photosPerHour = 20;
 
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     void setPhotosPerHour(
-            @org.springframework.beans.factory.annotation.Value("${app.ratelimit.photos-per-hour:20}") long photosPerHour) {
+            @Value("${app.ratelimit.photos-per-hour:20}") long photosPerHour) {
         this.photosPerHour = photosPerHour;
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
-    void setPerMinute(@org.springframework.beans.factory.annotation.Value("${app.ratelimit.ai-per-minute:10}") long perMinute) {
+    @Autowired
+    void setPerMinute(@Value("${app.ratelimit.ai-per-minute:10}") long perMinute) {
         this.perMinute = perMinute;
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
-    void setTrialDays(@org.springframework.beans.factory.annotation.Value("${app.plan.trial-days:14}") int trialDays) {
+    @Autowired
+    void setTrialDays(@Value("${app.plan.trial-days:14}") int trialDays) {
         this.trialDays = trialDays;
     }
 
@@ -138,8 +142,8 @@ public class AdminUsers {
      * Le regole dei limiti con i numeri di adesso, per il riquadro in cima alla pagina (28/11): dai tetti dei piani, mai
      * scritti nel template.
      */
-    public app.myono.dto.LimitsSummary limits() {
-        return new app.myono.dto.LimitsSummary(caps.of(PlanInForce.PRO).monthDollars(),
+    public LimitsSummary limits() {
+        return new LimitsSummary(caps.of(PlanInForce.PRO).monthDollars(),
                 caps.of(PlanInForce.FREE).monthDollars(), caps.of(PlanInForce.TRIAL).monthDollars(), trialDays,
                 AiBudgetGuard.UNPROMPTED_SHARE_PERCENT, perMinute, photosPerHour,
                 caps.of(PlanInForce.UNLIMITED).tokensPerDay(), AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION);
@@ -168,8 +172,8 @@ public class AdminUsers {
     }
 
     /**
-     * Una pagina dell'elenco per l'admin che guarda: tre query, l'elenco, le aperture e la spesa del mese delle sue righe,
-     * ognuna dal mese del piano di quell'atleta.
+     * Una pagina dell'elenco per l'admin che guarda: quattro query, l'elenco, la spesa di oggi, della settimana e del mese
+     * delle sue righe, e le aperture del mese e (dal 28/11) della settimana, ognuna dal piano di quell'atleta.
      *
      * @param query la ricerca scritta nel campo in cima (Luca, 22/11), o null: ogni parola nel nome o nell'email
      *              ({@link AdminUsersRepository#page}); si legge con {@link #searched}
@@ -196,7 +200,7 @@ public class AdminUsers {
         List<UUID> ids = new ArrayList<>(shown.size());
         List<Instant> monthFroms = new ArrayList<>(shown.size());
         List<Instant> weekFroms = new ArrayList<>(shown.size());
-        List<java.math.BigDecimal> weekShares = new ArrayList<>(shown.size());
+        List<BigDecimal> weekShares = new ArrayList<>(shown.size());
         List<LocalDate> monthDays = new ArrayList<>(shown.size());
         List<LocalDate> weekDays = new ArrayList<>(shown.size());
         List<AthletePlans.InForce> inForce = new ArrayList<>(shown.size());
@@ -216,7 +220,7 @@ public class AdminUsers {
         }
         List<AdminUsersRepository.Spend> spendRows = rows.spendFrom(ids, monthFroms, weekFroms, RenewalMonth.startOf(today));
         Map<UUID, AiSpend.Spent> spent = spend.forAthletes(spendRows);
-        Map<UUID, java.math.BigDecimal> weekSpent = spend.weekForAthletes(spendRows);
+        Map<UUID, BigDecimal> weekSpent = spend.weekForAthletes(spendRows);
         Map<UUID, Long> monthOpens = rows.monthOpens(ids, monthDays);
         // Le aperture della settimana di ognuno (28/11, «Anche settimana»): la stessa query, dal primo giorno della sua settimana.
         Map<UUID, Long> weekOpens = rows.monthOpens(ids, weekDays);
@@ -241,37 +245,39 @@ public class AdminUsers {
             AdminUsersPage.Who who = row.id().equals(viewer) ? AdminUsersPage.Who.ME
                     : admin ? AdminUsersPage.Who.OTHER_ADMIN : AdminUsersPage.Who.ATHLETE;
             AiSpend.Spent mine = spent.get(row.id());
-            java.math.BigDecimal share = weekShares.get(i);
+            BigDecimal share = weekShares.get(i);
             long tokenCap = caps.of(plan).tokensPerDay();
-            java.math.BigDecimal monthCap = share == null ? null : caps.of(plan).monthDollars();
-            java.math.BigDecimal todaySpent = mine == null ? java.math.BigDecimal.ZERO : mine.today().dollars();
-            java.math.BigDecimal monthSpent = mine == null ? java.math.BigDecimal.ZERO : mine.month().dollars();
-            java.math.BigDecimal weekDollars = weekSpent.getOrDefault(row.id(), java.math.BigDecimal.ZERO);
-            java.math.BigDecimal dayMax = share == null ? null : dayMax(inForce.get(i), today, share, monthCap,
-                    weekDollars.subtract(todaySpent), monthSpent.subtract(todaySpent));
+            BigDecimal monthCap = share == null ? null : caps.of(plan).monthDollars();
+            BigDecimal todaySpent = mine == null ? BigDecimal.ZERO : mine.today().dollars();
+            BigDecimal monthSpent = mine == null ? BigDecimal.ZERO : mine.month().dollars();
+            BigDecimal weekDollars = weekSpent.getOrDefault(row.id(), BigDecimal.ZERO);
+            // Mai sotto zero: «oggi» è il giorno di Roma intero, e nel giorno in cui il piano cambia può avere più spesa
+            // della settimana e del mese del piano nuovo, che partono da quell'ora.
+            BigDecimal dayMax = share == null ? null : dayMax(inForce.get(i), today, share, monthCap,
+                    weekDollars.subtract(todaySpent).max(BigDecimal.ZERO),
+                    monthSpent.subtract(todaySpent).max(BigDecimal.ZERO));
             RenewalMonth renewal = plan == PlanInForce.UNLIMITED ? null : RenewalMonth.of(inForce.get(i), today);
             RenewalMonth.Week week = renewal == null ? null : renewal.weekOf(today);
             LocalDate monthStart = RenewalMonth.dayOf(monthFroms.get(i));
             LocalDate monthEnd = renewal == null ? today.withDayOfMonth(today.lengthOfMonth())
                     : renewal.renewal().minusDays(1);
-            app.myono.dto.AdminFigures figures = new app.myono.dto.AdminFigures(
-                    new app.myono.dto.AdminFigures.Period(todaySpent, dayMax, mine == null ? 0L : mine.today().tokens(),
-                            // Il tetto in token del giorno c'è solo per l'admin dal 28/11; per i piani il massimo di oggi è
-                            // quello in dollari, tradotto al prezzo medio.
-                            tokenCap > 0 ? tokenCap : AiSpendMeter.tokensWorth(dayMax), tokenCap <= 0, row.todayOpens(),
-                            today, today),
+            // Su quanti token: il tetto vero solo per l'admin «Senza limiti» (il suo giorno); per i piani i dollari tradotti al
+            // prezzo medio, una stima.
+            AdminFigures figures = new AdminFigures(
+                    new AdminFigures.Period(todaySpent, dayMax, mine == null ? 0L : mine.today().tokens(),
+                            share == null ? Math.max(0, tokenCap) : AiSpendMeter.tokensWorth(dayMax), share != null,
+                            row.todayOpens(), today, today),
                     // «Senza limiti» non ha una settimana del piano: niente riga.
-                    week == null ? null : new app.myono.dto.AdminFigures.Period(weekDollars, share,
+                    week == null ? null : new AdminFigures.Period(weekDollars, share,
                             weekTokens.getOrDefault(row.id(), 0L), AiSpendMeter.tokensWorth(share), true,
                             weekOpens.getOrDefault(row.id(), 0L), RenewalMonth.dayOf(weekFroms.get(i)),
                             week.end().minusDays(1)),
-                    new app.myono.dto.AdminFigures.Period(monthSpent, monthCap, mine == null ? 0L : mine.month().tokens(),
-                            AiSpendMeter.tokensWorth(monthCap), true, monthOpens.getOrDefault(row.id(), 0L),
-                            monthStart, monthEnd));
+                    new AdminFigures.Period(monthSpent, monthCap, mine == null ? 0L : mine.month().tokens(),
+                            AiSpendMeter.tokensWorth(monthCap), true, monthOpens.getOrDefault(row.id(), 0L), monthStart,
+                            monthEnd));
             java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().dollars(),
-                    mine == null ? 0L : mine.today().tokens(),
                     mine == null ? BigDecimal.ZERO : mine.month().dollars(),
                     caps.of(plan).monthDollars(), figures,
                     row.todayOpens(),
@@ -325,24 +331,24 @@ public class AdminUsers {
      * @param weekBefore  la spesa della settimana prima di oggi
      * @param monthBefore la spesa del mese prima di oggi
      */
-    static java.math.BigDecimal dayMax(AthletePlans.InForce plan, LocalDate today, java.math.BigDecimal weekShare,
-            java.math.BigDecimal monthCap, java.math.BigDecimal weekBefore, java.math.BigDecimal monthBefore) {
+    static BigDecimal dayMax(AthletePlans.InForce plan, LocalDate today, BigDecimal weekShare,
+            BigDecimal monthCap, BigDecimal weekBefore, BigDecimal monthBefore) {
         RenewalMonth.Week week = RenewalMonth.of(plan, today).weekOf(today);
-        java.math.BigDecimal todayShare = weekShare.multiply(java.math.BigDecimal.valueOf(week.dayNumber(today)))
-                .divide(java.math.BigDecimal.valueOf(week.days()), 10, java.math.RoundingMode.HALF_UP);
-        java.math.BigDecimal byTheWeek = todayShare.subtract(weekBefore);
-        java.math.BigDecimal byTheMonth = monthCap == null ? byTheWeek : monthCap.subtract(monthBefore);
-        return byTheWeek.min(byTheMonth).max(java.math.BigDecimal.ZERO);
+        BigDecimal todayShare = weekShare.multiply(BigDecimal.valueOf(week.dayNumber(today)))
+                .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
+        BigDecimal byTheWeek = todayShare.subtract(weekBefore);
+        BigDecimal byTheMonth = monthCap == null ? byTheWeek : monthCap.subtract(monthBefore);
+        return byTheWeek.min(byTheMonth).max(BigDecimal.ZERO);
     }
 
     /** La parte della settimana del tetto al mese, come la conta {@link MonthlySpend}; null senza un tetto in dollari. */
-    java.math.BigDecimal weekShare(AthletePlans.InForce plan, LocalDate today) {
-        java.math.BigDecimal cap = caps.of(plan.plan()).monthDollars();
+    BigDecimal weekShare(AthletePlans.InForce plan, LocalDate today) {
+        BigDecimal cap = caps.of(plan.plan()).monthDollars();
         if (plan.plan() == PlanInForce.UNLIMITED || cap == null || cap.signum() <= 0) {
             return null;
         }
-        return cap.divide(java.math.BigDecimal.valueOf(RenewalMonth.of(plan, today).weeks().size()), 10,
-                java.math.RoundingMode.HALF_UP);
+        return cap.divide(BigDecimal.valueOf(RenewalMonth.of(plan, today).weeks().size()), 10,
+                RoundingMode.HALF_UP);
     }
 
     /**

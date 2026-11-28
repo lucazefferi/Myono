@@ -274,6 +274,15 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.632] (2026-11-28)** **Il limite dell'AI è solo la spesa in dollari, e una barra la mostra a tutti**: sostituisce i
+> numeri per azione della nota qui sotto (25 domande e 15 foto al giorno del Pro, 5 domande e 3 foto a settimana del Gratuito, i
+> 16 commenti della Home) e il tetto in token del giorno, che sono spenti; restano il tetto al mese del piano (Pro 2,81 $,
+> Gratuito 0,34 $), diviso in settimane e giorni con il riporto dentro la settimana, e i freni contro i picchi. Nel menu di ogni
+> atleta una barra dice quanto della settimana è usato e quando si ripristina (prende il posto di «Uso adesso» degli admin, e
+> della regola «mai una barra né una percentuale»); la pagina «Utenti» degli admin ha in cima «Come funzionano i limiti» e sotto
+> ogni atleta una barra per oggi, la settimana e il mese. I commenti della Home si riscrivono al giorno nuovo e quando cambia un
+> fatto, non più a ogni fascia del giorno, e quello che l'app fa da sola usa al più il 25% della settimana
+> (`docs/DECISIONI.md`, 2026-11-27 (9) e 2026-11-28).
 > **[v4.611] (2026-11-24)** **Due piani, e le foto contate al giorno o alla settimana** (V250, DECISIONI 2026-11-24 (6), DA-FARE
 > §107; Luca, 23/11: «Premium va via»). Restano il Gratuito e il Pro: V250 porta sul Pro chi aveva il Premium, e il `CHECK` di
 > `users.plan` non ammette più `PREMIUM`. Il Pro ha tutto quello che era del Premium, i piani gara compresi; la prova di 14

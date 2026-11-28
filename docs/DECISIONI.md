@@ -1143,7 +1143,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi, e il freno giornaliero conta il consumo vero: la cache a un decimo
 - 2026-11-27 (5) — Le cifre di costo dell'AI in dollari, come la fattura, e il tetto al mese tarato in dollari
 - 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
-- 2026-11-28 — Una barra di consumo per tutti, la settimana in dollari, e sotto quando si ripristina; e la stessa barra sotto ogni atleta nella pagina «Utenti»
+- 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54602,68 +54602,80 @@ stesse query una settimana dopo il rilascio.
 `AthleteMomentTest.theAdviceHoldsForTheRestOfTheDay`, `MonthlySpendTest.theUnpromptedWorkStopsAtItsShare`,
 `TheUnpromptedShareIsOneRuleTest`, `TheMonthOfAPlanIsSummedIT.theUnpromptedPartOfTheWeekIsSummed`.
 
-## 2026-11-28 — Una barra di consumo per tutti, la settimana in dollari, e sotto quando si ripristina; e la stessa barra sotto ogni atleta nella pagina «Utenti»
+## 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
 
-**Chiesto il 28/11**: *«A questo punto metterei un unica barra di consumo per tutti gli utenti, stile Claude, che ti dice anche
-tra quante ore ripristina l'uso del coach»*; poi *«Barra che deve essere visibile anche nel pannello admin in piccolo sotto ogni
-utente, oltre al numero di dollari spesi / massimi e token spesi / massimi»*, e *«Barra falla ora»*. Scelto con le domande: la
-barra misura la settimana, sta nel menu.
+**Chiesto fra il 27 e il 28/11**: *«il focus deve essere sui token, 25 domande corte possono consumare molto di meno di 10
+domande lunghissime»*; *«A questo punto metterei un unica barra di consumo per tutti gli utenti, stile Claude, che ti dice anche
+tra quante ore ripristina l'uso del coach»*; *«Barra che deve essere visibile anche nel pannello admin in piccolo sotto ogni
+utente, oltre al numero di dollari spesi / massimi e token spesi / massimi»*; e per la pagina degli admin *«mi serve che in alto
+spiega come funzionano i limiti così l'admin sa bene»*. Chiude DA-FARE §109.
 
 **Cosa ribalta.** La regola 5 della 2026-11-21 (8), *«mai una barra né una percentuale»* (chi vede quanto gli resta è spinto
 a consumare), e il punto 6 della 2026-11-22 (10): il contatore «Uso adesso» era solo degli admin, con due barre, le domande e i
-commenti contati a numero di azioni. Ora la barra è una, per tutti tranne «Senza limiti», ed è la spesa.
+commenti contati a numero di azioni. E i contatori per azione della 2026-11-21 (8) e del 24/11 (25 domande, 15 foto…).
 
-**Cosa fa.**
+**1. Il limite è uno, la spesa in dollari.** Il mese del piano, la settimana (un quarto), il giorno (un settimo della
+settimana, con quello che i giorni prima non hanno usato; a fine settimana il riporto si perde): la regola di `MonthlySpend`,
+che c'era già, resta da sola.
 
-- **Nel menu** (`fragments/ai-allowance :: counters`, `AiBudgetGuard.Allowance#usage`, `dto/UsageBar`): «Il coach», «Questa
-  settimana» e «N% usato», la barra, e sotto: «Si rinnova martedì 1» quando niente è fermo; «Per oggi hai finito: si
-  ripristina tra 3 h 20 min» quando è finita la parte di oggi (alla mezzanotte di Roma); «Settimana finita: si ripristina
-  martedì 1», «Mese finito: si ripristina il 10 dicembre»; «Per ora hai finito: si ripristina fra qualche ora» al tetto in
-  token del giorno. La percentuale è la spesa della settimana sulla sua parte del tetto al mese (`MonthlySpend.Standing`
-  porta adesso `weekSpent` e `weekShare`), a passi di cinque; gialla dal 70%, rossa dal 90% e quando qualcosa è fermo. Il
-  «?» dice a cosa serve, non il tetto. Una lettura per pagina, la stessa delle foto e dell'avviso (`AiLimits.usage`).
-- **Nella pagina «Utenti»**, sotto il nome e il piano di ogni atleta, a tutta larghezza (`fragments/admin-figures`): una
-  tabellina con OGGI e MESE per la spesa in dollari («0,03 $», «0,52 / 2,81 $»), i token («412k / 2,5M», il tetto del giorno;
-  il mese non ha un tetto in token) e le aperture dell'app; sotto la barra della settimana con la percentuale, e «Ultimo
-  accesso oggi alle 18:42». Chiesto anche *«Pk non metti anche token mese? E euro giorno?»* e *«Non si capisce più che
-  significa 31 mese»*, *«E oggi 18:42 che significa»*: fino ad allora erano righe in fila senza etichetta, e a 360 punti si
-  tagliavano. Le cifre restano in dollari, come la fattura (27/11). La settimana di ognuno entra nella query che legge già
-  oggi e il mese (`AdminUsersRepository.spendFrom`, un terzo array): sempre una query per pagina.
-- **«Senza limiti» non ha la barra**: non ha un tetto in dollari, solo i 2.000.000 di token al giorno; nel menu resta il
-  riquadro admin dei token e dei dollari.
+- **I contatori per azione sono spenti** (alla domanda «Dobbiamo togliere i limiti 25 ecc?», *«Sì, su questo ramo»*): le 25
+  domande e le 15 foto al giorno del Pro, le 5 domande e le 3 foto a settimana del Gratuito, i 16 commenti della Home al giorno
+  sono a zero nella configurazione, che in `PlanCaps` vuol dire «questo periodo non conta». Un atleta si fermava alla 25ª
+  domanda, circa 5 centesimi, con la barra quasi vuota. Il codice dei contatori resta: un numero rimesso li riaccende.
+- **Il tetto in token del giorno è spento per i piani** (alla domanda «perché dovrebbe perderli?», *«Sì, toglilo»*): un Pro
+  aveva 2.500.000 token al giorno, circa 0,30 $; chi metteva da parte la settimana e la usava tutta domenica si fermava lì, e
+  gli altri 0,40 $ si perdevano senza proteggere niente, perché la settimana in dollari tiene comunque. Resta per l'admin
+  «Senza limiti», per il quale è l'unico limite (2.000.000 al giorno: senza, un admin poteva spendere da solo il fusibile di
+  tutti).
+- **Restano i freni contro i picchi**, che non sono soldi: le chiamate al minuto, le foto all'ora, le chiamate contemporanee,
+  il fusibile dell'applicazione, il 25% della parte automatica (2026-11-27 (9)), e i freni del lavoro in sottofondo (le 12
+  chiamate di servizio e le 30 riletture delle note al giorno, che fermano un giro che si ripete per errore).
+- **Il Gratuito diventa più generoso**: 0,085 $ a settimana sono circa 40 domande corte invece di 5. Se va tenuto più stretto
+  si abbassa il suo tetto in dollari, non si rimette un numero di domande.
 
-**E il tetto in token del giorno è spento per i piani** (28/11, alla domanda «perché dovrebbe perderli?»: *«Sì, toglilo»*).
-Un Pro aveva 2.500.000 token al giorno, circa 0,30 $, tre settimi della settimana: un Pro che metteva da parte la settimana e la
-usava tutta domenica si fermava a 0,30 $, e gli altri 0,40 $ si perdevano senza proteggere niente, perché la settimana in
-dollari tiene comunque. `app.ai.free.daily-athlete-token-cap` e `app.ai.pro.daily-athlete-token-cap` a zero (zero lo spegne:
-`AiBudgetGuard.tokensLeftIn`); il codice resta, perché lo usa l'admin «Senza limiti», per il quale è l'unico limite (2.000.000
-al giorno, dal 14/11: senza, un admin poteva spendere da solo il fusibile di tutti). Il fusibile dell'applicazione resta. Nella
-pagina «Utenti» il massimo dei token di oggi diventa il massimo in dollari di oggi tradotto al prezzo medio, con «≈».
+**2. La barra di consumo, nel menu di tutti** (`fragments/ai-allowance :: counters`, `AiBudgetGuard.Allowance#usage`,
+`dto/UsageBar`): «Il coach», «Questa settimana» e «N% usato», la barra, e sotto: «Si rinnova martedì 1» quando niente è fermo;
+«Per oggi hai finito: si ripristina tra 3 h 20 min» quando è finita la parte di oggi (alla mezzanotte di Roma); «Settimana
+finita: si ripristina martedì 1»; «Mese finito: si ripristina il 10 dicembre». La percentuale è la spesa della settimana sulla
+sua parte del tetto al mese (`MonthlySpend.Standing` porta `weekSpent` e `weekShare`), a passi di cinque; gialla dal 70%, rossa
+dal 90% e quando qualcosa è fermo. Il «?» dice a cosa serve, non il tetto. Una lettura per pagina, la stessa delle foto e
+dell'avviso (`AiLimits.usage`), e **si rilegge quando il menu si apre** (`GET /ai/usage`, come il riquadro dei costi degli
+admin): Home, Calendario e Chat cambiano senza ridisegnare il menu, e la barra sarebbe rimasta alla cifra del primo
+caricamento. «Senza limiti» non ha la barra: non ha un tetto in dollari.
 
-**E la pagina «Utenti» ha una barra per periodo, e in cima «Come funzionano i limiti»** (il mock approvato, «Fallo così»;
-chiesto: *«C'è un modo migliore di rappresentare la tabella? Poi mi serve che in alto spiega come funzionano i limiti così
-l'admin sa bene»*). Sotto ogni atleta oggi, la settimana e il mese, ognuno con il nome, le date, una barra con i dollari sul
-massimo accanto (gialla dal 70%, rossa dal 90%, come il menu) e sotto in piccolo i token e le aperture; «Senza limiti» ha la
-barra sui token di oggi. La tabellina di cifre di prima ripeteva nei massimi dei token i dollari tradotti, e a 360 punti si
-tagliava. In cima una piega, chiusa all'inizio, con le regole e i numeri presi dalla configurazione (`AdminUsers.limits`,
-`dto/LimitsSummary`): il dollaro come limite vero, il mese, la settimana, il giorno con il riporto, il riporto che si perde a
-fine settimana, il 25% dell'app, i contatori ancora attivi, gli admin, il prezzo medio dei token.
+**3. La pagina «Utenti»** (il mock approvato, «Fallo così»).
 
-**E nella pagina «Utenti» oggi, la settimana e il mese**, ognuno con le sue date (chiesto: *«Anche settimana»*, e *«la riga
-settimana e mese come la leggo? Negli ultimi 7 giorni?»* - no: la settimana e il mese del piano dell'atleta): per ognuno la
-spesa sul massimo (oggi quello che può ancora spendere in tutto, con il riporto della settimana; la settimana la sua parte; il
-mese il tetto), i token sul massimo (i dollari tradotti al prezzo medio, `AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION`, una stima)
-e le aperture dell'app.
+- **In cima «Come funzionano i limiti»**, una piega chiusa all'inizio, con le regole e i numeri presi dalla configurazione
+  (`AdminUsers.limits`, `dto/LimitsSummary`): il dollaro come limite vero, il mese, la settimana, il giorno con il riporto, il
+  riporto che si perde a fine settimana, il 25% dell'app, i due freni contro i picchi, gli admin, il prezzo medio dei token.
+- **Sotto ogni atleta oggi, la settimana e il mese del suo piano**, con le date (*«la riga settimana e mese come la leggo?
+  Negli ultimi 7 giorni?»* - no: sono quelli del piano, dal giorno in cui è partito), `fragments/admin-figures`,
+  `dto/AdminFigures`. Per ognuno una barra con i dollari spesi sul massimo, e sotto i token spesi su quanti e le aperture
+  dell'app; poi «Ultimo accesso oggi alle 18:42». **Il massimo di oggi tiene conto del riporto** (`AdminUsers.dayMax`): la
+  parte della settimana sbloccata fino a oggi meno quello speso prima di oggi, mai oltre quello che resta del mese; a zero la
+  barra è piena. **Su quanti token** (*«dicono solo token consumati ma non su quanti»*): un tetto in token i piani non l'hanno,
+  quindi è il massimo in dollari tradotto al prezzo medio misurato (`AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION`, 0,119 $ al
+  milione), scritto con «≈». L'admin «Senza limiti» ha la barra sui token di oggi, sul suo tetto vero, e non ha la riga della
+  settimana.
+- Fino ad allora le cifre erano righe in fila senza etichetta («0,03 $ oggi · 0,31 su 2,81 $», «Oggi 18:42 · 35 nel mese»),
+  che a 360 punti si tagliavano: *«Non si capisce più che significa 31 mese»*, *«E oggi 18:42 che significa»*. Le cifre restano
+  in dollari, come la fattura (27/11). La settimana di ognuno entra nella query della spesa (`AdminUsersRepository.spendFrom`,
+  un terzo array), e le aperture della settimana sono una query in più: quattro per pagina.
 
-**E i contatori per azione sono spenti** (alla domanda «Dobbiamo togliere i limiti 25 ecc?», *«Sì, su questo ramo»*): le 25
-domande e le 15 foto al giorno del Pro, le 5 domande e le 3 foto a settimana del Gratuito, i 16 commenti della Home al giorno
-sono a zero nella configurazione, che in `PlanCaps` vuol dire «questo periodo non conta». Un atleta si fermava alla 25ª domanda,
-circa 5 centesimi, con la barra quasi vuota; ora il limite è la barra. Restano i freni contro i picchi, che non sono soldi: le
-chiamate al minuto, le foto all'ora, le chiamate contemporanee, il fusibile, il 25% della parte automatica, e i freni del lavoro
-in sottofondo (le 12 chiamate di servizio e le 30 riletture delle note al giorno, che fermano un giro che si ripete per errore).
-Il Gratuito diventa più generoso: 0,085 $ a settimana sono circa 40 domande corte invece di 5; se va tenuto più stretto si
-abbassa il suo tetto in dollari. Il codice dei contatori resta: un numero rimesso nella configurazione li riaccende.
+**Dalla revisione prima dell'unione** (28/11): la barra di un periodo spariva proprio con il massimo a zero, e ora è piena; il
+contesto di un commento si prepara dopo i tetti ma prima del posto e della prenotazione (`OneShotCoach`), o un errore nel
+costruirlo lasciava una riga prenotata che pesava la sua stima per un quarto d'ora; la barra del menu si rilegge all'apertura.
 
-**Prove**: `UsageBarTest` (la percentuale, i colori, le cinque righe sotto, «Senza limiti»), `TheLimitIsSeenTest` (il menu
-reso, per un atleta, dalla lettura sola di `aiLimits`), `AiAllowanceTest` (dove sta, le frasi nelle due lingue),
-`TheAdminPagesQueriesIT` (la settimana nella query). Catture a 360 e 402, Bento e Galassia, mostrate prima del push.
+**Cosa non si fa, di proposito.**
+
+- **Una chiamata in volo pesa ancora la sua stima** al prezzo dell'uscita (un turno della chat 8,75 centesimi): finché la
+  risposta non arriva la barra può segnare più del vero, e per un Gratuito, che ha 8,5 centesimi a settimana, piena. Torna
+  giusta alla risposta; una chiamata fallita la tiene un quarto d'ora. È la prenotazione del 14/11, ed è prudente apposta.
+- **I campi «rimasti» dei due secchi** (`Allowance.left`, `adviceLeft`) si calcolano ancora e nessuna pagina li mostra: li
+  leggono le prove dei secchi, che restano riaccendibili.
+
+**Prove**: `UsageBarTest` (la percentuale, i colori, le righe sotto, «Senza limiti»), `TheLimitIsSeenTest` (il menu reso, per
+un atleta, dalla lettura sola di `aiLimits`, e che si rilegge), `AiAllowanceTest` (dove sta, le frasi nelle due lingue),
+`AdminUsersTest` (il massimo di oggi, la barra di un periodo), `TheAdminPagesQueriesIT` (la settimana nella query),
+`TheAdminPagesIT` (la pagina resa), `AthletePlanCapsTest` e `TheLimitsPageIsCurrentTest` (i contatori a zero). Catture a 360 e
+402, Bento e Galassia.

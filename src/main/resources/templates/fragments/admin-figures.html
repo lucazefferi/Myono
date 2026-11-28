@@ -38,8 +38,13 @@
                 <span class="admin-period-value" th:text="${period.barOnDollars()} ? #{admin.users.dollarsOf(${spent}, ${most})}
                           : #{admin.users.tokensOf(${tokens}, ${tokensMost})}">0,03 / 0,29 $</span>
             </span>
-            <span class="admin-period-sub" th:text="${period.barOnDollars()} ? #{admin.users.periodSub(${tokens}, ${period.opens()})}
-                      : #{admin.users.periodSubDollars(${spent}, ${period.opens()})}">412k token · 2 aperture</span>
+            <!--/* Sotto: i token su quanti (28/11: «dicono solo token consumati ma non su quanti»), con «≈» quando il massimo e'
+                 la traduzione dei dollari, e le aperture. «Senza limiti»: i dollari, e i token dove la barra non li dice. */-->
+            <span class="admin-period-sub" th:text="${period.barOnDollars()}
+                      ? (${period.tokensMax() > 0} ? #{admin.users.periodSubOf(${tokens}, ${tokensMost}, ${period.opens()})}
+                          : #{admin.users.periodSub(${tokens}, ${period.opens()})})
+                      : (${period.percent() != null} ? #{admin.users.periodSubDollars(${spent}, ${period.opens()})}
+                          : #{admin.users.periodSubAll(${tokens}, ${spent}, ${period.opens()})})">412k / ≈2,4M token · 2 aperture</span>
         </span>
     </th:block>
     <span class="record-sub admin-seen" th:text="${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}

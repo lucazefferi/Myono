@@ -27,4 +27,14 @@ public class AiSpendController {
         }
         return "fragments/ai-spend :: meter";
     }
+
+    /**
+     * La barra di consumo del menu, ridisegnata quando il menu si apre (28/11): la stessa ragione del contatore qui sopra,
+     * per tutti. La barra la mette sul modello {@link AiAllowanceAdvice#limits}, dell'atleta della sessione e di nessun
+     * altro; per chi non ha una barra («Senza limiti») il frammento è vuoto.
+     */
+    @GetMapping("/ai/usage")
+    public String usage() {
+        return "fragments/ai-allowance :: counters";
+    }
 }

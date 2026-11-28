@@ -51,12 +51,15 @@ public class AiSpendMeter {
     /**
      * Il prezzo medio misurato di un milione di token, cache e uscita comprese: 0,119 $ (22/11). È quello da cui sono
      * tarati i tetti in token del giorno ({@code app.ai.<piano>.daily-athlete-token-cap}, il commento in
-     * {@code application.properties}), e dal 28/11 quello che dice nella pagina «Utenti» quanti token vale il tetto in dollari
-     * del mese: un tetto in token al mese non c'è, e quel numero è una stima, scritta con «≈».
+     * {@code application.properties}), e dal 28/11 quello che il riquadro «Come funzionano i limiti» della pagina «Utenti»
+     * dice all'admin, e con cui la pagina traduce in token i massimi in dollari ({@link #tokensWorth}).
      */
     public static final BigDecimal AVERAGE_DOLLARS_PER_MILLION = new BigDecimal("0.119");
 
-    /** Quanti token valgono dei dollari al prezzo medio ({@link #AVERAGE_DOLLARS_PER_MILLION}); zero senza dollari. */
+    /**
+     * Quanti token valgono dei dollari al prezzo medio ({@link #AVERAGE_DOLLARS_PER_MILLION}); zero senza dollari. Una stima,
+     * che la pagina «Utenti» scrive con «≈» accanto ai token spesi (28/11: «dicono solo token consumati ma non su quanti»).
+     */
     public static long tokensWorth(BigDecimal dollars) {
         if (dollars == null || dollars.signum() <= 0) {
             return 0;

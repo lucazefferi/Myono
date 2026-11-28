@@ -63,9 +63,6 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    mettere anche l'email»), con {@code th:text}, e mai nel registro
      * @param plan        il piano in vigore
      * @param todayDollars  la spesa dell'AI di oggi
-     * @param todayTokens i token del modello di oggi, tutti (in entrata, dalla cache e in uscita), nel giorno di Roma: quelli che
-     *                    il freno giornaliero conta (Luca, 27/11: «il numero di token che ha usato quell'utente in quel
-     *                    giorno», per vedere se tre domande lunghissime l'hanno fermato)
      * @param monthDollars  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
      * @param capDollars    il tetto al mese del piano, o null per «Senza limiti»
      * @param figures       oggi, la settimana e il mese: spesa, token e aperture, ognuno sul suo massimo (28/11)
@@ -82,7 +79,7 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
      */
     public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayDollars,
-            long todayTokens, BigDecimal monthDollars, BigDecimal capDollars, AdminFigures figures,
+            BigDecimal monthDollars, BigDecimal capDollars, AdminFigures figures,
             long todayOpens, long monthOpens, Long daysSinceSeen,
             String seenTime, String seenOn, long daysSinceJoined, boolean suspended, boolean adminEmail) {
 
@@ -102,16 +99,6 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
         /** Se il tetto è un numero intero di dollari, che si scrive senza decimali («su 3 $», ma «su 2,81 $»). */
         public boolean capWhole() {
             return capDollars != null && capDollars.stripTrailingZeros().scale() <= 0;
-        }
-
-        /** In che misura si dicono i token di oggi: {@code few} sotto mille, {@code thousands}, {@code millions}. */
-        public String tokensScale() {
-            return AdminFigures.Period.scaleOf(todayTokens);
-        }
-
-        /** Il numero da scrivere nella sua misura: 640, 412 (mila), 1,2 (milioni, con un decimale). */
-        public Number tokensFigure() {
-            return AdminFigures.Period.figureOf(todayTokens);
         }
 
         /** La parola del piano in vigore, la stessa di «I tuoi consensi». */

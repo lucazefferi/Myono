@@ -284,8 +284,8 @@ public class AiBudgetGuard {
      * 27/11: i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $, e con quelli dei messaggi della giornata il lavoro
      * che l'atleta non chiede passava il 60%. Una settimana normale, senza la fascia del giorno, sta intorno al 18%; il
      * tetto ferma il caso anomalo, e oltre i riquadri hanno il testo di Java (come il Gratuito) e le domande restano
-     * intatte. Si conta come la spesa: la parte del giorno i di una settimana di L giorni è questa percentuale di quota ×
-     * i / L ({@link MonthlySpend}).
+     * intatte. Si conta come la spesa, con un giorno di vantaggio: la parte del giorno i di una settimana di L giorni è
+     * questa percentuale di quota × (i + 1) / L, mai oltre la settimana ({@link MonthlySpend}).
      */
     public static final int UNPROMPTED_SHARE_PERCENT = 25;
 
@@ -298,8 +298,9 @@ public class AiBudgetGuard {
     /**
      * Se una riga è lavoro che l'app fa da sola e che l'atleta legge (27/11): tutta la corsia dei commenti ({@code advice:}:
      * i riquadri della Home, anche il bottone del riquadro del cibo che l'atleta preme, l'efficacia di un allenamento, il
-     * perché del controllo del mattino), un messaggio della giornata, la domanda su una nota. Non il resto della corsia del servizio (il riassunto della chat, la lettura degli
-     * esercizi, le note unite o divise, i nomi degli sport, i tempi degli infortuni): costa pochi centesimi al mese, e
+     * perché del controllo del mattino), un messaggio della giornata, la domanda su una nota. Non il resto della corsia del
+     * servizio (il riassunto della chat, la lettura degli esercizi, le note unite o divise, i nomi degli sport, i tempi
+     * degli infortuni): costa pochi centesimi al mese, e
      * senza le zone degli esercizi o le note in ordine si fermerebbero il dolore e la settimana. La query della spesa
      * ({@code AiCallRepository.spentInTheMonthBefore}) scrive gli stessi tre modelli come testo
      * ({@code TheUnpromptedShareIsOneRuleTest}).
@@ -968,16 +969,16 @@ public class AiBudgetGuard {
             if (stop == MonthlySpend.Stop.SPEND_DAY_REACHED) {
                 long minutes = Math.max(1, Duration.between(now,
                         RenewalMonth.startOf(plan.today().plusDays(1))).toMinutes());
-                return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)), "TODAY", minutes / 60,
-                        minutes % 60, null);
+                return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)),
+                        "TODAY", minutes / 60, minutes % 60, null);
             }
             if (!tokensLeft) {
-                return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)), "SOON", 0, 0, null);
+                return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)),
+                        "SOON", 0, 0, null);
             }
             return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(percent), "RENEWS", 0, 0,
                     plan.month().weekOf(plan.today()).end());
         }
-
     }
 
     /**
