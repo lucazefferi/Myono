@@ -900,8 +900,11 @@ la corsa dell'orologio collegata, con tutte le cifre, o la frase che non c'è ne
 sola per atleta (DECISIONI 2026-10-04 (1)). Il resto il coach lo va a
 prendere con uno strumento, solo quando la domanda lo chiede: allenamenti più vecchi e confronti fra
 periodi, la palestra, il cibo dei sette giorni, le sedute in agenda, la memoria. **Ogni allenamento di
-qualunque data** si legge dal 04/10 con `getWorkoutsBetween`, dal più vecchio e dal primo registrato
-quando l'inizio manca, con le stesse cifre dei grafici di ogni altro strumento. Dal 25/09 anche la
+qualunque data** si legge dal 04/10 con `getWorkoutsBetween`, dal primo registrato quando l'inizio manca, con le
+stesse cifre dei grafici di ogni altro strumento. **Dal 28/11 i quindici elencati sono i più recenti del periodo**, e
+i più vecchi solo con `oldestFirst`, che il coach passa per le domande sull'inizio («quando ho iniziato»): fino ad
+allora erano sempre i più vecchi, e a «negli ultimi tre mesi» il coach leggeva una per una le corse di tre mesi fa.
+I totali contano sempre tutto (`docs/DECISIONI.md` 2026-11-28 (12)). Dal 25/09 anche la
 **storia lunga** (`CoachLongView`), che prima non arrivava per nessuna strada:
 - **i record** per area e **le ultime dieci gare** con il risultato ufficiale e, dal 04/10, la corsa che l'orologio
   ha registrato per la gara (`workoutRecordedForIt`);

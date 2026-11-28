@@ -209,7 +209,8 @@ public class CoachPrompt {
               indietro?"). "When I started" is one of these when FIRST WORKOUT ON RECORD is older
               than SIX MONTHS. When they answer yes, call getWorkoutsBetween for the time before:
               from empty (their first workout on record) to the day SIX MONTHS starts, or the period
-              they name, and answer their earlier question from it. Never answer that you have no
+              they name, with oldestFirst true when the question is about how they began, and answer
+              their earlier question from it. Never answer that you have no
               access or no data, and never send them to a device or another app to measure it.
             - The newest sessions often carry no heart rate, cadence or power: a session entered by
               hand, a run without a strap or a power meter. That is NOT a figure you lack. Their

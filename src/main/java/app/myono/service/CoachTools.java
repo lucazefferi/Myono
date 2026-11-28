@@ -227,7 +227,13 @@ public class CoachTools {
     }
 
     /**
-     * Gli allenamenti fra due giorni, dal più vecchio: dal primo registrato quando l'inizio manca.
+     * Gli allenamenti fra due giorni, dal più recente, o dal più vecchio quando la domanda è sull'inizio: dal primo
+     * registrato quando l'inizio manca.
+     *
+     * <p>Dal più recente dal 28/11 (Luca, sui quindici elencati: <i>«ha senso prendere i più vecchi 15 o i più recenti
+     * del periodo?»</i>): fino ad allora sempre dal più vecchio, e a «com'è andata la corsa negli ultimi tre mesi» con
+     * sessanta corse il coach leggeva una per una le quindici di tre mesi fa, e nessuna di questo mese. I totali contavano
+     * comunque tutto. Dal più vecchio resta per le domande sull'inizio, che sono quelle da cui lo strumento è nato.
      *
      * <p>Luca, 04/10, con la risposta della chat a <i>«come era la cadenza quando ho iniziato a
      * correre?»</i>: <i>«non ho accesso ai dati specifici»</i>. Era vero, e i dati c'erano: ogni
@@ -240,7 +246,7 @@ public class CoachTools {
      * allenamenti, e {@code more} dice se il periodo ne ha altri: si restringe e si rilegge.
      */
     public Map<String, Object> getWorkoutsBetween(String from, String to, String sport, Integer lastMonths,
-            ToolContext context) {
+            Boolean oldestFirst, ToolContext context) {
         UUID userId = userIdFrom(context);
         LocalDate first;
         LocalDate last;
@@ -273,8 +279,10 @@ public class CoachTools {
             sportId = wanted.id();
         }
         java.time.ZoneId zone = clock.zoneOf(userId);
-        List<ActivitySummary> found = activities.oldest(userId,
-                new ActivityFilter(sportId, first, last, zone), MAX_IN_PERIOD + 1);
+        boolean fromTheStart = Boolean.TRUE.equals(oldestFirst);
+        ActivityFilter filter = new ActivityFilter(sportId, first, last, zone);
+        List<ActivitySummary> found = fromTheStart ? activities.oldest(userId, filter, MAX_IN_PERIOD + 1)
+                : activities.newest(userId, filter, MAX_IN_PERIOD + 1);
         boolean more = found.size() > MAX_IN_PERIOD;
         LocalDate until = last == null ? clock.today(userId) : last;
         noteTheDays(context, first, until);
@@ -283,7 +291,7 @@ public class CoachTools {
         answer.put("from", first == null ? "the first workout on record" : first.toString());
         answer.put("to", last == null ? "today" : last.toString());
         answer.put("sport", sportId == null ? "every sport" : sportId);
-        answer.put("order", "oldest first");
+        answer.put("order", fromTheStart ? "oldest first" : "newest first");
         // I totali del periodo intero, contati dal database su TUTTI gli allenamenti e non sui quindici
         // elencati (04/10, «la ricerca si deve adattare»): per «la mia cadenza media negli ultimi otto
         // mesi» il modello legge una media, invece di farla su righe che possono essere solo una parte.
