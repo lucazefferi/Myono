@@ -222,6 +222,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 — Le sezioni che non dialogavano: le note riunite, il dolore passato in una nota con altre zone, e il consiglio di annullare che diventa una proposta
 - 2026-11-27 (2) — Secondo giro, con le decisioni del 27/11: decide Java anche nei messaggi della giornata, i dolori passati si ricordano, le note doppie si riordinano
 - 2026-11-28 (11) — Con i commenti della Home fermi la riga si vede subito: niente attesa dei gesti, e la riga anche nei venti secondi
+- 2026-11-28 (12) — I quindici allenamenti di un periodo sono i più recenti, e i più vecchi solo per le domande sull'inizio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -989,7 +990,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
 - 2026-11-22 (10) — «Pasti e nutrizione» è lo storico dei pasti con gli obiettivi; il monitor ha la sua voce
 - 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
-- 2026-11-28 (12) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
+- 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 
 ### Mobile e integrazioni
 
@@ -55091,7 +55092,31 @@ commento, e la chat a un tocco): non si segna come superato. La quota del 25% no
 **Prove**: `ThePausedCommentsSayUntilWhenTest` (un gesto appena salvato non fa aspettare, la riga nei venti secondi), vista
 rossa senza la correzione.
 
-## 2026-11-28 (12) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
+## 2026-11-28 (12) — I quindici allenamenti di un periodo sono i più recenti, e i più vecchi solo per le domande sull'inizio
+
+**Cosa non andava.** `getWorkoutsBetween` (2026-10-04 (3)) dà al coach i totali di tutto il periodo e al più quindici
+allenamenti uno per uno, e quei quindici erano sempre **i più vecchi**: era nato per *«com'era la cadenza quando ho
+iniziato a correre?»*. Ma quasi tutte le domande guardano al presente - «com'è andata la corsa negli ultimi tre mesi?»,
+«sto migliorando?» - e con sessanta corse nel periodo il coach leggeva nel dettaglio le quindici di tre mesi fa e nessuna
+di questo mese. Luca, 28/11: *«ha senso prendere i più vecchi 15 o i più recenti del periodo?»*, e alla proposta *«Ok
+fallo»*.
+
+**Cosa si è deciso.** Di base i quindici sono **i più recenti** del periodo (`order: newest first`); con `oldestFirst` i più
+vecchi, e il coach lo passa per le domande sull'inizio («quando ho iniziato», «com'ero all'inizio»), come dice ora la
+regola del prompt sul guardare più indietro. I totali (`periodTotals`) contano sempre tutto, e il tetto dei quindici resta:
+il costo non cambia.
+
+**Cosa non si fa.** Niente limite su quanto indietro si può guardare: il costo non cresce con gli anni, perché i totali li
+conta il database e il dettaglio è sempre al più quindici righe (Luca ha chiesto, il 28/11, se servisse).
+
+E senza la fine del periodo la lista si ferma a oggi, come i totali: dal più recente, un allenamento con una data futura
+(un orologio sfasato) sarebbe stato il primo della lista.
+
+**Prove**: `TheCoachReadsEveryWorkoutTest.theNewestOfThePeriodByDefault`, vista rossa con l'ordine di prima, e
+`aLongPeriodIsCut`, che il taglio lasci fuori il più vecchio; `CoachPromptTest` tiene la frase di `oldestFirst` nella regola
+del «sì», `AiCoachToolCatalogBoundaryTest.thePeriodToolSaysWhichFifteenItLists` la descrizione e il parametro. Revisione
+indipendente: nessun blocco; corretti i documenti incompleti, le frasi senza prova e il javadoc.
+## 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 
 Davide, 28/11, con le catture dell'ingresso: *«La UI e grafica di tutto l'onboarding fa schifo e non ha senso, ottimizza e rendi
 il tutto un po più carico (e magari interattivo?)»*. Approvato sui mock lo stesso giorno (*«Ok push così lo provo in tempo

@@ -66,16 +66,16 @@ class TheCoachReadsEveryWorkoutTest {
      * cadenza in passi con tutti e due i piedi.
      */
     @Test
-    @DisplayName("senza inizio legge dal primo allenamento registrato, dal più vecchio, con la cadenza")
+    @DisplayName("con oldestFirst legge dal primo allenamento registrato, dal più vecchio, con la cadenza")
     void fromTheFirstWorkoutOnRecord() {
         ActivityQueryService activities = mock(ActivityQueryService.class);
         ActivitySummary first = workout("RUNNING", "2025-11-03T07:00:00Z", 76, null, null, null, null);
         ActivitySummary second = workout("RUNNING", "2025-11-06T07:00:00Z", 78, null, null, null, null);
         when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of(first, second));
 
-        Map<String, Object> answer = tools(activities).getWorkoutsBetween(null, "", "RUNNING", null, context());
+        Map<String, Object> answer = tools(activities).getWorkoutsBetween(null, "", "RUNNING", null, true, context());
 
-        verify(activities).oldest(eq(ATHLETE), argThat(filter -> filter.from() == null && filter.to() == null
+        verify(activities).oldest(eq(ATHLETE), argThat(filter -> filter.from() == null && LocalDate.of(2026, 10, 4).equals(filter.to())
                 && "RUNNING".equals(filter.sportType()) && ROME.equals(filter.zone())),
                 eq(CoachTools.MAX_IN_PERIOD + 1));
         assertThat(answer).containsEntry("from", "the first workout on record").containsEntry("order", "oldest first")
@@ -92,10 +92,10 @@ class TheCoachReadsEveryWorkoutTest {
         ActivitySummary trail = workout("TRAIL", "2026-05-03T07:00:00Z", 82, 231, 540, 612.4, 172);
         ActivitySummary ride = workout("CYCLING", "2026-05-04T07:00:00Z", 88, 190, null, null, null);
         ActivitySummary bare = workout("RUNNING", "2026-05-05T07:00:00Z", null, null, null, null, null);
-        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of(trail, ride, bare));
+        when(activities.newest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of(trail, ride, bare));
 
         List<Map<String, Object>> rows = workouts(
-                tools(activities).getWorkoutsBetween("2026-05-01", "2026-05-31", null, null, context()));
+                tools(activities).getWorkoutsBetween("2026-05-01", "2026-05-31", null, null, null, context()));
 
         assertThat(rows.get(0))
                 .as("il trail è a piedi: 82 per gamba sono 164 passi, come sul suo grafico")
@@ -133,15 +133,19 @@ class TheCoachReadsEveryWorkoutTest {
     void aLongPeriodIsCut() {
         ActivityQueryService activities = mock(ActivityQueryService.class);
         List<ActivitySummary> many = new ArrayList<>();
-        for (int i = 0; i <= CoachTools.MAX_IN_PERIOD; i++) {
+        // Dal più recente, come le dà il database: il taglio deve lasciare fuori il più vecchio.
+        for (int i = CoachTools.MAX_IN_PERIOD; i >= 0; i--) {
             many.add(workout("RUNNING", Instant.parse("2026-04-01T07:00:00Z").plusSeconds(86_400L * i).toString(),
                     80, null, null, null, null));
         }
-        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(many);
+        when(activities.newest(eq(ATHLETE), any(), anyInt())).thenReturn(many);
 
-        Map<String, Object> answer = tools(activities).getWorkoutsBetween("2026-04-01", null, null, null, context());
+        Map<String, Object> answer = tools(activities).getWorkoutsBetween("2026-04-01", null, null, null, null, context());
 
         assertThat(workouts(answer)).hasSize(CoachTools.MAX_IN_PERIOD);
+        assertThat(workouts(answer).get(0)).as("il più recente in testa").containsEntry("date", "2026-04-16");
+        assertThat(workouts(answer)).as("e il più vecchio è quello tagliato").extracting(row -> row.get("date"))
+                .doesNotContain("2026-04-01");
         assertThat(answer).containsEntry("more", true).containsEntry("sport", "every sport")
                 .containsEntry("to", "today");
     }
@@ -153,14 +157,14 @@ class TheCoachReadsEveryWorkoutTest {
         ActivityQueryService activities = mock(ActivityQueryService.class);
         CoachTools tools = tools(activities);
 
-        assertThat(tools.getWorkoutsBetween("maggio", null, null, null, context())).containsKey("error");
-        assertThat(tools.getWorkoutsBetween("2026-06-01", "2026-05-01", null, null, context())).containsKey("error");
-        assertThat(tools.getWorkoutsBetween(null, null, "corsa in montagna", null, context())).containsKey("error");
-        verify(activities, never()).oldest(any(), any(), anyInt());
+        assertThat(tools.getWorkoutsBetween("maggio", null, null, null, null, context())).containsKey("error");
+        assertThat(tools.getWorkoutsBetween("2026-06-01", "2026-05-01", null, null, null, context())).containsKey("error");
+        assertThat(tools.getWorkoutsBetween(null, null, "corsa in montagna", null, null, context())).containsKey("error");
+        verify(activities, never()).newest(any(), any(), anyInt());
 
-        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
-        tools.getWorkoutsBetween(null, null, "TrailRun", null, context());
-        verify(activities).oldest(eq(ATHLETE), argThat(filter -> SportType.TRAIL.id().equals(filter.sportType())),
+        when(activities.newest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
+        tools.getWorkoutsBetween(null, null, "TrailRun", null, null, context());
+        verify(activities).newest(eq(ATHLETE), argThat(filter -> SportType.TRAIL.id().equals(filter.sportType())),
                 anyInt());
     }
 
@@ -174,7 +178,7 @@ class TheCoachReadsEveryWorkoutTest {
     @DisplayName("i totali del periodo intero, per disciplina, con tutte le cifre dei grafici")
     void thePeriodTotalsCountEverything() {
         ActivityQueryService activities = mock(ActivityQueryService.class);
-        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
+        when(activities.newest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
         when(activities.periodBySport(eq(ATHLETE), any(), any())).thenReturn(List.of(
                 new app.myono.repository.ActivityQueryRepository.SportPeriod("RUNNING", 42, 380_000, 335.0, 158,
                         127_300L, 186, 81.4, 301, 612, 2_450.0),
@@ -185,7 +189,7 @@ class TheCoachReadsEveryWorkoutTest {
                         4_320L, null, null, null, null, null)));
 
         Map<String, Object> answer = tools(activities).getWorkoutsBetween("2026-02-01", "2026-09-30", null, null,
-                context());
+                null, context());
 
         verify(activities).periodBySport(ATHLETE,
                 LocalDate.of(2026, 2, 1).atStartOfDay(ROME).toInstant(),
@@ -213,16 +217,16 @@ class TheCoachReadsEveryWorkoutTest {
     @DisplayName("gli ultimi N mesi li conta il server, e un numero fuori misura è un errore")
     void theLastMonthsAreCountedByTheServer() {
         ActivityQueryService activities = mock(ActivityQueryService.class);
-        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
+        when(activities.newest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
         CoachTools tools = tools(activities);
 
-        Map<String, Object> answer = tools.getWorkoutsBetween("2020-01-01", null, "RUNNING", 3, context());
+        Map<String, Object> answer = tools.getWorkoutsBetween("2020-01-01", null, "RUNNING", 3, null, context());
 
-        verify(activities).oldest(eq(ATHLETE), argThat(filter -> LocalDate.of(2026, 7, 4).equals(filter.from())
+        verify(activities).newest(eq(ATHLETE), argThat(filter -> LocalDate.of(2026, 7, 4).equals(filter.from())
                 && LocalDate.of(2026, 10, 4).equals(filter.to())), anyInt());
         assertThat(answer).containsEntry("from", "2026-07-04").containsEntry("to", "2026-10-04");
-        assertThat(tools.getWorkoutsBetween(null, null, null, 0, context())).containsKey("error");
-        assertThat(tools.getWorkoutsBetween(null, null, null, 37, context())).containsKey("error");
+        assertThat(tools.getWorkoutsBetween(null, null, null, 0, null, context())).containsKey("error");
+        assertThat(tools.getWorkoutsBetween(null, null, null, 37, null, context())).containsKey("error");
     }
 
     /**
@@ -233,7 +237,7 @@ class TheCoachReadsEveryWorkoutTest {
     @DisplayName("gli strumenti scrivono i giorni che hanno letto, per la riga sotto la risposta")
     void theToolsWriteDownTheDaysTheyRead() {
         ActivityQueryService activities = mock(ActivityQueryService.class);
-        when(activities.oldest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
+        when(activities.newest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of());
         when(activities.newest(eq(ATHLETE), any())).thenReturn(List.of(
                 workout("RUNNING", "2026-10-03T17:00:00Z", null, null, null, null, null),
                 workout("RUNNING", "2026-09-28T17:00:00Z", null, null, null, null, null)));
@@ -241,11 +245,11 @@ class TheCoachReadsEveryWorkoutTest {
         List<LookedAt.Days> read = new java.util.ArrayList<>();
         ToolContext context = new ToolContext(Map.of(CoachTools.USER_ID_KEY, ATHLETE, CoachTools.READ_KEY, read));
 
-        tools.getWorkoutsBetween(null, null, "RUNNING", 3, context);
-        tools.getWorkoutsBetween(null, "2025-12-31", null, null, context);
+        tools.getWorkoutsBetween(null, null, "RUNNING", 3, null, context);
+        tools.getWorkoutsBetween(null, "2025-12-31", null, null, null, context);
         tools.getWorkoutLaps("2026-07-15", context);
         tools.getRecentWorkouts(2, context);
-        tools.getWorkoutsBetween("maggio", null, null, null, context);
+        tools.getWorkoutsBetween("maggio", null, null, null, null, context);
 
         assertThat(read).containsExactly(
                 new LookedAt.Days(LocalDate.of(2026, 7, 4), LocalDate.of(2026, 10, 4)),
@@ -254,5 +258,24 @@ class TheCoachReadsEveryWorkoutTest {
                 new LookedAt.Days(LocalDate.of(2026, 9, 28), LocalDate.of(2026, 10, 3)));
         // Senza la lista - la home, la palestra - lo strumento risponde lo stesso.
         assertThat(tools.getWorkoutLaps("2026-07-15", context())).containsKey("workouts");
+    }
+
+    /**
+     * Di base i più recenti del periodo (28/11, Luca: «ha senso prendere i più vecchi 15 o i più recenti del periodo?»):
+     * a «com'è andata negli ultimi tre mesi» con sessanta corse il coach leggeva le quindici di tre mesi fa.
+     */
+    @Test
+    @DisplayName("di base legge i più recenti del periodo; i più vecchi solo con oldestFirst")
+    void theNewestOfThePeriodByDefault() {
+        ActivityQueryService activities = mock(ActivityQueryService.class);
+        ActivitySummary latest = workout("RUNNING", "2026-10-02T07:00:00Z", 80, null, null, null, null);
+        when(activities.newest(eq(ATHLETE), any(), anyInt())).thenReturn(List.of(latest));
+
+        Map<String, Object> answer = tools(activities).getWorkoutsBetween(null, null, "RUNNING", 3, null, context());
+
+        verify(activities).newest(eq(ATHLETE), any(), eq(CoachTools.MAX_IN_PERIOD + 1));
+        verify(activities, never()).oldest(any(), any(), anyInt());
+        assertThat(answer).containsEntry("order", "newest first");
+        assertThat(workouts(answer)).extracting(row -> row.get("date")).containsExactly("2026-10-02");
     }
 }

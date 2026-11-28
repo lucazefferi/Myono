@@ -3579,7 +3579,7 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
-**V261: la disciplina che l'app non ha** (28/11, DECISIONI 2026-11-28 (12)). Aggiunge `user_disciplines.sport_name`
+**V261: la disciplina che l'app non ha** (28/11, DECISIONI 2026-11-28 (13)). Aggiunge `user_disciplines.sport_name`
 (`VARCHAR(40)`, vuota) con un `CHECK` che la vuole solo sulla riga `OTHER` e non vuota: una colonna senza default, nessuna
 riscrittura, e il `CHECK` vale su righe che oggi l'hanno tutte vuota. **Durante il deploy** la versione di prima non legge e non
 scrive la colonna: un atleta che salva «Cosa alleni» o gli obiettivi da lì perde la sua disciplina scritta, se l'aveva appena

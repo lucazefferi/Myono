@@ -72,6 +72,15 @@ public class ActivityQueryService {
     }
 
     /**
+     * The athlete's newest activities in the filter, at most {@code limit} and never more than {@link #MOST_ROWS}: the
+     * end of a period, for the coach's questions about how it went lately (28/11).
+     */
+    @Transactional(readOnly = true)
+    public List<ActivitySummary> newest(UUID userId, ActivityFilter filter, int limit) {
+        return activityQueries.findNewest(userId, filter, Math.max(1, Math.min(limit, MOST_ROWS)));
+    }
+
+    /**
      * The athlete's oldest activities in the filter, at most {@code limit} and never more than
      * {@link #MOST_ROWS}: the first ones on record when the filter has no start.
      */
