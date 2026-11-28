@@ -101,7 +101,8 @@ public class AiCoachToolCatalog {
             + "periodTotals, never an average you computed from the listed workouts. And when they say "
             + "yes to looking further back than SIX MONTHS: from empty (their first workout on record) "
             + "to the day SIX MONTHS starts - their first runs, 'com'era la mia cadenza quando ho "
-            + "iniziato?', are read this way once they have said yes. 'more' true means the list is "
+            + "iniziato?', are read this way, with oldestFirst true, once they have said yes. 'more' true "
+            + "means the list is "
             + "cut: the totals still count everything.")
     public Map<String, Object> getWorkoutsBetween(
             @ToolParam(description = "First day, yyyy-MM-dd; empty for the first workout on record",

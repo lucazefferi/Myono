@@ -55108,5 +55108,10 @@ il costo non cambia.
 **Cosa non si fa.** Niente limite su quanto indietro si può guardare: il costo non cresce con gli anni, perché i totali li
 conta il database e il dettaglio è sempre al più quindici righe (Luca ha chiesto, il 28/11, se servisse).
 
-**Prove**: `TheCoachReadsEveryWorkoutTest.theNewestOfThePeriodByDefault`, vista rossa con l'ordine di prima; le altre prove
-dello strumento con il parametro nuovo.
+E senza la fine del periodo la lista si ferma a oggi, come i totali: dal più recente, un allenamento con una data futura
+(un orologio sfasato) sarebbe stato il primo della lista.
+
+**Prove**: `TheCoachReadsEveryWorkoutTest.theNewestOfThePeriodByDefault`, vista rossa con l'ordine di prima, e
+`aLongPeriodIsCut`, che il taglio lasci fuori il più vecchio; `CoachPromptTest` tiene la frase di `oldestFirst` nella regola
+del «sì», `AiCoachToolCatalogBoundaryTest.thePeriodToolSaysWhichFifteenItLists` la descrizione e il parametro. Revisione
+indipendente: nessun blocco; corretti i documenti incompleti, le frasi senza prova e il javadoc.

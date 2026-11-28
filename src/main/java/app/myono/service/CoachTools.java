@@ -238,8 +238,10 @@ public class CoachTools {
      * <p>Luca, 04/10, con la risposta della chat a <i>«come era la cadenza quando ho iniziato a
      * correre?»</i>: <i>«non ho accesso ai dati specifici»</i>. Era vero, e i dati c'erano: ogni
      * strumento partiva dal più nuovo e si fermava a dieci, e quello del giorno voleva la data, che
-     * il coach non sapeva. Questo legge in avanti da una data qualunque, o dal principio, con ogni
-     * cifra dei grafici (<i>«deve valere per tutti i dati presenti nei grafici»</i>).
+     * il coach non sapeva. Questo legge da una data qualunque, o dal principio - in avanti con
+     * {@code oldestFirst} -, con ogni cifra dei grafici (<i>«deve valere per tutti i dati presenti nei grafici»</i>).
+     * Senza la fine del periodo la lista si ferma a oggi, come i totali: dal più recente, un allenamento con una data
+     * futura (un orologio sfasato) sarebbe stato il primo della lista.
      *
      * <p>Le date le scrive il modello e si leggono soltanto, come in {@link #getWorkoutLaps}: una che
      * non si capisce è un errore da ridire, non un giorno indovinato. Al più {@value #MAX_IN_PERIOD}
@@ -280,11 +282,11 @@ public class CoachTools {
         }
         java.time.ZoneId zone = clock.zoneOf(userId);
         boolean fromTheStart = Boolean.TRUE.equals(oldestFirst);
-        ActivityFilter filter = new ActivityFilter(sportId, first, last, zone);
+        LocalDate until = last == null ? clock.today(userId) : last;
+        ActivityFilter filter = new ActivityFilter(sportId, first, until, zone);
         List<ActivitySummary> found = fromTheStart ? activities.oldest(userId, filter, MAX_IN_PERIOD + 1)
                 : activities.newest(userId, filter, MAX_IN_PERIOD + 1);
         boolean more = found.size() > MAX_IN_PERIOD;
-        LocalDate until = last == null ? clock.today(userId) : last;
         noteTheDays(context, first, until);
 
         Map<String, Object> answer = new LinkedHashMap<>();

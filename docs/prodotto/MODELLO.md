@@ -1053,7 +1053,7 @@ cosa ha guardato, lì non c'è, vuoi che guardi più indietro? (`CoachTopicPolic
 scritta nel log come `Model answer on chat replaced`). Nel prompt: dire da dove viene la cifra («nelle ultime
 5 sedute», «a luglio»); e **senza un periodo e senza il dato davanti, chiedere prima di cercare** - «vuoi che guardi
 più indietro?» - e al «sì» leggere con `getWorkoutsBetween` dal primo allenamento al giorno in cui cominciano i sei
-mesi, che il blocco scrive (Luca, 04/10 pomeriggio: *«devi chiedere all'utente se vuole espandere la ricerca in un
+mesi, dal 28/11 con `oldestFirst` perché l'elenco parta dalle prime sedute, che il blocco scrive (Luca, 04/10 pomeriggio: *«devi chiedere all'utente se vuole espandere la ricerca in un
 contesto più indietro e poi dovresti utilizzare il tool di ricerca»*; DECISIONI 2026-10-04 (11)). La riga del server il modello non la scrive e non la rilegge: sta in una colonna sua, fuori dalla
 storia. `docs/DECISIONI.md` 2026-10-04 (8).
 

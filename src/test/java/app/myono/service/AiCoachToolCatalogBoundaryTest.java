@@ -63,6 +63,21 @@ class AiCoachToolCatalogBoundaryTest {
     }
 
     /**
+     * Lo strumento dei periodi dice al coach quali quindici elenca (28/11): i più recenti, e i più vecchi solo con il
+     * parametro per le domande sull'inizio. Senza la frase il coach non sa che il parametro c'è.
+     */
+    @Test
+    void thePeriodToolSaysWhichFifteenItLists() throws Exception {
+        Method tool = Stream.of(AiCoachToolCatalog.class.getDeclaredMethods())
+                .filter(method -> method.getName().equals("getWorkoutsBetween"))
+                .findFirst().orElseThrow();
+
+        assertThat(tool.getAnnotation(Tool.class).description()).contains("the NEWEST of the period first")
+                .contains("with oldestFirst true the oldest - only for a question about how they began");
+        assertThat(Stream.of(tool.getParameters()).map(parameter -> parameter.getName())).contains("oldestFirst");
+    }
+
+    /**
      * <b>Scan S-099.</b> No tool applies or cancels a pending change: the athlete's yes or no to a
      * summary already shown is resolved by the server before the model ({@code CoachActionTurns}),
      * so a confirmation tool could only ever succeed in the wrong case - a proposal and its

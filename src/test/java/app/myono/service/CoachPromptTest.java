@@ -454,6 +454,8 @@ class CoachPromptTest {
                 .contains("ASK whether they want you to look further back")
                 .contains("When they answer yes, call getWorkoutsBetween for the time before")
                 .contains("to the day SIX MONTHS starts")
+                // Le prime corse dalle prime, non le quindici più recenti della finestra vecchia (28/11).
+                .contains("with oldestFirst true when the question is about how they began")
                 .doesNotContain("ask which period to look at")
                 .doesNotContain("for \"when I started\", the day in FIRST WORKOUT ON");
     }
