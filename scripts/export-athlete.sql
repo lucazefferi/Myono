@@ -81,6 +81,10 @@ SELECT jsonb_build_object('table', 'coach_nudges', 'row', to_jsonb(t))::text FRO
 UNION ALL
 SELECT jsonb_build_object('table', 'app_opens', 'row', to_jsonb(t))::text FROM app_opens t JOIN me ON t.user_id = me.id
 UNION ALL
+-- I telefoni delle notifiche (V258): il telefono e quando ha aperto l'app, non il suo codice, che è l'indirizzo per mandargli una notifica.
+SELECT jsonb_build_object('table', 'push_devices', 'row', to_jsonb(t) - 'token')::text
+  FROM push_devices t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'account_changes', 'row', to_jsonb(t) - 'actor_id')::text
   FROM account_changes t JOIN me ON t.user_id = me.id
 UNION ALL

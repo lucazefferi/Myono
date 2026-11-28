@@ -254,6 +254,11 @@ public class ChatMessage {
         return id;
     }
 
+    /** L'atleta della riga: chi la annuncia (le notifiche, 27/11) lo dice con il messaggio. */
+    public UUID getUserId() {
+        return userId;
+    }
+
     public Role getRole() {
         return role;
     }

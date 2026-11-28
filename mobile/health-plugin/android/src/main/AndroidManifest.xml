@@ -41,6 +41,8 @@
          ai telefoni che non ce l'hanno. NON si dichiara MODIFY_AUDIO_SETTINGS: e' quello che manca alla WebView per dare
          il microfono a una pagina (getUserMedia), e senza la pagina non lo puo' avere - solo il testo, da Voice. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Le notifiche dei messaggi del coach (27/11): da Android 13 le chiede all'atleta, alla prima apertura dell'app. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- Da Android 11 un'app vede solo i servizi che dichiara di cercare: senza queste due righe il telefono risponde
          che non ha ne' un riconoscitore della voce ne' una voce per leggere, anche quando li ha. -->
@@ -50,6 +52,14 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
     <application>
+        <!-- Firebase solo per le notifiche: niente raccolta automatica, il codice si chiede quando l'atleta le accende. -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+        <service android:name="app.myono.health.CoachMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <service android:name="app.myono.health.RunTrackingService" android:exported="false"
             android:foregroundServiceType="location" />
         <activity android:name="app.myono.health.HealthPrivacyActivity" android:exported="true">

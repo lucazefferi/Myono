@@ -982,6 +982,7 @@ public class ChatService {
         message.offerResultFor(resultFor);
         message.markOfTheDay(ofTheDay);
         messages.save(message);
+        announce(message);
     }
 
     /**
@@ -1365,8 +1366,30 @@ public class ChatService {
     }
 
     private ChatMessage storeMessage(ChatConversation conversation, UUID userId, ChatMessage.Role role, String text) {
-        return messages.save(new ChatMessage(
+        ChatMessage stored = messages.save(new ChatMessage(
                 idGenerator.newId(), conversation.getId(), userId, role, text));
+        announce(stored);
+        return stored;
+    }
+
+    /** Chi ascolta i messaggi del coach (27/11, le notifiche): nelle prove costruite a mano nessuno. */
+    private org.springframework.context.ApplicationEventPublisher events;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setEvents(org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
+    }
+
+    /**
+     * Dice che il coach ha scritto (27/11, le notifiche push): un posto solo, dove nascono tutti i messaggi del coach -
+     * {@link #storeMessage} e {@link #fromTheCoach} - e {@code EveryCoachMessageIsAnnouncedTest} lo tiene così. La notifica
+     * parte a salvataggio finito ({@code CoachPush}, dopo il commit), quindi le righe riscritte dopo - i token, i bottoni -
+     * non la mandano di nuovo, e un messaggio annullato con la transazione non la manda affatto.
+     */
+    private void announce(ChatMessage message) {
+        if (events != null && message.getRole() == ChatMessage.Role.ASSISTANT) {
+            events.publishEvent(new app.myono.event.CoachWrote(message.getUserId(), message.getId()));
+        }
     }
 
     /** Stores a confirmation/cancellation turn that needed no provider call. */

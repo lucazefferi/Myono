@@ -264,6 +264,9 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Salvataggi di una seduta dal vivo, per atleta | in 10 minuti / al giorno | `LiveWorkoutController.SAVES_PER_WINDOW = 10`, `LiveWorkoutController.SAVES_PER_DAY = 20` | 10 / 20 |
 | Gettoni per una seduta dal vivo in 10 minuti, per atleta | | `LiveWorkoutController.TOKENS_PER_WINDOW = 10` | 10 |
 | «Registrazione aperta» e «chiusa» dette dalla pagina dal vivo in 10 minuti, per atleta (15/11, secchio `live-open`) | una per apertura della pagina e una a «Elimina» | `LiveWorkoutController.OPEN_NOTES_PER_WINDOW = 30` | 30 |
+| Notifiche dei messaggi del coach, per atleta (27/11, secchio `coach-push`): oltre, il messaggio resta in chat senza notifica | in un'ora | `CoachPush.PER_HOUR = 30` | 30 |
+| Registrazioni del telefono per le notifiche, per atleta (27/11, secchio `push-register`) | in un'ora | `PushDeviceController.REGISTRATIONS_PER_HOUR = 10` | 10 |
+| Telefoni che ricevono le notifiche, per atleta: il sesto toglie quello visto meno di recente | | `PushDeviceRepository.MOST_DEVICES = 5` | 5 |
 | Cambi di fuso orario all'ora, per atleta | | `TimeZoneController.PER_HOUR = 20` | 20 |
 | Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
 | Account eliminati dalla pagina «Utenti» all'ora, per admin (22/11) | con l'email riscritta; una conferma sbagliata non conta, e oltre il limite non si tocca niente | `AdminUsers.DELETIONS_PER_HOUR = 10` | 10 |

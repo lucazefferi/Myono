@@ -46,6 +46,14 @@ public class ConsentsController {
         this.medicalReports = medicalReports;
     }
 
+    /** L'interruttore delle notifiche (27/11); nullo nelle prove che costruiscono il controller a mano. */
+    private app.myono.service.push.PushDevices pushDevices;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPushDevices(app.myono.service.push.PushDevices pushDevices) {
+        this.pushDevices = pushDevices;
+    }
+
     public ConsentsController(HealthConsentService consents, UserService users, CurrentUserProvider currentUser,
             LabService labs) {
         this.labs = labs;
@@ -73,6 +81,8 @@ public class ConsentsController {
         model.addAttribute("labConsent", labs.consent(userId).orElse(null));
         // I referti medici (20/11): il consenso si ritira qui.
         model.addAttribute("reportConsent", medicalReports == null ? null : medicalReports.consent(userId).orElse(null));
+        // Le notifiche dei messaggi del coach (27/11): l'interruttore, acceso di default.
+        model.addAttribute("pushOn", pushDevices == null || pushDevices.switchedOn(userId));
         return "user/consents";
     }
 
