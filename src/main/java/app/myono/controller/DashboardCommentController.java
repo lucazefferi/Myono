@@ -85,7 +85,10 @@ public class DashboardCommentController {
         // minuti»): il riquadro torna a chiedere quando sono passati cinque minuti dall'ultimo gesto che ha salvato qualcosa,
         // e la riscrittura paga i fatti di quel momento una volta sola. Solo con un consiglio di oggi da mostrare: uno che
         // non c'è, o di un altro giorno, si scrive subito. Non il cibo, che ha il suo bottone e le sue regole.
-        if (automatic && section != DashboardBox.NUTRITION) {
+        // Con i commenti già fermi l'attesa non serve: alla fine dei cinque minuti il rifiuto sarebbe lo stesso, e intanto
+        // il riquadro mostrava il commento di ieri senza la riga che dice perché (28/11, la Home di Davide: «è rimasto fermo
+        // al 27»; ogni gesto salvato ripartiva da capo, e la riga non arrivava mai). Il rifiuto qui sotto non costa niente.
+        if (automatic && section != DashboardBox.NUTRITION && !commentsStopped(userId)) {
             BoxAdvice shown = storedAdvice(userId, section);
             java.time.Duration wait = touches.stillTouching(userId, java.time.Instant.now());
             if (shown != null && !wait.isZero()) {
@@ -137,6 +140,11 @@ public class DashboardCommentController {
             model.addAttribute("boxCommentPending", true);
             model.addAttribute("boxQuietMs", ASK_AGAIN_AFTER.toMillis());
             model.addAttribute("boxAskAgain", true);
+            // E la riga c'è già nei venti secondi (28/11): ricaricando la Home il riquadro passava sempre da qui, e mostrava il
+            // commento di prima senza dire che i commenti sono fermi. Se la seconda richiesta scrive, la riga se ne va con lei.
+            PlanLimit chat = stopped.questionsLimit();
+            model.addAttribute("boxCoachBack", chat != null ? chat : coachBack(stopped));
+            model.addAttribute("boxOnlyTheHome", chat == null);
             return "fragments/box-comment :: comment";
         }
         if (DashboardCommentService.isThePlanLimit(reply)) {
@@ -169,6 +177,12 @@ public class DashboardCommentController {
             return "fragments/box-comment :: comment";
         }
         return render(model, section, storedAdvice(userId, section), notice(reply));
+    }
+
+    /** Se i commenti della Home sono fermi adesso, per la spesa del piano o per la parte che l'app spende da sola. */
+    private boolean commentsStopped(UUID userId) {
+        AiBudgetGuard.Allowance allowance = budget.allowance(userId);
+        return allowance != null && allowance.adviceLimit() != null;
     }
 
     /**

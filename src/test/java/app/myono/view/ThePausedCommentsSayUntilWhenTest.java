@@ -56,7 +56,16 @@ class ThePausedCommentsSayUntilWhenTest {
 
     /** Lo stesso, con la parte automatica ferma per oggi ({@code SPEND_DAY_REACHED}) o per la settimana. */
     static String markup(MonthlySpend.Stop spend, MonthlySpend.Stop unprompted, boolean again) {
+        return markup(spend, unprompted, again, false);
+    }
+
+    /** Lo stesso, con l'atleta che ha appena salvato qualcosa ({@code touching}): la Home aspetterebbe cinque minuti. */
+    static String markup(MonthlySpend.Stop spend, MonthlySpend.Stop unprompted, boolean again, boolean touching) {
         UUID athlete = UUID.randomUUID();
+        AthleteTouches touches = new AthleteTouches();
+        if (touching) {
+            touches.touched(athlete, Instant.now());
+        }
         DashboardCommentService comments = mock(DashboardCommentService.class);
         when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
                 .thenReturn(GymCoachReply.unavailable("ai.plan.unprompted"));
@@ -75,7 +84,7 @@ class ThePausedCommentsSayUntilWhenTest {
         ExtendedModelMap model = new ExtendedModelMap();
 
         new DashboardCommentController(comments, currentUser, mock(PainFollowUp.class), mock(AthleteClock.class),
-                new AthleteTouches(), budget).comment("load", true, again, model);
+                touches, budget).comment("load", true, again, model);
         Map<String, Object> page = new HashMap<>(model);
         // Il formato dei giorni ha il costruttore del suo pacchetto: qui basta che risponda.
         page.put("when", mock(app.myono.controller.AthleteTimeFormat.class));
@@ -113,7 +122,7 @@ class ThePausedCommentsSayUntilWhenTest {
         String first = markup(null, false);
 
         assertThat(first).contains(BEFORE).contains("hx-post=\"/dashboard/comment/load?auto=true&amp;again=true\"")
-                .contains("delay:20000ms").doesNotContain("ai.plan.homeBack");
+                .contains("delay:20000ms").as("la riga c'è già nei venti secondi").contains("ai.plan.homeBack.DAY");
         assertThat(markup(null, true)).as("la seconda non richiede più").doesNotContain("again=true")
                 .contains("ai.plan.homeBack.DAY");
     }
@@ -131,5 +140,18 @@ class ThePausedCommentsSayUntilWhenTest {
 
         String forTheWeek = markup(null, MonthlySpend.Stop.SPEND_WEEK_REACHED, false);
         assertThat(forTheWeek).doesNotContain("again=true").contains("ai.plan.homeBack.WEEK");
+    }
+
+    /**
+     * Con i commenti già fermi la Home non aspetta che l'atleta smetta di toccare (28/11, Davide: il commento «è rimasto fermo
+     * al 27»): l'attesa finiva nello stesso rifiuto, e intanto il riquadro mostrava il commento di ieri senza la riga. Ogni
+     * gesto salvato ripartiva da capo, quindi la riga non arrivava mai.
+     */
+    @Test
+    @DisplayName("con i commenti fermi un gesto appena salvato non fa aspettare: la riga c'è subito")
+    void aTouchDoesNotHideTheStop() {
+        String markup = markup(null, MonthlySpend.Stop.SPEND_DAY_REACHED, true, true);
+
+        assertThat(markup).contains(BEFORE).contains("ai.plan.homeBack.DAY");
     }
 }
