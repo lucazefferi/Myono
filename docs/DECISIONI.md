@@ -1149,6 +1149,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
+- 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -47635,6 +47636,9 @@ nuovo, e cosa fa una variabile `TESTER_*` scritta vuota) e allargata la guardia 
 
 ## 2026-11-13 (1) — Galassia: uno stile accanto alla tavolozza, con l'anello e «Myono dice» accesi; in tutti e due gli stili via le scintille, il check-up è una tessera e i bottoni hanno il raggio delle tessere
 
+> **Superata in parte il 2026-11-28 (7)**: Galassia è lo stile di tutti, anche delle pagine prima dell'accesso, e Bento si
+> sceglie; «nessuno cambia aspetto senza chiederlo» e «le pagine prima dell'accesso sono in Bento» non valgono più.
+
 Luca, 12/11, su una serie di mock dell'anello della condizione e del riquadro «Myono dice»: un filo sottile con un alone forte
 nei colori della tavolozza, che *«si assottiglia»* all'inizio e alla fine; il riquadro *«scuro effetto liquid con alone color
 accento»*, *«testo bianco»*, *«la luce in basso a sinistra [...] color dettaglio e quello in alto a destra eventualmente color
@@ -54910,3 +54914,26 @@ dovuto. E *«una volta scattato, il riquadro non riprova fino al giorno dopo»*.
 
 **Prove**: `MonthlySpendTest.anAdviceInFlightWeighsWhatAnAdviceCosts`, `ThePausedCommentsSayUntilWhenTest.theFirstRefusalAsksOnceMore`
 e `theRetryKeepsTheRules` (con la chat ferma niente commento di prima, un tetto di giorni non richiede).
+## 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
+
+Davide, 28/11: *«Imposta per tutti tassativamente stile tema di default galassia. E poi il Bento semmai se lo mettono loro»*.
+Fino a oggi un account nasceva in Bento e Galassia si sceglieva dal profilo (V226, 2026-11-13 (1)), con la regola «nessuno
+cambia aspetto senza chiederlo».
+
+**Cosa cambia.**
+- **`LookStyle.DEFAULT` è Galassia**: lo stile di chi non ha una scelta valida, quindi anche le pagine prima dell'accesso e
+  quelle d'errore (`ThemeAdvice.currentStyle`, `LayoutModel.withoutTheDatabase`).
+- **V260**: il default della colonna `users.preferred_style` è `galassia`, e **ogni account di oggi passa a Galassia**, anche chi
+  aveva scelto Bento: *«per tutti tassativamente»*. La regola del 13/11 («nessuno cambia aspetto senza chiederlo») cade per
+  questa volta, per decisione.
+- **Bento resta**: il selettore accanto alla tavolozza c'è com'era, e una scelta di Bento da qui in poi resta.
+
+**Non fatto, e perché.**
+- Il cookie dell'aspetto delle pagine prima dell'accesso (`LookCookie`) resta di due valori, tema e tavolozza: quelle pagine
+  sono in Galassia per tutti, e un terzo valore cambierebbe un formato che i browser tengono un anno. **Vale anche per la
+  pagina del 500** (`LayoutModel.withoutTheDatabase`, senza database): chi ha scelto Bento la vede in Galassia.
+- Un account registrato nei secondi del deploy, fra la migrazione e il codice nuovo, nasce in Bento: il codice di prima scrive
+  il valore, non il default della colonna. Si rimette dal selettore; non vale una seconda migrazione.
+
+**Prove**: `GalassiaIsTheDefaultTest` e `EveryoneStartsInGalassiaIT`, viste rosse prima della correzione.
+

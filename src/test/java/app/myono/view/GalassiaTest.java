@@ -80,14 +80,14 @@ class GalassiaTest {
     }
 
     @Test
-    @DisplayName("lo stile dell'atleta e' nel tag html, e chi non ha fatto l'accesso ha Bento")
+    @DisplayName("lo stile dell'atleta e' nel tag html, e chi non ha fatto l'accesso ha Galassia (dal 28/11)")
     void theStyleIsOnTheTag() throws Exception {
         assertThat(page(LookStyle.GALASSIA)).containsPattern("<html[^>]*data-style=\"galassia\"");
         assertThat(page(LookStyle.BENTO)).containsPattern("<html[^>]*data-style=\"bento\"");
 
         CurrentAthlete nobody = mock(CurrentAthlete.class);
         when(nobody.profile()).thenReturn(Optional.empty());
-        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class)).currentStyle()).isEqualTo("bento");
+        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class)).currentStyle()).isEqualTo("galassia");
         CurrentAthlete luca = mock(CurrentAthlete.class);
         when(luca.profile()).thenReturn(Optional.of(profile(LookStyle.GALASSIA)));
         assertThat(new ThemeAdvice(luca, mock(AthleteClock.class)).currentStyle()).isEqualTo("galassia");
@@ -118,7 +118,7 @@ class GalassiaTest {
     }
 
     @Test
-    @DisplayName("il controller salva lo stile che riceve, solo quello, e un valore sconosciuto e' Bento")
+    @DisplayName("il controller salva lo stile che riceve, solo quello, e un valore sconosciuto e' Galassia (dal 28/11)")
     void theControllerSavesWhatItReceives() throws Exception {
         UserService users = mock(UserService.class);
         CurrentUserProvider current = mock(CurrentUserProvider.class);
@@ -128,8 +128,11 @@ class GalassiaTest {
         mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "galassia"));
         verify(users).updateAppearance(LUCA.id(), null, LookStyle.GALASSIA);
 
-        mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "<script>"));
+        mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "bento"));
         verify(users).updateAppearance(LUCA.id(), null, LookStyle.BENTO);
+
+        mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "<script>"));
+        verify(users, org.mockito.Mockito.times(2)).updateAppearance(LUCA.id(), null, LookStyle.GALASSIA);
 
         mvc.perform(MockMvcRequestBuilders.post("/appearance").param("accent", "neon"));
         verify(users).updateAppearance(LUCA.id(), Accent.NEON, null);
@@ -140,7 +143,8 @@ class GalassiaTest {
     void everyStyleHasItsSheetAndItsWords() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
         for (LookStyle style : LookStyle.values()) {
-            if (style != LookStyle.DEFAULT) {
+            // Bento è il foglio di base, senza un blocco suo; ogni altro stile ha il suo (anche ora che Galassia è il default).
+            if (style != LookStyle.BENTO) {
                 assertThat(css).as(style.id()).contains(":root[data-style=\"" + style.id() + "\"]");
             }
             for (String bundle : new String[] {"messages.properties", "messages_it.properties"}) {

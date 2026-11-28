@@ -19,14 +19,18 @@ import java.util.Optional;
  */
 public enum LookStyle {
 
-    /** Tiles of brushed metal, the accent full: the look of every athlete until 12/11, and the default. */
+    /** Tiles of brushed metal, the accent full: the look of every athlete until 12/11, chosen from the profile since 28/11. */
     BENTO("bento"),
 
-    /** The same tiles, with the ring, the coach's box, the week's pills and the greeting's wave lit by a halo. */
+    /** The same tiles, with the ring, the coach's box, the week's pills and the greeting's wave lit by a halo; the default. */
     GALASSIA("galassia");
 
-    /** Used whenever no valid preference is available: nobody changes look without asking for it. */
-    public static final LookStyle DEFAULT = BENTO;
+    /**
+     * Used whenever no valid preference is available, and the look every account starts with (V260). Galassia since 28/11,
+     * for everybody, existing accounts included (Davide: «Imposta per tutti tassativamente stile tema di default galassia. E
+     * poi il Bento semmai se lo mettono loro»); Bento until then, when «nobody changes look without asking for it».
+     */
+    public static final LookStyle DEFAULT = GALASSIA;
 
     private final String id;
 
