@@ -68,7 +68,7 @@
 <div th:fragment="comment" class="box-comment" th:id="'comment-' + ${box.id()}"
      th:with="settling=${boxCommentPending and boxAdvice != null and boxQuietMs != null and boxQuietMs > 0}"
      th:classappend="${boxAdvice == null and !boxCommentPending and boxCommentError == null and boxCoachBack == null} ? 'is-empty'"
-     th:attr="hx-post=${boxCommentPending} ? @{'/dashboard/comment/' + ${box.id()}(auto=true)} : null,
+     th:attr="hx-post=${boxCommentPending} ? (${boxAskAgain == true} ? @{'/dashboard/comment/' + ${box.id()}(auto=true,again=true)} : @{'/dashboard/comment/' + ${box.id()}(auto=true)}) : null,
               hx-trigger=${boxCommentPending} ? 'load delay:' + (${boxQuietMs != null and boxQuietMs > 0} ? ${boxQuietMs} + 'ms' : ${box.loadDelay()}) : null,
               hx-swap=${boxCommentPending} ? 'outerHTML' : null">
 

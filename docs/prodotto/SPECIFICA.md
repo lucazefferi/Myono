@@ -274,6 +274,11 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.637] (2026-11-28)** **Un riquadro della Home fermato dal tetto richiede una volta**, dopo venti secondi, con il commento
+> di prima sopra - *fino alla v4.636 restava fermo fino al giorno in cui tornava*. E un commento ancora in volo pesa sul tetto
+> quello che un commento costa di solito, 0,28 centesimi - *fino alla v4.636 la sua stima intera al prezzo dell'uscita, 0,75*.
+> DECISIONI 2026-11-28 (6).
+
 > **[v4.636] (2026-11-28)** **«Utenti»: il «Mese vero» dopo un reset.** Riassegnare a un atleta lo stesso piano fa ripartire mese
 > e settimana da zero; sotto il «Mese» della sua riga compare allora il «Mese vero», dal giorno in cui il piano è cambiato
 > davvero (`users.plan_anchor`, V259), con la spesa vera e la cifra rossa sopra il tetto. Solo per chi è stato resettato nel

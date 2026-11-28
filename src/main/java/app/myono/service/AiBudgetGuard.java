@@ -403,6 +403,19 @@ public class AiBudgetGuard {
     /** Un commento della home: 1.500, 8.000 di ragionamento, ~5.500 di entrata. */
     static final long ADVICE_ESTIMATE = 15_000;
 
+    /**
+     * Quanto pesa in dollari un commento della home ancora in volo (28/11, l'analisi di Davide: «5 riquadri chiesti insieme
+     * prenotano 75.000 token d'uscita», e il 25% della parte automatica scattava prima del dovuto). I 15.000 token di
+     * {@link #ADVICE_ESTIMATE} sono il tetto di quello che un commento può pagare, e al prezzo dell'uscita erano 0,75
+     * centesimi; un commento vero ne paga circa 4.500 in uscita (il Carico ~350 scritti e ~3.700 di ragionamento, le query del
+     * 27/11) e 5.500 in entrata: 0,28 centesimi. La prenotazione resta, perché protegge da un picco, e pesa quello che un
+     * commento costa davvero. Le altre corsie restano alla stima intera.
+     */
+    static final long ADVICE_ESTIMATE_OUTPUT = 4_500;
+
+    /** L'entrata di un commento della home in volo, al prezzo dell'entrata ({@link #ADVICE_ESTIMATE_OUTPUT}). */
+    static final long ADVICE_ESTIMATE_INPUT = 5_500;
+
     /** Una lettura per le note: i 700 di default, 8.000 di ragionamento, ~3.300 di entrata. */
     static final long NOTES_ESTIMATE = 12_000;
 

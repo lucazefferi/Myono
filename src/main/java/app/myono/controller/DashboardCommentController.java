@@ -64,7 +64,8 @@ public class DashboardCommentController {
     /** Today's advice for one section, generated if it does not exist yet. */
     @PostMapping("/dashboard/comment/{box}")
     public String comment(@PathVariable String box,
-            @RequestParam(value = "auto", defaultValue = "false") boolean automatic, Model model) {
+            @RequestParam(value = "auto", defaultValue = "false") boolean automatic,
+            @RequestParam(value = "again", defaultValue = "false") boolean again, Model model) {
         DashboardBox section = DashboardBox.fromId(box).orElse(null);
         if (section == null) {
             // A name nobody wrote. Send them back to the page rather than explain.
@@ -121,6 +122,18 @@ public class DashboardCommentController {
             // Il tetto del giorno (04/11): l'ultimo consiglio resta com'è, con la riga del tetto in fondo, e niente di rosso.
             model.addAttribute("boxCommentCapped", true);
             return render(model, section, storedAdvice(userId, section), null);
+        }
+        if (DashboardCommentService.isThePlanLimit(reply) && automatic && !again) {
+            // Una volta sola, fra venti secondi (28/11, l'analisi di Davide: «una volta scattato, il riquadro non riprova fino
+            // al giorno dopo»): i riquadri chiesti insieme pesano la loro stima finché sono in volo (weighsItsEstimate), e il
+            // tetto può dire di no per qualche secondo di troppo. Alla seconda il rifiuto resta, e il riquadro lo dice.
+            model.addAttribute("box", section);
+            model.addAttribute("boxAdvice", storedAdvice(userId, section));
+            model.addAttribute("boxCommentError", null);
+            model.addAttribute("boxCommentPending", true);
+            model.addAttribute("boxQuietMs", ASK_AGAIN_AFTER.toMillis());
+            model.addAttribute("boxAskAgain", true);
+            return "fragments/box-comment :: comment";
         }
         if (DashboardCommentService.isThePlanLimit(reply)) {
             // Il tetto del piano (lotto 5; DECISIONI 2026-11-21 (8), regola 8: «i commenti della Home diventano testo di base»):

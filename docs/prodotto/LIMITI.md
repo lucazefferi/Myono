@@ -101,7 +101,9 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   ha speso parte × i / L**: quello che lunedì non usa resta a martedì, e l'ultimo giorno ha la settimana intera; quello che
   la settimana non usa non passa alla dopo. Il Pro, a 2,81 $, ha 0,70 $ a settimana e 10 centesimi il primo giorno.
   Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,34 $ del Gratuito). **Una chiamata in
-  volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto; una riga senza modello, o con un modello
+  volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto - **un commento della Home** dal 28/11
+  quello che costa di solito, 4.500 token in uscita e 5.500 in entrata (0,28 centesimi invece di 0,75;
+  `AiBudgetGuard.ADVICE_ESTIMATE_OUTPUT`), e un riquadro fermato dal tetto chiede di nuovo una volta, dopo venti secondi; una riga senza modello, o con un modello
   che la tabella non ha, al prezzo del modello della chat. **Il modello della chat ha un prezzo, o l'applicazione non
   parte** (dal 22/11, `AiSpendMeter.requirePrice`): con un modello senza prezzo le sue chiamate valevano zero, e i tetti in
   dollari si spegnevano in silenzio; e il prezzo di un modello vale per il suo nome e per le sue versioni datate

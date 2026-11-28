@@ -133,6 +133,23 @@ class MonthlySpendTest {
         assertThat(five.backOn(five.forUnprompted())).as("la regola della spesa direbbe domani").isEqualTo(LocalDate.of(2026, 11, 13));
     }
 
+    /**
+     * Un commento della Home in volo pesa quello che costa di solito (28/11, l'analisi di Davide: cinque riquadri insieme
+     * facevano scattare il 25% prima del dovuto): 5.500 in entrata e 4.500 in uscita, 0,28 centesimi. Prima pesava i 15.000
+     * della stima tutti in uscita, 0,75. Una domanda in volo resta alla stima intera.
+     */
+    @Test
+    @DisplayName("un commento della Home in volo pesa 0,28 centesimi, non 0,75; una domanda in volo resta com'era")
+    void anAdviceInFlightWeighsWhatAnAdviceCosts() {
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        AiCallMoment advice = new AiCallMoment(Instant.parse("2026-11-12T14:59:50Z"), "advice:box-load", null, null, null,
+                null);
+        assertThat(spend.dollarsOf(advice, Instant.parse("2026-11-12T15:00:00Z"))).isEqualByComparingTo("0.0028");
+        AiCallMoment question = new AiCallMoment(Instant.parse("2026-11-12T14:59:50Z"), "chat", null, null, null, null);
+        assertThat(spend.dollarsOf(question, Instant.parse("2026-11-12T15:00:00Z")))
+                .isEqualByComparingTo(new BigDecimal(AiBudgetGuard.estimateOf("chat")).multiply(new BigDecimal("0.0000005")));
+    }
+
     /** Un commento della Home di oggi che è costato {@code cents} centesimi. */
     private static AiCallMoment advice(String at, long cents) {
         return new AiCallMoment(Instant.parse(at), "advice:box-load", cents * A_CENT, MODEL, 0L, cents * A_CENT);
