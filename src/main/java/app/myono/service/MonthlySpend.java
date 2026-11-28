@@ -43,7 +43,8 @@ import app.myono.repository.AiCallRepository;
  *   <li><b>oggi</b>, dalle chiamate delle ultime ventiquattro ore che il guardiano ha già letto per i secchi
  *       ({@link AiCallRepository#momentsFor}): nessuna lettura in più. Una chiamata ancora senza token, finché può essere in
  *       volo ({@link AiBudgetGuard#IN_FLIGHT}), vale la stima della sua corsia al prezzo dell'uscita, il più alto: la
- *       prenotazione del 14/11 detta in dollari;</li>
+ *       prenotazione del 14/11 detta in dollari; un commento della home, dal 28/11, quello che costa di solito
+ *       ({@link AiBudgetGuard#ADVICE_ESTIMATE_OUTPUT});</li>
  *   <li><b>prima di oggi</b>, da una query sola per atleta ({@link AiCallRepository#spentInTheMonthBefore}), che una volta
  *       letta non cambia più fino a mezzanotte: si tiene in memoria con la chiave dell'atleta, dell'inizio del mese, della
  *       settimana e di oggi (al più {@link #REMEMBERED} atleti, per {@link #REMEMBERED_FOR}). Con mille atleti è una query

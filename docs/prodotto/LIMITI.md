@@ -215,7 +215,9 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   22/11 scriveva zero, una chiamata pagata che non pesava niente); una nota corretta (`note`) scrive i token del suo
   embedding. I due
   tetti in token, dell'atleta e dell'applicazione, la vedono subito: otto chiamate in volo dello stesso atleta non passano
-  più tutte su un tetto che insieme sfondano, e l'ultima che passa sfora al più della sua stima. A chiamata finita i token
+  più tutte su un tetto che insieme sfondano, e l'ultima che passa sfora al più della sua stima (nei dollari, dal 28/11, un
+  commento della corsia `advice:` in volo pesa quello che costa di solito, non il suo tetto: cinque commenti insieme possono
+  passare la parte del giorno o il 25% di un paio di centesimi). A chiamata finita i token
   veri prendono il suo posto; una chiamata fallita o scaduta la tiene, perché non si sa quanto il fornitore abbia già fatto
   pagare, finché può essere in volo. Il prezzo: con il fornitore giù, tre domande in chat fallite di fila svuotano il
   secchio dei token di un Pro (375.000 di fila) per un quarto d'ora; al Gratuito ne basta una.

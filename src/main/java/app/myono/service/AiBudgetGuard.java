@@ -370,7 +370,10 @@ public class AiBudgetGuard {
     // pagare: dopo IN_FLIGHT non pesa, come prima del 14/11 non pesava nessuna riga senza token.
     // Ogni stima è il tetto più alto della corsia, più lo spazio del ragionamento (ModelParameters.REASONING_ROOM, 8.000:
     // a medium dal 16/10 ogni chiamata da almeno 400 token ragiona) più un'entrata tipica. Una stima più alta del vero
-    // ferma prima chi ha tante chiamate in volo; una più bassa lascia sforare di meno di prima, mai di più.
+    // ferma prima chi ha tante chiamate in volo; una più bassa lascia sforare di meno di prima, mai di più. Vale per i tetti in
+    // token; nei dollari un commento della home in volo pesa dal 28/11 quello che costa di solito (ADVICE_ESTIMATE_OUTPUT),
+    // non il suo tetto: cinque commenti in volo possono passare il 25% o la parte del giorno di un paio di centesimi, il
+    // prezzo scelto per non fermare la Home prima del dovuto (DECISIONI 2026-11-28 (6)).
 
     // UN TURNO DELLA CHAT È FINO A SETTE CHIAMATE (revisione del 22/11). La riga della chat è una per turno, e un turno con
     // gli strumenti fa fino a TOOL_TURN_COMPLETIONS completamenti, ognuno con tutto il contesto: la stima di una chiamata
@@ -409,7 +412,8 @@ public class AiBudgetGuard {
      * {@link #ADVICE_ESTIMATE} sono il tetto di quello che un commento può pagare, e al prezzo dell'uscita erano 0,75
      * centesimi; un commento vero ne paga circa 4.500 in uscita (il Carico ~350 scritti e ~3.700 di ragionamento, le query del
      * 27/11) e 5.500 in entrata: 0,28 centesimi. La prenotazione resta, perché protegge da un picco, e pesa quello che un
-     * commento costa davvero. Le altre corsie restano alla stima intera.
+     * commento costa davvero. Le altre corsie restano alla stima intera. Vale per tutta la corsia {@code advice:}: i riquadri
+     * della home, il bottone del cibo, il giudizio della seduta e il controllo del mattino.
      */
     static final long ADVICE_ESTIMATE_OUTPUT = 4_500;
 
