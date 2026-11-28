@@ -31,6 +31,33 @@
         <p class="muted" th:text="#{admin.users.lead(${users.enrolled()}, ${users.pending()})}">9 members, 1 waiting.</p>
     </header>
 
+    <!--/* Come funzionano i limiti (28/11: «mi serve che in alto spiega come funzionano i limiti così l'admin sa bene»; il mock
+         approvato): chiuso all'inizio, si apre con un tocco, e senza script e' una piega. I numeri li da' AdminUsers.limits
+         dalla configurazione: un tetto cambiato cambia anche la frase. Le regole intere sono in docs/prodotto/LIMITI.md. */-->
+    <details class="card admin-limits" th:if="${limits != null}"
+             th:with="m=${#numbers.formatDecimal(limits.proMonth(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                      w=${#numbers.formatDecimal(limits.proWeek(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                      d=${#numbers.formatDecimal(limits.proDay(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                      fm=${#numbers.formatDecimal(limits.freeMonth(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                      fw=${#numbers.formatDecimal(limits.freeWeek(), 1, 'DEFAULT', 3, 'DEFAULT')},
+                      fd=${#numbers.formatDecimal(limits.freeDay(), 1, 'DEFAULT', 3, 'DEFAULT')},
+                      tm=${#numbers.formatDecimal(limits.trialMonth(), 1, 'DEFAULT', 2, 'DEFAULT')},
+                      ut=${#numbers.formatDecimal(limits.unlimitedMillions(), 1, 'DEFAULT', 1, 'DEFAULT')},
+                      ap=${#numbers.formatDecimal(limits.averagePrice(), 1, 'DEFAULT', 3, 'DEFAULT')}">
+        <summary class="admin-limits-head" th:text="#{admin.limits.title}">How the limits work</summary>
+        <ul class="admin-limits-list">
+            <li th:text="#{admin.limits.dollars}">One limit, in dollars.</li>
+            <li th:text="#{admin.limits.month(${m}, ${fm}, ${tm}, ${limits.trialDays()})}">The month.</li>
+            <li th:text="#{admin.limits.week(${w}, ${fw})}">The week.</li>
+            <li th:text="#{admin.limits.day(${d}, ${fd})}">The day.</li>
+            <li th:text="#{admin.limits.carry}">What is left.</li>
+            <li th:text="#{admin.limits.unprompted(${limits.unpromptedPercent()})}">The app's own calls.</li>
+            <li th:text="#{admin.limits.counters(${limits.proQuestionsDay()}, ${limits.proPhotosDay()}, ${limits.freeQuestionsWeek()}, ${limits.freePhotosWeek()}, ${limits.perMinute()})}">Counters.</li>
+            <li th:text="#{admin.limits.unlimited(${ut})}">Unlimited admins.</li>
+            <li th:text="#{admin.limits.tokens(${ap})}">Tokens.</li>
+        </ul>
+    </details>
+
     <!--/* La ricerca (Luca, 22/11: «metti anche campo per inserire nome da cercare»): un modulo GET, che riparte dalla
          prima pagina e senza script funziona uguale. Ogni parola nel nome o nell'email, in qualunque ordine
          (AdminUsersRepository.page); il tetto del campo e' quello del server (TextLimits.ADMIN_SEARCH). */-->

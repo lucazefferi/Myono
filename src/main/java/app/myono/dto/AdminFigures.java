@@ -32,6 +32,42 @@ public record AdminFigures(Period today, Period week, Period month) {
     public record Period(BigDecimal dollars, BigDecimal dollarsMax, long tokens, long tokensMax, boolean estimated,
             long opens, java.time.LocalDate from, java.time.LocalDate to) {
 
+        /**
+         * Quanto del periodo è speso, per la sua barra (28/11, il mock approvato): i dollari sul loro massimo; per «Senza
+         * limiti», che i dollari non li ha, i token di oggi sul suo tetto; null senza un massimo, e allora niente barra.
+         */
+        public Integer percent() {
+            if (dollarsMax != null && dollarsMax.signum() > 0) {
+                return UsageBar.rounded(percentOf(dollars, dollarsMax));
+            }
+            if (tokensMax > 0 && !estimated) {
+                return UsageBar.rounded(percentOf(BigDecimal.valueOf(tokens), BigDecimal.valueOf(tokensMax)));
+            }
+            return null;
+        }
+
+        /** Il colore della barra, lo stesso del menu ({@link UsageBar#levelFor}). */
+        public String level() {
+            Integer used = percent();
+            return used == null ? "" : UsageBar.levelFor(used);
+        }
+
+        /** Se la barra è sui dollari (e non sui token di «Senza limiti»). */
+        public boolean barOnDollars() {
+            return dollarsMax != null && dollarsMax.signum() > 0;
+        }
+
+        /** Quanti decimali per i dollari: tre sotto i dieci centesimi di massimo («0,012» del Gratuito), due sopra. */
+        public int moneyDigits() {
+            return dollarsMax != null && dollarsMax.compareTo(new BigDecimal("0.10")) < 0 ? 3 : 2;
+        }
+
+        private static int percentOf(BigDecimal spent, BigDecimal most) {
+            int percent = spent.multiply(BigDecimal.valueOf(100)).divide(most, 0, java.math.RoundingMode.HALF_UP)
+                    .intValue();
+            return Math.max(0, Math.min(100, percent));
+        }
+
         /** Se il periodo è un giorno solo, che si scrive con una data. */
         public boolean oneDay() {
             return from != null && from.equals(to);

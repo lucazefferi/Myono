@@ -365,7 +365,7 @@ class AdminUsersTest {
 
     private static app.myono.dto.AdminUsersPage.Line line(long tokens) {
         return new app.myono.dto.AdminUsersPage.Line(UUID.randomUUID(), "Nome", "x@example.test",
-                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, null, null, 0, 0, null,
+                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, null, 0, 0, null,
                 null, null, 0, false, false);
     }
 

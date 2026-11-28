@@ -68,8 +68,6 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    giorno», per vedere se tre domande lunghissime l'hanno fermato)
      * @param monthDollars  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
      * @param capDollars    il tetto al mese del piano, o null per «Senza limiti»
-     * @param weekPercent   quanto della settimana è speso, da 0 a 100 a passi di cinque, per la barra sotto la riga (28/11:
-     *                      «visibile anche nel pannello admin in piccolo sotto ogni utente»); null senza un tetto in dollari
      * @param figures       oggi, la settimana e il mese: spesa, token e aperture, ognuno sul suo massimo (28/11)
      * @param todayOpens  le aperture di oggi
      * @param monthOpens  le aperture nello stesso mese
@@ -84,7 +82,7 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
      */
     public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayDollars,
-            long todayTokens, BigDecimal monthDollars, BigDecimal capDollars, Integer weekPercent, AdminFigures figures,
+            long todayTokens, BigDecimal monthDollars, BigDecimal capDollars, AdminFigures figures,
             long todayOpens, long monthOpens, Long daysSinceSeen,
             String seenTime, String seenOn, long daysSinceJoined, boolean suspended, boolean adminEmail) {
 
@@ -114,11 +112,6 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
         /** Il numero da scrivere nella sua misura: 640, 412 (mila), 1,2 (milioni, con un decimale). */
         public Number tokensFigure() {
             return AdminFigures.Period.figureOf(todayTokens);
-        }
-
-        /** Il colore della barra sotto la riga, lo stesso della barra del menu ({@link UsageBar#levelFor}). */
-        public String weekLevel() {
-            return weekPercent == null ? "" : UsageBar.levelFor(weekPercent);
         }
 
         /** La parola del piano in vigore, la stessa di «I tuoi consensi». */

@@ -54640,6 +54640,15 @@ dollari tiene comunque. `app.ai.free.daily-athlete-token-cap` e `app.ai.pro.dail
 al giorno, dal 14/11: senza, un admin poteva spendere da solo il fusibile di tutti). Il fusibile dell'applicazione resta. Nella
 pagina «Utenti» il massimo dei token di oggi diventa il massimo in dollari di oggi tradotto al prezzo medio, con «≈».
 
+**E la pagina «Utenti» ha una barra per periodo, e in cima «Come funzionano i limiti»** (il mock approvato, «Fallo così»;
+chiesto: *«C'è un modo migliore di rappresentare la tabella? Poi mi serve che in alto spiega come funzionano i limiti così
+l'admin sa bene»*). Sotto ogni atleta oggi, la settimana e il mese, ognuno con il nome, le date, una barra con i dollari sul
+massimo accanto (gialla dal 70%, rossa dal 90%, come il menu) e sotto in piccolo i token e le aperture; «Senza limiti» ha la
+barra sui token di oggi. La tabellina di cifre di prima ripeteva nei massimi dei token i dollari tradotti, e a 360 punti si
+tagliava. In cima una piega, chiusa all'inizio, con le regole e i numeri presi dalla configurazione (`AdminUsers.limits`,
+`dto/LimitsSummary`): il dollaro come limite vero, il mese, la settimana, il giorno con il riporto, il riporto che si perde a
+fine settimana, il 25% dell'app, i contatori ancora attivi, gli admin, il prezzo medio dei token.
+
 **E nella pagina «Utenti» oggi, la settimana e il mese**, ognuno con le sue date (chiesto: *«Anche settimana»*, e *«la riga
 settimana e mese come la leggo? Negli ultimi 7 giorni?»* - no: la settimana e il mese del piano dell'atleta): per ognuno la
 spesa sul massimo (oggi quello che può ancora spendere in tutto, con il riporto della settimana; la settimana la sua parte; il
