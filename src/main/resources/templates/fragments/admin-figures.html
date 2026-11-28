@@ -38,7 +38,7 @@
             <span class="admin-period-bar" th:if="${period.percent() != null}">
                 <span class="ai-left-track"><span class="ai-left-fill"
                       th:classappend="'fill-' + ${period.percent()} + ' ' + ${period.level()}"></span></span>
-                <span class="admin-period-value" th:classappend="${period.over()} ? 'is-over'" th:text="${period.barOnDollars()} ? #{admin.users.dollarsOf(${spent}, ${most})}
+                <span class="admin-period-value" th:classappend="${at.index == 3 and period.over()} ? 'is-over'" th:text="${period.barOnDollars()} ? #{admin.users.dollarsOf(${spent}, ${most})}
                           : #{admin.users.tokensOf(${tokens}, ${tokensMost})}">0,03 / 0,29 $</span>
             </span>
             <!--/* Sotto: i token su quanti (28/11: «dicono solo token consumati ma non su quanti»), con «≈» quando il massimo e'

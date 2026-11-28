@@ -43,6 +43,8 @@ public class AdminUsersRepository {
      * @param pending    quanti account sono in attesa, in tutto l'elenco (anche con una ricerca)
      * @param enrolled   quanti sono iscritti (tutti gli altri), in tutto l'elenco (anche con una ricerca)
      * @param matches    quante righe trova la ricerca, in tutte le pagine (senza ricerca, tutto l'elenco)
+     * @param planAnchor il giorno vero del piano ({@code users.plan_anchor}, V259, 28/11): l'ultimo cambio verso un piano
+     *                   diverso, che riassegnare lo stesso piano non sposta; {@code planSince} se non è mai stato scritto
      */
     public record Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
             Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
@@ -160,7 +162,8 @@ public class AdminUsersRepository {
     }
 
     /**
-     * Quello che {@link #spendFrom} restituisce: un atleta, un modello, i token di oggi e quelli del mese del suo piano.
+     * Quello che {@link #spendFrom} restituisce: un atleta, un modello, i token di oggi, della settimana e del mese del suo
+     * piano, e del mese vero (dal giorno in cui il piano è cambiato davvero, 28/11).
      * Le stesse cifre di {@link AiCallRepository.ModelSpend}, che {@code AiSpendMeter} mette in dollari.
      */
     public record Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
@@ -334,7 +337,10 @@ public class AdminUsersRepository {
      *       di «Senza limiti».</li>
      *   <li><b>il giorno vero del piano si sposta solo con un piano diverso</b> ({@code plan_anchor}, V259, 28/11): lo
      *       stesso piano riassegnato fa ripartire mese e settimana ({@code plan_since}), ed è il reset; il giorno vero resta,
-     *       e la pagina ne conta il «mese vero», la spesa che il reset non azzera.</li>
+     *       e la pagina ne conta il «mese vero», la spesa che il reset non azzera. Il primo reset lo fissa al
+     *       {@code plan_since} di prima, o all'iscrizione per chi non l'ha mai avuto (un account nato dopo la V245, una prova
+     *       finita da sola): {@code AthletePlans.monthFrom} parte da lì, e per il Gratuito comunque dalla fine della prova
+     *       (revisione del 28/11).</li>
      * </ul>
      *
      * @param ownPlan se l'admin cambia il proprio piano, e quindi lo vive com'è
@@ -345,7 +351,7 @@ public class AdminUsersRepository {
         Timestamp at = Timestamp.from(since);
         jdbc.update("""
                 UPDATE users SET plan = ?, plan_since = ?, trial_owed = false,
-                       plan_anchor = CASE WHEN ? THEN ? ELSE COALESCE(plan_anchor, plan_since) END,
+                       plan_anchor = CASE WHEN ? THEN ? ELSE COALESCE(plan_anchor, plan_since, created_at) END,
                        admin_lives_plan = (admin_lives_plan OR ?),
                        trial_ends_at = CASE WHEN ? = 'FREE' AND trial_ends_at > ? THEN ? ELSE trial_ends_at END
                  WHERE id = ?
