@@ -39,6 +39,8 @@ class PlanLimitWordingTest {
             reasons.add(stop.name());
         }
         reasons.add(PlanLimit.AI_FOR_NOW);
+        // La spesa di più giorni fatta in uno (28/11): la frase dice il giorno in cui torna.
+        reasons.add(PlanLimit.SPEND_DAYS_REACHED);
         for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
             for (String reason : reasons) {
                 String key = new PlanLimit(reason, null, null, true).messageKey();
@@ -48,7 +50,7 @@ class PlanLimitWordingTest {
                     assertThat(said).as(key).contains("l'AI");
                 }
             }
-            for (String period : List.of("DAY", "WEEK", "MONTH")) {
+            for (String period : List.of("DAY", PlanLimit.DAYS, "WEEK", "MONTH")) {
                 String said = messages.getMessage(new PlanLimit("X", period, null, true).coachBackKey(),
                         new Object[] {"10 dicembre"}, locale);
                 assertThat(said).doesNotContain("{0}");
@@ -62,20 +64,25 @@ class PlanLimitWordingTest {
                 .isEqualTo("Quasi finita l'AI della settimana: si rinnova lunedì 24.");
     }
 
+    /**
+     * Le chiavi che contano si accordano. Fino al 28/11 qui c'erano le domande e le foto di «I piani» («1 domanda al coach e 1
+     * foto a settimana»), che non hanno più un numero (il limite è la spesa); la guardia resta sui giorni della prova e passa
+     * alle aperture della pagina «Utenti», che contano anche loro fino a uno.
+     */
     @Test
-    @DisplayName("i numeri di «I piani» si accordano: una domanda, cinque domande, un giorno, quattordici giorni")
-    void thePlansCountAgree() {
+    @DisplayName("le chiavi che contano si accordano: un giorno, quattordici giorni, una apertura, nove aperture")
+    void theCountedKeysAgree() {
         ResourceBundleMessageSource messages = messages();
-        assertThat(messages.getMessage("plans.FREE.ai", new Object[] {1, 1}, Locale.ITALIAN))
-                .isEqualTo("1 domanda al coach e 1 foto a settimana");
-        assertThat(messages.getMessage("plans.FREE.ai", new Object[] {5, 3}, Locale.ITALIAN))
-                .isEqualTo("5 domande al coach e 3 foto a settimana");
-        assertThat(messages.getMessage("plans.FREE.ai", new Object[] {1, 1}, Locale.ENGLISH))
-                .isEqualTo("1 question to the coach and 1 photo a week");
         assertThat(messages.getMessage("plans.soon", new Object[] {1}, Locale.ITALIAN)).contains("con 1 giorno di Pro")
                 .startsWith("L'abbonamento");
         assertThat(messages.getMessage("plans.soon", new Object[] {14}, Locale.ENGLISH)).contains("with 14 days of Pro");
-        assertThat(messages.getMessage("plans.PRO.photos", new Object[] {1}, Locale.ENGLISH))
-                .startsWith("1 photo a day");
+        assertThat(messages.getMessage("admin.users.periodSub", new Object[] {"412k", 1L}, Locale.ITALIAN))
+                .isEqualTo("412k token · 1 apertura");
+        assertThat(messages.getMessage("admin.users.periodSubOf", new Object[] {"412k", "2,4M", 9L}, Locale.ITALIAN))
+                .isEqualTo("412k / ≈2,4M token · 9 aperture");
+        assertThat(messages.getMessage("admin.users.periodSubOf", new Object[] {"412k", "2.4M", 1L}, Locale.ENGLISH))
+                .isEqualTo("412k / ≈2.4M tokens · 1 open");
+        assertThat(messages.getMessage("plans.FREE.ai", null, Locale.ITALIAN)).as("nessun numero: il limite è la spesa")
+                .doesNotContainPattern("[0-9{]");
     }
 }

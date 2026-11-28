@@ -100,7 +100,7 @@ class AWithheldReadingIsNotAskedAgainTest {
     }
 
     private void theModelsReadingIsWithheld() {
-        when(oneShot.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
+        when(oneShot.askForAdvice(any(), anyString(), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any()))
                 .thenReturn(GymCoachReply.unavailable(CoachTopicPolicy.WITHHELD_KEY));
     }
 
@@ -122,7 +122,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         visit();
 
         verify(oneShot, times(1))
-                .askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), anyString(), any());
+                .askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
         assertThat(onFile.get(DashboardBox.LOAD).isWithheld()).isTrue();
         assertThat(service.needingAdvice(ATHLETE, dashboard.summaryFor(ATHLETE)))
                 .doesNotContain(DashboardBox.LOAD);
@@ -138,7 +138,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         visit();
 
         verify(oneShot, times(2))
-                .askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), anyString(), any());
+                .askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
     }
 
     @Test
@@ -170,7 +170,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         assertThat(again.isAnswered()).isFalse();
         assertThat(again.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
         verify(oneShot, times(1))
-                .askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), anyString(), any());
+                .askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
     }
 
     /**

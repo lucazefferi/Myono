@@ -103,20 +103,15 @@ class AthleteMomentTest {
     }
 
     /**
-     * Three stretches, because the advice is stored and read later.
-     *
-     * <p>"You have eaten nothing yet" is a day to set up at eight in the morning and a day that went
-     * wrong at nine in the evening, and until the fingerprint carried the hour the card wrote the
-     * first one and left it there.
+     * Il commento resta tutto il giorno (27/11): l'impronta dei riquadri non porta più la fascia del giorno, quindi il
+     * prompt lo dice al coach, o un commento delle otto direbbe «stamattina» alle nove di sera.
      */
     @Test
-    @DisplayName("the day has three stretches, and they are the advice's own clock")
-    void theStretchesOfTheDay() {
-        assertThat(AthleteMoment.stretchOfDay(LocalTime.of(0, 0))).isEqualTo("am");
-        assertThat(AthleteMoment.stretchOfDay(LocalTime.of(11, 59))).isEqualTo("am");
-        assertThat(AthleteMoment.stretchOfDay(LocalTime.of(12, 0))).isEqualTo("pm");
-        assertThat(AthleteMoment.stretchOfDay(LocalTime.of(17, 59))).isEqualTo("pm");
-        assertThat(AthleteMoment.stretchOfDay(LocalTime.of(18, 0))).isEqualTo("eve");
-        assertThat(AthleteMoment.stretchOfDay(LocalTime.of(23, 59))).isEqualTo("eve");
+    @DisplayName("il prompt dei riquadri dice che il testo resta per il resto del giorno")
+    void theAdviceHoldsForTheRestOfTheDay() {
+        StringBuilder text = new StringBuilder();
+        AthleteMoment.appendNow(text, new app.myono.dto.AthleteNow(ROME, TODAY, LocalTime.of(8, 0)));
+        assertThat(text.toString()).contains(AthleteMoment.HOLDS_FOR_THE_DAY)
+                .contains("stays on screen for the rest of today");
     }
 }

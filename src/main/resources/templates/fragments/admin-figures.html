@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/*
+  Le cifre di un atleta nella pagina «Utenti» (28/11), sotto il nome: oggi, la settimana e il mese del suo piano, con le date,
+  ognuno con la sua barra - la spesa in dollari sul suo massimo - e sotto i token e le aperture; poi l'ultimo accesso. La settimana e il mese sono quelli del piano dell'atleta (dal giorno in cui
+  e' partito), non gli ultimi 7 o 30 giorni: per questo le date. Chiesto cosi': «oltre al numero di dollari
+  spesi / massimi e token spesi / massimi», «Pk non metti anche token mese? E euro giorno?», e «Non si capisce più che
+  significa 31 mese», «E oggi 18:42 che significa»: fino ad allora erano righe in fila senza etichetta («0,03 $ oggi · 0,31 su
+  2,81 $», «Oggi 18:42 · 35 nel mese»), e a 360 punti si tagliavano.
+
+  Un frammento solo, che le tre forme della riga (il piano, l'eliminazione, l'altro admin) richiamano: tre copie sono tre
+  posti dove una cifra si dimentica. Solo <span>, perche' sta dentro a un collegamento. I massimi: il tetto al mese in dollari
+  (niente per «Senza limiti») e il tetto in token del giorno; il mese non ha un tetto in token.
+*/-->
+<th:block th:fragment="figures(line)">
+    <!--/* Una barra per periodo (28/11, il mock approvato «Fallo così»): il nome e le date, la barra con i dollari sul
+         massimo accanto, e sotto in piccolo i token e le aperture. Fino al mock era una tabellina di cifre, e i massimi dei
+         token ripetevano i dollari tradotti. «Senza limiti», che i dollari non li ha, ha la barra sui token di oggi. */-->
+    <th:block th:each="period, at : ${ {line.figures().today(), line.figures().week(), line.figures().month()} }"
+              th:if="${period != null}"
+              th:with="name=${at.index == 0} ? #{admin.users.fig.today} : (${at.index == 1} ? #{admin.users.fig.week} : #{admin.users.fig.month}),
+                       days=${when == null or period.from() == null} ? ''
+                           : (${period.oneDay()} ? ${when.formatDate(period.from(), 'd MMM')}
+                           : (${period.from().getMonth() == period.to().getMonth()}
+                               ? ${when.formatDate(period.from(), 'd')} + '–' + ${when.formatDate(period.to(), 'd MMM')}
+                               : ${when.formatDate(period.from(), 'd MMM')} + ' – ' + ${when.formatDate(period.to(), 'd MMM')})),
+                       spent=${#numbers.formatDecimal(period.dollars(), 1, 'DEFAULT', period.moneyDigits(), 'DEFAULT')},
+                       most=${period.dollarsMax() == null} ? null : ${#numbers.formatDecimal(period.dollarsMax(), 1, 'DEFAULT', period.moneyDigits(), 'DEFAULT')},
+                       tokens=#{${'admin.users.tokenFigure.' + period.tokensScale()}(${period.tokensFigure()})},
+                       tokensMost=#{${'admin.users.tokenFigure.' + period.tokensMaxScale()}(${period.tokensMaxFigure()})}">
+        <span class="admin-period">
+            <span class="admin-period-name"><span class="admin-fig-label" th:text="${name}">Oggi</span><span
+                  class="admin-fig-days" th:text="${days}">28 nov</span></span>
+            <span class="admin-period-bar" th:if="${period.percent() != null}">
+                <span class="ai-left-track"><span class="ai-left-fill"
+                      th:classappend="'fill-' + ${period.percent()} + ' ' + ${period.level()}"></span></span>
+                <span class="admin-period-value" th:text="${period.barOnDollars()} ? #{admin.users.dollarsOf(${spent}, ${most})}
+                          : #{admin.users.tokensOf(${tokens}, ${tokensMost})}">0,03 / 0,29 $</span>
+            </span>
+            <!--/* Sotto: i token su quanti (28/11: «dicono solo token consumati ma non su quanti»), con «≈» quando il massimo e'
+                 la traduzione dei dollari, e le aperture. «Senza limiti»: i dollari, e i token dove la barra non li dice. */-->
+            <span class="admin-period-sub" th:text="${period.barOnDollars()}
+                      ? (${period.tokensMax() > 0} ? #{admin.users.periodSubOf(${tokens}, ${tokensMost}, ${period.opens()})}
+                          : #{admin.users.periodSub(${tokens}, ${period.opens()})})
+                      : (${period.percent() != null} ? #{admin.users.periodSubDollars(${spent}, ${period.opens()})}
+                          : #{admin.users.periodSubAll(${tokens}, ${spent}, ${period.opens()})})">412k / ≈2,4M token · 2 aperture</span>
+        </span>
+    </th:block>
+    <span class="record-sub admin-seen" th:text="${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}
+              : (${line.daysSinceSeen() == 0} ? #{admin.users.lastSeen.today(${line.seenTime()})}
+              : (${line.daysSinceSeen() == 1} ? #{admin.users.lastSeen.yesterday(${line.seenTime()})}
+              : #{admin.users.lastSeen.daysAgo(${line.daysSinceSeen()})}))">Ultimo accesso oggi alle 18:42</span>
+</th:block>
+</body>
+</html>

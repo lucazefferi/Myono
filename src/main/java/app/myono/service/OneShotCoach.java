@@ -79,7 +79,7 @@ public class OneShotCoach {
      */
     public GymCoachReply ask(UUID userId, String feature, String systemPrompt, String context,
             ErrorKeys errorKeys) {
-        return ask(userId, feature, systemPrompt, context, errorKeys, Lane.QUESTION);
+        return ask(userId, feature, systemPrompt, () -> context, errorKeys, Lane.QUESTION);
     }
 
     /**
@@ -100,6 +100,16 @@ public class OneShotCoach {
      */
     public GymCoachReply askForAdvice(UUID userId, String feature, String systemPrompt,
             String context, ErrorKeys errorKeys) {
+        return askForAdvice(userId, feature, systemPrompt, () -> context, errorKeys);
+    }
+
+    /**
+     * Lo stesso, con il contesto preparato solo se la chiamata passa i tetti (revisione del 27/11): un riquadro della Home
+     * fermo dalla parte automatica della settimana costruiva il suo prompt intero - dieci letture e più - per sentirsi dire di
+     * no, a ogni apertura della Home.
+     */
+    public GymCoachReply askForAdvice(UUID userId, String feature, String systemPrompt,
+            java.util.function.Supplier<String> context, ErrorKeys errorKeys) {
         return ask(userId, AiBudgetGuard.ADVICE_PREFIX + feature, systemPrompt, context,
                 errorKeys, Lane.ADVICE);
     }
@@ -115,7 +125,8 @@ public class OneShotCoach {
      * @return il testo controllato, o vuoto se non c'è (niente fornitore, tetto pieno, risposta trattenuta, errore)
      */
     public java.util.Optional<String> writeForTheChat(UUID userId, String feature, String systemPrompt, String context) {
-        Written written = write(userId, feature, systemPrompt, context, ErrorKeys.under("coach.oneShot"), Lane.SERVICE);
+        Written written = write(userId, feature, systemPrompt, () -> context, ErrorKeys.under("coach.oneShot"),
+                Lane.SERVICE);
         return java.util.Optional.ofNullable(written.text());
     }
 
@@ -129,15 +140,15 @@ public class OneShotCoach {
         }
     }
 
-    private GymCoachReply ask(UUID userId, String feature, String systemPrompt, String context,
-            ErrorKeys errorKeys, Lane lane) {
+    private GymCoachReply ask(UUID userId, String feature, String systemPrompt,
+            java.util.function.Supplier<String> context, ErrorKeys errorKeys, Lane lane) {
         Written written = write(userId, feature, systemPrompt, context, errorKeys, lane);
         return written.text() == null ? GymCoachReply.unavailable(written.failure())
                 : GymCoachReply.answered(renderer.toSafeHtml(written.text()));
     }
 
-    private Written write(UUID userId, String feature, String systemPrompt, String context,
-            ErrorKeys errorKeys, Lane lane) {
+    private Written write(UUID userId, String feature, String systemPrompt,
+            java.util.function.Supplier<String> context, ErrorKeys errorKeys, Lane lane) {
 
         AiBudgetGuard.Refusal refusal = switch (lane) {
             case QUESTION -> budget.checkAllowance(userId);
@@ -167,6 +178,10 @@ public class OneShotCoach {
             log.debug("A one-shot comment was requested but no AI provider is configured");
             return Written.failed(errorKeys.unavailable());
         }
+
+        // Il contesto adesso, dopo i tetti e prima del posto e della prenotazione (revisione del 28/11): preparato dentro
+        // alla chiamata, un errore nel costruirlo lasciava una riga prenotata che pesava la sua stima per un quarto d'ora.
+        String prompt = context.get();
 
         if (!budget.tryAcquireCallSlot(userId)) {
             return Written.failed(errorKeys.busy());
@@ -219,7 +234,7 @@ public class OneShotCoach {
                     .system(speak + systemPrompt + SecureCoachPrompt.WHEN_IT_HURTS
                             + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
                             + language.registerFor(speaks) + speak)
-                    .user(context)
+                    .user(prompt)
                     .options(ChatOptions.builder()
                             .maxTokens(ROOM_TO_EXPLAIN)
                             .temperature(ENOUGH_TO_COMMIT))

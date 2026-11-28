@@ -28,84 +28,53 @@
   Nothing is shown to an account configured without a ceiling: a counter that never moves is
   furniture. And nothing is shown on a screen that does not put the allowance on the model.
 
-  SOLO AGLI ADMIN, DAL 22/11 SERA (DECISIONI 2026-11-22 (10), punto 6; lotto 5): AiAllowanceAdvice mette aiAllowance solo
-  per loro, e per gli altri non legge niente. Agli atleti l'utilizzo si dice solo quando serve - l'avviso all'80% della
-  settimana nella chat, la frase al limite - perché chi vede quanto gli resta è spinto a consumare (2026-11-21 (8), regola
-  5). L'admin che vive un piano per provarlo vede il contatore di quel piano; «Senza limiti» niente, come sopra.
+  PER TUTTI, DAL 28/11 (DECISIONI 2026-11-28): una barra sola, la spesa della settimana, per ogni piano tranne «Senza
+  limiti», che non ha niente da misurare. Fino ad allora era solo degli admin, con le due barre qui sopra, e agli atleti
+  l'utilizzo si diceva solo all'80% della settimana e al limite (2026-11-21 (8), regola 5: «mai una barra né una
+  percentuale»); il 28/11 la regola si e' ribaltata.
 */-->
-<details class="explain ai-left" th:fragment="counters"
-         th:if="${aiAllowance != null and !aiAllowance.unlimited()}">
-    <!--/* Le due cifre stanno DENTRO al <summary>, che e' la parte sempre visibile: aprire il menu
-         deve mostrarle, e il "?" deve spiegarle. Se stessero nel corpo si vedrebbero solo dopo aver
-         premuto, e i contatori che si nascondono sono contatori che non esistono. */-->
+<details id="ai-usage" class="explain ai-left" th:fragment="counters"
+         th:if="${aiLimits != null and aiLimits.usage() != null}"
+         th:with="usage=${aiLimits.usage()}"
+         th:hx-get="@{/ai/usage}" hx-trigger="drawer-opened" hx-swap="outerHTML">
+    <!--/* Si rilegge quando il menu si apre (revisione del 28/11, come il riquadro dei costi degli admin): Home, Calendario e
+         Chat cambiano senza ridisegnare il menu, e dopo dieci domande in chat la barra avrebbe ancora la cifra di prima. */-->
+    <!--/* Il th:if prima del th:with, e non sulla variabile: sullo stesso elemento Thymeleaf valuta th:if per primo. */-->
+    <!--/* La barra sta DENTRO al <summary>, la parte sempre visibile: aprire il menu deve mostrarla, e il "?" spiega a cosa
+         serve. Nel corpo si vedrebbe solo dopo aver premuto, e un contatore che si nasconde e' un contatore che non esiste. */-->
     <summary>
-        <span class="ai-left-head" th:text="#{ai.left.heading}">Left today</span>
+        <span class="ai-left-head" th:text="#{ai.left.heading}">Coach this week</span>
         <span class="explain-mark" aria-hidden="true">?</span>
         <!--/*
-          Due righe, come la schermata d'uso che l'atleta gia' conosce: titolo a sinistra, "N%
-          utilizzato" a destra, e sotto una barra larga quanto il pannello. Indicata come
-          riferimento - "deve essere una cosa del genere, graficamente come e' su Claude" - dopo una
-          prima versione a due colonnine strette, che di quella schermata aveva preso l'idea e non la
-          forma.
+          UNA BARRA SOLA, DAL 28/11 (DECISIONI 2026-11-28): «un unica barra di consumo per tutti gli utenti, stile Claude, che
+          ti dice anche tra quante ore ripristina l'uso del coach». Fino ad allora erano due, le domande e i commenti, e solo
+          per gli admin: due riserve contate a numero di azioni, mentre quello che costa e' quanto pesa ogni richiesta. La
+          barra e' la spesa della settimana sulla sua parte del tetto al mese (AiBudgetGuard.Allowance#usage), come la
+          schermata d'uso di Claude: il nome a sinistra, "N% usato" a destra, sotto la barra larga quanto il pannello, e
+          sotto ancora quando si ripristina.
 
-          Percentuale e basta, nessun conteggio. Le cifre c'erano - "25 domande tue" - e
-          contraddicevano l'istruzione che ha prodotto tutto il resto: il "?" e' stato svuotato dei
-          tetti perche' l'atleta non sappia quante ne ha, e un titolo che diceva 25 lo rivelava in
-          corpo piu' grande della frase che lo stava nascondendo. Una percentuale dice a che punto
-          della giornata si e' senza dire quanto e' lunga la giornata.
+          Percentuale e basta, nessuna cifra in dollari: il tetto di un piano non si dice.
 
-          La larghezza arriva come classe e non come stile in linea: la nostra
-          Content-Security-Policy non ammette il secondo. Sono le stesse fill-N delle barre dei
-          macro.
+          La larghezza arriva come classe e non come stile in linea: la nostra Content-Security-Policy non ammette il
+          secondo. Sono le stesse fill-N delle barre dei macro.
         */-->
         <span class="ai-left-meters">
             <span class="ai-left-meter">
                 <span class="ai-left-line">
-                    <span class="ai-left-what" th:text="#{ai.left.questions}">your questions</span>
-                    <span class="ai-left-pct"
-                          th:text="#{ai.left.used(${aiAllowance.usedPercent()})}">40% used</span>
+                    <span class="ai-left-what" th:text="#{ai.usage.week}">This week</span>
+                    <span class="ai-left-pct" th:text="#{ai.left.used(${usage.percent()})}">40% used</span>
                 </span>
                 <span class="ai-left-track">
-                    <span class="ai-left-fill"
-                          th:classappend="'fill-' + ${aiAllowance.usedPercent()}
-                                          + ' ' + ${aiAllowance.usedLevel()}"></span>
+                    <span class="ai-left-fill" th:classappend="'fill-' + ${usage.percent()} + ' ' + ${usage.level()}"></span>
                 </span>
             </span>
-
-            <span class="ai-left-meter">
-                <span class="ai-left-line">
-                    <span class="ai-left-what" th:text="#{ai.left.advice}">coach comments</span>
-                    <span class="ai-left-pct"
-                          th:text="#{ai.left.used(${aiAllowance.adviceUsedPercent()})}">10% used</span>
-                </span>
-                <span class="ai-left-track">
-                    <span class="ai-left-fill"
-                          th:classappend="'fill-' + ${aiAllowance.adviceUsedPercent()}
-                                          + ' ' + ${aiAllowance.adviceUsedLevel()}"></span>
-                </span>
-            </span>
-
-            <!--/* Una volta sola, e non sotto ogni barra: le due riserve si riazzerano insieme,
-                 perche' contano dalla stessa finestra - si apre alla prima domanda e dura da venti a
-                 ventiquattro ore (AthleteClock.allowanceWindowStart; non la mezzanotte, che e' quello
-                 che questo commento diceva: scan S-075, S-129). Ripeterlo due volte sarebbe la stessa
-                 frase scritta due volte per somigliare a una schermata dove i due tempi sono diversi. */-->
-            <span class="ai-left-reset" th:text="#{ai.left.reset}">Resets within 24 hours</span>
+            <span class="ai-left-reset"
+                  th:with="day=${usage.day() != null and when != null} ? ${when.formatDate(usage.day(), usage.dayPattern())} : ''"
+                  th:text="#{${usage.resetKey()}(${usage.hours()}, ${usage.minutes()}, ${day})}">Renews on Monday 1</span>
         </span>
     </summary>
-    <!--/*
-      La frase non dice piu' quante interazioni ci sono in un giorno.
-
-      Le diceva, e c'era una ragione: i due tetti arrivavano dal server come parametri, cosi' una
-      riga di copy non poteva diventare falsa il giorno in cui la configurazione cambiava. Sono
-      state tolte per una ragione diversa e dichiarata: "nel ? non specificare quante interazioni
-      puoi fare, questo ci permette di tenere sulle spine lo user e di invogliare a comprare il
-      premium".
-
-      Quello che resta e' la parte che serve davvero a chi apre il "?": perche' le riserve sono due
-      e non una. Quando si riazzerano lo dice il pannello, sotto le barre.
-    */-->
-    <p class="explain-body" th:text="#{ai.left.body}">Two separate allowances.</p>
+    <!--/* A cosa serve, in una frase, e non come funziona (04/11): le regole stanno in docs/prodotto/LIMITI.md. */-->
+    <p class="explain-body" th:text="#{ai.left.body}">How much of the coach you have used this week.</p>
 </details>
 
 </body>

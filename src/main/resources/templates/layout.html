@@ -375,13 +375,9 @@
         </label>
     </div>
 
-    <!--/* I due tetti giornalieri, in cima al menu.
-
-         Erano sulla home, prima come blocco e poi come riga sotto l'anello, e tutte e due le volte
-         il problema era lo stesso: spingevano in basso le cifre di cui l'anello e' fatto. Qui non
-         spingono niente - la home torna esattamente com'era - e c'e' lo spazio per scriverli
-         grandi. Il costo e' che vanno cercati, ed e' per questo che il "?" resta: chi apre il menu
-         trova sia i numeri sia il perche' sono due. */-->
+    <!--/* La barra di consumo della settimana, in cima al menu, per tutti (28/11; fino ad allora due tetti giornalieri, solo
+         agli admin). Era sulla home, come blocco e come riga sotto l'anello, e spingeva in basso le cifre di cui l'anello
+         e' fatto: qui non spinge niente. Il "?" dice a cosa serve. */-->
     <div th:replace="~{fragments/ai-allowance :: counters}"></div>
     <!--/* E sotto, per gli admin (ADMIN_ACCOUNTS), quanto ha speso il modello (04/10). */-->
     <div th:replace="~{fragments/ai-spend :: meter}"></div>

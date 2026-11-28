@@ -258,4 +258,4 @@ V254__the_running_inside_a_hyrox_session.sql 256062778
 V255__where_the_last_access_came_from.sql 870541439
 V256__a_passed_pain_is_remembered.sql 297261318
 V257__the_notes_are_tidied_once_more.sql -1879478968
-V258__the_coach_can_knock.sql 1744422739
+V258__the_coach_can_knock.sql -426127529

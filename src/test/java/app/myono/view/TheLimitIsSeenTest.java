@@ -35,7 +35,6 @@ import app.myono.dto.GymCoachReply;
 import app.myono.dto.PlanLimit;
 import app.myono.model.DashboardBox;
 import app.myono.model.PlanInForce;
-import app.myono.security.AdminAccounts;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AiBudgetGuard;
@@ -287,35 +286,52 @@ class TheLimitIsSeenTest {
         assertThat(css).contains(".readiness-fallback:has(+ .box-comment .ai-feedback) { display: none; }");
     }
 
+    /**
+     * La barra di consumo per tutti (28/11, DECISIONI 2026-11-28): il menu di un atleta la legge da {@code aiLimits}, una
+     * lettura alla prima pagina che la chiede; fino al 28/11 «Rimasti oggi» era solo degli admin.
+     */
     @Test
-    @DisplayName("«Rimasti oggi» solo agli admin: per gli altri nessun contatore e nessuna lettura, aiLimits solo se chiesto")
-    void theCounterIsTheAdminsOnly() {
+    @DisplayName("la barra di consumo è nel menu di tutti, dalla lettura sola di aiLimits")
+    void theBarIsInEveryonesDrawer() {
         UUID athlete = UUID.randomUUID();
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.find()).thenReturn(Optional.of(new CurrentUser(athlete, "g@example.com", "Giulia",
                 app.myono.model.Role.USER)));
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
-        AdminAccounts admins = mock(AdminAccounts.class);
         AiAllowanceAdvice advice = new AiAllowanceAdvice(current, budget, mock(app.myono.service.AiSpendMeter.class),
-                mock(app.myono.controller.CurrentAthlete.class), admins);
-
-        assertThat(advice.allowance()).as("un atleta: niente contatore").isNull();
+                mock(app.myono.controller.CurrentAthlete.class));
         AiLimits limits = advice.limits();
         verify(budget, never()).allowance(athlete);
-        assertThat(limits).as("pronto, e vuoto finché una pagina non chiede").isNotNull();
+        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO, week("0.35")));
 
-        when(admins.isAdmin(athlete)).thenReturn(true);
-        when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.UNLIMITED, null));
-        assertThat(advice.allowance()).as("un admin: il contatore").isNotNull();
+        assertThat(limits.usage()).as("un atleta Pro: la barra").isNotNull();
+        assertThat(limits.photos()).isNull();
+        verify(budget, org.mockito.Mockito.times(1)).allowance(athlete);
     }
 
     @Test
-    @DisplayName("il menu di un atleta non ha «Rimasti oggi»; quello di un admin che vive un piano sì")
-    void theDrawerOfAnAthleteHasNoCounter() {
+    @DisplayName("il menu dice la settimana usata e quando si rinnova; «Senza limiti» niente")
+    void theDrawerSaysTheWeek() {
         Map<String, Object> model = new HashMap<>();
-        model.put("aiAllowance", null);
+        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        model.put("aiLimits", new AiLimits(() -> allowance(PlanInForce.PRO, week("0.35"))));
+        String drawer = read(TemplatePages.view("fragments/ai-allowance :: counters", model));
+        assertThat(drawer).contains("Questa settimana").contains("50% usato").contains("Si rinnova martedì 24");
+        // E si rilegge quando il menu si apre (revisione del 28/11): Home, Calendario e Chat cambiano senza ridisegnare il
+        // menu, e la barra restava alla cifra del primo caricamento.
+        assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).contains("id=\"ai-usage\"")
+                .contains("hx-get=\"/ai/usage\"").contains("hx-trigger=\"drawer-opened\"");
+        assertThat(new app.myono.controller.AiSpendController().usage()).isEqualTo("fragments/ai-allowance :: counters");
+
+        model.put("aiLimits", new AiLimits(() -> allowance(PlanInForce.UNLIMITED, null)));
         assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).doesNotContain("ai-left");
-        model.put("aiAllowance", allowance(PlanInForce.PRO, null));
-        assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).contains("ai-left");
+        model.put("aiLimits", null);
+        assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).doesNotContain("ai-left");
+    }
+
+    /** Una settimana del Pro di prova, 0,70 $, con {@code dollars} spesi. */
+    private static MonthlySpend.Standing week(String dollars) {
+        return new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, null, null, null, false, 0, 0, 0,
+                null, new java.math.BigDecimal(dollars), new java.math.BigDecimal("0.70"), null);
     }
 }

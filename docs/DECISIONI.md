@@ -1046,7 +1046,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 - 2026-11-27 (3) — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
 - 2026-11-27 (6) — La cartolina nell'app: «Salva l'immagine» e «Condividi» li fa il telefono, non la condivisione di WKWebView
-- 2026-11-27 (9) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
+- 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
 
 ### Sicurezza, dati e produzione
 
@@ -1143,6 +1143,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-25 (2) — La pagina «App» degli admin conta gli atleti, non gli admin
 - 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi, e il freno giornaliero conta il consumo vero: la cache a un decimo
 - 2026-11-27 (5) — Le cifre di costo dell'AI in dollari, come la fattura, e il tetto al mese tarato in dollari
+- 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
+- 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54520,7 +54522,181 @@ minuto per atleta (`HealthRequestFilter`).
 **Prove**: `mobile/tests/protocol.test.mjs`, *la lettura breve chiede gli allenamenti degli ultimi 7 giorni* (i 7 giorni, mai
 prima dell'inizio del server, null su una finestra che non si legge), vista rossa senza la funzione.
 
-## 2026-11-27 (9) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
+## 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
+
+**Che cosa non andava.** Il 27/11 la domanda era sui limiti (*«25 domande corte possono consumare molto di meno di 10
+domande lunghissime»*), e prima di cambiarli si è guardato dove va la spesa, con quattro query sul registro `ai_calls` lanciate
+da Railway e la pagina d'uso di OpenAI.
+
+- **Il registro conta giusto.** Dal 1 al 27/11 OpenAI dice 38.428.912 token e 4,47 $, il registro 37.406.941 token e 4,30 $:
+  il 2,7% dei token e il 4% della spesa in meno, che non cambia un tetto. Nessuna chiamata di gpt-6-luna è rimasta senza
+  token. Restano fuori, per come è fatto il registro, le chiamate degli account eliminati (si cancellano con l'account), gli
+  embedding (la riga non scrive i token) e un primo tentativo fatturato prima di un ritentativo; e il progetto di OpenAI si
+  chiama «Stoody test», quindi se la chiave è usata anche fuori dalla produzione quella parte il registro non la vede.
+- **I commenti della Home erano metà della spesa**: negli ultimi 7 giorni 0,77 $ su 1,50 $, contro 0,30 $ delle domande e 0,09 $
+  delle foto; con i messaggi della giornata il lavoro che l'atleta non chiede passava il 60%. Un commento costava più di una
+  domanda in chat (0,25 contro 0,20 centesimi).
+- **La fascia del giorno li riscriveva tre volte al giorno.** Il Carico, l'Ultima sessione e i Piani si riscrivevano 3,1-3,3
+  volte al giorno per atleta, una per fascia (mattina, pomeriggio, sera); l'Alimentazione, che la fascia non la guarda, 1,1.
+  Il Carico da solo era quasi un terzo della spesa dell'app (0,48 $).
+- **Il Carico si scriveva anche per chi non apriva la Home**: dal 19/11 lo riscriveva il buongiorno delle 8 (Davide: *«Non è
+  possibile che alle 8 del mattino arrivi il messaggio del buongiorno e di conseguenza il consiglio in home non si aggiorni
+  assieme»*), e 46 buongiorni in 7 giorni erano altrettanti Carichi pagati prima di sapere se qualcuno li avrebbe letti.
+- **Il ragionamento è il 90% dell'uscita dei commenti** (il Carico scrive circa 350 token e ne paga 3.732: i commenti ragionano
+  a `medium`, la chat a `low`). Resta così, per scelta: vedi sotto.
+
+**Cosa cambia.**
+
+1. **Il giorno al posto della fascia** nell'impronta dei riquadri (`DashboardCommentService.sharedFacts`): un riquadro si
+   riscrive quando cambia un fatto (un allenamento, una nota, un check-up, le sedute) e al giorno nuovo, non più a ogni fascia.
+   Il giorno e non niente, perché l'Ultima sessione e i Piani il giorno nuovo non li riscrive la loro regola (`ON_EVENT`), e un
+   «oggi» scritto ieri resterebbe lì. Il prompt dice al coach che il testo resta sullo schermo per il resto del giorno e non
+   va legato all'ora in cui è scritto (`AthleteMoment.HOLDS_FOR_THE_DAY`, nell'impronta del prompt: dopo il rilascio ogni
+   riquadro si riscrive una volta). `AthleteMoment.stretchOfDay` non c'è più.
+2. **Il Carico solo quando si apre la Home**: il buongiorno non lo riscrive più (`DashboardCommentService.onTheDayOpened` e
+   l'evento `DayMessageWritten` tolti). Chi apre la Home dopo il buongiorno ha il Carico di oggi dopo qualche secondo,
+   scritto con il buongiorno davanti (`HomeAndChat`), quindi i due dicono la stessa cosa; non è più pronto in anticipo.
+   **E l'impronta del Carico porta il buongiorno di oggi** (`ChatHistoryService.openedToday`, il segno `-open`): la
+   revisione indipendente ha visto che una Home aperta alle 7:30 avrebbe tenuto fino a sera un Carico scritto prima del
+   buongiorno, il difetto stesso del 19/11; con il segno si riscrive una volta alla prima apertura dopo le 8 (una lettura in
+   più per pagina, sull'atleta). Deciso il 27/11 sapendo della richiesta di Davide del 19/11.
+3. **Un tetto del 25% per quello che l'app fa da sola** (`AiBudgetGuard.UNPROMPTED_SHARE_PERCENT`, `isUnprompted`): tutta la
+   corsia dei commenti (`advice:`: i riquadri della Home, il commento sull'efficacia di un allenamento, il perché del controllo
+   del mattino, **e anche il bottone del riquadro del cibo**, che l'atleta preme ma che sta nella stessa corsia), i messaggi della
+   giornata (`service:day-`) e la domanda su una nota (`service:note-follow-up`) si fermano al 25% della quota della settimana,
+   con la regola del giorno i della spesa e **un giorno di vantaggio** (`MonthlySpend`: il giorno i vale i + 1 giorni; la
+   revisione di Fable ha visto che il 25% del solo primo giorno di un Pro, 2,5 centesimi, lo passava una Home con quattro
+   riquadri da riscrivere dopo il buongiorno, pesati alla stima mentre sono in volo). Oltre, i riquadri hanno le frasi di Java del Gratuito e la riga
+   grigia «Il coach torna …», e i messaggi della giornata non si scrivono: il buongiorno del modello non è più «in arrivo»
+   (`DayBookends.openingExpected`, `AiBudgetGuard.unpromptedStopped`), quindi i messaggi di Java del mattino non lo aspettano
+   fino a mezzogiorno - la revisione indipendente l'ha trovato - e il giro ogni 5 minuti non prepara il contesto. **Le domande
+   in chat e le foto dell'atleta restano intatte**, con la spesa intera. Il rifiuto ha un nome suo nel registro
+   (`unprompted_spend_day_reached`, `unprompted_spend_week_reached`) e non conta come limite della spesa toccato nella pagina
+   «App», perché la spesa dell'atleta non è finita. Il resto del servizio (il riassunto della chat, la lettura degli
+   esercizi, le note unite o divise, i nomi degli sport, i tempi degli infortuni) non conta: pochi centesimi al mese, e senza
+   di lui si fermerebbero il dolore e la settimana. La query della spesa scrive gli stessi tre modelli come testo
+   (`TheUnpromptedShareIsOneRuleTest` li tiene uguali).
+
+**La stima**, sui numeri della settimana: i commenti da 0,77 $ a circa 0,37 $, tutta l'app da 1,50 $ a circa 1,05 $ (−30%); un
+Pro molto attivo spenderebbe in automatico circa 0,50 $ al mese, il 18% dei suoi 2,81 $, sotto il tetto. Si verifica con le
+stesse query una settimana dopo il rilascio.
+
+**Cosa non si fa, di proposito.**
+
+- **Il ragionamento dei commenti resta a `medium`**: scendere a `low` toglierebbe circa metà dell'uscita, ma il commento
+  potrebbe essere più piatto, e si è scelto di non toccarlo.
+- **I limiti per azione restano, per ora**: il tetto unico in dollari al posto delle 25 domande, delle 15 foto e degli altri
+  contatori (con l'ultima chiamata che può sforare e l'eccesso tolto dal giorno dopo, il Gratuito a sola spesa, i limiti
+  contro i picchi che restano) è deciso e viene in un lavoro suo, dopo questo.
+- **Il cambio di modello** si guarda dopo, sui numeri nuovi e con i controlli del server riprovati.
+- **Un riquadro fermo non prepara più il prompt** (revisione di Fable): il contesto si costruisce solo se la chiamata passa i
+  tetti (`OneShotCoach.askForAdvice` con un `Supplier`); prima, con la parte finita, ogni Home faceva tre o quattro prompt interi
+  per sentirsi dire di no. L'efficacia di un allenamento e il controllo del mattino lo fanno ancora, più di rado.
+- **Il riquadro del cibo non riceve la frase «resta per il resto del giorno»**: il suo bottone chiede proprio una lettura dell'ora.
+- **I secondi controlli e le riscritture di quelle risposte** (`check:…`) non entrano nella parte automatica: la fanno
+  contare un po' meno del vero (sono l'11% della spesa, per tutte le superfici insieme).
+- **La cache** (OpenAI dice 47%, il registro 35%: nei turni con gli strumenti il registro ne conta meno del vero, quindi il conto
+  in dollari è prudente) e **l'ordine del prompt dei riquadri** per farne entrare di più non sono toccati.
+
+**Prove**: `ScheduleFingerprintTest.theDayRewritesTheAdviceAndTheEveningDoesNot` (la sera niente, il giorno dopo sì),
+`ScheduleFingerprintTest.theGoodMorningRewritesTheHeadlineOnce`, `DayBookendsTest.aStoppedShareLetsTheMorningSpeak`,
+`AthleteMomentTest.theAdviceHoldsForTheRestOfTheDay`, `MonthlySpendTest.theUnpromptedWorkStopsAtItsShare`,
+`TheUnpromptedShareIsOneRuleTest`, `TheMonthOfAPlanIsSummedIT.theUnpromptedPartOfTheWeekIsSummed`.
+
+## 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
+
+**Chiesto fra il 27 e il 28/11**: *«il focus deve essere sui token, 25 domande corte possono consumare molto di meno di 10
+domande lunghissime»*; *«A questo punto metterei un unica barra di consumo per tutti gli utenti, stile Claude, che ti dice anche
+tra quante ore ripristina l'uso del coach»*; *«Barra che deve essere visibile anche nel pannello admin in piccolo sotto ogni
+utente, oltre al numero di dollari spesi / massimi e token spesi / massimi»*; e per la pagina degli admin *«mi serve che in alto
+spiega come funzionano i limiti così l'admin sa bene»*. Chiude DA-FARE §109.
+
+**Cosa ribalta.** La regola 5 della 2026-11-21 (8), *«mai una barra né una percentuale»* (chi vede quanto gli resta è spinto
+a consumare), e il punto 6 della 2026-11-22 (10): il contatore «Uso adesso» era solo degli admin, con due barre, le domande e i
+commenti contati a numero di azioni. E i contatori per azione della 2026-11-21 (8) e del 24/11 (25 domande, 15 foto…).
+
+**1. Il limite è uno, la spesa in dollari.** Il mese del piano, la settimana (un quarto), il giorno (un settimo della
+settimana, con quello che i giorni prima non hanno usato; a fine settimana il riporto si perde): la regola di `MonthlySpend`,
+che c'era già, resta da sola.
+
+- **I contatori per azione sono spenti** (alla domanda «Dobbiamo togliere i limiti 25 ecc?», *«Sì, su questo ramo»*): le 25
+  domande e le 15 foto al giorno del Pro, le 5 domande e le 3 foto a settimana del Gratuito, i 16 commenti della Home al giorno
+  sono a zero nella configurazione, che in `PlanCaps` vuol dire «questo periodo non conta». Un atleta si fermava alla 25ª
+  domanda, circa 5 centesimi, con la barra quasi vuota. Il codice dei contatori resta: un numero rimesso li riaccende.
+- **Il tetto in token del giorno è spento per i piani** (alla domanda «perché dovrebbe perderli?», *«Sì, toglilo»*): un Pro
+  aveva 2.500.000 token al giorno, circa 0,30 $; chi metteva da parte la settimana e la usava tutta domenica si fermava lì, e
+  gli altri 0,40 $ si perdevano senza proteggere niente, perché la settimana in dollari tiene comunque. Resta per l'admin
+  «Senza limiti», per il quale è l'unico limite (2.000.000 al giorno: senza, un admin poteva spendere da solo il fusibile di
+  tutti).
+- **Restano i freni contro i picchi**, che non sono soldi: le chiamate al minuto, le foto all'ora, le chiamate contemporanee,
+  il fusibile dell'applicazione, il 25% della parte automatica (2026-11-27 (9)), e i freni del lavoro in sottofondo (le 12
+  chiamate di servizio e le 30 riletture delle note al giorno, che fermano un giro che si ripete per errore).
+- **Il Gratuito diventa più generoso**: 0,085 $ a settimana sono circa 40 domande corte invece di 5. Se va tenuto più stretto
+  si abbassa il suo tetto in dollari, non si rimette un numero di domande.
+
+**2. La barra di consumo, nel menu di tutti** (`fragments/ai-allowance :: counters`, `AiBudgetGuard.Allowance#usage`,
+`dto/UsageBar`): «Il coach», «Questa settimana» e «N% usato», la barra, e sotto: «Si rinnova martedì 1» quando niente è fermo;
+«Per oggi hai finito: si ripristina tra 3 h 20 min» quando è finita la parte di oggi (alla mezzanotte di Roma); «Settimana
+finita: si ripristina martedì 1»; «Mese finito: si ripristina il 10 dicembre». La percentuale è la spesa della settimana sulla
+sua parte del tetto al mese (`MonthlySpend.Standing` porta `weekSpent` e `weekShare`), a passi di cinque; gialla dal 70%, rossa
+dal 90% e quando qualcosa è fermo. Il «?» dice a cosa serve, non il tetto. Una lettura per pagina, la stessa delle foto e
+dell'avviso (`AiLimits.usage`), e **si rilegge quando il menu si apre** (`GET /ai/usage`, come il riquadro dei costi degli
+admin): Home, Calendario e Chat cambiano senza ridisegnare il menu, e la barra sarebbe rimasta alla cifra del primo
+caricamento. «Senza limiti» non ha la barra: non ha un tetto in dollari.
+
+**3. La pagina «Utenti»** (il mock approvato, «Fallo così»).
+
+- **In cima «Come funzionano i limiti»**, una piega chiusa all'inizio, con le regole e i numeri presi dalla configurazione
+  (`AdminUsers.limits`, `dto/LimitsSummary`): il dollaro come limite vero, il mese, la settimana, il giorno con il riporto, il
+  riporto che si perde a fine settimana, il 25% dell'app, i due freni contro i picchi, gli admin, il prezzo medio dei token.
+- **Sotto ogni atleta oggi, la settimana e il mese del suo piano**, con le date (*«la riga settimana e mese come la leggo?
+  Negli ultimi 7 giorni?»* - no: sono quelli del piano, dal giorno in cui è partito), `fragments/admin-figures`,
+  `dto/AdminFigures`. Per ognuno una barra con i dollari spesi sul massimo, e sotto i token spesi su quanti e le aperture
+  dell'app; poi «Ultimo accesso oggi alle 18:42». **Il massimo di oggi tiene conto del riporto** (`AdminUsers.dayMax`): la
+  parte della settimana sbloccata fino a oggi meno quello speso prima di oggi, mai oltre quello che resta del mese; a zero la
+  barra è piena. **Su quanti token** (*«dicono solo token consumati ma non su quanti»*): un tetto in token i piani non l'hanno,
+  quindi è il massimo in dollari tradotto al prezzo medio misurato (`AiSpendMeter.AVERAGE_DOLLARS_PER_MILLION`, 0,119 $ al
+  milione), scritto con «≈». L'admin «Senza limiti» ha la barra sui token di oggi, sul suo tetto vero, e non ha la riga della
+  settimana.
+- Fino ad allora le cifre erano righe in fila senza etichetta («0,03 $ oggi · 0,31 su 2,81 $», «Oggi 18:42 · 35 nel mese»),
+  che a 360 punti si tagliavano: *«Non si capisce più che significa 31 mese»*, *«E oggi 18:42 che significa»*. Le cifre restano
+  in dollari, come la fattura (27/11). La settimana di ognuno entra nella query della spesa (`AdminUsersRepository.spendFrom`,
+  un terzo array), e le aperture della settimana sono una query in più: quattro per pagina.
+
+**Dalla revisione prima dell'unione** (28/11): la barra di un periodo spariva proprio con il massimo a zero, e ora è piena; il
+contesto di un commento si prepara dopo i tetti ma prima del posto e della prenotazione (`OneShotCoach`), o un errore nel
+costruirlo lasciava una riga prenotata che pesava la sua stima per un quarto d'ora; la barra del menu si rilegge all'apertura.
+E dalla revisione indipendente della pull request:
+
+- **La pagina «Piani» e la landing non dicono più numeri di domande e di foto.** «Piani» li leggeva dai tetti, e con i
+  contatori a zero avrebbe scritto «0 domande al coach e 0 foto a settimana»; la landing diceva «25 domande al giorno», «15
+  foto al giorno», «3 foto a settimana». Ora: Pro «Il coach in chat, ogni giorno» e «Foto da far leggere al coach: schede…»,
+  Gratuito «Qualche domanda al coach» e «Qualche foto da far leggere al coach». Scelto il 28/11 (*«Ok 1 ma da approvare con
+  Davide»*): il testo resta da approvare con Davide (DA-FARE §110). Le frasi «usa una delle domande di oggi» e «una
+  interazione» sotto i comandi che chiamano il modello dicono «usa un po' dell'AI del tuo piano».
+- **«Torna domani» solo quando è vero** (`MonthlySpend.firstDayWithRoom`, `Standing.spendBackDay`): chi spende in un giorno
+  la parte di più giorni - senza i contatori succede con una domanda lunga di un Gratuito - torna il giorno in cui la
+  settimana ha di nuovo posto, e la barra e le frasi lo dicono («Per ora hai finito: si ripristina giovedì 3», «…torna
+  giovedì 3», `PlanLimit.SPEND_DAYS_REACHED`). Prima la barra avrebbe ricominciato il conto delle ore a ogni mezzanotte. La
+  frase senza giorno delle pagine fuori dalla chat (`ai.plan.dayReached`) rimanda al menu.
+- **Sulle pagine d'errore la barra si legge dentro al `try`** (`LayoutModel`): è pigra, e letta dal template una lettura
+  fallita avrebbe fatto di «Non trovato» un errore di resa.
+
+**Cosa non si fa, di proposito.**
+
+- **Una chiamata in volo pesa ancora la sua stima** al prezzo dell'uscita (un turno della chat 8,75 centesimi): finché la
+  risposta non arriva la barra può segnare più del vero, e per un Gratuito, che ha 8,5 centesimi a settimana, piena. Torna
+  giusta alla risposta; una chiamata fallita la tiene un quarto d'ora. È la prenotazione del 14/11, ed è prudente apposta.
+- **I campi «rimasti» dei due secchi** (`Allowance.left`, `adviceLeft`) si calcolano ancora e nessuna pagina li mostra: li
+  leggono le prove dei secchi, che restano riaccendibili.
+
+**Prove**: `UsageBarTest` (la percentuale, i colori, le righe sotto, «Senza limiti»), `TheLimitIsSeenTest` (il menu reso, per
+un atleta, dalla lettura sola di `aiLimits`, e che si rilegge), `AiAllowanceTest` (dove sta, le frasi nelle due lingue),
+`AdminUsersTest` (il massimo di oggi, la barra di un periodo), `TheAdminPagesQueriesIT` (la settimana nella query),
+`TheAdminPagesIT` (la pagina resa), `AthletePlanCapsTest` e `TheLimitsPageIsCurrentTest` (i contatori a zero). Catture a 360 e
+402, Bento e Galassia.
+
+## 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
 
 Davide, 27/11: *«Aggiungi le notifiche push per i messaggi in chat del coach così mandiamo un solo workflow mobile con tutto»*.
 Le scelte, sue e di Luca, in quest'ordine: il testo del messaggio fino a tre righe sulla schermata di blocco; anche le
@@ -54582,4 +54758,3 @@ architetto (*«fagli fare un giro da un architetto [...] performance e sicurezza
 **Prove**: `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest`, `PushTextTest`, `PushDeviceControllerTest`,
 `PushDeviceRepositoryIT`, `EveryCoachMessageIsAnnouncedTest` (vista rossa senza l'avviso in `fromTheCoach`),
 `mobile/tests/push-native.test.mjs`; il registro dei checksum, la riga per tabella dell'account, `EveryStoredEnumFitsItsCheckIT`.
-

@@ -147,8 +147,10 @@ class AdminUsersTest {
         app.myono.dto.AdminUsersPage page = users.page(me, 0, null);
 
         Instant romeMidnight = Instant.parse("2026-11-21T23:00:00Z");
-        verify(rows).spendFrom(java.util.List.of(me, pro, free), java.util.List.of(
-                Instant.parse("2026-10-31T23:00:00Z"), proSince, Instant.parse("2026-10-24T22:00:00Z")), romeMidnight);
+        verify(rows).spendFrom(org.mockito.ArgumentMatchers.eq(java.util.List.of(me, pro, free)),
+                org.mockito.ArgumentMatchers.eq(java.util.List.of(Instant.parse("2026-10-31T23:00:00Z"), proSince,
+                        Instant.parse("2026-10-24T22:00:00Z"))),
+                org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.eq(romeMidnight));
         verify(rows).monthOpens(java.util.List.of(me, pro, free), java.util.List.of(
                 java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 10),
                 java.time.LocalDate.of(2026, 10, 25)));
@@ -345,26 +347,42 @@ class AdminUsersTest {
                 new app.myono.dto.AiSpend.Figure(912_345, new java.math.BigDecimal("0.04")),
                 new app.myono.dto.AiSpend.Figure(2_000_000, new java.math.BigDecimal("0.11")))));
         java.util.List<app.myono.dto.AdminUsersPage.Line> lines = users.page(me, 0, null).members();
-        assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::todayTokens).containsExactly(912_345L, 0L);
-        assertThat(lines.get(0).tokensScale()).isEqualTo("thousands");
-        assertThat(lines.get(0).tokensFigure()).isEqualTo(912L);
-        assertThat(lines.get(1).tokensScale()).isEqualTo("few");
+        assertThat(lines).extracting(line -> line.figures().today().tokens()).containsExactly(912_345L, 0L);
+        assertThat(lines.get(0).figures().today().tokensScale()).isEqualTo("thousands");
+        assertThat(lines.get(0).figures().today().tokensFigure()).isEqualTo(912L);
+        assertThat(lines.get(1).figures().today().tokensScale()).isEqualTo("few");
     }
 
     @Test
     @DisplayName("la misura dei token: 640, 412 mila, 1,2 milioni")
     void theTokensHaveTheirScale() {
-        assertThat(line(640).tokensScale()).isEqualTo("few");
-        assertThat(line(640).tokensFigure()).isEqualTo(640L);
-        assertThat(line(412_499).tokensFigure()).isEqualTo(412L);
-        assertThat(line(1_249_999).tokensScale()).isEqualTo("millions");
-        assertThat(line(1_249_999).tokensFigure()).isEqualTo(new java.math.BigDecimal("1.2"));
+        assertThat(period(640, null).tokensScale()).isEqualTo("few");
+        assertThat(period(640, null).tokensFigure()).isEqualTo(640L);
+        assertThat(period(412_499, null).tokensFigure()).isEqualTo(412L);
+        assertThat(period(1_249_999, null).tokensScale()).isEqualTo("millions");
+        assertThat(period(1_249_999, null).tokensFigure()).isEqualTo(new java.math.BigDecimal("1.2"));
     }
 
-    private static app.myono.dto.AdminUsersPage.Line line(long tokens) {
-        return new app.myono.dto.AdminUsersPage.Line(UUID.randomUUID(), "Nome", "x@example.test",
-                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, 0, 0, null,
-                null, null, 0, false, false);
+    /**
+     * La barra di un periodo (28/11): i dollari sul massimo; piena quando il massimo è zero - oggi non resta niente - che è
+     * proprio quando deve vedersi (la revisione: con il massimo a zero la barra spariva); per «Senza limiti» i token sul
+     * tetto; niente barra senza un massimo.
+     */
+    @Test
+    @DisplayName("la barra di un periodo: sui dollari, piena a massimo zero, sui token per Senza limiti")
+    void thePeriodHasItsBar() {
+        assertThat(period(0, "0.29").percent()).as("0,03 su 0,29").isEqualTo(10);
+        assertThat(period(0, "0.29").barOnDollars()).isTrue();
+        assertThat(period(0, "0").percent()).as("oggi non resta niente: piena").isEqualTo(100);
+        assertThat(period(0, "0").level()).isEqualTo("ai-left-fill--spent");
+        assertThat(new app.myono.dto.AdminFigures.Period(java.math.BigDecimal.ONE, null, 1_000_000, 2_000_000, false, 0, null, null)
+                .percent()).as("Senza limiti: un milione su due").isEqualTo(50);
+        assertThat(period(640, null).percent()).as("senza un massimo, niente barra").isNull();
+    }
+
+    private static app.myono.dto.AdminFigures.Period period(long tokens, String dollarsMax) {
+        return new app.myono.dto.AdminFigures.Period(new java.math.BigDecimal("0.03"),
+                dollarsMax == null ? null : new java.math.BigDecimal(dollarsMax), tokens, 0, false, 0, null, null);
     }
 
     private static AdminUsersRepository.Row seen(UUID id, Instant at) {
@@ -376,5 +394,27 @@ class AdminUsersTest {
             Instant planSince, Instant createdAt) {
         return new AdminUsersRepository.Row(id, "Nome", email, "ACTIVE", plan, livesPlan, trialEnds, planSince, createdAt,
                 0, null, null, 0, 3, 3);
+    }
+
+    /**
+     * Il massimo di oggi nella pagina «Utenti» (28/11, «Soldi spesi oggi / massimo giorno»): la parte di oggi della settimana
+     * con il riporto, meno quello che la settimana ha già speso, mai oltre quello che resta del mese. Pro dal 10/11: la
+     * settimana dal 24 al 30, venerdì 28 è il quinto giorno, la parte di oggi 0,7025 × 5/7 = 0,5018.
+     */
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("il massimo di oggi: la parte del giorno con il riporto, mai oltre il mese")
+    void theMostForToday() {
+        AthletePlans.InForce pro = new AthletePlans.InForce(app.myono.model.PlanInForce.PRO, null,
+                Instant.parse("2026-11-09T23:00:00Z"));
+        java.time.LocalDate friday = java.time.LocalDate.of(2026, 11, 28);
+        java.math.BigDecimal share = new java.math.BigDecimal("0.7025");
+        java.math.BigDecimal cap = new java.math.BigDecimal("2.81");
+
+        assertThat(AdminUsers.dayMax(pro, friday, share, cap, new java.math.BigDecimal("0.20"), new java.math.BigDecimal("1.00")))
+                .as("0,5018 meno i 0,20 della settimana").isEqualByComparingTo("0.3017857143");
+        assertThat(AdminUsers.dayMax(pro, friday, share, cap, new java.math.BigDecimal("0.20"), new java.math.BigDecimal("2.70")))
+                .as("ma il mese ha solo 0,11").isEqualByComparingTo("0.11");
+        assertThat(AdminUsers.dayMax(pro, friday, share, cap, new java.math.BigDecimal("0.60"), new java.math.BigDecimal("1.00")))
+                .as("la settimana è già oltre: zero, mai sotto").isEqualByComparingTo("0");
     }
 }

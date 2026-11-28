@@ -32,6 +32,11 @@ import app.myono.repository.AiCallRepository;
  * settimana»), e l'ultimo giorno ha la settimana intera. Quello che la settimana non usa <b>non</b> passa alla settimana
  * dopo: la sua spesa non entra nella settimana nuova. Il mese si ferma comunque al suo tetto.
  *
+ * <p><b>La parte che l'app spende da sola</b> (27/11): i commenti della Home, i messaggi della giornata e la domanda su una
+ * nota ({@link AiBudgetGuard#isUnprompted}) si fermano anche al {@link AiBudgetGuard#UNPROMPTED_SHARE_PERCENT}% della
+ * quota della settimana, con la regola del giorno i e un giorno di vantaggio ({@link Standing#unprompted}); le domande
+ * dell'atleta no.
+ *
  * <p><b>Da dove viene la spesa, senza una query in più per chiamata.</b> In dollari dai token del registro {@code ai_calls}
  * con i prezzi di {@link AiSpendMeter#dollars} (un prezzo solo). Due parti:
  * <ul>
@@ -135,9 +140,41 @@ public final class MonthlySpend {
      * @param questionsThisWeek i messaggi in chat della settimana
      * @param photosToday    le foto di oggi, dalla partenza del piano se è di oggi
      * @param photosThisWeek le foto della settimana
+     * @param unprompted     la parte della spesa che l'app fa da sola, finita per oggi o per la settimana (27/11), o null
+     * @param weekSpent      i dollari spesi nella settimana, oggi compreso, o null se il piano non ha un tetto al mese
+     * @param weekShare      la parte del tetto al mese che tocca alla settimana, o null come sopra: la barra di consumo
+     *                       (28/11) è {@code weekSpent} su lei
+     * @param spendBackDay   con la spesa del giorno finita, il primo giorno della settimana in cui c'è di nuovo posto: di
+     *                       solito domani, ma più in là per chi in un giorno ha speso la parte di più giorni (28/11); null
+     *                       altrimenti
      */
     public record Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
-            boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek) {
+            boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek, Stop unprompted,
+            BigDecimal weekSpent, BigDecimal weekShare, LocalDate spendBackDay) {
+
+        /** Senza la parte automatica e la settimana in dollari: per le prove che costruiscono una posizione a mano. */
+        public Standing(RenewalMonth month, LocalDate today, Stop spend, Stop questions, Stop photos,
+                boolean weekNearlySpent, long questionsThisWeek, long photosToday, long photosThisWeek) {
+            this(month, today, spend, questions, photos, weekNearlySpent, questionsThisWeek, photosToday, photosThisWeek,
+                    null, null, null, null);
+        }
+
+        /**
+         * Quanto della settimana è speso, in percento da 0 a 100 (28/11, la barra di consumo): la spesa della settimana
+         * sulla sua parte del tetto al mese; 0 senza un tetto.
+         */
+        public int weekUsedPercent() {
+            return percentOf(weekSpent, weekShare);
+        }
+
+        /**
+         * Cosa ferma quello che l'app fa da sola - la corsia dei commenti, il bottone del cibo compreso, i messaggi della
+         * giornata, la domanda su una nota ({@link AiBudgetGuard#isUnprompted}): la sua parte o la spesa, quello che torna più
+         * tardi; null se niente (27/11).
+         */
+        public Stop forUnprompted() {
+            return later(unprompted, spend);
+        }
 
         /** Cosa ferma le domande: le domande della settimana o la spesa, quello che torna più tardi; null se niente. */
         public Stop forQuestions() {
@@ -149,10 +186,13 @@ public final class MonthlySpend {
             return later(photos, spend);
         }
 
-        /** Il giorno in cui torna quello che si è fermato: domani, il primo della settimana dopo, il rinnovo. */
+        /**
+         * Il giorno in cui torna quello che si è fermato: domani, il primo della settimana dopo, il rinnovo. Per la spesa
+         * del giorno, il giorno vero ({@code spendBackDay}): chi ha speso oggi la parte di tre giorni non torna domani.
+         */
         public LocalDate backOn(Stop stop) {
             return switch (stop.period()) {
-                case DAY -> today.plusDays(1);
+                case DAY -> stop == Stop.SPEND_DAY_REACHED && spendBackDay != null ? spendBackDay : today.plusDays(1);
                 case WEEK -> month.weekOf(today).end();
                 case MONTH -> month.renewal();
             };
@@ -188,11 +228,16 @@ public final class MonthlySpend {
         BigDecimal todayDollars = BigDecimal.ZERO;
         long todayQuestions = 0;
         long todayPhotos = 0;
+        BigDecimal todayUnprompted = BigDecimal.ZERO;
         for (AiCallMoment call : moments) {
             if (call.at() == null || call.at().isBefore(todayFrom)) {
                 continue;
             }
-            todayDollars = todayDollars.add(dollarsOf(call, now));
+            BigDecimal dollars = dollarsOf(call, now);
+            todayDollars = todayDollars.add(dollars);
+            if (AiBudgetGuard.isUnprompted(call.feature())) {
+                todayUnprompted = todayUnprompted.add(dollars);
+            }
             todayQuestions += AiBudgetGuard.CHAT_FEATURE.equals(call.feature()) ? 1 : 0;
             todayPhotos += call.isOf(AiBudgetGuard.PHOTO_PREFIX) ? 1 : 0;
         }
@@ -200,12 +245,16 @@ public final class MonthlySpend {
         long weekPhotos = earlier.weekPhotos() + todayPhotos;
 
         Stop spend = null;
+        Stop unprompted = null;
+        LocalDate spendBackDay = null;
         boolean nearly = false;
+        BigDecimal weekSpent = null;
+        BigDecimal weekShare = null;
         BigDecimal cap = caps.monthDollars();
         if (cap != null && cap.signum() > 0) {
             BigDecimal monthSpent = earlier.monthDollars().add(todayDollars);
-            BigDecimal weekSpent = earlier.weekDollars().add(todayDollars);
-            BigDecimal weekShare = cap.divide(BigDecimal.valueOf(month.weeks().size()), 10, RoundingMode.HALF_UP);
+            weekSpent = earlier.weekDollars().add(todayDollars);
+            weekShare = cap.divide(BigDecimal.valueOf(month.weeks().size()), 10, RoundingMode.HALF_UP);
             BigDecimal todayShare = weekShare.multiply(BigDecimal.valueOf(week.dayNumber(today)))
                     .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
             if (monthSpent.compareTo(cap) >= 0) {
@@ -214,7 +263,14 @@ public final class MonthlySpend {
                 spend = Stop.SPEND_WEEK_REACHED;
             } else if (weekSpent.compareTo(todayShare) >= 0) {
                 spend = Stop.SPEND_DAY_REACHED;
+                spendBackDay = firstDayWithRoom(week, today, weekSpent, weekShare);
             }
+            // Con un giorno di vantaggio (revisione del 27/11): il 25% del solo primo giorno di un Pro è 2,5 centesimi, e
+            // una Home con quattro riquadri da riscrivere dopo il buongiorno, pesati alla stima finché sono in volo, lo
+            // passava in un giorno qualunque.
+            BigDecimal aheadShare = weekShare.multiply(BigDecimal.valueOf(Math.min(week.days(), week.dayNumber(today) + 1)))
+                    .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
+            unprompted = unpromptedStop(earlier.weekUnpromptedDollars().add(todayUnprompted), weekShare, aheadShare);
             nearly = weekSpent.multiply(BigDecimal.valueOf(100))
                     .compareTo(weekShare.multiply(BigDecimal.valueOf(WARN_PERCENT))) >= 0;
         }
@@ -222,7 +278,53 @@ public final class MonthlySpend {
                 ? Stop.QUESTIONS_WEEK_REACHED : null;
         Stop photosStop = caps.photosPerWeek() > 0 && weekPhotos >= caps.photosPerWeek() ? Stop.PHOTOS_WEEK_REACHED
                 : caps.photosPerDay() > 0 && todayPhotos >= caps.photosPerDay() ? Stop.PHOTOS_DAY_REACHED : null;
-        return new Standing(month, today, spend, questionsStop, photosStop, nearly, questions, todayPhotos, weekPhotos);
+        return new Standing(month, today, spend, questionsStop, photosStop, nearly, questions, todayPhotos, weekPhotos,
+                unprompted, weekSpent, weekShare, spendBackDay);
+    }
+
+    /**
+     * Il primo giorno dopo oggi in cui la settimana ha di nuovo posto: quello in cui la sua parte, quota × k / L, supera la
+     * spesa. Domani per chi ha passato di poco la parte di oggi; più in là per chi ha speso in un giorno la parte di più
+     * giorni - e allora «torna domani» sarebbe falso, e la barra del menu ricomincerebbe il conto a ogni mezzanotte
+     * (revisione del 28/11: senza i contatori per azione succede a ogni domanda lunga di un Gratuito). La spesa è sotto la
+     * quota della settimana, quindi al più tardi è l'ultimo giorno.
+     */
+    static LocalDate firstDayWithRoom(RenewalMonth.Week week, LocalDate today, BigDecimal weekSpent, BigDecimal weekShare) {
+        int days = week.days();
+        for (int day = week.dayNumber(today) + 1; day <= days; day++) {
+            BigDecimal share = weekShare.multiply(BigDecimal.valueOf(day)).divide(BigDecimal.valueOf(days), 10,
+                    RoundingMode.HALF_UP);
+            if (weekSpent.compareTo(share) < 0) {
+                return week.start().plusDays(day - 1L);
+            }
+        }
+        return today.plusDays(1);
+    }
+
+    /**
+     * Quanto di una parte è speso, in percento da 0 a 100: 0 senza una parte. La barra del menu e quella della pagina «Utenti»
+     * (28/11) contano così, una regola sola.
+     */
+    public static int percentOf(BigDecimal spent, BigDecimal share) {
+        if (spent == null || share == null || share.signum() <= 0) {
+            return 0;
+        }
+        int percent = spent.multiply(BigDecimal.valueOf(100)).divide(share, 0, RoundingMode.HALF_UP).intValue();
+        return Math.max(0, Math.min(100, percent));
+    }
+
+    /**
+     * La parte automatica (27/11): finita per la settimana quando arriva al {@link AiBudgetGuard#UNPROMPTED_SHARE_PERCENT}%
+     * della quota della settimana, per oggi quando arriva a quella percentuale della quota di domani (il giorno i vale
+     * i + 1 giorni, mai più della settimana); null se c'è posto.
+     */
+    private static Stop unpromptedStop(BigDecimal spent, BigDecimal weekShare, BigDecimal todayShare) {
+        BigDecimal percent = BigDecimal.valueOf(AiBudgetGuard.UNPROMPTED_SHARE_PERCENT);
+        BigDecimal hundred = BigDecimal.valueOf(100);
+        if (spent.multiply(hundred).compareTo(weekShare.multiply(percent)) >= 0) {
+            return Stop.SPEND_WEEK_REACHED;
+        }
+        return spent.multiply(hundred).compareTo(todayShare.multiply(percent)) >= 0 ? Stop.SPEND_DAY_REACHED : null;
     }
 
     /**
@@ -270,6 +372,7 @@ public final class MonthlySpend {
     private Before read(UUID userId, Instant monthFrom, Instant weekFrom, Instant dayStart) {
         BigDecimal month = BigDecimal.ZERO;
         BigDecimal week = BigDecimal.ZERO;
+        BigDecimal unprompted = BigDecimal.ZERO;
         long questions = 0;
         long photos = 0;
         for (AiCallRepository.MonthSpend row : calls.spentInTheMonthBefore(userId, monthFrom, weekFrom, dayStart,
@@ -280,10 +383,12 @@ public final class MonthlySpend {
                     value(row.getMonthOutput())));
             week = week.add(priced(model, value(row.getWeekInput()), value(row.getWeekCached()),
                     value(row.getWeekOutput())));
+            unprompted = unprompted.add(priced(model, value(row.getWeekUnpromptedInput()),
+                    value(row.getWeekUnpromptedCached()), value(row.getWeekUnpromptedOutput())));
             questions += value(row.getWeekQuestions());
             photos += value(row.getWeekPhotos());
         }
-        return new Before(month, week, questions, photos);
+        return new Before(month, week, questions, photos, unprompted);
     }
 
     private static Instant later(Instant boundary, Instant planFrom) {
@@ -305,8 +410,9 @@ public final class MonthlySpend {
     }
 
     /** La spesa e i contatori prima di oggi. */
-    private record Before(BigDecimal monthDollars, BigDecimal weekDollars, long weekQuestions, long weekPhotos) {
+    private record Before(BigDecimal monthDollars, BigDecimal weekDollars, long weekQuestions, long weekPhotos,
+            BigDecimal weekUnpromptedDollars) {
 
-        static final Before NOTHING = new Before(BigDecimal.ZERO, BigDecimal.ZERO, 0, 0);
+        static final Before NOTHING = new Before(BigDecimal.ZERO, BigDecimal.ZERO, 0, 0, BigDecimal.ZERO);
     }
 }

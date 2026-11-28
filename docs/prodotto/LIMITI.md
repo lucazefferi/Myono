@@ -13,7 +13,15 @@ non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legg
 
 Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026; i token prenotati, gli account illimitati, gli
 allarmi, il fusibile e la sezione 3 il 14/11/2026; i tetti per piano e il mese il 22/11/2026 (lotto 4); le
-due righe della chat vocale il 25/11/2026; dal 27/11/2026 ogni cifra di spesa è in dollari, come la fattura di OpenAI.
+due righe della chat vocale il 25/11/2026; dal 27/11/2026 ogni cifra di spesa è in dollari, come la fattura di OpenAI, e la
+parte automatica della spesa ha il suo tetto; dal 28/11/2026 il limite dell'atleta è solo la spesa.
+
+> **Dal 28/11 il limite di un atleta è solo la spesa in dollari del suo piano** (il mese, la settimana, il giorno con il
+> riporto; DECISIONI 2026-11-28). I contatori per azione - le domande, le foto, i commenti della Home - e il tetto in token del
+> giorno sono **spenti** (a zero nella tabella dei valori qui sotto), tranne il tetto in token dell'admin «Senza limiti».
+> Dove questa pagina dice «domande: **25** al giorno», «foto: **15**», «commenti: **16**», «5 a settimana» o descrive i loro
+> secchi, è la storia e il codice che resta riaccendibile: non ferma più nessuno. Restano i freni contro i picchi (al minuto,
+> le foto all'ora, le chiamate contemporanee), il 25% della parte automatica, le riletture per le note e la corsia del servizio.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -42,7 +50,7 @@ dollari del piano (22/11, sotto).
 | Lettura degli obiettivi scritti («Analizza») | Ingresso, obiettivi | `goal-text` | domande, come la chat | 10 | `GoalTextReader.MAX_REPLY_TOKENS = 200` |
 | Coach in palestra: il riepilogo a fine seduta (dal 02/11 non più un esercizio o un blocco, «Chiedi al coach» sotto la carta) | Tracker | `gym-summary` | domande, come la chat | 10 | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Nota corretta a mano, o riscritta dalla chat con il sì dell'atleta (04/11, `proposeNoteRewrite`) | Note, chat | `note` | domande, come la chat (la nota si legge con un embedding) | 10 | — |
-| Commenti dei riquadri della home | Home | `advice:box-…` | commenti: **16** al giorno da Pro in su; il riquadro del cibo al massimo 6 riscritture; **il Gratuito nessuno** (dal 22/11, `PlanFeatures`: la Home non li chiede e il servizio non chiama il modello, la carta «Oggi» ha la nota di Java) | nessuno | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
+| Commenti dei riquadri della home | Home | `advice:box-…` | commenti: **16** al giorno da Pro in su; il riquadro del cibo al massimo 6 riscritture; **il Gratuito nessuno** (dal 22/11, `PlanFeatures`: la Home non li chiede e il servizio non chiama il modello, la carta «Oggi» ha la nota di Java); e dal 27/11 la parte automatica, il 25% della spesa della settimana (sotto) | nessuno | `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Commento sull'efficacia di un allenamento | Pagina dell'allenamento | `advice:effectiveness` | commenti: nei 16 | nessuno | come sopra |
 | Perché del controllo del mattino (29/10, fase C della settimana adattiva) | Home, carta «Controllo del mattino» | `advice:week-adaptation` | commenti: nei 16; al più una al giorno per atleta, solo con una proposta (`MorningCheck.card`); nel Gratuito la carta non c'è (dal 22/11) | nessuno | come sopra |
 | Rilettura di quello che scrivi per ricavarne note | Chat, check-up (le frasi di «Come stai oggi?», dal 03/11; solo le parole nuove), note di allenamento, ingresso | `notes:self-report` | letture: **30**; al tetto salta la nota, mai la risposta | nessuno | — |
@@ -52,7 +60,7 @@ dollari del piano (22/11, sotto).
 | Lettura del nome di uno sport «Altro» (14/11, `SportNameReader`): cosa carica il motocross, in un vocabolario chiuso | Nessuna: in sottofondo, quando si salva una seduta «Altro» con un nome mai letto o un conto lo cerca | `service:sport-name` | servizio: nei 12, e al più `SportNameReader.READS_PER_DAY = 3` al giorno per atleta, contate dal registro; **una volta per atleta e per nome** (anche quando la risposta non serve: il nome resta «non letto»), e dopo un errore del fornitore si riprova al più ogni trenta minuti | nessuno | `SportNameReader.MAX_REPLY_TOKENS = 400` (la soglia da cui la chiamata ragiona) |
 | Lettura di ogni quanti giorni chiedere «com'è adesso?» un infortunio (16/11, `InjuryCadenceReader`): dal nome e dalla nota, un intero da 2 a 30 | Nessuna: in sottofondo, quando il giro dei messaggi del coach trova un infortunio aperto senza una lettura sul nome e sulla nota di adesso | `service:injury-cadence` | servizio: nei 12, e al più `InjuryCadenceReader.READS_PER_DAY = 3` al giorno per atleta, contate dal registro; **una volta per infortunio** (anche quando la risposta non serve: resta «letto, senza numero», e si chiede ogni sette giorni), di nuovo solo se cambiano il nome o la nota; dopo un errore del fornitore si riprova al più ogni trenta minuti | nessuno | `InjuryCadenceReader.MAX_REPLY_TOKENS = 400` (la soglia da cui la chiamata ragiona) |
 | Domanda su una nota da ricontrollare (09/11, `NoteFollowUp`): una riga scritta dal modello, una al giorno al più, nel buongiorno | Chat, check-up | `service:note-follow-up` | servizio: nei 12 | nessuno | come i commenti |
-| Apertura e chiusura della giornata in chat, la risposta al check-up fatto dopo l'apertura (09/11, `DayBookends`) e, dal 23/11, il sonno di stanotte arrivato dopo un'apertura che l'aveva promesso, che conferma o cambia i consigli del mattino | Chat, dalle 8 e dalle 20 (il sonno fra il buongiorno e le 20), solo per chi è attivo negli ultimi 7 giorni | `service:day-open`, `service:day-close`, `service:day-checkup`, `service:day-sleep` | servizio: nei `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12`; al più una riuscita per motivo e giorno (`coach_nudges`), e un tentativo non riuscito si riprova al giro dopo (ogni `app.day-bookends.every`, 5 minuti), al più `DayBookends.ATTEMPTS_PER_DAY = 2` chiamate al giorno per motivo, contate dal registro (dal 14/11: prima ogni cinque minuti fino a mezzogiorno o mezzanotte); nel Gratuito nessuna (dal 22/11, `PlanFeatures`) | nessuno | come i commenti, `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
+| Apertura e chiusura della giornata in chat, la risposta al check-up fatto dopo l'apertura (09/11, `DayBookends`) e, dal 23/11, il sonno di stanotte arrivato dopo un'apertura che l'aveva promesso, che conferma o cambia i consigli del mattino | Chat, dalle 8 e dalle 20 (il sonno fra il buongiorno e le 20), solo per chi è attivo negli ultimi 7 giorni | `service:day-open`, `service:day-close`, `service:day-checkup`, `service:day-sleep` | servizio: nei `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12`; al più una riuscita per motivo e giorno (`coach_nudges`), e un tentativo non riuscito si riprova al giro dopo (ogni `app.day-bookends.every`, 5 minuti), al più `DayBookends.ATTEMPTS_PER_DAY = 2` chiamate al giorno per motivo, contate dal registro (dal 14/11: prima ogni cinque minuti fino a mezzogiorno o mezzanotte); nel Gratuito nessuna (dal 22/11, `PlanFeatures`); e dal 27/11 nella parte automatica, con i commenti (sotto) | nessuno | come i commenti, `OneShotCoach.ROOM_TO_EXPLAIN = 1500` |
 | Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note, riordino delle note già superate (dal 08/11, una volta per atleta) | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge`, `service:note-split` (dal 09/11, la divisione delle note miste) | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 3000` (dal 04/11 la lettura dice anche le zone, V200) |
 | Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda; la riga c'è, i token no, e nessun tetto in token li conta | nessuno | — |
 | Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna. Dal 15/11 anche una lettura del dolore senza la chiusura «Ricorda che non sono un dispositivo medico…» (`DIAGNOSIS`): una riscrittura (circa 15.000 token con il prompt) e un controllo (circa 3.000), fino a due e due, senza un tetto per atleta - con un infortunio aperto, a ogni riscrittura del giorno dei riquadri che ne parlano. Cosa guardare e quando conviene il quinto verdetto: `OPERAZIONI.md` §8 | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
@@ -67,13 +75,14 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 |---|---|---|
 | Tetto di spesa al mese, Gratuito (dalla fine della prova, o dall'iscrizione) | `app.ai.month-usd.free = 0.34` | 0,34 $ |
 | Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-usd.pro = 2.81` | 2,81 $ |
-| Domande alla settimana, Gratuito: i soli messaggi in chat (nessun secchio al giorno) | `app.ai.free.weekly-question-cap = 5` | 5 |
-| Domande al giorno, Pro (la prova come il Pro) | `app.ai.pro.daily-user-call-cap = 25` | 25 |
-| Foto alla settimana, Gratuito (nessun secchio al giorno) | `app.ai.free.weekly-photo-cap = 3` | 3 |
-| Foto al giorno, Pro (nessun secchio: tutte di fila) | `app.ai.pro.daily-photo-cap = 15` | 15 |
-| Commenti della home al giorno, Gratuito e Pro | `app.ai.free.daily-box-advice-cap = 16`, `app.ai.pro.daily-box-advice-cap = 16` | 16 / 16 |
+| Parte della spesa della settimana che l'app fa da sola, ogni piano (dal 27/11): commenti della Home, messaggi della giornata, domanda su una nota | `AiBudgetGuard.UNPROMPTED_SHARE_PERCENT = 25` | 25% |
+| Domande alla settimana, Gratuito: i soli messaggi in chat (spento dal 28/11: zero) | `app.ai.free.weekly-question-cap = 0` | 0 |
+| Domande al giorno, Pro (la prova come il Pro; spento dal 28/11) | `app.ai.pro.daily-user-call-cap = 0` | 0 |
+| Foto alla settimana, Gratuito (spento dal 28/11) | `app.ai.free.weekly-photo-cap = 0` | 0 |
+| Foto al giorno, Pro (spento dal 28/11) | `app.ai.pro.daily-photo-cap = 0` | 0 |
+| Commenti della home al giorno, Gratuito e Pro (spenti dal 28/11: li tiene il 25% della parte automatica) | `app.ai.free.daily-box-advice-cap = 0`, `app.ai.pro.daily-box-advice-cap = 0` | 0 / 0 |
 | Riletture per le note al giorno, ogni piano | `app.ai.daily-note-read-cap = 30` | 30 |
-| Token al giorno, per atleta, tutte le corsie insieme: Gratuito, Pro | `app.ai.free.daily-athlete-token-cap = 300000`, `app.ai.pro.daily-athlete-token-cap = 2500000` | 300.000 / 2.500.000 |
+| Token al giorno, per atleta, tutte le corsie insieme: Gratuito, Pro (spento dal 28/11: zero) | `app.ai.free.daily-athlete-token-cap = 0`, `app.ai.pro.daily-athlete-token-cap = 0` | 0 / 0 |
 | Token al giorno di un admin «Senza limiti» (`ADMIN_ACCOUNTS`): la base, per il multiplo sotto | `app.ai.daily-athlete-token-cap = 500000` | 500.000 |
 | Token al giorno di un admin, in volte la base | `AiBudgetGuard.UNLIMITED_TOKEN_MULTIPLE = 4` | 4 (2.000.000 al giorno) |
 | Riscritture al giorno del riquadro del cibo | `DashboardBox.ASKABLE_WRITES_PER_DAY = 6` | 6 |
@@ -99,6 +108,23 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   («gpt-6-luna-2026-10-05»), non per un altro nome che comincia uguale («gpt-6-luna-pro»). **Il mese del Gratuito** parte
   dal più tardi fra il giorno in cui il piano è stato scritto (`plan_since`), la fine della prova e l'iscrizione: passare a
   Gratuito lo fa ripartire, e gli account di prima dei piani lo cominciano il giorno del deploy di V245. Il registro tiene 90 giorni, e il mese ci sta.
+- **La parte automatica** (dal 27/11, `AiBudgetGuard.isUnprompted`; DECISIONI 2026-11-27 (9)): tutta la corsia dei commenti
+  (`advice:`: i riquadri della Home con il bottone del cibo, l'efficacia di un allenamento, il perché del controllo del
+  mattino), i messaggi della giornata in chat (`service:day-`) e la domanda su una nota (`service:note-follow-up`) si
+  fermano anche al 25% della quota della settimana, con la regola del giorno i della spesa e un giorno di vantaggio (il
+  giorno i di una settimana di L giorni a 25% × parte × (i + 1) / L, mai oltre la settimana). Oltre, la Home è quella del limite della spesa - le frasi di Java, «Il coach torna …» - e i
+  messaggi della giornata non si scrivono (al mattino parlano quelli di Java); le domande in chat e le foto dell'atleta
+  restano, con la spesa intera. Nel registro il rifiuto è `unprompted_spend_day_reached` o `unprompted_spend_week_reached`.
+  I secondi controlli di quelle risposte (`check:`) non contano nella parte. Il resto del
+  servizio (riassunto della chat, lettura degli esercizi, note unite o divise, nomi degli sport, tempi degli infortuni) non
+  conta. Perché: nella settimana fino al 27/11 i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $.
+- **La barra di consumo** (dal 28/11, DECISIONI 2026-11-28): nel menu di tutti tranne «Senza limiti», la spesa della
+  settimana sulla sua parte del tetto al mese, e sotto quando si ripristina (fra ore e minuti se è finita la parte di oggi, il
+  giorno se è finita la settimana o il mese, o se in un giorno si è spesa la parte di più giorni: `MonthlySpend.firstDayWithRoom`);
+  si rilegge quando il menu si apre (`GET /ai/usage`). Nella pagina «Utenti» sotto
+  ogni atleta una barra per oggi, la settimana e il mese del suo piano, con le date, i dollari sul massimo (oggi con il riporto
+  della settimana) e sotto i token su quanti (i dollari al prezzo medio, «≈») e le aperture; in cima la piega «Come funzionano
+  i limiti», con i numeri presi dalla configurazione. Prende il posto di «Uso adesso» degli admin.
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a
@@ -108,22 +134,21 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   quando il coach torna, senza «Riprova» e senza il consiglio di prima. Le letture di foto e di
   testo fuori dalla chat, se arrivano al server lo stesso, dicono il motivo senza il giorno (`ai.plan.dayReached` e
   sorelle). **Prima del limite**: all'80% della spesa della settimana una riga nella casella della chat, «Quasi finita l'AI
-  della settimana: si rinnova lunedì 24.», mai una barra o una percentuale. **Il contatore «Uso adesso» del menu è solo
-  degli admin** (punto 6 della 2026-11-22 (10)): per gli altri non si legge niente, e la chat e le pagine con le foto
-  leggono i limiti solo quando li mostrano (`AiLimits`, una lettura per pagina).
+  della settimana: si rinnova lunedì 24.», fino al 28/11 mai una barra o una percentuale; dal 28/11 c'è la barra sopra.
+  I limiti li legge `AiLimits`, una lettura per pagina, per la barra, la chat e le pagine con le foto.
 - **Il costo in query**: la spesa di oggi si conta dalle chiamate delle ultime ventiquattro ore che i secchi leggono già
   (`AiCallRepository.momentsFor`, con il modello, la cache e l'uscita); quella di prima di oggi da una query sola per
   atleta (`AiCallRepository.spentInTheMonthBefore`), tenuta in memoria fino a mezzanotte (al più `MonthlySpend.REMEMBERED =
   10_000` atleti, sei ore). Una chiamata al modello non costa una query in più; la prima del giorno di un atleta ne costa
   una.
-- **Il Gratuito conta a settimana, non al giorno**: le 5 domande e le 3 foto sono quelle della settimana del suo mese (le foto
+- **(Spento dal 28/11) Il Gratuito conta a settimana, non al giorno**: le 5 domande e le 3 foto sono quelle della settimana del suo mese (le foto
   erano 3 al mese fino al 24/11), contate dal registro come le righe `chat` e le righe `photo:` (una domanda fallita conta,
   come nei secchi). **Una domanda è un messaggio in chat, e solo quello** (Luca, 22/11, alla domanda «cosa contiamo come
   domanda?»: *«Solo i messaggi in chat»*; `AiBudgetGuard.CHAT_FEATURE`): un pasto scritto, una nota, una scheda o un piano
   scritti dal coach, e le altre righe senza corsia della colonna «Corsia» sopra, non tolgono niente alle 5 e si fermano solo
   al tetto in dollari del piano e ai loro contatori (il tetto in token del giorno, il minuto). Un messaggio con una foto è una
   delle 3 foto.
-- **Le foto, dal 24/11** (Luca, 23/11; DA-FARE §107, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
+- **(Il conto delle foto è spento dal 28/11) Le foto, dal 24/11** (Luca, 23/11; DA-FARE §107, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
   Pro sono del giorno** (di Roma, come la spesa) e le 3 del Gratuito della settimana, e si usano anche tutte di fila: il
   secchio del Pro ne dava 2 di fila e poi una ogni 8 ore, e non bastava per i pasti di una giornata. **Ripartono piene al
   cambio di piano**: il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano
@@ -134,7 +159,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   anche per una lettura riuscita di cui non si tiene niente (un referto a «+ Integra referto», una parte senza il consenso
   della sua sezione: `MedicalPaperReader.giveBack`). Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
   settimana del coach.
-- **«Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
+- **(I secchi delle domande e dei commenti sono spenti dal 28/11; restano le riletture e le note dai moduli) «Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
   corsia dell'atleta - domande, commenti, riletture, note dai moduli, token; le foto no, dal 24/11 (sopra) - tiene di fila i
   tre ottavi del suo numero al giorno e ne restituisce uno ogni giorno diviso quel numero, contati dal registro delle ultime
   24 ore. Le domande del Pro (25) sono 10 di fila e una ogni 58 minuti; i commenti 6 e uno ogni 90 minuti; riletture e note dai
@@ -153,6 +178,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   servizio) e dal mese del piano, non dal limite al minuto né da quelli dell'applicazione intera, e dal 14/11 nemmeno dal
   tetto in token: il suo è quattro volte la base di 500.000, 2.000.000 al giorno (750.000 di fila). Fino ad allora lo saltava, e un account
   illimitato poteva spendere da solo il fusibile di tutti.
+- **Spento per il Gratuito, il Pro e la prova dal 28/11** (DECISIONI 2026-11-28): i soldi li protegge già la settimana in
+  dollari, e i tre settimi facevano solo perdere a chi la usava tutta in un giorno quello che aveva messo da parte (un Pro fermo a
+  circa 0,30 $ con 0,70 $ della sua settimana). Resta per l'admin «Senza limiti», l'unico limite che ha. Quello che segue è la
+  storia del tetto, e la regola del conto (la cache a un decimo) che vale ancora per l'admin.
 - **Il tetto in token dell'atleta** (dal 23/10, S-251; per piano dal 22/11, tre settimi della settimana del tetto al mese al
   prezzo medio di 0,119 $ per milione) sta sopra ai contatori: i contatori dicono quante volte, lui quanto. **Dal 27/11 conta il consumo vero**: un token preso dalla cache
   del modello pesa un decimo (`AiBudgetGuard.CACHED_WEIGHT = 10`, il prezzo di gpt-6-luna: 0,01 contro 0,10 dollari al

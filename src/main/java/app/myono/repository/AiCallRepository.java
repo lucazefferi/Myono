@@ -156,6 +156,13 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
         Long getWeekQuestions();
 
         Long getWeekPhotos();
+
+        /** In entrata, nella settimana, le sole chiamate che l'app fa da sola ({@code AiBudgetGuard.isUnprompted}). */
+        Long getWeekUnpromptedInput();
+
+        Long getWeekUnpromptedCached();
+
+        Long getWeekUnpromptedOutput();
     }
 
     /**
@@ -164,6 +171,11 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * a settimana dal 24/11, DA-FARE §107). Le righe di oggi non ci sono ({@code < :day}): quelle le legge {@link #momentsFor}, che il guardiano legge
      * comunque, e la parte prima di oggi non cambia più, quindi chi chiama la tiene in memoria (una lettura al giorno per
      * atleta, non una per chiamata).
+     *
+     * <p><b>E la parte della settimana che l'app spende da sola</b> (27/11, {@code AiBudgetGuard.isUnprompted}): la corsia
+     * dei commenti ({@code advice:}, il bottone del cibo compreso), i messaggi della giornata ({@code service:day-}) e la domanda su una nota
+     * ({@code service:note-follow-up}), per il tetto del {@code AiBudgetGuard.UNPROMPTED_SHARE_PERCENT}%. I tre modelli sono
+     * scritti qui come testo, e {@code TheUnpromptedShareIsOneRuleTest} li tiene uguali a quelli di Java.
      *
      * <p>Una domanda della settimana è un messaggio in chat, la riga {@code chat} ({@code AiBudgetGuard.CHAT_FEATURE}; Luca,
      * 22/11: «Solo i messaggi in chat»), non ogni riga senza corsia; una foto una riga della corsia {@code photo:}, e una foto che
@@ -184,7 +196,16 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
                    COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.cachedInputTokens END), 0) AS weekCached,
                    COALESCE(SUM(CASE WHEN c.createdAt >= :week THEN c.outputTokens END), 0) AS weekOutput,
                    SUM(CASE WHEN c.createdAt >= :week AND c.feature = :chat THEN 1 ELSE 0 END) AS weekQuestions,
-                   SUM(CASE WHEN c.createdAt >= :week AND c.feature LIKE 'photo:%' THEN 1 ELSE 0 END) AS weekPhotos
+                   SUM(CASE WHEN c.createdAt >= :week AND c.feature LIKE 'photo:%' THEN 1 ELSE 0 END) AS weekPhotos,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :week AND (c.feature LIKE 'advice:%'
+                       OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')
+                       THEN c.inputTokens END), 0) AS weekUnpromptedInput,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :week AND (c.feature LIKE 'advice:%'
+                       OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')
+                       THEN c.cachedInputTokens END), 0) AS weekUnpromptedCached,
+                   COALESCE(SUM(CASE WHEN c.createdAt >= :week AND (c.feature LIKE 'advice:%'
+                       OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')
+                       THEN c.outputTokens END), 0) AS weekUnpromptedOutput
             FROM AiCall c
             WHERE c.userId = :userId AND c.createdAt >= :month AND c.createdAt < :day
             GROUP BY c.model

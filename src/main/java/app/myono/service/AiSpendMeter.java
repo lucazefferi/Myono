@@ -49,6 +49,26 @@ public class AiSpendMeter {
     private static final BigDecimal A_MILLION = BigDecimal.valueOf(1_000_000);
 
     /**
+     * Il prezzo medio misurato di un milione di token, cache e uscita comprese: 0,119 $ (22/11). È quello da cui sono
+     * tarati i tetti in token del giorno ({@code app.ai.<piano>.daily-athlete-token-cap}, il commento in
+     * {@code application.properties}), e dal 28/11 quello che il riquadro «Come funzionano i limiti» della pagina «Utenti»
+     * dice all'admin, e con cui la pagina traduce in token i massimi in dollari ({@link #tokensWorth}).
+     */
+    public static final BigDecimal AVERAGE_DOLLARS_PER_MILLION = new BigDecimal("0.119");
+
+    /**
+     * Quanti token valgono dei dollari al prezzo medio ({@link #AVERAGE_DOLLARS_PER_MILLION}); zero senza dollari. Una stima,
+     * che la pagina «Utenti» scrive con «≈» accanto ai token spesi (28/11: «dicono solo token consumati ma non su quanti»).
+     */
+    public static long tokensWorth(BigDecimal dollars) {
+        if (dollars == null || dollars.signum() <= 0) {
+            return 0;
+        }
+        return dollars.multiply(A_MILLION).divide(AVERAGE_DOLLARS_PER_MILLION, 0, java.math.RoundingMode.HALF_UP)
+                .longValue();
+    }
+
+    /**
      * Dollari per milione di token: in entrata, in entrata già in cache, in uscita.
      *
      * @param input  il prezzo pieno dell'entrata
@@ -129,6 +149,23 @@ public class AiSpendMeter {
         Map<UUID, AiSpend.Spent> spent = new LinkedHashMap<>();
         byAthlete.forEach((id, mine) -> spent.put(id, spentOf(mine, new TreeSet<>())));
         return spent;
+    }
+
+    /**
+     * La spesa della settimana di ogni atleta di una pagina, in dollari (28/11, la barra della pagina «Utenti»), dalle
+     * stesse righe di {@link #forAthletes}: una riga senza modello al prezzo del modello della chat, come lì.
+     */
+    public Map<UUID, BigDecimal> weekForAthletes(List<app.myono.repository.AdminUsersRepository.Spend> rows) {
+        Map<UUID, BigDecimal> week = new LinkedHashMap<>();
+        if (rows == null) {
+            return week;
+        }
+        for (app.myono.repository.AdminUsersRepository.Spend row : rows) {
+            String model = row.model() == null ? chatModel : row.model();
+            BigDecimal dollars = dollars(model, row.weekIn(), row.weekCached(), row.weekOut());
+            week.merge(row.userId(), dollars == null ? BigDecimal.ZERO : dollars, BigDecimal::add);
+        }
+        return week;
     }
 
     /** Le righe del registro, una per modello, sommate in una cifra per oggi e una per il mese. */

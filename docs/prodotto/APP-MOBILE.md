@@ -882,7 +882,7 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   Il messaggio arriva come dati e la notifica la costruisce `CoachMessagingService`, sul canale «Messaggi di Myono»; dal 13 il
   permesso `POST_NOTIFICATIONS`. Un telefono senza Google Play Services non riceve niente.
 - **Non provato su un telefono vero**: mancano le chiavi (`OPERAZIONI.md` §6.3bis). Le prove: `tests/push-native.test.mjs` e,
-  nel server, `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest` (`docs/DECISIONI.md` 2026-11-27 (9)).
+  nel server, `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest` (`docs/DECISIONI.md` 2026-11-28 (2)).
 
 ## Release gates and known limits
 

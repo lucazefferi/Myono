@@ -49,6 +49,8 @@ public class AdminUsersController {
             @RequestParam(name = "elimina", required = false) UUID erase, Model model) {
         AdminUsersPage shown = users.page(currentUser.get().id(), page, query);
         model.addAttribute("users", shown);
+        // Come funzionano i limiti (28/11), in cima alla pagina, con i numeri della configurazione.
+        model.addAttribute("limits", users.limits());
         // Niente barra in basso sulle pagine degli admin (Luca, 22/11): si torna con «Indietro» in cima (layout.html).
         model.addAttribute("barHidden", true);
         if (sheet != null && erase == null) {

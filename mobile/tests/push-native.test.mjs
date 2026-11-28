@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 /*
- * Le notifiche dei messaggi del coach nell'app (27/11, DECISIONI 2026-11-27 (9)). Qui non si compila il codice nativo:
+ * Le notifiche dei messaggi del coach nell'app (27/11, DECISIONI 2026-11-28 (2)). Qui non si compila il codice nativo:
  * le regole si tengono sul sorgente, e la build del workflow `mobile` le compila.
  */
 const swift = readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8');

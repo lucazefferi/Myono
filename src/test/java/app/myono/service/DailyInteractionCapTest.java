@@ -45,10 +45,10 @@ class DailyInteractionCapTest {
      * qui che il file li dica.
      */
     @Test
-    @DisplayName("the allowance is the plan's: 25 a day on Pro, 5 a week on the Gratuito")
+    @DisplayName("dal 28/11 le domande non si contano: zero per il Pro e per il Gratuito, e conta la spesa")
     void theCapIsThePlans() throws IOException {
-        assertThat(read(CONFIG)).contains("app.ai.pro.daily-user-call-cap=25")
-                .contains("app.ai.free.weekly-question-cap=5").doesNotContain("app.ai.premium.");
+        assertThat(read(CONFIG)).contains("app.ai.pro.daily-user-call-cap=0")
+                .contains("app.ai.free.weekly-question-cap=0").doesNotContain("app.ai.premium.");
     }
 
     /**

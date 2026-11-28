@@ -60,6 +60,13 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
     java.util.Optional<ChatMessage> findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(
             UUID userId, ChatMessage.Role role, String mark, java.time.Instant since);
 
+    /**
+     * Whether such a message exists, without reading it (27/11): the Load box carries today's good morning in its
+     * fingerprint, asked at every render of the Home ({@code ChatHistoryService.openedToday}).
+     */
+    boolean existsByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqual(UUID userId, ChatMessage.Role role,
+            String mark, java.time.Instant since);
+
     /** The oldest of an athlete's messages, for compacting them into a note. */
     List<ChatMessage> findByUserIdOrderByCreatedAt(UUID userId, Pageable pageable);
 

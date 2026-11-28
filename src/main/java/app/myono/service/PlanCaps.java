@@ -73,15 +73,15 @@ public final class PlanCaps {
 
     @Autowired
     public PlanCaps(
-            @Value("${app.ai.free.weekly-question-cap:5}") long freeQuestionsPerWeek,
-            @Value("${app.ai.free.daily-box-advice-cap:16}") long freeAdvicePerDay,
-            @Value("${app.ai.free.weekly-photo-cap:3}") long freePhotosPerWeek,
-            @Value("${app.ai.free.daily-athlete-token-cap:300000}") long freeTokensPerDay,
+            @Value("${app.ai.free.weekly-question-cap:0}") long freeQuestionsPerWeek,
+            @Value("${app.ai.free.daily-box-advice-cap:0}") long freeAdvicePerDay,
+            @Value("${app.ai.free.weekly-photo-cap:0}") long freePhotosPerWeek,
+            @Value("${app.ai.free.daily-athlete-token-cap:0}") long freeTokensPerDay,
             @Value("${app.ai.month-usd.free:0.34}") BigDecimal freeMonthDollars,
-            @Value("${app.ai.pro.daily-user-call-cap:25}") long proQuestionsPerDay,
-            @Value("${app.ai.pro.daily-box-advice-cap:16}") long proAdvicePerDay,
-            @Value("${app.ai.pro.daily-photo-cap:15}") long proPhotosPerDay,
-            @Value("${app.ai.pro.daily-athlete-token-cap:2500000}") long proTokensPerDay,
+            @Value("${app.ai.pro.daily-user-call-cap:0}") long proQuestionsPerDay,
+            @Value("${app.ai.pro.daily-box-advice-cap:0}") long proAdvicePerDay,
+            @Value("${app.ai.pro.daily-photo-cap:0}") long proPhotosPerDay,
+            @Value("${app.ai.pro.daily-athlete-token-cap:0}") long proTokensPerDay,
             @Value("${app.ai.month-usd.pro:2.81}") BigDecimal proMonthDollars,
             @Value("${app.plan.trial-days:14}") int trialDays,
             @Value("${app.ai.daily-athlete-token-cap:500000}") long unlimitedTokenBase) {

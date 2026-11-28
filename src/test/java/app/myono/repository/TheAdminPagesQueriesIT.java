@@ -146,9 +146,17 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         Instant month = Instant.parse("2099-03-01T00:00:00Z");
         Instant day = Instant.parse("2099-03-10T00:00:00Z");
         Map<UUID, AiCallRepository.UserModelSpend> byAthlete = new java.util.HashMap<>();
-        users.spendFrom(List.of(one, two), List.of(month, month), day)
-                .forEach(spend -> byAthlete.put(spend.getUserId(), spend));
+        Instant week = Instant.parse("2099-03-07T00:00:00Z");
+        Map<UUID, AdminUsersRepository.Spend> weeks = new java.util.HashMap<>();
+        users.spendFrom(List.of(one, two), List.of(month, month), List.of(week, week), day)
+                .forEach(spend -> {
+                    byAthlete.put(spend.getUserId(), spend);
+                    weeks.put(spend.userId(), spend);
+                });
         assertThat(byAthlete).containsOnlyKeys(one, two);
+        // La settimana di ognuno (28/11, la barra della pagina «Utenti»): la chiamata di cinque giorni fa è prima del 7 marzo.
+        assertThat(weeks.get(one).weekIn()).isEqualTo(1000);
+        assertThat(weeks.get(one).weekOut()).isEqualTo(200);
         assertThat(byAthlete.get(one).getTodayInput()).isEqualTo(1000);
         assertThat(byAthlete.get(one).getMonthInput()).isEqualTo(1500);
         assertThat(byAthlete.get(one).getMonthOutput()).isEqualTo(300);
@@ -156,7 +164,8 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         // Il mese di ognuno parte dal suo rinnovo: per il primo da tre giorni fa, e la chiamata di cinque giorni fa non è
         // del suo mese; un mese partito oggi dopo le chiamate di oggi ha zero, e oggi resta oggi.
         byAthlete.clear();
-        users.spendFrom(List.of(one, two), List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)), day)
+        users.spendFrom(List.of(one, two), List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)),
+                        List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)), day)
                 .forEach(spend -> byAthlete.put(spend.getUserId(), spend));
         assertThat(byAthlete.get(one).getMonthInput()).isEqualTo(1000);
         assertThat(byAthlete.get(two).getMonthInput()).isZero();

@@ -1,6 +1,6 @@
 SET LOCAL lock_timeout = '5s';
 
--- Le notifiche dei messaggi del coach sul telefono (docs/DECISIONI.md 2026-11-27 (9)). Davide e Luca, 27/11: le notifiche push
+-- Le notifiche dei messaggi del coach sul telefono (docs/DECISIONI.md 2026-11-28 (2)). Davide e Luca, 27/11: le notifiche push
 -- per i messaggi in chat del coach, in tempo reale, con il testo del messaggio e «Myono» come titolo. Il server le manda ad
 -- Apple (APNs) per l'iPhone e a Google (Firebase Cloud Messaging) per Android, solo in uscita.
 --

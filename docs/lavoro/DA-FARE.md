@@ -4935,6 +4935,49 @@ catalogo nuovo degli esercizi:** la miniatura dell'esercizio sulla carta del blo
 avanti; l'OCR (lotto 3) più avanti. **Fatto il 25/11:** il profilo chiede dove si allena l'atleta, e il piano lo legge
 (DECISIONI 2026-11-25 (7)). **Da decidere:** se la creazione delle schede di palestra debba partire dal luogo del profilo. *Se non si fa il lotto 3:* per l'OCR resta la riga generica.
 
+## 109. I limiti dell'AI in dollari, e una barra di consumo per tutti — *deciso il 27/11, fatto il 28/11 (DECISIONI 2026-11-28)*
+
+Chiesto il 27/11: *«il focus deve essere sui token, 25 domande corte possono consumare molto di meno di 10 domande
+lunghissime»*, e *«l'app deve ragionare a token»*; poi *«un unica barra di consumo per tutti gli utenti, stile Claude, che ti
+dice anche tra quante ore ripristina l'uso del coach»*, e *«visibile anche nel pannello admin in piccolo sotto ogni utente,
+oltre al numero di dollari spesi / massimi e token spesi / massimi»*.
+
+1. **Fatto il 28/11: un tetto solo, la spesa in dollari** (token pesati per prezzo: la cache a un decimo, l'uscita cinque volte l'entrata).
+   Via i contatori per azione come quota: le 25 domande al giorno, le 5 a settimana del Gratuito, le 15 e le 3 foto, i 16
+   commenti, le 30 riletture. Il tetto in token del giorno diventa doppio del giorno in dollari: si toglie, o resta solo come
+   freno contro un difetto, molto più alto. Il fusibile dell'applicazione resta.
+2. **Già così: l'ultima chiamata parte se c'è ancora budget, e quello che sfora si toglie dal giorno dopo** (al più una chiamata,
+   1-2 centesimi): la regola del giorno i della spesa lo fa già.
+3. **Fatto il 28/11: il Gratuito a sola spesa** (0,34 $ al mese, divisi in settimane), con una stima «circa N domande» nella tabella dei
+   prezzi, detta come stima.
+4. **Fatto: restano i limiti contro i picchi**, che non sono soldi: al minuto, le foto all'ora, le chiamate contemporanee; e, se
+   serve, uno come «10 foto di pasti ogni 30 minuti».
+5. **Fatto il 28/11 (DECISIONI 2026-11-28): la barra di consumo, per tutti**, nel menu al posto del contatore «Uso adesso» degli admin: quanto si è usato della
+   settimana, e sotto quando si ripristina, in ore e minuti quando è ferma la parte di oggi («tra 5 h 20 min», a mezzanotte
+   di Roma), il giorno quando è finita la settimana («lunedì»). **Ribalta la regola 5 di DECISIONI 2026-11-21 (8)** (*«mai
+   una barra né una percentuale»*) e il punto 6 della 2026-11-22 (10) (il contatore solo agli admin).
+6. **Fatto il 28/11: la pagina «Utenti» degli admin**: sotto ogni atleta la stessa barra in piccolo, con i dollari spesi / massimi e i
+   token spesi / massimi.
+7. **Già così dal 28/11: i messaggi al limite** dicono la spesa, non le domande (le frasi `ai.plan.limit.SPEND_*`; quelle delle
+   domande e delle foto non si raggiungono più): «Hai finito l'AI di questa settimana: torna lunedì 1».
+
+**Prima del codice**: le catture della barra nel menu e nella pagina «Utenti», a 360 e 402 (skill `controllo-ui`), e il via.
+**Se non si fa:** un atleta con 25 domande corte si ferma con metà della spesa ancora da usare, e uno con domande lunghe
+spende quanto vuole dentro le sue 25.
+
+## 110. Il testo dei piani senza numeri, da approvare con Davide — *scritto il 28/11, aspetta Davide*
+
+Con il limite in dollari (§109) le righe dei piani non possono più dire «25 domande al giorno», «15 foto al giorno», «5 domande
+e 3 foto a settimana». Il 28/11, alla scelta fra senza numeri e con le stime: *«Ok 1 ma da approvare con Davide»*.
+
+**Com'è adesso** (`messages*.properties`: `landing.plans.free.4`, `landing.plans.pro.3`, `landing.plans.pro.4`, `plans.FREE.ai`,
+`plans.PRO.questions`, `plans.PRO.photos`): Pro «Il coach in chat, ogni giorno» e «Foto da far leggere al coach: schede, piani
+alimentari, piatti, referti»; Gratuito «Qualche domanda al coach» e «Qualche foto da far leggere al coach».
+
+**Da decidere con Davide**: se va bene così, o se mettere delle stime dette come stime («circa 40 domande al giorno»: dai
+costi medi misurati, da rivedere se cambiano i tetti o il modello). **Se non si fa:** la landing resta vaga su quanto dà il
+Pro rispetto al Gratuito, che è l'argomento per abbonarsi.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -5002,6 +5045,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§104** | I nomi di classe per esteso | sostituirli con gli import, a lotti per cartella, senza cambiare quello che il codice fa: circa 3.100 righe in 377 file del codice e 4.100 in 716 delle prove; in fondo una prova che li rifiuta | nessun ramo aperto sulla cartella del lotto | in lista (25/11) |
 | **§107** | I piani e le foto | via il Premium; Pro 25 domande, 15 foto al giorno, 2,50 €; Gratuito 3 foto a settimana, 0,30 €; prova del Pro; contatore che riparte al cambio di piano; letture fallite che non contano; foto usabili tutte subito; un caricamento solo per referti e analisi; messaggi veri; la landing | i pagamenti, per la prova con la carta | deciso (23/11); fatti i punti 1-9 (24/11), resta il 10 (il fusibile) |
 | **§108** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatti i lotti 1, 2 e 4 (24/11): il file, ventuno allenamenti di Hyrox e sedici di CrossFit in tre versioni, il blocco che nomina un esercizio (V251), i modelli di «Nuovo circuito», e le sedute del piano dal catalogo con la loro scheda (V252). Resta l'OCR | Davide: i chili di gara (Open), «leggero» e «pesante», la rilettura del CrossFit, lo scarico; Luca e Davide: l'Hyrox con esercizi che non sono stazioni; Luca: il luogo dell'atleta | lotti 1, 2 e 4 fatti (il 2 da rileggere), 3 in lista |
+| **§109** | I limiti dell'AI in dollari, e una barra di consumo per tutti | fatto il 28/11: un tetto solo in dollari (contatori per azione e tetto in token del giorno spenti), il Gratuito a sola spesa, i freni contro i picchi, la barra della settimana nel menu e le barre di ogni atleta nella pagina «Utenti» con «Come funzionano i limiti» | — | fatto |
+| **§110** | Il testo dei piani senza numeri (landing e «Piani») | scritto il 28/11 senza numeri di domande e di foto, perché il limite è la spesa | Davide: approvare il testo, o volere le stime | aspetta Davide |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

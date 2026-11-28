@@ -8687,6 +8687,11 @@ window.myonoDito = (function () {
     if (spend && window.htmx) {
       window.htmx.trigger(spend, 'drawer-opened');
     }
+    // E la barra di consumo, per tutti (28/11), per la stessa ragione.
+    var usage = document.getElementById('ai-usage');
+    if (usage && window.htmx) {
+      window.htmx.trigger(usage, 'drawer-opened');
+    }
   });
 })();
 

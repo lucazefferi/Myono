@@ -27,6 +27,15 @@ public record PlanLimit(String reason, String period, LocalDate backOn, boolean 
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * La spesa del giorno finita per più giorni (28/11): chi ha speso oggi la parte di tre giorni torna fra tre giorni, e la
+     * frase dice quale, non «domani».
+     */
+    public static final String SPEND_DAYS_REACHED = "SPEND_DAYS_REACHED";
+
+    /** Il periodo di {@link #SPEND_DAYS_REACHED}: un giorno di questa settimana, scritto come quello di una settimana. */
+    public static final String DAYS = "DAYS";
+
     /** Il tetto in token del giorno: l'AI torna fra qualche ora. */
     public static final String AI_FOR_NOW = "AI_FOR_NOW";
 
@@ -45,7 +54,7 @@ public record PlanLimit(String reason, String period, LocalDate backOn, boolean 
      * per un mese («10 dicembre»); per domani o un secchio non si scrive, e la frase non ha il posto.
      */
     public String dayPattern() {
-        if ("WEEK".equals(period)) {
+        if ("WEEK".equals(period) || DAYS.equals(period)) {
             return "EEEE d";
         }
         return "MONTH".equals(period) ? "d MMMM" : null;

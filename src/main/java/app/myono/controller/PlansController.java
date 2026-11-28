@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import app.myono.model.PlanInForce;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthletePlans;
-import app.myono.service.PlanCaps;
 import app.myono.service.PlanFeatures;
 
 /**
@@ -17,9 +16,10 @@ import app.myono.service.PlanFeatures;
  *
  * <p><b>Nessun prezzo e niente da comprare</b>: i pagamenti sono un segnaposto (la regola della radice), e la pagina lo dice
  * in fondo - l'abbonamento arriva presto, oggi non si paga e il piano non si cambia da qui
- * ({@code TheSubscriptionDoesNotLookLikeItWorksTest}). <b>I numeri vengono dai tetti veri</b> ({@link PlanCaps}, le
- * proprietà {@code app.ai.*}) e dalla prova ({@code app.plan.trial-days}): una pagina che li scrivesse a mano direbbe il
- * falso il giorno in cui un tetto cambia. Quello che ogni piano fa è delle decisioni 2026-11-21 (6) «I piani» e (7), nel pacchetto
+ * ({@code TheSubscriptionDoesNotLookLikeItWorksTest}). <b>Nessun numero di domande o di foto</b>, dal 28/11: il limite di
+ * un piano è la spesa, che la barra del menu mostra, e i contatori per azione sono spenti (DECISIONI 2026-11-28; fino ad
+ * allora la pagina leggeva i numeri da {@code PlanCaps}, e con i contatori a zero avrebbe scritto «0 domande»). I giorni
+ * della prova vengono dalla configurazione ({@code app.plan.trial-days}). Quello che ogni piano fa è delle decisioni 2026-11-21 (6) «I piani» e (7), nel pacchetto
  * dei messaggi ({@code plans.*}).
  *
  * <p><b>L'indirizzo è {@link PlanFeatures#PLANS_PAGE}</b>, lo stesso a cui portano le frasi delle funzioni chiuse (lotto 6)
@@ -31,12 +31,10 @@ import app.myono.service.PlanFeatures;
 public class PlansController {
 
     private final AthletePlans plans;
-    private final PlanCaps caps;
     private final CurrentUserProvider currentUser;
 
-    public PlansController(AthletePlans plans, PlanCaps caps, CurrentUserProvider currentUser) {
+    public PlansController(AthletePlans plans, CurrentUserProvider currentUser) {
         this.plans = plans;
-        this.caps = caps;
         this.currentUser = currentUser;
     }
 
@@ -46,8 +44,6 @@ public class PlansController {
         AthletePlans.InForce inForce = plans.inForce(currentUser.get().id());
         model.addAttribute("plan", inForce.plan());
         model.addAttribute("trialEndsAt", inForce.plan() == PlanInForce.TRIAL ? inForce.trialEndsAt() : null);
-        model.addAttribute("freeCaps", caps.of(PlanInForce.FREE));
-        model.addAttribute("proCaps", caps.of(PlanInForce.PRO));
         model.addAttribute("trialDays", plans.trialDays());
         return "user/plans";
     }

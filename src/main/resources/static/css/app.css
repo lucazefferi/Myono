@@ -2021,6 +2021,41 @@ input[type="file"] {
    puntini come le altre, ma com'e' scritta - in maiuscolo un'email e' un'altra email da leggere. Intera nei fogli, dove
    va a capo dove serve. La riga di pericolo in fondo al foglio del piano sta staccata dal resto del corpo. */
 .admin-users .record-sub.admin-email { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+/* Come funzionano i limiti (28/11): una piega in cima alla pagina «Utenti», chiusa all'inizio. */
+.admin-users .admin-limits { padding: 16px; margin-bottom: 24px; }
+.admin-users .admin-limits-head {
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mut);
+  cursor: pointer;
+}
+.admin-users .admin-limits-list { margin: 8px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.4; color: var(--ink); }
+.admin-users .admin-limits-list > li + li { margin-top: 8px; }
+/*
+  Le cifre di un atleta sotto il nome (28/11, fragments/admin-figures, il mock approvato): oggi, la settimana e il mese del
+  suo piano, ognuno con il nome e le date, una barra con i dollari sul massimo accanto, e sotto in piccolo i token e le
+  aperture. Fino al mock erano una tabellina di cifre, che a 360 punti si tagliava e ripeteva i dollari tradotti in token.
+  A tutta larghezza della riga, sotto il nome e il piano.
+*/
+.admin-users .record-open { flex-wrap: wrap; }
+.admin-users .admin-row-figures { flex: 0 0 100%; display: flex; flex-direction: column; min-width: 0; }
+.admin-users .admin-period { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; min-width: 0; }
+.admin-users .admin-period-name { display: flex; align-items: baseline; gap: 8px; }
+.admin-users .admin-fig-label {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.admin-users .admin-fig-days { font-size: 11px; color: var(--mut2); }
+.admin-users .admin-period-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.admin-users .admin-period-bar .ai-left-track { flex: 1 1 0; min-width: 0; height: 6px; }
+.admin-users .admin-period-value { font-size: 13px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-users .admin-period-sub { font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.admin-users .admin-seen { margin-top: 8px; }
 .admin-users .admin-sheet-email { margin: 4px 0 0; overflow-wrap: anywhere; }
 .admin-users .admin-erase { margin-top: 16px; }
 /* La ricerca in cima a «Utenti» (22/11, Luca: «metti anche campo per inserire nome da cercare»): il campo prende la riga,
@@ -7601,7 +7636,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 .card-top > .status, .card-top > .microlbl, .card-top > .link-more { margin-left: auto; }
 
 /*
-  ---------- what is left of the day, in two numbers ----------
+  ---------- la barra di consumo della settimana (fino al 28/11, due numeri per la giornata) ----------
 
   In the drawer, above the eleven destinations. It was on the home first - a block, then a row under
   the state - and both times the objection was the same: it pushed the load figures, the ones the
@@ -7631,13 +7666,12 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 /* Su tutta la riga successiva: e' un <span> e non un <div> perche' sta dentro a <summary>, che
    accetta solo contenuto di testo. */
 /*
-  ---------- due misuratori, uno per riserva ----------
+  ---------- la barra, come la schermata d'uso di Claude ----------
 
   "Deve essere una cosa del genere, graficamente come e' su Claude", con la schermata d'uso a
-  fianco: ogni riserva e' una riga larga quanto il pannello - il nome a sinistra, "N% utilizzato" a
-  destra - e sotto una barra piena per tutta la larghezza. La prima versione erano due colonnine
-  strette con una barretta ciascuna: aveva preso l'idea di quella schermata e non la forma, e due
-  barre larghe cinquanta pixel non si confrontano con niente.
+  fianco: il nome a sinistra, "N% usato" a destra, e sotto una barra piena per tutta la larghezza.
+  Erano due righe, una per riserva, fino al 28/11; ora e' una, la settimana, e sotto quando si
+  ripristina.
 
   La barra si riempie con quello che e' stato SPESO. Una che si svuota legge come una batteria, che
   e' una cosa che si possiede; una che si riempie legge come un contatore, che e' una cosa che si
