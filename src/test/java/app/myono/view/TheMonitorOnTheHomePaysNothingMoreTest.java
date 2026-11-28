@@ -127,7 +127,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new app.myono.service.DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
-        when(provider.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
+        when(provider.askForAdvice(any(), anyString(), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any()))
                 .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
         advice = MockMvcBuilders.standaloneSetup(new DashboardCommentController(service, BodyPages.signedIn(), org.mockito.Mockito.mock(app.myono.service.PainFollowUp.class), org.mockito.Mockito.mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.AiBudgetGuard.class))).build();
     }
@@ -166,7 +166,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
     }
 
     private void paid(int times) {
-        verify(provider, times(times)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), anyString(), any());
+        verify(provider, times(times)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
     }
 
     @Test
@@ -223,6 +223,6 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
 
         assertThat(askedByItself(home)).isNull();
         assertThat(TemplatePages.element(home, "id=\"comment-nutrition\"")).contains("Scritto stamattina.");
-        verify(provider, never()).askForAdvice(any(), anyString(), anyString(), anyString(), any());
+        verify(provider, never()).askForAdvice(any(), anyString(), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
     }
 }

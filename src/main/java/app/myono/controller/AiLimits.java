@@ -39,6 +39,16 @@ public final class AiLimits {
         return now == null ? null : now.weekRenewsSoon();
     }
 
+    /**
+     * La barra di consumo del menu (28/11, {@link app.myono.dto.UsageBar}), per tutti: quanto della settimana è speso e
+     * quando si ripristina; null per «Senza limiti» e per chi non è entrato. Dalla stessa lettura delle foto e dell'avviso,
+     * una per pagina.
+     */
+    public app.myono.dto.UsageBar usage() {
+        AiBudgetGuard.Allowance now = allowance();
+        return now == null ? null : now.usage(java.time.Instant.now());
+    }
+
     private AiBudgetGuard.Allowance allowance() {
         if (!asked) {
             asked = true;

@@ -178,8 +178,8 @@ public class ChatHistoryService {
      */
     @Transactional(readOnly = true)
     public boolean openedToday(UUID userId, java.time.Instant since) {
-        return messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(userId,
-                ChatMessage.Role.ASSISTANT, ChatMessage.markOf(ChatMessage.OfTheDay.OPENING), since).isPresent();
+        return messages.existsByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqual(userId,
+                ChatMessage.Role.ASSISTANT, ChatMessage.markOf(ChatMessage.OfTheDay.OPENING), since);
     }
 
     private ChatMessageView toView(ChatMessage message, ChatTurnContext context) {

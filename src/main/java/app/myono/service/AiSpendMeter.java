@@ -131,6 +131,23 @@ public class AiSpendMeter {
         return spent;
     }
 
+    /**
+     * La spesa della settimana di ogni atleta di una pagina, in dollari (28/11, la barra della pagina «Utenti»), dalle
+     * stesse righe di {@link #forAthletes}: una riga senza modello al prezzo del modello della chat, come lì.
+     */
+    public Map<UUID, BigDecimal> weekForAthletes(List<app.myono.repository.AdminUsersRepository.Spend> rows) {
+        Map<UUID, BigDecimal> week = new LinkedHashMap<>();
+        if (rows == null) {
+            return week;
+        }
+        for (app.myono.repository.AdminUsersRepository.Spend row : rows) {
+            String model = row.model() == null ? chatModel : row.model();
+            BigDecimal dollars = dollars(model, row.weekIn(), row.weekCached(), row.weekOut());
+            week.merge(row.userId(), dollars == null ? BigDecimal.ZERO : dollars, BigDecimal::add);
+        }
+        return week;
+    }
+
     /** Le righe del registro, una per modello, sommate in una cifra per oggi e una per il mese. */
     private AiSpend.Spent spentOf(List<AiCallRepository.ModelSpend> rows, TreeSet<String> unpriced) {
         long todayTokens = 0;

@@ -153,7 +153,7 @@ class TheMorningCheckTest {
                 .thenReturn(Optional.of(new MorningCheckRepository.Stored(fingerprint, WHY, MorningCheckState.PROPOSED)));
 
         assertThat(card().whyHtml()).isEqualTo(WHY);
-        verify(coach, org.mockito.Mockito.times(1)).askForAdvice(any(), any(), any(), any(), any());
+        verify(coach, org.mockito.Mockito.times(1)).askForAdvice(any(), any(), any(), org.mockito.ArgumentMatchers.anyString(), any());
     }
 
     @Test
@@ -163,13 +163,13 @@ class TheMorningCheckTest {
                 .thenReturn(Optional.of(new MorningCheckRepository.Stored("vecchia", WHY, MorningCheckState.APPROVED)));
 
         assertThat(card().whyHtml()).startsWith("<p>Le zone allenate ieri (gambe) sono ancora cariche: oggi accorcio le ripetute");
-        verify(coach, never()).askForAdvice(any(), any(), any(), any(), any());
+        verify(coach, never()).askForAdvice(any(), any(), any(), org.mockito.ArgumentMatchers.anyString(), any());
     }
 
     @Test
     @DisplayName("il modello non risponde: la frase fissa, e la proposta resta")
     void theModelDownStillProposes() {
-        when(coach.askForAdvice(any(), any(), any(), any(), any())).thenReturn(GymCoachReply.unavailable("x"));
+        when(coach.askForAdvice(any(), any(), any(), org.mockito.ArgumentMatchers.anyString(), any())).thenReturn(GymCoachReply.unavailable("x"));
 
         assertThat(card().whyHtml()).startsWith("<p>Le zone allenate ieri (gambe) sono ancora cariche");
     }
@@ -201,7 +201,7 @@ class TheMorningCheckTest {
         when(recent.workouts(eq(ATHLETE), any(), any(), any())).thenReturn(List.of());
 
         assertThat(morning.card(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
-        verify(coach, never()).askForAdvice(any(), any(), any(), any(), any());
+        verify(coach, never()).askForAdvice(any(), any(), any(), org.mockito.ArgumentMatchers.anyString(), any());
         verify(store, never()).propose(any(), any(), any(), any());
     }
 
@@ -348,7 +348,7 @@ class TheMorningCheckTest {
 
         assertThat(morning.card(ATHLETE, NOW, Locale.ITALIAN)).isEmpty();
         assertThat(morning.approve(ATHLETE, NOW, "qualunque", null, Locale.ITALIAN)).isEqualTo("plan.feature.adaptiveWeek");
-        verify(coach, never()).askForAdvice(any(), any(), any(), any(), any());
+        verify(coach, never()).askForAdvice(any(), any(), any(), org.mockito.ArgumentMatchers.anyString(), any());
         verify(store, never()).propose(any(), any(), any(), any());
         verify(rearrangement, never()).apply(any(), any());
     }

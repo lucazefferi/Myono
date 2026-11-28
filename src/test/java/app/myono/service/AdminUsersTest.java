@@ -147,8 +147,10 @@ class AdminUsersTest {
         app.myono.dto.AdminUsersPage page = users.page(me, 0, null);
 
         Instant romeMidnight = Instant.parse("2026-11-21T23:00:00Z");
-        verify(rows).spendFrom(java.util.List.of(me, pro, free), java.util.List.of(
-                Instant.parse("2026-10-31T23:00:00Z"), proSince, Instant.parse("2026-10-24T22:00:00Z")), romeMidnight);
+        verify(rows).spendFrom(org.mockito.ArgumentMatchers.eq(java.util.List.of(me, pro, free)),
+                org.mockito.ArgumentMatchers.eq(java.util.List.of(Instant.parse("2026-10-31T23:00:00Z"), proSince,
+                        Instant.parse("2026-10-24T22:00:00Z"))),
+                org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.eq(romeMidnight));
         verify(rows).monthOpens(java.util.List.of(me, pro, free), java.util.List.of(
                 java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 10),
                 java.time.LocalDate.of(2026, 10, 25)));
@@ -363,7 +365,7 @@ class AdminUsersTest {
 
     private static app.myono.dto.AdminUsersPage.Line line(long tokens) {
         return new app.myono.dto.AdminUsersPage.Line(UUID.randomUUID(), "Nome", "x@example.test",
-                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, 0, 0, null,
+                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, null, 0, 0, 0, 0, null,
                 null, null, 0, false, false);
     }
 

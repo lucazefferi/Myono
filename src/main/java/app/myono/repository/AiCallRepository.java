@@ -172,8 +172,8 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
      * comunque, e la parte prima di oggi non cambia più, quindi chi chiama la tiene in memoria (una lettura al giorno per
      * atleta, non una per chiamata).
      *
-     * <p><b>E la parte della settimana che l'app spende da sola</b> (27/11, {@code AiBudgetGuard.isUnprompted}): i commenti
-     * della Home ({@code advice:}), i messaggi della giornata ({@code service:day-}) e la domanda su una nota
+     * <p><b>E la parte della settimana che l'app spende da sola</b> (27/11, {@code AiBudgetGuard.isUnprompted}): la corsia
+     * dei commenti ({@code advice:}, il bottone del cibo compreso), i messaggi della giornata ({@code service:day-}) e la domanda su una nota
      * ({@code service:note-follow-up}), per il tetto del {@code AiBudgetGuard.UNPROMPTED_SHARE_PERCENT}%. I tre modelli sono
      * scritti qui come testo, e {@code TheUnpromptedShareIsOneRuleTest} li tiene uguali a quelli di Java.
      *

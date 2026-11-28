@@ -154,7 +154,14 @@ public class AdminUsersRepository {
      * Le stesse cifre di {@link AiCallRepository.ModelSpend}, che {@code AiSpendMeter} mette in dollari.
      */
     public record Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
-            long monthCached, long monthOut) implements AiCallRepository.UserModelSpend {
+            long monthCached, long monthOut, long weekIn, long weekCached, long weekOut)
+            implements AiCallRepository.UserModelSpend {
+
+        /** Senza la settimana: per le prove che costruiscono una riga a mano. */
+        public Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
+                long monthCached, long monthOut) {
+            this(userId, model, todayIn, todayCached, todayOut, monthIn, monthCached, monthOut, 0, 0, 0);
+        }
 
         @Override
         public UUID getUserId() {
@@ -206,25 +213,33 @@ public class AdminUsersRepository {
      * <p>Gli istanti viaggiano come testo ISO ({@code 2026-11-10T08:00:00Z}) e li legge PostgreSQL: un array di
      * {@code Timestamp} del driver passerebbe per il fuso della JVM.
      *
-     * @param ids   gli atleti della pagina
-     * @param froms l'inizio del mese di ognuno, nello stesso ordine
-     * @param day   l'inizio di oggi
+     * <p>E dal 28/11 la settimana di ognuno, per la barra di consumo sotto la riga ({@code weekFroms}: l'inizio della sua
+     * settimana del piano, mai prima del mese).
+     *
+     * @param ids       gli atleti della pagina
+     * @param froms     l'inizio del mese di ognuno, nello stesso ordine
+     * @param weekFroms l'inizio della settimana di ognuno, nello stesso ordine
+     * @param day       l'inizio di oggi
      */
-    public List<Spend> spendFrom(List<UUID> ids, List<Instant> froms, Instant day) {
+    public List<Spend> spendFrom(List<UUID> ids, List<Instant> froms, List<Instant> weekFroms, Instant day) {
         if (ids.isEmpty()) {
             return List.of();
         }
         return jdbc.query("""
                 WITH starts AS (
-                    SELECT s.user_id, s.month_from, CAST(? AS timestamptz) AS day
-                      FROM unnest(CAST(? AS uuid[]), CAST(CAST(? AS text[]) AS timestamptz[])) AS s(user_id, month_from))
+                    SELECT s.user_id, s.month_from, s.week_from, CAST(? AS timestamptz) AS day
+                      FROM unnest(CAST(? AS uuid[]), CAST(CAST(? AS text[]) AS timestamptz[]),
+                                  CAST(CAST(? AS text[]) AS timestamptz[])) AS s(user_id, month_from, week_from))
                 SELECT c.user_id, c.model,
                        COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_in,
                        COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_cached,
                        COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.day), 0) AS today_out,
                        COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_in,
                        COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_cached,
-                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_out
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.month_from), 0) AS month_out,
+                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_in,
+                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_cached,
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_out
                   FROM starts s
                   JOIN ai_calls c ON c.user_id = s.user_id AND c.created_at >= LEAST(s.month_from, s.day)
                  GROUP BY c.user_id, c.model
@@ -234,9 +249,12 @@ public class AdminUsersRepository {
                     statement.setArray(2, connection.createArrayOf("uuid", ids.toArray()));
                     statement.setArray(3, connection.createArrayOf("text",
                             froms.stream().map(Instant::toString).toArray()));
+                    statement.setArray(4, connection.createArrayOf("text",
+                            weekFroms.stream().map(Instant::toString).toArray()));
                 }, (rs, n) -> new Spend(rs.getObject("user_id", UUID.class), rs.getString("model"),
                         rs.getLong("today_in"), rs.getLong("today_cached"), rs.getLong("today_out"),
-                        rs.getLong("month_in"), rs.getLong("month_cached"), rs.getLong("month_out")));
+                        rs.getLong("month_in"), rs.getLong("month_cached"), rs.getLong("month_out"),
+                        rs.getLong("week_in"), rs.getLong("week_cached"), rs.getLong("week_out")));
     }
 
     private static Instant instant(Timestamp at) {

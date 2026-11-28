@@ -68,6 +68,11 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    giorno», per vedere se tre domande lunghissime l'hanno fermato)
      * @param monthDollars  la spesa nel mese del piano, dal suo rinnovo (per «Senza limiti» dal primo del mese)
      * @param capDollars    il tetto al mese del piano, o null per «Senza limiti»
+     * @param weekPercent   quanto della settimana è speso, da 0 a 100 a passi di cinque, per la barra sotto la riga (28/11:
+     *                      «visibile anche nel pannello admin in piccolo sotto ogni utente»); null senza un tetto in dollari
+     * @param tokenCap      il tetto in token del giorno del piano, per «token spesi / massimi»; zero se spento
+     * @param monthTokens   i token del mese del piano, tutti (28/11: «Pk non metti anche token mese?»); il mese non ha un
+     *                      tetto in token
      * @param todayOpens  le aperture di oggi
      * @param monthOpens  le aperture nello stesso mese
      * @param daysSinceSeen da quanti giorni l'ultimo accesso (0 oggi), nel giorno di Roma, o null se non è mai stato
@@ -81,7 +86,9 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
      */
     public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayDollars,
-            long todayTokens, BigDecimal monthDollars, BigDecimal capDollars, long todayOpens, long monthOpens, Long daysSinceSeen,
+            long todayTokens, BigDecimal monthDollars, BigDecimal capDollars, Integer weekPercent, long tokenCap,
+            long monthTokens,
+            long todayOpens, long monthOpens, Long daysSinceSeen,
             String seenTime, String seenOn, long daysSinceJoined, boolean suspended, boolean adminEmail) {
 
         /** Se la riga apre il foglio del piano: la propria e quella di un atleta, mai quella di un altro admin. */
@@ -104,18 +111,51 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
 
         /** In che misura si dicono i token di oggi: {@code few} sotto mille, {@code thousands}, {@code millions}. */
         public String tokensScale() {
-            return todayTokens < 1_000 ? "few" : todayTokens < 1_000_000 ? "thousands" : "millions";
+            return scaleOf(todayTokens);
         }
 
         /** Il numero da scrivere nella sua misura: 640, 412 (mila), 1,2 (milioni, con un decimale). */
         public Number tokensFigure() {
-            if (todayTokens < 1_000) {
-                return todayTokens;
+            return figureOf(todayTokens);
+        }
+
+        /** La misura del tetto in token del giorno (28/11, «token spesi / massimi»), come quella dei token di oggi. */
+        public String tokenCapScale() {
+            return scaleOf(tokenCap);
+        }
+
+        /** Il tetto in token del giorno, nella sua misura. */
+        public Number tokenCapFigure() {
+            return figureOf(tokenCap);
+        }
+
+        /** La misura dei token del mese, come quella dei token di oggi. */
+        public String monthTokensScale() {
+            return scaleOf(monthTokens);
+        }
+
+        /** I token del mese, nella loro misura. */
+        public Number monthTokensFigure() {
+            return figureOf(monthTokens);
+        }
+
+        /** Il colore della barra sotto la riga, lo stesso della barra del menu ({@link UsageBar#levelFor}). */
+        public String weekLevel() {
+            return weekPercent == null ? "" : UsageBar.levelFor(weekPercent);
+        }
+
+        private static String scaleOf(long tokens) {
+            return tokens < 1_000 ? "few" : tokens < 1_000_000 ? "thousands" : "millions";
+        }
+
+        private static Number figureOf(long tokens) {
+            if (tokens < 1_000) {
+                return tokens;
             }
-            if (todayTokens < 1_000_000) {
-                return Math.round(todayTokens / 1_000.0);
+            if (tokens < 1_000_000) {
+                return Math.round(tokens / 1_000.0);
             }
-            return BigDecimal.valueOf(todayTokens).divide(BigDecimal.valueOf(1_000_000), 1, java.math.RoundingMode.HALF_UP);
+            return BigDecimal.valueOf(tokens).divide(BigDecimal.valueOf(1_000_000), 1, java.math.RoundingMode.HALF_UP);
         }
 
         /** La parola del piano in vigore, la stessa di «I tuoi consensi». */
