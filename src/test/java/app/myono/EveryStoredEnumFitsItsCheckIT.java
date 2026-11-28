@@ -161,6 +161,9 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             "lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse",
             // V197 (03/11): la risposta alla proposta del passo dal test, scritta solo da AthleteResult.decidePace.
             "athlete_results.pace_decision", "AthleteResult.decidePace: APPLIED o KEPT",
+            // V261 (28/11): il CHECK nomina solo OTHER, per dire su quale riga sta sport_name; la colonna la scrive
+            // UserDisciplineRepository con SportType.id(), e non è un elenco dei valori ammessi.
+            "user_disciplines.discipline", "UserDisciplineRepository.replaceAll, con SportType.id()",
             // V179: il modo del recupero e' di ogni serie (training_plan_block_sets.recovery_mode), e questa colonna non la
             // scrive piu' nessuno; resta per il codice di prima durante il rilascio, e si toglie con la migrazione dopo.
             "training_plan_blocks.recovery_mode", "nessuno dalla V179: si toglie nel rilascio dopo");
