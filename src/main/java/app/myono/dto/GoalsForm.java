@@ -76,6 +76,16 @@ public class GoalsForm {
             }
             form.disciplines.add(row);
         }
+        // In fondo, la disciplina che l'app non ha (28/11, V261): sempre presente, come le altre, cosi' le pagine che non la
+        // chiedono la portano nascosta e un salvataggio non la cancella. La spunta e' il nome: senza, la riga non si tiene.
+        DisciplineChoice own = new DisciplineChoice(SportType.OTHER);
+        AthleteDiscipline stored = bySport.get(SportType.OTHER);
+        own.setSelected(true);
+        if (stored != null) {
+            own.setSportName(stored.ownName());
+            own.setYearsTraining(stored.level().yearsTraining());
+        }
+        form.disciplines.add(own);
         return form;
     }
 

@@ -989,6 +989,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
 - 2026-11-22 (10) — «Pasti e nutrizione» è lo storico dei pasti con gli obiettivi; il monitor ha la sua voce
 - 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
+- 2026-11-28 (12) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 
 ### Mobile e integrazioni
 
@@ -55089,3 +55090,61 @@ commento, e la chat a un tocco): non si segna come superato. La quota del 25% no
 
 **Prove**: `ThePausedCommentsSayUntilWhenTest` (un gesto appena salvato non fa aspettare, la riga nei venti secondi), vista
 rossa senza la correzione.
+
+## 2026-11-28 (12) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
+
+Davide, 28/11, con le catture dell'ingresso: *«La UI e grafica di tutto l'onboarding fa schifo e non ha senso, ottimizza e rendi
+il tutto un po più carico (e magari interattivo?)»*. Approvato sui mock lo stesso giorno (*«Ok push così lo provo in tempo
+reale»*), con le correzioni venute dopo: gli anni in quattro tessere due per riga; la schermata «Cosa alleni» con una carta
+alla volta (*«selezionandone un altro si chiude quello con piccola animazione e si apre il box relativo a quella disciplina
+[...] per deselezionarlo l'utente deve cliccare la spunta in alto a destra [...] rimane spento con un breve recap scritto delle
+discipline selezionate, così l'utente, se ha deselezionato per sbaglio, lo capisce»*); le nove discipline in quest'ordine, il
+trekking accanto alla camminata e il nuoto per ultimo; *«un campo di testo però carino dentro un bottone con scritto la tua
+disciplina non è tra queste, inseriscila qua»*, e *«il coach deve già registrare che fa quella disciplina»*; e *«Icone delle
+discipline devono rimanere le stesse delle schede, uguali a quelle che sono presenti nell'app, non inventate da te»*.
+
+**Che cosa non andava.** Ogni passo era un modulo lungo e uguale agli altri: un titolo, un testo, campi in colonna, e le nove
+discipline una sotto l'altra con la loro carta aperta sotto, quindi «Cosa alleni» con tre sport scelti era lunga tre schermi.
+«Indietro» stava in fondo, sotto «Avanti». Uno sport che l'app non ha non si poteva dire, e il coach non lo sapeva.
+
+**Cosa cambia.**
+1. **Il telaio di ogni passo** (`fragments/onboarding-shell.html`): in cima «indietro» rotondo e le barre del passo, sotto
+   l'icona del passo in una tessera (corpo, sport, obiettivi, note, sincronizzazione, piano), il titolo a 34. «Avanti» resta in
+   fondo allo schermo mentre il modulo scorre; il piè di pagina non c'è.
+2. **«Cosa alleni»**: tre righe da tre, nell'ordine di Davide (`DisciplineChoice.ONBOARDING_GRID`: corsa, palestra, Hyrox /
+   trail, CrossFit, OCR / camminata, trekking, nuoto), con le icone di sempre (`fragments/icons`). Sotto la griglia la carta
+   **di una disciplina alla volta** (app.js, «Le tessere di Cosa alleni»): toccata una tessera si sceglie e si apre la sua carta,
+   quella di prima esce in `--motion-tap` e la nuova entra in `--motion-in`; ritoccata una scelta si riapre com'era; si toglie
+   solo dalla spunta (un bersaglio da 32), e allora si vede il riepilogo («Le tue discipline: Corsa. Hai tolto Palestra.»). Le
+   carte si aprono e chiudono con `hidden`, quindi il modulo che porta sullo schermo quello che si apre le segue.
+3. **Gli anni in quattro tessere** (`DisciplineChoice.YEARS_BANDS`: meno di 1, 1–3, 3–5, più di 5), radio veri che mandano il
+   numero in mezzo alla fascia (0, 2, 4, 6): il server legge gli anni come prima. Il passo sui 5 km viene prima di quello sul
+   chilometro secco.
+4. **La disciplina che l'app non ha** (V261): sotto la griglia il bottone «La tua disciplina non è tra queste? Inseriscila qui»,
+   una piega che si apre sul nome (al più 40 caratteri, `TextLimits.OTHER_SPORT_NAME`, ripulito da
+   `PlannedSession.cleanSportName` come quello di una seduta «Altro») e sugli anni. È una riga `OTHER` di `user_disciplines` con
+   `sport_name`, che conta come disciplina scelta per andare avanti, e arriva al coach fra le discipline con il nome
+   (`CoachPrompt.trains`: `OTHER "Motocross" (a sport the app does not have, named by the athlete)`); nella proposta del coach
+   sugli obiettivi si legge il nome. Le pagine che non la chiedono (gli obiettivi, l'ingresso degli obiettivi) la portano
+   nascosta, come gli obiettivi nell'ingresso, o il loro salva la toglierebbe.
+5. **Peso, altezza e peso target** hanno − e + accanto al numero grande e un cursore sotto (app.js, «I cursori dell'ingresso»,
+   `data-dial="min,max,passo,partenza"`). Il campo resta di testo con la virgola, e bottoni e cursore lo scrivono; il cursore non
+   ha un nome e non parte con il modulo. Senza script, il campo di prima.
+6. **Le tessere scelte** (anni, obiettivi del peso, discipline) sono nella tinta dell'accento con il bordo dell'accento: mai
+   l'accento pieno come fondo (`TheEntranceFollowsThePaletteTest`: con volt nel chiaro è giallo su bianco). In Galassia si
+   accendono con l'alone; in Bento restano piatte.
+
+**Cosa non si fa, e perché.**
+- **Niente salvataggio al server a ogni cambio di carta.** «Salvataggio automatico» qui vuol dire che i campi di una carta chiusa
+  restano nella pagina e partono tutti con «Avanti»: una richiesta per ogni tocco di tessera avrebbe salvato metà modulo, con il
+  rifiuto (il passo di corsa obbligatorio) fuori dalla carta che lo mostra.
+- **Il passo di corsa non ha il cursore.** Le caselle minuti e secondi del 26/11 restano: un cursore sui secondi al chilometro
+  con le caselle accanto erano due modi di scrivere lo stesso numero sulla stessa riga.
+- **La lettura del carico della disciplina scritta** (`SportNameReader`, come per una seduta «Altro») non parte dall'ingresso: il
+  coach la legge per nome; le sedute che l'atleta segnerà con quello sport passano dalla lettura di sempre.
+
+**Prove**: `GoalsFormDisciplinesTest` (la riga `OTHER` si tiene solo con il nome, ripulito, e torna con nome e anni),
+`AWrittenDisciplineIsKeptIT` (il nome torna dalle due letture, anche dalla settimana congelata; il `CHECK` lo vuole solo sulla
+riga `OTHER` e non vuoto), `CoachPromptTest.theWrittenDisciplineIsNamed`, viste rosse togliendo le correzioni;
+`TheDisciplinesAreTilesTest` dice le tre colonne. Il giro col dito (Playwright, tocchi veri, Galassia e Bento, 360 punti):
+palestra scelta, corsa, palestra riaperta, tolta dalla spunta, il riepilogo, «Motocross» con 1–3 anni salvato, il «+» del peso.

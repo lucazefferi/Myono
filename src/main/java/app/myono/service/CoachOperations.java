@@ -2861,7 +2861,8 @@ public class CoachOperations {
         if (row.weeklyKm() != null) {
             targets.add(row.weeklyKm().stripTrailingZeros().toPlainString() + " km");
         }
-        String sport = message(locale, "sport." + row.sport().name().toLowerCase(Locale.ROOT));
+        String sport = row.ownName() != null ? row.ownName()
+                : message(locale, "sport." + row.sport().name().toLowerCase(Locale.ROOT));
         return sport + (targets.isEmpty() ? "" : " " + String.join(", ", targets));
     }
 

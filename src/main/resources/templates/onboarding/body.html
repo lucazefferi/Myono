@@ -119,13 +119,14 @@
                 <!--/* Di testo, con la virgola: in un campo numerico Chromium in italiano perdeva la virgola, e
                      «39,5» si salvava 395 kg, nel profilo e come pesata di oggi (taglio 10, D6). La forma e' quella
                      del server, e la sua frase nel title per lo script. Grandi, con l'unita' accanto, come il mock;
-                     niente − e + (T10-D3: il campo con la virgola, taglio 6). Sono in vista, quindi portano required
+                     dal 28/11 con − e + e il cursore sotto, che aggiunge lo script (app.js, «I cursori dell'ingresso»):
+                     il campo resta di testo con la virgola (T10-D3, taglio 6), e loro lo scrivono. Sono in vista, quindi portano required
                      e pattern: il browser lo dice prima del giro. */-->
                 <label for="weightKg">
                     <span th:text="#{field.weight}">Weight (kg)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <div class="onboarding-big" data-dial="35,200,0.5">
+                <div class="onboarding-big" data-dial="35,200,0.5,70">
                     <input type="text" inputmode="decimal" autocomplete="off" id="weightKg" name="weightKg"
                            th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
                            th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
@@ -139,7 +140,7 @@
                     <span th:text="#{field.height}">Height (cm)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <div class="onboarding-big" data-dial="120,220,1">
+                <div class="onboarding-big" data-dial="120,220,1,170">
                     <input type="text" inputmode="decimal" autocomplete="off" id="heightCm" name="heightCm"
                            th:pattern="${T(app.myono.dto.BodyMeasureField).HEIGHT}"
                            th:maxlength="${T(app.myono.dto.TextLimits).BODY_MEASURE}"

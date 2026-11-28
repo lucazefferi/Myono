@@ -63,8 +63,20 @@
                 </th:block>
                 <input type="hidden" th:field="*{targetWeightKg}">
 
-                <ul class="discipline-list onboarding-disciplines">
-                    <li class="discipline" th:each="row, i : *{disciplines}">
+                <!--/*
+                  LE NOVE TESSERE IN TRE RIGHE DA TRE, nell'ordine di Davide (28/11, DisciplineChoice.ONBOARDING_GRID: l'ordine
+                  della pagina e della tastiera insieme), e sotto la carta di UNA disciplina per volta (app.js, «Le tessere di Cosa
+                  alleni»): toccata una tessera si sceglie e si apre la sua carta, l'altra si chiude; ritoccata una scelta si riapre
+                  com'era; si toglie solo dalla spunta in alto a destra, e allora non si apre un'altra carta ma il riepilogo di
+                  quelle scelte, così chi l'ha tolta per sbaglio lo vede. I campi restano nella pagina anche a carta chiusa, e
+                  partono tutti con «Avanti». Senza script, le carte di tutte le scelte sotto alla griglia, come prima.
+                */-->
+                <ul class="discipline-list onboarding-disciplines" data-discipline-tiles
+                    th:attr="data-recap-chosen=#{onboarding.sports.recap.chosen},
+                             data-recap-removed=#{onboarding.sports.recap.removed},
+                             data-recap-none=#{onboarding.sports.recap.none}">
+                    <th:block th:each="sport : ${T(app.myono.dto.DisciplineChoice).ONBOARDING_GRID}">
+                    <li class="discipline" th:each="row, i : *{disciplines}" th:if="${row.sport == sport.id()}">
                         <!--/* L'icona accanto al nome, come sulla pagina obiettivi: e' la stessa
                              domanda fatta due volte nella vita di un account, e due risposte con
                              due aspetti diversi sono due schermate da imparare. */-->
@@ -211,7 +223,46 @@
                         </div>
                         </div>
                     </li>
+                    </th:block>
                 </ul>
+                <p class="onboarding-recap muted" data-discipline-recap hidden aria-live="polite"></p>
+
+                <!--/*
+                  LA DISCIPLINA CHE L'APP NON HA (28/11, Davide: «un campo di testo però carino dentro un bottone con scritto la tua
+                  disciplina non è tra queste, inseriscila qua», e «il coach deve già registrare che fa quella disciplina»): una
+                  piega, così si apre anche senza script, aperta quando un nome c'è già. Il nome è la riga OTHER del modulo (V261),
+                  con i suoi anni; vuoto, la riga non si tiene. Al coach arriva fra le discipline, con il nome (CoachPrompt.trains).
+                */-->
+                <th:block th:each="row, i : *{disciplines}" th:if="${row.ownDiscipline}">
+                    <details class="onboarding-other" th:open="${row.sportName != null and !#strings.isEmpty(row.sportName)}">
+                        <summary class="onboarding-other-btn">
+                            <th:block th:replace="~{fragments/icons :: icon('sport-other')}"></th:block>
+                            <span th:text="#{onboarding.sports.other.button}">Your discipline is not here? Add it</span>
+                            <th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block>
+                        </summary>
+                        <div class="onboarding-other-body card">
+                            <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                            <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
+                            <label class="discipline-unit" th:for="${'disciplines' + i.index + '.sportName'}"
+                                   th:text="#{onboarding.sports.other.label}">Which discipline</label>
+                            <input type="text" autocomplete="off"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}"
+                                   th:field="*{disciplines[__${i.index}__].sportName}"
+                                   th:placeholder="#{onboarding.sports.other.placeholder}">
+                            <fieldset class="discipline-target onboarding-years"
+                                      th:with="typedYears=${goalsTyped.get(row.sport + '.yearsTraining')},
+                                               band=${T(app.myono.dto.DisciplineChoice).yearsBand(typedYears != null ? typedYears : row.yearsTraining)},
+                                               bands=${T(app.myono.dto.DisciplineChoice).YEARS_BANDS}">
+                                <legend class="discipline-unit" th:text="#{field.yearsTraining}">Years training</legend>
+                                <label class="onboarding-year" th:each="value : ${bands}">
+                                    <input type="radio" th:name="${'disciplines[' + i.index + '].yearsTraining'}"
+                                           th:value="${value}" th:checked="${band == value}">
+                                    <span th:text="#{'onboarding.years.' + ${value}}">1-3</span>
+                                </label>
+                            </fieldset>
+                        </div>
+                    </details>
+                </th:block>
 
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>

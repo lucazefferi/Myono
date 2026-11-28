@@ -533,7 +533,11 @@ public class CoachPrompt {
         if (level != null) {
             said.add("declared: " + level);
         }
-        return said.isEmpty() ? discipline.sport().id() : discipline.sport().id() + " (" + String.join("; ", said) + ")";
+        // La disciplina che l'app non ha (28/11, V261): il nome scritto nell'ingresso, come quello di una seduta «Altro»
+        // (DashboardCommentService), già ripulito da DisciplineChoice; senza, il coach leggerebbe solo «OTHER».
+        String name = discipline.ownName() == null ? discipline.sport().id()
+                : discipline.sport().id() + " \"" + discipline.ownName() + "\" (a sport the app does not have, named by the athlete)";
+        return said.isEmpty() ? name : name + " (" + String.join("; ", said) + ")";
     }
 
     /**

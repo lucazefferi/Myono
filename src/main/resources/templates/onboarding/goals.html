@@ -71,6 +71,9 @@
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklySessions}">
                     <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklyKm}">
+                    <!--/* Il nome della disciplina che l'app non ha (V261): senza, la sua riga arriverebbe vuota e il salva la
+                         toglierebbe. */-->
+                    <input type="hidden" th:if="${row.ownDiscipline}" th:field="*{disciplines[__${i.index}__].sportName}">
                 </th:block>
 
                 <!--/*
@@ -172,7 +175,7 @@
                                  «Avanti» in silenzio - 25 scritto e l'area richiusa, nessuna richiesta partita
                                  (taglio 10, critica della pagina E1). Lo guarda il server, che riapre l'area con
                                  il testo scritto. */-->
-                            <div class="onboarding-big" data-dial="35,200,0.5">
+                            <div class="onboarding-big" data-dial="35,200,0.5,70">
                                 <input type="text" inputmode="decimal" autocomplete="off" id="targetWeightKg"
                                    name="targetWeightKg"
                                    th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
