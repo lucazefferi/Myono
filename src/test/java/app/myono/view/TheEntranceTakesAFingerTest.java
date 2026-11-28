@@ -196,6 +196,24 @@ class TheEntranceTakesAFingerTest {
     }
 
     /** Il valore che vince, o null se nessuna regola lo dichiara. */
+    /**
+     * Il livello di una disciplina, nell'ingresso: un campo per riga, niente accanto agli anni (Davide, 28/11: «il passo sui
+     * 5k deve stare sotto agli anni non affianco»). Fino ad allora i campi andavano in fila e il passo sul chilometro secco
+     * stava accanto a «Da quanti anni».
+     */
+    @Test
+    @DisplayName("il livello della corsa nell'ingresso: ogni campo sulla sua riga, sotto agli anni")
+    void theLevelFieldsAreOneUnderTheOther() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> level = Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body",
+                "form", "ul.discipline-list.onboarding-disciplines", "li.discipline",
+                "div.discipline-body.card", "div.discipline-level");
+        for (Context context : CONTEXTS) {
+            assertThat(value(css.winner(with(level, "span.discipline-target"), "flex", context)))
+                    .as("ogni campo prende la riga intera").isEqualTo("0 0 100%");
+        }
+    }
+
     private static String value(Cascade.Winner winner) {
         return winner == null ? null : winner.value();
     }

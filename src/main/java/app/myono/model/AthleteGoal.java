@@ -66,8 +66,13 @@ public enum AthleteGoal {
      */
     WEIGHT_MAINTENANCE(Category.WEIGHT),
 
-    /** Same weight, different composition — so deliberately no number attached. */
-    BODY_RECOMPOSITION(Category.WEIGHT);
+    /**
+     * Meno grasso e più muscolo. Fino al 28/11 senza numero («a parità di peso»); da allora porta il peso target come
+     * dimagrire e prendere peso (Davide: «Ricomposizione deve valere come obiettivo»): con lei spuntata e un numero scritto
+     * l'ingresso rispondeva «non hai detto cosa vuoi farne», e il numero si perdeva. Resta fuori dalle direzioni
+     * ({@link #weightDirections}): si spunta insieme a una di loro o da sola.
+     */
+    BODY_RECOMPOSITION(Category.WEIGHT, Detail.TARGET_WEIGHT);
 
     /**
      * I tre modi di volere qualcosa dal proprio peso, e sono uno solo per volta.

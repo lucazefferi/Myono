@@ -474,7 +474,9 @@ public class UserService {
           il peso a cui punta e' quello di adesso, e passare da "dimagrire 70" a "mantenimento" deve
           restare una spunta sola, non una spunta piu' una cancellazione a mano.
         */
-        boolean saysWhatToDoWithIt = wanted.stream().anyMatch(AthleteGoal.weightDirections()::contains);
+        // E la ricomposizione, che porta il numero anche lei (28/11, Davide: «Ricomposizione deve valere come obiettivo»).
+        boolean saysWhatToDoWithIt = wanted.stream().anyMatch(AthleteGoal.weightDirections()::contains)
+                || wanted.contains(AthleteGoal.BODY_RECOMPOSITION);
         if (form.getTargetWeightKg() != null && !saysWhatToDoWithIt) {
             return "goals.error.targetWithoutDirection";
         }

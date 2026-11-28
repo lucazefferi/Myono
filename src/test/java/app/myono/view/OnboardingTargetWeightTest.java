@@ -67,7 +67,9 @@ class OnboardingTargetWeightTest {
                 .contains("if (form.getTargetWeightKg() != null && !saysWhatToDoWithIt) {")
                 .contains("return \"goals.error.targetWithoutDirection\";")
                 .as("all three directions count, so switching to maintenance stays one tick")
-                .contains("wanted.stream().anyMatch(AthleteGoal.weightDirections()::contains)");
+                .contains("wanted.stream().anyMatch(AthleteGoal.weightDirections()::contains)")
+                .as("and recomposition, which carries the number too since 28/11")
+                .contains("|| wanted.contains(AthleteGoal.BODY_RECOMPOSITION);");
 
         // Dentro alla regola condivisa, non dentro alla scrittura: la stessa la usa il coach per
         // mostrare una modifica prima di applicarla, e una regola scritta due volte e' due regole
