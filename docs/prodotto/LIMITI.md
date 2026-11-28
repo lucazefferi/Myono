@@ -14,7 +14,14 @@ non più su Railway, quindi ogni limite si cambia con un rilascio; la prova legg
 Verificata sul codice il 23/10/2026; la riga del pasto il 03/11/2026; i token prenotati, gli account illimitati, gli
 allarmi, il fusibile e la sezione 3 il 14/11/2026; i tetti per piano e il mese il 22/11/2026 (lotto 4); le
 due righe della chat vocale il 25/11/2026; dal 27/11/2026 ogni cifra di spesa è in dollari, come la fattura di OpenAI, e la
-parte automatica della spesa ha il suo tetto.
+parte automatica della spesa ha il suo tetto; dal 28/11/2026 il limite dell'atleta è solo la spesa.
+
+> **Dal 28/11 il limite di un atleta è solo la spesa in dollari del suo piano** (il mese, la settimana, il giorno con il
+> riporto; DECISIONI 2026-11-28). I contatori per azione - le domande, le foto, i commenti della Home - e il tetto in token del
+> giorno sono **spenti** (a zero nella tabella dei valori qui sotto), tranne il tetto in token dell'admin «Senza limiti».
+> Dove questa pagina dice «domande: **25** al giorno», «foto: **15**», «commenti: **16**», «5 a settimana» o descrive i loro
+> secchi, è la storia e il codice che resta riaccendibile: non ferma più nessuno. Restano i freni contro i picchi (al minuto,
+> le foto all'ora, le chiamate contemporanee), il 25% della parte automatica, le riletture per le note e la corsia del servizio.
 
 ## 1. Le funzioni dell'atleta che usano il modello
 
@@ -57,12 +64,6 @@ dollari del piano (22/11, sotto).
 | Lavori notturni: riassunto della chat, carichi degli esercizi, unione delle note, riordino delle note già superate (dal 08/11, una volta per atleta) | Nessuna, di notte | `service:chat-compaction`, `service:exercise-load`, `service:note-merge`, `service:note-split` (dal 09/11, la divisione delle note miste) | servizio: `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` | nessuno | `ExerciseReader.MAX_REPLY_TOKENS = 3000` (dal 04/11 la lettura dice anche le zone, V200) |
 | Ricerca e scrittura delle note (embedding) | Chat, coach | `embed:recall`, `embed:write` | senza tetto: circa 1/500 di una domanda; la riga c'è, i token no, e nessun tetto in token li conta | nessuno | — |
 | Seconda lettura e riscrittura delle risposte | Ogni risposta scritta per l'atleta | `check:…` | senza tetto: segue la risposta che controlla; una risposta fermata si riscrive al più `SafeRewrite.ATTEMPTS = 2` volte, quindi fino a tre chiamate grandi per una risposta (la risposta e due riscritture, `check:… rewrite`, ognuna da 3.000 token più il ragionamento), e un secondo controllo dopo ognuna. Dal 15/11 anche una lettura del dolore senza la chiusura «Ricorda che non sono un dispositivo medico…» (`DIAGNOSIS`): una riscrittura (circa 15.000 token con il prompt) e un controllo (circa 3.000), fino a due e due, senza un tetto per atleta - con un infortunio aperto, a ogni riscrittura del giorno dei riquadri che ne parlano. Cosa guardare e quando conviene il quinto verdetto: `OPERAZIONI.md` §8 | nessuno | `SecondCheck.ROOM_FOR_A_VERDICT = 32` |
-
-**Dal 28/11 i contatori per azione sono spenti** (DECISIONI 2026-11-28): le domande, le foto e i commenti della Home non
-hanno più un numero al giorno o a settimana, e il limite di ogni piano è la spesa in dollari (il mese, la settimana, il giorno
-con il riporto), con la barra di consumo nel menu. Le frasi «domande: **25** al giorno…» della tabella qui sopra sono la
-storia; restano i freni contro i picchi (al minuto, le foto all'ora, le chiamate contemporanee) e il 25% della parte
-automatica.
 
 I valori delle corsie, per piano (dal 22/11, lotto 4 di DA-FARE §97; DECISIONI 2026-11-21 (8) e 2026-11-22 (10)). Il
 piano è quello in vigore (`AthletePlans`): la **prova di 14 giorni** ha i numeri del Pro e il tetto in dollari del Pro per i
@@ -119,9 +120,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   conta. Perché: nella settimana fino al 27/11 i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $.
 - **La barra di consumo** (dal 28/11, DECISIONI 2026-11-28): nel menu di tutti tranne «Senza limiti», la spesa della
   settimana sulla sua parte del tetto al mese, e sotto quando si ripristina (fra ore e minuti se è finita la parte di oggi, il
-  giorno se è finita la settimana o il mese). Nella pagina «Utenti» sotto ogni atleta una barra per oggi, la settimana e il mese
-  del suo piano, con le date e i dollari sul massimo, e in cima la piega «Come funzionano i limiti», con i numeri di questa
-  pagina presi dalla configurazione. Prende il posto di «Uso adesso» degli admin.
+  giorno se è finita la settimana o il mese); si rilegge quando il menu si apre (`GET /ai/usage`). Nella pagina «Utenti» sotto
+  ogni atleta una barra per oggi, la settimana e il mese del suo piano, con le date, i dollari sul massimo (oggi con il riporto
+  della settimana) e sotto i token su quanti (i dollari al prezzo medio, «≈») e le aperture; in cima la piega «Come funzionano
+  i limiti», con i numeri presi dalla configurazione. Prende il posto di «Uso adesso» degli admin.
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a
@@ -138,14 +140,14 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   atleta (`AiCallRepository.spentInTheMonthBefore`), tenuta in memoria fino a mezzanotte (al più `MonthlySpend.REMEMBERED =
   10_000` atleti, sei ore). Una chiamata al modello non costa una query in più; la prima del giorno di un atleta ne costa
   una.
-- **Il Gratuito conta a settimana, non al giorno**: le 5 domande e le 3 foto sono quelle della settimana del suo mese (le foto
+- **(Spento dal 28/11) Il Gratuito conta a settimana, non al giorno**: le 5 domande e le 3 foto sono quelle della settimana del suo mese (le foto
   erano 3 al mese fino al 24/11), contate dal registro come le righe `chat` e le righe `photo:` (una domanda fallita conta,
   come nei secchi). **Una domanda è un messaggio in chat, e solo quello** (Luca, 22/11, alla domanda «cosa contiamo come
   domanda?»: *«Solo i messaggi in chat»*; `AiBudgetGuard.CHAT_FEATURE`): un pasto scritto, una nota, una scheda o un piano
   scritti dal coach, e le altre righe senza corsia della colonna «Corsia» sopra, non tolgono niente alle 5 e si fermano solo
   al tetto in dollari del piano e ai loro contatori (il tetto in token del giorno, il minuto). Un messaggio con una foto è una
   delle 3 foto.
-- **Le foto, dal 24/11** (Luca, 23/11; DA-FARE §107, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
+- **(Il conto delle foto è spento dal 28/11) Le foto, dal 24/11** (Luca, 23/11; DA-FARE §107, punti 4, 5 e 6), contate da `MonthlySpend` e non da un secchio: **le 15 del
   Pro sono del giorno** (di Roma, come la spesa) e le 3 del Gratuito della settimana, e si usano anche tutte di fila: il
   secchio del Pro ne dava 2 di fila e poi una ogni 8 ore, e non bastava per i pasti di una giornata. **Ripartono piene al
   cambio di piano**: il giorno e la settimana si contano dal più tardi fra il loro inizio e la partenza del piano
@@ -156,7 +158,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   anche per una lettura riuscita di cui non si tiene niente (un referto a «+ Integra referto», una parte senza il consenso
   della sua sezione: `MedicalPaperReader.giveBack`). Fino alla correzione del 22/11 le 5 contavano ogni riga senza corsia: cinque pasti scritti finivano la
   settimana del coach.
-- **«Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
+- **(I secchi delle domande e dei commenti sono spenti dal 28/11; restano le riletture e le note dai moduli) «Al giorno» è un secchio, non una finestra** (dal 04/11, Luca: *«Applica secchio a tutto»*; `AllowanceBucket`): ogni
   corsia dell'atleta - domande, commenti, riletture, note dai moduli, token; le foto no, dal 24/11 (sopra) - tiene di fila i
   tre ottavi del suo numero al giorno e ne restituisce uno ogni giorno diviso quel numero, contati dal registro delle ultime
   24 ore. Le domande del Pro (25) sono 10 di fila e una ogni 58 minuti; i commenti 6 e uno ogni 90 minuti; riletture e note dai

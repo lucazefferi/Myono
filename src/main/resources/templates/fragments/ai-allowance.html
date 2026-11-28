@@ -33,9 +33,12 @@
   l'utilizzo si diceva solo all'80% della settimana e al limite (2026-11-21 (8), regola 5: «mai una barra né una
   percentuale»); il 28/11 la regola si e' ribaltata.
 */-->
-<details class="explain ai-left" th:fragment="counters"
+<details id="ai-usage" class="explain ai-left" th:fragment="counters"
          th:if="${aiLimits != null and aiLimits.usage() != null}"
-         th:with="usage=${aiLimits.usage()}">
+         th:with="usage=${aiLimits.usage()}"
+         th:hx-get="@{/ai/usage}" hx-trigger="drawer-opened" hx-swap="outerHTML">
+    <!--/* Si rilegge quando il menu si apre (revisione del 28/11, come il riquadro dei costi degli admin): Home, Calendario e
+         Chat cambiano senza ridisegnare il menu, e dopo dieci domande in chat la barra avrebbe ancora la cifra di prima. */-->
     <!--/* Il th:if prima del th:with, e non sulla variabile: sullo stesso elemento Thymeleaf valuta th:if per primo. */-->
     <!--/* La barra sta DENTRO al <summary>, la parte sempre visibile: aprire il menu deve mostrarla, e il "?" spiega a cosa
          serve. Nel corpo si vedrebbe solo dopo aver premuto, e un contatore che si nasconde e' un contatore che non esiste. */-->

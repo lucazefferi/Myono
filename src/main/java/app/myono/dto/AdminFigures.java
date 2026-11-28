@@ -17,15 +17,15 @@ public record AdminFigures(Period today, Period week, Period month) {
      * Un periodo.
      *
      * @param dollars      la spesa
-     * @param dollarsMax   il massimo in dollari: oggi quello che può ancora spendere in tutto (la parte del giorno con il
-     *                     riporto della settimana, mai oltre il mese), la settimana la sua parte, il mese il tetto; null
-     *                     senza un tetto in dollari («Senza limiti»)
+     * @param dollarsMax   il massimo in dollari: oggi quello che può spendere in tutto (la parte del giorno con il riporto
+     *                     della settimana, mai oltre il mese; zero se è già oltre), la settimana la sua parte, il mese il
+     *                     tetto; null senza un tetto in dollari («Senza limiti»)
      * @param tokens       i token, tutti (in entrata, dalla cache, in uscita)
-     * @param tokensMax    il massimo in token: i dollari del periodo tradotti al prezzo medio, perché un tetto in token non c'è
-     *                     (dal 28/11 nemmeno al giorno, tranne che per l'admin «Senza limiti», che ha il suo); zero senza
-     * @param estimated    se il massimo in token è una stima, da scrivere con «≈»
+     * @param tokensMax    su quanti token: per l'admin «Senza limiti» il tetto vero del suo giorno; per i piani, che un tetto
+     *                     in token non l'hanno, il massimo in dollari tradotto al prezzo medio; zero senza un massimo
+     * @param estimated    se {@code tokensMax} è la traduzione dei dollari, da scrivere con «≈»
      * @param opens        le aperture dell'app
-     * @param from         il primo giorno del periodo, scritto sotto il suo nome (28/11: «la riga settimana e mese come la
+     * @param from         il primo giorno del periodo, scritto accanto al suo nome (28/11: «la riga settimana e mese come la
      *                     leggo? Negli ultimi 7 giorni?» - no: la settimana e il mese del piano dell'atleta)
      * @param to           l'ultimo giorno del periodo (oggi per oggi; la vigilia del rinnovo per il mese)
      */
@@ -33,12 +33,13 @@ public record AdminFigures(Period today, Period week, Period month) {
             long opens, java.time.LocalDate from, java.time.LocalDate to) {
 
         /**
-         * Quanto del periodo è speso, per la sua barra (28/11, il mock approvato): i dollari sul loro massimo; per «Senza
-         * limiti», che i dollari non li ha, i token di oggi sul suo tetto; null senza un massimo, e allora niente barra.
+         * Quanto del periodo è speso, per la sua barra (28/11, il mock approvato): i dollari sul loro massimo, e piena
+         * quando il massimo è zero (oggi non resta niente: la settimana è già oltre la parte di oggi); per «Senza limiti»,
+         * che i dollari non li ha, i token di oggi sul suo tetto; null senza un massimo, e allora niente barra.
          */
         public Integer percent() {
-            if (dollarsMax != null && dollarsMax.signum() > 0) {
-                return UsageBar.rounded(percentOf(dollars, dollarsMax));
+            if (dollarsMax != null) {
+                return dollarsMax.signum() <= 0 ? 100 : UsageBar.rounded(percentOf(dollars, dollarsMax));
             }
             if (tokensMax > 0 && !estimated) {
                 return UsageBar.rounded(percentOf(BigDecimal.valueOf(tokens), BigDecimal.valueOf(tokensMax)));
@@ -54,7 +55,7 @@ public record AdminFigures(Period today, Period week, Period month) {
 
         /** Se la barra è sui dollari (e non sui token di «Senza limiti»). */
         public boolean barOnDollars() {
-            return dollarsMax != null && dollarsMax.signum() > 0;
+            return dollarsMax != null;
         }
 
         /** Quanti decimali per i dollari: tre sotto i dieci centesimi di massimo («0,012» del Gratuito), due sopra. */

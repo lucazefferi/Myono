@@ -179,6 +179,10 @@ public class OneShotCoach {
             return Written.failed(errorKeys.unavailable());
         }
 
+        // Il contesto adesso, dopo i tetti e prima del posto e della prenotazione (revisione del 28/11): preparato dentro
+        // alla chiamata, un errore nel costruirlo lasciava una riga prenotata che pesava la sua stima per un quarto d'ora.
+        String prompt = context.get();
+
         if (!budget.tryAcquireCallSlot(userId)) {
             return Written.failed(errorKeys.busy());
         }
@@ -230,7 +234,7 @@ public class OneShotCoach {
                     .system(speak + systemPrompt + SecureCoachPrompt.WHEN_IT_HURTS
                             + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
                             + language.registerFor(speaks) + speak)
-                    .user(context.get())
+                    .user(prompt)
                     .options(ChatOptions.builder()
                             .maxTokens(ROOM_TO_EXPLAIN)
                             .temperature(ENOUGH_TO_COMMIT))

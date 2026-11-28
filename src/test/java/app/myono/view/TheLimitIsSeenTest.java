@@ -317,6 +317,11 @@ class TheLimitIsSeenTest {
         model.put("aiLimits", new AiLimits(() -> allowance(PlanInForce.PRO, week("0.35"))));
         String drawer = read(TemplatePages.view("fragments/ai-allowance :: counters", model));
         assertThat(drawer).contains("Questa settimana").contains("50% usato").contains("Si rinnova martedì 24");
+        // E si rilegge quando il menu si apre (revisione del 28/11): Home, Calendario e Chat cambiano senza ridisegnare il
+        // menu, e la barra restava alla cifra del primo caricamento.
+        assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).contains("id=\"ai-usage\"")
+                .contains("hx-get=\"/ai/usage\"").contains("hx-trigger=\"drawer-opened\"");
+        assertThat(new app.myono.controller.AiSpendController().usage()).isEqualTo("fragments/ai-allowance :: counters");
 
         model.put("aiLimits", new AiLimits(() -> allowance(PlanInForce.UNLIMITED, null)));
         assertThat(TemplatePages.view("fragments/ai-allowance :: counters", model)).doesNotContain("ai-left");

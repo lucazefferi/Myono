@@ -347,26 +347,42 @@ class AdminUsersTest {
                 new app.myono.dto.AiSpend.Figure(912_345, new java.math.BigDecimal("0.04")),
                 new app.myono.dto.AiSpend.Figure(2_000_000, new java.math.BigDecimal("0.11")))));
         java.util.List<app.myono.dto.AdminUsersPage.Line> lines = users.page(me, 0, null).members();
-        assertThat(lines).extracting(app.myono.dto.AdminUsersPage.Line::todayTokens).containsExactly(912_345L, 0L);
-        assertThat(lines.get(0).tokensScale()).isEqualTo("thousands");
-        assertThat(lines.get(0).tokensFigure()).isEqualTo(912L);
-        assertThat(lines.get(1).tokensScale()).isEqualTo("few");
+        assertThat(lines).extracting(line -> line.figures().today().tokens()).containsExactly(912_345L, 0L);
+        assertThat(lines.get(0).figures().today().tokensScale()).isEqualTo("thousands");
+        assertThat(lines.get(0).figures().today().tokensFigure()).isEqualTo(912L);
+        assertThat(lines.get(1).figures().today().tokensScale()).isEqualTo("few");
     }
 
     @Test
     @DisplayName("la misura dei token: 640, 412 mila, 1,2 milioni")
     void theTokensHaveTheirScale() {
-        assertThat(line(640).tokensScale()).isEqualTo("few");
-        assertThat(line(640).tokensFigure()).isEqualTo(640L);
-        assertThat(line(412_499).tokensFigure()).isEqualTo(412L);
-        assertThat(line(1_249_999).tokensScale()).isEqualTo("millions");
-        assertThat(line(1_249_999).tokensFigure()).isEqualTo(new java.math.BigDecimal("1.2"));
+        assertThat(period(640, null).tokensScale()).isEqualTo("few");
+        assertThat(period(640, null).tokensFigure()).isEqualTo(640L);
+        assertThat(period(412_499, null).tokensFigure()).isEqualTo(412L);
+        assertThat(period(1_249_999, null).tokensScale()).isEqualTo("millions");
+        assertThat(period(1_249_999, null).tokensFigure()).isEqualTo(new java.math.BigDecimal("1.2"));
     }
 
-    private static app.myono.dto.AdminUsersPage.Line line(long tokens) {
-        return new app.myono.dto.AdminUsersPage.Line(UUID.randomUUID(), "Nome", "x@example.test",
-                app.myono.dto.AdminUsersPage.Who.ATHLETE, null, java.math.BigDecimal.ZERO, tokens, java.math.BigDecimal.ZERO, null, null, 0, 0, null,
-                null, null, 0, false, false);
+    /**
+     * La barra di un periodo (28/11): i dollari sul massimo; piena quando il massimo è zero - oggi non resta niente - che è
+     * proprio quando deve vedersi (la revisione: con il massimo a zero la barra spariva); per «Senza limiti» i token sul
+     * tetto; niente barra senza un massimo.
+     */
+    @Test
+    @DisplayName("la barra di un periodo: sui dollari, piena a massimo zero, sui token per Senza limiti")
+    void thePeriodHasItsBar() {
+        assertThat(period(0, "0.29").percent()).as("0,03 su 0,29").isEqualTo(10);
+        assertThat(period(0, "0.29").barOnDollars()).isTrue();
+        assertThat(period(0, "0").percent()).as("oggi non resta niente: piena").isEqualTo(100);
+        assertThat(period(0, "0").level()).isEqualTo("ai-left-fill--spent");
+        assertThat(new app.myono.dto.AdminFigures.Period(java.math.BigDecimal.ONE, null, 1_000_000, 2_000_000, false, 0, null, null)
+                .percent()).as("Senza limiti: un milione su due").isEqualTo(50);
+        assertThat(period(640, null).percent()).as("senza un massimo, niente barra").isNull();
+    }
+
+    private static app.myono.dto.AdminFigures.Period period(long tokens, String dollarsMax) {
+        return new app.myono.dto.AdminFigures.Period(new java.math.BigDecimal("0.03"),
+                dollarsMax == null ? null : new java.math.BigDecimal(dollarsMax), tokens, 0, false, 0, null, null);
     }
 
     private static AdminUsersRepository.Row seen(UUID id, Instant at) {
