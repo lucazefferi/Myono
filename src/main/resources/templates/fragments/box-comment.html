@@ -228,7 +228,7 @@
          «Il coach torna lunedì 24.» - e mai un avviso rosso con «Riprova» (DashboardCommentController). */-->
     <th:block th:if="${boxCoachBack != null}"
               th:with="backDay=${boxCoachBack.saysTheDay() and when != null} ? ${when.formatDate(boxCoachBack.backOn(), boxCoachBack.dayPattern())} : ''">
-        <p class="muted box-comment-note box-coach-back" th:text="#{${boxCoachBack.coachBackKey()}(${backDay})}">The coach is
+        <p class="muted box-comment-note box-coach-back" th:text="#{${boxOnlyTheHome == true ? boxCoachBack.homeBackKey() : boxCoachBack.coachBackKey()}(${backDay})}">The coach is
             back tomorrow.</p>
     </th:block>
     <th:block th:if="${box.name() == 'LOAD'}">

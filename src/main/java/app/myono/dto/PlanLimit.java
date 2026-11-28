@@ -50,6 +50,14 @@ public record PlanLimit(String reason, String period, LocalDate backOn, boolean 
     }
 
     /**
+     * La riga sotto un commento della Home quando si sono fermati solo i commenti e la chat risponde (28/11): «I commenti della
+     * Home tornano domani», {@code ai.plan.homeBack.<period>}.
+     */
+    public String homeBackKey() {
+        return "ai.plan.homeBack." + (period == null ? "SOON" : period);
+    }
+
+    /**
      * Come si scrive il giorno: il giorno della settimana e il numero per una settimana («lunedì 24»), il numero e il mese
      * per un mese («10 dicembre»); per domani o un secchio non si scrive, e la frase non ha il posto.
      */

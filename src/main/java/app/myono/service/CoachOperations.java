@@ -3360,7 +3360,11 @@ public class CoachOperations {
                     "instruction", THEIR_WORDS_INSTRUCTION);
         }
         return storePending(userId, conversationId, NOTE_REWRITE, new NoteRewritePayload(id, note.content(), text),
-                message(locale, "chat.action.summary.noteRewrite", note.content(), text) + " "
+                // La nota com'è dopo, una volta, e le parole dell'atleta, che dicono che cosa è passato (Davide, 28/11: la nota di
+                // prima e quella dopo, intere e quasi uguali, erano un muro di testo per una riga). Le zone che escono non si
+                // nominano: «coscia» e «schiena» sono due zone ciascuna, e il lato delle parole può essere di un'altra zona
+                // (revisione del 28/11).
+                message(locale, "chat.action.summary.noteRewrite", text) + " "
                         + message(locale, "chat.action.summary.theirWords", words));
     }
 
