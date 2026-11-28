@@ -296,8 +296,9 @@ public class AiBudgetGuard {
     static final String NOTE_FOLLOW_UP = SERVICE_PREFIX + "note-follow-up";
 
     /**
-     * Se una riga è lavoro che l'app fa da sola e che l'atleta legge (27/11): un commento della Home, un messaggio della
-     * giornata, la domanda su una nota. Non il resto della corsia del servizio (il riassunto della chat, la lettura degli
+     * Se una riga è lavoro che l'app fa da sola e che l'atleta legge (27/11): tutta la corsia dei commenti ({@code advice:}:
+     * i riquadri della Home, anche il bottone del riquadro del cibo che l'atleta preme, l'efficacia di un allenamento, il
+     * perché del controllo del mattino), un messaggio della giornata, la domanda su una nota. Non il resto della corsia del servizio (il riassunto della chat, la lettura degli
      * esercizi, le note unite o divise, i nomi degli sport, i tempi degli infortuni): costa pochi centesimi al mese, e
      * senza le zone degli esercizi o le note in ordine si fermerebbero il dolore e la settimana. La query della spesa
      * ({@code AiCallRepository.spentInTheMonthBefore}) scrive gli stessi tre modelli come testo
@@ -945,63 +946,38 @@ public class AiBudgetGuard {
         }
 
         /**
-         * How much of each allowance has been <b>spent</b>, as a percentage, for the two bars.
+         * La barra di consumo (28/11, {@link app.myono.dto.UsageBar}): quanto della settimana è speso, e quando si
+         * ripristina. Null per «Senza limiti» e per un piano senza un tetto al mese, che non hanno niente da misurare.
          *
-         * <p>Spent and not remaining, and it was the other way round for one revision. The panel was
-         * shown a reference — the usage screen the athlete already knows from Claude — and there the
-         * bar fills as the allowance goes: <i>"25% utilizzato"</i> with a quarter of the track
-         * coloured. A bar that empties reads as a battery, which is a thing you own; a bar that
-         * fills reads as a meter, which is a thing you are spending. The second is what this is.
+         * <p>La barra si riempie con quello che è <b>speso</b>, come la schermata d'uso di Claude che l'ha chiesta (04/10:
+         * «deve essere una cosa del genere, graficamente come è su Claude»): una barra che si svuota si legge come una
+         * batteria, una che si riempie come un contatore.
          *
-         * <p><b>And it is the only figure on the panel now.</b> The counts were there — "25 domande
-         * tue" — and they contradicted the instruction that produced the rest of this change: the
-         * "?" was emptied of the ceilings so the athlete would not know how many they get, and a
-         * headline saying 25 gave it away in larger type than the sentence that was hiding it. A
-         * percentage says how far through the day they are without saying how long the day is.
-         *
-         * <p>Rounded to fives because the width arrives as a class: our Content-Security Policy
-         * allows no inline style, so the stylesheet holds twenty-one widths and the server picks
-         * one. It is the same device the nutrition bars use, and literally the same classes.
+         * @param now adesso: le ore che mancano alla mezzanotte di Roma, quando è finita la parte di oggi
          */
-        public int usedPercent() {
-            return spentShareOf(left, cap);
-        }
-
-        public int adviceUsedPercent() {
-            return spentShareOf(adviceLeft, adviceCap);
-        }
-
-        /**
-         * The modifier the bar takes, so a nearly spent allowance looks like one.
-         *
-         * <p>Three steps and not a gradient: the point of a colour here is that it is noticed
-         * without being read, and a hue that drifts by one per cent a time is a hue nobody notices.
-         * Eighty per cent is where "there is plenty" stops being true for a day's allowance.
-         */
-        public String usedLevel() {
-            return levelOf(usedPercent());
-        }
-
-        public String adviceUsedLevel() {
-            return levelOf(adviceUsedPercent());
-        }
-
-        private static String levelOf(int used) {
-            if (used >= 90) {
-                return "ai-left-fill--spent";
+        public app.myono.dto.UsageBar usage(Instant now) {
+            if (unlimited || plan == null || plan.weekShare() == null) {
+                return null;
             }
-            return used >= 70 ? "ai-left-fill--low" : "";
+            int percent = app.myono.dto.UsageBar.rounded(plan.weekUsedPercent());
+            MonthlySpend.Stop stop = plan.spend();
+            if (stop == MonthlySpend.Stop.SPEND_MONTH_REACHED || stop == MonthlySpend.Stop.SPEND_WEEK_REACHED) {
+                return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)),
+                        stop == MonthlySpend.Stop.SPEND_MONTH_REACHED ? "MONTH" : "WEEK", 0, 0, plan.backOn(stop));
+            }
+            if (stop == MonthlySpend.Stop.SPEND_DAY_REACHED) {
+                long minutes = Math.max(1, Duration.between(now,
+                        RenewalMonth.startOf(plan.today().plusDays(1))).toMinutes());
+                return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)), "TODAY", minutes / 60,
+                        minutes % 60, null);
+            }
+            if (!tokensLeft) {
+                return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(Math.max(percent, 90)), "SOON", 0, 0, null);
+            }
+            return new app.myono.dto.UsageBar(percent, app.myono.dto.UsageBar.levelFor(percent), "RENEWS", 0, 0,
+                    plan.month().weekOf(plan.today()).end());
         }
 
-        private static int spentShareOf(long remaining, long ceiling) {
-            if (ceiling <= 0) {
-                // No ceiling means nothing has been spent against one. An empty bar is the honest
-                // drawing; a full one would say the opposite of the truth.
-                return 0;
-            }
-            long spent = ceiling - Math.max(0, Math.min(ceiling, remaining));
-            return (int) (Math.round(spent * 100.0 / ceiling / 5) * 5);
-        }
     }
 
     /**

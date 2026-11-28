@@ -443,7 +443,9 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         String page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()
                 .getResponse().getContentAsString();
         assertThat(page).contains("class=\"admin-device\">Android</span>");
-        assertThat(page).as("i token di oggi sotto la spesa (Luca, 27/11)").contains(">0 token oggi</span>");
+        // I token di oggi sotto la spesa (Luca, 27/11), dal 28/11 nella tabellina con il tetto del giorno: «0 / 300k».
+        assertThat(page).as("i token di oggi sul tetto del giorno").contains("class=\"admin-fig-label\">Token</span>")
+                .containsPattern(">0 / [0-9,.]+[kM]?</span>");
 
         jdbc.update("UPDATE users SET last_seen_on = 'WEB' WHERE id = ?", athlete);
         page = mvc.perform(get("/admin/utenti").with(user(who(me)))).andExpect(status().isOk()).andReturn()

@@ -1330,7 +1330,10 @@ public class DashboardCommentService {
         }
 
         GymCoachReply reply = oneShot.askForAdvice(userId, "box-" + box.id(),
-                COMMENT_RULES + TrailReading.INSTRUCTIONS + TheReading.INSTRUCTIONS + toneFor(userId, box), contextFor(userId, now, box), ERRORS);
+                COMMENT_RULES + TrailReading.INSTRUCTIONS + TheReading.INSTRUCTIONS + toneFor(userId, box),
+                // Il contesto solo se la chiamata passa i tetti (revisione del 27/11): con la parte automatica finita ogni
+                // Home rifaceva tre o quattro prompt interi per sentirsi dire di no.
+                () -> contextFor(userId, now, box), ERRORS);
         decided(userId, box, reply.isAnswered() ? "written" : "not written: " + reply.messageKey(), automatic);
         if (reply.isAnswered()) {
             comments.write(userId, box, day, reply.safeHtml(), facts);
@@ -1408,7 +1411,7 @@ public class DashboardCommentService {
         // Prima di tutto il resto, e prima si legge meglio: l'ora locale stava in mezzo al blocco
         // sulla settimana, venti righe piu' sotto, mentre ogni "oggi" scritto sopra di essa non
         // aveva nulla a cui appoggiarsi. Riportato cosi': "alcuni parlano di ieri come fosse oggi".
-        AthleteMoment.appendNow(text, now);
+        AthleteMoment.appendNow(text, now, box != DashboardBox.NUTRITION);
         appendAthlete(text, userId, now);
         // I giorni in cui non si allena, come il profilo (Luca, 03/10; senza le ore dal 13/11): un consiglio per
         // domani a chi domani riposa e' un consiglio sbagliato con i dati giusti.

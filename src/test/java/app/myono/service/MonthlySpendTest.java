@@ -85,8 +85,9 @@ class MonthlySpendTest {
     }
 
     /**
-     * La parte che l'app spende da sola (27/11): i commenti della Home si fermano al 25% della quota di oggi, le domande no.
-     * Il 12/11, terzo giorno di sette, la quota di oggi è 0,25 $ × 3/7 = 10,7 centesimi, e il suo 25% è 2,68.
+     * La parte che l'app spende da sola (27/11): i commenti della Home si fermano al 25% della quota di domani, le domande
+     * no. Il 12/11, terzo giorno di sette, la quota con il giorno di vantaggio è 0,25 $ × 4/7 = 14,3 centesimi, e il suo 25%
+     * è 3,57.
      */
     @Test
     @DisplayName("i commenti della Home si fermano al 25% della quota di oggi; le domande dell'atleta no")
@@ -94,21 +95,21 @@ class MonthlySpendTest {
         MonthlySpend spend = at("2026-11-12T15:00:00Z");
         before(0, 0, 0, 0);
 
-        MonthlySpend.Standing two = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 2)));
-        assertThat(two.unprompted()).as("due centesimi di commenti: sotto i 2,68").isNull();
+        MonthlySpend.Standing two = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 3)));
+        assertThat(two.unprompted()).as("tre centesimi di commenti: sotto i 3,57").isNull();
 
-        MonthlySpend.Standing three = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 3)));
+        MonthlySpend.Standing three = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 4)));
         assertThat(three.unprompted()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
         assertThat(three.forUnprompted()).as("i commenti tornano domani").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
-        assertThat(three.spend()).as("tre centesimi su 10,7: la spesa ha posto").isNull();
+        assertThat(three.spend()).as("quattro centesimi su 10,7: la spesa ha posto").isNull();
         assertThat(three.forQuestions()).as("e le domande dell'atleta restano").isNull();
 
-        MonthlySpend.Standing asked = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 3)));
-        assertThat(asked.unprompted()).as("tre centesimi di domande non sono la parte automatica").isNull();
+        MonthlySpend.Standing asked = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 4)));
+        assertThat(asked.unprompted()).as("quattro centesimi di domande non sono la parte automatica").isNull();
 
         MonthlySpend.Standing morning = spend.standing(athlete, pro(), PRO,
-                List.of(new AiCallMoment(Instant.parse("2026-11-12T14:00:00Z"), "service:day-open", 3 * A_CENT, MODEL, 0L,
-                        3 * A_CENT)));
+                List.of(new AiCallMoment(Instant.parse("2026-11-12T14:00:00Z"), "service:day-open", 4 * A_CENT, MODEL, 0L,
+                        4 * A_CENT)));
         assertThat(morning.unprompted()).as("il buongiorno in chat conta con i commenti").isNotNull();
     }
 

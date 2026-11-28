@@ -78,7 +78,7 @@ public class LayoutModel {
             page.addObject("today", theme.today());
             page.addObject("athlete", setup.athlete());
             page.addObject("setupBanners", setup.setupBanners(request));
-            page.addObject("aiAllowance", allowance.allowance());
+            page.addObject("aiLimits", allowance.limits());
             page.addObject("aiSpend", allowance.spend());
             page.addObject("adminPages", adminPages.adminPages());
         } catch (RuntimeException unreadable) {

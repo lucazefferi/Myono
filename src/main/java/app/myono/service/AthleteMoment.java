@@ -58,6 +58,15 @@ final class AthleteMoment {
      * time is in {@link TrainingWeekPosition}, after the blocks the cards share.
      */
     static void appendNow(StringBuilder text, AthleteNow moment) {
+        appendNow(text, moment, true);
+    }
+
+    /**
+     * Lo stesso, con o senza {@link #HOLDS_FOR_THE_DAY}: senza per il riquadro del cibo (revisione del 27/11), che si
+     * riscrive al giorno nuovo e con il suo bottone, e la cui domanda è proprio dell'ora («come sto andando finora?» alle
+     * quattro del pomeriggio).
+     */
+    static void appendNow(StringBuilder text, AthleteNow moment, boolean holdsForTheDay) {
         text.append("RIGHT NOW, WHERE THE ATHLETE IS\n")
                 .append("- It is ").append(moment.today().getDayOfWeek()
                         .getDisplayName(TextStyle.FULL, Locale.ENGLISH))
@@ -73,8 +82,10 @@ final class AthleteMoment {
                 .append(" as given: do not convert a time zone, do not work out a day from a date,")
                 .append(" and never describe something marked YESTERDAY or older as having happened")
                 .append(" today.\n")
-                .append("- ").append(partOfDay(moment.time())).append('\n')
-                .append("- ").append(HOLDS_FOR_THE_DAY).append('\n');
+                .append("- ").append(partOfDay(moment.time())).append('\n');
+        if (holdsForTheDay) {
+            text.append("- ").append(HOLDS_FOR_THE_DAY).append('\n');
+        }
     }
 
     /**

@@ -104,13 +104,17 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 - **La parte automatica** (dal 27/11, `AiBudgetGuard.isUnprompted`; DECISIONI 2026-11-27 (9)): tutta la corsia dei commenti
   (`advice:`: i riquadri della Home con il bottone del cibo, l'efficacia di un allenamento, il perché del controllo del
   mattino), i messaggi della giornata in chat (`service:day-`) e la domanda su una nota (`service:note-follow-up`) si
-  fermano anche al 25% della quota della settimana, con la regola del giorno i della spesa (il giorno i di una settimana di L
-  giorni a 25% × parte × i / L). Oltre, la Home è quella del limite della spesa - le frasi di Java, «Il coach torna …» - e i
+  fermano anche al 25% della quota della settimana, con la regola del giorno i della spesa e un giorno di vantaggio (il
+  giorno i di una settimana di L giorni a 25% × parte × (i + 1) / L, mai oltre la settimana). Oltre, la Home è quella del limite della spesa - le frasi di Java, «Il coach torna …» - e i
   messaggi della giornata non si scrivono (al mattino parlano quelli di Java); le domande in chat e le foto dell'atleta
   restano, con la spesa intera. Nel registro il rifiuto è `unprompted_spend_day_reached` o `unprompted_spend_week_reached`.
   I secondi controlli di quelle risposte (`check:`) non contano nella parte. Il resto del
   servizio (riassunto della chat, lettura degli esercizi, note unite o divise, nomi degli sport, tempi degli infortuni) non
   conta. Perché: nella settimana fino al 27/11 i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $.
+- **La barra di consumo** (dal 28/11, DECISIONI 2026-11-28): nel menu di tutti tranne «Senza limiti», la spesa della
+  settimana sulla sua parte del tetto al mese, e sotto quando si ripristina (fra ore e minuti se è finita la parte di oggi, il
+  giorno se è finita la settimana o il mese). La stessa, in piccolo, sotto ogni atleta della pagina «Utenti», con la spesa e i
+  token di oggi e del mese (i dollari del mese sul tetto, i token di oggi sul tetto del giorno). Prende il posto di «Uso adesso» degli admin.
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a
@@ -120,9 +124,8 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   quando il coach torna, senza «Riprova» e senza il consiglio di prima. Le letture di foto e di
   testo fuori dalla chat, se arrivano al server lo stesso, dicono il motivo senza il giorno (`ai.plan.dayReached` e
   sorelle). **Prima del limite**: all'80% della spesa della settimana una riga nella casella della chat, «Quasi finita l'AI
-  della settimana: si rinnova lunedì 24.», mai una barra o una percentuale. **Il contatore «Uso adesso» del menu è solo
-  degli admin** (punto 6 della 2026-11-22 (10)): per gli altri non si legge niente, e la chat e le pagine con le foto
-  leggono i limiti solo quando li mostrano (`AiLimits`, una lettura per pagina).
+  della settimana: si rinnova lunedì 24.», fino al 28/11 mai una barra o una percentuale; dal 28/11 c'è la barra sopra.
+  I limiti li legge `AiLimits`, una lettura per pagina, per la barra, la chat e le pagine con le foto.
 - **Il costo in query**: la spesa di oggi si conta dalle chiamate delle ultime ventiquattro ore che i secchi leggono già
   (`AiCallRepository.momentsFor`, con il modello, la cache e l'uscita); quella di prima di oggi da una query sola per
   atleta (`AiCallRepository.spentInTheMonthBefore`), tenuta in memoria fino a mezzanotte (al più `MonthlySpend.REMEMBERED =

@@ -161,6 +161,8 @@ public class AdminUsers {
 
         List<UUID> ids = new ArrayList<>(shown.size());
         List<Instant> monthFroms = new ArrayList<>(shown.size());
+        List<Instant> weekFroms = new ArrayList<>(shown.size());
+        List<java.math.BigDecimal> weekShares = new ArrayList<>(shown.size());
         List<LocalDate> monthDays = new ArrayList<>(shown.size());
         List<AthletePlans.InForce> inForce = new ArrayList<>(shown.size());
         for (AdminUsersRepository.Row row : shown) {
@@ -172,10 +174,13 @@ public class AdminUsers {
             ids.add(row.id());
             inForce.add(plan);
             monthFroms.add(from);
+            weekFroms.add(weekFrom(plan, today, from));
+            weekShares.add(weekShare(plan, today));
             monthDays.add(RenewalMonth.dayOf(from));
         }
-        Map<UUID, AiSpend.Spent> spent = spend.forAthletes(
-                rows.spendFrom(ids, monthFroms, RenewalMonth.startOf(today)));
+        List<AdminUsersRepository.Spend> spendRows = rows.spendFrom(ids, monthFroms, weekFroms, RenewalMonth.startOf(today));
+        Map<UUID, AiSpend.Spent> spent = spend.forAthletes(spendRows);
+        Map<UUID, java.math.BigDecimal> weekSpent = spend.weekForAthletes(spendRows);
         Map<UUID, Long> monthOpens = rows.monthOpens(ids, monthDays);
 
         List<AdminUsersPage.Line> waiting = new ArrayList<>();
@@ -194,12 +199,18 @@ public class AdminUsers {
             AdminUsersPage.Who who = row.id().equals(viewer) ? AdminUsersPage.Who.ME
                     : admin ? AdminUsersPage.Who.OTHER_ADMIN : AdminUsersPage.Who.ATHLETE;
             AiSpend.Spent mine = spent.get(row.id());
+            java.math.BigDecimal share = weekShares.get(i);
+            Integer weekPercent = share == null ? null : app.myono.dto.UsageBar.rounded(
+                    MonthlySpend.percentOf(weekSpent.getOrDefault(row.id(), java.math.BigDecimal.ZERO), share));
+            long tokenCap = caps.of(plan).tokensPerDay();
             java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().dollars(),
                     mine == null ? 0L : mine.today().tokens(),
                     mine == null ? BigDecimal.ZERO : mine.month().dollars(),
-                    caps.of(plan).monthDollars(), row.todayOpens(), monthOpens.getOrDefault(row.id(), 0L),
+                    caps.of(plan).monthDollars(), weekPercent, tokenCap, mine == null ? 0L : mine.month().tokens(),
+                    row.todayOpens(),
+                    monthOpens.getOrDefault(row.id(), 0L),
                     seen == null ? null : Math.max(0, ChronoUnit.DAYS.between(seen.toLocalDate(), today)),
                     seen == null ? null : SEEN_AT.format(seen), seen == null ? null : row.lastSeenOn(),
                     Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),
@@ -228,6 +239,28 @@ public class AdminUsers {
 
     /** L'ora dell'ultimo accesso, come la pagina la scrive: «18:42», a Roma. */
     private static final java.time.format.DateTimeFormatter SEEN_AT = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+
+    /**
+     * L'inizio della settimana del piano di un atleta, mai prima del suo mese (28/11, la barra sotto la riga): la settimana
+     * che conta {@link MonthlySpend}. Per «Senza limiti», che una settimana non ce l'ha, oggi.
+     */
+    static Instant weekFrom(AthletePlans.InForce plan, LocalDate today, Instant monthFrom) {
+        if (plan.plan() == PlanInForce.UNLIMITED) {
+            return RenewalMonth.startOf(today);
+        }
+        Instant week = RenewalMonth.startOf(RenewalMonth.of(plan, today).weekOf(today).start());
+        return week.isBefore(monthFrom) ? monthFrom : week;
+    }
+
+    /** La parte della settimana del tetto al mese, come la conta {@link MonthlySpend}; null senza un tetto in dollari. */
+    java.math.BigDecimal weekShare(AthletePlans.InForce plan, LocalDate today) {
+        java.math.BigDecimal cap = caps.of(plan.plan()).monthDollars();
+        if (plan.plan() == PlanInForce.UNLIMITED || cap == null || cap.signum() <= 0) {
+            return null;
+        }
+        return cap.divide(java.math.BigDecimal.valueOf(RenewalMonth.of(plan, today).weeks().size()), 10,
+                java.math.RoundingMode.HALF_UP);
+    }
 
     /**
      * Da quando conta il mese di una riga: quello del piano, dal suo rinnovo ({@link RenewalMonth#countsFrom}), come lo

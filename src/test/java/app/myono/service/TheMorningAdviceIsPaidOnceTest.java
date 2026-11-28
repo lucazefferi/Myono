@@ -106,7 +106,7 @@ class TheMorningAdviceIsPaidOnceTest {
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
-        when(oneShot.askForAdvice(any(), anyString(), anyString(), anyString(), any()))
+        when(oneShot.askForAdvice(any(), anyString(), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any()))
                 .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
     }
 
@@ -117,7 +117,7 @@ class TheMorningAdviceIsPaidOnceTest {
         GymCoachReply second = service.generate(ATHLETE, DashboardBox.NUTRITION, true);
 
         assertThat(second.isAnswered()).isTrue();
-        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), anyString(), any());
+        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
         assertThat(onFile.get(DashboardBox.NUTRITION).writesToday()).as("una scritta sola delle sei").isEqualTo(1);
     }
 
@@ -127,7 +127,7 @@ class TheMorningAdviceIsPaidOnceTest {
         service.generate(ATHLETE, DashboardBox.NUTRITION, true);
         service.generate(ATHLETE, DashboardBox.NUTRITION, false);
 
-        verify(oneShot, times(2)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), anyString(), any());
+        verify(oneShot, times(2)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
     }
 
     /**
@@ -140,7 +140,7 @@ class TheMorningAdviceIsPaidOnceTest {
         service.onAReportSaved(new ReportSaved(ATHLETE));
 
         assertThat(markedStale).containsExactlyInAnyOrder(DashboardBox.LOAD, DashboardBox.PLANS);
-        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), anyString(), any());
+        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
         assertThat(onFile).containsKey(DashboardBox.LOAD);
     }
 }

@@ -95,19 +95,8 @@
         <h2 class="page-section-h" th:text="#{admin.users.members}">Members</h2>
         <div class="card profile-rows">
             <ul class="record-list">
-                <li class="record-tile body-row" th:each="line : ${users.members()}"
-                    th:with="today=${#numbers.formatDecimal(line.todayDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                             month=${#numbers.formatDecimal(line.monthDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
-                             cap=${line.capDollars() == null} ? null : (${line.capWhole()}
-                                 ? ${#numbers.formatDecimal(line.capDollars(), 1, 0)}
-                                 : ${#numbers.formatDecimal(line.capDollars(), 1, 'DEFAULT', 2, 'DEFAULT')})">
+                <li class="record-tile body-row" th:each="line : ${users.members()}">
                     <th:block th:with="name=${line.who().name() == 'ME'} ? #{admin.users.me(${line.name()})} : ${line.name()},
-                                       spent=${cap == null} ? #{admin.users.spendFree(${today}, ${month})}
-                                           : #{admin.users.spendCap(${today}, ${month}, ${cap})},
-                                       opened=${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}
-                                           : (${line.daysSinceSeen() == 0} ? #{admin.users.seenToday(${line.seenTime()}, ${line.monthOpens()})}
-                                           : (${line.daysSinceSeen() == 1} ? #{admin.users.seenYesterday(${line.seenTime()}, ${line.monthOpens()})}
-                                           : #{admin.users.seenDaysAgo(${line.daysSinceSeen()}, ${line.monthOpens()})})),
                                        state=${line.suspended()} ? #{admin.users.suspended} : #{${line.planKey()}}">
                         <a class="record-open" th:if="${line.changeable()}"
                            th:href="@{/admin/utenti(p=${users.page()}, piano=${line.id()})} + ${users.queryTail()} + '#piano'"
@@ -115,12 +104,10 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Marco R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">marco@example.com</span>
-                                <span class="record-sub" th:text="${spent}">0,02 $ oggi · 0,31 su 2,81 $</span>
-                                <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
-                                <span class="record-sub" th:text="${opened}">Oggi 18:42 · 35 nel mese</span>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
                                   th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Pro</span></span>
+                            <span class="admin-row-figures"><th:block th:replace="~{fragments/admin-figures :: figures(${line})}"></th:block></span>
                         </a>
                         <!--/* Un atleta sospeso non cambia piano, ma si elimina: la riga porta al foglio della conferma. */-->
                         <a class="record-open" th:if="${!line.changeable() and line.deletable()}"
@@ -129,23 +116,19 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Sara B.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">sara@example.com</span>
-                                <span class="record-sub" th:text="${spent}">0,00 $ oggi · 0,00 su 0,34 $</span>
-                                <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
-                                <span class="record-sub" th:text="${opened}">12 giorni fa · 0 nel mese</span>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
                                   th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Sospeso</span></span>
+                            <span class="admin-row-figures"><th:block th:replace="~{fragments/admin-figures :: figures(${line})}"></th:block></span>
                         </a>
                         <div class="record-open" th:if="${!line.changeable() and !line.deletable()}">
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Davide R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">davide@example.com</span>
-                                <span class="record-sub" th:text="${spent}">0,21 $ oggi · 1,94 $ nel mese</span>
-                                <span class="record-sub" th:text="#{${'admin.users.tokens.' + line.tokensScale()}(${line.tokensFigure()})}">412 mila token oggi</span>
-                                <span class="record-sub" th:text="${opened}">Oggi, 4 volte · 71 nel mese</span>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
                                   th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Senza limiti</span></span>
+                            <span class="admin-row-figures"><th:block th:replace="~{fragments/admin-figures :: figures(${line})}"></th:block></span>
                         </div>
                     </th:block>
                 </li>

@@ -1143,6 +1143,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (4) — La pagina «Utenti» dice i token di oggi, e il freno giornaliero conta il consumo vero: la cache a un decimo
 - 2026-11-27 (5) — Le cifre di costo dell'AI in dollari, come la fattura, e il tetto al mese tarato in dollari
 - 2026-11-27 (9) — I commenti della Home erano metà della spesa dell'AI: il giorno al posto della fascia, il Carico solo quando si apre la Home, e un tetto del 25% per quello che l'app fa da sola
+- 2026-11-28 — Una barra di consumo per tutti, la settimana in dollari, e sotto quando si ripristina; e la stessa barra sotto ogni atleta nella pagina «Utenti»
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54562,7 +54563,9 @@ da Railway e la pagina d'uso di OpenAI.
    corsia dei commenti (`advice:`: i riquadri della Home, il commento sull'efficacia di un allenamento, il perché del controllo
    del mattino, **e anche il bottone del riquadro del cibo**, che l'atleta preme ma che sta nella stessa corsia), i messaggi della
    giornata (`service:day-`) e la domanda su una nota (`service:note-follow-up`) si fermano al 25% della quota della settimana,
-   con la regola del giorno i della spesa (`MonthlySpend`). Oltre, i riquadri hanno le frasi di Java del Gratuito e la riga
+   con la regola del giorno i della spesa e **un giorno di vantaggio** (`MonthlySpend`: il giorno i vale i + 1 giorni; la
+   revisione di Fable ha visto che il 25% del solo primo giorno di un Pro, 2,5 centesimi, lo passava una Home con quattro
+   riquadri da riscrivere dopo il buongiorno, pesati alla stima mentre sono in volo). Oltre, i riquadri hanno le frasi di Java del Gratuito e la riga
    grigia «Il coach torna …», e i messaggi della giornata non si scrivono: il buongiorno del modello non è più «in arrivo»
    (`DayBookends.openingExpected`, `AiBudgetGuard.unpromptedStopped`), quindi i messaggi di Java del mattino non lo aspettano
    fino a mezzogiorno - la revisione indipendente l'ha trovato - e il giro ogni 5 minuti non prepara il contesto. **Le domande
@@ -54585,6 +54588,10 @@ stesse query una settimana dopo il rilascio.
   contatori (con l'ultima chiamata che può sforare e l'eccesso tolto dal giorno dopo, il Gratuito a sola spesa, i limiti
   contro i picchi che restano) è deciso e viene in un lavoro suo, dopo questo.
 - **Il cambio di modello** si guarda dopo, sui numeri nuovi e con i controlli del server riprovati.
+- **Un riquadro fermo non prepara più il prompt** (revisione di Fable): il contesto si costruisce solo se la chiamata passa i
+  tetti (`OneShotCoach.askForAdvice` con un `Supplier`); prima, con la parte finita, ogni Home faceva tre o quattro prompt interi
+  per sentirsi dire di no. L'efficacia di un allenamento e il controllo del mattino lo fanno ancora, più di rado.
+- **Il riquadro del cibo non riceve la frase «resta per il resto del giorno»**: il suo bottone chiede proprio una lettura dell'ora.
 - **I secondi controlli e le riscritture di quelle risposte** (`check:…`) non entrano nella parte automatica: la fanno
   contare un po' meno del vero (sono l'11% della spesa, per tutte le superfici insieme).
 - **La cache** (OpenAI dice 47%, il registro 35%: nei turni con gli strumenti il registro ne conta meno del vero, quindi il conto
@@ -54594,3 +54601,41 @@ stesse query una settimana dopo il rilascio.
 `ScheduleFingerprintTest.theGoodMorningRewritesTheHeadlineOnce`, `DayBookendsTest.aStoppedShareLetsTheMorningSpeak`,
 `AthleteMomentTest.theAdviceHoldsForTheRestOfTheDay`, `MonthlySpendTest.theUnpromptedWorkStopsAtItsShare`,
 `TheUnpromptedShareIsOneRuleTest`, `TheMonthOfAPlanIsSummedIT.theUnpromptedPartOfTheWeekIsSummed`.
+
+## 2026-11-28 — Una barra di consumo per tutti, la settimana in dollari, e sotto quando si ripristina; e la stessa barra sotto ogni atleta nella pagina «Utenti»
+
+**Chiesto il 28/11**: *«A questo punto metterei un unica barra di consumo per tutti gli utenti, stile Claude, che ti dice anche
+tra quante ore ripristina l'uso del coach»*; poi *«Barra che deve essere visibile anche nel pannello admin in piccolo sotto ogni
+utente, oltre al numero di dollari spesi / massimi e token spesi / massimi»*, e *«Barra falla ora»*. Scelto con le domande: la
+barra misura la settimana, sta nel menu.
+
+**Cosa ribalta.** La regola 5 della 2026-11-21 (8), *«mai una barra né una percentuale»* (chi vede quanto gli resta è spinto
+a consumare), e il punto 6 della 2026-11-22 (10): il contatore «Uso adesso» era solo degli admin, con due barre, le domande e i
+commenti contati a numero di azioni. Ora la barra è una, per tutti tranne «Senza limiti», ed è la spesa.
+
+**Cosa fa.**
+
+- **Nel menu** (`fragments/ai-allowance :: counters`, `AiBudgetGuard.Allowance#usage`, `dto/UsageBar`): «Il coach», «Questa
+  settimana» e «N% usato», la barra, e sotto: «Si rinnova martedì 1» quando niente è fermo; «Per oggi hai finito: si
+  ripristina tra 3 h 20 min» quando è finita la parte di oggi (alla mezzanotte di Roma); «Settimana finita: si ripristina
+  martedì 1», «Mese finito: si ripristina il 10 dicembre»; «Per ora hai finito: si ripristina fra qualche ora» al tetto in
+  token del giorno. La percentuale è la spesa della settimana sulla sua parte del tetto al mese (`MonthlySpend.Standing`
+  porta adesso `weekSpent` e `weekShare`), a passi di cinque; gialla dal 70%, rossa dal 90% e quando qualcosa è fermo. Il
+  «?» dice a cosa serve, non il tetto. Una lettura per pagina, la stessa delle foto e dell'avviso (`AiLimits.usage`).
+- **Nella pagina «Utenti»**, sotto il nome e il piano di ogni atleta, a tutta larghezza (`fragments/admin-figures`): una
+  tabellina con OGGI e MESE per la spesa in dollari («0,03 $», «0,52 / 2,81 $»), i token («412k / 2,5M», il tetto del giorno;
+  il mese non ha un tetto in token) e le aperture dell'app; sotto la barra della settimana con la percentuale, e «Ultimo
+  accesso oggi alle 18:42». Chiesto anche *«Pk non metti anche token mese? E euro giorno?»* e *«Non si capisce più che
+  significa 31 mese»*, *«E oggi 18:42 che significa»*: fino ad allora erano righe in fila senza etichetta, e a 360 punti si
+  tagliavano. Le cifre restano in dollari, come la fattura (27/11). La settimana di ognuno entra nella query che legge già
+  oggi e il mese (`AdminUsersRepository.spendFrom`, un terzo array): sempre una query per pagina.
+- **«Senza limiti» non ha la barra**: non ha un tetto in dollari, solo i 2.000.000 di token al giorno; nel menu resta il
+  riquadro admin dei token e dei dollari.
+
+**Cosa non fa, ancora.** I contatori per azione ci sono (DA-FARE §109): un atleta fermato dalle 25 domande del giorno, o dalle
+5 della settimana del Gratuito, vede la barra non piena. Il messaggio al limite lo dice; la barra diventerà l'unico limite con
+il tetto unico in dollari.
+
+**Prove**: `UsageBarTest` (la percentuale, i colori, le cinque righe sotto, «Senza limiti»), `TheLimitIsSeenTest` (il menu
+reso, per un atleta, dalla lettura sola di `aiLimits`), `AiAllowanceTest` (dove sta, le frasi nelle due lingue),
+`TheAdminPagesQueriesIT` (la settimana nella query). Catture a 360 e 402, Bento e Galassia, mostrate prima del push.
