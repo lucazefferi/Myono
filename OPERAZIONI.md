@@ -2545,6 +2545,21 @@ Per athlete, per day, counted in three lanes that do not borrow from each other:
 Running out of photographs does not touch the questions: the athlete is told they can keep asking in
 writing, and they can. Embeddings and note extraction are outside all three.
 
+### Le schede di palestra progettate dal coach (dal 28/11): cosa guardare
+
+Una proposta di schede è fino a **tre chiamate** nella corsia `gym-plan` (una che progetta, al più due che sostituiscono un
+esercizio), con il catalogo intero nel prompt: circa 0,4-0,7 centesimi per una settimana di schede, contro circa 0,3 di prima.
+Non c'è più una scheda di ripiego scritta da Java: con il fornitore giù l'atleta legge che non si può adesso, e riprova.
+Nel registro:
+
+- `Gym cards for user …: asking to replace N exercise(s), round R` - il coach ha scritto un esercizio che non c'è, doppio o
+  rifiutato dall'atleta, e gli è stato richiesto. Ogni tanto è normale; su quasi ogni proposta vuol dire che il prompt o il
+  catalogo vanno riguardati.
+- `Gym card exercise dropped after the repairs: …` - dopo due richieste l'esercizio è uscito dalla scheda, e l'atleta non lo
+  sa (scelta di Luca). Deve restare raro: è la riga da contare.
+- `Gym card trimmed to its minutes` - la scheda superava di oltre un quinto i minuti chiesti.
+- `Designing the gym cards failed for user …` - il fornitore non ha risposto: l'atleta ha letto di riprovare.
+
 ### Reading what the AI actually costs
 
 `ai_calls` carries one row per billed call: `user_id`, `feature`, `created_at`, and — since `V74` —

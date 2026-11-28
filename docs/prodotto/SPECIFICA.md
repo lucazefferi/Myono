@@ -1407,8 +1407,9 @@ informativo senza vendor lock-in.
 > pausa e la ripresa (`docs/DECISIONI.md`, 2026-11-02 (42)).
 > **[v4.371] (2026-11-02)** **Le schede che mancano le scrive Myono** (Luca: *«Le schede "Nuove", o quelle che mancano, le
 > scrive Myono come schede vere»*): un piano con la palestra, con «Nuove» o con meno schede spuntate che palestre, nasce e poi
-> riceve da Myono le schede che mancano, scritte come nel builder delle schede (gli esercizi dal catalogo, il modello che
-> sceglie fra quelli adatti, o senza modello Myono da solo) e salvate fra le schede dell'atleta; dal [v4.376] completano quelle
+> riceve da Myono le schede che mancano, scritte come nel builder delle schede ~~(gli esercizi dal catalogo, il modello che
+> sceglie fra quelli adatti, o senza modello Myono da solo)~~ **[v4.639]** (dal 28/11 le progetta il modello come ogni
+> scheda di palestra; senza modello non si scrivono, e le palestre restano senza scheda) e salvate fra le schede dell'atleta; dal [v4.376] completano quelle
 > spuntate (prima: le sedute scelte dal loro numero). Prendono le palestre del piano
 > come le sue; sulla pagina del piano «Scritta da Myono». Se non si possono scrivere, le palestre restano quelle di Myono senza
 > scheda (`docs/DECISIONI.md`, 2026-11-02 (41)).
@@ -1424,7 +1425,8 @@ informativo senza vendor lock-in.
 > **[v4.369] (2026-11-02)** **I recuperi delle schede stanno sulla griglia da 60 a 300 secondi, ogni 30** (Luca: *«I rest
 > nelle schede devono sempre andare a intervalli di 30 secondi»*): le schede che scrive Myono li prendono dalle ripetizioni -
 > fino a 7 ripetizioni 180, a 8 150, 9-10 120, 11-12 90, oltre 12 e gli esercizi a tempo 60 - e la scheda scritta dalla chat li
-> porta sul più vicino; il campo del recupero di una scheda propone 60, 90 … 300, e accetta ancora un recupero scritto a mano.
+> porta sul più vicino (**[v4.639]** dal 28/11 i recuperi di ogni scheda proposta li decide il modello con queste regole, e il
+> server li porta sul più vicino della griglia, dal modulo come dalla chat); il campo del recupero di una scheda propone 60, 90 … 300, e accetta ancora un recupero scritto a mano.
 > Con poco tempo, tolti gli accessori, una serie in meno al principale più lungo (`docs/DECISIONI.md`, 2026-11-02 (39)).
 > **[v4.368] (2026-11-02)** **Le sedute scritte a mano contano nel piano** (Luca: *«se l'utente crea un piano di
 > allenamento deve integrare quelle sedute se sono della stessa disciplina del piano»*): un piano scritto da Myono (non il
@@ -2020,7 +2022,9 @@ informativo senza vendor lock-in.
   > esercizi che si vogliono e le tre domande. **Le schede proposte hanno ripetizioni fisse** (8, 12; 40″; 25 m), e **le
   > parole dell'atleta decidono anche la forma della seduta**: gli schemi chiesti in ogni seduta (spalle, addome, bicipiti,
   > tricipiti), gli esercizi chiesti per nome alternati da una seduta all'altra, e quanti esercizi almeno, anche oltre i
-  > minuti scelti. `docs/DECISIONI.md` 2026-10-14 (1).
+  > minuti scelti. `docs/DECISIONI.md` 2026-10-14 (1). **[v4.639]** Dal 28/11 i giorni li propone il coach che progetta le
+  > schede, guardando la settimana, e le parole le legge lui così come sono: non c'è più una lettura a parte che le traduce
+  > in schemi; il menu da 1 a 7, i riquadri e il numero solo di ripetizioni restano.
   > **[v4.221] (2026-10-14)** **Ogni scheda proposta si modifica prima di crearle**: sotto gli esercizi di ogni linguetta
   > «Modifica o integra questa scheda» la apre nell'editor del passo 2 (lo stesso della scheda scritta a mano: esercizi da
   > aggiungere, serie, ripetizioni, carico, recupero, «Come si esegue»); «Salva questa scheda» la rimette nella proposta, sulla
@@ -2044,6 +2048,38 @@ informativo senza vendor lock-in.
   > un perché fisso, e una riga sopra lo dice; due schede con lo stesso nome fisso diventano «Parte alta» e «Parte alta
   > 2» (scan del ramo, 05/10). La chat scrive le schede come prima. L'interruttore che rimetteva il builder com'era
   > (`GYM_PLAN_FROM_CATALOG_ENABLED`) è tolto dal 05/10, con la sua strada. `docs/DECISIONI.md` 2026-10-05 (2) e (9).
+  > **[v4.639]** *Superata dal 28/11, nota qui sotto: di questa restano «come si esegue» scritto nel catalogo e il
+  > collegamento di ogni esercizio al catalogo.*
+  > **[v4.639] (2026-11-28)** **Le schede di palestra le progetta il modello, non più Java** (Luca: *«è il modello che deve
+  > progettare la scheda»*). Sostituisce la [v4.109] qui sopra e, nella [v4.220], chi sceglie i giorni e come si leggono le
+  > parole. *Fino alla v4.638 Java decideva la divisione, gli esercizi possibili di ogni spazio, serie, ripetizioni e
+  > recuperi, e il modello sceglieva un esercizio per spazio fra quattro; una scelta rifiutata la cambiava Java senza dirlo,
+  > senza modello arrivava una scheda di ripiego, e la chat aveva uno scrittore suo che sapeva solo quanti giorni.* Ne
+  > uscivano schede povere (il goblet squat come fondamentale di un intermedio, i piegamenti al posto della panca per chi
+  > corre) e dei «Perché questa scheda» che non stavano in piedi. Ora **la strada è una per tutti gli ingressi** - la
+  > creazione guidata, la chat, le palestre che mancano a «Nuovo piano», la configurazione iniziale: il modello decide la
+  > divisione, il nome e il giorno di ogni scheda, gli esercizi, l'ordine, serie, ripetizioni, recuperi, una nota per
+  > esercizio e il perché. Riceve le regole di Davide come contesto (*«queste regole devono essere mantenute, ma devono
+  > essere passate come contesto all'IA che fa la scheda»*), tutto il catalogo meno quello che per l'atleta è impossibile
+  > (gli attrezzi del luogo; con un dolore forte, da 6 in su, gli esercizi che caricano quella zona; con la spalla dolorante
+  > da 3 in su o infortunata, le spinte e le tirate verticali e gli esercizi sopra la testa; il livello non toglie niente),
+  > il ritratto dell'atleta, la richiesta così com'è - le scelte del modulo e le sue parole, che non passano più da una
+  > lettura a parte - e la settimana in cui le schede cadono. **Il server controlla la risposta**: ogni esercizio è del
+  > catalogo permesso, non due volte nella stessa scheda, non fra quelli che l'atleta ha rifiutato; per uno che non va si
+  > richiede al modello solo quello, fino a due volte, e quello che non va ancora esce dalla scheda senza una riga
+  > all'atleta (Luca: *«un coach non ti direbbe mai una cosa del genere»*). Le serie sono al più 6, gli esercizi al più 10 per
+  > scheda, i recuperi sulla griglia dei 30 secondi, nessun carico dal modello; una scheda che passa di molto i minuti
+  > chiesti perde gli ultimi esercizi e ne tiene almeno 3; nomi e «come si esegue» vengono dal catalogo, e in fondo al
+  > perché c'è la frase fissa del riscaldamento (8 minuti). **Senza il modello non c'è una scheda di ripiego**: se è
+  > spento, non risponde o rifiuta, la pagina lo dice e si riprova; la riga «il perché, questa volta, è quello standard» e
+  > le due frasi sulle parole non lette non ci sono più. **Il giorno di ogni scheda lo propone il coach** e si legge sulle
+  > linguette (solo se ogni scheda ha il suo); quando le schede entrano in un piano i giorni li decide ancora il calendario
+  > del piano. **In chat** la proposta di schede porta anche i minuti, il luogo e la richiesta dell'atleta con le sue
+  > parole, e le schede confermate tengono il perché e le note come le altre. Una proposta sono fino a tre interazioni con il
+  > modello (`docs/prodotto/LIMITI.md`). **Non cambia** la progressione dei carichi fra le settimane (Luca: *«per ora
+  > lasciamo la logica di progressione che c'è attualmente»*); l'intensità di ogni esercizio non c'è ancora
+  > (`docs/lavoro/DA-FARE.md` §112). Cosa riceve e cosa non fa il modello: `docs/prodotto/MODELLO.md` §6;
+  > `docs/DECISIONI.md`, 2026-11-28.
   > **[v4.110] (2026-10-05)** **Sulla scheda, sotto ogni esercizio collegato al catalogo, «Sostituisci»**: un foglio
   > con fino a quattro esercizi dello stesso movimento **contati allo stesso modo** (ripetizioni, secondi o metri: un
   > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando
