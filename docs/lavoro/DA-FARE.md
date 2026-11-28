@@ -4978,6 +4978,22 @@ alimentari, piatti, referti»; Gratuito «Qualche domanda al coach» e «Qualche
 costi medi misurati, da rivedere se cambiano i tetti o il modello). **Se non si fa:** la landing resta vaga su quanto dà il
 Pro rispetto al Gratuito, che è l'argomento per abbonarsi.
 
+## 111. I commenti della Home: riscrivere solo il riquadro toccato, e il 25% — *in lista il 28/11, da rivedere dopo il 3/12*
+
+Dall'analisi di Davide del 28/11 sui commenti della Home che si fermano (le altre due proposte sono fatte: DECISIONI
+2026-11-28 (6); il ragionamento resta medium, Luca: *«Resta medium»*). Luca, su queste due: *«Tutto in DA-FARE»*.
+
+- **Riscrivere solo il riquadro toccato.** Oggi un fatto nuovo - un allenamento, un check-up, una nota - cambia l'impronta
+  dei fatti di tutti e cinque i riquadri (`DashboardCommentService.sharedFacts`), e si riscrivono tutti. Il lavoro è dire
+  per ogni riquadro quali fatti legge, e metterli solo nella sua impronta. È il lavoro più lungo dei quattro, e il più
+  delicato: un fatto tolto dall'impronta di un riquadro che lo legge lascia un commento che non lo sa.
+- **Alzare il 25% della parte automatica** (`AiBudgetGuard.UNPROMPTED_SHARE_PERCENT`): più commenti, più spesa. È una
+  decisione di Luca.
+
+**Quando:** con la query dei costi per funzione della settimana del 3 dicembre, la prima intera dopo la correzione delle
+fasce (`OPERAZIONI.md`, «A week after the release»). **Se non si fa:** con un mattino di check-up e allenamento la parte
+automatica può finire presto, e la Home tiene i commenti di prima con la riga «I commenti della Home tornano …».
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -5047,6 +5063,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§108** | Il catalogo degli allenamenti di Hyrox, CrossFit e OCR | fatti i lotti 1, 2 e 4 (24/11): il file, ventuno allenamenti di Hyrox e sedici di CrossFit in tre versioni, il blocco che nomina un esercizio (V251), i modelli di «Nuovo circuito», e le sedute del piano dal catalogo con la loro scheda (V252). Resta l'OCR | Davide: i chili di gara (Open), «leggero» e «pesante», la rilettura del CrossFit, lo scarico; Luca e Davide: l'Hyrox con esercizi che non sono stazioni; Luca: il luogo dell'atleta | lotti 1, 2 e 4 fatti (il 2 da rileggere), 3 in lista |
 | **§109** | I limiti dell'AI in dollari, e una barra di consumo per tutti | fatto il 28/11: un tetto solo in dollari (contatori per azione e tetto in token del giorno spenti), il Gratuito a sola spesa, i freni contro i picchi, la barra della settimana nel menu e le barre di ogni atleta nella pagina «Utenti» con «Come funzionano i limiti» | — | fatto |
 | **§110** | Il testo dei piani senza numeri (landing e «Piani») | scritto il 28/11 senza numeri di domande e di foto, perché il limite è la spesa | Davide: approvare il testo, o volere le stime | aspetta Davide |
+| **§111** | I commenti della Home: riscrivere solo il riquadro toccato, e il 25% | dall'analisi di Davide del 28/11: un riquadro riscritto solo per i fatti che legge; alzare la parte automatica | la query dei costi della settimana del 3/12; Luca per il 25% | in lista (28/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

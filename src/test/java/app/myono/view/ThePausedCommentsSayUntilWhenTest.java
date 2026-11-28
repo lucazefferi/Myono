@@ -46,6 +46,11 @@ class ThePausedCommentsSayUntilWhenTest {
     private static final String BEFORE = "La settimana è carica, il recupero di ieri regge.";
 
     static String markup(MonthlySpend.Stop spend) {
+        return markup(spend, true);
+    }
+
+    /** Il riquadro reso dopo il rifiuto: {@code again} se è già la seconda richiesta, quella dopo i venti secondi. */
+    static String markup(MonthlySpend.Stop spend, boolean again) {
         UUID athlete = UUID.randomUUID();
         DashboardCommentService comments = mock(DashboardCommentService.class);
         when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
@@ -65,7 +70,7 @@ class ThePausedCommentsSayUntilWhenTest {
         ExtendedModelMap model = new ExtendedModelMap();
 
         new DashboardCommentController(comments, currentUser, mock(PainFollowUp.class), mock(AthleteClock.class),
-                new AthleteTouches(), budget).comment("load", true, model);
+                new AthleteTouches(), budget).comment("load", true, again, model);
         Map<String, Object> page = new HashMap<>(model);
         // Il formato dei giorni ha il costruttore del suo pacchetto: qui basta che risponda.
         page.put("when", mock(app.myono.controller.AthleteTimeFormat.class));
@@ -90,5 +95,21 @@ class ThePausedCommentsSayUntilWhenTest {
 
         assertThat(markup).doesNotContain(BEFORE).doesNotContain("ai.plan.homeBack");
         assertThat(markup).contains("ai.plan.coachBack.WEEK");
+    }
+
+    /**
+     * Al primo rifiuto il riquadro aspetta venti secondi e chiede ancora, una volta (28/11, l'analisi di Davide: «una volta
+     * scattato, il riquadro non riprova fino al giorno dopo», e i riquadri in volo potevano far scattare il tetto per qualche
+     * secondo). Intanto tiene il commento di prima; la seconda richiesta porta {@code again}, e il suo rifiuto resta.
+     */
+    @Test
+    @DisplayName("al primo rifiuto il riquadro richiede una volta dopo venti secondi, con il commento di prima")
+    void theFirstRefusalAsksOnceMore() {
+        String first = markup(null, false);
+
+        assertThat(first).contains(BEFORE).contains("hx-post=\"/dashboard/comment/load?auto=true&amp;again=true\"")
+                .contains("delay:20000ms").doesNotContain("ai.plan.homeBack");
+        assertThat(markup(null, true)).as("la seconda non richiede più").doesNotContain("again=true")
+                .contains("ai.plan.homeBack.DAY");
     }
 }

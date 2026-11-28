@@ -242,7 +242,7 @@ class TheLimitIsSeenTest {
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
                 mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), budget)
-                .comment("load", true, model);
+                .comment("load", true, true, model);
         Map<String, Object> rendered = new HashMap<>(model);
         rendered.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
         String markup = TemplatePages.view(view, rendered);
@@ -275,7 +275,7 @@ class TheLimitIsSeenTest {
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
                 mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), budget)
-                .comment("load", true, model);
+                .comment("load", true, true, model);
         Map<String, Object> rendered = new HashMap<>(model);
         rendered.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
 
@@ -302,7 +302,7 @@ class TheLimitIsSeenTest {
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
                 mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), budget)
-                .comment("load", true, model);
+                .comment("load", true, true, model);
         Map<String, Object> rendered = new HashMap<>(model);
         rendered.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
 

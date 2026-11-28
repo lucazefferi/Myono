@@ -77,13 +77,13 @@ class NoAdviceBeforeThePainIsToldTest {
         DashboardCommentService comments = mock(DashboardCommentService.class);
         when(comments.generate(any(), any(), anyBoolean())).thenReturn(GymCoachReply.answered("ok"));
 
-        controller(comments, true).comment("load", true, new ConcurrentModel());
+        controller(comments, true).comment("load", true, true, new ConcurrentModel());
         verify(comments, never()).generate(any(), eq(DashboardBox.LOAD), anyBoolean());
 
-        controller(comments, true).comment("nutrition", true, new ConcurrentModel());
+        controller(comments, true).comment("nutrition", true, true, new ConcurrentModel());
         verify(comments).generate(ATHLETE, DashboardBox.NUTRITION, true);
 
-        controller(comments, false).comment("load", true, new ConcurrentModel());
+        controller(comments, false).comment("load", true, true, new ConcurrentModel());
         verify(comments).generate(ATHLETE, DashboardBox.LOAD, true);
     }
 

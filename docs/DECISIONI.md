@@ -1148,6 +1148,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
+- 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54878,3 +54879,29 @@ Non si poteva: «Consumo AI» nel menu dice solo l'admin e il totale di tutti.
 **Prove**: `AdminUsersTest` (il reset non sposta il giorno vero, il mese vero solo dopo un reset nel mese, «over»),
 `TheAdminPagesQueriesIT` (la colonna con il reset e con un piano diverso, la spesa del mese vero nella query, la V259 sul
 registro dei cambi, letta dal file). Catture a 360 e 402, Bento e Galassia.
+
+## 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
+
+**Cosa non andava.** L'analisi di Davide del 28/11 sui commenti della Home che si fermano, dopo la sua Home ferma la
+mattina: *«Le chiamate in corso contano come se costassero il massimo»* - un commento in volo pesava i 15.000 token della sua
+stima (`AiBudgetGuard.ADVICE_ESTIMATE`) tutti al prezzo dell'uscita, 0,75 centesimi, e cinque riquadri chiesti insieme ne
+prenotavano 3,75 su una parte automatica di circa 2,5 al giorno: il tetto del 25% poteva scattare qualche secondo prima del
+dovuto. E *«una volta scattato, il riquadro non riprova fino al giorno dopo»*.
+
+**Cosa si è deciso** (Luca, fra le proposte dell'analisi: *«Stima più giusta»*, *«Una volta dopo 20 s»*).
+
+- **Un commento della Home in volo pesa quello che costa di solito**: 5.500 token in entrata e 4.500 in uscita, 0,28 centesimi
+  (`AiBudgetGuard.ADVICE_ESTIMATE_OUTPUT`, `MonthlySpend.dollarsOf`). Il Carico ne scrive circa 350 e ne paga circa 3.700 di
+  ragionamento (le query del 27/11). La prenotazione resta, perché protegge da un picco; le altre corsie restano alla stima
+  intera.
+- **Un riquadro fermato dal tetto richiede una volta, dopo venti secondi** (`DashboardCommentController`, `again`): intanto
+  tiene il commento di prima. La seconda richiesta porta `again`, e il suo rifiuto resta, con la riga di quando tornano.
+
+**Cosa non si fa, di proposito.**
+
+- **Il ragionamento dei commenti resta medium** (Luca: *«Resta medium»*, come il 27/11), anche se è circa il 90% di quello
+  che un commento paga.
+- **Riscrivere solo il riquadro toccato e alzare il 25%** vanno in `docs/lavoro/DA-FARE.md` §111, da rivedere con la query
+  dei costi della settimana del 3 dicembre.
+
+**Prove**: `MonthlySpendTest.anAdviceInFlightWeighsWhatAnAdviceCosts`, `ThePausedCommentsSayUntilWhenTest.theFirstRefusalAsksOnceMore`.

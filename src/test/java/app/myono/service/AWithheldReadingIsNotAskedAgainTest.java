@@ -189,7 +189,7 @@ class AWithheldReadingIsNotAskedAgainTest {
         when(currentUser.get().id()).thenReturn(ATHLETE);
         ConcurrentModel model = new ConcurrentModel();
 
-        new DashboardCommentController(service, currentUser, org.mockito.Mockito.mock(PainFollowUp.class), org.mockito.Mockito.mock(AthleteClock.class), new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.AiBudgetGuard.class)).comment("load", true, model);
+        new DashboardCommentController(service, currentUser, org.mockito.Mockito.mock(PainFollowUp.class), org.mockito.Mockito.mock(AthleteClock.class), new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.AiBudgetGuard.class)).comment("load", true, true, model);
 
         assertThat(model.getAttribute("boxCommentError")).isNull();
         assertThat(model.getAttribute("boxAdvice")).isNull();
