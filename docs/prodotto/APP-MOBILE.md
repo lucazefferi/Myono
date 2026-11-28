@@ -879,7 +879,7 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   entitlements solo con `MYONO_IOS_PUSH=true` (serve il profilo rifatto dopo la capacità Push).
 - **Android**: `firebase-messaging` è la sola libreria in più (niente Analytics, raccolta automatica spenta), senza
   `google-services.json`: `prepare.mjs` scrive `res/values/firebase.xml` dai quattro `MYONO_FCM_*` del workflow, tutti o nessuno.
-  Il messaggio arriva come dati e la notifica la costruisce `CoachMessagingService`, sul canale «Messaggi del coach»; dal 13 il
+  Il messaggio arriva come dati e la notifica la costruisce `CoachMessagingService`, sul canale «Messaggi di Myono»; dal 13 il
   permesso `POST_NOTIFICATIONS`. Un telefono senza Google Play Services non riceve niente.
 - **Non provato su un telefono vero**: mancano le chiavi (`OPERAZIONI.md` §6.3bis). Le prove: `tests/push-native.test.mjs` e,
   nel server, `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest` (`docs/DECISIONI.md` 2026-11-27 (9)).
