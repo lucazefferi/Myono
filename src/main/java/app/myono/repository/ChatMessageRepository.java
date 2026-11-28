@@ -62,4 +62,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
 
     /** The oldest of an athlete's messages, for compacting them into a note. */
     List<ChatMessage> findByUserIdOrderByCreatedAt(UUID userId, Pageable pageable);
+
+    /** Un messaggio dell'atleta, per la sua notifica (27/11): l'atleta nella query, come ogni lettura. */
+    java.util.Optional<ChatMessage> findByIdAndUserId(UUID id, UUID userId);
 }

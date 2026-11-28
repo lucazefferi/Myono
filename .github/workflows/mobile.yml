@@ -57,6 +57,14 @@ jobs:
       # A pilot that updates the one already installed needs a version code that only goes up.
       MYONO_VERSION_CODE: ${{ github.run_number }}
       MYONO_VERSION_NAME: 0.1.${{ github.run_number }}
+      # Le notifiche dei messaggi del coach (27/11): le accende Luca nelle Variables del repository. MYONO_IOS_PUSH=true
+      # dopo aver rifatto il profilo con Push Notifications; i quattro MYONO_FCM_* del progetto Firebase (non segreti).
+      # Vuote, l'app si costruisce come prima, senza notifiche.
+      MYONO_IOS_PUSH: ${{ vars.MYONO_IOS_PUSH }}
+      MYONO_FCM_APP_ID: ${{ vars.MYONO_FCM_APP_ID }}
+      MYONO_FCM_SENDER_ID: ${{ vars.MYONO_FCM_SENDER_ID }}
+      MYONO_FCM_PROJECT_ID: ${{ vars.MYONO_FCM_PROJECT_ID }}
+      MYONO_FCM_API_KEY: ${{ vars.MYONO_FCM_API_KEY }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

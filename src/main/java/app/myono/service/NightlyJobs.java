@@ -266,6 +266,36 @@ public class NightlyJobs {
         }
     }
 
+    /** I telefoni delle notifiche fermi da più di tanti giorni se ne vanno (V258, 27/11): l'app non si apre da due mesi. */
+    static final int KEEP_SILENT_PHONES_FOR_DAYS = 60;
+
+    /** I telefoni delle notifiche (27/11); nullo nelle prove che costruiscono il lavoro a mano. */
+    private app.myono.repository.PushDeviceRepository pushDevices;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPushDevices(app.myono.repository.PushDeviceRepository pushDevices) {
+        this.pushDevices = pushDevices;
+    }
+
+    /**
+     * Toglie i telefoni delle notifiche che non hanno aperto l'app da {@link #KEEP_SILENT_PHONES_FOR_DAYS} giorni (V258), a
+     * fette: un telefono cambiato o un'app tolta non manda più niente, e il suo codice non resta per sempre.
+     */
+    @Scheduled(cron = "${app.push.purge-cron:0 49 3 * * *}", zone = "Europe/Rome")
+    public void purgeSilentPhones() {
+        if (pushDevices == null) {
+            return;
+        }
+        Instant before = Instant.now().minus(java.time.Duration.ofDays(KEEP_SILENT_PHONES_FOR_DAYS));
+        SlicedPurge.Outcome outcome = SlicedPurge.run(limit -> pushDevices.forgetSilentSince(before, limit));
+        if (outcome.removed() > 0) {
+            log.info("Purged {} notification phones silent for {} days", outcome.removed(), KEEP_SILENT_PHONES_FOR_DAYS);
+        }
+        if (outcome.backlogLeft()) {
+            log.warn("Notification phone purge stopped with rows still there; it resumes tomorrow");
+        }
+    }
+
     /**
      * Toglie i controlli del mattino più vecchi di {@link #KEEP_MORNING_CHECKS_FOR_DAYS} giorni (V183), a fette come il
      * registro delle chiamate: una riga per atleta al giorno, e niente li legge dopo un mese.

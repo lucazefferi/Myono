@@ -2,6 +2,7 @@ import Capacitor
 import HealthKit
 import Photos
 import UIKit
+import UserNotifications
 import WebKit
 
 /// Foreground summaries only. No write, route or raw-sample health API crosses the bridge. The one thing that runs in
@@ -22,6 +23,9 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notificationStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "enableNotifications", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startRunTracking", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopRunTracking", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "runFixes", returnType: CAPPluginReturnPromise)
@@ -100,6 +104,91 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve()
         }
+    }
+
+    // MARK: - Le notifiche dei messaggi del coach (27/11)
+
+    /// Chi aspetta il codice di Apple dopo la registrazione; uno alla volta.
+    private var pushCall: CAPPluginCall?
+    private var pushObservers: [NSObjectProtocol] = []
+
+    /// Le notifiche passano da qui: in primo piano, e il tocco.
+    override public func load() {
+        bridge?.notificationRouter.pushNotificationHandler = self
+    }
+
+    /// Lo stato del permesso delle notifiche: concesso, negato, o mai chiesto. Solo la pagina fidata.
+    @objc func notificationStatus(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            UNUserNotificationCenter.current().getNotificationSettings { settings in
+                let state: String
+                switch settings.authorizationStatus {
+                case .authorized, .provisional, .ephemeral: state = "granted"
+                case .denied: state = "denied"
+                default: state = "prompt"
+                }
+                call.resolve(["version": 1, "state": state])
+            }
+        }
+    }
+
+    /// Chiede il permesso (iOS lo mostra solo la prima volta), registra il telefono presso Apple e restituisce il codice in
+    /// esadecimale, che la pagina manda al server con la sessione. Negato: DENIED. Il codice non resta nell'app.
+    @objc func enableNotifications(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            guard self.pushCall == nil else { call.reject("Already asking", "BUSY"); return }
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+                DispatchQueue.main.async {
+                    guard granted else { call.reject("Notifications not allowed", "DENIED"); return }
+                    self.pushCall = call
+                    let center = NotificationCenter.default
+                    self.pushObservers = [
+                        center.addObserver(forName: .capacitorDidRegisterForRemoteNotifications, object: nil, queue: .main) {
+                            note in
+                            guard let data = note.object as? Data else { self.finishPush(nil, "FAILED"); return }
+                            self.finishPush(data.map { String(format: "%02x", $0) }.joined(), nil)
+                        },
+                        center.addObserver(forName: .capacitorDidFailToRegisterForRemoteNotifications, object: nil,
+                                           queue: .main) { _ in self.finishPush(nil, "FAILED") }
+                    ]
+                    // Senza risposta da Apple entro dieci secondi (niente rete, un'app senza il permesso nella firma).
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+                        if self.pushCall === call { self.finishPush(nil, "TIMEOUT") }
+                    }
+                    UIApplication.shared.registerForRemoteNotifications()
+                }
+            }
+        }
+    }
+
+    private func finishPush(_ token: String?, _ failure: String?) {
+        guard let call = pushCall else { return }
+        pushCall = nil
+        pushObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        pushObservers = []
+        if let token = token {
+            call.resolve(["version": 1, "platform": "APNS", "token": token])
+        } else {
+            call.reject("Not registered", failure ?? "FAILED")
+        }
+    }
+
+    /// Toglie le notifiche di Myono dal centro notifiche: la chat è aperta, e i messaggi sono lì.
+    @objc func clearNotifications(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+            UIApplication.shared.applicationIconBadgeNumber = 0
+            call.resolve()
+        }
+    }
+
+    /// Se la chat è sullo schermo: lì la notifica tace, il messaggio si vede già.
+    private func chatOnScreen() -> Bool {
+        guard let url = bridge?.webView?.url, trusted(url) else { return false }
+        return url.path == "/chat" || url.path.hasPrefix("/chat/")
     }
 
     /// La cartolina di un allenamento nelle Foto o nel foglio di condivisione (27/11, Davide: «ancora non fa salvare né
@@ -918,5 +1007,21 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         queries.forEach { store.stop($0) }; queries.removeAll()
         let call = pending; pending = nil
         call?.reject("Health read stopped", code)
+    }
+}
+
+/// Le notifiche con l'app aperta, e il tocco (27/11). Il tocco apre sempre la chat del sito fidato, mai un indirizzo che
+/// arriva con la notifica.
+extension MyonoHealthPlugin: NotificationHandlerProtocol {
+    public func willPresent(notification: UNNotification) -> UNNotificationPresentationOptions {
+        return chatOnScreen() ? [] : [.banner, .list, .sound]
+    }
+
+    public func didReceive(response: UNNotificationResponse) {
+        DispatchQueue.main.async {
+            guard let origin = self.getConfig().getString("origin"), let base = URL(string: origin),
+                  base.scheme == "https", let chat = URL(string: "/chat", relativeTo: base)?.absoluteURL else { return }
+            self.bridge?.webView?.load(URLRequest(url: chat))
+        }
     }
 }

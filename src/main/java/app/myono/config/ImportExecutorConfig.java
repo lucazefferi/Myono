@@ -121,6 +121,25 @@ public class ImportExecutorConfig {
         return executor;
     }
 
+    /** Le notifiche dei messaggi del coach (27/11), in quanti al più, e quante in attesa. */
+    static final int PUSH_WORKERS = 4;
+    static final int PUSH_BACKLOG = 2000;
+
+    /**
+     * L'esecutore delle notifiche ({@code CoachPush}): suo, non quello di {@code @Async}, che tiene al più tre lavori per
+     * atleta e scarterebbe la seconda notifica di una risposta arrivata subito dopo il buongiorno. Ognuno aspetta Apple o
+     * Google al più dieci secondi; duemila in attesa reggono il buongiorno di mille atleti. Oltre, si scarta con una riga.
+     */
+    @Bean("pushExecutor")
+    ThreadPoolTaskExecutor pushExecutor() {
+        ThreadPoolTaskExecutor executor = baseExecutor("push-", new MdcPropagatingDecorator(null));
+        executor.setCorePoolSize(PUSH_WORKERS);
+        executor.setMaxPoolSize(PUSH_WORKERS);
+        executor.setQueueCapacity(PUSH_BACKLOG);
+        executor.initialize();
+        return executor;
+    }
+
     private ThreadPoolTaskExecutor baseExecutor(String prefix, TaskDecorator decorator) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         configure(executor, prefix, decorator);

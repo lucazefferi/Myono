@@ -77,7 +77,10 @@ public class AccountResetTest {
             // Le aperture dell'app e i cambi di piano o di stato fatti da un admin (V246): conti dell'uso e del conto, come
             // il registro delle chiamate, non dati che l'atleta ha scritto; e un reset che li togliesse cancellerebbe chi
             // gli ha dato il piano.
-            "app_opens", "account_changes");
+            "app_opens", "account_changes",
+            // I telefoni delle notifiche dei messaggi del coach (V258, 27/11): un collegamento del telefono, come la sessione,
+            // non un dato dell'allenamento. Ricominciare da capo non deve spegnere le notifiche.
+            "push_devices");
 
     /**
      * Che il lettore delle migrazioni stia davvero leggendo.
