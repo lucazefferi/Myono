@@ -83,7 +83,6 @@ public class DayBookends {
     private final DailyCheckInService checkIns;
     private final NoteFollowUp followUps;
     private final AiBudgetGuard budget;
-    private final org.springframework.context.ApplicationEventPublisher events;
     /** Dove si legge il buongiorno di oggi, per il messaggio sul sonno (23/11). */
     private final app.myono.repository.ChatMessageRepository messages;
     /** Se la notte che finisce oggi c'è, per il messaggio sul sonno (23/11). */
@@ -93,18 +92,16 @@ public class DayBookends {
      /** Senza il collaboratore del 27/11, per le prove che costruiscono la classe a mano. */
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
-            AiBudgetGuard budget, org.springframework.context.ApplicationEventPublisher events,
-            app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
+            AiBudgetGuard budget, app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
             boolean enabled) {
-        this(active, clock, claims, coach, chat, users, checkIns, followUps, budget, events, messages, sleep, enabled, null);
+        this(active, clock, claims, coach, chat, users, checkIns, followUps, budget, messages, sleep, enabled, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
-            AiBudgetGuard budget, org.springframework.context.ApplicationEventPublisher events,
-            app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
-            @Value("${app.day-bookends.enabled:true}") boolean enabled, SessionVerdicts verdicts) {        this.events = events;
+            AiBudgetGuard budget, app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
+            @Value("${app.day-bookends.enabled:true}") boolean enabled, SessionVerdicts verdicts) {
         this.messages = messages;
         this.sleep = sleep;
         this.active = active;
@@ -427,6 +424,11 @@ public class DayBookends {
                 >= ATTEMPTS_PER_DAY) {
             return false;
         }
+        // Fermo quello che l'app scrive da sola (27/11: la parte automatica della settimana, o la spesa): il buongiorno del
+        // modello non arriva, e i messaggi di Java del mattino non devono aspettarlo fino a mezzogiorno.
+        if (budget.unpromptedStopped(userId)) {
+            return false;
+        }
         return active.isEngagedSince(userId, Instant.now().minus(ACTIVE_WINDOW),
                 java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(ACTIVE_WINDOW.toDays() + 1));
     }
@@ -525,6 +527,11 @@ public class DayBookends {
                     >= ATTEMPTS_PER_DAY) {
                 return false;
             }
+            // La parte automatica o la spesa ferme (27/11): niente contesto da preparare per una chiamata che il guardiano
+            // rifiuterebbe; il giro dopo riprova, e domani o con la settimana nuova si scrive.
+            if (budget.unpromptedStopped(userId)) {
+                return false;
+            }
             String context = contextFor(userId, now);
             if (moment == Moment.OPENING) {
                 context += askedToday(userId, now);
@@ -554,9 +561,9 @@ public class DayBookends {
                 chat.fromTheCoach(userId, cut.text(), List.of(), null, moment.mark);
                 written = true;
                 proposeTheCancels(userId, moment, sessions, cut.numbers());
-                // Il consiglio della home si riscrive con il buongiorno (19/11, Davide): lo stesso giorno, gli stessi fatti.
+                // Il consiglio della home non si riscrive più qui (27/11): dal 19/11 si riscriveva con il buongiorno, anche per
+                // chi la home non la apriva, e si paga solo quando la si apre (DECISIONI 2026-11-27).
                 if (moment == Moment.OPENING) {
-                    events.publishEvent(new DayMessageWritten(userId));
                     // Scritto senza la notte appena passata, ha promesso di riprendere i consigli quando arriva (23/11).
                     if (context.contains(RecoveryFacts.NOT_RECEIVED)) {
                         claims.claim(userId, CoachNudges.Kind.SLEEP_REPLY.name(), PROMISED + day);

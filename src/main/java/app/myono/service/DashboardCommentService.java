@@ -53,7 +53,7 @@ import app.myono.repository.UserGoalRepository;
  * morning's food advice appear without a scheduled job and without a button (it did not, until
  * production scan S-085 was corrected). The eight-week volume chart writes nothing unasked. On
  * top of that, every box that writes unasked, bar the eating card, is rewritten when the facts it
- * was written from have moved, and those facts include the stretch of the day.
+ * was written from have moved, and those facts include the day (not, since 27/11, the stretch of it).
  *
  * <p><b>Marked on the event, written on the next visit.</b> An event marks the box stale; the page
  * is what pays for the rewrite. The athlete's experience is identical — they finish a run, open the
@@ -968,11 +968,13 @@ public class DashboardCommentService {
                     // La forma del consiglio in testa e l'argomento di ogni riquadro (revisione del 22/11): erano scritti
                     // nel codice che costruisce il prompt, e cambiarne uno non ritirava i commenti scritti prima. Con
                     // loro le due frasi sulla seduta rimasta aperta, oggi o il giorno dell'ultima seduta.
-                    + HEADLINE_SECTION + everySubjectRule() + AN_OPEN_SESSION_TODAY + AN_OPEN_SESSION_BEFORE);
+                    + HEADLINE_SECTION + everySubjectRule() + AN_OPEN_SESSION_TODAY + AN_OPEN_SESSION_BEFORE
+                    // Il testo che resta tutto il giorno (27/11): un commento scritto prima diceva «stamattina» fino a sera.
+                    + AthleteMoment.HOLDS_FOR_THE_DAY);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
-     * infortuni e la fascia del giorno.
+     * infortuni e il giorno.
      *
      * <p>Letti una volta per pagina e passati a {@link #factsFor} per ogni riquadro. Erano dentro
      * factsFor, e quindi dentro il ciclo sui riquadri: quattro letture delle note e quattro degli
@@ -997,11 +999,14 @@ public class DashboardCommentService {
         // e' la cosa che ha piu' diritto di tutte a invalidare un consiglio: la regola 8 dice che
         // batte ogni raccomandazione, e un consiglio che non l'ha letta la sta contraddicendo.
         //
-        // L'ORA. Le stesse cifre non vogliono dire la stessa cosa alle otto e alle nove di sera:
-        // "non hai ancora mangiato niente" e' un giorno da impostare la mattina e un giorno andato
-        // storto la sera. Il consiglio scritto a colazione restava li' fino a quando non cambiava
-        // un allenamento, cioe' spesso tutto il giorno. Tre fasce e non l'ora esatta: la pagina
-        // paga ogni riscrittura, e un consiglio legato al minuto verrebbe riscritto a ogni visita.
+        // IL GIORNO, NON PIU' LA FASCIA (27/11). Fino ad allora c'era la fascia del giorno (mattina, pomeriggio, sera):
+        // "non hai ancora mangiato niente" e' un giorno da impostare la mattina e un giorno andato storto la sera, e un
+        // consiglio scritto a colazione restava li' fino a sera. Il prezzo l'ha detto il registro: il Carico, l'Ultima
+        // sessione e i Piani si riscrivevano 3,1-3,3 volte al giorno per atleta, una per fascia, e i commenti erano meta'
+        // della spesa dell'AI (DECISIONI 2026-11-27). Adesso il giorno: una riscrittura al giorno al piu', piu' i fatti
+        // che cambiano (un allenamento, una nota, un check-up), e il prompt dice al coach che il testo resta sullo
+        // schermo per il resto del giorno (AthleteMoment.HOLDS_FOR_THE_DAY). Il giorno e non niente: l'Ultima sessione
+        // e i Piani non si riscrivono al giorno nuovo per regola (ON_EVENT), e un "oggi" scritto ieri resterebbe li'.
         //
         // GLI INFORTUNI. Stessa ragione delle note: un infortunio segnato o chiuso cambia cosa si
         // puo' consigliare, e un consiglio scritto prima del ginocchio dolorante lo contraddice.
@@ -1016,7 +1021,7 @@ public class DashboardCommentService {
         String before = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId));
         String after = "-" + shortDigest(injuries.fingerprint(userId, openPains))
-                + "-" + AthleteMoment.stretchOfDay(now.time());
+                + "-" + now.today();
         // IL CHECK-UP (04/11), solo per il consiglio in testa: ogni check-up salvato lo fa riscrivere subito
         // (DashboardSummary.checkUpMark). Vuoto senza un check-up recente, e allora l'impronta è quella di prima.
         //
@@ -1026,8 +1031,14 @@ public class DashboardCommentService {
         String schedule = scheduled == null ? "" : scheduled.fingerprint(userId, todayAndTomorrow);
         String withDays = "-" + shortDigest(daysOff.fingerprint(userId, now.today(), reads))
                 + (schedule.isEmpty() ? "" : "-" + shortDigest(schedule));
+        // IL BUONGIORNO DI OGGI (27/11), solo per il consiglio in testa: dal 27/11 il buongiorno non lo riscrive più in
+        // sottofondo, e il giorno nell'impronta cambia solo a mezzanotte, quindi una Home aperta alle 7:30 avrebbe tenuto
+        // fino a sera un Carico scritto prima del buongiorno. Con il segno, alla prima apertura dopo le 8 si riscrive una
+        // volta, con il buongiorno davanti (HomeAndChat). Vuoto senza il buongiorno, e allora l'impronta resta quella di prima.
+        String opening = chats != null && chats.openedToday(userId, now.today().atStartOfDay(now.zone()).toInstant())
+                ? "-open" : "";
         return new Shared(before + withDays + after, before + after,
-                checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp);
+                (checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp) + opening);
     }
 
     /**
@@ -1263,27 +1274,6 @@ public class DashboardCommentService {
         } catch (RuntimeException failed) {
             org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
                     .warn("The home advice did not follow the saved report: {}", failed.toString());
-        }
-    }
-
-    /**
-     * Il buongiorno e' arrivato in chat: il consiglio della carta «Oggi» si riscrive subito, con gli stessi fatti, e non alla
-     * prima apertura della home (Davide, 19/11: <i>«Non e' possibile che alle 8 del mattino arrivi il messaggio del buongiorno
-     * e di conseguenza il consiglio in home non si aggiorni assieme»</i>). Come ogni richiesta automatica scrive solo se c'e'
-     * da riscrivere (un nuovo giorno lo e' sempre), nei tetti di sempre, e il suo fallimento si dice nel registro: il
-     * buongiorno e' gia' scritto e non si toglie.
-     */
-    @org.springframework.scheduling.annotation.Async
-    @org.springframework.context.event.EventListener
-    public void onTheDayOpened(DayMessageWritten opened) {
-        if (opened == null || opened.userId() == null) {
-            return;
-        }
-        try {
-            generate(opened.userId(), DashboardBox.LOAD, true);
-        } catch (RuntimeException failed) {
-            org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
-                    .warn("The home advice did not follow the good-morning message: {}", failed.toString());
         }
     }
 

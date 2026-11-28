@@ -53,8 +53,17 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > spiegato. Il consiglio della home dopo «Termina» e «Quanto hai spinto?» non aspetta i cinque minuti (`docs/DECISIONI.md`,
 > 2026-11-18).
 
-> **[19/11]** Il consiglio della carta «Oggi» si riscrive anche quando il buongiorno delle 8 è scritto in chat (non solo alla
-> prima apertura della home): una richiesta automatica in più, nei tetti di sempre (`docs/DECISIONI.md`, 2026-11-19).
+> **[19/11, superata il 27/11]** ~~Il consiglio della carta «Oggi» si riscrive anche quando il buongiorno delle 8 è scritto in
+> chat (non solo alla prima apertura della home)~~: dal 27/11 si riscrive solo quando si apre la Home (nota sotto).
+
+> **[27/11] I commenti della Home costano la metà** (`docs/DECISIONI.md` 2026-11-27 (9): erano metà della spesa dell'AI).
+> **Si riscrivono al giorno nuovo e quando cambia un fatto, non più a ogni fascia del giorno** (mattina, pomeriggio, sera: il
+> Carico, l'Ultima sessione e i Piani si riscrivevano tre volte al giorno), e il prompt dice al coach che il testo resta sullo
+> schermo per il resto del giorno, senza legarlo all'ora in cui è scritto (`AthleteMoment.HOLDS_FOR_THE_DAY`). **Il Carico non
+> si scrive più dopo il buongiorno**, ma quando l'atleta apre la Home, con il buongiorno davanti (si riscrive una volta alla
+> prima apertura dopo il buongiorno, anche se la Home era già stata aperta prima). **Quello che il modello scrive da solo** -
+> i commenti, i messaggi della giornata, la domanda su una nota - si ferma al 25% della spesa della settimana (`docs/prodotto/LIMITI.md`): oltre, i riquadri hanno le frasi di Java e le domande dell'atleta restano. Il
+> ragionamento dei commenti resta quello di prima.
 
 > **[19/11]** Il secondo controllo (la chiamata del modello che cerca diete, farmaci e diagnosi) non parte più su ogni commento
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le

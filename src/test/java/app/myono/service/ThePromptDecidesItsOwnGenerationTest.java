@@ -95,7 +95,9 @@ class ThePromptDecidesItsOwnGenerationTest {
                 // La forma del consiglio in testa, l'argomento di ogni riquadro e la seduta rimasta aperta (revisione
                 // del 22/11): scritti nel codice che costruisce il prompt, ne erano fuori.
                 + DashboardCommentService.HEADLINE_SECTION + DashboardCommentService.everySubjectRule()
-                + DashboardCommentService.AN_OPEN_SESSION_TODAY + DashboardCommentService.AN_OPEN_SESSION_BEFORE);
+                + DashboardCommentService.AN_OPEN_SESSION_TODAY + DashboardCommentService.AN_OPEN_SESSION_BEFORE
+                // Il testo che resta tutto il giorno (27/11): l'impronta dei riquadri non porta più la fascia.
+                + AthleteMoment.HOLDS_FOR_THE_DAY);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

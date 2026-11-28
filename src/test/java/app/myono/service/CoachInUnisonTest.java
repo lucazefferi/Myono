@@ -95,7 +95,7 @@ class CoachInUnisonTest {
     }
 
     @Test
-    @DisplayName("a note and the hour both make the advice stale")
+    @DisplayName("a note and the day both make the advice stale")
     void theAdviceFollowsMoreThanTraining() throws IOException {
         String boxes = read(BOXES);
 
@@ -105,9 +105,11 @@ class CoachInUnisonTest {
                 .contains("shortDigest(notesFingerprint(userId))")
                 .as("closing or reopening a note counts as much as writing one")
                 .contains("note.updatedAt() == null ? note.createdAt() : note.updatedAt()")
-                .as("and the clock moves the advice on its own, which is what \"aggiornare tutti i"
-                        + " consigli all'orario locale\" asks for")
-                .contains("AthleteMoment.stretchOfDay(now.time())");
+                .as("and the day moves the advice on its own, which is what \"aggiornare tutti i"
+                        + " consigli all'orario locale\" asked for; the day and no longer its third"
+                        + " (27/11), with the prompt saying the text holds for the rest of the day")
+                .contains("+ \"-\" + now.today();")
+                .contains("+ AthleteMoment.HOLDS_FOR_THE_DAY");
         // E l'ora viene dall'istante unico, non da una lettura sua. Quando ogni blocco leggeva
         // l'orologio per conto proprio erano venti letture per un prompt, nessuna dichiarata come
         // IL riferimento - ed e' cosi' che due coach hanno detto due giorni diversi nella stessa

@@ -81,9 +81,9 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         // The eating card has one occasion (its day turning) and one request (its button), and neither
         // of them is somebody else's figures moving.
         //
-        // E quell'occasione si guarda PRIMA dell'impronta. L'impronta porta anche la fascia del
-        // giorno (AthleteMoment.stretchOfDay): un consiglio del cibo scritto ieri sera ha "eve", e
-        // alle otto di stamattina l'impronta dice "am". Con l'impronta per prima si usciva qui con
+        // E quell'occasione si guarda PRIMA dell'impronta. L'impronta porta anche il giorno (fino al
+        // 27/11 la fascia del giorno): un consiglio del cibo scritto ieri sera ha la data di ieri, e
+        // alle otto di stamattina l'impronta dice oggi. Con l'impronta per prima si usciva qui con
         // false, il giorno girato non veniva mai guardato, e isAbout nascondeva quello vecchio: il
         // riquadro restava vuoto fino al bottone (scan S-085). Girato il giorno, decide la regola
         // del riquadro qui sotto.

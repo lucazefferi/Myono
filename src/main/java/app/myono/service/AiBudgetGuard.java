@@ -279,6 +279,45 @@ public class AiBudgetGuard {
     static final long SERVICE_CALLS_PER_DAY = 12;
 
     /**
+     * La parte della spesa della settimana che l'app può spendere da sola, in percento (27/11): i commenti della Home, i
+     * messaggi della giornata in chat e la domanda su una nota ({@link #isUnprompted}). Il registro della settimana fino al
+     * 27/11: i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $, e con quelli dei messaggi della giornata il lavoro
+     * che l'atleta non chiede passava il 60%. Una settimana normale, senza la fascia del giorno, sta intorno al 18%; il
+     * tetto ferma il caso anomalo, e oltre i riquadri hanno il testo di Java (come il Gratuito) e le domande restano
+     * intatte. Si conta come la spesa: la parte del giorno i di una settimana di L giorni è questa percentuale di quota ×
+     * i / L ({@link MonthlySpend}).
+     */
+    public static final int UNPROMPTED_SHARE_PERCENT = 25;
+
+    /** I messaggi della giornata in chat ({@code DayBookends}): l'apertura, la chiusura, il check-up, il sonno. */
+    static final String DAY_MESSAGE_PREFIX = SERVICE_PREFIX + "day-";
+
+    /** La domanda del coach su una nota da ricontrollare ({@code NoteFollowUp}). */
+    static final String NOTE_FOLLOW_UP = SERVICE_PREFIX + "note-follow-up";
+
+    /**
+     * Se una riga è lavoro che l'app fa da sola e che l'atleta legge (27/11): un commento della Home, un messaggio della
+     * giornata, la domanda su una nota. Non il resto della corsia del servizio (il riassunto della chat, la lettura degli
+     * esercizi, le note unite o divise, i nomi degli sport, i tempi degli infortuni): costa pochi centesimi al mese, e
+     * senza le zone degli esercizi o le note in ordine si fermerebbero il dolore e la settimana. La query della spesa
+     * ({@code AiCallRepository.spentInTheMonthBefore}) scrive gli stessi tre modelli come testo
+     * ({@code TheUnpromptedShareIsOneRuleTest}).
+     */
+    static boolean isUnprompted(String feature) {
+        return feature != null && (feature.startsWith(ADVICE_PREFIX) || feature.startsWith(DAY_MESSAGE_PREFIX)
+                || feature.equals(NOTE_FOLLOW_UP));
+    }
+
+    /**
+     * Se quello che l'app fa da sola è fermo adesso per questo atleta (27/11): la parte automatica della settimana o la spesa
+     * del piano. Per chi deve decidere se aspettarsi un messaggio del modello ({@code DayBookends.openingExpected}) senza
+     * prenotare una chiamata.
+     */
+    public boolean unpromptedStopped(UUID userId) {
+        return allowance(userId).adviceLimit() != null;
+    }
+
+    /**
      * The most of the platform ceiling the service lane may take, in percent. The rest is for the
      * people who are awake: whatever the night has done, they find at least seventy of every
      * hundred calls the deployment allows.
@@ -595,7 +634,7 @@ public class AiBudgetGuard {
                 }
                 return laneFull(reason, full);
             }
-            Refusal month = planMonth(userId, plan, caps, moments, prefix, chatMessage);
+            Refusal month = planMonth(userId, plan, caps, moments, prefix, chatMessage, ADVICE_PREFIX.equals(prefix));
             if (month != null) {
                 return month;
             }
@@ -615,6 +654,10 @@ public class AiBudgetGuard {
      * settimana le contavano tutte, così cinque pasti scritti finivano la settimana del coach. Ora le altre funzioni si
      * fermano solo alla spesa in dollari del piano, e ai loro contatori.
      *
+     * <p><b>E la parte che l'app spende da sola</b> (27/11, {@link #UNPROMPTED_SHARE_PERCENT}): per un commento della Home,
+     * un messaggio della giornata o la domanda su una nota ({@code unprompted}), anche la loro parte della settimana; un
+     * rifiuto lì non tocca le domande dell'atleta, che hanno la spesa intera.
+     *
      * <p>Ogni rifiuto conta un limite toccato per la pagina «App» ({@link #limitTouched}), con il piano in vigore: le
      * domande della settimana come domande, le foto del giorno o della settimana come foto, la spesa del giorno, della settimana o del mese
      * come spesa.
@@ -623,7 +666,7 @@ public class AiBudgetGuard {
      * @param chatMessage se la domanda è un messaggio in chat ({@link #CHAT_FEATURE})
      */
     private Refusal planMonth(UUID userId, AthletePlans.InForce plan, PlanCaps.Caps caps, List<AiCallMoment> moments,
-            String prefix, boolean chatMessage) {
+            String prefix, boolean chatMessage, boolean unprompted) {
         if (!caps.countsTheMonth()) {
             return null;
         }
@@ -633,6 +676,15 @@ public class AiBudgetGuard {
             stop = standing.forQuestions();
         } else if (PHOTO_PREFIX.equals(prefix) && standing.photos() != null) {
             stop = standing.forPhotos();
+        } else if (unprompted && standing.unprompted() != null) {
+            // La parte che l'app spende da sola (27/11): il commento non si scrive, le domande dell'atleta restano. Con un
+            // nome suo nel registro, e senza un limite toccato per la pagina «App»: la spesa dell'atleta non è finita, e
+            // contarla come spesa la direbbe finita per chi ha ancora tutte le sue domande.
+            if (stop == null) {
+                MonthlySpend.Stop share = standing.forUnprompted();
+                return laneFull("unprompted_" + share.name().toLowerCase(java.util.Locale.ROOT), Refusal.of(share));
+            }
+            stop = standing.forUnprompted();
         }
         if (stop == null) {
             return null;
@@ -855,9 +907,12 @@ public class AiBudgetGuard {
                     : new app.myono.dto.PlanLimit(app.myono.dto.PlanLimit.AI_FOR_NOW, null, null, offersPlans());
         }
 
-        /** Il limite che ferma i commenti della home: la spesa del piano, con il giorno; null se non c'è (lotto 5). */
+        /**
+         * Il limite che ferma i commenti della home: la spesa del piano, o dal 27/11 la parte della settimana che l'app spende
+         * da sola ({@link #UNPROMPTED_SHARE_PERCENT}), quella che torna più tardi, con il giorno; null se non c'è (lotto 5).
+         */
         public app.myono.dto.PlanLimit adviceLimit() {
-            return plan == null ? null : limitOf(plan.spend());
+            return plan == null ? null : limitOf(plan.forUnprompted());
         }
 
         /**
@@ -975,7 +1030,7 @@ public class AiBudgetGuard {
         AllowanceBucket advice = AllowanceBucket.daily(caps.advicePerDay());
         long questionCap = weekly ? caps.questionsPerWeek() : questions.capacity();
         boolean questionsStopped = standing != null && standing.forQuestions() != null;
-        boolean adviceStopped = standing != null && standing.spend() != null;
+        boolean adviceStopped = standing != null && standing.forUnprompted() != null;
         if (!tokensLeftIn(caps, moments)) {
             // Al tetto in token le domande e i commenti sono finiti anche se i secchi no: la barra che dice
             // «ne restano 10» sopra a un rifiuto dice il falso. Senza la riga del rifiuto e senza contare un limite
@@ -1213,7 +1268,8 @@ public class AiBudgetGuard {
                 }
                 List<AiCallMoment> moments = refusal == null ? momentsOf(userId) : List.of();
                 if (refusal == null && !unlimited) {
-                    refusal = planMonth(userId, plan, caps, moments, SERVICE_PREFIX, false);
+                    refusal = planMonth(userId, plan, caps, moments, SERVICE_PREFIX, false,
+                            isUnprompted(SERVICE_PREFIX + feature));
                 }
                 if (refusal == null) {
                     // I token anche per un account illimitato (14/11), con il suo tetto più alto.

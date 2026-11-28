@@ -84,6 +84,39 @@ class MonthlySpendTest {
         assertThat(eleven.backOn(eleven.spend())).as("torna domani").isEqualTo(LocalDate.of(2026, 11, 13));
     }
 
+    /**
+     * La parte che l'app spende da sola (27/11): i commenti della Home si fermano al 25% della quota di oggi, le domande no.
+     * Il 12/11, terzo giorno di sette, la quota di oggi è 0,25 $ × 3/7 = 10,7 centesimi, e il suo 25% è 2,68.
+     */
+    @Test
+    @DisplayName("i commenti della Home si fermano al 25% della quota di oggi; le domande dell'atleta no")
+    void theUnpromptedWorkStopsAtItsShare() {
+        MonthlySpend spend = at("2026-11-12T15:00:00Z");
+        before(0, 0, 0, 0);
+
+        MonthlySpend.Standing two = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 2)));
+        assertThat(two.unprompted()).as("due centesimi di commenti: sotto i 2,68").isNull();
+
+        MonthlySpend.Standing three = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 3)));
+        assertThat(three.unprompted()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(three.forUnprompted()).as("i commenti tornano domani").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(three.spend()).as("tre centesimi su 10,7: la spesa ha posto").isNull();
+        assertThat(three.forQuestions()).as("e le domande dell'atleta restano").isNull();
+
+        MonthlySpend.Standing asked = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 3)));
+        assertThat(asked.unprompted()).as("tre centesimi di domande non sono la parte automatica").isNull();
+
+        MonthlySpend.Standing morning = spend.standing(athlete, pro(), PRO,
+                List.of(new AiCallMoment(Instant.parse("2026-11-12T14:00:00Z"), "service:day-open", 3 * A_CENT, MODEL, 0L,
+                        3 * A_CENT)));
+        assertThat(morning.unprompted()).as("il buongiorno in chat conta con i commenti").isNotNull();
+    }
+
+    /** Un commento della Home di oggi che è costato {@code cents} centesimi. */
+    private static AiCallMoment advice(String at, long cents) {
+        return new AiCallMoment(Instant.parse(at), "advice:box-load", cents * A_CENT, MODEL, 0L, cents * A_CENT);
+    }
+
     @Test
     @DisplayName("la settimana si ferma alla sua parte, e torna con la settimana dopo")
     void theWeekStopsAtItsShare() {
@@ -264,5 +297,20 @@ class MonthlySpendTest {
     private record Row(String getModel, Long getMonthInput, Long getMonthCached, Long getMonthOutput, Long getWeekInput,
             Long getWeekCached, Long getWeekOutput, Long getWeekQuestions, Long getWeekPhotos)
             implements AiCallRepository.MonthSpend {
+
+        @Override
+        public Long getWeekUnpromptedInput() {
+            return 0L;
+        }
+
+        @Override
+        public Long getWeekUnpromptedCached() {
+            return 0L;
+        }
+
+        @Override
+        public Long getWeekUnpromptedOutput() {
+            return 0L;
+        }
     }
 }
