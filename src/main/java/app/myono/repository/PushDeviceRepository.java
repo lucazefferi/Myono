@@ -81,9 +81,8 @@ public class PushDeviceRepository {
 
     /** Se l'interruttore dell'atleta è acceso. */
     public boolean switchedOn(UUID userId) {
-        Boolean on = jdbc.query("SELECT coach_push FROM users WHERE id = ?",
-                rs -> rs.next() ? rs.getBoolean(1) : Boolean.FALSE, userId);
-        return Boolean.TRUE.equals(on);
+        return !jdbc.queryForList("SELECT coach_push FROM users WHERE id = ? AND coach_push", Boolean.class, userId)
+                .isEmpty();
     }
 
     /** Accende o spegne l'interruttore; spento, i telefoni dell'atleta se ne vanno tutti. */

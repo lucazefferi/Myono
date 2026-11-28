@@ -111,7 +111,7 @@
     <!--/* Le notifiche dei messaggi del coach (27/11): solo nell'app, e solo se l'app le sa fare (lo script la mostra:
          un'app di prima non ha il comando). Acceso di default (Davide); il telefono chiede comunque il suo permesso alla
          prima apertura. Un modulo vero, come le analisi; acceso con lo script, la pagina registra di nuovo il telefono. */-->
-    <section id="consensi-notifiche" th:if="${nativeApp and pushOn != null}" data-push-section hidden>
+    <section id="consensi-notifiche" th:if="${nativeApp == true and pushOn != null}" data-push-section hidden>
         <h2 class="page-section-h consents-h" th:text="#{consents.push}">Notifications</h2>
         <div class="card profile-rows">
             <ul class="record-list">

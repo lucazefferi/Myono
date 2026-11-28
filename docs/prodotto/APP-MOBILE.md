@@ -863,6 +863,27 @@ goes to Pictures/Myono through `MediaStore` (Android 10 and later, no permission
 Trusted page only, a JPEG by its first bytes, at most 12 MB. An app built before answers `UNIMPLEMENTED` and the page falls
 back to the browser's way (`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (6)).
 
+## Le notifiche del coach (2026-11-28)
+
+Ogni messaggio del coach nella chat (risposte comprese) arriva sul telefono come notifica: titolo «Myono», sotto il testo fino a
+tre righe. Il server la manda dopo il commit, senza SDK: ad Apple (APNs, HTTP/2, JWT ES256) per l'iPhone, a Firebase Cloud
+Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e Google non chiamano mai Myono.
+
+- **Il plugin** (il nostro solo, S-035): `notificationStatus`, `enableNotifications` (chiede il permesso e dà il codice del
+  telefono), `clearNotifications`, e su Android `chatShown({on})`. Tutti rispondono solo alla pagina fidata.
+- **La pagina** (`app.js`): con l'interruttore acceso registra il telefono a `POST /api/notifiche/dispositivo` una volta al
+  giorno; a «Esci» manda il codice nel modulo, e il server lo cancella. Aperta la chat, toglie le notifiche di Myono.
+- **Chi tace con la chat aperta è il telefono**: su iPhone il plugin guarda l'indirizzo della WebView, su Android la pagina glielo
+  dice. Il tocco apre sempre `/chat` del sito fidato, mai un indirizzo della notifica.
+- **iPhone**: `prepare.mjs` aggiunge ad `AppDelegate.swift` il passaggio del codice di Apple al plugin, e `aps-environment` alle
+  entitlements solo con `MYONO_IOS_PUSH=true` (serve il profilo rifatto dopo la capacità Push).
+- **Android**: `firebase-messaging` è la sola libreria in più (niente Analytics, raccolta automatica spenta), senza
+  `google-services.json`: `prepare.mjs` scrive `res/values/firebase.xml` dai quattro `MYONO_FCM_*` del workflow, tutti o nessuno.
+  Il messaggio arriva come dati e la notifica la costruisce `CoachMessagingService`, sul canale «Messaggi del coach»; dal 13 il
+  permesso `POST_NOTIFICATIONS`. Un telefono senza Google Play Services non riceve niente.
+- **Non provato su un telefono vero**: mancano le chiavi (`OPERAZIONI.md` §6.3bis). Le prove: `tests/push-native.test.mjs` e,
+  nel server, `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest` (`docs/DECISIONI.md` 2026-11-27 (9)).
+
 ## Release gates and known limits
 
 - Keep the flag off until Java tests, native compilation/lint and the device checks below pass.

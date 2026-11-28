@@ -1158,7 +1158,10 @@ class MyonoHealthPlugin : Plugin() {
     }
 
     /** L'app va dietro: il microfono si libera e la voce tace, come nel browser quando la pagina si nasconde. */
-    override fun handleOnPause() { voice?.quiet(); CoachMessagingService.chatOnScreen = false }
+    override fun handleOnPause() { voice?.quiet() }
+
+    /** L'app non si vede più: la chat non è sullo schermo, e le notifiche tornano (27/11). */
+    override fun handleOnStop() { CoachMessagingService.chatOnScreen = false }
 
     override fun handleOnDestroy() { cancel("CLOSED"); scope.cancel(); voice?.shutdown(); voice = null }
 }

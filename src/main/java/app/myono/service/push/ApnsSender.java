@@ -31,7 +31,7 @@ import tools.jackson.databind.ObjectMapper;
  * non parte niente. Il codice del telefono e la chiave non vanno mai nel registro.
  */
 @Component
-public class ApnsSender {
+public final class ApnsSender {
 
     private static final Logger log = LoggerFactory.getLogger(ApnsSender.class);
 

@@ -110,3 +110,5 @@ INSERT INTO report_consents (user_id, granted_at, text_version) VALUES ('{A}', n
 INSERT INTO medical_reports (id, user_id, name, kind, area, side, taken_on, body) VALUES ('{ID40}', '{A}', '{MARK} referto', 'MRI', 'KNEE', 'RIGHT', current_date, '{MARK} testo');
 INSERT INTO trash_items (id, user_id, kind, title, payload) VALUES (gen_random_uuid(), '{A}', 'MEAL', '{MARK} pasto eliminato', '{"tables":[],"links":[]}'::jsonb);
 INSERT INTO trash_items (id, user_id, kind, title, payload) VALUES (gen_random_uuid(), '{B}', 'MEAL', 'pasto di B', '{"tables":[],"links":[]}'::jsonb);
+INSERT INTO push_devices (id, user_id, platform, token) VALUES (gen_random_uuid(), '{A}', 'APNS', md5('{A}' || 'a') || md5('{A}' || 'b'));
+INSERT INTO push_devices (id, user_id, platform, token) VALUES (gen_random_uuid(), '{B}', 'APNS', md5('{B}' || 'a') || md5('{B}' || 'b'));

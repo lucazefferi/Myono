@@ -33,7 +33,7 @@ import tools.jackson.databind.ObjectMapper;
  * Il codice del telefono e la chiave non vanno mai nel registro.
  */
 @Component
-public class FcmSender {
+public final class FcmSender {
 
     private static final Logger log = LoggerFactory.getLogger(FcmSender.class);
 
