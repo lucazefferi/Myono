@@ -55184,6 +55184,24 @@ discipline una sotto l'altra con la loro carta aperta sotto, quindi «Cosa allen
   `declarable()`** (una prova): uno sport nuovo fuori dalla griglia non partirebbe dall'ingresso, e il salva lo cancellerebbe.
   **Il «+» sul campo vuoto** scrive il numero che il cursore mostra.
 
+**Dopo la prova in app (v1.21.12), la sera stessa.**
+- **Le tre direzioni del peso si escludono anche nell'ingresso** (Davide, con la cattura delle quattro tessere accese: *«Non devo
+  poter selezionare tutte, solo ricomposizione vs in più, prendere perdere o peso uguale escludono automaticamente le altre
+  due»*). In «Obiettivi» si escludevano già: lo script (app.js, «dimagrire o prendere peso, non tutti e due») cerca le righe
+  per id, `goal-weight_loss` e compagni, e l'id lo scriveva solo `fragments/goal-row.html`. La riga dell'ingresso non l'aveva,
+  quindi lì non trovava niente, e restava solo il rifiuto del server dopo «Avanti». Ora la riga dell'ingresso porta lo stesso
+  id (`WeightGoalDirectionsTest.thePageAgrees` guarda i due lati), e lo script manda il `change` alle caselle che spegne,
+  così il contatore dell'area le conta. La ricomposizione resta libera. *Un primo giro ci aveva messo uno script nuovo accanto
+  a quello: la revisione indipendente l'ha visto, ed è uscito.*
+- **La spunta delle discipline in un cerchio** (*«Le spunte dentro un cerchio per far capire che sono interagibili»*): è il solo
+  modo di togliere una disciplina, e un segno nudo si leggeva come uno stato.
+- **«Cosa alleni» senza le due frasi sotto il titolo** (*«Elimina questo testo e lascia solo "scegli almeno una
+  disciplina"»*): via «Scegline almeno uno: è il metro di ogni percentuale» e la spiegazione del livello. Le chiavi
+  `onboarding.sports.intro` e `onboarding.sports.levelHint` sono uscite dai due file dei messaggi. E senza l'icona del passo
+  (*«Togli anche questa icona»*): la scarpa ripeteva la tessera della corsa, subito sotto. Gli altri passi la tengono.
+- **Il titolo è «Le tue discipline»** e non più «Cosa alleni?» (*«Cambia la scritta "cosa alleni" in "le tue discipline"»*),
+  anche nella scheda del browser; in inglese «Your disciplines».
+
 **Prove**: `GoalsFormDisciplinesTest` (la riga `OTHER` si tiene solo con il nome, ripulito, e torna con nome e anni),
 `AWrittenDisciplineIsKeptIT` (il nome torna dalle due letture, anche dalla settimana congelata; il `CHECK` lo vuole solo sulla
 riga `OTHER` e non vuoto), `CoachPromptTest.theWrittenDisciplineIsNamed`, viste rosse togliendo le correzioni;

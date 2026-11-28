@@ -75,6 +75,13 @@ class WeightGoalDirectionsTest {
                 StandardCharsets.UTF_8))
                 .contains("var DIREZIONI = ['goal-weight_loss', 'goal-weight_gain',"
                         + " 'goal-weight_maintenance'];");
+        // Lo script cerca le righe per id: le due pagine lo scrivono. L'ingresso non lo scriveva, e lì le quattro tessere del
+        // peso si accendevano tutte (28/11, Davide: «prendere perdere o peso uguale escludono automaticamente le altre due»).
+        String id = "th:id=\"'goal-' + ${row.messageSuffix}\"";
+        assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/goal-row.html"), StandardCharsets.UTF_8))
+                .contains(id);
+        assertThat(Files.readString(Path.of("src/main/resources/templates/onboarding/goals.html"), StandardCharsets.UTF_8))
+                .contains("class=\"goal\" " + id);
     }
 
     @ParameterizedTest

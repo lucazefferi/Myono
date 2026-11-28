@@ -130,8 +130,10 @@
 
                     <div class="goal-group-body">
                         <ul class="goal-list">
+                            <!--/* L'id è quello di goal-row: dimagrire, prendere peso e mantenere si escludono per id (app.js,
+                                 «dimagrire o prendere peso, non tutti e due»). Mancava, e nell'ingresso si accendevano tutte (28/11). */-->
                             <li th:each="row, i : *{goals}" th:if="${row.category == suffix}"
-                                class="goal">
+                                class="goal" th:id="'goal-' + ${row.messageSuffix}">
                                 <label class="goal-pick">
                                     <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
                                     <input type="hidden" th:field="*{goals[__${i.index}__].goal}">

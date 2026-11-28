@@ -1873,7 +1873,6 @@ input[type="file"] {
 }
 .onboarding .onboarding-disciplines .discipline-pick .ico { width: 28px; height: 28px; }
 .onboarding .onboarding-disciplines .discipline-pick-name { flex: 0 0 auto; }
-.onboarding .onboarding-disciplines .discipline-pick-tick { position: absolute; top: 8px; right: 8px; }
 .onboarding .onboarding-disciplines .discipline-pick:has(input:checked) { border-color: var(--accent-line); }
 .onboarding .onboarding-disciplines .discipline-body,
 .onboarding .onboarding-disciplines .field-error { grid-column: 1 / -1; order: 1; }
@@ -1886,7 +1885,19 @@ input[type="file"] {
   .onboarding .onboarding-disciplines .discipline-body.is-leaving { animation: none; }
 }
 /* La spunta è il solo modo di togliere una disciplina: un bersaglio da dito, non un segno. */
-.onboarding .onboarding-disciplines .discipline-pick-tick { top: 4px; right: 4px; width: 32px; height: 32px; }
+/* Dentro un cerchio (28/11, Davide: «le spunte dentro un cerchio per far capire che sono interagibili»): la spunta è un
+   comando, e un segno nudo si legge come uno stato. */
+.onboarding .onboarding-disciplines .discipline-pick-tick {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.onboarding .onboarding-disciplines .discipline-pick-tick .ico { width: 18px; height: 18px; color: var(--accent-text); }
 .onboarding .onboarding-recap { margin: 16px 0 0; }
 
 /* La disciplina che l'app non ha: un bottone a tutta larghezza sotto la griglia, che si apre sul campo e sugli anni. */
