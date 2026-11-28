@@ -17,9 +17,12 @@
     <!--/* Una barra per periodo (28/11, il mock approvato «Fallo così»): il nome e le date, la barra con i dollari sul
          massimo accanto, e sotto in piccolo i token e le aperture. Fino al mock era una tabellina di cifre, e i massimi dei
          token ripetevano i dollari tradotti. «Senza limiti», che i dollari non li ha, ha la barra sui token di oggi. */-->
-    <th:block th:each="period, at : ${ {line.figures().today(), line.figures().week(), line.figures().month()} }"
+    <!--/* Il quarto, il mese vero (28/11), c'è solo per chi è stato resettato in questo mese: la spesa dal giorno in cui il
+         piano è cambiato davvero, che riassegnare lo stesso piano non sposta. Sopra il tetto la cifra è rossa: l'atleta ha
+         avuto più AI di quella che il piano dà. */-->
+    <th:block th:each="period, at : ${ {line.figures().today(), line.figures().week(), line.figures().month(), line.figures().realMonth()} }"
               th:if="${period != null}"
-              th:with="name=${at.index == 0} ? #{admin.users.fig.today} : (${at.index == 1} ? #{admin.users.fig.week} : #{admin.users.fig.month}),
+              th:with="name=${at.index == 0} ? #{admin.users.fig.today} : (${at.index == 1} ? #{admin.users.fig.week} : (${at.index == 2} ? #{admin.users.fig.month} : #{admin.users.fig.realMonth})),
                        days=${when == null or period.from() == null} ? ''
                            : (${period.oneDay()} ? ${when.formatDate(period.from(), 'd MMM')}
                            : (${period.from().getMonth() == period.to().getMonth()}
@@ -35,7 +38,7 @@
             <span class="admin-period-bar" th:if="${period.percent() != null}">
                 <span class="ai-left-track"><span class="ai-left-fill"
                       th:classappend="'fill-' + ${period.percent()} + ' ' + ${period.level()}"></span></span>
-                <span class="admin-period-value" th:text="${period.barOnDollars()} ? #{admin.users.dollarsOf(${spent}, ${most})}
+                <span class="admin-period-value" th:classappend="${period.over()} ? 'is-over'" th:text="${period.barOnDollars()} ? #{admin.users.dollarsOf(${spent}, ${most})}
                           : #{admin.users.tokensOf(${tokens}, ${tokensMost})}">0,03 / 0,29 $</span>
             </span>
             <!--/* Sotto: i token su quanti (28/11: «dicono solo token consumati ma non su quanti»), con «≈» quando il massimo e'

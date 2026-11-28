@@ -2451,7 +2451,12 @@ for how often athletes open the app. The whole `advice:` lane counts, the eating
 **To restart one athlete's week from now** (28/11, Davide's Home stopped by the comments of the two days before the fix):
 on «Utenti», open the athlete's row and choose the plan they already have. `plan_since` is written as now, so their month
 and week start again from zero; the renewal day moves to today's day of the month, and the change is in the plan log
-(«PRO → PRO»). No SQL and no deploy.
+(«PRO → PRO»). No SQL and no deploy. The real start of the plan (`plan_anchor`, V259) does not move, and until that month
+ends the row shows a «Mese vero» under «Mese»: what the athlete really spent in it, red above the cap. That is the way to
+see whether a reset gave someone more AI than the plan gives (DECISIONI 2026-11-28 (5)).
+
+**V259 (28/11)** adds `users.plan_anchor` and fills it from `account_changes` for accounts already reset the same day: a
+column and one `UPDATE` over a few dozen rows, nothing to watch.
 
 | Property | Gratuito | Pro (and the trial) |
 |---|---|---|

@@ -2054,6 +2054,8 @@ input[type="file"] {
 .admin-users .admin-period-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .admin-users .admin-period-bar .ai-left-track { flex: 1 1 0; min-width: 0; height: 6px; }
 .admin-users .admin-period-value { font-size: 13px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Il mese vero sopra il tetto (28/11): dopo un reset l'atleta ha avuto più AI di quella che il piano dà. */
+.admin-users .admin-period-value.is-over { color: var(--danger-ink); }
 .admin-users .admin-period-sub { font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .admin-users .admin-seen { margin-top: 8px; }
 .admin-users .admin-sheet-email { margin: 4px 0 0; overflow-wrap: anywhere; }

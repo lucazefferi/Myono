@@ -156,16 +156,33 @@ public class AiSpendMeter {
      * stesse righe di {@link #forAthletes}: una riga senza modello al prezzo del modello della chat, come lì.
      */
     public Map<UUID, BigDecimal> weekForAthletes(List<app.myono.repository.AdminUsersRepository.Spend> rows) {
-        Map<UUID, BigDecimal> week = new LinkedHashMap<>();
+        return perAthlete(rows, row -> dollars(modelOf(row), row.weekIn(), row.weekCached(), row.weekOut()));
+    }
+
+    /**
+     * La spesa del mese vero di ogni atleta di una pagina, in dollari (28/11, «Utenti»: il mese dal giorno in cui il piano è
+     * cambiato davvero, che un reset non sposta), dalle stesse righe e con la stessa regola di {@link #weekForAthletes}.
+     */
+    public Map<UUID, BigDecimal> realMonthForAthletes(List<app.myono.repository.AdminUsersRepository.Spend> rows) {
+        return perAthlete(rows, row -> dollars(modelOf(row), row.realIn(), row.realCached(), row.realOut()));
+    }
+
+    private String modelOf(app.myono.repository.AdminUsersRepository.Spend row) {
+        return row.model() == null ? chatModel : row.model();
+    }
+
+    /** Le righe di una pagina, una per atleta e modello, sommate in dollari per atleta; un modello senza prezzo vale zero. */
+    private static Map<UUID, BigDecimal> perAthlete(List<app.myono.repository.AdminUsersRepository.Spend> rows,
+            java.util.function.Function<app.myono.repository.AdminUsersRepository.Spend, BigDecimal> priced) {
+        Map<UUID, BigDecimal> spent = new LinkedHashMap<>();
         if (rows == null) {
-            return week;
+            return spent;
         }
         for (app.myono.repository.AdminUsersRepository.Spend row : rows) {
-            String model = row.model() == null ? chatModel : row.model();
-            BigDecimal dollars = dollars(model, row.weekIn(), row.weekCached(), row.weekOut());
-            week.merge(row.userId(), dollars == null ? BigDecimal.ZERO : dollars, BigDecimal::add);
+            BigDecimal dollars = priced.apply(row);
+            spent.merge(row.userId(), dollars == null ? BigDecimal.ZERO : dollars, BigDecimal::add);
         }
-        return week;
+        return spent;
     }
 
     /** Le righe del registro, una per modello, sommate in una cifra per oggi e una per il mese. */

@@ -72,7 +72,7 @@ class AdminUsersTest {
         assertThatThrownBy(() -> users.changePlan(me, other, "FREE"))
                 .isInstanceOfSatisfying(AdminUsers.Refused.class, refused -> assertThat(refused.forbidden()).isTrue());
         assertThatThrownBy(() -> users.activate(me, other)).isInstanceOf(AdminUsers.Refused.class);
-        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any());
+        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any(), anyBoolean());
         verify(rows, never()).liveWithoutLimits(any());
         verify(rows, never()).activate(any());
         verify(rows, never()).recordChange(any(), any(), any(), anyString(), any(), anyString());
@@ -89,7 +89,7 @@ class AdminUsersTest {
         }
         assertThatThrownBy(() -> users.changePlan(me, athlete, "UNLIMITED"))
                 .isInstanceOfSatisfying(AdminUsers.Refused.class, refused -> assertThat(refused.forbidden()).isFalse());
-        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any());
+        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any(), anyBoolean());
     }
 
     @Test
@@ -97,7 +97,7 @@ class AdminUsersTest {
     void aPlanIsWrittenRecordedAndForgotten() {
         exists(athlete, "atleta@example.test", "FREE");
         users.changePlan(me, athlete, "PRO");
-        verify(rows).setPlan(athlete, "PRO", false, NOW);
+        verify(rows).setPlan(athlete, "PRO", false, NOW, true);
         verify(rows).recordChange(any(), org.mockito.ArgumentMatchers.eq(me), org.mockito.ArgumentMatchers.eq(athlete),
                 org.mockito.ArgumentMatchers.eq("PLAN"), org.mockito.ArgumentMatchers.eq("FREE"),
                 org.mockito.ArgumentMatchers.eq("PRO"));
@@ -109,7 +109,7 @@ class AdminUsersTest {
     void premiumIsGone() {
         exists(athlete, "atleta@example.test", "FREE");
         assertThatThrownBy(() -> users.changePlan(me, athlete, "PREMIUM")).isInstanceOf(AdminUsers.Refused.class);
-        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any());
+        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any(), anyBoolean());
     }
 
     @Test
@@ -118,7 +118,7 @@ class AdminUsersTest {
         exists(me, "luca@example.test", "PRO");
         users.changePlan(me, me, "UNLIMITED");
         verify(rows).liveWithoutLimits(me);
-        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any());
+        verify(rows, never()).setPlan(any(), anyString(), anyBoolean(), any(), anyBoolean());
         verify(rows).recordChange(any(), org.mockito.ArgumentMatchers.eq(me), org.mockito.ArgumentMatchers.eq(me),
                 org.mockito.ArgumentMatchers.eq("PLAN"), org.mockito.ArgumentMatchers.eq(PlanInForce.UNLIMITED.name()),
                 org.mockito.ArgumentMatchers.eq("UNLIMITED"));
@@ -150,7 +150,8 @@ class AdminUsersTest {
         verify(rows).spendFrom(org.mockito.ArgumentMatchers.eq(java.util.List.of(me, pro, free)),
                 org.mockito.ArgumentMatchers.eq(java.util.List.of(Instant.parse("2026-10-31T23:00:00Z"), proSince,
                         Instant.parse("2026-10-24T22:00:00Z"))),
-                org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.eq(romeMidnight));
+                org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.eq(romeMidnight),
+                org.mockito.ArgumentMatchers.anyList());
         verify(rows).monthOpens(java.util.List.of(me, pro, free), java.util.List.of(
                 java.time.LocalDate.of(2026, 11, 1), java.time.LocalDate.of(2026, 11, 10),
                 java.time.LocalDate.of(2026, 10, 25)));
@@ -168,10 +169,10 @@ class AdminUsersTest {
     void onlyMyOwnPlanIsLived() {
         exists(me, "luca@example.test", "FREE");
         users.changePlan(me, me, "PRO");
-        verify(rows).setPlan(me, "PRO", true, NOW);
+        verify(rows).setPlan(me, "PRO", true, NOW, true);
         exists(athlete, "atleta@example.test", "FREE");
         users.changePlan(me, athlete, "PRO");
-        verify(rows).setPlan(athlete, "PRO", false, NOW);
+        verify(rows).setPlan(athlete, "PRO", false, NOW, true);
     }
 
     /**
@@ -378,6 +379,64 @@ class AdminUsersTest {
         assertThat(new app.myono.dto.AdminFigures.Period(java.math.BigDecimal.ONE, null, 1_000_000, 2_000_000, false, 0, null, null)
                 .percent()).as("Senza limiti: un milione su due").isEqualTo(50);
         assertThat(period(640, null).percent()).as("senza un massimo, niente barra").isNull();
+    }
+
+    /**
+     * Lo stesso piano riassegnato non sposta il giorno vero (28/11, Luca: «se supera le 2,81 lo vedi graficamente o non lo
+     * puoi sapere?»): il registro dice lo stesso piano, e il giorno vero resta; un piano diverso lo sposta con sé.
+     */
+    @Test
+    @DisplayName("riassegnare lo stesso piano è un reset: il giorno vero non si sposta; un piano diverso sì")
+    void theSamePlanAgainKeepsTheRealStart() {
+        exists(athlete, "atleta@example.test", "PRO");
+        users.changePlan(me, athlete, "PRO");
+        verify(rows).setPlan(athlete, "PRO", false, NOW, false);
+
+        exists(athlete, "atleta@example.test", "FREE");
+        users.changePlan(me, athlete, "PRO");
+        verify(rows).setPlan(athlete, "PRO", false, NOW, true);
+    }
+
+    /**
+     * Il mese vero di un Pro resettato: il piano è cambiato davvero il 10/11 alle 9 di Roma, riassegnato uguale il 20/11. Il
+     * mese del piano riparte il 20; quello vero va dal 10/11 al 9/12, e c'è solo finché il reset ci sta dentro.
+     */
+    @Test
+    @DisplayName("il mese vero c'è solo dopo un reset in questo mese: dal giorno in cui il piano è cambiato davvero")
+    void theRealMonthIsThereOnlyAfterAResetInIt() {
+        Instant changed = Instant.parse("2026-11-10T08:00:00Z");
+        Instant reset = Instant.parse("2026-11-20T12:00:00Z");
+        java.time.LocalDate today = java.time.LocalDate.ofInstant(NOW, AppOpens.ZONE);
+        AdminUsersRepository.Row resetRow = new AdminUsersRepository.Row(athlete, "Nome", "x@example.test", "ACTIVE", "PRO",
+                false, null, reset, Instant.parse("2026-09-01T10:00:00Z"), 0, null, null, 0, 3, 3, changed);
+        AthletePlans.InForce inForce = new AthletePlans.InForce(PlanInForce.PRO, null, reset);
+
+        AdminUsers.RealMonth real = users.realMonth(resetRow, inForce, reset, today, false);
+        assertThat(real).isNotNull();
+        assertThat(real.from()).isEqualTo(changed);
+        assertThat(real.lastDay()).isEqualTo(java.time.LocalDate.of(2026, 12, 9));
+
+        AdminUsersRepository.Row never = row(athlete, "x@example.test", "PRO", false, null, changed,
+                Instant.parse("2026-09-01T10:00:00Z"));
+        assertThat(users.realMonth(never, new AthletePlans.InForce(PlanInForce.PRO, null, changed), changed, today, false))
+                .as("mai resettato: il mese vero è il mese").isNull();
+
+        AdminUsersRepository.Row oldReset = new AdminUsersRepository.Row(athlete, "Nome", "x@example.test", "ACTIVE",
+                "PRO", false, null, Instant.parse("2026-11-05T12:00:00Z"), Instant.parse("2026-09-01T10:00:00Z"), 0, null,
+                null, 0, 3, 3, Instant.parse("2026-10-10T08:00:00Z"));
+        assertThat(users.realMonth(oldReset, new AthletePlans.InForce(PlanInForce.PRO, null,
+                Instant.parse("2026-11-05T12:00:00Z")), Instant.parse("2026-11-05T12:00:00Z"), today, false))
+                .as("il reset del 5/11 è del mese vero di prima (10/10-9/11): adesso conta il mese del piano").isNull();
+    }
+
+    /** Il mese vero oltre il tetto si dice: la barra si ferma piena, la cifra diventa rossa. */
+    @Test
+    @DisplayName("il mese vero oltre il tetto è «over»; dentro no")
+    void aRealMonthAboveTheCapIsOver() {
+        assertThat(new app.myono.dto.AdminFigures.Period(new java.math.BigDecimal("3.10"), new java.math.BigDecimal("2.81"),
+                0, 0, true, 0, null, null).over()).isTrue();
+        assertThat(new app.myono.dto.AdminFigures.Period(new java.math.BigDecimal("2.81"), new java.math.BigDecimal("2.81"),
+                0, 0, true, 0, null, null).over()).isFalse();
     }
 
     private static app.myono.dto.AdminFigures.Period period(long tokens, String dollarsMax) {

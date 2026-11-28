@@ -148,7 +148,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         Map<UUID, AiCallRepository.UserModelSpend> byAthlete = new java.util.HashMap<>();
         Instant week = Instant.parse("2099-03-07T00:00:00Z");
         Map<UUID, AdminUsersRepository.Spend> weeks = new java.util.HashMap<>();
-        users.spendFrom(List.of(one, two), List.of(month, month), List.of(week, week), day)
+        users.spendFrom(List.of(one, two), List.of(month, month), List.of(week, week), day, List.of(month, month))
                 .forEach(spend -> {
                     byAthlete.put(spend.getUserId(), spend);
                     weeks.put(spend.userId(), spend);
@@ -166,11 +166,81 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         // è speso prima della partenza del piano il tetto non lo conta, e «oggi» più alto della settimana non si legge (28/11).
         byAthlete.clear();
         users.spendFrom(List.of(one, two), List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)),
-                        List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)), day)
+                        List.of(day.minusSeconds(86_400 * 3), FUTURE.plusSeconds(60)), day,
+                        List.of(month, FUTURE.plusSeconds(60)))
                 .forEach(spend -> byAthlete.put(spend.getUserId(), spend));
         assertThat(byAthlete.get(one).getMonthInput()).isEqualTo(1000);
         assertThat(byAthlete.get(two).getMonthInput()).isZero();
         assertThat(byAthlete.get(two).getTodayInput()).isZero();
+        // Il mese vero (28/11): per il primo dal primo marzo, come se nessuno l'avesse resettato tre giorni fa.
+        assertThat(((AdminUsersRepository.Spend) byAthlete.get(one)).realIn()).isEqualTo(1500);
+        assertThat(((AdminUsersRepository.Spend) byAthlete.get(two)).realIn()).isZero();
+    }
+
+    /**
+     * Il giorno vero del piano (V259, 28/11): lo stesso piano riassegnato sposta il mese, non il giorno vero; un piano diverso
+     * li sposta tutti e due. E la riga della pagina lo legge, con il mese quando non è mai stato scritto.
+     */
+    @Test
+    @DisplayName("il reset sposta il mese e non il giorno vero; un piano diverso li sposta tutti e due")
+    void aResetKeepsTheRealStart() {
+        UUID target = athlete("resettato", "ACTIVE", "FREE");
+        Instant first = FUTURE.minus(java.time.Duration.ofDays(20));
+        users.setPlan(target, "PRO", false, first, true);
+        users.setPlan(target, "PRO", false, FUTURE, false);
+        assertThat(jdbc.queryForObject("SELECT plan_since FROM users WHERE id = ?", Timestamp.class, target).toInstant())
+                .isEqualTo(FUTURE);
+        assertThat(jdbc.queryForObject("SELECT plan_anchor FROM users WHERE id = ?", Timestamp.class, target).toInstant())
+                .as("il reset non lo sposta").isEqualTo(first);
+        assertThat(rowOf(target).planAnchor()).isEqualTo(first);
+
+        users.setPlan(target, "FREE", false, FUTURE, true);
+        assertThat(jdbc.queryForObject("SELECT plan_anchor FROM users WHERE id = ?", Timestamp.class, target).toInstant())
+                .as("un piano diverso sì").isEqualTo(FUTURE);
+
+        UUID untouched = athlete("mai-cambiato", "ACTIVE", "FREE");
+        jdbc.update("UPDATE users SET plan_since = ? WHERE id = ?", Timestamp.from(first), untouched);
+        assertThat(rowOf(untouched).planAnchor()).as("mai scritto: è il mese").isEqualTo(first);
+        users.setPlan(untouched, "FREE", false, FUTURE, false);
+        assertThat(rowOf(untouched).planAnchor()).as("e il primo reset lo fissa al mese di prima").isEqualTo(first);
+    }
+
+    /**
+     * La V259 per chi era già stato resettato prima della colonna: il giorno vero viene dal registro dei cambi, dall'ultimo
+     * verso un piano diverso, solo se l'ultimo cambio è stato verso lo stesso piano. La stessa istruzione della migrazione,
+     * letta dal file, su righe scritte qui.
+     */
+    @Test
+    @DisplayName("V259: chi era già resettato prende il giorno vero dal registro dei cambi; gli altri restano vuoti")
+    void theMigrationReadsTheChangeLog() throws Exception {
+        UUID admin = athlete("admin-v259", "ACTIVE", "FREE");
+        UUID reset = athlete("resettato-prima", "ACTIVE", "FREE");
+        UUID changed = athlete("cambiato-davvero", "ACTIVE", "FREE");
+        Instant real = FUTURE.minus(java.time.Duration.ofDays(10));
+        jdbc.update("UPDATE users SET plan_since = ?, plan_anchor = NULL WHERE id IN (?, ?)", Timestamp.from(FUTURE), reset,
+                changed);
+        change(admin, reset, "FREE", "PRO", real);
+        change(admin, reset, "PRO", "PRO", FUTURE);
+        change(admin, changed, "FREE", "PRO", FUTURE);
+        String migration = new String(getClass().getResourceAsStream(
+                "/db/migration/V259__the_plan_remembers_its_real_start.sql").readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+        jdbc.execute(migration.substring(migration.indexOf("WITH last_change")));
+
+        assertThat(jdbc.queryForObject("SELECT plan_anchor FROM users WHERE id = ?", Timestamp.class, reset).toInstant())
+                .isEqualTo(real);
+        assertThat(jdbc.queryForObject("SELECT plan_anchor FROM users WHERE id = ?", Timestamp.class, changed))
+                .as("l'ultimo cambio era vero: resta vuoto, cioè il mese").isNull();
+    }
+
+    private void change(UUID actor, UUID target, String before, String after, Instant at) {
+        jdbc.update("INSERT INTO account_changes (id, user_id, actor_id, what, before_value, after_value, created_at)"
+                + " VALUES (?, ?, ?, 'PLAN', ?, ?, ?)", UUID.randomUUID(), target, actor, before, after, Timestamp.from(at));
+    }
+
+    private AdminUsersRepository.Row rowOf(UUID id) {
+        return users.page(UUID.randomUUID(), List.of(), DAY, List.of(), 1000, 0).stream()
+                .filter(row -> row.id().equals(id)).findFirst().orElseThrow();
     }
 
     private void call(UUID athlete, Instant at, int in, int out) {
@@ -186,7 +256,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(users.lockForChange(UUID.randomUUID())).isNull();
         assertThat(users.activate(target)).isTrue();
         assertThat(users.activate(target)).as("già attivo").isFalse();
-        users.setPlan(target, "PRO", true, FUTURE);
+        users.setPlan(target, "PRO", true, FUTURE, true);
         users.recordChange(UUID.randomUUID(), admin, target, "PLAN", "FREE", "PRO");
         AdminUsersRepository.Account account = users.lockForChange(target);
         assertThat(account.plan()).isEqualTo("PRO");
@@ -215,7 +285,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     void aWrittenPlanAndTheTrial() {
         UUID owed = athlete("prova-dovuta", "ACTIVE", "FREE");
         jdbc.update("UPDATE users SET trial_owed = true WHERE id = ?", owed);
-        users.setPlan(owed, "PRO", false, FUTURE);
+        users.setPlan(owed, "PRO", false, FUTURE, true);
         assertThat(jdbc.queryForMap("SELECT trial_owed, trial_ends_at, admin_lives_plan FROM users WHERE id = ?", owed))
                 .containsEntry("trial_owed", false).containsEntry("trial_ends_at", null)
                 .containsEntry("admin_lives_plan", false);
@@ -223,19 +293,19 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         UUID onTrial = athlete("in-prova", "ACTIVE", "FREE");
         Instant later = FUTURE.plus(java.time.Duration.ofDays(10));
         jdbc.update("UPDATE users SET trial_ends_at = ? WHERE id = ?", Timestamp.from(later), onTrial);
-        users.setPlan(onTrial, "PRO", false, FUTURE);
+        users.setPlan(onTrial, "PRO", false, FUTURE, true);
         assertThat(jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?", Timestamp.class, onTrial)
                 .toInstant()).as("il Pro vince sulla prova, che resta com'è").isEqualTo(later);
-        users.setPlan(onTrial, "FREE", false, FUTURE);
+        users.setPlan(onTrial, "FREE", false, FUTURE, true);
         assertThat(jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?", Timestamp.class, onTrial)
                 .toInstant()).as("il Gratuito la chiude adesso").isEqualTo(FUTURE);
-        users.setPlan(onTrial, "FREE", false, later);
+        users.setPlan(onTrial, "FREE", false, later, true);
         assertThat(jdbc.queryForObject("SELECT trial_ends_at FROM users WHERE id = ?", Timestamp.class, onTrial)
                 .toInstant()).as("una prova già finita non si sposta").isEqualTo(FUTURE);
 
-        users.setPlan(owed, "PRO", true, FUTURE);
+        users.setPlan(owed, "PRO", true, FUTURE, true);
         assertThat(users.lockForChange(owed).adminLivesPlan()).as("il proprio piano si vive").isTrue();
-        users.setPlan(owed, "FREE", false, FUTURE);
+        users.setPlan(owed, "FREE", false, FUTURE, true);
         assertThat(users.lockForChange(owed).adminLivesPlan()).as("e un cambio d'altri non lo toglie").isTrue();
     }
 
