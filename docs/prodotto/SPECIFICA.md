@@ -274,6 +274,12 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.636] (2026-11-28)** **«Utenti»: il «Mese vero» dopo un reset.** Riassegnare a un atleta lo stesso piano fa ripartire mese
+> e settimana da zero; sotto il «Mese» della sua riga compare allora il «Mese vero», dal giorno in cui il piano è cambiato
+> davvero (`users.plan_anchor`, V259), con la spesa vera e la cifra rossa sopra il tetto. Solo per chi è stato resettato nel
+> mese vero di adesso - *fino alla v4.635 la spesa di prima del reset non era in nessuna cifra della riga*. DECISIONI
+> 2026-11-28 (5).
+
 > **[v4.635] (2026-11-28)** **Con i soli commenti fermi il riquadro della Home tiene l'ultimo commento**, e la riga della
 > v4.634 ha il collegamento «Apri la chat ›» e il giorno vero in cui la parte automatica ha di nuovo posto - *fino alla v4.634
 > il riquadro si svuotava, e il giorno era sempre «domani»*; con la chat ferma resta vuoto, con «Il coach torna …». «Consumo AI»

@@ -205,6 +205,9 @@ public class AdminUsers {
         List<LocalDate> monthDays = new ArrayList<>(shown.size());
         List<LocalDate> weekDays = new ArrayList<>(shown.size());
         List<AthletePlans.InForce> inForce = new ArrayList<>(shown.size());
+        // Il mese vero di chi è stato resettato in questo mese (28/11), o null; per gli altri la query conta dal mese.
+        List<RealMonth> realMonths = new ArrayList<>(shown.size());
+        List<Instant> realFroms = new ArrayList<>(shown.size());
         for (AdminUsersRepository.Row row : shown) {
             AccountStatus status = AccountStatus.fromIdOrPending(row.status());
             AthletePlans.InForce plan = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(row.plan()),
@@ -218,8 +221,21 @@ public class AdminUsers {
             weekShares.add(weekShare(plan, today));
             monthDays.add(RenewalMonth.dayOf(from));
             weekDays.add(RenewalMonth.dayOf(weekFroms.getLast()));
+            RealMonth real = realMonth(row, plan, from, today, admins.isAdmin(row.email(), status));
+            realMonths.add(real);
+            realFroms.add(real == null ? from : real.from());
         }
-        List<AdminUsersRepository.Spend> spendRows = rows.spendFrom(ids, monthFroms, weekFroms, RenewalMonth.startOf(today));
+        List<AdminUsersRepository.Spend> spendRows = rows.spendFrom(ids, monthFroms, weekFroms, RenewalMonth.startOf(today),
+                realFroms);
+        Map<UUID, BigDecimal> realSpent = spend.realMonthForAthletes(spendRows);
+        boolean anyReal = realMonths.stream().anyMatch(java.util.Objects::nonNull);
+        // Le aperture del mese vero, solo se qualcuno della pagina ce l'ha: altrimenti una query per niente.
+        Map<UUID, Long> realOpens = anyReal ? rows.monthOpens(ids, realFroms.stream().map(RenewalMonth::dayOf).toList())
+                : Map.of();
+        Map<UUID, Long> realTokens = new java.util.HashMap<>();
+        for (AdminUsersRepository.Spend row : spendRows) {
+            realTokens.merge(row.userId(), row.realIn() + row.realOut(), Long::sum);
+        }
         Map<UUID, AiSpend.Spent> spent = spend.forAthletes(spendRows);
         Map<UUID, BigDecimal> weekSpent = spend.weekForAthletes(spendRows);
         Map<UUID, Long> monthOpens = rows.monthOpens(ids, monthDays);
@@ -252,8 +268,8 @@ public class AdminUsers {
             BigDecimal todaySpent = mine == null ? BigDecimal.ZERO : mine.today().dollars();
             BigDecimal monthSpent = mine == null ? BigDecimal.ZERO : mine.month().dollars();
             BigDecimal weekDollars = weekSpent.getOrDefault(row.id(), BigDecimal.ZERO);
-            // Mai sotto zero: «oggi» è il giorno di Roma intero, e nel giorno in cui il piano cambia può avere più spesa
-            // della settimana e del mese del piano nuovo, che partono da quell'ora.
+            // Mai sotto zero: per prudenza, anche se dal 28/11 «oggi» parte dalla partenza del piano come la settimana e il
+            // mese (AdminUsersRepository.spendFrom), e non può più averne di più.
             BigDecimal dayMax = share == null ? null : dayMax(inForce.get(i), today, share, monthCap,
                     weekDollars.subtract(todaySpent).max(BigDecimal.ZERO),
                     monthSpent.subtract(todaySpent).max(BigDecimal.ZERO));
@@ -275,7 +291,12 @@ public class AdminUsers {
                             week.end().minusDays(1)),
                     new AdminFigures.Period(monthSpent, monthCap, mine == null ? 0L : mine.month().tokens(),
                             AiSpendMeter.tokensWorth(monthCap), true, monthOpens.getOrDefault(row.id(), 0L), monthStart,
-                            monthEnd));
+                            monthEnd),
+                    realMonths.get(i) == null ? null : new AdminFigures.Period(
+                            realSpent.getOrDefault(row.id(), BigDecimal.ZERO), monthCap,
+                            realTokens.getOrDefault(row.id(), 0L), AiSpendMeter.tokensWorth(monthCap), true,
+                            realOpens.getOrDefault(row.id(), 0L), RenewalMonth.dayOf(realMonths.get(i).from()),
+                            realMonths.get(i).lastDay()));
             java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().dollars(),
@@ -311,6 +332,37 @@ public class AdminUsers {
 
     /** L'ora dell'ultimo accesso, come la pagina la scrive: «18:42», a Roma. */
     private static final java.time.format.DateTimeFormatter SEEN_AT = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+
+    /** Il mese vero di una riga: da quando conta, e il suo ultimo giorno. */
+    record RealMonth(Instant from, LocalDate lastDay) {
+    }
+
+    /**
+     * Il mese vero di un atleta (28/11, Luca: «se supera le 2,81 lo vedi graficamente o non lo puoi sapere?»), se in questo
+     * mese è stato resettato: il mese che avrebbe avuto senza che nessuno gli riassegnasse lo stesso piano, dal giorno in cui
+     * il piano è cambiato davvero ({@code plan_anchor}, V259). Null se il piano non è mai stato riassegnato uguale, se il
+     * reset è di un mese vero già finito (da lì in poi il mese del piano è il solo che conta), per la prova, che ha i suoi
+     * quattordici giorni, e per «Senza limiti», che un tetto al mese non ce l'ha.
+     */
+    RealMonth realMonth(AdminUsersRepository.Row row, AthletePlans.InForce plan, Instant monthFrom, LocalDate today,
+            boolean admin) {
+        if (plan.plan() == PlanInForce.UNLIMITED || plan.plan() == PlanInForce.TRIAL || row.planSince() == null
+                || row.planAnchor() == null || !row.planAnchor().isBefore(row.planSince())) {
+            return null;
+        }
+        AthletePlans.InForce real = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(row.plan()),
+                row.adminLivesPlan(), row.trialEndsAt(), row.planAnchor(), row.createdAt()), admin);
+        if (real.plan() != plan.plan()) {
+            return null;
+        }
+        RenewalMonth month = RenewalMonth.of(real, today);
+        Instant from = month.countsFrom(real);
+        // Il reset deve stare dentro al mese vero di adesso: un reset del mese vero di prima non ha più niente da dire.
+        if (!row.planSince().isAfter(from) || !from.isBefore(monthFrom)) {
+            return null;
+        }
+        return new RealMonth(from, month.renewal().minusDays(1));
+    }
 
     /**
      * L'inizio della settimana del piano di un atleta, mai prima del suo mese (28/11, la barra sotto la riga): la settimana
@@ -406,7 +458,7 @@ public class AdminUsers {
         if (chosen == PlanInForce.UNLIMITED) {
             rows.liveWithoutLimits(target);
         } else {
-            rows.setPlan(target, chosen.name(), self, clock.instant());
+            rows.setPlan(target, chosen.name(), self, clock.instant(), before != chosen);
         }
         rows.recordChange(ids.newId(), actor, target, PLAN, before.name(), chosen.name());
         // Due valori e non quattro: gli id della riga e della sessione, il resto nel testo (src/main/java/CLAUDE.md, SpotBugs).

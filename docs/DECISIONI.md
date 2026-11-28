@@ -1147,6 +1147,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 — Il limite dell'AI è solo la spesa in dollari: una barra di consumo per tutti, la pagina «Utenti» con una barra per periodo, e i contatori per azione spenti
 - 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
+- 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -54845,3 +54846,35 @@ costi dalla settimana del 3 dicembre, la prima intera dopo la correzione delle f
 **Prove**: `MonthlySpendTest` (il giorno vero della parte automatica), `ThePausedCommentsSayUntilWhenTest` (il riquadro reso dal
 controller vero, nei due casi), `PlanLimitWordingTest` (le frasi nelle due lingue), `TheSpendIsInTheMenuTest` (mai «cent»),
 `TheAdminPagesQueriesIT` (oggi dalla partenza del piano). Catture del riquadro a 360 e 402, Bento e Galassia.
+
+## 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
+
+**Cosa non andava.** Riassegnare a un atleta lo stesso piano da «Utenti» fa ripartire da zero il suo mese e la sua settimana
+(`plan_since` adesso): è il modo di dargli un tetto nuovo, scritto in `OPERAZIONI.md` la mattina stessa per Davide. Ma la spesa
+di prima non era più in nessuna cifra della riga. Luca: *«se supera le 2,81 cioè lo vedi graficamente o non lo puoi sapere»*.
+Non si poteva: «Consumo AI» nel menu dice solo l'admin e il totale di tutti.
+
+**Cosa si è deciso** (Luca, fra tre proposte: *«Secondo me meglio 2»*, *«Sì, procedi con la 2»*).
+
+- **Il giorno vero del piano** è una colonna sua (`users.plan_anchor`, V259): si sposta quando il piano cambia davvero, un
+  altro piano in vigore come lo scrive il registro dei cambi (`AdminUsers.changePlan`, `AdminUsersRepository.setPlan(…,
+  moves)`). Lo stesso piano riassegnato sposta solo `plan_since`. Vuota vuol dire `plan_since`.
+- **Il «Mese vero»** è il mese che l'atleta avrebbe avuto senza il reset, dal giorno vero (`AdminUsers.realMonth`). Nella riga
+  compare sotto il «Mese» solo se l'atleta è stato resettato dentro al mese vero di adesso: per tutti gli altri sarebbe una
+  copia del «Mese». La barra si ferma piena, e sopra il tetto la cifra è rossa (`AdminFigures.Period.over`): l'atleta ha avuto
+  più AI di quella che il piano dà.
+- **Per chi era già stato resettato** prima della colonna, la V259 prende il giorno vero dal registro dei cambi: l'ultimo cambio
+  verso un piano diverso, se l'ultimo cambio è stato verso lo stesso piano. Senza un cambio vero nel registro resta vuota.
+- **In «Come funzionano i limiti»** una riga dice cos'è il reset e a cosa serve il «Mese vero».
+
+**Cosa non si fa, di proposito.**
+
+- **Gli «ultimi 30 giorni»**, proposti prima, non coincidono mai con il «Mese» (scorrono a cavallo di due mesi), e a cavallo
+  di un rinnovo possono superare il tetto senza niente di strano: Luca ha scelto il mese vero.
+- **Il reset non frena niente**: il «Mese vero» lo mostra, e basta. Un tetto sul mese vero toglierebbe al reset il suo scopo.
+- **La prova e «Senza limiti»** non hanno il «Mese vero»: la prima ha i suoi quattordici giorni, il secondo nessun tetto al
+  mese.
+
+**Prove**: `AdminUsersTest` (il reset non sposta il giorno vero, il mese vero solo dopo un reset nel mese, «over»),
+`TheAdminPagesQueriesIT` (la colonna con il reset e con un piano diverso, la spesa del mese vero nella query, la V259 sul
+registro dei cambi, letta dal file). Catture a 360 e 402, Bento e Galassia.
