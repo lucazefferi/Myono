@@ -1780,6 +1780,150 @@ input[type="file"] {
 }
 .onboarding .goal-text textarea { margin-bottom: 4px; }
 
+/* ---------- il ridisegno del 28/11 ----------
+   Davide: «La UI e grafica di tutto l'onboarding fa schifo e non ha senso, ottimizza e rendi il tutto un po' più carico (e
+   magari interattivo?)», con il mock approvato lo stesso giorno. Una schermata per volta: in cima «indietro» e le barre,
+   l'icona del passo nei colori della tavolozza, il titolo grande; le discipline e gli obiettivi del peso sono tessere; peso,
+   altezza, peso target e passo hanno i bottoni e il cursore (app.js, «I cursori dell'ingresso»); «Avanti» resta in fondo
+   allo schermo. In Bento pieni e piatti; gli aloni sono nel blocco di Galassia. Senza script resta il modulo di prima. */
+.onboarding { position: relative; }
+.onboarding .onboarding-top-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+}
+.onboarding .onboarding-top-back .ico { width: 20px; height: 20px; }
+.onboarding .dash-progress-count { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; margin: 0 0 8px; }
+.onboarding .onboarding-nav .onboarding-back { display: none; }
+.onboarding .onboarding-badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 8px 0 16px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.onboarding .onboarding-badge .ico { width: 32px; height: 32px; }
+.onboarding .page-top .eyebrow { color: var(--accent-text); letter-spacing: 2px; }
+.onboarding .page-top .page-title { font-size: 34px; line-height: 1.1; }
+/* «Avanti» resta in fondo allo schermo finché il modulo scorre. */
+.onboarding .onboarding-go { position: sticky; bottom: 16px; z-index: 5; min-height: 56px; font-size: 18px; }
+
+/* Peso, altezza e peso target: il numero grande, con − e + e il cursore sotto (li aggiunge lo script). */
+.onboarding .onboarding-big.is-dial {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+}
+.onboarding .onboarding-big.is-dial input[type="text"] {
+  flex: 0 1 140px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  font-size: 48px;
+  font-weight: 500;
+}
+.onboarding .onboarding-dial-steps { display: flex; gap: 8px; margin-left: auto; }
+.onboarding .onboarding-dial-step {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  color: var(--accent-text);
+  font-size: 24px;
+  line-height: 1;
+}
+.onboarding .onboarding-dial-range { flex: 0 0 100%; width: 100%; margin: 8px 0 0; accent-color: var(--accent); }
+
+/* Il sesso: due tessere grandi. */
+.onboarding .profile-sex { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.onboarding .profile-sex .programme-pill { min-height: 64px; border-radius: 16px; font-size: 18px; letter-spacing: .5px; }
+
+/* Le discipline: tessere in tre colonne, e le carte del livello di quelle scelte sotto a tutte. */
+.onboarding .onboarding-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.onboarding .onboarding-disciplines .discipline { display: contents; }
+.onboarding .onboarding-disciplines .discipline-pick {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 96px;
+  margin: 0;
+  padding: 16px 8px 16px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.onboarding .onboarding-disciplines .discipline-pick .ico { width: 28px; height: 28px; }
+.onboarding .onboarding-disciplines .discipline-pick-name { flex: 0 0 auto; }
+.onboarding .onboarding-disciplines .discipline-pick-tick { position: absolute; top: 8px; right: 8px; }
+.onboarding .onboarding-disciplines .discipline-pick:has(input:checked) { border-color: var(--accent); }
+.onboarding .onboarding-disciplines .discipline-body,
+.onboarding .onboarding-disciplines .field-error { grid-column: 1 / -1; order: 1; }
+
+/* Gli anni: quattro tessere, due righe da due. */
+.onboarding .onboarding-years { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; }
+.onboarding .onboarding-years legend { padding: 0; margin: 0 0 8px; }
+.onboarding .onboarding-year {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  margin: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-size: 17px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+}
+.onboarding .onboarding-year input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.onboarding .onboarding-year:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.onboarding .onboarding-year:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.onboarding .discipline-time-parts + .onboarding-dial-steps { margin-left: 0; }
+
+/* Gli obiettivi del peso: quattro tessere con l'icona, due righe da due. */
+.onboarding .goal-group-head { display: none; }
+.onboarding .goal-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.onboarding .goal-list > li { padding: 0; border: 0; }
+.onboarding .goal-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 96px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--field);
+  font-size: 16px;
+}
+.onboarding .goal-pick input[type="checkbox"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.onboarding .goal-pick-ico .ico { display: block; width: 28px; height: 28px; color: var(--accent-text); }
+.onboarding .goal-pick:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.onboarding .goal-pick:has(input:checked) .goal-pick-ico .ico { color: var(--on-accent); }
+.onboarding .goal-pick:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
 /* ---------- fine dell'ingresso ----------
    Fin qui le regole dell'accesso, della registrazione e della configurazione disegnate dal taglio 10: tutte sotto
    .auth o .onboarding, e tutte qui (TheEntranceTakesAFingerTest). Quelle sotto, che hanno il nome della
@@ -21279,3 +21423,23 @@ details.plan-create-exercise-card[data-block-kind][open] {
     drop-shadow(0 0 1.5px color-mix(in srgb, var(--over) 90%, transparent))
     drop-shadow(0 0 6px color-mix(in srgb, var(--over) 60%, transparent));
 }
+
+/* L'ingresso in Galassia (il ridisegno del 28/11): l'icona del passo nei due colori con il suo alone, le tessere scelte
+   accese, «Avanti» nei due colori. In Bento restano piene e piatte (la sezione dell'ingresso). */
+:root[data-style="galassia"] .onboarding .onboarding-badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+:root[data-style="galassia"] .onboarding .onboarding-disciplines .discipline-pick:has(input:checked),
+:root[data-style="galassia"] .onboarding .onboarding-year:has(input:checked),
+:root[data-style="galassia"] .onboarding .goal-pick:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--accent), 0 8px 24px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+:root[data-style="galassia"] .onboarding .goal-pick:has(input:checked) .goal-pick-ico .ico { color: var(--accent-text); }
+:root[data-style="galassia"] .onboarding .onboarding-big.is-dial {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface));
+}
+

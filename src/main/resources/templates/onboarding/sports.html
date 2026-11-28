@@ -134,23 +134,25 @@
                                 Your level — running
                             </p>
 
-                            <span class="discipline-target"
-                                  th:with="typedYears=${goalsTyped.get(row.sport + '.yearsTraining')}">
-                                <input type="text" inputmode="numeric" autocomplete="off"
-                                       th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
-                                       th:id="${'disciplines' + i.index + '.yearsTraining'}"
-                                       th:name="${'disciplines[' + i.index + '].yearsTraining'}"
-                                       th:value="${typedYears != null ? typedYears : row.yearsTraining}"
-                                       th:attr="aria-label=#{field.yearsTraining}">
-                                <label class="discipline-unit"
-                                       th:for="${'disciplines' + i.index + '.yearsTraining'}"
-                                       th:text="#{field.yearsTraining}">Years training</label>
-                            </span>
+                            <!--/* Gli anni in quattro tessere, due righe da due (28/11, Davide, sul mock del ridisegno): ogni
+                                 tessera manda il numero in mezzo alla sua fascia (DisciplineChoice.YEARS_BANDS), e il server
+                                 lo legge come prima. Radio veri: senza script si sceglie lo stesso. */-->
+                            <fieldset class="discipline-target onboarding-years"
+                                      th:with="typedYears=${goalsTyped.get(row.sport + '.yearsTraining')},
+                                               band=${T(app.myono.dto.DisciplineChoice).yearsBand(typedYears != null ? typedYears : row.yearsTraining)},
+                                               bands=${T(app.myono.dto.DisciplineChoice).YEARS_BANDS}">
+                                <legend class="discipline-unit" th:text="#{field.yearsTraining}">Years training</legend>
+                                <label class="onboarding-year" th:each="value : ${bands}">
+                                    <input type="radio" th:name="${'disciplines[' + i.index + '].yearsTraining'}"
+                                           th:value="${value}" th:checked="${band == value}">
+                                    <span th:text="#{'onboarding.years.' + ${value}}">1-3</span>
+                                </label>
+                            </fieldset>
 
                             <th:block th:if="${row.paceAsked}">
                                 <th:block th:with="oneKm=#{field.paceOneKm}, fiveKm=#{field.paceFiveKm}, example=#{field.pace.placeholder}">
-                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'oneKm', ${oneKm}, ${example})}"></span>
                                     <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'fiveKm', ${fiveKm}, ${example})}"></span>
+                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'oneKm', ${oneKm}, ${example})}"></span>
                                 </th:block>
                             </th:block>
 

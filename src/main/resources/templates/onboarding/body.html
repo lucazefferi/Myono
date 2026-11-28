@@ -125,7 +125,7 @@
                     <span th:text="#{field.weight}">Weight (kg)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <div class="onboarding-big">
+                <div class="onboarding-big" data-dial="35,200,0.5">
                     <input type="text" inputmode="decimal" autocomplete="off" id="weightKg" name="weightKg"
                            th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
                            th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
@@ -139,7 +139,7 @@
                     <span th:text="#{field.height}">Height (cm)</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
-                <div class="onboarding-big">
+                <div class="onboarding-big" data-dial="120,220,1">
                     <input type="text" inputmode="decimal" autocomplete="off" id="heightCm" name="heightCm"
                            th:pattern="${T(app.myono.dto.BodyMeasureField).HEIGHT}"
                            th:maxlength="${T(app.myono.dto.TextLimits).BODY_MEASURE}"
@@ -155,6 +155,7 @@
                     <span th:text="#{field.sex}">Sex</span>
                     <span class="field-req" th:attr="title=#{onboarding.required.mark}">*</span>
                 </label>
+                <!--/* Dal 28/11 due tessere grandi con l'icona, come le discipline (il ridisegno dell'ingresso). */-->
                 <fieldset class="programme-kinds profile-sex">
                     <label class="programme-pill" th:each="option : ${sexes}">
                         <input type="radio" name="sex" th:value="${option.id()}"

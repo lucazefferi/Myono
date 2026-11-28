@@ -132,6 +132,12 @@
                                 <label class="goal-pick">
                                     <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
                                     <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
+                                    <!--/* L'icona dell'obiettivo: con il ridisegno del 28/11 i quattro del peso sono tessere. */-->
+                                    <span class="goal-pick-ico" aria-hidden="true"
+                                          th:with="icon=${row.messageSuffix == 'weight_loss'} ? 'trend-down'
+                                                     : (${row.messageSuffix == 'weight_gain'} ? 'trend-up'
+                                                     : (${row.messageSuffix == 'body_recomposition'} ? 'recomp' : 'minus'))"><span
+                                          th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
                                     <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
                                 </label>
                                 <!--/* The details a goal carries beyond the tick - an obstacle count, a
@@ -166,11 +172,14 @@
                                  «Avanti» in silenzio - 25 scritto e l'area richiusa, nessuna richiesta partita
                                  (taglio 10, critica della pagina E1). Lo guarda il server, che riapre l'area con
                                  il testo scritto. */-->
-                            <input type="text" inputmode="decimal" autocomplete="off" id="targetWeightKg"
+                            <div class="onboarding-big" data-dial="35,200,0.5">
+                                <input type="text" inputmode="decimal" autocomplete="off" id="targetWeightKg"
                                    name="targetWeightKg"
                                    th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
                                    th:value="${goalsTyped.get('targetWeightKg') != null ? goalsTyped.get('targetWeightKg')
                                            : T(app.myono.dto.BodyWeightField).forInput(goalsForm.targetWeightKg, #locale)}">
+                                <span class="onboarding-big-unit" aria-hidden="true">kg</span>
+                            </div>
                             <p class="field-error" data-arrive-here
                                th:if="${goalsErrors.get('targetWeightKg') != null}"
                                th:text="#{${goalsErrors.get('targetWeightKg')}}">Write a weight.</p>

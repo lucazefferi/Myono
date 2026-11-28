@@ -21,6 +21,11 @@
       niente numero (Luca, 27/09: «scrivi solo "qualche domanda" anziché il numero preciso»): diceva «8 domande», e
       spuntata la palestra gli obiettivi dicevano «Passo 4 di 9» (verifiche del taglio 10, D-8).
     */-->
+    <!--/* Il ridisegno del 28/11 (Davide: «rendi il tutto un po' più carico, e magari interattivo»): «Indietro» sta in cima,
+         nella riga delle barre, come in ogni app. È lo stesso collegamento del passo prima che sta sotto la domanda
+         (nav), che nell'ingresso nuovo si nasconde: senza i fogli di stile restano tutti e due. */-->
+    <a th:if="${previousStepId != null}" class="onboarding-top-back" th:href="@{'/welcome/' + ${previousStepId}}"
+       th:attr="aria-label=#{onboarding.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></a>
     <p class="dash-progress-count"
        th:with="count=${stepId == 'welcome'} ? #{onboarding.count.questions}
                      : (${stepId == 'done'} ? #{onboarding.count.done}
@@ -59,6 +64,12 @@
     */-->
     <header class="page-top" th:if="${step.asksSomething()}"
             th:with="name=#{'onboarding.' + ${stepId} + '.tab'}">
+        <!--/* L'icona del passo, nei due colori della tavolozza (il ridisegno del 28/11). */-->
+        <span class="onboarding-badge" aria-hidden="true"
+              th:with="icon=${stepId == 'body'} ? 'person' : (${stepId == 'sports'} ? 'sport-running'
+                          : (${stepId == 'goals'} ? 'race-flag' : (${stepId == 'notes'} ? 'doc'
+                          : (${stepId == 'sync'} ? 'sync' : 'calendar'))))"><span
+              th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
         <p class="eyebrow"
            th:text="${step.required()} ? #{onboarding.required.eyebrow(${name})} : #{onboarding.optional.eyebrow(${name})}">
             You · required</p>

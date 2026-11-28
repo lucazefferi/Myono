@@ -142,6 +142,30 @@ public class DisciplineChoice {
     private static final int MAX_WEEKLY_KM = 2000;
 
     /**
+     * Le quattro fasce degli anni di pratica nell'ingresso (28/11, il ridisegno: Davide ha voluto quattro tessere, «meno di
+     * 1», «1-3», «3-5», «più di 5», al posto del numero esatto): il valore che ogni tessera manda, il numero che sta nel
+     * mezzo della sua fascia.
+     */
+    public static final java.util.List<Integer> YEARS_BANDS = java.util.List.of(0, 2, 4, 6);
+
+    /**
+     * La tessera accesa per gli anni salvati o scritti: il numero della sua fascia, o null se non c'è niente o non si
+     * legge.
+     */
+    public static Integer yearsBand(Object years) {
+        if (years == null) {
+            return null;
+        }
+        int value;
+        try {
+            value = Integer.parseInt(years.toString().strip());
+        } catch (NumberFormatException unreadable) {
+            return null;
+        }
+        return value < 1 ? 0 : value <= 3 ? 2 : value <= 5 ? 4 : 6;
+    }
+
+    /**
      * I km a settimana come si scrivono sulla pagina degli obiettivi: fino a quattro cifre, la virgola o
      * il punto, al più due decimali. Solo cifre ASCII, come {@link BodyWeightField#PATTERN}.
      *
