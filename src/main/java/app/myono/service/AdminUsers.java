@@ -221,7 +221,7 @@ public class AdminUsers {
             weekShares.add(weekShare(plan, today));
             monthDays.add(RenewalMonth.dayOf(from));
             weekDays.add(RenewalMonth.dayOf(weekFroms.getLast()));
-            RealMonth real = realMonth(row, plan, from, today, admins.isAdmin(row.email(), status));
+            RealMonth real = realMonth(row, plan, today, admins.isAdmin(row.email(), status));
             realMonths.add(real);
             realFroms.add(real == null ? from : real.from());
         }
@@ -344,21 +344,19 @@ public class AdminUsers {
      * reset è di un mese vero già finito (da lì in poi il mese del piano è il solo che conta), per la prova, che ha i suoi
      * quattordici giorni, e per «Senza limiti», che un tetto al mese non ce l'ha.
      */
-    RealMonth realMonth(AdminUsersRepository.Row row, AthletePlans.InForce plan, Instant monthFrom, LocalDate today,
+    RealMonth realMonth(AdminUsersRepository.Row row, AthletePlans.InForce plan, LocalDate today,
             boolean admin) {
         if (plan.plan() == PlanInForce.UNLIMITED || plan.plan() == PlanInForce.TRIAL || row.planSince() == null
                 || row.planAnchor() == null || !row.planAnchor().isBefore(row.planSince())) {
             return null;
         }
+        // Lo stesso piano in vigore, con il giorno vero al posto di quello del reset: il piano non dipende da quei giorni.
         AthletePlans.InForce real = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(row.plan()),
                 row.adminLivesPlan(), row.trialEndsAt(), row.planAnchor(), row.createdAt()), admin);
-        if (real.plan() != plan.plan()) {
-            return null;
-        }
         RenewalMonth month = RenewalMonth.of(real, today);
         Instant from = month.countsFrom(real);
         // Il reset deve stare dentro al mese vero di adesso: un reset del mese vero di prima non ha più niente da dire.
-        if (!row.planSince().isAfter(from) || !from.isBefore(monthFrom)) {
+        if (!row.planSince().isAfter(from)) {
             return null;
         }
         return new RealMonth(from, month.renewal().minusDays(1));

@@ -203,6 +203,15 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(rowOf(untouched).planAnchor()).as("mai scritto: è il mese").isEqualTo(first);
         users.setPlan(untouched, "FREE", false, FUTURE, false);
         assertThat(rowOf(untouched).planAnchor()).as("e il primo reset lo fissa al mese di prima").isEqualTo(first);
+
+        // Un account senza plan_since (nato dopo la V245, una prova finita da sola): il primo reset lo fissa all'iscrizione,
+        // da cui AthletePlans conta il suo mese (revisione del 28/11). Senza, il giorno vero restava vuoto e il mese vero non
+        // c'era.
+        UUID fresh = athlete("senza-piano-scritto", "ACTIVE", "FREE");
+        jdbc.update("UPDATE users SET plan_since = NULL, plan_anchor = NULL WHERE id = ?", fresh);
+        Instant joined = jdbc.queryForObject("SELECT created_at FROM users WHERE id = ?", Timestamp.class, fresh).toInstant();
+        users.setPlan(fresh, "FREE", false, FUTURE, false);
+        assertThat(rowOf(fresh).planAnchor()).isEqualTo(joined);
     }
 
     /**

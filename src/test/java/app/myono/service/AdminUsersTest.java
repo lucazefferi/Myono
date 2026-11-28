@@ -411,21 +411,21 @@ class AdminUsersTest {
                 false, null, reset, Instant.parse("2026-09-01T10:00:00Z"), 0, null, null, 0, 3, 3, changed);
         AthletePlans.InForce inForce = new AthletePlans.InForce(PlanInForce.PRO, null, reset);
 
-        AdminUsers.RealMonth real = users.realMonth(resetRow, inForce, reset, today, false);
+        AdminUsers.RealMonth real = users.realMonth(resetRow, inForce, today, false);
         assertThat(real).isNotNull();
         assertThat(real.from()).isEqualTo(changed);
         assertThat(real.lastDay()).isEqualTo(java.time.LocalDate.of(2026, 12, 9));
 
         AdminUsersRepository.Row never = row(athlete, "x@example.test", "PRO", false, null, changed,
                 Instant.parse("2026-09-01T10:00:00Z"));
-        assertThat(users.realMonth(never, new AthletePlans.InForce(PlanInForce.PRO, null, changed), changed, today, false))
+        assertThat(users.realMonth(never, new AthletePlans.InForce(PlanInForce.PRO, null, changed), today, false))
                 .as("mai resettato: il mese vero è il mese").isNull();
 
         AdminUsersRepository.Row oldReset = new AdminUsersRepository.Row(athlete, "Nome", "x@example.test", "ACTIVE",
                 "PRO", false, null, Instant.parse("2026-11-05T12:00:00Z"), Instant.parse("2026-09-01T10:00:00Z"), 0, null,
                 null, 0, 3, 3, Instant.parse("2026-10-10T08:00:00Z"));
         assertThat(users.realMonth(oldReset, new AthletePlans.InForce(PlanInForce.PRO, null,
-                Instant.parse("2026-11-05T12:00:00Z")), Instant.parse("2026-11-05T12:00:00Z"), today, false))
+                Instant.parse("2026-11-05T12:00:00Z")), today, false))
                 .as("il reset del 5/11 è del mese vero di prima (10/10-9/11): adesso conta il mese del piano").isNull();
     }
 
