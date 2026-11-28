@@ -135,7 +135,7 @@ conferma con un gesto suo.
 2. Myono genera il piano o la scheda con il motore che c'è: Java imposta (`PlanWriter`, `GymSkeleton`), il modello sceglie.
    > **[28/11]** Per le schede di palestra non è più così: dal 28/11 le progetta il modello, con le regole di Davide come
    > contesto e i controlli del server dopo (`GymDesigner`, `GymRules`; `GymSkeleton` non c'è più; `docs/DECISIONI.md`
-   > 2026-11-28). Per il piano resta `PlanWriter`. Per la bozza del trainer cambia il costo: una proposta di schede sono fino a
+   > 2026-11-28 (9)). Per il piano resta `PlanWriter`. Per la bozza del trainer cambia il costo: una proposta di schede sono fino a
    > tre chiamate (`docs/prodotto/LIMITI.md`), da rimettere nei conti della §5 quando si affina.
 3. Il risultato è una **bozza**, che l'atleta non vede. Il trainer la modifica con l'editor e il catalogo con i filtri, e la approva.
 4. **Mandata**, l'atleta la riceve (con una notifica, quando ci saranno, DA-FARE §101) e la trova nel calendario e nelle schede.

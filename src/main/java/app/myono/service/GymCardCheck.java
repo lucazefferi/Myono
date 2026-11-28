@@ -57,6 +57,9 @@ public class GymCardCheck {
     static final int LEAST_EXERCISES = 3;
 
     static final int MOST_SETS = 6;
+
+    /** Le serie di un esercizio a cui la risposta non le ha date. */
+    static final int DEFAULT_SETS = 3;
     private static final int MOST_REPS = 30;
     private static final int LEAST_SECONDS = 10;
     private static final int MOST_SECONDS = 120;
@@ -279,7 +282,8 @@ public class GymCardCheck {
                 }
                 Line line = sheet.lines().get(position);
                 CatalogExercise exercise = known.get(line.id());
-                int sets = Math.max(1, Math.min(MOST_SETS, line.sets()));
+                // Senza un numero di serie valgono tre, come per le ripetizioni e il recupero che mancano.
+                int sets = line.sets() <= 0 ? DEFAULT_SETS : Math.min(MOST_SETS, line.sets());
                 int rest = SetFields.onTheRestGrid(line.rest() > 0 ? line.rest() : DEFAULT_REST);
                 int work = exercise.unilateral() ? 2 * WORK_SECONDS : WORK_SECONDS;
                 int takes = sets * (work + rest);

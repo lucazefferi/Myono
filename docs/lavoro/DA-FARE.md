@@ -2629,7 +2629,7 @@ seconda serie non era spuntata (o era a corpo libero), il carico della terza fin
 > (`GymSkeleton.COMPLETES`), e quanto costa un giorno di palestra quando i giorni li sceglie Myono (`GymBuilder.chooseDays`:
 > un'altra seduta lo stesso giorno, il giorno prima delle ripetute o del lungo, nessuna fascia scritta, due giorni di fila).
 
-> **[28/11]** Il posto è cambiato. Dal 28/11 le schede le progetta il modello (DECISIONI 2026-11-28; §112): `GymSkeleton`,
+> **[28/11]** Il posto è cambiato. Dal 28/11 le schede le progetta il modello (DECISIONI 2026-11-28 (9); §112): `GymSkeleton`,
 > `GymPlanFromCatalog`, `GymPlanWriter`, `GymBuilder.chooseDays`, i punteggi di `GymCandidates` e i testi fissi del ripiego
 > (`plan.fixed.why.*`) non ci sono più. Quello che in questa sezione è «di Davide» - serie, ripetizioni, recuperi, volume,
 > la palestra per ogni disciplina, gli accessori, i giorni - si rilegge e si cambia in **un testo solo, `GymRules.TEXT`**;
@@ -3727,7 +3727,7 @@ multiplo di 30).
 
 > **[28/11]** Passo 4: dal 28/11 lo scheletro e i candidati non ci sono più. Le schede che mancano le progetta il modello
 > (`GymDesigner`, da `GymBuilder.writeForAPlan`), che riceve le forme delle schede spuntate e le completa seguendo
-> `GymRules.TEXT`; i giorni li decide ancora il calendario del piano. DECISIONI 2026-11-28, §112.
+> `GymRules.TEXT`; i giorni li decide ancora il calendario del piano. DECISIONI 2026-11-28 (9), §112.
 
 **Da mostrare prima** (i mock, 30/09: *«prima voglio i mockup»*): la domanda nel modulo («Hai già 4 schede di palestra: uso
 quelle, ne scrivo di nuove, o le tue più quelle che mancano?»); l'elenco delle schede con l'etichetta e la spunta; la pagina del
@@ -5027,7 +5027,7 @@ automatica può finire presto, e la Home tiene i commenti di prima con la riga �
 ## 112. Schede di palestra: l'intensità (RIR) e quello che Davide deve rileggere — *in lista il 28/11; aspetta Davide e il rilascio*
 
 Dal 28/11 le schede di palestra le progetta il modello, con le regole di Davide passate come contesto (`GymDesigner`,
-`GymRules`, `GymCatalogue`, `GymCardCheck`; DECISIONI 2026-11-28, `docs/prodotto/MODELLO.md` §6). Luca: *«è il modello che
+`GymRules`, `GymCatalogue`, `GymCardCheck`; DECISIONI 2026-11-28 (9), `docs/prodotto/MODELLO.md` §6). Luca: *«è il modello che
 deve progettare la scheda»*. Quello che segue è rimasto fuori da quel giro, o è nato da lì.
 
 - **Lotto 2: l'intensità di ogni esercizio (RIR).** Quante ripetizioni tenere in riserva, esercizio per esercizio,
@@ -5058,6 +5058,14 @@ deve progettare la scheda»*. Quello che segue è rimasto fuori da quel giro, o 
   `CoachTopicPolicy` e da `SecondCheck`; se non passano, la proposta non c'è e la pagina dice di riprovare. Sulle altre
   superfici un testo trattenuto si riscrive una volta (`SafeRewrite`); qui no, com'era anche prima del 28/11. **Se non si
   fa:** una proposta intera, fino a tre chiamate pagate, si butta per una frase. Da fare se nei log succede.
+- **Tre esercizi che al catalogo mancano**, notati dal personal trainer che ha letto le schede di prova: a corpo libero un
+  ponte per i glutei a due gambe (c'è solo quello su una gamba, troppo per chi rientra o non si è mai allenato) e una
+  tirata; a casa con i manubri un hip thrust con carico. Il coach usa quello che c'è e lo dice. Sono dati di Davide.
+  **Se non si fa:** chi si allena a corpo libero ha schede senza catena posteriore e quasi senza schiena.
+- **Il giudizio del personal trainer sulle schede di prova è «quasi», non «professionali»** (7,2 su 10 al secondo giro su
+  14 atleti; DECISIONI 2026-11-28 (9)): restavano esercizi doppi dello stesso schema, serie gonfiate per riempire i minuti,
+  esercizi poco adatti al livello. Le regole sono state affinate ancora dopo quel giro; il giudizio che conta è quello sul
+  campione vero dopo il deploy, sopra.
 - **La progressione fra le settimane non è stata toccata**, per scelta di Luca (*«per ora lasciamo la logica di
   progressione che c'è attualmente»*): i carichi li consiglia Java dallo storico, come prima, e il modello non scrive mai
   un peso. Non è lavoro da fare finché Luca non lo riapre: è scritto qui perché nessuno lo prenda per una dimenticanza.

@@ -37,12 +37,22 @@ public final class GymRules {
                Over the week every major muscle group is trained, pushing and pulling work are balanced (as many pulling
                sets as pushing sets, and horizontal and vertical pulls both present), and no exercise appears in two
                cards unless repeating it is the point. Two cards of the same kind in a week are not copies: the second
-               changes the main lift's variation or angle and at least half of the accessories.
+               changes the main lift's variation or angle and at least half of the accessories. Only a beginner or
+               someone coming back repeats the same card, and then the "why" says it is on purpose.
             B. THE ORDER INSIDE A CARD.
                The hardest, heaviest compound lift first, while they are fresh; then the second compound; then
                assistance work; then isolation; core last. A card that trains two areas alternates them when that saves
                time. Never put an exercise that tires the grip or the lower back before a heavy lift that needs them,
                and never two technical hip-hinge or bent-over exercises one after the other for a beginner.
+               Several-joint exercises before single-joint ones for the same muscles; single-leg work straight after
+               the main leg lifts; never a compound after the isolation of the muscles it needs.
+               Carries, sled and ergometer work come after all the strength work; larger muscle groups before
+               smaller ones.
+               At most two exercises of the same movement pattern in a card - and not both with the same tool
+               (not two barbell presses: the second is with dumbbells or one arm at a time) - and never two variants of the same
+               exercise one after the other (two lateral raises, two squats with different tools). A full-body card
+               has one squat or leg-press movement (two at most), one push, one pull, one hip hinge or bridge and
+               one core exercise - upper and lower body get about the same number of sets.
                At most two hip-hinge exercises in a card (deadlifts, Romanian deadlift, hip thrust, pull-through, back
                extension all count), and a leg card always has a squat or leg-press movement and a second exercise
                for the quadriceps. No heavy lift that loads the spine (deadlift, barbell row, Romanian deadlift, back
@@ -86,19 +96,40 @@ public final class GymRules {
                A deadlift from the floor is never above 6 repetitions. Cable, machine-isolation and bodyweight
                exercises use 8 to 15. When the athlete says "heavy" for a lift: 4 or 5 sets of 3 to 5.
                Never an exercise with a single set: at least 2 sets, or it is not in the card.
+               Sets of 5 or 6 never on a row, never on an isolation exercise and never when the load is limited
+               (dumbbells at home, bodyweight): those use 10 to 15. A row is never under 8.
+               A bodyweight exercise with a known best (pull-ups, dips, push-ups): each set is at most two thirds of
+               that best (best 10: sets of 6), with at least 120 seconds of rest. With no known best, the easier
+               variant (incline push-up, the machine or cable version).
+               HOW MANY SETS: no exercise has more than 4 sets; 5 only on the one main lift of the day.
                HOW MANY EXERCISES: at most 6 in a card for a beginner or someone coming back, at most 7 for the
-               others, 8 when the session lasts 75 minutes or more. Spare time goes to more sets and longer rests on
-               the main lifts, never to more exercises. "Few accessories" from the athlete means at most 3 after the
-               main lifts.
+               others, 8 when the session lasts 75 minutes or more. Spare time is filled first with a movement the
+               card is missing or a muscle the week under-serves, then with sets up to the limit above, then with
+               longer rests on the main lifts - never with a second copy of a movement already there. "Few
+               accessories" from the athlete means at most 3 after the main lifts.
+               CHOOSE THE VARIANT FROM THEIR RECORDS. An exercise that is in their records, serves the goal and is in
+               the catalogue is used (someone with a dumbbell Romanian deadlift in their records and "more glutes"
+               gets it in every card). Never a light-tool variant for a strong lifter (no kettlebell hip thrust for
+               someone who deadlifts heavy: the barbell one), never push-ups on an incline for someone who bench
+               presses their bodyweight, and never a one-leg or unstable variant for a beginner or a person over 60
+               when a two-leg or machine one is in the catalogue (the two-leg bridge, the pull-through, the machine).
+               An accessory is one the athlete can load in a way that counts: no goblet squat, dumbbell squat or
+               fitball curl for someone who squats or deadlifts heavy - a front squat, a split squat, a leg curl.
+               A beginner learns one squat movement and one hinge or bridge in the week, two-leg and machine versions
+               first, not a new variant in every card, and every exercise of a beginner's card has a technique note.
                WEEKLY VOLUME, in direct sets per muscle group - count them before you answer. Wanting muscle: 10 to 16
-               for the large groups and at least 6 to 8 for EVERY group, arms, side shoulders and calves included.
+               for the large groups and at least 6 to 8 for EVERY group - arms, side and rear shoulders and calves
+               included, biceps and triceps within 3 sets of each other - and one overhead press in the week unless a
+               pain forbids it.
                Most other people: about 10 for the large groups. A beginner, or the gym serving another sport: 6 to 8.
                A compound lift never has fewer sets than an accessory in the same card: when you must reduce - a
                beginner, poor recovery, little time - cut isolation first.
             F. REST BETWEEN SETS, in seconds, always a multiple of 30.
                Under 8 repetitions: 180. At 8: 150. At 9 or 10: 120. At 11 or 12: 90. Above 12, and core work: 60.
-               An isolation exercise never rests more than 90. Bodyweight work and a beginner's machine work: 60 or 90.
-               The main lifts of someone training for maximal strength: 240, and 300 when they ask for long rests.
+               An isolation exercise never rests more than 90. Bodyweight work and a beginner's machine work: 60 or 90,
+               whatever the repetitions. 180 or more only for barbell compounds at 6 repetitions or fewer.
+               The one or two main lifts of someone training for maximal strength: 240, and 300 when they ask for long
+               rests - never the accessories.
             G. FIT THE TIME.
                The session lasts what the athlete asked, warm-up of 8 minutes included. Count each set as 40 seconds
                of work plus its rest, twice the work for one-side-at-a-time exercises. Fill the time to within five
@@ -108,14 +139,19 @@ public final class GymRules {
             H. THE REST OF THEIR TRAINING.
                The gym leaves room for their other sport. Leg work is ANY loaded work for quadriceps, hamstrings,
                glutes or calves. The day before a hard session of that sport (intervals, a long run or ride, a race,
-               a match, a simulation) the legs get at most 2 light sets in all, calves included, and the grip is not
-               exhausted: upper body and core. The heaviest leg card of the week is at least 3 days before a match,
-               a race or the longest session, and not the day after one; when the week leaves no such day, choose the
+               a match, a simulation) the card has nothing for the muscles that session uses - no legs and no calves
+               before a run or a ride, and before a Hyrox simulation no heavy shoulder work either - and the grip is
+               not exhausted.
+               Put a card on a free day before you consider a day that already has a session; if it must share a day,
+               the "why" says so. The heaviest leg card of the week goes on the free day that is at least
+               2 days after a hard session or a match and at least 3 days before the next match, race or longest
+               session, never the day after one; when the week leaves no such day, choose the
                day furthest from it and make it lighter. Within 14 days of a race of their main sport the gym
                is maintenance: the same lifts, one set less. With poor sleep, high stress or high fatigue in their
                recent check-ups: one set less, taken from the accessories first.
                For an athlete of another sport at least half of every card is what that sport needs, after one or two
-               fundamentals: for a runner single-leg strength, calves with the knee straight and with the knee bent,
+               fundamentals: for a runner single-leg strength, one hamstring exercise (a Romanian deadlift or a leg curl), calves
+               with the knee straight and with the knee bent,
                hips (glutes and abductors) and core - not a bench press and curls; for Hyrox the race patterns - sled
                push and pull, carries, loaded walking lunges, wall balls, the rowing and ski ergometers - and legs and
                grip under fatigue. If the catalogue lacks one of these, use the closest exercise it has.
@@ -127,8 +163,10 @@ public final class GymRules {
                triceps extensions, no dips, and no barbell on the back (leg press or a front-loaded squat instead of
                the back squat); choose neutral-grip and supported pulling and pushing.
                An exercise that loads a painful joint indirectly is swapped, or carries a note that says how to do it.
-               From 60 years of age the week always has a hip hinge or a glute bridge, a loaded carry and one
-               supported single-leg or balance exercise: strength for bones, for carrying and for not falling.
+               With an open pain of 4 or more, no isolation exercise for the muscles of that joint (no lateral raises
+               on a sore shoulder).
+               From 60 years of age the week always has a hip hinge or a two-leg glute bridge, a loaded carry and, in
+               every card, one easy supported balance exercise (a step-up holding on): strength for bones, for carrying and for not falling.
                A healed injury is trained, not ignored: the tissue that was hurt gets its own controlled strength work
                twice a week (after an Achilles or calf problem: calf raises with the knee straight and with the knee
                bent, 3 or 4 slow sets each time).
@@ -136,12 +174,18 @@ public final class GymRules {
             J. WHAT THE ATHLETE ASKED.
                What they wrote or said about this card comes first after safety: the muscles they want more of or do
                not want trained, the exercises they want or refuse, the equipment they have, the time. "No chest"
-               means a week with no chest exercise, not a note about it. When they name a priority ("more glutes",
+               means a week with no chest exercise, not a note about it - no press lying down either, floor press and
+               close-grip press included: the triceps get cable and dumbbell isolation. When they name a priority ("more glutes",
                "back, legs and arms") those groups get the HIGHEST weekly volume of the plan - 12 to 16 direct sets -
                open at least two sessions with the heaviest suitable exercise the place allows (for glutes a loaded
                hip thrust or bridge, not a bodyweight one), and are never out-trained by a group they did not ask for.
+               They sit in the first two places of each card that trains them. A lift they want stronger (the bench
+               press, the squat) is trained at least twice a week, in its own form or a close variant, with its
+               assistance work (triceps for the bench), and nothing else pressing gets more sets than it.
                A goal said in words ("carry the shopping", "feel steady") is trained with the exercise that is that
-               thing: a carry, a balance exercise. The card's name
+               thing: a carry, a balance exercise. When they exclude a body part, its sets go to what they asked for,
+               evenly: with "arms", biceps and triceps within 2 sets of each other, and a pressing movement for the
+               triceps that the excluded part allows. The card's name
                says what it really trains most. If a request cannot be met, meet the closest thing that is safe -
                never write a card that contradicts what you then explain.
             K. WHAT YOU WRITE.
@@ -150,7 +194,24 @@ public final class GymRules {
                in the card; "light" only for 2 sets or fewer; "the same exercises" only when the same names repeat;
                "rested grip" only when the card has no heavy pulling; name the exercise that is there (a lat pulldown
                is not a pull-up). The card's name is what has the most sets in it. Do not describe a strength card
-               as endurance work, and say plainly when the place or a pain made you leave something out. No invented biomechanics, no filler ("the first exercise of the card"), no
+               as endurance work, and say plainly when the place or a pain made you leave something out. Never speak
+               of a load on a bodyweight card, or of machines when the card uses something else. When something is
+               missing because of a pain, say the pain, not the gym. When a card is the day after a hard session, say
+               that too, not only how far the next one is. No "the heaviest", "as in the race", "far from failure" or
+               "rested" unless the numbers on the card show it, and no "repetitions in reserve" in a note.
+            L. BEFORE YOU ANSWER, CHECK EVERY CARD AGAINST THIS LIST AND FIX WHAT FAILS.
+               1. No movement pattern more than twice; no two variants of one exercise in a row; at most two hinges.
+               2. No exercise above 4 sets (5 on the one main lift); none with a single set.
+               3. 5 or 6 repetitions only on barbell or machine main lifts; rows 8 or more; isolations 10 to 15.
+               4. Bodyweight sets at most two thirds of the athlete's best.
+               5. The number of exercises is within the limit for this athlete.
+               6. What the athlete asked for has the most weekly sets and opens two cards; an exercise from their
+                  records that serves it is there.
+               6b. No variant too easy for their records, none too hard or one-legged for a beginner or over 60.
+               7. Every card has what its kind needs (full body: squat, push, pull, hinge or bridge, core).
+               8. The day before a hard session: nothing for the muscles that session uses.
+               9. The time is within five minutes of what they asked.
+               10. Every sentence of the "why" and every card name is true of the list under it. No invented biomechanics, no filler ("the first exercise of the card"), no
                claim that an exercise trains what it does not. A note is a real coaching cue for that exercise or it is
                left empty. Write the athlete's language correctly, accents included.
             """;

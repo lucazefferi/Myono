@@ -18,7 +18,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
 import app.myono.RequiresDocker;
-import app.myono.dto.CatalogExercise;
 import app.myono.dto.DisciplineMix;
 import app.myono.model.PlanPurpose;
 import app.myono.model.SportType;
@@ -174,12 +173,13 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     @Autowired private ExerciseCatalog catalog;
 
     /**
-     * Accanto a una scheda di gambe, Myono scrive una parte alta (03/11, Luca: <i>«hai Gambe → scrive una parte alta»</i>):
-     * con il ripiego di Java, che usa lo stesso scheletro del modello, e la forma letta da PostgreSQL.
+     * Senza il coach non c'è una scheda di ripiego (28/11: fino ad allora la scriveva Java con il suo scheletro, qui una
+     * parte alta accanto alle gambe). Le schede le progetta il coach; se non risponde il piano tiene le sue palestre e
+     * nella libreria non arriva niente. Che cosa chiede al coach lo prova {@code TheGymBuilderTest}.
      */
     @Test
-    @DisplayName("una scheda di gambe per due palestre: quella che manca è una parte alta, non altre gambe")
-    void besideLegsComesAnUpperBody() {
+    @DisplayName("senza il coach nessuna scheda di ripiego: la libreria resta com'era")
+    void withoutTheCoachNoCardIsWritten() {
         UUID athlete = ItUsers.insert(jdbc, "plan-cards-complement");
         UUID legs = UUID.randomUUID();
         transactions.executeWithoutResult(status -> {
@@ -198,23 +198,15 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
 
         List<UUID> written = builder.writeForAPlan(athlete, 1, List.of(legs));
 
-        assertThat(written).hasSize(1);
-        // Gli esercizi della scheda nuova, dal catalogo: spinte e tirate, nessuno schema di gambe. (La forma da
-        // SessionLoads arriva solo dopo la lettura in sottofondo degli esercizi nuovi.)
-        List<CatalogExercise.Pattern> patterns = jdbc.queryForList(
-                "SELECT catalog_id FROM training_plan_exercises WHERE plan_id = ? AND catalog_id IS NOT NULL",
-                String.class, written.get(0)).stream()
-                .map(id -> catalog.find(id).orElseThrow().pattern()).toList();
-        assertThat(patterns).as("Myono scrive una parte alta").isNotEmpty()
-                .contains(CatalogExercise.Pattern.HORIZONTAL_PUSH, CatalogExercise.Pattern.HORIZONTAL_PULL)
-                .doesNotContain(CatalogExercise.Pattern.SQUAT, CatalogExercise.Pattern.HINGE,
-                        CatalogExercise.Pattern.SINGLE_LEG, CatalogExercise.Pattern.KNEE_ISOLATION);
+        assertThat(written).as("nessun modello nelle prove: niente scheda").isEmpty();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM training_plans WHERE user_id = ?", Long.class, athlete))
+                .as("solo la scheda dell'atleta").isEqualTo(1L);
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
     /**
-     * Le schede che mancano (passo 4): una spuntata per due palestre, e Myono scrive l'altra come scheda vera - qui con il
-     * ripiego di Java, senza modello - che si attacca al piano dopo quella dell'atleta, segnata come sua, e prende le palestre
+     * Le schede che mancano (passo 4): una spuntata per due palestre, e Myono scrive l'altra come scheda vera - qui una
+     * proposta già pronta, scritta dalla stessa strada del coach - che si attacca al piano dopo quella dell'atleta, segnata come sua, e prende le palestre
      * che erano del generatore. La pagina del piano la dice «Scritta da Myono».
      */
     @Test
@@ -227,7 +219,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'STRENGTH' AND plan_id IS NULL
                 """, Long.class, outcome.planId())).as("prima, l'altra palestra è del generatore").isPositive();
 
-        List<UUID> written = builder.writeForAPlan(athlete, 1, List.of(legs));
+        List<UUID> written = builder.createAll(athlete, proposed(1)).ids();
         var again = book.attachMyonoCards(athlete, outcome.planId(), written);
 
         assertThat(written).hasSize(1);
@@ -273,7 +265,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     void theWrittenCardIsARealCard() {
         UUID athlete = ItUsers.insert(jdbc, "plan-cards-real");
         var outcome = book.create(athlete, runAndGym(List.of(), null));
-        List<UUID> written = builder.writeForAPlan(athlete, 2, List.of());
+        List<UUID> written = builder.createAll(athlete, proposed(2)).ids();
         book.attachMyonoCards(athlete, outcome.planId(), written);
         assertThat(written).hasSize(2);
         UUID card = written.get(0);
@@ -363,5 +355,24 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .as("senza risposta resta com'era").isNull();
         assertThat(schedules.findByUserIdAndIdIn(athlete, List.of(mine, theirs, run))).extracting(TrainingPlan::getId)
                 .containsExactlyInAnyOrder(mine, run);
+    }
+
+    /** Le schede come le propone il coach dopo i controlli: esercizi del catalogo, serie uguali, nessun carico. */
+    private List<app.myono.dto.GymCard> proposed(int cards) {
+        List<List<String>> ids = List.of(
+                List.of("Barbell_Bench_Press_-_Medium_Grip", "Seated_Cable_Rows", "Plank"),
+                List.of("Barbell_Squat", "Romanian_Deadlift", "Plank"));
+        List<app.myono.dto.GymCard> proposed = new java.util.ArrayList<>();
+        for (int card = 0; card < cards; card++) {
+            List<app.myono.dto.ScannedSchedule.ScannedExercise> exercises = ids.get(card).stream()
+                    .map(id -> new app.myono.dto.ScannedSchedule.ScannedExercise(
+                            // Il nome che dà il catalogo, come dopo GymCardCheck: è lui che tiene il collegamento.
+                            catalog.find(id).orElseThrow().name("it"),
+                            List.of(new app.myono.dto.ScannedSchedule.ScannedSet("10", null, (short) 120),
+                                    new app.myono.dto.ScannedSchedule.ScannedSet("10", null, (short) 120)), null, id))
+                    .toList();
+            proposed.add(new app.myono.dto.GymCard("Scheda " + (card + 1), "Perché.", exercises));
+        }
+        return proposed;
     }
 }

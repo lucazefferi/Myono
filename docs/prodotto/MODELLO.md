@@ -1270,7 +1270,7 @@ esercizio di equilibrio o su una gamba.
 resistenza, dolori, richieste a parole, dentro a un piano): ogni id era valido, e le schede sono state giudicate da una
 revisione severa, da preparatore, contro la letteratura, con le regole ritoccate fra un giro e l'altro. **Le schede di
 produzione possono essere diverse**: un campione di schede vere va guardato dopo il rilascio (`docs/lavoro/DA-FARE.md`
-§112). `docs/DECISIONI.md`, 2026-11-28.
+§112). `docs/DECISIONI.md`, 2026-11-28 (9).
 
 **Una seduta fatta si racconta con i km corsi (10/10).** La riga della seduta nel prompt dice la divisione delle ripetute
 (riscaldamento, ripetute, defaticamento) come un ordine solo per una seduta da fare; a seduta fatta la dice come «the PLAN, not

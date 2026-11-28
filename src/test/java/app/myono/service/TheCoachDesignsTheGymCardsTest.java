@@ -218,4 +218,40 @@ class TheCoachDesignsTheGymCardsTest {
                 .contains("leave \"day\" out").contains("COMPLETE them").contains("legs")
                 .doesNotContain("choose the days");
     }
+
+    @Test
+    @DisplayName("una divisione che non entra nelle schede chieste non arriva al coach, e non arriva «null»")
+    void aSplitThatDoesNotFitIsLeftToTheCoach() {
+        GymBrief twoDays = GymBrief.forOnboarding(2, app.myono.model.GymSplit.PUSH_PULL_LEGS, null);
+
+        assertThat(GymDesigner.requestBlock(twoDays, WEEK, List.of())).doesNotContain("null")
+                .doesNotContain("How they want the days split");
+        assertThat(GymDesigner.requestBlock(GymBrief.forOnboarding(3, app.myono.model.GymSplit.PUSH_PULL_LEGS, null),
+                WEEK, List.of())).contains("How they want the days split: Push/pull/legs");
+    }
+
+    @Test
+    @DisplayName("meno schede di quelle chieste non sono una proposta: la pagina chiede di riprovare")
+    void fewerCardsThanAskedAreNotAProposal() {
+        answering(back("Barbell_Deadlift", "Seated_Cable_Rows", "Plank"));
+
+        GymDraft draft = designer.design(ATHLETE, GymBrief.fromChat(2, 60, GymPlace.FULL_GYM, null), WEEK, List.of());
+
+        assertThat(draft.failed()).isTrue();
+        assertThat(draft.errorKey()).isEqualTo("plan.write.error.notUsable");
+    }
+
+    @Test
+    @DisplayName("una sostituzione per un posto che non era stato chiesto non tocca l'esercizio buono accanto")
+    void aReplacementForAnotherPlaceChangesNothing() {
+        answering(back("Barbell_Deadlift", "Rematore_Inventato", "Plank", "Seated_Cable_Rows"),
+                "{\"replacements\":[{\"card\":1,\"position\":1,\"id\":\"Barbell_Squat\",\"sets\":3,\"reps\":8,"
+                        + "\"rest\":120}]}",
+                "{\"replacements\":[{\"card\":1,\"position\":2,\"sets\":3,\"reps\":8,\"rest\":120}]}");
+
+        GymDraft draft = designer.design(ATHLETE, BRIEF, WEEK, List.of());
+
+        assertThat(draft.cards().get(0).exercises()).extracting(ScannedExercise::catalogId)
+                .containsExactly("Barbell_Deadlift", "Plank", "Seated_Cable_Rows");
+    }
 }
