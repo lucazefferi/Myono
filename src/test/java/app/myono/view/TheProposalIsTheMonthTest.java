@@ -49,8 +49,13 @@ class TheProposalIsTheMonthTest {
     }
 
     private static String page(int dropped, java.util.Set<LocalDate> ownDays, int myonoCards) {
+        return page(dropped, ownDays, myonoCards, List.of(november()));
+    }
+
+    private static String page(int dropped, java.util.Set<LocalDate> ownDays, int myonoCards,
+            List<PlannedSessionService.MonthGrid> months) {
         var outcome = new PlanBookService.Outcome(UUID.randomUUID(), null, null, 16, dropped, 0);
-        var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), List.of(november()), 1, ownDays);
+        var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), months, ownDays);
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", proposal);
         model.put("myonoCards", myonoCards);
@@ -65,7 +70,6 @@ class TheProposalIsTheMonthTest {
         assertThat(page).contains("ho fatto così: ti va bene?")
                 .contains("plan-proposal-month").contains("agenda-month-grid")
                 .containsPattern("data-sport=\"running\"").containsPattern("data-sport=\"strength\"")
-                .contains("nella pagina del piano, dopo il sì")
                 .doesNotContain("plan-session-row").doesNotContain("Settimana 1 di");
         assertThat(page).as("le caselle si guardano: non portano a programmare").doesNotContain("nuova=");
     }
@@ -82,6 +86,47 @@ class TheProposalIsTheMonthTest {
         // cerca il campo nel suo genitore (app.js, «Dettare in una casella»).
         assertThat(page).containsPattern("(?s)<span class=\"replan-field plan-note-field\">\\s*<textarea id=\"plan-proposal-words\""
                 + ".*?</textarea>\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden");
+    }
+
+    /** Un mese qualunque, vuoto: la griglia di sei settimane dal lunedì. */
+    private static PlannedSessionService.MonthGrid month(YearMonth month) {
+        LocalDate first = month.atDay(1).minusDays(month.atDay(1).getDayOfWeek().getValue() - 1);
+        List<PlannedSessionService.MonthCell> cells = new ArrayList<>();
+        for (int i = 0; i < 42; i++) {
+            LocalDate day = first.plusDays(i);
+            cells.add(new PlannedSessionService.MonthCell(day, YearMonth.from(day).equals(month), false, false, List.of()));
+        }
+        return new PlannedSessionService.MonthGrid(month, cells);
+    }
+
+    /**
+     * Luca, 29/11, con un piano di otto mesi: *«non mi fa vedere tutto il calendario ma solo i primi tre mesi, perché?»*, e
+     * fra le due strade la seconda: i primi tre aperti, gli altri ripiegati sotto, che si aprono lì senza cambiare pagina.
+     * Fino ad allora gli altri mesi si vedevano solo dopo il sì.
+     */
+    @Test
+    @DisplayName("i primi tre mesi aperti, gli altri ripiegati sotto «Mostra gli altri N mesi», fino all'ultimo")
+    void theOtherMonthsAreFolded() {
+        List<PlannedSessionService.MonthGrid> eight = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            eight.add(month(YearMonth.of(2026, 11).plusMonths(i)));
+        }
+        String page = page(0, java.util.Set.of(), 0, eight);
+        int fold = page.indexOf("plan-proposal-more-months");
+        assertThat(fold).as("la piega c'è").isPositive();
+        String before = page.substring(0, fold);
+        String folded = page.substring(fold, page.indexOf("</details>", fold));
+        assertThat(before.split("plan-proposal-month\"", -1)).as("tre mesi aperti").hasSize(4);
+        assertThat(folded.split("plan-proposal-month\"", -1)).as("cinque ripiegati").hasSize(6);
+        assertThat(folded).contains("Mostra gli altri 5 mesi, fino a giugno 2027")
+                .containsPattern("<summary class=\"btn btn-secondary\">")
+                .as("chiusa finché non la si tocca").doesNotContain(" open");
+        assertThat(page).as("niente più rimando alla pagina del piano").doesNotContain("li vedi nella pagina del piano");
+
+        String one = page(0, java.util.Set.of(), 0, eight.subList(0, 4));
+        assertThat(one).contains("Mostra l’altro mese, fino a febbraio 2027");
+        assertThat(page(0, java.util.Set.of(), 0, eight.subList(0, 3))).as("tre mesi: niente piega")
+                .doesNotContain("plan-proposal-more-months");
     }
 
     /**

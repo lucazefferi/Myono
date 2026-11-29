@@ -274,6 +274,8 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: le scrive Myono per questo piano.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
+
 > **[v4.649] (2026-11-29)** **«Sì, metti a calendario» mostra un'attesa**: con le schede che Myono deve scrivere, «Myono sta scrivendo le tue N schede: ci vuole circa un minuto.», e sotto «Se la pagina non va avanti, il piano lo trovi comunque in «Piani»», con il collegamento; altrimenti «Metto il piano in calendario…» - *fino alla v4.647 la pagina restava ferma senza un segno per tutta la scrittura delle schede* (`docs/DECISIONI.md`, 2026-11-29 (4)).
 
 > **[v4.648] (2026-11-29)** **Nell'ingresso i consensi del telefono si scelgono, e il passo non si salta**: il passo «Scegli i

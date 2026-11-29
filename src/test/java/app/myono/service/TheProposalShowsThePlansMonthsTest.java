@@ -25,6 +25,17 @@ class TheProposalShowsThePlansMonthsTest {
     }
 
     @Test
+    @DisplayName("i mesi vanno dal primo all'ultimo, tutti (29/11: fino ad allora al più tre), con un tetto di difesa")
+    void everyMonthOfThePlan() {
+        assertThat(PlanProposals.monthsOf(LocalDate.of(2026, 11, 29), LocalDate.of(2027, 6, 3)))
+                .hasSize(8).startsWith(java.time.YearMonth.of(2026, 11)).endsWith(java.time.YearMonth.of(2027, 6));
+        assertThat(PlanProposals.monthsOf(LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 29)))
+                .containsExactly(java.time.YearMonth.of(2026, 11));
+        assertThat(PlanProposals.monthsOf(LocalDate.of(2026, 1, 1), LocalDate.of(2030, 1, 1)))
+                .as("un piano dura al più 52 settimane: oltre, una difesa").hasSize(PlanProposals.MOST_MONTHS);
+    }
+
+    @Test
     @DisplayName("un'ultima seduta oltre la fine allunga fino a lei")
     void orTheLastSession() {
         assertThat(PlanProposals.lastDay(ENDS, List.of(LocalDate.of(2026, 12, 1), LocalDate.of(2027, 2, 3))))
