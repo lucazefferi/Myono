@@ -74,7 +74,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > della chat, di chi scrive un piano o una scheda (`ReportFacts`, dentro `LabFacts`) e nel prompt dei riquadri «Oggi» e delle schede
 > della home. L'istruzione dice di tenerli presenti nei consigli su carico, esercizi, recupero e dolore della zona senza aspettare di
 > essere chiesti, di dire quale referto e quanto è vecchio, mai una diagnosi, mai un referto trascritto in una nota. Salvarne,
-> correggerne o toglierne uno riscrive il consiglio di «Oggi» (`docs/DECISIONI.md`, 2026-11-20 (2)).
+> correggerne o toglierne uno, o spegnere e riaccendere il consenso, riscrive il consiglio di «Oggi» (`docs/DECISIONI.md`, 2026-11-20 (2) e 2026-11-29 (2)).
 
 Ci sono anche chiamate interne che l'atleta non legge come consigli: il riassunto della
 conversazione, l'estrazione di una nota da cio' che l'atleta ha scritto, la lettura del carico di un
@@ -206,8 +206,8 @@ lì la carta sceglie Java, dal catalogo degli allenamenti, per lo stimolo chiest
 
 **Dal 25/10 il coach legge le analisi** (`LabFacts`, nella chat e in `AthletePortrait`, non nei riquadri della home): l'ultimo
 valore di ogni esame **del catalogo**, per chiave (`ferritin`, non il nome scritto), con i giorni dal prelievo contati da
-Java e «sotto» o «sopra il riferimento» detto da Java, dal riferimento del laboratorio. Solo con «Analisi al coach» acceso
-in «I tuoi consensi»: spento, la query non restituisce niente. Gli esami fuori catalogo arrivano solo contati, perché il
+Java e «sotto» o «sopra il riferimento» detto da Java, dal riferimento del laboratorio. Solo con il consenso «Analisi» acceso
+in «I tuoi consensi» (fino al 29/11 «Analisi al coach»): spento, la query non restituisce niente. Gli esami fuori catalogo arrivano solo contati, perché il
 blocco sta nel messaggio di sistema e il nome scritto può essere un farmaco. L'istruzione del blocco: non è una diagnosi,
 mai un integratore, una dose di ferro o vitamine o un farmaco; un valore fuori che conta per l'allenamento si dice, si
 rimanda al medico, e si lega solo al carico, al recupero e a come l'atleta sta. «Basso» e «alto» non li decide mai il

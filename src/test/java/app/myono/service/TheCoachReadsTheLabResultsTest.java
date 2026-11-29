@@ -54,7 +54,7 @@ class TheCoachReadsTheLabResultsTest {
     }
 
     @Test
-    @DisplayName("senza analisi, o con «Analisi al coach» spento, il blocco non c'è")
+    @DisplayName("senza analisi, o con il consenso alle analisi spento, il blocco non c'è")
     void nothingToSayIsNothing() {
         StringBuilder text = new StringBuilder();
         LabFacts.appendTo(text, List.of(), TODAY);

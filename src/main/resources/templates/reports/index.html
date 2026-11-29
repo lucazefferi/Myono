@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   «Referti» (20/11): il mock approvato, con le risposte di Luca e Davide - la voce nel menu sotto «Corpo e nutrizione», i referti
-  divisi per zona («Ginocchio destro», «Spalla sinistra») come le schede, il coach che li tiene SEMPRE presenti (nessun interruttore) e
+  divisi per zona («Ginocchio destro», «Spalla sinistra») come le schede, il coach che li tiene presenti finché il consenso è acceso in «I tuoi consensi» (dal 29/11; fino ad allora SEMPRE) e
   il consiglio della home che si riscrive a ogni referto.
 
   In cima il bottone che carica, poi le zone con i loro referti. Una voce apre la sua pagina (reports/report.html). Due fogli, ognuno
@@ -32,7 +32,10 @@
     <p class="muted" th:unless="${reportScanAvailable}" th:text="#{reports.error.unavailable}">
         Reading photos is not available on this installation.</p>
     <p class="muted lab-note" th:text="#{reports.note}">The photos are read and thrown away. This is not a diagnosis.</p>
-    <p class="muted lab-note" th:text="#{reports.coachAlways}">The coach always takes your reports into account.</p>
+    <p class="muted lab-note" th:if="${overview.consentOn() != null}" th:text="#{reports.coachKnows}">The coach takes your reports into account.</p>
+    <p class="muted lab-note" th:if="${overview.consentOn() == null and !overview.isEmpty()}">
+        <th:block th:text="#{reports.consentOff}">The consent is off.</th:block>
+        <a th:href="@{/consensi(consenso='referti')} + '#consenso-referti'" th:text="#{reports.consentOff.go}">Your consents</a></p>
 
     <p class="muted lab-empty" th:if="${overview.isEmpty()}" th:text="#{reports.empty}">No reports yet.</p>
 

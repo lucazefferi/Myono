@@ -150,7 +150,7 @@ public class LabController {
 
     /**
      * «+ Integra referto» con le foto (25/10): la lettura di sempre, e quello che ha letto torna nel foglio di controllo
-     * di questa voce. La voce c'è, quindi il consenso c'è (ritirarlo cancella le voci): senza, non si legge.
+     * di questa voce. La voce può esserci con il consenso spento da «I tuoi consensi» (29/11): allora non si legge.
      */
     @PostMapping("/analisi/referto/{id}/leggi")
     public String readMore(@PathVariable("id") String id,
@@ -381,15 +381,13 @@ public class LabController {
 
     /**
      * Il sì del pop-up delle analisi mai concesse (29/11, come le letture del telefono): il consenso con il testo
-     * della casella del foglio ({@code labs.consent.ask}), e l'interruttore acceso, perché è quello che il tocco chiedeva.
-     * Si torna alla pagina, con la riga che dice «Acceso ora ✓».
+     * della casella del foglio ({@code labs.consent.ask}), acceso ({@link LabService#consentToRead} riaccende anche uno
+     * spento, se il modulo arriva da una pagina rimasta aperta: è comunque il sì dell'atleta). Si torna alla pagina, con la
+     * riga che dice «Acceso ora ✓».
      */
     @PostMapping("/analisi/consenso")
     public String grantFromTheSwitch(RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-        Instant now = Instant.now();
-        labs.consentToRead(userId, true, now);
-        labs.coach(userId, true, now);
+        labs.consentToRead(currentUser.get().id(), true, Instant.now());
         redirect.addFlashAttribute("labCoachChanged", true);
         return "redirect:/consensi#consenso-analisi";
     }

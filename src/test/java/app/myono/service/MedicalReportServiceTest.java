@@ -126,6 +126,7 @@ class MedicalReportServiceTest {
         assertThat(service.consentToRead(ATHLETE, false, off)).as("spento, senza casella non si legge").isFalse();
         assertThat(service.consentToRead(ATHLETE, true, off.plusSeconds(60))).isTrue();
         verify(repository).coach(ATHLETE, true, off.plusSeconds(60));
+        verify(events).publishEvent(new ReportSaved(ATHLETE));
     }
 
     @Test
@@ -183,6 +184,42 @@ class MedicalReportServiceTest {
         when(coach.ask(any(), any(), any(), any(), any())).thenReturn(GymCoachReply.unavailable("reports.explain.error.busy"));
         assertThat(service.explain(ATHLETE, id, Instant.now())).isEqualTo("reports.explain.error.busy");
         verify(repository, never()).setExplanation(any(), any(), any(), any());
+
+        // Il referto c'è e il consenso è spento: la frase dice dove si riaccende, e il modello non si chiama.
+        org.mockito.Mockito.clearInvocations(coach);
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), Instant.now())));
+        assertThat(service.explain(ATHLETE, id, Instant.now())).isEqualTo("reports.explain.off");
+        verify(coach, never()).ask(any(), any(), any(), any(), any());
+    }
+
+    /**
+     * Spegnere o riaccendere i referti avvisa la home come un referto salvato (revisione del 29/11): il referto non è
+     * nell'impronta dei fatti, e senza l'evento il consiglio di «Oggi» scritto con i referti restava a schermo. Un tocco che
+     * non cambia niente, o senza consenso, non riscrive niente.
+     */
+    @Test
+    @DisplayName("spegnere e riaccendere i referti riscrive il consiglio di «Oggi»; un tocco che non cambia niente no")
+    void theSwitchTellsTheHome() {
+        Instant given = Instant.parse("2026-11-20T09:00:00Z");
+        Instant off = Instant.parse("2026-11-29T10:00:00Z");
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(given, null)),
+                Optional.of(new MedicalReportRepository.Consent(given, off)));
+        service.coach(ATHLETE, false, off);
+        verify(repository).coach(ATHLETE, false, off);
+        verify(events, org.mockito.Mockito.times(1)).publishEvent(new ReportSaved(ATHLETE));
+
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(given, off)));
+        service.coach(ATHLETE, false, off);
+        verify(events, org.mockito.Mockito.times(1)).publishEvent(new ReportSaved(ATHLETE));
+
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(given, off)),
+                Optional.of(new MedicalReportRepository.Consent(given, null)));
+        service.coach(ATHLETE, true, off.plusSeconds(60));
+        verify(events, org.mockito.Mockito.times(2)).publishEvent(new ReportSaved(ATHLETE));
+
+        when(repository.consent(ATHLETE)).thenReturn(Optional.empty());
+        service.coach(ATHLETE, true, off.plusSeconds(120));
+        verify(events, org.mockito.Mockito.times(2)).publishEvent(new ReportSaved(ATHLETE));
     }
 
     @Test

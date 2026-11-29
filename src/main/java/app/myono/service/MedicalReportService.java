@@ -79,11 +79,17 @@ public class MedicalReportService {
     /**
      * Accende o spegne il consenso ai referti (29/11, come le analisi): spento non se ne leggono né salvano di nuovi e il coach
      * non li vede ({@link MedicalReportRepository#latestForTheCoach}), ma quelli salvati restano. Senza consenso non succede
-     * niente.
+     * niente. Un cambio vero avvisa la home come un referto salvato ({@link ReportSaved}): il referto non è nell'impronta dei
+     * fatti, e senza l'evento il consiglio di «Oggi» scritto con i referti restava a schermo dopo lo spegnimento (revisione
+     * del 29/11). Un tocco che non cambia niente non riscrive niente.
      */
     public void coach(UUID userId, boolean on, Instant when) {
+        boolean was = reports.consent(userId).map(MedicalReportRepository.Consent::on).orElse(false);
         reports.coach(userId, on, when);
         log.info("Medical reports consent switched {} by user {}", on ? "on" : "off", userId);
+        if (was != on && reports.consent(userId).isPresent()) {
+            events.publishEvent(new ReportSaved(userId));
+        }
     }
 
     /** Una zona della pagina con i suoi referti, il più recente per primo. */
@@ -163,7 +169,8 @@ public class MedicalReportService {
      * fornitore del modello.
      */
     public boolean consentToRead(UUID userId, boolean ticked, Instant when) {
-        if (reports.consent(userId).filter(MedicalReportRepository.Consent::on).isPresent()) {
+        Optional<MedicalReportRepository.Consent> before = reports.consent(userId);
+        if (before.filter(MedicalReportRepository.Consent::on).isPresent()) {
             return true;
         }
         if (!ticked) {
@@ -171,6 +178,10 @@ public class MedicalReportService {
         }
         reports.grantConsent(userId, when);
         reports.coach(userId, true, when);
+        if (before.isPresent()) {
+            // Era spento, con i referti salvati: tornano al coach, e il consiglio di «Oggi» li riprende.
+            events.publishEvent(new ReportSaved(userId));
+        }
         log.info("Medical reports consent given by user {}", userId);
         return true;
     }
@@ -293,8 +304,12 @@ public class MedicalReportService {
      */
     public String explain(UUID userId, UUID reportId, Instant when) {
         Optional<MedicalReport> found = reports.ofReport(userId, reportId);
-        if (found.isEmpty() || reports.consent(userId).filter(MedicalReportRepository.Consent::on).isEmpty()) {
+        if (found.isEmpty()) {
             return "reports.error.gone";
+        }
+        if (reports.consent(userId).filter(MedicalReportRepository.Consent::on).isEmpty()) {
+            // Il referto c'è, il consenso è spento: la frase dice dove si riaccende, non «non c'è più» (revisione del 29/11).
+            return "reports.explain.off";
         }
         MedicalReport report = found.get();
         GymCoachReply reply = coach.ask(userId, "report-explain", EXPLAIN_RULES, athleteLine(userId, report)
