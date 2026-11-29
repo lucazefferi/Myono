@@ -274,7 +274,7 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.647] (2026-11-29)** **I referti hanno «Referti al coach»**, come le analisi: in «I tuoi consensi» un interruttore, e sotto «Ritira il consenso», che cancella i referti salvati. Spento, i referti restano nella pagina e il coach non li vede - *fino alla v4.646 il coach li conosceva sempre, e per non farglieli vedere si eliminavano* (`docs/DECISIONI.md`, 2026-11-29 (2)).
+> **[v4.647] (2026-11-29)** **I referti hanno «Referti al coach»**, come le analisi: in «I tuoi consensi» un interruttore, e sotto «Ritira il consenso», che cancella i referti salvati. Spento, i referti restano nella pagina e il coach non li vede - *fino alla v4.646 il coach li conosceva sempre, e per non farglieli vedere si eliminavano*. **Senza consenso, «Analisi al coach» e «Referti al coach» si accendono come le letture del telefono**: il tocco apre un pop-up con il testo della casella del foglio, e «Conferma» dà il consenso e accende - *fino alla v4.646 l'interruttore era fermo, e il consenso si dava solo caricando* (`docs/DECISIONI.md`, 2026-11-29 (2)).
 
 > **[v4.646] (2026-11-29)** **Il foglio per caricare dice solo la sua pagina**: «Carica le analisi» dalle analisi, «Carica i referti» dai referti - *fino alla v4.644 «Carica referti o analisi» da tutte e due*. La lettura resta una, e una parte dell'altra sezione va al suo foglio come prima. Con il consenso già dato, al posto della casella una riga dice il giorno e porta a «I tuoi consensi» (`docs/DECISIONI.md` 2026-11-29).
 > **[v4.645] (2026-11-28)** **La proposta di un piano mostra i mesi di tutte le settimane chieste**, con le sedute che c'erano già spente e quelle del piano accese, e una riga che lo dice; e prima del «Sì» quante sedute sono entrate e perché le altre no («Ho inserito 1 seduta su 8: negli altri giorni hai già altri allenamenti», la stessa frase dopo il sì). *Fino alla v4.643 i mesi arrivavano all'ultima seduta scritta, le sedute erano disegnate uguali e la frase arrivava dopo il sì* (`docs/DECISIONI.md` 2026-11-28 (15)).
@@ -3712,7 +3712,7 @@ informativo senza vendor lock-in.
 > modi diversi ha una chiave sola (il catalogo `LabAnalyte`, poi il modello, poi il nome), e la pagina mostra i referti
 > come voci (vedi [v4.276]), ogni valore con «basso», «alto» o «nei limiti» dal riferimento del laboratorio; ogni
 > esame apre il suo andamento, un punto per prelievo nell'unità dell'ultimo (vedi [v4.278]), con la fascia del riferimento. Un referto
-> si elimina dalla sua pagina. Il consenso (art. 9) si chiede alla prima lettura con una casella, e in «I tuoi consensi»
+> si elimina dalla sua pagina. Il consenso (art. 9) si chiede alla prima lettura con una casella, o dal pop-up di «Analisi al coach» mai concesso (**[v4.647]**), e in «I tuoi consensi»
 > «Analisi al coach» decide se l'ultimo valore di ogni esame del catalogo arriva al coach della chat e a chi scrive un
 > piano o una scheda; «Ritira il consenso» cancella tutto (`docs/DECISIONI.md`, 2026-10-25 (3)).
 > **[v4.276] (2026-10-25)** **Ogni referto è una voce** con un nome scelto dall'atleta (proposto «Analisi del» e la data,

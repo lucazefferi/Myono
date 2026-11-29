@@ -668,7 +668,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
-- 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, e il coach li vede solo acceso
+- 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, il coach li vede solo acceso, e senza consenso tutti e due si accendono con il pop-up
 
 ### Interfaccia e marchio
 
@@ -55296,7 +55296,7 @@ referti), non toccati qui.
 
 **Prove**: `TheLabPagesRenderTest`, `TheReportPagesRenderTest`. Catture in Bento e Galassia, 360 e 402.
 
-## 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, e il coach li vede solo acceso
+## 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, il coach li vede solo acceso, e senza consenso tutti e due si accendono con il pop-up
 
 **Cosa non andava.** In «I tuoi consensi» le analisi hanno «Analisi al coach» con l'interruttore (V174), i referti no: una riga
 «Lettura dei miei referti» con la data e sotto «Ritira e elimina tutto». Era voluto, il 20/11 (2): *«il coach deve SEMPRE
@@ -55320,9 +55320,19 @@ semplici si chiede come prima.
 **Non fatto, e perché.**
 - **Spegnere non riscrive subito il consiglio di «Oggi»**: un referto salvato o tolto lo fa (`ReportSaved`), l'interruttore no,
   come quello delle analisi. Il consiglio già scritto resta fino alla sua prossima riscrittura.
-- **Senza consenso l'interruttore è fermo**, come quello delle analisi: il consenso si dà alla prima lettura, con il suo testo.
-  Luca ha chiesto lo stesso giorno perché lì non si accende come le letture del telefono; la risposta è nella conversazione e la
-  scelta resta sua.
 
-**Prove**: `TheConsentsPageTest.theReportsHaveTheCoachSwitch`; su PostgreSQL `TheReportNoticeIsAnsweredOnceIT.theCoachSwitch`
-(spento al coach niente, riacceso tornano, senza consenso nessuna riga scritta).
+**E senza consenso l'interruttore si accende come quelli del telefono, per analisi e referti.** Luca, lo stesso giorno: *«non
+posso attivare direttamente lo switch di analisi [...] perché questa discrepanza?»*, e poi *«fallo adesso allineando gli
+interruttori dei referti e delle analisi con quello che c'è attualmente per [...] gli altri switch»*. Fino a qui, senza consenso,
+l'interruttore era disegnato fermo e la frase diceva di caricare un foglio. Il GDPR non chiedeva la differenza: passi e sonno sono
+dati sanitari come analisi e referti, e il consenso esplicito si può dare con un pop-up come con una casella. Ora il tocco apre un
+pop-up come quello delle letture (25/10), con **il testo della casella del foglio** (`labs.consent.ask`, `reports.consent.ask`: è
+il testo a cui si dice sì, e la sua versione resta quella), e «Conferma» manda `POST /analisi/consenso` o `/referti/consenso`, che
+scrivono il consenso e accendono l'interruttore; senza script `?consenso=analisi` o `?consenso=referti` lo disegna aperto. La
+casella nel foglio resta, per chi carica senza passare da qui. La riga dice «Non ancora concesso: tocca per accenderlo», come le
+letture.
+
+**Prove**: `TheConsentsPageTest.theReportsHaveTheCoachSwitch`, `TheLabPagesRenderTest.theConsentsPageHasTheLabs` (l'interruttore
+che apre il pop-up, il pop-up con il testo della casella, aperto dall'indirizzo); su PostgreSQL
+`TheReportNoticeIsAnsweredOnceIT.theCoachSwitch` (spento al coach niente, riacceso tornano, senza consenso nessuna riga scritta).
+Catture in Bento e Galassia, 360 e 402, con il tocco vero che apre il pop-up.
