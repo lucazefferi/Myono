@@ -5112,7 +5112,7 @@ modifico»*; l'annulla le butta.
 sottofondo e modificabili, mesi con il nome della scheda per giorno, «Sì» che non chiama il modello), il disegno tecnico (le
 schede in sessione, mai nel database prima del sì; nessuna migrazione), tre difetti trovati per strada (meno giorni che sedute
 senza dirlo, sette palestre che non scrivono schede, la scheda svuotata), sei lotti e le decisioni di Luca del 29/11 (§7).
-**Niente è nel codice.** **Se non si fa:** chi fa scrivere le schede a Myono le vede solo dopo aver confermato, e ogni
+**Nel codice c'è solo il lotto 1** (l'attesa sul «Sì», DECISIONI 2026-11-29 (4)); il resto no. **Se non si fa:** chi fa scrivere le schede a Myono le vede solo dopo aver confermato, e ogni
 conferma lenta sembra un bottone rotto.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
@@ -5187,7 +5187,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§111** | I commenti della Home: riscrivere solo il riquadro toccato, e il 25% | dall'analisi di Davide del 28/11: un riquadro riscritto solo per i fatti che legge; alzare la parte automatica | la query dei costi della settimana del 3/12; Luca per il 25% | in lista (28/11) |
 | **§112** | Schede di palestra: l'intensità (RIR) e quello che Davide deve rileggere | dal 28/11 le schede le progetta il modello con le regole di Davide come contesto; restano l'intensità per esercizio (lotto 2, con una migrazione), la rilettura di `GymRules.TEXT`, un campione di schede vere dopo il rilascio, la riscrittura di un testo trattenuto; la progressione non si tocca | Davide: `GymRules.TEXT`, la dose per gli sport di resistenza (3-4×5 al posto di 3×8) e la regola dai 60 anni; il rilascio, per il campione | in lista (28/11) |
 | **§113** | Ottimizzare le sincronizzazioni | i dati da fuori senza aprire l'app: HealthKit in sottofondo su iPhone, un lavoro periodico su Android, la notifica con il §101, Garmin diretto se Garmin ci accetta | il conto di GitHub Actions, il programma partner di Garmin | in lista (29/11) |
-| **§114** | «Nuovo piano»: prima le schede di Myono, poi i mesi | la specifica è in `SCHEDE-PRIMA-DEL-PIANO.md`: schede scritte in sottofondo e modificabili prima dei mesi, «Sì» senza modello, tre difetti trovati, sei lotti | la lettura di Luca; le sei decisioni sono prese (29/11) | **specifica scritta il 29/11, da approvare; il lotto 1 si fa subito** |
+| **§114** | «Nuovo piano»: prima le schede di Myono, poi i mesi | la specifica è in `SCHEDE-PRIMA-DEL-PIANO.md`: schede scritte in sottofondo e modificabili prima dei mesi, «Sì» senza modello, tre difetti trovati, sei lotti | la lettura di Luca; le sei decisioni sono prese (29/11) | **specifica scritta il 29/11, da approvare; il lotto 1 è fatto (29/11)** |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

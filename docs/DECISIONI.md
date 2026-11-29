@@ -55406,13 +55406,21 @@ schede, ma a 31 secondi chi aspettava ha chiuso la richiesta, e in quei secondi 
 quella strada).
 
 **Cosa si è deciso.** Il modulo del sì nomina la sua attesa (`data-waiting="plan-confirm-wait"`): al tocco il bottone si spegne
-e sotto compare *«Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto. Resta su questa pagina.»*
-(`trainingPlan.proposal.wait.cards`), o *«Metto il piano in calendario…»* quando non ci sono schede da scrivere. È il lotto 1
+e sotto compare *«Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto.»* (`trainingPlan.proposal.wait.cards`), con
+`role="status"` perché un lettore di schermo la dica, o *«Metto il piano in calendario…»* quando non ci sono schede da scrivere.
+Con le schede, sotto, *«Ancora qui dopo un minuto? Il piano lo trovi lo stesso in «Piani»»*: se la richiesta si interrompe il
+piano nasce lo stesso, e la prima versione diceva *«Resta su questa pagina»*, cioè di aspettare una pagina che non sarebbe mai
+arrivata (revisione del 29/11). Il conto delle schede è uno solo, `PlanBookService.myonoCardsOf`, per la frase, l'attesa e la
+conferma (erano due copie). È il lotto 1
 della §113 di `DA-FARE.md`, fatto subito per decisione di Luca.
 
 **Non fatto, e perché.** La richiesta resta lunga: le schede scritte in sottofondo e mostrate prima dei mesi sono i lotti 4-6
 della specifica (`docs/lavoro/SCHEDE-PRIMA-DEL-PIANO.md`), che Luca deve ancora leggere. Se il telefono chiude la richiesta,
-il piano nasce lo stesso e la pagina resta sull'attesa: il secondo tocco che porta al piano già creato è con quei lotti.
+il piano nasce lo stesso e la pagina resta sull'attesa, con il collegamento a «Piani»: il secondo tocco che porta al piano già creato è con quei lotti.
+
+Il numero dell'attesa ha i limiti della frase di oggi: con più palestre del tetto delle schede (sette con «Nuove») o meno
+giorni che sedute dice un numero che la conferma non scrive; lo correggono i lotti 2 e 3. E durante l'attesa «No, cambio
+qualcosa» resta toccabile.
 
 **Prove**: `TheProposalIsTheMonthTest.theYesWaitsInSight`, vista rossa prima del cambio. Catture in Bento e Galassia, 360 e
 402, con il tocco vero.

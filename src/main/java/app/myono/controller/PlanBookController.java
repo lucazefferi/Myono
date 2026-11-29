@@ -493,10 +493,9 @@ public class PlanBookController {
             return refused(proposal.outcome().error() == null ? "trainingPlan.error.gone" : proposal.outcome().error(),
                     pending.draft(), redirect);
         }
-        int gymDays = PlanBookService.gymDaysOf(pending.request());
         model.addAttribute("proposal", proposal);
         model.addAttribute("myonoCards", programme.isAvailable()
-                ? Math.max(0, gymDays - Math.min(pending.cards().size(), gymDays)) : 0);
+                ? PlanBookService.myonoCardsOf(pending.request(), pending.cards()) : 0);
         model.addAttribute("generatorOn", programme.isAvailable());
         return "training/plan-proposal";
     }
@@ -598,8 +597,7 @@ public class PlanBookController {
         // schede spuntate che palestre a settimana. Dopo il piano e fuori dalla sua transazione, perché chiamano il modello
         // (il ripiego di Java senza): se non si scrivono, le palestre restano quelle del generatore.
         PlanCalendar.Written written = new PlanCalendar.Written(outcome.written(), outcome.dropped(), outcome.counted());
-        int gymDays = PlanBookService.gymDaysOf(request);
-        int missing = gymDays - Math.min(cards.size(), gymDays);
+        int missing = PlanBookService.myonoCardsOf(request, cards);
         if (missing > 0 && programme.isAvailable()) {
             // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
             written = book.attachMyonoCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing, cards))
