@@ -2,6 +2,7 @@ package app.myono.service;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -57,7 +58,6 @@ public class OnboardingService {
     private final UserAccountRepository users;
     private final UserDisciplineRepository disciplines;
     private final UserGoalRepository goals;
-    private final TrainingHistoryService history;
     private final TrainingPlanService plans;
     private final MemoryService memory;
     /** I piani aperti: il passo «Il tuo allenamento» (31/10) è fatto con un piano o una scheda. */
@@ -68,12 +68,11 @@ public class OnboardingService {
      * done?". None of the work is here — the setup owns no data of its own, which is the whole design.
      */
     public OnboardingService(UserAccountRepository users, UserDisciplineRepository disciplines,
-            UserGoalRepository goals, TrainingHistoryService history, TrainingPlanService plans,
+            UserGoalRepository goals, TrainingPlanService plans,
             MemoryService memory, MacroCycleRepository macroCycles) {
         this.users = users;
         this.disciplines = disciplines;
         this.goals = goals;
-        this.history = history;
         this.plans = plans;
         this.memory = memory;
         this.macroCycles = macroCycles;
@@ -168,10 +167,10 @@ public class OnboardingService {
             case NOTES -> memory.listAll(userId).stream()
                     .anyMatch(note -> note.source() == MemorySource.SELF_REPORT
                             || note.source() == MemorySource.CHAT_NOTE);
-            // Either door counts. A connected account will fill the history by itself in a minute or
-            // two, and an uploaded file has already filled it — asking again in either case would be
-            // asking about a decision the athlete has visibly made.
-            case SYNC -> history.count(userId) > 0;
+            // Since 29/11 the consents of the phone's readings, chosen on this screen - all, some or none -, and not
+            // the history: a file uploaded before is no answer to what the phone may read. Who closed the setup before
+            // the question existed is not sent back to it.
+            case SYNC -> phoneReadsChosen(userId);
             case WELCOME, DONE -> true;
         };
     }
@@ -238,11 +237,12 @@ public class OnboardingService {
      * these two; what it did not refuse was leaving altogether, so "più tardi" was a way out of a
      * question the whole application is built on.
      *
-     * <p>Only the required two — the body figures and the disciplines — and that is not a softening of
-     * what was asked. Everything else on the walk is genuinely optional, some of it is not even offered
-     * on every account (a gym schedule to a runner), and a gate
-     * standing on an optional answer is a gate nobody can open. These two are what the coach cannot
-     * work without.
+     * <p>Only the required ones — the body figures and the disciplines, what the coach cannot work without, and since 29/11
+     * the choice of the phone's consents, which can be all «no» and so is always a gate that opens — and that is not a
+     * softening of what was asked. Everything else on the walk is genuinely optional, some of it is not even offered
+     * on every account (a gym schedule to a runner), and a gate standing on an optional answer is a gate nobody can open.
+     * While the consents are not chosen, every page outside the walk sends the athlete back to them: the answer is one
+     * tap away, «Avanti».
      *
      * <p>It says nothing about whether the setup was closed. That is the caller's question, and the
      * answer differs: during the first walk this blocks the rest of the application, and afterwards it
@@ -279,7 +279,7 @@ public class OnboardingService {
     @Transactional
     public boolean close(UUID userId) {
         if (firstMissingRequired(userId).isPresent()) {
-            // Not while the two required questions are open. A "later" that closed the setup was a hole
+            // Not while a required question is open (three since 29/11). A "later" that closed the setup was a hole
             // underneath the required half until 30/08: it wrote the done-date, and the done-date was the
             // only thing standing between a brand-new account and the whole application with no weight
             // and no declared sport in it. A stale page or a hand-made request still meets this.
@@ -309,8 +309,24 @@ public class OnboardingService {
         return switch (step) {
             case BODY -> hasEssentials(userId);
             case SPORTS -> !disciplines.findFor(userId).isEmpty();
+            case SYNC -> phoneReadsChosen(userId);
             default -> true;
         };
+    }
+
+    /** Se l'atleta ha scelto i consensi del telefono, o ha chiuso l'ingresso prima che la domanda ci fosse (29/11). */
+    private boolean phoneReadsChosen(UUID userId) {
+        UserAccount account = require(userId);
+        return account.getPhoneReadsChosenAt() != null || account.getOnboardingDoneAt() != null;
+    }
+
+    /**
+     * I consensi del telefono scelti nel passo «Sincronizza» (29/11): quello che è acceso resta acceso, il resto resta spento,
+     * e la scelta c'è. Lo chiama «Avanti» del passo e «Accendi tutti».
+     */
+    @Transactional
+    public void choosePhoneReads(UUID userId, Instant when) {
+        require(userId).choosePhoneReads(when);
     }
 
     private UserAccount require(UUID userId) {

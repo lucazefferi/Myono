@@ -172,7 +172,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.40";
+    public static final String POLICY_VERSION = "1.41";
 
     /**
      * La versione dell'informativa accettata alla registrazione, con il consenso di
@@ -218,6 +218,13 @@ public class UserAccount {
      */
     @Column(name = "onboarding_done_at")
     private Instant onboardingDoneAt;
+
+    /**
+     * Quando l'atleta ha scelto i consensi delle letture del telefono nel passo «Sincronizza» dell'ingresso (V263, 29/11):
+     * accesi tutti, alcuni o nessuno. Nullo finché non è passato da lì.
+     */
+    @Column(name = "phone_reads_chosen_at")
+    private Instant phoneReadsChosenAt;
 
     /**
      * The three answers taken before anything is written for this athlete. See {@code AthleteIntake}
@@ -609,6 +616,17 @@ public class UserAccount {
     /** Closes the guided setup. Only ever set from {@code OnboardingService}, which keeps it idempotent. */
     public void markOnboardingDone() {
         this.onboardingDoneAt = Instant.now();
+    }
+
+    public Instant getPhoneReadsChosenAt() {
+        return phoneReadsChosenAt;
+    }
+
+    /** I consensi del telefono scelti, la prima volta: una scelta rifatta non sposta la data. */
+    public void choosePhoneReads(Instant when) {
+        if (phoneReadsChosenAt == null) {
+            phoneReadsChosenAt = when;
+        }
     }
 
     /** Opens it again, for an athlete who asks to be walked through a second time. */

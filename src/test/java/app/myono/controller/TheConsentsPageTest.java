@@ -195,6 +195,26 @@ class TheConsentsPageTest {
     }
 
     /**
+     * Le stesse righe nel passo «Sincronizza» dell'ingresso (29/11, Luca: «se schiaccio salute, esce dall'onboarding e mi porta
+     * direttamente all'home page»): ogni interruttore e ogni pop-up mandano sotto /welcome/sync, che il cancello dell'ingresso
+     * fa passare, e fuori dall'ingresso restano quelli di «I tuoi consensi».
+     */
+    @Test
+    @DisplayName("dentro all'ingresso gli interruttori e i pop-up mandano sotto /welcome/sync")
+    void insideTheSetupTheSwitchesComeBackToIt() {
+        String html = page(Set.of("#consensi-telefono"), model -> model.setVariable("consentsBack", "welcome"));
+        // Sotto /welcome/sync: con l'ingresso aperto il cancello fa passare solo /welcome (revisione del 29/11).
+        assertThat(html).contains("action=\"/welcome/sync/lettura/passi\"").contains("hx-post=\"/welcome/sync/lettura/passi\"")
+                .as("il pop-up della lettura mai concessa").contains("action=\"/welcome/sync/consenso/sonno\"")
+                .contains("href=\"/welcome/sync?consenso=sonno#consenso-chiedi-sonno\"")
+                .doesNotContain("action=\"/consensi/").doesNotContain("href=\"/consensi?consenso=");
+        assertThat(page(Set.of("#consensi-telefono"), model -> { })).as("fuori dall'ingresso com'era")
+                .contains("action=\"/consensi/passi\"").contains("action=\"/consensi/sonno/consenso\"")
+                .doesNotContain("/welcome/sync");
+
+    }
+
+    /**
      * Gli interruttori si aprono da Sincronizzazioni e basta (Luca, 23/10: «Gli switch solo su sincronizzazioni non da i
      * tuoi dati»): «I tuoi dati» non ha la riga, e Indietro torna sempre alla carta Salute.
      */

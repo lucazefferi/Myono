@@ -64,6 +64,8 @@ public final class OnboardingPages {
     public final GymBuilder gym = mock(GymBuilder.class);
     public final app.myono.service.TrainingPlanService plans = mock(app.myono.service.TrainingPlanService.class);
     public final app.myono.service.PlanBookService book = mock(app.myono.service.PlanBookService.class);
+    /** I consensi del telefono, per il passo «Sincronizza» (29/11). */
+    public final app.myono.service.HealthConsentService consents = mock(app.myono.service.HealthConsentService.class);
     private final MockMvc mvc;
 
     /** Lo stato di ogni passo, come lo dice il servizio: di partenza, tutti senza risposta. */
@@ -102,6 +104,7 @@ public final class OnboardingPages {
         OnboardingController controller = new OnboardingController(onboarding, users, current,
                 mock(org.springframework.web.servlet.LocaleResolver.class), reader, plans, gym, selfReports,
                 book, validator(), new app.myono.service.WeightGuardrail());
+        controller.setConsents(consents);
 
         FormattingConversionService conversions = new org.springframework.format.support.DefaultFormattingConversionService();
         // Il convertitore di LocaleConfig, lo stesso di ogni modulo dell'applicazione.

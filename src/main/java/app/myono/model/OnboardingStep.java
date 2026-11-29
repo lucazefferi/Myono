@@ -18,14 +18,14 @@ import java.util.Optional;
  * <ul>
  *   <li>{@link #BODY} — the figures every estimate needs. Without a weight there are no calories, and
  *       without a birth date or a measured maximum there is no heart-rate zone and therefore no
- *       training load. This one first because everything else reads it. Its four essentials and the
- *       disciplines are the only answers the setup will not walk past;
+ *       training load. This one first because everything else reads it. Its four essentials, the
+ *       disciplines and (since 29/11) the phone's consents are the answers the setup will not walk past;
  *   <li>{@link #SPORTS} — what they train, and for the gym the maximals. This is the denominator of every
  *       percentage the application prints, so it is required too;
  *   <li>{@link #GOALS} — a weight goal, which is what the food figures read. Written in their own words if they
  *       prefer, and read back as ticks to confirm;
  *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
- *   <li>{@link #SYNC} — where the workouts will come from: the phone's health data, or a file;
+ *   <li>{@link #SYNC} — the consents of the phone's readings, chosen - all, some or none - and required since 29/11;
  *   <li>{@link #PLAN} — the training itself, last, once everything a plan reads is known: a plan, and for a gym
  *       athlete the schedules, photographed day by day or written by Myono.
  * </ul>
@@ -63,8 +63,13 @@ public enum OnboardingStep {
     /** Anything about them the coach should know: injuries, allergies, a shift pattern. */
     NOTES("notes", false),
 
-    /** The phone's health data (Apple Health, Health Connect), or a file from a watch. */
-    SYNC("sync", false),
+    /**
+     * The phone's health data (Apple Health, Health Connect), or a file from a watch. Since 29/11 the third question the
+     * walk will not go past: the consents of the phone's readings are chosen here - all, some or none - and the walk
+     * records the choice (Luca: «deve esserci una schermata obbligatoria [...] può anche non accettarli nessuno, però
+     * dobbiamo farglieli inserire»).
+     */
+    SYNC("sync", true),
 
     /** A training plan, and for a gym athlete the schedules: last, when what a plan reads is known (31/10). */
     PLAN("plan", false),
@@ -88,8 +93,9 @@ public enum OnboardingStep {
     /**
      * Whether the setup refuses to walk past this question.
      *
-     * <p>Two of them do: the body figures and the disciplines - one to compute anything at all, the other
-     * to know what to plan. Everything else can be left for later, and says so on its own screen.
+     * <p>Three of them do: the body figures and the disciplines - one to compute anything at all, the other
+     * to know what to plan - and since 29/11 the phone's consents, which must be chosen even when the answer is
+     * no. Everything else can be left for later, and says so on its own screen.
      *
      * <p>"Required" is about the order and about closing: the setup does not go past them, and it cannot
      * be closed while one of them is open (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»).
@@ -100,7 +106,8 @@ public enum OnboardingStep {
 
     /**
      * Which of the three rows of the welcome screen this step belongs to (taglio 10, mock 40): who they are
-     * and what they train - the two required questions are here -, what they want to get to, and the rest.
+     * and what they train - two of the three required questions are here -, what they want to get to, and the rest (the
+     * third, the phone's consents, among them).
      * Zero for the door and the way out. The rows' titles are fixed; the names under them are the steps.
      */
     public int welcomeRow() {

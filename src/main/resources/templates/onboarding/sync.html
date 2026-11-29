@@ -1,18 +1,12 @@
 <!DOCTYPE html>
 <!--
-  L'ultima domanda: da dove arriveranno gli allenamenti.
+  Da dove arriveranno gli allenamenti, e dal 29/11 i consensi delle letture del telefono, scelti qui: il passo non si salta.
 
-  Tre porte, e tutte e tre funzionano oggi (31/10, Luca: «deve avere la selezione per scegliere di collegare
-  Apple Health o Google Health ... e non solo caricare i file fit»): Salute sull'iPhone e Health Connect
-  su Android si collegano dalla carta «Dal telefono» di /connections, che ha il consenso, il ponte con l'app
-  e la frase giusta per un browser; il file .FIT dalla sua pagina. Per ora le due righe del telefono ci sono
-  tutte e due, anche dentro all'app di uno solo dei due sistemi: dividerle per sistema è il passo dopo.
-
-  Fino al 31/10 sotto c'era «Garmin, Apple Health e Google Fit stanno arrivando»: Apple Health e Health
-  Connect c'erano già da settimane, e la frase diceva il falso.
-
-  Niente qui è un campo: il collegamento ha la sua pagina, e «Indietro» di quella riporta qui. Il passo è
-  fatto quando c'è almeno un allenamento, da qualunque strada.
+  Dal 31/10 al 29/11 c'erano tre porte: Salute di Apple e Health Connect portavano alla carta «Dal telefono» di
+  /connections, e da lì si scivolava alla Home, fuori dall'ingresso (Luca, 29/11: «se schiaccio salute, esce
+  dall'onboarding e mi porta direttamente all'home page»). Adesso le letture del telefono si scelgono qui, con le righe
+  di «I tuoi consensi» e «Accendi tutti», e il permesso del telefono lo chiede l'app subito dopo. La porta del file .FIT se
+  n'è andata con le altre due: portava a /import, che con l'ingresso aperto il cancello non fa passare. Il passo è fatto quando l'atleta ha scelto, con «Avanti»: anche tutto spento è una scelta (users.phone_reads_chosen_at).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -29,41 +23,36 @@
         </p>
         <div class="step-body">
 
-            <ul class="onboarding-routes">
-                <li>
-                    <a class="onboarding-route" th:href="@{/connections#salute}">
-                        <span th:replace="~{fragments/icons :: icon('heart')}"></span>
-                        <span class="onboarding-route-text">
-                            <span class="onboarding-route-name" th:text="#{onboarding.sync.apple}">Apple Health</span>
-                            <span class="muted" th:text="#{onboarding.sync.appleWhy}">On iPhone.</span>
-                        </span>
-                    </a>
-                </li>
-                <li>
-                    <a class="onboarding-route" th:href="@{/connections#salute}">
-                        <span th:replace="~{fragments/icons :: icon('pulse')}"></span>
-                        <span class="onboarding-route-text">
-                            <span class="onboarding-route-name" th:text="#{onboarding.sync.google}">Health Connect</span>
-                            <span class="muted" th:text="#{onboarding.sync.googleWhy}">On Android.</span>
-                        </span>
-                    </a>
-                </li>
-                <li>
-                    <a class="onboarding-route" th:href="@{/import}">
-                        <span th:replace="~{fragments/icons :: icon('upload')}"></span>
-                        <span class="onboarding-route-text">
-                            <span class="onboarding-route-name" th:text="#{onboarding.sync.fit}">Upload a .FIT file</span>
-                            <span class="muted" th:text="#{onboarding.sync.fitWhy}">
-                                What your watch already recorded.
-                            </span>
-                        </span>
-                    </a>
-                </li>
-            </ul>
+            <!--/* Dal 29/11 i consensi si scelgono qui, e il passo non si salta (Luca: «deve esserci una schermata obbligatoria
+                 che dice all'utente seleziona i tuoi consensi, poi lui non è obbligato ad accettarli, può anche non
+                 accettarli nessuno»). In cima «Accendi tutti», con un pop-up che le nomina; sotto le stesse righe di «I tuoi
+                 consensi», una per lettura, che tornano qui (consentsBack). Fino ad allora «Salute di Apple» portava a
+                 Sincronizzazioni, e da lì si scivolava alla Home, fuori dall'ingresso. */-->
+            <th:block th:if="${anyNotGiven == true}">
+                <button type="button" class="btn btn-primary btn-block onboarding-all"
+                        data-sheet-open="consensi-tutti" th:text="#{onboarding.sync.all}">Switch them all on</button>
+                <dialog class="confirm-dialog" id="consensi-tutti">
+                    <form method="post" class="confirm-form" th:action="@{/welcome/sync/tutti}" data-send-once>
+                        <p class="confirm-question"><th:block th:text="#{consents.ask.all}">Read your steps, energy, sleep and workouts?</th:block>
+                            <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
+                        <div class="confirm-actions">
+                            <button class="btn btn-secondary" type="button" data-sheet-close th:text="#{confirm.cancel}">Cancel</button>
+                            <button class="btn btn-primary" type="submit" th:text="#{confirm.ok}">Confirm</button>
+                        </div>
+                    </form>
+                </dialog>
+            </th:block>
 
-            <!--/* Avanti e saltare sono lo stesso gesto qui: non c'è niente da salvare, quindi un bottone solo
-                 che manda al gestore del salto. */-->
-            <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}" data-send-once>
+            <!--/* Dopo «Accendi tutti», nell'app: il permesso di Salute lo chiede il telefono (app.js, «Il permesso del
+                 telefono dopo Accendi tutti»). Nel browser non c'è niente da chiedere. */-->
+            <p class="alert alert-notice onboarding-phone-ask" role="status" th:if="${askPhone == true and nativeApp == true}"
+               data-ask-phone-permission th:text="#{onboarding.sync.phoneAsk}">Now your phone asks for its Health permission.</p>
+
+            <div th:replace="~{user/consents :: phone}"></div>
+
+            <!--/* «Avanti» è la scelta: quello che è acceso resta acceso, il resto resta spento (POST /welcome/sync). Non c'è
+                 «salta»: il passo è obbligatorio. */-->
+            <form method="post" th:action="@{/welcome/sync}" data-send-once>
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>

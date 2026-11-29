@@ -126,6 +126,15 @@ public class OnboardingController {
         this.guardrail = guardrail;
     }
 
+    /** I consensi delle letture del telefono, per il passo «Sincronizza» (29/11). */
+    private app.myono.service.HealthConsentService consents;
+
+    /** Con un setter, come chi lo usa in più: le prove che costruiscono il controller a mano restano com'erano. */
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setConsents(app.myono.service.HealthConsentService consents) {
+        this.consents = consents;
+    }
+
     /**
      * What «Parlami di te» sends and writes: the four essentials, the name, and the optional lifestyle (31/10: athlete type and maximum heart rate left for the profile).
      * Only these: a step writes what it asked (taglio 10, D5), and a field it did not send is not erased.
@@ -181,7 +190,13 @@ public class OnboardingController {
      * figures and the disciplines, that week would be built on nothing.
      */
     @GetMapping("/welcome/{step}")
-    public String step(@PathVariable String step, @RequestParam(required = false) Integer giorni, Model model) {
+    public String step(@PathVariable String step, @RequestParam(required = false) Integer giorni,
+            @RequestParam(value = "consenso", required = false) String consenso,
+            @RequestParam(value = "telefono", required = false) String telefono, Model model) {
+        // Il passo «Sincronizza» (29/11): ?consenso= lo disegna con il pop-up di quella lettura aperto, per chi non ha lo
+        // script, come «I tuoi consensi»; ?telefono dopo «Accendi tutti», perché l'app chieda il permesso di Salute.
+        model.addAttribute("asking", consenso);
+        model.addAttribute("askPhone", telefono != null);
         // Di quanti giorni e' la scheda della palestra (31/10): un numero da 1 a GYM_MOST_CARDS, il resto si ignora.
         if (giorni != null && giorni >= 1 && giorni <= GYM_MOST_CARDS) {
             model.addAttribute("gymCardDaysAsked", giorni);
@@ -411,6 +426,96 @@ public class OnboardingController {
     }
 
     /**
+     * «Avanti» del passo «Sincronizza» (29/11): i consensi che l'atleta ha acceso restano accesi, gli altri spenti, e la
+     * scelta è fatta - anche tutta «no». Luca: «deve esserci una schermata obbligatoria che dice all'utente seleziona i tuoi
+     * consensi, poi lui non è obbligato ad accettarli». Il passo non si salta: questo è l'unico modo di andare avanti.
+     */
+    @PostMapping("/welcome/sync")
+    public String choosePhoneReads() {
+        UUID userId = currentUser.get().id();
+        return gateOr(OnboardingStep.SYNC, () -> {
+            onboarding.choosePhoneReads(userId, java.time.Instant.now());
+            return forward(userId, OnboardingStep.SYNC);
+        });
+    }
+
+    /**
+     * «Accendi tutti» (29/11), dopo il pop-up che le nomina una per una: il consenso a ogni lettura del telefono che Myono
+     * chiede, e la scelta fatta. Si torna al passo con {@code ?telefono}, perché nell'app il telefono chieda il suo permesso
+     * di Salute (il permesso è suo, e lo chiede lui), e poi «Avanti».
+     */
+    @PostMapping("/welcome/sync/tutti")
+    public String grantAllPhoneReads() {
+        UUID userId = currentUser.get().id();
+        return gateOr(OnboardingStep.SYNC, () -> {
+            java.time.Instant now = java.time.Instant.now();
+            if (consents != null) {
+                for (app.myono.model.PhoneRead read : app.myono.model.PhoneRead.values()) {
+                    if (read.consentScope() != null) {
+                        consents.grantFrom(userId, read, now);
+                    }
+                }
+            }
+            onboarding.choosePhoneReads(userId, now);
+            return "redirect:/welcome/sync?telefono#consensi-telefono";
+        });
+    }
+
+    /**
+     * Un interruttore delle righe del passo «Sincronizza» (29/11): lo stesso di «I tuoi consensi», ma dentro l'ingresso. Con
+     * l'ingresso aperto il cancello fa passare solo {@code /welcome}, e {@code /consensi} tornava al passo senza cambiare
+     * niente (la revisione del 29/11). Con lo script la risposta è la carta, senza un ricaricamento.
+     */
+    @PostMapping("/welcome/sync/lettura/{read}")
+    public String switchPhoneRead(@PathVariable("read") String slug, @RequestParam("acceso") String on,
+            jakarta.servlet.http.HttpServletRequest request, Model model) {
+        app.myono.model.PhoneRead read = app.myono.model.PhoneRead.ofSlug(slug)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND));
+        if (!"true".equals(on) && !"false".equals(on)) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
+        }
+        UUID userId = currentUser.get().id();
+        return gateOr(OnboardingStep.SYNC, () -> {
+            consents.switchTo(userId, read, Boolean.parseBoolean(on), java.time.Instant.now());
+            if (request.getHeader("HX-Request") == null) {
+                return "redirect:/welcome/sync#consensi-telefono";
+            }
+            phoneRows(userId, model);
+            model.addAttribute("changed", read);
+            return "user/consents :: phone";
+        });
+    }
+
+    /**
+     * Il sì del pop-up di una lettura mai concessa, nel passo «Sincronizza» (29/11): il consenso a quella lettura sola, come
+     * in «I tuoi consensi» ({@code HealthConsentService#grantFrom}), e si torna al passo.
+     */
+    @PostMapping("/welcome/sync/consenso/{read}")
+    public String grantPhoneRead(@PathVariable("read") String slug) {
+        app.myono.model.PhoneRead read = app.myono.model.PhoneRead.ofSlug(slug)
+                .orElseThrow(() -> new app.myono.exception.NotFoundException("lettura"));
+        UUID userId = currentUser.get().id();
+        return gateOr(OnboardingStep.SYNC, () -> {
+            if (!consents.grantFrom(userId, read, java.time.Instant.now())) {
+                throw new app.myono.exception.NotFoundException("lettura senza consenso");
+            }
+            return "redirect:/welcome/sync#consensi-telefono";
+        });
+    }
+
+    /** Le righe di «Dal telefono» per il passo, e se qualcuna è ancora da concedere. */
+    private void phoneRows(UUID userId, Model model) {
+        var rows = consents.phoneRows(userId);
+        model.addAttribute("rows", rows);
+        model.addAttribute("stepsNotGiven", rows.stream().anyMatch(row -> row.read() == app.myono.model.PhoneRead.STEPS
+                && row.state() == app.myono.dto.ConsentRow.State.NOT_GIVEN));
+        model.addAttribute("anyNotGiven", rows.stream()
+                .anyMatch(row -> row.state() == app.myono.dto.ConsentRow.State.NOT_GIVEN));
+        model.addAttribute("consentsBack", "welcome");
+    }
+
+    /**
      * «Lo inserisco dopo» — move on, and leave the setup running.
      *
      * <p>It writes nothing, and it does not close the setup: nothing on the walk does but the last screen
@@ -425,7 +530,9 @@ public class OnboardingController {
     public String skip(@PathVariable String step) {
         UUID userId = currentUser.get().id();
         return OnboardingStep.fromId(step)
-                .map(from -> gateOr(from, () -> forward(userId, from)))
+                // I consensi del telefono non si saltano (29/11): si sceglie, anche tutto «no», con «Avanti».
+                .map(from -> from == OnboardingStep.SYNC ? "redirect:/welcome/sync"
+                        : gateOr(from, () -> forward(userId, from)))
                 .orElse("redirect:/welcome");
     }
 
@@ -658,6 +765,11 @@ public class OnboardingController {
 
         model.addAttribute("step", step);
         model.addAttribute("stepId", step.id());
+        if (step == OnboardingStep.SYNC && consents != null) {
+            // Le righe di «I tuoi consensi», con i loro interruttori, qui dentro: si sceglie senza uscire dall'ingresso
+            // (29/11; fino ad allora «Salute di Apple» portava a Sincronizzazioni, e da lì alla Home).
+            phoneRows(userId, model);
+        }
         // Il guscio lo legge per non disegnare la barra in basso: la configurazione e' una strada
         // sola, e cinque destinazioni in mezzo allo schermo sono un invito ad abbandonarla.
         model.addAttribute("duringSetup", true);

@@ -5075,6 +5075,33 @@ deve progettare la scheda»*. Quello che segue è rimasto fuori da quel giro, o 
   progressione che c'è attualmente»*): i carichi li consiglia Java dallo storico, come prima, e il modello non scrive mai
   un peso. Non è lavoro da fare finché Luca non lo riapre: è scritto qui perché nessuno lo prenda per una dimenticanza.
 
+## 113. Ottimizzare le sincronizzazioni: i dati da fuori senza aprire l'app — *in lista (29/11)*
+
+**Cos'è.** Luca, 29/11: *«Come possiamo ottimizzare il processo di sincronizzazione coi dati entranti dall'esterno per renderlo
+più veloce e immediato? Possiamo usare salute per fare una chiamata a garmin anche in background?»*, e dopo la risposta
+*«Mettilo in da fare: ottimizzazione sincronizzazioni»*. Oggi la catena è: l'orologio → Garmin Connect sul telefono, quando
+Garmin Connect sincronizza → Salute (o Health Connect) → Myono, che legge a ogni apertura e a ogni ritorno in primo piano. Salute
+è un archivio e non sveglia nessuno: Garmin Connect non si può svegliare da fuori, né da Salute né da Myono. Il ritardo che
+si può togliere è l'ultimo, l'attesa che l'atleta apra Myono. Continua il §82 («Salute letta anche ad app chiusa»).
+
+**Cosa si farebbe, in quest'ordine.**
+1. **iPhone, la consegna in sottofondo di HealthKit**: iOS sveglia Myono quando un'altra app scrive un allenamento in Salute, e
+   Myono lo manda al server anche chiusa. All'apertura l'allenamento c'è già, con il suo commento.
+2. **Android, un lavoro periodico** (`WorkManager`, al più ogni 15 minuti), con il permesso di lettura in sottofondo di Health
+   Connect delle versioni recenti: Health Connect non avvisa.
+3. **Con le notifiche push (§101)**: «È arrivata la tua corsa», e il coach che scrive appena il dato entra.
+4. **Garmin diretto, da server a server**, che funzionerebbe anche per la web app: il 07/11 scartato (*«garmin non dà più le
+   API»*), ma il programma per sviluppatori partner di Garmin pare ci sia ancora, su richiesta e con approvazione - da verificare
+   da Luca. Le API di Strava esistono, con termini che da fine 2024 limitano l'uso dei dati in prodotti con l'AI: da leggere.
+
+**Costa** (punti 1 e 2): un permesso nuovo e un profilo di firma nuovo su iPhone, il permesso in sottofondo su Android, un gettone
+del dispositivo per parlare con il server senza la pagina aperta (lavoro di sicurezza), la regola «niente si legge ad app chiusa»
+di `docs/prodotto/APP-MOBILE.md` da cambiare, una versione nuova del consenso alla Salute, e una build nuova delle app (che oggi
+aspetta lo sblocco del conto di GitHub Actions).
+
+**Se non si fa.** Un allenamento fatto con l'orologio si vede in Myono solo dopo che Garmin Connect ha sincronizzato *e* l'atleta
+ha aperto Myono; il commento arriva dopo, e chi apre la Home subito dopo la corsa non lo trova.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -5146,6 +5173,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§110** | Il testo dei piani senza numeri (landing e «Piani») | scritto il 28/11 senza numeri di domande e di foto, perché il limite è la spesa | Davide: approvare il testo, o volere le stime | aspetta Davide |
 | **§111** | I commenti della Home: riscrivere solo il riquadro toccato, e il 25% | dall'analisi di Davide del 28/11: un riquadro riscritto solo per i fatti che legge; alzare la parte automatica | la query dei costi della settimana del 3/12; Luca per il 25% | in lista (28/11) |
 | **§112** | Schede di palestra: l'intensità (RIR) e quello che Davide deve rileggere | dal 28/11 le schede le progetta il modello con le regole di Davide come contesto; restano l'intensità per esercizio (lotto 2, con una migrazione), la rilettura di `GymRules.TEXT`, un campione di schede vere dopo il rilascio, la riscrittura di un testo trattenuto; la progressione non si tocca | Davide: `GymRules.TEXT`, la dose per gli sport di resistenza (3-4×5 al posto di 3×8) e la regola dai 60 anni; il rilascio, per il campione | in lista (28/11) |
+| **§113** | Ottimizzare le sincronizzazioni | i dati da fuori senza aprire l'app: HealthKit in sottofondo su iPhone, un lavoro periodico su Android, la notifica con il §101, Garmin diretto se Garmin ci accetta | il conto di GitHub Actions, il programma partner di Garmin | in lista (29/11) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
