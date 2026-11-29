@@ -184,23 +184,33 @@
         <p class="muted consent-note" th:text="#{consents.labs.note}">The values reach the coach only with this on.</p>
     </section>
 
-    <!--/* I referti medici (20/11): il consenso si dà alla prima lettura, nel foglio di «Referti», e qui si ritira, con tutto quello che
-         era stato salvato. Nessun interruttore del coach: li conosce sempre (Luca). */-->
+    <!--/* I referti medici (20/11): il consenso si dà alla prima lettura, nel foglio di «Referti», e qui si spegne «Referti al
+         coach» o si ritira tutto. Dal 29/11 come le analisi (Luca: «allinea il referto allo switch»): fino ad allora nessun
+         interruttore, il coach li conosceva sempre e per non farglieli vedere si eliminavano. */-->
     <section id="consensi-referti" th:with="report=${reportConsent}">
         <h2 class="page-section-h consents-h" th:text="#{consents.reports}">Medical reports</h2>
         <div class="card profile-rows">
             <ul class="record-list">
                 <li class="record-tile body-row consent-row">
                     <div class="record-open">
-                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('note')}"></span></span>
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('doc')}"></span></span>
                         <span class="record-head">
-                            <span class="record-what" th:text="#{consents.reports.read}">Reading my medical reports</span>
-                            <span class="record-sub" th:if="${report != null}"
-                                  th:text="#{consents.sub.granted(${when.format(report, 'dd/MM/yyyy')})}">Given on</span>
+                            <span class="record-what" th:text="#{consents.reports.coach}">Medical reports to the coach</span>
+                            <span class="record-sub consent-now" th:if="${reportCoachChanged != null and report != null}"
+                                  th:text="${report.toTheCoach()} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
+                            <span class="record-sub" th:if="${reportCoachChanged == null and report != null}"
+                                  th:text="${report.toTheCoach()} ? #{consents.sub.granted(${when.format(report.grantedAt(), 'dd/MM/yyyy')})}
+                                           : #{consents.sub.off(${when.format(report.coachOffAt(), 'dd/MM/yyyy')})}">Given on</span>
                             <span class="record-sub" th:if="${report == null}"
                                   th:text="${reportsWithdrawn} ? #{consents.reports.withdrawn} : #{consents.reports.notGiven}">Asked on the first upload</span>
                         </span>
                     </div>
+                    <form th:if="${report != null}" class="consent-form" method="post" th:action="@{/referti/coach}">
+                        <input type="hidden" name="acceso" th:value="${!report.toTheCoach()}">
+                        <button type="submit" class="consent-switch" role="switch"
+                                th:attr="aria-checked=${report.toTheCoach()},aria-label=#{consents.reports.coach}"><i></i></button>
+                    </form>
+                    <span th:if="${report == null}" class="consent-switch is-locked" aria-hidden="true"><i></i></span>
                 </li>
                 <li class="record-tile body-row" th:if="${report != null}">
                     <form class="consent-withdraw" method="post" th:action="@{/referti/ritira}">
@@ -210,15 +220,15 @@
                                          data-confirm-no=#{confirm.cancel}">
                             <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('trash')}"></span></span>
                             <span class="record-head">
-                                <span class="record-what" th:text="#{consents.reports.withdraw}">Withdraw and delete</span>
-                                <span class="record-sub" th:text="#{consents.reports.withdraw.sub}">The reports saved go too</span>
+                                <span class="record-what" th:text="#{consents.reports.withdraw}">Withdraw consent</span>
+                                <span class="record-sub" th:text="#{consents.reports.withdraw.sub}">Deletes the saved reports too</span>
                             </span>
                         </button>
                     </form>
                 </li>
             </ul>
         </div>
-        <p class="muted consent-note" th:text="#{consents.reports.note}">The coach always takes the reports saved into account.</p>
+        <p class="muted consent-note" th:text="#{consents.reports.note}">The reports reach the coach only with this on.</p>
     </section>
 
     <h2 class="page-section-h consents-h" th:text="#{consents.account}">Your account</h2>

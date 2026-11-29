@@ -71,9 +71,18 @@ public class MedicalReportService {
         this.events = events;
     }
 
-    /** Quando l'atleta ha dato il consenso alla lettura dei referti, o vuoto: la pagina «I tuoi consensi». */
-    public Optional<Instant> consent(UUID userId) {
+    /** Il consenso dell'atleta alla lettura dei referti, con «Referti al coach», o vuoto: la pagina «I tuoi consensi». */
+    public Optional<MedicalReportRepository.Consent> consent(UUID userId) {
         return reports.consent(userId);
+    }
+
+    /**
+     * Accende o spegne «Referti al coach» (29/11, come «Analisi al coach»): spento, i referti restano nella pagina e il coach
+     * non li vede ({@link MedicalReportRepository#latestForTheCoach}). Senza consenso non succede niente.
+     */
+    public void coach(UUID userId, boolean on, Instant when) {
+        reports.coach(userId, on, when);
+        log.info("Medical reports to the coach switched {} by user {}", on ? "on" : "off", userId);
     }
 
     /** Una zona della pagina con i suoi referti, il più recente per primo. */
@@ -120,7 +129,7 @@ public class MedicalReportService {
                 .sorted(Comparator.comparing((Group group) -> group.label().equals(other))
                         .thenComparing(Comparator.comparing((Group group) -> group.reports().get(0).takenOn()).reversed()))
                 .toList();
-        java.time.Instant consentOn = reports.consent(userId).orElse(null);
+        java.time.Instant consentOn = reports.consent(userId).map(MedicalReportRepository.Consent::grantedAt).orElse(null);
         return new Overview(groups, consentOn != null, all.size(), consentOn);
     }
 

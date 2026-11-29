@@ -211,6 +211,42 @@ class TheConsentsPageTest {
     }
 
     /** La pagina resa con i messaggi veri, in italiano; la usa anche {@link TheLabPagesRenderTest}. */
+    /**
+     * «Referti al coach» come «Analisi al coach» (29/11, Luca: <i>«analisi è con lo switch, referto a un'altra impostazione,
+     * allinea il referto allo switch»</i>): acceso o spento con un modulo vero, il ritiro sotto, e senza consenso
+     * l'interruttore fermo con la frase che dice dove si dà.
+     */
+    @Test
+    @DisplayName("i referti: l'interruttore del coach acceso, spento, e fermo senza consenso")
+    void theReportsHaveTheCoachSwitch() {
+        String on = section(page(Set.of("main"), model -> model.setVariable("reportConsent",
+                new app.myono.repository.MedicalReportRepository.Consent(GIVEN, null))));
+        assertThat(on).contains("Referti al coach").contains("Concesso il 17/10/2026")
+                .containsPattern("action=\"/referti/coach\"[\\s\\S]*?name=\"acceso\" value=\"false\"[\\s\\S]*?aria-checked=\"true\"")
+                .contains("action=\"/referti/ritira\"").contains("Ritira il consenso").contains("Cancella anche i referti salvati")
+                .contains("Spento, i referti restano qui e il coach non li vede").doesNotContain("is-locked");
+
+        String off = section(page(Set.of("main"), model -> model.setVariable("reportConsent",
+                new app.myono.repository.MedicalReportRepository.Consent(GIVEN, OFF))));
+        assertThat(off).contains("Spento il 22/10/2026")
+                .containsPattern("action=\"/referti/coach\"[\\s\\S]*?name=\"acceso\" value=\"true\"[\\s\\S]*?aria-checked=\"false\"");
+
+        String changed = section(page(Set.of("main"), model -> {
+            model.setVariable("reportConsent", new app.myono.repository.MedicalReportRepository.Consent(GIVEN, OFF));
+            model.setVariable("reportCoachChanged", true);
+        }));
+        assertThat(changed).contains("consent-now");
+
+        String none = section(page(Set.of("main"), model -> { }));
+        assertThat(none).contains("Si chiede al primo caricamento").contains("consent-switch is-locked")
+                .doesNotContain("action=\"/referti/coach\"").doesNotContain("action=\"/referti/ritira\"");
+    }
+
+    private static String section(String html) {
+        String reports = html.substring(html.indexOf("id=\"consensi-referti\""));
+        return reports.substring(0, reports.indexOf("</section>"));
+    }
+
     static String render(String template, Set<String> selectors, Consumer<WebContext> model) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");

@@ -274,6 +274,8 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.647] (2026-11-29)** **I referti hanno «Referti al coach»**, come le analisi: in «I tuoi consensi» un interruttore, e sotto «Ritira il consenso», che cancella i referti salvati. Spento, i referti restano nella pagina e il coach non li vede - *fino alla v4.646 il coach li conosceva sempre, e per non farglieli vedere si eliminavano* (`docs/DECISIONI.md`, 2026-11-29 (2)).
+
 > **[v4.646] (2026-11-29)** **Il foglio per caricare dice solo la sua pagina**: «Carica le analisi» dalle analisi, «Carica i referti» dai referti - *fino alla v4.644 «Carica referti o analisi» da tutte e due*. La lettura resta una, e una parte dell'altra sezione va al suo foglio come prima. Con il consenso già dato, al posto della casella una riga dice il giorno e porta a «I tuoi consensi» (`docs/DECISIONI.md` 2026-11-29).
 > **[v4.645] (2026-11-28)** **La proposta di un piano mostra i mesi di tutte le settimane chieste**, con le sedute che c'erano già spente e quelle del piano accese, e una riga che lo dice; e prima del «Sì» quante sedute sono entrate e perché le altre no («Ho inserito 1 seduta su 8: negli altri giorni hai già altri allenamenti», la stessa frase dopo il sì). *Fino alla v4.643 i mesi arrivavano all'ultima seduta scritta, le sedute erano disegnate uguali e la frase arrivava dopo il sì* (`docs/DECISIONI.md` 2026-11-28 (15)).
 > **[v4.644] (2026-11-28)** **Dimagrire, prendere peso e mantenerlo si escludono anche nell'ingresso**: spuntata una, le altre due si spengono (la ricomposizione resta), come in «Obiettivi»; prima, nell'ingresso, le fermava solo il rifiuto del server dopo «Avanti». **La spunta che toglie una disciplina sta in un cerchio**, e la schermata delle discipline si chiama «Le tue discipline»: sotto il titolo resta solo «Scegli almeno una disciplina», senza l'icona del passo (`docs/DECISIONI.md` 2026-11-28 (13)).
@@ -3785,10 +3787,10 @@ informativo senza vendor lock-in.
 > dei dolori («Ginocchio, lato destro», «Spalla, lato sinistro»; «Altro» per chi non ha una zona, in fondo), il più recente per
 > primo. Una voce si apre a pagina intera, con il testo, e **«Spiegamelo in parole semplici»**: una chiamata a richiesta, scritta sul
 > referto, che si rifà solo se lo si chiede (`docs/DECISIONI.md`, 2026-11-20 (2)).
-> **Il coach li conosce sempre, senza un interruttore**: il testo dei più recenti sta nel blocco dei fatti della chat e di chi scrive
-> un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home. **Salvare,
+> **Il coach li conosce con «Referti al coach» acceso** (in «I tuoi consensi», acceso di partenza): il testo dei più recenti sta nel blocco dei fatti della chat e di chi scrive
+> un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home; spento, i referti restano nella pagina e al coach non arriva niente. **[v4.647]** *Fino al 29/11 sempre, senza un interruttore.* **Salvare,
 > correggere o togliere un referto riscrive il consiglio di «Oggi»** (`ReportSaved`): non c'è un commento del coach sul referto
-> stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella; «I tuoi consensi» lo ritira e cancella tutto.
+> stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella; «I tuoi consensi» lo ritira («Ritira il consenso») e cancella tutto.
 >
 > **[v4.571] (2026-11-20)** La Home ha una carta «Novità» per chi non ha ancora risposto e non ha il consenso ai referti: spiega la novità, chiede il consenso con una casella, e si risponde «Accetto e carico un referto», «Accetto, lo faccio dopo» o «Non ora». Una risposta chiude la carta per sempre (`users.report_notice_at`). L'informativa è alla 1.31.
 >

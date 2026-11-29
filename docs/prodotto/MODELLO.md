@@ -70,7 +70,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > regole in Java girano sempre, e la chat e le altre superfici lo chiedono come prima. Un commento sulla condizione o
 > sull'agenda che non nomina niente di tutto questo costa una chiamata, non due: Luca, «Vai a b c d per consiglio in home».
 
-> **[20/11]** I referti medici salvati (testo senza anagrafica) arrivano **sempre** al coach, senza un interruttore: nel blocco dei fatti
+> **[20/11, 29/11]** I referti medici salvati (testo senza anagrafica) arrivano al coach con «Referti al coach» acceso (dal 29/11 c'è l'interruttore, come per le analisi: spento, `MedicalReportRepository.latestForTheCoach` non ne dà nessuno; fino ad allora **sempre**): nel blocco dei fatti
 > della chat, di chi scrive un piano o una scheda (`ReportFacts`, dentro `LabFacts`) e nel prompt dei riquadri «Oggi» e delle schede
 > della home. L'istruzione dice di tenerli presenti nei consigli su carico, esercizi, recupero e dolore della zona senza aspettare di
 > essere chiesti, di dire quale referto e quanto è vecchio, mai una diagnosi, mai un referto trascritto in una nota. Salvarne,

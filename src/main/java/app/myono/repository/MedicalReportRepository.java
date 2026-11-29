@@ -39,10 +39,27 @@ public class MedicalReportRepository {
         this.jdbc = jdbc;
     }
 
-    /** Quando l'atleta ha dato il consenso alla lettura dei referti, o vuoto. */
-    public Optional<Instant> consent(UUID userId) {
-        return jdbc.query("SELECT granted_at FROM report_consents WHERE user_id = ?",
-                (rs, row) -> rs.getTimestamp("granted_at").toInstant(), userId).stream().findFirst();
+    /** Il consenso dato, e se i referti arrivano al coach (V262): come {@code LabRepository.Consent}. */
+    public record Consent(Instant grantedAt, Instant coachOffAt) {
+
+        public boolean toTheCoach() {
+            return coachOffAt == null;
+        }
+    }
+
+    /** Il consenso dell'atleta alla lettura dei referti, o vuoto. */
+    public Optional<Consent> consent(UUID userId) {
+        return jdbc.query("SELECT granted_at, coach_off_at FROM report_consents WHERE user_id = ?",
+                (rs, row) -> {
+                    Timestamp off = rs.getTimestamp("coach_off_at");
+                    return new Consent(rs.getTimestamp("granted_at").toInstant(), off == null ? null : off.toInstant());
+                }, userId).stream().findFirst();
+    }
+
+    /** Accende o spegne «Referti al coach». Senza consenso non c'è riga, e non succede niente. */
+    public void coach(UUID userId, boolean on, Instant when) {
+        jdbc.update("UPDATE report_consents SET coach_off_at = ? WHERE user_id = ?",
+                on ? null : Timestamp.from(when), userId);
     }
 
     /** Scrive il consenso; chi lo aveva già non lo cambia. */
@@ -105,10 +122,14 @@ public class MedicalReportRepository {
                 + " created_at DESC LIMIT " + MOST_REPORTS, MedicalReportRepository::row, userId, SqlArrays.uuids(injuryIds));
     }
 
-    /** I più recenti, per il coach. */
-    public List<MedicalReport> latest(UUID userId, int most) {
-        return jdbc.query(SELECT + " WHERE user_id = ? ORDER BY taken_on DESC, created_at DESC LIMIT ?",
-                MedicalReportRepository::row, userId, most);
+    /**
+     * I più recenti, per il coach, quando l'atleta glieli manda: con «Referti al coach» spento non esce niente (V262). Il
+     * cancello è nella query, come per le analisi: chi spegne non lascia un referto nel prompt successivo.
+     */
+    public List<MedicalReport> latestForTheCoach(UUID userId, int most) {
+        return jdbc.query(SELECT + " WHERE user_id = ? AND EXISTS (SELECT 1 FROM report_consents c"
+                + " WHERE c.user_id = medical_reports.user_id AND c.coach_off_at IS NULL)"
+                + " ORDER BY taken_on DESC, created_at DESC LIMIT ?", MedicalReportRepository::row, userId, most);
     }
 
     /**

@@ -101,7 +101,7 @@ class MedicalReportServiceTest {
         assertThat(service.save(ATHLETE, draft("RM", TODAY, BODY), TODAY, Locale.ITALIAN).errorKey())
                 .isEqualTo("reports.consent.missing");
 
-        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), null)));
         assertThat(service.save(ATHLETE, draft("RM", TODAY, BODY), TODAY, Locale.ITALIAN).errorKey())
                 .isEqualTo("reports.error.full");
         verify(events, never()).publishEvent(any(ReportSaved.class));
@@ -117,7 +117,7 @@ class MedicalReportServiceTest {
         assertThat(service.consentToRead(ATHLETE, true, Instant.parse("2026-11-20T08:00:00Z"))).isTrue();
         verify(repository).grantConsent(ATHLETE, Instant.parse("2026-11-20T08:00:00Z"));
 
-        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), null)));
         assertThat(service.consentToRead(ATHLETE, false, Instant.now())).isTrue();
     }
 
@@ -133,7 +133,7 @@ class MedicalReportServiceTest {
         MedicalReport other = new MedicalReport(UUID.randomUUID(), "Visita cardiologica", MedicalReport.Kind.VISIT, null,
                 BodyArea.Side.NONE, LocalDate.of(2026, 11, 18), null, null, BODY, null, null, Instant.now());
         when(repository.reports(ATHLETE)).thenReturn(List.of(knee, other, shoulder, kneeOld));
-        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), null)));
 
         MedicalReportService.Overview overview = service.overview(ATHLETE, Locale.ITALIAN);
 
@@ -150,7 +150,7 @@ class MedicalReportServiceTest {
         MedicalReport report = new MedicalReport(id, "RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, TODAY, null,
                 null, BODY, null, null, Instant.now());
         when(repository.ofReport(ATHLETE, id)).thenReturn(Optional.of(report));
-        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), null)));
         when(coach.ask(eq(ATHLETE), eq("report-explain"), any(), any(), any())).thenReturn(GymCoachReply.answered("<p>In parole semplici.</p>"));
 
         assertThat(service.explain(ATHLETE, id, Instant.parse("2026-11-20T09:00:00Z"))).isNull();
@@ -172,7 +172,7 @@ class MedicalReportServiceTest {
         MedicalReport report = new MedicalReport(id, "RM", MedicalReport.Kind.MRI, null, BodyArea.Side.NONE, TODAY, null, null, BODY,
                 null, null, Instant.now());
         when(repository.ofReport(ATHLETE, id)).thenReturn(Optional.of(report));
-        when(repository.consent(ATHLETE)).thenReturn(Optional.of(Instant.now()));
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), null)));
         when(coach.ask(any(), any(), any(), any(), any())).thenReturn(GymCoachReply.unavailable("reports.explain.error.busy"));
         assertThat(service.explain(ATHLETE, id, Instant.now())).isEqualTo("reports.explain.error.busy");
         verify(repository, never()).setExplanation(any(), any(), any(), any());

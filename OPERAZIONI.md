@@ -3579,6 +3579,12 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
+**V262: «Referti al coach»** (29/11, DECISIONI 2026-11-29 (2)). Aggiunge `report_consents.coach_off_at` (`TIMESTAMPTZ`,
+vuota): una colonna senza default, nessuna riscrittura, e chi aveva già il consenso resta acceso, com'era. **Durante il deploy** la
+versione di prima non legge la colonna: un atleta che spegne nel minuto dell'avvio è servito dalla nuova. **Tornare a una versione
+di prima** regge, ma ignora l'interruttore: il coach torna a vedere i referti anche a chi l'ha spento. Niente da fare su Railway,
+nessuna variabile.
+
 **V261: la disciplina che l'app non ha** (28/11, DECISIONI 2026-11-28 (13)). Aggiunge `user_disciplines.sport_name`
 (`VARCHAR(40)`, vuota) con un `CHECK` che la vuole solo sulla riga `OTHER` e non vuota: una colonna senza default, nessuna
 riscrittura, e il `CHECK` vale su righe che oggi l'hanno tutte vuota. **Durante il deploy** la versione di prima non legge e non
