@@ -7,6 +7,9 @@
   iscrivendosi, senza interruttore, perché senza non c'è l'account; si ritira cancellandolo. In mezzo, dal 29/11, «Analisi e
   referti»: un interruttore ciascuno, che è il consenso, come le letture del telefono; niente si cancella da qui.
 
+  Dal 29/11 la sezione «Dal telefono» sta anche nel passo «Sincronizza» dell'ingresso: lì consentsBack vale «welcome», e
+  ogni interruttore e ogni pop-up tornano al passo invece che qui.
+
   Ogni interruttore è un modulo vero: senza script si invia e la pagina torna con la riga che dice «Spento ora ✓»;
   con lo script la risposta è la carta intera (le calorie dipendono dai passi, e la loro riga cambia con loro). Un
   consenso mai dato - una lettura, le analisi, i referti - si accende come gli altri, con il pop-up che lo chiede; solo
@@ -55,6 +58,7 @@
                           th:hx-post="@{'/consensi/' + ${row.read().slug()}}"
                           hx-target="#consensi-telefono" hx-swap="outerHTML">
                         <input type="hidden" name="acceso" th:value="${!row.on()}">
+                        <input type="hidden" name="ritorno" th:if="${consentsBack != null}" th:value="${consentsBack}">
                         <button type="submit" class="consent-switch" role="switch" data-consent-switch
                                 th:attr="aria-checked=${row.on()},aria-label=${name}"><i></i></button>
                     </form>
@@ -63,7 +67,8 @@
                          solo la sua lettura («Ogni interruttore deve chiedere permesso solo di quello che riguarda se stesso»).
                          Con lo script il tocco apre il pop-up della riga; senza, l'indirizzo lo fa disegnare aperto dal server. */-->
                     <a th:if="${row.state().name() == 'NOT_GIVEN'}" class="consent-switch" role="switch" aria-checked="false"
-                       th:href="@{/consensi(consenso=${row.read().slug()})} + '#consenso-chiedi-' + ${row.read().slug()}"
+                       th:href="${consentsBack != null} ? @{/welcome/sync(consenso=${row.read().slug()})} + '#consenso-chiedi-' + ${row.read().slug()}
+                                : @{/consensi(consenso=${row.read().slug()})} + '#consenso-chiedi-' + ${row.read().slug()}"
                        data-consent-first th:attr="data-consent-dialog=${'consenso-chiedi-' + row.read().slug()},aria-label=${name}"><i></i></a>
                     <span th:if="${row.state().name() == 'WAITS'}" class="consent-switch is-locked" aria-hidden="true"><i></i></span>
                 </li>
@@ -80,10 +85,11 @@
                     th:with="ask=${row.read().needs() != null and stepsNotGiven == true} ? 'energyWithSteps' : ${row.read().id()}"
                     th:attr="open=${asking == row.read().slug()} ? 'open' : null">
                 <form method="post" class="confirm-form" th:action="@{'/consensi/' + ${row.read().slug()} + '/consenso'}">
+                    <input type="hidden" name="ritorno" th:if="${consentsBack != null}" th:value="${consentsBack}">
                     <p class="confirm-question"><th:block th:text="#{${'consents.ask.' + ask}}">Read your steps?</th:block>
                         <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
                     <div class="confirm-actions">
-                        <a class="btn btn-secondary" th:href="@{/consensi}" data-consent-first-cancel
+                        <a class="btn btn-secondary" th:href="${consentsBack != null} ? @{/welcome/sync} : @{/consensi}" data-consent-first-cancel
                            th:text="#{confirm.cancel}">Cancel</a>
                         <button class="btn btn-primary" type="submit" th:text="#{confirm.ok}">Confirm</button>
                     </div>

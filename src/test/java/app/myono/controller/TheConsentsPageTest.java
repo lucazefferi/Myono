@@ -175,23 +175,58 @@ class TheConsentsPageTest {
         when(current.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "A", app.myono.model.Role.USER));
         var controller = new ConsentsController(consents, mock(UserService.class), current, mock(app.myono.service.LabService.class));
 
-        assertThatThrownBy(() -> controller.switchTo("pressione", "false", new MockHttpServletRequest(),
+        assertThatThrownBy(() -> controller.switchTo("pressione", "false", null, new MockHttpServletRequest(),
                 new ExtendedModelMap(), new RedirectAttributesModelMap())).isInstanceOf(ResponseStatusException.class);
-        assertThatThrownBy(() -> controller.switchTo("passi", "forse", new MockHttpServletRequest(),
+        assertThatThrownBy(() -> controller.switchTo("passi", "forse", null, new MockHttpServletRequest(),
                 new ExtendedModelMap(), new RedirectAttributesModelMap())).isInstanceOf(ResponseStatusException.class);
         verify(consents, never()).switchTo(any(), any(), anyBoolean(), any());
 
         var redirect = new RedirectAttributesModelMap();
-        assertThat(controller.switchTo("calorie", "false", new MockHttpServletRequest(), new ExtendedModelMap(), redirect))
+        assertThat(controller.switchTo("calorie", "false", null, new MockHttpServletRequest(), new ExtendedModelMap(), redirect))
                 .as("senza script si torna alla pagina").isEqualTo("redirect:/consensi");
         verify(consents).switchTo(eq(athlete), eq(PhoneRead.ENERGY), eq(false), any());
         assertThat(redirect.getFlashAttributes().get("changed")).isEqualTo(PhoneRead.ENERGY);
 
         var htmx = new MockHttpServletRequest();
         htmx.addHeader("HX-Request", "true");
-        assertThat(controller.switchTo("gps", "true", htmx, new ExtendedModelMap(), new RedirectAttributesModelMap()))
+        assertThat(controller.switchTo("gps", "true", null, htmx, new ExtendedModelMap(), new RedirectAttributesModelMap()))
                 .as("con lo script la carta, mai un redirect").isEqualTo("user/consents :: phone");
         verify(consents).switchTo(eq(athlete), eq(PhoneRead.LOCATION), eq(true), any());
+    }
+
+    /**
+     * Le stesse righe nel passo «Sincronizza» dell'ingresso (29/11, Luca: «se schiaccio salute, esce dall'onboarding e mi porta
+     * direttamente all'home page»): ogni interruttore e ogni pop-up tornano al passo, con e senza script, e una parola che non
+     * è quella dell'ingresso torna a «I tuoi consensi», mai a un indirizzo scritto dalla richiesta.
+     */
+    @Test
+    @DisplayName("dentro all'ingresso gli interruttori e i pop-up tornano al passo «Sincronizza»")
+    void insideTheSetupTheSwitchesComeBackToIt() {
+        String html = page(Set.of("#consensi-telefono"), model -> model.setVariable("consentsBack", "welcome"));
+        assertThat(html).containsPattern("action=\"/consensi/passi\"[\\s\\S]*?name=\"ritorno\" value=\"welcome\"")
+                .as("il pop-up della lettura mai concessa").containsPattern(
+                        "action=\"/consensi/sonno/consenso\"[\\s\\S]*?name=\"ritorno\" value=\"welcome\"")
+                .contains("href=\"/welcome/sync?consenso=sonno#consenso-chiedi-sonno\"")
+                .doesNotContain("href=\"/consensi?consenso=");
+        assertThat(page(Set.of("#consensi-telefono"), model -> { })).as("fuori dall'ingresso com'era")
+                .doesNotContain("name=\"ritorno\"").contains("href=\"/consensi?consenso=sonno#consenso-chiedi-sonno\"");
+
+        var consents = mock(HealthConsentService.class);
+        when(consents.grantFrom(any(), any(), any())).thenReturn(true);
+        var current = mock(CurrentUserProvider.class);
+        when(current.get()).thenReturn(new CurrentUser(UUID.randomUUID(), "a@example.com", "A", app.myono.model.Role.USER));
+        var controller = new ConsentsController(consents, mock(UserService.class), current, mock(app.myono.service.LabService.class));
+        assertThat(controller.switchTo("passi", "false", "welcome", new MockHttpServletRequest(), new ExtendedModelMap(),
+                new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/sync#consensi-telefono");
+        assertThat(controller.grantFrom("sonno", "welcome", new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/welcome/sync#consensi-telefono");
+        assertThat(controller.grantFrom("sonno", "https://altrove.example", new RedirectAttributesModelMap()))
+                .as("un indirizzo dalla richiesta non è un ritorno").isEqualTo("redirect:/consensi");
+        var htmx = new MockHttpServletRequest();
+        htmx.addHeader("HX-Request", "true");
+        var model = new ExtendedModelMap();
+        controller.switchTo("passi", "true", "welcome", htmx, model, new RedirectAttributesModelMap());
+        assertThat(model.getAttribute("consentsBack")).as("la carta che torna tiene il ritorno").isEqualTo("welcome");
     }
 
     /**

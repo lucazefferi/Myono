@@ -274,6 +274,11 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.648] (2026-11-29)** **Nell'ingresso i consensi del telefono si scelgono, e il passo non si salta**: il passo «Scegli i
+> tuoi consensi» ha le righe di «I tuoi consensi» e «Accendi tutti», con un pop-up che nomina le quattro letture, e nell'app il
+> permesso di Salute subito dopo; «Avanti» registra la scelta, anche tutto spento (V263). Gli interruttori tornano al passo:
+> dall'ingresso non si esce più. Informativa 1.41. *Fino alla v4.647 il passo era facoltativo e «Salute di Apple» portava a
+> Sincronizzazioni, fuori dall'ingresso* (`docs/DECISIONI.md`, 2026-11-29 (3)).
 > **[v4.647] (2026-11-29)** **«I tuoi consensi» ha una sezione «Analisi e referti» con due interruttori, «Analisi» e «Referti», come le letture del telefono.** L'interruttore è il consenso: spento non si caricano analisi o referti nuovi e il coach non li vede, ma quelli salvati restano e si eliminano dalle loro pagine; mai concesso, il tocco apre un pop-up con il testo della casella del foglio e «Leggi l'informativa», che da qui hanno anche i pop-up del telefono. Nella pagina non c'è più nessun comando che cancella: tutto insieme si cancella con «Azzera i miei dati». *Fino alla v4.646 le analisi avevano «Analisi al coach» (solo il coach) e «Ritira il consenso» (che cancellava tutto), i referti solo «Ritira e elimina tutto», e il coach conosceva sempre i referti* (`docs/DECISIONI.md`, 2026-11-29 (2)).
 
 > **[v4.646] (2026-11-29)** **Il foglio per caricare dice solo la sua pagina**: «Carica le analisi» dalle analisi, «Carica i referti» dai referti - *fino alla v4.644 «Carica referti o analisi» da tutte e due*. La lettura resta una, e una parte dell'altra sezione va al suo foglio come prima. Con il consenso già dato, al posto della casella una riga dice il giorno e porta a «I tuoi consensi» (`docs/DECISIONI.md` 2026-11-29).

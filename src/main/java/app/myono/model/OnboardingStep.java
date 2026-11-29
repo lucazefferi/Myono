@@ -63,8 +63,13 @@ public enum OnboardingStep {
     /** Anything about them the coach should know: injuries, allergies, a shift pattern. */
     NOTES("notes", false),
 
-    /** The phone's health data (Apple Health, Health Connect), or a file from a watch. */
-    SYNC("sync", false),
+    /**
+     * The phone's health data (Apple Health, Health Connect), or a file from a watch. Since 29/11 the third question the
+     * walk will not go past: the consents of the phone's readings are chosen here - all, some or none - and the walk
+     * records the choice (Luca: «deve esserci una schermata obbligatoria [...] può anche non accettarli nessuno, però
+     * dobbiamo farglieli inserire»).
+     */
+    SYNC("sync", true),
 
     /** A training plan, and for a gym athlete the schedules: last, when what a plan reads is known (31/10). */
     PLAN("plan", false),
@@ -88,8 +93,9 @@ public enum OnboardingStep {
     /**
      * Whether the setup refuses to walk past this question.
      *
-     * <p>Two of them do: the body figures and the disciplines - one to compute anything at all, the other
-     * to know what to plan. Everything else can be left for later, and says so on its own screen.
+     * <p>Three of them do: the body figures and the disciplines - one to compute anything at all, the other
+     * to know what to plan - and since 29/11 the phone's consents, which must be chosen even when the answer is
+     * no. Everything else can be left for later, and says so on its own screen.
      *
      * <p>"Required" is about the order and about closing: the setup does not go past them, and it cannot
      * be closed while one of them is open (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»).

@@ -43,7 +43,7 @@ class TheSkippedStepIsBehindTest {
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
         OnboardingService onboarding = new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), memory,
+                mock(TrainingPlanService.class), memory,
                 mock(app.myono.repository.MacroCycleRepository.class));
         when(users.findById(ATHLETE)).thenReturn(Optional.of(
                 new UserAccount(ATHLETE, "a@example.com", "hash", "Giulia", Instant.now())));

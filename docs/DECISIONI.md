@@ -668,6 +668,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
+- 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 
 ### Interfaccia e marchio
@@ -55269,6 +55270,47 @@ dell'atleta finisce contata fra i giorni occupati (non verificato fino in fondo)
 **Prove**: `TheProposalIsTheMonthTest.theOthersAreDimmedAndTheDroppedAreSaid`, vista rossa senza la modifica del template;
 `TheProposalShowsThePlansMonthsTest` (la fine del piano, e l'ultima seduta oltre la fine).
 Catture in Bento e Galassia, 360 e 402.
+
+## 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
+
+Luca, 29/11, con la cattura del passo «Sincronizza»: *«se schiaccio salute, esce dall'onboarding e mi porta direttamente
+all'home page. No. Al massimo deve aprire solo una pagina dedicata alle sincronizzazioni. Inoltre dobbiamo forzare
+obbligatoriamente l'utente a mettere i consensi, perché adesso sono tutti staccati di default»*; alla domanda su un passo da non
+poter saltare, *«Deve essere obbligatorio vedere e scegliere i consensi, non accettarli»*, e *«può anche non accettarli
+nessuno, però dobbiamo farglieli inserire»*.
+
+**Cosa non andava.** Nel passo «Sincronizza» «Salute di Apple» e «Health Connect» erano collegamenti a Sincronizzazioni
+(`/connections#salute`), fuori dall'ingresso: da lì «Indietro» e il menu portavano alla Home. E il passo era facoltativo,
+quindi si entrava con tutte le letture del telefono spente e senza averle mai viste: per accenderle bisognava trovare
+«I tuoi consensi» da soli.
+
+- **Il passo si chiama «Scegli i tuoi consensi», ed è obbligatorio** (`OnboardingStep.SYNC`, ora `required`): ha le stesse
+  righe di «I tuoi consensi», una per lettura, con i loro interruttori e i loro pop-up, e in cima «Accendi tutti». Non ha
+  «salta»: si va avanti solo con «Avanti», e un salto chiesto a mano torna al passo.
+- **Scegliere non è accettare.** «Avanti» registra la scelta (`users.phone_reads_chosen_at`, V263) con quello che è acceso
+  acceso e il resto spento: anche tutto spento è una risposta. Un consenso mai dato e uno rifiutato nelle tabelle dei
+  consensi si leggono uguali, per questo la scelta ha una colonna sua.
+- **«Accendi tutti» apre un pop-up che nomina le quattro letture** (`consents.ask.all`) con «Leggi l'informativa», e il sì le
+  concede tutte (`HealthConsentService.grantFrom` per ognuna). Nell'app, subito dopo, il telefono chiede il suo permesso di
+  Salute (`requestWorkoutAccess`, lo stesso bottone di Sincronizzazioni): il permesso è del telefono, e lo chiede lui.
+- **Dall'ingresso non si esce.** Gli interruttori e i pop-up delle righe tornano al passo (`ritorno=welcome`,
+  `ConsentsController.backTo`), con e senza script; una parola diversa torna a «I tuoi consensi», mai a un indirizzo scritto
+  dalla richiesta. Resta il collegamento al file `.FIT`.
+- **Chi ha chiuso l'ingresso prima di oggi non ci torna**: per lui la domanda vale come risposta (`OnboardingService`), e il
+  file caricato non conta più come risposta del passo, perché non dice niente di cosa il telefono può leggere.
+- **L'informativa passa alla 1.41**: oltre a «lettura per lettura», le letture si concedono anche tutte insieme da quel
+  passo, con una conferma sola che le nomina, e nessuna serve per usare l'applicazione.
+
+**Cosa non si fa, di proposito.** I consensi non sono obbligatori da *accettare*: lo vietano il GDPR (art. 7, un consenso
+dev'essere libero) e Apple, che in revisione rifiuta un'app che chiede Salute come condizione per usarla (5.1.1). Il GPS non ha
+un consenso di Myono e resta com'è (acceso, la posizione resta sul telefono). Nel browser le righe ci sono lo stesso: si sceglie
+anche lì, e la lettura vera parte solo nell'app.
+
+**Provato.** `OnboardingTest.thePhoneConsentsAreChosen` (un file caricato non è una scelta, la scelta tiene la data, chi aveva
+chiuso prima non ci torna) e le prove della chiusura con tre passi obbligatori; `TheConsentsPageTest.insideTheSetupTheSwitchesComeBackToIt`
+(il ritorno al passo nei moduli, nei pop-up e nel controller, e un indirizzo dalla richiesta che non è un ritorno). Viste rosse
+togliendo il ritorno e la domanda obbligatoria. Nell'app vera in locale: il sì al sonno resta nell'ingresso, «Avanti» va al passo
+dopo; catture in Bento e Galassia a 360 e 390.
 
 ## 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
 

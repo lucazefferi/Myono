@@ -89,7 +89,7 @@ class OnboardingTest {
         plans = mock(TrainingPlanService.class);
         memory = mock(MemoryService.class);
         macroCycles = mock(app.myono.repository.MacroCycleRepository.class);
-        onboarding = new OnboardingService(users, disciplines, goals, history, plans, memory, macroCycles);
+        onboarding = new OnboardingService(users, disciplines, goals, plans, memory, macroCycles);
 
         account = new UserAccount(ATHLETE, "athlete@example.com", "hash", "Davide", Instant.now());
         when(users.findById(ATHLETE)).thenReturn(Optional.of(account));
@@ -145,7 +145,10 @@ class OnboardingTest {
         when(memory.listAll(ATHLETE)).thenReturn(List.of(note(MemorySource.CHAT_NOTE)));
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SYNC);
 
+        // Un allenamento caricato non risponde più (29/11): la risposta è la scelta dei consensi del telefono.
         when(history.count(ATHLETE)).thenReturn(4L);
+        assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.SYNC);
+        account.choosePhoneReads(Instant.now());
         assertThat(onboarding.nextAfter(ATHLETE, OnboardingStep.WELCOME)).isEqualTo(OnboardingStep.PLAN);
 
         when(plans.count(ATHLETE)).thenReturn(1L);
@@ -299,6 +302,7 @@ class OnboardingTest {
         // what stops "later" being a way out of the two questions everything else is built on.
         fillTheProfile();
         declare(SportType.RUNNING);
+        account.choosePhoneReads(Instant.now());
         assertThat(onboarding.isOpen(ATHLETE)).isTrue();
 
         onboarding.close(ATHLETE);
@@ -333,6 +337,9 @@ class OnboardingTest {
         assertThat(onboarding.close(ATHLETE)).as("the body figures alone are not both of them").isFalse();
 
         declare(SportType.RUNNING);
+        assertThat(onboarding.close(ATHLETE)).as("the phone's consents not chosen yet (29/11)").isFalse();
+
+        account.choosePhoneReads(Instant.now());
         assertThat(onboarding.close(ATHLETE)).as("and now it is").isTrue();
         assertThat(onboarding.isOpen(ATHLETE)).isFalse();
     }
@@ -347,6 +354,10 @@ class OnboardingTest {
         assertThat(onboarding.firstMissingRequired(ATHLETE)).contains(OnboardingStep.SPORTS);
 
         declare(SportType.RUNNING);
+        assertThat(onboarding.firstMissingRequired(ATHLETE)).as("i consensi del telefono, dal 29/11")
+                .contains(OnboardingStep.SYNC);
+
+        account.choosePhoneReads(Instant.now());
         assertThat(onboarding.firstMissingRequired(ATHLETE)).isEmpty();
     }
 
@@ -360,6 +371,7 @@ class OnboardingTest {
     void afterwardsItIsOnlyEverABanner() {
         fillTheProfile();
         declare(SportType.RUNNING);
+        account.choosePhoneReads(Instant.now());
         onboarding.close(ATHLETE);
 
         account.setWeightKg(null);
@@ -370,6 +382,34 @@ class OnboardingTest {
         assertThat(onboarding.isOpen(ATHLETE))
                 .as("but the setup is over, and the gate reads this")
                 .isFalse();
+    }
+
+    /**
+     * I consensi del telefono si scelgono, anche tutti «no» (29/11, Luca: «deve esserci una schermata obbligatoria [...] può
+     * anche non accettarli nessuno, però dobbiamo farglieli inserire»): la scelta fatta li chiude, quale che sia; e chi ha
+     * chiuso l'ingresso prima che la domanda ci fosse non viene riportato dentro.
+     */
+    @Test
+    @DisplayName("i consensi del telefono si scelgono, anche tutti spenti, e chi aveva già chiuso l'ingresso non ci torna")
+    void thePhoneConsentsAreChosen() {
+        fillTheProfile();
+        declare(SportType.RUNNING);
+        when(history.count(ATHLETE)).thenReturn(3L);
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.SYNC)).as("un file caricato non è una scelta").isFalse();
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isEqualTo(OnboardingStep.SYNC);
+
+        onboarding.choosePhoneReads(ATHLETE, Instant.parse("2026-11-29T18:00:00Z"));
+        assertThat(onboarding.isSatisfied(ATHLETE, OnboardingStep.SYNC)).isTrue();
+        assertThat(onboarding.gateBefore(ATHLETE, OnboardingStep.PLAN)).isNull();
+        onboarding.choosePhoneReads(ATHLETE, Instant.parse("2026-11-30T18:00:00Z"));
+        assertThat(account.getPhoneReadsChosenAt()).as("una scelta rifatta non sposta la data")
+                .isEqualTo(Instant.parse("2026-11-29T18:00:00Z"));
+
+        UserAccount before = new UserAccount(UUID.randomUUID(), "prima@example.com", "hash", "Luca", Instant.now());
+        before.markOnboardingDone();
+        when(users.findById(before.getId())).thenReturn(Optional.of(before));
+        assertThat(onboarding.isSatisfied(before.getId(), OnboardingStep.SYNC))
+                .as("chi aveva chiuso l'ingresso prima del 29/11").isTrue();
     }
 
     /** The progress indicator counts the questions this athlete is asked, and only those. */

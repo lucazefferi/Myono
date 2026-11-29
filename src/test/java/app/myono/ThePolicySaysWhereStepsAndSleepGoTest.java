@@ -74,9 +74,10 @@ class ThePolicySaysWhereStepsAndSleepGoTest {
         if (!theCoachReadsStepsAndSleep()) {
             return;
         }
-        assertThat(consentQuestions("src/main/resources/messages_it.properties")).hasSize(5)
+        // Sei dal 29/11: anche «Accendi tutti» del passo dei consensi dell'ingresso (consents.ask.all).
+        assertThat(consentQuestions("src/main/resources/messages_it.properties")).hasSize(6)
                 .allSatisfy(question -> assertThat(question).contains("coach AI").contains("OpenAI"));
-        assertThat(consentQuestions("src/main/resources/messages.properties")).hasSize(5)
+        assertThat(consentQuestions("src/main/resources/messages.properties")).hasSize(6)
                 .allSatisfy(question -> assertThat(question).contains("AI coach").contains("OpenAI"));
     }
 }

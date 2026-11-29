@@ -70,7 +70,7 @@ class TheLastScreenSaysWhatIsMissingTest {
         MemoryService memory = mock(MemoryService.class);
         when(memory.listAll(any())).thenReturn(List.of());
         return new OnboardingService(users, disciplines, goals,
-                mock(TrainingHistoryService.class), mock(TrainingPlanService.class), memory,
+                mock(TrainingPlanService.class), memory,
                 mock(app.myono.repository.MacroCycleRepository.class));
     }
 
