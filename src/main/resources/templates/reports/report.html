@@ -45,10 +45,13 @@
         <a th:href="@{/storico/infortuni}" th:text="${report.injuryName()}">Right meniscus</a>
     </p>
 
-    <p class="muted" th:text="#{reports.coachAlways.one}">The coach always takes this report into account.</p>
+    <p class="muted" th:if="${reportConsentOn}" th:text="#{reports.coachKnows.one}">The coach takes this report into account.</p>
+    <p class="muted" th:unless="${reportConsentOn}">
+        <th:block th:text="#{reports.consentOff.one}">The consent is off.</th:block>
+        <a th:href="@{/consensi(consenso='referti')} + '#consenso-referti'" th:text="#{reports.consentOff.go}">Your consents</a></p>
 
     <!--/* «Spiegamelo in parole semplici»: una richiesta, una chiamata; la spiegazione resta scritta e si rifà solo se lo chiedi. */-->
-    <form method="post" th:action="@{'/referti/' + ${report.id()} + '/spiega'}" class="report-explain-form"
+    <form th:if="${reportConsentOn}" method="post" th:action="@{'/referti/' + ${report.id()} + '/spiega'}" class="report-explain-form"
           th:hx-post="@{'/referti/' + ${report.id()} + '/spiega'}" hx-disabled-elt="find button">
         <button class="btn btn-secondary btn-small report-explain" type="submit">
             <span th:replace="~{fragments/icons :: icon('sparkle')}"></span>

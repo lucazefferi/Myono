@@ -78,7 +78,7 @@ class TheReportPagesRenderTest {
     }
 
     @Test
-    @DisplayName("la pagina: una sezione per zona con i suoi referti, il più recente per primo, e nessun interruttore del coach")
+    @DisplayName("la pagina: una sezione per zona con i suoi referti, il più recente per primo, e se il coach li vede")
     void theReportsAreGroupedByZone() {
         String html = index(true, null, null, model -> { });
 
@@ -90,8 +90,13 @@ class TheReportPagesRenderTest {
                 .contains("16/11/2026 · Risonanza magnetica · CDS Genova Multedo").contains("02/10/2026 · Visita");
         assertThat(html.indexOf("Ginocchio destro")).isLessThan(html.indexOf("Spalla sinistra"));
         assertThat(html.indexOf("RM ginocchio destro")).as("il più recente per primo").isLessThan(html.indexOf("Visita ortopedica"));
-        assertThat(html).as("il coach ne tiene sempre conto: nessun interruttore (Luca, 20/11)")
-                .contains("Il coach ne tiene sempre conto").doesNotContain("role=\"switch\"");
+        assertThat(html).as("acceso: il coach ne tiene conto; l'interruttore sta in «I tuoi consensi», non qui")
+                .contains("Il coach ne tiene conto").doesNotContain("sempre conto").doesNotContain("role=\"switch\"")
+                .doesNotContain("consenso ai referti è spento");
+        // 29/11, revisione: con il consenso spento la pagina diceva ancora «il coach ne tiene sempre conto».
+        assertThat(index(false, null, null, model -> { })).as("spento, con dei referti salvati: lo dice e porta dove si riaccende")
+                .contains("Il consenso ai referti è spento").contains("href=\"/consensi?consenso=referti#consenso-referti\"")
+                .doesNotContain("Il coach ne tiene conto");
     }
 
     @Test
@@ -138,11 +143,16 @@ class TheReportPagesRenderTest {
     }
 
     private static String page(MedicalReport report, ReportDraft sheet, String error) {
+        return page(report, sheet, error, true);
+    }
+
+    private static String page(MedicalReport report, ReportDraft sheet, String error, boolean consentOn) {
         return TheConsentsPageTest.render("reports/report", Set.of("main"), model -> {
             model.setVariable("report", report);
             model.setVariable("zone", "Ginocchio destro");
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
             model.setVariable("reportExplainError", error);
+            model.setVariable("reportConsentOn", consentOn);
             sheetModel(model, sheet == null ? null : "modifica", sheet, report.id());
         });
     }
@@ -158,7 +168,7 @@ class TheReportPagesRenderTest {
         assertThat(html).contains("RM ginocchio destro").contains("16/11/2026 · CDS Genova Multedo").contains("Referti · Ginocchio destro")
                 .contains("action=\"/referti/" + MRI + "/spiega\"").contains("Spiegamelo in parole semplici")
                 .contains("NOTIZIE CLINICHE: algie atraumatiche").contains("action=\"/referti/" + MRI + "/elimina\"")
-                .contains("Il coach ne tiene sempre conto").doesNotContain("In parole semplici</p>");
+                .contains("Il coach ne tiene conto").doesNotContain("In parole semplici</p>");
 
         MedicalReport explained = report(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY,
                 "CDS Genova Multedo", "<p>Il ginocchio porta i segni di un vecchio intervento.</p>");
@@ -167,6 +177,12 @@ class TheReportPagesRenderTest {
                 .contains("Scritta il 20/11/2026 · si riscrive solo se lo chiedi").contains(">In parole semplici<");
 
         assertThat(page(plain, null, "reports.explain.error.busy")).contains("Myono è occupato");
+
+        // Con il consenso spento (29/11, revisione): niente «Spiegamelo», che rispondeva «Questo referto non c'è più», e la
+        // frase che dice perché, con il collegamento a «I tuoi consensi».
+        assertThat(page(plain, null, null, false)).contains("RM ginocchio destro").contains("Il consenso ai referti è spento")
+                .contains("href=\"/consensi?consenso=referti#consenso-referti\"")
+                .doesNotContain("/spiega\"").doesNotContain("Il coach ne tiene conto");
     }
 
     @Test

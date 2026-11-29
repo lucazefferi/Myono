@@ -78,6 +78,9 @@ public class MedicalReportController {
         MedicalReport report = (reportId == null ? java.util.Optional.<MedicalReport>empty()
                 : reports.report(currentUser.get().id(), reportId)).orElseThrow(() -> new NotFoundException("referto"));
         model.addAttribute("report", report);
+        // Il consenso acceso o spento (29/11): spento, la pagina lo dice e «Spiegamelo» non c'è.
+        model.addAttribute("reportConsentOn", reports.consent(currentUser.get().id())
+                .map(app.myono.repository.MedicalReportRepository.Consent::on).orElse(false));
         model.addAttribute("zone", reports.zoneLabel(report.area(), report.side(), LocaleContextHolder.getLocale()));
         // «Modifica»: il foglio con il referto com'è, o com'era scritto dopo un rifiuto (dal flash).
         if (model.getAttribute("reportSheet") == null && (asked.containsKey("modifica") || model.getAttribute("reportSaveError") != null)) {
@@ -212,15 +215,13 @@ public class MedicalReportController {
 
     /**
      * Il sì del pop-up dei referti mai concessi (29/11, come le letture del telefono): il consenso con il testo
-     * della casella del foglio ({@code reports.consent.ask}), e l'interruttore acceso, perché è quello che il tocco chiedeva.
-     * Si torna alla pagina, con la riga che dice «Acceso ora ✓».
+     * della casella del foglio ({@code reports.consent.ask}), acceso ({@link MedicalReportService#consentToRead} riaccende
+     * anche uno spento, se il modulo arriva da una pagina rimasta aperta: è comunque il sì dell'atleta). Si torna alla
+     * pagina, con la riga che dice «Acceso ora ✓».
      */
     @PostMapping("/referti/consenso")
     public String grantFromTheSwitch(RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-        Instant now = Instant.now();
-        reports.consentToRead(userId, true, now);
-        reports.coach(userId, true, now);
+        reports.consentToRead(currentUser.get().id(), true, Instant.now());
         redirect.addFlashAttribute("reportCoachChanged", true);
         return "redirect:/consensi#consenso-referti";
     }

@@ -55320,6 +55320,14 @@ consensi ed eliminare tutti i dati»*.
   `POST /analisi/consenso` o `/referti/consenso`, che scrivono il consenso e accendono; senza script `?consenso=analisi` o
   `?consenso=referti` lo disegna aperto. **Ogni pop-up della pagina ha «Leggi l'informativa»**, anche quelli del telefono, come
   la casella del foglio (Luca: *«nel pop up ci deve essere un link informativa? Altrimenti uno non sa cosa sta accendendo»*).
+- **Spegnere e riaccendere i referti riscrive il consiglio di «Oggi»**, come un referto salvato o tolto (`ReportSaved`): il
+  referto non è nell'impronta dei fatti, e senza l'evento il consiglio scritto con i referti restava a schermo dopo lo
+  spegnimento (la revisione indipendente del 29/11). Un tocco che non cambia niente non riscrive. Le analisi non sono nei
+  riquadri della home, e non ne hanno bisogno.
+- **Le pagine dei referti dicono lo stato**: con il consenso acceso «Il coach ne tiene conto» (era «sempre», anche spento), con
+  il consenso spento la frase che lo dice e il collegamento a «I tuoi consensi», e «Spiegamelo in parole semplici» non c'è (la
+  spiegazione rispondeva «Questo referto non c'è più»). La carta «Novità» non promette più che ritirando il consenso i
+  referti se ne vanno.
 - **Nessun secchiello in «I tuoi consensi»**: via «Ritira il consenso» delle analisi e «Ritira e elimina tutto» dei referti, con i
   loro indirizzi (`/analisi/ritira`, `/referti/ritira`) e i metodi `withdraw`. Il secchiello generale è quello che c'era,
   **«Azzera i miei dati»**, che porta via tutti i dati e tutti i consensi tranne l'account e il profilo; ed «Elimina l'account»
@@ -55333,8 +55341,6 @@ consensi ed eliminare tutti i dati»*.
 
 **Non fatto, e perché.**
 - **«Elimina i dati importati» del telefono resta in Sincronizzazioni**: non è in «I tuoi consensi», e Luca non l'ha chiesto via.
-- **Spegnere non riscrive subito il consiglio di «Oggi»**: un referto salvato o tolto lo fa (`ReportSaved`), l'interruttore no.
-  Il consiglio già scritto resta fino alla sua prossima riscrittura.
 - **Il nome della colonna resta `coach_off_at`** anche se ora vuol dire «consenso spento»: rinominare quella delle analisi era
   una migrazione su una tabella in produzione per un nome.
 
