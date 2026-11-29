@@ -76,6 +76,11 @@ public class MedicalReportService {
         return reports.consent(userId);
     }
 
+    /** Se il consenso ai referti è dato e acceso: la pagina di un referto lo dice, e senza non mostra «Spiegamelo». */
+    public boolean consentOn(UUID userId) {
+        return reports.consent(userId).map(MedicalReportRepository.Consent::on).orElse(false);
+    }
+
     /**
      * Accende o spegne il consenso ai referti (29/11, come le analisi): spento non se ne leggono né salvano di nuovi e il coach
      * non li vede ({@link MedicalReportRepository#latestForTheCoach}), ma quelli salvati restano. Senza consenso non succede

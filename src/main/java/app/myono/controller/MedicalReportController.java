@@ -79,8 +79,7 @@ public class MedicalReportController {
                 : reports.report(currentUser.get().id(), reportId)).orElseThrow(() -> new NotFoundException("referto"));
         model.addAttribute("report", report);
         // Il consenso acceso o spento (29/11): spento, la pagina lo dice e «Spiegamelo» non c'è.
-        model.addAttribute("reportConsentOn", reports.consent(currentUser.get().id())
-                .map(app.myono.repository.MedicalReportRepository.Consent::on).orElse(false));
+        model.addAttribute("reportConsentOn", reports.consentOn(currentUser.get().id()));
         model.addAttribute("zone", reports.zoneLabel(report.area(), report.side(), LocaleContextHolder.getLocale()));
         // «Modifica»: il foglio con il referto com'è, o com'era scritto dopo un rifiuto (dal flash).
         if (model.getAttribute("reportSheet") == null && (asked.containsKey("modifica") || model.getAttribute("reportSaveError") != null)) {
