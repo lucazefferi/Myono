@@ -376,6 +376,21 @@ public class LabController {
         return "redirect:/consensi#consensi-analisi";
     }
 
+    /**
+     * Il sì del pop-up di «Analisi al coach» mai concesso (29/11, come le letture del telefono): il consenso con il testo
+     * della casella del foglio ({@code labs.consent.ask}), e l'interruttore acceso, perché è quello che il tocco chiedeva.
+     * Si torna alla pagina, con la riga che dice «Acceso ora ✓».
+     */
+    @PostMapping("/analisi/consenso")
+    public String grantFromTheSwitch(RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        Instant now = Instant.now();
+        labs.consentToRead(userId, true, now);
+        labs.coach(userId, true, now);
+        redirect.addFlashAttribute("labCoachChanged", true);
+        return "redirect:/consensi#consensi-analisi";
+    }
+
     /** Ritira il consenso alle analisi, e cancella tutto quello che era stato salvato. */
     @PostMapping("/analisi/ritira")
     public String withdraw(RedirectAttributes redirect) {

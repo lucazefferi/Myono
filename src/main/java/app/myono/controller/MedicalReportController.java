@@ -207,6 +207,21 @@ public class MedicalReportController {
         return "redirect:/consensi#consensi-referti";
     }
 
+    /**
+     * Il sì del pop-up di «Referti al coach» mai concesso (29/11, come le letture del telefono): il consenso con il testo
+     * della casella del foglio ({@code reports.consent.ask}), e l'interruttore acceso, perché è quello che il tocco chiedeva.
+     * Si torna alla pagina, con la riga che dice «Acceso ora ✓».
+     */
+    @PostMapping("/referti/consenso")
+    public String grantFromTheSwitch(RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        Instant now = Instant.now();
+        reports.consentToRead(userId, true, now);
+        reports.coach(userId, true, now);
+        redirect.addFlashAttribute("reportCoachChanged", true);
+        return "redirect:/consensi#consensi-referti";
+    }
+
     /** Ritira il consenso ai referti, e cancella tutto quello che era stato salvato. */
     @PostMapping("/referti/ritira")
     public String withdraw(RedirectAttributes redirect) {

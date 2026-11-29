@@ -66,8 +66,8 @@ public class ConsentsController {
      * La pagina. Indietro torna alla carta Salute di Sincronizzazioni, l'unico posto da cui si apre.
      *
      * <p>{@code ?consenso=passi} la disegna con il pop-up di quella lettura aperto: è dove porta l'interruttore di una
-     * lettura mai concessa senza script (25/10); con lo script il tocco lo apre sulla pagina. Una parola che non è una
-     * lettura mai concessa non apre niente.
+     * lettura mai concessa senza script (25/10); con lo script il tocco lo apre sulla pagina. Così anche {@code analisi} e
+     * {@code referti} senza consenso (29/11). Una parola che non è un consenso mai dato non apre niente.
      */
     @GetMapping("/consensi")
     public String page(@RequestParam(value = "consenso", required = false) String asking, Model model) {
@@ -77,9 +77,9 @@ public class ConsentsController {
         model.addAttribute("asking", asking);
         model.addAttribute("account", users.accountConsentOf(userId).orElse(null));
         model.addAttribute("policyVersion", UserAccount.POLICY_VERSION);
-        // Le analisi (25/10): «Analisi al coach» e il ritiro, con il consenso dato alla prima lettura.
+        // Le analisi (25/10): «Analisi al coach» e il ritiro; il consenso si dà alla prima lettura o dall'interruttore.
         model.addAttribute("labConsent", labs.consent(userId).orElse(null));
-        // I referti medici (20/11): il consenso si ritira qui.
+        // I referti medici (20/11): «Referti al coach» e il ritiro, come le analisi (29/11).
         model.addAttribute("reportConsent", medicalReports == null ? null : medicalReports.consent(userId).orElse(null));
         // Le notifiche dei messaggi del coach (27/11): l'interruttore, acceso di default.
         model.addAttribute("pushOn", pushDevices == null || pushDevices.switchedOn(userId));

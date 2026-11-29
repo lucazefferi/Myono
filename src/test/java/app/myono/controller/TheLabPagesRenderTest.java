@@ -390,8 +390,31 @@ class TheLabPagesRenderTest {
             model.setVariable("policyVersion", "1.24");
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
-        assertThat(none).contains("Si chiede al primo caricamento").doesNotContain("action=\"/analisi/coach\"")
+        String labs = none.substring(none.indexOf("id=\"consensi-analisi\""));
+        labs = labs.substring(0, labs.indexOf("</section>"));
+        assertThat(labs).as("mai concesso: si tocca come le letture del telefono, e apre il suo pop-up (29/11)")
+                .contains("Non ancora concesso: tocca per accenderlo")
+                .containsPattern("<a class=\"consent-switch\"\\s+role=\"switch\"\\s+aria-checked=\"false\"\\s+"
+                        + "href=\"/consensi\\?consenso=analisi#consenso-chiedi-analisi\"\\s+data-consent-first\\s+"
+                        + "data-consent-dialog=\"consenso-chiedi-analisi\"")
+                .doesNotContain("is-locked").doesNotContain("action=\"/analisi/coach\"")
                 .doesNotContain("action=\"/analisi/ritira\"");
+        String dialog = labs.substring(labs.indexOf("id=\"consenso-chiedi-analisi\""));
+        dialog = dialog.substring(0, dialog.indexOf("</dialog>"));
+        assertThat(dialog).as("il testo della casella del foglio, che è quello a cui si dice sì")
+                .contains("Acconsento che Myono legga le foto delle mie analisi")
+                .contains("action=\"/analisi/consenso\"").contains("data-consent-first-cancel")
+                .as("chiuso finché non lo si tocca").doesNotContain("open=");
+        String asked = TheConsentsPageTest.render("user/consents", Set.of("main"), model -> {
+            model.setVariable("rows", List.of());
+            model.setVariable("back", "/connections#salute");
+            model.setVariable("policyVersion", "1.24");
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+            model.setVariable("asking", "analisi");
+        });
+        assertThat(asked).as("senza script l'indirizzo lo fa disegnare aperto")
+                .containsPattern("id=\"consenso-chiedi-analisi\"\\s+open=\"open\"");
+        assertThat(given).as("con il consenso dato non c'è il pop-up").doesNotContain("consenso-chiedi-analisi");
     }
 
     /**
