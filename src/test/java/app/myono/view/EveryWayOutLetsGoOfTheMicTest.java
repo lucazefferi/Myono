@@ -44,7 +44,7 @@ class EveryWayOutLetsGoOfTheMicTest {
     /** Il modulo della casella che si detta (il pasto), dalla sua prima riga alla sua chiusura. */
     private static String casella() throws IOException {
         String code = ScriptSource.code(ScriptSource.APP);
-        int from = code.indexOf("const Riconoscitore = window.SpeechRecognition || window.webkitSpeechRecognition;");
+        int from = code.indexOf("const Riconoscitore = (nativeVoice && nativeVoice.Recognition) || window.SpeechRecognition");
         assertThat(from).as("il modulo della casella che si detta").isPositive();
         return code.substring(from, code.indexOf("})();", from));
     }

@@ -39,7 +39,7 @@ class TheEveningFixesOfTheFifthTest {
         String card = Files.readString(CARD);
         assertThat(card).containsPattern("(?s)<span class=\"meal-field\">.*?<button type=\"button\" class=\"meal-mic\" data-dictate hidden");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"));
-        assertThat(js).contains("button[data-dictate][hidden]").contains("window.SpeechRecognition || window.webkitSpeechRecognition");
+        assertThat(js).contains("button[data-dictate][hidden]").contains("(nativeVoice && nativeVoice.Recognition) || window.SpeechRecognition\n    || window.webkitSpeechRecognition");
     }
 
     @Test

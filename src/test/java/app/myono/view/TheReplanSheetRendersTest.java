@@ -125,6 +125,37 @@ class TheReplanSheetRendersTest {
     }
 
     /**
+     * Luca, 29/11: <i>«voglio che d'ora in poi il modello scriva la motivazione della proposta in un piccolo box, facciamo
+     * capire che è intelligente»</i>. Il perché sta sotto l'occhiello; le sedute tolte e i giorni leggeri tornano ad «Applica»
+     * nei campi nascosti, come il resto dell'elenco.
+     */
+    @Test
+    @DisplayName("il perché in un riquadro, e le sedute tolte, i giorni leggeri e il perché nei campi nascosti per «Applica»")
+    void theWhyIsSaid() {
+        WeekRequest request = new WeekRequest(Set.of(), Map.of(), Map.of()).dropping(Set.of(LONG_RUN),
+                Set.of(MONDAY.plusDays(5)), "Domani doni il sangue: oggi riposo, e sabato solo cose leggere.");
+        String sheet = sheet(Map.of("replanText", "Domani dono il sangue", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
+
+        String why = sheet.substring(sheet.indexOf("class=\"replan-why\""), sheet.indexOf("</div>",
+                sheet.indexOf("class=\"replan-why\"")));
+        assertThat(why).contains(">Perché<").contains("Domani doni il sangue: oggi riposo, e sabato solo cose leggere.");
+        assertThat(sheet).contains("name=\"togli\" value=\"" + LONG_RUN + "\"")
+                .contains("name=\"leggero\" value=\"2026-10-31\"")
+                .contains("name=\"perche\" value=\"Domani doni il sangue: oggi riposo, e sabato solo cose leggere.\"");
+
+        String silent = sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
+        assertThat(silent).as("senza un perché, niente riquadro").doesNotContain("class=\"replan-why\"")
+                .doesNotContain("name=\"perche\"");
+        String impossible = sheet(Map.of("replanText", "Domani dono il sangue", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), false)));
+        assertThat(impossible).as("sopra «nessuna settimana tiene» il perché direbbe il falso")
+                .doesNotContain("class=\"replan-why\"");
+    }
+
+    /**
      * <b>Il test segnato si sposta anche lui</b> (Luca, 04/11: «Metti palestra venerdì, test corsa sabato e easy run domenica»,
      * e in Home il test dei 5 km restava mercoledì). Nel piano resta dov'era, nella settimana arriva dove va, con il suo segno
      * nell'angolo e il suo perché; e torna ad «Applica» in un campo nascosto suo.
@@ -331,8 +362,8 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("i tuoi giorni prima delle parole: un tocco sul giorno lo seleziona o deseleziona, e niente ore (13/11)")
-    void theDaysComeFirst() {
+    @DisplayName("le parole prima dei tuoi giorni (29/11): un tocco sul giorno lo seleziona o deseleziona, e niente ore (13/11)")
+    void theWordsComeFirst() {
         // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare»; 13/11: «togli la selezione delle ore
         // disponibili da riorganizza la settimana». Sabato è un giorno «no» del piano, martedì l'ha tolto lui.
         java.util.List<app.myono.dto.DayAvailability> days = java.util.Arrays.stream(java.time.DayOfWeek.values())
@@ -355,7 +386,10 @@ class TheReplanSheetRendersTest {
         assertThat(days7).as("niente ore: né le caselle sotto i giorni, né il pannello del giorno, né i minuti")
                 .doesNotContain("avail-t").doesNotContain("id=\"ripianifica-giorno\"").doesNotContain("name=\"minuti\"")
                 .doesNotContain("Quante ore").doesNotContain("data-avail-autosave").doesNotContainPattern(">\\d+h<");
-        assertThat(sheet.indexOf("ripianifica-giorni")).as("prima delle parole").isLessThan(sheet.indexOf("ripianifica-parole"));
+        // Luca, 29/11: «sposta il box in cui scrivere sopra alle caselle da spuntare, puntiamo maggiormente alla fruizione
+        // frictionless e immediata del testo». Fino ad allora i giorni venivano prima (02/11).
+        assertThat(sheet.indexOf("ripianifica-parole")).as("le parole prima dei giorni")
+                .isLessThan(sheet.indexOf("ripianifica-giorni"));
 
         String next = sheet(Map.of("replanDays", week, "replanNext", true, "replanShown", true));
         String form = next.substring(next.indexOf("<form id=\"ripianifica-tocco\""), next.indexOf("</form>",

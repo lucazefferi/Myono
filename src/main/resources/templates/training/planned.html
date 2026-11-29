@@ -1078,10 +1078,42 @@
                 <p class="alert alert-notice replan-ask" role="alert" data-arrive-here th:if="${replanAskHand == true}"
                    th:text="#{replan.ask.handMoved}">You moved some sessions by hand: move them, or leave them as they are?</p>
 
+                <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
+                    <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
+                    <label for="ripianifica-parole" th:text="#{replan.label}">What changes, and why?</label>
+                    <!--/* LA VOCE E LA FRECCIA (Luca, 04/11, con la cattura della casella cerchiata nell'angolo in basso a destra:
+                         «deve esserci il tasto di invio del testo e anche il microfono per parlare»). Il microfono è quello della
+                         casella del pasto (app.js, «Dettare in una casella»: data-dictate, nasce nascosto e si accende solo dove il
+                         browser sa trascrivere; toccato detta e continua da solo, tenuto e alzato manda). La freccia manda le parole
+                         per la stessa strada di «Riorganizza» in fondo - lo stesso modulo, la stessa lettura - e con
+                         data-sheet-save-proxy fa dire «Leggo…» a lui: il bottone colorato resta uno. Tutti e due figli diretti della
+                         casella, perché il microfono cerca il campo nel suo genitore. */-->
+                    <span class="replan-field">
+                        <textarea id="ripianifica-parole" name="testo" rows="3"
+                                  th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
+                                  th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
+                        <button type="button" class="replan-mic" data-dictate hidden
+                                th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="3" width="6" height="11" rx="3"/>
+                                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                            </svg>
+                        </button>
+                        <!--/* «Vedi proposta» al posto della freccia (Luca, 09/11, cerchiando la freccia: «deve avere un bottone "vedi
+                             proposta" anziché la freccia e anche icona microfono per dettare»): una parola dice che cosa arriva, una
+                             freccia no. Il microfono passa nell'angolo di sinistra, così una parola lunga non gli finisce sopra. */-->
+                        <button class="replan-send" type="submit" data-sheet-save-proxy th:text="#{replan.see}">See the proposal</button>
+                    </span>
+                    <p class="replan-hint" th:text="#{replan.hint}">I read the days you cannot train, a session to move and
+                        the days with less time; the week is worked out by the app.</p>
+                </form>
+
                 <!--/*
-                  I TUOI GIORNI, PRIMA DELLE PAROLE (Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e
-                  ore disponibili oltre al campo di testo [...] Il campo di selezione dei giorni e delle ore disponibili deve sempre
-                  essere prioritario»). DAL 13/11 SENZA LE ORE (Luca: «togli la selezione delle ore disponibili da riorganizza la
+                  I TUOI GIORNI, DOPO LE PAROLE dal 29/11 (Luca: «sposta il box in cui scrivere sopra alle caselle da spuntare,
+                  puntiamo maggiormente alla fruizione frictionless e immediata del testo»); fino ad allora prima (02/11: «deve
+                  sempre offrire menù settimana con giorni da selezionare [...] deve sempre essere prioritario»). I giorni restano,
+                  sempre, sotto. DAL 13/11 SENZA LE ORE (Luca: «togli la selezione delle ore disponibili da riorganizza la
                   settimana»): un giorno è sì o no. Senza un tocco lo dicono i giorni «no» dei piani; un tocco qui vale per questa
                   settimana sola (WeekAvailabilityService).
 
@@ -1114,36 +1146,6 @@
                         days. It counts for this week only; your plans' days off stay the rule.</p>
                 </section>
 
-                <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
-                    <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
-                    <label for="ripianifica-parole" th:text="#{replan.label}">What changes, and why?</label>
-                    <!--/* LA VOCE E LA FRECCIA (Luca, 04/11, con la cattura della casella cerchiata nell'angolo in basso a destra:
-                         «deve esserci il tasto di invio del testo e anche il microfono per parlare»). Il microfono è quello della
-                         casella del pasto (app.js, «Dettare in una casella»: data-dictate, nasce nascosto e si accende solo dove il
-                         browser sa trascrivere; toccato detta e continua da solo, tenuto e alzato manda). La freccia manda le parole
-                         per la stessa strada di «Riorganizza» in fondo - lo stesso modulo, la stessa lettura - e con
-                         data-sheet-save-proxy fa dire «Leggo…» a lui: il bottone colorato resta uno. Tutti e due figli diretti della
-                         casella, perché il microfono cerca il campo nel suo genitore. */-->
-                    <span class="replan-field">
-                        <textarea id="ripianifica-parole" name="testo" rows="3"
-                                  th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
-                                  th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
-                        <button type="button" class="replan-mic" data-dictate hidden
-                                th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
-                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="9" y="3" width="6" height="11" rx="3"/>
-                                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
-                            </svg>
-                        </button>
-                        <!--/* «Vedi proposta» al posto della freccia (Luca, 09/11, cerchiando la freccia: «deve avere un bottone "vedi
-                             proposta" anziché la freccia e anche icona microfono per dettare»): una parola dice che cosa arriva, una
-                             freccia no. Il microfono passa nell'angolo di sinistra, così una parola lunga non gli finisce sopra. */-->
-                        <button class="replan-send" type="submit" data-sheet-save-proxy th:text="#{replan.see}">See the proposal</button>
-                    </span>
-                    <p class="replan-hint" th:text="#{replan.hint}">I read the days you cannot train, a session to move and
-                        the days with less time; the week is worked out by the app.</p>
-                </form>
 
                 <th:block th:if="${anteprima != null}">
                     <th:block th:replace="~{fragments/replan-preview :: preview(${anteprima}, ${replanRequest}, ${replanText}, ${replanNext == true})}"></th:block>

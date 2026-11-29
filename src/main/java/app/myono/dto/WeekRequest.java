@@ -31,10 +31,20 @@ import app.myono.model.SportType;
  * @param off       i giorni in cui non vuole una disciplina, con le discipline (Luca, 08/11: «Domenica niente palestra», e
  *                  la pagina rispondeva «Non ho capito cosa cambiare»: l'elenco sapeva dire un giorno senza allenamenti, non
  *                  un giorno senza palestra). Le sedute di quello sport se ne vanno da quel giorno, e nessuna ci arriva
+ * @param drops     le sedute da togliere dalla settimana (29/11, Luca: «Devo diminuire il volume della corsa, annulla una seduta
+ *                  della settimana», e la pagina rispondeva «Non ho capito»): saltano, e si possono rimettere
+ * @param easy      i giorni leggeri, senza sedute dure (29/11: «Domani donerò 500 ml di sangue», «domani devo essere fresco»):
+ *                  le ripetute, il lungo e la corsa sotto fatica se ne vanno da lì, e nessuna ci arriva
+ * @param why       perché la proposta è questa, in una o due frasi del coach nella lingua dell'atleta (29/11, Luca: «voglio che
+ *                  il modello scriva la motivazione [...] in un piccolo box, facciamo capire che è intelligente»), già
+ *                  controllata dal server; null quando non c'è
  */
 public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
         Boolean handMoved, Boolean doubles, Map<UUID, LocalDate> tests, Boolean alike,
-        Map<LocalDate, Set<SportType>> off) {
+        Map<LocalDate, Set<SportType>> off, Set<UUID> drops, Set<LocalDate> easy, String why) {
+
+    /** Quanto è lungo al più il perché: due frasi corte, il riquadro sopra l'anteprima. */
+    public static final int WHY_MOST = 280;
 
     /** Pochi minuti non fanno un allenamento: sotto, il giorno vale come uno in cui non si può. */
     public static final int LEAST_MINUTES = 15;
@@ -56,6 +66,17 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
             });
         }
         off = Map.copyOf(kept);
+        drops = drops == null ? Set.of() : Set.copyOf(drops);
+        easy = easy == null ? Set.of() : Set.copyOf(easy);
+        why = why == null || why.isBlank() ? null : why.strip().length() > WHY_MOST ? why.strip().substring(0, WHY_MOST)
+                : why.strip();
+    }
+
+    /** Senza sedute da togliere, giorni leggeri e perché: com'era fino al 29/11. */
+    public WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
+            Boolean handMoved, Boolean doubles, Map<UUID, LocalDate> tests, Boolean alike,
+            Map<LocalDate, Set<SportType>> off) {
+        this(cannot, moves, minutes, handMoved, doubles, tests, alike, off, Set.of(), Set.of(), null);
     }
 
     /** Senza i giorni senza una disciplina: com'era fino al 08/11. */
@@ -89,17 +110,17 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** La stessa richiesta con la risposta sulle sedute spostate a mano. */
     public WeekRequest answering(Boolean moveThem) {
-        return new WeekRequest(cannot, moves, minutes, moveThem, doubles, tests, alike, off);
+        return new WeekRequest(cannot, moves, minutes, moveThem, doubles, tests, alike, off, drops, easy, why);
     }
 
     /** La stessa richiesta con la risposta sulle due sedute nello stesso giorno. */
     public WeekRequest doubling(Boolean together) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, together, tests, alike, off);
+        return new WeekRequest(cannot, moves, minutes, handMoved, together, tests, alike, off, drops, easy, why);
     }
 
     /** La stessa richiesta con la risposta sulle attività uguali di fila. */
     public WeekRequest allowingAlike(Boolean inARow) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, inARow, off);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, inARow, off, drops, easy, why);
     }
 
     /** Se l'atleta ha detto che stavolta due attività uguali possono stare di fila: «Sì, di fila». */
@@ -124,17 +145,17 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** La stessa richiesta con i test da spostare. */
     public WeekRequest movingTests(Map<UUID, LocalDate> which) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, which, alike, off);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, which, alike, off, drops, easy, why);
     }
 
     /** La stessa richiesta con altre sedute da mettere in un giorno: quelle dei test spostati, che vanno con loro. */
     public WeekRequest moving(Map<UUID, LocalDate> sessions) {
-        return new WeekRequest(cannot, sessions, minutes, handMoved, doubles, tests, alike, off);
+        return new WeekRequest(cannot, sessions, minutes, handMoved, doubles, tests, alike, off, drops, easy, why);
     }
 
     /** La stessa richiesta con i giorni senza una disciplina. */
     public WeekRequest keepingOff(Map<LocalDate, Set<SportType>> days) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, days);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, days, drops, easy, why);
     }
 
     /** Se in quel giorno non vuole quella disciplina. */
@@ -142,8 +163,19 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
         return sport != null && off.getOrDefault(day, Set.of()).contains(sport);
     }
 
+    /** La stessa richiesta con le sedute da togliere, i giorni leggeri e il perché (29/11). */
+    public WeekRequest dropping(Set<UUID> sessions, Set<LocalDate> light, String because) {
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, off, sessions, light, because);
+    }
+
+    /** Se chiede di togliere questa seduta. */
+    public boolean asksToDrop(UUID session) {
+        return drops.contains(session);
+    }
+
     /** Se chiede qualcosa: senza, non c'è niente da ripianificare. */
     public boolean asksAnything() {
-        return !cannot.isEmpty() || !moves.isEmpty() || !minutes.isEmpty() || !tests.isEmpty() || !off.isEmpty();
+        return !cannot.isEmpty() || !moves.isEmpty() || !minutes.isEmpty() || !tests.isEmpty() || !off.isEmpty()
+                || !drops.isEmpty() || !easy.isEmpty();
     }
 }

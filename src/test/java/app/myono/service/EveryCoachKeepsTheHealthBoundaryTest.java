@@ -39,8 +39,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "ExerciseReader.java", "classifica il carico di un esercizio, risponde in JSON",
             "GoalTextReader.java", "legge l'obiettivo scritto dall'atleta, risponde in JSON",
             "ScheduleVisionService.java", "trascrive una scheda fotografata, di palestra o a blocchi, in JSON",
-            "WeekRequestReader.java", "traduce la richiesta per la settimana in date, un codice di seduta e minuti, in"
-                    + " JSON",
             "PlanNoteReader.java", "traduce il riquadro di «Nuovo piano» in giorni della settimana e discipline del piano,"
                     + " in JSON",
             "SportNameReader.java", "classifica cosa carica uno sport dal nome scritto dall'atleta, con valori di un"
@@ -127,8 +125,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "SelfReportNotes.java", "trascrive parole dell'atleta: «prendo l'Oki per il ginocchio»"
                     + " e' un fatto suo, e va ricordato",
             "GoalTextReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON",
-            "WeekRequestReader.java", "risponde con date della settimana, un codice fra quelli elencati e dei minuti,"
-                    + " in JSON: il resto si butta, e l'atleta legge solo l'anteprima che ne fa Java",
             "PlanNoteReader.java", "risponde con giorni della settimana e discipline del piano, in JSON: il resto si"
                     + " butta, e l'atleta legge solo la riga che ne scrive Java sotto «Piano creato»",
             "SportNameReader.java", "risponde con valori di un elenco chiuso e due caselle, in JSON: un valore fuori"
@@ -142,6 +138,8 @@ class EveryCoachKeepsTheHealthBoundaryTest {
      * Chi controlla la risposta, ma non nel metodo che fa la chiamata: dove, e la prova che lo esegue.
      */
     private static final Map<String, String> CHECKED_OUTSIDE_THE_CALL = Map.of(
+            "WeekRequestReader.java", "read fa la chiamata; dal 29/11 l'unico testo libero, il perche', si controlla in"
+                    + " said con topicPolicy.screen prima che vada nella richiesta, e se non passa non si mostra",
             "ChatService.java", "callModel prepara la chiamata; il turno che la chiama controlla la"
                     + " risposta prima di salvarla (NoDietLeavesTheChatTest)",
             "ExerciseReader.java", "il carico e' un'etichetta da un elenco chiuso; l'alternativa piu'"

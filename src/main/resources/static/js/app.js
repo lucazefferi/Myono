@@ -1292,10 +1292,16 @@ window.myonoDito = (function () {
  * il pasto non parte, la pagina non va dietro (chiudi, sotto) o nessuno parla per cinque secondi (myonoSilenzio). Non
  * manda niente: il pasto parte con la sua freccia, dopo averlo riletto - un'interazione col modello e' un costo, e una
  * parola capita male si corregge prima. Come la chat: il riconoscimento sta nel browser, al server arriva il testo.
+ *
+ * Dal 29/11 anche nell'app Android (Luca, su «Riorganizza la settimana»: «aggiungi anche il microfono per parlare anziché
+ * scrivere»): la WebView non ha il riconoscimento del browser, e senza il pezzo nativo il bottone restava nascosto. Si sceglie
+ * come la chat, prima il ponte (native-voice.js, caricato prima di questo file).
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
-  const Riconoscitore = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const nativeVoice = window.myonoNativeVoice || null;
+  const Riconoscitore = (nativeVoice && nativeVoice.Recognition) || window.SpeechRecognition
+    || window.webkitSpeechRecognition;
   if (!Riconoscitore) {
     return; // il bottone resta nascosto: dove non si trascrive, non si promette
   }

@@ -220,6 +220,8 @@ public class WeekRequestController {
             @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
             @RequestParam(required = false) String doppie, @RequestParam(required = false) String difila,
             @RequestParam(required = false) List<String> test, @RequestParam(required = false) List<String> senza,
+            @RequestParam(required = false) List<String> togli, @RequestParam(required = false) List<String> leggero,
+            @RequestParam(required = false) String perche,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
@@ -234,8 +236,8 @@ public class WeekRequestController {
         // nascosto difila.
         Boolean inARow = ALIKE_YES.equals(risposta) || "si".equals(difila) ? Boolean.TRUE
                 : ALIKE_NO.equals(risposta) || "no".equals(difila) ? Boolean.FALSE : null;
-        WeekRequest request = requestOf(monday, cannot, sposta, minuti, test, senza).answering(moveThem).doubling(together)
-                .allowingAlike(inARow);
+        WeekRequest request = withTheCoachsChoices(requestOf(monday, cannot, sposta, minuti, test, senza), monday, togli,
+                leggero, perche).answering(moveThem).doubling(together).allowingAlike(inARow);
         String words = testo == null ? "" : testo;
         if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta) || ALIKE_YES.equals(risposta)
                 || ALIKE_NO.equals(risposta)) {
@@ -331,6 +333,32 @@ public class WeekRequestController {
         }
         return new WeekRequest(days, idsToDays(moves, monday, sunday, days), room)
                 .movingTests(idsToDays(tests, monday, sunday, days)).keepingOff(without);
+    }
+
+    /**
+     * Le sedute da togliere, i giorni leggeri e il perché (29/11), dai campi nascosti dell'anteprima: un id storto, un giorno
+     * fuori dalla settimana o in cui non si può si buttano. Il perché torna com'era stato mostrato, alla stessa persona e nella
+     * sua misura: l'anteprima dopo una risposta lo rimostra, e «Applica» non lo legge.
+     */
+    static WeekRequest withTheCoachsChoices(WeekRequest request, LocalDate monday, List<String> togli, List<String> leggero,
+            String perche) {
+        LocalDate sunday = monday.plusDays(6);
+        Set<UUID> drops = new java.util.LinkedHashSet<>();
+        for (String raw : togli == null ? List.<String>of() : togli) {
+            try {
+                drops.add(UUID.fromString(raw == null ? "" : raw.strip()));
+            } catch (IllegalArgumentException unreadable) {
+                // Un id storto non toglie niente.
+            }
+        }
+        Set<LocalDate> easy = new java.util.LinkedHashSet<>();
+        for (String raw : leggero == null ? List.<String>of() : leggero) {
+            LocalDate day = within(raw, monday, sunday);
+            if (day != null && !request.cannot().contains(day)) {
+                easy.add(day);
+            }
+        }
+        return request.dropping(drops, easy, perche);
     }
 
     /** «id:giorno», uno per voce: un id storto, un giorno fuori dalla settimana o in cui non si può si buttano. */

@@ -943,5 +943,38 @@ class TheWeekIsRearrangedAsAWholeTest {
         assertThat(operations.proposeWeekRearrangement(List.of(), null, null, null, List.of(THU + ":palestra"),
                 context("giovedì niente palestra"))).containsEntry("reason", "invalid_discipline_off_day");
     }
-}
 
+    /**
+     * Luca, 29/11: <i>«Domani donerò 500ml di sangue»</i>, <i>«annulla una seduta della settimana»</i> - e la pagina rispondeva
+     * «Non ho capito cosa cambiare». Ora il lettore dice anche quali sedute togliere e quali giorni tenere leggeri: le sedute
+     * tolte saltano, anche quella di oggi, e su un giorno leggero non va niente di duro.
+     */
+    @Test
+    @DisplayName("togli le ripetute di oggi, giovedì leggero: saltano, e giovedì non arriva una seduta dura")
+    void aRequestDropsAndLightens() {
+        app.myono.dto.WeekRequest request = new app.myono.dto.WeekRequest(java.util.Set.of(), Map.of(), Map.of())
+                .dropping(java.util.Set.of(quality.getId()), java.util.Set.of(THU), "Domani doni il sangue.");
+
+        WeekRearrangementService.ForTheWeek week = rearrangements.forTheRequest(ATHLETE, MON, request);
+
+        assertThat(week.plan().changes()).as("le ripetute di oggi si tolgono, anche se oggi resta")
+                .anyMatch(change -> change.op() == WeekRearranger.Op.DROP && change.session().id().equals(quality.getId()));
+        assertThat(week.plan().changes()).as("e non si spostano altrove")
+                .noneMatch(change -> change.op() != WeekRearranger.Op.DROP && change.session().id().equals(quality.getId()));
+        assertThat(week.doublesWouldKeep()).as("una seduta tolta a richiesta non fa chiedere «due nello stesso giorno»")
+                .isZero();
+        assertThat(week.sessions()).as("le sedute della settimana ci sono tutte, per i codici del lettore")
+                .anyMatch(session -> session.id().equals(quality.getId()));
+
+        WeekRearranger.Session hard = new WeekRearranger.Session(UUID.randomUUID(), SportType.RUNNING,
+                SessionKind.QUALITY, WED, new BigDecimal("8"), true);
+        WeekRearranger.Ask easyThursday = new WeekRearranger.Ask(WED, MON.plusDays(6), java.util.Set.of(), Map.of(),
+                Map.of(), Map.of()).withEasy(java.util.Set.of(THU));
+        assertThat(easyThursday.keepsHardOff(THU, hard)).isTrue();
+        assertThat(easyThursday.keepsHardOff(MON.plusDays(4), hard)).isFalse();
+        assertThat(easyThursday.keepsHardOff(THU, new WeekRearranger.Session(UUID.randomUUID(), SportType.STRENGTH,
+                SessionKind.STRENGTH, WED, null, true))).as("una palestra nemmeno").isTrue();
+        assertThat(easyThursday.keepsHardOff(THU, new WeekRearranger.Session(UUID.randomUUID(), SportType.RUNNING,
+                SessionKind.EASY_RUN, WED, new BigDecimal("5"), true))).as("un lento sì").isFalse();
+    }
+}

@@ -241,6 +241,35 @@ class ThePlanFitsTheDaysTest {
         assertThat(thursday.getStatus()).isEqualTo(app.myono.model.PlannedStatus.SKIPPED);
     }
 
+    /**
+     * Dalla revisione del 29/11: «Devo diminuire il volume della corsa, annulla una seduta» toglieva il lento, e la
+     * riconciliazione ne riprendeva i km sugli altri lenti - il volume restava quello. E un lungo tolto a richiesta apriva «Il
+     * piano non torna», che propone di rifarlo: il contrario di quello che l'atleta ha chiesto.
+     */
+    @Test
+    @DisplayName("una seduta tolta a richiesta non si riprende sugli altri lenti, e un lungo tolto non è «Il piano non torna»")
+    void aDroppedSessionIsNotWonBack() {
+        aFullWeek();
+        when(weekDays.planDaysOff(eq(ATHLETE), any())).thenReturn(List.of());
+        PlannedSession wednesday = rows.get(1);
+        app.myono.dto.WeekRequest drop = NOTHING.dropping(Set.of(wednesday.getId()), Set.of(), "Meno volume, come chiedi.");
+
+        AdaptedWeek week = adapted.ofRequest(ATHLETE, MON, drop, Locale.ITALIAN).orElseThrow().week();
+
+        assertThat(week.changes()).extracting(AdaptedWeek.Change::op).containsExactly(AdaptedWeek.Op.DROP);
+        assertThat(week.changes().get(0).why()).isEqualTo("La tolgo, come hai chiesto.");
+        assertThat(adapted.applyRequest(ATHLETE, MON, drop, week.fingerprint(), null, Locale.ITALIAN)).isNull();
+        assertThat(wednesday.getStatus()).isEqualTo(app.myono.model.PlannedStatus.SKIPPED);
+        assertThat(wednesday.isVolumeRecovered()).as("segnata: la prossima riorganizzazione non riprende i suoi km").isTrue();
+        assertThat(week().changes()).as("e infatti non li riprende").isEmpty();
+
+        PlannedSession longRun = rows.get(4);
+        AdaptedWeek noLong = adapted.ofRequest(ATHLETE, MON, NOTHING.dropping(Set.of(longRun.getId()), Set.of(), null),
+                Locale.ITALIAN).orElseThrow().week();
+        assertThat(noLong.conflict()).as("tolto perché l'ha chiesto: niente da rifare").isNull();
+        assertThat(noLong.changes()).extracting(AdaptedWeek.Change::op).containsExactly(AdaptedWeek.Op.DROP);
+    }
+
     @Test
     @DisplayName("nello scarico prima di una gara segnata il lento perso non si riprende")
     void notInTheTaper() {

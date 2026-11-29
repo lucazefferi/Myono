@@ -119,7 +119,7 @@ public class AdaptedWeekService {
         if (week.rows().stream().noneMatch(row -> !row.getPlannedOn().isBefore(week.firstDay()))) {
             return Optional.empty();
         }
-        return Optional.of(new Preview(build(monday, week, reconcile(userId, monday, week), request, locale),
+        return Optional.of(new Preview(build(monday, week, reconcile(userId, monday, week, request), request, locale),
                 week.plan().found(), week.doublesWouldKeep(), week.alikeWouldKeep()));
     }
 
@@ -155,7 +155,7 @@ public class AdaptedWeekService {
     @Transactional(readOnly = true)
     public ForChat forChat(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request) {
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
-        Reconciled reconciled = reconcile(userId, monday, week);
+        Reconciled reconciled = reconcile(userId, monday, week, request);
         return new ForChat(week.plan(), reconciled.steps(), reconciled.extensions(), reconciled.key() != null,
                 touchesTheHandMoved(week, reconciled.steps()), week.alikeWouldKeep());
     }
@@ -191,7 +191,7 @@ public class AdaptedWeekService {
     public String applyRequest(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request, String seen,
             String choice, Locale locale) {
         WeekRearrangementService.ForTheWeek week = rearrangement.forTheRequest(userId, monday, request);
-        Reconciled reconciled = reconcile(userId, monday, week);
+        Reconciled reconciled = reconcile(userId, monday, week, request);
         List<WeekRearrangementService.Step> steps = reconciled.steps();
         Map<UUID, LocalDate> tests = week.testMoves(request);
         if (!fingerprint(steps, tests).equals(seen)) {
@@ -250,13 +250,16 @@ public class AdaptedWeekService {
      * @param key       la seduta chiave che salta, o null
      * @param asks      i chilometri di corsa che il piano chiede alla settimana
      * @param without   quelli che restano con i cambiamenti, senza la seduta chiave
+     * @param given     le corse di un piano tolte perché l'atleta l'ha chiesto (29/11): i loro km non si riprendono, né ora né
+     *                  alla prossima riorganizzazione
      */
     record Reconciled(List<Change> changes, List<PlanReconciliation.Extension> extensions, WeekRearranger.Session key,
             List<PlanReconciliation.Solution> solutions, BigDecimal asks, BigDecimal without,
-            List<WeekRearranger.Session> recovered, List<Back> back) {
+            List<WeekRearranger.Session> recovered, List<Back> back, List<WeekRearranger.Session> given) {
 
         Reconciled {
             back = back == null ? List.of() : List.copyOf(back);
+            given = given == null ? List.of() : List.copyOf(given);
         }
 
         /** I passi che la pagina mostra, e che la sua impronta riassume: il salto della seduta chiave compreso. */
@@ -281,6 +284,11 @@ public class AdaptedWeekService {
                             null));
                 }
             }
+            // Le corse tolte a richiesta si segnano anche loro (29/11): saltate, la prossima anteprima le riprenderebbe sui
+            // lenti come una seduta saltata, e il volume tolto tornerebbe.
+            for (WeekRearranger.Session gone : given) {
+                steps.add(new WeekRearrangementService.Step("RECOVERED", gone.id(), gone.day().toString(), null, null, null));
+            }
             return steps;
         }
 
@@ -297,7 +305,13 @@ public class AdaptedWeekService {
     record Back(WeekRearranger.Session session, LocalDate to) {
     }
 
-    private Reconciled reconcile(UUID userId, LocalDate monday, WeekRearrangementService.ForTheWeek week) {
+    /**
+     * I passi della settimana riconciliati con il piano: i km persi ripresi sui lenti, la seduta chiave che non sta.
+     *
+     * @param request la richiesta, o null: le sedute che toglie (29/11) non sono km persi né una seduta chiave che non sta
+     */
+    private Reconciled reconcile(UUID userId, LocalDate monday, WeekRearrangementService.ForTheWeek week,
+            app.myono.dto.WeekRequest request) {
         List<Change> all = shown(week.plan());
         // Le sedute che tornano (07/11) non sono cambiamenti del piano: la ricerca le ha trattate da fare, e dove le ha
         // lasciate o spostate tornano lì; se le ha tolte restano tolte, senza una riga «salta» né km da riprendere.
@@ -330,6 +344,7 @@ public class AdaptedWeekService {
         List<WeekRearranger.Session> recovered = new ArrayList<>(skipped);
         BigDecimal lost = skipped.stream().map(WeekRearranger.Session::km).reduce(BigDecimal.ZERO, BigDecimal::add);
         WeekRearranger.Session key = null;
+        List<WeekRearranger.Session> given = new ArrayList<>();
         for (Change change : changes.stream().sorted(Comparator.comparing(c -> c.session().day())).toList()) {
             WeekRearranger.Session was = change.session();
             boolean run = was.sport() == app.myono.model.SportType.RUNNING && was.km() != null;
@@ -344,6 +359,14 @@ public class AdaptedWeekService {
                 }
                 case DROP -> {
                     after.remove(was.id());
+                    if (request != null && request.asksToDrop(was.id())) {
+                        // Tolta perché l'atleta l'ha chiesto (29/11, «devo diminuire il volume della corsa»): i suoi km non si
+                        // riprendono sugli altri lenti, e non è una seduta chiave da rifare. Ripresa, il volume restava quello.
+                        if (run && week.ofAPlan(was.id())) {
+                            given.add(was);
+                        }
+                        continue;
+                    }
                     if (key == null && PlanReconciliation.isKey(was) && week.ofAPlan(was.id())) {
                         key = was;
                     } else if (run) {
@@ -385,7 +408,7 @@ public class AdaptedWeekService {
             // Una seduta già saltata si rifà intera o si lascia: accorciata in un altro giorno sarebbe un'altra seduta.
             solutions = solutions.stream().filter(s -> s.kind() != PlanReconciliation.Kind.SHORTEN).toList();
         }
-        return new Reconciled(changes, extensions, key, solutions, asks, without, List.copyOf(recovered), back);
+        return new Reconciled(changes, extensions, key, solutions, asks, without, List.copyOf(recovered), back, given);
     }
 
     /** Le sedute di un piano della settimana, dal lunedì alla domenica: il volume che il piano chiede o che resta. */
@@ -781,7 +804,8 @@ public class AdaptedWeekService {
                     : word("adapted.why.shorter", locale);
             case EXTEND -> word("adapted.why.longer", locale);
             case BACK -> word("adapted.why.back", locale, dayName(change.to() == null ? session.day() : change.to(), locale));
-            case DROP -> word(session.minutes() != null && !fitsSomewhere(session, week)
+            case DROP -> request != null && request.asksToDrop(session.id()) ? word("adapted.why.asked.drop", locale)
+                    : word(session.minutes() != null && !fitsSomewhere(session, week)
                     ? "adapted.why.drop.time" : "adapted.why.drop", locale,
                     session.minutes() == null ? "" : AdaptedWeek.longLabel(session.minutes()));
         };

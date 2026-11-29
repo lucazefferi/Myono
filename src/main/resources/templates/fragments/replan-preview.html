@@ -14,6 +14,17 @@
 <th:block th:fragment="preview(anteprima, chiesto, testo, next)">
     <section class="card adapt-card replan-preview" data-adapt>
         <p class="eyebrow" th:text="#{replan.preview}">Preview</p>
+        <!--/* Il perché del coach (29/11, Luca: «voglio che d'ora in poi il modello scriva la motivazione [...] in un piccolo box,
+             facciamo capire che è intelligente»): una o due frasi, già controllate dal server (WeekRequestReader.said). Solo
+             testo; senza perché, niente riquadro. E solo sopra una proposta che cambia qualcosa: sopra «Nessuna settimana tiene
+             le regole» o a una settimana che resta com'è direbbe di aver fatto quello che la settimana non fa (revisione del
+             29/11). */-->
+        <div class="replan-why"
+             th:if="${chiesto != null and chiesto.why() != null and anteprima.possible() and !anteprima.week().changes().isEmpty()}">
+            <span class="replan-why-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+            <p class="replan-why-text"><span class="replan-why-label" th:text="#{replan.why}">Why</span>
+                <span th:text="${chiesto.why()}">Tomorrow is light: no intervals the day after donating blood.</span></p>
+        </div>
         <p class="adapt-summary" th:unless="${anteprima.possible()}" th:text="#{replan.notPossible}">No week
             keeps your rules with that.</p>
         <th:block th:if="${anteprima.possible()}">
@@ -62,6 +73,9 @@
         <input type="hidden" name="doppie" th:if="${chiesto.doubles() != null}" th:value="${chiesto.allowsDoubles() ? 'si' : 'no'}">
         <input type="hidden" name="difila" th:if="${chiesto.alike() != null}" th:value="${chiesto.allowsAlike() ? 'si' : 'no'}">
         <input type="hidden" name="testo" th:value="${testo}">
+        <input type="hidden" name="togli" th:each="seduta : ${chiesto.drops()}" th:value="${seduta}">
+        <input type="hidden" name="leggero" th:each="giorno : ${chiesto.easy()}" th:value="${giorno}">
+        <input type="hidden" name="perche" th:if="${chiesto.why() != null}" th:value="${chiesto.why()}">
         <input type="hidden" name="cannot" th:each="giorno : ${chiesto.cannot()}" th:value="${giorno}">
         <input type="hidden" name="sposta" th:each="mossa : ${chiesto.moves()}"
                th:value="${mossa.key} + ':' + ${mossa.value}">

@@ -91,7 +91,15 @@ non è una seduta e fino ad allora restava ferma (`docs/DECISIONI.md`, 2026-11-0
 disciplina** («domenica niente palestra»): una data e uno sport fra i nomi di `SportType`, e Java toglie quello sport da quel
 giorno; senza, la risposta era vuota e la pagina diceva «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-08 (2)). E lo
 strumento del coach in chat che riorganizza la settimana (`proposeWeekRearrangement`) ha la stessa voce, `disciplineOffDays`
-(2026-11-08 (5)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
+(2026-11-08 (5)). **Dal 29/11 interpreta, non trascrive** (Luca: *«Il modello deve interpretare ciò che scrive l'utente e
+rispondere nel modo più adatto»*): con le istruzioni di un coach e i suoi esempi - la donazione di sangue (niente allenamento quel
+giorno, niente di duro il giorno dopo), «fresco domani», «tagliare il volume della corsa» (via la seduta di corsa più facile, mai
+il lungo né quella chiave) - l'elenco ha anche `drop` (codici di sedute da togliere), `easy` (giorni leggeri, dove Java non mette
+ripetute, lungo, palestra o circuiti) e `why`, il perché per l'atleta: l'unico testo libero, che passa da
+`CoachTopicPolicy.screen` come ogni frase del coach (una frase che incrocia si riscrive con `SafeRewrite`, e se non passa
+nemmeno così non si mostra; la proposta resta) e si taglia a 280 caratteri. La chiamata porta `HOW_MYONO_DECIDES` e
+`HEALTH_BOUNDARY`, e la risposta arriva a 390 token (erano 300; sotto i 400 che accendono il ragionamento)
+(`docs/DECISIONI.md`, 2026-11-29 (5)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
 (`PlanNoteReader`, una chiamata per piano creato): le parole diventano giorni della settimana - in cui non ci si allena, senza
 sedute dure - e una disciplina in un giorno, fra quelle del piano, e dal 07/11 anche «mai due sedute uguali di fila» e «parto
 dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 anche le parole di «No, cambio qualcosa» sotto la proposta, lette
