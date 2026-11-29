@@ -274,7 +274,7 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.649] (2026-11-29)** **«Sì, metti a calendario» mostra un'attesa**: con le schede che Myono deve scrivere, «Myono sta scrivendo le tue N schede: ci vuole circa un minuto.», e sotto il collegamento a «Piani» per chi è ancora lì dopo un minuto; altrimenti «Metto il piano in calendario…» - *fino alla v4.647 la pagina restava ferma senza un segno per tutta la scrittura delle schede* (`docs/DECISIONI.md`, 2026-11-29 (4)).
+> **[v4.649] (2026-11-29)** **«Sì, metti a calendario» mostra un'attesa**: con le schede che Myono deve scrivere, «Myono sta scrivendo le tue N schede: ci vuole circa un minuto.», e sotto «Se la pagina non va avanti, il piano lo trovi comunque in «Piani»», con il collegamento; altrimenti «Metto il piano in calendario…» - *fino alla v4.647 la pagina restava ferma senza un segno per tutta la scrittura delle schede* (`docs/DECISIONI.md`, 2026-11-29 (4)).
 
 > **[v4.648] (2026-11-29)** **Nell'ingresso i consensi del telefono si scelgono, e il passo non si salta**: il passo «Scegli i
 > tuoi consensi» ha le righe di «I tuoi consensi» e «Accendi tutti», con un pop-up che nomina le quattro letture, e nell'app il

@@ -55408,7 +55408,7 @@ quella strada).
 **Cosa si è deciso.** Il modulo del sì nomina la sua attesa (`data-waiting="plan-confirm-wait"`): al tocco il bottone si spegne
 e sotto compare *«Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto.»* (`trainingPlan.proposal.wait.cards`), con
 `role="status"` perché un lettore di schermo la dica, o *«Metto il piano in calendario…»* quando non ci sono schede da scrivere.
-Con le schede, sotto, *«Ancora qui dopo un minuto? Il piano lo trovi lo stesso in «Piani»»*: se la richiesta si interrompe il
+Con le schede, sotto, *«Se la pagina non va avanti, il piano lo trovi comunque in «Piani»»* (la frase scelta da Luca fra quattro): se la richiesta si interrompe il
 piano nasce lo stesso, e la prima versione diceva *«Resta su questa pagina»*, cioè di aspettare una pagina che non sarebbe mai
 arrivata (revisione del 29/11). Il conto delle schede è uno solo, `PlanBookService.myonoCardsOf`, per la frase, l'attesa e la
 conferma (erano due copie). È il lotto 1
