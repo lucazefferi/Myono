@@ -9,16 +9,20 @@
   del consenso della pagina da cui si carica: è un dato sanitario che va al fornitore del modello, e il sì si scrive con il
   suo momento. La casella è obbligatoria per il browser, e il server la ricontrolla: senza, non legge.
 
-  action: dove si mandano le foto; back: la pagina senza il foglio, per la X senza script; scanError: la chiave del rifiuto,
-  o null; askConsent: se la casella serve; consentKey: la sua frase; maxPages: quante foto.
+  section: LABS o REPORTS, la pagina da cui si apre - dal 29/11 il titolo e la frase dicono solo quella (Luca: «qua sto
+  caricando solo analisi», e la pagina dei referti non deve scrivere analisi); la lettura resta una, e una parte dell'altra
+  sezione va al suo foglio come prima. action: dove si mandano le foto; back: la pagina senza il foglio, per la X senza
+  script; scanError: la chiave del rifiuto, o null; askConsent: se la casella serve; consentKey: la sua frase; maxPages:
+  quante foto; consentOn: quando il consenso è stato dato, o null - con il consenso già dato, al posto della casella una riga
+  dice il giorno e dove si gestisce (29/11, Luca: «manca la spunta [...] deve esserci anche lì», e fra le tre strade la riga).
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
-<th:block th:fragment="sheet(action, back, scanError, askConsent, consentKey, maxPages)">
+<th:block th:fragment="sheet(section, action, back, scanError, askConsent, consentKey, maxPages, consentOn)">
     <dialog class="checkin-dialog" id="carica"
             th:with="apre=${openSheet == 'carica'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
-                     data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{paper.load}">
+                     data-sheet-autoopen-drop=${apre} ? 'carica' : null, aria-label=#{'paper.load.' + ${section}}">
         <form class="checkin-form" th:action="@{${action}}" method="post" enctype="multipart/form-data"
               th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()}"
               th:hx-post="@{${action}}" hx-encoding="multipart/form-data" hx-swap="none"
@@ -26,8 +30,8 @@
               th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost}">
             <header class="checkin-dialog-head">
                 <div>
-                    <p class="eyebrow" th:text="#{paper.title}">Reports and lab results</p>
-                    <h2 th:text="#{paper.load}">Upload reports or lab results</h2>
+                    <p class="eyebrow" th:text="#{'paper.title.' + ${section}}">Your lab results</p>
+                    <h2 th:text="#{'paper.load.' + ${section}}">Upload your lab results</h2>
                 </div>
                 <a class="orb-x" data-sheet-close th:href="@{${back}}" th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -39,12 +43,11 @@
                     <p class="alert alert-error" data-arrive-here th:text="#{${scanError}}">That did not work.</p>
                     <p class="alert alert-error" th:text="#{labs.scan.photoAgain}">Choose the photos again.</p>
                 </th:block>
-                <p class="muted diet-lead" th:text="#{paper.scan.lead(${maxPages})}">Photograph the pages.</p>
+                <p class="muted diet-lead" th:text="#{'paper.scan.lead.' + ${section}(${maxPages})}">Photograph the pages.</p>
                 <label class="btn btn-secondary" for="paper-photo" th:text="#{labs.scan.choose}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">Choose the photos</label>
                 <input type="file" id="paper-photo" name="photo" accept="image/*" multiple hidden th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).PAPER.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                 <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                 <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
-                <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
                 <p class="magic-fill-status waiting-wrap htmx-indicator" id="paper-wait">
                     <th:block th:replace="~{fragments/waiting :: wait('sheet', #{paper.scan.waiting})}"></th:block>
                 </p>
@@ -55,6 +58,11 @@
                         <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
                     </label>
                 </div>
+                <p class="muted paper-consent-given" th:if="${!askConsent and consentOn != null}">
+                    <span th:text="#{'paper.consent.given.' + ${section}(${when == null ? '' : when.format(consentOn, 'dd/MM/yyyy')})}">You
+                        agreed on 24/11/2026.</span>
+                    <a th:href="@{/consensi}" th:text="#{paper.consent.manage}">Manage it in «Your consents»</a>
+                </p>
                 <p class="muted diet-scan-privacy" th:text="#{paper.scan.privacy}">
                     The photos are processed once and are not stored.</p>
             </div>

@@ -9023,14 +9023,6 @@ input, select, textarea { color-scheme: inherit; }
   font-variant-numeric: tabular-nums;
 }
 
-.box-ask-cost {
-  display: block;
-  margin-top: 8px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-}
 
 /* ---------- the week behind, in its sheet ---------- */
 .nutrition-history-list { list-style: none; margin: 4px 0 0; padding: 0; }
@@ -10628,6 +10620,14 @@ body.is-dragging-session * {
 /* Un giorno con qualcosa dentro, e quante cose. Il numero sta in basso a destra e non al centro:
    al centro c'e' gia' il giorno, e due cifre sovrapposte non si leggono ne' l'una ne' l'altra. */
 .agenda-month-busy > * { background: var(--accent-soft); color: var(--ink); }
+/* Nella proposta di un piano, le sedute che c'erano già (29/11): spente, senza il riempimento e con la sagoma grigia, così
+   non si leggono come sedute del piano nuovo. Il filo solo dove non c'è già un anello: oggi e una data segnata tengono il
+   loro (revisione del 29/11: con lo stesso box-shadow e più peso, il test di un altro piano perdeva la sua cornice). */
+.plan-proposal-month .plan-proposal-theirs > * { background: none; color: var(--mut2); }
+.plan-proposal-month .plan-proposal-theirs:not(.agenda-month-today):not(.agenda-month-event) > * {
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+.plan-proposal-month .plan-proposal-theirs .agenda-month-sport { color: var(--mut2); opacity: .55; }
 /* ---------- la casella con una gara, un test, un rientro, un intervento ----------
 
    "Anche li' evidenzia dove ho fissato un evento". Un calendario del mese senza la gara e' un
@@ -13190,6 +13190,8 @@ details.diet-plan-day[open] > summary .session-detail-mark { transform: rotate(-
   line-height: 1.5;
 }
 .diet-scan-privacy { margin-top: 4px; }
+/* Il consenso già dato, al posto della casella (29/11): staccato dal bottone delle foto, come la casella. */
+.paper-consent-given { margin-top: 16px; }
 /* «Modifica» di un pasto e' la penna (25/10, Luca: «Togli scritta modifica e metti icona penna»): la tessera da 27 con il
    segno da 17 di ogni penna (il gruppo di .memory-row-edit, piu' giu'), su un bersaglio da 44, in alto a destra del pasto
    sulla riga del nome. Il sommario esce dal flusso: la piega chiusa non occupa niente, e aperta mette il modulo sotto ai

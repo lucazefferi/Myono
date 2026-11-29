@@ -60,8 +60,9 @@
 
     <!--/* «Carica»: il foglio unico di referti e analisi (fragments/paper-upload, 24/11), con il consenso delle analisi. */-->
     <th:block th:if="${labScanAvailable}">
-        <th:block th:replace="~{fragments/paper-upload :: sheet('/analisi/leggi', '/analisi', ${labScanError},
-                ${overview.consent().isEmpty()}, 'labs.consent.ask', ${labMaxPages})}"></th:block>
+        <th:block th:replace="~{fragments/paper-upload :: sheet('LABS', '/analisi/leggi', '/analisi', ${labScanError},
+                ${overview.consent().isEmpty()}, 'labs.consent.ask', ${labMaxPages},
+                ${overview.consent().isPresent() ? overview.consent().get().grantedAt() : null})}"></th:block>
     </th:block>
 
     <!--/* «Controlla i valori», lo stesso foglio della pagina di una voce: fragments/lab-check.html. */-->

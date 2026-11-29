@@ -84,6 +84,9 @@ class TheLabPagesRenderTest {
         String html = page(null, model -> { });
         assertThat(html.strip()).endsWith("</main>");
         assertThat(html).contains("Le tue analisi").contains("Carica le analisi")
+                // Dal 29/11 il foglio dice solo le analisi (Luca: «qua sto caricando solo analisi»).
+                .containsPattern("<h2>Carica le analisi</h2>").doesNotContain("Carica referti o analisi")
+                .contains("Fotografa le pagine delle analisi")
                 .contains("href=\"/analisi?carica=true#carica\"")
                 .contains("href=\"/analisi/referto/" + REPORT + "\"")
                 .contains(">Check-up autunno<").containsPattern("lab-flag\">21/10/2026 · 9 valori · 3 fuori<")
@@ -96,10 +99,13 @@ class TheLabPagesRenderTest {
     }
 
     @Test
-    @DisplayName("dato il consenso, la casella non c'è più")
+    @DisplayName("dato il consenso, al posto della casella il giorno e dove si gestisce")
     void theConsentIsAskedOnce() {
         String html = page(null, model -> model.setVariable("overview", overview(true)));
         assertThat(html).doesNotContain("name=\"consenso\"");
+        // 29/11, Luca: con il consenso già dato una riga lo dice, invece di niente.
+        assertThat(html).contains("Hai dato il consenso alle analisi il 21/10/2026.")
+                .containsPattern("<a href=\"/consensi\">Lo gestisci da «I tuoi consensi».</a>");
     }
 
     /**

@@ -596,6 +596,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-26 (3) — Un tempo si scrive in caselle, non con i due punti: la registrazione come «Nuovo piano», e il piano sa già il passo
 - 2026-11-26 (4) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
 - 2026-11-28 (9) — Le schede di palestra le progetta il coach: le regole come contesto, tutto il catalogo, e Java controlla solo i fatti
+- 2026-11-28 (15) — La proposta di un piano mostra tutte le sue settimane, spegne le sedute che c'erano già e dice prima del sì quelle che non ci stavano
 
 ### Nutrizione, peso, check-up e salute
 
@@ -666,6 +667,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (7) — Le calorie di un allenamento dal telefono si salvano come arrivano, e la seduta di Myono unita all'orologio è misurata
 - 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
+- 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
 
 ### Interfaccia e marchio
 
@@ -55230,3 +55232,66 @@ cioè riscriverebbe una volta tutti i commenti della Home di tutti.
 
 **Prove**: `AWorkoutTakesItsWatchDataTest.theCommentHasNoScreenshotLineUnder`, `TheWorkoutPageUploadsItsDataTest`,
 `TheWorkoutSaysWhereItsDetailsAreTest`.
+
+## 2026-11-28 (15) — La proposta di un piano mostra tutte le sue settimane, spegne le sedute che c'erano già e dice prima del sì quelle che non ci stavano
+
+**Cosa non andava.** Luca, 28/11 sera, con un piano di otto settimane: *«nella seconda schermata mi fa vedere solo il mese di
+novembre. Com'è possibile?»*. Il piano poteva usare solo i lunedì, e i lunedì di dicembre erano già di un altro piano (quello
+delle schede creato poco prima): un piano nuovo non scrive mai su un giorno con una seduta d'altro. Ne ha scritta una sola, e la
+proposta mostrava i mesi fino all'ultima seduta scritta - novembre - con dentro, disegnate uguali, due palestre del piano di
+prima. Che sette sedute non ci stavano lo diceva solo dopo il «Sì». E Luca, sull'idea di mostrare tutti i mesi: *«non c'è il
+rischio che confondi quelle sedute che già ci sono con le sedute che avrebbe dovuto inserire il piano?»*.
+
+**Cosa si è deciso.**
+
+- **I mesi vanno fino alla fine del piano** (`PlanProposals.lastDay`): il giorno della gara, o la domenica dell'ultima
+  settimana contata dal lunedì della prima - contate dal giorno d'inizio, a metà settimana, sforavano fino a sei giorni e
+  portavano un mese in più vuoto (revisione del 29/11) -, o l'ultima seduta se cade dopo; al più tre mesi, come prima.
+- **Le sedute che c'erano già sono spente** (`plan-proposal-theirs`: niente riempimento, la sagoma grigia; oggi e una data
+  segnata tengono il loro anello), quelle del piano restano accese; sotto i mesi una riga lo dice, solo quando serve (`trainingPlan.proposal.legend`).
+- **Le sedute che non sono entrate si dicono prima del sì**, e con una frase nuova anche dopo, scelta da Luca fra cinque: *«Ho
+  inserito 1 seduta su 8: negli altri giorni hai già altri allenamenti»* (`trainingPlan.created.dropped`, e
+  `droppedAll` quando non ne entra nessuna; `training/plan-proposal :: droppedLine`, sulle due pagine). Quella di prima, *«7
+  sedute non ci stavano: quei giorni sono già di un altro piano»*, era brutta (Luca) e non vera: un giorno lo occupano anche
+  una seduta scritta a mano, una scheda in calendario, un test o una gara.
+  Nella proposta la stessa frase è al presente, *«Metto 1 seduta su 8: …»* (`trainingPlan.proposal.dropped`): lì niente è ancora
+  nel calendario, e «ho inserito» sotto «Niente è ancora nel calendario» diceva il falso (revisione del 29/11). Dopo il sì, con
+  sedute rimaste fuori, il numero lo dice questa riga sola, e «Piano creato: N sedute» non si ripete.
+
+**Cosa non si fa.** Il piano non sposta le sedute che non ci stanno su altri giorni: i giorni li ha scelti l'atleta. La frase
+dice perché mancano, e «No, cambio qualcosa» resta la strada.
+
+**Cosa resta.** Una seduta d'altro già fatta o saltata non ferma il piano, che può scrivere nello stesso giorno: quella casella
+resta accesa anche se ha dentro una seduta d'altro. È raro, e la legenda lo dice per le sedute da fare. E il numero delle sedute
+rimaste fuori, nei piani di più discipline, è quelle volute meno quelle scritte: una differenza dovuta alle schede o alle parole
+dell'atleta finisce contata fra i giorni occupati (non verificato fino in fondo).
+
+**Prove**: `TheProposalIsTheMonthTest.theOthersAreDimmedAndTheDroppedAreSaid`, vista rossa senza la modifica del template;
+`TheProposalShowsThePlansMonthsTest` (la fine dei mesi, un inizio di giovedì, la gara, l'ultima seduta oltre la fine).
+Catture in Bento e Galassia, 360 e 402.
+
+## 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
+
+**Cosa non andava.** Il foglio unico del 24/11 (`fragments/paper-upload`) aveva lo stesso titolo dalle due pagine: «Referti e
+analisi» e «Carica referti o analisi», con la frase sulle analisi del sangue e i referti insieme. Luca, 29/11, dalla pagina delle
+analisi: *«Titolo errato, qua sto caricando solo analisi, stessa cosa vale per la pagina referti [...] il titolo della schede
+non deve scrivere analisi»*.
+
+**Cosa si è deciso.** Il frammento riceve la sua sezione (`LABS` o `REPORTS`) e dice solo quella: «Le tue analisi» e «Carica le
+analisi» con la frase sui valori; «Referti» e «Carica i referti» con la frase sul testo (`paper.title.*`, `paper.load.*`,
+`paper.scan.lead.*`). La lettura resta una: se nelle foto dalle analisi c'è un referto, va ancora al suo foglio come prima
+(`PaperUpload`).
+
+**E il consenso già dato si dice.** Luca, sulla pagina dei referti: *«manca la spunta per accettare il consenso, deve esserci
+anche lì»*. La casella c'è solo la prima volta, finché il consenso non è dato: il suo account l'aveva già dato ai referti e non
+alle analisi. Fra tre strade (la casella sempre, una riga, lasciare com'è) Luca ha scelto la riga: con il consenso dato, al
+posto della casella *«Hai dato il consenso ai referti il 24/11/2026. Lo gestisci da «I tuoi consensi»»*, con il collegamento
+(`paper.consent.given.*`, `paper.consent.manage`; il giorno da `MedicalReportService.Overview.consentOn` e dal consenso delle
+analisi).
+
+**E la riga del costo se ne va** da sotto «Scegli le foto», nei fogli di analisi, referti e piano alimentare
+(`diet.scan.cost`, *«usa un po' dell'AI del tuo piano»*; Luca: *«Non mi piace»*, e poi *«togli»*): quanto resta lo dice la barra
+dei consumi nel menu. La stessa frase resta in altri punti (la creazione guidata delle schede, l'ingresso, il «?» del cibo e dei
+referti), non toccati qui.
+
+**Prove**: `TheLabPagesRenderTest`, `TheReportPagesRenderTest`. Catture in Bento e Galassia, 360 e 402.

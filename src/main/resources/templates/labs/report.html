@@ -123,7 +123,6 @@
                     <input type="file" id="integra-photo" name="photo" accept="image/*" multiple hidden th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).PAPER.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                     <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                     <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
-                    <span class="muted box-ask-cost" th:text="#{diet.scan.cost}">uses one AI interaction</span>
                     <p class="magic-fill-status waiting-wrap htmx-indicator" id="integra-wait">
                         <th:block th:replace="~{fragments/waiting :: wait('sheet', #{labs.scan.waiting})}"></th:block>
                     </p>

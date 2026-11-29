@@ -14,6 +14,8 @@ target/
 *.dump
 *.sql.gz
 /*.sql
+# Le catture del controllo dell'interfaccia (29/11: otto PNG finiti in radice per un comando lanciato da qui).
+/*.png
 /backups/
 *.hprof
 *.pem
