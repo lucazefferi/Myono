@@ -256,20 +256,22 @@ public class LabService {
     }
 
     /**
-     * Il consenso alla lettura, chiesto dal foglio di caricamento alla prima volta: c'era già, o l'atleta ha spuntato la
-     * casella adesso e si scrive con il suo momento. Prima della chiamata al modello, perché la foto ci va.
+     * Il consenso alla lettura, chiesto dal foglio di caricamento: c'era già ed è acceso, o l'atleta ha spuntato la casella
+     * adesso e si scrive con il suo momento, e si riaccende se era spento da «I tuoi consensi» (29/11). Prima della chiamata
+     * al modello, perché la foto ci va.
      *
      * @return falso senza consenso e senza casella: non si legge niente
      */
     @Transactional
     public boolean consentToRead(UUID userId, boolean ticked, Instant when) {
-        if (labs.consent(userId).isPresent()) {
+        if (labs.consent(userId).filter(LabRepository.Consent::on).isPresent()) {
             return true;
         }
         if (!ticked) {
             return false;
         }
         labs.grant(userId, when);
+        labs.coach(userId, true, when);
         log.info("Lab results consent given by user {}", userId);
         return true;
     }
@@ -393,10 +395,10 @@ public class LabService {
 
 
 
-    /** La pagina: le voci, dalla più recente, e il consenso. Due query. */
+    /** La pagina: le voci, dalla più recente, e il consenso se è acceso (spento, il foglio chiede di nuovo la casella). Due query. */
     @Transactional(readOnly = true)
     public Overview overview(UUID userId) {
-        return new Overview(labs.reports(userId), labs.consent(userId));
+        return new Overview(labs.reports(userId), labs.consent(userId).filter(LabRepository.Consent::on));
     }
 
     /**
@@ -510,17 +512,10 @@ public class LabService {
         return labs.deleteReport(userId, reportId);
     }
 
-    /** «Analisi al coach», da «I tuoi consensi». */
+    /** Il consenso alle analisi acceso o spento, da «I tuoi consensi»: spento, quelle salvate restano. */
     @Transactional
     public void coach(UUID userId, boolean on, Instant when) {
         labs.coach(userId, on, when);
-    }
-
-    /** Il ritiro del consenso, con tutto quello che era stato salvato. */
-    @Transactional
-    public void withdraw(UUID userId) {
-        int removed = labs.withdraw(userId);
-        log.info("Lab results consent withdrawn by user {}: {} row(s) erased", userId, removed);
     }
 
     private static LocalDate day(String iso) {

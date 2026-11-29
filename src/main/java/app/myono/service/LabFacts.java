@@ -22,7 +22,7 @@ import app.myono.repository.LabRepository;
  * tetto delle query della home ({@code TheHomeCountsItsQueriesIT}) è già pieno - una ferritina bassa si discute in chat,
  * non si ripete in cinque riquadri ogni mattina.
  *
- * <p><b>Solo con «Analisi al coach» acceso</b>: la query lo chiede nella sua condizione
+ * <p><b>Solo con il consenso alle analisi acceso</b>, in «I tuoi consensi»: la query lo chiede nella sua condizione
  * ({@link LabRepository#latestForTheCoach}), e spento non esce niente.
  *
  * <p><b>Solo gli esami del catalogo, per chiave.</b> Il blocco sta nel messaggio di sistema, che è nostro e non si

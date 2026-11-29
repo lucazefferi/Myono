@@ -372,7 +372,7 @@ class TheLabPagesRenderTest {
     }
 
     @Test
-    @DisplayName("«I tuoi consensi»: «Analisi al coach» con il suo interruttore, e il ritiro con la conferma")
+    @DisplayName("«I tuoi consensi»: le analisi con il loro interruttore, e mai concesse il pop-up del primo consenso")
     void theConsentsPageHasTheLabs() {
         String given = TheConsentsPageTest.render("user/consents", Set.of("main"), model -> {
             model.setVariable("rows", List.of());
@@ -381,29 +381,28 @@ class TheLabPagesRenderTest {
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
             model.setVariable("labConsent", new LabRepository.Consent(Instant.parse("2026-10-21T08:00:00Z"), null));
         });
-        assertThat(given).contains("Analisi al coach").contains("Concesso il 21/10/2026")
+        assertThat(given).contains(">Analisi<").contains("Concesso il 21/10/2026")
                 .containsPattern("action=\"/analisi/coach\"[\\s\\S]*?name=\"acceso\" value=\"false\"[\\s\\S]*?aria-checked=\"true\"")
-                .contains("action=\"/analisi/ritira\"").contains("Ritira il consenso");
+                .doesNotContain("/analisi/ritira");
         String none = TheConsentsPageTest.render("user/consents", Set.of("main"), model -> {
             model.setVariable("rows", List.of());
             model.setVariable("back", "/connections#salute");
             model.setVariable("policyVersion", "1.24");
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
         });
-        String labs = none.substring(none.indexOf("id=\"consensi-analisi\""));
-        labs = labs.substring(0, labs.indexOf("</section>"));
+        String labs = none.substring(none.indexOf("id=\"consensi-analisi-referti\""));
+        labs = labs.substring(0, labs.indexOf("id=\"consenso-referti\"")) + labs.substring(labs.indexOf("id=\"consenso-chiedi-analisi\""));
         assertThat(labs).as("mai concesso: si tocca come le letture del telefono, e apre il suo pop-up (29/11)")
                 .contains("Non ancora concesso: tocca per accenderlo")
                 .containsPattern("<a class=\"consent-switch\"\\s+role=\"switch\"\\s+aria-checked=\"false\"\\s+"
                         + "href=\"/consensi\\?consenso=analisi#consenso-chiedi-analisi\"\\s+data-consent-first\\s+"
                         + "data-consent-dialog=\"consenso-chiedi-analisi\"")
-                .doesNotContain("is-locked").doesNotContain("action=\"/analisi/coach\"")
-                .doesNotContain("action=\"/analisi/ritira\"");
+                .doesNotContain("is-locked").doesNotContain("action=\"/analisi/coach\"");
         String dialog = labs.substring(labs.indexOf("id=\"consenso-chiedi-analisi\""));
         dialog = dialog.substring(0, dialog.indexOf("</dialog>"));
         assertThat(dialog).as("il testo della casella del foglio, che è quello a cui si dice sì")
                 .contains("Acconsento che Myono legga le foto delle mie analisi")
-                .contains("action=\"/analisi/consenso\"").contains("data-consent-first-cancel")
+                .contains("action=\"/analisi/consenso\"").contains("data-consent-first-cancel").contains("href=\"/privacy-policy\"")
                 .as("chiuso finché non lo si tocca").doesNotContain("open=");
         String asked = TheConsentsPageTest.render("user/consents", Set.of("main"), model -> {
             model.setVariable("rows", List.of());

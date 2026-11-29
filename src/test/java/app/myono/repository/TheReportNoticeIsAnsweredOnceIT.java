@@ -107,7 +107,7 @@ class TheReportNoticeIsAnsweredOnceIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("«Referti al coach» spento: i referti restano nella pagina e il coach non ne vede nessuno; riacceso, tornano")
+    @DisplayName("il consenso spento: i referti restano, il coach non ne vede nessuno e non se ne salvano di nuovi; riacceso, tornano")
     void theCoachSwitch() {
         UUID athlete = ItUsers.insert(jdbc, "referti-al-coach");
         Instant given = Instant.parse("2026-11-20T09:00:00Z");
@@ -115,7 +115,7 @@ class TheReportNoticeIsAnsweredOnceIT extends DatabaseIntegrationTestBase {
         reports.saveUnderConsent(athlete, new app.myono.dto.MedicalReport(UUID.randomUUID(), "RM", app.myono.dto.MedicalReport.Kind.MRI,
                 null, app.myono.model.BodyArea.Side.NONE, java.time.LocalDate.of(2026, 11, 16), null, null, "testo", null, null, null,
                 null, null));
-        assertThat(reports.consent(athlete).orElseThrow().toTheCoach()).as("acceso di partenza, com'era").isTrue();
+        assertThat(reports.consent(athlete).orElseThrow().on()).as("acceso di partenza, com'era").isTrue();
         assertThat(reports.latestForTheCoach(athlete, 8)).hasSize(1);
 
         Instant off = Instant.parse("2026-11-29T10:00:00Z");
@@ -123,10 +123,14 @@ class TheReportNoticeIsAnsweredOnceIT extends DatabaseIntegrationTestBase {
         assertThat(reports.consent(athlete).orElseThrow().coachOffAt()).isEqualTo(off);
         assertThat(reports.consent(athlete).orElseThrow().grantedAt()).as("il consenso resta quello").isEqualTo(given);
         assertThat(reports.latestForTheCoach(athlete, 8)).as("spento, al coach niente").isEmpty();
-        assertThat(reports.linkedTo(athlete, java.util.List.of())).isEmpty();
+        assertThat(reports.saveUnderConsent(athlete, new app.myono.dto.MedicalReport(UUID.randomUUID(), "RM2",
+                app.myono.dto.MedicalReport.Kind.MRI, null, app.myono.model.BodyArea.Side.NONE, java.time.LocalDate.of(2026, 11, 17),
+                null, null, "testo", null, null, null, null, null))).as("spento non se ne salvano di nuovi").isFalse();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM medical_reports WHERE user_id = ?", Integer.class, athlete))
+                .as("quelli salvati restano").isEqualTo(1);
 
         reports.coach(athlete, true, off.plusSeconds(60));
-        assertThat(reports.consent(athlete).orElseThrow().toTheCoach()).isTrue();
+        assertThat(reports.consent(athlete).orElseThrow().on()).isTrue();
         assertThat(reports.latestForTheCoach(athlete, 8)).hasSize(1);
 
         UUID stranger = ItUsers.insert(jdbc, "referti-al-coach-senza");

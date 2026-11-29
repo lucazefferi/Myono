@@ -365,7 +365,10 @@ public class LabController {
         return "redirect:/analisi";
     }
 
-    /** «Analisi al coach», da «I tuoi consensi»: {@code acceso} è {@code true} o {@code false}, il resto un 404. */
+    /**
+     * Il consenso alle analisi acceso o spento, da «I tuoi consensi»: {@code acceso} è {@code true} o {@code false}, il resto
+     * un 404. Spento, quelle salvate restano (29/11).
+     */
     @PostMapping("/analisi/coach")
     public String coach(@RequestParam("acceso") String on, RedirectAttributes redirect) {
         if (!"true".equals(on) && !"false".equals(on)) {
@@ -373,11 +376,11 @@ public class LabController {
         }
         labs.coach(currentUser.get().id(), Boolean.parseBoolean(on), Instant.now());
         redirect.addFlashAttribute("labCoachChanged", true);
-        return "redirect:/consensi#consensi-analisi";
+        return "redirect:/consensi#consenso-analisi";
     }
 
     /**
-     * Il sì del pop-up di «Analisi al coach» mai concesso (29/11, come le letture del telefono): il consenso con il testo
+     * Il sì del pop-up delle analisi mai concesse (29/11, come le letture del telefono): il consenso con il testo
      * della casella del foglio ({@code labs.consent.ask}), e l'interruttore acceso, perché è quello che il tocco chiedeva.
      * Si torna alla pagina, con la riga che dice «Acceso ora ✓».
      */
@@ -388,15 +391,7 @@ public class LabController {
         labs.consentToRead(userId, true, now);
         labs.coach(userId, true, now);
         redirect.addFlashAttribute("labCoachChanged", true);
-        return "redirect:/consensi#consensi-analisi";
-    }
-
-    /** Ritira il consenso alle analisi, e cancella tutto quello che era stato salvato. */
-    @PostMapping("/analisi/ritira")
-    public String withdraw(RedirectAttributes redirect) {
-        labs.withdraw(currentUser.get().id());
-        redirect.addFlashAttribute("labWithdrawn", true);
-        return "redirect:/consensi#consensi-analisi";
+        return "redirect:/consensi#consenso-analisi";
     }
 
     /**

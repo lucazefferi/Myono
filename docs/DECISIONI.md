@@ -668,7 +668,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
-- 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, il coach li vede solo acceso, e senza consenso tutti e due si accendono con il pop-up
+- 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 
 ### Interfaccia e marchio
 
@@ -55296,43 +55296,49 @@ referti), non toccati qui.
 
 **Prove**: `TheLabPagesRenderTest`, `TheReportPagesRenderTest`. Catture in Bento e Galassia, 360 e 402.
 
-## 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, il coach li vede solo acceso, e senza consenso tutti e due si accendono con il pop-up
+## 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 
-**Cosa non andava.** In «I tuoi consensi» le analisi hanno «Analisi al coach» con l'interruttore (V174), i referti no: una riga
-«Lettura dei miei referti» con la data e sotto «Ritira e elimina tutto». Era voluto, il 20/11 (2): *«il coach deve SEMPRE
-tenerne conto»*, e la nota diceva *«per non farlo, si eliminano»*. Luca, 29/11, con la cattura della pagina: *«analisi è con lo
-switch, referto a un'altra impostazione, allinea il referto allo switch»*. Due sezioni una sotto l'altra che fanno la stessa cosa
-in due modi, e per togliere i referti al coach bisognava cancellarli.
+**Cosa non andava.** In «I tuoi consensi» le analisi e i referti erano due sezioni che non somigliavano fra loro né alle letture
+del telefono. Le analisi avevano «Analisi al coach», che spegneva solo il coach, e sotto «Ritira il consenso», che cancellava tutti
+i valori; i referti avevano una riga con la data e «Ritira e elimina tutto», senza interruttore, perché il 20/11 (2) si era deciso
+*«il coach deve SEMPRE tenerne conto»*. E senza consenso l'interruttore delle analisi era disegnato fermo. Luca, 29/11, con la
+cattura della pagina: *«analisi è con lo switch, referto a un'altra impostazione, allinea il referto allo switch»*; *«non posso
+attivare direttamente lo switch di analisi [...] perché questa discrepanza?»*; e, dopo un giro sui secchielli, la regola:
+*«nella sezione i miei consensi ci devono essere solo i switch per togliere il consenso. Se tolgo il consenso non devo più poter
+importare quei dati, ma non li sto cancellando. Se voglio cancellare i singoli dati, lo posso fare dalle varie schermate [...]
+Quindi nei tuoi consensi non ci deve essere nessun secchiello, deve rimanere solo un secchiello generale per revocare tutti i
+consensi ed eliminare tutti i dati»*.
 
-**Cosa si è deciso.** La sezione dei referti è quella delle analisi: **«Referti al coach»** con l'interruttore
-(`POST /referti/coach`, `acceso` `true` o `false`, il resto un 404), la data del consenso o «Spento il …», e sotto **«Ritira il
-consenso»** con «Cancella anche i referti salvati», con le parole delle analisi. Spento, i referti restano nella pagina e il
-coach non li vede: `MedicalReportRepository.latestForTheCoach` (era `latest`) ha il cancello nella query, come
-`LabRepository.latestForTheCoach`, quindi spegnere vale dal prompt successivo, nella chat, in chi scrive un piano o una scheda e
-nei riquadri della home. **V262**: `report_consents.coach_off_at`, nulla per tutte le righe che c'erano - chi aveva il consenso
-resta acceso, com'era. La carta «Novità» dei referti non dice più «sempre»: *«lo spegni quando vuoi da «I tuoi consensi»»*.
-
-**A cosa serve «Ritira il consenso».** Il consenso ai referti è un consenso sanitario (art. 9) e si deve poter ritirare quando si
-vuole; ritirato, non c'è più la base per tenere i referti, quindi se ne vanno tutti. È la stessa riga delle analisi, che c'è solo
-quando il consenso è dato. Spegnere «Referti al coach» invece non ritira niente: i referti restano, e la spiegazione in parole
-semplici si chiede come prima.
+**Cosa si è deciso.**
+- **Una sezione, «Analisi e referti», con due interruttori**, «Analisi» e «Referti», come «Dal telefono». **L'interruttore è il
+  consenso.** Spento: non si leggono e non si salvano analisi o referti nuovi (il cancello `saveUnderConsent` chiede
+  `coach_off_at IS NULL`, e il foglio di caricamento torna a chiedere la casella), il coach non li vede
+  (`latestForTheCoach`), e «Spiegamelo in parole semplici» non parte. **Quelli salvati restano**, e si eliminano uno alla volta
+  dalle loro pagine. Riacceso dall'interruttore, o con la casella del foglio (`consentToRead`, che riaccende), si riparte.
+- **Mai concesso, l'interruttore si tocca come quelli del telefono** (25/10): apre un pop-up con **il testo della casella del
+  foglio** (`labs.consent.ask`, `reports.consent.ask`, il testo a cui si dice sì, con la sua versione), e «Conferma» manda
+  `POST /analisi/consenso` o `/referti/consenso`, che scrivono il consenso e accendono; senza script `?consenso=analisi` o
+  `?consenso=referti` lo disegna aperto. **Ogni pop-up della pagina ha «Leggi l'informativa»**, anche quelli del telefono, come
+  la casella del foglio (Luca: *«nel pop up ci deve essere un link informativa? Altrimenti uno non sa cosa sta accendendo»*).
+- **Nessun secchiello in «I tuoi consensi»**: via «Ritira il consenso» delle analisi e «Ritira e elimina tutto» dei referti, con i
+  loro indirizzi (`/analisi/ritira`, `/referti/ritira`) e i metodi `withdraw`. Il secchiello generale è quello che c'era,
+  **«Azzera i miei dati»**, che porta via tutti i dati e tutti i consensi tranne l'account e il profilo; ed «Elimina l'account»
+  il resto. Li ho riprovati tutti e due lo stesso giorno, su PostgreSQL, vedendoli rossi togliendo i referti dal reset e la
+  cascata dei referti dall'account (`TheResetKeepsWhatItPromisesIT`, `ThePasswordDeletesEverythingIT`).
+- **V262**: `report_consents.coach_off_at`, come la colonna delle analisi, che dal 29/11 ha lo stesso significato (il consenso
+  spento). Nulla per tutte le righe che c'erano: chi aveva il consenso resta acceso, com'era.
+- **L'informativa** (IT e EN) diceva che ritirare il consenso cancellava tutte le analisi e i referti, e che il coach conosceva
+  sempre i referti: ora dice che spegnere ritira il consenso e che quello che è salvato resta finché non lo elimini. La versione
+  non è alzata: lo decide Luca.
 
 **Non fatto, e perché.**
-- **Spegnere non riscrive subito il consiglio di «Oggi»**: un referto salvato o tolto lo fa (`ReportSaved`), l'interruttore no,
-  come quello delle analisi. Il consiglio già scritto resta fino alla sua prossima riscrittura.
+- **«Elimina i dati importati» del telefono resta in Sincronizzazioni**: non è in «I tuoi consensi», e Luca non l'ha chiesto via.
+- **Spegnere non riscrive subito il consiglio di «Oggi»**: un referto salvato o tolto lo fa (`ReportSaved`), l'interruttore no.
+  Il consiglio già scritto resta fino alla sua prossima riscrittura.
+- **Il nome della colonna resta `coach_off_at`** anche se ora vuol dire «consenso spento»: rinominare quella delle analisi era
+  una migrazione su una tabella in produzione per un nome.
 
-**E senza consenso l'interruttore si accende come quelli del telefono, per analisi e referti.** Luca, lo stesso giorno: *«non
-posso attivare direttamente lo switch di analisi [...] perché questa discrepanza?»*, e poi *«fallo adesso allineando gli
-interruttori dei referti e delle analisi con quello che c'è attualmente per [...] gli altri switch»*. Fino a qui, senza consenso,
-l'interruttore era disegnato fermo e la frase diceva di caricare un foglio. Il GDPR non chiedeva la differenza: passi e sonno sono
-dati sanitari come analisi e referti, e il consenso esplicito si può dare con un pop-up come con una casella. Ora il tocco apre un
-pop-up come quello delle letture (25/10), con **il testo della casella del foglio** (`labs.consent.ask`, `reports.consent.ask`: è
-il testo a cui si dice sì, e la sua versione resta quella), e «Conferma» manda `POST /analisi/consenso` o `/referti/consenso`, che
-scrivono il consenso e accendono l'interruttore; senza script `?consenso=analisi` o `?consenso=referti` lo disegna aperto. La
-casella nel foglio resta, per chi carica senza passare da qui. La riga dice «Non ancora concesso: tocca per accenderlo», come le
-letture.
-
-**Prove**: `TheConsentsPageTest.theReportsHaveTheCoachSwitch`, `TheLabPagesRenderTest.theConsentsPageHasTheLabs` (l'interruttore
-che apre il pop-up, il pop-up con il testo della casella, aperto dall'indirizzo); su PostgreSQL
-`TheReportNoticeIsAnsweredOnceIT.theCoachSwitch` (spento al coach niente, riacceso tornano, senza consenso nessuna riga scritta).
-Catture in Bento e Galassia, 360 e 402, con il tocco vero che apre il pop-up.
+**Prove**: `TheConsentsPageTest.theReportsHaveTheirSwitch` (le due righe, i pop-up, nessun secchiello),
+`TheLabPagesRenderTest.theConsentsPageHasTheLabs`, `MedicalReportServiceTest.consentToRead` (spento non vale, la casella
+riaccende); su PostgreSQL `TheLabResultsIT.theGateFollowsTheSwitch` e `TheReportNoticeIsAnsweredOnceIT.theCoachSwitch` (spento
+non si salva niente e quello che c'è resta). Catture in Bento e Galassia, 360 e 402.

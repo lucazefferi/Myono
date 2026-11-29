@@ -37,7 +37,7 @@ import app.myono.service.MedicalPaperReader;
  * modulo, mai nel database.
  *
  * <p>L'atleta viene dalla sessione, sempre; un referto si cerca con il suo id e l'atleta insieme, e un id non suo non apre
- * niente. Il coach li conosce quando «Referti al coach» è acceso, in «I tuoi consensi» ({@code ReportFacts}).
+ * niente. Il coach li conosce quando il consenso ai referti è acceso, in «I tuoi consensi» ({@code ReportFacts}).
  */
 @Controller
 public class MedicalReportController {
@@ -196,7 +196,10 @@ public class MedicalReportController {
         return "carica".equals(answer) ? "redirect:/referti?carica" : "redirect:/dashboard";
     }
 
-    /** «Referti al coach», da «I tuoi consensi»: {@code acceso} è {@code true} o {@code false}, il resto un 404. */
+    /**
+     * Il consenso ai referti acceso o spento, da «I tuoi consensi»: {@code acceso} è {@code true} o {@code false}, il resto
+     * un 404. Spento, quelli salvati restano (29/11).
+     */
     @PostMapping("/referti/coach")
     public String coach(@RequestParam("acceso") String on, RedirectAttributes redirect) {
         if (!"true".equals(on) && !"false".equals(on)) {
@@ -204,11 +207,11 @@ public class MedicalReportController {
         }
         reports.coach(currentUser.get().id(), Boolean.parseBoolean(on), Instant.now());
         redirect.addFlashAttribute("reportCoachChanged", true);
-        return "redirect:/consensi#consensi-referti";
+        return "redirect:/consensi#consenso-referti";
     }
 
     /**
-     * Il sì del pop-up di «Referti al coach» mai concesso (29/11, come le letture del telefono): il consenso con il testo
+     * Il sì del pop-up dei referti mai concessi (29/11, come le letture del telefono): il consenso con il testo
      * della casella del foglio ({@code reports.consent.ask}), e l'interruttore acceso, perché è quello che il tocco chiedeva.
      * Si torna alla pagina, con la riga che dice «Acceso ora ✓».
      */
@@ -219,15 +222,7 @@ public class MedicalReportController {
         reports.consentToRead(userId, true, now);
         reports.coach(userId, true, now);
         redirect.addFlashAttribute("reportCoachChanged", true);
-        return "redirect:/consensi#consensi-referti";
-    }
-
-    /** Ritira il consenso ai referti, e cancella tutto quello che era stato salvato. */
-    @PostMapping("/referti/ritira")
-    public String withdraw(RedirectAttributes redirect) {
-        reports.withdraw(currentUser.get().id());
-        redirect.addFlashAttribute("reportsWithdrawn", true);
-        return "redirect:/consensi#consensi-referti";
+        return "redirect:/consensi#consenso-referti";
     }
 
     /** Il modulo come bozza: ogni campo che non si legge diventa vuoto, e il servizio dice cosa manca. */

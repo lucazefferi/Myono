@@ -119,6 +119,13 @@ class MedicalReportServiceTest {
 
         when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), null)));
         assertThat(service.consentToRead(ATHLETE, false, Instant.now())).isTrue();
+
+        // Spento da «I tuoi consensi» (29/11): non vale finché la casella non lo riaccende.
+        Instant off = Instant.parse("2026-11-29T10:00:00Z");
+        when(repository.consent(ATHLETE)).thenReturn(Optional.of(new MedicalReportRepository.Consent(Instant.now(), off)));
+        assertThat(service.consentToRead(ATHLETE, false, off)).as("spento, senza casella non si legge").isFalse();
+        assertThat(service.consentToRead(ATHLETE, true, off.plusSeconds(60))).isTrue();
+        verify(repository).coach(ATHLETE, true, off.plusSeconds(60));
     }
 
     @Test
@@ -179,17 +186,15 @@ class MedicalReportServiceTest {
     }
 
     @Test
-    @DisplayName("togliere un referto o ritirare il consenso avvisa la home; un id non suo no")
-    void deleteAndWithdrawTellTheHome() {
+    @DisplayName("togliere un referto avvisa la home; un id non suo no")
+    void deleteTellsTheHome() {
         UUID id = UUID.randomUUID();
         when(repository.delete(ATHLETE, id)).thenReturn(true);
         assertThat(service.delete(ATHLETE, id)).isTrue();
         verify(events).publishEvent(new ReportSaved(ATHLETE));
 
-        when(repository.delete(ATHLETE, UUID.randomUUID())).thenReturn(false);
-        when(repository.withdraw(ATHLETE)).thenReturn(2);
-        service.withdraw(ATHLETE);
-        verify(events, org.mockito.Mockito.times(2)).publishEvent(new ReportSaved(ATHLETE));
+        assertThat(service.delete(ATHLETE, UUID.randomUUID())).isFalse();
+        verify(events, org.mockito.Mockito.times(1)).publishEvent(new ReportSaved(ATHLETE));
     }
 
     @Test

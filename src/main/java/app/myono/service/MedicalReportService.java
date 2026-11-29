@@ -71,18 +71,19 @@ public class MedicalReportService {
         this.events = events;
     }
 
-    /** Il consenso dell'atleta alla lettura dei referti, con «Referti al coach», o vuoto: la pagina «I tuoi consensi». */
+    /** Il consenso dell'atleta alla lettura dei referti, acceso o spento, o vuoto: la pagina «I tuoi consensi». */
     public Optional<MedicalReportRepository.Consent> consent(UUID userId) {
         return reports.consent(userId);
     }
 
     /**
-     * Accende o spegne «Referti al coach» (29/11, come «Analisi al coach»): spento, i referti restano nella pagina e il coach
-     * non li vede ({@link MedicalReportRepository#latestForTheCoach}). Senza consenso non succede niente.
+     * Accende o spegne il consenso ai referti (29/11, come le analisi): spento non se ne leggono né salvano di nuovi e il coach
+     * non li vede ({@link MedicalReportRepository#latestForTheCoach}), ma quelli salvati restano. Senza consenso non succede
+     * niente.
      */
     public void coach(UUID userId, boolean on, Instant when) {
         reports.coach(userId, on, when);
-        log.info("Medical reports to the coach switched {} by user {}", on ? "on" : "off", userId);
+        log.info("Medical reports consent switched {} by user {}", on ? "on" : "off", userId);
     }
 
     /** Una zona della pagina con i suoi referti, il più recente per primo. */
@@ -129,7 +130,8 @@ public class MedicalReportService {
                 .sorted(Comparator.comparing((Group group) -> group.label().equals(other))
                         .thenComparing(Comparator.comparing((Group group) -> group.reports().get(0).takenOn()).reversed()))
                 .toList();
-        java.time.Instant consentOn = reports.consent(userId).map(MedicalReportRepository.Consent::grantedAt).orElse(null);
+        java.time.Instant consentOn = reports.consent(userId).filter(MedicalReportRepository.Consent::on)
+                .map(MedicalReportRepository.Consent::grantedAt).orElse(null);
         return new Overview(groups, consentOn != null, all.size(), consentOn);
     }
 
@@ -161,13 +163,14 @@ public class MedicalReportService {
      * fornitore del modello.
      */
     public boolean consentToRead(UUID userId, boolean ticked, Instant when) {
-        if (reports.consent(userId).isPresent()) {
+        if (reports.consent(userId).filter(MedicalReportRepository.Consent::on).isPresent()) {
             return true;
         }
         if (!ticked) {
             return false;
         }
         reports.grantConsent(userId, when);
+        reports.coach(userId, true, when);
         log.info("Medical reports consent given by user {}", userId);
         return true;
     }
@@ -248,7 +251,8 @@ public class MedicalReportService {
                 checked.body(), null, null, null, typed.injuryId(), null);
         if (!reports.saveUnderConsent(userId, report)) {
             // Senza consenso, o al tetto: lo dice la chiave, e niente e' scritto.
-            return Saved.refused(reports.consent(userId).isEmpty() ? "reports.consent.missing" : "reports.error.full");
+            return Saved.refused(reports.consent(userId).filter(MedicalReportRepository.Consent::on).isEmpty()
+                    ? "reports.consent.missing" : "reports.error.full");
         }
         events.publishEvent(new ReportSaved(userId));
         return new Saved(report.id(), null);
@@ -279,15 +283,6 @@ public class MedicalReportService {
         return gone;
     }
 
-    /** Ritira il consenso e porta via tutti i referti. */
-    public void withdraw(UUID userId) {
-        int removed = reports.withdraw(userId);
-        log.info("Medical reports consent withdrawn by user {}: {} report(s) erased", userId, removed);
-        if (removed > 0) {
-            events.publishEvent(new ReportSaved(userId));
-        }
-    }
-
     /**
      * La spiegazione in parole semplici, a richiesta (20/11, Davide: <i>«per ogni singolo referto che s'è premuto mostra una
      * spiegazione in parole semplici del contenuto, così l'utente capisce»</i>): una chiamata, nella corsia delle domande,
@@ -298,7 +293,7 @@ public class MedicalReportService {
      */
     public String explain(UUID userId, UUID reportId, Instant when) {
         Optional<MedicalReport> found = reports.ofReport(userId, reportId);
-        if (found.isEmpty() || reports.consent(userId).isEmpty()) {
+        if (found.isEmpty() || reports.consent(userId).filter(MedicalReportRepository.Consent::on).isEmpty()) {
             return "reports.error.gone";
         }
         MedicalReport report = found.get();

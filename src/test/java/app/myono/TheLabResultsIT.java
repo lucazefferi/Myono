@@ -115,7 +115,7 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
         assertThat(labs.latestForTheCoach(athlete)).hasSize(1);
         labs.coach(athlete, false, NOW);
         assertThat(labs.latestForTheCoach(athlete)).as("spento, niente").isEmpty();
-        assertThat(labs.consent(athlete)).get().extracting(LabRepository.Consent::toTheCoach).isEqualTo(false);
+        assertThat(labs.consent(athlete)).get().extracting(LabRepository.Consent::on).isEqualTo(false);
         labs.coach(athlete, true, NOW);
         assertThat(labs.latestForTheCoach(athlete)).hasSize(1);
         labs.grant(athlete, NOW.plusSeconds(3600));
@@ -124,18 +124,19 @@ class TheLabResultsIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("il cancello: senza consenso non passa, dopo il ritiro non passa, e il ritiro porta via tutto")
-    void theGateAndTheWithdrawal() {
+    @DisplayName("il cancello: senza consenso non passa, spento non passa e quello che c'è resta, riacceso passa")
+    void theGateFollowsTheSwitch() {
         assertThat(labs.saveUnderConsent(athlete, NOW)).isFalse();
         labs.grant(athlete, NOW);
         assertThat(labs.saveUnderConsent(athlete, NOW)).isTrue();
         report(athlete, LocalDate.of(2026, 10, 21), line("ferritin", "Ferritina", "28", "30", "400"));
-        report(stranger, LocalDate.of(2026, 10, 21), line("ferritin", "Ferritina", "28", "30", "400"));
 
-        assertThat(labs.withdraw(athlete)).isEqualTo(3);
-        assertThat(labs.saveUnderConsent(athlete, NOW)).isFalse();
-        assertThat(labs.reports(athlete)).isEmpty();
-        assertThat(labs.reports(stranger)).as("l'altro atleta non si tocca").hasSize(1);
+        // 29/11, Luca: «Se tolgo il consenso non devo più poter importare quei dati, ma non li sto cancellando».
+        labs.coach(athlete, false, NOW);
+        assertThat(labs.saveUnderConsent(athlete, NOW)).as("spento non si salva niente di nuovo").isFalse();
+        assertThat(labs.reports(athlete)).as("quello che c'era resta").hasSize(1);
+        labs.coach(athlete, true, NOW);
+        assertThat(labs.saveUnderConsent(athlete, NOW)).isTrue();
     }
 
     @Test

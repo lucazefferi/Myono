@@ -22,9 +22,10 @@ import app.myono.dto.LabReportRow;
  * Le analisi dell'atleta: il consenso, i referti e i loro valori (V174, 25/10).
  *
  * <p><b>Il consenso è il cancello del salvataggio</b>, come quello del telefono ({@link HealthConsentRepository}): un
- * salvataggio comincia aggiornando la riga del consenso ({@link #saveUnderConsent}), e chi ritira o ricomincia da zero
- * la cancella per prima ({@link #withdraw}, {@code AccountResetRepository.takeTheGates}). Un salvataggio a metà
- * finisce prima e se ne va con il resto; uno che arriva dopo non trova niente da aggiornare e non scrive niente.
+ * salvataggio comincia aggiornando la riga del consenso acceso ({@link #saveUnderConsent}): un consenso spento da «I tuoi
+ * consensi» non la trova, e non scrive niente (29/11). Chi ricomincia da zero la cancella per prima
+ * ({@code AccountResetRepository.takeTheGates}): un salvataggio a metà finisce prima e se ne va con il resto; uno che arriva
+ * dopo non trova niente da aggiornare e non scrive niente.
  *
  * <p>Ogni query nomina l'atleta, anche quella che cerca un referto per id: un id che il browser manda e non è suo non
  * trova niente.
@@ -44,10 +45,13 @@ public class LabRepository {
     /** Quanti prelievi al più nello storico di un esame: anni di referti, e un grafico che resta leggibile. */
     public static final int MOST_READINGS = 60;
 
-    /** Il consenso dato, e se i valori arrivano al coach. */
+    /**
+     * Il consenso dato, e se è acceso: spento da «I tuoi consensi» ({@code coach_off_at}, dal 29/11 il consenso tolto)
+     * non si leggono analisi nuove e il coach non le vede, ma quelle salvate restano.
+     */
     public record Consent(Instant grantedAt, Instant coachOffAt) {
 
-        public boolean toTheCoach() {
+        public boolean on() {
             return coachOffAt == null;
         }
     }
@@ -79,7 +83,11 @@ public class LabRepository {
                 """, userId, Timestamp.from(when), TEXT_VERSION);
     }
 
-    /** Accende o spegne «Analisi al coach». Senza consenso non c'è riga, e non succede niente. */
+    /**
+     * Accende o spegne il consenso alle analisi, da «I tuoi consensi»: spento non si legge e non si salva niente di nuovo
+     * ({@link #saveUnderConsent}) e il coach non le vede ({@link #latestForTheCoach}); quelle salvate restano. Senza
+     * consenso non c'è riga, e non succede niente.
+     */
     public void coach(UUID userId, boolean on, Instant when) {
         jdbc.update("UPDATE lab_consents SET coach_off_at = ? WHERE user_id = ?",
                 on ? null : Timestamp.from(when), userId);
@@ -92,7 +100,7 @@ public class LabRepository {
      * @return falso senza consenso a un testo che vale: non si scrive niente
      */
     public boolean saveUnderConsent(UUID userId, Instant when) {
-        return jdbc.update("UPDATE lab_consents SET last_saved_at = ? WHERE user_id = ? AND text_version >= ?",
+        return jdbc.update("UPDATE lab_consents SET last_saved_at = ? WHERE user_id = ? AND text_version >= ? AND coach_off_at IS NULL",
                 Timestamp.from(when), userId, TEXT_VERSION) > 0;
     }
 
@@ -274,19 +282,6 @@ public class LabRepository {
     /** Toglie un referto di questo atleta, con i suoi valori per cascata. Falso per un id non suo o già tolto. */
     public boolean deleteReport(UUID userId, UUID reportId) {
         return jdbc.update("DELETE FROM lab_reports WHERE user_id = ? AND id = ?", userId, reportId) > 0;
-    }
-
-    /**
-     * Il ritiro del consenso, da «I tuoi consensi»: il consenso per primo (è il cancello, vedi la testa della classe),
-     * poi i valori e i referti. Ritirare vuol dire che Myono non tiene più niente di quello che aveva letto.
-     *
-     * @return quante righe se ne sono andate
-     */
-    public int withdraw(UUID userId) {
-        int removed = jdbc.update("DELETE FROM lab_consents WHERE user_id = ?", userId);
-        removed += jdbc.update("DELETE FROM lab_values WHERE user_id = ?", userId);
-        removed += jdbc.update("DELETE FROM lab_reports WHERE user_id = ?", userId);
-        return removed;
     }
 
     private static LabReading reading(ResultSet row, int n) throws SQLException {
