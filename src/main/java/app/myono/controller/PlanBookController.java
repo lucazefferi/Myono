@@ -453,7 +453,7 @@ public class PlanBookController {
         }
         // La proposta prima della conferma (06/11): la creazione si prova e si annulla, e un rifiuto o la domanda sul piano
         // aperto tornano al modulo come prima.
-        var outcome = proposals.propose(userId, request, locale).outcome();
+        var outcome = proposals.outcomeOf(userId, request);
         if (outcome.asks()) {
             redirect.addFlashAttribute("draft", draft);
             redirect.addFlashAttribute("conflict", outcome.conflict());
@@ -543,7 +543,7 @@ public class PlanBookController {
         }
         PlanBookService.Request remade = pending.request().withWishes(read.wishes());
         PlanDraft draft = pending.draft().withNote(together);
-        var outcome = proposals.propose(userId, remade, locale).outcome();
+        var outcome = proposals.outcomeOf(userId, remade);
         if (!outcome.created()) {
             session.removeAttribute(PENDING);
             return refused(outcome.error() == null ? "trainingPlan.error.gone" : outcome.error(), draft, redirect);

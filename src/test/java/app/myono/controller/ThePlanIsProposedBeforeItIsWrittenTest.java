@@ -58,6 +58,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
                 mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
         PlanBookService.Outcome created = new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0);
         when(proposals.propose(any(), any(), any())).thenReturn(new PlanProposals.Proposal(created, null, List.of()));
+        when(proposals.outcomeOf(any(), any())).thenReturn(created);
         when(book.create(any(), any())).thenReturn(created);
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setSession(session);
@@ -118,7 +119,8 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
 
         org.mockito.ArgumentCaptor<PlanBookService.Request> asked = org.mockito.ArgumentCaptor.forClass(
                 PlanBookService.Request.class);
-        verify(proposals, org.mockito.Mockito.times(2)).propose(any(), asked.capture(), any());
+        // Il modulo e «No, cambio qualcosa» chiedono solo la risposta, senza mesi (revisione del 29/11).
+        verify(proposals, org.mockito.Mockito.times(2)).outcomeOf(any(), asked.capture());
         PlanBookService.Request remade = asked.getAllValues().get(1);
         assertThat(remade.daysOff()).as("il giovedì libero").contains(java.time.DayOfWeek.THURSDAY);
         assertThat(remade.wishes().sports()).as("la domenica di corsa")
@@ -150,7 +152,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         assertThat(listening.change("boh", session, Locale.ITALIAN, flash)).isEqualTo("redirect:/piani/proposta");
         assertThat(flash.getFlashAttributes().get("planNoteKey")).isEqualTo("trainingPlan.note.unread");
         assertThat(session.getAttribute(PlanBookController.PENDING)).as("la proposta di prima").isSameAs(before);
-        verify(proposals, org.mockito.Mockito.times(1)).propose(any(), any(), any());
+        verify(proposals, org.mockito.Mockito.times(1)).outcomeOf(any(), any());
     }
 
     private PlanBookController withReader(app.myono.service.PlanNoteReader reader) {

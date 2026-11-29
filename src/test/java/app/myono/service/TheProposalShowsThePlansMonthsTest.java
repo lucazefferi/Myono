@@ -32,7 +32,10 @@ class TheProposalShowsThePlansMonthsTest {
         assertThat(PlanProposals.monthsOf(LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 29)))
                 .containsExactly(java.time.YearMonth.of(2026, 11));
         assertThat(PlanProposals.monthsOf(LocalDate.of(2026, 1, 1), LocalDate.of(2030, 1, 1)))
-                .as("un piano dura al più 52 settimane: oltre, una difesa").hasSize(PlanProposals.MOST_MONTHS);
+                .as("oltre il tetto i mesi non si disegnano").hasSize(PlanProposals.MOST_MONTHS);
+        assertThat(PlanProposals.laterThanTheMost(LocalDate.of(2026, 11, 29), LocalDate.of(2027, 6, 3))).isZero();
+        assertThat(PlanProposals.laterThanTheMost(LocalDate.of(2026, 11, 29), LocalDate.of(2028, 11, 28)))
+                .as("una gara a due anni: 25 mesi, 11 oltre i 14").isEqualTo(11);
     }
 
     @Test

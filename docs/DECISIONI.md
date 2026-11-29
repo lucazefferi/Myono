@@ -55436,19 +55436,28 @@ chiaro che la scrive lui»*: la parte delle schede di palestra compariva solo a 
 da nessuna parte che le avrebbe scritte Myono.
 
 **Cosa si è deciso.**
-- **La proposta porta tutti i mesi del piano** (`PlanProposals.monthsOf`, con un tetto di difesa di 14: un piano dura al più 52
-  settimane). I primi tre aperti (`Proposal.openMonths`, `OPEN_MONTHS`), gli altri sotto un bottone secondario come «No, cambio
-  qualcosa», *«Mostra gli altri 5 mesi, fino a giugno 2027»* (`trainingPlan.proposal.moreMonths`, `Proposal.foldedMonths`), che
-  li apre lì, senza script. Via la riga *«Gli altri 5 mesi li vedi nella pagina del piano, dopo il sì»*.
+- **La proposta porta tutti i mesi del piano**, fino a 14 (`PlanProposals.monthsOf`, `MOST_MONTHS`): un piano senza gara dura al
+  più 52 settimane. I primi tre aperti (`Proposal.openMonths`, `OPEN_MONTHS`), gli altri sotto un bottone secondario come «No,
+  cambio qualcosa», *«Mostra gli altri 5 mesi, fino a giugno 2027»* (`trainingPlan.proposal.moreMonths`, `Proposal.foldedMonths`),
+  che li apre lì, senza script, e aperto dice *«Nascondi gli altri 5 mesi»* (le due frasi le scambia il foglio di stile).
+  **Un piano verso una gara arriva a due anni** (`PlanBookService.MOST_DAYS_AHEAD`): i mesi oltre i 14 non si disegnano, e sotto
+  la piega una riga dice quanti sono e dove si vedono, *«Gli altri 11 mesi li vedi nella pagina del piano, dopo il sì»*
+  (`Proposal.laterMonths`, `trainingPlan.proposal.laterMonths`). La prima versione li tagliava senza dirlo (revisione del 29/11).
+- **Il modulo e «No, cambio qualcosa» non leggono i mesi** (`PlanProposals.outcomeOf`): vogliono solo sapere se il piano nasce,
+  chiede o è rifiutato, e con tutti i mesi erano fino a 28 letture buttate a ogni invio (revisione del 29/11). La proposta intera
+  la legge solo la sua pagina.
 - **Senza schede di palestra la parte c'è lo stesso**, senza la domanda e senza le righe: *«Le schede di palestra»*, *«Non hai
-  ancora schede di palestra: le scrive Myono per questo piano.»* (`trainingPlan.form.gym.none*`), e la riga del conto che lo script
+  ancora schede di palestra: se il piano ha la palestra, le scrive Myono.»* (`trainingPlan.form.gym.none*`: senza script la parte si
+  vede anche per un piano di corsa, e la frase non deve promettere schede che non ci saranno), e la riga del conto che lo script
   compone come per «Nuove» (*«Myono scrive 5 schede di palestra: una per seduta, diventano tue e le trovi con le altre.»*). La
   scelta è un campo nascosto `schede=nuove`, che lo script legge come la scelta.
 
-**Non fatto, e perché.** Ogni mese sono due letture (il mese e le sue date segnate) a ogni apertura della proposta: con otto mesi
-sedici, con il tetto ventotto. Non si leggono a richiesta quando la piega si apre, perché la proposta si ricalcola in una
+**Non fatto, e perché.** Ogni mese sono due letture (il mese e le sue date segnate) a ogni apertura della pagina della proposta:
+con otto mesi sedici, con il tetto ventotto. Non si leggono a richiesta quando la piega si apre, perché la proposta si ricalcola in una
 transazione annullata e i mesi andrebbero riletti da capo.
 
 **Prove**: `TheProposalIsTheMonthTest.theOtherMonthsAreFolded`, `TheProposalShowsThePlansMonthsTest.everyMonthOfThePlan`,
-`ThePlansPagesRenderTest.withoutCardsMyonoWritesThem`, tutte viste rosse prima. Catture in Bento e Galassia, 360 e 402, con il
+`ThePlansPagesRenderTest.withoutCardsMyonoWritesThem`, tutte viste rosse prima; `ThePlanIsProposedBeforeItIsWrittenTest` sulla
+strada senza mesi del modulo. Revisione del codice: una segnalazione importante (la gara lontana tagliata senza dirlo) e quattro
+minori, tutte corrette. Catture in Bento e Galassia, 360 e 402, con il
 tocco vero sulla piega e lo script che compone la riga del conto.
