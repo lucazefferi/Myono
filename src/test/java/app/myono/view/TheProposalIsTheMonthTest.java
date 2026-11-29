@@ -98,7 +98,7 @@ class TheProposalIsTheMonthTest {
                 .containsPattern("(?s)<div id=\"plan-confirm-wait\" role=\"status\" hidden>\\s*<p class=\"waiting-wrap\">.*?"
                         + "Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto.")
                 .as("se la richiesta si interrompe il piano nasce lo stesso: la pagina dice dove trovarlo, non di restare")
-                .doesNotContain("Resta su questa pagina").contains("Il piano lo trovi lo stesso in")
+                .doesNotContain("Resta su questa pagina").contains("Se la pagina non va avanti, il piano lo trovi comunque in")
                 .as("dentro l'attesa, nascosta prima del tocco")
                 .containsPattern("(?s)<div id=\"plan-confirm-wait\" role=\"status\" hidden>(?:(?!</div>).)*plan-confirm-elsewhere"
                         + "(?:(?!</div>).)*href=\"/piani\"");
