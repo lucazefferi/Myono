@@ -564,6 +564,15 @@ public class PlanBookService {
     }
 
     /**
+     * Quante schede scrive Myono per questa richiesta: le palestre a settimana meno le schede spuntate. Un conto solo per la
+     * frase della proposta, la sua attesa e la conferma che le scrive (revisione del 29/11: erano due copie).
+     */
+    public static int myonoCardsOf(Request request, List<UUID> cards) {
+        int gymDays = gymDaysOf(request);
+        return Math.max(0, gymDays - Math.min(cards == null ? 0 : cards.size(), gymDays));
+    }
+
+    /**
      * Le palestre a settimana che il modulo ha chiesto: quelle della palestra nel mix, o le sedute di un piano di palestra;
      * zero per un piano senza palestra o verso una gara del generatore, che le schede non le usa.
      */

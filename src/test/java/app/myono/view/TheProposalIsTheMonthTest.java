@@ -95,10 +95,15 @@ class TheProposalIsTheMonthTest {
     void theYesWaitsInSight() {
         String cards = page(0, java.util.Set.of(LocalDate.of(2026, 11, 10)), 3);
         assertThat(cards).containsPattern("action=\"/piani/conferma\"[^>]*data-waiting=\"plan-confirm-wait\"")
-                .containsPattern("(?s)<p class=\"waiting-wrap\" id=\"plan-confirm-wait\" hidden[^>]*>.*?"
-                        + "Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto. Resta su questa pagina.");
-        assertThat(page()).containsPattern("(?s)<p class=\"waiting-wrap\" id=\"plan-confirm-wait\" hidden[^>]*>.*?"
-                + "Metto il piano in calendario…").doesNotContain("sta scrivendo le tue");
+                .containsPattern("(?s)<div id=\"plan-confirm-wait\" role=\"status\" hidden>\\s*<p class=\"waiting-wrap\">.*?"
+                        + "Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto.")
+                .as("se la richiesta si interrompe il piano nasce lo stesso: la pagina dice dove trovarlo, non di restare")
+                .doesNotContain("Resta su questa pagina").contains("Il piano lo trovi lo stesso in")
+                .as("dentro l'attesa, nascosta prima del tocco")
+                .containsPattern("(?s)<div id=\"plan-confirm-wait\" role=\"status\" hidden>(?:(?!</div>).)*plan-confirm-elsewhere"
+                        + "(?:(?!</div>).)*href=\"/piani\"");
+        assertThat(page()).containsPattern("(?s)<div id=\"plan-confirm-wait\" role=\"status\" hidden>\\s*<p class=\"waiting-wrap\">.*?"
+                + "Metto il piano in calendario…").doesNotContain("sta scrivendo le tue").doesNotContain("plan-confirm-elsewhere");
         assertThat(page(0, java.util.Set.of(LocalDate.of(2026, 11, 10)), 1)).contains("Myono sta scrivendo la tua scheda: ci vuole circa un minuto.");
     }
 

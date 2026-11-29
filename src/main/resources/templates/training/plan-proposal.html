@@ -83,10 +83,17 @@
         <form method="post" th:action="@{/piani/conferma}" data-send-once data-waiting="plan-confirm-wait">
             <button class="btn btn-primary plan-proposal-yes" type="submit" th:text="#{trainingPlan.proposal.confirm}">Yes,
                 put it on the calendar</button>
-            <p class="waiting-wrap" id="plan-confirm-wait" hidden>
-                <th:block th:replace="~{fragments/waiting :: wait('sheet', ${myonoCards > 0}
-                        ? #{trainingPlan.proposal.wait.cards(${myonoCards})} : #{trainingPlan.proposal.wait})}"></th:block>
-            </p>
+            <!--/* Se la richiesta si interrompe il piano nasce lo stesso (29/11, in produzione): la frase dice dove trovarlo,
+                 invece di chiedere di restare su una pagina che non andrà avanti (revisione del 29/11). */-->
+            <div id="plan-confirm-wait" role="status" hidden>
+                <p class="waiting-wrap">
+                    <th:block th:replace="~{fragments/waiting :: wait('sheet', ${myonoCards > 0}
+                            ? #{trainingPlan.proposal.wait.cards(${myonoCards})} : #{trainingPlan.proposal.wait})}"></th:block>
+                </p>
+                <p class="muted plan-confirm-elsewhere" th:if="${myonoCards > 0}">
+                    <th:block th:text="#{trainingPlan.proposal.wait.elsewhere}">Still here after a minute?</th:block>
+                    <a th:href="@{/piani}" th:text="#{trainingPlan.proposal.wait.plans}">Your plans</a></p>
+            </div>
         </form>
         <details class="plan-proposal-change" th:attr="open=${planNoteKey != null} ? 'open' : null">
             <summary class="btn btn-secondary" th:text="#{trainingPlan.proposal.no}">No, I'll change something</summary>
