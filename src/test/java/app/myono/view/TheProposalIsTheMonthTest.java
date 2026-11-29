@@ -45,11 +45,15 @@ class TheProposalIsTheMonthTest {
 
     /** La pagina con {@code dropped} sedute che non ci stavano, e i giorni in cui scrive il piano. */
     private static String page(int dropped, java.util.Set<LocalDate> ownDays) {
+        return page(dropped, ownDays, 0);
+    }
+
+    private static String page(int dropped, java.util.Set<LocalDate> ownDays, int myonoCards) {
         var outcome = new PlanBookService.Outcome(UUID.randomUUID(), null, null, 16, dropped, 0);
         var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), List.of(november()), 1, ownDays);
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", proposal);
-        model.put("myonoCards", 0);
+        model.put("myonoCards", myonoCards);
         model.put("generatorOn", true);
         return TemplatePages.main("training/plan-proposal", model);
     }
@@ -78,6 +82,24 @@ class TheProposalIsTheMonthTest {
         // cerca il campo nel suo genitore (app.js, «Dettare in una casella»).
         assertThat(page).containsPattern("(?s)<span class=\"replan-field plan-note-field\">\\s*<textarea id=\"plan-proposal-words\""
                 + ".*?</textarea>\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden");
+    }
+
+    /**
+     * Luca, 29/11: «avevo cliccato inserisci nel calendario, ma non funziona, rimane in quella pagina». Il sì scriveva le
+     * schede con il coach dentro la richiesta, 50 secondi in produzione, e il modulo non aveva un'attesa: la pagina restava
+     * ferma senza un segno. Il modulo nomina l'attesa ({@code data-waiting}), che è nascosta finché non parte e dice quante
+     * schede e quanto ci vuole; senza schede da scrivere dice solo che sta mettendo il piano in calendario.
+     */
+    @Test
+    @DisplayName("il sì ha la sua attesa: con le schede da scrivere dice quante e che ci vuole circa un minuto")
+    void theYesWaitsInSight() {
+        String cards = page(0, java.util.Set.of(LocalDate.of(2026, 11, 10)), 3);
+        assertThat(cards).containsPattern("action=\"/piani/conferma\"[^>]*data-waiting=\"plan-confirm-wait\"")
+                .containsPattern("(?s)<p class=\"waiting-wrap\" id=\"plan-confirm-wait\" hidden[^>]*>.*?"
+                        + "Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto. Resta su questa pagina.");
+        assertThat(page()).containsPattern("(?s)<p class=\"waiting-wrap\" id=\"plan-confirm-wait\" hidden[^>]*>.*?"
+                + "Metto il piano in calendario…").doesNotContain("sta scrivendo le tue");
+        assertThat(page(0, java.util.Set.of(LocalDate.of(2026, 11, 10)), 1)).contains("Myono sta scrivendo la tua scheda: ci vuole circa un minuto.");
     }
 
     /**

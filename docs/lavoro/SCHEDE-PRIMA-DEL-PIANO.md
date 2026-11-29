@@ -130,8 +130,8 @@ quel momento non si può dire quale. Con il flusso nuovo il numero si vede prima
 
 ## 6. I lotti, nell'ordine
 
-1. **L'attesa sulla conferma di oggi** (piccolissimo, subito utile): `data-waiting` su «Sì, metti a calendario», e il
-   secondo tocco che porta al piano.
+1. **L'attesa sulla conferma di oggi** (piccolissimo, subito utile): `data-waiting` su «Sì, metti a calendario».
+   **Fatto il 29/11** (DECISIONI 2026-11-29 (4)). Il secondo tocco che porta al piano già creato passa al lotto 6.
 2. **Giorni e sedute** (piccolo): il difetto 1.
 3. **I tetti detti prima** (piccolo): i difetti 2 e 3.
 4. **La scrittura in sottofondo** (medio): `PlanCardDrafts`, `proposeForAPlan`, la pagina d'attesa.
@@ -154,12 +154,15 @@ letture JDBC dopo le scritture JPA nella transazione annullata (serve il flush);
 solo dopo un commit e quindi non con la proposta (da provare); la riga di registro «Stored … gym plans», che a ogni
 apertura della proposta direbbe il falso; la doppia conferma insieme; il peso della sessione con sette schede.
 
-## 7. Le decisioni che servono a Luca
+## 7. Le decisioni di Luca (29/11)
 
-1. **Giorni meno delle sedute**: una frase nella proposta (proposta sopra), o un rifiuto nel modulo («hai scelto 3
-   giorni per 5 allenamenti»)?
-2. **Sette palestre a settimana**: alzare il tetto a 7 schede per bozza, o al più 6 schede che ruotano su 7 giorni?
-3. **Coach non riuscito**: va bene offrire «Avanti senza schede», o senza schede il piano non deve nascere?
-4. **La creazione guidata delle schede** ha lo stesso rischio dei 50 secondi (chiama il coach dentro la richiesta):
-   portarla sulla scrittura in sottofondo nello stesso lavoro, o dopo?
-5. **Nomi uguali** a schede che l'atleta ha già: lasciarli, o aggiungere un numero?
+1. **Giorni meno delle sedute**: una frase nella proposta («Metto 3 allenamenti a settimana su 5: hai scelto 3 giorni»),
+   e Myono scrive tante schede quante le sedute che entrano. Non un rifiuto nel modulo.
+2. **Sette palestre a settimana**: al più 6 schede, che ruotano; la pagina lo dice. Il tetto non si alza.
+3. **Coach non riuscito**: «Riprova» e «Avanti senza schede».
+4. **La creazione guidata delle schede** va sulla scrittura in sottofondo dopo, in un lavoro a parte (da mettere in
+   `DA-FARE.md` quando questo è fatto).
+5. **Nomi uguali** a schede che l'atleta ha già: si aggiunge un numero («Parte alta 2»).
+6. **Il lotto 1 si fa subito**, da solo: l'attesa su «Sì, metti a calendario».
+
+Resta la lettura della specifica intera prima dei lotti 2-6.
