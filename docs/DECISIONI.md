@@ -597,6 +597,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-26 (4) — Il test di forza scrive i carichi che mancano, si vede anche sulla scheda, e la Home dice sempre cosa ha fatto
 - 2026-11-28 (9) — Le schede di palestra le progetta il coach: le regole come contesto, tutto il catalogo, e Java controlla solo i fatti
 - 2026-11-28 (15) — La proposta di un piano mostra tutte le sue settimane, spegne le sedute che c'erano già e dice prima del sì quelle che non ci stavano
+- 2026-11-29 (4) — «Sì, metti a calendario» ha la sua attesa: con le schede da scrivere dice quante e quanto ci vuole
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55394,3 +55395,24 @@ consensi ed eliminare tutti i dati»*.
 `TheLabPagesRenderTest.theConsentsPageHasTheLabs`, `MedicalReportServiceTest.consentToRead` (spento non vale, la casella
 riaccende); su PostgreSQL `TheLabResultsIT.theGateFollowsTheSwitch` e `TheReportNoticeIsAnsweredOnceIT.theCoachSwitch` (spento
 non si salva niente e quello che c'è resta). Catture in Bento e Galassia, 360 e 402.
+
+## 2026-11-29 (4) — «Sì, metti a calendario» ha la sua attesa: con le schede da scrivere dice quante e quanto ci vuole
+
+**Cosa non andava.** Luca, 29/11, da «Nuovo piano» con «Nuove, me le scrive Myono»: *«avevo cliccato inserisci nel calendario,
+ma non funziona, rimane in quella pagina»*. Il registro di Railway dice cosa è successo: la conferma (`POST /piani/conferma`)
+scrive il piano e poi, nella stessa richiesta, chiede le schede al coach; è durata 50,5 secondi e ha salvato tutto, piano e 3
+schede, ma a 31 secondi chi aspettava ha chiuso la richiesta, e in quei secondi la pagina non mostrava niente: il modulo aveva
+`data-send-once` e nessuna attesa. Chi abbia chiuso a 31 secondi non è stabilito (nel codice non c'è un tempo di 30 secondi su
+quella strada).
+
+**Cosa si è deciso.** Il modulo del sì nomina la sua attesa (`data-waiting="plan-confirm-wait"`): al tocco il bottone si spegne
+e sotto compare *«Myono sta scrivendo le tue 3 schede: ci vuole circa un minuto. Resta su questa pagina.»*
+(`trainingPlan.proposal.wait.cards`), o *«Metto il piano in calendario…»* quando non ci sono schede da scrivere. È il lotto 1
+della §113 di `DA-FARE.md`, fatto subito per decisione di Luca.
+
+**Non fatto, e perché.** La richiesta resta lunga: le schede scritte in sottofondo e mostrate prima dei mesi sono i lotti 4-6
+della specifica (`docs/lavoro/SCHEDE-PRIMA-DEL-PIANO.md`), che Luca deve ancora leggere. Se il telefono chiude la richiesta,
+il piano nasce lo stesso e la pagina resta sull'attesa: il secondo tocco che porta al piano già creato è con quei lotti.
+
+**Prove**: `TheProposalIsTheMonthTest.theYesWaitsInSight`, vista rossa prima del cambio. Catture in Bento e Galassia, 360 e
+402, con il tocco vero.
