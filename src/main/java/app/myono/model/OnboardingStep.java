@@ -18,14 +18,14 @@ import java.util.Optional;
  * <ul>
  *   <li>{@link #BODY} — the figures every estimate needs. Without a weight there are no calories, and
  *       without a birth date or a measured maximum there is no heart-rate zone and therefore no
- *       training load. This one first because everything else reads it. Its four essentials and the
- *       disciplines are the only answers the setup will not walk past;
+ *       training load. This one first because everything else reads it. Its four essentials, the
+ *       disciplines and (since 29/11) the phone's consents are the answers the setup will not walk past;
  *   <li>{@link #SPORTS} — what they train, and for the gym the maximals. This is the denominator of every
  *       percentage the application prints, so it is required too;
  *   <li>{@link #GOALS} — a weight goal, which is what the food figures read. Written in their own words if they
  *       prefer, and read back as ticks to confirm;
  *   <li>{@link #NOTES} — anything else the coach should know: an injury, an allergy, a shift pattern;
- *   <li>{@link #SYNC} — where the workouts will come from: the phone's health data, or a file;
+ *   <li>{@link #SYNC} — the consents of the phone's readings, chosen - all, some or none - and required since 29/11;
  *   <li>{@link #PLAN} — the training itself, last, once everything a plan reads is known: a plan, and for a gym
  *       athlete the schedules, photographed day by day or written by Myono.
  * </ul>
@@ -106,7 +106,8 @@ public enum OnboardingStep {
 
     /**
      * Which of the three rows of the welcome screen this step belongs to (taglio 10, mock 40): who they are
-     * and what they train - the two required questions are here -, what they want to get to, and the rest.
+     * and what they train - two of the three required questions are here -, what they want to get to, and the rest (the
+     * third, the phone's consents, among them).
      * Zero for the door and the way out. The rows' titles are fixed; the names under them are the steps.
      */
     public int welcomeRow() {

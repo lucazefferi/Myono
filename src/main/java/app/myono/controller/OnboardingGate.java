@@ -23,7 +23,7 @@ import jakarta.servlet.http.HttpServletResponse;
  *
  * <p>Reported: <i>"se mi iscrivo con un profilo nuovo mi fa fare l'onboarding ma me lo fa skippare,
  * questo non deve succedere: finché non completo non posso accedere ad altre sezioni o pagine"</i>.
- * The walk already refused to jump <em>forward</em> past its two required questions; what nothing
+ * The walk already refused to jump <em>forward</em> past its required questions (two, three since 29/11); what nothing
  * refused was walking out of it. "Più tardi" wrote the done-date, and the done-date was all that
  * stood between a new account and a dashboard with no weight and no declared discipline behind every
  * figure on it.

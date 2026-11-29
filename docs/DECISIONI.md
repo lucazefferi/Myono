@@ -55293,9 +55293,12 @@ quindi si entrava con tutte le letture del telefono spente e senza averle mai vi
 - **«Accendi tutti» apre un pop-up che nomina le quattro letture** (`consents.ask.all`) con «Leggi l'informativa», e il sì le
   concede tutte (`HealthConsentService.grantFrom` per ognuna). Nell'app, subito dopo, il telefono chiede il suo permesso di
   Salute (`requestWorkoutAccess`, lo stesso bottone di Sincronizzazioni): il permesso è del telefono, e lo chiede lui.
-- **Dall'ingresso non si esce.** Gli interruttori e i pop-up delle righe tornano al passo (`ritorno=welcome`,
-  `ConsentsController.backTo`), con e senza script; una parola diversa torna a «I tuoi consensi», mai a un indirizzo scritto
-  dalla richiesta. Resta il collegamento al file `.FIT`.
+- **Dall'ingresso non si esce.** Gli interruttori e i pop-up delle righe mandano sotto `/welcome/sync` (`/lettura/{read}`,
+  `/consenso/{read}`, in `OnboardingController`), con e senza script: con l'ingresso aperto il cancello (`OnboardingGate`) fa
+  passare solo `/welcome`, e `/consensi` tornava al passo senza cambiare niente (la revisione indipendente). Per la stessa
+  ragione il collegamento al file `.FIT` (`/import`) non c'è più nel passo: un file si carica dopo l'ingresso.
+- **Finché i consensi non sono scelti, ogni pagina fuori dall'ingresso riporta al passo**: anche chi aveva l'ingresso aperto
+  con il corpo e le discipline già fatti (prima poteva usare l'applicazione) ci torna una volta, e «Avanti» basta.
 - **Chi ha chiuso l'ingresso prima di oggi non ci torna**: per lui la domanda vale come risposta (`OnboardingService`), e il
   file caricato non conta più come risposta del passo, perché non dice niente di cosa il telefono può leggere.
 - **L'informativa passa alla 1.41**: oltre a «lettura per lettura», le letture si concedono anche tutte insieme da quel
@@ -55308,8 +55311,9 @@ anche lì, e la lettura vera parte solo nell'app.
 
 **Provato.** `OnboardingTest.thePhoneConsentsAreChosen` (un file caricato non è una scelta, la scelta tiene la data, chi aveva
 chiuso prima non ci torna) e le prove della chiusura con tre passi obbligatori; `TheConsentsPageTest.insideTheSetupTheSwitchesComeBackToIt`
-(il ritorno al passo nei moduli, nei pop-up e nel controller, e un indirizzo dalla richiesta che non è un ritorno). Viste rosse
-togliendo il ritorno e la domanda obbligatoria. Nell'app vera in locale: il sì al sonno resta nell'ingresso, «Avanti» va al passo
+(i comandi sotto `/welcome/sync` dentro all'ingresso, quelli di sempre fuori), `TheConsentsStepStaysInTheSetupTest` (il
+passo non si salta, «Avanti» sceglie, «Accendi tutti» concede ogni lettura, interruttori e pop-up tornano al passo). Viste rosse
+togliendo gli indirizzi dell'ingresso e la domanda obbligatoria. Nell'app vera in locale: il sì al sonno resta nell'ingresso, «Avanti» va al passo
 dopo; catture in Bento e Galassia a 360 e 390.
 
 ## 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina

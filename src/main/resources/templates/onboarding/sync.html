@@ -5,8 +5,8 @@
   Dal 31/10 al 29/11 c'erano tre porte: Salute di Apple e Health Connect portavano alla carta «Dal telefono» di
   /connections, e da lì si scivolava alla Home, fuori dall'ingresso (Luca, 29/11: «se schiaccio salute, esce
   dall'onboarding e mi porta direttamente all'home page»). Adesso le letture del telefono si scelgono qui, con le righe
-  di «I tuoi consensi» e «Accendi tutti», e il permesso del telefono lo chiede l'app subito dopo; resta la porta del file
-  .FIT. Il passo è fatto quando l'atleta ha scelto, con «Avanti»: anche tutto spento è una scelta (users.phone_reads_chosen_at).
+  di «I tuoi consensi» e «Accendi tutti», e il permesso del telefono lo chiede l'app subito dopo. La porta del file .FIT se
+  n'è andata con le altre due: portava a /import, che con l'ingresso aperto il cancello non fa passare. Il passo è fatto quando l'atleta ha scelto, con «Avanti»: anche tutto spento è una scelta (users.phone_reads_chosen_at).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -49,20 +49,6 @@
                data-ask-phone-permission th:text="#{onboarding.sync.phoneAsk}">Now your phone asks for its Health permission.</p>
 
             <div th:replace="~{user/consents :: phone}"></div>
-
-            <ul class="onboarding-routes">
-                <li>
-                    <a class="onboarding-route" th:href="@{/import}">
-                        <span th:replace="~{fragments/icons :: icon('upload')}"></span>
-                        <span class="onboarding-route-text">
-                            <span class="onboarding-route-name" th:text="#{onboarding.sync.fit}">Upload a .FIT file</span>
-                            <span class="muted" th:text="#{onboarding.sync.fitWhy}">
-                                What your watch already recorded.
-                            </span>
-                        </span>
-                    </a>
-                </li>
-            </ul>
 
             <!--/* «Avanti» è la scelta: quello che è acceso resta acceso, il resto resta spento (POST /welcome/sync). Non c'è
                  «salta»: il passo è obbligatorio. */-->

@@ -237,11 +237,12 @@ public class OnboardingService {
      * these two; what it did not refuse was leaving altogether, so "più tardi" was a way out of a
      * question the whole application is built on.
      *
-     * <p>Only the required two — the body figures and the disciplines — and that is not a softening of
-     * what was asked. Everything else on the walk is genuinely optional, some of it is not even offered
-     * on every account (a gym schedule to a runner), and a gate
-     * standing on an optional answer is a gate nobody can open. These two are what the coach cannot
-     * work without.
+     * <p>Only the required ones — the body figures and the disciplines, what the coach cannot work without, and since 29/11
+     * the choice of the phone's consents, which can be all «no» and so is always a gate that opens — and that is not a
+     * softening of what was asked. Everything else on the walk is genuinely optional, some of it is not even offered
+     * on every account (a gym schedule to a runner), and a gate standing on an optional answer is a gate nobody can open.
+     * While the consents are not chosen, every page outside the walk sends the athlete back to them: the answer is one
+     * tap away, «Avanti».
      *
      * <p>It says nothing about whether the setup was closed. That is the caller's question, and the
      * answer differs: during the first walk this blocks the rest of the application, and afterwards it
@@ -278,7 +279,7 @@ public class OnboardingService {
     @Transactional
     public boolean close(UUID userId) {
         if (firstMissingRequired(userId).isPresent()) {
-            // Not while the two required questions are open. A "later" that closed the setup was a hole
+            // Not while a required question is open (three since 29/11). A "later" that closed the setup was a hole
             // underneath the required half until 30/08: it wrote the done-date, and the done-date was the
             // only thing standing between a brand-new account and the whole application with no weight
             // and no declared sport in it. A stale page or a hand-made request still meets this.

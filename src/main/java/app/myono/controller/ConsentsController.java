@@ -96,7 +96,6 @@ public class ConsentsController {
      */
     @PostMapping("/consensi/{read}")
     public String switchTo(@PathVariable("read") String slug, @RequestParam("acceso") String on,
-            @RequestParam(value = "ritorno", required = false) String ritorno,
             HttpServletRequest request, Model model, RedirectAttributes redirect) {
         PhoneRead read = PhoneRead.ofSlug(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!"true".equals(on) && !"false".equals(on)) {
@@ -106,13 +105,10 @@ public class ConsentsController {
         consents.switchTo(userId, read, Boolean.parseBoolean(on), Instant.now());
         if (request.getHeader("HX-Request") == null) {
             redirect.addFlashAttribute("changed", read);
-            return "redirect:" + backTo(ritorno);
+            return "redirect:/consensi";
         }
         putRows(userId, model);
         model.addAttribute("changed", read);
-        if (FROM_THE_SETUP.equals(ritorno)) {
-            model.addAttribute("consentsBack", FROM_THE_SETUP);
-        }
         return "user/consents :: phone";
     }
 
@@ -133,24 +129,12 @@ public class ConsentsController {
      * dice «Acceso ora ✓». Il GPS, che un consenso di Myono non ce l'ha, e il pilota spento sono un 404.
      */
     @PostMapping("/consensi/{read}/consenso")
-    public String grantFrom(@PathVariable("read") String slug,
-            @RequestParam(value = "ritorno", required = false) String ritorno, RedirectAttributes redirect) {
+    public String grantFrom(@PathVariable("read") String slug, RedirectAttributes redirect) {
         PhoneRead read = PhoneRead.ofSlug(slug).orElseThrow(() -> new app.myono.exception.NotFoundException("lettura"));
         if (!consents.grantFrom(currentUser.get().id(), read, Instant.now())) {
             throw new app.myono.exception.NotFoundException("lettura senza consenso");
         }
         redirect.addFlashAttribute("changed", read);
-        return "redirect:" + backTo(ritorno);
-    }
-
-    /**
-     * Le stesse righe stanno anche nel passo «Sincronizza» dell'ingresso (29/11), e da lì un interruttore torna lì: fino ad
-     * allora si scivolava fuori dall'ingresso. Una parola sola, e non un indirizzo: un indirizzo dalla richiesta è la forma
-     * di un rimando aperto.
-     */
-    static final String FROM_THE_SETUP = "welcome";
-
-    private static String backTo(String ritorno) {
-        return FROM_THE_SETUP.equals(ritorno) ? "/welcome/sync#consensi-telefono" : "/consensi";
+        return "redirect:/consensi";
     }
 }
