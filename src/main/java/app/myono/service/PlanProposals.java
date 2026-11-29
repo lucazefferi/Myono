@@ -140,15 +140,11 @@ public class PlanProposals {
     }
 
     /**
-     * L'ultimo giorno che la proposta mostra: la fine del piano, o l'ultima seduta se cade dopo. La fine è il giorno della
-     * gara, o la domenica dell'ultima settimana contata dal lunedì della prima (le settimane del piano partono dal lunedì,
-     * e il piano spesso comincia a metà settimana: contate dal giorno d'inizio sforavano fino a sei giorni, e un mese in più
-     * vuoto finiva nella proposta - revisione del 29/11).
+     * L'ultimo giorno che la proposta mostra: la fine del piano, o l'ultima seduta se cade dopo. La fine di ogni piano è
+     * {@code raceOn} - la gara, la data scelta, o la domenica dell'ultima settimana chiesta ({@code PlanBookService.create}).
+     * Fino al 29/11 i mesi arrivavano all'ultima seduta scritta: otto settimane con i giorni già occupati mostravano un mese.
      */
-    static java.time.LocalDate lastDay(java.time.LocalDate starts, java.time.LocalDate raceOn, int weeks,
-            List<java.time.LocalDate> days) {
-        java.time.LocalDate ends = raceOn != null ? raceOn
-                : weeks > 0 ? starts.with(java.time.DayOfWeek.MONDAY).plusWeeks(weeks).minusDays(1) : starts;
+    static java.time.LocalDate lastDay(java.time.LocalDate ends, List<java.time.LocalDate> days) {
         java.time.LocalDate lastSession = days.isEmpty() ? null : days.get(days.size() - 1);
         return lastSession != null && lastSession.isAfter(ends) ? lastSession : ends;
     }
@@ -188,7 +184,7 @@ public class PlanProposals {
                 // Fino alla fine delle settimane chieste, non solo all'ultima seduta scritta (29/11, Luca: otto settimane e
                 // la proposta mostrava solo novembre, perché i giorni dopo erano già di un altro piano e lì non scriveva).
                 java.time.YearMonth to = java.time.YearMonth.from(
-                        lastDay(starts, cycle == null ? null : cycle.getRaceOn(), total, days));
+                        lastDay(cycle != null && cycle.getRaceOn() != null ? cycle.getRaceOn() : starts, days));
                 for (java.time.YearMonth month = from; !month.isAfter(to); month = month.plusMonths(1)) {
                     if (months.size() == MOST_MONTHS) {
                         more++;

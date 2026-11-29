@@ -95,11 +95,6 @@ public class MedicalReportService {
             groups = groups == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(groups));
         }
 
-        /** Senza il giorno del consenso: per chi costruisce la pagina a mano. */
-        public Overview(List<Group> groups, boolean consentGiven, int total) {
-            this(groups, consentGiven, total, null);
-        }
-
         public boolean isEmpty() {
             return total == 0;
         }
