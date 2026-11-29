@@ -84,11 +84,20 @@ public class MedicalReportService {
         }
     }
 
-    /** La pagina: le zone, e se il consenso c'è già. */
-    public record Overview(List<Group> groups, boolean consentGiven, int total) {
+    /**
+     * La pagina: le zone, e se il consenso c'è già.
+     *
+     * @param consentOn quando è stato dato, o null: il foglio lo dice al posto della casella (29/11)
+     */
+    public record Overview(List<Group> groups, boolean consentGiven, int total, java.time.Instant consentOn) {
         /** La lista ricevuta, copiata. */
         public Overview {
             groups = groups == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(groups));
+        }
+
+        /** Senza il giorno del consenso: per chi costruisce la pagina a mano. */
+        public Overview(List<Group> groups, boolean consentGiven, int total) {
+            this(groups, consentGiven, total, null);
         }
 
         public boolean isEmpty() {
@@ -116,7 +125,8 @@ public class MedicalReportService {
                 .sorted(Comparator.comparing((Group group) -> group.label().equals(other))
                         .thenComparing(Comparator.comparing((Group group) -> group.reports().get(0).takenOn()).reversed()))
                 .toList();
-        return new Overview(groups, reports.consent(userId).isPresent(), all.size());
+        java.time.Instant consentOn = reports.consent(userId).orElse(null);
+        return new Overview(groups, consentOn != null, all.size(), consentOn);
     }
 
     /** «Ginocchio destro», «Spalla sinistra», «Altro»: la zona come la dicono la chat, il tracker e la home. */

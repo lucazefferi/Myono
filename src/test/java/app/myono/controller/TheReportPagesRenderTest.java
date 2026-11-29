@@ -49,7 +49,8 @@ class TheReportPagesRenderTest {
                                 LocalDate.of(2026, 10, 2), null, null))),
                 new MedicalReportService.Group("Spalla sinistra", List.of(
                         report(UUID.randomUUID(), "RM spalla sinistra", MedicalReport.Kind.MRI, BodyArea.SHOULDER,
-                                BodyArea.Side.LEFT, LocalDate.of(2026, 6, 9), null, null)))), consent, 3);
+                                BodyArea.Side.LEFT, LocalDate.of(2026, 6, 9), null, null)))), consent, 3,
+                consent ? Instant.parse("2026-11-24T10:00:00Z") : null);
     }
 
     private static final List<MedicalReportService.AreaOption> AREAS = List.of(
@@ -102,7 +103,12 @@ class TheReportPagesRenderTest {
                 .contains("nome, codice fiscale e data di nascita del foglio no");
         String later = index(true, "carica", null, model -> { });
         assertThat(later).contains("id=\"carica\"").doesNotContain("name=\"consenso\"");
-        assertThat(first).as("il foglio è quello di referti e analisi insieme (24/11)").contains("Carica referti o analisi")
+        // Con il consenso già dato, al posto della casella il giorno e dove si gestisce (29/11, Luca sceglie la riga).
+        assertThat(later).contains("Hai dato il consenso ai referti il 24/11/2026.")
+                .containsPattern("<a href=\"/consensi\">Lo gestisci da «I tuoi consensi».</a>");
+        assertThat(first).doesNotContain("Hai dato il consenso ai referti");
+        // Dal 29/11 il foglio dice solo i referti (Luca: «il titolo [...] non deve scrivere analisi»); la lettura resta una.
+        assertThat(first).as("il titolo dice i referti").contains("Carica i referti").doesNotContain("Carica referti o analisi")
                 .contains("action=\"/referti/leggi\"");
         // Un rifiuto dice il motivo vero (DA-FARE §107 punto 8): cosa c'è nella foto, non «una foto più luminosa».
         String refused = index(true, "carica", null, model -> model.setVariable("reportScanError", "paper.scan.error.seen.FOOD"));

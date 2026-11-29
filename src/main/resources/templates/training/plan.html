@@ -55,10 +55,12 @@
          th:text="#{${successKey}}">Done.</div>
     <!--/* Dopo «Crea il piano»: quante sedute sono entrate nel calendario, e quante no perche' i giorni erano gia' di un
          altro piano (PlanCalendar). */-->
-    <div class="alert alert-success" role="status" th:if="${writtenCount != null}"
+    <!--/* Con sedute rimaste fuori il numero lo dice già la riga sotto («Ho inserito 24 sedute su 26»): una volta sola. */-->
+    <div class="alert alert-success" role="status" th:if="${writtenCount != null and (droppedCount == null or droppedCount == 0)}"
          th:text="#{trainingPlan.created.written(${writtenCount})}">Plan created: 48 sessions on your calendar.</div>
-    <div class="alert alert-notice" role="status" th:if="${droppedCount != null and droppedCount > 0}"
-         th:text="#{trainingPlan.created.dropped(${droppedCount})}">3 sessions did not fit.</div>
+    <th:block th:if="${droppedCount != null and writtenCount != null}">
+        <th:block th:replace="~{training/plan-proposal :: droppedLine('trainingPlan.created', ${writtenCount}, ${droppedCount})}"></th:block>
+    </th:block>
     <!--/* E quante sedute scritte a mano dall'atleta il piano ha contato fra le sue (02/11, DA-FARE §65). */-->
     <div class="alert alert-success" role="status" th:if="${countedCount != null and countedCount > 0}"
          th:text="#{trainingPlan.created.counted(${countedCount})}">2 sessions you wrote count in the plan.</div>

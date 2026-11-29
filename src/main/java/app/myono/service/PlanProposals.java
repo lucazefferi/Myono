@@ -53,18 +53,43 @@ public class PlanProposals {
      *                segnate (07/11, Luca: «la prima schermata del piano [...] deve mostrarmi il calendario mensile»); vuoto
      *                se il piano non è nato
      * @param moreMonths quanti mesi del piano restano fuori dai {@link #MOST_MONTHS}
+     * @param ownDays i giorni in cui scrive questo piano: nel calendario le sue sedute sono accese, quelle che c'erano già
+     *                spente (29/11, Luca: «non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che
+     *                avrebbe dovuto inserire il piano?»)
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
-            List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int moreMonths) {
+            List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int moreMonths,
+            java.util.Set<java.time.LocalDate> ownDays) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
+            ownDays = ownDays == null ? java.util.Set.of() : java.util.Set.copyOf(ownDays);
             gymsInARow = gymsInARow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gymsInARow));
             months = months == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(months));
             weeks = weeks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(weeks));
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
-            this(outcome, plan, weeks, List.of(), List.of(), 0);
+            this(outcome, plan, weeks, List.of(), List.of(), 0, java.util.Set.of());
+        }
+
+        /** Se una casella del calendario ha sedute che c'erano già, e non di questo piano: si disegnano spente. */
+        public boolean othersOn(PlannedSessionService.MonthCell cell) {
+            return cell.sessions() > 0 && !ownDays.contains(cell.day());
+        }
+
+        /** Se nei mesi mostrati c'è almeno una casella con sedute d'altro: solo allora serve la legenda. */
+        public boolean hasOthers() {
+            return months != null && months.stream().flatMap(month -> month.cells().stream()).anyMatch(this::othersOn);
+        }
+
+        /** Le sedute che il piano ha scritto. */
+        public int written() {
+            return outcome == null ? 0 : outcome.written();
+        }
+
+        /** Le sedute che il piano non ha potuto scrivere perché il loro giorno è già di un altro piano. */
+        public int dropped() {
+            return outcome == null ? 0 : outcome.dropped();
         }
 
         public boolean created() {
@@ -114,6 +139,20 @@ public class PlanProposals {
         return List.copyOf(pairs);
     }
 
+    /**
+     * L'ultimo giorno che la proposta mostra: la fine del piano, o l'ultima seduta se cade dopo. La fine è il giorno della
+     * gara, o la domenica dell'ultima settimana contata dal lunedì della prima (le settimane del piano partono dal lunedì,
+     * e il piano spesso comincia a metà settimana: contate dal giorno d'inizio sforavano fino a sei giorni, e un mese in più
+     * vuoto finiva nella proposta - revisione del 29/11).
+     */
+    static java.time.LocalDate lastDay(java.time.LocalDate starts, java.time.LocalDate raceOn, int weeks,
+            List<java.time.LocalDate> days) {
+        java.time.LocalDate ends = raceOn != null ? raceOn
+                : weeks > 0 ? starts.with(java.time.DayOfWeek.MONDAY).plusWeeks(weeks).minusDays(1) : starts;
+        java.time.LocalDate lastSession = days.isEmpty() ? null : days.get(days.size() - 1);
+        return lastSession != null && lastSession.isAfter(ends) ? lastSession : ends;
+    }
+
     /** Il piano di questa richiesta, scritto e letto in una transazione che si annulla. */
     public Proposal propose(UUID userId, PlanBookService.Request request, Locale locale) {
         return transactions.execute(status -> {
@@ -146,8 +185,10 @@ public class PlanProposals {
                     : days.isEmpty() ? null : days.get(0);
             if (starts != null) {
                 java.time.YearMonth from = java.time.YearMonth.from(starts);
-                java.time.YearMonth to = days.isEmpty() ? from
-                        : java.time.YearMonth.from(days.get(days.size() - 1));
+                // Fino alla fine delle settimane chieste, non solo all'ultima seduta scritta (29/11, Luca: otto settimane e
+                // la proposta mostrava solo novembre, perché i giorni dopo erano già di un altro piano e lì non scriveva).
+                java.time.YearMonth to = java.time.YearMonth.from(
+                        lastDay(starts, cycle == null ? null : cycle.getRaceOn(), total, days));
                 for (java.time.YearMonth month = from; !month.isAfter(to); month = month.plusMonths(1)) {
                     if (months.size() == MOST_MONTHS) {
                         more++;
@@ -159,7 +200,7 @@ public class PlanProposals {
                 }
             }
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
-                    gymsInARow(rows, locale), List.copyOf(months), more);
+                    gymsInARow(rows, locale), List.copyOf(months), more, java.util.Set.copyOf(days));
         });
     }
 }

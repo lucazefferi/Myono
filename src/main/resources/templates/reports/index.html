@@ -60,8 +60,8 @@
 
     <!--/* «Carica»: il foglio unico di referti e analisi (fragments/paper-upload, 24/11), con il consenso dei referti. */-->
     <th:block th:if="${reportScanAvailable}">
-        <th:block th:replace="~{fragments/paper-upload :: sheet('/referti/leggi', '/referti', ${reportScanError},
-                ${!overview.consentGiven()}, 'reports.consent.ask', ${reportMaxPages})}"></th:block>
+        <th:block th:replace="~{fragments/paper-upload :: sheet('REPORTS', '/referti/leggi', '/referti', ${reportScanError},
+                ${!overview.consentGiven()}, 'reports.consent.ask', ${reportMaxPages}, ${overview.consentOn()})}"></th:block>
     </th:block>
 
     <th:block th:replace="~{fragments/report-form :: sheet}"></th:block>

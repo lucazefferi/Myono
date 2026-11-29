@@ -40,8 +40,13 @@ class TheProposalIsTheMonthTest {
     }
 
     private static String page() {
-        var outcome = new PlanBookService.Outcome(UUID.randomUUID(), null, null, 16, 0, 0);
-        var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), List.of(november()), 1);
+        return page(0, java.util.Set.of(LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 12)));
+    }
+
+    /** La pagina con {@code dropped} sedute che non ci stavano, e i giorni in cui scrive il piano. */
+    private static String page(int dropped, java.util.Set<LocalDate> ownDays) {
+        var outcome = new PlanBookService.Outcome(UUID.randomUUID(), null, null, 16, dropped, 0);
+        var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), List.of(november()), 1, ownDays);
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", proposal);
         model.put("myonoCards", 0);
@@ -73,5 +78,45 @@ class TheProposalIsTheMonthTest {
         // cerca il campo nel suo genitore (app.js, «Dettare in una casella»).
         assertThat(page).containsPattern("(?s)<span class=\"replan-field plan-note-field\">\\s*<textarea id=\"plan-proposal-words\""
                 + ".*?</textarea>\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden");
+    }
+
+    /**
+     * Luca, 29/11: otto settimane e la proposta mostrava solo novembre con tre palestre, due delle quali di un altro piano -
+     * *«non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che avrebbe dovuto inserire il piano?»*.
+     * Le sedute d'altro sono spente, c'è la legenda, e prima del sì la frase su quelle che non ci stavano.
+     */
+    @Test
+    @DisplayName("le sedute che c'erano già sono spente, con la legenda; e quelle che non ci stavano si dicono prima del sì")
+    void theOthersAreDimmedAndTheDroppedAreSaid() {
+        String page = page(5, java.util.Set.of(LocalDate.of(2026, 11, 10)));
+
+        assertThat(page).containsPattern("class=\"agenda-month-cell agenda-month-busy plan-proposal-theirs\"[^>]*>\\s*<span aria-label=\"2026-11-12")
+                .doesNotContainPattern("plan-proposal-theirs\"[^>]*>\\s*<span aria-label=\"2026-11-10");
+        assertThat(page).contains("Accese: le sedute di questo piano. Spente: quelle che hai già in calendario.");
+        assertThat(page).as("al presente: niente è ancora nel calendario").contains("Metto 16 sedute su 21: negli altri giorni hai già altri allenamenti.");
+        assertThat(page.indexOf("plan-proposal-dropped")).as("prima del sì").isLessThan(page.indexOf("/piani/conferma"));
+
+        String alone = page(0, java.util.Set.of(LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 12)));
+        assertThat(alone).as("senza sedute d'altro niente legenda, e niente frase").doesNotContain("plan-proposal-theirs")
+                .doesNotContain("plan-proposal-legend").doesNotContain("plan-proposal-dropped");
+    }
+
+    /** La frase conta giusto ai bordi (29/11): una seduta sola fuori, e nessuna dentro. */
+    @Test
+    @DisplayName("una sola seduta fuori, e nessuna dentro: la frase si accorda")
+    void theSentenceCountsAtTheEdges() {
+        var messages = new org.springframework.context.support.ResourceBundleMessageSource();
+        messages.setBasename("messages");
+        messages.setDefaultEncoding("UTF-8");
+        messages.setFallbackToSystemLocale(false);
+        java.util.Locale it = java.util.Locale.ITALIAN;
+        assertThat(messages.getMessage("trainingPlan.created.dropped", new Object[] {7, 8, 1}, it))
+                .isEqualTo("Ho inserito 7 sedute su 8: nell'altro giorno hai già un altro allenamento.");
+        assertThat(messages.getMessage("trainingPlan.created.dropped", new Object[] {1, 8, 7}, it))
+                .isEqualTo("Ho inserito 1 seduta su 8: negli altri giorni hai già altri allenamenti.");
+        assertThat(messages.getMessage("trainingPlan.created.droppedAll", new Object[] {8}, it))
+                .isEqualTo("Non ho inserito nessuna delle 8 sedute: in quei giorni hai già altri allenamenti.");
+        assertThat(messages.getMessage("trainingPlan.created.droppedAll", new Object[] {1}, it))
+                .isEqualTo("Non ho inserito la seduta: quel giorno hai già un altro allenamento.");
     }
 }
