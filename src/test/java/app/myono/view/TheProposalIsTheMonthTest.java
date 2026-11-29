@@ -54,8 +54,13 @@ class TheProposalIsTheMonthTest {
 
     private static String page(int dropped, java.util.Set<LocalDate> ownDays, int myonoCards,
             List<PlannedSessionService.MonthGrid> months) {
+        return page(dropped, ownDays, myonoCards, months, 0);
+    }
+
+    private static String page(int dropped, java.util.Set<LocalDate> ownDays, int myonoCards,
+            List<PlannedSessionService.MonthGrid> months, int later) {
         var outcome = new PlanBookService.Outcome(UUID.randomUUID(), null, null, 16, dropped, 0);
-        var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), months, ownDays);
+        var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), months, later, ownDays);
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", proposal);
         model.put("myonoCards", myonoCards);
@@ -122,6 +127,10 @@ class TheProposalIsTheMonthTest {
                 .containsPattern("<summary class=\"btn btn-secondary\">")
                 .as("chiusa finché non la si tocca").doesNotContain(" open");
         assertThat(page).as("niente più rimando alla pagina del piano").doesNotContain("li vedi nella pagina del piano");
+        assertThat(folded).as("aperta dice «Nascondi», chiusa «Mostra»: le scambia il foglio di stile")
+                .contains("<span class=\"plan-months-show\">").contains("<span class=\"plan-months-hide\">Nascondi gli altri 5 mesi</span>");
+        assertThat(page(0, java.util.Set.of(), 0, eight, 11)).as("una gara lontana: oltre i mesi disegnati, quanti e dove")
+                .contains("Gli altri 11 mesi li vedi nella pagina del piano, dopo il sì.");
 
         String one = page(0, java.util.Set.of(), 0, eight.subList(0, 4));
         assertThat(one).contains("Mostra l’altro mese, fino a febbraio 2027");

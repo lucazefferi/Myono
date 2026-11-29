@@ -10623,6 +10623,9 @@ body.is-dragging-session * {
 /* Nella proposta di un piano, le sedute che c'erano già (29/11): spente, senza il riempimento e con la sagoma grigia, così
    non si leggono come sedute del piano nuovo. Il filo solo dove non c'è già un anello: oggi e una data segnata tengono il
    loro (revisione del 29/11: con lo stesso box-shadow e più peso, il test di un altro piano perdeva la sua cornice). */
+/* La piega dei mesi dopo i primi tre (29/11): il bottone dice «Mostra…» chiuso e «Nascondi…» aperto, senza script. */
+.plan-proposal-more-months[open] > summary .plan-months-show,
+.plan-proposal-more-months:not([open]) > summary .plan-months-hide { display: none; }
 .plan-proposal-month .plan-proposal-theirs > * { background: none; color: var(--mut2); }
 .plan-proposal-month .plan-proposal-theirs:not(.agenda-month-today):not(.agenda-month-event) > * {
   box-shadow: inset 0 0 0 1px var(--line-soft);

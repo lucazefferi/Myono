@@ -292,7 +292,7 @@ class ThePlansPagesRenderTest {
         assertThat(at).as("la parte delle schede c'è anche senza schede").isPositive();
         String gym = html.substring(at, html.indexOf("data-plan-alike"));
         assertThat(gym).contains("Le schede di palestra")
-                .contains("Non hai ancora schede di palestra: le scrive Myono per questo piano.")
+                .contains("Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.")
                 .contains("<input type=\"hidden\" name=\"schede\" value=\"nuove\" data-plan-gym-source>")
                 .contains("data-plan-gym-count").contains("data-new-head-many=\"Myono scrive %N% schede di palestra\"")
                 .as("niente domanda e niente righe da spuntare").doesNotContain("Vuoi usare le tue schede")

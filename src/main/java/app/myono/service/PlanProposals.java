@@ -43,8 +43,10 @@ public class PlanProposals {
     static final int OPEN_MONTHS = 3;
 
     /**
-     * Quanti mesi al più: una difesa, non una finestra. Un piano dura al più 52 settimane, cioè 13 mesi di calendario, e ogni
-     * mese sono due letture (il mese e le sue date segnate).
+     * Quanti mesi al più si disegnano: un piano senza gara dura al più 52 settimane, cioè 13 o 14 mesi di calendario, ma uno
+     * verso una gara arriva a {@code PlanBookService.MOST_DAYS_AHEAD} (due anni). Ogni mese sono due letture (il mese e le sue
+     * date segnate), quindi oltre questo numero i mesi non si disegnano e la pagina dice quanti sono e dove si vedono
+     * ({@link Proposal#laterMonths}, revisione del 29/11).
      */
     static final int MOST_MONTHS = 14;
 
@@ -56,16 +58,17 @@ public class PlanProposals {
      * @param weeks   le sue settimane, dalla prima, al più {@link #MOST_WEEKS}
      * @param gymsInARow le coppie di giorni di fila con due palestre («mer 11 e gio 12 nov»), che la proposta segnala
      *                (06/11, Davide: «Anche palestre di fila deve essere segnalato»)
-     * @param months  tutti i mesi del piano come il calendario di «Attività programmate», con le date segnate (07/11, Luca: «la
-     *                prima schermata del piano [...] deve mostrarmi il calendario mensile»): i primi {@link #OPEN_MONTHS} si
-     *                mostrano aperti, gli altri ripiegati ({@link #openMonths}, {@link #foldedMonths}); vuoto se il piano non
-     *                è nato
+     * @param months  i mesi del piano come il calendario di «Attività programmate», con le date segnate (07/11, Luca: «la
+     *                prima schermata del piano [...] deve mostrarmi il calendario mensile»), al più {@link #MOST_MONTHS}: i
+     *                primi {@link #OPEN_MONTHS} si mostrano aperti, gli altri ripiegati ({@link #openMonths},
+     *                {@link #foldedMonths}); vuoto se il piano non è nato
+     * @param laterMonths i mesi del piano oltre {@link #MOST_MONTHS}, che la pagina non disegna e nomina: zero quasi sempre
      * @param ownDays i giorni in cui scrive questo piano: nel calendario le sue sedute sono accese, quelle che c'erano già
      *                spente (29/11, Luca: «non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che
      *                avrebbe dovuto inserire il piano?»)
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
-            List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months,
+            List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int laterMonths,
             java.util.Set<java.time.LocalDate> ownDays) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
@@ -76,7 +79,7 @@ public class PlanProposals {
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
-            this(outcome, plan, weeks, List.of(), List.of(), java.util.Set.of());
+            this(outcome, plan, weeks, List.of(), List.of(), 0, java.util.Set.of());
         }
 
         /** I mesi che si vedono subito: i primi {@link #OPEN_MONTHS}. */
@@ -166,6 +169,18 @@ public class PlanProposals {
         return lastSession != null && lastSession.isAfter(ends) ? lastSession : ends;
     }
 
+    /**
+     * Solo la risposta della creazione, provata e annullata: il nuovo modulo e «No, cambio qualcosa» vogliono sapere se il piano
+     * nasce, chiede o è rifiutato, e non leggono le settimane né i mesi (revisione del 29/11: con tutti i mesi erano fino a 28
+     * letture buttate a ogni invio). La proposta intera la legge la sua pagina ({@link #propose}).
+     */
+    public PlanBookService.Outcome outcomeOf(UUID userId, PlanBookService.Request request) {
+        return transactions.execute(status -> {
+            status.setRollbackOnly();
+            return book.create(userId, request);
+        });
+    }
+
     /** Il piano di questa richiesta, scritto e letto in una transazione che si annulla. */
     public Proposal propose(UUID userId, PlanBookService.Request request, Locale locale) {
         return transactions.execute(status -> {
@@ -188,6 +203,7 @@ public class PlanProposals {
             // I mesi del piano, letti anche loro prima di annullare: il calendario di «Attività programmate» con le sedute
             // della proposta, quelle che c'erano già e le date segnate - i test del piano compresi (07/11).
             List<PlannedSessionService.MonthGrid> months = new ArrayList<>();
+            int later = 0;
             // Dall'inizio del piano, non dalla sua prima seduta: un mese che comincia già pieno di sedute d'altro (un altro
             // piano, scritte a mano) è quello che l'atleta deve vedere per dire sì, anche se il piano lì non scrive niente.
             var days = rows.stream().map(app.myono.model.PlannedSession::getPlannedOn)
@@ -199,6 +215,7 @@ public class PlanProposals {
                 // Fino alla fine delle settimane chieste, non solo all'ultima seduta scritta (29/11, Luca: otto settimane e
                 // la proposta mostrava solo novembre, perché i giorni dopo erano già di un altro piano e lì non scriveva).
                 java.time.LocalDate ends = lastDay(cycle != null && cycle.getRaceOn() != null ? cycle.getRaceOn() : starts, days);
+                later = laterThanTheMost(starts, ends);
                 for (java.time.YearMonth month : monthsOf(starts, ends)) {
                     var grid = planned.month(userId, month);
                     months.add(grid.withEvents(events.between(userId, grid.cells().get(0).day(),
@@ -206,7 +223,7 @@ public class PlanProposals {
                 }
             }
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
-                    gymsInARow(rows, locale), List.copyOf(months), java.util.Set.copyOf(days));
+                    gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days));
         });
     }
 
@@ -221,5 +238,11 @@ public class PlanProposals {
             months.add(month);
         }
         return months;
+    }
+
+    /** Quanti mesi di calendario del piano restano oltre {@link #MOST_MONTHS}: zero per ogni piano senza gara. */
+    static int laterThanTheMost(java.time.LocalDate from, java.time.LocalDate to) {
+        long all = java.time.temporal.ChronoUnit.MONTHS.between(java.time.YearMonth.from(from), java.time.YearMonth.from(to)) + 1;
+        return (int) Math.max(0, all - MOST_MONTHS);
     }
 }
