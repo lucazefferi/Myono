@@ -36,10 +36,17 @@ public class PlanProposals {
     static final int MOST_WEEKS = 26;
 
     /**
-     * Quanti mesi di calendario si mostrano al più (07/11): i primi tre, che sono quelli che l'atleta guarda per dire «sì»; il
-     * resto lo mostra la pagina del piano, dopo la conferma.
+     * Quanti mesi si mostrano aperti (07/11): i primi tre, che sono quelli che l'atleta guarda per dire «sì». Gli altri dal
+     * 29/11 stanno ripiegati sotto, nella stessa pagina (Luca, con un piano di otto mesi: «non mi fa vedere tutto il
+     * calendario ma solo i primi tre mesi, perché?»); fino ad allora si vedevano solo dopo la conferma.
      */
-    static final int MOST_MONTHS = 3;
+    static final int OPEN_MONTHS = 3;
+
+    /**
+     * Quanti mesi al più: una difesa, non una finestra. Un piano dura al più 52 settimane, cioè 13 mesi di calendario, e ogni
+     * mese sono due letture (il mese e le sue date segnate).
+     */
+    static final int MOST_MONTHS = 14;
 
     /**
      * Quello che la proposta mostra.
@@ -49,16 +56,16 @@ public class PlanProposals {
      * @param weeks   le sue settimane, dalla prima, al più {@link #MOST_WEEKS}
      * @param gymsInARow le coppie di giorni di fila con due palestre («mer 11 e gio 12 nov»), che la proposta segnala
      *                (06/11, Davide: «Anche palestre di fila deve essere segnalato»)
-     * @param months  i mesi del piano come il calendario di «Attività programmate», al più {@link #MOST_MONTHS}, con le date
-     *                segnate (07/11, Luca: «la prima schermata del piano [...] deve mostrarmi il calendario mensile»); vuoto
-     *                se il piano non è nato
-     * @param moreMonths quanti mesi del piano restano fuori dai {@link #MOST_MONTHS}
+     * @param months  tutti i mesi del piano come il calendario di «Attività programmate», con le date segnate (07/11, Luca: «la
+     *                prima schermata del piano [...] deve mostrarmi il calendario mensile»): i primi {@link #OPEN_MONTHS} si
+     *                mostrano aperti, gli altri ripiegati ({@link #openMonths}, {@link #foldedMonths}); vuoto se il piano non
+     *                è nato
      * @param ownDays i giorni in cui scrive questo piano: nel calendario le sue sedute sono accese, quelle che c'erano già
      *                spente (29/11, Luca: «non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che
      *                avrebbe dovuto inserire il piano?»)
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
-            List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int moreMonths,
+            List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months,
             java.util.Set<java.time.LocalDate> ownDays) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
@@ -69,7 +76,17 @@ public class PlanProposals {
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
-            this(outcome, plan, weeks, List.of(), List.of(), 0, java.util.Set.of());
+            this(outcome, plan, weeks, List.of(), List.of(), java.util.Set.of());
+        }
+
+        /** I mesi che si vedono subito: i primi {@link #OPEN_MONTHS}. */
+        public List<PlannedSessionService.MonthGrid> openMonths() {
+            return months == null ? List.of() : months.subList(0, Math.min(OPEN_MONTHS, months.size()));
+        }
+
+        /** I mesi dopo i primi, sotto «Mostra gli altri N mesi»; vuoto per un piano di tre mesi o meno. */
+        public List<PlannedSessionService.MonthGrid> foldedMonths() {
+            return months == null || months.size() <= OPEN_MONTHS ? List.of() : months.subList(OPEN_MONTHS, months.size());
         }
 
         /** Se una casella del calendario ha sedute che c'erano già, e non di questo piano: si disegnano spente. */
@@ -171,7 +188,6 @@ public class PlanProposals {
             // I mesi del piano, letti anche loro prima di annullare: il calendario di «Attività programmate» con le sedute
             // della proposta, quelle che c'erano già e le date segnate - i test del piano compresi (07/11).
             List<PlannedSessionService.MonthGrid> months = new ArrayList<>();
-            int more = 0;
             // Dall'inizio del piano, non dalla sua prima seduta: un mese che comincia già pieno di sedute d'altro (un altro
             // piano, scritte a mano) è quello che l'atleta deve vedere per dire sì, anche se il piano lì non scrive niente.
             var days = rows.stream().map(app.myono.model.PlannedSession::getPlannedOn)
@@ -180,23 +196,30 @@ public class PlanProposals {
             java.time.LocalDate starts = cycle != null && cycle.getStartedOn() != null ? cycle.getStartedOn()
                     : days.isEmpty() ? null : days.get(0);
             if (starts != null) {
-                java.time.YearMonth from = java.time.YearMonth.from(starts);
                 // Fino alla fine delle settimane chieste, non solo all'ultima seduta scritta (29/11, Luca: otto settimane e
                 // la proposta mostrava solo novembre, perché i giorni dopo erano già di un altro piano e lì non scriveva).
-                java.time.YearMonth to = java.time.YearMonth.from(
-                        lastDay(cycle != null && cycle.getRaceOn() != null ? cycle.getRaceOn() : starts, days));
-                for (java.time.YearMonth month = from; !month.isAfter(to); month = month.plusMonths(1)) {
-                    if (months.size() == MOST_MONTHS) {
-                        more++;
-                        continue;
-                    }
+                java.time.LocalDate ends = lastDay(cycle != null && cycle.getRaceOn() != null ? cycle.getRaceOn() : starts, days);
+                for (java.time.YearMonth month : monthsOf(starts, ends)) {
                     var grid = planned.month(userId, month);
                     months.add(grid.withEvents(events.between(userId, grid.cells().get(0).day(),
                             grid.cells().get(grid.cells().size() - 1).day())));
                 }
             }
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
-                    gymsInARow(rows, locale), List.copyOf(months), more, java.util.Set.copyOf(days));
+                    gymsInARow(rows, locale), List.copyOf(months), java.util.Set.copyOf(days));
         });
+    }
+
+    /**
+     * I mesi di calendario dal primo giorno all'ultimo, tutti, al più {@link #MOST_MONTHS}: la proposta li mostra tutti, i
+     * primi aperti e gli altri ripiegati (29/11).
+     */
+    static List<java.time.YearMonth> monthsOf(java.time.LocalDate from, java.time.LocalDate to) {
+        List<java.time.YearMonth> months = new ArrayList<>();
+        for (java.time.YearMonth month = java.time.YearMonth.from(from);
+                !month.isAfter(java.time.YearMonth.from(to)) && months.size() < MOST_MONTHS; month = month.plusMonths(1)) {
+            months.add(month);
+        }
+        return months;
     }
 }

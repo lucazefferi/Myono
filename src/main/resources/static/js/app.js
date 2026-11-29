@@ -11068,7 +11068,8 @@ document.addEventListener('toggle', function (event) {
     if (!parte) return;
     parte.hidden = !si;
     if (!si) return;
-    var fonte = parte.querySelector('[data-plan-gym-source]:checked');
+    // Senza schede dell'atleta la scelta è un campo nascosto con «nuove» (29/11): non si spunta, si legge.
+    var fonte = parte.querySelector('[data-plan-gym-source]:checked, input[type="hidden"][data-plan-gym-source]');
     var mie = !fonte || fonte.value === 'mie';
     var lista = parte.querySelector('[data-plan-gym-mine]');
     if (lista) lista.hidden = !mie;

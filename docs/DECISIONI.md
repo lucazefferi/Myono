@@ -598,6 +598,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (9) — Le schede di palestra le progetta il coach: le regole come contesto, tutto il catalogo, e Java controlla solo i fatti
 - 2026-11-28 (15) — La proposta di un piano mostra tutte le sue settimane, spegne le sedute che c'erano già e dice prima del sì quelle che non ci stavano
 - 2026-11-29 (4) — «Sì, metti a calendario» ha la sua attesa: con le schede da scrivere dice quante e quanto ci vuole
+- 2026-11-29 (5) — La proposta di un piano mostra tutti i suoi mesi, gli ultimi ripiegati; e senza schede di palestra «Nuovo piano» dice che le scrive Myono
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55424,3 +55425,30 @@ qualcosa» resta toccabile.
 
 **Prove**: `TheProposalIsTheMonthTest.theYesWaitsInSight`, vista rossa prima del cambio. Catture in Bento e Galassia, 360 e
 402, con il tocco vero.
+
+## 2026-11-29 (5) — La proposta di un piano mostra tutti i suoi mesi, gli ultimi ripiegati; e senza schede di palestra «Nuovo piano» dice che le scrive Myono
+
+**Cosa non andava.** Luca, 29/11, con un piano di otto mesi: *«non mi fa vedere tutto il calendario ma solo i primi tre mesi,
+perché?»*. Era voluto dal 07/11 (`PlanProposals.MOST_MONTHS = 3`): i primi tre mesi bastano per dire sì, e gli altri si vedevano
+nella pagina del piano, dopo la conferma. Fra le due strade proposte (tutti aperti; i primi tre aperti e gli altri ripiegati)
+Luca ha scelto la seconda. Poco dopo, nello stesso modulo: *«nella schermata di creazione piano, se non ho schede deve essere
+chiaro che la scrive lui»*: la parte delle schede di palestra compariva solo a chi ne aveva già, e chi non ne aveva non leggeva
+da nessuna parte che le avrebbe scritte Myono.
+
+**Cosa si è deciso.**
+- **La proposta porta tutti i mesi del piano** (`PlanProposals.monthsOf`, con un tetto di difesa di 14: un piano dura al più 52
+  settimane). I primi tre aperti (`Proposal.openMonths`, `OPEN_MONTHS`), gli altri sotto un bottone secondario come «No, cambio
+  qualcosa», *«Mostra gli altri 5 mesi, fino a giugno 2027»* (`trainingPlan.proposal.moreMonths`, `Proposal.foldedMonths`), che
+  li apre lì, senza script. Via la riga *«Gli altri 5 mesi li vedi nella pagina del piano, dopo il sì»*.
+- **Senza schede di palestra la parte c'è lo stesso**, senza la domanda e senza le righe: *«Le schede di palestra»*, *«Non hai
+  ancora schede di palestra: le scrive Myono per questo piano.»* (`trainingPlan.form.gym.none*`), e la riga del conto che lo script
+  compone come per «Nuove» (*«Myono scrive 5 schede di palestra: una per seduta, diventano tue e le trovi con le altre.»*). La
+  scelta è un campo nascosto `schede=nuove`, che lo script legge come la scelta.
+
+**Non fatto, e perché.** Ogni mese sono due letture (il mese e le sue date segnate) a ogni apertura della proposta: con otto mesi
+sedici, con il tetto ventotto. Non si leggono a richiesta quando la piega si apre, perché la proposta si ricalcola in una
+transazione annullata e i mesi andrebbero riletti da capo.
+
+**Prove**: `TheProposalIsTheMonthTest.theOtherMonthsAreFolded`, `TheProposalShowsThePlansMonthsTest.everyMonthOfThePlan`,
+`ThePlansPagesRenderTest.withoutCardsMyonoWritesThem`, tutte viste rosse prima. Catture in Bento e Galassia, 360 e 402, con il
+tocco vero sulla piega e lo script che compone la riga del conto.

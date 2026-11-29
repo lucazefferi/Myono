@@ -297,6 +297,19 @@
               riga del conto la scrive lo script dai pezzi qui sotto; senza script non c'è, si vedono tutte le righe, e il
               server legge le spunte solo con «Uso le mie» e un piano con la palestra.
             */-->
+            <!--/* Chi non ha schede di palestra (29/11, Luca: «se non ho schede deve essere chiaro che la scrive lui»): la parte
+                 c'è lo stesso, senza la domanda e senza le righe. Una frase che lo dice anche senza script, «Nuove» già scelta
+                 (un campo nascosto, che lo script legge come la scelta) e la riga del conto. Fino ad allora la parte non
+                 c'era, e niente diceva che le schede le avrebbe scritte Myono. */-->
+            <div class="plan-part plan-gym" data-plan-gym th:if="${gymCards != null and gymCards.isEmpty()}">
+                <fieldset class="programme-start plan-gym-source">
+                    <legend th:text="#{trainingPlan.form.gym.none.title}">Gym cards</legend>
+                    <input type="hidden" name="schede" value="nuove" data-plan-gym-source>
+                    <p class="programme-help" th:text="#{trainingPlan.form.gym.none}">You have no gym cards yet: Myono writes
+                        them for this plan.</p>
+                </fieldset>
+                <th:block th:replace="~{training/plan-new :: gymCount}"></th:block>
+            </div>
             <div class="plan-part plan-gym" data-plan-gym th:if="${gymCards != null and !gymCards.isEmpty()}"
                  th:attr="data-toccate=${draft.cards() != null} ? '1' : null">
                 <fieldset class="programme-start plan-gym-source">
@@ -332,7 +345,7 @@
                            th:text="#{trainingPlan.form.gym.unread(${card.name()}, ${card.unread()})}">Legs · 3 exercises not read yet.</p>
                     </th:block>
                 </div>
-                <p class="plan-gym-count" data-plan-gym-count hidden
+                <p th:fragment="gymCount" class="plan-gym-count" data-plan-gym-count hidden
                    th:attr="data-week-one=#{trainingPlan.form.gym.count.week.one},
                             data-week-many=#{trainingPlan.form.gym.count.week.many},
                             data-mine-one=#{trainingPlan.form.gym.count.mine.one},
