@@ -274,7 +274,7 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.647] (2026-11-29)** **I referti hanno «Referti al coach»**, come le analisi: in «I tuoi consensi» un interruttore, e sotto «Ritira il consenso», che cancella i referti salvati. Spento, i referti restano nella pagina e il coach non li vede - *fino alla v4.646 il coach li conosceva sempre, e per non farglieli vedere si eliminavano*. **Senza consenso, «Analisi al coach» e «Referti al coach» si accendono come le letture del telefono**: il tocco apre un pop-up con il testo della casella del foglio, e «Conferma» dà il consenso e accende - *fino alla v4.646 l'interruttore era fermo, e il consenso si dava solo caricando* (`docs/DECISIONI.md`, 2026-11-29 (2)).
+> **[v4.647] (2026-11-29)** **«I tuoi consensi» ha una sezione «Analisi e referti» con due interruttori, «Analisi» e «Referti», come le letture del telefono.** L'interruttore è il consenso: spento non si caricano analisi o referti nuovi e il coach non li vede, ma quelli salvati restano e si eliminano dalle loro pagine; mai concesso, il tocco apre un pop-up con il testo della casella del foglio e «Leggi l'informativa», che da qui hanno anche i pop-up del telefono. Nella pagina non c'è più nessun comando che cancella: tutto insieme si cancella con «Azzera i miei dati». *Fino alla v4.646 le analisi avevano «Analisi al coach» (solo il coach) e «Ritira il consenso» (che cancellava tutto), i referti solo «Ritira e elimina tutto», e il coach conosceva sempre i referti* (`docs/DECISIONI.md`, 2026-11-29 (2)).
 
 > **[v4.646] (2026-11-29)** **Il foglio per caricare dice solo la sua pagina**: «Carica le analisi» dalle analisi, «Carica i referti» dai referti - *fino alla v4.644 «Carica referti o analisi» da tutte e due*. La lettura resta una, e una parte dell'altra sezione va al suo foglio come prima. Con il consenso già dato, al posto della casella una riga dice il giorno e porta a «I tuoi consensi» (`docs/DECISIONI.md` 2026-11-29).
 > **[v4.645] (2026-11-28)** **La proposta di un piano mostra i mesi di tutte le settimane chieste**, con le sedute che c'erano già spente e quelle del piano accese, e una riga che lo dice; e prima del «Sì» quante sedute sono entrate e perché le altre no («Ho inserito 1 seduta su 8: negli altri giorni hai già altri allenamenti», la stessa frase dopo il sì). *Fino alla v4.643 i mesi arrivavano all'ultima seduta scritta, le sedute erano disegnate uguali e la frase arrivava dopo il sì* (`docs/DECISIONI.md` 2026-11-28 (15)).
@@ -3712,9 +3712,11 @@ informativo senza vendor lock-in.
 > modi diversi ha una chiave sola (il catalogo `LabAnalyte`, poi il modello, poi il nome), e la pagina mostra i referti
 > come voci (vedi [v4.276]), ogni valore con «basso», «alto» o «nei limiti» dal riferimento del laboratorio; ogni
 > esame apre il suo andamento, un punto per prelievo nell'unità dell'ultimo (vedi [v4.278]), con la fascia del riferimento. Un referto
-> si elimina dalla sua pagina. Il consenso (art. 9) si chiede alla prima lettura con una casella, o dal pop-up di «Analisi al coach» mai concesso (**[v4.647]**), e in «I tuoi consensi»
-> «Analisi al coach» decide se l'ultimo valore di ogni esame del catalogo arriva al coach della chat e a chi scrive un
-> piano o una scheda; «Ritira il consenso» cancella tutto (`docs/DECISIONI.md`, 2026-10-25 (3)).
+> si elimina dalla sua pagina. Il consenso (art. 9) si chiede alla prima lettura con una casella, o dal pop-up dell'interruttore mai concesso, e in «I tuoi consensi»
+> l'interruttore «Analisi» è il consenso: acceso, l'ultimo valore di ogni esame del catalogo arriva al coach della chat e a chi
+> scrive un piano o una scheda; spento, non se ne caricano di nuove e il coach non le vede, ma quelle salvate restano
+> (`docs/DECISIONI.md`, 2026-10-25 (3)). **[v4.647]** *Fino al 29/11 l'interruttore era «Analisi al coach», solo per il coach,
+> e «Ritira il consenso» cancellava tutto.*
 > **[v4.276] (2026-10-25)** **Ogni referto è una voce** con un nome scelto dall'atleta (proposto «Analisi del» e la data,
 > si cambia nel foglio di controllo o dopo con la penna) e la data: «Le tue analisi» è l'elenco delle voci, con quanti
 > valori e quanti fuori, al posto dell'ultimo valore di ogni esame per gruppo. Una voce si apre a pagina intera
@@ -3787,10 +3789,10 @@ informativo senza vendor lock-in.
 > dei dolori («Ginocchio, lato destro», «Spalla, lato sinistro»; «Altro» per chi non ha una zona, in fondo), il più recente per
 > primo. Una voce si apre a pagina intera, con il testo, e **«Spiegamelo in parole semplici»**: una chiamata a richiesta, scritta sul
 > referto, che si rifà solo se lo si chiede (`docs/DECISIONI.md`, 2026-11-20 (2)).
-> **Il coach li conosce con «Referti al coach» acceso** (in «I tuoi consensi», acceso di partenza): il testo dei più recenti sta nel blocco dei fatti della chat e di chi scrive
-> un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home; spento, i referti restano nella pagina e al coach non arriva niente. **[v4.647]** *Fino al 29/11 sempre, senza un interruttore.* **Salvare,
+> **Il coach li conosce con il consenso «Referti» acceso** (in «I tuoi consensi»): il testo dei più recenti sta nel blocco dei fatti della chat e di chi scrive
+> un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home; spento, i referti restano nella pagina, non se ne caricano di nuovi e al coach non arriva niente. **[v4.647]** *Fino al 29/11 sempre, senza un interruttore.* **Salvare,
 > correggere o togliere un referto riscrive il consiglio di «Oggi»** (`ReportSaved`): non c'è un commento del coach sul referto
-> stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella; «I tuoi consensi» lo ritira («Ritira il consenso») e cancella tutto.
+> stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella, o dal pop-up dell'interruttore; «I tuoi consensi» lo spegne, e i referti salvati restano (**[v4.647]**: *fino ad allora il ritiro li cancellava tutti*).
 >
 > **[v4.571] (2026-11-20)** La Home ha una carta «Novità» per chi non ha ancora risposto e non ha il consenso ai referti: spiega la novità, chiede il consenso con una casella, e si risponde «Accetto e carico un referto», «Accetto, lo faccio dopo» o «Non ora». Una risposta chiude la carta per sempre (`users.report_notice_at`). L'informativa è alla 1.31.
 >

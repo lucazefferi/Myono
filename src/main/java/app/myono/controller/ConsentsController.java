@@ -77,9 +77,9 @@ public class ConsentsController {
         model.addAttribute("asking", asking);
         model.addAttribute("account", users.accountConsentOf(userId).orElse(null));
         model.addAttribute("policyVersion", UserAccount.POLICY_VERSION);
-        // Le analisi (25/10): «Analisi al coach» e il ritiro; il consenso si dà alla prima lettura o dall'interruttore.
+        // Le analisi (25/10) e i referti (20/11): un interruttore ciascuno, che è il consenso (29/11); si dà alla prima
+        // lettura o dall'interruttore, e spento quello che è salvato resta.
         model.addAttribute("labConsent", labs.consent(userId).orElse(null));
-        // I referti medici (20/11): «Referti al coach» e il ritiro, come le analisi (29/11).
         model.addAttribute("reportConsent", medicalReports == null ? null : medicalReports.consent(userId).orElse(null));
         // Le notifiche dei messaggi del coach (27/11): l'interruttore, acceso di default.
         model.addAttribute("pushOn", pushDevices == null || pushDevices.switchedOn(userId));

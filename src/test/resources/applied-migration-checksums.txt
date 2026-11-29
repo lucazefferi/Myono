@@ -262,4 +262,4 @@ V258__the_coach_can_knock.sql -426127529
 V259__the_plan_remembers_its_real_start.sql 304703461
 V260__galassia_for_everyone.sql 1937119956
 V261__a_discipline_the_app_does_not_have.sql 819322443
-V262__reports_to_the_coach_switch.sql 1179395117
+V262__reports_to_the_coach_switch.sql -268264819

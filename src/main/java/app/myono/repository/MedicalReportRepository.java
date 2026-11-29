@@ -20,8 +20,8 @@ import app.myono.model.BodyArea;
  * I referti medici dell'atleta: il consenso e i referti (V237, 20/11).
  *
  * <p><b>Il consenso è il cancello del salvataggio</b>, come per le analisi ({@link LabRepository}): un referto si scrive solo
- * con una riga di consenso che esiste nello stesso istruzione ({@link #saveUnderConsent}), e chi ritira o ricomincia da zero
- * la cancella per prima ({@link #withdraw}). Ogni query nomina l'atleta, anche quella che cerca un referto per id: un id che
+ * con una riga di consenso acceso nella stessa istruzione ({@link #saveUnderConsent}): spento da «I tuoi consensi» non si
+ * scrive niente (29/11), e chi ricomincia da zero la cancella per prima ({@code AccountResetRepository.takeTheGates}). Ogni query nomina l'atleta, anche quella che cerca un referto per id: un id che
  * il browser manda e non è suo non trova niente.
  */
 @Repository
@@ -39,10 +39,13 @@ public class MedicalReportRepository {
         this.jdbc = jdbc;
     }
 
-    /** Il consenso dato, e se i referti arrivano al coach (V262): come {@code LabRepository.Consent}. */
+    /**
+     * Il consenso dato, e se è acceso (V262), come {@code LabRepository.Consent}: spento non si legge e non si salva
+     * niente di nuovo e il coach non li vede, ma quelli salvati restano.
+     */
     public record Consent(Instant grantedAt, Instant coachOffAt) {
 
-        public boolean toTheCoach() {
+        public boolean on() {
             return coachOffAt == null;
         }
     }
@@ -56,7 +59,7 @@ public class MedicalReportRepository {
                 }, userId).stream().findFirst();
     }
 
-    /** Accende o spegne «Referti al coach». Senza consenso non c'è riga, e non succede niente. */
+    /** Accende o spegne il consenso ai referti, da «I tuoi consensi». Senza consenso non c'è riga, e non succede niente. */
     public void coach(UUID userId, boolean on, Instant when) {
         jdbc.update("UPDATE report_consents SET coach_off_at = ? WHERE user_id = ?",
                 on ? null : Timestamp.from(when), userId);
@@ -123,7 +126,7 @@ public class MedicalReportRepository {
     }
 
     /**
-     * I più recenti, per il coach, quando l'atleta glieli manda: con «Referti al coach» spento non esce niente (V262). Il
+     * I più recenti, per il coach, con il consenso acceso: spento non esce niente (V262). Il
      * cancello è nella query, come per le analisi: chi spegne non lascia un referto nel prompt successivo.
      */
     public List<MedicalReport> latestForTheCoach(UUID userId, int most) {
@@ -144,7 +147,7 @@ public class MedicalReportRepository {
                 SELECT ?, c.user_id, ?, ?, ?, ?, ?, ?, ?, ?,
                        (SELECT i.id FROM athlete_injuries i WHERE i.id = ? AND i.user_id = c.user_id)
                 FROM report_consents c
-                WHERE c.user_id = ? AND (SELECT count(*) FROM medical_reports WHERE user_id = ?) < ?
+                WHERE c.user_id = ? AND c.coach_off_at IS NULL AND (SELECT count(*) FROM medical_reports WHERE user_id = ?) < ?
                 """, report.id(), report.name(), report.kind().name(), report.area() == null ? null : report.area().name(),
                 report.side().name(), Date.valueOf(report.takenOn()),
                 report.reportedOn() == null ? null : Date.valueOf(report.reportedOn()), report.center(), report.body(),
@@ -175,12 +178,6 @@ public class MedicalReportRepository {
     /** Toglie un referto. */
     public boolean delete(UUID userId, UUID reportId) {
         return jdbc.update("DELETE FROM medical_reports WHERE user_id = ? AND id = ?", userId, reportId) == 1;
-    }
-
-    /** Ritira il consenso e porta via tutto: il consenso per primo, che è il cancello. */
-    public int withdraw(UUID userId) {
-        jdbc.update("DELETE FROM report_consents WHERE user_id = ?", userId);
-        return jdbc.update("DELETE FROM medical_reports WHERE user_id = ?", userId);
     }
 
     private static final String SELECT = """

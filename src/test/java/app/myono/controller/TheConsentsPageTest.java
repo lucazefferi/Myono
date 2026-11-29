@@ -128,6 +128,7 @@ class TheConsentsPageTest {
 
         String dialog = html.substring(html.indexOf("id=\"consenso-chiedi-sonno\""));
         dialog = dialog.substring(0, dialog.indexOf("</dialog>"));
+        assertThat(dialog).as("anche qui l'informativa").contains("href=\"/privacy-policy\"");
         assertThat(dialog).contains("quanto hai dormito").doesNotContain("passi").doesNotContain("allenamenti")
                 .contains("action=\"/consensi/sonno/consenso\"").contains("data-consent-first-cancel")
                 .as("chiuso finché non lo si tocca").doesNotContain("open=");
@@ -214,53 +215,67 @@ class TheConsentsPageTest {
 
     /** La pagina resa con i messaggi veri, in italiano; la usa anche {@link TheLabPagesRenderTest}. */
     /**
-     * «Referti al coach» come «Analisi al coach» (29/11, Luca: <i>«analisi è con lo switch, referto a un'altra impostazione,
-     * allinea il referto allo switch»</i>): acceso o spento con un modulo vero, il ritiro sotto, e senza consenso
-     * l'interruttore che apre il pop-up del consenso, come quelli del telefono (lo stesso giorno: <i>«allineando gli interruttori
-     * dei referti e delle analisi con [...] gli altri switch»</i>).
+     * Analisi e referti come le letture del telefono (29/11, Luca: <i>«nella sezione i miei consensi ci devono essere solo i
+     * switch per togliere il consenso [...] nei tuoi consensi non ci deve essere nessun secchiello»</i>): un interruttore
+     * ciascuno, acceso o spento con un modulo vero; mai concesso, il tocco apre il pop-up con il testo della casella del
+     * foglio; e nessun comando che cancella.
      */
     @Test
-    @DisplayName("i referti: l'interruttore del coach acceso, spento, e senza consenso apre il suo pop-up")
-    void theReportsHaveTheCoachSwitch() {
-        String on = section(page(Set.of("main"), model -> model.setVariable("reportConsent",
-                new app.myono.repository.MedicalReportRepository.Consent(GIVEN, null))));
-        assertThat(on).contains("Referti al coach").contains("Concesso il 17/10/2026")
-                .containsPattern("action=\"/referti/coach\"[\\s\\S]*?name=\"acceso\" value=\"false\"[\\s\\S]*?aria-checked=\"true\"")
-                .contains("action=\"/referti/ritira\"").contains("Ritira il consenso").contains("Cancella anche i referti salvati")
-                .contains("Spento, i referti restano qui e il coach non li vede").doesNotContain("is-locked");
+    @DisplayName("analisi e referti: un interruttore ciascuno, il pop-up del primo consenso, e niente secchiello")
+    void theReportsHaveTheirSwitch() {
+        String on = row(page(Set.of("main"), model -> model.setVariable("reportConsent",
+                new app.myono.repository.MedicalReportRepository.Consent(GIVEN, null))), "referti");
+        assertThat(on).contains(">Referti<").contains("Concesso il 17/10/2026")
+                .containsPattern("action=\"/referti/coach\"[\\s\\S]*?name=\"acceso\" value=\"false\"[\\s\\S]*?aria-checked=\"true\"");
 
-        String off = section(page(Set.of("main"), model -> model.setVariable("reportConsent",
-                new app.myono.repository.MedicalReportRepository.Consent(GIVEN, OFF))));
+        String off = row(page(Set.of("main"), model -> model.setVariable("reportConsent",
+                new app.myono.repository.MedicalReportRepository.Consent(GIVEN, OFF))), "referti");
         assertThat(off).contains("Spento il 22/10/2026")
                 .containsPattern("action=\"/referti/coach\"[\\s\\S]*?name=\"acceso\" value=\"true\"[\\s\\S]*?aria-checked=\"false\"");
 
-        String changed = section(page(Set.of("main"), model -> {
+        String changed = row(page(Set.of("main"), model -> {
             model.setVariable("reportConsent", new app.myono.repository.MedicalReportRepository.Consent(GIVEN, OFF));
             model.setVariable("reportCoachChanged", true);
-        }));
-        assertThat(changed).contains("consent-now");
+        }), "referti");
+        assertThat(changed).contains("consent-now").contains("Spento ora");
 
-        String none = section(page(Set.of("main"), model -> { }));
-        assertThat(none).as("mai concesso: si tocca come le letture del telefono, e apre il suo pop-up")
+        String page = page(Set.of("main"), model -> { });
+        assertThat(row(page, "referti")).as("mai concesso: si tocca come le letture del telefono, e apre il suo pop-up")
                 .contains("Non ancora concesso: tocca per accenderlo")
                 .containsPattern("<a class=\"consent-switch\"\\s+role=\"switch\"\\s+aria-checked=\"false\"\\s+"
                         + "href=\"/consensi\\?consenso=referti#consenso-chiedi-referti\"\\s+data-consent-first\\s+"
                         + "data-consent-dialog=\"consenso-chiedi-referti\"")
-                .doesNotContain("is-locked")
-                .doesNotContain("action=\"/referti/coach\"").doesNotContain("action=\"/referti/ritira\"");
-        String dialog = none.substring(none.indexOf("id=\"consenso-chiedi-referti\""));
+                .doesNotContain("is-locked").doesNotContain("action=\"/referti/coach\"");
+        String dialog = section(page).substring(section(page).indexOf("id=\"consenso-chiedi-referti\""));
         dialog = dialog.substring(0, dialog.indexOf("</dialog>"));
         assertThat(dialog).as("il testo della casella del foglio dei referti")
                 .contains("Accetto che Myono legga i miei referti medici")
-                .contains("action=\"/referti/consenso\"").contains("data-consent-first-cancel").doesNotContain("open=");
+                .contains("action=\"/referti/consenso\"").contains("data-consent-first-cancel").doesNotContain("open=")
+                .as("e l'informativa, per sapere cosa si accende").contains("href=\"/privacy-policy\"").contains("Leggi l’informativa");
         assertThat(section(page(Set.of("main"), model -> model.setVariable("asking", "referti"))))
                 .containsPattern("id=\"consenso-chiedi-referti\"\\s+open=\"open\"");
-        assertThat(on).as("con il consenso dato non c'è il pop-up").doesNotContain("consenso-chiedi-referti");
+        assertThat(section(page(Set.of("main"), model -> model.setVariable("reportConsent",
+                new app.myono.repository.MedicalReportRepository.Consent(GIVEN, null)))))
+                .as("con il consenso dato non c'è il pop-up").doesNotContain("consenso-chiedi-referti");
+
+        String both = section(page(Set.of("main"), model -> {
+            model.setVariable("reportConsent", new app.myono.repository.MedicalReportRepository.Consent(GIVEN, null));
+            model.setVariable("labConsent", new app.myono.repository.LabRepository.Consent(GIVEN, null));
+        }));
+        assertThat(both).as("nessun secchiello: si cancella dalle pagine dei dati, o tutto con «Azzera i miei dati»")
+                .doesNotContain("/ritira").doesNotContain("icon-trash").doesNotContain("data-confirm=")
+                .contains("Analisi e referti").contains("quelli salvati restano, e li elimini dalle loro pagine");
+        assertThat(both.split("class=\"record-tile body-row consent-row\"", -1)).as("due righe, due interruttori").hasSize(3);
     }
 
     private static String section(String html) {
-        String reports = html.substring(html.indexOf("id=\"consensi-referti\""));
-        return reports.substring(0, reports.indexOf("</section>"));
+        String section = html.substring(html.indexOf("id=\"consensi-analisi-referti\""));
+        return section.substring(0, section.indexOf("</section>"));
+    }
+
+    private static String row(String html, String slug) {
+        String row = html.substring(html.indexOf("id=\"consenso-" + slug + "\""));
+        return row.substring(0, row.indexOf("</li>"));
     }
 
     static String render(String template, Set<String> selectors, Consumer<WebContext> model) {

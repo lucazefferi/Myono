@@ -4,8 +4,8 @@
 
   Tre parti. «Dal telefono»: cinque letture, ognuna con il suo interruttore, che vale subito - spenta, quella lettura
   si ferma e quello che è arrivato resta (Luca: «Ferma solo la lettura»). «Il tuo account»: quello che si è accettato
-  iscrivendosi, senza interruttore, perché senza non c'è l'account; si ritira cancellandolo. In mezzo, dal 25/10, «Le analisi»:
-  «Analisi al coach», e il ritiro del consenso con i valori salvati.
+  iscrivendosi, senza interruttore, perché senza non c'è l'account; si ritira cancellandolo. In mezzo, dal 29/11, «Analisi e
+  referti»: un interruttore ciascuno, che è il consenso, come le letture del telefono; niente si cancella da qui.
 
   Ogni interruttore è un modulo vero: senza script si invia e la pagina torna con la riga che dice «Spento ora ✓»;
   con lo script la risposta è la carta intera (le calorie dipendono dai passi, e la loro riga cambia con loro). Un
@@ -80,7 +80,8 @@
                     th:with="ask=${row.read().needs() != null and stepsNotGiven == true} ? 'energyWithSteps' : ${row.read().id()}"
                     th:attr="open=${asking == row.read().slug()} ? 'open' : null">
                 <form method="post" class="confirm-form" th:action="@{'/consensi/' + ${row.read().slug()} + '/consenso'}">
-                    <p class="confirm-question" th:text="#{${'consents.ask.' + ask}}">Read your steps?</p>
+                    <p class="confirm-question"><th:block th:text="#{${'consents.ask.' + ask}}">Read your steps?</th:block>
+                        <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
                     <div class="confirm-actions">
                         <a class="btn btn-secondary" th:href="@{/consensi}" data-consent-first-cancel
                            th:text="#{confirm.cancel}">Cancel</a>
@@ -137,60 +138,72 @@
         <p class="muted consent-note" th:text="#{consents.push.note}">The text goes through Apple or Google.</p>
     </section>
 
-    <!--/* Le analisi (25/10): il consenso si dà alla prima lettura, nel foglio di «Le tue analisi», o qui, e qui si spegne
-         «Analisi al coach» o si ritira tutto. Un modulo vero, senza htmx: la pagina torna con la riga che dice cosa è cambiato.
-         Senza consenso l'interruttore si tocca come quelli del telefono (29/11, Luca: «allineando gli interruttori dei referti e
-         delle analisi con [...] gli altri switch»): apre il pop-up con il testo della casella del foglio. */-->
-    <section id="consensi-analisi" th:with="lab=${labConsent}">
-        <h2 class="page-section-h consents-h" th:text="#{consents.labs}">Lab results</h2>
+    <!--/* Analisi (25/10) e referti (20/11), come le letture del telefono (29/11, Luca: «nella sezione i miei consensi ci devono
+         essere solo i switch per togliere il consenso. Se tolgo il consenso non devo più poter importare quei dati, ma non li
+         sto cancellando»). Un interruttore ciascuno, che è il consenso: spento non se ne leggono e salvano di nuovi e il coach
+         non li vede, quelli salvati restano e si eliminano dalle loro pagine. Nessun secchiello qui: tutto insieme si cancella
+         con «Azzera i miei dati». Il consenso si dà alla prima lettura, nel foglio, o qui: mai dato, l'interruttore apre il
+         pop-up con il testo della casella del foglio, come quelli del telefono. Un modulo vero, senza htmx: la pagina torna con
+         la riga che dice cosa è cambiato. */-->
+    <section id="consensi-analisi-referti" th:with="lab=${labConsent}, report=${reportConsent}">
+        <h2 class="page-section-h consents-h" th:text="#{consents.labsReports}">Lab results and medical reports</h2>
         <div class="card profile-rows">
             <ul class="record-list">
-                <li class="record-tile body-row consent-row">
+                <li class="record-tile body-row consent-row" id="consenso-analisi">
                     <div class="record-open">
                         <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('drop')}"></span></span>
                         <span class="record-head">
-                            <span class="record-what" th:text="#{consents.labs.coach}">Lab results to the coach</span>
+                            <span class="record-what" th:text="#{consents.labs}">analisi</span>
                             <span class="record-sub consent-now" th:if="${labCoachChanged != null and lab != null}"
-                                  th:text="${lab.toTheCoach()} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
+                                  th:text="${lab.on()} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
                             <span class="record-sub" th:if="${labCoachChanged == null and lab != null}"
-                                  th:text="${lab.toTheCoach()} ? #{consents.sub.granted(${when.format(lab.grantedAt(), 'dd/MM/yyyy')})}
+                                  th:text="${lab.on()} ? #{consents.sub.granted(${when.format(lab.grantedAt(), 'dd/MM/yyyy')})}
                                            : #{consents.sub.off(${when.format(lab.coachOffAt(), 'dd/MM/yyyy')})}">Given on</span>
-                            <span class="record-sub" th:if="${lab == null}"
-                                  th:text="${labWithdrawn} ? #{consents.labs.withdrawn} : #{consents.sub.notGiven}">Asked on the first upload</span>
+                            <span class="record-sub" th:if="${lab == null}" th:text="#{consents.sub.notGiven}">Not given yet</span>
                         </span>
                     </div>
                     <form th:if="${lab != null}" class="consent-form" method="post" th:action="@{/analisi/coach}">
-                        <input type="hidden" name="acceso" th:value="${!lab.toTheCoach()}">
+                        <input type="hidden" name="acceso" th:value="${!lab.on()}">
                         <button type="submit" class="consent-switch" role="switch"
-                                th:attr="aria-checked=${lab.toTheCoach()},aria-label=#{consents.labs.coach}"><i></i></button>
+                                th:attr="aria-checked=${lab.on()},aria-label=#{consents.labs}"><i></i></button>
                     </form>
                     <a th:if="${lab == null}" class="consent-switch" role="switch" aria-checked="false"
                        th:href="@{/consensi(consenso='analisi')} + '#consenso-chiedi-analisi'"
-                       data-consent-first data-consent-dialog="consenso-chiedi-analisi" th:attr="aria-label=#{consents.labs.coach}"><i></i></a>
+                       data-consent-first data-consent-dialog="consenso-chiedi-analisi" th:attr="aria-label=#{consents.labs}"><i></i></a>
                 </li>
-                <li class="record-tile body-row" th:if="${lab != null}">
-                    <form class="consent-withdraw" method="post" th:action="@{/analisi/ritira}">
-                        <button type="submit" class="record-open"
-                                th:attr="data-confirm=#{consents.labs.withdraw.confirm},
-                                         data-confirm-yes=#{consents.labs.withdraw.yes},
-                                         data-confirm-no=#{confirm.cancel}">
-                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('trash')}"></span></span>
-                            <span class="record-head">
-                                <span class="record-what" th:text="#{consents.labs.withdraw}">Withdraw and delete</span>
-                                <span class="record-sub" th:text="#{consents.labs.withdraw.sub}">The values saved go too</span>
-                            </span>
-                        </button>
+                <li class="record-tile body-row consent-row" id="consenso-referti">
+                    <div class="record-open">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('doc')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{consents.reports}">referti</span>
+                            <span class="record-sub consent-now" th:if="${reportCoachChanged != null and report != null}"
+                                  th:text="${report.on()} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
+                            <span class="record-sub" th:if="${reportCoachChanged == null and report != null}"
+                                  th:text="${report.on()} ? #{consents.sub.granted(${when.format(report.grantedAt(), 'dd/MM/yyyy')})}
+                                           : #{consents.sub.off(${when.format(report.coachOffAt(), 'dd/MM/yyyy')})}">Given on</span>
+                            <span class="record-sub" th:if="${report == null}" th:text="#{consents.sub.notGiven}">Not given yet</span>
+                        </span>
+                    </div>
+                    <form th:if="${report != null}" class="consent-form" method="post" th:action="@{/referti/coach}">
+                        <input type="hidden" name="acceso" th:value="${!report.on()}">
+                        <button type="submit" class="consent-switch" role="switch"
+                                th:attr="aria-checked=${report.on()},aria-label=#{consents.reports}"><i></i></button>
                     </form>
+                    <a th:if="${report == null}" class="consent-switch" role="switch" aria-checked="false"
+                       th:href="@{/consensi(consenso='referti')} + '#consenso-chiedi-referti'"
+                       data-consent-first data-consent-dialog="consenso-chiedi-referti" th:attr="aria-label=#{consents.reports}"><i></i></a>
                 </li>
             </ul>
         </div>
-        <p class="muted consent-note" th:text="#{consents.labs.note}">The values reach the coach only with this on.</p>
+        <p class="muted consent-note" th:text="#{consents.labsReports.note}">Switched off, nothing new is read.</p>
         <!--/* Il pop-up del primo consenso, come quello delle letture del telefono: il testo della casella del foglio di
-             caricamento, che è il testo a cui si dice sì. */-->
+             caricamento, che è il testo a cui si dice sì, e «Leggi l'informativa» come nel foglio (29/11, Luca: «nel pop up ci
+             deve essere un link informativa? Altrimenti uno non sa cosa sta accendendo»; anche nei pop-up del telefono). */-->
         <dialog th:if="${lab == null}" class="confirm-dialog" id="consenso-chiedi-analisi"
                 th:attr="open=${asking == 'analisi'} ? 'open' : null">
             <form method="post" class="confirm-form" th:action="@{/analisi/consenso}">
-                <p class="confirm-question" th:text="#{labs.consent.ask}">I agree.</p>
+                <p class="confirm-question"><th:block th:text="#{labs.consent.ask}">I agree.</th:block>
+                    <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
                 <div class="confirm-actions">
                     <a class="btn btn-secondary" th:href="@{/consensi}" data-consent-first-cancel
                        th:text="#{confirm.cancel}">Cancel</a>
@@ -198,61 +211,11 @@
                 </div>
             </form>
         </dialog>
-    </section>
-
-    <!--/* I referti medici (20/11): il consenso si dà alla prima lettura, nel foglio di «Referti», o qui con il pop-up come le
-         analisi, e qui si spegne «Referti al coach» o si ritira tutto. Dal 29/11 come le analisi (Luca: «allinea il referto allo switch»): fino ad allora nessun
-         interruttore, il coach li conosceva sempre e per non farglieli vedere si eliminavano. */-->
-    <section id="consensi-referti" th:with="report=${reportConsent}">
-        <h2 class="page-section-h consents-h" th:text="#{consents.reports}">Medical reports</h2>
-        <div class="card profile-rows">
-            <ul class="record-list">
-                <li class="record-tile body-row consent-row">
-                    <div class="record-open">
-                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('doc')}"></span></span>
-                        <span class="record-head">
-                            <span class="record-what" th:text="#{consents.reports.coach}">Medical reports to the coach</span>
-                            <span class="record-sub consent-now" th:if="${reportCoachChanged != null and report != null}"
-                                  th:text="${report.toTheCoach()} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
-                            <span class="record-sub" th:if="${reportCoachChanged == null and report != null}"
-                                  th:text="${report.toTheCoach()} ? #{consents.sub.granted(${when.format(report.grantedAt(), 'dd/MM/yyyy')})}
-                                           : #{consents.sub.off(${when.format(report.coachOffAt(), 'dd/MM/yyyy')})}">Given on</span>
-                            <span class="record-sub" th:if="${report == null}"
-                                  th:text="${reportsWithdrawn} ? #{consents.reports.withdrawn} : #{consents.sub.notGiven}">Asked on the first upload</span>
-                        </span>
-                    </div>
-                    <form th:if="${report != null}" class="consent-form" method="post" th:action="@{/referti/coach}">
-                        <input type="hidden" name="acceso" th:value="${!report.toTheCoach()}">
-                        <button type="submit" class="consent-switch" role="switch"
-                                th:attr="aria-checked=${report.toTheCoach()},aria-label=#{consents.reports.coach}"><i></i></button>
-                    </form>
-                    <a th:if="${report == null}" class="consent-switch" role="switch" aria-checked="false"
-                       th:href="@{/consensi(consenso='referti')} + '#consenso-chiedi-referti'"
-                       data-consent-first data-consent-dialog="consenso-chiedi-referti" th:attr="aria-label=#{consents.reports.coach}"><i></i></a>
-                </li>
-                <li class="record-tile body-row" th:if="${report != null}">
-                    <form class="consent-withdraw" method="post" th:action="@{/referti/ritira}">
-                        <button type="submit" class="record-open"
-                                th:attr="data-confirm=#{consents.reports.withdraw.confirm},
-                                         data-confirm-yes=#{consents.reports.withdraw.yes},
-                                         data-confirm-no=#{confirm.cancel}">
-                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('trash')}"></span></span>
-                            <span class="record-head">
-                                <span class="record-what" th:text="#{consents.reports.withdraw}">Withdraw consent</span>
-                                <span class="record-sub" th:text="#{consents.reports.withdraw.sub}">Deletes the saved reports too</span>
-                            </span>
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-        <p class="muted consent-note" th:text="#{consents.reports.note}">The reports reach the coach only with this on.</p>
-        <!--/* Il pop-up del primo consenso, come quello delle letture del telefono: il testo della casella del foglio di
-             caricamento, che è il testo a cui si dice sì. */-->
         <dialog th:if="${report == null}" class="confirm-dialog" id="consenso-chiedi-referti"
                 th:attr="open=${asking == 'referti'} ? 'open' : null">
             <form method="post" class="confirm-form" th:action="@{/referti/consenso}">
-                <p class="confirm-question" th:text="#{reports.consent.ask}">I agree.</p>
+                <p class="confirm-question"><th:block th:text="#{reports.consent.ask}">I agree.</th:block>
+                    <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
                 <div class="confirm-actions">
                     <a class="btn btn-secondary" th:href="@{/consensi}" data-consent-first-cancel
                        th:text="#{confirm.cancel}">Cancel</a>
