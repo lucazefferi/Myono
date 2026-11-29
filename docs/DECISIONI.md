@@ -55412,7 +55412,7 @@ Con le schede, sotto, *«Se la pagina non va avanti, il piano lo trovi comunque 
 piano nasce lo stesso, e la prima versione diceva *«Resta su questa pagina»*, cioè di aspettare una pagina che non sarebbe mai
 arrivata (revisione del 29/11). Il conto delle schede è uno solo, `PlanBookService.myonoCardsOf`, per la frase, l'attesa e la
 conferma (erano due copie). È il lotto 1
-della §113 di `DA-FARE.md`, fatto subito per decisione di Luca.
+della §114 di `DA-FARE.md`, fatto subito per decisione di Luca.
 
 **Non fatto, e perché.** La richiesta resta lunga: le schede scritte in sottofondo e mostrate prima dei mesi sono i lotti 4-6
 della specifica (`docs/lavoro/SCHEDE-PRIMA-DEL-PIANO.md`), che Luca deve ancora leggere. Se il telefono chiude la richiesta,
