@@ -37,7 +37,7 @@ import app.myono.service.MedicalPaperReader;
  * modulo, mai nel database.
  *
  * <p>L'atleta viene dalla sessione, sempre; un referto si cerca con il suo id e l'atleta insieme, e un id non suo non apre
- * niente. Il coach li conosce tutti, senza un interruttore ({@code ReportFacts}).
+ * niente. Il coach li conosce quando «Referti al coach» è acceso, in «I tuoi consensi» ({@code ReportFacts}).
  */
 @Controller
 public class MedicalReportController {
@@ -194,6 +194,17 @@ public class MedicalReportController {
             return "redirect:/dashboard";
         }
         return "carica".equals(answer) ? "redirect:/referti?carica" : "redirect:/dashboard";
+    }
+
+    /** «Referti al coach», da «I tuoi consensi»: {@code acceso} è {@code true} o {@code false}, il resto un 404. */
+    @PostMapping("/referti/coach")
+    public String coach(@RequestParam("acceso") String on, RedirectAttributes redirect) {
+        if (!"true".equals(on) && !"false".equals(on)) {
+            throw new NotFoundException("interruttore");
+        }
+        reports.coach(currentUser.get().id(), Boolean.parseBoolean(on), Instant.now());
+        redirect.addFlashAttribute("reportCoachChanged", true);
+        return "redirect:/consensi#consensi-referti";
     }
 
     /** Ritira il consenso ai referti, e cancella tutto quello che era stato salvato. */

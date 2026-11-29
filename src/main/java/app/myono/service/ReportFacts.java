@@ -17,7 +17,8 @@ import app.myono.repository.MedicalReportRepository;
  * recenti, con la zona, il tipo e quanto è vecchio, nel blocco dei fatti della chat, di chi scrive un piano o una scheda
  * ({@link LabFacts}, che lo chiama) e dei riquadri della home che consigliano ({@code DashboardCommentService}).
  *
- * <p><b>Sempre, senza un interruttore</b>: un referto salvato lo conosce ogni consiglio. Il blocco ha un tetto - pochi referti,
+ * <p><b>Con «Referti al coach» acceso</b> (29/11; fino ad allora sempre, senza un interruttore): un referto salvato lo conosce
+ * ogni consiglio, e spento non esce niente ({@link MedicalReportRepository#latestForTheCoach}). Il blocco ha un tetto - pochi referti,
  * un testo tagliato - perché i referti sono dati dell'atleta e il prompt ha un costo (<i>«docs/prodotto/LIMITI.md»</i>), e un
  * referto vecchio si dice vecchio: i giorni li conta Java.
  */
@@ -48,7 +49,7 @@ public class ReportFacts {
 
     /** Il blocco per questo atleta, o niente: senza referti. */
     public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
-        appendTo(text, reports.latest(userId, MOST), today);
+        appendTo(text, reports.latestForTheCoach(userId, MOST), today);
     }
 
     static void appendTo(StringBuilder text, List<MedicalReport> latest, LocalDate today) {

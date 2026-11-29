@@ -105,4 +105,32 @@ class TheReportNoticeIsAnsweredOnceIT extends DatabaseIntegrationTestBase {
         assertThat(activity.isEngagedSince(athlete, Instant.now().minusSeconds(7 * 86400L), java.time.LocalDate.now().minusDays(8)))
                 .as("una pesata di oggi").isTrue();
     }
+
+    @Test
+    @DisplayName("«Referti al coach» spento: i referti restano nella pagina e il coach non ne vede nessuno; riacceso, tornano")
+    void theCoachSwitch() {
+        UUID athlete = ItUsers.insert(jdbc, "referti-al-coach");
+        Instant given = Instant.parse("2026-11-20T09:00:00Z");
+        reports.grantConsent(athlete, given);
+        reports.saveUnderConsent(athlete, new app.myono.dto.MedicalReport(UUID.randomUUID(), "RM", app.myono.dto.MedicalReport.Kind.MRI,
+                null, app.myono.model.BodyArea.Side.NONE, java.time.LocalDate.of(2026, 11, 16), null, null, "testo", null, null, null,
+                null, null));
+        assertThat(reports.consent(athlete).orElseThrow().toTheCoach()).as("acceso di partenza, com'era").isTrue();
+        assertThat(reports.latestForTheCoach(athlete, 8)).hasSize(1);
+
+        Instant off = Instant.parse("2026-11-29T10:00:00Z");
+        reports.coach(athlete, false, off);
+        assertThat(reports.consent(athlete).orElseThrow().coachOffAt()).isEqualTo(off);
+        assertThat(reports.consent(athlete).orElseThrow().grantedAt()).as("il consenso resta quello").isEqualTo(given);
+        assertThat(reports.latestForTheCoach(athlete, 8)).as("spento, al coach niente").isEmpty();
+        assertThat(reports.linkedTo(athlete, java.util.List.of())).isEmpty();
+
+        reports.coach(athlete, true, off.plusSeconds(60));
+        assertThat(reports.consent(athlete).orElseThrow().toTheCoach()).isTrue();
+        assertThat(reports.latestForTheCoach(athlete, 8)).hasSize(1);
+
+        UUID stranger = ItUsers.insert(jdbc, "referti-al-coach-senza");
+        reports.coach(stranger, true, off);
+        assertThat(reports.consent(stranger)).as("senza consenso l'interruttore non ne scrive uno").isEmpty();
+    }
 }

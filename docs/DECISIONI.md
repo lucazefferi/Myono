@@ -668,6 +668,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (8) — La lettura automatica prende anche gli allenamenti degli ultimi 7 giorni: quello appena arrivato in Salute non aspetta più il bottone
 - 2026-11-21 — Le attive di oggi tornano la più alta fra giornata e allenamenti: la somma sbagliava di centinaia
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
+- 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, e il coach li vede solo acceso
 
 ### Interfaccia e marchio
 
@@ -55294,3 +55295,34 @@ dei consumi nel menu. La stessa frase resta in altri punti (la creazione guidata
 referti), non toccati qui.
 
 **Prove**: `TheLabPagesRenderTest`, `TheReportPagesRenderTest`. Catture in Bento e Galassia, 360 e 402.
+
+## 2026-11-29 (2) — «Referti al coach»: i referti hanno l'interruttore delle analisi, e il coach li vede solo acceso
+
+**Cosa non andava.** In «I tuoi consensi» le analisi hanno «Analisi al coach» con l'interruttore (V174), i referti no: una riga
+«Lettura dei miei referti» con la data e sotto «Ritira e elimina tutto». Era voluto, il 20/11 (2): *«il coach deve SEMPRE
+tenerne conto»*, e la nota diceva *«per non farlo, si eliminano»*. Luca, 29/11, con la cattura della pagina: *«analisi è con lo
+switch, referto a un'altra impostazione, allinea il referto allo switch»*. Due sezioni una sotto l'altra che fanno la stessa cosa
+in due modi, e per togliere i referti al coach bisognava cancellarli.
+
+**Cosa si è deciso.** La sezione dei referti è quella delle analisi: **«Referti al coach»** con l'interruttore
+(`POST /referti/coach`, `acceso` `true` o `false`, il resto un 404), la data del consenso o «Spento il …», e sotto **«Ritira il
+consenso»** con «Cancella anche i referti salvati», con le parole delle analisi. Spento, i referti restano nella pagina e il
+coach non li vede: `MedicalReportRepository.latestForTheCoach` (era `latest`) ha il cancello nella query, come
+`LabRepository.latestForTheCoach`, quindi spegnere vale dal prompt successivo, nella chat, in chi scrive un piano o una scheda e
+nei riquadri della home. **V262**: `report_consents.coach_off_at`, nulla per tutte le righe che c'erano - chi aveva il consenso
+resta acceso, com'era. La carta «Novità» dei referti non dice più «sempre»: *«lo spegni quando vuoi da «I tuoi consensi»»*.
+
+**A cosa serve «Ritira il consenso».** Il consenso ai referti è un consenso sanitario (art. 9) e si deve poter ritirare quando si
+vuole; ritirato, non c'è più la base per tenere i referti, quindi se ne vanno tutti. È la stessa riga delle analisi, che c'è solo
+quando il consenso è dato. Spegnere «Referti al coach» invece non ritira niente: i referti restano, e la spiegazione in parole
+semplici si chiede come prima.
+
+**Non fatto, e perché.**
+- **Spegnere non riscrive subito il consiglio di «Oggi»**: un referto salvato o tolto lo fa (`ReportSaved`), l'interruttore no,
+  come quello delle analisi. Il consiglio già scritto resta fino alla sua prossima riscrittura.
+- **Senza consenso l'interruttore è fermo**, come quello delle analisi: il consenso si dà alla prima lettura, con il suo testo.
+  Luca ha chiesto lo stesso giorno perché lì non si accende come le letture del telefono; la risposta è nella conversazione e la
+  scelta resta sua.
+
+**Prove**: `TheConsentsPageTest.theReportsHaveTheCoachSwitch`; su PostgreSQL `TheReportNoticeIsAnsweredOnceIT.theCoachSwitch`
+(spento al coach niente, riacceso tornano, senza consenso nessuna riga scritta).
