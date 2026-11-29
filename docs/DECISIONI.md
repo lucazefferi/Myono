@@ -55244,9 +55244,8 @@ rischio che confondi quelle sedute che già ci sono con le sedute che avrebbe do
 
 **Cosa si è deciso.**
 
-- **I mesi vanno fino alla fine del piano** (`PlanProposals.lastDay`): il giorno della gara, o la domenica dell'ultima
-  settimana contata dal lunedì della prima - contate dal giorno d'inizio, a metà settimana, sforavano fino a sei giorni e
-  portavano un mese in più vuoto (revisione del 29/11) -, o l'ultima seduta se cade dopo; al più tre mesi, come prima.
+- **I mesi vanno fino alla fine del piano** (`PlanProposals.lastDay`): la sua data di fine (`raceOn`: la gara, la data scelta, o
+  la domenica dell'ultima settimana chiesta), o l'ultima seduta se cade dopo; al più tre mesi, come prima.
 - **Le sedute che c'erano già sono spente** (`plan-proposal-theirs`: niente riempimento, la sagoma grigia; oggi e una data
   segnata tengono il loro anello), quelle del piano restano accese; sotto i mesi una riga lo dice, solo quando serve (`trainingPlan.proposal.legend`).
 - **Le sedute che non sono entrate si dicono prima del sì**, e con una frase nuova anche dopo, scelta da Luca fra cinque: *«Ho
@@ -55267,7 +55266,7 @@ rimaste fuori, nei piani di più discipline, è quelle volute meno quelle scritt
 dell'atleta finisce contata fra i giorni occupati (non verificato fino in fondo).
 
 **Prove**: `TheProposalIsTheMonthTest.theOthersAreDimmedAndTheDroppedAreSaid`, vista rossa senza la modifica del template;
-`TheProposalShowsThePlansMonthsTest` (la fine dei mesi, un inizio di giovedì, la gara, l'ultima seduta oltre la fine).
+`TheProposalShowsThePlansMonthsTest` (la fine del piano, e l'ultima seduta oltre la fine).
 Catture in Bento e Galassia, 360 e 402.
 
 ## 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
