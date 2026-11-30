@@ -278,7 +278,9 @@ informativo senza vendor lock-in.
 > anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere
 > fresco»), e Myono toglie una seduta, tiene leggero un giorno (niente ripetute, lungo, palestra o circuiti: un lento o una
 > camminata ci stanno), sposta o accorcia. In cima all'anteprima un riquadro «Perché» dice in una o due frasi cosa ha cambiato e
-> perché. La casella per scrivere sta sopra «I tuoi giorni» *(fino alla v4.649 sotto)*, e il microfono c'è anche nell'app Android
+> perché. In cima al foglio «Le tue attività programmate», le sedute della settimana, e sotto la casella per scrivere; i giorni
+> da spuntare («I tuoi giorni») non ci sono più *(fino alla v4.649 sopra la casella)*: i giorni in cui non puoi si dicono a
+> parole. Il microfono c'è anche nell'app Android
 > (sull'iPhone non ancora). Fino ad allora l'elenco aveva solo i giorni in cui non puoi, gli spostamenti, i minuti, i test e i
 > giorni senza una disciplina, e queste frasi rispondevano «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-29 (5)).
 

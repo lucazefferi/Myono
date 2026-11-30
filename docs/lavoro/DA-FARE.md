@@ -4051,8 +4051,13 @@ settimana; la pagina, il passo 2 di «Sistema la settimana» e il passo delle or
 **Cosa resta: il rilascio dopo** (`OPERAZIONI.md`, V227), quando questo è in produzione con il deploy `SUCCESS` e Luca dà il via:
 1. una migrazione che toglie `athlete_week_days.minutes`, `moments`, `sport` e `kept_minutes` con i loro `CHECK`, toglie le righe
    con `trains` nullo e rende `trains` `NOT NULL`; e `users.never_train_days` con il suo `CHECK` (V106);
-2. fuori l'alias `POST /orari/giorno` (`WeekRequestController.touchDayFromBefore`) e la voce `athlete_week_days.sport` di
-   `EveryStoredEnumFitsItsCheckIT`.
+2. la voce `athlete_week_days.sport` di `EveryStoredEnumFitsItsCheckIT` (l'alias `POST /orari/giorno` è uscito il 30/11, con
+   i giorni da spuntare di «Riorganizza»);
+3. **dal 30/11, da decidere**: i giorni da spuntare di «Riorganizza la settimana» non ci sono più (Luca: *«I tuoi giorni
+   toglilo»*), e nessuna pagina scrive più `athlete_week_days.trains`. Un giorno scritto prima vale ancora per la sua
+   settimana, poi decidono i giorni «no» dei piani. Togliere anche la tabella (con `WeekAvailabilityRepository.setDay` e la
+   sua lettura in `WeekAvailabilityService.week`) cancella dati: lo decide Luca. Restano `athlete_weeks.confirmed_at`, che
+   la carta «Sistema la settimana» della Home legge.
 
 **Se non si fa.** Quattro colonne e un alias che nessuno usa restano nel database e nel codice, e chi legge lo schema crede che
 le ore esistano ancora.
@@ -5154,7 +5159,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§69** | Le misure contro chi copia | il marchio registrato, la PEC a se stessi con i materiali, il segreto commerciale protetto, l'accordo con i coach, il tentativo di copia da un avvocato | Luca, e un avvocato | decise (03/11), da fare |
 | **§64** | La firma di Android | mancano su GitHub i quattro segreti della chiave (`‹NOME_DI_PRIMA›_KEYSTORE_BASE64`, `‹NOME_DI_PRIMA›_KEYSTORE_PASSWORD`, `‹NOME_DI_PRIMA›_KEY_ALIAS`, `‹NOME_DI_PRIMA›_KEY_PASSWORD`); poi si rilancia il workflow `mobile` | Luca, per i segreti | in lista (04/11) |
 | ~~**§70**~~ | ~~Il pallino sul fumetto di Myono quando il coach ha scritto~~ | fatta: ogni messaggio del coach non visto, anche di Java, con il rimbalzo ogni dieci secondi; si spegne aprendo la chat, dove i messaggi nuovi portano «Nuovo» (V207) | — | **fatta (05/11)** |
-| **§71** | ~~«La tua settimana tipo»~~, poi il rilascio dopo «Via gli orari» | la pagina degli orari se n'è andata il 13/11 (DECISIONI 2026-11-13 (25)); restano il `DROP` delle colonne delle ore e di `users.never_train_days`, e l'alias `POST /orari/giorno` | il via di Luca, dopo il deploy `SUCCESS` | superata (13/11), resta il rilascio dopo |
+| **§71** | ~~«La tua settimana tipo»~~, poi il rilascio dopo «Via gli orari» | la pagina degli orari se n'è andata il 13/11 (DECISIONI 2026-11-13 (25)); restano il `DROP` delle colonne delle ore e di `users.never_train_days`; e dal 30/11, senza i giorni da spuntare di «Riorganizza», se tenere `athlete_week_days.trains` (l'alias `POST /orari/giorno` è uscito) | il via di Luca, dopo il deploy `SUCCESS` | superata (13/11), resta il rilascio dopo |
 | **§72** | I «?» che restano, e «Modifica» su un piano generato | sessanta frasi da accorciare; cosa vuol dire modificare un piano generato | Luca per la modifica | decisi (04/11), da fare |
 | **§73** | Due tavolozze rosa, «Synth chiaro» e «Synth scuro» | `#DE58A7` con l'inchiostro scuro e `#C0416B` con quello bianco, fondo e secondo colore come la rosa | Luca: se logo e saluto seguono l'accento | mock (05/11), in lista |
 | ~~**§74**~~ | ~~Il numero di versione conta solo l'ultimo commit~~ | non si corregge: basta che cambi e abbia la cifra dopo il punto (Luca, 05/11) | — | chiusa (05/11) |

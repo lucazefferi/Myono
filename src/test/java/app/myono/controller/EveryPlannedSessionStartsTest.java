@@ -59,7 +59,7 @@ class EveryPlannedSessionStartsTest {
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
         controller = new PlannedSessionController(planned, mock(TrainingPlanService.class), events,
                 mock(ProgrammeService.class), current, mock(app.myono.service.AdaptedWeekService.class),
-                PlannedSessionTestAthlete.today(), mock(app.myono.service.WeekAvailabilityService.class));
+                PlannedSessionTestAthlete.today());
     }
 
     private static PlannedSessionView run(UUID id) {

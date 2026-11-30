@@ -19787,8 +19787,10 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
   border: 0; border-radius: 0; box-shadow: none; }
 .checkin-dialog.replan-sheet:modal .checkin-form { height: 100%; max-height: none; }
 .checkin-dialog.replan-sheet:modal .checkin-dialog-head { padding-top: calc(24px + var(--safe-top)); }
-/* La settimana che cambia, sopra ai giorni (07/11): sette caselle con le sagome del calendario del mese, l'iniziale del
-   giorno dove non c'è niente. Oggi ha il bordo dell'accento. */
+/* Il titolo della settimana che cambia (30/11, «Le tue attività programmate»), come quello che c'era sopra i giorni. */
+.replan-week-h { margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+/* La settimana che cambia, in cima al foglio (07/11; dal 30/11 senza i giorni sotto): sette caselle con le sagome del
+   calendario del mese, l'iniziale del giorno dove non c'è niente. Oggi ha il bordo dell'accento. */
 .replan-week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 16px; padding: 0;
   list-style: none; }
 .replan-week-day { display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
@@ -19898,10 +19900,6 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .replan-doubles { padding: 16px; border: 1px solid color-mix(in srgb, var(--warn) 70%, var(--line)); border-left-width: 4px; border-left-color: var(--warn); border-radius: 12px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); font-size: 15px; line-height: 1.45; }
 .adapt-card .adapt-compromises li, .replan-doubles p { font-weight: 500; }
 .replan-doubles { margin-top: 16px; }
-/* I tuoi giorni nel foglio «Riorganizza» (02/11), con le regole delle caselle dei giorni (.availability). Dal 29/11 sotto la
-   casella delle parole: l'aria sopra li separa dalla sua frase. */
-.replan-days { margin: 24px 0; }
-.replan-days-h { margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
 .replan-doubles p { margin: 0; }
 .replan-doubles-actions { display: grid; gap: 8px; margin-top: 16px; }
 /* Con lo script: i perche' si leggono al tocco, uno per volta, e il giorno toccato tiene i suoi collegamenti. */

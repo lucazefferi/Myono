@@ -1028,7 +1028,7 @@
       Sta DOPO la carta della settimana, e l'indirizzo porta a lei (#settimana): senza script il pannello arriva subito sotto i
       giorni. Con lo script, dal 07/11, e' a schermo intero e dietro non si vede la pagina (Luca: «deve aprirsi tutta e coprire
       tutto lo schermo, non che ci scorre dietro l'altra schermata»); la settimana, che dal 30/10 si leggeva dietro al foglio
-      senza velo, e' dentro, sopra ai giorni (.replan-week-strip).
+      senza velo, e' dentro, in cima (.replan-week-strip).
     */-->
     <dialog class="checkin-dialog replan-sheet" id="ripianifica"
             th:with="apre=${openSheet == 'replan'}, anteprima=${replanPreview}"
@@ -1062,7 +1062,11 @@
                 <!--/* LA SETTIMANA CHE CAMBIA (07/11, Luca: «sopra ai giorni che posso selezionare [...] deve farmi vedere la
                      settimana [...] dove ho gli allenamenti programmati e quali [...] I giorni in cui non ci sono icone, ci metti
                      l'iniziale del giorno»). Le sagome delle sedute come nel calendario del mese (monthSports), sette caselle;
-                     si guarda, non si tocca. Era dietro al foglio, nella pagina (30/10): con il foglio a schermo intero sta qui. */-->
+                     si guarda, non si tocca. Era dietro al foglio, nella pagina (30/10): con il foglio a schermo intero sta qui. Dal 30/11 in cima,
+                     con il suo titolo, e senza più i giorni da spuntare sotto (Luca: «I tuoi giorni toglilo. Diventa "le tue
+                     attività programmate". E mettilo sopra»): i giorni in cui non si può si dicono a parole. */-->
+                <p class="replan-week-h" th:if="${replanWeek != null}" th:text="#{replan.weekStrip.title}">Your planned
+                    sessions</p>
                 <ol class="replan-week-strip" th:if="${replanWeek != null}" th:attr="aria-label=#{replan.weekStrip}">
                     <li class="replan-week-day" th:each="cell : ${replanWeek}" th:classappend="${cell.isToday()} ? 'is-today'"
                         th:attr="aria-label=#{replan.weekStrip.day(${when.formatDate(cell.day(), 'EEEE d')}, ${cell.sessions()})}">
@@ -1109,42 +1113,7 @@
                         the days with less time; the week is worked out by the app.</p>
                 </form>
 
-                <!--/*
-                  I TUOI GIORNI, DOPO LE PAROLE dal 29/11 (Luca: «sposta il box in cui scrivere sopra alle caselle da spuntare,
-                  puntiamo maggiormente alla fruizione frictionless e immediata del testo»); fino ad allora prima (02/11: «deve
-                  sempre offrire menù settimana con giorni da selezionare [...] deve sempre essere prioritario»). I giorni restano,
-                  sempre, sotto. DAL 13/11 SENZA LE ORE (Luca: «togli la selezione delle ore disponibili da riorganizza la
-                  settimana»): un giorno è sì o no. Senza un tocco lo dicono i giorni «no» dei piani; un tocco qui vale per questa
-                  settimana sola (WeekAvailabilityService).
 
-                  UN TOCCO SELEZIONA, UN ALTRO DESELEZIONA (Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono»). Ogni giorno
-                  è un bottone del modulo del tocco (WeekRequestController.touchDay), che torna qui con il giorno toccato acceso. Con
-                  lo script il foglio resta aperto (app.js, «Il foglio Riorganizza resta aperto»).
-                */-->
-                <!--/* «availability» porta le regole dei giorni (avail-*): lo stesso disegno della carta del piano nuovo. */-->
-                <section class="replan-days availability" id="ripianifica-giorni" th:if="${replanDays != null}">
-                    <p class="replan-days-h" th:text="#{replan.days}">Your days</p>
-                    <form id="ripianifica-tocco" th:action="@{/planned/ripianifica/giorno}" method="post">
-                        <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
-                        <input type="hidden" name="anteprima" value="1" th:if="${replanShown == true}">
-                    </form>
-                    <div class="avail-week">
-                        <th:block th:each="g : ${replanDays.days()}"
-                                  th:with="date=${replanMonday.plusDays(g.day().value - 1)}, name=${g.day().name()},
-                                           chosen=${replanOpenDay == name}">
-                            <button class="avail-day" type="submit" form="ripianifica-tocco" name="giorno" th:value="${name}"
-                                    th:classappend="${(g.trains() ? 'is-set' : '') + (chosen ? ' is-on' : '')}"
-                                    th:attr="aria-pressed=${g.trains()},
-                                             aria-label=#{availability.trains(${when.formatDate(date, 'EEEE d')})}">
-                                <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-                                <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
-                                <span class="avail-box" aria-hidden="true" th:text="${g.trains()} ? '✓' : ''">&#10003;</span>
-                            </button>
-                        </th:block>
-                    </div>
-                    <p class="replan-hint" th:text="#{replan.days.hint}">Tick the days you can train: the others are rest
-                        days. It counts for this week only; your plans' days off stay the rule.</p>
-                </section>
 
 
                 <th:block th:if="${anteprima != null}">
