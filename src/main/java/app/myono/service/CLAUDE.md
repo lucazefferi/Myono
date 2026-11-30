@@ -423,7 +423,12 @@ discipline** (V189, `DisciplineMix`) prende le sedute di ognuna da `PlanWriter.w
 regola di carico nuova fra discipline è un costo lì, con il perché e una chiave `mixedPlan.why.*` se va detta, e una riga in
 `AMixedPlanFitsTogetherTest`. Un piano nuovo non scrive sui giorni che hanno già una
 seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata
-(30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). **E le sedute scritte a
+(30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). **Tranne se l'atleta sceglie
+«Mettile lo stesso»** sotto la proposta (30/11, V264, `macro_cycles.beside_others`): allora le sedute d'altri non chiudono il
+giorno, stanno accanto (`MixedWeeks.Extras.beside`, `PlanCalendar.besideOf`), non contano fra quelle del piano e pesano sulle sue
+regole di carico come se fossero sue (`MixedWeeks.besides`); due sedute dure nello stesso giorno mai (`SAME_DAY_HARD`), e quella del
+piano salta. Chi legge quale giorno è libero per un piano chiede se il piano sta accanto agli altri, o un piano scelto così torna
+a saltare i giorni alla prima riscrittura (`APlanSitsBesideTheOthersIT`). **E le sedute scritte a
 mano della sua disciplina le conta fra le sue** (02/11): le passa a `MixedWeeks` come fissate (`MixedWeeks.Extras`), ne scrive
 di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id` vuoto si tocca da un piano. **E le schede di
 palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono il posto delle sue palestre in

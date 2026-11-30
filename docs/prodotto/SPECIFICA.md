@@ -274,6 +274,8 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.651] (2026-11-30)** **Un piano può mettere le sue sedute anche nei giorni con altri allenamenti**: quando la proposta ne salta, «Mettile lo stesso» le mette accanto, e il piano ne tiene conto nelle regole di carico; mai due sedute dure nello stesso giorno. «Saltale» torna a saltarle. Di partenza i giorni occupati si saltano, come prima - *fino alla v4.650 si saltavano sempre* (`docs/DECISIONI.md`, 2026-11-30).
+
 > **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**, fino a 14: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina e aperto dice «Nascondi…»; un piano verso una gara lontana dice quanti mesi restano oltre i 14 e che si vedono dopo il sì - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
 
 > **[v4.649] (2026-11-29)** **«Sì, metti a calendario» mostra un'attesa**: con le schede che Myono deve scrivere, «Myono sta scrivendo le tue N schede: ci vuole circa un minuto.», e sotto «Se la pagina non va avanti, il piano lo trovi comunque in «Piani»», con il collegamento; altrimenti «Metto il piano in calendario…» - *fino alla v4.647 la pagina restava ferma senza un segno per tutta la scrittura delle schede* (`docs/DECISIONI.md`, 2026-11-29 (4)).

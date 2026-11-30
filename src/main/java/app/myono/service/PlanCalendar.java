@@ -348,7 +348,11 @@ public class PlanCalendar {
         // I test e le gare segnati che non sono del piano (05/11): il test vale come la seduta del suo giorno, e il piano non
         // scrive niente lì - né in un giorno di gara. Un test della disciplina del piano è anche il suo test di quella settimana.
         List<PlanTests.Marked> marked = tests.ofOthers(userId, planId, today, plan.getRaceOn());
-        Set<LocalDate> taken = new HashSet<>(takenByOthers(userId, planId, today, plan.getRaceOn()));
+        // «Mettile lo stesso» (30/11, V264): le sedute d'altri non chiudono il giorno, stanno accanto e pesano sulle regole
+        // (MixedWeeks.Extras.beside). I test e le gare d'altri restano giorni chiusi: valgono come la seduta del loro giorno.
+        // Un blocco verso una gara no: le sue settimane le scrive raceBlock, che il giorno occupato lo salta sempre.
+        boolean beside = plan.isBesideOthers() && !plan.isRaceBlock();
+        Set<LocalDate> taken = new HashSet<>(beside ? Set.of() : takenByOthers(userId, planId, today, plan.getRaceOn()));
         marked.forEach(one -> taken.add(one.day()));
 
         List<PlannedSession> rows = new ArrayList<>();
@@ -382,15 +386,17 @@ public class PlanCalendar {
                     : new DisciplineMix(List.of(new DisciplineMix.Part(spec.discipline(), spec.sessionsPerWeek())));
             List<PlanWriter.Session> pinned = new ArrayList<>(pinned(userId, mix, today, plan.getRaceOn()));
             pinned.addAll(testsOf(marked, mix));
+            List<PlanWriter.Session> aside = beside ? besideOf(userId, planId, mix, today, plan.getRaceOn()) : List.of();
             Map<UUID, String> names = new java.util.HashMap<>();
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
             // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
             app.myono.dto.PlanWishes wishes = plan.wishes();
-            if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty() || !wishes.isEmpty()) {
+            if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty() || !wishes.isEmpty()
+                    || !aside.isEmpty()) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
                 MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes,
-                        alikeSaidNo(userId));
+                        alikeSaidNo(userId), aside);
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
                     counted += week.counted();
                     for (MixedWeeks.Placed placed : week.sessions()) {
@@ -492,6 +498,38 @@ public class PlanCalendar {
             all.addAll(handWritten);
             return List.copyOf(all);
         }));
+    }
+
+    /**
+     * Le sedute che stanno accanto a quelle del piano quando l'atleta ha scelto «Mettile lo stesso» (30/11, V264): quelle da
+     * fare degli altri piani e quelle scritte a mano d'altre discipline, come le legge {@link MixedWeeks} - il giorno, la
+     * disciplina, il tipo, e per la palestra il carico della sua scheda, o «non si sa». Quelle scritte a mano nelle discipline
+     * del piano no: sono già fra le fissate ({@link #pinned}), che il piano conta fra le sue. Una query per le sedute e una per
+     * le loro schede.
+     */
+    private List<PlanWriter.Session> besideOf(UUID userId, UUID planId, DisciplineMix mix, LocalDate from, LocalDate to) {
+        if (to.isBefore(from)) {
+            return List.of();
+        }
+        Set<SportType> mine = mix.parts().stream().map(DisciplineMix.Part::sport).collect(Collectors.toSet());
+        List<PlannedSession> others = sessions.between(userId, from, to).stream()
+                .filter(one -> !planId.equals(one.getMacroCycleId()))
+                .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
+                .filter(one -> one.getMacroCycleId() != null || !mine.contains(one.getSport()))
+                .toList();
+        if (others.isEmpty()) {
+            return List.of();
+        }
+        Set<UUID> cards = others.stream().filter(one -> one.getSport() == SportType.STRENGTH && one.getPlanId() != null)
+                .map(PlannedSession::getPlanId).collect(Collectors.toSet());
+        java.util.Map<UUID, SessionLoads.Load> read = cards.isEmpty() ? java.util.Map.of() : loads.ofPlans(userId, cards);
+        return others.stream().map(one -> new PlanWriter.Session(one.getPlannedOn(), one.getSport(), one.getSessionKind(),
+                MixedWeeks.workoutOf(one.getSport(), one.getSessionKind()), one.getDistanceKm(),
+                one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(),
+                one.getSport() != SportType.STRENGTH ? null
+                        : one.getPlanId() == null ? SessionLoads.Load.UNKNOWN
+                        : read.getOrDefault(one.getPlanId(), SessionLoads.Load.UNKNOWN),
+                null)).toList();
     }
 
     /**

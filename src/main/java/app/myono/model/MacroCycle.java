@@ -168,6 +168,14 @@ public class MacroCycle {
     @Column(name = "athlete_wishes", length = app.myono.dto.PlanWishes.COLUMN)
     private String athleteWishes;
 
+    /**
+     * Le sedute del piano vanno anche nei giorni che hanno già altri allenamenti (V264, 30/11): l'atleta l'ha scelto con
+     * «Mettile lo stesso» sotto la proposta. Falso, come per ogni piano fino ad allora, il giorno con una seduta d'altro resta
+     * fuori; vero, quelle sedute pesano sulle regole di carico del piano e non chiudono il giorno (PlanCalendar).
+     */
+    @Column(name = "beside_others", nullable = false)
+    private boolean besideOthers;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -514,6 +522,16 @@ public class MacroCycle {
 
     public void setWishes(app.myono.dto.PlanWishes wishes) {
         this.athleteWishes = wishes == null ? null : wishes.withoutOff().column();
+        touch();
+    }
+
+    /** Se le sedute del piano vanno anche nei giorni con altri allenamenti (V264). */
+    public boolean isBesideOthers() {
+        return besideOthers;
+    }
+
+    public void setBesideOthers(boolean besideOthers) {
+        this.besideOthers = besideOthers;
         touch();
     }
 
