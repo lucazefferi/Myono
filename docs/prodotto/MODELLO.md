@@ -125,7 +125,16 @@ osservati da un dispositivo (`ManualActivityService.repriceFromTheName`; 2026-11
 chiamata per infortunio): al modello vanno il nome e la nota dell'infortunio aperto, con la consegna di dire ogni quanti
 giorni ha senso chiedere per quel tipo e una tabella di riferimento (la contrattura 3, la distorsione 7, la tendinopatia 14,
 la frattura 28: la tabella intera in `docs/DECISIONI.md` 2026-11-16 (4)), e risponde `{"days":n}`. Il server tiene solo un
-intero da 2 a 30; il resto è «letto, senza numero», e si chiede ogni sette giorni. Si rilegge solo se cambiano il nome o la
+intero da 2 a 30; il resto è «letto, senza numero», e si chiede ogni sette giorni. **Dal 30/11 nella stessa chiamata anche
+che cosa è** (`{"days":n,"nature":"..."}`, V266, `InjuryNature`, DA-FARE §115 C): un nome da un elenco chiuso di dodici (la
+contrattura, la tendinopatia, la frattura semplice, il crociato operato, il neurologico o altro…), che decide per quanti
+giorni l'infortunio limita la scheda e le sedute (da 7 a 90); un nome che non c'è, o nessuno, è il più prudente
+(`NEUROLOGICAL_OR_OTHER`, 90). Le letture di prima, senza la natura, si rifanno una volta. E nel blocco dei dolori e degli infortuni, che ogni superficie riceve (`OpenInjuries`), da quel giorno ognuno detto prima di
+oggi porta «ALREADY EXPLAINED»: cure, segnali d'allarme e «stai attento» non si ripetono, su nessuna superficie (§115 D). **E
+un indolenzimento dopo l'allenamento** si registra con lo strumento `reportDoms` (la zona del check-up e il numero da 1 a 5 detto
+dall'atleta, V267), mai con `reportPain`: la regola è nel prompt (`SecureCoachPrompt.WHEN_IT_HURTS`), e la risposta dello strumento
+ricorda al modello che non è un motivo per fermarsi (§115 E). E un infortunio con cui l'atleta dice di convivere lo registra con `markLivesWithInjury` (V268, §115 F): da lì il blocco
+degli infortuni lo dice «THEY LIVE WITH IT AND TRAIN NORMALLY», senza cautele. Si rilegge solo se cambiano il nome o la
 nota (un'impronta sulla riga, V236), al più tre letture al giorno per atleta; non consiglia e l'atleta non la legge: decide
 solo quando Java scrive la carta.
 

@@ -675,6 +675,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
+- 2026-11-30 (3) — Il dolore calibrato: prudente quanto serve, non di più
 
 ### Interfaccia e marchio
 
@@ -55673,3 +55674,112 @@ Provato: `TheWeekRequestIsReadInAClosedListTest.theCoachCanDropAndLighten` e `th
 `ThePlanFitsTheDaysTest.aDroppedSessionIsNotWonBack` (rossa senza il ramo in `reconcile`, e senza il segno),
 `TheReplanSheetRendersTest.theWhyIsSaid`, `theWeekIsOnTop` e `noDaysToTick`, `TheAndroidAppTalksThroughThePhoneTest.theFieldMicrophoneTakesThePhonesVoice`
 (rossa con il riconoscimento del solo browser).
+
+## 2026-11-30 (3) — Il dolore calibrato: prudente quanto serve, non di più
+
+**Cosa non andava.** Roberto, trainer della prova B2B, 30/11: *«quella degli infortuni e dolori vari è bella ma non ti fa fare più
+niente: se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»*; *«per un semplice DOMS al petto [ai
+miei ragazzi] diceva allora riprendi quando stai meglio [...] in pratica lo fermava quasi»*; *«e a me peggio ancora: con ernia L5
+S1 e dolore alle spalle e collo, addio»*. Luca: *«avevo notato anche io fosse fin troppo conservativo [...] non possiamo correre il
+rischio che consigli di fare squat con 120 kg se segnali un dolore alla schiena. Bisogna calibrarlo bene»*. Le regole decise sono
+in `docs/lavoro/DA-FARE.md` §115, a lotti; qui ognuno con cosa fa.
+
+**A. Un dolore che l'atleta non dice più si spegne.** Un dolore detto una volta restava aperto finché l'atleta non tornava a dirlo
+passato: la carta «com'è adesso?» lo chiedeva ogni due giorni, e intanto la settimana restava frenata. Ora, nel giro del coach
+(`CoachNudges.letQuietPainsGo`, all'apertura della Home e della chat, prima della carta): dal terzo giorno senza un numero nuovo
+scende di una fascia, una volta per finestra di tre giorni (da forte a 5, da moderato a 2; `PainReportRepository.lower` non tocca
+`rated_at`, quindi i giorni si contano ancora dall'ultimo numero dell'atleta); dal settimo si chiude, per la strada di «Passato»
+(`CoachOperations.letAQuietPainGo`: le sedute cambiate tornano, le note si chiudono) e con una riga in chat che dice che si è
+chiuso e che, se torna, basta dirlo. **Solo i dolori**: un infortunio ha i tempi della sua natura (C). E un dolore diventa
+infortunio, al settimo giorno, solo con il «Sì» dell'atleta: era già così (il bottone della Home porta a una proposta in chat),
+e resta.
+
+Provato: `AQuietPainLetsGoTest` (rossa senza la chiusura), `PainReportRepositoryIT.aQuietPainIsLoweredWithoutMovingItsDay`
+(rossa se scendere spostava l'ultimo numero).
+
+**B. In palestra un dolore forte toglie solo il lavoro pesante della sua zona.** Da 6 in su il catalogo che il coach riceve
+(`GymCatalogue`) perdeva ogni esercizio che carica la zona: con il ginocchio a 6, niente pressa, niente leg extension, niente
+gambe. Ora escono solo i pesanti (`GymCatalogue.heavy`): un peso libero su un multiarticolare (squat e stacchi con il bilanciere,
+affondi con i manubri), un trasporto, ogni esercizio esplosivo. Restano la pressa, le macchine, i cavi e gli isolamenti, che la
+seduta alleggerisce come sempre (`GymPain`, il 50% nei primi tre giorni di un dolore forte e poi il 20%; da 3 a 5 il 20%: era già
+così, e resta). L'esempio di Luca regge per costruzione: lo squat con il bilanciere carica la zona lombare
+(`PainAdaptation.loadedBy`), quindi con un dolore alla schiena da 6 esce sempre. La spalla resta com'era (da 3, via il lavoro
+sopra la testa).
+
+Provato: `GymCatalogueTest.aStrongPainRemovesTheHeavyWorkOfItsZone` (rossa con il filtro di prima: la pressa usciva).
+
+**C. Un infortunio limita per i giorni della sua natura, e poi si allena con attenzione.** Un infortunio aperto limitava finché
+l'atleta non lo segnava guarito: il 20% in meno su ogni esercizio della zona (`GymPain`), niente lavoro sopra la testa per una
+spalla (`GymCatalogue`), e nel prompt «EVERY RECOMMENDATION FITS AROUND THESE» - per sempre, anche per l'ernia di Roberto o una
+spalla di due anni prima. Ora ogni infortunio ha una natura (V266, `InjuryNature`), letta dal modello una volta insieme alla
+cadenza (`InjuryCadenceReader`, la stessa chiamata e la stessa impronta), con i giorni decisi da Luca: contrattura 7, distorsione
+lieve 14, strappo 15, tendinopatia 20, distorsione grave 30, frattura semplice 30, lussazione 45, menisco operato 60, frattura
+complessa o operata 60, altra operazione 60, crociato operato 90, neurologico o altro 90 (gli altri numeri proposti da Claude e
+accettati da Luca; Davide li rilegge). **Contati dal giorno dell'infortunio**, o da un dolore aperto nella sua zona, che fa
+ripartire il conto (`InjuryWindow.stillLimits`). Dopo, l'infortunio resta aperto ma non toglie più niente: niente 20% in
+palestra, la spalla torna a lavorare sopra la testa, e al coach arriva «PAST THE USUAL RECOVERY FOR ITS KIND: train that area
+with control, do not plan around it, and ask once whether it has healed». Finché la natura non è letta vale la più prudente
+(90). **Non fatto, di proposito**: le sedute già alleggerite per un dolore diventato infortunio non tornano al giorno dei giorni
+della natura: sono sedute di quei sette giorni, già passate quando la finestra finisce.
+
+Provato: `AnInjuryLimitsForItsNatureTest` (rossa con un infortunio che limita sempre), `AnInjuryIsReadForHowOftenToAskTest`
+(la natura dall'elenco chiuso), `AnInjuryKeepsHowOftenToAskIT` (il CHECK di V266), `EveryStoredEnumFitsItsCheckIT`.
+
+**D. Le cautele si dicono una volta, per tutte le superfici.** La regola «SAY IT ONCE» (Davide, 18/11) chiedeva a ogni
+superficie di capire da sé se le cure e i segnali d'allarme erano già stati detti; ma la chat, i riquadri della Home e il
+buongiorno non si vedono fra loro, e ognuno li ridiceva - il «stai attento qui, stai attento là» di Roberto. Ora lo dice il
+server, dal giorno: nel blocco dei dolori e degli infortuni, che arriva uguale a tutte le superfici (`OpenInjuries`), un dolore o
+un infortunio detto prima di oggi porta «ALREADY EXPLAINED», con la regola che ne dice il senso (`OpenInjuries.ALREADY_EXPLAINED`:
+niente lettura, cure, segnali d'allarme né «stai attento»; nominarlo solo se cambia qualcosa oggi). La regola è nell'impronta
+dei riquadri, che si riscrivono una volta. Il giorno in cui è detto resta quello in cui si spiega: è il primo messaggio.
+
+Provato: `TheCautionsAreSaidOnceTest` (rossa senza il segno), `ThePromptDecidesItsOwnGenerationTest`.
+
+**E. I DOMS sono una voce loro, e scendono di un punto al giorno.** C'erano solo quelli del check-up - un livello per tutte le
+zone, contato da 4, il 20% in meno per 48 ore - e in chat «ho i DOMS al petto» passava da `reportPain`: un dolore, la scala da 1
+a 10, e il «riprendi quando stai meglio» che Roberto ha visto fermare i suoi ragazzi. Ora (V267, `DomsRepository`) una riga per
+zona del check-up, con il livello da 1 a 5 detto e il giorno: la scrive il check-up, che le sostituisce tutte («a meno che il
+check-up non dica diversamente», Luca), e la chat, con lo strumento nuovo `reportDoms` (la zona e il numero detto dall'atleta;
+senza numero il modello lo chiede a parole). **Il livello di oggi scende di un punto al giorno** (`PainAdaptation.Sore`), e conta
+da 3: **3-4 il 5% in meno, 5 il 10%, 1-2 niente** (`PainAdaptation.domsKeeps`), sulle sedute dei giorni in cui conta ancora e in
+palestra (`GymPain`), e il riorganizzatore li tiene stanchi quei giorni (`tiredDays`). Il prompt lo dice: un indolenzimento si
+registra con `reportDoms`, mai con `reportPain`, e non è mai un motivo per fermarsi. Le frasi non dicono più «nel check-up»:
+«mi hai detto». **Non fatto, e detto**: le zone di una giornata prendono il livello della più forte (una semplificazione: con
+le gambe a 5 e il petto a 3, tutte e due tolgono il 10%); e il numero dalla chat è quello che l'atleta scrive, non i bottoni da 1
+a 5 proposti in DA-FARE §115, che restano da fare. Le tre classi che leggevano l'ultimo check-up per i DOMS (`GymPain`,
+`MorningCheck`, `WeekRearrangementService`) leggono ora `DomsRepository`, e le pagine con `OnePageReads` lo leggono una volta.
+
+Provato: `PainAdaptationTest.whichDomsCount` (un punto al giorno, le tre fasce), `GymPainTest` (lo squat a 59 kg da 62,5, il 5%;
+a 5 il 10%), `TheWeekIsRearrangedAsAWholeTest.domsFromTheChat` e `theDomsShortenTheRunsOfTheTwoDays` (8 km diventano 7,5),
+`ATiredZoneWaitsADayTest`, `OnePageReadsTest`, `TheResetSaysWhatItErasesTest` (`doms_reports` nel reset e nella cancellazione).
+
+**F. Un infortunio con cui l'atleta convive.** Roberto si allena da anni con un'ernia L5-S1 e le spalle che fanno male, e il coach
+gli girava intorno a ogni consiglio. Ora l'atleta lo dice («ci convivo, mi alleno normalmente») e il coach lo registra con lo
+strumento `markLivesWithInjury` (V268, `athlete_injuries.lives_with`; una scrittura diretta e non una proposta, perché non toglie
+niente all'atleta: toglie solo le cautele). Da lì l'infortunio non alleggerisce più niente (`InjuryWindow.stillLimits`), non porta
+cautele (nel blocco del coach: «THEY LIVE WITH IT AND TRAIN NORMALLY»), e in palestra resta solo il divieto del lavoro pesante sulla
+sua zona (`GymCatalogue`: la sua zona fra quelle del lavoro pesante, come un dolore da 6). Un dolore nuovo nella zona riapre la
+regola di sempre. **Non fatto**: un comando sulla pagina «Dolori e infortuni» per segnarlo o toglierlo - per ora solo la chat; e
+non si torna indietro a parole (lo si chiude o lo si riscrive).
+
+Provato: `AnInjuryOneLivesWithTest` (rossa senza il divieto del pesante), `AnInjuryKeepsHowOftenToAskIT.onlyTheirOpenInjuryIsLivedWith`,
+`AiCoachToolCatalogBoundaryTest`.
+
+**Dalla revisione indipendente (30/11), corretto prima del push**:
+- la cadenza di «com'è adesso?» guardava anche la natura: un infortunio letto prima, senza la natura, tornava a una domanda
+  ogni sette giorni (una frattura letta a 28 si richiedeva subito). Ora la cadenza guarda solo l'impronta, e la natura decide
+  soltanto se rileggere (`AthleteInjury.checkEvery`); una natura non letta non si dice al coach;
+- «ALREADY EXPLAINED» di un infortunio contava dal giorno in cui è cominciato: uno di cinque giorni fa, segnato oggi, arrivava
+  «già spiegato» senza esserlo mai stato. Ora dal giorno in cui l'atleta l'ha registrato (`createdAt`);
+- un infortunio che limita ancora non toglieva il lavoro pesante dalla scheda (solo «ci convivo» lo faceva): un crociato
+  operato da dieci giorni teneva lo squat con il bilanciere. Ora la zona di un infortunio che limita, o con cui si convive, è fra
+  quelle del lavoro pesante (`GymCatalogue`), come un dolore da 6;
+- «ci convivo» si scriveva senza le parole dell'atleta: ora le vuole, copiate dal messaggio di adesso;
+- la chiusura di un dolore fermo aveva un segno solo per lo scendere: la Home e la chat aperte insieme lo chiudevano due volte.
+  Ora ha il suo;
+- l'impronta dei riquadri non conteneva la natura, «ci convivo» e i giorni passati: i riquadri restavano con le cautele;
+- un dolore al lato opposto faceva ripartire il conto dell'infortunio: ora conta lo stesso lato.
+**Lasciati, e detti**: i giorni di palestra e del catalogo si contano nel fuso di Roma, non in quello dell'atleta (un giorno
+di differenza su DOMS e finestre, fuori dall'Italia); il numero di un DOMS detto in chat lo passa il modello dalle parole
+dell'atleta (la regola «lo misura l'atleta», in `service/CLAUDE.md`, ha l'eccezione scritta); un dolore chiuso da A non fa più
+ripartire il conto di un infortunio (si guardano i dolori aperti, non `pains_passed`).

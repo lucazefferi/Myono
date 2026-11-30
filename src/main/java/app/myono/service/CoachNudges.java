@@ -613,6 +613,8 @@ public class CoachNudges {
                 written++;
             }
         }
+        // I dolori che l'atleta non dice più (30/11): scendono o si chiudono prima di chiederli.
+        written += letQuietPainsGo(userId, now);
         // Per ultima: la carta di «com'è adesso?» resta l'ultima parola del coach, con i suoi bottoni (16/11).
         written += askHowItIsNow(userId, now);
         return written;
@@ -978,6 +980,80 @@ public class CoachNudges {
      * il» (si apre o si chiude), quindi la finestra si conta dall'inizio.
      */
     static final int INJURY_QUIET_DAYS = 7;
+
+    /**
+     * Ogni quanti giorni senza un numero nuovo un dolore scende di una fascia (30/11, DA-FARE §115 A, Luca: «3 e poi 7 ma solo
+     * per i dolori»). Roberto, trainer della prova: <i>«quella degli infortuni e dolori vari è bella ma non ti fa fare più
+     * niente»</i> - un dolore detto una volta e mai più restava aperto, e frenava la settimana, finché l'atleta non tornava a
+     * dirlo passato.
+     */
+    static final int QUIET_LOWERS_EVERY = 3;
+
+    /** Dopo quanti giorni senza un numero nuovo un dolore si chiude, con una riga in chat. Un infortunio no: §115 C. */
+    static final int QUIET_CLOSES_AFTER = 7;
+
+    /**
+     * Cosa fare oggi di un dolore che l'atleta non dice più.
+     *
+     * @param close   fermo da {@link #QUIET_CLOSES_AFTER} giorni: si chiude
+     * @param subject il soggetto che lo fa scendere una volta sola per finestra di {@link #QUIET_LOWERS_EVERY} giorni; null
+     *                per uno da chiudere
+     */
+    record QuietPain(app.myono.model.BodyArea area, app.myono.model.BodyArea.Side side, int intensity, boolean close,
+            String subject) {
+    }
+
+    /**
+     * I dolori fermi da almeno {@link #QUIET_LOWERS_EVERY} giorni: da chiudere dal settimo, da far scendere prima. Senza
+     * database, perché una prova la chiami con le date che vuole. Un dolore lieve non scende più: si chiude al settimo giorno.
+     */
+    static List<QuietPain> quietPains(List<app.myono.repository.PainReportRepository.PainReport> pains, LocalDate today,
+            java.time.ZoneId zone) {
+        List<QuietPain> quiet = new ArrayList<>();
+        for (var pain : pains) {
+            if (pain.ratedAt() == null) {
+                continue;
+            }
+            LocalDate rated = pain.ratedAt().atZone(zone).toLocalDate();
+            long days = ChronoUnit.DAYS.between(rated, today);
+            if (days >= QUIET_CLOSES_AFTER) {
+                quiet.add(new QuietPain(pain.area(), pain.side(), pain.intensity(), true, null));
+            } else if (days >= QUIET_LOWERS_EVERY && PainAdaptation.Band.of(pain.intensity()) != PainAdaptation.Band.MILD) {
+                quiet.add(new QuietPain(pain.area(), pain.side(), pain.intensity(), false, "scende:" + pain.area() + ":"
+                        + pain.side() + ":" + rated + ":" + days / QUIET_LOWERS_EVERY));
+            }
+        }
+        return List.copyOf(quiet);
+    }
+
+    /**
+     * I dolori che l'atleta non dice più: scendono di una fascia ogni {@link #QUIET_LOWERS_EVERY} giorni, una volta per
+     * finestra (il soggetto, sotto {@code PAIN_CHECK}), e al {@link #QUIET_CLOSES_AFTER}° si chiudono con una riga in chat.
+     *
+     * @return quanti messaggi ha scritto
+     */
+    int letQuietPainsGo(UUID userId, AthleteNow now) {
+        CoachOperations ops = operations == null ? null : operations.getIfAvailable();
+        if (ops == null) {
+            return 0;
+        }
+        int written = 0;
+        for (QuietPain pain : quietPains(pains.open(userId), now.today(), now.zone())) {
+            // Chiudere ha il suo segno (dalla revisione del 30/11): la Home e la chat aperte insieme lo chiudevano due volte, con
+            // due righe in chat.
+            if (pain.close() && claims.claim(userId, Kind.PAIN_CHECK.name(), "chiude:" + pain.area() + ":" + pain.side()
+                    + ":" + now.today())) {
+                var said = ops.letAQuietPainGo(userId, pain.area(), pain.side());
+                if (said.isPresent()) {
+                    chat.fromTheCoach(userId, said.get(), List.of(), null);
+                    written++;
+                }
+            } else if (!pain.close() && claims.claim(userId, Kind.PAIN_CHECK.name(), pain.subject())) {
+                ops.easeAQuietPain(userId, pain.area(), pain.side(), pain.intensity());
+            }
+        }
+        return written;
+    }
 
     /** Il soggetto che tiene la carta una al giorno, accanto a quello del dolore o dell'infortunio. */
     static final String PAIN_CHECK_DAY = "giorno:";

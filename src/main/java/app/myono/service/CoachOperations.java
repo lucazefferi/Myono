@@ -1330,6 +1330,71 @@ public class CoachOperations {
     // ---------- un dolore (05/10) ----------
 
     /**
+     * I DOMS detti in chat (30/11, V267, DA-FARE §115 E): una zona del check-up e il livello da 1 a 5 detto dall'atleta, che da
+     * oggi scende di un punto al giorno. Non è un dolore: non apre una riga in {@code pain_reports}, non chiede la scala da 1 a
+     * 10, e le sedute le alleggerisce Java come per i DOMS del check-up (il 5% da 3 a 4, il 10% a 5). Roberto, trainer della
+     * prova: per un DOMS al petto il coach diceva «riprendi quando stai meglio». Senza un numero detto, si chiede a parole.
+     * Con un setter il repository ({@link #setDoms}): le prove che costruiscono le operazioni a mano restano com'erano.
+     */
+    public Map<String, Object> reportDoms(String area, Integer level, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        app.myono.model.SorenessArea where;
+        try {
+            where = area == null ? null : app.myono.model.SorenessArea.valueOf(area.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            where = null;
+        }
+        if (where == null) {
+            return Map.of("status", "rejected", "reason", "unknown_area",
+                    "areas", java.util.Arrays.stream(app.myono.model.SorenessArea.values()).map(Enum::name).toList());
+        }
+        if (level == null || level < 1 || level > 5) {
+            return Map.of("status", "needs_level", "say", "Ask them once, in words, how sore it is from 1 to 5; then call"
+                    + " reportDoms again with the number they say.");
+        }
+        app.myono.repository.DomsRepository repository = doms == null ? null : doms.getIfAvailable();
+        if (repository != null) {
+            repository.set(userId, where, level, clock.today(userId));
+        }
+        return Map.of("status", "recorded", "area", where.name(), "level", level,
+                "say", "It is muscle soreness, not a pain: never tell them to stop or to wait until it is better. The"
+                        + " server lightens a little what loads it while it lasts, and it eases by a point a day. Say what it"
+                        + " means for today's training in a sentence.");
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<app.myono.repository.DomsRepository> doms;
+
+    /**
+     * Un infortunio con cui l'atleta convive (30/11, V268, DA-FARE §115 F). Roberto, trainer della prova: <i>«con ernia L5 S1 e
+     * dolore alle spalle e collo, addio»</i>. Lo dice l'atleta, nel messaggio di adesso, e si scrive subito: non toglie niente
+     * all'atleta - toglie solo le cautele - e un dolore nuovo nella zona riapre la regola di sempre. Un id che non c'è
+     * risponde con gli infortuni aperti e i loro id. Le parole in cui lo dice ({@code because}) devono stare nel messaggio di
+     * adesso. Si torna indietro chiudendolo o riscrivendolo in «Dolori e infortuni».
+     */
+    public Map<String, Object> markLivesWithInjury(String injuryId, String because, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        // Le parole devono stare nel messaggio di adesso (dalla revisione del 30/11): è l'atleta a dirlo, non il modello a
+        // dedurlo, perché da qui le cautele se ne vanno.
+        if (theirWords(because, currentMessageOrNull(context)) == null) {
+            return Map.of("status", "rejected", "reason", "their_words_required", "instruction", THEIR_WORDS_INSTRUCTION);
+        }
+        List<AthleteInjury> open = history.openInjuries(userId);
+        UUID id = injuryId == null ? null : parseId(injuryId);
+        if (id == null || !history.liveWith(userId, id)) {
+            return Map.of("status", "rejected", "reason", "injury_not_open",
+                    "openInjuries", open.stream().map(one -> Map.of("injuryId", one.getId().toString(),
+                            "name", one.getName())).toList());
+        }
+        return Map.of("status", "recorded", "say", "From now on train them normally around it: only heavy loads on that area"
+                + " stay out of the gym. Do not repeat cautions about it.");
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setDoms(org.springframework.beans.factory.ObjectProvider<app.myono.repository.DomsRepository> doms) {
+        this.doms = doms;
+    }
+
+    /**
      * Un dolore detto alla chat: la domanda «quanto, da 0 a 10?», con le pillole sotto. La zona e il lato li ha
      * capiti il modello dalle parole dell'atleta; il numero lo dà l'atleta, con un tocco, e non lo indovina il modello.
      *
@@ -1517,8 +1582,9 @@ public class CoachOperations {
 
     /**
      * I DOMS del check-up sulle altre discipline, dalla home (lotto 3, 06/10; Luca: «tutta questa logica deve funzionare
-     * per tutti gli sport»): la proposta di fare il 20% più leggere le sedute di oggi e del giorno dopo il check-up che
-     * caricano quei muscoli, da confermare in chat (L2) come una settimana riorganizzata, con «annulla». Vuoto quando
+     * per tutti gli sport»): la proposta di fare più leggere (dal 30/11 il 5% o il 10%, secondo il livello di quel giorno)
+     * le sedute dei giorni in cui i DOMS contano ancora che caricano quei muscoli, da confermare in chat (L2) come una
+     * settimana riorganizzata, con «annulla». Vuoto quando
      * non c'è niente da proporre.
      */
     @Transactional
@@ -1796,6 +1862,40 @@ public class CoachOperations {
         }
         return java.util.Optional.of(new SessionsBack(message(locale, head,
                 capitalized(painLabel(area, side, locale), locale)), List.copyOf(rows)));
+    }
+
+    /**
+     * Un dolore che l'atleta non dice da {@link CoachNudges#QUIET_CLOSES_AFTER} giorni si chiude da solo (30/11, DA-FARE §115 A;
+     * Roberto, trainer della prova: <i>«se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»</i>).
+     * La stessa strada di «Passato» ({@link #forgetPain}): le sedute cambiate per lui tornano, le note si chiudono. Vuoto quando
+     * il dolore non c'è più.
+     *
+     * @return la frase per la chat, con le sedute che tornano
+     */
+    @Transactional
+    public java.util.Optional<String> letAQuietPainGo(UUID userId, BodyArea area, BodyArea.Side side) {
+        Locale locale = localeFor(userId);
+        String where = capitalized(painLabel(area, side, locale), locale);
+        return forgetPain(userId, area, side).map(back -> {
+            StringBuilder said = new StringBuilder(message(locale, "pain.quiet.closed", where));
+            if (back.rows() != null && !back.rows().isEmpty()) {
+                said.append(' ').append(message(locale, "pain.quiet.back"));
+                back.rows().forEach(row -> said.append("\n- ").append(row));
+            }
+            return said.toString();
+        });
+    }
+
+    /**
+     * Un dolore che l'atleta non dice da {@link CoachNudges#QUIET_LOWERS_EVERY} giorni scende di una fascia (30/11, DA-FARE §115
+     * A): da forte a moderato (5), da moderato a lieve (2). Senza una frase: la carta «com'è adesso?» lo chiede già.
+     */
+    public void easeAQuietPain(UUID userId, BodyArea area, BodyArea.Side side, int intensity) {
+        int lower = PainAdaptation.Band.of(intensity) == PainAdaptation.Band.SEVERE ? 5
+                : PainAdaptation.Band.of(intensity) == PainAdaptation.Band.MODERATE ? 2 : intensity;
+        if (lower < intensity) {
+            pains.lower(userId, area, side, lower);
+        }
     }
 
     /**

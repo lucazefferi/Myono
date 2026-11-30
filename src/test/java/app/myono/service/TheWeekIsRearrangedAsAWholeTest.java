@@ -62,8 +62,8 @@ class TheWeekIsRearrangedAsAWholeTest {
             mock(app.myono.repository.TrainingPlanExerciseRepository.class);
     private final app.myono.repository.AthleteEventRepository events =
             mock(app.myono.repository.AthleteEventRepository.class);
-    private final app.myono.repository.DailyCheckInRepository checkIns =
-            mock(app.myono.repository.DailyCheckInRepository.class);
+    private final app.myono.repository.DomsRepository checkIns =
+            mock(app.myono.repository.DomsRepository.class);
     /** Com'era una seduta prima del primo alleggerimento (V146): vuota finché una prova non la riempie. */
     private final app.myono.repository.PlannedSessionEaseRepository eases =
             mock(app.myono.repository.PlannedSessionEaseRepository.class);
@@ -114,7 +114,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 new GymPain(planExercises, new ExerciseCatalog(app.myono.TestJson.mapper()),
                         mock(org.springframework.context.ApplicationEventPublisher.class),
                         mock(app.myono.repository.PainReportRepository.class), messages,
-                        mock(app.myono.repository.DailyCheckInRepository.class),
+                        mock(app.myono.repository.DomsRepository.class),
                         mock(app.myono.repository.AthleteInjuryRepository.class), mock(RecentlyTrained.class),
                         mock(DashboardService.class)), events, checkIns, eases,
                 new WeekAvailabilityService(availability));
@@ -691,15 +691,10 @@ class TheWeekIsRearrangedAsAWholeTest {
      * dalle 48 ore.
      */
     @Test
-    @DisplayName("gambe 4/5 nel check-up di mercoledì: la proposta in chat accorcia le ripetute di mercoledì, e basta")
+    @DisplayName("gambe 4/5 dette mercoledì: la proposta in chat accorcia le ripetute di mercoledì del 5%, e basta")
     void theDomsShortenTheRunsOfTheTwoDays() {
-        app.myono.model.DailyCheckIn checkIn = mock(app.myono.model.DailyCheckIn.class);
-        when(checkIn.getCheckInDate()).thenReturn(WED);
-        when(checkIn.getSorenessLevel()).thenReturn(4);
-        when(checkIn.getSorenessAreasMask())
-                .thenReturn(app.myono.model.SorenessArea.maskOf(java.util.Set.of(app.myono.model.SorenessArea.LEGS)));
-        when(checkIn.getUpdatedAt()).thenReturn(java.time.Instant.now().minus(java.time.Duration.ofHours(2)));
-        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
+        when(checkIns.openFor(ATHLETE)).thenReturn(List.of(new app.myono.repository.DomsRepository.Doms(
+                app.myono.model.SorenessArea.LEGS, 4, WED)));
         // E mezzo chilometro di sciolta giovedì: troppo corto per alleggerirlo, si dice e resta (Luca, 06/10: «dirlo»).
         PlannedSession shakeout = row(SportType.RUNNING, SessionKind.EASY_RUN, THU, "0.5", null);
         when(repository.between(eq(ATHLETE), eq(WED), eq(THU))).thenReturn(List.of(quality, gymThu, shakeout));
@@ -707,12 +702,12 @@ class TheWeekIsRearrangedAsAWholeTest {
         CoachOperations.HomeTurn turn = operations.proposeDoms(ATHLETE, CONVERSATION).orElseThrow();
 
         assertThat(turn.said()).isEqualTo("DOMS (gambe): proponimi le sedute più leggere.");
-        assertThat(turn.answered()).contains("Nel check-up di oggi hai segnato i muscoli indolenziti (gambe)")
-                .contains("di oggi a 6 km.").doesNotContain("Perché").doesNotContain("48 ore")
+        assertThat(turn.answered()).contains("Mi hai detto oggi che hai i muscoli indolenziti (gambe)")
+                .contains("di oggi a 7,5 km.").doesNotContain("Perché").doesNotContain("48 ore")
                 .contains("di domani: la seduta è già corta e resta così. Se fa male, valuta di saltarla.")
                 .doesNotContain("Forza").endsWith("Confermi?");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("status", "applied");
-        assertThat(quality.getDistanceKm()).isEqualByComparingTo("6");
+        assertThat(quality.getDistanceKm()).as("il 5% in meno (30/11; era il 20%)").isEqualByComparingTo("7.5");
     }
 
     /**
@@ -722,13 +717,8 @@ class TheWeekIsRearrangedAsAWholeTest {
     @Test
     @DisplayName("i DOMS dalla home con la domanda del numero aperta: la ripete e chiede di chiuderla")
     void anOpenProposalStopsTheDoms() {
-        app.myono.model.DailyCheckIn checkIn = mock(app.myono.model.DailyCheckIn.class);
-        when(checkIn.getCheckInDate()).thenReturn(WED);
-        when(checkIn.getSorenessLevel()).thenReturn(4);
-        when(checkIn.getSorenessAreasMask())
-                .thenReturn(app.myono.model.SorenessArea.maskOf(java.util.Set.of(app.myono.model.SorenessArea.LEGS)));
-        when(checkIn.getUpdatedAt()).thenReturn(java.time.Instant.now().minus(java.time.Duration.ofHours(2)));
-        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
+        when(checkIns.openFor(ATHLETE)).thenReturn(List.of(new app.myono.repository.DomsRepository.Doms(
+                app.myono.model.SorenessArea.LEGS, 4, WED)));
         when(repository.between(eq(ATHLETE), eq(WED), eq(THU))).thenReturn(List.of(quality, gymThu));
         operations.reportPain("SHOULDER", "LEFT", false, null, context("mi fa male la spalla"));
 
@@ -976,5 +966,37 @@ class TheWeekIsRearrangedAsAWholeTest {
                 SessionKind.STRENGTH, WED, null, true))).as("una palestra nemmeno").isTrue();
         assertThat(easyThursday.keepsHardOff(THU, new WeekRearranger.Session(UUID.randomUUID(), SportType.RUNNING,
                 SessionKind.EASY_RUN, WED, new BigDecimal("5"), true))).as("un lento sì").isFalse();
+    }
+
+    /**
+     * I DOMS detti in chat (30/11, DA-FARE §115 E). Roberto, trainer della prova: per un DOMS al petto il coach diceva «riprendi
+     * quando stai meglio». Ora sono una voce loro: la zona e il numero detto, da oggi; niente dolore, niente scala da 1 a 10.
+     */
+    @Test
+    @DisplayName("«ho i DOMS al petto, 4»: si scrive il DOMS di oggi, non un dolore; senza numero si chiede; una zona che non c'è no")
+    void domsFromTheChat() {
+        @SuppressWarnings("unchecked")
+        ObjectProvider<app.myono.repository.DomsRepository> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(checkIns);
+        operations.setDoms(provider);
+
+        assertThat(operations.reportDoms("chest", null, context("ho i DOMS al petto"))).containsEntry("status", "needs_level");
+        assertThat(operations.reportDoms("PETTO", 4, context("petto 4"))).containsEntry("status", "rejected");
+        org.mockito.Mockito.verifyNoInteractions(checkIns);
+
+        assertThat(operations.reportDoms("CHEST", 4, context("ho i DOMS al petto, 4"))).containsEntry("status", "recorded")
+                .hasEntrySatisfying("say", said -> assertThat(said.toString()).contains("never tell them to stop"));
+        org.mockito.Mockito.verify(checkIns).set(ATHLETE, app.myono.model.SorenessArea.CHEST, 4, WED);
+        assertThat(conversation.getPendingActionType()).as("nessuna scala del dolore").isNull();
+    }
+
+    /** «Ci convivo» lo dice l'atleta (dalla revisione del 30/11): senza le sue parole nel messaggio non si scrive. */
+    @Test
+    @DisplayName("ci convivo: senza le parole dell'atleta niente; un infortunio che non è aperto, gli aperti")
+    void livesWithNeedsTheirWords() {
+        assertThat(operations.markLivesWithInjury(UUID.randomUUID().toString(), "ci convivo", context("ho mal di schiena")))
+                .containsEntry("reason", "their_words_required");
+        assertThat(operations.markLivesWithInjury(UUID.randomUUID().toString(), "ci convivo",
+                context("con l'ernia ci convivo, mi alleno normalmente"))).containsEntry("reason", "injury_not_open");
     }
 }

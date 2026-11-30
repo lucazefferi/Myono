@@ -42,7 +42,7 @@ class ATiredZoneWaitsADayTest {
         WeekRearranger.Session tuesday = run(MONDAY.plusDays(1));
         List<WeekRearranger.Session> week = List.of(tuesday, run(MONDAY.plusDays(4)));
         Map<LocalDate, Set<SessionLoads.Region>> legs = WeekRearrangementService.tiredDays(Optional.of(
-                new PainAdaptation.Sore(EnumSet.of(SorenessArea.LEGS), 4, MONDAY)));
+                new PainAdaptation.Sore(EnumSet.of(SorenessArea.LEGS), 4, MONDAY)), MONDAY);
 
         WeekRearranger.Plan tired = WeekRearranger.rearrange(week, List.of(), WeekRearranger.Habits.none(), ask(legs));
         assertThat(tired.changes()).singleElement().satisfies(change -> {
@@ -56,13 +56,15 @@ class ATiredZoneWaitsADayTest {
     }
 
     @Test
-    @DisplayName("i DOMS valgono il giorno del check-up e il giorno dopo, nel loro distretto; senza DOMS niente")
+    @DisplayName("i DOMS valgono finché, scendendo di un punto al giorno, sono da 3 in su, nel loro distretto; senza DOMS niente")
     void theTiredDays() {
         assertThat(WeekRearrangementService.tiredDays(Optional.of(new PainAdaptation.Sore(
-                EnumSet.of(SorenessArea.SHOULDERS, SorenessArea.CALVES), 4, MONDAY))))
-                .containsOnlyKeys(MONDAY, MONDAY.plusDays(1))
+                EnumSet.of(SorenessArea.SHOULDERS, SorenessArea.CALVES), 4, MONDAY)), MONDAY))
+                .as("4 lunedì, 3 martedì, 2 mercoledì: si torna normali (30/11)").containsOnlyKeys(MONDAY, MONDAY.plusDays(1))
                 .containsEntry(MONDAY.plusDays(1), EnumSet.of(SessionLoads.Region.UPPER, SessionLoads.Region.LOWER));
-        assertThat(WeekRearrangementService.tiredDays(Optional.empty())).isEmpty();
+        assertThat(WeekRearrangementService.tiredDays(Optional.empty(), MONDAY)).isEmpty();
+        assertThat(WeekRearrangementService.tiredDays(Optional.of(new PainAdaptation.Sore(EnumSet.of(SorenessArea.LEGS), 5,
+                MONDAY)), MONDAY)).as("un 5 conta tre giorni").containsOnlyKeys(MONDAY, MONDAY.plusDays(1), MONDAY.plusDays(2));
     }
 
     @Test

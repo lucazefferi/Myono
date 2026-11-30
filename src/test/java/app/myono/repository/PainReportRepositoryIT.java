@@ -100,4 +100,23 @@ class PainReportRepositoryIT extends DatabaseIntegrationTestBase {
         pains.save(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6, MON.plusDays(1));
         assertThat(pains.openFor(athlete).get(0).ratedAt()).as("un numero nuovo sì").isAfter(rated);
     }
+
+    /** Un dolore che l'atleta non dice più scende di fascia (30/11, DA-FARE §115 A): i giorni si contano ancora dal suo numero. */
+    @Test
+    @DisplayName("scendere non sposta l'ultimo numero, non sale mai, e tocca solo l'atleta")
+    void aQuietPainIsLoweredWithoutMovingItsDay() {
+        UUID athlete = ItUsers.insert(jdbc, "dolore-scende");
+        UUID theirs = ItUsers.insert(jdbc, "dolore-scende-altrui");
+        pains.save(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 7, MON);
+        pains.save(theirs, BodyArea.KNEE, BodyArea.Side.RIGHT, 7, MON);
+        jdbc.update("UPDATE pain_reports SET rated_at = now() - interval '3 days' WHERE user_id = ?", athlete);
+        java.time.Instant rated = pains.openFor(athlete).get(0).ratedAt();
+
+        pains.lower(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 5);
+        pains.lower(athlete, BodyArea.KNEE, BodyArea.Side.RIGHT, 6);
+
+        assertThat(pains.openFor(athlete).get(0).intensity()).as("più basso dei due, mai più alto").isEqualTo(5);
+        assertThat(pains.openFor(athlete).get(0).ratedAt()).isEqualTo(rated);
+        assertThat(pains.intensityOf(theirs, BodyArea.KNEE, BodyArea.Side.RIGHT)).contains(7);
+    }
 }

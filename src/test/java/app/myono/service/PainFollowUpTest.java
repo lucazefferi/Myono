@@ -118,14 +118,14 @@ class PainFollowUpTest {
                 org.mockito.ArgumentMatchers.isNull()))
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row), List.of(), List.of())));
 
-        assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).contains("Nel check-up di martedì 06/10 hai"
-                + " segnato i muscoli indolenziti (gambe), e una seduta in arrivo li carica: te la propongo più leggera.");
+        assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).contains("Mi hai detto martedì 06/10 che hai i muscoli"
+                + " indolenziti (gambe), e una seduta in arrivo li carica: te la propongo un po\u2019 più leggera.");
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
                 .thenReturn(java.util.Optional.of(new WeekRearrangementService.DomsWeek(sore, List.of(row, row), List.of(), List.of())));
         assertThat(followUp.domsLine(ATHLETE, NOW, Locale.ITALIAN)).hasValueSatisfying(line -> assertThat(line)
-                .contains("2 sedute in arrivo li caricano: te le propongo più leggere"));
+                .contains("2 sedute in arrivo li caricano: te le propongo un po\u2019 più leggere"));
 
         org.mockito.Mockito.when(rearrangements.forDoms(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))

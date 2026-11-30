@@ -89,6 +89,15 @@ public class PainReportRepository {
                 java.sql.Timestamp.from(at), userId, area.name(), side.name());
     }
 
+    /**
+     * Il numero di un dolore che l'atleta non ha più detto scende alla fascia sotto (30/11, DA-FARE §115 A). Non tocca
+     * {@code rated_at}: i giorni senza risposta si contano ancora dall'ultimo numero dell'atleta, non da questo.
+     */
+    public void lower(UUID userId, BodyArea area, BodyArea.Side side, int intensity) {
+        jdbc.update("UPDATE pain_reports SET intensity = LEAST(intensity, ?) WHERE user_id = ? AND area = ? AND side = ?",
+                intensity, userId, area.name(), side.name());
+    }
+
     /** La riga se ne va: un dolore che diventa infortunio (V143). Un dolore passato passa da {@link #passed}. */
     public void forget(UUID userId, BodyArea area, BodyArea.Side side) {
         jdbc.update("DELETE FROM pain_reports WHERE user_id = ? AND area = ? AND side = ?",

@@ -940,6 +940,8 @@ public class DashboardCommentService {
                     // Gli obblighi sul dolore (15/11), che OneShotCoach aggiunge prima: un riquadro scritto prima non
                     // chiudeva con «non sono un dispositivo medico».
                     + SecureCoachPrompt.WHEN_IT_HURTS
+                    // Le cautele una volta per tutte le superfici (30/11): scritte nel blocco dei dolori, non nel sistema.
+                    + OpenInjuries.ALREADY_EXPLAINED
                     + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY
                     // Le istruzioni del 10/10 (sopra): riscriverle ritira i commenti scritti contro le vecchie.
                     + SPLIT_IS_THE_PLAN + NO_HEADING + TALK_ABOUT_WHAT_WAS_RUN

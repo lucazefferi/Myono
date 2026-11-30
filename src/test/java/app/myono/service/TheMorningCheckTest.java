@@ -79,8 +79,8 @@ class TheMorningCheckTest {
         when(store.of(ATHLETE, TODAY)).thenReturn(Optional.empty());
         when(coach.askForAdvice(eq(ATHLETE), eq(MorningCheck.FEATURE), anyString(), anyString(), any()))
                 .thenReturn(GymCoachReply.answered(WHY));
-        DailyCheckInRepository checkIns = mock(DailyCheckInRepository.class);
-        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(Optional.empty());
+        app.myono.repository.DomsRepository checkIns = mock(app.myono.repository.DomsRepository.class);
+        when(checkIns.openFor(ATHLETE)).thenReturn(List.of());
         when(pains.openFor(ATHLETE)).thenReturn(List.of());
         ExerciseCatalog catalog = mock(ExerciseCatalog.class);
         when(catalog.find(any())).thenReturn(Optional.empty());

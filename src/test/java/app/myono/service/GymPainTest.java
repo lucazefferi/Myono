@@ -37,8 +37,8 @@ class GymPainTest {
     private final TrainingPlanExerciseRepository exercises = mock(TrainingPlanExerciseRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final app.myono.repository.PainReportRepository pains = mock(app.myono.repository.PainReportRepository.class);
-    private final app.myono.repository.DailyCheckInRepository checkIns =
-            mock(app.myono.repository.DailyCheckInRepository.class);
+    private final app.myono.repository.DomsRepository checkIns =
+            mock(app.myono.repository.DomsRepository.class);
     private final app.myono.repository.AthleteInjuryRepository injuries =
             mock(app.myono.repository.AthleteInjuryRepository.class);
     private final app.myono.repository.RecentTrainingRepository recent =
@@ -370,12 +370,12 @@ class GymPainTest {
 
     // ---------- i DOMS del check-up (lotto 3, 06/10) ----------
 
+    /** I DOMS detti (V267, 30/11): il livello e il giorno in cui è stato detto, {@code hoursAgo} ore fa. */
     private void sore(int level, int hoursAgo, app.myono.model.SorenessArea... areas) {
-        app.myono.model.DailyCheckIn checkIn = mock(app.myono.model.DailyCheckIn.class);
-        when(checkIn.getSorenessLevel()).thenReturn(level);
-        when(checkIn.getSorenessAreasMask()).thenReturn(app.myono.model.SorenessArea.maskOf(java.util.Set.of(areas)));
-        when(checkIn.getUpdatedAt()).thenReturn(NOW.minus(java.time.Duration.ofHours(hoursAgo)));
-        when(checkIns.findLatestByUserId(ATHLETE)).thenReturn(java.util.Optional.of(checkIn));
+        java.time.LocalDate said = java.time.LocalDate.ofInstant(NOW.minus(java.time.Duration.ofHours(hoursAgo)),
+                InjuryWindow.ROME);
+        when(checkIns.openFor(ATHLETE)).thenReturn(java.util.Arrays.stream(areas)
+                .map(area -> new app.myono.repository.DomsRepository.Doms(area, level, said)).toList());
     }
 
     /**
@@ -383,26 +383,29 @@ class GymPainTest {
      * 06/10 la finestra: 48 ore dal check-up. Nessuna riga in {@code pain_reports}: i DOMS passano da soli.
      */
     @Test
-    @DisplayName("gambe 4/5 nel check-up di ieri: lo squat il 20% in meno, con la causa; la panca niente")
+    @DisplayName("gambe 4/5 dette oggi: lo squat il 5% in meno, con la causa; a 5 il 10%; la panca niente")
     void domsFromTheCheckUp() {
-        sore(4, 20, app.myono.model.SorenessArea.LEGS);
+        sore(4, 1, app.myono.model.SorenessArea.LEGS);
         GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
 
-        assertThat(squat.text()).isEqualTo("Questo esercizio carica muscoli che nel check-up hai segnato indolenziti"
-                + " (gambe): ti consiglio di abbassare il carico a 50\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
+        assertThat(squat.text()).isEqualTo("Questo esercizio carica muscoli che mi hai detto indolenziti"
+                + " (gambe): ti consiglio di abbassare il carico a 59\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
         assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
         assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW)).as("«Usa» ricalcola anche dai DOMS")
-                .hasValueSatisfying(keeps -> assertThat(keeps).isEqualByComparingTo("0.8"));
+                .hasValueSatisfying(keeps -> assertThat(keeps).isEqualByComparingTo("0.95"));
+        sore(5, 1, app.myono.model.SorenessArea.LEGS);
+        assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW))
+                .hasValueSatisfying(keeps -> assertThat(keeps).isEqualByComparingTo("0.90"));
     }
 
     @Test
-    @DisplayName("DOMS da 3, un check-up di tre giorni fa, o nessuna zona: niente avviso")
+    @DisplayName("DOMS da 2, uno da 4 di tre giorni fa (oggi a 1), o nessuna zona: niente avviso")
     void domsBelowFourOrOlderSayNothing() {
         var squat = exercise("Barbell_Squat", null, set("62.5", "62.5", false));
-        sore(3, 20, app.myono.model.SorenessArea.LEGS);
+        sore(2, 1, app.myono.model.SorenessArea.LEGS);
         assertThat(adviceFor(squat)).isNull();
-        sore(5, 49, app.myono.model.SorenessArea.LEGS);
-        assertThat(adviceFor(squat)).as("oltre le 48 ore").isNull();
+        sore(4, 72, app.myono.model.SorenessArea.LEGS);
+        assertThat(adviceFor(squat)).as("un punto in meno al giorno").isNull();
         sore(5, 20);
         assertThat(adviceFor(squat)).as("nessuna zona segnata").isNull();
     }

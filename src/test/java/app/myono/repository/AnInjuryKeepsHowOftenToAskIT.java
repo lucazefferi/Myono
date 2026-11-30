@@ -42,19 +42,42 @@ class AnInjuryKeepsHowOftenToAskIT extends DatabaseIntegrationTestBase {
 
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().checkEvery(7)).as("non letto: sette").isEqualTo(7);
 
-        assertThat(injuries.writeCheckInterval(id, other, (short) 2, readOf)).as("non sua").isZero();
-        assertThat(injuries.writeCheckInterval(id, athlete, (short) 28, readOf)).isEqualTo(1);
+        assertThat(injuries.writeCheckInterval(id, other, (short) 2, "TENDINOPATHY", readOf)).as("non sua").isZero();
+        assertThat(injuries.writeCheckInterval(id, athlete, (short) 28, "TENDINOPATHY", readOf)).isEqualTo(1);
 
         AthleteInjury read = injuries.findByIdAndUserId(id, athlete).orElseThrow();
         assertThat(read.checkIntervalIsCurrent()).isTrue();
         assertThat(read.checkEvery(7)).isEqualTo(28);
 
-        assertThat(injuries.writeCheckInterval(id, athlete, null, readOf)).as("letta, senza numero").isEqualTo(1);
+        assertThat(injuries.writeCheckInterval(id, athlete, null, "TENDINOPATHY", readOf)).as("letta, senza numero").isEqualTo(1);
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().checkEvery(7)).isEqualTo(7);
 
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 31, readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 31, "TENDINOPATHY", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 1, readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 1, "TENDINOPATHY", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
+        // La natura (30/11, V266): solo dall'elenco chiuso di InjuryNature.
+        assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().nature())
+                .isEqualTo(app.myono.model.InjuryNature.TENDINOPATHY);
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 7, "BROKEN_LEG", readOf))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    /** «Ci convivo» (30/11, V268): solo un infortunio aperto, e solo dell'atleta. */
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("ci convivo si scrive solo sull'infortunio aperto dell'atleta")
+    void onlyTheirOpenInjuryIsLivedWith() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "convive");
+        UUID other = app.myono.ItUsers.insert(jdbc, "convive-altro");
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO athlete_injuries (id, user_id, name, started_on) VALUES (?, ?, 'Ernia L5 S1', DATE '2026-01-10')",
+                id, athlete);
+
+        assertThat(injuries.markLivesWith(id, other)).as("non sua").isZero();
+        assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().livesWith()).isFalse();
+        assertThat(injuries.markLivesWith(id, athlete)).isEqualTo(1);
+        assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().livesWith()).isTrue();
+        jdbc.update("UPDATE athlete_injuries SET resolved_on = DATE '2026-11-01' WHERE id = ?", id);
+        assertThat(injuries.markLivesWith(id, athlete)).as("guarito").isZero();
     }
 }

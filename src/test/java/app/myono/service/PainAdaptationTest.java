@@ -490,7 +490,7 @@ class PainAdaptationTest {
 
     /** Luca, 06/10: «tutta questa logica dei 3 lotti deve funzionare per tutti gli sport». */
     @Test
-    @DisplayName("gambe 4/5 nel check-up di lunedì: la corsa di lunedì e di martedì il 20% in meno; mercoledì, il nuoto, la palestra no")
+    @DisplayName("gambe 4/5 lunedì: la corsa di lunedì e di martedì (a 3) il 5% in meno; mercoledì (a 2), il nuoto, la palestra no")
     void domsShortenWhatLoadsThoseMusclesForTwoDays() {
         PainAdaptation.Planned today = run(MON, SessionKind.EASY_RUN, "10");
         PainAdaptation.Planned tomorrow = run(MON.plusDays(1), SessionKind.QUALITY, "8");
@@ -505,35 +505,45 @@ class PainAdaptationTest {
                 List.of(today, tomorrow, thirdDay, swim, gym, bare, metcon));
 
         assertThat(rows).extracting(row -> row.session().id()).containsExactly(today.id(), tomorrow.id(), metcon.id());
-        assertThat(rows.get(0).reduce().km()).isEqualByComparingTo("8");
-        assertThat(rows.get(2).reduce().min()).isEqualTo(35);
+        assertThat(rows.get(0).reduce().km()).as("il 5% in meno (30/11; era il 20%)").isEqualByComparingTo("9.5");
+        assertThat(rows.get(2).reduce().min()).as("45 minuti il 5% in meno, a cinque minuti").isEqualTo(40);
         assertThat(rows).allSatisfy(row -> {
             assertThat(row.drop()).isNull();
             assertThat(row.easy()).isFalse();
         });
-        assertThat(PainAdaptation.domsRows(legs(MON.minusDays(1)), MON, List.of(tomorrow)))
-                .as("check-up di domenica: martedì è fuori dalle 48 ore").isEmpty();
+        assertThat(PainAdaptation.domsRows(new PainAdaptation.Sore(java.util.Set.of(app.myono.model.SorenessArea.LEGS), 3,
+                MON), MON, List.of(tomorrow))).as("a 3 oggi, martedì è a 2: normale").isEmpty();
+        assertThat(PainAdaptation.domsRows(new PainAdaptation.Sore(java.util.Set.of(app.myono.model.SorenessArea.LEGS), 5,
+                MON), MON, List.of(today)).get(0).reduce().km()).as("a 5, il 10% in meno").isEqualByComparingTo("9");
     }
 
+    /**
+     * Dal 30/11 (DA-FARE §115 E): i DOMS sono una voce loro, dal check-up e dalla chat, e scendono di un punto al giorno. Luca:
+     * «DOMS 3-4 5% in meno, DOMS 5 10% in meno, DOMS 1-2 rimane uguale»; «una DOMS a 4 dopo 2 giorni va a 2 e si ricomincia
+     * ad allenarsi normale».
+     */
     @Test
-    @DisplayName("i DOMS contano da 4 su 5, con una zona, nelle 48 ore del check-up")
+    @DisplayName("i DOMS contano da 3, scendono di un punto al giorno; 3-4 il 5% in meno, 5 il 10%, 1-2 niente")
     void whichDomsCount() {
-        java.time.Instant now = java.time.Instant.parse("2026-10-06T08:00:00Z");
-        app.myono.model.DailyCheckIn checkIn = org.mockito.Mockito.mock(app.myono.model.DailyCheckIn.class);
-        org.mockito.Mockito.when(checkIn.getCheckInDate()).thenReturn(MON.plusDays(1));
-        org.mockito.Mockito.when(checkIn.getSorenessLevel()).thenReturn(4);
-        org.mockito.Mockito.when(checkIn.getSorenessAreasMask())
-                .thenReturn(app.myono.model.SorenessArea.maskOf(java.util.Set.of(app.myono.model.SorenessArea.LEGS)));
-        org.mockito.Mockito.when(checkIn.getUpdatedAt()).thenReturn(now.minus(java.time.Duration.ofHours(2)));
+        LocalDate tuesday = MON.plusDays(1);
+        var legs = new app.myono.repository.DomsRepository.Doms(app.myono.model.SorenessArea.LEGS, 4, tuesday);
 
-        assertThat(PainAdaptation.Sore.of(java.util.Optional.of(checkIn), now)).get()
-                .satisfies(sore -> assertThat(sore.parts()).containsExactlyInAnyOrder(BodyArea.QUADS,
-                        BodyArea.HAMSTRINGS));
-        org.mockito.Mockito.when(checkIn.getSorenessLevel()).thenReturn(3);
-        assertThat(PainAdaptation.Sore.of(java.util.Optional.of(checkIn), now)).isEmpty();
-        org.mockito.Mockito.when(checkIn.getSorenessLevel()).thenReturn(5);
-        org.mockito.Mockito.when(checkIn.getUpdatedAt()).thenReturn(now.minus(java.time.Duration.ofHours(49)));
-        assertThat(PainAdaptation.Sore.of(java.util.Optional.of(checkIn), now)).isEmpty();
-        assertThat(PainAdaptation.Sore.of(java.util.Optional.empty(), now)).isEmpty();
+        assertThat(PainAdaptation.Sore.of(java.util.List.of(legs), tuesday)).get()
+                .satisfies(sore -> {
+                    assertThat(sore.parts()).containsExactlyInAnyOrder(BodyArea.QUADS, BodyArea.HAMSTRINGS);
+                    assertThat(sore.level()).isEqualTo(4);
+                });
+        assertThat(PainAdaptation.Sore.of(java.util.List.of(legs), tuesday.plusDays(1))).get()
+                .satisfies(sore -> assertThat(sore.level()).as("il giorno dopo, 3").isEqualTo(3));
+        assertThat(PainAdaptation.Sore.of(java.util.List.of(legs), tuesday.plusDays(2))).as("due giorni dopo, 2: normale")
+                .isEmpty();
+        assertThat(PainAdaptation.Sore.of(java.util.List.of(new app.myono.repository.DomsRepository.Doms(
+                app.myono.model.SorenessArea.CHEST, 2, tuesday)), tuesday)).isEmpty();
+        assertThat(PainAdaptation.Sore.of(java.util.List.of(), tuesday)).isEmpty();
+
+        assertThat(PainAdaptation.domsKeeps(2)).isEqualByComparingTo("1");
+        assertThat(PainAdaptation.domsKeeps(3)).isEqualByComparingTo("0.95");
+        assertThat(PainAdaptation.domsKeeps(4)).isEqualByComparingTo("0.95");
+        assertThat(PainAdaptation.domsKeeps(5)).isEqualByComparingTo("0.90");
     }
 }

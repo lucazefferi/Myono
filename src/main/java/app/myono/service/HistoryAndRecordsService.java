@@ -554,6 +554,17 @@ public class HistoryAndRecordsService {
     }
 
     /**
+     * «Ci convivo, mi alleno normalmente» (30/11, V268, DA-FARE §115 F): da lì l'infortunio non alleggerisce e non porta
+     * cautele, resta solo il divieto del carico pesante sulla sua zona.
+     *
+     * @return se l'infortunio era aperto e suo
+     */
+    @Transactional
+    public boolean liveWith(UUID userId, UUID injuryId) {
+        return injuryId != null && injuries.markLivesWith(injuryId, userId) == 1;
+    }
+
+    /**
      * Quanti infortuni aperti può avere un atleta. Deciso da Luca il 25/09: <i>«Massimo 10
      * infortuni aperti, poi ti dice che non puoi»</i>. Quelli guariti non contano: restano nello
      * storico. Senza un tetto la home e ogni coach li leggevano tutti a ogni richiesta (scan S-237).

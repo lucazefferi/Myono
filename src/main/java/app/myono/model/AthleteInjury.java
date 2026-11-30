@@ -67,6 +67,21 @@ public class AthleteInjury {
     @Column(name = "check_every_days", insertable = false, updatable = false)
     private Short checkEveryDays;
 
+    /**
+     * Che cosa è (30/11, V266, DA-FARE §115 C): letta dal coach insieme alla cadenza, con la stessa impronta; null finché non è
+     * letta. Decide per quanti giorni limita ({@link #limitsOn}).
+     */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "nature", length = 32, insertable = false, updatable = false)
+    private InjuryNature nature;
+
+    /**
+     * Se l'atleta ci convive e si allena normalmente (30/11, V268, DA-FARE §115 F): da lì non alleggerisce e non porta cautele,
+     * resta solo il divieto del carico pesante sulla sua zona. Lo scrive una query sua, quando l'atleta lo dice in chat.
+     */
+    @Column(name = "lives_with", insertable = false, updatable = false)
+    private boolean livesWith;
+
     /** L'impronta del nome e della nota su cui è stata fatta la lettura ({@link #fingerprintOf}), o null. */
     @Column(name = "check_read_of", length = 64, insertable = false, updatable = false)
     private String checkReadOf;
@@ -110,20 +125,79 @@ public class AthleteInjury {
         }
     }
 
-    /** Se la lettura dell'intervallo è stata fatta sul nome e sulla nota di adesso. */
+    /**
+     * Se la lettura dell'intervallo è stata fatta sul nome e sulla nota di adesso, natura compresa: una lettura di prima del
+     * 30/11, senza la natura, si rifà una volta.
+     */
     public boolean checkIntervalIsCurrent() {
-        return checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note));
+        return natureIsRead();
+    }
+
+    /** La natura letta, o la più prudente quando non lo è ancora ({@link InjuryNature#NEUROLOGICAL_OR_OTHER}). */
+    public InjuryNature nature() {
+        return natureIsRead() ? nature : InjuryNature.NEUROLOGICAL_OR_OTHER;
+    }
+
+    /**
+     * Se oggi l'infortunio limita ancora la scheda e le sedute (30/11, DA-FARE §115 C): fino ai giorni della sua natura dal suo
+     * inizio, o dal giorno di un dolore nuovo nella sua zona ({@code painSince}, null senza). Dopo è «da allenare con
+     * attenzione». Un infortunio senza giorno d'inizio limita sempre.
+     */
+    public boolean limitsOn(LocalDate today, LocalDate painSince) {
+        if (startedOn == null || today == null) {
+            return true;
+        }
+        LocalDate from = painSince != null && painSince.isAfter(startedOn) ? painSince : startedOn;
+        return today.isBefore(from.plusDays(nature().days()));
     }
 
     /** Ogni quanti giorni chiedere com'è adesso: la lettura, se è di adesso e ha un numero; altrimenti {@code fallback}. */
     public int checkEvery(int fallback) {
-        return checkIntervalIsCurrent() && checkEveryDays != null ? checkEveryDays : fallback;
+        // Sull'impronta sola, non sulla natura: una lettura di prima del 30/11 ha i suoi giorni ma non la natura, e finché non
+        // si rilegge la sua cadenza resta quella (dalla revisione del 30/11: tornava a sette, e una frattura si richiedeva).
+        return readOfNow() && checkEveryDays != null ? checkEveryDays : fallback;
+    }
+
+    /** Se la lettura è stata fatta sul nome e sulla nota di adesso. */
+    private boolean readOfNow() {
+        return checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note));
+    }
+
+    /** Se la natura è stata letta sul nome e sulla nota di adesso: senza, il coach non la dice. */
+    public boolean natureIsRead() {
+        return nature != null && readOfNow();
+    }
+
+    /** Quando l'atleta l'ha registrato: da lì il coach l'ha spiegato. */
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    /** Il momento in cui è stato registrato, per le prove che non passano dal database: l'orologio vero no. */
+    public void recordedAt(Instant at) {
+        this.createdAt = at;
     }
 
     /** La lettura, per le prove che non passano dal database. */
     public void readCheckInterval(Short days, String readOf) {
         this.checkEveryDays = days;
         this.checkReadOf = readOf;
+    }
+
+    /** Se l'atleta ci convive e si allena normalmente ({@link #livesWith}). */
+    public boolean livesWith() {
+        return livesWith;
+    }
+
+    /** «Ci convivo», per le prove che non passano dal database. */
+    public void liveWith() {
+        this.livesWith = true;
+    }
+
+    /** La lettura con la natura, per le prove che non passano dal database. */
+    public void readCheckInterval(Short days, InjuryNature nature, String readOf) {
+        readCheckInterval(days, readOf);
+        this.nature = nature;
     }
 
     public BodyArea.Side getBodySide() {

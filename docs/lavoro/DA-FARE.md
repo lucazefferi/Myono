@@ -5120,6 +5120,57 @@ senza dirlo, sette palestre che non scrivono schede, la scheda svuotata), sei lo
 **Nel codice c'è solo il lotto 1** (l'attesa sul «Sì», DECISIONI 2026-11-29 (4)); il resto no. **Se non si fa:** chi fa scrivere le schede a Myono le vede solo dopo aver confermato, e ogni
 conferma lenta sembra un bottone rotto.
 
+## 115. Il dolore calibrato: prudente quanto serve, non di più — *fatto il 30/11 (A-F), aspetta la rilettura di Davide della tabella C*
+
+**Cosa non va.** Roberto, trainer della prova B2B, 30/11: *«quella degli infortuni e dolori vari è bella ma non ti fa fare più
+niente: se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»*; *«per un semplice DOMS al petto
+[ai miei ragazzi] diceva allora riprendi quando stai meglio [...] in pratica lo fermava quasi»*; *«e a me peggio ancora: con
+ernia L5 S1 e dolore alle spalle e collo, addio»*. Luca: *«avevo notato anche io fosse fin troppo conservativo [...] non possiamo
+correre il rischio che consigli di fare squat con 120 kg se segnali un dolore alla schiena. Bisogna calibrarlo bene»*.
+
+**Le cause trovate nel codice (30/11)**: un dolore senza risposte resta aperto e al settimo giorno diventa infortunio da solo
+(`applyInjury`), e da lì le sedute restano alleggerite fino alla guarigione; in palestra da 6 in su esce ogni esercizio della zona
+(`GymCatalogue`), e per la spalla da 3; le regole delle schede dicono «do not load that area heavily» per ogni infortunio, dolore o
+limitazione (`GymRules.TEXT`); le cautele si ripetono su più superfici.
+
+**Deciso da Luca (30/11)**:
+- **A. Un dolore senza risposta a «com'è adesso?»**: dopo 3 giorni scende di una fascia, dopo 7 si chiude con una riga in chat.
+  **Solo i dolori**: un infortunio non si chiude così, ha i tempi della sua natura (C). Un dolore diventa infortunio solo se
+  l'atleta lo conferma.
+- **B. In palestra**: da 6 in su escono solo gli esercizi pesanti per la zona e il carico assiale (squat e stacchi con il
+  bilanciere, affondi carichi); restano le varianti guidate e leggere, a carico ridotto. Da 3 a 5 restano tutti, con il 20% in
+  meno, come la corsa. Con un dolore alla schiena lo squat pesante esce sempre.
+- **C. Un infortunio smette di limitare la scheda e diventa «da allenare con attenzione»** dopo i giorni della sua natura,
+  **contati dal giorno dell'infortunio**, se nel frattempo non ci sono dolori nuovi nella zona (un dolore nuovo fa ripartire il
+  conto), e il coach chiede se è guarito: contrattura 7 · distorsione lieve 14, grave 30 · strappo muscolare 15 · tendinopatia 20 ·
+  frattura semplice 30 · lussazione 45 · menisco operato 60 · frattura complessa o operata 60 · altra operazione 60 · crociato
+  anteriore operato 90 · **neurologico o altro (un'ernia, un nervo, quello che non si sa) 90**. Gli altri numeri della tabella
+  li ha proposti Claude e Luca li ha accettati; da far rileggere a Davide. La natura la legge il modello una volta, come la
+  cadenza di oggi (`InjuryCadenceReader`), da un elenco chiuso.
+- **D. Le cautele si dicono una volta per tutte le superfici** (chat, riquadri, buongiorno), non una per superficie.
+
+**Deciso anche E ed F (30/11**, Luca: *«E F ok»*):
+- **E. I DOMS sono una voce loro, non un dolore** (Luca, 30/11): *«una voce ricavata dalle chat e dal check-up [...] quando
+  qualche utente lo scrive in chat il coach si crea una sua nota [...] si memorizza quel DOMS, e le DOMS hanno valenza, ogni giorno
+  scendono di un punto a meno che il check-up non dica diversamente»*.
+  - **Da dove arriva**: dal check-up, come oggi (zone e numero da 1 a 5), e dalla chat: «ho i DOMS al petto» non apre un dolore,
+    né «riprendi quando stai meglio». Il modello dice solo dove; il numero da 1 a 5 lo chiede il server con i bottoni, come per il
+    dolore. *(30/11: fatto senza i bottoni - il numero è quello che l'atleta scrive, e senza numero il modello
+    lo chiede a parole; i bottoni restano da fare.)*
+  - **Ogni giorno scende di un punto**, finché un check-up non dice un numero diverso, che lo sostituisce. A 0 non c'è più.
+  - **Quanto alleggerisce** gli esercizi e le sedute che caricano quei muscoli: **DOMS 1-2 niente · 3-4 il 5% in meno · 5 il 10% in
+    meno**. Sostituisce la regola di oggi (dal 4 su 5, il 20% in meno per 48 ore, `PainAdaptation.DOMS_FROM`). Esempio: un DOMS a 4
+    lunedì alleggerisce del 5%, martedì è 3 e ancora del 5%, mercoledì è 2 e si torna normali.
+- **F. Una condizione con cui l'atleta convive** (un'ernia L5-S1 nota, la spalla di sempre): l'atleta dice «ci convivo, mi alleno
+  normalmente», e da lì vale solo il divieto del carico assiale pesante sulla zona (B), senza cautele ripetute; un dolore nuovo in
+  quella zona riapre la regola di sempre.
+
+**Prima di scrivere codice**: le schermate o le parole esatte di Roberto (cosa ha segnalato, il numero, da quando, cosa ha
+cambiato l'app), per riprodurre il difetto; poi le prove viste fallire, Davide sulle soglie di C.
+
+**Se non si fa.** Chi ha un dolore o un infortunio smette di usare il coach, o smette di dirgli i dolori: e allora la prudenza che
+serve, quella sul carico pesante, non arriva più.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
@@ -5193,6 +5244,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§112** | Schede di palestra: l'intensità (RIR) e quello che Davide deve rileggere | dal 28/11 le schede le progetta il modello con le regole di Davide come contesto; restano l'intensità per esercizio (lotto 2, con una migrazione), la rilettura di `GymRules.TEXT`, un campione di schede vere dopo il rilascio, la riscrittura di un testo trattenuto; la progressione non si tocca | Davide: `GymRules.TEXT`, la dose per gli sport di resistenza (3-4×5 al posto di 3×8) e la regola dai 60 anni; il rilascio, per il campione | in lista (28/11) |
 | **§113** | Ottimizzare le sincronizzazioni | i dati da fuori senza aprire l'app: HealthKit in sottofondo su iPhone, un lavoro periodico su Android, la notifica con il §101, Garmin diretto se Garmin ci accetta | il conto di GitHub Actions, il programma partner di Garmin | in lista (29/11) |
 | **§114** | «Nuovo piano»: prima le schede di Myono, poi i mesi | la specifica è in `SCHEDE-PRIMA-DEL-PIANO.md`: schede scritte in sottofondo e modificabili prima dei mesi, «Sì» senza modello, tre difetti trovati, sei lotti | la lettura di Luca; le sei decisioni sono prese (29/11) | **specifica scritta il 29/11, da approvare; il lotto 1 è fatto (29/11)** |
+| **§115** | Il dolore calibrato | un dolore senza risposta scende in 3 giorni e si chiude in 7; in palestra da 6 escono solo i pesanti e il carico assiale, da 3 a 5 il 20%; un infortunio limita per i giorni della sua natura (7-90, dal giorno dell'infortunio); le cautele una volta; i DOMS una voce loro che scende di un punto al giorno (1-2 niente, 3-4 il 5%, 5 il 10%); la condizione con cui si convive | il caso vero di Roberto; Davide sulla tabella degli infortuni | fatto (30/11): restano i bottoni dei DOMS in chat e il comando «ci convivo» sulla pagina degli infortuni |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |

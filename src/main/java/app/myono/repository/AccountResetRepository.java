@@ -165,6 +165,8 @@ public class AccountResetRepository {
         "pain_reports",
         // E i dolori detti passati (V256, 27/11): l'ora in cui un dolore se n'è andato, che senza i dolori non dice niente.
         "pains_passed",
+        // I DOMS (V267, 30/11): come i dolori, cose successe.
+        "doms_reports",
         "athlete_records",
         // La decisione "questo record non contarlo" riguarda numeri calcolati da attivita' e serie:
         // se quelle se ne vanno, la decisione non ha piu' niente da nascondere. Tenerla vorrebbe

@@ -56,8 +56,9 @@ public class OpenInjuries {
 
     /** Il blocco per questo atleta, o niente quando non ha infortuni aperti né dolori detti alla chat. */
     public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
-        appendTo(text, history.openInjuries(userId), today);
-        appendPains(text, pains.openFor(userId), today);
+        List<PainReportRepository.PainReport> open = pains.openFor(userId);
+        appendTo(text, history.openInjuries(userId), open, today);
+        appendPains(text, open, today);
         // Una lettura sola quando non c'è niente; il fuso solo per dire l'ora di quello che c'è. Senza un giorno di
         // riferimento non si dice quando: le prove che non lo danno.
         if (today == null) {
@@ -119,11 +120,16 @@ public class OpenInjuries {
      */
     public String fingerprint(UUID userId, List<PainReport> openPains) {
         StringBuilder facts = new StringBuilder();
+        List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
         for (AthleteInjury injury : history.openInjuries(userId)) {
+            // La natura, «ci convivo» e i giorni passati cambiano il blocco (30/11): nell'impronta, o i riquadri restano con le
+            // cautele di prima.
             facts.append(injury.getId()).append('|').append(injury.getName()).append('|')
-                    .append(injury.getStartedOn()).append('|').append(injury.getNote()).append(';');
+                    .append(injury.getStartedOn()).append('|').append(injury.getNote()).append('|')
+                    .append(injury.natureIsRead() ? injury.nature() : "").append('|').append(injury.livesWith()).append('|')
+                    .append(InjuryWindow.stillLimits(injury, open, LocalDate.now(InjuryWindow.ROME))).append(';');
         }
-        return facts.append(painFingerprint(openPains != null ? openPains : pains.openFor(userId))).toString();
+        return facts.append(painFingerprint(open)).toString();
     }
 
     /**
@@ -137,6 +143,28 @@ public class OpenInjuries {
                     .append(PainAdaptation.Band.of(pain.intensity())).append('|').append(pain.startedOn()).append(';');
         }
         return facts.toString();
+    }
+
+    /**
+     * Le cautele si dicono una volta, per tutte le superfici (30/11, DA-FARE §115 D). Roberto, trainer della prova: <i>«se le
+     * dici ho questo o quello ti continua a dire stai attento qui, stai attento là»</i>. La regola «SAY IT ONCE» di
+     * {@link SecureCoachPrompt#WHEN_IT_HURTS} chiedeva a ogni superficie di capire da sé se l'aveva già detto, e la chat, i
+     * riquadri e il buongiorno non si vedono fra loro. Ora lo dice il server, dal giorno: un dolore o un infortunio detto prima di
+     * oggi è «già spiegato» per tutti. Un'istruzione fuori dal prompt di sistema: entra nell'impronta dei riquadri
+     * ({@code DashboardCommentService.PROMPT_FINGERPRINT}).
+     */
+    static final String ALREADY_EXPLAINED = "- ALREADY EXPLAINED marks one the athlete was told about on an earlier day, on"
+            + " some surface: do not give again the reading, the care measures (ice, heat, rest, what to avoid) or the"
+            + " warning signs, and do not tell them to be careful. Name it in a few words only when it changes what you"
+            + " say today, and add only what is new; if nothing about it is new, say nothing about it.\n";
+
+    /**
+     * Se l'atleta ha registrato l'infortunio prima di oggi: dal giorno in cui l'ha detto, non da quando è cominciato (dalla
+     * revisione del 30/11: un infortunio di cinque giorni fa segnato oggi arrivava «già spiegato», senza esserlo mai stato).
+     */
+    private static boolean toldBefore(AthleteInjury injury, LocalDate today) {
+        return today != null && injury.getCreatedAt() != null
+                && LocalDate.ofInstant(injury.getCreatedAt(), InjuryWindow.ROME).isBefore(today);
     }
 
     /**
@@ -158,8 +186,12 @@ public class OpenInjuries {
                 text.append(", ").append(pain.side().name().toLowerCase(java.util.Locale.ROOT));
             }
             text.append(": ").append(pain.intensity()).append("/10, since ").append(pain.startedOn())
-                    .append(" (").append(days).append(" day(s) ago)\n");
+                    .append(" (").append(days).append(" day(s) ago)").append(days > 0 ? "; ALREADY EXPLAINED" : "")
+                    .append('\n');
         });
+        if (open.stream().limit(MOST).anyMatch(pain -> ChronoUnit.DAYS.between(pain.startedOn(), today) > 0)) {
+            text.append(ALREADY_EXPLAINED);
+        }
         // 04/11 (DA-FARE §54): «passato» ha lo strumento suo, la X della pagina detta in chat, che rimette le sedute.
         text.append("- Advise around it. If they say it changed, call reportPain again; if they say it has passed,")
                 .append(" proposePainGone; if they mention it without a number, askHowItIsNow. In the gym the")
@@ -170,6 +202,18 @@ public class OpenInjuries {
 
     /** Il testo, separato dalla lettura perché una prova possa renderlo senza un database. */
     static void appendTo(StringBuilder text, List<AthleteInjury> open, LocalDate today) {
+        appendTo(text, open, List.of(), today);
+    }
+
+    /**
+     * Il blocco degli infortuni. Dal 30/11 (DA-FARE §115 C) ognuno con la sua natura, e quello oltre i giorni della sua natura
+     * detto come tale: si allena con attenzione, non gli si gira intorno, e il coach chiede se è guarito. Roberto, trainer della
+     * prova: <i>«se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»</i>.
+     *
+     * @param openPains i dolori aperti: uno nella zona di un infortunio ne fa ripartire i giorni
+     */
+    static void appendTo(StringBuilder text, List<AthleteInjury> open, List<PainReportRepository.PainReport> openPains,
+            LocalDate today) {
         if (open == null || open.isEmpty()) {
             return;
         }
@@ -184,6 +228,20 @@ public class OpenInjuries {
                     text.append(" (").append(days).append(" day(s) ago)");
                 }
             }
+            if (injury.natureIsRead()) {
+                text.append("; kind: ").append(injury.nature().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+            }
+            if (toldBefore(injury, today)) {
+                text.append("; ALREADY EXPLAINED");
+            }
+            if (injury.livesWith()) {
+                text.append("; THEY LIVE WITH IT AND TRAIN NORMALLY: the gym already leaves out heavy loads on that area;")
+                        .append(" otherwise do not plan around it, and never tell them to be careful about it");
+            } else if (today != null && !InjuryWindow.stillLimits(injury, openPains, today)) {
+                text.append("; PAST THE USUAL RECOVERY FOR ITS KIND (").append(injury.nature().days())
+                        .append(" days) with no new pain there: train that area with control, do not plan around it,")
+                        .append(" and ask once whether it has healed");
+            }
             if (injury.getNote() != null && !injury.getNote().isBlank()) {
                 String note = injury.getNote().strip().replaceAll("\\s+", " ");
                 text.append("; their note: \"")
@@ -192,11 +250,16 @@ public class OpenInjuries {
             }
             text.append('\n');
         });
+        if (open.stream().limit(MOST).anyMatch(injury -> toldBefore(injury, today))) {
+            text.append(ALREADY_EXPLAINED);
+        }
         if (open.size() > MOST) {
             text.append("- and ").append(open.size() - MOST)
                     .append(" more still open, not listed: ask which of them still limit them.\n");
         }
-        text.append("- EVERY RECOMMENDATION FITS AROUND THESE. Say what changes because of them -")
+        text.append("- EVERY RECOMMENDATION FITS AROUND THESE, except the ones PAST THE USUAL RECOVERY and the ones THEY")
+                .append(" LIVE WITH. If they say they live with one and train normally, call markLivesWithInjury. Say what changes")
+                .append(" because of them -")
                 .append(" the load, the movement, the surface, the volume - and never propose what")
                 .append(" they make risky. When one of them changes your advice, name it: that is")
                 .append(" what makes the advice theirs rather than anybody's.\n")

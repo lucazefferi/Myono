@@ -326,7 +326,10 @@ questa scelta chiude. Una disciplina nuova in `SportType` non compila finché `P
 carica. **Un esercizio** carica le zone che dice `PainAdaptation.loadedBy` (schema e attrezzo del catalogo), e
 quale scheda carica una zona lo dice `GymPain`: vero, falso, o non si sa, con l'evento per i nomi non letti; le zone di un nome libero dal catalogo per nome, poi lette dal nome (`GymPain.placed`, V200, 04/11), e quello che resta non collocato si nomina. Non dipende
 dal lettore degli esercizi né dal servizio del check-up (il cerchio fra bean di `a3a3f44`): i DOMS e gli infortuni con
-una zona (V145) li legge dai repository, con la finestra di `DailyCheckInService.RECENT_WINDOW`. **Dal 02/11 anche la
+una zona (V145) li legge dai repository; i DOMS dal 30/11 da `DomsRepository` (V267: dal check-up e dalla chat, un punto in meno
+al giorno, `PainAdaptation.Sore`). **L'eccezione è una, scritta**: il numero di un DOMS detto in chat lo passa il modello dalle
+parole dell'atleta (`reportDoms`), non i bottoni - i DOMS cambiano poco (il 5% o il 10%) e le sedute restano una proposta; i
+bottoni da 1 a 5 sono in DA-FARE §115. **Dal 02/11 anche la
 stanchezza dei giorni prima e gli infortuni scritti per nome**: le zone lavorate ieri e l'altro ieri (allenamenti, palestra,
 gare segnate) le legge `RecentlyTrained`, una classe sola per il controllo del mattino e per la seduta, e la zona di un
 infortunio senza `body_area` la dice `AthleteInjury.zones` con le parole chiuse di `BodyArea` - mai una seconda copia, e mai
@@ -349,7 +352,12 @@ al più trenta come la pulizia dei segni); Migliorato e Peggiorato
 passano sempre dalla scala del numero, Passato dalla strada che toglie il dolore o guarisce l'infortunio. **La zona e il lato di un
 infortunio sono quelli di `AthleteInjury.zones` e `side`**, mai la sola colonna `body_area`, vuota per ogni infortunio scritto a
 mano: con la colonna Migliorato non chiedeva il numero, e senza il lato il numero apriva un dolore doppione (revisione del 16/11).
-Una carta rimasta senza risposta torna il giorno dopo (`CoachPendingActions.unanswered`). Una zona con un dolore o
+Una carta rimasta senza risposta torna il giorno dopo (`CoachPendingActions.unanswered`). **E un dolore che l'atleta non dice
+più si spegne** (30/11, DA-FARE §115 A): dal terzo giorno senza numero scende di una fascia, dal settimo si chiude per la strada
+di «Passato» (`CoachNudges.letQuietPainsGo`); un infortunio no. **Un infortunio limita per i giorni della sua natura**
+(30/11, V266, `InjuryNature`, letta con la cadenza): dopo, contati dal suo inizio o da un dolore aperto nella zona, non toglie
+più niente e si allena con attenzione. Chi legge un infortunio aperto per limitare qualcosa chiede `InjuryWindow.stillLimits`, che dice di no anche per uno con cui l'atleta
+convive (V268, `markLivesWithInjury`): lì resta solo il divieto del lavoro pesante sulla zona. Una zona con un dolore o
 un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
@@ -519,7 +527,8 @@ ingresso nuovo costruisce un `GymBrief` e chiama `GymBuilder.propose`, non un se
 allenamento stanno in `GymRules.TEXT`**, un testo solo, dato al coach come contesto (*«queste regole devono essere
 mantenute, ma devono essere passate come contesto all'IA che fa la scheda»*): una regola nuova di palestra, o una dose che
 Davide cambia, è una frase lì, non una tabella in Java. **Java toglie e controlla solo fatti, mai giudizi**: prima, dal
-catalogo, quello che per l'atleta è impossibile (`GymCatalogue`: il luogo, un dolore da 6 in su, la spalla; il livello non
+catalogo, quello che per l'atleta è impossibile (`GymCatalogue`: il luogo, il lavoro pesante della zona di un dolore da 6 in su - dal 30/11 non più ogni esercizio della zona -,
+la spalla; il livello non
 filtra); dopo, sulla risposta, che ogni id sia fra i permessi, una volta per scheda e non fra i rifiutati
 (`GymCardCheck`), e i numeri dentro le misure. Un esercizio che non va si richiede al coach, solo quello, al più
 `GymDesigner.REPAIRS` volte; quello che resta sbagliato esce dalla scheda **senza una riga all'atleta** (Luca: *«un coach

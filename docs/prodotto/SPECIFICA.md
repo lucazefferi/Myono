@@ -289,6 +289,24 @@ informativo senza vendor lock-in.
 
 > **[v4.651] (2026-11-30)** **Un piano può mettere le sue sedute anche nei giorni con altri allenamenti**: quando la proposta ne salta, «Mettile lo stesso» le mette accanto, e il piano ne tiene conto nelle regole di carico; mai due sedute dure nello stesso giorno (*dalla v4.652 si chiedono all'atleta*). «Saltale» torna a saltarle. Di partenza i giorni occupati si saltano, come prima - *fino alla v4.650 si saltavano sempre* (`docs/DECISIONI.md`, 2026-11-30).
 
+> **[v4.654] (2026-11-30)** **Un dolore che non dici più si spegne da solo**: dal terzo giorno senza un numero nuovo scende di
+> una fascia (da forte a moderato, da moderato a lieve), dal settimo si chiude, e Myono lo scrive in chat; le sedute cambiate per
+> lui tornano. Un infortunio no: ha i tempi della sua natura. Fino ad allora un dolore restava aperto finché non lo dicevi passato
+> (`docs/DECISIONI.md`, 2026-11-30 (3)).
+> E in palestra un dolore da 6 in su toglie solo il lavoro pesante della sua zona (squat e stacchi con il bilanciere, affondi
+> carichi, gli esplosivi): la pressa, le macchine e gli isolamenti restano, più leggeri. *Fino alla v4.653 usciva ogni esercizio
+> della zona.*
+> E un infortunio limita la scheda per i giorni della sua natura, contati da quando è cominciato (da 7 per una contrattura a 90 per
+> un crociato operato o una questione neurologica), poi si allena con attenzione e Myono chiede se è guarito. *Fino alla v4.653
+> limitava finché non lo segnavi guarito.*
+> E le cautele su un dolore o un infortunio (ghiaccio, riposo, i segnali d'allarme) Myono le dice una volta, il giorno in cui lo
+> dici: dopo non le ripete, né in chat, né nei riquadri, né nel buongiorno.
+> E i muscoli indolenziti (DOMS) sono una cosa a sé, non un dolore: li dici nel check-up o in chat («ho i DOMS al petto, 4»),
+> scendono di un punto al giorno, e da 3 a 4 alleggeriscono del 5% quello che li carica, a 5 del 10%. *Fino alla v4.653 contavano
+> da 4, il 20% in meno per due giorni, e solo dal check-up.*
+> E un infortunio con cui convivi (un'ernia nota, la spalla di sempre) lo dici a Myono in chat: da lì non alleggerisce più niente e
+> non porta cautele; in palestra resta fuori solo il lavoro pesante su quella zona, e un dolore nuovo lì riapre la regola.
+
 > **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**, fino a 14: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina e aperto dice «Nascondi…»; un piano verso una gara lontana dice quanti mesi restano oltre i 14 e che si vedono dopo il sì - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
 
 > **[v4.649] (2026-11-29)** **«Sì, metti a calendario» mostra un'attesa**: con le schede che Myono deve scrivere, «Myono sta scrivendo le tue N schede: ci vuole circa un minuto.», e sotto «Se la pagina non va avanti, il piano lo trovi comunque in «Piani»», con il collegamento; altrimenti «Metto il piano in calendario…» - *fino alla v4.647 la pagina restava ferma senza un segno per tutta la scrittura delle schede* (`docs/DECISIONI.md`, 2026-11-29 (4)).

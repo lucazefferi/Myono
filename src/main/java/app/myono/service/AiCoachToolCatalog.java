@@ -486,6 +486,18 @@ public class AiCoachToolCatalog {
         return operations.proposeNoteRewrite(noteId, newText, because, context);
     }
 
+    @Tool(description = "The athlete says in the CURRENT message that they LIVE WITH one open injury and train normally with "
+            + "it (a known hernia, an old shoulder: «ci convivo», «mi alleno lo stesso»): record it. From then on it lightens "
+            + "nothing and needs no cautions; only heavy loads on that area stay out. An unknown injuryId returns the open "
+            + "injuries with their ids.")
+    public Map<String, Object> markLivesWithInjury(
+            @ToolParam(description = "The injuryId") String injuryId,
+            @ToolParam(description = "Their words from this message, copied exactly") String because,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.markLivesWithInjury(injuryId, because, context);
+    }
+
     @Tool(description = "Propose marking ONE open injury healed, for the athlete to confirm, only when THEY say in the "
             + "CURRENT message that it has healed or passed - never when it is only better. An unknown injuryId "
             + "returns the open injuries with their ids. because: their words from this message, copied exactly.")
@@ -678,6 +690,18 @@ public class AiCoachToolCatalog {
         return operations.proposeWorkoutFromPhoto(sport, isoDate, startTime, km, durationSeconds, avgHeartRate,
                 maxHeartRate, cadence, elevationGainM, calories, avgPowerWatts, maxPowerWatts, laps,
                 verticalOscillationCm, verticalRatioPercent, groundContactMs, charts, context);
+    }
+
+    @Tool(description = "The athlete says their muscles are sore after training - DOMS, «indolenziti», «ho le gambe "
+            + "distrutte dall'allenamento di ieri» - in the CURRENT message: call this, not reportPain, with where and the "
+            + "number from 1 to 5 they said. Without a number, call it without one: it tells you to ask.")
+    public Map<String, Object> reportDoms(
+            @ToolParam(description = "One of NECK, SHOULDERS, BACK, CHEST, ARMS, CORE, GLUTES, LEGS, CALVES") String area,
+            @ToolParam(description = "How sore from 1 to 5, as THEY said it; null when they did not say a number",
+                    required = false) Integer level,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.reportDoms(area, level, context);
     }
 
     @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "

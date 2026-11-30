@@ -44,8 +44,9 @@ class OnePageReadsTest {
         when(repository.read(ATHLETE, NEXT_MONDAY))
                 .thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(false, Map.of(DayOfWeek.FRIDAY, false))));
         when(repository.planDaysOff(ATHLETE, NEXT_MONDAY)).thenReturn(List.of("SATURDAY,SUNDAY"));
-        DailyCheckIn latest = mock(DailyCheckIn.class);
-        when(checkIns.latest(ATHLETE)).thenReturn(Optional.of(latest));
+        List<app.myono.repository.DomsRepository.Doms> latest = List.of(new app.myono.repository.DomsRepository.Doms(
+                app.myono.model.SorenessArea.LEGS, 4, SUNDAY));
+        when(checkIns.doms(ATHLETE)).thenReturn(latest);
         String readAlone = daysOff.fingerprint(ATHLETE, SUNDAY);
 
         OnePageReads page = OnePageReads.of(ATHLETE, weeks, checkIns);
@@ -53,28 +54,28 @@ class OnePageReadsTest {
         assertThat(weeks.week(ATHLETE, NEXT_MONDAY, page)).as("la settimana del piano per la carta")
                 .isEqualTo(weeks.week(ATHLETE, NEXT_MONDAY));
         assertThat(daysOff.fingerprint(ATHLETE, SUNDAY, page)).as("l'impronta di chi legge da sé").isEqualTo(readAlone);
-        assertThat(page.latestCheckIn()).containsSame(latest);
-        assertThat(page.latestCheckIn()).containsSame(latest);
+        assertThat(page.doms()).isSameAs(latest);
+        assertThat(page.doms()).isSameAs(latest);
 
         // Due da sé (l'impronta e il confronto qui sopra), e una sola con la pagina: per la carta, la settimana e l'impronta.
         verify(repository, times(3)).read(ATHLETE, NEXT_MONDAY);
         verify(repository, times(3)).planDaysOff(ATHLETE, NEXT_MONDAY);
         verify(repository, times(2)).read(ATHLETE, THIS_MONDAY);
-        verify(checkIns, times(1)).latest(ATHLETE);
+        verify(checkIns, times(1)).doms(ATHLETE);
     }
 
     @Test
-    @DisplayName("un giorno senza la carta non legge niente in più, e un check-up che non c'è si legge una volta")
+    @DisplayName("un giorno senza la carta non legge niente in più, e i DOMS che non ci sono si leggono una volta")
     void nothingIsReadUntilAsked() {
-        when(checkIns.latest(ATHLETE)).thenReturn(Optional.empty());
+        when(checkIns.doms(ATHLETE)).thenReturn(List.of());
         OnePageReads page = OnePageReads.of(ATHLETE, weeks, checkIns);
 
         assertThat(weeks.toAskOnTheHome(ATHLETE, LocalDate.of(2026, 11, 19), page)).isEmpty();
-        assertThat(page.latestCheckIn()).isEmpty();
-        assertThat(page.latestCheckIn()).isEmpty();
+        assertThat(page.doms()).isEmpty();
+        assertThat(page.doms()).isEmpty();
 
         org.mockito.Mockito.verifyNoInteractions(repository);
-        verify(checkIns, times(1)).latest(ATHLETE);
+        verify(checkIns, times(1)).doms(ATHLETE);
     }
 
     @Test

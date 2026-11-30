@@ -99,7 +99,7 @@ class TheSundayEveningReachesNextWeekTest {
         WeekRearrangementService rearrangements = new WeekRearrangementService(repository, users,
                 clock, mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class),
                 mock(GymPain.class), mock(app.myono.repository.AthleteEventRepository.class),
-                mock(app.myono.repository.DailyCheckInRepository.class),
+                mock(app.myono.repository.DomsRepository.class),
                 mock(app.myono.repository.PlannedSessionEaseRepository.class),
                 new WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class)));
 
