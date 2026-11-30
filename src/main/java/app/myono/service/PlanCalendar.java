@@ -1041,7 +1041,9 @@ public class PlanCalendar {
         Set<UUID> besideAfter = others.stream().noneMatch(one -> one.getMacroCycleId() != null) || plan.getCreatedAt() == null
                 ? Set.of() : plans.besideOthersAfter(userId, plan.getCreatedAt()).stream()
                         .map(MacroCycleRepository.BesidePlan::getId).collect(Collectors.toSet());
-        Set<LocalDate> busy = others.stream().filter(one -> !besideAfter.contains(one.getMacroCycleId()))
+        // Una seduta scritta a mano non ha un piano: Set.of(...).contains(null) solleva (src/main/java/CLAUDE.md).
+        Set<LocalDate> busy = others.stream()
+                .filter(one -> one.getMacroCycleId() == null || !besideAfter.contains(one.getMacroCycleId()))
                 .map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
         int room = PlannedSessionService.MOST_OPEN_SESSIONS
                 - (int) sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED);
