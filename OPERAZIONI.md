@@ -3221,6 +3221,13 @@ Keep request-body logging off: no health payload and no ticket belongs in an ope
 
 ---
 
+**Un allenamento che non arriva dal telefono si legge nel log** (30/11). Ogni invio degli allenamenti lascia una riga:
+`Phone workouts for user … from HEALTHKIT: 5 received, 0 new, 0 merged, 5 already here; the newest ended 2850 min ago`.
+Se l'ultimo è di giorni fa, il telefono non l'ha avuto da Salute o da Health Connect (l'app che l'ha registrato non l'ha
+ancora scritto lì, o il permesso di lettura manca); se è di pochi minuti fa ed è «already here» o «merged», l'ha preso il
+server e va cercato fra le attività unite. Si filtra su Railway con `Phone workouts` e l'id dell'atleta. Nato dalla corsa
+col Garmin di Davide del 30/11: Strava e Salute la vedevano, la Home no, e i tre invii accettati non dicevano se c'era.
+
 ## 10. Production security checks
 
 Before opening public registration, verify from the deployed environment rather than only from source:

@@ -680,6 +680,13 @@ again - see the consent paragraph above.
    telefono», a row to `/sessions`), because a table headed "recent daily totals" was read as "everything that
    was imported" (the tables went with taglio 9).
 
+   **A Garmin workout waits for Garmin Connect** (30/11): the watch uploads to Garmin's servers, and the workout reaches
+   Apple Health or Health Connect only when the Garmin Connect app on the phone downloads it and writes it there - until it
+   is opened, often. Strava sees it at once because it gets it from Garmin's servers; Garmin gives no API to anybody, so
+   that road does not exist for us (root `CLAUDE.md`). In the app, under the last session and on Connections, one line says
+   so: «Usi un Garmin? Apri Garmin Connect e aspetta che si aggiorni: così l'allenamento arriva a Myono.»
+   (`phone.garminHint`), without naming Health (Luca: *«non deve menzionare salute»*).
+
 6. **One phone is many apps, and one run written by two of them is one workout** (since
    2026-09-25). Health Connect and HealthKit are shared stores: Garmin Connect and another fitness app can
    both write the same run, and the reader hands over both, under the same provider. Asked as

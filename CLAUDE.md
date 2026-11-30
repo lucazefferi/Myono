@@ -152,7 +152,7 @@ password, a token, or anything close to one.
 
 **Never put personal data in a migration.** Repository history is forever.
 
-**Payments and subscriptions are placeholders.** They must not be presented as working.
+**Payments and subscriptions are placeholders.** They must not be presented as working. **Garmin non dà API a nessuno: un collegamento diretto a Garmin non si propone mai** (Luca, 30/11: *«non te lo voglio ripetere mai più»*); un suo allenamento arriva da Salute o Health Connect quando Garmin Connect si aggiorna sul telefono, o da un `.FIT`.
 
 **Lo scan di produzione si chiude voce per voce, e il memo segue.** `docs/lavoro/SCAN-PRODUZIONE.md` è il
 registro; `docs/lavoro/DA-FARE.md` §16 è il memo per Luca: chiudere tutte le voci aperte, poi rifare lo

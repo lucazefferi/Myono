@@ -63,6 +63,12 @@
         </th:block>
     </th:block>
 
+    <!--/* Chi usa un Garmin aspetta che Garmin Connect si aggiorni (30/11, Luca: «deve solo dire apri Garmin Connect e aspetta
+         che ricarichi per mandare l'allenamento a Myono»). L'orologio carica sui server Garmin, e sul telefono l'allenamento
+         arriva solo quando l'app Garmin Connect lo scarica: finche' non la si apre, qui non arriva niente, e Strava si'. Solo
+         nell'app: dal browser il telefono non si legge. */-->
+    <p class="muted last-session-garmin" th:if="${nativeApp == true}" th:text="#{phone.garminHint}">Using a Garmin?</p>
+
     <!--/*
       ---------- il giorno prima: una riga-piega ----------
 
