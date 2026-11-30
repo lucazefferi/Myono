@@ -55731,9 +55731,10 @@ carta). Luca: *«Per ora fai B»*.
 **Cosa fa adesso.** In «Nuovo piano», con almeno una risposta salvata (`AthleteIntake.isEmpty` falso), al posto della piega c'è
 «Le tue risposte di sempre»: una riga per domanda con la sagoma, la risposta (o «Non l'hai detto», o «Niente da dichiarare») e il
 «›». Una riga apre il foglio dal basso di casa (`checkin-dialog`, `data-sheet-open`) con le tre domande di `fragments/intake`;
-«Fatto» lo chiude e `plan-new.js` riscrive la carta da quello che c'è nei campi. Il foglio sta dentro al modulo: le risposte
+«Fatto» lo chiude e lo script riscrive la carta da quello che c'è nei campi (dal 30/11 sera `gym-brief.js`, 2026-11-30 (6)). Il foglio sta dentro al modulo: le risposte
 partono con il piano e si salvano come prima (con la proposta). **Senza script** il foglio arriva aperto, che per `checkin.css`
-è un pannello nel flusso, e la carta resta nascosta. Chi non ha ancora risposto trova la piega di prima: il mock A non è scelto.
+è un pannello nel flusso, e la carta resta nascosta. Chi non ha ancora risposto trovava la piega di prima - *dal 2026-11-30 (6)
+la carta c'è per tutti*.
 
 **E un foglio per domanda** (stesso giorno). Il primo foglio aveva le tre caselle di prima tutte insieme, e Luca: *«Ma quando
 tocco quelle righe, cosa mi si apre? Il form attualmente non mi piace»*. Dal mock approvato (*«Ok, procedi con i tre fogli»*):
@@ -55782,3 +55783,27 @@ tolto, con le due frasi che diceva solo lui (`intake.lead`, `intake.diet`).
 script), `ThePlansPagesRenderTest` (la carta anche senza risposte, «No / Sì» senza scelta), `IntakeTest` e
 `PlanBuilderOrderTest` spostate sul frammento nuovo. Catture col dito del builder in Bento e Galassia, a 360 e 402: il passo
 «Giorni», il passo «Scopo», la carta e il foglio degli infortuni.
+
+**Le tre revisioni finali** (un architetto, un developer e un designer, indipendenti, su tutto il ramo). Corretto:
+- **in «Nuovo piano» le risposte «No» non partivano e cancellavano quelle salvate** (architetto e developer): `plan-new.js` spegne
+  ogni campo di una parte con un antenato `[hidden]`, e nei fogli sono nascosti la casella «niente da dichiarare» (senza script)
+  e le caselle di «Sì». Ora per un campo di un foglio si guarda dal foglio in su; provato nel browser con le risposte salvate
+  «Nessuno» e «Niente da dichiarare», che partono;
+- **«No, nessuno» cancellava il testo scritto, e la scelta si accendeva per una parola dentro il testo** («Anca» in «gamba
+  stanca»; toglierla mangiava pezzi della frase): le scelte e il testo libero sono due cose, e parte un campo nascosto con le
+  scelte in testa e poi il testo. «No» manda «Nessuno» o la casella vera senza il testo, e «Sì» rimette quello che c'era;
+- **la X salvava**: la X, Escape e il tocco fuori rimettono il foglio com'era all'apertura, solo «Salva» tiene, e «Salva» è
+  spento finché «No / Sì» non è scelto;
+- **una domanda senza risposta** dice «Tocca per rispondere» nel colore dell'accento, e la spunta «Le tue risposte di sempre»
+  c'è solo con tutte e tre (prima stava sopra a una risposta mancante);
+- **il builder aveva perso i comandi fermi in fondo** (la classe `gym-brief` tolta dai due passi): rimessa, e tolte le regole
+  morte del builder di prima (le griglie, i riquadri, i titoletti, il riquadro delle tre caselle);
+- **il riepilogo del piano leggeva «No / Sì»**, le volte 1-7 andavano a capo dopo il 5, il filo fra le righe della carta
+  mancava, un `:has()` sul modulo intero è diventato una classe messa dallo script (`is-one-card`), e la prova del modulo
+  saltava ogni campo con `form=` (ora solo quelli che nominano un modulo che non c'è).
+
+**Non fatto, e perché.** La maniglia in cima al foglio e il microfono a onde del mock: il foglio e il microfono sono quelli di
+casa, uno per tutta l'app. «Altro» fra le scelte di infortuni e alimentazione: c'è la casella per dirlo. «Nessuno» resta una
+parola salvata come risposta (un atleta che cambia lingua trova «Sì» con «Nessuno» nella casella): un segno a sé chiederebbe
+una colonna nuova. **E una domanda per Luca**: nel passo palestra l'obiettivo è chiesto due volte, dalle tessere («Massa») e
+dalla prima delle tre domande («Mettere massa»), e le due risposte possono non dirsi la stessa cosa.

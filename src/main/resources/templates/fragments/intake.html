@@ -34,14 +34,21 @@
             <div class="plan-intake-card" data-plan-intake-card hidden
                  th:attr="data-unsaid=#{trainingPlan.intake.unsaid},data-diet-none=#{trainingPlan.intake.dietNone},
                           data-limits-none=${noneWord}">
-                <p class="plan-intake-ok">
-                    <span th:replace="~{fragments/icons :: icon('check')}"></span>
-                    <span th:text="#{trainingPlan.intake.saved}">Your usual answers</span>
-                </p>
+                <!--/* La spunta solo con tutte e tre le risposte (revisione UX del 30/11: «✓» sopra una domanda senza risposta). */-->
+                <th:block th:with="all3=${!#strings.isEmpty(ans.intent()) and !#strings.isEmpty(ans.limitations())
+                        and ans.hasAnsweredAboutFood()}">
+                    <p class="plan-intake-ok" data-intake-done th:hidden="${!all3}">
+                        <span th:replace="~{fragments/icons :: icon('check')}"></span>
+                        <span th:text="#{trainingPlan.intake.saved}">Your usual answers</span>
+                    </p>
+                    <p class="plan-intake-todo" data-intake-todo th:hidden="${all3}" th:text="#{trainingPlan.intake.ask}">Three
+                        questions before Myono writes.</p>
+                </th:block>
                 <button type="button" class="plan-intake-row" data-sheet-open="plan-intake-intent">
                     <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('goal-hybrid')}"></span></span>
                     <span class="plan-intake-words">
                         <span class="plan-intake-answer" data-intake-answer="intent"
+                              th:classappend="${#strings.isEmpty(ans.intent())} ? 'is-missing'"
                               th:text="${#strings.isEmpty(ans.intent())} ? #{trainingPlan.intake.unsaid} : ${ans.intent()}">Answer</span>
                         <span class="plan-intake-asked" th:text="#{trainingPlan.intake.intent}">Asked</span>
                     </span>
@@ -51,6 +58,7 @@
                     <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('shield')}"></span></span>
                     <span class="plan-intake-words">
                         <span class="plan-intake-answer" data-intake-answer="limits"
+                              th:classappend="${#strings.isEmpty(ans.limitations())} ? 'is-missing'"
                               th:text="${#strings.isEmpty(ans.limitations())} ? #{trainingPlan.intake.unsaid} : ${ans.limitations()}">Answer</span>
                         <span class="plan-intake-asked" th:text="#{trainingPlan.intake.limitations}">Asked</span>
                     </span>
@@ -60,6 +68,7 @@
                     <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
                     <span class="plan-intake-words">
                         <span class="plan-intake-answer" data-intake-answer="diet"
+                              th:classappend="${!ans.hasAnsweredAboutFood()} ? 'is-missing'"
                               th:text="${ans.noDietConditions()} ? #{trainingPlan.intake.dietNone} : (${#strings.isEmpty(ans.dietConditions())} ? #{trainingPlan.intake.unsaid} : ${ans.dietConditions()})">Answer</span>
                         <span class="plan-intake-asked" th:text="#{trainingPlan.intake.diet}">Asked</span>
                     </span>
@@ -101,7 +110,7 @@
                         </span>
                     </div>
                     <div class="checkin-save-row">
-                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close
+                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close data-intake-save
                                 th:text="#{trainingPlan.intake.save}">Save</button>
                     </div>
                 </div>
@@ -154,7 +163,7 @@
                         </div>
                     </div>
                     <div class="checkin-save-row">
-                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close
+                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close data-intake-save
                                 th:text="#{trainingPlan.intake.save}">Save</button>
                     </div>
                 </div>
@@ -212,7 +221,7 @@
                         </div>
                     </div>
                     <div class="checkin-save-row">
-                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close
+                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close data-intake-save
                                 th:text="#{trainingPlan.intake.save}">Save</button>
                     </div>
                 </div>

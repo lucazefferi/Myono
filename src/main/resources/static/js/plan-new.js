@@ -64,8 +64,13 @@
     all(form, '[data-plan-duration-for]').forEach(function (p) {
       p.hidden = duration !== null && p.getAttribute('data-plan-duration-for') !== duration.value;
     });
+    // Un campo in una parte nascosta non parte. Dentro a un foglio delle tre domande, però, quello che lo script nasconde
+    // (la casella «niente da dichiarare» senza script, le caselle di «Sì») è un modo di mostrare il foglio, non una parte che
+    // la scelta toglie: il foglio si guarda dal suo posto in su (revisione del 30/11: spenti, non partivano, e il salvataggio
+    // cancellava le risposte già date).
     all(form, '.plan-part input, .plan-part select, .plan-part textarea').forEach(function (field) {
-      field.disabled = field.closest('[hidden]') !== null;
+      var from = field.closest('[data-plan-intake-sheet]') || field;
+      field.disabled = from.closest('[hidden]') !== null;
     });
     untilLine(form);
     showStep(form, false);
@@ -367,7 +372,8 @@
       if (source) add(where.getAttribute(source.value === 'nuove' ? 'data-gym-new' : 'data-gym-mine'));
       var quiet = ['gymSplit', 'gymExperience', 'gymPlace', 'giorniDiFila', 'scheda', 'noDietConditions', 'start', 'giorni'];
       all(step, 'input:checked:not([disabled])').forEach(function (box) {
-        if (box.type === 'hidden' || box.matches('[data-plan-duration], [data-plan-gym-source]')) return;
+        // Le scelte dei fogli delle tre domande («No / Sì», form="plan-intake-local") non sono risposte del piano.
+        if (box.type === 'hidden' || box.matches('[data-plan-duration], [data-plan-gym-source], [form]')) return;
         if (quiet.indexOf(box.name) >= 0) return;
         if (box.name === 'gymFocus' && box.value === 'coach_decides') return;
         var text = labelOf(box);
@@ -425,7 +431,7 @@
     all(form, '[data-plan-times-minus], [data-plan-times-plus], [data-plan-weeks-minus], [data-plan-weeks-plus]')
       .forEach(function (b) { b.hidden = false; });
     // Aperte senza script (sono campi senza vincoli), chiuse con lo script: chi corre sa già i suoi numeri.
-    all(form, '[data-plan-intake], [data-plan-running]').forEach(function (fold) { fold.open = false; });
+    all(form, '[data-plan-running]').forEach(function (fold) { fold.open = false; });
     weeksInStep(form, null);
     // Il passo da aprire: quello di un rifiuto (PlanBookController.stepOf), se no il primo.
     var open = parseInt(form.getAttribute('data-plan-step-open') || '', 10);
@@ -447,6 +453,8 @@
       refresh(form);
     });
     form.addEventListener('input', function (event) {
+      // La frase di un controllo di «Avanti» resta sul campo fino al tocco dopo: chi lo corregge non la deve trascinare.
+      if (event.target.hasAttribute('data-plan-check')) event.target.setCustomValidity('');
       if (event.target.matches('#plan-weeks')) { weeksInStep(form, null); untilLine(form); }
       if (event.target.matches('[data-plan-weeks-range]')) { weeksInStep(form, event.target.value); untilLine(form); }
     });

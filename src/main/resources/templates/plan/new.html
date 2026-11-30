@@ -348,7 +348,7 @@
               palestre in calendario la settimana dopo, o tre. Un passo della strada di Myono soltanto
               (data-plan-create-only): lo script lo salta per la scheda scritta a mano, e senza script si vede, come tutto.
             */-->
-            <fieldset class="plan-create-step" data-plan-create-step="days" data-plan-create-only="coach"
+            <fieldset class="plan-create-step gym-brief" data-plan-create-step="days" data-plan-create-only="coach"
                       th:if="${writeAvailable and gymPage != null}">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.daysTitle}">How many times a week are you in
                     the gym?</legend>
@@ -413,7 +413,7 @@
               stessa e torna solo il blocco dei passi. formnovalidate perché i campi obbligatori sono quelli
               dell'editor, dopo.
             */-->
-            <fieldset class="plan-create-step plan-create-myono" data-plan-create-step="brief"
+            <fieldset class="plan-create-step gym-brief plan-create-myono" data-plan-create-step="brief"
                       data-plan-create-only="coach" data-plan-create-myono th:if="${writeAvailable and gymPage != null}">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.goalTitle}">What is the gym for?</legend>
 

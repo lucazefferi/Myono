@@ -2458,42 +2458,6 @@ input[type="file"] {
   font-size: 13px;
 }
 
-/*
-  ---------- the three questions ----------
-
-  They sit inside the two forms that ask for a plan, above the controls that were already there, so
-  the athlete reads what is being asked before the button that spends the interaction.
-
-  Boxed and set apart from the rest of the form: these are questions rather than settings, and one of
-  them is about injuries. Two rows each because an answer is a sentence - "spalla destra operata nel
-  2023, niente spinte sopra la testa" does not fit on one line at this width, and a field that hides
-  the second half of the answer while it is typed is a field people give up on.
-*/
-.intake {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 16px;
-  padding: 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--field);
-}
-.intake-lead { margin: 0 0 4px; font-size: 12.5px; line-height: 1.45; }
-.intake label {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.intake textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 56px;
-  font: inherit;
-  line-height: 1.4;
-}
-.intake .checkbox-row label { text-transform: none; letter-spacing: 0; font-size: 13px; }
 
 .onboarding-plan-form { margin-top: 16px; }
 .onboarding-plan-form .muted { margin-top: 8px; font-size: 13px; text-align: center; }
@@ -15421,7 +15385,6 @@ button.orb-x.goal-step:hover {
      sotto scivolerebbero di una colonna (V157). */
   .plan-block-fields .plan-set-x[data-plan-create-remove-set] { display: block; visibility: hidden; }
 }
-.plan-create-myono .intake { margin-top: 0; }
 .plan-create-write { width: 100%; margin-top: 4px; }
 /* L'attesa e' lunga - e' una chiamata al modello - e l'indicatore lo accende HTMX. Centrata sotto
    il bottone, come la lettura di una foto. */
@@ -15615,51 +15578,18 @@ button.plan-create-remove-exercise.badge-delete {
   i comandi del passo restano fermi in fondo, sopra la barra.
 */
 .gym-brief .plan-create-step-copy { margin-bottom: 16px; }
-.gym-q { margin: 16px 4px 8px; font-family: var(--cond); font-size: 12px; font-weight: 400; letter-spacing: 1.6px;
-  text-transform: uppercase; color: var(--mut); }
-.gym-label { display: block; }
-/*
-  Ogni domanda in un riquadro suo, con il titoletto in cima (Luca, 14/10: «ogni campo separato e racchiuso in box a sé
-  con titoletto»): le domande del builder, gli esercizi che vuoi, e le tre domande. Tessere dentro a una carta, quindi un
-  filo e il fondo dei campi, non una faccia (src/main/resources/CLAUDE.md).
-*/
-.gym-brief .gym-group,
-.plan-create-myono .intake-field { margin: 16px -9px 0; padding: 16px 8px 16px; border: 1px solid var(--line-soft);
-  border-radius: 14px; background: var(--field-soft); }
-/* Il riquadro si allarga nel margine della carta (18) invece di stringere il contenuto: dentro resta la larghezza di
-   prima, e «Dimagrire» o «Palestra piccola» non finiscono nei puntini a 360. Le tre domande, nel builder, sono già
-   riquadri uno per uno: la loro scatola comune se ne va. */
-.plan-create-myono .intake { padding: 0; border: 0; background: none; }
-.gym-brief .gym-group > .gym-q:first-child,
-.plan-create-myono .intake-field > label:first-child { margin-top: 0; }
-/* I titoletti bianchi (Luca, 14/10): il grigio delle etichette dentro a un riquadro col fondo dei campi si spegneva. */
-.gym-brief .gym-group > .gym-q,
-.plan-create-myono .intake-field > label:first-child { color: var(--ink); }
-.gym-hint { margin: 4px 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--mut); }
 
 #plan-create-days-error:empty { display: none; }
 
-/* Una o più: due carte. Con una sola scheda la divisione non ha senso, e non si chiede. */
-.gym-cards { display: grid; gap: 8px; }
-.gym-cards .plan-create-choice-card { min-height: 64px; }
-.plan-create-wizard:has(input[name="gymCards"][value="one"]:checked) .gym-split { display: none; }
-/* La frase di «Una per giorno» o di «Una sola», quella della scelta accesa. */
+/* Con una sola scheda la divisione non ha senso, e non si chiede: gym-brief.js mette is-one-card sul modulo (un :has() sul
+   modulo intero lo ricalcola a ogni tocco: src/main/resources/static/CLAUDE.md). E la frase di «Una per giorno» o di «Una sola», quella accesa. */
+.is-one-card .gym-split { display: none; }
 .plan-segment-field:has(input[name="gymCards"][value="day"]:checked) .gym-cards-what[data-what="one"],
 .plan-segment-field:has(input[name="gymCards"][value="one"]:checked) .gym-cards-what[data-what="day"] { display: none; }
 
-/* Le pastiglie: una griglia per domanda, tutte larghe uguali, mai a capo. */
-.programme-kinds.gym-grid { display: grid; gap: 8px; }
-.gym-grid-2 { grid-template-columns: 1fr 1fr; }
-.gym-grid-3 { grid-template-columns: repeat(3, 1fr); }
-.gym-grid-5 { grid-template-columns: repeat(5, 1fr); }
-.gym-grid-2 > .programme-pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.gym-grid > .programme-pill { width: 100%; min-width: 0; padding: 8px 4px; white-space: nowrap; }
-/* Mezzo punto di spaziatura e non uno, e meno margine dentro: a 360 «Dimagrire», «Palestra piccola», «Meno di 2 anni» finivano
-   nei puntini, e a 390 i primi due (misurato il 14/10, alla larghezza della carta). */
-.gym-grid > .programme-pill span { overflow: hidden; text-overflow: ellipsis; letter-spacing: .4px; }
 
-/* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script). */
-.gym-what { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.4; color: var(--mut); }
+/* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script), nel piano e nel builder. */
+.gym-what { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--mut2); }
 .gym-group:has(input[value="coach_decides"]:checked) .gym-what:not([data-what="coach_decides"]),
 .gym-group:has(input[value="full_body"]:checked) .gym-what:not([data-what="full_body"]),
 .gym-group:has(input[value="upper_lower"]:checked) .gym-what:not([data-what="upper_lower"]),
@@ -21273,7 +21203,14 @@ details.plan-create-exercise-card[data-block-kind][open] {
   padding: 8px 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink);
   text-align: left; text-transform: none; letter-spacing: 0; }
 .plan-step .plan-intake-card button.plan-intake-row:active { background: none; box-shadow: none; }
-.plan-intake-row + .plan-intake-row { border-top: 1px solid var(--line-soft); }
+/* Il filo fra le righe: la regola del bottone qui sopra toglie il bordo, e questa lo rimette con lo stesso peso, dopo. */
+.plan-step .plan-intake-card button.plan-intake-row + button.plan-intake-row { border-top: 1px solid var(--line-soft); }
+/* Una domanda senza risposta si legge come un invito, non come una risposta (revisione UX del 30/11). */
+.plan-intake-answer.is-missing { color: var(--accent-text); }
+.plan-intake-todo { margin: 0 0 8px; font-size: 13px; color: var(--mut2); }
+/* Le volte a settimana in una fila sola, larghe uguali (revisione UX del 30/11: 1-5 e sotto 6-7 sembrava un errore). */
+.plan-step .plan-days-a-week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.plan-step .plan-days-a-week > .plan-chip { min-width: 0; padding: 0; justify-content: center; }
 .plan-intake-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
   background: var(--surface-2); color: var(--accent-text); }
 .plan-intake-ico .ico { width: 22px; height: 22px; display: block; }
