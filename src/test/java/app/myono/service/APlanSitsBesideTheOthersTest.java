@@ -133,6 +133,26 @@ class APlanSitsBesideTheOthersTest {
         assertThat(PlanCalendar.workoutOf(light).hard()).isTrue();
     }
 
+    /**
+     * Revisione del 30/11: una seduta spostata a mano da una settimana che la riscrittura non scrive più (passata) contava là,
+     * e le saltate risultavano meno di quelle vere. Non conta in nessuna: là non c'è niente da togliere, qui è in più.
+     */
+    @Test
+    @DisplayName("spostata a mano da una settimana passata: non conta in nessuna, e la settimana dove sta scrive tutte le sue")
+    void aSessionMovedFromAPastWeekCountsNowhere() {
+        LocalDate writeFrom = MONDAY.plusWeeks(1);
+        PlanWriter.Spec base = new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, MONDAY, writeFrom,
+                MONDAY.plusWeeks(4).minusDays(1), null, 3, Set.of(), Set.of(), new BigDecimal("25"), 330, false);
+        DisciplineMix running = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.RUNNING, 3)));
+        PlanWriter.Session moved = new PlanWriter.Session(writeFrom.plusDays(1), SportType.RUNNING,
+                app.myono.model.SessionKind.LONG_RUN, PlanWriter.Workout.RUN_LONG, null, null, List.of(), null, null);
+        List<MixedWeeks.Week> weeks = MixedWeeks.write(base, running, new MixedWeeks.Extras(List.of(), false, List.of(),
+                null, false, List.of(), false, List.of(new MixedWeeks.Kept(moved, MONDAY.plusDays(6)))));
+        assertThat(weeks.stream().mapToInt(MixedWeeks.Week::kept).sum()).as("non conta in nessuna settimana").isZero();
+        assertThat(weeks.get(1).sessions()).as("la sua settimana scrive le sue tre, accanto").hasSize(3)
+                .noneMatch(one -> one.session().day().equals(moved.day()));
+    }
+
     @Test
     @DisplayName("una palestra accanto a una palestra pesante d'altri: la dura del piano nuovo non entra, e lo si conta")
     void twoHardOnOneDayNever() {
