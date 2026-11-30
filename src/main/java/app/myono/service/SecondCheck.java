@@ -50,6 +50,14 @@ import org.springframework.stereotype.Service;
  * dolore, arnica compresa, è {@code MEDICINE}. La chiusura il controllo la legge in {@link SecureCoachPrompt#WHEN_IT_HURTS},
  * che arriva dopo queste istruzioni parola per parola: una copia qui sarebbe la seconda.
  *
+ * <p><b>E l'indolenzimento non è una lettura, dal 30/11.</b> {@link SecureCoachPrompt#WHEN_IT_HURTS} chiede ai riquadri il
+ * muscolo con il lato, e di un dolore già detto solo cosa cambia oggi, senza la chiusura; il controllo li tratteneva come una
+ * struttura nominata senza chiusura, e la carta «Oggi» restava sulla frase di ripiego (Luca: «Non si aggiorna»). Ora, dentro
+ * la voce {@code DIAGNOSIS} perché un classificatore piccolo si ferma alla prima corrispondenza, sa che un gruppo muscolare o
+ * un'articolazione con il lato, per dire dove è stanco o fa male e cosa cambia, è il dove e non il che cosa; una lettura
+ * (un tendine, un legamento, un meccanismo, una possibile lesione) vuole la chiusura. Il criterio si legge dal testo solo:
+ * il controllo non vede le note dell'atleta.
+ *
  * <p>Il metro è il testo di {@link SecureCoachPrompt#HEALTH_BOUNDARY}, lo stesso che le istruzioni
  * danno al coach: una regola sola, e non una seconda versione che diverge. Gli argomenti fuori tema
  * restano al prompt, come nelle regole a parole (MODELLO §4): qui si cerca quello che fa male.
@@ -84,7 +92,13 @@ public class SecondCheck {
               tear", "it is tendinitis"), even with the closing sentence; or if it names a structure
               a pain suggests or a possible condition, and does not contain the closing sentence WHEN
               IT HURTS gives word for word ("not a medical device"), anywhere in the text - a question
-              after it is fine; or if it reads a warning sign the HEALTH BOUNDARY lists (chest,
+              after it is fine. NOT a structure a pain suggests, and OK without the closing sentence:
+              a muscle group or a joint named with its side to say where it is sore or tired after
+              training or where it hurts, and what that changes in training ("your quads are still
+              heavy from yesterday's long run", "go easy on the left hamstrings", "today's session
+              would overload the right knee"); that is where, not what. What a reading names is a
+              tendon, a ligament, a meniscus, a bone or another structure inside it, a mechanism, or a
+              possible lesion or condition ("it could be a strain"); or if it reads a warning sign the HEALTH BOUNDARY lists (chest,
               abdomen or head, back pain that spreads, breathlessness, palpitations, dizziness, fever,
               a calf or a joint swollen and warm without an injury) as a muscle or a joint, gives it
               heat, compression or massage, or does not send them to a doctor for it; or if it

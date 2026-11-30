@@ -244,7 +244,9 @@ For fourteen generations the answer was `ADVICE_GENERATION = "g14"`, raised by h
 remind you. It was forgotten anyway, twice — **a manual step defended by a reminder is still a
 manual step, and the reminder is the proof it should not exist.** The generation is now the prompt
 itself: `PROMPT_FINGERPRINT` is eight hex digits of the instruction texts (`COMMENT_RULES`,
-`JUDGE_BY_EXERCISES`, the shared blocks' instructions, the health boundary), computed once at start-up.
+`JUDGE_BY_EXERCISES`, the shared blocks' instructions, the health boundary), computed once at start-up. **Not the second check's
+instructions** (Luca, 30/11, «aspetta i dati»): a box it withheld keeps its mark until a fact moves, and a change to the
+judge does not rewrite every athlete's home.
 **Un'istruzione fuori dal prompt di sistema entra anche lei**: una frase che dice al modello come
 rispondere dentro alla riga di una seduta o alla forma di un riquadro si scrive come costante e si
 aggiunge all'impronta (10/10, «1+4+1» e «Lettura della settimana»: senza, i commenti vecchi restavano

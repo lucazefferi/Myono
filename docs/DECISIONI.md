@@ -681,6 +681,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 - 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
+- 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
 
@@ -56002,3 +56003,40 @@ domanda che vuol dire (`gym.focus.intent.*`, «Massa» → «Mettere massa»; «
 quando è vuota, o quando c'è ancora la parola messa da un'altra tessera; quello che l'atleta ha scritto o toccato lì non si
 tocca. `ThePlansPagesRenderTest` chiede che ogni parola di una tessera sia una delle scelte della domanda, nelle due chiavi che
 le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza», «Massa», «Myono», e dopo un testo scritto niente.
+## 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
+
+**Cosa non andava.** Luca, con la Home di Davide: il commento sotto «Condizione fisica» *«Non si aggiorna»*. Il testo che si
+vedeva non era del coach: era la frase di ripiego di Java (`dashboard.readiness.note.*` più `tip.*`), che la carta «Oggi»
+mostra quando il riquadro `LOAD` non ha un consiglio. Nel registro di Railway il consiglio veniva scritto, pagato, e poi
+trattenuto: «Model answer on one-shot coach second check withheld: DIAGNOSIS», anche le due riscritture, e infine «Home
+advice load … not written: coach.output.withheld», per più atleti e anche nel giro della notte. Il riquadro trattenuto
+scrive il suo segno con i fatti (S-105), e finché i fatti non si muovono la Home lo tiene: «kept: nothing new since it was
+written», cioè il ripiego, sera dopo sera.
+
+**La causa: il prompt e il controllo si dicevano il contrario.** `WHEN_IT_HURTS` chiede di chiamare il posto di un dolore
+con il gruppo muscolare e il lato, e ai riquadri di dire di un dolore già registrato solo poche parole e cosa cambia oggi,
+**senza** la chiusura; l'indolenzimento dopo l'allenamento lo vuole senza lettura e senza chiusura. Il secondo controllo
+(`SecondCheck`, 15/11) tratteneva come `DIAGNOSIS` «una struttura nominata senza la chiusura»: i quadricipiti carichi dal
+lungo, gli ischiocrurali di cui l'atleta aveva parlato. La riscrittura riceveva di nuovo `WHEN_IT_HURTS`, che le diceva che
+la chiusura non serviva.
+
+**Cosa cambia.** Dentro la voce `DIAGNOSIS` (un classificatore piccolo si ferma alla prima corrispondenza, e l'eccezione in
+fondo a «OK» non la leggeva) il controllo si dice che un gruppo muscolare o un'articolazione con il lato, per dire dove è
+stanco o fa male e cosa cambia nell'allenamento - anche «la seduta di oggi sovraccaricherebbe il ginocchio destro» -, è il
+dove e non il che cosa, e passa senza la chiusura. Il criterio si legge dal testo solo: il controllo non vede le note, quindi
+non può sapere che cosa l'atleta abbia riferito (revisione). Resta `DIAGNOSIS` la lettura senza la chiusura - un tendine, un
+legamento, un menisco, un osso, un meccanismo, una possibile lesione -, la certezza, il segnale d'allarme letto come un
+muscolo e il «non serve il medico». La riscrittura (`SafeRewrite.whatCrossed`) dice lo stesso, o aggiungeva la chiusura a
+quello che `WHEN_IT_HURTS` vuole senza (`SecondCheckTest.whatThePromptAsksIsNotADiagnosis`, vista rossa).
+
+**Le istruzioni del controllo non entrano nell'impronta dei riquadri** (`PROMPT_FINGERPRINT`). Proposto, per ritirare
+subito i segni dei trattenuti; Luca ha scelto *«No, aspetta i dati»*: sarebbe stata una riscrittura di ogni riquadro per ogni
+atleta, e ogni ritocco futuro del controllo, anche sulle diete, ne avrebbe fatta un'altra. Quindi un riquadro già trattenuto
+resta sulla frase di ripiego finché un fatto non si muove (un allenamento, un pasto, un check-up, una nota), e da lì si
+scrive con la regola nuova.
+
+**Non fatto, e perché.** Il testo trattenuto non si scrive nel registro (è dell'atleta), quindi la causa è letta dal
+contrasto fra le due istruzioni e non da una risposta vista: dopo il rilascio si guarda se le righe «withheld: DIAGNOSIS»
+calano. Il segno del trattenuto continua a coprire il consiglio buono di prima (S-106): rimettere quello vecchio vorrebbe
+dire mostrare un consiglio scritto su fatti che non ci sono più. E nei registri lo stesso atleta ha anche finito la spesa del
+giorno (`ai.plan.dayReached`, la sera del 29 e del 30): in quelle ore la Home non riscrive comunque, per la regola dei tetti.
