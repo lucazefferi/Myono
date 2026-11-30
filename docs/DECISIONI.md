@@ -603,6 +603,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
 - 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
 - 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
+- 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55718,3 +55719,21 @@ campi obbligatori, posso andare nello step 4 e dallo step 4 se provo ad andare a
 di andare avanti, con le sue frasi (`data-plan-check`, `data-plan-said`): le settimane da 1 a 52, il giorno di fine fra oggi e un
 anno, il giorno di una gara nuova da oggi in poi. Provato col dito: settimane vuote, data vuota, gara nuova senza giorno si
 fermano sul loro passo; la strada normale passa.
+
+## 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
+
+**Cosa non andava.** Luca, con la cattura del passo della palestra (v1.23.0): *«il form, le solite domande eccetera [...] non mi
+piace in questa maniera. Fammi un mock»*. Le tre domande di Davide erano una piega con la frase d'apertura e tre caselle grandi,
+anche per chi aveva già risposto e doveva solo confermare. Due mock: A (la prima volta, a chip e Sì/No) e B (già risposte, una
+carta). Luca: *«Per ora fai B»*.
+
+**Cosa fa adesso.** In «Nuovo piano», con almeno una risposta salvata (`AthleteIntake.isEmpty` falso), al posto della piega c'è
+«Le tue risposte di sempre»: una riga per domanda con la sagoma, la risposta (o «Non l'hai detto», o «Niente da dichiarare») e il
+«›». Una riga apre il foglio dal basso di casa (`checkin-dialog`, `data-sheet-open`) con le tre domande di `fragments/intake`;
+«Fatto» lo chiude e `plan-new.js` riscrive la carta da quello che c'è nei campi. Il foglio sta dentro al modulo: le risposte
+partono con il piano e si salvano come prima (con la proposta). **Senza script** il foglio arriva aperto, che per `checkin.css`
+è un pannello nel flusso, e la carta resta nascosta. Chi non ha ancora risposto trova la piega di prima: il mock A non è scelto.
+
+**Prove**: `ThePlansPagesRenderTest.theAnsweredQuestionsAreACard` (la carta, le tre righe, i campi nel foglio dentro al modulo);
+catture col dito in Bento e Galassia, a 360 e 402: la carta, il foglio aperto da una riga, la riga riscritta dopo «Fatto», e il
+foglio in vista senza script.

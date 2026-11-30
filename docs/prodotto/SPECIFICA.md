@@ -274,6 +274,12 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.655] (2026-11-30)** **In «Nuovo piano» le tre domande già risposte sono una carta** («Le tue risposte di sempre»): una
+> riga per domanda con la risposta, e toccandola si cambiano nel foglio dal basso. Chi non ha ancora risposto le trova aperte
+> come prima - *fino alla v4.654 erano sempre tre caselle aperte* (`docs/DECISIONI.md`, 2026-11-30 (5)). **E «Avanti» non va
+> oltre un passo a cui manca qualcosa che il server chiede** (le settimane, il giorno di fine, il giorno della gara nuova), con
+> la frase sopra o sotto il gruppo e mai dentro (2026-11-30 (4)).
+
 > **[v4.654] (2026-11-30)** **«Nuovo piano» è a passi, uno per schermata**: cosa vuoi fare (una riga per scopo, un tocco va
 > avanti), quali sport (una tessera con la foto per ogni sport e «Un altro sport», con − e + per le volte a settimana; per una
 > gara «Che gara?»), per quanto (le settimane con il numero grande e uno slider, o fino a un giorno, e i giorni in cui puoi allenarti), la

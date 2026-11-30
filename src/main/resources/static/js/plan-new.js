@@ -192,6 +192,38 @@
     else if (parseInt(box.value, 10) > 0) range.value = box.value;
   }
 
+  /*
+   * Le tre domande già risposte (mock B, 30/11): il foglio arriva aperto, che senza script è un pannello nel flusso; qui si
+   * chiude, la carta con le tre risposte si scopre, e ogni volta che il foglio si chiude la carta dice quello che c'è scritto.
+   */
+  function intakeSheet(form) {
+    var sheet = form.querySelector('[data-plan-intake-sheet]');
+    var card = form.querySelector('[data-plan-intake-card]');
+    if (!sheet || !card) return;
+    if (typeof sheet.close === 'function' && sheet.open) sheet.close();
+    else sheet.removeAttribute('open');
+    card.hidden = false;
+    all(form, '[data-plan-intake-help]').forEach(function (help) { help.hidden = false; });
+    sheet.addEventListener('close', function () { intakeCard(sheet, card); });
+  }
+
+  function intakeCard(sheet, card) {
+    var unsaid = card.getAttribute('data-unsaid') || '';
+    function said(name) {
+      var field = sheet.querySelector('[name="' + name + '"]');
+      return field && field.value.trim() ? field.value.trim() : '';
+    }
+    var none = sheet.querySelector('[name="noDietConditions"]');
+    var answers = {
+      intent: said('intent') || unsaid,
+      limitations: said('limitations') || unsaid,
+      diet: none && none.checked ? card.getAttribute('data-diet-none') : said('dietConditions') || unsaid
+    };
+    all(card, '[data-intake-answer]').forEach(function (line) {
+      line.textContent = answers[line.getAttribute('data-intake-answer')];
+    });
+  }
+
   /* ---------- i passi ---------- */
 
   function stepsOf(form) {
@@ -427,6 +459,7 @@
     // Aperte senza script (sono campi senza vincoli), chiuse con lo script: chi corre sa già i suoi numeri.
     all(form, '[data-plan-intake], [data-plan-running]').forEach(function (fold) { fold.open = false; });
     weeksInStep(form, null);
+    intakeSheet(form);
     // Il passo da aprire: quello di un rifiuto (PlanBookController.stepOf), se no il primo.
     var open = parseInt(form.getAttribute('data-plan-step-open') || '', 10);
     refresh(form);
