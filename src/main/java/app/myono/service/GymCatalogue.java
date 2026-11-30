@@ -105,6 +105,10 @@ public class GymCatalogue {
         for (AthleteInjury injury : history.openInjuries(userId)) {
             // Solo nei giorni della sua natura (30/11, DA-FARE §115 C): dopo, la spalla si allena con attenzione.
             soreShoulder |= injury.zones().contains(BodyArea.SHOULDER) && InjuryWindow.stillLimits(injury, open, today);
+            // Uno con cui convive (§115 F): resta solo il divieto del lavoro pesante sulla sua zona, sempre.
+            if (injury.livesWith()) {
+                severe.addAll(injury.zones());
+            }
         }
         return allowed(catalog.all(), place, severe, soreShoulder);
     }

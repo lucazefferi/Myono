@@ -125,6 +125,7 @@ class AiCoachToolCatalogBoundaryTest {
                 "proposeAthleteEvent",
                 "reportPain",
                 "reportDoms",
+                "markLivesWithInjury",
                 "proposeInjury",
                 // 04/11 (DA-FARE §54): quello che l'atleta fa a mano, proposto e scritto solo al sì.
                 "proposeInjuryHealed",

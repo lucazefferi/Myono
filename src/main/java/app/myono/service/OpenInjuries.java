@@ -218,7 +218,10 @@ public class OpenInjuries {
             if (today != null && injury.getStartedOn() != null && injury.getStartedOn().isBefore(today)) {
                 text.append("; ALREADY EXPLAINED");
             }
-            if (today != null && !InjuryWindow.stillLimits(injury, openPains, today)) {
+            if (injury.livesWith()) {
+                text.append("; THEY LIVE WITH IT AND TRAIN NORMALLY: the gym already leaves out heavy loads on that area;")
+                        .append(" otherwise do not plan around it, and never tell them to be careful about it");
+            } else if (today != null && !InjuryWindow.stillLimits(injury, openPains, today)) {
                 text.append("; PAST THE USUAL RECOVERY FOR ITS KIND (").append(injury.nature().days())
                         .append(" days) with no new pain there: train that area with control, do not plan around it,")
                         .append(" and ask once whether it has healed");
@@ -239,7 +242,8 @@ public class OpenInjuries {
             text.append("- and ").append(open.size() - MOST)
                     .append(" more still open, not listed: ask which of them still limit them.\n");
         }
-        text.append("- EVERY RECOMMENDATION FITS AROUND THESE, except the ones PAST THE USUAL RECOVERY. Say what changes")
+        text.append("- EVERY RECOMMENDATION FITS AROUND THESE, except the ones PAST THE USUAL RECOVERY and the ones THEY")
+                .append(" LIVE WITH. If they say they live with one and train normally, call markLivesWithInjury. Say what changes")
                 .append(" because of them -")
                 .append(" the load, the movement, the surface, the volume - and never propose what")
                 .append(" they make risky. When one of them changes your advice, name it: that is")

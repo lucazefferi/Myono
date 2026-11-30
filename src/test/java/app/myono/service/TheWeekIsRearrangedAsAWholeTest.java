@@ -941,7 +941,10 @@ class TheWeekIsRearrangedAsAWholeTest {
     @Test
     @DisplayName("«ho i DOMS al petto, 4»: si scrive il DOMS di oggi, non un dolore; senza numero si chiede; una zona che non c'è no")
     void domsFromTheChat() {
-        operations.setDoms(checkIns);
+        @SuppressWarnings("unchecked")
+        ObjectProvider<app.myono.repository.DomsRepository> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(checkIns);
+        operations.setDoms(provider);
 
         assertThat(operations.reportDoms("chest", null, context("ho i DOMS al petto"))).containsEntry("status", "needs_level");
         assertThat(operations.reportDoms("PETTO", 4, context("petto 4"))).containsEntry("status", "rejected");

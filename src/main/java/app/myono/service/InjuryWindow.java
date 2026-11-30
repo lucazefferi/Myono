@@ -24,11 +24,17 @@ final class InjuryWindow {
     private InjuryWindow() {
     }
 
-    /** Se oggi l'infortunio limita ancora la scheda e le sedute. */
+    /**
+     * Se oggi l'infortunio limita ancora la scheda e le sedute. Uno con cui l'atleta convive (§115 F) solo con un dolore aperto
+     * nella sua zona, che riapre la regola di sempre.
+     */
     static boolean stillLimits(AthleteInjury injury, List<PainReport> openPains, LocalDate today) {
         LocalDate painSince = openPains == null ? null : openPains.stream()
                 .filter(pain -> injury.zones().contains(pain.area()) && pain.startedOn() != null)
                 .map(PainReport::startedOn).max(LocalDate::compareTo).orElse(null);
+        if (injury.livesWith()) {
+            return painSince != null && injury.limitsOn(today, painSince);
+        }
         return injury.limitsOn(today, painSince);
     }
 }

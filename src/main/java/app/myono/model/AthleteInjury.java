@@ -75,6 +75,13 @@ public class AthleteInjury {
     @Column(name = "nature", length = 32, insertable = false, updatable = false)
     private InjuryNature nature;
 
+    /**
+     * Se l'atleta ci convive e si allena normalmente (30/11, V268, DA-FARE §115 F): da lì non alleggerisce e non porta cautele,
+     * resta solo il divieto del carico pesante sulla sua zona. Lo scrive una query sua, quando l'atleta lo dice in chat.
+     */
+    @Column(name = "lives_with", insertable = false, updatable = false)
+    private boolean livesWith;
+
     /** L'impronta del nome e della nota su cui è stata fatta la lettura ({@link #fingerprintOf}), o null. */
     @Column(name = "check_read_of", length = 64, insertable = false, updatable = false)
     private String checkReadOf;
@@ -154,6 +161,16 @@ public class AthleteInjury {
     public void readCheckInterval(Short days, String readOf) {
         this.checkEveryDays = days;
         this.checkReadOf = readOf;
+    }
+
+    /** Se l'atleta ci convive e si allena normalmente ({@link #livesWith}). */
+    public boolean livesWith() {
+        return livesWith;
+    }
+
+    /** «Ci convivo», per le prove che non passano dal database. */
+    public void liveWith() {
+        this.livesWith = true;
     }
 
     /** La lettura con la natura, per le prove che non passano dal database. */

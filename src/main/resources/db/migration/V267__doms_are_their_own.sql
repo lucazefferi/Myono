@@ -16,5 +16,10 @@ CREATE TABLE doms_reports (
         'CORE', 'GLUTES', 'LEGS', 'CALVES')),
     level    smallint    NOT NULL CONSTRAINT ck_doms_reports_level CHECK (level BETWEEN 1 AND 5),
     rated_on date        NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, area)
 );
+
+CREATE TRIGGER trg_doms_reports_updated_at BEFORE UPDATE ON doms_reports
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();

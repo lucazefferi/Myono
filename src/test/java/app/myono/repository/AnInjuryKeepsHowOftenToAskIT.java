@@ -62,4 +62,22 @@ class AnInjuryKeepsHowOftenToAskIT extends DatabaseIntegrationTestBase {
         assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 7, "BROKEN_LEG", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
+
+    /** «Ci convivo» (30/11, V268): solo un infortunio aperto, e solo dell'atleta. */
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("ci convivo si scrive solo sull'infortunio aperto dell'atleta")
+    void onlyTheirOpenInjuryIsLivedWith() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "convive");
+        UUID other = app.myono.ItUsers.insert(jdbc, "convive-altro");
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO athlete_injuries (id, user_id, name, started_on) VALUES (?, ?, 'Ernia L5 S1', DATE '2026-01-10')",
+                id, athlete);
+
+        assertThat(injuries.markLivesWith(id, other)).as("non sua").isZero();
+        assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().livesWith()).isFalse();
+        assertThat(injuries.markLivesWith(id, athlete)).isEqualTo(1);
+        assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().livesWith()).isTrue();
+        jdbc.update("UPDATE athlete_injuries SET resolved_on = DATE '2026-11-01' WHERE id = ?", id);
+        assertThat(injuries.markLivesWith(id, athlete)).as("guarito").isZero();
+    }
 }

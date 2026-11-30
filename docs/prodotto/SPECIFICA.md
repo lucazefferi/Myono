@@ -295,6 +295,8 @@ informativo senza vendor lock-in.
 > E i muscoli indolenziti (DOMS) sono una cosa a sé, non un dolore: li dici nel check-up o in chat («ho i DOMS al petto, 4»),
 > scendono di un punto al giorno, e da 3 a 4 alleggeriscono del 5% quello che li carica, a 5 del 10%. *Fino alla v4.653 contavano
 > da 4, il 20% in meno per due giorni, e solo dal check-up.*
+> E un infortunio con cui convivi (un'ernia nota, la spalla di sempre) lo dici a Myono in chat: da lì non alleggerisce più niente e
+> non porta cautele; in palestra resta fuori solo il lavoro pesante su quella zona, e un dolore nuovo lì riapre la regola.
 
 > **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**, fino a 14: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina e aperto dice «Nascondi…»; un piano verso una gara lontana dice quanti mesi restano oltre i 14 e che si vedono dopo il sì - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
 

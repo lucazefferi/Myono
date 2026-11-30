@@ -354,7 +354,8 @@ Una carta rimasta senza risposta torna il giorno dopo (`CoachPendingActions.unan
 più si spegne** (30/11, DA-FARE §115 A): dal terzo giorno senza numero scende di una fascia, dal settimo si chiude per la strada
 di «Passato» (`CoachNudges.letQuietPainsGo`); un infortunio no. **Un infortunio limita per i giorni della sua natura**
 (30/11, V266, `InjuryNature`, letta con la cadenza): dopo, contati dal suo inizio o da un dolore aperto nella zona, non toglie
-più niente e si allena con attenzione. Chi legge un infortunio aperto per limitare qualcosa chiede `InjuryWindow.stillLimits`. Una zona con un dolore o
+più niente e si allena con attenzione. Chi legge un infortunio aperto per limitare qualcosa chiede `InjuryWindow.stillLimits`, che dice di no anche per uno con cui l'atleta
+convive (V268, `markLivesWithInjury`): lì resta solo il divieto del lavoro pesante sulla zona. Una zona con un dolore o
 un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]

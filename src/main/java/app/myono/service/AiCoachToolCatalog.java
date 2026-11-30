@@ -486,6 +486,17 @@ public class AiCoachToolCatalog {
         return operations.proposeNoteRewrite(noteId, newText, because, context);
     }
 
+    @Tool(description = "The athlete says in the CURRENT message that they LIVE WITH one open injury and train normally with "
+            + "it (a known hernia, an old shoulder: «ci convivo», «mi alleno lo stesso»): record it. From then on it lightens "
+            + "nothing and needs no cautions; only heavy loads on that area stay out. An unknown injuryId returns the open "
+            + "injuries with their ids.")
+    public Map<String, Object> markLivesWithInjury(
+            @ToolParam(description = "The injuryId") String injuryId,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.markLivesWithInjury(injuryId, context);
+    }
+
     @Tool(description = "Propose marking ONE open injury healed, for the athlete to confirm, only when THEY say in the "
             + "CURRENT message that it has healed or passed - never when it is only better. An unknown injuryId "
             + "returns the open injuries with their ids. because: their words from this message, copied exactly.")

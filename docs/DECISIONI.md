@@ -55692,3 +55692,15 @@ a 5 proposti in DA-FARE §115, che restano da fare. Le tre classi che leggevano 
 Provato: `PainAdaptationTest.whichDomsCount` (un punto al giorno, le tre fasce), `GymPainTest` (lo squat a 59 kg da 62,5, il 5%;
 a 5 il 10%), `TheWeekIsRearrangedAsAWholeTest.domsFromTheChat` e `theDomsShortenTheRunsOfTheTwoDays` (8 km diventano 7,5),
 `ATiredZoneWaitsADayTest`, `OnePageReadsTest`, `TheResetSaysWhatItErasesTest` (`doms_reports` nel reset e nella cancellazione).
+
+**F. Un infortunio con cui l'atleta convive.** Roberto si allena da anni con un'ernia L5-S1 e le spalle che fanno male, e il coach
+gli girava intorno a ogni consiglio. Ora l'atleta lo dice («ci convivo, mi alleno normalmente») e il coach lo registra con lo
+strumento `markLivesWithInjury` (V268, `athlete_injuries.lives_with`; una scrittura diretta e non una proposta, perché non toglie
+niente all'atleta: toglie solo le cautele). Da lì l'infortunio non alleggerisce più niente (`InjuryWindow.stillLimits`), non porta
+cautele (nel blocco del coach: «THEY LIVE WITH IT AND TRAIN NORMALLY»), e in palestra resta solo il divieto del lavoro pesante sulla
+sua zona (`GymCatalogue`: la sua zona fra quelle del lavoro pesante, come un dolore da 6). Un dolore nuovo nella zona riapre la
+regola di sempre. **Non fatto**: un comando sulla pagina «Dolori e infortuni» per segnarlo o toglierlo - per ora solo la chat; e
+non si torna indietro a parole (lo si chiude o lo si riscrive).
+
+Provato: `AnInjuryOneLivesWithTest` (rossa senza il divieto del pesante), `AnInjuryKeepsHowOftenToAskIT.onlyTheirOpenInjuryIsLivedWith`,
+`AiCoachToolCatalogBoundaryTest`.

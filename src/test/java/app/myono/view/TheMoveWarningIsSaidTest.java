@@ -22,7 +22,7 @@ class TheMoveWarningIsSaidTest {
         model.put("moveWarnings", List.of("planned.broken.RACE_DAY", "planned.broken.TIRED_ZONE"));
         assertThat(TemplatePages.view("fragments/move-warnings :: warnings", model))
                 .contains("Resta dove l&#39;hai messa").contains("quel giorno c’è una gara segnata")
-                .contains("carica una zona che il check-up dice ancora indolenzita");
+                .contains("carica una zona che è ancora indolenzita");
         assertThat(TemplatePages.view("fragments/move-warnings :: warnings", new HashMap<>())).doesNotContain("alert");
         for (String page : List.of("src/main/resources/templates/training/planned.html",
                 "src/main/resources/templates/dashboard/index.html")) {

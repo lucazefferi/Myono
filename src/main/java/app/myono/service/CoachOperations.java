@@ -1330,12 +1330,6 @@ public class CoachOperations {
     // ---------- un dolore (05/10) ----------
 
     /**
-     * Un dolore detto alla chat: la domanda «quanto, da 0 a 10?», con le pillole sotto. La zona e il lato li ha
-     * capiti il modello dalle parole dell'atleta; il numero lo dà l'atleta, con un tocco, e non lo indovina il modello.
-     *
-     * @param swellingOrPainAtRest gonfio, fa male da fermo, o dopo un colpo: il messaggio dirà di farlo vedere
-     */
-    /**
      * I DOMS detti in chat (30/11, V267, DA-FARE §115 E): una zona del check-up e il livello da 1 a 5 detto dall'atleta, che da
      * oggi scende di un punto al giorno. Non è un dolore: non apre una riga in {@code pain_reports}, non chiede la scala da 1 a
      * 10, e le sedute le alleggerisce Java come per i DOMS del check-up (il 5% da 3 a 4, il 10% a 5). Roberto, trainer della
@@ -1358,8 +1352,9 @@ public class CoachOperations {
             return Map.of("status", "needs_level", "say", "Ask them once, in words, how sore it is from 1 to 5; then call"
                     + " reportDoms again with the number they say.");
         }
-        if (doms != null) {
-            doms.set(userId, where, level, clock.today(userId));
+        app.myono.repository.DomsRepository repository = doms == null ? null : doms.getIfAvailable();
+        if (repository != null) {
+            repository.set(userId, where, level, clock.today(userId));
         }
         return Map.of("status", "recorded", "area", where.name(), "level", level,
                 "say", "It is muscle soreness, not a pain: never tell them to stop or to wait until it is better. The"
@@ -1367,13 +1362,38 @@ public class CoachOperations {
                         + " means for today's training in a sentence.");
     }
 
-    private app.myono.repository.DomsRepository doms;
+    private org.springframework.beans.factory.ObjectProvider<app.myono.repository.DomsRepository> doms;
+
+    /**
+     * Un infortunio con cui l'atleta convive (30/11, V268, DA-FARE §115 F). Roberto, trainer della prova: <i>«con ernia L5 S1 e
+     * dolore alle spalle e collo, addio»</i>. Lo dice l'atleta, nel messaggio di adesso, e si scrive subito: non toglie niente
+     * all'atleta - toglie solo le cautele - e un dolore nuovo nella zona riapre la regola di sempre. Un id che non c'è
+     * risponde con gli infortuni aperti e i loro id.
+     */
+    public Map<String, Object> markLivesWithInjury(String injuryId, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        List<AthleteInjury> open = history.openInjuries(userId);
+        UUID id = injuryId == null ? null : parseId(injuryId);
+        if (id == null || !history.liveWith(userId, id)) {
+            return Map.of("status", "rejected", "reason", "injury_not_open",
+                    "openInjuries", open.stream().map(one -> Map.of("injuryId", one.getId().toString(),
+                            "name", one.getName())).toList());
+        }
+        return Map.of("status", "recorded", "say", "From now on train them normally around it: only heavy loads on that area"
+                + " stay out of the gym. Do not repeat cautions about it.");
+    }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setDoms(app.myono.repository.DomsRepository doms) {
+    public void setDoms(org.springframework.beans.factory.ObjectProvider<app.myono.repository.DomsRepository> doms) {
         this.doms = doms;
     }
 
+    /**
+     * Un dolore detto alla chat: la domanda «quanto, da 0 a 10?», con le pillole sotto. La zona e il lato li ha
+     * capiti il modello dalle parole dell'atleta; il numero lo dà l'atleta, con un tocco, e non lo indovina il modello.
+     *
+     * @param swellingOrPainAtRest gonfio, fa male da fermo, o dopo un colpo: il messaggio dirà di farlo vedere
+     */
     public Map<String, Object> reportPain(String area, String side, Boolean swellingOrPainAtRest, Boolean changed,
             ToolContext context) {
         UUID userId = userIdFrom(context);

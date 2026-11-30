@@ -125,7 +125,8 @@ giorni l'infortunio limita la scheda e le sedute (da 7 a 90); un nome che non c'
 oggi porta «ALREADY EXPLAINED»: cure, segnali d'allarme e «stai attento» non si ripetono, su nessuna superficie (§115 D). **E
 un indolenzimento dopo l'allenamento** si registra con lo strumento `reportDoms` (la zona del check-up e il numero da 1 a 5 detto
 dall'atleta, V267), mai con `reportPain`: la regola è nel prompt (`SecureCoachPrompt.WHEN_IT_HURTS`), e la risposta dello strumento
-ricorda al modello che non è un motivo per fermarsi (§115 E). Si rilegge solo se cambiano il nome o la
+ricorda al modello che non è un motivo per fermarsi (§115 E). E un infortunio con cui l'atleta dice di convivere lo registra con `markLivesWithInjury` (V268, §115 F): da lì il blocco
+degli infortuni lo dice «THEY LIVE WITH IT AND TRAIN NORMALLY», senza cautele. Si rilegge solo se cambiano il nome o la
 nota (un'impronta sulla riga, V236), al più tre letture al giorno per atleta; non consiglia e l'atleta non la legge: decide
 solo quando Java scrive la carta.
 
