@@ -160,6 +160,23 @@ public class DailyCheckInService {
         return checkIns.findHistory(userId, today.minusDays(days - 1L), today);
     }
 
+    /**
+     * I DOMS come voce loro (30/11, V267, DA-FARE §115 E): il check-up li sostituisce tutti. Con un setter: le prove che
+     * costruiscono il servizio a mano restano com'erano, e senza non si scrivono.
+     */
+    private app.myono.repository.DomsRepository doms;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setDoms(app.myono.repository.DomsRepository doms) {
+        this.doms = doms;
+    }
+
+    /** I DOMS dell'atleta come sono stati detti, dal check-up e dalla chat; vuoti senza il repository. */
+    @Transactional(readOnly = true)
+    public java.util.List<app.myono.repository.DomsRepository.Doms> doms(UUID userId) {
+        return doms == null ? java.util.List.of() : doms.openFor(userId);
+    }
+
     @Transactional
     public void saveToday(UUID userId, DailyCheckInForm form) {
         if (userId == null || form == null || !form.isComplete()) {
@@ -193,6 +210,10 @@ public class DailyCheckInService {
                 SorenessArea.maskOf(areas));
         if (changed != 1) {
             throw new IllegalStateException("Daily check-up upsert affected " + changed + " rows");
+        }
+        // Il check-up dice com'è adesso per tutte le zone: i DOMS di prima, anche quelli detti in chat, li sostituisce (30/11).
+        if (doms != null) {
+            doms.replaceAll(userId, areas, soreness, day);
         }
         // The words after the numbers, under the lock the upsert took: 1 when they changed, 0 when they
         // are the ones already saved - the same words saved again, or a second tap on the same form.

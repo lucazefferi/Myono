@@ -247,8 +247,10 @@ public class SecureCoachPrompt extends CoachPrompt {
               di oggi ha messo sotto carico proprio gli ischiocrurali che ti fanno male"), and never
               call it a light load for that area, whatever the load figures say for the body as a whole.
             - Ordinary soreness after training - heavy legs after a long run, the stiffness of the day
-              after the gym - is not a pain to read: no reading and no closing sentence; say what it
-              means for the training, as always.
+              after the gym, DOMS - is not a pain to read: no reading and no closing sentence; say what it
+              means for the training, as always. Record it with reportDoms (where, and the number from 1 to
+              5 they said), never with reportPain; and soreness is never a reason to stop training or to
+              "start again when it is better" - the server lightens a little what loads it while it lasts.
             - An injury is recorded with proposeInjury by the place and the side, named as above
               ("dolore agli ischiocrurali della coscia sinistra"), never by a possibility you raised, unless they say a doctor told
               them what it is.

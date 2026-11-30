@@ -63,7 +63,7 @@ public class WeekRearrangementService {
     private final PlannedSessionEaseRepository eases;
     private final app.myono.repository.AthleteEventRepository events;
     /** Il check-up, per i DOMS sulle sedute (lotto 3, 06/10): il repository, come in {@link GymPain}. */
-    private final app.myono.repository.DailyCheckInRepository checkIns;
+    private final app.myono.repository.DomsRepository domsRepository;
 
     /** I giorni della settimana: i riposi toccati in «Riorganizza» e i giorni «no» dei piani (13/11; prima con le ore). */
     private final WeekAvailabilityService availability;
@@ -78,17 +78,17 @@ public class WeekRearrangementService {
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.myono.repository.AthleteEventRepository events,
-            app.myono.repository.DailyCheckInRepository checkIns,
+            app.myono.repository.DomsRepository domsRepository,
             PlannedSessionEaseRepository eases, WeekAvailabilityService availability) {
-        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, checkIns, eases, availability, null);
+        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, domsRepository, eases, availability, null);
     }
 
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.myono.repository.AthleteEventRepository events,
-            app.myono.repository.DailyCheckInRepository checkIns,
+            app.myono.repository.DomsRepository domsRepository,
             PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains) {
-        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, checkIns, eases, availability, pains,
+        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, domsRepository, eases, availability, pains,
                 null);
     }
 
@@ -96,10 +96,10 @@ public class WeekRearrangementService {
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.myono.repository.AthleteEventRepository events,
-            app.myono.repository.DailyCheckInRepository checkIns,
+            app.myono.repository.DomsRepository domsRepository,
             PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains,
             app.myono.repository.TrainingPlanRepository testCards) {
-        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, checkIns, eases, availability, pains,
+        this(sessions, users, clock, planned, heavyLegs, memory, gymPain, events, domsRepository, eases, availability, pains,
                 testCards, null);
     }
 
@@ -108,7 +108,7 @@ public class WeekRearrangementService {
     public WeekRearrangementService(PlannedSessionRepository sessions, UserService users,
             AthleteClock clock, PlannedSessionService planned, HeavyLegs heavyLegs, MemoryService memory,
             GymPain gymPain, app.myono.repository.AthleteEventRepository events,
-            app.myono.repository.DailyCheckInRepository checkIns,
+            app.myono.repository.DomsRepository domsRepository,
             PlannedSessionEaseRepository eases, WeekAvailabilityService availability, PainReportRepository pains,
             app.myono.repository.TrainingPlanRepository testCards, NamedSports namedSports) {
         this.namedSports = namedSports;
@@ -118,7 +118,7 @@ public class WeekRearrangementService {
         this.eases = eases;
         this.gymPain = gymPain;
         this.events = events;
-        this.checkIns = checkIns;
+        this.domsRepository = domsRepository;
         this.sessions = sessions;
         this.users = users;
         this.clock = clock;
@@ -887,21 +887,34 @@ public class WeekRearrangementService {
      * quando ci sono ({@link OnePageReads}), o letto qui.
      */
     private Map<LocalDate, Set<SessionLoads.Region>> tiredDays(UUID userId, OnePageReads reads) {
-        return tiredDays(PainAdaptation.Sore.of(latestCheckIn(userId, reads), java.time.Instant.now()));
+        LocalDate today = clock.today(userId);
+        return tiredDays(PainAdaptation.Sore.of(doms(userId, reads), today), today);
     }
 
-    private java.util.Optional<app.myono.model.DailyCheckIn> latestCheckIn(UUID userId, OnePageReads reads) {
+    /**
+     * I DOMS detti, dal check-up e dalla chat (30/11, V267): dalle letture della pagina quando ci sono, o letti qui.
+     */
+    private List<app.myono.repository.DomsRepository.Doms> doms(UUID userId, OnePageReads reads) {
         OnePageReads page = OnePageReads.forThe(reads, userId);
-        return page == null ? checkIns.findLatestByUserId(userId) : page.latestCheckIn();
+        if (page != null) {
+            return page.doms();
+        }
+        return domsRepository.openFor(userId);
     }
 
-    static Map<LocalDate, Set<SessionLoads.Region>> tiredDays(java.util.Optional<PainAdaptation.Sore> sore) {
+
+    /** I distretti stanchi dei giorni in cui i DOMS contano ancora, scendendo di un punto al giorno da oggi. */
+    static Map<LocalDate, Set<SessionLoads.Region>> tiredDays(java.util.Optional<PainAdaptation.Sore> sore, LocalDate today) {
         if (sore.isEmpty()) {
             return Map.of();
         }
         Set<SessionLoads.Region> regions = java.util.EnumSet.noneOf(SessionLoads.Region.class);
         sore.get().parts().forEach(part -> regions.add(regionOf(part)));
-        return Map.of(sore.get().day(), regions, sore.get().day().plusDays(1), regions);
+        Map<LocalDate, Set<SessionLoads.Region>> days = new java.util.HashMap<>();
+        for (LocalDate day = today; sore.get().levelOn(today, day) >= PainAdaptation.DOMS_FROM; day = day.plusDays(1)) {
+            days.put(day, Set.copyOf(regions));
+        }
+        return Map.copyOf(days);
     }
 
     /** Il distretto di una zona del corpo: le gambe, il busto, o il core (la schiena bassa con lui). */
@@ -931,8 +944,9 @@ public class WeekRearrangementService {
      */
     @Transactional(readOnly = true)
     java.util.Optional<DomsWeek> forDoms(UUID userId, LocalDate today, java.time.Instant now, OnePageReads reads) {
-        return PainAdaptation.Sore.of(latestCheckIn(userId, reads), now).map(sore -> {
-            List<PlannedSession> rows = sessions.between(userId, today, sore.day().plusDays(1)).stream()
+        return PainAdaptation.Sore.of(doms(userId, reads), today).map(sore -> {
+            List<PlannedSession> rows = sessions.between(userId, today,
+                    today.plusDays(Math.max(0, sore.level() - PainAdaptation.DOMS_FROM))).stream()
                     .filter(s -> s.getStatus() == PlannedStatus.PLANNED).toList();
             List<PainAdaptation.Planned> planned = plannedFrom(userId, rows);
             return new DomsWeek(sore, PainAdaptation.domsRows(sore, today, planned),

@@ -112,7 +112,7 @@ class ThePlanFitsTheDaysTest {
         when(clock.zoneOf(ATHLETE)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
         rearrangement = new WeekRearrangementService(repository, users, clock,
                 mock(PlannedSessionService.class), mock(HeavyLegs.class), mock(MemoryService.class), mock(GymPain.class),
-                events, mock(app.myono.repository.DailyCheckInRepository.class), eases, availability, pains);
+                events, mock(app.myono.repository.DomsRepository.class), eases, availability, pains);
         adapted = new AdaptedWeekService(rearrangement, calendar, AStaleYesNeverReachesTheModelTest.bundle(), repository);
     }
 

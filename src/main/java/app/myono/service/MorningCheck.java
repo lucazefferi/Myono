@@ -28,7 +28,6 @@ import app.myono.dto.MorningCard;
 import app.myono.model.BodyArea;
 import app.myono.model.MorningCheckState;
 import app.myono.model.SportType;
-import app.myono.repository.DailyCheckInRepository;
 import app.myono.repository.MorningCheckRepository;
 import app.myono.repository.PainReportRepository;
 import app.myono.repository.PainReportRepository.PainReport;
@@ -52,6 +51,7 @@ import app.myono.service.WeekAdaptation.Worked;
  */
 @Service
 public class MorningCheck {
+
 
     /** La corsia del modello, sotto i consigli che l'atleta non ha chiesto ({@code advice:week-adaptation}). */
     static final String FEATURE = "week-adaptation";
@@ -82,7 +82,7 @@ public class MorningCheck {
     private final WeekRearrangementService rearrangement;
     /** Le zone lavorate ieri e l'altro ieri: le stesse che legge la seduta in palestra ({@link GymPain}). */
     private final RecentlyTrained recentlyTrained;
-    private final DailyCheckInRepository checkIns;
+    private final app.myono.repository.DomsRepository domsRepository;
     private final PainReportRepository pains;
     private final GymPain gymPain;
     private final MorningCheckRepository store;
@@ -92,15 +92,15 @@ public class MorningCheck {
 
     /** Senza il blocco del profilo: le prove che costruiscono il servizio a mano. */
     public MorningCheck(DashboardService dashboard, WeekRearrangementService rearrangement,
-            RecentlyTrained recentlyTrained, DailyCheckInRepository checkIns,
+            RecentlyTrained recentlyTrained, app.myono.repository.DomsRepository domsRepository,
             PainReportRepository pains, GymPain gymPain, MorningCheckRepository store, OneShotCoach coach,
             PlanCalendar calendar, MessageSource messages) {
-        this(dashboard, rearrangement, recentlyTrained, checkIns, pains, gymPain, store, coach, calendar, messages, null);
+        this(dashboard, rearrangement, recentlyTrained, domsRepository, pains, gymPain, store, coach, calendar, messages, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public MorningCheck(DashboardService dashboard, WeekRearrangementService rearrangement,
-            RecentlyTrained recentlyTrained, DailyCheckInRepository checkIns,
+            RecentlyTrained recentlyTrained, app.myono.repository.DomsRepository domsRepository,
             PainReportRepository pains, GymPain gymPain, MorningCheckRepository store, OneShotCoach coach,
             PlanCalendar calendar, MessageSource messages, AthleteBasics basics) {
         this.basics = basics;
@@ -108,7 +108,7 @@ public class MorningCheck {
         this.dashboard = dashboard;
         this.rearrangement = rearrangement;
         this.recentlyTrained = recentlyTrained;
-        this.checkIns = checkIns;
+        this.domsRepository = domsRepository;
         this.pains = pains;
         this.gymPain = gymPain;
         this.store = store;
@@ -156,7 +156,7 @@ public class MorningCheck {
         Set<BodyArea> workedYesterday = EnumSet.noneOf(BodyArea.class);
         workedYesterday.addAll(recent.worked().yesterday());
         // I DOMS del check-up contano come zona lavorata (§3.1): sono la stanchezza che l'atleta sente, detta da lui.
-        PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), Instant.now())
+        PainAdaptation.Sore.of(domsRepository.openFor(userId), today)
                 .ifPresent(sore -> workedYesterday.addAll(sore.parts()));
         Worked worked = new Worked(workedYesterday, recent.worked().dayBefore());
 

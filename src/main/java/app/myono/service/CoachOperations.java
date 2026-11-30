@@ -1335,6 +1335,45 @@ public class CoachOperations {
      *
      * @param swellingOrPainAtRest gonfio, fa male da fermo, o dopo un colpo: il messaggio dirà di farlo vedere
      */
+    /**
+     * I DOMS detti in chat (30/11, V267, DA-FARE §115 E): una zona del check-up e il livello da 1 a 5 detto dall'atleta, che da
+     * oggi scende di un punto al giorno. Non è un dolore: non apre una riga in {@code pain_reports}, non chiede la scala da 1 a
+     * 10, e le sedute le alleggerisce Java come per i DOMS del check-up (il 5% da 3 a 4, il 10% a 5). Roberto, trainer della
+     * prova: per un DOMS al petto il coach diceva «riprendi quando stai meglio». Senza un numero detto, si chiede a parole.
+     * Con un setter il repository ({@link #setDoms}): le prove che costruiscono le operazioni a mano restano com'erano.
+     */
+    public Map<String, Object> reportDoms(String area, Integer level, ToolContext context) {
+        UUID userId = userIdFrom(context);
+        app.myono.model.SorenessArea where;
+        try {
+            where = area == null ? null : app.myono.model.SorenessArea.valueOf(area.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            where = null;
+        }
+        if (where == null) {
+            return Map.of("status", "rejected", "reason", "unknown_area",
+                    "areas", java.util.Arrays.stream(app.myono.model.SorenessArea.values()).map(Enum::name).toList());
+        }
+        if (level == null || level < 1 || level > 5) {
+            return Map.of("status", "needs_level", "say", "Ask them once, in words, how sore it is from 1 to 5; then call"
+                    + " reportDoms again with the number they say.");
+        }
+        if (doms != null) {
+            doms.set(userId, where, level, clock.today(userId));
+        }
+        return Map.of("status", "recorded", "area", where.name(), "level", level,
+                "say", "It is muscle soreness, not a pain: never tell them to stop or to wait until it is better. The"
+                        + " server lightens a little what loads it while it lasts, and it eases by a point a day. Say what it"
+                        + " means for today's training in a sentence.");
+    }
+
+    private app.myono.repository.DomsRepository doms;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setDoms(app.myono.repository.DomsRepository doms) {
+        this.doms = doms;
+    }
+
     public Map<String, Object> reportPain(String area, String side, Boolean swellingOrPainAtRest, Boolean changed,
             ToolContext context) {
         UUID userId = userIdFrom(context);

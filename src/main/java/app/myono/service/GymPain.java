@@ -58,7 +58,7 @@ public class GymPain {
     private final PainReportRepository pains;
     private final MessageSource messages;
     /** Il check-up, per i DOMS: il repository e non il servizio, che sta sopra al client del modello (il cerchio). */
-    private final app.myono.repository.DailyCheckInRepository checkIns;
+    private final app.myono.repository.DomsRepository domsRepository;
     /** Gli infortuni aperti: il consiglio continua finché non sono guariti (Luca, L1). */
     private final app.myono.repository.AthleteInjuryRepository injuries;
     /** Le zone lavorate ieri e l'altro ieri, le stesse del controllo del mattino (02/11). */
@@ -71,7 +71,7 @@ public class GymPain {
 
     public GymPain(TrainingPlanExerciseRepository exercises, ExerciseCatalog catalog,
             ApplicationEventPublisher events, PainReportRepository pains, MessageSource messages,
-            app.myono.repository.DailyCheckInRepository checkIns,
+            app.myono.repository.DomsRepository domsRepository,
             app.myono.repository.AthleteInjuryRepository injuries, RecentlyTrained recentlyTrained,
             DashboardService dashboard) {
         this.exercises = exercises;
@@ -79,7 +79,7 @@ public class GymPain {
         this.events = events;
         this.pains = pains;
         this.messages = messages;
-        this.checkIns = checkIns;
+        this.domsRepository = domsRepository;
         this.injuries = injuries;
         this.recentlyTrained = recentlyTrained;
         this.dashboard = dashboard;
@@ -532,8 +532,9 @@ public class GymPain {
 
     /** I DOMS del check-up più recente, se contano ({@link PainAdaptation.Sore#of}). */
     private Optional<PainAdaptation.Sore> soreNow(UUID userId, Instant now) {
-        return PainAdaptation.Sore.of(checkIns.findLatestByUserId(userId), now);
+        return PainAdaptation.Sore.of(domsRepository.openFor(userId), LocalDate.ofInstant(now, InjuryWindow.ROME));
     }
+
 
     private Optional<Set<BodyArea>> zonesOfCatalogue(String catalogId) {
         return catalog.find(catalogId).flatMap(PainAdaptation::loadedBy);
@@ -572,7 +573,7 @@ public class GymPain {
                 .map(injury -> new Worst(null, injury, null, null, 0, PainAdaptation.MODERATE_KEEPS));
         java.util.stream.Stream<Worst> fromSoreness = causes.sore().stream().flatMap(found -> found.areas().stream()
                 .filter(area -> area.parts().stream().anyMatch(zones.get()::contains))
-                .map(area -> new Worst(null, null, area, null, found.level(), PainAdaptation.MODERATE_KEEPS)));
+                .map(area -> new Worst(null, null, area, null, found.level(), PainAdaptation.domsKeeps(found.level()))));
         return java.util.stream.Stream.of(fromPains, fromInjuries, fromSoreness, fromTiredness(causes.tired(), zones.get()))
                 .flatMap(stream -> stream)
                 .min(java.util.Comparator.comparing(Worst::keeps).thenComparingInt(Worst::rank)

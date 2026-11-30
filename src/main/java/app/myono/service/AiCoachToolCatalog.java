@@ -680,6 +680,18 @@ public class AiCoachToolCatalog {
                 verticalOscillationCm, verticalRatioPercent, groundContactMs, charts, context);
     }
 
+    @Tool(description = "The athlete says their muscles are sore after training - DOMS, «indolenziti», «ho le gambe "
+            + "distrutte dall'allenamento di ieri» - in the CURRENT message: call this, not reportPain, with where and the "
+            + "number from 1 to 5 they said. Without a number, call it without one: it tells you to ask.")
+    public Map<String, Object> reportDoms(
+            @ToolParam(description = "One of NECK, SHOULDERS, BACK, CHEST, ARMS, CORE, GLUTES, LEGS, CALVES") String area,
+            @ToolParam(description = "How sore from 1 to 5, as THEY said it; null when they did not say a number",
+                    required = false) Integer level,
+            ToolContext context) {
+        requireAthlete(context);
+        return operations.reportDoms(area, level, context);
+    }
+
     @Tool(description = "The athlete says something hurts now, in the CURRENT message: call this with where. "
             + "The server asks them how much, from 1 to 10, with buttons under your reply - unless they already gave "
             + "it a number today - and adapts the next 7 days; write nothing about their sessions yourself, and still "

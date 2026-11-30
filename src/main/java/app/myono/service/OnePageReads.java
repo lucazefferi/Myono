@@ -35,23 +35,24 @@ public final class OnePageReads {
     private final UUID userId;
     private final Function<LocalDate, Optional<WeekAvailabilityRepository.Stored>> readStored;
     private final Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff;
-    private final Supplier<Optional<DailyCheckIn>> readLatestCheckIn;
+    private final Supplier<java.util.List<app.myono.repository.DomsRepository.Doms>> readDoms;
     private final Map<LocalDate, Optional<WeekAvailabilityRepository.Stored>> stored = new HashMap<>();
     private final Map<LocalDate, Set<DayOfWeek>> planDaysOff = new HashMap<>();
-    private Optional<DailyCheckIn> latestCheckIn;
+    private java.util.List<app.myono.repository.DomsRepository.Doms> doms;
 
     private OnePageReads(UUID userId, Function<LocalDate, Optional<WeekAvailabilityRepository.Stored>> readStored,
-            Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff, Supplier<Optional<DailyCheckIn>> readLatestCheckIn) {
+            Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff,
+            Supplier<java.util.List<app.myono.repository.DomsRepository.Doms>> readDoms) {
         this.userId = userId;
         this.readStored = readStored;
         this.readPlanDaysOff = readPlanDaysOff;
-        this.readLatestCheckIn = readLatestCheckIn;
+        this.readDoms = readDoms;
     }
 
     /** Le letture di una pagina di questo atleta, che leggono da {@code weeks} e da {@code checkIns} alla prima domanda. */
     public static OnePageReads of(UUID userId, WeekAvailabilityService weeks, DailyCheckInService checkIns) {
         return new OnePageReads(userId, monday -> weeks.stored(userId, monday), monday -> weeks.planDaysOff(userId, monday),
-                () -> checkIns.latest(userId));
+                () -> checkIns.doms(userId));
     }
 
     /**
@@ -76,11 +77,11 @@ public final class OnePageReads {
         return WeekAvailabilityService.week(monday, stored(monday), off);
     }
 
-    /** L'ultimo check-up, com'è in {@code DailyCheckInRepository.findLatestByUserId}. */
-    Optional<DailyCheckIn> latestCheckIn() {
-        if (latestCheckIn == null) {
-            latestCheckIn = readLatestCheckIn.get();
+    /** I DOMS detti, com'è in {@link DailyCheckInService#doms} (dal 30/11 al posto dell'ultimo check-up, V267). */
+    java.util.List<app.myono.repository.DomsRepository.Doms> doms() {
+        if (doms == null) {
+            doms = readDoms.get();
         }
-        return latestCheckIn;
+        return doms;
     }
 }

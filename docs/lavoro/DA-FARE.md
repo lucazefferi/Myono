@@ -5150,7 +5150,8 @@ limitazione (`GymRules.TEXT`); le cautele si ripetono su più superfici.
   scendono di un punto a meno che il check-up non dica diversamente»*.
   - **Da dove arriva**: dal check-up, come oggi (zone e numero da 1 a 5), e dalla chat: «ho i DOMS al petto» non apre un dolore,
     né «riprendi quando stai meglio». Il modello dice solo dove; il numero da 1 a 5 lo chiede il server con i bottoni, come per il
-    dolore.
+    dolore. *(30/11: fatto senza i bottoni - il numero è quello che l'atleta scrive, e senza numero il modello
+    lo chiede a parole; i bottoni restano da fare.)*
   - **Ogni giorno scende di un punto**, finché un check-up non dice un numero diverso, che lo sostituisce. A 0 non c'è più.
   - **Quanto alleggerisce** gli esercizi e le sedute che caricano quei muscoli: **DOMS 1-2 niente · 3-4 il 5% in meno · 5 il 10% in
     meno**. Sostituisce la regola di oggi (dal 4 su 5, il 20% in meno per 48 ore, `PainAdaptation.DOMS_FROM`). Esempio: un DOMS a 4

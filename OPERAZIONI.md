@@ -3579,6 +3579,13 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
+**V266 e V267: la natura di un infortunio, e i DOMS** (30/11, DECISIONI 2026-11-30 (3), DA-FARE §115). V266 aggiunge
+`athlete_injuries.nature` (nullabile, con il suo `CHECK`): istantanea; gli infortuni aperti si rileggono una volta, alla prima
+apertura della Home o della chat (una chiamata per infortunio, sulla corsia del servizio, al più tre al giorno per atleta), e
+finché non sono letti valgono come i più prudenti (90 giorni). V267 crea `doms_reports` (al più nove righe per atleta, con
+`ON DELETE CASCADE`): vuota al rilascio, quindi i DOMS di un check-up di ieri non contano finché non si rifà il check-up. **Da
+guardare dopo il deploy**, in sola lettura: `SELECT nature, count(*) FROM athlete_injuries WHERE resolved_on IS NULL GROUP BY 1;`.
+
 **V265: una seduta sa se è dura** (30/11, DECISIONI 2026-11-30 (2)). Aggiunge `planned_sessions.hard` (`BOOLEAN`) e
 `planned_sessions.moved_from` (`DATE`, il giorno da cui l'atleta ha spostato a mano una seduta), vuote: colonne senza default
 su una tabella grande, quindi nessuna riscrittura, e il `lock_timeout` di 5 secondi la ferma se il deploy

@@ -122,7 +122,10 @@ che cosa è** (`{"days":n,"nature":"..."}`, V266, `InjuryNature`, DA-FARE §115 
 contrattura, la tendinopatia, la frattura semplice, il crociato operato, il neurologico o altro…), che decide per quanti
 giorni l'infortunio limita la scheda e le sedute (da 7 a 90); un nome che non c'è, o nessuno, è il più prudente
 (`NEUROLOGICAL_OR_OTHER`, 90). Le letture di prima, senza la natura, si rifanno una volta. E nel blocco dei dolori e degli infortuni, che ogni superficie riceve (`OpenInjuries`), da quel giorno ognuno detto prima di
-oggi porta «ALREADY EXPLAINED»: cure, segnali d'allarme e «stai attento» non si ripetono, su nessuna superficie (§115 D). Si rilegge solo se cambiano il nome o la
+oggi porta «ALREADY EXPLAINED»: cure, segnali d'allarme e «stai attento» non si ripetono, su nessuna superficie (§115 D). **E
+un indolenzimento dopo l'allenamento** si registra con lo strumento `reportDoms` (la zona del check-up e il numero da 1 a 5 detto
+dall'atleta, V267), mai con `reportPain`: la regola è nel prompt (`SecureCoachPrompt.WHEN_IT_HURTS`), e la risposta dello strumento
+ricorda al modello che non è un motivo per fermarsi (§115 E). Si rilegge solo se cambiano il nome o la
 nota (un'impronta sulla riga, V236), al più tre letture al giorno per atleta; non consiglia e l'atleta non la legge: decide
 solo quando Java scrive la carta.
 

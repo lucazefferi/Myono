@@ -674,7 +674,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
-- 2026-11-30 — Il dolore calibrato: prudente quanto serve, non di più
+- 2026-11-30 (3) — Il dolore calibrato: prudente quanto serve, non di più
 
 ### Interfaccia e marchio
 
@@ -55615,7 +55615,7 @@ confluisce, senza bottoni; rossa senza), `ARaceBlockSitsBesideTheOthersTest.theB
 blocco tenuti allineati a `sportOf`). Senza una prova sua: il blocco che non prende il posto di un giorno passato (con il giorno
 di oggi fisso la settimana di oggi non ne ha il lunedì) e il piano di schede, che dal 02/11 non si crea più nuovo.
 
-## 2026-11-30 — Il dolore calibrato: prudente quanto serve, non di più
+## 2026-11-30 (3) — Il dolore calibrato: prudente quanto serve, non di più
 
 **Cosa non andava.** Roberto, trainer della prova B2B, 30/11: *«quella degli infortuni e dolori vari è bella ma non ti fa fare più
 niente: se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»*; *«per un semplice DOMS al petto [ai
@@ -55674,3 +55674,21 @@ niente lettura, cure, segnali d'allarme né «stai attento»; nominarlo solo se 
 dei riquadri, che si riscrivono una volta. Il giorno in cui è detto resta quello in cui si spiega: è il primo messaggio.
 
 Provato: `TheCautionsAreSaidOnceTest` (rossa senza il segno), `ThePromptDecidesItsOwnGenerationTest`.
+
+**E. I DOMS sono una voce loro, e scendono di un punto al giorno.** C'erano solo quelli del check-up - un livello per tutte le
+zone, contato da 4, il 20% in meno per 48 ore - e in chat «ho i DOMS al petto» passava da `reportPain`: un dolore, la scala da 1
+a 10, e il «riprendi quando stai meglio» che Roberto ha visto fermare i suoi ragazzi. Ora (V267, `DomsRepository`) una riga per
+zona del check-up, con il livello da 1 a 5 detto e il giorno: la scrive il check-up, che le sostituisce tutte («a meno che il
+check-up non dica diversamente», Luca), e la chat, con lo strumento nuovo `reportDoms` (la zona e il numero detto dall'atleta;
+senza numero il modello lo chiede a parole). **Il livello di oggi scende di un punto al giorno** (`PainAdaptation.Sore`), e conta
+da 3: **3-4 il 5% in meno, 5 il 10%, 1-2 niente** (`PainAdaptation.domsKeeps`), sulle sedute dei giorni in cui conta ancora e in
+palestra (`GymPain`), e il riorganizzatore li tiene stanchi quei giorni (`tiredDays`). Il prompt lo dice: un indolenzimento si
+registra con `reportDoms`, mai con `reportPain`, e non è mai un motivo per fermarsi. Le frasi non dicono più «nel check-up»:
+«mi hai detto». **Non fatto, e detto**: le zone di una giornata prendono il livello della più forte (una semplificazione: con
+le gambe a 5 e il petto a 3, tutte e due tolgono il 10%); e il numero dalla chat è quello che l'atleta scrive, non i bottoni da 1
+a 5 proposti in DA-FARE §115, che restano da fare. Le tre classi che leggevano l'ultimo check-up per i DOMS (`GymPain`,
+`MorningCheck`, `WeekRearrangementService`) leggono ora `DomsRepository`, e le pagine con `OnePageReads` lo leggono una volta.
+
+Provato: `PainAdaptationTest.whichDomsCount` (un punto al giorno, le tre fasce), `GymPainTest` (lo squat a 59 kg da 62,5, il 5%;
+a 5 il 10%), `TheWeekIsRearrangedAsAWholeTest.domsFromTheChat` e `theDomsShortenTheRunsOfTheTwoDays` (8 km diventano 7,5),
+`ATiredZoneWaitsADayTest`, `OnePageReadsTest`, `TheResetSaysWhatItErasesTest` (`doms_reports` nel reset e nella cancellazione).
