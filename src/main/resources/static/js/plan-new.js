@@ -19,10 +19,10 @@
   /* Le discipline in cui il passo sul chilometro serve: quelle che corrono (PlanWriter). */
   var RUNS = ['RUNNING', 'TRAIL', 'HYROX', 'OCR'];
 
-  function all(radice, selettore) { return Array.prototype.slice.call(radice.querySelectorAll(selettore)); }
+  function all(root, selector) { return Array.prototype.slice.call(root.querySelectorAll(selector)); }
 
-  function checkedValue(form, selettore) {
-    var one = form.querySelector(selettore + ':checked');
+  function checkedValue(form, selector) {
+    var one = form.querySelector(selector + ':checked');
     return one ? one.value : '';
   }
 
@@ -111,12 +111,12 @@
    * palestre a settimana finché l'atleta non le tocca; con «Nuove» le domande del builder. La riga del conto la compone
    * qui dai pezzi che il server lascia sul markup.
    */
-  function gym(form, si, mixed) {
+  function gym(form, hasGym, mixed) {
     var part = form.querySelector('[data-plan-gym]');
-    all(form, '[data-plan-alike]').forEach(function (p) { p.hidden = !si; });
+    all(form, '[data-plan-alike]').forEach(function (p) { p.hidden = !hasGym; });
     if (!part) return;
-    part.hidden = !si;
-    if (!si) return;
+    part.hidden = !hasGym;
+    if (!hasGym) return;
     var source = part.querySelector('[data-plan-gym-source]:checked, input[type="hidden"][data-plan-gym-source]');
     var own = !source || source.value === 'mie';
     var list = part.querySelector('[data-plan-gym-mine]');
@@ -172,10 +172,24 @@
     var n = parseInt(field.value, 10);
     if (!(n > 0)) { untilText.textContent = ''; return; }
     var day = new Date();
-    day.setDate(day.getDate() + n * 7 - ((day.getDay() + 6) % 7) - 1);
+    // La domenica della settimana n, da questa; con «Parti da lunedì» il piano comincia la prossima (come il server).
+    var later = form.querySelector('input[name="start"][value="next"]:checked:not([disabled])') ? 7 : 0;
+    day.setDate(day.getDate() + n * 7 + later - ((day.getDay() + 6) % 7) - 1);
     var lang = document.documentElement.lang || undefined;
     var date = day.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
     untilText.textContent = (big.getAttribute('data-until') || '').replace('%D%', date);
+  }
+
+  /*
+   * La casella delle settimane e lo slider dicono lo stesso numero: la casella è quella che parte, lo slider la scrive.
+   * Con un valore dallo slider si scrive la casella; senza, lo slider segue la casella.
+   */
+  function weeksInStep(form, fromRange) {
+    var box = form.querySelector('#plan-weeks');
+    var range = form.querySelector('[data-plan-weeks-range]');
+    if (!box || !range) return;
+    if (fromRange !== null) box.value = fromRange;
+    else if (parseInt(box.value, 10) > 0) range.value = box.value;
   }
 
   /* ---------- i passi ---------- */
@@ -189,7 +203,7 @@
     return Math.max(0, Math.min(stepsOf(form).length - 1, i));
   }
 
-  function showStep(form, scorri) {
+  function showStep(form, scrollUp) {
     var list = stepsOf(form);
     var i = current(form);
     form.dataset.step = String(i);
@@ -225,7 +239,7 @@
     if (back) back.hidden = i === 0;
     if (submit) submit.hidden = !last;
     if (last) summary(form, list);
-    if (scorri) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (scrollUp) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   /* Un passo è a posto quando i suoi campi accesi lo sono, e quando ha quello che chiede: uno sport, un giorno. */
@@ -236,8 +250,19 @@
     })[0];
     var fields = all(step, 'input, select, textarea').filter(function (c) { return !c.disabled; });
     fields.forEach(function (c) { c.setCustomValidity(''); });
+    // Un piano di più sport oltre i sette a settimana: la riga lo dice già, e «Avanti» si ferma lì invece del rifiuto.
+    var total = step.querySelector('[data-mix-total].is-too-many:not([hidden])');
+    if (!need && total) {
+      var box = step.querySelector('[data-plan-tile-box]:checked');
+      if (box) {
+        box.setCustomValidity(total.textContent);
+        fields = [box].concat(fields);
+      }
+    }
     if (need) {
-      var first = need.querySelector('input:not([disabled])');
+      // Il primo campo che si può mostrare: il valore vuoto nascosto dei giorni viene prima, e un campo nascosto non si
+      // valida - la frase non usciva, e «Avanti» andava oltre fino al rifiuto del server.
+      var first = need.querySelector('input:not([type="hidden"]):not([disabled])');
       if (first) {
         first.setCustomValidity(need.getAttribute('data-plan-need'));
         fields = [first].concat(fields);
@@ -323,13 +348,21 @@
       a.className = 'plan-summary-row';
       a.href = '#' + step.id;
       a.setAttribute('data-plan-goto', String(n));
-      var name = document.createElement('span');
-      name.className = 'plan-summary-name';
-      name.textContent = shown ? shown.textContent.trim() : '';
-      var what = document.createElement('span');
-      what.className = 'plan-summary-what';
-      what.textContent = wordsOf(step);
-      a.replaceChildren(name, what);
+      // Come nel mock: la risposta è la riga, la domanda la riga piccola sotto, e il «›» dice che si tocca.
+      var answer = document.createElement('span');
+      answer.className = 'plan-summary-name';
+      answer.textContent = wordsOf(step);
+      var asked = document.createElement('span');
+      asked.className = 'plan-summary-what';
+      asked.textContent = shown ? shown.textContent.trim() : '';
+      var words = document.createElement('span');
+      words.className = 'plan-summary-words';
+      words.replaceChildren(answer, asked);
+      var go = document.createElement('span');
+      go.className = 'plan-summary-go';
+      go.setAttribute('aria-hidden', 'true');
+      go.textContent = '›';
+      a.replaceChildren(words, go);
       return a;
     });
     where.replaceChildren.apply(where, rows);
@@ -342,11 +375,17 @@
     if (!form || form.dataset.planReady) return;
     form.dataset.planReady = '1';
     form.classList.add('is-stepped');
+    // La testata della pagina lascia il posto a quella dei passi (il mock: la barra e il passo, poi la domanda).
+    var page = form.closest('main');
+    if (page) page.classList.add('is-stepped-page');
+    all(form, '[data-plan-weeks-range-part]').forEach(function (p) { p.hidden = false; });
     var nextButton = form.querySelector('[data-plan-next]');
     if (nextButton) nextButton.dataset.word = nextButton.textContent;
     all(form, '[data-plan-times-minus], [data-plan-times-plus], [data-plan-weeks-minus], [data-plan-weeks-plus]')
       .forEach(function (b) { b.hidden = false; });
-    all(form, '[data-plan-intake]').forEach(function (fold) { fold.open = false; });
+    // Aperte senza script (sono campi senza vincoli), chiuse con lo script: chi corre sa già i suoi numeri.
+    all(form, '[data-plan-intake], [data-plan-running]').forEach(function (fold) { fold.open = false; });
+    weeksInStep(form, null);
     // Il passo da aprire: quello di un rifiuto (PlanBookController.stepOf), se no il primo.
     var open = parseInt(form.getAttribute('data-plan-step-open') || '', 10);
     refresh(form);
@@ -369,8 +408,14 @@
     });
     form.addEventListener('input', function (event) {
       if (event.target.matches('[data-plan-range]')) showRange(event.target);
-      if (event.target.matches('#plan-weeks')) untilLine(form);
+      if (event.target.matches('#plan-weeks')) { weeksInStep(form, null); untilLine(form); }
+      if (event.target.matches('[data-plan-weeks-range]')) { weeksInStep(form, event.target.value); untilLine(form); }
     });
+    // Con la tastiera aperta i comandi in fondo scendono nel flusso, o coprono il campo in cui si scrive.
+    form.addEventListener('focusin', function (event) {
+      if (event.target.matches('input[type="text"], input:not([type]), textarea')) form.classList.add('is-typing');
+    });
+    form.addEventListener('focusout', function () { form.classList.remove('is-typing'); });
     form.addEventListener('click', function (event) {
       var t = event.target;
       // Il primo passo va avanti da sé, con il dito o il clic: le frecce della tastiera cambiano scelta e basta.
@@ -393,6 +438,7 @@
         var most = parseInt(big.getAttribute('data-most'), 10) || 52;
         var n = (parseInt(weeksInput.value, 10) || 8) + (weekStep.hasAttribute('data-plan-weeks-plus') ? 1 : -1);
         weeksInput.value = String(Math.max(1, Math.min(most, n)));
+        weeksInStep(form, null);
         untilLine(form);
         return;
       }
@@ -406,7 +452,8 @@
     });
     // Invio in un campo va avanti di un passo: «Visiona proposta del piano» c'è solo all'ultimo.
     form.addEventListener('keydown', function (event) {
-      if (event.key !== 'Enter' || event.target.matches('textarea, button')) return;
+      // Invio va avanti solo da un campo in cui si scrive: su un collegamento («Annulla»), una piega o una scelta fa il suo.
+      if (event.key !== 'Enter' || !event.target.matches('input:not([type="checkbox"]):not([type="radio"])')) return;
       var list = stepsOf(form);
       if (current(form) < list.length - 1) {
         event.preventDefault();

@@ -276,7 +276,7 @@ informativo senza vendor lock-in.
 
 > **[v4.654] (2026-11-30)** **«Nuovo piano» è a passi, uno per schermata**: cosa vuoi fare (una riga per scopo, un tocco va
 > avanti), quali sport (una tessera con la foto per ogni sport e «Un altro sport», con − e + per le volte a settimana; per una
-> gara «Che gara?»), per quanto (le settimane con il numero grande, o fino a un giorno, e i giorni in cui puoi allenarti), la
+> gara «Che gara?»), per quanto (le settimane con il numero grande e uno slider, o fino a un giorno, e i giorni in cui puoi allenarti), la
 > palestra se il piano ce l'ha, e il riepilogo con una riga per passo, che riporta lì. **Con «Nuove» la palestra chiede quello
 > che chiede il builder delle schede**: l'obiettivo, quanto dura una seduta, come dividerle, da quanto ti alleni, dove, gli
 > esercizi sì o no, e le tre domande di sempre; le schede che Myono scrive per il piano seguono quelle risposte - *fino alla

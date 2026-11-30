@@ -176,6 +176,66 @@ class TheNewPlanStepsTest {
         assertThat(redirect.getFlashAttributes().get("planStep")).as("il servizio rifiuta senza scopo: il passo 1").isEqualTo(1);
     }
 
+    /** Uno sport solo, con «Giorni a settimana» come lo manda il modulo senza script (il 5 di partenza è sempre spuntato). */
+    private RedirectAttributesModelMap sendAlone(String scopo, String tile, Short daysPerWeek, Map<String, String> fields,
+            List<String> giorni) {
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.save(scopo, null, null, null, "settimane", "8", null, null, null, null, null, null,
+                daysPerWeek, null, null, null, null, null, List.of(tile), null, null, null, giorni, null,
+                new HashMap<>(fields), Locale.ITALIAN, redirect);
+        return redirect;
+    }
+
+    @Test
+    @DisplayName("senza script il 5 di «Giorni a settimana» parte sempre: per uno sport solo vincono le volte della tessera")
+    void theTileWinsOverTheDefaultDays() {
+        sendAlone("IMPROVE_SPORT", "SWIMMING", (short) 5, Map.of("volte_SWIMMING", "3"), null);
+        assertThat(created().daysPerWeek()).isEqualTo((short) 3);
+    }
+
+    @Test
+    @DisplayName("«Un altro sport» prende le volte della sua tessera, volte_OTHER")
+    void anotherSportTakesItsTimes() {
+        sendAlone("IMPROVE_SPORT", "ALTRO", null, Map.of("volte_OTHER", "4", "sport", "Padel"), null);
+        assertThat(created().daysPerWeek()).isEqualTo((short) 4);
+    }
+
+    @Test
+    @DisplayName("un rifiuto rimette le volte di uno sport solo e le tre domande come scritte, e non salva le domande")
+    void aRefusalGivesBackWhatWasTyped() {
+        // Nessun giorno spuntato: il rifiuto «nessun giorno», prima di ogni altra cosa.
+        RedirectAttributesModelMap refused = sendAlone("IMPROVE_SPORT", "RUNNING", null,
+                Map.of("volte_RUNNING", "5", "intent", "una mezza sotto 1:40", "limitations", "", "dietConditions", ""),
+                List.of(""));
+        PlanBookController.PlanDraft draft = (PlanBookController.PlanDraft) refused.getFlashAttributes().get("draft");
+        assertThat(refused.getFlashAttributes().get("planError")).isEqualTo("trainingPlan.error.noDays");
+        assertThat(draft.timesOf("RUNNING")).as("non il 2 di partenza").isEqualTo("5");
+        assertThat(((app.myono.dto.AthleteIntake) refused.getFlashAttributes().get("intake")).intent())
+                .isEqualTo("una mezza sotto 1:40");
+        verify(users, never()).saveIntake(any(), any());
+    }
+
+    @Test
+    @DisplayName("verso una gara «durata» è il giorno della gara: si riapre «Che gara?», non le settimane")
+    void aRaceDurationOpensTheRaceStep() {
+        PlanBookController.PlanDraft race = PlanBookController.PlanDraft.fresh(app.myono.model.EventKind.RACE);
+        assertThat(PlanBookController.stepOf("trainingPlan.error.duration", race)).isEqualTo(2);
+        assertThat(PlanBookController.stepOf("trainingPlan.error.duration", null)).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("un rifiuto di un piano già proposto rimette le risposte della palestra: il modulo rifatto dalla scheda chiesta")
+    void thePendingGymAnswersComeBack() {
+        app.myono.dto.GymBriefForm typed = app.myono.dto.GymBriefForm.from(Map.of("gymFocus", "strength", "gymMinutes", "45",
+                "gymSplit", "upper_lower", "gymExperience", "coach_decides", "gymPlace", "home_dumbbells",
+                "gymPreferences", "sì trazioni"));
+        app.myono.dto.GymBriefForm back = app.myono.dto.GymBriefForm.of(typed.readForAPlan());
+        assertThat(back.readForAPlan()).as("le stesse scelte").isEqualTo(typed.readForAPlan());
+        assertThat(back.getGymFocus()).isEqualTo("strength");
+        assertThat(back.getGymMinutes()).isEqualTo("45");
+        assertThat(app.myono.dto.GymBriefForm.of(null)).as("«Uso le mie»: niente da rimettere").isNull();
+    }
+
     /** Ogni rifiuto che la pagina può ricevere ha il suo passo scritto: una chiave nuova senza passo tornerebbe all'ultimo. */
     @Test
     @DisplayName("ogni rifiuto del controller e del servizio dei piani ha il suo passo nella tabella")

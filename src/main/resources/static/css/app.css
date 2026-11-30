@@ -21227,7 +21227,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-tile[data-sport="other"] { background-image: url('/img/home/altro-attivita-riquadro.webp'); }
 .plan-tile-name { position: absolute; left: 16px; bottom: 8px; z-index: 1; font-size: 17px; color: #fff; }
 .plan-tile-check { position: absolute; top: 8px; right: 8px; z-index: 1; width: 28px; height: 28px; border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, .7); }
+  border: 2px solid rgba(255, 255, 255, .7); background: rgba(0, 0, 0, .35); }
 .plan-tile:has(input:checked) { border: 2px solid var(--accent); }
 .plan-tile:has(input:checked) .plan-tile-check { background: var(--accent); border-color: var(--accent); }
 .plan-tile:has(input:checked) .plan-tile-check::after { content: "✓"; position: absolute; inset: 0; display: grid;
@@ -21235,17 +21235,32 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-times { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px; border-radius: 999px;
   background: var(--surface-2); }
 .plan-steps:not(.is-stepped) .plan-times { justify-content: flex-start; }
-.plan-step .plan-times-step { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; padding: 0; font-size: 20px;
+.plan-step .plan-times-step { width: 44px; height: 44px; min-height: 44px; border-radius: 50%; padding: 0; font-size: 20px;
   line-height: 1; color: var(--accent-text); background: var(--solid); border: 1px solid var(--line-soft); box-shadow: none; }
 .plan-times input.plan-times-n { width: 40px; min-width: 0; height: 36px; padding: 0; text-align: center; font-size: 16px;
   border: 0; background: transparent; box-shadow: none; color: var(--ink); }
 .plan-times-x { font-size: 15px; color: var(--mut2); }
 .plan-segment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px;
   background: var(--surface-2); }
-.plan-segment > legend { grid-column: 1 / -1; }
 .plan-segment label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 8px;
   border-radius: 12px; font-size: 15px; color: var(--mut2); text-transform: none; letter-spacing: 0; text-align: center;
   cursor: pointer; }
+/* Con lo script la testata della pagina lascia il posto a quella dei passi: il mock non ha «Nuovo piano» sopra la domanda. */
+.plan-steps-page.is-stepped-page > .page-top { display: none; }
+/* Le volte stanno dentro alla tessera spuntata, in fondo, con il nome sopra (il mock): sotto, le file erano a scalini. */
+.plan-steps.is-stepped .plan-tile-cell { position: relative; }
+.plan-steps.is-stepped .plan-tile-cell .plan-times { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2;
+  background: rgba(0, 0, 0, .55); }
+/* Tutte alte uguale, con o senza le volte: una tessera che cresce spuntandola sposta tutte quelle sotto. */
+.plan-steps.is-stepped .plan-tile { height: 136px; }
+.plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-tile-name { bottom: 64px; }
+.plan-steps.is-stepped .plan-tile-cell .plan-times-step { background: transparent; border-color: rgba(255, 255, 255, .35); }
+.plan-steps.is-stepped .plan-tile-cell .plan-times input.plan-times-n, .plan-steps.is-stepped .plan-tile-cell .plan-times-x {
+  color: #fff; }
+/* Il margine di una legend non allontana il riquadro dalla riga sopra: lo porta il riquadro. */
+.plan-step .plan-segment-field, .plan-step fieldset.plan-choices { margin-top: 24px; }
+.plan-step .plan-segment-field > legend.plan-q, .plan-step fieldset.plan-choices > legend.plan-q { margin-top: 0; }
+.plan-weeks-range { margin: 16px 0 0; }
 .plan-segment label:has(input:checked) { background: var(--solid); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
 .plan-big { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 0; }
 .plan-step .plan-big-step { flex: none; width: 56px; height: 56px; border-radius: 50%; padding: 0; font-size: 28px;
@@ -21255,16 +21270,18 @@ details.plan-create-exercise-card[data-block-kind][open] {
   text-align: center; font-size: 64px; line-height: 1; color: var(--ink); }
 .plan-big-unit, .plan-big-until { font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--mut2); }
-.plan-step .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
+.plan-step .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 24px; }
 .plan-days > legend { grid-column: 1 / -1; }
-.plan-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%;
+.plan-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; border-radius: 50%;
   border: 1px solid var(--line-soft); font-size: 15px; color: var(--mut2); cursor: pointer; text-transform: uppercase;
   letter-spacing: 0; }
 .plan-day:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.plan-chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+/* Una fila che scorre sfuma a destra: la pastiglia tagliata dice che ce n'è un'altra. */
+.plan-chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 85%, transparent); }
 .plan-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .plan-choices > legend, .plan-choices > .plan-help { flex-basis: 100%; }
-.plan-chip { position: relative; flex: none; display: flex; align-items: center; min-height: 40px; padding: 0 16px;
+.plan-chip { position: relative; flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 16px;
   border-radius: 999px; border: 1px solid var(--line-soft); background: var(--solid); font-size: 15px; color: var(--ink);
   white-space: nowrap; text-transform: none; letter-spacing: 0; cursor: pointer; }
 .plan-chip:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -21284,8 +21301,10 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-fold-name { font-size: 15px; color: var(--ink); }
 .plan-fold-copy { font-size: 13px; color: var(--mut2); }
 .plan-summary { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; }
-.plan-summary-row { display: flex; flex-direction: column; gap: 4px; min-height: 60px; padding: 16px; border-radius: 16px;
+.plan-summary-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 16px; border-radius: 16px;
   border: 1px solid var(--line-soft); background: var(--solid); color: var(--ink); text-decoration: none; }
+.plan-summary-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.plan-summary-go { flex: none; font-size: 24px; line-height: 1; color: var(--accent-text); }
 .plan-summary-name { font-size: 15px; }
 .plan-summary-what { font-size: 13px; color: var(--mut2); }
 .plan-steps-foot { display: flex; gap: 8px; }
@@ -21293,6 +21312,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-steps.is-stepped .plan-steps-foot { position: sticky; bottom: 96px; z-index: 2; margin: 0 -16px; padding: 16px 16px 8px;
   background: linear-gradient(180deg, transparent, var(--bg) 16px); }
 /* Il velo scende fino alla barra in basso: fra i due, quello che scorre passava sotto a metà. */
+/* Con la tastiera aperta i comandi tornano nel flusso (plan-new.js, is-typing): fermi sopra la barra coprivano il campo. */
+.plan-steps.is-stepped.is-typing .plan-steps-foot { position: static; }
+.plan-steps.is-stepped.is-typing .plan-steps-foot::after { content: none; }
 .plan-steps.is-stepped .plan-steps-foot::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 96px;
   background: var(--bg); pointer-events: none; }
 /* «Indietro» a sinistra anche quando il primo bottone del modulo è l'invio (Invio in un campo manda quello). */
