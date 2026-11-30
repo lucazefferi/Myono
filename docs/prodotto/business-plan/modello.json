@@ -1,0 +1,237 @@
+{
+ "ipotesi": {
+  "oggi_tester_b2c": 15,
+  "oggi_pt": 2,
+  "oggi_atleti_pt": 15,
+  "pro_annuale_lordo": 99.0,
+  "pro_mensile_lordo": 12.99,
+  "quota_annuale": 0.7,
+  "mesi_pagati_mensile": 7,
+  "stripe_percento": 0.015,
+  "stripe_fisso": 0.25,
+  "ai_pro_mese": 0.6,
+  "ai_free_mese": 0.1,
+  "mau_fine_anno": [
+   600,
+   3000,
+   9000,
+   20000,
+   36000
+  ],
+  "conversione_pagante": [
+   0.04,
+   0.045,
+   0.05,
+   0.05,
+   0.05
+  ],
+  "cac_pagante": [
+   15,
+   20,
+   25,
+   25,
+   25
+  ],
+  "b2b_prezzi": {
+   "Starter": 29,
+   "Pro": 59,
+   "Studio": 129
+  },
+  "b2b_mix": {
+   "Starter": 0.55,
+   "Pro": 0.38,
+   "Studio": 0.07
+  },
+  "b2b_atleti": {
+   "Starter": 4,
+   "Pro": 11,
+   "Studio": 28
+  },
+  "b2b_ai_atleta_mese": 0.8,
+  "pt_paganti_fine_anno": [
+   12,
+   45,
+   110,
+   200,
+   300
+  ],
+  "cac_pt": [
+   120,
+   150,
+   150,
+   150,
+   150
+  ],
+  "churn_pt_anno": 0.3,
+  "infra_base": [
+   1200,
+   1800,
+   3000,
+   4800,
+   7200
+  ],
+  "infra_per_mau_anno": 0.12,
+  "store_anno": 115,
+  "commercialista": [
+   2500,
+   3000,
+   3500,
+   4000,
+   4500
+  ],
+  "legale_privacy": [
+   4000,
+   2500,
+   3000,
+   3000,
+   3500
+  ],
+  "assicurazione": [
+   800,
+   900,
+   1200,
+   1500,
+   1800
+  ],
+  "strumenti": [
+   600,
+   900,
+   1200,
+   1500,
+   1800
+  ],
+  "marketing_fisso": [
+   3000,
+   6000,
+   12000,
+   18000,
+   24000
+  ],
+  "persone": [
+   0,
+   0,
+   18000,
+   36000,
+   54000
+  ]
+ },
+ "netto_annuo_pagante": 77.01,
+ "prezzo_medio_pt": 47.4,
+ "atleti_medi_pt": 8.3,
+ "righe": [
+  {
+   "anno": 2027,
+   "mau": 600,
+   "paganti": 24,
+   "pt": 12,
+   "atleti_pt": 100,
+   "ricavi_b2c": 924,
+   "ricavi_b2b": 2689,
+   "ricavi": 3613,
+   "ai_b2c": 441,
+   "ai_b2b": 384,
+   "acquisizione": 1800,
+   "infra": 1242,
+   "altri_fissi": 8015,
+   "marketing": 3000,
+   "persone": 0,
+   "costi": 14882,
+   "risultato": -11269,
+   "margine_lordo": 77,
+   "cumulato": -11269
+  },
+  {
+   "anno": 2028,
+   "mau": 3000,
+   "paganti": 135,
+   "pt": 45,
+   "atleti_pt": 375,
+   "ricavi_b2c": 6123,
+   "ricavi_b2b": 15968,
+   "ricavi": 22090,
+   "ai_b2c": 2637,
+   "ai_b2b": 2282,
+   "acquisizione": 7830,
+   "infra": 2045,
+   "altri_fissi": 7415,
+   "marketing": 6000,
+   "persone": 0,
+   "costi": 28208,
+   "risultato": -6118,
+   "margine_lordo": 78,
+   "cumulato": -17387
+  },
+  {
+   "anno": 2029,
+   "mau": 9000,
+   "paganti": 450,
+   "pt": 110,
+   "atleti_pt": 917,
+   "ricavi_b2c": 22527,
+   "ricavi_b2b": 43421,
+   "ricavi": 65947,
+   "ai_b2c": 8955,
+   "ai_b2b": 6205,
+   "acquisizione": 20494,
+   "infra": 3798,
+   "altri_fissi": 9015,
+   "marketing": 12000,
+   "persone": 18000,
+   "costi": 78466,
+   "risultato": -12519,
+   "margine_lordo": 77,
+   "cumulato": -29906
+  },
+  {
+   "anno": 2030,
+   "mau": 20000,
+   "paganti": 1000,
+   "pt": 200,
+   "atleti_pt": 1668,
+   "ricavi_b2c": 55835,
+   "ricavi_b2b": 86842,
+   "ricavi": 142677,
+   "ai_b2c": 21750,
+   "ai_b2b": 12410,
+   "acquisizione": 35012,
+   "infra": 6695,
+   "altri_fissi": 10115,
+   "marketing": 18000,
+   "persone": 36000,
+   "costi": 139983,
+   "risultato": 2694,
+   "margine_lordo": 76,
+   "cumulato": -27212
+  },
+  {
+   "anno": 2031,
+   "mau": 36000,
+   "paganti": 1800,
+   "pt": 300,
+   "atleti_pt": 2502,
+   "ricavi_b2c": 107820,
+   "ricavi_b2b": 140067,
+   "ricavi": 247887,
+   "ai_b2c": 42000,
+   "ai_b2b": 20016,
+   "acquisizione": 50250,
+   "infra": 10810,
+   "altri_fissi": 11715,
+   "marketing": 24000,
+   "persone": 54000,
+   "costi": 212791,
+   "risultato": 35096,
+   "margine_lordo": 75,
+   "cumulato": 7884
+  }
+ ],
+ "per_pagante": {
+  "ricavo_mese": 6.42,
+  "ai_mese": 0.6,
+  "margine_mese": 5.82
+ },
+ "per_pt": {
+  "ricavo_mese": 47.4,
+  "ai_mese": 6.67
+ }
+}

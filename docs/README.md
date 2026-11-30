@@ -44,6 +44,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`ALLENAMENTI-IN-ESECUZIONE.md`](prodotto/ALLENAMENTI-IN-ESECUZIONE.md) | le sedute registrate dal vivo nell'app: la corsa, il trail e la bici col GPS del telefono (lotto 1), poi ripetute, Hyrox e CrossFit |
 | [`maschere/`](prodotto/maschere/README.md) | le maschere della cartolina da condividere, e come si rigenerano |
 | [`pitch/`](prodotto/pitch/README.md) | il deck di presentazione |
+| [`business-plan/`](prodotto/business-plan/README.md) | il business plan (30/11): il modello a 5 anni B2C e B2B (`modello.py`), la pagina per il telefono e le slide 16:9 con il PDF, rigenerati da `genera.py`; costi fissi stimati, da confermare |
 
 **Il lavoro** — `docs/lavoro/`, registri
 
