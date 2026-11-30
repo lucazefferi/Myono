@@ -155,6 +155,26 @@
     if (todo) todo.hidden = missing === 0;
   }
 
+  function fromTheGoal(form, tile) {
+    var sheet = form.querySelector('[data-plan-intake-sheet="intent"]');
+    var card = form.querySelector('[data-plan-intake-card]');
+    if (!sheet || !sheet.intake) return;
+    var state = sheet.intake;
+    var picked = all(sheet, '[data-intake-chip][aria-pressed="true"]');
+    var mine = state.box.value.trim() !== '' || picked.some(function (c) { return c !== state.byTheGoal; });
+    if (mine) return;
+    if (state.byTheGoal) state.byTheGoal.setAttribute('aria-pressed', 'false');
+    state.byTheGoal = null;
+    var word = tile.getAttribute('data-intake-word');
+    var chip = word ? all(sheet, '[data-intake-chip]').filter(function (c) { return c.getAttribute('data-intake-chip') === word; })[0] : null;
+    if (chip) {
+      chip.setAttribute('aria-pressed', 'true');
+      state.byTheGoal = chip;
+    }
+    compose(sheet);
+    if (card) intakeCard(form, card);
+  }
+
   function showRange(range) {
     var out = range.parentNode.querySelector('[data-plan-range-out]');
     if (out) out.textContent = (range.getAttribute('data-format') || '%N%').replace('%N%', range.value);
@@ -169,6 +189,11 @@
       all(brief, '[data-plan-range]').forEach(showRange);
       brief.addEventListener('input', function (event) {
         if (event.target.matches('[data-plan-range]')) showRange(event.target);
+      });
+      // La tessera dell'obiettivo mette la sua parola nella prima delle tre domande, se è vuota o se ci ha messo la sua
+      // un'altra tessera (Luca, 30/11: «Tessera precompila»). Quello che l'atleta ha scritto o toccato lì non si tocca.
+      brief.addEventListener('change', function (event) {
+        if (event.target.name === 'gymFocus') fromTheGoal(form, event.target);
       });
       // «Una sola» scheda nel builder: la divisione non si chiede (app.css, .is-one-card).
       function oneCard() {

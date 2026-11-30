@@ -278,7 +278,7 @@ informativo senza vendor lock-in.
 > stesso disegno: le volte a pastiglie, «Quante schede?», l'obiettivo a tessere, la durata a slider, la divisione, l'esperienza e
 > il luogo con la frase di ogni scelta, e la carta delle tre domande, che ora c'è anche per chi non ha ancora risposto («Non
 > l'hai detto»), con un foglio per domanda - *fino alla v4.655 pastiglie in griglia, un menu per le volte e tre caselle aperte*
-> (`docs/DECISIONI.md`, 2026-11-30 (6)).
+> (`docs/DECISIONI.md`, 2026-11-30 (6)). La tessera dell'obiettivo scrive la sua scelta nella prima domanda quando è vuota.
 
 > **[v4.655] (2026-11-30)** **In «Nuovo piano» le tre domande già risposte sono una carta** («Le tue risposte di sempre»): una
 > riga per domanda con la risposta, e toccandola si cambiano nel foglio dal basso. Chi non ha ancora risposto le trova aperte
