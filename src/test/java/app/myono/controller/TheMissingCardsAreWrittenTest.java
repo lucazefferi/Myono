@@ -68,12 +68,12 @@ class TheMissingCardsAreWrittenTest {
     @DisplayName("«Nuove, me le scrive Myono» con tre palestre: Myono ne scrive tre, e si attaccano al piano")
     void newOnesAreAllWritten() {
         List<UUID> written = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
-        when(builder.writeForAPlan(ATHLETE, 3, List.of())).thenReturn(written);
+        when(builder.writeForAPlan(ATHLETE, 3, List.of(), null)).thenReturn(written);
         when(book.attachMyonoCards(ATHLETE, PLAN, written)).thenReturn(Optional.of(new PlanCalendar.Written(24, 0, 0)));
 
         RedirectAttributesModelMap redirect = send("nuove", List.of(UUID.randomUUID().toString()));
 
-        verify(builder).writeForAPlan(ATHLETE, 3, List.of());
+        verify(builder).writeForAPlan(ATHLETE, 3, List.of(), null);
         verify(book).attachMyonoCards(ATHLETE, PLAN, written);
         assertThat(redirect.getFlashAttributes().get("writtenCount")).isEqualTo(24);
     }
@@ -85,7 +85,7 @@ class TheMissingCardsAreWrittenTest {
         send("mie", List.of(legs.toString()));
 
         // Accanto alla scheda spuntata: le due che mancano la completano (03/11, «hai Gambe → scrive una parte alta»).
-        verify(builder).writeForAPlan(ATHLETE, 2, List.of(legs));
+        verify(builder).writeForAPlan(ATHLETE, 2, List.of(legs), null);
     }
 
     @Test
@@ -96,7 +96,7 @@ class TheMissingCardsAreWrittenTest {
         controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,
                 (short) 3, null, null, null, null, null, null, null, null, null, null, null, Map.of(), Locale.ITALIAN, redirect);
 
-        verify(builder, never()).writeForAPlan(eq(ATHLETE), anyInt(), org.mockito.ArgumentMatchers.anyList());
+        verify(builder, never()).writeForAPlan(eq(ATHLETE), anyInt(), org.mockito.ArgumentMatchers.anyList(), any());
         assertThat(redirect.getFlashAttributes().get("writtenCount")).as("e le sedute sono quelle del piano").isEqualTo(16);
     }
 

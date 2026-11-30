@@ -601,6 +601,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (5) — La proposta di un piano mostra tutti i suoi mesi, gli ultimi ripiegati; e senza schede di palestra «Nuovo piano» dice che le scrive Myono
 - 2026-11-30 — «Mettile lo stesso»: un piano può mettere le sue sedute accanto agli altri allenamenti, e le conta nelle regole di carico
 - 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
+- 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55613,3 +55614,57 @@ partenza; rossa senza), `APlanSitsBesideTheOthersTest.aSessionMovedFromAPastWeek
 confluisce, senza bottoni; rossa senza), `ARaceBlockSitsBesideTheOthersTest.theBlockSportsAreTheOnesItWrites` (gli sport del
 blocco tenuti allineati a `sportOf`). Senza una prova sua: il blocco che non prende il posto di un giorno passato (con il giorno
 di oggi fisso la settimana di oggi non ne ha il lunedì) e il piano di schede, che dal 02/11 non si crea più nuovo.
+
+## 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
+
+**Cosa non andava.** Luca, il 30/11: *«Attualmente il form è troppo lungo e non è molto stile mobile. Inoltre, quando poi
+selezioni lo sport che ti interessa, in questo caso palestra per esempio, e tu dici che le schede le deve fare Myono, non ti
+permette di specificare cosa vuoi dalla scheda, come invece fa il builder delle schede»*. «Nuovo piano» era una pagina sola con
+tutte le domande, lo scopo in un menu a tendina, lo sport in un altro menu con un «+» per le altre discipline; e le palestre che
+Myono scriveva per un piano partivano da `GymBrief.forAPlan`, senza obiettivo, durata, divisione, esperienza né luogo. Sui primi
+mock: *«Non mi piacciono molto gli elementi deve essere più interattivo e mobile»*; approvato il secondo, a cinque passi.
+
+**Cosa fa adesso.** Un modulo solo, `#plan-form` verso `/piani`, con **gli stessi nomi dei campi** (`PlanBookController.save` li
+legge come prima), in cinque `fieldset.plan-step`:
+1. **Cosa vuoi fare?** Una riga per scopo con la sua sagoma, nell'ordine del mock (migliorare per primo); un tocco col dito va
+   avanti da sé.
+2. **Quali sport?** Una tessera con la foto della sua carta della Home per ogni sport che si dichiara, più «Un altro sport»
+   (Luca: *«Tutte le tessere, mix come oggi»*), con − e + per le volte a settimana sotto la tessera spuntata. Le tessere sono
+   caselle `altra`, e **il server fa della prima la disciplina**; le volte sono `volte_SPORT` anche per uno sport solo (da 1 a 7,
+   rifiutate con `trainingPlan.error.times`). Gli sport che il mix non incastra (`DisciplineMix.MIXABLE`: trail, OCR, un altro)
+   si scelgono da soli: lo script toglie gli altri. **Per una gara il secondo passo è «Che gara?»** (Luca), con le tessere solo
+   per «Un'altra gara».
+3. **Per quanto?** Settimane con il numero grande e − e + (e «fino al …» sotto), o fino a un giorno; i giorni in cui puoi
+   allenarti in cerchi, tutti spenti in partenza (*«Le tengo»*); il passo e la settimana più alta ripiegati, solo dove si corre.
+4. **La palestra**, solo se il piano ce l'ha: le tue schede o «Nuove», e **con «Nuove» le domande del builder**: l'obiettivo a
+   tessere, la durata con uno slider sui passi di `GymBrief.MINUTES`, la divisione, l'esperienza e il luogo a pastiglie che
+   scorrono, gli esercizi sì o no, e le tre domande di Davide (`fragments/intake`), salvate quando il modulo le manda.
+   `GymBriefForm.from(all)` legge i campi `gym*`, `readForAPlan` ne fa il `GymBrief`, che viaggia in `PlanBookService.Gym.asked`
+   fino a `GymBuilder.writeForAPlan(userId, count, alongside, asked)`, che lo adatta con `forThePlan(count)`.
+5. **Ecco il tuo piano**: una riga per passo con le scelte dette come frasi («8 settimane · fino al 24 gen · lun, mar, gio,
+   ven»), che riporta al passo; il nome, la nota con il microfono, «Visiona proposta del piano».
+
+**Un rifiuto riapre il suo passo**: `PlanBookController.stepOf`, da una tabella (`STEP_OF_A_REFUSAL`), mette `planStep` nel
+flash, e lo script apre lì. La prima scrittura lo indovinava da pezzi del nome della chiave, e il rifiuto del Pro
+(`plan.feature.racePlans`) e quello delle troppe date (`event.error.tooFast`) riaprivano «Che gara?»; `TheNewPlanStepsTest`
+chiede che ogni rifiuto del controller e del servizio dei piani sia nella tabella.
+
+**Senza script si vede tutto**, i passi uno sotto l'altro, e il modulo manda lo stesso. Il passo lontano lo nasconde una classe
+(`is-away`, con `inert`), non `[hidden]`: le parti nascoste da una scelta **spengono** i loro campi, un passo lontano no, o le
+sue risposte non partirebbero. Lo script è `static/js/plan-new.js` (nomi in inglese); il vecchio modulo in `app.js` è tolto.
+
+**Scostamenti dal mock, detti prima delle catture.** «Una sola» scheda resta nel builder: in un piano ogni palestra ha la sua.
+Le parole degli scopi sono quelle di prima («Gara», «Rientro a un'attività»), non quelle del mock («Preparare una gara»): le
+usano anche le pagine dei piani. Il conto dei passi segue le scelte: senza palestra i passi sono quattro, e la barra in cima
+lo dice («Passo 1 di 4» finché lo sport non è scelto).
+
+**Cosa resta fuori, di proposito.** Le schede che mancano si scrivono ancora nella richiesta del sì, non in sottofondo (la
+domanda è aperta con Luca). «Fino al …» sotto le settimane conta da questa settimana anche con «Parti da lunedì»: le date vere
+le dice la proposta.
+
+**Prove.** `TheNewPlanStepsTest` (le tessere, le volte di uno sport solo, la scheda chiesta che arriva a chi scrive, niente con
+«Uso le mie», le tre domande salvate solo se mandate, il passo di ogni rifiuto: tutte viste rosse senza la loro correzione);
+`ThePlansPagesRenderTest` riscritta sui cinque passi, con le domande del builder e lo slider sui passi di `GymBrief.MINUTES`;
+`TheMissingCardsAreWrittenTest` sulla firma a quattro (il `never()` sulla firma a tre non controllava più niente);
+`AFormSendsWhatItsHandlerReadsTest` con i campi letti dalla mappa; `WhatGoesInTheSessionIsSerializableTest` con la bozza e il
+piano in attesa, che ora portano la scheda chiesta.

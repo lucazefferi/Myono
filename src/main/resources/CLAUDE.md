@@ -605,6 +605,14 @@ perche' cambiano con gli scopi scelti.
 - **In fondo, due comandi per riga**: «Indietro» stretto quanto la sua parola, l'altro prende il
   resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: una parola lunga a
   360 punti non sta in mezza riga.
+- **«Nuovo piano» è a passi dal 30/11** (`training/plan-new.html`, `static/js/plan-new.js`): cinque `fieldset.plan-step` in un
+  modulo solo, e **il passo lontano lo nasconde una classe** (`is-away`, con `inert`), **mai `[hidden]`**: le parti nascoste da
+  una scelta spengono i loro campi, e un passo che si spegnesse uguale non manderebbe le sue risposte. Il riepilogo
+  dell'ultimo passo è la terza eccezione a «il contenuto lo scrive il server»: lo compone lo script dalle parole delle scelte
+  che la pagina ha già, con le frasi lasciate dal server (`data-weeks`, `data-until`, `data-gym-*`). Il passo su cui torna un
+  rifiuto lo dice il server (`data-plan-step-open`, da `PlanBookController.stepOf`, una tabella: una chiave nuova di rifiuto ci
+  entra, `TheNewPlanStepsTest`). E il primo bottone d'invio è «Visiona proposta del piano», prima di «Indietro» e «Avanti»
+  nel markup: l'ordine a schermo lo fa il foglio di stile (`order`).
 - **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
   delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
   essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte

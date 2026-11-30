@@ -57,7 +57,7 @@ public class PlanNoteReader {
     }
 
     /** La lettura, o perché non c'è: una chiave che la pagina sa dire. */
-    public record Read(PlanWishes wishes, String errorKey) {
+    public record Read(PlanWishes wishes, String errorKey) implements java.io.Serializable {
 
         static Read problem(String key) {
             return new Read(PlanWishes.NONE, key);

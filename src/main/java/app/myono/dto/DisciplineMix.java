@@ -15,10 +15,10 @@ import app.myono.model.SportType;
  *
  * @param parts le discipline, nell'ordine in cui l'atleta le ha scelte, ognuna una volta sola
  */
-public record DisciplineMix(List<Part> parts) {
+public record DisciplineMix(List<Part> parts) implements java.io.Serializable {
 
     /** Una disciplina e le sue volte a settimana. */
-    public record Part(SportType sport, int times) {
+    public record Part(SportType sport, int times) implements java.io.Serializable {
     }
 
     /** Le discipline che un piano di più discipline sa scrivere: quelle che hanno le loro sedute in {@code PlanWriter}. */

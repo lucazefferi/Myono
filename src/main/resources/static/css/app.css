@@ -21168,6 +21168,140 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .trash-kept form { flex: none; margin: 0; }
 
 /*
+  «Nuovo piano» a passi (30/11, Luca sui mock: «più interattivo e mobile»). Senza script i passi stanno uno sotto l'altro;
+  con lo script (plan-new.js, .is-stepped) uno alla volta, con i trattini in cima e i comandi fermi in fondo. Le scelte sono
+  righe, tessere e cerchi da toccare, con la casella nascosta dentro alla sua etichetta: il segno della scelta è il bordo
+  nell'accento. Le foto delle tessere sono quelle delle carte della Home.
+*/
+.plan-steps-page .plan-steps { display: flex; flex-direction: column; gap: 24px; padding-bottom: 96px; }
+.plan-steps-head { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
+.plan-steps-dashes { flex: 1; display: flex; gap: 4px; }
+.plan-steps-dashes span { flex: 1; height: 4px; border-radius: 2px; background: var(--line-soft); }
+.plan-steps-dashes span.is-on { background: var(--accent); }
+.plan-steps-count { margin: 0; font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--mut2); }
+.plan-step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plan-steps.is-stepped .plan-step.is-away { display: none; }
+.plan-step > .plan-step-title { padding: 0; margin: 0 0 8px; font-size: 28px; line-height: 1.15; }
+.plan-step-help { margin: 0 0 16px; color: var(--mut2); font-size: 15px; }
+.plan-step .plan-q { display: block; margin: 24px 0 8px; padding: 0; font-family: var(--cond); font-size: 13px;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--mut2); }
+.plan-step legend.plan-q { margin-top: 24px; }
+.plan-step .plan-help { margin: 8px 0 0; color: var(--mut2); font-size: 13px; }
+.plan-step fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plan-step label { margin: 0; }
+/* Le caselle delle scelte stanno dentro alla loro etichetta, fuori dalla vista ma raggiungibili dalla tastiera. */
+.plan-purpose-row input, .plan-tile input, .plan-chip input, .plan-goal-tile input, .plan-segment input, .plan-day input {
+  position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.plan-purpose-rows { display: flex; flex-direction: column; gap: 8px; }
+.plan-purpose-row { position: relative; display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 16px;
+  border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); text-transform: none; letter-spacing: 0;
+  cursor: pointer; }
+.plan-purpose-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent-text); }
+.plan-purpose-ico .ico { width: 24px; height: 24px; display: block; }
+.plan-purpose-words { display: flex; flex-direction: column; min-width: 0; }
+.plan-purpose-name { font-size: 17px; color: var(--ink); }
+.plan-purpose-copy { font-size: 13px; color: var(--mut2); }
+.plan-purpose-row:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.plan-purpose-row:has(input:checked) .plan-purpose-ico { background: var(--accent); color: var(--on-accent); }
+.plan-purpose-row:has(input:focus-visible), .plan-tile:has(input:focus-visible), .plan-chip:has(input:focus-visible),
+.plan-goal-tile:has(input:focus-visible), .plan-segment label:has(input:focus-visible), .plan-day:has(input:focus-visible) {
+  outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.plan-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.plan-tile-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.plan-tile { position: relative; display: block; height: 112px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--line-soft); background: var(--surface-2) center / cover no-repeat; cursor: pointer;
+  text-transform: none; letter-spacing: 0; }
+.plan-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .05) 30%,
+  rgba(0, 0, 0, .78)); }
+.plan-tile[data-sport="running"] { background-image: url('/img/home/corsa-pista-luce.webp'); }
+.plan-tile[data-sport="trail"] { background-image: url('/img/home/trail-colline.webp'); }
+.plan-tile[data-sport="strength"] { background-image: url('/img/home/palestra-squat-bilanciere.webp'); }
+.plan-tile[data-sport="walking"] { background-image: url('/img/home/camminata-tapis.webp'); }
+.plan-tile[data-sport="hiking"] { background-image: url('/img/home/trekking-bosco-luce.webp'); }
+.plan-tile[data-sport="swimming"] { background-image: url('/img/home/nuoto-vasca.webp'); }
+.plan-tile[data-sport="hyrox"] { background-image: url('/img/home/hyrox-slitta.webp'); }
+.plan-tile[data-sport="ocr"] { background-image: url('/img/home/ocr-fango.webp'); }
+.plan-tile[data-sport="crossfit"] { background-image: url('/img/home/crossfit-squat.webp'); }
+.plan-tile[data-sport="other"] { background-image: url('/img/home/altro-attivita-riquadro.webp'); }
+.plan-tile-name { position: absolute; left: 16px; bottom: 8px; z-index: 1; font-size: 17px; color: #fff; }
+.plan-tile-check { position: absolute; top: 8px; right: 8px; z-index: 1; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .7); }
+.plan-tile:has(input:checked) { border: 2px solid var(--accent); }
+.plan-tile:has(input:checked) .plan-tile-check { background: var(--accent); border-color: var(--accent); }
+.plan-tile:has(input:checked) .plan-tile-check::after { content: "✓"; position: absolute; inset: 0; display: grid;
+  place-items: center; color: var(--on-accent); font-size: 16px; line-height: 1; }
+.plan-times { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px; border-radius: 999px;
+  background: var(--surface-2); }
+.plan-steps:not(.is-stepped) .plan-times { justify-content: flex-start; }
+.plan-step .plan-times-step { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; padding: 0; font-size: 20px;
+  line-height: 1; color: var(--accent-text); background: var(--solid); border: 1px solid var(--line-soft); box-shadow: none; }
+.plan-times input.plan-times-n { width: 40px; min-width: 0; height: 36px; padding: 0; text-align: center; font-size: 16px;
+  border: 0; background: transparent; box-shadow: none; color: var(--ink); }
+.plan-times-x { font-size: 15px; color: var(--mut2); }
+.plan-segment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px;
+  background: var(--surface-2); }
+.plan-segment > legend { grid-column: 1 / -1; }
+.plan-segment label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 8px;
+  border-radius: 12px; font-size: 15px; color: var(--mut2); text-transform: none; letter-spacing: 0; text-align: center;
+  cursor: pointer; }
+.plan-segment label:has(input:checked) { background: var(--solid); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.plan-big { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 0; }
+.plan-step .plan-big-step { flex: none; width: 56px; height: 56px; border-radius: 50%; padding: 0; font-size: 28px;
+  line-height: 1; color: var(--accent-text); background: var(--solid); border: 1px solid var(--line-soft); }
+.plan-big-n { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.plan-big-n input#plan-weeks { width: 120px; height: 72px; padding: 0; border: 0; background: transparent; box-shadow: none;
+  text-align: center; font-size: 64px; line-height: 1; color: var(--ink); }
+.plan-big-unit, .plan-big-until { font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--mut2); }
+.plan-step .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
+.plan-days > legend { grid-column: 1 / -1; }
+.plan-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid var(--line-soft); font-size: 15px; color: var(--mut2); cursor: pointer; text-transform: uppercase;
+  letter-spacing: 0; }
+.plan-day:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.plan-chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.plan-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-choices > legend, .plan-choices > .plan-help { flex-basis: 100%; }
+.plan-chip { position: relative; flex: none; display: flex; align-items: center; min-height: 40px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--line-soft); background: var(--solid); font-size: 15px; color: var(--ink);
+  white-space: nowrap; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.plan-chip:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.plan-goal-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.plan-goal-tiles > legend { grid-column: 1 / -1; }
+.plan-goal-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 4px;
+  border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); font-size: 15px; color: var(--ink);
+  text-transform: none; letter-spacing: 0; cursor: pointer; }
+.plan-goal-tile .ico { width: 24px; height: 24px; display: block; color: var(--accent-text); }
+.plan-goal-tile:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.plan-range .plan-q { display: flex; justify-content: space-between; align-items: baseline; }
+.plan-range-value { font-family: inherit; color: var(--ink); text-transform: none; }
+.plan-range input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--accent); }
+.plan-range-ticks { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 13px; color: var(--mut2); }
+.plan-fold { margin: 24px 0 0; padding: 16px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); }
+.plan-fold > summary { display: flex; flex-direction: column; cursor: pointer; list-style: none; }
+.plan-fold-name { font-size: 15px; color: var(--ink); }
+.plan-fold-copy { font-size: 13px; color: var(--mut2); }
+.plan-summary { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; }
+.plan-summary-row { display: flex; flex-direction: column; gap: 4px; min-height: 60px; padding: 16px; border-radius: 16px;
+  border: 1px solid var(--line-soft); background: var(--solid); color: var(--ink); text-decoration: none; }
+.plan-summary-name { font-size: 15px; }
+.plan-summary-what { font-size: 13px; color: var(--mut2); }
+.plan-steps-foot { display: flex; gap: 8px; }
+/* Ferma sopra la barra in basso, con un velo del fondo dietro: quello che scorre sotto non si legge fra i due bottoni. */
+.plan-steps.is-stepped .plan-steps-foot { position: sticky; bottom: 96px; z-index: 2; margin: 0 -16px; padding: 16px 16px 8px;
+  background: linear-gradient(180deg, transparent, var(--bg) 16px); }
+/* Il velo scende fino alla barra in basso: fra i due, quello che scorre passava sotto a metà. */
+.plan-steps.is-stepped .plan-steps-foot::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 96px;
+  background: var(--bg); pointer-events: none; }
+/* «Indietro» a sinistra anche quando il primo bottone del modulo è l'invio (Invio in un campo manda quello). */
+.plan-steps-foot .plan-steps-back { order: -1; flex: none; width: auto; min-height: 56px; padding: 0 24px; }
+.plan-steps-foot .plan-steps-go { flex: 1 1 0; min-width: 0; width: auto; min-height: 56px; }
+.plan-steps-foot .plan-steps-go[hidden], .plan-steps-foot .plan-steps-back[hidden] { display: none; }
+.plan-cancel { align-self: stretch; }
+
+/*
   ========== GALASSIA ==========
 
   Il secondo stile dell'interfaccia, accanto a Bento (Luca, 12/11, sui mock dell'anello e di «Myono dice»: «imposta un selettore
