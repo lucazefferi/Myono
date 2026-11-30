@@ -600,6 +600,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (4) — «Sì, metti a calendario» ha la sua attesa: con le schede da scrivere dice quante e quanto ci vuole
 - 2026-11-29 (5) — La proposta di un piano mostra tutti i suoi mesi, gli ultimi ripiegati; e senza schede di palestra «Nuovo piano» dice che le scrive Myono
 - 2026-11-30 — «Mettile lo stesso»: un piano può mettere le sue sedute accanto agli altri allenamenti, e le conta nelle regole di carico
+- 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55520,17 +55521,8 @@ piano nuovo conta le sedute dell'altro (*«Fallo»*).
   (05/11): la palestra riscritta perde il giorno del test della corsa.
 
 **Non fatto, e perché.**
-- **Il sì vale per le riscritture dopo**: `hard_beside_ok` è una scelta del piano, non dei giorni elencati. Le schede che Myono
-  scrive dopo il sì riscrivono il piano (`attachMyonoCards`), e così il controllo del mattino o un test: due dure insieme possono
-  cadere in giorni diversi da quelli che la proposta ha elencato. La pagina del piano dopo il sì dice quelli veri, le
-  riscritture del mattino no. Trovato dalla revisione: è una domanda per Luca, se il sì deve valere per sempre o chiedersi
-  ogni volta.
-- **Un blocco verso una gara non tiene le distanze dalle dure d'altri per le dure che non sposta**: le conta solo quando una seduta
-  cambia giorno (`spacedDayNear`). Delle ripetute il giorno dopo una palestra pesante per il busto restano dove sono, mentre
-  `MixedWeeks` lo pesa come un costo. Spostarle tutte vorrebbe dire rifare lo scheletro del blocco, che è di Davide.
-- **Le sedute spostate a mano**: una riscrittura del piano - l'interruttore compreso - cancella da oggi anche quelle che l'atleta
-  ha spostato, come ogni riscrittura da prima di questo lavoro, mentre il commento di `takeTheGymDays` dice che restano. È un
-  difetto più vecchio di questo, trovato dall'architetto: è una domanda per Luca, non toccata qui.
+- **Il sì che vale dopo, le distanze del blocco dalle dure d'altri e le sedute spostate a mano** erano qui; Luca le ha decise
+  lo stesso giorno, e stanno in 2026-11-30 (2).
 - **Quanto carico regge una giornata** resta una domanda per Davide: oggi due dure insieme si approvano una per una, e il
   numero di sedute in un giorno non ha un tetto.
 
@@ -55544,3 +55536,52 @@ maratona accanto alla palestra, dove una corsa scritta a mano chiude il suo gior
 `ThePlansPagesRenderTest.theBesideSwitch` e `.afterTheYesTheLinesSayWhatIsBeside`,
 `ThePlanIsProposedBeforeItIsWrittenTest.besideIsAChoiceOnTheProposal` e `.theSwitchOnThePlanRewritesIt`. Catture in Bento e
 Galassia, 360 e 402.
+
+## 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
+
+**Cosa non andava.** Tre cose rimaste fuori da «Mettile lo stesso» (2026-11-30), e chieste a Luca con le domande a scelta:
+- **il sì delle due dure valeva per sempre, in silenzio**: le schede che Myono scrive dopo il sì, il controllo del mattino o un
+  test che ricalibra riscrivono il piano, e due dure insieme potevano cadere in giorni che la proposta non aveva elencato;
+- **una riscrittura cancellava le sedute spostate a mano** dall'atleta, tutte da oggi (`PlanCalendar.writeFrom`), mentre il
+  javadoc di `takeTheGymDays` diceva che restavano;
+- **un blocco verso una gara non si allontanava da una dura d'altri** se non era nel suo giorno o il giorno dopo una seduta per
+  le gambe: delle ripetute il giorno dopo una palestra pesante per il busto restavano lì, due giorni duri di fila.
+
+**Cosa si è deciso.**
+- **«Vale per sempre, ma si dice».** `hard_beside_ok` resta una scelta del piano. La pagina del piano dice a ogni visita i
+  giorni da oggi con una dura del piano accanto a una dura d'altri, con «Non metterle» (`PlanCalendar.hardTogetherFrom`,
+  `besideNow`): si leggono dalle righe ogni volta e non si salvano, perché una lista salvata invecchia mentendo dopo la
+  prossima riscrittura. Solo per un piano che le ha approvate: due query in più per lui (le sedute e al più le schede), zero per
+  gli altri. La Home no: `TheHomeCountsItsQueriesIT` è già sopra il tetto.
+- **Ogni seduta scritta da un piano sa se è dura** (V265, `planned_sessions.hard`): trovato dall'architetto. Da una riga sola
+  non si capiva - una palestra del generatore senza scheda ha il tipo `STRENGTH`, pesante o leggera, e si leggeva sempre
+  pesante. La scrive `PlanCalendar` con la regola del motore (`MixedWeeks.hard`, `ProgrammeWriter.hard`, il test), e chi legge
+  le sedute d'altri (`PlanCalendar.sessionsOf`, `workoutOf`) prende leggera una palestra contata leggera. È cambiato anche il
+  motore: accanto a una palestra leggera d'altri una dura del piano ora ci sta, dove prima si cercava un altro giorno.
+- **Le sedute spostate a mano restano, in ogni riscrittura** (Luca: *«Adesso, in questo ramo»*). Una riga del piano da fare con
+  `moved_by_hand` non si cancella: in `MixedWeeks` è una fissata del piano (`Extras.kept`), sul suo giorno, conta fra le sedute
+  della sua settimana e non fra quelle «scritte da te» (`Week.kept`); nel blocco verso una gara il suo giorno è preso e la prima
+  seduta dello stesso tipo della sua settimana non si scrive, perché è lei. Un test spostato a mano tiene la sua data «Test»
+  (`PlanTests.mark` con i giorni da tenere) e la sua settimana è testata. Il foglio «Modifica» che cambia il giorno ora lo segna
+  spostato a mano, come il trascinamento (`PlannedSessionService.update(…, byHand)`): fino a qui spostava senza dirlo; il coach
+  in chat no, il giorno è suo.
+- **«Spostale anche lì».** Una dura del blocco a meno di `HARD_DAYS_APART` giorni da una dura d'altri va in un giorno della
+  settimana distanziato da tutte le dure, del blocco e d'altri, e non fra quelli senza sedute dure dell'atleta
+  (`hardDayFor`, `spacedDayNear(…, strict)`); se non c'è resta dov'è, senza chiedere. Senza sedute d'altri i blocchi sono
+  quelli di prima.
+
+**Non fatto, e perché.**
+- **Gli spostamenti di «Riorganizza» e del controllo del mattino** li fa il piano da solo (`moveTo` spegne `moved_by_hand`):
+  una riscrittura li rifà, come prima.
+- **Le sedute cambiate senza essere spostate** - accorciate, alleggerite per un dolore - una riscrittura le rimette come le
+  scrive il piano: «spostata a mano» è il segno che dice la scelta dell'atleta, «toccata» lo accende anche una nota.
+- **La fusione di due piani** (`merge`) cancella ancora le sedute del piano assorbito, spostate a mano comprese.
+- **I test e le gare d'altri** non contano per le distanze del blocco: contarli cambierebbe anche i blocchi che non stanno
+  accanto a niente.
+
+**Prove**: `ARaceBlockSitsBesideTheOthersTest.nearAHardOneMovesOnlyToASpacedDay` (rossa senza la regola),
+`APlanSitsBesideTheOthersTest.aLightGymIsReadLight`, `AHandMovedSessionStaysIT` su PostgreSQL (la seduta spostata resta e la
+settimana non ne ha una in più, quella spostata dal coach si riscrive, il lungo del blocco resta solo, il test spostato tiene la
+sua data; rosse togliendo la regola e i giorni da tenere), `APastSessionIsFinalAfterThreeDaysTest.theSheetMovesByHand` (rossa
+senza), `APlanSitsBesideTheOthersIT` (i giorni letti a ogni visita sono quelli detti dal motore; rossa senza la lettura),
+`ThePlansPagesRenderTest.afterTheYesTheLinesSayWhatIsBeside`.

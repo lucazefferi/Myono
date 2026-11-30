@@ -78,7 +78,7 @@ class APlanMarksItsTestsTest {
         calendar.write(ATHLETE, plan.getId(), Locale.ITALIAN);
 
         ArgumentCaptor<List<PlanTests.Test>> marked = ArgumentCaptor.forClass(List.class);
-        verify(tests).mark(eq(ATHLETE), eq(plan.getId()), eq(MONDAY), marked.capture(), eq(Locale.ITALIAN));
+        verify(tests).mark(eq(ATHLETE), eq(plan.getId()), eq(MONDAY), marked.capture(), any(), eq(Locale.ITALIAN));
         assertThat(marked.getValue()).hasSize(2).allSatisfy(test -> {
             assertThat(test.sport()).isEqualTo(SportType.RUNNING);
             assertThat(test.workout()).isEqualTo(PlanWriter.Workout.RUN_TEST);

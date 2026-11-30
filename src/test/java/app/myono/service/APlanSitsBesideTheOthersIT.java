@@ -74,6 +74,7 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         Set<LocalDate> gymDays = daysOf(gym.planId());
         assertThat(gymDays).isNotEmpty();
         Set<LocalDate> gymTests = testDaysOf(athlete);
+        allHeavy(gym.planId());
 
         PlanProposals.Proposal skipped = proposals.propose(athlete, plan(SportType.RUNNING), Locale.ITALIAN);
         assertThat(skipped.written()).as("come fino ad allora: i giorni sono della palestra").isZero();
@@ -105,6 +106,14 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
                 .isEqualTo(run.alongside() == null ? List.of()
                         : PlanProposals.days(run.alongside().hardTogether(), Locale.ITALIAN));
 
+        // «Il sì vale per sempre, ma si dice» (30/11): la pagina del piano li rilegge dalle righe a ogni visita, e sono
+        // quelli che il motore ha detto scrivendo.
+        LocalDate today = clock.today(athlete);
+        assertThat(calendar.hardTogetherFrom(athlete, run.planId(), today)).as("letti dalle righe, gli stessi giorni")
+                .isNotEmpty().isEqualTo(run.alongside().hardTogether());
+        assertThat(calendar.hardTogetherFrom(athlete, gym.planId(), today)).as("un piano che non le ha approvate: niente")
+                .isEmpty();
+
         calendar.write(athlete, run.planId(), Locale.ITALIAN);
         assertThat(daysOf(run.planId())).as("una riscrittura tiene la scelta").isEqualTo(runDays);
         calendar.write(athlete, gym.planId(), Locale.ITALIAN);
@@ -123,6 +132,14 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
                 .doesNotContainAnyElementsOf(daysOf(gym.planId()));
     }
 
+    /**
+     * Tutte le palestre del piano pesanti (V265): il generatore ne scrive anche di leggere, che dal 30/11 si leggono leggere,
+     * e la prova vuole i soli tre giorni tutti con una dura d'altri.
+     */
+    private void allHeavy(UUID planId) {
+        jdbc.update("UPDATE planned_sessions SET hard = true WHERE macro_cycle_id = ?", planId);
+    }
+
     private Set<LocalDate> testDaysOf(UUID athlete) {
         return jdbc.queryForList("SELECT event_on FROM athlete_events WHERE user_id = ? AND kind = 'TEST'",
                 java.sql.Date.class, athlete).stream().map(java.sql.Date::toLocalDate).collect(Collectors.toSet());
@@ -135,6 +152,7 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         var gym = book.create(athlete, plan(SportType.STRENGTH));
         Set<LocalDate> gymDays = daysOf(gym.planId());
         Set<LocalDate> gymTests = testDaysOf(athlete);
+        allHeavy(gym.planId());
         LocalDate today = clock.today(athlete);
         PlanBookService.Request marathon = new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), null, null, null,
                 null, null, null, "Roma", today.plusWeeks(16), app.myono.model.RaceGoal.MARATHON, (short) 5, null, null,

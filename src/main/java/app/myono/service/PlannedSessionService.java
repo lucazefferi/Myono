@@ -1561,6 +1561,16 @@ public class PlannedSessionService {
      */
     @Transactional
     public String update(UUID userId, UUID sessionId, PlannedSessionForm form) {
+        return update(userId, sessionId, form, true);
+    }
+
+    /**
+     * Lo stesso, dicendo chi sceglie il giorno: il foglio dell'atleta ({@code byHand}), o il coach in chat. Un giorno nuovo
+     * scelto dall'atleta è suo come uno trascinato ({@link PlannedSession#moveByHand}): una riscrittura del piano non lo
+     * rifà (30/11, Luca: le sedute spostate a mano restano). Fino ad allora il foglio «Quando» spostava senza dirlo.
+     */
+    @Transactional
+    public String update(UUID userId, UUID sessionId, PlannedSessionForm form, boolean byHand) {
         Optional<PlannedSession> found = sessions.findByIdAndUserId(sessionId, userId);
         if (found.isEmpty()) {
             return "planned.error.gone";
@@ -1586,6 +1596,9 @@ public class PlannedSessionService {
         // Il nome di uno sport «Altro» resta quello che c'era quando il modulo non lo manda (il foglio «Quando» ha solo il
         // giorno e l'ora): un campo che il modulo non manda non si cancella (src/main/java/CLAUDE.md).
         String keptName = parsed.sportName() != null ? parsed.sportName() : found.get().getSportName();
+        if (byHand) {
+            found.get().moveByHand(parsed.day());
+        }
         found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
         found.get().nameTheSport(keptName);

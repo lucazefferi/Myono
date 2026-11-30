@@ -115,6 +115,24 @@ class APlanSitsBesideTheOthersTest {
         assertThat(with.stream().flatMap(week -> week.hardSkipped().stream())).as("e niente salta").isEmpty();
     }
 
+    /**
+     * Una seduta scritta da un piano sa se è dura (V265): una palestra del generatore senza scheda ha il tipo STRENGTH,
+     * pesante o leggera, e si leggeva sempre pesante - accanto a lei nessuna dura, e la pagina avrebbe detto «due dure
+     * insieme» dove non ce n'erano.
+     */
+    @Test
+    @DisplayName("una palestra senza scheda contata leggera dal suo piano si legge leggera; senza il segno, come prima, pesante")
+    void aLightGymIsReadLight() {
+        app.myono.model.PlannedSession light = new app.myono.model.PlannedSession(java.util.UUID.randomUUID());
+        light.describe(SportType.STRENGTH, MONDAY, null, null, null, null, "Forza");
+        light.classify(app.myono.model.SessionKind.STRENGTH);
+        assertThat(PlanCalendar.workoutOf(light).hard()).as("senza il segno, come fino a qui").isTrue();
+        light.markHard(false);
+        assertThat(PlanCalendar.workoutOf(light).hard()).as("contata leggera dal piano che l'ha scritta").isFalse();
+        light.markHard(true);
+        assertThat(PlanCalendar.workoutOf(light).hard()).isTrue();
+    }
+
     @Test
     @DisplayName("una palestra accanto a una palestra pesante d'altri: la dura del piano nuovo non entra, e lo si conta")
     void twoHardOnOneDayNever() {

@@ -70,6 +70,12 @@
         <th:block th:replace="~{training/plan-proposal :: besideLines(${beside}, 'trainingPlan.created', ${droppedCount},
                 '/piani/' + ${plan.id()} + '/accanto', false)}"></th:block>
     </th:block>
+    <!--/* E a ogni visita, per un piano che le ha approvate (30/11, Luca: «il sì vale per sempre, ma si dice»): i giorni da
+         oggi con due dure insieme, come stanno adesso dopo ogni riscrittura, con «Non metterle». */-->
+    <th:block th:if="${besideNow != null}">
+        <th:block th:replace="~{training/plan-proposal :: besideLines(${besideNow}, 'trainingPlan.created', 0,
+                '/piani/' + ${plan.id()} + '/accanto', false)}"></th:block>
+    </th:block>
     <!--/* E quante sedute scritte a mano dall'atleta il piano ha contato fra le sue (02/11, DA-FARE §65). */-->
     <div class="alert alert-success" role="status" th:if="${countedCount != null and countedCount > 0}"
          th:text="#{trainingPlan.created.counted(${countedCount})}">2 sessions you wrote count in the plan.</div>

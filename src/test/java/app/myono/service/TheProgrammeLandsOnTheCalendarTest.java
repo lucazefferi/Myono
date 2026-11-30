@@ -438,7 +438,7 @@ class TheProgrammeLandsOnTheCalendarTest {
                 .as("il test e' la seduta dura della settimana").hasSize(1);
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<PlanTests.Test>> marked = ArgumentCaptor.forClass(List.class);
-        verify(tests).mark(any(), any(), any(), marked.capture(), any());
+        verify(tests).mark(any(), any(), any(), marked.capture(), any(), any());
         assertThat(marked.getValue()).extracting(PlanTests.Test::workout).containsExactly(PlanWriter.Workout.RUN_TEST);
         assertThat(marked.getValue().get(0).day()).isEqualTo(week.get(0).getPlannedOn());
     }

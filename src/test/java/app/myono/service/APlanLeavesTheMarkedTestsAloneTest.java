@@ -87,7 +87,7 @@ class APlanLeavesTheMarkedTestsAloneTest {
                 .as("la prima settimana: il test segnato e due sedute del piano").hasSize(2);
 
         ArgumentCaptor<List<PlanTests.Test>> written = ArgumentCaptor.forClass(List.class);
-        verify(tests).mark(eq(ATHLETE), eq(plan.getId()), eq(MONDAY), written.capture(), eq(Locale.ITALIAN));
+        verify(tests).mark(eq(ATHLETE), eq(plan.getId()), eq(MONDAY), written.capture(), any(), eq(Locale.ITALIAN));
         assertThat(written.getValue()).as("il test della prima settimana c'è già: il piano non ne scrive un altro")
                 .noneMatch(test -> test.day().isBefore(MONDAY.plusWeeks(1)));
     }

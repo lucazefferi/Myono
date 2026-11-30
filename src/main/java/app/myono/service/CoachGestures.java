@@ -471,7 +471,8 @@ public class CoachGestures {
             String refused = planned.reopen(userId, session.id());
             return refused == null ? applied("session_reopened") : notApplied(refused);
         }
-        String refused = planned.update(userId, session.id(), payload.form());
+        // Il giorno lo sceglie il coach, non le mani dell'atleta: una riscrittura del piano lo può rifare.
+        String refused = planned.update(userId, session.id(), payload.form(), false);
         return refused == null ? applied("session_updated") : notApplied(refused);
     }
 

@@ -191,7 +191,8 @@ public class PlanCalendar {
      *
      * <p>Le sedute che il piano aveva gia' scritto da oggi in poi se ne vanno e si riscrivono: e' cosi' che
      * un piano fuso con un altro, o spostato verso una gara piu' lontana, si aggiorna. Il passato non si
-     * riscrive. A generatore spento non scrive niente: e' la via di ritorno di {@link MacroCycleService}. Un piano fatto
+     * riscrive, e nemmeno le sedute che l'atleta ha spostato a mano (30/11, {@code moved_by_hand}): restano sul loro giorno
+     * e contano fra quelle del piano. A generatore spento non scrive niente: e' la via di ritorno di {@link MacroCycleService}. Un piano fatto
      * di schede non passa mai dal generatore, acceso o spento: lo scrive {@link #writeSchedules}.
      */
     @Transactional
@@ -373,7 +374,11 @@ public class PlanCalendar {
         List<PlannedSession> before = sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, planId,
                 today);
         Set<LocalDate> hadDays = before.stream().map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
-        sessions.deleteAll(before);
+        // Le sedute spostate a mano dall'atleta restano (30/11, Luca): il giorno l'ha scelto lui, e una riscrittura - il
+        // mattino, un test, l'interruttore - non lo rifà. Le altre se ne vanno e si riscrivono, come sempre.
+        List<PlannedSession> kept = before.stream()
+                .filter(one -> one.getStatus() == PlannedStatus.PLANNED && one.isMovedByHand()).toList();
+        sessions.deleteAll(before.stream().filter(one -> !kept.contains(one)).toList());
         // I test e le gare segnati che non sono del piano (05/11): il test vale come la seduta del suo giorno, e il piano non
         // scrive niente lì - né in un giorno di gara. Un test della disciplina del piano è anche il suo test di quella settimana.
         List<PlanTests.Marked> marked = tests.ofOthers(userId, planId, today, plan.getRaceOn());
@@ -402,6 +407,18 @@ public class PlanCalendar {
         }
         // E i test che l'atleta ha chiesto di sostituire con una seduta normale (07/11): la loro settimana è già testata.
         alsoTested.forEach((sport, weeks) -> tested.computeIfAbsent(sport, one -> new HashSet<>()).addAll(weeks));
+        // E un test del piano spostato a mano (30/11): la seduta resta, la sua data «Test» con lei, e la sua settimana è
+        // testata - il piano non ne scrive un altro.
+        Set<LocalDate> keptTests = new HashSet<>();
+        if (!kept.isEmpty()) {
+            for (PlanTests.Marked test : tests.openOf(userId, planId, today)) {
+                if (kept.stream().anyMatch(one -> one.getPlannedOn().equals(test.day()) && one.getSport() == test.sport())) {
+                    keptTests.add(test.day());
+                    tested.computeIfAbsent(test.sport(), sport -> new HashSet<>())
+                            .add(test.day().with(java.time.DayOfWeek.MONDAY));
+                }
+            }
+        }
         int dropped;
         int counted = 0;
         // Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti (lotto 4): chi le sceglie e ne tiene le schede.
@@ -420,8 +437,10 @@ public class PlanCalendar {
                 }
             }
             aside.removeIf(one -> taken.contains(one.getPlannedOn()));
+            // E i giorni delle sue sedute spostate a mano: il blocco non ci scrive un'altra seduta.
+            kept.forEach(one -> taken.add(one.getPlannedOn()));
             dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays, catalog,
-                    new RaceBeside(sessionsOf(userId, aside), others.hardOk(), hardTogether, hardSkipped));
+                    new RaceBeside(sessionsOf(userId, aside), others.hardOk(), hardTogether, hardSkipped), kept);
             others = new Others(others.taken(), aside, others.hardOk());
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken).withTested(tested);
@@ -440,14 +459,17 @@ public class PlanCalendar {
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
             // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
             app.myono.dto.PlanWishes wishes = plan.wishes();
+            List<PlanWriter.Session> keptSessions = sessionsOf(userId, kept);
             if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty() || !wishes.isEmpty()
-                    || !aside.isEmpty()) {
+                    || !aside.isEmpty() || !keptSessions.isEmpty()) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
                 MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes,
-                        alikeSaidNo(userId), aside, others.hardOk());
+                        alikeSaidNo(userId), aside, others.hardOk(), keptSessions);
+                int keptCounted = 0;
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
                     counted += week.counted();
+                    keptCounted += week.kept();
                     hardSkipped.addAll(week.hardSkipped());
                     for (MixedWeeks.Placed placed : week.sessions()) {
                         PlanWriter.Session one = placed.session();
@@ -455,15 +477,15 @@ public class PlanCalendar {
                             hardTogether.add(one.day());
                         }
                         if (one.scheduleId() != null) {
-                            rows.add(cardRow(userId, plan.getId(), one, names.get(one.scheduleId()), week.deload(),
-                                    placed.why(), locale));
+                            rows.add(marked(MixedWeeks.hard(one), cardRow(userId, plan.getId(), one, names.get(one.scheduleId()), week.deload(),
+                                    placed.why(), locale)));
                             continue;
                         }
                         Optional<CatalogCards.Chosen> fromCatalog = catalog == null ? Optional.empty()
                                 : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), week.deload());
                         if (fromCatalog.isPresent()) {
-                            rows.add(catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
-                                    fromCatalog.get(), false, placed.why(), locale));
+                            rows.add(marked(MixedWeeks.hard(one), catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
+                                    fromCatalog.get(), false, placed.why(), locale)));
                             continue;
                         }
                         String note = note(one.workout(), one.args(), locale);
@@ -475,13 +497,13 @@ public class PlanCalendar {
                             note = note + " " + say(placed.why(), locale);
                             note = note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
                         }
-                        rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(), one.minutes(),
-                                note));
+                        rows.add(marked(MixedWeeks.hard(one), row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(), one.minutes(),
+                                note)));
                     }
                 }
                 int wanted = MixedWeeks.write(withoutTaken(spec), mix).stream()
                         .mapToInt(week -> week.sessions().size()).sum();
-                dropped = Math.max(0, wanted - rows.size() - counted);
+                dropped = Math.max(0, wanted - rows.size() - counted - keptCounted);
             } else {
                 for (PlanWriter.Week week : PlanWriter.write(spec)) {
                     boolean easyWeek = week.load() != PlanWriter.Load.LOAD && week.load() != PlanWriter.Load.START_TEST;
@@ -489,9 +511,9 @@ public class PlanCalendar {
                         Optional<CatalogCards.Chosen> fromCatalog = catalog == null ? Optional.empty()
                                 : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), easyWeek);
                         if (fromCatalog.isPresent()) {
-                            rows.add(catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
+                            rows.add(marked(MixedWeeks.hard(one), catalogRow(userId, plan.getId(), one.day(), one.sport(), one.kind(),
                                     fromCatalog.get(), week.load() == PlanWriter.Load.TAPER
-                                            || week.load() == PlanWriter.Load.RACE_WEEK, null, locale));
+                                            || week.load() == PlanWriter.Load.RACE_WEEK, null, locale)));
                             continue;
                         }
                         String note = note(one.workout(), one.args(), locale);
@@ -499,8 +521,8 @@ public class PlanCalendar {
                             testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
                                     one.minutes()));
                         }
-                        rows.add(row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(),
-                                one.minutes(), note));
+                        rows.add(marked(MixedWeeks.hard(one), row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(),
+                                one.minutes(), note)));
                     }
                 }
                 dropped = Math.max(0, count(PlanWriter.write(withoutTaken(spec))) - rows.size());
@@ -511,8 +533,9 @@ public class PlanCalendar {
             strengthTestCard.idFor(userId, locale).ifPresent(card -> giveTheTestItsCard(rows, testDays, card));
         }
         sessions.saveAll(rows);
-        // I test del piano anche come date «Test», come una gara (03/11): le sue da oggi senza risultato si rimettono.
-        tests.mark(userId, planId, today, testDays, locale);
+        // I test del piano anche come date «Test», come una gara (03/11): le sue da oggi senza risultato si rimettono, quelle
+        // dei test spostati a mano restano.
+        tests.mark(userId, planId, today, testDays, keptTests, locale);
         // Oggi e' stato cancellato e riscritto: se la seduta di oggi era gia' fatta, la riga nuova lo deve
         // sapere, o la home la chiamerebbe saltata (S-079).
         agenda.closeIfAlreadyDone(userId, today);
@@ -520,10 +543,55 @@ public class PlanCalendar {
         Alongside alongside = Alongside.NONE;
         if (plan.isBesideOthers()) {
             Set<LocalDate> busy = others.beside().stream().map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
-            alongside = new Alongside((int) rows.stream().filter(row -> busy.contains(row.getPlannedOn())).count(),
-                    hardTogether, hardSkipped);
+            alongside = new Alongside((int) java.util.stream.Stream.concat(rows.stream(), kept.stream())
+                    .filter(row -> busy.contains(row.getPlannedOn())).count(), hardTogether, hardSkipped);
         }
-        return new Written(rows.size(), dropped, counted, alongside);
+        // Le spostate a mano sono del piano e stanno nel calendario: contano fra le sue.
+        return new Written(rows.size() + kept.size(), dropped, counted, alongside);
+    }
+
+    /**
+     * I giorni da oggi in cui una seduta dura del piano sta accanto a una dura d'altri, per un piano che le ha approvate
+     * (30/11, Luca: «il sì vale per sempre, ma si dice»). Si leggono dalle righe ogni volta, non si salvano: una riscrittura
+     * del mattino, un test che ricalibra, le schede di Myono dopo il sì, o una seduta d'altri spostata li cambiano, e una
+     * lista salvata invecchierebbe mentendo. Dura come l'ha detto chi l'ha scritta (V265), e d'altri come la legge il
+     * motore ({@link #sessionsOf}). Vuoto per ogni altro piano, senza leggere niente: una query per il piano, una per le
+     * sedute e al più una per le schede.
+     */
+    @Transactional(readOnly = true)
+    public List<LocalDate> hardTogetherFrom(UUID userId, UUID planId, LocalDate today) {
+        if (userId == null || planId == null || today == null) {
+            return List.of();
+        }
+        Optional<MacroCycle> found = plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.isBesideOthers() && plan.isHardBesideOk() && plan.getRaceOn() != null
+                        && !plan.getRaceOn().isBefore(today));
+        if (found.isEmpty()) {
+            return List.of();
+        }
+        List<PlannedSession> rows = sessions.between(userId, today, found.get().getRaceOn()).stream()
+                .filter(one -> one.getStatus() == PlannedStatus.PLANNED).toList();
+        List<PlannedSession> mine = rows.stream().filter(one -> planId.equals(one.getMacroCycleId())).toList();
+        List<PlannedSession> others = rows.stream().filter(one -> !planId.equals(one.getMacroCycleId())).toList();
+        if (mine.isEmpty() || others.isEmpty()) {
+            return List.of();
+        }
+        Set<LocalDate> othersHard = MixedWeeks.hardDaysOf(sessionsOf(userId, others));
+        Set<LocalDate> together = new java.util.TreeSet<>();
+        List<PlannedSession> unmarked = new ArrayList<>();
+        for (PlannedSession one : mine) {
+            if (!othersHard.contains(one.getPlannedOn())) {
+                continue;
+            }
+            if (one.getHard() == null) {
+                unmarked.add(one);
+            } else if (one.getHard()) {
+                together.add(one.getPlannedOn());
+            }
+        }
+        // Le righe scritte prima della V265 non lo dicono: si leggono come le legge il motore.
+        together.addAll(MixedWeeks.hardDaysOf(sessionsOf(userId, unmarked)));
+        return List.copyOf(together);
     }
 
     /**
@@ -638,12 +706,27 @@ public class PlanCalendar {
                 .map(PlannedSession::getPlanId).collect(Collectors.toSet());
         java.util.Map<UUID, SessionLoads.Load> read = cards.isEmpty() ? java.util.Map.of() : loads.ofPlans(userId, cards);
         return others.stream().map(one -> new PlanWriter.Session(one.getPlannedOn(), one.getSport(), one.getSessionKind(),
-                MixedWeeks.workoutOf(one.getSport(), one.getSessionKind()), one.getDistanceKm(),
+                workoutOf(one), one.getDistanceKm(),
                 one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(),
                 one.getSport() != SportType.STRENGTH ? null
-                        : one.getPlanId() == null ? SessionLoads.Load.UNKNOWN
-                        : read.getOrDefault(one.getPlanId(), SessionLoads.Load.UNKNOWN),
+                        : one.getPlanId() != null ? read.getOrDefault(one.getPlanId(), SessionLoads.Load.UNKNOWN)
+                        : Boolean.FALSE.equals(one.getHard()) ? null : SessionLoads.Load.UNKNOWN,
                 null)).toList();
+    }
+
+    /**
+     * Il tipo di una seduta come lo legge {@link MixedWeeks}: dalla disciplina e dal tipo, e leggera quando il piano che l'ha
+     * scritta l'ha contata leggera (V265). Senza, una palestra del generatore senza scheda - di volume, accessoria - si
+     * leggeva sempre pesante, e accanto a lei nessuna dura del piano nuovo.
+     */
+    static PlanWriter.Workout workoutOf(PlannedSession one) {
+        PlanWriter.Workout workout = MixedWeeks.workoutOf(one.getSport(), one.getSessionKind());
+        if (!Boolean.FALSE.equals(one.getHard()) || !workout.hard()) {
+            return workout;
+        }
+        PlanWriter.Workout easy = one.getSport() == SportType.STRENGTH ? PlanWriter.Workout.GYM_VOLUME
+                : MixedWeeks.workoutOf(one.getSport(), SessionKind.EASY_RUN);
+        return easy.hard() ? PlanWriter.Workout.HYB_AEROBIC : easy;
     }
 
     /**
@@ -1087,6 +1170,14 @@ public class PlanCalendar {
             return hard.contains(day) || afterLegs.contains(day);
         }
 
+        /** Un giorno a meno di {@link ProgrammeWriter#HARD_DAYS_APART} giorni da una dura d'altri, il suo escluso. */
+        boolean near(LocalDate day) {
+            return hard.stream().anyMatch(other -> {
+                long apart = Math.abs(java.time.temporal.ChronoUnit.DAYS.between(other, day));
+                return apart > 0 && apart < ProgrammeWriter.HARD_DAYS_APART;
+            });
+        }
+
         /** I giorni presi, più quelli che una dura evita: dove una dura spostata non va. */
         Set<LocalDate> closedToHard(Set<LocalDate> taken) {
             Set<LocalDate> closed = new HashSet<>(taken);
@@ -1108,11 +1199,14 @@ public class PlanCalendar {
      * seduta per le gambe resta dov'è, come in {@link MixedWeeks}; accanto a una dura resta se l'atleta l'ha approvato, e
      * se no salta, e il giorno si annota.
      *
+     * <p>Le sedute del blocco spostate a mano dall'atleta ({@code kept}, 30/11) restano dove sono: il loro giorno è preso, e
+     * nella loro settimana il blocco non scrive la prima seduta dello stesso tipo, che è lei.
+     *
      * @return quante sono rimaste fuori
      */
     private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken,
             Map<SportType, Set<LocalDate>> tested, List<PlanTests.Marked> marked, Locale locale, List<PlannedSession> rows,
-            List<PlanTests.Test> testDays, CatalogCards.Writing catalog, RaceBeside beside) {
+            List<PlanTests.Test> testDays, CatalogCards.Writing catalog, RaceBeside beside, List<PlannedSession> kept) {
         // I giorni «no» del piano sono la regola dello scheletro, per tutte le sue settimane (13/11): fino ad allora vi si
         // aggiungevano i riposi della settimana tipo di «Stile di vita e orari». Un giorno tolto in «Riorganizza» vale per la
         // sua settimana sola, e lo sistema «Riorganizza», non lo scheletro.
@@ -1127,14 +1221,33 @@ public class PlanCalendar {
         StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested,
                 closedToHard, easy);
         Set<LocalDate> used = new HashSet<>();
+        // Le spostate a mano (30/11): il loro giorno è usato, e ognuna prende il posto della prima seduta dello stesso tipo
+        // della sua settimana, che il blocco non scrive.
+        Set<LocalDate> keptFor = new HashSet<>();
+        for (PlannedSession one : kept) {
+            used.add(one.getPlannedOn());
+            LocalDate monday = one.getPlannedOn().with(DayOfWeek.MONDAY);
+            weeks.stream().filter(week -> week.week().monday().equals(monday))
+                    .flatMap(week -> week.days().stream()).map(start::moved)
+                    .filter(day -> one.getSessionKind() != null && day.kind() == one.getSessionKind()
+                            && !keptFor.contains(day.day()))
+                    .findFirst().ifPresent(day -> keptFor.add(day.day()));
+        }
         // I giorni delle sedute dure come il blocco li scrive, il test compreso: una seduta dura spostata da un giorno occupato
         // non va a meno di ProgrammeWriter.HARD_DAYS_APART da un'altra (05/11, le ripetute di sabato e di lunedì).
         Set<LocalDate> hardDays = new HashSet<>();
         // E i test e le gare segnati fuori dal piano (05/11): un test è una seduta dura anche lui.
         marked.forEach(one -> hardDays.add(one.day()));
+        // E le spostate a mano che sono dure, al posto di quelle che sostituiscono.
+        kept.stream().filter(one -> Boolean.TRUE.equals(one.getHard()) || one.getHard() == null
+                && one.getSessionKind() != null && ProgrammeWriter.hard(one.getSessionKind()))
+                .forEach(one -> hardDays.add(one.getPlannedOn()));
         for (var week : weeks) {
             for (PlannedDay planned0 : week.days()) {
                 PlannedDay day = start.moved(planned0);
+                if (keptFor.contains(day.day())) {
+                    continue;
+                }
                 if (start.isTest(day.day()) || ProgrammeWriter.hard(day.kind())) {
                     hardDays.add(day.day());
                 }
@@ -1144,6 +1257,9 @@ public class PlanCalendar {
         for (var week : weeks) {
             for (PlannedDay planned0 : week.days()) {
                 PlannedDay day = start.moved(planned0);
+                if (keptFor.contains(day.day())) {
+                    continue;
+                }
                 if (start.isTest(day.day())) {
                     if (day.day().isBefore(today)) {
                         continue;
@@ -1158,8 +1274,8 @@ public class PlanCalendar {
                     String note = note(start.workout(), start.args(), locale);
                     testDays.add(new PlanTests.Test(on, start.sport(), start.workout(), start.args(), note,
                             start.minutes()));
-                    rows.add(row(userId, plan.getId(), on, start.sport(), start.workout().kind(), start.km(),
-                            start.minutes(), note));
+                    rows.add(marked(true, row(userId, plan.getId(), on, start.sport(), start.workout().kind(), start.km(),
+                            start.minutes(), note)));
                     continue;
                 }
                 SportType sport = sportOf(day.kind());
@@ -1187,13 +1303,13 @@ public class PlanCalendar {
                 if (fromCatalog.isPresent()) {
                     // Con il volume del blocco, come le sedute dello scheletro (ProgrammeWriter): «Meno volume» e «Più
                     // volume» toccano anche queste (25/11).
-                    rows.add(catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(),
+                    rows.add(marked(ProgrammeWriter.hard(day.kind()), catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(),
                             fromCatalog.get().withVolume(setup.volumeFactor()),
-                            week.week().phase() == app.myono.model.CyclePhase.TAPER, null, locale));
+                            week.week().phase() == app.myono.model.CyclePhase.TAPER, null, locale)));
                     continue;
                 }
-                rows.add(row(userId, plan.getId(), on, sport, day.kind(), day.km(),
-                        day.minutes() == null ? null : day.minutes(), noteFor(plan.getGoal(), day, locale)));
+                rows.add(marked(ProgrammeWriter.hard(day.kind()), row(userId, plan.getId(), on, sport, day.kind(), day.km(),
+                        day.minutes() == null ? null : day.minutes(), noteFor(plan.getGoal(), day, locale))));
             }
         }
         return dropped;
@@ -1307,6 +1423,18 @@ public class PlanCalendar {
     static LocalDate spacedDayNear(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
             Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays,
             Set<DayOfWeek> easy, Set<LocalDate> othersHard) {
+        return spacedDayNear(wanted, today, raceOn, taken, used, unavailable, week, hardDays, easy, othersHard, false);
+    }
+
+    /**
+     * Lo stesso; con {@code strict} solo un giorno a {@link ProgrammeWriter#HARD_DAYS_APART} giorni da ogni dura, del blocco
+     * e d'altri, e non fra quelli senza sedute dure dell'atleta, o null: per una dura che non deve lasciare il suo giorno,
+     * ma che si allontana da una dura d'altri se la settimana ha un giorno migliore (30/11, Luca: «Spostale anche lì»). Senza,
+     * i passi dopo il primo accettano un giorno più vicino, e lo spostamento non migliorerebbe niente.
+     */
+    static LocalDate spacedDayNear(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
+            Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays,
+            Set<DayOfWeek> easy, Set<LocalDate> othersHard, boolean strict) {
         Set<LocalDate> others = new HashSet<>(hardDays);
         others.remove(wanted);
         others.addAll(othersHard);
@@ -1328,13 +1456,13 @@ public class PlanCalendar {
         Set<LocalDate> notGentle = new HashSet<>(used);
         notGentle.addAll(gentle);
         LocalDate on = freeDayNear(wanted, today, raceOn, taken, spacedAndNotGentle, unavailable, week);
-        if (on == null) {
+        if (on == null && !strict) {
             on = freeDayNear(wanted, today, raceOn, taken, notGentle, unavailable, week);
         }
-        if (on == null) {
+        if (on == null && !strict) {
             on = freeDayNear(wanted, today, raceOn, taken, tooNear, unavailable, week);
         }
-        if (on == null) {
+        if (on == null && !strict) {
             on = freeDayNear(wanted, today, raceOn, taken, used, unavailable, week);
         }
         if (on != null) {
@@ -1348,14 +1476,21 @@ public class PlanCalendar {
      * Il giorno di una seduta dura del blocco: il suo, se è libero e nessuna seduta d'altri accanto lo sconsiglia; se no uno
      * vicino ({@link #spacedDayNear}) fuori dai giorni presi e da quelli che una dura evita. Senza un altro giorno: null se
      * il suo era preso, il suo dopo una seduta per le gambe d'altri, e accanto a una dura d'altri il suo se l'atleta l'ha
-     * approvato (annotato in {@code beside.together}), null se no (annotato in {@code beside.skipped}).
+     * approvato (annotato in {@code beside.together}), null se no (annotato in {@code beside.skipped}). E a meno di {@link
+     * ProgrammeWriter#HARD_DAYS_APART} giorni da una dura d'altri (30/11, Luca: «Spostale anche lì»): un giorno della
+     * settimana distanziato da tutte le dure, se c'è, o il suo, senza chiedere niente.
      */
     static LocalDate hardDayFor(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
             Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays,
             Set<DayOfWeek> easy, RaceBeside beside) {
         boolean takenDay = taken.contains(wanted);
         if (!takenDay && !beside.wantsAnother(wanted)) {
-            return wanted;
+            if (!beside.near(wanted)) {
+                return wanted;
+            }
+            LocalDate spaced = spacedDayNear(wanted, today, raceOn, beside.closedToHard(taken), used, unavailable, week,
+                    hardDays, easy, beside.hard, true);
+            return spaced == null ? wanted : spaced;
         }
         LocalDate moved = spacedDayNear(wanted, today, raceOn, beside.closedToHard(taken), used, unavailable, week,
                 hardDays, easy, beside.hard);
@@ -1532,6 +1667,12 @@ public class PlanCalendar {
     }
 
     // ---------- le righe ----------
+
+    /** La seduta, con quello che il piano ne dice: dura o no (V265), per chi la legge dopo dalla riga. */
+    private static PlannedSession marked(boolean hard, PlannedSession row) {
+        row.markHard(hard);
+        return row;
+    }
 
     private static PlannedSession row(UUID userId, UUID planId, LocalDate day, SportType sport, SessionKind kind,
             BigDecimal km, Integer minutes, String note) {

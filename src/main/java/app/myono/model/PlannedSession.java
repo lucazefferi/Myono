@@ -159,6 +159,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     private boolean movedByHand;
 
     /**
+     * Se il piano che l'ha scritta la conta dura (V265, 30/11): una palestra senza scheda ha il tipo {@code STRENGTH},
+     * pesante o leggera, e dalla riga sola non si capiva. Nullo per le sedute scritte a mano e per quelle di prima.
+     */
+    @Column(name = "hard")
+    private Boolean hard;
+
+    /**
      * Se i km di questa seduta saltata sono già stati ripresi su un'altra (V187, M1 del 30/10): la riconciliazione li conta una
      * volta sola, o ogni anteprima dopo allungherebbe di nuovo gli stessi lenti.
      */
@@ -255,6 +262,16 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         this.planId = planId;
         this.note = note;
         this.updatedAt = Instant.now();
+    }
+
+    /** Come il piano che la scrive la conta: dura o no (V265). */
+    public void markHard(boolean hard) {
+        this.hard = hard;
+    }
+
+    /** Se il piano che l'ha scritta la conta dura, o null: scritta a mano, o prima della V265. */
+    public Boolean getHard() {
+        return hard;
     }
 
     /** Che seduta e', detto da chi la scrive. Solo il generatore del programma lo sa. */
