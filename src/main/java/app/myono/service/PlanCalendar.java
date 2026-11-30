@@ -9,6 +9,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -406,8 +407,22 @@ public class PlanCalendar {
         // Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti (lotto 4): chi le sceglie e ne tiene le schede.
         CatalogCards.Writing catalog = catalogCards == null ? null : catalogCards.writing(userId, locale);
         if (plan.isRaceBlock()) {
+            // Le sedute scritte a mano negli sport del blocco restano giorni chiusi, come prima: il blocco non le conta fra le
+            // sue, e accanto sarebbero due corse, o due sedute di qualità, nello stesso giorno (revisione del 30/11).
+            Set<SportType> blockSports = EnumSet.of(SportType.RUNNING, SportType.STRENGTH, SportType.TRAINING,
+                    SportType.HYROX);
+            List<PlannedSession> aside = new ArrayList<>();
+            for (PlannedSession one : others.beside()) {
+                if (one.getMacroCycleId() == null && blockSports.contains(one.getSport())) {
+                    taken.add(one.getPlannedOn());
+                } else {
+                    aside.add(one);
+                }
+            }
+            aside.removeIf(one -> taken.contains(one.getPlannedOn()));
             dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays, catalog,
-                    new RaceBeside(sessionsOf(userId, others.beside()), others.hardOk(), hardTogether, hardSkipped));
+                    new RaceBeside(sessionsOf(userId, aside), others.hardOk(), hardTogether, hardSkipped));
+            others = new Others(others.taken(), aside, others.hardOk());
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken).withTested(tested);
             // Una disciplina sola si incastra come le discipline di un piano misto quando ha sedute dell'atleta da contare:
@@ -534,9 +549,12 @@ public class PlanCalendar {
      * chiuso (chiudere un piano lascia le sue sedute, V84), o senza un piano - scritta a mano, o una scheda messa in
      * calendario dalla creazione guidata. Fino al 30/10 contavano solo quelle di un altro piano: Luca, con la palestra delle
      * sue schede il martedì e il giovedì, ha avuto il piano di corsa negli stessi giorni (*«eppure me li ha organizzati con
-     * corsa e palestra negli stessi giorni»*). Come i piani di schede ({@code ScheduleWeeks}), che la contavano gia'. Salvo i giorni che aveva già e in cui un piano accanto si è messo dopo: senza, riscriverlo -
-     * il controllo del mattino, un test che ricalibra - gli toglieva quei giorni, e il piano accanto gli rubava le sedute.
-     * Lì le sedute dell'altro gli stanno accanto, e due dure insieme le ha già approvate chi le ha messe.
+     * corsa e palestra negli stessi giorni»*). Come i piani di schede ({@code ScheduleWeeks}), che la contavano gia'.
+     *
+     * <p>Salvo i giorni che aveva già e in cui si è messo accanto un piano creato dopo di lui: senza, riscriverlo - il controllo
+     * del mattino, un test che ricalibra - gli toglieva quei giorni, e il piano accanto gli rubava le sedute. Lì le sedute
+     * dell'altro gli stanno accanto, e due dure insieme solo se quel piano le ha approvate. Un piano accanto più vecchio no:
+     * un piano che spegne l'interruttore lascia i giorni in cui si era messo accanto a lui (revisione del 30/11).
      *
      * @param hadDays i giorni in cui il piano aveva le sue sedute prima di riscriverle
      */
@@ -553,11 +571,15 @@ public class PlanCalendar {
         }
         boolean mayBeBeside = rows.stream()
                 .anyMatch(one -> one.getMacroCycleId() != null && hadDays.contains(one.getPlannedOn()));
-        Set<UUID> besidePlans = mayBeBeside ? Set.copyOf(plans.besideOthersOf(userId)) : Set.of();
+        Map<UUID, Boolean> besidePlans = new java.util.HashMap<>();
+        if (mayBeBeside && plan.getCreatedAt() != null) {
+            plans.besideOthersAfter(userId, plan.getCreatedAt())
+                    .forEach(one -> besidePlans.put(one.getId(), Boolean.TRUE.equals(one.getHardBesideOk())));
+        }
         Set<LocalDate> taken = new HashSet<>();
         List<PlannedSession> beside = new ArrayList<>();
         for (PlannedSession one : rows) {
-            if (hadDays.contains(one.getPlannedOn()) && besidePlans.contains(one.getMacroCycleId())) {
+            if (hadDays.contains(one.getPlannedOn()) && besidePlans.containsKey(one.getMacroCycleId())) {
                 beside.add(one);
             } else {
                 taken.add(one.getPlannedOn());
@@ -565,7 +587,10 @@ public class PlanCalendar {
         }
         // Un giorno che ha anche una seduta d'altro resta chiuso, come prima.
         beside.removeIf(one -> taken.contains(one.getPlannedOn()));
-        return new Others(taken, beside, true);
+        // Due dure insieme solo se ogni piano accanto in quei giorni le ha approvate: con «Non metterle» la sua scelta vale
+        // anche quando a riscriversi è l'altro (revisione del 30/11).
+        boolean hardOk = beside.stream().allMatch(one -> besidePlans.get(one.getMacroCycleId()));
+        return new Others(taken, beside, hardOk);
     }
 
     /**

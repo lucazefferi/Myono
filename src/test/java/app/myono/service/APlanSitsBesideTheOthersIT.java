@@ -114,6 +114,13 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
                 .as("e riscrivere la palestra non le toglie i giorni che la corsa ha preso accanto: solo quelli dei suoi test, "
                         + "che valgono come la seduta del loro giorno (05/11)")
                 .isEqualTo(gymDays.stream().filter(day -> !tests.contains(day)).collect(Collectors.toSet()));
+
+        // L'interruttore, anche sulla palestra, e poi spento sulla corsa (revisione del 30/11): la corsa lascia i giorni in
+        // cui si era messa accanto, perché la palestra, accanto anche lei, è nata prima.
+        assertThat(book.beside(athlete, gym.planId(), app.myono.model.BesideChoice.WITHOUT_HARD)).isPresent();
+        assertThat(book.beside(athlete, run.planId(), app.myono.model.BesideChoice.OFF)).isPresent();
+        assertThat(daysOf(run.planId())).as("spento, il piano non resta nei giorni dell'altro").isNotEmpty()
+                .doesNotContainAnyElementsOf(daysOf(gym.planId()));
     }
 
     private Set<LocalDate> testDaysOf(UUID athlete) {
@@ -122,7 +129,7 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("un blocco verso una maratona accanto alla palestra: le leggere nei suoi giorni, le dure altrove o dette")
+    @DisplayName("un blocco verso una maratona accanto alla palestra: le leggere nei suoi giorni, le dure altrove, e una corsa scritta a mano resta sola")
     void aRaceBlockSitsBesideTheGym() {
         UUID athlete = ItUsers.pro(jdbc, "blocco-accanto");
         var gym = book.create(athlete, plan(SportType.STRENGTH));
@@ -132,6 +139,12 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         PlanBookService.Request marathon = new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), null, null, null,
                 null, null, null, "Roma", today.plusWeeks(16), app.myono.model.RaceGoal.MARATHON, (short) 5, null, null,
                 false, Set.of(), PlanBookService.Choice.ASK);
+
+        // Una corsa scritta a mano il giovedì della seconda settimana: è una seduta dello sport del blocco, e il suo giorno
+        // resta chiuso anche accanto (revisione del 30/11: sarebbero due corse nello stesso giorno).
+        LocalDate ownRun = today.plusWeeks(1).with(DayOfWeek.THURSDAY);
+        jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES (?, ?, 'RUNNING', ?)",
+                UUID.randomUUID(), athlete, ownRun);
 
         PlanProposals.Proposal skipped = proposals.propose(athlete, marathon, Locale.ITALIAN);
         assertThat(skipped.offersBeside()).as("un blocco verso una gara ha la scelta anche lui").isTrue();
@@ -144,10 +157,11 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
 
         var block = book.create(athlete, marathon.beside(app.myono.model.BesideChoice.WITHOUT_HARD));
         assertThat(block.created()).isTrue();
+        assertThat(daysOf(block.planId())).as("niente del blocco nel giorno della corsa scritta a mano").doesNotContain(ownRun);
         assertThat(jdbc.queryForList("SELECT planned_on FROM planned_sessions WHERE macro_cycle_id = ? AND session_kind IN "
                 + "('QUALITY', 'LONG_RUN', 'COMPROMISED')", java.sql.Date.class, block.planId()).stream()
                 .map(java.sql.Date::toLocalDate).toList())
-                .as("nessuna dura del blocco nel giorno di una palestra pesante, né il giorno dopo se si poteva evitare")
+                .as("nessuna dura del blocco nel giorno di una palestra pesante")
                 .noneMatch(gymDays::contains);
         calendar.write(athlete, gym.planId(), Locale.ITALIAN);
         Set<LocalDate> tests = testDaysOf(athlete);

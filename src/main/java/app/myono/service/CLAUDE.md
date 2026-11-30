@@ -428,11 +428,12 @@ seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda m
 giorno, stanno accanto (`MixedWeeks.Extras.beside`, `PlanCalendar.othersOf`), non contano fra quelle del piano e pesano sulle sue
 regole di carico come se fossero sue (`MixedWeeks.besides`); due sedute dure nello stesso giorno la ricerca le evita
 (`SAME_DAY_HARD`), e dove non può le scrive con il sì dell'atleta (`hard_beside_ok`) e la pagina le elenca, o le salta e ne dice
-i giorni (`PlanCalendar.Alongside`). Il blocco verso una gara pesa le stesse sedute con le regole di `MixedWeeks`
-(`hardDaysOf`, `afterLegsHeavyOf`), non con regole sue (`PlanCalendar.hardDayFor`). Chi legge quale giorno è libero per un piano
-passa da `othersOf`: chiede se il piano sta accanto agli altri, o un piano scelto così torna a saltare i giorni alla prima
-riscrittura; e per un piano che non lo è, i giorni che aveva e in cui un piano accanto si è messo dopo non sono presi, o la
-riscrittura gli ruba le sedute (`APlanSitsBesideTheOthersIT`). **E le sedute scritte a
+i giorni (`PlanCalendar.Alongside`). Il blocco verso una gara chiede a `MixedWeeks` quale seduta d'altri è dura o pesa sulle
+gambe (`hardDaysOf`, `afterLegsHeavyOf`), non a regole sue (`PlanCalendar.hardDayFor`); le distanze dalle dure d'altri le conta
+solo per una dura che sposta. Chi legge quale giorno è libero per un piano passa da `othersOf`: chiede se il piano sta accanto agli
+altri, o un piano scelto così torna a saltare i giorni alla prima riscrittura; e per un piano che non lo è, i giorni che aveva e
+in cui si è messo accanto un piano creato dopo di lui non sono presi, o la riscrittura gli ruba le sedute - ma quelli di un piano
+accanto più vecchio sì, o chi spegne l'interruttore resta dov'era (`APlanSitsBesideTheOthersIT`). **E le sedute scritte a
 mano della sua disciplina le conta fra le sue** (02/11): le passa a `MixedWeeks` come fissate (`MixedWeeks.Extras`), ne scrive
 di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id` vuoto si tocca da un piano. **E le schede di
 palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono il posto delle sue palestre in
