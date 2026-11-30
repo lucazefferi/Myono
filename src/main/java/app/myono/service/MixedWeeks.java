@@ -45,6 +45,17 @@ final class MixedWeeks {
     }
 
     /**
+     * Una seduta del piano spostata a mano dall'atleta (30/11): dove sta ora, e il giorno da cui è partita - la settimana in
+     * cui conta. Spostata alla settimana dopo, quella di prima non la riscrive, e quella dopo la ha in più, come l'ha voluta lui.
+     */
+    record Kept(PlanWriter.Session session, LocalDate from) {
+
+        Kept {
+            from = from == null ? session.day() : from;
+        }
+    }
+
+    /**
      * Una seduta nel suo giorno, con la chiave del perché o null.
      *
      * @param hardBeside dura, nel giorno di una seduta dura d'altri: ci sta solo perché l'atleta l'ha approvato ({@link
@@ -116,11 +127,11 @@ final class MixedWeeks {
      *                     macro_cycles.hard_beside_ok}); falso, «Non metterle», si salta e il giorno si dice
      * @param kept         le sedute del piano che l'atleta ha spostato a mano (30/11, Luca: restano, in ogni riscrittura;
      *                     {@code planned_sessions.moved_by_hand}): come le fissate restano sul loro giorno e contano fra le
-     *                     sedute della settimana, ma non fra quelle scritte a mano ({@link Week#counted}), perché sono del
-     *                     piano
+     *                     sedute della settimana da cui sono partite ({@link Kept#from}), ma non fra quelle scritte a mano
+     *                     ({@link Week#counted}), perché sono del piano
      */
     record Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
-            boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk, List<PlanWriter.Session> kept) {
+            boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk, List<Kept> kept) {
 
         Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
                 boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk) {
@@ -278,12 +289,15 @@ final class MixedWeeks {
             int w = (int) ChronoUnit.WEEKS.between(firstMonday, one.day().with(DayOfWeek.MONDAY));
             pinnedByWeek.computeIfAbsent(w, key -> new ArrayList<>()).add(one);
         }
-        // Le spostate a mano stanno fra le fissate, e si contano a parte: sono del piano, non scritte dall'atleta.
+        // Le spostate a mano stanno fra le fissate del giorno dove sono, e si contano a parte nella settimana da cui sono
+        // partite: sono del piano, non scritte dall'atleta.
+        Map<Integer, List<PlanWriter.Session>> fixedByWeek = new HashMap<>();
         Map<Integer, List<PlanWriter.Session>> keptByWeek = new HashMap<>();
-        for (PlanWriter.Session one : extras.kept()) {
-            int w = (int) ChronoUnit.WEEKS.between(firstMonday, one.day().with(DayOfWeek.MONDAY));
-            pinnedByWeek.computeIfAbsent(w, key -> new ArrayList<>()).add(one);
-            keptByWeek.computeIfAbsent(w, key -> new ArrayList<>()).add(one);
+        for (Kept one : extras.kept()) {
+            int here = (int) ChronoUnit.WEEKS.between(firstMonday, one.session().day().with(DayOfWeek.MONDAY));
+            int from = (int) ChronoUnit.WEEKS.between(firstMonday, one.from().with(DayOfWeek.MONDAY));
+            fixedByWeek.computeIfAbsent(here, key -> new ArrayList<>()).add(one.session());
+            keptByWeek.computeIfAbsent(from, key -> new ArrayList<>()).add(one.session());
         }
         Map<Integer, List<PlanWriter.Session>> besideByWeek = new HashMap<>();
         for (PlanWriter.Session one : extras.beside()) {
@@ -304,18 +318,21 @@ final class MixedWeeks {
         List<PlanWriter.Session> pendingTests = new ArrayList<>();
         PlanWriter.Session[] before = new PlanWriter.Session[8];
         for (int w = 0; w < count; w++) {
-            List<PlanWriter.Session> pinned = pinnedByWeek.getOrDefault(w, List.of());
+            List<PlanWriter.Session> handWritten = pinnedByWeek.getOrDefault(w, List.of());
             List<PlanWriter.Session> keptHere = keptByWeek.getOrDefault(w, List.of());
+            List<PlanWriter.Session> pinned = new ArrayList<>(handWritten);
+            pinned.addAll(fixedByWeek.getOrDefault(w, List.of()));
             List<PlanWriter.Session> sessions = new ArrayList<>();
             int counted = 0;
             int kept = 0;
             for (int p = 0; p < mix.parts().size(); p++) {
                 DisciplineMix.Part part = mix.parts().get(p);
-                long mine = pinned.stream().filter(one -> one.sport() == part.sport()).count();
-                int theirs = (int) Math.min(part.times(), mine);
-                int ours = (int) Math.min(theirs, keptHere.stream().filter(one -> one.sport() == part.sport()).count());
-                kept += ours;
-                counted += theirs - ours;
+                long written = handWritten.stream().filter(one -> one.sport() == part.sport()).count();
+                long ours = keptHere.stream().filter(one -> one.sport() == part.sport()).count();
+                int theirs = (int) Math.min(part.times(), written + ours);
+                int keptOfPart = (int) Math.min(theirs, ours);
+                kept += keptOfPart;
+                counted += theirs - keptOfPart;
                 if (part.times() > theirs) {
                     List<PlanWriter.Week> fewer = weeksOf(base, part, part.times() - theirs, byDiscipline.get(p));
                     if (w < fewer.size()) {

@@ -1598,6 +1598,9 @@ public class PlannedSessionService {
         String keptName = parsed.sportName() != null ? parsed.sportName() : found.get().getSportName();
         if (byHand) {
             found.get().moveByHand(parsed.day());
+        } else {
+            // Il giorno del coach: se la seduta era stata spostata a mano, non lo è più (moveTo spegne il segno).
+            found.get().moveTo(parsed.day());
         }
         found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());

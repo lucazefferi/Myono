@@ -166,6 +166,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     private Boolean hard;
 
     /**
+     * Il giorno da cui l'atleta l'ha spostata a mano la prima volta (V265, 30/11): una riscrittura del piano la tiene, e la
+     * conta nella settimana da cui è partita. Nullo per le altre.
+     */
+    @Column(name = "moved_from")
+    private LocalDate movedFrom;
+
+    /**
      * Se i km di questa seduta saltata sono già stati ripresi su un'altra (V187, M1 del 30/10): la riconciliazione li conta una
      * volta sola, o ogni anteprima dopo allungherebbe di nuovo gli stessi lenti.
      */
@@ -262,6 +269,11 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         this.planId = planId;
         this.note = note;
         this.updatedAt = Instant.now();
+    }
+
+    /** Il giorno da cui l'atleta l'ha spostata a mano la prima volta, o null (V265). */
+    public LocalDate getMovedFrom() {
+        return movedFrom;
     }
 
     /** Come il piano che la scrive la conta: dura o no (V265). */
@@ -449,6 +461,9 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     /** Spostata dall'atleta nell'agenda: come {@link #moveTo}, e il giorno è suo ({@link #movedByHand}). */
     public void moveByHand(LocalDate day) {
         boolean changes = day != null && !day.equals(this.plannedOn);
+        if (changes && movedFrom == null) {
+            movedFrom = this.plannedOn;
+        }
         moveTo(day);
         this.movedByHand |= changes;
     }

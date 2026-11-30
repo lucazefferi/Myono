@@ -634,7 +634,15 @@ public class PlannedSessionController {
         // Il nome di «Altro» (08/11): il foglio «Allenamento» lo manda, gli altri no, e allora resta quello che c'era.
         PlannedSessionForm written =
                 new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations, sportName);
+        // Il giorno di prima si legge prima di salvare: con un giorno nuovo la data «Test» segue la seduta, come nel
+        // trascinamento (30/11, revisione: il foglio la segna spostata a mano, e senza il test restava sul giorno di prima).
+        java.util.Optional<PlannedSessionService.Moved> move = dateOf(day)
+                .flatMap(to -> planned.asMove(user.id(), sessionId, to));
         String errorKey = planned.update(user.id(), sessionId, written);
+        if (errorKey == null) {
+            move.filter(one -> !one.from().equals(one.to()))
+                    .ifPresent(one -> events.testsFollow(user.id(), List.of(one), List.of(sessionId)));
+        }
         if (errorKey != null) {
             // Quello che era stato scritto torna nel foglio, aperto: i campi tornavano ai valori del
             // database, e il km 900 da correggere andava riscritto con tutto il resto.
@@ -644,6 +652,15 @@ public class PlannedSessionController {
                     : refuse(sessionId, errorKey, redirect);
         }
         return answer(null, "planned.saved", redirect, fromTheHome(back) ? HOME_WEEK : AGENDA);
+    }
+
+    /** Il giorno scritto nel foglio, o niente se non si legge: lo rifiuta comunque {@code update}. */
+    private static java.util.Optional<java.time.LocalDate> dateOf(String day) {
+        try {
+            return day == null ? java.util.Optional.empty() : java.util.Optional.of(java.time.LocalDate.parse(day.trim()));
+        } catch (java.time.format.DateTimeParseException unreadable) {
+            return java.util.Optional.empty();
+        }
     }
 
     /**
