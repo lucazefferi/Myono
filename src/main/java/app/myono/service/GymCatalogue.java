@@ -33,9 +33,13 @@ import app.myono.repository.PainReportRepository;
  *
  * <ul>
  *   <li><b>il luogo</b>: a casa con i manubri non si propone una macchina ({@link CatalogExercise#minPlace});</li>
- *   <li><b>un dolore forte</b>, da 6 in su: via ogni esercizio che carica quella zona
- *       ({@link PainAdaptation#loadedBy(CatalogExercise)}). Un dolore più lieve non toglie niente: arriva al coach come
- *       un fatto, e alleggerisce i carichi durante la seduta come sempre ({@code GymPain});</li>
+ *   <li><b>un dolore forte</b>, da 6 in su: via gli esercizi <b>pesanti</b> che caricano quella zona ({@link #heavy}: con un
+ *       peso libero e multiarticolari, i trasporti, e ogni esercizio esplosivo), dal 30/11 - fino ad allora ogni esercizio
+ *       della zona, e Roberto, trainer della prova, scriveva <i>«non ti fa fare più niente»</i>. Restano le varianti guidate e
+ *       leggere (la pressa, la macchina, il cavo, l'isolamento), che la seduta alleggerisce come sempre ({@code GymPain}). Luca:
+ *       <i>«non possiamo correre il rischio che consigli di fare squat con 120 kg se segnali un dolore alla schiena»</i> - e lo
+ *       squat con il bilanciere carica la zona lombare ({@link PainAdaptation#loadedBy(CatalogExercise)}), quindi esce. Un
+ *       dolore più lieve non toglie niente: arriva al coach come un fatto, e alleggerisce i carichi del 20% durante la seduta;</li>
  *   <li><b>la spalla</b>, con un dolore da 3 in su o un infortunio aperto: via le spinte e le tirate verticali e tutto
  *       quello che porta il peso sopra la testa ({@link #OVERHEAD}), la regola di sempre.</li>
  * </ul>
@@ -112,7 +116,7 @@ public class GymCatalogue {
             if (soreShoulder && goesOverhead(exercise)) {
                 continue;
             }
-            if (!severe.isEmpty() && loads(exercise, severe)) {
+            if (!severe.isEmpty() && heavy(exercise) && loads(exercise, severe)) {
                 continue;
             }
             kept.add(exercise);
@@ -127,6 +131,23 @@ public class GymCatalogue {
     private static boolean goesOverhead(CatalogExercise exercise) {
         return exercise.pattern() == Pattern.VERTICAL_PUSH || exercise.pattern() == Pattern.VERTICAL_PULL
                 || OVERHEAD.contains(exercise.id());
+    }
+
+    /** I pesi liberi: con loro un esercizio multiarticolare è pesante per la zona che carica. */
+    private static final Set<CatalogExercise.Equipment> FREE_WEIGHTS = EnumSet.of(CatalogExercise.Equipment.BARBELL,
+            CatalogExercise.Equipment.EZ_BAR, CatalogExercise.Equipment.DUMBBELL, CatalogExercise.Equipment.KETTLEBELL,
+            CatalogExercise.Equipment.SANDBAG);
+
+    /**
+     * Se un esercizio è pesante per la zona che carica, per un dolore da 6 in su (30/11, DA-FARE §115 B): lo squat e lo stacco
+     * con il bilanciere, gli affondi carichi, la panca con i manubri - un peso libero su un multiarticolare - un trasporto, e
+     * ogni esercizio esplosivo, che carica una zona di colpo anche a corpo libero. Non lo è una variante guidata o leggera:
+     * la pressa, una macchina, un cavo, un isolamento.
+     */
+    static boolean heavy(CatalogExercise exercise) {
+        CatalogExercise.Kind kind = exercise.pattern() == null ? null : exercise.pattern().kind();
+        return kind == CatalogExercise.Kind.POWER || (FREE_WEIGHTS.contains(exercise.equipment())
+                && (kind == CatalogExercise.Kind.COMPOUND || kind == CatalogExercise.Kind.CARRY));
     }
 
     /** Se l'esercizio carica una delle zone; uno di cui non si sa cosa carica resta, e lo giudica il coach. */

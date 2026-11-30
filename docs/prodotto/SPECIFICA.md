@@ -284,6 +284,9 @@ informativo senza vendor lock-in.
 > una fascia (da forte a moderato, da moderato a lieve), dal settimo si chiude, e Myono lo scrive in chat; le sedute cambiate per
 > lui tornano. Un infortunio no: ha i tempi della sua natura. Fino ad allora un dolore restava aperto finché non lo dicevi passato
 > (`docs/DECISIONI.md`, 2026-11-30).
+> E in palestra un dolore da 6 in su toglie solo il lavoro pesante della sua zona (squat e stacchi con il bilanciere, affondi
+> carichi, gli esplosivi): la pressa, le macchine e gli isolamenti restano, più leggeri. *Fino alla v4.651 usciva ogni esercizio
+> della zona.*
 
 > **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**, fino a 14: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina e aperto dice «Nascondi…»; un piano verso una gara lontana dice quanti mesi restano oltre i 14 e che si vedono dopo il sì - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
 

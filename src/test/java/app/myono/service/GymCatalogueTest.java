@@ -49,13 +49,21 @@ class GymCatalogueTest {
                 .hasSizeGreaterThan(bodyweight.exercises().size());
     }
 
+    /**
+     * Dal 30/11 (DA-FARE §115 B): un dolore forte toglie solo i pesanti della zona. Roberto, trainer della prova: <i>«non ti fa
+     * fare più niente»</i>; Luca: <i>«non possiamo correre il rischio che consigli di fare squat con 120 kg se segnali un
+     * dolore alla schiena»</i>.
+     */
     @Test
-    @DisplayName("un dolore forte al ginocchio toglie gli squat; la panca resta")
-    void aStrongPainRemovesItsZone() {
+    @DisplayName("un dolore forte al ginocchio toglie lo squat con il bilanciere e gli affondi carichi; la pressa e la panca restano")
+    void aStrongPainRemovesTheHeavyWorkOfItsZone() {
         GymCatalogue.Allowed allowed = GymCatalogue.allowed(ALL, GymPlace.FULL_GYM, EnumSet.of(BodyArea.KNEE), false);
 
-        assertThat(allowed.exercises()).extracting(CatalogExercise::pattern).doesNotContain(Pattern.SQUAT);
-        assertThat(ids(allowed)).contains("Barbell_Bench_Press_-_Medium_Grip");
+        assertThat(ids(allowed)).doesNotContain("Barbell_Squat").contains("Leg_Press", "Barbell_Bench_Press_-_Medium_Grip");
+        assertThat(allowed.exercises()).as("niente di pesante sulle gambe")
+                .noneMatch(one -> one.pattern() == Pattern.SQUAT && GymCatalogue.heavy(one));
+        assertThat(ids(GymCatalogue.allowed(ALL, GymPlace.FULL_GYM, EnumSet.of(BodyArea.LOWER_BACK), false)))
+                .as("la schiena: via lo squat e lo stacco con il bilanciere").doesNotContain("Barbell_Squat", "Barbell_Deadlift");
     }
 
     @Test

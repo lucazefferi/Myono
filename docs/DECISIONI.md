@@ -55636,3 +55636,14 @@ e resta.
 
 Provato: `AQuietPainLetsGoTest` (rossa senza la chiusura), `PainReportRepositoryIT.aQuietPainIsLoweredWithoutMovingItsDay`
 (rossa se scendere spostava l'ultimo numero).
+
+**B. In palestra un dolore forte toglie solo il lavoro pesante della sua zona.** Da 6 in su il catalogo che il coach riceve
+(`GymCatalogue`) perdeva ogni esercizio che carica la zona: con il ginocchio a 6, niente pressa, niente leg extension, niente
+gambe. Ora escono solo i pesanti (`GymCatalogue.heavy`): un peso libero su un multiarticolare (squat e stacchi con il bilanciere,
+affondi con i manubri), un trasporto, ogni esercizio esplosivo. Restano la pressa, le macchine, i cavi e gli isolamenti, che la
+seduta alleggerisce come sempre (`GymPain`, il 50% nei primi tre giorni di un dolore forte e poi il 20%; da 3 a 5 il 20%: era già
+così, e resta). L'esempio di Luca regge per costruzione: lo squat con il bilanciere carica la zona lombare
+(`PainAdaptation.loadedBy`), quindi con un dolore alla schiena da 6 esce sempre. La spalla resta com'era (da 3, via il lavoro
+sopra la testa).
+
+Provato: `GymCatalogueTest.aStrongPainRemovesTheHeavyWorkOfItsZone` (rossa con il filtro di prima: la pressa usciva).
