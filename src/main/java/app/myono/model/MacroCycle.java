@@ -545,6 +545,11 @@ public class MacroCycle {
         touch();
     }
 
+    /** Quando il piano è nato: chi è arrivato dopo, fra due piani accanto (PlanCalendar.othersOf). */
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     /** Se, accanto agli altri, due sedute dure nello stesso giorno sono approvate (V264). */
     public boolean isHardBesideOk() {
         return hardBesideOk;
