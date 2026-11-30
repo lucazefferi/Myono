@@ -529,4 +529,25 @@ class AdminUsersTest {
         assertThat(limits.proUnpromptedFirstDay()).isEqualByComparingTo(
                 MonthlySpend.unpromptedMax(week, firstDay, limits.proWeek()).setScale(4, java.math.RoundingMode.HALF_UP));
     }
+
+    /**
+     * Un piano con il tetto in dollari a zero (la configurazione dice «Zero spegne il tetto di quel piano»): niente parte della
+     * settimana, quindi niente riga «Automatica», e la pagina si apre. Il guardiano, senza tetto, la parte automatica non la
+     * ferma (revisione del 30/11: il massimo si calcolava su una parte nulla, e la pagina intera era un errore).
+     */
+    @Test
+    @DisplayName("un piano con il tetto a zero non ha la riga «Automatica», e la pagina si apre")
+    void aPlanWithoutACapHasNoAutomaticLine() {
+        PlanCaps noProCap = new PlanCaps(month("0.20"), month("0"), month("1.50"), TestCaps.daily(10, 10, 10, 0));
+        AdminUsers page = new AdminUsers(rows, admins, plans, noProCap, meter, new IdGenerator(),
+                Clock.fixed(NOW, AppOpens.ZONE), new AdminUsers.Erasure(gdpr, sessions, limits));
+        UUID pro = UUID.randomUUID();
+        Instant since = Instant.parse("2026-11-19T08:00:00Z");
+        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(java.util.List.of(row(pro, "pro@example.test", "PRO", false, null, since, since)));
+
+        java.util.List<app.myono.dto.AdminUsersPage.Line> lines = page.page(me, 0, null).members();
+
+        assertThat(lines.get(0).figures().automatic()).isNull();
+    }
 }

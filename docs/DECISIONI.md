@@ -56079,4 +56079,7 @@ a quelli di `MonthlySpend` (vista rossa con il primo giorno sbagliato).
 
 **Non fatto, e perché.** Il guardiano conta in più un commento ancora in volo alla sua stima (28/11); la pagina conta solo i
 token scritti, quindi per qualche secondo può dire un po' meno. L'atleta non vede la parte automatica nel menu: la riga è per
-gli admin.
+gli admin. Il «0,050 $ il primo giorno» della spiegazione vale per le settimane di sette giorni: l'ultima del mese, che va
+fino al rinnovo, ne ha di più e il suo primo giorno vale 2/L. Un piano con il tetto a zero non ha la riga (la revisione: il
+massimo si calcolava su una parte che non c'è, e la pagina intera andava in errore; `aPlanWithoutACapHasNoAutomaticLine`, vista
+rossa).

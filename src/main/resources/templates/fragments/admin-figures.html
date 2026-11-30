@@ -52,7 +52,8 @@
     </th:block>
     <!--/* La parte automatica (30/11, Luca: Davide al 34% della settimana e i commenti fermi, senza che la pagina dicesse
          perché): quello che l'app ha speso da sola nella settimana sul massimo fino a oggi, lo stesso che usa il guardiano
-         (MonthlySpend.unpromptedMax); piena, i commenti della Home si fermano fino al giorno dopo. Sotto, il massimo della
+         (MonthlySpend.unpromptedMax); piena, i commenti della Home si fermano fino al primo giorno con posto, quello che la Home
+         dice. Sotto, il massimo della
          settimana intera. «Senza limiti» non ce l'ha. */-->
     <th:block th:if="${line.figures().automatic() != null}"
               th:with="auto=${line.figures().automatic()}, period=${auto.today()},
@@ -71,7 +72,7 @@
                       th:classappend="'fill-' + ${period.percent()} + ' ' + ${period.level()}"></span></span>
                 <span class="admin-period-value" th:text="#{admin.users.dollarsOf(${spent}, ${most})}">0,150 / 0,150 $</span>
             </span>
-            <span class="admin-period-sub" th:text="#{admin.users.automaticSub(${weekMost})}">Commenti e messaggi · settimana 0,175 $</span>
+            <span class="admin-period-sub" th:text="#{admin.users.automaticSub(${weekMost})}">Commenti e messaggi · settimana 0,176 $</span>
         </span>
     </th:block>
     <span class="record-sub admin-seen" th:text="${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}
