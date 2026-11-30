@@ -178,6 +178,25 @@ class TheGymCardAlwaysHasFourTilesTest {
         });
     }
 
+    /**
+     * Nell'app, sotto l'ultima sessione, la frase per chi usa un Garmin (30/11, Luca: «apri Garmin Connect e aspetta che
+     * ricarichi per mandare l'allenamento a Myono»); nel browser no, perche' li' il telefono non si legge.
+     */
+    @Test
+    void aGarminWorkoutWaitsForGarminConnect() {
+        var days = List.of(new app.myono.dto.TrainingDay(java.time.LocalDate.of(2026, 9, 22),
+                List.of(new LastSessionCard(gym(4980, 520), null, WorkoutRating.of(WorkoutEffectiveness.GOOD), 7082)),
+                List.of()));
+        String inTheApp = process("fragments/last-session", "lastSession", context -> {
+            context.setVariable("trainingDays", days);
+            context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+            context.setVariable("nativeApp", true);
+        });
+
+        assertThat(inTheApp).contains("Usi un Garmin? Apri Garmin Connect e aspetta che si aggiorni");
+        assertThat(renderCard(days)).doesNotContain("Apri Garmin Connect");
+    }
+
     /** La carta intera, con i suoi giorni: la riga-piega del giorno prima la guarda {@link TheWorkoutSaysWhereItsDetailsAreTest}. */
     static String renderCard(List<app.myono.dto.TrainingDay> days) {
         return process("fragments/last-session", "lastSession", context -> {

@@ -159,6 +159,8 @@
                                    ? #{health.row.last(${when.format(healthConsent.lastRead(), 'dd/MM HH:mm')})}
                                    : #{health.row.never}">never read</span>
                 </p>
+                <!--/* La stessa frase dell'ultima sessione (30/11): chi cerca qui perche' l'allenamento non arriva la trova. */-->
+                <p class="muted health-line" th:text="#{phone.garminHint}">Using a Garmin?</p>
                 <!--/* Il comando e, sotto, cosa legge (25/10, Luca: «Sotto il bottone sincronizza ci deve essere premendo il
                      bottone sincronizzerai e poi l'elenco dei vari consensi che hai dato. Se non hai dato nessun consenso il
                      bottone sincronizza deve essere disattivato con scritto il perché attiva i tuoi consensi qui»). Il consenso
