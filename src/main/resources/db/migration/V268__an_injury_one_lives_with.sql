@@ -1,6 +1,6 @@
 SET LOCAL lock_timeout = '5s';
 
--- Un infortunio con cui l'atleta convive (30/11, DA-FARE §115 F; docs/DECISIONI.md 2026-11-30 (7)). Roberto, trainer della
+-- Un infortunio con cui l'atleta convive (30/11, DA-FARE §115 F; docs/DECISIONI.md 2026-11-30 (8)). Roberto, trainer della
 -- prova: «con ernia L5 S1 e dolore alle spalle e collo, addio» - si allena così da anni, e il coach gli girava intorno. Detto
 -- in chat («ci convivo, mi alleno normalmente», lo strumento markLivesWithInjury), da lì l'infortunio non alleggerisce più
 -- niente e non porta cautele: resta solo il divieto del carico pesante sulla sua zona. Un dolore nuovo lì riapre la regola.

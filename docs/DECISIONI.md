@@ -606,6 +606,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
 - 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
 - 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
+- 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
 
 ### Nutrizione, peso, check-up e salute
 
@@ -679,7 +680,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
-- 2026-11-30 (7) — Il dolore calibrato: prudente quanto serve, non di più
+- 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
 
 ### Interfaccia e marchio
 
@@ -55869,7 +55870,26 @@ parola salvata come risposta (un atleta che cambia lingua trova «Sì» con «Ne
 una colonna nuova. **E una domanda per Luca**: nel passo palestra l'obiettivo è chiesto due volte, dalle tessere («Massa») e
 dalla prima delle tre domande («Mettere massa»), e le due risposte possono non dirsi la stessa cosa.
 
-## 2026-11-30 (7) — Il dolore calibrato: prudente quanto serve, non di più
+## 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
+
+**Cosa non andava.** `TheHomeCountsItsQueriesIT` era rossa su `main` dal 25/11 (398a835, «Hyrox del blocco gara: la corsa conta
+come corsa»): la seconda apertura della Home contava 62 istruzioni il lunedì, sul tetto di 60 del giorno più caro. Luca, 30/11:
+*«Indaga e correggi»*. Stampate le 62 istruzioni con la loro pila (un contatore temporaneo, tolto): una era nuova, i chilometri
+di corsa delle sedute Hyrox fatte, letti da una query loro accanto a quella degli allenamenti della settimana
+(`WeekProgressRepository.since`); una era doppia da prima, le note del coach lette tutte per la pagina (`MemoryService.listAll`)
+e di nuovo le sole aperte per l'impronta dei riquadri (`listOpen`).
+
+**Cosa fa adesso.** La lettura degli allenamenti della settimana prende con un `LEFT JOIN LATERAL` la prima seduta che ogni
+allenamento ha chiuso - lo sport, come prima, e i chilometri di corsa se è un Hyrox - in una query sola. E la Home mette le
+note che ha letto in `OnePageReads` (`notesRead`), da cui l'impronta prende le aperte (`MemoryService.openOf`: le aperte e non
+nascoste, nello stesso ordine di `findOpen`, perché l'elenco completo le ha in testa). Se l'elenco è arrivato al tetto di 500 e
+potrebbe non averle tutte, l'impronta le rilegge. 60, sul tetto, senza alzarlo.
+
+**Prove.** `TheHomeCountsItsQueriesIT` (vista rossa a 62 e a 61, verde a 60), `TheCatalogueSessionsOfAPlanIT` e
+`ATrailThatClosedTheRunIsCountedOnceIT` sulla lettura della settimana, `TheOpenNotesComeFromTheListTest` sul filtro delle note.
+Restano letture ripetute della riga dell'account (cinque in una apertura, in transazioni diverse): DA-FARE §83.
+
+## 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
 
 **Cosa non andava.** Roberto, trainer della prova B2B, 30/11: *«quella degli infortuni e dolori vari è bella ma non ti fa fare più
 niente: se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»*; *«per un semplice DOMS al petto [ai
@@ -55977,3 +55997,8 @@ Provato: `AnInjuryOneLivesWithTest` (rossa senza il divieto del pesante), `AnInj
 di differenza su DOMS e finestre, fuori dall'Italia); il numero di un DOMS detto in chat lo passa il modello dalle parole
 dell'atleta (la regola «lo misura l'atleta», in `service/CLAUDE.md`, ha l'eccezione scritta); un dolore chiuso da A non fa più
 ripartire il conto di un infortunio (si guardano i dolori aperti, non `pains_passed`).
+**E la tessera precompila** (Luca, alla domanda: *«Tessera precompila»*). Ogni tessera dell'obiettivo porta la scelta della prima
+domanda che vuol dire (`gym.focus.intent.*`, «Massa» → «Mettere massa»; «Myono» nessuna), e `gym-brief.js` la mette nella domanda
+quando è vuota, o quando c'è ancora la parola messa da un'altra tessera; quello che l'atleta ha scritto o toccato lì non si
+tocca. `ThePlansPagesRenderTest` chiede che ogni parola di una tessera sia una delle scelte della domanda, nelle due chiavi che
+le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza», «Massa», «Myono», e dopo un testo scritto niente.

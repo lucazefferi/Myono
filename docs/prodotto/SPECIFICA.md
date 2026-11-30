@@ -286,7 +286,7 @@ informativo senza vendor lock-in.
 > **[v4.657] (2026-11-30)** **Un dolore che non dici più si spegne da solo**: dal terzo giorno senza un numero nuovo scende di
 > una fascia (da forte a moderato, da moderato a lieve), dal settimo si chiude, e Myono lo scrive in chat; le sedute cambiate per
 > lui tornano. Un infortunio no: ha i tempi della sua natura. Fino ad allora un dolore restava aperto finché non lo dicevi passato
-> (`docs/DECISIONI.md`, 2026-11-30 (7)).
+> (`docs/DECISIONI.md`, 2026-11-30 (8)).
 > E in palestra un dolore da 6 in su toglie solo il lavoro pesante della sua zona (squat e stacchi con il bilanciere, affondi
 > carichi, gli esplosivi): la pressa, le macchine e gli isolamenti restano, più leggeri. *Fino alla v4.653 usciva ogni esercizio
 > della zona.*
@@ -305,7 +305,7 @@ informativo senza vendor lock-in.
 > stesso disegno: le volte a pastiglie, «Quante schede?», l'obiettivo a tessere, la durata a slider, la divisione, l'esperienza e
 > il luogo con la frase di ogni scelta, e la carta delle tre domande, che ora c'è anche per chi non ha ancora risposto («Non
 > l'hai detto»), con un foglio per domanda - *fino alla v4.655 pastiglie in griglia, un menu per le volte e tre caselle aperte*
-> (`docs/DECISIONI.md`, 2026-11-30 (6)).
+> (`docs/DECISIONI.md`, 2026-11-30 (6)). La tessera dell'obiettivo scrive la sua scelta nella prima domanda quando è vuota.
 
 > **[v4.655] (2026-11-30)** **In «Nuovo piano» le tre domande già risposte sono una carta** («Le tue risposte di sempre»): una
 > riga per domanda con la risposta, e toccandola si cambiano nel foglio dal basso. Chi non ha ancora risposto le trova aperte

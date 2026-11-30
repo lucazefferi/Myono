@@ -336,6 +336,12 @@ class ThePlansPagesRenderTest {
         String diet = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-diet\"");
         assertThat(diet).contains("name=\"dietConditions\"").contains("name=\"noDietConditions\"")
                 .containsPattern("name=\"noDietConditions\"[^>]*checked");
+        // 30/11, Luca: «Tessera precompila». Ogni tessera dell'obiettivo porta una scelta della prima domanda, e ogni parola
+        // che porta è una di quelle scelte: le due liste stanno in due chiavi, e una tradotta senza l'altra spegnerebbe il legame.
+        List<String> words = java.util.regex.Pattern.compile("data-intake-word=\"([^\"]+)\"").matcher(html).results()
+                .map(found -> found.group(1)).toList();
+        assertThat(words).as("una per tessera, tranne «Myono»").hasSize(app.myono.model.GymFocus.values().length - 1);
+        assertThat(words).allSatisfy(word -> assertThat(intent).contains("data-intake-chip=\"" + word + "\""));
         assertThat(java.util.regex.Pattern.compile("name=\"(intent|limitations|dietConditions|noDietConditions)\"")
                 .matcher(html).results().map(found -> found.group(1)).toList())
                 .as("ogni risposta ha un campo solo: due con lo stesso nome Spring li unisce con la virgola")

@@ -3591,7 +3591,7 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
-**V266, V267 e V268: la natura di un infortunio, i DOMS, e «ci convivo»** (30/11, DECISIONI 2026-11-30 (7), DA-FARE §115). V266 aggiunge
+**V266, V267 e V268: la natura di un infortunio, i DOMS, e «ci convivo»** (30/11, DECISIONI 2026-11-30 (8), DA-FARE §115). V266 aggiunge
 `athlete_injuries.nature` (nullabile, con il suo `CHECK`): istantanea; gli infortuni aperti si rileggono una volta, alla prima
 apertura della Home o della chat (una chiamata per infortunio, sulla corsia del servizio, al più tre al giorno per atleta), e
 finché non sono letti valgono come i più prudenti (90 giorni). V267 crea `doms_reports` (al più nove righe per atleta, con

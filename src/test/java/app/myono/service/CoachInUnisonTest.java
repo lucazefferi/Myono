@@ -102,7 +102,7 @@ class CoachInUnisonTest {
         assertThat(boxes)
                 .as("a note is the one thing that overrides every recommendation, so advice written"
                         + " before it cannot be left standing")
-                .contains("shortDigest(notesFingerprint(userId))")
+                .contains("shortDigest(notesFingerprint(userId, reads))")
                 .as("closing or reopening a note counts as much as writing one")
                 .contains("note.updatedAt() == null ? note.createdAt() : note.updatedAt()")
                 .as("and the day moves the advice on its own, which is what \"aggiornare tutti i"

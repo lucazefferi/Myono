@@ -3,6 +3,7 @@ package app.myono.service;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -11,7 +12,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import app.myono.dto.AvailableWeek;
-import app.myono.model.DailyCheckIn;
 import app.myono.repository.WeekAvailabilityRepository;
 
 /**
@@ -39,6 +39,7 @@ public final class OnePageReads {
     private final Map<LocalDate, Optional<WeekAvailabilityRepository.Stored>> stored = new HashMap<>();
     private final Map<LocalDate, Set<DayOfWeek>> planDaysOff = new HashMap<>();
     private java.util.List<app.myono.repository.DomsRepository.Doms> doms;
+    private List<app.myono.dto.MemoryEntry> allNotes;
 
     private OnePageReads(UUID userId, Function<LocalDate, Optional<WeekAvailabilityRepository.Stored>> readStored,
             Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff,
@@ -75,6 +76,19 @@ public final class OnePageReads {
     AvailableWeek week(LocalDate monday) {
         Set<DayOfWeek> off = planDaysOff.computeIfAbsent(monday, readPlanDaysOff);
         return WeekAvailabilityService.week(monday, stored(monday), off);
+    }
+
+    /**
+     * Le note del coach che la pagina ha già letto tutte ({@link MemoryService#listAll}), per chi ne chiede le aperte
+     * (30/11). Dette dalla pagina, non lette qui: la Home le legge comunque per le note in fondo.
+     */
+    public void notesRead(List<app.myono.dto.MemoryEntry> all) {
+        this.allNotes = all == null ? null : List.copyOf(all);
+    }
+
+    /** Le note aperte da quelle già lette, o null se la pagina non le ha lette o l'elenco potrebbe essere tagliato. */
+    List<app.myono.dto.MemoryEntry> openNotes() {
+        return MemoryService.openOf(allNotes);
     }
 
     /** I DOMS detti, com'è in {@link DailyCheckInService#doms} (dal 30/11 al posto dell'ultimo check-up, V267). */

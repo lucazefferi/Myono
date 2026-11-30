@@ -1021,7 +1021,7 @@ public class DashboardCommentService {
         // allena non lo cambiano: il 04/11 quattro cambi delle ore in sei minuti l'hanno fatto riscrivere quattro volte,
         // tre trattenute dal controllo. I giorni non entrano nel suo prompt (contextFor), e quindi nemmeno nella sua impronta.
         String before = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
-                + "-" + shortDigest(notesFingerprint(userId));
+                + "-" + shortDigest(notesFingerprint(userId, reads));
         String after = "-" + shortDigest(injuries.fingerprint(userId, openPains))
                 + "-" + now.today();
         // IL CHECK-UP (04/11), solo per il consiglio in testa: ogni check-up salvato lo fa riscrivere subito
@@ -1122,12 +1122,14 @@ public class DashboardCommentService {
      * un digest comunque, ma soprattutto cosi' cambia anche quando una nota viene chiusa o
      * riaperta - che per il coach e' un cambiamento grosso quanto scriverne una nuova.
      */
-    private String notesFingerprint(UUID userId) {
+    private String notesFingerprint(UUID userId, OnePageReads reads) {
         StringBuilder given = new StringBuilder();
+        // Le note aperte da quelle che la pagina ha già letto, se le ha lette intere (30/11), altrimenti lette qui.
+        List<app.myono.dto.MemoryEntry> openNotes = reads == null ? null : OnePageReads.forThe(reads, userId).openNotes();
         // A habit by its sentence, not by updated_at: the numbers beside it (habit_detail, V131) move
         // almost every night and would rewrite every athlete's home each morning; the sentence is the
         // fact, and moves only when the band does (03/10). A note by when it was touched, as before.
-        memory.listOpen(userId).forEach(note -> given.append(note.id()).append(':')
+        (openNotes != null ? openNotes : memory.listOpen(userId)).forEach(note -> given.append(note.id()).append(':')
                 .append(note.isHabit() ? note.content()
                         : String.valueOf(note.updatedAt() == null ? note.createdAt() : note.updatedAt()))
                 .append('|'));

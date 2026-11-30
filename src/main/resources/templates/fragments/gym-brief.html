@@ -20,8 +20,12 @@
                th:with="icon=${choice.id() == 'coach_decides' ? 'magic' : choice.id() == 'hypertrophy' ? 'load'
                         : choice.id() == 'strength' ? 'sport-strength' : choice.id() == 'fat_loss' ? 'pulse'
                         : choice.id() == 'conditioning' ? 'heart' : 'raise'}">
+            <!--/* La scelta della prima delle tre domande che la tessera vuol dire (Luca, 30/11: «Tessera precompila»): l'obiettivo
+                 era chiesto due volte, e le due risposte potevano non dirsi la stessa cosa. gym-brief.js la mette nella domanda
+                 se è vuota. «Myono» non ne ha. */-->
             <input type="radio" name="gymFocus" th:value="${choice.id()}"
-                   th:checked="${(gymForm.gymFocus ?: 'coach_decides') == choice.id()}">
+                   th:checked="${(gymForm.gymFocus ?: 'coach_decides') == choice.id()}"
+                   th:attr="data-intake-word=${#messages.msgOrNull('gym.focus.intent.' + choice.id())}">
             <span th:replace="~{fragments/icons :: icon(${icon})}"></span>
             <span th:text="#{${'gym.focus.short.' + choice.id()}}">Myono</span>
         </label>
