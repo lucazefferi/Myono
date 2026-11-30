@@ -67,6 +67,14 @@ public class AthleteInjury {
     @Column(name = "check_every_days", insertable = false, updatable = false)
     private Short checkEveryDays;
 
+    /**
+     * Che cosa è (30/11, V266, DA-FARE §115 C): letta dal coach insieme alla cadenza, con la stessa impronta; null finché non è
+     * letta. Decide per quanti giorni limita ({@link #limitsOn}).
+     */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "nature", length = 32, insertable = false, updatable = false)
+    private InjuryNature nature;
+
     /** L'impronta del nome e della nota su cui è stata fatta la lettura ({@link #fingerprintOf}), o null. */
     @Column(name = "check_read_of", length = 64, insertable = false, updatable = false)
     private String checkReadOf;
@@ -110,9 +118,31 @@ public class AthleteInjury {
         }
     }
 
-    /** Se la lettura dell'intervallo è stata fatta sul nome e sulla nota di adesso. */
+    /**
+     * Se la lettura dell'intervallo è stata fatta sul nome e sulla nota di adesso, natura compresa: una lettura di prima del
+     * 30/11, senza la natura, si rifà una volta.
+     */
     public boolean checkIntervalIsCurrent() {
-        return checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note));
+        return checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note)) && nature != null;
+    }
+
+    /** La natura letta, o la più prudente quando non lo è ancora ({@link InjuryNature#NEUROLOGICAL_OR_OTHER}). */
+    public InjuryNature nature() {
+        return nature != null && checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note)) ? nature
+                : InjuryNature.NEUROLOGICAL_OR_OTHER;
+    }
+
+    /**
+     * Se oggi l'infortunio limita ancora la scheda e le sedute (30/11, DA-FARE §115 C): fino ai giorni della sua natura dal suo
+     * inizio, o dal giorno di un dolore nuovo nella sua zona ({@code painSince}, null senza). Dopo è «da allenare con
+     * attenzione». Un infortunio senza giorno d'inizio limita sempre.
+     */
+    public boolean limitsOn(LocalDate today, LocalDate painSince) {
+        if (startedOn == null || today == null) {
+            return true;
+        }
+        LocalDate from = painSince != null && painSince.isAfter(startedOn) ? painSince : startedOn;
+        return today.isBefore(from.plusDays(nature().days()));
     }
 
     /** Ogni quanti giorni chiedere com'è adesso: la lettura, se è di adesso e ha un numero; altrimenti {@code fallback}. */
@@ -124,6 +154,12 @@ public class AthleteInjury {
     public void readCheckInterval(Short days, String readOf) {
         this.checkEveryDays = days;
         this.checkReadOf = readOf;
+    }
+
+    /** La lettura con la natura, per le prove che non passano dal database. */
+    public void readCheckInterval(Short days, InjuryNature nature, String readOf) {
+        readCheckInterval(days, readOf);
+        this.nature = nature;
     }
 
     public BodyArea.Side getBodySide() {

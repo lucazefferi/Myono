@@ -266,3 +266,4 @@ V262__reports_to_the_coach_switch.sql -268264819
 V263__the_phone_reads_are_chosen.sql -597773453
 V264__a_plan_can_sit_beside_the_others.sql -571097783
 V265__a_planned_session_knows_if_it_is_hard.sql 1626304986
+V266__an_injury_has_its_nature.sql -1185130634

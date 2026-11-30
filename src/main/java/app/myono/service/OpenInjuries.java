@@ -56,8 +56,9 @@ public class OpenInjuries {
 
     /** Il blocco per questo atleta, o niente quando non ha infortuni aperti né dolori detti alla chat. */
     public void appendTo(StringBuilder text, UUID userId, LocalDate today) {
-        appendTo(text, history.openInjuries(userId), today);
-        appendPains(text, pains.openFor(userId), today);
+        List<PainReportRepository.PainReport> open = pains.openFor(userId);
+        appendTo(text, history.openInjuries(userId), open, today);
+        appendPains(text, open, today);
         // Una lettura sola quando non c'è niente; il fuso solo per dire l'ora di quello che c'è. Senza un giorno di
         // riferimento non si dice quando: le prove che non lo danno.
         if (today == null) {
@@ -170,6 +171,18 @@ public class OpenInjuries {
 
     /** Il testo, separato dalla lettura perché una prova possa renderlo senza un database. */
     static void appendTo(StringBuilder text, List<AthleteInjury> open, LocalDate today) {
+        appendTo(text, open, List.of(), today);
+    }
+
+    /**
+     * Il blocco degli infortuni. Dal 30/11 (DA-FARE §115 C) ognuno con la sua natura, e quello oltre i giorni della sua natura
+     * detto come tale: si allena con attenzione, non gli si gira intorno, e il coach chiede se è guarito. Roberto, trainer della
+     * prova: <i>«se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»</i>.
+     *
+     * @param openPains i dolori aperti: uno nella zona di un infortunio ne fa ripartire i giorni
+     */
+    static void appendTo(StringBuilder text, List<AthleteInjury> open, List<PainReportRepository.PainReport> openPains,
+            LocalDate today) {
         if (open == null || open.isEmpty()) {
             return;
         }
@@ -184,6 +197,12 @@ public class OpenInjuries {
                     text.append(" (").append(days).append(" day(s) ago)");
                 }
             }
+            text.append("; kind: ").append(injury.nature().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+            if (today != null && !InjuryWindow.stillLimits(injury, openPains, today)) {
+                text.append("; PAST THE USUAL RECOVERY FOR ITS KIND (").append(injury.nature().days())
+                        .append(" days) with no new pain there: train that area with control, do not plan around it,")
+                        .append(" and ask once whether it has healed");
+            }
             if (injury.getNote() != null && !injury.getNote().isBlank()) {
                 String note = injury.getNote().strip().replaceAll("\\s+", " ");
                 text.append("; their note: \"")
@@ -196,7 +215,8 @@ public class OpenInjuries {
             text.append("- and ").append(open.size() - MOST)
                     .append(" more still open, not listed: ask which of them still limit them.\n");
         }
-        text.append("- EVERY RECOMMENDATION FITS AROUND THESE. Say what changes because of them -")
+        text.append("- EVERY RECOMMENDATION FITS AROUND THESE, except the ones PAST THE USUAL RECOVERY. Say what changes")
+                .append(" because of them -")
                 .append(" the load, the movement, the surface, the volume - and never propose what")
                 .append(" they make risky. When one of them changes your advice, name it: that is")
                 .append(" what makes the advice theirs rather than anybody's.\n")

@@ -351,7 +351,9 @@ infortunio sono quelli di `AthleteInjury.zones` e `side`**, mai la sola colonna 
 mano: con la colonna Migliorato non chiedeva il numero, e senza il lato il numero apriva un dolore doppione (revisione del 16/11).
 Una carta rimasta senza risposta torna il giorno dopo (`CoachPendingActions.unanswered`). **E un dolore che l'atleta non dice
 più si spegne** (30/11, DA-FARE §115 A): dal terzo giorno senza numero scende di una fascia, dal settimo si chiude per la strada
-di «Passato» (`CoachNudges.letQuietPainsGo`); un infortunio no. Una zona con un dolore o
+di «Passato» (`CoachNudges.letQuietPainsGo`); un infortunio no. **Un infortunio limita per i giorni della sua natura**
+(30/11, V266, `InjuryNature`, letta con la cadenza): dopo, contati dal suo inizio o da un dolore aperto nella zona, non toglie
+più niente e si allena con attenzione. Chi legge un infortunio aperto per limitare qualcosa chiede `InjuryWindow.stillLimits`. Una zona con un dolore o
 un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]

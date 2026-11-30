@@ -128,6 +128,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("athlete_week_days.sport", ids(app.myono.model.SportType.selectable().toArray(
                     new app.myono.model.SportType[0]), app.myono.model.SportType::name)),
             // Da JDBC, con name() (PainReportRepository).
+            Map.entry("athlete_injuries.nature", ids(app.myono.model.InjuryNature.values(),
+                    app.myono.model.InjuryNature::name)),
             Map.entry("pain_reports.area", ids(app.myono.model.BodyArea.values(), app.myono.model.BodyArea::name)),
             Map.entry("pains_passed.area", ids(app.myono.model.BodyArea.values(), app.myono.model.BodyArea::name)),
             Map.entry("pain_reports.side", ids(app.myono.model.BodyArea.Side.values(),

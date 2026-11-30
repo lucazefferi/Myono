@@ -54,11 +54,12 @@ public interface AthleteInjuryRepository extends JpaRepository<AthleteInjury, UU
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.transaction.annotation.Transactional
     @org.springframework.data.jpa.repository.Query(value = """
-            UPDATE athlete_injuries SET check_every_days = :days, check_read_of = :readOf
+            UPDATE athlete_injuries SET check_every_days = :days, nature = :nature, check_read_of = :readOf
             WHERE id = :id AND user_id = :userId
             """, nativeQuery = true)
     int writeCheckInterval(@org.springframework.data.repository.query.Param("id") UUID id,
             @org.springframework.data.repository.query.Param("userId") UUID userId,
             @org.springframework.data.repository.query.Param("days") Short days,
+            @org.springframework.data.repository.query.Param("nature") String nature,
             @org.springframework.data.repository.query.Param("readOf") String readOf);
 }

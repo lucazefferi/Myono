@@ -42,19 +42,24 @@ class AnInjuryKeepsHowOftenToAskIT extends DatabaseIntegrationTestBase {
 
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().checkEvery(7)).as("non letto: sette").isEqualTo(7);
 
-        assertThat(injuries.writeCheckInterval(id, other, (short) 2, readOf)).as("non sua").isZero();
-        assertThat(injuries.writeCheckInterval(id, athlete, (short) 28, readOf)).isEqualTo(1);
+        assertThat(injuries.writeCheckInterval(id, other, (short) 2, "TENDINOPATHY", readOf)).as("non sua").isZero();
+        assertThat(injuries.writeCheckInterval(id, athlete, (short) 28, "TENDINOPATHY", readOf)).isEqualTo(1);
 
         AthleteInjury read = injuries.findByIdAndUserId(id, athlete).orElseThrow();
         assertThat(read.checkIntervalIsCurrent()).isTrue();
         assertThat(read.checkEvery(7)).isEqualTo(28);
 
-        assertThat(injuries.writeCheckInterval(id, athlete, null, readOf)).as("letta, senza numero").isEqualTo(1);
+        assertThat(injuries.writeCheckInterval(id, athlete, null, "TENDINOPATHY", readOf)).as("letta, senza numero").isEqualTo(1);
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().checkEvery(7)).isEqualTo(7);
 
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 31, readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 31, "TENDINOPATHY", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 1, readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 1, "TENDINOPATHY", readOf))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        // La natura (30/11, V266): solo dall'elenco chiuso di InjuryNature.
+        assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().nature())
+                .isEqualTo(app.myono.model.InjuryNature.TENDINOPATHY);
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 7, "BROKEN_LEG", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

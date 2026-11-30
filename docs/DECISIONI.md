@@ -55647,3 +55647,20 @@ così, e resta). L'esempio di Luca regge per costruzione: lo squat con il bilanc
 sopra la testa).
 
 Provato: `GymCatalogueTest.aStrongPainRemovesTheHeavyWorkOfItsZone` (rossa con il filtro di prima: la pressa usciva).
+
+**C. Un infortunio limita per i giorni della sua natura, e poi si allena con attenzione.** Un infortunio aperto limitava finché
+l'atleta non lo segnava guarito: il 20% in meno su ogni esercizio della zona (`GymPain`), niente lavoro sopra la testa per una
+spalla (`GymCatalogue`), e nel prompt «EVERY RECOMMENDATION FITS AROUND THESE» - per sempre, anche per l'ernia di Roberto o una
+spalla di due anni prima. Ora ogni infortunio ha una natura (V266, `InjuryNature`), letta dal modello una volta insieme alla
+cadenza (`InjuryCadenceReader`, la stessa chiamata e la stessa impronta), con i giorni decisi da Luca: contrattura 7, distorsione
+lieve 14, strappo 15, tendinopatia 20, distorsione grave 30, frattura semplice 30, lussazione 45, menisco operato 60, frattura
+complessa o operata 60, altra operazione 60, crociato operato 90, neurologico o altro 90 (gli altri numeri proposti da Claude e
+accettati da Luca; Davide li rilegge). **Contati dal giorno dell'infortunio**, o da un dolore aperto nella sua zona, che fa
+ripartire il conto (`InjuryWindow.stillLimits`). Dopo, l'infortunio resta aperto ma non toglie più niente: niente 20% in
+palestra, la spalla torna a lavorare sopra la testa, e al coach arriva «PAST THE USUAL RECOVERY FOR ITS KIND: train that area
+with control, do not plan around it, and ask once whether it has healed». Finché la natura non è letta vale la più prudente
+(90). **Non fatto, di proposito**: le sedute già alleggerite per un dolore diventato infortunio non tornano al giorno dei giorni
+della natura: sono sedute di quei sette giorni, già passate quando la finestra finisce.
+
+Provato: `AnInjuryLimitsForItsNatureTest` (rossa con un infortunio che limita sempre), `AnInjuryIsReadForHowOftenToAskTest`
+(la natura dall'elenco chiuso), `AnInjuryKeepsHowOftenToAskIT` (il CHECK di V266), `EveryStoredEnumFitsItsCheckIT`.

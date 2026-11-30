@@ -117,7 +117,11 @@ osservati da un dispositivo (`ManualActivityService.repriceFromTheName`; 2026-11
 chiamata per infortunio): al modello vanno il nome e la nota dell'infortunio aperto, con la consegna di dire ogni quanti
 giorni ha senso chiedere per quel tipo e una tabella di riferimento (la contrattura 3, la distorsione 7, la tendinopatia 14,
 la frattura 28: la tabella intera in `docs/DECISIONI.md` 2026-11-16 (4)), e risponde `{"days":n}`. Il server tiene solo un
-intero da 2 a 30; il resto è «letto, senza numero», e si chiede ogni sette giorni. Si rilegge solo se cambiano il nome o la
+intero da 2 a 30; il resto è «letto, senza numero», e si chiede ogni sette giorni. **Dal 30/11 nella stessa chiamata anche
+che cosa è** (`{"days":n,"nature":"..."}`, V266, `InjuryNature`, DA-FARE §115 C): un nome da un elenco chiuso di dodici (la
+contrattura, la tendinopatia, la frattura semplice, il crociato operato, il neurologico o altro…), che decide per quanti
+giorni l'infortunio limita la scheda e le sedute (da 7 a 90); un nome che non c'è, o nessuno, è il più prudente
+(`NEUROLOGICAL_OR_OTHER`, 90). Le letture di prima, senza la natura, si rifanno una volta. Si rilegge solo se cambiano il nome o la
 nota (un'impronta sulla riga, V236), al più tre letture al giorno per atleta; non consiglia e l'atleta non la legge: decide
 solo quando Java scrive la carta.
 

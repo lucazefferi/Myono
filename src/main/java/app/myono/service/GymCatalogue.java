@@ -94,14 +94,17 @@ public class GymCatalogue {
     public Allowed allowedFor(UUID userId, GymPlace place) {
         Set<BodyArea> severe = EnumSet.noneOf(BodyArea.class);
         boolean soreShoulder = false;
-        for (PainReportRepository.PainReport pain : pains.openFor(userId)) {
+        List<PainReportRepository.PainReport> open = pains.openFor(userId);
+        java.time.LocalDate today = java.time.LocalDate.now(InjuryWindow.ROME);
+        for (PainReportRepository.PainReport pain : open) {
             if (pain.intensity() >= SEVERE_FROM) {
                 severe.add(pain.area());
             }
             soreShoulder |= pain.area() == BodyArea.SHOULDER && pain.intensity() >= SHOULDER_FROM;
         }
         for (AthleteInjury injury : history.openInjuries(userId)) {
-            soreShoulder |= injury.zones().contains(BodyArea.SHOULDER);
+            // Solo nei giorni della sua natura (30/11, DA-FARE §115 C): dopo, la spalla si allena con attenzione.
+            soreShoulder |= injury.zones().contains(BodyArea.SHOULDER) && InjuryWindow.stillLimits(injury, open, today);
         }
         return allowed(catalog.all(), place, severe, soreShoulder);
     }

@@ -83,16 +83,16 @@ class APainIsAskedHowItIsNowTest {
     @DisplayName("una frattura letta a 28 giorni non si chiede all'ottavo giorno, sì al ventottesimo; cambiato il nome, sette")
     void aFractureWaitsItsWindow() {
         AthleteInjury fracture = new AthleteInjury(ATHLETE, "Frattura del quinto metatarso", TODAY.minusDays(8), null);
-        fracture.readCheckInterval((short) 28, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
+        fracture.readCheckInterval((short) 28, app.myono.model.InjuryNature.SIMPLE_FRACTURE, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
         assertThat(CoachNudges.painCheckDue(List.of(), List.of(fracture), TODAY, ROME, subject -> false)).isEmpty();
 
         AthleteInjury later = new AthleteInjury(ATHLETE, "Frattura del quinto metatarso", TODAY.minusDays(28), null);
-        later.readCheckInterval((short) 28, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
+        later.readCheckInterval((short) 28, app.myono.model.InjuryNature.SIMPLE_FRACTURE, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
         assertThat(CoachNudges.painCheckDue(List.of(), List.of(later), TODAY, ROME, subject -> false).orElseThrow()
                 .subject()).isEqualTo("infortunio:" + later.getId() + ":28:1");
 
         AthleteInjury renamed = new AthleteInjury(ATHLETE, "Contrattura al polpaccio", TODAY.minusDays(8), null);
-        renamed.readCheckInterval((short) 28, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
+        renamed.readCheckInterval((short) 28, app.myono.model.InjuryNature.SIMPLE_FRACTURE, AthleteInjury.fingerprintOf("Frattura del quinto metatarso", null));
         assertThat(renamed.checkIntervalIsCurrent()).isFalse();
         assertThat(CoachNudges.painCheckDue(List.of(), List.of(renamed), TODAY, ROME, subject -> false))
                 .as("la lettura era di un altro nome: sette").isPresent();
