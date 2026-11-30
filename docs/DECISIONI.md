@@ -55809,6 +55809,12 @@ parola salvata come risposta (un atleta che cambia lingua trova «Sì» con «Ne
 una colonna nuova. **E una domanda per Luca**: nel passo palestra l'obiettivo è chiesto due volte, dalle tessere («Massa») e
 dalla prima delle tre domande («Mettere massa»), e le due risposte possono non dirsi la stessa cosa.
 
+**E la tessera precompila** (Luca, alla domanda: *«Tessera precompila»*). Ogni tessera dell'obiettivo porta la scelta della prima
+domanda che vuol dire (`gym.focus.intent.*`, «Massa» → «Mettere massa»; «Myono» nessuna), e `gym-brief.js` la mette nella domanda
+quando è vuota, o quando c'è ancora la parola messa da un'altra tessera; quello che l'atleta ha scritto o toccato lì non si
+tocca. `ThePlansPagesRenderTest` chiede che ogni parola di una tessera sia una delle scelte della domanda, nelle due chiavi che
+le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza», «Massa», «Myono», e dopo un testo scritto niente.
+
 ## 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
 
 **Cosa non andava.** `TheHomeCountsItsQueriesIT` era rossa su `main` dal 25/11 (398a835, «Hyrox del blocco gara: la corsa conta
