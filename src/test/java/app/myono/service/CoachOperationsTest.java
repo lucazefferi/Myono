@@ -2213,8 +2213,9 @@ class CoachOperationsTest {
                 context("falla di 10 km"));
         assertThat(proposed.get("summary").toString()).contains("10 km", "50 minuti", "07:00");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "session_updated");
+        // Il giorno lo sceglie il coach, non le mani dell'atleta (30/11): una riscrittura del piano lo può rifare.
         verify(planned).update(athlete, open, new app.myono.dto.PlannedSessionForm("2026-09-20", "07:00", "RUNNING",
-                "10", "50", null, "ripetute 6x800", null));
+                "10", "50", null, "ripetute 6x800", null), false);
     }
 
     private app.myono.dto.PlanCard aPlan(UUID id, boolean ofSchedules, boolean paused) {

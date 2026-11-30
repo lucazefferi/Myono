@@ -108,6 +108,25 @@ class APastSessionIsFinalAfterThreeDaysTest {
     }
 
     /**
+     * Il foglio «Quando» che cambia il giorno è l'atleta che sposta la seduta (30/11, Luca: le sedute spostate a mano
+     * restano in ogni riscrittura del piano): fino ad allora spostava senza segnarlo, e una riscrittura la rimetteva. Il
+     * coach che cambia la seduta in chat no: il giorno è suo.
+     */
+    @Test
+    @DisplayName("il foglio «Quando» che cambia il giorno la segna spostata a mano; lo stesso giorno, o il coach, no")
+    void theSheetMovesByHand() {
+        PlannedSession run = on(TODAY.plusDays(2));
+        assertThat(planned.update(ATHLETE, run.getId(), form(TODAY.plusDays(2), "lento"))).isNull();
+        assertThat(run.isMovedByHand()).as("lo stesso giorno: niente spostato").isFalse();
+        assertThat(planned.update(ATHLETE, run.getId(), form(TODAY.plusDays(3), "lento"))).isNull();
+        assertThat(run.isMovedByHand()).as("un giorno nuovo dal foglio dell'atleta").isTrue();
+
+        PlannedSession byTheCoach = on(TODAY.plusDays(2));
+        assertThat(planned.update(ATHLETE, byTheCoach.getId(), form(TODAY.plusDays(4), "lento"), false)).isNull();
+        assertThat(byTheCoach.isMovedByHand()).as("il giorno l'ha scelto il coach").isFalse();
+    }
+
+    /**
      * «Elimina» resta, come per una gara passata (DECISIONI 2026-11-04 (8), confermato da Luca il 04/11): non è una
      * correzione, e una seduta scritta per sbaglio nel passato altrimenti non se ne andrebbe più.
      */

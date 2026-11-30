@@ -93,6 +93,28 @@ class ARaceBlockSitsBesideTheOthersTest {
         assertThat(no.together).isEmpty();
     }
 
+    /** Luca, 30/11, sulle dure del blocco vicine a una dura d'altri che non è nel loro giorno: «Spostale anche lì». */
+    @Test
+    @DisplayName("due giorni dopo una dura d'altri: le ripetute vanno in un giorno distanziato da tutte, se c'è; se no restano")
+    void nearAHardOneMovesOnlyToASpacedDay() {
+        PlanCalendar.RaceBeside beside = beside(true, heavyGym(MONDAY.minusDays(1)));
+        assertThat(dayFor(beside, Set.of())).as("il mercoledì è a tre giorni dalla domenica d'altri e dal lungo")
+                .isEqualTo(MONDAY.plusDays(2));
+        assertThat(beside.together).isEmpty();
+        assertThat(beside.skipped).isEmpty();
+
+        PlanCalendar.RaceBeside stays = beside(true, heavyGym(MONDAY.minusDays(1)));
+        assertThat(dayFor(stays, EnumSet.of(DayOfWeek.WEDNESDAY))).as("senza un giorno distanziato restano, senza chiedere")
+                .isEqualTo(TUESDAY);
+        assertThat(stays.together).isEmpty();
+        assertThat(stays.skipped).isEmpty();
+
+        PlanCalendar.RaceBeside light = beside(true, new PlanWriter.Session(MONDAY.minusDays(1), SportType.RUNNING,
+                SessionKind.EASY_RUN, MixedWeeks.workoutOf(SportType.RUNNING, SessionKind.EASY_RUN), null, null, List.of(),
+                null, null));
+        assertThat(dayFor(light, Set.of())).as("una seduta leggera d'altri vicina non sposta niente").isEqualTo(TUESDAY);
+    }
+
     @Test
     @DisplayName("il giorno dopo le gambe pesanti d'altri: le ripetute si spostano se possono, se no restano, senza chiedere")
     void afterHeavyLegsIsAPreference() {

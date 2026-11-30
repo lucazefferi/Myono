@@ -409,7 +409,10 @@ ce l'ha. Le sedute fatte e quelle passate restano sempre.
 **Ogni piano scrive le sue settimane da `PlanCalendar`, e un giorno ha le sedute di un piano solo.** Le
 settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
 e le righe si scrivono in un punto solo, con la nota dal catalogo `planWorkout.*` e il piano che le ha
-scritte (`macro_cycle_id`): riscrivere sostituisce. **I giorni «no» del piano valgono sempre, e dal 13/11 sono la sola regola
+scritte (`macro_cycle_id`): riscrivere sostituisce, tranne le sedute spostate a mano dall'atleta (30/11, `moved_by_hand`),
+che restano sul loro giorno e contano fra quelle del piano (`MixedWeeks.Extras.kept`, e nel blocco verso una gara al posto
+della seduta dello stesso tipo della loro settimana). Chi sposta una seduta per l'atleta in un modo nuovo sceglie se il giorno
+è suo (`moveByHand`) o del piano (`moveTo`). **I giorni «no» del piano valgono sempre, e dal 13/11 sono la sola regola
 dello scheletro** (31/10: per qualche ora i riposi della settimana tipo degli orari li sostituivano, e il «no sabato e domenica»
 di Luca spariva; fino al 13/11 vi si aggiungevano, con `WeekAvailabilityService.restForThePlan`, che non c'è più): chi scrive o
 mostra lo scheletro legge `ProgrammeService.setupOf` / `readDays`, o la pagina del programma e il calendario dicono due
@@ -429,8 +432,10 @@ giorno, stanno accanto (`MixedWeeks.Extras.beside`, `PlanCalendar.othersOf`), no
 regole di carico come se fossero sue (`MixedWeeks.besides`); due sedute dure nello stesso giorno la ricerca le evita
 (`SAME_DAY_HARD`), e dove non può le scrive con il sì dell'atleta (`hard_beside_ok`) e la pagina le elenca, o le salta e ne dice
 i giorni (`PlanCalendar.Alongside`). Il blocco verso una gara chiede a `MixedWeeks` quale seduta d'altri è dura o pesa sulle
-gambe (`hardDaysOf`, `afterLegsHeavyOf`), non a regole sue (`PlanCalendar.hardDayFor`); le distanze dalle dure d'altri le conta
-solo per una dura che sposta. Chi legge quale giorno è libero per un piano passa da `othersOf`: chiede se il piano sta accanto agli
+gambe (`hardDaysOf`, `afterLegsHeavyOf`), non a regole sue (`PlanCalendar.hardDayFor`); vicino a una dura d'altri sposta una
+dura solo verso un giorno distanziato da tutte (`spacedDayNear(…, strict)`). Se una seduta è dura lo dice la riga che il piano
+ha scritto (V265, `planned_sessions.hard`), non il suo tipo: chi legge le sedute d'altri passa da `PlanCalendar.sessionsOf`, e i
+giorni con due dure insieme li rilegge la pagina del piano a ogni visita (`hardTogetherFrom`), mai da una lista salvata. Chi legge quale giorno è libero per un piano passa da `othersOf`: chiede se il piano sta accanto agli
 altri, o un piano scelto così torna a saltare i giorni alla prima riscrittura; e per un piano che non lo è, i giorni che aveva e
 in cui si è messo accanto un piano creato dopo di lui non sono presi, o la riscrittura gli ruba le sedute - ma quelli di un piano
 accanto più vecchio sì, o chi spegne l'interruttore resta dov'era (`APlanSitsBesideTheOthersIT`). **E le sedute scritte a

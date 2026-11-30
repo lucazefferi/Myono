@@ -77,10 +77,24 @@ public class PlanTests {
      */
     @Transactional
     public void mark(UUID userId, UUID planId, LocalDate from, List<Test> tests, Locale locale) {
+        mark(userId, planId, from, tests, Set.of(), locale);
+    }
+
+    /**
+     * Lo stesso, tenendo le date «Test» dei giorni {@code keep}: quelle dei test che l'atleta ha spostato a mano, che la
+     * riscrittura tiene (30/11) - senza, la seduta restava e la sua data «Test» se ne andava.
+     */
+    @Transactional
+    public void mark(UUID userId, UUID planId, LocalDate from, List<Test> tests, Set<LocalDate> keep, Locale locale) {
         if (userId == null || planId == null || from == null) {
             return;
         }
-        dates.forgetPlanTestsFrom(userId, planId, from);
+        if (keep == null || keep.isEmpty()) {
+            dates.forgetPlanTestsFrom(userId, planId, from);
+        } else {
+            dates.deleteAll(dates.planTestsOpenFrom(userId, planId, from).stream()
+                    .filter(test -> !keep.contains(test.getEventOn())).toList());
+        }
         for (Test test : tests) {
             if (test.day().isBefore(from)) {
                 continue;
@@ -110,6 +124,19 @@ public class PlanTests {
             }
         }
         return weeks;
+    }
+
+    /**
+     * Le date «Test» di questo piano da {@code from} in poi e senza risultato, come giorni e sport: quale seduta tenuta
+     * dalla riscrittura è un test del piano (30/11, le sedute spostate a mano).
+     */
+    @Transactional(readOnly = true)
+    public List<Marked> openOf(UUID userId, UUID planId, LocalDate from) {
+        if (userId == null || planId == null || from == null) {
+            return List.of();
+        }
+        return dates.planTestsOpenFrom(userId, planId, from).stream()
+                .map(event -> new Marked(event.getEventOn(), event.getKind(), event.getSport())).toList();
     }
 
     /** Un test che si può sostituire con una seduta normale: il suo giorno, la disciplina, e il piano che l'ha scritto, o null. */

@@ -546,8 +546,8 @@ public class PlanBookService {
     /**
      * Le schede appena scritte dalla creazione guidata prendono le palestre del piano dell'atleta ({@link #planWithGym}),
      * come «Uso le mie»: diventano le sue schede ({@code macro_cycle_cards}, scritte da Myono), al posto di quelle che il
-     * piano aveva - che restano nella libreria -, e le settimane si riscrivono da oggi: le sedute fatte e quelle cambiate a
-     * mano restano. Più schede che palestre ruotano, settimana A e settimana B; oltre il doppio delle palestre restano
+     * piano aveva - che restano nella libreria -, e le settimane si riscrivono da oggi: le sedute fatte prima di oggi e quelle
+     * spostate a mano dall'atleta restano (dal 30/11; fino ad allora lo diceva questo commento, e se ne andavano). Più schede che palestre ruotano, settimana A e settimana B; oltre il doppio delle palestre restano
      * fuori ({@link #MOST_CARDS_PER_GYM_DAY}). Fino al 03/11 la casella creava un piano di schede nuovo
      * ({@code GymBuilder.putOnTheCalendar}), l'ultima porta di una strada che dal 02/11 non c'è più.
      *
@@ -961,6 +961,15 @@ public class PlanBookService {
         found.get().setBesideOthers(choice.beside());
         found.get().setHardBesideOk(choice.hardOk());
         return Optional.of(calendar.write(userId, planId, LocaleHolder.current()));
+    }
+
+    /**
+     * I giorni da oggi con una seduta dura del piano accanto a una dura d'altri, come li legge l'atleta («lun 30 nov»): la
+     * pagina del piano li dice sempre, non solo dopo il sì (30/11, {@link PlanCalendar#hardTogetherFrom}).
+     */
+    @Transactional(readOnly = true)
+    public List<String> hardTogether(UUID userId, UUID planId, Locale locale) {
+        return PlanProposals.days(calendar.hardTogetherFrom(userId, planId, clock.now(userId).today()), locale);
     }
 
     private Optional<MacroCycle> openPlan(UUID userId, UUID planId) {

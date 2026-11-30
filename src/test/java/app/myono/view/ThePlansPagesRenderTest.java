@@ -601,6 +601,15 @@ class ThePlansPagesRenderTest {
             model.setVariable("beside", new app.myono.service.PlanProposals.Beside(true, true, 0));
         });
         assertThat(rewritten).contains("Ho riscritto le settimane: 16 sedute nel calendario.").doesNotContain("Piano creato");
+
+        // E a ogni visita, senza flash (30/11, «il sì vale per sempre, ma si dice»): i giorni come stanno adesso.
+        String visit = planPage(swim(app.myono.model.BesideChoice.ON), model -> model.setVariable("besideNow",
+                new app.myono.service.PlanProposals.Beside(true, true, 0, List.of("mer 9 dic", "ven 11 dic"), List.of())));
+        assertThat(visit).doesNotContain("??").endsWith("</main>")
+                .contains("In 2 giorni hai una seduta dura accanto a un&#39;altra dura:")
+                .containsPattern("<li>mer 9 dic</li>\\s*<li>ven 11 dic</li>")
+                .containsPattern("(?s)action=\"/piani/" + SWIM + "/accanto\".*?value=\"senza-dure\".*?>Non metterle<")
+                .doesNotContain("stanno in giorni in cui hai già altri allenamenti");
     }
 
     /**

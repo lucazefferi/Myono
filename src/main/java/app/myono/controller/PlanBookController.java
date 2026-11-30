@@ -712,6 +712,15 @@ public class PlanBookController {
             return "forward:/piani/" + planId + "/schede";
         }
         model.addAttribute("plan", card.get());
+        // Accanto agli altri, con il sì (30/11, Luca: «il sì vale per sempre, ma si dice»): i giorni con due dure insieme,
+        // letti dalle righe a ogni visita, con «Non metterle». Dopo il sì o l'interruttore li dice già il flash.
+        if (card.get().beside() == BesideChoice.ON && model.getAttribute("beside") == null && card.get().open()) {
+            List<String> hard = book.hardTogether(userId, planId, locale);
+            if (!hard.isEmpty()) {
+                model.addAttribute("besideNow",
+                        new app.myono.service.PlanProposals.Beside(true, true, 0, hard, List.of()));
+            }
+        }
         // Il piano appena nato da questa settimana: i giorni di questa settimana nella carta grande, da oggi.
         if (Boolean.TRUE.equals(model.getAttribute("planAdapts")) && Boolean.TRUE.equals(model.getAttribute("planThisWeek"))) {
             java.time.LocalDate today = athlete.now().today();
