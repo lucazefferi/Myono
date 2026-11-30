@@ -4,6 +4,7 @@
 > Claude da discutere. Non c'è codice: questo file è il punto da cui ripartire, in ogni sessione. Quando una parte diventa una
 > decisione, il perché va in `docs/DECISIONI.md`; quando diventa lavoro approvato, in `docs/lavoro/DA-FARE.md`.
 > Le regole degli store, i prezzi di mercato e le norme citate sono da verificare nella forma di oggi, con un legale.
+> **I mock (30/11)** sono in [`mock-b2b/`](mock-b2b/README.md): l'atleta sul telefono e il trainer sul computer.
 
 ## Le regole decise da Luca (26/11)
 
