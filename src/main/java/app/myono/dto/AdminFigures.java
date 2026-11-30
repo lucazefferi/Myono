@@ -31,7 +31,8 @@ public record AdminFigures(Period today, Period week, Period month, Period realM
      * La parte automatica della settimana (30/11, Luca: Davide al 34% della settimana e i commenti della Home fermi, senza
      * che la pagina dicesse perché): quello che l'app ha speso da sola - i commenti della Home, i messaggi della giornata,
      * la domanda su una nota - sul massimo fino a oggi che il guardiano usa ({@code MonthlySpend.unpromptedMax}), e il
-     * massimo della settimana intera accanto. Arrivata al massimo di oggi, i commenti si fermano fino al giorno dopo.
+     * massimo della settimana intera accanto. Arrivata al massimo di oggi, i commenti si fermano fino al primo giorno con
+     * posto ({@code MonthlySpend.firstDayWithUnpromptedRoom}), che può essere più in là di domani.
      *
      * @param today   la spesa automatica della settimana, oggi compreso, sul massimo fino a oggi, con le date della settimana
      * @param weekMax il massimo della settimana intera

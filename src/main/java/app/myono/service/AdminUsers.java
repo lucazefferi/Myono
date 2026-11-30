@@ -298,8 +298,9 @@ public class AdminUsers {
                             realTokens.getOrDefault(row.id(), 0L), AiSpendMeter.tokensWorth(monthCap), true,
                             realOpens.getOrDefault(row.id(), 0L), RenewalMonth.dayOf(realMonths.get(i).from()),
                             realMonths.get(i).lastDay()),
-                    // La parte automatica (30/11): la regola del guardiano, sulla spesa automatica della settimana.
-                    week == null ? null : new AdminFigures.Automatic(new AdminFigures.Period(
+                    // La parte automatica (30/11): la regola del guardiano, sulla spesa automatica della settimana. Senza una
+                    // parte della settimana (un piano con il tetto a zero) non c'è: il guardiano non la ferma.
+                    week == null || share == null ? null : new AdminFigures.Automatic(new AdminFigures.Period(
                             weekUnprompted.getOrDefault(row.id(), BigDecimal.ZERO),
                             MonthlySpend.unpromptedMax(week, today, share), 0L, 0L, true, 0L,
                             RenewalMonth.dayOf(weekFroms.get(i)), week.end().minusDays(1)),
