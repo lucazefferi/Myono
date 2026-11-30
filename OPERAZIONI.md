@@ -3579,6 +3579,12 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
+**V264: un piano accanto agli altri** (30/11, DECISIONI 2026-11-30). Aggiunge `macro_cycles.beside_others` (`BOOLEAN NOT NULL
+DEFAULT false`): con un valore costante PostgreSQL non riscrive la tabella, e tutti i piani che ci sono restano com'erano (i giorni
+occupati si saltano). Vero solo per un piano creato dopo «Mettile lo stesso» sotto la proposta. **Durante il deploy** la versione di
+prima non legge la colonna. **Tornare a una versione di prima** regge, ma alla prima riscrittura un piano messo accanto agli altri
+torna a saltare i giorni occupati. Niente da fare su Railway, nessuna variabile.
+
 **V262: l'interruttore dei referti** (29/11, DECISIONI 2026-11-29 (2)). Aggiunge `report_consents.coach_off_at` (`TIMESTAMPTZ`,
 vuota): una colonna senza default, nessuna riscrittura, e chi aveva già il consenso resta acceso, com'era. Dal 29/11 la colonna,
 come `lab_consents.coach_off_at`, vuol dire «consenso spento»: niente di nuovo si salva e il coach non vede niente, quello che c'è

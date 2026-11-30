@@ -1,0 +1,98 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.myono.dto.DisciplineMix;
+import app.myono.model.PlanPurpose;
+import app.myono.model.SportType;
+
+/**
+ * «Mettile lo stesso» (30/11, Luca, sulla proposta che diceva «Non posso mettere nessuna delle 24 sedute: in quei giorni hai
+ * già altri allenamenti»: «più che un vietare metterei un alert [...] magari l'utente voleva creare due piani»). Le sedute
+ * di un altro piano non chiudono il giorno: stanno accanto ({@link MixedWeeks.Extras#beside}), non contano fra quelle del
+ * piano nuovo, e pesano sulle sue regole di carico. Due sedute dure nello stesso giorno mai: quella del piano nuovo salta.
+ * Senza la scelta, come fino ad allora, il giorno occupato resta fuori.
+ */
+class APlanSitsBesideTheOthersTest {
+
+    private static final LocalDate MONDAY = LocalDate.of(2026, 11, 2);
+
+    private static PlanWriter.Spec spec(SportType sport, int times, Set<DayOfWeek> off, Set<LocalDate> taken) {
+        return new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, sport, null, MONDAY, MONDAY, MONDAY.plusWeeks(4).minusDays(1),
+                null, times, off, taken, new BigDecimal("25"), 330, false);
+    }
+
+    /** Una palestra pesante di un altro piano, ogni settimana, nel giorno detto. */
+    private static List<PlanWriter.Session> otherGyms(DayOfWeek... days) {
+        List<PlanWriter.Session> out = new ArrayList<>();
+        for (int w = 0; w < 4; w++) {
+            for (DayOfWeek day : days) {
+                out.add(new PlanWriter.Session(MONDAY.plusWeeks(w).with(day), SportType.STRENGTH, null,
+                        MixedWeeks.workoutOf(SportType.STRENGTH, null), null, null, List.of(), SessionLoads.Load.UNKNOWN,
+                        null));
+            }
+        }
+        return out;
+    }
+
+    private static List<PlanWriter.Session> placed(List<MixedWeeks.Week> weeks) {
+        return weeks.stream().flatMap(week -> week.sessions().stream()).map(MixedWeeks.Placed::session).toList();
+    }
+
+    @Test
+    @DisplayName("una corsa accanto alla palestra di un altro piano: i giorni si usano, mai una corsa dura nel giorno della palestra")
+    void aRunPlanBesideAGymPlan() {
+        Set<DayOfWeek> off = EnumSet.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
+        List<PlanWriter.Session> gyms = otherGyms(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY);
+        Set<LocalDate> gymDays = new java.util.HashSet<>();
+        gyms.forEach(one -> gymDays.add(one.day()));
+        DisciplineMix running = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.RUNNING, 3)));
+
+        assertThat(placed(MixedWeeks.write(spec(SportType.RUNNING, 3, off, gymDays), running)))
+                .as("senza la scelta, come prima: i tre giorni sono dell'altro piano, e non entra niente").isEmpty();
+
+        List<PlanWriter.Session> beside = placed(MixedWeeks.write(spec(SportType.RUNNING, 3, off, Set.of()), running,
+                new MixedWeeks.Extras(List.of(), false, List.of(), null, false, gyms)));
+        assertThat(beside).as("con la scelta le corse entrano nei giorni della palestra").isNotEmpty()
+                .allSatisfy(one -> assertThat(gymDays).contains(one.day()))
+                .as("mai una seduta dura nel giorno di una palestra pesante").noneMatch(one -> one.workout().hard());
+    }
+
+    @Test
+    @DisplayName("con tutti i giorni liberi, il giorno della palestra d'altri non prende una seduta dura, e il giorno dopo non le ripetute")
+    void theOtherGymWeighsOnTheRules() {
+        List<PlanWriter.Session> gyms = otherGyms(DayOfWeek.MONDAY);
+        DisciplineMix running = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.RUNNING, 4)));
+        List<PlanWriter.Session> runs = placed(MixedWeeks.write(spec(SportType.RUNNING, 4, Set.of(), Set.of()), running,
+                new MixedWeeks.Extras(List.of(), false, List.of(), null, false, gyms)));
+
+        assertThat(runs).as("quattro corse a settimana per quattro settimane: nessuna salta").hasSize(16);
+        assertThat(runs).filteredOn(one -> one.day().getDayOfWeek() == DayOfWeek.MONDAY)
+                .as("il lunedì della palestra pesante niente di duro").noneMatch(one -> one.workout().hard());
+        assertThat(runs).filteredOn(one -> one.day().getDayOfWeek() == DayOfWeek.TUESDAY)
+                .as("il martedì dopo le gambe pesanti niente che voglia le gambe fresche")
+                .noneMatch(one -> MixedWeeks.WANTS_FRESH_LEGS.contains(one.workout()));
+    }
+
+    @Test
+    @DisplayName("una palestra accanto a una palestra pesante d'altri: la dura del piano nuovo non entra, e lo si conta")
+    void twoHardOnOneDayNever() {
+        Set<DayOfWeek> off = EnumSet.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
+        List<PlanWriter.Session> gyms = otherGyms(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY);
+        DisciplineMix gym = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.STRENGTH, 3)));
+        List<PlanWriter.Session> mine = placed(MixedWeeks.write(spec(SportType.STRENGTH, 3, off, Set.of()), gym,
+                new MixedWeeks.Extras(List.of(), false, List.of(), null, false, gyms)));
+        assertThat(mine).as("niente di duro accanto alle palestre pesanti").noneMatch(one -> one.workout().hard());
+    }
+}

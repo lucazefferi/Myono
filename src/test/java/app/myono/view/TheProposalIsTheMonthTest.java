@@ -93,6 +93,44 @@ class TheProposalIsTheMonthTest {
                 + ".*?</textarea>\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden");
     }
 
+    /** La pagina con le sedute nei giorni con altri allenamenti: messe accanto o saltate. */
+    private static String beside(int written, int dropped, PlanProposals.Beside beside) {
+        var outcome = new PlanBookService.Outcome(UUID.randomUUID(), null, null, written, dropped, 0);
+        var proposal = new PlanProposals.Proposal(outcome, null, List.of(), List.of(), List.of(november()), 0,
+                java.util.Set.of(LocalDate.of(2026, 11, 10)), beside);
+        Map<String, Object> model = new HashMap<>();
+        model.put("proposal", proposal);
+        model.put("myonoCards", 0);
+        model.put("generatorOn", true);
+        return TemplatePages.main("training/plan-proposal", model);
+    }
+
+    /**
+     * Luca, 30/11, sulla proposta che diceva «Non posso mettere nessuna delle 24 sedute: in quei giorni hai già altri
+     * allenamenti»: *«più che un vietare metterei un alert [...] magari l'utente voleva creare due piani»*. Saltate, come fino
+     * ad allora, la riga lo dice e c'è «Mettile lo stesso»; messe accanto, l'avviso lo dice e c'è «Saltale»; le dure saltate
+     * accanto a un'altra dura si dicono con le loro parole. Un blocco verso una gara non offre la scelta.
+     */
+    @Test
+    @DisplayName("i giorni con altri allenamenti: «Mettile lo stesso» se le salta, l'avviso e «Saltale» se le mette accanto")
+    void theDaysWithOtherWorkoutsAreAChoice() {
+        String skipped = beside(0, 24, new PlanProposals.Beside(false, true, 0));
+        assertThat(skipped).contains("Non posso mettere nessuna delle 24 sedute")
+                .containsPattern("(?s)action=\"/piani/proposta/accanto\".*?name=\"si\" value=\"true\".*?>Mettile lo stesso<")
+                .contains("mai due sedute dure nello stesso giorno").doesNotContain(">Saltale<");
+
+        String beside = beside(20, 0, new PlanProposals.Beside(true, true, 20));
+        assertThat(beside).contains("20 sedute cadono in giorni in cui hai già altri allenamenti: le metto accanto")
+                .containsPattern("(?s)action=\"/piani/proposta/accanto\".*?name=\"si\" value=\"false\".*?>Saltale<")
+                .doesNotContain(">Mettile lo stesso<").doesNotContain("Non posso mettere");
+
+        assertThat(beside(16, 8, new PlanProposals.Beside(true, true, 16)))
+                .as("accanto, quelle che restano fuori sono le dure, e la riga lo dice")
+                .contains("Metto 16 sedute su 24: 8 sono dure, in giorni che hanno già un allenamento duro.");
+        assertThat(beside(0, 24, new PlanProposals.Beside(false, false, 0))).as("un blocco verso una gara: niente scelta")
+                .doesNotContain("Mettile lo stesso");
+    }
+
     /** Un mese qualunque, vuoto: la griglia di sei settimane dal lunedì. */
     private static PlannedSessionService.MonthGrid month(YearMonth month) {
         LocalDate first = month.atDay(1).minusDays(month.atDay(1).getDayOfWeek().getValue() - 1);

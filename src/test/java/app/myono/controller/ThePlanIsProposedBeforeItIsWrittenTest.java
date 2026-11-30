@@ -155,6 +155,27 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         verify(proposals, org.mockito.Mockito.times(1)).outcomeOf(any(), any());
     }
 
+    /**
+     * «Mettile lo stesso» e «Saltale» (30/11): la stessa richiesta con le sedute anche nei giorni occupati, o no, e la proposta
+     * si rifà; niente si scrive. Una parola che non è un sì o un no è un 404, e senza proposta in attesa si torna al modulo.
+     */
+    @Test
+    @DisplayName("«Mettile lo stesso» rifà la proposta con le sedute accanto, «Saltale» senza; niente si scrive")
+    void besideIsAChoiceOnTheProposal() {
+        assertThat(controller.beside("true", session, new RedirectAttributesModelMap())).as("senza proposta, al modulo")
+                .isEqualTo("redirect:/piani/nuovo");
+        send();
+        assertThat(controller.beside("true", session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
+        var pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
+        assertThat(pending.request().besideOthers()).isTrue();
+        assertThat(controller.beside("false", session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
+        pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
+        assertThat(pending.request().besideOthers()).isFalse();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> controller.beside("forse", session,
+                new RedirectAttributesModelMap())).isInstanceOf(app.myono.exception.NotFoundException.class);
+        verify(book, never()).create(any(), any());
+    }
+
     private PlanBookController withReader(app.myono.service.PlanNoteReader reader) {
         return new PlanBookController(book, programme, mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,

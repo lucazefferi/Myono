@@ -554,6 +554,34 @@ public class PlanBookController {
         return "redirect:/piani/proposta";
     }
 
+    /**
+     * «Mettile lo stesso» e «Saltale» sotto la proposta (30/11, Luca: «più che un vietare metterei un alert [...] magari
+     * l'utente voleva creare due piani»): la stessa richiesta con le sedute anche nei giorni che hanno già altri allenamenti,
+     * o no, e la proposta si rifà. {@code si} è {@code true} o {@code false}, il resto un 404. Niente si scrive finché non
+     * arriva il sì.
+     */
+    @PostMapping("/piani/proposta/accanto")
+    public String beside(@RequestParam("si") String yes, jakarta.servlet.http.HttpSession session,
+            RedirectAttributes redirect) {
+        if (!"true".equals(yes) && !"false".equals(yes)) {
+            throw new app.myono.exception.NotFoundException("scelta");
+        }
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        PlanBookService.Request remade = pending.request().besideOthers(Boolean.parseBoolean(yes));
+        var outcome = proposals.outcomeOf(userId, remade);
+        if (!outcome.created()) {
+            session.removeAttribute(PENDING);
+            return refused(outcome.error() == null ? "trainingPlan.error.gone" : outcome.error(), pending.draft(), redirect);
+        }
+        session.setAttribute(PENDING, new PendingPlan(userId, remade, pending.draft(), pending.note(), pending.cards(),
+                pending.fromEvent(), pending.sports()));
+        return "redirect:/piani/proposta";
+    }
+
     /** La proposta in attesa di questo atleta, o null: una della sessione di un altro non vale. */
     private static PendingPlan pendingOf(jakarta.servlet.http.HttpSession session, UUID userId) {
         Object found = session == null ? null : session.getAttribute(PENDING);

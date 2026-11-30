@@ -63,23 +63,40 @@ public class PlanProposals {
      *                primi {@link #OPEN_MONTHS} si mostrano aperti, gli altri ripiegati ({@link #openMonths},
      *                {@link #foldedMonths}); vuoto se il piano non è nato
      * @param laterMonths i mesi del piano oltre {@link #MOST_MONTHS}, che la pagina non disegna e nomina: zero quasi sempre
+     * @param beside  le sedute nei giorni con altri allenamenti (30/11): se il piano le mette accanto, se può, e quante sono
      * @param ownDays i giorni in cui scrive questo piano: nel calendario le sue sedute sono accese, quelle che c'erano già
      *                spente (29/11, Luca: «non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che
      *                avrebbe dovuto inserire il piano?»)
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
             List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int laterMonths,
-            java.util.Set<java.time.LocalDate> ownDays) {
+            java.util.Set<java.time.LocalDate> ownDays, Beside beside) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
             ownDays = ownDays == null ? java.util.Set.of() : java.util.Set.copyOf(ownDays);
+            beside = beside == null ? Beside.NONE : beside;
             gymsInARow = gymsInARow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gymsInARow));
             months = months == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(months));
             weeks = weeks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(weeks));
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
-            this(outcome, plan, weeks, List.of(), List.of(), 0, java.util.Set.of());
+            this(outcome, plan, weeks, List.of(), List.of(), 0, java.util.Set.of(), Beside.NONE);
+        }
+
+        public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks, List<String> gymsInARow,
+                List<PlannedSessionService.MonthGrid> months, int laterMonths, java.util.Set<java.time.LocalDate> ownDays) {
+            this(outcome, plan, weeks, gymsInARow, months, laterMonths, ownDays, Beside.NONE);
+        }
+
+        /** «Mettile lo stesso» da offrire: il piano salta dei giorni occupati, e potrebbe metterle accanto. */
+        public boolean offersBeside() {
+            return beside.possible() && !beside.on() && dropped() > 0;
+        }
+
+        /** «Saltale» da offrire: il piano mette delle sedute accanto ad altri allenamenti. */
+        public boolean saysBeside() {
+            return beside.on() && beside.sessions() > 0;
         }
 
         /** I mesi che si vedono subito: i primi {@link #OPEN_MONTHS}. */
@@ -115,6 +132,17 @@ public class PlanProposals {
         public boolean created() {
             return outcome.created();
         }
+    }
+
+    /**
+     * Le sedute nei giorni con altri allenamenti (30/11, Luca: «più che un vietare metterei un alert»).
+     *
+     * @param on       il piano le mette accanto («Mettile lo stesso», {@code macro_cycles.beside_others})
+     * @param possible si può scegliere: non per un blocco verso una gara, che il giorno occupato lo salta sempre
+     * @param sessions quante sedute del piano cadono in un giorno che ha già un allenamento d'altri
+     */
+    public record Beside(boolean on, boolean possible, int sessions) {
+        public static final Beside NONE = new Beside(false, false, 0);
     }
 
     private final PlanBookService book;
@@ -222,8 +250,20 @@ public class PlanProposals {
                             grid.cells().get(grid.cells().size() - 1).day())));
                 }
             }
+            // Le sedute del piano nei giorni con altri allenamenti (30/11): fuori dal piano e da fare, scritte a mano comprese.
+            Beside beside = Beside.NONE;
+            if (cycle != null && !days.isEmpty()) {
+                java.util.Set<java.time.LocalDate> busy = sessions.between(userId, days.get(0), days.get(days.size() - 1))
+                        .stream().filter(one -> !outcome.planId().equals(one.getMacroCycleId()))
+                        .filter(one -> one.getStatus() == app.myono.model.PlannedStatus.PLANNED)
+                        .map(app.myono.model.PlannedSession::getPlannedOn).collect(java.util.stream.Collectors.toSet());
+                int shared = (int) rows.stream().filter(row -> busy.contains(row.getPlannedOn())).count();
+                beside = new Beside(cycle.isBesideOthers(), !cycle.isRaceBlock(), shared);
+            } else if (cycle != null) {
+                beside = new Beside(cycle.isBesideOthers(), !cycle.isRaceBlock(), 0);
+            }
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
-                    gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days));
+                    gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside);
         });
     }
 

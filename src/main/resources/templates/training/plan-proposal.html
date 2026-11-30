@@ -61,7 +61,28 @@
 
     <!--/* Le sedute che non ci stavano, dette prima del sì (29/11): fino ad allora la frase arrivava dopo, e la proposta
          mostrava un mese quasi vuoto senza dire perché. */-->
-    <th:block th:replace="~{training/plan-proposal :: droppedLine('trainingPlan.proposal', ${proposal.written()}, ${proposal.dropped()})}"></th:block>
+    <!--/* I giorni con altri allenamenti (30/11, Luca: «più che un vietare metterei un alert»). Saltati, come fino ad allora, la
+         riga lo dice e «Mettile lo stesso» li mette accanto; messi accanto, l'avviso lo dice e «Saltale» torna a saltarli.
+         Due sedute dure nello stesso giorno mai: quelle che restano fuori le dice la riga con le sue parole. Un modulo vero per
+         scelta: la proposta si rifà e torna qui (PlanBookController.beside). */-->
+    <th:block th:replace="~{training/plan-proposal :: droppedLine(${proposal.beside().on()} ? 'trainingPlan.proposal.beside'
+            : 'trainingPlan.proposal', ${proposal.written()}, ${proposal.dropped()})}"></th:block>
+    <form th:if="${proposal.offersBeside()}" method="post" th:action="@{/piani/proposta/accanto}" class="plan-proposal-beside"
+          data-send-once>
+        <input type="hidden" name="si" value="true">
+        <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.proposal.beside.yes}">Put them in anyway</button>
+        <p class="muted" th:text="#{trainingPlan.proposal.beside.help}">Next to your other workouts, never two hard ones on a
+            day.</p>
+    </form>
+    <div th:if="${proposal.saysBeside()}" class="plan-proposal-beside">
+        <p class="alert alert-notice" role="status"
+           th:text="#{trainingPlan.proposal.beside.said(${proposal.beside().sessions()})}">3 sessions fall on days with other
+            workouts.</p>
+        <form method="post" th:action="@{/piani/proposta/accanto}" data-send-once>
+            <input type="hidden" name="si" value="false">
+            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.proposal.beside.no}">Skip them</button>
+        </form>
+    </div>
     <th:block th:each="month : ${proposal.openMonths()}">
         <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
     </th:block>
