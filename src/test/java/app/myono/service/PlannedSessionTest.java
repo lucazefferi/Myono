@@ -310,7 +310,7 @@ class PlannedSessionTest {
                 .as("beside the two that were added with it: a note the athlete wrote and the day"
                         + " (the third of the day until 27/11), which make an old sentence stale just as"
                         + " surely as a session landing does")
-                .contains("shortDigest(notesFingerprint(userId))")
+                .contains("shortDigest(notesFingerprint(userId, reads))")
                 .contains("+ \"-\" + now.today();");
         assertThat(read(SERVICE))
                 .as("and the digest covers every field the prompt states, including the status -"

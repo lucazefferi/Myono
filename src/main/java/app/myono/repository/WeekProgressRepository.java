@@ -67,13 +67,20 @@ public class WeekProgressRepository {
         // Un allenamento che ha chiuso una seduta conta con lo sport della seduta, chilometri compresi (13/10): un trail che
         // chiude la corsa in programma (SportType.closes) e' la corsa di quel giorno, non la corsa fatta e «1 Trail running
         // in piu'». La seduta e' una per allenamento; la prima per ora e id, come quella che un allenamento chiude.
+        // E la corsa dentro una seduta di Hyrox fatta (25/11, Luca: «Allenamento hyrox se ci sono km di corsa deve contarli»):
+        // l'allenamento conta per l'Hyrox, giorno e metri tutti, e i chilometri di corsa che la seduta dice (run_km, V254)
+        // vanno anche alla corsa. Solo i chilometri: un giorno di Hyrox non è una delle «3 corse a settimana». Nella stessa
+        // lettura, dalla stessa seduta (30/11: era una query sua, e la Home ne contava 62 su un tetto di 60,
+        // TheHomeCountsItsQueriesIT).
         jdbc.query("""
-                SELECT COALESCE((SELECT p.sport_type FROM planned_sessions p
-                                 WHERE p.done_activity_id = a.id AND p.user_id = a.user_id
-                                 ORDER BY p.planned_at NULLS FIRST, p.id LIMIT 1), a.sport_type) AS sport_type,
-                       (a.start_time AT TIME ZONE ?)::date AS trained_on,
-                       COALESCE(sum(a.distance_m), 0)      AS meters
+                SELECT COALESCE(p.sport_type, a.sport_type)                                  AS sport_type,
+                       (a.start_time AT TIME ZONE ?)::date                                    AS trained_on,
+                       COALESCE(sum(a.distance_m), 0)                                         AS meters,
+                       COALESCE(sum(CASE WHEN p.sport_type = 'HYROX' THEN p.run_km END), 0)   AS hyrox_run_km
                 FROM activities a
+                LEFT JOIN LATERAL (SELECT ps.sport_type, ps.run_km FROM planned_sessions ps
+                                   WHERE ps.done_activity_id = a.id AND ps.user_id = a.user_id
+                                   ORDER BY ps.planned_at NULLS FIRST, ps.id LIMIT 1) p ON true
                 WHERE a.user_id = ? AND a.start_time >= ?
                 GROUP BY 1, trained_on
                 """,
@@ -82,23 +89,11 @@ public class WeekProgressRepository {
                     daysBySport.computeIfAbsent(sport, any -> new java.util.HashSet<>())
                             .add(rs.getDate("trained_on").toLocalDate());
                     metersBySport.merge(sport, rs.getDouble("meters"), Double::sum);
-                }, zone.getId(), userId, java.sql.Timestamp.from(weekStart));
-
-        // E la corsa dentro una seduta di Hyrox fatta (25/11, Luca: «Allenamento hyrox se ci sono km di corsa deve
-        // contarli»): l'allenamento conta per l'Hyrox, giorno e metri tutti, e i chilometri di corsa che la seduta dice
-        // (run_km, V254) vanno anche alla corsa. Solo i chilometri: un giorno di Hyrox non è una delle «3 corse a settimana».
-        jdbc.query("""
-                SELECT COALESCE(sum(p.run_km), 0) AS run_km
-                FROM planned_sessions p
-                JOIN activities a ON a.id = p.done_activity_id AND a.user_id = p.user_id
-                WHERE p.user_id = ? AND p.run_km IS NOT NULL AND p.sport_type = 'HYROX' AND a.start_time >= ?
-                """,
-                (java.sql.ResultSet rs) -> {
-                    java.math.BigDecimal km = rs.getBigDecimal("run_km");
+                    java.math.BigDecimal km = rs.getBigDecimal("hyrox_run_km");
                     if (km != null && km.signum() > 0) {
                         metersBySport.merge(SportType.RUNNING, km.doubleValue() * 1000, Double::sum);
                     }
-                }, userId, java.sql.Timestamp.from(weekStart));
+                }, zone.getId(), userId, java.sql.Timestamp.from(weekStart));
 
         addTickedByHand(userId, weekStart, zone, daysBySport);
 

@@ -597,6 +597,8 @@ public class DashboardController {
         trace.mark("lastSessions");
         // The memory list, for the notes shown lower down the page.
         List<MemoryEntry> memories = memory.listAll(user.id());
+        // E l'impronta dei riquadri prende da qui le note aperte, invece di rileggerle (30/11).
+        pageReads.notesRead(memories);
         trace.mark("memory");
 
         // The fourth tile in the load grid: what today actually cost, as base + training rather
