@@ -459,14 +459,83 @@
                 <textarea id="plan-gym-preferences" name="gymPreferences" rows="2"
                           th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
                           th:placeholder="#{plan.brief.preferences.hint}" th:text="${gymForm.gymPreferences}"></textarea>
-                <!--/* Aperte senza script (sono testi senza vincoli), chiuse dallo script. */-->
-                <details class="plan-fold" data-plan-intake open>
-                    <summary>
-                        <span class="plan-fold-name" th:text="#{trainingPlan.form.intake}">The three questions</span>
-                        <span class="plan-fold-copy" th:text="#{trainingPlan.form.intake.copy}">Goal, injuries, diet</span>
-                    </summary>
-                    <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
-                </details>
+                <!--/*
+                  Le tre domande di Davide. Chi non ha ancora risposto le trova aperte in una piega (chiusa dallo script).
+                  Chi ha già risposto (Luca, 30/11, mock B: «Per ora fai B») vede la carta con le tre risposte, e toccando
+                  una riga le cambia nel foglio dal basso di casa. I campi stanno nel foglio, dentro al modulo: partono con
+                  il piano come prima. Senza script il foglio arriva aperto, ed è un pannello nel flusso (checkin.css);
+                  plan-new.js lo chiude, scopre la carta e la riscrive quando il foglio si chiude.
+                */-->
+                <th:block th:with="answered=${intake != null and !intake.isEmpty()}">
+                    <details class="plan-fold" data-plan-intake open th:unless="${answered}">
+                        <summary>
+                            <span class="plan-fold-name" th:text="#{trainingPlan.form.intake}">The three questions</span>
+                            <span class="plan-fold-copy" th:text="#{trainingPlan.form.intake.copy}">Goal, injuries, diet</span>
+                        </summary>
+                        <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
+                    </details>
+                    <th:block th:if="${answered}">
+                        <p class="plan-q" th:text="#{trainingPlan.form.intake}">The three usual questions</p>
+                        <div class="plan-intake-card" data-plan-intake-card hidden
+                             th:attr="data-unsaid=#{trainingPlan.intake.unsaid},data-diet-none=#{trainingPlan.intake.dietNone}">
+                            <p class="plan-intake-ok">
+                                <span th:replace="~{fragments/icons :: icon('check')}"></span>
+                                <span th:text="#{trainingPlan.intake.saved}">Your usual answers</span>
+                            </p>
+                            <button type="button" class="plan-intake-row" data-sheet-open="plan-intake-sheet">
+                                <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('goal-hybrid')}"></span></span>
+                                <span class="plan-intake-words">
+                                    <span class="plan-intake-answer" data-intake-answer="intent"
+                                          th:text="${#strings.isEmpty(intake.intent())} ? #{trainingPlan.intake.unsaid} : ${intake.intent()}">More muscle</span>
+                                    <span class="plan-intake-asked" th:text="#{trainingPlan.intake.intent}">What you want</span>
+                                </span>
+                                <span class="plan-intake-go" aria-hidden="true">›</span>
+                            </button>
+                            <button type="button" class="plan-intake-row" data-sheet-open="plan-intake-sheet">
+                                <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('shield')}"></span></span>
+                                <span class="plan-intake-words">
+                                    <span class="plan-intake-answer" data-intake-answer="limitations"
+                                          th:text="${#strings.isEmpty(intake.limitations())} ? #{trainingPlan.intake.unsaid} : ${intake.limitations()}">None</span>
+                                    <span class="plan-intake-asked" th:text="#{trainingPlan.intake.limitations}">Injuries or limits</span>
+                                </span>
+                                <span class="plan-intake-go" aria-hidden="true">›</span>
+                            </button>
+                            <button type="button" class="plan-intake-row" data-sheet-open="plan-intake-sheet">
+                                <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
+                                <span class="plan-intake-words">
+                                    <span class="plan-intake-answer" data-intake-answer="diet"
+                                          th:text="${intake.noDietConditions()} ? #{trainingPlan.intake.dietNone}
+                                                  : (${#strings.isEmpty(intake.dietConditions())} ? #{trainingPlan.intake.unsaid}
+                                                  : ${intake.dietConditions()})">Nothing to declare</span>
+                                    <span class="plan-intake-asked" th:text="#{trainingPlan.intake.diet}">Food and allergies</span>
+                                </span>
+                                <span class="plan-intake-go" aria-hidden="true">›</span>
+                            </button>
+                        </div>
+                        <p class="plan-help" data-plan-intake-help hidden th:text="#{trainingPlan.intake.help}">Tap a row to change it.</p>
+                        <dialog class="checkin-dialog plan-intake-sheet" id="plan-intake-sheet" open data-plan-intake-sheet
+                                th:attr="aria-label=#{trainingPlan.form.intake}">
+                            <div class="checkin-form">
+                                <header class="checkin-dialog-head">
+                                    <div>
+                                        <p class="eyebrow" th:text="#{trainingPlan.new.title}">New plan</p>
+                                        <h2 th:text="#{trainingPlan.form.intake}">The three usual questions</h2>
+                                    </div>
+                                    <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                                    </button>
+                                </header>
+                                <div class="record-sheet-body">
+                                    <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
+                                </div>
+                                <div class="checkin-save-row">
+                                    <button type="button" class="btn btn-primary checkin-submit" data-sheet-close
+                                            th:text="#{trainingPlan.intake.done}">Done</button>
+                                </div>
+                            </div>
+                        </dialog>
+                    </th:block>
+                </th:block>
             </div>
 
             <!--/* «Due attività uguali di fila», la stessa scelta di «Organizza» (V188), con la palestra. */-->

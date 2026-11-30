@@ -21261,6 +21261,23 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-step .plan-segment-field, .plan-step fieldset.plan-choices { margin-top: 24px; }
 .plan-step .plan-segment-field > legend.plan-q, .plan-step fieldset.plan-choices > legend.plan-q { margin-top: 0; }
 .plan-weeks-range { margin: 16px 0 0; }
+/* Le tre domande già risposte (mock B, 30/11): una carta con le tre risposte, una riga per domanda che apre il foglio. */
+.plan-intake-card { border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); padding: 16px; }
+.plan-intake-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--cond); font-size: 13px;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text); }
+.plan-intake-ok .ico { width: 16px; height: 16px; display: block; }
+.plan-step .plan-intake-card button.plan-intake-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px;
+  padding: 8px 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink);
+  text-align: left; text-transform: none; letter-spacing: 0; }
+.plan-step .plan-intake-card button.plan-intake-row:active { background: none; box-shadow: none; }
+.plan-intake-row + .plan-intake-row { border-top: 1px solid var(--line-soft); }
+.plan-intake-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent-text); }
+.plan-intake-ico .ico { width: 22px; height: 22px; display: block; }
+.plan-intake-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.plan-intake-answer { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-intake-asked { font-size: 13px; color: var(--mut2); }
+.plan-intake-go { flex: none; font-size: 24px; line-height: 1; color: var(--accent-text); }
 /* La frase di una scelta che manca sta sopra un elenco o sotto una fila (app.js, data-invalid-above / -below): con un respiro. */
 .plan-step .field-error-live { margin: 8px 0; }
 .plan-segment label:has(input:checked) { background: var(--solid); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }

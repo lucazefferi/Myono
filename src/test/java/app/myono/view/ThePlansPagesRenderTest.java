@@ -296,6 +296,36 @@ class ThePlansPagesRenderTest {
     }
 
     /**
+     * Le tre domande già risposte (30/11, mock B, Luca: «Per ora fai B»): la carta con le tre risposte al posto della piega
+     * con i campi aperti, una riga per domanda che apre il foglio dal basso, e i campi nel foglio dentro al modulo, che
+     * partono con il piano. Senza risposte resta la piega.
+     */
+    @Test
+    @DisplayName("le tre domande già risposte: la carta con le risposte, e i campi nel foglio dentro al modulo")
+    void theAnsweredQuestionsAreACard() {
+        String html = render("training/plan-new", model -> {
+            newPlanPage(model);
+            model.setVariable("draft", PlanBookController.PlanDraft.fresh(null));
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("gymCards", List.of());
+            model.setVariable("intake", new app.myono.dto.AthleteIntake("Mettere massa in generale", " ", null, true));
+        });
+        assertThat(html).doesNotContain("??").endsWith("</main>").doesNotContain("data-plan-intake open");
+        String card = TemplatePages.element(html, "<div class=\"plan-intake-card\"");
+        assertThat(card).contains("Le tue risposte di sempre").contains(">Mettere massa in generale<")
+                .as("una risposta vuota dice che non l'hai detto").contains(">Non l&#39;hai detto<")
+                .contains(">Niente da dichiarare<").contains("data-sheet-open=\"plan-intake-sheet\"");
+        assertThat(card.split("class=\"plan-intake-row\"", -1)).as("tre righe").hasSize(4);
+        String sheet = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\"");
+        assertThat(sheet).as("aperto senza script, i campi dentro").contains(" open ").contains("name=\"intent\"")
+                .contains("name=\"limitations\"").contains("name=\"dietConditions\"").contains("name=\"noDietConditions\"");
+        assertThat(html.indexOf("id=\"plan-intake-sheet\""))
+                .as("il foglio sta dentro al modulo: le risposte partono con il piano")
+                .isLessThan(html.indexOf("</form>"));
+    }
+
+    /**
      * Chi non ha schede di palestra (29/11, Luca: *«se non ho schede deve essere chiaro che la scrive lui»*): fino ad allora la
      * parte delle schede non c'era affatto, e niente diceva che le avrebbe scritte Myono. Ora c'è, senza la domanda e senza
      * le righe: una frase che lo dice anche senza script, «Nuove» già scelta in un campo nascosto, e la riga del conto, che lo
