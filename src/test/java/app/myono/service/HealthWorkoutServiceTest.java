@@ -109,6 +109,21 @@ class HealthWorkoutServiceTest {
      * la colonna {@code NUMERIC(6,1)}: l'inserimento falliva e con lui tutto il lotto, a ogni
      * sincronizzazione. E il dislivello accettato arrivava fino a 100.000, che la colonna non tiene.
      */
+    /**
+     * La riga del log dice quanto e' recente l'ultimo allenamento mandato (30/11): la corsa di Davide arrivata a Salute e
+     * non alla Home, con tre invii accettati e niente che dicesse se c'era.
+     */
+    @Test
+    void theLogSaysHowRecentTheNewestWorkoutIs() {
+        var older = new HealthWorkoutUpload.Workout("old-1", null, NOW.minusSeconds(90_000), NOW.minusSeconds(86_400),
+                "RUNNING", null, null, null, null, null, null, null, null, null, null);
+        var newer = new HealthWorkoutUpload.Workout("new-1", null, NOW.minusSeconds(3_600), NOW.minusSeconds(1_200),
+                "RUNNING", null, null, null, null, null, null, null, null, null, null);
+
+        assertThat(HealthWorkoutService.newestEnd(List.of(older, newer), NOW)).isEqualTo("20 min ago");
+        assertThat(HealthWorkoutService.newestEnd(List.of(), NOW)).isEqualTo("never");
+    }
+
     @Test
     void aDistanceByAccidentIsNotAPace() {
         var yoga = new HealthWorkoutUpload.Workout("yoga-1", "Yoga",

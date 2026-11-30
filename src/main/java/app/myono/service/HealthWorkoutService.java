@@ -90,6 +90,8 @@ public class HealthWorkoutService {
         }
         // Spenti dalla pagina «I tuoi consensi» (23/10): niente si scrive, come per i passi.
         if (consents.isOff(userId, app.myono.model.PhoneRead.WORKOUTS)) {
+            log.info("Phone workouts for user {} from {}: {} received, none written (the reading is off)", userId,
+                    upload.provider(), upload.workouts().size());
             return 0;
         }
         // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6). An
@@ -107,10 +109,12 @@ public class HealthWorkoutService {
         var known = activities.alreadyObserved(userId, upload.provider(), seen);
         AthleteProfile profile = users.getProfile(userId);
         Map<UUID, List<ActivityLap>> lapsByWorkout = new LinkedHashMap<>();
+        var outcome = new java.util.EnumMap<WriteDisposition, Integer>(WriteDisposition.class);
         for (var workout : upload.workouts()) {
             NewActivity normalized = normalize(upload.provider(), workout, profile);
             var before = known.get(workout.externalId());
             if (before != null) {
+                outcome.merge(WriteDisposition.REPLAYED, 1, Integer::sum);
                 // Gia' arrivato: il telefono rilegge sempre gli ultimi trenta giorni. Quello che porta
                 // di nuovo - la potenza letta con un permesso dato dopo - riempie i buchi, e il resto
                 // non si tocca (ActivityService.fillGaps).
@@ -121,6 +125,7 @@ public class HealthWorkoutService {
                 continue;
             }
             var written = activities.createKnownNewWithResult(userId, normalized, workout.title());
+            outcome.merge(written.disposition(), 1, Integer::sum);
             if (written.disposition() == WriteDisposition.CREATED) {
                 events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
             } else if (written.disposition() == WriteDisposition.MERGED) {
@@ -131,7 +136,28 @@ public class HealthWorkoutService {
             lapsOf(workout).ifPresent(laps -> lapsByWorkout.putIfAbsent(written.activityId(), laps));
         }
         writeLaps(userId, upload.provider(), lapsByWorkout);
+        log.info("Phone workouts for user {} from {}: {} received, {} new, {} merged, {} already here; the newest ended {}",
+                userId, upload.provider(), upload.workouts().size(), outcome.getOrDefault(WriteDisposition.CREATED, 0),
+                outcome.getOrDefault(WriteDisposition.MERGED, 0), outcome.getOrDefault(WriteDisposition.REPLAYED, 0),
+                newestEnd(upload.workouts(), java.time.Instant.now()));
         return upload.workouts().size();
+    }
+
+    /**
+     * Quanto fa e' finito l'allenamento piu' recente di un invio, in minuti, per la riga del log (30/11).
+     *
+     * <p>Davide ha finito una corsa col Garmin, Strava e Salute la vedevano, e la Home no: il telefono aveva mandato gli
+     * allenamenti tre volte, il server rispondeva «OK», e niente diceva se la corsa era fra quelli mandati. La riga del log
+     * dice quanti ne sono arrivati, quanti erano nuovi, uniti o gia' qui, e quanto e' recente l'ultimo: se l'ultimo e' di
+     * giorni fa, il telefono non l'ha consegnato; se e' di minuti fa ed e' «gia' qui» o «unito», l'ha preso il server.
+     * Un'eta' e non un orario, e nessuno sport: abbastanza per capire, niente di piu' di quello che serve (src/main/java/CLAUDE.md).
+     */
+    static String newestEnd(List<HealthWorkoutUpload.Workout> workouts, java.time.Instant now) {
+        return workouts.stream()
+                .map(HealthWorkoutUpload.Workout::endTime)
+                .max(java.util.Comparator.naturalOrder())
+                .map(end -> Duration.between(end, now).toMinutes() + " min ago")
+                .orElse("never");
     }
 
     /**
