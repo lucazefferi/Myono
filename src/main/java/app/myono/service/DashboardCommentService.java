@@ -144,15 +144,6 @@ public class DashboardCommentService {
             + " the exercises listed say so.\n";
 
     /**
-     * How long a half-finished gym session is still something to act on.
-     *
-     * <p>Two days. Inside that window "you left four sets" is a task; outside it, the athlete's next
-     * gym session is a new one from a schedule, and telling them to go back and finish a workout
-     * from last week is advice nobody has ever taken.
-     */
-    static final int STALE_SESSION_DAYS = 2;
-
-    /**
      * The rules for the unprompted comment under a box.
      *
      * <p>Two lines carry most of the weight. "Do not summarise the figures" is there because that
@@ -485,7 +476,7 @@ public class DashboardCommentService {
 
     /**
      * The rows on file for each box, as they are, for a page that asks both {@link #stored(UUID, Map)} and
-     * {@link #needingAdvice(UUID, DashboardSummary, Map, Supplier, List)}: the home read the table twice in one render (19/10,
+     * {@link #needingAdvice(UUID, DashboardSummary, Map, List)}: the home read the table twice in one render (19/10,
      * the query count over its threshold), and two reads are two chances to see two versions of it.
      */
     public Map<DashboardBox, BoxAdvice> onFile(UUID userId) {
@@ -554,21 +545,19 @@ public class DashboardCommentService {
      * opens neither page that day — which a 04:00 cron over every account would have spent on all of them.
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary) {
-        return needingAdvice(userId, summary, comments.advice(userId), () -> plans.all(userId), null);
+        return needingAdvice(userId, summary, comments.advice(userId), null);
     }
 
     /**
-     * {@link #needingAdvice(UUID, DashboardSummary)} over rows already read with {@link #onFile}, and over the athlete's
-     * schedules as the page reads them: the home asks for them once, for this and for the gym card, and reads them only
-     * if one of the two needs them (23/10; it was a count and three reads here, and three more for the card). And over the
+     * {@link #needingAdvice(UUID, DashboardSummary)} over rows already read with {@link #onFile}, and over the
      * open pains the home has already read for «Come va?» (15/11, DA-FARE §83): the injuries' fingerprint read them again.
+     * Until 30/11 also over the athlete's schedules, for the gym schedules' comment, which is gone.
      *
      * @param openPains the athlete's open pains, read in this request; null to read them here
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile,
-            Supplier<List<TrainingPlanView>> allPlans,
             List<app.myono.repository.PainReportRepository.PainReport> openPains) {
-        return needingAdvice(userId, summary, onFile, allPlans, openPains, null);
+        return needingAdvice(userId, summary, onFile, openPains, null);
     }
 
     /**
@@ -578,7 +567,6 @@ public class DashboardCommentService {
      * @param reads this page's reads, or null to read them here
      */
     public Set<DashboardBox> needingAdvice(UUID userId, DashboardSummary summary, Map<DashboardBox, BoxAdvice> onFile,
-            Supplier<List<TrainingPlanView>> allPlans,
             List<app.myono.repository.PainReportRepository.PainReport> openPains, OnePageReads reads) {
         // Il Gratuito non chiede niente: i commenti della Home li scrive il codice (22/11, lotto 6), e nessuna lettura
         // dell'impronta serve a chi non riscrive.
@@ -606,7 +594,7 @@ public class DashboardCommentService {
         String plannedFacts = shortDigest(agenda.fingerprint());
         // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
         // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
-        Shared shared = sharedFacts(userId, now, summaryFacts, plannedFacts, agenda.todayAndTomorrow(),
+        Shared shared = sharedFacts(userId, now, summaryFacts, summary.trainingFacts(), plannedFacts, agenda.todayAndTomorrow(),
                 summary.checkUpMark(), openPains, reads);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         for (DashboardBox box : DashboardBox.values()) {
@@ -625,7 +613,7 @@ public class DashboardCommentService {
                 }
                 continue;
             }
-            String facts = factsFor(box, shared, allPlans);
+            String facts = factsFor(box, shared);
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
                     || advice.writesLeftToday(day, box.maxWritesPerDay()) > 0;
@@ -982,11 +970,10 @@ public class DashboardCommentService {
      * factsFor, e quindi dentro il ciclo sui riquadri: quattro letture delle note e quattro degli
      * infortuni per ogni apertura della home, identiche (scan S-042).
      */
-    private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String plannedFacts,
+    private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String trainingFacts, String plannedFacts,
             List<app.myono.model.PlannedSession> todayAndTomorrow, String checkUp,
             List<app.myono.repository.PainReportRepository.PainReport> openPains, OnePageReads reads) {
-        // The dated sessions are in EVERY box's fingerprint, unlike the schedules (factsFor, the PLANS
-        // box only), and the difference is that every box is told about them. They are shared context: what to do now,
+        // The dated sessions are in the fingerprint of the boxes that are told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
         // moving it, or having it closed by a workout that landed makes all of the advice stale -
         // which is the standing rule for this application, that a change in training is taken into
@@ -1039,59 +1026,37 @@ public class DashboardCommentService {
         // volta, con il buongiorno davanti (HomeAndChat). Vuoto senza il buongiorno, e allora l'impronta resta quella di prima.
         String opening = chats != null && chats.openedToday(userId, now.today().atStartOfDay(now.zone()).toInstant())
                 ? "-open" : "";
-        return new Shared(before + withDays + after, before + after,
+        // L'ULTIMA SESSIONE HA I SUOI FATTI (30/11, Luca: «Sì, fallo»): gli allenamenti recenti, i dolori e gli infortuni, e
+        // il giorno. Fino ad allora aveva tutti quelli degli altri meno i riposi - la percentuale della settimana, la fascia
+        // dell'anello, il sonno e i passi arrivati, le sedute in programma, le note - e una nota scritta in chat o una
+        // seduta spostata la facevano riscrivere, con l'allenamento di ieri sempre quello: nei registri del 30/11 tre
+        // riscritture in sei ore per un atleta, dentro la parte automatica della sua spesa. È l'eccezione scritta a
+        // «l'impronta copre i fatti del prompt»: il suo prompt li riceve ancora quando si scrive, ma non lo fanno
+        // riscrivere. Una nota su un dolore passa dagli infortuni. Il giorno resta: un «oggi» scritto ieri sarebbe falso.
+        String lastSession = PROMPT_FINGERPRINT + "-" + trainingFacts + after;
+        return new Shared(before + withDays + after, lastSession,
                 (checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp) + opening);
     }
 
     /**
      * I fatti di tutti i riquadri, letti una volta: con i giorni di riposo dell'atleta e le sedute di oggi e di domani
-     * (13/11), e senza per il riquadro che non li legge ({@link DashboardBox#LAST_SESSION}).
+     * (13/11), e quelli del riquadro dell'ultima sessione, che dal 30/11 sono solo gli allenamenti, i dolori e il giorno
+     * ({@link DashboardBox#LAST_SESSION}).
      */
-    private record Shared(String withDays, String withoutDays, String checkUp) {
+    private record Shared(String withDays, String lastSession, String checkUp) {
 
         String of(DashboardBox box) {
-            return box == DashboardBox.LAST_SESSION ? withoutDays
+            return box == DashboardBox.LAST_SESSION ? lastSession
                     : box == DashboardBox.LOAD ? withDays + checkUp : withDays;
         }
     }
 
     /**
-     * The fingerprint for one box: the shared figures, plus whatever else that box was told.
-     *
-     * <p>Reported from a screenshot: the schedules card was still recommending a programme the
-     * athlete had deleted. The shared fingerprint covers the week, readiness, the plan counters and
-     * the newest activity - everything the numbers at the top of the page are made of - and knows
-     * nothing about which schedules exist. Deleting one moved no figure, so nothing looked stale,
-     * and a sentence naming a programme that was gone sat on the card until something else happened
-     * to shift the week.
-     *
-     * <p>The rule this follows is the one that makes fingerprints work at all: <b>a box's
-     * fingerprint has to cover exactly the facts its prompt was built from.</b> So this covers what
-     * the schedules block actually states - how many schedules there are, and for the handful it
-     * names, their names and their sizes. Renaming one, editing its exercises, adding or deleting
-     * one all move it. A schedule too far down the list to be named cannot make the advice wrong by
-     * itself, but deleting it changes the count, which is in here too.
-     *
-     * <p>The shared figures arrive already read ({@link #sharedFacts}), once per page.
-     *
-     * <p>Only for that box. Putting this in the shared fingerprint would drag the eating card and
-     * the last-session card into a rewrite every time somebody renamed a gym programme - a
-     * completion spent on a card whose subject did not move, which is the mistake
-     * {@code StoredAdviceTest} exists to catch.
+     * The fingerprint for one box: the figures its rule looks at ({@link Shared#of}), as the column stores them. Until
+     * 30/11 the gym schedules' comment added its schedules here; that comment is gone (Luca: «Toglilo del tutto»).
      */
-    private String factsFor(DashboardBox box, Shared facts, Supplier<List<TrainingPlanView>> allPlans) {
-        String shared = facts.of(box);
-        if (box != DashboardBox.PLANS) {
-            return storable(shared);
-        }
-        // Il conto e le prime tre come le davano count e recent - lo stesso ordine, la stessa vista - così l'impronta
-        // dei commenti già scritti non cambia, e nessun riquadro si riscrive per questo.
-        List<TrainingPlanView> all = allPlans.get();
-        StringBuilder given = new StringBuilder().append(all.size());
-        all.stream().limit(TrainingPlanService.RECENT_ON_DASHBOARD).forEach(plan -> given.append('|').append(plan.name())
-                .append(':').append(plan.exercises().size())
-                .append(':').append(plan.totalSets()));
-        return storable(shared + "-" + shortDigest(given.toString()));
+    private String factsFor(DashboardBox box, Shared facts) {
+        return storable(facts.of(box));
     }
 
     /**
@@ -1262,8 +1227,8 @@ public class DashboardCommentService {
 
     /**
      * Un referto e' stato salvato, corretto o tolto (20/11, Luca: <i>«Ogni caricamento di un referto deve triggerare [...] una
-     * eventuale nuovo commento in home»</i>): il consiglio di «Oggi» e quello delle schede si segnano da riscrivere - il
-     * referto non e' nell'impronta dei fatti, che si legge a ogni apertura della home - e il primo si riscrive subito, in
+     * eventuale nuovo commento in home»</i>): il consiglio di «Oggi» si segna da riscrivere - il
+     * referto non e' nell'impronta dei fatti, che si legge a ogni apertura della home - e si riscrive subito, in
      * sottofondo, con la richiesta automatica di sempre e i suoi tetti.
      */
     @org.springframework.scheduling.annotation.Async
@@ -1273,7 +1238,7 @@ public class DashboardCommentService {
             return;
         }
         try {
-            markStale(saved.userId(), DashboardBox.LOAD, DashboardBox.PLANS);
+            markStale(saved.userId(), DashboardBox.LOAD);
             generate(saved.userId(), DashboardBox.LOAD, true);
         } catch (RuntimeException failed) {
             org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
@@ -1306,9 +1271,8 @@ public class DashboardCommentService {
         LocalDate day = daysFor(now).of(box);
         DashboardSummary summary = dashboard.summaryFor(userId);
         PlannedSessionService.Agenda agenda = planned.agenda(userId);
-        String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(),
-                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), null, null),
-                () -> plans.all(userId));
+        String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(), summary.trainingFacts(),
+                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), null, null));
         BoxAdvice existing = comments.advice(userId).get(box);
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,
@@ -1424,8 +1388,8 @@ public class DashboardCommentService {
             daysOff.appendTo(text, userId, now.today());
         }
         appendHowFarTheyHaveCome(text, userId, now);
-        // I referti medici (20/11): il coach li tiene sempre presenti, anche sotto il consiglio di «Oggi» e quello delle schede.
-        if (reportFacts != null && (box == DashboardBox.LOAD || box == DashboardBox.PLANS)) {
+        // I referti medici (20/11): il coach li tiene sempre presenti, anche sotto il consiglio di «Oggi».
+        if (reportFacts != null && box == DashboardBox.LOAD) {
             reportFacts.appendTo(text, userId, now.today());
         }
         // Una lettura delle date per i due blocchi: gli obiettivi di gara dicono la gara che li serve, dalle stesse righe.
@@ -1706,117 +1670,6 @@ public class DashboardCommentService {
                             out.measured(), today.targets().kcal(), out.wholeDay());
                 }
             }
-            case PLANS -> {
-                //
-                // This block used to be three counts and a list of schedule names. That is why the
-                // advice under this card was generic, and it was not the model's fault: from
-                // "A-Forza: 9 exercises, 27 sets" there is no specific sentence to write, and the
-                // rules quite rightly forbid inventing one. The card could only produce "plan your
-                // gym sessions", which is what you say when you have been told nothing.
-                //
-                // What was missing was the training itself. The sessions are in the database with
-                // how much of each was actually completed and how far the athlete strayed from the
-                // written schedule - which is the difference between "keep training" and "you have
-                // finished 27 of 30 sets on A-Forza twice running; the schedule is too easy".
-                //
-                text.append("SECTION: gym schedules and what has been done with them\n");
-                text.append("- Schedules saved: ").append(plans.count(userId)).append('\n');
-                plans.recent(userId).forEach(plan ->
-                        text.append("- schedule \"").append(plan.name()).append("\": ")
-                                .append(plan.exercises().size()).append(" exercises, ")
-                                .append(plan.totalSets()).append(" sets as written\n"));
-
-                //
-                // Two ways a gym session reaches this application and only one of them is a
-                // "tracked session". Following a schedule here writes one, with every set ticked
-                // off; lifting and letting a watch record it arrives as an ordinary activity with a
-                // duration and nothing else. Both are gym training the athlete did.
-                //
-                // Reported, and fairly: the card told an athlete no gym session had ever been
-                // recorded on a day his own screen showed one, because the sentence was written from
-                // the tracked sessions alone and his had come from an import. Literally true - it was
-                // not tracked here - and useless, because he had not asked about our data model.
-                //
-                List<ActivitySummary> liftedAnywhere = dashboard.summaryFor(userId).recentActivities()
-                        .stream()
-                        .filter(workout -> SportType.STRENGTH.id().equals(workout.sportType()))
-                        .toList();
-                if (!liftedAnywhere.isEmpty()) {
-                    text.append("- Gym sessions recorded from a watch or a provider, which carry no"
-                            + " set-by-set detail:\n");
-                    liftedAnywhere.forEach(workout -> {
-                        text.append("  - ").append(workout.startTime().atZone(now.zone())
-                                .toLocalDate());
-                        if (workout.durationSeconds() != null) {
-                            text.append(", ").append(workout.durationSeconds() / 60).append(" min");
-                        }
-                        text.append(", from ").append(workout.source()).append('\n');
-                    });
-                }
-
-                //
-                // A session opened from a schedule and closed without a single set logged is a
-                // false start: a thumb on "Esegui", a change of mind, a phone put away. It is not
-                // training, it is not a debt, and it is dropped here rather than described.
-                //
-                // Reported from production: "Hai lasciato incompleta la sessione di gym B l'11
-                // agosto, completando solo 0 su 15 serie... assicurati di completare tutte le serie
-                // nella prossima sessione", written on the 14th. Every figure in it was true and the
-                // advice was worthless twice over - nobody finishes a schedule opened three days
-                // ago, they start a new one - and it had been the card's subject for four days,
-                // because a row that never closes never stops being the newest thing on file.
-                //
-                List<WorkoutSessionSummary> done = workouts.recent(userId).stream()
-                        .filter(session -> session.completedSets() > 0)
-                        .toList();
-                if (done.isEmpty()) {
-                    text.append(liftedAnywhere.isEmpty()
-                            ? "- No gym training of any kind on file. Say what recording one session"
-                                    + " would let you tell them, rather than giving generic advice.\n"
-                            : "- They lift, but never following a schedule inside the application, so"
-                                    + " there is no set-by-set record. Never tell them they have not"
-                                    + " trained in the gym - they have, and it is listed above. If you"
-                                    + " want the detail, say what following one schedule here would"
-                                    + " let you see that a duration cannot show.\n");
-                    break;
-                }
-                text.append("- Sessions actually tracked, newest first:\n");
-                LocalDate gymToday = now.today();
-                for (WorkoutSessionSummary session : done) {
-                    LocalDate day = session.startedAt().atZone(now.zone()).toLocalDate();
-                    long daysAgo = java.time.temporal.ChronoUnit.DAYS.between(day, gymToday);
-                    text.append("  - ").append(day)
-                            .append(", \"").append(session.planName()).append("\": ")
-                            .append(session.completedSets()).append(" of ")
-                            .append(session.totalSets()).append(" sets completed");
-                    // Unfinished is worth saying while it can still be acted on, and misleading
-                    // afterwards. Two days is the boundary: after that the athlete's next gym
-                    // session is a new one from a schedule, not the resumption of an old one, so
-                    // the row becomes a fact about a past session instead of an open task.
-                    if (!session.isFinished() && daysAgo <= STALE_SESSION_DAYS) {
-                        text.append(", LEFT UNFINISHED and recent enough to matter");
-                    } else if (!session.isFinished()) {
-                        text.append(", left part-done ").append(daysAgo)
-                                .append(" days ago and CLOSED HISTORY: never tell them to finish")
-                                .append(" it, the next gym session is a new one");
-                    }
-                    if (session.deviatedCount() > 0) {
-                        // The athlete changed reps or weight away from what the schedule said. It is
-                        // the most informative number here: it says the written plan and the real
-                        // one have drifted apart, and by how much.
-                        text.append(", ").append(session.deviatedCount())
-                                .append(" set(s) changed from what the schedule prescribes");
-                    }
-                    text.append('\n');
-                }
-                text.append("- Use these. Name a schedule, a date, or a completion figure in your"
-                        + " recommendation; advice about gym training that mentions none of them is"
-                        + " advice this athlete has no reason to read.\n");
-                text.append("- But a completion figure the athlete has already explained is not a"
-                        + " finding: read the notes above before you name one as a shortfall. Rule"
-                        + " 8b, and this section is where it goes wrong most, because incomplete"
-                        + " sets are the easiest number here to mistake for a problem.\n");
-            }
         }
         text.append(subjectRuleFor(box));
         return text.toString();
@@ -1877,12 +1730,6 @@ public class DashboardCommentService {
                     a possibility, never a diagnosis - and only where the side and the place are
                     written in the facts: this card cannot ask them, so where they are not, leave
                     that reading to the chat, where they can tell you.""";
-            case PLANS -> """
-                    GYM TRAINING and nothing else: the schedules, which to run next, what was
-                    completed and what was skipped, and how the weights are progressing. Do not
-                    discuss running here - not pace, not cadence, not stride length - however
-                    interesting the running figures are. Running has its own card. An athlete
-                    opening the gym schedules wants to know which schedule to do.""";
             case NUTRITION -> """
                     eating and drinking: what has been eaten, what is left of the day's targets, and
                     what the training planned or already done means for it. Training is context

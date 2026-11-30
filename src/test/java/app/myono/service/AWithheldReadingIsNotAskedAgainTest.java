@@ -149,13 +149,13 @@ class AWithheldReadingIsNotAskedAgainTest {
         onFile.put(DashboardBox.LAST_SESSION, new BoxAdvice(
                 "<p>Per il ginocchio prendi un Oki prima del lungo.</p>", Instant.now(), TODAY,
                 false, 1, "f"));
-        onFile.put(DashboardBox.PLANS, new BoxAdvice("<p>Settimana regolare: continua così.</p>",
+        onFile.put(DashboardBox.NUTRITION, new BoxAdvice("<p>Settimana regolare: continua così.</p>",
                 Instant.now(), TODAY, false, 1, "f"));
 
         Map<DashboardBox, BoxAdvice> shown = service.stored(ATHLETE);
 
         assertThat(shown).doesNotContainKeys(DashboardBox.LOAD, DashboardBox.LAST_SESSION)
-                .containsKey(DashboardBox.PLANS);
+                .containsKey(DashboardBox.NUTRITION);
     }
 
     /** Asked again with the same facts - a reload that races the first fetch - it says why, free. */

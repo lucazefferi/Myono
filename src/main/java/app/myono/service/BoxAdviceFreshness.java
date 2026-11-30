@@ -52,7 +52,7 @@ public class BoxAdviceFreshness {
      * advice was written against a picture that no longer holds — including the two that were
      * refreshing on a daily and weekly clock and would have carried a stale week for hours.
      *
-     * <p>So a workout invalidates all four. It is advice about a moment; when the moment changes,
+     * <p>So a workout invalidates all of them (four until 30/11, when the gym schedules' comment went). It is advice about a moment; when the moment changes,
      * so does the advice.
      *
      * <p>The eating card is not here, and it is a choice rather than an oversight. It would honour
@@ -62,7 +62,7 @@ public class BoxAdviceFreshness {
      * for that, one tap away, and pressing it after training is a decision rather than a bill.
      */
     private static final DashboardBox[] INVALIDATED_BY_A_WORKOUT = {
-        DashboardBox.LOAD, DashboardBox.VOLUME, DashboardBox.LAST_SESSION, DashboardBox.PLANS
+        DashboardBox.LOAD, DashboardBox.VOLUME, DashboardBox.LAST_SESSION
     };
 
     private final DashboardCommentService advice;

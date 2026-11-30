@@ -207,30 +207,6 @@ class CoachCoherenceTest {
     }
 
     /**
-     * The gym card, on both counts.
-     *
-     * <p>Zero sets logged means the session never happened, so it is not in the prompt at all — the
-     * only reliable way to stop a model commenting on something. And a genuinely half-done session
-     * stops being an open task after two days.
-     */
-    @Test
-    @DisplayName("a schedule opened and never trained is left out, and an old one is closed history")
-    void staleGymSessionsStopBeingTheSubject() throws IOException {
-        String source = source();
-
-        assertThat(source)
-                .as("false starts never reach the prompt")
-                .contains(".filter(session -> session.completedSets() > 0)");
-        assertThat(source).contains("STALE_SESSION_DAYS");
-        assertThat(source)
-                .contains("daysAgo <= STALE_SESSION_DAYS")
-                .contains("CLOSED HISTORY: never tell them to finish");
-        assertThat(DashboardCommentService.STALE_SESSION_DAYS)
-                .as("two days: after that the next gym session is a new one")
-                .isEqualTo(2);
-    }
-
-    /**
      * The week is Monday to Sunday, said to the coach in those words.
      *
      * <p>Reported as a "NO!": the advice kept describing a week that started seven days ago. The

@@ -47,26 +47,6 @@ class BoxSubjectTest {
     }
 
     /**
-     * The reported one, in the strongest terms the prompt allows.
-     *
-     * <p>An athlete opening the gym schedules wants to know which schedule to do. Cadence is
-     * genuinely useful and belongs on the card about running.
-     */
-    @Test
-    @DisplayName("the gym schedules card is forbidden from discussing running")
-    void theGymCardStaysOnGymTraining() throws IOException {
-        String source = source();
-
-        assertThat(source).contains("GYM TRAINING and nothing else");
-        assertThat(source)
-                .as("named specifically, because these are the three it kept reaching for")
-                .contains("not pace, not cadence, not stride length");
-        assertThat(source)
-                .as("and told where that subject does belong, so the rule is a redirection")
-                .contains("Running has its own card");
-    }
-
-    /**
      * The whole day, and the balance between disciplines.
      *
      * <p>Both halves of what was asked for: the card must read the day rather than the newest row,

@@ -131,12 +131,10 @@ class NoteAgeingTest {
     void aNoteThatExplainsAFigureSettlesIt() throws IOException {
         String boxes = read(BOXES);
 
+        // Until 30/11 the reminder also sat beside the completion figures of the gym schedules' comment; that comment is
+        // gone (Luca: «Toglilo del tutto»), and the rule stays where every box reads it.
         assertThat(boxes)
-                .contains("A NOTE THAT EXPLAINS A FIGURE HAS ALREADY SETTLED IT")
-                .as("and the reminder sits beside the figures it applies to, not only in the rules"
-                        + " thirty lines up: incomplete sets are the easiest number here to mistake"
-                        + " for a problem")
-                .contains("a completion figure the athlete has already explained is not a");
+                .contains("A NOTE THAT EXPLAINS A FIGURE HAS ALREADY SETTLED IT");
     }
 
     private static String read(Path path) throws IOException {

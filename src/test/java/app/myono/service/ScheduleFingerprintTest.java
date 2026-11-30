@@ -25,33 +25,30 @@ import app.myono.repository.DashboardCommentRepository;
 import app.myono.repository.UserGoalRepository;
 
 /**
- * Deleting a gym schedule makes the advice about it out of date.
+ * Quando un commento della Home si riscrive: la sua impronta, riquadro per riquadro.
  *
- * <p>Reported from a screenshot: the schedules card was telling the athlete to follow a programme
- * called "Lucrezia", which he had deleted. Nothing was going to take that sentence down. Advice is
- * rewritten when its fingerprint moves, the fingerprint was made of the week's figures, readiness,
- * the plan counters and the newest activity — and deleting a schedule moves none of those. The card
- * was, correctly by its own rules, perfectly fresh and completely wrong.
+ * <p>Nata per il riquadro delle schede di palestra (da cui il nome): consigliava una scheda che l'atleta aveva cancellato,
+ * perché l'impronta era fatta delle cifre della settimana e cancellare una scheda non ne muoveva nessuna. Quel commento
+ * non c'è più dal 30/11 (Luca: «Toglilo del tutto»: stava dentro la piega della palestra di oggi e si pagava a ogni
+ * apertura della Home), e con lui le sue prove - un nome cambiato, un contenuto cambiato, una scheda cancellata.
  *
- * <p>What this pins is the rule rather than the symptom: <b>a box's fingerprint must cover the facts
- * its prompt was built from.</b> The schedules block states a count and then names a few schedules
- * with their sizes, so all of that is in the fingerprint, and each of the ways it can change is
- * asserted separately below — a rename, an edit, a deletion.
- *
- * <p>And the other half, which is what makes this affordable: the same change must leave every other
- * card alone. A gym programme renamed is not a reason to spend a completion rewriting the advice
- * about what the athlete ate.
+ * <p>Resta la regola nei due versi: un riquadro si riscrive quando si muove un fatto di cui parla, e <b>non</b> quando si
+ * muove un fatto che non lo riguarda - il giorno e non la sera, le ore e il check-up per il consiglio in testa e non per
+ * l'ultima sessione, e dal 30/11 l'ultima sessione solo per gli allenamenti.
  */
 class ScheduleFingerprintTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2026, 8, 9);
+    /** Gli allenamenti recenti come li dice il riepilogo: fermi, finché una prova non ne fa arrivare uno. */
+    private static final String TRAINING = "gli-allenamenti-di-sempre";
     /** L'istante unico che il servizio riceve in queste prove. */
     private static final app.myono.dto.AthleteNow NOW =
             new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY, java.time.LocalTime.NOON);
 
     private DashboardCommentRepository comments;
-    private TrainingPlanService plans;
+    private PlannedSessionService planned;
+    private MemoryService memory;
     /** The shared figures, handed to needingAdvice the way the dashboard hands it its own. */
     private DashboardSummary summary;
     private DashboardCommentService service;
@@ -65,7 +62,7 @@ class ScheduleFingerprintTest {
     @BeforeEach
     void setUp() {
         comments = mock(DashboardCommentRepository.class);
-        plans = mock(TrainingPlanService.class);
+        memory = mock(MemoryService.class);
 
         clock = mock(AthleteClock.class);
         when(clock.zoneOf(any(UUID.class))).thenReturn(ZoneId.of("UTC"));
@@ -79,12 +76,14 @@ class ScheduleFingerprintTest {
         // The shared figures never move in this test. Anything that changes is a schedule, which is
         // the whole question: does a fingerprint made only of these figures notice?
         when(summary.factsFingerprint()).thenReturn("42p-aaaaaaaaaaaaaaaaaaaaaaaa");
+        // Gli allenamenti recenti da soli, per il riquadro dell'ultima sessione (30/11).
+        when(summary.trainingFacts()).thenReturn(TRAINING);
         when(dashboard.summaryFor(any(UUID.class))).thenReturn(summary);
 
         // The athlete has nothing dated, which is what the real service returns as "none". Stubbed
         // because a mock answers null for a String, and the fingerprint is hashed - a null there
         // fails inside the digest rather than where the test could explain it.
-        PlannedSessionService planned = mock(PlannedSessionService.class);
+        planned = mock(PlannedSessionService.class);
         when(planned.agenda(any(UUID.class))).thenReturn(new app.myono.service.PlannedSessionService.Agenda("none", java.util.List.of()));
 
         service = new DashboardCommentService(
@@ -93,10 +92,10 @@ class ScheduleFingerprintTest {
                 dashboard,
                 mock(NutritionService.class),
                 mock(DailyEnergyService.class),
-                plans,
+                mock(TrainingPlanService.class),
                 mock(WorkoutSessionService.class),
                 mock(UserGoalRepository.class),
-                mock(MemoryService.class),
+                memory,
                 clock,
                 mock(UserService.class),
                 mock(TrainingHistoryService.class),
@@ -111,58 +110,6 @@ class ScheduleFingerprintTest {
         when(scheduled.fingerprint(any(UUID.class), org.mockito.ArgumentMatchers.anyList())).thenReturn("");
     }
 
-    /** A schedule as the card lists it: a name and a size, which is all the prompt is given. */
-    private static TrainingPlanView schedule(String name, int exercises, long sets) {
-        return new TrainingPlanView(UUID.randomUUID(), name, null,
-                java.util.Collections.nCopies(exercises, null), sets);
-    }
-
-    private void athleteHas(TrainingPlanView... schedules) {
-        when(plans.all(ATHLETE)).thenReturn(List.of(schedules));
-    }
-
-    /** Advice written today from whatever the schedules were when {@code fingerprintNow} was taken. */
-    private void adviceOnFileFrom(String fingerprint) {
-        when(comments.advice(ATHLETE)).thenReturn(Map.of(DashboardBox.PLANS,
-                new BoxAdvice("<p>Segui Lucrezia.</p>", Instant.now(), TODAY, false, 1, fingerprint)));
-    }
-
-    /**
-     * The reported bug, in one assertion.
-     *
-     * <p>Advice is on file whose fingerprint was taken while the athlete had three schedules. One is
-     * deleted. The box must come back pending.
-     */
-    @Test
-    @DisplayName("deleting a schedule makes the schedules advice pending again")
-    void deletingAScheduleInvalidatesTheAdvice() {
-        athleteHas(schedule("Lucrezia", 9, 27), schedule("A", 4, 12), schedule("B", 5, 15));
-        String withLucrezia = pendingFingerprintFor(DashboardBox.PLANS);
-
-        adviceOnFileFrom(withLucrezia);
-        assertThat(service.needingAdvice(ATHLETE, summary))
-                .as("nothing changed, so nothing to rewrite")
-                .doesNotContain(DashboardBox.PLANS);
-
-        athleteHas(schedule("A", 4, 12), schedule("B", 5, 15));
-        adviceOnFileFrom(withLucrezia);
-        assertThat(service.needingAdvice(ATHLETE, summary))
-                .as("the advice names a schedule that no longer exists")
-                .contains(DashboardBox.PLANS);
-    }
-
-    /** Renaming counts too: the card quotes the name, so the old sentence is wrong. */
-    @Test
-    @DisplayName("renaming a schedule invalidates the advice that quoted it")
-    void renamingInvalidatesTheAdvice() {
-        athleteHas(schedule("Lucrezia", 9, 27));
-        String before = pendingFingerprintFor(DashboardBox.PLANS);
-
-        athleteHas(schedule("Gambe", 9, 27));
-        adviceOnFileFrom(before);
-        assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.PLANS);
-    }
-
     /**
      * Il giorno, non la fascia (27/11): gli stessi fatti la sera non riscrivono il commento di mezzogiorno, il giorno dopo
      * sì. Con la fascia il Carico, l'Ultima sessione e i Piani si riscrivevano 3,1-3,3 volte al giorno per atleta, ed erano
@@ -172,60 +119,57 @@ class ScheduleFingerprintTest {
     @Test
     @DisplayName("gli stessi fatti la sera non riscrivono il commento; il giorno dopo sì")
     void theDayRewritesTheAdviceAndTheEveningDoesNot() {
-        athleteHas(schedule("A-Forza", 9, 27));
-        String atNoon = pendingFingerprintFor(DashboardBox.PLANS);
+        String atNoon = pendingSharedFingerprintFor(DashboardBox.LOAD);
 
         when(clock.now(any(UUID.class))).thenReturn(
                 new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY, java.time.LocalTime.of(21, 30)));
-        adviceOnFileFrom(atNoon);
-        assertThat(service.needingAdvice(ATHLETE, summary)).as("la sera, niente di nuovo").doesNotContain(DashboardBox.PLANS);
+        adviceOnFile(DashboardBox.LOAD, atNoon);
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("la sera, niente di nuovo").doesNotContain(DashboardBox.LOAD);
 
         when(clock.now(any(UUID.class))).thenReturn(
                 new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY.plusDays(1), java.time.LocalTime.of(9, 0)));
-        adviceOnFileFrom(atNoon);
-        assertThat(service.needingAdvice(ATHLETE, summary)).as("il giorno dopo").contains(DashboardBox.PLANS);
+        adviceOnFile(DashboardBox.LOAD, atNoon);
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("il giorno dopo").contains(DashboardBox.LOAD);
     }
 
-    /** And editing one: nine exercises becoming eleven is a different schedule to advise on. */
-    @Test
-    @DisplayName("editing a schedule's contents invalidates the advice")
-    void editingInvalidatesTheAdvice() {
-        athleteHas(schedule("A-Forza", 9, 27));
-        String before = pendingFingerprintFor(DashboardBox.PLANS);
-
-        athleteHas(schedule("A-Forza", 11, 33));
-        adviceOnFileFrom(before);
-        assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.PLANS);
+    private void adviceOnFile(DashboardBox box, String fingerprint) {
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
+                new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, fingerprint)));
     }
 
     /**
-     * The other half, and the reason this is not simply added to the shared fingerprint.
-     *
-     * <p>Every box shares one set of figures. If the schedules went into that, renaming a gym
-     * programme would mark the eating card and the last-session card stale as well, and each of them
-     * would spend a completion rewriting a sentence about something that had not changed.
+     * L'ultima sessione ha i suoi fatti (30/11, Luca: «Sì, fallo»): si riscrive quando arriva o cambia un allenamento, non
+     * quando si muovono la settimana, l'anello, il sonno, le sedute in programma o le note. Nei registri del 30/11 si
+     * riscriveva tre volte in sei ore per un atleta, con l'allenamento di ieri sempre quello, dentro la parte automatica
+     * della sua spesa. Il consiglio in testa, che di quei fatti parla, si riscrive come prima.
      */
     @Test
-    @DisplayName("a schedule changing leaves every other card alone")
-    void theOtherCardsAreNotDisturbed() {
-        athleteHas(schedule("A-Forza", 9, 27));
-        // The shared half now carries the dated sessions as well as the figures, because every card
-        // is told about them - see PlannedSessionTest. Nothing dated has changed here, so this value
-        // stays put while the schedules move.
-        String shared = sharedFingerprint();
-
+    @DisplayName("l'ultima sessione si riscrive per un allenamento, non per la settimana, le sedute in programma o le note")
+    void theLastSessionFollowsOnlyTheTraining() {
+        String loadBefore = DashboardCommentService.storable(sharedFacts());
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
-                DashboardBox.NUTRITION,
-                new BoxAdvice("<p>Colazione.</p>", Instant.now(), TODAY, false, 1, shared),
-                DashboardBox.LAST_SESSION,
-                new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1, lastSessionFingerprint(""))));
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, loadBefore),
+                DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
+                        lastSessionFingerprint())));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("niente di nuovo")
+                .doesNotContain(DashboardBox.LOAD).doesNotContain(DashboardBox.LAST_SESSION);
 
-        athleteHas(schedule("Gambe", 11, 33));
+        // La settimana, l'anello, il sonno arrivato: le cifre della pagina si muovono, gli allenamenti no.
+        when(summary.factsFingerprint()).thenReturn("55p-bbbbbbbbbbbbbbbbbbbbbbbb");
+        // Una seduta spostata in programma.
+        when(planned.agenda(any(UUID.class))).thenReturn(
+                new app.myono.service.PlannedSessionService.Agenda("giovedì al posto di mercoledì", java.util.List.of()));
+        // Una nota scritta in chat.
+        app.myono.dto.MemoryEntry note = mock(app.myono.dto.MemoryEntry.class);
+        when(note.id()).thenReturn(UUID.randomUUID());
+        when(note.createdAt()).thenReturn(Instant.parse("2026-08-09T10:00:00Z"));
+        when(memory.listOpen(ATHLETE)).thenReturn(List.of(note));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("la settimana, una seduta spostata e una nota")
+                .contains(DashboardBox.LOAD).doesNotContain(DashboardBox.LAST_SESSION);
 
-        assertThat(service.needingAdvice(ATHLETE, summary))
-                .as("the gym programme changed; what they ate did not")
-                .doesNotContain(DashboardBox.NUTRITION)
-                .doesNotContain(DashboardBox.LAST_SESSION);
+        when(summary.trainingFacts()).thenReturn("un-allenamento-nuovo");
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("un allenamento arrivato")
+                .contains(DashboardBox.LAST_SESSION);
     }
 
     /**
@@ -236,12 +180,11 @@ class ScheduleFingerprintTest {
     @Test
     @DisplayName("le ore cambiate riscrivono il consiglio della giornata, non quello dell'ultima sessione")
     void theHoursLeaveTheLastSessionAlone() {
-        athleteHas();
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1,
                         DashboardCommentService.storable(sharedFacts("ore-di-prima", true))),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
-                        lastSessionFingerprint("ore-di-prima"))));
+                        lastSessionFingerprint())));
 
         assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.LOAD)
                 .doesNotContain(DashboardBox.LAST_SESSION);
@@ -255,13 +198,12 @@ class ScheduleFingerprintTest {
     @Test
     @DisplayName("un check-up nuovo riscrive il consiglio in testa, non quello dell'ultima sessione; lo stesso check-up niente")
     void aCheckUpRewritesTheHeadline() {
-        athleteHas();
         when(summary.checkUpMark()).thenReturn("c1762255860");
         String before = DashboardCommentService.storable(sharedFacts());
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, before),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
-                        lastSessionFingerprint(""))));
+                        lastSessionFingerprint())));
         assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.LOAD)
                 .doesNotContain(DashboardBox.LAST_SESSION);
 
@@ -279,12 +221,11 @@ class ScheduleFingerprintTest {
     @Test
     @DisplayName("il buongiorno arrivato riscrive il consiglio in testa una volta, non quello dell'ultima sessione")
     void theGoodMorningRewritesTheHeadlineOnce() {
-        athleteHas();
         String before = DashboardCommentService.storable(sharedFacts());
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, before),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
-                        lastSessionFingerprint(""))));
+                        lastSessionFingerprint())));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("prima del buongiorno, niente")
                 .doesNotContain(DashboardBox.LOAD).doesNotContain(DashboardBox.LAST_SESSION);
 
@@ -307,7 +248,6 @@ class ScheduleFingerprintTest {
     @Test
     @DisplayName("la scheda di oggi cambiata riscrive il consiglio della giornata, non quello dell'ultima sessione")
     void todaysScheduleRewritesTheDay() {
-        athleteHas();
         String hours = digest(new DaysOff(new WeekAvailabilityService(org.mockito.Mockito.mock(
                 app.myono.repository.WeekAvailabilityRepository.class))).fingerprint(UUID.randomUUID(), NOW.today()));
         when(scheduled.fingerprint(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList()))
@@ -317,7 +257,7 @@ class ScheduleFingerprintTest {
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi gambe.</p>", Instant.now(), TODAY, false, 1, before),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
-                        lastSessionFingerprint(""))));
+                        lastSessionFingerprint())));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("la stessa scheda").doesNotContain(DashboardBox.LOAD);
 
         when(scheduled.fingerprint(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList()))
@@ -336,70 +276,29 @@ class ScheduleFingerprintTest {
      * modello pagata e buttata a ogni tentativo. Non si vedeva da nessuna parte fuorche' nel log:
      * {@code value too long for type character varying(64)}.
      *
-     * <p>L'impronta usata qui e' quella che il servizio accetta ({@link #pendingFingerprintFor}),
+     * <p>L'impronta usata qui e' quella che il servizio accetta ({@link #pendingSharedFingerprintFor}),
      * quindi e' la sua e non una copia.
      */
     @Test
-    @DisplayName("l'impronta salvata sta nella colonna da 64, per le schede e per gli altri riquadri")
+    @DisplayName("l'impronta salvata sta nella colonna da 64, per ogni riquadro")
     void theStoredFingerprintFitsItsColumn() {
-        athleteHas(schedule("Programma di forza per la maratona di primavera", 9, 27),
-                schedule("Scheda B con un nome molto lungo scritto dall'atleta", 5, 15));
-        assertThat(pendingFingerprintFor(DashboardBox.PLANS)).hasSizeLessThanOrEqualTo(64);
+        assertThat(pendingSharedFingerprintFor(DashboardBox.LOAD)).hasSizeLessThanOrEqualTo(64);
         assertThat(pendingSharedFingerprintFor(DashboardBox.LAST_SESSION)).hasSizeLessThanOrEqualTo(64);
     }
 
-    /** La stessa verifica di {@link #pendingFingerprintFor}, per un riquadro senza schede. */
+    /**
+     * L'impronta che il servizio usa adesso per un riquadro: calcolata qui come la calcola lui e poi <em>verificata contro
+     * di lui</em> - un consiglio che la porta va in archivio, e il riquadro non deve tornare da scrivere. Senza la verifica
+     * un algoritmo rispecchiato andrebbe d'accordo con uno rotto.
+     */
     private String pendingSharedFingerprintFor(DashboardBox box) {
-        String candidate = box == DashboardBox.LAST_SESSION ? lastSessionFingerprint("") : sharedFingerprint();
+        String candidate = box == DashboardBox.LAST_SESSION ? lastSessionFingerprint() : sharedFingerprint();
         when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
                 new BoxAdvice("<p>x</p>", Instant.now(), TODAY, false, 1, candidate)));
         assertThat(service.needingAdvice(ATHLETE, summary))
                 .as("the fingerprint this test computed must be the one the service computes")
                 .doesNotContain(box);
         return candidate;
-    }
-
-    /**
-     * The fingerprint the service is currently using for a box.
-     *
-     * <p>{@link BoxAdvice} compares rather than exposes, so the value cannot simply be read off it.
-     * It is computed here the way the service computes it and then <em>checked against the
-     * service</em>: advice carrying the candidate is put on file, and the box must come back not
-     * pending. Without that check a mirrored algorithm would happily agree with a broken one, and
-     * every assertion in this class would pass for the wrong reason.
-     */
-    private String pendingFingerprintFor(DashboardBox box) {
-        String candidate = candidateFingerprint();
-        when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
-                new BoxAdvice("<p>x</p>", Instant.now(), TODAY, false, 1, candidate)));
-        assertThat(service.needingAdvice(ATHLETE, summary))
-                .as("the fingerprint this test computed must be the one the service computes")
-                .doesNotContain(box);
-        return candidate;
-    }
-
-    /**
-     * The schedules half of the fingerprint, mirrored from the service and checked against it.
-     *
-     * <p>Six parts now: the shared figures, the athlete's dated sessions - "none" throughout this
-     * class - the open notes, which are none because the memory service is a bare mock, the open
-     * injuries, none for the same reason, the third of the day, and the schedules this class is
-     * about.
-     *
-     * <p>The last two are what makes the advice follow the athlete rather than only their training:
-     * a note written in the evening and the evening itself both make a morning's sentence stale. The
-     * stretch of day is asked of the same helper the service asks, in the same zone, so the two
-     * cannot drift - and it changes three times a day, which a test that hard-coded "am" would
-     * discover twice a day for the rest of its life.
-     */
-    private String candidateFingerprint() {
-        // Il conto e le prime tre, come le davano count e recent prima del 23/10: l'impronta e' la stessa.
-        List<TrainingPlanView> all = plans.all(ATHLETE);
-        StringBuilder given = new StringBuilder().append(all.size());
-        all.stream().limit(TrainingPlanService.RECENT_ON_DASHBOARD).forEach(plan -> given.append('|').append(plan.name())
-                .append(':').append(plan.exercises().size())
-                .append(':').append(plan.totalSets()));
-        return DashboardCommentService.storable(sharedFacts() + "-" + digest(given.toString()));
     }
 
     /**
@@ -415,9 +314,13 @@ class ScheduleFingerprintTest {
         return DashboardCommentService.storable(sharedFacts());
     }
 
-    /** L'impronta del riquadro dell'ultima sessione: la stessa, senza le ore dell'atleta (04/11). */
-    private String lastSessionFingerprint(String hoursDigest) {
-        return DashboardCommentService.storable(sharedFacts(hoursDigest, false));
+    /**
+     * L'impronta del riquadro dell'ultima sessione (30/11): gli allenamenti recenti, gli infortuni (vuoti) e il giorno. Fino
+     * ad allora quella degli altri senza le ore dell'atleta.
+     */
+    private String lastSessionFingerprint() {
+        return DashboardCommentService.storable(generation() + "-" + TRAINING + "-" + digest("")
+                + "-" + NOW.today());
     }
 
     /**

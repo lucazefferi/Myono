@@ -122,7 +122,6 @@ class TrainingFingerprintTest {
     void aBoxThatWritesOnItsOwnHasNoDailyCeiling() {
         assertThat(DashboardBox.LAST_SESSION.maxWritesPerDay()).isEqualTo(Integer.MAX_VALUE);
         assertThat(DashboardBox.LOAD.maxWritesPerDay()).isEqualTo(Integer.MAX_VALUE);
-        assertThat(DashboardBox.PLANS.maxWritesPerDay()).isEqualTo(Integer.MAX_VALUE);
     }
 
     /**

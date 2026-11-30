@@ -135,11 +135,11 @@ class TheMorningAdviceIsPaidOnceTest {
      * corretto o tolto un referto, il consiglio di «Oggi» e quello delle schede si segnano da riscrivere, e il primo si riscrive.
      */
     @Test
-    @DisplayName("un referto salvato segna da riscrivere il consiglio di Oggi e delle schede, e riscrive quello di Oggi")
+    @DisplayName("un referto salvato segna da riscrivere il consiglio di Oggi, e lo riscrive")
     void aSavedReportRewritesTheLoadAdvice() {
         service.onAReportSaved(new ReportSaved(ATHLETE));
 
-        assertThat(markedStale).containsExactlyInAnyOrder(DashboardBox.LOAD, DashboardBox.PLANS);
+        assertThat(markedStale).containsExactly(DashboardBox.LOAD);
         verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
         assertThat(onFile).containsKey(DashboardBox.LOAD);
     }
