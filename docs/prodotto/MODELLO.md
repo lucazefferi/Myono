@@ -2001,7 +2001,7 @@ from its vocabulary.
    dose, the provider - on
    the home boxes, the gym coach, the photo reader, both plan writers, the meal estimate (its
    description, since 02/10 the only text it writes) and the nightly insight. Since 06/10 a free-text answer
-   that crosses is first written again without what crossed, up to twice (`SafeRewrite`); what still crosses,
+   that crosses is first written again without what crossed, once since 30/11 (it was up to twice; `SafeRewrite`); what still crosses,
    the chat replaces with the fixed reply for its reason, the home leaves out, and the
    others show `coach.output.withheld`. Transcriptions use `screenTranscript`. Each is a line in
    the log (`Model answer on <surface> withheld: <reason>`); the counter `ai.output.withheld` went on 12/11.

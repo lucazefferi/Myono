@@ -1171,7 +1171,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
 - 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
-- 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione si riscrive solo per un allenamento, e una riscrittura sola
+- 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione non si riscrive più per note e sedute spostate, e una riscrittura sola
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
@@ -56130,7 +56130,7 @@ registrazione è contato in UTC per la stessa ragione.
 `TheReplanSheetRendersTest` chiede i giorni senza la scritta «I tuoi giorni» e il titolo «Le tue attività programmate» in cima. Il fuso di palestra e catalogo non ha una prova sua:
 le prove che le costruiscono passano l'orologio.
 
-## 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione si riscrive solo per un allenamento, e una riscrittura sola
+## 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione non si riscrive più per note e sedute spostate, e una riscrittura sola
 
 **Da dove viene.** Luca, con la riga «Automatica» appena rilasciata e Davide fermo al suo 25%: *«Il 25% sembra poco....
 Ragiona su come possiamo consumare di meno»*; alzarlo al 35 avrebbe solo spostato budget dalle domande dell'atleta al coach
@@ -56169,6 +56169,15 @@ l'ultima sessione di ogni atleta si riscrivono, una volta, dentro la sua spesa (
 era inevitabile, perché la sua impronta è cambiata; per il consiglio in testa si poteva evitare solo tenendo nell'impronta il
 testo di un riquadro che non esiste. Detto a Luca prima dell'unione, perché il 30/11 a una riscrittura generale aveva
 risposto *«No, aspetta i dati»*: questa ritira anche i segni dei commenti trattenuti come diagnosi.
+
+**Dalla revisione del critico.** Chi non si allena per cinque giorni paga ancora cinque riscritture dell'ultima sessione,
+una per giorno nuovo: è il prezzo del giorno tenuto, e il titolo non dice «solo per un allenamento». Il prompt dell'ultima
+sessione confronta la seduta fatta con quella in programma: corretta dopo, il commento resta fino al giorno dopo. Le
+istruzioni della riscrittura tiravano in due versi («tieni tutto» e «nel dubbio togli»): ora togliere è l'ultima scelta, una
+frase alla volta, e quello che il motivo dice di tenere resta - per un dolore cosa fare e i segnali d'allarme, per un pasto i
+piatti e le quantità. Un dolore riscrive ancora l'ultima sessione (`aPainStillRewritesTheLastSession`). Le righe `plans` di
+`dashboard_comments` restano fino alla cancellazione dell'account, mai lette: una migrazione per toglierle non vale il rischio
+di un numero di versione in comune con i rami aperti (`OPERAZIONI.md` §9ter ha la query per contarle).
 
 **Non fatto, e perché.** Il ragionamento del modello, che è circa l'80% dell'uscita di un commento, resta com'è (*«No, non
 toccarlo»*). Il consiglio in testa si riscrive ancora a ogni fatto: è il riquadro che di quei fatti parla. Quanto si risparmia

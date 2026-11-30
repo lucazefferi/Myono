@@ -22,7 +22,7 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 
 /**
- * Una risposta fermata dai controlli si riscrive senza quello che l'ha fermata, fino a due volte, e si
+ * Una risposta fermata dai controlli si riscrive senza quello che l'ha fermata, una volta (dal 30/11; erano due), e si
  * ricontrolla: il cibo dal 02/10 (Luca: il coach <i>«deve sempre rispondere»</i>), tutto il resto dal 06/10
  * (Luca, sulla home di Davide: <i>«MAI un messaggio del genere»</i>). Un modello finto fa la riscrittura e il
  * secondo controllo; quello che conta è cosa arriva all'atleta.
@@ -195,10 +195,16 @@ class SafeRewriteTest {
 
         assertThat(read).as("la seconda, che sarebbe passata, non si chiede").isNull();
         assertThat(model.asked).containsExactly("rewrite", "check");
-        assertThat(model.systems.get(0)).contains(SafeRewrite.whatCrossed(CoachTopicPolicy.Crossing.MEDICINE).strip())
+        assertThat(model.systems.get(0)).contains(SafeRewrite.whatCrossed(CoachTopicPolicy.Crossing.MEDICINE).strip());
+        assertThat(model.systems.get(0).replaceAll("\\s+", " "))
                 .contains("YOU REWRITE IT ONCE")
                 .contains("find every sentence that does what WHAT CROSSED names")
-                .contains("Never leave out the training advice");
+                .as("togliere è l'ultima scelta, una frase alla volta, e quello che WHAT CROSSED dice di tenere resta")
+                .contains("Only where a sentence cannot be said that way, leave that one sentence out")
+                .contains("Everything WHAT CROSSED tells you to keep stays");
+        assertThat(SafeRewrite.MEAL_INSTRUCTIONS.replaceAll("\\s+", " ")).as("anche il pasto si riscrive una volta, e il pasto resta")
+                .contains("You rewrite it once")
+                .contains("The dishes and the quantities of the meal they logged always stay");
         assertThat(SafeRewrite.ATTEMPTS).isEqualTo(1);
     }
 

@@ -173,6 +173,25 @@ class ScheduleFingerprintTest {
     }
 
     /**
+     * Un dolore sì (revisione del 30/11): l'ultima sessione dice cosa cambia un dolore, e uno detto dopo la seduta la
+     * riscrive ancora, anche con gli allenamenti fermi.
+     */
+    @Test
+    @DisplayName("un dolore detto dopo la seduta riscrive ancora l'ultima sessione")
+    void aPainStillRewritesTheLastSession() {
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
+                        lastSessionFingerprint())));
+        assertThat(service.needingAdvice(ATHLETE, summary, comments.advice(ATHLETE), List.of()))
+                .as("nessun dolore").doesNotContain(DashboardBox.LAST_SESSION);
+
+        var pain = new app.myono.repository.PainReportRepository.PainReport(app.myono.model.BodyArea.values()[0],
+                app.myono.model.BodyArea.Side.values()[0], 6, TODAY, Instant.parse("2026-08-09T11:00:00Z"));
+        assertThat(service.needingAdvice(ATHLETE, summary, comments.advice(ATHLETE), List.of(pain)))
+                .as("un dolore detto adesso").contains(DashboardBox.LAST_SESSION);
+    }
+
+    /**
      * Le ore dell'atleta non riscrivono il riquadro dell'ultima sessione (04/11): parla dell'allenamento fatto, e il 04/11
      * quattro cambi delle ore in sei minuti l'hanno fatto riscrivere quattro volte. Il consiglio sotto l'anello sì: dice
      * cosa fare, e quando.

@@ -2696,7 +2696,7 @@ rewritten rather than lost, but each one costs a rewrite: worth a look if it rep
 
 Since 02/10 an answer withheld for food, and since 06/10 for any reason - a medicine, a diagnosis, the provider,
 off topic, or a check with no verdict (Luca: *«MAI un messaggio del genere»*) - is rewritten without what crossed
-and checked again, up to twice (`SafeRewrite`), in the chat, under the home boxes, in the gym coach and for the
+and checked again, once since 2026-11-30 (it was up to twice; `SafeRewrite`), in the chat, under the home boxes, in the gym coach and for the
 effectiveness of a session: rows `check:chat rewrite` / `check:one-shot coach rewrite` in `ai_calls`, two per
 rewrite (the rewrite and its check), not counted among the athlete's 25. And the description of a meal estimate
 since 06/10, with its own instructions (the meal as logged, no other meals): `check:meal estimate rewrite`, one
@@ -2725,7 +2725,7 @@ GROUP BY feature ORDER BY 2 DESC;
 **After the deploy of the pain rule (15/11, DECISIONI 2026-11-15 (7)): what to watch.** The coach now reads a pain - the
 muscle it suggests, what it might be - and must put the fixed sentence «Ricorda che non sono un dispositivo medico…»
 in the answer. A reading without it is `DIAGNOSIS`: one rewrite (about 15,000 tokens) and one more check (about 3,000),
-up to twice each, in the `check:` lane, which has no per-athlete cap. Adapting training or giving ice and heat without
+once each since 2026-11-30 (it was up to twice), in the `check:` lane, which has no per-athlete cap. Adapting training or giving ice and heat without
 naming a structure stays `OK`. Two things to read in the first days:
 - **How many `DIAGNOSIS` there are**, and on which surface: `Model answer on <surface> second check withheld: DIAGNOSIS`
   in the log, and the rewrites they cost:
@@ -2965,10 +2965,13 @@ cancellare; era già inattiva (scan S-240).
 The dashboard advice is stored in `dashboard_comments` and keyed, among other things, by a
 fingerprint of the prompt text (`PROMPT_FINGERPRINT`). A deploy that changes the coach's
 instructions changes that fingerprint, so every stored sentence stops matching and is rewritten —
-**one model call per box per athlete, and only for athletes who open the home**. Three boxes: of the five,
-the volume card never writes, and the food card (on `/diet` since 26/09) is about one day, so a prompt
-change does not rewrite it - the day turning does. An active athlete costs three completions once, then
-nothing until their own facts move.
+**one model call per box per athlete, and only for athletes who open the home**. Two boxes since 2026-11-30
+(the advice under the ring and the last session): the gym schedules' comment is gone, the volume card never
+writes, and the food card is about one day, so a prompt change does not rewrite it - the day turning does.
+An active athlete costs two completions once, then nothing until their own facts move. **The release of
+2026-11-30 (DECISIONI 2026-11-30 (12)) is one of these**: removing the schedules' comment moved the fingerprint.
+Rows with `box = 'plans'` stay in `dashboard_comments` until the account is deleted and are never read
+(`DashboardBox.fromId` skips them); in read-only, to count them: `SELECT count(*) FROM dashboard_comments WHERE box = 'plans';`.
 
 Nothing to do about it; it is the intended effect and the same cost the old hand-raised constant
 had. It is written down because the shape of the spend after such a deploy is a burst and not a

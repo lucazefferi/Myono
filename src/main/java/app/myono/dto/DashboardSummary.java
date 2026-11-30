@@ -449,7 +449,7 @@ public record DashboardSummary(
                 // «è arrivato il sonno, i passi [...] e ancora il messaggio è bloccato»): una volta per fonte al giorno.
                 + "/" + (condition == null ? "" : condition.missingInOrder())
                 + "/" + (plannedWeek == null ? "-" : plannedWeek.counters().toString())
-                + "/" + trainingFingerprint();
+                + "/" + trainingFacts();
         return weekPercent() + (isAgainstPlan() ? "p" : "u") + "-" + digestOf(facts);
     }
 
@@ -458,19 +458,10 @@ public record DashboardSummary(
      * salvataggio con (Luca, 04/11: <i>«Dopo check-up deve sempre aggiornarsi immediatamente il consiglio in testa»</i>).
      * L'anello entra nell'impronta a decine, e un check-up che lo spostava da 61 a 63 non faceva riscrivere niente: alle
      * 11:31 il consiglio era quello delle 11:12. Non nell'impronta di tutti ({@link #factsFingerprint()}): un check-up non
-     * cambia cosa si dice dell'ultima sessione o delle schede, e lì costerebbe una riscrittura per riquadro.
+     * cambia cosa si dice dell'ultima sessione, e lì costerebbe una riscrittura.
      */
     public String checkUpMark() {
         return condition == null || condition.checkUp() == null ? "" : "c" + condition.checkUp().getEpochSecond();
-    }
-
-    /**
-     * Gli allenamenti recenti da soli ({@link #trainingFingerprint}), per il riquadro che parla solo di quelli: il commento
-     * dell'ultima sessione si riscrive quando ne arriva, cambia o sparisce uno, non quando si muovono la settimana,
-     * l'anello o il sonno (30/11, {@code DashboardCommentService}).
-     */
-    public String trainingFacts() {
-        return trainingFingerprint();
     }
 
     /**
@@ -489,8 +480,11 @@ public record DashboardSummary(
      * <p>Still cheap. These rows are already on the summary the page has computed - this walks a
      * list of five, it opens no query, and the result is hashed with everything else into the
      * twenty-four characters the column holds.
+     *
+     * <p>Public since 30/11: the last session's comment is rewritten for these alone, not when the week, the ring
+     * or the sleep move ({@code DashboardCommentService}).
      */
-    private String trainingFingerprint() {
+    public String trainingFacts() {
         if (recentActivities.isEmpty()) {
             return "none";
         }
