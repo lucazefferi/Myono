@@ -165,7 +165,8 @@ public class PlanBookService {
             String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
             LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.myono.dto.DisciplineMix mix,
-            Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers, boolean hardBesideOk) {
+            Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers, boolean hardBesideOk)
+            implements java.io.Serializable {
 
         /** Gli scopi in un EnumSet nuovo, nell'ordine dell'enum. */
         private static java.util.EnumSet<app.myono.model.PlanPurpose> inEnumOrder(Set<PlanPurpose> purposes) {
@@ -251,10 +252,18 @@ public class PlanBookService {
      *                    Myono» o per chi non ne ha
      * @param alike       la risposta a «Due attività uguali di fila», con la parola del modulo: {@code si}, {@code mai},
      *                    {@code chiedi} («Quando approvo io», 05/11), o null non risposto (la scelta di prima resta)
+     * @param asked       quello che l'atleta ha chiesto alle schede che scrive Myono (30/11, il modulo a passi): l'obiettivo,
+     *                    la durata, la divisione, l'esperienza, dove, gli esercizi; null, decide Myono
      */
-    public record Gym(List<UUID> cards, String alike) {
+    public record Gym(List<UUID> cards, String alike, app.myono.dto.GymBrief asked) implements java.io.Serializable {
+
+        private static final long serialVersionUID = 1L;
 
         public static final Gym NONE = new Gym(List.of(), null);
+
+        public Gym(List<UUID> cards, String alike) {
+            this(cards, alike, null);
+        }
 
         public Gym {
             cards = cards == null ? List.of() : List.copyOf(new LinkedHashSet<>(cards));

@@ -515,7 +515,11 @@ blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 `GymSkeleton`, quattro candidati per spazio - e il modello sceglieva: il goblet squat come fondamentale di un intermedio, i
 piegamenti al posto della panca per chi corre. Luca: *«è il modello che deve progettare la scheda»*). Una strada sola,
 `GymDesigner`, per la creazione guidata, la chat, le schede dentro un piano e la configurazione iniziale: chi apre un
-ingresso nuovo costruisce un `GymBrief` e chiama `GymBuilder.propose`, non un secondo scrittore. **Le regole di
+ingresso nuovo costruisce un `GymBrief` e chiama `GymBuilder.propose`, non un secondo scrittore. **Le schede dentro un piano hanno
+il loro `GymBrief` dal 30/11**: con «Nuove» «Nuovo piano» chiede le domande del builder (`GymBriefForm.from` sulla mappa del
+modulo, `readForAPlan`), il brief viaggia nella richiesta (`PlanBookService.Gym.asked`) e `GymBuilder.writeForAPlan` lo
+adatta con `GymBrief.forThePlan(count)` - le volte e i giorni sono quelli del piano, e «Una sola» non c'è; senza risposte
+resta `GymBrief.forAPlan`. **Le regole di
 allenamento stanno in `GymRules.TEXT`**, un testo solo, dato al coach come contesto (*«queste regole devono essere
 mantenute, ma devono essere passate come contesto all'IA che fa la scheda»*): una regola nuova di palestra, o una dose che
 Davide cambia, è una frase lì, non una tabella in Java. **Java toglie e controlla solo fatti, mai giudizi**: prima, dal

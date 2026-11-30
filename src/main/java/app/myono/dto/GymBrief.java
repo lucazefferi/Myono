@@ -64,6 +64,15 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
         return new GymBrief(times, false, null, DEFAULT_MINUTES, null, null, null, null, true);
     }
 
+    /**
+     * Le palestre che mancano a un piano, con quello che l'atleta ha chiesto nel suo modulo (30/11, Luca: «non ti permette
+     * di specificare cosa vuoi dalla scheda, come invece fa il builder»): le scelte di questo brief, le volte e i giorni del
+     * piano. Una scheda per volta: con «Una sola» il piano avrebbe una palestra senza scheda.
+     */
+    public GymBrief forThePlan(int count) {
+        return new GymBrief(count, false, split, minutes, focus, experience, place, words, true);
+    }
+
     /** La configurazione iniziale: le volte, la divisione e lo scopo scelti lì. */
     public static GymBrief forOnboarding(int times, GymSplit split, GymFocus focus) {
         return new GymBrief(times, false, split, DEFAULT_MINUTES, focus, null, null, null, false);

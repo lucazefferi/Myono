@@ -1,0 +1,200 @@
+package app.myono.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import app.myono.dto.AthleteIntakeForm;
+import app.myono.dto.GymBrief;
+import app.myono.model.GymFocus;
+import app.myono.model.Role;
+import app.myono.model.SportType;
+import app.myono.security.CurrentUser;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.AthleteEventService;
+import app.myono.service.GymBuilder;
+import app.myono.service.PlanBookService;
+import app.myono.service.PlanFeatures;
+import app.myono.service.PlannedSessionService;
+import app.myono.service.ProgrammeService;
+import app.myono.service.UserService;
+import app.myono.util.RateLimiter;
+
+/**
+ * «Nuovo piano» a passi (30/11, Luca: «il form è troppo lungo e non è molto stile mobile», e «non ti permette di
+ * specificare cosa vuoi dalla scheda, come invece fa il builder delle schede»). Il modulo manda gli stessi campi di prima
+ * più tre cose nuove, e ognuna arriva dove serve: le tessere degli sport, le volte di uno sport solo, la scheda chiesta per
+ * le palestre che Myono scrive, le tre domande di Davide. E un rifiuto riapre il passo che fa la sua domanda.
+ */
+class TheNewPlanStepsTest {
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final UUID PLAN = UUID.randomUUID();
+
+    private final PlanBookService book = mock(PlanBookService.class);
+    private final GymBuilder builder = mock(GymBuilder.class);
+    private final ProgrammeService programme = mock(ProgrammeService.class);
+    private final UserService users = mock(UserService.class);
+    private final PlanBookController controller;
+
+    TheNewPlanStepsTest() {
+        CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
+        when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
+        controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
+                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
+                mock(app.myono.service.OnboardingService.class), builder,
+                mock(app.myono.service.WeekAvailabilityService.class), null, null, users);
+        when(programme.isAvailable()).thenReturn(true);
+        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
+    }
+
+    /** Un piano per migliorare, con le tessere spuntate e i campi della mappa. */
+    private RedirectAttributesModelMap send(List<String> tiles, String schede, Map<String, String> fields) {
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        Map<String, String> all = new HashMap<>(fields);
+        controller.save("IMPROVE_SPORT", null, null, null, "settimane", "8", null, null, null, null, null, null,
+                null, null, null, null, null, null, tiles, schede, null, null, null, null, all, Locale.ITALIAN, redirect);
+        return redirect;
+    }
+
+    private PlanBookService.Request created() {
+        ArgumentCaptor<PlanBookService.Request> request = ArgumentCaptor.forClass(PlanBookService.Request.class);
+        verify(book).create(eq(ATHLETE), request.capture());
+        return request.getValue();
+    }
+
+    @Test
+    @DisplayName("le tessere: la prima spuntata è la disciplina, le altre il mix, con le loro volte")
+    void theFirstTileIsTheDiscipline() {
+        send(List.of("STRENGTH", "RUNNING"), "nuove", Map.of("volte_STRENGTH", "3", "volte_RUNNING", "2"));
+
+        PlanBookService.Request request = created();
+        assertThat(request.discipline()).isEqualTo(SportType.STRENGTH);
+        assertThat(request.mix().isMixed()).isTrue();
+        assertThat(request.daysPerWeek()).as("la somma delle volte").isEqualTo((short) 5);
+    }
+
+    @Test
+    @DisplayName("uno sport solo prende le volte della sua tessera; fuori da 1..7 il piano è rifiutato sul passo 2")
+    void aSingleSportTakesItsTimes() {
+        send(List.of("RUNNING"), null, Map.of("volte_RUNNING", "4"));
+        assertThat(created().daysPerWeek()).isEqualTo((short) 4);
+
+        RedirectAttributesModelMap refused = send(List.of("RUNNING"), null, Map.of("volte_RUNNING", "9"));
+        assertThat(refused.getFlashAttributes().get("planError")).isEqualTo("trainingPlan.error.times");
+        assertThat(refused.getFlashAttributes().get("planStep")).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("«Nuove»: la scheda chiesta (obiettivo, durata, divisione…) arriva a chi scrive le palestre del piano")
+    void theAskedCardReachesTheWriter() {
+        when(builder.writeForAPlan(eq(ATHLETE), anyInt(), anyList(), any())).thenReturn(List.of(UUID.randomUUID()));
+        send(List.of("STRENGTH"), "nuove", Map.of("volte_STRENGTH", "3", "gymFocus", "strength", "gymMinutes", "45",
+                "gymSplit", "coach_decides", "gymExperience", "coach_decides", "gymPlace", "full_gym",
+                "gymPreferences", "niente stacchi"));
+
+        ArgumentCaptor<GymBrief> asked = ArgumentCaptor.forClass(GymBrief.class);
+        verify(builder).writeForAPlan(eq(ATHLETE), eq(3), eq(List.of()), asked.capture());
+        GymBrief brief = asked.getValue();
+        assertThat(brief.focus()).isEqualTo(GymFocus.STRENGTH);
+        assertThat(brief.minutes()).isEqualTo(45);
+        assertThat(brief.words()).isEqualTo("niente stacchi");
+        assertThat(brief.daysByThePlan()).as("i giorni e le volte sono quelli del piano").isTrue();
+        assertThat(brief.forThePlan(2).times()).as("una per palestra mancante").isEqualTo(2);
+        assertThat(brief.forThePlan(2).oneCard()).as("«Una sola» resta nel builder").isFalse();
+    }
+
+    @Test
+    @DisplayName("«Uso le mie»: le domande della scheda non partono, e le schede mancanti si scrivono come prima")
+    void withMineNothingIsAsked() {
+        UUID legs = UUID.randomUUID();
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.save("IMPROVE_SPORT", null, null, null, "settimane", "8", null, null, null, null, null, null,
+                null, null, null, null, null, null, List.of("STRENGTH"), "mie", List.of(legs.toString()), null, null, null,
+                new HashMap<>(Map.of("volte_STRENGTH", "3", "gymFocus", "strength")), Locale.ITALIAN, redirect);
+
+        assertThat(created().gym().asked()).isNull();
+        verify(builder).writeForAPlan(ATHLETE, 2, List.of(legs), null);
+    }
+
+    @Test
+    @DisplayName("le tre domande di Davide si salvano quando il modulo le manda, e solo allora")
+    void theIntakeIsSavedOnlyWhenSent() {
+        send(List.of("RUNNING"), null, Map.of("volte_RUNNING", "3"));
+        verify(users, never()).saveIntake(any(), any());
+
+        send(List.of("STRENGTH"), "nuove", Map.of("volte_STRENGTH", "3", "intent", "più forte", "limitations", "",
+                "dietConditions", "", "noDietConditions", "on"));
+        ArgumentCaptor<AthleteIntakeForm> intake = ArgumentCaptor.forClass(AthleteIntakeForm.class);
+        verify(users).saveIntake(eq(ATHLETE), intake.capture());
+        assertThat(intake.getValue().getIntent()).isEqualTo("più forte");
+        assertThat(intake.getValue().isNoDietConditions()).isTrue();
+    }
+
+    @Test
+    @DisplayName("un rifiuto riapre il passo della sua domanda: lo scopo e il Pro al primo, la gara al secondo, i giorni al terzo")
+    void aRefusalOpensItsStep() {
+        assertThat(PlanBookController.stepOf("trainingPlan.error.purpose")).isEqualTo(1);
+        assertThat(PlanBookController.stepOf(PlanFeatures.Feature.RACE_PLANS.messageKey()))
+                .as("il Pro sta sotto lo scopo, non in «Che gara?»").isEqualTo(1);
+        assertThat(PlanBookController.stepOf("trainingPlan.error.raceDate")).isEqualTo(2);
+        assertThat(PlanBookController.stepOf("trainingPlan.error.noDays")).isEqualTo(3);
+        assertThat(PlanBookController.stepOf("trainingPlan.error.cards")).isEqualTo(4);
+        assertThat(PlanBookController.stepOf("event.error.tooFast")).as("un tetto, non una domanda")
+                .isEqualTo(PlanBookController.LAST_STEP);
+        assertThat(PlanBookController.stepOf("qualcos'altro")).isEqualTo(PlanBookController.LAST_STEP);
+
+        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(null, "trainingPlan.error.purpose", null));
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.save(null, null, null, null, "settimane", "8", null, null, null, null, null, null, null, null, null, null,
+                null, null, List.of("RUNNING"), null, null, null, null, null, new HashMap<>(), Locale.ITALIAN, redirect);
+        assertThat(redirect.getFlashAttributes().get("planStep")).as("il servizio rifiuta senza scopo: il passo 1").isEqualTo(1);
+    }
+
+    /** Ogni rifiuto che la pagina può ricevere ha il suo passo scritto: una chiave nuova senza passo tornerebbe all'ultimo. */
+    @Test
+    @DisplayName("ogni rifiuto del controller e del servizio dei piani ha il suo passo nella tabella")
+    void everyRefusalHasItsStep() throws IOException {
+        // Il servizio rifiuta con le sue chiavi, tutte; il controller con refused(...) (la tabella è sua, e non conta).
+        Pattern anyKey = Pattern.compile("\"((?:trainingPlan|event)\\.error\\.[a-zA-Z.]+)\"");
+        Pattern refused = Pattern.compile("refused\\(\"([a-zA-Z.]+)\"");
+        Set<String> refusals = Stream.concat(
+                        anyKey.matcher(Files.readString(Path.of("src/main/java/app/myono/service/PlanBookService.java"),
+                                StandardCharsets.UTF_8)).results(),
+                        refused.matcher(Files.readString(Path.of("src/main/java/app/myono/controller/PlanBookController.java"),
+                                StandardCharsets.UTF_8)).results())
+                .map(found -> found.group(1))
+                .collect(Collectors.toSet());
+        refusals.add(PlanFeatures.Feature.RACE_PLANS.messageKey());
+
+        assertThat(refusals).as("le chiavi trovate").contains("trainingPlan.error.purpose", "trainingPlan.error.cards");
+        assertThat(PlanBookController.STEP_OF_A_REFUSAL.keySet()).containsAll(refusals);
+        assertThat(PlanBookController.STEP_OF_A_REFUSAL.values()).allMatch(step -> step >= 1
+                && step <= PlanBookController.LAST_STEP);
+    }
+}

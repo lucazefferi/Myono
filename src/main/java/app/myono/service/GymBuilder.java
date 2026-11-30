@@ -245,12 +245,20 @@ public class GymBuilder {
      * @return gli id delle schede scritte, nell'ordine; vuoto quando non si è potuto
      */
     public List<UUID> writeForAPlan(UUID userId, int count, List<UUID> alongside) {
+        return writeForAPlan(userId, count, alongside, null);
+    }
+
+    /**
+     * Lo stesso, con quello che l'atleta ha chiesto nel modulo di «Nuovo piano» (30/11): l'obiettivo, la durata, la
+     * divisione, l'esperienza, dove e gli esercizi, come nel builder. Null, decide Myono.
+     */
+    public List<UUID> writeForAPlan(UUID userId, int count, List<UUID> alongside, GymBrief asked) {
         if (userId == null || count <= 0) {
             return List.of();
         }
         List<SessionLoads.Shape> shapes = alongside == null || alongside.isEmpty() ? List.of()
                 : shapesOf(userId, alongside);
-        GymDraft draft = propose(userId, GymBrief.forAPlan(count), shapes);
+        GymDraft draft = propose(userId, asked == null ? GymBrief.forAPlan(count) : asked.forThePlan(count), shapes);
         if (draft.failed() || draft.cards().isEmpty()) {
             return List.of();
         }

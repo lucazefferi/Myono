@@ -18,7 +18,9 @@ import app.myono.model.GymSplit;
  * è un numero da 1 a 7. Dal 14/10 i giorni non arrivano dal modulo; dal 28/11 li propone il coach che progetta le
  * schede, guardando la settimana ({@code GymDesigner}), e fino ad allora li sceglieva Java dalle volte.
  */
-public class GymBriefForm {
+public class GymBriefForm implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String gymTimes;
     private String gymCards;
@@ -49,6 +51,34 @@ public class GymBriefForm {
         return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
                 GymFocus.fromId(gymFocus), GymExperience.fromId(gymExperience), GymPlace.fromId(gymPlace),
                 preferences(gymPreferences), false), null);
+    }
+
+    /**
+     * Il modulo di «Nuovo piano» (30/11): gli stessi campi del builder, letti dalla mappa dei campi del modulo, che li manda
+     * accanto ai suoi. Null quando il modulo non li ha mandati - «Uso le mie», o la parte della palestra spenta -: decide
+     * Myono, come prima.
+     */
+    public static GymBriefForm from(java.util.Map<String, String> fields) {
+        if (fields == null || !fields.containsKey("gymFocus")) {
+            return null;
+        }
+        GymBriefForm form = new GymBriefForm();
+        form.setGymSplit(fields.get("gymSplit"));
+        form.setGymMinutes(fields.get("gymMinutes"));
+        form.setGymFocus(fields.get("gymFocus"));
+        form.setGymExperience(fields.get("gymExperience"));
+        form.setGymPlace(fields.get("gymPlace"));
+        form.setGymPreferences(fields.get("gymPreferences"));
+        return form;
+    }
+
+    /**
+     * Le scelte per le palestre di un piano: le volte non si chiedono (le dice il piano, e {@link GymBrief#forThePlan} le
+     * mette), una scheda per volta, e un'opzione sconosciuta torna a «decide Myono» come in {@link #read}.
+     */
+    public GymBrief readForAPlan() {
+        return new GymBrief(1, false, GymSplit.fromId(gymSplit), minutes(gymMinutes), GymFocus.fromId(gymFocus),
+                GymExperience.fromId(gymExperience), GymPlace.fromId(gymPlace), preferences(gymPreferences), true);
     }
 
     /** Un numero da 1 a 7, o null. */

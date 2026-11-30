@@ -38,9 +38,12 @@ class FormFieldStyleTest {
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
     private static final Path TEMPLATES = Path.of("src/main/resources/templates");
 
-    /** Drawn by rules of their own, on purpose. Each has its own block in the stylesheet. */
+    /**
+     * Drawn by rules of their own, on purpose. Each has its own block in the stylesheet. The range is the gym session's
+     * length in «Nuovo piano» (30/11, `.plan-range`): a slider, not a box to type into, so no pill.
+     */
     private static final Set<String> ALTROVE =
-            Set.of("submit", "button", "reset", "hidden", "checkbox", "radio", "file", "image");
+            Set.of("submit", "button", "reset", "hidden", "checkbox", "radio", "file", "image", "range");
 
     @Test
     @DisplayName("every input type an athlete types into is in the shared field rule")
