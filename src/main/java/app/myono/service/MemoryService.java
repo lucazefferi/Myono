@@ -1019,6 +1019,19 @@ public class MemoryService {
     }
 
     /**
+     * Le note ancora vere prese da {@link #listAll}, già letto dalla pagina, nello stesso ordine di {@link #listOpen}: le
+     * aperte stanno in testa all'elenco completo, dalla più nuova (30/11: la Home leggeva le note due volte, una per la pagina
+     * e una per l'impronta dei riquadri, TheHomeCountsItsQueriesIT). Null quando l'elenco è arrivato al tetto e potrebbe non
+     * averle tutte: allora chi chiama legge {@link #listOpen}.
+     */
+    public static List<MemoryEntry> openOf(List<MemoryEntry> all) {
+        if (all == null || all.size() >= MAX_MEMORIES_PER_USER) {
+            return null;
+        }
+        return all.stream().filter(note -> note.isOpen() && !note.isHidden()).toList();
+    }
+
+    /**
      * How many habits the night may write for one athlete.
      *
      * <p>Twenty: an active athlete has ten or fifteen facts the record supports, and twenty of them

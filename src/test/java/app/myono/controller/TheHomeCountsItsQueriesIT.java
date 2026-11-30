@@ -160,6 +160,12 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // 20/11, una in meno del 15/11) → 59, lunedì 64 → 60, gli altri giorni 54 come prima (la carta non c'è). Il tetto
         // scende a 60. Che le letture arrivino fino in fondo al riorganizzatore lo vede solo questa prova, la domenica e il
         // lunedì: gli altri giorni conta 54.
+        // Dal 25/11 (398a835) rossa su main: 62 il lunedì 30/11. Stampate le istruzioni con la loro pila, una era nuova - i
+        // chilometri di corsa delle sedute Hyrox fatte, in una query loro accanto a quella degli allenamenti della settimana
+        // (WeekProgressRepository.since) - e una doppia da prima: le note del coach, lette tutte per la pagina e di nuovo le
+        // sole aperte per l'impronta dei riquadri. Ora la corsa dell'Hyrox sta nella stessa lettura degli allenamenti, e le
+        // note aperte l'impronta le prende da quelle che la pagina ha letto (OnePageReads.notesRead, MemoryService.openOf):
+        // 60, sul tetto, senza alzarlo.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
     }
 
