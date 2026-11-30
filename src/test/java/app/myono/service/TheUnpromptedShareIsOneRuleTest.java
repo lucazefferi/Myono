@@ -32,6 +32,20 @@ class TheUnpromptedShareIsOneRuleTest {
                 .contains("c.feature = '" + AiBudgetGuard.NOTE_FOLLOW_UP + "'");
     }
 
+    /**
+     * E la riga «Automatica» della pagina «Utenti» (30/11), che conta la stessa parte nella sua query: un fatto del sorgente,
+     * perché la query è SQL nativo in un metodo che prende array per atleta. Le tre corsie, tre volte (entrata, cache, uscita).
+     */
+    @Test
+    @DisplayName("la query della pagina «Utenti» conta le stesse righe")
+    void theAdminPageNamesTheSameRows() throws java.io.IOException {
+        String source = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/java/app/myono/repository/AdminUsersRepository.java"));
+        assertThat(source.split("c\\.feature LIKE '" + AiBudgetGuard.ADVICE_PREFIX + "%'", -1)).hasSize(4);
+        assertThat(source.split("c\\.feature LIKE '" + AiBudgetGuard.DAY_MESSAGE_PREFIX + "%'", -1)).hasSize(4);
+        assertThat(source.split("c\\.feature = '" + AiBudgetGuard.NOTE_FOLLOW_UP + "'", -1)).hasSize(4);
+    }
+
     @Test
     @DisplayName("sono automatici i commenti, i messaggi della giornata e la domanda su una nota; il resto no")
     void theRowsThatCount() {

@@ -476,4 +476,57 @@ class AdminUsersTest {
         assertThat(AdminUsers.dayMax(pro, friday, share, cap, new java.math.BigDecimal("0.60"), new java.math.BigDecimal("1.00")))
                 .as("la settimana è già oltre: zero, mai sotto").isEqualByComparingTo("0");
     }
+
+    /**
+     * La parte automatica (30/11, Luca con Davide al 34% della settimana e senza commenti: «prima ragiona bene il calcolo»):
+     * la spesa della settimana nelle corsie che l'app usa da sola, sul massimo di oggi che il guardiano usa davvero
+     * ({@link MonthlySpend#unpromptedMax}), e il massimo della settimana accanto. «Senza limiti» non ce l'ha.
+     */
+    @Test
+    @DisplayName("la riga «Automatica»: la spesa automatica della settimana sul massimo del guardiano, e la settimana intera")
+    void theAutomaticShareIsOnTheRow() {
+        UUID pro = UUID.randomUUID();
+        // Pro dal 19/11: domenica 22 è il quarto giorno della sua settimana, e il massimo di oggi (5/7) non è quello della
+        // settimana. Con un giorno verso la fine i due coincidono, e la prova non distinguerebbe.
+        Instant proSince = Instant.parse("2026-11-19T08:00:00Z");
+        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(java.util.List.of(
+                        row(me, "luca@example.test", "PRO", false, null, null, proSince),
+                        row(pro, "pro@example.test", "PRO", false, null, proSince, proSince)));
+        when(meter.weekUnpromptedForAthletes(any())).thenReturn(java.util.Map.of(pro, new java.math.BigDecimal("0.04")));
+
+        java.util.List<app.myono.dto.AdminUsersPage.Line> lines = users.page(me, 0, null).members();
+
+        assertThat(lines.get(0).figures().automatic()).as("«Senza limiti» non ha una parte automatica").isNull();
+        app.myono.dto.AdminFigures.Automatic automatic = lines.get(1).figures().automatic();
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 11, 22);
+        AthletePlans.InForce inForce = new AthletePlans.InForce(PlanInForce.PRO, null, proSince);
+        RenewalMonth month = RenewalMonth.of(inForce, today);
+        java.math.BigDecimal share = java.math.BigDecimal.ONE.divide(java.math.BigDecimal.valueOf(month.weeks().size()), 10,
+                java.math.RoundingMode.HALF_UP);
+        assertThat(automatic.today().dollars()).isEqualByComparingTo("0.04");
+        assertThat(automatic.today().dollarsMax())
+                .isEqualByComparingTo(MonthlySpend.unpromptedMax(month.weekOf(today), today, share));
+        assertThat(automatic.today().dollarsMax()).as("il massimo di oggi è meno di quello della settimana")
+                .isLessThan(automatic.weekMax());
+        assertThat(automatic.weekMax()).isEqualByComparingTo(MonthlySpend.unpromptedWeekMax(share));
+    }
+
+    /**
+     * La spiegazione in cima alla pagina (30/11, Luca: «Spiega nella sezione sopra come viene calcolato»): i due numeri del Pro
+     * che la frase dice sono quelli del guardiano, il massimo della settimana e quello del primo giorno di sette.
+     */
+    @Test
+    @DisplayName("«Come funzionano i limiti»: la parte automatica del Pro con i numeri del guardiano")
+    void theLimitsSayTheAutomaticShareAsTheGuardCountsIt() {
+        app.myono.dto.LimitsSummary limits = users.limits();
+        Instant since = Instant.parse("2026-11-19T08:00:00Z");
+        java.time.LocalDate firstDay = java.time.LocalDate.of(2026, 11, 19);
+        RenewalMonth.Week week = RenewalMonth.of(new AthletePlans.InForce(PlanInForce.PRO, null, since), firstDay)
+                .weekOf(firstDay);
+        assertThat(week.days()).isEqualTo(7);
+        assertThat(limits.proUnpromptedWeek()).isEqualByComparingTo(MonthlySpend.unpromptedWeekMax(limits.proWeek()));
+        assertThat(limits.proUnpromptedFirstDay()).isEqualByComparingTo(
+                MonthlySpend.unpromptedMax(week, firstDay, limits.proWeek()).setScale(4, java.math.RoundingMode.HALF_UP));
+    }
 }

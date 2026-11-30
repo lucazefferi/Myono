@@ -18,7 +18,8 @@ the carry-over inside the week; DECISIONI 2026-11-28): the per-action counters (
 plans' daily token cap are set to zero in `application.properties`, which in `PlanCaps` means «this period is not counted».
 The bucket code stays and a number put back turns it on again; do not add a new per-action counter as a quota - a new
 surface is bounded by the spend, by the per-minute limiter, and, if the application writes on its own, by the unprompted
-share (`AiBudgetGuard.isUnprompted`, 25% of the week). The usage bar every athlete sees is that spend (`UsageBar`).
+share (`AiBudgetGuard.isUnprompted`, 25% of the week; its maximum up to today is `MonthlySpend.unpromptedMax`, one
+method for the guard and the «Utenti» page, 30/11). The usage bar every athlete sees is that spend (`UsageBar`).
 
 - **Every caller writes to the one ledger.** The daily cap used to be counted from stored chat
   messages, so the gym coach — which calls the model and writes no message — spent budget the count

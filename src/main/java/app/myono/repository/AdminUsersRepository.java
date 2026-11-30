@@ -163,18 +163,20 @@ public class AdminUsersRepository {
 
     /**
      * Quello che {@link #spendFrom} restituisce: un atleta, un modello, i token di oggi, della settimana e del mese del suo
-     * piano, e del mese vero (dal giorno in cui il piano è cambiato davvero, 28/11).
+     * piano, e del mese vero (dal giorno in cui il piano è cambiato davvero, 28/11); e della settimana, solo le corsie che
+     * l'app usa da sola (30/11, la riga «Automatica»: le stesse tre di {@code AiBudgetGuard.isUnprompted}, scritte come testo
+     * come in {@link AiCallRepository#spentInTheMonthBefore}, e {@code TheUnpromptedShareIsOneRuleTest} le tiene uguali).
      * Le stesse cifre di {@link AiCallRepository.ModelSpend}, che {@code AiSpendMeter} mette in dollari.
      */
     public record Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
             long monthCached, long monthOut, long weekIn, long weekCached, long weekOut, long realIn, long realCached,
-            long realOut)
+            long realOut, long weekUnpromptedIn, long weekUnpromptedCached, long weekUnpromptedOut)
             implements AiCallRepository.UserModelSpend {
 
         /** Senza la settimana e il mese vero: per le prove che costruiscono una riga a mano. */
         public Spend(UUID userId, String model, long todayIn, long todayCached, long todayOut, long monthIn,
                 long monthCached, long monthOut) {
-            this(userId, model, todayIn, todayCached, todayOut, monthIn, monthCached, monthOut, 0, 0, 0, 0, 0, 0);
+            this(userId, model, todayIn, todayCached, todayOut, monthIn, monthCached, monthOut, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
 
         @Override
@@ -268,7 +270,13 @@ public class AdminUsersRepository {
                        COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.week_from), 0) AS week_out,
                        COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_in,
                        COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_cached,
-                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_out
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_out,
+                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.week_from AND (c.feature LIKE 'advice:%'
+                           OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')), 0) AS week_unprompted_in,
+                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.week_from AND (c.feature LIKE 'advice:%'
+                           OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')), 0) AS week_unprompted_cached,
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.week_from AND (c.feature LIKE 'advice:%'
+                           OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')), 0) AS week_unprompted_out
                   FROM starts s
                   JOIN ai_calls c ON c.user_id = s.user_id AND c.created_at >= LEAST(s.month_from, s.day, s.real_from)
                  GROUP BY c.user_id, c.model
@@ -286,7 +294,9 @@ public class AdminUsersRepository {
                         rs.getLong("today_in"), rs.getLong("today_cached"), rs.getLong("today_out"),
                         rs.getLong("month_in"), rs.getLong("month_cached"), rs.getLong("month_out"),
                         rs.getLong("week_in"), rs.getLong("week_cached"), rs.getLong("week_out"),
-                        rs.getLong("real_in"), rs.getLong("real_cached"), rs.getLong("real_out")));
+                        rs.getLong("real_in"), rs.getLong("real_cached"), rs.getLong("real_out"),
+                        rs.getLong("week_unprompted_in"), rs.getLong("week_unprompted_cached"),
+                        rs.getLong("week_unprompted_out")));
     }
 
     private static Instant instant(Timestamp at) {
