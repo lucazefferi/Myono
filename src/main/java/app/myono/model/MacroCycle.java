@@ -176,6 +176,13 @@ public class MacroCycle {
     @Column(name = "beside_others", nullable = false)
     private boolean besideOthers;
 
+    /**
+     * Accanto agli altri, due sedute dure nello stesso giorno si mettono dove il piano non trova un'altra disposizione, e la
+     * proposta le elenca perché l'atleta le approvi (V264, 30/11, Luca: «le chiede all'atleta»); falso, quelle sedute saltano.
+     */
+    @Column(name = "hard_beside_ok", nullable = false)
+    private boolean hardBesideOk;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -532,6 +539,16 @@ public class MacroCycle {
 
     public void setBesideOthers(boolean besideOthers) {
         this.besideOthers = besideOthers;
+        touch();
+    }
+
+    /** Se, accanto agli altri, due sedute dure nello stesso giorno sono approvate (V264). */
+    public boolean isHardBesideOk() {
+        return hardBesideOk;
+    }
+
+    public void setHardBesideOk(boolean hardBesideOk) {
+        this.hardBesideOk = hardBesideOk;
         touch();
     }
 
