@@ -1292,10 +1292,16 @@ window.myonoDito = (function () {
  * il pasto non parte, la pagina non va dietro (chiudi, sotto) o nessuno parla per cinque secondi (myonoSilenzio). Non
  * manda niente: il pasto parte con la sua freccia, dopo averlo riletto - un'interazione col modello e' un costo, e una
  * parola capita male si corregge prima. Come la chat: il riconoscimento sta nel browser, al server arriva il testo.
+ *
+ * Dal 29/11 anche nell'app Android (Luca, su «Riorganizza la settimana»: «aggiungi anche il microfono per parlare anziché
+ * scrivere»): la WebView non ha il riconoscimento del browser, e senza il pezzo nativo il bottone restava nascosto. Si sceglie
+ * come la chat, prima il ponte (native-voice.js, caricato prima di questo file).
  * ------------------------------------------------------------------------ */
 (function () {
   'use strict';
-  const Riconoscitore = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const nativeVoice = window.myonoNativeVoice || null;
+  const Riconoscitore = (nativeVoice && nativeVoice.Recognition) || window.SpeechRecognition
+    || window.webkitSpeechRecognition;
   if (!Riconoscitore) {
     return; // il bottone resta nascosto: dove non si trascrive, non si promette
   }
@@ -9407,14 +9413,15 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * Il foglio «Riorganizza» resta aperto mentre si toccano i giorni (02/11).
+ * Il foglio «Riorganizza» resta aperto fra le due settimane e «Riorganizza» (02/11).
  *
  * Luca: «Quando seleziono e deseleziono un giorno ricarica tutta la pagina, no deve rimanere la stessa schermata senza
  * ricaricare», e «Quando premo riorganizza deve mostrare la schermata coi grafici delle sedute spostate». Ogni tocco sui
  * giorni salvava con un invio normale, e il server rispondeva con la pagina intera: il
- * foglio si chiudeva, si riapriva e tornava in cima.
+ * foglio si chiudeva, si riapriva e tornava in cima. Dal 30/11 i giorni da toccare non ci sono più (Luca: «I tuoi giorni
+ * toglilo»): restano le due settimane e «Riorganizza».
  *
- * Qui, dentro al foglio, il tocco su un giorno, le due settimane e «Riorganizza» partono in sottofondo, e
+ * Qui, dentro al foglio, le due settimane e «Riorganizza» partono in sottofondo, e
  * della risposta - la stessa pagina che arriverebbe ricaricando - si prende il contenuto del foglio e si mette al posto di
  * quello di prima: il foglio resta aperto e il corpo resta dov'era. Dopo «Riorganizza» il corpo scorre fino all'anteprima,
  * con le frecce delle sedute spostate (o fino all'errore, se il server ne ha scritto uno). L'anteprima nuova si prepara come
@@ -9469,11 +9476,10 @@ window.myonoDito = (function () {
   document.addEventListener('submit', function (event) {
     var modulo = event.target;
     if (!(modulo instanceof HTMLFormElement) || event.defaultPrevented) return;
-    if ((modulo.id !== 'ripianifica-testo' && modulo.id !== 'ripianifica-tocco')
-        || !modulo.closest('#ripianifica')) return;
+    if (modulo.id !== 'ripianifica-testo' || !modulo.closest('#ripianifica')) return;
     if (typeof window.myonoRefuses === 'function' && window.myonoRefuses(modulo, event.submitter)) return;
     event.preventDefault();
-    // I campi del modulo, anche quelli fuori che lo nominano con form= (la spunta del giorno), e il bottone premuto.
+    // I campi del modulo e il bottone premuto.
     var campi = new URLSearchParams();
     new FormData(modulo).forEach(function (valore, nome) { campi.append(nome, valore); });
     if (event.submitter && event.submitter.name) campi.append(event.submitter.name, event.submitter.value);

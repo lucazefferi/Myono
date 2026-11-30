@@ -1422,6 +1422,11 @@ la variabile ogni versione è piccola. Con più commit in un merge conta quello 
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
+**30/11: «Riorganizza la settimana» senza i giorni da spuntare** (DECISIONI 2026-11-29 (6)). Nessuna migrazione. Escono
+`POST /planned/ripianifica/giorno` e l'alias `POST /orari/giorno`: **nel minuto del rilascio** un foglio aperto prima del deploy
+che tocca un giorno riceve «Non trovato», e ricaricando la pagina il foglio è quello nuovo. I giorni scritti prima in
+`athlete_week_days.trains` valgono ancora per la loro settimana; nessuna pagina ne scrive più (DA-FARE §71).
+
 **V227: un giorno è sì o no, e «Stile di vita e orari» se ne va** (13/11, DECISIONI 2026-11-13 (25)). Aggiunge
 `athlete_week_days.trains` (nullabile, senza default: non riscrive la tabella) e la scrive `false` sulle sole righe di riposo
 (`minutes IS NULL`): un giorno tolto negli orari resta tolto nella sua settimana, e da lì in avanti decidono i giorni «no» dei
@@ -1429,7 +1434,7 @@ piani (`macro_cycles.unavailable_days`) e i tocchi di «Riorganizza la settimana
 e il codice nuovo non le conta. Pochi atleti, al più otto settimane l'uno: istantanea. Spariscono `/orari`, il passo 2 di
 «Sistema la settimana» (`/settimana` porta al foglio) e il passo delle ore dell'ingresso (`/welcome/hours` torna a `/welcome`).
 **Nel minuto del rilascio**: una pagina del foglio aperta prima del deploy tocca ancora `POST /orari/giorno`, che resta per
-questo rilascio e fa solo il tocco; un giorno salvato dal codice di prima in quel minuto non passa (come in V182). **Da guardare
+questo rilascio e fa solo il tocco *(uscito il 30/11 con i giorni da spuntare, sotto)*; un giorno salvato dal codice di prima in quel minuto non passa (come in V182). **Da guardare
 dopo il deploy**, in sola lettura: `SELECT count(*) FILTER (WHERE trains IS NOT NULL) AS toccati, count(*) AS righe FROM
 athlete_week_days;`. **Annullare**: un'immagine di prima legge ancora le colonne delle ore, intatte; i tocchi fatti dopo il deploy
 (`minutes` nullo) li leggerebbe come riposi.
@@ -1437,7 +1442,7 @@ athlete_week_days;`. **Annullare**: un'immagine di prima legge ancora le colonne
 `athlete_week_days.minutes`, `moments`, `sport` e `kept_minutes` con i loro `CHECK` (`ck_athlete_week_days_rest`,
 `ck_athlete_week_days_kept`, quelli di `minutes`, `moments` e `sport`), toglie le righe con `trains` nullo e rende `trains`
 `NOT NULL`; e `users.never_train_days` con il suo `CHECK` (V106), che non legge nessuno da V182. Nello stesso rilascio esce
-l'alias `POST /orari/giorno` (`WeekRequestController.touchDayFromBefore`), e la voce `athlete_week_days.sport` di
+l'alias `POST /orari/giorno` (`WeekRequestController.touchDayFromBefore`: uscito il 30/11), e la voce `athlete_week_days.sport` di
 `EveryStoredEnumFitsItsCheckIT`. È in DA-FARE §71. **Toglie dati e non si annulla**: le ore scritte negli orari, che nessuna
 schermata mostra più.
 

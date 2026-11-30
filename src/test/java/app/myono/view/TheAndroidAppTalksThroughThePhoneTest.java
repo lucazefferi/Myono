@@ -60,6 +60,23 @@ class TheAndroidAppTalksThroughThePhoneTest {
                 .isLessThan(module.indexOf("const recognition = new SpeechRecognition();"));
     }
 
+    /**
+     * Luca, 29/11, su «Riorganizza la settimana»: <i>«aggiungi anche il microfono per parlare anziché scrivere»</i>. Il
+     * microfono della casella c'era, ma chiedeva solo al browser: nell'app Android la WebView non trascrive, e il bottone
+     * restava nascosto. Sceglie come la chat, prima il pezzo nativo.
+     */
+    @Test
+    @DisplayName("il microfono di una casella (il pasto, Riorganizza) prende anche lui la voce del telefono")
+    void theFieldMicrophoneTakesThePhonesVoice() throws IOException {
+        String code = ScriptSource.code(ScriptSource.APP);
+        int listens = code.indexOf("const questo = ascolto = new Riconoscitore();");
+        assertThat(listens).as("il modulo che detta in una casella").isPositive();
+        String module = code.substring(code.lastIndexOf("(function () {", listens), listens);
+
+        assertThat(module).contains("const nativeVoice = window.myonoNativeVoice || null;")
+                .contains("const Riconoscitore = (nativeVoice && nativeVoice.Recognition) || window.SpeechRecognition");
+    }
+
     @Test
     @DisplayName("nell'app Android la chat vocale c'è solo con il pezzo nativo: in un'app di prima il bottone resta nascosto")
     void anOlderAndroidAppKeepsTheButtonHidden() throws IOException {

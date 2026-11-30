@@ -457,13 +457,16 @@ public final class WeekRearranger {
      * @param off         i giorni in cui l'atleta non vuole una disciplina, con le discipline (08/11, Luca: «Domenica niente
      *                    palestra»): nessuna seduta di quello sport ci arriva, e quella che c'è se ne va
      *                    ({@link Search#arrivesOn})
+     * @param easy        i giorni leggeri (29/11): nessuna seduta che stanca ci arriva (ripetute, lungo, palestra, circuiti), e
+     *                    quella che c'è se ne va
      */
     public record Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
             Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races,
             Map<LocalDate, Set<SessionLoads.Region>> tired, boolean doubles, Set<UUID> done,
-            Map<LocalDate, SportType> tests, Map<LocalDate, Set<SportType>> off) {
+            Map<LocalDate, SportType> tests, Map<LocalDate, Set<SportType>> off, Set<LocalDate> easy) {
 
         public Ask {
+            easy = easy == null ? Set.of() : Set.copyOf(easy);
             off = off == null ? Map.of() : Map.copyOf(off);
             tests = java.util.Collections.unmodifiableMap(new java.util.HashMap<>(tests == null ? Map.of() : tests));
             done = done == null ? Set.of() : Set.copyOf(done);
@@ -472,6 +475,35 @@ public final class WeekRearranger {
             races = java.util.Collections.unmodifiableMap(new java.util.HashMap<>(races == null ? Map.of() : races));
             tired = tired == null ? Map.of() : Map.copyOf(tired);
             unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
+        }
+
+        /** Senza giorni leggeri: com'era fino al 29/11. */
+        public Ask(LocalDate firstDay, LocalDate lastDay, Set<LocalDate> unavailable, Map<UUID, LocalDate> pins,
+                Map<LocalDate, Integer> minutes, Map<LocalDate, SportType> races,
+                Map<LocalDate, Set<SessionLoads.Region>> tired, boolean doubles, Set<UUID> done,
+                Map<LocalDate, SportType> tests, Map<LocalDate, Set<SportType>> off) {
+            this(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, done, tests, off, Set.of());
+        }
+
+        /**
+         * La stessa richiesta, con i giorni leggeri ({@link #easy}, 29/11): nessuna seduta dura ci arriva, e quella che c'è se
+         * ne va - «domani dono il sangue», «domani devo essere fresco».
+         */
+        public Ask withEasy(Set<LocalDate> days) {
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, done, tests, off, days);
+        }
+
+        /**
+         * Se quel giorno è leggero e la seduta lo stanca: ripetute, lungo, palestra, circuiti. Un lento o una camminata ci stanno;
+         * la gara non si sposta mai.
+         */
+        boolean keepsHardOff(LocalDate day, Session session) {
+            return easy.contains(day) && tires(session);
+        }
+
+        /** Se una seduta non sta in un giorno leggero ({@link #keepsHardOff}). */
+        static boolean tires(Session session) {
+            return session.weight() == Weight.HARD || session.weight() == Weight.STRENGTH;
         }
 
         /** Senza giorni senza una disciplina: com'era fino al 08/11. */
@@ -484,7 +516,7 @@ public final class WeekRearranger {
 
         /** La stessa richiesta, con i giorni in cui l'atleta non vuole una disciplina ({@link #off}). */
         public Ask withOff(Map<LocalDate, Set<SportType>> days) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, done, tests, days);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, done, tests, days, easy);
         }
 
         /** Se in quel giorno l'atleta non vuole quella disciplina. */
@@ -503,7 +535,7 @@ public final class WeekRearranger {
          * {@link #TIRED_ZONE}.
          */
         public Ask withTired(Map<LocalDate, Set<SessionLoads.Region>> days) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, days, doubles, done, tests, off);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, days, doubles, done, tests, off, easy);
         }
 
         /**
@@ -513,7 +545,7 @@ public final class WeekRearranger {
          * alla domanda dell'anteprima.
          */
         public Ask withDoubles(boolean allowed) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, allowed, done, tests, off);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, allowed, done, tests, off, easy);
         }
 
         /**
@@ -521,12 +553,12 @@ public final class WeekRearranger {
          * disciplina ({@link Search#afterADoneOne}).
          */
         public Ask withDone(Set<UUID> ids) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, ids, tests, off);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, ids, tests, off, easy);
         }
 
         /** La stessa richiesta, con le date «Test» della settimana e il loro sport ({@link #tests}). */
         public Ask withTests(Map<LocalDate, SportType> days) {
-            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, done, days, off);
+            return new Ask(firstDay, lastDay, unavailable, pins, minutes, races, tired, doubles, done, days, off, easy);
         }
 
         /**
@@ -919,7 +951,7 @@ public final class WeekRearranger {
          */
         private boolean arrivesOn(Session session, LocalDate day) {
             return (day.equals(session.day()) || !ask.races().containsKey(day)) && ask.fitsTheTest(session, day)
-                    && !ask.keepsOff(day, session.sport());
+                    && !ask.keepsOff(day, session.sport()) && !ask.keepsHardOff(day, session);
         }
 
         private boolean usable(LocalDate day) {

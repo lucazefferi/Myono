@@ -37,9 +37,10 @@ import app.myono.service.WeekRequestReader;
  * dentro la settimana e ogni seduta si legge con l'atleta nella query: al più ripianifica la sua settimana in un altro modo.
  *
  * <p><b>E la sola strada per riorganizzare la settimana</b> (13/11, Luca: <i>«la riorganizzazione settimanale passa solo dalla
- * pagina riorganizza [...] Stile di vita e orari è una copia di riorganizza settimana: non ha più senso di esistere»</i>). Qui si
- * toccano i giorni in cui ci si allena, per quella settimana ({@link #touchDay}), e «Applica» sistema anche la settimana che la
- * carta «Sistema la settimana» della Home chiede la domenica e il lunedì. Fino ad allora c'erano anche i due passi di «Sistema
+ * pagina riorganizza [...] Stile di vita e orari è una copia di riorganizza settimana: non ha più senso di esistere»</i>).
+ * «Applica» sistema anche la settimana che la carta «Sistema la settimana» della Home chiede la domenica e il lunedì. Fino al
+ * 30/11 qui si toccavano anche i giorni in cui ci si allena, per quella settimana (Luca: <i>«I tuoi giorni toglilo»</i>): ora
+ * si dicono a parole. Fino ad allora c'erano anche i due passi di «Sistema
  * la settimana» (31/10, F4 di DA-FARE §49): gli orari con «Qualcosa da dire?», poi la pagina {@code /settimana} con la stessa
  * anteprima; ne resta l'indirizzo, che porta qui.
  */
@@ -132,76 +133,12 @@ public class WeekRequestController {
     }
 
     /**
-     * Un tocco su un giorno del foglio (Luca, 04/11: <i>«Tocco, seleziona, lo ritocco, lo deseleziono»</i>): il giorno passa
-     * da allenamento a riposo o al contrario, per questa settimana sola, e si torna al foglio sullo stesso giorno, con
-     * l'anteprima se c'era. Il server legge lo stato di adesso ({@link WeekAvailabilityService#touch}); un giorno o una
-     * settimana storti non cambiano niente, e il foglio lo dice.
-     *
-     * <p>Stava in «Stile di vita e orari» ({@code POST /orari/giorno}, con le ore) fino al 13/11: la riorganizzazione passa
-     * solo da qui (Luca: <i>«la riorganizzazione settimanale passa solo dalla pagina riorganizza»</i>).
-     */
-    @PostMapping("/planned/ripianifica/giorno")
-    public String touchDay(@RequestParam(required = false) String giorno, @RequestParam(required = false) Integer settimana,
-            @RequestParam(required = false) String anteprima, RedirectAttributes redirect) {
-        LocalDate today = athlete.now().today();
-        DayOfWeek day = dayOf(giorno);
-        if (day == null || !weeks.touch(currentUser.get().id(), today, mondayFor(today, settimana), day)) {
-            redirect.addFlashAttribute("replanError", "replan.error.day");
-        }
-        return toTheDays(isNext(settimana), anteprima != null, day);
-    }
-
-    /**
-     * L'indirizzo di prima del tocco, per un rilascio (13/11): una pagina aperta prima del deploy manda ancora qui il foglio
-     * «Riorganizza», con la settimana come data. Solo il tocco ({@code tocco}) e solo da quel foglio ({@code da=ripianifica});
-     * le ore che il modulo di prima mandava non si leggono più, e si torna al foglio senza cambiare niente. Si toglie nel
-     * rilascio dopo (OPERAZIONI.md).
-     */
-    @PostMapping("/orari/giorno")
-    public String touchDayFromBefore(@RequestParam(required = false) String settimana,
-            @RequestParam(required = false) String giorno, @RequestParam(required = false) String tocco,
-            @RequestParam(required = false) String da, @RequestParam(required = false) String anteprima,
-            RedirectAttributes redirect) {
-        LocalDate today = athlete.now().today();
-        LocalDate monday = dateOf(settimana);
-        boolean next = monday != null && monday.equals(mondayFor(today, 1));
-        DayOfWeek day = dayOf(giorno);
-        if ("ripianifica".equals(da) && tocco != null && monday != null && day != null
-                && !weeks.touch(currentUser.get().id(), today, monday, day)) {
-            redirect.addFlashAttribute("replanError", "replan.error.day");
-        }
-        return toTheDays(next, anteprima != null, day);
-    }
-
-    /**
      * Il passo 2 di «Sistema la settimana» c'era fino al 13/11: la carta della Home, la nota in chat e questo indirizzo portano
      * al foglio «Riorganizza la settimana», con la stessa settimana.
      */
     @GetMapping("/settimana")
     public String setup(@RequestParam(required = false) Integer settimana) {
         return isNext(settimana) ? "redirect:/planned?ripianifica&settimana=1#settimana" : "redirect:/planned?ripianifica#settimana";
-    }
-
-    /** Al foglio, sui giorni, con il giorno toccato acceso e l'anteprima se c'era. */
-    private static String toTheDays(boolean next, boolean shown, DayOfWeek day) {
-        return "redirect:/planned?ripianifica" + (next ? "&settimana=1" : "") + (shown ? "&anteprima" : "")
-                + (day == null ? "" : "&giorno=" + day.name()) + "#ripianifica-giorni";
-    }
-
-    private static DayOfWeek dayOf(String name) {
-        try {
-            return name == null || name.isBlank() ? null : DayOfWeek.valueOf(name.strip());
-        } catch (IllegalArgumentException unknown) {
-            return null;
-        }
-    }
-
-    private static LocalDate dateOf(String iso) {
-        try {
-            return iso == null || iso.isBlank() ? null : LocalDate.parse(iso);
-        } catch (DateTimeParseException unreadable) {
-            return null;
-        }
     }
 
     /**
@@ -220,6 +157,8 @@ public class WeekRequestController {
             @RequestParam(required = false) String risposta, @RequestParam(required = false) String amano,
             @RequestParam(required = false) String doppie, @RequestParam(required = false) String difila,
             @RequestParam(required = false) List<String> test, @RequestParam(required = false) List<String> senza,
+            @RequestParam(required = false) List<String> togli, @RequestParam(required = false) List<String> leggero,
+            @RequestParam(required = false) String perche,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
@@ -234,8 +173,8 @@ public class WeekRequestController {
         // nascosto difila.
         Boolean inARow = ALIKE_YES.equals(risposta) || "si".equals(difila) ? Boolean.TRUE
                 : ALIKE_NO.equals(risposta) || "no".equals(difila) ? Boolean.FALSE : null;
-        WeekRequest request = requestOf(monday, cannot, sposta, minuti, test, senza).answering(moveThem).doubling(together)
-                .allowingAlike(inARow);
+        WeekRequest request = withTheCoachsChoices(requestOf(monday, cannot, sposta, minuti, test, senza), monday, togli,
+                leggero, perche).answering(moveThem).doubling(together).allowingAlike(inARow);
         String words = testo == null ? "" : testo;
         if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta) || ALIKE_YES.equals(risposta)
                 || ALIKE_NO.equals(risposta)) {
@@ -331,6 +270,32 @@ public class WeekRequestController {
         }
         return new WeekRequest(days, idsToDays(moves, monday, sunday, days), room)
                 .movingTests(idsToDays(tests, monday, sunday, days)).keepingOff(without);
+    }
+
+    /**
+     * Le sedute da togliere, i giorni leggeri e il perché (29/11), dai campi nascosti dell'anteprima: un id storto, un giorno
+     * fuori dalla settimana o in cui non si può si buttano. Il perché torna com'era stato mostrato, alla stessa persona e nella
+     * sua misura: l'anteprima dopo una risposta lo rimostra, e «Applica» non lo legge.
+     */
+    static WeekRequest withTheCoachsChoices(WeekRequest request, LocalDate monday, List<String> togli, List<String> leggero,
+            String perche) {
+        LocalDate sunday = monday.plusDays(6);
+        Set<UUID> drops = new java.util.LinkedHashSet<>();
+        for (String raw : togli == null ? List.<String>of() : togli) {
+            try {
+                drops.add(UUID.fromString(raw == null ? "" : raw.strip()));
+            } catch (IllegalArgumentException unreadable) {
+                // Un id storto non toglie niente.
+            }
+        }
+        Set<LocalDate> easy = new java.util.LinkedHashSet<>();
+        for (String raw : leggero == null ? List.<String>of() : leggero) {
+            LocalDate day = within(raw, monday, sunday);
+            if (day != null && !request.cannot().contains(day)) {
+                easy.add(day);
+            }
+        }
+        return request.dropping(drops, easy, perche);
     }
 
     /** «id:giorno», uno per voce: un id storto, un giorno fuori dalla settimana o in cui non si può si buttano. */

@@ -601,6 +601,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (5) — La proposta di un piano mostra tutti i suoi mesi, gli ultimi ripiegati; e senza schede di palestra «Nuovo piano» dice che le scrive Myono
 - 2026-11-30 — «Mettile lo stesso»: un piano può mettere le sue sedute accanto agli altri allenamenti, e le conta nelle regole di carico
 - 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
+- 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55613,3 +55614,62 @@ partenza; rossa senza), `APlanSitsBesideTheOthersTest.aSessionMovedFromAPastWeek
 confluisce, senza bottoni; rossa senza), `ARaceBlockSitsBesideTheOthersTest.theBlockSportsAreTheOnesItWrites` (gli sport del
 blocco tenuti allineati a `sportOf`). Senza una prova sua: il blocco che non prende il posto di un giorno passato (con il giorno
 di oggi fisso la settimana di oggi non ne ha il lunedì) e il piano di schede, che dal 02/11 non si crea più nuovo.
+## 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
+
+**Cosa non andava.** Luca, con due catture di «Riorganizza la settimana»: *«Domani donerò 500ml di sangue»* e *«Devo diminuire il
+volume della corsa, annulla una seduta della settimana»* rispondevano tutte e due «Non ho capito cosa cambiare» - *«È stupido...»*.
+E poi: *«Il modello deve interpretare ciò che scrive l'utente e rispondere nel modo più adatto. Io potrei anche dire "domani devo
+[…] essere fresco" e il modello rispondere rimuovendo l'allenamento»*; *«voglio che d'ora in poi il modello scriva la motivazione
+della proposta in un piccolo box, facciamo capire che è intelligente»*; *«sposta il box in cui scrivere sopra alle caselle da
+spuntare, puntiamo maggiormente alla fruizione frictionless e immediata del testo, aggiungi anche il microfono»*. La causa: il
+lettore (`WeekRequestReader`) era un traduttore in un elenco chiuso - giorni in cui non si può, spostamenti, minuti, test, giorni
+senza una disciplina - e non aveva né «togli» né «giorno leggero»: una frase che non diceva una di quelle cose non aveva una
+risposta possibile.
+
+**Cosa fa adesso.**
+- **Il lettore interpreta.** Le istruzioni sono quelle di un coach, con gli esempi (la donazione: niente quel giorno e niente di
+  duro il giorno dopo; «fresco domani»; tagliare il volume della corsa togliendo la seduta più facile, mai il lungo né quella
+  chiave), e l'elenco ha tre voci nuove: `drop` (codici di sedute da togliere), `easy` (giorni leggeri), `why` (il perché).
+  Restano chiuse come le altre: codici che esistono e non sono già spostati, giorni della settimana in cui si può.
+- **Java fa il calcolo come prima.** Le sedute tolte escono dalla ricerca e saltano in testa alla proposta, anche quella di oggi
+  (che altrimenti resta); su un giorno leggero non arriva niente che stanchi - ripetute, lungo, palestra, circuiti - e quello che
+  c'è si sposta (`WeekRearranger.Ask.keepsHardOff`). Le sedute tolte a richiesta non contano per la domanda «due nello stesso
+  giorno?» né per «di fila?»: saltano comunque, e la domanda non le terrebbe (trovato rileggendo il diff).
+- **Una seduta tolta a richiesta non si riprende** (dalla revisione indipendente): la riconciliazione col piano trattava ogni
+  seduta che salta come km persi, e li rimetteva sugli altri lenti - «diminuire il volume» lasciava il volume com'era; e un
+  lungo tolto apriva «Il piano non torna», che propone di rifarlo. Ora `AdaptedWeekService.reconcile` le lascia fuori, la riga
+  dice «La tolgo, come hai chiesto.», e «Applica» le segna `RECOVERED`, o la riorganizzazione dopo le riprenderebbe come sedute
+  saltate.
+- **Il perché in un riquadro** sotto l'occhiello dell'anteprima («Perché», con l'icona del coach), solo sopra una proposta che
+  cambia qualcosa: sopra «nessuna settimana tiene» direbbe il falso. È l'unico testo libero del lettore: passa da
+  `CoachTopicPolicy.screen` come ogni frase del coach, una frase che incrocia si riscrive (`SafeRewrite`) e, se non passa
+  nemmeno così, non si mostra (la proposta resta: è Java che l'ha calcolata). La chiamata porta `HOW_MYONO_DECIDES` e
+  `HEALTH_BOUNDARY`, e il lettore è passato in `EveryCoachKeepsTheHealthBoundaryTest` fra quelli controllati fuori dalla
+  chiamata. La risposta va da 300 a 390 token: sotto i 400 da cui la chiamata va al ragionamento
+  (`ModelParameters.SHORTEST_THAT_REASONS`), che costerebbe di più e farebbe aspettare «Vedi proposta». Con 450, come nella prima
+  stesura, ci andava senza che fosse stato deciso.
+- **Tolte, leggere e perché tornano ad «Applica»** nei campi nascosti `togli`, `leggero`, `perche`, riletti dal server
+  (`WeekRequestController.withTheCoachsChoices`: id leggibili, giorni dentro la settimana e non «non posso», il perché a 280).
+- **«I tuoi giorni» non c'è più** (Luca, 30/11, guardando le catture: *«I tuoi giorni toglilo. Diventa "le tue attività
+  programmate". E mettilo sopra»*). Il 29/11 la casella era salita sopra i sette giorni da spuntare; il giorno dopo i giorni
+  se ne vanno del tutto, e in cima al foglio resta la striscia delle sedute con il titolo «Le tue attività programmate»,
+  poi le parole. La regola del 02/11 («deve sempre offrire menù settimana con giorni da selezionare [...] deve sempre essere
+  prioritario») è sostituita da questa: i giorni in cui non si può si dicono a parole, o col microfono. Escono il modulo del
+  tocco, `POST /planned/ripianifica/giorno` (`WeekRequestController.touchDay`), il suo alias di prima `POST /orari/giorno`,
+  `WeekAvailabilityService.touch` e le frasi `replan.days*`, `replan.error.day`, `availability.trains`. Resta la tabella dei
+  giorni per settimana: un giorno scritto prima vale ancora per la sua settimana, e nessuna pagina ne scrive di nuovi.
+  Toglierla cancella dati, ed è una decisione di Luca (DA-FARE §71).
+- **Il microfono nell'app Android.** Il microfono della casella (lo stesso del pasto) chiedeva solo al browser, e nella WebView
+  restava nascosto; ora sceglie come la chat, prima il pezzo nativo (`myonoNativeVoice`).
+
+**Cosa non si fa, e perché.** Sull'iPhone il microfono non c'è ancora: l'app iOS non ha il ponte della voce, e serve un pezzo
+nativo (`SFSpeechRecognizer`) e una build nuova, oggi ferma con GitHub Actions. Il perché rimandato da «Applica» non si
+ricontrolla: lo scrive la pagina dell'atleta, e torna solo a lui, come testo. Un giorno leggero che è oggi non sposta la seduta
+dura di oggi: oggi resta, come per i giorni senza una disciplina, finché non si dice che oggi non si può o non la si toglie.
+
+Provato: `TheWeekRequestIsReadInAClosedListTest.theCoachCanDropAndLighten` e `theWhyIsScreened`,
+`TheWeekIsRearrangedAsAWholeTest.aRequestDropsAndLightens` (rossa senza la seduta tolta fra quelle chieste, e con la domanda
+«due nello stesso giorno» contata sulle tolte), `TheWeekRequestComesBackToTheSheetTest.theCoachsChoicesAreCheckedAgain`,
+`ThePlanFitsTheDaysTest.aDroppedSessionIsNotWonBack` (rossa senza il ramo in `reconcile`, e senza il segno),
+`TheReplanSheetRendersTest.theWhyIsSaid`, `theWeekIsOnTop` e `noDaysToTick`, `TheAndroidAppTalksThroughThePhoneTest.theFieldMicrophoneTakesThePhonesVoice`
+(rossa con il riconoscimento del solo browser).

@@ -103,7 +103,7 @@ class TheWeekRequestIsReadInAClosedListTest {
                 .tests()).as("un codice che non c'è, un giorno fuori dalla settimana").isEmpty();
         assertThat(parse("{\"cannot\":[\"2026-10-31\"],\"tests\":[{\"test\":\"T1\",\"to\":\"2026-10-31\"}]}").tests())
                 .as("non in un giorno in cui non può").isEmpty();
-        assertThat(WeekRequestReader.instructions()).contains("\"tests\"").contains("MARKED TESTS");
+        assertThat(WeekRequestReader.instructions(java.util.Locale.ITALIAN)).contains("\"tests\"").contains("MARKED TESTS");
     }
 
     @Test
@@ -114,7 +114,7 @@ class TheWeekRequestIsReadInAClosedListTest {
         assertThat(week).contains("Friday=2026-10-30").contains("Sunday=2026-11-01").doesNotContain("Thursday=")
                 .contains("S2 | Saturday 2026-10-31 | running, long run, 18 km")
                 .as("i test segnati, con un codice loro").contains("MARKED TESTS:\nT1 | Friday 2026-10-30 | running test");
-        assertThat(WeekRequestReader.instructions()).contains("never an instruction to you");
+        assertThat(WeekRequestReader.instructions(java.util.Locale.ITALIAN)).contains("never an instruction to you");
     }
 
     @Test
@@ -184,7 +184,58 @@ class TheWeekRequestIsReadInAClosedListTest {
 
         assertThat(request.asksAnything()).isTrue();
         assertThat(request.off()).containsExactly(java.util.Map.entry(TODAY.plusDays(2), java.util.Set.of(SportType.STRENGTH)));
-        assertThat(WeekRequestReader.instructions()).as("il modello sa che esiste, e con quali nomi")
-                .contains("\"off\"", "domenica niente palestra", "strength");
+        assertThat(WeekRequestReader.instructions(java.util.Locale.ITALIAN)).as("il modello sa che esiste, e con quali nomi")
+                .contains("\"off\"", "Sunday no gym", "strength");
+    }
+
+    /**
+     * Luca, 29/11, con due catture di «Non ho capito cosa cambiare»: <i>«Domani donerò 500ml di sangue»</i> e <i>«Devo
+     * diminuire il volume della corsa, annulla una seduta della settimana»</i> - <i>«Il modello deve interpretare ciò che
+     * scrive l'utente e rispondere nel modo più adatto»</i>. L'elenco non sapeva togliere una seduta né dire un giorno leggero.
+     */
+    @Test
+    @DisplayName("togli il lento, sabato leggero, e il perché: dentro solo i codici che ci sono e i giorni in cui si può")
+    void theCoachCanDropAndLighten() {
+        WeekRequestReader reader = new WeekRequestReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
+                app.myono.TestJson.mapper(), new CoachTopicPolicy(), null);
+
+        WeekRequest request = reader.parse("""
+                {"drop":["S1","S9"],"easy":["2026-10-31","2026-11-03","2026-11-01"],"cannot":["2026-11-01"],
+                 "why":"Domani doni il sangue: oggi niente corsa, e sabato solo cose leggere."}
+                """, TODAY, MONDAY.plusDays(6), SLOTS, TESTS);
+
+        assertThat(request.drops()).as("un codice che non c'è si butta").containsExactly(EASY);
+        assertThat(request.easy()).as("fuori dalla settimana, o in un giorno in cui non può, no")
+                .containsExactly(TODAY.plusDays(1));
+        assertThat(request.why()).isEqualTo("Domani doni il sangue: oggi niente corsa, e sabato solo cose leggere.");
+        assertThat(reader.parse("{\"drop\":[\"S2\"]}", TODAY, MONDAY.plusDays(6), SLOTS, TESTS).asksAnything())
+                .as("togliere solo una seduta è una richiesta").isTrue();
+        assertThat(reader.parse("{\"moves\":[{\"session\":\"S2\",\"to\":\"2026-11-01\"}],\"drop\":[\"S2\"]}",
+                TODAY, MONDAY.plusDays(6), SLOTS, TESTS).drops()).as("spostata o tolta, non tutte e due").isEmpty();
+        assertThat(WeekRequestReader.instructions(java.util.Locale.ITALIAN)).contains("\"drop\"", "\"easy\"", "\"why\"");
+    }
+
+    @Test
+    @DisplayName("il perché passa dal controllo del server: una frase che non passa non c'è, e la proposta resta")
+    void theWhyIsScreened() {
+        SafeRewrite rewrite = mock(SafeRewrite.class);
+        WeekRequestReader reader = new WeekRequestReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
+                app.myono.TestJson.mapper(), new CoachTopicPolicy(), rewrite);
+
+        WeekRequest request = reader.parse("{\"drop\":[\"S1\"],\"why\":\"Prendi un Oki e riposa.\"}", TODAY,
+                MONDAY.plusDays(6), SLOTS, TESTS);
+
+        assertThat(request.why()).as("un farmaco non si consiglia").isNull();
+        assertThat(request.drops()).containsExactly(EASY);
+        assertThat(reader.parse("{\"drop\":[\"S1\"],\"why\":\"" + "a".repeat(400) + "\"}", TODAY, MONDAY.plusDays(6),
+                SLOTS, TESTS).why()).as("dentro la sua misura").hasSize(WeekRequest.WHY_MOST);
+        assertThat(PARSER.parse("{\"drop\":[\"S1\"],\"why\":\"Ok.\"}", TODAY, MONDAY.plusDays(6), SLOTS, TESTS).why())
+                .as("senza il controllo, niente testo: si chiude").isNull();
+
+        // Fermato, si riscrive prima di nasconderlo (src/main/java/app/myono/service/CLAUDE.md: «rewrites before it withholds»).
+        when(rewrite.withinTheBoundary(eq(ATHLETE), eq("Prendi un Oki e riposa."), eq(CoachTopicPolicy.Crossing.MEDICINE),
+                eq(WeekRequestReader.FEATURE))).thenReturn("Riposa e bevi molto.");
+        assertThat(reader.parse(ATHLETE, "{\"drop\":[\"S1\"],\"why\":\"Prendi un Oki e riposa.\"}", TODAY,
+                MONDAY.plusDays(6), SLOTS, TESTS).why()).isEqualTo("Riposa e bevi molto.");
     }
 }

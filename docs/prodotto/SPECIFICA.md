@@ -274,6 +274,15 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.655] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
+> anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere
+> fresco»), e Myono toglie una seduta, tiene leggero un giorno (niente ripetute, lungo, palestra o circuiti: un lento o una
+> camminata ci stanno), sposta o accorcia. In cima all'anteprima un riquadro «Perché» dice in una o due frasi cosa ha cambiato e
+> perché. In cima al foglio «Le tue attività programmate», le sedute della settimana, e sotto la casella per scrivere; i giorni
+> da spuntare («I tuoi giorni») non ci sono più *(fino alla v4.649 sopra la casella)*: i giorni in cui non puoi si dicono a
+> parole. Il microfono c'è anche nell'app Android
+> (sull'iPhone non ancora). Fino ad allora l'elenco aveva solo i giorni in cui non puoi, gli spostamenti, i minuti, i test e i
+> giorni senza una disciplina, e queste frasi rispondevano «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-29 (6)).
 > **[v4.653] (2026-11-30)** **La pagina di un piano messo accanto agli altri dice a ogni visita i giorni con due sedute dure insieme**, come stanno dopo l'ultima riscrittura, con «Non metterle» - *nella v4.652 si dicevano solo nella proposta e subito dopo il sì*. **Le sedute spostate a mano dall'atleta restano dove le ha messe** in ogni riscrittura del piano (il controllo del mattino, un test che ricalibra, l'interruttore), e contano fra quelle della settimana da cui sono partite - *fino alla v4.652 una riscrittura le rimetteva dove le voleva il piano*; anche il foglio «Modifica» che cambia il giorno conta come spostata a mano, e la data «Test» segue la seduta. In un piano verso una gara una seduta dura vicina a una dura d'altri va in un giorno più lontano da tutte, se la settimana ce l'ha (`docs/DECISIONI.md`, 2026-11-30 (2)).
 
 > **[v4.652] (2026-11-30)** **Accanto agli altri allenamenti, due sedute dure nello stesso giorno si chiedono all'atleta**: dove il piano non ha un altro modo, la proposta elenca i giorni («In 2 giorni metto una seduta dura accanto a un'altra dura: lun 30 nov, mer 2 dic»), confermando li approvi, e «Non metterle» le salta, con i loro giorni detti - *nella v4.651 non si mettevano mai*. Dopo il sì la pagina del piano dice quante sedute stanno accanto, quali giorni hanno due dure e quante sono saltate per un test o una gara, non più «negli altri giorni hai già altri allenamenti». La pagina del piano ha l'interruttore «Accanto agli altri allenamenti» per cambiare idea senza rifare il piano (acceso da lì, due dure insieme no). I piani verso una gara hanno la scelta anche loro: una dura del blocco non sta accanto a una dura d'altri né il giorno dopo una seduta pesante per le gambe, se c'è un altro giorno. E riscrivere un piano non gli toglie i giorni in cui un piano accanto si è messo dopo (`docs/DECISIONI.md`, 2026-11-30).
@@ -2724,7 +2733,7 @@ informativo senza vendor lock-in.
 > «Ripianifica la settimana» apre in Attività programmate un foglio con una casella: si scrive perché e come («Sabato sono via
 > per un matrimonio», «venerdì ho solo mezz'ora», «sposta il lungo a domenica»). «Mostra l'anteprima» la fa leggere al modello
 > in un elenco chiuso - i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo *(e dal [v4.511] i
-> giorni senza una disciplina)* - e la settimana
+> giorni senza una disciplina; dal [v4.655] le sedute da togliere, i giorni leggeri e il perché)* - e la settimana
 > la calcola Java con le regole di sempre: l'anteprima è la carta del piano negli orari, con le due file, le frecce, il perché
 > di ogni cambiamento («Sabato non puoi, me l'hai detto.») e «Il piano non torna» quando salta una seduta chiave. «Applica»
 > scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Riorganizza», sotto la casella (era «Rileggi», in fondo),
