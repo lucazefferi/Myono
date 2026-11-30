@@ -202,6 +202,21 @@ class ThePlansPagesRenderTest {
         assertThat(TemplatePages.element(html, "<span class=\"replan-field plan-note-field\""))
                 .contains("data-dictate").doesNotContain("type=\"submit\"");
 
+        // 30/11, Luca: «Se vedi il messaggio di errore è sbagliato, deve comparire sotto ai nomi». La frase di una scelta
+        // che manca la scrive app.js dopo la casella, cioè dentro alla griglia dei giorni, se il gruppo non chiede di stare sotto.
+        assertThat(java.util.regex.Pattern.compile("<[^>]*data-plan-need=[^>]*>").matcher(html).results()
+                .map(java.util.regex.MatchResult::group).toList())
+                .as("ogni gruppo che chiede una scelta mette la sua frase fuori di sé: sopra un elenco, sotto una fila")
+                .hasSize(3).allMatch(tag -> tag.contains("data-invalid-below") || tag.contains("data-invalid-above"));
+        assertThat(TemplatePages.element(html, "<div class=\"plan-purpose-rows\"")).as("lo scopo: in cima (Luca, 30/11)")
+                .startsWith("<div class=\"plan-purpose-rows\" data-invalid-above");
+        assertThat(html).as("i giorni: sotto ai cerchi").contains("<fieldset class=\"plan-days\" data-invalid-below");
+        // 30/11, Luca: «Se non completo alcune cose nello step precedente, che sono cose obbligatorie, non posso andare nello
+        // step successivo». I tre controlli del server che plan-new.js fa prima di «Avanti», con la frase del server.
+        for (String id : List.of("plan-race-day", "plan-weeks", "plan-until")) {
+            assertThat(TemplatePages.element(html, "id=\"" + id + "\"")).as(id).contains("data-plan-check=")
+                    .contains("data-plan-said=\"Scegli");
+        }
         String foot = TemplatePages.element(html, "<div class=\"plan-steps-foot\"");
         assertThat(foot.indexOf("type=\"submit\""))
                 .as("il primo bottone d'invio è «Visiona proposta del piano»: Invio in un campo non manda altro")

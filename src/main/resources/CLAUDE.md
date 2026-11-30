@@ -613,6 +613,11 @@ perche' cambiano con gli scopi scelti.
   rifiuto lo dice il server (`data-plan-step-open`, da `PlanBookController.stepOf`, una tabella: una chiave nuova di rifiuto ci
   entra, `TheNewPlanStepsTest`). E il primo bottone d'invio è «Visiona proposta del piano», prima di «Indietro» e «Avanti»
   nel markup: l'ordine a schermo lo fa il foglio di stile (`order`).
+  **La frase di una scelta che manca sta fuori dal gruppo** (Luca, 30/11, sulle catture del telefono: *«deve comparire sotto ai
+  nomi»*, *«deve stare in alto»*): sopra un elenco lungo, sotto la domanda (gli scopi, le tessere: `data-invalid-above`), sotto
+  una fila sola (i giorni: `data-invalid-below`). Senza il segno `app.js` la scrive dopo la casella, che è nascosta dentro alla
+  riga: fra due righe degli scopi, sopra la foto della prima tessera, in colonna in una cella dei giorni. Un gruppo nuovo con
+  `data-plan-need` porta uno dei due (`ThePlansPagesRenderTest`).
 - **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
   delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
   essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte

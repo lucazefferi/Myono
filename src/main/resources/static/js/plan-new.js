@@ -242,6 +242,40 @@
     if (scrollUp) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  /*
+   * I controlli del server che la pagina fa prima di andare avanti (Luca, 30/11: «Se non completo alcune cose nello step
+   * precedente, che sono cose obbligatorie, non posso andare nello step successivo»): le settimane da 1 al tetto, il giorno di
+   * fine entro lo stesso tetto, il giorno di una gara nuova. Senza, si arrivava alla palestra e «Visiona proposta del piano»
+   * riportava al passo 3. Le frasi sono quelle del server (data-plan-said), e il server rifiuta comunque.
+   */
+  function failsItsCheck(form, field) {
+    var kind = field.getAttribute('data-plan-check');
+    var value = (field.value || '').trim();
+    var big = form.querySelector('.plan-big');
+    var most = parseInt(big && big.getAttribute('data-most'), 10) || 52;
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    function dayOf(text) { var day = new Date(text + 'T00:00:00'); return isNaN(day) ? null : day; }
+    if (kind === 'weeks') {
+      var n = parseInt(value, 10);
+      return !/^[0-9]{1,2}$/.test(value) || n < 1 || n > most;
+    }
+    if (kind === 'until') {
+      var until = dayOf(value);
+      var last = new Date(today.getTime());
+      last.setDate(last.getDate() + most * 7);
+      return until === null || until < today || until > last;
+    }
+    if (kind === 'race-day') {
+      var chips = form.querySelectorAll('input[name="gara"]:not([disabled])');
+      var isNew = chips.length === 0 || form.querySelector('input[name="gara"][value="nuova"]:checked:not([disabled])');
+      if (!isNew) return false;
+      var race = dayOf(value);
+      return race === null || race < today;
+    }
+    return false;
+  }
+
   /* Un passo è a posto quando i suoi campi accesi lo sono, e quando ha quello che chiede: uno sport, un giorno. */
   function isValid(form, step) {
     if (typeof window.myonoClearInvalid === 'function') window.myonoClearInvalid(form);
@@ -250,6 +284,13 @@
     })[0];
     var fields = all(step, 'input, select, textarea').filter(function (c) { return !c.disabled; });
     fields.forEach(function (c) { c.setCustomValidity(''); });
+    var unchecked = fields.filter(function (c) {
+      return c.hasAttribute('data-plan-check') && !c.closest('[hidden]') && failsItsCheck(form, c);
+    })[0];
+    if (unchecked) {
+      unchecked.setCustomValidity(unchecked.getAttribute('data-plan-said') || '');
+      fields = [unchecked].concat(fields);
+    }
     // Un piano di più sport oltre i sette a settimana: la riga lo dice già, e «Avanti» si ferma lì invece del rifiuto.
     var total = step.querySelector('[data-mix-total].is-too-many:not([hidden])');
     if (!need && total) {
