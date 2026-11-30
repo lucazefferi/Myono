@@ -417,11 +417,17 @@ public class PlanCalendar {
         Set<LocalDate> keptTests = new HashSet<>();
         if (!kept.isEmpty()) {
             for (PlanTests.Marked test : tests.openOf(userId, planId, today)) {
-                if (kept.stream().anyMatch(one -> one.getPlannedOn().equals(test.day()) && one.getSport() == test.sport())) {
-                    keptTests.add(test.day());
-                    tested.computeIfAbsent(test.sport(), sport -> new HashSet<>())
-                            .add(test.day().with(java.time.DayOfWeek.MONDAY));
-                }
+                kept.stream().filter(one -> one.getPlannedOn().equals(test.day()) && one.getSport() == test.sport())
+                        .findFirst().ifPresent(one -> {
+                            keptTests.add(test.day());
+                            // Testata la settimana dove sta e quella da cui è partita, dove conta (Kept.from): senza la
+                            // seconda, spostato alla settimana dopo, lì se ne scriveva un altro (revisione del 30/11).
+                            Set<LocalDate> weeks = tested.computeIfAbsent(test.sport(), sport -> new HashSet<>());
+                            weeks.add(test.day().with(java.time.DayOfWeek.MONDAY));
+                            if (one.getMovedFrom() != null) {
+                                weeks.add(one.getMovedFrom().with(java.time.DayOfWeek.MONDAY));
+                            }
+                        });
             }
         }
         int dropped;
@@ -611,8 +617,11 @@ public class PlanCalendar {
         return List.copyOf(together);
     }
 
-    /** Gli sport che un blocco verso una gara scrive (`sportOf`, e l'Hyrox del catalogo). */
-    private static final Set<SportType> RACE_BLOCK_SPORTS = Set.of(SportType.RUNNING, SportType.STRENGTH, SportType.TRAINING,
+    /**
+     * Gli sport che un blocco verso una gara scrive ({@link #sportOf}, e l'Hyrox del catalogo): li tiene allineati
+     * {@code ARaceBlockSitsBesideTheOthersTest.theBlockSportsAreTheOnesItWrites}.
+     */
+    static final Set<SportType> RACE_BLOCK_SPORTS = Set.of(SportType.RUNNING, SportType.STRENGTH, SportType.TRAINING,
             SportType.HYROX);
 
     /**
@@ -1022,12 +1031,18 @@ public class PlanCalendar {
                 .filter(one -> one.getPlanId() != null)
                 .map(one -> new ScheduleWeeks.Kept(one.getPlanDay(), one.getPlanId()))
                 .collect(Collectors.toSet());
-        Set<LocalDate> busy = from.isAfter(to) ? Set.of()
+        List<PlannedSession> others = from.isAfter(to) ? List.of()
                 : sessions.between(userId, from, to).stream()
                         .filter(one -> !plan.getId().equals(one.getMacroCycleId()))
                         .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
-                        .map(PlannedSession::getPlannedOn)
-                        .collect(Collectors.toSet());
+                        .toList();
+        // Un piano creato dopo questo che si è messo accanto agli altri (30/11, V264) ha scelto di stare accanto ai suoi
+        // giorni: non glieli chiude, o ogni settimana nuova della finestra perdeva le sue palestre (revisione del 30/11).
+        Set<UUID> besideAfter = others.stream().noneMatch(one -> one.getMacroCycleId() != null) || plan.getCreatedAt() == null
+                ? Set.of() : plans.besideOthersAfter(userId, plan.getCreatedAt()).stream()
+                        .map(MacroCycleRepository.BesidePlan::getId).collect(Collectors.toSet());
+        Set<LocalDate> busy = others.stream().filter(one -> !besideAfter.contains(one.getMacroCycleId()))
+                .map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
         int room = PlannedSessionService.MOST_OPEN_SESSIONS
                 - (int) sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED);
         LocalDate raceDay = !plan.isOpenEnded() && plan.getPurposes().contains(PlanPurpose.RACE) ? plan.getRaceOn()
@@ -1564,7 +1579,7 @@ public class PlanCalendar {
      * Che disciplina diventa una giornata del blocco. Nulla per il riposo e per la gara, che sul calendario
      * c'e' gia' come evento: scriverla anche qui vorrebbe dire due righe per lo stesso giorno.
      */
-    private static SportType sportOf(SessionKind kind) {
+    static SportType sportOf(SessionKind kind) {
         return switch (kind) {
             case EASY_RUN, LONG_RUN, QUALITY, COMPROMISED -> SportType.RUNNING;
             case STRENGTH -> SportType.STRENGTH;

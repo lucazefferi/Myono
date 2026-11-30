@@ -152,6 +152,32 @@ class AHandMovedSessionStaysIT extends DatabaseIntegrationTestBase {
                 .as("e il piano non ne aggiunge un altro").isEqualTo(tests);
     }
 
+    /** Revisione del 30/11: testata era solo la settimana dove stava, e in quella da cui era partito se ne scriveva un altro. */
+    @Test
+    @DisplayName("il test spostato a mano alla settimana dopo: nessun test in più nella settimana da cui è partito")
+    void aTestMovedToTheNextWeekIsNotWrittenAgain() {
+        UUID athlete = ItUsers.insert(jdbc, "test-spostato-di-settimana");
+        var plan = book.create(athlete, run());
+        Map<String, Object> test = jdbc.queryForMap("SELECT e.id, e.event_on FROM athlete_events e JOIN plan_events l "
+                + "ON l.event_id = e.id WHERE l.cycle_id = ? AND e.kind = 'TEST' ORDER BY e.event_on LIMIT 1", plan.planId());
+        LocalDate day = ((java.sql.Date) test.get("event_on")).toLocalDate();
+        UUID row = jdbc.queryForObject("SELECT id FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on = ?",
+                UUID.class, plan.planId(), day);
+        LocalDate moved = day.plusDays(7);
+        jdbc.update("DELETE FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on = ?", plan.planId(), moved);
+        jdbc.update("UPDATE planned_sessions SET planned_on = ?, moved = true, moved_by_hand = true, touched = true, "
+                + "moved_from = ? WHERE id = ?", moved, day, row);
+        jdbc.update("UPDATE athlete_events SET event_on = ? WHERE id = ?", moved, test.get("id"));
+        int tests = jdbc.queryForObject("SELECT count(*) FROM athlete_events e JOIN plan_events l ON l.event_id = e.id "
+                + "WHERE l.cycle_id = ? AND e.kind = 'TEST'", Integer.class, plan.planId());
+
+        calendar.write(athlete, plan.planId(), Locale.ITALIAN);
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM athlete_events e JOIN plan_events l ON l.event_id = e.id "
+                + "WHERE l.cycle_id = ? AND e.kind = 'TEST'", Integer.class, plan.planId()))
+                .as("il piano non ne scrive un altro nella settimana da cui è partito").isEqualTo(tests);
+    }
+
     @Test
     @DisplayName("spostata dal coach o dalla settimana riorganizzata: la riscrittura la rifà, come prima")
     void aSessionMovedForTheAthleteIsWrittenAgain() {

@@ -452,8 +452,12 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         boolean changes = day != null && !day.equals(this.plannedOn);
         this.touched = true;
         this.moved |= changes;
-        // Il giorno nuovo l'ha scelto qualcun altro (il coach, la settimana riorganizzata): non è più quello delle sue mani.
+        // Il giorno nuovo l'ha scelto qualcun altro (il coach, la settimana riorganizzata): non è più quello delle sue mani,
+        // e il giorno da cui l'atleta l'aveva spostata non dice più niente (revisione del 30/11).
         this.movedByHand &= !changes;
+        if (changes) {
+            this.movedFrom = null;
+        }
         this.plannedOn = day;
         this.updatedAt = Instant.now();
     }
@@ -461,11 +465,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
     /** Spostata dall'atleta nell'agenda: come {@link #moveTo}, e il giorno è suo ({@link #movedByHand}). */
     public void moveByHand(LocalDate day) {
         boolean changes = day != null && !day.equals(this.plannedOn);
-        if (changes && movedFrom == null) {
-            movedFrom = this.plannedOn;
-        }
+        // Il giorno di partenza è quello del piano, o del coach: spostata a mano due volte, resta il primo.
+        LocalDate from = movedByHand && movedFrom != null ? movedFrom : this.plannedOn;
         moveTo(day);
         this.movedByHand |= changes;
+        if (changes) {
+            this.movedFrom = from;
+        }
     }
 
     /**

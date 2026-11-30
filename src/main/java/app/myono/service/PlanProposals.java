@@ -134,7 +134,8 @@ public class PlanProposals {
      * proposta e, dopo il sì, la pagina del piano.
      *
      * @param on           il piano le mette accanto («Mettile lo stesso», {@code macro_cycles.beside_others})
-     * @param possible     si può scegliere: ogni piano del generatore, i blocchi verso una gara compresi (30/11)
+     * @param possible     si può scegliere: ogni piano del generatore, i blocchi verso una gara compresi (30/11), ma non
+     *                     una gara che confluisce nel blocco aperto, che non sceglie per lui
      * @param sessions     quante sedute del piano cadono in un giorno che ha già un allenamento d'altri
      * @param hardTogether i giorni con due sedute dure insieme, come «lun 30 nov»: ci sono con il sì dell'atleta, e la
      *                     proposta li elenca perché lo sappia («le chiede all'atleta», Luca, 30/11)
@@ -278,9 +279,12 @@ public class PlanProposals {
                             grid.cells().get(grid.cells().size() - 1).day())));
                 }
             }
-            // Le sedute del piano nei giorni con altri allenamenti (30/11): le ha contate chi le ha scritte (PlanCalendar).
+            // Le sedute del piano nei giorni con altri allenamenti (30/11): le ha contate chi le ha scritte (PlanCalendar). Una gara
+            // che confluisce nel blocco aperto non sceglie per lui (revisione del 30/11: il bottone tornava uguale a ogni tocco):
+            // la proposta dice com'è, e la scelta del blocco si cambia dall'interruttore della sua pagina.
+            boolean merged = request.choice() == PlanBookService.Choice.MERGE;
             Beside beside = cycle == null ? Beside.NONE
-                    : Beside.of(cycle.isBesideOthers(), !cycle.isOfSchedules(), outcome.alongside(), locale);
+                    : Beside.of(cycle.isBesideOthers(), !cycle.isOfSchedules() && !merged, outcome.alongside(), locale);
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
                     gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside);
         });

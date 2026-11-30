@@ -291,13 +291,18 @@ final class MixedWeeks {
         }
         // Le spostate a mano stanno fra le fissate del giorno dove sono, e si contano a parte nella settimana da cui sono
         // partite: sono del piano, non scritte dall'atleta.
+        // Partita da una settimana che la riscrittura non scrive più - passata - non conta in nessuna: là non c'è niente da
+        // togliere, e qui è in più, come l'ha voluta l'atleta (revisione del 30/11: contata là, le saltate risultavano meno).
+        LocalDate writtenFrom = (base.writeFrom() == null ? base.planStart() : base.writeFrom()).with(DayOfWeek.MONDAY);
         Map<Integer, List<PlanWriter.Session>> fixedByWeek = new HashMap<>();
         Map<Integer, List<PlanWriter.Session>> keptByWeek = new HashMap<>();
         for (Kept one : extras.kept()) {
             int here = (int) ChronoUnit.WEEKS.between(firstMonday, one.session().day().with(DayOfWeek.MONDAY));
             int from = (int) ChronoUnit.WEEKS.between(firstMonday, one.from().with(DayOfWeek.MONDAY));
             fixedByWeek.computeIfAbsent(here, key -> new ArrayList<>()).add(one.session());
-            keptByWeek.computeIfAbsent(from, key -> new ArrayList<>()).add(one.session());
+            if (!one.from().with(DayOfWeek.MONDAY).isBefore(writtenFrom)) {
+                keptByWeek.computeIfAbsent(from, key -> new ArrayList<>()).add(one.session());
+            }
         }
         Map<Integer, List<PlanWriter.Session>> besideByWeek = new HashMap<>();
         for (PlanWriter.Session one : extras.beside()) {

@@ -62,6 +62,21 @@ class ARaceBlockSitsBesideTheOthersTest {
                 Set.of(), beside);
     }
 
+    /** Due posti con la stessa regola (CLAUDE.md, «No duplicates»): gli sport di `sportOf` e quelli che il blocco tiene. */
+    @Test
+    @DisplayName("gli sport che il blocco tiene per sé sono quelli che scrive: sportOf, e l'Hyrox del catalogo")
+    void theBlockSportsAreTheOnesItWrites() {
+        Set<SportType> written = new HashSet<>();
+        for (SessionKind kind : SessionKind.values()) {
+            SportType sport = PlanCalendar.sportOf(kind);
+            if (sport != null) {
+                written.add(sport);
+            }
+        }
+        written.add(SportType.HYROX);
+        assertThat(PlanCalendar.RACE_BLOCK_SPORTS).containsExactlyInAnyOrderElementsOf(written);
+    }
+
     @Test
     @DisplayName("senza sedute d'altri le ripetute restano nel loro giorno, come prima")
     void aloneItStays() {

@@ -146,6 +146,11 @@ class TheProposalIsTheMonthTest {
                 .contains("Confermando le approvi.")
                 .containsPattern("(?s)name=\"si\" value=\"senza-dure\".*?>Non metterle<");
 
+        // Una gara che confluisce nel blocco aperto non sceglie per lui (revisione del 30/11): le righe sì, i bottoni no.
+        String merged = beside(18, 0, new PlanProposals.Beside(true, false, 18, List.of("lun 30 nov"), List.of()));
+        assertThat(merged).contains("In un giorno metto una seduta dura accanto a un&#39;altra dura:")
+                .doesNotContain(">Non metterle<").doesNotContain(">Saltale<");
+
         String skipped = beside(16, 2, new PlanProposals.Beside(true, true, 16, List.of(), List.of("lun 30 nov",
                 "mer 2 dic")));
         assertThat(skipped).contains("2 sedute dure non le metto: in quei giorni hai già un allenamento duro.")
