@@ -44,6 +44,23 @@ public record LimitsSummary(BigDecimal proMonth, BigDecimal freeMonth, BigDecima
         return freeWeek().divide(DAYS, 4, java.math.RoundingMode.HALF_UP);
     }
 
+    /**
+     * Quanto l'app può spendere da sola in una settimana del Pro (30/11, la riga «Automatica»): la sua parte della settimana.
+     * La regola è {@code MonthlySpend.unpromptedWeekMax}; {@code AdminUsersTest} tiene i due numeri uguali.
+     */
+    public BigDecimal proUnpromptedWeek() {
+        return proWeek().multiply(BigDecimal.valueOf(unpromptedPercent)).divide(BigDecimal.valueOf(100), 4,
+                java.math.RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Il massimo automatico del Pro il primo giorno della settimana, con il giorno di anticipo: due settimi della sua parte
+     * ({@code MonthlySpend.unpromptedMax} al giorno 1 di sette).
+     */
+    public BigDecimal proUnpromptedFirstDay() {
+        return proUnpromptedWeek().multiply(BigDecimal.valueOf(2)).divide(DAYS, 4, java.math.RoundingMode.HALF_UP);
+    }
+
     /** I token al giorno di «Senza limiti», in milioni. */
     public BigDecimal unlimitedMillions() {
         return BigDecimal.valueOf(unlimitedTokens).divide(BigDecimal.valueOf(1_000_000), 1, java.math.RoundingMode.HALF_UP);

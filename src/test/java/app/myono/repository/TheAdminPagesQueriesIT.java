@@ -253,8 +253,38 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     private void call(UUID athlete, Instant at, int in, int out) {
+        call(athlete, "chat", at, in, out);
+    }
+
+    private void call(UUID athlete, String feature, Instant at, int in, int out) {
         jdbc.update("INSERT INTO ai_calls (id, user_id, feature, created_at, input_tokens, output_tokens, model)"
-                + " VALUES (?, ?, 'chat', ?, ?, ?, 'gpt-6-luna')", UUID.randomUUID(), athlete, Timestamp.from(at), in, out);
+                + " VALUES (?, ?, ?, ?, ?, ?, 'gpt-6-luna')", UUID.randomUUID(), athlete, feature, Timestamp.from(at), in, out);
+    }
+
+    /**
+     * La parte automatica della settimana (30/11, la riga «Automatica»): solo le tre corsie che l'app usa da sola, e solo dalla
+     * settimana; la chat e la lettura di un esercizio no, e un commento di prima della settimana nemmeno.
+     */
+    @Test
+    @DisplayName("«Utenti»: la spesa automatica della settimana conta i commenti, i messaggi della giornata e la domanda su una nota")
+    void theAutomaticShareOfAWeek() {
+        UUID one = athlete("automatico", "ACTIVE", "PRO");
+        call(one, "advice:box-load", FUTURE, 100, 10);
+        call(one, "service:day-open", FUTURE, 20, 2);
+        call(one, "service:note-follow-up", FUTURE, 3, 1);
+        call(one, "chat", FUTURE, 5000, 500);
+        call(one, "service:exercise-load", FUTURE, 4000, 400);
+        call(one, "advice:box-plans", FUTURE.minusSeconds(86_400 * 5), 7000, 700);
+
+        Instant month = Instant.parse("2099-03-01T00:00:00Z");
+        Instant week = Instant.parse("2099-03-07T00:00:00Z");
+        Instant day = Instant.parse("2099-03-10T00:00:00Z");
+        List<AdminUsersRepository.Spend> rows = users.spendFrom(List.of(one), List.of(month), List.of(week), day,
+                List.of(month));
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0).weekUnpromptedIn()).isEqualTo(123);
+        assertThat(rows.get(0).weekUnpromptedOut()).isEqualTo(13);
+        assertThat(rows.get(0).weekIn()).as("la settimana intera conta tutto").isEqualTo(9123);
     }
 
     @Test

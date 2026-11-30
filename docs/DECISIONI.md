@@ -1169,6 +1169,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
+- 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
@@ -56047,3 +56048,35 @@ contrasto fra le due istruzioni e non da una risposta vista: dopo il rilascio si
 calano. Il segno del trattenuto continua a coprire il consiglio buono di prima (S-106): rimettere quello vecchio vorrebbe
 dire mostrare un consiglio scritto su fatti che non ci sono più. E nei registri lo stesso atleta ha anche finito la spesa del
 giorno (`ai.plan.dayReached`, la sera del 29 e del 30): in quelle ore la Home non riscrive comunque, per la regola dei tetti.
+
+## 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
+
+**Cosa non andava.** Luca, con la Home di Davide in v1.24.4 e la sua riga in «Utenti»: la settimana a 0,24 su 0,70 $, il 34%, e
+sotto il commento di «Oggi» «I commenti della Home tornano domani». Il registro diceva `unprompted_spend_day_reached`: si era
+fermata la parte automatica, il 25% della quota che l'app può spendere da sola (DECISIONI 2026-11-27 (9)), che nessuna pagina
+mostrava. La barra del menu e quella di «Utenti» dicono la spesa intera, e da lì il fermo non si spiegava.
+
+**Il conto, ragionato prima di scriverlo** (Luca: *«prima ragiona bene il calcolo da fare»*). Speso: le chiamate della
+settimana del piano, oggi compreso, nelle tre corsie di `AiBudgetGuard.isUnprompted` - i commenti (`advice:`), i messaggi
+della giornata (`service:day-`), la domanda su una nota (`service:note-follow-up`) -, al prezzo del loro modello come il resto
+della pagina. Massimo fino a oggi: quota della settimana × 25% × min(L, i + 1) / L, con il giorno di vantaggio; per Davide il
+quinto giorno di sette, 0,7025 × 25% × 6/7 = 0,151 $. Massimo della settimana: quota × 25%, 0,176 $. Il guardiano ferma quando
+lo speso arriva al massimo di oggi. Quel massimo era scritto due volte dentro `MonthlySpend` (il fermo e il giorno in cui
+torna): ora è un metodo solo, `MonthlySpend.unpromptedMax`, che usano il guardiano, il giorno del ritorno e la pagina; la
+pagina non ha una regola sua da far divergere (`AdminUsersTest.theAutomaticShareIsOnTheRow`, vista rossa con il massimo della
+settimana al posto di quello di oggi). Le tre corsie sono scritte come testo anche nella query della pagina
+(`AdminUsersRepository.spendFrom`), e `TheUnpromptedShareIsOneRuleTest` le tiene uguali a quelle di Java;
+`TheAdminPagesQueriesIT` prova che la chat e la lettura di un esercizio non contano, e un commento di prima della settimana
+nemmeno.
+
+**Com'è nella pagina.** Una riga «Automatica» dopo il mese, con le date della settimana: la barra dello speso sul massimo di
+oggi (piena e rossa quando i commenti sono fermi), e sotto «Commenti e messaggi · settimana 0,176 $». Tre decimali, perché
+sono centesimi. «Senza limiti» non ce l'ha. **E il calcolo è scritto in cima alla pagina** (Luca: *«Spiega nella sezione
+sopra come viene calcolato»*): nella piega «Come funzionano i limiti» la frase della parte automatica dice la formula, il giorno
+di anticipo, i numeri del Pro (0,176 $ la settimana, 0,050 $ il primo giorno, la settimana intera dal penultimo) e che lo
+speso è la riga «Automatica». I due numeri li calcola `LimitsSummary` dalla configurazione, e `AdminUsersTest` li tiene uguali
+a quelli di `MonthlySpend` (vista rossa con il primo giorno sbagliato).
+
+**Non fatto, e perché.** Il guardiano conta in più un commento ancora in volo alla sua stima (28/11); la pagina conta solo i
+token scritti, quindi per qualche secondo può dire un po' meno. L'atleta non vede la parte automatica nel menu: la riga è per
+gli admin.

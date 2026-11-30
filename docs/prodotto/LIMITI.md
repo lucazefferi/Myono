@@ -125,7 +125,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   si rilegge quando il menu si apre (`GET /ai/usage`). Nella pagina «Utenti» sotto
   ogni atleta una barra per oggi, la settimana e il mese del suo piano, con le date, i dollari sul massimo (oggi con il riporto
   della settimana) e sotto i token su quanti (i dollari al prezzo medio, «≈») e le aperture; in cima la piega «Come funzionano
-  i limiti», con i numeri presi dalla configurazione. Prende il posto di «Uso adesso» degli admin.
+  i limiti», con i numeri presi dalla configurazione. Prende il posto di «Uso adesso» degli admin. **E dal 30/11 la riga
+  «Automatica»**: la spesa della settimana nelle tre corsie automatiche sul massimo fino a oggi che il guardiano usa davvero
+  (`MonthlySpend.unpromptedMax`, una regola sola per tutti e due), e sotto il massimo della settimana intera; piena, i commenti
+  della Home sono fermi fino al giorno che la Home dice.
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a

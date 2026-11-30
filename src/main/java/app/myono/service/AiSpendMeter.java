@@ -167,6 +167,15 @@ public class AiSpendMeter {
         return perAthlete(rows, row -> dollars(modelOf(row), row.realIn(), row.realCached(), row.realOut()));
     }
 
+    /**
+     * La spesa automatica della settimana di ogni atleta di una pagina, in dollari (30/11, la riga «Automatica» di «Utenti»):
+     * le corsie che l'app usa da sola, con la stessa regola di {@link #weekForAthletes}.
+     */
+    public Map<UUID, BigDecimal> weekUnpromptedForAthletes(List<app.myono.repository.AdminUsersRepository.Spend> rows) {
+        return perAthlete(rows, row -> dollars(modelOf(row), row.weekUnpromptedIn(), row.weekUnpromptedCached(),
+                row.weekUnpromptedOut()));
+    }
+
     private String modelOf(app.myono.repository.AdminUsersRepository.Spend row) {
         return row.model() == null ? chatModel : row.model();
     }

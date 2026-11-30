@@ -43,7 +43,9 @@
                       fd=${#numbers.formatDecimal(limits.freeDay(), 1, 'DEFAULT', 3, 'DEFAULT')},
                       tm=${#numbers.formatDecimal(limits.trialMonth(), 1, 'DEFAULT', 2, 'DEFAULT')},
                       ut=${#numbers.formatDecimal(limits.unlimitedMillions(), 1, 'DEFAULT', 1, 'DEFAULT')},
-                      ap=${#numbers.formatDecimal(limits.averagePrice(), 1, 'DEFAULT', 3, 'DEFAULT')}">
+                      ap=${#numbers.formatDecimal(limits.averagePrice(), 1, 'DEFAULT', 3, 'DEFAULT')},
+                      uw=${#numbers.formatDecimal(limits.proUnpromptedWeek(), 1, 'DEFAULT', 3, 'DEFAULT')},
+                      u1=${#numbers.formatDecimal(limits.proUnpromptedFirstDay(), 1, 'DEFAULT', 3, 'DEFAULT')}">
         <summary class="admin-limits-head" th:text="#{admin.limits.title}">How the limits work</summary>
         <ul class="admin-limits-list">
             <li th:text="#{admin.limits.dollars}">One limit, in dollars.</li>
@@ -51,7 +53,7 @@
             <li th:text="#{admin.limits.week(${w}, ${fw})}">The week.</li>
             <li th:text="#{admin.limits.day(${d}, ${fd})}">The day.</li>
             <li th:text="#{admin.limits.carry}">What is left.</li>
-            <li th:text="#{admin.limits.unprompted(${limits.unpromptedPercent()})}">The app's own calls.</li>
+            <li th:text="#{admin.limits.unprompted(${limits.unpromptedPercent()}, ${uw}, ${u1})}">The app's own calls.</li>
             <li th:text="#{admin.limits.brakes(${limits.perMinute()}, ${limits.photosPerHour()})}">Brakes.</li>
             <li th:text="#{admin.limits.unlimited(${ut})}">Unlimited admins.</li>
             <li th:text="#{admin.limits.tokens(${ap})}">Tokens.</li>
