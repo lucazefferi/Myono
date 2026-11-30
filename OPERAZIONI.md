@@ -1422,7 +1422,7 @@ la variabile ogni versione è piccola. Con più commit in un merge conta quello 
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
-**30/11: «Riorganizza la settimana», la scritta dei giorni cambia** (DECISIONI 2026-11-29 (6) e 2026-11-30 (9)). Nessuna
+**30/11: «Riorganizza la settimana», la scritta dei giorni cambia** (DECISIONI 2026-11-29 (6) e 2026-11-30 (11)). Nessuna
 migrazione. In cima «Le tue attività programmate»; i giorni da spuntare restano, con `POST /planned/ripianifica/giorno`. Esce
 l'alias `POST /orari/giorno`: **nel minuto del rilascio** un foglio aperto da prima del 13/11 che tocca un giorno riceve «Non
 trovato», e ricaricando la pagina il foglio è quello nuovo.

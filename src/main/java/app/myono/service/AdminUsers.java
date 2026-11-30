@@ -238,6 +238,7 @@ public class AdminUsers {
         }
         Map<UUID, AiSpend.Spent> spent = spend.forAthletes(spendRows);
         Map<UUID, BigDecimal> weekSpent = spend.weekForAthletes(spendRows);
+        Map<UUID, BigDecimal> weekUnprompted = spend.weekUnpromptedForAthletes(spendRows);
         Map<UUID, Long> monthOpens = rows.monthOpens(ids, monthDays);
         // Le aperture della settimana di ognuno (28/11, «Anche settimana»): la stessa query, dal primo giorno della sua settimana.
         Map<UUID, Long> weekOpens = rows.monthOpens(ids, weekDays);
@@ -296,7 +297,14 @@ public class AdminUsers {
                             realSpent.getOrDefault(row.id(), BigDecimal.ZERO), monthCap,
                             realTokens.getOrDefault(row.id(), 0L), AiSpendMeter.tokensWorth(monthCap), true,
                             realOpens.getOrDefault(row.id(), 0L), RenewalMonth.dayOf(realMonths.get(i).from()),
-                            realMonths.get(i).lastDay()));
+                            realMonths.get(i).lastDay()),
+                    // La parte automatica (30/11): la regola del guardiano, sulla spesa automatica della settimana. Senza una
+                    // parte della settimana (un piano con il tetto a zero) non c'è: il guardiano non la ferma.
+                    week == null || share == null ? null : new AdminFigures.Automatic(new AdminFigures.Period(
+                            weekUnprompted.getOrDefault(row.id(), BigDecimal.ZERO),
+                            MonthlySpend.unpromptedMax(week, today, share), 0L, 0L, true, 0L,
+                            RenewalMonth.dayOf(weekFroms.get(i)), week.end().minusDays(1)),
+                            MonthlySpend.unpromptedWeekMax(share)));
             java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().dollars(),

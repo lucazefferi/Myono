@@ -4053,7 +4053,7 @@ settimana; la pagina, il passo 2 di «Sistema la settimana» e il passo delle or
    con `trains` nullo e rende `trains` `NOT NULL`; e `users.never_train_days` con il suo `CHECK` (V106);
 2. la voce `athlete_week_days.sport` di `EveryStoredEnumFitsItsCheckIT` (l'alias `POST /orari/giorno` è uscito il 30/11);
 3. i giorni da spuntare di «Riorganizza» restano, e scrivono `athlete_week_days.trains` (il 30/11 per qualche ora erano usciti,
-   poi sono tornati: DECISIONI 2026-11-30 (9)). Restano `athlete_weeks.confirmed_at`, che
+   poi sono tornati: DECISIONI 2026-11-30 (11)). Restano `athlete_weeks.confirmed_at`, che
    la carta «Sistema la settimana» della Home legge.
 
 **Se non si fa.** Quattro colonne e un alias che nessuno usa restano nel database e nel codice, e chi legge lo schema crede che

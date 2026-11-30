@@ -18,7 +18,8 @@ the carry-over inside the week; DECISIONI 2026-11-28): the per-action counters (
 plans' daily token cap are set to zero in `application.properties`, which in `PlanCaps` means «this period is not counted».
 The bucket code stays and a number put back turns it on again; do not add a new per-action counter as a quota - a new
 surface is bounded by the spend, by the per-minute limiter, and, if the application writes on its own, by the unprompted
-share (`AiBudgetGuard.isUnprompted`, 25% of the week). The usage bar every athlete sees is that spend (`UsageBar`).
+share (`AiBudgetGuard.isUnprompted`, 25% of the week; its maximum up to today is `MonthlySpend.unpromptedMax`, one
+method for the guard and the «Utenti» page, 30/11). The usage bar every athlete sees is that spend (`UsageBar`).
 
 - **Every caller writes to the one ledger.** The daily cap used to be counted from stored chat
   messages, so the gym coach — which calls the model and writes no message — spent budget the count
@@ -244,7 +245,9 @@ For fourteen generations the answer was `ADVICE_GENERATION = "g14"`, raised by h
 remind you. It was forgotten anyway, twice — **a manual step defended by a reminder is still a
 manual step, and the reminder is the proof it should not exist.** The generation is now the prompt
 itself: `PROMPT_FINGERPRINT` is eight hex digits of the instruction texts (`COMMENT_RULES`,
-`JUDGE_BY_EXERCISES`, the shared blocks' instructions, the health boundary), computed once at start-up.
+`JUDGE_BY_EXERCISES`, the shared blocks' instructions, the health boundary), computed once at start-up. **Not the second check's
+instructions** (Luca, 30/11, «aspetta i dati»): a box it withheld keeps its mark until a fact moves, and a change to the
+judge does not rewrite every athlete's home.
 **Un'istruzione fuori dal prompt di sistema entra anche lei**: una frase che dice al modello come
 rispondere dentro alla riga di una seduta o alla forma di un riquadro si scrive come costante e si
 aggiunge all'impronta (10/10, «1+4+1» e «Lettura della settimana»: senza, i commenti vecchi restavano

@@ -278,7 +278,7 @@ informativo senza vendor lock-in.
 > fino alla v4.658 restavano tagliate fino alla chiusura del settimo giorno. **In «Riorganizza la settimana» tornano i giorni da
 > spuntare**, sotto la casella, senza la scritta «I tuoi giorni» *(il 30/11 per qualche ora non c'erano, e un giorno tolto prima
 > non si riapriva)*. **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
-> E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (9)).
+> E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (11)).
 
 > **[v4.658] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
 > anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere

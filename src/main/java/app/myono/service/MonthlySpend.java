@@ -288,10 +288,9 @@ public final class MonthlySpend {
             // Con un giorno di vantaggio (revisione del 27/11): il 25% del solo primo giorno di un Pro è 2,5 centesimi, e
             // una Home con quattro riquadri da riscrivere dopo il buongiorno, pesati alla stima finché sono in volo, lo
             // passava in un giorno qualunque.
-            BigDecimal aheadShare = weekShare.multiply(BigDecimal.valueOf(Math.min(week.days(), week.dayNumber(today) + 1)))
-                    .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
             BigDecimal unpromptedSpent = earlier.weekUnpromptedDollars().add(todayUnprompted);
-            unprompted = unpromptedStop(unpromptedSpent, weekShare, aheadShare);
+            unprompted = unpromptedStop(unpromptedSpent, unpromptedWeekMax(weekShare),
+                    unpromptedMax(week, today, weekShare));
             if (unprompted == Stop.SPEND_DAY_REACHED) {
                 unpromptedBackDay = firstDayWithUnpromptedRoom(week, today, unpromptedSpent, weekShare);
             }
@@ -315,13 +314,10 @@ public final class MonthlySpend {
      */
     static LocalDate firstDayWithUnpromptedRoom(RenewalMonth.Week week, LocalDate today, BigDecimal spent,
             BigDecimal weekShare) {
-        int days = week.days();
-        BigDecimal percent = BigDecimal.valueOf(AiBudgetGuard.UNPROMPTED_SHARE_PERCENT);
-        for (int day = week.dayNumber(today) + 1; day <= days; day++) {
-            BigDecimal share = weekShare.multiply(BigDecimal.valueOf(Math.min(days, day + 1))).multiply(percent)
-                    .divide(BigDecimal.valueOf(days * 100L), 10, RoundingMode.HALF_UP);
-            if (spent.compareTo(share) < 0) {
-                return week.start().plusDays(day - 1L);
+        for (int day = week.dayNumber(today) + 1; day <= week.days(); day++) {
+            LocalDate date = week.start().plusDays(day - 1L);
+            if (spent.compareTo(unpromptedMax(week, date, weekShare)) < 0) {
+                return date;
             }
         }
         return today.plusDays(1);
@@ -359,17 +355,33 @@ public final class MonthlySpend {
     }
 
     /**
-     * La parte automatica (27/11): finita per la settimana quando arriva al {@link AiBudgetGuard#UNPROMPTED_SHARE_PERCENT}%
-     * della quota della settimana, per oggi quando arriva a quella percentuale della quota di domani (il giorno i vale
-     * i + 1 giorni, mai più della settimana); null se c'è posto.
+     * La parte automatica (27/11): finita per la settimana quando arriva al suo massimo della settimana, per oggi quando
+     * arriva a quello di oggi ({@link #unpromptedMax}); null se c'è posto.
      */
-    private static Stop unpromptedStop(BigDecimal spent, BigDecimal weekShare, BigDecimal todayShare) {
-        BigDecimal percent = BigDecimal.valueOf(AiBudgetGuard.UNPROMPTED_SHARE_PERCENT);
-        BigDecimal hundred = BigDecimal.valueOf(100);
-        if (spent.multiply(hundred).compareTo(weekShare.multiply(percent)) >= 0) {
+    private static Stop unpromptedStop(BigDecimal spent, BigDecimal weekMax, BigDecimal todayMax) {
+        if (spent.compareTo(weekMax) >= 0) {
             return Stop.SPEND_WEEK_REACHED;
         }
-        return spent.multiply(hundred).compareTo(todayShare.multiply(percent)) >= 0 ? Stop.SPEND_DAY_REACHED : null;
+        return spent.compareTo(todayMax) >= 0 ? Stop.SPEND_DAY_REACHED : null;
+    }
+
+    /**
+     * Quanto l'app può spendere da sola nella settimana fino a oggi compreso: il {@link AiBudgetGuard#UNPROMPTED_SHARE_PERCENT}%
+     * della parte della settimana con un giorno di vantaggio, quota × min(L, i + 1) / L (27/11: il 25% del solo primo giorno
+     * di un Pro è 2,5 centesimi, e una Home con quattro riquadri da riscrivere lo passava in un giorno qualunque). Una regola
+     * sola per il guardiano e per la riga «Automatica» della pagina «Utenti» (30/11, Luca: «prima ragiona bene il calcolo»),
+     * che la confronta con la spesa automatica della settimana, oggi compreso.
+     */
+    public static BigDecimal unpromptedMax(RenewalMonth.Week week, LocalDate today, BigDecimal weekShare) {
+        BigDecimal ahead = weekShare.multiply(BigDecimal.valueOf(Math.min(week.days(), week.dayNumber(today) + 1)))
+                .divide(BigDecimal.valueOf(week.days()), 10, RoundingMode.HALF_UP);
+        return unpromptedWeekMax(ahead);
+    }
+
+    /** Il {@link AiBudgetGuard#UNPROMPTED_SHARE_PERCENT}% di una parte: della settimana intera, il massimo della settimana. */
+    public static BigDecimal unpromptedWeekMax(BigDecimal share) {
+        return share.multiply(BigDecimal.valueOf(AiBudgetGuard.UNPROMPTED_SHARE_PERCENT))
+                .divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP);
     }
 
     /**

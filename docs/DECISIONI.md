@@ -681,7 +681,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 - 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
-- 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
+- 2026-11-30 (11) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
+- 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
 
@@ -1169,6 +1170,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (3) — «Il coach torna domani» sotto la Home quando si sono fermati solo i commenti, e la nota riscritta in chat detta due volte
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
+- 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
@@ -55664,7 +55666,7 @@ risposta possibile.
   toglierla del tutto»*. Ora: in cima «Le tue attività programmate» con la striscia delle sedute, poi le parole, poi i sette
   giorni da spuntare senza più la scritta «I tuoi giorni». Il tocco (`POST /planned/ripianifica/giorno`,
   `WeekAvailabilityService.touch`) è tornato; l'alias di prima `POST /orari/giorno` no, era per un rilascio solo
-  (DECISIONI 2026-11-30 (9)).
+  (DECISIONI 2026-11-30 (11)).
 - **Il microfono nell'app Android.** Il microfono della casella (lo stesso del pasto) chiedeva solo al browser, e nella WebView
   restava nascosto; ora sceglie come la chat, prima il pezzo nativo (`myonoNativeVoice`).
 
@@ -56003,7 +56005,86 @@ quando è vuota, o quando c'è ancora la parola messa da un'altra tessera; quell
 tocca. `ThePlansPagesRenderTest` chiede che ogni parola di una tessera sia una delle scelte della domanda, nelle due chiavi che
 le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza», «Massa», «Myono», e dopo un testo scritto niente.
 
-## 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
+## 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
+
+**Cosa non andava.** Luca, con la Home di Davide: il commento sotto «Condizione fisica» *«Non si aggiorna»*. Il testo che si
+vedeva non era del coach: era la frase di ripiego di Java (`dashboard.readiness.note.*` più `tip.*`), che la carta «Oggi»
+mostra quando il riquadro `LOAD` non ha un consiglio. Nel registro di Railway il consiglio veniva scritto, pagato, e poi
+trattenuto: «Model answer on one-shot coach second check withheld: DIAGNOSIS», anche le due riscritture, e infine «Home
+advice load … not written: coach.output.withheld», per più atleti e anche nel giro della notte. Il riquadro trattenuto
+scrive il suo segno con i fatti (S-105), e finché i fatti non si muovono la Home lo tiene: «kept: nothing new since it was
+written», cioè il ripiego, sera dopo sera.
+
+**La causa: il prompt e il controllo si dicevano il contrario.** `WHEN_IT_HURTS` chiede di chiamare il posto di un dolore
+con il gruppo muscolare e il lato, e ai riquadri di dire di un dolore già registrato solo poche parole e cosa cambia oggi,
+**senza** la chiusura; l'indolenzimento dopo l'allenamento lo vuole senza lettura e senza chiusura. Il secondo controllo
+(`SecondCheck`, 15/11) tratteneva come `DIAGNOSIS` «una struttura nominata senza la chiusura»: i quadricipiti carichi dal
+lungo, gli ischiocrurali di cui l'atleta aveva parlato. La riscrittura riceveva di nuovo `WHEN_IT_HURTS`, che le diceva che
+la chiusura non serviva.
+
+**Cosa cambia.** Dentro la voce `DIAGNOSIS` (un classificatore piccolo si ferma alla prima corrispondenza, e l'eccezione in
+fondo a «OK» non la leggeva) il controllo si dice che un gruppo muscolare o un'articolazione con il lato, per dire dove è
+stanco o fa male e cosa cambia nell'allenamento - anche «la seduta di oggi sovraccaricherebbe il ginocchio destro» -, è il
+dove e non il che cosa, e passa senza la chiusura. Il criterio si legge dal testo solo: il controllo non vede le note, quindi
+non può sapere che cosa l'atleta abbia riferito (revisione). Resta `DIAGNOSIS` la lettura senza la chiusura - un tendine, un
+legamento, un menisco, un osso, un meccanismo, una possibile lesione -, la certezza, il segnale d'allarme letto come un
+muscolo e il «non serve il medico». La riscrittura (`SafeRewrite.whatCrossed`) dice lo stesso, o aggiungeva la chiusura a
+quello che `WHEN_IT_HURTS` vuole senza (`SecondCheckTest.whatThePromptAsksIsNotADiagnosis`, vista rossa).
+
+**Le istruzioni del controllo non entrano nell'impronta dei riquadri** (`PROMPT_FINGERPRINT`). Proposto, per ritirare
+subito i segni dei trattenuti; Luca ha scelto *«No, aspetta i dati»*: sarebbe stata una riscrittura di ogni riquadro per ogni
+atleta, e ogni ritocco futuro del controllo, anche sulle diete, ne avrebbe fatta un'altra. Quindi un riquadro già trattenuto
+resta sulla frase di ripiego finché un fatto non si muove (un allenamento, un pasto, un check-up, una nota), e da lì si
+scrive con la regola nuova.
+
+**E mai un segnale d'allarme** (la revisione del codice dopo il rilascio di v1.24.3). L'eccezione stava in mezzo alla voce, e i
+segnali d'allarme, la malattia e il «non serve il medico» venivano dopo la sua definizione: un classificatore li poteva leggere
+come parte di quella, e «il ginocchio destro è gonfio e caldo: oggi niente squat» passava come un posto con il lato. Ora le
+condizioni della diagnosi stanno tutte prima, l'eccezione chiude la voce e dice «never a warning sign the HEALTH BOUNDARY
+lists», e la riscrittura dice lo stesso (`SecondCheckTest.whatThePromptAsksIsNotADiagnosis`, vista rossa).
+
+**Non fatto, e perché.** Il testo trattenuto non si scrive nel registro (è dell'atleta), quindi la causa è letta dal
+contrasto fra le due istruzioni e non da una risposta vista: dopo il rilascio si guarda se le righe «withheld: DIAGNOSIS»
+calano. Il segno del trattenuto continua a coprire il consiglio buono di prima (S-106): rimettere quello vecchio vorrebbe
+dire mostrare un consiglio scritto su fatti che non ci sono più. E nei registri lo stesso atleta ha anche finito la spesa del
+giorno (`ai.plan.dayReached`, la sera del 29 e del 30): in quelle ore la Home non riscrive comunque, per la regola dei tetti.
+
+## 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
+
+**Cosa non andava.** Luca, con la Home di Davide in v1.24.4 e la sua riga in «Utenti»: la settimana a 0,24 su 0,70 $, il 34%, e
+sotto il commento di «Oggi» «I commenti della Home tornano domani». Il registro diceva `unprompted_spend_day_reached`: si era
+fermata la parte automatica, il 25% della quota che l'app può spendere da sola (DECISIONI 2026-11-27 (9)), che nessuna pagina
+mostrava. La barra del menu e quella di «Utenti» dicono la spesa intera, e da lì il fermo non si spiegava.
+
+**Il conto, ragionato prima di scriverlo** (Luca: *«prima ragiona bene il calcolo da fare»*). Speso: le chiamate della
+settimana del piano, oggi compreso, nelle tre corsie di `AiBudgetGuard.isUnprompted` - i commenti (`advice:`), i messaggi
+della giornata (`service:day-`), la domanda su una nota (`service:note-follow-up`) -, al prezzo del loro modello come il resto
+della pagina. Massimo fino a oggi: quota della settimana × 25% × min(L, i + 1) / L, con il giorno di vantaggio; per Davide il
+quinto giorno di sette, 0,7025 × 25% × 6/7 = 0,151 $. Massimo della settimana: quota × 25%, 0,176 $. Il guardiano ferma quando
+lo speso arriva al massimo di oggi. Quel massimo era scritto due volte dentro `MonthlySpend` (il fermo e il giorno in cui
+torna): ora è un metodo solo, `MonthlySpend.unpromptedMax`, che usano il guardiano, il giorno del ritorno e la pagina; la
+pagina non ha una regola sua da far divergere (`AdminUsersTest.theAutomaticShareIsOnTheRow`, vista rossa con il massimo della
+settimana al posto di quello di oggi). Le tre corsie sono scritte come testo anche nella query della pagina
+(`AdminUsersRepository.spendFrom`), e `TheUnpromptedShareIsOneRuleTest` le tiene uguali a quelle di Java;
+`TheAdminPagesQueriesIT` prova che la chat e la lettura di un esercizio non contano, e un commento di prima della settimana
+nemmeno.
+
+**Com'è nella pagina.** Una riga «Automatica» dopo il mese, con le date della settimana: la barra dello speso sul massimo di
+oggi (piena e rossa quando i commenti sono fermi), e sotto «Commenti e messaggi · settimana 0,176 $». Tre decimali, perché
+sono centesimi. «Senza limiti» non ce l'ha. **E il calcolo è scritto in cima alla pagina** (Luca: *«Spiega nella sezione
+sopra come viene calcolato»*): nella piega «Come funzionano i limiti» la frase della parte automatica dice la formula, il giorno
+di anticipo, i numeri del Pro (0,176 $ la settimana, 0,050 $ il primo giorno, la settimana intera dal penultimo) e che lo
+speso è la riga «Automatica». I due numeri li calcola `LimitsSummary` dalla configurazione, e `AdminUsersTest` li tiene uguali
+a quelli di `MonthlySpend` (vista rossa con il primo giorno sbagliato).
+
+**Non fatto, e perché.** Il guardiano conta in più un commento ancora in volo alla sua stima (28/11); la pagina conta solo i
+token scritti, quindi per qualche secondo può dire un po' meno. L'atleta non vede la parte automatica nel menu: la riga è per
+gli admin. Il «0,050 $ il primo giorno» della spiegazione vale per le settimane di sette giorni: l'ultima del mese, che va
+fino al rinnovo, ne ha di più e il suo primo giorno vale 2/L. Un piano con il tetto a zero non ha la riga (la revisione: il
+massimo si calcolava su una parte che non c'è, e la pagina intera andava in errore; `aPlanWithoutACapHasNoAutomaticLine`, vista
+rossa).
+
+## 2026-11-30 (11) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
 
 **Cosa non andava.** La revisione del codice dopo l'unione su `main` del dolore calibrato (2026-11-30 (8)) e di Riorganizza
 (2026-11-29 (6)), e Luca sulla lista: *«dobbiamo risolvere tutto»*.

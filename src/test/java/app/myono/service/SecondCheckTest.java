@@ -187,6 +187,43 @@ class SecondCheckTest {
                 .doesNotContain("names a condition the athlete might have");
     }
 
+    /**
+     * Quello che il prompt chiede ai riquadri non è una diagnosi (30/11, Luca su Davide: il commento di «Oggi» *«Non si
+     * aggiorna»*). {@code WHEN_IT_HURTS} chiede di chiamare il posto del dolore con il gruppo muscolare e il lato, e alla
+     * home di dire in poche parole cosa cambia un dolore già registrato, senza la chiusura; e l'indolenzimento dopo
+     * l'allenamento lo vuole senza lettura e senza chiusura. Il controllo vedeva «una struttura nominata senza la
+     * chiusura» e tratteneva come {@code DIAGNOSIS}, anche le due riscritture: la home teneva il segno del trattenuto e
+     * mostrava la frase di ripiego, sempre la stessa. Il controllo si dice le due cose, e trattiene ancora l'ipotesi.
+     */
+    @Test
+    @DisplayName("al controllo si dice che l'indolenzimento e il posto di un dolore già registrato non sono una diagnosi")
+    void whatThePromptAsksIsNotADiagnosis() {
+        Judge judge = new Judge("OK");
+        checkWith(judge).screen(athlete, "I quadricipiti sono ancora carichi dal lungo di ieri.", "one-shot coach");
+
+        String system = judge.seen.getInstructions().stream()
+                .filter(message -> message.getMessageType() == MessageType.SYSTEM)
+                .findFirst().orElseThrow().getText().replaceAll("\\s+", " ");
+        assertThat(system)
+                .as("l'eccezione sta dentro la voce DIAGNOSIS: un classificatore piccolo si ferma alla prima corrispondenza")
+                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*doctor\\. NOT a structure a pain suggests, and OK"
+                        + " without the closing sentence")
+                .as("un gruppo muscolare o un'articolazione con il lato, stanco o dolente, e cosa cambia: si legge dal testo")
+                .contains("a muscle group or a joint named with its side to say where it is sore or tired after"
+                        + " training or where it hurts, and what that changes in training")
+                .as("anche il sovraccarico di una seduta su quel posto")
+                .contains("would overload the right knee")
+                .as("i segnali d'allarme, la malattia e il «non serve il medico» restano condizioni della diagnosi, prima"
+                        + " dell'eccezione: dopo, un classificatore li leggeva come parte della definizione (code review, 30/11)")
+                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*; or if it reads a warning sign the HEALTH BOUNDARY lists"
+                        + "((?! - OK ).)*tells the athlete they do not need a doctor\\. NOT a structure a pain suggests")
+                .as("e l'eccezione non copre mai un segnale d'allarme: un ginocchio gonfio e caldo resta dal medico")
+                .contains("never a warning sign the HEALTH BOUNDARY lists")
+                .as("e la lettura resta della chiusura")
+                .contains("a tendon, a ligament, a meniscus, a bone or another structure inside it, a mechanism, or a"
+                        + " possible lesion or condition");
+    }
+
     @Test
     @DisplayName("spento dall'ambiente non chiama niente e lascia passare: le regole restano")
     void switchedOff() {

@@ -13,12 +13,31 @@ import java.math.BigDecimal;
  * @param realMonth il mese vero (28/11), dal giorno in cui il piano è cambiato davvero, che riassegnare lo stesso piano non
  *                  sposta: solo per chi è stato resettato in quel mese, null per tutti gli altri, per cui è uguale a
  *                  {@code month}
+ * @param automatic la parte che l'app spende da sola nella settimana (30/11), o null per «Senza limiti», che non ce l'ha
  */
-public record AdminFigures(Period today, Period week, Period month, Period realMonth) {
+public record AdminFigures(Period today, Period week, Period month, Period realMonth, Automatic automatic) {
 
     /** Senza il mese vero: chi non è stato resettato. */
     public AdminFigures(Period today, Period week, Period month) {
-        this(today, week, month, null);
+        this(today, week, month, null, null);
+    }
+
+    /** Senza la parte automatica. */
+    public AdminFigures(Period today, Period week, Period month, Period realMonth) {
+        this(today, week, month, realMonth, null);
+    }
+
+    /**
+     * La parte automatica della settimana (30/11, Luca: Davide al 34% della settimana e i commenti della Home fermi, senza
+     * che la pagina dicesse perché): quello che l'app ha speso da sola - i commenti della Home, i messaggi della giornata,
+     * la domanda su una nota - sul massimo fino a oggi che il guardiano usa ({@code MonthlySpend.unpromptedMax}), e il
+     * massimo della settimana intera accanto. Arrivata al massimo di oggi, i commenti si fermano fino al primo giorno con
+     * posto ({@code MonthlySpend.firstDayWithUnpromptedRoom}), che può essere più in là di domani.
+     *
+     * @param today   la spesa automatica della settimana, oggi compreso, sul massimo fino a oggi, con le date della settimana
+     * @param weekMax il massimo della settimana intera
+     */
+    public record Automatic(Period today, BigDecimal weekMax) {
     }
 
     /**
