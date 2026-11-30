@@ -10,82 +10,149 @@
 
   /*
    * Le tre domande (30/11; Luca: mock B, «procedi con i tre fogli», e la carta anche la prima volta): una riga della carta apre
-   * il foglio della sua domanda. I fogli arrivano aperti, che senza script è un pannello nel flusso con le caselle; qui si chiudono, si scoprono la
-   * carta, le scelte da toccare e il «No / Sì», e ogni volta che un foglio si chiude la carta dice quello che c'è scritto.
-   * Le scelte non sono campi: scrivono nella casella, che è quella che parte (intent, limitations, dietConditions).
+   * il foglio della sua domanda. I fogli arrivano aperti, che senza script è un pannello nel flusso con le caselle; qui si
+   * chiudono e si scoprono la carta, le scelte da toccare e il «No / Sì».
+   *
+   * Le scelte e il testo libero sono due cose (revisione UX del 30/11: una scelta accesa perché la sua parola stava nel testo,
+   * «Nessun diabete» accendeva «Diabete», e toglierla cancellava la parola dalla frase dell'atleta). Il campo che parte è un
+   * nascosto con il nome della casella (intent, limitations, dietConditions): le scelte toccate, in ordine, poi il testo.
+   * «No» non cancella niente: manda «Nessuno» (infortuni) o la casella vera «niente da dichiarare» (alimentazione, e il testo
+   * non parte), e «Sì» rimette quello che c'era. La X, Escape e il tocco fuori annullano; solo «Salva» tiene.
    */
   function intakeSheet(form) {
     var sheets = all(form, '[data-plan-intake-sheet]');
     var card = form.querySelector('[data-plan-intake-card]');
     if (!sheets.length || !card) return;
+    var noneWord = card.getAttribute('data-limits-none') || '';
     sheets.forEach(function (sheet) {
       if (typeof sheet.close === 'function' && sheet.open) sheet.close();
       else sheet.removeAttribute('open');
       all(sheet, '[data-intake-js]').forEach(function (part) { part.hidden = false; });
       all(sheet, '[data-intake-nojs]').forEach(function (part) { part.hidden = true; });
-      intakeParts(sheet);
-      sheet.addEventListener('close', function () { intakeCard(form, card); });
+      var box = sheet.querySelector('[data-intake-box]');
+      var sent = document.createElement('input');
+      sent.type = 'hidden';
+      sent.name = box.name;
+      box.removeAttribute('name');
+      sheet.appendChild(sent);
+      sheet.intake = { box: box, sent: sent, noneWord: noneWord, saved: false };
+      readInto(sheet, box.value);
+      compose(sheet);
       sheet.addEventListener('click', function (event) {
         var chip = event.target.closest('[data-intake-chip]');
-        if (!chip) return;
-        var box = sheet.querySelector('[data-intake-box]');
-        box.value = toggleWord(box.value, chip.getAttribute('data-intake-chip'));
-        intakeParts(sheet);
+        if (chip) {
+          chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+          compose(sheet);
+          return;
+        }
+        if (event.target.closest('[data-intake-save]')) sheet.intake.saved = true;
       });
-      sheet.addEventListener('input', function () { intakeParts(sheet); });
+      sheet.addEventListener('input', function () { compose(sheet); });
       sheet.addEventListener('change', function (event) {
         if (!event.target.closest('[data-intake-segment]')) return;
-        var box = sheet.querySelector('[data-intake-box]');
         var none = sheet.querySelector('[data-intake-none]');
-        var nothing = event.target.value === 'no';
-        var noneWord = card.getAttribute('data-limits-none') || '';
-        // «No, nessuno» degli infortuni si scrive (una casella vuota è una domanda a cui nessuno ha risposto); il «Niente da
-        // dichiarare» dell'alimentazione è la sua casella vera. «Sì» toglie la parola, non quello che l'atleta ha scritto.
-        if (none) none.checked = nothing;
-        else if (nothing) box.value = noneWord;
-        else if (box.value.trim() === noneWord) box.value = '';
-        intakeParts(sheet);
+        if (none) none.checked = event.target.value === 'no';
+        compose(sheet);
+      });
+      sheet.addEventListener('close', function () {
+        if (!sheet.intake.saved && sheet.intake.before) putBack(sheet, sheet.intake.before);
+        sheet.intake.saved = false;
+        compose(sheet);
+        intakeCard(form, card);
       });
     });
+    // L'istantanea all'apertura, prima del gancio di casa che apre il foglio (in cattura): è quello che la X rimette.
+    document.addEventListener('click', function (event) {
+      var row = event.target.closest && event.target.closest('[data-sheet-open^="plan-intake-"]');
+      if (!row) return;
+      var sheet = document.getElementById(row.getAttribute('data-sheet-open'));
+      if (sheet && sheet.intake) sheet.intake.before = snapshot(sheet);
+    }, true);
     card.hidden = false;
     all(form, '[data-plan-intake-help]').forEach(function (help) { help.hidden = false; });
+    intakeCard(form, card);
   }
 
-  /* Le scelte accese per quello che c'è nella casella, e il resto del foglio solo con «Sì». */
-  function intakeParts(sheet) {
-    var box = sheet.querySelector('[data-intake-box]');
-    var text = box ? box.value.toLowerCase() : '';
-    all(sheet, '[data-intake-chip]').forEach(function (chip) {
-      chip.setAttribute('aria-pressed', text.indexOf(chip.getAttribute('data-intake-chip').toLowerCase()) >= 0 ? 'true' : 'false');
-    });
-    var yes = sheet.querySelector('[data-intake-segment] input[value="yes"]');
+  /* Il testo salvato diviso in scelte (in testa, separate da virgole, solo se sono scelte esatte) e testo libero. */
+  function readInto(sheet, text) {
+    var value = (text || '').trim();
+    var segment = sheet.querySelector('[data-intake-segment]');
+    if (segment && !sheet.querySelector('[data-intake-none]') && value === sheet.intake.noneWord) value = '';
+    var chips = all(sheet, '[data-intake-chip]');
+    var parts = value ? value.split(/\s*,\s*/) : [];
+    var picked = [];
+    while (parts.length) {
+      var word = parts[0].toLowerCase();
+      var chip = chips.filter(function (c) { return c.getAttribute('data-intake-chip').toLowerCase() === word; })[0];
+      if (!chip) break;
+      picked.push(chip);
+      parts.shift();
+    }
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', picked.indexOf(c) >= 0 ? 'true' : 'false'); });
+    sheet.intake.box.value = parts.join(', ');
+  }
+
+  /* Quello che parte, e il resto del foglio solo con «Sì»; «Salva» spento finché «No / Sì» non è scelto. */
+  function compose(sheet) {
+    var state = sheet.intake;
+    var picked = all(sheet, '[data-intake-chip][aria-pressed="true"]').map(function (c) { return c.getAttribute('data-intake-chip'); });
+    var rest = state.box.value.trim();
+    var written = picked.concat(rest ? [rest] : []).join(', ');
+    var segment = sheet.querySelector('[data-intake-segment]');
+    var yes = segment && segment.querySelector('input[value="yes"]');
+    var no = segment && segment.querySelector('input[value="no"]');
+    var none = sheet.querySelector('[data-intake-none]');
+    if (no && no.checked) state.sent.value = none ? '' : state.noneWord;
+    else state.sent.value = written;
     var more = sheet.querySelector('[data-intake-more]');
     if (yes && more) more.hidden = !yes.checked;
+    var save = sheet.querySelector('[data-intake-save]');
+    if (save) save.disabled = !!segment && !(yes.checked || no.checked);
   }
 
-  /* Una parola delle scelte: c'è, e si toglie con la sua virgola; non c'è, e va in testa. */
-  function toggleWord(text, word) {
-    var at = text.toLowerCase().indexOf(word.toLowerCase());
-    if (at < 0) return text.trim() ? word + ', ' + text.trim() : word;
-    var rest = text.slice(0, at) + text.slice(at + word.length);
-    return rest.replace(/^\s*,\s*/, '').replace(/,\s*,/, ',').replace(/,\s*$/, '').trim();
+  function snapshot(sheet) {
+    var checked = sheet.querySelector('[data-intake-segment] input:checked');
+    var none = sheet.querySelector('[data-intake-none]');
+    return {
+      chips: all(sheet, '[data-intake-chip]').map(function (c) { return c.getAttribute('aria-pressed'); }),
+      rest: sheet.intake.box.value,
+      segment: checked ? checked.value : null,
+      none: none ? none.checked : null
+    };
   }
 
+  function putBack(sheet, before) {
+    all(sheet, '[data-intake-chip]').forEach(function (c, n) { c.setAttribute('aria-pressed', before.chips[n]); });
+    sheet.intake.box.value = before.rest;
+    all(sheet, '[data-intake-segment] input').forEach(function (r) { r.checked = r.value === before.segment; });
+    var none = sheet.querySelector('[data-intake-none]');
+    if (none && before.none !== null) none.checked = before.none;
+  }
+
+  /* La carta: una riga per domanda con quello che parte, «Tocca per rispondere» dove manca, la spunta solo con tutte e tre. */
   function intakeCard(form, card) {
     var unsaid = card.getAttribute('data-unsaid') || '';
-    function said(name) {
-      var field = form.querySelector('[name="' + name + '"]');
+    function sent(name) {
+      var field = form.querySelector('input[type="hidden"][name="' + name + '"], textarea[name="' + name + '"]');
       return field && field.value.trim() ? field.value.trim() : '';
     }
     var none = form.querySelector('[data-intake-none]');
     var answers = {
-      intent: said('intent') || unsaid,
-      limits: said('limitations') || unsaid,
-      diet: none && none.checked ? card.getAttribute('data-diet-none') : said('dietConditions') || unsaid
+      intent: sent('intent'),
+      limits: sent('limitations'),
+      diet: none && none.checked ? card.getAttribute('data-diet-none') : sent('dietConditions')
     };
+    var missing = 0;
     all(card, '[data-intake-answer]').forEach(function (line) {
-      line.textContent = answers[line.getAttribute('data-intake-answer')];
+      var said = answers[line.getAttribute('data-intake-answer')];
+      line.textContent = said || unsaid;
+      line.classList.toggle('is-missing', !said);
+      if (!said) missing++;
     });
+    var done = card.querySelector('[data-intake-done]');
+    var todo = card.querySelector('[data-intake-todo]');
+    if (done) done.hidden = missing > 0;
+    if (todo) todo.hidden = missing === 0;
   }
 
   function showRange(range) {
@@ -103,6 +170,14 @@
       brief.addEventListener('input', function (event) {
         if (event.target.matches('[data-plan-range]')) showRange(event.target);
       });
+      // «Una sola» scheda nel builder: la divisione non si chiede (app.css, .is-one-card).
+      function oneCard() {
+        form.classList.toggle('is-one-card', !!form.querySelector('input[name="gymCards"][value="one"]:checked'));
+      }
+      form.addEventListener('change', function (event) {
+        if (event.target.name === 'gymCards') oneCard();
+      });
+      oneCard();
     });
   }
 

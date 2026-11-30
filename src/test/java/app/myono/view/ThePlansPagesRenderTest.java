@@ -289,16 +289,16 @@ class ThePlansPagesRenderTest {
                 .contains("min=\"" + minutes.get(0) + "\"").contains("max=\"" + minutes.get(minutes.size() - 1) + "\"")
                 .contains("step=\"" + (minutes.get(1) - minutes.get(0)) + "\"")
                 .as("e le tre domande di Davide: la carta, anche senza risposte (Luca, 30/11: «carta e fogli»), e i campi")
-                .contains("data-plan-intake-card").contains(">Non l&#39;hai detto<").contains("name=\"intent\"")
+                .contains("data-plan-intake-card").contains(">Tocca per rispondere<").contains("name=\"intent\"")
                 .contains("name=\"limitations\"").contains("name=\"dietConditions\"");
         assertThat(brief).as("«Una sola» scheda resta nel builder: in un piano ogni palestra ha la sua")
                 .doesNotContain("gymSingle").doesNotContain("Una sola");
     }
 
     /**
-     * Le tre domande già risposte (30/11, mock B, Luca: «Per ora fai B»): la carta con le tre risposte al posto della piega
-     * con i campi aperti, una riga per domanda che apre il foglio dal basso, e i campi nel foglio dentro al modulo, che
-     * partono con il piano. Senza risposte resta la piega.
+     * Le tre domande (30/11, mock B, Luca: «Per ora fai B», poi «procedi con i tre fogli» e «carta e fogli» anche la prima
+     * volta): la carta con le tre risposte, una riga per domanda che apre il suo foglio dal basso, e i campi nei fogli dentro al
+     * modulo, che partono con il piano. Senza risposte la carta c'è lo stesso, con «Tocca per rispondere».
      */
     @Test
     @DisplayName("le tre domande già risposte: la carta con le risposte, e i campi nel foglio dentro al modulo")
@@ -311,10 +311,10 @@ class ThePlansPagesRenderTest {
             model.setVariable("gymCards", List.of());
             model.setVariable("intake", new app.myono.dto.AthleteIntake("Mettere massa in generale", " ", null, true));
         });
-        assertThat(html).doesNotContain("??").endsWith("</main>").doesNotContain("data-plan-intake open");
+        assertThat(html).doesNotContain("??").endsWith("</main>");
         String card = TemplatePages.element(html, "<div class=\"plan-intake-card\"");
         assertThat(card).contains("Le tue risposte di sempre").contains(">Mettere massa in generale<")
-                .as("una risposta vuota dice che non l'hai detto").contains(">Non l&#39;hai detto<")
+                .as("una risposta vuota dice che non l'hai detto").contains(">Tocca per rispondere<")
                 .contains(">Niente da dichiarare<");
         // 30/11, Luca: «procedi con i tre fogli». Ogni riga apre il foglio della sua domanda.
         for (String sheet : List.of("intent", "limits", "diet")) {

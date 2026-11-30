@@ -271,7 +271,12 @@ class AFormSendsWhatItsHandlerReadsTest {
     private static Set<String> sentIn(String markup) {
         // Un campo con form= appartiene al modulo che nomina, non a quello in cui sta scritto: il «No / Sì» dei fogli delle tre
         // domande di «Nuovo piano» nomina un modulo che non c'è, apposta, e non parte (30/11).
-        markup = markup.replaceAll("<input\\b[^>]*(?<![\\w:-])form=\"[^\"]*\"[^>]*>", "");
+        // Solo quelli il cui modulo non è nella pagina: un campo che nomina con form= un modulo vero parte con lui, e la prova
+        // deve vederlo (revisione del 30/11: toglierli tutti la indeboliva).
+        String page = markup;
+        markup = Pattern.compile("<input\\b[^>]*(?<![\\w:-])form=\"([^\"]*)\"[^>]*>").matcher(markup)
+                .replaceAll(found -> page.contains("id=\"" + found.group(1) + "\"") ? java.util.regex.Matcher.quoteReplacement(found.group())
+                        : "");
         return Stream.concat(FIELD.matcher(markup).results(), DURATION_BOX.matcher(markup).results())
                 .map(found -> found.group(1))
                 .collect(Collectors.toSet());
