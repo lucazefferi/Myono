@@ -602,6 +602,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 — «Mettile lo stesso»: un piano può mettere le sue sedute accanto agli altri allenamenti, e le conta nelle regole di carico
 - 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
 - 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
+- 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55695,3 +55696,25 @@ domanda è aperta con Luca). Dal designer, non fatti: i segnaposto «4 : 45» de
 `TheMissingCardsAreWrittenTest` sulla firma a quattro (il `never()` sulla firma a tre non controllava più niente);
 `AFormSendsWhatItsHandlerReadsTest` con i campi letti dalla mappa; `WhatGoesInTheSessionIsSerializableTest` con la bozza e il
 piano in attesa, che ora portano la scheda chiesta.
+
+## 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
+
+**Cosa non andava.** Luca, in produzione (v1.23.0) con il telefono: al passo 3 senza giorni *«Scegli almeno un giorno in cui puoi
+allenarti»* stava in colonna nella prima cella dei cerchi, sopra a «L» spinto in basso (*«Se vedi il messaggio di errore è
+sbagliato, deve comparire sotto ai nomi»*); al passo 1 *«Scegli cosa vuoi fare»* fra la prima e la seconda riga (*«deve stare in
+alto, perché me lo metti come sotto»*); al passo 2 *«Scegli almeno uno sport»* sopra la foto della prima tessera (*«sta
+sovrapposto alle card, deve stare in alto»*). La validazione di casa (`app.js`, `show`) scrive la frase dopo il campo, e il
+campo di un gruppo di scelte è la casella nascosta dentro alla prima riga, alla prima tessera, alla prima cella.
+
+**Cosa fa adesso.** Il gruppo dice dove va la sua frase: `data-invalid-above` (nuovo, in `show`: prima del gruppo, sotto la sua
+domanda) per gli scopi e le tessere, `data-invalid-below` (c'era già, per il tracker) per i giorni. 8 punti di respiro.
+`ThePlansPagesRenderTest` chiede che ogni gruppo con `data-plan-need` ne porti uno, vista rossa senza; le catture col dito, a 360
+e 402 in Bento e Galassia, misurano la frase fuori dal gruppo in tutti e tre i casi.
+
+**E un passo non lascia andare avanti senza quello che il server chiede** (Luca, stesso giro: *«se nello step 3 non compilo i
+campi obbligatori, posso andare nello step 4 e dallo step 4 se provo ad andare avanti a vedere la proposta mi rimanda allo step
+3, ma non ha senso»*). «Avanti» controllava le scelte che mancano e i vincoli del browser, e i campi del passo 3 non ne hanno
+(numeri di testo, date che una parte nascosta spegne). Ora `plan-new.js` (`failsItsCheck`) fa i tre controlli del server prima
+di andare avanti, con le sue frasi (`data-plan-check`, `data-plan-said`): le settimane da 1 a 52, il giorno di fine fra oggi e un
+anno, il giorno di una gara nuova da oggi in poi. Provato col dito: settimane vuote, data vuota, gara nuova senza giorno si
+fermano sul loro passo; la strada normale passa.

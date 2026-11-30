@@ -3373,6 +3373,18 @@ window.myonoDito = (function () {
     // (data-invalid-below, the sets of the tracker) takes the messages under the whole grid: in a
     // cell 64 points wide a sentence was 156 tall, and pushed the tick of its row eighty points down
     // between the finger landing and the click (26/09).
+    // A long group of choices that asks for it (data-invalid-above, the purposes and the sport tiles of «Nuovo piano») takes
+    // the message above itself, under its question: after the field it landed inside the first row, and under the whole
+    // group it sat far below the question it answers (Luca, 30/11: «deve stare in alto»).
+    var above = field.closest('[data-invalid-above]');
+    if (above) {
+      var previous = above;
+      while (previous.previousElementSibling && previous.previousElementSibling.classList.contains('field-error-live')) {
+        previous = previous.previousElementSibling;
+      }
+      above.parentNode.insertBefore(note, previous);
+      return;
+    }
     var anchor = field.closest('[data-invalid-below]') || field.closest('.checkbox-row') || field;
     // And after the whole ROW when the field is one of several side by side. Inserted inside a
     // row, the message becomes one more column of it: reported on the record time, three boxes

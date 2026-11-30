@@ -60,7 +60,7 @@
         <fieldset class="plan-step" id="plan-step-1" data-plan-step="1" data-plan-step-auto>
             <legend class="plan-step-title" th:text="#{trainingPlan.step1.title}">What do you want to do?</legend>
             <p class="plan-step-help" th:text="#{trainingPlan.step1.help}">Tap an answer.</p>
-            <div class="plan-purpose-rows" th:attr="data-plan-need=#{trainingPlan.form.purpose.need}">
+            <div class="plan-purpose-rows" data-invalid-above th:attr="data-plan-need=#{trainingPlan.form.purpose.need}">
                 <label class="plan-purpose-row" th:each="purpose : ${purposes}"
                        th:with="suffix=${purpose.messageSuffix()}, icon=${purpose.name() == 'RACE' ? 'race-flag'
                                 : purpose.name() == 'IMPROVE_SPORT' ? 'trend-up'
@@ -111,7 +111,8 @@
                            th:maxlength="${T(app.myono.dto.TextLimits).EVENT_TITLE}"
                            th:placeholder="#{trainingPlan.form.raceName.hint}">
                     <label class="plan-q" for="plan-race-day" th:text="#{trainingPlan.form.raceOn}">Race day</label>
-                    <input type="date" id="plan-race-day" name="giornoGara" th:value="${draft.raceOn()}">
+                    <input type="date" id="plan-race-day" name="giornoGara" th:value="${draft.raceOn()}" data-plan-check="race-day"
+                           th:attr="data-plan-said=#{trainingPlan.error.raceDate}">
                     <p class="plan-help" th:text="#{trainingPlan.form.raceOn.help}">Only if the race is new.</p>
                 </th:block>
                 <th:block th:if="${generatorOn}">
@@ -143,7 +144,7 @@
                  th:with="mixable=${T(app.myono.dto.DisciplineMix).MIXABLE}">
                 <p class="plan-step-help" data-plan-unless="RACE" th:text="#{trainingPlan.step2.help}">Choose, and how many times a week.</p>
                 <p class="plan-step-help" data-plan-for="RACE" th:text="#{trainingPlan.step2.race.sports}">Another race: which sports does it ask for?</p>
-                <div class="plan-tiles" th:attr="data-most-alone=${mostPerWeek},data-most-mix=${mostPerSport},
+                <div class="plan-tiles" data-invalid-above th:attr="data-most-alone=${mostPerWeek},data-most-mix=${mostPerSport},
                         data-plan-need=#{trainingPlan.form.sport.need}">
                     <div class="plan-tile-cell" th:each="one : ${disciplines}"
                          th:with="sportName=${#messages.msg('sport.' + one.name().toLowerCase())}"
@@ -232,7 +233,8 @@
                     <span class="plan-big-n">
                         <input type="text" id="plan-weeks" name="settimane" inputmode="numeric" placeholder="8"
                                th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}" th:value="${draft.weeks()}"
-                               th:attr="aria-label=#{trainingPlan.form.weeks(${mostWeeks})}">
+                               data-plan-check="weeks"
+                               th:attr="aria-label=#{trainingPlan.form.weeks(${mostWeeks})},data-plan-said=#{trainingPlan.error.duration}">
                         <span class="plan-big-unit" th:text="#{trainingPlan.form.weeks.unit}">weeks</span>
                         <span class="plan-big-until" data-plan-weeks-until></span>
                     </span>
@@ -251,7 +253,8 @@
                 </div>
                 <div data-plan-duration-for="data">
                     <label class="plan-q" for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
-                    <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
+                    <input type="date" id="plan-until" name="fine" th:value="${draft.until()}" data-plan-check="until"
+                           th:attr="data-plan-said=#{trainingPlan.error.duration}">
                 </div>
             </div>
 
@@ -269,7 +272,10 @@
 
             <!--/* I giorni in cui puoi allenarti, tutti spenti finché l'atleta non li tocca (25/11, PlanDraft.fresh): il valore
                  vuoto arriva sempre, e il server dice «nessun giorno» invece di fare un piano senza giorni. */-->
-            <fieldset class="plan-days" th:attr="data-plan-need=#{trainingPlan.error.noDays}">
+            <!--/* La frase di un gruppo che manca: sopra un elenco lungo (gli scopi, le tessere: data-invalid-above), sotto una fila
+                 sola (i giorni: data-invalid-below), mai dentro. Messa dopo la casella nascosta diventava una cella della
+                 griglia dei giorni, «SCEGLI ALMENO UN GIORNO» in colonna, e fra due righe degli scopi (Luca, 30/11). */-->
+            <fieldset class="plan-days" data-invalid-below th:attr="data-plan-need=#{trainingPlan.error.noDays}">
                 <legend class="plan-q" th:text="#{programme.days.heading}">Choose the days you can train</legend>
                 <input type="hidden" name="giorni" value="">
                 <label th:each="d : ${weekdays}" class="plan-day">
