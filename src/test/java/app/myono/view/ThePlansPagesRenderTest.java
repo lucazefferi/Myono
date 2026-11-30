@@ -288,9 +288,9 @@ class ThePlansPagesRenderTest {
                 .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
                 .contains("min=\"" + minutes.get(0) + "\"").contains("max=\"" + minutes.get(minutes.size() - 1) + "\"")
                 .contains("step=\"" + (minutes.get(1) - minutes.get(0)) + "\"")
-                .as("e le tre domande di Davide, ripiegate e aperte senza script")
-                .contains("data-plan-intake open").contains("name=\"intent\"").contains("name=\"limitations\"")
-                .contains("name=\"dietConditions\"");
+                .as("e le tre domande di Davide: la carta, anche senza risposte (Luca, 30/11: «carta e fogli»), e i campi")
+                .contains("data-plan-intake-card").contains(">Non l&#39;hai detto<").contains("name=\"intent\"")
+                .contains("name=\"limitations\"").contains("name=\"dietConditions\"");
         assertThat(brief).as("«Una sola» scheda resta nel builder: in un piano ogni palestra ha la sua")
                 .doesNotContain("gymSingle").doesNotContain("Una sola");
     }
@@ -331,8 +331,8 @@ class ThePlansPagesRenderTest {
         assertThat(limits).contains("name=\"limitations\"").contains("data-intake-chip=\"Spalla\"")
                 .as("«No, nessuno» e «Sì» non partono: il modulo che nominano non c'è")
                 .contains("form=\"plan-intake-local\"")
-                .as("una risposta vuota: «No, nessuno» non è spuntato da solo... ma qui la risposta è vuota, quindi sì")
-                .containsPattern("value=\"no\"\\s+checked");
+                .as("una risposta vuota è una domanda a cui nessuno ha risposto: né «No» né «Sì» spuntati")
+                .doesNotContainPattern("value=\"(no|yes)\"\\s+checked");
         String diet = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-diet\"");
         assertThat(diet).contains("name=\"dietConditions\"").contains("name=\"noDietConditions\"")
                 .containsPattern("name=\"noDietConditions\"[^>]*checked");

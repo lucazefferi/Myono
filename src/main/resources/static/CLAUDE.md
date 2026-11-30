@@ -425,6 +425,9 @@ pagina sola, non una delle tre della barra: si carica intera. I passi, le parti 
 volte con − e +, lo slider della palestra e il riepilogo stanno lì; la validazione è quella di casa (`myonoShowInvalid`), un
 passo alla volta, e `data-plan-need` porta la frase di una scelta che manca. Le prove che guardano lo script lo leggono da lì
 (`TheDurationIsReadFromItsChoiceTest`).
+**Le domande della palestra hanno uno script loro, `gym-brief.js`** (30/11): la durata a slider e la carta delle tre domande con
+i suoi tre fogli, per «Nuovo piano» e per il builder, che includono `fragments/gym-brief :: questions`. Una pagina nuova con
+quelle domande include il frammento e carica lo script; non ricopia le funzioni.
 
 **Chi ascolta o legge ad alta voce non chiede al browser: prende quello che il modulo del microfono ha in mano** (25/11,
 DECISIONI 2026-11-25 (3)). Nell'app Android la WebView non ha il riconoscimento della voce, e lo fa il pezzo nativo:
