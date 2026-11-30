@@ -174,7 +174,7 @@ public class WeekRequestController {
         Boolean inARow = ALIKE_YES.equals(risposta) || "si".equals(difila) ? Boolean.TRUE
                 : ALIKE_NO.equals(risposta) || "no".equals(difila) ? Boolean.FALSE : null;
         WeekRequest request = withTheCoachsChoices(requestOf(monday, cannot, sposta, minuti, test, senza), monday, togli,
-                leggero, perche).answering(moveThem).doubling(together).allowingAlike(inARow);
+                leggero, reader.screenedWhy(perche)).answering(moveThem).doubling(together).allowingAlike(inARow);
         String words = testo == null ? "" : testo;
         if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta) || ALIKE_YES.equals(risposta)
                 || ALIKE_NO.equals(risposta)) {
@@ -275,7 +275,8 @@ public class WeekRequestController {
     /**
      * Le sedute da togliere, i giorni leggeri e il perché (29/11), dai campi nascosti dell'anteprima: un id storto, un giorno
      * fuori dalla settimana o in cui non si può si buttano. Il perché torna com'era stato mostrato, alla stessa persona e nella
-     * sua misura: l'anteprima dopo una risposta lo rimostra, e «Applica» non lo legge.
+     * sua misura, dopo il controllo del server ({@link WeekRequestReader#screenedWhy}, chi lo chiama): l'anteprima dopo una
+     * risposta lo rimostra, e «Applica» non lo legge.
      */
     static WeekRequest withTheCoachsChoices(WeekRequest request, LocalDate monday, List<String> togli, List<String> leggero,
             String perche) {

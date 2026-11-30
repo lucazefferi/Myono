@@ -58,7 +58,7 @@ class TheCoachDesignsTheGymCardsTest {
     private final HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
     private final GymDesigner designer = new GymDesigner(coach, budget, language, users, clock,
             mock(AthletePortrait.class), topicPolicy, secondCheck,
-            new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history),
+            new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history, clock),
             new GymCardCheck(app.myono.TestJson.mapper()), app.myono.TestJson.mapper(), messages());
 
     private static ResourceBundleMessageSource messages() {

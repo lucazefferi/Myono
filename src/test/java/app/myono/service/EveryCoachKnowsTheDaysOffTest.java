@@ -61,7 +61,7 @@ class EveryCoachKnowsTheDaysOffTest {
     }
 
     @Test
-    @DisplayName("l'impronta cambia con un riposo o un tocco, non con il lunedì")
+    @DisplayName("l'impronta cambia con un riposo, non con il lunedì né con un giorno toccato prima del 30/11")
     void theFingerprintFollowsTheDays() {
         java.util.UUID athlete = java.util.UUID.randomUUID();
         var repository = org.mockito.Mockito.mock(app.myono.repository.WeekAvailabilityRepository.class);
@@ -75,8 +75,8 @@ class EveryCoachKnowsTheDaysOffTest {
 
         org.mockito.Mockito.when(repository.read(athlete, MONDAY)).thenReturn(java.util.Optional.of(
                 new app.myono.repository.WeekAvailabilityRepository.Stored(false, java.util.Map.of(DayOfWeek.SUNDAY, true))));
-        assertThat(daysOff.fingerprint(athlete, MONDAY)).as("domenica toccata: si allena, ed è un tocco").isNotEqualTo(sundayOff)
-                .isNotEqualTo(free);
+        assertThat(daysOff.fingerprint(athlete, MONDAY)).as("un giorno toccato non si legge più (revisione del 30/11)")
+                .isEqualTo(sundayOff);
     }
 
     @ParameterizedTest

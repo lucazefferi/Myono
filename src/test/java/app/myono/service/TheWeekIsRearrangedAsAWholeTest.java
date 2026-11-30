@@ -106,6 +106,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                 .thenReturn(new UserService.WeekPreferences(true, null));
         clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(WED);
+        when(clock.zoneOf(ATHLETE)).thenReturn(java.time.ZoneId.of("Europe/Rome"));
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
         messages.setBasename("messages");
         messages.setDefaultEncoding("UTF-8");
@@ -116,7 +117,7 @@ class TheWeekIsRearrangedAsAWholeTest {
                         mock(app.myono.repository.PainReportRepository.class), messages,
                         mock(app.myono.repository.DomsRepository.class),
                         mock(app.myono.repository.AthleteInjuryRepository.class), mock(RecentlyTrained.class),
-                        mock(DashboardService.class)), events, checkIns, eases,
+                        mock(DashboardService.class), clock), events, checkIns, eases,
                 new WeekAvailabilityService(availability));
 
         ChatRepository conversations = mock(ChatRepository.class);

@@ -128,8 +128,11 @@ la frattura 28: la tabella intera in `docs/DECISIONI.md` 2026-11-16 (4)), e risp
 intero da 2 a 30; il resto è «letto, senza numero», e si chiede ogni sette giorni. **Dal 30/11 nella stessa chiamata anche
 che cosa è** (`{"days":n,"nature":"..."}`, V266, `InjuryNature`, DA-FARE §115 C): un nome da un elenco chiuso di dodici (la
 contrattura, la tendinopatia, la frattura semplice, il crociato operato, il neurologico o altro…), che decide per quanti
-giorni l'infortunio limita la scheda e le sedute (da 7 a 90); un nome che non c'è, o nessuno, è il più prudente
-(`NEUROLOGICAL_OR_OTHER`, 90). Le letture di prima, senza la natura, si rifanno una volta. E nel blocco dei dolori e degli infortuni, che ogni superficie riceve (`OpenInjuries`), da quel giorno ognuno detto prima di
+giorni l'infortunio limita la scheda e le sedute (da 7 a 90), contati dal più recente fra l'inizio, il giorno in cui
+l'atleta l'ha registrato e un dolore nuovo nella zona. **Una risposta senza la natura** - un nome che non c'è, il campo che manca,
+la risposta troncata - **non si scrive** (dalla revisione del 30/11: si scriveva neurologica, e l'infortunio non si rileggeva più):
+finché non c'è, l'infortunio vale il più prudente (`NEUROLOGICAL_OR_OTHER`, 90) e si riprova. Le letture di prima, senza la natura,
+si rifanno una volta. E nel blocco dei dolori e degli infortuni, che ogni superficie riceve (`OpenInjuries`), da quel giorno ognuno detto prima di
 oggi porta «ALREADY EXPLAINED»: cure, segnali d'allarme e «stai attento» non si ripetono, su nessuna superficie (§115 D). **E
 un indolenzimento dopo l'allenamento** si registra con lo strumento `reportDoms` (la zona del check-up e il numero da 1 a 5 detto
 dall'atleta, V267), mai con `reportPain`: la regola è nel prompt (`SecureCoachPrompt.WHEN_IT_HURTS`), e la risposta dello strumento

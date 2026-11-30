@@ -41,6 +41,16 @@ class TheCautionsAreSaidOnceTest {
                 .contains("do not tell them to be careful");
     }
 
+    /** Senza il giorno di oggi il blocco si scrive senza i giorni, come quello degli infortuni (revisione del 30/11): si fermava. */
+    @Test
+    void withoutTodayThePainIsStillWritten() {
+        StringBuilder text = new StringBuilder();
+        OpenInjuries.appendPains(text, List.of(knee(TODAY.minusDays(3))), null);
+
+        assertThat(text.toString()).contains("knee, right: 4/10, since " + TODAY.minusDays(3) + "\n")
+                .doesNotContain("ALREADY EXPLAINED");
+    }
+
     @Test
     @DisplayName("un infortunio di un altro giorno arriva già spiegato anche lui")
     void anInjuryOfAnotherDayIsAlreadyExplained() {

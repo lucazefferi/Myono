@@ -1888,14 +1888,29 @@ public class CoachOperations {
 
     /**
      * Un dolore che l'atleta non dice da {@link CoachNudges#QUIET_LOWERS_EVERY} giorni scende di una fascia (30/11, DA-FARE §115
-     * A): da forte a moderato (5), da moderato a lieve (2). Senza una frase: la carta «com'è adesso?» lo chiede già.
+     * A): da forte a moderato (5), da moderato a lieve (2). Sceso a lieve passa dalla strada di un numero detto
+     * ({@link #sessionsBack}): le sedute tagliate per lui tornano com'erano, e la chat lo dice. Fino alla revisione del 30/11
+     * abbassava solo il numero, e un ginocchio sceso a 2 da solo teneva il lungo tolto fino alla chiusura del settimo giorno.
+     *
+     * @return la frase per la chat quando delle sedute tornano; vuota quando non torna niente (la carta «com'è adesso?» chiede già)
      */
-    public void easeAQuietPain(UUID userId, BodyArea area, BodyArea.Side side, int intensity) {
+    @Transactional
+    public java.util.Optional<String> easeAQuietPain(UUID userId, BodyArea area, BodyArea.Side side, int intensity) {
         int lower = PainAdaptation.Band.of(intensity) == PainAdaptation.Band.SEVERE ? 5
                 : PainAdaptation.Band.of(intensity) == PainAdaptation.Band.MODERATE ? 2 : intensity;
-        if (lower < intensity) {
-            pains.lower(userId, area, side, lower);
+        if (lower >= intensity) {
+            return java.util.Optional.empty();
         }
+        pains.lower(userId, area, side, lower);
+        Locale locale = localeFor(userId);
+        String where = capitalized(painLabel(area, side, locale), locale);
+        return sessionsBack(userId, area, side, lower, clock.today(userId), locale, "pain.back.head")
+                .map(back -> {
+                    StringBuilder said = new StringBuilder(message(locale, "pain.quiet.eased", where));
+                    said.append(' ').append(message(locale, "pain.quiet.back"));
+                    back.rows().forEach(row -> said.append("\n- ").append(row));
+                    return said.toString();
+                });
     }
 
     /**

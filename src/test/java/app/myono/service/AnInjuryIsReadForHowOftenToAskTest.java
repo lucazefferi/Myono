@@ -96,9 +96,9 @@ class AnInjuryIsReadForHowOftenToAskTest {
                 .isEqualTo(app.myono.model.InjuryNature.TENDINOPATHY);
         assertThat(reader.parse("{\"days\":14,\"nature\":\"acl_surgery\"}").nature())
                 .isEqualTo(app.myono.model.InjuryNature.ACL_SURGERY);
-        assertThat(reader.parse("{\"days\":14,\"nature\":\"BROKEN_LEG\"}").nature()).as("un nome che non c'è")
-                .isEqualTo(app.myono.model.InjuryNature.NEUROLOGICAL_OR_OTHER);
-        assertThat(reader.parse("{\"days\":14}").nature()).isEqualTo(app.myono.model.InjuryNature.NEUROLOGICAL_OR_OTHER);
+        assertThat(reader.parse("{\"days\":14,\"nature\":\"BROKEN_LEG\"}").nature()).as("un nome che non c'è").isNull();
+        assertThat(reader.parse("{\"days\":14}").nature()).as("il campo manca").isNull();
+        assertThat(reader.parse("{\"days\":14,\"nat").nature()).as("troncata").isNull();
         assertThat(InjuryCadenceReader.INSTRUCTIONS).contains("\"nature\"").contains("ACL_SURGERY")
                 .contains("NEUROLOGICAL_OR_OTHER");
     }
@@ -117,15 +117,20 @@ class AnInjuryIsReadForHowOftenToAskTest {
     }
 
     @Test
-    @DisplayName("una risposta inservibile si scrive come letta senza numero: si chiede ogni sette giorni, e non si rilegge")
-    void anUnusableAnswerIsRemembered() {
+    @DisplayName("senza i giorni si scrive senza numero; senza la natura non si scrive niente, e si riprova")
+    void anUnusableAnswerIsNotWrittenAsNeurological() {
         AthleteInjury knee = stored("Ginocchio", null);
-        theModelAnswers("{\"days\":90}");
+        theModelAnswers("{\"days\":90,\"nature\":\"TENDINOPATHY\"}");
 
         assertThat(reader.read(ATHLETE, knee.getId())).isTrue();
-
-        verify(injuries).writeCheckInterval(eq(knee.getId()), eq(ATHLETE), isNull(), eq("NEUROLOGICAL_OR_OTHER"),
+        verify(injuries).writeCheckInterval(eq(knee.getId()), eq(ATHLETE), isNull(), eq("TENDINOPATHY"),
                 eq(AthleteInjury.fingerprintOf("Ginocchio", null)));
+
+        // Revisione del 30/11: una risposta senza la natura si scriveva neurologica, e l'impronta non la rileggeva più.
+        AthleteInjury calf = stored("Stiramento al polpaccio", null);
+        theModelAnswers("{\"days\":10");
+        assertThat(reader.read(ATHLETE, calf.getId())).isFalse();
+        verify(injuries, org.mockito.Mockito.never()).writeCheckInterval(eq(calf.getId()), any(), any(), any(), any());
     }
 
     @Test
@@ -149,7 +154,7 @@ class AnInjuryIsReadForHowOftenToAskTest {
     void anotherNameIsReadAgain() {
         AthleteInjury renamed = stored("Frattura da stress della tibia", null);
         renamed.readCheckInterval((short) 7, app.myono.model.InjuryNature.SIMPLE_FRACTURE, AthleteInjury.fingerprintOf("Dolore alla tibia", null));
-        theModelAnswers("{\"days\":21}");
+        theModelAnswers("{\"days\":21,\"nature\":\"SIMPLE_FRACTURE\"}");
 
         assertThat(reader.read(ATHLETE, renamed.getId())).isTrue();
         reader.onInjuryToRead(new InjuryToRead(ATHLETE, renamed.getId()));

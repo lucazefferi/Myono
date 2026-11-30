@@ -119,6 +119,14 @@ public class OpenInjuries {
      * @param openPains i dolori aperti dell'atleta, letti in questa richiesta; null per leggerli qui
      */
     public String fingerprint(UUID userId, List<PainReport> openPains) {
+        return fingerprint(userId, openPains, LocalDate.now(InjuryWindow.ROME));
+    }
+
+    /**
+     * La stessa impronta, con il giorno dell'atleta (revisione del 30/11): la Home lo passa, ed è quello con cui il blocco dice
+     * se un infortunio limita ancora; senza, il giorno di Roma.
+     */
+    public String fingerprint(UUID userId, List<PainReport> openPains, LocalDate today) {
         StringBuilder facts = new StringBuilder();
         List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
         for (AthleteInjury injury : history.openInjuries(userId)) {
@@ -127,7 +135,7 @@ public class OpenInjuries {
             facts.append(injury.getId()).append('|').append(injury.getName()).append('|')
                     .append(injury.getStartedOn()).append('|').append(injury.getNote()).append('|')
                     .append(injury.natureIsRead() ? injury.nature() : "").append('|').append(injury.livesWith()).append('|')
-                    .append(InjuryWindow.stillLimits(injury, open, LocalDate.now(InjuryWindow.ROME))).append(';');
+                    .append(InjuryWindow.stillLimits(injury, open, today)).append(';');
         }
         return facts.append(painFingerprint(open)).toString();
     }
@@ -179,17 +187,19 @@ public class OpenInjuries {
         }
         text.append("\nPAIN THEY TOLD THE CHAT, NOT AN INJURY (1-10; the server has adapted or offered to adapt")
                 .append(" the next 7 days):\n");
+        // Senza il giorno di oggi (una prova, una superficie che non lo dà) niente giorni e niente «già spiegato», come per gli
+        // infortuni: dalla revisione del 30/11, prima si fermava qui con un'eccezione.
         open.stream().limit(MOST).forEach(pain -> {
-            long days = Math.max(0, ChronoUnit.DAYS.between(pain.startedOn(), today));
+            long days = today == null ? 0 : Math.max(0, ChronoUnit.DAYS.between(pain.startedOn(), today));
             text.append("- ").append(pain.area().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
             if (pain.side() != BodyArea.Side.NONE) {
                 text.append(", ").append(pain.side().name().toLowerCase(java.util.Locale.ROOT));
             }
             text.append(": ").append(pain.intensity()).append("/10, since ").append(pain.startedOn())
-                    .append(" (").append(days).append(" day(s) ago)").append(days > 0 ? "; ALREADY EXPLAINED" : "")
+                    .append(today == null ? "" : " (" + days + " day(s) ago)").append(days > 0 ? "; ALREADY EXPLAINED" : "")
                     .append('\n');
         });
-        if (open.stream().limit(MOST).anyMatch(pain -> ChronoUnit.DAYS.between(pain.startedOn(), today) > 0)) {
+        if (today != null && open.stream().limit(MOST).anyMatch(pain -> ChronoUnit.DAYS.between(pain.startedOn(), today) > 0)) {
             text.append(ALREADY_EXPLAINED);
         }
         // 04/11 (DA-FARE §54): «passato» ha lo strumento suo, la X della pagina detta in chat, che rimette le sedute.

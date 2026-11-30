@@ -69,11 +69,18 @@ public class GymPain {
      */
     private final DashboardService dashboard;
 
+    /**
+     * Il giorno dell'atleta per i DOMS e la finestra di un infortunio (revisione del 30/11): era quello di Roma, e il
+     * controllo del mattino, il riorganizzatore e la chat usano quello dell'atleta - vicino alla mezzanotte, o per chi sta
+     * in un altro fuso, la palestra e il riorganizzatore dicevano due livelli di DOMS sulla stessa seduta.
+     */
+    private final AthleteClock clock;
+
     public GymPain(TrainingPlanExerciseRepository exercises, ExerciseCatalog catalog,
             ApplicationEventPublisher events, PainReportRepository pains, MessageSource messages,
             app.myono.repository.DomsRepository domsRepository,
             app.myono.repository.AthleteInjuryRepository injuries, RecentlyTrained recentlyTrained,
-            DashboardService dashboard) {
+            DashboardService dashboard, AthleteClock clock) {
         this.exercises = exercises;
         this.catalog = catalog;
         this.events = events;
@@ -83,6 +90,7 @@ public class GymPain {
         this.injuries = injuries;
         this.recentlyTrained = recentlyTrained;
         this.dashboard = dashboard;
+        this.clock = clock;
     }
 
     /**
@@ -482,7 +490,7 @@ public class GymPain {
 
     private Causes causes(UUID userId, Instant now) {
         List<PainReport> open = pains.openFor(userId);
-        return new Causes(strong(open), openInjuries(userId, open, LocalDate.ofInstant(now, InjuryWindow.ROME)),
+        return new Causes(strong(open), openInjuries(userId, open, LocalDate.ofInstant(now, clock.zoneOf(userId))),
                 soreNow(userId, now), tiredNow(userId, now));
     }
 
@@ -532,7 +540,7 @@ public class GymPain {
 
     /** I DOMS del check-up più recente, se contano ({@link PainAdaptation.Sore#of}). */
     private Optional<PainAdaptation.Sore> soreNow(UUID userId, Instant now) {
-        return PainAdaptation.Sore.of(domsRepository.openFor(userId), LocalDate.ofInstant(now, InjuryWindow.ROME));
+        return PainAdaptation.Sore.of(domsRepository.openFor(userId), LocalDate.ofInstant(now, clock.zoneOf(userId)));
     }
 
 

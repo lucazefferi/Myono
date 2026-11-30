@@ -3598,6 +3598,10 @@ finché non sono letti valgono come i più prudenti (90 giorni). V267 crea `doms
 `ON DELETE CASCADE`): vuota al rilascio, quindi i DOMS di un check-up di ieri non contano finché non si rifà il check-up. **Da
 guardare dopo il deploy**, in sola lettura: `SELECT nature, count(*) FROM athlete_injuries WHERE resolved_on IS NULL GROUP BY 1;`. V268 aggiunge `athlete_injuries.lives_with` (`NOT NULL DEFAULT false`: istantanea).
 
+**I DOMS ripartono dal primo check-up dopo il deploy** (revisione del 30/11, deciso da Luca: *«partiamo da domani e fine dei
+problemi»*). `doms_reports` nasce vuota e V267 non la riempie dai check-up di prima: chi aveva detto i DOMS nel check-up del 30/11
+non ha sedute alleggerite per quelli fino al check-up successivo. Non serve fare niente.
+
 **V265: una seduta sa se è dura** (30/11, DECISIONI 2026-11-30 (2)). Aggiunge `planned_sessions.hard` (`BOOLEAN`) e
 `planned_sessions.moved_from` (`DATE`, il giorno da cui l'atleta ha spostato a mano una seduta), vuote: colonne senza default
 su una tabella grande, quindi nessuna riscrittura, e il `lock_timeout` di 5 secondi la ferma se il deploy

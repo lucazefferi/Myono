@@ -139,15 +139,29 @@ public class AthleteInjury {
     }
 
     /**
-     * Se oggi l'infortunio limita ancora la scheda e le sedute (30/11, DA-FARE §115 C): fino ai giorni della sua natura dal suo
-     * inizio, o dal giorno di un dolore nuovo nella sua zona ({@code painSince}, null senza). Dopo è «da allenare con
-     * attenzione». Un infortunio senza giorno d'inizio limita sempre.
+     * Se oggi l'infortunio limita ancora la scheda e le sedute (30/11, DA-FARE §115 C): fino ai giorni della sua natura dal più
+     * recente fra il suo inizio, il giorno in cui l'atleta l'ha registrato e il giorno di un dolore nuovo nella sua zona
+     * ({@code painSince}, null senza). Dopo è «da allenare con attenzione». Un infortunio senza giorno d'inizio limita sempre.
+     *
+     * <p>Il giorno della registrazione dalla revisione del 30/11 (Luca: <i>«se io registro che ho avuto un infortunio grave al
+     * gomito e non posso fare certi esercizi, il modello dovrebbe capirlo»</i>): un'ernia iniziata nel 2023 e scritta oggi era
+     * già oltre i suoi giorni al primo prompt, e non toglieva niente. Il giorno è quello di UTC: su finestre da 7 a 90 giorni
+     * un giorno in più o in meno a mezzanotte non cambia niente.
      */
     public boolean limitsOn(LocalDate today, LocalDate painSince) {
         if (startedOn == null || today == null) {
             return true;
         }
-        LocalDate from = painSince != null && painSince.isAfter(startedOn) ? painSince : startedOn;
+        LocalDate from = startedOn;
+        if (createdAt != null) {
+            LocalDate recorded = LocalDate.ofInstant(createdAt, java.time.ZoneOffset.UTC);
+            if (recorded.isAfter(from)) {
+                from = recorded;
+            }
+        }
+        if (painSince != null && painSince.isAfter(from)) {
+            from = painSince;
+        }
         return today.isBefore(from.plusDays(nature().days()));
     }
 

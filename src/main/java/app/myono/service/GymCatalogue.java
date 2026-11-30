@@ -84,10 +84,15 @@ public class GymCatalogue {
     private final PainReportRepository pains;
     private final HistoryAndRecordsService history;
 
-    public GymCatalogue(ExerciseCatalog catalog, PainReportRepository pains, HistoryAndRecordsService history) {
+    /** Il giorno dell'atleta per la finestra di un infortunio, come in tutta l'app (revisione del 30/11: era quello di Roma). */
+    private final AthleteClock clock;
+
+    public GymCatalogue(ExerciseCatalog catalog, PainReportRepository pains, HistoryAndRecordsService history,
+            AthleteClock clock) {
         this.catalog = catalog;
         this.pains = pains;
         this.history = history;
+        this.clock = clock;
     }
 
     /** Gli esercizi che questo atleta può fare in questo luogo, con i dolori e gli infortuni che ha adesso. */
@@ -95,7 +100,7 @@ public class GymCatalogue {
         Set<BodyArea> severe = EnumSet.noneOf(BodyArea.class);
         boolean soreShoulder = false;
         List<PainReportRepository.PainReport> open = pains.openFor(userId);
-        java.time.LocalDate today = java.time.LocalDate.now(InjuryWindow.ROME);
+        java.time.LocalDate today = clock.today(userId);
         for (PainReportRepository.PainReport pain : open) {
             if (pain.intensity() >= SEVERE_FROM) {
                 severe.add(pain.area());

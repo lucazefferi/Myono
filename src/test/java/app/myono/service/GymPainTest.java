@@ -48,7 +48,7 @@ class GymPainTest {
     private final app.myono.dto.DashboardSummary summary = mock(app.myono.dto.DashboardSummary.class);
     private final ExerciseCatalog catalog = new ExerciseCatalog(app.myono.TestJson.mapper());
     private final GymPain gymPain = new GymPain(exercises, catalog, events, pains, messages(), checkIns, injuries,
-            new RecentlyTrained(recent, catalog, clock, org.mockito.Mockito.mock(NamedSports.class)), dashboard);
+            new RecentlyTrained(recent, catalog, clock, org.mockito.Mockito.mock(NamedSports.class)), dashboard, clock);
 
     @org.junit.jupiter.api.BeforeEach
     void rome() {

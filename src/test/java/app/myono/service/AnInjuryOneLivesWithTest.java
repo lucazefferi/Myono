@@ -52,7 +52,9 @@ class AnInjuryOneLivesWithTest {
         app.myono.repository.PainReportRepository pains = org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class);
         HistoryAndRecordsService history = org.mockito.Mockito.mock(HistoryAndRecordsService.class);
         org.mockito.Mockito.when(history.openInjuries(athlete)).thenReturn(List.of(hernia));
-        var allowed = new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history)
+        AthleteClock clock = org.mockito.Mockito.mock(AthleteClock.class);
+        org.mockito.Mockito.when(clock.today(athlete)).thenReturn(java.time.LocalDate.now(java.time.ZoneId.of("Europe/Rome")));
+        var allowed = new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history, clock)
                 .allowedFor(athlete, GymPlace.FULL_GYM);
 
         assertThat(allowed.exercises()).extracting(app.myono.dto.CatalogExercise::id).doesNotContain("Barbell_Squat")

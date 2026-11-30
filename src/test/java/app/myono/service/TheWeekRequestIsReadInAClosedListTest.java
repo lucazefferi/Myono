@@ -215,6 +215,22 @@ class TheWeekRequestIsReadInAClosedListTest {
         assertThat(WeekRequestReader.instructions(java.util.Locale.ITALIAN)).contains("\"drop\"", "\"easy\"", "\"why\"");
     }
 
+    /**
+     * Il perché che torna dal campo nascosto dell'anteprima lo scrive chi manda il modulo (revisione del 30/11): si ricontrolla,
+     * e un testo che non passa non si mostra come la frase del coach.
+     */
+    @Test
+    void theWhyBackFromThePageIsScreenedAgain() {
+        WeekRequestReader reader = new WeekRequestReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
+                app.myono.TestJson.mapper(), new CoachTopicPolicy(), mock(SafeRewrite.class));
+
+        assertThat(reader.screenedWhy("Prendi un Oki e riposa.")).isNull();
+        assertThat(reader.screenedWhy("  Domani doni il sangue: sabato solo cose leggere. "))
+                .isEqualTo("Domani doni il sangue: sabato solo cose leggere.");
+        assertThat(reader.screenedWhy("a".repeat(400))).hasSize(WeekRequest.WHY_MOST);
+        assertThat(reader.screenedWhy("  ")).isNull();
+    }
+
     @Test
     @DisplayName("il perché passa dal controllo del server: una frase che non passa non c'è, e la proposta resta")
     void theWhyIsScreened() {

@@ -366,6 +366,23 @@ public class WeekRequestReader {
         return text.length() > WeekRequest.WHY_MOST ? text.substring(0, WeekRequest.WHY_MOST) : text;
     }
 
+    /**
+     * Il perché che torna dalla pagina (revisione del 30/11): viaggia in un campo nascosto dell'anteprima, cioè lo scrive chi
+     * manda il modulo, e un testo qualsiasi si sarebbe mostrato nel riquadro come la frase del coach. Si ricontrolla con lo
+     * stesso controllo del server; uno che non passa non si riscrive (costerebbe una chiamata per un testo che il coach non ha
+     * scritto così) e il riquadro non c'è. Null per un testo vuoto o senza il controllo.
+     */
+    public String screenedWhy(String why) {
+        if (why == null || why.isBlank() || topicPolicy == null) {
+            return null;
+        }
+        String text = why.strip();
+        if (topicPolicy.screen(text) != CoachTopicPolicy.Crossing.NONE) {
+            return null;
+        }
+        return text.length() > WeekRequest.WHY_MOST ? text.substring(0, WeekRequest.WHY_MOST) : text;
+    }
+
     private static SportType sportOf(String name) {
         try {
             return name == null || name.isBlank() ? null : SportType.valueOf(name.strip().toUpperCase(Locale.ROOT));

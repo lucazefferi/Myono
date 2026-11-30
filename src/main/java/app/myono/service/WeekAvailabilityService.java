@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -22,9 +21,9 @@ import app.myono.repository.WeekAvailabilityRepository;
  * riorganizzazione settimanale passa solo dalla pagina riorganizza e le regole sui giorni in cui non mettere allenamenti li
  * prende dalla fase di creazione allenamenti»</i>).
  *
- * <p>Un giorno lo decide, nell'ordine: un giorno scritto per quella settimana, che vale solo lì (fino al 30/11 lo scriveva un
- * tocco in «Riorganizza la settimana»; da allora i giorni in cui non si può si dicono a parole); poi i giorni
- * «no» dei piani in corso, detti alla loro creazione ({@code macro_cycles.unavailable_days}). Fino al 13/11 c'era anche una
+ * <p>Un giorno lo decidono i giorni «no» dei piani in corso (fino al 30/11 prima ancora un giorno toccato in «Riorganizza la
+ * settimana» per quella settimana, che dalla revisione del 30/11 non si legge più: i giorni in cui non si può si dicono a
+ * parole), detti alla loro creazione ({@code macro_cycles.unavailable_days}). Fino al 13/11 c'era anche una
  * settimana tipo, scritta in «Stile di vita e orari» con le ore di ogni giorno e copiata in avanti di settimana in settimana:
  * la pagina era una copia di «Riorganizza» (Luca: <i>«non ha più senso di esistere se l'utente può fare tutto tramite la
  * funzione riorganizza la settimana»</i>), e le ore non le legge più nessuno.
@@ -62,12 +61,12 @@ public class WeekAvailabilityService {
 
     static AvailableWeek week(LocalDate monday, Optional<WeekAvailabilityRepository.Stored> stored,
             Set<DayOfWeek> planDaysOff) {
-        Map<DayOfWeek, Boolean> touched = stored.map(WeekAvailabilityRepository.Stored::touched).orElse(Map.of());
+        // I giorni toccati in «Riorganizza» non si leggono più (revisione del 30/11): i bottoni non ci sono più, e un giorno tolto
+        // prima restava tolto per la sua settimana senza che niente potesse riaprirlo - «martedì posso» non lo rimetteva.
+        // Decidono i giorni «no» dei piani; un giorno in cui non si può si dice a parole. La tabella resta (DA-FARE §71).
         List<DayAvailability> days = new ArrayList<>(7);
         for (DayOfWeek day : DayOfWeek.values()) {
-            Boolean said = touched.get(day);
-            days.add(said != null ? new DayAvailability(day, said, true)
-                    : new DayAvailability(day, !planDaysOff.contains(day), false));
+            days.add(new DayAvailability(day, !planDaysOff.contains(day), false));
         }
         return new AvailableWeek(monday, days, stored.map(WeekAvailabilityRepository.Stored::confirmed).orElse(false));
     }

@@ -274,6 +274,13 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
+> **[v4.659] (2026-11-30)** **Un dolore che scende da solo a lieve rimette le sedute tagliate per lui**, e la chat lo dice;
+> fino alla v4.658 restavano tagliate fino alla chiusura del settimo giorno. **I giorni toccati in «Riorganizza la settimana»
+> prima del 30/11 non contano più**: decidono i giorni «no» dei piani, e un giorno in cui non puoi si dice a parole *(fino alla
+> v4.658 un giorno tolto prima restava tolto per la sua settimana)*; la carta «Sistema la settimana» dice «Dimmi cosa cambia, o
+> quando non puoi». **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
+> E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (9)).
+
 > **[v4.658] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
 > anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere
 > fresco»), e Myono toglie una seduta, tiene leggero un giorno (niente ripetute, lungo, palestra o circuiti: un lento o una

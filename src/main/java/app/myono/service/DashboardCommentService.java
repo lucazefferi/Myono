@@ -1022,7 +1022,7 @@ public class DashboardCommentService {
         // tre trattenute dal controllo. I giorni non entrano nel suo prompt (contextFor), e quindi nemmeno nella sua impronta.
         String before = PROMPT_FINGERPRINT + "-" + summaryFacts + "-" + plannedFacts
                 + "-" + shortDigest(notesFingerprint(userId, reads));
-        String after = "-" + shortDigest(injuries.fingerprint(userId, openPains))
+        String after = "-" + shortDigest(injuries.fingerprint(userId, openPains, now.today()))
                 + "-" + now.today();
         // IL CHECK-UP (04/11), solo per il consiglio in testa: ogni check-up salvato lo fa riscrivere subito
         // (DashboardSummary.checkUpMark). Vuoto senza un check-up recente, e allora l'impronta è quella di prima.

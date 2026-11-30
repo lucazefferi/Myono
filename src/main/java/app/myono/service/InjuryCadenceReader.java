@@ -167,7 +167,10 @@ public class InjuryCadenceReader {
         }
         String readOf = AthleteInjury.fingerprintOf(injury.getName(), injury.getNote());
         Optional<Read> read = askTheModel(userId, injury);
-        if (read.isEmpty()) {
+        // Una natura che non si legge - la risposta troncata, non JSON, senza il campo - non si scrive (revisione del 30/11): scritta
+        // come la più prudente, l'impronta la dava per letta e l'infortunio non si rileggeva più, e uno stiramento restava
+        // neurologico, novanta giorni invece di quindici. Senza scrivere, resta «non letto» (prudente) e si riprova.
+        if (read.isEmpty() || read.get().nature() == null) {
             return false;
         }
         return injuries.writeCheckInterval(injuryId, userId, read.get().days(), read.get().nature().name(), readOf) == 1;
@@ -217,8 +220,8 @@ public class InjuryCadenceReader {
     }
 
     /**
-     * Una lettura: ogni quanti giorni chiedere (null quando non serve) e che cosa è (30/11, V266; mai null: una natura che non
-     * c'è, o che manca, è la più prudente).
+     * Una lettura: ogni quanti giorni chiedere (null quando non serve) e che cosa è (30/11, V266), null quando la risposta non la
+     * dice: allora non si scrive niente e si riprova.
      */
     record Read(Short days, app.myono.model.InjuryNature nature) {
     }
@@ -226,13 +229,12 @@ public class InjuryCadenceReader {
     /**
      * La risposta, letta come dato: un intero da {@link #FEWEST_DAYS} a {@link #MOST_DAYS} nel campo {@code days}, o null - un
      * decimale, un testo, un numero fuori intervallo o un campo che manca, e si chiede ogni sette giorni -; e la natura dal suo
-     * elenco chiuso, o {@link app.myono.model.InjuryNature#NEUROLOGICAL_OR_OTHER}. Package-private perché le prove ci mettano
-     * una risposta direttamente.
+     * elenco chiuso, o null quando non c'è o la risposta non si legge. Package-private perché le prove ci mettano una risposta
+     * direttamente.
      */
     Read parse(String reply) {
-        app.myono.model.InjuryNature prudent = app.myono.model.InjuryNature.NEUROLOGICAL_OR_OTHER;
         if (reply == null || reply.isBlank()) {
-            return new Read(null, prudent);
+            return new Read(null, null);
         }
         try {
             JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
@@ -242,9 +244,9 @@ public class InjuryCadenceReader {
                 every = (short) days.asInt(0);
             }
             app.myono.model.InjuryNature nature = app.myono.model.InjuryNature.of(root.path("nature").asString(""));
-            return new Read(every, nature == null ? prudent : nature);
+            return new Read(every, nature);
         } catch (Exception notJson) {
-            return new Read(null, prudent);
+            return new Read(null, null);
         }
     }
 }

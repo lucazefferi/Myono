@@ -353,9 +353,9 @@ passano sempre dalla scala del numero, Passato dalla strada che toglie il dolore
 infortunio sono quelli di `AthleteInjury.zones` e `side`**, mai la sola colonna `body_area`, vuota per ogni infortunio scritto a
 mano: con la colonna Migliorato non chiedeva il numero, e senza il lato il numero apriva un dolore doppione (revisione del 16/11).
 Una carta rimasta senza risposta torna il giorno dopo (`CoachPendingActions.unanswered`). **E un dolore che l'atleta non dice
-più si spegne** (30/11, DA-FARE §115 A): dal terzo giorno senza numero scende di una fascia, dal settimo si chiude per la strada
-di «Passato» (`CoachNudges.letQuietPainsGo`); un infortunio no. **Un infortunio limita per i giorni della sua natura**
-(30/11, V266, `InjuryNature`, letta con la cadenza): dopo, contati dal suo inizio o da un dolore aperto nella zona, non toglie
+più si spegne** (30/11, DA-FARE §115 A): dal terzo giorno senza numero scende di una fascia (sceso a lieve, per la strada di un numero
+detto: le sedute tagliate tornano), dal settimo si chiude per la strada di «Passato» (`CoachNudges.letQuietPainsGo`); un infortunio no. **Un infortunio limita per i giorni della sua natura**
+(30/11, V266, `InjuryNature`, letta con la cadenza): dopo, contati dal più recente fra il suo inizio, il giorno in cui è stato registrato e un dolore aperto nella zona, non toglie
 più niente e si allena con attenzione. Chi legge un infortunio aperto per limitare qualcosa chiede `InjuryWindow.stillLimits`, che dice di no anche per uno con cui l'atleta
 convive (V268, `markLivesWithInjury`): lì resta solo il divieto del lavoro pesante sulla zona. Una zona con un dolore o
 un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore.
@@ -425,8 +425,8 @@ dello scheletro** (31/10: per qualche ora i riposi della settimana tipo degli or
 di Luca spariva; fino al 13/11 vi si aggiungevano, con `WeekAvailabilityService.restForThePlan`, che non c'è più): chi scrive o
 mostra lo scheletro legge `ProgrammeService.setupOf` / `readDays`, o la pagina del programma e il calendario dicono due
 settimane diverse. **Un giorno di una settimana** - per il riorganizzatore, la chat, il mattino e i riquadri - lo decide
-`WeekAvailabilityService.week`: prima un giorno scritto per quella settimana (fino al 30/11 dal tocco in «Riorganizza la
-settimana», che non c'è più), poi i giorni «no» dei piani in corso; nessun minuto viene dai giorni, solo dalle parole di una richiesta. **E un giorno con meno minuti tiene il lento, la bici, il
+`WeekAvailabilityService.week`: i giorni «no» dei piani in corso (fino al 30/11 prima ancora un giorno toccato in
+«Riorganizza la settimana», che dalla revisione del 30/11 non si legge più); nessun minuto viene dai giorni, solo dalle parole di una richiesta. **E un giorno con meno minuti tiene il lento, la bici, il
 nuoto e la palestra che ha** (13/11, `WeekRearranger.Search#keepsItsDay`): i primi diventano brevi, la palestra ha il consiglio
 dell'anteprima (`AdaptedWeekService.gymAdvice`); il lungo e le ripetute vanno dove c'è il tempo. **E i giorni li sceglie `ProgrammeWriter.chooseDays`, al centro della settimana con
 un giorno di riposo fra due sedute dove ci sta** (Luca, 31/10): una regola sola per tutti i piani. **Un piano di più

@@ -2462,4 +2462,25 @@ class CoachOperationsTest {
         assertThat(operations.proposeDoms(athlete, conversationId)).isEmpty();
         verify(rearrangements, never()).forDoms(any(), any(), any());
     }
+
+    /**
+     * Un dolore che scende da solo a lieve rimette le sedute tagliate per lui (revisione del 30/11): prima abbassava solo il
+     * numero, e il lungo tolto per un 7 al ginocchio restava tolto fino alla chiusura del settimo giorno.
+     */
+    @Test
+    void aQuietPainThatTurnsMildGivesTheSessionsBack() {
+        var longRun = new PainAdaptation.Planned(UUID.randomUUID(), app.myono.model.SportType.RUNNING, null,
+                java.time.LocalDate.of(2026, 8, 29), new java.math.BigDecimal("16"), null, null, null, null, null);
+        when(rearrangements.restoreAfterPain(eq(athlete),
+                eq(new app.myono.repository.PlannedSessionEaseRepository.ForPain(app.myono.model.BodyArea.KNEE,
+                        app.myono.model.BodyArea.Side.RIGHT)), eq(2), any(), any()))
+                .thenReturn(new WeekRearrangementService.Restored(List.of(), List.of(longRun)));
+
+        var said = operations.easeAQuietPain(athlete, app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT, 4);
+
+        verify(pains).lower(athlete, app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.RIGHT, 2);
+        assertThat(said).isPresent();
+        assertThat(said.get()).contains("lo considero lieve").contains("tornano come erano");
+    }
+
 }

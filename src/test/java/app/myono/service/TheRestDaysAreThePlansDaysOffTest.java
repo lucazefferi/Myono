@@ -32,8 +32,8 @@ class TheRestDaysAreThePlansDaysOffTest {
     private final WeekAvailabilityService service = new WeekAvailabilityService(repository);
 
     @Test
-    @DisplayName("i giorni «no» del piano sono i riposi; un giorno scritto per quella settimana vince, e solo lì")
-    void thePlanSaysFirstAndAWrittenDayWins() {
+    @DisplayName("i giorni «no» del piano sono i riposi; un giorno toccato prima del 30/11 non conta più")
+    void thePlanAloneSaysTheRestDays() {
         when(repository.planDaysOff(ATHLETE, THIS_MONDAY)).thenReturn(List.of("SATURDAY,SUNDAY", "WEDNESDAY"));
         assertThat(service.week(ATHLETE, THIS_MONDAY).restDays())
                 .as("i giorni «no» di tutti i piani in corso").containsExactlyInAnyOrder(DayOfWeek.WEDNESDAY,
@@ -42,8 +42,9 @@ class TheRestDaysAreThePlansDaysOffTest {
         when(repository.read(ATHLETE, THIS_MONDAY)).thenReturn(Optional.of(new WeekAvailabilityRepository.Stored(false,
                 Map.of(DayOfWeek.SUNDAY, true, DayOfWeek.MONDAY, false))));
         var week = service.week(ATHLETE, THIS_MONDAY);
-        assertThat(week.restDays()).as("domenica scritta: si allena; lunedì scritto: riposa")
-                .containsExactlyInAnyOrder(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY);
+        // Revisione del 30/11: i bottoni dei giorni non ci sono più, e un giorno tolto prima non si riapriva con niente.
+        assertThat(week.restDays()).as("i giorni toccati non si leggono: decidono i piani")
+                .containsExactlyInAnyOrder(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
         assertThat(service.week(ATHLETE, NEXT_MONDAY).restDays()).as("la settimana dopo non la vede").isEmpty();
     }
 

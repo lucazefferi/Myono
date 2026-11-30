@@ -1049,7 +1049,11 @@ public class CoachNudges {
                     written++;
                 }
             } else if (!pain.close() && claims.claim(userId, Kind.PAIN_CHECK.name(), pain.subject())) {
-                ops.easeAQuietPain(userId, pain.area(), pain.side(), pain.intensity());
+                var said = ops.easeAQuietPain(userId, pain.area(), pain.side(), pain.intensity());
+                if (said.isPresent()) {
+                    chat.fromTheCoach(userId, said.get(), List.of(), null);
+                    written++;
+                }
             }
         }
         return written;

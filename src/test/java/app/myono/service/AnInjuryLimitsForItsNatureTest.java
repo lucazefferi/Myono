@@ -49,6 +49,20 @@ class AnInjuryLimitsForItsNatureTest {
         assertThat(InjuryNature.MENISCUS_SURGERY.days()).isEqualTo(60);
     }
 
+    /**
+     * Un infortunio vecchio registrato oggi limita per i giorni della sua natura da oggi (revisione del 30/11, Luca: «se io
+     * registro che ho avuto un infortunio grave al gomito e non posso fare certi esercizi, il modello dovrebbe capirlo»).
+     */
+    @Test
+    void anOldInjuryWrittenTodayLimitsFromToday() {
+        AthleteInjury elbow = read("Lussazione del gomito", 1000, InjuryNature.SIMPLE_FRACTURE);
+        elbow.recordedAt(TODAY.minusDays(2).atTime(12, 0).atZone(InjuryWindow.ROME).toInstant());
+
+        assertThat(InjuryWindow.stillLimits(elbow, List.of(), TODAY)).isTrue();
+        elbow.recordedAt(TODAY.minusDays(40).atTime(12, 0).atZone(InjuryWindow.ROME).toInstant());
+        assertThat(InjuryWindow.stillLimits(elbow, List.of(), TODAY)).as("registrato da più dei suoi 30 giorni").isFalse();
+    }
+
     @Test
     @DisplayName("un dolore nuovo nella sua zona fa ripartire il conto; uno altrove no")
     void aNewPainThereStartsAgain() {

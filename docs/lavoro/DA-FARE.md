@@ -4054,9 +4054,10 @@ settimana; la pagina, il passo 2 di «Sistema la settimana» e il passo delle or
 2. la voce `athlete_week_days.sport` di `EveryStoredEnumFitsItsCheckIT` (l'alias `POST /orari/giorno` è uscito il 30/11, con
    i giorni da spuntare di «Riorganizza»);
 3. **dal 30/11, da decidere**: i giorni da spuntare di «Riorganizza la settimana» non ci sono più (Luca: *«I tuoi giorni
-   toglilo»*), e nessuna pagina scrive più `athlete_week_days.trains`. Un giorno scritto prima vale ancora per la sua
-   settimana, poi decidono i giorni «no» dei piani. Togliere anche la tabella (con `WeekAvailabilityRepository.setDay` e la
-   sua lettura in `WeekAvailabilityService.week`) cancella dati: lo decide Luca. Restano `athlete_weeks.confirmed_at`, che
+   toglilo»*), e nessuna pagina scrive più `athlete_week_days.trains`. **Dalla revisione del 30/11 non si legge più nemmeno**
+   (`WeekAvailabilityService.week`): un giorno tolto prima restava tolto e niente poteva riaprirlo; decidono i giorni «no»
+   dei piani. Togliere la tabella, `WeekAvailabilityRepository.setDay` e la lettura di `trains` in `read` cancella dati: lo
+   decide Luca. Restano `athlete_weeks.confirmed_at`, che
    la carta «Sistema la settimana» della Home legge.
 
 **Se non si fa.** Quattro colonne e un alias che nessuno usa restano nel database e nel codice, e chi legge lo schema crede che

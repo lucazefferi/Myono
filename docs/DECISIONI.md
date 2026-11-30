@@ -681,6 +681,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 - 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
+- 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni toccati non contano più, un fuso solo
 
 ### Interfaccia e marchio
 
@@ -56002,3 +56003,47 @@ domanda che vuol dire (`gym.focus.intent.*`, «Massa» → «Mettere massa»; «
 quando è vuota, o quando c'è ancora la parola messa da un'altra tessera; quello che l'atleta ha scritto o toccato lì non si
 tocca. `ThePlansPagesRenderTest` chiede che ogni parola di una tessera sia una delle scelte della domanda, nelle due chiavi che
 le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza», «Massa», «Myono», e dopo un testo scritto niente.
+
+## 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni toccati non contano più, un fuso solo
+
+**Cosa non andava.** La revisione del codice dopo l'unione su `main` del dolore calibrato (2026-11-30 (8)) e di Riorganizza
+(2026-11-29 (6)), e Luca sulla lista: *«dobbiamo risolvere tutto»*.
+
+1. **Un dolore che scende da solo non restituiva le sedute.** Il calo del terzo giorno (§115 A) abbassava solo il numero: un 7
+   al ginocchio sceso a 2 teneva il lungo tolto fino alla chiusura del settimo giorno. Ora, sceso a lieve, passa dalla strada di
+   un numero detto (`CoachOperations.easeAQuietPain` → `restoreAfterPain`), e la chat lo dice con le sedute che tornano
+   (`pain.quiet.eased`).
+2. **I giorni toccati in «Riorganizza» prima del 30/11 restavano bloccati.** I bottoni dei giorni li ha tolti Luca il 29/11
+   (*«I tuoi giorni toglilo»*), ma `WeekAvailabilityService.week` li leggeva ancora: un giorno tolto prima non si riapriva con
+   niente, nemmeno scrivendo «martedì posso». Non si leggono più: decidono i giorni «no» dei piani, e un giorno in cui non si può
+   si dice a parole. La carta «Sistema la settimana» e il messaggio del coach dicevano ancora «Spunta i giorni in cui puoi»:
+   ora «Dimmi cosa cambia, o quando non puoi». La tabella e la scrittura restano per DA-FARE §71: toglierle cancella dati.
+3. **Il perché del coach in «Riorganizza» tornava dal modulo senza controllo.** Viaggia in un campo nascosto dell'anteprima,
+   quindi lo scrive chi manda il modulo, e si mostrava nel riquadro come la frase del coach. Ora si ricontrolla
+   (`WeekRequestReader.screenedWhy`), senza riscriverlo: uno che non passa non si mostra.
+4. **Un infortunio vecchio registrato oggi non limitava niente.** La finestra della sua natura partiva dall'inizio (un'ernia del
+   2023 era già oltre i suoi 90 giorni). Ora parte dal più recente fra l'inizio, il giorno in cui l'atleta l'ha registrato e un
+   dolore nuovo nella zona (`AthleteInjury.limitsOn`). Luca: *«se io registro che ho avuto un infortunio grave al gomito e non
+   posso fare certi esercizi, il modello dovrebbe capirlo»*.
+5. **Una risposta del modello rotta fissava «neurologico» per sempre.** Senza la natura (troncata, non JSON, il campo che manca)
+   si scriveva `NEUROLOGICAL_OR_OTHER` con l'impronta, e l'infortunio non si rileggeva: uno stiramento valeva 90 giorni invece di
+   15. Ora non si scrive niente e si riprova (al più ogni 30 minuti e tre letture al giorno, i tetti che c'erano). Luca aveva
+   proposto di togliere la natura neurologica: non serve, perché resta solo il valore prudente di un infortunio non ancora letto.
+6. **Palestra e catalogo contavano il giorno nel fuso di Roma**, il resto dell'app in quello dell'atleta: vicino a mezzanotte, o
+   all'estero, due livelli di DOMS sulla stessa seduta. Ora `GymPain` e `GymCatalogue` chiedono il giorno ad `AthleteClock`, come
+   tutta l'app (Luca: *«che sia lo stesso fuso che usa tutta l'app»*), e l'impronta degli infortuni della Home prende il giorno
+   della pagina.
+7. **Il blocco dei dolori per il modello si fermava senza il giorno di oggi**: ora si scrive senza i giorni, come quello degli
+   infortuni.
+
+**Cosa non si fa, deciso.** I DOMS detti nei check-up di prima del deploy non si portano nella tabella nuova: Luca, *«partiamo
+da domani e fine dei problemi»* (OPERAZIONI). `OpenInjuries.toldBefore` e l'impronta chiamata senza giorno (le prove) restano sul
+giorno di Roma: dicono solo se un infortunio è «già spiegato», e un giorno a mezzanotte non cambia niente. Il giorno della
+registrazione è contato in UTC per la stessa ragione.
+
+**Le prove**, tutte viste rosse senza la correzione: `CoachOperationsTest.aQuietPainThatTurnsMildGivesTheSessionsBack`,
+`AnInjuryLimitsForItsNatureTest.anOldInjuryWrittenTodayLimitsFromToday`, `AnInjuryIsReadForHowOftenToAskTest`
+(`anUnusableAnswerIsNotWrittenAsNeurological`, `theNatureIsFromTheClosedList`), `TheCautionsAreSaidOnceTest.withoutTodayThePainIsStillWritten`,
+`TheWeekRequestIsReadInAClosedListTest.theWhyBackFromThePageIsScreenedAgain`; `TheRestDaysAreThePlansDaysOffTest` ed
+`EveryCoachKnowsTheDaysOffTest` dicono ora che un giorno toccato non conta. Il fuso di palestra e catalogo non ha una prova sua:
+le prove che le costruiscono passano l'orologio.
