@@ -121,7 +121,8 @@ intero da 2 a 30; il resto è «letto, senza numero», e si chiede ogni sette gi
 che cosa è** (`{"days":n,"nature":"..."}`, V266, `InjuryNature`, DA-FARE §115 C): un nome da un elenco chiuso di dodici (la
 contrattura, la tendinopatia, la frattura semplice, il crociato operato, il neurologico o altro…), che decide per quanti
 giorni l'infortunio limita la scheda e le sedute (da 7 a 90); un nome che non c'è, o nessuno, è il più prudente
-(`NEUROLOGICAL_OR_OTHER`, 90). Le letture di prima, senza la natura, si rifanno una volta. Si rilegge solo se cambiano il nome o la
+(`NEUROLOGICAL_OR_OTHER`, 90). Le letture di prima, senza la natura, si rifanno una volta. E nel blocco dei dolori e degli infortuni, che ogni superficie riceve (`OpenInjuries`), da quel giorno ognuno detto prima di
+oggi porta «ALREADY EXPLAINED»: cure, segnali d'allarme e «stai attento» non si ripetono, su nessuna superficie (§115 D). Si rilegge solo se cambiano il nome o la
 nota (un'impronta sulla riga, V236), al più tre letture al giorno per atleta; non consiglia e l'atleta non la legge: decide
 solo quando Java scrive la carta.
 

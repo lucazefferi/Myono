@@ -141,6 +141,19 @@ public class OpenInjuries {
     }
 
     /**
+     * Le cautele si dicono una volta, per tutte le superfici (30/11, DA-FARE §115 D). Roberto, trainer della prova: <i>«se le
+     * dici ho questo o quello ti continua a dire stai attento qui, stai attento là»</i>. La regola «SAY IT ONCE» di
+     * {@link SecureCoachPrompt#WHEN_IT_HURTS} chiedeva a ogni superficie di capire da sé se l'aveva già detto, e la chat, i
+     * riquadri e il buongiorno non si vedono fra loro. Ora lo dice il server, dal giorno: un dolore o un infortunio detto prima di
+     * oggi è «già spiegato» per tutti. Un'istruzione fuori dal prompt di sistema: entra nell'impronta dei riquadri
+     * ({@code DashboardCommentService.PROMPT_FINGERPRINT}).
+     */
+    static final String ALREADY_EXPLAINED = "- ALREADY EXPLAINED marks one the athlete was told about on an earlier day, on"
+            + " some surface: do not give again the reading, the care measures (ice, heat, rest, what to avoid) or the"
+            + " warning signs, and do not tell them to be careful. Name it in a few words only when it changes what you"
+            + " say today, and add only what is new; if nothing about it is new, say nothing about it.\n";
+
+    /**
      * I dolori detti alla chat (05/10): non sono infortuni, e il blocco lo dice. Il server ha già guardato le sedute
      * dei prossimi sette giorni per ognuno; il coach deve tenerne conto in quello che consiglia, e per un numero
      * nuovo («ora va meglio») richiama lo strumento, che lo chiede con i bottoni. Di una seduta o di una gara di cui
@@ -159,8 +172,12 @@ public class OpenInjuries {
                 text.append(", ").append(pain.side().name().toLowerCase(java.util.Locale.ROOT));
             }
             text.append(": ").append(pain.intensity()).append("/10, since ").append(pain.startedOn())
-                    .append(" (").append(days).append(" day(s) ago)\n");
+                    .append(" (").append(days).append(" day(s) ago)").append(days > 0 ? "; ALREADY EXPLAINED" : "")
+                    .append('\n');
         });
+        if (open.stream().limit(MOST).anyMatch(pain -> ChronoUnit.DAYS.between(pain.startedOn(), today) > 0)) {
+            text.append(ALREADY_EXPLAINED);
+        }
         // 04/11 (DA-FARE §54): «passato» ha lo strumento suo, la X della pagina detta in chat, che rimette le sedute.
         text.append("- Advise around it. If they say it changed, call reportPain again; if they say it has passed,")
                 .append(" proposePainGone; if they mention it without a number, askHowItIsNow. In the gym the")
@@ -198,6 +215,9 @@ public class OpenInjuries {
                 }
             }
             text.append("; kind: ").append(injury.nature().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+            if (today != null && injury.getStartedOn() != null && injury.getStartedOn().isBefore(today)) {
+                text.append("; ALREADY EXPLAINED");
+            }
             if (today != null && !InjuryWindow.stillLimits(injury, openPains, today)) {
                 text.append("; PAST THE USUAL RECOVERY FOR ITS KIND (").append(injury.nature().days())
                         .append(" days) with no new pain there: train that area with control, do not plan around it,")
@@ -211,6 +231,10 @@ public class OpenInjuries {
             }
             text.append('\n');
         });
+        if (today != null && open.stream().limit(MOST)
+                .anyMatch(injury -> injury.getStartedOn() != null && injury.getStartedOn().isBefore(today))) {
+            text.append(ALREADY_EXPLAINED);
+        }
         if (open.size() > MOST) {
             text.append("- and ").append(open.size() - MOST)
                     .append(" more still open, not listed: ask which of them still limit them.\n");

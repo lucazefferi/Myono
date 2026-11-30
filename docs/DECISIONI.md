@@ -55664,3 +55664,13 @@ della natura: sono sedute di quei sette giorni, già passate quando la finestra 
 
 Provato: `AnInjuryLimitsForItsNatureTest` (rossa con un infortunio che limita sempre), `AnInjuryIsReadForHowOftenToAskTest`
 (la natura dall'elenco chiuso), `AnInjuryKeepsHowOftenToAskIT` (il CHECK di V266), `EveryStoredEnumFitsItsCheckIT`.
+
+**D. Le cautele si dicono una volta, per tutte le superfici.** La regola «SAY IT ONCE» (Davide, 18/11) chiedeva a ogni
+superficie di capire da sé se le cure e i segnali d'allarme erano già stati detti; ma la chat, i riquadri della Home e il
+buongiorno non si vedono fra loro, e ognuno li ridiceva - il «stai attento qui, stai attento là» di Roberto. Ora lo dice il
+server, dal giorno: nel blocco dei dolori e degli infortuni, che arriva uguale a tutte le superfici (`OpenInjuries`), un dolore o
+un infortunio detto prima di oggi porta «ALREADY EXPLAINED», con la regola che ne dice il senso (`OpenInjuries.ALREADY_EXPLAINED`:
+niente lettura, cure, segnali d'allarme né «stai attento»; nominarlo solo se cambia qualcosa oggi). La regola è nell'impronta
+dei riquadri, che si riscrivono una volta. Il giorno in cui è detto resta quello in cui si spiega: è il primo messaggio.
+
+Provato: `TheCautionsAreSaidOnceTest` (rossa senza il segno), `ThePromptDecidesItsOwnGenerationTest`.

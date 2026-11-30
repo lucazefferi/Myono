@@ -290,6 +290,8 @@ informativo senza vendor lock-in.
 > E un infortunio limita la scheda per i giorni della sua natura, contati da quando è cominciato (da 7 per una contrattura a 90 per
 > un crociato operato o una questione neurologica), poi si allena con attenzione e Myono chiede se è guarito. *Fino alla v4.651
 > limitava finché non lo segnavi guarito.*
+> E le cautele su un dolore o un infortunio (ghiaccio, riposo, i segnali d'allarme) Myono le dice una volta, il giorno in cui lo
+> dici: dopo non le ripete, né in chat, né nei riquadri, né nel buongiorno.
 
 > **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**, fino a 14: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina e aperto dice «Nascondi…»; un piano verso una gara lontana dice quanti mesi restano oltre i 14 e che si vedono dopo il sì - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
 

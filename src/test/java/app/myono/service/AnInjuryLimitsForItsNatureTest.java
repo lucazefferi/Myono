@@ -69,8 +69,7 @@ class AnInjuryLimitsForItsNatureTest {
                 read("Crociato operato", 10, InjuryNature.ACL_SURGERY)), List.of(), TODAY);
 
         String said = text.toString();
-        assertThat(said).contains("kind: tendinopathy; PAST THE USUAL RECOVERY FOR ITS KIND (20 days)")
-                .contains("kind: acl surgery\n").contains("except the ones PAST THE USUAL RECOVERY");
-        assertThat(said.substring(said.indexOf("Crociato"))).doesNotStartWith("Crociato operato\" since 2026-11-20 (10 day(s) ago); kind: acl surgery; PAST");
+        assertThat(said).contains("kind: tendinopathy; ALREADY EXPLAINED; PAST THE USUAL RECOVERY FOR ITS KIND (20 days)")
+                .contains("kind: acl surgery; ALREADY EXPLAINED\n").contains("except the ones PAST THE USUAL RECOVERY");
     }
 }
