@@ -17,6 +17,7 @@ import java.util.UUID;
  * @param week la settimana di oggi, da 1; 0 prima che cominci
  * @param weeks quante settimane ha in tutto; 0 per un piano «Sempre», che non ha fine
  * @param events le date che prepara, in ordine di giorno
+ * @param beside cosa fa nei giorni che hanno già altri allenamenti (30/11, V264): l'interruttore della sua pagina
  */
 public record PlanCard(
         UUID id,
@@ -32,9 +33,20 @@ public record PlanCard(
         boolean paused,
         int week,
         int weeks,
-        List<AthleteEventView> events) {
+        List<AthleteEventView> events,
+        app.myono.model.BesideChoice beside) {
+
+    /** Senza la scelta sui giorni con altri allenamenti: li salta, come ogni piano fino al 30/11. */
+    public PlanCard(UUID id, String title, List<String> purposeKeys, String disciplineKey, String sportName,
+            String startLabel, String endLabel, boolean open, boolean raceBlock, boolean ofSchedules, boolean paused,
+            int week, int weeks, List<AthleteEventView> events) {
+        this(id, title, purposeKeys, disciplineKey, sportName, startLabel, endLabel, open, raceBlock, ofSchedules, paused,
+                week, weeks, events, app.myono.model.BesideChoice.OFF);
+    }
+
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public PlanCard {
+        beside = beside == null ? app.myono.model.BesideChoice.OFF : beside;
         events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
         purposeKeys = purposeKeys == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(purposeKeys));
     }

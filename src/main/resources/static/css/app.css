@@ -20704,7 +20704,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
    a riposo» ci sta intero, con dieci finiva nei puntini. */
 .record-tile.consent-row > .record-open { cursor: default; padding-right: 4px; }
 .consent-row > .consent-form { flex: none; display: flex; align-items: center; margin: 0 4px 0 0; }
-.consent-row .consent-switch {
+:is(.consent-row, .plan-beside) .consent-switch {
   position: relative;
   display: block;
   flex: none;
@@ -20722,7 +20722,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
   transition: background-color var(--motion-in) ease;
 }
 .consent-row > .consent-switch.is-locked { margin: 0 4px 0 0; opacity: .45; cursor: default; }
-.consent-row .consent-switch > i {
+:is(.consent-row, .plan-beside) .consent-switch > i {
   position: absolute;
   top: 2px;
   left: 2px;
@@ -20733,12 +20733,12 @@ details.plan-create-exercise-card[data-block-kind][open] {
   box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 3px 1px rgba(0, 0, 0, .06);
   transition: transform var(--motion-in) var(--ease-snap);
 }
-.consent-row .consent-switch[aria-checked="true"] { background: var(--accent-2); }
-.consent-row .consent-switch[aria-checked="true"] > i { transform: translateX(20px); }
-.consent-row .consent-switch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+:is(.consent-row, .plan-beside) .consent-switch[aria-checked="true"] { background: var(--accent-2); }
+:is(.consent-row, .plan-beside) .consent-switch[aria-checked="true"] > i { transform: translateX(20px); }
+:is(.consent-row, .plan-beside) .consent-switch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .consent-row .consent-switch,
-  .consent-row .consent-switch > i { transition: none; }
+  :is(.consent-row, .plan-beside) .consent-switch,
+  :is(.consent-row, .plan-beside) .consent-switch > i { transition: none; }
 }
 /* I due titoli della pagina, piccoli e in maiuscolo come nel mock: sono etichette dei gruppi, non titoli di sezione. */
 .consents-page .page-section-h.consents-h {
@@ -21039,6 +21039,10 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 .plan-proposal-alike-head { margin: 8px 0 4px; }
 .plan-proposal-alike-days { margin: 0 0 8px; padding-left: 16px; }
+/* «Accanto agli altri allenamenti» sulla pagina del piano (30/11): il nome e la riga piccola a sinistra, l'interruttore di
+   «I tuoi consensi» a destra; la riga piccola va a capo. */
+.plan-beside { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 16px 0 8px; }
+.plan-beside-text { display: flex; flex-direction: column; min-width: 0; }
 /* ---------- Il percorso del test (04/11, DA-FARE §67; a card dal 07/11, §67b) ----------
    A schermo intero, prima dell'onboarding: una card alla volta, in cima le frecce e «1 di 4», dentro i titoli, i passi numerati
    nell'accento, e in fondo le spunte e «Accetta e continua». La card nuova entra da destra con il movimento di casa (niente con

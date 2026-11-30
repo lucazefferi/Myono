@@ -157,7 +157,8 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
 
     /**
      * «Mettile lo stesso» e «Saltale» (30/11): la stessa richiesta con le sedute anche nei giorni occupati, o no, e la proposta
-     * si rifà; niente si scrive. Una parola che non è un sì o un no è un 404, e senza proposta in attesa si torna al modulo.
+     * si rifà; niente si scrive. Con il sì, due dure insieme dove non c'è un altro modo la proposta le chiede; «Non metterle»
+     * le salta. Una parola che non è una delle tre scelte è un 404, e senza proposta in attesa si torna al modulo.
      */
     @Test
     @DisplayName("«Mettile lo stesso» rifà la proposta con le sedute accanto, «Saltale» senza; niente si scrive")
@@ -168,12 +169,47 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         assertThat(controller.beside("true", session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
         var pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
         assertThat(pending.request().besideOthers()).isTrue();
+        assertThat(pending.request().hardBesideOk()).as("con il sì, le dure insieme si chiedono").isTrue();
+        assertThat(controller.beside("senza-dure", session, new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/piani/proposta");
+        pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
+        assertThat(pending.request().besideOthers()).as("«Non metterle»: accanto lo stesso").isTrue();
+        assertThat(pending.request().hardBesideOk()).as("ma senza due dure insieme").isFalse();
         assertThat(controller.beside("false", session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
         pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
         assertThat(pending.request().besideOthers()).isFalse();
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> controller.beside("forse", session,
                 new RedirectAttributesModelMap())).isInstanceOf(app.myono.exception.NotFoundException.class);
         verify(book, never()).create(any(), any());
+    }
+
+    /**
+     * L'interruttore della pagina del piano (30/11, Luca: cambiare idea dopo, senza rifare il piano): la scelta va al servizio,
+     * che la mette sul piano e lo riscrive, e la pagina dice com'è andata con le righe di dopo il sì; un piano che non è uno
+     * di quelli dice che non c'è più, e una parola che non è una scelta è un 404.
+     */
+    @Test
+    @DisplayName("l'interruttore della pagina del piano: la scelta, le settimane riscritte, e le righe di com'è andata")
+    void theSwitchOnThePlanRewritesIt() {
+        var alongside = new app.myono.service.PlanCalendar.Alongside(5, List.of(),
+                List.of(java.time.LocalDate.of(2026, 11, 30)));
+        when(book.beside(ATHLETE, PLAN, app.myono.model.BesideChoice.WITHOUT_HARD))
+                .thenReturn(java.util.Optional.of(new app.myono.service.PlanCalendar.Written(14, 1, 0, alongside)));
+        var flash = new RedirectAttributesModelMap();
+        assertThat(controller.besideOnThePlan(PLAN, "senza-dure", Locale.ITALIAN, flash)).isEqualTo("redirect:/piani/" + PLAN);
+        Map<String, Object> said = new java.util.HashMap<>(flash.getFlashAttributes());
+        assertThat(said).containsEntry("writtenCount", 14).containsEntry("droppedCount", 1).containsEntry("besideSaved", true);
+        var beside = (PlanProposals.Beside) flash.getFlashAttributes().get("beside");
+        assertThat(beside.sessions()).isEqualTo(5);
+        assertThat(beside.hardSkipped()).containsExactly("lun 30 nov");
+
+        when(book.beside(ATHLETE, PLAN, app.myono.model.BesideChoice.OFF)).thenReturn(java.util.Optional.empty());
+        var gone = new RedirectAttributesModelMap();
+        controller.besideOnThePlan(PLAN, "false", Locale.ITALIAN, gone);
+        Map<String, Object> goneSaid = new java.util.HashMap<>(gone.getFlashAttributes());
+        assertThat(goneSaid).containsEntry("planError", "trainingPlan.error.gone").doesNotContainKey("writtenCount");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> controller.besideOnThePlan(PLAN, "forse", Locale.ITALIAN,
+                new RedirectAttributesModelMap())).isInstanceOf(app.myono.exception.NotFoundException.class);
     }
 
     private PlanBookController withReader(app.myono.service.PlanNoteReader reader) {

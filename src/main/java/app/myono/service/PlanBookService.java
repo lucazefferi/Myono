@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.PlanCard;
 import app.myono.dto.TextLimits;
+import app.myono.model.BesideChoice;
 import app.myono.model.CycleStatus;
 import app.myono.model.EventKind;
 import app.myono.model.MacroCycle;
@@ -201,18 +202,18 @@ public class PlanBookService {
 
         /**
          * La stessa richiesta con le sedute nei giorni occupati o no (30/11, «Mettile lo stesso» e «Saltale» sotto la
-         * proposta): tutto il resto com'era. Accanto, due dure nello stesso giorno si mettono dove serve e la proposta le
-         * chiede ({@link #hardBesideOk}): «Non metterle» le toglie ({@link #withoutHardBeside}).
+         * proposta): tutto il resto com'era. Accanto, due dure nello stesso giorno si mettono dove serve, e la proposta le
+         * chiede ({@link BesideChoice#ON}).
          */
         public Request besideOthers(boolean beside) {
-            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, beside, beside);
+            return beside(beside ? BesideChoice.ON : BesideChoice.OFF);
         }
 
-        /** La stessa richiesta accanto agli altri, senza due dure nello stesso giorno (30/11, «Non metterle»). */
-        public Request withoutHardBeside() {
+        /** La stessa richiesta con questa scelta per i giorni con altri allenamenti; tutto il resto com'era. */
+        public Request beside(BesideChoice beside) {
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers, false);
+                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, beside.beside(),
+                    beside.hardOk());
         }
 
         /** Senza «Mettile lo stesso» (30/11): i giorni con altri allenamenti restano fuori, come fino ad allora. */
@@ -274,11 +275,22 @@ public class PlanBookService {
      * @param conflict il blocco aperto che la pagina deve nominare chiedendo «collegali o
      *     sostituisci?», o null
      * @param counted le sedute scritte a mano dall'atleta che il piano conta fra le sue (DA-FARE §65)
+     * @param alongside per un piano accanto agli altri (30/11), quante sedute stanno nei loro giorni e dove due dure sono
+     *     insieme o sono saltate
      */
-    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped, int counted) {
+    public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped, int counted,
+            PlanCalendar.Alongside alongside) {
 
         public Outcome(UUID planId, String error, PlanCard conflict) {
             this(planId, error, conflict, 0, 0, 0);
+        }
+
+        public Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped, int counted) {
+            this(planId, error, conflict, written, dropped, counted, PlanCalendar.Alongside.NONE);
+        }
+
+        public Outcome {
+            alongside = alongside == null ? PlanCalendar.Alongside.NONE : alongside;
         }
 
         static Outcome refused(String key) {
@@ -471,7 +483,8 @@ public class PlanBookService {
             });
         }
         PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
-        return new Outcome(plan.getId(), null, null, written.written(), written.dropped(), written.counted());
+        return new Outcome(plan.getId(), null, null, written.written(), written.dropped(), written.counted(),
+                written.alongside());
     }
 
     /**
@@ -927,6 +940,29 @@ public class PlanBookService {
         }
     }
 
+    /**
+     * L'interruttore «Accanto agli altri allenamenti» della pagina del piano (30/11, Luca: cambiare idea dopo senza rifare il
+     * piano): la scelta sul piano, e le sue settimane riscritte da oggi. Solo un piano dell'atleta in corso e del generatore,
+     * con il generatore acceso: un piano in pausa non si riscrive, e uno di schede le sue settimane le prende dalla
+     * settimana tipo.
+     *
+     * @return le sedute riscritte, o niente quando il piano non è uno di quelli
+     */
+    @Transactional
+    public Optional<PlanCalendar.Written> beside(UUID userId, UUID planId, BesideChoice choice) {
+        if (userId == null || planId == null || choice == null || !cycles.isAvailable()) {
+            return Optional.empty();
+        }
+        Optional<MacroCycle> found = plans.findByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getStatus() == CycleStatus.ACTIVE && !plan.isOfSchedules());
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        found.get().setBesideOthers(choice.beside());
+        found.get().setHardBesideOk(choice.hardOk());
+        return Optional.of(calendar.write(userId, planId, LocaleHolder.current()));
+    }
+
     private Optional<MacroCycle> openPlan(UUID userId, UUID planId) {
         if (userId == null || planId == null) {
             return Optional.empty();
@@ -1003,7 +1039,9 @@ public class PlanBookService {
                 isOpen(plan, today), plan.isRaceBlock(), plan.isOfSchedules(),
                 plan.getStatus() == CycleStatus.PAUSED, week,
                 // «Sempre» non ha un numero di settimane: la sua fine e' solo dove e' arrivata la finestra (V152).
-                plan.isOpenEnded() ? 0 : weeks, dates);
+                plan.isOpenEnded() ? 0 : weeks, dates,
+                plan.isBesideOthers() ? plan.isHardBesideOk() ? BesideChoice.ON : BesideChoice.WITHOUT_HARD
+                        : BesideChoice.OFF);
     }
 
     /**

@@ -57,7 +57,7 @@ import app.myono.repository.UserDisciplineRepository;
  * scritta cosi' che riscrivere sostituisca invece di aggiungere.
  *
  * <p><b>Un giorno ha le sedute di un piano solo.</b> Un piano nuovo non scrive sui giorni che hanno gia'
- * una seduta da fare che non e' sua - di un altro piano, o scritta a mano (dal 30/10, {@link #takenByOthers}): il suo
+ * una seduta da fare che non e' sua - di un altro piano, o scritta a mano (dal 30/10, {@link #othersOf}): il suo
  * generatore li tratta come giorni in cui l'atleta non c'e', e il blocco di una gara sposta la seduta su un giorno
  * libero della stessa settimana, o la lascia fuori. Quante restano fuori lo dice la pagina.
  *
@@ -139,14 +139,40 @@ public class PlanCalendar {
 
     /**
      * Quante sedute sono entrate, quante sono rimaste fuori perche' i giorni erano di un altro piano, e quante scritte a
-     * mano dall'atleta il piano ha contato fra le sue.
+     * mano dall'atleta il piano ha contato fra le sue; e, per un piano accanto agli altri, cosa è successo nei loro giorni.
      */
-    public record Written(int written, int dropped, int counted) {
+    public record Written(int written, int dropped, int counted, Alongside alongside) {
 
         static final Written NOTHING = new Written(0, 0, 0);
 
+        public Written(int written, int dropped, int counted) {
+            this(written, dropped, counted, Alongside.NONE);
+        }
+
         Written(int written, int dropped) {
             this(written, dropped, 0);
+        }
+
+        public Written {
+            alongside = alongside == null ? Alongside.NONE : alongside;
+        }
+    }
+
+    /**
+     * Un piano accanto agli altri allenamenti (30/11, «Mettile lo stesso», V264), dopo averlo scritto.
+     *
+     * @param sessions     quante sedute del piano stanno in un giorno che ha già un allenamento d'altri
+     * @param hardTogether i giorni con una seduta dura del piano accanto a una dura d'altri: ci sono perché l'atleta le ha
+     *                     approvate ({@code hard_beside_ok}) e non c'era un'altra disposizione; la proposta le elenca
+     * @param hardSkipped  i giorni in cui una dura del piano non è entrata per la stessa ragione, senza il suo sì
+     */
+    public record Alongside(int sessions, List<LocalDate> hardTogether, List<LocalDate> hardSkipped) {
+
+        public static final Alongside NONE = new Alongside(0, List.of(), List.of());
+
+        public Alongside {
+            hardTogether = hardTogether == null ? List.of() : List.copyOf(new java.util.TreeSet<>(hardTogether));
+            hardSkipped = hardSkipped == null ? List.of() : List.copyOf(new java.util.TreeSet<>(hardSkipped));
         }
     }
 
@@ -343,17 +369,21 @@ public class PlanCalendar {
             Map<SportType, Set<LocalDate>> alsoTested) {
         UUID planId = plan.getId();
         LocalDate today = from;
-        sessions.deleteAll(sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, planId,
-                today));
+        List<PlannedSession> before = sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(userId, planId,
+                today);
+        Set<LocalDate> hadDays = before.stream().map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
+        sessions.deleteAll(before);
         // I test e le gare segnati che non sono del piano (05/11): il test vale come la seduta del suo giorno, e il piano non
         // scrive niente lì - né in un giorno di gara. Un test della disciplina del piano è anche il suo test di quella settimana.
         List<PlanTests.Marked> marked = tests.ofOthers(userId, planId, today, plan.getRaceOn());
         // «Mettile lo stesso» (30/11, V264): le sedute d'altri non chiudono il giorno, stanno accanto e pesano sulle regole
-        // (MixedWeeks.Extras.beside). I test e le gare d'altri restano giorni chiusi: valgono come la seduta del loro giorno.
-        // Un blocco verso una gara no: le sue settimane le scrive raceBlock, che il giorno occupato lo salta sempre.
-        boolean beside = plan.isBesideOthers() && !plan.isRaceBlock();
-        Set<LocalDate> taken = new HashSet<>(beside ? Set.of() : takenByOthers(userId, planId, today, plan.getRaceOn()));
+        // (MixedWeeks.Extras.beside, e raceBlock per un blocco verso una gara). I test e le gare d'altri restano giorni
+        // chiusi: valgono come la seduta del loro giorno.
+        Others others = othersOf(userId, plan, hadDays, today, plan.getRaceOn());
+        Set<LocalDate> taken = new HashSet<>(others.taken());
         marked.forEach(one -> taken.add(one.day()));
+        List<LocalDate> hardTogether = new ArrayList<>();
+        List<LocalDate> hardSkipped = new ArrayList<>();
 
         List<PlannedSession> rows = new ArrayList<>();
         List<PlanTests.Test> testDays = new ArrayList<>();
@@ -376,7 +406,8 @@ public class PlanCalendar {
         // Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti (lotto 4): chi le sceglie e ne tiene le schede.
         CatalogCards.Writing catalog = catalogCards == null ? null : catalogCards.writing(userId, locale);
         if (plan.isRaceBlock()) {
-            dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays, catalog);
+            dropped = raceBlock(userId, plan, today, taken, tested, marked, locale, rows, testDays, catalog,
+                    new RaceBeside(sessionsOf(userId, others.beside()), others.hardOk(), hardTogether, hardSkipped));
         } else {
             PlanWriter.Spec spec = specOf(userId, plan, today, taken).withTested(tested);
             // Una disciplina sola si incastra come le discipline di un piano misto quando ha sedute dell'atleta da contare:
@@ -386,7 +417,10 @@ public class PlanCalendar {
                     : new DisciplineMix(List.of(new DisciplineMix.Part(spec.discipline(), spec.sessionsPerWeek())));
             List<PlanWriter.Session> pinned = new ArrayList<>(pinned(userId, mix, today, plan.getRaceOn()));
             pinned.addAll(testsOf(marked, mix));
-            List<PlanWriter.Session> aside = beside ? besideOf(userId, planId, mix, today, plan.getRaceOn()) : List.of();
+            Set<SportType> mine = mix.parts().stream().map(DisciplineMix.Part::sport).collect(Collectors.toSet());
+            // Quelle scritte a mano nelle discipline del piano no: sono già fra le fissate (pinned), che il piano conta.
+            List<PlanWriter.Session> aside = sessionsOf(userId, others.beside().stream()
+                    .filter(one -> one.getMacroCycleId() != null || !mine.contains(one.getSport())).toList());
             Map<UUID, String> names = new java.util.HashMap<>();
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
             // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
@@ -396,11 +430,15 @@ public class PlanCalendar {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
                 MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes,
-                        alikeSaidNo(userId), aside);
+                        alikeSaidNo(userId), aside, others.hardOk());
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
                     counted += week.counted();
+                    hardSkipped.addAll(week.hardSkipped());
                     for (MixedWeeks.Placed placed : week.sessions()) {
                         PlanWriter.Session one = placed.session();
+                        if (placed.hardBeside()) {
+                            hardTogether.add(one.day());
+                        }
                         if (one.scheduleId() != null) {
                             rows.add(cardRow(userId, plan.getId(), one, names.get(one.scheduleId()), week.deload(),
                                     placed.why(), locale));
@@ -464,7 +502,70 @@ public class PlanCalendar {
         // sapere, o la home la chiamerebbe saltata (S-079).
         agenda.closeIfAlreadyDone(userId, today);
         agenda.agendaChanged(userId);
-        return new Written(rows.size(), dropped, counted);
+        Alongside alongside = Alongside.NONE;
+        if (plan.isBesideOthers()) {
+            Set<LocalDate> busy = others.beside().stream().map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
+            alongside = new Alongside((int) rows.stream().filter(row -> busy.contains(row.getPlannedOn())).count(),
+                    hardTogether, hardSkipped);
+        }
+        return new Written(rows.size(), dropped, counted, alongside);
+    }
+
+    /**
+     * Quello che il calendario ha già, d'altri, per un piano che si scrive.
+     *
+     * @param taken  i giorni chiusi: il piano lì non scrive
+     * @param beside le sedute che stanno accanto alle sue, e pesano sulle regole di carico
+     * @param hardOk una dura del piano accanto a una dura di queste, dove non c'è un'altra disposizione, si scrive
+     */
+    private record Others(Set<LocalDate> taken, List<PlannedSession> beside, boolean hardOk) {
+
+        Others {
+            taken = Set.copyOf(taken);
+            beside = List.copyOf(beside);
+        }
+    }
+
+    /**
+     * I giorni chiusi e le sedute accanto (30/11, V264). Un piano accanto agli altri non ne chiude nessuno: le sedute da
+     * fare d'altri gli stanno accanto, le dure insieme come ha scelto l'atleta.
+     *
+     * <p>Un piano che non lo è chiude i giorni che hanno gia' una seduta da fare che non e' sua: di un altro piano, aperto o
+     * chiuso (chiudere un piano lascia le sue sedute, V84), o senza un piano - scritta a mano, o una scheda messa in
+     * calendario dalla creazione guidata. Fino al 30/10 contavano solo quelle di un altro piano: Luca, con la palestra delle
+     * sue schede il martedì e il giovedì, ha avuto il piano di corsa negli stessi giorni (*«eppure me li ha organizzati con
+     * corsa e palestra negli stessi giorni»*). Come i piani di schede ({@code ScheduleWeeks}), che la contavano gia'. Salvo i giorni che aveva già e in cui un piano accanto si è messo dopo: senza, riscriverlo -
+     * il controllo del mattino, un test che ricalibra - gli toglieva quei giorni, e il piano accanto gli rubava le sedute.
+     * Lì le sedute dell'altro gli stanno accanto, e due dure insieme le ha già approvate chi le ha messe.
+     *
+     * @param hadDays i giorni in cui il piano aveva le sue sedute prima di riscriverle
+     */
+    private Others othersOf(UUID userId, MacroCycle plan, Set<LocalDate> hadDays, LocalDate from, LocalDate to) {
+        if (to == null || to.isBefore(from)) {
+            return new Others(Set.of(), List.of(), false);
+        }
+        List<PlannedSession> rows = sessions.between(userId, from, to).stream()
+                .filter(one -> !plan.getId().equals(one.getMacroCycleId()))
+                .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
+                .toList();
+        if (plan.isBesideOthers()) {
+            return new Others(Set.of(), rows, plan.isHardBesideOk());
+        }
+        boolean mayBeBeside = rows.stream()
+                .anyMatch(one -> one.getMacroCycleId() != null && hadDays.contains(one.getPlannedOn()));
+        Set<UUID> besidePlans = mayBeBeside ? Set.copyOf(plans.besideOthersOf(userId)) : Set.of();
+        Set<LocalDate> taken = new HashSet<>();
+        List<PlannedSession> beside = new ArrayList<>();
+        for (PlannedSession one : rows) {
+            if (hadDays.contains(one.getPlannedOn()) && besidePlans.contains(one.getMacroCycleId())) {
+                beside.add(one);
+            } else {
+                taken.add(one.getPlannedOn());
+            }
+        }
+        // Un giorno che ha anche una seduta d'altro resta chiuso, come prima.
+        beside.removeIf(one -> taken.contains(one.getPlannedOn()));
+        return new Others(taken, beside, true);
     }
 
     /**
@@ -501,22 +602,10 @@ public class PlanCalendar {
     }
 
     /**
-     * Le sedute che stanno accanto a quelle del piano quando l'atleta ha scelto «Mettile lo stesso» (30/11, V264): quelle da
-     * fare degli altri piani e quelle scritte a mano d'altre discipline, come le legge {@link MixedWeeks} - il giorno, la
-     * disciplina, il tipo, e per la palestra il carico della sua scheda, o «non si sa». Quelle scritte a mano nelle discipline
-     * del piano no: sono già fra le fissate ({@link #pinned}), che il piano conta fra le sue. Una query per le sedute e una per
-     * le loro schede.
+     * Le sedute che stanno accanto a quelle del piano ({@link #othersOf}) come le legge {@link MixedWeeks}: il giorno, la
+     * disciplina, il tipo, e per la palestra il carico della sua scheda, o «non si sa». Una query per le loro schede.
      */
-    private List<PlanWriter.Session> besideOf(UUID userId, UUID planId, DisciplineMix mix, LocalDate from, LocalDate to) {
-        if (to.isBefore(from)) {
-            return List.of();
-        }
-        Set<SportType> mine = mix.parts().stream().map(DisciplineMix.Part::sport).collect(Collectors.toSet());
-        List<PlannedSession> others = sessions.between(userId, from, to).stream()
-                .filter(one -> !planId.equals(one.getMacroCycleId()))
-                .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
-                .filter(one -> one.getMacroCycleId() != null || !mine.contains(one.getSport()))
-                .toList();
+    private List<PlanWriter.Session> sessionsOf(UUID userId, List<PlannedSession> others) {
         if (others.isEmpty()) {
             return List.of();
         }
@@ -947,16 +1036,58 @@ public class PlanCalendar {
     // ---------- il blocco di una gara ----------
 
     /**
+     * Le sedute d'altri accanto a un blocco verso una gara (30/11, V264: «Scelta completa»), e dove il blocco annota i giorni
+     * delle dure insieme e di quelle saltate. Le regole del giorno le legge da {@link MixedWeeks}, che le ha per tutti i piani.
+     */
+    static final class RaceBeside {
+
+        /** I giorni con una dura d'altri: una dura del blocco lì no, se c'è un altro giorno. */
+        final Set<LocalDate> hard;
+        /** I giorni dopo una seduta d'altri pesante per le gambe: una dura del blocco lì no, se c'è un altro giorno. */
+        final Set<LocalDate> afterLegs;
+        final boolean hardOk;
+        final List<LocalDate> together;
+        final List<LocalDate> skipped;
+
+        RaceBeside(List<PlanWriter.Session> sessions, boolean hardOk, List<LocalDate> together, List<LocalDate> skipped) {
+            this.hard = MixedWeeks.hardDaysOf(sessions);
+            this.afterLegs = MixedWeeks.afterLegsHeavyOf(sessions);
+            this.hardOk = hardOk;
+            this.together = together;
+            this.skipped = skipped;
+        }
+
+        /** Un giorno che una dura del blocco eviterebbe. */
+        boolean wantsAnother(LocalDate day) {
+            return hard.contains(day) || afterLegs.contains(day);
+        }
+
+        /** I giorni presi, più quelli che una dura evita: dove una dura spostata non va. */
+        Set<LocalDate> closedToHard(Set<LocalDate> taken) {
+            Set<LocalDate> closed = new HashSet<>(taken);
+            closed.addAll(hard);
+            closed.addAll(afterLegs);
+            return closed;
+        }
+    }
+
+    /**
      * Le sedute del blocco, da {@link ProgrammeWriter}, con le spiegazioni dello stesso catalogo dei piani; la corsa sotto
      * fatica e il circuito di un blocco di Hyrox sono allenamenti del catalogo con la loro scheda ({@link CatalogCards}).
      * Una seduta su un giorno di un altro piano si sposta su un giorno libero della stessa settimana, o
      * resta fuori.
      *
+     * <p>Accanto agli altri (30/11, {@code beside}) i loro giorni non sono presi: una seduta leggera ci sta, una dura cerca un
+     * altro giorno della settimana se lì c'è una dura d'altri o il giorno prima una seduta pesante per le gambe, con le
+     * stesse distanze fra le dure ({@link #spacedDayNear}, che conta anche quelle d'altri). Senza un altro giorno, dopo una
+     * seduta per le gambe resta dov'è, come in {@link MixedWeeks}; accanto a una dura resta se l'atleta l'ha approvato, e
+     * se no salta, e il giorno si annota.
+     *
      * @return quante sono rimaste fuori
      */
     private int raceBlock(UUID userId, MacroCycle plan, LocalDate today, Set<LocalDate> taken,
             Map<SportType, Set<LocalDate>> tested, List<PlanTests.Marked> marked, Locale locale, List<PlannedSession> rows,
-            List<PlanTests.Test> testDays, CatalogCards.Writing catalog) {
+            List<PlanTests.Test> testDays, CatalogCards.Writing catalog, RaceBeside beside) {
         // I giorni «no» del piano sono la regola dello scheletro, per tutte le sue settimane (13/11): fino ad allora vi si
         // aggiungevano i riposi della settimana tipo di «Stile di vita e orari». Un giorno tolto in «Riorganizza» vale per la
         // sua settimana sola, e lo sistema «Riorganizza», non lo scheletro.
@@ -966,8 +1097,10 @@ public class PlanCalendar {
                 plan.wishes());
         // I giorni senza sedute dure del riquadro di «Nuovo piano» (05/11): né il test né una dura spostata ci vanno.
         Set<DayOfWeek> easy = plan.wishes().easy();
+        Set<LocalDate> closedToHard = beside.closedToHard(taken);
+        // Il test è una seduta dura: non è la prima del piano in un giorno che una dura evita.
         StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested,
-                taken, easy);
+                closedToHard, easy);
         Set<LocalDate> used = new HashSet<>();
         // I giorni delle sedute dure come il blocco li scrive, il test compreso: una seduta dura spostata da un giorno occupato
         // non va a meno di ProgrammeWriter.HARD_DAYS_APART da un'altra (05/11, le ripetute di sabato e di lunedì).
@@ -990,14 +1123,11 @@ public class PlanCalendar {
                     if (day.day().isBefore(today)) {
                         continue;
                     }
-                    LocalDate on = day.day();
-                    if (taken.contains(on)) {
-                        on = spacedDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days(),
-                                hardDays, easy);
-                        if (on == null) {
-                            dropped++;
-                            continue;
-                        }
+                    LocalDate on = hardDayFor(day.day(), today, plan.getRaceOn(), taken, used, setup.unavailable(),
+                            week.days(), hardDays, easy, beside);
+                    if (on == null) {
+                        dropped++;
+                        continue;
                     }
                     used.add(on);
                     String note = note(start.workout(), start.args(), locale);
@@ -1012,15 +1142,15 @@ public class PlanCalendar {
                     continue;
                 }
                 LocalDate on = day.day();
-                if (taken.contains(on)) {
-                    on = ProgrammeWriter.hard(day.kind())
-                            ? spacedDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days(),
-                                    hardDays, easy)
-                            : freeDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days());
-                    if (on == null) {
-                        dropped++;
-                        continue;
-                    }
+                if (ProgrammeWriter.hard(day.kind())) {
+                    on = hardDayFor(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days(), hardDays,
+                            easy, beside);
+                } else if (taken.contains(on)) {
+                    on = freeDayNear(on, today, plan.getRaceOn(), taken, used, setup.unavailable(), week.days());
+                }
+                if (on == null) {
+                    dropped++;
+                    continue;
                 }
                 used.add(on);
                 // La corsa sotto fatica e il circuito di un blocco verso una gara di Hyrox sono allenamenti del catalogo, con
@@ -1142,8 +1272,19 @@ public class PlanCalendar {
     static LocalDate spacedDayNear(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
             Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays,
             Set<DayOfWeek> easy) {
+        return spacedDayNear(wanted, today, raceOn, taken, used, unavailable, week, hardDays, easy, Set.of());
+    }
+
+    /**
+     * Lo stesso, tenendo le distanze anche dalle dure d'altri accanto al blocco (30/11, {@code othersHard}): non sono del
+     * blocco, quindi non si spostano e restano fra le dure anche quando la seduta da spostare era nel loro giorno.
+     */
+    static LocalDate spacedDayNear(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
+            Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays,
+            Set<DayOfWeek> easy, Set<LocalDate> othersHard) {
         Set<LocalDate> others = new HashSet<>(hardDays);
         others.remove(wanted);
+        others.addAll(othersHard);
         Set<LocalDate> tooNear = new HashSet<>(used);
         for (LocalDate hard : others) {
             for (int d = -(ProgrammeWriter.HARD_DAYS_APART - 1); d < ProgrammeWriter.HARD_DAYS_APART; d++) {
@@ -1176,6 +1317,35 @@ public class PlanCalendar {
             hardDays.add(on);
         }
         return on;
+    }
+
+    /**
+     * Il giorno di una seduta dura del blocco: il suo, se è libero e nessuna seduta d'altri accanto lo sconsiglia; se no uno
+     * vicino ({@link #spacedDayNear}) fuori dai giorni presi e da quelli che una dura evita. Senza un altro giorno: null se
+     * il suo era preso, il suo dopo una seduta per le gambe d'altri, e accanto a una dura d'altri il suo se l'atleta l'ha
+     * approvato (annotato in {@code beside.together}), null se no (annotato in {@code beside.skipped}).
+     */
+    static LocalDate hardDayFor(LocalDate wanted, LocalDate today, LocalDate raceOn, Set<LocalDate> taken,
+            Set<LocalDate> used, Set<DayOfWeek> unavailable, List<PlannedDay> week, Set<LocalDate> hardDays,
+            Set<DayOfWeek> easy, RaceBeside beside) {
+        boolean takenDay = taken.contains(wanted);
+        if (!takenDay && !beside.wantsAnother(wanted)) {
+            return wanted;
+        }
+        LocalDate moved = spacedDayNear(wanted, today, raceOn, beside.closedToHard(taken), used, unavailable, week,
+                hardDays, easy, beside.hard);
+        if (moved != null || takenDay) {
+            return moved;
+        }
+        if (!beside.hard.contains(wanted)) {
+            return wanted;
+        }
+        if (beside.hardOk) {
+            beside.together.add(wanted);
+            return wanted;
+        }
+        beside.skipped.add(wanted);
+        return null;
     }
 
     /** Un giorno libero della stessa settimana: non passato, non di un altro piano, non occupato dal blocco. */
@@ -1334,24 +1504,6 @@ public class PlanCalendar {
 
     private static int count(List<PlanWriter.Week> weeks) {
         return weeks.stream().mapToInt(week -> week.sessions().size()).sum();
-    }
-
-    /**
-     * I giorni che hanno gia' una seduta da fare che non e' di questo piano: di un altro piano, aperto o chiuso (chiudere un
-     * piano lascia le sue sedute, V84), o senza un piano - scritta a mano, o una scheda messa in calendario dalla creazione
-     * guidata. Fino al 30/10 contavano solo quelle di un altro piano, come se le altre non ci fossero: Luca, con la palestra
-     * delle sue schede il martedì e il giovedì, ha avuto il piano di corsa negli stessi giorni (*«eppure me li ha organizzati
-     * con corsa e palestra negli stessi giorni»*). Come i piani di schede ({@code ScheduleWeeks}), che la contavano gia'.
-     */
-    private Set<LocalDate> takenByOthers(UUID userId, UUID planId, LocalDate from, LocalDate to) {
-        if (to.isBefore(from)) {
-            return Set.of();
-        }
-        return sessions.between(userId, from, to).stream()
-                .filter(one -> !planId.equals(one.getMacroCycleId()))
-                .filter(one -> one.getStatus() == PlannedStatus.PLANNED)
-                .map(PlannedSession::getPlannedOn)
-                .collect(Collectors.toSet());
     }
 
     // ---------- le righe ----------

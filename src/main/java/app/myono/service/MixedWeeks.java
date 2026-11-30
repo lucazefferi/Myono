@@ -44,8 +44,17 @@ final class MixedWeeks {
     private MixedWeeks() {
     }
 
-    /** Una seduta nel suo giorno, con la chiave del perché o null. */
-    record Placed(PlanWriter.Session session, String why) {
+    /**
+     * Una seduta nel suo giorno, con la chiave del perché o null.
+     *
+     * @param hardBeside dura, nel giorno di una seduta dura d'altri: ci sta solo perché l'atleta l'ha approvato ({@link
+     *                   Extras#hardBesideOk}) e la ricerca non ha trovato un'altra disposizione
+     */
+    record Placed(PlanWriter.Session session, String why, boolean hardBeside) {
+
+        Placed(PlanWriter.Session session, String why) {
+            this(session, why, false);
+        }
     }
 
     /**
@@ -56,8 +65,15 @@ final class MixedWeeks {
      * @param deload   una settimana di scarico (anche quella del test finale e quelle verso la gara): le schede dell'atleta
      *                 si fanno con i carichi più leggeri - la seduta lo sa ({@code PlannedSession.lighter}, V195) e il
      *                 tracker li mette da solo ({@link LoadProgression#lighter}) -, e la nota lo dice a parole
+     * @param hardSkipped i giorni in cui una seduta dura del piano non è entrata perché c'era già una dura d'altri, e
+     *                    l'atleta non le vuole insieme ({@link Extras#hardBesideOk} falso)
      */
-    record Week(int number, int total, List<Placed> sessions, int counted, boolean deload) {
+    record Week(int number, int total, List<Placed> sessions, int counted, boolean deload, List<LocalDate> hardSkipped) {
+
+        Week {
+            sessions = List.copyOf(sessions);
+            hardSkipped = List.copyOf(hardSkipped);
+        }
     }
 
     /**
@@ -90,11 +106,14 @@ final class MixedWeeks {
      * @param beside      le sedute degli altri piani, e quelle scritte a mano d'altre discipline, quando l'atleta ha scelto
      *                    «Mettile lo stesso» (30/11, {@code macro_cycles.beside_others}): non chiudono il giorno e non
      *                    contano fra le sedute del piano, ma pesano sulle regole di carico come se fossero sue
-     *                    ({@link #besides}); due sedute dure nello stesso giorno mai ({@link #SAME_DAY_HARD}). Vuoto, come
-     *                    fino ad allora: i loro giorni stanno fra quelli presi ({@code Spec.taken})
+     *                    ({@link #besides}); due sedute dure nello stesso giorno le evita sempre ({@link #SAME_DAY_HARD}).
+     *                    Vuoto, come fino ad allora: i loro giorni stanno fra quelli presi ({@code Spec.taken})
+     * @param hardBesideOk dove la ricerca non ha potuto evitarlo, una seduta dura del piano nel giorno di una dura d'altri
+     *                     si scrive lo stesso, e la proposta lo chiede (30/11, Luca: «le chiede all'atleta»; {@code
+     *                     macro_cycles.hard_beside_ok}); falso, «Non metterle», si salta e il giorno si dice
      */
     record Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
-            boolean alikeSaidNo, List<PlanWriter.Session> beside) {
+            boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk) {
 
         static final Extras NONE = new Extras(List.of(), false, List.of());
 
@@ -109,6 +128,11 @@ final class MixedWeeks {
         Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
                 boolean alikeSaidNo) {
             this(pinned, alikeInARow, cards, wishes, alikeSaidNo, List.of());
+        }
+
+        Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
+                boolean alikeSaidNo, List<PlanWriter.Session> beside) {
+            this(pinned, alikeInARow, cards, wishes, alikeSaidNo, beside, false);
         }
 
         /** Quanto costano due palestre uguali in giorni di fila: niente con il sì, la regola dell'atleta con il no. */
@@ -206,9 +230,10 @@ final class MixedWeeks {
     static final double HARD_ON_AN_EASY_DAY = 60;
 
     /**
-     * Due sedute dure nello stesso giorno, una del piano e una d'altri accanto (30/11): mai. È un costo più alto di ogni
-     * disposizione possibile, così la ricerca la evita dove può; dove non può, la seduta del piano non si scrive e conta fra
-     * quelle che non ci stavano (Luca, 30/11, finché Davide non decide altrimenti).
+     * Due sedute dure nello stesso giorno, una del piano e una d'altri accanto (30/11). È un costo più alto di ogni
+     * disposizione possibile, così la ricerca la evita dove può; dove non può, la seduta del piano si scrive se l'atleta l'ha
+     * approvato ({@link Extras#hardBesideOk}, Luca: «le chiede all'atleta») e la proposta ne elenca i giorni, e se no salta e
+     * il suo giorno si dice ({@link Week#hardSkipped}).
      */
     static final double SAME_DAY_HARD = 100_000;
 
@@ -286,8 +311,9 @@ final class MixedWeeks {
             }
             PlanWriter.Week first = lead.get(w);
             List<PlanWriter.Session> aside = besideByWeek.getOrDefault(w, List.of());
+            List<LocalDate> hardSkipped = new ArrayList<>();
             List<Placed> placed = place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeWeight(), testsHere,
-                    extras.wishes(), before, aside);
+                    extras.wishes(), before, aside, extras.hardBesideOk(), hardSkipped);
             List<PlanWriter.Session> testsAsked = sessions.stream().filter(one -> PlanTests.Test.is(one.workout())).toList();
             pendingTests = new ArrayList<>(testsAsked.stream().filter(test -> placed.stream()
                     .noneMatch(one -> one.session().sport() == test.sport() && PlanTests.Test.is(one.session().workout())))
@@ -301,7 +327,8 @@ final class MixedWeeks {
             }
             // Le sedute accanto contano anche per la settimana dopo: una palestra pesante d'altri la domenica pesa sul lunedì.
             before = besides(before, asideOf(aside));
-            weeks.add(new Week(first.number(), first.total(), placed, counted, DELOADS.contains(first.load())));
+            weeks.add(new Week(first.number(), first.total(), placed, counted, DELOADS.contains(first.load()),
+                    hardSkipped));
         }
         return List.copyOf(weeks);
     }
@@ -439,10 +466,14 @@ final class MixedWeeks {
     /**
      * I giorni della settimana e chi va dove. Senza sedute fissate i giorni li sceglie {@link ProgrammeWriter#chooseDays} e
      * qui si decide solo chi va in quale; con, si provano tutti i giorni liberi, e le fissate restano dove sono.
+     *
+     * @param hardOk     una dura del piano nel giorno di una dura d'altri, dove la ricerca non ha potuto evitarlo, si scrive
+     *                   ({@link Extras#hardBesideOk})
+     * @param hardSkipped dove si annotano i giorni di quelle che, senza {@code hardOk}, non si scrivono
      */
     private static List<Placed> place(PlanWriter.Spec base, LocalDate monday, List<PlanWriter.Session> sessions,
             List<PlanWriter.Session> pinned, double alike, boolean firstWeek, PlanWishes wishes,
-            PlanWriter.Session[] before, List<PlanWriter.Session> beside) {
+            PlanWriter.Session[] before, List<PlanWriter.Session> beside, boolean hardOk, List<LocalDate> hardSkipped) {
         PlanWriter.Session[] aside = asideOf(beside);
         Set<DayOfWeek> blocked = EnumSet.noneOf(DayOfWeek.class);
         blocked.addAll(base.unavailable() == null ? Set.of() : base.unavailable());
@@ -490,12 +521,15 @@ final class MixedWeeks {
             if (onDay[d] == null || fixed[d] != null) {
                 continue;
             }
-            // Due dure nello stesso giorno mai (30/11): dove la ricerca non ha potuto evitarlo, la seduta del piano non si
-            // scrive, e conta fra quelle che non ci stavano.
-            if (aside[d] != null && hard(aside[d]) && hard(onDay[d])) {
+            // Due dure nello stesso giorno (30/11): la ricerca le evita sempre (SAME_DAY_HARD); dove non ha potuto, la seduta
+            // del piano si scrive se l'atleta le ha approvate - la proposta le elenca - e se no si salta, e il giorno si dice.
+            boolean together = aside[d] != null && hard(aside[d]) && hard(onDay[d]);
+            LocalDate day = monday.plusDays(d - 1L);
+            if (together && !hardOk) {
+                hardSkipped.add(day);
                 continue;
             }
-            placed.add(new Placed(onDay[d].on(monday.plusDays(d - 1L)), why(seen, d)));
+            placed.add(new Placed(onDay[d].on(day), why(seen, d), together));
         }
         return List.copyOf(placed);
     }
@@ -814,8 +848,23 @@ final class MixedWeeks {
     }
 
     /** Una seduta dura: dal tipo, o per una palestra con il suo carico, pesante su un distretto. */
-    private static boolean hard(PlanWriter.Session one) {
+    static boolean hard(PlanWriter.Session one) {
         return one.load() == null ? one.workout().hard() : legsHeavy(one) || upperHeavy(one);
+    }
+
+    /**
+     * I giorni con una seduta dura fra queste: per il blocco verso una gara accanto agli altri (30/11, {@code
+     * PlanCalendar.raceBlock}), che la stessa regola la legge da qui.
+     */
+    static Set<LocalDate> hardDaysOf(List<PlanWriter.Session> sessions) {
+        return sessions.stream().filter(MixedWeeks::hard).map(PlanWriter.Session::day)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    /** I giorni dopo una seduta che pesa sulle gambe, fra queste: lì una dura vuole le gambe fresche ({@link #legsHeavy}). */
+    static Set<LocalDate> afterLegsHeavyOf(List<PlanWriter.Session> sessions) {
+        return sessions.stream().filter(MixedWeeks::legsHeavy).map(one -> one.day().plusDays(1))
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     /**

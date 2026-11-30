@@ -94,11 +94,6 @@ public class PlanProposals {
             return beside.possible() && !beside.on() && dropped() > 0;
         }
 
-        /** «Saltale» da offrire: il piano mette delle sedute accanto ad altri allenamenti. */
-        public boolean saysBeside() {
-            return beside.on() && beside.sessions() > 0;
-        }
-
         /** I mesi che si vedono subito: i primi {@link #OPEN_MONTHS}. */
         public List<PlannedSessionService.MonthGrid> openMonths() {
             return months == null ? List.of() : months.subList(0, Math.min(OPEN_MONTHS, months.size()));
@@ -135,14 +130,47 @@ public class PlanProposals {
     }
 
     /**
-     * Le sedute nei giorni con altri allenamenti (30/11, Luca: «più che un vietare metterei un alert»).
+     * Le sedute nei giorni con altri allenamenti (30/11, Luca: «più che un vietare metterei un alert»), come le dicono la
+     * proposta e, dopo il sì, la pagina del piano.
      *
-     * @param on       il piano le mette accanto («Mettile lo stesso», {@code macro_cycles.beside_others})
-     * @param possible si può scegliere: non per un blocco verso una gara, che il giorno occupato lo salta sempre
-     * @param sessions quante sedute del piano cadono in un giorno che ha già un allenamento d'altri
+     * @param on           il piano le mette accanto («Mettile lo stesso», {@code macro_cycles.beside_others})
+     * @param possible     si può scegliere: ogni piano del generatore, i blocchi verso una gara compresi (30/11)
+     * @param sessions     quante sedute del piano cadono in un giorno che ha già un allenamento d'altri
+     * @param hardTogether i giorni con due sedute dure insieme, come «lun 30 nov»: ci sono con il sì dell'atleta, e la
+     *                     proposta li elenca perché lo sappia («le chiede all'atleta», Luca, 30/11)
+     * @param hardSkipped  i giorni in cui una dura del piano non è entrata perché lì c'era già una dura d'altri
      */
-    public record Beside(boolean on, boolean possible, int sessions) {
+    public record Beside(boolean on, boolean possible, int sessions, List<String> hardTogether, List<String> hardSkipped)
+            implements java.io.Serializable {
+
         public static final Beside NONE = new Beside(false, false, 0);
+
+        public Beside(boolean on, boolean possible, int sessions) {
+            this(on, possible, sessions, List.of(), List.of());
+        }
+
+        public Beside {
+            hardTogether = hardTogether == null ? List.of() : List.copyOf(hardTogether);
+            hardSkipped = hardSkipped == null ? List.of() : List.copyOf(hardSkipped);
+        }
+
+        /** Dal piano scritto ({@link PlanCalendar.Alongside}), con i giorni detti come li legge l'atleta. */
+        public static Beside of(boolean on, boolean possible, PlanCalendar.Alongside alongside, Locale locale) {
+            PlanCalendar.Alongside written = alongside == null ? PlanCalendar.Alongside.NONE : alongside;
+            return new Beside(on, possible, written.sessions(), days(written.hardTogether(), locale),
+                    days(written.hardSkipped(), locale));
+        }
+
+        /** Le sedute rimaste fuori per un'altra ragione che una dura accanto a una dura: un test o una gara d'altri. */
+        public int otherDropped(int dropped) {
+            return Math.max(0, dropped - hardSkipped.size());
+        }
+    }
+
+    /** I giorni come li legge l'atleta, «lun 30 nov», nell'ordine del calendario. */
+    public static List<String> days(List<java.time.LocalDate> days, Locale locale) {
+        java.time.format.DateTimeFormatter format = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", locale);
+        return days.stream().sorted().map(format::format).toList();
     }
 
     private final PlanBookService book;
@@ -250,18 +278,9 @@ public class PlanProposals {
                             grid.cells().get(grid.cells().size() - 1).day())));
                 }
             }
-            // Le sedute del piano nei giorni con altri allenamenti (30/11): fuori dal piano e da fare, scritte a mano comprese.
-            Beside beside = Beside.NONE;
-            if (cycle != null && !days.isEmpty()) {
-                java.util.Set<java.time.LocalDate> busy = sessions.between(userId, days.get(0), days.get(days.size() - 1))
-                        .stream().filter(one -> !outcome.planId().equals(one.getMacroCycleId()))
-                        .filter(one -> one.getStatus() == app.myono.model.PlannedStatus.PLANNED)
-                        .map(app.myono.model.PlannedSession::getPlannedOn).collect(java.util.stream.Collectors.toSet());
-                int shared = (int) rows.stream().filter(row -> busy.contains(row.getPlannedOn())).count();
-                beside = new Beside(cycle.isBesideOthers(), !cycle.isRaceBlock(), shared);
-            } else if (cycle != null) {
-                beside = new Beside(cycle.isBesideOthers(), !cycle.isRaceBlock(), 0);
-            }
+            // Le sedute del piano nei giorni con altri allenamenti (30/11): le ha contate chi le ha scritte (PlanCalendar).
+            Beside beside = cycle == null ? Beside.NONE
+                    : Beside.of(cycle.isBesideOthers(), !cycle.isOfSchedules(), outcome.alongside(), locale);
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
                     gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside);
         });

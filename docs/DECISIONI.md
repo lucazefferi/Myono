@@ -55477,26 +55477,56 @@ piano nuovo conta le sedute dell'altro (*«Fallo»*).
 - **Sotto la proposta, quando qualcosa salta, «Mettile lo stesso»** (`POST /piani/proposta/accanto`, `si=true`): la proposta si
   rifà con le sedute anche nei giorni occupati, e lo dice, *«16 sedute cadono in giorni in cui hai già altri allenamenti: le metto
   accanto, e il piano ne tiene conto»*, con **«Saltale»** per tornare indietro. Niente si scrive prima del sì.
-- **Accanto, le sedute d'altri pesano sulle regole di carico** (`PlanCalendar.besideOf`, `MixedWeeks.Extras.beside`): non chiudono
+- **Accanto, le sedute d'altri pesano sulle regole di carico** (`PlanCalendar.othersOf`, `MixedWeeks.Extras.beside`): non chiudono
   il giorno e non contano fra le sedute del piano, ma la ricerca dei giorni legge per ogni giorno la seduta più dura fra la sua e
   quella d'altri (`MixedWeeks.besides`). Così il giorno dopo una palestra pesante d'altri non prende le ripetute, e fra due dure di
-  due piani resta il recupero, anche a cavallo delle settimane.
-- **Due sedute dure nello stesso giorno mai** (`SAME_DAY_HARD`): la ricerca lo evita dove può, e dove non può la seduta del piano
-  nuovo non si scrive e la proposta lo dice con le sue parole, *«Metto 16 sedute su 24: 8 sono dure, in giorni che hanno già un
-  allenamento duro»*. È la regola provvisoria scelta per Davide, che decide quanto carico regge una giornata. Un giorno con un
-  allenamento d'altri costa un poco (`BESIDE_SAME_DAY`), di più con la stessa disciplina (`BESIDE_SAME_SPORT`): un giorno libero vince.
-- **La scelta sta sul piano** (V264, `macro_cycles.beside_others`): ogni riscrittura la rilegge. Un blocco verso una gara non la
-  offre: le sue settimane le scrive un'altra strada (`PlanCalendar.raceBlock`), che il giorno occupato lo salta sempre.
+  due piani resta il recupero, anche a cavallo delle settimane. Un giorno con un allenamento d'altri costa un poco
+  (`BESIDE_SAME_DAY`), di più con la stessa disciplina (`BESIDE_SAME_SPORT`): un giorno libero vince.
+- **La scelta sta sul piano** (V264, `macro_cycles.beside_others`): ogni riscrittura la rilegge.
+- **Due sedute dure nello stesso giorno: le chiede all'atleta.** La prima versione diceva «mai», provvisoria per Davide; Luca, lo
+  stesso giorno, fra le strade proposte: *«Le chiede all'atleta»*. La ricerca le evita sempre (`SAME_DAY_HARD`); dove non ha un
+  altro modo, la seduta del piano si scrive e **la proposta elenca i giorni**, *«In 2 giorni metto una seduta dura accanto a
+  un'altra dura: lun 30 nov, mer 2 dic. Non c'è un altro modo di metterle. Confermando le approvi»*, con **«Non metterle»**
+  (`si=senza-dure`), che rifà la proposta senza: quelle saltano e la proposta ne dice i giorni, con «Mettile lo stesso» per
+  rimetterle. Anche questa scelta sta sul piano (V264, `macro_cycles.hard_beside_ok`), e la legge ogni riscrittura. Come le
+  palestre di fila (2026-11-06 (14)): quello che resta si dice, e il sì lo approva.
+- **Le righe dicono cosa c'è nei giorni d'altri**, nella proposta e dopo il sì sulla pagina del piano (`plan-proposal ::
+  besideLines`, `PlanCalendar.Alongside`): quante stanno accanto, i giorni con due dure insieme, quelli in cui una dura è saltata,
+  e quelle rimaste fuori per un test o una gara d'altri, *«2 sedute non le ho messe: cadono in giorni di test o di gara»*. Fino a
+  qui la pagina del piano diceva *«negli altri giorni hai già altri allenamenti»* anche per un piano messo accanto: non falso, ma
+  meno preciso, e lo chiedeva Luca.
+- **La pagina del piano ha l'interruttore «Accanto agli altri allenamenti»** (`POST /piani/{id}/accanto`,
+  `PlanBookService.beside`): si cambia idea dopo senza rifare il piano, e le settimane si riscrivono da oggi. Solo un piano
+  dell'atleta in corso e del generatore; acceso da qui, due dure insieme no (`senza-dure`), perché lì il sì arriva dopo la
+  scrittura e non prima: le righe dicono quali sono saltate, con «Mettile lo stesso». `MacroCycle` porta `@DynamicUpdate`: il
+  tocco e «Chiudi», o il titolo, sono due gesti della stessa pagina sulla stessa riga.
+- **I blocchi verso una gara hanno la scelta anche loro** (Luca: *«Scelta completa, lavoro grosso»*). `PlanCalendar.raceBlock` la
+  legge come gli altri, con le regole di `MixedWeeks` (`hardDaysOf`, `afterLegsHeavyOf`, un posto solo): una dura del blocco
+  (ripetute, lungo, corsa sotto fatica, il test) nel giorno di una dura d'altri, o il giorno dopo una seduta pesante per le gambe,
+  va in un altro giorno della settimana con le distanze fra le dure contate anche su quelle d'altri (`hardDayFor`,
+  `spacedDayNear`); senza un altro giorno, dopo le gambe resta (una preferenza, come `FRESH_LEGS_AFTER_HEAVY`), accanto a una dura
+  resta con il sì e salta senza, detta in tutti e due i casi. Le leggere stanno nei giorni d'altri.
+- **Un piano accanto non ruba i giorni a quello che c'era** (trovato dall'architetto prima del codice). Il piano di palestra,
+  riscritto dal controllo del mattino o da un test che ricalibra, prendeva i giorni dove la corsa si era messa accanto per presi, e
+  perdeva le sue sedute. Ora i giorni che aveva e in cui un piano accanto si è messo dopo non gli si chiudono
+  (`PlanCalendar.othersOf`, `MacroCycleRepository.besideOthersOf`): l'altro gli sta accanto, e due dure insieme le ha già
+  approvate chi le ha messe. Restano chiusi i giorni dei test e delle gare d'altri, che valgono come la seduta del loro giorno
+  (05/11): la palestra riscritta perde il giorno del test della corsa.
 
 **Non fatto, e perché.**
-- **La regola delle due dure nello stesso giorno è di Davide**: «mai» finché non dice altro.
-- **Dopo il sì, sulla pagina del piano, la riga delle sedute rimaste fuori** dice ancora *«negli altri giorni hai già altri
-  allenamenti»* anche per un piano messo accanto, dove le rimaste fuori sono le dure: la frase non è falsa, ma meno precisa.
-- **La pagina del piano non ha l'interruttore** per cambiare idea dopo: si rifà il piano.
-- **I blocchi verso una gara** restano senza la scelta.
+- **Le sedute spostate a mano**: una riscrittura del piano - l'interruttore compreso - cancella da oggi anche quelle che l'atleta
+  ha spostato, come ogni riscrittura da prima di questo lavoro, mentre il commento di `takeTheGymDays` dice che restano. È un
+  difetto più vecchio di questo, trovato dall'architetto: è una domanda per Luca, non toccata qui.
+- **Quanto carico regge una giornata** resta una domanda per Davide: oggi due dure insieme si approvano una per una, e il
+  numero di sedute in un giorno non ha un tetto.
 
 **Prove**: `APlanSitsBesideTheOthersTest` (il motore: i giorni presi accanto, niente di duro accanto a una palestra pesante, il
-giorno dopo senza ripetute; viste rosse togliendo il divieto), `APlanSitsBesideTheOthersIT` su PostgreSQL con due piani veri (senza
-scelta salta e offre, con la scelta entra mai dura, la scelta resta e una riscrittura la tiene; vista rossa spegnendo la scelta),
-`TheProposalIsTheMonthTest.theDaysWithOtherWorkoutsAreAChoice`, `ThePlanIsProposedBeforeItIsWrittenTest.besideIsAChoiceOnTheProposal`.
-Catture in Bento e Galassia, 360 e 402.
+giorno dopo senza ripetute; due dure insieme con il sì segnate e senza saltate con il giorno, vista rossa saltandole sempre),
+`ARaceBlockSitsBesideTheOthersTest` (il giorno di una dura del blocco: si sposta, resta con il sì, salta senza, dopo le gambe è una
+preferenza; tre rosse su quattro togliendo la regola), `APlanSitsBesideTheOthersIT` su PostgreSQL con due piani veri (senza
+scelta salta e offre, con la scelta entra e le dure insieme sono quelle dette, «Non metterle» le salta, la scelta resta, una
+riscrittura la tiene, e la palestra riscritta tiene i suoi giorni - rossa togliendo `besideOthersOf`; e un blocco verso una
+maratona accanto alla palestra), `TheProposalIsTheMonthTest.theDaysWithOtherWorkoutsAreAChoice` e `.theHardOnesTogetherAreAsked`,
+`ThePlansPagesRenderTest.theBesideSwitch` e `.afterTheYesTheLinesSayWhatIsBeside`,
+`ThePlanIsProposedBeforeItIsWrittenTest.besideIsAChoiceOnTheProposal` e `.theSwitchOnThePlanRewritesIt`. Catture in Bento e
+Galassia, 360 e 402.

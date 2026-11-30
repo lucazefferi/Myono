@@ -36,6 +36,14 @@ public interface MacroCycleRepository extends JpaRepository<MacroCycle, UUID> {
     List<MacroCycle> findByUserIdOrderByRaceOnDesc(UUID userId);
 
     /**
+     * I piani di questo atleta che mettono le loro sedute accanto agli altri allenamenti (30/11, V264): quando un altro
+     * piano si riscrive, i giorni che aveva e che uno di questi ha preso accanto non gli si chiudono ({@code
+     * PlanCalendar.othersOf}). Sull'indice dell'atleta.
+     */
+    @Query("SELECT c.id FROM MacroCycle c WHERE c.userId = :userId AND c.besideOthers = true")
+    List<UUID> besideOthersOf(@Param("userId") UUID userId);
+
+    /**
      * Quanti piani di un tipo in questi stati: un piano di schede aperto per volta, in corso o in pausa (V150, V152,
      * decisione 7 dell'08/10).
      */

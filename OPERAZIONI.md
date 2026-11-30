@@ -3579,11 +3579,13 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
-**V264: un piano accanto agli altri** (30/11, DECISIONI 2026-11-30). Aggiunge `macro_cycles.beside_others` (`BOOLEAN NOT NULL
-DEFAULT false`): con un valore costante PostgreSQL non riscrive la tabella, e tutti i piani che ci sono restano com'erano (i giorni
-occupati si saltano). Vero solo per un piano creato dopo «Mettile lo stesso» sotto la proposta. **Durante il deploy** la versione di
-prima non legge la colonna. **Tornare a una versione di prima** regge, ma alla prima riscrittura un piano messo accanto agli altri
-torna a saltare i giorni occupati. Niente da fare su Railway, nessuna variabile.
+**V264: un piano accanto agli altri** (30/11, DECISIONI 2026-11-30). Aggiunge `macro_cycles.beside_others` e
+`macro_cycles.hard_beside_ok` (`BOOLEAN NOT NULL DEFAULT false` tutte e due, in un `ALTER TABLE` solo): con un valore costante
+PostgreSQL non riscrive la tabella, e tutti i piani che ci sono restano com'erano (i giorni occupati si saltano). Vere solo per un
+piano creato dopo «Mettile lo stesso» sotto la proposta, o acceso dall'interruttore della sua pagina; `hard_beside_ok` dice se due
+sedute dure nello stesso giorno sono approvate. **Durante il deploy** la versione di prima non legge le colonne. **Tornare a una
+versione di prima** regge, ma alla prima riscrittura un piano messo accanto agli altri torna a saltare i giorni occupati, e quello
+che c'era prima torna a perdere i giorni presi accanto. Niente da fare su Railway, nessuna variabile.
 
 **V262: l'interruttore dei referti** (29/11, DECISIONI 2026-11-29 (2)). Aggiunge `report_consents.coach_off_at` (`TIMESTAMPTZ`,
 vuota): una colonna senza default, nessuna riscrittura, e chi aveva già il consenso resta acceso, com'era. Dal 29/11 la colonna,
