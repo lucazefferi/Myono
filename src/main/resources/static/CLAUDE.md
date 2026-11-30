@@ -422,9 +422,10 @@ La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 
 
 **«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
 pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le
-volte con − e +, lo slider della palestra e il riepilogo stanno lì; la validazione è quella di casa (`myonoShowInvalid`), un
+volte con − e +, i controlli di «Avanti» e il riepilogo stanno lì (lo slider e le tre domande in `gym-brief.js`, sotto); la validazione è quella di casa (`myonoShowInvalid`), un
 passo alla volta, e `data-plan-need` porta la frase di una scelta che manca. Le prove che guardano lo script lo leggono da lì
 (`TheDurationIsReadFromItsChoiceTest`).
+
 **Le domande della palestra hanno uno script loro, `gym-brief.js`** (30/11): la durata a slider e la carta delle tre domande con
 i suoi tre fogli, per «Nuovo piano» e per il builder, che includono `fragments/gym-brief :: questions`. Una pagina nuova con
 quelle domande include il frammento e carica lo script; non ricopia le funzioni.
