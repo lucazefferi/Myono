@@ -5144,13 +5144,20 @@ limitazione (`GymRules.TEXT`); le cautele si ripetono su più superfici.
   cadenza di oggi (`InjuryCadenceReader`), da un elenco chiuso.
 - **D. Le cautele si dicono una volta per tutte le superfici** (chat, riquadri, buongiorno), non una per superficie.
 
-**Proposto da Claude (30/11), da decidere con il caso di Roberto**:
-- **E. I DOMS non sono un dolore.** Un indolenzimento dopo l'allenamento («DOMS al petto») ha la sua regola (dal 4 su 5, il 20%
-  in meno per 48 ore, `PainAdaptation.DOMS_FROM`) e non apre un dolore né «riprendi quando stai meglio»: il coach in chat lo
-  riconosce e lo dice per quello che è.
+**Deciso anche E ed F (30/11**, Luca: *«E F ok»*):
+- **E. I DOMS sono una voce loro, non un dolore** (Luca, 30/11): *«una voce ricavata dalle chat e dal check-up [...] quando
+  qualche utente lo scrive in chat il coach si crea una sua nota [...] si memorizza quel DOMS, e le DOMS hanno valenza, ogni giorno
+  scendono di un punto a meno che il check-up non dica diversamente»*.
+  - **Da dove arriva**: dal check-up, come oggi (zone e numero da 1 a 5), e dalla chat: «ho i DOMS al petto» non apre un dolore,
+    né «riprendi quando stai meglio». Il modello dice solo dove; il numero da 1 a 5 lo chiede il server con i bottoni, come per il
+    dolore.
+  - **Ogni giorno scende di un punto**, finché un check-up non dice un numero diverso, che lo sostituisce. A 0 non c'è più.
+  - **Quanto alleggerisce** gli esercizi e le sedute che caricano quei muscoli: **DOMS 1-2 niente · 3-4 il 5% in meno · 5 il 10% in
+    meno**. Sostituisce la regola di oggi (dal 4 su 5, il 20% in meno per 48 ore, `PainAdaptation.DOMS_FROM`). Esempio: un DOMS a 4
+    lunedì alleggerisce del 5%, martedì è 3 e ancora del 5%, mercoledì è 2 e si torna normali.
 - **F. Una condizione con cui l'atleta convive** (un'ernia L5-S1 nota, la spalla di sempre): l'atleta dice «ci convivo, mi alleno
-  normalmente», e da lì vale solo il divieto del carico assiale pesante sulla zona (B), niente cautele ripetute; un dolore nuovo
-  in quella zona riapre la regola di sempre.
+  normalmente», e da lì vale solo il divieto del carico assiale pesante sulla zona (B), senza cautele ripetute; un dolore nuovo in
+  quella zona riapre la regola di sempre.
 
 **Prima di scrivere codice**: le schermate o le parole esatte di Roberto (cosa ha segnalato, il numero, da quando, cosa ha
 cambiato l'app), per riprodurre il difetto; poi le prove viste fallire, Davide sulle soglie di C.
@@ -5231,7 +5238,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§112** | Schede di palestra: l'intensità (RIR) e quello che Davide deve rileggere | dal 28/11 le schede le progetta il modello con le regole di Davide come contesto; restano l'intensità per esercizio (lotto 2, con una migrazione), la rilettura di `GymRules.TEXT`, un campione di schede vere dopo il rilascio, la riscrittura di un testo trattenuto; la progressione non si tocca | Davide: `GymRules.TEXT`, la dose per gli sport di resistenza (3-4×5 al posto di 3×8) e la regola dai 60 anni; il rilascio, per il campione | in lista (28/11) |
 | **§113** | Ottimizzare le sincronizzazioni | i dati da fuori senza aprire l'app: HealthKit in sottofondo su iPhone, un lavoro periodico su Android, la notifica con il §101, Garmin diretto se Garmin ci accetta | il conto di GitHub Actions, il programma partner di Garmin | in lista (29/11) |
 | **§114** | «Nuovo piano»: prima le schede di Myono, poi i mesi | la specifica è in `SCHEDE-PRIMA-DEL-PIANO.md`: schede scritte in sottofondo e modificabili prima dei mesi, «Sì» senza modello, tre difetti trovati, sei lotti | la lettura di Luca; le sei decisioni sono prese (29/11) | **specifica scritta il 29/11, da approvare; il lotto 1 è fatto (29/11)** |
-| **§115** | Il dolore calibrato | un dolore senza risposta scende in 3 giorni e si chiude in 7; in palestra da 6 escono solo i pesanti e il carico assiale, da 3 a 5 il 20%; un infortunio limita per i giorni della sua natura (7-90, dal giorno dell'infortunio); le cautele una volta; proposti i DOMS che non sono un dolore e la condizione con cui si convive | il caso vero di Roberto; Davide sulla tabella degli infortuni | deciso (30/11), da fare |
+| **§115** | Il dolore calibrato | un dolore senza risposta scende in 3 giorni e si chiude in 7; in palestra da 6 escono solo i pesanti e il carico assiale, da 3 a 5 il 20%; un infortunio limita per i giorni della sua natura (7-90, dal giorno dell'infortunio); le cautele una volta; i DOMS una voce loro che scende di un punto al giorno (1-2 niente, 3-4 il 5%, 5 il 10%); la condizione con cui si convive | il caso vero di Roberto; Davide sulla tabella degli infortuni | deciso (30/11), da fare |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
