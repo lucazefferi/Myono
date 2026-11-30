@@ -164,7 +164,7 @@ public class PlanBookService {
             String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
             LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.myono.dto.DisciplineMix mix,
-            Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers) {
+            Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers, boolean hardBesideOk) {
 
         /** Gli scopi in un EnumSet nuovo, nell'ordine dell'enum. */
         private static java.util.EnumSet<app.myono.model.PlanPurpose> inEnumOrder(Set<PlanPurpose> purposes) {
@@ -196,16 +196,23 @@ public class PlanBookService {
             off.addAll(said.off());
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
                     daysPerWeek, baselineKm, pace, fromNextWeek || said.nextWeek(), Set.copyOf(off), choice, mix, gym, said,
-                    besideOthers);
+                    besideOthers, hardBesideOk);
         }
 
         /**
          * La stessa richiesta con le sedute nei giorni occupati o no (30/11, «Mettile lo stesso» e «Saltale» sotto la
-         * proposta): tutto il resto com'era.
+         * proposta): tutto il resto com'era. Accanto, due dure nello stesso giorno si mettono dove serve e la proposta le
+         * chiede ({@link #hardBesideOk}): «Non metterle» le toglie ({@link #withoutHardBeside}).
          */
         public Request besideOthers(boolean beside) {
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, beside);
+                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, beside, beside);
+        }
+
+        /** La stessa richiesta accanto agli altri, senza due dure nello stesso giorno (30/11, «Non metterle»). */
+        public Request withoutHardBeside() {
+            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers, false);
         }
 
         /** Senza «Mettile lo stesso» (30/11): i giorni con altri allenamenti restano fuori, come fino ad allora. */
@@ -214,7 +221,7 @@ public class PlanBookService {
                 BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice,
                 app.myono.dto.DisciplineMix mix, Gym gym, app.myono.dto.PlanWishes wishes) {
             this(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal, daysPerWeek,
-                    baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, false);
+                    baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, false, false);
         }
 
         /** Senza il riquadro di «Nuovo piano» (05/11): com'era la richiesta fino ad allora. */
@@ -436,9 +443,10 @@ public class PlanBookService {
             // Il riquadro di «Nuovo piano» (05/11): una disciplina in un giorno e i giorni senza sedute dure, che le settimane
             // rileggono a ogni riscrittura (MixedWeeks). I giorni «no» sono già fra quelli in cui non può (il controller).
             plan.setWishes(request.wishes());
-            // «Mettile lo stesso» (30/11): le sedute anche nei giorni con altri allenamenti. Un blocco verso una gara no: le
-            // sue settimane le scrive un'altra strada (PlanCalendar.raceBlock), che il giorno occupato lo salta sempre.
-            plan.setBesideOthers(request.besideOthers() && !plan.isRaceBlock());
+            // «Mettile lo stesso» (30/11): le sedute anche nei giorni con altri allenamenti, per ogni piano, i blocchi verso
+            // una gara compresi (PlanCalendar.raceBlock); e se due dure nello stesso giorno si mettono, chieste col sì.
+            plan.setBesideOthers(request.besideOthers());
+            plan.setHardBesideOk(request.besideOthers() && request.hardBesideOk());
         }
 
         UUID raceId = null;
