@@ -56,7 +56,7 @@ class TheFreeHomeIsWrittenByTheCodeTest {
     void theFreeHomeAsksNothing() {
         DashboardCommentService free = on(PlanInForce.FREE);
 
-        assertThat(free.needingAdvice(ATHLETE, mock(app.myono.dto.DashboardSummary.class), Map.of(), java.util.List::of,
+        assertThat(free.needingAdvice(ATHLETE, mock(app.myono.dto.DashboardSummary.class), Map.of(),
                 null)).isEmpty();
         assertThat(free.nutritionAdviceDue(ATHLETE, null)).isFalse();
         for (DashboardBox box : DashboardBox.values()) {

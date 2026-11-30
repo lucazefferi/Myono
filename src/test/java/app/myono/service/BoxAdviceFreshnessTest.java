@@ -52,8 +52,7 @@ class BoxAdviceFreshnessTest {
                 .containsExactlyInAnyOrder(
                         DashboardBox.LOAD,
                         DashboardBox.VOLUME,
-                        DashboardBox.LAST_SESSION,
-                        DashboardBox.PLANS);
+                        DashboardBox.LAST_SESSION);
     }
 
     /**

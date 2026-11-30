@@ -142,7 +142,7 @@ method for the guard and the «Utenti» page, 30/11). The usage bar every athlet
   `CoachTopicPolicy.screen` - an attempt on the rules, a diet (meals with their food, or the offer),
   a medicine by name, class or dose, the provider speaking where the coach is **Myono** - and
   transcriptions through `screenTranscript`.
-  What crosses is first written again without what crossed, up to twice (`SafeRewrite`; Luca, 06/10:
+  What crosses is first written again without what crossed, once since 30/11 (it was up to twice; `SafeRewrite`; Luca, 06/10:
   *«deve riscrivere la risposta in modo che possa mostrare, MAI un messaggio del genere»*); what still crosses,
   the chat replaces with a fixed reply, the home leaves out, and the other surfaces show
   `coach.output.withheld`. A new surface that writes free text for the athlete rewrites before it withholds. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:

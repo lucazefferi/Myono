@@ -55,20 +55,7 @@ public enum DashboardBox {
      * first half did not happen - the fingerprint was looked at before the day, production scan
      * S-085 - and since that was corrected it does ({@link app.myono.dto.BoxAdvice#needsRewriting}).
      */
-    NUTRITION("nutrition", Refresh.DAILY),
-
-    /**
-     * The gym schedules and what has been done with them.
-     *
-     * <p>{@code ON_EVENT}, and it used to be {@code NEVER}. That was reported from a live screen and
-     * the screenshot is the argument: the advice under this card was stamped 03/08 00:19 and read
-     * "concentrati sulla corsa leggera programmata per domani" on the evening of the 7th. Four days
-     * later, still calling the 4th "tomorrow". {@code NEVER} does not mean "rarely" — it means the
-     * sentence written the first time the card was ever drawn is the sentence it shows forever.
-     *
-     * <p>A workout landing is exactly the event this card is about, so it is what rewrites it.
-     */
-    PLANS("plans", Refresh.ON_EVENT);
+    NUTRITION("nutrition", Refresh.DAILY);
 
     /**
      * When a box's advice stops being an answer to the current question.
@@ -96,8 +83,9 @@ public enum DashboardBox {
          * because it sits under the ring and is where "what do I do now" belongs, and the last
          * session keeps its reading of the workout just finished, which is what an athlete opens
          * the app for afterwards. The volume chart is reference: it shows its figures, and the
-         * "Chiedi a Myono" line under it still works. The schedule list was the other one, and went
-         * back to {@code ON_EVENT} - see {@link DashboardBox#PLANS} for why.
+         * "Chiedi a Myono" line under it still works. The schedule list was the other one: it went
+         * back to {@code ON_EVENT}, and on 30/11 it went altogether (Luca: «Toglilo del tutto») - it sat inside
+         * the fold of the day's gym card and was written, and paid for, at every home visit of a gym day.
          */
         NEVER
     }

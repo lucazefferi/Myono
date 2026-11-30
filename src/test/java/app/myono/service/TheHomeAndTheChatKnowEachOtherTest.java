@@ -43,7 +43,7 @@ class TheHomeAndTheChatKnowEachOtherTest {
         Map<DashboardBox, BoxAdvice> advice = new EnumMap<>(DashboardBox.class);
         advice.put(DashboardBox.LOAD, new BoxAdvice("<p>Oggi lento: le gambe sono ancora piene della soglia.</p>",
                 Instant.now(), TODAY, false, 1, "x"));
-        advice.put(DashboardBox.PLANS, new BoxAdvice("<p>Fai la scheda B.</p>", Instant.now(), TODAY.minusDays(1), false, 1, "x"));
+        advice.put(DashboardBox.LAST_SESSION, new BoxAdvice("<p>Fai la scheda B.</p>", Instant.now(), TODAY.minusDays(1), false, 1, "x"));
 
         StringBuilder text = new StringBuilder();
         HomeAndChat.homeForTheChat(text, advice, TODAY);

@@ -683,7 +683,7 @@ public class DashboardController {
         var allPlans = org.springframework.util.function.SingletonSupplier.of(() -> plans.all(user.id()));
         model.addAttribute("boxComments", boxComments.stored(user.id(), onFile));
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.myono.model.DashboardBox.class)
-                : boxComments.needingAdvice(user.id(), summary, onFile, allPlans, openPains, pageReads));
+                : boxComments.needingAdvice(user.id(), summary, onFile, openPains, pageReads));
         trace.mark("advice");
 
         // Gym routine. On the home page only on a day the athlete planned to lift, and reachable

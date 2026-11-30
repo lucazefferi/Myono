@@ -215,8 +215,7 @@ class StoredAdviceTest {
                 .as("the eating card is dated and gone; the volume chart never had a voice")
                 .containsExactlyInAnyOrder(
                         DashboardBox.LOAD,
-                        DashboardBox.LAST_SESSION,
-                        DashboardBox.PLANS);
+                        DashboardBox.LAST_SESSION);
     }
 
     /**

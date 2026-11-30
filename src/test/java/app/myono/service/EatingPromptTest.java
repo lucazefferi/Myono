@@ -145,27 +145,6 @@ class EatingPromptTest {
     }
 
     /**
-     * The schedules card is given the training, not a count of it.
-     *
-     * <p>Completion and deviation are the two figures that make gym advice specific: how much of the
-     * written session was actually finished, and how far the athlete moved away from what it
-     * prescribed. "27 of 30 sets, 4 changed" supports a real recommendation; "27 sets as written"
-     * supports nothing.
-     */
-    @Test
-    @DisplayName("the gym prompt carries the sessions tracked, with completion and deviations")
-    void theGymPromptCarriesRealSessions() throws IOException {
-        String source = source();
-
-        assertThat(source).contains("workouts.recent(userId)");
-        assertThat(source).contains("sets completed");
-        assertThat(source).contains("changed from what the schedule prescribes");
-        assertThat(source)
-                .as("an account with nothing at all is told what to record, not given filler")
-                .contains("No gym training of any kind on file");
-    }
-
-    /**
      * The correction that had to be made hours after the planned-training block shipped.
      *
      * <p>An athlete with a dislocated collarbone in his notes was told to fuel up for "the two
@@ -191,24 +170,6 @@ class EatingPromptTest {
         assertThat(source)
                 .as("and the athlete told why, or they just see a discipline disappear")
                 .contains("it is set aside while they recover");
-    }
-
-    /**
-     * Gym training counts even when it arrived without set-by-set detail.
-     *
-     * <p>The card told an athlete no gym session had ever been recorded on a day his screen listed
-     * one. It was literally true — nothing had been tracked inside the application — and useless,
-     * because he had not asked about our data model. A session from a watch is gym training.
-     */
-    @Test
-    @DisplayName("a gym session from a provider is still gym training")
-    void liftingCountsWhereverItCameFrom() throws IOException {
-        String source = source();
-
-        assertThat(source).contains("Gym sessions recorded from a watch or a provider");
-        assertThat(source)
-                .as("the sentence that was wrong on a real screen must be impossible to reach")
-                .contains("Never tell them they have not");
     }
 
     /**

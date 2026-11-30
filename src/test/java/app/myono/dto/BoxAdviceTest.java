@@ -137,14 +137,11 @@ class BoxAdviceTest {
      * tomorrow" four days after that tomorrow.
      */
     @Test
-    @DisplayName("four cards speak when something changes, and the volume chart never does")
+    @DisplayName("three cards speak when something changes, and the volume chart never does")
     void onlyTheVolumeChartStaysSilent() {
         assertThat(DashboardBox.LOAD.writesUnprompted()).isTrue();
         assertThat(DashboardBox.LAST_SESSION.writesUnprompted()).isTrue();
         assertThat(DashboardBox.NUTRITION.writesUnprompted()).isTrue();
-        assertThat(DashboardBox.PLANS.writesUnprompted())
-                .as("a workout landing is the event this card is about")
-                .isTrue();
 
         assertThat(DashboardBox.VOLUME.writesUnprompted()).isFalse();
     }

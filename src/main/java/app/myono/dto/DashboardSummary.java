@@ -465,6 +465,15 @@ public record DashboardSummary(
     }
 
     /**
+     * Gli allenamenti recenti da soli ({@link #trainingFingerprint}), per il riquadro che parla solo di quelli: il commento
+     * dell'ultima sessione si riscrive quando ne arriva, cambia o sparisce uno, non quando si muovono la settimana,
+     * l'anello o il sonno (30/11, {@code DashboardCommentService}).
+     */
+    public String trainingFacts() {
+        return trainingFingerprint();
+    }
+
+    /**
      * Every recent workout, not just the newest one.
      *
      * <p>This was the id of the most recent session alone, and that is too narrow in three ways an

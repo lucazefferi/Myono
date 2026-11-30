@@ -71,8 +71,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > sull'agenda che non nomina niente di tutto questo costa una chiamata, non due: Luca, «Vai a b c d per consiglio in home».
 
 > **[20/11, 29/11]** I referti medici salvati (testo senza anagrafica) arrivano al coach con il consenso «Referti» acceso in «I tuoi consensi» (dal 29/11 c'è l'interruttore, come per le analisi: spento, `MedicalReportRepository.latestForTheCoach` non ne dà nessuno e la spiegazione non parte; fino ad allora **sempre**): nel blocco dei fatti
-> della chat, di chi scrive un piano o una scheda (`ReportFacts`, dentro `LabFacts`) e nel prompt dei riquadri «Oggi» e delle schede
-> della home. L'istruzione dice di tenerli presenti nei consigli su carico, esercizi, recupero e dolore della zona senza aspettare di
+> della chat, di chi scrive un piano o una scheda (`ReportFacts`, dentro `LabFacts`) e nel prompt del riquadro «Oggi»
+> della home (fino al 30/11 anche in quello delle schede, che non c'è più). L'istruzione dice di tenerli presenti nei consigli su carico, esercizi, recupero e dolore della zona senza aspettare di
 > essere chiesti, di dire quale referto e quanto è vecchio, mai una diagnosi, mai un referto trascritto in una nota. Salvarne,
 > correggerne o toglierne uno, o spegnere e riaccendere il consenso, riscrive il consiglio di «Oggi» (`docs/DECISIONI.md`, 2026-11-20 (2) e 2026-11-29 (2)).
 
@@ -593,8 +593,14 @@ da un elenco di parole, che sbaglia nei due versi; una risposta a cui manca solo
   > perché non c'era un verdetto (il motivo della fine e la lunghezza, mai il testo).
 - **Quello che fermano le regole o il secondo controllo si riscrive** (`SafeRewrite`, dal 06/10 per ogni
   motivo): senza la parte che l'ha fermato, con il resto - consigli, numeri, tempi - com'era, e si ricontrolla;
-  fino a due volte. Vale per la chat, i commenti della home, il coach della palestra e l'efficacia di una seduta.
-  Quello che dopo due riscritture non passa ancora: in chat l'atleta legge la frase fissa del motivo («Adesso
+  una volta (fino al 30/11 fino a due). Vale per la chat, i commenti della home, il coach della palestra e l'efficacia di una seduta.
+  > **[30/11]** **Una riscrittura sola** (Luca: *«Una sola, ma deve riscriverlo bene»*). Con due, un commento trattenuto
+  > costava fino a sei chiamate: il commento, il controllo, due riscritture e i loro controlli. Ora al più quattro, e le
+  > istruzioni della riscrittura dicono al modello che è l'unica: passare la risposta frase per frase, correggere ogni
+  > frase che attraversa e non solo la più evidente, nel dubbio dirla nel modo più semplice permesso o toglierla, senza
+  > togliere il consiglio di allenamento e senza ridurre la risposta a una riga (`SafeRewrite.INSTRUCTIONS`). Vale anche
+  > per la descrizione di un pasto.
+  Quello che dopo la riscrittura non passa ancora: in chat l'atleta legge la frase fissa del motivo («Adesso
   non riesco a darti questa risposta: riprova fra poco», o per una diagnosi *«Posso aiutarti con un dolore ai muscoli o
   alle articolazioni, e con l'allenamento intorno. Per un dolore al petto, il fiato corto, un capogiro o la febbre senti
   subito un medico.»* con la chiusura fissa: neutra, perché il server non sa che cosa ha trattenuto - fino al
@@ -624,10 +630,10 @@ da un elenco di parole, che sbaglia nei due versi; una risposta a cui manca solo
   > **[06/10]** E non si perde il pasto (Luca: *«Adegua riscrittura ai pasti»*). Prima una descrizione fermata
   > lasciava il pasto non registrato, sotto «Questa risposta toccava diete…»; ora si riscrive come il pasto che
   > l'atleta ha registrato - i piatti e le quantità, quello che ha scritto o che le foto mostrano, nessun altro
-  > pasto o giorno, nessun consiglio - e si ricontrolla con la stessa regola, fino a due volte
+  > pasto o giorno, nessun consiglio - e si ricontrolla con la stessa regola, una volta (dal 30/11; erano due)
   > (`SafeRewrite.mealWithinTheBoundary`). Le calorie e i macro restano quelli stimati. La riscrittura non è la
   > stessa delle risposte del coach: lì il cibo si dice in macronutrienti, qui il cibo è il pasto. Senza il
-  > secondo controllo, come la descrizione di prima. Quello che dopo due riscritture non passa resta trattenuto.
+  > secondo controllo, come la descrizione di prima. Quello che dopo la riscrittura non passa resta trattenuto.
   > **[02/10]** La stima **non scrive più un commento sul pasto** (Luca: *«Elimina questo commento
   > automatico che parte a ogni caricamento di un pasto [...] dovrebbe costare meno a noi in token. Se
   > utente vuole un commento clicca il bottone "come sto andando"»*). Il prompt chiede le cifre e la

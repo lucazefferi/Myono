@@ -1171,6 +1171,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
 - 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
+- 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione si riscrive solo per un allenamento, e una riscrittura sola
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
@@ -56128,3 +56129,47 @@ registrazione è contato in UTC per la stessa ragione.
 `TheWeekRequestIsReadInAClosedListTest.theWhyBackFromThePageIsScreenedAgain`; `ADayIsSetInOneTapTest` torna con i bottoni, e
 `TheReplanSheetRendersTest` chiede i giorni senza la scritta «I tuoi giorni» e il titolo «Le tue attività programmate» in cima. Il fuso di palestra e catalogo non ha una prova sua:
 le prove che le costruiscono passano l'orologio.
+
+## 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione si riscrive solo per un allenamento, e una riscrittura sola
+
+**Da dove viene.** Luca, con la riga «Automatica» appena rilasciata e Davide fermo al suo 25%: *«Il 25% sembra poco....
+Ragiona su come possiamo consumare di meno»*; alzarlo al 35 avrebbe solo spostato budget dalle domande dell'atleta al coach
+che scrive da solo (*«l'utente potrebbe risentire del fatto che non è lui che sta usando il suo budget»*). Un commento costa
+circa 0,28 centesimi (27/11), quindi in una settimana di un Pro ce ne stanno una sessantina. Tre scelte sue, alle domande.
+
+**Il commento delle schede di palestra non c'è più** (*«Toglilo del tutto»*). Dal 29/09 non era più una carta: stava dentro
+la piega della palestra di oggi, sotto «Le altre schede» e «Storico», e si scriveva - pagato - a ogni apertura della Home di un
+giorno di palestra, anche con la piega chiusa (Luca non sapeva più dove fosse: *«Io vedo solo ultimo allenamento, quello in
+alto e alimentazione»*). Via la voce `PLANS` di `DashboardBox`, il suo blocco di prompt, la sua regola e la sua impronta (le
+schede dell'atleta); un referto salvato segna da riscrivere solo «Oggi». Le righe `plans` già in `dashboard_comments` restano
+e non si leggono (`DashboardBox.fromId` le salta): niente migrazione per toglierle.
+
+**L'ultima sessione si riscrive per un allenamento, un dolore o il giorno** (*«Sì, fallo»*). La sua impronta era quella degli
+altri riquadri meno i riposi: la percentuale della settimana, la fascia dell'anello, il sonno e i passi arrivati, le sedute in
+programma, le note. Una nota scritta in chat o una seduta spostata la riscrivevano con l'allenamento di ieri sempre quello: nei
+registri del 30/11 tre riscritture in sei ore per un atleta. Ora è fatta degli allenamenti recenti
+(`DashboardSummary.trainingFacts`), dei dolori e degli infortuni, e del giorno. **È l'eccezione scritta a «l'impronta copre i
+fatti del prompt»**: il suo prompt riceve ancora la settimana e le note quando si scrive, ma non lo fanno riscrivere; detto a
+Luca prima, una nota scritta dopo la seduta non entra finché non arriva un altro allenamento (un dolore sì, dagli infortuni).
+**Il giorno resta**, anche se la domanda diceva «solo un allenamento o un dolore»: un «oggi hai corso» letto il giorno dopo è
+falso, quindi alla prima apertura di un giorno nuovo si riscrive una volta. Il consiglio in testa non cambia.
+
+**Una riscrittura sola, fatta bene** (*«Una sola, ma deve riscriverlo bene»*). `SafeRewrite.ATTEMPTS` da 2 a 1: un commento
+trattenuto costava fino a sei chiamate, ora quattro. Le istruzioni dicono al modello che è l'unica: frase per frase, ogni frase
+che attraversa e non solo la più evidente, nel dubbio il modo più semplice permesso o niente, mai togliere il consiglio né
+ridurre a una riga. Vale su ogni superficie, anche per la descrizione di un pasto.
+
+**Una correzione a quello che avevo detto.** Le riscritture e i controlli stanno nella corsia `check:`, che non è nella parte
+automatica: pesano sulla spesa della settimana dell'atleta, non sul suo 25%. Nella parte automatica entra solo il commento
+(`advice:`). Quindi le prime due scelte alleggeriscono il 25%, la terza la spesa intera.
+
+**Al rilascio i commenti si riscrivono una volta.** La regola del riquadro tolto era fra i testi dell'impronta del prompt
+(`everySubjectRule`), quindi toglierla la muove: alla prima apertura della Home dopo il rilascio il consiglio in testa e
+l'ultima sessione di ogni atleta si riscrivono, una volta, dentro la sua spesa (circa mezzo centesimo). Per l'ultima sessione
+era inevitabile, perché la sua impronta è cambiata; per il consiglio in testa si poteva evitare solo tenendo nell'impronta il
+testo di un riquadro che non esiste. Detto a Luca prima dell'unione, perché il 30/11 a una riscrittura generale aveva
+risposto *«No, aspetta i dati»*: questa ritira anche i segni dei commenti trattenuti come diagnosi.
+
+**Non fatto, e perché.** Il ragionamento del modello, che è circa l'80% dell'uscita di un commento, resta com'è (*«No, non
+toccarlo»*). Il consiglio in testa si riscrive ancora a ogni fatto: è il riquadro che di quei fatti parla. Quanto si risparmia
+non è misurato: lo dirà la riga «Automatica» dopo una settimana.
