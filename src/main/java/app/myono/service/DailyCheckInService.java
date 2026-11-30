@@ -28,7 +28,10 @@ import app.myono.repository.DailyCheckInRepository;
 public class DailyCheckInService {
 
     private static final Logger log = LoggerFactory.getLogger(DailyCheckInService.class);
-    /** Quanto vale un check-up: 48 ore. Anche per i DOMS che alleggeriscono un esercizio ({@link GymPain}). */
+    /**
+     * Quanto vale un check-up: 48 ore. Dal 30/11 non più per i DOMS, che hanno la loro tabella e scendono di un punto al
+     * giorno ({@code DomsRepository}, {@code PainAdaptation.Sore}).
+     */
     static final Duration RECENT_WINDOW = Duration.ofHours(48);
 
     private final DailyCheckInRepository checkIns;

@@ -130,13 +130,12 @@ public class AthleteInjury {
      * 30/11, senza la natura, si rifà una volta.
      */
     public boolean checkIntervalIsCurrent() {
-        return checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note)) && nature != null;
+        return natureIsRead();
     }
 
     /** La natura letta, o la più prudente quando non lo è ancora ({@link InjuryNature#NEUROLOGICAL_OR_OTHER}). */
     public InjuryNature nature() {
-        return nature != null && checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note)) ? nature
-                : InjuryNature.NEUROLOGICAL_OR_OTHER;
+        return natureIsRead() ? nature : InjuryNature.NEUROLOGICAL_OR_OTHER;
     }
 
     /**
@@ -154,7 +153,29 @@ public class AthleteInjury {
 
     /** Ogni quanti giorni chiedere com'è adesso: la lettura, se è di adesso e ha un numero; altrimenti {@code fallback}. */
     public int checkEvery(int fallback) {
-        return checkIntervalIsCurrent() && checkEveryDays != null ? checkEveryDays : fallback;
+        // Sull'impronta sola, non sulla natura: una lettura di prima del 30/11 ha i suoi giorni ma non la natura, e finché non
+        // si rilegge la sua cadenza resta quella (dalla revisione del 30/11: tornava a sette, e una frattura si richiedeva).
+        return readOfNow() && checkEveryDays != null ? checkEveryDays : fallback;
+    }
+
+    /** Se la lettura è stata fatta sul nome e sulla nota di adesso. */
+    private boolean readOfNow() {
+        return checkReadOf != null && checkReadOf.equals(fingerprintOf(name, note));
+    }
+
+    /** Se la natura è stata letta sul nome e sulla nota di adesso: senza, il coach non la dice. */
+    public boolean natureIsRead() {
+        return nature != null && readOfNow();
+    }
+
+    /** Quando l'atleta l'ha registrato: da lì il coach l'ha spiegato. */
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    /** Il momento in cui è stato registrato, per le prove che non passano dal database: l'orologio vero no. */
+    public void recordedAt(Instant at) {
+        this.createdAt = at;
     }
 
     /** La lettura, per le prove che non passano dal database. */

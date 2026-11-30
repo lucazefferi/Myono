@@ -1039,13 +1039,16 @@ public class CoachNudges {
         }
         int written = 0;
         for (QuietPain pain : quietPains(pains.open(userId), now.today(), now.zone())) {
-            if (pain.close()) {
+            // Chiudere ha il suo segno (dalla revisione del 30/11): la Home e la chat aperte insieme lo chiudevano due volte, con
+            // due righe in chat.
+            if (pain.close() && claims.claim(userId, Kind.PAIN_CHECK.name(), "chiude:" + pain.area() + ":" + pain.side()
+                    + ":" + now.today())) {
                 var said = ops.letAQuietPainGo(userId, pain.area(), pain.side());
                 if (said.isPresent()) {
                     chat.fromTheCoach(userId, said.get(), List.of(), null);
                     written++;
                 }
-            } else if (claims.claim(userId, Kind.PAIN_CHECK.name(), pain.subject())) {
+            } else if (!pain.close() && claims.claim(userId, Kind.PAIN_CHECK.name(), pain.subject())) {
                 ops.easeAQuietPain(userId, pain.area(), pain.side(), pain.intensity());
             }
         }

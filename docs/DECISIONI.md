@@ -55704,3 +55704,22 @@ non si torna indietro a parole (lo si chiude o lo si riscrive).
 
 Provato: `AnInjuryOneLivesWithTest` (rossa senza il divieto del pesante), `AnInjuryKeepsHowOftenToAskIT.onlyTheirOpenInjuryIsLivedWith`,
 `AiCoachToolCatalogBoundaryTest`.
+
+**Dalla revisione indipendente (30/11), corretto prima del push**:
+- la cadenza di «com'è adesso?» guardava anche la natura: un infortunio letto prima, senza la natura, tornava a una domanda
+  ogni sette giorni (una frattura letta a 28 si richiedeva subito). Ora la cadenza guarda solo l'impronta, e la natura decide
+  soltanto se rileggere (`AthleteInjury.checkEvery`); una natura non letta non si dice al coach;
+- «ALREADY EXPLAINED» di un infortunio contava dal giorno in cui è cominciato: uno di cinque giorni fa, segnato oggi, arrivava
+  «già spiegato» senza esserlo mai stato. Ora dal giorno in cui l'atleta l'ha registrato (`createdAt`);
+- un infortunio che limita ancora non toglieva il lavoro pesante dalla scheda (solo «ci convivo» lo faceva): un crociato
+  operato da dieci giorni teneva lo squat con il bilanciere. Ora la zona di un infortunio che limita, o con cui si convive, è fra
+  quelle del lavoro pesante (`GymCatalogue`), come un dolore da 6;
+- «ci convivo» si scriveva senza le parole dell'atleta: ora le vuole, copiate dal messaggio di adesso;
+- la chiusura di un dolore fermo aveva un segno solo per lo scendere: la Home e la chat aperte insieme lo chiudevano due volte.
+  Ora ha il suo;
+- l'impronta dei riquadri non conteneva la natura, «ci convivo» e i giorni passati: i riquadri restavano con le cautele;
+- un dolore al lato opposto faceva ripartire il conto dell'infortunio: ora conta lo stesso lato.
+**Lasciati, e detti**: i giorni di palestra e del catalogo si contano nel fuso di Roma, non in quello dell'atleta (un giorno
+di differenza su DOMS e finestre, fuori dall'Italia); il numero di un DOMS detto in chat lo passa il modello dalle parole
+dell'atleta (la regola «lo misura l'atleta», in `service/CLAUDE.md`, ha l'eccezione scritta); un dolore chiuso da A non fa più
+ripartire il conto di un infortunio (si guardano i dolori aperti, non `pains_passed`).

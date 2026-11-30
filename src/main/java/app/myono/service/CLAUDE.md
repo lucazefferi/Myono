@@ -327,7 +327,9 @@ carica. **Un esercizio** carica le zone che dice `PainAdaptation.loadedBy` (sche
 quale scheda carica una zona lo dice `GymPain`: vero, falso, o non si sa, con l'evento per i nomi non letti; le zone di un nome libero dal catalogo per nome, poi lette dal nome (`GymPain.placed`, V200, 04/11), e quello che resta non collocato si nomina. Non dipende
 dal lettore degli esercizi né dal servizio del check-up (il cerchio fra bean di `a3a3f44`): i DOMS e gli infortuni con
 una zona (V145) li legge dai repository; i DOMS dal 30/11 da `DomsRepository` (V267: dal check-up e dalla chat, un punto in meno
-al giorno, `PainAdaptation.Sore`). **Dal 02/11 anche la
+al giorno, `PainAdaptation.Sore`). **L'eccezione è una, scritta**: il numero di un DOMS detto in chat lo passa il modello dalle
+parole dell'atleta (`reportDoms`), non i bottoni - i DOMS cambiano poco (il 5% o il 10%) e le sedute restano una proposta; i
+bottoni da 1 a 5 sono in DA-FARE §115. **Dal 02/11 anche la
 stanchezza dei giorni prima e gli infortuni scritti per nome**: le zone lavorate ieri e l'altro ieri (allenamenti, palestra,
 gare segnate) le legge `RecentlyTrained`, una classe sola per il controllo del mattino e per la seduta, e la zona di un
 infortunio senza `body_area` la dice `AthleteInjury.zones` con le parole chiuse di `BodyArea` - mai una seconda copia, e mai

@@ -105,8 +105,10 @@ public class GymCatalogue {
         for (AthleteInjury injury : history.openInjuries(userId)) {
             // Solo nei giorni della sua natura (30/11, DA-FARE §115 C): dopo, la spalla si allena con attenzione.
             soreShoulder |= injury.zones().contains(BodyArea.SHOULDER) && InjuryWindow.stillLimits(injury, open, today);
-            // Uno con cui convive (§115 F): resta solo il divieto del lavoro pesante sulla sua zona, sempre.
-            if (injury.livesWith()) {
+            // Il lavoro pesante sulla sua zona esce, come per un dolore da 6 (dalla revisione del 30/11: un crociato operato da
+            // dieci giorni teneva lo squat con il bilanciere, un'ernia «con cui convivo» no): finché limita, e sempre per uno
+            // con cui l'atleta convive (§115 F).
+            if (injury.livesWith() || InjuryWindow.stillLimits(injury, open, today)) {
                 severe.addAll(injury.zones());
             }
         }

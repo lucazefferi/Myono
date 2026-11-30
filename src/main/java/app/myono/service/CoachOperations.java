@@ -1368,10 +1368,16 @@ public class CoachOperations {
      * Un infortunio con cui l'atleta convive (30/11, V268, DA-FARE §115 F). Roberto, trainer della prova: <i>«con ernia L5 S1 e
      * dolore alle spalle e collo, addio»</i>. Lo dice l'atleta, nel messaggio di adesso, e si scrive subito: non toglie niente
      * all'atleta - toglie solo le cautele - e un dolore nuovo nella zona riapre la regola di sempre. Un id che non c'è
-     * risponde con gli infortuni aperti e i loro id.
+     * risponde con gli infortuni aperti e i loro id. Le parole in cui lo dice ({@code because}) devono stare nel messaggio di
+     * adesso. Si torna indietro chiudendolo o riscrivendolo in «Dolori e infortuni».
      */
-    public Map<String, Object> markLivesWithInjury(String injuryId, ToolContext context) {
+    public Map<String, Object> markLivesWithInjury(String injuryId, String because, ToolContext context) {
         UUID userId = userIdFrom(context);
+        // Le parole devono stare nel messaggio di adesso (dalla revisione del 30/11): è l'atleta a dirlo, non il modello a
+        // dedurlo, perché da qui le cautele se ne vanno.
+        if (theirWords(because, currentMessageOrNull(context)) == null) {
+            return Map.of("status", "rejected", "reason", "their_words_required", "instruction", THEIR_WORDS_INSTRUCTION);
+        }
         List<AthleteInjury> open = history.openInjuries(userId);
         UUID id = injuryId == null ? null : parseId(injuryId);
         if (id == null || !history.liveWith(userId, id)) {
@@ -1576,8 +1582,9 @@ public class CoachOperations {
 
     /**
      * I DOMS del check-up sulle altre discipline, dalla home (lotto 3, 06/10; Luca: «tutta questa logica deve funzionare
-     * per tutti gli sport»): la proposta di fare il 20% più leggere le sedute di oggi e del giorno dopo il check-up che
-     * caricano quei muscoli, da confermare in chat (L2) come una settimana riorganizzata, con «annulla». Vuoto quando
+     * per tutti gli sport»): la proposta di fare più leggere (dal 30/11 il 5% o il 10%, secondo il livello di quel giorno)
+     * le sedute dei giorni in cui i DOMS contano ancora che caricano quei muscoli, da confermare in chat (L2) come una
+     * settimana riorganizzata, con «annulla». Vuoto quando
      * non c'è niente da proporre.
      */
     @Transactional

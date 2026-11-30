@@ -30,11 +30,19 @@ final class InjuryWindow {
      */
     static boolean stillLimits(AthleteInjury injury, List<PainReport> openPains, LocalDate today) {
         LocalDate painSince = openPains == null ? null : openPains.stream()
-                .filter(pain -> injury.zones().contains(pain.area()) && pain.startedOn() != null)
+                .filter(pain -> injury.zones().contains(pain.area()) && pain.startedOn() != null && sameSide(injury, pain))
                 .map(PainReport::startedOn).max(LocalDate::compareTo).orElse(null);
         if (injury.livesWith()) {
             return painSince != null && injury.limitsOn(today, painSince);
         }
         return injury.limitsOn(today, painSince);
+    }
+
+    /** Lo stesso lato, o uno dei due che non lo dice: il ginocchio destro non fa ripartire il conto del sinistro. */
+    private static boolean sameSide(AthleteInjury injury, PainReport pain) {
+        app.myono.model.BodyArea.Side side = injury.side();
+        return side == null || side == app.myono.model.BodyArea.Side.NONE || pain.side() == app.myono.model.BodyArea.Side.NONE
+                || side == app.myono.model.BodyArea.Side.BOTH || pain.side() == app.myono.model.BodyArea.Side.BOTH
+                || side == pain.side();
     }
 }

@@ -93,9 +93,9 @@ public class PainFollowUp {
     }
 
     /**
-     * I DOMS del check-up sulle altre discipline (lotto 3, 06/10): la riga della home quando caricano una seduta di oggi
-     * o del giorno dopo il check-up che si può alleggerire, o vuoto. La proposta con le sedute la scrive la chat. Dal 02/11
-     * senza il livello, le 48 ore e il 20%: la causa a parole, non la regola (Luca: «segreti industriali»).
+     * I DOMS sulle altre discipline (lotto 3, 06/10; dal 30/11 dal check-up e dalla chat): la riga della home quando caricano
+     * una seduta dei giorni in cui contano ancora che si può alleggerire, o vuoto. La proposta con le sedute la scrive la chat.
+     * Dal 02/11 senza il livello e la percentuale: la causa a parole, non la regola (Luca: «segreti industriali»).
      */
     @Transactional(readOnly = true)
     public Optional<String> domsLine(UUID userId, AthleteNow now, Locale locale) {

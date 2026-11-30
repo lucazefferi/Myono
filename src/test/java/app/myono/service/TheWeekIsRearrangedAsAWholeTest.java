@@ -955,4 +955,14 @@ class TheWeekIsRearrangedAsAWholeTest {
         org.mockito.Mockito.verify(checkIns).set(ATHLETE, app.myono.model.SorenessArea.CHEST, 4, WED);
         assertThat(conversation.getPendingActionType()).as("nessuna scala del dolore").isNull();
     }
+
+    /** «Ci convivo» lo dice l'atleta (dalla revisione del 30/11): senza le sue parole nel messaggio non si scrive. */
+    @Test
+    @DisplayName("ci convivo: senza le parole dell'atleta niente; un infortunio che non è aperto, gli aperti")
+    void livesWithNeedsTheirWords() {
+        assertThat(operations.markLivesWithInjury(UUID.randomUUID().toString(), "ci convivo", context("ho mal di schiena")))
+                .containsEntry("reason", "their_words_required");
+        assertThat(operations.markLivesWithInjury(UUID.randomUUID().toString(), "ci convivo",
+                context("con l'ernia ci convivo, mi alleno normalmente"))).containsEntry("reason", "injury_not_open");
+    }
 }

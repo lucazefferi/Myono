@@ -90,6 +90,7 @@ class AQuietPainLetsGoTest {
         nudges.letQuietPainsGo(ATHLETE, now);
         verify(operations, org.mockito.Mockito.times(1)).easeAQuietPain(any(), any(), any(), org.mockito.ArgumentMatchers.anyInt());
         verify(chat, org.mockito.Mockito.times(1)).fromTheCoach(any(), anyString(), any(), any());
+        verify(operations, org.mockito.Mockito.times(1)).letAQuietPainGo(any(), any(), any());
         verify(operations, never()).forgetPain(any(), any(), any());
     }
 

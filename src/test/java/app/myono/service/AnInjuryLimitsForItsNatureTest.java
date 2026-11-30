@@ -28,6 +28,7 @@ class AnInjuryLimitsForItsNatureTest {
     private static AthleteInjury read(String name, int daysAgo, InjuryNature nature) {
         AthleteInjury injury = new AthleteInjury(ATHLETE, name, TODAY.minusDays(daysAgo), null);
         injury.readCheckInterval((short) 7, nature, AthleteInjury.fingerprintOf(name, null));
+        injury.recordedAt(TODAY.minusDays(daysAgo).atStartOfDay(InjuryWindow.ROME).toInstant());
         return injury;
     }
 
@@ -71,5 +72,34 @@ class AnInjuryLimitsForItsNatureTest {
         String said = text.toString();
         assertThat(said).contains("kind: tendinopathy; ALREADY EXPLAINED; PAST THE USUAL RECOVERY FOR ITS KIND (20 days)")
                 .contains("kind: acl surgery; ALREADY EXPLAINED\n").contains("except the ones PAST THE USUAL RECOVERY");
+    }
+
+    /**
+     * Dalla revisione del 30/11: una lettura di prima, senza la natura, faceva tornare la cadenza a sette giorni, e una
+     * frattura letta a 28 si richiedeva subito. La cadenza resta la sua finché la natura non si legge; la natura non letta non
+     * si dice al coach.
+     */
+    @Test
+    @DisplayName("una lettura di prima della natura tiene la sua cadenza, si rilegge una volta, e la natura non si dice")
+    void aReadingFromBeforeKeepsItsCadence() {
+        AthleteInjury fracture = new AthleteInjury(ATHLETE, "Frattura del perone", TODAY.minusDays(10), null);
+        fracture.readCheckInterval((short) 28, AthleteInjury.fingerprintOf("Frattura del perone", null));
+
+        assertThat(fracture.checkEvery(7)).isEqualTo(28);
+        assertThat(fracture.checkIntervalIsCurrent()).as("si rilegge, per la natura").isFalse();
+        assertThat(fracture.natureIsRead()).isFalse();
+        StringBuilder text = new StringBuilder();
+        OpenInjuries.appendTo(text, List.of(fracture), List.of(), TODAY);
+        assertThat(text.toString()).doesNotContain("kind:");
+    }
+
+    @Test
+    @DisplayName("un dolore al ginocchio destro non fa ripartire il conto del sinistro")
+    void theOtherSideDoesNotStartAgain() {
+        AthleteInjury left = read("Tendinopatia ginocchio sinistro", 25, InjuryNature.TENDINOPATHY);
+        left.locate(BodyArea.KNEE, BodyArea.Side.LEFT);
+        PainReport right = new PainReport(BodyArea.KNEE, BodyArea.Side.RIGHT, 4, TODAY.minusDays(2),
+                TODAY.minusDays(2).atStartOfDay(InjuryWindow.ROME).toInstant());
+        assertThat(InjuryWindow.stillLimits(left, List.of(right), TODAY)).isFalse();
     }
 }

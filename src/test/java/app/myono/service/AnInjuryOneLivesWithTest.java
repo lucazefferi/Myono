@@ -26,6 +26,7 @@ class AnInjuryOneLivesWithTest {
     private static AthleteInjury hernia() {
         AthleteInjury hernia = new AthleteInjury(UUID.randomUUID(), "Ernia L5 S1, zona lombare", TODAY.minusDays(20), null);
         hernia.locate(BodyArea.LOWER_BACK, BodyArea.Side.NONE);
+        hernia.recordedAt(TODAY.minusDays(20).atStartOfDay(InjuryWindow.ROME).toInstant());
         return hernia;
     }
 

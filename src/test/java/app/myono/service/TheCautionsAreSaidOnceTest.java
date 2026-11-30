@@ -44,9 +44,17 @@ class TheCautionsAreSaidOnceTest {
     @Test
     @DisplayName("un infortunio di un altro giorno arriva già spiegato anche lui")
     void anInjuryOfAnotherDayIsAlreadyExplained() {
+        AthleteInjury hernia = new AthleteInjury(UUID.randomUUID(), "Ernia L5 S1", TODAY.minusDays(200), null);
+        hernia.recordedAt(TODAY.minusDays(30).atStartOfDay(InjuryWindow.ROME).toInstant());
         StringBuilder text = new StringBuilder();
-        OpenInjuries.appendTo(text, List.of(new AthleteInjury(UUID.randomUUID(), "Ernia L5 S1", TODAY.minusDays(200),
-                null)), List.of(), TODAY);
+        OpenInjuries.appendTo(text, List.of(hernia), List.of(), TODAY);
         assertThat(text.toString()).contains("; ALREADY EXPLAINED").contains(OpenInjuries.ALREADY_EXPLAINED);
+
+        // Dalla revisione del 30/11: conta il giorno in cui l'ha detto, non quello in cui è cominciato.
+        AthleteInjury toldToday = new AthleteInjury(UUID.randomUUID(), "Distorsione caviglia", TODAY.minusDays(5), null);
+        toldToday.recordedAt(TODAY.atTime(9, 0).atZone(InjuryWindow.ROME).toInstant());
+        StringBuilder today = new StringBuilder();
+        OpenInjuries.appendTo(today, List.of(toldToday), List.of(), TODAY);
+        assertThat(today.toString()).doesNotContain("ALREADY EXPLAINED");
     }
 }

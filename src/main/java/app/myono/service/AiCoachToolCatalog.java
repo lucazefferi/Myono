@@ -492,9 +492,10 @@ public class AiCoachToolCatalog {
             + "injuries with their ids.")
     public Map<String, Object> markLivesWithInjury(
             @ToolParam(description = "The injuryId") String injuryId,
+            @ToolParam(description = "Their words from this message, copied exactly") String because,
             ToolContext context) {
         requireAthlete(context);
-        return operations.markLivesWithInjury(injuryId, context);
+        return operations.markLivesWithInjury(injuryId, because, context);
     }
 
     @Tool(description = "Propose marking ONE open injury healed, for the athlete to confirm, only when THEY say in the "

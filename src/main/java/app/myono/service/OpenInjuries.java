@@ -120,11 +120,16 @@ public class OpenInjuries {
      */
     public String fingerprint(UUID userId, List<PainReport> openPains) {
         StringBuilder facts = new StringBuilder();
+        List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
         for (AthleteInjury injury : history.openInjuries(userId)) {
+            // La natura, «ci convivo» e i giorni passati cambiano il blocco (30/11): nell'impronta, o i riquadri restano con le
+            // cautele di prima.
             facts.append(injury.getId()).append('|').append(injury.getName()).append('|')
-                    .append(injury.getStartedOn()).append('|').append(injury.getNote()).append(';');
+                    .append(injury.getStartedOn()).append('|').append(injury.getNote()).append('|')
+                    .append(injury.natureIsRead() ? injury.nature() : "").append('|').append(injury.livesWith()).append('|')
+                    .append(InjuryWindow.stillLimits(injury, open, LocalDate.now(InjuryWindow.ROME))).append(';');
         }
-        return facts.append(painFingerprint(openPains != null ? openPains : pains.openFor(userId))).toString();
+        return facts.append(painFingerprint(open)).toString();
     }
 
     /**
@@ -152,6 +157,15 @@ public class OpenInjuries {
             + " some surface: do not give again the reading, the care measures (ice, heat, rest, what to avoid) or the"
             + " warning signs, and do not tell them to be careful. Name it in a few words only when it changes what you"
             + " say today, and add only what is new; if nothing about it is new, say nothing about it.\n";
+
+    /**
+     * Se l'atleta ha registrato l'infortunio prima di oggi: dal giorno in cui l'ha detto, non da quando è cominciato (dalla
+     * revisione del 30/11: un infortunio di cinque giorni fa segnato oggi arrivava «già spiegato», senza esserlo mai stato).
+     */
+    private static boolean toldBefore(AthleteInjury injury, LocalDate today) {
+        return today != null && injury.getCreatedAt() != null
+                && LocalDate.ofInstant(injury.getCreatedAt(), InjuryWindow.ROME).isBefore(today);
+    }
 
     /**
      * I dolori detti alla chat (05/10): non sono infortuni, e il blocco lo dice. Il server ha già guardato le sedute
@@ -214,8 +228,10 @@ public class OpenInjuries {
                     text.append(" (").append(days).append(" day(s) ago)");
                 }
             }
-            text.append("; kind: ").append(injury.nature().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
-            if (today != null && injury.getStartedOn() != null && injury.getStartedOn().isBefore(today)) {
+            if (injury.natureIsRead()) {
+                text.append("; kind: ").append(injury.nature().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
+            }
+            if (toldBefore(injury, today)) {
                 text.append("; ALREADY EXPLAINED");
             }
             if (injury.livesWith()) {
@@ -234,8 +250,7 @@ public class OpenInjuries {
             }
             text.append('\n');
         });
-        if (today != null && open.stream().limit(MOST)
-                .anyMatch(injury -> injury.getStartedOn() != null && injury.getStartedOn().isBefore(today))) {
+        if (open.stream().limit(MOST).anyMatch(injury -> toldBefore(injury, today))) {
             text.append(ALREADY_EXPLAINED);
         }
         if (open.size() > MOST) {
