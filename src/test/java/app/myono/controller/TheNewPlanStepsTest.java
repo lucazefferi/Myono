@@ -236,6 +236,33 @@ class TheNewPlanStepsTest {
         assertThat(app.myono.dto.GymBriefForm.of(null)).as("«Uso le mie»: niente da rimettere").isNull();
     }
 
+    @Test
+    @DisplayName("dalla creazione guidata con sei palestre la tessera porta sei, non il cinque del mix")
+    void theGuidedBuilderKeepsItsTimes() {
+        PlanBookController.PlanDraft draft = PlanBookController.PlanDraft.forTheCards(List.of(), 6);
+        assertThat(draft.timesOf("STRENGTH")).isEqualTo("6");
+        sendAlone("IMPROVE_SPORT", "STRENGTH", (short) 6, Map.of("volte_STRENGTH", draft.timesOf("STRENGTH")), null);
+        assertThat(created().daysPerWeek()).isEqualTo((short) 6);
+    }
+
+    @Test
+    @DisplayName("le risposte scritte tornano nella sessione tagliate alla loro misura, non come le manda il browser")
+    void whatGoesInTheFlashIsClipped() {
+        String long_ = "x".repeat(5000);
+        RedirectAttributesModelMap refused = sendAlone("IMPROVE_SPORT", "STRENGTH", null,
+                Map.of("volte_STRENGTH", "3", "intent", long_, "gymFocus", "strength", "gymPreferences", long_), List.of(""));
+        assertThat(((app.myono.dto.AthleteIntake) refused.getFlashAttributes().get("intake")).intent())
+                .hasSize(app.myono.dto.TextLimits.INTAKE_TEXT);
+        assertThat(refused.getFlashAttributes().get("gymForm")).as("con «Uso le mie» la scheda non si chiede").isNull();
+        RedirectAttributesModelMap asked = new RedirectAttributesModelMap();
+        controller.save("IMPROVE_SPORT", null, null, null, "settimane", "8", null, null, null, null, null, null, null, null,
+                null, null, null, null, List.of("STRENGTH"), "nuove", null, null, List.of(""), null,
+                new HashMap<>(Map.of("volte_STRENGTH", "3", "gymFocus", "strength", "gymPreferences", long_)),
+                Locale.ITALIAN, asked);
+        assertThat(((app.myono.dto.GymBriefForm) asked.getFlashAttributes().get("gymForm")).getGymPreferences())
+                .hasSize(app.myono.dto.TextLimits.GYM_PREFERENCES);
+    }
+
     /** Ogni rifiuto che la pagina può ricevere ha il suo passo scritto: una chiave nuova senza passo tornerebbe all'ultimo. */
     @Test
     @DisplayName("ogni rifiuto del controller e del servizio dei piani ha il suo passo nella tabella")

@@ -453,7 +453,7 @@
     // Invio in un campo va avanti di un passo: «Visiona proposta del piano» c'è solo all'ultimo.
     form.addEventListener('keydown', function (event) {
       // Invio va avanti solo da un campo in cui si scrive: su un collegamento («Annulla»), una piega o una scelta fa il suo.
-      if (event.key !== 'Enter' || !event.target.matches('input:not([type="checkbox"]):not([type="radio"])')) return;
+      if (event.key !== 'Enter' || !event.target.matches('input[type="text"], input:not([type])')) return;
       var list = stepsOf(form);
       if (current(form) < list.length - 1) {
         event.preventDefault();

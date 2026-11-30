@@ -53,6 +53,9 @@ public class GymBriefForm implements java.io.Serializable {
                 preferences(gymPreferences), false), null);
     }
 
+    /** Il più lungo nome di una scelta della palestra («coach_decides», «home_dumbbells») con un margine. */
+    private static final int CHOICE = 32;
+
     /**
      * Il modulo di «Nuovo piano» (30/11): gli stessi campi del builder, letti dalla mappa dei campi del modulo, che li manda
      * accanto ai suoi. Null quando il modulo non li ha mandati - «Uso le mie», o la parte della palestra spenta -: decide
@@ -62,13 +65,15 @@ public class GymBriefForm implements java.io.Serializable {
         if (fields == null || !fields.containsKey("gymFocus")) {
             return null;
         }
+        // Tagliati prima di finire nella sessione (il modulo torna con un rifiuto): le scelte sono nomi corti, le parole hanno
+        // la loro misura. Il limite del browser lo scrive chi manda.
         GymBriefForm form = new GymBriefForm();
-        form.setGymSplit(fields.get("gymSplit"));
-        form.setGymMinutes(fields.get("gymMinutes"));
-        form.setGymFocus(fields.get("gymFocus"));
-        form.setGymExperience(fields.get("gymExperience"));
-        form.setGymPlace(fields.get("gymPlace"));
-        form.setGymPreferences(fields.get("gymPreferences"));
+        form.setGymSplit(TextLimits.clip(fields.get("gymSplit"), CHOICE));
+        form.setGymMinutes(TextLimits.clip(fields.get("gymMinutes"), CHOICE));
+        form.setGymFocus(TextLimits.clip(fields.get("gymFocus"), CHOICE));
+        form.setGymExperience(TextLimits.clip(fields.get("gymExperience"), CHOICE));
+        form.setGymPlace(TextLimits.clip(fields.get("gymPlace"), CHOICE));
+        form.setGymPreferences(TextLimits.clip(fields.get("gymPreferences"), TextLimits.GYM_PREFERENCES));
         return form;
     }
 

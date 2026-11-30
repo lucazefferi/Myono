@@ -55679,6 +55679,12 @@ c'è, legato alla casella che parte), la testata «Nuovo piano» ripetuta sopra 
 barra dei passi), le volte sotto la tessera che facevano le file a scalini (ora dentro, e le tessere tutte alte uguale), le righe
 del riepilogo senza «›» e con la domanda in grande, i bottoni fermi sopra il campo con la tastiera aperta.
 
+Una terza revisione, sul commit delle correzioni, ne ha trovati due: le risposte delle tre domande e gli esercizi sì o no
+andavano nella sessione come li mandava il browser (ora tagliati a `TextLimits.INTAKE_TEXT` e `GYM_PREFERENCES` prima del flash);
+e dalla creazione guidata con 6 o 7 palestre la tessera portava il 5 del mix, che ora vince, e il piano nasceva da 5
+(`PlanDraft.forTheCards`). Le tre domande si salvano con il piano proposto, non con la conferma: chi apre la proposta e torna
+indietro le ha salvate - sono le sue risposte, e il builder le salva allo stesso modo.
+
 **Cosa resta fuori, di proposito.** Le schede che mancano si scrivono ancora nella richiesta del sì, non in sottofondo (la
 domanda è aperta con Luca). Dal designer, non fatti: i segnaposto «4 : 45» del passo (c'erano già), «Visiona proposta del piano»
 (la parola è di Davide, 06/11), «Non lo dico» (è del builder), il colore della riga «Myono scrive N schede» (c'era già).
