@@ -55734,6 +55734,22 @@ carta). Luca: *«Per ora fai B»*.
 partono con il piano e si salvano come prima (con la proposta). **Senza script** il foglio arriva aperto, che per `checkin.css`
 è un pannello nel flusso, e la carta resta nascosta. Chi non ha ancora risposto trova la piega di prima: il mock A non è scelto.
 
-**Prove**: `ThePlansPagesRenderTest.theAnsweredQuestionsAreACard` (la carta, le tre righe, i campi nel foglio dentro al modulo);
-catture col dito in Bento e Galassia, a 360 e 402: la carta, il foglio aperto da una riga, la riga riscritta dopo «Fatto», e il
-foglio in vista senza script.
+**E un foglio per domanda** (stesso giorno). Il primo foglio aveva le tre caselle di prima tutte insieme, e Luca: *«Ma quando
+tocco quelle righe, cosa mi si apre? Il form attualmente non mi piace»*. Dal mock approvato (*«Ok, procedi con i tre fogli»*):
+- **Cosa vuoi ottenere?** Scelte da toccare (Mettere massa, Più forza, Dimagrire, Stare in forma, Prepararmi a una gara,
+  Tornare dopo una pausa) e «Con parole tue · facoltativo» con il microfono;
+- **Infortuni o limitazioni?** «No, nessuno / Sì, qualcosa»; con «Sì» le zone (Spalla, Gomito, Polso, Schiena, Anca,
+  Ginocchio, Caviglia) e «Cosa e da quando»;
+- **Alimentazione e allergie?** «Niente da dichiarare / Sì, qualcosa»; con «Sì» celiachia, diabete, lattosio, frutta secca e
+  «Dicci di più».
+
+**Le scelte non sono campi: scrivono nella casella**, che è quella che parte (`intent`, `limitations`, `dietConditions`), un
+campo per nome: niente cambia nel database né in come il coach legge le risposte. «No, nessuno» degli infortuni scrive
+«Nessuno», perché una casella vuota è una domanda a cui nessuno ha risposto (`AthleteIntake`); «Niente da dichiarare» è la
+casella vera `noDietConditions`. I due «No / Sì» nominano un modulo che non c'è (`form="plan-intake-local"`) e non partono.
+Senza script i tre fogli sono pannelli nel flusso con le loro caselle, e la casella «niente da dichiarare» resta visibile.
+`AFormSendsWhatItsHandlerReadsTest` ora salta i campi che nominano un altro modulo.
+
+**Prove**: `ThePlansPagesRenderTest.theAnsweredQuestionsAreACard` (la carta, le tre righe, un foglio per riga dentro al modulo,
+un campo per nome); col dito in Bento e Galassia, a 360 e 402: «Più forza» scrive nella casella, «Sì» e «Spalla», «Sì» e
+«Celiachia» tolgono «Niente da dichiarare», la carta si riscrive al «Salva», e il modulo manda solo i quattro campi.

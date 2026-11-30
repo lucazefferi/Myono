@@ -315,14 +315,31 @@ class ThePlansPagesRenderTest {
         String card = TemplatePages.element(html, "<div class=\"plan-intake-card\"");
         assertThat(card).contains("Le tue risposte di sempre").contains(">Mettere massa in generale<")
                 .as("una risposta vuota dice che non l'hai detto").contains(">Non l&#39;hai detto<")
-                .contains(">Niente da dichiarare<").contains("data-sheet-open=\"plan-intake-sheet\"");
-        assertThat(card.split("class=\"plan-intake-row\"", -1)).as("tre righe").hasSize(4);
-        String sheet = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\"");
-        assertThat(sheet).as("aperto senza script, i campi dentro").contains(" open ").contains("name=\"intent\"")
-                .contains("name=\"limitations\"").contains("name=\"dietConditions\"").contains("name=\"noDietConditions\"");
-        assertThat(html.indexOf("id=\"plan-intake-sheet\""))
-                .as("il foglio sta dentro al modulo: le risposte partono con il piano")
-                .isLessThan(html.indexOf("</form>"));
+                .contains(">Niente da dichiarare<");
+        // 30/11, Luca: «procedi con i tre fogli». Ogni riga apre il foglio della sua domanda.
+        for (String sheet : List.of("intent", "limits", "diet")) {
+            assertThat(card).contains("data-sheet-open=\"plan-intake-" + sheet + "\"");
+            assertThat(html.indexOf("id=\"plan-intake-" + sheet + "\""))
+                    .as("il foglio %s sta dentro al modulo: la risposta parte con il piano", sheet)
+                    .isPositive().isLessThan(html.indexOf("</form>"));
+        }
+        String intent = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-intent\"");
+        assertThat(intent).as("aperto senza script, la casella che parte e le scelte da toccare")
+                .contains(" open ").contains("name=\"intent\"").contains("data-intake-chip=\"Mettere massa\"")
+                .contains("Cosa vuoi ottenere?");
+        String limits = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-limits\"");
+        assertThat(limits).contains("name=\"limitations\"").contains("data-intake-chip=\"Spalla\"")
+                .as("«No, nessuno» e «Sì» non partono: il modulo che nominano non c'è")
+                .contains("form=\"plan-intake-local\"")
+                .as("una risposta vuota: «No, nessuno» non è spuntato da solo... ma qui la risposta è vuota, quindi sì")
+                .containsPattern("value=\"no\"\\s+checked");
+        String diet = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-diet\"");
+        assertThat(diet).contains("name=\"dietConditions\"").contains("name=\"noDietConditions\"")
+                .containsPattern("name=\"noDietConditions\"[^>]*checked");
+        assertThat(java.util.regex.Pattern.compile("name=\"(intent|limitations|dietConditions|noDietConditions)\"")
+                .matcher(html).results().map(found -> found.group(1)).toList())
+                .as("ogni risposta ha un campo solo: due con lo stesso nome Spring li unisce con la virgola")
+                .containsExactlyInAnyOrder("intent", "limitations", "dietConditions", "noDietConditions");
     }
 
     /**
