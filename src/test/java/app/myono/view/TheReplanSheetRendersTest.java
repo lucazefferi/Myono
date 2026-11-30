@@ -55,15 +55,13 @@ class TheReplanSheetRendersTest {
     }
 
     /**
-     * La settimana che cambia, in cima con il suo titolo (07/11, Luca: <i>«deve farmi vedere la settimana [...] dove ho gli allenamenti
+     * La settimana che cambia, sopra ai giorni (07/11, Luca: <i>«deve farmi vedere la settimana [...] dove ho gli allenamenti
      * programmati e quali [...] I giorni in cui non ci sono icone, ci metti l'iniziale del giorno»</i>); e il foglio a schermo
-     * intero (<i>«deve aprirsi tutta e coprire tutto lo schermo»</i>), chiesto alla cascata. Dal 30/11 «Le tue attività
-     * programmate», sopra le parole (Luca: <i>«I tuoi giorni toglilo. Diventa "le tue attività programmate". E mettilo
-     * sopra»</i>).
+     * intero (<i>«deve aprirsi tutta e coprire tutto lo schermo»</i>), chiesto alla cascata.
      */
     @Test
-    @DisplayName("in cima la settimana: «Le tue attività programmate», le sagome delle sedute, l'iniziale dove non c'è niente")
-    void theWeekIsOnTop() {
+    @DisplayName("sopra ai giorni la settimana: le sagome delle sedute, l'iniziale dove non c'è niente; il foglio a schermo intero")
+    void theWeekIsAboveTheDays() {
         List<app.myono.service.PlannedSessionService.MonthCell> week = new ArrayList<>();
         for (int col = 0; col < 7; col++) {
             LocalDate day = MONDAY.plusDays(col);
@@ -76,9 +74,11 @@ class TheReplanSheetRendersTest {
         assertThat(strip).containsPattern("data-sport=\"strength\"").containsPattern("data-sport=\"running\"")
                 .as("mercoledì vuoto: la sua iniziale").containsPattern("class=\"replan-week-l\"[^>]*>M<")
                 .as("niente collegamenti: si guarda").doesNotContain("<a ").doesNotContain("<button");
-        assertThat(sheet).contains(">Le tue attività programmate</p>");
-        assertThat(sheet.indexOf("replan-week-strip")).as("sopra le parole")
+        assertThat(sheet.indexOf("replan-week-strip")).as("sopra ai giorni e alle parole")
                 .isPositive().isLessThan(sheet.indexOf("name=\"testo\""));
+        // 29/11, Luca: «I tuoi giorni toglilo. Diventa "le tue attività programmate". E mettilo sopra».
+        assertThat(sheet).contains(">Le tue attività programmate</p>");
+        assertThat(sheet.indexOf("Le tue attività programmate")).isLessThan(sheet.indexOf("replan-week-strip"));
     }
 
     @Test
@@ -364,19 +364,42 @@ class TheReplanSheetRendersTest {
         assertThat(answered).doesNotContain("replan-alike").contains("name=\"difila\" value=\"si\"");
     }
 
-    /**
-     * Luca, 30/11: <i>«I tuoi giorni toglilo»</i>. Fino ad allora sotto le parole c'erano i sette giorni da spuntare (02/11:
-     * «deve sempre offrire menù settimana con giorni da selezionare»), ognuno un bottone del modulo del tocco; ora i giorni in
-     * cui non si può si dicono a parole, e il foglio non ha più niente da spuntare.
-     */
     @Test
-    @DisplayName("niente più «I tuoi giorni»: nessun giorno da spuntare, nessun modulo del tocco")
-    void noDaysToTick() {
-        String sheet = sheet(Map.of("replanNext", true));
+    @DisplayName("le parole prima dei tuoi giorni (29/11): un tocco sul giorno lo seleziona o deseleziona, e niente ore (13/11)")
+    void theWordsComeFirst() {
+        // Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare»; 13/11: «togli la selezione delle ore
+        // disponibili da riorganizza la settimana». Sabato è un giorno «no» del piano, martedì l'ha tolto lui.
+        java.util.List<app.myono.dto.DayAvailability> days = java.util.Arrays.stream(java.time.DayOfWeek.values())
+                .map(day -> new app.myono.dto.DayAvailability(day, day != java.time.DayOfWeek.SATURDAY
+                        && day != java.time.DayOfWeek.TUESDAY, day == java.time.DayOfWeek.TUESDAY))
+                .toList();
+        app.myono.dto.AvailableWeek week = new app.myono.dto.AvailableWeek(MONDAY, days, false);
+        String sheet = sheet(Map.of("replanDays", week, "replanOpenDay", "MONDAY"));
 
-        assertThat(sheet).doesNotContain("I tuoi giorni").doesNotContain("ripianifica-giorni")
-                .doesNotContain("ripianifica-tocco").doesNotContain("avail-day").doesNotContain("/planned/ripianifica/giorno")
-                .doesNotContain("/orari");
+        // 30/11, Luca: «I tuoi giorni toglilo era inteso solo la scritta»: i giorni restano, la scritta no.
+        assertThat(sheet).doesNotContain("I tuoi giorni").contains("id=\"ripianifica-giorni\"")
+                .doesNotContain("required").doesNotContain("/orari");
+        // Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono». Ogni giorno è un bottone del modulo del tocco.
+        assertThat(sheet).containsPattern("<form id=\"ripianifica-tocco\" action=\"/planned/ripianifica/giorno\" method=\"post\">")
+                .containsPattern("<button class=\"avail-day\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"TUESDAY\"")
+                .containsPattern("<button class=\"avail-day\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"SATURDAY\"")
+                .contains("<button class=\"avail-day is-set is-on\" type=\"submit\" form=\"ripianifica-tocco\" name=\"giorno\" value=\"MONDAY\"")
+                .doesNotContain("name=\"settimana\" value=\"1\"").doesNotContain("name=\"anteprima\"");
+        String days7 = sheet.substring(sheet.indexOf("id=\"ripianifica-giorni\""), sheet.indexOf("</section>",
+                sheet.indexOf("id=\"ripianifica-giorni\"")));
+        assertThat(days7).as("niente ore: né le caselle sotto i giorni, né il pannello del giorno, né i minuti")
+                .doesNotContain("avail-t").doesNotContain("id=\"ripianifica-giorno\"").doesNotContain("name=\"minuti\"")
+                .doesNotContain("Quante ore").doesNotContain("data-avail-autosave").doesNotContainPattern(">\\d+h<");
+        // Luca, 29/11: «sposta il box in cui scrivere sopra alle caselle da spuntare, puntiamo maggiormente alla fruizione
+        // frictionless e immediata del testo». Fino ad allora i giorni venivano prima (02/11).
+        assertThat(sheet.indexOf("ripianifica-parole")).as("le parole prima dei giorni")
+                .isLessThan(sheet.indexOf("ripianifica-giorni"));
+
+        String next = sheet(Map.of("replanDays", week, "replanNext", true, "replanShown", true));
+        String form = next.substring(next.indexOf("<form id=\"ripianifica-tocco\""), next.indexOf("</form>",
+                next.indexOf("<form id=\"ripianifica-tocco\"")));
+        assertThat(form).as("la settimana dopo, e dopo «Riorganizza» il tocco tiene l'anteprima")
+                .contains("name=\"settimana\" value=\"1\"").contains("name=\"anteprima\" value=\"1\"");
     }
 
     @Test
@@ -498,7 +521,7 @@ class TheReplanSheetRendersTest {
     void theSheetCoversTheScreen() throws Exception {
         // Luca, 07/11: «Questa schermata deve aprirsi tutta e coprire tutto lo schermo, non che ci scorre dietro l'altra
         // schermata». Dal 30/10 il velo era trasparente perché si leggesse la settimana dietro («Deve vedersi in chiaro la
-        // settimana»): la settimana ora è nel foglio (theWeekIsOnTop). Nell'ordine della pagina: app.css, checkin.css.
+        // settimana»): la settimana ora è nel foglio (theWeekIsAboveTheDays). Nell'ordine della pagina: app.css, checkin.css.
         java.nio.file.Path dir = java.nio.file.Path.of("src/main/resources/static/css");
         Cascade css = Cascade.ofText(java.nio.file.Files.readString(dir.resolve("app.css")) + "\n"
                 + java.nio.file.Files.readString(dir.resolve("checkin.css")));

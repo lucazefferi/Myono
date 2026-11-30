@@ -37,10 +37,9 @@ import app.myono.service.WeekRequestReader;
  * dentro la settimana e ogni seduta si legge con l'atleta nella query: al più ripianifica la sua settimana in un altro modo.
  *
  * <p><b>E la sola strada per riorganizzare la settimana</b> (13/11, Luca: <i>«la riorganizzazione settimanale passa solo dalla
- * pagina riorganizza [...] Stile di vita e orari è una copia di riorganizza settimana: non ha più senso di esistere»</i>).
- * «Applica» sistema anche la settimana che la carta «Sistema la settimana» della Home chiede la domenica e il lunedì. Fino al
- * 30/11 qui si toccavano anche i giorni in cui ci si allena, per quella settimana (Luca: <i>«I tuoi giorni toglilo»</i>): ora
- * si dicono a parole. Fino ad allora c'erano anche i due passi di «Sistema
+ * pagina riorganizza [...] Stile di vita e orari è una copia di riorganizza settimana: non ha più senso di esistere»</i>). Qui si
+ * toccano i giorni in cui ci si allena, per quella settimana ({@link #touchDay}), e «Applica» sistema anche la settimana che la
+ * carta «Sistema la settimana» della Home chiede la domenica e il lunedì. Fino ad allora c'erano anche i due passi di «Sistema
  * la settimana» (31/10, F4 di DA-FARE §49): gli orari con «Qualcosa da dire?», poi la pagina {@code /settimana} con la stessa
  * anteprima; ne resta l'indirizzo, che porta qui.
  */
@@ -133,12 +132,46 @@ public class WeekRequestController {
     }
 
     /**
+     * Un tocco su un giorno del foglio (Luca, 04/11: <i>«Tocco, seleziona, lo ritocco, lo deseleziono»</i>): il giorno passa
+     * da allenamento a riposo o al contrario, per questa settimana sola, e si torna al foglio sullo stesso giorno, con
+     * l'anteprima se c'era. Il server legge lo stato di adesso ({@link WeekAvailabilityService#touch}); un giorno o una
+     * settimana storti non cambiano niente, e il foglio lo dice.
+     *
+     * <p>Stava in «Stile di vita e orari» ({@code POST /orari/giorno}, con le ore) fino al 13/11: la riorganizzazione passa
+     * solo da qui (Luca: <i>«la riorganizzazione settimanale passa solo dalla pagina riorganizza»</i>).
+     */
+    @PostMapping("/planned/ripianifica/giorno")
+    public String touchDay(@RequestParam(required = false) String giorno, @RequestParam(required = false) Integer settimana,
+            @RequestParam(required = false) String anteprima, RedirectAttributes redirect) {
+        LocalDate today = athlete.now().today();
+        DayOfWeek day = dayOf(giorno);
+        if (day == null || !weeks.touch(currentUser.get().id(), today, mondayFor(today, settimana), day)) {
+            redirect.addFlashAttribute("replanError", "replan.error.day");
+        }
+        return toTheDays(isNext(settimana), anteprima != null, day);
+    }
+
+    /**
      * Il passo 2 di «Sistema la settimana» c'era fino al 13/11: la carta della Home, la nota in chat e questo indirizzo portano
      * al foglio «Riorganizza la settimana», con la stessa settimana.
      */
     @GetMapping("/settimana")
     public String setup(@RequestParam(required = false) Integer settimana) {
         return isNext(settimana) ? "redirect:/planned?ripianifica&settimana=1#settimana" : "redirect:/planned?ripianifica#settimana";
+    }
+
+    /** Al foglio, sui giorni, con il giorno toccato acceso e l'anteprima se c'era. */
+    private static String toTheDays(boolean next, boolean shown, DayOfWeek day) {
+        return "redirect:/planned?ripianifica" + (next ? "&settimana=1" : "") + (shown ? "&anteprima" : "")
+                + (day == null ? "" : "&giorno=" + day.name()) + "#ripianifica-giorni";
+    }
+
+    private static DayOfWeek dayOf(String name) {
+        try {
+            return name == null || name.isBlank() ? null : DayOfWeek.valueOf(name.strip());
+        } catch (IllegalArgumentException unknown) {
+            return null;
+        }
     }
 
     /**

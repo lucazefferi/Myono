@@ -17,7 +17,7 @@ import app.myono.repository.WeekAvailabilityRepository;
 /**
  * La settimana di sette giorni (Luca, 29/10; docs/lavoro/SETTIMANA-ADATTIVA.md §4): quale settimana si riorganizza e quando la
  * home la chiede. Fino al 13/11 qui c'era anche il foglio di un giorno di «Stile di vita e orari», con le ore: la pagina non c'è
- * più, e un giorno è sì o no ({@code TheRestDaysAreThePlansDaysOffTest}; fino al 30/11 un tocco in «Riorganizza»).
+ * più, e un giorno è sì o no ({@code ADayIsSetInOneTapTest}).
  */
 class TheWeekIsSevenDaysTest {
 

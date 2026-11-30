@@ -275,19 +275,18 @@ informativo senza vendor lock-in.
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
 > **[v4.659] (2026-11-30)** **Un dolore che scende da solo a lieve rimette le sedute tagliate per lui**, e la chat lo dice;
-> fino alla v4.658 restavano tagliate fino alla chiusura del settimo giorno. **I giorni toccati in «Riorganizza la settimana»
-> prima del 30/11 non contano più**: decidono i giorni «no» dei piani, e un giorno in cui non puoi si dice a parole *(fino alla
-> v4.658 un giorno tolto prima restava tolto per la sua settimana)*; la carta «Sistema la settimana» dice «Dimmi cosa cambia, o
-> quando non puoi». **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
+> fino alla v4.658 restavano tagliate fino alla chiusura del settimo giorno. **In «Riorganizza la settimana» tornano i giorni da
+> spuntare**, sotto la casella, senza la scritta «I tuoi giorni» *(il 30/11 per qualche ora non c'erano, e un giorno tolto prima
+> non si riapriva)*. **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
 > E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (9)).
 
 > **[v4.658] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
 > anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere
 > fresco»), e Myono toglie una seduta, tiene leggero un giorno (niente ripetute, lungo, palestra o circuiti: un lento o una
 > camminata ci stanno), sposta o accorcia. In cima all'anteprima un riquadro «Perché» dice in una o due frasi cosa ha cambiato e
-> perché. In cima al foglio «Le tue attività programmate», le sedute della settimana, e sotto la casella per scrivere; i giorni
-> da spuntare («I tuoi giorni») non ci sono più *(fino alla v4.649 sopra la casella)*: i giorni in cui non puoi si dicono a
-> parole. Il microfono c'è anche nell'app Android
+> perché. In cima al foglio «Le tue attività programmate», le sedute della settimana, sotto la casella per scrivere e poi i
+> giorni da spuntare, senza più la scritta «I tuoi giorni» *(fino alla v4.649 i giorni stavano sopra la casella; per qualche ora
+> il 30/11 erano stati tolti, v4.659)*. Il microfono c'è anche nell'app Android
 > (sull'iPhone non ancora). Fino ad allora l'elenco aveva solo i giorni in cui non puoi, gli spostamenti, i minuti, i test e i
 > giorni senza una disciplina, e queste frasi rispondevano «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-29 (6)).
 > **[v4.657] (2026-11-30)** **Un dolore che non dici più si spegne da solo**: dal terzo giorno senza un numero nuovo scende di

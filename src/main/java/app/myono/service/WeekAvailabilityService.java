@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -21,9 +22,8 @@ import app.myono.repository.WeekAvailabilityRepository;
  * riorganizzazione settimanale passa solo dalla pagina riorganizza e le regole sui giorni in cui non mettere allenamenti li
  * prende dalla fase di creazione allenamenti»</i>).
  *
- * <p>Un giorno lo decidono i giorni «no» dei piani in corso (fino al 30/11 prima ancora un giorno toccato in «Riorganizza la
- * settimana» per quella settimana, che dalla revisione del 30/11 non si legge più: i giorni in cui non si può si dicono a
- * parole), detti alla loro creazione ({@code macro_cycles.unavailable_days}). Fino al 13/11 c'era anche una
+ * <p>Un giorno lo decide, nell'ordine: il tocco in «Riorganizza la settimana», che vale solo per quella settimana; poi i giorni
+ * «no» dei piani in corso, detti alla loro creazione ({@code macro_cycles.unavailable_days}). Fino al 13/11 c'era anche una
  * settimana tipo, scritta in «Stile di vita e orari» con le ore di ogni giorno e copiata in avanti di settimana in settimana:
  * la pagina era una copia di «Riorganizza» (Luca: <i>«non ha più senso di esistere se l'utente può fare tutto tramite la
  * funzione riorganizza la settimana»</i>), e le ore non le legge più nessuno.
@@ -37,7 +37,7 @@ public class WeekAvailabilityService {
         this.weeks = weeks;
     }
 
-    /** La settimana del lunedì {@code monday}: i giorni scritti per lei, e per gli altri i giorni «no» dei piani. */
+    /** La settimana del lunedì {@code monday}: i giorni toccati in «Riorganizza», e per gli altri i giorni «no» dei piani. */
     @Transactional(readOnly = true)
     public AvailableWeek week(UUID userId, LocalDate monday) {
         return week(monday, weeks.read(userId, monday), planDaysOff(userId, monday));
@@ -61,12 +61,12 @@ public class WeekAvailabilityService {
 
     static AvailableWeek week(LocalDate monday, Optional<WeekAvailabilityRepository.Stored> stored,
             Set<DayOfWeek> planDaysOff) {
-        // I giorni toccati in «Riorganizza» non si leggono più (revisione del 30/11): i bottoni non ci sono più, e un giorno tolto
-        // prima restava tolto per la sua settimana senza che niente potesse riaprirlo - «martedì posso» non lo rimetteva.
-        // Decidono i giorni «no» dei piani; un giorno in cui non si può si dice a parole. La tabella resta (DA-FARE §71).
+        Map<DayOfWeek, Boolean> touched = stored.map(WeekAvailabilityRepository.Stored::touched).orElse(Map.of());
         List<DayAvailability> days = new ArrayList<>(7);
         for (DayOfWeek day : DayOfWeek.values()) {
-            days.add(new DayAvailability(day, !planDaysOff.contains(day), false));
+            Boolean said = touched.get(day);
+            days.add(said != null ? new DayAvailability(day, said, true)
+                    : new DayAvailability(day, !planDaysOff.contains(day), false));
         }
         return new AvailableWeek(monday, days, stored.map(WeekAvailabilityRepository.Stored::confirmed).orElse(false));
     }
@@ -85,6 +85,26 @@ public class WeekAvailabilityService {
     public static boolean settable(LocalDate monday, LocalDate today) {
         LocalDate thisMonday = TrainingWeek.containing(today).monday();
         return monday != null && (monday.equals(thisMonday) || monday.equals(thisMonday.plusWeeks(1)));
+    }
+
+    /**
+     * Un tocco su un giorno del foglio «Riorganizza» (Luca, 04/11: <i>«Tocco, seleziona, lo ritocco, lo deseleziono»</i>): un
+     * giorno in cui si allena diventa riposo, un riposo torna un giorno in cui si allena, per questa settimana. Il server legge
+     * lo stato di adesso, non quello che la pagina credeva. Un tocco che riporta il giorno a quello che dicono i piani si
+     * dimentica: allora decidono di nuovo loro, anche se poi un piano cambia.
+     *
+     * @return false se la settimana non si può riorganizzare
+     */
+    @Transactional
+    public boolean touch(UUID userId, LocalDate today, LocalDate monday, DayOfWeek day) {
+        if (!settable(monday, today)) {
+            return false;
+        }
+        Set<DayOfWeek> planDaysOff = planDaysOff(userId, monday);
+        boolean trains = !week(monday, weeks.read(userId, monday), planDaysOff).day(day).trains();
+        boolean asThePlansSay = trains == !planDaysOff.contains(day);
+        weeks.setDay(userId, monday, day, asThePlansSay ? null : trains);
+        return true;
     }
 
     /** La settimana sistemata con «Applica» in «Riorganizza»: la carta della Home non la chiede più. */

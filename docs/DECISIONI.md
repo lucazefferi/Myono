@@ -681,7 +681,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 - 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
-- 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni toccati non contano più, un fuso solo
+- 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
 
 ### Interfaccia e marchio
 
@@ -55657,15 +55657,14 @@ risposta possibile.
   stesura, ci andava senza che fosse stato deciso.
 - **Tolte, leggere e perché tornano ad «Applica»** nei campi nascosti `togli`, `leggero`, `perche`, riletti dal server
   (`WeekRequestController.withTheCoachsChoices`: id leggibili, giorni dentro la settimana e non «non posso», il perché a 280).
-- **«I tuoi giorni» non c'è più** (Luca, 30/11, guardando le catture: *«I tuoi giorni toglilo. Diventa "le tue attività
-  programmate". E mettilo sopra»*). Il 29/11 la casella era salita sopra i sette giorni da spuntare; il giorno dopo i giorni
-  se ne vanno del tutto, e in cima al foglio resta la striscia delle sedute con il titolo «Le tue attività programmate»,
-  poi le parole. La regola del 02/11 («deve sempre offrire menù settimana con giorni da selezionare [...] deve sempre essere
-  prioritario») è sostituita da questa: i giorni in cui non si può si dicono a parole, o col microfono. Escono il modulo del
-  tocco, `POST /planned/ripianifica/giorno` (`WeekRequestController.touchDay`), il suo alias di prima `POST /orari/giorno`,
-  `WeekAvailabilityService.touch` e le frasi `replan.days*`, `replan.error.day`, `availability.trains`. Resta la tabella dei
-  giorni per settimana: un giorno scritto prima vale ancora per la sua settimana, e nessuna pagina ne scrive di nuovi.
-  Toglierla cancella dati, ed è una decisione di Luca (DA-FARE §71).
+- **«I tuoi giorni» diventa «Le tue attività programmate», in cima** (Luca, 30/11, guardando le catture: *«I tuoi giorni
+  toglilo. Diventa "le tue attività programmate". E mettilo sopra»*). Il 29/11 la casella era salita sopra i sette giorni da
+  spuntare. **Corretto la sera del 30/11**: avevo letto la frase come «togli i giorni», e i giorni da spuntare erano usciti con il
+  loro tocco; Luca: *«era inteso solo la scritta! Rimetti i bottoni subito»*, *«Ti avevo detto di cambiare la scritta non di
+  toglierla del tutto»*. Ora: in cima «Le tue attività programmate» con la striscia delle sedute, poi le parole, poi i sette
+  giorni da spuntare senza più la scritta «I tuoi giorni». Il tocco (`POST /planned/ripianifica/giorno`,
+  `WeekAvailabilityService.touch`) è tornato; l'alias di prima `POST /orari/giorno` no, era per un rilascio solo
+  (DECISIONI 2026-11-30 (9)).
 - **Il microfono nell'app Android.** Il microfono della casella (lo stesso del pasto) chiedeva solo al browser, e nella WebView
   restava nascosto; ora sceglie come la chat, prima il pezzo nativo (`myonoNativeVoice`).
 
@@ -56004,7 +56003,7 @@ quando è vuota, o quando c'è ancora la parola messa da un'altra tessera; quell
 tocca. `ThePlansPagesRenderTest` chiede che ogni parola di una tessera sia una delle scelte della domanda, nelle due chiavi che
 le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza», «Massa», «Myono», e dopo un testo scritto niente.
 
-## 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni toccati non contano più, un fuso solo
+## 2026-11-30 (9) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
 
 **Cosa non andava.** La revisione del codice dopo l'unione su `main` del dolore calibrato (2026-11-30 (8)) e di Riorganizza
 (2026-11-29 (6)), e Luca sulla lista: *«dobbiamo risolvere tutto»*.
@@ -56013,11 +56012,12 @@ le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza»
    al ginocchio sceso a 2 teneva il lungo tolto fino alla chiusura del settimo giorno. Ora, sceso a lieve, passa dalla strada di
    un numero detto (`CoachOperations.easeAQuietPain` → `restoreAfterPain`), e la chat lo dice con le sedute che tornano
    (`pain.quiet.eased`).
-2. **I giorni toccati in «Riorganizza» prima del 30/11 restavano bloccati.** I bottoni dei giorni li ha tolti Luca il 29/11
-   (*«I tuoi giorni toglilo»*), ma `WeekAvailabilityService.week` li leggeva ancora: un giorno tolto prima non si riapriva con
-   niente, nemmeno scrivendo «martedì posso». Non si leggono più: decidono i giorni «no» dei piani, e un giorno in cui non si può
-   si dice a parole. La carta «Sistema la settimana» e il messaggio del coach dicevano ancora «Spunta i giorni in cui puoi»:
-   ora «Dimmi cosa cambia, o quando non puoi». La tabella e la scrittura restano per DA-FARE §71: toglierle cancella dati.
+2. **I giorni da spuntare di «Riorganizza» tornano.** La revisione aveva trovato che un giorno toccato prima restava bloccato,
+   perché i bottoni erano usciti il 29/11 su una frase capita male: Luca voleva cambiare la scritta «I tuoi giorni» in «Le tue
+   attività programmate» e metterla sopra, non togliere i giorni (*«era inteso solo la scritta! Rimetti i bottoni subito»*).
+   Per qualche minuto la correzione è stata smettere di leggere i giorni toccati; poi i bottoni sono tornati, con il tocco e la
+   lettura, e il difetto non c'è più: un giorno si riapre toccandolo. In cima al foglio «Le tue attività programmate», poi la
+   casella, poi i giorni senza la scritta. Le frasi «Spunta i giorni in cui puoi» della Home e del coach restano vere.
 3. **Il perché del coach in «Riorganizza» tornava dal modulo senza controllo.** Viaggia in un campo nascosto dell'anteprima,
    quindi lo scrive chi manda il modulo, e si mostrava nel riquadro come la frase del coach. Ora si ricontrolla
    (`WeekRequestReader.screenedWhy`), senza riscriverlo: uno che non passa non si mostra.
@@ -56044,6 +56044,6 @@ registrazione è contato in UTC per la stessa ragione.
 **Le prove**, tutte viste rosse senza la correzione: `CoachOperationsTest.aQuietPainThatTurnsMildGivesTheSessionsBack`,
 `AnInjuryLimitsForItsNatureTest.anOldInjuryWrittenTodayLimitsFromToday`, `AnInjuryIsReadForHowOftenToAskTest`
 (`anUnusableAnswerIsNotWrittenAsNeurological`, `theNatureIsFromTheClosedList`), `TheCautionsAreSaidOnceTest.withoutTodayThePainIsStillWritten`,
-`TheWeekRequestIsReadInAClosedListTest.theWhyBackFromThePageIsScreenedAgain`; `TheRestDaysAreThePlansDaysOffTest` ed
-`EveryCoachKnowsTheDaysOffTest` dicono ora che un giorno toccato non conta. Il fuso di palestra e catalogo non ha una prova sua:
+`TheWeekRequestIsReadInAClosedListTest.theWhyBackFromThePageIsScreenedAgain`; `ADayIsSetInOneTapTest` torna con i bottoni, e
+`TheReplanSheetRendersTest` chiede i giorni senza la scritta «I tuoi giorni» e il titolo «Le tue attività programmate» in cima. Il fuso di palestra e catalogo non ha una prova sua:
 le prove che le costruiscono passano l'orologio.

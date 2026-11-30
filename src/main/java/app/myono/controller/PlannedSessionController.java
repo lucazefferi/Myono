@@ -63,6 +63,7 @@ public class PlannedSessionController {
 
     private final app.myono.service.AdaptedWeekService adaptedWeeks;
     /** I giorni della settimana del foglio «Riorganizza», con cui si riorganizza (02/11; senza le ore dal 13/11). */
+    private final app.myono.service.WeekAvailabilityService availability;
     private final CurrentAthlete athlete;
 
     /**
@@ -80,8 +81,9 @@ public class PlannedSessionController {
             TrainingPlanService plans,
             AthleteEventService events, app.myono.service.ProgrammeService programme,
             CurrentUserProvider currentUserProvider, app.myono.service.AdaptedWeekService adaptedWeeks,
-            CurrentAthlete athlete) {
+            CurrentAthlete athlete, app.myono.service.WeekAvailabilityService availability) {
         this.adaptedWeeks = adaptedWeeks;
+        this.availability = availability;
         this.athlete = athlete;
         this.planned = planned;
         this.plans = plans;
@@ -117,7 +119,7 @@ public class PlannedSessionController {
             @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) String nuova,
             @RequestParam(required = false) String da,
-            @RequestParam(required = false) String ripianifica,
+            @RequestParam(required = false) String ripianifica, @RequestParam(required = false) String giorno,
             @RequestParam(required = false) String anteprima,
             java.util.Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
@@ -169,7 +171,7 @@ public class PlannedSessionController {
                     && !model.containsAttribute("replanError")) {
                 uses.count(user.id(), app.myono.model.UsedFeature.REPLAN_OPENED);
             }
-            replanSheet(user.id(), settimana, anteprima != null, locale, model);
+            replanSheet(user.id(), settimana, giorno, anteprima != null, locale, model);
         } else {
             model.addAttribute("replanMonday", WeekRequestController.mondayFor(athlete.now().today(), settimana));
             model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
@@ -422,30 +424,48 @@ public class PlannedSessionController {
      * Il foglio «Riorganizza la settimana», aperto (30/10): la settimana di oggi, o la prossima con {@code settimana=1}, la
      * stessa che l'agenda mostra dietro al foglio. L'anteprima si calcola qui, a ogni apertura, dall'elenco chiuso che arriva
      * in flash da {@link WeekRequestController}: il modello ha letto le parole una volta sola, e ricaricare la pagina non lo
-     * richiama. Le sedute di quella settimana in cima ({@code replanWeek}), e l'anteprima sempre: dalle parole lette, se ci
-     * sono, o dalla settimana sola. Fino al 30/11 c'erano anche i sette giorni da toccare (02/11: «deve sempre offrire menù
-     * settimana con giorni da selezionare»); dal 30/11 no (Luca: <i>«I tuoi giorni toglilo»</i>), e i giorni in cui non si può
-     * si dicono a parole.
+     * richiama. Luca, 02/11: «deve sempre offrire menù settimana con giorni da selezionare e
+     * ore disponibili oltre al campo di testo [...] utente deve percepire che app riceve le sue disponibilità e adatta settimana
+     * in base a quello (mostrare sempre grafico con linee di sedute spostate)». Quindi i sette giorni di quella settimana, con
+     * il giorno appena toccato ({@code giorno}) acceso, e l'anteprima sempre: dalle parole lette, se ci sono, o dai giorni soli.
+     * Dal 13/11 senza le ore (Luca: <i>«togli la selezione delle ore disponibili da riorganizza la settimana»</i>): un giorno
+     * è sì o no, deciso qui per quella settimana o dai giorni «no» dei piani.
      *
      * <p><b>Ma solo dopo «Riorganizza»</b> (Luca, 04/11: <i>«Nella schermata deve apparire solo, prima, solo riorganizza nel
      * box, nel bottone colorato. Dopo che ho fatto riorganizza mi deve mostrare sempre l'anteprima, a quel punto diventa
-     * applica»</i>): prima la settimana, le parole e il bottone; dopo, l'anteprima, che resta ({@code anteprima}
-     * nell'indirizzo).
+     * applica»</i>): prima i giorni, le parole e il bottone; dopo, l'anteprima, che resta ({@code anteprima} nell'indirizzo)
+     * e segue i giorni toccati.
      *
      * @param shown se l'atleta ha già premuto «Riorganizza» in questo foglio
      */
-    private void replanSheet(java.util.UUID userId, Integer settimana, boolean shown,
+    private void replanSheet(java.util.UUID userId, Integer settimana, String giorno, boolean shown,
             java.util.Locale locale, Model model) {
         java.time.LocalDate monday = WeekRequestController.mondayFor(athlete.now().today(), settimana);
         model.addAttribute("replanMonday", monday);
         model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
+        model.addAttribute("replanDays", availability.week(userId, monday));
         model.addAttribute("replanWeek", planned.week(userId, monday));
+        java.time.DayOfWeek open = dayOf(giorno);
+        model.addAttribute("replanOpenDay", open == null ? null : open.name());
         app.myono.dto.WeekRequest request = model.getAttribute("replanRequest") instanceof app.myono.dto.WeekRequest asked
                 ? asked : WeekRequestController.NOTHING_ASKED;
         boolean pressed = shown || model.getAttribute("replanRequest") instanceof app.myono.dto.WeekRequest;
         model.addAttribute("replanRequest", request);
+        model.addAttribute("replanShown", pressed);
         if (pressed && !model.containsAttribute("replanError")) {
             model.addAttribute("replanPreview", adaptedWeeks.ofRequest(userId, monday, request, locale).orElse(null));
+        }
+    }
+
+    /** Un giorno della settimana dal nome, o null. */
+    private static java.time.DayOfWeek dayOf(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        try {
+            return java.time.DayOfWeek.valueOf(name.strip().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            return null;
         }
     }
 

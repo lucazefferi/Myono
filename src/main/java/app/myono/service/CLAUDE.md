@@ -425,8 +425,8 @@ dello scheletro** (31/10: per qualche ora i riposi della settimana tipo degli or
 di Luca spariva; fino al 13/11 vi si aggiungevano, con `WeekAvailabilityService.restForThePlan`, che non c'è più): chi scrive o
 mostra lo scheletro legge `ProgrammeService.setupOf` / `readDays`, o la pagina del programma e il calendario dicono due
 settimane diverse. **Un giorno di una settimana** - per il riorganizzatore, la chat, il mattino e i riquadri - lo decide
-`WeekAvailabilityService.week`: i giorni «no» dei piani in corso (fino al 30/11 prima ancora un giorno toccato in
-«Riorganizza la settimana», che dalla revisione del 30/11 non si legge più); nessun minuto viene dai giorni, solo dalle parole di una richiesta. **E un giorno con meno minuti tiene il lento, la bici, il
+`WeekAvailabilityService.week`: prima il tocco in «Riorganizza la settimana» per quella settimana, poi i giorni «no» dei piani in
+corso; nessun minuto viene dai giorni, solo dalle parole di una richiesta. **E un giorno con meno minuti tiene il lento, la bici, il
 nuoto e la palestra che ha** (13/11, `WeekRearranger.Search#keepsItsDay`): i primi diventano brevi, la palestra ha il consiglio
 dell'anteprima (`AdaptedWeekService.gymAdvice`); il lungo e le ripetute vanno dove c'è il tempo. **E i giorni li sceglie `ProgrammeWriter.chooseDays`, al centro della settimana con
 un giorno di riposo fra due sedute dove ci sta** (Luca, 31/10): una regola sola per tutti i piani. **Un piano di più

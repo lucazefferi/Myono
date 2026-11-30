@@ -4051,13 +4051,9 @@ settimana; la pagina, il passo 2 di «Sistema la settimana» e il passo delle or
 **Cosa resta: il rilascio dopo** (`OPERAZIONI.md`, V227), quando questo è in produzione con il deploy `SUCCESS` e Luca dà il via:
 1. una migrazione che toglie `athlete_week_days.minutes`, `moments`, `sport` e `kept_minutes` con i loro `CHECK`, toglie le righe
    con `trains` nullo e rende `trains` `NOT NULL`; e `users.never_train_days` con il suo `CHECK` (V106);
-2. la voce `athlete_week_days.sport` di `EveryStoredEnumFitsItsCheckIT` (l'alias `POST /orari/giorno` è uscito il 30/11, con
-   i giorni da spuntare di «Riorganizza»);
-3. **dal 30/11, da decidere**: i giorni da spuntare di «Riorganizza la settimana» non ci sono più (Luca: *«I tuoi giorni
-   toglilo»*), e nessuna pagina scrive più `athlete_week_days.trains`. **Dalla revisione del 30/11 non si legge più nemmeno**
-   (`WeekAvailabilityService.week`): un giorno tolto prima restava tolto e niente poteva riaprirlo; decidono i giorni «no»
-   dei piani. Togliere la tabella, `WeekAvailabilityRepository.setDay` e la lettura di `trains` in `read` cancella dati: lo
-   decide Luca. Restano `athlete_weeks.confirmed_at`, che
+2. la voce `athlete_week_days.sport` di `EveryStoredEnumFitsItsCheckIT` (l'alias `POST /orari/giorno` è uscito il 30/11);
+3. i giorni da spuntare di «Riorganizza» restano, e scrivono `athlete_week_days.trains` (il 30/11 per qualche ora erano usciti,
+   poi sono tornati: DECISIONI 2026-11-30 (9)). Restano `athlete_weeks.confirmed_at`, che
    la carta «Sistema la settimana» della Home legge.
 
 **Se non si fa.** Quattro colonne e un alias che nessuno usa restano nel database e nel codice, e chi legge lo schema crede che

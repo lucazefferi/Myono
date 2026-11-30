@@ -87,10 +87,8 @@ public class WeekAvailabilityRepository {
     }
 
     /**
-     * Un giorno di una settimana: {@code trains} vero o falso, o null per tornare a quello che dicono i piani. Cambiare un giorno
-     * toglie la conferma: la settimana sistemata era un'altra, e la carta della Home la richiede. Fino al 30/11 lo chiamava il
-     * tocco in «Riorganizza»; da allora nessuna pagina lo scrive, e resta per le prove della lettura finché non si decide se
-     * tenere la tabella (DA-FARE).
+     * Un giorno toccato in «Riorganizza»: {@code trains} vero o falso, o null per tornare a quello che dicono i piani. Cambiare
+     * un giorno toglie la conferma: la settimana sistemata era un'altra, e la carta della Home la richiede.
      */
     public void setDay(UUID userId, LocalDate monday, DayOfWeek day, Boolean trains) {
         jdbc.update("""

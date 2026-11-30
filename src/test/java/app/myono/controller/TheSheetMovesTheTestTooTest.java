@@ -53,7 +53,7 @@ class TheSheetMovesTheTestTooTest {
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
         controller = new PlannedSessionController(planned, mock(TrainingPlanService.class), events,
                 mock(ProgrammeService.class), current, mock(app.myono.service.AdaptedWeekService.class),
-                PlannedSessionTestAthlete.today());
+                PlannedSessionTestAthlete.today(), mock(app.myono.service.WeekAvailabilityService.class));
         when(planned.asMove(eq(ATHLETE), eq(SESSION), any())).thenAnswer(call -> Optional.of(
                 new PlannedSessionService.Moved(SESSION, SportType.RUNNING, THURSDAY, call.getArgument(2))));
     }
