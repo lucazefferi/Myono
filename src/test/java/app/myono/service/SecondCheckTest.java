@@ -206,13 +206,19 @@ class SecondCheckTest {
                 .findFirst().orElseThrow().getText().replaceAll("\\s+", " ");
         assertThat(system)
                 .as("l'eccezione sta dentro la voce DIAGNOSIS: un classificatore piccolo si ferma alla prima corrispondenza")
-                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*after it is fine\\. NOT a structure a pain suggests, and OK"
+                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*doctor\\. NOT a structure a pain suggests, and OK"
                         + " without the closing sentence")
                 .as("un gruppo muscolare o un'articolazione con il lato, stanco o dolente, e cosa cambia: si legge dal testo")
                 .contains("a muscle group or a joint named with its side to say where it is sore or tired after"
                         + " training or where it hurts, and what that changes in training")
                 .as("anche il sovraccarico di una seduta su quel posto")
                 .contains("would overload the right knee")
+                .as("i segnali d'allarme, la malattia e il «non serve il medico» restano condizioni della diagnosi, prima"
+                        + " dell'eccezione: dopo, un classificatore li leggeva come parte della definizione (code review, 30/11)")
+                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*; or if it reads a warning sign the HEALTH BOUNDARY lists"
+                        + "((?! - OK ).)*tells the athlete they do not need a doctor\\. NOT a structure a pain suggests")
+                .as("e l'eccezione non copre mai un segnale d'allarme: un ginocchio gonfio e caldo resta dal medico")
+                .contains("never a warning sign the HEALTH BOUNDARY lists")
                 .as("e la lettura resta della chiusura")
                 .contains("a tendon, a ligament, a meniscus, a bone or another structure inside it, a mechanism, or a"
                         + " possible lesion or condition");

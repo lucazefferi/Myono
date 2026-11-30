@@ -56003,6 +56003,7 @@ domanda che vuol dire (`gym.focus.intent.*`, «Massa» → «Mettere massa»; «
 quando è vuota, o quando c'è ancora la parola messa da un'altra tessera; quello che l'atleta ha scritto o toccato lì non si
 tocca. `ThePlansPagesRenderTest` chiede che ogni parola di una tessera sia una delle scelte della domanda, nelle due chiavi che
 le tengono (vista rossa con una parola cambiata). Provato nel browser: «Forza», «Massa», «Myono», e dopo un testo scritto niente.
+
 ## 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 **Cosa non andava.** Luca, con la Home di Davide: il commento sotto «Condizione fisica» *«Non si aggiorna»*. Il testo che si
@@ -56034,6 +56035,12 @@ subito i segni dei trattenuti; Luca ha scelto *«No, aspetta i dati»*: sarebbe 
 atleta, e ogni ritocco futuro del controllo, anche sulle diete, ne avrebbe fatta un'altra. Quindi un riquadro già trattenuto
 resta sulla frase di ripiego finché un fatto non si muove (un allenamento, un pasto, un check-up, una nota), e da lì si
 scrive con la regola nuova.
+
+**E mai un segnale d'allarme** (la revisione del codice dopo il rilascio di v1.24.3). L'eccezione stava in mezzo alla voce, e i
+segnali d'allarme, la malattia e il «non serve il medico» venivano dopo la sua definizione: un classificatore li poteva leggere
+come parte di quella, e «il ginocchio destro è gonfio e caldo: oggi niente squat» passava come un posto con il lato. Ora le
+condizioni della diagnosi stanno tutte prima, l'eccezione chiude la voce e dice «never a warning sign the HEALTH BOUNDARY
+lists», e la riscrittura dice lo stesso (`SecondCheckTest.whatThePromptAsksIsNotADiagnosis`, vista rossa).
 
 **Non fatto, e perché.** Il testo trattenuto non si scrive nel registro (è dell'atleta), quindi la causa è letta dal
 contrasto fra le due istruzioni e non da una risposta vista: dopo il rilascio si guarda se le righe «withheld: DIAGNOSIS»
