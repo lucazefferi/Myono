@@ -391,8 +391,12 @@ public class PlanBookController {
         }
         // Le tre domande di Davide (30/11), quando il modulo le ha mandate: tornano nel modulo come scritte con un rifiuto, e
         // si salvano solo con il piano proposto (un rifiuto non scrive niente; più sotto).
+        // Tagliate alla loro misura prima di finire nella sessione, come ogni campo della bozza: il limite del browser lo
+        // scrive chi manda.
         app.myono.dto.AthleteIntake typedIntake = all.containsKey("intent")
-                ? new app.myono.dto.AthleteIntake(all.get("intent"), all.get("limitations"), all.get("dietConditions"),
+                ? new app.myono.dto.AthleteIntake(TextLimits.clip(all.get("intent"), TextLimits.INTAKE_TEXT),
+                        TextLimits.clip(all.get("limitations"), TextLimits.INTAKE_TEXT),
+                        TextLimits.clip(all.get("dietConditions"), TextLimits.INTAKE_TEXT),
                         all.containsKey("noDietConditions"))
                 : null;
         if (typedIntake != null) {
@@ -1282,8 +1286,10 @@ public class PlanBookController {
             int perWeek = times == null ? PlanBookService.MOST_CARDS_PER_GYM_DAY : Math.max(2, Math.min(7, times));
             return new PlanDraft(PlanPurpose.IMPROVE_SPORT.name(), null, SportType.STRENGTH.name(), null, "settimane", "8",
                     null, null, null, null, null, null, (short) perWeek, null, null, null, null, List.of(),
-                    Map.of(SportType.STRENGTH.name(), Integer.toString(Math.min(perWeek,
-                            app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null, NO_DAY_CHOSEN);
+                    // Uno sport solo: le volte della tessera sono quelle chieste, fino a sette (dal 30/11 vincono su «Giorni a
+                    // settimana»; con il tetto del mix, cinque, un piano di sei palestre nasceva da cinque).
+                    Map.of(SportType.STRENGTH.name(), Integer.toString(perWeek)), "mie", List.copyOf(cards), null,
+                    NO_DAY_CHOSEN);
         }
 
         public boolean is(String wanted) {
