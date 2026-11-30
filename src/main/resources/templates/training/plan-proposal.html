@@ -62,27 +62,24 @@
     <!--/* Le sedute che non ci stavano, dette prima del sì (29/11): fino ad allora la frase arrivava dopo, e la proposta
          mostrava un mese quasi vuoto senza dire perché. */-->
     <!--/* I giorni con altri allenamenti (30/11, Luca: «più che un vietare metterei un alert»). Saltati, come fino ad allora, la
-         riga lo dice e «Mettile lo stesso» li mette accanto; messi accanto, l'avviso lo dice e «Saltale» torna a saltarli.
-         Due sedute dure nello stesso giorno mai: quelle che restano fuori le dice la riga con le sue parole. Un modulo vero per
-         scelta: la proposta si rifà e torna qui (PlanBookController.beside). */-->
-    <th:block th:replace="~{training/plan-proposal :: droppedLine(${proposal.beside().on()} ? 'trainingPlan.proposal.beside'
-            : 'trainingPlan.proposal', ${proposal.written()}, ${proposal.dropped()})}"></th:block>
+         riga lo dice e «Mettile lo stesso» li mette accanto; messi accanto, le righe di besideLines dicono cosa c'è nei loro
+         giorni, e «Saltale» torna a saltarli. Un modulo vero per scelta: la proposta si rifà e torna qui
+         (PlanBookController.beside). */-->
+    <th:block th:unless="${proposal.beside().on()}">
+        <th:block th:replace="~{training/plan-proposal :: droppedLine('trainingPlan.proposal', ${proposal.written()},
+                ${proposal.dropped()})}"></th:block>
+    </th:block>
     <form th:if="${proposal.offersBeside()}" method="post" th:action="@{/piani/proposta/accanto}" class="plan-proposal-beside"
           data-send-once>
         <input type="hidden" name="si" value="true">
         <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.proposal.beside.yes}">Put them in anyway</button>
-        <p class="muted" th:text="#{trainingPlan.proposal.beside.help}">Next to your other workouts, never two hard ones on a
-            day.</p>
+        <p class="muted" th:text="#{trainingPlan.proposal.beside.help}">Next to your other workouts: two hard ones on a day
+            only when there is no other way.</p>
     </form>
-    <div th:if="${proposal.saysBeside()}" class="plan-proposal-beside">
-        <p class="alert alert-notice" role="status"
-           th:text="#{trainingPlan.proposal.beside.said(${proposal.beside().sessions()})}">3 sessions fall on days with other
-            workouts.</p>
-        <form method="post" th:action="@{/piani/proposta/accanto}" data-send-once>
-            <input type="hidden" name="si" value="false">
-            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.proposal.beside.no}">Skip them</button>
-        </form>
-    </div>
+    <th:block th:if="${proposal.beside().on()}">
+        <th:block th:replace="~{training/plan-proposal :: besideLines(${proposal.beside()}, 'trainingPlan.proposal',
+                ${proposal.dropped()}, '/piani/proposta/accanto', true)}"></th:block>
+    </th:block>
     <th:block th:each="month : ${proposal.openMonths()}">
         <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
     </th:block>
@@ -206,6 +203,52 @@
         other days you already have other workouts.</p>
     <p class="alert alert-notice plan-proposal-dropped" role="status" th:if="${dropped > 0 and written == 0}"
        th:text="#{${prefix} + '.droppedAll'(${dropped})}">I did not add any of the 8 sessions.</p>
+</th:block>
+
+<!--/*
+  Un piano accanto agli altri allenamenti (30/11, «Mettile lo stesso»), detto nella proposta (prefix trainingPlan.proposal, al
+  presente) e dopo il sì o l'interruttore sulla pagina del piano (trainingPlan.created, al passato): le sedute che stanno nei
+  giorni d'altri; i giorni con due dure insieme, che ci sono solo dove non c'era un altro modo e si approvano confermando
+  (Luca: «le chiede all'atleta»), con «Non metterle»; quelli in cui una dura è saltata, con «Mettile lo stesso»; e quelle
+  rimaste fuori per un test o una gara d'altri. I bottoni mandano a {@code action} la scelta (BesideChoice); «Saltale» solo
+  dove non c'è l'interruttore ({@code offerSkip}).
+*/-->
+<th:block th:fragment="besideLines(beside, prefix, dropped, action, offerSkip)">
+    <div class="plan-proposal-beside" th:if="${beside.sessions() > 0}">
+        <p class="alert alert-notice" role="status" th:text="#{${prefix} + '.beside.said'(${beside.sessions()})}">3 sessions
+            fall on days with other workouts.</p>
+        <form th:if="${offerSkip}" method="post" th:action="@{${action}}" data-send-once>
+            <input type="hidden" name="si" value="false">
+            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.proposal.beside.no}">Skip them</button>
+        </form>
+    </div>
+    <p class="alert alert-notice plan-proposal-dropped" role="status" th:if="${beside.otherDropped(dropped) > 0}"
+       th:text="#{${prefix} + '.beside.dropped'(${beside.otherDropped(dropped)})}">2 sessions I do not put: they fall on test
+        or race days.</p>
+    <div class="plan-proposal-alike plan-beside-hard" th:unless="${beside.hardTogether().isEmpty()}">
+        <p class="plan-proposal-alike-head" th:text="#{${prefix} + '.beside.hard'(${beside.hardTogether().size()})}">On one
+            day I put a hard session next to another hard one:</p>
+        <ul class="plan-proposal-alike-days">
+            <li th:each="day : ${beside.hardTogether()}" th:text="${day}">Mon 30 Nov</li>
+        </ul>
+        <p class="muted" th:text="#{${prefix} + '.beside.hard.help'}">There is no other way to fit them.</p>
+        <form method="post" th:action="@{${action}}" data-send-once>
+            <input type="hidden" name="si" value="senza-dure">
+            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.beside.withoutHard}">Don't put them</button>
+        </form>
+    </div>
+    <div class="plan-proposal-alike plan-beside-hard" th:unless="${beside.hardSkipped().isEmpty()}">
+        <p class="plan-proposal-alike-head" th:text="#{${prefix} + '.beside.skipped'(${beside.hardSkipped().size()})}">One
+            hard session I do not put:</p>
+        <ul class="plan-proposal-alike-days">
+            <li th:each="day : ${beside.hardSkipped()}" th:text="${day}">Mon 30 Nov</li>
+        </ul>
+        <form method="post" th:action="@{${action}}" data-send-once>
+            <input type="hidden" name="si" value="true">
+            <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.proposal.beside.yes}">Put them in
+                anyway</button>
+        </form>
+    </div>
 </th:block>
 </body>
 </html>

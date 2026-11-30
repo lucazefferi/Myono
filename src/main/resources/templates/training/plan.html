@@ -56,10 +56,19 @@
     <!--/* Dopo «Crea il piano»: quante sedute sono entrate nel calendario, e quante no perche' i giorni erano gia' di un
          altro piano (PlanCalendar). */-->
     <!--/* Con sedute rimaste fuori il numero lo dice già la riga sotto («Ho inserito 24 sedute su 26»): una volta sola. */-->
-    <div class="alert alert-success" role="status" th:if="${writtenCount != null and (droppedCount == null or droppedCount == 0)}"
-         th:text="#{trainingPlan.created.written(${writtenCount})}">Plan created: 48 sessions on your calendar.</div>
-    <th:block th:if="${droppedCount != null and writtenCount != null}">
+    <!--/* E dopo l'interruttore «Accanto agli altri allenamenti» (30/11) le stesse righe, con «Ho riscritto le settimane». */-->
+    <div class="alert alert-success" role="status"
+         th:if="${writtenCount != null and (droppedCount == null or droppedCount == 0 or beside != null)}"
+         th:with="writtenSaid=${besideSaved == true} ? 'trainingPlan.beside.written' : 'trainingPlan.created.written'"
+         th:text="#{${writtenSaid}(${writtenCount})}">Plan created: 48 sessions on your calendar.</div>
+    <th:block th:if="${droppedCount != null and writtenCount != null and beside == null}">
         <th:block th:replace="~{training/plan-proposal :: droppedLine('trainingPlan.created', ${writtenCount}, ${droppedCount})}"></th:block>
+    </th:block>
+    <!--/* Accanto agli altri allenamenti (30/11): cosa c'è nei loro giorni, come l'ha scritto il piano, e non la riga di prima,
+         che diceva «negli altri giorni hai già altri allenamenti» anche per le sedute che ci aveva messo. */-->
+    <th:block th:if="${beside != null and droppedCount != null}">
+        <th:block th:replace="~{training/plan-proposal :: besideLines(${beside}, 'trainingPlan.created', ${droppedCount},
+                '/piani/' + ${plan.id()} + '/accanto', false)}"></th:block>
     </th:block>
     <!--/* E quante sedute scritte a mano dall'atleta il piano ha contato fra le sue (02/11, DA-FARE §65). */-->
     <div class="alert alert-success" role="status" th:if="${countedCount != null and countedCount > 0}"
@@ -138,6 +147,22 @@
         <p class="muted" th:if="${plan.sportName() != null}" th:text="${plan.sportName()}">Padel</p>
         <p class="muted" th:if="${plan.disciplineKey() != null}"
            th:with="name=${'sport.' + plan.disciplineKey()}" th:text="${#messages.msg(name)}">Swimming</p>
+
+        <!--/* «Accanto agli altri allenamenti» (30/11, Luca: cambiare idea dopo, senza rifare il piano): il tocco manda l'opposto di
+             adesso, e le settimane si riscrivono da oggi. Acceso da qui, due dure nello stesso giorno no: le righe in cima dicono
+             quali sono saltate, con «Mettile lo stesso». L'interruttore è quello di «I tuoi consensi». */-->
+        <form class="plan-beside" id="accanto" th:if="${generatorOn == true and plan.open() and !plan.paused()}" method="post"
+              th:action="@{'/piani/' + ${plan.id()} + '/accanto'}" data-send-once>
+            <span class="plan-beside-text">
+                <span id="plan-beside-h" th:text="#{trainingPlan.beside.switch}">Next to your other
+                    workouts</span>
+                <span class="muted" th:text="#{trainingPlan.beside.switch.help}">Sessions on the days you already have other
+                    workouts too.</span>
+            </span>
+            <input type="hidden" name="si" th:value="${plan.beside().beside()} ? 'false' : 'senza-dure'">
+            <button type="submit" class="consent-switch" role="switch" aria-labelledby="plan-beside-h"
+                    th:attr="aria-checked=${plan.beside().beside()}"><i></i></button>
+        </form>
 
         <a class="btn btn-primary" th:if="${plan.open() and plan.raceBlock()}" th:href="@{/programma} + '#programme-week'"
            th:text="#{trainingPlan.detail.programme}">See the programme weeks</a>

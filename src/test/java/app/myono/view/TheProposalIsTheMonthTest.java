@@ -108,8 +108,8 @@ class TheProposalIsTheMonthTest {
     /**
      * Luca, 30/11, sulla proposta che diceva «Non posso mettere nessuna delle 24 sedute: in quei giorni hai già altri
      * allenamenti»: *«più che un vietare metterei un alert [...] magari l'utente voleva creare due piani»*. Saltate, come fino
-     * ad allora, la riga lo dice e c'è «Mettile lo stesso»; messe accanto, l'avviso lo dice e c'è «Saltale»; le dure saltate
-     * accanto a un'altra dura si dicono con le loro parole. Un blocco verso una gara non offre la scelta.
+     * ad allora, la riga lo dice e c'è «Mettile lo stesso»; messe accanto, l'avviso lo dice e c'è «Saltale»; quelle che restano
+     * fuori per un test o una gara si dicono con le loro parole. Un piano che non è del generatore non offre la scelta.
      */
     @Test
     @DisplayName("i giorni con altri allenamenti: «Mettile lo stesso» se le salta, l'avviso e «Saltale» se le mette accanto")
@@ -117,18 +117,42 @@ class TheProposalIsTheMonthTest {
         String skipped = beside(0, 24, new PlanProposals.Beside(false, true, 0));
         assertThat(skipped).contains("Non posso mettere nessuna delle 24 sedute")
                 .containsPattern("(?s)action=\"/piani/proposta/accanto\".*?name=\"si\" value=\"true\".*?>Mettile lo stesso<")
-                .contains("mai due sedute dure nello stesso giorno").doesNotContain(">Saltale<");
+                .contains("due sedute dure nello stesso giorno solo se non c&#39;è un altro modo").doesNotContain(">Saltale<");
 
         String beside = beside(20, 0, new PlanProposals.Beside(true, true, 20));
         assertThat(beside).contains("20 sedute cadono in giorni in cui hai già altri allenamenti: le metto accanto")
                 .containsPattern("(?s)action=\"/piani/proposta/accanto\".*?name=\"si\" value=\"false\".*?>Saltale<")
                 .doesNotContain(">Mettile lo stesso<").doesNotContain("Non posso mettere");
 
-        assertThat(beside(16, 8, new PlanProposals.Beside(true, true, 16)))
-                .as("accanto, quelle che restano fuori sono le dure, e la riga lo dice")
-                .contains("Metto 16 sedute su 24: 8 sono dure, in giorni che hanno già un allenamento duro.");
-        assertThat(beside(0, 24, new PlanProposals.Beside(false, false, 0))).as("un blocco verso una gara: niente scelta")
+        assertThat(beside(16, 2, new PlanProposals.Beside(true, true, 16)))
+                .as("accanto, quelle che restano fuori cadono nei giorni di un test o di una gara, e la riga lo dice")
+                .contains("2 sedute non le metto: cadono in giorni di test o di gara.").doesNotContain("Metto 16 sedute su");
+        assertThat(beside(0, 24, new PlanProposals.Beside(false, false, 0))).as("senza la scelta, niente bottone")
                 .doesNotContain("Mettile lo stesso");
+    }
+
+    /**
+     * Luca, 30/11, su «mai due dure nello stesso giorno», provvisoria: *«le chiede all'atleta»*. Dove il piano non ha un altro
+     * modo, la proposta elenca i giorni con due dure insieme, confermando le approvi, e «Non metterle» rifà la proposta
+     * senza; quelle saltate per «Non metterle» si dicono, con i loro giorni, e «Mettile lo stesso» le rimette.
+     */
+    @Test
+    @DisplayName("due dure insieme: la proposta elenca i giorni, con «Non metterle»; saltate, li elenca con «Mettile lo stesso»")
+    void theHardOnesTogetherAreAsked() {
+        String together = beside(18, 0, new PlanProposals.Beside(true, true, 18, List.of("lun 30 nov", "mer 2 dic"),
+                List.of()));
+        assertThat(together).contains("In 2 giorni metto una seduta dura accanto a un&#39;altra dura:")
+                .containsPattern("<li>lun 30 nov</li>\\s*<li>mer 2 dic</li>")
+                .contains("Confermando le approvi.")
+                .containsPattern("(?s)name=\"si\" value=\"senza-dure\".*?>Non metterle<");
+
+        String skipped = beside(16, 2, new PlanProposals.Beside(true, true, 16, List.of(), List.of("lun 30 nov",
+                "mer 2 dic")));
+        assertThat(skipped).contains("2 sedute dure non le metto: in quei giorni hai già un allenamento duro.")
+                .containsPattern("<li>lun 30 nov</li>")
+                .containsPattern("(?s)dure non le metto.*?name=\"si\" value=\"true\".*?>Mettile lo stesso<")
+                .as("le due saltate sono quelle dure: nessuna per un test o una gara")
+                .doesNotContain("giorni di test o di gara").doesNotContain(">Non metterle<");
     }
 
     /** Un mese qualunque, vuoto: la griglia di sei settimane dal lunedì. */

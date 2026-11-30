@@ -27,8 +27,9 @@ import app.myono.model.SportType;
 /**
  * «Mettile lo stesso» su PostgreSQL (30/11, V264): un piano di palestra il lunedì, il mercoledì e il venerdì, e un piano di
  * corsa negli stessi tre giorni. Senza la scelta la corsa non entra, come fino ad allora, e la proposta offre di metterla
- * accanto; con la scelta entra in quei giorni, mai dura accanto a una palestra, la scelta resta sul piano e una riscrittura
- * la tiene.
+ * accanto; con la scelta entra in quei giorni, una dura accanto a una palestra solo dove non c'è un altro modo e la proposta
+ * lo dice («le chiede all'atleta»), e mai con «Non metterle»; la scelta resta sul piano, una riscrittura la tiene, e
+ * riscrivere la palestra non le toglie i giorni che la corsa ha preso accanto. E un blocco verso una maratona fa lo stesso.
  */
 @SpringBootTest
 @RequiresDocker
@@ -41,6 +42,7 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
     @Autowired private PlanBookService book;
     @Autowired private PlanProposals proposals;
     @Autowired private PlanCalendar calendar;
+    @Autowired private AthleteClock clock;
 
     private static PlanBookService.Request plan(SportType sport) {
         return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, sport, null, 6, null, null, null,
@@ -52,14 +54,26 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
                 java.sql.Date.class, planId).stream().map(java.sql.Date::toLocalDate).collect(Collectors.toSet());
     }
 
+    /** I giorni del piano con una seduta dura, come le legge il motore. */
+    private Set<LocalDate> hardDaysOf(UUID planId) {
+        return jdbc.query("SELECT planned_on, sport_type, session_kind FROM planned_sessions WHERE macro_cycle_id = ?",
+                (row, n) -> {
+                    String kind = row.getString("session_kind");
+                    boolean hard = kind != null && MixedWeeks.workoutOf(SportType.valueOf(row.getString("sport_type")),
+                            SessionKind.valueOf(kind)).hard();
+                    return hard ? row.getDate("planned_on").toLocalDate() : null;
+                }, planId).stream().filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+    }
+
     @Test
-    @DisplayName("senza la scelta la corsa salta i giorni della palestra; con la scelta li prende, mai dura, e la scelta resta")
+    @DisplayName("senza la scelta la corsa salta i giorni della palestra; con la scelta li prende, le dure insieme dette, e la scelta resta")
     void theRunSitsBesideTheGym() {
         UUID athlete = ItUsers.insert(jdbc, "piano-accanto");
         var gym = book.create(athlete, plan(SportType.STRENGTH));
         assertThat(gym.created()).isTrue();
         Set<LocalDate> gymDays = daysOf(gym.planId());
         assertThat(gymDays).isNotEmpty();
+        Set<LocalDate> gymTests = testDaysOf(athlete);
 
         PlanProposals.Proposal skipped = proposals.propose(athlete, plan(SportType.RUNNING), Locale.ITALIAN);
         assertThat(skipped.written()).as("come fino ad allora: i giorni sono della palestra").isZero();
@@ -68,24 +82,77 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         PlanBookService.Request beside = plan(SportType.RUNNING).besideOthers(true);
         PlanProposals.Proposal proposed = proposals.propose(athlete, beside, Locale.ITALIAN);
         assertThat(proposed.written()).as("con la scelta le corse entrano").isPositive();
-        assertThat(proposed.saysBeside()).as("e la proposta dice che stanno accanto, con «Saltale»").isTrue();
-        assertThat(proposed.beside().sessions()).isEqualTo(proposed.written());
+        assertThat(proposed.beside().sessions()).as("e la proposta dice che stanno accanto").isEqualTo(proposed.written());
+        assertThat(proposed.beside().hardTogether()).as("tre palestre pesanti nei soli tre giorni: le dure insieme, dette")
+                .isNotEmpty();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM macro_cycles WHERE user_id = ?", Integer.class, athlete))
                 .as("la proposta non scrive niente").isEqualTo(1);
 
+        PlanProposals.Proposal withoutHard = proposals.propose(athlete,
+                plan(SportType.RUNNING).beside(app.myono.model.BesideChoice.WITHOUT_HARD), Locale.ITALIAN);
+        assertThat(withoutHard.beside().hardTogether()).as("«Non metterle»: nessuna dura insieme").isEmpty();
+        assertThat(withoutHard.beside().hardSkipped()).as("saltano, e i loro giorni si dicono").isNotEmpty();
+        assertThat(withoutHard.written()).as("e il piano ne scrive di meno").isLessThan(proposed.written());
+
         var run = book.create(athlete, beside);
         assertThat(run.created()).isTrue();
-        assertThat(jdbc.queryForObject("SELECT beside_others FROM macro_cycles WHERE id = ?", Boolean.class, run.planId()))
-                .as("la scelta sta sul piano").isTrue();
+        assertThat(jdbc.queryForObject("SELECT beside_others AND hard_beside_ok FROM macro_cycles WHERE id = ?",
+                Boolean.class, run.planId())).as("la scelta sta sul piano").isTrue();
         Set<LocalDate> runDays = daysOf(run.planId());
         assertThat(runDays).isNotEmpty().allSatisfy(day -> assertThat(gymDays).contains(day));
-        List<String> kinds = jdbc.queryForList("SELECT session_kind FROM planned_sessions WHERE macro_cycle_id = ?",
-                String.class, run.planId());
-        assertThat(kinds).as("mai una corsa dura accanto a una palestra pesante")
-                .noneMatch(kind -> kind != null && MixedWeeks.workoutOf(SportType.RUNNING, SessionKind.valueOf(kind)).hard());
+        assertThat(PlanProposals.days(List.copyOf(hardDaysOf(run.planId())), Locale.ITALIAN))
+                .as("una corsa dura accanto a una palestra pesante solo nei giorni detti")
+                .isEqualTo(run.alongside() == null ? List.of()
+                        : PlanProposals.days(run.alongside().hardTogether(), Locale.ITALIAN));
 
         calendar.write(athlete, run.planId(), Locale.ITALIAN);
         assertThat(daysOf(run.planId())).as("una riscrittura tiene la scelta").isEqualTo(runDays);
-        assertThat(daysOf(gym.planId())).as("il piano di palestra non si tocca").isEqualTo(gymDays);
+        calendar.write(athlete, gym.planId(), Locale.ITALIAN);
+        Set<LocalDate> tests = testDaysOf(athlete);
+        tests.removeAll(gymTests);
+        assertThat(daysOf(gym.planId()))
+                .as("e riscrivere la palestra non le toglie i giorni che la corsa ha preso accanto: solo quelli dei suoi test, "
+                        + "che valgono come la seduta del loro giorno (05/11)")
+                .isEqualTo(gymDays.stream().filter(day -> !tests.contains(day)).collect(Collectors.toSet()));
+    }
+
+    private Set<LocalDate> testDaysOf(UUID athlete) {
+        return jdbc.queryForList("SELECT event_on FROM athlete_events WHERE user_id = ? AND kind = 'TEST'",
+                java.sql.Date.class, athlete).stream().map(java.sql.Date::toLocalDate).collect(Collectors.toSet());
+    }
+
+    @Test
+    @DisplayName("un blocco verso una maratona accanto alla palestra: le leggere nei suoi giorni, le dure altrove o dette")
+    void aRaceBlockSitsBesideTheGym() {
+        UUID athlete = ItUsers.pro(jdbc, "blocco-accanto");
+        var gym = book.create(athlete, plan(SportType.STRENGTH));
+        Set<LocalDate> gymDays = daysOf(gym.planId());
+        Set<LocalDate> gymTests = testDaysOf(athlete);
+        LocalDate today = clock.today(athlete);
+        PlanBookService.Request marathon = new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), null, null, null,
+                null, null, null, "Roma", today.plusWeeks(16), app.myono.model.RaceGoal.MARATHON, (short) 5, null, null,
+                false, Set.of(), PlanBookService.Choice.ASK);
+
+        PlanProposals.Proposal skipped = proposals.propose(athlete, marathon, Locale.ITALIAN);
+        assertThat(skipped.offersBeside()).as("un blocco verso una gara ha la scelta anche lui").isTrue();
+
+        PlanProposals.Proposal without = proposals.propose(athlete,
+                marathon.beside(app.myono.model.BesideChoice.WITHOUT_HARD), Locale.ITALIAN);
+        assertThat(without.written()).as("accanto, il blocco scrive di più").isGreaterThan(skipped.written());
+        assertThat(without.beside().sessions()).as("e mette delle sedute nei giorni della palestra").isPositive();
+        assertThat(without.beside().hardTogether()).as("con «Non metterle» nessuna dura insieme").isEmpty();
+
+        var block = book.create(athlete, marathon.beside(app.myono.model.BesideChoice.WITHOUT_HARD));
+        assertThat(block.created()).isTrue();
+        assertThat(jdbc.queryForList("SELECT planned_on FROM planned_sessions WHERE macro_cycle_id = ? AND session_kind IN "
+                + "('QUALITY', 'LONG_RUN', 'COMPROMISED')", java.sql.Date.class, block.planId()).stream()
+                .map(java.sql.Date::toLocalDate).toList())
+                .as("nessuna dura del blocco nel giorno di una palestra pesante, né il giorno dopo se si poteva evitare")
+                .noneMatch(gymDays::contains);
+        calendar.write(athlete, gym.planId(), Locale.ITALIAN);
+        Set<LocalDate> tests = testDaysOf(athlete);
+        tests.removeAll(gymTests);
+        assertThat(daysOf(gym.planId())).as("e la palestra riscritta tiene i suoi giorni, meno quelli dei test del blocco")
+                .isEqualTo(gymDays.stream().filter(day -> !tests.contains(day)).collect(Collectors.toSet()));
     }
 }

@@ -530,6 +530,79 @@ class ThePlansPagesRenderTest {
         assertThat(html.indexOf("agenda-month-card")).as("sopra le settimane").isLessThan(html.indexOf("id=\"settimane\""));
     }
 
+    /** Il nuoto con la scelta sui giorni con altri allenamenti. */
+    private static PlanCard swim(app.myono.model.BesideChoice beside) {
+        PlanCard plan = swim();
+        return new PlanCard(plan.id(), plan.title(), plan.purposeKeys(), plan.disciplineKey(), plan.sportName(),
+                plan.startLabel(), plan.endLabel(), plan.open(), plan.raceBlock(), plan.ofSchedules(), plan.paused(),
+                plan.week(), plan.weeks(), plan.events(), beside);
+    }
+
+    private static String planPage(PlanCard plan, java.util.function.Consumer<WebContext> more) {
+        return render("training/plan", model -> {
+            model.setVariable("plan", plan);
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            more.accept(model);
+        });
+    }
+
+    /**
+     * L'interruttore «Accanto agli altri allenamenti» (30/11, Luca: sulla pagina del piano non c'era un modo di cambiare idea
+     * dopo, si rifaceva il piano): il tocco manda l'opposto di adesso, e acceso da qui due dure insieme no («senza-dure»). Un
+     * piano chiuso, o a generatore spento, non lo mostra.
+     */
+    @Test
+    @DisplayName("l'interruttore «Accanto agli altri allenamenti»: spento manda «senza-dure», acceso manda «false»")
+    void theBesideSwitch() {
+        String off = planPage(swim(), model -> { });
+        String form = TemplatePages.element(off, "<form class=\"plan-beside\"");
+        assertThat(form).contains("action=\"/piani/" + SWIM + "/accanto\"").contains("Accanto agli altri allenamenti")
+                .containsPattern("name=\"si\" value=\"senza-dure\"")
+                .containsPattern("role=\"switch\"[^>]*aria-checked=\"false\"");
+
+        String on = TemplatePages.element(planPage(swim(app.myono.model.BesideChoice.ON), model -> { }),
+                "<form class=\"plan-beside\"");
+        assertThat(on).containsPattern("name=\"si\" value=\"false\"").containsPattern("aria-checked=\"true\"");
+
+        assertThat(planPage(swim(), model -> model.setVariable("generatorOn", false)))
+                .as("a generatore spento le settimane non si riscrivono: niente interruttore").doesNotContain("plan-beside");
+    }
+
+    /**
+     * Dopo il sì di «Mettile lo stesso», o dopo l'interruttore (30/11, Luca: la riga diceva ancora «negli altri giorni hai già
+     * altri allenamenti», meno precisa): quante stanno accanto, i giorni con due dure insieme con «Non metterle», quelle
+     * saltate per un test o una gara; e dopo l'interruttore «Ho riscritto le settimane», non «Piano creato».
+     */
+    @Test
+    @DisplayName("dopo il sì: quante accanto, le dure insieme con «Non metterle», e niente «negli altri giorni»")
+    void afterTheYesTheLinesSayWhatIsBeside() {
+        var beside = new app.myono.service.PlanProposals.Beside(true, true, 6, List.of("lun 30 nov"), List.of());
+        String created = planPage(swim(app.myono.model.BesideChoice.ON), model -> {
+            model.setVariable("successKey", "trainingPlan.created");
+            model.setVariable("writtenCount", 16);
+            model.setVariable("droppedCount", 1);
+            model.setVariable("countedCount", 0);
+            model.setVariable("beside", beside);
+        });
+        assertThat(created).doesNotContain("??").endsWith("</main>")
+                .as("quante sono entrate, anche con qualcosa saltato: la riga «su N» non c'è più")
+                .contains("Piano creato: 16 sedute nel calendario.")
+                .contains("6 sedute stanno in giorni in cui hai già altri allenamenti: le ho messe accanto")
+                .contains("In un giorno hai una seduta dura accanto a un&#39;altra dura:").contains("<li>lun 30 nov</li>")
+                .containsPattern("(?s)action=\"/piani/" + SWIM + "/accanto\".*?value=\"senza-dure\".*?>Non metterle<")
+                .contains("Una seduta non l&#39;ho messa: cade in un giorno di test o di gara.")
+                .doesNotContain("negli altri giorni hai già altri allenamenti").doesNotContain(">Saltale<");
+
+        String rewritten = planPage(swim(app.myono.model.BesideChoice.ON), model -> {
+            model.setVariable("writtenCount", 16);
+            model.setVariable("droppedCount", 0);
+            model.setVariable("besideSaved", true);
+            model.setVariable("beside", new app.myono.service.PlanProposals.Beside(true, true, 0));
+        });
+        assertThat(rewritten).contains("Ho riscritto le settimane: 16 sedute nel calendario.").doesNotContain("Piano creato");
+    }
+
     /**
      * Il piano appena nato (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello grande che si riadatterà ogni
      * volta alle mie disponibilità», e con la prima settimana inserita «deve sempre aprirmi anche il form di selezione della

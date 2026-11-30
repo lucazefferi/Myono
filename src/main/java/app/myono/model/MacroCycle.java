@@ -37,6 +37,9 @@ import java.util.UUID;
  */
 @Entity
 @Table(name = "macro_cycles")
+// Due gesti della stessa pagina sulla stessa riga (30/11): l'interruttore «Accanto agli altri allenamenti» e «Chiudi», o
+// il titolo, scrivono ognuno le sue colonne, e la riga intera dell'uno non rimette quello che l'altro ha appena scritto.
+@org.hibernate.annotations.DynamicUpdate
 public class MacroCycle {
 
     @Id

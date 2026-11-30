@@ -26,6 +26,7 @@ import app.myono.dto.AthleteEventView;
 import app.myono.dto.Pages;
 import app.myono.dto.TextLimits;
 import app.myono.dto.WeekdayChoice;
+import app.myono.model.BesideChoice;
 import app.myono.model.EventKind;
 import app.myono.model.PlanPurpose;
 import app.myono.model.RaceGoal;
@@ -557,21 +558,19 @@ public class PlanBookController {
     /**
      * «Mettile lo stesso» e «Saltale» sotto la proposta (30/11, Luca: «più che un vietare metterei un alert [...] magari
      * l'utente voleva creare due piani»): la stessa richiesta con le sedute anche nei giorni che hanno già altri allenamenti,
-     * o no, e la proposta si rifà. {@code si} è {@code true} o {@code false}, il resto un 404. Niente si scrive finché non
-     * arriva il sì.
+     * o no, e la proposta si rifà; e «Non metterle» sotto i giorni con due dure insieme, che le salta. {@code si} è una
+     * {@link BesideChoice}, il resto un 404. Niente si scrive finché non arriva il sì.
      */
     @PostMapping("/piani/proposta/accanto")
     public String beside(@RequestParam("si") String yes, jakarta.servlet.http.HttpSession session,
             RedirectAttributes redirect) {
-        if (!"true".equals(yes) && !"false".equals(yes)) {
-            throw new app.myono.exception.NotFoundException("scelta");
-        }
+        BesideChoice choice = BesideChoice.of(yes).orElseThrow(() -> new app.myono.exception.NotFoundException("scelta"));
         UUID userId = currentUser.get().id();
         PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
         if (pending == null) {
             return "redirect:/piani/nuovo";
         }
-        PlanBookService.Request remade = pending.request().besideOthers(Boolean.parseBoolean(yes));
+        PlanBookService.Request remade = pending.request().beside(choice);
         var outcome = proposals.outcomeOf(userId, remade);
         if (!outcome.created()) {
             session.removeAttribute(PENDING);
@@ -580,6 +579,41 @@ public class PlanBookController {
         session.setAttribute(PENDING, new PendingPlan(userId, remade, pending.draft(), pending.note(), pending.cards(),
                 pending.fromEvent(), pending.sports()));
         return "redirect:/piani/proposta";
+    }
+
+    /**
+     * L'interruttore «Accanto agli altri allenamenti» della pagina del piano (30/11, Luca: cambiare idea dopo, senza rifare
+     * il piano): la scelta e le settimane riscritte da oggi ({@link PlanBookService#beside}), e la pagina dice com'è andata con
+     * le righe di dopo il sì. {@code si} è una {@link BesideChoice}, il resto un 404; un piano che non è dell'atleta, chiuso,
+     * in pausa o di schede, «Il piano non c'è più».
+     */
+    @PostMapping("/piani/{planId}/accanto")
+    public String besideOnThePlan(@PathVariable UUID planId, @RequestParam("si") String yes, Locale locale,
+            RedirectAttributes redirect) {
+        BesideChoice choice = BesideChoice.of(yes).orElseThrow(() -> new app.myono.exception.NotFoundException("scelta"));
+        var written = book.beside(currentUser.get().id(), planId, choice);
+        if (written.isEmpty()) {
+            redirect.addFlashAttribute("planError", "trainingPlan.error.gone");
+            return "redirect:/piani/" + planId;
+        }
+        sayWhatWasWritten(written.get(), choice.beside(), locale, redirect);
+        redirect.addFlashAttribute("besideSaved", true);
+        return "redirect:/piani/" + planId;
+    }
+
+    /**
+     * Quante sedute sono entrate, quante no e quante scritte a mano contano, per le righe della pagina del piano; e per un
+     * piano accanto agli altri cosa c'è nei loro giorni (30/11), che prende il posto della riga «negli altri giorni hai già
+     * altri allenamenti».
+     */
+    private static void sayWhatWasWritten(PlanCalendar.Written written, boolean beside, Locale locale,
+            RedirectAttributes redirect) {
+        redirect.addFlashAttribute("writtenCount", written.written());
+        redirect.addFlashAttribute("droppedCount", written.dropped());
+        redirect.addFlashAttribute("countedCount", written.counted());
+        if (beside) {
+            redirect.addFlashAttribute("beside", app.myono.service.PlanProposals.Beside.of(true, true, written.alongside(), locale));
+        }
     }
 
     /** La proposta in attesa di questo atleta, o null: una della sessione di un altro non vale. */
@@ -624,7 +658,8 @@ public class PlanBookController {
         // Le schede di palestra che mancano le scrive Myono come schede vere (02/11, DA-FARE §65 passo 4): «Nuove», o meno
         // schede spuntate che palestre a settimana. Dopo il piano e fuori dalla sua transazione, perché chiamano il modello
         // (il ripiego di Java senza): se non si scrivono, le palestre restano quelle del generatore.
-        PlanCalendar.Written written = new PlanCalendar.Written(outcome.written(), outcome.dropped(), outcome.counted());
+        PlanCalendar.Written written = new PlanCalendar.Written(outcome.written(), outcome.dropped(), outcome.counted(),
+                outcome.alongside());
         int missing = PlanBookService.myonoCardsOf(request, cards);
         if (missing > 0 && programme.isAvailable()) {
             // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
@@ -639,9 +674,7 @@ public class PlanBookController {
         // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
         // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.
         if (programme.isAvailable()) {
-            redirect.addFlashAttribute("writtenCount", written.written());
-            redirect.addFlashAttribute("droppedCount", written.dropped());
-            redirect.addFlashAttribute("countedCount", written.counted());
+            sayWhatWasWritten(written, request.besideOthers(), locale, redirect);
         }
         // La carta grande «Il tuo piano si adatta a te» (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello
         // grande che si riadatterà ogni volta alle mie disponibilità»), e con il piano che parte da questa settimana anche i

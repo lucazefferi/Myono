@@ -21,8 +21,10 @@ import app.myono.model.SportType;
  * «Mettile lo stesso» (30/11, Luca, sulla proposta che diceva «Non posso mettere nessuna delle 24 sedute: in quei giorni hai
  * già altri allenamenti»: «più che un vietare metterei un alert [...] magari l'utente voleva creare due piani»). Le sedute
  * di un altro piano non chiudono il giorno: stanno accanto ({@link MixedWeeks.Extras#beside}), non contano fra quelle del
- * piano nuovo, e pesano sulle sue regole di carico. Due sedute dure nello stesso giorno mai: quella del piano nuovo salta.
- * Senza la scelta, come fino ad allora, il giorno occupato resta fuori.
+ * piano nuovo, e pesano sulle sue regole di carico. Due sedute dure nello stesso giorno la ricerca le evita sempre; dove non
+ * può, la seduta del piano nuovo c'è se l'atleta l'ha approvato ({@link MixedWeeks.Extras#hardBesideOk}, «le chiede
+ * all'atleta», Luca, 30/11), e se no salta, con il suo giorno. Senza la scelta, come fino ad allora, il giorno occupato resta
+ * fuori.
  */
 class APlanSitsBesideTheOthersTest {
 
@@ -83,6 +85,34 @@ class APlanSitsBesideTheOthersTest {
         assertThat(runs).filteredOn(one -> one.day().getDayOfWeek() == DayOfWeek.TUESDAY)
                 .as("il martedì dopo le gambe pesanti niente che voglia le gambe fresche")
                 .noneMatch(one -> MixedWeeks.WANTS_FRESH_LEGS.contains(one.workout()));
+    }
+
+    @Test
+    @DisplayName("due dure insieme dove non c'è un altro modo: con il sì ci sono e si dicono, senza saltano e si dice il giorno")
+    void twoHardTogetherOnlyWhenApproved() {
+        Set<DayOfWeek> off = EnumSet.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
+        List<PlanWriter.Session> gyms = otherGyms(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY);
+        Set<LocalDate> gymDays = new java.util.HashSet<>();
+        gyms.forEach(one -> gymDays.add(one.day()));
+        DisciplineMix gym = new DisciplineMix(List.of(new DisciplineMix.Part(SportType.STRENGTH, 3)));
+
+        List<MixedWeeks.Week> without = MixedWeeks.write(spec(SportType.STRENGTH, 3, off, Set.of()), gym,
+                new MixedWeeks.Extras(List.of(), false, List.of(), null, false, gyms, false));
+        List<LocalDate> skipped = without.stream().flatMap(week -> week.hardSkipped().stream()).toList();
+        assertThat(skipped).as("senza il sì le dure saltano, e i loro giorni si dicono").isNotEmpty()
+                .allSatisfy(day -> assertThat(gymDays).contains(day));
+        assertThat(without.stream().flatMap(week -> week.sessions().stream()))
+                .as("e nessuna è accanto a una dura").noneMatch(MixedWeeks.Placed::hardBeside);
+
+        List<MixedWeeks.Week> with = MixedWeeks.write(spec(SportType.STRENGTH, 3, off, Set.of()), gym,
+                new MixedWeeks.Extras(List.of(), false, List.of(), null, false, gyms, true));
+        List<MixedWeeks.Placed> together = with.stream().flatMap(week -> week.sessions().stream())
+                .filter(MixedWeeks.Placed::hardBeside).toList();
+        assertThat(together).as("con il sì le stesse ci sono, segnate").isNotEmpty()
+                .allSatisfy(one -> assertThat(one.session().workout().hard()).isTrue());
+        assertThat(together.stream().map(one -> one.session().day()).toList())
+                .as("negli stessi giorni che senza il sì si dicevano saltati").containsExactlyInAnyOrderElementsOf(skipped);
+        assertThat(with.stream().flatMap(week -> week.hardSkipped().stream())).as("e niente salta").isEmpty();
     }
 
     @Test
