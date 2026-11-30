@@ -568,6 +568,14 @@ un'ipotesi, anche senza chiusura (le schede di palestra il controllo non le risc
 compresa, è `MEDICINE`. Prima era «fa o suggerisce una diagnosi, o nomina una patologia», e una lettura buona di una coscia
 dolorante veniva trattenuta. **Il server non aggiunge la chiusura da solo**: dovrebbe riconoscere una risposta sul dolore
 da un elenco di parole, che sbaglia nei due versi; una risposta a cui manca solo quella si salva con la riscrittura.
+> **[30/11]** **L'indolenzimento e il posto di un dolore già detto non sono una diagnosi**, e il controllo se lo dice dentro
+> la voce `DIAGNOSIS`: un gruppo muscolare o un'articolazione con il lato, per dire dove è stanco o fa male e cosa cambia
+> nell'allenamento («i quadricipiti sono ancora carichi dal lungo», «vacci piano con gli ischiocrurali sinistri»), passa
+> senza la chiusura - è quello che `WHEN_IT_HURTS` chiede ai riquadri, e la riscrittura dice lo stesso. Prima li tratteneva come una struttura
+> nominata senza chiusura, riscritture comprese, e la carta «Oggi» restava sulla frase di ripiego (Luca su Davide: *«Non si
+> aggiorna»*). Una lettura - un tendine, un legamento, un meccanismo, una possibile lesione - vuole ancora la chiusura. Le istruzioni del controllo **non** sono nell'impronta dei riquadri (Luca: *«aspetta i dati»*): un
+> riquadro già trattenuto resta sulla frase di ripiego finché un fatto non si muove - un allenamento, un pasto, un check-up,
+> una nota.
 - **Dove:** sulle superfici che scrivono un consiglio: chat, riquadri (la home, e il cibo su «Alimentazione») e coach della
   palestra, programma e schede, analisi notturna. Le trascrizioni, la descrizione della stima del pasto,
   il riassunto notturno e l'alternativa di un esercizio restano alle regole. Fino al 02/10 c'era anche
