@@ -191,9 +191,7 @@
                 <p class="plan-help" th:text="#{trainingPlan.form.mix.alone}">Trail, OCR and another sport on their own.</p>
                 <p class="plan-help plan-mix-total" data-mix-total hidden
                    th:with="mixMost=${T(app.myono.dto.DisciplineMix).MOST_IN_A_WEEK}"
-                   th:attr="data-mix-most=${mixMost},
-                            data-mix-total-text=#{trainingPlan.form.mix.total},
-                            data-mix-too-many=#{trainingPlan.form.mix.tooMany}"></p>
+                   th:attr="data-mix-most=${mixMost},data-mix-too-many=#{trainingPlan.form.mix.tooMany}"></p>
                 <div class="plan-part" data-plan-other-sport>
                     <label class="plan-q" for="plan-sport" th:text="#{trainingPlan.form.sport.name}">Which other sport</label>
                     <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
@@ -214,16 +212,18 @@
             <!--/* Quanto dura, solo senza una gara (la gara è la fine del piano): per settimane, con il numero grande e − e +
                  (lo script, che scrive anche fino a quando), o fino a un giorno. Un campo per volta (25/11). */-->
             <div class="plan-part" data-plan-unless="RACE" th:unless="${raceFixed}">
-                <fieldset class="plan-segment">
+                <fieldset class="plan-segment-field">
                     <legend class="plan-q" th:text="#{trainingPlan.form.duration}">How long</legend>
-                    <label>
-                        <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}" data-plan-duration>
-                        <span th:text="#{trainingPlan.form.duration.weeks}">In weeks</span>
-                    </label>
-                    <label>
-                        <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}" data-plan-duration>
-                        <span th:text="#{trainingPlan.form.duration.date}">Until a date</span>
-                    </label>
+                    <div class="plan-segment">
+                        <label>
+                            <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}" data-plan-duration>
+                            <span th:text="#{trainingPlan.form.duration.weeks}">In weeks</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}" data-plan-duration>
+                            <span th:text="#{trainingPlan.form.duration.date}">Until a date</span>
+                        </label>
+                    </div>
                 </fieldset>
                 <div class="plan-big" data-plan-duration-for="settimane"
                      th:attr="data-most=${mostWeeks},data-until=#{trainingPlan.form.weeks.until}">
@@ -238,6 +238,16 @@
                     </span>
                     <button class="plan-big-step" type="button" data-plan-weeks-plus hidden
                             th:attr="aria-label=#{trainingPlan.form.weeks.more}">+</button>
+                </div>
+                <!--/* Lo slider del mock, per arrivare a 20 settimane senza dodici tocchi. Senza nome: non parte, lo script lo tiene
+                     legato alla casella (che è quella che parte), e senza script non c'è. */-->
+                <div class="plan-range plan-weeks-range" data-plan-duration-for="settimane" data-plan-weeks-range-part hidden>
+                    <input type="range" min="1" th:max="${mostWeeks}" step="1" data-plan-weeks-range
+                           th:value="${draft.weeks() ?: '8'}" th:attr="aria-label=#{trainingPlan.form.weeks(${mostWeeks})}">
+                    <p class="plan-range-ticks" aria-hidden="true">
+                        <span>1</span><span th:text="${mostWeeks / 4}">13</span><span th:text="${mostWeeks / 2}">26</span>
+                        <span th:text="${mostWeeks * 3 / 4}">39</span><span th:text="${mostWeeks}">52</span>
+                    </p>
                 </div>
                 <div data-plan-duration-for="data">
                     <label class="plan-q" for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
@@ -269,16 +279,18 @@
             </fieldset>
             <p class="plan-help" th:text="#{trainingPlan.form.week.help}">The plan's sessions go only on these days.</p>
 
-            <fieldset class="plan-segment" th:if="${weekAlreadyPlanned}">
+            <fieldset class="plan-segment-field" th:if="${weekAlreadyPlanned}">
                 <legend class="plan-q" th:text="#{programme.setup.start}">You already have this week planned</legend>
-                <label>
-                    <input type="radio" name="start" value="now" th:checked="${draft.start() != 'next'}">
-                    <span th:text="#{programme.setup.start.now}">Rewrite it</span>
-                </label>
-                <label>
-                    <input type="radio" name="start" value="next" th:checked="${draft.start() == 'next'}">
-                    <span th:text="#{programme.setup.start.next}">Start on Monday</span>
-                </label>
+                <div class="plan-segment">
+                    <label>
+                        <input type="radio" name="start" value="now" th:checked="${draft.start() != 'next'}">
+                        <span th:text="#{programme.setup.start.now}">Rewrite it</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="start" value="next" th:checked="${draft.start() == 'next'}">
+                        <span th:text="#{programme.setup.start.next}">Start on Monday</span>
+                    </label>
+                </div>
             </fieldset>
 
             <!--/* Il passo e la settimana più alta, solo dove si corre, ripiegati (30/11): sono numeri che chi corre sa già. */-->
@@ -337,16 +349,18 @@
                 <p class="plan-help" th:text="#{trainingPlan.form.gym.none}">You have no gym cards yet: Myono writes them.</p>
             </th:block>
             <th:block th:unless="${gymCards.isEmpty()}">
-                <fieldset class="plan-segment">
+                <fieldset class="plan-segment-field">
                     <legend class="plan-q" th:text="#{trainingPlan.form.gym}">Use your cards or new ones?</legend>
-                    <label>
-                        <input type="radio" name="schede" value="mie" data-plan-gym-source th:checked="${!draft.newCards()}">
-                        <span th:text="#{trainingPlan.form.gym.mine}">I'll use mine</span>
-                    </label>
-                    <label>
-                        <input type="radio" name="schede" value="nuove" data-plan-gym-source th:checked="${draft.newCards()}">
-                        <span th:text="#{trainingPlan.form.gym.new}">New ones, Myono writes them</span>
-                    </label>
+                    <div class="plan-segment">
+                        <label>
+                            <input type="radio" name="schede" value="mie" data-plan-gym-source th:checked="${!draft.newCards()}">
+                            <span th:text="#{trainingPlan.form.gym.mine}">I'll use mine</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="schede" value="nuove" data-plan-gym-source th:checked="${draft.newCards()}">
+                            <span th:text="#{trainingPlan.form.gym.new}">New ones, Myono writes them</span>
+                        </label>
+                    </div>
                 </fieldset>
                 <div class="plan-part" data-plan-gym-mine>
                     <p class="plan-help" th:text="#{trainingPlan.form.gym.help}">Tick the ones to use.</p>

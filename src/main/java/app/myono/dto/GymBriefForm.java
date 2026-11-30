@@ -73,6 +73,24 @@ public class GymBriefForm implements java.io.Serializable {
     }
 
     /**
+     * Il modulo di nuovo, dalle scelte lette ({@link #readForAPlan}): un rifiuto di un piano già proposto rimette in «Nuovo
+     * piano» le risposte della palestra. Null senza scelte («Uso le mie»).
+     */
+    public static GymBriefForm of(GymBrief asked) {
+        if (asked == null) {
+            return null;
+        }
+        GymBriefForm form = new GymBriefForm();
+        form.setGymSplit(asked.split() == null ? null : asked.split().id());
+        form.setGymMinutes(Integer.toString(asked.minutes()));
+        form.setGymFocus(asked.focus() == null ? null : asked.focus().id());
+        form.setGymExperience(asked.experience() == null ? null : asked.experience().id());
+        form.setGymPlace(asked.place() == null ? null : asked.place().id());
+        form.setGymPreferences(asked.words());
+        return form;
+    }
+
+    /**
      * Le scelte per le palestre di un piano: le volte non si chiedono (le dice il piano, e {@link GymBrief#forThePlan} le
      * mette), una scheda per volta, e un'opzione sconosciuta torna a «decide Myono» come in {@link #read}.
      */

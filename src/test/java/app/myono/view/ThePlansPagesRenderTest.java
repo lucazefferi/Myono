@@ -173,7 +173,7 @@ class ThePlansPagesRenderTest {
                 .as("le tessere che il mix incastra lo dicono, le altre si scelgono da sole")
                 .containsPattern("data-plan-tile=\"RUNNING\" data-mixable=\"1\"")
                 .containsPattern("data-plan-tile=\"TRAIL\">")
-                .contains("data-mix-total-text=\"Totale: %N% giorni a settimana.").contains("data-mix-most=\"7\"");
+                .contains("data-mix-most=\"7\"");
 
         String three = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-3\"");
         assertThat(three).as("la durata: settimane con il numero grande, o fino a un giorno")
@@ -244,7 +244,7 @@ class ThePlansPagesRenderTest {
         assertThat(gym)
                 .contains("Vuoi usare le tue schede o crearne di nuove?")
                 .contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
-                .contains(">Nuove, me le scrive Myono<")
+                .contains(">Me le scrive Myono<")
                 .as("le prime due spuntate: due palestre, quante la pastiglia ne propone")
                 .containsPattern("value=\"" + legs + "\"\\s+checked")
                 .containsPattern("value=\"" + arms + "\"\\s+checked")

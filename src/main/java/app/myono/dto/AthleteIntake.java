@@ -31,7 +31,9 @@ package app.myono.dto;
  *     silence means "no allergies"
  */
 public record AthleteIntake(
-        String intent, String limitations, String dietConditions, boolean noDietConditions) {
+        String intent, String limitations, String dietConditions, boolean noDietConditions) implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** Longest answer accepted. Long enough for a real history, short enough to bound the prompt. */
     public static final int MAX_LENGTH = TextLimits.INTAKE_TEXT;

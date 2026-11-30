@@ -55656,11 +55656,32 @@ sue risposte non partirebbero. Lo script è `static/js/plan-new.js` (nomi in ing
 **Scostamenti dal mock, detti prima delle catture.** «Una sola» scheda resta nel builder: in un piano ogni palestra ha la sua.
 Le parole degli scopi sono quelle di prima («Gara», «Rientro a un'attività»), non quelle del mock («Preparare una gara»): le
 usano anche le pagine dei piani. Il conto dei passi segue le scelte: senza palestra i passi sono quattro, e la barra in cima
-lo dice («Passo 1 di 4» finché lo sport non è scelto).
+lo dice («Passo 1 di 4» finché lo sport non è scelto). Il passo 3 ha anche «Questa settimana ha già delle sedute» e la piega
+della corsa (chiusa), che il mock non aveva: sono domande che il modulo di prima faceva già.
+
+**Le due revisioni finali** (un critico del codice e un designer, indipendenti, sul commit della pagina). Il critico ha trovato
+difetti veri, tutti corretti con la loro prova vista rossa:
+- le volte di uno sport solo non stavano nella bozza: ogni rifiuto, e il foglio del conflitto rimandato, le rimettevano al «2»
+  di partenza, e «Unisci» creava il piano a 2;
+- senza script «Giorni a settimana» parte sempre (il 5 di partenza) e vinceva sulle volte della tessera: un nuoto a 3 era un
+  piano a 5 - ora vale solo verso maratona, mezza e Hyrox;
+- «Un altro sport» aveva − e + che il server non leggeva (`volte_OTHER`);
+- «nessun giorno» non si fermava al passo: il primo campo del gruppo era il valore vuoto nascosto, che non si valida;
+- le tre domande si salvavano prima dei rifiuti del servizio (il Pro, i piani aperti), e un rifiuto di prima le rimetteva
+  com'erano nel database, non come scritte: ora tornano nel flash e si salvano con il piano proposto;
+- verso una gara «durata» è il giorno della gara, e riapriva le settimane (`stepOf(why, draft)`);
+- un rifiuto di un piano già proposto rimetteva le domande della palestra alle scelte di partenza (`GymBriefForm.of`);
+- Invio su «Annulla» o su una piega andava al passo dopo; un mix oltre le sette volte passava «Avanti» fino al rifiuto; «fino
+  al …» non contava «Parti da lunedì»; un attributo morto (`data-mix-total-text`) e due nomi italiani nello script.
+Il designer: i bersagli sotto i 44 punti (le volte, i giorni, le pastiglie), la domanda dei due segmenti stampata dentro al
+binario, «Nuove, me le scrive Myono» su due righe (ora «Me le scrive Myono»), lo slider delle settimane del mock che mancava (ora
+c'è, legato alla casella che parte), la testata «Nuovo piano» ripetuta sopra ogni domanda (con lo script lascia il posto alla
+barra dei passi), le volte sotto la tessera che facevano le file a scalini (ora dentro, e le tessere tutte alte uguale), le righe
+del riepilogo senza «›» e con la domanda in grande, i bottoni fermi sopra il campo con la tastiera aperta.
 
 **Cosa resta fuori, di proposito.** Le schede che mancano si scrivono ancora nella richiesta del sì, non in sottofondo (la
-domanda è aperta con Luca). «Fino al …» sotto le settimane conta da questa settimana anche con «Parti da lunedì»: le date vere
-le dice la proposta.
+domanda è aperta con Luca). Dal designer, non fatti: i segnaposto «4 : 45» del passo (c'erano già), «Visiona proposta del piano»
+(la parola è di Davide, 06/11), «Non lo dico» (è del builder), il colore della riga «Myono scrive N schede» (c'era già).
 
 **Prove.** `TheNewPlanStepsTest` (le tessere, le volte di uno sport solo, la scheda chiesta che arriva a chi scrive, niente con
 «Uso le mie», le tre domande salvate solo se mandate, il passo di ogni rifiuto: tutte viste rosse senza la loro correzione);
