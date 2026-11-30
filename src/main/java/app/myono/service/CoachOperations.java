@@ -1799,6 +1799,40 @@ public class CoachOperations {
     }
 
     /**
+     * Un dolore che l'atleta non dice da {@link CoachNudges#QUIET_CLOSES_AFTER} giorni si chiude da solo (30/11, DA-FARE §115 A;
+     * Roberto, trainer della prova: <i>«se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»</i>).
+     * La stessa strada di «Passato» ({@link #forgetPain}): le sedute cambiate per lui tornano, le note si chiudono. Vuoto quando
+     * il dolore non c'è più.
+     *
+     * @return la frase per la chat, con le sedute che tornano
+     */
+    @Transactional
+    public java.util.Optional<String> letAQuietPainGo(UUID userId, BodyArea area, BodyArea.Side side) {
+        Locale locale = localeFor(userId);
+        String where = capitalized(painLabel(area, side, locale), locale);
+        return forgetPain(userId, area, side).map(back -> {
+            StringBuilder said = new StringBuilder(message(locale, "pain.quiet.closed", where));
+            if (back.rows() != null && !back.rows().isEmpty()) {
+                said.append(' ').append(message(locale, "pain.quiet.back"));
+                back.rows().forEach(row -> said.append("\n- ").append(row));
+            }
+            return said.toString();
+        });
+    }
+
+    /**
+     * Un dolore che l'atleta non dice da {@link CoachNudges#QUIET_LOWERS_EVERY} giorni scende di una fascia (30/11, DA-FARE §115
+     * A): da forte a moderato (5), da moderato a lieve (2). Senza una frase: la carta «com'è adesso?» lo chiede già.
+     */
+    public void easeAQuietPain(UUID userId, BodyArea area, BodyArea.Side side, int intensity) {
+        int lower = PainAdaptation.Band.of(intensity) == PainAdaptation.Band.SEVERE ? 5
+                : PainAdaptation.Band.of(intensity) == PainAdaptation.Band.MODERATE ? 2 : intensity;
+        if (lower < intensity) {
+            pains.lower(userId, area, side, lower);
+        }
+    }
+
+    /**
      * La frase delle sedute che tornano: la testa e una riga per seduta. Viaggia nel flash della pagina «Dolori e
      * infortuni», quindi si serializza.
      */

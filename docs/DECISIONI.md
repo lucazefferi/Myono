@@ -674,6 +674,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
+- 2026-11-30 — Il dolore calibrato: prudente quanto serve, non di più
 
 ### Interfaccia e marchio
 
@@ -55613,3 +55614,25 @@ partenza; rossa senza), `APlanSitsBesideTheOthersTest.aSessionMovedFromAPastWeek
 confluisce, senza bottoni; rossa senza), `ARaceBlockSitsBesideTheOthersTest.theBlockSportsAreTheOnesItWrites` (gli sport del
 blocco tenuti allineati a `sportOf`). Senza una prova sua: il blocco che non prende il posto di un giorno passato (con il giorno
 di oggi fisso la settimana di oggi non ne ha il lunedì) e il piano di schede, che dal 02/11 non si crea più nuovo.
+
+## 2026-11-30 — Il dolore calibrato: prudente quanto serve, non di più
+
+**Cosa non andava.** Roberto, trainer della prova B2B, 30/11: *«quella degli infortuni e dolori vari è bella ma non ti fa fare più
+niente: se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»*; *«per un semplice DOMS al petto [ai
+miei ragazzi] diceva allora riprendi quando stai meglio [...] in pratica lo fermava quasi»*; *«e a me peggio ancora: con ernia L5
+S1 e dolore alle spalle e collo, addio»*. Luca: *«avevo notato anche io fosse fin troppo conservativo [...] non possiamo correre il
+rischio che consigli di fare squat con 120 kg se segnali un dolore alla schiena. Bisogna calibrarlo bene»*. Le regole decise sono
+in `docs/lavoro/DA-FARE.md` §115, a lotti; qui ognuno con cosa fa.
+
+**A. Un dolore che l'atleta non dice più si spegne.** Un dolore detto una volta restava aperto finché l'atleta non tornava a dirlo
+passato: la carta «com'è adesso?» lo chiedeva ogni due giorni, e intanto la settimana restava frenata. Ora, nel giro del coach
+(`CoachNudges.letQuietPainsGo`, all'apertura della Home e della chat, prima della carta): dal terzo giorno senza un numero nuovo
+scende di una fascia, una volta per finestra di tre giorni (da forte a 5, da moderato a 2; `PainReportRepository.lower` non tocca
+`rated_at`, quindi i giorni si contano ancora dall'ultimo numero dell'atleta); dal settimo si chiude, per la strada di «Passato»
+(`CoachOperations.letAQuietPainGo`: le sedute cambiate tornano, le note si chiudono) e con una riga in chat che dice che si è
+chiuso e che, se torna, basta dirlo. **Solo i dolori**: un infortunio ha i tempi della sua natura (C). E un dolore diventa
+infortunio, al settimo giorno, solo con il «Sì» dell'atleta: era già così (il bottone della Home porta a una proposta in chat),
+e resta.
+
+Provato: `AQuietPainLetsGoTest` (rossa senza la chiusura), `PainReportRepositoryIT.aQuietPainIsLoweredWithoutMovingItsDay`
+(rossa se scendere spostava l'ultimo numero).

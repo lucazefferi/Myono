@@ -349,7 +349,9 @@ al più trenta come la pulizia dei segni); Migliorato e Peggiorato
 passano sempre dalla scala del numero, Passato dalla strada che toglie il dolore o guarisce l'infortunio. **La zona e il lato di un
 infortunio sono quelli di `AthleteInjury.zones` e `side`**, mai la sola colonna `body_area`, vuota per ogni infortunio scritto a
 mano: con la colonna Migliorato non chiedeva il numero, e senza il lato il numero apriva un dolore doppione (revisione del 16/11).
-Una carta rimasta senza risposta torna il giorno dopo (`CoachPendingActions.unanswered`). Una zona con un dolore o
+Una carta rimasta senza risposta torna il giorno dopo (`CoachPendingActions.unanswered`). **E un dolore che l'atleta non dice
+più si spegne** (30/11, DA-FARE §115 A): dal terzo giorno senza numero scende di una fascia, dal settimo si chiude per la strada
+di «Passato» (`CoachNudges.letQuietPainsGo`); un infortunio no. Una zona con un dolore o
 un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
