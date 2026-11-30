@@ -55551,20 +55551,28 @@ Galassia, 360 e 402.
 - **«Vale per sempre, ma si dice».** `hard_beside_ok` resta una scelta del piano. La pagina del piano dice a ogni visita i
   giorni da oggi con una dura del piano accanto a una dura d'altri, con «Non metterle» (`PlanCalendar.hardTogetherFrom`,
   `besideNow`): si leggono dalle righe ogni volta e non si salvano, perché una lista salvata invecchia mentendo dopo la
-  prossima riscrittura. Solo per un piano che le ha approvate: due query in più per lui (le sedute e al più le schede), zero per
-  gli altri. La Home no: `TheHomeCountsItsQueriesIT` è già sopra il tetto.
+  prossima riscrittura. Solo per un piano che le ha approvate: al più tre query in più per lui (il piano, le sedute e le
+  schede), zero per gli altri. La Home no: `TheHomeCountsItsQueriesIT` è già sopra il tetto. Una seduta che l'atleta ha
+  spostato lui accanto a una dura non si elenca: *«non c'era un altro modo»* sarebbe falso, e «Non metterle» non la sposta.
 - **Ogni seduta scritta da un piano sa se è dura** (V265, `planned_sessions.hard`): trovato dall'architetto. Da una riga sola
   non si capiva - una palestra del generatore senza scheda ha il tipo `STRENGTH`, pesante o leggera, e si leggeva sempre
   pesante. La scrive `PlanCalendar` con la regola del motore (`MixedWeeks.hard`, `ProgrammeWriter.hard`, il test), e chi legge
   le sedute d'altri (`PlanCalendar.sessionsOf`, `workoutOf`) prende leggera una palestra contata leggera. È cambiato anche il
-  motore: accanto a una palestra leggera d'altri una dura del piano ora ci sta, dove prima si cercava un altro giorno.
+  motore: accanto a una palestra leggera d'altri una dura del piano ora ci sta, dove prima si cercava un altro giorno. Il blocco
+  verso una gara segna le ripetute, il lungo, la corsa sotto fatica e il test, e lascia senza segno la palestra e il circuito
+  (`raceMarked`): per lui non sono dure fra le distanze, ma per le gambe pesano, e segnate «leggere» un piano accanto avrebbe
+  messo le ripetute il giorno dopo (trovato dalla revisione).
 - **Le sedute spostate a mano restano, in ogni riscrittura** (Luca: *«Adesso, in questo ramo»*). Una riga del piano da fare con
-  `moved_by_hand` non si cancella: in `MixedWeeks` è una fissata del piano (`Extras.kept`), sul suo giorno, conta fra le sedute
-  della sua settimana e non fra quelle «scritte da te» (`Week.kept`); nel blocco verso una gara il suo giorno è preso e la prima
-  seduta dello stesso tipo della sua settimana non si scrive, perché è lei. Un test spostato a mano tiene la sua data «Test»
+  `moved_by_hand` non si cancella, se sta ancora nel piano (fino alla sua fine, in uno dei suoi sport): in `MixedWeeks` è una
+  fissata del piano sul suo giorno, e conta fra le sedute della settimana **da cui è partita** (`Kept.from`, V265
+  `moved_from`, il giorno da cui l'atleta l'ha spostata la prima volta) e non fra quelle «scritte da te» (`Week.kept`); nel
+  blocco verso una gara il suo giorno è preso e nella settimana da cui è partita la prima seduta dello stesso tipo, da oggi in
+  poi, non si scrive, perché è lei. «Da cui è partita» l'ha chiesto la revisione: contata dove stava, una seduta spostata alla
+  settimana dopo tornava a essere scritta in quella di prima, e nel blocco prendeva il posto di un giorno già passato. Un test spostato a mano tiene la sua data «Test»
   (`PlanTests.mark` con i giorni da tenere) e la sua settimana è testata. Il foglio «Modifica» che cambia il giorno ora lo segna
-  spostato a mano, come il trascinamento (`PlannedSessionService.update(…, byHand)`): fino a qui spostava senza dirlo; il coach
-  in chat no, il giorno è suo.
+  spostato a mano, come il trascinamento (`PlannedSessionService.update(…, byHand)`), e la data «Test» segue la seduta
+  (`AthleteEventService.testsFollow`): fino a qui spostava senza dirlo. Il coach in chat no: il giorno è suo, e una seduta
+  spostata a mano e poi dal coach non è più «a mano».
 - **«Spostale anche lì».** Una dura del blocco a meno di `HARD_DAYS_APART` giorni da una dura d'altri va in un giorno della
   settimana distanziato da tutte le dure, del blocco e d'altri, e non fra quelli senza sedute dure dell'atleta
   (`hardDayFor`, `spacedDayNear(…, strict)`); se non c'è resta dov'è, senza chiedere. Senza sedute d'altri i blocchi sono
@@ -55578,10 +55586,17 @@ Galassia, 360 e 402.
 - **La fusione di due piani** (`merge`) cancella ancora le sedute del piano assorbito, spostate a mano comprese.
 - **I test e le gare d'altri** non contano per le distanze del blocco: contarli cambierebbe anche i blocchi che non stanno
   accanto a niente.
+- **Una seduta spostata a mano senza una seduta dello stesso tipo nella sua settimana** (un blocco che ha cambiato scheletro)
+  resta in più: non c'è niente da togliere al suo posto.
+- **Una palestra spostata a mano tiene la sua scheda** anche dopo «Uso le mie»: la scheda la cambia l'atleta.
+- **Le sedute spostate prima della V265** non hanno `moved_from` e contano dove sono.
 
 **Prove**: `ARaceBlockSitsBesideTheOthersTest.nearAHardOneMovesOnlyToASpacedDay` (rossa senza la regola),
 `APlanSitsBesideTheOthersTest.aLightGymIsReadLight`, `AHandMovedSessionStaysIT` su PostgreSQL (la seduta spostata resta e la
 settimana non ne ha una in più, quella spostata dal coach si riscrive, il lungo del blocco resta solo, il test spostato tiene la
-sua data; rosse togliendo la regola e i giorni da tenere), `APastSessionIsFinalAfterThreeDaysTest.theSheetMovesByHand` (rossa
-senza), `APlanSitsBesideTheOthersIT` (i giorni letti a ogni visita sono quelli detti dal motore; rossa senza la lettura),
-`ThePlansPagesRenderTest.afterTheYesTheLinesSayWhatIsBeside`.
+sua data, quella spostata alla settimana dopo conta in quella da cui è partita, una di uno sport che il piano non ha non si
+tiene; rosse togliendo ognuna delle regole), `APastSessionIsFinalAfterThreeDaysTest.theSheetMovesByHand` (il foglio segna, il
+coach toglie il segno; rossa senza), `TheSheetMovesTheTestTooTest` (rossa senza), `APlanSitsBesideTheOthersIT` (i giorni letti a
+ogni visita sono quelli detti dal motore, senza quelli spostati dall'atleta; la palestra del blocco senza segno; rosse senza),
+`ThePlansPagesRenderTest.afterTheYesTheLinesSayWhatIsBeside`. Il blocco che non prende il posto di un giorno passato non ha una
+prova sua: con un giorno di oggi fisso la settimana di oggi non ha giorni passati il lunedì.

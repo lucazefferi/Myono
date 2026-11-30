@@ -83,6 +83,48 @@ class AHandMovedSessionStaysIT extends DatabaseIntegrationTestBase {
                 Integer.class, plan.planId(), tuesday)).as("una sola, quel giorno").isEqualTo(1);
     }
 
+    /**
+     * Revisione del 30/11: la seduta contava nella settimana dove stava, e spostata alla settimana dopo quella di prima la
+     * riscriveva. Conta in quella da cui è partita (V265, {@code moved_from}).
+     */
+    @Test
+    @DisplayName("spostata a mano alla settimana dopo: quella di prima non la riscrive, quella dopo la ha in più")
+    void aSessionMovedToTheNextWeekCountsWhereItLeft() {
+        UUID athlete = ItUsers.insert(jdbc, "spostata-di-settimana");
+        LocalDate today = clock.today(athlete);
+        var plan = book.create(athlete, run());
+        Map<String, Object> wednesday = aWednesday(plan.planId(), today);
+        UUID id = (UUID) wednesday.get("id");
+        LocalDate from = ((java.sql.Date) wednesday.get("planned_on")).toLocalDate();
+        LocalDate nextTuesday = from.plusDays(6);
+        int left = inTheWeek(plan.planId(), from);
+        int reached = inTheWeek(plan.planId(), nextTuesday);
+        jdbc.update("UPDATE planned_sessions SET planned_on = ?, moved = true, moved_by_hand = true, touched = true, "
+                + "moved_from = ? WHERE id = ?", nextTuesday, from, id);
+
+        calendar.write(athlete, plan.planId(), Locale.ITALIAN);
+
+        assertThat(inTheWeek(plan.planId(), from)).as("la settimana di partenza non la riscrive").isEqualTo(left - 1);
+        assertThat(inTheWeek(plan.planId(), nextTuesday)).as("quella dopo la ha in più, come l'ha voluta l'atleta")
+                .isEqualTo(reached + 1);
+    }
+
+    @Test
+    @DisplayName("una seduta spostata a mano di uno sport che il piano non ha, o oltre la sua fine, non si tiene")
+    void aSessionOutsideThePlanIsNotKept() {
+        UUID athlete = ItUsers.insert(jdbc, "spostata-fuori");
+        LocalDate today = clock.today(athlete);
+        var plan = book.create(athlete, run());
+        UUID id = (UUID) aWednesday(plan.planId(), today).get("id");
+        jdbc.update("UPDATE planned_sessions SET sport_type = 'SWIMMING', moved = true, moved_by_hand = true, touched = true "
+                + "WHERE id = ?", id);
+
+        calendar.write(athlete, plan.planId(), Locale.ITALIAN);
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE id = ?", Integer.class, id))
+                .as("un nuoto in un piano di corsa: la riscrittura lo toglie").isZero();
+    }
+
     @Test
     @DisplayName("il test spostato a mano resta, con la sua data «Test», e il piano non ne scrive un altro")
     void aTestMovedByHandKeepsItsDate() {

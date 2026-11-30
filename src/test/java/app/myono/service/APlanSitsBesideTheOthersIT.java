@@ -113,6 +113,13 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
                 .isNotEmpty().isEqualTo(run.alongside().hardTogether());
         assertThat(calendar.hardTogetherFrom(athlete, gym.planId(), today)).as("un piano che non le ha approvate: niente")
                 .isEmpty();
+        // Una seduta spostata lì dall'atleta no: l'ha messa lui, e «non c'era un altro modo» sarebbe falso (revisione).
+        LocalDate first = run.alongside().hardTogether().get(0);
+        jdbc.update("UPDATE planned_sessions SET moved_by_hand = true WHERE macro_cycle_id = ? AND planned_on = ?",
+                run.planId(), first);
+        assertThat(calendar.hardTogetherFrom(athlete, run.planId(), today)).doesNotContain(first);
+        jdbc.update("UPDATE planned_sessions SET moved_by_hand = false WHERE macro_cycle_id = ? AND planned_on = ?",
+                run.planId(), first);
 
         calendar.write(athlete, run.planId(), Locale.ITALIAN);
         assertThat(daysOf(run.planId())).as("una riscrittura tiene la scelta").isEqualTo(runDays);
@@ -175,6 +182,11 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
 
         var block = book.create(athlete, marathon.beside(app.myono.model.BesideChoice.WITHOUT_HARD));
         assertThat(block.created()).isTrue();
+        // Il blocco segna dure le ripetute e il lungo, e lascia senza segno la palestra: per le gambe pesa (revisione).
+        assertThat(jdbc.queryForList("SELECT DISTINCT hard FROM planned_sessions WHERE macro_cycle_id = ? "
+                + "AND session_kind = 'STRENGTH'", Boolean.class, block.planId())).containsOnlyNulls();
+        assertThat(jdbc.queryForList("SELECT DISTINCT hard FROM planned_sessions WHERE macro_cycle_id = ? "
+                + "AND session_kind IN ('QUALITY', 'LONG_RUN')", Boolean.class, block.planId())).containsExactly(true);
         assertThat(daysOf(block.planId())).as("niente del blocco nel giorno della corsa scritta a mano").doesNotContain(ownRun);
         assertThat(jdbc.queryForList("SELECT planned_on FROM planned_sessions WHERE macro_cycle_id = ? AND session_kind IN "
                 + "('QUALITY', 'LONG_RUN', 'COMPROMISED')", java.sql.Date.class, block.planId()).stream()

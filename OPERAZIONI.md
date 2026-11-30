@@ -3579,8 +3579,9 @@ primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
 
-**V265: una seduta sa se è dura** (30/11, DECISIONI 2026-11-30 (2)). Aggiunge `planned_sessions.hard` (`BOOLEAN`, vuota): una
-colonna senza default su una tabella grande, quindi nessuna riscrittura, e il `lock_timeout` di 5 secondi la ferma se il deploy
+**V265: una seduta sa se è dura** (30/11, DECISIONI 2026-11-30 (2)). Aggiunge `planned_sessions.hard` (`BOOLEAN`) e
+`planned_sessions.moved_from` (`DATE`, il giorno da cui l'atleta ha spostato a mano una seduta), vuote: colonne senza default
+su una tabella grande, quindi nessuna riscrittura, e il `lock_timeout` di 5 secondi la ferma se il deploy
 trova la tabella occupata. Si riempie per le sedute che i piani scrivono da qui in poi; quelle che ci sono restano vuote e si
 leggono dal tipo, come prima, finché il piano non si riscrive. **Durante il deploy** la versione di prima non legge la colonna.
 **Tornare a una versione di prima** regge: la colonna resta, nessuno la legge, e le sedute spostate a mano tornano a sparire alla

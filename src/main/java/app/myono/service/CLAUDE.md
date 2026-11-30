@@ -410,8 +410,8 @@ ce l'ha. Le sedute fatte e quelle passate restano sempre.
 settimane le calcola Java - `ProgrammeWriter` per maratona, mezza e Hyrox, `PlanWriter` per tutto il resto -
 e le righe si scrivono in un punto solo, con la nota dal catalogo `planWorkout.*` e il piano che le ha
 scritte (`macro_cycle_id`): riscrivere sostituisce, tranne le sedute spostate a mano dall'atleta (30/11, `moved_by_hand`),
-che restano sul loro giorno e contano fra quelle del piano (`MixedWeeks.Extras.kept`, e nel blocco verso una gara al posto
-della seduta dello stesso tipo della loro settimana). Chi sposta una seduta per l'atleta in un modo nuovo sceglie se il giorno
+che restano sul loro giorno e contano fra quelle del piano nella settimana da cui sono partite (`MixedWeeks.Kept`, V265
+`moved_from`; nel blocco verso una gara al posto della seduta dello stesso tipo di quella settimana, mai di un giorno passato). Chi sposta una seduta per l'atleta in un modo nuovo sceglie se il giorno
 è suo (`moveByHand`) o del piano (`moveTo`). **I giorni «no» del piano valgono sempre, e dal 13/11 sono la sola regola
 dello scheletro** (31/10: per qualche ora i riposi della settimana tipo degli orari li sostituivano, e il «no sabato e domenica»
 di Luca spariva; fino al 13/11 vi si aggiungevano, con `WeekAvailabilityService.restForThePlan`, che non c'è più): chi scrive o

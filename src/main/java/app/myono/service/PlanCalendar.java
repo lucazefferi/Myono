@@ -9,7 +9,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -376,8 +375,14 @@ public class PlanCalendar {
         Set<LocalDate> hadDays = before.stream().map(PlannedSession::getPlannedOn).collect(Collectors.toSet());
         // Le sedute spostate a mano dall'atleta restano (30/11, Luca): il giorno l'ha scelto lui, e una riscrittura - il
         // mattino, un test, l'interruttore - non lo rifà. Le altre se ne vanno e si riscrivono, come sempre.
+        // Solo quelle che stanno ancora nel piano: fino alla sua fine, e in uno dei suoi sport (revisione del 30/11: con la gara
+        // anticipata o una disciplina tolta restavano nel calendario contate fra le sue).
+        Set<SportType> planSports = keptSportsOf(plan);
         List<PlannedSession> kept = before.stream()
-                .filter(one -> one.getStatus() == PlannedStatus.PLANNED && one.isMovedByHand()).toList();
+                .filter(one -> one.getStatus() == PlannedStatus.PLANNED && one.isMovedByHand())
+                .filter(one -> plan.getRaceOn() == null || !one.getPlannedOn().isAfter(plan.getRaceOn()))
+                .filter(one -> planSports.isEmpty() || planSports.contains(one.getSport()))
+                .toList();
         sessions.deleteAll(before.stream().filter(one -> !kept.contains(one)).toList());
         // I test e le gare segnati che non sono del piano (05/11): il test vale come la seduta del suo giorno, e il piano non
         // scrive niente lì - né in un giorno di gara. Un test della disciplina del piano è anche il suo test di quella settimana.
@@ -426,11 +431,9 @@ public class PlanCalendar {
         if (plan.isRaceBlock()) {
             // Le sedute scritte a mano negli sport del blocco restano giorni chiusi, come prima: il blocco non le conta fra le
             // sue, e accanto sarebbero due corse, o due sedute di qualità, nello stesso giorno (revisione del 30/11).
-            Set<SportType> blockSports = EnumSet.of(SportType.RUNNING, SportType.STRENGTH, SportType.TRAINING,
-                    SportType.HYROX);
             List<PlannedSession> aside = new ArrayList<>();
             for (PlannedSession one : others.beside()) {
-                if (one.getMacroCycleId() == null && blockSports.contains(one.getSport())) {
+                if (one.getMacroCycleId() == null && RACE_BLOCK_SPORTS.contains(one.getSport())) {
                     taken.add(one.getPlannedOn());
                 } else {
                     aside.add(one);
@@ -459,7 +462,11 @@ public class PlanCalendar {
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
             // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
             app.myono.dto.PlanWishes wishes = plan.wishes();
-            List<PlanWriter.Session> keptSessions = sessionsOf(userId, kept);
+            List<PlanWriter.Session> keptRead = sessionsOf(userId, kept);
+            List<MixedWeeks.Kept> keptSessions = new ArrayList<>();
+            for (int i = 0; i < kept.size(); i++) {
+                keptSessions.add(new MixedWeeks.Kept(keptRead.get(i), kept.get(i).getMovedFrom()));
+            }
             if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty() || !wishes.isEmpty()
                     || !aside.isEmpty() || !keptSessions.isEmpty()) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
@@ -555,8 +562,8 @@ public class PlanCalendar {
      * (30/11, Luca: «il sì vale per sempre, ma si dice»). Si leggono dalle righe ogni volta, non si salvano: una riscrittura
      * del mattino, un test che ricalibra, le schede di Myono dopo il sì, o una seduta d'altri spostata li cambiano, e una
      * lista salvata invecchierebbe mentendo. Dura come l'ha detto chi l'ha scritta (V265), e d'altri come la legge il
-     * motore ({@link #sessionsOf}). Vuoto per ogni altro piano, senza leggere niente: una query per il piano, una per le
-     * sedute e al più una per le schede.
+     * motore ({@link #sessionsOf}). Le sedute spostate a mano dall'atleta no: lì le ha messe lui. Vuoto per ogni altro piano;
+     * le query sono una per il piano, una per le sedute e al più una per le schede.
      */
     @Transactional(readOnly = true)
     public List<LocalDate> hardTogetherFrom(UUID userId, UUID planId, LocalDate today) {
@@ -579,19 +586,41 @@ public class PlanCalendar {
         Set<LocalDate> othersHard = MixedWeeks.hardDaysOf(sessionsOf(userId, others));
         Set<LocalDate> together = new java.util.TreeSet<>();
         List<PlannedSession> unmarked = new ArrayList<>();
+        boolean block = found.get().isRaceBlock();
         for (PlannedSession one : mine) {
-            if (!othersHard.contains(one.getPlannedOn())) {
+            // Una seduta spostata a mano lì l'ha messa l'atleta: «non c'era un altro modo» sarebbe falso, e «Non metterle» non
+            // la sposta (revisione del 30/11).
+            if (!othersHard.contains(one.getPlannedOn()) || one.isMovedByHand()) {
                 continue;
             }
-            if (one.getHard() == null) {
+            if (one.getHard() != null) {
+                if (one.getHard()) {
+                    together.add(one.getPlannedOn());
+                }
+            } else if (block) {
+                // Il blocco non segna la palestra e il circuito (raceMarked): dura come la conta lui.
+                if (one.getSessionKind() != null && ProgrammeWriter.hard(one.getSessionKind())) {
+                    together.add(one.getPlannedOn());
+                }
+            } else {
                 unmarked.add(one);
-            } else if (one.getHard()) {
-                together.add(one.getPlannedOn());
             }
         }
         // Le righe scritte prima della V265 non lo dicono: si leggono come le legge il motore.
         together.addAll(MixedWeeks.hardDaysOf(sessionsOf(userId, unmarked)));
         return List.copyOf(together);
+    }
+
+    /** Gli sport che un blocco verso una gara scrive (`sportOf`, e l'Hyrox del catalogo). */
+    private static final Set<SportType> RACE_BLOCK_SPORTS = Set.of(SportType.RUNNING, SportType.STRENGTH, SportType.TRAINING,
+            SportType.HYROX);
+
+    /**
+     * Gli sport delle sedute che il piano scrive: quelli del blocco verso una gara, o le discipline del piano ({@link
+     * #sportsOf}); vuoto quando non si sa, e allora una seduta spostata a mano resta qualunque sia.
+     */
+    private static Set<SportType> keptSportsOf(MacroCycle plan) {
+        return plan.isRaceBlock() ? RACE_BLOCK_SPORTS : sportsOf(plan);
     }
 
     /**
@@ -1226,11 +1255,14 @@ public class PlanCalendar {
         Set<LocalDate> keptFor = new HashSet<>();
         for (PlannedSession one : kept) {
             used.add(one.getPlannedOn());
-            LocalDate monday = one.getPlannedOn().with(DayOfWeek.MONDAY);
+            // Nella settimana da cui è partita, e mai al posto di un giorno già passato, che il blocco non riscrive comunque
+            // (revisione del 30/11: prendeva il lento di martedì, passato, e il venerdì si riscriveva accanto alla spostata).
+            LocalDate from = one.getMovedFrom() == null ? one.getPlannedOn() : one.getMovedFrom();
+            LocalDate monday = from.with(DayOfWeek.MONDAY);
             weeks.stream().filter(week -> week.week().monday().equals(monday))
                     .flatMap(week -> week.days().stream()).map(start::moved)
                     .filter(day -> one.getSessionKind() != null && day.kind() == one.getSessionKind()
-                            && !keptFor.contains(day.day()))
+                            && !day.day().isBefore(today) && !keptFor.contains(day.day()))
                     .findFirst().ifPresent(day -> keptFor.add(day.day()));
         }
         // I giorni delle sedute dure come il blocco li scrive, il test compreso: una seduta dura spostata da un giorno occupato
@@ -1303,12 +1335,12 @@ public class PlanCalendar {
                 if (fromCatalog.isPresent()) {
                     // Con il volume del blocco, come le sedute dello scheletro (ProgrammeWriter): «Meno volume» e «Più
                     // volume» toccano anche queste (25/11).
-                    rows.add(marked(ProgrammeWriter.hard(day.kind()), catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(),
+                    rows.add(raceMarked(day.kind(), catalogRow(userId, plan.getId(), on, SportType.HYROX, day.kind(),
                             fromCatalog.get().withVolume(setup.volumeFactor()),
                             week.week().phase() == app.myono.model.CyclePhase.TAPER, null, locale)));
                     continue;
                 }
-                rows.add(marked(ProgrammeWriter.hard(day.kind()), row(userId, plan.getId(), on, sport, day.kind(), day.km(),
+                rows.add(raceMarked(day.kind(), row(userId, plan.getId(), on, sport, day.kind(), day.km(),
                         day.minutes() == null ? null : day.minutes(), noteFor(plan.getGoal(), day, locale))));
             }
         }
@@ -1667,6 +1699,19 @@ public class PlanCalendar {
     }
 
     // ---------- le righe ----------
+
+    /**
+     * Una seduta del blocco verso una gara, segnata come la conta il blocco (V265) - tranne la palestra e il circuito, che
+     * restano senza segno: per il blocco non sono dure fra le distanze delle ripetute, ma per le gambe pesano, e con il segno
+     * «leggera» un piano accanto avrebbe messo le ripetute il giorno dopo (revisione del 30/11). Senza segno si leggono dal
+     * tipo, pesanti, come prima.
+     */
+    private static PlannedSession raceMarked(SessionKind kind, PlannedSession row) {
+        if (kind != SessionKind.STRENGTH && kind != SessionKind.METCON) {
+            row.markHard(ProgrammeWriter.hard(kind));
+        }
+        return row;
+    }
 
     /** La seduta, con quello che il piano ne dice: dura o no (V265), per chi la legge dopo dalla riga. */
     private static PlannedSession marked(boolean hard, PlannedSession row) {

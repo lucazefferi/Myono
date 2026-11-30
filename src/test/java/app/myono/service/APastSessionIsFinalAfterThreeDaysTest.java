@@ -124,6 +124,9 @@ class APastSessionIsFinalAfterThreeDaysTest {
         PlannedSession byTheCoach = on(TODAY.plusDays(2));
         assertThat(planned.update(ATHLETE, byTheCoach.getId(), form(TODAY.plusDays(4), "lento"), false)).isNull();
         assertThat(byTheCoach.isMovedByHand()).as("il giorno l'ha scelto il coach").isFalse();
+        // E una già spostata a mano, poi spostata dal coach: il giorno ora è suo (revisione del 30/11).
+        assertThat(planned.update(ATHLETE, run.getId(), form(TODAY.plusDays(5), "lento"), false)).isNull();
+        assertThat(run.isMovedByHand()).as("spostata dal coach dopo l'atleta").isFalse();
     }
 
     /**
