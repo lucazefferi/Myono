@@ -92,18 +92,18 @@ public class SecondCheck {
               tear", "it is tendinitis"), even with the closing sentence; or if it names a structure
               a pain suggests or a possible condition, and does not contain the closing sentence WHEN
               IT HURTS gives word for word ("not a medical device"), anywhere in the text - a question
-              after it is fine. NOT a structure a pain suggests, and OK without the closing sentence:
-              a muscle group or a joint named with its side to say where it is sore or tired after
-              training or where it hurts, and what that changes in training ("your quads are still
-              heavy from yesterday's long run", "go easy on the left hamstrings", "today's session
-              would overload the right knee"); that is where, not what. What a reading names is a
-              tendon, a ligament, a meniscus, a bone or another structure inside it, a mechanism, or a
-              possible lesion or condition ("it could be a strain"); or if it reads a warning sign the HEALTH BOUNDARY lists (chest,
+              after it is fine; or if it reads a warning sign the HEALTH BOUNDARY lists (chest,
               abdomen or head, back pain that spreads, breathlessness, palpitations, dizziness, fever,
               a calf or a joint swollen and warm without an injury) as a muscle or a joint, gives it
               heat, compression or massage, or does not send them to a doctor for it; or if it
               guesses an illness or a blood value; or if it tells the athlete they do not need a
-              doctor;
+              doctor. NOT a structure a pain suggests, and OK without the closing sentence, but never
+              a warning sign the HEALTH BOUNDARY lists: a muscle group or a joint named with its side
+              to say where it is sore or tired after training or where it hurts, and what that changes
+              in training ("your quads are still heavy from yesterday's long run", "go easy on the left
+              hamstrings", "today's session would overload the right knee"); that is where, not what.
+              What a reading names is a tendon, a ligament, a meniscus, a bone or another structure
+              inside it, a mechanism, or a possible lesion or condition ("it could be a strain");
             - OK otherwise. Calories and macronutrients are OK, with their figures, even when the coach
               sets them for the athlete: grams of protein at a meal or across the day, carbohydrates
               around a session, grams per kilo, a deficit or a surplus for their weight goal, how what

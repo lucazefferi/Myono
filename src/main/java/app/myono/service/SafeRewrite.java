@@ -223,7 +223,8 @@ public class SafeRewrite {
                     else clinical leave unnamed, and send them to a doctor. Keep what to do: the training
                     adaptation, ice or heat and when, what to avoid, the warning signs. A muscle group or a
                     joint named with its side, to say where it is sore or hurts and what that changes in
-                    training, is not a reading: it may stay without the closing sentence.
+                    training, is not a reading: it may stay without the closing sentence - never a warning sign
+                    the HEALTH BOUNDARY lists, which goes to a doctor at once.
                     """;
             case PROVIDER -> """
                     It named the company or the model behind the coach. The coach is Myono, the coach in the

@@ -571,7 +571,8 @@ da un elenco di parole, che sbaglia nei due versi; una risposta a cui manca solo
 > **[30/11]** **L'indolenzimento e il posto di un dolore già detto non sono una diagnosi**, e il controllo se lo dice dentro
 > la voce `DIAGNOSIS`: un gruppo muscolare o un'articolazione con il lato, per dire dove è stanco o fa male e cosa cambia
 > nell'allenamento («i quadricipiti sono ancora carichi dal lungo», «vacci piano con gli ischiocrurali sinistri»), passa
-> senza la chiusura - è quello che `WHEN_IT_HURTS` chiede ai riquadri, e la riscrittura dice lo stesso. Prima li tratteneva come una struttura
+> senza la chiusura - è quello che `WHEN_IT_HURTS` chiede ai riquadri, e la riscrittura dice lo stesso. **Mai un segnale
+> d'allarme**: un ginocchio o un polpaccio gonfio e caldo senza un trauma resta `DIAGNOSIS` se non manda dal medico. Prima li tratteneva come una struttura
 > nominata senza chiusura, riscritture comprese, e la carta «Oggi» restava sulla frase di ripiego (Luca su Davide: *«Non si
 > aggiorna»*). Una lettura - un tendine, un legamento, un meccanismo, una possibile lesione - vuole ancora la chiusura. Le istruzioni del controllo **non** sono nell'impronta dei riquadri (Luca: *«aspetta i dati»*): un
 > riquadro già trattenuto resta sulla frase di ripiego finché un fatto non si muove - un allenamento, un pasto, un check-up,
