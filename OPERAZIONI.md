@@ -1422,7 +1422,7 @@ la variabile ogni versione è piccola. Con più commit in un merge conta quello 
 lettura: `SELECT major, minor, build_key, created_at FROM app_releases ORDER BY number DESC LIMIT 3;`. Si annulla senza danni:
 un'immagine di prima legge solo `number`, e il logo torna «v19».
 
-**30/11: «Riorganizza la settimana» senza i giorni da spuntare** (DECISIONI 2026-11-29 (5)). Nessuna migrazione. Escono
+**30/11: «Riorganizza la settimana» senza i giorni da spuntare** (DECISIONI 2026-11-29 (6)). Nessuna migrazione. Escono
 `POST /planned/ripianifica/giorno` e l'alias `POST /orari/giorno`: **nel minuto del rilascio** un foglio aperto prima del deploy
 che tocca un giorno riceve «Non trovato», e ricaricando la pagina il foglio è quello nuovo. I giorni scritti prima in
 `athlete_week_days.trains` valgono ancora per la loro settimana; nessuna pagina ne scrive più (DA-FARE §71).

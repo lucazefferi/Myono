@@ -62,15 +62,33 @@
     <!--/* Le sedute che non ci stavano, dette prima del sì (29/11): fino ad allora la frase arrivava dopo, e la proposta
          mostrava un mese quasi vuoto senza dire perché. */-->
     <th:block th:replace="~{training/plan-proposal :: droppedLine('trainingPlan.proposal', ${proposal.written()}, ${proposal.dropped()})}"></th:block>
-    <th:block th:each="month : ${proposal.months()}">
+    <th:block th:each="month : ${proposal.openMonths()}">
         <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
     </th:block>
+    <!--/* Gli altri mesi, ripiegati (29/11, Luca: «non mi fa vedere tutto il calendario ma solo i primi tre mesi», e fra le due
+         strade «i primi tre aperti, gli altri ripiegati»): si aprono qui, senza cambiare pagina e senza script. Il comando è
+         quello di «No, cambio qualcosa» più sotto, un bottone secondario, e dice quanti sono e fino a quando. */-->
+    <details class="plan-proposal-more-months" th:if="${!proposal.foldedMonths().isEmpty()}"
+             th:with="last=${proposal.foldedMonths()[proposal.foldedMonths().size() - 1]}">
+        <!--/* Due frasi, una per stato, scambiate dal foglio di stile su [open]: aperta, «Mostra gli altri…» sopra ai mesi già
+             aperti diceva il contrario di quello che fa il tocco (revisione del 29/11). */-->
+        <summary class="btn btn-secondary">
+            <span class="plan-months-show" th:text="#{trainingPlan.proposal.moreMonths(${proposal.foldedMonths().size()},
+                    ${last.label(#locale)})}">Show the other months, until June 2027</span>
+            <span class="plan-months-hide" th:text="#{trainingPlan.proposal.lessMonths(${proposal.foldedMonths().size()})}">Hide
+                them</span>
+        </summary>
+        <th:block th:each="month : ${proposal.foldedMonths()}">
+            <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
+        </th:block>
+    </details>
+    <!--/* Oltre i mesi che si disegnano (un piano verso una gara lontana fino a due anni): quanti sono, e dove si vedono. */-->
+    <p class="muted plan-proposal-more" th:if="${proposal.laterMonths() > 0}"
+       th:text="#{trainingPlan.proposal.laterMonths(${proposal.laterMonths()})}">The other months are on the plan's page.</p>
     <!--/* Accese le sedute di questo piano, spente quelle che c'erano già (29/11): disegnate uguali, il 2 e il 4 dicembre di
          un altro piano sembravano del piano nuovo. La legenda solo quando ce ne sono. */-->
     <p class="muted plan-proposal-legend" th:if="${proposal.hasOthers()}" th:text="#{trainingPlan.proposal.legend}">Lit: the
         sessions of this plan. Dimmed: the ones you already have.</p>
-    <p class="muted plan-proposal-more" th:if="${proposal.moreMonths() > 0}"
-       th:text="#{trainingPlan.proposal.moreMonths(${proposal.moreMonths()})}">The other months are on the plan's page.</p>
 
     <!--/* LA RISPOSTA: «Sì» scrive il piano; «No, cambio qualcosa» apre il riquadro, e le parole rifanno la proposta, che torna
          qui (PlanBookController.change). Una piega e non uno script: senza JavaScript si apre uguale. */-->

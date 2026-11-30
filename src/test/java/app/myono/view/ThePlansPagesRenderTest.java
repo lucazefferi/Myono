@@ -267,6 +267,39 @@ class ThePlansPagesRenderTest {
     }
 
     /**
+     * Chi non ha schede di palestra (29/11, Luca: *«se non ho schede deve essere chiaro che la scrive lui»*): fino ad allora la
+     * parte delle schede non c'era affatto, e niente diceva che le avrebbe scritte Myono. Ora c'è, senza la domanda e senza
+     * le righe: una frase che lo dice anche senza script, «Nuove» già scelta in un campo nascosto, e la riga del conto, che lo
+     * script compone come per «Nuove» («Myono scrive 5 schede di palestra: una per seduta…»).
+     */
+    @Test
+    @DisplayName("«Nuovo piano» senza schede di palestra: è detto che le scrive Myono, senza chiedere quali usare")
+    void withoutCardsMyonoWritesThem() {
+        String html = render("training/plan-new", model -> {
+            model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, "STRENGTH", null,
+                    "settimane", "8", null, null, null, null, null, null, (short) 5, null, null, null, null));
+            model.setVariable("purposes", PlanPurpose.values());
+            model.setVariable("disciplines", SportType.declarable());
+            model.setVariable("goals", RaceGoal.values());
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+            model.setVariable("races", List.of());
+            model.setVariable("gymCards", List.of());
+        });
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        int at = html.indexOf("data-plan-gym");
+        assertThat(at).as("la parte delle schede c'è anche senza schede").isPositive();
+        String gym = html.substring(at, html.indexOf("data-plan-alike"));
+        assertThat(gym).contains("Le schede di palestra")
+                .contains("Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.")
+                .contains("<input type=\"hidden\" name=\"schede\" value=\"nuove\" data-plan-gym-source>")
+                .contains("data-plan-gym-count").contains("data-new-head-many=\"Myono scrive %N% schede di palestra\"")
+                .as("niente domanda e niente righe da spuntare").doesNotContain("Vuoi usare le tue schede")
+                .doesNotContain("value=\"mie\"").doesNotContain("data-plan-gym-card");
+    }
+
+    /**
      * Dalla creazione guidata con «Mettila anche in calendario» e nessun piano con la palestra (03/11): «Nuovo piano» dice
      * perché è lì, in un avviso che resta, e ha la palestra e le schede appena create già spuntate (e solo loro).
      */

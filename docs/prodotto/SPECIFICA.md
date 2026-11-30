@@ -274,7 +274,7 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.650] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
+> **[v4.651] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
 > anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere
 > fresco»), e Myono toglie una seduta, tiene leggero un giorno (niente ripetute, lungo, palestra o circuiti: un lento o una
 > camminata ci stanno), sposta o accorcia. In cima all'anteprima un riquadro «Perché» dice in una o due frasi cosa ha cambiato e
@@ -282,7 +282,9 @@ informativo senza vendor lock-in.
 > da spuntare («I tuoi giorni») non ci sono più *(fino alla v4.649 sopra la casella)*: i giorni in cui non puoi si dicono a
 > parole. Il microfono c'è anche nell'app Android
 > (sull'iPhone non ancora). Fino ad allora l'elenco aveva solo i giorni in cui non puoi, gli spostamenti, i minuti, i test e i
-> giorni senza una disciplina, e queste frasi rispondevano «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-29 (5)).
+> giorni senza una disciplina, e queste frasi rispondevano «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-29 (6)).
+
+> **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**, fino a 14: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina e aperto dice «Nascondi…»; un piano verso una gara lontana dice quanti mesi restano oltre i 14 e che si vedono dopo il sì - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
 
 > **[v4.649] (2026-11-29)** **«Sì, metti a calendario» mostra un'attesa**: con le schede che Myono deve scrivere, «Myono sta scrivendo le tue N schede: ci vuole circa un minuto.», e sotto «Se la pagina non va avanti, il piano lo trovi comunque in «Piani»», con il collegamento; altrimenti «Metto il piano in calendario…» - *fino alla v4.647 la pagina restava ferma senza un segno per tutta la scrittura delle schede* (`docs/DECISIONI.md`, 2026-11-29 (4)).
 
@@ -2726,7 +2728,7 @@ informativo senza vendor lock-in.
 > «Ripianifica la settimana» apre in Attività programmate un foglio con una casella: si scrive perché e come («Sabato sono via
 > per un matrimonio», «venerdì ho solo mezz'ora», «sposta il lungo a domenica»). «Mostra l'anteprima» la fa leggere al modello
 > in un elenco chiuso - i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo *(e dal [v4.511] i
-> giorni senza una disciplina; dal [v4.650] le sedute da togliere, i giorni leggeri e il perché)* - e la settimana
+> giorni senza una disciplina; dal [v4.651] le sedute da togliere, i giorni leggeri e il perché)* - e la settimana
 > la calcola Java con le regole di sempre: l'anteprima è la carta del piano negli orari, con le due file, le frecce, il perché
 > di ogni cambiamento («Sabato non puoi, me l'hai detto.») e «Il piano non torna» quando salta una seduta chiave. «Applica»
 > scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Riorganizza», sotto la casella (era «Rileggi», in fondo),
