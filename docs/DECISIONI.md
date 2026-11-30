@@ -604,6 +604,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
 - 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
 - 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
+- 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -55753,3 +55754,31 @@ Senza script i tre fogli sono pannelli nel flusso con le loro caselle, e la case
 **Prove**: `ThePlansPagesRenderTest.theAnsweredQuestionsAreACard` (la carta, le tre righe, un foglio per riga dentro al modulo,
 un campo per nome); col dito in Bento e Galassia, a 360 e 402: «Più forza» scrive nella casella, «Sì» e «Spalla», «Sì» e
 «Celiachia» tolgono «Niente da dichiarare», la carta si riscrive al «Salva», e il modulo manda solo i quattro campi.
+
+## 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
+
+**Cosa non andava.** Luca, 30/11: *«adatta il builder schede, palestra, quello che ti permette di creare delle schede al di fuori
+del piano, con la stessa interfaccia che c'è sul crea schede quando selezioni Myono mi deve creare le schede nella sezione del
+piano. Devono essere uguali»*. Il builder (`plan/new.html`) chiedeva le stesse cose con pastiglie in griglia, un menu a tendina
+per le volte e le tre caselle aperte; il passo palestra del piano con tessere, slider e la carta. E alle domande a scelta: la
+carta delle tre domande anche per chi non ha ancora risposto (*«Carta e fogli»*), e il builder uguale in tutto il passo (*«Tutto
+il passo»*).
+
+**Cosa fa adesso.** Le domande della palestra stanno in un frammento solo, `fragments/gym-brief :: questions`, che usano tutte e
+due le pagine: l'obiettivo a tessere con le sagome, la durata a slider sui passi di `GymBrief.MINUTES`, la divisione,
+l'esperienza e il luogo a pastiglie che scorrono, **con la frase di ogni scelta** (le frasi del builder, che il piano non aveva:
+ora le ha anche lui), gli esercizi sì o no, e la carta delle tre domande (`fragments/intake :: card`). Lo script è uno,
+`gym-brief.js` (lo slider e i tre fogli), caricato dalle due pagine; `plan-new.js` non li fa più. Nel builder il passo «Giorni»
+ha le volte a pastiglie da 1 a 7 (era un menu a tendina; la parola contata «3 volte» resta come nome della pastiglia per chi
+legge con un lettore di schermo) e «Quante schede?» a segmento, con la frase della scelta accesa; con «Una sola» la divisione
+non si chiede, come prima. I nomi dei campi sono gli stessi: `GymBriefForm` e `AthleteIntakeForm` non cambiano.
+
+**La carta delle tre domande per tutti.** Senza risposte le righe dicono «Non l'hai detto», e nei fogli di infortuni e
+alimentazione «No / Sì» parte senza scelta: una casella vuota è una domanda a cui nessuno ha risposto, e un «No» spuntato da
+solo lo direbbe al posto dell'atleta. Il frammento di prima, `fragments/intake :: questions`, non lo usava più nessuno ed è
+tolto, con le due frasi che diceva solo lui (`intake.lead`, `intake.diet`).
+
+**Prove.** `TheBuilderShowsEveryCardFirstTest.theTimesStepIsDrawn` (le pastiglie, il segmento, le domande del piano, lo
+script), `ThePlansPagesRenderTest` (la carta anche senza risposte, «No / Sì» senza scelta), `IntakeTest` e
+`PlanBuilderOrderTest` spostate sul frammento nuovo. Catture col dito del builder in Bento e Galassia, a 360 e 402: il passo
+«Giorni», il passo «Scopo», la carta e il foglio degli infortuni.

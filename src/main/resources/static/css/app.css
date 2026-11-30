@@ -15642,7 +15642,10 @@ button.plan-create-remove-exercise.badge-delete {
 /* Una o più: due carte. Con una sola scheda la divisione non ha senso, e non si chiede. */
 .gym-cards { display: grid; gap: 8px; }
 .gym-cards .plan-create-choice-card { min-height: 64px; }
-.gym-brief:has(input[name="gymCards"][value="one"]:checked) .gym-split { display: none; }
+.plan-create-wizard:has(input[name="gymCards"][value="one"]:checked) .gym-split { display: none; }
+/* La frase di «Una per giorno» o di «Una sola», quella della scelta accesa. */
+.plan-segment-field:has(input[name="gymCards"][value="day"]:checked) .gym-cards-what[data-what="one"],
+.plan-segment-field:has(input[name="gymCards"][value="one"]:checked) .gym-cards-what[data-what="day"] { display: none; }
 
 /* Le pastiglie: una griglia per domanda, tutte larghe uguali, mai a capo. */
 .programme-kinds.gym-grid { display: grid; gap: 8px; }
@@ -21320,6 +21323,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
   border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); font-size: 15px; color: var(--ink);
   text-transform: none; letter-spacing: 0; cursor: pointer; }
 .plan-goal-tile .ico { width: 24px; height: 24px; display: block; color: var(--accent-text); }
+/* La frase della scelta sotto le tessere dell'obiettivo prende la riga intera (le stesse frasi del builder, 30/11). */
+.plan-goal-tiles > .gym-what { grid-column: 1 / -1; }
 .plan-goal-tile:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .plan-range .plan-q { display: flex; justify-content: space-between; align-items: baseline; }
 .plan-range-value { font-family: inherit; color: var(--ink); text-transform: none; }
