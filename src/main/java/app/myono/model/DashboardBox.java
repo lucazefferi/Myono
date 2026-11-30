@@ -180,7 +180,7 @@ public enum DashboardBox {
     /**
      * How long this box waits before asking for its advice, as an HTMX trigger delay.
      *
-     * <p>Five boxes with a plain {@code load} trigger fire five requests in the same instant, and
+     * <p>Five boxes (four since 30/11) with a plain {@code load} trigger fire five requests in the same instant, and
      * five completions arriving at a provider together is the shape of request that gets rate
      * limited — which the athlete then reads as "the coach could not answer", on several boxes at
      * once, having done nothing wrong. Spreading them by a second and a bit each turns a burst into

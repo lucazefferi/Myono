@@ -113,7 +113,7 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      *
      * <p>Separate from {@link #needsRewriting} on purpose, because it answers a different question.
      * That one asks "should we spend a completion on this"; this one asks "may the athlete see what
-     * we already have". For four of the five boxes the answer is always yes — Tuesday's reading of
+     * we already have". For every box but the eating card the answer is always yes — Tuesday's reading of
      * the last session is still the right reading on Wednesday if nothing has been trained since,
      * and the timestamp under it says which day it belongs to.
      *

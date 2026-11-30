@@ -641,7 +641,7 @@ public class ChatService {
             } else {
                 crossing = secondCheck.screen(userId, answer, "chat");
             }
-            // Crossed: written again without what crossed, and checked again, up to twice (SafeRewrite: 02/10
+            // Crossed: written again without what crossed, and checked again, once since 30/11 (SafeRewrite: 02/10
             // for food, «deve sempre rispondere»; 06/10 for the rest, «MAI un messaggio del genere»). What it
             // cannot save is withheld with the fixed reply, as before.
             if (crossing != CoachTopicPolicy.Crossing.NONE) {

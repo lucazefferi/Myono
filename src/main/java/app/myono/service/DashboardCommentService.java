@@ -991,11 +991,11 @@ public class DashboardCommentService {
         // IL GIORNO, NON PIU' LA FASCIA (27/11). Fino ad allora c'era la fascia del giorno (mattina, pomeriggio, sera):
         // "non hai ancora mangiato niente" e' un giorno da impostare la mattina e un giorno andato storto la sera, e un
         // consiglio scritto a colazione restava li' fino a sera. Il prezzo l'ha detto il registro: il Carico, l'Ultima
-        // sessione e i Piani si riscrivevano 3,1-3,3 volte al giorno per atleta, una per fascia, e i commenti erano meta'
+        // sessione e i Piani (il commento delle schede, tolto il 30/11) si riscrivevano 3,1-3,3 volte al giorno per atleta, una per fascia, e i commenti erano meta'
         // della spesa dell'AI (DECISIONI 2026-11-27). Adesso il giorno: una riscrittura al giorno al piu', piu' i fatti
         // che cambiano (un allenamento, una nota, un check-up), e il prompt dice al coach che il testo resta sullo
         // schermo per il resto del giorno (AthleteMoment.HOLDS_FOR_THE_DAY). Il giorno e non niente: l'Ultima sessione
-        // e i Piani non si riscrivono al giorno nuovo per regola (ON_EVENT), e un "oggi" scritto ieri resterebbe li'.
+        // non si riscrive al giorno nuovo per regola (ON_EVENT), e un "oggi" scritto ieri resterebbe li'.
         //
         // GLI INFORTUNI. Stessa ragione delle note: un infortunio segnato o chiuso cambia cosa si
         // puo' consigliare, e un consiglio scritto prima del ginocchio dolorante lo contraddice.
@@ -1217,7 +1217,7 @@ public class DashboardCommentService {
         return reply != null && PlanFeatures.Feature.HOME_COMMENTS.messageKey().equals(reply.messageKey());
     }
 
-    /** I referti medici (20/11), per il consiglio di «Oggi» e delle schede; nullo nelle prove che costruiscono il servizio a mano. */
+    /** I referti medici (20/11), per il consiglio di «Oggi»; nullo nelle prove che costruiscono il servizio a mano. */
     private ReportFacts reportFacts;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
