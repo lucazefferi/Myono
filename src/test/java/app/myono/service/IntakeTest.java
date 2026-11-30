@@ -152,7 +152,10 @@ class IntakeTest {
         assertThat(Files.readString(
                         Path.of("src/main/resources/templates/plan/new.html"),
                         StandardCharsets.UTF_8))
-                .contains("~{fragments/intake :: questions('plan-new')}");
+                // Dal 30/11 dentro alle domande della palestra, le stesse di «Nuovo piano», che portano la carta delle tre domande.
+                .contains("~{fragments/gym-brief :: questions}");
+        assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/gym-brief.html"), StandardCharsets.UTF_8))
+                .contains("~{fragments/intake :: card}");
     }
 
     /**

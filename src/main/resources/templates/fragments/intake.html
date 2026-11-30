@@ -20,47 +20,213 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<div th:fragment="questions(id)" class="intake">
-
-    <p class="muted intake-lead" th:text="#{intake.lead}">
-        Three questions before Myono writes anything.
-    </p>
-
-    <!--/* Una domanda per riquadro (Luca, 14/10, nel builder: «ogni campo separato e racchiuso in box a sé con
-         titoletto»): .intake-field, che il builder disegna come le sue domande. */-->
-    <div class="intake-field">
-    <label th:for="${id} + '-intent'" th:text="#{intake.intent}">What do you want out of this?</label>
-    <textarea rows="2" name="intent" th:id="${id} + '-intent'" th:maxlength="${T(app.myono.dto.TextLimits).INTAKE_TEXT}"
-              th:placeholder="#{intake.intent.hint}"
-              th:text="${intake?.intent()}"></textarea>
-    </div>
-
-    <div class="intake-field">
-    <label th:for="${id} + '-limitations'"
-           th:text="#{intake.limitations}">Any injuries or limitations?</label>
-    <textarea rows="2" name="limitations" th:id="${id} + '-limitations'" th:maxlength="${T(app.myono.dto.TextLimits).INTAKE_TEXT}"
-              th:placeholder="#{intake.limitations.hint}"
-              th:text="${intake?.limitations()}"></textarea>
-    </div>
-
-    <div class="intake-field">
-    <label th:for="${id} + '-diet'" th:text="#{intake.diet}">Food or metabolic conditions?</label>
-    <textarea rows="2" name="dietConditions" th:id="${id} + '-diet'" th:maxlength="${T(app.myono.dto.TextLimits).INTAKE_TEXT}"
-              th:placeholder="#{intake.diet.hint}"
-              th:text="${intake?.dietConditions()}"></textarea>
-
-    <!--/*
-      The one control here that is not free text, and the one that carries the most weight. An empty
-      box is a question nobody answered; this is how somebody says there is nothing to answer. The two
-      are stored differently on purpose - see AthleteIntake.
-    */-->
-    <div class="checkbox-row">
-        <input type="checkbox" name="noDietConditions" th:id="${id} + '-nodiet'"
-               th:checked="${intake != null and intake.noDietConditions()}">
-        <label th:for="${id} + '-nodiet'" th:text="#{intake.diet.none}">Nothing to declare</label>
-    </div>
-    </div>
-</div>
+<!--/*
+  Le tre domande come carta (30/11, Luca: mock B, poi «procedi con i tre fogli», poi «carta e fogli» anche la prima volta, e
+  il builder delle schede uguale al passo palestra di «Nuovo piano»). Una riga per domanda con la risposta, e ognuna apre il
+  foglio dal basso della sua domanda: scelte da toccare che scrivono nella casella, «No / Sì» dove serve. Le caselle sono i
+  campi di sempre (intent, limitations, dietConditions, noDietConditions), uno per nome, dentro al modulo che include il
+  frammento. Senza script i fogli arrivano aperti, cioè pannelli nel flusso (checkin.css); gym-brief.js li chiude e scopre
+  la carta. Una casella vuota è una domanda a cui nessuno ha risposto: «No / Sì» parte senza scelta.
+*/-->
+<th:block th:fragment="card" th:with="ans=${intake ?: T(app.myono.dto.AthleteIntake).empty()},
+        noneWord=#{trainingPlan.intake.limits.noneWord}">
+            <p class="plan-q" th:text="#{trainingPlan.form.intake}">The three usual questions</p>
+            <div class="plan-intake-card" data-plan-intake-card hidden
+                 th:attr="data-unsaid=#{trainingPlan.intake.unsaid},data-diet-none=#{trainingPlan.intake.dietNone},
+                          data-limits-none=${noneWord}">
+                <!--/* La spunta solo con tutte e tre le risposte (revisione UX del 30/11: «✓» sopra una domanda senza risposta). */-->
+                <th:block th:with="all3=${!#strings.isEmpty(ans.intent()) and !#strings.isEmpty(ans.limitations())
+                        and ans.hasAnsweredAboutFood()}">
+                    <p class="plan-intake-ok" data-intake-done th:hidden="${!all3}">
+                        <span th:replace="~{fragments/icons :: icon('check')}"></span>
+                        <span th:text="#{trainingPlan.intake.saved}">Your usual answers</span>
+                    </p>
+                    <p class="plan-intake-todo" data-intake-todo th:hidden="${all3}" th:text="#{trainingPlan.intake.ask}">Three
+                        questions before Myono writes.</p>
+                </th:block>
+                <button type="button" class="plan-intake-row" data-sheet-open="plan-intake-intent">
+                    <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('goal-hybrid')}"></span></span>
+                    <span class="plan-intake-words">
+                        <span class="plan-intake-answer" data-intake-answer="intent"
+                              th:classappend="${#strings.isEmpty(ans.intent())} ? 'is-missing'"
+                              th:text="${#strings.isEmpty(ans.intent())} ? #{trainingPlan.intake.unsaid} : ${ans.intent()}">Answer</span>
+                        <span class="plan-intake-asked" th:text="#{trainingPlan.intake.intent}">Asked</span>
+                    </span>
+                    <span class="plan-intake-go" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="plan-intake-row" data-sheet-open="plan-intake-limits">
+                    <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('shield')}"></span></span>
+                    <span class="plan-intake-words">
+                        <span class="plan-intake-answer" data-intake-answer="limits"
+                              th:classappend="${#strings.isEmpty(ans.limitations())} ? 'is-missing'"
+                              th:text="${#strings.isEmpty(ans.limitations())} ? #{trainingPlan.intake.unsaid} : ${ans.limitations()}">Answer</span>
+                        <span class="plan-intake-asked" th:text="#{trainingPlan.intake.limitations}">Asked</span>
+                    </span>
+                    <span class="plan-intake-go" aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="plan-intake-row" data-sheet-open="plan-intake-diet">
+                    <span class="plan-intake-ico"><span th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
+                    <span class="plan-intake-words">
+                        <span class="plan-intake-answer" data-intake-answer="diet"
+                              th:classappend="${!ans.hasAnsweredAboutFood()} ? 'is-missing'"
+                              th:text="${ans.noDietConditions()} ? #{trainingPlan.intake.dietNone} : (${#strings.isEmpty(ans.dietConditions())} ? #{trainingPlan.intake.unsaid} : ${ans.dietConditions()})">Answer</span>
+                        <span class="plan-intake-asked" th:text="#{trainingPlan.intake.diet}">Asked</span>
+                    </span>
+                    <span class="plan-intake-go" aria-hidden="true">›</span>
+                </button>
+            </div>
+            <p class="plan-help" data-plan-intake-help hidden th:text="#{trainingPlan.intake.help}">Tap a row to change it.</p>
+            <dialog class="checkin-dialog plan-intake-sheet" id="plan-intake-intent" open data-plan-intake-sheet="intent"
+                    th:attr="aria-label=#{trainingPlan.intake.intent.title}">
+                <div class="checkin-form">
+                    <header class="checkin-dialog-head">
+                        <div>
+                            <p class="eyebrow" th:text="#{trainingPlan.form.intake}">The three usual questions</p>
+                            <h2 th:text="#{trainingPlan.intake.intent.title}">Question</h2>
+                        </div>
+                        <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </header>
+                    <div class="record-sheet-body">
+                        <p class="plan-help" th:text="#{trainingPlan.intake.intent.help}">Help.</p>
+                        <div class="plan-intake-chips" data-intake-js hidden>
+                            <button type="button" class="plan-intake-chip" th:each="word : ${#strings.arraySplit(#messages.msg('trainingPlan.intake.intent.chips'), '|')}"
+                                    th:attr="data-intake-chip=${word}" th:text="${word}" aria-pressed="false">Word</button>
+                        </div>
+                        <label class="plan-q" th:for="'plan-intake-field-intent'" th:text="#{trainingPlan.intake.words}">Words</label>
+                        <span class="replan-field plan-note-field">
+                            <textarea rows="3" name="intent" id="plan-intake-field-intent" data-intake-box
+                                      th:maxlength="${T(app.myono.dto.TextLimits).INTAKE_TEXT}"
+                                      th:placeholder="#{intake.intent.hint}" th:text="${ans.intent()}"></textarea>
+                            <button type="button" class="replan-mic" data-dictate hidden
+                                    th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                                </svg>
+                            </button>
+                        </span>
+                    </div>
+                    <div class="checkin-save-row">
+                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close data-intake-save
+                                th:text="#{trainingPlan.intake.save}">Save</button>
+                    </div>
+                </div>
+            </dialog>
+            <dialog class="checkin-dialog plan-intake-sheet" id="plan-intake-limits" open data-plan-intake-sheet="limits"
+                    th:attr="aria-label=#{trainingPlan.intake.limits.title}">
+                <div class="checkin-form">
+                    <header class="checkin-dialog-head">
+                        <div>
+                            <p class="eyebrow" th:text="#{trainingPlan.form.intake}">The three usual questions</p>
+                            <h2 th:text="#{trainingPlan.intake.limits.title}">Question</h2>
+                        </div>
+                        <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </header>
+                    <div class="record-sheet-body">
+                        <p class="plan-help" th:text="#{trainingPlan.intake.limits.help}">Help.</p>
+                        <!--/* Una scelta della pagina, non un campo: il modulo «limits» non c'è, quindi non parte. */-->
+                        <div class="plan-segment" data-intake-js data-intake-segment hidden>
+                            <label>
+                                <input type="radio" name="intake-limits" form="plan-intake-local" value="no" th:checked="${!#strings.isEmpty(ans.limitations()) and ans.limitations().trim() == noneWord}">
+                                <span th:text="#{trainingPlan.intake.limits.none}">No</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="intake-limits" form="plan-intake-local" value="yes" th:checked="${!#strings.isEmpty(ans.limitations()) and ans.limitations().trim() != noneWord}">
+                                <span th:text="#{trainingPlan.intake.yes}">Yes, something</span>
+                            </label>
+                        </div>
+                        <div class="plan-intake-more" data-intake-more>
+                            <p class="plan-q" data-intake-js hidden th:text="#{trainingPlan.intake.limits.where}">Where</p>
+                        <div class="plan-intake-chips" data-intake-js hidden>
+                            <button type="button" class="plan-intake-chip" th:each="word : ${#strings.arraySplit(#messages.msg('trainingPlan.intake.limits.chips'), '|')}"
+                                    th:attr="data-intake-chip=${word}" th:text="${word}" aria-pressed="false">Word</button>
+                        </div>
+                        <label class="plan-q" th:for="'plan-intake-field-limits'" th:text="#{trainingPlan.intake.limits.what}">Words</label>
+                        <span class="replan-field plan-note-field">
+                            <textarea rows="3" name="limitations" id="plan-intake-field-limits" data-intake-box
+                                      th:maxlength="${T(app.myono.dto.TextLimits).INTAKE_TEXT}"
+                                      th:placeholder="#{intake.limitations.hint}" th:text="${ans.limitations()}"></textarea>
+                            <button type="button" class="replan-mic" data-dictate hidden
+                                    th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                                </svg>
+                            </button>
+                        </span>
+                        </div>
+                    </div>
+                    <div class="checkin-save-row">
+                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close data-intake-save
+                                th:text="#{trainingPlan.intake.save}">Save</button>
+                    </div>
+                </div>
+            </dialog>
+            <dialog class="checkin-dialog plan-intake-sheet" id="plan-intake-diet" open data-plan-intake-sheet="diet"
+                    th:attr="aria-label=#{trainingPlan.intake.diet.title}">
+                <div class="checkin-form">
+                    <header class="checkin-dialog-head">
+                        <div>
+                            <p class="eyebrow" th:text="#{trainingPlan.form.intake}">The three usual questions</p>
+                            <h2 th:text="#{trainingPlan.intake.diet.title}">Question</h2>
+                        </div>
+                        <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                        </button>
+                    </header>
+                    <div class="record-sheet-body">
+                        <p class="plan-help" th:text="#{trainingPlan.intake.diet.help}">Help.</p>
+                        <!--/* Una scelta della pagina, non un campo: il modulo «diet» non c'è, quindi non parte. */-->
+                        <div class="plan-segment" data-intake-js data-intake-segment hidden>
+                            <label>
+                                <input type="radio" name="intake-diet" form="plan-intake-local" value="no" th:checked="${ans.noDietConditions()}">
+                                <span th:text="#{trainingPlan.intake.dietNone}">No</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="intake-diet" form="plan-intake-local" value="yes" th:checked="${!ans.noDietConditions() and !#strings.isEmpty(ans.dietConditions())}">
+                                <span th:text="#{trainingPlan.intake.yes}">Yes, something</span>
+                            </label>
+                        </div>
+                        <div class="plan-intake-more" data-intake-more>
+                        <div class="plan-intake-chips" data-intake-js hidden>
+                            <button type="button" class="plan-intake-chip" th:each="word : ${#strings.arraySplit(#messages.msg('trainingPlan.intake.diet.chips'), '|')}"
+                                    th:attr="data-intake-chip=${word}" th:text="${word}" aria-pressed="false">Word</button>
+                        </div>
+                        <label class="plan-q" th:for="'plan-intake-field-diet'" th:text="#{trainingPlan.intake.diet.what}">Words</label>
+                        <span class="replan-field plan-note-field">
+                            <textarea rows="3" name="dietConditions" id="plan-intake-field-diet" data-intake-box
+                                      th:maxlength="${T(app.myono.dto.TextLimits).INTAKE_TEXT}"
+                                      th:placeholder="#{intake.diet.hint}" th:text="${ans.dietConditions()}"></textarea>
+                            <button type="button" class="replan-mic" data-dictate hidden
+                                    th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                                </svg>
+                            </button>
+                        </span>
+                        </div>
+                        <!--/* Il vero «niente da dichiarare» (AthleteIntake): con lo script lo scrive la scelta qui sopra. */-->
+                        <div class="checkbox-row" data-intake-nojs>
+                            <input type="checkbox" name="noDietConditions" id="plan-intake-nodiet" data-intake-none
+                                   th:checked="${ans.noDietConditions()}">
+                            <label for="plan-intake-nodiet" th:text="#{intake.diet.none}">Nothing to declare</label>
+                        </div>
+                    </div>
+                    <div class="checkin-save-row">
+                        <button type="button" class="btn btn-primary checkin-submit" data-sheet-close data-intake-save
+                                th:text="#{trainingPlan.intake.save}">Save</button>
+                    </div>
+                </div>
+            </dialog>
+</th:block>
 
 </body>
 </html>

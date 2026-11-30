@@ -25,7 +25,7 @@ import app.myono.model.SportType;
  *               vale alla creazione e non si salva
  */
 public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy, boolean apart,
-        boolean nextWeek) {
+        boolean nextWeek) implements java.io.Serializable {
 
     public static final PlanWishes NONE = new PlanWishes(Set.of(), Map.of(), Set.of());
 

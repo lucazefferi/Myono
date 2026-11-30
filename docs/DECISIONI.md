@@ -602,6 +602,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 — «Mettile lo stesso»: un piano può mettere le sue sedute accanto agli altri allenamenti, e le conta nelle regole di carico
 - 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
 - 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
+- 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
+- 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
+- 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
+- 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -675,7 +679,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 — Il foglio di caricamento di analisi e referti dice solo la sua pagina
 - 2026-11-29 (3) — I consensi del telefono si scelgono nell'ingresso: un passo obbligatorio, dove anche tutto «no» è una scelta
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
-- 2026-11-30 (3) — Il dolore calibrato: prudente quanto serve, non di più
+- 2026-11-30 (7) — Il dolore calibrato: prudente quanto serve, non di più
 
 ### Interfaccia e marchio
 
@@ -55675,7 +55679,197 @@ Provato: `TheWeekRequestIsReadInAClosedListTest.theCoachCanDropAndLighten` e `th
 `TheReplanSheetRendersTest.theWhyIsSaid`, `theWeekIsOnTop` e `noDaysToTick`, `TheAndroidAppTalksThroughThePhoneTest.theFieldMicrophoneTakesThePhonesVoice`
 (rossa con il riconoscimento del solo browser).
 
-## 2026-11-30 (3) — Il dolore calibrato: prudente quanto serve, non di più
+## 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
+
+**Cosa non andava.** Luca, il 30/11: *«Attualmente il form è troppo lungo e non è molto stile mobile. Inoltre, quando poi
+selezioni lo sport che ti interessa, in questo caso palestra per esempio, e tu dici che le schede le deve fare Myono, non ti
+permette di specificare cosa vuoi dalla scheda, come invece fa il builder delle schede»*. «Nuovo piano» era una pagina sola con
+tutte le domande, lo scopo in un menu a tendina, lo sport in un altro menu con un «+» per le altre discipline; e le palestre che
+Myono scriveva per un piano partivano da `GymBrief.forAPlan`, senza obiettivo, durata, divisione, esperienza né luogo. Sui primi
+mock: *«Non mi piacciono molto gli elementi deve essere più interattivo e mobile»*; approvato il secondo, a cinque passi.
+
+**Cosa fa adesso.** Un modulo solo, `#plan-form` verso `/piani`, con **gli stessi nomi dei campi** (`PlanBookController.save` li
+legge come prima), in cinque `fieldset.plan-step`:
+1. **Cosa vuoi fare?** Una riga per scopo con la sua sagoma, nell'ordine del mock (migliorare per primo); un tocco col dito va
+   avanti da sé.
+2. **Quali sport?** Una tessera con la foto della sua carta della Home per ogni sport che si dichiara, più «Un altro sport»
+   (Luca: *«Tutte le tessere, mix come oggi»*), con − e + per le volte a settimana sotto la tessera spuntata. Le tessere sono
+   caselle `altra`, e **il server fa della prima la disciplina**; le volte sono `volte_SPORT` anche per uno sport solo (da 1 a 7,
+   rifiutate con `trainingPlan.error.times`). Gli sport che il mix non incastra (`DisciplineMix.MIXABLE`: trail, OCR, un altro)
+   si scelgono da soli: lo script toglie gli altri. **Per una gara il secondo passo è «Che gara?»** (Luca), con le tessere solo
+   per «Un'altra gara».
+3. **Per quanto?** Settimane con il numero grande e − e + (e «fino al …» sotto), o fino a un giorno; i giorni in cui puoi
+   allenarti in cerchi, tutti spenti in partenza (*«Le tengo»*); il passo e la settimana più alta ripiegati, solo dove si corre.
+4. **La palestra**, solo se il piano ce l'ha: le tue schede o «Nuove», e **con «Nuove» le domande del builder**: l'obiettivo a
+   tessere, la durata con uno slider sui passi di `GymBrief.MINUTES`, la divisione, l'esperienza e il luogo a pastiglie che
+   scorrono, gli esercizi sì o no, e le tre domande di Davide (`fragments/intake`), salvate quando il modulo le manda.
+   `GymBriefForm.from(all)` legge i campi `gym*`, `readForAPlan` ne fa il `GymBrief`, che viaggia in `PlanBookService.Gym.asked`
+   fino a `GymBuilder.writeForAPlan(userId, count, alongside, asked)`, che lo adatta con `forThePlan(count)`.
+5. **Ecco il tuo piano**: una riga per passo con le scelte dette come frasi («8 settimane · fino al 24 gen · lun, mar, gio,
+   ven»), che riporta al passo; il nome, la nota con il microfono, «Visiona proposta del piano».
+
+**Un rifiuto riapre il suo passo**: `PlanBookController.stepOf`, da una tabella (`STEP_OF_A_REFUSAL`), mette `planStep` nel
+flash, e lo script apre lì. La prima scrittura lo indovinava da pezzi del nome della chiave, e il rifiuto del Pro
+(`plan.feature.racePlans`) e quello delle troppe date (`event.error.tooFast`) riaprivano «Che gara?»; `TheNewPlanStepsTest`
+chiede che ogni rifiuto del controller e del servizio dei piani sia nella tabella.
+
+**Senza script si vede tutto**, i passi uno sotto l'altro, e il modulo manda lo stesso. Il passo lontano lo nasconde una classe
+(`is-away`, con `inert`), non `[hidden]`: le parti nascoste da una scelta **spengono** i loro campi, un passo lontano no, o le
+sue risposte non partirebbero. Lo script è `static/js/plan-new.js` (nomi in inglese); il vecchio modulo in `app.js` è tolto.
+
+**Scostamenti dal mock, detti prima delle catture.** «Una sola» scheda resta nel builder: in un piano ogni palestra ha la sua.
+Le parole degli scopi sono quelle di prima («Gara», «Rientro a un'attività»), non quelle del mock («Preparare una gara»): le
+usano anche le pagine dei piani. Il conto dei passi segue le scelte: senza palestra i passi sono quattro, e la barra in cima
+lo dice («Passo 1 di 4» finché lo sport non è scelto). Il passo 3 ha anche «Questa settimana ha già delle sedute» e la piega
+della corsa (chiusa), che il mock non aveva: sono domande che il modulo di prima faceva già.
+
+**Le due revisioni finali** (un critico del codice e un designer, indipendenti, sul commit della pagina). Il critico ha trovato
+difetti veri, tutti corretti con la loro prova vista rossa:
+- le volte di uno sport solo non stavano nella bozza: ogni rifiuto, e il foglio del conflitto rimandato, le rimettevano al «2»
+  di partenza, e «Unisci» creava il piano a 2;
+- senza script «Giorni a settimana» parte sempre (il 5 di partenza) e vinceva sulle volte della tessera: un nuoto a 3 era un
+  piano a 5 - ora vale solo verso maratona, mezza e Hyrox;
+- «Un altro sport» aveva − e + che il server non leggeva (`volte_OTHER`);
+- «nessun giorno» non si fermava al passo: il primo campo del gruppo era il valore vuoto nascosto, che non si valida;
+- le tre domande si salvavano prima dei rifiuti del servizio (il Pro, i piani aperti), e un rifiuto di prima le rimetteva
+  com'erano nel database, non come scritte: ora tornano nel flash e si salvano con il piano proposto;
+- verso una gara «durata» è il giorno della gara, e riapriva le settimane (`stepOf(why, draft)`);
+- un rifiuto di un piano già proposto rimetteva le domande della palestra alle scelte di partenza (`GymBriefForm.of`);
+- Invio su «Annulla» o su una piega andava al passo dopo; un mix oltre le sette volte passava «Avanti» fino al rifiuto; «fino
+  al …» non contava «Parti da lunedì»; un attributo morto (`data-mix-total-text`) e due nomi italiani nello script.
+Il designer: i bersagli sotto i 44 punti (le volte, i giorni, le pastiglie), la domanda dei due segmenti stampata dentro al
+binario, «Nuove, me le scrive Myono» su due righe (ora «Me le scrive Myono»), lo slider delle settimane del mock che mancava (ora
+c'è, legato alla casella che parte), la testata «Nuovo piano» ripetuta sopra ogni domanda (con lo script lascia il posto alla
+barra dei passi), le volte sotto la tessera che facevano le file a scalini (ora dentro, e le tessere tutte alte uguale), le righe
+del riepilogo senza «›» e con la domanda in grande, i bottoni fermi sopra il campo con la tastiera aperta.
+
+Una terza revisione, sul commit delle correzioni, ne ha trovati due: le risposte delle tre domande e gli esercizi sì o no
+andavano nella sessione come li mandava il browser (ora tagliati a `TextLimits.INTAKE_TEXT` e `GYM_PREFERENCES` prima del flash);
+e dalla creazione guidata con 6 o 7 palestre la tessera portava il 5 del mix, che ora vince, e il piano nasceva da 5
+(`PlanDraft.forTheCards`). Le tre domande si salvano con il piano proposto, non con la conferma: chi apre la proposta e torna
+indietro le ha salvate - sono le sue risposte, e il builder le salva allo stesso modo.
+
+**Cosa resta fuori, di proposito.** Le schede che mancano si scrivono ancora nella richiesta del sì, non in sottofondo (la
+domanda è aperta con Luca). Dal designer, non fatti: i segnaposto «4 : 45» del passo (c'erano già), «Visiona proposta del piano»
+(la parola è di Davide, 06/11), «Non lo dico» (è del builder), il colore della riga «Myono scrive N schede» (c'era già).
+
+**Prove.** `TheNewPlanStepsTest` (le tessere, le volte di uno sport solo, la scheda chiesta che arriva a chi scrive, niente con
+«Uso le mie», le tre domande salvate solo se mandate, il passo di ogni rifiuto: tutte viste rosse senza la loro correzione);
+`ThePlansPagesRenderTest` riscritta sui cinque passi, con le domande del builder e lo slider sui passi di `GymBrief.MINUTES`;
+`TheMissingCardsAreWrittenTest` sulla firma a quattro (il `never()` sulla firma a tre non controllava più niente);
+`AFormSendsWhatItsHandlerReadsTest` con i campi letti dalla mappa; `WhatGoesInTheSessionIsSerializableTest` con la bozza e il
+piano in attesa, che ora portano la scheda chiesta.
+
+## 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
+
+**Cosa non andava.** Luca, in produzione (v1.23.0) con il telefono: al passo 3 senza giorni *«Scegli almeno un giorno in cui puoi
+allenarti»* stava in colonna nella prima cella dei cerchi, sopra a «L» spinto in basso (*«Se vedi il messaggio di errore è
+sbagliato, deve comparire sotto ai nomi»*); al passo 1 *«Scegli cosa vuoi fare»* fra la prima e la seconda riga (*«deve stare in
+alto, perché me lo metti come sotto»*); al passo 2 *«Scegli almeno uno sport»* sopra la foto della prima tessera (*«sta
+sovrapposto alle card, deve stare in alto»*). La validazione di casa (`app.js`, `show`) scrive la frase dopo il campo, e il
+campo di un gruppo di scelte è la casella nascosta dentro alla prima riga, alla prima tessera, alla prima cella.
+
+**Cosa fa adesso.** Il gruppo dice dove va la sua frase: `data-invalid-above` (nuovo, in `show`: prima del gruppo, sotto la sua
+domanda) per gli scopi e le tessere, `data-invalid-below` (c'era già, per il tracker) per i giorni. 8 punti di respiro.
+`ThePlansPagesRenderTest` chiede che ogni gruppo con `data-plan-need` ne porti uno, vista rossa senza; le catture col dito, a 360
+e 402 in Bento e Galassia, misurano la frase fuori dal gruppo in tutti e tre i casi.
+
+**E un passo non lascia andare avanti senza quello che il server chiede** (Luca, stesso giro: *«se nello step 3 non compilo i
+campi obbligatori, posso andare nello step 4 e dallo step 4 se provo ad andare avanti a vedere la proposta mi rimanda allo step
+3, ma non ha senso»*). «Avanti» controllava le scelte che mancano e i vincoli del browser, e i campi del passo 3 non ne hanno
+(numeri di testo, date che una parte nascosta spegne). Ora `plan-new.js` (`failsItsCheck`) fa i tre controlli del server prima
+di andare avanti, con le sue frasi (`data-plan-check`, `data-plan-said`): le settimane da 1 a 52, il giorno di fine fra oggi e un
+anno, il giorno di una gara nuova da oggi in poi. Provato col dito: settimane vuote, data vuota, gara nuova senza giorno si
+fermano sul loro passo; la strada normale passa.
+
+## 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
+
+**Cosa non andava.** Luca, con la cattura del passo della palestra (v1.23.0): *«il form, le solite domande eccetera [...] non mi
+piace in questa maniera. Fammi un mock»*. Le tre domande di Davide erano una piega con la frase d'apertura e tre caselle grandi,
+anche per chi aveva già risposto e doveva solo confermare. Due mock: A (la prima volta, a chip e Sì/No) e B (già risposte, una
+carta). Luca: *«Per ora fai B»*.
+
+**Cosa fa adesso.** In «Nuovo piano», con almeno una risposta salvata (`AthleteIntake.isEmpty` falso), al posto della piega c'è
+«Le tue risposte di sempre»: una riga per domanda con la sagoma, la risposta (o «Non l'hai detto», o «Niente da dichiarare») e il
+«›». Una riga apre il foglio dal basso di casa (`checkin-dialog`, `data-sheet-open`) con le tre domande di `fragments/intake`;
+«Fatto» lo chiude e lo script riscrive la carta da quello che c'è nei campi (dal 30/11 sera `gym-brief.js`, 2026-11-30 (6)). Il foglio sta dentro al modulo: le risposte
+partono con il piano e si salvano come prima (con la proposta). **Senza script** il foglio arriva aperto, che per `checkin.css`
+è un pannello nel flusso, e la carta resta nascosta. Chi non ha ancora risposto trovava la piega di prima - *dal 2026-11-30 (6)
+la carta c'è per tutti*.
+
+**E un foglio per domanda** (stesso giorno). Il primo foglio aveva le tre caselle di prima tutte insieme, e Luca: *«Ma quando
+tocco quelle righe, cosa mi si apre? Il form attualmente non mi piace»*. Dal mock approvato (*«Ok, procedi con i tre fogli»*):
+- **Cosa vuoi ottenere?** Scelte da toccare (Mettere massa, Più forza, Dimagrire, Stare in forma, Prepararmi a una gara,
+  Tornare dopo una pausa) e «Con parole tue · facoltativo» con il microfono;
+- **Infortuni o limitazioni?** «No, nessuno / Sì, qualcosa»; con «Sì» le zone (Spalla, Gomito, Polso, Schiena, Anca,
+  Ginocchio, Caviglia) e «Cosa e da quando»;
+- **Alimentazione e allergie?** «Niente da dichiarare / Sì, qualcosa»; con «Sì» celiachia, diabete, lattosio, frutta secca e
+  «Dicci di più».
+
+**Le scelte non sono campi: scrivono nella casella**, che è quella che parte (`intent`, `limitations`, `dietConditions`), un
+campo per nome: niente cambia nel database né in come il coach legge le risposte. «No, nessuno» degli infortuni scrive
+«Nessuno», perché una casella vuota è una domanda a cui nessuno ha risposto (`AthleteIntake`); «Niente da dichiarare» è la
+casella vera `noDietConditions`. I due «No / Sì» nominano un modulo che non c'è (`form="plan-intake-local"`) e non partono.
+Senza script i tre fogli sono pannelli nel flusso con le loro caselle, e la casella «niente da dichiarare» resta visibile.
+`AFormSendsWhatItsHandlerReadsTest` ora salta i campi che nominano un altro modulo.
+
+**Prove**: `ThePlansPagesRenderTest.theAnsweredQuestionsAreACard` (la carta, le tre righe, un foglio per riga dentro al modulo,
+un campo per nome); col dito in Bento e Galassia, a 360 e 402: «Più forza» scrive nella casella, «Sì» e «Spalla», «Sì» e
+«Celiachia» tolgono «Niente da dichiarare», la carta si riscrive al «Salva», e il modulo manda solo i quattro campi.
+
+## 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
+
+**Cosa non andava.** Luca, 30/11: *«adatta il builder schede, palestra, quello che ti permette di creare delle schede al di fuori
+del piano, con la stessa interfaccia che c'è sul crea schede quando selezioni Myono mi deve creare le schede nella sezione del
+piano. Devono essere uguali»*. Il builder (`plan/new.html`) chiedeva le stesse cose con pastiglie in griglia, un menu a tendina
+per le volte e le tre caselle aperte; il passo palestra del piano con tessere, slider e la carta. E alle domande a scelta: la
+carta delle tre domande anche per chi non ha ancora risposto (*«Carta e fogli»*), e il builder uguale in tutto il passo (*«Tutto
+il passo»*).
+
+**Cosa fa adesso.** Le domande della palestra stanno in un frammento solo, `fragments/gym-brief :: questions`, che usano tutte e
+due le pagine: l'obiettivo a tessere con le sagome, la durata a slider sui passi di `GymBrief.MINUTES`, la divisione,
+l'esperienza e il luogo a pastiglie che scorrono, **con la frase di ogni scelta** (le frasi del builder, che il piano non aveva:
+ora le ha anche lui), gli esercizi sì o no, e la carta delle tre domande (`fragments/intake :: card`). Lo script è uno,
+`gym-brief.js` (lo slider e i tre fogli), caricato dalle due pagine; `plan-new.js` non li fa più. Nel builder il passo «Giorni»
+ha le volte a pastiglie da 1 a 7 (era un menu a tendina; la parola contata «3 volte» resta come nome della pastiglia per chi
+legge con un lettore di schermo) e «Quante schede?» a segmento, con la frase della scelta accesa; con «Una sola» la divisione
+non si chiede, come prima. I nomi dei campi sono gli stessi: `GymBriefForm` e `AthleteIntakeForm` non cambiano.
+
+**La carta delle tre domande per tutti.** Senza risposte le righe dicono «Non l'hai detto», e nei fogli di infortuni e
+alimentazione «No / Sì» parte senza scelta: una casella vuota è una domanda a cui nessuno ha risposto, e un «No» spuntato da
+solo lo direbbe al posto dell'atleta. Il frammento di prima, `fragments/intake :: questions`, non lo usava più nessuno ed è
+tolto, con le due frasi che diceva solo lui (`intake.lead`, `intake.diet`).
+
+**Prove.** `TheBuilderShowsEveryCardFirstTest.theTimesStepIsDrawn` (le pastiglie, il segmento, le domande del piano, lo
+script), `ThePlansPagesRenderTest` (la carta anche senza risposte, «No / Sì» senza scelta), `IntakeTest` e
+`PlanBuilderOrderTest` spostate sul frammento nuovo. Catture col dito del builder in Bento e Galassia, a 360 e 402: il passo
+«Giorni», il passo «Scopo», la carta e il foglio degli infortuni.
+
+**Le tre revisioni finali** (un architetto, un developer e un designer, indipendenti, su tutto il ramo). Corretto:
+- **in «Nuovo piano» le risposte «No» non partivano e cancellavano quelle salvate** (architetto e developer): `plan-new.js` spegne
+  ogni campo di una parte con un antenato `[hidden]`, e nei fogli sono nascosti la casella «niente da dichiarare» (senza script)
+  e le caselle di «Sì». Ora per un campo di un foglio si guarda dal foglio in su; provato nel browser con le risposte salvate
+  «Nessuno» e «Niente da dichiarare», che partono;
+- **«No, nessuno» cancellava il testo scritto, e la scelta si accendeva per una parola dentro il testo** («Anca» in «gamba
+  stanca»; toglierla mangiava pezzi della frase): le scelte e il testo libero sono due cose, e parte un campo nascosto con le
+  scelte in testa e poi il testo. «No» manda «Nessuno» o la casella vera senza il testo, e «Sì» rimette quello che c'era;
+- **la X salvava**: la X, Escape e il tocco fuori rimettono il foglio com'era all'apertura, solo «Salva» tiene, e «Salva» è
+  spento finché «No / Sì» non è scelto;
+- **una domanda senza risposta** dice «Tocca per rispondere» nel colore dell'accento, e la spunta «Le tue risposte di sempre»
+  c'è solo con tutte e tre (prima stava sopra a una risposta mancante);
+- **il builder aveva perso i comandi fermi in fondo** (la classe `gym-brief` tolta dai due passi): rimessa, e tolte le regole
+  morte del builder di prima (le griglie, i riquadri, i titoletti, il riquadro delle tre caselle);
+- **il riepilogo del piano leggeva «No / Sì»**, le volte 1-7 andavano a capo dopo il 5, il filo fra le righe della carta
+  mancava, un `:has()` sul modulo intero è diventato una classe messa dallo script (`is-one-card`), e la prova del modulo
+  saltava ogni campo con `form=` (ora solo quelli che nominano un modulo che non c'è).
+
+**Non fatto, e perché.** La maniglia in cima al foglio e il microfono a onde del mock: il foglio e il microfono sono quelli di
+casa, uno per tutta l'app. «Altro» fra le scelte di infortuni e alimentazione: c'è la casella per dirlo. «Nessuno» resta una
+parola salvata come risposta (un atleta che cambia lingua trova «Sì» con «Nessuno» nella casella): un segno a sé chiederebbe
+una colonna nuova. **E una domanda per Luca**: nel passo palestra l'obiettivo è chiesto due volte, dalle tessere («Massa») e
+dalla prima delle tre domande («Mettere massa»), e le due risposte possono non dirsi la stessa cosa.
+
+## 2026-11-30 (7) — Il dolore calibrato: prudente quanto serve, non di più
 
 **Cosa non andava.** Roberto, trainer della prova B2B, 30/11: *«quella degli infortuni e dolori vari è bella ma non ti fa fare più
 niente: se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là»*; *«per un semplice DOMS al petto [ai

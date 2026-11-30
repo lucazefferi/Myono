@@ -144,6 +144,11 @@ class AFormSendsWhatItsHandlerReadsTest {
         if (pair.handler().equals("finish") && !sent.contains("keep")) {
             read.removeAll(Set.of("keep", "name"));
         }
+        // «Nuovo piano» a passi (30/11): lo sport si sceglie con le tessere (altra), e il server fa della prima la disciplina.
+        // «disciplina» la legge ancora per una pagina aperta prima del rilascio, che la manda: la sua assenza non toglie niente.
+        if (pair.handler().equals("save") && pair.controller() == PlanBookController.class) {
+            read.remove("disciplina");
+        }
         assertThat(read)
                 .as("%s: ogni parametro che legge è un campo del modulo", pair)
                 .isSubsetOf(sent);
@@ -178,7 +183,13 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .as("i giorni in cui non puoi allenarti tornano nel modulo il 03/11 (dal 01/11 non c'erano, F2b)")
                 .contains("scopo", "goal", "daysPerWeek", "giorni", "paceMin", "paceSec", "baselineKm", "paceFiveMin",
                         "paceFiveSec")
-                .isSubsetOf(readWithTheMap(readBy(PlanBookController.class, "save"), "paceFiveMin", "paceFiveSec"));
+                .isSubsetOf(readWithTheMap(readBy(PlanBookController.class, "save"), "paceFiveMin", "paceFiveSec",
+                        // La scheda chiesta per il piano (30/11) la legge GymBriefForm.from dalla stessa mappa, e le volte di
+                        // uno sport il controllo del mix, «volte_» più lo sport.
+                        "gymFocus", "gymMinutes", "gymSplit", "gymExperience", "gymPlace", "gymPreferences",
+                        "volte_OTHER",
+                        // Le tre domande di Davide, nei fogli della carta (30/11): le legge la stessa mappa.
+                        "intent", "limitations", "dietConditions", "noDietConditions"));
     }
 
     /**
@@ -258,6 +269,14 @@ class AFormSendsWhatItsHandlerReadsTest {
     }
 
     private static Set<String> sentIn(String markup) {
+        // Un campo con form= appartiene al modulo che nomina, non a quello in cui sta scritto: il «No / Sì» dei fogli delle tre
+        // domande di «Nuovo piano» nomina un modulo che non c'è, apposta, e non parte (30/11).
+        // Solo quelli il cui modulo non è nella pagina: un campo che nomina con form= un modulo vero parte con lui, e la prova
+        // deve vederlo (revisione del 30/11: toglierli tutti la indeboliva).
+        String page = markup;
+        markup = Pattern.compile("<input\\b[^>]*(?<![\\w:-])form=\"([^\"]*)\"[^>]*>").matcher(markup)
+                .replaceAll(found -> page.contains("id=\"" + found.group(1) + "\"") ? java.util.regex.Matcher.quoteReplacement(found.group())
+                        : "");
         return Stream.concat(FIELD.matcher(markup).results(), DURATION_BOX.matcher(markup).results())
                 .map(found -> found.group(1))
                 .collect(Collectors.toSet());

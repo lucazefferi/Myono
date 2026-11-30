@@ -1,6 +1,6 @@
 SET LOCAL lock_timeout = '5s';
 
--- Che cosa è un infortunio, per quanto limita gli allenamenti (30/11, DA-FARE §115 C; docs/DECISIONI.md 2026-11-30 (3)). Roberto,
+-- Che cosa è un infortunio, per quanto limita gli allenamenti (30/11, DA-FARE §115 C; docs/DECISIONI.md 2026-11-30 (7)). Roberto,
 -- trainer della prova: «se le dici ho questo o quello ti continua a dire stai attento qui, stai attento là». Un infortunio
 -- limitava finché l'atleta non lo segnava guarito; ora per i giorni della sua natura (InjuryNature: da 7 per una contrattura a
 -- 90 per un crociato operato o una questione neurologica), poi diventa «da allenare con attenzione».

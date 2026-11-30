@@ -1,28 +1,23 @@
 <!DOCTYPE html>
 <!--
-  «Nuovo piano»: per cosa e', e quanto dura. Il mock e' «Myono, eventi e piani», 2b.
+  «Nuovo piano», a passi (30/11, Luca sui mock: «deve essere più interattivo e mobile», e sul modulo di prima: «troppo lungo
+  e non è molto stile mobile»). Cinque passi, uno per schermata: cosa vuoi fare, quali sport (o che gara), per quanto, la
+  palestra, il riepilogo. Prima del 30/11 era una pagina sola, con le stesse domande - lo scopo da un menu (Luca, 03/10:
+  «un menu a tendina dove poter selezionare una sola opzione»), la gara, la durata, la settimana, la palestra, il riquadro.
 
-  Chiesto cosi' (Luca, 03/10): «L'utente seleziona crea un piano di allenamento, gli viene chiesto immediatamente per
-  cosa e' quel piano, selezione multipla [...] dopodiche' fissa la data della gara o sceglie la durata del piano», e
-  poi: «deve poter creare un piano di allenamento generico senza per forza collegarlo a un evento o a un altro piano».
+  UN MODULO SOLO, CON GLI STESSI NOMI DEI CAMPI: PlanBookController.save li legge come prima. Le tessere degli sport sono
+  caselle «altra», e la prima spuntata è la disciplina; le volte di ognuna sono «volte_SPORT», da sola come in un piano di
+  più. Le domande della palestra sono quelle del builder delle schede (gym*, GymBriefForm), e le tre domande di Davide
+  quelle di fragments/intake.
 
-  E POI, VISTO IL MODULO (Luca, 03/10): «per cosa e' [...] deve aprire un menu a tendina dove poter selezionare una sola
-  opzione», quattro scopi («gara, rientro da un infortunio, rientro a un'attivita'», «migliorare in uno sport»), il
-  giorno della gara con il calendario, il nome del piano sotto quello della gara e indipendente da lui, e la spiegazione
-  della settimana piu' alta sopra la sua casella.
+  SENZA SCRIPT SI VEDE TUTTO: i passi uno sotto l'altro, con i loro titoli, e il server sceglie cosa leggere. Con lo script
+  plan-new.js mostra un passo alla volta (una classe, non [hidden]: le parti nascoste spengono i loro campi, un passo
+  lontano no), nasconde le parti che le scelte non chiedono e SPEGNE i loro campi (disabled): un campo spento non ferma
+  l'invio e non parte, quindi le date possono essere il calendario del telefono (src/main/resources/templates/CLAUDE.md).
+  I numeri sono di testo con inputmode, e il server rifiuta con la frase.
 
-  UNA PAGINA E NON UN FOGLIO: le domande cambiano con lo scopo scelto, e la parte della gara porta con se' le domande
-  del programma (i giorni, il passo, la settimana piu' alta) che erano i passi 2 e 3 del foglio della gara. Sono le
-  stesse, con gli stessi nomi dei campi: le legge ProgrammeController.number e .pace, come prima.
-
-  SENZA SCRIPT SI VEDE TUTTO, e il server sceglie: la parte della gara vale solo con lo scopo «Gara», la durata solo
-  senza (PlanBookController.save). Con lo script app.js nasconde le parti che lo scopo scelto non chiede
-  ([data-plan-for], [data-plan-unless]) e SPEGNE i loro campi (disabled): un campo spento non ferma l'invio e non parte.
-  Per questo le date possono essere type="date", il calendario del telefono - scritta a meta' in una parte nascosta
-  una data fermerebbe «Crea il piano» senza una parola (src/main/resources/templates/CLAUDE.md). I numeri restano di
-  testo con inputmode, e il server rifiuta con la frase.
-
-  UN RIFIUTO TORNA COM'ERA SCRITTO: i valori arrivano in `draft`, dal flash.
+  UN RIFIUTO TORNA COM'ERA SCRITTO, SUL SUO PASSO: i valori in `draft` e `gymForm`, dal flash, e il passo in `planStep`
+  (PlanBookController.stepOf).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -30,7 +25,7 @@
     <title th:text="#{trainingPlan.new.title}">New plan</title>
 </head>
 <body>
-<main class="app-shell plans-page">
+<main class="app-shell plans-page plan-steps-page">
     <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
     <header class="page-top">
         <p class="eyebrow" th:text="#{trainingPlan.page.title}">Training plans</p>
@@ -43,289 +38,338 @@
         Pick at least one purpose.
     </div>
     <!--/* Dalla creazione guidata con «Mettila anche in calendario» e nessun piano con la palestra (03/11): le schede sono
-         create, e qui sotto la palestra e le schede sono già scelte. Un avviso che resta: si legge e si fa. */-->
+         create, e qui sotto la palestra e le schede sono già scelte. */-->
     <div class="alert alert-notice" role="status" data-arrive-here th:if="${successKey}" th:text="#{${successKey}}">
-        Cards created. To put them on the calendar they need a plan: below, the gym and the new cards are already chosen.
+        Cards created.
     </div>
 
-    <form class="card programme-setup plan-form" id="plan-form" th:action="@{/piani}" method="post"
-          th:with="raceFixed=${fromEvent != null and fromEvent.kind().deservesAPlan()}">
+    <!--/* L'avanzamento: un trattino per passo (la regola delle barre del 04/10), il passo e quanti, scritti dallo script dai
+         segnaposto %N% e %OF%. Senza script non c'è: i passi si vedono tutti. */-->
+    <div class="plan-steps-head" data-plan-steps-head hidden
+         th:attr="data-step-label=#{trainingPlan.step.label}">
+        <div class="plan-steps-dashes" aria-hidden="true"></div>
+        <p class="plan-steps-count"></p>
+    </div>
+
+    <form class="plan-form plan-steps" id="plan-form" th:action="@{/piani}" method="post" data-plan-steps
+          th:with="raceFixed=${fromEvent != null and fromEvent.kind().deservesAPlan()}"
+          th:attr="data-plan-step-open=${planStep}">
         <input type="hidden" name="evento" th:if="${fromEvent}" th:value="${fromEvent.id()}">
 
-        <label for="plan-purpose" th:text="#{trainingPlan.form.purpose}">What is it for</label>
-        <select id="plan-purpose" name="scopo" data-plan-purpose>
-            <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
-            <option th:each="purpose : ${purposes}" th:value="${purpose.name()}"
-                    th:selected="${draft.is(purpose.name())}"
-                    th:with="key=${'trainingPlan.purpose.' + purpose.messageSuffix()}"
-                    th:text="${#messages.msg(key)}">Race</option>
-        </select>
-        <!--/* Il piano verso una gara è del Pro (22/11, lotto 6; del Premium fino al 24/11): la scelta resta, la frase dice dove sta, e il server
-             rifiuta il piano con la stessa frase (PlanBookService.create). */-->
-        <th:block th:if="${planFeatures != null and !planFeatures.allows('RACE_PLANS')}">
-            <p th:replace="~{fragments/plan-needed :: line('RACE_PLANS')}"></p>
-        </th:block>
+        <!--/* ---------- 1. Cosa vuoi fare? Una riga per scopo, e un tocco va avanti (con il dito, non con le frecce). ---------- */-->
+        <fieldset class="plan-step" id="plan-step-1" data-plan-step="1" data-plan-step-auto>
+            <legend class="plan-step-title" th:text="#{trainingPlan.step1.title}">What do you want to do?</legend>
+            <p class="plan-step-help" th:text="#{trainingPlan.step1.help}">Tap an answer.</p>
+            <div class="plan-purpose-rows" data-invalid-above th:attr="data-plan-need=#{trainingPlan.form.purpose.need}">
+                <label class="plan-purpose-row" th:each="purpose : ${purposes}"
+                       th:with="suffix=${purpose.messageSuffix()}, icon=${purpose.name() == 'RACE' ? 'race-flag'
+                                : purpose.name() == 'IMPROVE_SPORT' ? 'trend-up'
+                                : purpose.name() == 'ACTIVITY_RETURN' ? 'play' : 'heart'}">
+                    <input type="radio" name="scopo" th:value="${purpose.name()}" data-plan-purpose
+                           th:checked="${draft.is(purpose.name())}">
+                    <span class="plan-purpose-ico"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
+                    <span class="plan-purpose-words">
+                        <span class="plan-purpose-name" th:with="key=${'trainingPlan.purpose.' + suffix}"
+                              th:text="${#messages.msg(key)}">Race</span>
+                        <span class="plan-purpose-copy" th:with="key=${'trainingPlan.purpose.' + suffix + '.copy'}"
+                              th:text="${#messages.msg(key)}">Marathon, half, Hyrox or another</span>
+                    </span>
+                </label>
+            </div>
+            <!--/* Il piano verso una gara è del Pro (22/11, lotto 6): la scelta resta, la frase dice dove sta, e il server rifiuta
+                 il piano con la stessa frase (PlanBookService.create). */-->
+            <th:block th:if="${planFeatures != null and !planFeatures.allows('RACE_PLANS')}">
+                <p th:replace="~{fragments/plan-needed :: line('RACE_PLANS')}"></p>
+            </th:block>
+        </fieldset>
 
-        <!--/*
-          Lo sport del piano: una disciplina di Myono, o un altro sport scritto. Una domanda sola - erano due scopi,
-          «in una disciplina» e «in uno sport», e Luca: «sono la stessa cosa» - e dal 03/10 vale per ogni scopo: un
-          rientro rientra in qualcosa, e una gara che non e' maratona, mezza o Hyrox ha il suo sport. Le sedute le
-          scrive PlanWriter. Lo script la nasconde finche' non c'e' uno scopo, e per maratona, mezza e Hyrox, che
-          lo sport ce l'hanno; il nome scritto conta solo con «Un altro sport» (MacroCycle.describe).
-        */-->
-        <div class="plan-part" data-plan-sport-part>
-            <label for="plan-discipline" th:text="#{trainingPlan.form.sport}">Which sport</label>
-            <select id="plan-discipline" name="disciplina" data-plan-sport>
-                <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
-                <option th:each="sport : ${disciplines}" th:value="${sport.name()}"
-                        th:selected="${sport.name() == draft.discipline()}"
-                        th:with="key=${'sport.' + sport.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
-                <option value="ALTRO" th:selected="${draft.discipline() == 'ALTRO'}"
-                        th:text="#{trainingPlan.form.sport.other}">Another sport</option>
-            </select>
+        <!--/* ---------- 2. Quali sport, o che gara ---------- */-->
+        <fieldset class="plan-step" id="plan-step-2" data-plan-step="2">
+            <legend class="plan-step-title">
+                <span data-plan-unless="RACE" th:text="#{trainingPlan.step2.title}">Which sports?</span>
+                <span data-plan-for="RACE" th:text="#{trainingPlan.step2.race.title}">Which race?</span>
+            </legend>
+
+            <!--/* La gara (Luca, 30/11: «Che gara?» al secondo passo). Arrivando da una gara o da un test la gara c'è già. */-->
+            <div class="plan-part" data-plan-for="RACE">
+                <fieldset class="plan-choices" th:unless="${raceFixed}">
+                    <legend class="plan-q" th:text="#{trainingPlan.form.race}">Which race</legend>
+                    <label class="plan-chip" th:each="race : ${races}">
+                        <input type="radio" name="gara" th:value="${race.id()}"
+                               th:checked="${draft.race() == race.id().toString()}">
+                        <span th:text="${race.title()} + ' · ' + ${race.dayLabel(#locale)}">Rome Half · 16 Nov</span>
+                    </label>
+                    <label class="plan-chip">
+                        <input type="radio" name="gara" value="nuova"
+                               th:checked="${draft.race() == null or draft.race() == 'nuova'}">
+                        <span th:text="#{trainingPlan.form.race.new}">A new race</span>
+                    </label>
+                </fieldset>
+                <th:block th:unless="${raceFixed}">
+                    <label class="plan-q" for="plan-race-name" th:text="#{trainingPlan.form.raceName}">Race name</label>
+                    <input type="text" id="plan-race-name" name="nomeGara" th:value="${draft.raceName()}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).EVENT_TITLE}"
+                           th:placeholder="#{trainingPlan.form.raceName.hint}">
+                    <label class="plan-q" for="plan-race-day" th:text="#{trainingPlan.form.raceOn}">Race day</label>
+                    <input type="date" id="plan-race-day" name="giornoGara" th:value="${draft.raceOn()}" data-plan-check="race-day"
+                           th:attr="data-plan-said=#{trainingPlan.error.raceDate}">
+                    <p class="plan-help" th:text="#{trainingPlan.form.raceOn.help}">Only if the race is new.</p>
+                </th:block>
+                <th:block th:if="${generatorOn}">
+                    <fieldset class="plan-choices">
+                        <legend class="plan-q" th:text="#{trainingPlan.form.goal}">What race is it</legend>
+                        <label class="plan-chip" th:each="goal : ${goals}">
+                            <input type="radio" name="goal" th:value="${goal.name()}" data-plan-goal
+                                   th:checked="${draft.goal() == goal.name()}">
+                            <span th:with="key=${'programme.goal.' + goal.messageSuffix()}"
+                                  th:text="${#messages.msg(key)}">Marathon</span>
+                        </label>
+                        <label class="plan-chip">
+                            <input type="radio" name="goal" value="" data-plan-goal
+                                   th:checked="${draft.goal() == null or draft.goal().isEmpty()}">
+                            <span th:text="#{trainingPlan.form.goal.other}">Another race</span>
+                        </label>
+                    </fieldset>
+                    <p class="plan-help" th:text="#{trainingPlan.form.goal.help}">For marathon, half and Hyrox Myono writes the weeks.</p>
+                </th:block>
+            </div>
+
             <!--/*
-              Le altre discipline del piano (01/11, Luca: «per quale sport deve esserci un più [...] per selezionare più
-              discipline diverse in un singolo piano»; dal 31/10 era una voce del menu, «Più discipline insieme»): un
-              menu per ognuna, con la X, e «Aggiungi un'altra disciplina». I giorni di ognuna stanno sotto, nella
-              settimana. Il piano le incastra (MixedWeeks). La parte si vede quando la prima disciplina si mescola
-              (DisciplineMix.MIXABLE: lo script lo legge dalle voci dello stampo, non da un elenco suo).
-
-              Senza script c'e' un menu vuoto, da lasciare su «Scegli» per una disciplina sola, e il «+» e le X non si
-              vedono; con lo script il menu vuoto si toglie e il «+» ne aggiunge uno dallo stampo.
+              Gli sport: una tessera con la foto della sua carta della Home per ogni disciplina che si dichiara, e «Altro».
+              Una tessera è una casella «altra»; le volte a settimana stanno sotto, in una casella sua «volte_SPORT», con
+              − e + (lo script). Gli sport che il piano di più discipline non incastra (DisciplineMix.MIXABLE) si scelgono
+              da soli: lo dice la riga sotto, e lo script toglie gli altri (Luca, 30/11: «Tutte le tessere, mix come oggi»).
             */-->
-            <div class="plan-part plan-mix" data-plan-mix
+            <div class="plan-part" data-plan-sport-part
                  th:with="mixable=${T(app.myono.dto.DisciplineMix).MIXABLE}">
-                <div class="plan-mix-other" th:each="other : ${draft.otherMenus()}" data-mix-other>
-                    <select name="altra" data-mix-sport th:attr="aria-label=#{trainingPlan.form.mix.other}">
-                        <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
-                        <option th:each="one : ${mixable}" th:value="${one.name()}" th:selected="${one.name() == other}"
-                                th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
-                    </select>
-                    <button class="orb-x" type="button" data-mix-remove
-                            th:attr="aria-label=#{trainingPlan.form.mix.remove}">
-                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                    </button>
-                </div>
-                <template data-mix-stencil>
-                    <div class="plan-mix-other" data-mix-other>
-                        <select name="altra" data-mix-sport th:attr="aria-label=#{trainingPlan.form.mix.other}">
-                            <option value="" th:text="#{trainingPlan.form.choose}">Choose</option>
-                            <option th:each="one : ${mixable}" th:value="${one.name()}"
-                                    th:with="key=${'sport.' + one.name().toLowerCase()}" th:text="${#messages.msg(key)}">Running</option>
-                        </select>
-                        <button class="orb-x" type="button" data-mix-remove
-                                th:attr="aria-label=#{trainingPlan.form.mix.remove}">
-                            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                        </button>
+                <p class="plan-step-help" data-plan-unless="RACE" th:text="#{trainingPlan.step2.help}">Choose, and how many times a week.</p>
+                <p class="plan-step-help" data-plan-for="RACE" th:text="#{trainingPlan.step2.race.sports}">Another race: which sports does it ask for?</p>
+                <div class="plan-tiles" data-invalid-above th:attr="data-most-alone=${mostPerWeek},data-most-mix=${mostPerSport},
+                        data-plan-need=#{trainingPlan.form.sport.need}">
+                    <div class="plan-tile-cell" th:each="one : ${disciplines}"
+                         th:with="sportName=${#messages.msg('sport.' + one.name().toLowerCase())}"
+                         th:attr="data-plan-tile=${one.name()},data-mixable=${mixable.contains(one)} ? '1' : null">
+                        <label class="plan-tile" th:attr="data-sport=${one.name().toLowerCase()}">
+                            <input type="checkbox" name="altra" th:value="${one.name()}" data-plan-tile-box
+                                   th:checked="${draft.discipline() == one.name() or draft.others().contains(one.name())}">
+                            <span class="plan-tile-name" th:text="${sportName}">Running</span>
+                            <span class="plan-tile-check" aria-hidden="true"></span>
+                        </label>
+                        <span class="plan-times" data-plan-times>
+                            <button class="plan-times-step" type="button" data-plan-times-minus hidden
+                                    th:attr="aria-label=#{trainingPlan.form.times.less(${sportName})}">−</button>
+                            <input type="text" inputmode="numeric" class="plan-times-n"
+                                   th:name="${'volte_' + one.name()}" th:id="${'plan-times-' + one.name()}"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
+                                   th:value="${draft.timesOf(one.name()) ?: '2'}"
+                                   th:attr="aria-label=#{trainingPlan.form.mix.days(${sportName})}">
+                            <span class="plan-times-x" aria-hidden="true">×</span>
+                            <button class="plan-times-step" type="button" data-plan-times-plus hidden
+                                    th:attr="aria-label=#{trainingPlan.form.times.more(${sportName})}">+</button>
+                        </span>
                     </div>
-                </template>
-                <button class="btn btn-secondary btn-block plan-mix-add" type="button" data-mix-add>
-                    <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                    <span th:text="#{trainingPlan.form.mix.add}">Add another discipline</span>
-                </button>
-                <p class="programme-help" th:text="#{trainingPlan.form.mix.help}">Myono fits them together.</p>
+                    <div class="plan-tile-cell" data-plan-tile="ALTRO" th:with="otherName=#{trainingPlan.form.sport.other}">
+                        <label class="plan-tile" data-sport="other">
+                            <input type="checkbox" name="altra" value="ALTRO" data-plan-tile-box
+                                   th:checked="${draft.discipline() == 'ALTRO'}">
+                            <span class="plan-tile-name" th:text="#{trainingPlan.form.sport.other}">Another sport</span>
+                            <span class="plan-tile-check" aria-hidden="true"></span>
+                        </label>
+                        <span class="plan-times" data-plan-times>
+                            <button class="plan-times-step" type="button" data-plan-times-minus hidden
+                                    th:attr="aria-label=#{trainingPlan.form.times.less(${otherName})}">−</button>
+                            <input type="text" inputmode="numeric" class="plan-times-n" name="volte_OTHER" id="plan-times-OTHER"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
+                                   th:value="${draft.timesOf('OTHER') ?: '2'}"
+                                   th:attr="aria-label=#{trainingPlan.form.times.other}">
+                            <span class="plan-times-x" aria-hidden="true">×</span>
+                            <button class="plan-times-step" type="button" data-plan-times-plus hidden
+                                    th:attr="aria-label=#{trainingPlan.form.times.more(${otherName})}">+</button>
+                        </span>
+                    </div>
+                </div>
+                <p class="plan-help" th:text="#{trainingPlan.form.mix.help}">Myono fits them together.</p>
+                <p class="plan-help" th:text="#{trainingPlan.form.mix.alone}">Trail, OCR and another sport on their own.</p>
+                <p class="plan-help plan-mix-total" data-mix-total hidden
+                   th:with="mixMost=${T(app.myono.dto.DisciplineMix).MOST_IN_A_WEEK}"
+                   th:attr="data-mix-most=${mixMost},data-mix-too-many=#{trainingPlan.form.mix.tooMany}"></p>
+                <div class="plan-part" data-plan-other-sport>
+                    <label class="plan-q" for="plan-sport" th:text="#{trainingPlan.form.sport.name}">Which other sport</label>
+                    <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"
+                           th:placeholder="#{trainingPlan.form.sport.hint}">
+                </div>
             </div>
-            <div class="plan-part" data-plan-other-sport>
-                <label for="plan-sport" th:text="#{trainingPlan.form.sport.name}">Which other sport</label>
-                <input type="text" id="plan-sport" name="sport" th:value="${draft.sport()}"
-                       th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"
-                       th:placeholder="#{trainingPlan.form.sport.hint}">
+        </fieldset>
+
+        <!--/* ---------- 3. Per quanto, e la settimana ---------- */-->
+        <fieldset class="plan-step" id="plan-step-3" data-plan-step="3">
+            <legend class="plan-step-title">
+                <span data-plan-unless="RACE" th:text="#{trainingPlan.step3.title}">For how long?</span>
+                <span data-plan-for="RACE" th:text="#{trainingPlan.step3.race.title}">Your week</span>
+            </legend>
+            <p class="plan-step-help" data-plan-unless="RACE" th:text="#{trainingPlan.step3.help}">You can change it in the proposal.</p>
+
+            <!--/* Quanto dura, solo senza una gara (la gara è la fine del piano): per settimane, con il numero grande e − e +
+                 (lo script, che scrive anche fino a quando), o fino a un giorno. Un campo per volta (25/11). */-->
+            <div class="plan-part" data-plan-unless="RACE" th:unless="${raceFixed}">
+                <fieldset class="plan-segment-field">
+                    <legend class="plan-q" th:text="#{trainingPlan.form.duration}">How long</legend>
+                    <div class="plan-segment">
+                        <label>
+                            <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}" data-plan-duration>
+                            <span th:text="#{trainingPlan.form.duration.weeks}">In weeks</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}" data-plan-duration>
+                            <span th:text="#{trainingPlan.form.duration.date}">Until a date</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="plan-big" data-plan-duration-for="settimane"
+                     th:attr="data-most=${mostWeeks},data-until=#{trainingPlan.form.weeks.until}">
+                    <button class="plan-big-step" type="button" data-plan-weeks-minus hidden
+                            th:attr="aria-label=#{trainingPlan.form.weeks.less}">−</button>
+                    <span class="plan-big-n">
+                        <input type="text" id="plan-weeks" name="settimane" inputmode="numeric" placeholder="8"
+                               th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}" th:value="${draft.weeks()}"
+                               data-plan-check="weeks"
+                               th:attr="aria-label=#{trainingPlan.form.weeks(${mostWeeks})},data-plan-said=#{trainingPlan.error.duration}">
+                        <span class="plan-big-unit" th:text="#{trainingPlan.form.weeks.unit}">weeks</span>
+                        <span class="plan-big-until" data-plan-weeks-until></span>
+                    </span>
+                    <button class="plan-big-step" type="button" data-plan-weeks-plus hidden
+                            th:attr="aria-label=#{trainingPlan.form.weeks.more}">+</button>
+                </div>
+                <!--/* Lo slider del mock, per arrivare a 20 settimane senza dodici tocchi. Senza nome: non parte, lo script lo tiene
+                     legato alla casella (che è quella che parte), e senza script non c'è. */-->
+                <div class="plan-range plan-weeks-range" data-plan-duration-for="settimane" data-plan-weeks-range-part hidden>
+                    <input type="range" min="1" th:max="${mostWeeks}" step="1" data-plan-weeks-range
+                           th:value="${draft.weeks() ?: '8'}" th:attr="aria-label=#{trainingPlan.form.weeks(${mostWeeks})}">
+                    <p class="plan-range-ticks" aria-hidden="true">
+                        <span>1</span><span th:text="${mostWeeks / 4}">13</span><span th:text="${mostWeeks / 2}">26</span>
+                        <span th:text="${mostWeeks * 3 / 4}">39</span><span th:text="${mostWeeks}">52</span>
+                    </p>
+                </div>
+                <div data-plan-duration-for="data">
+                    <label class="plan-q" for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
+                    <input type="date" id="plan-until" name="fine" th:value="${draft.until()}" data-plan-check="until"
+                           th:attr="data-plan-said=#{trainingPlan.error.duration}">
+                </div>
             </div>
-        </div>
 
-        <!--/*
-          ---------- la gara ----------
-
-          Arrivando da una gara o da un test la gara c'e' gia', ed e' la fine del piano: niente da chiedere. Altrimenti
-          una delle gare davanti, o una nuova con nome e giorno - il piano la segna sul calendario e la collega.
-        */-->
-        <div class="plan-part" data-plan-for="RACE">
-            <fieldset class="programme-goals" th:unless="${raceFixed}">
-                <legend th:text="#{trainingPlan.form.race}">Which race</legend>
-                <label class="programme-goal" th:each="race : ${races}">
-                    <input type="radio" name="gara" th:value="${race.id()}"
-                           th:checked="${draft.race() == race.id().toString()}">
-                    <span th:text="${race.title()} + ' · ' + ${race.dayLabel(#locale)}">Rome Half · 16 Nov</span>
-                </label>
-                <label class="programme-goal">
-                    <input type="radio" name="gara" value="nuova"
-                           th:checked="${draft.race() == null or draft.race() == 'nuova'}">
-                    <span th:text="#{trainingPlan.form.race.new}">A new race</span>
-                </label>
-            </fieldset>
-            <th:block th:unless="${raceFixed}">
-                <label for="plan-race-name" th:text="#{trainingPlan.form.raceName}">Race name</label>
-                <input type="text" id="plan-race-name" name="nomeGara" th:value="${draft.raceName()}"
-                       th:maxlength="${T(app.myono.dto.TextLimits).EVENT_TITLE}"
-                       th:placeholder="#{trainingPlan.form.raceName.hint}">
-            </th:block>
-        </div>
-
-        <!--/*
-          ---------- il nome del piano ----------
-
-          Sotto il nome della gara, e indipendente da lui (Luca, 03/10): il piano si chiama come lo chiama l'atleta, la
-          gara sul calendario come la gara (PlanBookService.raceNameFor non guarda il nome del piano). Fuori dalle parti
-          perche' vale per ogni scopo; la frase sulla gara si vede solo con «Gara».
-        */-->
-        <label for="plan-title" th:text="#{trainingPlan.form.title}">Plan name (optional)</label>
-        <input type="text" id="plan-title" name="titolo" th:value="${draft.title()}"
-               th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_TITLE}"
-               th:placeholder="#{trainingPlan.form.title.hint}">
-        <p class="programme-help" data-plan-for="RACE" th:text="#{trainingPlan.form.title.help.race}">
-            The name the plan takes, independent of the race name.
-        </p>
-        <p class="programme-help" data-plan-unless="RACE" th:text="#{trainingPlan.form.title.help}">
-            The name the plan takes.
-        </p>
-
-        <div class="plan-part" data-plan-for="RACE">
-            <!--/* Il calendario del telefono, come «Fissa una gara o un evento»: manda sempre una data ISO, che
-                 ProfileController.readDate legge. Senza vincoli: la parte si spegne quando non c'entra. */-->
-            <th:block th:unless="${raceFixed}">
-                <label for="plan-race-day" th:text="#{trainingPlan.form.raceOn}">Race day</label>
-                <input type="date" id="plan-race-day" name="giornoGara" th:value="${draft.raceOn()}">
-                <p class="programme-help" th:text="#{trainingPlan.form.raceOn.help}">Only if the race is new.</p>
-            </th:block>
-
-            <th:block th:if="${generatorOn}">
-                <fieldset class="programme-goals">
-                    <legend th:text="#{trainingPlan.form.goal}">What race is it</legend>
-                    <label class="programme-goal" th:each="goal : ${goals}">
-                        <input type="radio" name="goal" th:value="${goal.name()}" data-plan-goal
-                               th:checked="${draft.goal() == goal.name()}">
-                        <span th:with="key=${'programme.goal.' + goal.messageSuffix()}"
-                              th:text="${#messages.msg(key)}">Marathon</span>
-                    </label>
-                    <label class="programme-goal">
-                        <input type="radio" name="goal" value="" data-plan-goal
-                               th:checked="${draft.goal() == null or draft.goal().isEmpty()}">
-                        <span th:text="#{trainingPlan.form.goal.other}">Another race</span>
+            <!--/* Verso maratona, mezza e Hyrox le volte a settimana sono una domanda sola: gli sport li ha il programma. */-->
+            <div class="plan-part" data-plan-goal-days th:if="${generatorOn}">
+                <fieldset class="plan-choices plan-days-a-week">
+                    <legend class="plan-q" th:text="#{programme.setup.days}">Days a week</legend>
+                    <label class="plan-chip" th:each="n : ${#numbers.sequence(2, 7)}">
+                        <input type="radio" name="daysPerWeek" th:value="${n}"
+                               th:checked="${draft.daysPerWeek() != null and n == draft.daysPerWeek()}">
+                        <span th:text="${n}">5</span>
                     </label>
                 </fieldset>
-                <p class="programme-help" th:text="#{trainingPlan.form.goal.help}">For marathon, half and Hyrox Myono writes the weeks.</p>
+            </div>
+
+            <!--/* I giorni in cui puoi allenarti, tutti spenti finché l'atleta non li tocca (25/11, PlanDraft.fresh): il valore
+                 vuoto arriva sempre, e il server dice «nessun giorno» invece di fare un piano senza giorni. */-->
+            <!--/* La frase di un gruppo che manca: sopra un elenco lungo (gli scopi, le tessere: data-invalid-above), sotto una fila
+                 sola (i giorni: data-invalid-below), mai dentro. Messa dopo la casella nascosta diventava una cella della
+                 griglia dei giorni, «SCEGLI ALMENO UN GIORNO» in colonna, e fra due righe degli scopi (Luca, 30/11). */-->
+            <fieldset class="plan-days" data-invalid-below th:attr="data-plan-need=#{trainingPlan.error.noDays}">
+                <legend class="plan-q" th:text="#{programme.days.heading}">Choose the days you can train</legend>
+                <input type="hidden" name="giorni" value="">
+                <label th:each="d : ${weekdays}" class="plan-day">
+                    <input type="checkbox" name="giorni" th:value="${d.id()}" th:checked="${!draft.isOff(d.id())}">
+                    <span th:text="${#strings.substring(d.label(), 0, 1)}" th:attr="title=${d.label()}">M</span>
+                </label>
+            </fieldset>
+            <p class="plan-help" th:text="#{trainingPlan.form.week.help}">The plan's sessions go only on these days.</p>
+
+            <fieldset class="plan-segment-field" th:if="${weekAlreadyPlanned}">
+                <legend class="plan-q" th:text="#{programme.setup.start}">You already have this week planned</legend>
+                <div class="plan-segment">
+                    <label>
+                        <input type="radio" name="start" value="now" th:checked="${draft.start() != 'next'}">
+                        <span th:text="#{programme.setup.start.now}">Rewrite it</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="start" value="next" th:checked="${draft.start() == 'next'}">
+                        <span th:text="#{programme.setup.start.next}">Start on Monday</span>
+                    </label>
+                </div>
+            </fieldset>
+
+            <!--/* Il passo e la settimana più alta, solo dove si corre, ripiegati (30/11): sono numeri che chi corre sa già. */-->
+            <details class="plan-fold plan-part" data-plan-running open>
+                <summary>
+                    <span class="plan-fold-name" th:text="#{trainingPlan.form.running}">Running</span>
+                    <span class="plan-fold-copy" th:text="#{trainingPlan.form.running.copy}">Pace and highest week</span>
+                </summary>
+                <label class="plan-q" for="plan-pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
+                <div class="programme-pace">
+                    <input type="text" id="plan-pace-min" name="paceMin" inputmode="numeric" placeholder="4"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceMin()}" th:attr="aria-label=#{programme.setup.pace.min}">
+                    <span class="programme-pace-sep" aria-hidden="true">:</span>
+                    <input type="text" id="plan-pace-sec" name="paceSec" inputmode="numeric" placeholder="45"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
+                </div>
+                <p class="plan-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
+                <label class="plan-q" for="plan-pace-five-min" th:text="#{programme.setup.paceFive}">5 km pace</label>
+                <div class="programme-pace">
+                    <input type="text" id="plan-pace-five-min" name="paceFiveMin" inputmode="numeric" placeholder="5"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceFiveMin()}" th:attr="aria-label=#{programme.setup.paceFive.min}">
+                    <span class="programme-pace-sep" aria-hidden="true">:</span>
+                    <input type="text" id="plan-pace-five-sec" name="paceFiveSec" inputmode="numeric" placeholder="10"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
+                           th:value="${draft.paceFiveSec()}" th:attr="aria-label=#{programme.setup.paceFive.sec}">
+                </div>
+                <p class="plan-help" th:text="#{programme.setup.paceFive.help}">The pace you hold over 5 km.</p>
+                <p class="plan-help" th:if="${paceFromProfile == true}" th:text="#{programme.setup.pace.fromProfile}">It's the
+                    pace you told us.</p>
+                <label class="plan-q" for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
+                <p class="plan-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
+                <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
+                       th:value="${draft.baselineKm()}"
+                       th:maxlength="${T(app.myono.dto.TextLimits).BASELINE_KM}"
+                       th:placeholder="#{programme.setup.baseline.hint}">
+            </details>
+        </fieldset>
+
+        <!--/*
+          ---------- 4. La palestra, solo se il piano ce l'ha ----------
+
+          Luca, 02/11: le tue schede o nuove (DA-FARE §65). E dal 30/11 con «Nuove» le domande del builder delle schede
+          (templates/plan/new.html): «non ti permette di specificare cosa vuoi dalla scheda, come invece fa il builder».
+          Le volte e i giorni sono quelli del piano; «Una sola» scheda resta nel builder - in un piano ogni palestra ha la
+          sua. Le tre domande di Davide, «SEMPRE» prima di scrivere una scheda, con le risposte di prima.
+        */-->
+        <fieldset class="plan-step plan-part" id="plan-step-4" data-plan-step="4" data-plan-gym
+                  th:if="${gymCards != null}" th:attr="data-toccate=${draft.cards() != null} ? '1' : null">
+            <legend class="plan-step-title" th:text="#{trainingPlan.step4.title}">The gym</legend>
+            <p class="plan-step-help" th:text="#{trainingPlan.step4.help}">On the days of the plan.</p>
+            <th:block th:if="${gymCards.isEmpty()}">
+                <input type="hidden" name="schede" value="nuove" data-plan-gym-source>
+                <p class="plan-help" th:text="#{trainingPlan.form.gym.none}">You have no gym cards yet: Myono writes them.</p>
             </th:block>
-        </div>
-
-        <!--/*
-          ---------- quanto dura ----------
-
-          Solo senza lo scopo «Gara»: la gara e' la fine del piano. Per settimane (contate dalla settimana di oggi, o da
-          lunedi' con «Parti da lunedi'») o fino a un giorno.
-        */-->
-        <div class="plan-part" data-plan-unless="RACE" th:unless="${raceFixed}">
-            <fieldset class="programme-start">
-                <legend th:text="#{trainingPlan.form.duration}">How long</legend>
-                <label class="programme-pill">
-                    <input type="radio" name="durata" value="settimane" th:checked="${!draft.byDate()}" data-plan-duration>
-                    <span th:text="#{trainingPlan.form.duration.weeks}">In weeks</span>
-                </label>
-                <label class="programme-pill">
-                    <input type="radio" name="durata" value="data" th:checked="${draft.byDate()}" data-plan-duration>
-                    <span th:text="#{trainingPlan.form.duration.date}">Until a date</span>
-                </label>
-            </fieldset>
-            <!--/* Un campo per volta, quello della durata scelta (25/11, Luca: «se seleziono in weeks devo vedere solo
-                 "Weeks, 1 to 52" se seleziono Until vedo solo il campo Until»): con tutti e due a vista si scrivevano le
-                 settimane con «Fino al» scelto, e il server, che legge il campo della scelta, rispondeva di scegliere la
-                 durata. Lo script nasconde e spegne l'altro; senza script si vedono tutti e due, e il server legge lo stesso
-                 solo quello della scelta. */-->
-            <div data-plan-duration-for="settimane">
-                <label for="plan-weeks" th:text="#{trainingPlan.form.weeks(${mostWeeks})}">Weeks (1 to 52)</label>
-                <input type="text" id="plan-weeks" name="settimane" inputmode="numeric"
-                       th:maxlength="${T(app.myono.dto.TextLimits).WHOLE_COUNT}"
-                       th:value="${draft.weeks()}">
-            </div>
-            <div data-plan-duration-for="data">
-                <label for="plan-until" th:text="#{trainingPlan.form.until}">Until</label>
-                <input type="date" id="plan-until" name="fine" th:value="${draft.until()}">
-            </div>
-        </div>
-
-        <!--/*
-          ---------- la settimana ----------
-
-          Per ogni piano, non solo per una gara (03/10): ogni piano scrive le sue settimane nel calendario appena nasce
-          (PlanCalendar), e le scrive in questi giorni. Il passo e la settimana piu' alta solo dove si corre - una gara
-          di maratona, mezza o Hyrox, o uno sport di corsa - e lo decide lo script; senza script si vede tutto, e il
-          server legge quello che gli serve.
-        */-->
-        <div class="plan-part plan-week-part" th:if="${generatorOn}">
-            <!--/* Con più discipline le sedute a settimana sono la somma dei giorni di ognuna: la domanda non si vede. */-->
-            <fieldset class="programme-days-choice" data-plan-unless-mix>
-                <legend th:text="#{programme.setup.days}">Days a week</legend>
-                <label class="programme-pill" th:each="n : ${#numbers.sequence(2, 7)}">
-                    <input type="radio" name="daysPerWeek" th:value="${n}"
-                           th:checked="${draft.daysPerWeek() != null and n == draft.daysPerWeek()}">
-                    <span th:text="${n}">5</span>
-                </label>
-            </fieldset>
-            <!--/*
-              I giorni di ogni disciplina (01/11, Luca: «Palestra, quanti giorni a settimana? Corsa, quanti giorni a
-              settimana? È più intuitivo che il numero più più meno meno»): la fila di pastiglie della domanda di sempre,
-              da uno a cinque (DisciplineMix.MOST_PER_DISCIPLINE). Lo script mostra quelle delle discipline scelte,
-              nell'ordine in cui sono scelte, e scrive il totale; senza script si vedono tutte, e il server legge solo
-              quelle delle discipline scelte.
-            */-->
-            <div class="plan-mix-days" data-mix-days
-                 th:with="mixable=${T(app.myono.dto.DisciplineMix).MIXABLE},
-                          most=${T(app.myono.dto.DisciplineMix).MOST_PER_DISCIPLINE},
-                          mostInAWeek=${T(app.myono.dto.DisciplineMix).MOST_IN_A_WEEK}">
-                <fieldset class="programme-days-choice" th:each="one : ${mixable}" th:attr="data-mix-row=${one.name()}"
-                          th:with="sportName=${#messages.msg('sport.' + one.name().toLowerCase())}">
-                    <legend th:text="#{trainingPlan.form.mix.days(${sportName})}">Running, how many days a week?</legend>
-                    <label class="programme-pill" th:each="n : ${#numbers.sequence(1, most)}">
-                        <input type="radio" th:name="${'volte_' + one.name()}" th:value="${n}"
-                               th:checked="${#strings.toString(n) == draft.timesOf(one.name())}">
-                        <span th:text="${n}">2</span>
-                    </label>
-                </fieldset>
-                <p class="programme-help plan-mix-total" data-mix-total hidden th:data-mix-most="${mostInAWeek}"
-                   th:attr="data-mix-total-text=#{trainingPlan.form.mix.total},
-                            data-mix-too-many=#{trainingPlan.form.mix.tooMany}"></p>
-            </div>
-            <!--/*
-              ---------- la palestra: le schede dell'atleta (02/11, DA-FARE §65, mock «piano con le tue schede») ----------
-
-              Luca: «se l'utente crea un piano di allenamento per la palestra e ha già le sue schede di palestra, deve
-              chiedergli se vuole creare delle nuove schede o se vuole usare le schede che ha già presenti salvate». La domanda
-              solo a chi ne ha (gymCards); chi non ne ha ha la parte qui sotto, che dice che le scrive Myono (29/11). Lo
-              script mostra l'una o l'altra quando il piano ha la palestra: «Quale sport» o una delle altre
-              discipline. Le righe sono le schede di palestra, con che scheda è scritto dal server (PlanBookService.gymCards:
-              la forma e lo scopo, poi quanti esercizi, due pezzi che non cedono: «· 6 esercizi» se ne va intero a 360). Il
-              cerchio della spunta è quello di «Cosa alleni?», con la stessa regola. Spuntate le prime, quante le palestre a
-              settimana, finché l'atleta non le tocca; con più schede che palestre si alternano (MixedWeeks.rotation). La
-              riga del conto la scrive lo script dai pezzi qui sotto; senza script non c'è, si vedono tutte le righe, e il
-              server legge le spunte solo con «Uso le mie» e un piano con la palestra.
-            */-->
-            <!--/* Chi non ha schede di palestra (29/11, Luca: «se non ho schede deve essere chiaro che la scrive lui»): la parte
-                 c'è lo stesso, senza la domanda e senza le righe. Una frase che lo dice anche senza script, «Nuove» già scelta
-                 (un campo nascosto, che lo script legge come la scelta) e la riga del conto. Fino ad allora la parte non
-                 c'era, e niente diceva che le schede le avrebbe scritte Myono. */-->
-            <div class="plan-part plan-gym" data-plan-gym th:if="${gymCards != null and gymCards.isEmpty()}">
-                <fieldset class="programme-start plan-gym-source">
-                    <legend th:text="#{trainingPlan.form.gym.none.title}">Gym cards</legend>
-                    <input type="hidden" name="schede" value="nuove" data-plan-gym-source>
-                    <p class="programme-help" th:text="#{trainingPlan.form.gym.none}">You have no gym cards yet: Myono writes
-                        them for this plan.</p>
-                </fieldset>
-                <th:block th:replace="~{training/plan-new :: gymCount}"></th:block>
-            </div>
-            <div class="plan-part plan-gym" data-plan-gym th:if="${gymCards != null and !gymCards.isEmpty()}"
-                 th:attr="data-toccate=${draft.cards() != null} ? '1' : null">
-                <fieldset class="programme-start plan-gym-source">
-                    <legend th:text="#{trainingPlan.form.gym}">Do you want to use your schedules or write new ones?</legend>
-                    <label class="programme-pill">
-                        <input type="radio" name="schede" value="mie" data-plan-gym-source th:checked="${!draft.newCards()}">
-                        <span th:text="#{trainingPlan.form.gym.mine}">I'll use mine</span>
-                    </label>
-                    <label class="programme-pill">
-                        <input type="radio" name="schede" value="nuove" data-plan-gym-source th:checked="${draft.newCards()}">
-                        <span th:text="#{trainingPlan.form.gym.new}">New ones, Myono writes them</span>
-                    </label>
+            <th:block th:unless="${gymCards.isEmpty()}">
+                <fieldset class="plan-segment-field">
+                    <legend class="plan-q" th:text="#{trainingPlan.form.gym}">Use your cards or new ones?</legend>
+                    <div class="plan-segment">
+                        <label>
+                            <input type="radio" name="schede" value="mie" data-plan-gym-source th:checked="${!draft.newCards()}">
+                            <span th:text="#{trainingPlan.form.gym.mine}">I'll use mine</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="schede" value="nuove" data-plan-gym-source th:checked="${draft.newCards()}">
+                            <span th:text="#{trainingPlan.form.gym.new}">New ones, Myono writes them</span>
+                        </label>
+                    </div>
                 </fieldset>
                 <div class="plan-part" data-plan-gym-mine>
-                    <p class="programme-help" th:text="#{trainingPlan.form.gym.help}">Tick the ones to use.</p>
+                    <p class="plan-help" th:text="#{trainingPlan.form.gym.help}">Tick the ones to use.</p>
                     <ul class="record-list plan-gym-list">
                         <li class="record-tile plan-gym-row" th:each="card, row : ${gymCards}">
                             <label class="record-open plan-gym-pick">
@@ -333,7 +377,6 @@
                                        th:checked="${draft.ticked(card.id(), row.index)}">
                                 <span class="record-head">
                                     <span class="record-what" th:text="${card.name()}">Legs</span>
-                                    <!--/* Senza spazi fra i pezzi: lo spazio lo mette il foglio, con il punto. */-->
                                     <span class="record-sub"><span class="event-row-bits plan-gym-bits"><span class="plan-gym-kind" th:unless="${#strings.isEmpty(card.kind())}" th:text="${card.kind()}">Legs · Strength</span><span class="plan-gym-n" th:text="${card.exercises()}">6 exercises</span></span></span>
                                 </span>
                                 <span class="plan-gym-tick" aria-hidden="true"></span>
@@ -341,60 +384,56 @@
                         </li>
                     </ul>
                     <th:block th:each="card : ${gymCards}">
-                        <p class="programme-help plan-gym-unread" th:if="${card.unread() > 0}"
+                        <p class="plan-help plan-gym-unread" th:if="${card.unread() > 0}"
                            th:attr="data-plan-gym-unread=${card.id()}"
                            th:text="#{trainingPlan.form.gym.unread(${card.name()}, ${card.unread()})}">Legs · 3 exercises not read yet.</p>
                     </th:block>
                 </div>
-                <p th:fragment="gymCount" class="plan-gym-count" data-plan-gym-count hidden
-                   th:attr="data-week-one=#{trainingPlan.form.gym.count.week.one},
-                            data-week-many=#{trainingPlan.form.gym.count.week.many},
-                            data-mine-one=#{trainingPlan.form.gym.count.mine.one},
-                            data-mine-many=#{trainingPlan.form.gym.count.mine.many},
-                            data-coach-one=#{trainingPlan.form.gym.count.myono.one},
-                            data-coach-many=#{trainingPlan.form.gym.count.myono.many},
-                            data-sessions-one=#{trainingPlan.form.gym.count.sessions.one},
-                            data-sessions-many=#{trainingPlan.form.gym.count.sessions.many},
-                            data-all=#{trainingPlan.form.gym.count.all},
-                            data-none=#{trainingPlan.form.gym.count.none},
-                            data-new-head-one=#{trainingPlan.form.gym.count.newHead.one},
-                            data-new-head-many=#{trainingPlan.form.gym.count.newHead.many},
-                            data-new=#{trainingPlan.form.gym.count.new},
-                            data-rotate-head=#{trainingPlan.form.gym.count.rotateHead},
-                            data-rotate=#{trainingPlan.form.gym.count.rotate},
-                            data-too-many=#{trainingPlan.form.gym.count.tooMany}"></p>
+            </th:block>
+            <th:block th:replace="~{training/plan-new :: gymCount}"></th:block>
+
+            <!--/* Le domande del builder, con «Nuove» (GymBriefForm.from). Senza script si vedono anche con «Uso le mie», e il
+                 server le legge solo con «Nuove». */-->
+            <div class="plan-part plan-gym-brief" data-plan-gym-brief>
+                <th:block th:replace="~{fragments/gym-brief :: questions}"></th:block>
             </div>
-            <!--/* «Due attività uguali di fila», la stessa scelta di «Organizza» (V188), chiesta qui quando il piano ha la palestra:
-                 due palestre medie sullo stesso distretto vanno in giorni di fila solo con «Si può» (Luca, 02/11), e finché
-                 l'atleta non risponde il piano fa come con «Mai». Già scelta con la risposta di prima. Dal 05/11 c'è anche
-                 «Quando approvo io». */-->
-            <div class="plan-part" data-plan-alike>
-                <fieldset class="programme-start plan-alike-choice">
-                    <legend th:text="#{organize.alike}">Two of the same in a row</legend>
-                    <label class="programme-pill">
-                        <input type="radio" name="giorniDiFila" value="si" th:checked="${draft.alikeOr(alikeAnswer) == 'si'}">
-                        <span th:text="#{organize.alike.yes}">Fine</span>
-                    </label>
-                    <label class="programme-pill">
-                        <input type="radio" name="giorniDiFila" value="mai" th:checked="${draft.alikeOr(alikeAnswer) == 'mai'}">
-                        <span th:text="#{organize.alike.never}">Never</span>
-                    </label>
-                    <!--/* «Quando approvo io» (Luca, 05/11, cerchiando il posto accanto a «Mai»): il piano le tiene separate come con
-                         «Mai», e quando tenerle separate farebbe saltare una seduta «Riorganizza» chiede. */-->
-                    <label class="programme-pill">
-                        <input type="radio" name="giorniDiFila" value="chiedi" th:checked="${draft.alikeOr(alikeAnswer) == 'chiedi'}">
-                        <span th:text="#{organize.alike.ask}">When I approve</span>
-                    </label>
-                </fieldset>
-                <p class="programme-help" th:text="#{trainingPlan.form.alike.help}">Two gym sessions on the same muscles only with your yes.</p>
-            </div>
-            <!--/* IL RIQUADRO (Luca, 05/11, cerchiando il posto sotto «Due attività uguali di fila»: «Qua aggiungi box testuale dove
-                 utente può anche scrivere [...] (es: domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al
-                 giovedì)», e poi: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del piano
-                 le tiene in considerazione»). Le parole le legge il modello una volta, alla creazione (PlanNoteReader), in un
-                 elenco chiuso che le settimane rispettano; le parole non si tengono. Il microfono è quello di «Riorganizza»
-                 (data-dictate, figlio diretto della casella), senza la freccia: si manda con «Crea il piano». */-->
-            <label for="plan-note" th:text="#{trainingPlan.form.note}">Anything else for the plan? (optional)</label>
+
+            <!--/* «Due attività uguali di fila», la stessa scelta di «Organizza» (V188), con la palestra. */-->
+            <fieldset class="plan-choices plan-part" data-plan-alike>
+                <legend class="plan-q" th:text="#{organize.alike}">Two of the same in a row</legend>
+                <label class="plan-chip">
+                    <input type="radio" name="giorniDiFila" value="si" th:checked="${draft.alikeOr(alikeAnswer) == 'si'}">
+                    <span th:text="#{organize.alike.yes}">Fine</span>
+                </label>
+                <label class="plan-chip">
+                    <input type="radio" name="giorniDiFila" value="mai" th:checked="${draft.alikeOr(alikeAnswer) == 'mai'}">
+                    <span th:text="#{organize.alike.never}">Never</span>
+                </label>
+                <label class="plan-chip">
+                    <input type="radio" name="giorniDiFila" value="chiedi" th:checked="${draft.alikeOr(alikeAnswer) == 'chiedi'}">
+                    <span th:text="#{organize.alike.ask}">When I approve</span>
+                </label>
+                <p class="plan-help" th:text="#{trainingPlan.form.alike.help}">Two gym sessions on the same muscles only with your yes.</p>
+            </fieldset>
+        </fieldset>
+
+        <!--/* ---------- 5. Il riepilogo: le righe portano al loro passo (anche senza script, sono ancore), la nota, il sì ---------- */-->
+        <fieldset class="plan-step" id="plan-step-5" data-plan-step="5">
+            <legend class="plan-step-title" th:text="#{trainingPlan.step5.title}">Here is your plan</legend>
+            <p class="plan-step-help" data-plan-summary-help hidden th:text="#{trainingPlan.step5.help}">Tap a row to change it.</p>
+            <!--/* Lo compone lo script dalle parole delle scelte già scritte dal server sulla pagina (l'eccezione è scritta in
+                 src/main/resources/CLAUDE.md, «Un foglio a passi»): senza script non c'è. */-->
+            <div class="plan-summary" data-plan-summary hidden
+                 th:attr="data-weeks=#{trainingPlan.summary.weeks},data-until=#{trainingPlan.summary.until},
+                          data-gym-new=#{trainingPlan.summary.gymNew},
+                          data-gym-mine=#{trainingPlan.summary.gymMine}"></div>
+            <label class="plan-q" for="plan-title" th:text="#{trainingPlan.form.title}">Plan name (optional)</label>
+            <input type="text" id="plan-title" name="titolo" th:value="${draft.title()}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_TITLE}"
+                   th:placeholder="#{trainingPlan.form.title.hint}">
+            <p class="plan-help" data-plan-for="RACE" th:text="#{trainingPlan.form.title.help.race}">The name, apart from the race.</p>
+            <p class="plan-help" data-plan-unless="RACE" th:text="#{trainingPlan.form.title.help}">The name the plan takes.</p>
+            <label class="plan-q" for="plan-note" th:text="#{trainingPlan.form.note}">Anything else for the plan? (optional)</label>
             <span class="replan-field plan-note-field">
                 <textarea id="plan-note" name="nota" rows="3"
                           th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NOTE}"
@@ -408,92 +447,23 @@
                     </svg>
                 </button>
             </span>
-            <p class="programme-help" th:text="#{trainingPlan.form.note.help}">The plan keeps to the days you name.</p>
-            <!--/* I GIORNI IN CUI NON PUOI ALLENARTI, tornati il 03/11 (Luca: «rimetti selezione di giorni in cui non puoi
-                 allenarti che non vengano messi nel piano»): dal 01/11 (F2b) li diceva solo la settimana di «Stile di vita e
-                 orari». Dal 13/11 sono la regola (Luca: «le regole sui giorni in cui non mettere allenamenti li prende dalla
-                 fase di creazione allenamenti»): un giorno di riposo detto qui non ha sedute del piano, e «Riorganizza la settimana» lo
-                 tiene di riposo finché l'atleta non lo tocca per una settimana (WeekAvailabilityService).
-                 Dal 13/11 si spuntano i giorni in cui PUOI (Luca: «anziché i giorni no, gli direi scegli i giorni in cui puoi
-                 allenarti»): i riposi sono quelli non spuntati. Dal 25/11 partono tutti spenti (Luca: «sembra che devi
-                 selezionare ma in realtà li stai togliendo, sarebbe meglio averli tutti disattivati»), PlanDraft.fresh. Il
-                 valore vuoto arriva sempre, anche con tutte le caselle tolte, e il server lo dice invece di fare un piano
-                 senza giorni. */-->
-            <fieldset class="programme-days-off">
-                <legend th:text="#{programme.days.heading}">Choose the days you can train</legend>
-                <input type="hidden" name="giorni" value="">
-                <label th:each="d : ${weekdays}" class="programme-pill">
-                    <input type="checkbox" name="giorni" th:value="${d.id()}" th:checked="${!draft.isOff(d.id())}">
-                    <span th:text="${d.label()}">Mon</span>
-                </label>
-            </fieldset>
-            <p class="programme-help" th:text="#{trainingPlan.form.week.help}">The plan's sessions start from your week.</p>
-            <div class="plan-part" data-plan-running>
-                <label for="plan-pace-min" th:text="#{programme.setup.pace}">Flat 1 km pace</label>
-                <div class="programme-pace">
-                    <input type="text" id="plan-pace-min" name="paceMin" inputmode="numeric" placeholder="4"
-                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
-                           th:value="${draft.paceMin()}" th:attr="aria-label=#{programme.setup.pace.min}">
-                    <span class="programme-pace-sep" aria-hidden="true">:</span>
-                    <input type="text" id="plan-pace-sec" name="paceSec" inputmode="numeric" placeholder="45"
-                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
-                           th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
-                </div>
-                <p class="programme-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
-                <!--/* Il passo sui 5 km accanto al km secco (26/11, Luca): chi sa solo quello ha il piano lo stesso - il km secco viene
-                     da lui, con la regola dei test - e tutti e due vanno nel livello della corsa (PlanBookController.runPace). */-->
-                <label for="plan-pace-five-min" th:text="#{programme.setup.paceFive}">5 km pace</label>
-                <div class="programme-pace">
-                    <input type="text" id="plan-pace-five-min" name="paceFiveMin" inputmode="numeric" placeholder="5"
-                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
-                           th:value="${draft.paceFiveMin()}" th:attr="aria-label=#{programme.setup.paceFive.min}">
-                    <span class="programme-pace-sep" aria-hidden="true">:</span>
-                    <input type="text" id="plan-pace-five-sec" name="paceFiveSec" inputmode="numeric" placeholder="10"
-                           th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
-                           th:value="${draft.paceFiveSec()}" th:attr="aria-label=#{programme.setup.paceFive.sec}">
-                </div>
-                <p class="programme-help" th:text="#{programme.setup.paceFive.help}">The pace you hold over 5 km.</p>
-                <!--/* Il passo detto alla registrazione arriva scritto (26/11): la frase dice da dove viene e come cambiarlo. */-->
-                <p class="programme-help" th:if="${paceFromProfile == true}" th:text="#{programme.setup.pace.fromProfile}">It's the
-                    pace you told us: if it got better, write the new one.</p>
-            </div>
-            <fieldset class="programme-start" th:if="${weekAlreadyPlanned}">
-                <legend th:text="#{programme.setup.start}">You already have this week planned</legend>
-                <label class="programme-pill">
-                    <input type="radio" name="start" value="now" th:checked="${draft.start() != 'next'}">
-                    <span th:text="#{programme.setup.start.now}">Rewrite it</span>
-                </label>
-                <label class="programme-pill">
-                    <input type="radio" name="start" value="next" th:checked="${draft.start() == 'next'}">
-                    <span th:text="#{programme.setup.start.next}">Start on Monday</span>
-                </label>
-            </fieldset>
-            <div class="plan-part" data-plan-running>
-                <!--/* La spiegazione sopra la casella, non sotto (Luca, 03/10): e' quella che dice quale numero scrivere. */-->
-                <label for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
-                <p class="programme-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
-                <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
-                       th:value="${draft.baselineKm()}"
-                       th:maxlength="${T(app.myono.dto.TextLimits).BASELINE_KM}"
-                       th:placeholder="#{programme.setup.baseline.hint}">
-            </div>
+            <p class="plan-help" th:text="#{trainingPlan.form.note.help}">The plan keeps to the days you name.</p>
+            <p class="plan-help" th:text="#{trainingPlan.form.alone}">A plan does not need a race.</p>
+        </fieldset>
+
+        <!--/* In fondo, fermi: «Indietro» stretto quanto la sua parola, e il comando che prende il resto (la regola dei fogli a
+             passi). Il primo bottone d'invio del modulo è «Visiona proposta del piano»: Invio in un campo non manda altro. */-->
+        <div class="plan-steps-foot">
+            <button class="btn btn-primary plan-steps-go" type="submit" data-plan-submit
+                    th:text="#{trainingPlan.form.submit}">See the plan proposal</button>
+            <button class="btn btn-secondary plan-steps-back" type="button" data-plan-back hidden
+                    th:text="#{trainingPlan.step.back}">Back</button>
+            <button class="btn btn-primary plan-steps-go" type="button" data-plan-next hidden
+                    th:attr="data-count=#{trainingPlan.step.nextCount}" th:text="#{trainingPlan.step.next}">Next</button>
         </div>
+        <a class="btn btn-secondary plan-cancel" th:href="@{/piani}" th:text="#{trainingPlan.form.cancel}">Cancel</a>
 
-        <p class="programme-help" th:text="#{trainingPlan.form.alone}">A plan does not need a race.</p>
-
-        <div class="plan-form-foot">
-            <button class="btn btn-primary" type="submit" th:text="#{trainingPlan.form.submit}">Create the plan</button>
-            <a class="btn btn-secondary" th:href="@{/piani}" th:text="#{trainingPlan.form.cancel}">Cancel</a>
-        </div>
-
-        <!--/*
-          ---------- c'e' gia' un blocco verso una gara ----------
-
-          Il foglio dentro al modulo, e non accanto: i due bottoni rimandano lo stesso modulo con la risposta, e tutti i
-          campi scritti partono con loro. Lo apre il server (conflict), e senza script e' un pannello qui in fondo.
-          «Tenerli separati» non c'e': due blocchi che scrivono tutti e due le sedute si pesterebbero i piedi, e lo
-          smistamento e' una regola che manca (docs/lavoro/DA-FARE.md).
-        */-->
+        <!--/* C'è già un blocco verso una gara: il foglio dentro al modulo, i due bottoni lo rimandano con la risposta. */-->
         <dialog class="checkin-dialog" id="conflitto" th:if="${conflict}"
                 th:attr="open='open', data-sheet-autoopen='1', aria-label=#{trainingPlan.conflict.title}">
             <div class="checkin-form">
@@ -520,6 +490,27 @@
             </div>
         </dialog>
     </form>
+    <script th:src="@{/js/gym-brief.js}" defer></script>
+    <script th:src="@{/js/plan-new.js}" defer></script>
 </main>
+<!--/* La riga del conto delle palestre: la compone lo script dai pezzi che il server lascia qui (nessuna frase nello script).
+     Dopo </main>: un frammento senza parametri, ma fuori dalla pagina che il layout rende due volte. */-->
+<p th:fragment="gymCount" class="plan-gym-count" data-plan-gym-count hidden
+   th:attr="data-week-one=#{trainingPlan.form.gym.count.week.one},
+            data-week-many=#{trainingPlan.form.gym.count.week.many},
+            data-mine-one=#{trainingPlan.form.gym.count.mine.one},
+            data-mine-many=#{trainingPlan.form.gym.count.mine.many},
+            data-coach-one=#{trainingPlan.form.gym.count.myono.one},
+            data-coach-many=#{trainingPlan.form.gym.count.myono.many},
+            data-sessions-one=#{trainingPlan.form.gym.count.sessions.one},
+            data-sessions-many=#{trainingPlan.form.gym.count.sessions.many},
+            data-all=#{trainingPlan.form.gym.count.all},
+            data-none=#{trainingPlan.form.gym.count.none},
+            data-new-head-one=#{trainingPlan.form.gym.count.newHead.one},
+            data-new-head-many=#{trainingPlan.form.gym.count.newHead.many},
+            data-new=#{trainingPlan.form.gym.count.new},
+            data-rotate-head=#{trainingPlan.form.gym.count.rotateHead},
+            data-rotate=#{trainingPlan.form.gym.count.rotate},
+            data-too-many=#{trainingPlan.form.gym.count.tooMany}"></p>
 </body>
 </html>

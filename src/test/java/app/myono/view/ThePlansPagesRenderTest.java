@@ -132,85 +132,97 @@ class ThePlansPagesRenderTest {
                 .contains(">Togli dal calendario<");
     }
 
+    /**
+     * «Nuovo piano» a passi (30/11, Luca: «troppo lungo e non è molto stile mobile», e sui mock «più interattivo e mobile»):
+     * cinque passi in un modulo solo, con i nomi dei campi di prima, e senza script tutti in vista.
+     */
     @Test
-    @DisplayName("il modulo «Nuovo piano»: lo scopo in un menu, la gara, il nome del piano, la durata, le domande del programma")
+    @DisplayName("«Nuovo piano»: cinque passi in un modulo, lo scopo a righe, gli sport a tessere, i giorni, il riepilogo")
     void theNewPlanFormRenders() {
         String html = render("training/plan-new", model -> {
+            newPlanPage(model);
             model.setVariable("draft", PlanBookController.PlanDraft.fresh(EventKind.RACE));
-            model.setVariable("purposes", PlanPurpose.values());
-            model.setVariable("disciplines", SportType.declarable());
-            model.setVariable("goals", RaceGoal.values());
             model.setVariable("generatorOn", true);
-            model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
             model.setVariable("weekAlreadyPlanned", true);
-            model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
             model.setVariable("races", List.of(race()));
         });
 
-        assertThat(html).doesNotContain("??").endsWith("</main>");
-        assertThat(html).as("più discipline (01/11): un menu per le altre e il «+», niente voce «MIX» nel menu dello sport")
-                .doesNotContain("value=\"MIX\"")
-                .containsPattern("<select name=\"altra\" data-mix-sport aria-label=\"Altra disciplina\">")
-                .contains("<option value=\"SWIMMING\">Nuoto</option>").contains("data-mix-add")
-                .contains(">Aggiungi un&#39;altra disciplina<").contains("data-mix-stencil")
-                .contains("data-plan-unless-mix");
-        String days = html.substring(html.indexOf("data-mix-days"));
-        assertThat(days).as("i giorni di ogni disciplina con le pastiglie, da uno a cinque, e non con − e +")
-                .contains("Palestra, quanti giorni a settimana?").contains("Corsa, quanti giorni a settimana?")
-                .contains("name=\"volte_STRENGTH\" value=\"5\"").doesNotContain("name=\"volte_STRENGTH\" value=\"6\"")
-                .contains("data-mix-total-text=\"Totale: %N% giorni a settimana.").contains("data-mix-most=\"7\"")
-                .doesNotContain("data-goal-step").doesNotContain("volte_CYCLING");
-        assertThat(html)
-                .contains("action=\"/piani\"")
-                .as("lo scopo e' un menu a tendina con quattro voci, una sola scelta (Luca, 03/10)")
-                .contains("<select id=\"plan-purpose\" name=\"scopo\" data-plan-purpose>")
-                .containsPattern("<option value=\"RACE\"\\s+selected=\"selected\">Gara</option>")
-                .contains(">Rientro da un infortunio<").contains(">Rientro a un")
-                .contains(">Migliorare in uno sport<")
-                .doesNotContain("type=\"checkbox\" name=\"scopo\"")
-                .doesNotContain("Allenamento generico").doesNotContain("Migliorare in una disciplina")
-                .as("lo sport da migliorare: le discipline, o un altro scritto")
-                .containsPattern("<option value=\"ALTRO\"\\s*>Un altro sport</option>")
-                .as("il giorno della gara e la fine sono il calendario del telefono")
+        assertThat(html).doesNotContain("??").endsWith("</main>").contains("action=\"/piani\"");
+        assertThat(java.util.regex.Pattern.compile("<fieldset class=\"plan-step[^\"]*\" id=\"plan-step-(\\d)\"")
+                .matcher(html).results().map(found -> found.group(1)).toList())
+                .as("cinque passi, in ordine; il quarto c'è solo con la palestra, e qui non c'è").containsExactly("1", "2", "3", "5");
+        assertThat(html).as("i passi li mostra lo script, uno per volta: senza, si vedono tutti")
+                .doesNotContain("class=\"plan-step is-away")
+                .contains("data-step-label=\"Passo %N% di %OF%\"");
+
+        String one = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-1\"");
+        assertThat(one).as("lo scopo: una riga per scopo, una sola scelta, la gara già scelta")
+                .containsPattern("<input type=\"radio\" name=\"scopo\" value=\"RACE\" data-plan-purpose\\s+checked")
+                .contains(">Rientro da un infortunio<").contains(">Migliorare in uno sport<")
+                .doesNotContain("<select").doesNotContain("type=\"checkbox\" name=\"scopo\"");
+
+        String two = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-2\"");
+        assertThat(two).as("«Che gara?» al secondo passo (Luca, 30/11), con il giorno nel calendario del telefono")
+                .contains(">Che gara?<").contains("name=\"gara\" value=\"" + RACE + "\"")
                 .contains("<input type=\"date\" id=\"plan-race-day\" name=\"giornoGara\"")
+                .contains("name=\"goal\" value=\"MARATHON\"")
+                .as("una tessera per ogni sport che si dichiara, e «Altro»: caselle «altra», con le volte sotto")
+                .contains("name=\"altra\" value=\"SWIMMING\"").contains("name=\"altra\" value=\"ALTRO\"")
+                .contains("data-sport=\"swimming\"").contains("name=\"volte_STRENGTH\"").contains("name=\"volte_OTHER\"")
+                .doesNotContain("value=\"MIX\"").doesNotContain("name=\"disciplina\"")
+                .as("le tessere che il mix incastra lo dicono, le altre si scelgono da sole")
+                .containsPattern("data-plan-tile=\"RUNNING\" data-mixable=\"1\"")
+                .containsPattern("data-plan-tile=\"TRAIL\">")
+                .contains("data-mix-most=\"7\"");
+
+        String three = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-3\"");
+        assertThat(three).as("la durata: settimane con il numero grande, o fino a un giorno")
+                .contains("id=\"plan-weeks\" name=\"settimane\"").contains("Settimane, da 1 a 52")
                 .contains("<input type=\"date\" id=\"plan-until\" name=\"fine\"")
-                .contains("indipendente dal nome della gara")
-                .as("lo sport e la settimana valgono per ogni scopo: ogni piano scrive le sue sedute (03/10)")
-                .contains("data-plan-sport-part").contains("plan-week-part")
-                .as("i giorni in cui puoi allenarti (13/11, Luca: «anziché i giorni no, gli direi scegli i giorni in cui puoi"
-                        + " allenarti»), tutti spenti in partenza (25/11, Luca: «sembra che devi selezionare ma in realtà li stai"
-                        + " togliendo, sarebbe meglio averli tutti disattivati»), in italiano, e il valore vuoto che arriva sempre")
-                .contains("Scegli i giorni in cui puoi allenarti").doesNotContain("I giorni in cui non puoi allenarti")
+                .contains("name=\"daysPerWeek\" value=\"5\" checked")
+                .as("i giorni in cui puoi allenarti (13/11), tutti spenti in partenza (25/11), e il valore vuoto che arriva sempre")
+                .contains("Scegli i giorni in cui puoi allenarti")
                 .contains("name=\"giorni\" value=\"MONDAY\">").contains("name=\"giorni\" value=\"SUNDAY\">")
                 .doesNotContainPattern("name=\"giorni\" value=\"[A-Z]+\" checked")
-                .contains("<input type=\"hidden\" name=\"giorni\" value=\"\">").contains(">lun<")
-                .contains("vanno solo nei giorni che scegli qui sopra").doesNotContain("Stile di vita e orari")
-                .as("il passo e la settimana piu' alta solo dove si corre, e lo decide lo script")
-                .contains("data-plan-running")
-                .contains("name=\"gara\" value=\"" + RACE + "\"")
-                .contains("name=\"giornoGara\"")
-                .contains("name=\"goal\" value=\"MARATHON\"")
-                .contains("name=\"daysPerWeek\" value=\"5\" checked")
-                .contains("name=\"paceMin\"").contains("name=\"paceSec\"")
-                .contains("Settimane, da 1 a 52")
-                .as("nessuna domanda «collegali o sostituisci?» se nessuno l'ha posta")
-                .doesNotContain("id=\"conflitto\"")
-                // 05/11, Luca: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del
-                // piano le tiene in considerazione». Il riquadro con il suo tetto e il microfono di «Riorganizza».
-                .as("il riquadro di testo, con il microfono")
-                .contains("Qualcos’altro per il piano? (facoltativo)")
+                .contains("<input type=\"hidden\" name=\"giorni\" value=\"\">")
+                .as("il passo e la settimana più alta solo dove si corre, ripiegati e aperti senza script")
+                .contains("data-plan-running open").contains("name=\"paceMin\"").contains("name=\"paceSec\"")
+                .contains("name=\"start\" value=\"next\"");
+        assertThat(three.indexOf("I chilometri della tua settimana più carica"))
+                .as("la spiegazione della settimana più alta sopra la sua casella, sotto il titolo")
+                .isGreaterThan(three.indexOf("La tua settimana più alta"))
+                .isLessThan(three.indexOf("id=\"plan-baseline\""));
+
+        String five = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-5\"");
+        assertThat(five).as("il riepilogo lo compone lo script; il nome, la nota con il microfono (05/11)")
+                .contains("data-plan-summary hidden").contains("id=\"plan-title\" name=\"titolo\"")
+                .contains("indipendente dal nome della gara")
                 .containsPattern("<textarea id=\"plan-note\" name=\"nota\" rows=\"3\"\\s+maxlength=\"400\"")
                 .contains("domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì");
-        String note = TemplatePages.element(html, "<span class=\"replan-field plan-note-field\"");
-        assertThat(note).contains("data-dictate").doesNotContain("type=\"submit\"");
-        assertThat(html.indexOf("id=\"plan-title\""))
-                .as("il nome del piano sotto il nome della gara, prima del giorno")
-                .isGreaterThan(html.indexOf("id=\"plan-race-name\""))
-                .isLessThan(html.indexOf("id=\"plan-race-day\""));
-        assertThat(html.indexOf("I chilometri della tua settimana più carica"))
-                .as("la spiegazione della settimana piu' alta sopra la sua casella, sotto il titolo")
-                .isGreaterThan(html.indexOf("La tua settimana più alta"))
-                .isLessThan(html.indexOf("id=\"plan-baseline\""));
+        assertThat(TemplatePages.element(html, "<span class=\"replan-field plan-note-field\""))
+                .contains("data-dictate").doesNotContain("type=\"submit\"");
+
+        // 30/11, Luca: «Se vedi il messaggio di errore è sbagliato, deve comparire sotto ai nomi». La frase di una scelta
+        // che manca la scrive app.js dopo la casella, cioè dentro alla griglia dei giorni, se il gruppo non chiede di stare sotto.
+        assertThat(java.util.regex.Pattern.compile("<[^>]*data-plan-need=[^>]*>").matcher(html).results()
+                .map(java.util.regex.MatchResult::group).toList())
+                .as("ogni gruppo che chiede una scelta mette la sua frase fuori di sé: sopra un elenco, sotto una fila")
+                .hasSize(3).allMatch(tag -> tag.contains("data-invalid-below") || tag.contains("data-invalid-above"));
+        assertThat(TemplatePages.element(html, "<div class=\"plan-purpose-rows\"")).as("lo scopo: in cima (Luca, 30/11)")
+                .startsWith("<div class=\"plan-purpose-rows\" data-invalid-above");
+        assertThat(html).as("i giorni: sotto ai cerchi").contains("<fieldset class=\"plan-days\" data-invalid-below");
+        // 30/11, Luca: «Se non completo alcune cose nello step precedente, che sono cose obbligatorie, non posso andare nello
+        // step successivo». I tre controlli del server che plan-new.js fa prima di «Avanti», con la frase del server.
+        for (String id : List.of("plan-race-day", "plan-weeks", "plan-until")) {
+            assertThat(TemplatePages.element(html, "id=\"" + id + "\"")).as(id).contains("data-plan-check=")
+                    .contains("data-plan-said=\"Scegli");
+        }
+        String foot = TemplatePages.element(html, "<div class=\"plan-steps-foot\"");
+        assertThat(foot.indexOf("type=\"submit\""))
+                .as("il primo bottone d'invio è «Visiona proposta del piano»: Invio in un campo non manda altro")
+                .isPositive().isLessThan(foot.indexOf("data-plan-next"));
+        assertThat(html).as("nessuna domanda «collegali o sostituisci?» se nessuno l'ha posta").doesNotContain("id=\"conflitto\"")
+                .contains("/js/plan-new.js");
     }
 
     /**
@@ -225,6 +237,7 @@ class ThePlansPagesRenderTest {
         UUID arms = UUID.randomUUID();
         UUID pull = UUID.randomUUID();
         String html = render("training/plan-new", model -> {
+            newPlanPage(model);
             model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, "STRENGTH", null,
                     "settimane", "8", null, null, null, null, null, null, (short) 5, null, null, null, null));
             model.setVariable("purposes", PlanPurpose.values());
@@ -246,7 +259,7 @@ class ThePlansPagesRenderTest {
         assertThat(gym)
                 .contains("Vuoi usare le tue schede o crearne di nuove?")
                 .contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
-                .contains(">Nuove, me le scrive Myono<")
+                .contains(">Me le scrive Myono<")
                 .as("le prime due spuntate: due palestre, quante la pastiglia ne propone")
                 .containsPattern("value=\"" + legs + "\"\\s+checked")
                 .containsPattern("value=\"" + arms + "\"\\s+checked")
@@ -264,6 +277,69 @@ class ThePlansPagesRenderTest {
                 .doesNotContain("name=\"giorniDiFila\" value=\"si\" checked")
                 .as("Luca, 05/11: «Aggiungi qua un bottone quando approvo io»")
                 .contains("name=\"giorniDiFila\" value=\"chiedi\"").contains(">Quando approvo io<");
+
+        // 30/11, Luca: «non ti permette di specificare cosa vuoi dalla scheda, come invece fa il builder delle schede».
+        String brief = TemplatePages.element(html, "<div class=\"plan-part plan-gym-brief\"");
+        List<Integer> minutes = app.myono.dto.GymBrief.MINUTES;
+        assertThat(brief).as("con «Nuove» le domande del builder: obiettivo, durata, divisione, esperienza, luogo, esercizi")
+                .contains("name=\"gymFocus\" value=\"coach_decides\"").contains("name=\"gymSplit\"")
+                .contains("name=\"gymExperience\"").contains("name=\"gymPlace\"").contains("name=\"gymPreferences\"")
+                .as("la durata è uno slider con i passi del builder, GymBrief.MINUTES")
+                .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
+                .contains("min=\"" + minutes.get(0) + "\"").contains("max=\"" + minutes.get(minutes.size() - 1) + "\"")
+                .contains("step=\"" + (minutes.get(1) - minutes.get(0)) + "\"")
+                .as("e le tre domande di Davide: la carta, anche senza risposte (Luca, 30/11: «carta e fogli»), e i campi")
+                .contains("data-plan-intake-card").contains(">Tocca per rispondere<").contains("name=\"intent\"")
+                .contains("name=\"limitations\"").contains("name=\"dietConditions\"");
+        assertThat(brief).as("«Una sola» scheda resta nel builder: in un piano ogni palestra ha la sua")
+                .doesNotContain("gymSingle").doesNotContain("Una sola");
+    }
+
+    /**
+     * Le tre domande (30/11, mock B, Luca: «Per ora fai B», poi «procedi con i tre fogli» e «carta e fogli» anche la prima
+     * volta): la carta con le tre risposte, una riga per domanda che apre il suo foglio dal basso, e i campi nei fogli dentro al
+     * modulo, che partono con il piano. Senza risposte la carta c'è lo stesso, con «Tocca per rispondere».
+     */
+    @Test
+    @DisplayName("le tre domande già risposte: la carta con le risposte, e i campi nel foglio dentro al modulo")
+    void theAnsweredQuestionsAreACard() {
+        String html = render("training/plan-new", model -> {
+            newPlanPage(model);
+            model.setVariable("draft", PlanBookController.PlanDraft.fresh(null));
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("gymCards", List.of());
+            model.setVariable("intake", new app.myono.dto.AthleteIntake("Mettere massa in generale", " ", null, true));
+        });
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        String card = TemplatePages.element(html, "<div class=\"plan-intake-card\"");
+        assertThat(card).contains("Le tue risposte di sempre").contains(">Mettere massa in generale<")
+                .as("una risposta vuota dice che non l'hai detto").contains(">Tocca per rispondere<")
+                .contains(">Niente da dichiarare<");
+        // 30/11, Luca: «procedi con i tre fogli». Ogni riga apre il foglio della sua domanda.
+        for (String sheet : List.of("intent", "limits", "diet")) {
+            assertThat(card).contains("data-sheet-open=\"plan-intake-" + sheet + "\"");
+            assertThat(html.indexOf("id=\"plan-intake-" + sheet + "\""))
+                    .as("il foglio %s sta dentro al modulo: la risposta parte con il piano", sheet)
+                    .isPositive().isLessThan(html.indexOf("</form>"));
+        }
+        String intent = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-intent\"");
+        assertThat(intent).as("aperto senza script, la casella che parte e le scelte da toccare")
+                .contains(" open ").contains("name=\"intent\"").contains("data-intake-chip=\"Mettere massa\"")
+                .contains("Cosa vuoi ottenere?");
+        String limits = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-limits\"");
+        assertThat(limits).contains("name=\"limitations\"").contains("data-intake-chip=\"Spalla\"")
+                .as("«No, nessuno» e «Sì» non partono: il modulo che nominano non c'è")
+                .contains("form=\"plan-intake-local\"")
+                .as("una risposta vuota è una domanda a cui nessuno ha risposto: né «No» né «Sì» spuntati")
+                .doesNotContainPattern("value=\"(no|yes)\"\\s+checked");
+        String diet = TemplatePages.element(html, "<dialog class=\"checkin-dialog plan-intake-sheet\" id=\"plan-intake-diet\"");
+        assertThat(diet).contains("name=\"dietConditions\"").contains("name=\"noDietConditions\"")
+                .containsPattern("name=\"noDietConditions\"[^>]*checked");
+        assertThat(java.util.regex.Pattern.compile("name=\"(intent|limitations|dietConditions|noDietConditions)\"")
+                .matcher(html).results().map(found -> found.group(1)).toList())
+                .as("ogni risposta ha un campo solo: due con lo stesso nome Spring li unisce con la virgola")
+                .containsExactlyInAnyOrder("intent", "limitations", "dietConditions", "noDietConditions");
     }
 
     /**
@@ -276,6 +352,7 @@ class ThePlansPagesRenderTest {
     @DisplayName("«Nuovo piano» senza schede di palestra: è detto che le scrive Myono, senza chiedere quali usare")
     void withoutCardsMyonoWritesThem() {
         String html = render("training/plan-new", model -> {
+            newPlanPage(model);
             model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, "STRENGTH", null,
                     "settimane", "8", null, null, null, null, null, null, (short) 5, null, null, null, null));
             model.setVariable("purposes", PlanPurpose.values());
@@ -291,7 +368,7 @@ class ThePlansPagesRenderTest {
         int at = html.indexOf("data-plan-gym");
         assertThat(at).as("la parte delle schede c'è anche senza schede").isPositive();
         String gym = html.substring(at, html.indexOf("data-plan-alike"));
-        assertThat(gym).contains("Le schede di palestra")
+        assertThat(gym).contains(">La palestra<")
                 .contains("Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.")
                 .contains("<input type=\"hidden\" name=\"schede\" value=\"nuove\" data-plan-gym-source>")
                 .contains("data-plan-gym-count").contains("data-new-head-many=\"Myono scrive %N% schede di palestra\"")
@@ -309,6 +386,7 @@ class ThePlansPagesRenderTest {
         UUID push = UUID.randomUUID();
         UUID legs = UUID.randomUUID();
         String html = render("training/plan-new", model -> {
+            newPlanPage(model);
             model.setVariable("draft", PlanBookController.PlanDraft.forTheCards(List.of(push.toString()), 3));
             model.setVariable("successKey", "saved.plan.toAPlan");
             model.setVariable("purposes", PlanPurpose.values());
@@ -327,7 +405,7 @@ class ThePlansPagesRenderTest {
         assertThat(TemplatePages.element(html, "class=\"alert alert-notice\"")).contains("role=\"status\"")
                 .contains("Scheda creata. Per metterla in calendario serve un piano: qui sotto la palestra e la scheda"
                         + " nuova sono già scelte.");
-        assertThat(html).containsPattern("value=\"STRENGTH\"[^>]*selected");
+        assertThat(html).as("la palestra è la tessera spuntata").containsPattern("name=\"altra\" value=\"STRENGTH\"[^>]*checked");
         String gym = html.substring(html.indexOf("data-plan-gym"), html.indexOf("data-plan-alike"));
         assertThat(gym).contains("data-toccate=\"1\"").contains("name=\"schede\" value=\"mie\" data-plan-gym-source checked")
                 .containsPattern("value=\"" + push + "\"\\s+checked")
@@ -338,6 +416,7 @@ class ThePlansPagesRenderTest {
     @DisplayName("un secondo blocco verso una gara: il modulo torna con la domanda aperta")
     void theConflictAsks() {
         String html = render("training/plan-new", model -> {
+            newPlanPage(model);
             model.setVariable("draft", new PlanBookController.PlanDraft("RACE", null, null, null,
                     "settimane", "8", null, null, "nuova", "Mezza di Firenze", "16/11/2026", "HALF_MARATHON",
                     (short) 5, null, null, null, null));
@@ -676,6 +755,7 @@ class ThePlansPagesRenderTest {
     @DisplayName("il rifiuto del tetto dei piani aperti dice il numero, non «{0}»")
     void theCapRefusalSaysTheNumber() {
         String html = render("training/plan-new", model -> {
+            newPlanPage(model);
             model.setVariable("draft", new PlanBookController.PlanDraft("IMPROVE_SPORT", null, null, null,
                     "settimane", "8", null, null, null, null, null, null, (short) 3, null, null, null, null));
             model.setVariable("purposes", PlanPurpose.values());
@@ -795,6 +875,27 @@ class ThePlansPagesRenderTest {
     }
 
     /** Le pastiglie del foglio come le scrive {@code SchedulePlanController.page}: si apre sulla prima disciplina. */
+    /**
+     * Quello che {@code PlanBookController.create} mette sempre sulla pagina «Nuovo piano»: le scelte della palestra del
+     * builder (30/11), i tetti delle volte e il modulo della scheda vuoto. Ogni prova ci scrive sopra quello che guarda.
+     */
+    private static void newPlanPage(WebContext model) {
+        model.setVariable("purposes", PlanPurpose.values());
+        model.setVariable("disciplines", SportType.declarable());
+        model.setVariable("goals", RaceGoal.values());
+        model.setVariable("weekdays", WeekdayChoice.week(Locale.ITALIAN));
+        model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
+        model.setVariable("races", List.of());
+        model.setVariable("gymSplits", app.myono.model.GymSplit.values());
+        model.setVariable("gymFocuses", app.myono.model.GymFocus.values());
+        model.setVariable("gymExperiences", app.myono.model.GymExperience.values());
+        model.setVariable("gymPlaces", app.myono.model.GymPlace.values());
+        model.setVariable("gymMinutes", app.myono.dto.GymBrief.MINUTES);
+        model.setVariable("gymForm", new app.myono.dto.GymBriefForm());
+        model.setVariable("mostPerSport", app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE);
+        model.setVariable("mostPerWeek", app.myono.dto.GymBrief.MOST_DAYS);
+    }
+
     private static void sheet(WebContext model, String eventFrom, List<app.myono.dto.TrainingPlanView> library) {
         java.util.Map<SportType, Long> counts = new java.util.EnumMap<>(SportType.class);
         library.forEach(one -> counts.merge(one.sport(), 1L, Long::sum));

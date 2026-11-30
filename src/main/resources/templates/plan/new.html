@@ -353,68 +353,43 @@
                 <legend class="plan-create-step-title" th:text="#{plan.brief.daysTitle}">How many times a week are you in
                     the gym?</legend>
                 <p class="plan-create-step-copy" th:text="#{plan.brief.daysCopy}">Myono picks the days.</p>
+                <!--/* plan-step: le regole delle domande di «Nuovo piano»; sul fieldset gli toglierebbe i margini del builder. */-->
+                <div class="plan-step">
 
-                <div class="gym-group">
-                    <label class="gym-q gym-label" for="plan-new-times" th:text="#{plan.brief.times}">Times a week</label>
-                    <select id="plan-new-times" name="gymTimes"
-                            th:with="picked=${gymForm.gymTimes ?: '' + gymPage.times()}">
-                        <option th:each="times : ${#numbers.sequence(1, T(app.myono.dto.GymBrief).MOST_DAYS)}"
-                                th:value="${times}" th:selected="${'' + times == picked}"
-                                th:text="#{plan.brief.times.value(${times})}">3 volte</option>
-                    </select>
-                </div>
+                <!--/* Le volte a pastiglie, come «Giorni a settimana» di «Nuovo piano» (30/11, «Devono essere uguali»): fino al
+                     30/11 un menu a tendina. Già scelto quando la pagina si apre. */-->
+                <fieldset class="plan-choices plan-days-a-week" th:with="picked=${gymForm.gymTimes ?: '' + gymPage.times()}">
+                    <legend class="plan-q" th:text="#{plan.brief.times}">Times a week</legend>
+                    <label class="plan-chip" th:each="times : ${#numbers.sequence(1, T(app.myono.dto.GymBrief).MOST_DAYS)}">
+                        <input type="radio" name="gymTimes" th:value="${times}" th:checked="${'' + times == picked}"
+                               th:attr="aria-label=#{plan.brief.times.value(${times})}">
+                        <span th:text="${times}">3</span>
+                    </label>
+                </fieldset>
                 <p class="field-error" id="plan-create-days-error" role="alert"
                    th:attr="data-arrive-here=${briefError != null} ? 'true' : null"
                    th:text="${briefError} ? #{${briefError}} : ''"></p>
 
-                <!--/* Ogni domanda in un riquadro suo con il titoletto (Luca, 14/10: «ogni campo separato e racchiuso in box a
-                     sé con titoletto»): .gym-group, e nel passo dopo anche gli esercizi e le tre domande. */-->
-                <div class="gym-group">
-                <p class="gym-q" th:text="#{plan.brief.cards}">How many cards?</p>
-                <div class="gym-cards">
-                    <label class="plan-create-choice-card">
-                        <input type="radio" name="gymCards" value="day"
-                               th:checked="${gymForm.gymCards == null or gymForm.gymCards != 'one'}">
-                        <span class="plan-create-choice-body">
-                            <span class="plan-create-choice-title" th:text="#{plan.brief.cards.day}">One per day</span>
-                            <span class="plan-create-choice-copy" th:text="#{plan.brief.cards.day.copy}">
-                                A different card each time.</span>
-                        </span>
-                    </label>
-                    <label class="plan-create-choice-card">
-                        <input type="radio" name="gymCards" value="one" th:checked="${gymForm.gymCards == 'one'}">
-                        <span class="plan-create-choice-body">
-                            <span class="plan-create-choice-title" th:text="#{plan.brief.cards.one}">Just one</span>
-                            <span class="plan-create-choice-copy" th:text="#{plan.brief.cards.one.copy}">
-                                A complete card, to repeat every time.</span>
-                        </span>
-                    </label>
-                </div>
-                </div>
-
-                <div class="gym-group gym-split">
-                    <p class="gym-q" th:text="#{plan.brief.split}">How to split them</p>
-                    <div class="programme-kinds gym-grid gym-grid-2">
-                        <label class="programme-pill" th:each="choice : ${gymSplits}">
-                            <input type="radio" name="gymSplit" th:value="${choice.id()}"
-                                   th:checked="${(gymForm.gymSplit ?: 'coach_decides') == choice.id()}">
-                            <span th:text="#{${'gym.split.short.' + choice.id()}}">Myono</span>
+                <!--/* Una per giorno o una sola: il segmento di «Nuovo piano». Con «Una sola» la divisione non si chiede
+                     (app.css, .gym-split). */-->
+                <fieldset class="plan-segment-field">
+                    <legend class="plan-q" th:text="#{plan.brief.cards}">How many cards?</legend>
+                    <div class="plan-segment">
+                        <label>
+                            <input type="radio" name="gymCards" value="day"
+                                   th:checked="${gymForm.gymCards == null or gymForm.gymCards != 'one'}">
+                            <span th:text="#{plan.brief.cards.day}">One per day</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="gymCards" value="one" th:checked="${gymForm.gymCards == 'one'}">
+                            <span th:text="#{plan.brief.cards.one}">Just one</span>
                         </label>
                     </div>
-                    <p class="gym-what" th:each="choice : ${gymSplits}" th:attr="data-what=${choice.id()}"
-                       th:text="#{${'gym.split.what.' + choice.id()}}">Myono chooses.</p>
-                </div>
-
-                <div class="gym-group">
-                    <p class="gym-q" th:text="#{plan.brief.minutes}">How long a session lasts</p>
-                    <div class="programme-kinds gym-grid gym-grid-5">
-                        <label class="programme-pill" th:each="minutes : ${gymMinutes}">
-                            <input type="radio" name="gymMinutes" th:value="${minutes}"
-                                   th:checked="${(gymForm.gymMinutes ?: '60') == '' + minutes}">
-                            <span th:text="#{plan.brief.minutes.value(${minutes})}">60'</span>
-                        </label>
-                    </div>
-                    <p class="gym-hint" th:text="#{plan.brief.minutes.copy}">Warm-up included.</p>
+                    <p class="plan-help gym-cards-what" data-what="day" th:text="#{plan.brief.cards.day.copy}">A different card
+                        each time.</p>
+                    <p class="plan-help gym-cards-what" data-what="one" th:text="#{plan.brief.cards.one.copy}">A complete card, to
+                        repeat every time.</p>
+                </fieldset>
                 </div>
 
                 <div class="plan-create-nav">
@@ -442,55 +417,9 @@
                       data-plan-create-only="coach" data-plan-create-myono th:if="${writeAvailable and gymPage != null}">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.goalTitle}">What is the gym for?</legend>
 
-                <div class="gym-group">
-                    <p class="gym-q" th:text="#{plan.brief.focus}">Goal</p>
-                    <div class="programme-kinds gym-grid gym-grid-3">
-                        <label class="programme-pill" th:each="choice : ${gymFocuses}">
-                            <input type="radio" name="gymFocus" th:value="${choice.id()}"
-                                   th:checked="${(gymForm.gymFocus ?: 'coach_decides') == choice.id()}">
-                            <span th:text="#{${'gym.focus.short.' + choice.id()}}">Myono</span>
-                        </label>
-                    </div>
-                    <p class="gym-what" th:each="choice : ${gymFocuses}" th:attr="data-what=${choice.id()}"
-                       th:text="#{${'gym.focus.what.' + choice.id()}}">Myono chooses from your goals.</p>
-                </div>
-
-                <div class="gym-group">
-                    <p class="gym-q" th:text="#{plan.brief.experience}">How long you have trained in a gym</p>
-                    <div class="programme-kinds gym-grid gym-grid-2">
-                        <label class="programme-pill" th:each="choice : ${gymExperiences}">
-                            <input type="radio" name="gymExperience" th:value="${choice.id()}"
-                                   th:checked="${(gymForm.gymExperience ?: 'coach_decides') == choice.id()}">
-                            <span th:text="#{${'gym.experience.' + choice.id()}}">Not saying</span>
-                        </label>
-                    </div>
-                    <p class="gym-what" th:each="choice : ${gymExperiences}" th:attr="data-what=${choice.id()}"
-                       th:text="#{${'gym.experience.what.' + choice.id()}}">Myono decides.</p>
-                </div>
-
-                <div class="gym-group">
-                    <p class="gym-q" th:text="#{plan.brief.place}">Where you train</p>
-                    <div class="programme-kinds gym-grid gym-grid-2">
-                        <label class="programme-pill" th:each="choice : ${gymPlaces}">
-                            <input type="radio" name="gymPlace" th:value="${choice.id()}"
-                                   th:checked="${(gymForm.gymPlace ?: 'full_gym') == choice.id()}">
-                            <span th:text="#{${'gym.place.' + choice.id()}}">Gym</span>
-                        </label>
-                    </div>
-                    <p class="gym-what" th:each="choice : ${gymPlaces}" th:attr="data-what=${choice.id()}"
-                       th:text="#{${'gym.place.what.' + choice.id()}}">Barbells, cables and machines.</p>
-                </div>
-
-                <div class="gym-group">
-                    <label class="gym-q gym-label" for="plan-new-preferences" th:text="#{plan.brief.preferences}">
-                        Exercises you want or do not want</label>
-                    <textarea id="plan-new-preferences" name="gymPreferences" rows="2"
-                              th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
-                              th:placeholder="#{plan.brief.preferences.hint}"
-                              th:text="${gymForm.gymPreferences}"></textarea>
-                </div>
-
-                <th:block th:replace="~{fragments/intake :: questions('plan-new')}"></th:block>
+                <!--/* Le domande della palestra di «Nuovo piano», le stesse (30/11, Luca: «Devono essere uguali»): l'obiettivo,
+                     la durata, la divisione, l'esperienza, il luogo, gli esercizi e la carta delle tre domande. */-->
+                <th:block th:replace="~{fragments/gym-brief :: questions}"></th:block>
 
                 <!--/* Cosa sa già Myono: quello che lo scrittore legge già, detto perché si possa correggere prima
                      di spendere l'interazione. Chiuso: aperto allungava il passo di sei righe su un telefono. */-->
@@ -621,6 +550,7 @@
     <!--/* Il catalogo con i filtri (25/11), dal «+» e dai cursori accanto ai nomi: arriva qui, fuori da quello che una
          proposta rimpiazza, come sulla scheda e nella seduta (catalogo.js). */-->
     <div id="trend-slot"></div>
+    <script th:src="@{/js/gym-brief.js}" defer></script>
 </main>
 </body>
 </html>

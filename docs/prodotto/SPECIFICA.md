@@ -274,7 +274,7 @@ informativo senza vendor lock-in.
 > domani lo farà il collegamento in un'email di conferma, senza che cambi nient'altro
 > intorno. Vedi DECISIONI.md, 2026-08-31.
 
-> **[v4.655] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
+> **[v4.658] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
 > anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere
 > fresco»), e Myono toglie una seduta, tiene leggero un giorno (niente ripetute, lungo, palestra o circuiti: un lento o una
 > camminata ci stanno), sposta o accorcia. In cima all'anteprima un riquadro «Perché» dice in una o due frasi cosa ha cambiato e
@@ -283,16 +283,10 @@ informativo senza vendor lock-in.
 > parole. Il microfono c'è anche nell'app Android
 > (sull'iPhone non ancora). Fino ad allora l'elenco aveva solo i giorni in cui non puoi, gli spostamenti, i minuti, i test e i
 > giorni senza una disciplina, e queste frasi rispondevano «Non ho capito cosa cambiare» (`docs/DECISIONI.md`, 2026-11-29 (6)).
-> **[v4.653] (2026-11-30)** **La pagina di un piano messo accanto agli altri dice a ogni visita i giorni con due sedute dure insieme**, come stanno dopo l'ultima riscrittura, con «Non metterle» - *nella v4.652 si dicevano solo nella proposta e subito dopo il sì*. **Le sedute spostate a mano dall'atleta restano dove le ha messe** in ogni riscrittura del piano (il controllo del mattino, un test che ricalibra, l'interruttore), e contano fra quelle della settimana da cui sono partite - *fino alla v4.652 una riscrittura le rimetteva dove le voleva il piano*; anche il foglio «Modifica» che cambia il giorno conta come spostata a mano, e la data «Test» segue la seduta. In un piano verso una gara una seduta dura vicina a una dura d'altri va in un giorno più lontano da tutte, se la settimana ce l'ha (`docs/DECISIONI.md`, 2026-11-30 (2)).
-
-> **[v4.652] (2026-11-30)** **Accanto agli altri allenamenti, due sedute dure nello stesso giorno si chiedono all'atleta**: dove il piano non ha un altro modo, la proposta elenca i giorni («In 2 giorni metto una seduta dura accanto a un'altra dura: lun 30 nov, mer 2 dic»), confermando li approvi, e «Non metterle» le salta, con i loro giorni detti - *nella v4.651 non si mettevano mai*. Dopo il sì la pagina del piano dice quante sedute stanno accanto, quali giorni hanno due dure e quante sono saltate per un test o una gara, non più «negli altri giorni hai già altri allenamenti». La pagina del piano ha l'interruttore «Accanto agli altri allenamenti» per cambiare idea senza rifare il piano (acceso da lì, due dure insieme no). I piani verso una gara hanno la scelta anche loro: una dura del blocco non sta accanto a una dura d'altri né il giorno dopo una seduta pesante per le gambe, se c'è un altro giorno. E riscrivere un piano non gli toglie i giorni in cui un piano accanto si è messo dopo (`docs/DECISIONI.md`, 2026-11-30).
-
-> **[v4.651] (2026-11-30)** **Un piano può mettere le sue sedute anche nei giorni con altri allenamenti**: quando la proposta ne salta, «Mettile lo stesso» le mette accanto, e il piano ne tiene conto nelle regole di carico; mai due sedute dure nello stesso giorno (*dalla v4.652 si chiedono all'atleta*). «Saltale» torna a saltarle. Di partenza i giorni occupati si saltano, come prima - *fino alla v4.650 si saltavano sempre* (`docs/DECISIONI.md`, 2026-11-30).
-
-> **[v4.654] (2026-11-30)** **Un dolore che non dici più si spegne da solo**: dal terzo giorno senza un numero nuovo scende di
+> **[v4.657] (2026-11-30)** **Un dolore che non dici più si spegne da solo**: dal terzo giorno senza un numero nuovo scende di
 > una fascia (da forte a moderato, da moderato a lieve), dal settimo si chiude, e Myono lo scrive in chat; le sedute cambiate per
 > lui tornano. Un infortunio no: ha i tempi della sua natura. Fino ad allora un dolore restava aperto finché non lo dicevi passato
-> (`docs/DECISIONI.md`, 2026-11-30 (3)).
+> (`docs/DECISIONI.md`, 2026-11-30 (7)).
 > E in palestra un dolore da 6 in su toglie solo il lavoro pesante della sua zona (squat e stacchi con il bilanciere, affondi
 > carichi, gli esplosivi): la pressa, le macchine e gli isolamenti restano, più leggeri. *Fino alla v4.653 usciva ogni esercizio
 > della zona.*
@@ -306,6 +300,33 @@ informativo senza vendor lock-in.
 > da 4, il 20% in meno per due giorni, e solo dal check-up.*
 > E un infortunio con cui convivi (un'ernia nota, la spalla di sempre) lo dici a Myono in chat: da lì non alleggerisce più niente e
 > non porta cautele; in palestra resta fuori solo il lavoro pesante su quella zona, e un dolore nuovo lì riapre la regola.
+
+> **[v4.656] (2026-11-30)** **Il builder delle schede di palestra fa le domande del passo palestra di «Nuovo piano»**, con lo
+> stesso disegno: le volte a pastiglie, «Quante schede?», l'obiettivo a tessere, la durata a slider, la divisione, l'esperienza e
+> il luogo con la frase di ogni scelta, e la carta delle tre domande, che ora c'è anche per chi non ha ancora risposto («Non
+> l'hai detto»), con un foglio per domanda - *fino alla v4.655 pastiglie in griglia, un menu per le volte e tre caselle aperte*
+> (`docs/DECISIONI.md`, 2026-11-30 (6)).
+
+> **[v4.655] (2026-11-30)** **In «Nuovo piano» le tre domande già risposte sono una carta** («Le tue risposte di sempre»): una
+> riga per domanda con la risposta, e toccandola si cambiano nel foglio dal basso. Chi non ha ancora risposto le trova aperte
+> come prima - *fino alla v4.654 erano sempre tre caselle aperte* (`docs/DECISIONI.md`, 2026-11-30 (5)). **E «Avanti» non va
+> oltre un passo a cui manca qualcosa che il server chiede** (le settimane, il giorno di fine, il giorno della gara nuova), con
+> la frase sopra o sotto il gruppo e mai dentro (2026-11-30 (4)).
+
+> **[v4.654] (2026-11-30)** **«Nuovo piano» è a passi, uno per schermata**: cosa vuoi fare (una riga per scopo, un tocco va
+> avanti), quali sport (una tessera con la foto per ogni sport e «Un altro sport», con − e + per le volte a settimana; per una
+> gara «Che gara?»), per quanto (le settimane con il numero grande e uno slider, o fino a un giorno, e i giorni in cui puoi allenarti), la
+> palestra se il piano ce l'ha, e il riepilogo con una riga per passo, che riporta lì. **Con «Nuove» la palestra chiede quello
+> che chiede il builder delle schede**: l'obiettivo, quanto dura una seduta, come dividerle, da quanto ti alleni, dove, gli
+> esercizi sì o no, e le tre domande di sempre; le schede che Myono scrive per il piano seguono quelle risposte - *fino alla
+> v4.653 il modulo era una pagina sola, e le schede di un piano non chiedevano niente*. Un rifiuto torna sul passo della sua
+> domanda (`docs/DECISIONI.md`, 2026-11-30 (3)).
+
+> **[v4.653] (2026-11-30)** **La pagina di un piano messo accanto agli altri dice a ogni visita i giorni con due sedute dure insieme**, come stanno dopo l'ultima riscrittura, con «Non metterle» - *nella v4.652 si dicevano solo nella proposta e subito dopo il sì*. **Le sedute spostate a mano dall'atleta restano dove le ha messe** in ogni riscrittura del piano (il controllo del mattino, un test che ricalibra, l'interruttore), e contano fra quelle della settimana da cui sono partite - *fino alla v4.652 una riscrittura le rimetteva dove le voleva il piano*; anche il foglio «Modifica» che cambia il giorno conta come spostata a mano, e la data «Test» segue la seduta. In un piano verso una gara una seduta dura vicina a una dura d'altri va in un giorno più lontano da tutte, se la settimana ce l'ha (`docs/DECISIONI.md`, 2026-11-30 (2)).
+
+> **[v4.652] (2026-11-30)** **Accanto agli altri allenamenti, due sedute dure nello stesso giorno si chiedono all'atleta**: dove il piano non ha un altro modo, la proposta elenca i giorni («In 2 giorni metto una seduta dura accanto a un'altra dura: lun 30 nov, mer 2 dic»), confermando li approvi, e «Non metterle» le salta, con i loro giorni detti - *nella v4.651 non si mettevano mai*. Dopo il sì la pagina del piano dice quante sedute stanno accanto, quali giorni hanno due dure e quante sono saltate per un test o una gara, non più «negli altri giorni hai già altri allenamenti». La pagina del piano ha l'interruttore «Accanto agli altri allenamenti» per cambiare idea senza rifare il piano (acceso da lì, due dure insieme no). I piani verso una gara hanno la scelta anche loro: una dura del blocco non sta accanto a una dura d'altri né il giorno dopo una seduta pesante per le gambe, se c'è un altro giorno. E riscrivere un piano non gli toglie i giorni in cui un piano accanto si è messo dopo (`docs/DECISIONI.md`, 2026-11-30).
+
+> **[v4.651] (2026-11-30)** **Un piano può mettere le sue sedute anche nei giorni con altri allenamenti**: quando la proposta ne salta, «Mettile lo stesso» le mette accanto, e il piano ne tiene conto nelle regole di carico; mai due sedute dure nello stesso giorno (*dalla v4.652 si chiedono all'atleta*). «Saltale» torna a saltarle. Di partenza i giorni occupati si saltano, come prima - *fino alla v4.650 si saltavano sempre* (`docs/DECISIONI.md`, 2026-11-30).
 
 > **[v4.650] (2026-11-29)** **La proposta di un piano mostra tutti i suoi mesi**, fino a 14: i primi tre aperti, gli altri sotto «Mostra gli altri N mesi, fino a …», che li apre nella stessa pagina e aperto dice «Nascondi…»; un piano verso una gara lontana dice quanti mesi restano oltre i 14 e che si vedono dopo il sì - *fino alla v4.649 al più tre, e gli altri solo dopo il sì*. **E in «Nuovo piano» chi non ha schede di palestra legge che le scrive Myono**: «Le schede di palestra», «Non hai ancora schede di palestra: se il piano ha la palestra, le scrive Myono.» e quante ne scrive - *fino alla v4.649 la parte delle schede compariva solo a chi ne aveva* (`docs/DECISIONI.md`, 2026-11-29 (5)).
 
@@ -2751,7 +2772,7 @@ informativo senza vendor lock-in.
 > «Ripianifica la settimana» apre in Attività programmate un foglio con una casella: si scrive perché e come («Sabato sono via
 > per un matrimonio», «venerdì ho solo mezz'ora», «sposta il lungo a domenica»). «Mostra l'anteprima» la fa leggere al modello
 > in un elenco chiuso - i giorni in cui non puoi, una seduta da mettere in un giorno, i giorni con meno tempo *(e dal [v4.511] i
-> giorni senza una disciplina; dal [v4.655] le sedute da togliere, i giorni leggeri e il perché)* - e la settimana
+> giorni senza una disciplina; dal [v4.658] le sedute da togliere, i giorni leggeri e il perché)* - e la settimana
 > la calcola Java con le regole di sempre: l'anteprima è la carta del piano negli orari, con le due file, le frecce, il perché
 > di ogni cambiamento («Sabato non puoi, me l'hai detto.») e «Il piano non torna» quando salta una seduta chiave. «Applica»
 > scrive i cambiamenti, solo se l'anteprima è ancora quella vista; «Riorganizza», sotto la casella (era «Rileggi», in fondo),
@@ -5954,7 +5975,8 @@ modifica di dipendenza+config, non di codice.
 > piano solo; «Sostituisci il piano» toglie le sedute ancora da fare del blocco di prima. `docs/DECISIONI.md`
 > 2026-10-03 (33).
 
-> **[v4.87] (2026-10-03)** **«Nuovo piano»: uno scopo, da un menu a tendina, fra quattro** (sostituisce, in [v4.85]
+> **[v4.87] (2026-10-03)** **«Nuovo piano»: uno scopo, da un menu a tendina, fra quattro** (*dalla v4.654 una riga per scopo,
+> al primo dei cinque passi; il resto vale*) (sostituisce, in [v4.85]
 > qui sotto, «gli scopi a scelta multipla» e i sei scopi): Gara, Rientro da un infortunio, Rientro a un'attività,
 > Migliorare in uno sport (una disciplina di Myono, o un altro sport scritto). Il giorno della gara e «Fino al» si
 > scelgono dal calendario del telefono; il nome del piano sta sotto il nome della gara ed è indipendente da lui (una gara

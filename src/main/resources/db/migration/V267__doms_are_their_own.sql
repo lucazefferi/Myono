@@ -1,6 +1,6 @@
 SET LOCAL lock_timeout = '5s';
 
--- I DOMS come voce loro (30/11, DA-FARE §115 E; docs/DECISIONI.md 2026-11-30 (3)). Luca: «una voce ricavata dalle chat e dal
+-- I DOMS come voce loro (30/11, DA-FARE §115 E; docs/DECISIONI.md 2026-11-30 (7)). Luca: «una voce ricavata dalle chat e dal
 -- check-up [...] quando qualche utente lo scrive in chat il coach si crea una sua nota [...] le DOMS hanno valenza, ogni giorno
 -- scendono di un punto a meno che il check-up non dica diversamente». Fino ad allora c'erano solo quelli del check-up, un
 -- livello per tutte le zone per 48 ore, e in chat «ho i DOMS al petto» apriva un dolore: «riprendi quando stai meglio».

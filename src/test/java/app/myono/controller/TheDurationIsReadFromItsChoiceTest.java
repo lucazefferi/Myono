@@ -97,10 +97,11 @@ class TheDurationIsReadFromItsChoiceTest {
         assertThat(weeks).contains("name=\"settimane\"").doesNotContain("name=\"fine\"");
         assertThat(date).contains("name=\"fine\"").doesNotContain("name=\"settimane\"");
 
-        String script = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        // Dal 30/11 lo script della pagina è plan-new.js, e ridisegna le parti a ogni scelta cambiata, la durata compresa.
+        String script = Files.readString(Path.of("src/main/resources/static/js/plan-new.js"), StandardCharsets.UTF_8);
         assertThat(script).as("lo script nasconde il campo dell'altra scelta, e riguarda quando la scelta cambia")
                 .contains("'[data-plan-duration-for]'").contains("[data-plan-duration]:checked")
-                .containsPattern("matches\\('[^']*\\[data-plan-duration\\]'\\)");
+                .containsPattern("addEventListener\\('change'[\\s\\S]*?refresh\\(form\\);\\s*\\}\\);");
     }
 
     private static String between(String text, String from, String to) {

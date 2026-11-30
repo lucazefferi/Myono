@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.myono.dto.AthleteDiscipline;
+import app.myono.dto.GymBriefForm;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.Pages;
 import app.myono.dto.TextLimits;
@@ -294,7 +295,9 @@ public class PlanBookController {
                     : PlanDraft.forTheCards(chosen, whole(sedute, TextLimits.WHOLE_COUNT)));
             withThePaceTheyGave(user.id(), model);
         }
-        model.addAttribute("purposes", PlanPurpose.values());
+        // Nell'ordine del mock approvato (30/11): migliorare per primo, che è il caso di quasi tutti, poi la gara e i due rientri.
+        model.addAttribute("purposes", List.of(PlanPurpose.IMPROVE_SPORT, PlanPurpose.RACE, PlanPurpose.ACTIVITY_RETURN,
+                PlanPurpose.INJURY_RETURN));
         model.addAttribute("disciplines", SportType.declarable());
         model.addAttribute("goals", RaceGoal.values());
         model.addAttribute("generatorOn", programme.isAvailable());
@@ -311,6 +314,23 @@ public class PlanBookController {
         // «Due attività uguali di fila», che il modulo chiede di nuovo.
         model.addAttribute("gymCards", gymCards);
         model.addAttribute("alikeAnswer", book.alikeChoice(user.id()));
+        // Le domande del builder per le schede che scrive Myono (30/11), con le sue scelte, e le tre domande di Davide con le
+        // risposte di prima.
+        model.addAttribute("gymSplits", app.myono.model.GymSplit.values());
+        model.addAttribute("gymFocuses", app.myono.model.GymFocus.values());
+        model.addAttribute("gymExperiences", app.myono.model.GymExperience.values());
+        model.addAttribute("gymPlaces", app.myono.model.GymPlace.values());
+        model.addAttribute("gymMinutes", app.myono.dto.GymBrief.MINUTES);
+        if (!model.containsAttribute("gymForm")) {
+            model.addAttribute("gymForm", new GymBriefForm());
+        }
+        // Le risposte salvate, se un rifiuto non ha rimesso quelle scritte.
+        if (users != null && !model.containsAttribute("intake")) {
+            model.addAttribute("intake", users.getIntake(user.id()));
+        }
+        // Le volte a settimana di una disciplina (30/11, le tessere): al più cinque in un piano di più, sette da sola.
+        model.addAttribute("mostPerSport", DisciplineMix.MOST_PER_DISCIPLINE);
+        model.addAttribute("mostPerWeek", app.myono.dto.GymBrief.MOST_DAYS);
         return "training/plan-new";
     }
 
@@ -354,6 +374,34 @@ public class PlanBookController {
         String paceFiveMin = all.get("paceFiveMin");
         String paceFiveSec = all.get("paceFiveSec");
         UUID userId = currentUser.get().id();
+        // Le tessere degli sport (30/11, «Nuovo piano» a passi): caselle che si chiamano tutte «altra», e la prima spuntata è
+        // la disciplina. Il modulo di prima mandava «disciplina» e i menu «altra»: si leggono come prima.
+        if ((disciplina == null || disciplina.isBlank()) && altra != null && !altra.isEmpty()) {
+            List<String> ticked = altra.stream().filter(one -> one != null && !one.isBlank()).toList();
+            if (!ticked.isEmpty()) {
+                disciplina = ticked.get(0);
+                altra = ticked.subList(1, ticked.size());
+            }
+        }
+        // Quello che l'atleta chiede alle schede che scrive Myono (30/11), con «Nuove»: gli stessi campi del builder. Torna nel
+        // modulo con un rifiuto, come il resto.
+        GymBriefForm gymForm = "nuove".equals(schede) ? GymBriefForm.from(all) : null;
+        if (gymForm != null) {
+            redirect.addFlashAttribute("gymForm", gymForm);
+        }
+        // Le tre domande di Davide (30/11), quando il modulo le ha mandate: tornano nel modulo come scritte con un rifiuto, e
+        // si salvano solo con il piano proposto (un rifiuto non scrive niente; più sotto).
+        // Tagliate alla loro misura prima di finire nella sessione, come ogni campo della bozza: il limite del browser lo
+        // scrive chi manda.
+        app.myono.dto.AthleteIntake typedIntake = all.containsKey("intent")
+                ? new app.myono.dto.AthleteIntake(TextLimits.clip(all.get("intent"), TextLimits.INTAKE_TEXT),
+                        TextLimits.clip(all.get("limitations"), TextLimits.INTAKE_TEXT),
+                        TextLimits.clip(all.get("dietConditions"), TextLimits.INTAKE_TEXT),
+                        all.containsKey("noDietConditions"))
+                : null;
+        if (typedIntake != null) {
+            redirect.addFlashAttribute("intake", typedIntake);
+        }
         // Le schede di palestra spuntate valgono con «Uso le mie»: senza script le righe si vedono anche con «Nuove».
         List<UUID> cards = "nuove".equals(schede) ? List.of() : uuids(scheda);
         String alike = java.util.List.of(UserService.ALIKE_YES, UserService.ALIKE_NEVER, UserService.ALIKE_ASK)
@@ -366,6 +414,15 @@ public class PlanBookController {
                 : java.util.stream.Stream.concat(java.util.stream.Stream.of(shortField(disciplina)), others.stream())
                         .toList();
         Map<String, String> times = new java.util.HashMap<>();
+        // Uno sport solo ha le volte sulla sua tessera anche lui (30/11), e un rifiuto le rimette com'erano: senza, la bozza
+        // tornava al «2» di partenza, e «Unisci» o «Sostituisci» del foglio del conflitto creavano il piano a 2.
+        if (mixed.isEmpty() && disciplina != null && !disciplina.isBlank()) {
+            String key = timesKey(shortField(disciplina));
+            String written = shortField(all.get("volte_" + key));
+            if (written != null) {
+                times.put(key, written);
+            }
+        }
         for (String chosen : mixed) {
             String written = chosen == null ? null : shortField(all.get("volte_" + chosen));
             if (written != null) {
@@ -417,6 +474,18 @@ public class PlanBookController {
         DisciplineMix chosenMix = DisciplineMix.NONE;
         SportType discipline = AthleteEventController.discipline(disciplina);
         Short perWeek = daysPerWeek;
+        // Uno sport solo con le sue volte sulla tessera (30/11): «volte_RUNNING» (per «Un altro sport» «volte_OTHER»), da 1 a
+        // 7, al posto di «daysPerWeek», che vale solo verso maratona, mezza e Hyrox. Senza script quella domanda si vede e
+        // parte sempre (il 5 di partenza), e vinceva sulle volte della tessera: un nuoto a 3 diventava un piano a 5.
+        String singleTimes = disciplina == null || disciplina.isBlank() ? null
+                : all.get("volte_" + timesKey(shortField(disciplina)));
+        if (others.isEmpty() && raceGoal == null && singleTimes != null) {
+            Integer one = whole(singleTimes, TextLimits.WHOLE_COUNT);
+            if (one == null || one < 1 || one > app.myono.dto.GymBrief.MOST_DAYS) {
+                return refused("trainingPlan.error.times", draft, redirect);
+            }
+            perWeek = one.shortValue();
+        }
         if (!others.isEmpty() && raceGoal == null) {
             chosenMix = DisciplineMix.fromForm(mixed, one -> times.get(one.name()));
             if (chosenMix == null || !chosenMix.isMixed()) {
@@ -448,9 +517,14 @@ public class PlanBookController {
                         whole(paceFiveMin, TextLimits.TIME_BOX), whole(paceFiveSec, TextLimits.TIME_BOX)),
                 // «Parto dalla prossima settimana» detto nel riquadro vale come «Inizia lunedì» (07/11).
                 "next".equals(start) || note.wishes().nextWeek(), java.util.Set.copyOf(allOff),
-                PlanBookService.Choice.from(conflitto), chosenMix, new PlanBookService.Gym(cards, alike), note.wishes());
+                PlanBookService.Choice.from(conflitto), chosenMix,
+                new PlanBookService.Gym(cards, alike, gymForm == null ? null : gymForm.readForAPlan()), note.wishes());
         if (proposals == null) {
-            return createNow(userId, request, draft, note, cards, fromEvent, locale, redirect);
+            String answer = createNow(userId, request, draft, note, cards, fromEvent, locale, redirect);
+            if (!answer.startsWith("redirect:/piani/nuovo")) {
+                saveIntake(userId, typedIntake);
+            }
+            return answer;
         }
         // La proposta prima della conferma (06/11): la creazione si prova e si annulla, e un rifiuto o la domanda sul piano
         // aperto tornano al modulo come prima.
@@ -467,6 +541,7 @@ public class PlanBookController {
             }
             return refused(outcome.error(), draft, redirect);
         }
+        saveIntake(userId, typedIntake);
         // La sessione dalla richiesta, non dalla firma: le prove chiamano questo metodo a mano, e senza proposta non serve.
         ((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request
                 .RequestContextHolder.currentRequestAttributes()).getRequest().getSession()
@@ -491,8 +566,7 @@ public class PlanBookController {
         var proposal = proposals.propose(userId, pending.request(), locale);
         if (!proposal.created()) {
             session.removeAttribute(PENDING);
-            return refused(proposal.outcome().error() == null ? "trainingPlan.error.gone" : proposal.outcome().error(),
-                    pending.draft(), redirect);
+            return refusedPending(proposal.outcome().error(), pending.request(), pending.draft(), redirect);
         }
         model.addAttribute("proposal", proposal);
         model.addAttribute("myonoCards", programme.isAvailable()
@@ -547,7 +621,7 @@ public class PlanBookController {
         var outcome = proposals.outcomeOf(userId, remade);
         if (!outcome.created()) {
             session.removeAttribute(PENDING);
-            return refused(outcome.error() == null ? "trainingPlan.error.gone" : outcome.error(), draft, redirect);
+            return refusedPending(outcome.error(), remade, draft, redirect);
         }
         session.setAttribute(PENDING, new PendingPlan(userId, remade, draft, read, pending.cards(), pending.fromEvent(),
                 pending.sports()));
@@ -574,7 +648,7 @@ public class PlanBookController {
         var outcome = proposals.outcomeOf(userId, remade);
         if (!outcome.created()) {
             session.removeAttribute(PENDING);
-            return refused(outcome.error() == null ? "trainingPlan.error.gone" : outcome.error(), pending.draft(), redirect);
+            return refusedPending(outcome.error(), remade, pending.draft(), redirect);
         }
         session.setAttribute(PENDING, new PendingPlan(userId, remade, pending.draft(), pending.note(), pending.cards(),
                 pending.fromEvent(), pending.sports()));
@@ -663,7 +737,8 @@ public class PlanBookController {
         int missing = PlanBookService.myonoCardsOf(request, cards);
         if (missing > 0 && programme.isAvailable()) {
             // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
-            written = book.attachMyonoCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing, cards))
+            written = book.attachMyonoCards(userId, outcome.planId(),
+                    gymBuilder.writeForAPlan(userId, missing, cards, request.gym().asked()))
                     .orElse(written);
         }
         // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a
@@ -860,6 +935,8 @@ public class PlanBookController {
 
     private static String refused(String why, PlanDraft draft, RedirectAttributes redirect) {
         redirect.addFlashAttribute("planError", why);
+        // Il passo del modulo a cui torna (30/11): quello della domanda sbagliata.
+        redirect.addFlashAttribute("planStep", stepOf(why, draft));
         // Il tetto dei piani aperti dice il numero: senza, la frase usciva «Hai già {0} piani aperti» (04/11).
         if ("trainingPlan.error.tooMany".equals(why)) {
             redirect.addFlashAttribute("planErrorArg", PlanBookService.MOST_OPEN);
@@ -867,6 +944,81 @@ public class PlanBookController {
         redirect.addFlashAttribute("draft", draft);
         return "redirect:/piani/nuovo";
     }
+
+    /**
+     * Il passo di «Nuovo piano» che fa la domanda di un rifiuto (30/11, il modulo a passi): con lo script il modulo si riapre
+     * lì, e il rifiuto si legge accanto a quello che lo ha causato. Una tabella e non un pezzo del nome: indovinato da
+     * «race» o «event», il Pro dei piani verso una gara (lo scopo, al passo 1) e le troppe date (un tetto, non una domanda)
+     * riaprivano «Che gara?». Una chiave che non c'è torna all'ultimo passo; {@code TheRefusalOpensItsStepTest} chiede
+     * che ogni rifiuto del modulo ci sia.
+     */
+    static int stepOf(String why) {
+        return why == null ? LAST_STEP : STEP_OF_A_REFUSAL.getOrDefault(why, LAST_STEP);
+    }
+
+    /**
+     * Come {@link #stepOf(String)}, con lo scopo della bozza: verso una gara «durata» è il giorno della gara (passato, o
+     * troppo lontano: {@code PlanBookService.create}), che sta in «Che gara?», non le settimane del passo 3.
+     */
+    static int stepOf(String why, PlanDraft draft) {
+        if ("trainingPlan.error.duration".equals(why) && draft != null && draft.is(PlanPurpose.RACE.name())) {
+            return 2;
+        }
+        return stepOf(why);
+    }
+
+    /** La chiave delle volte di una tessera: lo sport, e per «Un altro sport» (ALTRO) OTHER, come la casella. */
+    static String timesKey(String discipline) {
+        return "ALTRO".equals(discipline) ? "OTHER" : discipline;
+    }
+
+    /** Le tre domande, salvate quando il modulo le ha mandate e il piano è proposto. */
+    private void saveIntake(UUID userId, app.myono.dto.AthleteIntake typed) {
+        if (users == null || typed == null) {
+            return;
+        }
+        app.myono.dto.AthleteIntakeForm intake = new app.myono.dto.AthleteIntakeForm();
+        intake.setIntent(typed.intent());
+        intake.setLimitations(typed.limitations());
+        intake.setDietConditions(typed.dietConditions());
+        intake.setNoDietConditions(typed.noDietConditions());
+        users.saveIntake(userId, intake);
+    }
+
+    /**
+     * Un rifiuto di un piano già proposto (la proposta, la nota, «Accanto»): torna al modulo con la bozza e con le domande
+     * della palestra com'erano, dalla richiesta in attesa - senza, tornavano alle scelte di partenza.
+     */
+    private static String refusedPending(String why, PlanBookService.Request request, PlanDraft draft,
+            RedirectAttributes redirect) {
+        GymBriefForm asked = request == null || request.gym() == null ? null : GymBriefForm.of(request.gym().asked());
+        if (asked != null) {
+            redirect.addFlashAttribute("gymForm", asked);
+        }
+        return refused(why == null ? "trainingPlan.error.gone" : why, draft, redirect);
+    }
+
+    /** L'ultimo passo di «Nuovo piano»: il riepilogo, la nota e «Visiona proposta del piano». */
+    static final int LAST_STEP = 5;
+
+    /** I rifiuti di «Nuovo piano» e il passo che fa la loro domanda. */
+    static final java.util.Map<String, Integer> STEP_OF_A_REFUSAL = java.util.Map.ofEntries(
+            java.util.Map.entry("trainingPlan.error.purpose", 1),
+            java.util.Map.entry(app.myono.service.PlanFeatures.Feature.RACE_PLANS.messageKey(), 1),
+            // Per una gara il secondo passo è «Che gara?» (Luca, 30/11): la gara, il giorno, il tipo, e gli sport.
+            java.util.Map.entry("trainingPlan.error.raceDate", 2),
+            java.util.Map.entry("trainingPlan.error.event", 2),
+            java.util.Map.entry("trainingPlan.error.notOpened", 2),
+            java.util.Map.entry("trainingPlan.error.mix", 2),
+            java.util.Map.entry("trainingPlan.error.times", 2),
+            java.util.Map.entry("trainingPlan.error.noDays", 3),
+            java.util.Map.entry("trainingPlan.error.duration", 3),
+            java.util.Map.entry("trainingPlan.error.cards", 4),
+            java.util.Map.entry("trainingPlan.error.cards.tooMany", 4),
+            java.util.Map.entry("trainingPlan.error.tooMany", LAST_STEP),
+            java.util.Map.entry("trainingPlan.error.incomplete", LAST_STEP),
+            java.util.Map.entry("event.error.tooFast", LAST_STEP));
+
 
     private static UUID uuid(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -1134,8 +1286,10 @@ public class PlanBookController {
             int perWeek = times == null ? PlanBookService.MOST_CARDS_PER_GYM_DAY : Math.max(2, Math.min(7, times));
             return new PlanDraft(PlanPurpose.IMPROVE_SPORT.name(), null, SportType.STRENGTH.name(), null, "settimane", "8",
                     null, null, null, null, null, null, (short) perWeek, null, null, null, null, List.of(),
-                    Map.of(SportType.STRENGTH.name(), Integer.toString(Math.min(perWeek,
-                            app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE))), "mie", List.copyOf(cards), null, NO_DAY_CHOSEN);
+                    // Uno sport solo: le volte della tessera sono quelle chieste, fino a sette (dal 30/11 vincono su «Giorni a
+                    // settimana»; con il tetto del mix, cinque, un piano di sei palestre nasceva da cinque).
+                    Map.of(SportType.STRENGTH.name(), Integer.toString(perWeek)), "mie", List.copyOf(cards), null,
+                    NO_DAY_CHOSEN);
         }
 
         public boolean is(String wanted) {

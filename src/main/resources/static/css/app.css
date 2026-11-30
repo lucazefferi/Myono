@@ -2458,42 +2458,6 @@ input[type="file"] {
   font-size: 13px;
 }
 
-/*
-  ---------- the three questions ----------
-
-  They sit inside the two forms that ask for a plan, above the controls that were already there, so
-  the athlete reads what is being asked before the button that spends the interaction.
-
-  Boxed and set apart from the rest of the form: these are questions rather than settings, and one of
-  them is about injuries. Two rows each because an answer is a sentence - "spalla destra operata nel
-  2023, niente spinte sopra la testa" does not fit on one line at this width, and a field that hides
-  the second half of the answer while it is typed is a field people give up on.
-*/
-.intake {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 16px;
-  padding: 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--field);
-}
-.intake-lead { margin: 0 0 4px; font-size: 12.5px; line-height: 1.45; }
-.intake label {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.intake textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 56px;
-  font: inherit;
-  line-height: 1.4;
-}
-.intake .checkbox-row label { text-transform: none; letter-spacing: 0; font-size: 13px; }
 
 .onboarding-plan-form { margin-top: 16px; }
 .onboarding-plan-form .muted { margin-top: 8px; font-size: 13px; text-align: center; }
@@ -15421,7 +15385,6 @@ button.orb-x.goal-step:hover {
      sotto scivolerebbero di una colonna (V157). */
   .plan-block-fields .plan-set-x[data-plan-create-remove-set] { display: block; visibility: hidden; }
 }
-.plan-create-myono .intake { margin-top: 0; }
 .plan-create-write { width: 100%; margin-top: 4px; }
 /* L'attesa e' lunga - e' una chiamata al modello - e l'indicatore lo accende HTMX. Centrata sotto
    il bottone, come la lettura di una foto. */
@@ -15615,48 +15578,18 @@ button.plan-create-remove-exercise.badge-delete {
   i comandi del passo restano fermi in fondo, sopra la barra.
 */
 .gym-brief .plan-create-step-copy { margin-bottom: 16px; }
-.gym-q { margin: 16px 4px 8px; font-family: var(--cond); font-size: 12px; font-weight: 400; letter-spacing: 1.6px;
-  text-transform: uppercase; color: var(--mut); }
-.gym-label { display: block; }
-/*
-  Ogni domanda in un riquadro suo, con il titoletto in cima (Luca, 14/10: «ogni campo separato e racchiuso in box a sé
-  con titoletto»): le domande del builder, gli esercizi che vuoi, e le tre domande. Tessere dentro a una carta, quindi un
-  filo e il fondo dei campi, non una faccia (src/main/resources/CLAUDE.md).
-*/
-.gym-brief .gym-group,
-.plan-create-myono .intake-field { margin: 16px -9px 0; padding: 16px 8px 16px; border: 1px solid var(--line-soft);
-  border-radius: 14px; background: var(--field-soft); }
-/* Il riquadro si allarga nel margine della carta (18) invece di stringere il contenuto: dentro resta la larghezza di
-   prima, e «Dimagrire» o «Palestra piccola» non finiscono nei puntini a 360. Le tre domande, nel builder, sono già
-   riquadri uno per uno: la loro scatola comune se ne va. */
-.plan-create-myono .intake { padding: 0; border: 0; background: none; }
-.gym-brief .gym-group > .gym-q:first-child,
-.plan-create-myono .intake-field > label:first-child { margin-top: 0; }
-/* I titoletti bianchi (Luca, 14/10): il grigio delle etichette dentro a un riquadro col fondo dei campi si spegneva. */
-.gym-brief .gym-group > .gym-q,
-.plan-create-myono .intake-field > label:first-child { color: var(--ink); }
-.gym-hint { margin: 4px 4px 0; font-size: 12.5px; line-height: 1.35; color: var(--mut); }
 
 #plan-create-days-error:empty { display: none; }
 
-/* Una o più: due carte. Con una sola scheda la divisione non ha senso, e non si chiede. */
-.gym-cards { display: grid; gap: 8px; }
-.gym-cards .plan-create-choice-card { min-height: 64px; }
-.gym-brief:has(input[name="gymCards"][value="one"]:checked) .gym-split { display: none; }
+/* Con una sola scheda la divisione non ha senso, e non si chiede: gym-brief.js mette is-one-card sul modulo (un :has() sul
+   modulo intero lo ricalcola a ogni tocco: src/main/resources/static/CLAUDE.md). E la frase di «Una per giorno» o di «Una sola», quella accesa. */
+.is-one-card .gym-split { display: none; }
+.plan-segment-field:has(input[name="gymCards"][value="day"]:checked) .gym-cards-what[data-what="one"],
+.plan-segment-field:has(input[name="gymCards"][value="one"]:checked) .gym-cards-what[data-what="day"] { display: none; }
 
-/* Le pastiglie: una griglia per domanda, tutte larghe uguali, mai a capo. */
-.programme-kinds.gym-grid { display: grid; gap: 8px; }
-.gym-grid-2 { grid-template-columns: 1fr 1fr; }
-.gym-grid-3 { grid-template-columns: repeat(3, 1fr); }
-.gym-grid-5 { grid-template-columns: repeat(5, 1fr); }
-.gym-grid-2 > .programme-pill:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.gym-grid > .programme-pill { width: 100%; min-width: 0; padding: 8px 4px; white-space: nowrap; }
-/* Mezzo punto di spaziatura e non uno, e meno margine dentro: a 360 «Dimagrire», «Palestra piccola», «Meno di 2 anni» finivano
-   nei puntini, e a 390 i primi due (misurato il 14/10, alla larghezza della carta). */
-.gym-grid > .programme-pill span { overflow: hidden; text-overflow: ellipsis; letter-spacing: .4px; }
 
-/* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script). */
-.gym-what { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.4; color: var(--mut); }
+/* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script), nel piano e nel builder. */
+.gym-what { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--mut2); }
 .gym-group:has(input[value="coach_decides"]:checked) .gym-what:not([data-what="coach_decides"]),
 .gym-group:has(input[value="full_body"]:checked) .gym-what:not([data-what="full_body"]),
 .gym-group:has(input[value="upper_lower"]:checked) .gym-what:not([data-what="upper_lower"]),
@@ -21165,6 +21098,200 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .card.trash-kept { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 16px; }
 .trash-kept > span { flex: 1 1 0; min-width: 0; font-size: 14.5px; line-height: 1.45; }
 .trash-kept form { flex: none; margin: 0; }
+
+/*
+  «Nuovo piano» a passi (30/11, Luca sui mock: «più interattivo e mobile»). Senza script i passi stanno uno sotto l'altro;
+  con lo script (plan-new.js, .is-stepped) uno alla volta, con i trattini in cima e i comandi fermi in fondo. Le scelte sono
+  righe, tessere e cerchi da toccare, con la casella nascosta dentro alla sua etichetta: il segno della scelta è il bordo
+  nell'accento. Le foto delle tessere sono quelle delle carte della Home.
+*/
+.plan-steps-page .plan-steps { display: flex; flex-direction: column; gap: 24px; padding-bottom: 96px; }
+.plan-steps-head { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
+.plan-steps-dashes { flex: 1; display: flex; gap: 4px; }
+.plan-steps-dashes span { flex: 1; height: 4px; border-radius: 2px; background: var(--line-soft); }
+.plan-steps-dashes span.is-on { background: var(--accent); }
+.plan-steps-count { margin: 0; font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--mut2); }
+.plan-step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plan-steps.is-stepped .plan-step.is-away { display: none; }
+.plan-step > .plan-step-title { padding: 0; margin: 0 0 8px; font-size: 28px; line-height: 1.15; }
+.plan-step-help { margin: 0 0 16px; color: var(--mut2); font-size: 15px; }
+.plan-step .plan-q { display: block; margin: 24px 0 8px; padding: 0; font-family: var(--cond); font-size: 13px;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--mut2); }
+.plan-step legend.plan-q { margin-top: 24px; }
+.plan-step .plan-help { margin: 8px 0 0; color: var(--mut2); font-size: 13px; }
+.plan-step fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plan-step label { margin: 0; }
+/* Le caselle delle scelte stanno dentro alla loro etichetta, fuori dalla vista ma raggiungibili dalla tastiera. */
+.plan-purpose-row input, .plan-tile input, .plan-chip input, .plan-goal-tile input, .plan-segment input, .plan-day input {
+  position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.plan-purpose-rows { display: flex; flex-direction: column; gap: 8px; }
+.plan-purpose-row { position: relative; display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 16px;
+  border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); text-transform: none; letter-spacing: 0;
+  cursor: pointer; }
+.plan-purpose-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent-text); }
+.plan-purpose-ico .ico { width: 24px; height: 24px; display: block; }
+.plan-purpose-words { display: flex; flex-direction: column; min-width: 0; }
+.plan-purpose-name { font-size: 17px; color: var(--ink); }
+.plan-purpose-copy { font-size: 13px; color: var(--mut2); }
+.plan-purpose-row:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.plan-purpose-row:has(input:checked) .plan-purpose-ico { background: var(--accent); color: var(--on-accent); }
+.plan-purpose-row:has(input:focus-visible), .plan-tile:has(input:focus-visible), .plan-chip:has(input:focus-visible),
+.plan-goal-tile:has(input:focus-visible), .plan-segment label:has(input:focus-visible), .plan-day:has(input:focus-visible) {
+  outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.plan-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.plan-tile-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.plan-tile { position: relative; display: block; height: 112px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--line-soft); background: var(--surface-2) center / cover no-repeat; cursor: pointer;
+  text-transform: none; letter-spacing: 0; }
+.plan-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .05) 30%,
+  rgba(0, 0, 0, .78)); }
+.plan-tile[data-sport="running"] { background-image: url('/img/home/corsa-pista-luce.webp'); }
+.plan-tile[data-sport="trail"] { background-image: url('/img/home/trail-colline.webp'); }
+.plan-tile[data-sport="strength"] { background-image: url('/img/home/palestra-squat-bilanciere.webp'); }
+.plan-tile[data-sport="walking"] { background-image: url('/img/home/camminata-tapis.webp'); }
+.plan-tile[data-sport="hiking"] { background-image: url('/img/home/trekking-bosco-luce.webp'); }
+.plan-tile[data-sport="swimming"] { background-image: url('/img/home/nuoto-vasca.webp'); }
+.plan-tile[data-sport="hyrox"] { background-image: url('/img/home/hyrox-slitta.webp'); }
+.plan-tile[data-sport="ocr"] { background-image: url('/img/home/ocr-fango.webp'); }
+.plan-tile[data-sport="crossfit"] { background-image: url('/img/home/crossfit-squat.webp'); }
+.plan-tile[data-sport="other"] { background-image: url('/img/home/altro-attivita-riquadro.webp'); }
+.plan-tile-name { position: absolute; left: 16px; bottom: 8px; z-index: 1; font-size: 17px; color: #fff; }
+.plan-tile-check { position: absolute; top: 8px; right: 8px; z-index: 1; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .7); background: rgba(0, 0, 0, .35); }
+.plan-tile:has(input:checked) { border: 2px solid var(--accent); }
+.plan-tile:has(input:checked) .plan-tile-check { background: var(--accent); border-color: var(--accent); }
+.plan-tile:has(input:checked) .plan-tile-check::after { content: "✓"; position: absolute; inset: 0; display: grid;
+  place-items: center; color: var(--on-accent); font-size: 16px; line-height: 1; }
+.plan-times { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px; border-radius: 999px;
+  background: var(--surface-2); }
+.plan-steps:not(.is-stepped) .plan-times { justify-content: flex-start; }
+.plan-step .plan-times-step { width: 44px; height: 44px; min-height: 44px; border-radius: 50%; padding: 0; font-size: 20px;
+  line-height: 1; color: var(--accent-text); background: var(--solid); border: 1px solid var(--line-soft); box-shadow: none; }
+.plan-times input.plan-times-n { width: 40px; min-width: 0; height: 36px; padding: 0; text-align: center; font-size: 16px;
+  border: 0; background: transparent; box-shadow: none; color: var(--ink); }
+.plan-times-x { font-size: 15px; color: var(--mut2); }
+.plan-segment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px;
+  background: var(--surface-2); }
+.plan-segment label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 8px;
+  border-radius: 12px; font-size: 15px; color: var(--mut2); text-transform: none; letter-spacing: 0; text-align: center;
+  cursor: pointer; }
+/* Con lo script la testata della pagina lascia il posto a quella dei passi: il mock non ha «Nuovo piano» sopra la domanda. */
+.plan-steps-page.is-stepped-page > .page-top { display: none; }
+/* Le volte stanno dentro alla tessera spuntata, in fondo, con il nome sopra (il mock): sotto, le file erano a scalini. */
+.plan-steps.is-stepped .plan-tile-cell { position: relative; }
+.plan-steps.is-stepped .plan-tile-cell .plan-times { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2;
+  background: rgba(0, 0, 0, .55); }
+/* Tutte alte uguale, con o senza le volte: una tessera che cresce spuntandola sposta tutte quelle sotto. */
+.plan-steps.is-stepped .plan-tile { height: 136px; }
+.plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-tile-name { bottom: 64px; }
+.plan-steps.is-stepped .plan-tile-cell .plan-times-step { background: transparent; border-color: rgba(255, 255, 255, .35); }
+.plan-steps.is-stepped .plan-tile-cell .plan-times input.plan-times-n, .plan-steps.is-stepped .plan-tile-cell .plan-times-x {
+  color: #fff; }
+/* Il margine di una legend non allontana il riquadro dalla riga sopra: lo porta il riquadro. */
+.plan-step .plan-segment-field, .plan-step fieldset.plan-choices { margin-top: 24px; }
+.plan-step .plan-segment-field > legend.plan-q, .plan-step fieldset.plan-choices > legend.plan-q { margin-top: 0; }
+.plan-weeks-range { margin: 16px 0 0; }
+/* Le tre domande già risposte (mock B, 30/11): una carta con le tre risposte, una riga per domanda che apre il foglio. */
+.plan-intake-card { border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); padding: 16px; }
+.plan-intake-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--cond); font-size: 13px;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-text); }
+.plan-intake-ok .ico { width: 16px; height: 16px; display: block; }
+.plan-step .plan-intake-card button.plan-intake-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px;
+  padding: 8px 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink);
+  text-align: left; text-transform: none; letter-spacing: 0; }
+.plan-step .plan-intake-card button.plan-intake-row:active { background: none; box-shadow: none; }
+/* Il filo fra le righe: la regola del bottone qui sopra toglie il bordo, e questa lo rimette con lo stesso peso, dopo. */
+.plan-step .plan-intake-card button.plan-intake-row + button.plan-intake-row { border-top: 1px solid var(--line-soft); }
+/* Una domanda senza risposta si legge come un invito, non come una risposta (revisione UX del 30/11). */
+.plan-intake-answer.is-missing { color: var(--accent-text); }
+.plan-intake-todo { margin: 0 0 8px; font-size: 13px; color: var(--mut2); }
+/* Le volte a settimana in una fila sola, larghe uguali (revisione UX del 30/11: 1-5 e sotto 6-7 sembrava un errore). */
+.plan-step .plan-days-a-week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.plan-step .plan-days-a-week > .plan-chip { min-width: 0; padding: 0; justify-content: center; }
+.plan-intake-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent-text); }
+.plan-intake-ico .ico { width: 22px; height: 22px; display: block; }
+.plan-intake-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.plan-intake-answer { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-intake-asked { font-size: 13px; color: var(--mut2); }
+.plan-intake-go { flex: none; font-size: 24px; line-height: 1; color: var(--accent-text); }
+/* I fogli delle tre domande (30/11): le scelte da toccare scrivono nella casella, accese per quello che c'è scritto. */
+.plan-intake-sheet .plan-help { margin: 0 0 16px; }
+.plan-intake-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.plan-intake-sheet button.plan-intake-chip { min-height: 44px; width: auto; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line-soft); background: var(--solid); box-shadow: none; color: var(--ink); font-size: 15px;
+  text-transform: none; letter-spacing: 0; }
+.plan-intake-sheet button.plan-intake-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent);
+  color: var(--on-accent); }
+.plan-intake-sheet .plan-segment { margin: 0 0 8px; }
+.plan-intake-sheet .plan-segment label { padding: 0 4px; font-size: 14px; white-space: nowrap; }
+/* La frase di una scelta che manca sta sopra un elenco o sotto una fila (app.js, data-invalid-above / -below): con un respiro. */
+.plan-step .field-error-live { margin: 8px 0; }
+.plan-segment label:has(input:checked) { background: var(--solid); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.plan-big { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 0; }
+.plan-step .plan-big-step { flex: none; width: 56px; height: 56px; border-radius: 50%; padding: 0; font-size: 28px;
+  line-height: 1; color: var(--accent-text); background: var(--solid); border: 1px solid var(--line-soft); }
+.plan-big-n { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.plan-big-n input#plan-weeks { width: 120px; height: 72px; padding: 0; border: 0; background: transparent; box-shadow: none;
+  text-align: center; font-size: 64px; line-height: 1; color: var(--ink); }
+.plan-big-unit, .plan-big-until { font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--mut2); }
+.plan-step .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 24px; }
+.plan-days > legend { grid-column: 1 / -1; }
+.plan-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; border-radius: 50%;
+  border: 1px solid var(--line-soft); font-size: 15px; color: var(--mut2); cursor: pointer; text-transform: uppercase;
+  letter-spacing: 0; }
+.plan-day:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* Una fila che scorre sfuma a destra: la pastiglia tagliata dice che ce n'è un'altra. */
+.plan-chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.plan-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-choices > legend, .plan-choices > .plan-help { flex-basis: 100%; }
+.plan-chip { position: relative; flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--line-soft); background: var(--solid); font-size: 15px; color: var(--ink);
+  white-space: nowrap; text-transform: none; letter-spacing: 0; cursor: pointer; }
+.plan-chip:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.plan-goal-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.plan-goal-tiles > legend { grid-column: 1 / -1; }
+.plan-goal-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 4px;
+  border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); font-size: 15px; color: var(--ink);
+  text-transform: none; letter-spacing: 0; cursor: pointer; }
+.plan-goal-tile .ico { width: 24px; height: 24px; display: block; color: var(--accent-text); }
+/* La frase della scelta sotto le tessere dell'obiettivo prende la riga intera (le stesse frasi del builder, 30/11). */
+.plan-goal-tiles > .gym-what { grid-column: 1 / -1; }
+.plan-goal-tile:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.plan-range .plan-q { display: flex; justify-content: space-between; align-items: baseline; }
+.plan-range-value { font-family: inherit; color: var(--ink); text-transform: none; }
+.plan-range input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--accent); }
+.plan-range-ticks { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 13px; color: var(--mut2); }
+.plan-fold { margin: 24px 0 0; padding: 16px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); }
+.plan-fold > summary { display: flex; flex-direction: column; cursor: pointer; list-style: none; }
+.plan-fold-name { font-size: 15px; color: var(--ink); }
+.plan-fold-copy { font-size: 13px; color: var(--mut2); }
+.plan-summary { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; }
+.plan-summary-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 16px; border-radius: 16px;
+  border: 1px solid var(--line-soft); background: var(--solid); color: var(--ink); text-decoration: none; }
+.plan-summary-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.plan-summary-go { flex: none; font-size: 24px; line-height: 1; color: var(--accent-text); }
+.plan-summary-name { font-size: 15px; }
+.plan-summary-what { font-size: 13px; color: var(--mut2); }
+.plan-steps-foot { display: flex; gap: 8px; }
+/* Ferma sopra la barra in basso, con un velo del fondo dietro: quello che scorre sotto non si legge fra i due bottoni. */
+.plan-steps.is-stepped .plan-steps-foot { position: sticky; bottom: 96px; z-index: 2; margin: 0 -16px; padding: 16px 16px 8px;
+  background: linear-gradient(180deg, transparent, var(--bg) 16px); }
+/* Il velo scende fino alla barra in basso: fra i due, quello che scorre passava sotto a metà. */
+/* Con la tastiera aperta i comandi tornano nel flusso (plan-new.js, is-typing): fermi sopra la barra coprivano il campo. */
+.plan-steps.is-stepped.is-typing .plan-steps-foot { position: static; }
+.plan-steps.is-stepped.is-typing .plan-steps-foot::after { content: none; }
+.plan-steps.is-stepped .plan-steps-foot::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 96px;
+  background: var(--bg); pointer-events: none; }
+/* «Indietro» a sinistra anche quando il primo bottone del modulo è l'invio (Invio in un campo manda quello). */
+.plan-steps-foot .plan-steps-back { order: -1; flex: none; width: auto; min-height: 56px; padding: 0 24px; }
+.plan-steps-foot .plan-steps-go { flex: 1 1 0; min-width: 0; width: auto; min-height: 56px; }
+.plan-steps-foot .plan-steps-go[hidden], .plan-steps-foot .plan-steps-back[hidden] { display: none; }
+.plan-cancel { align-self: stretch; }
 
 /*
   ========== GALASSIA ==========

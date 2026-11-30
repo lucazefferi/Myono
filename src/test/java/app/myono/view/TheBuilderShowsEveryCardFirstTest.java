@@ -298,23 +298,30 @@ class TheBuilderShowsEveryCardFirstTest {
     }
 
     /**
-     * Il passo delle volte a settimana: un menu a tendina da 1 a 7, già sulla scelta della pagina, e nessun giorno da
-     * spuntare (Luca, 14/10: «togli selezione dei giorni e lascia solo selezione quante volte a settimana»).
+     * Il passo delle volte a settimana: da 1 a 7, già sulla scelta della pagina, e nessun giorno da spuntare (Luca, 14/10: «togli
+     * selezione dei giorni e lascia solo selezione quante volte a settimana»). Dal 30/11 a pastiglie, come «Giorni a
+     * settimana» di «Nuovo piano», e il passo dell'obiettivo con le domande della palestra del piano (Luca: «Devono essere
+     * uguali»): le tessere dell'obiettivo, la durata a slider, la carta delle tre domande.
      */
     @Test
-    @DisplayName("il passo delle volte: un menu da 1 a 7, già su tre, e niente giorni da spuntare")
+    @DisplayName("il builder come il piano: le volte a pastiglie da 1 a 7, già su tre, e le domande della palestra del piano")
     void theTimesStepIsDrawn() {
         String page = GymPages.newPage(new GymPages.Server().newPlan("coach"));
         String days = TemplatePages.element(page, "data-plan-create-step=\"days\"");
 
-        assertThat(days).contains("name=\"gymTimes\"").doesNotContain("gymDays");
-        assertThat(count(days, "<option")).isEqualTo(7);
-        assertThat(days).containsPattern("value=\"3\"[^>]*selected|selected[^>]*value=\"3\"")
-                .contains(">1 volta<").contains(">7 volte<");
+        assertThat(days).contains("name=\"gymTimes\"").doesNotContain("gymDays").doesNotContain("<select");
+        assertThat(count(days, "name=\"gymTimes\"")).isEqualTo(7);
+        assertThat(days).containsPattern("name=\"gymTimes\" value=\"3\"[^>]*checked")
+                .contains("aria-label=\"1 volta\"").contains("aria-label=\"7 volte\"")
+                .contains("class=\"plan-segment\"").contains("name=\"gymCards\" value=\"one\"");
         String brief = TemplatePages.element(page, "data-plan-create-step=\"brief\"");
-        assertThat(brief).contains("name=\"gymExperience\"").contains("name=\"gymPlace\"")
+        assertThat(brief).contains("data-gym-brief").contains("class=\"plan-goal-tile\"")
+                .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
+                .contains("name=\"gymSplit\"").contains("name=\"gymExperience\"").contains("name=\"gymPlace\"")
                 .contains("name=\"gymPreferences\"").contains("maxlength=\"300\"")
+                .contains("data-plan-intake-card").contains("id=\"plan-intake-limits\"")
                 .contains("34 anni · 78,4 kg");
+        assertThat(page).contains("/js/gym-brief.js");
     }
 
     /**
