@@ -141,16 +141,18 @@ public class NutritionCardModel {
     }
 
     /**
-     * Lo storico del foglio «Il tuo storico» (Luca, 30/10): il periodo ({@code vista}: s, m, all) e cosa disegna
+     * Lo storico del foglio «Storico alimentazione» (Luca, 30/10; con il grafico «Deficit e surplus» in cima dal 01/12): il periodo ({@code vista}: s, m, all) e cosa disegna
      * ({@code grafico}: macro, kcal) dall'indirizzo, con i valori di partenza per una parola che non c'è. Lo mette la pagina
      * quando il foglio arriva aperto, senza script, e lo scambio di {@code /diet/storico}; con lo script, a pagina appena
      * aperta, non si legge: il foglio lo chiede quando si apre.
      */
     public void putTrendOn(Model model, UUID userId, Map<String, String> asked) {
-        model.addAttribute("nutritionTrend", trends.of(userId,
-                app.myono.service.AthleteClock.dayOfEatingAt(athlete.now().moment()),
-                app.myono.dto.NutritionTrendView.Figure.ofParam(asked.get("grafico")),
-                app.myono.dto.PhoneHistoryView.Range.ofParam(asked.get("vista"))));
+        java.time.LocalDate today = app.myono.service.AthleteClock.dayOfEatingAt(athlete.now().moment());
+        app.myono.dto.PhoneHistoryView.Range range = app.myono.dto.PhoneHistoryView.Range.ofParam(asked.get("vista"));
+        model.addAttribute("nutritionTrend", trends.of(userId, today,
+                app.myono.dto.NutritionTrendView.Figure.ofParam(asked.get("grafico")), range));
+        // Il grafico «Deficit e surplus» in cima allo storico (01/12), con lo stesso periodo.
+        model.addAttribute("nutritionBalanceTrend", trends.balance(userId, today, range));
     }
 
     /**
@@ -206,6 +208,7 @@ public class NutritionCardModel {
         // come era sparito il bottone della foto, ed è il motivo per cui questa classe esiste.
         model.addAttribute("nutritionBalance",
                 new CalorieBalance(today.totalKcal(), energy.trainedKcal(), energy.wholeDay()));
+        recordTheDay(userId, today, energy);
         model.addAttribute("foodPage", page);
         if (HOME.equals(page)) {
             model.addAttribute("dietToday", dietToday(userId));
@@ -232,6 +235,21 @@ public class NutritionCardModel {
         app.myono.dto.AthleteNow now = athlete.now();
         return app.myono.dto.DietToday.of(plan,
                 app.myono.service.AthleteClock.dayOfEatingAt(now.moment()).getDayOfWeek(), now.time());
+    }
+
+    /**
+     * L'obiettivo e le attive di oggi, tenuti per il grafico «Deficit e surplus» dello storico (Luca, 01/12: <i>«tieni i dati che
+     * servono di conseguenza a partire da oggi»</i>, V271). Qui perché è il posto dove la carta li ha tutti e due, sulla home, su
+     * «Alimentazione» e nella carta che torna dopo un pasto: un giorno con dei pasti si disegna almeno una volta, e l'ultimo
+     * disegno del giorno resta (le attive arrivate dopo, senza una visita, no). Uno statement che non scrive se niente è
+     * cambiato, <b>dopo e fuori dalla richiesta</b> ({@code NutritionTrendService.keepTheDay}): la home gira in una transazione di
+     * sola lettura, e una scrittura lì dentro la faceva fallire tutta. Un errore non ferma la carta.
+     */
+    private void recordTheDay(UUID userId, app.myono.dto.NutritionDay today, DailyEnergy energy) {
+        if (today.day() == null) {
+            return;
+        }
+        trends.keepTheDay(userId, today.day(), today.targets().kcal(), energy.trainedKcal());
     }
 
     /** The coach's reading of the food, as stored: the one box this card draws. */

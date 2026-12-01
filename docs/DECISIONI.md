@@ -697,6 +697,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (2) — Il mattino con un dolore forte: la palestra resta, il lato si dice, niente proposta due volte, il check-up di ieri non è «in ordine», l'anello non è «pronto»
 - 2026-12-01 (4) — Un dolore toglie alla condizione 3 punti per grado, fuori dal tetto; l'infortunio resta com'era
 - 2026-12-01 (16) — Il box del cibo come il mock: la barra delle calorie effettive con il deficit o il surplus, tre anelli, «Prossimo dal piano», i comandi sopra ai dettagli
+- 2026-12-01 (17) — Il grafico «Deficit e surplus» in cima allo storico, e il bilancio di ogni giorno tenuto da oggi
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -56895,4 +56896,35 @@ vediamo se c'è da modificare»*. Lo stesso frammento disegna anche la carta di 
 
 **Cosa non è fatto, e perché.** Il grafico «Deficit e surplus» del mock, nello storico, non c'è: l'app non tiene l'obiettivo e
 le attive dei giorni passati, e disegnarli con l'obiettivo di oggi direbbe il falso sui giorni prima di un cambio. È in DA-FARE
-§117, con la decisione che chiede (se tenere quei due numeri, e per quanto).
+§117, con la decisione che chiede (se tenere quei due numeri, e per quanto). Decisa lo stesso giorno: (17).
+
+## 2026-12-01 (17) — Il grafico «Deficit e surplus» in cima allo storico, e il bilancio di ogni giorno tenuto da oggi
+
+Luca, sul §117 di DA-FARE appena scritto: *«Fai il grafico storico, deficit e surplus e tieni i dati che servono di conseguenza
+a partire da oggi»*.
+
+- **I dati.** Una tabella nuova, `nutrition_day_balances` (V271): per atleta e giorno alimentare l'obiettivo di calorie e le
+  attive, i due numeri che l'app non sapeva ricostruire dopo (l'obiettivo si calcola dal profilo di adesso, le attive solo per
+  oggi). Le assunte no: si sommano dai pasti come sempre. **Chi cancella**: nessun lavoro notturno, è la storia dell'atleta come
+  i pasti - se ne va con l'account (`CASCADE`), con «Ricomincia da zero» insieme ai pasti, ed esce nell'export.
+- **Quando si scrive.** Ogni volta che la carta del cibo si disegna (la home, «Alimentazione», la carta che torna dopo un pasto),
+  e solo se un numero è cambiato: uno statement che non scrive niente se è tutto uguale. Un giorno con dei pasti ha quindi la sua
+  riga, perché un pasto si registra dalla carta. **Dopo e fuori dalla richiesta**, sull'esecutore degli `@Async`
+  (`NutritionDayBalances.recordLater`): la prima versione scriveva dentro la richiesta, e la home gira in una transazione di sola
+  lettura - la scrittura falliva e la portava giù tutta, un 500 sulla home. L'ha visto `TheHomeCountsItsQueriesIT` sul banco
+  prima del commit, e ora controlla anche che la visita lasci il giorno nella tabella.
+- **Il grafico**, in cima allo storico (il foglio e la pagina, ora «Storico alimentazione» anche nel titolo): le pastiglie S, M,
+  Tutto che valgono per tutto il foglio, «Media al giorno» con il segno e «Giorni in deficit» su quelli contati, la legenda
+  sopra, la linea delle calorie effettive, la linea tratteggiata grigia dell'obiettivo **a gradini** quando cambia, il campo
+  fra le due arancione sopra (surplus) e azzurro sotto (deficit), i pallini del loro lato, oggi segnato, e il dito che dice il
+  giorno, le effettive e «deficit 144 · obiettivo 2600». M e Tutto disegnano le medie al giorno per settimana o per mese (la
+  regola dei grafici); Tutto va a giorni finché i giorni tenuti sono meno di un mese.
+- **Cosa conta**: un giorno con dei pasti e con un obiettivo. Un giorno senza pasti non è un deficit, è un giorno non
+  registrato (la regola dello storico); un giorno senza peso sul profilo non ha un obiettivo con cui misurare. **Oggi c'è**,
+  diversamente dallo storico delle calorie, che lo lascia fuori perché è in corso: il grafico parte da oggi, e senza oggi
+  sarebbe vuoto fino a domani.
+
+**Cosa non è fatto, e perché.** I giorni prima del 01/12 non ci sono e non si ricostruiscono: con l'obiettivo di oggi
+direbbero il falso. Le attive arrivate dopo l'ultima visita del giorno (un orologio che si sincronizza di notte) non entrano:
+il giorno resta com'era all'ultimo disegno della carta. Le righe «I giorni» dello storico restano quelle di prima, senza il
+deficit accanto: il dito sul grafico lo dice giorno per giorno.

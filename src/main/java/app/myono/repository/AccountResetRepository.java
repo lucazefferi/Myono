@@ -125,6 +125,9 @@ public class AccountResetRepository {
         // Gli alimenti di un pasto (V198): se ne vanno con il pasto per CASCADE, ma portano lo user_id, e l'elenco nomina
         // ogni tabella dell'atleta prima della madre.
         "nutrition_entry_items",
+        // Il bilancio di ogni giorno (V271, 01/12): l'obiettivo e le attive del grafico «Deficit e surplus», che vive con i
+        // pasti e se ne va con loro.
+        "nutrition_day_balances",
         "nutrition_entries",
         "weight_entries",
         "daily_check_ins",

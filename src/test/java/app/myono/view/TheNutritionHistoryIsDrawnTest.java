@@ -18,7 +18,7 @@ import app.myono.dto.PhoneHistoryView.Range;
 import app.myono.dto.PhoneHistoryView.Unit;
 
 /**
- * Il foglio «Il tuo storico» (Luca, 30/10, il mock Macro / Kcal approvato), reso come lo manda il server allo scambio
+ * Il foglio «Storico alimentazione» (era «Il tuo storico»; Luca, 30/10, il mock Macro / Kcal approvato), reso come lo manda il server allo scambio
  * ({@code fragments/nutrition-card :: history}): il selettore, le linguette, le caselle, le curve nei colori dei macro, le
  * righe; e i collegamenti che senza script riaprono la pagina con il foglio, con lo script cambiano il foglio.
  */
@@ -49,7 +49,7 @@ class TheNutritionHistoryIsDrawnTest {
     void macrosOfTheWeek() {
         String sheet = sheet(week(Figure.MACRO), "/dashboard");
 
-        assertThat(sheet).doesNotContain("??").contains("Ultimi 7 giorni").contains("Il tuo storico")
+        assertThat(sheet).doesNotContain("??").contains("Ultimi 7 giorni").contains("Storico alimentazione")
                 .contains("<g class=\"macro-carbs\">").contains("<g class=\"macro-protein\">").contains("<g class=\"macro-fat\">")
                 .contains("class=\"macro-line\"").contains(">Carbo<").contains("Proteine").contains("Grassi")
                 .contains(">2758<").as("le calorie al giorno in cima").contains("kcal al giorno, in media")

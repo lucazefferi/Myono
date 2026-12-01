@@ -13698,6 +13698,28 @@ h3.session-exercise-name {
 .trend-tiles .v { font-size: 22px; font-weight: 400; }
 .trend-tiles .v small { margin-left: 4px; font-family: var(--cond); font-size: 13px; color: var(--mut); }
 .trend-tiles .w { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut2); }
+/* «DEFICIT E SURPLUS» IN CIMA ALLO STORICO (01/12, il mock approvato). Il surplus nel colore del troppo, il deficit nel
+   colore di dettaglio, come la riga sotto la barra del box; l'obiettivo una linea grigia tratteggiata a gradini. Il campo fra
+   la linea e l'obiettivo e' leggero, perche' la linea si legge sopra di lui. Le pastiglie del periodo stanno nella sua testata e
+   valgono per tutto il foglio. */
+.balance-trend { margin: 0 0 24px; padding: 0 0 16px; border-bottom: 1px solid var(--line-soft); }
+.balance-trend-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.balance-trend-h { margin: 0; font-family: var(--cond); font-size: 12px; font-weight: 400; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mut); }
+.balance-tiles .v.is-deficit { color: var(--accent-2-text); }
+.balance-tiles .v.is-surplus { color: var(--over); }
+.balance-legend li.is-surplus::before { background: var(--over); }
+.balance-legend li.is-deficit::before { background: var(--accent-2); }
+.balance-legend li.is-target::before { width: 12px; height: 2px; border-radius: 0; background: var(--mut2); }
+.balance-area { stroke: none; }
+.balance-area.is-surplus { fill: color-mix(in srgb, var(--over) 28%, transparent); }
+.balance-area.is-deficit { fill: color-mix(in srgb, var(--accent-2) 28%, transparent); }
+.balance-target { fill: none; stroke: var(--mut2); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.balance-target-label { font-family: var(--cond); font-size: 9px; letter-spacing: .3px; fill: var(--mut2); }
+.balance-dot.is-surplus { stroke: var(--over); }
+.balance-dot.is-deficit { stroke: var(--accent-2); }
+.balance-dot.is-today { fill: var(--ink); stroke: var(--accent); }
+.balance-chart .trend-grid-label.is-today { fill: var(--ink); }
 .trend-rows-h { margin: 24px 0 0; font-size: 17px; }
 .trend-rows-sub { font-size: 13px; font-weight: 400; color: var(--mut); }
 

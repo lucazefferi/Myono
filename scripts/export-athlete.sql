@@ -128,6 +128,8 @@ SELECT jsonb_build_object('table', 'nutrition_entries', 'row', to_jsonb(t))::tex
 UNION ALL
 SELECT jsonb_build_object('table', 'nutrition_entry_items', 'row', to_jsonb(t))::text FROM nutrition_entry_items t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'nutrition_day_balances', 'row', to_jsonb(t))::text FROM nutrition_day_balances t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'test_load_answers', 'row', to_jsonb(t))::text FROM test_load_answers t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'phone_reads_off', 'row', to_jsonb(t))::text FROM phone_reads_off t JOIN me ON t.user_id = me.id

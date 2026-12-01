@@ -167,6 +167,20 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // note aperte l'impronta le prende da quelle che la pagina ha letto (OnePageReads.notesRead, MemoryService.openOf):
         // 60, sul tetto, senza alzarlo.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
+
+        // Il bilancio del giorno (V271, 01/12) si scrive dopo e fuori dalla richiesta: dentro la transazione di sola lettura
+        // della home la scrittura la faceva fallire tutta (un 500, visto qui prima del rilascio), e una scrittura dopo non
+        // si conta fra le query della pagina. Ma arriva: la visita lascia il giorno nella tabella.
+        long until = System.currentTimeMillis() + 5_000;
+        Integer kept = 0;
+        while (kept == 0 && System.currentTimeMillis() < until) {
+            kept = jdbc.queryForObject("SELECT COUNT(*) FROM nutrition_day_balances WHERE user_id = ?", Integer.class,
+                    athlete.userId());
+            if (kept == 0) {
+                Thread.sleep(50);
+            }
+        }
+        assertThat(kept).as("la visita della home tiene il bilancio di oggi").isEqualTo(1);
     }
 
     /** Il tetto della seconda apertura: il giorno più caro della settimana, com'è misurato qui sopra. */

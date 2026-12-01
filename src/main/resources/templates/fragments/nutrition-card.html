@@ -1011,6 +1011,95 @@
         </a>
     </header>
     <div class="record-sheet-body nutrition-trend">
+        <!--/*
+          ---------- «Deficit e surplus», in cima allo storico (01/12) ----------
+          Il mock approvato da Luca: «un grafico di andamento deficit surplus, con una riga tratteggiata grigia che indica il
+          target (che segue sui andamento se varia il target) e linea che sta sopra o sotto in base a surplus o deficit». Le
+          calorie effettive di ogni giorno con dei pasti (le assunte meno le attive di quel giorno) contro l'obiettivo di quel
+          giorno, tenuti da V271: il grafico parte dal 01/12. Il campo fra la linea e l'obiettivo è arancione sopra (surplus) e
+          azzurro sotto (deficit): lo stesso campo disegnato due volte, ritagliato sopra e sotto la linea dell'obiettivo. Le
+          pastiglie del periodo stanno qui e valgono per tutto il foglio. Il dito come su ogni grafico (chart-touch).
+        */-->
+        <section class="balance-trend" th:with="b=${nutritionBalanceTrend}">
+            <div class="balance-trend-top">
+                <h3 class="balance-trend-h" th:text="#{nutrition.balance.title}">Deficit and surplus</h3>
+                <nav class="phone-ranges" th:attr="aria-label=#{phone.history.range}">
+                        <a th:each="r : ${T(app.myono.dto.PhoneHistoryView.Range).values()}" class="phone-range"
+                       th:href="@{${foodPage}(settimana=true, vista=${r.code()}, grafico=${t.figure().code()})}"
+                       hx-target="#storico" hx-swap="innerHTML"
+                       th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()}, grafico=${t.figure().code()})},
+                                aria-current=${r == t.range()} ? 'page' : null,
+                                aria-label=#{${'phone.history.range.' + r.code() + '.long'}}"
+                       th:text="#{${'phone.history.range.' + r.code()}}">S</a>
+                </nav>
+            </div>
+            <th:block th:if="${b != null and b.hasData()}">
+            <ul class="trend-tiles is-two balance-tiles">
+                <li><span class="k" th:text="#{nutrition.balance.average}">Average a day</span>
+                    <span class="v" th:classappend="${b.averageIsSurplus()} ? 'is-surplus' : 'is-deficit'"
+                          th:text="(${b.averageIsSurplus()} ? '+' : '−') + ${b.averageGapKcal()} + ' kcal'">−34 kcal</span>
+                    <span class="w" th:text="${b.averageIsSurplus()} ? #{nutrition.balance.surplus} : #{nutrition.balance.deficit}">deficit</span></li>
+                <li><span class="k" th:text="#{nutrition.balance.deficitDays}">Days in deficit</span>
+                    <span class="v"><th:block th:text="${b.deficitDays()}">4</th:block><small
+                            th:text="' ' + #{nutrition.balance.of(${b.countedDays()})}"> of 7</small></span>
+                    <span class="w" th:text="#{nutrition.balance.surplusDays(${b.surplusDays()})}">3 in surplus</span></li>
+            </ul>
+            <!--/* La legenda sopra il grafico, a pallini (la regola dei grafici con più di una serie). */-->
+            <ul class="chart-legend balance-legend">
+                <li class="is-surplus" th:text="#{nutrition.balance.surplus}">surplus</li>
+                <li class="is-deficit" th:text="#{nutrition.balance.deficit}">deficit</li>
+                <li class="is-target" th:text="#{nutrition.balance.targetWord}">target</li>
+            </ul>
+            <div class="chart-touch" data-chart-touch>
+            <div th:replace="~{fragments/chart-touch :: bubble}"></div>
+            <svg class="trend-chart nutrition-chart balance-chart" viewBox="0 0 320 138" role="img" data-when-seen tabindex="0"
+                 th:attr="aria-label=#{nutrition.balance.chart}">
+                <defs>
+                    <clipPath id="bilancio-sopra"><path th:attr="d=${b.aboveTarget()}"/></clipPath>
+                    <clipPath id="bilancio-sotto"><path th:attr="d=${b.belowTarget()}"/></clipPath>
+                </defs>
+                <g th:each="rule : ${b.grid()}">
+                    <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
+                    <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
+                          th:attr="y=${rule.y()}" th:text="${rule.kcal()}">2500</text>
+                </g>
+                <th:block th:if="${!b.area().isEmpty()}">
+                    <path class="balance-area is-surplus" clip-path="url(#bilancio-sopra)" th:attr="d=${b.area()}"/>
+                    <path class="balance-area is-deficit" clip-path="url(#bilancio-sotto)" th:attr="d=${b.area()}"/>
+                </th:block>
+                <path class="balance-target" th:attr="d=${b.targetLine()}"/>
+                <text class="balance-target-label" x="300" text-anchor="end" th:attr="y=${b.targetLabelY()}"
+                      th:text="#{nutrition.balance.target(${b.lastTargetKcal()})}">target 2600</text>
+                <path class="trend-line balance-line" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                      th:if="${!b.path().isEmpty()}" th:attr="d=${b.path()}"/>
+                <circle class="trend-dot balance-dot" r="4" th:each="dot : ${b.dots()}"
+                        th:classappend="${dot.lights()} + (${dot.surplus()} ? ' is-surplus' : ' is-deficit') + (${dot.today()} ? ' is-today' : '')"
+                        th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
+                <text class="trend-grid-label" y="134" text-anchor="middle" th:each="tick : ${b.ticks()}"
+                      th:classappend="${tick.today()} ? 'is-today'"
+                      th:attr="x=${tick.x()}" th:text="${#strings.toUpperCase(when.formatDate(tick.from(), b.tickPattern()))}">MAR</text>
+                <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="122"/>
+                <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
+            </svg>
+            <!--/* I punti che il dito trova: il giorno (o la settimana, il mese, con «media al giorno»), le calorie effettive, e
+                 quanto sopra o sotto l'obiettivo di quel giorno. */-->
+            <ol class="chart-points" hidden>
+                <li th:each="dot, at : ${b.dots()}" th:with="p=${b.points()[at.index]},
+                        side=${p.surplus()} ? #{nutrition.balance.surplus} : #{nutrition.balance.deficit}"
+                    th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                    <span data-when th:text="${when.formatDate(p.from(), b.pointPattern())}
+                            + (${b.pointsAreAverages()} ? ' · ' + #{nutrition.trend.rows.average} : '')">mar 01/12</span>
+                    <span data-value th:text="${p.netKcal()} + ' kcal'">2456 kcal</span>
+                    <span data-sub th:text="${side} + ' ' + ${p.gapKcal() < 0 ? -p.gapKcal() : p.gapKcal()} + ' · '
+                            + #{nutrition.balance.target(${p.targetKcal()})}">deficit 144 · target 2600</span>
+                </li>
+            </ol>
+            </div>
+            </th:block>
+            <p class="muted trend-empty" th:if="${b == null or !b.hasData()}" th:text="#{nutrition.balance.empty}">
+                The chart starts on 1 December.</p>
+        </section>
+
         <nav class="phone-figures" th:attr="aria-label=#{nutrition.trend.figures}">
             <a th:each="f : ${T(app.myono.dto.NutritionTrendView.Figure).values()}" class="programme-pill phone-figure"
                th:href="@{${foodPage}(settimana=true, vista=${t.range().code()}, grafico=${f.code()})}"
@@ -1027,15 +1116,6 @@
                 <span class="trend-now" data-countup="thousands" th:text="${t.averageKcal()}">3146</span>
                 <span class="trend-since" th:text="#{nutrition.trend.perDay}">kcal a day, on average</span>
             </p>
-            <nav class="phone-ranges" th:attr="aria-label=#{phone.history.range}">
-                <a th:each="r : ${T(app.myono.dto.PhoneHistoryView.Range).values()}" class="phone-range"
-                   th:href="@{${foodPage}(settimana=true, vista=${r.code()}, grafico=${t.figure().code()})}"
-                   hx-target="#storico" hx-swap="innerHTML"
-                   th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()}, grafico=${t.figure().code()})},
-                            aria-current=${r == t.range()} ? 'page' : null,
-                            aria-label=#{${'phone.history.range.' + r.code() + '.long'}}"
-                   th:text="#{${'phone.history.range.' + r.code()}}">S</a>
-            </nav>
         </div>
 
         <p class="muted trend-empty" th:unless="${t.hasData()}" th:text="#{nutrition.trend.empty}">No meals logged.</p>

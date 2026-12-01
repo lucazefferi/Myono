@@ -8,9 +8,11 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.myono.dto.CalorieBalanceTrend;
 import app.myono.dto.NutritionTrendView;
 import app.myono.dto.PhoneHistoryView.Range;
 import app.myono.dto.PhoneHistoryView.Unit;
+import app.myono.repository.NutritionDayBalances;
 import app.myono.repository.NutritionHistoryRepository;
 
 /**
@@ -22,10 +24,15 @@ import app.myono.repository.NutritionHistoryRepository;
 @Service
 public class NutritionTrendService {
 
-    private final NutritionHistoryRepository history;
+    /** Quanti giorni tenuti al più perché «Tutto» del bilancio li disegni uno per uno: poi a settimane. */
+    static final int BALANCE_DAYS_ONE_BY_ONE = 31;
 
-    public NutritionTrendService(NutritionHistoryRepository history) {
+    private final NutritionHistoryRepository history;
+    private final NutritionDayBalances balances;
+
+    public NutritionTrendService(NutritionHistoryRepository history, NutritionDayBalances balances) {
         this.history = history;
+        this.balances = balances;
     }
 
     /**
@@ -54,5 +61,89 @@ public class NutritionTrendService {
                                 points.get(points.size() - 1).from(), points);
             }).orElseGet(() -> NutritionTrendView.empty(figure, range, today));
         };
+    }
+
+    /**
+     * L'obiettivo e le attive di oggi, tenuti per il grafico qui sotto (V271): la carta del cibo li passa a ogni disegno, e la
+     * scrittura parte dopo e fuori dalla richiesta ({@link NutritionDayBalances#recordLater}), che nella home è di sola lettura.
+     */
+    public void keepTheDay(UUID userId, LocalDate day, Integer targetKcal, int activeKcal) {
+        balances.recordLater(userId, day, targetKcal, activeKcal);
+    }
+
+    /**
+     * Il grafico «Deficit e surplus» (01/12): i giorni con dei pasti e con un bilancio tenuto (V271), oggi compreso, e per M e
+     * Tutto le medie al giorno di ogni settimana o mese. Due letture su due finestre di date, unite qui per giorno.
+     *
+     * @param today il giorno del mangiare di adesso ({@link AthleteClock#dayOfEatingAt})
+     */
+    @Transactional(readOnly = true)
+    public CalorieBalanceTrend balance(UUID userId, LocalDate today, Range range) {
+        LocalDate from;
+        LocalDate slotFrom;
+        LocalDate slotTo;
+        Unit unit;
+        switch (range) {
+            case WEEK -> {
+                from = today.minusDays(6);
+                slotFrom = from;
+                slotTo = today;
+                unit = Unit.DAY;
+            }
+            case MONTH -> {
+                slotTo = today.with(DayOfWeek.MONDAY);
+                slotFrom = slotTo.minusWeeks(3);
+                from = slotFrom;
+                unit = Unit.WEEK;
+            }
+            default -> {
+                LocalDate first = balances.firstDay(userId);
+                if (first == null || first.isAfter(today)) {
+                    return CalorieBalanceTrend.empty(range, today);
+                }
+                from = first;
+                if (!first.isBefore(today.minusDays(BALANCE_DAYS_ONE_BY_ONE - 1))) {
+                    unit = Unit.DAY;
+                } else if (first.isBefore(today.minusWeeks(PhoneHistoryService.WEEKS_ON_A_PHONE))) {
+                    unit = Unit.MONTH;
+                } else {
+                    unit = Unit.WEEK;
+                }
+                slotFrom = null;
+                slotTo = null;
+            }
+        }
+        java.util.Map<LocalDate, Integer> eaten = new java.util.HashMap<>();
+        for (NutritionTrendView.Point day : history.points(userId, from, today.plusDays(1), Unit.DAY)) {
+            eaten.put(day.from(), day.kcalRounded());
+        }
+        java.util.TreeMap<LocalDate, int[]> periods = new java.util.TreeMap<>();
+        for (NutritionDayBalances.Day day : balances.between(userId, from, today)) {
+            Integer kcal = eaten.get(day.day());
+            if (kcal == null || kcal <= 0 || day.targetKcal() == null) {
+                continue;
+            }
+            int net = kcal - day.activeKcal();
+            LocalDate period = unit == Unit.DAY ? day.day()
+                    : unit == Unit.WEEK ? day.day().with(DayOfWeek.MONDAY) : day.day().withDayOfMonth(1);
+            int[] sum = periods.computeIfAbsent(period, ignored -> new int[4]);
+            sum[0]++;
+            sum[1] += net;
+            sum[2] += day.targetKcal();
+            sum[3] += net <= day.targetKcal() ? 1 : 0;
+        }
+        List<CalorieBalanceTrend.Point> points = periods.entrySet().stream()
+                .map(e -> new CalorieBalanceTrend.Point(e.getKey(), e.getValue()[0],
+                        Math.round(e.getValue()[1] / (float) e.getValue()[0]),
+                        Math.round(e.getValue()[2] / (float) e.getValue()[0]), e.getValue()[3]))
+                .toList();
+        if (range == Range.ALL) {
+            if (points.isEmpty()) {
+                return CalorieBalanceTrend.empty(range, today);
+            }
+            slotFrom = unit == Unit.DAY ? from : points.get(0).from();
+            slotTo = unit == Unit.DAY ? today : points.get(points.size() - 1).from();
+        }
+        return new CalorieBalanceTrend(range, unit, slotFrom, slotTo, today, points);
     }
 }

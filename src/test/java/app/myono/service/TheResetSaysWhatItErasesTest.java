@@ -65,6 +65,8 @@ class TheResetSaysWhatItErasesTest {
         // Gli alimenti di un pasto (V198) sono il pasto detto a pezzi: la parola e' la sua.
         GOES.put("nutrition_entry_items", List.of("pasti", "meals"));
         GOES.put("nutrition_entries", List.of("pasti", "meals"));
+        // Il bilancio di ogni giorno (V271) è del grafico dei pasti: la stessa parola.
+        GOES.put("nutrition_day_balances", List.of("pasti", "meals"));
         GOES.put("weight_entries", List.of("pesate", "weigh-ins"));
         GOES.put("daily_check_ins", List.of("check-up", "check-ups"));
         // Le analisi (V174): i referti, i loro valori e il consenso, con una parola sola.

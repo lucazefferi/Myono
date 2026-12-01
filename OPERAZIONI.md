@@ -764,6 +764,16 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1ter Il bilancio di ogni giorno (V271, dal 01/12/2026)
+
+`nutrition_day_balances` tiene, per atleta e giorno, l'obiettivo di calorie e le attive: i due numeri del grafico «Deficit e
+surplus» dello storico che l'app non sapeva ricostruire dopo. **Niente da fare a mano**: la migrazione crea la tabella vuota e
+il grafico parte dal giorno del rilascio. Una riga per atleta attivo al giorno (365 l'anno), che resta con l'account come i
+pasti: se ne va con l'account e con «Ricomincia da zero», ed esce nell'export. La scrive la carta del cibo **dopo** la
+richiesta, sull'esecutore degli `@Async` (la home gira in una transazione di sola lettura): da guardare, se mai, è la riga
+`Nutrition day balance not recorded` nel registro, che vuol dire un giorno rimasto com'era all'ultima visita, non una pagina
+rotta.
+
 ### 6.1bis Il catalogo degli esercizi si scrive all'avvio (dal 04/10/2026)
 
 Il catalogo degli esercizi sta in un file del jar, `src/main/resources/catalogo/esercizi.json` (282 esercizi dal 24/11,

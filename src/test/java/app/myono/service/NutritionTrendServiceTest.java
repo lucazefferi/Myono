@@ -32,7 +32,7 @@ class NutritionTrendServiceTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 30);
 
     private final NutritionHistoryRepository history = mock(NutritionHistoryRepository.class);
-    private final NutritionTrendService trends = new NutritionTrendService(history);
+    private final NutritionTrendService trends = new NutritionTrendService(history, org.mockito.Mockito.mock(app.myono.repository.NutritionDayBalances.class));
 
     @Test
     @DisplayName("S: da venerdì scorso a ieri, un punto al giorno; oggi resta fuori")

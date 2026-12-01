@@ -1990,6 +1990,11 @@ informativo senza vendor lock-in.
   > piano» con il pasto segnato «Adesso», poi «Registra un pasto» e «Come sto andando?» (senza più «oggi»), e sotto «Dettagli alimentazione»
   > (i pasti, il piano di oggi, «Storico alimentazione», gli obiettivi). Sostituisce l'anello accanto al numero e la piega dei
   > dettagli sopra i due comandi (`docs/DECISIONI.md`, 2026-12-01 (16)).
+  > **[v4.669] (2026-12-01)** **In cima allo storico («Storico alimentazione», era «Il tuo storico») il grafico «Deficit e
+  > surplus»**: le calorie effettive di ogni giorno con dei pasti, oggi compreso, contro l'obiettivo di quel giorno, con la
+  > linea dell'obiettivo a gradini, il campo arancione sopra e azzurro sotto, la media al giorno e i giorni in deficit; le
+  > pastiglie S, M, Tutto stanno lì e valgono per tutto il foglio. L'obiettivo e le attive di ogni giorno si tengono da oggi
+  > (`nutrition_day_balances`, V271): il grafico parte dal 01/12 (`docs/DECISIONI.md`, 2026-12-01 (17)).
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.
