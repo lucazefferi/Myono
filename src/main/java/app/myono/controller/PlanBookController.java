@@ -159,7 +159,7 @@ public class PlanBookController {
      * il modulo com'era scritto per «Modifica», e chi l'ha chiesta.
      */
     record PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
-            app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent, List<SportType> sports)
+            app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent)
             implements Serializable {
     }
 
@@ -251,18 +251,27 @@ public class PlanBookController {
     }
 
     /**
-     * Indietro dalla proposta, con la freccia in cima o con «No, cambio qualcosa» (06/11; il bottone dall'01/12, Luca: *«deve
-     * riportarmi indietro non aprire la input sotto»*): il modulo torna com'era scritto, sull'ultimo passo - il riepilogo e il
-     * riquadro delle parole, dove si dice cosa cambiare -, poi è il modulo di sempre.
+     * Indietro dalla proposta, con la freccia in cima (06/11) o con «No, cambio qualcosa» (01/12, Luca: *«deve riportarmi
+     * indietro non aprire la input sotto»*): il modulo torna com'era scritto, poi è il modulo di sempre. Con il bottone
+     * ({@code cambia}) sull'ultimo passo - il riepilogo e il riquadro delle parole, dove si dice cosa cambiare -; con la
+     * freccia dal primo, come prima (revisione dell'01/12: solo il bottone era stato chiesto). E la scelta sui giorni con altri
+     * allenamenti («Mettile lo stesso», «Saltale») torna nel modulo come campo nascosto, o la proposta rifatta la perde.
+     *
+     * @param change se si arriva da «No, cambio qualcosa»
      */
     @GetMapping(value = "/piani/nuovo", params = "riprendi")
-    public String resume(jakarta.servlet.http.HttpSession session, Locale locale, Model model) {
+    public String resume(@RequestParam(name = "cambia", required = false) String change,
+            jakarta.servlet.http.HttpSession session, Locale locale, Model model) {
         PendingPlan back = pendingOf(session, currentUser.get().id());
         if (back != null && !model.containsAttribute("draft")) {
             model.addAttribute("draft", back.draft());
         }
-        if (back != null && !model.containsAttribute("planStep")) {
+        if (back != null && change != null && !model.containsAttribute("planStep")) {
             model.addAttribute("planStep", LAST_STEP);
+        }
+        if (back != null && back.request().besideOthers()) {
+            model.addAttribute("besideKept",
+                    BesideChoice.of(true, back.request().hardBesideOk()).value());
         }
         return create(back == null ? null : back.fromEvent(), null, null, locale, model);
     }
@@ -516,7 +525,7 @@ public class PlanBookController {
         java.util.Set<java.time.DayOfWeek> allOff = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
         allOff.addAll(off);
         allOff.addAll(note.wishes().off());
-        PlanBookService.Request request = new PlanBookService.Request(
+        PlanBookService.Request asked = new PlanBookService.Request(
                 purposes, titolo, discipline,
                 sport, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
@@ -526,6 +535,10 @@ public class PlanBookController {
                 "next".equals(start) || note.wishes().nextWeek(), java.util.Set.copyOf(allOff),
                 PlanBookService.Choice.from(conflitto), chosenMix,
                 new PlanBookService.Gym(cards, alike, gymForm == null ? null : gymForm.readForAPlan()), note.wishes());
+        // «Mettile lo stesso» detto sotto una proposta, e riportato dal modulo dopo «No, cambio qualcosa» (01/12, revisione):
+        // un valore che non è una scelta vale come nessuno.
+        PlanBookService.Request request = BesideChoice.of(all.get("accanto") == null ? "" : all.get("accanto"))
+                .map(asked::beside).orElse(asked);
         if (proposals == null) {
             String answer = createNow(userId, request, draft, note, cards, fromEvent, locale, redirect);
             if (!answer.startsWith("redirect:/piani/nuovo")) {
@@ -552,8 +565,7 @@ public class PlanBookController {
         // La sessione dalla richiesta, non dalla firma: le prove chiamano questo metodo a mano, e senza proposta non serve.
         ((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request
                 .RequestContextHolder.currentRequestAttributes()).getRequest().getSession()
-                .setAttribute(PENDING, new PendingPlan(userId, request, draft, note, List.copyOf(cards), fromEvent,
-                        List.copyOf(planSports)));
+                .setAttribute(PENDING, new PendingPlan(userId, request, draft, note, List.copyOf(cards), fromEvent));
         return "redirect:/piani/proposta";
     }
 
@@ -617,7 +629,7 @@ public class PlanBookController {
             return refusedPending(outcome.error(), remade, pending.draft(), redirect);
         }
         session.setAttribute(PENDING, new PendingPlan(userId, remade, pending.draft(), pending.note(), pending.cards(),
-                pending.fromEvent(), pending.sports()));
+                pending.fromEvent()));
         return "redirect:/piani/proposta";
     }
 

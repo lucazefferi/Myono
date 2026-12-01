@@ -54,6 +54,9 @@
     <form class="plan-form plan-steps" id="plan-form" th:action="@{/piani}" method="post" data-plan-steps
           th:with="raceFixed=${fromEvent != null and fromEvent.kind().deservesAPlan()}"
           th:attr="data-plan-step-open=${planStep}">
+        <!--/* La scelta sui giorni con altri allenamenti, detta sotto la proposta e riportata qui da «No, cambio qualcosa»
+             (01/12, revisione): senza, la proposta rifatta tornava a saltare quei giorni senza dirlo. */-->
+        <input type="hidden" name="accanto" th:if="${besideKept != null}" th:value="${besideKept}">
         <input type="hidden" name="evento" th:if="${fromEvent}" th:value="${fromEvent.id()}">
 
         <!--/* ---------- 1. Cosa vuoi fare? Una riga per scopo, e un tocco va avanti (con il dito, non con le frecce). ---------- */-->

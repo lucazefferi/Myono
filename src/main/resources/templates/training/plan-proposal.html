@@ -5,7 +5,8 @@
 
   I mesi sono quelli che la conferma scriverà: li calcola la creazione vera, in una transazione che si annulla (PlanProposals).
   Niente è ancora nel calendario. «Indietro» torna al modulo com'era scritto; «Sì, metti a calendario» scrive il piano e porta
-  alla sua pagina, come faceva «Crea il piano»; «No, cambio qualcosa» rifà la proposta con le parole (07/11).
+  alla sua pagina, come faceva «Crea il piano»; «No, cambio qualcosa» torna al modulo sull'ultimo passo, dove si scrive cosa
+  cambiare (dall'01/12; dal 07/11 apriva qui sotto un riquadro che rifaceva la proposta dalle parole).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -35,16 +36,6 @@
     <section class="card plan-proposal-head">
         <h2 class="card-h" th:text="#{trainingPlan.proposal.ask}">This is how I've made it for now: does it work for you?</h2>
         <p th:text="#{trainingPlan.proposal.body}">Nothing is on your calendar yet.</p>
-        <!--/* Cosa la proposta ha preso dalle parole di «No, cambio qualcosa», o che non le ha potute leggere. */-->
-        <div class="alert alert-success plan-note-said" role="status" th:if="${planNoteSaid != null and !planNoteSaid.isEmpty()}">
-            <span th:text="#{trainingPlan.note.kept}">From what you wrote, the plan keeps:</span>
-            <th:block th:each="rule, it : ${planNoteSaid}"
-                      th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())}">
-                <span th:text="${#messages.msg(rule.key(), rule.day(), sportName)} + (${it.last} ? '.' : ' ·')">Sunday: Running.</span>
-            </th:block>
-        </div>
-        <div class="alert alert-notice" role="status" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">
-            What you wrote could not be read.</div>
         <p class="muted" th:if="${myonoCards > 0}"
            th:text="#{trainingPlan.proposal.myonoCards(${myonoCards})}">The gym sessions become cards written by Myono.</p>
         <!--/* Le palestre di fila, dette (06/11, Davide: «Anche palestre di fila deve essere segnalato»): con «Quando approvo io»
@@ -134,7 +125,7 @@
         <!--/* «No, cambio qualcosa» riporta al modulo, com'era scritto e sull'ultimo passo, dove il riquadro delle parole dice
              cosa cambiare (01/12, Luca: «deve riportarmi indietro non aprire la input sotto»): la stessa strada della freccia
              in cima. Fino ad allora apriva qui sotto una casella che rifaceva la proposta dalle parole. */-->
-        <a class="btn btn-secondary plan-proposal-no" th:href="@{/piani/nuovo(riprendi='')}"
+        <a class="btn btn-secondary plan-proposal-no" th:href="@{/piani/nuovo(riprendi='',cambia='')}"
            th:text="#{trainingPlan.proposal.no}">No, I'll change something</a>
     </section>
 </main>

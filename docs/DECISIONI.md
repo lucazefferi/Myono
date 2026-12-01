@@ -56194,12 +56194,21 @@ che leggeva le parole insieme a quelle del modulo e rifaceva la proposta lì (20
 **Cosa cambia.** «No, cambio qualcosa» è un collegamento alla stessa strada della freccia «Indietro» in cima
 (`/piani/nuovo?riprendi`, `PlanBookController.resume`): il modulo torna con le risposte di prima, e dall'01/12 **sull'ultimo
 passo**, quello con il riepilogo e il riquadro «Qualcos’altro per il piano?», dove si scrive o si detta cosa cambiare; da lì
-«Visiona proposta del piano» rifà la proposta. Anche la freccia in cima ora riapre sull'ultimo passo. Il riquadro sotto la
+«Visiona proposta del piano» rifà la proposta. La freccia in cima riapre dal primo passo, come prima: solo il bottone era
+stato chiesto (`?riprendi&cambia`). Il riquadro sotto la
 proposta, la strada `POST /piani/proposta/cambia` (`PlanBookController.change`), `PlanDraft.withNote`,
 `PlanBookService.Request.withWishes` e le quattro frasi `trainingPlan.proposal.change.*` non ci sono più; la frase sotto le
 palestre di fila dice di toccare il bottone e scriverlo nel riquadro del modulo. Prove:
 `ThePlanIsProposedBeforeItIsWrittenTest.noTakesYouBackToTheForm` e `TheProposalIsTheMonthTest.theAnswerIsYesOrBackToTheForm`,
 viste rosse. Catture in Bento e Galassia a 360 e 402, il bottone 44 punti come il sì.
+
+**Dalla revisione del codice.** «Mettile lo stesso» o «Saltale» detti sotto la proposta si perdevano: il riquadro tolto
+rifaceva la proposta dalla stessa richiesta, il modulo ne costruisce una nuova senza quella scelta, e la proposta rifatta
+tornava a saltare i giorni con altri allenamenti senza dirlo. Ora il ritorno la porta nel modulo come campo nascosto
+(`accanto`, un valore di `BesideChoice`, letto severo) e il modulo la rimanda
+(`ThePlanIsProposedBeforeItIsWrittenTest.theBesideChoiceSurvivesGoingBack`, vista rossa). Tolti anche gli avvisi della
+proposta su cosa aveva preso dalle parole, che solo il riquadro tolto scriveva, e `PendingPlan.sports`, che solo lui leggeva.
+Il campo nascosto non sopravvive a un rifiuto del modulo: lì la scelta si ridice sotto la proposta.
 
 **Non fatto, e perché.** La proposta in sessione resta finché non se ne chiede un'altra: tornare al modulo non la butta, così
 «Indietro» del browser la ritrova. Le parole di un giro di «Rifai la proposta» rimaste nel riquadro di una proposta di prima

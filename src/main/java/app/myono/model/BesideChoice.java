@@ -25,6 +25,14 @@ public enum BesideChoice {
         this.hardOk = hardOk;
     }
 
+    /**
+     * La scelta che dice una richiesta già fatta (01/12): per riportarla nel modulo quando l'atleta torna indietro dalla
+     * proposta con «No, cambio qualcosa», o la proposta rifatta la perderebbe.
+     */
+    public static BesideChoice of(boolean beside, boolean hardOk) {
+        return !beside ? OFF : hardOk ? ON : WITHOUT_HARD;
+    }
+
     /** Il valore del modulo: un altro non è una scelta. */
     public static Optional<BesideChoice> of(String value) {
         return Arrays.stream(values()).filter(one -> one.value.equals(value)).findFirst();
