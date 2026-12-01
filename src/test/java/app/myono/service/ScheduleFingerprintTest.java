@@ -129,26 +129,46 @@ class ScheduleFingerprintTest {
         when(clock.now(any(UUID.class))).thenReturn(
                 new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY.plusDays(1), java.time.LocalTime.of(9, 0)));
         adviceOnFile(DashboardBox.LOAD, atNoon);
-        assertThat(service.needingAdvice(ATHLETE, summary)).as("il giorno dopo").contains(DashboardBox.LOAD);
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("il giorno dopo alle 9, senza check-up: aspetta")
+                .doesNotContain(DashboardBox.LOAD);
+
+        when(clock.now(any(UUID.class))).thenReturn(
+                new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY.plusDays(1), java.time.LocalTime.of(13, 0)));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("il giorno dopo alle 13").contains(DashboardBox.LOAD);
     }
 
     private void adviceOnFile(DashboardBox box, String fingerprint) {
         when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
-                new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, fingerprint)));
+                new BoxAdvice("<p>Oggi facile.</p>", AT_EIGHT, TODAY, false, 1, fingerprint)));
+    }
+
+    /** Il consiglio scritto alle 8 di stamattina (01/12: quando si riscrive dipende dall'ora in cui è stato scritto). */
+    private static final Instant AT_EIGHT = TODAY.atTime(8, 0).toInstant(java.time.ZoneOffset.UTC);
+
+    /** L'atleta alle 13:30, dopo la finestra delle 13: un fatto mosso dalle 8 riscrive il consiglio in testa. */
+    private void afterOnePm() {
+        when(clock.now(any(UUID.class))).thenReturn(
+                new app.myono.dto.AthleteNow(ZoneId.of("UTC"), TODAY, java.time.LocalTime.of(13, 30)));
+    }
+
+    /** L'impronta del consiglio in testa per questi fatti condivisi, senza sonno e senza check-up (01/12). */
+    private static String load(String sharedFacts) {
+        return DashboardCommentService.loadFingerprint(sharedFacts, false, "");
     }
 
     /**
-     * L'ultima sessione ha i suoi fatti (30/11, Luca: «Sì, fallo»): si riscrive quando arriva o cambia un allenamento, non
-     * quando si muovono la settimana, l'anello, il sonno, le sedute in programma o le note. Nei registri del 30/11 si
-     * riscriveva tre volte in sei ore per un atleta, con l'allenamento di ieri sempre quello, dentro la parte automatica
-     * della sua spesa. Il consiglio in testa, che di quei fatti parla, si riscrive come prima.
+     * L'ultima sessione non si scrive mai da sola dal 01/12 (Luca: «si scrive solo quando l'utente clicca per avere una
+     * valutazione sull'allenamento preciso»): nemmeno per un allenamento arrivato. Fino ad allora si riscriveva per ogni
+     * allenamento, e fino al 30/11 anche per la settimana, le sedute in programma e le note. Il consiglio in testa, che di
+     * quei fatti parla, li legge alle 13 (e alle 20).
      */
     @Test
-    @DisplayName("l'ultima sessione si riscrive per un allenamento, non per la settimana, le sedute in programma o le note")
+    @DisplayName("l'ultima sessione non si scrive da sola; il consiglio in testa legge la settimana, una seduta e una nota alle 13")
     void theLastSessionFollowsOnlyTheTraining() {
-        String loadBefore = DashboardCommentService.storable(sharedFacts());
+        afterOnePm();
+        String loadBefore = load(sharedFacts());
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
-                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, loadBefore),
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", AT_EIGHT, TODAY, false, 1, loadBefore),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
                         lastSessionFingerprint())));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("niente di nuovo")
@@ -168,8 +188,8 @@ class ScheduleFingerprintTest {
                 .contains(DashboardBox.LOAD).doesNotContain(DashboardBox.LAST_SESSION);
 
         when(summary.trainingFacts()).thenReturn("un-allenamento-nuovo");
-        assertThat(service.needingAdvice(ATHLETE, summary)).as("un allenamento arrivato")
-                .contains(DashboardBox.LAST_SESSION);
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("un allenamento arrivato: si scrive con il suo bottone")
+                .doesNotContain(DashboardBox.LAST_SESSION);
     }
 
     /**
@@ -177,7 +197,7 @@ class ScheduleFingerprintTest {
      * riscrive ancora, anche con gli allenamenti fermi.
      */
     @Test
-    @DisplayName("un dolore detto dopo la seduta riscrive ancora l'ultima sessione")
+    @DisplayName("un dolore detto dopo la seduta non scrive da solo l'ultima sessione (01/12: solo il bottone)")
     void aPainStillRewritesTheLastSession() {
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
@@ -188,7 +208,7 @@ class ScheduleFingerprintTest {
         var pain = new app.myono.repository.PainReportRepository.PainReport(app.myono.model.BodyArea.values()[0],
                 app.myono.model.BodyArea.Side.values()[0], 6, TODAY, Instant.parse("2026-08-09T11:00:00Z"));
         assertThat(service.needingAdvice(ATHLETE, summary, comments.advice(ATHLETE), List.of(pain)))
-                .as("un dolore detto adesso").contains(DashboardBox.LAST_SESSION);
+                .as("un dolore detto adesso").doesNotContain(DashboardBox.LAST_SESSION);
     }
 
     /**
@@ -199,9 +219,10 @@ class ScheduleFingerprintTest {
     @Test
     @DisplayName("le ore cambiate riscrivono il consiglio della giornata, non quello dell'ultima sessione")
     void theHoursLeaveTheLastSessionAlone() {
+        afterOnePm();
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
-                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1,
-                        DashboardCommentService.storable(sharedFacts("ore-di-prima", true))),
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", AT_EIGHT, TODAY, false, 1,
+                        load(sharedFacts("ore-di-prima", true))),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
                         lastSessionFingerprint())));
 
@@ -218,7 +239,7 @@ class ScheduleFingerprintTest {
     @DisplayName("un check-up nuovo riscrive il consiglio in testa, non quello dell'ultima sessione; lo stesso check-up niente")
     void aCheckUpRewritesTheHeadline() {
         when(summary.checkUpMark()).thenReturn("c1762255860");
-        String before = DashboardCommentService.storable(sharedFacts());
+        String before = load(sharedFacts());
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, before),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
@@ -226,7 +247,7 @@ class ScheduleFingerprintTest {
         assertThat(service.needingAdvice(ATHLETE, summary)).contains(DashboardBox.LOAD)
                 .doesNotContain(DashboardBox.LAST_SESSION);
 
-        String after = DashboardCommentService.storable(sharedFacts() + "-c1762255860");
+        String after = DashboardCommentService.loadFingerprint(sharedFacts() + "-c1762255860", false, "-c1762255860");
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, after)));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("scritto dopo quel check-up").doesNotContain(DashboardBox.LOAD);
@@ -240,7 +261,7 @@ class ScheduleFingerprintTest {
     @Test
     @DisplayName("il buongiorno non fa riscrivere il consiglio in testa: la Home non guarda la chat per decidere")
     void theGoodMorningDoesNotRewriteTheHeadline() {
-        String facts = DashboardCommentService.storable(sharedFacts());
+        String facts = load(sharedFacts());
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
                 DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, facts),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
@@ -248,6 +269,29 @@ class ScheduleFingerprintTest {
         assertThat(service.needingAdvice(ATHLETE, summary)).doesNotContain(DashboardBox.LOAD)
                 .doesNotContain(DashboardBox.LAST_SESSION);
         org.mockito.Mockito.verifyNoInteractions(chats);
+    }
+
+    /**
+     * Il sonno arrivato al mattino riscrive il consiglio in testa (01/12, Luca: «secondo check-up mattutino automatico
+     * (massimo due automatici al mattino) quando entra sonno»; con Garmin il sonno arriva quando si apre Garmin Connect,
+     * spesso dopo Myono). Al più due scritture prima delle 13. Il buongiorno, che dal 27/11 lo riscriveva, non lo fa più: lo
+     * stesso evento era pagato due volte.
+     */
+    @Test
+    @DisplayName("il sonno arrivato al mattino riscrive il consiglio in testa, al più due volte; il buongiorno no")
+    void theNightsSleepRewritesTheHeadlineInTheMorning() {
+        String before = load(sharedFacts());
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", AT_EIGHT, TODAY, false, 1, before)));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("niente di nuovo").doesNotContain(DashboardBox.LOAD);
+
+        when(summary.condition()).thenReturn(new app.myono.dto.ConditionToday(List.of(), java.util.Set.of()));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("arrivato il sonno, a mezzogiorno").contains(DashboardBox.LOAD);
+
+        when(comments.advice(ATHLETE)).thenReturn(Map.of(
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", AT_EIGHT, TODAY, false, 2, before)));
+        assertThat(service.needingAdvice(ATHLETE, summary)).as("già due scritture stamattina: aspetta le 13")
+                .doesNotContain(DashboardBox.LOAD);
     }
 
     /**
@@ -263,10 +307,11 @@ class ScheduleFingerprintTest {
                 app.myono.repository.WeekAvailabilityRepository.class))).fingerprint(UUID.randomUUID(), NOW.today()));
         when(scheduled.fingerprint(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.anyList()))
                 .thenReturn("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|");
-        String before = DashboardCommentService.storable(sharedFacts(hours + "-"
+        afterOnePm();
+        String before = load(sharedFacts(hours + "-"
                 + digest("2026-08-09:STRENGTH:null:PLANNED:p@2026-08-09T08:00:00Z:0|"), true));
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
-                DashboardBox.LOAD, new BoxAdvice("<p>Oggi gambe.</p>", Instant.now(), TODAY, false, 1, before),
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi gambe.</p>", AT_EIGHT, TODAY, false, 1, before),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
                         lastSessionFingerprint())));
         assertThat(service.needingAdvice(ATHLETE, summary)).as("la stessa scheda").doesNotContain(DashboardBox.LOAD);
@@ -304,8 +349,10 @@ class ScheduleFingerprintTest {
      */
     private String pendingSharedFingerprintFor(DashboardBox box) {
         String candidate = box == DashboardBox.LAST_SESSION ? lastSessionFingerprint() : sharedFingerprint();
+        // Alle 13:30 e scritto alle 8: per il consiglio in testa un'impronta diversa da quella del servizio si vedrebbe.
+        afterOnePm();
         when(comments.advice(ATHLETE)).thenReturn(Map.of(box,
-                new BoxAdvice("<p>x</p>", Instant.now(), TODAY, false, 1, candidate)));
+                new BoxAdvice("<p>x</p>", AT_EIGHT, TODAY, false, 1, candidate)));
         assertThat(service.needingAdvice(ATHLETE, summary))
                 .as("the fingerprint this test computed must be the one the service computes")
                 .doesNotContain(box);
@@ -322,7 +369,7 @@ class ScheduleFingerprintTest {
      * dell'aggiornamento resta indietro senza far fallire niente.
      */
     private String sharedFingerprint() {
-        return DashboardCommentService.storable(sharedFacts());
+        return load(sharedFacts());
     }
 
     /**

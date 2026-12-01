@@ -102,7 +102,9 @@ class BoxAdviceFreshnessTest {
     @Test
     @DisplayName("no box a workout marks is one the athlete would rather ask for themselves")
     void nothingAskableIsMarked() {
-        assertThat(invalidatedByAWorkout())
+        // The last session has a button since 01/12 and is still marked: for it the mark writes nothing - it is not written
+        // unprompted - and hides the reading of the workout before (DashboardCommentService.stored).
+        assertThat(invalidatedByAWorkout()).filteredOn(box -> box.writesUnprompted())
                 .allSatisfy(box -> assertThat(box.isAskable())
                         .as("%s has its own button; marking it spends a completion unasked", box)
                         .isFalse());

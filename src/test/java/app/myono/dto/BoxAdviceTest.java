@@ -62,7 +62,7 @@ class BoxAdviceTest {
     void unknownFactsMeanStale() {
         BoxAdvice old = new BoxAdvice("Anything.", Instant.now(), MONDAY, false, 1, null);
 
-        assertThat(old.needsRewriting(DashboardBox.LAST_SESSION, MONDAY, SAME_FACTS)).isTrue();
+        assertThat(old.needsRewriting(DashboardBox.LOAD, MONDAY, SAME_FACTS)).isTrue();
     }
 
     /**
@@ -137,12 +137,17 @@ class BoxAdviceTest {
      * tomorrow" four days after that tomorrow.
      */
     @Test
-    @DisplayName("two cards speak when something changes; the volume chart never does, the eating card only when asked")
+    @DisplayName("the load card speaks when something changes; the last session and the eating card only when asked; the volume chart never")
     void onlyTheVolumeChartStaysSilent() {
         assertThat(DashboardBox.LOAD.writesUnprompted()).isTrue();
-        assertThat(DashboardBox.LAST_SESSION.writesUnprompted()).isTrue();
+        // Since 01/12 the last session is written by its button only (Luca: «si scrive solo quando l'utente clicca»), and
+        // shown while it is about the last workout.
+        assertThat(DashboardBox.LAST_SESSION.writesUnprompted()).isFalse();
+        assertThat(DashboardBox.LAST_SESSION.isAskable()).isTrue();
+        assertThat(DashboardBox.LAST_SESSION.shows()).isTrue();
 
         assertThat(DashboardBox.VOLUME.writesUnprompted()).isFalse();
+        assertThat(DashboardBox.VOLUME.shows()).isFalse();
         // Dal 01/12 (Davide: «Alimentazione deve essere a zero»): solo il suo bottone.
         assertThat(DashboardBox.NUTRITION.writesUnprompted()).isFalse();
         assertThat(DashboardBox.NUTRITION.isAskable()).isTrue();

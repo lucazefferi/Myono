@@ -112,6 +112,13 @@ class MonthlySpendTest {
                 List.of(new AiCallMoment(Instant.parse("2026-11-12T14:00:00Z"), "service:day-open", 2 * A_CENT, MODEL, 0L,
                         2 * A_CENT)));
         assertThat(morning.unprompted()).as("il buongiorno in chat conta con i commenti").isNotNull();
+
+        // Un commento chiesto dall'atleta (01/12: il bottone del cibo, dell'ultimo allenamento, il consiglio dopo la chat) è
+        // nella sua spesa, non nella parte automatica.
+        MonthlySpend.Standing button = spend.standing(athlete, pro(), PRO,
+                List.of(new AiCallMoment(Instant.parse("2026-11-12T14:00:00Z"), "advice:asked-box-nutrition", 4 * A_CENT,
+                        MODEL, 0L, 4 * A_CENT)));
+        assertThat(button.unprompted()).as("il bottone del cibo non è la parte automatica").isNull();
     }
 
     /**

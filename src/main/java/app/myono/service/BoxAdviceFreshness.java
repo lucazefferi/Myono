@@ -65,6 +65,9 @@ public class BoxAdviceFreshness {
         DashboardBox.LOAD, DashboardBox.VOLUME, DashboardBox.LAST_SESSION
     };
 
+    /** What a rebuilt workout marks: not the advice at the top, which the workout's arrival already rewrote (01/12). */
+    private static final DashboardBox[] REBUILT_WORKOUT = {DashboardBox.VOLUME, DashboardBox.LAST_SESSION};
+
     private final DashboardCommentService advice;
 
     public BoxAdviceFreshness(DashboardCommentService advice) {
@@ -92,10 +95,15 @@ public class BoxAdviceFreshness {
                 event.userId(), event.activityId());
     }
 
-    /** A rebuilt workout changes the same figures, but must not fulfil a planned session again. */
+    /**
+     * A rebuilt workout changes the same figures, but must not fulfil a planned session again. Not the advice at the top
+     * since 01/12 (Luca: «Se entra un allenamento si aggiorna una volta sola automaticamente»): the same session arrives in
+     * pieces - the phone, then the watch merged into it - and each piece rewrote it. It was rewritten when the workout
+     * arrived ({@link #onActivityImported}); what the watch adds it reads at 13 or 20 ({@code DashboardCommentService.loadDue}).
+     */
     @EventListener
     public void onActivityChanged(ActivityChangedEvent event) {
-        advice.markStale(event.userId(), INVALIDATED_BY_A_WORKOUT);
+        advice.markStale(event.userId(), REBUILT_WORKOUT);
         log.debug("Box advice marked stale for user {} after activity {} was rebuilt",
                 event.userId(), event.activityId());
     }

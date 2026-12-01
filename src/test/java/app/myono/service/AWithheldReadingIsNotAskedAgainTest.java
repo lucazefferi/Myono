@@ -68,7 +68,10 @@ class AWithheldReadingIsNotAskedAgainTest {
                 String factsFingerprint) {
             BoxAdvice before = onFile.get(box);
             int writes = before != null && day.equals(before.day()) ? before.writesToday() + 1 : 1;
-            onFile.put(box, new BoxAdvice(comment, Instant.now(), day, false, writes, factsFingerprint));
+            // Scritto alle 9 di Roma (01/12): il consiglio in testa si riscrive per un fatto mosso alla finestra delle 13 o delle
+            // 20, e con l'orologio vero la prova dipendeva dall'ora in cui girava.
+            onFile.put(box, new BoxAdvice(comment, TODAY.atTime(9, 0).atZone(ZoneId.of("Europe/Rome")).toInstant(), day,
+                    false, writes, factsFingerprint));
         }
     };
 
@@ -129,7 +132,7 @@ class AWithheldReadingIsNotAskedAgainTest {
     }
 
     @Test
-    @DisplayName("quando i fatti cambiano, il riquadro si riscrive: la trattenuta non è per sempre")
+    @DisplayName("quando i fatti cambiano, alla finestra dopo il riquadro si riscrive: la trattenuta non è per sempre")
     void newFactsAreAskedAgain() {
         theModelsReadingIsWithheld();
         visit();

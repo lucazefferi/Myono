@@ -1217,6 +1217,13 @@ informativo senza vendor lock-in.
 > settimana, da dove è arrivato e «Guarda com'è andata». Sostituisce la [v4.523] per il buongiorno e la risposta al check-up,
 > la [v4.524] per dove si fa la domanda su una nota (un messaggio suo dopo il buongiorno), e il consiglio del mattino sul cibo
 > delle [v4.32], [v4.33], [v4.34] e [v4.44] (`docs/DECISIONI.md`, 2026-12-01 (14)).
+> **[v4.674] (2026-12-01)** **Il consiglio della carta «Oggi» ha i suoi momenti** (il ramo di Luca, unito sopra la
+> [v4.666]). Il mattino resta quello della [v4.666]: l'invito a fare il check-up, e al più due scritture. **Dalle 13 il consiglio
+> c'è anche senza check-up**; poi si riscrive alle 13 e alle 20 se qualcosa è cambiato, quando arriva un allenamento, quando
+> rifai il check-up, e quando torni dalla chat dopo aver detto qualcosa che cambia i fatti. **Il commento dell'ultimo
+> allenamento si scrive solo con «Valuta questo allenamento»**, e resta finché parla dell'allenamento in cima. Il bottone
+> dell'allenamento e il consiglio dopo la chat contano nella tua spesa, non in quella dei consigli automatici
+> (`docs/DECISIONI.md`, 2026-12-01 (23)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

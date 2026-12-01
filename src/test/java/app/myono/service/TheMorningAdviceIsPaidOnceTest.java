@@ -78,10 +78,11 @@ class TheMorningAdviceIsPaidOnceTest {
 
     private final OneShotCoach oneShot = mock(OneShotCoach.class);
     private DashboardCommentService service;
+    /** L'orologio dell'atleta: il referto lo sposta alle 14 (01/12). */
+    private final AthleteClock clock = mock(AthleteClock.class);
 
     @BeforeEach
     void setUp() {
-        AthleteClock clock = mock(AthleteClock.class);
         when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TUESDAY, LocalTime.of(8, 30)));
         UserService users = mock(UserService.class);
         when(users.getCoachTones(ATHLETE)).thenReturn(new CoachTones(CoachTone.BALANCED, CoachTone.BALANCED));
@@ -142,10 +143,59 @@ class TheMorningAdviceIsPaidOnceTest {
     @Test
     @DisplayName("un referto salvato segna da riscrivere il consiglio di Oggi, e lo riscrive")
     void aSavedReportRewritesTheLoadAdvice() {
+        // Alle 14 (01/12): prima delle 13 senza il check-up il primo consiglio del giorno aspetta, anche per un referto.
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TUESDAY, LocalTime.of(14, 0)));
         service.onAReportSaved(new ReportSaved(ATHLETE));
 
         assertThat(markedStale).containsExactly(DashboardBox.LOAD);
         verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-load"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
         assertThat(onFile).containsKey(DashboardBox.LOAD);
+    }
+
+    /**
+     * L'ultimo allenamento si scrive solo con il bottone (Luca, 01/12: «si scrive solo quando l'utente clicca per avere una
+     * valutazione sull'allenamento preciso»), nella spesa dell'atleta; la pagina da sola non lo scrive, e quando un
+     * allenamento nuovo lo segna la valutazione di prima non si mostra più.
+     */
+    @Test
+    @DisplayName("l'ultimo allenamento: la pagina non lo scrive, il bottone sì e nella spesa dell'atleta; segnato, non si mostra")
+    void theLastSessionIsWrittenByItsButton() {
+        service.generate(ATHLETE, DashboardBox.LAST_SESSION, true);
+        verify(oneShot, times(0)).askForAdvice(any(), anyString(), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+
+        service.generate(ATHLETE, DashboardBox.LAST_SESSION, false);
+        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("asked-box-last_session"), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+        assertThat(service.stored(ATHLETE)).containsKey(DashboardBox.LAST_SESSION);
+
+        BoxAdvice written = onFile.get(DashboardBox.LAST_SESSION);
+        onFile.put(DashboardBox.LAST_SESSION, new BoxAdvice(written.html(), written.writtenAt(), written.day(), true,
+                written.writesToday(), written.factsFingerprint()));
+        assertThat(service.stored(ATHLETE)).as("un allenamento nuovo: la valutazione di prima non si mostra")
+                .doesNotContainKey(DashboardBox.LAST_SESSION);
+    }
+
+    /** Il consiglio in testa alle 8:30 senza check-up aspetta, e non si paga (01/12). */
+    @Test
+    @DisplayName("il consiglio in testa alle 8:30 senza check-up aspetta, senza chiamare il modello")
+    void theHeadlineWaitsForTheCheckUp() {
+        GymCoachReply reply = service.generate(ATHLETE, DashboardBox.LOAD, true);
+
+        assertThat(DashboardCommentService.isWaitingForTheCheckUp(reply)).isTrue();
+        verify(oneShot, times(0)).askForAdvice(any(), anyString(), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+    }
+
+    /** «Riprova» non dice di essere la pagina, e non scrive il consiglio in testa fuori dai suoi momenti (01/12). */
+    @Test
+    @DisplayName("il consiglio in testa chiesto due volte senza il segno della pagina si paga una volta")
+    void theRetryButtonFollowsTheRule() {
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TUESDAY, LocalTime.of(14, 0)));
+        service.generate(ATHLETE, DashboardBox.LOAD, false);
+        service.generate(ATHLETE, DashboardBox.LOAD, false);
+
+        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-load"), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
     }
 }

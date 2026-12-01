@@ -102,9 +102,21 @@ public enum DashboardBox {
         return refresh;
     }
 
-    /** Whether the page writes advice for this box without being asked. */
+    /**
+     * Whether the page writes advice for this box without being asked.
+     *
+     * <p>Not the last session since 01/12 (Luca: «lo mettiamo con il bottone come per il cibo, quindi si scrive solo quando
+     * l'utente clicca per avere una valutazione sull'allenamento preciso»): it is written by its button, on the athlete's
+     * spend, and shown while it is about the last workout ({@link #shows}). Its {@code ON_EVENT} still says when what is
+     * on file stops being about the workout on screen.
+     */
     public boolean writesUnprompted() {
-        return refresh != Refresh.NEVER;
+        return refresh != Refresh.NEVER && this != LAST_SESSION;
+    }
+
+    /** Whether what is on file under this box is shown: the boxes that write by themselves, and the ones with a button. */
+    public boolean shows() {
+        return writesUnprompted() || isAskable();
     }
 
     /**
@@ -128,9 +140,9 @@ public enum DashboardBox {
     /**
      * Whether the athlete can ask this box to think again, with a button of its own.
      *
-     * <p>Only the eating card, and only because the answer genuinely changes during the day: at
-     * eleven the advice is about the day ahead, at four it is about what is left of it. Every other
-     * box changes when its figures change, which the page already notices without being asked.
+     * <p>The eating card, because the answer genuinely changes during the day: at eleven the advice is about the day
+     * ahead, at four it is about what is left of it. And since 01/12 the last session, which is written only by its button
+     * (Luca), so that the athlete pays for the reading of the workout they want read and the page pays for none.
      *
      * <p>Separate from {@link #refresh} on purpose. The two were one value — {@code ON_REQUEST} —
      * and for two months they were split so the eating card could both have a button and write the
@@ -139,7 +151,12 @@ public enum DashboardBox {
      * ({@code DashboardCommentService.stored}) unless it is askable.
      */
     public boolean isAskable() {
-        return this == NUTRITION;
+        return this == NUTRITION || this == LAST_SESSION;
+    }
+
+    /** The question on the box's button (01/12): «Come sto andando oggi?», «Valuta questo allenamento». */
+    public String askKey() {
+        return this == LAST_SESSION ? "lastSession.assess" : "nutrition.assessSoFar";
     }
 
     /**

@@ -53,6 +53,13 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
      */
     long countByConversationIdAndUserId(UUID conversationId, UUID userId);
 
+    /**
+     * Whether the athlete wrote in the chat after an instant, without reading it (01/12): the advice at the top of the Home
+     * moved after a chat turn is rewritten on the athlete's spend ({@code ChatHistoryService.wroteSince}). Until 01/12 this
+     * asked for today's good morning, which rewrote that advice.
+     */
+    boolean existsByUserIdAndRoleAndCreatedAtGreaterThan(UUID userId, ChatMessage.Role role, java.time.Instant since);
+
     /** The oldest of an athlete's messages, for compacting them into a note. */
     List<ChatMessage> findByUserIdOrderByCreatedAt(UUID userId, Pageable pageable);
 

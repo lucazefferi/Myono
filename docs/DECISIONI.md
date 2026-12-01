@@ -235,6 +235,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono dalla mezzanotte
 - 2026-12-01 (14) — Una giornata intera sta nella parte automatica: il check-up prima del commento, l'alimentazione solo a richiesta, il buongiorno di Java, e un messaggio dopo ogni allenamento
 - 2026-12-01 (22) — Lo scarico in palestra è una proposta: «Esegui» parte con i carichi della scheda, e chiede se abbassarli
+- 2026-12-01 (23) — Il consiglio in testa ha i suoi momenti (check-up, sonno, 13, 20, allenamento, chat), e i bottoni li paga l'atleta
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -57035,3 +57036,83 @@ l'avvio di prima.
 
 **Non fatto, e perché.** Le sedute già avviate oggi con i carichi abbassati restano come sono: Davide ha riscritto i suoi a mano.
 La seduta di scarico di un piano a blocchi (corsa, Hyrox) non passa da qui: non ha carichi in chili.
+## 2026-12-01 (23) — Il consiglio in testa ha i suoi momenti (check-up, sonno, 13, 20, allenamento, chat), e i bottoni li paga l'atleta
+
+**Cosa non andava.** Il consiglio in testa si riscriveva a ogni fatto mosso: il giorno nuovo, il sonno e i passi arrivati, il
+check-up, il buongiorno in chat, la parola dell'anello, una nota, una seduta spostata, un allenamento e i suoi pezzi. Il
+controllo chiesto da Luca sul codice ha contato, per un Pro attivo, 12-18 chiamate automatiche al giorno (il consiglio in testa
+5-8, l'ultima sessione 2-3, il cibo 1-2, i messaggi della giornata 3-4) contro circa 9 di parte automatica (il 25% della spesa,
+2,5 centesimi al giorno): il tetto si toccava, e i riquadri restavano fermi. E lo stesso evento si pagava due volte: il check-up
+e il sonno con il loro messaggio in chat e la riscrittura del consiglio, il buongiorno con il suo messaggio e la riscrittura.
+Luca: *«vincolare aggiornamento home. La prima solo dopo check-up mettendo nel box la scritta apposita "compila il Check-up
+giornaliero per sbloccare il mio consiglio" [...], secondo check-up mattutino automatico (massimo due automatici al mattino)
+quando entra sonno. Consiglio automatico giornaliero alle 13. Ultimo consiglio automatico alle 20. Se entra un allenamento si
+aggiorna una volta sola automaticamente. Ogni volta che utente scrive in chat qualcosa di rilevante, parte un consiglio [...] il
+costo va conteggiato nella spesa giornaliera dell'utente»*; e dopo il controllo: *«Fai tutto, il bottone del cibo va nella spesa
+dell'utente perché lo preme l'atleta. Stesso discorso per il commento sotto l'ultimo allenamento, lo mettiamo con il bottone»*,
+*«Alle 13 alle 20 il consiglio si riscrive solo se qualcosa è cambiato. E chi non fa il check-up vede direttamente il consiglio
+delle 13»*. Sul sonno, che il controllo dava quasi sempre già arrivato: *«io che uso Garmin, finché non apro Garmin non viene
+mandato il sonno [...] tante volte io apro prima l'applicazione e dopo Garmin»*.
+
+**Cosa cambia.**
+- **Il consiglio in testa** si decide in un punto solo, `DashboardCommentService.loadDue`, per la Home e per la scrittura:
+  - il primo del giorno dopo il check-up di oggi; senza, dalle 13 (`MIDDAY`). Prima, la carta «Oggi» dice «Compila il check-up
+    giornaliero per sbloccare il mio consiglio di oggi» con «Fai il check-up», al posto del consiglio di ieri, sotto la nota di
+    Java (`loadWaitsForTheCheckUp`); la richiesta della pagina risponde senza chiamare il modello;
+  - segnato (`stale`: un allenamento arrivato, un referto salvato): subito, una volta. Un allenamento ricostruito - l'orologio
+    unito al telefono - non segna più il consiglio in testa (`BoxAdviceFreshness.REBUILT_WORKOUT`): quello che aggiunge lo legge
+    la finestra dopo;
+  - niente di mosso: resta;
+  - un fatto mosso dopo un turno di chat dell'atleta (`ChatHistoryService.wroteSince`): al ritorno alla Home, nella sua spesa.
+    «Rilevante» lo dice Java senza costi: un turno che ha mosso un fatto dell'impronta (una nota, un dolore, una seduta);
+  - alle 13 e alle 20 (`EVENING`), solo se un fatto si è mosso da quando è stato scritto;
+  - un check-up rifatto: subito;
+  - prima delle 13, il sonno arrivato dopo: subito, fino a `MORNING_WRITES` (2) scritture al mattino;
+  - il resto aspetta la finestra dopo.
+  La regola vale per ogni richiesta, anche per «Riprova», che non dice di essere la pagina: senza, ogni tocco lo scriveva.
+  L'impronta del consiglio in testa porta in coda se il sonno c'era e quattro esadecimali del check-up
+  (`DashboardCommentService.loadFingerprint`, 48 caratteri); un'impronta salvata prima, senza coda, non si riscrive a vuoto.
+- **Il buongiorno non riscrive più il consiglio** (il segno `-open` del 27/11 è tolto, con `ChatHistoryService.openedToday`):
+  il buongiorno legge la Home (`HomeAndChat`).
+- **L'ultimo allenamento si scrive solo con il suo bottone**, «Valuta questo allenamento» (`DashboardBox.isAskable`,
+  `writesUnprompted` falso), al più 6 al giorno come il cibo. Si mostra finché parla dell'allenamento in cima: segnato da un
+  allenamento nuovo, dai giri o da un allenamento ricostruito non si mostra più (`stored`), e resta il bottone.
+- **Chi chiede paga**: il bottone del cibo, quello dell'ultimo allenamento e il consiglio dopo la chat sono
+  `advice:asked-box-…` (`AiBudgetGuard.ASKED_ADVICE_PREFIX`): nella spesa dell'atleta, fermati dalla sua spesa e non dalla
+  parte automatica, e fuori dal conto della parte automatica anche nella query della spesa (`AiCallRepository`) e nella pagina
+  «Utenti» (`AdminUsersRepository`).
+
+**Le prove.** `TheHeadlineWaitsForItsMomentsTest` (il check-up e le 13, le finestre solo con un fatto mosso, il sonno al più due,
+l'allenamento, il check-up rifatto, la chat nella spesa dell'atleta, l'impronta vecchia), `ScheduleFingerprintTest` (rifatta sulle
+regole nuove, con il sonno al posto del buongiorno), `TheMorningAdviceIsPaidOnceTest` (il bottone del cibo nella spesa
+dell'atleta, l'ultimo allenamento solo con il bottone e nascosto quando è segnato, il consiglio che aspetta il check-up senza
+chiamare il modello, «Riprova» che segue la regola), `TheHeadlineAsksForTheCheckUpTest` (la carta «Oggi» resa con la riga e la porta), `MonthlySpendTest` e
+`TheUnpromptedShareIsOneRuleTest` (la corsia chiesta fuori dalla parte automatica, in Java e nelle due query). Viste rosse
+togliendo la correzione. Le prove della regola di prima (`BoxAdviceTest`, `TrainingFingerprintTest`, `BoxAdviceFreshnessTest`,
+`AWithheldReadingIsNotAskedAgainTest`) sono adattate, con il perché accanto.
+
+**Stima.** Dal controllo: la parte automatica di un atleta attivo scende da 12-18 a 9-12 chiamate al giorno, e quelle chieste
+dall'atleta (1-2 dopo la chat, i bottoni) passano nella sua spesa; il totale resta uguale o scende di poco. Da misurare nei
+registri dei prossimi giorni.
+
+**Non fatto, e perché.**
+- **Il consiglio 10 minuti dopo aver messo l'app in sottofondo o averla chiusa**: con l'app chiusa nessuno lo leggerebbe (le
+  notifiche non ci sono, DA-FARE §101), e alla riapertura si scrive comunque; servirebbe un lavoro sul server che aggiunge solo
+  costo.
+- **I messaggi in chat del check-up e del sonno** (`DayBookends`, 09/11 e 23/11) restano: sono un'eccezione scritta di Luca, e
+  la domanda se toglierli ora che la Home si aggiorna con lo stesso evento è aperta.
+- **Le 20 e la chiusura della giornata in chat** cadono alla stessa ora: due chiamate, se un fatto si è mosso.
+- **Il cibo alle 4** resta automatico (il parere del mattino): Luca ha chiesto il solo bottone.
+
+**Unito sopra la (14), di notte** (Luca: *«Consigli home deve essere su main»*). Il ramo era nato prima che la (14) arrivasse su
+`main` con le regole di Davide per il mattino, e le due facevano la stessa cosa in due modi. Resta una regola per ogni pezzo:
+- **il mattino è della (14)**: prima del check-up l'invito di Java (`awaitsTheCheckUp`), non la riga «Compila il check-up
+  giornaliero per sbloccare il mio consiglio» di questo ramo, che è uscita; e al più `MORNING_HEADLINE_WRITES` scritture, che
+  questo ramo chiamava `MORNING_WRITES`. Ma **solo fino alle 13**: l'invito non c'è più dalle 13 (*«chi non fa il check-up vede
+  direttamente il consiglio delle 13»*), e il tetto delle due scritture vale prima delle 13, o fermava le riscritture delle 13 e
+  delle 20 (`writesPerDay`). Un allenamento di oggi fa scrivere il consiglio anche senza check-up, come nella (14);
+- **i momenti dopo sono di questo ramo** (`loadDue`): le 13 e le 20 se un fatto si è mosso, l'allenamento, il check-up
+  rifatto, la chat nella spesa dell'atleta;
+- **il bottone del cibo resta quello della (14)**, una riga senza corsia come una domanda (`nutrition-asked`); il bottone
+  dell'ultimo allenamento e il consiglio dopo la chat sono `advice:asked-…`, e la parte automatica del giorno della (13) li
+  lascia fuori, nel guardiano e nella pagina «Utenti».

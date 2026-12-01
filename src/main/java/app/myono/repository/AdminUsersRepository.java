@@ -272,11 +272,11 @@ public class AdminUsersRepository {
                        COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_in,
                        COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_cached,
                        COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= s.real_from), 0) AS real_out,
-                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from) AND (c.feature LIKE 'advice:%'
+                       COALESCE(sum(c.input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from) AND ((c.feature LIKE 'advice:%' AND c.feature NOT LIKE 'advice:asked-%')
                            OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')), 0) AS today_unprompted_in,
-                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from) AND (c.feature LIKE 'advice:%'
+                       COALESCE(sum(c.cached_input_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from) AND ((c.feature LIKE 'advice:%' AND c.feature NOT LIKE 'advice:asked-%')
                            OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')), 0) AS today_unprompted_cached,
-                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from) AND (c.feature LIKE 'advice:%'
+                       COALESCE(sum(c.output_tokens) FILTER (WHERE c.created_at >= GREATEST(s.day, s.month_from) AND ((c.feature LIKE 'advice:%' AND c.feature NOT LIKE 'advice:asked-%')
                            OR c.feature LIKE 'service:day-%' OR c.feature = 'service:note-follow-up')), 0) AS today_unprompted_out
                   FROM starts s
                   JOIN ai_calls c ON c.user_id = s.user_id AND c.created_at >= LEAST(s.month_from, s.day, s.real_from)

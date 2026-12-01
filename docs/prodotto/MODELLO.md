@@ -71,6 +71,14 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > di Java con la porta del check-up, senza «Myono dice» e senza il commento di ieri -, poi si scrive al più due volte prima
 > del primo allenamento del giorno (dopo il check-up, e una volta ancora se cambiano i fatti), e da lì come sempre; **il cibo
 > non si scrive mai da solo**, solo con il suo bottone, che paga come una domanda dell'atleta e non dalla parte automatica.
+> **[01/12, notte] Il consiglio in testa ha i suoi momenti, e i bottoni li paga l'atleta** (`docs/DECISIONI.md` 2026-12-01
+> (23), il ramo di Luca unito sopra la (14)). Il mattino resta quello della (14): l'invito di Java fino al check-up, e al più
+> due scritture. **Dalle 13** il consiglio si scrive anche senza check-up, e da lì si riscrive nei suoi momenti
+> (`DashboardCommentService.loadDue`): **alle 13 e alle 20** solo se un fatto si è mosso, **un allenamento arrivato** subito,
+> **un check-up rifatto** subito, **un fatto mosso dopo un turno di chat** al ritorno alla Home, nella spesa dell'atleta. Il
+> resto - la parola dell'anello, i passi, una nota - aspetta le 13 o le 20. **L'ultimo allenamento si scrive solo con il suo
+> bottone**, «Valuta questo allenamento», nella spesa dell'atleta (`advice:asked-…`), e si mostra finché parla
+> dell'allenamento in cima.
 
 > **[19/11]** Il secondo controllo (la chiamata del modello che cerca diete, farmaci e diagnosi) non parte più su ogni commento
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le

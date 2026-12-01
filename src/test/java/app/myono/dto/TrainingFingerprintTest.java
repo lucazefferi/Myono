@@ -120,8 +120,9 @@ class TrainingFingerprintTest {
     @Test
     @DisplayName("a box that writes on its own has no daily ceiling")
     void aBoxThatWritesOnItsOwnHasNoDailyCeiling() {
-        assertThat(DashboardBox.LAST_SESSION.maxWritesPerDay()).isEqualTo(Integer.MAX_VALUE);
         assertThat(DashboardBox.LOAD.maxWritesPerDay()).isEqualTo(Integer.MAX_VALUE);
+        // The last session has a button since 01/12, and the button's cap, like the eating card's.
+        assertThat(DashboardBox.LAST_SESSION.maxWritesPerDay()).isEqualTo(DashboardBox.NUTRITION.maxWritesPerDay());
     }
 
     /**

@@ -511,10 +511,11 @@ public class DashboardCommentService {
         // Writing and showing are the same permission. A box excluded from the rewrite rules has to
         // be excluded from the display too, or "we do not keep this up to date" quietly becomes "we
         // show you something four days old as though it were current".
-        //
-        // Tranne il riquadro del cibo, dal 01/12 scritto solo dal suo bottone (DashboardBox.isAskable): quello che il bottone
-        // ha scritto vale per il suo giorno, e lo dice isAbout qui sotto.
-        stored.entrySet().removeIf(entry -> !entry.getKey().writesUnprompted() && !entry.getKey().isAskable());
+        stored.entrySet().removeIf(entry -> !entry.getKey().shows());
+        // L'ultimo allenamento si scrive solo con il bottone dal 01/12, e si mostra solo finché parla dell'allenamento in
+        // cima: un allenamento nuovo, i suoi giri o lo sforzo detto lo segnano (BoxAdviceFreshness), e allora sotto resta
+        // il bottone, non la valutazione di un altro allenamento.
+        stored.entrySet().removeIf(entry -> entry.getKey() == DashboardBox.LAST_SESSION && entry.getValue().stale());
         stored.entrySet().removeIf(entry ->
                 !entry.getValue().isAbout(entry.getKey(), days.of(entry.getKey())));
         // And nothing the check would not let through today: the mark of a reading it withheld, or
@@ -602,7 +603,7 @@ public class DashboardCommentService {
         // E per la stessa ragione le note e gli infortuni: erano dentro factsFor, quindi dentro il
         // ciclo, e si leggevano quattro volte per pagina (scan S-042, otto istruzioni su 53).
         Shared shared = sharedFacts(userId, now, summaryFacts, summary.trainingFacts(), plannedFacts, agenda.todayAndTomorrow(),
-                summary.checkUpMark(), openPains, reads);
+                summary.checkUpMark(), sleepIn(summary), openPains, reads);
         Set<DashboardBox> pending = EnumSet.noneOf(DashboardBox.class);
         boolean trained = trainedToday(summary, now.today());
         for (DashboardBox box : DashboardBox.values()) {
@@ -613,9 +614,19 @@ public class DashboardCommentService {
             LocalDate day = days.of(box);
             BoxAdvice advice = stored.get(box);
             String facts = factsFor(box, shared);
+            // Il consiglio in testa ha la sua regola dal 01/12 (loadDue): il check-up, il sonno, le 13 e le 20, un
+            // allenamento, la chat. Un fatto che si muove fuori da quei momenti aspetta il prossimo.
+            if (box == DashboardBox.LOAD) {
+                LoadDue due = loadDue(advice, facts, now, mayWriteTheFirst(userId, summary, trained, advice, now, reads),
+                        () -> chattedSince(userId, advice));
+                if (due == LoadDue.AUTOMATIC || due == LoadDue.ASKED) {
+                    pending.add(box);
+                }
+                continue;
+            }
             boolean wanted = advice == null || advice.needsRewriting(box, day, facts);
             boolean affordable = advice == null
-                    || advice.writesLeftToday(day, writesPerDay(box, trained)) > 0;
+                    || advice.writesLeftToday(day, writesPerDay(box, trained, now.time())) > 0;
             if (wanted && affordable) {
                 pending.add(box);
             }
@@ -642,14 +653,17 @@ public class DashboardCommentService {
 
     /**
      * Quante scritture al giorno ha un riquadro oggi: quelle del riquadro ({@link DashboardBox#maxWritesPerDay}), e per il
-     * commento in testa {@link #MORNING_HEADLINE_WRITES} finché oggi non c'è un allenamento. Contate dalla colonna
+     * commento in testa {@link #MORNING_HEADLINE_WRITES} finché oggi non c'è un allenamento, e solo al mattino: dalle 13
+     * valgono i momenti di {@link #loadDue} (le 13 e le 20, solo se qualcosa è cambiato), che il tetto del mattino fermava
+     * (01/12, unito il ramo dei momenti di Luca). Contate dalla colonna
      * {@code writes_today} della riga del riquadro, che riparte con il giorno: le scritture del mattino contano anche dopo,
      * ma dopo un allenamento il tetto è quello di sempre, senza fine.
      *
      * @param trainedToday se oggi c'è già un allenamento ({@link #trainedToday})
      */
-    static int writesPerDay(DashboardBox box, boolean trainedToday) {
-        return box == DashboardBox.LOAD && !trainedToday ? MORNING_HEADLINE_WRITES : box.maxWritesPerDay();
+    static int writesPerDay(DashboardBox box, boolean trainedToday, java.time.LocalTime time) {
+        return box == DashboardBox.LOAD && !trainedToday && time.isBefore(MIDDAY) ? MORNING_HEADLINE_WRITES
+                : box.maxWritesPerDay();
     }
 
     /** Se oggi, per l'atleta, c'è un allenamento: la colonna di oggi degli ultimi sette giorni del riepilogo non è vuota. */
@@ -668,7 +682,7 @@ public class DashboardCommentService {
 
     /**
      * Se il commento in testa aspetta il check-up di oggi (01/12, Davide, sopra a {@link #MORNING_HEADLINE_WRITES}): il
-     * check-up di oggi non c'è e oggi non c'è un allenamento. Finché è vero il modello non si chiama per il riquadro
+     * check-up di oggi non c'è, oggi non c'è un allenamento e non sono ancora le 13 ({@link #MIDDAY}). Finché è vero il modello non si chiama per il riquadro
      * {@link DashboardBox#LOAD}, e la Home mostra al suo posto l'invito scritto da Java ({@link #morningInvite}), senza il
      * commento di ieri sotto. <b>Un allenamento di oggi fa scrivere il commento anche senza check-up</b> (deciso da Claude il
      * 01/12, da confermare: DECISIONI 2026-12-01 (14)): chi si è allenato senza compilarlo deve leggere del suo allenamento,
@@ -681,6 +695,11 @@ public class DashboardCommentService {
     /** @param reads le letture della pagina, che sanno già se il check-up di oggi c'è; null per leggerlo qui */
     private boolean awaitsTheCheckUp(UUID userId, boolean trainedToday, OnePageReads reads) {
         if (trainedToday || checkIns == null || !features.allows(userId, PlanFeatures.Feature.HOME_COMMENTS)) {
+            return false;
+        }
+        // Dalle 13 il consiglio si scrive anche senza check-up (Luca, 01/12: «chi non fa il check-up vede direttamente il
+        // consiglio delle 13»): l'invito vale per il mattino.
+        if (!clock.now(userId).time().isBefore(MIDDAY)) {
             return false;
         }
         Boolean known = reads == null ? null : OnePageReads.forThe(reads, userId).checkedInToday();
@@ -1017,7 +1036,7 @@ public class DashboardCommentService {
      * infortuni per ogni apertura della home, identiche (scan S-042).
      */
     private Shared sharedFacts(UUID userId, AthleteNow now, String summaryFacts, String trainingFacts, String plannedFacts,
-            List<app.myono.model.PlannedSession> todayAndTomorrow, String checkUp,
+            List<app.myono.model.PlannedSession> todayAndTomorrow, String checkUp, boolean sleepIn,
             List<app.myono.repository.PainReportRepository.PainReport> openPains, OnePageReads reads) {
         // The dated sessions are in the fingerprint of the boxes that are told about them. They are shared context: what to do now,
         // what today's eating has to cover, whether the gym routine is due. So planning Thursday,
@@ -1080,7 +1099,7 @@ public class DashboardCommentService {
         // riscrivere. Una nota su un dolore passa dagli infortuni. Il giorno resta: un «oggi» scritto ieri sarebbe falso.
         String lastSession = PROMPT_FINGERPRINT + "-" + trainingFacts + after;
         return new Shared(before + withDays + after, lastSession,
-                checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp);
+                (checkUp == null || checkUp.isEmpty() ? "" : "-" + checkUp), sleepIn);
     }
 
     /**
@@ -1088,7 +1107,7 @@ public class DashboardCommentService {
      * (13/11), e quelli del riquadro dell'ultima sessione, che dal 30/11 sono solo gli allenamenti, i dolori e il giorno
      * ({@link DashboardBox#LAST_SESSION}).
      */
-    private record Shared(String withDays, String lastSession, String checkUp) {
+    private record Shared(String withDays, String lastSession, String checkUp, boolean sleepIn) {
 
         String of(DashboardBox box) {
             return box == DashboardBox.LAST_SESSION ? lastSession
@@ -1101,7 +1120,137 @@ public class DashboardCommentService {
      * 30/11 the gym schedules' comment added its schedules here; that comment is gone (Luca: «Toglilo del tutto»).
      */
     private String factsFor(DashboardBox box, Shared facts) {
-        return storable(facts.of(box));
+        return box == DashboardBox.LOAD ? loadFingerprint(facts.of(box), facts.sleepIn(), facts.checkUp())
+                : storable(facts.of(box));
+    }
+
+    /**
+     * L'impronta del consiglio in testa (01/12): quella di tutti ({@link #storable}), e in coda due fatti che decidono
+     * <em>quando</em> si riscrive ({@link #loadDue}) - se il sonno di stanotte c'era ({@code s} o {@code n}) e quattro
+     * esadecimali del check-up (il suo segno com'è nei fatti, {@code -c} e l'istante, o vuoto). 48 caratteri, dentro la
+     * colonna da 64.
+     */
+    static String loadFingerprint(String facts, boolean sleepIn, String checkUpMark) {
+        return storable(facts) + "-" + (sleepIn ? "s" : "n") + digest(checkUpMark == null ? "" : checkUpMark).substring(0, 4);
+    }
+
+    /** Se il sonno di stanotte c'è: la condizione non lo dà fra quelli che mancano. */
+    private static boolean sleepIn(DashboardSummary summary) {
+        return summary.condition() != null && !summary.condition().misses(app.myono.dto.ConditionToday.Source.SLEEP);
+    }
+
+    /**
+     * Se il primo consiglio del giorno si può scrivere prima delle 13 (01/12): il check-up di oggi c'è - nel riepilogo, o
+     * per il servizio dei check-up, come lo chiede l'invito ({@link #awaitsTheCheckUp}) - oppure oggi c'è un allenamento. Le
+     * due regole dicono la stessa cosa: dove l'invito c'è, il consiglio aspetta. Letto solo per il primo del giorno.
+     */
+    private boolean mayWriteTheFirst(UUID userId, DashboardSummary summary, boolean trained, BoxAdvice advice,
+            AthleteNow now, OnePageReads reads) {
+        if (trained || advice != null && now.today().equals(advice.day()) || checkUpToday(summary)) {
+            return true;
+        }
+        if (checkIns == null) {
+            return false;
+        }
+        Boolean known = reads == null ? null : OnePageReads.forThe(reads, userId).checkedInToday();
+        return known != null ? known : checkIns.today(userId).isPresent();
+    }
+
+    /** Se il check-up di oggi c'è. */
+    private static boolean checkUpToday(DashboardSummary summary) {
+        return summary.condition() != null && summary.condition().checkUp() != null && summary.condition().checkUpToday();
+    }
+
+    /**
+     * Se l'atleta ha scritto in chat dopo il consiglio che c'è (01/12): un fatto mosso dopo un turno di chat lo ha mosso la
+     * chat, e il consiglio si riscrive al ritorno alla Home, nella sua spesa ({@link LoadDue#ASKED}).
+     */
+    private boolean chattedSince(UUID userId, BoxAdvice advice) {
+        return chats != null && advice != null && advice.writtenAt() != null && chats.wroteSince(userId, advice.writtenAt());
+    }
+
+    /** Fino a quando il primo consiglio del giorno aspetta il check-up, e da quando c'è quello delle 13 (01/12). */
+    static final java.time.LocalTime MIDDAY = java.time.LocalTime.of(13, 0);
+
+    /** L'ultimo consiglio automatico del giorno (01/12). */
+    static final java.time.LocalTime EVENING = java.time.LocalTime.of(20, 0);
+
+
+    /** Cosa fare del consiglio in testa adesso (01/12). */
+    enum LoadDue {
+        /** Va bene quello che c'è. */
+        KEEP,
+        /** Si scrive, nella parte automatica. */
+        AUTOMATIC,
+        /** Si scrive nella spesa dell'atleta: un fatto mosso dopo un suo turno di chat. */
+        ASKED,
+        /** Il primo del giorno aspetta il check-up, o le 13: la Home mostra l'invito di Java ({@link #awaitsTheCheckUp}). */
+        AFTER_THE_CHECK_UP
+    }
+
+    /**
+     * Quando il consiglio in testa si riscrive (01/12, Luca: <i>«La prima solo dopo check-up [...] secondo [...] quando entra
+     * sonno. Consiglio automatico giornaliero alle 13. Ultimo consiglio automatico alle 20. Se entra un allenamento si
+     * aggiorna una volta sola automaticamente. Ogni volta che utente scrive in chat qualcosa di rilevante, parte un
+     * consiglio [...] il costo va conteggiato nella spesa giornaliera dell'utente»</i>; e alle 13 e alle 20 <i>«solo se
+     * qualcosa è cambiato. E chi non fa il check-up vede direttamente il consiglio delle 13»</i>). Fino ad allora si
+     * riscriveva a ogni fatto mosso - il giorno, il sonno, i passi, il check-up, il buongiorno, la parola dell'anello, una
+     * nota, una seduta spostata - e un atleta attivo arrivava a cinque-otto riscritture al giorno, oltre la parte automatica
+     * della sua spesa.
+     *
+     * <ol>
+     *   <li>il primo del giorno: dopo il check-up di oggi, o dalle 13 senza;</li>
+     *   <li>segnato da riscrivere ({@code stale}: un allenamento arrivato, un referto salvato): subito, nella parte
+     *       automatica;</li>
+     *   <li>niente di mosso: resta;</li>
+     *   <li>mosso dopo un turno di chat dell'atleta: subito, nella sua spesa;</li>
+     *   <li>scritto prima delle 13 e adesso sono passate, o prima delle 20 e adesso sono passate: si riscrive;</li>
+     *   <li>un check-up salvato dopo (il gesto dell'atleta): si riscrive;</li>
+     *   <li>prima delle 13, il sonno di stanotte arrivato dopo (con Garmin arriva quando si apre Garmin Connect, spesso
+     *       dopo Myono): si riscrive, al più {@link #MORNING_HEADLINE_WRITES} scritture al mattino;</li>
+     *   <li>il resto - la parola dell'anello, i passi, una nota, una seduta spostata fuori dalla chat - aspetta le 13 o le
+     *       20.</li>
+     * </ol>
+     *
+     * @param facts        l'impronta di adesso ({@link #loadFingerprint})
+     * @param checkUpToday se il check-up di oggi c'è
+     * @param chatted      se l'atleta ha scritto in chat dopo il consiglio che c'è; letto solo se serve
+     */
+    static LoadDue loadDue(BoxAdvice advice, String facts, AthleteNow now, boolean checkUpToday,
+            java.util.function.BooleanSupplier chatted) {
+        if (advice == null || !now.today().equals(advice.day())) {
+            return checkUpToday || !now.time().isBefore(MIDDAY) ? LoadDue.AUTOMATIC : LoadDue.AFTER_THE_CHECK_UP;
+        }
+        if (advice.stale()) {
+            return LoadDue.AUTOMATIC;
+        }
+        String was = advice.factsFingerprint();
+        if (java.util.Objects.equals(was, facts)) {
+            return LoadDue.KEEP;
+        }
+        if (chatted.getAsBoolean()) {
+            return LoadDue.ASKED;
+        }
+        java.time.LocalTime written = advice.writtenAt() == null ? java.time.LocalTime.MIN
+                : advice.writtenAt().atZone(now.zone()).toLocalTime();
+        if (!now.time().isBefore(EVENING) && written.isBefore(EVENING)
+                || !now.time().isBefore(MIDDAY) && written.isBefore(MIDDAY)) {
+            return LoadDue.AUTOMATIC;
+        }
+        // Un'impronta di prima del 01/12 non ha la coda: il check-up e il sonno di allora non si sanno, e non si contano come
+        // cambiati - il giorno del rilascio ogni consiglio scritto la mattina si sarebbe riscritto una volta a vuoto.
+        if (was == null || was.length() != facts.length()) {
+            return LoadDue.KEEP;
+        }
+        if (!was.substring(was.length() - 4).equals(facts.substring(facts.length() - 4))) {
+            return LoadDue.AUTOMATIC;
+        }
+        boolean sleepWasIn = was.charAt(was.length() - 5) == 's';
+        boolean sleepIsIn = facts.charAt(facts.length() - 5) == 's';
+        if (now.time().isBefore(MIDDAY) && sleepIsIn && !sleepWasIn && advice.writesToday() < MORNING_HEADLINE_WRITES) {
+            return LoadDue.AUTOMATIC;
+        }
+        return LoadDue.KEEP;
     }
 
     /**
@@ -1328,21 +1477,35 @@ public class DashboardCommentService {
         DashboardSummary summary = dashboard.summaryFor(userId);
         PlannedSessionService.Agenda agenda = planned.agenda(userId);
         String facts = factsFor(box, sharedFacts(userId, now, summary.factsFingerprint(), summary.trainingFacts(),
-                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), null, null));
+                shortDigest(agenda.fingerprint()), agenda.todayAndTomorrow(), summary.checkUpMark(), sleepIn(summary), null,
+                null));
         BoxAdvice existing = comments.advice(userId).get(box);
 
-        // Il riquadro del cibo solo dal suo bottone (01/12, Davide: «Alimentazione deve essere a zero»): una pagina aperta da
-        // prima, che lo chiede da sé, riceve quello che c'è, e niente si paga.
+        // Un riquadro che si scrive solo con il suo bottone (il cibo e l'ultimo allenamento, dal 01/12) non si scrive per la
+        // pagina: una pagina rimasta aperta da prima, che lo chiede da sola, riceve quello che c'è, e niente si paga.
         if (automatic && !box.writesUnprompted()) {
             decided(userId, box, "not written: only when the athlete asks", automatic);
             return existing == null ? GymCoachReply.answered("") : onFile(existing);
         }
-        // Il commento in testa aspetta il check-up di oggi (01/12): una Home aperta prima del check-up, un referto salvato
-        // al mattino, la richiesta di una pagina rimasta aperta non pagano un commento che l'invito sostituisce.
+
+        // Il consiglio in testa con la sua regola (01/12, loadDue): quando, e chi paga. Anche per «Riprova», che non dice di
+        // essere la pagina: non ha un bottone suo, e una richiesta senza il segno non deve scriverlo fuori dai suoi momenti.
+        // Prima del primo del giorno - senza check-up e senza allenamento, prima delle 13 - la Home mostra l'invito di Java
+        // (awaitsTheCheckUp), e una richiesta di una pagina aperta da prima riceve l'invito.
         boolean trained = trainedToday(summary, now.today());
-        if (box == DashboardBox.LOAD && awaitsTheCheckUp(userId, trained, null)) {
-            decided(userId, box, "not written: waiting for today's check-up", automatic);
-            return GymCoachReply.unavailable(AWAITS_THE_CHECK_UP);
+        boolean askedByTheChat = false;
+        if (box == DashboardBox.LOAD) {
+            LoadDue due = loadDue(existing, facts, now, mayWriteTheFirst(userId, summary, trained, existing, now, null),
+                    () -> chattedSince(userId, existing));
+            if (due == LoadDue.AFTER_THE_CHECK_UP) {
+                decided(userId, box, "not written: waiting for today's check-up", automatic);
+                return GymCoachReply.unavailable(AWAITS_THE_CHECK_UP);
+            }
+            if (due == LoadDue.KEEP) {
+                decided(userId, box, "kept: nothing due", automatic);
+                return onFile(existing);
+            }
+            askedByTheChat = due == LoadDue.ASKED;
         }
 
         // Nothing to say that has not been said. The page asks for every pending box as it paints,
@@ -1356,11 +1519,12 @@ public class DashboardCommentService {
         // as it paints - says so (auto=true), and gets the same check as every other box: two tabs of
         // /diet opened at eight, or a reload during the 4.2 s wait, sent two automatic requests, and the
         // box with a button paid for both (verifica del server, B1, 26/09).
-        if (existing != null && !existing.needsRewriting(box, day, facts) && (automatic || !box.isAskable())) {
+        if (box != DashboardBox.LOAD && existing != null && !existing.needsRewriting(box, day, facts)
+                && (automatic || !box.isAskable())) {
             decided(userId, box, "kept: nothing new since it was written", automatic);
             return onFile(existing);
         }
-        if (existing != null && existing.writesLeftToday(day, writesPerDay(box, trained)) <= 0) {
+        if (existing != null && existing.writesLeftToday(day, writesPerDay(box, trained, now.time())) <= 0) {
             // Out of rewrites for today. The advice on file is stale but it is what there is, and
             // showing it is better than showing an error about a limit nobody set.
             decided(userId, box, "kept: no writes left today", automatic);
@@ -1368,12 +1532,15 @@ public class DashboardCommentService {
         }
 
         String rules = COMMENT_RULES + TrailReading.INSTRUCTIONS + TheReading.INSTRUCTIONS + toneFor(userId, box);
-        // Il bottone del cibo è una domanda dell'atleta (01/12, Davide: «va conteggiato sul suo budget, non su quello
-        // automatico»): una riga senza corsia, come una domanda in chat, con il limite al minuto e la spesa intera del piano,
-        // e fuori dalla parte automatica (AiBudgetGuard.isUnprompted). Gli altri riquadri restano nella corsia dei commenti.
-        GymCoachReply reply = box.isAskable()
+        // Chi l'ha chiesto paga (01/12). Il bottone del cibo è una domanda dell'atleta (Davide: «va conteggiato sul suo budget,
+        // non su quello automatico»): una riga senza corsia, come una domanda in chat. Il bottone dell'ultimo allenamento e il
+        // consiglio in testa riscritto dopo un turno di chat (Luca: «il costo va conteggiato nella spesa giornaliera
+        // dell'utente») stanno nella corsia dei commenti con i suoi tetti, ma nella spesa dell'atleta
+        // (AiBudgetGuard.ASKED_ADVICE_PREFIX), fuori dalla parte automatica.
+        boolean asked = !automatic && box.isAskable() || askedByTheChat;
+        GymCoachReply reply = box == DashboardBox.NUTRITION && !automatic
                 ? oneShot.ask(userId, "nutrition-asked", rules, contextFor(userId, now, box), ERRORS)
-                : oneShot.askForAdvice(userId, "box-" + box.id(), rules,
+                : oneShot.askForAdvice(userId, (asked ? "asked-box-" : "box-") + box.id(), rules,
                         // Il contesto solo se la chiamata passa i tetti (revisione del 27/11): con la parte automatica finita
                         // ogni Home rifaceva tre o quattro prompt interi per sentirsi dire di no.
                         () -> contextFor(userId, now, box), ERRORS);

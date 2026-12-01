@@ -25,6 +25,7 @@ class TheUnpromptedShareIsOneRuleTest {
         assertThat(source.split("c\\.feature LIKE '" + AiBudgetGuard.ADVICE_PREFIX + "%'", -1)).hasSize(4);
         assertThat(source.split("c\\.feature LIKE '" + AiBudgetGuard.DAY_MESSAGE_PREFIX + "%'", -1)).hasSize(4);
         assertThat(source.split("c\\.feature = '" + AiBudgetGuard.NOTE_FOLLOW_UP + "'", -1)).hasSize(4);
+        assertThat(source.split("c\\.feature NOT LIKE '" + AiBudgetGuard.ASKED_ADVICE_PREFIX + "%'", -1)).hasSize(4);
     }
 
     @Test
@@ -36,6 +37,9 @@ class TheUnpromptedShareIsOneRuleTest {
         assertThat(AiBudgetGuard.isUnprompted("service:day-sleep")).isTrue();
         assertThat(AiBudgetGuard.isUnprompted("service:note-follow-up")).isTrue();
 
+        assertThat(AiBudgetGuard.isUnprompted("advice:asked-box-nutrition"))
+                .as("il bottone del cibo lo preme l'atleta (01/12)").isFalse();
+        assertThat(AiBudgetGuard.isUnprompted("advice:asked-box-load")).as("il consiglio dopo la chat").isFalse();
         assertThat(AiBudgetGuard.isUnprompted("service:chat-compaction")).isFalse();
         assertThat(AiBudgetGuard.isUnprompted("service:exercise-load")).isFalse();
         assertThat(AiBudgetGuard.isUnprompted("chat")).isFalse();

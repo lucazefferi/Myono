@@ -168,6 +168,16 @@ public class ChatHistoryService {
                         .findFirst());
     }
 
+    /**
+     * Se l'atleta ha scritto in chat dopo un istante (01/12): il consiglio in testa mosso dopo un suo turno di chat si
+     * riscrive al ritorno alla Home, nella sua spesa ({@code DashboardCommentService.loadDue}). Fino al 01/12 qui c'era il
+     * buongiorno di oggi, che riscriveva il consiglio: lo stesso evento pagato due volte.
+     */
+    @Transactional(readOnly = true)
+    public boolean wroteSince(UUID userId, java.time.Instant since) {
+        return messages.existsByUserIdAndRoleAndCreatedAtGreaterThan(userId, ChatMessage.Role.USER, since);
+    }
+
     private ChatMessageView toView(ChatMessage message, ChatTurnContext context) {
         boolean fromCoach = message.getRole() == ChatMessage.Role.ASSISTANT;
         return new ChatMessageView(

@@ -96,6 +96,10 @@
       completed 59% of the sessions planned this week" under a single run. This is what to do next,
       in the tone the athlete chose.
     */-->
+    <!--/* Dal 01/12 il commento si scrive solo con il bottone (Luca: «si scrive solo quando l'utente clicca per avere una
+         valutazione sull'allenamento preciso»), nella spesa dell'atleta: la tessera sopra, la valutazione sotto. Il bottone
+         c'è solo con un allenamento, e resta per richiederla dopo i giri o lo sforzo detto. */-->
+    <th:block th:replace="~{fragments/box-comment :: askFor('LAST_SESSION')}"></th:block>
     <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
     <!--/* Sotto il commento non c'è più la richiesta degli screenshot (28/11, Luca: tolta, con la tessera del caricamento
          che dice «del dispositivo»): dal 22/11 c'era per l'ultimo allenamento con la sola distanza, il tempo e il passo, e

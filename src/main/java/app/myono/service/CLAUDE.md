@@ -85,6 +85,12 @@ reset, from midnight Rome of 02/12): a new place that decides where a spend coun
   (`Feature.messageKey`) e mai con un errore; il template mette la stessa frase al posto del comando, e basta. Un servizio
   che la usa la riceve con un setter `@Autowired` e parte da `PlanFeatures.everything()`, così le prove che lo costruiscono a
   mano restano com'erano; una prova sui piani usa `TestPlans.on(piano)`.
+- **Chi l'ha chiesto paga** (01/12): un commento che l'atleta chiede - un bottone di un riquadro, il consiglio in testa dopo un
+  suo turno di chat - è `advice:asked-…` (`AiBudgetGuard.ASKED_ADVICE_PREFIX`), nella sua spesa e fuori dalla parte
+  automatica; la query della spesa e la pagina «Utenti» lo escludono come testo (`TheUnpromptedShareIsOneRuleTest`). E **il
+  consiglio in testa si riscrive nei suoi momenti** (`DashboardCommentService.loadDue`: check-up, sonno al mattino, 13, 20,
+  allenamento, chat), non a ogni fatto mosso: un fatto nuovo nella sua impronta non lo fa riscrivere da solo, aspetta il
+  momento dopo.
 - **Ogni tetto è in `docs/prodotto/LIMITI.md`**, con la corsia di ogni funzione: un tetto nuovo, o una funzione nuova
   che chiama il modello, va scritta lì nello stesso commit (`TheLimitsPageIsCurrentTest`).
 - **A refusal leaves a line in the log, and that is how any of this is known to be true** (`AI request refused:

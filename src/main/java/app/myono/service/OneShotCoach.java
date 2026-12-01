@@ -171,7 +171,8 @@ public class OneShotCoach {
 
         AiBudgetGuard.Refusal refusal = switch (lane) {
             case QUESTION -> budget.checkAllowance(userId);
-            case ADVICE -> budget.adviceAllowance(userId);
+            // Un commento chiesto dall'atleta si ferma alla sua spesa, non alla parte automatica (01/12).
+            case ADVICE -> budget.adviceAllowance(userId, feature);
             case SERVICE -> null;
         };
         if (refusal != null) {

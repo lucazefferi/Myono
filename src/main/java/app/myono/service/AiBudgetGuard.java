@@ -303,11 +303,19 @@ public class AiBudgetGuard {
     static final String NOTE_FOLLOW_UP = SERVICE_PREFIX + "note-follow-up";
 
     /**
-     * Se una riga è lavoro che l'app fa da sola e che l'atleta legge (27/11): tutta la corsia dei commenti ({@code advice:}:
-     * i riquadri della Home, l'efficacia di un allenamento, il perché del controllo del mattino), un messaggio della giornata,
-     * la domanda su una nota. Non il bottone del riquadro del cibo dal 01/12 (Davide: <i>«va conteggiato sul suo budget, non
-     * su quello automatico»</i>): l'ha chiesto l'atleta, ed è una riga senza corsia, {@code nutrition-asked}, come una
-     * domanda. Non il resto della corsia del
+     * Un commento che l'atleta ha chiesto (01/12, Luca: <i>«il costo va conteggiato nella spesa giornaliera dell'utente»</i>):
+     * il bottone dell'ultimo allenamento, e il consiglio in testa riscritto dopo un turno di chat che ha cambiato i fatti.
+     * Nella corsia dei commenti, con i suoi tetti, ma non nella parte automatica. Il bottone del cibo è una riga senza corsia,
+     * {@code nutrition-asked}, come una domanda (Davide, 01/12).
+     */
+    public static final String ASKED_ADVICE_PREFIX = ADVICE_PREFIX + "asked-";
+
+    /**
+     * Se una riga è lavoro che l'app fa da sola e che l'atleta legge (27/11): la corsia dei commenti ({@code advice:}: i
+     * riquadri della Home, l'efficacia di un allenamento, il perché del controllo del mattino) tranne quelli che l'atleta ha
+     * chiesto ({@link #ASKED_ADVICE_PREFIX}, dal 01/12: il bottone dell'ultimo allenamento, il consiglio dopo la chat), un
+     * messaggio della giornata, la domanda su una nota. Non il bottone del cibo, una riga senza corsia ({@code nutrition-asked}).
+     * Non il resto della corsia del
      * servizio (il riassunto della chat, la lettura degli esercizi, le note unite o divise, i nomi degli sport, i tempi
      * degli infortuni): costa pochi centesimi al mese, e
      * senza le zone degli esercizi o le note in ordine si fermerebbero il dolore e la settimana. La query della pagina
@@ -315,8 +323,8 @@ public class AiBudgetGuard {
      * ({@code TheUnpromptedShareIsOneRuleTest}).
      */
     static boolean isUnprompted(String feature) {
-        return feature != null && (feature.startsWith(ADVICE_PREFIX) || feature.startsWith(DAY_MESSAGE_PREFIX)
-                || feature.equals(NOTE_FOLLOW_UP));
+        return feature != null && ((feature.startsWith(ADVICE_PREFIX) && !feature.startsWith(ASKED_ADVICE_PREFIX))
+                || feature.startsWith(DAY_MESSAGE_PREFIX) || feature.equals(NOTE_FOLLOW_UP));
     }
 
     /**
@@ -650,6 +658,15 @@ public class AiBudgetGuard {
     /** @param chatMessage un messaggio in chat: le domande della settimana del Gratuito contano solo lui (22/11) */
     private Refusal laneThenTokens(UUID userId, ToLongFunction<PlanCaps.Caps> perDay, String prefix, String reason,
             Refusal full, boolean chatMessage) {
+        return laneThenTokens(userId, perDay, prefix, reason, full, chatMessage, ADVICE_PREFIX.equals(prefix));
+    }
+
+    /**
+     * @param unprompted se la chiamata è lavoro che l'app fa da sola, e si ferma anche alla sua parte della settimana: ogni
+     *                   commento fino al 01/12, da allora non quelli chiesti dall'atleta ({@link #ASKED_ADVICE_PREFIX})
+     */
+    private Refusal laneThenTokens(UUID userId, ToLongFunction<PlanCaps.Caps> perDay, String prefix, String reason,
+            Refusal full, boolean chatMessage, boolean unprompted) {
         AthletePlans.InForce plan = plans.inForce(userId);
         PlanCaps.Caps caps = planCaps.of(plan.plan());
         List<AiCallMoment> moments = momentsOf(userId);
@@ -662,7 +679,7 @@ public class AiBudgetGuard {
                 }
                 return laneFull(reason, full);
             }
-            Refusal month = planMonth(userId, plan, caps, moments, prefix, chatMessage, ADVICE_PREFIX.equals(prefix));
+            Refusal month = planMonth(userId, plan, caps, moments, prefix, chatMessage, unprompted);
             if (month != null) {
                 return month;
             }
@@ -1086,6 +1103,17 @@ public class AiBudgetGuard {
     }
 
     /**
+     * Lo stesso per un commento, chiesto o no (01/12): uno chiesto dall'atleta ({@link #ASKED_ADVICE_PREFIX}) si ferma alla sua
+     * spesa, non alla parte automatica.
+     *
+     * @param feature il nome nel registro, con la corsia
+     */
+    public Refusal adviceAllowance(UUID userId, String feature) {
+        return laneThenTokens(userId, PlanCaps.Caps::advicePerDay, ADVICE_PREFIX, "advice_cap", Refusal.DAILY_CAP_REACHED,
+                false, isUnprompted(feature));
+    }
+
+    /**
      * The separate allowance for a call that carries a photograph.
      *
      * <p>Its own small ceiling, because an image costs several times a sentence and the athlete's
@@ -1206,7 +1234,7 @@ public class AiBudgetGuard {
             lock.lock();
             try {
                 Refusal refusal = laneThenTokens(userId, PlanCaps.Caps::advicePerDay, ADVICE_PREFIX, "advice_cap",
-                        Refusal.DAILY_CAP_REACHED);
+                        Refusal.DAILY_CAP_REACHED, false, isUnprompted(feature));
                 return new Reservation(refusal, refusal == null ? recordCall(userId, feature) : null);
             } finally {
                 lock.unlock();

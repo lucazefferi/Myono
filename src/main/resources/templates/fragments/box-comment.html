@@ -261,8 +261,15 @@
        th:text="#{dashboard.invite.go}">Fill in the check-up</a>
 </div>
 
-<!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro). */-->
-<th:block th:fragment="ask" th:with="box=${T(app.myono.model.DashboardBox).NUTRITION}">
+<!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro di askFor). */-->
+<th:block th:fragment="ask">
+    <th:block th:replace="~{fragments/box-comment :: askFor('NUTRITION')}"></th:block>
+</th:block>
+
+<!--/* Il bottone di un riquadro che si scrive quando l'atleta lo chiede (01/12: anche l'ultimo allenamento, Luca: «lo
+     mettiamo con il bottone come per il cibo, quindi si scrive solo quando l'utente clicca per avere una valutazione
+     sull'allenamento preciso»). La domanda è del riquadro ({@code DashboardBox.askKey}). */-->
+<th:block th:fragment="askFor(boxName)" th:with="box=${T(app.myono.model.DashboardBox).valueOf(boxName)}">
     <!--/*
       The eating card's button: "how am I doing so far".
 
@@ -296,7 +303,7 @@
              (Luca, 29/09: «rimuovi effetto bottone dalla domanda e togli la scritta»). */-->
         <button class="box-ask-tile" type="submit">
             <span class="box-ask-icon" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
-            <span class="box-ask-title" th:text="#{nutrition.assessSoFar}">How am I doing so far?</span>
+            <span class="box-ask-title" th:text="#{${box.askKey()}}">How am I doing so far?</span>
                     </button>
         <!--/* Il foglio, perche' la frase dice «Myono sta scrivendo»: e' il commento che arriva, non il pasto
              stimato (quello ha la padella). Ognuna di queste attese e' una chiamata vera al modello, di

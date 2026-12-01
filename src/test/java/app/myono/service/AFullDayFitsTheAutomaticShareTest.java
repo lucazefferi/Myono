@@ -114,11 +114,15 @@ class AFullDayFitsTheAutomaticShareTest {
     }
 
     @Test
-    @DisplayName("al mattino il commento in testa si scrive al più due volte; dopo un allenamento non c'è tetto")
+    @DisplayName("al mattino il commento in testa si scrive al più due volte; dalle 13 e dopo un allenamento non c'è tetto")
     void twoInTheMorning() {
-        assertThat(DashboardCommentService.writesPerDay(DashboardBox.LOAD, false)).isEqualTo(2);
-        assertThat(DashboardCommentService.writesPerDay(DashboardBox.LOAD, true)).isEqualTo(Integer.MAX_VALUE);
-        assertThat(DashboardCommentService.writesPerDay(DashboardBox.LAST_SESSION, false)).isEqualTo(Integer.MAX_VALUE);
+        java.time.LocalTime nine = java.time.LocalTime.of(9, 0);
+        assertThat(DashboardCommentService.writesPerDay(DashboardBox.LOAD, false, nine)).isEqualTo(2);
+        assertThat(DashboardCommentService.writesPerDay(DashboardBox.LOAD, true, nine)).isEqualTo(DashboardBox.LOAD.maxWritesPerDay());
+        assertThat(DashboardCommentService.writesPerDay(DashboardBox.LAST_SESSION, false, nine)).isEqualTo(DashboardBox.LAST_SESSION.maxWritesPerDay());
+        // Dalle 13 i momenti del pomeriggio e della sera (01/12, DECISIONI (23)): il tetto del mattino li fermava.
+        assertThat(DashboardCommentService.writesPerDay(DashboardBox.LOAD, false, java.time.LocalTime.of(13, 0)))
+                .isEqualTo(DashboardBox.LOAD.maxWritesPerDay());
 
         DailyCheckInService checkIns = mock(DailyCheckInService.class);
         when(checkIns.today(ATHLETE)).thenReturn(Optional.of(mock(app.myono.dto.DailyCheckInView.class)));
@@ -128,6 +132,8 @@ class AFullDayFitsTheAutomaticShareTest {
         morning.setCheckIns(checkIns);
         assertThat(morning.needingAdvice(ATHLETE, summary(false))).as("due scritte, i fatti cambiati: basta così")
                 .doesNotContain(DashboardBox.LOAD);
+        // Un allenamento arrivato segna il consiglio da riscrivere (BoxAdviceFreshness): si riscrive, oltre il tetto.
+        written.put(DashboardBox.LOAD, advice(TODAY, true, 2, "prima del sonno"));
         assertThat(morning.needingAdvice(ATHLETE, summary(true))).as("arrivato l'allenamento: si riscrive")
                 .contains(DashboardBox.LOAD);
     }
