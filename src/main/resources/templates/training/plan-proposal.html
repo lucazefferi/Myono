@@ -109,8 +109,7 @@
     <p class="muted plan-proposal-legend" th:if="${proposal.hasOthers()}" th:text="#{trainingPlan.proposal.legend}">Lit: the
         sessions of this plan. Dimmed: the ones you already have.</p>
 
-    <!--/* LA RISPOSTA: «Sì» scrive il piano; «No, cambio qualcosa» apre il riquadro, e le parole rifanno la proposta, che torna
-         qui (PlanBookController.change). Una piega e non uno script: senza JavaScript si apre uguale. */-->
+    <!--/* LA RISPOSTA: «Sì» scrive il piano; «No, cambio qualcosa» torna al modulo (PlanBookController.resume). */-->
     <section class="card plan-proposal-answer" id="risposta">
         <h2 class="card-h" th:text="#{trainingPlan.proposal.again}">Does it work for you?</h2>
         <!--/* L'attesa del sì (29/11, Luca: «avevo cliccato inserisci nel calendario, ma non funziona, rimane in quella
@@ -132,30 +131,11 @@
                     <a th:href="@{/piani}" th:text="#{trainingPlan.proposal.wait.plans}">Your plans</a></p>
             </div>
         </form>
-        <details class="plan-proposal-change" th:attr="open=${planNoteKey != null} ? 'open' : null">
-            <summary class="btn btn-secondary" th:text="#{trainingPlan.proposal.no}">No, I'll change something</summary>
-            <form method="post" th:action="@{/piani/proposta/cambia}" data-send-once>
-                <label for="plan-proposal-words" th:text="#{trainingPlan.proposal.change.label}">What should I change?</label>
-                <!--/* Il microfono per dettare le modifiche (Luca, 09/11: «anche icona microfono per dettare»), lo stesso del
-                     riquadro di «Nuovo piano»: si accende dove il telefono sa trascrivere, e detta nella casella accanto. */-->
-                <span class="replan-field plan-note-field">
-                    <textarea id="plan-proposal-words" name="parole" rows="4" required
-                              th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NOTE}"
-                              th:placeholder="#{trainingPlan.proposal.change.placeholder}"></textarea>
-                    <button type="button" class="replan-mic" data-dictate hidden
-                            th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="9" y="3" width="6" height="11" rx="3"/>
-                            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
-                        </svg>
-                    </button>
-                </span>
-                <button class="btn btn-primary" type="submit" th:text="#{trainingPlan.proposal.change.send}">Redo the
-                    proposal</button>
-                <p class="muted" th:text="#{trainingPlan.proposal.change.help}">Nothing goes on the calendar until you say yes.</p>
-            </form>
-        </details>
+        <!--/* «No, cambio qualcosa» riporta al modulo, com'era scritto e sull'ultimo passo, dove il riquadro delle parole dice
+             cosa cambiare (01/12, Luca: «deve riportarmi indietro non aprire la input sotto»): la stessa strada della freccia
+             in cima. Fino ad allora apriva qui sotto una casella che rifaceva la proposta dalle parole. */-->
+        <a class="btn btn-secondary plan-proposal-no" th:href="@{/piani/nuovo(riprendi='')}"
+           th:text="#{trainingPlan.proposal.no}">No, I'll change something</a>
     </section>
 </main>
 

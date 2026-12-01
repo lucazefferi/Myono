@@ -250,12 +250,19 @@ public class PlanBookController {
         return "training/plans";
     }
 
-    /** «Modifica» dalla proposta (06/11): il modulo torna com'era scritto, poi è il modulo di sempre. */
+    /**
+     * Indietro dalla proposta, con la freccia in cima o con «No, cambio qualcosa» (06/11; il bottone dall'01/12, Luca: *«deve
+     * riportarmi indietro non aprire la input sotto»*): il modulo torna com'era scritto, sull'ultimo passo - il riepilogo e il
+     * riquadro delle parole, dove si dice cosa cambiare -, poi è il modulo di sempre.
+     */
     @GetMapping(value = "/piani/nuovo", params = "riprendi")
     public String resume(jakarta.servlet.http.HttpSession session, Locale locale, Model model) {
         PendingPlan back = pendingOf(session, currentUser.get().id());
         if (back != null && !model.containsAttribute("draft")) {
             model.addAttribute("draft", back.draft());
+        }
+        if (back != null && !model.containsAttribute("planStep")) {
+            model.addAttribute("planStep", LAST_STEP);
         }
         return create(back == null ? null : back.fromEvent(), null, null, locale, model);
     }
@@ -586,47 +593,6 @@ public class PlanBookController {
         session.removeAttribute(PENDING);
         return createNow(userId, pending.request(), pending.draft(), pending.note(), pending.cards(), pending.fromEvent(),
                 locale, redirect);
-    }
-
-    /**
-     * «No, cambio qualcosa» (07/11, Luca: «ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche»): le parole si
-     * aggiungono a quelle del riquadro di «Nuovo piano» e si leggono insieme, con lo stesso elenco chiuso (giorni liberi, una
-     * disciplina in un giorno, giorni leggeri, mai due uguali di fila, la prossima settimana); la proposta si rifà e torna lì.
-     * Niente si scrive finché non arriva il sì. Parole che non si leggono lasciano la proposta com'era, e lo dicono.
-     */
-    @PostMapping("/piani/proposta/cambia")
-    public String change(@RequestParam(name = "parole", required = false) String parole,
-            jakarta.servlet.http.HttpSession session, Locale locale, RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
-        if (pending == null) {
-            return "redirect:/piani/nuovo";
-        }
-        String words = parole == null ? "" : parole.strip();
-        if (words.isEmpty() || noteReader == null) {
-            return "redirect:/piani/proposta";
-        }
-        String before = pending.draft().note() == null ? "" : pending.draft().note().strip();
-        String together = before.isEmpty() ? words : before + "\n" + words;
-        if (together.length() > TextLimits.PLAN_NOTE) {
-            together = together.substring(together.length() - TextLimits.PLAN_NOTE);
-        }
-        var read = noteReader.read(userId, pending.sports(), together);
-        if (read.failed()) {
-            redirect.addFlashAttribute("planNoteKey", read.errorKey());
-            return "redirect:/piani/proposta";
-        }
-        PlanBookService.Request remade = pending.request().withWishes(read.wishes());
-        PlanDraft draft = pending.draft().withNote(together);
-        var outcome = proposals.outcomeOf(userId, remade);
-        if (!outcome.created()) {
-            session.removeAttribute(PENDING);
-            return refusedPending(outcome.error(), remade, draft, redirect);
-        }
-        session.setAttribute(PENDING, new PendingPlan(userId, remade, draft, read, pending.cards(), pending.fromEvent(),
-                pending.sports()));
-        redirect.addFlashAttribute("planNoteSaid", PlanNoteSaid.of(read.wishes(), locale));
-        return "redirect:/piani/proposta";
     }
 
     /**
@@ -1193,13 +1159,6 @@ public class PlanBookController {
                 String baselineKm, String paceMin, String paceSec, String start) {
             this(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal, daysPerWeek,
                     baselineKm, paceMin, paceSec, start, List.of(), Map.of(), null, null, null, List.of());
-        }
-
-        /** Lo stesso modulo con un altro testo nel riquadro: le parole di «No, cambio qualcosa» aggiunte (07/11). */
-        PlanDraft withNote(String words) {
-            return new PlanDraft(purpose, title, discipline, sport, mode, weeks, until, event, race, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, paceMin, paceSec, start, others, times, gymSource, cards, alike, off, words,
-                    paceFiveMin, paceFiveSec);
         }
 
         /**

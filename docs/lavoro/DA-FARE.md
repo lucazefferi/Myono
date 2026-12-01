@@ -4227,7 +4227,8 @@ scritto a parole [...] mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'
 **Mock** (07/11): in cima «Per ora l'ho fatto così: ti va bene?», i mesi del piano con il calendario di «Attività programmate»,
 in fondo «Sì, metti a calendario» o «No, cambio qualcosa» con il riquadro per scrivere cosa: le parole rifanno la proposta, che
 torna lì. **Fatta** la sera, dopo il via sul mock: i mesi dal mese d'inizio del piano, al più tre; le parole lette con
-`PlanNoteReader` insieme a quelle del riquadro.
+`PlanNoteReader` insieme a quelle del riquadro. **Dall'01/12** «No, cambio qualcosa» riporta al modulo, e il riquadro sotto la
+proposta non c'è più (Luca: *«deve riportarmi indietro non aprire la input sotto»*; DECISIONI 2026-12-01).
 
 ## 82. Salute letta anche ad app chiusa — *per Luca (07/11)*
 

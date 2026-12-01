@@ -79,18 +79,19 @@ class TheProposalIsTheMonthTest {
         assertThat(page).as("le caselle si guardano: non portano a programmare").doesNotContain("nuova=");
     }
 
+    /**
+     * In fondo il sì, e «No, cambio qualcosa» che riporta al modulo (01/12, Luca: *«deve riportarmi indietro non aprire la
+     * input sotto»*): un collegamento alla stessa strada della freccia in cima, e nessun riquadro sotto.
+     */
     @Test
-    @DisplayName("in fondo il sì, e «No, cambio qualcosa» con il riquadro verso la proposta rifatta")
-    void theAnswerIsYesOrWords() {
+    @DisplayName("in fondo il sì, e «No, cambio qualcosa» riporta al modulo senza aprire niente sotto")
+    void theAnswerIsYesOrBackToTheForm() {
         String page = page();
         assertThat(page).containsPattern("action=\"/piani/conferma\"[^>]*>\\s*<button[^>]*>Sì, metti a calendario")
-                .contains("No, cambio qualcosa")
-                .containsPattern("action=\"/piani/proposta/cambia\"")
-                .containsPattern("<textarea[^>]*name=\"parole\"[^>]*maxlength=\"400\"");
-        // Luca, 09/11: «anche icona microfono per dettare». Accanto alla casella, nello stesso contenitore: il microfono
-        // cerca il campo nel suo genitore (app.js, «Dettare in una casella»).
-        assertThat(page).containsPattern("(?s)<span class=\"replan-field plan-note-field\">\\s*<textarea id=\"plan-proposal-words\""
-                + ".*?</textarea>\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden");
+                .containsPattern("<a [^>]*href=\"/piani/nuovo\\?riprendi=\"[^>]*>\\s*No, cambio qualcosa\\s*</a>")
+                .doesNotContain("/piani/proposta/cambia")
+                .doesNotContain("name=\"parole\"")
+                .doesNotContain("plan-proposal-change");
     }
 
     /** La pagina con le sedute nei giorni con altri allenamenti: messe accanto o saltate. */

@@ -52,8 +52,12 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
 
     ThePlanIsProposedBeforeItIsWrittenTest() {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
+        CurrentAthlete athlete = mock(CurrentAthlete.class);
+        when(athlete.now()).thenReturn(new app.myono.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"),
+                java.time.LocalDate.of(2026, 12, 1), java.time.LocalTime.NOON));
         controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
-                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
+                mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), currentUser, athlete,
+                new RateLimiter(), 30,
                 mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
         PlanBookService.Outcome created = new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0);
@@ -97,62 +101,23 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
     }
 
     /**
-     * «No, cambio qualcosa» (07/11, Luca: «Deve mostrarmi subito il piano mensile, mi dice: io per ora l'ho fatto così, ti va
-     * bene? Sì, l'utente lo approva, no, scrivi delle modifiche»): le parole si aggiungono a quelle del riquadro di «Nuovo
-     * piano», si leggono con lo stesso elenco chiuso, e la proposta si rifà con quello che dicono. Niente si scrive.
+     * «No, cambio qualcosa» riporta al modulo (01/12, Luca, con la proposta sul telefono: *«"no cambia qualcosa" deve
+     * riportarmi indietro non aprire la input sotto»*). Fino ad allora apriva un riquadro per scrivere le modifiche, che
+     * rifaceva la proposta dalle parole. Ora il modulo torna com'era scritto, sull'ultimo passo - il riepilogo e il riquadro
+     * delle parole -, e la proposta resta finché non se ne chiede un'altra. Niente si scrive.
      */
     @Test
-    @DisplayName("«No, cambio qualcosa»: le parole rifanno la proposta, e niente si scrive")
-    void theWordsRemakeTheProposal() {
-        app.myono.service.PlanNoteReader reader = mock(app.myono.service.PlanNoteReader.class);
-        PlanBookController listening = withReader(reader);
-        listening.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
-                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null, Map.of(),
-                Locale.ITALIAN, new RedirectAttributesModelMap());
-        app.myono.dto.PlanWishes said = new app.myono.dto.PlanWishes(java.util.Set.of(java.time.DayOfWeek.THURSDAY),
-                Map.of(java.time.DayOfWeek.SUNDAY, app.myono.model.SportType.RUNNING), java.util.Set.of());
-        when(reader.read(any(), any(), org.mockito.ArgumentMatchers.contains("giovedì")))
-                .thenReturn(new app.myono.service.PlanNoteReader.Read(said, null));
+    @DisplayName("«No, cambio qualcosa»: il modulo com'era scritto, sull'ultimo passo, e niente si scrive")
+    void noTakesYouBackToTheForm() {
+        send();
+        var model = new org.springframework.ui.ExtendedModelMap();
 
-        assertThat(listening.change("Il giovedì niente palestra, e la corsa lunga la domenica", session, Locale.ITALIAN,
-                new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
-
-        org.mockito.ArgumentCaptor<PlanBookService.Request> asked = org.mockito.ArgumentCaptor.forClass(
-                PlanBookService.Request.class);
-        // Il modulo e «No, cambio qualcosa» chiedono solo la risposta, senza mesi (revisione del 29/11).
-        verify(proposals, org.mockito.Mockito.times(2)).outcomeOf(any(), asked.capture());
-        PlanBookService.Request remade = asked.getAllValues().get(1);
-        assertThat(remade.daysOff()).as("il giovedì libero").contains(java.time.DayOfWeek.THURSDAY);
-        assertThat(remade.wishes().sports()).as("la domenica di corsa")
-                .containsEntry(java.time.DayOfWeek.SUNDAY, app.myono.model.SportType.RUNNING);
+        assertThat(controller.resume(session, Locale.ITALIAN, model)).isEqualTo("training/plan-new");
+        assertThat(model.getAttribute("draft")).as("le risposte di prima")
+                .isEqualTo(((PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING)).draft());
+        assertThat(model.getAttribute("planStep")).as("sull'ultimo passo, con il riepilogo e le parole")
+                .isEqualTo(PlanBookController.LAST_STEP);
         verify(book, never()).create(any(), any());
-        var pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
-        assertThat(pending.request()).isEqualTo(remade);
-        assertThat(pending.draft().note()).as("le parole restano scritte, per un altro giro o per il modulo")
-                .contains("giovedì");
-    }
-
-    @Test
-    @DisplayName("«No, cambio qualcosa» senza parole, o con parole che non si leggono: la proposta resta com'era")
-    void unreadWordsLeaveTheProposal() {
-        app.myono.service.PlanNoteReader reader = mock(app.myono.service.PlanNoteReader.class);
-        PlanBookController listening = withReader(reader);
-        listening.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
-                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null, Map.of(),
-                Locale.ITALIAN, new RedirectAttributesModelMap());
-        Object before = session.getAttribute(PlanBookController.PENDING);
-
-        assertThat(listening.change("   ", session, Locale.ITALIAN, new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/piani/proposta");
-        verify(reader, never()).read(any(), any(), any());
-
-        when(reader.read(any(), any(), any())).thenReturn(
-                new app.myono.service.PlanNoteReader.Read(app.myono.dto.PlanWishes.NONE, "trainingPlan.note.unread"));
-        var flash = new RedirectAttributesModelMap();
-        assertThat(listening.change("boh", session, Locale.ITALIAN, flash)).isEqualTo("redirect:/piani/proposta");
-        assertThat(flash.getFlashAttributes().get("planNoteKey")).isEqualTo("trainingPlan.note.unread");
-        assertThat(session.getAttribute(PlanBookController.PENDING)).as("la proposta di prima").isSameAs(before);
-        verify(proposals, org.mockito.Mockito.times(1)).outcomeOf(any(), any());
     }
 
     /**

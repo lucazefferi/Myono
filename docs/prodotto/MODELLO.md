@@ -102,8 +102,9 @@ nemmeno così non si mostra; la proposta resta) e si taglia a 280 caratteri. La 
 (`docs/DECISIONI.md`, 2026-11-29 (6)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
 (`PlanNoteReader`, una chiamata per piano creato): le parole diventano giorni della settimana - in cui non ci si allena, senza
 sedute dure - e una disciplina in un giorno, fra quelle del piano, e dal 07/11 anche «mai due sedute uguali di fila» e «parto
-dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 anche le parole di «No, cambio qualcosa» sotto la proposta, lette
-insieme a quelle del riquadro, una chiamata per «Rifai la proposta» (`docs/DECISIONI.md`, 2026-11-07 (25)); le settimane le dispone Java (`MixedWeeks`, e per maratona,
+dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 al 30/11 anche le parole di «No, cambio qualcosa» sotto la proposta,
+lette insieme a quelle del riquadro, una chiamata per «Rifai la proposta» (`docs/DECISIONI.md`, 2026-11-07 (25)); dall'01/12 quel
+bottone riporta al modulo, e le parole si scrivono nel riquadro (2026-12-01); le settimane le dispone Java (`MixedWeeks`, e per maratona,
 mezza e Hyrox `ProgrammeWriter.wished`, con le discipline corsa e palestra e, per l'Hyrox, le stazioni), le parole non si
 tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13)). **Dal 14/11 anche
 il nome di uno sport «Altro»** (`SportNameReader`, `service:sport-name`, una chiamata per atleta e per nome): al modello va
