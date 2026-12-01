@@ -63,16 +63,15 @@ import app.myono.service.WeightLogService;
 import app.myono.service.WorkoutSessionService;
 
 /**
- * <b>Il monitor sulla home non paga niente di più</b> (27/09): il parere del mattino sul cibo si scrive una
- * volta al giorno, sulla prima delle due pagine aperta, e l'altra lo legge.
+ * <b>Il monitor sulla home non paga niente di più</b> (27/09), e dal 01/12 il parere sul cibo lo paga solo il bottone
+ * (Davide: <i>«Alimentazione deve essere a zero. Solo se l'utente clicca "come sto andando", a quel punto lì si conteggia, ma
+ * va conteggiato sul suo budget, non su quello automatico»</i>).
  *
- * <p>Il monitor porta la carta del coach, e la carta chiede il parere da sola quando è da scrivere (dal 26/09
- * su {@code /diet}: la prima apertura dopo le 04:00). Sulla home la stessa carta lo chiede con lo stesso segno
- * ({@code auto=true}) e lo stesso controllo: la home lo mette fra i riquadri da scrivere con la regola di
- * {@code /diet} ({@code DashboardCommentService.nutritionAdviceDue}), e {@code generate} con il segno guarda di
- * nuovo se è ancora dovuto prima di pagare. Qui le due pagine rese dai loro controller veri, le richieste che la
- * pagina manda da sola prese dal markup e mandate al controller vero dei pareri, sul servizio vero, con il
- * fornitore finto: si conta quante volte il fornitore è chiamato.
+ * <p>Fino al 01/12 la carta del coach chiedeva da sola il parere del mattino, sulla prima delle due pagine aperta dopo le
+ * 04:00, e queste prove contavano che si pagasse una volta. Adesso nessuna delle due lo chiede, una richiesta automatica
+ * rimasta in una pagina di prima non paga niente, e il bottone paga come una domanda dell'atleta ({@code nutrition-asked},
+ * fuori dalla corsia dei commenti). Le due pagine rese dai loro controller veri, le richieste mandate al controller vero dei
+ * pareri, sul servizio vero, con il fornitore finto: si conta quante volte e come il fornitore è chiamato.
  */
 class TheMonitorOnTheHomePaysNothingMoreTest {
 
@@ -127,8 +126,6 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new app.myono.service.DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
-        when(provider.askForAdvice(any(), anyString(), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any()))
-                .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
         advice = MockMvcBuilders.standaloneSetup(new DashboardCommentController(service, BodyPages.signedIn(), org.mockito.Mockito.mock(app.myono.service.PainFollowUp.class), org.mockito.Mockito.mock(app.myono.service.AthleteClock.class), new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.AiBudgetGuard.class))).build();
     }
 
@@ -147,8 +144,6 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
     private String foodPage() {
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.food.comments.stored(ATHLETE)).thenAnswer(ask -> service.stored(ATHLETE));
-        when(diet.food.comments.nutritionAdviceDue(eq(ATHLETE), any()))
-                .thenAnswer(ask -> service.nutritionAdviceDue(ATHLETE, ask.getArgument(1)));
         return BodyPages.render("diet/index", diet.get(Map.of()).model());
     }
 
@@ -165,52 +160,36 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
         advice.perform(MockMvcRequestBuilders.post(url)).andReturn();
     }
 
-    private void paid(int times) {
-        verify(provider, times(times)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+    private void paidAsAdvice(int times) {
+        verify(provider, times(times)).askForAdvice(eq(ATHLETE), anyString(), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
     }
 
     @Test
-    @DisplayName("la home per prima: il parere si scrive lì, una volta; poi /diet e la home lo leggono e basta")
-    void theHomeFirst() throws Exception {
-        String asked = askedByItself(home());
-        assertThat(asked).as("sulla home la richiesta della pagina si dice sua").isEqualTo("/dashboard/comment/nutrition?auto=true");
-        send(asked);
-        paid(1);
+    @DisplayName("né la home né /diet chiedono il parere del cibo da sole, e una richiesta automatica di prima non paga")
+    void nobodyAsksByItself() throws Exception {
+        assertThat(askedByItself(home())).as("la home").isNull();
+        assertThat(askedByItself(foodPage())).as("/diet").isNull();
 
-        assertThat(askedByItself(foodPage())).as("/diet non lo chiede più").isNull();
-        String again = home();
-        assertThat(askedByItself(again)).as("né la home ricaricata").isNull();
-        assertThat(TemplatePages.element(again, "id=\"comment-nutrition\"")).contains("Colazione con le proteine, oggi.");
-        paid(1);
+        // Una pagina aperta prima del rilascio porta ancora la richiesta automatica.
+        send("/dashboard/comment/nutrition?auto=true");
+        paidAsAdvice(0);
+        verify(provider, never()).ask(any(), anyString(), anyString(), anyString(), any());
     }
 
     @Test
-    @DisplayName("/diet per prima: la home trova il parere scritto e non lo chiede")
-    void theFoodPageFirst() throws Exception {
-        String asked = askedByItself(foodPage());
-        assertThat(asked).isEqualTo("/dashboard/comment/nutrition?auto=true");
-        send(asked);
+    @DisplayName("il bottone paga come una domanda dell'atleta, non dalla corsia dei commenti, e il parere si vede")
+    void theButtonPaysAsAQuestion() throws Exception {
+        when(provider.ask(eq(ATHLETE), eq("nutrition-asked"), anyString(), anyString(), any()))
+                .thenReturn(GymCoachReply.answered("<p>Colazione con le proteine, oggi.</p>"));
 
+        send("/dashboard/comment/nutrition");
+
+        verify(provider, times(1)).ask(eq(ATHLETE), eq("nutrition-asked"), anyString(), anyString(), any());
+        paidAsAdvice(0);
         String home = home();
         assertThat(askedByItself(home)).isNull();
         assertThat(TemplatePages.element(home, "id=\"comment-nutrition\"")).contains("Colazione con le proteine, oggi.");
-        paid(1);
-    }
-
-    /**
-     * Le due pagine aperte insieme alle 8, prima che la prima risposta arrivi: tutte e due mandano la loro
-     * richiesta, e la seconda trova il parere scritto dalla prima ({@code generate} ricontrolla).
-     */
-    @Test
-    @DisplayName("le due pagine aperte insieme: due richieste della pagina, una chiamata pagata")
-    void bothPagesOpenTogether() throws Exception {
-        String fromHome = askedByItself(home());
-        String fromFood = askedByItself(foodPage());
-        assertThat(fromHome).isEqualTo(fromFood).isNotNull();
-
-        send(fromHome);
-        send(fromFood);
-        paid(1);
     }
 
     @Test
@@ -223,6 +202,7 @@ class TheMonitorOnTheHomePaysNothingMoreTest {
 
         assertThat(askedByItself(home)).isNull();
         assertThat(TemplatePages.element(home, "id=\"comment-nutrition\"")).contains("Scritto stamattina.");
-        verify(provider, never()).askForAdvice(any(), anyString(), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+        paidAsAdvice(0);
+        verify(provider, never()).ask(any(), anyString(), anyString(), anyString(), any());
     }
 }

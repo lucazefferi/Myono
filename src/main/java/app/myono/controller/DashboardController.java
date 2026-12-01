@@ -345,6 +345,8 @@ public class DashboardController {
         // attribute keeps this self-report visibly and semantically apart from the load score above.
         var dailyCheckIn = checkIns.today(user.id()).orElse(null);
         model.addAttribute("dailyCheckIn", dailyCheckIn);
+        // E il commento in testa lo sa senza rileggerlo (01/12): al mattino aspetta il check-up (DashboardCommentService).
+        pageReads.checkUpRead(dailyCheckIn != null);
         // «Come stai oggi?» (03/11): i giri di oggi, in cima al foglio che la home apre sul posto.
         model.addAttribute("checkUpThread", CheckUpTalkController.turnsOf(request.getSession(false), user.id(),
                 checkIns.day(user.id())));
@@ -681,7 +683,17 @@ public class DashboardController {
         // E le schede una volta, per il coach dei riquadri e per la carta della palestra, e solo se una delle due le chiede
         // (23/10: erano un conto e tre letture la' e tre letture qui sotto).
         var allPlans = org.springframework.util.function.SingletonSupplier.of(() -> plans.all(user.id()));
-        model.addAttribute("boxComments", boxComments.stored(user.id(), onFile));
+        var shownAdvice = boxComments.stored(user.id(), onFile);
+        // Il mattino prima del check-up (01/12, Davide: «il commento del giorno non deve essere il commento del giorno, ma
+        // deve essere un messaggio che dice qualcosa tipo buongiorno, nome utente, compila il checkup così iniziamo la
+        // giornata»): al posto del commento in testa l'invito scritto da Java, e il commento di ieri non resta sotto.
+        // Dopo «Come va?», che chiede per primo.
+        if (painAsk == null && boxComments.awaitsTheCheckUp(user.id(), summary, pageReads)) {
+            shownAdvice.remove(app.myono.model.DashboardBox.LOAD);
+            model.addAttribute("loadInvite", boxComments.morningInvite(user.id(), user.displayName(),
+                    athlete.now().today()));
+        }
+        model.addAttribute("boxComments", shownAdvice);
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.myono.model.DashboardBox.class)
                 : boxComments.needingAdvice(user.id(), summary, onFile, openPains, pageReads));
         trace.mark("advice");

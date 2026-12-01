@@ -246,6 +246,21 @@
     </th:block>
 </div>
 
+<!--/*
+  L'invito del mattino al posto del commento in testa (01/12, DashboardCommentService.awaitsTheCheckUp): «Buongiorno Davide,
+  compila il check-up così iniziamo la giornata», e la porta del check-up. Lo scrive Java dai pacchetti dei messaggi, quindi
+  non ha «Myono dice» né la nota della diagnosi, che sono di quello che scrive il modello. Ha l'id del riquadro: la richiesta
+  di una pagina aperta da prima lo rimette al posto del commento (DashboardCommentController), e il collegamento apre il
+  foglio del check-up dove c'è (data-checkin-open), o la sua pagina senza script.
+*/-->
+<div th:fragment="invite" class="box-comment box-invite" id="comment-load">
+    <p class="readiness-note box-invite-line"
+       th:text="${loadInvite.name() == null} ? #{${loadInvite.key()}} : #{${loadInvite.key()}(${loadInvite.name()})}">Good
+        morning, fill in the check-up and let's start the day.</p>
+    <a class="btn btn-secondary btn-small box-invite-go" th:href="@{/check-up(compila=true)}" data-checkin-open
+       th:text="#{dashboard.invite.go}">Fill in the check-up</a>
+</div>
+
 <!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro). */-->
 <th:block th:fragment="ask" th:with="box=${T(app.myono.model.DashboardBox).NUTRITION}">
     <!--/*
@@ -269,7 +284,8 @@
       parere del mattino restava senza il modo di chiederne un altro. Ora e' un frammento suo, una tessera accanto a «Registra
       un pasto», e la risposta arriva nella carta del parere sotto, che resta con il suo «Leggi tutto». Il tetto e' quello di
       sempre, sei al giorno (DashboardBox.maxWritesPerDay), e `hx-disabled-elt` lo spegne mentre aspetta: due tocchi, una
-      richiesta.
+      richiesta. DAL 01/12 E' L'UNICA COSA CHE SCRIVE IL PARERE (Davide: «Alimentazione deve essere a zero»): il parere del
+      mattino non c'e' piu', e il tocco si paga come una domanda dell'atleta, non dalla parte automatica.
     */-->
     <form th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post" hx-disabled-elt="find button"
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"

@@ -43,19 +43,17 @@ public enum DashboardBox {
     /**
      * The day's eating against the day's targets.
      *
-     * <p>The one box that is about a single day and can also be asked again inside it. It used to
-     * wait for a button and write nothing until the athlete pressed it, on the reasoning that a
-     * verdict on a day's eating is meaningless at eleven in the morning. That was half right: a
-     * <em>verdict</em> is, but advice is not. What an athlete wants before breakfast is how to eat
-     * today, and being told at eight in the evening how they should have eaten is the one time it is
-     * too late to act on.
+     * <p>The one box that is about a single day, and since 01/12 the one box written <b>only when the athlete asks</b>,
+     * with its button «Come sto andando oggi?». Davide: <i>«Alimentazione deve essere a zero. Solo se l'utente clicca
+     * "come sto andando", a quel punto lì si conteggia, ma va conteggiato sul suo budget, non su quello automatico»</i>
+     * (DECISIONI 2026-12-01 (14)). Until then it also wrote by itself when the day of eating turned at 04:00, reading how
+     * yesterday closed (production scan S-085): one call a day for every athlete who opened the home, paid from the
+     * automatic share, which a normal day could not afford next to the headline comment.
      *
-     * <p>So it writes when the day of eating turns, reading how yesterday closed and saying what
-     * today needs, and the button stays for asking again once the day is under way. For a while the
-     * first half did not happen - the fingerprint was looked at before the day, production scan
-     * S-085 - and since that was corrected it does ({@link app.myono.dto.BoxAdvice#needsRewriting}).
+     * <p>So it is {@link Refresh#NEVER} like the volume chart - nothing unasked - and, unlike it, still shown: what the
+     * button wrote stays under the card for its day ({@link #isAskable}).
      */
-    NUTRITION("nutrition", Refresh.DAILY);
+    NUTRITION("nutrition", Refresh.NEVER);
 
     /**
      * When a box's advice stops being an answer to the current question.
@@ -71,7 +69,8 @@ public enum DashboardBox {
         /** A rolling figure that barely moves per workout, and is worth one look a day. */
         DAILY,
         /**
-         * No unprompted advice at all; the athlete can still type a question under the box.
+         * No unprompted advice at all; the athlete can still type a question under the box, and the eating card has its
+         * button ({@link DashboardBox#isAskable}), which is the only thing that writes it (01/12).
          *
          * <p>Four sections each writing three sentences of advice, from four separate calls, is
          * four coaches who have not met. Sharing their facts and telling them they are one coach
@@ -134,8 +133,10 @@ public enum DashboardBox {
      * box changes when its figures change, which the page already notices without being asked.
      *
      * <p>Separate from {@link #refresh} on purpose. The two were one value — {@code ON_REQUEST} —
-     * and conflating them is what kept the morning advice from existing: the box could not both have
-     * a button and write on its own, because having a button was expressed as never writing.
+     * and for two months they were split so the eating card could both have a button and write the
+     * morning advice on its own. Since 01/12 it writes only from the button again ({@link Refresh#NEVER}),
+     * and this is what still says it is shown and asked: a box that never writes is hidden
+     * ({@code DashboardCommentService.stored}) unless it is askable.
      */
     public boolean isAskable() {
         return this == NUTRITION;
@@ -159,11 +160,11 @@ public enum DashboardBox {
      * refuses the rewrites that were needed, because the unnecessary ones never got this far.
      *
      * <p>The cap stays where the athlete is the one choosing to spend: the eating card's button.
-     * Six. The number was chosen when the fingerprint began to carry which third of the day it is,
-     * on the reading that morning, afternoon and evening would each get their own advice plus the
-     * asks; for the eating card that does not happen - a moved fingerprint never rewrites it
-     * ({@link app.myono.dto.BoxAdvice#needsRewriting}) - so in practice the six are the morning's
-     * advice and the button's.
+     * Six presses a day, paid since 01/12 from the athlete's own spend like a chat question
+     * ({@code DashboardCommentService}, the row {@code nutrition-asked}), not from the automatic share.
+     *
+     * <p>And the headline comment has a morning cap of its own, which is not here because it depends
+     * on the athlete's day and not on the box: {@code DashboardCommentService.writesPerDay}.
      */
     public int maxWritesPerDay() {
         return isAskable() ? ASKABLE_WRITES_PER_DAY : Integer.MAX_VALUE;

@@ -110,20 +110,18 @@ public class CoachNudges {
          */
         TODAY_PLAN,
         /**
-         * L'apertura della giornata, alle 8 (09/11, Luca: «il mood e il tono e il contenuto dei messaggi deve sempre adattarsi
-         * agli allenamenti precedenti e alla condizione attuale e note e dolori e impegni futuri»). La scrive il modello, non
-         * questa classe ({@link DayBookends}): qui c'è il motivo, perché la tabella e il suo {@code CHECK} sono gli stessi.
+         * L'apertura della giornata, alle 8 (09/11). Dal 01/12 la scrive Java, con le frasi di questa classe
+         * ({@link #goodMorning}), e la manda il giro di {@link DayBookends}, che c'è anche con l'app chiusa; fino ad allora la
+         * scriveva il modello. Sotto questo motivo stanno anche le sedute tenute con «No» ({@code SessionVerdicts}).
+         *
+         * <p>I motivi {@code CHECKUP_REPLY} e {@code SLEEP_REPLY} (la risposta del modello al check-up e il messaggio sul sonno
+         * arrivato dopo il buongiorno) sono andati via il 01/12 con i loro messaggi (DECISIONI 2026-12-01 (14)): nessuno legge
+         * questa colonna come enum, le loro righe se ne vanno con la pulizia dei trenta giorni ({@link #purgeOld}), e il
+         * {@code CHECK} della colonna li tiene finché ci sono (V269).
          */
         DAY_OPEN,
         /** La chiusura della giornata, alle 20, scritta dal modello ({@link DayBookends}). */
         DAY_CLOSE,
-        /** La risposta al check-up fatto dopo l'apertura, scritta dal modello ({@link DayBookends}). */
-        CHECKUP_REPLY,
-        /**
-         * Il sonno di stanotte arrivato dopo il buongiorno (23/11), scritto dal modello ({@link DayBookends}): conferma o
-         * cambia i consigli del mattino, una volta al giorno.
-         */
-        SLEEP_REPLY,
         /**
          * Un allenamento rimasto aperto dopo la mezzanotte (15/11, Luca: «si deve mandare un messaggio anche in chat dicendo:
          * hai ancora questo allenamento aperto, se passata la mezzanotte. E col comando che rimanda a quell'allenamento
@@ -144,7 +142,14 @@ public class CoachNudges {
          * scheda (20/11): una risposta data, che chiude la carta e non torna. Non scrive niente in chat: è solo il segno, un
          * soggetto per carta (V240).
          */
-        CHANGES_SEEN
+        CHANGES_SEEN,
+        /**
+         * Un allenamento finito, cinque minuti dopo che è entrato in Myono (01/12, Davide: <i>«deve arrivare una notifica in chat
+         * con scritto tipo Strava [...] complimenti per il tuo allenamento, oppure bravo Davide, seduta conclusa [...] deve
+         * dirgli anche il numero di allenamento della settimana»</i>): lo scrive {@link WorkoutCheers}, con le frasi
+         * {@code nudge.workoutDone.*}. Una volta per allenamento: il soggetto è l'id della riga dell'attività.
+         */
+        WORKOUT_DONE
     }
 
     /**
@@ -160,10 +165,11 @@ public class CoachNudges {
 
     /**
      * I messaggi del mattino che l'apertura della giornata dice già (09/11): con l'apertura scritta, non arrivano anche loro.
-     * Senza apertura (il modello non ha risposto, l'atleta non è fra gli attivi) arrivano come prima.
+     * Senza apertura (il Gratuito, l'atleta non è fra gli attivi, dopo mezzogiorno) arrivano come prima. Dal 01/12 il
+     * buongiorno è di Java ({@link #morning}) e dice il programma di oggi e il cibo che lo sostiene, non la notte corta né la
+     * pesata: quei due arrivano da soli anche con il buongiorno, perché prima li diceva il modello e adesso nessuno.
      */
-    static final Set<Kind> SAID_BY_THE_OPENING = EnumSet.of(Kind.TODAY_PLAN, Kind.FUEL_FOR_TODAY, Kind.SHORT_NIGHT,
-            Kind.WEIGH_TODAY);
+    static final Set<Kind> SAID_BY_THE_OPENING = EnumSet.of(Kind.TODAY_PLAN, Kind.FUEL_FOR_TODAY);
 
     /**
      * Le carte della Home che chiedono qualcosa, con le stesse condizioni della Home (08/11): la chat scrive quello che la Home
@@ -592,8 +598,8 @@ public class CoachNudges {
         int written = 0;
         AthleteNow now = clock.now(userId);
         boolean opened = claims.taken(userId, Kind.DAY_OPEN.name(), now.today().toString());
-        // Il buongiorno del modello sta per arrivare (20/11): i messaggi di Java che dice anche lui aspettano, o arriverebbero due
-        // volte la stessa cosa. Letto una volta per giro, e solo se c'è qualcosa da trattenere.
+        // Il buongiorno sta per arrivare (20/11; di Java dal 01/12): i messaggi che dice anche lui aspettano, o arriverebbero
+        // due volte la stessa cosa. Letto una volta per giro, e solo se c'è qualcosa da trattenere.
         Boolean opening = null;
         for (Nudge nudge : due(factsOf(userId, now, locale))) {
             if (opened && SAID_BY_THE_OPENING.contains(nudge.kind())) {
@@ -735,7 +741,7 @@ public class CoachNudges {
                 .withOpenWorkouts(openWorkouts(userId, now, locale));
     }
 
-    /** Il buongiorno del modello, per sapere se sta per arrivare (20/11); con un setter, e senza niente da trattenere. */
+    /** Il buongiorno, per sapere se sta per arrivare (20/11); con un setter, e senza niente da trattenere. */
     private org.springframework.beans.factory.ObjectProvider<DayBookends> bookends;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -920,6 +926,185 @@ public class CoachNudges {
         }
         return String.join(", ", parts.subList(0, parts.size() - 1)) + " " + say("nudge.today.and", locale) + " "
                 + parts.get(parts.size() - 1);
+    }
+
+    // ---------- il buongiorno, scritto da Java (01/12) ----------
+
+    /**
+     * Fino a quanti giorni avanti il buongiorno dice una gara o un test che arriva (01/12): due settimane, il tempo in cui una
+     * data cambia quello che si fa adesso.
+     */
+    static final int MORNING_LOOKS_AHEAD_DAYS = 14;
+
+    /**
+     * La prossima gara o il prossimo test, per il buongiorno.
+     *
+     * @param race  una gara, o un test
+     * @param title il nome della gara, o null
+     * @param sport la disciplina del test, o null
+     * @param days  fra quanti giorni: da 1 (domani) a {@link #MORNING_LOOKS_AHEAD_DAYS}
+     */
+    public record Upcoming(boolean race, String title, SportType sport, long days) {
+    }
+
+    /**
+     * Quello che serve al buongiorno, già letto: senza database, perché una prova lo chiami con i fatti che vuole.
+     *
+     * @param name         il nome dell'account, o null
+     * @param plannedToday quello che oggi è in programma, già a parole ({@link #plannedToday}), o null
+     * @param sessionToday se oggi c'è una seduta da fare, che il cibo sostiene
+     * @param fuelTail     la coda con le cifre dell'obiettivo di oggi ({@link #fuelTail}), o vuota
+     * @param next         la prossima gara o il prossimo test dei {@link #MORNING_LOOKS_AHEAD_DAYS} giorni, o null
+     * @param checkedIn    se il check-up di oggi c'è già
+     */
+    public record MorningFacts(UUID userId, LocalDate today, String name, String plannedToday, boolean sessionToday,
+            String fuelTail, Upcoming next, boolean checkedIn) {
+    }
+
+    /**
+     * Il buongiorno da mandare: il testo e i bottoni sotto.
+     *
+     * @param lines le frasi, ognuna con la sua chiave e i suoi argomenti; i paragrafi li separa una riga {@code null}
+     */
+    public record Morning(List<Line> lines, List<AppSection> links) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate. */
+        public Morning {
+            lines = lines == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(lines));
+            links = links == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(links));
+        }
+    }
+
+    /** Quante frasi ci sono per ogni pezzo del buongiorno: il saluto, il programma di oggi, il riposo, il check-up. */
+    static final int MORNING_HELLOS = 4;
+    static final int MORNING_TODAYS = 3;
+    static final int MORNING_RESTS = 2;
+    static final int MORNING_CHECK_UPS = 3;
+
+    /**
+     * Il buongiorno della chat, dai fatti (01/12, Davide: <i>«il buongiorno scritto da Java e la buonanotte alle 8»</i>; fino
+     * ad allora lo scriveva il modello, {@link DayBookends}). Quattro pezzi, nella lingua dell'atleta: il saluto con il nome e
+     * un'emoji; quello che oggi è in programma, con il cibo che lo sostiene, o un giorno senza sedute; la gara o il test dei
+     * prossimi {@link #MORNING_LOOKS_AHEAD_DAYS} giorni, con i giorni che mancano; e, se il check-up di oggi non c'è,
+     * l'invito a farlo, perché il commento in testa alla Home lo aspetta. Le frasi variano, scelte con un seme dell'atleta e
+     * del giorno: lo stesso buongiorno riscritto (un tentativo ripetuto) è lo stesso, e due atleti non leggono la stessa
+     * frase lo stesso giorno. Nessuna soglia e nessun consiglio: quelli sono della buonanotte, che li scrive il modello.
+     * Una riga {@code null} separa due paragrafi.
+     */
+    static Morning morning(MorningFacts facts) {
+        // SplittableRandom e non Random: con Random il primo numero di semi vicini (due giorni di fila) è quasi sempre lo stesso.
+        java.util.SplittableRandom pick = new java.util.SplittableRandom(
+                java.util.Objects.hash(facts.userId(), facts.today()));
+        String name = facts.name() == null ? "" : facts.name().strip();
+        List<Line> lines = new ArrayList<>();
+        List<AppSection> links = new ArrayList<>();
+        int hello = 1 + pick.nextInt(MORNING_HELLOS);
+        lines.add(name.isEmpty() ? line("nudge.morning.hello.noName." + hello)
+                : line("nudge.morning.hello." + hello, name));
+        if (facts.plannedToday() != null) {
+            lines.add(line("nudge.morning.today." + (1 + pick.nextInt(MORNING_TODAYS)), facts.plannedToday()));
+            links.add(AppSection.TODAY);
+            if (facts.sessionToday()) {
+                lines.add(line("nudge.morning.fuel", facts.fuelTail() == null ? "" : facts.fuelTail()));
+                links.add(AppSection.DIET);
+            }
+        } else {
+            lines.add(line("nudge.morning.rest." + (1 + pick.nextInt(MORNING_RESTS))));
+        }
+        Upcoming next = facts.next();
+        if (next != null) {
+            lines.add(null);
+            String title = next.title() == null ? "" : next.title().strip();
+            if (next.race()) {
+                lines.add(title.isEmpty() ? line("nudge.morning.race.any", next.days())
+                        : line("nudge.morning.race", title, next.days()));
+            } else if (next.sport() == null) {
+                lines.add(line("nudge.morning.test.any", next.days()));
+            } else if (next.sport() == SportType.STRENGTH) {
+                lines.add(line("nudge.morning.test.strength", next.days()));
+            } else {
+                lines.add(line("nudge.morning.test", next.sport(), next.days()));
+            }
+        }
+        if (!facts.checkedIn()) {
+            lines.add(null);
+            lines.add(line("nudge.morning.checkUp." + (1 + pick.nextInt(MORNING_CHECK_UPS))));
+            links.add(AppSection.CHECK_UP);
+        }
+        return new Morning(lines, links);
+    }
+
+    /** Una frase del buongiorno: la chiave e i suoi argomenti (una disciplina si dice a parole quando si scrive). */
+    public record Line(String key, List<Object> args) {
+        /** Gli argomenti ricevuti, copiati. */
+        public Line {
+            args = args == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(args));
+        }
+    }
+
+    private static Line line(String key, Object... args) {
+        return new Line(key, List.of(args));
+    }
+
+    /**
+     * Il buongiorno di adesso per questo atleta, già scritto nella sua lingua, con i suoi bottoni (01/12). Una lettura per
+     * fonte: il nome, le sedute e le date di oggi, il check-up, le date dei prossimi giorni, l'obiettivo del cibo se oggi c'è
+     * una seduta.
+     */
+    public SaidByJava goodMorning(UUID userId, AthleteNow now, Locale locale) {
+        LocalDate today = now.today();
+        var account = accounts.findById(userId).orElse(null);
+        List<PlannedSession> planned = sessions.between(userId, today, today);
+        boolean sessionToday = !titles(planned, today, locale).isEmpty();
+        MorningFacts facts = new MorningFacts(userId, today, account == null ? null : account.getDisplayName(),
+                plannedToday(userId, today, planned, locale), sessionToday,
+                sessionToday ? fuelTail(userId, locale) : "", upcoming(userId, today),
+                checkIns.today(userId).isPresent());
+        Morning morning = morning(facts);
+        StringBuilder text = new StringBuilder();
+        boolean paragraph = false;
+        for (Line line : morning.lines()) {
+            if (line == null) {
+                paragraph = true;
+                continue;
+            }
+            if (!text.isEmpty()) {
+                text.append(paragraph ? "\n\n" : " ");
+            }
+            paragraph = false;
+            List<Object> args = line.args().stream()
+                    .map(arg -> arg instanceof SportType sport ? sportWord(sport, locale) : arg).toList();
+            text.append(messages.getMessage(line.key(), args.isEmpty() ? null : args.toArray(), line.key(), locale));
+        }
+        return new SaidByJava(text.toString(), morning.links());
+    }
+
+    /**
+     * Un messaggio di Java già scritto, con i bottoni sotto.
+     *
+     * @param text  il testo, nella lingua dell'atleta
+     * @param links i bottoni, indirizzi fissi
+     */
+    public record SaidByJava(String text, List<AppSection> links) {
+        /** I bottoni ricevuti, copiati. */
+        public SaidByJava {
+            links = links == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(links));
+        }
+    }
+
+    /** La prima gara o il primo test da domani a {@link #MORNING_LOOKS_AHEAD_DAYS} giorni, o null; quelli di oggi li dice il programma. */
+    private Upcoming upcoming(UUID userId, LocalDate today) {
+        var repository = events == null ? null : events.getIfAvailable();
+        if (repository == null) {
+            return null;
+        }
+        return repository.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, today.plusDays(1),
+                        today.plusDays(MORNING_LOOKS_AHEAD_DAYS)).stream()
+                .filter(one -> one.getKind() == app.myono.model.EventKind.RACE
+                        || one.getKind() == app.myono.model.EventKind.TEST)
+                .findFirst()
+                .map(one -> new Upcoming(one.getKind() == app.myono.model.EventKind.RACE, one.getTitle(), one.getSport(),
+                        ChronoUnit.DAYS.between(today, one.getEventOn())))
+                .orElse(null);
     }
 
     /** Il nome di una disciplina nella frase: minuscolo, come si dice in mezzo a una frase («un allenamento di corsa»). */

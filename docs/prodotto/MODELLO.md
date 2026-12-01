@@ -13,7 +13,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | Superficie | Cosa scrive | Dove nasce il prompt |
 |---|---|---|
 | **Chat con il coach** | risposte, proposte di modifica (sedute, la settimana riorganizzata, schede, obiettivi); dal 09/10 non scrive più settimane intere | `CoachPrompt` + `SecureCoachPrompt` |
-| **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor: si scrive una volta, sulla prima delle due aperta | `DashboardCommentService` → `OneShotCoach` |
+| **Riquadri della home** | un commento sotto ogni riquadro; quello del cibo sta su `/diet` («Alimentazione») e, dal 27/09, di nuovo anche sulla home con il monitor. **Dal 01/12 il cibo lo scrive solo il bottone «Come sto andando oggi?»**, pagato come una domanda (`nutrition-asked`); fino ad allora si scriveva anche da solo, una volta, sulla prima delle due pagine aperta dopo le 04:00. **E il commento in testa aspetta il check-up di oggi**: prima, al suo posto, l'invito scritto da Java; poi al più due commenti prima del primo allenamento del giorno (DECISIONI 2026-12-01 (14)) | `DashboardCommentService` → `OneShotCoach` |
 | **Controllo del mattino** | dal 29/10, sulla home, il perché di una proposta già decisa: due righe colloquiali, una volta al giorno al più e solo quando c'è qualcosa da cambiare. **La decisione la prende Java** (`WeekAdaptation`: la stanchezza di una zona vale come un dolore, e la seduta di oggi si accorcia del 20% o salta): al modello arrivano i fatti in inglese - la condizione, i motivi senza i punti tolti, cosa è stato fatto ieri e l'altro ieri, i dolori con il lato (dal 01/12: senza, il perché chiedeva «destro o sinistro?» di un dolore già detto), cosa manca - e la decisione «already decided» (dal 02/11 senza la percentuale né le soglie del sonno e della fatica); di non nominare mai una regola, una soglia o un punteggio lo dice la regola di ogni superficie, `SecureCoachPrompt.HOW_MYONO_DECIDES` (§3). Passa dai controlli di ogni superficie (`HEALTH_BOUNDARY`, `CoachTopicPolicy.screen`, `SafeRewrite`); se non risponde, o se i fatti cambiano nel giorno, la frase la scrive Java. Corsia `advice:week-adaptation` (`docs/DECISIONI.md` 2026-10-29 (8)) | `MorningCheck` → `OneShotCoach` |
 | **Coach della palestra** | commento alla seduta, voto della seduta (dal 21/10 il commento lo chiede la pagina della seduta appena finita, non «Termina», che risponde subito: una chiamata sola, poi resta scritto sulla seduta; `WorkoutSessionService.summarise`); solo le sedute di palestra: una seduta di una scheda a blocchi (dal 09/10, V154) si chiude con «Termina» senza commento del modello, e le letture «palestra» del coach (`recent`, `getGymTrainingContext`) chiedono solo le sedute STRENGTH. **Dal 02/11 il coach della palestra parla solo a fine seduta**: «Chiedi al coach» sotto ogni esercizio (`gym-feedback`) e sotto ogni blocco di una seduta a blocchi (`block-feedback`, dal 09/10, V155) non c'è più (Luca: *«lascia solo commento alla fine»*, `docs/DECISIONI.md` 2026-11-02 (20)); di una seduta a blocchi si parla con il coach dalla riga in fondo alla pagina, che apre la chat | `GymCoachPrompt` → `OneShotCoach` |
 | ~~**Programma di allenamento**~~ | ~~una settimana o un blocco di settimane~~ - tolta il 09/10 con «Programma una settimana» (L7): le settimane dei piani le scrive Java (`PlanCalendar`) | — |
@@ -27,7 +27,7 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 | **Spiegazione di un referto** | dal 20/11, a richiesta (un bottone sul referto): il contenuto in parole di tutti i giorni, **finding per finding** (cos'è la struttura, cosa dice il referto di quella, cosa può voler dire nella vita e nello sport come possibilità), le cose a posto raggruppate, poi la conclusione e cosa significa per quella zona quando ci si allena; fino a circa 250 parole; solo quello che il referto dice, mai una certezza; vede gli sport che l'atleta allena, i nomi degli infortuni aperti e quello a cui il referto è collegato (mai le note); si salva sul referto e si rifà solo se lo si chiede | `MedicalReportService.EXPLAIN_RULES` |
 | **Analisi notturna** | fino al 03/10 una frase su un'abitudine già contata dai dati; dal 03/10 **non chiama il modello**: le abitudini le conta e le scrive Java (§6) | `NightlyJobs` |
 | **Note sullo stesso argomento** | dal 22/10, la nota che prende il posto di una nuova e delle vecchie che parlano della stessa cosa; le vecchie si chiudono (§7); dal 09/11 **una nota per argomento** (una parte del corpo per nota, le preferenze a parte), ognuna con la data di quando era stata detta, e una nota che mescola più argomenti si divide (`docs/DECISIONI.md` 2026-11-09 (16)) | `NoteMerger` |
-| **Domanda su una nota da ricontrollare** | dal 09/11, una riga: «Come va il gomito, fa ancora male dopo le partite?», scritta con le parole della nota senza citarla; quale nota e quando lo decide Java (`NoteFollowUp`: un mese dopo, o due giorni se in «Dolori e infortuni» quella parte non ha niente di aperto), e la fa il buongiorno in chat | `NoteFollowUp` |
+| **Domanda su una nota da ricontrollare** | dal 09/11, una riga: «Come va il gomito, fa ancora male dopo le partite?», scritta con le parole della nota senza citarla; quale nota e quando lo decide Java (`NoteFollowUp`: un mese dopo, o due giorni se in «Dolori e infortuni» quella parte non ha niente di aperto); fino al 01/12 la faceva il buongiorno del modello, da allora è un messaggio suo, subito dopo il buongiorno di Java | `NoteFollowUp` |
 
 > **[17/11]** La carta «Oggi» (riquadro LOAD) riscrive il commento solo quando la condizione passa da una fascia all'altra
 > (prima: a ogni decina dell'anello, più volte al giorno), oltre ai fatti di sempre. Quando il commento
@@ -41,8 +41,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > «Come sto andando finora?», né il buongiorno o un referto salvato, né una richiesta scritta a mano
 > (`DashboardCommentService.generate` si ferma prima di ogni lettura) - e la carta «Oggi» mostra la nota di Java sulla
 > condizione (quella del 17/11), senza «Myono dice», con sotto la frase che dice che i commenti del coach sono nel Pro; un
-> commento scritto prima del piano non si mostra più. **Niente apertura, chiusura e risposta al check-up del modello**
-> (`DayBookends`): al mattino arrivano i messaggi di Java (`CoachNudges`), la sera niente. **Niente carta del mattino**
+> commento scritto prima del piano non si mostra più. **Niente messaggi della giornata** (`DayBookends`; dal 01/12 il
+> buongiorno di Java e la chiusura del modello): al mattino arrivano i messaggi di Java (`CoachNudges`), la sera niente. **Niente carta del mattino**
 > (`MorningCheck`), quindi nemmeno la sua frase. In chat lo strumento che riorganizza la settimana risponde `not_in_plan` con
 > una frase di Java che il coach ripete, e un dolore detto in chat si segna senza proposta. Da Pro in su, la prova e «Senza
 > limiti»: tutto come prima. Le domande in chat del Gratuito restano (5 a settimana, `docs/prodotto/LIMITI.md`).
@@ -66,6 +66,11 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > **[01/12]** Al 25% della parte di un giorno, sulla sola spesa automatica di oggi, da capo ogni notte: finita la settimana i
 > commenti restavano fermi per giorni (DECISIONI 2026-12-01 (13)). Il
 > ragionamento dei commenti resta quello di prima.
+> **[01/12, sera]** Perché una giornata intera ci stia (DECISIONI 2026-12-01 (14)): **il Carico al mattino aspetta il
+> check-up** - prima del check-up di oggi e di un allenamento di oggi il modello non si chiama, e la carta «Oggi» ha l'invito
+> di Java con la porta del check-up, senza «Myono dice» e senza il commento di ieri -, poi si scrive al più due volte prima
+> del primo allenamento del giorno (dopo il check-up, e una volta ancora se cambiano i fatti), e da lì come sempre; **il cibo
+> non si scrive mai da solo**, solo con il suo bottone, che paga come una domanda dell'atleta e non dalla parte automatica.
 
 > **[19/11]** Il secondo controllo (la chiamata del modello che cerca diete, farmaci e diagnosi) non parte più su ogni commento
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le
@@ -152,6 +157,22 @@ aspetta in «Myono propone», il risultato di un test fatto (con il suo allename
 non registrato dopo le 13, dal 07/11 «Quanto hai spinto?» per un allenamento delle 48 ore che non lo dice, e fino al 30/11 l'annuncio che da oggi il coach scrive in chat, sono frasi di Java (`nudge.*`), scritte come righe del coach nella conversazione, una volta per
 motivo. Non costano niente e non passano dai controlli delle risposte, perché non le scrive il modello; se l'atleta risponde,
 la domanda va al modello come ogni altra, e quella riga è nella storia che legge (`docs/DECISIONI.md`, 2026-11-05 (14)).
+
+> **[01/12] Il buongiorno è di Java, e i messaggi della giornata sono due** (Davide: *«scendono a 2, buongiorno e
+> chiusura»*, *«il buongiorno scritto da Java e la buonanotte alle 8»*; DECISIONI 2026-12-01 (14)). Il buongiorno, dalle 8, lo
+> scrive Java (`CoachNudges.goodMorning`, frasi `nudge.morning.*`): il saluto con il nome e un'emoji, il programma di oggi con
+> il cibo che lo sostiene o un giorno senza sedute, la gara o il test dei prossimi quattordici giorni con i giorni che
+> mancano, l'invito al check-up se non c'è; non costa niente. **Il modello scrive solo la chiusura**, alle 20, con le regole
+> riscritte: com'è andata oggi (allenamento, assunto contro gli obiettivi, passi), come sta (check-up, sonno, dolori), cosa
+> arriva domani e nei giorni dopo, due o tre consigli per stasera e domani, e un avviso quando serve (un dolore sulla seduta
+> di domani, una seduta dura dopo una giornata storta, una gara vicina con qualcosa che non va). **Non ci sono più la
+> risposta al check-up e il messaggio sul sonno** (`service:day-checkup`, `service:day-sleep`): il check-up si legge nel
+> commento in testa della Home. La domanda su una nota resta del modello, in un messaggio suo dopo il buongiorno. Il
+> messaggio della giornata di prima non entra più nel blocco delle sedute. Dei messaggi del mattino di Java il buongiorno
+> trattiene solo il programma di oggi e il cibo, che dice lui. Quello che segue è la storia dal 09/11, vero per la chiusura.
+> E **cinque minuti dopo ogni allenamento** un messaggio di Java (`WorkoutCheers`, `nudge.workoutDone.*`): il nome, lo sport,
+> il numero dell'allenamento nella settimana a parole, da dove è entrato (in app, da Salute o Health Connect), e «Guarda com'è
+> andata»; nessuna chiamata.
 
 **Dal 09/11 l'apertura e la chiusura della giornata le scrive il modello** (`DayBookends`), l'eccezione alla regola qui sopra.
 Alle 8 il buongiorno, alle 20 la chiusura, la risposta al check-up fatto dopo l'apertura e, dal 23/11, il messaggio sul sonno
@@ -643,8 +664,8 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   il commento del coach della palestra. In chat è un segno sul messaggio (`ChatMessage.noteTheDiagnosis`), fuori dal
   testo che torna al modello; altrove un paragrafo in fondo all'HTML salvato, scritto dal server dopo il filtro. Le schede
   della palestra passano anche con una diagnosi, senza nota: non sono una risposta.
-- **Non**: il perché di una proposta della settimana e la domanda su una nota per il buongiorno prendono il testo senza
-  nota. Le risposte della chat salvate prima del 01/12 restano senza; la lettura di un referto e il riepilogo di una seduta
+- **Non**: il perché di una proposta della settimana prende il testo senza nota. La domanda su una nota, dal 01/12 un
+  messaggio suo dopo il buongiorno di Java, porta la nota come ogni testo del modello in chat. Le risposte della chat salvate prima del 01/12 restano senza; la lettura di un referto e il riepilogo di una seduta
   scritti prima la ricevono dalla pagina (`coachNote`).
 - **Dove:** sulle superfici che scrivono un consiglio: chat, riquadri (la home, e il cibo su «Alimentazione») e coach della
   palestra, programma e schede, analisi notturna. Le trascrizioni, la descrizione della stima del pasto,

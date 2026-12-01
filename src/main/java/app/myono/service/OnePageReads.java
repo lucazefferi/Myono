@@ -40,6 +40,7 @@ public final class OnePageReads {
     private final Map<LocalDate, Set<DayOfWeek>> planDaysOff = new HashMap<>();
     private java.util.List<app.myono.repository.DomsRepository.Doms> doms;
     private List<app.myono.dto.MemoryEntry> allNotes;
+    private Boolean checkedInToday;
 
     private OnePageReads(UUID userId, Function<LocalDate, Optional<WeekAvailabilityRepository.Stored>> readStored,
             Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff,
@@ -84,6 +85,19 @@ public final class OnePageReads {
      */
     public void notesRead(List<app.myono.dto.MemoryEntry> all) {
         this.allNotes = all == null ? null : List.copyOf(all);
+    }
+
+    /**
+     * Se il check-up di oggi c'è, detto dalla pagina che l'ha già letto (01/12): il commento in testa lo aspetta al mattino
+     * ({@link DashboardCommentService#awaitsTheCheckUp}), e la Home lo legge comunque per la sua porta.
+     */
+    public void checkUpRead(boolean done) {
+        this.checkedInToday = done;
+    }
+
+    /** Se il check-up di oggi c'è, o null se la pagina non l'ha detto. */
+    Boolean checkedInToday() {
+        return checkedInToday;
     }
 
     /** Le note aperte da quelle già lette, o null se la pagina non le ha lette o l'elenco potrebbe essere tagliato. */

@@ -20,8 +20,9 @@ import app.myono.model.PlanInForce;
  * <ul>
  *   <li>{@link Feature#HOME_COMMENTS}: i commenti della Home scritti dal modello, da Pro; il Gratuito ha il testo di base
  *       di Java (la leva 1 del business plan);</li>
- *   <li>{@link Feature#DAY_MESSAGES}: l'apertura, la chiusura e la risposta al check-up scritte dal modello in chat
- *       ({@link DayBookends}), da Pro; al Gratuito restano i messaggi di Java ({@link CoachNudges});</li>
+ *   <li>{@link Feature#DAY_MESSAGES}: i messaggi della giornata in chat ({@link DayBookends}) - dal 01/12 il buongiorno di
+ *       Java e la buonanotte del modello; fino ad allora anche il buongiorno e la risposta al check-up erano del modello -,
+ *       da Pro; al Gratuito restano i messaggi di Java del mattino ({@link CoachNudges});</li>
  *   <li>{@link Feature#ADAPTIVE_WEEK}: la settimana che si riadatta da sola - la carta del mattino con condizione, sonno e
  *       Salute, le proposte per un dolore o per i DOMS, le corse saltate riprese sui lenti - da Pro;</li>
  *   <li>{@link Feature#COACH_REARRANGES}: riorganizzare la settimana parlando con il coach, da Pro;</li>

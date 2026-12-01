@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,19 +36,15 @@ import app.myono.repository.DashboardCommentRepository;
 import app.myono.repository.UserGoalRepository;
 
 /**
- * <b>Il parere del mattino sul cibo si paga una volta</b>, anche con due schede aperte o un ricarico
- * mentre si scrive (verifica del server, B1, 26/09).
+ * <b>Il parere sul cibo si paga solo quando l'atleta lo chiede</b> (01/12, Davide: <i>«Alimentazione deve essere a zero.
+ * Solo se l'utente clicca "come sto andando", a quel punto lì si conteggia, ma va conteggiato sul suo budget, non su quello
+ * automatico»</i>), e il consiglio di «Oggi» segue i referti.
  *
- * <p><b>Prima.</b> {@code generate} tornava gratis quello che c'era solo per i riquadri senza bottone: il
- * cibo ha «Come sto andando finora?», e premerlo è chiedere uno sguardo nuovo. Ma la stessa strada la
- * prendeva la richiesta che la pagina manda da sola: due schede su {@code /diet} alle 8, o un ricarico nei
- * 4,2 secondi del ritardo, e partivano due POST, tutte e due pagate - il tetto del riquadro le contava
- * (2 delle 6), non le evitava.
- *
- * <p><b>Ora</b> la richiesta automatica lo dice ({@code auto=true} nell'indirizzo del segnaposto in
- * attesa, che il bottone non ha), e con quel segno anche il riquadro con il bottone guarda se il parere è
- * ancora da scrivere. L'archivio è in memoria: quello che {@code write} mette è quello che la seconda
- * richiesta legge.
+ * <p><b>Prima.</b> Dal 26/09 la richiesta che la pagina mandava da sola alle 8 scriveva il parere del mattino, una volta
+ * anche con due schede aperte (verifica del server, B1: la richiesta automatica lo diceva, {@code auto=true}, e il servizio
+ * guardava se era ancora da scrivere). Dal 01/12 il parere del mattino non c'è: una richiesta automatica, da una pagina
+ * aperta prima, riceve quello che c'è e non paga; il bottone paga ogni volta, come una domanda ({@code nutrition-asked}),
+ * fuori dalla corsia dei commenti. L'archivio è in memoria: quello che {@code write} mette è quello che si rilegge dopo.
  */
 class TheMorningAdviceIsPaidOnceTest {
 
@@ -111,23 +108,31 @@ class TheMorningAdviceIsPaidOnceTest {
     }
 
     @Test
-    @DisplayName("due schede aperte alle 8: la seconda richiesta automatica trova il parere scritto, e non paga")
-    void twoTabsPayOnce() {
+    @DisplayName("una richiesta automatica del cibo, da una pagina aperta prima, non paga e non scrive")
+    void anAutomaticRequestPaysNothing() {
         service.generate(ATHLETE, DashboardBox.NUTRITION, true);
         GymCoachReply second = service.generate(ATHLETE, DashboardBox.NUTRITION, true);
 
         assertThat(second.isAnswered()).isTrue();
-        verify(oneShot, times(1)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
-        assertThat(onFile.get(DashboardBox.NUTRITION).writesToday()).as("una scritta sola delle sei").isEqualTo(1);
+        verify(oneShot, never()).askForAdvice(any(), anyString(), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+        verify(oneShot, never()).ask(any(), anyString(), anyString(), anyString(), any());
+        assertThat(onFile.get(DashboardBox.NUTRITION)).as("niente scritto").isNull();
     }
 
     @Test
-    @DisplayName("il bottone chiede uno sguardo nuovo: con il parere del mattino già scritto, si paga")
+    @DisplayName("il bottone chiede uno sguardo nuovo ogni volta, e paga come una domanda dell'atleta")
     void theButtonAsksAgain() {
-        service.generate(ATHLETE, DashboardBox.NUTRITION, true);
+        when(oneShot.ask(eq(ATHLETE), eq("nutrition-asked"), anyString(), anyString(), any()))
+                .thenReturn(GymCoachReply.answered("<p>A pranzo le proteine.</p>"));
+
+        service.generate(ATHLETE, DashboardBox.NUTRITION, false);
         service.generate(ATHLETE, DashboardBox.NUTRITION, false);
 
-        verify(oneShot, times(2)).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(), org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+        verify(oneShot, times(2)).ask(eq(ATHLETE), eq("nutrition-asked"), anyString(), anyString(), any());
+        verify(oneShot, never()).askForAdvice(eq(ATHLETE), eq("box-nutrition"), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+        assertThat(onFile.get(DashboardBox.NUTRITION).writesToday()).as("due delle sei").isEqualTo(2);
     }
 
     /**

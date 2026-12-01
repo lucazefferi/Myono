@@ -211,8 +211,10 @@ public class AiBudgetGuard {
      * else still applies: the platform-wide limit, the concurrency slots, and a row in the ledger, so its real
      * cost is as visible as any other.
      *
-     * <p>For one athlete this is the only daily limit on the advice: no box has one of its own
-     * except nutrition ({@link app.myono.model.DashboardBox#maxWritesPerDay}). A box is rewritten
+     * <p>For one athlete this is the only daily limit on the advice: no box has one of its own, but the
+     * headline has two writes in the morning before the first workout ({@code DashboardCommentService.writesPerDay},
+     * 01/12). The eating card's button left this lane on 01/12: it is the athlete's question
+     * ({@code nutrition-asked}), and its six a day ({@link app.myono.model.DashboardBox#maxWritesPerDay}) stay. A box is rewritten
      * when the facts it talks about have moved, and the fingerprint of those facts is what stops a
      * page reload from paying twice. The default of sixteen was sized for a day with a run in the
      * morning and a session in the evening; a ceiling that cut them off mid-day would read as a
@@ -291,7 +293,10 @@ public class AiBudgetGuard {
      */
     public static final int UNPROMPTED_SHARE_PERCENT = 25;
 
-    /** I messaggi della giornata in chat ({@code DayBookends}): l'apertura, la chiusura, il check-up, il sonno. */
+    /**
+     * I messaggi della giornata in chat scritti dal modello ({@code DayBookends}): dal 01/12 la chiusura sola
+     * ({@code service:day-close}); fino ad allora anche l'apertura, la risposta al check-up e il sonno.
+     */
     static final String DAY_MESSAGE_PREFIX = SERVICE_PREFIX + "day-";
 
     /** La domanda del coach su una nota da ricontrollare ({@code NoteFollowUp}). */
@@ -299,8 +304,10 @@ public class AiBudgetGuard {
 
     /**
      * Se una riga è lavoro che l'app fa da sola e che l'atleta legge (27/11): tutta la corsia dei commenti ({@code advice:}:
-     * i riquadri della Home, anche il bottone del riquadro del cibo che l'atleta preme, l'efficacia di un allenamento, il
-     * perché del controllo del mattino), un messaggio della giornata, la domanda su una nota. Non il resto della corsia del
+     * i riquadri della Home, l'efficacia di un allenamento, il perché del controllo del mattino), un messaggio della giornata,
+     * la domanda su una nota. Non il bottone del riquadro del cibo dal 01/12 (Davide: <i>«va conteggiato sul suo budget, non
+     * su quello automatico»</i>): l'ha chiesto l'atleta, ed è una riga senza corsia, {@code nutrition-asked}, come una
+     * domanda. Non il resto della corsia del
      * servizio (il riassunto della chat, la lettura degli esercizi, le note unite o divise, i nomi degli sport, i tempi
      * degli infortuni): costa pochi centesimi al mese, e
      * senza le zone degli esercizi o le note in ordine si fermerebbero il dolore e la settimana. La query della pagina
@@ -314,7 +321,7 @@ public class AiBudgetGuard {
 
     /**
      * Se quello che l'app fa da sola è fermo adesso per questo atleta (27/11): la parte automatica di oggi o la spesa del
-     * piano. Per chi deve decidere se aspettarsi un messaggio del modello ({@code DayBookends.openingExpected}) senza
+     * piano. Per chi deve decidere se preparare un messaggio del modello (la buonanotte, {@code DayBookends.close}) senza
      * prenotare una chiamata.
      */
     public boolean unpromptedStopped(UUID userId) {

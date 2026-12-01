@@ -507,6 +507,15 @@ public class ActivityService {
     }
 
     /**
+     * L'ultimo allenamento dell'atleta, per inizio: dove porta «Guarda com'è andata» sotto il messaggio dopo un allenamento
+     * (01/12, {@code ActivityController.lastWorkout}).
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> lastWorkoutOf(UUID userId) {
+        return activities.findFirstByUserIdOrderByStartTimeDescIdDesc(userId).map(Activity::getId);
+    }
+
+    /**
      * La seduta di palestra dietro a una riga di {@code activities}, se c'e' (24/10): il .FIT caricato dalla pagina della
      * seduta torna li', e non sulla pagina della riga compagna, che ha la durata e nient'altro.
      */

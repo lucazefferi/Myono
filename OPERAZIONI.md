@@ -1470,7 +1470,8 @@ rimesso a null fa solo ripassare il riordino. In sola lettura: `SELECT count(*) 
 users;` e `SELECT count(*) FROM ai_memory WHERE follow_up_question IS NOT NULL AND resolved_at IS NULL;` (le note chieste e
 ancora aperte).
 
-**V223: l'apertura e la chiusura della giornata** (09/11, DECISIONI 2026-11-09 (15)). Riscrive il `CHECK` di
+**V223: l'apertura e la chiusura della giornata** (09/11, DECISIONI 2026-11-09 (15); dal 01/12 il buongiorno è di Java e la
+risposta al check-up non c'è più: vale la nota di V269). Riscrive il `CHECK` di
 `coach_nudges.kind` con tre motivi nuovi, `DAY_OPEN`, `DAY_CLOSE` e `CHECKUP_REPLY`. Istantanea. Si annulla senza danni:
 un'immagine di prima non scrive quei motivi. **Da guardare, perché costa**: ogni cinque minuti (`app.day-bookends.every`) il
 lavoro `DayBookends.writeDue` scrive, a chi è attivo negli ultimi sette giorni e non l'ha ancora avuto, il buongiorno (dalle
@@ -3606,6 +3607,28 @@ brusco perde al più l'ultimo minuto); `App opening not counted for user <id>` u
 primi giorni la pagina «App» ha pochi atleti attivi e «chi torna» a zero: le aperture partono con il deploy. L'informativa
 passa alla **1.37** (le aperture e i contatori anonimi, 90 giorni). Tornare a una versione di prima regge: le tabelle nuove
 non le legge nessuno.
+
+**V269: il messaggio dopo un allenamento, e i messaggi della giornata che diventano due** (01/12, DECISIONI 2026-12-01 (14)).
+Riscrive il `CHECK` di `coach_nudges.kind` con il motivo nuovo `WORKOUT_DONE`, tenendo `CHECKUP_REPLY` e `SLEEP_REPLY` che il
+codice non scrive più ma che hanno ancora righe (le toglie la pulizia dei trenta giorni; dopo il 31/12 si possono togliere dal
+`CHECK` con una migrazione), e crea l'indice `idx_activities_created_at` su `activities(created_at)`: la sola cosa che non è
+istantanea - un indice su una tabella piena, con il suo `statement_timeout` di dieci minuti; su qualche decina di migliaia di
+righe sono secondi. Si annulla senza danni: un'immagine di prima non scrive `WORKOUT_DONE` e non usa l'indice.
+**Il lavoro nuovo, `WorkoutCheers.cheerDue`**, ogni minuto (`app.workout-cheers.every`, `PT1M`) su ogni istanza: una query
+sola per tutti gli atleti sugli allenamenti entrati fra sei ore e cinque minuti fa, cominciati nelle ultime 24 ore, senza il
+loro messaggio; il motivo in `coach_nudges` è il segno che con due istanze lo scrive una sola. Nessuna chiamata al modello.
+**Da guardare**: nel registro `Workout messages written: N` quando ne scrive (niente quando non ce ne sono), e `The message
+after a workout failed` per un allenamento che non è andato (il giro dopo riprova, finché è nelle sei ore). Si spegne senza
+un rilascio con `WORKOUT_CHEERS_ENABLED=false` (al prossimo riavvio). In sola lettura: `SELECT count(*) FROM coach_nudges WHERE
+kind = 'WORKOUT_DONE' AND created_at > now() - interval '1 day';`. **E i messaggi della giornata**: `DayBookends.writeDue`
+scrive il buongiorno con Java (nessuna chiamata: `service:day-open`, `service:day-checkup` e `service:day-sleep` non compaiono
+più in `ai_calls`) e la chiusura con il modello (`service:day-close`); la domanda su una nota è un messaggio suo dopo il
+buongiorno (`service:note-follow-up`). Il parere sul cibo non si scrive più da solo: le righe `advice:box-nutrition` finiscono,
+e al loro posto `nutrition-asked`, una per tocco di «Come sto andando oggi?», nella spesa dell'atleta e non nella parte
+automatica. Per vedere se una giornata normale sta nel 25%: `SELECT feature, count(*) FROM ai_calls WHERE created_at >
+now() - interval '1 day' AND (feature LIKE 'advice:%' OR feature LIKE 'service:day-%' OR feature = 'service:note-follow-up')
+GROUP BY feature;`, e nel registro le righe `AI request refused: unprompted_spend_day_reached`, che dovrebbero diventare rare.
+Niente da fare su Railway.
 
 **V266, V267 e V268: la natura di un infortunio, i DOMS, e «ci convivo»** (30/11, DECISIONI 2026-11-30 (8), DA-FARE §115). V266 aggiunge
 `athlete_injuries.nature` (nullabile, con il suo `CHECK`): istantanea; gli infortuni aperti si rileggono una volta, alla prima

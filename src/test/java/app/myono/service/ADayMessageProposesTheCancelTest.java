@@ -30,7 +30,6 @@ import app.myono.model.SessionKind;
 import app.myono.model.SportType;
 import app.myono.repository.CoachNudgeRepository;
 import app.myono.repository.UserActivitySummaryRepository;
-import app.myono.service.DayBookends.Moment;
 import app.myono.service.SessionVerdicts.One;
 import app.myono.service.SessionVerdicts.Verdict;
 
@@ -55,13 +54,12 @@ class ADayMessageProposesTheCancelTest {
     private OneShotCoach coach;
     private ChatService chat;
     private SessionVerdicts verdicts;
-    private app.myono.repository.ChatMessageRepository messages;
     private DayBookends bookends;
 
     @BeforeEach
     void setUp() {
         AthleteClock clock = mock(AthleteClock.class);
-        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ROME, FRIDAY, LocalTime.of(8, 5)));
+        when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ROME, FRIDAY, LocalTime.of(20, 5)));
         claims = mock(CoachNudgeRepository.class);
         when(claims.claim(any(), anyString(), anyString())).thenReturn(true);
         coach = mock(OneShotCoach.class);
@@ -74,12 +72,9 @@ class ADayMessageProposesTheCancelTest {
         when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
         NoteFollowUp followUps = mock(NoteFollowUp.class);
         when(followUps.questionFor(eq(ATHLETE), any())).thenReturn(Optional.empty());
-        messages = mock(app.myono.repository.ChatMessageRepository.class);
-        when(messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(any(),
-                any(), anyString(), any())).thenReturn(Optional.empty());
         verdicts = mock(SessionVerdicts.class);
         bookends = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users, checkIns,
-                followUps, mock(AiBudgetGuard.class), messages, mock(HealthSleepService.class), true, verdicts);
+                followUps, mock(AiBudgetGuard.class), mock(CoachNudges.class), mock(AthleteLanguage.class), true, verdicts);
     }
 
     private void rules(Verdict today, Verdict tomorrow) {
@@ -93,37 +88,37 @@ class ADayMessageProposesTheCancelTest {
     @DisplayName("le regole annullano le due Forze: «CANCEL: 1, 2» diventa la proposta con la carta, e la riga non si legge")
     void theRulesCancelAndTheCardFollows() {
         rules(Verdict.CANCEL, Verdict.CANCEL);
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
-                "Buongiorno 🌧️ Con il dolore forte di ieri, oggi la Forza si annulla, e domani anche.\n\nCANCEL: 1, 2", null)));
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
+                "Buonanotte 🌧️ Con il dolore forte di ieri, oggi la Forza si annulla, e domani anche.\n\nCANCEL: 1, 2", null)));
         when(chat.proposeCancelsFromTheDay(ATHLETE, List.of(TODAY_GYM, TOMORROW_GYM))).thenReturn(true);
 
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
 
-        verify(chat).fromTheCoach(ATHLETE, "Buongiorno 🌧️ Con il dolore forte di ieri, oggi la Forza si annulla, e domani anche.",
-                List.of(), null, ChatMessage.OfTheDay.OPENING, null);
+        verify(chat).fromTheCoach(ATHLETE, "Buonanotte 🌧️ Con il dolore forte di ieri, oggi la Forza si annulla, e domani anche.",
+                List.of(), null, ChatMessage.OfTheDay.CLOSING, null);
         verify(chat).proposeCancelsFromTheDay(ATHLETE, List.of(TODAY_GYM, TOMORROW_GYM));
-        verify(claims).claim(ATHLETE, "DAY_OPEN", DayBookends.CANCEL_SUBJECT + TODAY_GYM);
+        verify(claims).claim(ATHLETE, "DAY_CLOSE", DayBookends.CANCEL_SUBJECT + TODAY_GYM);
     }
 
     @Test
     @DisplayName("le regole tengono le sedute: «annulla la Forza» non si scrive, e nessuna proposta")
     void aCancelAgainstTheRulesIsWithheld() {
         rules(Verdict.KEEP, Verdict.KEEP);
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
                 "Buongiorno 🌧️ Visto il fastidio agli ischiocrurali, oggi annulla la Forza, senza spostarla.\nCANCEL: 1", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
         verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any(), any());
         verify(chat, never()).proposeCancelsFromTheDay(any(), any());
-        verify(claims).release(ATHLETE, "DAY_OPEN", "2026-11-27");
+        verify(claims).release(ATHLETE, "DAY_CLOSE", "2026-11-27");
     }
 
     @Test
     @DisplayName("le regole alleggeriscono oggi e tengono domani: «CANCEL: 1» non propone niente, il numero non esiste")
     void onlyWhatTheRulesCancelIsNumbered() {
         rules(Verdict.EASE, Verdict.KEEP);
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
                 "Buongiorno ☀️ Oggi la Forza più leggera, domani come da piano.\nCANCEL: 1", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
@@ -146,40 +141,35 @@ class ADayMessageProposesTheCancelTest {
         assertThat(worse.mayCancel()).as("il dolore è salito dopo il No: è cambiato").isTrue();
         when(verdicts.of(eq(ATHLETE), any())).thenReturn(List.of(kept));
 
-        DayBookends.DaySessions block = bookends.sessionsFor(ATHLETE, new AthleteNow(ROME, FRIDAY, LocalTime.of(8, 5)),
-                Moment.OPENING);
+        DayBookends.DaySessions block = bookends.sessionsFor(ATHLETE, new AthleteNow(ROME, FRIDAY, LocalTime.of(20, 5)));
 
         assertThat(block.numbered()).isEmpty();
         assertThat(block.text()).contains("today, STRENGTH, STRENGTH: keep it as planned (kept by the athlete");
         assertThat(DayBookends.againstTheRules("Oggi annulla la Forza.", block.ruled())).isNotNull();
     }
 
+    /**
+     * Fino al 01/12 il blocco portava anche il messaggio della giornata di prima («YOUR PREVIOUS DAY MESSAGE»): il buongiorno
+     * del modello leggeva la buonanotte di ieri, e viceversa. Il buongiorno di Java non consiglia niente, e la riga è andata.
+     */
     @Test
-    @DisplayName("il messaggio riceve le regole di ogni seduta e il messaggio di prima")
-    void theMessageReadsTheRulesAndTheMessageBefore() {
+    @DisplayName("la buonanotte riceve le regole di ogni seduta, e non più un messaggio di prima")
+    void theMessageReadsTheRules() {
         rules(Verdict.CANCEL, Verdict.KEEP);
-        ChatMessage evening = new ChatMessage(UUID.randomUUID(), UUID.randomUUID(), ATHLETE, ChatMessage.Role.ASSISTANT,
-                "Buonasera 🌙 Domani la forza: evita il pendulum squat.");
-        when(messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(
-                eq(ATHLETE), eq(ChatMessage.Role.ASSISTANT), eq(ChatMessage.markOf(ChatMessage.OfTheDay.CLOSING)), any()))
-                .thenReturn(Optional.of(evening));
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString()))
-                .thenReturn(Optional.of(new OneShotCoach.Said("Buongiorno ☀️", null)));
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString()))
+                .thenReturn(Optional.of(new OneShotCoach.Said("Buonanotte 🌙", null)));
 
         bookends.writeDueFor(ATHLETE);
 
         ArgumentCaptor<String> rules = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<String> context = ArgumentCaptor.forClass(String.class);
-        verify(coach).writeForTheChat(eq(ATHLETE), eq("day-open"), rules.capture(), context.capture());
-        assertThat(rules.getValue()).contains("CANCEL:").contains("The app decides").contains("YOUR PREVIOUS DAY MESSAGE");
+        verify(coach).writeForTheChat(eq(ATHLETE), eq("day-close"), rules.capture(), context.capture());
+        assertThat(rules.getValue()).contains("CANCEL:").contains("The app decides").doesNotContain("YOUR PREVIOUS DAY MESSAGE");
         assertThat(context.getValue()).contains("THE APP'S RULES FOR TODAY'S AND TOMORROW'S SESSIONS")
                 .contains("- 1. today, STRENGTH, STRENGTH: cancel it")
                 .contains("- tomorrow, STRENGTH, STRENGTH: keep it as planned")
-                .contains("YOUR PREVIOUS DAY MESSAGE (last evening)").contains("evita il pendulum squat");
-        assertThat(bookends.rulesFor(ATHLETE, Moment.CHECKUP)).as("le regole valgono anche per la risposta al check-up")
-                .contains("The app decides");
+                .doesNotContain("YOUR PREVIOUS DAY MESSAGE");
         assertThat(DayBookends.cut("Testo.\n**CANCEL:** 2").numbers()).containsExactly(2);
         assertThat(DayBookends.cut("Testo.\n**CANCEL:** 2").text()).isEqualTo("Testo.");
-        assertThat(Set.of()).isEmpty();
     }
 }

@@ -310,7 +310,7 @@ public final class BodyPages {
         public Diet() {
             when(scanner.isAvailable()).thenReturn(true);
             app.myono.controller.DietPlanController controller = new app.myono.controller.DietPlanController(
-                    scanner, store, signedIn(), athlete(), food.filler, food.comments,
+                    scanner, store, signedIn(), athlete(), food.filler,
                     mock(app.myono.controller.PhotoUploadLimit.class),
                     mock(app.myono.controller.PhotoIntake.class), trash);
             mvc = MockMvcBuilders.standaloneSetup(controller).build();

@@ -58,7 +58,6 @@ class TheFreeHomeIsWrittenByTheCodeTest {
 
         assertThat(free.needingAdvice(ATHLETE, mock(app.myono.dto.DashboardSummary.class), Map.of(),
                 null)).isEmpty();
-        assertThat(free.nutritionAdviceDue(ATHLETE, null)).isFalse();
         for (DashboardBox box : DashboardBox.values()) {
             GymCoachReply reply = free.generate(ATHLETE, box, false);
             assertThat(reply.isAnswered()).isFalse();

@@ -125,12 +125,14 @@ class NoteFollowUpTest {
         NoteFollowUp followUps = new NoteFollowUp(memories, pains, injuries, coach);
         AthleteNow now = new AthleteNow(ROME, TODAY, LocalTime.of(8, 0));
 
-        assertThat(followUps.questionFor(ATHLETE, now)).hasValue("Come va il gomito, fa ancora male dopo le partite?");
+        assertThat(followUps.questionFor(ATHLETE, now)).map(OneShotCoach.Said::text)
+                .hasValue("Come va il gomito, fa ancora male dopo le partite?");
         verify(memories).ask(elbow.id(), ATHLETE, "Come va il gomito, fa ancora male dopo le partite?");
 
         when(memories.pendingQuestion(eq(ATHLETE), any())).thenReturn(Optional.of(
                 new AiMemoryRepository.PendingQuestion(elbow.id(), "Come va il gomito?")));
-        assertThat(followUps.questionFor(ATHLETE, now)).as("la stessa di stamattina").hasValue("Come va il gomito?");
+        // Dal 01/12 la domanda è un messaggio suo, dopo il buongiorno: una già fatta oggi non si rifà, né si ripete.
+        assertThat(followUps.questionFor(ATHLETE, now)).as("una sola al giorno").isEmpty();
         verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(any(), anyString(), anyString(), anyString());
     }
 

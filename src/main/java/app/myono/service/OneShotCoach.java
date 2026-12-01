@@ -115,8 +115,8 @@ public class OneShotCoach {
     }
 
     /**
-     * Un messaggio che il coach scrive in chat da solo, a un'ora sua (09/11: l'apertura e la chiusura della giornata,
-     * {@link DayBookends}). Lo stesso giro di un commento - le regole, il confine sulla salute, il controllo e la riscrittura,
+     * Un messaggio che il coach scrive in chat da solo, a un'ora sua (09/11: dal 01/12 la chiusura della giornata,
+     * {@link DayBookends}, e la domanda su una nota, {@link NoteFollowUp}). Lo stesso giro di un commento - le regole, il confine sulla salute, il controllo e la riscrittura,
      * le date in parole - ma pagato nella corsia del lavoro dell'applicazione ({@link AiBudgetGuard#reserveService}): non lo
      * ha chiesto l'atleta, e i sedici commenti della home sono dei riquadri. E il testo, non l'HTML: un messaggio della
      * chat si salva come testo e lo disegna la pagina.

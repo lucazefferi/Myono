@@ -272,7 +272,16 @@
         <section th:replace="~{fragments/pain-ask :: painAsk}"></section>
     </th:block>
 
-    <th:block th:if="${painAsk == null}"
+    <!--/* Il mattino prima del check-up (01/12, Davide: «buongiorno, nome utente, compila il checkup così iniziamo la
+         giornata»): al posto del commento in testa l'invito scritto da Java, con la porta del check-up, e nient'altro -
+         non il commento di ieri, non la nota di riserva. Fatto il check-up, o arrivato un allenamento di oggi, torna il
+         commento (DashboardCommentService.awaitsTheCheckUp). La riga per chiedere resta: la carta Oggi ce l'ha sempre. */-->
+    <th:block th:if="${painAsk == null and loadInvite != null}">
+        <div th:replace="~{fragments/box-comment :: invite}"></div>
+        <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
+    </th:block>
+
+    <th:block th:if="${painAsk == null and loadInvite == null}"
               th:with="loadBox=${T(app.myono.model.DashboardBox).LOAD},
                        hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                        loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">

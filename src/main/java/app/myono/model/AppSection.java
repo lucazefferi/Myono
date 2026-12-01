@@ -53,7 +53,12 @@ public enum AppSection {
     OPEN_WORKOUT("/allenamento/aperto", "chat.link.openWorkout"),
     // «Com'è adesso?» su un dolore o un infortunio aperto (16/11, la carta con i tre bottoni colorati): la pagina dove stanno.
     PAINS("/storico/infortuni", "chat.link.pains"),
-    OPEN_LIVE("/allenamento/corsa?da=home", "chat.link.openWorkout");
+    OPEN_LIVE("/allenamento/corsa?da=home", "chat.link.openWorkout"),
+    // Il buongiorno di Java (01/12, CoachNudges.morning): il foglio del check-up aperto, come la porta della Home senza script.
+    CHECK_UP("/check-up?compila=true", "chat.link.checkUp"),
+    // Il messaggio dopo un allenamento (01/12, WorkoutCheers, Davide: «guarda com'è andata la tua seduta»): un indirizzo fisso
+    // che porta all'ultimo allenamento di chi lo tocca, cercato in quel momento (ActivityController.lastWorkout).
+    LAST_WORKOUT("/allenamento/ultimo", "chat.link.lastWorkout");
 
     private final String path;
     private final String labelKey;

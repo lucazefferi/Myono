@@ -146,7 +146,12 @@ public class ChatMessage {
      * chat corta ogni nuovo messaggio lo manda indietro e si perdono»).
      */
     public enum OfTheDay {
-        OPENING("sun"), CLOSING("moon"), CHECKUP("check"), SLEEP("moon");
+        OPENING("sun"), CLOSING("moon"),
+        /**
+         * La risposta al check-up e il messaggio sul sonno, che dal 01/12 non si scrivono più (DECISIONI 2026-12-01 (14)):
+         * restano per i messaggi già scritti, che portano il segno e si leggono per nome ({@link #markedAs}).
+         */
+        CHECKUP("check"), SLEEP("moon");
 
         private final String icon;
 

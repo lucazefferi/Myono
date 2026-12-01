@@ -62,6 +62,17 @@ public class ActivityController {
         this.currentUserProvider = currentUserProvider;
     }
 
+    /**
+     * «Guarda com'è andata», il bottone sotto il messaggio dopo un allenamento (01/12, {@code WorkoutCheers}): un indirizzo
+     * fisso, come ogni bottone della chat, che porta all'ultimo allenamento di chi lo tocca - cercato adesso, per atleta - o
+     * allo storico se non ce n'è (cancellato nel frattempo). Lo stesso schema di {@code /allenamento/aperto}.
+     */
+    @GetMapping("/allenamento/ultimo")
+    public String lastWorkout() {
+        return activities.lastWorkoutOf(currentUserProvider.get().id())
+                .map(id -> "redirect:/activities/" + id).orElse("redirect:/sessions");
+    }
+
     @GetMapping("/activities/{id}")
     public String detail(@PathVariable UUID id, @RequestParam(required = false) String dati, Model model) {
         CurrentUser user = currentUserProvider.get();
