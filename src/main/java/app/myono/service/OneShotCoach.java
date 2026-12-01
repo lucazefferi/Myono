@@ -295,7 +295,9 @@ public class OneShotCoach {
             // Le date in numeri che il modello ha lasciato, nelle parole dei giorni (28/10, Luca: «Basta menzionare le date
             // numeriche»): la regola e' nel prompt (AthleteLanguage), e qui il server la fa rispettare.
             answer = DaysInWords.inWords(answer, clock.today(userId), speaks);
-            return new Written(answer, null, diagnosis ? speaks : null);
+            // La nota sempre (01/12, Luca: «sempre», «interessa tutelarci legalmente»): sotto ogni testo che il coach scrive
+            // qui, non solo dove il controllo ha visto una diagnosi.
+            return new Written(answer, null, speaks);
 
         } catch (RuntimeException e) {
             log.warn("One-shot coach reply failed for user {}: {}", userId, e.toString());

@@ -129,7 +129,10 @@ method for the guard and the «Utenti» page, 30/11). The usage bar every athlet
   segno sul messaggio (`ChatMessage.noteTheDiagnosis`), in un HTML salvato il paragrafo di `noteParagraph` - e una diagnosi
   non deve mai coprire una dieta o un farmaco accanto (`SecondCheck.verdictIn`). **E mai «non serve il medico»** (01/12):
   `Crossing.NO_DOCTOR`, un elenco chiuso di frasi e il verdetto `NODOCTOR`, si riscrive come una dieta; il coach dice cosa
-  potrebbe essere o di andare dal medico o dal fisioterapista, mai che non serve. **I divieti stanno in
+  potrebbe essere o di andare dal medico o dal fisioterapista, mai che non serve. **E la nota è sempre** (01/12, dopo; Luca:
+  *«interessa tutelarci legalmente»*): `OneShotCoach` la mette sotto ogni testo che scrive e la chat sotto ogni risposta del
+  coach, senza guardare il verdetto; una superficie nuova che mostra un testo del coach la porta sempre, e un testo salvato
+  prima la riceve dalla pagina (`coachNote`, `ThemeAdvice`). **I divieti stanno in
   `HEALTH_BOUNDARY`, gli obblighi in `SecureCoachPrompt.WHEN_IT_HURTS`**, e solo dove si parla all'atleta (la chat,
   `OneShotCoach`): una superficie che trascrive, riassume o scrive JSON non li riceve, o un'ipotesi del coach finisce in
   una nota come un fatto (revisione del 15/11). Una superficie nuova che parla all'atleta li aggiunge prima di

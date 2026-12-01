@@ -229,6 +229,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (7) — Il coach non promette più che «il check del giorno proporrà la modifica»: dice quello che l'app fa davvero
 - 2026-12-01 (8) — In palestra la proposta segue il numero del dolore: forte si toglie, medio si sostituisce, lieve si alleggerisce
 - 2026-12-01 (9) — Anche la scheda nuova segue il numero del dolore: da 6 nessun esercizio della zona, da 3 a 5 niente di pesante, da 1 a 2 tutto
+- 2026-12-01 (10) — La nota «A scopo puramente informativo» sta sotto ogni testo del coach, non solo dove c'è una diagnosi
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56564,3 +56565,27 @@ dolori aperti: 7, 4 e 2). Viste rosse con il filtro di prima.
 
 **Non fatto, e perché.** Le schede già scritte non si riscrivono: la fascia vale per le schede nuove, e la seduta di quelle vecchie
 la sistema la schermata (2026-12-01 (8)).
+## 2026-12-01 (10) — La nota «A scopo puramente informativo» sta sotto ogni testo del coach, non solo dove c'è una diagnosi
+
+**Da dove viene.** Dalla mattina dell'01/12 una diagnosi non ferma più la risposta: passa con la nota sotto (2026-12-01 (3)).
+Luca, guardando cosa restava della seconda chiamata al modello: *«che senso ha avere la seconda chiamata al modello se tanto
+poi comunque lo facciamo passare? Non ha più senso mettere semplicemente, direttamente, sempre non sono un dispositivo
+medico?»*. Alla mia obiezione che una nota fissa non la legge più nessuno: *«A noi non interessa la legga, interessa
+tutelarci legalmente»*. E dove: *«Home, chat e letture referti»*.
+
+**Cosa cambia.** La nota - «A scopo puramente informativo.» e la frase fissa, da una costante sola - non dipende più dal
+verdetto del controllo:
+- **i commenti della Home, il giudizio di una seduta, i messaggi della giornata e la lettura di un referto**, che passano da
+  `OneShotCoach`, la portano sempre in fondo al loro HTML;
+- **in chat** sta sotto ogni risposta del coach (`ChatHistoryService`), nella lingua del messaggio se la porta, altrimenti
+  in quella della pagina;
+- **la lettura di un referto scritta prima** non la ha nel suo HTML, e la mette la pagina (`reports/report.html`, dal modello
+  `coachNote` di `ThemeAdvice`): una volta sola.
+
+**Non fatto, e perché.** Un commento della Home scritto prima del rilascio resta senza nota finché non si riscrive, al più
+un giorno. **Il verdetto `DIAGNOSIS` del secondo controllo c'è ancora e non serve più a niente**: riconosce, e la nota c'è
+comunque. Toglierlo, con il segno sul messaggio della chat e le parole di salute che fanno partire la seconda chiamata sui
+commenti della Home (resterebbero cibo e farmaci), è il passo dopo, da fare a parte: tocca codice scritto poche ore prima da
+un'altra sessione, e su un punto serve Davide - senza quel verdetto nessun controllo guarda se il coach legge un segnale
+d'allarme come un muscolo (oggi lo vede e lo lascia passare con la nota). Non sono un legale: la nota è una frase, e la
+tutela vera sta anche nei termini d'uso.
