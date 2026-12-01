@@ -89,7 +89,8 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
     void forEverybodyElseThePagesDoNotExist() throws Exception {
         CurrentUserPrincipal plain = who(athlete);
         mvc.perform(get("/non-esiste").with(user(plain))).andExpect(status().isNotFound()).andExpect(view().name("error/404"));
-        for (String path : new String[] {"/admin/utenti", "/admin/app", "/admin/app?giorni=7", "/admin/qualcosa"}) {
+        for (String path : new String[] {"/admin/utenti", "/admin/app", "/admin/app?giorni=7", "/admin/costi",
+                "/admin/costi?vista=tutto", "/admin/qualcosa"}) {
             mvc.perform(get(path).with(user(plain))).andExpect(status().isNotFound()).andExpect(view().name("error/404"));
         }
         mvc.perform(post("/admin/utenti/{id}/piano", athlete).param("piano", "PREMIUM").with(user(plain)).with(csrf()))
@@ -102,6 +103,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
 
         mvc.perform(get("/admin/utenti")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
         mvc.perform(get("/admin/app")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/admin/costi")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
 
         String page = mvc.perform(get("/profile").with(user(plain))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -136,8 +138,16 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         assertThat(app).as("«App» senza la barra in basso").doesNotContain("class=\"bottom-bar\"")
                 .doesNotContain("id=\"actions-bar\"");
         mvc.perform(get("/admin/app").param("giorni", "boh").with(user(admin))).andExpect(status().isOk());
+        // «Costi» (01/12): ogni periodo, e uno che non c'è, è la pagina intera e senza cache, senza la barra in basso.
+        for (String range : new String[] {"g", "s", "m", "tutto", "boh"}) {
+            String costs = mvc.perform(get("/admin/costi").param("vista", range).with(user(admin)))
+                    .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(costs).as("«Costi» " + range).contains("</main>", "/js/app-", "id=\"andamento\"")
+                    .doesNotContain("class=\"bottom-bar\"");
+        }
         String drawer = mvc.perform(get("/profile").with(user(admin))).andReturn().getResponse().getContentAsString();
-        assertThat(drawer).contains("/admin/utenti", "/admin/app").as("le altre pagine la tengono")
+        assertThat(drawer).contains("/admin/utenti", "/admin/app", "/admin/costi").as("le altre pagine la tengono")
                 .contains("class=\"bottom-bar\"");
     }
 

@@ -177,6 +177,17 @@ public class AiSpendMeter {
                 row.todayUnpromptedOut()));
     }
 
+    /**
+     * Quanto costano in dollari delle righe del registro di un modello, con le regole del menu e della pagina «Utenti»: una
+     * riga senza modello al prezzo della chat, un modello che la tabella non ha vale zero. Per la pagina «Costi» e il suo
+     * lavoro di notte (01/12, {@link AiCostDays}): un prezzo solo, o la storia direbbe un'altra cifra del menu per lo
+     * stesso giorno.
+     */
+    public BigDecimal ledgerDollars(String model, long input, long cached, long output) {
+        BigDecimal priced = dollars(model == null ? chatModel : model, input, cached, output);
+        return priced == null ? BigDecimal.ZERO : priced;
+    }
+
     private String modelOf(app.myono.repository.AdminUsersRepository.Spend row) {
         return row.model() == null ? chatModel : row.model();
     }

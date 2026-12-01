@@ -687,7 +687,7 @@
         <span class="menu-label" th:text="#{menu.trash}">Bin</span>
     </a>
 
-    <!--/* «Utenti» e «App», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regole 9 e 10): due voci, ognuna una pagina
+    <!--/* «Utenti», «App» e dal 01/12 «Costi», solo per gli admin (22/11, DECISIONI 2026-11-21 (8), regole 9 e 10): ognuna una pagina
          sua. Lo decide il server dalla sessione (AdminPagesAdvice, adminPages); per chiunque altro le voci non ci sono, e
          le pagine rispondono «Non trovato» (AdminGate). Mai un comando in chat: il coach queste pagine non le vede. */-->
     <details class="menu-group" th:if="${adminPages == true}"
@@ -702,6 +702,10 @@
         <a th:href="@{/admin/app}"
            th:attr="aria-current=${currentPath == '/admin/app'} ? 'page' : null"
            th:text="#{menu.admin.app}">App</a>
+        <!--/* «Costi» (01/12, Davide): la spesa del modello nei mesi accanto agli utenti Pro; anche dal riquadro qui sopra. */-->
+        <a th:href="@{/admin/costi}"
+           th:attr="aria-current=${currentPath == '/admin/costi'} ? 'page' : null"
+           th:text="#{menu.admin.costs}">Costs</a>
     </details>
 
     <span class="menu-sep"></span>

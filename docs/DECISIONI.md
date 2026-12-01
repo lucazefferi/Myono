@@ -1185,6 +1185,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (4) — Con i soli commenti fermi il riquadro tiene l'ultimo e porta alla chat, con il giorno vero; il menu sempre in dollari; «Utenti» a venti per pagina con «oggi» dalla partenza del piano
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
 - 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
+- 2026-12-01 (15) — La pagina «Costi» degli admin: la spesa del modello nei mesi, accanto agli utenti Pro
 - 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione non si riscrive più per note e sedute spostate, e una riscrittura sola
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
@@ -56815,3 +56816,46 @@ del consiglio di ieri, che l'atleta non vede - ora una domanda del consiglio in 
   la prima sincronizzazione che porta settimane di storico.
 - **Il numero nella settimana conta tutti gli allenamenti di ogni sport**, anche quelli scritti a mano: è l'impegno della
   settimana, che Davide vuole celebrare, non il volume di una disciplina.
+
+## 2026-12-01 (15) — La pagina «Costi» degli admin: la spesa del modello nei mesi, accanto agli utenti Pro
+
+**Da dove viene.** Davide, il 01/12: *«Nella sezione dei costi in alto della barra laterale voglio che entri in collegamento a
+una pagina che vediamo solo noi admin che mostra i costi registrati nei mesi passati, fai un grafico con storico che mette sia
+numero di utenti pro e costo giornaliero, settimanale, mensile. Così vediamo come vanno le spese in relazione al numero di
+utenti.»* Il mock è stato approvato; sullo stile: *«Non ce ne frega niente lo stile bento, galassia, una roba che vediamo solo
+noi admin»* - quindi le classi di casa e niente lavoro sullo stile.
+
+**Il problema che la pagina aveva prima di nascere.** Il riquadro del menu diceva oggi e il mese, letti da `ai_calls`; ma il
+registro si tiene 90 giorni (`NightlyJobs.purgeOldAiCalls`), e quanti erano i Pro in un giorno passato non lo dice nessuna
+tabella: il piano di un account è quello di adesso. Una storia dei costi letta dal registro sarebbe finita a tre mesi, e senza
+gli utenti accanto.
+
+**Cosa cambia.**
+- **`ai_cost_days` (V270)**: una riga per giorno di Roma, con la spesa in dollari, le chiamate, i token e `pro_users`. Niente
+  id, niente di personale, e nessuno la cancella: 365 righe l'anno, ed è la storia che la pagina esiste per mostrare.
+- **Un lavoro di notte, alle 03:15, prima della pulizia del registro** (`AiCostDays.snapshot`, `app.ai.cost-days-cron`): scrive
+  ieri con i Pro di quel momento e riempie i giorni ancora nel registro che la tabella non ha, senza i Pro. I dollari sono quelli
+  del menu (`AiSpendMeter.ledgerDollars`: una riga senza modello al prezzo della chat, un modello senza prezzo zero), o la storia
+  direbbe un'altra cifra per lo stesso giorno. **I Pro si contano con una query** con la regola di `AthletePlans`: il Pro
+  salvato è Pro (la prova è solo del Gratuito), tranne un admin attivo «Senza limiti»; mai un piano chiesto per account.
+- **La pagina `/admin/costi`**, sotto `AdminGate` come «Utenti» e «App» (per chiunque altro «Non trovato»), nel gruppo «Admin»
+  del cassetto e da «Storico dei costi» in fondo al riquadro «Consumo AI» - una riga a tutta larghezza e non il riquadro intero,
+  che dentro ha una tabella da leggere. In cima ieri con i suoi Pro e la spesa per Pro; l'andamento per giorno (30), settimana
+  (26), mese (12) o tutto, la spesa a sinistra e i Pro a destra nel colore di dettaglio, **con un buco dove i Pro non si sanno,
+  mai uno zero**, e il dito che dice data, spesa e Pro (la regola dei grafici del 22/11); «Questo mese» con la stima a fine mese
+  al passo di adesso e quanta parte del tetto del mese di un Pro (`app.ai.month-usd.pro`) è la spesa per Pro; «I mesi» in una
+  tabella. Oggi, e ieri prima della notte, si contano dal vivo dal registro, e prima della prima notte tutti i giorni del registro.
+  Le somme per giorno, settimana e mese le fa PostgreSQL, con l'ultimo valore saputo dei Pro di ogni periodo; Java mette i
+  prezzi. Niente cache: sono dati di tutti.
+
+**Non fatto, e perché.**
+- **I Pro dei giorni prima del 01/12 non si sanno, e restano vuoti.** Si potrebbero ricostruire da `account_changes` (V246), ma
+  dal 22/11 soltanto, e la prova e i piani assegnati a mano prima di allora non ci sono: un numero ricostruito a metà sarebbe
+  peggio di un buco. La pagina lo dice sotto la tabella.
+- **Gli utenti attivi non si contano** accanto ai Pro: la richiesta era la spesa in rapporto ai Pro, e una colonna che nessuna
+  pagina legge non si scrive.
+- **La spesa per Pro è la spesa di tutti divisa per i Pro**, Gratuito, prova e admin compresi: è il conto che dice se i Pro
+  pagano il modello di tutti, non quanto spende un Pro (quello lo dice «Utenti», atleta per atleta).
+- **Un prezzo cambiato non riscrive i giorni passati**: ogni riga tiene il prezzo della sua notte, come una fattura.
+- **La migrazione è la V270**: scritta come V270 su un ramo a parte mentre un altro prendeva la V269, rinumerata
+  all'unione con il messaggio dopo l'allenamento (V269), senza buchi.
