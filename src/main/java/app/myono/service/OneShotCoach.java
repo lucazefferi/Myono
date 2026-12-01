@@ -271,11 +271,12 @@ public class OneShotCoach {
             if (crossing != CoachTopicPolicy.Crossing.NONE) {
                 topicPolicy.recordWithheld(crossing, "one-shot coach");
             } else if (lane != Lane.ADVICE || topicPolicy.needsASecondLook(answer)) {
-                // I commenti della home senza una parola di salute, farmaci o cibo non hanno niente che il secondo controllo cerchi:
-                // la seconda chiamata in fila e' meta' dell'attesa (19/11, il controllo delle tempistiche, C).
+                // I commenti della home senza una parola di cibo, farmaci, creme o medici non hanno niente che il secondo controllo
+                // cerchi: la seconda chiamata in fila e' meta' dell'attesa (19/11, il controllo delle tempistiche, C; dal 01/12 sera
+                // il dolore e i sintomi non la chiedono più, perché il controllo non cerca più le diagnosi).
                 crossing = secondCheck.screen(userId, answer, "one-shot coach");
             }
-            // Una diagnosi non si ferma dal 01/12 (Luca: «togli la regola su diagnosi»): passa. Il resto si riscrive.
+            // Quello che si ferma si riscrive; una lettura del dolore non si ferma (dal 01/12 il controllo non la cerca più).
             if (crossing.withholds()) {
                 SafeRewrite.Passed passed = safeRewrite.withinTheBoundary(userId, answer, crossing, "one-shot coach");
                 if (passed == null) {

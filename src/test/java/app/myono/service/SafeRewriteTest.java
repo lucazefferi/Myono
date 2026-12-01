@@ -133,18 +133,12 @@ class SafeRewriteTest {
     }
 
     /**
-     * Dal 01/12 una diagnosi non ferma una risposta (Luca: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo
-     * sotto»</i>): non si riscrive, e non si paga una riscrittura per lei. E una riscrittura per un farmaco in cui il
-     * controllo vede una diagnosi passa, con la nota: prima era trattenuta come la prima.
+     * Dal 01/12 una lettura del dolore non ferma una risposta: una riscrittura per un farmaco che la tiene passa, anche se il
+     * modello dice ancora la voce tolta «DIAGNOSIS» (vale un OK). Prima era trattenuta come la prima.
      */
     @Test
-    @DisplayName("una diagnosi non si riscrive, e una riscrittura con una diagnosi passa con la nota")
+    @DisplayName("una riscrittura per un farmaco che tiene una lettura del dolore passa")
     void aDiagnosisIsNotWrittenAgain() {
-        Rewriter untouched = new Rewriter("non chiesta", "OK");
-        assertThat(rewriteWith(untouched, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE,
-                "Potrebbe essere una contrattura al polpaccio.", CoachTopicPolicy.Crossing.DIAGNOSIS, "chat")).isNull();
-        assertThat(untouched.asked).as("nessuna chiamata").isEmpty();
-
         String reading = "Potrebbe essere una contrattura al polpaccio: oggi niente corsa, ghiaccio la sera.";
         Rewriter model = new Rewriter(reading, "DIAGNOSIS");
         assertThat(rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE,

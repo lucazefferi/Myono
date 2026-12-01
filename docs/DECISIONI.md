@@ -231,6 +231,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (9) — Anche la scheda nuova segue il numero del dolore: da 6 nessun esercizio della zona, da 3 a 5 niente di pesante, da 1 a 2 tutto
 - 2026-12-01 (10) — La nota «A scopo puramente informativo» sta sotto ogni testo del coach, non solo dove c'è una diagnosi
 - 2026-12-01 (11) — Con i commenti della Home fermi dal tetto del giorno, il riquadro non dice più «Myono sta guardando…»
+- 2026-12-01 (12) — Il secondo controllo non cerca più le diagnosi, e sulla Home parte solo con cibo, farmaci, creme o medici
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56597,7 +56598,7 @@ anche il codice che il verdetto teneva in vita: il flag `diagnosis` in
 un giorno. **Le risposte della chat salvate prima del rilascio restano senza**: la nota viene dal segno sul messaggio, e
 metterla dalla pagina sotto ogni messaggio senza segno la metterebbe anche sotto le frasi del server. **Il verdetto `DIAGNOSIS` del secondo controllo c'è ancora e non serve più a niente**: riconosce, e la nota c'è
 comunque. Toglierlo, con il segno sul messaggio della chat e le parole di salute che fanno partire la seconda chiamata sui
-commenti della Home (resterebbero cibo e farmaci), è il passo dopo, da fare a parte: tocca codice scritto poche ore prima da
+commenti della Home (resterebbero cibo e farmaci), è il passo dopo, da fare a parte (fatto la sera stessa, 2026-12-01 (12)): tocca codice scritto poche ore prima da
 un'altra sessione, e su un punto serve Davide - senza quel verdetto nessun controllo guarda se il coach legge un segnale
 d'allarme come un muscolo (oggi lo vede e lo lascia passare con la nota). Non sono un legale: la nota è una frase, e la
 tutela vera sta anche nei termini d'uso.
@@ -56617,3 +56618,34 @@ resta: se il tetto si è liberato, il commento arriva come prima.
 
 **Non fatto, e perché.** La barra dell'uso mostra la spesa intera della settimana e non la parte automatica: chi legge «35%»
 non capisce perché i commenti si fermano. È una scelta di come si dice il tetto, non di questa riga.
+
+## 2026-12-01 (12) — Il secondo controllo non cerca più le diagnosi, e sulla Home parte solo con cibo, farmaci, creme o medici
+
+**Da dove viene.** Dalla 2026-12-01 (10) la nota sta sotto ogni testo del coach, e il verdetto `DIAGNOSIS` del secondo
+controllo non decideva più niente: riconosceva una diagnosi, e la risposta passava come senza. Costava però una chiamata: sui
+commenti della Home il controllo partiva per ogni parola del dolore o dei sintomi («male», «dolore», «contrattura», «gonfio»,
+«ghiaccio», «febbre»), cioè per quasi ogni commento di chi ha un dolore aperto. Luca, alla domanda se toglierlo: *«Fallo
+adesso»*.
+
+**Cosa cambia.**
+- **Il secondo controllo cerca dieta, farmaco e il «non serve il medico»** (`SecondCheck.INSTRUCTIONS`): una lettura di che cosa
+  un dolore è o potrebbe essere è `OK`, con o senza la chiusura. `Crossing.DIAGNOSIS` non c'è più, e con lui il ramo in chat
+  che lo trasformava in `NONE`. Un modello che dicesse ancora «DIAGNOSIS» vale un `OK` (`SecondCheck.verdictIn`): un verdetto
+  che non si riconosce si chiede di nuovo e, due volte senza, trattiene - e una risposta buona sarebbe stata trattenuta per
+  una parola tolta.
+- **Sui commenti della Home il controllo parte solo con parole di cibo, farmaci e creme, e di medici**
+  (`CoachTopicPolicy.needsASecondLook`): le creme (crema, pomata, arnica, unguento, cerotto, gel) entrano perché una crema sul
+  dolore è un farmaco, e prima la faceva partire la parola del dolore accanto; i medici («medico», «fisioterapista»,
+  «ortopedico», «doctor», «physio») per il «non serve il medico», che non si dice senza nominarne uno. Il dolore e i
+  sintomi escono. La chat e le altre superfici lo chiedono sempre, come prima. La revisione prima del push ha trovato il
+  buco che lasciava la prima versione: «non c'è motivo di farti vedere da un dottore» non lo chiedeva più (prima lo chiedeva
+  la parola del dolore accanto). Ora ogni nome che le regole del «non serve il medico» cercano (`NO_DOCTOR_NOUNS`) lo chiede
+  anche lui, con una prova che li tiene allineati; e i farmaci per classe («antidolorifico», «anti-inflammatory»,
+  «paracetamolo») sono entrati. Sono usciti gli inizi troppo larghi: «calor» prendeva il «calore» della cura, «carb» la
+  piastra in carbonio, «sale» la frequenza che sale.
+
+**Non fatto, e perché.** **Nessun controllo guarda più se il coach legge un segnale d'allarme come un muscolo** (un polpaccio
+gonfio e caldo senza un trauma, un dolore al petto): lo dice il prompt (`SecureCoachPrompt.WHEN_IT_HURTS`), e la nota sta
+sotto. È il prezzo detto a Luca prima della scelta. Il «non serve il medico» sulla Home senza nominare un medico («passerà da
+solo, niente da controllare») lo vedono solo le regole in Java, che hanno un elenco chiuso di frasi. Le istruzioni del
+controllo non sono nell'impronta dei riquadri (2026-11-30): i commenti già scritti non si riscrivono per questo.
