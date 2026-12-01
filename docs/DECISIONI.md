@@ -56584,7 +56584,11 @@ verdetto del controllo:
 - **la lettura di un referto e il riepilogo di una seduta scritti prima** non la hanno nel loro HTML, e la mette la pagina
   (`reports/report.html`, `fragments/workout-tracker.html`, dal modello `coachNote` di `ThemeAdvice`): una volta sola.
 
-Con la revisione (`/code-review`) è uscito anche il codice che il verdetto teneva in vita: il flag `diagnosis` in
+La revisione indipendente prima del push ne ha trovati due: «Vuoi che guardi più indietro?», la frase del server al posto
+di un «non ho i dati» del modello, prendeva la nota (`lookingFurtherHasNoNote`); e i riquadri della Home rimandavano la nota
+nel prompt dei riquadri vicini e del consiglio di ieri (`DashboardCommentService`, ora con `withoutTheNote` come
+`HomeAndChat`): testo fisso pagato a ogni riscrittura, e un invito a ricopiarlo. Con la revisione (`/code-review`) è uscito
+anche il codice che il verdetto teneva in vita: il flag `diagnosis` in
 `ChatService` e il componente `diagnosis` di `SafeRewrite.Passed`.
 
 **Non fatto, e perché.** Un commento della Home scritto prima del rilascio resta senza nota finché non si riscrive, al più

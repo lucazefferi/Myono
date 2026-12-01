@@ -723,6 +723,7 @@ public class ChatService {
                     topicPolicy.recordNoData("chat");
                     answer = instead;
                     offered.clear();
+                    serverWrote = true;
                 } else {
                     lookedAtLine = lookedAt.caption(lastSessions, read, now.zone(), now.today(), speaks);
                 }
