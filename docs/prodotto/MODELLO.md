@@ -945,7 +945,7 @@ una riga `chat` del registro, nello stesso secchio di una domanda scritta (`LIMI
   due cose si dicono separate; con un dolore forte o un infortunio la seduta non si fa com'è (si toglie, o si cambia con una
   che risparmia quel posto), con uno medio più facile e più corta, con uno lieve come prevista; la palestra resta, e gli
   esercizi che caricano la zona si tolgono con un dolore forte o un infortunio, si sostituiscono con uno medio, si alleggeriscono
-  con uno lieve (Luca, 01/12); un alleggerimento già fatto o proposto si giudica invece di
+  con uno lieve o un infortunio, come propone la schermata della seduta (Luca, 01/12); un alleggerimento già fatto o proposto si giudica invece di
   inventarne un altro; e se è la seduta di oggi è la prima cosa da dire. Il modello lo dice a parole: le sedute le cambia
   Java. Prima i dolori e le sedute erano due blocchi lontani, e metterli insieme toccava al modello: con il polpaccio a 8 la
   Home diceva «pronto».
@@ -1643,7 +1643,9 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
 In palestra (06/10, lotto 2) il modello non calcola chili: sopra ogni esercizio che carica la zona l'avviso lo scrive
 il server: la causa, a che carico scendere («a 50 kg», dall'ultima volta senza chili nella scheda, le ripetizioni a corpo
 libero) e «Applico le modifiche?», con «Abbassa», «Decido io» e la sostituzione (06/11; era «Usa 50 kg» / «Tieni 62,5 kg»); dopo
-la scelta l'avviso non c'è più. Il coach della palestra legge «EASED ON PURPOSE» su un esercizio alleggerito - dal 06/11 anche su
+la scelta l'avviso non c'è più. **Dal 01/12 la proposta segue il numero** (Luca): da 6 in su «Toglilo per oggi», da 3 a 5
+sostituirlo (il bottone pieno), da 1 a 2 abbassare del 10% (`GymPain.Proposal`, `GymPain.MILD_KEEPS`); un infortunio, i DOMS e la
+stanchezza alleggeriscono come prima. Il coach dice lo stesso a parole (`ScheduledSessions.HURTS_TODAY`). Il coach della palestra legge «EASED ON PURPOSE» su un esercizio alleggerito - dal 06/11 anche su
 uno fatto più leggero a mano sotto l'avviso - così non lo prende per un passo indietro.
 
 Un «sì» sotto la domanda del numero non la chiude: chiede il numero. Il modello non chiede il numero e non cambia le

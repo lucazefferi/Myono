@@ -152,9 +152,9 @@ class TheCoachReadsTheScheduleOfTodayTest {
         assertThat(ScheduledSessions.HURTS_TODAY.replaceAll("\\s+", " "))
                 .as("la palestra resta, e gli esercizi sulla zona cambiano per fascia (Luca, 01/12)")
                 .contains("A gym session stays")
-                .contains("with a strong pain or an injury that still limits, leave them out")
+                .contains("with a strong pain, leave them out")
                 .contains("with a moderate pain, swap each for one that spares that place")
-                .contains("with a mild pain, lighter loads");
+                .contains("with a mild pain or an injury that still limits, lighter loads");
         assertThat(text.toString().substring(text.indexOf("(tomorrow)")))
                 .as("la palestra del busto non carica il polpaccio").doesNotContain("HURTS:");
 

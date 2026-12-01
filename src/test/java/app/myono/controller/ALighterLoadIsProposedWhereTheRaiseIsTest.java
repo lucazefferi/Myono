@@ -113,6 +113,37 @@ class ALighterLoadIsProposedWhereTheRaiseIsTest {
                 .contains(">Sostituisci con un altro esercizio</button>");
     }
 
+    /**
+     * Dal 01/12 la proposta segue la fascia del dolore (Luca): con un dolore medio la sostituzione è il bottone pieno; con uno
+     * forte «Toglilo per oggi», e l'esercizio tolto ha la riga che lo dice e «Rimetti».
+     */
+    @Test
+    @DisplayName("dolore medio: la sostituzione è il bottone pieno; dolore forte: «Toglilo per oggi», poi «Rimetti»")
+    void theBoxFollowsThePain() {
+        GymPain.Advice moderate = new GymPain.Advice("Lo sostituisco?", List.of(
+                new GymPain.Button(GymPain.Choice.EASE, "Abbassa", false),
+                new GymPain.Button(GymPain.Choice.KEEP, "Decido io", false)), null, null, true);
+        String box = TemplatePages.element(card(page(moderate), squat), "class=\"coach-raise-ask pain-advice\"");
+        assertThat(box).contains("class=\"btn btn-primary btn-sm pain-swap\"")
+                .contains(">Sostituisci con un altro esercizio</button>")
+                .containsPattern("class=\"btn btn-secondary btn-sm\"\\s+type=\"submit\"\\s*>Abbassa</button>");
+
+        GymPain.Advice strong = new GymPain.Advice("Lo tolgo?", List.of(
+                new GymPain.Button(GymPain.Choice.LEAVE_OUT, "Toglilo per oggi", true),
+                new GymPain.Button(GymPain.Choice.KEEP, "Decido io", false)), null);
+        assertThat(TemplatePages.element(card(page(strong), squat), "class=\"coach-raise-ask pain-advice\""))
+                .contains("value=\"LEAVE_OUT\"").contains(">Toglilo per oggi</button>")
+                .contains("class=\"btn btn-secondary btn-sm pain-swap\"");
+
+        WorkoutExerciseLogView leftOut = new WorkoutExerciseLogView(UUID.randomUUID(), "Leg extension", null, false, null,
+                false, List.of(TrackerPages.serie(false)), true, null);
+        WorkoutSessionView withIt = new WorkoutSessionView(workout.id(), "Ipertrofia", workout.startedAt(), null, null, null,
+                List.of(leftOut), null);
+        String outCard = card(new TrackerPages().with(withIt).open(withIt.id()).page(), leftOut);
+        assertThat(TemplatePages.element(outCard, "class=\"coach-raise-ask pain-advice\""))
+                .contains(">Tolto per oggi</p>").contains("value=\"PUT_BACK\"").contains(">Rimetti</button>");
+    }
+
     @Test
     @DisplayName("«Fallo con Goblet squat» arriva al servizio come LIGHTEN, e il nome lo prende lui dalla scheda")
     void theSwapIsTheHeavyLegsOne() {

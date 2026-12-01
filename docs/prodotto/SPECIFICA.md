@@ -1195,6 +1195,12 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-11-06 (25)).
 > **[v4.471] (2026-11-06)** **Le icone della barra in basso vibrano anche al tocco veloce**, e la vibrazione è più forte; **il
 > microfono dal «+» ascolta dopo mezzo secondo** di dito fermo, non dopo un secondo (`docs/DECISIONI.md`, 2026-11-06 (24)).
+> **[v4.664] (2026-12-01)** **L'avviso del dolore in palestra propone secondo il numero** (Luca: *«Dolore forte sarebbe meglio
+> togliere esercizi che caricano, dolore medio sostituire dolore leggero alleggerite»*): da 6 a 10 «Toglilo per oggi» o «Decido
+> io», con la sostituzione sotto; da 3 a 5 la sostituzione è il bottone pieno («Lo sostituisco?»), con «Abbassa» e «Decido io»;
+> da 1 a 2 «Abbassa» del 10%, che prima non avvisava. Un infortunio, i DOMS e la stanchezza dei giorni prima alleggeriscono come
+> prima. L'elenco in cima alla scheda dice «evita», «sostituisci» o «alleggerisci» di conseguenza. Sostituisce, di [v4.470], «a che
+> carico scendere» per ogni dolore (`docs/DECISIONI.md`, 2026-12-01 (8)).
 > **[v4.470] (2026-11-06)** **L'avviso del dolore dice a che carico scendere** («a 50 kg», «a 48, 64 e 80 kg», «a 80 kg
 > (l'ultima volta 100 kg)», «le ripetizioni a 12») **e dopo «Abbassa» o «Decido io» non c'è più**: l'esercizio torna corto, e che
 > è stato abbassato resta scritto sulla riga. «Rimetti» non c'è più. Sostituisce, di [v4.468], «di quanto abbassare» e il

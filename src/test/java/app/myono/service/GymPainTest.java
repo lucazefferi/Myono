@@ -191,48 +191,66 @@ class GymPainTest {
         return gymPain.forWorkout(ATHLETE, List.of(exercise), NOW, java.util.Locale.ITALIAN).get(exercise.id());
     }
 
+    /**
+     * Dal 01/12 la proposta segue la fascia (Luca: <i>«Dolore forte sarebbe meglio togliere esercizi che caricano, dolore
+     * medio sostituire dolore leggero alleggerite»</i>). Con un dolore medio la proposta è sostituirlo: la sostituzione è il
+     * bottone pieno, e «Abbassa» resta come seconda strada.
+     */
     @Test
-    @DisplayName("ginocchio 4/10 e uno squat da 62,5: quanto abbassare, «Abbassa» o «Decido io», la causa a parole e non la regola")
+    @DisplayName("ginocchio 4/10 e uno squat: sostituirlo è la proposta, «Abbassa» la seconda strada, la causa a parole")
     void aModeratePainOnASquat() {
         hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 4, 1);
         GymPain.Advice advice = adviceFor(exercise("Barbell_Squat", null,
                 set("62.5", "62.5", false), set("62.5", "62.5", false)));
 
-        // Luca, 02/11: la regola («con un dolore da 3 a 5 su 10 ci si allena, con il 20% in meno») è un segreto industriale.
-        // 06/11, Davide: «questo esercizio carica una zona che ti fa male, consiglio di abbassare il carico [...] applico le
-        // modifiche?», con di quanto, e «abbassa» «decido io».
+        // Luca, 02/11: la regola è un segreto industriale; la causa si dice a parole.
         assertThat(advice.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato sinistro): ti"
-                + " consiglio di abbassare il carico a 50\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
+                + " consiglio di sostituirlo con uno che non carica quella zona. Lo sostituisco?");
+        assertThat(advice.swapFirst()).as("la sostituzione è il bottone pieno").isTrue();
         assertThat(advice.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
+        assertThat(advice.buttons()).extracting(GymPain.Button::primary).containsExactly(false, false);
         assertThat(advice.lighter()).as("senza alternativa nella scheda: il foglio «Sostituisci per oggi»").isNull();
         assertThat(advice.buttons()).extracting(GymPain.Button::action)
                 .containsExactly(GymPain.Choice.EASE, GymPain.Choice.KEEP);
     }
 
+    /** Con un dolore forte la proposta è toglierlo per oggi (01/12), detto ieri o cinque giorni fa. */
     @Test
-    @DisplayName("7/10 detto ieri: metà carico, o saltarlo; detto cinque giorni fa: il 20% in meno")
-    void aSeverePainHalvesTheLoadForThreeDays() {
-        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 1);
-        GymPain.Advice early = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(early.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato destro): ti"
-                + " consiglio di abbassare il carico a 31\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?"
-                + " Se preferisci saltarlo, non spuntare le serie.");
+    @DisplayName("7/10: «Toglilo per oggi» o «Decido io», con la sostituzione sotto; detto ieri o cinque giorni fa")
+    void aSeverePainLeavesTheExerciseOut() {
+        for (int daysAgo : new int[] {1, 5}) {
+            hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, daysAgo);
+            GymPain.Advice advice = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
+            assertThat(advice.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato destro):"
+                    + " con un dolore forte ti consiglio di toglierlo per oggi, o di sostituirlo con uno che non carica quella"
+                    + " zona. Lo tolgo?");
+            assertThat(advice.buttons()).extracting(GymPain.Button::label).containsExactly("Toglilo per oggi", "Decido io");
+            assertThat(advice.buttons()).extracting(GymPain.Button::action)
+                    .containsExactly(GymPain.Choice.LEAVE_OUT, GymPain.Choice.KEEP);
+            assertThat(advice.buttons().get(0).primary()).isTrue();
+            assertThat(advice.swapFirst()).isFalse();
+        }
+    }
 
-        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 5);
-        GymPain.Advice later = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(later.text()).contains("abbassare il carico a 50\u00a0kg");
-        assertThat(later.text()).as("con il 20% in meno non si propone di saltarlo").doesNotContain("saltarlo");
+    /** Con un dolore lieve si alleggerisce (01/12): fino ad allora un dolore da 1 a 2 non avvisava. */
+    @Test
+    @DisplayName("2/10: alleggerirlo, il 10% in meno, con «Abbassa» o «Decido io»")
+    void aMildPainLightensIt() {
+        hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 2, 1);
+        GymPain.Advice advice = adviceFor(exercise("Barbell_Squat", null, set("60", "60", false)));
+        assertThat(advice.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato sinistro): ti"
+                + " consiglio di abbassare il carico a 54\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
+        assertThat(advice.buttons()).extracting(GymPain.Button::action)
+                .containsExactly(GymPain.Choice.EASE, GymPain.Choice.KEEP);
+        assertThat(advice.swapFirst()).isFalse();
     }
 
     @Test
-    @DisplayName("una panca non carica il ginocchio; un dolore da 1 a 2 non avvisa; un esercizio finito nemmeno")
+    @DisplayName("una panca non carica il ginocchio; un esercizio finito non avvisa")
     void noAdviceWhereItDoesNotBelong() {
         hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 5, 1);
         assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false)))).isNull();
         assertThat(adviceFor(exercise("Barbell_Squat", null, set("60", "60", true)))).isNull();
-
-        hurts(BodyArea.KNEE, BodyArea.Side.LEFT, 2, 1);
-        assertThat(adviceFor(exercise("Barbell_Squat", null, set("60", "60", false)))).isNull();
     }
 
     /** Scelto, il riquadro non c'è più (06/11, Davide: «Una volta che utente decide non serve più mostrare questo»). */
@@ -248,11 +266,12 @@ class GymPainTest {
     @Test
     @DisplayName("serie con carichi diversi: ognuno; un piegamento senza carico: a quante ripetizioni")
     void mixedLoadsAndNoLoad() {
-        hurts(BodyArea.WRIST, BodyArea.Side.NONE, 4, 1);
+        // Un infortunio alleggerisce del 20% come prima (01/12): è la strada su cui si provano i chili scritti.
+        injured(BodyArea.WRIST, BodyArea.Side.NONE);
         GymPain.Advice mixed = adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null,
                 set("60", "60", false), set("65", "65", false)));
         assertThat(mixed.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
-        assertThat(mixed.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (polso): ti consiglio di"
+        assertThat(mixed.text()).isEqualTo("Questo esercizio carica la zona di un infortunio aperto (polso): ti consiglio di"
                 + " abbassare il carico a 48 e 52\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
 
         // «Da 48 a 80 kg» si leggeva come una salita (06/11, la piramide del banco): i carichi uno per uno, nell'ordine delle
@@ -268,7 +287,7 @@ class GymPainTest {
                         null, (short) 60, false)), false, null, false, false, "Pushups", null, null);
         GymPain.Advice bodyweight = adviceFor(pushUps);
         // Dal 06/11 dice a quanto (Davide: «È meglio dire a che carico consigli»): a corpo libero, le ripetizioni.
-        assertThat(bodyweight.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (polso): ti consiglio di"
+        assertThat(bodyweight.text()).isEqualTo("Questo esercizio carica la zona di un infortunio aperto (polso): ti consiglio di"
                 + " abbassare le ripetizioni a 12 o di sostituirlo con uno più leggero. Applico le modifiche?");
         assertThat(bodyweight.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
     }
@@ -282,18 +301,18 @@ class GymPainTest {
     @Test
     @DisplayName("uno squat senza chili nella scheda: a che carico dall'ultima volta, o «il carico»; «Abbassa» o «Decido io»")
     void aSquatWithoutLoadsSaysHowMuch() {
-        hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 3, 1);
+        injured(BodyArea.KNEE, BodyArea.Side.RIGHT);
         app.myono.dto.WorkoutSetLogView empty = new app.myono.dto.WorkoutSetLogView(UUID.randomUUID(), "5", null,
                 (short) 180, "5", null, (short) 180, false);
         var squat = exercise("Barbell_Squat", null, empty, empty);
         GymPain.Advice fromLastTime = gymPain.forWorkout(ATHLETE, List.of(squat), NOW, java.util.Locale.ITALIAN,
                 asked -> java.util.Map.of(squat.id(), new java.math.BigDecimal("60"))).get(squat.id());
-        assertThat(fromLastTime.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato destro):"
+        assertThat(fromLastTime.text()).isEqualTo("Questo esercizio carica la zona di un infortunio aperto (ginocchio, lato destro):"
                 + " ti consiglio di abbassare il carico a 48\u00a0kg (l'ultima volta 60\u00a0kg) o di sostituirlo con uno più"
                 + " leggero. Applico le modifiche?");
 
         GymPain.Advice advice = adviceFor(squat);
-        assertThat(advice.text()).isEqualTo("Questo esercizio carica una zona che ti fa male (ginocchio, lato destro): ti"
+        assertThat(advice.text()).isEqualTo("Questo esercizio carica la zona di un infortunio aperto (ginocchio, lato destro): ti"
                 + " consiglio di abbassare il carico o di sostituirlo con uno più leggero. Applico le modifiche?");
         assertThat(advice.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
         assertThat(advice.buttons().get(0).action()).isEqualTo(GymPain.Choice.EASE);
@@ -587,14 +606,15 @@ class GymPainTest {
         ranARace(YESTERDAY);
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, 1);
         GymPain.Advice severe = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(severe.text()).as("il dolore da 7 lascia metà, non metà del 20% in meno")
-                .contains("abbassare il carico a 31\u00a0kg");
+        assertThat(severe.text()).as("il dolore da 7 decide: toglierlo (01/12)").contains("toglierlo per oggi");
         assertThat(severe.text()).contains("una zona che ti fa male").doesNotContain("allenato ieri");
+        assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW)).as("metà, non metà del 20% in meno")
+                .contains(PainAdaptation.SEVERE_KEEPS);
 
         hurts(BodyArea.KNEE, BodyArea.Side.RIGHT, 4, 1);
         GymPain.Advice even = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
-        assertThat(even.text()).as("il 20% una volta sola").contains("abbassare il carico a 50\u00a0kg");
-        assertThat(even.text()).as("a parità, il dolore detto dall'atleta").contains("una zona che ti fa male");
+        assertThat(even.text()).as("a parità, il dolore detto dall'atleta: sostituirlo")
+                .contains("una zona che ti fa male").contains("sostituirlo con uno che non carica quella zona");
     }
 
     @Test

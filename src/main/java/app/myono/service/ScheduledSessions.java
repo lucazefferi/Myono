@@ -107,9 +107,9 @@ public class ScheduledSessions {
             + " gym: with a strong pain (6 or more) or an injury that still limits, not as planned - leave it out, or swap it"
             + " for something that spares that place; with a moderate pain (3 to 5), easier and shorter, stopping if it gets"
             + " worse; with a mild one (1 or 2), as planned, stopping if it gets worse. A gym session stays, and what"
-            + " changes is the exercises of its schedule that load that place - name them: with a strong pain or an injury"
-            + " that still limits, leave them out; with a moderate pain, swap each for one that spares that place; with a"
-            + " mild pain, lighter loads. If the facts say it was already eased or a change was proposed for that pain, say"
+            + " changes is the exercises of its schedule that load that place - name them, as its own screen proposes: with"
+            + " a strong pain, leave them out; with a moderate pain, swap each for one that spares that place; with a mild"
+            + " pain or an injury that still limits, lighter loads. If the facts say it was already eased or a change was proposed for that pain, say"
             + " whether that is enough rather than inventing another change. When it is today's session, this is the first"
             + " thing to say about today.\n";
 

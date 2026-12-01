@@ -220,6 +220,19 @@ class AnExerciseEasedForAPainTest {
         assertThat(todaySquat.getPainEased()).isFalse();
     }
 
+    /** Con un dolore forte la proposta è toglierlo per oggi (01/12): il tocco lo toglie, e i carichi restano. */
+    @Test
+    @DisplayName("«Toglilo per oggi» toglie l'esercizio dalla seduta, senza toccare i carichi, e «Rimetti» lo rimette")
+    void leavingItOutTakesItOut() {
+        service.painChoice(athlete, sessionId, todaySquat.getId(), GymPain.Choice.LEAVE_OUT);
+
+        assertThat(todaySquat.isLeftOut()).isTrue();
+        assertThat(weights()).allSatisfy(kg -> assertThat(kg).isEqualByComparingTo("62.5"));
+
+        service.painChoice(athlete, sessionId, todaySquat.getId(), GymPain.Choice.PUT_BACK);
+        assertThat(todaySquat.isLeftOut()).as("«Rimetti» lo rimette").isFalse();
+    }
+
     @Test
     @DisplayName("all'inizio l'aumento del coach non si applica a un esercizio che carica la zona che fa male")
     void theRaiseIsNotAppliedUnderPain() {

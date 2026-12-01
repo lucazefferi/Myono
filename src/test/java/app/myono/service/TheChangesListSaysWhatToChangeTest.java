@@ -66,6 +66,23 @@ class TheChangesListSaysWhatToChangeTest {
                 .isEqualTo("session.changes.word.lighten");
     }
 
+    /** La parola segue la proposta del dolore (01/12): forte «evita», medio «sostituisci», lieve «alleggerisci». */
+    @Test
+    @DisplayName("la parola segue la fascia del dolore: evita, sostituisci, alleggerisci")
+    void theWordFollowsThePain() {
+        List<WorkoutExerciseLogView> exercises = List.of(exercise(SQUAT, "Squat"), exercise(STACCO, "Stacco"),
+                exercise(SPINTA, "Military press"));
+        GymPain.Advice strong = new GymPain.Advice("Lo tolgo?", List.of(new GymPain.Button(GymPain.Choice.LEAVE_OUT,
+                "Toglilo per oggi", true)), null, List.of("il polpaccio destro"));
+        GymPain.Advice moderate = new GymPain.Advice("Lo sostituisco?", List.of(), null, List.of("il ginocchio"), true);
+        Map<UUID, GymPain.Advice> advice = Map.of(SQUAT, strong, STACCO, moderate, SPINTA, pain(null, "la spalla"));
+
+        ChangesBrief brief = ChangesBrief.of(exercises, null, advice, "le gambe", WORDS).orElseThrow();
+
+        assertThat(brief.rows()).extracting(ChangesBrief.Row::wordKey).containsExactly("session.changes.word.avoid",
+                "session.changes.word.swap", "session.changes.word.lighten");
+    }
+
     @Test
     @DisplayName("tolto o sostituito si dice com'è adesso; senza niente da consigliare, niente elenco")
     void statesAndNothing() {

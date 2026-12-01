@@ -2165,6 +2165,9 @@ public class WorkoutSessionService {
                     before = heavy.replacedFrom();
                     after = heavy.name();
                     word = "session.changes.word.replaced";
+                } else if (heavy == null && pain.leavesOut()) {
+                    // Un dolore forte (01/12): la proposta è toglierlo, e l'elenco dice «evita».
+                    word = "session.changes.word.avoid";
                 } else {
                     String lighter = heavy != null && heavy.lighter() != null ? heavy.lighter()
                             : pain != null ? pain.lighter() : null;
@@ -2173,7 +2176,9 @@ public class WorkoutSessionService {
                         after = lighter;
                         word = "session.changes.word.swap";
                     } else {
-                        word = heavy != null ? "session.changes.word.avoid" : "session.changes.word.lighten";
+                        // Un dolore medio (01/12): la proposta è sostituirlo, anche senza un'alternativa nella scheda.
+                        word = heavy != null ? "session.changes.word.avoid"
+                                : pain.swapFirst() ? "session.changes.word.swap" : "session.changes.word.lighten";
                     }
                 }
                 rows.put(exercise.id(), new Row(exercise.id(), name, inWords.apply(here), before, after, word));
@@ -2652,7 +2657,7 @@ public class WorkoutSessionService {
 
     /**
      * La scelta davanti all'avviso del dolore (lotto 2, 06/10): «Abbassa» alleggerisce le serie non spuntate, «Decido io» lo
-     * ricorda. Solo su un allenamento aperto, e il carico di «Abbassa» si ricalcola qui
+     * ricorda, e dal 01/12 «Toglilo per oggi» lo toglie (la proposta di un dolore forte). Solo su un allenamento aperto, e il carico di «Abbassa» si ricalcola qui
      * dalle cause aperte ({@link GymPain#keepsNow}: il dolore, l'infortunio, i DOMS, la stanchezza dei giorni prima): dal
      * modulo arriva solo l'azione. Una causa passata nel frattempo non alleggerisce niente.
      */
@@ -2667,6 +2672,12 @@ public class WorkoutSessionService {
                         Instant.now()).ifPresent(keeps -> exercise.easeForPain(keeps,
                                 lastLoadOf(userId, exercise), gymPain.isBodyweight(exercise.getCatalogId())));
                 case KEEP -> exercise.keepForPain();
+                // Un dolore forte (01/12): tolto per oggi, come «Toglilo» delle gambe pesanti; si rimette dalla riga.
+                case LEAVE_OUT -> {
+                    undoSwap(userId, exercise);
+                    exercise.leaveOut();
+                }
+                case PUT_BACK -> exercise.putBack();
             }
         });
     }

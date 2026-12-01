@@ -227,6 +227,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (5) — Mai «non serve il medico», e niente si ferma e basta: due riscritture, e la proposta del giro resta
 - 2026-12-01 (6) — Il dolore e la seduta di oggi si leggono insieme: Java segna la seduta che carica un posto che fa male, e la condizione non lo copre
 - 2026-12-01 (7) — Il coach non promette più che «il check del giorno proporrà la modifica»: dice quello che l'app fa davvero
+- 2026-12-01 (8) — In palestra la proposta segue il numero del dolore: forte si toglie, medio si sostituisce, lieve si alleggerisce
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56457,8 +56458,8 @@ l'atleta e consigliare di conseguenza»*. Il modello aveva i dolori in un blocco
   una corsa (o un'altra seduta che non è palestra) con un dolore forte o un infortunio non si fa com'è, con uno medio più
   facile e più corta, con uno lieve come prevista fermandosi se peggiora; **la palestra resta, e cambiano gli esercizi che
   caricano la zona, per fascia** (Luca, nello stesso giro: *«Dolore forte sarebbe meglio togliere esercizi che caricano,
-  dolore medio sostituire dolore leggero alleggerite»*): forte o infortunio, si tolgono; medio, si sostituiscono con uno che
-  risparmia la zona; lieve, carichi più leggeri. Un alleggerimento già
+  dolore medio sostituire dolore leggero alleggerite»*): forte, si tolgono; medio, si sostituiscono con uno che risparmia la
+  zona; lieve o un infortunio, carichi più leggeri, come propone la schermata (2026-12-01 (8)). Un alleggerimento già
   fatto o proposto si giudica, non se ne inventa un altro; e per la seduta di oggi è la prima cosa da dire.
 - **Dove arriva**: il blocco è della chat e dei riquadri della Home (dal 13/11), quindi tutti e due. Le frasi sono
   nell'impronta dei riquadri (`PROMPT_FINGERPRINT`): ogni Home si riscrive una volta. I dolori e le sedute sono già nella sua
@@ -56472,11 +56473,8 @@ ginocchio infortunato, il dolore più forte prima; la palestra del busto domani 
 `ThePromptDecidesItsOwnGenerationTest`. Viste rosse togliendo la correzione.
 
 **Non fatto, e perché.**
-- **La schermata della palestra non segue ancora le tre fasce.** Oggi (`GymPain`) propone di abbassare il carico, con
-  un'alternativa più leggera quando c'è e «puoi anche saltarlo» con un dolore forte appena detto, e con un dolore lieve non
-  propone niente; la scheda nuova toglie solo il lavoro pesante sulla zona da 6 in su (§115 B, 30/11). Il coach dice già la
-  regola nuova a parole; portarla nella schermata e nella scheda è una regola di allenamento da decidere (Luca, e Davide per le
-  regole), chiesto «adesso o in lista?».
+- **La scheda nuova** toglie ancora solo il lavoro pesante sulla zona da 6 in su (§115 B, 30/11): le tre fasce valgono per la
+  schermata della seduta (2026-12-01 (8)), non per la scheda che il coach progetta.
 - **La frase di riserva di Java** sotto l'anello (quando il modello non risponde) non nomina ancora il dolore che carica la
   seduta di oggi: è il resto del perché del mattino, già in lista.
 - **Le sedute oltre domani** non sono segnate: il blocco è di oggi e domani; la settimana la governano le proposte di Java
@@ -56505,3 +56503,42 @@ con la regola di prima.
 **Non fatto, e perché.** Il controllo del mattino non è stato esteso alla palestra con un dolore: lì la seduta si alleggerisce
 esercizio per esercizio, ed è stato deciso stamattina (2026-12-01 (2)). Resta una regola del prompt, non un controllo del server,
 come il 01/11.
+
+## 2026-12-01 (8) — In palestra la proposta segue il numero del dolore: forte si toglie, medio si sostituisce, lieve si alleggerisce
+
+**Cosa non andava.** L'avviso sopra un esercizio che carica una zona dolente proponeva sempre la stessa cosa, abbassare il
+carico (del 20%, o della metà con un dolore da 6 in su appena detto, con «se preferisci saltarlo, non spuntare le serie»), e con
+un dolore da 1 a 2 non diceva niente. Luca: *«Dolore forte sarebbe meglio togliere esercizi che caricano, dolore medio sostituire
+dolore leggero alleggerite»*, e poi *«Porta fasce in schermata palestra»*.
+
+**Cosa cambia** (`GymPain.Proposal`, dalla fascia del dolore che decide l'esercizio):
+- **Da 6 a 10**: «Con un dolore forte ti consiglio di toglierlo per oggi, o di sostituirlo con uno che non carica quella zona. Lo
+  tolgo?», con «Toglilo per oggi» (pieno) e «Decido io»; sotto, la sostituzione di sempre. «Toglilo per oggi» è una scelta nuova
+  (`GymPain.Choice.LEAVE_OUT`): toglie l'esercizio dalla seduta come «Toglilo» delle gambe pesanti, e i carichi restano; sulla
+  carta resta la riga «Tolto per oggi» con «Rimetti» (`Choice.PUT_BACK`), che prima c'era solo per le gambe pesanti.
+- **Da 3 a 5**: «Ti consiglio di sostituirlo con uno che non carica quella zona. Lo sostituisco?», con la sostituzione come bottone
+  pieno (l'alternativa più leggera della scheda, o il foglio «Sostituisci per oggi»; `Advice.swapFirst`) e «Abbassa» e «Decido io»
+  come seconda strada.
+- **Da 1 a 2**: «Abbassa» come prima, del 10% (`GymPain.MILD_KEEPS`, lo stesso dei DOMS a 5). Fino a oggi un dolore lieve non
+  avvisava. Fuori dalla palestra un dolore lieve continua a non cambiare le sedute.
+- **Un infortunio, i DOMS e la stanchezza dei giorni prima** alleggeriscono come prima: la regola di Luca parla del dolore, e il
+  20% dell'infortunio è suo (02/11, L1).
+- **Con un dolore lieve l'aumento del coach non si applica** all'esercizio che carica la zona, come già da 3 in su
+  (`linesUnderPain`): salire di carico mentre l'avviso dice di scendere si contraddice.
+- L'elenco «Cosa ti consiglio di cambiare» in cima alla scheda dice «evita» per un dolore forte e «sostituisci» per uno medio, non
+  più «alleggerisci» per tutti.
+- La regola del coach (`ScheduledSessions.HURTS_TODAY`, 2026-12-01 (6)) dice lo stesso a parole.
+
+**Le prove.** `GymPainTest` (`aModeratePainOnASquat`, `aSeverePainLeavesTheExerciseOut`, `aMildPainLightensIt`,
+`theMorePrudentWins`; le prove dei chili scritti ora passano da un infortunio, che alleggerisce del 20% come prima),
+`AnExerciseEasedForAPainTest.leavingItOutTakesItOut`, `TheChangesListSaysWhatToChangeTest.theWordFollowsThePain`,
+`ALighterLoadIsProposedWhereTheRaiseIsTest.theBoxFollowsThePain` (la carta: il bottone pieno, «Toglilo per oggi», «Rimetti»).
+Viste rosse togliendo la correzione.
+
+**Non fatto, e perché.**
+- **La scheda nuova** che il coach progetta toglie ancora solo il lavoro pesante sulla zona da 6 in su (§115 B, 30/11): Luca ha
+  chiesto la schermata.
+- **Senza catture**: è cambiato il testo dell'avviso e quale bottone è pieno, con i bottoni e la sostituzione che c'erano già.
+  Luca ha chiesto di unire subito; da guardare alla prima seduta con un dolore.
+- **Il carico della metà** per un dolore forte appena detto resta nel conto di «Abbassa» (`keepsNow`), se l'atleta sceglie di
+  abbassare invece di toglierlo; non è più nella frase.

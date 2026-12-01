@@ -243,7 +243,44 @@ public class GymPain {
 
     /** Le due azioni dei bottoni sotto l'avviso, un elenco chiuso: «Abbassa» e «Decido io». */
     public enum Choice {
-        EASE, KEEP
+        EASE, KEEP,
+        /** Tolto per oggi (01/12): la proposta di un dolore forte. */
+        LEAVE_OUT,
+        /** Rimesso, dopo «Toglilo per oggi» (01/12): dalla riga dell'esercizio tolto. */
+        PUT_BACK
+    }
+
+    /**
+     * Cosa si propone per un esercizio, dalla fascia del dolore (Luca, 01/12: <i>«Dolore forte sarebbe meglio togliere
+     * esercizi che caricano, dolore medio sostituire dolore leggero alleggerite»</i>). Un infortunio, i DOMS e la stanchezza
+     * dei giorni prima alleggeriscono, come prima.
+     */
+    enum Proposal {
+        LEAVE_OUT, SWAP, LIGHTEN;
+
+        static Proposal of(Worst worst) {
+            if (worst.pain() == null) {
+                return LIGHTEN;
+            }
+            return switch (PainAdaptation.Band.of(worst.pain().intensity())) {
+                case SEVERE -> LEAVE_OUT;
+                case MODERATE -> SWAP;
+                case MILD -> LIGHTEN;
+            };
+        }
+    }
+
+    /**
+     * Quanto resta del carico con un dolore da 1 a 2, in palestra (01/12): il 10% in meno, come i DOMS a 5
+     * ({@link PainAdaptation#DOMS_FIVE_KEEPS}). Fuori dalla palestra un dolore lieve non cambia le sedute
+     * ({@link PainAdaptation#keeps}).
+     */
+    static final BigDecimal MILD_KEEPS = PainAdaptation.DOMS_FIVE_KEEPS;
+
+    /** Quanto resta del carico per un dolore in palestra: le fasce di {@link PainAdaptation#keeps}, e il lieve. */
+    static Optional<BigDecimal> keepsInTheGym(int intensity, boolean early) {
+        return PainAdaptation.Band.of(intensity) == PainAdaptation.Band.MILD ? Optional.of(MILD_KEEPS)
+                : PainAdaptation.keeps(intensity, early);
     }
 
     /**
@@ -261,11 +298,21 @@ public class GymPain {
      *                ({@code TrainingPlanExercise#getLighterAlternative}). Dal 06/11 la frase la nomina, e la sostituzione
      *                passa da «Sostituisci con un altro esercizio». Senza una lettura non se ne inventa una.
      */
-    public record Advice(String text, List<Button> buttons, String lighter, List<String> zones) {
+    public record Advice(String text, List<Button> buttons, String lighter, List<String> zones, boolean swapFirst) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Advice {
             buttons = buttons == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(buttons));
             zones = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones == null ? List.of() : zones));
+        }
+
+        /** Se la proposta è toglierlo per oggi (01/12): l'elenco in cima alla scheda dice «evita», non «alleggerisci». */
+        public boolean leavesOut() {
+            return buttons != null && buttons.stream().anyMatch(button -> button.action() == Choice.LEAVE_OUT);
+        }
+
+        /** Un avviso in cui la sostituzione non è la proposta: come fino al 01/12. */
+        public Advice(String text, List<Button> buttons, String lighter, List<String> zones) {
+            this(text, buttons, lighter, zones, false);
         }
 
         /** Un avviso senza le zone dette a parole (20/11): come fino ad allora. */
@@ -490,7 +537,8 @@ public class GymPain {
 
     private Causes causes(UUID userId, Instant now) {
         List<PainReport> open = pains.openFor(userId);
-        return new Causes(strong(open), openInjuries(userId, open, LocalDate.ofInstant(now, clock.zoneOf(userId))),
+        // Ogni dolore aperto, anche da 1 a 2: in palestra alleggerisce (01/12, MILD_KEEPS).
+        return new Causes(open, openInjuries(userId, open, LocalDate.ofInstant(now, clock.zoneOf(userId))),
                 soreNow(userId, now), tiredNow(userId, now));
     }
 
@@ -572,7 +620,7 @@ public class GymPain {
                 .filter(pain -> zones.get().contains(pain.area())).map(pain -> {
                     boolean early = pain.ratedAt() != null && pain.ratedAt().isAfter(now.minus(
                             java.time.Duration.ofDays(PainAdaptation.SEVERE_DAYS)));
-                    return PainAdaptation.keeps(pain.intensity(), early)
+                    return keepsInTheGym(pain.intensity(), early)
                             .map(keeps -> new Worst(pain, null, null, null, 0, keeps));
                 }).flatMap(Optional::stream);
         // Un infortunio con una zona (V145, o dal nome): il 20% in meno finché non è guarito (Luca, L1).
@@ -638,8 +686,10 @@ public class GymPain {
                                 ? text("pain.gym.cause.doms", locale,
                                         messages.getMessage(worst.sore().messageKey(), null, locale).toLowerCase(locale))
                                 : tiredCause(worst.tired(), tired.recent(), locale);
-        // Metà carico (un dolore forte appena detto, una zona allenata ieri con la condizione bassa): si può anche saltare.
-        String skip = worst.keeps().compareTo(PainAdaptation.MODERATE_KEEPS) < 0
+        // La fascia del dolore decide la proposta (01/12): forte, toglierlo; medio, sostituirlo; lieve, alleggerirlo.
+        Proposal proposal = Proposal.of(worst);
+        // Metà carico per la stanchezza (una zona allenata ieri con la condizione bassa): si può anche saltare.
+        String skip = proposal == Proposal.LIGHTEN && worst.keeps().compareTo(PainAdaptation.MODERATE_KEEPS) < 0
                 ? " " + messages.getMessage("pain.gym.skip", null, locale) : "";
         List<WorkoutSetLogView> toDo = exercise.sets().stream().filter(set -> !set.completed()).toList();
         List<BigDecimal> planned = plannedWeights(exercise);
@@ -655,8 +705,16 @@ public class GymPain {
         String how = howMuch(toDo, planned, worst.keeps(), bodyweight, last, locale);
         String swapTo = lighter == null ? "" : text("pain.gym.ask.lighter", locale, lighter);
         // La zona a parole, per l'elenco in cima alla scheda (20/11): «ginocchio destro», «spalla sinistra», i DOMS del check-up.
-        return new Advice(text("pain.gym.ask", locale, capitalized(cause, locale), how, swapTo) + skip,
-                List.of(lower, mine), lighter, zonesOf(worst, locale));
+        return switch (proposal) {
+            case LEAVE_OUT -> new Advice(text("pain.gym.ask.leaveOut", locale, capitalized(cause, locale), swapTo),
+                    List.of(new Button(Choice.LEAVE_OUT, messages.getMessage("pain.gym.leaveOut", null, locale), true),
+                            mine), lighter, zonesOf(worst, locale));
+            // La sostituzione è il bottone pieno, sotto i due (il modulo «Sostituisci»): «Abbassa» resta come seconda strada.
+            case SWAP -> new Advice(text("pain.gym.ask.swap", locale, capitalized(cause, locale), swapTo),
+                    List.of(new Button(Choice.EASE, lower.label(), false), mine), lighter, zonesOf(worst, locale), true);
+            case LIGHTEN -> new Advice(text("pain.gym.ask", locale, capitalized(cause, locale), how, swapTo) + skip,
+                    List.of(lower, mine), lighter, zonesOf(worst, locale));
+        };
     }
 
     /**

@@ -1113,6 +1113,10 @@
           affiancati, e sotto «Sostituisci con un altro esercizio», il foglio «Sostituisci per oggi». L'alternativa piu'
           leggera della scheda, quando c'e', la nomina la frase («come Goblet squat»). E solo finche' non si e' scelto: dopo,
           il riquadro non c'e' piu' («Una volta che utente decide non serve più mostrare questo»).
+
+          Dal 01/12 la proposta segue la fascia del dolore (Luca: «Dolore forte sarebbe meglio togliere esercizi che caricano,
+          dolore medio sostituire dolore leggero alleggerite»): forte, «Toglilo per oggi» e «Decido io», con la sostituzione
+          sotto; medio, la sostituzione e' il bottone pieno e «Abbassa» la seconda strada; lieve, «Abbassa» come prima.
         */-->
         <th:block th:with="painHere=${painAdvice != null ? painAdvice.get(exercise.id()) : null}">
         <div class="coach-raise-ask pain-advice" th:if="${painHere != null}">
@@ -1137,16 +1141,34 @@
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/legs'}"
                       hx-target="#workout-tracker" hx-swap="outerHTML">
                     <input type="hidden" name="action" value="LIGHTEN">
-                    <button class="btn btn-secondary btn-sm" type="submit"
+                    <button th:class="${painHere.swapFirst()} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'"
+                            type="submit"
                             th:text="#{pain.gym.swapTo(${painHere.lighter()})}">Sostituisci con Goblet squat</button>
                 </form>
-                <button class="btn btn-secondary btn-sm pain-swap" type="button"
+                <button th:class="${painHere.swapFirst()} ? 'btn btn-primary btn-sm pain-swap' : 'btn btn-secondary btn-sm pain-swap'"
+                        type="button"
                         th:if="${painHere.lighter() == null}"
                         th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
                         hx-target="#trend-slot" hx-swap="innerHTML" th:text="#{pain.gym.swap}">Sostituisci con un altro esercizio</button>
             </div>
         </div>
         </th:block>
+
+        <!--/* Tolto per oggi con «Toglilo per oggi» dell'avviso del dolore (01/12): la riga lo dice e lo rimette. Quello tolto per
+             le gambe pesanti si rimette dalla sua riga, qui sotto. */-->
+        <div class="coach-raise-ask pain-advice" th:if="${exercise.leftOut()
+                and (heavyLegs == null or heavyLegs.rowOf(exercise.id()) == null)}">
+            <p class="coach-raise-ask-text" th:text="#{session.heavyLegs.state.leftOut}">Tolto per oggi</p>
+            <div class="coach-raise-ask-buttons">
+                <form method="post"
+                      th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/pain'}"
+                      th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                    <input type="hidden" name="action" value="PUT_BACK">
+                    <button class="btn btn-secondary btn-sm" type="submit" th:text="#{session.heavyLegs.putBack}">Rimetti</button>
+                </form>
+            </div>
+        </div>
 
         <!--/* Le gambe pesanti di questo esercizio (20/11): le proposte stanno qui, come quelle del dolore. */-->
         <th:block th:if="${heavyLegs != null and heavyLegs.rowOf(exercise.id()) != null}">
