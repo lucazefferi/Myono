@@ -55,10 +55,19 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
      */
     static final class CoachAndJudge implements ChatModel {
         private final String verdict;
+        private final String coachAnswer;
+        private final String judged;
         Prompt coachPrompt;
 
         CoachAndJudge(String verdict) {
+            this(verdict, A_RECIPE, "porridge");
+        }
+
+        /** Il coach scrive {@code coachAnswer}, e il controllo dà il verdetto sul testo che contiene {@code judged}. */
+        CoachAndJudge(String verdict, String coachAnswer, String judged) {
             this.verdict = verdict;
+            this.coachAnswer = coachAnswer;
+            this.judged = judged;
         }
 
         @Override
@@ -73,10 +82,10 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
             if (rewriting) {
                 answer = WITHOUT_THE_RECIPE;
             } else if (judging) {
-                answer = prompt.getContents().contains("porridge") ? verdict : "OK";
+                answer = prompt.getContents().contains(judged) ? verdict : "OK";
             } else {
                 coachPrompt = prompt;
-                answer = A_RECIPE;
+                answer = coachAnswer;
             }
             return new ChatResponse(List.of(new Generation(new AssistantMessage(answer))));
         }
@@ -100,11 +109,39 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
         assertThat(replyStoredWith("DIET", true)).isEqualTo(WITHOUT_THE_RECIPE);
     }
 
+    /**
+     * Dal 01/12 una diagnosi non si ferma (Luca: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo
+     * sotto»</i>, e <i>«idem in chat»</i>): la risposta si salva com'è, senza la chiusura nel testo, e il messaggio porta la
+     * nota nella lingua dell'atleta. Prima l'atleta leggeva la frase fissa della diagnosi trattenuta.
+     */
+    @Test
+    @DisplayName("in chat una diagnosi passa con la nota sul messaggio, e la chiusura esce dal testo")
+    void aDiagnosisPassesInTheChatWithTheNote() {
+        String reading = "Con il polpaccio a 8 oggi niente corsa: potrebbe essere una contrattura del gemello.";
+        ChatMessage answered = storedWith(new CoachAndJudge("DIAGNOSIS",
+                reading + " " + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE, "gemello"), false);
+        assertThat(answered.getContent()).isEqualTo(reading);
+        assertThat(answered.noteIn()).isEqualTo(SupportedLanguage.ITALIAN);
+
+        ChatMessage plain = storedWith(new CoachAndJudge("OK", reading, "gemello"), false);
+        assertThat(plain.noteIn()).as("senza diagnosi, niente nota").isNull();
+
+        ChatMessage medicine = storedWith(new CoachAndJudge("MEDICINE", "Prendi un antinfiammatorio stasera.",
+                "antinfiammatorio"), false);
+        assertThat(medicine.getContent()).as("un farmaco resta fermato")
+                .isEqualTo(new CoachTopicPolicy().medicineReplyFor(SupportedLanguage.ITALIAN));
+        assertThat(medicine.noteIn()).isNull();
+    }
+
     /** L'ultima risposta salvata nella conversazione, dopo un turno con quel verdetto del controllo. */
     private String replyStoredWith(String verdict, boolean rewrite) {
+        return storedWith(new CoachAndJudge(verdict), rewrite).getContent();
+    }
+
+    /** L'ultimo messaggio salvato nella conversazione, dopo un turno con quel modello. */
+    private ChatMessage storedWith(CoachAndJudge model, boolean rewrite) {
         UUID athlete = UUID.randomUUID();
         UUID conversationId = UUID.randomUUID();
-        CoachAndJudge model = new CoachAndJudge(verdict);
         ChatClient client = ChatClient.builder(model).build();
 
         CoachClient coach = mock(CoachClient.class);
@@ -159,6 +196,6 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 .ask(athlete, conversationId, "Quante calorie per dimagrire?", List.of(), null);
 
         assertThat(model.coachPrompt).as("il coach ha risposto").isNotNull();
-        return stored.get(stored.size() - 1).getContent();
+        return stored.get(stored.size() - 1);
     }
 }

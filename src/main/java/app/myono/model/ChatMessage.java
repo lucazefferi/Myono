@@ -177,6 +177,28 @@ public class ChatMessage {
         this.links = links == null || links.isBlank() ? mark : links + "," + mark;
     }
 
+    /** Il segno della nota della diagnosi, accanto alle sezioni: lo scrive solo il server. */
+    private static final String NOTE_LINK = "NOTE:";
+
+    /**
+     * Mette sotto questa risposta la nota della diagnosi, nella lingua in cui la risposta è scritta (01/12, Luca: <i>«togli
+     * la regola su diagnosi, mettiamo un messaggio come questo sotto»</i>): il secondo controllo vi ha riconosciuto una
+     * diagnosi, e la risposta passa con la nota invece di fermarsi. Un segno fra i collegamenti e non una colonna, come il
+     * messaggio della giornata; e non una riga in {@link #content}, che torna al modello come storia (vedi {@link #lookedAt}).
+     */
+    public void noteTheDiagnosis(SupportedLanguage language) {
+        if (language == null) {
+            return;
+        }
+        String mark = NOTE_LINK + language.name();
+        this.links = links == null || links.isBlank() ? mark : links + "," + mark;
+    }
+
+    /** La lingua della nota della diagnosi sotto questa risposta, o null se non ce l'ha. */
+    public SupportedLanguage noteIn() {
+        return markedAs(NOTE_LINK, SupportedLanguage::valueOf);
+    }
+
     /** Quale messaggio della giornata è, o null. */
     public OfTheDay ofTheDay() {
         return markedAs(DAY_LINK, OfTheDay::valueOf);

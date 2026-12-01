@@ -250,7 +250,7 @@ class TheWeekRequestIsReadInAClosedListTest {
 
         // Fermato, si riscrive prima di nasconderlo (src/main/java/app/myono/service/CLAUDE.md: «rewrites before it withholds»).
         when(rewrite.withinTheBoundary(eq(ATHLETE), eq("Prendi un Oki e riposa."), eq(CoachTopicPolicy.Crossing.MEDICINE),
-                eq(WeekRequestReader.FEATURE))).thenReturn("Riposa e bevi molto.");
+                eq(WeekRequestReader.FEATURE))).thenReturn(new SafeRewrite.Passed("Riposa e bevi molto.", false));
         assertThat(reader.parse(ATHLETE, "{\"drop\":[\"S1\"],\"why\":\"Prendi un Oki e riposa.\"}", TODAY,
                 MONDAY.plusDays(6), SLOTS, TESTS).why()).isEqualTo("Riposa e bevi molto.");
     }

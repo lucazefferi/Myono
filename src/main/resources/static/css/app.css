@@ -4128,6 +4128,8 @@ label.session-keep {
     overflow: hidden;
     margin: 0;
   }
+  /* La nota della diagnosi resta sotto anche a riquadro chiuso (01/12): va con la lettura, che chiusa si vede a metà. */
+  .advice-fold .ai-feedback-body > .coach-note { display: block; }
 }
 @media (scripting: none) {
   .advice-more { display: none; }
@@ -4655,6 +4657,20 @@ strong.coach-head { font-weight: 500; }
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
   font-size: 13px;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--mut);
+}
+/*
+  La nota della diagnosi (01/12, Luca: «mettiamo un messaggio come questo sotto in caso di controllo diagnosi, in font
+  più piccolo, grigio e corsivo», e «idem in chat»): sotto una risposta in cui il secondo controllo ha visto una
+  diagnosi, in chat, nei riquadri «Myono dice» e dove il coach scrive una sola risposta. Una regola sola, per la classe
+  che scrive il server (CoachTopicPolicy.NOTE_CLASS): il grigio della casa, --mut come la riga di cosa il coach ha
+  guardato, un punto sotto il corpo di quella.
+*/
+.coach-note {
+  margin: 8px 0 0;
+  font-size: 12px;
   line-height: 1.4;
   font-style: italic;
   color: var(--mut);

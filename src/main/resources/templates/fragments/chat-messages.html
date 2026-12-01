@@ -145,6 +145,16 @@
             </div>
 
             <!--/*
+              La nota della diagnosi (01/12, Luca: «togli la regola su diagnosi, mettiamo un messaggio come questo sotto in
+              caso di controllo diagnosi, in font più piccolo, grigio e corsivo»): sotto la risposta in cui il secondo
+              controllo ha visto una diagnosi, scritta dal server dalla costante (CoachTopicPolicy.diagnosisNote). La classe
+              è la stessa dei riquadri della Home, CoachTopicPolicy.NOTE_CLASS: una regola sola in app.css.
+            */-->
+            <p class="coach-note" th:if="${message.note() != null}" th:text="${message.note()}">
+                La nota della diagnosi.
+            </p>
+
+            <!--/*
               Cosa il coach ha guardato per questa risposta, scritto dal server e non dal modello
               (LookedAt, 04/10: «ci deve essere scritto sempre in che periodo il bot ha guardato in modo
               automatico»). Testo e non HTML: la frase la compone Java dal pacchetto dei messaggi.

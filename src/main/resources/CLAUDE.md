@@ -254,6 +254,12 @@ blocco, non un alone suo altrove.
 **In Galassia i pieni sono vetro** (14/11): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 
+**La nota della diagnosi è una classe sola, `.coach-note`** (01/12, Luca: *«in font più piccolo, grigio e corsivo»*): sotto
+una risposta del coach in cui il secondo controllo ha visto una diagnosi, in chat e nei riquadri «Myono dice». 12 punti,
+corsivo, `--mut`; il testo lo scrive il server da `CoachTopicPolicy.diagnosisNote`, mai un pacchetto dei messaggi e mai il
+template. Una superficie nuova che mostra una risposta del coach la mostra con questa classe, non con uno stile suo; in un
+riquadro piegato resta visibile (`TheDiagnosisNoteIsUnderTheAnswerTest`).
+
 **Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
 piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava
 pieno nell'accento perché l'aspetto da spento l'aveva solo il salva dei fogli. Un bottone che si spegne non ha bisogno

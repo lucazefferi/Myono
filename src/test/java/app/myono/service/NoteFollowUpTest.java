@@ -121,7 +121,7 @@ class NoteFollowUpTest {
         when(memories.findOpen(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt())).thenReturn(List.of(elbow));
         when(memories.followUps(ATHLETE)).thenReturn(Map.of());
         when(coach.writeForTheChat(eq(ATHLETE), eq("note-follow-up"), eq(NoteFollowUp.QUESTION_RULES), anyString()))
-                .thenReturn(Optional.of(" Come va il gomito, fa ancora male dopo le partite? "));
+                .thenReturn(Optional.of(new OneShotCoach.Said(" Come va il gomito, fa ancora male dopo le partite? ", null)));
         NoteFollowUp followUps = new NoteFollowUp(memories, pains, injuries, coach);
         AthleteNow now = new AthleteNow(ROME, TODAY, LocalTime.of(8, 0));
 
@@ -144,7 +144,7 @@ class NoteFollowUpTest {
         when(memories.findOpen(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt())).thenReturn(List.of(elbow));
         when(memories.followUps(ATHLETE)).thenReturn(Map.of());
         when(coach.writeForTheChat(any(), anyString(), anyString(), anyString()))
-                .thenReturn(Optional.of("Ti ho scritto la nota sul gomito."));
+                .thenReturn(Optional.of(new OneShotCoach.Said("Ti ho scritto la nota sul gomito.", null)));
         NoteFollowUp followUps = new NoteFollowUp(memories, mock(PainReportRepository.class),
                 mock(AthleteInjuryRepository.class), coach);
 

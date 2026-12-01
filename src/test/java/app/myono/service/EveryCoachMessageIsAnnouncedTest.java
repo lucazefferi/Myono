@@ -47,7 +47,8 @@ class EveryCoachMessageIsAnnouncedTest {
                     assertThat(last).as("il metodo che crea un messaggio").isNotNull()
                             .matches("(?s).*\\b(storeMessage|fromTheCoach)\\($");
                 }
-                for (String method : new String[] {"private ChatMessage storeMessage(", "ChatMessage.OfTheDay ofTheDay) {"}) {
+                // Il fromTheCoach che crea il messaggio è quello con la nota della diagnosi (01/12): gli altri gli passano il lavoro.
+                for (String method : new String[] {"private ChatMessage storeMessage(", "SupportedLanguage note) {"}) {
                     int at = code.indexOf(method);
                     assertThat(at).as(method).isPositive();
                     String body = code.substring(at, code.indexOf("\n    }\n", at));

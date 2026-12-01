@@ -96,13 +96,13 @@ class DayBookendsTest {
         at(8, 5);
         when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true, false);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString()))
-                .thenReturn(Optional.of("  Buongiorno! ☀️ Visto che il ginocchio è ancora a 4…  "));
+                .thenReturn(Optional.of(new OneShotCoach.Said("  Buongiorno! ☀️ Visto che il ginocchio è ancora a 4…  ", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
         verify(chat).fromTheCoach(ATHLETE, "Buongiorno! ☀️ Visto che il ginocchio è ancora a 4…", List.of(), null,
-                app.myono.model.ChatMessage.OfTheDay.OPENING);
+                app.myono.model.ChatMessage.OfTheDay.OPENING, null);
         verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(any(), anyString(), anyString(), anyString());
         verify(claims, never()).release(any(), anyString(), anyString());
     }
@@ -117,7 +117,7 @@ class DayBookendsTest {
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
         verify(claims).release(ATHLETE, "DAY_CLOSE", "2026-11-09");
-        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any());
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any(), any());
     }
 
     /**
@@ -145,7 +145,7 @@ class DayBookendsTest {
         verify(budget, org.mockito.Mockito.atLeastOnce()).serviceCallsSince(ATHLETE, "day-open",
                 MONDAY.atStartOfDay(ROME).toInstant());
         verify(claims, org.mockito.Mockito.times(3)).release(ATHLETE, "DAY_OPEN", "2026-11-09");
-        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any());
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any(), any());
     }
 
     @Test
@@ -181,7 +181,7 @@ class DayBookendsTest {
         DailyCheckInService.DailyCheckInSaved saved = new DailyCheckInService.DailyCheckInSaved(ATHLETE);
         when(claims.claim(ATHLETE, "CHECKUP_REPLY", "2026-11-09")).thenReturn(true);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-checkup"), anyString(), anyString()))
-                .thenReturn(Optional.of("Dato che hai dormito poco, oggi le ripetute a ritmo medio."));
+                .thenReturn(Optional.of(new OneShotCoach.Said("Dato che hai dormito poco, oggi le ripetute a ritmo medio.", null)));
 
         at(7, 30);
         bookends.onCheckUp(saved);
@@ -191,7 +191,7 @@ class DayBookendsTest {
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         bookends.onCheckUp(saved);
         verify(chat).fromTheCoach(ATHLETE, "Dato che hai dormito poco, oggi le ripetute a ritmo medio.", List.of(), null,
-                app.myono.model.ChatMessage.OfTheDay.CHECKUP);
+                app.myono.model.ChatMessage.OfTheDay.CHECKUP, null);
 
         at(20, 30);
         bookends.onCheckUp(saved);
@@ -213,7 +213,7 @@ class DayBookendsTest {
                 .thenReturn(Optional.of(morning));
         when(claims.claim(ATHLETE, "SLEEP_REPLY", "2026-11-09")).thenReturn(true);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-sleep"), anyString(), anyString()))
-                .thenReturn(Optional.of("Cinque ore scarse: la soglia di oggi diventa un medio corto."));
+                .thenReturn(Optional.of(new OneShotCoach.Said("Cinque ore scarse: la soglia di oggi diventa un medio corto.", null)));
         when(sleep.nightForTheCondition(ATHLETE, MONDAY)).thenReturn(Optional.of(300));
 
         at(9, 30);
@@ -230,7 +230,7 @@ class DayBookendsTest {
         assertThat(context.getValue()).contains("YOUR GOOD MORNING")
                 .contains("il sonno di stanotte non è ancora arrivato");
         verify(chat).fromTheCoach(ATHLETE, "Cinque ore scarse: la soglia di oggi diventa un medio corto.", List.of(), null,
-                app.myono.model.ChatMessage.OfTheDay.SLEEP);
+                app.myono.model.ChatMessage.OfTheDay.SLEEP, null);
 
         when(claims.taken(ATHLETE, "SLEEP_REPLY", "2026-11-09")).thenReturn(false);
         at(20, 30);
@@ -253,7 +253,7 @@ class DayBookendsTest {
         at(8, 5);
         when(chat.measuredFactsFor(eq(ATHLETE), any())).thenReturn("- Sleep, " + RecoveryFacts.NOT_RECEIVED + ". Latest\n");
         when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of("Buongiorno."));
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said("Buongiorno.", null)));
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
         verify(claims).claim(ATHLETE, "SLEEP_REPLY", "promised:2026-11-09");
 
@@ -262,11 +262,12 @@ class DayBookendsTest {
         when(sleep.nightForTheCondition(ATHLETE, MONDAY)).thenReturn(Optional.of(300));
         when(claims.claim(ATHLETE, "SLEEP_REPLY", "2026-11-09")).thenReturn(true);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-sleep"), anyString(), anyString()))
-                .thenReturn(Optional.empty(), Optional.of("Notte corta: oggi tieni la soglia breve."));
+                .thenReturn(Optional.empty(),
+                        Optional.of(new OneShotCoach.Said("Notte corta: oggi tieni la soglia breve.", null)));
         assertThat(bookends.writeDueFor(ATHLETE)).as("il primo tentativo va a vuoto").isFalse();
         assertThat(bookends.writeDueFor(ATHLETE)).as("il giro dopo lo riprende").isTrue();
         verify(chat).fromTheCoach(ATHLETE, "Notte corta: oggi tieni la soglia breve.", List.of(), null,
-                app.myono.model.ChatMessage.OfTheDay.SLEEP);
+                app.myono.model.ChatMessage.OfTheDay.SLEEP, null);
     }
 
     /** E il buongiorno senza la notte lo dice, invece di presentare quella prima come stanotte (23/11). */
@@ -403,7 +404,7 @@ class DayBookendsTest {
         at(8, 5);
         when(claims.claim(ATHLETE, "DAY_OPEN", "2026-11-09")).thenReturn(true);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString()))
-                .thenReturn(Optional.of("Buongiorno! ☀️"));
+                .thenReturn(Optional.of(new OneShotCoach.Said("Buongiorno! ☀️", null)));
         for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
             bookends.setPlanFeatures(TestPlans.on(plan));
             assertThat(bookends.writeDueFor(ATHLETE)).as("%s", plan).isTrue();
