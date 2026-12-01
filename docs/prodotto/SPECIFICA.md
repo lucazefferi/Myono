@@ -1224,6 +1224,9 @@ informativo senza vendor lock-in.
 > allenamento si scrive solo con «Valuta questo allenamento»**, e resta finché parla dell'allenamento in cima. Il bottone
 > dell'allenamento e il consiglio dopo la chat contano nella tua spesa, non in quella dei consigli automatici
 > (`docs/DECISIONI.md`, 2026-12-01 (23)).
+> **[v4.675] (2026-12-02)** **«Valuta questo allenamento» è un bottone**, a tutta larghezza sotto le caselle dell'ultima
+> sessione, con la stella dell'AI davanti alla frase (Luca: *«fallo diventare bottone con simbolo AI»*): era la tessera del bottone
+> del cibo, e sotto le caselle dei numeri si leggeva come un'altra casella. Il bottone del cibo resta la sua tessera.
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
