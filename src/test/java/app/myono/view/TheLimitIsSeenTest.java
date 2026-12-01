@@ -254,7 +254,7 @@ class TheLimitIsSeenTest {
     }
 
     /**
-     * Solo la parte automatica finita (il 25% della settimana), con la chat aperta: Davide, 28/11, ha letto «Il coach torna
+     * Solo la parte automatica finita (il 25% del giorno dal 01/12; della settimana prima), con la chat aperta: Davide, 28/11, ha letto «Il coach torna
      * domani» sotto i riquadri, e la chat gli rispondeva. Si sono fermati i commenti della Home, e la riga dice quello.
      */
     @Test
@@ -270,7 +270,7 @@ class TheLimitIsSeenTest {
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO, new MonthlySpend.Standing(
                 RenewalMonth.containing(ORIGIN, TODAY), TODAY, null, null, null, false, 0, 0, 0,
-                MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, null, null)));
+                MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, null)));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
@@ -283,9 +283,12 @@ class TheLimitIsSeenTest {
                 .doesNotContain("Il coach torna");
     }
 
-    /** Ferme tutte e due, la chat fino a domani e i commenti fino alla settimana dopo: il coach torna domani, non lunedì. */
+    /**
+     * Ferme tutte e due, la chat e i commenti fino a domani (dal 01/12 la parte automatica è del giorno, e la settimana non la
+     * ferma più): il coach torna domani.
+     */
     @Test
-    @DisplayName("la chat ferma fino a domani e i commenti per la settimana: «Il coach torna domani»")
+    @DisplayName("la chat e i commenti fermi fino a domani: «Il coach torna domani»")
     void theCoachLineSaysTheChatsDay() {
         UUID athlete = UUID.randomUUID();
         DashboardCommentService comments = mock(DashboardCommentService.class);
@@ -297,7 +300,7 @@ class TheLimitIsSeenTest {
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.allowance(athlete)).thenReturn(allowance(PlanInForce.PRO, new MonthlySpend.Standing(
                 RenewalMonth.containing(ORIGIN, TODAY), TODAY, MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, false, 0, 0,
-                0, MonthlySpend.Stop.SPEND_WEEK_REACHED, null, null, null, null)));
+                0, MonthlySpend.Stop.SPEND_DAY_REACHED, null, null, null)));
         ExtendedModelMap model = new ExtendedModelMap();
 
         String view = new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
@@ -388,6 +391,6 @@ class TheLimitIsSeenTest {
     /** Una settimana del Pro di prova, 0,70 $, con {@code dollars} spesi. */
     private static MonthlySpend.Standing week(String dollars) {
         return new MonthlySpend.Standing(RenewalMonth.containing(ORIGIN, TODAY), TODAY, null, null, null, false, 0, 0, 0,
-                null, new java.math.BigDecimal(dollars), new java.math.BigDecimal("0.70"), null, null);
+                null, new java.math.BigDecimal(dollars), new java.math.BigDecimal("0.70"), null);
     }
 }

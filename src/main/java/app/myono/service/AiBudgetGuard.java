@@ -279,13 +279,15 @@ public class AiBudgetGuard {
     static final long SERVICE_CALLS_PER_DAY = 12;
 
     /**
-     * La parte della spesa della settimana che l'app può spendere da sola, in percento (27/11): i commenti della Home, i
-     * messaggi della giornata in chat e la domanda su una nota ({@link #isUnprompted}). Il registro della settimana fino al
-     * 27/11: i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $, e con quelli dei messaggi della giornata il lavoro
-     * che l'atleta non chiede passava il 60%. Una settimana normale, senza la fascia del giorno, sta intorno al 18%; il
+     * La parte che l'app può spendere da sola, in percento della parte di un giorno della settimana (27/11; del giorno dal
+     * 01/12): i commenti della Home, i messaggi della giornata in chat e la domanda su una nota ({@link #isUnprompted}). Il
+     * registro della settimana fino al 27/11: i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $, e con quelli dei
+     * messaggi della giornata il lavoro che l'atleta non chiede passava il 60%. Una settimana normale sta intorno al 18%; il
      * tetto ferma il caso anomalo, e oltre i riquadri hanno il testo di Java (come il Gratuito) e le domande restano
-     * intatte. Si conta come la spesa, con un giorno di vantaggio: la parte del giorno i di una settimana di L giorni è
-     * questa percentuale di quota × (i + 1) / L, mai oltre la settimana ({@link MonthlySpend}).
+     * intatte. <b>Si conta ogni giorno da capo</b>: il massimo di oggi è questa percentuale di quota / L, sulla sola spesa
+     * automatica di oggi, e niente passa al giorno dopo ({@link MonthlySpend#unpromptedDayMax}). Fino al 01/12 era della
+     * settimana con un giorno di vantaggio, e finita la settimana i commenti restavano fermi per giorni (Luca: <i>«i limiti
+     * devono essere giornalieri non settimanali, non possiamo lasciare utente senza per giorni»</i>).
      */
     public static final int UNPROMPTED_SHARE_PERCENT = 25;
 
@@ -301,8 +303,8 @@ public class AiBudgetGuard {
      * perché del controllo del mattino), un messaggio della giornata, la domanda su una nota. Non il resto della corsia del
      * servizio (il riassunto della chat, la lettura degli esercizi, le note unite o divise, i nomi degli sport, i tempi
      * degli infortuni): costa pochi centesimi al mese, e
-     * senza le zone degli esercizi o le note in ordine si fermerebbero il dolore e la settimana. La query della spesa
-     * ({@code AiCallRepository.spentInTheMonthBefore}) scrive gli stessi tre modelli come testo
+     * senza le zone degli esercizi o le note in ordine si fermerebbero il dolore e la settimana. La query della pagina
+     * «Utenti» ({@code AdminUsersRepository.spendFrom}) scrive gli stessi tre modelli come testo
      * ({@code TheUnpromptedShareIsOneRuleTest}).
      */
     static boolean isUnprompted(String feature) {
@@ -311,8 +313,8 @@ public class AiBudgetGuard {
     }
 
     /**
-     * Se quello che l'app fa da sola è fermo adesso per questo atleta (27/11): la parte automatica della settimana o la spesa
-     * del piano. Per chi deve decidere se aspettarsi un messaggio del modello ({@code DayBookends.openingExpected}) senza
+     * Se quello che l'app fa da sola è fermo adesso per questo atleta (27/11): la parte automatica di oggi o la spesa del
+     * piano. Per chi deve decidere se aspettarsi un messaggio del modello ({@code DayBookends.openingExpected}) senza
      * prenotare una chiamata.
      */
     public boolean unpromptedStopped(UUID userId) {
@@ -674,8 +676,8 @@ public class AiBudgetGuard {
      * fermano solo alla spesa in dollari del piano, e ai loro contatori.
      *
      * <p><b>E la parte che l'app spende da sola</b> (27/11, {@link #UNPROMPTED_SHARE_PERCENT}): per un commento della Home,
-     * un messaggio della giornata o la domanda su una nota ({@code unprompted}), anche la loro parte della settimana; un
-     * rifiuto lì non tocca le domande dell'atleta, che hanno la spesa intera.
+     * un messaggio della giornata o la domanda su una nota ({@code unprompted}), anche la loro parte del giorno; un rifiuto
+     * lì non tocca le domande dell'atleta, che hanno la spesa intera.
      *
      * <p>Ogni rifiuto conta un limite toccato per la pagina «App» ({@link #limitTouched}), con il piano in vigore: le
      * domande della settimana come domande, le foto del giorno o della settimana come foto, la spesa del giorno, della settimana o del mese
@@ -927,8 +929,9 @@ public class AiBudgetGuard {
         }
 
         /**
-         * Il limite che ferma i commenti della home: la spesa del piano, o dal 27/11 la parte della settimana che l'app spende
-         * da sola ({@link #UNPROMPTED_SHARE_PERCENT}), quella che torna più tardi, con il giorno; null se non c'è (lotto 5).
+         * Il limite che ferma i commenti della home: la spesa del piano, o dal 27/11 la parte che l'app spende da sola (del
+         * giorno dal 01/12, {@link #UNPROMPTED_SHARE_PERCENT}), quella che torna più tardi, con il giorno; null se non c'è
+         * (lotto 5).
          */
         public app.myono.dto.PlanLimit adviceLimit() {
             if (plan == null) {

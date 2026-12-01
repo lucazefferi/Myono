@@ -90,29 +90,4 @@ class TheMonthOfAPlanIsSummedIT extends DatabaseIntegrationTestBase {
                 .isEqualTo(1);
         assertThat(mine.get("null").getMonthInput()).isZero();
     }
-
-    /**
-     * La parte della settimana che l'app spende da sola (27/11, {@code AiBudgetGuard.isUnprompted}): i commenti della Home,
-     * i messaggi della giornata, la domanda su una nota; non il resto del servizio, non le domande, non prima della
-     * settimana.
-     */
-    @Test
-    @DisplayName("la parte automatica della settimana: commenti, messaggi della giornata e domanda su una nota, e nient'altro")
-    void theUnpromptedPartOfTheWeekIsSummed() {
-        UUID me = ItUsers.insert(jdbc, "mese-auto");
-        call(me, WEEK.plusSeconds(60), "advice:box-load", LUNA, 1_000, 100, 10);
-        call(me, WEEK.plusSeconds(120), "service:day-open", LUNA, 2_000, 200, 20);
-        call(me, WEEK.plusSeconds(180), "service:note-follow-up", LUNA, 4_000, 400, 40);
-        call(me, WEEK.plusSeconds(240), "service:chat-compaction", LUNA, 8_000, 800, 80);
-        call(me, WEEK.plusSeconds(300), "chat", LUNA, 16_000, 1_600, 160);
-        call(me, MONTH.plusSeconds(60), "advice:box-plans", LUNA, 32_000, 3_200, 320);
-
-        AiCallRepository.MonthSpend luna = calls.spentInTheMonthBefore(me, MONTH, WEEK, DAY, "chat").getFirst();
-
-        assertThat(List.of(luna.getWeekUnpromptedInput(), luna.getWeekUnpromptedCached(), luna.getWeekUnpromptedOutput()))
-                .as("il commento, il buongiorno e la nota della settimana; non il riassunto della chat, la domanda, il commento"
-                        + " di prima della settimana")
-                .containsExactly(7_000L, 700L, 70L);
-        assertThat(luna.getWeekInput()).as("e la spesa della settimana li ha tutti").isEqualTo(31_000L);
-    }
 }

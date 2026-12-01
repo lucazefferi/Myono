@@ -51,28 +51,23 @@
         </span>
     </th:block>
     <!--/* La parte automatica (30/11, Luca: Davide al 34% della settimana e i commenti fermi, senza che la pagina dicesse
-         perché): quello che l'app ha speso da sola nella settimana sul massimo fino a oggi, lo stesso che usa il guardiano
-         (MonthlySpend.unpromptedMax); piena, i commenti della Home si fermano fino al primo giorno con posto, quello che la Home
-         dice. Sotto, il massimo della
-         settimana intera. «Senza limiti» non ce l'ha. */-->
+         perché; del giorno dal 01/12): quello che l'app ha speso da sola oggi sul massimo del giorno, lo stesso che usa il
+         guardiano (MonthlySpend.unpromptedDayMax); piena, i commenti della Home si fermano fino a domani, e a mezzanotte
+         riparte da zero. «Senza limiti» non ce l'ha. */-->
     <th:block th:if="${line.figures().automatic() != null}"
               th:with="auto=${line.figures().automatic()}, period=${auto.today()},
-                       days=${when == null or period.from() == null} ? ''
-                           : (${period.from().getMonth() == period.to().getMonth()}
-                               ? ${when.formatDate(period.from(), 'd')} + '–' + ${when.formatDate(period.to(), 'd MMM')}
-                               : ${when.formatDate(period.from(), 'd MMM')} + ' – ' + ${when.formatDate(period.to(), 'd MMM')}),
+                       days=${when == null or period.from() == null} ? '' : ${when.formatDate(period.from(), 'd MMM')},
                        spent=${#numbers.formatDecimal(period.dollars(), 1, 'DEFAULT', 3, 'DEFAULT')},
-                       most=${#numbers.formatDecimal(period.dollarsMax(), 1, 'DEFAULT', 3, 'DEFAULT')},
-                       weekMost=${#numbers.formatDecimal(auto.weekMax(), 1, 'DEFAULT', 3, 'DEFAULT')}">
+                       most=${#numbers.formatDecimal(period.dollarsMax(), 1, 'DEFAULT', 3, 'DEFAULT')}">
         <span class="admin-period admin-period-automatic">
             <span class="admin-period-name"><span class="admin-fig-label" th:text="#{admin.users.fig.automatic}">Automatica</span><span
-                  class="admin-fig-days" th:text="${days}">26–2 dic</span></span>
+                  class="admin-fig-days" th:text="${days}">1 dic</span></span>
             <span class="admin-period-bar">
                 <span class="ai-left-track"><span class="ai-left-fill"
                       th:classappend="'fill-' + ${period.percent()} + ' ' + ${period.level()}"></span></span>
-                <span class="admin-period-value" th:text="#{admin.users.dollarsOf(${spent}, ${most})}">0,150 / 0,150 $</span>
+                <span class="admin-period-value" th:text="#{admin.users.dollarsOf(${spent}, ${most})}">0,012 / 0,025 $</span>
             </span>
-            <span class="admin-period-sub" th:text="#{admin.users.automaticSub(${weekMost})}">Commenti e messaggi · settimana 0,176 $</span>
+            <span class="admin-period-sub" th:text="#{admin.users.automaticSub(${most})}">Commenti e messaggi · al giorno 0,025 $, da zero ogni notte</span>
         </span>
     </th:block>
     <span class="record-sub admin-seen" th:text="${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}

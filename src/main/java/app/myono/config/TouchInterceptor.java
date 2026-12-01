@@ -16,8 +16,11 @@ import jakarta.servlet.http.HttpServletResponse;
  *
  * <p>Tranne quelle che la pagina fa da sola, che non sono un tocco (04/11): i consigli della home che si scrivono
  * ({@code /dashboard/comment/}), la sincronizzazione del telefono e la corsa dal vivo ({@code /api/}), il controllo del
- * mattino che la home chiede aprendosi ({@code /oggi/mattino}). Contate, ogni apertura dell'app avrebbe spostato di cinque
- * minuti il primo consiglio della giornata.
+ * mattino che la home chiede aprendosi ({@code /oggi/mattino}). Contate qui, ogni apertura dell'app avrebbe spostato di
+ * cinque minuti il primo consiglio della giornata. <b>I passi e il sonno del telefono sono un tocco lo stesso</b> (01/12),
+ * ma lo scrive {@code HealthSyncController} dopo averli salvati, non questo filtro: arrivano uno alla volta e ognuno
+ * riscriveva il consiglio, e un tocco ritarda solo un consiglio di oggi che c'è già, mai il primo della giornata. Il contesto
+ * della lettura e gli allenamenti no.
  *
  * <p>E il check-up non è un tocco: è il contrario (04/11, Luca: <i>«Dopo check-up deve sempre aggiornarsi immediatamente il
  * consiglio in testa»</i>). Salvarlo cancella i tocchi di prima, e tornando sulla home il consiglio si riscrive subito.

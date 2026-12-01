@@ -36,6 +36,17 @@ public record RenewalMonth(LocalDate start, LocalDate renewal) {
     /** Il fuso dei confini: quello di Myono, per tutti. */
     public static final ZoneId ZONE = ZoneId.of("Europe/Rome");
 
+    /**
+     * Da quando contano tutti i limiti di spesa di tutti - il mese, la settimana, il giorno e la parte automatica -, senza
+     * spostare il giorno del rinnovo di nessuno: le 17 di Roma del 01/12/2026. Luca, quel giorno, con la parte automatica
+     * appena passata dalla settimana al giorno: <i>«azzera a partire da oggi tutti i limiti di tutti gli utenti così
+     * verifichiamo come funziona con le nuove regole sennò è falsato»</i>. Un punto nel codice e non una scrittura nel
+     * database: il registro delle chiamate resta com'è, e cambia solo da dove si somma. Vale solo quando è passato
+     * ({@link #notBeforeTheReset}): prima delle 17 si conta come prima, e una prova con l'orologio a novembre non lo vede.
+     * Finito il mese in corso di ognuno non decide più niente (ogni mese comincia dopo): allora si può togliere.
+     */
+    public static final Instant LIMITS_COUNT_FROM = java.time.ZonedDateTime.of(2026, 12, 1, 17, 0, 0, 0, ZONE).toInstant();
+
     /** I giorni di una settimana che non è l'ultima. */
     static final int WEEK_DAYS = 7;
 
@@ -86,13 +97,29 @@ public record RenewalMonth(LocalDate start, LocalDate renewal) {
     /**
      * L'istante da cui conta il mese di questo piano: il primo giorno del mese, o la partenza del piano se è più tardi -
      * nel giorno in cui un admin assegna il Pro, quello che si è speso prima da Gratuito non è del mese del Pro, e quello
-     * che si spende in prova non è dei 0,34 $ del Gratuito. Lo chiedono il guardiano ({@link MonthlySpend}) e la pagina
-     * «Utenti», così la cifra «su» il tetto è quella che il tetto conta.
+     * che si spende in prova non è dei 0,34 $ del Gratuito; e mai prima dell'azzeramento del 01/12, se è già passato
+     * ({@link #LIMITS_COUNT_FROM}). Lo chiedono il guardiano ({@link MonthlySpend}) e la pagina «Utenti», così la cifra
+     * «su» il tetto è quella che il tetto conta.
+     *
+     * @param now adesso: l'azzeramento vale da quando è passato
      */
-    public Instant countsFrom(AthletePlans.InForce plan) {
-        Instant first = startOf(start);
+    public Instant countsFrom(AthletePlans.InForce plan, Instant now) {
+        Instant first = notBeforeTheReset(startOf(start), now);
         Instant from = plan == null ? null : plan.monthFrom();
         return from != null && from.isAfter(first) ? from : first;
+    }
+
+    /**
+     * Un inizio da cui si conta la spesa, mai prima di {@link #LIMITS_COUNT_FROM} una volta che è passato: l'inizio stesso se
+     * è più tardi, o se l'azzeramento è ancora da venire (allora non c'è niente da azzerare). Un inizio che non si sa (null)
+     * diventa l'azzeramento, se è passato. Per il mese ({@link #countsFrom}), e per la settimana e oggi, che
+     * {@link MonthlySpend} e la pagina «Utenti» contano dal più tardi fra il loro inizio e questo.
+     */
+    public static Instant notBeforeTheReset(Instant from, Instant now) {
+        if (LIMITS_COUNT_FROM.isAfter(now)) {
+            return from;
+        }
+        return from == null || from.isBefore(LIMITS_COUNT_FROM) ? LIMITS_COUNT_FROM : from;
     }
 
     /** Il giorno di un istante, nel fuso dei confini. */

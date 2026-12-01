@@ -85,52 +85,61 @@ class MonthlySpendTest {
     }
 
     /**
-     * La parte che l'app spende da sola (27/11): i commenti della Home si fermano al 25% della quota di domani, le domande
-     * no. Il 12/11, terzo giorno di sette, la quota con il giorno di vantaggio è 0,25 $ × 4/7 = 14,3 centesimi, e il suo 25%
-     * è 3,57.
+     * La parte che l'app spende da sola è del giorno (27/11; del giorno dal 01/12, Luca: «i limiti devono essere giornalieri
+     * non settimanali, non possiamo lasciare utente senza per giorni»): i commenti della Home si fermano al 25% della parte di
+     * un giorno, 0,25 $ / 7 × 25% = 0,89 centesimi, quale che sia il giorno della settimana; le domande no. Con la regola di
+     * prima, il 25% della settimana fino a domani (il 12/11, terzo giorno: 3,57 centesimi), due centesimi passavano.
      */
     @Test
-    @DisplayName("i commenti della Home si fermano al 25% della quota di oggi; le domande dell'atleta no")
-    void theUnpromptedWorkStopsAtItsShare() {
+    @DisplayName("i commenti della Home si fermano al 25% della parte del giorno; le domande dell'atleta no")
+    void theUnpromptedWorkStopsAtItsShareOfTheDay() {
         MonthlySpend spend = at("2026-11-12T15:00:00Z");
         before(0, 0, 0, 0);
 
-        MonthlySpend.Standing two = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 3)));
-        assertThat(two.unprompted()).as("tre centesimi di commenti: sotto i 3,57").isNull();
+        MonthlySpend.Standing half = spend.standing(athlete, pro(), PRO, List.of(adviceTenths("2026-11-12T14:00:00Z", 8)));
+        assertThat(half.unprompted()).as("0,8 centesimi di commenti: sotto gli 0,89").isNull();
 
-        MonthlySpend.Standing three = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 4)));
-        assertThat(three.unprompted()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
-        assertThat(three.forUnprompted()).as("i commenti tornano domani").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
-        assertThat(three.spend()).as("quattro centesimi su 10,7: la spesa ha posto").isNull();
-        assertThat(three.forQuestions()).as("e le domande dell'atleta restano").isNull();
+        MonthlySpend.Standing two = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 2)));
+        assertThat(two.unprompted()).as("due centesimi: oltre la parte del giorno").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(two.forUnprompted()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(two.spend()).as("due centesimi su 10,7: la spesa ha posto").isNull();
+        assertThat(two.forQuestions()).as("e le domande dell'atleta restano").isNull();
 
-        MonthlySpend.Standing asked = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 4)));
-        assertThat(asked.unprompted()).as("quattro centesimi di domande non sono la parte automatica").isNull();
+        MonthlySpend.Standing asked = spend.standing(athlete, pro(), PRO, List.of(spent("2026-11-12T14:00:00Z", 2)));
+        assertThat(asked.unprompted()).as("due centesimi di domande non sono la parte automatica").isNull();
 
         MonthlySpend.Standing morning = spend.standing(athlete, pro(), PRO,
-                List.of(new AiCallMoment(Instant.parse("2026-11-12T14:00:00Z"), "service:day-open", 4 * A_CENT, MODEL, 0L,
-                        4 * A_CENT)));
+                List.of(new AiCallMoment(Instant.parse("2026-11-12T14:00:00Z"), "service:day-open", 2 * A_CENT, MODEL, 0L,
+                        2 * A_CENT)));
         assertThat(morning.unprompted()).as("il buongiorno in chat conta con i commenti").isNotNull();
     }
 
     /**
-     * I commenti tornano il giorno in cui la parte automatica ha di nuovo posto, non domani per forza (28/11, «Il coach torna
-     * domani» sulla Home di Davide). Il 12/11, terzo giorno di sette: il 25% della quota con il giorno di vantaggio vale 4,46
-     * centesimi il 13 e 5,36 il 14. Con 4 spesi tornano domani; con 5 il 13 non basta, e tornano sabato 14.
+     * E torna domani, sempre: conta solo la spesa automatica di oggi, e niente passa al giorno dopo. Con la regola di prima,
+     * dodici centesimi di commenti in un giorno chiudevano la parte della settimana (6,25) fino al rinnovo della settimana.
      */
     @Test
-    @DisplayName("i commenti automatici tornano il primo giorno con posto nella loro parte, non domani per forza")
-    void theUnpromptedWorkComesBackWhenItsShareHasRoom() {
+    @DisplayName("la parte automatica finita torna domani, anche dopo un giorno che ha speso la parte di tutta la settimana")
+    void theUnpromptedWorkComesBackTomorrow() {
         MonthlySpend spend = at("2026-11-12T15:00:00Z");
         before(0, 0, 0, 0);
 
-        MonthlySpend.Standing four = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 4)));
-        assertThat(four.unpromptedBackOn()).isEqualTo(LocalDate.of(2026, 11, 13));
+        MonthlySpend.Standing big = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 7)));
+        assertThat(big.unprompted()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        assertThat(big.unpromptedBackOn()).as("domani, non la settimana dopo").isEqualTo(LocalDate.of(2026, 11, 13));
 
-        MonthlySpend.Standing five = spend.standing(athlete, pro(), PRO, List.of(advice("2026-11-12T14:00:00Z", 5)));
-        assertThat(five.unprompted()).isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
-        assertThat(five.unpromptedBackOn()).as("il 13 la parte è 4,46: non basta").isEqualTo(LocalDate.of(2026, 11, 14));
-        assertThat(five.backOn(five.forUnprompted())).as("la regola della spesa direbbe domani").isEqualTo(LocalDate.of(2026, 11, 13));
+        // Il giorno dopo: i sette centesimi di ieri sono nella spesa della settimana, non nella parte automatica di oggi.
+        MonthlySpend tomorrow = at("2026-11-13T15:00:00Z");
+        before(7, 7, 0, 0);
+        MonthlySpend.Standing next = tomorrow.standing(athlete, pro(), PRO,
+                List.of(adviceTenths("2026-11-13T14:00:00Z", 5)));
+        assertThat(next.unprompted()).as("ieri non toglie niente a oggi").isNull();
+    }
+
+    /** Un commento della Home di oggi che è costato {@code tenths} decimi di centesimo. */
+    private static AiCallMoment adviceTenths(String at, long tenths) {
+        return new AiCallMoment(Instant.parse(at), "advice:box-load", tenths * A_CENT / 10, MODEL, 0L,
+                tenths * A_CENT / 10);
     }
 
     /**
@@ -310,6 +319,38 @@ class MonthlySpendTest {
         assertThat(afterMidnight.remembered()).isZero();
     }
 
+    /**
+     * L'azzeramento di tutti del 01/12 (Luca: «azzera a partire da oggi tutti i limiti di tutti gli utenti così verifichiamo
+     * come funziona con le nuove regole sennò è falsato»): dalle 17 di Roma ({@link RenewalMonth#LIMITS_COUNT_FROM}) il mese,
+     * la settimana, oggi e la parte automatica contano solo le chiamate da lì, senza spostare il rinnovo; prima delle 17 si
+     * contava come prima.
+     */
+    @Test
+    @DisplayName("dalle 17 del 01/12 una chiamata di prima non conta nel mese, nella settimana, oggi e nella parte automatica")
+    void theLimitsCountFromTheReset() {
+        // Le 17:30 di Roma: il mese era già pieno prima di oggi, e stamattina l'atleta ha speso un dollaro e cinque centesimi
+        // di commenti.
+        before(100, 25, 0, 0);
+        List<AiCallMoment> morning = List.of(spent("2026-12-01T09:00:00Z", 100), advice("2026-12-01T15:30:00Z", 5));
+        MonthlySpend.Standing reset = at("2026-12-01T16:30:00Z").standing(athlete, pro(), PRO, morning);
+        assertThat(reset.spend()).as("niente di prima delle 17 conta").isNull();
+        assertThat(reset.unprompted()).as("nemmeno i commenti").isNull();
+        assertThat(reset.weekSpent()).isEqualByComparingTo("0");
+        assertThat(reset.month().renewal()).as("il rinnovo non si sposta").isEqualTo(LocalDate.of(2026, 12, 10));
+        verify(calls, never()).spentInTheMonthBefore(any(), any(), any(), any(), any());
+
+        List<AiCallMoment> evening = List.of(spent("2026-12-01T16:10:00Z", 100));
+        assertThat(at("2026-12-01T16:30:00Z").standing(athlete, pro(), PRO, evening).spend())
+                .as("un dollaro dopo le 17 finisce il mese").isEqualTo(MonthlySpend.Stop.SPEND_MONTH_REACHED);
+        assertThat(at("2026-12-01T16:30:00Z").standing(athlete, pro(), PRO,
+                List.of(advice("2026-12-01T16:10:00Z", 2))).unprompted())
+                .as("e due centesimi di commenti dopo le 17 la parte automatica").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+
+        // Alle 16 di Roma l'azzeramento non è ancora passato: il mese di prima conta.
+        assertThat(at("2026-12-01T15:00:00Z").standing(athlete, pro(), PRO, List.of()).spend())
+                .isEqualTo(MonthlySpend.Stop.SPEND_MONTH_REACHED);
+    }
+
     private static AiCallMoment question(String at) {
         return new AiCallMoment(Instant.parse(at), "chat", 0L, MODEL, 0L, 0L);
     }
@@ -354,20 +395,5 @@ class MonthlySpendTest {
     private record Row(String getModel, Long getMonthInput, Long getMonthCached, Long getMonthOutput, Long getWeekInput,
             Long getWeekCached, Long getWeekOutput, Long getWeekQuestions, Long getWeekPhotos)
             implements AiCallRepository.MonthSpend {
-
-        @Override
-        public Long getWeekUnpromptedInput() {
-            return 0L;
-        }
-
-        @Override
-        public Long getWeekUnpromptedCached() {
-            return 0L;
-        }
-
-        @Override
-        public Long getWeekUnpromptedOutput() {
-            return 0L;
-        }
     }
 }

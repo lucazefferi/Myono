@@ -262,19 +262,19 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * La parte automatica della settimana (30/11, la riga «Automatica»): solo le tre corsie che l'app usa da sola, e solo dalla
-     * settimana; la chat e la lettura di un esercizio no, e un commento di prima della settimana nemmeno.
+     * La parte automatica di oggi (la riga «Automatica»: della settimana dal 30/11, del giorno dal 01/12): solo le tre corsie
+     * che l'app usa da sola, e solo da oggi; la chat e la lettura di un esercizio no, e un commento di ieri nemmeno.
      */
     @Test
-    @DisplayName("«Utenti»: la spesa automatica della settimana conta i commenti, i messaggi della giornata e la domanda su una nota")
-    void theAutomaticShareOfAWeek() {
+    @DisplayName("«Utenti»: la spesa automatica di oggi conta i commenti, i messaggi della giornata e la domanda su una nota")
+    void theAutomaticShareOfADay() {
         UUID one = athlete("automatico", "ACTIVE", "PRO");
         call(one, "advice:box-load", FUTURE, 100, 10);
         call(one, "service:day-open", FUTURE, 20, 2);
         call(one, "service:note-follow-up", FUTURE, 3, 1);
         call(one, "chat", FUTURE, 5000, 500);
         call(one, "service:exercise-load", FUTURE, 4000, 400);
-        call(one, "advice:box-plans", FUTURE.minusSeconds(86_400 * 5), 7000, 700);
+        call(one, "advice:box-plans", FUTURE.minusSeconds(86_400), 7000, 700);
 
         Instant month = Instant.parse("2099-03-01T00:00:00Z");
         Instant week = Instant.parse("2099-03-07T00:00:00Z");
@@ -282,9 +282,9 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         List<AdminUsersRepository.Spend> rows = users.spendFrom(List.of(one), List.of(month), List.of(week), day,
                 List.of(month));
         assertThat(rows).hasSize(1);
-        assertThat(rows.get(0).weekUnpromptedIn()).isEqualTo(123);
-        assertThat(rows.get(0).weekUnpromptedOut()).isEqualTo(13);
-        assertThat(rows.get(0).weekIn()).as("la settimana intera conta tutto").isEqualTo(9123);
+        assertThat(rows.get(0).todayUnpromptedIn()).as("non il commento di ieri").isEqualTo(123);
+        assertThat(rows.get(0).todayUnpromptedOut()).isEqualTo(13);
+        assertThat(rows.get(0).weekIn()).as("la settimana intera conta tutto").isEqualTo(16123);
     }
 
     @Test

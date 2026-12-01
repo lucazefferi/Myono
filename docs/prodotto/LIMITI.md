@@ -74,7 +74,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 |---|---|---|
 | Tetto di spesa al mese, Gratuito (dalla fine della prova, o dall'iscrizione) | `app.ai.month-usd.free = 0.34` | 0,34 $ |
 | Tetto di spesa al mese, Pro (dal giorno in cui è assegnato, `plan_since`) | `app.ai.month-usd.pro = 2.81` | 2,81 $ |
-| Parte della spesa della settimana che l'app fa da sola, ogni piano (dal 27/11): commenti della Home, messaggi della giornata, domanda su una nota | `AiBudgetGuard.UNPROMPTED_SHARE_PERCENT = 25` | 25% |
+| Parte della spesa del giorno che l'app fa da sola, ogni piano (dal 27/11; del giorno dal 01/12, prima della settimana): commenti della Home, messaggi della giornata, domanda su una nota | `AiBudgetGuard.UNPROMPTED_SHARE_PERCENT = 25` | 25% |
 | Domande alla settimana, Gratuito: i soli messaggi in chat (spento dal 28/11: zero) | `app.ai.free.weekly-question-cap = 0` | 0 |
 | Domande al giorno, Pro (la prova come il Pro; spento dal 28/11) | `app.ai.pro.daily-user-call-cap = 0` | 0 |
 | Foto alla settimana, Gratuito (spento dal 28/11) | `app.ai.free.weekly-photo-cap = 0` | 0 |
@@ -99,7 +99,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   uguale del tetto (un quarto; metà nella prova), e **il giorno i di una settimana di L giorni si ferma quando la settimana
   ha speso parte × i / L**: quello che lunedì non usa resta a martedì, e l'ultimo giorno ha la settimana intera; quello che
   la settimana non usa non passa alla dopo. Il Pro, a 2,81 $, ha 0,70 $ a settimana e 10 centesimi il primo giorno.
-  Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,34 $ del Gratuito). **Una chiamata in
+  Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,34 $ del Gratuito). **E niente di prima
+  delle 17 di Roma del 01/12/2026 conta**, per nessuno (`RenewalMonth.LIMITS_COUNT_FROM`; DECISIONI 2026-12-01 (13)): il mese,
+  la settimana, oggi e la parte automatica ripartono da lì, senza spostare il giorno del rinnovo; finito il mese in corso di
+  ognuno non decide più niente. **Una chiamata in
   volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto - **un commento della Home** dal 28/11
   quello che costa di solito, 4.500 token in uscita e 5.500 in entrata (0,28 centesimi invece di 0,75;
   `AiBudgetGuard.ADVICE_ESTIMATE_OUTPUT`), e un riquadro fermato dal tetto chiede di nuovo una volta, dopo venti secondi; una riga senza modello, o con un modello
@@ -112,10 +115,12 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 - **La parte automatica** (dal 27/11, `AiBudgetGuard.isUnprompted`; DECISIONI 2026-11-27 (9)): tutta la corsia dei commenti
   (`advice:`: i riquadri della Home con il bottone del cibo, l'efficacia di un allenamento, il perché del controllo del
   mattino), i messaggi della giornata in chat (`service:day-`) e la domanda su una nota (`service:note-follow-up`) si
-  fermano anche al 25% della quota della settimana, con la regola del giorno i della spesa e un giorno di vantaggio (il
-  giorno i di una settimana di L giorni a 25% × parte × (i + 1) / L, mai oltre la settimana). Oltre, ogni riquadro della Home tiene l'ultimo commento e dice «I commenti della Home tornano …: in chat il coach risponde», con il giorno vero e il collegamento alla chat (dal 28/11; «Il coach torna …» e il riquadro vuoto restano per la chat ferma), e i
+  fermano anche al **25% della parte di un giorno della settimana** (parte / L, uguale per ogni giorno:
+  `MonthlySpend.unpromptedDayMax`; il Pro a 2,81 $ ha 2,5 centesimi al giorno), contato sulla sola spesa automatica di oggi:
+  a mezzanotte riparte da zero e niente passa al giorno dopo (dal 01/12, DECISIONI 2026-12-01 (13); fino ad allora era il
+  25% della settimana con un giorno di vantaggio, e finita la settimana i commenti restavano fermi per giorni). Oltre, ogni riquadro della Home tiene l'ultimo commento e dice «I commenti della Home tornano domani: in chat il coach risponde», con il collegamento alla chat (dal 28/11; «Il coach torna …» e il riquadro vuoto restano per la chat ferma, e se è ferma anche la spesa del piano vale il giorno più lontano), e i
   messaggi della giornata non si scrivono (al mattino parlano quelli di Java); le domande in chat e le foto dell'atleta
-  restano, con la spesa intera. Nel registro il rifiuto è `unprompted_spend_day_reached` o `unprompted_spend_week_reached`.
+  restano, con la spesa intera. Nel registro il rifiuto è `unprompted_spend_day_reached`.
   I secondi controlli di quelle risposte (`check:`) non contano nella parte. Il resto del
   servizio (riassunto della chat, lettura degli esercizi, note unite o divise, nomi degli sport, tempi degli infortuni) non
   conta. Perché: nella settimana fino al 27/11 i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $.
@@ -126,9 +131,9 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   ogni atleta una barra per oggi, la settimana e il mese del suo piano, con le date, i dollari sul massimo (oggi con il riporto
   della settimana) e sotto i token su quanti (i dollari al prezzo medio, «≈») e le aperture; in cima la piega «Come funzionano
   i limiti», con i numeri presi dalla configurazione. Prende il posto di «Uso adesso» degli admin. **E dal 30/11 la riga
-  «Automatica»**: la spesa della settimana nelle tre corsie automatiche sul massimo fino a oggi che il guardiano usa davvero
-  (`MonthlySpend.unpromptedMax`, una regola sola per tutti e due), e sotto il massimo della settimana intera; piena, i commenti
-  della Home sono fermi fino al giorno che la Home dice.
+  «Automatica»**, dal 01/12 di oggi: la spesa di oggi nelle tre corsie automatiche sul massimo del giorno che il guardiano usa
+  davvero (`MonthlySpend.unpromptedDayMax`, una regola sola per tutti e due), con la data di oggi; piena, i commenti della Home
+  sono fermi fino a domani.
 - **Che cosa vede l'atleta** (dal 22/11, lotto 5; DECISIONI 2026-11-21 (8), regole 5 e 8). **Al limite**: in chat un fumetto
   di Myono, non salvato, con che cosa si è fermato e il giorno vero in cui torna («Hai finito le domande di questa
   settimana: tornano lunedì 24.», «…torna il 10 dicembre.»; `PlanLimit`, `ai.plan.limit.*`) e «Vedi i piani», che porta a

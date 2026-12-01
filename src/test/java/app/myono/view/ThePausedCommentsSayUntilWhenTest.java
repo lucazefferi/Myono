@@ -54,7 +54,7 @@ class ThePausedCommentsSayUntilWhenTest {
         return markup(spend, MonthlySpend.Stop.SPEND_DAY_REACHED, again);
     }
 
-    /** Lo stesso, con la parte automatica ferma per oggi ({@code SPEND_DAY_REACHED}) o per la settimana. */
+    /** Lo stesso, con la parte automatica ferma per oggi ({@code SPEND_DAY_REACHED}: dal 01/12 è solo del giorno) o no. */
     static String markup(MonthlySpend.Stop spend, MonthlySpend.Stop unprompted, boolean again) {
         return markup(spend, unprompted, again, false);
     }
@@ -77,7 +77,7 @@ class ThePausedCommentsSayUntilWhenTest {
         when(currentUser.get()).thenReturn(new CurrentUser(athlete, "d@example.com", "Davide", Role.USER));
         MonthlySpend.Standing standing = new MonthlySpend.Standing(RenewalMonth.containing(TODAY.minusDays(2), TODAY),
                 TODAY, spend, null, null, false, 0, 0, 0, unprompted, new BigDecimal("0.17"),
-                new BigDecimal("0.70"), null, TODAY.plusDays(1));
+                new BigDecimal("0.70"), null);
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
         when(budget.allowance(athlete)).thenReturn(
                 new AiBudgetGuard.Allowance(0, 0, 0, 0, false, standing, PlanInForce.PRO, true));
@@ -142,8 +142,9 @@ class ThePausedCommentsSayUntilWhenTest {
         assertThat(chatStopped).contains("again=true").doesNotContain(BEFORE).doesNotContain("ai-feedback")
                 .as("nemmeno senza il commento di prima").doesNotContain("dashboard.comment.thinking");
 
-        String forTheWeek = markup(null, MonthlySpend.Stop.SPEND_WEEK_REACHED, false);
-        assertThat(forTheWeek).doesNotContain("again=true").contains("ai.plan.homeBack.WEEK");
+        // La parte automatica dal 01/12 torna sempre domani: un tetto di giorni è la spesa della settimana.
+        String forTheWeek = markup(MonthlySpend.Stop.SPEND_WEEK_REACHED, MonthlySpend.Stop.SPEND_DAY_REACHED, false);
+        assertThat(forTheWeek).doesNotContain("again=true").contains("ai.plan.coachBack.WEEK");
     }
 
     /**
