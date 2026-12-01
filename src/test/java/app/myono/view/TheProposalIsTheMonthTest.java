@@ -22,7 +22,7 @@ import app.myono.service.PlannedSessionService;
  * metti a calendario, deve mostrarmi il calendario mensile, non la lista delle sedute col numero scritto a parole. Non si capisce
  * un cazzo. Deve mostrarmi subito il piano mensile, mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'utente lo approva, no,
  * scrivi delle modifiche»</i>). La pagina resa: la domanda in cima, i mesi con le sagome delle sedute, niente lista di
- * settimane, e in fondo il sì e il riquadro delle parole verso {@code /piani/proposta/cambia}.
+ * settimane, e in fondo il sì e «No, cambio qualcosa», che dall'01/12 riporta al modulo (fino ad allora un riquadro delle parole).
  */
 class TheProposalIsTheMonthTest {
 
@@ -88,7 +88,7 @@ class TheProposalIsTheMonthTest {
     void theAnswerIsYesOrBackToTheForm() {
         String page = page();
         assertThat(page).containsPattern("action=\"/piani/conferma\"[^>]*>\\s*<button[^>]*>Sì, metti a calendario")
-                .containsPattern("<a [^>]*href=\"/piani/nuovo\\?riprendi=\"[^>]*>\\s*No, cambio qualcosa\\s*</a>")
+                .containsPattern("<a [^>]*href=\"/piani/nuovo\\?riprendi=&amp;cambia=\"[^>]*>\\s*No, cambio qualcosa\\s*</a>")
                 .doesNotContain("/piani/proposta/cambia")
                 .doesNotContain("name=\"parole\"")
                 .doesNotContain("plan-proposal-change");

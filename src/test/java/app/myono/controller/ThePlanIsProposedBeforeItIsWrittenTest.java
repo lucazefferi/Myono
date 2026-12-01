@@ -107,17 +107,49 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
      * delle parole -, e la proposta resta finché non se ne chiede un'altra. Niente si scrive.
      */
     @Test
-    @DisplayName("«No, cambio qualcosa»: il modulo com'era scritto, sull'ultimo passo, e niente si scrive")
+    @DisplayName("«No, cambio qualcosa»: il modulo com'era scritto, sull'ultimo passo; la freccia dal primo; niente si scrive")
     void noTakesYouBackToTheForm() {
         send();
         var model = new org.springframework.ui.ExtendedModelMap();
 
-        assertThat(controller.resume(session, Locale.ITALIAN, model)).isEqualTo("training/plan-new");
+        assertThat(controller.resume("", session, Locale.ITALIAN, model)).isEqualTo("training/plan-new");
         assertThat(model.getAttribute("draft")).as("le risposte di prima")
                 .isEqualTo(((PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING)).draft());
         assertThat(model.getAttribute("planStep")).as("sull'ultimo passo, con il riepilogo e le parole")
                 .isEqualTo(PlanBookController.LAST_STEP);
+
+        var arrow = new org.springframework.ui.ExtendedModelMap();
+        controller.resume(null, session, Locale.ITALIAN, arrow);
+        assertThat(arrow.getAttribute("planStep")).as("la freccia in cima riapre dal primo, come prima").isNull();
         verify(book, never()).create(any(), any());
+    }
+
+    /**
+     * La scelta sui giorni con altri allenamenti sopravvive al ritorno al modulo (revisione dell'01/12): «Mettile lo stesso»,
+     * poi «No, cambio qualcosa» e il modulo rimandato - la proposta rifatta la teneva quando le parole si scrivevano sotto la
+     * proposta, e senza il campo nascosto tornava a saltare quei giorni senza dirlo.
+     */
+    @Test
+    @DisplayName("«Mettile lo stesso», poi «No, cambio qualcosa»: il modulo la riporta, e la proposta rifatta la tiene")
+    void theBesideChoiceSurvivesGoingBack() {
+        send();
+        controller.beside("true", session, new RedirectAttributesModelMap());
+        var model = new org.springframework.ui.ExtendedModelMap();
+        controller.resume("", session, Locale.ITALIAN, model);
+        assertThat(model.getAttribute("besideKept")).isEqualTo("true");
+
+        controller.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
+                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null,
+                Map.of("accanto", "true"), Locale.ITALIAN, new RedirectAttributesModelMap());
+        PlanBookController.PendingPlan remade = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
+        assertThat(remade.request().besideOthers()).isTrue();
+        assertThat(remade.request().hardBesideOk()).isTrue();
+
+        controller.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
+                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null,
+                Map.of("accanto", "qualunque"), Locale.ITALIAN, new RedirectAttributesModelMap());
+        assertThat(((PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING)).request().besideOthers())
+                .as("un valore che non è una scelta vale come nessuno").isFalse();
     }
 
     /**

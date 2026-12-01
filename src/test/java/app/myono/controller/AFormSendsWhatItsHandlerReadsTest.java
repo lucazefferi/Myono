@@ -187,6 +187,8 @@ class AFormSendsWhatItsHandlerReadsTest {
                         // La scheda chiesta per il piano (30/11) la legge GymBriefForm.from dalla stessa mappa, e le volte di
                         // uno sport il controllo del mix, «volte_» più lo sport.
                         "gymFocus", "gymMinutes", "gymSplit", "gymExperience", "gymPlace", "gymPreferences",
+                        // La scelta sui giorni con altri allenamenti, riportata da «No, cambio qualcosa» (01/12).
+                        "accanto",
                         "volte_OTHER",
                         // Le tre domande di Davide, nei fogli della carta (30/11): le legge la stessa mappa.
                         "intent", "limitations", "dietConditions", "noDietConditions"));
