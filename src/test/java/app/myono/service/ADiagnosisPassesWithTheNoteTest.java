@@ -106,13 +106,19 @@ class ADiagnosisPassesWithTheNoteTest {
         assertThat(reply.safeHtml()).endsWith(CoachTopicPolicy.noteParagraph(SupportedLanguage.ITALIAN));
     }
 
+    /**
+     * La nota sempre (01/12, Luca: *«Non ha più senso mettere semplicemente, direttamente, sempre non sono un dispositivo
+     * medico?»*, e *«A noi non interessa la legga, interessa tutelarci legalmente»*): sotto ogni testo del coach, anche uno
+     * che parla solo di passo, e una volta sola. Fino ad allora solo dove il controllo vedeva una diagnosi.
+     */
     @Test
-    @DisplayName("una risposta normale non ha la nota")
-    void aPlainAnswerHasNoNote() {
+    @DisplayName("una risposta normale ha la nota anche lei, una volta")
+    void aPlainAnswerHasTheNoteToo() {
         GymCoachReply reply = homeBox("Oggi il lungo lento: tieni il passo comodo. Come ti senti?", "OK");
 
         assertThat(reply.isAnswered()).isTrue();
-        assertThat(reply.safeHtml()).doesNotContain(CoachTopicPolicy.NOTE_CLASS).doesNotContain("informativo");
+        assertThat(reply.safeHtml()).endsWith(CoachTopicPolicy.noteParagraph(SupportedLanguage.ITALIAN));
+        assertThat(reply.safeHtml().split(CoachTopicPolicy.NOTE_CLASS, -1)).hasSize(2);
     }
 
     @Test

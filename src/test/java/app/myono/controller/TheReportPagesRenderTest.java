@@ -153,6 +153,8 @@ class TheReportPagesRenderTest {
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
             model.setVariable("reportExplainError", error);
             model.setVariable("reportConsentOn", consentOn);
+            model.setVariable("coachNote", app.myono.service.CoachTopicPolicy.diagnosisNote(
+                    app.myono.model.SupportedLanguage.ITALIAN));
             sheetModel(model, sheet == null ? null : "modifica", sheet, report.id());
         });
     }
@@ -175,6 +177,16 @@ class TheReportPagesRenderTest {
         String again = page(explained, null, null);
         assertThat(again).contains("Spiegamelo di nuovo").contains("<p>Il ginocchio porta i segni di un vecchio intervento.</p>")
                 .contains("Scritta il 20/11/2026 · si riscrive solo se lo chiedi").contains(">In parole semplici<");
+
+        // La nota sotto la lettura del referto, sempre (01/12): una spiegazione scritta prima non la porta nel suo HTML, e
+        // la pagina la mette; una scritta dopo ce l'ha già, e non si vede due volte. Senza spiegazione niente.
+        assertThat(again.split("class=\"coach-note\"", -1)).as("una spiegazione di prima: la nota la mette la pagina").hasSize(2);
+        assertThat(again).contains("A scopo puramente informativo. Ricorda che non sono un dispositivo medico");
+        MedicalReport withTheNote = report(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT,
+                DAY, "CDS Genova Multedo", "<p>Il ginocchio porta i segni.</p>" + app.myono.service.CoachTopicPolicy
+                        .noteParagraph(app.myono.model.SupportedLanguage.ITALIAN));
+        assertThat(page(withTheNote, null, null).split("class=\"coach-note\"", -1)).as("una volta sola").hasSize(2);
+        assertThat(html).doesNotContain("coach-note");
 
         assertThat(page(plain, null, "reports.explain.error.busy")).contains("Myono è occupato");
 

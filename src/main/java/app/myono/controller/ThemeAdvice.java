@@ -144,6 +144,17 @@ public class ThemeAdvice {
     }
 
     /**
+     * La nota fissa sotto i testi del coach (01/12, Luca: «sempre», «interessa tutelarci legalmente»), nella lingua della
+     * pagina, per i template che mostrano un testo salvato prima che la nota ci fosse: oggi la lettura di un referto. Il
+     * testo è la costante di {@link app.myono.service.CoachTopicPolicy#diagnosisNote}, mai una copia in un file di messaggi.
+     */
+    @ModelAttribute("coachNote")
+    public String coachNote() {
+        return app.myono.service.CoachTopicPolicy.diagnosisNote(app.myono.model.SupportedLanguage.fromTagOrDefault(
+                org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage()));
+    }
+
+    /**
      * The formatter every template uses to print a clock time.
      *
      * <p>{@code #temporals.format} cannot do it: it resolves an {@code Instant} against

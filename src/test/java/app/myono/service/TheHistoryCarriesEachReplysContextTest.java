@@ -56,11 +56,19 @@ class TheHistoryCarriesEachReplysContextTest {
         CoachReplyRenderer renderer = mock(CoachReplyRenderer.class);
         when(renderer.toSafeHtml(any())).thenAnswer(call -> call.getArgument(0));
 
+        // La lingua della pagina, da cui viene quella della nota per un messaggio che non la porta.
+        org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.ITALIAN);
         List<ChatMessageView> views = new ChatHistoryService(mock(ChatRepository.class), messages, renderer,
                 new ChatTurnContexts(rows, app.myono.TestJson.mapper(), new AdminAccounts(accounts, "luca@example.com")))
                 .messagesOf(thread, athlete, 30);
 
         assertThat(views.get(0).context()).as("la domanda").isNull();
+        // La nota sotto ogni risposta del coach, anche senza il segno della diagnosi (01/12, Luca: «sempre»); mai sotto la
+        // domanda dell'atleta.
+        assertThat(views.get(0).note()).isNull();
+        assertThat(views.get(1).note()).isEqualTo(app.myono.service.CoachTopicPolicy.diagnosisNote(
+                app.myono.model.SupportedLanguage.ITALIAN));
+        org.springframework.context.i18n.LocaleContextHolder.resetLocaleContext();
         assertThat(views.get(1).context().athleteData()).isEqualTo("--- BEGIN ATHLETE DATA ---");
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Collection<UUID>> asked = ArgumentCaptor.forClass(Collection.class);

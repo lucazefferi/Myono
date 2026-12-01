@@ -68,6 +68,10 @@
             <span class="report-explanation-v" aria-hidden="true"></span>
         </summary>
         <div class="ai-feedback-body" th:utext="${report.explanation()}">Explanation.</div>
+        <!--/* La nota sotto la lettura, sempre (01/12, Luca: «Home, chat e letture referti»). Una spiegazione scritta da
+             quel giorno la porta già nel suo HTML (OneShotCoach); una di prima no, e la mette la pagina: una volta sola. */-->
+        <p class="coach-note" th:if="${coachNote != null and !#strings.contains(report.explanation(), 'class=&quot;coach-note&quot;')}"
+           th:text="${coachNote}">For information purposes only.</p>
     </details>
 
     <section class="card lab-notes report-body">

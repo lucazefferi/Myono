@@ -600,6 +600,9 @@ un'ipotesi, anche senza chiusura (le schede di palestra il controllo non le risc
 compresa, è `MEDICINE`. Prima era «fa o suggerisce una diagnosi, o nomina una patologia», e una lettura buona di una coscia
 dolorante veniva trattenuta. **Il server non aggiunge la chiusura da solo**: dovrebbe riconoscere una risposta sul dolore
 da un elenco di parole, che sbaglia nei due versi; una risposta a cui manca solo quella si salva con la riscrittura.
+> **[01/12, dopo]** **La nota sta sotto ogni testo del coach** (Luca: *«sempre»*, *«interessa tutelarci legalmente»*): nei
+> commenti della Home, in chat e sotto la lettura di un referto, anche senza il verdetto `DIAGNOSIS`, che resta ma non decide
+> più niente (`docs/DECISIONI.md`, 2026-12-01 (10)).
 > **[30/11]** **L'indolenzimento e il posto di un dolore già detto non sono una diagnosi**, e il controllo se lo dice dentro
 > la voce `DIAGNOSIS`: un gruppo muscolare o un'articolazione con il lato, per dire dove è stanco o fa male e cosa cambia
 > nell'allenamento («i quadricipiti sono ancora carichi dal lungo», «vacci piano con gli ischiocrurali sinistri»), passa
