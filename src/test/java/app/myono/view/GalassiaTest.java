@@ -303,30 +303,30 @@ class GalassiaTest {
     }
 
     /**
-     * L'anello delle calorie in Galassia ha la luce dell'anello della condizione (14/11, Luca: <i>«anello piccolo delle calorie
-     * in alto in home e nella scheda nutrizione, con aloni come anello condizione»</i>): l'arco dal dettaglio all'accento, con il
-     * gradiente che il frammento porta e il foglio colora, e l'alone nei due colori. In Bento l'arco resta pieno.
+     * Il box del cibo in Galassia (01/12, il mock approvato): la barra delle calorie effettive va dal dettaglio all'accento, e
+     * i tre anelli dei macro hanno l'alone del loro colore - la luce che dal 14/11 aveva l'anello delle calorie accanto al
+     * numero (Luca: <i>«con aloni come anello condizione»</i>), andato con il mock. In Bento la barra e gli archi sono pieni e
+     * senza alone.
      */
     @Test
-    @DisplayName("in Galassia l'anello delle calorie va dal dettaglio all'accento e ha l'alone; in Bento resta pieno")
+    @DisplayName("in Galassia la barra delle calorie va dal dettaglio all'accento e gli anelli dei macro hanno l'alone; in Bento no")
     void theCalorieRingGlows() throws IOException {
         Cascade css = Cascade.app();
         Cascade.Context phone = new Cascade.Context(390, true, false);
         java.util.List<Cascade.El> arc = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
-                "section.nutrition-today", "span.nutrition-ring", "svg", "circle.nutrition-ring-arc");
-        assertThat(css.winner(arc, "stroke", phone).value()).isEqualTo("url(#anello-calorie-luce)");
-        assertThat(css.winner(arc, "filter", phone).value()).contains("var(--accent)").contains("var(--accent-2)");
+                "section.nutrition-today", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial", "svg",
+                "circle.macro-ring-arc");
+        assertThat(css.winner(arc, "filter", phone).value()).contains("var(--macro)");
+        java.util.List<Cascade.El> fill = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
+                "section.nutrition-today", "div.nutrition-head", "div.nutrition-progress", "span.nutrition-progress-track",
+                "span.macro-fill.fill-50");
+        assertThat(css.winner(fill, "background", phone).value()).contains("var(--accent-2)").contains("var(--accent)");
         java.util.List<Cascade.El> bento = new java.util.ArrayList<>(arc);
         bento.set(0, Cascade.El.of("html[data-style=bento]"));
-        assertThat(css.winner(bento, "stroke", phone).value()).isEqualTo("var(--accent)");
-
-        String card = Files.readString(Path.of("src/main/resources/templates/fragments/nutrition-card.html"),
-                StandardCharsets.UTF_8);
-        assertThat(card).as("il gradiente sta nel frammento, con le classi che il foglio colora")
-                .contains("<linearGradient id=\"anello-calorie-luce\"").contains("class=\"anello-calorie-da\"")
-                .contains("class=\"anello-calorie-a\"");
-        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        assertThat(sheet).contains(".anello-calorie-da { stop-color: var(--accent-2); }")
-                .contains(".anello-calorie-a { stop-color: var(--accent); }");
+        Cascade.Winner bentoFilter = css.winner(bento, "filter", phone);
+        assertThat(bentoFilter == null ? "none" : bentoFilter.value()).as("in Bento niente alone").isEqualTo("none");
+        java.util.List<Cascade.El> bentoFill = new java.util.ArrayList<>(fill);
+        bentoFill.set(0, Cascade.El.of("html[data-style=bento]"));
+        assertThat(css.winner(bentoFill, "background", phone).value()).isEqualTo("var(--macro)");
     }
 }

@@ -35,7 +35,7 @@ class TheFoodMonitorIsWrittenOnceTest {
         for (String page : List.of("dashboard/index.html", "diet/index.html")) {
             assertThat(read(TEMPLATES.resolve(page))).as(page).contains(INCLUDE);
         }
-        List<String> pieces = List.of("nutrition-head", "macro-list", "nutrition-meals", "nutrition-more",
+        List<String> pieces = List.of("nutrition-head", "macro-rings", "nutrition-meals", "nutrition-more",
                 "meal-row", "nutrition-kcal-value");
         try (Stream<Path> all = Files.walk(TEMPLATES)) {
             for (Path template : all.filter(file -> file.toString().endsWith(".html")).toList()) {

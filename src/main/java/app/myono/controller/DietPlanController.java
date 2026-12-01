@@ -42,7 +42,7 @@ import app.myono.service.PlanFeatures;
  * athlete have a sheet on the page, and the name is only compared with their ids, so anything else -
  * another athlete's id, yesterday's, a typo - opens nothing, and is not an error page.
  *
- * <p><b>The coach's reading of the food.</b> Since 01/12 written only by its button, «Come sto andando oggi?»
+ * <p><b>The coach's reading of the food.</b> Since 01/12 written only by its button, «Come sto andando?»
  * (Davide: «Alimentazione deve essere a zero»): the page asks for nothing as it paints. Until then the eating box's
  * advice was written the first time this page or the home was opened after the day of eating turned at 04:00.
  *

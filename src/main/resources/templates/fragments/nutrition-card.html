@@ -18,17 +18,17 @@
   and a redirect for a plain form post - and both have to render the same thing. What the container
   needs is put on the model in one place, NutritionCardModel, for the page and for every swap.
 
-  THE HEAD AND THE FOUR BARS ARE THE ONES OF BEFORE, class for class: four written requests on the head
-  (the figure on the title's line, "NUM/valore obiettivo", the invisible line in the middle, further to the
-  right) and Davide's on the bars, their colours and the orange past the target. What changed is around
-  them: no fold around it (on its own page the monitor is the content), no «Cosa mangiare oggi?» (it
-  pointed at the page it is now on), and the rest of what is written here is written in a sheet from the
-  bottom - the correction of a meal, the targets, the week before; a meal too, on /diet.
+  THE HEAD, THE BAR AND THE THREE RINGS ARE THE MOCK APPROVED ON 01/12 (Luca: «Ok fallo e così»): the label with the
+  calories' icon, the big figure with «di 2600 kcal» beside it, the eaten and the active small and grey on the right, the wide
+  bar of the effective calories with the percentage and the deficit or surplus under it, and the three macronutrients as
+  rings. Until then the head had a ring beside the figure and under it four bars, the calories first (Davide, 25/09 and
+  20/11). The rest of what is written here is written in a sheet from the bottom - the correction of a meal, the targets,
+  the history; a meal too, on /diet.
 
-  The four bar colours are the one place in the application where an icon is not monochrome.
-  Calories, carbohydrate, protein and fat are four quantities read at a glance, and a colour tells
-  them apart faster than a label does. Each row carries only a class - .macro-kcal, .macro-carbs and
-  friends - so the colours live in the stylesheet and this template names none of them.
+  The macro colours are the one place in the application where an icon is not monochrome. Calories, carbohydrate,
+  protein and fat are four quantities read at a glance, and a colour tells them apart faster than a label does. Each
+  carries only a class - .macro-kcal, .macro-carbs and friends - so the colours live in the stylesheet and this template
+  names none of them (and the icons stay, Luca 01/12: «mantieni le icone [...] che sono belle»).
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -83,20 +83,15 @@
           ventiquattro, quasi sempre di sonno.
         */-->
 
-        <!--/* Con la sottrazione la riga va a capo: tre etichette e tre cifre sono larghe quanto la
-             carta, e accanto al titolo lo strizzavano su due righe con il "?" infilato in mezzo. Una
-             classe dalla pagina e non un :has() nel foglio di stile - la condizione e' gia' scritta
-             qui sotto una volta, e :has() e' una regola in piu' che decide da sola. */-->
-        <div class="nutrition-head" th:classappend="${nutritionBalance.hasBurn()} ? 'nutrition-head-split'">
-            <!--/* The explainer keeps its "?" but has no heading of its own: the page's title names the
-                 card (it was the fold's summary, when the card was a fold on the home), and two titles one
-                 under the other read as a rendering mistake. */-->
-            <!--/* IL DISEGNO E' QUELLO DEL MOCK DEL BENTO (Luca, 29/09: «fallo come negli ultimi mock bento, identico»):
-                 a sinistra l'etichetta e il numero grande con il suo bersaglio, a destra - se oggi l'allenamento e'
-                 costato qualcosa - le due righe piccole «assunte» e «allenamento (attive)», separate da una linea
-                 verticale. Prima era una griglia a due colonne con il numero sulla riga del titolo e le cifre incolonnate
-                 al 58%; le richieste scritte di allora (numero allineato al titolo, cifre su una linea invisibile) sono
-                 superate dal mock, che le rifa' in un altro modo. */-->
+        <!--/* LA TESTATA DEL MOCK APPROVATO IL 01/12 (Luca: «Ok fallo e così», dopo «Attive e assunte più piccole e in grigio, non
+             grassettate, le calorie effettive fallo un po più carino graficamente»): a sinistra l'etichetta e il numero grande
+             con «di 2600 kcal» accanto, a destra - se oggi c'è una spesa - le due righe piccole «assunte» e «attive», separate da
+             una linea verticale; sotto, a tutta larghezza, la barra delle effettive sull'obiettivo, e sotto la barra la
+             percentuale e «Deficit calorico» o «Surplus calorico». Fino ad allora accanto al numero c'era l'anello (dal 29/09), e
+             la barra «Calorie» con le assunte stava fra le quattro caselle sotto (Davide, 20/11): le assunte le dice la riga
+             piccola a destra. Con la sottrazione la riga si divide in due colonne: una classe dalla pagina e non un :has(). */-->
+        <div class="nutrition-head">
+          <div class="nutrition-head-row" th:classappend="${nutritionBalance.hasBurn()} ? 'nutrition-head-split'">
             <div class="nutrition-hero-main">
               <div class="nutrition-hero-text">
                 <details class="explain nutrition-explain">
@@ -115,6 +110,10 @@
                           stessa parola due volte a venti pixel di distanza e' il difetto che questa carta
                           ha gia' avuto una volta, con l'occhiello che ripeteva il titolo.
                         */-->
+                        <!--/* L'icona delle calorie, quella che aveva la barra «Calorie» (Luca, 01/12: «mantieni le icone [...] Anche
+                             calorie»), al posto della fiammella del mock: nel colore delle calorie, l'accento da leggere. */-->
+                        <span class="macro-kcal nutrition-kcal-ico" aria-hidden="true"><span
+                                th:replace="~{fragments/icons :: icon('nutrition')}"></span></span>
                         <span class="nutrition-title" th:text="${nutritionBalance.hasBurn()}
                                 ? #{nutrition.kcal.net} : #{nutrition.kcal.intake}">Net calories</span>
                         <span class="explain-mark" aria-hidden="true">?</span>
@@ -132,50 +131,26 @@
                     <p class="explain-body" th:text="#{explain.nutrition.advice}">Advice arrives in the morning.</p>
                     <p class="explain-body" th:text="#{explain.nutrition.cost}">What costs an interaction.</p>
                 </details>
+            <!--/* Il bersaglio sta una volta sola, accanto alla cifra grande, su due righe: «di» sopra e le calorie sotto. */-->
             <span class="nutrition-kcal" th:unless="${nutritionBalance.hasBurn()}">
                 <span class="nutrition-kcal-value" data-countup
                       th:text="${nutrition.totalKcal()}">0</span>
-                <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
-                      th:text="' / ' + ${nutrition.targets().kcal()} + ' KCAL'"> / 2400 KCAL</span>
+                <span class="nutrition-kcal-of" th:if="${nutrition.targets().exist()}">
+                    <span th:text="#{nutrition.kcal.of}">of</span>
+                    <span th:text="${nutrition.targets().kcal()} + ' kcal'">2400 kcal</span>
+                </span>
                 <span class="nutrition-kcal-target" th:unless="${nutrition.targets().exist()}"
                       th:text="' ' + #{nutrition.kcal}"> KCAL</span>
             </span>
-            <!--/* Il netto senza etichetta: il titolo, sopra di lui, dice gia' che cos'e'. Il bersaglio sta una volta
-                 sola, accanto alla cifra grande: l'obiettivo e' un tetto calcolato dal profilo, e scritto anche
-                 sulle righe piccole sarebbe lo stesso 2000 due volte. */-->
             <span class="nutrition-kcal nutrition-kcal-net" th:if="${nutritionBalance.hasBurn()}">
                 <span class="nutrition-kcal-value" data-countup
                       th:text="${nutritionBalance.netKcal()}">0</span>
-                <span class="nutrition-kcal-target" th:if="${nutrition.targets().exist()}"
-                      th:text="' / ' + ${nutrition.targets().kcal()}"> / 2400</span>
+                <span class="nutrition-kcal-of" th:if="${nutrition.targets().exist()}">
+                    <span th:text="#{nutrition.kcal.of}">of</span>
+                    <span th:text="${nutrition.targets().kcal()} + ' kcal'">2400 kcal</span>
+                </span>
             </span>
               </div>
-            <!--/* L'anello accanto alla cifra (Luca, 29/09), in percentuale vera - oltre il cento l'arco resta pieno e la
-                 scritta dice 115%. `pathLength="100"`: l'arco e' la percentuale, senza conti sul raggio. Senza obiettivo non
-                 si disegna: non c'e' niente di onesto con cui misurare.
-                 DELLE CALORIE EFFETTIVE dal 05/10 (Luca, cerchiando «101%» accanto a «2130 / 2300» e «Assunte 2330»: «Deve
-                 considerare le calorie effettive cioè sottratte le attive»): lo stesso netto della cifra grande e della barra
-                 «Calorie» sotto, CalorieBalance.netBar. Era le assunte, e l'anello diceva 101% accanto a una cifra al 93%.
-                 Senza allenamento il netto e' le assunte, quindi non cambia niente. */-->
-            <th:block th:with="ring=${nutritionBalance.netBar(nutrition.targets().kcal())}">
-            <span class="nutrition-ring" th:if="${ring != null}"
-                  th:classappend="${ring.over()} ? 'is-over'">
-                <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-                    <!--/* Il gradiente dell'arco in Galassia, dal dettaglio all'accento (14/11): i colori li danno le classi, dal
-                         foglio di stile (la CSP non lascia scrivere uno stile qui). In Bento l'arco e' pieno e non lo legge. */-->
-                    <defs>
-                        <linearGradient id="anello-calorie-luce" x1="0" y1="1" x2="1" y2="0">
-                            <stop class="anello-calorie-da" offset="0"/>
-                            <stop class="anello-calorie-a" offset="1"/>
-                        </linearGradient>
-                    </defs>
-                    <circle class="nutrition-ring-track" cx="22" cy="22" r="18" pathLength="100"/>
-                    <circle class="nutrition-ring-arc" cx="22" cy="22" r="18" pathLength="100"
-                            th:attr="stroke-dasharray=${(ring.percent() > 100 ? 100 : ring.percent()) + ' 100'}"/>
-                </svg>
-                <span class="nutrition-ring-pct" th:text="${ring.percent()} + '%'">63%</span>
-            </span>
-            </th:block>
             </div>
             <span class="nutrition-kcal-parts" th:if="${nutritionBalance.hasBurn()}">
                 <span class="nutrition-kcal-row">
@@ -190,6 +165,27 @@
                           th:text="${nutritionBalance.burnedKcal()}">0</span>
                 </span>
             </span>
+          </div>
+          <!--/* La barra delle calorie effettive sull'obiettivo (CalorieBalance.netBar: il netto, come la cifra grande; oltre il
+               cento resta piena e diventa del colore del troppo) e la riga sotto: la percentuale a sinistra, a destra quanto manca
+               o quanto si è passato (CalorieBalance.gapTo; Luca, 01/12: «deve essere "deficit calorico" se manca al target e
+               "surplus calorico" se supera il target»). Senza obiettivo non c'è: niente di onesto con cui misurare. La barra
+               cresce da sinistra quando entra nello schermo, come facevano le quattro (data-when-seen). */-->
+          <th:block th:with="bar=${nutritionBalance.netBar(nutrition.targets().kcal())},
+                             gap=${nutritionBalance.gapTo(nutrition.targets().kcal())}">
+          <div class="nutrition-progress" th:if="${bar != null}" th:classappend="${bar.over()} ? 'is-over'" data-when-seen>
+            <span class="nutrition-progress-track">
+                <span class="macro-fill" th:classappend="'fill-' + ${bar.fill()}"></span>
+            </span>
+            <p class="nutrition-progress-sub">
+                <span th:text="#{nutrition.goal.percent(${bar.percent()})}">94% of your target</span>
+                <span class="nutrition-gap" th:classappend="${gap.surplus()} ? 'is-surplus' : 'is-deficit'">
+                    <th:block th:text="${gap.surplus()} ? #{nutrition.gap.surplus} : #{nutrition.gap.deficit}">Calorie deficit</th:block>
+                    <span class="nutrition-gap-kcal" th:text="${gap.kcal()} + ' kcal'">144 kcal</span>
+                </span>
+            </p>
+          </div>
+          </th:block>
         </div>
         <!--/* No target is a real state, not an error: without a weight on the profile there is nothing
              honest to measure against, so the card says so once and shows the amounts anyway. */-->
@@ -207,76 +203,37 @@
             Your calorie target is 2000 kcal but your macros add up to 2744 kcal.
         </p>
 
-        <!--/* data-when-seen: le quattro barre - le calorie e i tre macronutrienti - crescono da
-             sinistra quando la lista entra nello schermo, mai prima. La larghezza resta quella della
-             classe fill-N; l'animazione va da zero a quella, quindi senza script la barra e'
-             semplicemente piena.
-
-             OLTRE L'OBIETTIVO la barra resta piena e il numero diventa arancione (macro-over), per tutte
-             e quattro: la regola e' una, NutritionDay.Bar, e qui si legge soltanto (Davide, 25/09). */-->
-        <!--/* id e data-anchor-wins: «Pasto» della barra delle azioni porta qui, con la piega del pasto aperta, e ci
-             deve arrivare sempre (Luca, 02/11, con la cattura: le quattro caselle in cima, poi gli obiettivi, la piega e
-             «Come sto andando finora?»). Vedi app.js, «la pagina si ricorda dov'era»: un'ancora segnata cosi' vince sulla
-             posizione di prima. */-->
-        <ul class="macro-list" id="macro-oggi" data-anchor-wins data-when-seen>
-            <!--/*
-              LE CALORIE, sopra le tre dei macronutrienti: "aggiungere qua una barra con tracking delle
-              calorie sul target come i macro" (Davide, 25/09). Il numero e' il netto, lo stesso della
-              cifra grande - mangiate meno spese in allenamento - e la barra ne segue il conto
-              (CalorieBalance.netBar). Senza obiettivo, cioe' senza peso sul profilo, la riga non c'e':
-              non c'e' niente di onesto con cui misurare, e "521 kcal" da solo ripeterebbe la cifra grande.
-            */-->
-            <!--/* IL TOTALE DELLE ASSUNTE (Davide, 20/11, con la cattura: «questa sezione deve mostrare il totale delle assunte. Le
-                 effettive sono già sopra»): il numero della riga e' il mangiato, sull'obiettivo di sempre (stimato
-                 dall'app o scelto dall'atleta, Luca: «deve rimanere com'e'») - e la cifra grande in cima resta il netto. */-->
-            <th:block th:with="kcalBar=${nutritionBalance.intakeBar(nutrition.targets().kcal())}">
-                <li class="macro macro-kcal" th:if="${kcalBar != null}">
-                    <span class="macro-name">
-                        <span th:replace="~{fragments/icons :: icon('nutrition')}"></span>
-                        <span th:text="#{nutrition.bar.kcal}">Calories</span>
-                    </span>
-                    <span class="macro-pct" th:text="${kcalBar.percent()} + '%'">51%</span>
-                    <span class="macro-amount">
-                        <span data-countup th:classappend="${kcalBar.over()} ? 'macro-over'"
-                              th:text="${nutritionBalance.intakeKcal()}">0</span>
-                        <span th:text="' / ' + ${nutrition.targets().kcal()} + ' kcal'"> / 2300 kcal</span>
-                    </span>
-                    <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
-                        <span class="macro-fill" th:classappend="'fill-' + ${kcalBar.fill()}"></span>
-                    </span>
-                </li>
-            </th:block>
-            <li th:each="macro : ${nutrition.macros()}" class="macro"
-                th:classappend="'macro-' + ${macro.id()}">
-                <span class="macro-name">
+        <!--/* I TRE ANELLI DEI MACRONUTRIENTI (mock del 01/12): in tre caselle in fila le proteine, i carboidrati e i grassi, ognuno
+             nel suo colore - l'arco è la percentuale vera, oltre il cento resta pieno e il numero diventa arancione (macro-over,
+             la regola è una, NutritionDay.Bar, Davide 25/09) - con il nome e «150 / 185 g» sotto. Erano quattro barre in due
+             colonne dal 29/09, con le calorie in testa. Senza obiettivo l'anello è vuoto e resta la quantità.
+             `pathLength="100"`: l'arco è la percentuale, senza conti sul raggio.
+             id e data-anchor-wins: «Pasto» della barra delle azioni porta qui, e ci deve arrivare sempre (Luca, 02/11; app.js,
+             «la pagina si ricorda dov'era»). */-->
+        <ul class="macro-rings" id="macro-oggi" data-anchor-wins data-when-seen>
+            <li th:each="macro : ${nutrition.macros()}" class="macro-ring"
+                th:classappend="'macro-' + ${macro.id()} + (${macro.target() != null and macro.bar().over()} ? ' is-over' : '')">
+                <span class="macro-ring-dial">
+                    <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                        <circle class="macro-ring-track" cx="22" cy="22" r="18" pathLength="100"/>
+                        <circle class="macro-ring-arc" cx="22" cy="22" r="18" pathLength="100" th:if="${macro.target() != null}"
+                                th:attr="stroke-dasharray=${(macro.bar().percent() > 100 ? 100 : macro.bar().percent()) + ' 100'}"/>
+                    </svg>
+                    <span class="macro-ring-pct" th:if="${macro.target() != null}"
+                          th:text="${macro.bar().percent()} + '%'">81%</span>
+                </span>
+                <!--/* L'icona di ogni macro accanto al nome, come sulle quattro barre di prima (Luca, 01/12: «mantieni le icone per
+                     carboidrati grassi ecc come prima che sono belle»): `.macro-name` le dà il suo colore. */-->
+                <span class="macro-name macro-ring-name">
                     <span th:replace="~{fragments/icons :: icon(${macro.id()})}"></span>
-                    <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Carbohydrate</span>
+                    <span th:text="#{'nutrition.macro.' + ${macro.id()}}">Protein</span>
                 </span>
-                <span class="macro-pct" th:if="${macro.target() != null}"
-                      th:text="${macro.bar().percent()} + '%'">52%</span>
-                <span class="macro-amount">
-                    <!--/* Solo la quantita' assunta sale: il bersaglio accanto e' un limite, non un
-                         progresso, e un numero fermo di fianco a uno che corre e' cio' che rende
-                         leggibile il secondo. */-->
-                    <span data-countup th:classappend="${macro.bar().over()} ? 'macro-over'"
-                          th:text="${macro.rounded()}">0</span>
-                    <span th:if="${macro.target() != null}"
-                          th:text="' / ' + ${macro.target()} + ' ' + ${macro.unit()}"> / 300 g</span>
-                    <span th:if="${macro.target() == null}" th:text="' ' + ${macro.unit()}"> g</span>
-                </span>
-                <!--/*
-                  The bar's width comes from a class, not a style attribute: the CSP has no
-                  'unsafe-inline', so an inline style would be blocked and every bar would sit at zero.
-                  Twenty steps of five per cent is finer than the eye reads on a 4px bar.
-
-                  Not drawn before the first meal of the day. Four empty tracks say nothing that the
-                  four zeros above them have not already said, and this card is the first screen of
-                  /diet: on a morning visit it was half a screen of nought-out-of-something. The
-                  numbers stay, because "0 / 366 g" before breakfast is the day's budget and that is
-                  worth reading; the bars are the progress, and there is none yet.
-                */-->
-                <span class="macro-track" th:if="${nutrition.totalKcal() > 0}">
-                    <span class="macro-fill" th:classappend="'fill-' + ${macro.bar().fill()}"></span>
+                <span class="macro-ring-amount">
+                    <!--/* Solo la quantità assunta sale: il bersaglio accanto è un limite, non un progresso. */-->
+                    <span data-countup th:classappend="${macro.target() != null and macro.bar().over()} ? 'macro-over'"
+                          th:text="${macro.rounded()}">150</span><small th:if="${macro.target() != null}"
+                          th:text="' / ' + ${macro.target()} + ' ' + ${macro.unit()}"> / 185 g</small><small
+                          th:if="${macro.target() == null}" th:text="' ' + ${macro.unit()}"> g</small>
                 </span>
             </li>
         </ul>
@@ -336,21 +293,23 @@
              quando c'e' (dal 30/09: il bottone resta, e il parere sta sotto; vedi box-comment :: ask). Fino ad allora il
              bottone stava dentro al parere, e una classe `quiet` scritta qui nascondeva il parere vuoto; ora lo nasconde il
              foglio di stile quando non ha niente dentro. */-->
-        <!--/*
-          ---------- «Dettagli alimentazione», una tessera sopra i due comandi (02/11) ----------
-          Luca, con il mock a 402 punti: la tessera che era di «Imposta i miei obiettivi» diventa «Dettagli alimentazione», con
-          la scritta centrata e la V che apre; dentro i pasti di oggi, lo storico, e gli obiettivi come opzione. Prima i pasti
-          stavano nella piega della carta con la padella, in cima. Una <details>: si apre senza script. Per qualche ora è stata
-          sotto i due comandi, e poi Luca: «dettagli alimentazione, riportalo sopra i bottoni».
-        */-->
-        <details class="nutrition-fold" th:if="${foodPage == '/dashboard'}">
-            <summary class="nutrition-fold-sum">
-                <span th:text="#{nutrition.details.title}">Food details</span>
-                <span class="nutrition-fold-v" aria-hidden="true"></span>
-            </summary>
-            <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
-            <th:block th:replace="~{fragments/nutrition-card :: targetsRow}"></th:block>
-        </details>
+        <!--/* «Prossimo dal piano» (Luca, 01/12, sul mock: «deve anche esserci il reminder di cosa è previsto da piano
+             nutrizionale se presente»): il pasto del piano segnato «Adesso» (DietToday.next), con l'ora, i piatti e le calorie se
+             il piano le scrive. Solo sulla home e solo con un piano che oggi ha ancora un pasto da fare; il piano intero resta in
+             «Dettagli alimentazione». */-->
+        <th:block th:if="${foodPage == '/dashboard' and dietToday != null}" th:with="nextMeal=${dietToday.next()}">
+        <div class="nutrition-next" th:if="${nextMeal != null}">
+            <span class="nutrition-next-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('meal')}"></span></span>
+            <span class="nutrition-next-text">
+                <span class="nutrition-next-eyebrow" th:text="#{nutrition.plan.next}">Next from your plan</span>
+                <span class="nutrition-next-meal"><th:block th:text="${nextMeal.name()}">Snack</th:block> <span
+                        class="nutrition-next-at" th:if="${nextMeal.hasTime()}" th:text="'· ' + ${nextMeal.at()}">· 22:00</span></span>
+                <span class="nutrition-next-dishes" th:text="${nextMeal.dishes()}">Greek yoghurt 150 g, walnuts 15 g</span>
+            </span>
+            <span class="nutrition-next-kcal" th:if="${nextMeal.kcal() != null}"
+                  th:text="${nextMeal.kcal()} + ' kcal'">230 kcal</span>
+        </div>
+        </th:block>
         <div class="nutrition-actions">
         <details class="meal-log" id="pasto" th:if="${mealFold}"
                  th:attr="open=${openSheet == 'pasto'} ? 'open' : null">
@@ -392,6 +351,24 @@
             <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
         </div>
         </div>
+        <!--/*
+          ---------- «Dettagli alimentazione», una tessera sotto i due comandi (dal 01/12; sopra dal 02/11) ----------
+          Luca, con il mock a 402 punti: la tessera che era di «Imposta i miei obiettivi» diventa «Dettagli alimentazione», con
+          la scritta centrata e la V che apre; dentro i pasti di oggi, lo storico, e gli obiettivi come opzione. Prima i pasti
+          stavano nella piega della carta con la padella, in cima. Una <details>: si apre senza script. Per qualche ora è stata
+          sotto i due comandi, e poi Luca: «dettagli alimentazione, riportalo sopra i bottoni». Dal 01/12 di nuovo sotto, con il
+          mock del box approvato (Luca: «I bottoni portalo sopra e dettagli alimentazione portalo sotto»): dentro i pasti di oggi,
+          che si aprono nel foglio con la stima di Myono per correggerla, il piano di oggi, «Storico alimentazione», che apre lo
+          storico, e gli obiettivi.
+        */-->
+        <details class="nutrition-fold" th:if="${foodPage == '/dashboard'}">
+            <summary class="nutrition-fold-sum">
+                <span th:text="#{nutrition.details.title}">Food details</span>
+                <span class="nutrition-fold-v" aria-hidden="true"></span>
+            </summary>
+            <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
+            <th:block th:replace="~{fragments/nutrition-card :: targetsRow}"></th:block>
+        </details>
 
         <!--/*
           ---------- «Dettagli alimentazione», sulla home (Luca, 30/09) ----------
@@ -996,14 +973,15 @@
                     th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}">
                     <a class="record-open" th:href="@{${foodPage}(settimana=true)} + '#settimana'" data-sheet-open="settimana">
                         <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+                        <!--/* Il dato di ieri sotto al nome, nella riga piccola (01/12, mock del box: «Storico alimentazione» e sotto
+                             «ieri 2288 kcal»): a destra, accanto a un nome più lungo, a 360 spingeva fuori la freccia. */-->
                         <span class="record-head">
-                            <span class="record-what" th:text="#{nutrition.history}">The last seven days</span>
+                            <span class="record-what" th:text="#{nutrition.history}">Food history</span>
+                            <span class="record-sub" th:if="${yesterday != null and !yesterday.isEmpty()}"
+                                  th:text="#{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
+                            <span class="record-sub" th:if="${yesterday == null or yesterday.isEmpty()}"
+                                  th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
                         </span>
-                        <!--/* Nel mock il dato di ieri sta a destra, sulla stessa riga, con la freccia in accento. */-->
-                        <span class="record-state nutrition-week-yesterday" th:if="${yesterday != null and !yesterday.isEmpty()}"
-                              th:text="#{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
-                        <span class="record-state nutrition-week-yesterday" th:if="${yesterday == null or yesterday.isEmpty()}"
-                              th:text="#{nutrition.week.yesterdayNothing}">Nothing logged yesterday</span>
                         <span class="nutrition-row-go" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
                     </a>
                 </li>

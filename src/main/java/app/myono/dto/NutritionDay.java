@@ -187,8 +187,8 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
     }
 
     /**
-     * The three macronutrient bars, in the order the card draws them under the calories' own
-     * ({@link CalorieBalance#netBar}), so the template holds no list of its own.
+     * The three macronutrients, in the order the card draws their rings under the calories' bar
+     * ({@link CalorieBalance#netBar}; rings since 01/12, bars until then), so the template holds no list of its own.
      *
      * <p><b>There were four, and hydration is gone from the monitor.</b> It was the only bar
      * measuring something this application cannot see: kilocalories, carbohydrate, protein and fat
@@ -202,9 +202,10 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      * setting whose effect had nowhere left to appear.
      */
     public List<Macro> macros() {
+        // Le proteine per prime dal 01/12, come nel mock del box approvato da Luca (i tre anelli: proteine, carboidrati, grassi).
         return List.of(
-                new Macro("carbs", totalCarbsG(), targets.carbsG(), "g"),
                 new Macro("protein", totalProteinG(), targets.proteinG(), "g"),
+                new Macro("carbs", totalCarbsG(), targets.carbsG(), "g"),
                 new Macro("fat", totalFatG(), targets.fatG(), "g"));
     }
 

@@ -42,11 +42,11 @@ class TheFoodPageHoldsTheMonitorTest {
                 "<a class=\"btn btn-primary meal-new\" href=\"/diet?pasto=true#pasto\" data-sheet-open=\"pasto\">",
                 "<div id=\"nutrition\" class=\"nutrition-page\"",
                 "class=\"nutrition-today\"",
-                "class=\"macro-list\"",
+                "class=\"macro-rings\"",
                 "Imposta i miei obiettivi",
                 "id=\"comment-nutrition\"",
                 "id=\"pasti\"",
-                "Il tuo storico");
+                "Storico alimentazione");
         assertThat(page).as("il piano ha una pagina sua dal 22/11 («Piano alimentare pagina sua»)")
                 .doesNotContain("class=\"card diet-professional\"").doesNotContain("class=\"card diet-plan\"");
         String plan = BodyPages.render("diet/plan", diet.plan(Map.of()).model());
@@ -101,7 +101,7 @@ class TheFoodPageHoldsTheMonitorTest {
                 .doesNotContainPattern("(?<![\\w-])hx-disabled-elt(?![\\w-])");
         String today = TemplatePages.element(monitor, "class=\"nutrition-today\"");
         assertThat(today).contains("class=\"nutrition-head\"").contains("Calorie assunte")
-                .contains("class=\"macro-list\"").contains("data-when-seen").contains("macro-kcal");
+                .contains("class=\"macro-rings\"").contains("data-when-seen").contains("macro-kcal");
     }
 
     @Test

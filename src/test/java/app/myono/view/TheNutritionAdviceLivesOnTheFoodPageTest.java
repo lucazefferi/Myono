@@ -38,7 +38,7 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
      * scriverebbe niente (dal 01/12 una richiesta automatica del cibo riceve quello che c'è), e il bottone sembrerebbe rotto.
      */
     @Test
-    @DisplayName("il bottone «Come sto andando oggi?» non si dice automatico")
+    @DisplayName("il bottone «Come sto andando?» non si dice automatico")
     void theButtonIsNotAutomatic() {
         BodyPages.Diet diet = new BodyPages.Diet();
 
@@ -46,7 +46,7 @@ class TheNutritionAdviceLivesOnTheFoodPageTest {
         String coach = TemplatePages.element(BodyPages.render("diet/index", diet.get(Map.of()).model()),
                 "class=\"nutrition-ask\"");
 
-        assertThat(coach).contains("Come sto andando oggi?")
+        assertThat(coach).contains("Come sto andando?")
                 .contains("action=\"/dashboard/comment/nutrition\"")
                 .contains("hx-post=\"/dashboard/comment/nutrition\"")
                 .doesNotContain("auto=true");

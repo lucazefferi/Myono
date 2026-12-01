@@ -23,7 +23,22 @@ public record DietToday(List<Meal> meals) {
         return meals == null || meals.isEmpty();
     }
 
-    public record Meal(String name, String at, String dishes, boolean next) {
+    /**
+     * The meal marked «Adesso», or null when the day's meals are all behind us: the card «Prossimo dal piano» on the home's
+     * nutrition box (Luca, 01/12, from the approved mock: <i>«deve anche esserci il reminder di cosa è previsto da piano
+     * nutrizionale se presente»</i>).
+     */
+    public Meal next() {
+        if (meals == null) {
+            return null;
+        }
+        return meals.stream().filter(Meal::next).findFirst().orElse(null);
+    }
+
+    /**
+     * @param kcal the calories the plan writes for the meal, or null where it writes none
+     */
+    public record Meal(String name, String at, String dishes, boolean next, Integer kcal) {
 
         public boolean hasTime() {
             return at != null && !at.isBlank();
@@ -50,7 +65,7 @@ public record DietToday(List<Meal> meals) {
         List<Meal> meals = new java.util.ArrayList<>();
         for (int i = 0; i < mealsForToday.size(); i++) {
             WrittenDiet.Meal meal = mealsForToday.get(i);
-            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == nextIndex));
+            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == nextIndex, meal.kcal()));
         }
         return new DietToday(List.copyOf(meals));
     }

@@ -5183,6 +5183,24 @@ fissare l'ora della prova (ieri alle 20, non «adesso»), o chiedere il giorno a
 chiusura della seduta usa il giorno giusto anche in produzione per chi si allena dopo mezzanotte. **Se non si fa**: la suite
 è rossa un'ora per notte, e un difetto vero in quella finestra si confonde con questo.
 
+## 117. Il grafico «Deficit e surplus» nello storico dell'alimentazione — *mock approvato il 01/12, aspetta una decisione sui dati*
+
+Nel mock del box del cibo approvato da Luca il 01/12 lo storico («Storico alimentazione», che si apre dai «Dettagli
+alimentazione») ha in cima un grafico: le calorie effettive giorno per giorno contro l'obiettivo, con la linea tratteggiata grigia
+dell'obiettivo che segue i suoi cambi, l'area arancione sopra (surplus) e azzurra sotto (deficit), la media al giorno e i giorni in
+deficit; i periodi S, M, Tutto (Luca: *«con una riga tratteggiata grigia che indica il target (che segue sui andamento se varia il
+target) e linea che sta sopra o sotto in base a surplus o deficit»*). Il box della home è fatto (DECISIONI 2026-12-01 (16)); il
+grafico no, perché **l'app non tiene due dei tre numeri di un giorno passato**: l'obiettivo di quel giorno (si calcola dal profilo
+di oggi, o è quello scelto adesso dall'atleta) e le attive di quel giorno (si contano solo per oggi, da allenamenti e telefono). Le
+assunte ci sono (`NutritionHistoryRepository`).
+
+**Il lavoro**: una riga per atleta e per giorno con l'obiettivo e le attive, scritta a fine giornata o alla prima visita del giorno
+dopo (una tabella nuova: quanto si tiene, l'esportazione e la cancellazione con l'atleta, come la spesa di ogni giorno); il grafico
+nello storico, con i suoi periodi, il dito e la fascia (`src/main/resources/CLAUDE.md`). Il grafico parte dal giorno del rilascio:
+i giorni di prima non hanno i due numeri, e ricostruirli dal profilo di oggi sarebbe inventarli. **Da decidere (Luca)**: se
+tenere quei due numeri, e per quanto. **Se non si fa**: lo storico resta quello di adesso (le assunte e i macro), e il deficit si
+vede solo per oggi, sotto la barra del box.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima

@@ -52,7 +52,7 @@ class TheHomeHoldsTheMonitorTest {
 
         String monitor = monitor(main);
         assertThat(monitor).as("il contenitore del cibo sulla home").isNotEmpty();
-        assertThat(monitor).contains("class=\"nutrition-head\"").contains("class=\"macro-list\"")
+        assertThat(monitor).contains("class=\"nutrition-head\"").contains("class=\"macro-rings\"")
                 .contains("id=\"comment-nutrition\"").contains("id=\"pasti\"")
                 .contains("Riso, pollo e zucchine").contains("Yogurt greco, avena e mirtilli")
                 .contains("class=\"nutrition-more\"")
@@ -95,11 +95,10 @@ class TheHomeHoldsTheMonitorTest {
                 "section.nutrition-today");
         // Il bordo delle altre carte dal 07/11 (era grigio chiaro, e prima il colore di dettaglio): TheFoodBoxHasTheCardFrameTest.
         assertThat(Cascade.app().winner(framed, "border", Cascade.Context.PHONE).value()).contains("var(--line)");
-        // Dentro alla cornice le caselle hanno 32 punti in meno: a 360 «Carboidrati» toccava la percentuale.
-        List<Cascade.El> macro = new java.util.ArrayList<>(framed);
-        macro.addAll(Cascade.chain("ul.macro-list", "li.macro.macro-carbs"));
-        assertThat(Cascade.app().winner(macro, "padding-inline", Cascade.Context.PHONE).value()).isEqualTo("8px");
-        assertThat(Cascade.app().winner(macro, "column-gap", Cascade.Context.PHONE).value()).isEqualTo("4px");
+        // Dentro alla cornice i tre anelli stanno più stretti: otto punti fra le caselle (01/12; erano le quattro barre).
+        List<Cascade.El> rings = new java.util.ArrayList<>(framed);
+        rings.addAll(Cascade.chain("ul.macro-rings"));
+        assertThat(Cascade.app().winner(rings, "gap", Cascade.Context.PHONE).value()).isEqualTo("8px");
         for (String monitor : List.of(home, diet)) {
             String outside = monitor.replace(TemplatePages.element(monitor, "<section class=\"nutrition-today\""), "");
             assertThat(outside).as("nessuna carta fuori dal contenitore del cibo, fogli a parte")
@@ -108,17 +107,18 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("le barre sono quattro tessere in due colonne, con il fianco da due e il filo di luce")
+    @DisplayName("i macro sono tre tessere in fila, con il fianco da due e il filo di luce")
     void theBarsAreTiles() throws IOException {
+        // Dal 01/12 tre anelli in tre colonne (il mock del box); erano quattro barre in due colonne.
         List<Cascade.El> stack = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
                 "section.nutrition-today");
-        List<Cascade.El> list = chain(stack, "ul.macro-list");
-        List<Cascade.El> tile = chain(list, "li.macro.macro-carbs");
+        List<Cascade.El> list = chain(stack, "ul.macro-rings");
+        List<Cascade.El> tile = chain(list, "li.macro-ring.macro-carbs");
         Cascade sheet = Cascade.app();
         assertThat(sheet.winner(list, "display",
                 Cascade.Context.PHONE).value()).isEqualTo("grid");
         assertThat(sheet.winner(list, "grid-template-columns",
-                Cascade.Context.PHONE).value()).contains("repeat(2");
+                Cascade.Context.PHONE).value()).contains("repeat(3");
         assertThat(sheet.winner(tile, "box-shadow",
                 Cascade.Context.PHONE).value().replaceAll("\\s+", " "))
                 .as("il fianco da due e il filo di luce")
@@ -136,7 +136,7 @@ class TheHomeHoldsTheMonitorTest {
         List<Cascade.El> container = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page");
         List<List<Cascade.El>> parts = List.of(container,
                 chain(container, "section.nutrition-today"),
-                chain(chain(container, "section.nutrition-today"), "ul.macro-list"),
+                chain(chain(container, "section.nutrition-today"), "ul.macro-rings"),
                 chain(chain(container, "section.nutrition-today"), "div#nutrition-coach"),
                 chain(chain(container, "section.nutrition-today"), "div.nutrition-meals"),
                 chain(chain(container, "section.nutrition-today"), "div.nutrition-more"));
@@ -177,8 +177,8 @@ class TheHomeHoldsTheMonitorTest {
                     .contains(burned > 0 ? "Calorie effettive" : "Calorie assunte")
                     .containsPattern(">" + (burned > 0 ? 1060 - burned : 1060) + "<");
             assertThat(head).isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"nutrition-head"));
-            assertThat(TemplatePages.element(onTheHome, "class=\"macro-list\""))
-                    .isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"macro-list\""));
+            assertThat(TemplatePages.element(onTheHome, "class=\"macro-rings\""))
+                    .isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"macro-rings\""));
         }
     }
 
@@ -260,14 +260,15 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("la riga «Alimentazione» non c'è più, c'è l'anello; il pasto si registra nella piega del monitor")
+    @DisplayName("la riga «Alimentazione» non c'è più, c'è la barra delle effettive; il pasto si registra nella piega del monitor")
     void theRowAboveIt() throws Exception {
         String main = new HomePages().render(Map.of());
 
         assertThat(main).as("la riga «Alimentazione» sopra al monitor non c'è più: /diet è nel menu (Luca, 29/09: «non serve a nulla lì»)")
                 .doesNotContain("nutrition-door");
-        assertThat(monitor(main)).as("accanto alla cifra, l'anello con la percentuale delle calorie assunte")
-                .contains("class=\"nutrition-ring\"").containsPattern("nutrition-ring-pct\">\\d+%<");
+        // Dal 01/12 la barra delle effettive con la percentuale sotto al numero (il mock del box); era l'anello accanto.
+        assertThat(monitor(main)).as("sotto la cifra, la barra con la percentuale delle calorie effettive")
+                .contains("class=\"nutrition-progress").containsPattern(">\\d+% dell");
 
         assertThat(main).as("sulla home il pasto non è un foglio").doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
         String fold = TemplatePages.element(monitor(main), "<details class=\"meal-log\" id=\"pasto\"");
@@ -399,15 +400,6 @@ class TheHomeHoldsTheMonitorTest {
             n++;
         }
         return n;
-    }
-
-    @Test
-    @DisplayName("l'anello sta a meta' fra la scritta del bersaglio e il bordo destro")
-    void theRingHugsTheRightEdge() throws Exception {
-        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
-                .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between;")
-                .as("a meta' fra la scritta e il bordo: margini automatici").contains("margin-inline: auto; translate: 2.5px 0;");
     }
 
     /**

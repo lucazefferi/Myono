@@ -44,7 +44,7 @@ public enum DashboardBox {
      * The day's eating against the day's targets.
      *
      * <p>The one box that is about a single day, and since 01/12 the one box written <b>only when the athlete asks</b>,
-     * with its button «Come sto andando oggi?». Davide: <i>«Alimentazione deve essere a zero. Solo se l'utente clicca
+     * with its button «Come sto andando?». Davide: <i>«Alimentazione deve essere a zero. Solo se l'utente clicca
      * "come sto andando", a quel punto lì si conteggia, ma va conteggiato sul suo budget, non su quello automatico»</i>
      * (DECISIONI 2026-12-01 (14)). Until then it also wrote by itself when the day of eating turned at 04:00, reading how
      * yesterday closed (production scan S-085): one call a day for every athlete who opened the home, paid from the

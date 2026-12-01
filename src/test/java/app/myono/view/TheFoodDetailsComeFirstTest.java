@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class TheFoodDetailsComeFirstTest {
 
     @Test
-    @DisplayName("sulla home la carta «Alimentazione» apre la sezione; «Dettagli alimentazione» sta fra le barre e i due comandi")
+    @DisplayName("sulla home la carta «Alimentazione» apre la sezione; «Dettagli alimentazione» sta sotto i due comandi")
     void theHeaderFirstTheDetailsLast() throws Exception {
         String page = new HomePages().render(Map.of());
         assertThat(page).as("nessun titoletto sopra").doesNotContain(">Alimentazione</h2>\n    <div id=\"nutrition\"");
@@ -24,9 +24,12 @@ class TheFoodDetailsComeFirstTest {
                 .doesNotContain("<details");
         assertThat(header).isPositive()
                 .as("prima delle calorie").isLessThan(page.indexOf("class=\"nutrition-head"))
-                .as("prima delle barre").isLessThan(page.indexOf("class=\"macro-list\""));
-        assertThat(page.indexOf("<details class=\"nutrition-fold\"")).as("i dettagli sopra i due comandi (Luca: «riportalo sopra i bottoni»)")
-                .isGreaterThan(page.indexOf("class=\"macro-list\""))
-                .isLessThan(page.indexOf("class=\"nutrition-actions\""));
+                .as("prima degli anelli").isLessThan(page.indexOf("class=\"macro-rings\""));
+        // Dal 01/12 sotto i due comandi, come nel mock approvato (Luca: «I bottoni portalo sopra e dettagli alimentazione
+        // portalo sotto»); dal 02/11 stavano sopra («riportalo sopra i bottoni»).
+        assertThat(page.indexOf("<details class=\"nutrition-fold\"")).as("i dettagli sotto i due comandi")
+                .isGreaterThan(page.indexOf("class=\"nutrition-actions\""));
+        assertThat(page.indexOf("class=\"nutrition-actions\"")).as("i comandi sotto gli anelli")
+                .isGreaterThan(page.indexOf("class=\"macro-rings\""));
     }
 }

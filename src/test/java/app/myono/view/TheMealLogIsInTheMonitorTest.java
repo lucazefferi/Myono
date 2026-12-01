@@ -59,7 +59,7 @@ class TheMealLogIsInTheMonitorTest {
         String today = TemplatePages.element(main, "<section class=\"nutrition-today\"");
         String fold = fold(today);
         assertThat(fold).as("la piega dentro alla carta delle cifre").isNotEmpty();
-        assertThat(today.indexOf("class=\"macro-list\"")).as("sotto le barre").isLessThan(today.indexOf("class=\"meal-log\""));
+        assertThat(today.indexOf("class=\"macro-rings\"")).isPositive().as("sotto gli anelli").isLessThan(today.indexOf("class=\"meal-log\""));
         assertThat(opening(fold)).contains("id=\"pasto\"").doesNotContain(" open");
         assertThat(TemplatePages.element(fold, "<summary")).contains("class=\"meal-log-plus\"").contains("Registra un pasto");
 

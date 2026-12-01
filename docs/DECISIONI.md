@@ -696,6 +696,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (11) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
 - 2026-12-01 (2) — Il mattino con un dolore forte: la palestra resta, il lato si dice, niente proposta due volte, il check-up di ieri non è «in ordine», l'anello non è «pronto»
 - 2026-12-01 (4) — Un dolore toglie alla condizione 3 punti per grado, fuori dal tetto; l'infortunio resta com'era
+- 2026-12-01 (16) — Il box del cibo come il mock: la barra delle calorie effettive con il deficit o il surplus, tre anelli, «Prossimo dal piano», i comandi sopra ai dettagli
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -56859,3 +56860,39 @@ gli utenti accanto.
 - **Un prezzo cambiato non riscrive i giorni passati**: ogni riga tiene il prezzo della sua notte, come una fattura.
 - **La migrazione è la V270**: scritta come V270 su un ramo a parte mentre un altro prendeva la V269, rinumerata
   all'unione con il messaggio dopo l'allenamento (V269), senza buchi.
+
+## 2026-12-01 (16) — Il box del cibo come il mock: la barra delle calorie effettive con il deficit o il surplus, tre anelli, «Prossimo dal piano», i comandi sopra ai dettagli
+
+Luca ha chiesto un ridisegno del box «Alimentazione» della home (*«fammi un mock di redesign del box nutrizione perché è
+migliorabile secondo me, più stile mobile»*), l'ha rifinito in sei giri sul mock e l'ha approvato: *«Ok fallo e così e push poi
+vediamo se c'è da modificare»*. Lo stesso frammento disegna anche la carta di `/diet`, che cambia insieme.
+
+- **La testata**: l'etichetta con l'icona delle calorie, il numero grande delle effettive e accanto «di 2600 kcal» su due righe;
+  a destra, se oggi c'è una spesa, «Assunte» e «Attive» piccole, grigie e senza grassetto (*«Attive e assunte più piccole e in
+  grigio, non grassettate, le calorie effettive fallo un po più carino graficamente»*). «Allenamento (attive)» si chiama
+  «Attive», come nel mock; «Attive di oggi» resta per la giornata del telefono. In Galassia il numero va dal dettaglio
+  all'accento.
+- **Sotto, la barra larga delle effettive sull'obiettivo**, con la percentuale e «Deficit calorico» o «Surplus calorico» (*«deve
+  essere "deficit calorico" se manca al target e "surplus calorico" se supera il target»*): sul netto, come la barra, quindi 2456
+  effettive su 2600 sono un deficit di 144 anche con 2885 mangiate (`CalorieBalance.gapTo`). Proprio sull'obiettivo è un deficit
+  di zero. **Via l'anello accanto al numero** (dal 29/09) e con lui la sua luce di Galassia (14/11): la barra dice la stessa cosa.
+- **I macro sono tre anelli in fila** - proteine, carboidrati, grassi, in quest'ordine come nel mock (`NutritionDay.macros`) -
+  con la percentuale dentro, il nome con la sua icona e «150 / 185 g»; oltre il cento l'anello è pieno e il numero arancione,
+  come prima. Le icone restano (*«mantieni le icone per carboidrati grassi ecc come prima che sono belle»*, *«Anche
+  calorie»*): quella delle calorie va accanto a «Calorie effettive». **Via la barra «Calorie» delle assunte** (Davide, 20/11,
+  DECISIONI 2026-11-20): le assunte le dice la riga piccola della testata. In Galassia ogni anello ha l'alone del suo colore.
+- **«Prossimo dal piano»**: con un piano alimentare il pasto segnato «Adesso», con l'ora, i piatti e le calorie se il piano le
+  scrive (*«deve anche esserci il reminder di cosa è previsto da piano nutrizionale se presente»*). Il piano intero resta nei
+  dettagli. Solo sulla home.
+- **«Registra un pasto» e «Come sto andando?» sopra, «Dettagli alimentazione» sotto** (*«I bottoni portalo sopra e dettagli
+  alimentazione portalo sotto»*). Dentro i dettagli i pasti di oggi, che si aprono nel foglio con la stima di Myono per
+  correggerla, il piano di oggi, «Storico alimentazione» (era «Il tuo storico») con «ieri 2288 kcal» sotto il nome, e gli
+  obiettivi (*«Dettagli alimentazione ovviamente deve aprire il box dove c'è scritto cosa ha stimato la app e per modificarlo
+  ora, è un collegamento "storico alimentazione" che apre sezione dedicata con tutti gli storici come ora, non deve aprire il
+  grafico lì»*). «Come sto andando» in Bento è già nel colore di dettaglio dal 14/10, e resta pieno; dal 01/12 senza «oggi» (*«"Come sto
+  andando?" Senza oggi così rimane di due righe e diventa più masso il bottone»*). E i titoli dentro i dettagli hanno un po'
+  di margine (*«E i titoli dentro dettagli dagli un po di margine»*).
+
+**Cosa non è fatto, e perché.** Il grafico «Deficit e surplus» del mock, nello storico, non c'è: l'app non tiene l'obiettivo e
+le attive dei giorni passati, e disegnarli con l'obiettivo di oggi direbbe il falso sui giorni prima di un cambio. È in DA-FARE
+§117, con la decisione che chiede (se tenere quei due numeri, e per quanto).

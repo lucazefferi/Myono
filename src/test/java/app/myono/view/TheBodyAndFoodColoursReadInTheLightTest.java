@@ -138,11 +138,11 @@ class TheBodyAndFoodColoursReadInTheLightTest {
     }
 
     @Test
-    @DisplayName("la barra «Calorie» nell'accento da leggere, e le cifre dei sette giorni nel loro colore")
+    @DisplayName("l'icona delle calorie nell'accento da leggere, e le cifre dei sette giorni nel loro colore")
     void theFoodColoursRead() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> kcal = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                "section.nutrition-today", "ul.macro-list", "li.macro.macro-kcal");
+                "section.nutrition-today", "div.nutrition-head", "span.macro-kcal.nutrition-kcal-ico");
         assertThat(css.winner(kcal, "--macro", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
         List<Cascade.El> week = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
                 "dialog#settimana.checkin-dialog[id][open]", "div.checkin-form", "div.record-sheet-body",

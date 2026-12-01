@@ -18,7 +18,7 @@ package app.myono.dto;
  *                   le attive, mai una stima della giornata intera; dal 20/10, con il telefono che somma la
  *                   giornata, le attive del giorno misurate da lui ({@link DailyEnergy#wholeDay()})
  * @param wholeDay   se {@code burnedKcal} sono le attive della giornata intera, dal telefono: la riga del monitor
- *                   allora dice «Attive di oggi» e non «Allenamento (attive)»
+ *                   allora dice «Attive di oggi» e non «Attive»
  */
 public record CalorieBalance(int intakeKcal, int burnedKcal, boolean wholeDay) {
 
@@ -35,8 +35,8 @@ public record CalorieBalance(int intakeKcal, int burnedKcal, boolean wholeDay) {
     }
 
     /**
-     * La barra delle calorie nel monitor: il netto sull'obiettivo del giorno, sopra le tre dei
-     * macronutrienti (Davide, 25/09).
+     * La barra delle calorie nel monitor: il netto sull'obiettivo del giorno, sotto la cifra grande
+     * (Davide, 25/09; dal 01/12 la barra larga del box, sotto le calorie effettive).
      *
      * <p>Il netto e non il mangiato, perché la barra segue la cifra grande: 910 mangiate e 389 spese
      * su 2300 sono 521 / 2300, il 23%. Senza allenamento il netto è il mangiato, e la barra è la
@@ -53,16 +53,29 @@ public record CalorieBalance(int intakeKcal, int burnedKcal, boolean wholeDay) {
     }
 
     /**
-     * La barra della riga «Calorie»: il totale mangiato sull'obiettivo del giorno, quello stimato dall'app o scelto
-     * dall'atleta, come per i macronutrienti (Davide, 20/11: <i>«questa sezione deve mostrare il totale delle assunte. Le
-     * effettive sono già sopra»</i>; e Luca: <i>«il tetto deve rimanere quello stimato da app o scelto da utente come
-     * ora»</i> - 2582 mangiate su 2600). Oltre l'obiettivo la barra resta piena e il numero cambia colore. La cifra grande e
-     * il suo anello seguono ancora il netto ({@link #netBar}).
+     * Quanto manca all'obiettivo o quanto lo si è superato, con le calorie effettive: la riga sotto la barra del box
+     * (Luca, 01/12, sul mock: <i>«deve essere "deficit calorico" se manca al target e "surplus calorico" se supera il
+     * target»</i>). Dal netto e non dal mangiato, perché la barra sopra segue il netto: 2456 effettive su 2600 sono un
+     * deficit di 144, anche con 2885 mangiate. Proprio sull'obiettivo è un deficit di zero.
      *
-     * @return null senza obiettivo - un profilo senza peso - e la carta non disegna la riga
+     * @param targetKcal l'obiettivo di calorie del giorno
+     * @return null senza obiettivo - un profilo senza peso - e la carta non scrive la riga
      */
-    public NutritionDay.Bar intakeBar(Integer targetKcal) {
-        return targetKcal == null ? null : NutritionDay.Bar.of(intakeKcal, targetKcal);
+    public TargetGap gapTo(Integer targetKcal) {
+        if (targetKcal == null) {
+            return null;
+        }
+        int over = netKcal() - targetKcal;
+        return new TargetGap(Math.abs(over), over > 0);
+    }
+
+    /**
+     * La distanza dall'obiettivo: quante calorie, e da che parte.
+     *
+     * @param kcal    sempre positivo o zero
+     * @param surplus se l'obiettivo è stato superato; altrimenti è un deficit
+     */
+    public record TargetGap(int kcal, boolean surplus) {
     }
 
     /**

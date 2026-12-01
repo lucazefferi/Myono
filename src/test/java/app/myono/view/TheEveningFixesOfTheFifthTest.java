@@ -23,13 +23,13 @@ class TheEveningFixesOfTheFifthTest {
     private static final Path CARD = Path.of("src/main/resources/templates/fragments/nutrition-card.html");
 
     @Test
-    @DisplayName("l'anello delle calorie misura le effettive, cioè tolte le attive")
+    @DisplayName("la barra delle calorie misura le effettive, cioè tolte le attive")
     void theRingIsTheNet() throws Exception {
-        // «Deve considerare le calorie effettive cioè sottratte le attive»: diceva 101% accanto a 2130 / 2300.
+        // «Deve considerare le calorie effettive cioè sottratte le attive»: l'anello diceva 101% accanto a 2130 / 2300. Dal
+        // 01/12 l'anello è la barra larga sotto il numero (il mock del box), e la regola è la stessa.
         String card = Files.readString(CARD).replaceAll("(?s)<!--.*?-->", "");
-        assertThat(card).contains("ring=${nutritionBalance.netBar(nutrition.targets().kcal())}")
-                // L'anello resta il netto; la riga «Calorie» sotto mostra il totale delle assunte (20/11, intakeBar).
-                .doesNotContain("ring=${nutritionBalance.intakeBar");
+        assertThat(card).contains("bar=${nutritionBalance.netBar(nutrition.targets().kcal())}")
+                .contains("gap=${nutritionBalance.gapTo(nutrition.targets().kcal())}");
     }
 
     @Test

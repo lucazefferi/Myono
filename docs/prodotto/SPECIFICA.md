@@ -1983,6 +1983,13 @@ informativo senza vendor lock-in.
   > **[v4.211] (2026-10-13)** **Ogni pasto del piano è una piega chiusa**, sulla home e in «Oggi mangi» di `/diet`: fuori il
   > nome, l'ora e «Adesso» con la V a destra, dentro i piatti, che prima stavano sempre aperti sotto ogni pasto
   > (`docs/DECISIONI.md`, 2026-10-13 (1)).
+  > **[v4.668] (2026-12-01)** **Il box del cibo è quello del mock approvato**, sulla home e su `/diet`: la testata con le
+  > calorie effettive, «di 2600 kcal» accanto e a destra «Assunte» e «Attive» piccole e grigie; sotto la barra delle effettive
+  > sull'obiettivo con la percentuale e «Deficit calorico» o «Surplus calorico»; i tre macro come anelli (proteine,
+  > carboidrati, grassi) al posto delle quattro barre, senza più la barra «Calorie» delle assunte; sulla home «Prossimo dal
+  > piano» con il pasto segnato «Adesso», poi «Registra un pasto» e «Come sto andando?» (senza più «oggi»), e sotto «Dettagli alimentazione»
+  > (i pasti, il piano di oggi, «Storico alimentazione», gli obiettivi). Sostituisce l'anello accanto al numero e la piega dei
+  > dettagli sopra i due comandi (`docs/DECISIONI.md`, 2026-12-01 (16)).
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.
@@ -1990,7 +1997,7 @@ informativo senza vendor lock-in.
   > confine, non da mezzanotte (Davide, S-080: «per i pasti e per l'allenamento»): fra le 00:00 e le
   > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. E il confine passa
   > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
-- Parere del coach sul cibo chiesto con «Come sto andando oggi?», sulla home e su «Alimentazione» (`/diet`), e solo così;
+- Parere del coach sul cibo chiesto con «Come sto andando?», sulla home e su «Alimentazione» (`/diet`), e solo così;
   storico di sette giorni con i macro; correzione di una voce senza spendere una nuova stima quando le
   parole sono già note.
   > **[v4.666] (2026-12-01)** Diceva «Consiglio del mattino riscritto alla prima apertura dopo le 04:00 della home o di
@@ -2645,6 +2652,7 @@ informativo senza vendor lock-in.
   riposo), perché l'obiettivo contiene già il riposo. L'obiettivo resta il metabolismo a riposo ×
   il fattore delle sedute settimanali dichiarate. Il riquadro si chiama «Calorie totali», la riga
   del monitor «Allenamento (attive)», e il «?» del monitor spiega la differenza.
+  > **[v4.668] (2026-12-01)** La riga del monitor si chiama «Attive», come nel mock del box approvato.
   > **[v3.15]** prima le calorie di un orologio entravano nel monitor intere, riposo compreso, e la
   > stima di una seduta fatta nell'app veniva ignorata e ricalcolata a MET per minuti.
 - **[v3.13] (2026-09-23) La carta dell'ultima seduta di palestra ha sempre quattro riquadri, fissi:**

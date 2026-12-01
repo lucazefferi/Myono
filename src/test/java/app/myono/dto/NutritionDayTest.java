@@ -96,6 +96,6 @@ class NutritionDayTest {
     @DisplayName("le tre barre escono nell'ordine in cui la carta le disegna, ognuna con il suo id")
     void macrosCarryTheirOwnIdentity() {
         assertThat(day(List.of()).macros()).extracting(NutritionDay.Macro::id)
-                .containsExactly("carbs", "protein", "fat");
+                .containsExactly("protein", "carbs", "fat");
     }
 }

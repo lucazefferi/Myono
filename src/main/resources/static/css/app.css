@@ -1113,7 +1113,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .gauge-score,
 .record-sub,
 .record-time,
-.macro-amount,
+.macro-ring-amount,
 .metric-value,
 .nutrition-history-kcal,
 .nutrition-kcal-value,
@@ -8621,7 +8621,7 @@ input, select, textarea { color-scheme: inherit; }
 .macro-protein { --macro: #2ee6ff; }
 .macro-fat     { --macro: #ffc233; }
 
-.nutrition-head {
+.nutrition-head-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -8644,41 +8644,14 @@ input, select, textarea { color-scheme: inherit; }
    quattro paragrafi, e in mezza carta sarebbero quattro colonne di parole singole. */
 .nutrition-head-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  /* Dal 01/12 la sinistra più larga: accanto al numero c'è «di 2600 kcal», e l'anello che stava lì non c'è più. */
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: center;
   column-gap: 16px;
   row-gap: 16px;
 }
 .nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
 .nutrition-hero-text { display: flex; flex-direction: column; gap: 4px; flex: 0 1 auto; min-width: 0; }
-/* L'anello: 56 punti, la percentuale vera al centro, l'arco nell'accento e - oltre l'obiettivo - nel colore del "troppo" (lo
-   stesso dei numeri delle barre). L'arco parte dall'alto: si ruota il gruppo, non si scrive un angolo nell'arco. */
-/* A meta' fra la fine della scritta del bersaglio e il bordo destro della tessera (Luca, 29/09: «anello a equidistanza»): i
-   margini automatici lo mettono a meta' dello spazio che resta fino al rientro; poi due punti e mezzo a destra, perche' i
-   dodici del `gap` stanno tutti a sinistra e i sedici del rientro (piu' il filo) tutti a destra: 2 x 2,5 + 12 = 17 = 16 + 1.
-   Misurato nel browser: 57,1 dal bordo e dalla scritta a 390, 42,1 a 360, per lato. */
-.nutrition-ring { position: relative; flex: 0 0 56px; width: 56px; height: 56px; margin-inline: auto; translate: 2.5px 0; }
-/* Con le calorie dell'allenamento la testata e' divisa in due, e la meta' sinistra e' stretta: il «/ 2300» accanto al numero
-   grande arriva sotto all'anello, e centrato in altezza l'anello ci stava sopra (Luca, 02/10, cerchiato: «Sistema questo
-   anello che tocca i numeri, alzalo un po'»). Misurato a 360 e 390: il fondo dell'anello scendeva 14 punti dentro la riga
-   del bersaglio. In alto, alla riga del titolo, e otto punti piu' su: il fondo resta sopra il numero. */
-.nutrition-head-split .nutrition-ring { align-self: flex-start; translate: 2.5px -8px; }
-.nutrition-ring svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
-.nutrition-ring circle { fill: none; stroke-width: 5; }
-.nutrition-ring-track { stroke: var(--field); }
-.nutrition-ring-arc { stroke: var(--accent); stroke-linecap: round; }
-.nutrition-ring.is-over .nutrition-ring-arc { stroke: var(--over); }
-.nutrition-ring-pct {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
 .nutrition-hero-main:has(.nutrition-explain[open]) { grid-column: 1 / -1; }
 .nutrition-kcal-net { display: block; }
 /* Largo quanto la sua scritta: largo come la colonna, il bersaglio del tocco starebbe anche sotto al numero. */
@@ -8693,13 +8666,13 @@ input, select, textarea { color-scheme: inherit; }
   color: var(--mut);
 }
 .nutrition-hero-main .nutrition-kcal { white-space: nowrap; }
-.nutrition-hero-main .nutrition-kcal-value { font-size: 34px; font-weight: 400; line-height: 1.05; }
+.nutrition-hero-main .nutrition-kcal-value { font-size: 40px; font-weight: 400; line-height: 1.05; }
 .nutrition-hero-main .nutrition-kcal-target { font-size: 14px; letter-spacing: 0; }
 .nutrition-kcal-parts {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: 8px;
   min-width: 0;
   padding-left: 8px;
   border-left: 1px solid var(--line);
@@ -8715,15 +8688,95 @@ input, select, textarea { color-scheme: inherit; }
   text-transform: uppercase;
   color: var(--mut);
 }
-/* Gli addendi: l'inchiostro normale, non l'accento - il colore dell'accento resta al netto, l'unica cifra accesa. */
+/* Gli addendi: grigi e piccoli dal 01/12 (Luca, sul mock: «Attive e assunte più piccole e in grigio, non grassettate») - il
+   colore resta al netto, l'unica cifra accesa. Erano l'inchiostro normale a 17. */
 .nutrition-kcal-partvalue {
-  color: var(--ink);
+  color: var(--mut);
   flex: 0 0 auto;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 .nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
+
+/* ---------- IL BOX DEL MOCK DEL 01/12 ----------
+   Luca, sul mock approvato («Ok fallo e così»): la testata con il numero grande e «di 2600 kcal» accanto su due righe, le
+   assunte e le attive piccole, grigie e senza grassetto («Attive e assunte più piccole e in grigio, non grassettate»), la barra
+   larga sotto con la percentuale e il deficit o il surplus, tre anelli per i macro, «Prossimo dal piano». */
+.nutrition-kcal-ico { display: inline-flex; flex: 0 0 auto; }
+.nutrition-kcal-ico .ico { display: block; width: 17px; height: 17px; color: var(--macro); }
+.nutrition-kcal-of {
+  display: inline-flex;
+  flex-direction: column;
+  margin-left: 8px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ink);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.nutrition-kcal-of > :first-child { font-size: 12px; color: var(--mut); }
+.nutrition-progress { margin-top: 16px; }
+.nutrition-progress-track {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--field);
+  overflow: hidden;
+  --macro: var(--accent);
+}
+.nutrition-progress.is-over .nutrition-progress-track { --macro: var(--over); }
+.nutrition-progress-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--mut);
+}
+.nutrition-gap.is-deficit .nutrition-gap-kcal { color: var(--accent-2-text); }
+.nutrition-gap.is-surplus .nutrition-gap-kcal { color: var(--over); }
+/* Tre caselle in fila, una per macro: l'anello con la percentuale dentro, il nome con la sua icona, «150 / 185 g». */
+.macro-rings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.macro-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 4px; text-align: center; }
+.macro-ring-dial { position: relative; display: block; width: 64px; height: 64px; }
+.macro-ring-dial svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
+.macro-ring-dial circle { fill: none; stroke-width: 5; }
+.macro-ring-track { stroke: var(--field); }
+.macro-ring-arc { stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-linecap: round; }
+.macro-ring.is-over .macro-ring-arc { stroke: var(--over); }
+.macro-ring-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.macro-ring.is-over .macro-ring-pct { color: var(--over); }
+.macro-ring-name { justify-content: center; gap: 4px; font-size: 13px; color: var(--mut); }
+.macro-ring-amount { font-size: 16px; color: var(--ink); white-space: nowrap; }
+.macro-ring-amount .macro-over { color: var(--over); }
+.macro-ring-amount small { font-size: 12px; color: var(--mut); }
+/* «Prossimo dal piano»: una tessera con il filo nel colore di dettaglio, come nel mock. */
+.nutrition-next {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
+}
+.nutrition-next-ico { display: flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent); color: var(--accent-2-text); }
+.nutrition-next-ico .ico { display: block; width: 20px; height: 20px; }
+.nutrition-next-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 0; min-width: 0; }
+.nutrition-next-eyebrow { font-family: var(--cond); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-2-text); }
+.nutrition-next-meal { font-size: 15px; color: var(--ink); }
+.nutrition-next-at { white-space: nowrap; }
+.nutrition-next-dishes { font-size: 13px; color: var(--mut); }
+.nutrition-next-kcal { flex: 0 0 auto; font-size: 14px; color: var(--ink); white-space: nowrap; }
 
 /* Inside the head the explainer is a row, not a card heading. */
 .nutrition-explain > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -8732,38 +8785,7 @@ input, select, textarea { color-scheme: inherit; }
 .macro-edit-form input { margin-bottom: 8px; }
 .macro-edit-hint { margin: 4px 0 16px; font-size: 12.5px; line-height: 1.5; }
 
-/* Le quattro barre sono quattro tessere in due colonne (bento, 29/09): il nome con la sua icona e la percentuale
-   sulla prima riga, la cifra con il suo bersaglio sulla seconda, la barra sull'ultima. Una barra sotto la sua
-   etichetta si legge meglio che stretta a destra di lei. */
-.macro-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.macro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 8px;
-  padding: 16px 16px 16px;
-}
-.macro-pct {
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: .8px;
-  color: var(--mut);
-  font-variant-numeric: tabular-nums;
-}
-.macro-amount {
-  grid-column: 1 / -1;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.1px;
-  color: var(--mut);
-  font-variant-numeric: tabular-nums;
-}
-.macro-amount > [data-countup] { font-family: var(--sans); font-size: 24px; font-weight: 400; letter-spacing: 0; color: var(--ink); }
-/* Il numero oltre l'obiettivo, in tutte e quattro le righe: la barra e' gia' piena e non puo' dirlo
-   da sola. Il numero e basta, non "/ 2300 kcal": e' lui ad aver passato il segno. */
-.macro-amount .macro-over { color: var(--over); }
 .macro-track {
-  grid-column: 1 / -1;
   height: 4px;
   border-radius: 999px;
   background: var(--field);
@@ -8832,7 +8854,7 @@ input, select, textarea { color-scheme: inherit; }
   stata: e' per questo che si aggiunge una regola invece di toglierla.
 */
 @media (prefers-reduced-motion: no-preference) {
-  .macro-list.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
+  .nutrition-progress.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 /* Solo il "from": il valore d'arrivo e' quello calcolato sull'elemento, cioe' la larghezza che la
    classe fill-N gli ha dato. Come per l'anello, e' l'unico modo di animare fino a un numero che il
@@ -18136,7 +18158,8 @@ label.error-page-menu {
 .bento-tile,
 .condition-numbers .tile,
 .nutrition-today > .nutrition-head,
-.nutrition-today > .macro-list > .macro,
+.nutrition-today > .macro-rings > .macro-ring,
+.nutrition-today > .nutrition-next,
 .nutrition-today > .nutrition-meals,
 .nutrition-today > .nutrition-more .record-tile,
 .nutrition-today > .nutrition-fold,
@@ -18593,16 +18616,15 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-head,
-#nutrition[data-on-home] > .nutrition-today > .macro-list,
+#nutrition[data-on-home] > .nutrition-today > .macro-rings,
+#nutrition[data-on-home] > .nutrition-today > .nutrition-next,
 #nutrition[data-on-home] > .nutrition-today > .nutrition-fold,
 #nutrition[data-on-home] > .nutrition-today > .nutrition-actions { margin-inline: 16px; }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-head { margin-top: 0; }
-/* Dentro alla cornice le quattro caselle hanno 32 punti in meno: a 360 «Carboidrati» toccava la percentuale (119%). Otto fra le
-   caselle e di rientro laterale, quattro fra il nome e la percentuale, e sotto i 375 il nome a 13 (misurato il 04/11 a 360 e
-   390, con «119%» in tutte e quattro). */
-#nutrition[data-on-home] > .nutrition-today > .macro-list { gap: 8px; }
-#nutrition[data-on-home] > .nutrition-today .macro { padding-inline: 8px; column-gap: 4px; }
-@media (max-width: 374px) { #nutrition[data-on-home] > .nutrition-today .macro-name { font-size: 13px; } }
+/* Dentro alla cornice le tre caselle degli anelli hanno 32 punti in meno: otto fra le caselle, e sotto i 375 il nome a 13
+   («Carboidrati» con l'icona a 360). */
+#nutrition[data-on-home] > .nutrition-today > .macro-rings { gap: 8px; }
+@media (max-width: 374px) { #nutrition[data-on-home] > .nutrition-today .macro-ring-name { font-size: 13px; } }
 
 /* LA TESTATA «IN PROGRAMMA» E LE CARTE SOTTO (Luca, 02/11, mock B). Una carta con il calendario, l'occhiello «Settimana», il
    titolo e la riga che il server scrive su cosa c'e' sotto (ComingUpLine); sotto, il check-up, i risultati, la gara e le sedute
@@ -18933,6 +18955,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 }
 .nutrition-fold[open] .nutrition-fold-v { transform: translateY(2px) rotate(225deg); }
 .nutrition-fold .nutrition-meals { padding: 4px 0 0; }
+/* I titoli dentro i dettagli, otto punti dentro (Luca, 01/12: «E i titoli dentro dettagli dagli un po di margine»). */
+.nutrition-fold .nutrition-meals-h { padding-inline: 8px; }
 .nutrition-fold .nutrition-more { margin: 16px 0 8px; }
 /* «Dal tuo piano» (11/10): i pasti del piano per oggi, sotto i pasti registrati, staccati come le righe. */
 .nutrition-fold .nutrition-plan-today { margin-top: 16px; }
@@ -18940,7 +18964,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-fold .nutrition-more .record-tile { margin: 0; padding: 4px; }
 /* E le regole delle due righe e dei pasti che valevano per i figli diretti del contenitore (`.nutrition-today > ...`): il nome
    dei sette giorni non cede alla scritta di ieri, e il pasto non esce dal filo della tessera. */
-.nutrition-fold .nutrition-more .record-head { flex: 0 0 auto; }
+.nutrition-fold .nutrition-more .record-head { flex: 1 1 0; min-width: 0; }
 .nutrition-fold .meal-card { margin-left: 0; margin-right: 0; }
 
 /* ---------- IL CIBO IN BENTO (Luca, 29/09) ----------
@@ -19067,9 +19091,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-actions .nutrition-ask .box-ask-icon { display: block; width: 22px; height: 22px; color: var(--accent-text); }
 .nutrition-actions .nutrition-ask .box-ask-icon .ico { width: 22px; height: 22px; display: block; }
 .nutrition-actions .nutrition-ask .box-ask-title { font-size: 15px; font-weight: 400; line-height: 1.25; }
-/* I sette giorni: la riga del mock - il nome, a destra «IERI 2450 KCAL» e la freccia nell'accento. */
-.nutrition-today > .nutrition-more .record-head { flex: 0 0 auto; }
-.nutrition-week-yesterday { flex: 1 1 0; min-width: 0; padding-left: 8px; }
+/* Lo storico: il nome, sotto «IERI 2450 KCAL» (dal 01/12; a destra fino ad allora) e la freccia nell'accento. */
+.nutrition-today > .nutrition-more .record-head { flex: 1 1 0; min-width: 0; }
 .nutrition-row-go { display: block; flex: 0 0 auto; width: 18px; height: 18px; margin-right: 8px; color: var(--accent-text); }
 .nutrition-row-go .ico { display: block; width: 18px; height: 18px; }
 
@@ -21517,7 +21540,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
    Luca, sulla carta Alimentazione: «Adatta anche i bottoni pieni allo stile galassia, fai un effetto vetro col colore
    corrispondente con alone solo del colore corrispondente», poi sul mock «Vetro sì tutti i bottoni, anche i quadratini».
    Ogni pieno - i bottoni nell'accento, il rosso delle conferme, i quadratini delle righe di comando, «Registra un pasto» e
-   la sua piega, «Come sto andando oggi?», e dal 14/11 il «+» pieno delle schede e del tracker («Aggiungi un esercizio»,
+   la sua piega, «Come sto andando?», e dal 14/11 il «+» pieno delle schede e del tracker («Aggiungi un esercizio»,
    button.plan-new, che era rimasto rosa pieno) - diventa vetro scuro tinto del suo colore (`--vetro`): un riflesso in alto, il
    colore che entra dall'angolo in alto a sinistra, il bordo che sfuma nel colore, e fuori l'alone di quel colore solo.
    L'inchiostro torna chiaro: lo scuro sul pieno non si leggerebbe sul vetro. Lo spento resta spento (`:not(:disabled)`):
@@ -21622,35 +21645,26 @@ details.plan-create-exercise-card[data-block-kind][open] {
   color: var(--accent-text);
 }
 
-/* ---------- L'ANELLO DELLE CALORIE (14/11) ----------
-   Luca: «anello piccolo delle calorie in alto in home e nella scheda nutrizione, con aloni come anello condizione». Piu'
-   sottile, dal dettaglio all'accento (il gradiente sta nel frammento, `#anello-calorie-luce`, con i colori da qui), l'alone
-   nei due colori e la foschia al centro. L'arco non si anima - si disegna con la pagina - quindi l'alone e' un'ombra ferma
-   sull'arco: non la tela dell'anello della condizione, che serve a un arco che si disegna. Oltre il cento resta il colore
-   del troppo, con il suo alone. */
-.anello-calorie-da { stop-color: var(--accent-2); }
-.anello-calorie-a { stop-color: var(--accent); }
-:root[data-style="galassia"] .nutrition-ring::before {
-  content: "";
-  position: absolute;
-  inset: 4%;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent) 0, rgb(10 12 22 / .35) 70%, transparent 100%);
-  pointer-events: none;
+/* ---------- IL BOX DEL CIBO IN GALASSIA (01/12, dal mock approvato) ----------
+   La barra delle calorie effettive va dal dettaglio all'accento, e i tre anelli dei macro hanno l'alone del loro colore: la
+   luce che dal 14/11 aveva l'anello delle calorie accanto al numero (Luca: «con aloni come anello condizione»), andato con il
+   mock. L'arco non si anima, quindi l'alone e' un'ombra ferma. Oltre il cento il colore del troppo. */
+:root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value {
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-:root[data-style="galassia"] .nutrition-ring svg { overflow: visible; }
-:root[data-style="galassia"] .nutrition-ring circle { stroke-width: 4; }
-:root[data-style="galassia"] .nutrition-ring-track { stroke: color-mix(in srgb, var(--ink) 7%, transparent); }
-:root[data-style="galassia"] .nutrition-ring-arc {
-  stroke: url(#anello-calorie-luce);
+:root[data-style="galassia"] .nutrition-progress-track > .macro-fill { background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+:root[data-style="galassia"] .nutrition-progress.is-over .nutrition-progress-track > .macro-fill { background: var(--over); }
+:root[data-style="galassia"] .macro-ring-dial svg { overflow: visible; }
+:root[data-style="galassia"] .macro-ring-arc {
   stroke-width: 4.5;
   filter:
-    drop-shadow(0 0 1.5px color-mix(in srgb, var(--accent) 90%, transparent))
-    drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 70%, transparent))
-    drop-shadow(0 0 9px color-mix(in srgb, var(--accent-2) 45%, transparent));
+    drop-shadow(0 0 1.5px color-mix(in srgb, var(--macro) 90%, transparent))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--macro) 60%, transparent));
 }
-:root[data-style="galassia"] .nutrition-ring.is-over .nutrition-ring-arc {
-  stroke: var(--over);
+:root[data-style="galassia"] .macro-ring.is-over .macro-ring-arc {
   filter:
     drop-shadow(0 0 1.5px color-mix(in srgb, var(--over) 90%, transparent))
     drop-shadow(0 0 6px color-mix(in srgb, var(--over) 60%, transparent));

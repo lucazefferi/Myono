@@ -47,7 +47,7 @@ class FigureStyleTest {
         // 26/09 la riga della libreria e' una riga di elenco, e il conto e' la sua .record-sub.
         for (String figure : new String[] {"record-time", "record-sub", "plan-entry-count",
                 "tile-value",
-                "planned-figure", "nutrition-kcal-value", "macro-amount"}) {
+                "planned-figure", "nutrition-kcal-value", "macro-ring-amount"}) {
             assertThat(group).as("%s is a figure", figure).contains("." + figure);
         }
     }
@@ -146,8 +146,8 @@ class FigureStyleTest {
                         + "number next to a moving one is what makes the moving one readable")
                 .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{macro\\.rounded\\(\\)\\}\">");
         assertThat(nutrition)
-                .as("and the calories on their own bar: the total eaten (20/11), the net is the big figure")
-                .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{nutritionBalance\\.intakeKcal\\(\\)\\}\">");
+                .as("and the effective calories, the big figure over the bar (since 01/12 the bar of the eaten is gone)")
+                .containsPattern("<span class=\"nutrition-kcal-value\" data-countup\\b[^>]*\\s+th:text=\"\\$\\{nutritionBalance\\.netKcal\\(\\)\\}\">");
     }
 
     /**

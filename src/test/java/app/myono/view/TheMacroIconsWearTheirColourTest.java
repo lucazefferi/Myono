@@ -18,9 +18,14 @@ import org.junit.jupiter.api.Test;
  */
 class TheMacroIconsWearTheirColourTest {
 
+    /** Dal 01/12 le tre icone stanno sotto i loro anelli, e quella delle calorie accanto a «Calorie effettive» (il mock del box). */
     private static List<El> icon(String macro) {
-        return Cascade.chain("html", "body", "main.app-shell", "section.card", "ul.macro-list",
-                "li.macro." + macro, "span.macro-name", "svg.ico");
+        if (macro.equals("macro-kcal")) {
+            return Cascade.chain("html", "body", "main.app-shell", "section.nutrition-today", "div.nutrition-head",
+                    "span.macro-kcal.nutrition-kcal-ico", "svg.ico");
+        }
+        return Cascade.chain("html", "body", "main.app-shell", "section.nutrition-today", "ul.macro-rings",
+                "li.macro-ring." + macro, "span.macro-name.macro-ring-name", "svg.ico");
     }
 
     @Test
