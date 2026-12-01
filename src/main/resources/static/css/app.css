@@ -19233,9 +19233,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-actions .nutrition-ask .box-ask-icon { display: block; width: 22px; height: 22px; color: var(--accent-text); }
 .nutrition-actions .nutrition-ask .box-ask-icon .ico { width: 22px; height: 22px; display: block; }
 .nutrition-actions .nutrition-ask .box-ask-title { font-size: 15px; font-weight: 400; line-height: 1.25; }
-/* «Valuta questo allenamento» (02/12): un bottone della casa, la stella AI davanti alla parola, non la tessera del cibo. */
-.box-ask-button .box-ask-icon { display: block; width: 20px; height: 20px; color: var(--accent-text); }
-.box-ask-button .box-ask-icon .ico { display: block; width: 20px; height: 20px; }
 /* Lo storico: il nome, sotto «IERI 2450 KCAL» (dal 01/12; a destra fino ad allora) e la freccia nell'accento. */
 .nutrition-today > .nutrition-more .record-head { flex: 1 1 0; min-width: 0; }
 .nutrition-row-go { display: block; flex: 0 0 auto; width: 18px; height: 18px; margin-right: 8px; color: var(--accent-text); }

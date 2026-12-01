@@ -301,12 +301,10 @@
         <!--/* Nel mock e' una tessera: la stella, e la domanda in grosso. La tessera intera e' il
              bottone (il bersaglio e' tutta lei), senza l'effetto dei bottoni e senza la riga «usa una interazione AI»
              (Luca, 29/09: «rimuovi effetto bottone dalla domanda e togli la scritta»). */-->
-        <!--/* L'ultimo allenamento ha un bottone vero, non la tessera (Luca, 02/12: «Box valutazione allenamento fallo diventare
-             bottone con simbolo AI»): sotto alle caselle dei numeri una tessera si leggeva come un'altra casella. */-->
-        <button th:class="${box.name() == 'LAST_SESSION'} ? 'btn btn-secondary box-ask-button' : 'box-ask-tile'" type="submit">
+        <button class="box-ask-tile" type="submit">
             <span class="box-ask-icon" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
             <span class="box-ask-title" th:text="#{${box.askKey()}}">How am I doing so far?</span>
-        </button>
+                    </button>
         <!--/* Il foglio, perche' la frase dice «Myono sta scrivendo»: e' il commento che arriva, non il pasto
              stimato (quello ha la padella). Ognuna di queste attese e' una chiamata vera al modello, di
              qualche secondo. */-->
