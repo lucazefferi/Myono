@@ -5666,11 +5666,19 @@ dalla prima domanda (troncatura, non LLM). Nessuno streaming token-per-token nel
   coach lo dichiara. Vietata una diagnosi detta come certezza: per un dolore o un infortunio di
   muscoli, tendini, articolazioni o ossa il coach dice che cosa il punto fa pensare e le ipotesi più
   probabili, sempre come possibilità, dice cosa fare (ghiaccio o calore, cosa evitare, i segnali
-  d'allarme; nessuna crema sul dolore, arnica compresa) e, prima della domanda finale, scrive
-  *«Ricorda che non sono un dispositivo medico: posso consigliarti e darti pareri, ma per una
-  diagnosi rivolgiti a un professionista.»*; un indolenzimento da allenamento normale non si legge.
-  Per tutto il resto nessuna ipotesi, e i segnali che non sono un muscolo (il petto, il fiato corto,
-  un polpaccio gonfio e caldo senza trauma) mandano subito dal medico.
+  d'allarme; nessuna crema sul dolore, arnica compresa); un indolenzimento da allenamento normale non
+  si legge. Per tutto il resto nessuna ipotesi, e i segnali che non sono un muscolo (il petto, il fiato
+  corto, un polpaccio gonfio e caldo senza trauma) mandano subito dal medico. Queste sono le regole del
+  prompt; il server non ferma una risposta per una diagnosi: quando il secondo controllo ne riconosce
+  una, la risposta si mostra com'è e sotto c'è la nota *«A scopo puramente informativo. Ricorda che non
+  sono un dispositivo medico: posso consigliarti e darti pareri, ma per una diagnosi rivolgiti a un
+  professionista.»*, più piccola, grigia e in corsivo, in chat e nei riquadri. Diete e farmaci restano
+  fermati dal server.
+  > **[v4.662] (2026-12-01)** Diceva che il coach scrive la chiusura prima della domanda finale, e il server tratteneva
+  > (o riscriveva) una diagnosi detta come certezza o senza la chiusura: il consiglio della Home di Davide, con un polpaccio
+  > a 8, è stato fermato due volte e la Home ha mostrato la frase di ripiego. Luca: *«togli la regola su diagnosi, mettiamo
+  > un messaggio come questo sotto in caso di controllo diagnosi, in font più piccolo, grigio e corsivo»*. La chiusura esce
+  > dal testo e diventa la nota (`docs/prodotto/MODELLO.md` §3, `docs/DECISIONI.md`, 2026-12-01 (3)).
   > **[v4.565] (2026-11-15)** Diceva «Vietate diagnosi mediche», e il confine sulla salute vietava anche di nominare una
   > patologia possibile: una lettura buona di una coscia dolorante, mandata con un disegno, è stata trattenuta come diagnosi
   > e l'atleta ha letto solo «resta prudente». La regola nuova è di Luca; i farmaci restano fuori come prima, e da

@@ -122,29 +122,49 @@ public class OneShotCoach {
      * chat si salva come testo e lo disegna la pagina.
      *
      * @param feature il nome nel registro, senza la corsia
-     * @return il testo controllato, o vuoto se non c'è (niente fornitore, tetto pieno, risposta trattenuta, errore)
+     * @return il testo controllato, con la lingua della nota se il controllo vi ha riconosciuto una diagnosi (01/12); o
+     *         vuoto se non c'è (niente fornitore, tetto pieno, risposta trattenuta, errore)
      */
-    public java.util.Optional<String> writeForTheChat(UUID userId, String feature, String systemPrompt, String context) {
+    public java.util.Optional<Said> writeForTheChat(UUID userId, String feature, String systemPrompt, String context) {
         Written written = write(userId, feature, systemPrompt, () -> context, ErrorKeys.under("coach.oneShot"),
                 Lane.SERVICE);
-        return java.util.Optional.ofNullable(written.text());
+        return written.text() == null ? java.util.Optional.empty()
+                : java.util.Optional.of(new Said(written.text(), written.note()));
+    }
+
+    /**
+     * Un messaggio per la chat, controllato.
+     *
+     * @param text il testo, in markdown, senza la chiusura fissa ({@link CoachTopicPolicy#withoutTheClosing})
+     * @param note la lingua della nota della diagnosi da mettere sotto (01/12), o null se il controllo non ne ha vista una
+     */
+    public record Said(String text, SupportedLanguage note) {
     }
 
     /** Chi paga una chiamata: la domanda dell'atleta, un consiglio che non ha chiesto, il lavoro dell'applicazione. */
     private enum Lane { QUESTION, ADVICE, SERVICE }
 
-    /** Il testo controllato, o la chiave che dice perché non c'è. */
-    private record Written(String text, String failure) {
+    /** Il testo controllato con la lingua della sua nota (o null), o la chiave che dice perché non c'è. */
+    private record Written(String text, String failure, SupportedLanguage note) {
         static Written failed(String key) {
-            return new Written(null, key);
+            return new Written(null, key, null);
         }
     }
 
+    /**
+     * Il commento come HTML pulito, e sotto, quando il controllo vi ha riconosciuto una diagnosi, la nota (01/12): un
+     * paragrafo che scrive il server dopo il filtro, e che resta con l'HTML dove la superficie lo salva - i riquadri
+     * della Home, il riepilogo della seduta, la spiegazione di un referto.
+     */
     private GymCoachReply ask(UUID userId, String feature, String systemPrompt,
             java.util.function.Supplier<String> context, ErrorKeys errorKeys, Lane lane) {
         Written written = write(userId, feature, systemPrompt, context, errorKeys, lane);
-        return written.text() == null ? GymCoachReply.unavailable(written.failure())
-                : GymCoachReply.answered(renderer.toSafeHtml(written.text()));
+        if (written.text() == null) {
+            return GymCoachReply.unavailable(written.failure());
+        }
+        String html = renderer.toSafeHtml(written.text());
+        return GymCoachReply.answered(written.note() == null || html.isBlank() ? html
+                : html + CoachTopicPolicy.noteParagraph(written.note()));
     }
 
     private Written write(UUID userId, String feature, String systemPrompt,
@@ -256,16 +276,22 @@ public class OneShotCoach {
                 // la seconda chiamata in fila e' meta' dell'attesa (19/11, il controllo delle tempistiche, C).
                 crossing = secondCheck.screen(userId, answer, "one-shot coach");
             }
-            if (crossing != CoachTopicPolicy.Crossing.NONE) {
-                answer = safeRewrite.withinTheBoundary(userId, answer, crossing, "one-shot coach");
-                if (answer == null) {
+            // Una diagnosi non si ferma dal 01/12 (Luca: «togli la regola su diagnosi»): passa, con la nota sotto.
+            boolean diagnosis = crossing == CoachTopicPolicy.Crossing.DIAGNOSIS;
+            if (crossing.withholds()) {
+                SafeRewrite.Passed passed = safeRewrite.withinTheBoundary(userId, answer, crossing, "one-shot coach");
+                if (passed == null) {
                     return Written.failed(CoachTopicPolicy.WITHHELD_KEY);
                 }
+                answer = passed.text();
+                diagnosis = passed.diagnosis();
             }
+            // La chiusura fissa esce dal testo: con una diagnosi la dice la nota, una volta sola e sotto.
+            answer = CoachTopicPolicy.withoutTheClosing(answer);
             // Le date in numeri che il modello ha lasciato, nelle parole dei giorni (28/10, Luca: «Basta menzionare le date
             // numeriche»): la regola e' nel prompt (AthleteLanguage), e qui il server la fa rispettare.
             answer = DaysInWords.inWords(answer, clock.today(userId), speaks);
-            return new Written(answer, null);
+            return new Written(answer, null, diagnosis ? speaks : null);
 
         } catch (RuntimeException e) {
             log.warn("One-shot coach reply failed for user {}: {}", userId, e.toString());

@@ -83,10 +83,10 @@ class SafeRewriteTest {
         Rewriter model = new Rewriter(WITHOUT_FOOD, "OK");
         AiBudgetGuard budget = mock(AiBudgetGuard.class);
 
-        String read = rewriteWith(model, budget).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
+        SafeRewrite.Passed read = rewriteWith(model, budget).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
                 CoachTopicPolicy.Crossing.DIET, "one-shot coach");
 
-        assertThat(read).isEqualTo(WITHOUT_FOOD);
+        assertThat(read).isEqualTo(new SafeRewrite.Passed(WITHOUT_FOOD, false));
         assertThat(model.asked).as("la riscrittura, poi il secondo controllo su di lei").containsExactly("rewrite", "check");
         // Due righe con lo stesso nome: la riscrittura, e il secondo controllo su di lei.
         verify(budget, times(2)).recordCheck(ATHLETE, "one-shot coach rewrite");
@@ -114,47 +114,45 @@ class SafeRewriteTest {
     }
 
     @Test
-    @DisplayName("un farmaco, una diagnosi, il fornitore, un fuori tema e un controllo senza verdetto si riscrivono anche loro")
+    @DisplayName("un farmaco, il fornitore, un fuori tema e un controllo senza verdetto si riscrivono anche loro")
     void everyCrossingIsWrittenAgain() {
         String withAMedicine = "Il ginocchio ti fa male da due giorni: prendi un antinfiammatorio e domani riposo.";
         String without = "Il ginocchio ti fa male da due giorni: domani riposo, e per i farmaci senti il medico.";
 
         for (CoachTopicPolicy.Crossing crossing : List.of(CoachTopicPolicy.Crossing.MEDICINE,
-                CoachTopicPolicy.Crossing.DIAGNOSIS, CoachTopicPolicy.Crossing.PROVIDER,
-                CoachTopicPolicy.Crossing.OFF_TOPIC, CoachTopicPolicy.Crossing.UNCHECKED)) {
+                CoachTopicPolicy.Crossing.PROVIDER, CoachTopicPolicy.Crossing.OFF_TOPIC,
+                CoachTopicPolicy.Crossing.UNCHECKED)) {
             Rewriter model = new Rewriter(without, "OK");
 
             assertThat(rewriteWith(model, mock(AiBudgetGuard.class))
                     .withinTheBoundary(ATHLETE, withAMedicine, crossing, "one-shot coach"))
-                    .as(crossing.name()).isEqualTo(without);
+                    .as(crossing.name()).isEqualTo(new SafeRewrite.Passed(without, false));
             assertThat(model.systems.get(0)).as("la riscrittura sa cosa togliere")
                     .contains(SafeRewrite.whatCrossed(crossing).strip());
         }
     }
 
     /**
-     * Una diagnosi trattenuta non si riscrive più togliendo tutto quello che la risposta diceva del dolore (15/11): la
-     * riscrittura lo dice come possibilità, con in fondo la chiusura fissa del confine, e tiene cosa fare -
-     * il ghiaccio o il calore, cosa evitare, i segnali d'allarme. Prima: «Leave the diagnosis out».
+     * Dal 01/12 una diagnosi non ferma una risposta (Luca: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo
+     * sotto»</i>): non si riscrive, e non si paga una riscrittura per lei. E una riscrittura per un farmaco in cui il
+     * controllo vede una diagnosi passa, con la nota: prima era trattenuta come la prima.
      */
     @Test
-    @DisplayName("una diagnosi si riscrive come possibilità con il rinvio, e cosa fare resta")
-    void aDiagnosisIsWrittenAgainAsAPossibility() {
-        Rewriter model = new Rewriter("Potrebbe essere una contrattura. " + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE,
-                "OK");
-        rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE, "Hai uno stiramento di secondo grado.",
-                CoachTopicPolicy.Crossing.DIAGNOSIS, "chat");
+    @DisplayName("una diagnosi non si riscrive, e una riscrittura con una diagnosi passa con la nota")
+    void aDiagnosisIsNotWrittenAgain() {
+        Rewriter untouched = new Rewriter("non chiesta", "OK");
+        assertThat(rewriteWith(untouched, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE,
+                "Potrebbe essere una contrattura al polpaccio.", CoachTopicPolicy.Crossing.DIAGNOSIS, "chat")).isNull();
+        assertThat(untouched.asked).as("nessuna chiamata").isEmpty();
 
+        String reading = "Potrebbe essere una contrattura al polpaccio: oggi niente corsa, ghiaccio la sera.";
+        Rewriter model = new Rewriter(reading, "DIAGNOSIS");
+        assertThat(rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE,
+                reading + " Prendi un antinfiammatorio.", CoachTopicPolicy.Crossing.MEDICINE, "chat"))
+                .isEqualTo(new SafeRewrite.Passed(reading, true));
         assertThat(model.systems.get(0).replaceAll("\\s+", " "))
-                .contains("say it as a possibility")
-                .contains("put the closing sentence of WHEN IT HURTS once, near the end, before a closing question if"
-                        + " there is one")
-                .contains(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)
-                .contains("Keep what to do")
-                .doesNotContain("Leave the diagnosis out")
-                .as("le istruzioni generali non contraddicono più la chiusura da aggiungere")
-                .contains("Do not add anything the answer did not say, except the closing sentence WHAT CROSSED asks"
-                        + " for");
+                .as("la riscrittura non aggiunge più la chiusura: la dice la nota")
+                .doesNotContain("except the closing sentence");
     }
 
     /** La riscrittura di un pasto non riceve gli obblighi sul dolore: descrive un pasto, non parla di un dolore. */
@@ -190,7 +188,7 @@ class SafeRewriteTest {
     void oneRewriteAndItIsToldSo() {
         Rewriter model = new Rewriter(List.of(WITH_A_RECIPE, WITHOUT_FOOD), List.of("DIET", "OK"));
 
-        String read = rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
+        SafeRewrite.Passed read = rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
                 CoachTopicPolicy.Crossing.MEDICINE, "home");
 
         assertThat(read).as("la seconda, che sarebbe passata, non si chiede").isNull();

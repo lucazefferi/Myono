@@ -22,30 +22,38 @@ import app.myono.model.ChatMessage;
  * @param eventToEdit la data che il bottone «Correggi la data» apre, o null
  * @param resultFor   il test di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null
  * @param ofTheDay    il buongiorno, la buonanotte o la risposta al check-up (10/11), o null
+ * @param note        la nota della diagnosi sotto la risposta (01/12), testo scritto dal server, o null
  */
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
         List<AppSection> links, String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit,
-        java.util.UUID resultFor, ChatMessage.OfTheDay ofTheDay) {
+        java.util.UUID resultFor, ChatMessage.OfTheDay ofTheDay, String note) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public ChatMessageView {
         links = links == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(links));
     }
 
+    /** Senza la nota della diagnosi: la forma di prima del 01/12. */
+    public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
+            String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit, java.util.UUID resultFor,
+            ChatMessage.OfTheDay ofTheDay) {
+        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, resultFor, ofTheDay, null);
+    }
+
     /** Senza il segno della giornata: la forma di prima del 10/11. */
     public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
             String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit, java.util.UUID resultFor) {
-        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, resultFor, null);
+        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, resultFor, null, null);
     }
 
     /** Senza il test di cui scrivere il risultato: la forma di prima del 06/11. */
     public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
             String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit) {
-        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, null, null);
+        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, null, null, null);
     }
 
     /** Senza la data da correggere: la forma di prima del 04/11. */
     public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
             String lookedAt, ChatTurnContext context) {
-        this(fromCoach, content, createdAt, links, lookedAt, context, null, null, null);
+        this(fromCoach, content, createdAt, links, lookedAt, context, null, null, null, null);
     }
 }

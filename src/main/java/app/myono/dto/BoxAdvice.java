@@ -156,7 +156,8 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      * those as text would fold a two-line comment because it happened to be in two paragraphs.
      */
     public boolean isLong() {
-        String advice = adviceHtml();
+        // Senza la nota della diagnosi (01/12): è del server, e una lettura corta con la nota non si piega.
+        String advice = app.myono.service.CoachTopicPolicy.withoutTheNote(adviceHtml());
         return advice != null
                 && advice.replaceAll("<[^>]*>", "").strip().length() > LONG_ENOUGH_TO_FOLD;
     }
@@ -183,12 +184,15 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         if (html == null) {
             return null;
         }
-        int at = html.indexOf(CHANGE_MARKER);
+        // La nota della diagnosi sta in fondo, dopo il marcatore (01/12): si toglie prima del taglio e si rimette dopo.
+        String body = app.myono.service.CoachTopicPolicy.withoutTheNote(html);
+        int at = body.indexOf(CHANGE_MARKER);
         if (at < 0) {
             return html;
         }
-        int paragraph = html.lastIndexOf("<p", at);
-        return html.substring(0, paragraph < 0 ? at : paragraph).strip();
+        int paragraph = body.lastIndexOf("<p", at);
+        return body.substring(0, paragraph < 0 ? at : paragraph).strip()
+                + app.myono.service.CoachTopicPolicy.noteOf(html);
     }
 
     /**
@@ -213,7 +217,8 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         }
         // The tags out, the entities that survive them back to characters, and the whitespace
         // flattened: what is left is the sentence as the athlete read it on the card.
-        String text = html.replaceAll("<[^>]*>", " ")
+        // Senza la nota della diagnosi (01/12): la domanda è l'ultima frase del coach, e la nota viene dopo.
+        String text = app.myono.service.CoachTopicPolicy.withoutTheNote(html).replaceAll("<[^>]*>", " ")
                 .replace("&nbsp;", " ").replace("&#39;", "'").replace("&amp;", "&")
                 .replaceAll("\s+", " ")
                 .strip();

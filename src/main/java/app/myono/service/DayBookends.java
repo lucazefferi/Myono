@@ -547,9 +547,10 @@ public class DayBookends {
                 context += "\nYOUR GOOD MORNING (written at " + OPENS_AT + " or later, before last night's sleep arrived):\n"
                         + morning + "\n";
             }
-            Optional<String> text = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment), context);
+            Optional<OneShotCoach.Said> said = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment),
+                    context);
             // La riga CANCEL: non si legge mai in chat (27/11): Java la toglie e ne fa la proposta, sotto il messaggio.
-            Cut cut = cut(text.orElse(null));
+            Cut cut = cut(said.map(OneShotCoach.Said::text).orElse(null));
             // Contro le regole di Java il testo non si scrive (27/11): il giorno resta libero, e il giro dopo lo richiede.
             String against = againstTheRules(cut.text(), sessions.ruled());
             if (against != null) {
@@ -558,7 +559,9 @@ public class DayBookends {
                 return false;
             }
             if (cut.text() != null && !cut.text().isBlank()) {
-                chat.fromTheCoach(userId, cut.text(), List.of(), null, moment.mark);
+                // Con la nota della diagnosi sotto, quando il controllo ne ha vista una (01/12).
+                chat.fromTheCoach(userId, cut.text(), List.of(), null, moment.mark,
+                        said.map(OneShotCoach.Said::note).orElse(null));
                 written = true;
                 proposeTheCancels(userId, moment, sessions, cut.numbers());
                 // Il consiglio della home non si riscrive più qui (27/11): dal 19/11 si riscriveva con il buongiorno, anche per

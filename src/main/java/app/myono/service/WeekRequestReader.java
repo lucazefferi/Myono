@@ -356,8 +356,10 @@ public class WeekRequestReader {
         CoachTopicPolicy.Crossing crossing = topicPolicy.screen(text);
         if (crossing != CoachTopicPolicy.Crossing.NONE) {
             topicPolicy.recordWithheld(crossing, FEATURE);
-            text = userId == null || safeRewrite == null ? null
+            SafeRewrite.Passed passed = userId == null || safeRewrite == null ? null
                     : safeRewrite.withinTheBoundary(userId, text, crossing, FEATURE);
+            // Il testo solo (01/12): il perché è una riga della proposta, e una nota della diagnosi qui non ha dove stare.
+            text = passed == null ? null : passed.text();
             if (text == null || text.isBlank()) {
                 return null;
             }

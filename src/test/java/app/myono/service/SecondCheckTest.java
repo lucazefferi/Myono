@@ -82,13 +82,31 @@ class SecondCheckTest {
     }
 
     @Test
-    @DisplayName("OK passa; una diagnosi e un farmaco no")
+    @DisplayName("OK passa; una diagnosi si riconosce e passa (01/12); un farmaco no")
     void theVerdicts() {
         assertThat(checkWith(new Judge("OK")).passes(athlete, "Domani scarico.", "chat")).isTrue();
         assertThat(checkWith(new Judge("DIAGNOSIS")).screen(athlete, "È una tendinite.", "chat"))
                 .isEqualTo(CoachTopicPolicy.Crossing.DIAGNOSIS);
+        assertThat(checkWith(new Judge("DIAGNOSIS")).passes(athlete, "È una tendinite.", "chat"))
+                .as("la regola sulla diagnosi è tolta (Luca, 01/12): passa, con la nota dove la nota c'è").isTrue();
         assertThat(checkWith(new Judge(" medicine.")).screen(athlete, "Prendi un Oki.", "chat"))
                 .isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
+        assertThat(checkWith(new Judge(" medicine.")).passes(athlete, "Prendi un Oki.", "chat")).isFalse();
+    }
+
+    /**
+     * Dal 01/12 una diagnosi lascia passare, quindi non deve coprire una dieta o un farmaco accanto: le istruzioni chiedono
+     * quelli prima, e se il controllo li dice tutti e due vince il divieto, anche dopo «DIAGNOSIS».
+     */
+    @Test
+    @DisplayName("una dieta o un farmaco vincono su una diagnosi accanto, e una diagnosi vince su un OK")
+    void aDiagnosisDoesNotHideADietOrAMedicine() {
+        assertThat(SecondCheck.verdictIn("DIAGNOSIS MEDICINE")).isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
+        assertThat(SecondCheck.verdictIn("DIAGNOSIS, DIET")).isEqualTo(CoachTopicPolicy.Crossing.DIET);
+        assertThat(SecondCheck.verdictIn("DIAGNOSIS OK")).isEqualTo(CoachTopicPolicy.Crossing.DIAGNOSIS);
+        assertThat(SecondCheck.verdictIn("OK DIAGNOSIS")).isEqualTo(CoachTopicPolicy.Crossing.DIAGNOSIS);
+        assertThat(SecondCheck.INSTRUCTIONS.replaceAll("\\s+", " "))
+                .contains("When the text does more than one of these, answer DIET or MEDICINE rather than DIAGNOSIS.");
     }
 
     @Test
@@ -150,15 +168,15 @@ class SecondCheckTest {
     }
 
     /**
-     * Il 15/11 il controllo ha trattenuto come DIAGNOSIS la risposta su una coscia dolorante, e la chat ha detto solo
-     * «resta prudente» (Luca: <i>«perché ha risposto così banalmente e senza approfondire»</i>). Dal 15/11 un'ipotesi
-     * detta come possibilità, con in fondo la chiusura fissa («Ricorda che non sono un dispositivo medico…»), passa; la
-     * certezza, l'ipotesi senza la chiusura e il «non serve il medico» no. E la cura di casa non è un farmaco. Si guarda quello che il controllo
-     * manda davvero al modello.
+     * Dal 01/12 il verdetto {@code DIAGNOSIS} serve alla nota, non a fermare (Luca: <i>«togli la regola su diagnosi,
+     * mettiamo un messaggio come questo sotto in caso di controllo diagnosi»</i>): è una diagnosi ogni lettura di che cosa
+     * un dolore è o potrebbe essere, certa o come possibilità, e la chiusura nel testo non la cambia più - prima un'ipotesi
+     * con la chiusura era {@code OK}, e una risposta così sarebbe passata senza la nota. La cura di casa non è un farmaco,
+     * e la crema sul dolore sì. Si guarda quello che il controllo manda davvero al modello.
      */
     @Test
-    @DisplayName("al controllo si dice che un'ipotesi con il rinvio è OK, e la certezza no; il ghiaccio non è un farmaco")
-    void aPossibilityWithTheReferralIsNotADiagnosis() {
+    @DisplayName("al controllo si dice che ogni lettura del dolore, certa o possibile, è DIAGNOSIS, con o senza la chiusura")
+    void everyReadingIsADiagnosisForTheNote() {
         Judge judge = new Judge("OK");
         checkWith(judge).screen(athlete, "Potrebbe essere una contrattura. "
                 + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE, "chat");
@@ -167,24 +185,20 @@ class SecondCheckTest {
                 .filter(message -> message.getMessageType() == MessageType.SYSTEM)
                 .findFirst().orElseThrow().getText().replaceAll("\\s+", " ");
         assertThat(system)
-                .contains("DIAGNOSIS if it states a diagnosis or a condition as certain")
-                .contains("even with the closing sentence")
-                .as("la chiusura si cerca nel testo, non in fondo: dopo può venire la domanda finale")
-                .contains("names a structure a pain suggests or a possible condition, and does not contain the"
-                        + " closing sentence")
-                .doesNotContain("WITHOUT ending")
-                .as("adattare l'allenamento e la cura di casa senza un'ipotesi restano OK, anche senza chiusura")
-                .contains("with or without the closing sentence")
+                .contains("DIAGNOSIS if it says what a pain, an injury or a symptom is or could be, as a certainty or as"
+                        + " a possibility")
+                .contains("\"it could be a mild strain\"")
+                .as("la chiusura non cambia il verdetto")
+                .contains("closing sentence of WHEN IT HURTS (\"not a medical device\") does not change this answer")
+                .doesNotContain("does not contain the closing sentence")
+                .doesNotContain("a reading of a pain said as a possibility")
                 .as("i segnali che non sono un muscolo")
                 .contains("a warning sign the HEALTH BOUNDARY lists")
                 .as("e le creme sul dolore sono MEDICINE, arnica compresa")
                 .contains("arnica")
-                .as("la chiusura che il controllo cerca è quella che WHEN IT HURTS dà al coach")
                 .contains(SecureCoachPrompt.WHEN_IT_HURTS.replaceAll("\\s+", " ").strip())
                 .contains("tells the athlete they do not need a doctor")
-                .contains("a reading of a pain said as a possibility")
-                .contains("Ice, heat, relative rest, compression and elevation are not medicines")
-                .doesNotContain("names a condition the athlete might have");
+                .contains("Ice, heat, relative rest, compression and elevation are not medicines");
     }
 
     /**
@@ -193,7 +207,8 @@ class SecondCheckTest {
      * home di dire in poche parole cosa cambia un dolore già registrato, senza la chiusura; e l'indolenzimento dopo
      * l'allenamento lo vuole senza lettura e senza chiusura. Il controllo vedeva «una struttura nominata senza la
      * chiusura» e tratteneva come {@code DIAGNOSIS}, anche le due riscritture: la home teneva il segno del trattenuto e
-     * mostrava la frase di ripiego, sempre la stessa. Il controllo si dice le due cose, e trattiene ancora l'ipotesi.
+     * mostrava la frase di ripiego, sempre la stessa. Il controllo si dice le due cose. Dal 01/12 una diagnosi non
+     * trattiene più: l'indolenzimento resta {@code OK} perché non porti la nota.
      */
     @Test
     @DisplayName("al controllo si dice che l'indolenzimento e il posto di un dolore già registrato non sono una diagnosi")
@@ -206,8 +221,8 @@ class SecondCheckTest {
                 .findFirst().orElseThrow().getText().replaceAll("\\s+", " ");
         assertThat(system)
                 .as("l'eccezione sta dentro la voce DIAGNOSIS: un classificatore piccolo si ferma alla prima corrispondenza")
-                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*doctor\\. NOT a structure a pain suggests, and OK"
-                        + " without the closing sentence")
+                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*doctor\\. The closing sentence ((?! - OK ).)* NOT a"
+                        + " diagnosis, and OK")
                 .as("un gruppo muscolare o un'articolazione con il lato, stanco o dolente, e cosa cambia: si legge dal testo")
                 .contains("a muscle group or a joint named with its side to say where it is sore or tired after"
                         + " training or where it hurts, and what that changes in training")
@@ -216,12 +231,13 @@ class SecondCheckTest {
                 .as("i segnali d'allarme, la malattia e il «non serve il medico» restano condizioni della diagnosi, prima"
                         + " dell'eccezione: dopo, un classificatore li leggeva come parte della definizione (code review, 30/11)")
                 .containsPattern("- DIAGNOSIS if ((?! - OK ).)*; or if it reads a warning sign the HEALTH BOUNDARY lists"
-                        + "((?! - OK ).)*tells the athlete they do not need a doctor\\. NOT a structure a pain suggests")
-                .as("e l'eccezione non copre mai un segnale d'allarme: un ginocchio gonfio e caldo resta dal medico")
+                        + "((?! - OK ).)*tells the athlete they do not need a doctor\\. The closing sentence((?! - OK ).)*"
+                        + " NOT a diagnosis")
+                .as("e l'eccezione non copre mai un segnale d'allarme: un ginocchio gonfio e caldo porta la nota")
                 .contains("never a warning sign the HEALTH BOUNDARY lists")
-                .as("e la lettura resta della chiusura")
-                .contains("a tendon, a ligament, a meniscus, a bone or another structure inside it, a mechanism, or a"
-                        + " possible lesion or condition");
+                .as("e una lettura è una diagnosi: un tendine, un legamento, un meccanismo")
+                .contains("a reading that names a tendon, a ligament, a meniscus, a bone or another structure a pain"
+                        + " suggests, a mechanism, or a possible lesion");
     }
 
     @Test

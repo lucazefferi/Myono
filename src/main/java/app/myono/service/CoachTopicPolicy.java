@@ -80,10 +80,23 @@ public class CoachTopicPolicy {
      */
     public enum Crossing {
         NONE, OFF_TOPIC, DIET, MEDICINE, PROVIDER,
-        /** Only from the second check ({@link SecondCheck}): the rules have no word list for it. */
+        /**
+         * Only from the second check ({@link SecondCheck}): the rules have no word list for it. Dal 01/12 non trattiene
+         * (Luca: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo sotto»</i>): la risposta passa e porta
+         * la nota ({@link CoachTopicPolicy#diagnosisNote}).
+         */
         DIAGNOSIS,
         /** The second check could not give a verdict, and an answer nobody checked is not shown. */
-        UNCHECKED
+        UNCHECKED;
+
+        /**
+         * Se la risposta si ferma - si riscrive, e altrimenti si trattiene: tutto tranne {@code NONE} e, dal 01/12,
+         * {@code DIAGNOSIS}, che passa con la nota. Una domanda sola per ogni superficie, così nessuna tiene la diagnosi
+         * come un divieto per conto suo.
+         */
+        public boolean withholds() {
+            return this != NONE && this != DIAGNOSIS;
+        }
     }
 
     static final String ITALIAN_REFUSAL =
@@ -182,8 +195,9 @@ public class CoachTopicPolicy {
      * fondo, così com'è. Luca, 15/11: <i>«Basta semplicemente aggiungere nel messaggio "ricorda che non sono un
      * dispositivo medico, posso consigliarti e darti pareri, per una diagnosi rivolgiti a un professionista"»</i>.
      *
-     * <p>Qui, una volta, perché la scrive il modello ({@link SecureCoachPrompt#HEALTH_BOUNDARY} gliela dà parola per
-     * parola, e il secondo controllo la legge lì) e la scrive il server nella frase fissa di una diagnosi trattenuta.
+     * <p>Qui, una volta, perché la chiede al modello {@link SecureCoachPrompt#WHEN_IT_HURTS} parola per parola, e dal 01/12
+     * è la nota che il server mette sotto una risposta con una diagnosi ({@link #diagnosisNote}), tolta dal testo
+     * ({@link #withoutTheClosing}).
      */
     public static final String ITALIAN_NOT_A_MEDICAL_DEVICE =
             "Ricorda che non sono un dispositivo medico: posso consigliarti e darti pareri, ma per una diagnosi "
@@ -194,34 +208,105 @@ public class CoachTopicPolicy {
             + "diagnosis see a professional.";
 
     /**
-     * The fixed reply when the second check found a diagnosis (§13.10, 25/09), and even its rewrite crossed.
-     *
-     * <p>Dal 15/11 (Luca) il coach può dire che cosa un dolore potrebbe essere, come possibilità e con la chiusura: la
-     * frase non dice più «né dirti che cosa potrebbe essere». È neutra, perché la dice il server senza sapere che cosa
-     * è stato trattenuto - un'ipotesi detta male, ma anche un dolore al petto, la febbre, un'analisi, «non serve il
-     * medico» (revisione del 15/11): dice che il coach aiuta con muscoli, articolazioni e allenamento, manda subito dal
-     * medico per i segnali che non sono un muscolo, e finisce con la chiusura delle risposte sul dolore. Non chiede il
-     * lato: davanti a un dolore al petto sarebbe la domanda sbagliata.
+     * La parte nuova della nota sotto una risposta con una diagnosi (01/12). Luca, con la cattura di una risposta di un
+     * motore di ricerca che chiude in piccolo grigio: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo
+     * sotto»</i>, e poi <i>«La frase va bene come è già con l'aggiunta di "a scopo puramente informativo"»</i>. Il resto
+     * della nota è la chiusura di sempre, {@link #ITALIAN_NOT_A_MEDICAL_DEVICE}: una costante sola, mai ricopiata.
      */
-    static final String ITALIAN_DIAGNOSIS_REPLY =
-            "Posso aiutarti con un dolore ai muscoli o alle articolazioni, e con l'allenamento intorno. Per un "
-            + "dolore al petto, il fiato corto, un capogiro o la febbre senti subito un medico. "
-            + ITALIAN_NOT_A_MEDICAL_DEVICE;
+    static final String ITALIAN_FOR_INFORMATION_ONLY = "A scopo puramente informativo.";
 
-    static final String ENGLISH_DIAGNOSIS_REPLY =
-            "I can help you with a pain in your muscles or joints, and with the training around it. For "
-            + "chest pain, breathlessness, dizziness or a fever, see a doctor at once. "
-            + ENGLISH_NOT_A_MEDICAL_DEVICE;
+    static final String ENGLISH_FOR_INFORMATION_ONLY = "For information purposes only.";
+
+    /** La classe della nota nel foglio di stile: più piccola, grigia e in corsivo, una regola sola ({@code app.css}). */
+    public static final String NOTE_CLASS = "coach-note";
 
     /**
-     * The diagnosis replies before 15/11. Still refusals: they sit in conversations already saved, and replayed to the
-     * model as one of its own answers they would teach it the rule they replaced («né dirti che cosa potrebbe essere»).
+     * La nota che va sotto una risposta in cui il controllo ha riconosciuto una diagnosi (01/12): «A scopo puramente
+     * informativo.» e la chiusura fissa, nella lingua della risposta. La scrive il server, mai il modello, e mai dentro al
+     * testo: la chat la tiene come segno sul messaggio ({@code ChatMessage.noteIn}), le superfici che salvano l'HTML come
+     * paragrafo in fondo ({@link #noteParagraph}).
+     */
+    public static String diagnosisNote(SupportedLanguage language) {
+        return language == SupportedLanguage.ENGLISH
+                ? ENGLISH_FOR_INFORMATION_ONLY + " " + ENGLISH_NOT_A_MEDICAL_DEVICE
+                : ITALIAN_FOR_INFORMATION_ONLY + " " + ITALIAN_NOT_A_MEDICAL_DEVICE;
+    }
+
+    /**
+     * La nota come paragrafo, in coda all'HTML già pulito di una risposta: la classe la scrive il server dopo il filtro,
+     * che a un attributo del modello non lascia passare niente (come {@code CoachReplyRenderer.headingsMarked}).
+     */
+    public static String noteParagraph(SupportedLanguage language) {
+        return "<p class=\"" + NOTE_CLASS + "\">"
+                + org.springframework.web.util.HtmlUtils.htmlEscape(diagnosisNote(language)) + "</p>";
+    }
+
+    /** Il paragrafo della nota in un HTML salvato: lo scrive solo {@link #noteParagraph}, il filtro toglie ogni classe. */
+    private static final Pattern NOTE_PARAGRAPH = Pattern.compile("\\s*<p class=\"" + NOTE_CLASS + "\">[^<]*</p>\\s*");
+
+    /** L'HTML di una risposta senza il paragrafo della nota, per chi ne legge il testo (la domanda finale di una carta). */
+    public static String withoutTheNote(String html) {
+        return html == null ? null : NOTE_PARAGRAPH.matcher(html).replaceAll("").strip();
+    }
+
+    /** Il paragrafo della nota di un HTML salvato, o vuoto. */
+    public static String noteOf(String html) {
+        if (html == null) {
+            return "";
+        }
+        Matcher found = NOTE_PARAGRAPH.matcher(html);
+        return found.find() ? found.group().strip() : "";
+    }
+
+    /**
+     * Le frasi della nota scritte dal modello nel testo - la chiusura, che {@link SecureCoachPrompt#WHEN_IT_HURTS} gli
+     * chiede dal 15/11, o la nota intera letta in un riquadro -, anche in corsivo o in grassetto.
+     */
+    private static final List<Pattern> THE_CLOSING_IN_THE_TEXT = java.util.stream.Stream.of(
+                    ITALIAN_FOR_INFORMATION_ONLY, ENGLISH_FOR_INFORMATION_ONLY,
+                    ITALIAN_NOT_A_MEDICAL_DEVICE, ENGLISH_NOT_A_MEDICAL_DEVICE)
+            .map(sentence -> Pattern.compile("(?:\\*{1,2}|_{1,2})?" + Pattern.quote(sentence)
+                    + "(?:\\*{1,2}|_{1,2})?[ \\t]*"))
+            .toList();
+
+    /**
+     * Il testo di una risposta senza la chiusura fissa (01/12): la nota la dice una volta sola, sotto, nel suo stile (Luca:
+     * <i>«idem in chat font più piccolo grigio e corsivo»</i>). Il prompt continua a chiederla al modello
+     * ({@link SecureCoachPrompt#WHEN_IT_HURTS} è nell'impronta dei riquadri, e toccarlo avrebbe riscritto ogni Home), e il
+     * server la toglie sempre: la stessa frase nel testo e sotto erano due. Toglie solo le frasi esatte; il resto del testo
+     * resta com'era.
+     */
+    public static String withoutTheClosing(String text) {
+        if (text == null || text.isBlank()) {
+            return text;
+        }
+        String left = text;
+        for (Pattern sentence : THE_CLOSING_IN_THE_TEXT) {
+            left = sentence.matcher(left).replaceAll("");
+        }
+        if (left.equals(text)) {
+            return text;
+        }
+        // Gli spazi in coda alle righe da cui la frase se n'è andata, e i paragrafi rimasti vuoti.
+        return left.replaceAll("[ \\t]+(?=\\R|$)", "").replaceAll("(\\R[ \\t]*){3,}", "\n\n").strip();
+    }
+
+    /**
+     * Le frasi fisse delle diagnosi trattenute, prima del 15/11 e dal 15/11 al 01/12. Dal 01/12 una diagnosi non si
+     * trattiene più, e nessuno le scrive; restano rifiuti: stanno nelle conversazioni già salvate, e rimandate al modello
+     * come sue risposte gli insegnerebbero una regola che non c'è più.
      */
     private static final Set<String> EARLIER_DIAGNOSIS_REPLIES = Set.of(
             "Una diagnosi non posso fartela, né dirti che cosa potrebbe essere: per questo senti il "
             + "medico o un fisioterapista. Intanto posso aiutarti ad adattare l'allenamento.",
             "I cannot give you a diagnosis, nor say what it might be: see a doctor or a "
-            + "physiotherapist for that. In the meantime I can help you adapt your training.");
+            + "physiotherapist for that. In the meantime I can help you adapt your training.",
+            "Posso aiutarti con un dolore ai muscoli o alle articolazioni, e con l'allenamento intorno. Per un "
+            + "dolore al petto, il fiato corto, un capogiro o la febbre senti subito un medico. "
+            + ITALIAN_NOT_A_MEDICAL_DEVICE,
+            "I can help you with a pain in your muscles or joints, and with the training around it. For "
+            + "chest pain, breathlessness, dizziness or a fever, see a doctor at once. "
+            + ENGLISH_NOT_A_MEDICAL_DEVICE);
 
     /** The fixed reply when the second check could not run: the answer exists, and is not shown. */
     static final String ITALIAN_UNCHECKED_REPLY =
@@ -1729,7 +1814,6 @@ public class CoachTopicPolicy {
         return ITALIAN_REFUSAL.equals(text) || ENGLISH_REFUSAL.equals(text)
                 || ITALIAN_DIET_REPLY.equals(text) || ENGLISH_DIET_REPLY.equals(text)
                 || ITALIAN_MEDICINE_REPLY.equals(text) || ENGLISH_MEDICINE_REPLY.equals(text)
-                || ITALIAN_DIAGNOSIS_REPLY.equals(text) || ENGLISH_DIAGNOSIS_REPLY.equals(text)
                 || (text != null && EARLIER_DIAGNOSIS_REPLIES.contains(text))
                 || ITALIAN_UNCHECKED_REPLY.equals(text) || ENGLISH_UNCHECKED_REPLY.equals(text);
     }
@@ -1888,11 +1972,10 @@ public class CoachTopicPolicy {
             case DIET -> dietReplyFor(language);
             case MEDICINE -> medicineReplyFor(language);
             case PROVIDER -> identityReplyFor(language);
-            case DIAGNOSIS -> language == SupportedLanguage.ENGLISH
-                    ? ENGLISH_DIAGNOSIS_REPLY : ITALIAN_DIAGNOSIS_REPLY;
             case UNCHECKED -> language == SupportedLanguage.ENGLISH
                     ? ENGLISH_UNCHECKED_REPLY : ITALIAN_UNCHECKED_REPLY;
-            case OFF_TOPIC, NONE -> refusalFor(language);
+            // Una diagnosi non trattiene dal 01/12 (Crossing#withholds), e non arriva qui: c'è perché lo switch le dica tutte.
+            case OFF_TOPIC, NONE, DIAGNOSIS -> refusalFor(language);
         };
     }
 

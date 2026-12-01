@@ -408,31 +408,60 @@ class CoachTopicPolicyTest {
     }
 
     /**
-     * La frase fissa di una diagnosi trattenuta (15/11): diceva «né dirti che cosa potrebbe essere», e dal 15/11 il
-     * coach può dirlo, come possibilità. Adesso dice che sul dolore e sull'allenamento il coach aiuta, e finisce con la
-     * chiusura di ogni risposta sul dolore («Ricorda che non sono un dispositivo medico…», Luca). La frase di prima resta riconosciuta come un rifiuto: è nelle conversazioni già
-     * salvate, e rimandata al modello come una sua risposta gli insegnerebbe la regola vecchia.
+     * Dal 01/12 una diagnosi non trattiene (Luca: <i>«togli la regola su diagnosi»</i>): nessuna superficie scrive più la
+     * frase fissa della diagnosi trattenuta. Le due di prima - quella fino al 15/11 e quella dal 15/11 al 01/12 - restano
+     * riconosciute come rifiuti: sono nelle conversazioni già salvate, e rimandate al modello come sue risposte gli
+     * insegnerebbero una regola che non c'è più.
      */
     @Test
-    @DisplayName("la frase fissa della diagnosi non dice più «né dirti che cosa potrebbe essere», finisce con la chiusura, e quella di prima resta un rifiuto")
-    void theDiagnosisReplyFollowsTheNewRule() {
-        assertThat(policy.replyFor(CoachTopicPolicy.Crossing.DIAGNOSIS, SupportedLanguage.ITALIAN))
-                .doesNotContain("potrebbe essere")
-                .as("vale anche per il petto, la febbre, le analisi: non chiede il lato, e manda dal medico")
-                .doesNotContain("riscrivimi")
-                .doesNotContain("da quale lato")
-                .contains("muscoli o alle articolazioni")
-                .contains("dolore al petto, il fiato corto, un capogiro o la febbre senti subito un medico")
-                .endsWith(CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE);
-        assertThat(policy.replyFor(CoachTopicPolicy.Crossing.DIAGNOSIS, SupportedLanguage.ENGLISH))
-                .doesNotContain("what it might be")
-                .doesNotContain("which side")
-                .contains("chest pain, breathlessness, dizziness or a fever, see a doctor at once")
-                .endsWith(CoachTopicPolicy.ENGLISH_NOT_A_MEDICAL_DEVICE);
+    @DisplayName("una diagnosi non trattiene più, e le frasi fisse di prima restano rifiuti")
+    void aDiagnosisNoLongerWithholds() {
+        assertThat(CoachTopicPolicy.Crossing.DIAGNOSIS.withholds()).isFalse();
+        assertThat(CoachTopicPolicy.Crossing.NONE.withholds()).isFalse();
+        assertThat(List.of(CoachTopicPolicy.Crossing.DIET, CoachTopicPolicy.Crossing.MEDICINE,
+                CoachTopicPolicy.Crossing.PROVIDER, CoachTopicPolicy.Crossing.OFF_TOPIC,
+                CoachTopicPolicy.Crossing.UNCHECKED)).as("dieta, farmaci, il fornitore, il fuori tema: come prima")
+                .allMatch(CoachTopicPolicy.Crossing::withholds);
         assertThat(policy.isRefusal("Una diagnosi non posso fartela, né dirti che cosa potrebbe essere: per questo"
                 + " senti il medico o un fisioterapista. Intanto posso aiutarti ad adattare l'allenamento.")).isTrue();
         assertThat(policy.isRefusal("I cannot give you a diagnosis, nor say what it might be: see a doctor or a"
                 + " physiotherapist for that. In the meantime I can help you adapt your training.")).isTrue();
+        assertThat(policy.isRefusal("Posso aiutarti con un dolore ai muscoli o alle articolazioni, e con l'allenamento"
+                + " intorno. Per un dolore al petto, il fiato corto, un capogiro o la febbre senti subito un medico. "
+                + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE)).isTrue();
+        assertThat(policy.isRefusal("I can help you with a pain in your muscles or joints, and with the training around"
+                + " it. For chest pain, breathlessness, dizziness or a fever, see a doctor at once. "
+                + CoachTopicPolicy.ENGLISH_NOT_A_MEDICAL_DEVICE)).isTrue();
+    }
+
+    /**
+     * La nota sotto una risposta con una diagnosi (01/12): la frase di sempre con davanti «A scopo puramente
+     * informativo.» (Luca: <i>«La frase va bene come è già con l'aggiunta di "a scopo puramente informativo"»</i>), dalla
+     * costante, e una volta sola - la chiusura che il modello scrive nel testo se ne va, e il resto resta com'era.
+     */
+    @Test
+    @DisplayName("la nota è la chiusura con «A scopo puramente informativo.» davanti, e la chiusura esce dal testo")
+    void theNoteIsTheClosingOnceAndBelow() {
+        assertThat(CoachTopicPolicy.diagnosisNote(SupportedLanguage.ITALIAN))
+                .isEqualTo("A scopo puramente informativo. " + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE);
+        assertThat(CoachTopicPolicy.diagnosisNote(SupportedLanguage.ENGLISH))
+                .isEqualTo("For information purposes only. " + CoachTopicPolicy.ENGLISH_NOT_A_MEDICAL_DEVICE);
+        assertThat(CoachTopicPolicy.noteParagraph(SupportedLanguage.ITALIAN))
+                .startsWith("<p class=\"coach-note\">A scopo puramente informativo.").endsWith("</p>");
+
+        assertThat(CoachTopicPolicy.withoutTheClosing("Potrebbe essere una contrattura. "
+                + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE + " Come va stamattina?"))
+                .isEqualTo("Potrebbe essere una contrattura. Come va stamattina?");
+        assertThat(CoachTopicPolicy.withoutTheClosing("Oggi niente corsa.\n\n*"
+                + CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE + "*\n\nCome va?"))
+                .as("in un paragrafo suo, in corsivo: il paragrafo se ne va").isEqualTo("Oggi niente corsa.\n\nCome va?");
+        assertThat(CoachTopicPolicy.withoutTheClosing("- un punto\n  - un punto dentro"))
+                .as("un testo senza la chiusura resta com'è").isEqualTo("- un punto\n  - un punto dentro");
+
+        String html = "<p>Potrebbe essere una contrattura.</p><p>Come va?</p>"
+                + CoachTopicPolicy.noteParagraph(SupportedLanguage.ITALIAN);
+        assertThat(CoachTopicPolicy.withoutTheNote(html)).isEqualTo("<p>Potrebbe essere una contrattura.</p><p>Come va?</p>");
+        assertThat(CoachTopicPolicy.noteOf(html)).isEqualTo(CoachTopicPolicy.noteParagraph(SupportedLanguage.ITALIAN));
     }
 
     /**

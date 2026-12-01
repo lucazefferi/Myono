@@ -223,6 +223,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (2) — Secondo giro, con le decisioni del 27/11: decide Java anche nei messaggi della giornata, i dolori passati si ricordano, le note doppie si riordinano
 - 2026-11-28 (11) — Con i commenti della Home fermi la riga si vede subito: niente attesa dei gesti, e la riga anche nei venti secondi
 - 2026-11-28 (12) — I quindici allenamenti di un periodo sono i più recenti, e i più vecchi solo per le domande sull'inizio
+- 2026-12-01 (3) — Una diagnosi non ferma più la risposta: passa, e sotto c'è la nota «A scopo puramente informativo», piccola, grigia e in corsivo
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56279,3 +56280,67 @@ lato), `aSessionEasedForThePainIsLeftToTheTiredness` e `yesterdaysCheckUpIsNotIn
   prima.
 - Il costruttore di `ConditionToday` senza il momento del check-up (le prove, e `none()`) prende per «di oggi» un check-up che
   non manca, come prima del 01/12.
+## 2026-12-01 (3) — Una diagnosi non ferma più la risposta: passa, e sotto c'è la nota «A scopo puramente informativo», piccola, grigia e in corsivo
+
+**Cosa non andava.** Il consiglio del giorno della Home di Davide, con un dolore al polpaccio a 8 su 10, è stato scritto,
+pagato e fermato due volte dal secondo controllo: «Model answer on one-shot coach second check withheld: DIAGNOSIS», poi
+«… rewrite second check withheld: DIAGNOSIS», e «Home advice load … not written: coach.output.withheld». La Home ha
+mostrato la frase di ripiego. L'eccezione del 30/11 (9) copriva l'indolenzimento e il posto di un dolore, non una
+lettura di un dolore forte.
+
+**Deciso da Luca** (01/12), con la cattura di una risposta di un motore di ricerca che chiude, in piccolo e in grigio, con
+«A scopo puramente informativo. Per un parere medico o una diagnosi, rivolgiti a un professionista…»: *«togli la regola su
+diagnosi, mettiamo un messaggio come questo sotto in caso di controllo diagnosi, in font più piccolo, grigio e corsivo»*. E
+sul testo: *«La frase va bene come è già con l'aggiunta di "a scopo puramente informativo", idem in chat font più piccolo
+grigio e corsivo»*.
+
+**Cosa cambia.**
+- **Il verdetto resta, il blocco no.** `SecondCheck` riconosce ancora `DIAGNOSIS` - serve a sapere quando mettere la nota -
+  ma `CoachTopicPolicy.Crossing.withholds()` dice di no per lei: non si trattiene, non si riscrive (`SafeRewrite` non ha
+  più una voce per lei) e non si sostituisce con la frase fissa. La chat, i riquadri della Home e ogni superficie che passa
+  da `OneShotCoach` (il riepilogo della seduta, il mattino, la spiegazione di un referto, il commento del coach della
+  palestra, i messaggi della giornata) chiedono la stessa cosa. Anche la scheda della palestra (`SecondCheck.passes`): lì la
+  nota non c'è, perché la scheda non è una risposta.
+- **Che cos'è una diagnosi per il controllo**: ogni lettura di che cosa un dolore, un infortunio o un sintomo è o potrebbe
+  essere, certa o come possibilità, la struttura o il meccanismo, il segnale d'allarme letto come un muscolo, la malattia e il
+  «non serve il medico». Fino a oggi un'ipotesi con la chiusura era `OK`: ora porterebbe la nota, e la chiusura nel testo
+  non cambia il verdetto. Il dove di un indolenzimento resta `OK`, senza nota (30/11 (9)).
+- **Farmaci e diete restano fermati come prima.** Siccome una diagnosi lascia passare, non deve coprirli: le istruzioni del
+  controllo chiedono `DIET` o `MEDICINE` prima di `DIAGNOSIS` quando il testo fa più cose, e `SecondCheck.verdictIn` fa
+  vincere una dieta o un farmaco anche su un «DIAGNOSIS» detto prima.
+- **La nota** è `CoachTopicPolicy.diagnosisNote`: «A scopo puramente informativo.» («For information purposes only.»)
+  davanti alla chiusura di sempre, `ITALIAN_NOT_A_MEDICAL_DEVICE`. Una costante sola, mai copiata in un pacchetto dei
+  messaggi: la frase sta già in Java perché la legge il prompt (`SecureCoachPrompt.WHEN_IT_HURTS`), e una seconda copia
+  nei pacchetti sarebbe la prima a cambiare da sola.
+- **Una volta sola, sotto.** Il prompt continua a chiedere al modello la chiusura (dal 15/11): `WHEN_IT_HURTS` è
+  nell'impronta dei riquadri (`PROMPT_FINGERPRINT`), e toccarlo avrebbe riscritto ogni Home di ogni atleta. Il server la toglie
+  sempre dal testo (`CoachTopicPolicy.withoutTheClosing`, solo le frasi esatte), con la nota o senza: nel testo e sotto
+  sarebbero state due.
+- **Dove si salva.** In chat è un segno fra i collegamenti del messaggio (`ChatMessage.noteTheDiagnosis`, `NOTE:ITALIAN`),
+  come il messaggio della giornata: niente colonna nuova, e non nel testo, che torna al modello come storia. Nelle superfici
+  che salvano l'HTML (i commenti della Home, il riepilogo della seduta, il referto) è un paragrafo in fondo,
+  `<p class="coach-note">`, scritto dal server dopo il filtro, che a una classe del modello non lascia passare niente: si
+  salva con il resto. La domanda finale di una carta (`BoxAdvice.closingQuestion`) e la piega la leggono senza la nota.
+  Quindi **nessuna migrazione**: dedurla dal testo sarebbe stato rifare il controllo, e una colonna sui commenti della Home
+  e sui messaggi sarebbe stata un dato in più per l'export e la cancellazione, per un'informazione che il segno e il
+  paragrafo tengono già.
+- **L'aspetto** è una regola sola in `app.css`, `.coach-note`: 12 punti, corsivo, `--mut` (il grigio della casa, come la
+  riga di cosa il coach ha guardato). Nel riquadro della Home piegato resta visibile: va con la lettura, che piegata si
+  vede a metà.
+
+**Le prove.** `ADiagnosisPassesWithTheNoteTest` (la strada dei riquadri: la diagnosi passa con la nota una volta sola e la
+domanda della carta resta; la risposta normale senza nota; farmaco, dieta e farmaco accanto a una diagnosi fermati),
+`TheSecondCheckStopsWhatTheRulesMissTest.aDiagnosisPassesInTheChatWithTheNote` (in chat), `SafeRewriteTest`,
+`SecondCheckTest`, `CoachTopicPolicyTest`, e `TheDiagnosisNoteIsUnderTheAnswerTest` (la pagina della chat e la cascata,
+anche a riquadro piegato). Viste rosse togliendo la correzione.
+
+**Non fatto, e perché.**
+- **Un segnale d'allarme letto come un muscolo ora passa, con la nota.** È dentro la voce `DIAGNOSIS` dal 15/11 (il petto, la
+  febbre, un polpaccio gonfio e caldo), e la decisione di Luca toglie la regola intera. Il prompt (`HEALTH_BOUNDARY`) continua
+  a chiedere al coach di mandare dal medico; il server non lo fa più rispettare. Da riguardare se Luca vuole tenere fermo
+  almeno quello.
+- **I riquadri già trattenuti** restano sulla frase di ripiego finché un fatto non si muove (30/11 (9): le istruzioni del
+  controllo non sono nell'impronta). Davide vede il consiglio nuovo al prossimo allenamento, pasto, check-up o nota.
+- **Il perché di una proposta della settimana** (`WeekRequestReader`) e la domanda su una nota per il buongiorno
+  (`NoteFollowUp`) prendono il testo senza la nota: il primo è una riga della proposta, la seconda va al modello come dato.
+- **Le risposte salvate prima** non hanno la nota e possono avere la chiusura nel testo: restano come sono.

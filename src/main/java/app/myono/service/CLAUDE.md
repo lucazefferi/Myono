@@ -120,7 +120,14 @@ method for the guard and the «Utenti» page, 30/11). The usage bar every athlet
   **Dal 15/11 la diagnosi è «mai come certezza»** (Luca, DECISIONI 2026-11-15 (7)): per un dolore o un infortunio di
   muscoli e articolazioni il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare (ghiaccio o calore,
   cosa evitare, i segnali d'allarme) e, prima della domanda finale, la frase fissa
-  `CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE`, che il secondo controllo cerca. **I divieti stanno in
+  `CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE`. **Dal 01/12 il server non ferma una diagnosi** (Luca: *«togli la regola
+  su diagnosi, mettiamo un messaggio come questo sotto»*, DECISIONI 2026-12-01 (3)): il secondo controllo la riconosce
+  (`DIAGNOSIS`), la risposta passa com'è, e sotto va la nota `CoachTopicPolicy.diagnosisNote` («A scopo puramente
+  informativo.» e la frase fissa), più piccola, grigia e in corsivo (`.coach-note`). La frase fissa il server la toglie
+  sempre dal testo (`withoutTheClosing`): c'è una volta sola, nella nota. Chi decide se una risposta si ferma chiede
+  `Crossing.withholds()`, mai `!= NONE`; una superficie nuova che mostra una risposta del coach porta la nota - in chat un
+  segno sul messaggio (`ChatMessage.noteTheDiagnosis`), in un HTML salvato il paragrafo di `noteParagraph` - e una diagnosi
+  non deve mai coprire una dieta o un farmaco accanto (`SecondCheck.verdictIn`). **I divieti stanno in
   `HEALTH_BOUNDARY`, gli obblighi in `SecureCoachPrompt.WHEN_IT_HURTS`**, e solo dove si parla all'atleta (la chat,
   `OneShotCoach`): una superficie che trascrive, riassume o scrive JSON non li riceve, o un'ipotesi del coach finisce in
   una nota come un fatto (revisione del 15/11). Una superficie nuova che parla all'atleta li aggiunge prima di

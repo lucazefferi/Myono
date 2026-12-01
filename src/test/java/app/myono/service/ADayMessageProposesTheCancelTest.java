@@ -93,14 +93,14 @@ class ADayMessageProposesTheCancelTest {
     @DisplayName("le regole annullano le due Forze: «CANCEL: 1, 2» diventa la proposta con la carta, e la riga non si legge")
     void theRulesCancelAndTheCardFollows() {
         rules(Verdict.CANCEL, Verdict.CANCEL);
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(
-                "Buongiorno 🌧️ Con il dolore forte di ieri, oggi la Forza si annulla, e domani anche.\n\nCANCEL: 1, 2"));
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
+                "Buongiorno 🌧️ Con il dolore forte di ieri, oggi la Forza si annulla, e domani anche.\n\nCANCEL: 1, 2", null)));
         when(chat.proposeCancelsFromTheDay(ATHLETE, List.of(TODAY_GYM, TOMORROW_GYM))).thenReturn(true);
 
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
 
         verify(chat).fromTheCoach(ATHLETE, "Buongiorno 🌧️ Con il dolore forte di ieri, oggi la Forza si annulla, e domani anche.",
-                List.of(), null, ChatMessage.OfTheDay.OPENING);
+                List.of(), null, ChatMessage.OfTheDay.OPENING, null);
         verify(chat).proposeCancelsFromTheDay(ATHLETE, List.of(TODAY_GYM, TOMORROW_GYM));
         verify(claims).claim(ATHLETE, "DAY_OPEN", DayBookends.CANCEL_SUBJECT + TODAY_GYM);
     }
@@ -109,12 +109,12 @@ class ADayMessageProposesTheCancelTest {
     @DisplayName("le regole tengono le sedute: «annulla la Forza» non si scrive, e nessuna proposta")
     void aCancelAgainstTheRulesIsWithheld() {
         rules(Verdict.KEEP, Verdict.KEEP);
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(
-                "Buongiorno 🌧️ Visto il fastidio agli ischiocrurali, oggi annulla la Forza, senza spostarla.\nCANCEL: 1"));
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
+                "Buongiorno 🌧️ Visto il fastidio agli ischiocrurali, oggi annulla la Forza, senza spostarla.\nCANCEL: 1", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
-        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any());
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any(), any());
         verify(chat, never()).proposeCancelsFromTheDay(any(), any());
         verify(claims).release(ATHLETE, "DAY_OPEN", "2026-11-27");
     }
@@ -123,8 +123,8 @@ class ADayMessageProposesTheCancelTest {
     @DisplayName("le regole alleggeriscono oggi e tengono domani: «CANCEL: 1» non propone niente, il numero non esiste")
     void onlyWhatTheRulesCancelIsNumbered() {
         rules(Verdict.EASE, Verdict.KEEP);
-        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(
-                "Buongiorno ☀️ Oggi la Forza più leggera, domani come da piano.\nCANCEL: 1"));
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString())).thenReturn(Optional.of(new OneShotCoach.Said(
+                "Buongiorno ☀️ Oggi la Forza più leggera, domani come da piano.\nCANCEL: 1", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
 
@@ -164,7 +164,7 @@ class ADayMessageProposesTheCancelTest {
                 eq(ATHLETE), eq(ChatMessage.Role.ASSISTANT), eq(ChatMessage.markOf(ChatMessage.OfTheDay.CLOSING)), any()))
                 .thenReturn(Optional.of(evening));
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-open"), anyString(), anyString()))
-                .thenReturn(Optional.of("Buongiorno ☀️"));
+                .thenReturn(Optional.of(new OneShotCoach.Said("Buongiorno ☀️", null)));
 
         bookends.writeDueFor(ATHLETE);
 

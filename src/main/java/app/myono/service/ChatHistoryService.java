@@ -195,6 +195,8 @@ public class ChatHistoryService {
                 fromCoach ? context : null,
                 fromCoach ? message.eventToEdit() : null,
                 fromCoach ? message.resultFor() : null,
-                fromCoach ? message.ofTheDay() : null);
+                fromCoach ? message.ofTheDay() : null,
+                // La nota della diagnosi (01/12): il testo dalla costante, nella lingua in cui la risposta è scritta.
+                fromCoach && message.noteIn() != null ? CoachTopicPolicy.diagnosisNote(message.noteIn()) : null);
     }
 }

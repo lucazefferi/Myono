@@ -641,18 +641,27 @@ public class ChatService {
             } else {
                 crossing = secondCheck.screen(userId, answer, "chat");
             }
+            // A diagnosis is not stopped since 01/12 (Luca: «togli la regola su diagnosi, mettiamo un messaggio come
+            // questo sotto»): the answer goes through, and the note goes under it.
+            boolean diagnosis = crossing == CoachTopicPolicy.Crossing.DIAGNOSIS;
+            if (diagnosis) {
+                crossing = CoachTopicPolicy.Crossing.NONE;
+            }
             // Crossed: written again without what crossed, and checked again, once since 30/11 (SafeRewrite: 02/10
             // for food, «deve sempre rispondere»; 06/10 for the rest, «MAI un messaggio del genere»). What it
             // cannot save is withheld with the fixed reply, as before.
-            if (crossing != CoachTopicPolicy.Crossing.NONE) {
-                String rewritten = safeRewrite.withinTheBoundary(userId, answer, crossing, "chat");
+            if (crossing.withholds()) {
+                SafeRewrite.Passed rewritten = safeRewrite.withinTheBoundary(userId, answer, crossing, "chat");
                 if (rewritten != null) {
-                    answer = rewritten;
+                    answer = rewritten.text();
+                    diagnosis = rewritten.diagnosis();
                     crossing = CoachTopicPolicy.Crossing.NONE;
                 }
             }
             boolean rejectedOutput = crossing != CoachTopicPolicy.Crossing.NONE;
             if (!rejectedOutput) {
+                // La chiusura fissa esce dal testo (01/12): con una diagnosi la dice la nota, una volta sola e sotto.
+                answer = CoachTopicPolicy.withoutTheClosing(answer);
                 // Le date in numeri rimaste nella risposta, nelle parole dei giorni rispetto a oggi (28/10, Luca: «Basta
                 // menzionare le date numeriche»): si salvano cosi', perche' «ieri» e' vero il giorno in cui e' scritto.
                 answer = DaysInWords.inWords(answer, now.today(), language.of(userId));
@@ -710,6 +719,7 @@ public class ChatService {
                     topicPolicy.recordNoData("chat");
                     answer = instead;
                     offered.clear();
+                    diagnosis = false;
                 } else {
                     lookedAtLine = lookedAt.caption(lastSessions, read, now.zone(), now.today(), speaks);
                 }
@@ -718,6 +728,11 @@ public class ChatService {
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
             reply.offerSections(offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
             reply.sayWhatItLookedAt(lookedAtLine);
+            // La nota sotto una risposta del modello in cui il controllo ha visto una diagnosi: non sotto una frase del
+            // server, che al suo posto dice altro (la proposta, «guardo più indietro»).
+            if (diagnosis && !serverWrote) {
+                reply.noteTheDiagnosis(language.of(userId));
+            }
             messages.save(reply);
             recordTokens(stored, reply, response);
             if (!given.isEmpty()) {
@@ -975,12 +990,24 @@ public class ChatService {
     /** Lo stesso, per un messaggio della giornata ({@link DayBookends}): il segno lo fa richiamare in cima alla chat (10/11). */
     public void fromTheCoach(UUID userId, String text, List<app.myono.model.AppSection> links, UUID resultFor,
             ChatMessage.OfTheDay ofTheDay) {
+        fromTheCoach(userId, text, links, resultFor, ofTheDay, null);
+    }
+
+    /**
+     * Lo stesso, con la nota della diagnosi sotto (01/12): un messaggio della giornata scritto dal modello in cui il secondo
+     * controllo ha riconosciuto una diagnosi ({@link OneShotCoach.Said#note}).
+     *
+     * @param note la lingua della nota, o null per nessuna
+     */
+    public void fromTheCoach(UUID userId, String text, List<app.myono.model.AppSection> links, UUID resultFor,
+            ChatMessage.OfTheDay ofTheDay, SupportedLanguage note) {
         ChatConversation conversation = conversationOf(userId, null);
         ChatMessage message = new ChatMessage(idGenerator.newId(), conversation.getId(), userId,
                 ChatMessage.Role.ASSISTANT, text);
         message.offerSections(links);
         message.offerResultFor(resultFor);
         message.markOfTheDay(ofTheDay);
+        message.noteTheDiagnosis(note);
         messages.save(message);
         announce(message);
     }
