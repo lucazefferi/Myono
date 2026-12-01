@@ -67,7 +67,9 @@ final class HomeAndChat {
             if (written == null || written.html() == null || !today.equals(written.day())) {
                 continue;
             }
-            String said = CoachReplyRenderer.toPlainText(written.html()).strip();
+            // Senza la nota (01/12): c'è sotto ogni riquadro, e cinque volte la stessa frase fissa in ogni turno della chat
+            // sarebbe testo pagato che non dice niente del riquadro.
+            String said = CoachReplyRenderer.toPlainText(CoachTopicPolicy.withoutTheNote(written.html())).strip();
             if (!said.isEmpty()) {
                 cards.append("- ").append(box.id()).append(": ").append(cut(said, HOME_CHARS_FOR_THE_CHAT)).append('\n');
             }

@@ -182,8 +182,8 @@ public class ChatMessage {
 
     /**
      * Mette sotto questa risposta la nota della diagnosi, nella lingua in cui la risposta è scritta (01/12, Luca: <i>«togli
-     * la regola su diagnosi, mettiamo un messaggio come questo sotto»</i>): il secondo controllo vi ha riconosciuto una
-     * diagnosi, e la risposta passa con la nota invece di fermarsi. Un segno fra i collegamenti e non una colonna, come il
+     * la regola su diagnosi, mettiamo un messaggio come questo sotto»</i>; dal pomeriggio sotto ogni risposta del modello,
+     * <i>«interessa tutelarci legalmente»</i>), mai sotto una frase del server. Un segno fra i collegamenti e non una colonna, come il
      * messaggio della giornata; e non una riga in {@link #content}, che torna al modello come storia (vedi {@link #lookedAt}).
      */
     public void noteTheDiagnosis(SupportedLanguage language) {

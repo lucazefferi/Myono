@@ -122,7 +122,7 @@ public class OneShotCoach {
      * chat si salva come testo e lo disegna la pagina.
      *
      * @param feature il nome nel registro, senza la corsia
-     * @return il testo controllato, con la lingua della nota se il controllo vi ha riconosciuto una diagnosi (01/12); o
+     * @return il testo controllato, con la lingua della nota, che dal 01/12 c'è sempre; o
      *         vuoto se non c'è (niente fornitore, tetto pieno, risposta trattenuta, errore)
      */
     public java.util.Optional<Said> writeForTheChat(UUID userId, String feature, String systemPrompt, String context) {
@@ -136,7 +136,7 @@ public class OneShotCoach {
      * Un messaggio per la chat, controllato.
      *
      * @param text il testo, in markdown, senza la chiusura fissa ({@link CoachTopicPolicy#withoutTheClosing})
-     * @param note la lingua della nota della diagnosi da mettere sotto (01/12), o null se il controllo non ne ha vista una
+     * @param note la lingua della nota da mettere sotto (01/12): sempre quella della risposta
      */
     public record Said(String text, SupportedLanguage note) {
     }
@@ -152,7 +152,7 @@ public class OneShotCoach {
     }
 
     /**
-     * Il commento come HTML pulito, e sotto, quando il controllo vi ha riconosciuto una diagnosi, la nota (01/12): un
+     * Il commento come HTML pulito, e sotto, sempre, la nota (01/12): un
      * paragrafo che scrive il server dopo il filtro, e che resta con l'HTML dove la superficie lo salva - i riquadri
      * della Home, il riepilogo della seduta, la spiegazione di un referto.
      */
@@ -163,8 +163,7 @@ public class OneShotCoach {
             return GymCoachReply.unavailable(written.failure());
         }
         String html = renderer.toSafeHtml(written.text());
-        return GymCoachReply.answered(written.note() == null || html.isBlank() ? html
-                : html + CoachTopicPolicy.noteParagraph(written.note()));
+        return GymCoachReply.answered(html.isBlank() ? html : html + CoachTopicPolicy.noteParagraph(written.note()));
     }
 
     private Written write(UUID userId, String feature, String systemPrompt,

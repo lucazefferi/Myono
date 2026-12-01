@@ -196,11 +196,9 @@ public class ChatHistoryService {
                 fromCoach ? message.eventToEdit() : null,
                 fromCoach ? message.resultFor() : null,
                 fromCoach ? message.ofTheDay() : null,
-                // La nota (01/12), sotto ogni risposta del coach (Luca: «sempre», «interessa tutelarci legalmente»; fino a
-                // poche ore prima solo dove il controllo aveva visto una diagnosi): il testo dalla costante, nella lingua
-                // in cui la risposta è scritta se il messaggio la porta, altrimenti in quella della pagina.
-                fromCoach ? CoachTopicPolicy.diagnosisNote(message.noteIn() != null ? message.noteIn()
-                        : app.myono.model.SupportedLanguage.fromTagOrDefault(org.springframework.context.i18n
-                                .LocaleContextHolder.getLocale().getLanguage())) : null);
+                // La nota (01/12), sotto ogni risposta scritta dal modello, nella lingua in cui è scritta: il segno sul
+                // messaggio lo mette chi lo salva (ChatService), mai sotto una frase del server - una conferma, un
+                // promemoria, un rifiuto fisso (revisione del codice dell'01/12).
+                fromCoach && message.noteIn() != null ? CoachTopicPolicy.diagnosisNote(message.noteIn()) : null);
     }
 }

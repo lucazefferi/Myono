@@ -56577,13 +56577,19 @@ tutelarci legalmente»*. E dove: *«Home, chat e letture referti»*.
 verdetto del controllo:
 - **i commenti della Home, il giudizio di una seduta, i messaggi della giornata e la lettura di un referto**, che passano da
   `OneShotCoach`, la portano sempre in fondo al loro HTML;
-- **in chat** sta sotto ogni risposta del coach (`ChatHistoryService`), nella lingua del messaggio se la porta, altrimenti
-  in quella della pagina;
-- **la lettura di un referto scritta prima** non la ha nel suo HTML, e la mette la pagina (`reports/report.html`, dal modello
-  `coachNote` di `ThemeAdvice`): una volta sola.
+- **in chat** sta sotto ogni risposta scritta dal modello: `ChatService` mette il segno (`ChatMessage.noteTheDiagnosis`) su
+  ogni risposta che il modello ha scritto - anche quando una dieta riscritta o una lettura tenuta accanto alla frase del
+  server - e **mai sotto una frase del server** (la risposta fissa a una dieta, «guarda più in là», il riepilogo di una
+  proposta): quella non è un parere del coach. Lo legge `ChatHistoryService`, nella lingua del segno;
+- **la lettura di un referto e il riepilogo di una seduta scritti prima** non la hanno nel loro HTML, e la mette la pagina
+  (`reports/report.html`, `fragments/workout-tracker.html`, dal modello `coachNote` di `ThemeAdvice`): una volta sola.
+
+Con la revisione (`/code-review`) è uscito anche il codice che il verdetto teneva in vita: il flag `diagnosis` in
+`ChatService` e il componente `diagnosis` di `SafeRewrite.Passed`.
 
 **Non fatto, e perché.** Un commento della Home scritto prima del rilascio resta senza nota finché non si riscrive, al più
-un giorno. **Il verdetto `DIAGNOSIS` del secondo controllo c'è ancora e non serve più a niente**: riconosce, e la nota c'è
+un giorno. **Le risposte della chat salvate prima del rilascio restano senza**: la nota viene dal segno sul messaggio, e
+metterla dalla pagina sotto ogni messaggio senza segno la metterebbe anche sotto le frasi del server. **Il verdetto `DIAGNOSIS` del secondo controllo c'è ancora e non serve più a niente**: riconosce, e la nota c'è
 comunque. Toglierlo, con il segno sul messaggio della chat e le parole di salute che fanno partire la seconda chiamata sui
 commenti della Home (resterebbero cibo e farmaci), è il passo dopo, da fare a parte: tocca codice scritto poche ore prima da
 un'altra sessione, e su un punto serve Davide - senza quel verdetto nessun controllo guarda se il coach legge un segnale

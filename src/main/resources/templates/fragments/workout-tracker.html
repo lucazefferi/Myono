@@ -296,6 +296,9 @@
         <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
         <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
              th:utext="${workout.aiSummary()}">Overall analysis.</div>
+        <!--/* Un'analisi scritta prima del 01/12 non ha la nota in coda: la mette la pagina (coachNote), come i referti. */-->
+        <p class="coach-note" th:if="${coachNote != null and workout.aiSummary() != null and !#strings.contains(workout.aiSummary(), 'class=&quot;coach-note&quot;')}"
+           th:text="${coachNote}">For information purposes only.</p>
         <p class="muted" th:if="${asking}" th:text="#{session.summary.writing}">Myono is writing the summary…</p>
         <!--/* Una frase sola per il coach che non c'e': il perche' quando e' appena successo (errorAt 'summary'),
              altrimenti che il commento non c'e'. */-->

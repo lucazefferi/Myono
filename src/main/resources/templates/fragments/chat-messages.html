@@ -146,8 +146,9 @@
 
             <!--/*
               La nota della diagnosi (01/12, Luca: «togli la regola su diagnosi, mettiamo un messaggio come questo sotto in
-              caso di controllo diagnosi, in font più piccolo, grigio e corsivo»): sotto la risposta in cui il secondo
-              controllo ha visto una diagnosi, scritta dal server dalla costante (CoachTopicPolicy.diagnosisNote). La classe
+              caso di controllo diagnosi, in font più piccolo, grigio e corsivo»; dal pomeriggio sotto ogni risposta del modello,
+              «interessa tutelarci legalmente»), mai sotto una frase del server: c'è se il messaggio ne porta il segno,
+              scritta dal server dalla costante (CoachTopicPolicy.diagnosisNote). La classe
               è la stessa dei riquadri della Home, CoachTopicPolicy.NOTE_CLASS: una regola sola in app.css.
             */-->
             <p class="coach-note" th:if="${message.note() != null}" th:text="${message.note()}">

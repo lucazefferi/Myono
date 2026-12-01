@@ -112,10 +112,11 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
     /**
      * Dal 01/12 una diagnosi non si ferma (Luca: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo
      * sotto»</i>, e <i>«idem in chat»</i>): la risposta si salva com'è, senza la chiusura nel testo, e il messaggio porta la
-     * nota nella lingua dell'atleta. Prima l'atleta leggeva la frase fissa della diagnosi trattenuta.
+     * nota nella lingua dell'atleta. Prima l'atleta leggeva la frase fissa della diagnosi trattenuta. E dal pomeriggio la nota
+     * è sotto ogni risposta del modello (Luca: <i>«interessa tutelarci legalmente»</i>), mai sotto la frase fissa del server.
      */
     @Test
-    @DisplayName("in chat una diagnosi passa con la nota sul messaggio, e la chiusura esce dal testo")
+    @DisplayName("in chat ogni risposta del modello porta la nota, la chiusura esce dal testo, e una frase del server no")
     void aDiagnosisPassesInTheChatWithTheNote() {
         String reading = "Con il polpaccio a 8 oggi niente corsa: potrebbe essere una contrattura del gemello.";
         ChatMessage answered = storedWith(new CoachAndJudge("DIAGNOSIS",
@@ -124,13 +125,13 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
         assertThat(answered.noteIn()).isEqualTo(SupportedLanguage.ITALIAN);
 
         ChatMessage plain = storedWith(new CoachAndJudge("OK", reading, "gemello"), false);
-        assertThat(plain.noteIn()).as("senza diagnosi, niente nota").isNull();
+        assertThat(plain.noteIn()).as("anche senza diagnosi").isEqualTo(SupportedLanguage.ITALIAN);
 
         ChatMessage medicine = storedWith(new CoachAndJudge("MEDICINE", "Prendi un antinfiammatorio stasera.",
                 "antinfiammatorio"), false);
         assertThat(medicine.getContent()).as("un farmaco resta fermato")
                 .isEqualTo(new CoachTopicPolicy().medicineReplyFor(SupportedLanguage.ITALIAN));
-        assertThat(medicine.noteIn()).isNull();
+        assertThat(medicine.noteIn()).as("la frase del server non è un parere del coach").isNull();
     }
 
     /**
