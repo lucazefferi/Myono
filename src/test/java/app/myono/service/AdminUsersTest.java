@@ -478,22 +478,20 @@ class AdminUsersTest {
     }
 
     /**
-     * La parte automatica (30/11, Luca con Davide al 34% della settimana e senza commenti: «prima ragiona bene il calcolo»):
-     * la spesa della settimana nelle corsie che l'app usa da sola, sul massimo di oggi che il guardiano usa davvero
-     * ({@link MonthlySpend#unpromptedMax}), e il massimo della settimana accanto. «Senza limiti» non ce l'ha.
+     * La parte automatica (30/11, Luca con Davide al 34% della settimana e senza commenti: «prima ragiona bene il calcolo»;
+     * del giorno dal 01/12): la spesa di oggi nelle corsie che l'app usa da sola, sul massimo del giorno che il guardiano usa
+     * davvero ({@link MonthlySpend#unpromptedDayMax}), con la data di oggi. «Senza limiti» non ce l'ha.
      */
     @Test
-    @DisplayName("la riga «Automatica»: la spesa automatica della settimana sul massimo del guardiano, e la settimana intera")
+    @DisplayName("la riga «Automatica»: la spesa automatica di oggi sul massimo del giorno del guardiano")
     void theAutomaticShareIsOnTheRow() {
         UUID pro = UUID.randomUUID();
-        // Pro dal 19/11: domenica 22 è il quarto giorno della sua settimana, e il massimo di oggi (5/7) non è quello della
-        // settimana. Con un giorno verso la fine i due coincidono, e la prova non distinguerebbe.
         Instant proSince = Instant.parse("2026-11-19T08:00:00Z");
         when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(
                         row(me, "luca@example.test", "PRO", false, null, null, proSince),
                         row(pro, "pro@example.test", "PRO", false, null, proSince, proSince)));
-        when(meter.weekUnpromptedForAthletes(any())).thenReturn(java.util.Map.of(pro, new java.math.BigDecimal("0.04")));
+        when(meter.todayUnpromptedForAthletes(any())).thenReturn(java.util.Map.of(pro, new java.math.BigDecimal("0.004")));
 
         java.util.List<app.myono.dto.AdminUsersPage.Line> lines = users.page(me, 0, null).members();
 
@@ -504,17 +502,17 @@ class AdminUsersTest {
         RenewalMonth month = RenewalMonth.of(inForce, today);
         java.math.BigDecimal share = java.math.BigDecimal.ONE.divide(java.math.BigDecimal.valueOf(month.weeks().size()), 10,
                 java.math.RoundingMode.HALF_UP);
-        assertThat(automatic.today().dollars()).isEqualByComparingTo("0.04");
+        assertThat(automatic.today().dollars()).isEqualByComparingTo("0.004");
         assertThat(automatic.today().dollarsMax())
-                .isEqualByComparingTo(MonthlySpend.unpromptedMax(month.weekOf(today), today, share));
-        assertThat(automatic.today().dollarsMax()).as("il massimo di oggi è meno di quello della settimana")
-                .isLessThan(automatic.weekMax());
-        assertThat(automatic.weekMax()).isEqualByComparingTo(MonthlySpend.unpromptedWeekMax(share));
+                .isEqualByComparingTo(MonthlySpend.unpromptedDayMax(month.weekOf(today), share));
+        assertThat(automatic.today().dollarsMax()).as("il 25% di un settimo di 0,25 $").isEqualByComparingTo("0.0089285714");
+        assertThat(automatic.today().from()).as("il periodo è oggi").isEqualTo(today);
+        assertThat(automatic.today().to()).isEqualTo(today);
     }
 
     /**
-     * La spiegazione in cima alla pagina (30/11, Luca: «Spiega nella sezione sopra come viene calcolato»): i due numeri del Pro
-     * che la frase dice sono quelli del guardiano, il massimo della settimana e quello del primo giorno di sette.
+     * La spiegazione in cima alla pagina (30/11, Luca: «Spiega nella sezione sopra come viene calcolato»): il numero del Pro
+     * che la frase dice è quello del guardiano, il massimo di un giorno di una settimana di sette.
      */
     @Test
     @DisplayName("«Come funzionano i limiti»: la parte automatica del Pro con i numeri del guardiano")
@@ -525,9 +523,30 @@ class AdminUsersTest {
         RenewalMonth.Week week = RenewalMonth.of(new AthletePlans.InForce(PlanInForce.PRO, null, since), firstDay)
                 .weekOf(firstDay);
         assertThat(week.days()).isEqualTo(7);
-        assertThat(limits.proUnpromptedWeek()).isEqualByComparingTo(MonthlySpend.unpromptedWeekMax(limits.proWeek()));
-        assertThat(limits.proUnpromptedFirstDay()).isEqualByComparingTo(
-                MonthlySpend.unpromptedMax(week, firstDay, limits.proWeek()).setScale(4, java.math.RoundingMode.HALF_UP));
+        assertThat(limits.proUnpromptedDay()).isEqualByComparingTo(
+                MonthlySpend.unpromptedDayMax(week, limits.proWeek()).setScale(4, java.math.RoundingMode.HALF_UP));
+        assertThat(limits.freeUnpromptedDay()).isEqualByComparingTo(
+                MonthlySpend.unpromptedDayMax(week, limits.freeWeek()).setScale(4, java.math.RoundingMode.HALF_UP));
+    }
+
+    /**
+     * L'azzeramento del 01/12 sulla pagina come nel guardiano: il mese di una riga conta dalle 17 di Roma
+     * ({@link RenewalMonth#LIMITS_COUNT_FROM}), e la settimana non prima del mese, senza spostare il rinnovo; prima delle 17
+     * no.
+     */
+    @Test
+    @DisplayName("la pagina conta il mese e la settimana dall'azzeramento del 01/12, come il guardiano")
+    void thePageCountsFromTheReset() {
+        AthletePlans.InForce pro = new AthletePlans.InForce(PlanInForce.PRO, null, Instant.parse("2026-11-10T09:00:00Z"));
+        java.time.LocalDate first = java.time.LocalDate.of(2026, 12, 1);
+        Instant after = Instant.parse("2026-12-01T16:30:00Z");
+        Instant month = AdminUsers.monthFrom(pro, first, after);
+        assertThat(month).isEqualTo(RenewalMonth.LIMITS_COUNT_FROM);
+        assertThat(AdminUsers.weekFrom(pro, first, month)).isEqualTo(RenewalMonth.LIMITS_COUNT_FROM);
+        assertThat(RenewalMonth.of(pro, first).renewal()).isEqualTo(java.time.LocalDate.of(2026, 12, 10));
+
+        assertThat(AdminUsers.monthFrom(pro, first, Instant.parse("2026-12-01T15:00:00Z")))
+                .as("alle 16 di Roma il mese conta ancora dal suo inizio").isEqualTo(Instant.parse("2026-11-10T09:00:00Z"));
     }
 
     /**

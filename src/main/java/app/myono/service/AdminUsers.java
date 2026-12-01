@@ -213,7 +213,7 @@ public class AdminUsers {
             AthletePlans.InForce plan = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(row.plan()),
                     row.adminLivesPlan(), row.trialEndsAt(), row.planSince(), row.createdAt()),
                     admins.isAdmin(row.email(), status));
-            Instant from = monthFrom(plan, today);
+            Instant from = monthFrom(plan, today, clock.instant());
             ids.add(row.id());
             inForce.add(plan);
             monthFroms.add(from);
@@ -238,7 +238,7 @@ public class AdminUsers {
         }
         Map<UUID, AiSpend.Spent> spent = spend.forAthletes(spendRows);
         Map<UUID, BigDecimal> weekSpent = spend.weekForAthletes(spendRows);
-        Map<UUID, BigDecimal> weekUnprompted = spend.weekUnpromptedForAthletes(spendRows);
+        Map<UUID, BigDecimal> todayUnprompted = spend.todayUnpromptedForAthletes(spendRows);
         Map<UUID, Long> monthOpens = rows.monthOpens(ids, monthDays);
         // Le aperture della settimana di ognuno (28/11, «Anche settimana»): la stessa query, dal primo giorno della sua settimana.
         Map<UUID, Long> weekOpens = rows.monthOpens(ids, weekDays);
@@ -298,13 +298,11 @@ public class AdminUsers {
                             realTokens.getOrDefault(row.id(), 0L), AiSpendMeter.tokensWorth(monthCap), true,
                             realOpens.getOrDefault(row.id(), 0L), RenewalMonth.dayOf(realMonths.get(i).from()),
                             realMonths.get(i).lastDay()),
-                    // La parte automatica (30/11): la regola del guardiano, sulla spesa automatica della settimana. Senza una
-                    // parte della settimana (un piano con il tetto a zero) non c'è: il guardiano non la ferma.
+                    // La parte automatica (30/11; del giorno dal 01/12): la regola del guardiano, sulla spesa automatica di
+                    // oggi. Senza una parte della settimana (un piano con il tetto a zero) non c'è: il guardiano non la ferma.
                     week == null || share == null ? null : new AdminFigures.Automatic(new AdminFigures.Period(
-                            weekUnprompted.getOrDefault(row.id(), BigDecimal.ZERO),
-                            MonthlySpend.unpromptedMax(week, today, share), 0L, 0L, true, 0L,
-                            RenewalMonth.dayOf(weekFroms.get(i)), week.end().minusDays(1)),
-                            MonthlySpend.unpromptedWeekMax(share)));
+                            todayUnprompted.getOrDefault(row.id(), BigDecimal.ZERO),
+                            MonthlySpend.unpromptedDayMax(week, share), 0L, 0L, true, 0L, today, today)));
             java.time.ZonedDateTime seen = row.lastSeenAt() == null ? null : row.lastSeenAt().atZone(AppOpens.ZONE);
             AdminUsersPage.Line line = new AdminUsersPage.Line(row.id(), row.displayName(), row.email(), who, plan,
                     mine == null ? BigDecimal.ZERO : mine.today().dollars(),
@@ -362,7 +360,7 @@ public class AdminUsers {
         AthletePlans.InForce real = plans.inForce(new AthletePlans.Saved(AthletePlan.fromIdOrFree(row.plan()),
                 row.adminLivesPlan(), row.trialEndsAt(), row.planAnchor(), row.createdAt()), admin);
         RenewalMonth month = RenewalMonth.of(real, today);
-        Instant from = month.countsFrom(real);
+        Instant from = month.countsFrom(real, clock.instant());
         // Il reset deve stare dentro al mese vero di adesso: un reset del mese vero di prima non ha più niente da dire.
         if (!row.planSince().isAfter(from)) {
             return null;
@@ -411,14 +409,16 @@ public class AdminUsers {
     }
 
     /**
-     * Da quando conta il mese di una riga: quello del piano, dal suo rinnovo ({@link RenewalMonth#countsFrom}), come lo
-     * conta il guardiano; per «Senza limiti», che un mese non ce l'ha, il primo del mese di calendario.
+     * Da quando conta il mese di una riga: quello del piano, dal suo rinnovo e mai prima dell'azzeramento del 01/12
+     * ({@link RenewalMonth#countsFrom}), come lo conta il guardiano; per «Senza limiti», che un mese e un tetto in dollari non
+     * li ha, il primo del mese di calendario. La settimana ({@link #weekFrom}) e oggi (in {@code spendFrom}, dal più tardi fra
+     * mezzanotte e il mese) partono da qui, quindi l'azzeramento vale anche per loro.
      */
-    static Instant monthFrom(AthletePlans.InForce plan, LocalDate today) {
+    static Instant monthFrom(AthletePlans.InForce plan, LocalDate today, Instant now) {
         if (plan.plan() == PlanInForce.UNLIMITED) {
             return RenewalMonth.startOf(today.withDayOfMonth(1));
         }
-        return RenewalMonth.of(plan, today).countsFrom(plan);
+        return RenewalMonth.of(plan, today).countsFrom(plan, now);
     }
 
     /**

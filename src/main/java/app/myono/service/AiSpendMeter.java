@@ -168,12 +168,13 @@ public class AiSpendMeter {
     }
 
     /**
-     * La spesa automatica della settimana di ogni atleta di una pagina, in dollari (30/11, la riga «Automatica» di «Utenti»):
-     * le corsie che l'app usa da sola, con la stessa regola di {@link #weekForAthletes}.
+     * La spesa automatica di oggi di ogni atleta di una pagina, in dollari (la riga «Automatica» di «Utenti»: della settimana
+     * dal 30/11, di oggi dal 01/12 come la conta il guardiano): le corsie che l'app usa da sola, con la stessa regola di
+     * {@link #weekForAthletes}.
      */
-    public Map<UUID, BigDecimal> weekUnpromptedForAthletes(List<app.myono.repository.AdminUsersRepository.Spend> rows) {
-        return perAthlete(rows, row -> dollars(modelOf(row), row.weekUnpromptedIn(), row.weekUnpromptedCached(),
-                row.weekUnpromptedOut()));
+    public Map<UUID, BigDecimal> todayUnpromptedForAthletes(List<app.myono.repository.AdminUsersRepository.Spend> rows) {
+        return perAthlete(rows, row -> dollars(modelOf(row), row.todayUnpromptedIn(), row.todayUnpromptedCached(),
+                row.todayUnpromptedOut()));
     }
 
     private String modelOf(app.myono.repository.AdminUsersRepository.Spend row) {

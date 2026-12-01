@@ -13,7 +13,8 @@ import java.math.BigDecimal;
  * @param realMonth il mese vero (28/11), dal giorno in cui il piano è cambiato davvero, che riassegnare lo stesso piano non
  *                  sposta: solo per chi è stato resettato in quel mese, null per tutti gli altri, per cui è uguale a
  *                  {@code month}
- * @param automatic la parte che l'app spende da sola nella settimana (30/11), o null per «Senza limiti», che non ce l'ha
+ * @param automatic la parte che l'app spende da sola oggi (30/11; del giorno dal 01/12), o null per «Senza limiti», che non
+ *                  ce l'ha
  */
 public record AdminFigures(Period today, Period week, Period month, Period realMonth, Automatic automatic) {
 
@@ -28,16 +29,15 @@ public record AdminFigures(Period today, Period week, Period month, Period realM
     }
 
     /**
-     * La parte automatica della settimana (30/11, Luca: Davide al 34% della settimana e i commenti della Home fermi, senza
-     * che la pagina dicesse perché): quello che l'app ha speso da sola - i commenti della Home, i messaggi della giornata,
-     * la domanda su una nota - sul massimo fino a oggi che il guardiano usa ({@code MonthlySpend.unpromptedMax}), e il
-     * massimo della settimana intera accanto. Arrivata al massimo di oggi, i commenti si fermano fino al primo giorno con
-     * posto ({@code MonthlySpend.firstDayWithUnpromptedRoom}), che può essere più in là di domani.
+     * La parte automatica di oggi (30/11, Luca: Davide al 34% della settimana e i commenti della Home fermi, senza che la
+     * pagina dicesse perché): quello che l'app ha speso da sola oggi - i commenti della Home, i messaggi della giornata, la
+     * domanda su una nota - sul massimo del giorno che il guardiano usa ({@code MonthlySpend.unpromptedDayMax}). Arrivata
+     * al massimo, i commenti si fermano fino a domani: dal 01/12 la parte è del giorno, e a mezzanotte riparte da zero. Fino
+     * ad allora era della settimana, e piena fermava i commenti per giorni.
      *
-     * @param today   la spesa automatica della settimana, oggi compreso, sul massimo fino a oggi, con le date della settimana
-     * @param weekMax il massimo della settimana intera
+     * @param today la spesa automatica di oggi sul massimo del giorno, con la data di oggi
      */
-    public record Automatic(Period today, BigDecimal weekMax) {
+    public record Automatic(Period today) {
     }
 
     /**

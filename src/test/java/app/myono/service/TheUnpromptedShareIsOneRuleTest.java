@@ -2,38 +2,19 @@ package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.lang.reflect.Method;
-import java.time.Instant;
-import java.util.UUID;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.jpa.repository.Query;
-
-import app.myono.repository.AiCallRepository;
 
 /**
  * La parte della spesa che l'app fa da sola (27/11) è una regola sola scritta in due posti: {@link AiBudgetGuard#isUnprompted}
- * per le chiamate di oggi, e i tre modelli come testo nella query della spesa prima di oggi
- * ({@link AiCallRepository#spentInTheMonthBefore}). Se si allontanano, un commento scritto ieri non conta più nella parte
- * della settimana e il tetto lascia passare quello che dovrebbe fermare, senza che niente diventi rosso.
+ * per le chiamate di oggi che il guardiano conta, e i tre modelli come testo nella query della pagina «Utenti». Se si
+ * allontanano, la riga «Automatica» dice una cifra che il guardiano non conta, senza che niente diventi rosso. Fino al 01/12
+ * c'era anche la query della spesa prima di oggi, quando la parte era della settimana.
  */
 class TheUnpromptedShareIsOneRuleTest {
 
-    @Test
-    @DisplayName("la query della spesa conta le stesse righe di isUnprompted")
-    void theQueryNamesTheSameRows() throws NoSuchMethodException {
-        Method month = AiCallRepository.class.getMethod("spentInTheMonthBefore", UUID.class, Instant.class, Instant.class,
-                Instant.class, String.class);
-        String query = month.getAnnotation(Query.class).value();
-
-        assertThat(query).contains("c.feature LIKE '" + AiBudgetGuard.ADVICE_PREFIX + "%'")
-                .contains("c.feature LIKE '" + AiBudgetGuard.DAY_MESSAGE_PREFIX + "%'")
-                .contains("c.feature = '" + AiBudgetGuard.NOTE_FOLLOW_UP + "'");
-    }
-
     /**
-     * E la riga «Automatica» della pagina «Utenti» (30/11), che conta la stessa parte nella sua query: un fatto del sorgente,
+     * La riga «Automatica» della pagina «Utenti» (30/11), che conta la stessa parte nella sua query: un fatto del sorgente,
      * perché la query è SQL nativo in un metodo che prende array per atleta. Le tre corsie, tre volte (entrata, cache, uscita).
      */
     @Test

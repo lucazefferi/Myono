@@ -2445,13 +2445,20 @@ limiti» has no lanes and no month, only a token ceiling. A number at zero means
 
 **The part the application spends on its own** (27/11, DECISIONI 2026-11-27 (9)): the Home comments (`advice:`), the day
 messages in chat (`service:day-`) and the question on a note (`service:note-follow-up`) also stop at
-`AiBudgetGuard.UNPROMPTED_SHARE_PERCENT` = 25% of the week's share, a constant and not a property. Until then the comments
+`AiBudgetGuard.UNPROMPTED_SHARE_PERCENT` = 25% of one day's part of the week (since 01/12, DECISIONI 2026-12-01 (13):
+2.5 cents a day for a Pro, counted on today's automatic spend only, from zero at midnight Rome; until then 25% of the week
+with a day ahead, which left comments off for days), a constant and not a property. Until then the comments
 were half of the AI bill. **A week after the release, run the cost-per-feature query again** (the third of DECISIONI
 2026-11-27 (9): `feature`, calls per athlete per day, average output, dollars, over `advice:%` and `service:%` for 7 days):
 the Last session and Plans boxes should be near one write a day per athlete, not three, the Load near two (the day, and once
 after the good morning), and the comments well under 0.77 $ a week. If the 25% refuses often (the log line `AI request
 refused: unprompted_spend_day_reached`, with Home boxes keeping their last comment over the grey line «I commenti della Home tornano …» on ordinary days), the share is too tight
 for how often athletes open the app. The whole `advice:` lane counts, the eating card's own button included.
+
+**Every limit counts from 17:00 Rome on 01/12/2026** (`RenewalMonth.LIMITS_COUNT_FROM`, DECISIONI 2026-12-01 (13); Luca:
+reset everybody's limits from today, to see the new rules unskewed): month, week, today and the automatic part ignore the
+calls before it, for everyone, with no SQL and no change to anyone's renewal day. Nothing to do on deploy; the «Utenti»
+page counts the same way. From 01/01/2027 every athlete's month has started after it, and the constant can go.
 
 **To restart one athlete's week from now** (28/11, Davide's Home stopped by the comments of the two days before the fix):
 on «Utenti», open the athlete's row and choose the plan they already have. `plan_since` is written as now, so their month

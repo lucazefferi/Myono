@@ -58,7 +58,8 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
                 .standaloneSetup(new HealthSyncController(
                         currentUser, mock(CurrentAthlete.class), steps, workouts,
                         mock(app.myono.service.HealthSleepService.class),
-                        mock(app.myono.service.HealthConsentService.class), true, org.mockito.Mockito.mock(app.myono.service.DashboardService.class)))
+                        mock(app.myono.service.HealthConsentService.class), true, org.mockito.Mockito.mock(app.myono.service.DashboardService.class),
+                        new app.myono.service.AthleteTouches()))
                 .setControllerAdvice(new GlobalMvcExceptionHandler(app.myono.controller.LayoutModels.anonymous()))
                 .setValidator(new LocalValidatorFactoryBean() {{ afterPropertiesSet(); }})
                 .build();

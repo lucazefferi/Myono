@@ -18,6 +18,10 @@ import com.github.benmanes.caffeine.cache.Caffeine;
  * Quindi un consiglio che c'è già, dello stesso giorno, si riscrive solo {@link #QUIET} dopo l'ultimo tocco
  * ({@code DashboardCommentService}); fino ad allora resta quello di prima, segnato «si aggiorna fra poco».
  *
+ * <p>Chi tocca: ogni richiesta che salva ({@code TouchInterceptor}), e dal 01/12 anche i passi e il sonno che il telefono
+ * carica ({@code HealthSyncController}), che la mattina arrivano a pezzi e riscrivevano il consiglio a ogni pezzo: quattro
+ * volte fra le 9:52 e le 9:59. Gli allenamenti caricati no.
+ *
  * <p>In memoria, e lo si può perdere: dopo un riavvio non si sa quando l'atleta ha toccato, e il consiglio si riscrive
  * subito, come prima di questa regola. Un tetto e una scadenza, come ogni cache (la regola di {@code CacheConfig}): dopo
  * {@link #QUIET} un tocco non decide più niente, e la riga se ne va da sola.

@@ -424,7 +424,7 @@ public class DayBookends {
                 >= ATTEMPTS_PER_DAY) {
             return false;
         }
-        // Fermo quello che l'app scrive da sola (27/11: la parte automatica della settimana, o la spesa): il buongiorno del
+        // Fermo quello che l'app scrive da sola (27/11: la parte automatica di oggi, o la spesa): il buongiorno del
         // modello non arriva, e i messaggi di Java del mattino non devono aspettarlo fino a mezzogiorno.
         if (budget.unpromptedStopped(userId)) {
             return false;

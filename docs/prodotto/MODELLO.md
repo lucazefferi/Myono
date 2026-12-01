@@ -62,7 +62,9 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > schermo per il resto del giorno, senza legarlo all'ora in cui è scritto (`AthleteMoment.HOLDS_FOR_THE_DAY`). **Il Carico non
 > si scrive più dopo il buongiorno**, ma quando l'atleta apre la Home, con il buongiorno davanti (si riscrive una volta alla
 > prima apertura dopo il buongiorno, anche se la Home era già stata aperta prima). **Quello che il modello scrive da solo** -
-> i commenti, i messaggi della giornata, la domanda su una nota - si ferma al 25% della spesa della settimana (`docs/prodotto/LIMITI.md`): oltre, i riquadri hanno le frasi di Java e le domande dell'atleta restano. Il
+> i commenti, i messaggi della giornata, la domanda su una nota - si ferma al 25% della spesa della settimana (`docs/prodotto/LIMITI.md`): oltre, i riquadri hanno le frasi di Java e le domande dell'atleta restano.
+> **[01/12]** Al 25% della parte di un giorno, sulla sola spesa automatica di oggi, da capo ogni notte: finita la settimana i
+> commenti restavano fermi per giorni (DECISIONI 2026-12-01 (13)). Il
 > ragionamento dei commenti resta quello di prima.
 
 > **[19/11]** Il secondo controllo (la chiamata del modello che cerca diete, farmaci e diagnosi) non parte più su ogni commento
@@ -1818,7 +1820,7 @@ fine.
 > (sulla carta Oggi la nota di Java, senza «Myono dice») con «Il coach torna lunedì 24.» - fino all'unione con il lotto 6
 > teneva il consiglio di prima; l'avviso all'80% della settimana è una riga di Java nella casella. Nessuna di queste frasi passa dal
 > modello, e nessuna gli dice i tetti (`docs/prodotto/LIMITI.md`, «Che cosa vede l'atleta»).
-> **[28/11]** Quando è finita solo la parte che l'app scrive da sola (il 25% della settimana) e la chat risponde, ogni riquadro
+> **[28/11]** Quando è finita solo la parte che l'app scrive da sola (il 25% della settimana; del giorno dal 01/12, e torna domani) e la chat risponde, ogni riquadro
 > fermo tiene l'ultimo commento e sotto dice «I commenti della Home tornano …: in chat il coach risponde», con il collegamento
 > alla chat; «Il coach torna …» resta per la chat ferma (DECISIONI 2026-11-28 (3) e (4)).
 

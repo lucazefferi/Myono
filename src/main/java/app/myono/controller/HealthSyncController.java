@@ -41,12 +41,23 @@ public class HealthSyncController {
     private final boolean enabled;
     /** L'anello toglie la notte corta e i passi molto sopra il solito (29/10): arrivati, si ricalcola subito. */
     private final app.myono.service.DashboardService dashboard;
+    /**
+     * I passi e il sonno arrivati sono un tocco (01/12): il mattino del 01/12 il consiglio in testa della Home si è riscritto
+     * quattro volte in sette minuti, una per il check-up e tre perché il sonno, i passi e il battito arrivavano uno alla volta
+     * e ognuno cambiava i fatti del riquadro. Con un tocco a ogni caricamento, quelli che arrivano a pochi minuti l'uno
+     * dall'altro diventano una riscrittura sola, {@link app.myono.service.AthleteTouches#QUIET} dopo l'ultimo; il primo
+     * consiglio della giornata si scrive comunque subito, perché la Home aspetta solo quando ha già un consiglio di oggi da
+     * mostrare ({@code DashboardCommentController}).
+     */
+    private final app.myono.service.AthleteTouches touches;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
             HealthStepsService health, HealthWorkoutService workouts, HealthSleepService sleep,
             HealthConsentService consent,
-            @Value("${app.health.enabled:false}") boolean enabled, app.myono.service.DashboardService dashboard) {
+            @Value("${app.health.enabled:false}") boolean enabled, app.myono.service.DashboardService dashboard,
+            app.myono.service.AthleteTouches touches) {
         this.dashboard = dashboard;
+        this.touches = touches;
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.health = health;
@@ -116,6 +127,7 @@ public class HealthSyncController {
         }
         health.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.windows());
         dashboard.invalidate(userId);
+        touches.touched(userId, Instant.now());
         // The same ticket may be retried after a lost response; the database upsert is idempotent.
         return ResponseEntity.ok(Map.of("received", upload.days().size()));
     }
@@ -134,9 +146,16 @@ public class HealthSyncController {
         }
         sleep.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.sleepWindows());
         dashboard.invalidate(userId);
+        touches.touched(userId, Instant.now());
         return ResponseEntity.ok(Map.of("received", upload.nights().size()));
     }
 
+    /**
+     * Gli allenamenti, che non sono un tocco (01/12): un allenamento arrivato è quello che il consiglio deve dire, e non
+     * aspetta il suo stesso caricamento. Se nella stessa lettura sono arrivati anche i passi o il sonno, il loro tocco lo fa
+     * aspettare lo stesso, al più {@link app.myono.service.AthleteTouches#QUIET}: si accetta, perché la lettura del telefono
+     * manda i suoi pezzi uno dopo l'altro, e riscriverlo subito vorrebbe dire riscriverlo di nuovo al pezzo dopo.
+     */
     @PostMapping(value = "/workouts", consumes = "application/json")
     public ResponseEntity<?> syncWorkouts(@Valid @RequestBody HealthWorkoutUpload upload,
             HttpSession session) {

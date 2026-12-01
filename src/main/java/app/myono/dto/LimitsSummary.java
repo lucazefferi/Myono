@@ -12,7 +12,7 @@ import java.math.BigDecimal;
  * @param freeMonth         il tetto al mese del Gratuito
  * @param trialMonth        il tetto della prova, per i suoi giorni
  * @param trialDays         i giorni della prova
- * @param unpromptedPercent la parte della settimana che l'app può spendere da sola
+ * @param unpromptedPercent la parte di un giorno della settimana che l'app può spendere da sola (della settimana fino al 01/12)
  * @param perMinute         le chiamate al minuto, per atleta: un freno contro i picchi, non un limite di soldi
  * @param photosPerHour     le foto caricate all'ora, per atleta, come sopra (i contatori per azione sono spenti dal 28/11)
  * @param unlimitedTokens   i token al giorno di un admin «Senza limiti»
@@ -45,20 +45,22 @@ public record LimitsSummary(BigDecimal proMonth, BigDecimal freeMonth, BigDecima
     }
 
     /**
-     * Quanto l'app può spendere da sola in una settimana del Pro (30/11, la riga «Automatica»): la sua parte della settimana.
-     * La regola è {@code MonthlySpend.unpromptedWeekMax}; {@code AdminUsersTest} tiene i due numeri uguali.
+     * Quanto l'app può spendere da sola in un giorno del Pro (la riga «Automatica»; del giorno dal 01/12): la sua parte di
+     * un giorno, in una settimana di sette. La regola è {@code MonthlySpend.unpromptedDayMax}; {@code AdminUsersTest} tiene
+     * i due numeri uguali.
      */
-    public BigDecimal proUnpromptedWeek() {
-        return proWeek().multiply(BigDecimal.valueOf(unpromptedPercent)).divide(BigDecimal.valueOf(100), 4,
-                java.math.RoundingMode.HALF_UP);
+    public BigDecimal proUnpromptedDay() {
+        return unprompted(proWeek());
     }
 
-    /**
-     * Il massimo automatico del Pro il primo giorno della settimana, con il giorno di anticipo: due settimi della sua parte
-     * ({@code MonthlySpend.unpromptedMax} al giorno 1 di sette).
-     */
-    public BigDecimal proUnpromptedFirstDay() {
-        return proUnpromptedWeek().multiply(BigDecimal.valueOf(2)).divide(DAYS, 4, java.math.RoundingMode.HALF_UP);
+    /** Lo stesso per il Gratuito. */
+    public BigDecimal freeUnpromptedDay() {
+        return unprompted(freeWeek());
+    }
+
+    private BigDecimal unprompted(BigDecimal week) {
+        return week.multiply(BigDecimal.valueOf(unpromptedPercent)).divide(BigDecimal.valueOf(100).multiply(DAYS), 4,
+                java.math.RoundingMode.HALF_UP);
     }
 
     /** I token al giorno di «Senza limiti», in milioni. */

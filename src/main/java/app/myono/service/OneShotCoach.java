@@ -105,7 +105,7 @@ public class OneShotCoach {
 
     /**
      * Lo stesso, con il contesto preparato solo se la chiamata passa i tetti (revisione del 27/11): un riquadro della Home
-     * fermo dalla parte automatica della settimana costruiva il suo prompt intero - dieci letture e più - per sentirsi dire di
+     * fermo dalla parte automatica (del giorno dal 01/12) costruiva il suo prompt intero - dieci letture e più - per sentirsi dire di
      * no, a ogni apertura della Home.
      */
     public GymCoachReply askForAdvice(UUID userId, String feature, String systemPrompt,

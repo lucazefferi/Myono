@@ -232,6 +232,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (10) — La nota «A scopo puramente informativo» sta sotto ogni testo del coach, non solo dove c'è una diagnosi
 - 2026-12-01 (11) — Con i commenti della Home fermi dal tetto del giorno, il riquadro non dice più «Myono sta guardando…»
 - 2026-12-01 (12) — Il secondo controllo non cerca più le diagnosi, e sulla Home parte solo con cibo, farmaci, creme o medici
+- 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono da oggi
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56649,3 +56650,51 @@ gonfio e caldo senza un trauma, un dolore al petto): lo dice il prompt (`SecureC
 sotto. È il prezzo detto a Luca prima della scelta. Il «non serve il medico» sulla Home senza nominare un medico («passerà da
 solo, niente da controllare») lo vedono solo le regole in Java, che hanno un elenco chiuso di frasi. Le istruzioni del
 controllo non sono nell'impronta dei riquadri (2026-11-30): i commenti già scritti non si riscrivono per questo.
+
+## 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono da oggi
+
+**Da dove viene.** Dalla cattura della pagina «Utenti» del 01/12: Davide con la riga «Automatica 0,177 / 0,176 $», cioè i
+commenti della Home fermi fino a giovedì, mentre quel giorno l'app aveva speso da sola 0,04 $. La parte automatica era il 25%
+della settimana con un giorno di vantaggio (2026-11-27 (9), 2026-11-30 (10)): spesa la settimana, i commenti non tornavano
+fino alla settimana dopo. Luca: *«i limiti devono essere giornalieri non settimanali, non possiamo lasciare utente senza per
+giorni»*, e sulla proposta: *«A con correzioni»*. Dagli stessi registri, il consiglio in testa della Home (il Carico) riscritto
+quattro volte fra le 9:52 e le 9:59: una per il check-up, giusta, e tre perché i dati del telefono arrivavano uno alla volta e
+ognuno cambiava i fatti del riquadro (`DashboardSummary.factsFingerprint`). E per vedere le regole nuove senza i conti di
+prima: *«azzera a partire da oggi tutti i limiti di tutti gli utenti così verifichiamo come funziona con le nuove regole
+sennò è falsato»*.
+
+**Cosa cambia.**
+- **La parte automatica è del giorno** (`MonthlySpend.unpromptedDayMax`): il 25% della parte di un giorno della settimana,
+  parte / L, uguale per ogni giorno (il Pro a 2,81 $: 2,5 centesimi), contato sulla sola spesa automatica di oggi. A
+  mezzanotte di Roma riparte da zero, niente passa al giorno dopo e non c'è un totale della settimana: finita, i commenti
+  tornano domani (`SPEND_DAY_REACHED`, `Standing.unpromptedBackOn`). Una regola sola per il guardiano e per la riga
+  «Automatica» di «Utenti», che ora dice la spesa automatica di oggi sul massimo del giorno, con la data di oggi, e sotto il
+  massimo al giorno; la piega «Come funzionano i limiti» lo spiega con i numeri del Pro e del Gratuito. Spariti
+  `unpromptedMax`, `unpromptedWeekMax`, `firstDayWithUnpromptedRoom`, la somma automatica della settimana nella query della
+  spesa prima di oggi (`AiCallRepository.spentInTheMonthBefore`) e il giorno di ritorno della parte automatica in `Standing`;
+  la query di «Utenti» conta la parte automatica di oggi al posto di quella della settimana, nella stessa query.
+- **I passi e il sonno del telefono sono un tocco** (`HealthSyncController`, dopo averli salvati): con la regola del 04/11
+  (`AthleteTouches`, cinque minuti dall'ultimo gesto) i pezzi della lettura del mattino diventano una riscrittura sola, cinque
+  minuti dopo l'ultimo. Il primo consiglio della giornata si scrive comunque subito: la Home aspetta solo quando ha già un
+  consiglio di oggi da mostrare. Il contesto della lettura (aprire l'app) e gli allenamenti caricati non sono un tocco, e
+  `/api/` resta fuori da `TouchInterceptor`: il tocco lo scrive il controller, solo per quei due caricamenti.
+- **Tutti i limiti di tutti contano dalle 17 di Roma del 01/12** (`RenewalMonth.LIMITS_COUNT_FROM`): il mese
+  (`RenewalMonth.countsFrom`), la settimana, oggi e la parte automatica, nel guardiano e nella pagina «Utenti», senza
+  spostare il giorno del rinnovo di nessuno e senza scrivere nel database. Vale da quando è passato
+  (`RenewalMonth.notBeforeTheReset`): prima delle 17 si contava come prima.
+
+**Non fatto, e perché.**
+- **La spesa intera del piano resta com'era**: mese, settimana e giorno con il riporto nella settimana. La decisione riguarda
+  la parte automatica.
+- **Il giorno di vantaggio era nato per un motivo che torna**: il 25% del solo giorno di un Pro sono 2,5 centesimi, e una Home
+  con quattro riquadri da riscrivere dopo il buongiorno può passarli (2026-11-27 (9)); Davide il 01/12 ne aveva spesi 4. Con la
+  regola nuova un giorno così ferma i commenti fino a sera, ma torna il giorno dopo invece che la settimana dopo. Se succede
+  nei giorni normali (la riga `AI request refused: unprompted_spend_day_reached`), il numero da muovere è il 25%, ed è una
+  decisione di Luca.
+- **Un allenamento caricato nella stessa lettura dei passi o del sonno aspetta lo stesso**, al più cinque minuti: la lettura
+  manda prima passi e sonno, poi gli allenamenti, e il tocco dei primi vale anche per lui. Toglierlo vorrebbe dire riscrivere
+  il consiglio all'allenamento e di nuovo al pezzo dopo, che è il difetto di partenza.
+- **L'azzeramento non è un reset per atleta** («Utenti», scegliere lo stesso piano): non sposta `plan_since` né il rinnovo, e
+  la riga «Mese vero» non nasce. Dal 01/01/2027 il mese di tutti comincia dopo, e la costante si può togliere.
+- **«Senza limiti»** non ha un tetto in dollari né un mese del piano: il suo tetto in token è un secchio delle ultime
+  ventiquattro ore e resta com'era.
