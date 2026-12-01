@@ -5010,7 +5010,7 @@ alimentari, piatti, referti»; Gratuito «Qualche domanda al coach» e «Qualche
 costi medi misurati, da rivedere se cambiano i tetti o il modello). **Se non si fa:** la landing resta vaga su quanto dà il
 Pro rispetto al Gratuito, che è l'argomento per abbonarsi.
 
-## 111. I commenti della Home: riscrivere solo il riquadro toccato, e il 25% — *in lista il 28/11, da rivedere dopo il 3/12*
+## 111. I commenti della Home: riscrivere solo il riquadro toccato, e il 25% — *in lista il 28/11; in parte fatto il 30/11, da rivedere dopo il 3/12*
 
 Dall'analisi di Davide del 28/11 sui commenti della Home che si fermano (le altre due proposte sono fatte: DECISIONI
 2026-11-28 (6); il ragionamento resta medium, Luca: *«Resta medium»*). Luca, su queste due: *«Tutto in DA-FARE»*.
@@ -5019,8 +5019,12 @@ Dall'analisi di Davide del 28/11 sui commenti della Home che si fermano (le altr
   dei fatti di tutti e cinque i riquadri (`DashboardCommentService.sharedFacts`), e si riscrivono tutti. Il lavoro è dire
   per ogni riquadro quali fatti legge, e metterli solo nella sua impronta. È il lavoro più lungo dei quattro, e il più
   delicato: un fatto tolto dall'impronta di un riquadro che lo legge lascia un commento che non lo sa.
+  **Fatto il 30/11 per l'ultima sessione** (DECISIONI 2026-11-30 (12)): si riscrive per un allenamento, un dolore o il giorno,
+  non per la settimana, le sedute in programma o le note; e il commento delle schede non c'è più. Resta il consiglio in testa,
+  che di quei fatti parla davvero.
 - **Alzare il 25% della parte automatica** (`AiBudgetGuard.UNPROMPTED_SHARE_PERCENT`): più commenti, più spesa. È una
-  decisione di Luca.
+  decisione di Luca; il 30/11 ha preferito prima consumare meno (*«l'utente potrebbe risentire del fatto che non è lui che
+  sta usando il suo budget»*), e si rivede con la riga «Automatica» di «Utenti» dopo una settimana.
 
 **Quando:** con la query dei costi per funzione della settimana del 3 dicembre, la prima intera dopo la correzione delle
 fasce (`OPERAZIONI.md`, «A week after the release»). **Se non si fa:** con un mattino di check-up e allenamento la parte
@@ -5167,6 +5171,16 @@ cambiato l'app), per riprodurre il difetto; poi le prove viste fallire, Davide s
 
 **Se non si fa.** Chi ha un dolore o un infortunio smette di usare il coach, o smette di dirgli i dolori: e allora la prudenza che
 serve, quella sul carico pesante, non arriva più.
+
+## 116. Una prova sul database rossa fra mezzanotte e l'una di Roma — *in lista l'01/12*
+
+`AStationScheduleAndTheWatchAreOneWorkoutIT.theHyroxJoinsTheWatchAndClosesItsSession` era rossa alle 00:57 e alle 00:58 di
+Roma del 01/12 (23:57 UTC), con la seduta Hyrox in programma non chiusa, e verde alle 01:02 sullo stesso codice: la prova
+scrive la seduta nel giorno dell'atleta e l'allenamento con l'ora di adesso meno 50 minuti, e in quell'ora i giorni di Roma e
+di UTC sono due. È la trappola scritta in `src/test/CLAUDE.md` («il `current_date` del database è in UTC»). **Il lavoro**:
+fissare l'ora della prova (ieri alle 20, non «adesso»), o chiedere il giorno ad `AthleteClock.today`, e guardare se la
+chiusura della seduta usa il giorno giusto anche in produzione per chi si allena dopo mezzanotte. **Se non si fa**: la suite
+è rossa un'ora per notte, e un difetto vero in quella finestra si confonde con questo.
 
 ## 13. Promemoria — tutto quello che resta, in una tabella
 

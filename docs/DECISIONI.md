@@ -56176,7 +56176,8 @@ sessione confronta la seduta fatta con quella in programma: corretta dopo, il co
 istruzioni della riscrittura tiravano in due versi («tieni tutto» e «nel dubbio togli»): ora togliere è l'ultima scelta, una
 frase alla volta, e quello che il motivo dice di tenere resta - per un dolore cosa fare e i segnali d'allarme, per un pasto i
 piatti e le quantità. Un dolore riscrive ancora l'ultima sessione (`aPainStillRewritesTheLastSession`). Le righe `plans` di
-`dashboard_comments` restano fino alla cancellazione dell'account, mai lette: una migrazione per toglierle non vale il rischio
+`dashboard_comments` - una per atleta al più, perché ogni commento sovrascrive il precedente (Luca: *«Credevo che ad ogni
+riscrittura il vecchio si cancellasse»*: sì, ed è per questo che non crescono) - restano fino alla cancellazione dell'account, mai lette: una migrazione per toglierle non vale il rischio
 di un numero di versione in comune con i rami aperti (`OPERAZIONI.md` §9ter ha la query per contarle).
 
 **Non fatto, e perché.** Il ragionamento del modello, che è circa l'80% dell'uscita di un commento, resta com'è (*«No, non
