@@ -61,7 +61,9 @@ public class EveryTableGoesWithTheAccountTest {
             // (Luca: «devono rimanere anche a noi disponibili per tutelarci»); la toglie la pulizia dieci anni dopo.
             "agreements", "TesterAgreements.purgeOld, dieci anni dopo l'accettazione",
             // I contatori della pagina «App» (V246): per funzione e giorno, senza chi. Li toglie la notte a novanta giorni.
-            "feature_uses", "niente di personale: contatori senza chi, FeatureUses.purgeAtNight a novanta giorni");
+            "feature_uses", "niente di personale: contatori senza chi, FeatureUses.purgeAtNight a novanta giorni",
+            // La spesa del modello di ogni giorno (V270, 01/12, la pagina «Costi»): somme di tutta l'app, senza chi.
+            "ai_cost_days", "niente di personale: una riga al giorno di tutta l'app, che non si cancella");
 
     @Test
     @DisplayName("ogni tabella cade con l'account, o è nell'elenco di chi la cancella a mano")

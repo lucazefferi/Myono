@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!--
+  «Costi», solo per gli admin (01/12, Davide: «una pagina che vediamo solo noi admin che mostra i costi registrati nei mesi
+  passati, fai un grafico con storico che mette sia numero di utenti pro e costo giornaliero, settimanale, mensile»; DECISIONI
+  2026-12-01 (15)). Si apre dal riquadro «Consumo AI» in cima al cassetto, e dal gruppo «Admin».
+
+  Lo stile e' quello di casa, senza lavoro suo (Davide: «una roba che vediamo solo noi admin»): carte, i periodi delle
+  pagine del telefono (.phone-ranges), il grafico del trend (.trend-chart) con il dito (fragments/chart-touch) e la legenda a
+  pallini, le caselle dei numeri (.metric), la tabella dei giri (.lap-table).
+
+  I numeri e la geometria li calcola il server (AiCostDays, AdminCostsPage): qui solo dove stanno.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{admin.costs.title}">Costs</title>
+</head>
+<body>
+<main class="app-shell admin-costs" th:with="latest=${costs.latest()}, month=${costs.month()}, chart=${costs.chart()}">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{admin.costs.title}">Costs</h1>
+        <p class="muted" th:text="#{admin.costs.lead}">The model's spend, next to the Pro users.</p>
+    </header>
+
+    <!--/* L'andamento: i periodi sono collegamenti (?vista=), quindi funzionano senza script. */-->
+    <section class="card phone-trend cost-trend" id="andamento">
+        <div class="phone-trend-top">
+            <h2 class="card-h" th:text="#{admin.costs.trend}">The trend</h2>
+            <nav class="phone-ranges" th:attr="aria-label=#{admin.costs.range}">
+                <a th:each="choice : ${ranges}" class="phone-range"
+                   th:href="@{/admin/costi(vista=${choice.code()})} + '#andamento'"
+                   th:attr="aria-current=${choice == costs.range()} ? 'page' : null,
+                            aria-label=#{${'admin.costs.range.' + choice.code() + '.long'}}"
+                   th:text="#{${'admin.costs.range.' + choice.code()}}">G</a>
+            </nav>
+        </div>
+
+        <!--/* L'ultimo giorno finito: la spesa, i Pro di quel giorno e la spesa per Pro. */-->
+        <p class="trend-head">
+            <span class="trend-now" th:text="#{ai.spend.dollars(${latest.dollars()})}">1.23 $</span>
+            <span class="trend-since" th:text="#{admin.costs.latest(${when.formatDate(latest.day(), 'EEE d MMM')})}">yesterday</span>
+        </p>
+        <p class="muted cost-latest-pro" th:if="${latest.perPro() != null}"
+           th:text="#{admin.costs.latest.pro(${latest.pro()}, ${latest.perPro()})}">12 Pro · 0.10 $ per Pro</p>
+        <p class="muted cost-latest-pro" th:if="${latest.perPro() == null and latest.pro() != null}"
+           th:text="#{admin.costs.latest.noPro}">No Pro users that day.</p>
+        <p class="muted cost-latest-pro" th:if="${latest.pro() == null}"
+           th:text="#{admin.costs.latest.unknown}">Pro users that day: unknown.</p>
+
+        <ul class="chart-legend" th:if="${chart.knowsPro()}">
+            <li th:text="#{admin.costs.legend.cost}">Cost</li>
+            <li class="is-detail" th:text="#{admin.costs.legend.pro}">Pro users</li>
+        </ul>
+
+        <th:block th:if="${chart.hasLine()}">
+        <div class="chart-touch" data-chart-touch>
+            <div class="chart-bubble" hidden aria-live="polite">
+                <span class="chart-bubble-when"></span>
+                <span class="chart-bubble-values"><b class="chart-bubble-value"></b><b class="chart-bubble-value-2"></b></span>
+                <span class="chart-bubble-sub"></span>
+            </div>
+            <svg class="trend-chart cost-chart" viewBox="0 0 320 104" role="img" tabindex="0"
+                 th:attr="aria-label=#{admin.costs.chart}">
+                <g th:each="rule : ${chart.grid()}">
+                    <line class="trend-grid" x1="40" x2="284" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
+                    <text class="trend-grid-label" x="34" text-anchor="end" dominant-baseline="middle"
+                          th:attr="y=${rule.y()}" th:text="#{admin.costs.axis(${rule.dollars()})}">0.50 $</text>
+                    <text class="trend-grid-label cost-pro-label" x="290" dominant-baseline="middle" th:if="${chart.knowsPro()}"
+                          th:attr="y=${rule.y()}" th:text="${rule.pro()}">12</text>
+                </g>
+                <path class="cost-pro-line" fill="none" th:each="line : ${chart.proLines()}" th:attr="d=${line}"/>
+                <circle class="cost-pro-dot" r="2.5" th:each="point : ${chart.points()}" th:if="${point.y2() != null}"
+                        th:attr="cx=${point.x()}, cy=${point.y2()}"/>
+                <path class="trend-line" fill="none" th:attr="d=${chart.costLine()}"/>
+                <circle class="trend-dot is-last" r="4" th:with="last=${chart.last()}"
+                        th:attr="cx=${last.x()}, cy=${last.y()}"/>
+                <line class="chart-guide" hidden x1="0" x2="0" y1="8" y2="96"/>
+                <circle class="chart-hit" r="5" hidden cx="0" cy="0"/>
+                <circle class="chart-hit chart-hit-2" r="5" hidden cx="0" cy="0"/>
+            </svg>
+            <!--/* I punti del dito: la data, la spesa e i Pro, con le parole scritte dal server. */-->
+            <ol class="chart-points" hidden>
+                <li th:each="point : ${chart.points()}"
+                    th:attr="data-x=${point.x()}, data-y=${point.y()}, data-y2=${point.y2()}">
+                    <span data-when th:if="${chart.grain().name() == 'DAY'}"
+                          th:text="${when.formatDate(point.start(), 'EEE d MMM')}">lun 30 nov</span>
+                    <span data-when th:if="${chart.grain().name() == 'WEEK'}"
+                          th:text="#{admin.costs.week(${when.formatDate(point.start(), 'd MMM')})}">week of 23 Nov</span>
+                    <span data-when th:if="${chart.grain().name() == 'MONTH'}"
+                          th:text="${when.formatDate(point.start(), 'LLLL yyyy')}">novembre 2026</span>
+                    <span data-value th:text="#{ai.spend.dollars(${point.dollars()})}">1.23 $</span>
+                    <span data-value-2 th:if="${point.pro() != null}" th:text="#{admin.costs.pro(${point.pro()})}">12 Pro</span>
+                    <span data-sub th:if="${point.perPro() != null}"
+                          th:text="#{admin.costs.perPro(${point.perPro()})}">0.10 $ per Pro</span>
+                    <span data-sub th:if="${point.pro() == null}" th:text="#{admin.costs.pro.unknown}">Pro: unknown</span>
+                </li>
+            </ol>
+        </div>
+        <p class="trend-span">
+            <span th:text="${when.formatDate(chart.from(), chart.grain().name() == 'MONTH' ? 'MMM yyyy' : 'd MMM')}">2 Nov</span>
+            <span th:text="${when.formatDate(chart.to(), chart.grain().name() == 'MONTH' ? 'MMM yyyy' : 'd MMM')}">1 Dec</span>
+        </p>
+        <table class="sr-only">
+            <caption th:text="#{admin.costs.chart}">Model cost and Pro users</caption>
+            <tbody>
+            <tr th:each="point : ${chart.points()}">
+                <th scope="row" th:text="${when.formatDate(point.start(), 'd MMMM yyyy')}">30 November 2026</th>
+                <td th:text="#{ai.spend.dollars(${point.dollars()})}">1.23 $</td>
+                <td th:text="${point.pro() != null} ? #{admin.costs.pro(${point.pro()})} : #{admin.costs.pro.unknown}">12 Pro</td>
+            </tr>
+            </tbody>
+        </table>
+        </th:block>
+        <p class="muted trend-empty" th:unless="${chart.hasLine()}" th:text="#{admin.costs.onePoint}">One point so far.</p>
+        <p class="chart-foot" th:text="#{${'admin.costs.foot.' + chart.grain().name()}}">One point per day.</p>
+    </section>
+
+    <!--/* Il mese di calendario in corso, a Roma: finora, i Pro di adesso, per Pro, e la stima al passo di adesso. */-->
+    <section class="card cost-month">
+        <h2 class="card-h" th:text="#{admin.costs.month(${when.formatDate(month.first(), 'LLLL yyyy')})}">This month</h2>
+        <ul class="metric-grid">
+            <li class="metric">
+                <span class="metric-label" th:text="#{admin.costs.month.spent}">Spent so far</span>
+                <span class="metric-value" th:text="#{ai.spend.dollars(${month.dollars()})}">12.30 $</span>
+            </li>
+            <li class="metric">
+                <span class="metric-label" th:text="#{admin.costs.month.pro}">Pro now</span>
+                <span class="metric-value" th:text="${month.pro()}">12</span>
+            </li>
+            <li class="metric">
+                <span class="metric-label" th:text="#{admin.costs.month.perPro}">Per Pro</span>
+                <span class="metric-value" th:text="${month.perPro() != null} ? #{admin.costs.money(${month.perPro()})} : '—'">1.02 $</span>
+            </li>
+            <li class="metric">
+                <span class="metric-label" th:text="#{admin.costs.month.estimate}">Month end, at this pace</span>
+                <span class="metric-value" th:text="${month.estimate() != null} ? #{ai.spend.dollars(${month.estimate()})} : '—'">30.00 $</span>
+            </li>
+        </ul>
+        <p class="muted chart-foot" th:if="${month.estimate() == null}" th:text="#{admin.costs.month.estimate.wait}">
+            The estimate starts on the second day.</p>
+        <p class="muted chart-foot" th:if="${month.capShare() != null}"
+           th:text="#{admin.costs.month.cap(${month.capShare()}, ${month.proCap()})}">Each Pro has used 12% of the monthly cap.</p>
+    </section>
+
+    <!--/* I mesi, dal piu' recente: i Pro (l'ultimo valore saputo del mese), la spesa e la spesa per Pro. */-->
+    <section class="card cost-months">
+        <h2 class="card-h" th:text="#{admin.costs.months}">The months</h2>
+        <table class="lap-table cost-months-table" th:unless="${costs.months().isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col" th:text="#{admin.costs.months.month}">Month</th>
+                <th scope="col" th:text="#{admin.costs.months.pro}">Pro</th>
+                <th scope="col" th:text="#{admin.costs.months.spent}">Spend</th>
+                <th scope="col" th:text="#{admin.costs.months.perPro}">Per Pro</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${costs.months()}">
+                <th scope="row" th:text="${when.formatDate(row.month(), 'MMM yyyy')}">nov 2026</th>
+                <td th:text="${row.pro() != null} ? ${row.pro()} : '—'">12</td>
+                <td th:text="#{ai.spend.dollars(${row.dollars()})}">12.30 $</td>
+                <td th:text="${row.perPro() != null} ? #{admin.costs.money(${row.perPro()})} : '—'">1.02 $</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted" th:if="${costs.months().isEmpty()}" th:text="#{admin.costs.months.empty}">Nothing spent yet.</p>
+        <p class="muted chart-foot" th:text="#{admin.costs.months.note}">Pro users are counted from the first snapshot.</p>
+    </section>
+</main>
+</body>
+</html>

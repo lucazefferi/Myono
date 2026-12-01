@@ -18,6 +18,11 @@
   Si rilegge APRENDO IL MENU (app.js manda «drawer-opened», AiSpendController risponde con questo frammento):
   una risposta della chat arriva senza una pagina nuova, e il menu avrebbe ancora le cifre di prima. Senza
   script le cifre sono quelle della pagina, e ricaricando si aggiornano.
+
+  E in fondo «Storico dei costi», che porta alla pagina «Costi» (01/12, Davide: «Nella sezione dei costi in alto della barra
+  laterale voglio che entri in collegamento a una pagina che vediamo solo noi admin»): un collegamento a tutta riga e non
+  tutto il riquadro, che dentro ha una tabella da leggere. Lo vede solo chi vede il riquadro, cioè un admin, e la pagina la
+  chiude comunque AdminGate.
 */-->
 <section id="ai-spend" class="ai-spend" th:fragment="meter" th:if="${aiSpend != null}"
          th:hx-get="@{/ai/spend}" hx-trigger="drawer-opened" hx-swap="outerHTML">
@@ -48,6 +53,8 @@
         Tokens in and out. The cost is an estimate in dollars with OpenAI prices of 05/10/2026, like the invoice.</p>
     <p class="ai-spend-note" th:unless="${#lists.isEmpty(aiSpend.unpriced())}"
        th:text="#{ai.spend.unpriced(${#strings.listJoin(aiSpend.unpriced(), ', ')})}">No price for: gpt-5</p>
+    <a class="ai-spend-more" th:href="@{/admin/costi}"><span th:text="#{ai.spend.history}">Cost history</span>
+        <span aria-hidden="true">›</span></a>
 </section>
 
 </body>

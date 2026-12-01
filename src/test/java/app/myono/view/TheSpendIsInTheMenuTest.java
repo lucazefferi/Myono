@@ -61,6 +61,9 @@ class TheSpendIsInTheMenuTest {
         assertThat(meter).as("si rilegge aprendo il menu")
                 .contains("hx-get=\"/ai/spend\"").contains("hx-trigger=\"drawer-opened\"")
                 .contains("id=\"ai-spend\"");
+        // 01/12, Davide: il riquadro porta alla pagina «Costi», con la storia dei mesi.
+        assertThat(meter).as("e porta allo storico dei costi").containsPattern(
+                "<a class=\"ai-spend-more\" href=\"/admin/costi\"><span>Storico dei costi</span>");
     }
 
     @Test

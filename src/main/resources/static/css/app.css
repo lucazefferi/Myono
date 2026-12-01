@@ -7955,6 +7955,34 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 .ai-spend-tokens { display: block; font-size: 13px; color: var(--ink); white-space: nowrap; }
 .ai-spend-cost { display: block; font-size: 12px; color: var(--mut); white-space: nowrap; }
 .ai-spend-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--mut2); }
+/* «Storico dei costi» (01/12): la riga in fondo al riquadro che porta alla pagina «Costi», a tutta larghezza e alta un dito. */
+.ai-spend-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 8px 0 -8px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13.5px;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+/*
+  ---------- «Costi» degli admin (01/12) ----------
+
+  Le classi sono quelle di casa (Davide: «una roba che vediamo solo noi admin»); qui solo la seconda serie del grafico, i
+  Pro nel colore di dettaglio come la legenda (.chart-legend .is-detail), e la prima colonna della tabella dei mesi, che e'
+  un mese e non il numero di un giro.
+*/
+.cost-chart .cost-pro-line { stroke: var(--accent-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cost-chart .cost-pro-dot { fill: var(--accent-2); }
+.cost-chart .cost-pro-label { fill: var(--accent-2-text); }
+.cost-latest-pro { margin: 0 0 8px; font-size: 13px; }
+.cost-months-table th:first-child,
+.cost-months-table td:first-child { width: auto; white-space: nowrap; }
+.cost-months-table tbody th { font-weight: 400; }
+.cost-months-table tbody tr + tr th { border-top: 1px solid var(--line-soft); }
 
 /* The state sentence under the ring and its words, when the coach has not written today: the
    fallback of the coach's reading, in its place - full width across the ring card, left, like the
