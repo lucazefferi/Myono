@@ -232,7 +232,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (10) — La nota «A scopo puramente informativo» sta sotto ogni testo del coach, non solo dove c'è una diagnosi
 - 2026-12-01 (11) — Con i commenti della Home fermi dal tetto del giorno, il riquadro non dice più «Myono sta guardando…»
 - 2026-12-01 (12) — Il secondo controllo non cerca più le diagnosi, e sulla Home parte solo con cibo, farmaci, creme o medici
-- 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono da oggi
+- 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono dalla mezzanotte
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56651,7 +56651,7 @@ sotto. È il prezzo detto a Luca prima della scelta. Il «non serve il medico» 
 solo, niente da controllare») lo vedono solo le regole in Java, che hanno un elenco chiuso di frasi. Le istruzioni del
 controllo non sono nell'impronta dei riquadri (2026-11-30): i commenti già scritti non si riscrivono per questo.
 
-## 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono da oggi
+## 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono dalla mezzanotte
 
 **Da dove viene.** Dalla cattura della pagina «Utenti» del 01/12: Davide con la riga «Automatica 0,177 / 0,176 $», cioè i
 commenti della Home fermi fino a giovedì, mentre quel giorno l'app aveva speso da sola 0,04 $. La parte automatica era il 25%
@@ -56678,10 +56678,17 @@ sennò è falsato»*.
   minuti dopo l'ultimo. Il primo consiglio della giornata si scrive comunque subito: la Home aspetta solo quando ha già un
   consiglio di oggi da mostrare. Il contesto della lettura (aprire l'app) e gli allenamenti caricati non sono un tocco, e
   `/api/` resta fuori da `TouchInterceptor`: il tocco lo scrive il controller, solo per quei due caricamenti.
-- **Tutti i limiti di tutti contano dalle 17 di Roma del 01/12** (`RenewalMonth.LIMITS_COUNT_FROM`): il mese
+- **Tutti i limiti di tutti contano dalla mezzanotte di Roma fra il 01/12 e il 02/12** (`RenewalMonth.LIMITS_COUNT_FROM`;
+  Luca: *«I limiti falli ripartire a mezzanotte così parte tutto pulito con le chiamate del mattino»* - prima erano le 17 del
+  01/12, che sono passate senza che il codice fosse in produzione): il mese
   (`RenewalMonth.countsFrom`), la settimana, oggi e la parte automatica, nel guardiano e nella pagina «Utenti», senza
   spostare il giorno del rinnovo di nessuno e senza scrivere nel database. Vale da quando è passato
-  (`RenewalMonth.notBeforeTheReset`): prima delle 17 si contava come prima.
+  (`RenewalMonth.notBeforeTheReset`): prima della mezzanotte si contava come prima.
+
+La revisione indipendente prima dell'unione ha trovato che un tocco a ogni caricamento non bastava: con la Home aperta il
+telefono rilegge ogni cinque minuti, quanto l'attesa, e l'attesa ripartiva a ogni lettura - un allenamento arrivato non
+entrava mai nel consiglio finché la Home restava aperta. Ora è un tocco solo il primo arrivo del giorno di ogni fonte, i primi
+passi e il primo sonno (`AthleteTouches.dataArrived`): è quello che cambia il consiglio.
 
 **Non fatto, e perché.**
 - **La spesa intera del piano resta com'era**: mese, settimana e giorno con il riporto nella settimana. La decisione riguarda

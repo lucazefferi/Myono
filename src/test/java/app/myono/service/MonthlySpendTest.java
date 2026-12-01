@@ -321,33 +321,33 @@ class MonthlySpendTest {
 
     /**
      * L'azzeramento di tutti del 01/12 (Luca: «azzera a partire da oggi tutti i limiti di tutti gli utenti così verifichiamo
-     * come funziona con le nuove regole sennò è falsato»): dalle 17 di Roma ({@link RenewalMonth#LIMITS_COUNT_FROM}) il mese,
-     * la settimana, oggi e la parte automatica contano solo le chiamate da lì, senza spostare il rinnovo; prima delle 17 si
+     * come funziona con le nuove regole sennò è falsato»): dalla mezzanotte del 02/12 a Roma ({@link RenewalMonth#LIMITS_COUNT_FROM}) il mese,
+     * la settimana, oggi e la parte automatica contano solo le chiamate da lì, senza spostare il rinnovo; prima della mezzanotte si
      * contava come prima.
      */
     @Test
-    @DisplayName("dalle 17 del 01/12 una chiamata di prima non conta nel mese, nella settimana, oggi e nella parte automatica")
+    @DisplayName("dalla mezzanotte del 02/12 una chiamata di prima non conta nel mese, nella settimana, oggi e nella parte automatica")
     void theLimitsCountFromTheReset() {
-        // Le 17:30 di Roma: il mese era già pieno prima di oggi, e stamattina l'atleta ha speso un dollaro e cinque centesimi
-        // di commenti.
+        // Le 8:30 di Roma del 02/12: il mese era già pieno prima, e ieri l'atleta ha speso un dollaro e cinque centesimi di
+        // commenti.
         before(100, 25, 0, 0);
         List<AiCallMoment> morning = List.of(spent("2026-12-01T09:00:00Z", 100), advice("2026-12-01T15:30:00Z", 5));
-        MonthlySpend.Standing reset = at("2026-12-01T16:30:00Z").standing(athlete, pro(), PRO, morning);
-        assertThat(reset.spend()).as("niente di prima delle 17 conta").isNull();
+        MonthlySpend.Standing reset = at("2026-12-02T07:30:00Z").standing(athlete, pro(), PRO, morning);
+        assertThat(reset.spend()).as("niente di prima della mezzanotte conta").isNull();
         assertThat(reset.unprompted()).as("nemmeno i commenti").isNull();
         assertThat(reset.weekSpent()).isEqualByComparingTo("0");
         assertThat(reset.month().renewal()).as("il rinnovo non si sposta").isEqualTo(LocalDate.of(2026, 12, 10));
         verify(calls, never()).spentInTheMonthBefore(any(), any(), any(), any(), any());
 
-        List<AiCallMoment> evening = List.of(spent("2026-12-01T16:10:00Z", 100));
-        assertThat(at("2026-12-01T16:30:00Z").standing(athlete, pro(), PRO, evening).spend())
-                .as("un dollaro dopo le 17 finisce il mese").isEqualTo(MonthlySpend.Stop.SPEND_MONTH_REACHED);
-        assertThat(at("2026-12-01T16:30:00Z").standing(athlete, pro(), PRO,
-                List.of(advice("2026-12-01T16:10:00Z", 2))).unprompted())
-                .as("e due centesimi di commenti dopo le 17 la parte automatica").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
+        List<AiCallMoment> evening = List.of(spent("2026-12-02T06:10:00Z", 100));
+        assertThat(at("2026-12-02T07:30:00Z").standing(athlete, pro(), PRO, evening).spend())
+                .as("un dollaro dopo la mezzanotte finisce il mese").isEqualTo(MonthlySpend.Stop.SPEND_MONTH_REACHED);
+        assertThat(at("2026-12-02T07:30:00Z").standing(athlete, pro(), PRO,
+                List.of(advice("2026-12-02T06:10:00Z", 2))).unprompted())
+                .as("e due centesimi di commenti stamattina la parte automatica").isEqualTo(MonthlySpend.Stop.SPEND_DAY_REACHED);
 
-        // Alle 16 di Roma l'azzeramento non è ancora passato: il mese di prima conta.
-        assertThat(at("2026-12-01T15:00:00Z").standing(athlete, pro(), PRO, List.of()).spend())
+        // Alle 23 di Roma del 01/12 l'azzeramento non è ancora passato: il mese di prima conta.
+        assertThat(at("2026-12-01T22:00:00Z").standing(athlete, pro(), PRO, List.of()).spend())
                 .isEqualTo(MonthlySpend.Stop.SPEND_MONTH_REACHED);
     }
 

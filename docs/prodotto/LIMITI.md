@@ -100,7 +100,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
   ha speso parte × i / L**: quello che lunedì non usa resta a martedì, e l'ultimo giorno ha la settimana intera; quello che
   la settimana non usa non passa alla dopo. Il Pro, a 2,81 $, ha 0,70 $ a settimana e 10 centesimi il primo giorno.
   Quello che si spende prima che il piano parta non conta (la prova non pesa sui 0,34 $ del Gratuito). **E niente di prima
-  delle 17 di Roma del 01/12/2026 conta**, per nessuno (`RenewalMonth.LIMITS_COUNT_FROM`; DECISIONI 2026-12-01 (13)): il mese,
+  della mezzanotte di Roma fra il 01/12 e il 02/12/2026 conta**, per nessuno (`RenewalMonth.LIMITS_COUNT_FROM`; DECISIONI 2026-12-01 (13)): il mese,
   la settimana, oggi e la parte automatica ripartono da lì, senza spostare il giorno del rinnovo; finito il mese in corso di
   ognuno non decide più niente. **Una chiamata in
   volo** pesa la stima della sua corsia (sotto) al prezzo dell'uscita, il più alto - **un commento della Home** dal 28/11

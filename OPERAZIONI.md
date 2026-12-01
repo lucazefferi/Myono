@@ -2455,7 +2455,7 @@ after the good morning), and the comments well under 0.77 $ a week. If the 25% r
 refused: unprompted_spend_day_reached`, with Home boxes keeping their last comment over the grey line «I commenti della Home tornano …» on ordinary days), the share is too tight
 for how often athletes open the app. The whole `advice:` lane counts, the eating card's own button included.
 
-**Every limit counts from 17:00 Rome on 01/12/2026** (`RenewalMonth.LIMITS_COUNT_FROM`, DECISIONI 2026-12-01 (13); Luca:
+**Every limit counts from midnight Rome between 01/12 and 02/12/2026** (`RenewalMonth.LIMITS_COUNT_FROM`, DECISIONI 2026-12-01 (13); Luca:
 reset everybody's limits from today, to see the new rules unskewed): month, week, today and the automatic part ignore the
 calls before it, for everyone, with no SQL and no change to anyone's renewal day. Nothing to do on deploy; the «Utenti»
 page counts the same way. From 01/01/2027 every athlete's month has started after it, and the constant can go.

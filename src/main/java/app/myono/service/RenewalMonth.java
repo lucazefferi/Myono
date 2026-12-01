@@ -38,14 +38,15 @@ public record RenewalMonth(LocalDate start, LocalDate renewal) {
 
     /**
      * Da quando contano tutti i limiti di spesa di tutti - il mese, la settimana, il giorno e la parte automatica -, senza
-     * spostare il giorno del rinnovo di nessuno: le 17 di Roma del 01/12/2026. Luca, quel giorno, con la parte automatica
+     * spostare il giorno del rinnovo di nessuno: la mezzanotte di Roma fra il 01/12 e il 02/12/2026. Luca, quel giorno, con la parte automatica
      * appena passata dalla settimana al giorno: <i>«azzera a partire da oggi tutti i limiti di tutti gli utenti così
-     * verifichiamo come funziona con le nuove regole sennò è falsato»</i>. Un punto nel codice e non una scrittura nel
+     * verifichiamo come funziona con le nuove regole sennò è falsato»</i>, poi <i>«I limiti falli ripartire a mezzanotte così parte
+     * tutto pulito con le chiamate del mattino»</i> (era alle 17, e non era ancora in produzione). Un punto nel codice e non una scrittura nel
      * database: il registro delle chiamate resta com'è, e cambia solo da dove si somma. Vale solo quando è passato
-     * ({@link #notBeforeTheReset}): prima delle 17 si conta come prima, e una prova con l'orologio a novembre non lo vede.
+     * ({@link #notBeforeTheReset}): prima della mezzanotte si conta come prima, e una prova con l'orologio a novembre non lo vede.
      * Finito il mese in corso di ognuno non decide più niente (ogni mese comincia dopo): allora si può togliere.
      */
-    public static final Instant LIMITS_COUNT_FROM = java.time.ZonedDateTime.of(2026, 12, 1, 17, 0, 0, 0, ZONE).toInstant();
+    public static final Instant LIMITS_COUNT_FROM = java.time.ZonedDateTime.of(2026, 12, 2, 0, 0, 0, 0, ZONE).toInstant();
 
     /** I giorni di una settimana che non è l'ultima. */
     static final int WEEK_DAYS = 7;
