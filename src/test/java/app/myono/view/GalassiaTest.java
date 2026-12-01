@@ -320,13 +320,14 @@ class GalassiaTest {
         java.util.List<Cascade.El> fill = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
                 "section.nutrition-today", "div.nutrition-head", "div.nutrition-progress", "span.nutrition-progress-track",
                 "span.macro-fill.fill-50");
-        assertThat(css.winner(fill, "background", phone).value()).contains("var(--accent-2)").contains("var(--accent)");
+        // Dal 01/12 la barra è un'onda: il colore sta in --bar, e lo prende l'onda (LE BARRE A ONDA).
+        assertThat(css.winner(fill, "--bar", phone).value()).contains("var(--accent-2)").contains("var(--accent)");
         java.util.List<Cascade.El> bento = new java.util.ArrayList<>(arc);
         bento.set(0, Cascade.El.of("html[data-style=bento]"));
         Cascade.Winner bentoFilter = css.winner(bento, "filter", phone);
         assertThat(bentoFilter == null ? "none" : bentoFilter.value()).as("in Bento niente alone").isEqualTo("none");
         java.util.List<Cascade.El> bentoFill = new java.util.ArrayList<>(fill);
         bentoFill.set(0, Cascade.El.of("html[data-style=bento]"));
-        assertThat(css.winner(bentoFill, "background", phone).value()).isEqualTo("var(--macro)");
+        assertThat(css.winner(bentoFill, "--bar", phone).value()).isEqualTo("var(--macro)");
     }
 }

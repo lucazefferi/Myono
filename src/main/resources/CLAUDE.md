@@ -99,6 +99,11 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
   blocchi con il dito, e il fumetto da `fragments/chart-touch :: bubble`; l'allenamento (Chart.js) con il dito di lato e il valore
   sopra al punto (DECISIONI 2026-11-22 (9)). Un grafico nuovo nasce con tutto questo.
 
+**Una barra di avanzamento è un'onda fin dove è carica** (01/12, Luca: *«le barre falle così»*, *«7 e 7»*): la scatola che si
+riempie è `.macro-fill` o `.ai-left-fill` con la classe `fill-N`, e dice il suo colore in `--bar`, mai in `background`; l'onda e
+la pista le disegna la regola «LE BARRE A ONDA» in `app.css` (`TheBarsAreWavesTest`). Una barra nuova usa quelle scatole, non
+una sua. Piena è dritta. Gli anelli no.
+
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
 verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;

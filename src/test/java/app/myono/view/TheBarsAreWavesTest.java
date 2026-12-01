@@ -1,0 +1,52 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.util.List;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * <b>Le barre di avanzamento sono onde fin dove sono cariche</b> (Luca, 01/12, con il lettore della musica in auto: «le barre
+ * falle così», poi «portiamolo a 7 e 7»). Il colore di una barra sta in {@code --bar} sulla scatola che si riempie, e lo prende
+ * l'onda; una scatola che rimette il suo colore in {@code background} torna una barra piena e piatta, senza che niente si
+ * rompa. Chiesto alla cascata, sulle catene vere delle barre.
+ */
+class TheBarsAreWavesTest {
+
+    @Test
+    @DisplayName("ogni barra di avanzamento dice il suo colore in --bar, e la scatola non ha un fondo suo")
+    void everyBarIsAWave() throws IOException {
+        Cascade css = Cascade.app();
+        List<List<Cascade.El>> fills = List.of(
+                Cascade.chain("html", "body", "main.app-shell", "div.nutrition-progress", "span.nutrition-progress-track",
+                        "span.macro-fill.fill-50"),
+                Cascade.chain("html", "body", "main.app-shell", "div.condition-numbers", "span.macro-track.tile-bar",
+                        "span.macro-fill.fill-50"),
+                Cascade.chain("html", "body", "main.app-shell", "span.week-cycle-bar", "span.macro-fill.fill-50"),
+                Cascade.chain("html", "body", "main.app-shell", "span.ai-left-track", "span.ai-left-fill.fill-50"),
+                Cascade.chain("html", "body", "main.app-shell", "span.ai-left-track",
+                        "span.ai-left-fill.ai-left-fill--spent.fill-50"));
+        for (List<Cascade.El> fill : fills) {
+            assertThat(css.winner(fill, "--bar", Cascade.Context.PHONE)).as("%s: il colore dell'onda", fill).isNotNull();
+            assertThat(css.winner(fill, "background", Cascade.Context.PHONE).value()).as("%s: niente fondo suo", fill)
+                    .isEqualTo("none");
+            assertThat(css.winner(fill, "--f", Cascade.Context.PHONE).value()).as("la percentuale per la pista").isEqualTo("50");
+        }
+        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        assertThat(sheet).as("sette gobbe su una barra piena: un periodo da 46").contains("width='46' height='10'")
+                .contains("mask: var(--wave) left center / 46px 10px repeat-x;");
+    }
+
+    /** Piena, la barra è dritta: l'onda è di una barra che si sta caricando (Luca, 01/12). */
+    @Test
+    @DisplayName("al 100% la barra è dritta: niente maschera a onda")
+    void aFullBarIsStraight() throws IOException {
+        // Una regola di uno pseudo-elemento: la cascata delle prove non li valuta, quindi si guarda la regola.
+        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        assertThat(sheet).contains(".macro-fill.fill-100::before,\n.ai-left-fill.fill-100::before {")
+                .containsPattern("(?s)\\.ai-left-fill\\.fill-100::before \\{[^}]*mask: none;");
+    }
+}

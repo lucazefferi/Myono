@@ -701,6 +701,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (18) — Il box del cibo visto sul telefono: gli anelli tengono il colore con l'alone arancione, il promemoria del piano c'è sempre, i dettagli come il mock
 - 2026-12-01 (19) — Un piano senza orari scorre con le fasce dei nomi: colazione da mezzanotte, spuntino dalle 9, pranzo dalle 12, merenda dalle 15, cena dalle 19
 - 2026-12-01 (20) — La barra delle calorie resta nel colore della tavolozza anche oltre l'obiettivo, e il neon degli anelli si disegna anche su iPhone
+- 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -56982,3 +56983,25 @@ diventa arancio solo il numero delle calorie effettive quando sforano»*.
   sempre - tre aloni nel colore del macro e una foschia al centro, arancione oltre il limite. Vale anche per l'alone arancione
   di Bento della (18), che sul telefono probabilmente non si vedeva per lo stesso motivo.
 - **Un'altra cosa che si disegna così va guardata sul telefono**: un banco su Chromium non vede la differenza.
+
+## 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
+
+Luca, con la foto del lettore della musica in auto (la barra del brano ondulata fin dove è arrivata, dritta dopo): *«Fai un
+mock di come verrebbero le barre presenti in app. Con effetto ondulato come qua, che arriva solo fin dove è carica la barra.
+Anche anello homepage»*; visto il mock, *«Anelli non mi piacciono, le barre falle così»*, e *«ora barra piena ha tipo 10 gobbe
+alte e 10 basse, portiamolo a 7 e 7»*.
+
+- **Tutte le barre di avanzamento**: le calorie effettive, la settimana in Home, il blocco del piano nella settimana, la
+  riserva del coach nel menu e le barre degli admin. Un'onda nel colore della barra fin dove è carica, poi una pista dritta e
+  sottile fino in fondo. Non le zone del cuore e non i trattini dei passi: non dicono quanto manca.
+- **Come**: il colore sta in `--bar` sulla scatola che si riempie, e lo prende il suo `::before`, tagliato a onda da una
+  maschera (`--wave`, un periodo da 46 punti: sette su e sette giù su una barra piena del telefono). La pista è il `::after`, e
+  la sua larghezza si calcola dalla percentuale (`--f`, scritta su ogni classe `fill-N`), perché la scatola non sa quanto è
+  larga la barra intera. A zero resta la sola pista. La crescita all'ingresso è quella di prima. `TheBarsAreWavesTest`
+  chiede alla cascata che ogni barra dica il colore in `--bar` e non abbia un fondo suo.
+- **Piena, la barra è dritta** (*«Quando arriva al 100% la barra diventa dritta»*): l'onda è di una barra che si sta caricando.
+  Anche oltre l'obiettivo, dove la barra resta piena.
+- **Gli anelli restano com'erano**: il mock li aveva a onda, e Luca no.
+
+**Cosa non è fatto, e perché.** L'onda è ferma: Luca non ha detto se la voleva in movimento, come nel lettore. Muoverla è
+un'animazione del solo disegno, che le regole del movimento permettono; si aggiunge quando la chiede.

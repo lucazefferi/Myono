@@ -266,6 +266,9 @@
   --surface-2: #07172c;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
+  /* L'onda delle barre di avanzamento (01/12): un periodo da 46 per 10 punti - sette gobbe su e sette giù su una barra piena del
+     telefono (Luca: «portiamolo a 7 e 7»; erano dieci) - la maschera di LE BARRE A ONDA. */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='10'%3E%3Cpath d='M0 5 C11.5 1.4 11.5 1.4 23 5 S34.5 8.6 46 5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E");
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
@@ -7884,7 +7887,7 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--accent);
+  --bar: var(--accent);
 }
 /*
   E il colore avvisa, in tre gradini e non con una sfumatura: il punto di un colore qui e' che si
@@ -7892,8 +7895,8 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   nessuno nota. Il giallo a settanta, il rosso a novanta - dove "ne resta parecchio" ha smesso di
   essere vero per la riserva di una giornata.
 */
-.ai-left-fill--low { background: var(--warn); }
-.ai-left-fill--spent { background: var(--danger); }
+.ai-left-fill--low { --bar: var(--warn); }
+.ai-left-fill--spent { --bar: var(--danger); }
 /* Una volta sola, sotto tutte e due: le riserve si riazzerano insieme. */
 .ai-left-reset { font-size: 12px; line-height: 1.3; color: var(--mut2); }
 .ai-left .explain-body { margin-top: 8px; }
@@ -8841,7 +8844,8 @@ input, select, textarea { color-scheme: inherit; }
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--macro);
+  /* Il colore è dell'onda (LE BARRE A ONDA, sotto le larghezze), non della scatola. */
+  --bar: var(--macro);
   /* Cresce dal proprio bordo sinistro. Senza un'origine dichiarata si allargherebbe dal centro,
      che su una barra di progresso e' il movimento sbagliato: dice "si sta gonfiando" invece di
      "si sta riempiendo". */
@@ -8880,27 +8884,89 @@ input, select, textarea { color-scheme: inherit; }
    Non piu' legate a .macro-fill: le usa anche la riserva giornaliera nel menu, ed erano l'unica
    cosa che avrebbe dovuto essere scritta due volte. Una famiglia di larghezze per tutta
    l'applicazione, e chi ne aggiunge una terza non deve copiare ventuno righe. */
-.fill-0 { width: 0%; }
-.fill-5 { width: 5%; }
-.fill-10 { width: 10%; }
-.fill-15 { width: 15%; }
-.fill-20 { width: 20%; }
-.fill-25 { width: 25%; }
-.fill-30 { width: 30%; }
-.fill-35 { width: 35%; }
-.fill-40 { width: 40%; }
-.fill-45 { width: 45%; }
-.fill-50 { width: 50%; }
-.fill-55 { width: 55%; }
-.fill-60 { width: 60%; }
-.fill-65 { width: 65%; }
-.fill-70 { width: 70%; }
-.fill-75 { width: 75%; }
-.fill-80 { width: 80%; }
-.fill-85 { width: 85%; }
-.fill-90 { width: 90%; }
-.fill-95 { width: 95%; }
-.fill-100 { width: 100%; }
+.fill-0 { width: 0%; --f: 0; }
+.fill-5 { width: 5%; --f: 5; }
+.fill-10 { width: 10%; --f: 10; }
+.fill-15 { width: 15%; --f: 15; }
+.fill-20 { width: 20%; --f: 20; }
+.fill-25 { width: 25%; --f: 25; }
+.fill-30 { width: 30%; --f: 30; }
+.fill-35 { width: 35%; --f: 35; }
+.fill-40 { width: 40%; --f: 40; }
+.fill-45 { width: 45%; --f: 45; }
+.fill-50 { width: 50%; --f: 50; }
+.fill-55 { width: 55%; --f: 55; }
+.fill-60 { width: 60%; --f: 60; }
+.fill-65 { width: 65%; --f: 65; }
+.fill-70 { width: 70%; --f: 70; }
+.fill-75 { width: 75%; --f: 75; }
+.fill-80 { width: 80%; --f: 80; }
+.fill-85 { width: 85%; --f: 85; }
+.fill-90 { width: 90%; --f: 90; }
+.fill-95 { width: 95%; --f: 95; }
+.fill-100 { width: 100%; --f: 100; }
+
+/* ---------- LE BARRE A ONDA (Luca, 01/12, con il lettore della musica in auto: «le barre falle così», «con effetto ondulato
+   [...] che arriva solo fin dove è carica la barra») ----------
+   Ogni barra di avanzamento dell'app - le calorie effettive, la settimana in Home, il blocco del piano, la riserva del coach e
+   le barre degli admin - è un'onda nel suo colore fin dove è carica, poi la pista dritta e sottile con il pallino in fondo. Il
+   colore sta in --bar sulla scatola che si riempie (.macro-fill, .ai-left-fill), e lo prende l'onda: il ::before, tagliato a
+   onda da una maschera (--wave, un periodo da 46 punti ripetuto). La pista è il ::after, a destra dell'onda: la sua larghezza
+   si calcola dalla percentuale (--f, sulla classe fill-N), perché la larghezza della barra intera la scatola non la sa. A zero
+   la scatola prende tutta la barra e resta solo la pista. Gli anelli no («Anelli non mi piacciono»). La crescita all'ingresso
+   resta quella di prima (macro-grow, scaleX sulla scatola). */
+.nutrition-progress-track,
+.macro-track,
+.week-cycle-bar,
+.ai-left-track,
+.condition-numbers .tile-bar.macro-track,
+.condition-numbers.readiness-roomy .tile-bar.macro-track,
+.admin-users .admin-period-bar .ai-left-track {
+  position: relative;
+  height: 10px;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.macro-fill,
+.ai-left-fill { position: relative; border-radius: 0; background: none; }
+.macro-fill::before,
+.ai-left-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bar);
+  -webkit-mask: var(--wave) left center / 46px 10px repeat-x;
+  mask: var(--wave) left center / 46px 10px repeat-x;
+}
+.macro-fill::after,
+.ai-left-fill::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: calc(100% + 4px);
+  width: calc(100% * (100 - var(--f, 100)) / var(--f, 100) - 4px);
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+/* Piena, la barra diventa dritta (Luca, 01/12: «Quando arriva al 100% la barra diventa dritta»): una linea dello spessore
+   dell'onda, senza maschera. Anche oltre l'obiettivo, dove la barra resta piena. */
+.macro-fill.fill-100::before,
+.ai-left-fill.fill-100::before {
+  top: 4px;
+  bottom: auto;
+  height: 3px;
+  border-radius: 999px;
+  -webkit-mask: none;
+  mask: none;
+}
+.macro-fill.fill-0,
+.ai-left-fill.fill-0 { width: 100%; }
+.macro-fill.fill-0::before,
+.ai-left-fill.fill-0::before { display: none; }
+.macro-fill.fill-0::after,
+.ai-left-fill.fill-0::after { left: 0; width: 100%; }
 
 /*
   La riga che registra un pasto: la macchina fotografica e il campo, e nella piega della home (27/09)
@@ -18233,7 +18299,7 @@ label.error-page-menu {
 .condition-numbers .tile-bar { display: block; width: 100%; height: 3px; margin: 4px 0 4px; }
 /* Il colore: quello delle macro lo da' la classe di ogni macro (--macro), che qui non c'e'. L'accento,
    come la cifra sopra. */
-.condition-numbers .tile-bar .macro-fill { background: var(--accent); }
+.condition-numbers .tile-bar .macro-fill { --bar: var(--accent); }
 /* Una carta che non ha ancora niente (25/10, sempre tutte e quattro): «—» grigio, che si legge come un valore che manca e
    non come uno zero misurato, e sotto il motivo; il tocco porta dove si risolve (readiness-hero.html). */
 .condition-numbers .tile.is-empty { position: relative; }
@@ -21731,7 +21797,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
   background-clip: text;
   color: transparent;
 }
-:root[data-style="galassia"] .nutrition-progress-track > .macro-fill { background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+:root[data-style="galassia"] .nutrition-progress-track > .macro-fill { --bar: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 /* Oltre l'obiettivo il numero perde il gradiente e diventa arancione; la barra resta nei due colori. */
 :root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value.is-over { background: none; color: var(--over); }
 :root[data-style="galassia"] .macro-ring-arc { stroke-width: 4.5; }
