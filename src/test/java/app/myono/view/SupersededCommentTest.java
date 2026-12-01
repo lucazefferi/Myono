@@ -47,7 +47,7 @@ class SupersededCommentTest {
     @DisplayName("l'attesa si scrive solo quando sotto non c'è una lettura")
     void theWaitingLineIsOnlyForAnEmptyBox() throws IOException {
         assertThat(fragment())
-                .contains("th:if=\"${boxCommentPending and boxAdvice == null}\"")
+                .contains("th:if=\"${boxCommentPending and boxAdvice == null and boxCoachBack == null}\"")
                 .contains("#{dashboard.comment.thinking}")
                 .doesNotContain("#{dashboard.comment.thinking.again}");
     }

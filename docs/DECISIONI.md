@@ -230,6 +230,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (8) — In palestra la proposta segue il numero del dolore: forte si toglie, medio si sostituisce, lieve si alleggerisce
 - 2026-12-01 (9) — Anche la scheda nuova segue il numero del dolore: da 6 nessun esercizio della zona, da 3 a 5 niente di pesante, da 1 a 2 tutto
 - 2026-12-01 (10) — La nota «A scopo puramente informativo» sta sotto ogni testo del coach, non solo dove c'è una diagnosi
+- 2026-12-01 (11) — Con i commenti della Home fermi dal tetto del giorno, il riquadro non dice più «Myono sta guardando…»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56600,3 +56601,19 @@ commenti della Home (resterebbero cibo e farmaci), è il passo dopo, da fare a p
 un'altra sessione, e su un punto serve Davide - senza quel verdetto nessun controllo guarda se il coach legge un segnale
 d'allarme come un muscolo (oggi lo vede e lo lascia passare con la nota). Non sono un legale: la nota è una frase, e la
 tutela vera sta anche nei termini d'uso.
+
+## 2026-12-01 (11) — Con i commenti della Home fermi dal tetto del giorno, il riquadro non dice più «Myono sta guardando…»
+
+**Da dove viene.** La Home di Davide con la parte automatica del giorno finita: i riquadri dicevano «Myono sta guardando…» e
+sotto «I commenti della Home tornano domani». Al primo rifiuto del tetto del giorno il riquadro richiede una volta dopo venti
+secondi (2026-11-28), perché i riquadri in volo possono far scattare il tetto per qualche secondo; in quei venti secondi era
+«in attesa», e l'attesa senza un commento sotto si scriveva «sta guardando». A ogni apertura della Home prometteva un commento
+che non arrivava. Luca, alla domanda: *«La scritta adesso»*.
+
+**Cosa cambia.** Quando il riquadro richiede solo perché il tetto potrebbe essersi liberato (`boxCoachBack` nel modello) la
+riga dell'attesa non c'è: c'è quella che dice quando tornano i commenti, e il commento di prima, se c'è, non è attenuato
+(`fragments/box-comment.html`; `ThePausedCommentsSayUntilWhenTest`, vista fallire con la chat ferma). La seconda richiesta
+resta: se il tetto si è liberato, il commento arriva come prima.
+
+**Non fatto, e perché.** La barra dell'uso mostra la spesa intera della settimana e non la parte automatica: chi legge «35%»
+non capisce perché i commenti si fermano. È una scelta di come si dice il tetto, non di questa riga.

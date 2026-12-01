@@ -112,7 +112,10 @@
       si rifaceva, ed era rumore sopra alla lettura. Il segno resta, ed e' quello che vale: la lettura vecchia
       attenuata (is-superseded) finche' la nuova non arriva. Questa riga c'e' solo quando sotto non c'e' niente.
     */-->
-    <p class="muted box-comment-wait" th:if="${boxCommentPending and boxAdvice == null}"
+    <!--/* E non quando il riquadro richiede solo perché il tetto potrebbe essersi liberato (boxCoachBack, 01/12): allora
+         dice quando tornano i commenti, e «sta guardando» sopra a «tornano domani» prometteva un commento che non arrivava,
+         a ogni apertura della Home. */-->
+    <p class="muted box-comment-wait" th:if="${boxCommentPending and boxAdvice == null and boxCoachBack == null}"
        th:text="#{dashboard.comment.thinking}">Myono is looking at this…</p>
 
     <!--/* th:utext, and it is safe for one reason: every path that puts a value here has run it

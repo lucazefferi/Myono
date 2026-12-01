@@ -123,6 +123,9 @@ class ThePausedCommentsSayUntilWhenTest {
 
         assertThat(first).contains(BEFORE).contains("hx-post=\"/dashboard/comment/load?auto=true&amp;again=true\"")
                 .contains("delay:20000ms").as("la riga c'è già nei venti secondi").contains("ai.plan.homeBack.DAY");
+        // E nei venti secondi il riquadro non promette un commento (01/12): «Myono sta guardando…» sopra a «tornano domani»
+        // si contraddicevano a ogni apertura della Home, e il commento di prima non è attenuato come uno che sta per cambiare.
+        assertThat(first).doesNotContain("dashboard.comment.thinking").doesNotContain("is-superseded");
         assertThat(markup(null, true)).as("la seconda non richiede più").doesNotContain("again=true")
                 .contains("ai.plan.homeBack.DAY");
     }
@@ -136,7 +139,8 @@ class ThePausedCommentsSayUntilWhenTest {
     @DisplayName("con la chat ferma il riquadro richiede senza il commento di prima; un tetto di giorni non richiede")
     void theRetryKeepsTheRules() {
         String chatStopped = markup(MonthlySpend.Stop.SPEND_DAY_REACHED, false);
-        assertThat(chatStopped).contains("again=true").doesNotContain(BEFORE).doesNotContain("ai-feedback");
+        assertThat(chatStopped).contains("again=true").doesNotContain(BEFORE).doesNotContain("ai-feedback")
+                .as("nemmeno senza il commento di prima").doesNotContain("dashboard.comment.thinking");
 
         String forTheWeek = markup(null, MonthlySpend.Stop.SPEND_WEEK_REACHED, false);
         assertThat(forTheWeek).doesNotContain("again=true").contains("ai.plan.homeBack.WEEK");
