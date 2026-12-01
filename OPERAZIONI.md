@@ -1674,7 +1674,8 @@ intero (la nota non ha un indice), e per questo la migrazione si dà dieci minut
 cambiare. Niente da fare su Railway. Quante sedute di scarico ci sono, e quante sedute di palestra sono partite leggere, in sola
 lettura: `SELECT (SELECT count(*) FROM planned_sessions WHERE lighter), (SELECT count(*) FROM workout_sessions WHERE lighter);`.
 **Annullare**: un'immagine di prima non legge le colonne; le sedute di scarico partono con i carichi di sempre e la nota dice
-«carichi più leggeri» senza che lo siano. Le colonne restano, e si tolgono solo con una migrazione nuova.
+«carichi più leggeri» senza che lo siano. Le colonne restano, e si tolgono solo con una migrazione nuova. Dal 01/12 (DECISIONI 2026-12-01 (22)) una seduta prende `lighter` solo quando l'atleta preme «Abbassa» sotto la proposta
+dello scarico: la seconda conta della query dice quante l'hanno accettata, non più quante sono partite leggere.
 
 **V194: una seduta alleggerita ricorda per quale dolore** (03/11, DECISIONI 2026-11-03 (1)). Aggiunge a
 `planned_session_eases` le colonne `pain_area` e `pain_side`, nullabili e senza default, con i loro `CHECK` (gli elenchi di

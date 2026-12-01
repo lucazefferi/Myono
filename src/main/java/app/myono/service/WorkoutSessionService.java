@@ -271,8 +271,10 @@ public class WorkoutSessionService {
      * "Esegui Scheda": snapshots the template into a fresh log the athlete can track against.
      *
      * <p><b>Nella settimana di scarico di un piano</b> (03/11, DA-FARE §65): quando oggi c'è da fare la seduta di questa
-     * scheda in una settimana di scarico ({@code planned_sessions.lighter}), i carichi partono più leggeri
-     * ({@link LoadProgression#lighter}) e nessuna voce sale; la scheda non cambia.
+     * scheda in una settimana di scarico ({@code planned_sessions.lighter}), nessuna voce sale. I carichi partono quelli
+     * della scheda dal 01/12, e lo scarico è una proposta in cima alla seduta ({@link #deloadOffer}, {@link #decideDeload}):
+     * fino ad allora partivano più leggeri da soli, e Davide se li è trovati tutti a due terzi (Luca: «assolutamente no»,
+     * «Scarico deve essere una proposta»).
      *
      * @return the new session, or why there is none: another workout open, a schedule without
      *     exercises, or one that does not belong to this athlete
@@ -320,11 +322,9 @@ public class WorkoutSessionService {
                 return WorkoutStart.emptyPlan();
             }
             WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName());
-            // La settimana di scarico di un piano, sulla seduta di oggi di questa scheda (03/11): i carichi più leggeri.
-            if (sessions.lighterToday(userId, plan.getId(), clock.today(userId))) {
-                session.startLighter();
-            }
-            copyInto(session, plan);
+            // La settimana di scarico di un piano, sulla seduta di oggi di questa scheda (03/11): nessun aumento, e dal 01/12 i
+            // carichi della scheda, con la proposta di abbassarli in cima (deloadOffer).
+            copyInto(session, plan, sessions.lighterToday(userId, plan.getId(), clock.today(userId)));
             return saved(userId, session);
         }).orElseGet(WorkoutStart::noSuchPlan);
     }
@@ -350,7 +350,8 @@ public class WorkoutSessionService {
         this.starts = starts;
     }
 
-    private void copyInto(WorkoutSession session, TrainingPlan plan) {
+    /** @param deloadWeek se oggi la seduta di questa scheda è di scarico: niente aumento del coach */
+    private void copyInto(WorkoutSession session, TrainingPlan plan, boolean deloadWeek) {
         // Le voci che caricano una zona che fa male (06/10), o stanca da una gara o da una seduta dei giorni prima (02/11):
         // niente aumento del coach, l'avviso propone di scendere.
         java.util.Set<UUID> underPain = gymPain.linesUnderPain(session.getUserId(), plan.getExercises(), Instant.now());
@@ -360,21 +361,18 @@ public class WorkoutSessionService {
                 .map(warning -> warning.heavy().stream().map(HeavyLegs.Exercise::planExerciseId)
                         .collect(java.util.stream.Collectors.toSet()))
                 .orElse(java.util.Set.of());
-        Map<UUID, Lighter> lighter = session.isLighter() ? lighterLoads(session.getUserId(), plan) : Map.of();
         plan.getExercises().forEach(exercise -> {
             WorkoutExerciseLog exerciseLog =
                     session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
             exerciseLog.linkToCatalog(exercise.getCatalogId());
-            Lighter down = lighter.get(exercise.getId());
-            exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(),
-                    down == null ? set.getWeightKg() : down.of(set.getWeightKg()),
+            exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
                     set.getRestSeconds(), set.getRestUpToSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
             // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
             // "Esegui" stays instant. Nella settimana di scarico non si sale: il consiglio resta sulla scheda per la
             // settimana dopo.
-            if (!underPain.contains(exercise.getId()) && !heavyToday.contains(exercise.getId()) && !session.isLighter()) {
+            if (!underPain.contains(exercise.getId()) && !heavyToday.contains(exercise.getId()) && !deloadWeek) {
                 exerciseLog.suggestRaise(exercise.getCoachRaiseStepKg());
             }
         });
@@ -2228,6 +2226,56 @@ public class WorkoutSessionService {
             return Optional.empty();
         }
         return ChangesBrief.of(workout.exercises(), legs, advice, gymPain.legsWord(locale), items -> gymPain.inWords(items, locale));
+    }
+
+    /**
+     * La proposta dello scarico in cima alla seduta (01/12, Luca: «Scarico deve essere una proposta»): una seduta aperta di una
+     * scheda, che oggi nel piano è di scarico, non ancora alleggerita e su cui l'atleta non ha ancora deciso.
+     */
+    @Transactional(readOnly = true)
+    public boolean deloadOffer(UUID userId, WorkoutSessionView workout) {
+        if (workout == null || workout.isFinished() || workout.usesBlocks() || workout.lighter()) {
+            return false;
+        }
+        return sessions.findByIdAndUserId(workout.id(), userId)
+                .filter(session -> session.getPlanId() != null
+                        && sessions.lighterToday(userId, session.getPlanId(), clock.today(userId)))
+                .isPresent()
+                && (changesSeen == null || !changesSeen.taken(userId, CoachNudges.Kind.CHANGES_SEEN.name(),
+                        deloadSubject(workout.id())));
+    }
+
+    /**
+     * «Abbassa» o «Lascia così» sotto la proposta dello scarico (01/12). Con «Abbassa» ogni serie da fare con il carico previsto
+     * scende come scendeva all'avvio fino ad allora ({@link LoadProgression#lighter}), e la seduta diventa di scarico: non
+     * riscrive i carichi della scheda e non decide il consiglio di salire. Con «Lascia così» niente cambia, e la proposta non
+     * torna. Solo una seduta aperta dell'atleta, e solo se oggi è davvero di scarico: un modulo vecchio non alleggerisce niente.
+     */
+    @Transactional
+    public void decideDeload(UUID userId, UUID sessionId, boolean lower) {
+        WorkoutSession session = sessions.findByIdAndUserId(sessionId, userId).orElse(null);
+        if (session == null || session.isFinished() || session.isLighter() || session.getPlanId() == null
+                || !sessions.lighterToday(userId, session.getPlanId(), clock.today(userId))) {
+            return;
+        }
+        if (lower) {
+            plans.findByIdAndUserId(session.getPlanId(), userId).ifPresent(plan -> {
+                Map<UUID, Lighter> lighter = lighterLoads(userId, plan);
+                session.getExercises().stream()
+                        .filter(exercise -> exercise.getPlanExerciseId() != null && !exercise.isConcluded()
+                                && lighter.containsKey(exercise.getPlanExerciseId()))
+                        .forEach(exercise -> exercise.lightenForTheDeload(lighter.get(exercise.getPlanExerciseId())::of));
+                session.startLighter();
+            });
+        }
+        if (changesSeen != null) {
+            changesSeen.claim(userId, CoachNudges.Kind.CHANGES_SEEN.name(), deloadSubject(sessionId));
+        }
+    }
+
+    /** Il segno della decisione sullo scarico di una seduta: nella stessa tabella dei «Ho capito», senza migrazione. */
+    private static String deloadSubject(UUID sessionId) {
+        return "deload:" + sessionId;
     }
 
     /** «Ho capito» sull'elenco di questa seduta: la chiude, e non torna. La seduta dev'essere dell'atleta. */

@@ -180,6 +180,18 @@ public class WorkoutSetLog {
     }
 
     /**
+     * Lo scarico accettato (01/12): una serie da fare, con il carico ancora quello previsto, prende il carico leggero come
+     * previsto e come carico. Una serie fatta, o con un carico scritto dall'atleta, resta com'è.
+     */
+    void lightenTo(BigDecimal load) {
+        if (completed || plannedWeightKg == null || load == null || !equalWeight(weightKg, plannedWeightKg)) {
+            return;
+        }
+        this.plannedWeightKg = load;
+        this.weightKg = load;
+    }
+
+    /**
      * Il carico più leggero del dolore (lotto 2, 06/10), solo su una serie non spuntata il cui peso è ancora quello
      * previsto: arrotondato in giù al mezzo chilo, il disco più piccolo. Una serie senza peso previsto resta com'è.
      */

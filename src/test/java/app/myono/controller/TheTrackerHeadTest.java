@@ -141,6 +141,27 @@ class TheTrackerHeadTest {
                 .doesNotContain("Settimana di scarico");
     }
 
+    /**
+     * Lo scarico è una proposta (01/12, Luca: «Scarico deve essere una proposta»): in cima la domanda, con «Abbassa» e «Lascia
+     * così», che mandano solo la scelta; senza proposta, niente.
+     */
+    @Test
+    @DisplayName("lo scarico si propone in cima, con «Abbassa» e «Lascia così»; senza proposta niente")
+    void theDeloadIsOffered() {
+        WorkoutSessionView open = TrackerPages.inCorso();
+        org.mockito.Mockito.when(pages.sessions.deloadOffer(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        String offered = head(pages.with(open).open(open.id()).page());
+        assertThat(offered).contains("Questa è la settimana di scarico: abbasso i carichi?")
+                .contains("action=\"/sessions/" + open.id() + "/deload\"")
+                .contains("value=\"lower\"").contains(">Abbassa</button>")
+                .contains("value=\"keep\"").contains(">Lascia così</button>");
+
+        org.mockito.Mockito.when(pages.sessions.deloadOffer(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any())).thenReturn(false);
+        assertThat(pages.with(open).open(open.id()).page()).doesNotContain("session-deload");
+    }
+
     @Test
     @DisplayName("nessuna serie: nessun trattino pieno, perche' un esercizio senza serie non e' fatto")
     void noSetsIsNotADoneBar() {

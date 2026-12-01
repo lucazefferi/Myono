@@ -3741,6 +3741,7 @@ piano con le sedute a mano contate; una settimana A e una B.
 - **Lo scarico con le schede dell'atleta**: la settimana di scarico porta i carichi al 70%. **Fatto il 03/11** (Luca: *«la
   scheda in esecuzione deve mettere da sola i carichi al 70%»*): «Esegui» li mette da solo, per difetto sul passo
   dell'attrezzo, senza aumento, e la scheda non cambia; il tracker e la nota dicono «carichi più leggeri», senza il numero
+  (dal 01/12 «Esegui» non li mette più da solo: li propone, con «Abbassa» e «Lascia così», DECISIONI 2026-12-01 (22))
   (DECISIONI 2026-11-03 (2)).
 - **Due sedute medie sullo stesso distretto in giorni vicini** solo se l'atleta ha detto sì a «Due attività uguali di fila».
   Oggi quella scelta è in «Organizza» (`users.alike_days_apart`, V188; `UserService...neverAlikeBackToBack`, le scelte «Si può» e

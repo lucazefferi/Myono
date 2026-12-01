@@ -69,7 +69,7 @@ public class WorkoutSession {
      * stati proposti più leggeri, il tracker lo dice in cima, la scheda non si riscrive con quei carichi e la progressione
      * non impara da lei ({@code WorkoutSessionService}).
      */
-    @Column(name = "lighter", nullable = false, updatable = false)
+    @Column(name = "lighter", nullable = false)
     private boolean lighter;
 
     /**
@@ -178,7 +178,10 @@ public class WorkoutSession {
         this.sport = sport;
     }
 
-    /** La segna partita nella settimana di scarico: solo prima del primo salvataggio, come i carichi che ne vengono. */
+    /**
+     * La segna di scarico, con i carichi più leggeri. Fino al 01/12 la segnava «Esegui», prima del primo salvataggio; da allora
+     * l'atleta, con «Abbassa» sotto la proposta dello scarico (Luca: «Scarico deve essere una proposta»).
+     */
     public void startLighter() {
         this.lighter = true;
     }

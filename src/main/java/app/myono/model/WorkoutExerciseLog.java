@@ -441,6 +441,11 @@ public class WorkoutExerciseLog {
         easeForPain(keeps, null, false);
     }
 
+    /** Lo scarico accettato (01/12): ogni serie da fare al carico leggero che {@code lighter} dà per il suo previsto. */
+    public void lightenForTheDeload(java.util.function.UnaryOperator<BigDecimal> lighter) {
+        sets.forEach(set -> set.lightenTo(set.getPlannedWeightKg() == null ? null : lighter.apply(set.getPlannedWeightKg())));
+    }
+
     /**
      * «Abbassa» (06/11): come sopra, e dove la scheda non ha chili le serie da fare prendono il carico alleggerito
      * dell'ultima volta ({@code lastLoad}, se c'è); a corpo libero scendono le ripetizioni invece dei chili.

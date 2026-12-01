@@ -79,6 +79,25 @@
         <!--/* La settimana di scarico di un piano (03/11, DA-FARE §65): i carichi delle serie sono gia' quelli piu' leggeri,
              li ha messi «Esegui». Una riga sola, qui in cima, a parole: il numero resta dentro (HOW_MYONO_DECIDES). */-->
         <p class="session-lighter" th:if="${workout.lighter()}" th:text="#{session.lighter}">Settimana di scarico: carichi più leggeri</p>
+        <!--/* DAL 01/12 LO SCARICO E' UNA PROPOSTA (Luca: «Scarico deve essere una proposta», dopo che Davide si era trovato tutti i
+             carichi a due terzi senza averlo chiesto): «Esegui» parte con i carichi della scheda, e qui si chiede. «Abbassa» li
+             porta giu' come prima e mette la riga sopra; «Lascia cosi'» li lascia, e la proposta non torna. Due moduli veri, che
+             rispondono con il tracker intero: cambiano i carichi di ogni carta. */-->
+        <div class="session-deload" th:if="${deloadOffer == true}">
+            <p class="session-lighter" th:text="#{session.deload.ask}">This is your deload week: shall I lower the loads?</p>
+            <div class="coach-raise-ask-buttons">
+                <form method="post" th:action="@{'/sessions/' + ${workout.id()} + '/deload'}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/deload'}" hx-target="#workout-tracker" hx-swap="outerHTML">
+                    <input type="hidden" name="action" value="lower">
+                    <button class="btn btn-primary btn-sm" type="submit" th:text="#{session.deload.lower}">Lower them</button>
+                </form>
+                <form method="post" th:action="@{'/sessions/' + ${workout.id()} + '/deload'}"
+                      th:hx-post="@{'/sessions/' + ${workout.id()} + '/deload'}" hx-target="#workout-tracker" hx-swap="outerHTML">
+                    <input type="hidden" name="action" value="keep">
+                    <button class="btn btn-secondary btn-sm" type="submit" th:text="#{session.deload.keep}">Leave them</button>
+                </form>
+            </div>
+        </div>
         <!--/*
           ---------- il contatore ----------
 

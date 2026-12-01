@@ -1512,6 +1512,11 @@ informativo senza vendor lock-in.
 > delle sue e sui distretti che nessuna copre - ha Gambe → una parte alta (due che mancano: spinta e tirata); ha Spinta e Tirata
 > → gambe; ha Parte alta → parte bassa; ha un total body → altri total body. Anche quando Myono le scrive senza modello. Con
 > «Nuove» come prima (`docs/DECISIONI.md`, 2026-11-03 (3)).
+> **[v4.673] (2026-12-01)** **Lo scarico è una proposta.** «Esegui» di una scheda nella settimana di scarico parte con i
+> carichi della scheda (senza aumento), e in cima alla seduta chiede «Questa è la settimana di scarico: abbasso i carichi?» con
+> «Abbassa» e «Lascia così». «Abbassa» porta le serie da fare ai carichi più leggeri di prima e mette la riga «Settimana di
+> scarico: carichi più leggeri»; una serie già fatta o un carico scritto a mano restano. «Lascia così» li lascia, e la domanda
+> non torna. Sostituisce, della v4.375, «mette da sola i carichi più leggeri» (`docs/DECISIONI.md`, 2026-12-01 (22)).
 > **[v4.375] (2026-11-03)** **Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri**
 > (Luca: *«la scheda in esecuzione deve mettere da sola i carichi al 70%»*): «Esegui» di una scheda che oggi ha la sua seduta
 > in una settimana di scarico del piano propone ogni serie al 70% del carico della scheda, per difetto sul passo

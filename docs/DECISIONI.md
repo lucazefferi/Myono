@@ -234,6 +234,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (12) — Il secondo controllo non cerca più le diagnosi, e sulla Home parte solo con cibo, farmaci, creme o medici
 - 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono dalla mezzanotte
 - 2026-12-01 (14) — Una giornata intera sta nella parte automatica: il check-up prima del commento, l'alimentazione solo a richiesta, il buongiorno di Java, e un messaggio dopo ogni allenamento
+- 2026-12-01 (22) — Lo scarico in palestra è una proposta: «Esegui» parte con i carichi della scheda, e chiede se abbassarli
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -57005,3 +57006,32 @@ alte e 10 basse, portiamolo a 7 e 7»*.
 
 **Cosa non è fatto, e perché.** L'onda è ferma: Luca non ha detto se la voleva in movimento, come nel lettore. Muoverla è
 un'animazione del solo disegno, che le regole del movimento permettono; si aggiunge quando la chiede.
+## 2026-12-01 (22) — Lo scarico in palestra è una proposta: «Esegui» parte con i carichi della scheda, e chiede se abbassarli
+
+**Cosa non andava.** Davide ha avviato «Spinta» nella settimana di scarico del suo piano e si è trovato tutti i carichi a due
+terzi: la panca inclinata della scheda a 24 kg partita a 16. Dal 03/11 (DA-FARE §65) «Esegui» li metteva da solo, senza chiedere,
+con la sola riga «Settimana di scarico: carichi più leggeri» in cima; toccando «Ho capito» sull'elenco sopra le carte se li è visti
+davanti, e sembrava che li avesse abbassati quel tocco (non tocca i carichi: segna solo l'elenco come visto). Luca: *«ha
+arbitrariamente abbassato i carichi di quasi tutti gli esercizi, assolutamente no!»*, e alla scelta fra una proposta e niente:
+*«Scarico deve essere una proposta»*.
+
+**Cosa cambia.**
+- «Esegui» parte con i carichi della scheda, e nella settimana di scarico senza l'aumento del coach, come prima.
+- In cima alla seduta, finché l'atleta non sceglie: «Questa è la settimana di scarico: abbasso i carichi?», con «Abbassa» e
+  «Lascia così» (`WorkoutSessionService.deloadOffer`, `decideDeload`; `POST /sessions/{id}/deload`). Dal modulo arriva solo la
+  scelta; il server ricontrolla che la seduta sia aperta, dell'atleta e oggi davvero di scarico.
+- «Abbassa» porta ogni serie da fare con il carico ancora previsto ai carichi leggeri di prima (`LoadProgression.lighter`, la
+  griglia dell'attrezzo, `WorkoutExerciseLog.lightenForTheDeload`), e segna la seduta di scarico: da lì valgono le regole di
+  sempre (non riscrive i carichi della scheda, non decide l'aumento, la progressione non impara da lei). Una serie già fatta, o con
+  un carico scritto dall'atleta, resta. La colonna `workout_sessions.lighter` ora si aggiorna (era `updatable = false`): nessuna
+  migrazione.
+- «Lascia così» non cambia niente; la scelta si ricorda nella tabella dei «Ho capito» (`coach_nudges`, `CHANGES_SEEN` con il
+  soggetto `deload:<seduta>`), senza un tipo nuovo e quindi senza migrazione, e la domanda non torna.
+
+**Le prove.** `ADeloadWeekStartsLighterTest` (l'avvio con i carichi della scheda e senza aumento, «Abbassa» che li porta giù e
+lascia la scheda, «Lascia così», la serie fatta che resta, un modulo vecchio in un giorno normale che non alleggerisce, la seduta
+abbassata che non riscrive la scheda), `TheTrackerHeadTest.theDeloadIsOffered` (la domanda e i due moduli resi). Viste rosse con
+l'avvio di prima.
+
+**Non fatto, e perché.** Le sedute già avviate oggi con i carichi abbassati restano come sono: Davide ha riscritto i suoi a mano.
+La seduta di scarico di un piano a blocchi (corsa, Hyrox) non passa da qui: non ha carichi in chili.

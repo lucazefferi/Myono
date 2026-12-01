@@ -32,8 +32,10 @@ import app.myono.service.LoadProgression.Kit;
 import app.myono.util.IdGenerator;
 
 /**
- * <b>Nella settimana di scarico la scheda in esecuzione mette da sola i carichi più leggeri</b> (Luca, 03/11: <i>«Nella
- * settimana di scarico con le tue schede: la scheda in esecuzione deve mettere da sola i carichi al 70%»</i>).
+ * <b>Nella settimana di scarico la scheda in esecuzione propone i carichi più leggeri</b> (Luca, 03/11: <i>«Nella
+ * settimana di scarico con le tue schede: la scheda in esecuzione deve mettere da sola i carichi al 70%»</i>; e il 01/12,
+ * dopo che Davide si era trovato tutti i carichi a due terzi senza averlo chiesto: <i>«Scarico deve essere una proposta»</i>).
+ * «Esegui» parte con i carichi della scheda; «Abbassa» li porta giù, «Lascia così» li lascia.
  *
  * <p>Il 70% arrotondato per difetto alla griglia dell'attrezzo ({@link LoadProgression#lighter}): i manubri da 12 sono
  * 8, non 8,4; il bilanciere da 62,5 è 42,5. Quella settimana nessuna voce sale, la scheda non si riscrive con i carichi
@@ -106,18 +108,48 @@ class ADeloadWeekStartsLighterTest {
     }
 
     @Test
-    @DisplayName("la seduta di oggi è di scarico: «Esegui» mette i carichi più leggeri, nessuna voce sale, la scheda resta")
+    @DisplayName("scarico oggi: «Esegui» parte con i carichi della scheda e senza aumento; «Abbassa» li porta giù, la scheda resta")
     void aDeloadSessionStartsLighter() {
         when(sessions.lighterToday(athlete, plan.getId(), TODAY)).thenReturn(true);
 
         WorkoutSession started = started();
 
+        assertThat(started.isLighter()).as("niente di deciso per l'atleta").isFalse();
+        assertThat(loads(started, curl)).as("i carichi della scheda, senza l'aumento").containsExactly("12", "12");
+        assertThat(loads(started, bench)).containsExactly("62.5");
+        assertThat(line(started, curl).isRaisePending()).as("nella settimana di scarico non si sale").isFalse();
+
+        when(sessions.findByIdAndUserId(started.getId(), athlete)).thenReturn(Optional.of(started));
+        service.decideDeload(athlete, started.getId(), true);
+
         assertThat(started.isLighter()).isTrue();
         assertThat(loads(started, curl)).as("manubri da 12 al 70%, per difetto sulla griglia da due")
                 .containsExactly("8", "8");
         assertThat(loads(started, bench)).as("bilanciere da 62,5 al 70%, sulla griglia da 2,5").containsExactly("42.5");
-        assertThat(line(started, curl).isRaisePending()).as("nella settimana di scarico non si sale").isFalse();
         assertThat(curl.getSets().get(0).getWeightKg()).as("la scheda non cambia").isEqualByComparingTo("12");
+    }
+
+    @Test
+    @DisplayName("«Lascia così»: i carichi restano; una serie già fatta o un carico scritto non scendono con «Abbassa»")
+    void keepingOrTouchedSetsStayAsTheyAre() {
+        when(sessions.lighterToday(athlete, plan.getId(), TODAY)).thenReturn(true);
+        WorkoutSession started = started();
+        when(sessions.findByIdAndUserId(started.getId(), athlete)).thenReturn(Optional.of(started));
+
+        service.decideDeload(athlete, started.getId(), false);
+        assertThat(started.isLighter()).isFalse();
+        assertThat(loads(started, curl)).containsExactly("12", "12");
+
+        WorkoutSession other = started;
+        line(other, curl).getSets().get(0).toggle();
+        service.decideDeload(athlete, other.getId(), true);
+        assertThat(loads(other, curl)).as("la prima fatta resta, la seconda scende").containsExactly("12", "8");
+
+        when(sessions.lighterToday(athlete, plan.getId(), TODAY)).thenReturn(false);
+        WorkoutSession normal = new WorkoutSession(UUID.randomUUID(), athlete, plan.getId(), plan.getName());
+        when(sessions.findByIdAndUserId(normal.getId(), athlete)).thenReturn(Optional.of(normal));
+        service.decideDeload(athlete, normal.getId(), true);
+        assertThat(normal.isLighter()).as("un giorno che non è di scarico: un modulo vecchio non alleggerisce").isFalse();
     }
 
     @Test
@@ -153,6 +185,8 @@ class ADeloadWeekStartsLighterTest {
     void aDeloadSessionLeavesThePlanAlone() {
         when(sessions.lighterToday(athlete, plan.getId(), TODAY)).thenReturn(true);
         WorkoutSession started = started();
+        when(sessions.findByIdAndUserId(started.getId(), athlete)).thenReturn(Optional.of(started));
+        service.decideDeload(athlete, started.getId(), true);
         line(started, curl).getSets().forEach(WorkoutSetLog::toggle);
         line(started, bench).getSets().forEach(WorkoutSetLog::toggle);
         when(sessions.findByIdAndUserId(started.getId(), athlete)).thenReturn(Optional.of(started));

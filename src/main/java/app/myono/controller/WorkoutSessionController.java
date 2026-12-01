@@ -265,6 +265,8 @@ public class WorkoutSessionController {
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
                             LocaleContextHolder.getLocale()));
                     addChanges(model, userId, workout);
+                    // La proposta dello scarico in cima (01/12): «Abbassa» o «Lascia così».
+                    model.addAttribute("deloadOffer", sessions.deloadOffer(userId, workout));
                     model.addAttribute("pastSwaps", sessions.pastSwaps(userId, sessionId));
                     // La carta «Dall'orologio» di una seduta a blocchi finita e unita all'allenamento dell'orologio.
                     watchLaps.card(userId, workout).ifPresent(card -> model.addAttribute("watch", card));
@@ -814,6 +816,21 @@ public class WorkoutSessionController {
         return answer(sessionId, null, null, false, htmx, model, redirect, response);
     }
 
+    /**
+     * «Abbassa» o «Lascia così» sotto la proposta dello scarico (01/12, Luca: «Scarico deve essere una proposta»). Dal modulo
+     * arriva solo la scelta: i carichi li calcola il server.
+     */
+    @PostMapping("/sessions/{sessionId}/deload")
+    public String deload(@PathVariable UUID sessionId,
+            @RequestParam(name = "action", required = false) String action,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        if ("lower".equals(action) || "keep".equals(action)) {
+            sessions.decideDeload(currentUser.get().id(), sessionId, "lower".equals(action));
+        }
+        return answer(sessionId, null, null, false, htmx, model, redirect, response);
+    }
+
     /** Il riquadro delle gambe pesanti, dovunque si renda il tracker intero. */
     private void addHeavyLegs(Model model, UUID userId, UUID sessionId) {
         model.addAttribute("heavyLegs", sessions.heavyLegsBrief(userId, sessionId).orElse(null));
@@ -1276,6 +1293,7 @@ public class WorkoutSessionController {
         // L'avviso del dolore sopra gli esercizi (lotto 2, 06/10): viaggia con ogni carta, come le miniature.
         model.addAttribute("painAdvice", sessions.painAdvice(reader, workout, LocaleContextHolder.getLocale()));
         addChanges(model, reader, workout);
+        model.addAttribute("deloadOffer", sessions.deloadOffer(reader, workout));
         // La sostituzione dell'ultima volta sopra gli esercizi (19/10): viaggia con ogni carta, come l'avviso del dolore.
         model.addAttribute("pastSwaps", sessions.pastSwaps(reader, workout.id()));
     }
