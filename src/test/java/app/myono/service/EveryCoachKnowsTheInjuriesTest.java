@@ -61,6 +61,33 @@ class EveryCoachKnowsTheInjuriesTest {
                 .contains("physiotherapist");
     }
 
+    /**
+     * I posti che fanno male oggi, per le sedute di oggi e di domani (01/12, {@link ScheduledSessions#HURTS}): ogni dolore
+     * aperto, anche lieve (in palestra alleggerisce), e la zona di un infortunio che limita ancora; un infortunio con cui
+     * l'atleta convive no.
+     */
+    @Test
+    @DisplayName("i posti che fanno male oggi: ogni dolore aperto e gli infortuni che limitano ancora")
+    void whatHurtsToday() {
+        UUID athlete = UUID.randomUUID();
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        app.myono.repository.PainReportRepository pains = mock(app.myono.repository.PainReportRepository.class);
+        when(pains.openFor(athlete)).thenReturn(List.of(
+                new app.myono.repository.PainReportRepository.PainReport(app.myono.model.BodyArea.CALF,
+                        app.myono.model.BodyArea.Side.RIGHT, 8, TODAY, null),
+                new app.myono.repository.PainReportRepository.PainReport(app.myono.model.BodyArea.QUADS,
+                        app.myono.model.BodyArea.Side.LEFT, 2, TODAY, null)));
+        AthleteInjury livedWith = new AthleteInjury(athlete, "Spalla destra", TODAY.minusDays(400), null);
+        livedWith.liveWith();
+        when(history.openInjuries(athlete)).thenReturn(List.of(
+                new AthleteInjury(athlete, "Ginocchio sinistro", TODAY.minusDays(3), null), livedWith));
+
+        assertThat(new OpenInjuries(history, pains).hurting(athlete, TODAY)).containsExactly(
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.QUADS, app.myono.model.BodyArea.Side.LEFT, 2, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true));
+    }
+
     @Test
     @DisplayName("senza infortuni aperti non si scrive niente: un titolo vuoto invita a inventare")
     void nothingOpenNothingWritten() {

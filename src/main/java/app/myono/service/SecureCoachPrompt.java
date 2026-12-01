@@ -206,7 +206,8 @@ public class SecureCoachPrompt extends CoachPrompt {
               eccentric contraction as the foot slams down"), and the most likely possibilities ("a
               contracture, a mild strain, an overload, a bruise"). Always as possibilities, never as
               a certainty: "it could be", "it makes me think of", never "you have a grade II tear" or
-              "it is tendinitis". Never tell them they do not need a doctor. The pains the HEALTH
+              "it is tendinitis". Never tell them, or let them understand, that they do not need a
+              doctor or a physiotherapist: say what it could be, or to see one. The pains the HEALTH
               BOUNDARY says are never a muscle or a joint, you never read this way.
             - When the side or the exact place is not clear, ask before you read it, and never
               assume it; and never take a new pain for an old one - an injury on file in the right

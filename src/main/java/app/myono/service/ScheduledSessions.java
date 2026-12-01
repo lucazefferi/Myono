@@ -85,6 +85,46 @@ public class ScheduledSessions {
     public static final String OWN_SPORT_READ = " (a sport the app does not have, named by the athlete; the loads below"
             + " were read for that sport by name, once: speak of it as that sport, and never call it lighter than they say)";
 
+    /**
+     * Come si dice una seduta che carica un posto che fa male oggi (01/12): la zona, e il dolore o l'infortunio. Nell'impronta
+     * dei riquadri come le altre.
+     */
+    public static final String HURTS = "  HURTS: it loads %s, where they have %s.\n";
+
+    /**
+     * Cosa farne, una volta sotto le sedute quando una è segnata {@link #HURTS} (01/12). Luca: <i>«La condizione generale è
+     * appunto condizione generale ma se io segnalo un dolore forte alle gambe e oggi ho in programma corsa e ripetute, deve
+     * capirlo e dire qualcosa tipo "gli 83 punti di condizione indicano che sei riposato ma il dolore alla tibia dx non si
+     * concilia con la corsa di oggi, non farla" [...] deve capire che dolori e infortuni ha l'atleta e consigliare di
+     * conseguenza»</i>. Il modello dice a parole; le sedute le cambia Java, con le proposte di {@code PainAdaptation}. La
+     * palestra resta, e cambiano gli esercizi sulla zona per fascia (Luca, 01/12: <i>«Dolore forte sarebbe meglio togliere
+     * esercizi che caricano, dolore medio sostituire dolore leggero alleggerite»</i>).
+     */
+    public static final String HURTS_TODAY = "A session marked HURTS loads a place that hurts today. The condition score"
+            + " reads the body in general - the workouts still owed, sleep, the check-up - and a high score never makes that"
+            + " session suitable: say the two apart, in words like \"you are rested, but the right calf at 8 does not go with"
+            + " today's run\". Then say what to do with THAT session. A run, a ride, a swim or any session that is not the"
+            + " gym: with a strong pain (6 or more) or an injury that still limits, not as planned - leave it out, or swap it"
+            + " for something that spares that place; with a moderate pain (3 to 5), easier and shorter, stopping if it gets"
+            + " worse; with a mild one (1 or 2), as planned, stopping if it gets worse. A gym session stays, and what"
+            + " changes is the exercises of its schedule that load that place - name them: with a strong pain or an injury"
+            + " that still limits, leave them out; with a moderate pain, swap each for one that spares that place; with a"
+            + " mild pain, lighter loads. If the facts say it was already eased or a change was proposed for that pain, say"
+            + " whether that is enough rather than inventing another change. When it is today's session, this is the first"
+            + " thing to say about today.\n";
+
+    /** I posti che fanno male oggi; vuoto nelle prove che costruiscono la classe a mano. */
+    private org.springframework.beans.factory.ObjectProvider<OpenInjuries> hurts;
+
+    /**
+     * Da un {@code ObjectProvider}, letto solo quando serve: {@link OpenInjuries} legge gli infortuni da
+     * {@code HistoryAndRecordsService}, e un cerchio fra bean non fa partire niente (src/main/java/CLAUDE.md).
+     */
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setHurts(org.springframework.beans.factory.ObjectProvider<OpenInjuries> hurts) {
+        this.hurts = hurts;
+    }
+
     public ScheduledSessions(PlannedSessionRepository planned, TrainingPlanService plans, SessionLoads loads,
             ExerciseTrends trends, WorkoutSessionRepository sessions, app.myono.repository.TrainingPlanRepository planRows,
             NamedSports namedSports) {
@@ -167,6 +207,9 @@ public class ScheduledSessions {
         Map<UUID, SessionLoads.Load> byPlan = loads.ofPlans(userId, planIds);
         Map<String, SportLoad> named = namedOf(userId, rows);
         text.append(HEADER);
+        OpenInjuries readHurts = hurts == null ? null : hurts.getIfAvailable();
+        List<OpenInjuries.Hurt> hurting = readHurts == null ? List.of() : readHurts.hurting(userId, today);
+        boolean hurtsMarked = false;
         Map<LocalDate, List<SessionLoads.Load>> loadedOn = new LinkedHashMap<>();
         Map<LocalDate, Set<SessionLoads.Region>> freshOn = new LinkedHashMap<>();
         for (PlannedSession row : rows) {
@@ -193,6 +236,7 @@ public class ScheduledSessions {
                 text.append(", ").append(row.getStatus().name().toLowerCase(Locale.ROOT)).append(": ")
                         .append(app.myono.util.TextTemplate.fill(MarkedDates.THE_TEST, test.get().title()))
                         .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
+                hurtsMarked |= appendHurts(text, zonesOf(row, kind, load, hasACard, read), hurting);
                 if (row.getPlanId() != null) {
                     plans.find(userId, row.getPlanId()).ifPresent(plan -> appendSchedule(text, userId, plan, zone, "  "));
                 }
@@ -201,6 +245,7 @@ public class ScheduledSessions {
             text.append(kind == null ? "" : " " + kind.name().toLowerCase(Locale.ROOT).replace('_', ' '))
                     .append(", ").append(row.getStatus().name().toLowerCase(Locale.ROOT)).append('\n')
                     .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
+            hurtsMarked |= appendHurts(text, zonesOf(row, kind, load, hasACard, read), hurting);
             if (row.getPlanId() == null) {
                 text.append("  no schedule attached").append(row.getNote() == null ? "" : "; what the plan says: "
                         + ExerciseTrends.oneLine(row.getNote())).append('\n');
@@ -216,6 +261,53 @@ public class ScheduledSessions {
                 text.append(app.myono.util.TextTemplate.fill(CLASH, regionName(region)));
             }
         }
+        if (hurtsMarked) {
+            text.append(HURTS_TODAY);
+        }
+    }
+
+    /**
+     * Le zone che una seduta carica: dai distretti della sua scheda, o dalla sua disciplina e dal suo tipo (le stesse di
+     * {@link PainAdaptation#loadedBy(PainAdaptation.Planned)}, quelle con cui Java propone di alleggerirla). Una palestra senza
+     * scheda non si sa, e non si segna.
+     */
+    private static Set<app.myono.model.BodyArea> zonesOf(PlannedSession row, SessionKind kind, SessionLoads.Load load,
+            boolean hasACard, SportLoad read) {
+        if (hasACard) {
+            return PainAdaptation.loadedBy(load);
+        }
+        if (row.getSport() == null) {
+            return Set.of();
+        }
+        return PainAdaptation.loadedBy(new PainAdaptation.Planned(row.getId(), row.getSport(), kind, row.getPlannedOn(),
+                null, null, null, null, null, null, read));
+    }
+
+    /**
+     * Una riga {@link #HURTS} per ogni posto che fa male fra quelli che la seduta carica (01/12), il dolore più forte prima.
+     *
+     * @return se ne ha scritta almeno una
+     */
+    static boolean appendHurts(StringBuilder text, Set<app.myono.model.BodyArea> zones, List<OpenInjuries.Hurt> hurting) {
+        boolean wrote = false;
+        for (OpenInjuries.Hurt hurt : hurting.stream()
+                .sorted(java.util.Comparator.comparingInt(OpenInjuries.Hurt::intensity).reversed()).toList()) {
+            if (!zones.contains(hurt.area())) {
+                continue;
+            }
+            String where = hurt.area().name().toLowerCase(Locale.ROOT).replace('_', ' ')
+                    + (hurt.side() == null || hurt.side() == app.myono.model.BodyArea.Side.NONE ? ""
+                            : ", " + hurt.side().name().toLowerCase(Locale.ROOT));
+            String what = hurt.injury() ? "an open injury that still limits training"
+                    : "an open pain, " + switch (PainAdaptation.Band.of(hurt.intensity())) {
+                        case SEVERE -> "strong";
+                        case MODERATE -> "moderate";
+                        case MILD -> "mild";
+                    } + ", " + hurt.intensity() + "/10";
+            text.append(app.myono.util.TextTemplate.fill(HURTS, where, what));
+            wrote = true;
+        }
+        return wrote;
     }
 
     /** Le letture dei nomi delle sedute «Altro» di queste righe, per chiave: una query, e nessuna senza un nome. */

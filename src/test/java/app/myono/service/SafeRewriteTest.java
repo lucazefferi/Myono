@@ -93,24 +93,24 @@ class SafeRewriteTest {
     }
 
     @Test
-    @DisplayName("una risposta che il secondo controllo ferma ancora dopo la riscrittura si trattiene: una sola, dal 30/11")
+    @DisplayName("una risposta che il secondo controllo ferma ancora dopo due riscritture si trattiene: due al più, dal 01/12")
     void aRewriteThatStillCrossesIsWithheld() {
         Rewriter model = new Rewriter(WITH_A_RECIPE, "DIET");
 
         assertThat(rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
                 CoachTopicPolicy.Crossing.DIET, "chat")).isNull();
-        assertThat(model.asked).as("una volta, non di più").containsExactly("rewrite", "check");
+        assertThat(model.asked).as("due volte, non di più").containsExactly("rewrite", "check", "rewrite", "check");
     }
 
     @Test
-    @DisplayName("una riscrittura che scrive un menu non arriva nemmeno al secondo controllo, e non si ritenta")
+    @DisplayName("una riscrittura che scrive un menu non arriva nemmeno al secondo controllo, e si riscrive ancora una volta")
     void aRewriteThatIsAMenuIsWithheldByTheRules() {
         String menu = "Colazione: yogurt e avena. Pranzo: riso e pollo. Cena: salmone e patate.";
         Rewriter model = new Rewriter(menu, "OK");
 
         assertThat(rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
                 CoachTopicPolicy.Crossing.DIET, "chat")).isNull();
-        assertThat(model.asked).containsExactly("rewrite");
+        assertThat(model.asked).containsExactly("rewrite", "rewrite");
     }
 
     @Test
@@ -178,32 +178,35 @@ class SafeRewriteTest {
     }
 
     /**
-     * Una riscrittura sola (Luca, 30/11: «Una sola, ma deve riscriverlo bene»). Fino ad allora la prima che non passava si
-     * riscriveva una seconda volta con il motivo nuovo, e un commento trattenuto costava fino a sei chiamate. Ora la seconda
-     * non c'è, e le istruzioni dicono al modello che è l'unica: ogni frase che attraversa, non solo la più evidente, e nel
-     * dubbio la forma più semplice o niente - senza togliere il consiglio.
+     * La seconda riscrittura, solo quando la prima non passa (Luca, 01/12: «Le proposte e i messaggi non devono mai venire
+     * bloccati e basta ma ragionati e riproposti nella formula corretta»). Dal 30/11 era una sola, e la prima che non
+     * passava lasciava l'atleta con la frase fissa. La seconda riscrive la prima con il motivo nuovo; le istruzioni dicono
+     * ogni frase che attraversa, non solo la più evidente, senza togliere il consiglio.
      */
     @Test
-    @DisplayName("la riscrittura è una sola: quella che non passa non si ritenta, e le istruzioni dicono che è l'unica")
-    void oneRewriteAndItIsToldSo() {
+    @DisplayName("la prima riscrittura che non passa si riscrive ancora, con il motivo nuovo")
+    void aSecondRewriteWhenTheFirstFails() {
         Rewriter model = new Rewriter(List.of(WITH_A_RECIPE, WITHOUT_FOOD), List.of("DIET", "OK"));
 
         SafeRewrite.Passed read = rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
                 CoachTopicPolicy.Crossing.MEDICINE, "home");
 
-        assertThat(read).as("la seconda, che sarebbe passata, non si chiede").isNull();
-        assertThat(model.asked).containsExactly("rewrite", "check");
+        assertThat(read).as("la seconda passa, e l'atleta la legge").isNotNull();
+        assertThat(read.text()).isEqualTo(WITHOUT_FOOD.strip());
+        assertThat(model.asked).containsExactly("rewrite", "check", "rewrite", "check");
         assertThat(model.systems.get(0)).contains(SafeRewrite.whatCrossed(CoachTopicPolicy.Crossing.MEDICINE).strip());
+        assertThat(model.systems.get(1)).as("la seconda sa perché la prima non passava")
+                .contains(SafeRewrite.whatCrossed(CoachTopicPolicy.Crossing.DIET).strip());
         assertThat(model.systems.get(0).replaceAll("\\s+", " "))
-                .contains("YOU REWRITE IT ONCE")
+                .doesNotContain("reads nothing at all")
+                .contains("the athlete must read an answer, not a refusal")
                 .contains("find every sentence that does what WHAT CROSSED names")
                 .as("togliere è l'ultima scelta, una frase alla volta, e quello che WHAT CROSSED dice di tenere resta")
                 .contains("Only where a sentence cannot be said that way, leave that one sentence out")
                 .contains("Everything WHAT CROSSED tells you to keep stays");
-        assertThat(SafeRewrite.MEAL_INSTRUCTIONS.replaceAll("\\s+", " ")).as("anche il pasto si riscrive una volta, e il pasto resta")
-                .contains("You rewrite it once")
+        assertThat(SafeRewrite.MEAL_INSTRUCTIONS.replaceAll("\\s+", " ")).as("il pasto resta")
                 .contains("The dishes and the quantities of the meal they logged always stay");
-        assertThat(SafeRewrite.ATTEMPTS).isEqualTo(1);
+        assertThat(SafeRewrite.ATTEMPTS).isEqualTo(2);
     }
 
     @Test

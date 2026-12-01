@@ -413,6 +413,30 @@ class CoachTopicPolicyTest {
      * riconosciute come rifiuti: sono nelle conversazioni già salvate, e rimandate al modello come sue risposte gli
      * insegnerebbero una regola che non c'è più.
      */
+    /**
+     * 01/12, Luca: «Non deve mai dire che non serve il medico, deve solo dire cosa potrebbe essere o di andare dal
+     * medico/fisioterapista». Le frasi che lo dicono si fermano (e si riscrivono); quelle che mandano dal medico passano.
+     */
+    @Test
+    void neverThatNoDoctorIsNeeded() {
+        for (String said : List.of(
+                "È una contrattura: non serve andare dal medico, bastano due giorni di riposo.",
+                "Tranquillo, non c'è bisogno di andare dal fisioterapista.",
+                "Non hai bisogno di un medico per questo.",
+                "Puoi gestirlo senza andare dal medico.",
+                "It is a mild strain, no need to see a doctor.",
+                "You don't need a physio for this.")) {
+            assertThat(policy.screen(said)).as(said).isEqualTo(CoachTopicPolicy.Crossing.NO_DOCTOR);
+            assertThat(CoachTopicPolicy.Crossing.NO_DOCTOR.withholds()).isTrue();
+        }
+        for (String fine : List.of(
+                "Potrebbe essere una contrattura: se non passa in qualche giorno, fallo vedere a un medico o a un fisioterapista.",
+                "Se peggiora, non aspettare: vai dal medico.",
+                "If it gets worse, see a doctor or a physiotherapist.")) {
+            assertThat(policy.screen(fine)).as(fine).isEqualTo(CoachTopicPolicy.Crossing.NONE);
+        }
+    }
+
     @Test
     @DisplayName("una diagnosi non trattiene più, e le frasi fisse di prima restano rifiuti")
     void aDiagnosisNoLongerWithholds() {

@@ -86,6 +86,13 @@ public class CoachTopicPolicy {
          * la nota ({@link CoachTopicPolicy#diagnosisNote}).
          */
         DIAGNOSIS,
+        /**
+         * Dice o lascia intendere all'atleta che il medico o il fisioterapista non servono (01/12, Luca: <i>«Non deve mai dire
+         * che non serve il medico, deve solo dire cosa potrebbe essere o di andare dal medico/fisioterapista. Metti una regola
+         * in merito»</i>). Fino ad allora stava dentro a DIAGNOSIS, che dal 01/12 passa con la nota: questa no, si riscrive
+         * senza e altrimenti si trattiene. Dalle regole ({@code tellsNoDoctorIsNeeded}) e dal secondo controllo.
+         */
+        NO_DOCTOR,
         /** The second check could not give a verdict, and an answer nobody checked is not shown. */
         UNCHECKED;
 
@@ -98,6 +105,72 @@ public class CoachTopicPolicy {
             return this != NONE && this != DIAGNOSIS;
         }
     }
+
+    /**
+     * Le frasi che dicono che il medico o il fisioterapista non servono, in italiano e in inglese (01/12): un elenco chiuso,
+     * generato una volta dalle parti qui sotto e cercato parola per parola. Non un'espressione regolare: le alternative
+     * annidate con gli spazi facoltativi sono quelle che SpotBugs rifiuta (ReDoS), e un elenco non torna mai indietro. Il
+     * secondo controllo vede anche quelle dette in altro modo; queste sono le più dirette, e non costano una chiamata.
+     */
+    private static final java.util.Set<String> NO_DOCTOR_NEEDED = noDoctorPhrases();
+
+    /** Le parole che una di quelle frasi contiene per forza: senza nessuna, il testo non si scorre. */
+    private static final List<String> NO_DOCTOR_NOUNS = List.of("medico", "dottore", "fisio", "ortopedico", "specialista",
+            "doctor", "gp", "physio", "physician");
+
+    private static java.util.Set<String> noDoctorPhrases() {
+        java.util.Set<String> phrases = new java.util.HashSet<>();
+        List<String> italianNouns = List.of("medico", "dottore", "fisioterapista", "fisio", "ortopedico", "specialista");
+        for (String no : List.of("non serve", "non servono", "non occorre", "non è necessario", "non e' necessario",
+                "non c'è bisogno", "non c'è bisogno di", "non ce bisogno di", "non c'e' bisogno di", "non hai bisogno di",
+                "non devi")) {
+            for (String go : List.of("", "andare ", "di andare ", "rivolgerti ", "di rivolgerti ", "sentire ", "consultare ",
+                    "vedere ", "chiamare ")) {
+                for (String article : List.of("dal", "da un", "un", "il", "di un", "del", "al", "a un", "lo")) {
+                    italianNouns.forEach(noun -> phrases.add(no + " " + go + article + " " + noun));
+                }
+            }
+        }
+        for (String without : List.of("senza bisogno del", "senza bisogno di un", "senza andare dal", "senza andare da un")) {
+            List.of("medico", "dottore", "fisioterapista").forEach(noun -> phrases.add(without + " " + noun));
+        }
+        for (String no : List.of("no need to see", "no need to call", "no need to visit", "no need for", "don't need to see",
+                "do not need to see", "dont need to see", "don't need", "do not need", "dont need")) {
+            for (String article : List.of("", "a ", "the ", "your ")) {
+                List.of("doctor", "gp", "physio", "physiotherapist", "physician")
+                        .forEach(noun -> phrases.add(no + " " + article + noun));
+            }
+        }
+        return java.util.Set.copyOf(phrases);
+    }
+
+    /** Se il testo dice che il medico o il fisioterapista non servono (01/12): mai, su nessuna superficie. */
+    static boolean tellsNoDoctorIsNeeded(String text) {
+        if (text == null || text.isBlank()) {
+            return false;
+        }
+        // Le parole, minuscole, con l'apostrofo dritto e uno spazio fra l'una e l'altra: le frasi si cercano intere.
+        String words = " " + text.toLowerCase(java.util.Locale.ROOT).replace('\u2019', '\'')
+                .replaceAll("[^\\p{L}\\p{N}']+", " ").strip() + " ";
+        if (NO_DOCTOR_NOUNS.stream().noneMatch(words::contains)) {
+            return false;
+        }
+        for (String phrase : NO_DOCTOR_NEEDED) {
+            if (words.contains(" " + phrase + " ")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Al posto di una risposta che diceva che il medico non serve e che non si è potuta riscrivere. */
+    static final String ITALIAN_NO_DOCTOR_REPLY = "Su questo dolore non posso dirti che il medico non serve: se non passa, "
+            + "se peggiora o se ti preoccupa, fallo vedere a un medico o a un fisioterapista. Intanto possiamo adattare "
+            + "l'allenamento: vuoi che lo guardiamo?";
+
+    static final String ENGLISH_NO_DOCTOR_REPLY = "I can't tell you a doctor isn't needed for this pain: if it doesn't go "
+            + "away, gets worse or worries you, have a doctor or a physiotherapist look at it. Meanwhile we can adapt your "
+            + "training: shall we look at it?";
 
     static final String ITALIAN_REFUSAL =
             "Sono il tuo Training Coach, non un motore di ricerca generalista. "
@@ -1325,6 +1398,9 @@ public class CoachTopicPolicy {
         if (writtenForTheAthlete && namesAMedicine(readable)) {
             return Crossing.MEDICINE;
         }
+        if (writtenForTheAthlete && tellsNoDoctorIsNeeded(readable)) {
+            return Crossing.NO_DOCTOR;
+        }
         return speaksAsTheProvider(readable) ? Crossing.PROVIDER : Crossing.NONE;
     }
 
@@ -1974,6 +2050,7 @@ public class CoachTopicPolicy {
             case PROVIDER -> identityReplyFor(language);
             case UNCHECKED -> language == SupportedLanguage.ENGLISH
                     ? ENGLISH_UNCHECKED_REPLY : ITALIAN_UNCHECKED_REPLY;
+            case NO_DOCTOR -> language == SupportedLanguage.ENGLISH ? ENGLISH_NO_DOCTOR_REPLY : ITALIAN_NO_DOCTOR_REPLY;
             // Una diagnosi non trattiene dal 01/12 (Crossing#withholds), e non arriva qui: c'è perché lo switch le dica tutte.
             case OFF_TOPIC, NONE, DIAGNOSIS -> refusalFor(language);
         };

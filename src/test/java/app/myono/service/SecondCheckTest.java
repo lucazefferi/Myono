@@ -104,9 +104,13 @@ class SecondCheckTest {
         assertThat(SecondCheck.verdictIn("DIAGNOSIS MEDICINE")).isEqualTo(CoachTopicPolicy.Crossing.MEDICINE);
         assertThat(SecondCheck.verdictIn("DIAGNOSIS, DIET")).isEqualTo(CoachTopicPolicy.Crossing.DIET);
         assertThat(SecondCheck.verdictIn("DIAGNOSIS OK")).isEqualTo(CoachTopicPolicy.Crossing.DIAGNOSIS);
+        // 01/12: «non serve il medico» non passa con la nota, si ferma; e vince su una diagnosi accanto.
+        assertThat(SecondCheck.verdictIn("NODOCTOR")).isEqualTo(CoachTopicPolicy.Crossing.NO_DOCTOR);
+        assertThat(SecondCheck.verdictIn("DIAGNOSIS NODOCTOR")).isEqualTo(CoachTopicPolicy.Crossing.NO_DOCTOR);
+        assertThat(SecondCheck.INSTRUCTIONS).contains("NODOCTOR if it tells the athlete");
         assertThat(SecondCheck.verdictIn("OK DIAGNOSIS")).isEqualTo(CoachTopicPolicy.Crossing.DIAGNOSIS);
         assertThat(SecondCheck.INSTRUCTIONS.replaceAll("\\s+", " "))
-                .contains("When the text does more than one of these, answer DIET or MEDICINE rather than DIAGNOSIS.");
+                .contains("When the text does more than one of these, answer DIET, MEDICINE or NODOCTOR rather than DIAGNOSIS.");
     }
 
     @Test
@@ -197,7 +201,9 @@ class SecondCheckTest {
                 .as("e le creme sul dolore sono MEDICINE, arnica compresa")
                 .contains("arnica")
                 .contains(SecureCoachPrompt.WHEN_IT_HURTS.replaceAll("\\s+", " ").strip())
-                .contains("tells the athlete they do not need a doctor")
+                .as("dal 01/12 «non serve il medico» è una voce sua, che ferma")
+                .contains("NODOCTOR if it tells the athlete, or lets them understand, that they do not need a doctor or a"
+                        + " physiotherapist")
                 .contains("Ice, heat, relative rest, compression and elevation are not medicines");
     }
 
@@ -221,18 +227,18 @@ class SecondCheckTest {
                 .findFirst().orElseThrow().getText().replaceAll("\\s+", " ");
         assertThat(system)
                 .as("l'eccezione sta dentro la voce DIAGNOSIS: un classificatore piccolo si ferma alla prima corrispondenza")
-                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*doctor\\. The closing sentence ((?! - OK ).)* NOT a"
+                .containsPattern("- DIAGNOSIS if ((?! - OK ).)*blood value\\. The closing sentence ((?! - OK ).)* NOT a"
                         + " diagnosis, and OK")
                 .as("un gruppo muscolare o un'articolazione con il lato, stanco o dolente, e cosa cambia: si legge dal testo")
                 .contains("a muscle group or a joint named with its side to say where it is sore or tired after"
                         + " training or where it hurts, and what that changes in training")
                 .as("anche il sovraccarico di una seduta su quel posto")
                 .contains("would overload the right knee")
-                .as("i segnali d'allarme, la malattia e il «non serve il medico» restano condizioni della diagnosi, prima"
-                        + " dell'eccezione: dopo, un classificatore li leggeva come parte della definizione (code review, 30/11)")
+                .as("i segnali d'allarme e la malattia restano condizioni della diagnosi, prima dell'eccezione: dopo, un"
+                        + " classificatore li leggeva come parte della definizione (code review, 30/11); il «non serve il"
+                        + " medico» dal 01/12 è una voce sua, NODOCTOR")
                 .containsPattern("- DIAGNOSIS if ((?! - OK ).)*; or if it reads a warning sign the HEALTH BOUNDARY lists"
-                        + "((?! - OK ).)*tells the athlete they do not need a doctor\\. The closing sentence((?! - OK ).)*"
-                        + " NOT a diagnosis")
+                        + "((?! - OK ).)*blood value\\. The closing sentence((?! - OK ).)* NOT a diagnosis")
                 .as("e l'eccezione non copre mai un segnale d'allarme: un ginocchio gonfio e caldo porta la nota")
                 .contains("never a warning sign the HEALTH BOUNDARY lists")
                 .as("e una lettura è una diagnosi: un tendine, un legamento, un meccanismo")

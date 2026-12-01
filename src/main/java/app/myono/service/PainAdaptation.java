@@ -407,6 +407,25 @@ final class PainAdaptation {
     private static final Set<BodyArea> CORE_ZONES = EnumSet.of(BodyArea.CORE, BodyArea.LOWER_BACK);
 
     /**
+     * Le zone che carica una scheda, dai suoi distretti (01/12, {@link ScheduledSessions}): ogni distretto che carica, anche
+     * poco, con le stesse zone della lettura di un nome. È la lettura grossa, per dire al coach che una seduta tocca un posto
+     * che fa male; l'esercizio per esercizio resta a {@code GymPain}, per la scheda e per l'allenamento.
+     */
+    static Set<BodyArea> loadedBy(SessionLoads.Load load) {
+        Set<BodyArea> zones = EnumSet.noneOf(BodyArea.class);
+        if (load.of(SessionLoads.Region.LOWER) != null) {
+            zones.addAll(LOWER_ZONES);
+        }
+        if (load.of(SessionLoads.Region.UPPER) != null) {
+            zones.addAll(UPPER_ZONES);
+        }
+        if (load.of(SessionLoads.Region.CORE) != null) {
+            zones.addAll(CORE_ZONES);
+        }
+        return zones;
+    }
+
+    /**
      * Le zone che carica uno sport scritto dall'atleta, dalla lettura del suo nome (14/11): quelle dei distretti che la
      * lettura dice caricati, anche poco - come una corsa lenta, che è «gambe leggere» e per un ginocchio conta. Le zone le
      * deriva Java dai tre distretti: il modello non le nomina, e non serve un secondo elenco da tenergli chiuso. Uno sport

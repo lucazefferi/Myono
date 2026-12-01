@@ -224,6 +224,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (11) — Con i commenti della Home fermi la riga si vede subito: niente attesa dei gesti, e la riga anche nei venti secondi
 - 2026-11-28 (12) — I quindici allenamenti di un periodo sono i più recenti, e i più vecchi solo per le domande sull'inizio
 - 2026-12-01 (3) — Una diagnosi non ferma più la risposta: passa, e sotto c'è la nota «A scopo puramente informativo», piccola, grigia e in corsivo
+- 2026-12-01 (5) — Mai «non serve il medico», e niente si ferma e basta: due riscritture, e la proposta del giro resta
+- 2026-12-01 (6) — Il dolore e la seduta di oggi si leggono insieme: Java segna la seduta che carica un posto che fa male, e la condizione non lo copre
+- 2026-12-01 (7) — Il coach non promette più che «il check del giorno proporrà la modifica»: dice quello che l'app fa davvero
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56366,6 +56369,7 @@ Ora, se il modello l'ha scritta, la nota c'è comunque (`OneShotCoach`, `ChatSer
 uno screen rimasta sopra al riepilogo di una proposta, che non l'aveva. Prova vista rossa senza:
 `ADiagnosisPassesWithTheNoteTest.aClosingTheJudgePassedStillGetsItsNote`. **Lasciato com'è, deciso**: la revisione segnala che
 con DIAGNOSIS passano anche «non serve il medico» o un segnale d'allarme letto come muscolo; Luca l'ha deciso così (sopra).
+Il «non serve il medico» è tornato a fermarsi lo stesso giorno, come voce sua (2026-12-01 (5)).
 **In lista**: la nota salvata dentro all'HTML dei riquadri torna al modello come testo del coach nel riquadro dopo e in chat.
 
 ## 2026-12-01 (4) — Un dolore toglie alla condizione 3 punti per grado, fuori dal tetto; l'infortunio resta com'era
@@ -56389,3 +56393,115 @@ semplice. La regola di Davide sulle soglie resta da rivedere con lui, se vuole.
 
 **Le prove**: `TheConditionSeesWhatTheLoadCannotTest` (`painsAndInjuries`, `neverMoreThanThirty`, `aStrongPainIsNeverReady`,
 `theCoachReadsTheSameFigure`), viste rosse con 5 punti per grado al posto di 3.
+
+## 2026-12-01 (5) — Mai «non serve il medico», e niente si ferma e basta: due riscritture, e la proposta del giro resta
+
+**Cosa non andava.** Due cose, dette da Luca lo stesso pomeriggio.
+1. Con la diagnosi tolta dal blocco (2026-12-01 (3)) passava anche il «non serve il medico», che stava dentro la stessa voce
+   del secondo controllo. Luca: *«Non deve mai dire che non serve il medico, deve solo dire cosa potrebbe essere o di andare
+   dal medico/fisioterapista. Metti una regola in merito»*.
+2. *«Le proposte e i messaggi non devono mai venire bloccati e basta ma ragionati e riproposti nella formula corretta»*. Una
+   risposta fermata si riscriveva una volta sola (dal 30/11); se la riscrittura non passava, in chat l'atleta leggeva la frase
+   fissa, la Home non mostrava niente, e una proposta preparata nello stesso giro da uno strumento (spostare una seduta,
+   alleggerirla) si cancellava insieme alla prosa.
+
+**Cosa cambia.**
+- **`Crossing.NO_DOCTOR`, una voce sua.** Il server lo riconosce in due modi: un elenco chiuso di frasi, in italiano e in
+  inglese (`CoachTopicPolicy.tellsNoDoctorIsNeeded`: «non serve / non c'è bisogno di / non devi andare dal medico, dal
+  dottore, dal fisioterapista», «senza bisogno del medico», «no need to see a doctor», «you don't need a physio»), solo sulle
+  risposte scritte per l'atleta; e il verdetto `NODOCTOR` del secondo controllo, che legge anche il «lasciarlo capire»
+  (*«passerà da solo, niente da controllare»*). Il secondo controllo lo chiede prima di `DIAGNOSIS`, come la dieta e il
+  farmaco, perché una diagnosi passa e non deve coprirlo. Si riscrive come gli altri motivi (`SafeRewrite.whatCrossed`: la
+  frase esce, e al suo posto «se non passa, peggiora o ti preoccupa, fatti vedere da un medico o da un fisioterapista»); la
+  frase fissa, se non si salva nemmeno così, dice lo stesso e offre di adattare l'allenamento. Nel prompt la regola sta in
+  `SecureCoachPrompt.WHEN_IT_HURTS`, fra gli obblighi: è nell'impronta dei riquadri, quindi ogni Home si riscrive una volta.
+- **Due riscritture, la seconda solo se la prima non passa**, con il motivo nuovo (`SafeRewrite.ATTEMPTS`). Il 30/11 erano
+  diventate una per il costo: le due chiamate in più le paga solo una risposta che altrimenti l'atleta non avrebbe letto, e
+  nei registri dal 24/11 al 01/12 le risposte trattenute erano una manciata al giorno, quasi tutte diagnosi (che dal 01/12
+  passano). Le istruzioni non dicono più «la riscrivi una volta sola, poi l'atleta non legge niente», ma che l'atleta deve
+  leggere una risposta e non un rifiuto.
+- **Una proposta del giro non si perde per la prosa** (`ChatService`). La proposta è del server: uno strumento l'ha
+  controllata e il riepilogo lo scrive Java. Se la prosa del modello non passa nemmeno riscritta, la prosa esce e l'atleta
+  legge il riepilogo con la sua domanda, come ogni proposta; la proposta resta da confermare con «Sì».
+
+**Le prove.** `CoachTopicPolicyTest.neverThatNoDoctorIsNeeded` (sei frasi fermate, tre che passano: «se non passa vai dal
+medico», «non serve che tu corra oggi», «potrebbe essere un sovraccarico»), `SecondCheckTest` (la voce, la precedenza,
+`verdictIn`), `SafeRewriteTest.aSecondRewriteWhenTheFirstFails` e le due sul tetto delle riscritture,
+`TheSecondCheckStopsWhatTheRulesMissTest.aProposalOutlivesTheProseThatCrossed`. Tutte viste rosse togliendo la correzione.
+
+**Non fatto, e perché.**
+- **Dopo due riscritture che non passano** resta il ripiego di prima: la frase fissa in chat (o il riepilogo della proposta),
+  niente sulla Home. Un terzo giro senza limite è una spesa senza fondo per una risposta che il modello non sa dire, e mostrare
+  quello che non passa vorrebbe dire una dieta o un farmaco a schermo.
+- **La Home** non ha proposte da salvare: un riquadro trattenuto due volte resta vuoto, con la sua riga «Il coach torna
+  domani» (2026-11-28 (3)).
+
+## 2026-12-01 (6) — Il dolore e la seduta di oggi si leggono insieme: Java segna la seduta che carica un posto che fa male, e la condizione non lo copre
+
+**Cosa non andava.** Luca, con le catture del 01/12: *«Porcodio ma abbiamo un modello di intelligenza artificiale? Facciamolo
+ragionare no?? La condizione generale è appunto condizione generale ma se io segnalo un dolore forte alle gambe e oggi ho in
+programma corsa e ripetute, deve capirlo e dire qualcosa tipo "gli 83 punti di condizione indicano che sei riposato ma il dolore
+alla tibia dx non si concilia con la corsa di oggi, non farla" qualcosa del genere, deve capire che dolori e infortuni ha
+l'atleta e consigliare di conseguenza»*. Il modello aveva i dolori in un blocco (`OpenInjuries`) e le sedute di oggi in un altro
+(`ScheduledSessions`), e la condizione in un terzo: metterli insieme toccava a lui, e non lo faceva.
+
+**Cosa cambia.**
+- **Java li mette insieme.** Sotto ogni seduta di oggi e di domani, una riga «HURTS» per ogni dolore aperto e ogni
+  infortunio che limita ancora nella zona che la seduta carica, con la zona, il lato, la fascia e il numero
+  (`OpenInjuries.hurting`, `ScheduledSessions.appendHurts`). Le zone sono quelle con cui Java propone di alleggerire la seduta
+  (`PainAdaptation.loadedBy`): la disciplina e il tipo, o, per una scheda, i suoi distretti (`PainAdaptation.loadedBy(Load)`,
+  nuova: la lettura grossa; l'esercizio per esercizio resta a `GymPain`). Anche un dolore da 1 a 2, che in palestra
+  alleggerisce; un infortunio oltre i giorni della sua natura, o con cui l'atleta convive, non si segna.
+- **E dice al modello cosa farne**, una volta, solo quando una seduta è segnata (`ScheduledSessions.HURTS_TODAY`): la
+  condizione è il corpo in generale e non rende adatta quella seduta, le due cose si dicono separate (con l'esempio di Luca);
+  una corsa (o un'altra seduta che non è palestra) con un dolore forte o un infortunio non si fa com'è, con uno medio più
+  facile e più corta, con uno lieve come prevista fermandosi se peggiora; **la palestra resta, e cambiano gli esercizi che
+  caricano la zona, per fascia** (Luca, nello stesso giro: *«Dolore forte sarebbe meglio togliere esercizi che caricano,
+  dolore medio sostituire dolore leggero alleggerite»*): forte o infortunio, si tolgono; medio, si sostituiscono con uno che
+  risparmia la zona; lieve, carichi più leggeri. Un alleggerimento già
+  fatto o proposto si giudica, non se ne inventa un altro; e per la seduta di oggi è la prima cosa da dire.
+- **Dove arriva**: il blocco è della chat e dei riquadri della Home (dal 13/11), quindi tutti e due. Le frasi sono
+  nell'impronta dei riquadri (`PROMPT_FINGERPRINT`): ogni Home si riscrive una volta. I dolori e le sedute sono già nella sua
+  chiave dei fatti, quindi un dolore nuovo o una seduta spostata riscrivono i riquadri come prima.
+- `ScheduledSessions` riceve `OpenInjuries` da un `ObjectProvider`, letto solo quando ci sono sedute: `OpenInjuries` legge gli
+  infortuni da `HistoryAndRecordsService`, e un cerchio fra bean non fa partire l'applicazione.
+
+**Le prove.** `TheCoachReadsTheScheduleOfTodayTest.aSessionThatLoadsAPainSaysSo` (la corsa con il polpaccio a 8 e il
+ginocchio infortunato, il dolore più forte prima; la palestra del busto domani non segnata; senza dolori né righe né regola),
+`EveryCoachKnowsTheInjuriesTest.whatHurtsToday` (il dolore lieve e l'infortunio con cui si convive restano fuori),
+`ThePromptDecidesItsOwnGenerationTest`. Viste rosse togliendo la correzione.
+
+**Non fatto, e perché.**
+- **La schermata della palestra non segue ancora le tre fasce.** Oggi (`GymPain`) propone di abbassare il carico, con
+  un'alternativa più leggera quando c'è e «puoi anche saltarlo» con un dolore forte appena detto, e con un dolore lieve non
+  propone niente; la scheda nuova toglie solo il lavoro pesante sulla zona da 6 in su (§115 B, 30/11). Il coach dice già la
+  regola nuova a parole; portarla nella schermata e nella scheda è una regola di allenamento da decidere (Luca, e Davide per le
+  regole), chiesto «adesso o in lista?».
+- **La frase di riserva di Java** sotto l'anello (quando il modello non risponde) non nomina ancora il dolore che carica la
+  seduta di oggi: è il resto del perché del mattino, già in lista.
+- **Le sedute oltre domani** non sono segnate: il blocco è di oggi e domani; la settimana la governano le proposte di Java
+  (`PainAdaptation`), che guardano sette giorni.
+
+## 2026-12-01 (7) — Il coach non promette più che «il check del giorno proporrà la modifica»: dice quello che l'app fa davvero
+
+**Cosa non andava.** Luca, con la Home di Davide del 01/12 («il giorno della seduta il check dell'app propone la modifica con i
+suoi pulsanti e la schermata adatta i carichi»): *«Comunque dice sempre che il check-up del giorno proporrà le modifiche ma non è
+vero non lo fa mai»*. La frase non la inventava il modello: la chiedeva la regola 8e dei commenti (2026-11-01 (6)), ogni volta
+che un consiglio cambiava una seduta da venire. Il controllo del mattino propone davvero solo per le sedute che non sono palestra,
+quando un dolore o la stanchezza le caricano e non sono già state alleggerite; dal 01/12 per la palestra con un dolore non propone
+niente (2026-12-01 (2)), e quella era proprio la seduta del riquadro. E «check» si confonde con il check-up, che non propone mai
+niente.
+
+**Cosa cambia.** La regola 8e dice al coach di dire cosa cambiare, e poi solo quello che l'app fa davvero: in palestra la
+schermata della seduta offre carichi più leggeri o un'alternativa sugli esercizi che caricano il posto dolente (`GymPain`); per
+cambiare una seduta in calendario - spostarla, accorciarla, toglierla - la si chiede al coach in chat, che prepara la modifica da
+confermare (`proposePlannedSessionChange`). Mai la promessa che un controllo, il check-up, una carta del mattino o «l'app» la
+proporranno il giorno della seduta. Resta il divieto di «adattala tu» e «falla adattare», che era l'origine della regola. È
+nell'impronta dei riquadri: ogni Home si riscrive una volta.
+
+**Le prove.** `TheAppRecalibratesOnTheDayTest` (le due cose vere, la promessa vietata, la frase vecchia assente), vista rossa
+con la regola di prima.
+
+**Non fatto, e perché.** Il controllo del mattino non è stato esteso alla palestra con un dolore: lì la seduta si alleggerisce
+esercizio per esercizio, ed è stato deciso stamattina (2026-12-01 (2)). Resta una regola del prompt, non un controllo del server,
+come il 01/11.

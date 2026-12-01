@@ -671,14 +671,18 @@ public class ChatService {
                 answer = DaysInWords.inWords(answer, now.today(), language.of(userId));
             }
             if (rejectedOutput) {
-                answer = topicPolicy.replyFor(crossing, language.of(userId));
                 offered.clear();
-                // A tool may have prepared a write before the final text crossed the boundary. Its
-                // summary was never shown, so leaving it confirmable would violate the two-turn rule.
-                if (pendingBefore.isEmpty()
-                        && actionTurns.current(userId, conversation.getId()).isPresent()) {
-                    actionTurns.clear(userId, conversation.getId());
-                }
+                // Una proposta preparata in questo giro non si perde per la prosa (Luca, 01/12: «Le proposte e i messaggi
+                // non devono mai venire bloccati e basta ma ragionati e riproposti nella formula corretta»). La proposta è
+                // del server - uno strumento l'ha controllata e il riepilogo lo scrive Java -, ed è la prosa del modello
+                // che non passava: si toglie la prosa, e l'atleta legge il riepilogo con la domanda, come ogni proposta.
+                // Fino al 01/12 la proposta si cancellava e l'atleta leggeva solo la frase fissa.
+                Optional<CoachPendingActions.Pending> stands = pendingBefore.isEmpty()
+                        ? actionTurns.current(userId, conversation.getId()) : Optional.empty();
+                answer = stands.isPresent()
+                        ? actionTurns.confirmationPrompt(userId, stands.get())
+                        : topicPolicy.replyFor(crossing, language.of(userId));
+                diagnosis = false;
             }
 
             // Tool selection is model-driven; confirmation wording is not. Whenever this turn has

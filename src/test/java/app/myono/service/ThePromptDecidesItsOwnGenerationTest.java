@@ -88,6 +88,8 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + AthleteBasics.INSTRUCTIONS
                 // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): in ScheduledSessions.
                 + ScheduledSessions.HEADER + ScheduledSessions.CLASH
+                // Una seduta che carica un posto che fa male oggi, e cosa farne (01/12): in ScheduledSessions.
+                + ScheduledSessions.HURTS + ScheduledSessions.HURTS_TODAY
                 // Lo sport «Altro» col suo nome, letto o da giudicare (14/11): in ScheduledSessions.
                 + ScheduledSessions.OWN_SPORT + ScheduledSessions.OWN_SPORT_READ
                 // La seduta che è il test del suo giorno (13/11): in MarkedDates.

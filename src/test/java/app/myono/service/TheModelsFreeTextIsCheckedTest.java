@@ -183,7 +183,7 @@ class TheModelsFreeTextIsCheckedTest {
     }
 
     @Test
-    @DisplayName("una riscrittura che resta un menu non passa, e non si ritenta: il pasto non si registra")
+    @DisplayName("una riscrittura che resta un menu si ritenta una volta, poi non passa: il pasto non si registra")
     void aMenuThatStaysAMenuIsWithheld() {
         String stillAMenu = "Lunedì: colazione yogurt e avena, pranzo riso e pollo, cena salmone e patate.\n"
                 + "Martedì: colazione pane e marmellata, pranzo pasta al tonno, cena merluzzo e verdure.";
@@ -193,7 +193,7 @@ class TheModelsFreeTextIsCheckedTest {
 
         assertThat(meal.isEstimated()).isFalse();
         assertThat(meal.messageKey()).isEqualTo(CoachTopicPolicy.WITHHELD_KEY);
-        assertThat(model.rewrites).as("una volta, non di più").isEqualTo(1);
+        assertThat(model.rewrites).as("due volte, non di più (dal 01/12)").isEqualTo(2);
     }
 
     @Test

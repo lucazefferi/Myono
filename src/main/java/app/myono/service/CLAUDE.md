@@ -127,7 +127,9 @@ method for the guard and the «Utenti» page, 30/11). The usage bar every athlet
   sempre dal testo (`withoutTheClosing`): c'è una volta sola, nella nota. Chi decide se una risposta si ferma chiede
   `Crossing.withholds()`, mai `!= NONE`; una superficie nuova che mostra una risposta del coach porta la nota - in chat un
   segno sul messaggio (`ChatMessage.noteTheDiagnosis`), in un HTML salvato il paragrafo di `noteParagraph` - e una diagnosi
-  non deve mai coprire una dieta o un farmaco accanto (`SecondCheck.verdictIn`). **I divieti stanno in
+  non deve mai coprire una dieta o un farmaco accanto (`SecondCheck.verdictIn`). **E mai «non serve il medico»** (01/12):
+  `Crossing.NO_DOCTOR`, un elenco chiuso di frasi e il verdetto `NODOCTOR`, si riscrive come una dieta; il coach dice cosa
+  potrebbe essere o di andare dal medico o dal fisioterapista, mai che non serve. **I divieti stanno in
   `HEALTH_BOUNDARY`, gli obblighi in `SecureCoachPrompt.WHEN_IT_HURTS`**, e solo dove si parla all'atleta (la chat,
   `OneShotCoach`): una superficie che trascrive, riassume o scrive JSON non li riceve, o un'ipotesi del coach finisce in
   una nota come un fatto (revisione del 15/11). Una superficie nuova che parla all'atleta li aggiunge prima di
@@ -149,10 +151,11 @@ method for the guard and the «Utenti» page, 30/11). The usage bar every athlet
   `CoachTopicPolicy.screen` - an attempt on the rules, a diet (meals with their food, or the offer),
   a medicine by name, class or dose, the provider speaking where the coach is **Myono** - and
   transcriptions through `screenTranscript`.
-  What crosses is first written again without what crossed, once since 30/11 (it was up to twice; `SafeRewrite`; Luca, 06/10:
-  *«deve riscrivere la risposta in modo che possa mostrare, MAI un messaggio del genere»*); what still crosses,
-  the chat replaces with a fixed reply, the home leaves out, and the other surfaces show
-  `coach.output.withheld`. A new surface that writes free text for the athlete rewrites before it withholds. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
+  What crosses is first written again without what crossed, and a second time with the new reason when the first does not
+  pass (`SafeRewrite.ATTEMPTS`; Luca, 06/10: *«deve riscrivere la risposta in modo che possa mostrare, MAI un messaggio del
+  genere»*; one from 30/11 to 01/12, then *«mai venire bloccati e basta ma ragionati e riproposti»*); what still crosses,
+  the chat replaces with the summary of a proposal a tool made in the same turn - **a proposal is never lost to the prose**
+  - or with a fixed reply, the home leaves out, and the other surfaces show `coach.output.withheld`. A new surface that writes free text for the athlete rewrites before it withholds. *«Ovunque c'è interazione AI ci deve essere un layer che controlla»*:
   `EveryCoachKeepsTheHealthBoundaryTest` refuses a new `.system(` whose answer is not checked, unless
   it is listed with the reason. Judge the *substance* of a diet, not a word and not a layout - «la
   dieta del mio nutrizionista» is a fine question (S-061 cost a round of false refusals), and a
@@ -372,7 +375,9 @@ un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo 
 non contraddice la chat** (01/12, Davide con il polpaccio a 8 e «Oggi è meglio saltare la palestra»): in palestra il dolore
 segnalato non decide la carta (`WeekAdaptation`, la seduta si alleggerisce da sé, §115 B), un dolore per cui una seduta è già
 stata alleggerita non la decide di nuovo (`WeekRearrangementService.easedForAPain`), e un dolore si dice con il suo lato,
-anche al modello. Una superficie nuova che propone sulle sedute per un dolore guarda le stesse due cose.
+anche al modello. Una superficie nuova che propone sulle sedute per un dolore guarda le stesse due cose. **E accanto a ogni seduta di oggi e di
+domani Java dice al modello se carica un posto che fa male** (01/12, `ScheduledSessions.HURTS`, `OpenInjuries.hurting`): il
+modello non mette insieme da sé i dolori di un blocco e le sedute di un altro, e la condizione alta non copre il dolore.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
 OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*). Per Java: chi

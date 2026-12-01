@@ -116,6 +116,55 @@ class TheCoachReadsTheScheduleOfTodayTest {
                 .contains(SessionLoads.describe(SessionLoads.ofSession(SportType.HYROX, SessionKind.COMPROMISED, null)));
     }
 
+    /**
+     * Il polpaccio destro a 8, la corsa e le ripetute in programma, e la condizione a 83 (Luca, 01/12: <i>«gli 83 punti di
+     * condizione indicano che sei riposato ma il dolore alla tibia dx non si concilia con la corsa di oggi, non farla [...]
+     * deve capire che dolori e infortuni ha l'atleta e consigliare di conseguenza»</i>). Il coach riceveva i dolori in un
+     * blocco e le sedute in un altro, e metteva insieme da sé - o non lo faceva: la Home diceva «pronto». Ora Java dice
+     * accanto alla seduta che carica il posto che fa male, e la regola dice di separarlo dalla condizione e cosa farne.
+     */
+    @Test
+    @DisplayName("una seduta che carica un posto che fa male lo dice, con cosa farne; un dolore lieve o un'altra zona no")
+    void aSessionThatLoadsAPainSaysSo() {
+        UUID upper = UUID.randomUUID();
+        when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
+                session(SportType.RUNNING, SessionKind.QUALITY, TODAY, null),
+                session(SportType.STRENGTH, SessionKind.STRENGTH, TODAY.plusDays(1), upper)));
+        when(plans.find(ATHLETE, upper)).thenReturn(Optional.of(new TrainingPlanView(upper, "Busto", null, List.of(), 0)));
+        when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of(upper, new SessionLoads.Load(
+                Map.of(SessionLoads.Region.UPPER, SessionLoads.Intensity.HEAVY), Map.of(), List.of(), true)));
+        OpenInjuries injuries = mock(OpenInjuries.class);
+        when(injuries.hurting(ATHLETE, TODAY)).thenReturn(List.of(
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true)));
+        scheduled.setHurts(new org.springframework.beans.factory.support.StaticListableBeanFactory(
+                Map.of("injuries", injuries)).getBeanProvider(OpenInjuries.class));
+
+        StringBuilder text = new StringBuilder();
+        scheduled.appendTo(text, ATHLETE, TODAY, ROME, List.of());
+
+        assertThat(text.toString())
+                .as("la corsa di oggi carica il polpaccio e il ginocchio, il dolore più forte prima")
+                .containsSubsequence("(today) RUNNING", "HURTS: it loads calf, right, where they have an open pain, strong,"
+                        + " 8/10.", "HURTS: it loads knee, left, where they have an open injury that still limits training.",
+                        "(tomorrow) STRENGTH")
+                .contains(ScheduledSessions.HURTS_TODAY);
+        assertThat(ScheduledSessions.HURTS_TODAY.replaceAll("\\s+", " "))
+                .as("la palestra resta, e gli esercizi sulla zona cambiano per fascia (Luca, 01/12)")
+                .contains("A gym session stays")
+                .contains("with a strong pain or an injury that still limits, leave them out")
+                .contains("with a moderate pain, swap each for one that spares that place")
+                .contains("with a mild pain, lighter loads");
+        assertThat(text.toString().substring(text.indexOf("(tomorrow)")))
+                .as("la palestra del busto non carica il polpaccio").doesNotContain("HURTS:");
+
+        when(injuries.hurting(ATHLETE, TODAY)).thenReturn(List.of());
+        StringBuilder none = new StringBuilder();
+        scheduled.appendTo(none, ATHLETE, TODAY, ROME, List.of());
+        assertThat(none.toString()).as("senza dolori, né le righe né la regola")
+                .doesNotContain("HURTS").doesNotContain(ScheduledSessions.HURTS_TODAY);
+    }
+
     @Test
     @DisplayName("una scheda qualunque per id, non solo le dieci più recenti; una che non è sua non c'è")
     void anyScheduleById() {

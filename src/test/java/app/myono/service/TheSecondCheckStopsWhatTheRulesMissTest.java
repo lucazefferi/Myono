@@ -133,6 +133,27 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
         assertThat(medicine.noteIn()).isNull();
     }
 
+    /**
+     * Una proposta preparata nello stesso giro non si perde per la prosa (Luca, 01/12: <i>«Le proposte e i messaggi non
+     * devono mai venire bloccati e basta ma ragionati e riproposti nella formula corretta»</i>). Fino ad allora la prosa
+     * che non passava cancellava anche la proposta, e l'atleta leggeva solo la frase fissa: ora legge il riepilogo del
+     * server con la sua domanda, e la proposta resta da confermare.
+     */
+    @Test
+    @DisplayName("una proposta dello stesso giro resta, con il riepilogo del server, quando la prosa non passa")
+    void aProposalOutlivesTheProseThatCrossed() {
+        CoachActionTurns turns = mock(CoachActionTurns.class);
+        CoachPendingActions.Pending proposed = new CoachPendingActions.Pending("move", "Sposto la corsa a giovedì.",
+                java.time.Instant.parse("2026-09-25T08:00:00Z"), "{}");
+        when(turns.current(any(), any())).thenReturn(Optional.empty(), Optional.of(proposed));
+        when(turns.confirmationPrompt(any(), any())).thenReturn("Sposto la corsa a giovedì. Confermi?");
+
+        ChatMessage answered = storedWith(new CoachAndJudge("DIET"), false, turns);
+
+        assertThat(answered.getContent()).isEqualTo("Sposto la corsa a giovedì. Confermi?");
+        org.mockito.Mockito.verify(turns, org.mockito.Mockito.never()).clear(any(), any());
+    }
+
     /** L'ultima risposta salvata nella conversazione, dopo un turno con quel verdetto del controllo. */
     private String replyStoredWith(String verdict, boolean rewrite) {
         return storedWith(new CoachAndJudge(verdict), rewrite).getContent();
@@ -140,6 +161,11 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
 
     /** L'ultimo messaggio salvato nella conversazione, dopo un turno con quel modello. */
     private ChatMessage storedWith(CoachAndJudge model, boolean rewrite) {
+        return storedWith(model, rewrite, mock(CoachActionTurns.class));
+    }
+
+    /** Lo stesso, con le proposte del giro date da {@code turns}. */
+    private ChatMessage storedWith(CoachAndJudge model, boolean rewrite, CoachActionTurns turns) {
         UUID athlete = UUID.randomUUID();
         UUID conversationId = UUID.randomUUID();
         ChatClient client = ChatClient.builder(model).build();
@@ -185,7 +211,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 AnEmptyHome.dashboard(), mock(BodyComposition.class), ids,
                 language, policy, mock(DailyEnergyService.class),
                 clock, weights, mock(HealthSleepService.class), mock(HealthStepsService.class),
-                mock(DailyCheckInService.class), mock(CoachActionTurns.class),
+                mock(DailyCheckInService.class), turns,
                 mock(SelfReportNotes.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class),
                 new BoundedToolRounds(mock(org.springframework.ai.model.tool.ToolCallingManager.class), 5),

@@ -71,6 +71,34 @@ public class OpenInjuries {
         }
     }
 
+    /**
+     * Un posto che oggi fa male: un dolore aperto, o la zona di un infortunio che limita ancora ({@link InjuryWindow#stillLimits}).
+     *
+     * @param intensity il numero del dolore, da 1 a 10; 0 per un infortunio, che non ne ha uno
+     */
+    public record Hurt(BodyArea area, BodyArea.Side side, int intensity, boolean injury) {
+    }
+
+    /**
+     * I posti che fanno male oggi, per dire accanto a ogni seduta di oggi e di domani se la carica (01/12,
+     * {@link ScheduledSessions}). Luca: <i>«se io segnalo un dolore forte alle gambe e oggi ho in programma corsa e ripetute,
+     * deve capirlo»</i>. Anche un dolore da 1 a 2, che in palestra alleggerisce gli esercizi sulla zona (Luca, 01/12); un
+     * infortunio oltre i giorni della sua natura, o con cui l'atleta convive, no.
+     */
+    public List<Hurt> hurting(UUID userId, LocalDate today) {
+        List<PainReport> open = pains.openFor(userId);
+        List<Hurt> hurts = new java.util.ArrayList<>();
+        for (PainReport pain : open) {
+            hurts.add(new Hurt(pain.area(), pain.side(), pain.intensity(), false));
+        }
+        for (AthleteInjury injury : history.openInjuries(userId)) {
+            if (today != null && InjuryWindow.stillLimits(injury, open, today)) {
+                injury.zones().forEach(zone -> hurts.add(new Hurt(zone, injury.side(), 0, true)));
+            }
+        }
+        return hurts;
+    }
+
     /** Da quanti giorni un dolore passato arriva ai coach (27/11): due settimane, il tempo in cui una nota o un check-up di prima
      * lo può ancora riportare. La tabella lo tiene trenta ({@code NightlyJobs.KEEP_PASSED_PAINS_FOR_DAYS}). */
     static final int PASSED_FOR_DAYS = 14;

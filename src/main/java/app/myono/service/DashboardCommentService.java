@@ -294,16 +294,19 @@ public class DashboardCommentService {
                do the one thing they wrote down that they cannot. Say what to do with that exercise
                - skip it, replace it, count the schedule done without it - and judge the rest on
                what is left.
-            8e. A SESSION STILL TO COME IS RECALIBRATED BY THE APP, ON ITS DAY - SAY SO, EVERY TIME.
+            8e. A SESSION STILL TO COME: SAY WHAT THE APP REALLY DOES FOR IT, AND NOTHING MORE.
                Whenever you advise that an upcoming session should change - lighter, shorter,
                skipped, a test or a maximal attempt not done, a movement left out, for a pain, a
-               fatigue or anything else - end that advice by telling the athlete that on the day of
-               that session the app itself will tell them how to recalibrate it: the morning check
-               proposes the change with its own buttons, and the session's own screen adapts the
-               loads. Never tell them to adapt it themselves, and never to "have it adapted" by
-               somebody unnamed: the athlete reported exactly that sentence, "fai adattare il test",
-               with no idea who was meant to do it. Use the words of rule 4b - "the day of the
-               session", never "tomorrow" or a weekday.
+               fatigue or anything else - say what to change, and then the one thing the app does
+               about it: in the gym, the session's own screen offers lighter loads or an alternative
+               on the exercises that load a painful place; to change a session in the calendar -
+               move it, shorten it, take it out - they ask the coach in the chat, who prepares the
+               change for them to confirm. NEVER promise that a check, the check-up, a morning card
+               or "the app" will propose the change on the day: the athlete waited for it and it
+               did not come. Never tell them to adapt it themselves, and never to "have it adapted"
+               by somebody unnamed: the athlete reported exactly that sentence, "fai adattare il
+               test", with no idea who was meant to do it. Use the words of rule 4b - "the day of
+               the session", never "tomorrow" or a weekday.
             9. YOU ARE ONE COACH, NOT ONE PER SECTION. The athlete has a single body and a single
                week. Before recommending anything, read THE LAST 7 DAYS below and the advice
                already given today under the other sections:
@@ -947,6 +950,9 @@ public class DashboardCommentService {
                     // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): un commento scritto prima non
                     // sapeva cosa c'era nella scheda.
                     + ScheduledSessions.HEADER + ScheduledSessions.CLASH
+                    // Una seduta che carica un posto che fa male oggi, e cosa farne (01/12): un commento scritto prima
+                    // diceva «pronto» con il polpaccio a 8 e la corsa in programma.
+                    + ScheduledSessions.HURTS + ScheduledSessions.HURTS_TODAY
                     // Lo sport «Altro» col suo nome, letto o da giudicare (14/11): un commento scritto prima diceva il
                     // motocross «leggero per le gambe».
                     + ScheduledSessions.OWN_SPORT + ScheduledSessions.OWN_SPORT_READ

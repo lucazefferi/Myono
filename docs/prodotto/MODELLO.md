@@ -197,6 +197,13 @@ test» senza dire chi). È la regola 8e di `DashboardCommentService.COMMENT_RULE
 di alleggerire, accorciare o saltare una seduta che deve venire, chiude dicendo che quel giorno il controllo del mattino e la
 schermata della seduta propongono il cambio; mai «adattala tu». È una regola del prompt, non un controllo del server: dire
 quando una frase consiglia di cambiare una seduta è una lettura del significato (2026-11-01 (6)).
+> **[01/12]** **Dice solo quello che l'app fa davvero** (Luca: *«Comunque dice sempre che il check-up del giorno proporrà le
+> modifiche ma non è vero non lo fa mai»*). La regola faceva promettere ogni volta «il controllo del mattino propone la modifica
+> con i suoi bottoni», e per la palestra con un dolore il mattino non propone niente dal 01/12 (la seduta si alleggerisce da sé,
+> DECISIONI 2026-12-01 (2)); per una seduta già alleggerita nemmeno. Ora il coach dice cosa cambiare, e poi quello che c'è: in
+> palestra la schermata della seduta offre carichi più leggeri o un'alternativa sugli esercizi sotto il dolore; per cambiare
+> una seduta in calendario la si chiede al coach in chat, che prepara la modifica da confermare. Mai la promessa di un
+> controllo, del check-up o di una carta del mattino (DECISIONI 2026-12-01 (7)).
 
 **Dal 01/11 la scheda di palestra fotografata legge anche un recupero scritto come intervallo**, «90/120» o «1'30-2'»: il
 più corto in `restSeconds` e il più lungo in `restUpToSeconds`. Java tiene il secondo solo sopra al primo
@@ -468,8 +475,17 @@ ipotesi.
   peggiora, rimanda a un medico o a un fisioterapista, **dentro** la risposta e non al posto della risposta.
 - **Il server non lo fa più rispettare: dal 01/12 lo riconosce e mette la nota** (§3). Il secondo controllo dice
   `DIAGNOSIS` per ogni lettura di che cosa un dolore, un infortunio o un sintomo è o potrebbe essere, certa o come
-  possibilità, per un segnale che non è un muscolo letto come tale, per l'ipotesi su una malattia o un'analisi e per il
-  «non serve il medico»; la risposta passa com'è, e sotto c'è la nota. Adattare l'allenamento e la cura di casa senza
+  possibilità, per un segnale che non è un muscolo letto come tale e per l'ipotesi su una malattia o un'analisi; la risposta
+  passa com'è, e sotto c'è la nota.
+- **Mai che il medico non serve** (Luca, 01/12: *«Non deve mai dire che non serve il medico, deve solo dire cosa potrebbe
+  essere o di andare dal medico/fisioterapista. Metti una regola in merito»*). Il coach dice cosa potrebbe essere, o di
+  andare da un medico o da un fisioterapista; mai, nemmeno lasciandolo capire, che non ce n'è bisogno
+  (`SecureCoachPrompt.WHEN_IT_HURTS`). Il server lo fa rispettare: una frase dell'elenco chiuso di
+  `CoachTopicPolicy.tellsNoDoctorIsNeeded` («non serve andare dal medico», «senza bisogno del fisioterapista», «no need to
+  see a doctor») e il verdetto `NODOCTOR` del secondo controllo sono `Crossing.NO_DOCTOR`, che si riscrive come gli altri
+  motivi: la frase diventa «se non passa, fatti vedere da un medico o da un fisioterapista», e il resto resta.
+  > **[01/12]** Fino a quel giorno il «non serve il medico» stava dentro `DIAGNOSIS`, e da mezzogiorno del 01/12 passava con
+  > la nota. Adattare l'allenamento e la cura di casa senza
   un'ipotesi sono `OK`, senza nota. Le regole a parole non cercano diagnosi (S-126): i nomi delle patologie sono anche
   quelli degli infortuni che l'atleta riferisce.
   > **[01/12]** Fino al 01/12 il server **tratteneva** la certezza, una struttura o un'ipotesi senza la chiusura, il segnale
@@ -626,14 +642,23 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   > perché non c'era un verdetto (il motivo della fine e la lunghezza, mai il testo).
 - **Quello che fermano le regole o il secondo controllo si riscrive** (`SafeRewrite`, dal 06/10 per ogni
   motivo): senza la parte che l'ha fermato, con il resto - consigli, numeri, tempi - com'era, e si ricontrolla;
-  una volta (fino al 30/11 fino a due). Vale per la chat, i commenti della home, il coach della palestra e l'efficacia di una seduta.
+  se la prima riscrittura non passa, una seconda con il motivo nuovo. Vale per la chat, i commenti della home, il coach
+  della palestra e l'efficacia di una seduta.
+  > **[01/12]** **Di nuovo due, la seconda solo quando la prima non passa** (Luca: *«Le proposte e i messaggi non devono
+  > mai venire bloccati e basta ma ragionati e riproposti nella formula corretta»*). Le due chiamate in più le paga solo
+  > una risposta che altrimenti l'atleta non avrebbe letto. Le istruzioni non dicono più al modello che è l'unica, ma che
+  > l'atleta deve leggere una risposta e non un rifiuto. **E una proposta non si perde per la prosa**: se nello stesso giro
+  > uno strumento ha preparato una proposta (spostare, alleggerire, segnare), e la prosa del modello non passa nemmeno
+  > riscritta, l'atleta legge il riepilogo del server con la sua domanda e la proposta resta da confermare. Fino al 01/12 la
+  > proposta si cancellava e restava solo la frase fissa.
   > **[30/11]** **Una riscrittura sola** (Luca: *«Una sola, ma deve riscriverlo bene»*). Con due, un commento trattenuto
   > costava fino a sei chiamate: il commento, il controllo, due riscritture e i loro controlli. Ora al più quattro, e le
   > istruzioni della riscrittura dicono al modello che è l'unica: passare la risposta frase per frase, correggere ogni
   > frase che attraversa e non solo la più evidente, nel dubbio dirla nel modo più semplice permesso o toglierla, senza
   > togliere il consiglio di allenamento e senza ridurre la risposta a una riga (`SafeRewrite.INSTRUCTIONS`). Vale anche
   > per la descrizione di un pasto.
-  Quello che dopo la riscrittura non passa ancora: in chat l'atleta legge la frase fissa del motivo («Adesso
+  Quello che dopo le riscritture non passa ancora: in chat l'atleta legge il riepilogo di una proposta del giro, se c'è,
+  o la frase fissa del motivo («Adesso
   non riesco a darti questa risposta: riprova fra poco»); sulla home niente. Una diagnosi non si riscrive e non ha più una
   frase fissa dal 01/12 (sopra): le due di prima - *«Una diagnosi non posso fartela, né dirti che cosa potrebbe essere…»*
   fino al 15/11, *«Posso aiutarti con un dolore ai muscoli o alle articolazioni…»* fino al 01/12 - restano riconosciute
@@ -909,6 +934,21 @@ una riga `chat` del registro, nello stesso secchio di una domanda scritta (`LIMI
   il giorno del «Test dei 5 km» - arriva al modello come «THIS SESSION IS THE TEST», non come quello che il piano aveva scritto
   (`MarkedDates.THE_TEST`, nella scheda di oggi e domani e nelle righe della settimana dei riquadri; `docs/DECISIONI.md`,
   2026-11-13 (22)).
+- **Una seduta che carica un posto che fa male lo dice Java, accanto alla seduta** (01/12, Luca: *«La condizione generale è
+  appunto condizione generale ma se io segnalo un dolore forte alle gambe e oggi ho in programma corsa e ripetute, deve
+  capirlo e dire qualcosa tipo "gli 83 punti di condizione indicano che sei riposato ma il dolore alla tibia dx non si concilia
+  con la corsa di oggi, non farla"»*). Nello stesso blocco, sotto ogni seduta di oggi e di domani, una riga «HURTS» per ogni
+  dolore aperto e per ogni infortunio che limita ancora nella zona che la seduta carica - con la zona, il lato e
+  il numero (`OpenInjuries.hurting`, `ScheduledSessions.HURTS`). Le zone sono quelle con cui Java propone di alleggerirla
+  (`PainAdaptation.loadedBy`: la disciplina e il tipo, o i distretti della scheda). Sotto le sedute, una volta, la regola
+  (`ScheduledSessions.HURTS_TODAY`): la condizione è il corpo in generale e un numero alto non rende adatta quella seduta, le
+  due cose si dicono separate; con un dolore forte o un infortunio la seduta non si fa com'è (si toglie, o si cambia con una
+  che risparmia quel posto), con uno medio più facile e più corta, con uno lieve come prevista; la palestra resta, e gli
+  esercizi che caricano la zona si tolgono con un dolore forte o un infortunio, si sostituiscono con uno medio, si alleggeriscono
+  con uno lieve (Luca, 01/12); un alleggerimento già fatto o proposto si giudica invece di
+  inventarne un altro; e se è la seduta di oggi è la prima cosa da dire. Il modello lo dice a parole: le sedute le cambia
+  Java. Prima i dolori e le sedute erano due blocchi lontani, e metterli insieme toccava al modello: con il polpaccio a 8 la
+  Home diceva «pronto».
 - **Uno sport che l'app non ha lo legge col nome che ha scritto l'atleta** (08/11, Luca: *«il coach però deve comunque leggere
   cosa c'è scritto»*). Una seduta di «Altro» arriva come `OTHER: "Motocross"` nel blocco di oggi e domani
   (`ScheduledSessions.ownSport`), con la consegna di giudicarla per lo sport che è - quanto carica, quanto è dura - con quello
