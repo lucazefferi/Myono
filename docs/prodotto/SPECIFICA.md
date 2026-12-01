@@ -1218,6 +1218,9 @@ informativo senza vendor lock-in.
 > carta (`docs/DECISIONI.md`, 2026-11-06 (15)).
 > **[v4.458] (2026-11-06)** **Con «Mai» o «Quando approvo io» due palestre uguali in giorni di fila restano solo quando non c'è
 > un'altra disposizione**, anche fra la domenica e il lunedì (`docs/DECISIONI.md`, 2026-11-06 (14)).
+> **[v4.660] (2026-12-01)** **«No, cambio qualcosa» sotto la proposta del piano riporta al modulo**, com'era scritto e
+> sull'ultimo passo, dove il riquadro delle parole dice cosa cambiare; non apre più una casella sotto la proposta
+> (`docs/DECISIONI.md`, 2026-12-01).
 > **[v4.457] (2026-11-06)** **«Nuovo piano» propone prima di scrivere**: il bottone è «Visiona proposta del piano», la proposta mostra le
 > settimane senza scrivere niente, e «Conferma e metti a calendario» le scrive; «Modifica» torna al modulo. La scheda del test di forza
 > non si sceglie fra le palestre del piano. Il riquadro «Questa settimana» dice che i giorni valgono solo per questa settimana

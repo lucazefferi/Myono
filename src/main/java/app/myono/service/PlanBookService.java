@@ -188,20 +188,6 @@ public class PlanBookService {
         }
 
         /**
-         * La stessa richiesta con le parole lette di nuovo (07/11, «No, cambio qualcosa» sotto la proposta): i desideri al
-         * posto di quelli di prima, i giorni «no» aggiunti a quelli spuntati, e «parto dalla prossima settimana» che si
-         * aggiunge e non si toglie - le parole nuove si leggono insieme a quelle di prima, quindi dicono anche quelle.
-         */
-        public Request withWishes(app.myono.dto.PlanWishes said) {
-            java.util.Set<DayOfWeek> off = java.util.EnumSet.noneOf(DayOfWeek.class);
-            off.addAll(daysOff);
-            off.addAll(said.off());
-            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, pace, fromNextWeek || said.nextWeek(), Set.copyOf(off), choice, mix, gym, said,
-                    besideOthers, hardBesideOk);
-        }
-
-        /**
          * La stessa richiesta con le sedute nei giorni occupati o no (30/11, «Mettile lo stesso» e «Saltale» sotto la
          * proposta): tutto il resto com'era. Accanto, due dure nello stesso giorno si mettono dove serve, e la proposta le
          * chiede ({@link BesideChoice#ON}).

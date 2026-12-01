@@ -607,6 +607,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
 - 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
 - 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
+- 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -56183,3 +56184,23 @@ di un numero di versione in comune con i rami aperti (`OPERAZIONI.md` §9ter ha 
 **Non fatto, e perché.** Il ragionamento del modello, che è circa l'80% dell'uscita di un commento, resta com'è (*«No, non
 toccarlo»*). Il consiglio in testa si riscrive ancora a ogni fatto: è il riquadro che di quei fatti parla. Quanto si risparmia
 non è misurato: lo dirà la riga «Automatica» dopo una settimana.
+
+## 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
+
+**Cosa non andava.** Luca, con la proposta del piano sul telefono: *«"no cambia qualcosa" deve riportarmi indietro non aprire la
+input sotto»*. Dal 07/11 il bottone apriva sotto la proposta un riquadro «Cosa cambio?» con il microfono e «Rifai la proposta»,
+che leggeva le parole insieme a quelle del modulo e rifaceva la proposta lì (2026-11-07 (25)).
+
+**Cosa cambia.** «No, cambio qualcosa» è un collegamento alla stessa strada della freccia «Indietro» in cima
+(`/piani/nuovo?riprendi`, `PlanBookController.resume`): il modulo torna con le risposte di prima, e dall'01/12 **sull'ultimo
+passo**, quello con il riepilogo e il riquadro «Qualcos’altro per il piano?», dove si scrive o si detta cosa cambiare; da lì
+«Visiona proposta del piano» rifà la proposta. Anche la freccia in cima ora riapre sull'ultimo passo. Il riquadro sotto la
+proposta, la strada `POST /piani/proposta/cambia` (`PlanBookController.change`), `PlanDraft.withNote`,
+`PlanBookService.Request.withWishes` e le quattro frasi `trainingPlan.proposal.change.*` non ci sono più; la frase sotto le
+palestre di fila dice di toccare il bottone e scriverlo nel riquadro del modulo. Prove:
+`ThePlanIsProposedBeforeItIsWrittenTest.noTakesYouBackToTheForm` e `TheProposalIsTheMonthTest.theAnswerIsYesOrBackToTheForm`,
+viste rosse. Catture in Bento e Galassia a 360 e 402, il bottone 44 punti come il sì.
+
+**Non fatto, e perché.** La proposta in sessione resta finché non se ne chiede un'altra: tornare al modulo non la butta, così
+«Indietro» del browser la ritrova. Le parole di un giro di «Rifai la proposta» rimaste nel riquadro di una proposta di prima
+del rilascio tornano nel modulo come testo del riquadro, e si leggono come sempre.
