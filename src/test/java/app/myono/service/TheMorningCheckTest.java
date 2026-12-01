@@ -173,7 +173,7 @@ class TheMorningCheckTest {
     @DisplayName("il check-up di ieri: la riga non dice «in ordine», dice che oggi non è fatto")
     void yesterdaysCheckUpIsNotInOrder() {
         when(summary.condition()).thenReturn(new ConditionToday(List.of(), Set.of(ConditionToday.Source.SLEEP,
-                ConditionToday.Source.STEPS), null, false));
+                ConditionToday.Source.STEPS), null, false, 0));
         assertThat(card().looked().get(3)).satisfies(row -> {
             assertThat(row.text()).isEqualTo("non ancora fatto oggi");
             assertThat(row.state()).isEqualTo(MorningCard.State.MISSING);
@@ -181,7 +181,7 @@ class TheMorningCheckTest {
         assertThat(card().looked().get(2).text()).isEqualTo("non arrivato dal telefono");
 
         when(summary.condition()).thenReturn(new ConditionToday(List.of(ConditionToday.Reason.FATIGUE_4),
-                Set.of(ConditionToday.Source.SLEEP, ConditionToday.Source.STEPS), null, false));
+                Set.of(ConditionToday.Source.SLEEP, ConditionToday.Source.STEPS), null, false, 0));
         assertThat(card().looked().get(3).text()).isEqualTo("non ancora fatto oggi; dal precedente: stanco secondo il check-up");
     }
 

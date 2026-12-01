@@ -685,6 +685,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
 - 2026-11-30 (11) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
 - 2026-12-01 (2) — Il mattino con un dolore forte: la palestra resta, il lato si dice, niente proposta due volte, il check-up di ieri non è «in ordine», l'anello non è «pronto»
+- 2026-12-01 (4) — Un dolore toglie alla condizione 3 punti per grado, fuori dal tetto; l'infortunio resta com'era
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -56344,3 +56345,31 @@ anche a riquadro piegato). Viste rosse togliendo la correzione.
 - **Il perché di una proposta della settimana** (`WeekRequestReader`) e la domanda su una nota per il buongiorno
   (`NoteFollowUp`) prendono il testo senza la nota: il primo è una riga della proposta, la seconda va al modello come dato.
 - **Le risposte salvate prima** non hanno la nota e possono avere la chiusura nel testo: restano come sono.
+
+**I segnali d'allarme passano anche loro, con la nota** (Luca, alla domanda se tenerli fermi: *«quelli che possono essere
+identificati dal modello come dolore a rischio, quindi dolore al petto, polpaccio gonfio, caldo [...] lui comunque dopo dice
+sempre, in caso di dolore al petto e al braccio consulta un medico, polpaccio gonfio e caldo con formicolio [...] consulta
+immediatamente un medico. Quindi teoricamente dovremmo essere coperti»*). Il server non li ferma più; li copre la regola del
+prompt che manda dal medico (`SecureCoachPrompt.WHEN_IT_HURTS`), che resta.
+
+## 2026-12-01 (4) — Un dolore toglie alla condizione 3 punti per grado, fuori dal tetto; l'infortunio resta com'era
+
+**Cosa non andava.** Davide con il polpaccio a 8 era a 83, «Pronto a spingere»: un dolore da 6 a 10 toglieva 10 punti, da 3 a
+5 ne toglieva 5, e tutto quello che il carico non vede (sonno, check-up, passi, dolore, infortunio) stava dentro a un tetto di
+30 (§3.0 di `docs/lavoro/SETTIMANA-ADATTIVA.md`, numeri del 29/10 e del 07/11). Luca: *«Un dolore segnato a 8 deve togliere
+almeno [...] 50 punti magari no, ma dipende anche da che tipo di dolore è e dove è. Io farei che ogni punto di dolore toglie 5
+punti»*, poi *«Anzi, ogni punto di dolore toglie 3 punti»*, e infine *«3 punti per ogni grado di dolore e infortunio deve
+rimanere come prima»*.
+
+**Cosa cambia.** Il dolore aperto più forte toglie `ConditionToday.PER_PAIN_POINT` (3) punti per grado, da 1 a 10, **fuori dal
+tetto**: il tetto dei 30 resta per il resto, e il dolore si aggiunge (`ConditionToday.points`, `painPoints`; il numero viaggia
+nel campo nuovo `pain`, dalla lettura dei dolori aperti in `Condition.today`). Un 8 toglie 24, un 10 toglie 30, e il numero non
+scende mai sotto 10 come prima. I motivi dicono ancora la fascia (lieve, nuova, da 1 a 2; media; forte) per la «?» e per il
+coach, e valgono zero punti: i punti li dà il numero. La riga del coach dice il grado e i punti veri («an open pain, strong,
+8/10 (-24)»). L'infortunio aperto toglie 10, dentro al tetto, come prima.
+
+**Cosa non si fa, deciso.** Il tipo e la zona del dolore non cambiano i punti: Luca li ha nominati e poi ha scelto la regola
+semplice. La regola di Davide sulle soglie resta da rivedere con lui, se vuole.
+
+**Le prove**: `TheConditionSeesWhatTheLoadCannotTest` (`painsAndInjuries`, `neverMoreThanThirty`, `aStrongPainIsNeverReady`,
+`theCoachReadsTheSameFigure`), viste rosse con 5 punti per grado al posto di 3.

@@ -432,6 +432,7 @@ public class MorningCheck {
             case FATIGUE_5 -> "very tired, says the check-up";
             case SORENESS -> "very sore, says the check-up";
             case STEPS_SPIKE -> "many more steps than usual";
+            case PAIN_MILD -> "a mild open pain";
             case PAIN_MODERATE -> "an open pain";
             case PAIN_STRONG -> "a strong open pain";
             case INJURY -> "an open injury";

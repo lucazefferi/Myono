@@ -75,8 +75,12 @@ proposti Claude e li ha approvati Luca il 29/10** (*«Numeri in griglia vanno be
 | **Macro assunti ieri** (giorno del cibo, solo se ieri c'è almeno un pasto) | calorie sotto il 70% dell'obiettivo | −5 |
 | | carboidrati sotto il 60%, in un giorno con allenamento | −5 |
 | | proteine sotto il 70% | −5 |
+| **Dolore aperto** più forte (dal 07/11; dal 01/12 per grado, Luca: *«3 punti per ogni grado di dolore»*) | ogni grado da 1 a 10 | −3 per grado, fuori dal tetto (un 8 toglie 24, un 10 toglie 30) |
+| **Infortunio aperto** (dal 07/11, invariato il 01/12: *«infortunio deve rimanere come prima»*) | uno o più | −10 |
 
-- **Tetto delle sottrazioni: −30**, e il numero non scende mai sotto 10, come oggi.
+- **Tetto delle sottrazioni: −30**, tranne il dolore, che si aggiunge (01/12); il numero non scende mai sotto 10, come oggi.
+  Fino al 01/12 il dolore toglieva −5 da 3 a 5 e −10 da 6 a 10, dentro al tetto: con il polpaccio a 8 Davide era a 83,
+  «Pronto a spingere».
 - **Un dato che manca non toglie niente**: niente telefono, niente check-up, un giorno di pasti non registrato. La «?» della
   condizione dice da cosa è fatta oggi e cosa manca, invece di nasconderlo.
 - **La motivazione del check-up non entra**: non è un dato del corpo, e abbassare la condizione a chi è svogliato gli toglierebbe

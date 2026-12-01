@@ -98,24 +98,35 @@ class TheConditionSeesWhatTheLoadCannotTest {
         assertThat(today.missing()).containsExactlyInAnyOrder(Source.CHECK_UP, Source.STEPS);
     }
 
+    /**
+     * 01/12, Luca: «ogni punto di dolore toglie [...] 3 punti dalla condizione totale», «e infortunio deve rimanere come prima».
+     * Fino ad allora un dolore da 3 a 5 toglieva 5 e uno da 6 ne toglieva 10, dentro al tetto dei trenta.
+     */
     @Test
-    @DisplayName("un dolore aperto: dal 3 toglie 5, dal 6 toglie 10; un infortunio aperto toglie 10")
+    @DisplayName("un dolore aperto toglie 3 punti per grado, fuori dal tetto; un infortunio aperto toglie 10, come prima")
     void painsAndInjuries() {
-        assertThat(of(480, null, null, null, 2, false).reasons()).as("lieve: niente").isEmpty();
+        assertThat(of(480, null, null, null, 2, false).reasons()).containsExactly(Reason.PAIN_MILD);
+        assertThat(of(480, null, null, null, 2, false).points()).isEqualTo(6);
         assertThat(of(480, null, null, null, 3, false).reasons()).containsExactly(Reason.PAIN_MODERATE);
         assertThat(of(480, null, null, null, 6, false).reasons()).containsExactly(Reason.PAIN_STRONG);
+        assertThat(of(480, null, null, null, 8, false).points()).as("il polpaccio di Davide").isEqualTo(24);
         assertThat(of(480, null, null, null, 0, true).reasons()).containsExactly(Reason.INJURY);
-        assertThat(of(480, null, null, null, 7, true).points()).isEqualTo(20);
+        assertThat(of(480, null, null, null, 0, true).points()).isEqualTo(10);
+        assertThat(of(480, null, null, null, 7, true).points()).isEqualTo(31);
+        assertThat(of(480, null, null, null, 0, false).points()).isZero();
+        // Il dolore sta fuori dal tetto dei trenta: un 10 con la notte corta, la fatica e i passi toglie 30 più 30.
+        assertThat(new ConditionToday(List.of(Reason.SLEEP_UNDER_5, Reason.FATIGUE_5, Reason.STEPS_SPIKE, Reason.INJURY,
+                Reason.PAIN_STRONG), Set.of(), null, true, 10).points()).isEqualTo(60);
     }
 
     @Test
-    @DisplayName("tutto insieme non toglie oltre 30")
+    @DisplayName("tutto insieme, tranne il dolore, non toglie oltre 30; il dolore si aggiunge (01/12)")
     void neverMoreThanThirty() {
         ConditionToday today = of(240, checkUp(1, 5, 5), new StepsAverage(20_000, 3), new StepsAverage(9_000, 28),
                 8, true);
 
         assertThat(today.reasons().stream().mapToInt(Reason::points).sum()).isGreaterThan(30);
-        assertThat(today.points()).isEqualTo(30);
+        assertThat(today.points()).as("30 dal resto, 24 dal dolore a 8").isEqualTo(54);
     }
 
     @Test
@@ -155,26 +166,27 @@ class TheConditionSeesWhatTheLoadCannotTest {
     @Test
     @DisplayName("un dolore forte aperto: a 90 l'anello non è «pronto a spingere», al più «buona condizione»")
     void aStrongPainIsNeverReady() {
-        DashboardSummary hurting = rested(new ConditionToday(List.of(Reason.PAIN_STRONG), Set.of()));
+        // Con il polpaccio a 6 il dolore toglie 18: da 100 a 82, ancora nella fascia di chi è pronto, e la parola non lo dice.
+        DashboardSummary hurting = rested(new ConditionToday(List.of(Reason.PAIN_STRONG), Set.of(), null, true, 6));
 
-        assertThat(hurting.readiness()).as("i dieci punti restano").isEqualTo(90);
+        assertThat(hurting.readiness()).as("tre punti per grado").isEqualTo(82);
         assertThat(hurting.readinessLabel()).isEqualTo("good");
         assertThat(hurting.readinessNote()).isEqualTo("body.good");
-        assertThat(rested(new ConditionToday(List.of(Reason.PAIN_MODERATE), Set.of())).readinessLabel())
+        assertThat(rested(new ConditionToday(List.of(Reason.PAIN_MODERATE), Set.of(), null, true, 3)).readinessLabel())
                 .as("un dolore medio non cambia la parola").isEqualTo("ready");
-        assertThat(rested(new ConditionToday(List.of(Reason.PAIN_STRONG, Reason.SLEEP_UNDER_5, Reason.FATIGUE_5),
-                Set.of())).readinessLabel()).as("sotto la fascia resta la sua").isEqualTo("good");
+        assertThat(rested(new ConditionToday(List.of(Reason.PAIN_STRONG), Set.of(), null, true, 10)).readiness())
+                .as("un 10 da 80 porterebbe a 50; da 100 a 70").isEqualTo(70);
     }
 
     @Test
     @DisplayName("il coach legge cosa la condizione ha tolto e cosa non sapeva, e che è già dentro al numero")
     void theCoachReadsTheSameFigure() {
         String line = Condition.forThePrompt(new ConditionToday(List.of(Reason.SLEEP_UNDER_6, Reason.PAIN_MODERATE),
-                Set.of(Source.CHECK_UP)));
+                Set.of(Source.CHECK_UP), null, false, 4));
 
-        assertThat(line).contains("takes off 15 (at most 30)")
+        assertThat(line).contains("takes off 22 for what training cannot see (at most 30 for everything but pain, and 3 for")
                 .contains("slept under 6 hours last night (-10)")
-                .contains("an open pain, moderate (-5)")
+                .contains("an open pain, moderate, 4/10 (-12)")
                 .contains("not known today, so it takes nothing off: check-up")
                 .contains("already inside the readiness score");
     }

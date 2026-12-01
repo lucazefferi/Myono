@@ -133,15 +133,19 @@ public class Condition {
         }
 
         // Il dolore più forte, uno solo: due dolori non sono due motivi, come una notte non è tre righe. E l'infortunio.
+        // Il motivo dice la fascia, i punti li toglie il numero (01/12: tre per grado, ConditionToday.PER_PAIN_POINT).
         if (worstPain >= PAIN_STRONG_FROM) {
             reasons.add(Reason.PAIN_STRONG);
         } else if (worstPain >= PAIN_MODERATE_FROM) {
             reasons.add(Reason.PAIN_MODERATE);
+        } else if (worstPain > 0) {
+            reasons.add(Reason.PAIN_MILD);
         }
         if (injured) {
             reasons.add(Reason.INJURY);
         }
-        return new ConditionToday(reasons, missing, checkUp == null ? null : checkUp.updatedAt(), checkUpToday);
+        return new ConditionToday(reasons, missing, checkUp == null ? null : checkUp.updatedAt(), checkUpToday,
+                Math.max(0, worstPain));
     }
 
     /**
@@ -151,11 +155,14 @@ public class Condition {
      */
     static String forThePrompt(ConditionToday today) {
         StringBuilder line = new StringBuilder("  Then the server takes off ").append(today.points())
-                .append(" (at most ").append(ConditionToday.MOST).append(") for what training cannot see");
+                .append(" for what training cannot see (at most ").append(ConditionToday.MOST)
+                .append(" for everything but pain, and ").append(ConditionToday.PER_PAIN_POINT)
+                .append(" for each point of the strongest open pain)");
         if (today.reasons().isEmpty()) {
             line.append(": nothing today");
         } else {
-            line.append(": ").append(String.join(", ", today.reasons().stream().map(Condition::said).toList()));
+            line.append(": ").append(String.join(", ", today.reasons().stream()
+                    .map(reason -> said(reason, today)).toList()));
         }
         if (!today.missing().isEmpty()) {
             line.append("; not known today, so it takes nothing off: ").append(String.join(", ",
@@ -166,7 +173,8 @@ public class Condition {
                 + " build a score of your own.\n").toString();
     }
 
-    private static String said(Reason reason) {
+    private static String said(Reason reason, ConditionToday today) {
+        String pain = today.pain() + "/10 (-" + today.painPoints() + ")";
         return switch (reason) {
             case SLEEP_UNDER_7 -> "slept under 7 hours last night (-5)";
             case SLEEP_UNDER_6 -> "slept under 6 hours last night (-10)";
@@ -177,8 +185,9 @@ public class Condition {
             case FATIGUE_5 -> "check-up fatigue 5/5 (-10)";
             case SORENESS -> "check-up soreness 4 or 5/5 (-5)";
             case STEPS_SPIKE -> "three days of steps over 150% of usual and over 15,000 a day (-5)";
-            case PAIN_MODERATE -> "an open pain, moderate (-5)";
-            case PAIN_STRONG -> "an open pain, strong (-10)";
+            case PAIN_MILD -> "an open pain, mild, " + pain;
+            case PAIN_MODERATE -> "an open pain, moderate, " + pain;
+            case PAIN_STRONG -> "an open pain, strong, " + pain;
             case INJURY -> "an open injury (-10)";
         };
     }

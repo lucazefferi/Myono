@@ -26,12 +26,26 @@ import java.util.Set;
  *                riscrivere subito (04/11)
  * @param checkUpToday se quel check-up è di oggi (01/12): quello di ieri vale ancora per la fatica e l'indolenzimento, non
  *                per il sonno, e «Cosa ho guardato» non lo dice «in ordine» come se fosse fatto
+ * @param pain    il numero del dolore aperto più forte, da 0 (nessuno) a 10: toglie {@link #PER_PAIN_POINT} punti per punto,
+ *                fuori da {@link #MOST} (01/12)
  */
 public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.time.Instant checkUp,
-        boolean checkUpToday) {
+        boolean checkUpToday, int pain) {
 
-    /** Le sottrazioni non vanno oltre questo, tutte insieme: il carico resta la base. */
+    /**
+     * Le sottrazioni del sonno, del check-up, dei passi e dell'infortunio non vanno oltre questo, tutte insieme: il carico resta
+     * la base. Il dolore no (01/12): ha la sua regola, {@link #PER_PAIN_POINT}.
+     */
     public static final int MOST = 30;
+
+    /**
+     * Quanto toglie ogni punto del dolore aperto più forte (01/12, Luca: <i>«ogni punto di dolore toglie 5 punti dalla
+     * condizione totale»</i>, poi <i>«3 punti per ogni grado di dolore e infortunio deve rimanere come prima»</i>: un dolore a 10
+     * toglie 30, a 8 ne toglie 24). Fino ad allora un dolore da 3 a 5
+     * toglieva 5 punti e uno da 6 a 10 ne toglieva 10, dentro al tetto di trenta: Davide con il polpaccio a 8 era a 83,
+     * «Pronto a spingere». Non guarda né il tipo né la zona del dolore: deciso così, semplice. L'infortunio resta com'era.
+     */
+    public static final int PER_PAIN_POINT = 3;
 
     public ConditionToday {
         reasons = List.copyOf(reasons);
@@ -54,9 +68,12 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         SORENESS(5),
         /** Tre giorni oltre il 150% dei passi soliti e sopra i 15.000: carico che l'allenamento non registra. */
         STEPS_SPIKE(5),
-        /** Il dolore aperto più forte, nella fascia media (3-5) e in quella forte (6-10) di {@code PainAdaptation.Band}. */
-        PAIN_MODERATE(5), PAIN_STRONG(10),
-        /** Un infortunio aperto. */
+        /**
+         * Il dolore aperto più forte, nella fascia lieve (1-2), media (3-5) e forte (6-10) di {@code PainAdaptation.Band}: dicono
+         * quale, e i punti li toglie il numero ({@link ConditionToday#pain}), fuori dal tetto. Per questo qui valgono zero.
+         */
+        PAIN_MILD(0), PAIN_MODERATE(0), PAIN_STRONG(0),
+        /** Un infortunio aperto: com'era, dentro al tetto (01/12, Luca: «infortunio deve rimanere come prima»). */
         INJURY(10);
 
         private final int points;
@@ -80,12 +97,17 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
      * oggi, come prima del 01/12.
      */
     public ConditionToday(List<Reason> reasons, Set<Source> missing) {
-        this(reasons, missing, null, !missing.contains(Source.CHECK_UP));
+        this(reasons, missing, null, !missing.contains(Source.CHECK_UP), 0);
     }
 
-    /** Quanto toglie oggi, al più {@link #MOST}. */
+    /** Quanto toglie oggi: il resto al più {@link #MOST}, più il dolore, {@link #PER_PAIN_POINT} per punto. */
     public int points() {
-        return Math.min(MOST, reasons.stream().mapToInt(Reason::points).sum());
+        return Math.min(MOST, reasons.stream().mapToInt(Reason::points).sum()) + painPoints();
+    }
+
+    /** Quanto toglie il dolore aperto più forte. */
+    public int painPoints() {
+        return PER_PAIN_POINT * Math.max(0, Math.min(10, pain));
     }
 
     /** Se manca qualcosa, per la riga della «?». */
