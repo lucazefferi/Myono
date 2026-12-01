@@ -1,0 +1,53 @@
+package app.myono.dto;
+
+/**
+ * The reminder of the diet plan on the home's nutrition box: one meal, and when it is (Luca, 01/12, on the approved mock:
+ * <i>«deve anche esserci il reminder di cosa è previsto da piano nutrizionale se presente»</i>, and the same evening, with the
+ * box on his phone at 22:16 and no reminder: <i>«Manca anche il reminder dei pasti previsti da piano nutrizionale»</i>).
+ *
+ * <p>Until then the card showed only the meal marked «Adesso», and there is none after the day's last meal, nor on a plan whose
+ * meals have no time: the card vanished exactly when the athlete opened the app in the evening. Now it always has a meal when
+ * the plan has any: the next one today, or - with no time written - the first of today, or after the last one the first of
+ * tomorrow.
+ */
+public record DietReminder(DietToday.Meal meal, When when) {
+
+    /** Which day and which meal: the eyebrow of the card says it. */
+    public enum When {
+        /** The next meal today, by its time. */
+        NEXT,
+        /** Today's meals say no time: the first one, «Oggi dal piano». */
+        TODAY,
+        /** Today's meals are behind: the first of tomorrow. */
+        TOMORROW;
+
+        /** The message key of the eyebrow. */
+        public String eyebrow() {
+            return "nutrition.plan." + name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /**
+     * The reminder for the home, or null when the plan has nothing to remind.
+     *
+     * @param today    the plan read against today's weekday and the athlete's clock
+     * @param tomorrow the plan read against tomorrow's weekday, from midnight; asked only when today has nothing left
+     */
+    public static DietReminder of(DietToday today, java.util.function.Supplier<DietToday> tomorrow) {
+        if (today != null && !today.isEmpty()) {
+            DietToday.Meal next = today.next();
+            if (next != null) {
+                return new DietReminder(next, When.NEXT);
+            }
+            if (today.untimed()) {
+                return new DietReminder(today.meals().get(0), When.TODAY);
+            }
+        }
+        DietToday after = tomorrow.get();
+        if (after == null || after.isEmpty()) {
+            return null;
+        }
+        DietToday.Meal first = after.next() != null ? after.next() : after.meals().get(0);
+        return new DietReminder(first, When.TOMORROW);
+    }
+}

@@ -297,11 +297,15 @@
              nutrizionale se presente»): il pasto del piano segnato «Adesso» (DietToday.next), con l'ora, i piatti e le calorie se
              il piano le scrive. Solo sulla home e solo con un piano che oggi ha ancora un pasto da fare; il piano intero resta in
              «Dettagli alimentazione». */-->
-        <th:block th:if="${foodPage == '/dashboard' and dietToday != null}" th:with="nextMeal=${dietToday.next()}">
-        <div class="nutrition-next" th:if="${nextMeal != null}">
+        <!--/* Dal 01/12 sera c'è sempre, con un piano che ha dei pasti (Luca, alle 22:16 senza promemoria: «Manca anche il
+             reminder dei pasti previsti da piano nutrizionale»): il prossimo di oggi, o il primo di oggi se il piano non dice
+             l'ora, o dopo l'ultimo il primo di domani (DietReminder). L'occhiello dice quale. */-->
+        <th:block th:if="${foodPage == '/dashboard' and dietReminder != null}"
+                  th:with="nextMeal=${dietReminder.meal()}, nextEyebrow=${dietReminder.when().eyebrow()}">
+        <div class="nutrition-next">
             <span class="nutrition-next-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('meal')}"></span></span>
             <span class="nutrition-next-text">
-                <span class="nutrition-next-eyebrow" th:text="#{nutrition.plan.next}">Next from your plan</span>
+                <span class="nutrition-next-eyebrow" th:text="#{${nextEyebrow}}">Next from your plan</span>
                 <span class="nutrition-next-meal"><th:block th:text="${nextMeal.name()}">Snack</th:block> <span
                         class="nutrition-next-at" th:if="${nextMeal.hasTime()}" th:text="'· ' + ${nextMeal.at()}">· 22:00</span></span>
                 <span class="nutrition-next-dishes" th:text="${nextMeal.dishes()}">Greek yoghurt 150 g, walnuts 15 g</span>
@@ -889,7 +893,10 @@
           is asked with «Come sto andando finora?», and counts as one interaction.
         */-->
         <div class="nutrition-meals" id="pasti">
-            <h3 class="nutrition-meals-h" th:text="#{nutrition.meals.heading}">Today's meals</h3>
+            <!--/* Il totale a destra del titolo, come nel mock del 01/12 («I PASTI DI OGGI · 2885 kcal»). */-->
+            <h3 class="nutrition-meals-h"><span th:text="#{nutrition.meals.heading}">Today's meals</span><span
+                    class="nutrition-meals-total" th:unless="${nutrition.isEmpty()}"
+                    th:text="${nutrition.totalKcal()} + ' kcal'">2885 kcal</span></h3>
             <div class="meal-card" th:unless="${nutrition.isEmpty()}">
                 <ul class="record-list meal-list">
                     <th:block th:with="entry=${nutrition.newestEntry()}">
@@ -934,29 +941,31 @@
           (NutritionCardModel.dietToday), vuoto con un piano che oggi non ha pasti.
         */-->
         <div class="nutrition-plan-today" th:if="${foodPage == '/dashboard' and dietToday != null}">
-            <h3 class="nutrition-meals-h" th:text="#{diet.today.eyebrow}">From your plan</h3>
+            <!--/* Come nel mock del 01/12 (Luca: «le grafiche di dettagli alimentazione [...] deve essere uguale come stile
+                 grafico»): «DAL TUO PIANO» con quanti pasti hanno l'ora alle spalle, e ogni pasto una riga aperta - la spunta
+                 se la sua ora è passata, il nome (con l'ora, se deve ancora venire), i piatti sotto, le calorie del piano a
+                 destra. La spunta la dice l'orologio, non i pasti registrati: un «Pranzo» del piano e la foto di un piatto non
+                 si appaiano. Fino ad allora una piega per pasto con la V (13/10), che resta su «Piano alimentare». */-->
+            <h3 class="nutrition-meals-h"><span th:text="#{diet.today.eyebrow}">From your plan</span><span
+                    class="nutrition-meals-total" th:unless="${dietToday.isEmpty() or dietToday.untimed()}"
+                    th:text="#{nutrition.plan.past(${dietToday.pastCount()}, ${dietToday.meals().size()})}">4 of 5</span></h3>
             <p class="muted nutrition-meals-empty" th:if="${dietToday.isEmpty()}"
                th:text="#{diet.today.none}">No recipe for today</p>
-            <th:block th:unless="${dietToday.isEmpty()}">
-            <!--/* Ogni pasto è una piega chiusa, con la V a destra: fuori il nome, l'ora e «Adesso», dentro i piatti (Luca,
-                 13/10: «Comprimi e lascia solo il nome del pasto con V affianco a far capire che è espandibile e cliccandolo
-                 apre i dettagli»). Erano cinque righe di piatti sempre aperte, e la carta della home si allungava di mezzo
-                 schermo. Le righe della stessa lista, quindi senza il binario delle pieghe. */-->
-            <ul class="diet-today-list" th:fragment="dietTodayList">
-                <li th:each="meal : ${dietToday.meals()}" class="diet-today-meal"
-                    th:classappend="${meal.next()} ? 'is-next'">
-                    <details class="diet-today-fold">
-                        <summary class="diet-today-when">
-                            <span class="diet-today-name" th:text="${meal.name()}">Pranzo</span>
-                            <span class="diet-today-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">13:00</span>
-                            <span class="diet-today-now" th:if="${meal.next()}"
-                                  th:text="#{diet.today.next}">now</span>
-                        </summary>
-                        <span class="diet-today-dishes" th:text="${meal.dishes()}">Riso 100 g, tonno 120 g</span>
-                    </details>
+            <ul class="plan-meals" th:unless="${dietToday.isEmpty()}">
+                <li th:each="meal : ${dietToday.meals()}" class="plan-meal"
+                    th:classappend="${meal.past()} ? 'is-past' : (${meal.next()} ? 'is-next' : '')">
+                    <span class="plan-meal-tick" aria-hidden="true"><th:block th:if="${meal.past()}"><span
+                            th:replace="~{fragments/icons :: icon('check')}"></span></th:block></span>
+                    <span class="plan-meal-text">
+                        <span class="plan-meal-name"><th:block th:text="${meal.name()}">Snack</th:block> <span
+                                class="plan-meal-at" th:if="${!meal.past() and meal.hasTime()}"
+                                th:text="'· ' + ${meal.at()}">· 22:00</span></span>
+                        <span class="plan-meal-dishes" th:unless="${#strings.isEmpty(meal.dishes())}"
+                              th:text="${meal.dishes()}">Greek yoghurt 150 g, walnuts 15 g</span>
+                    </span>
+                    <span class="plan-meal-kcal" th:if="${meal.kcal() != null}" th:text="${meal.kcal()}">230</span>
                 </li>
             </ul>
-            </th:block>
         </div>
 
         <!--/*
@@ -988,6 +997,23 @@
             </ul>
         </div>
 </th:block>
+
+<!--/* I pasti del piano di oggi, una piega per pasto con la V (13/10): su «Piano alimentare» (diet/plan, «Oggi mangi»). Sulla
+     home, dal 01/12, le righe del mock (sopra, in mealsAndRows). Il nome e l'ora fuori, «Adesso» sul prossimo, i piatti dentro. */-->
+<ul class="diet-today-list" th:fragment="dietTodayList">
+    <li th:each="meal : ${dietToday.meals()}" class="diet-today-meal"
+        th:classappend="${meal.next()} ? 'is-next'">
+        <details class="diet-today-fold">
+            <summary class="diet-today-when">
+                <span class="diet-today-name" th:text="${meal.name()}">Pranzo</span>
+                <span class="diet-today-at" th:if="${meal.hasTime()}" th:text="${meal.at()}">13:00</span>
+                <span class="diet-today-now" th:if="${meal.next()}"
+                      th:text="#{diet.today.next}">now</span>
+            </summary>
+            <span class="diet-today-dishes" th:text="${meal.dishes()}">Riso 100 g, tonno 120 g</span>
+        </details>
+    </li>
+</ul>
 
 
 <!--/*

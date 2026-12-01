@@ -698,6 +698,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (4) — Un dolore toglie alla condizione 3 punti per grado, fuori dal tetto; l'infortunio resta com'era
 - 2026-12-01 (16) — Il box del cibo come il mock: la barra delle calorie effettive con il deficit o il surplus, tre anelli, «Prossimo dal piano», i comandi sopra ai dettagli
 - 2026-12-01 (17) — Il grafico «Deficit e surplus» in cima allo storico, e il bilancio di ogni giorno tenuto da oggi
+- 2026-12-01 (18) — Il box del cibo visto sul telefono: gli anelli tengono il colore con l'alone arancione, il promemoria del piano c'è sempre, i dettagli come il mock
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -56928,3 +56929,27 @@ a partire da oggi»*.
 direbbero il falso. Le attive arrivate dopo l'ultima visita del giorno (un orologio che si sincronizza di notte) non entrano:
 il giorno resta com'era all'ultimo disegno della carta. Le righe «I giorni» dello storico restano quelle di prima, senza il
 deficit accanto: il dito sul grafico lo dice giorno per giorno.
+
+## 2026-12-01 (18) — Il box del cibo visto sul telefono: gli anelli tengono il colore con l'alone arancione, il promemoria del piano c'è sempre, i dettagli come il mock
+
+Luca, con la v1.24.16 sul telefono alle 22:16 e tre anelli tutti arancioni (sopra l'obiettivo di tutti e tre): *«Perché non ha
+i colori come nei mock?»*, poi *«Non mi piace così, rimetti i colori e fai un alone arancione agli anelli fuori limite. Manca
+anche il reminder dei pasti previsti da piano nutrizionale e le grafiche di dettagli alimentazione [non sono] di resa [come il]
+mock, deve essere uguale come stile grafico»*, *«il box correzione di ciò che ha stimato come ora e le icone 2d monocolore»* e
+*«I numeri dentro i cerchi e sotto rimangono arancioni quando fuori scala»*.
+
+- **Gli anelli oltre l'obiettivo restano nel colore del loro macro** e prendono un alone arancione; la percentuale dentro e la
+  cifra sotto restano arancioni (la regola di Davide del 25/09 sui numeri). Era l'arco intero arancione, come le barre di prima.
+  **È la terza eccezione scritta alla regola senza aloni** (`NoGlowTest.OVER_RING`, dopo la vetrina e Galassia): vale in Bento
+  come in Galassia, e l'anello è fermo, quindi l'alone non si ridisegna a ogni fotogramma.
+- **Il promemoria del piano c'è sempre, con un piano che ha dei pasti** (`DietReminder`): il prossimo pasto di oggi; con un piano
+  che non scrive gli orari, il primo di oggi («Oggi dal piano»); dopo l'ultimo, il primo di domani («Domani dal piano»). Prima
+  c'era solo il pasto segnato «Adesso», e la sera - quando l'atleta apre l'app - la carta spariva.
+- **«Dettagli alimentazione» come nel mock**: i titoli piccoli e maiuscoli con il totale a destra («I PASTI DI OGGI · 2885 kcal»,
+  «DAL TUO PIANO · 3 di 4»), le tessere dei segni tinte dell'accento, e il piano di oggi a righe aperte - la spunta nel colore di
+  dettaglio quando l'ora del pasto è passata, il nome con l'ora se deve ancora venire, i piatti sotto, le calorie del piano a
+  destra. Erano pieghe chiuse con la V (13/10), che restano su «Piano alimentare». **Il tocco su un pasto apre il foglio della
+  correzione come prima**, con quello che Myono ha stimato; le icone restano quelle della casa, in due dimensioni e di un colore.
+
+**Cosa non è fatto, e perché.** La spunta la dice l'orologio, non i pasti registrati: un «Pranzo» del piano e la foto di un
+piatto non si appaiano, e dire «mangiato» per un pasto saltato sarebbe peggio di una spunta che dice «è passata l'ora».

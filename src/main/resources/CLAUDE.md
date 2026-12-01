@@ -248,7 +248,8 @@ icona e le pastiglie di scelta, che non sono comandi.
 
 **Due stili, Bento e Galassia, accanto alla tavolozza** (13/11, `docs/DECISIONI.md` 2026-11-13 (1)): `<html data-style>`, dal profilo.
 Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
-(`NoGlowTest` guarda tutto il resto): fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
+(`NoGlowTest` guarda tutto il resto), con due eccezioni scritte lì: la vetrina, e dal 01/12 l'alone arancione degli anelli dei macro
+oltre l'obiettivo, in tutti e due gli stili (Luca: *«fai un alone arancione agli anelli fuori limite»*). Fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
 **In Galassia i pieni sono vetro** (14/11): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con

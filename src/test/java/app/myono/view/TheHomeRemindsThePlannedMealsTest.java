@@ -62,18 +62,18 @@ class TheHomeRemindsThePlannedMealsTest {
     /**
      * Luca, 13/10, con la carta della home e le righe sottolineate: <i>«Comprimi e lascia solo il nome del pasto (colazione
      * pranzo ecc) con V affianco a far capire che è espandibile e cliccandolo apre i dettagli»</i>. Ogni pasto è una piega
-     * chiusa: nel titolo il nome, l'ora e «Adesso», i piatti dentro. Sulla home e in «Oggi mangi» di /diet, che sono le
-     * stesse righe (un frammento solo).
+     * chiusa: nel titolo il nome, l'ora e «Adesso», i piatti dentro. Dal 01/12 solo in «Oggi mangi» di «Piano alimentare»:
+     * sulla home le righe sono quelle del mock del box (la prova sotto).
      */
     @Test
-    @DisplayName("ogni pasto del piano è una piega chiusa: il nome e l'ora fuori, i piatti dentro")
+    @DisplayName("in «Piano alimentare» ogni pasto è una piega chiusa: il nome e l'ora fuori, i piatti dentro")
     void everyMealIsAClosedFold() throws Exception {
         HomePages home = new HomePages();
         when(home.dietPlans.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
         BodyPages.Diet diet = new BodyPages.Diet();
         when(diet.store.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
 
-        for (String list : List.of(reminderOn(home),
+        for (String list : List.of(
                 TemplatePages.element(BodyPages.render("diet/plan", diet.plan(Map.of()).model()), "class=\"card diet-today\""))) {
             java.util.regex.Matcher fold = java.util.regex.Pattern.compile(
                     "<details class=\"diet-today-fold\"( open)?>\\s*<summary class=\"diet-today-when\">(.*?)</summary>(.*?)</details>",
@@ -90,5 +90,27 @@ class TheHomeRemindsThePlannedMealsTest {
             assertThat(list.replaceAll("(?s)<details class=\"diet-today-fold\".*?</details>", ""))
                     .as("nessun piatto fuori da una piega").doesNotContain("diet-today-dishes");
         }
+    }
+
+    /**
+     * Sulla home, dal 01/12, il piano di oggi come nel mock del box (Luca: «le grafiche di dettagli alimentazione [...] deve
+     * essere uguale come stile grafico»): righe aperte, con la spunta, il nome, i piatti sotto e le calorie, e accanto al titolo
+     * quanti pasti hanno l'ora alle spalle. Niente pieghe. La giornata della prova è sabato alle 8:30: il pranzo delle 13 è da
+     * venire, e dice l'ora.
+     */
+    @Test
+    @DisplayName("sulla home il piano di oggi è a righe aperte: la spunta, il nome con l'ora, i piatti, il conto accanto al titolo")
+    void onTheHomeTheRowsOfTheMock() throws Exception {
+        HomePages home = new HomePages();
+        when(home.dietPlans.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+
+        String list = reminderOn(home);
+
+        assertThat(list).doesNotContain("<details").contains("class=\"plan-meals\"").contains("class=\"plan-meal-tick\"")
+                .contains("plan-meal-dishes").contains("Pasta 90 g").contains("· 13:00")
+                .containsPattern("class=\"nutrition-meals-total\">\\d+ di \\d+<");
+        // E il promemoria sopra ai comandi: alle 8:30 il prossimo pasto di oggi (DietReminder, DietReminderTest per le altre strade).
+        String page = home.render(Map.of());
+        assertThat(TemplatePages.element(page, "<div class=\"nutrition-next\"")).contains("Prossimo dal piano").contains("Pranzo");
     }
 }

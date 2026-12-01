@@ -1995,6 +1995,10 @@ informativo senza vendor lock-in.
   > linea dell'obiettivo a gradini, il campo arancione sopra e azzurro sotto, la media al giorno e i giorni in deficit; le
   > pastiglie S, M, Tutto stanno lì e valgono per tutto il foglio. L'obiettivo e le attive di ogni giorno si tengono da oggi
   > (`nutrition_day_balances`, V271): il grafico parte dal 01/12 (`docs/DECISIONI.md`, 2026-12-01 (17)).
+  > **[v4.670] (2026-12-01)** Oltre l'obiettivo un anello dei macro resta nel suo colore con un alone arancione, e i suoi numeri
+  > sono arancioni. Il promemoria del piano c'è sempre: il prossimo pasto di oggi, il primo di oggi se il piano non scrive
+  > gli orari, il primo di domani dopo l'ultimo. Nei dettagli il piano di oggi è a righe aperte, con la spunta per i pasti la
+  > cui ora è passata, i piatti e le calorie (`docs/DECISIONI.md`, 2026-12-01 (18)).
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.

@@ -8740,11 +8740,17 @@ input, select, textarea { color-scheme: inherit; }
 .macro-rings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .macro-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 4px; text-align: center; }
 .macro-ring-dial { position: relative; display: block; width: 64px; height: 64px; }
-.macro-ring-dial svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
+.macro-ring-dial svg { display: block; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
 .macro-ring-dial circle { fill: none; stroke-width: 5; }
 .macro-ring-track { stroke: var(--field); }
 .macro-ring-arc { stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-linecap: round; }
-.macro-ring.is-over .macro-ring-arc { stroke: var(--over); }
+/* Oltre l'obiettivo l'anello resta nel suo colore e prende un alone arancione (Luca, 01/12, sull'anello tutto arancione: «Non
+   mi piace così, rimetti i colori e fai un alone arancione agli anelli fuori limite»). L'eccezione scritta in Bento alla regola
+   senza aloni (NoGlowTest): l'arco non si anima, quindi l'alone è fermo e non si ridisegna. I numeri restano arancioni
+   (macro-over, Davide 25/09; sotto). */
+.macro-ring.is-over .macro-ring-arc {
+  filter: drop-shadow(0 0 2px var(--over)) drop-shadow(0 0 6px color-mix(in srgb, var(--over) 70%, transparent));
+}
 .macro-ring-pct {
   position: absolute;
   inset: 0;
@@ -8755,6 +8761,8 @@ input, select, textarea { color-scheme: inherit; }
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
+/* Fuori scala la percentuale dentro l'anello e la cifra sotto restano arancioni (Luca, 01/12: «I numeri dentro i cerchi e
+   sotto rimangono arancioni quando fuori scala»); l'anello resta nel suo colore, con l'alone. */
 .macro-ring.is-over .macro-ring-pct { color: var(--over); }
 .macro-ring-name { justify-content: center; gap: 4px; font-size: 13px; color: var(--mut); }
 .macro-ring-amount { font-size: 16px; color: var(--ink); white-space: nowrap; }
@@ -18977,8 +18985,49 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 }
 .nutrition-fold[open] .nutrition-fold-v { transform: translateY(2px) rotate(225deg); }
 .nutrition-fold .nutrition-meals { padding: 4px 0 0; }
-/* I titoli dentro i dettagli, otto punti dentro (Luca, 01/12: «E i titoli dentro dettagli dagli un po di margine»). */
-.nutrition-fold .nutrition-meals-h { padding-inline: 8px; }
+/* I titoli dentro i dettagli, otto punti dentro (Luca, 01/12: «E i titoli dentro dettagli dagli un po di margine»), e dalla
+   sera dello stesso giorno come nel mock: piccoli, maiuscoli e grigi, con il totale a destra («I PASTI DI OGGI · 2885 kcal»,
+   «DAL TUO PIANO · 4 di 5»). */
+.nutrition-fold .nutrition-meals-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 8px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.nutrition-meals-total { font-family: var(--sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mut); }
+/* Il segno di ogni riga dei dettagli su una tessera tinta dell'accento, come nel mock; il segno resta quello della casa, in
+   due dimensioni e di un colore (Luca, 01/12: «le icone 2d monocolore»). */
+.nutrition-fold .record-ico { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+/* «Dal tuo piano» come nel mock: una riga per pasto con la spunta a sinistra (piena nel dettaglio quando l'ora è passata), il
+   nome e i piatti, le calorie del piano a destra, un filo fra le righe. */
+.plan-meals { list-style: none; margin: 0; padding: 0; }
+.plan-meal { display: flex; align-items: center; gap: 16px; padding: 8px; border-top: 1px solid var(--line-soft); }
+.plan-meal:first-child { border-top: 0; }
+.plan-meal-tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  color: var(--on-accent-2);
+}
+.plan-meal.is-past .plan-meal-tick { background: var(--accent-2); border-color: var(--accent-2); }
+.plan-meal-tick .ico { display: block; width: 16px; height: 16px; }
+.plan-meal-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 0; min-width: 0; }
+.plan-meal-name { font-size: 15px; color: var(--ink); }
+.plan-meal.is-past .plan-meal-name { color: var(--mut); }
+.plan-meal-at { white-space: nowrap; }
+.plan-meal-dishes { font-size: 13px; color: var(--mut); }
+.plan-meal-kcal { flex: 0 0 auto; font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .nutrition-fold .nutrition-more { margin: 16px 0 8px; }
 /* «Dal tuo piano» (11/10): i pasti del piano per oggi, sotto i pasti registrati, staccati come le righe. */
 .nutrition-fold .nutrition-plan-today { margin-top: 16px; }
@@ -21679,7 +21728,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 :root[data-style="galassia"] .nutrition-progress-track > .macro-fill { background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 :root[data-style="galassia"] .nutrition-progress.is-over .nutrition-progress-track > .macro-fill { background: var(--over); }
-:root[data-style="galassia"] .macro-ring-dial svg { overflow: visible; }
 :root[data-style="galassia"] .macro-ring-arc {
   stroke-width: 4.5;
   filter:
@@ -21688,8 +21736,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 :root[data-style="galassia"] .macro-ring.is-over .macro-ring-arc {
   filter:
-    drop-shadow(0 0 1.5px color-mix(in srgb, var(--over) 90%, transparent))
-    drop-shadow(0 0 6px color-mix(in srgb, var(--over) 60%, transparent));
+    drop-shadow(0 0 2px var(--over))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--over) 85%, transparent));
 }
 
 /* L'ingresso in Galassia (il ridisegno del 28/11): l'icona del passo nei due colori con il suo alone, le tessere scelte

@@ -18,6 +18,16 @@ public record DietToday(List<Meal> meals) {
         meals = meals == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(meals));
     }
 
+    /** How many of the day's meals have their time behind: «4 di 5» beside «Dal tuo piano». */
+    public long pastCount() {
+        return meals == null ? 0 : meals.stream().filter(Meal::past).count();
+    }
+
+    /** Whether no meal of the day says when: then the clock cannot tell which one comes next. */
+    public boolean untimed() {
+        return meals != null && meals.stream().noneMatch(Meal::hasTime);
+    }
+
     /** Nothing to show: no plan, or no meals for the selected weekday. */
     public boolean isEmpty() {
         return meals == null || meals.isEmpty();
@@ -37,8 +47,10 @@ public record DietToday(List<Meal> meals) {
 
     /**
      * @param kcal the calories the plan writes for the meal, or null where it writes none
+     * @param past whether its time has gone by: the tick of «Dal tuo piano» on the home (01/12, the approved mock). Only the
+     *             clock says it, not the meals logged: a plan's «Pranzo» and a photo of a plate are not matched to each other
      */
-    public record Meal(String name, String at, String dishes, boolean next, Integer kcal) {
+    public record Meal(String name, String at, String dishes, boolean next, Integer kcal, boolean past) {
 
         public boolean hasTime() {
             return at != null && !at.isBlank();
@@ -65,7 +77,9 @@ public record DietToday(List<Meal> meals) {
         List<Meal> meals = new java.util.ArrayList<>();
         for (int i = 0; i < mealsForToday.size(); i++) {
             WrittenDiet.Meal meal = mealsForToday.get(i);
-            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == nextIndex, meal.kcal()));
+            LocalTime at = timeOf(meal.at());
+            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == nextIndex, meal.kcal(),
+                    at != null && at.isBefore(now)));
         }
         return new DietToday(List.copyOf(meals));
     }

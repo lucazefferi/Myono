@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * velo dell'accento dall'angolo in alto a sinistra sulla faccia: tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca:
  * <i>«Le luci delle card e le ombre rimettile come erano»</i>). E' un fondo, non un'ombra, e questa prova non la guarda.
  *
- * <p>Due eccezioni. L'alone neon dei bottoni della vetrina (Luca, 08/11: <i>«Cta grassettate con alone neon»</i>), che va solo
+ * <p>Tre eccezioni. L'alone arancione degli anelli dei macro oltre l'obiettivo ({@link #OVER_RING}, 01/12). L'alone neon dei bottoni della vetrina (Luca, 08/11: <i>«Cta grassettate con alone neon»</i>), che va solo
  * in landing.css, scritto qui sotto strato per strato: un alone che non c'e' piu' esce anche dall'elenco. E Galassia (13/11), il
  * secondo stile che l'atleta sceglie: le regole il cui selettore nomina Galassia in ogni sua parte ({@code data-style="galassia"},
  * o il pallino {@code style-dot-galassia} del selettore) stanno fuori dalla guardia; una regola che ne nomina anche un'altra no, e
@@ -51,6 +51,14 @@ class NoGlowTest {
             "box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent)",
             "box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 30%, transparent)");
 
+    /**
+     * La terza eccezione (01/12): l'alone arancione degli anelli dei macro oltre l'obiettivo, in Bento come in Galassia (Luca:
+     * <i>«rimetti i colori e fai un alone arancione agli anelli fuori limite»</i>). Un anello fermo, che non si ridisegna.
+     */
+    private static final Path APP = Path.of("src/main/resources/static/css/app.css");
+    private static final List<String> OVER_RING = List.of(
+            "filter: drop-shadow(0 0 2px var(--over)) drop-shadow(0 0 6px color-mix(in srgb, var(--over) 70%, transparent))");
+
     private static final Pattern SHADOW = Pattern.compile(
             "(box-shadow|text-shadow|filter|--[a-z0-9-]+)\\s*:\\s*([^;{}]*)");
     private static final Pattern LENGTH = Pattern.compile("(?:^|\\s)(-?[\\d.]+)(?:px)?(?=\\s|$)");
@@ -61,6 +69,10 @@ class NoGlowTest {
         for (Path sheet : SHEETS) {
             String css = withoutGalassia(Files.readString(sheet, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", ""));
             List<String> found = glows(css);
+            if (sheet.equals(APP)) {
+                assertThat(found).as("l'alone arancione degli anelli dei macro fuori limite c'e' ancora").containsAll(OVER_RING);
+                found.removeAll(OVER_RING);
+            }
             if (sheet.equals(LANDING)) {
                 assertThat(found).as("l'alone neon dei bottoni della vetrina c'e' ancora, strato per strato").containsAll(NEON);
                 found.removeAll(NEON);

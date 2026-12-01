@@ -211,30 +211,42 @@ public class NutritionCardModel {
         recordTheDay(userId, today, energy);
         model.addAttribute("foodPage", page);
         if (HOME.equals(page)) {
-            model.addAttribute("dietToday", dietToday(userId));
+            app.myono.dto.WrittenDiet plan = dietPlan(userId);
+            app.myono.dto.DietToday onTheDay = dietOn(plan, 0);
+            model.addAttribute("dietToday", onTheDay);
+            model.addAttribute("dietReminder", plan == null ? null
+                    : app.myono.dto.DietReminder.of(onTheDay, () -> dietOn(plan, 1)));
         }
     }
 
     /**
      * Il promemoria del piano alimentare sulla home (Luca, 11/10: <i>«aggiungi il reminder della dieta prevista in base al
      * piano alimentare caricato, come era prima. Se non c'è nessun piano non mostrare reminder, se c'è ma non per quel
-     * giorno indica "nessuna ricetta per oggi"»</i>): i pasti del piano per la giornata alimentare dell'atleta, come
-     * «Oggi mangi» su {@code /diet}, che resta la sua. Null senza un piano: la carta non dice niente; vuoto con un
-     * piano che oggi non ha pasti.
+     * giorno indica "nessuna ricetta per oggi"»</i>): il piano dell'atleta, da cui la carta legge i pasti di oggi (come
+     * «Oggi mangi» su {@code /diet}, che resta la sua) e il promemoria. Null senza un piano o per il Gratuito: la carta non
+     * dice niente.
      */
-    private app.myono.dto.DietToday dietToday(UUID userId) {
+    private app.myono.dto.WrittenDiet dietPlan(UUID userId) {
         // Il monitor del piano alimentare è da Pro in su (22/11, lotto 6): per il Gratuito la carta non ricorda i pasti del
         // piano, e nemmeno legge la riga.
         if (!features.allows(userId, app.myono.service.PlanFeatures.Feature.DIET_PLAN)) {
             return null;
         }
         app.myono.dto.WrittenDiet plan = dietPlans.current(userId);
-        if (plan == null || !plan.exists()) {
+        return plan == null || !plan.exists() ? null : plan;
+    }
+
+    /**
+     * I pasti del piano per la giornata alimentare di oggi ({@code days} 0), letti contro l'ora dell'atleta, o per quella di
+     * domani (1) da mezzanotte, per il promemoria dopo l'ultimo pasto (01/12). Null senza piano.
+     */
+    private app.myono.dto.DietToday dietOn(app.myono.dto.WrittenDiet plan, int days) {
+        if (plan == null) {
             return null;
         }
         app.myono.dto.AthleteNow now = athlete.now();
-        return app.myono.dto.DietToday.of(plan,
-                app.myono.service.AthleteClock.dayOfEatingAt(now.moment()).getDayOfWeek(), now.time());
+        java.time.LocalDate day = app.myono.service.AthleteClock.dayOfEatingAt(now.moment()).plusDays(days);
+        return app.myono.dto.DietToday.of(plan, day.getDayOfWeek(), days == 0 ? now.time() : java.time.LocalTime.MIN);
     }
 
     /**
