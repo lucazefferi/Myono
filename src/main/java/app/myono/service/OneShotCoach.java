@@ -276,22 +276,16 @@ public class OneShotCoach {
                 // la seconda chiamata in fila e' meta' dell'attesa (19/11, il controllo delle tempistiche, C).
                 crossing = secondCheck.screen(userId, answer, "one-shot coach");
             }
-            // Una diagnosi non si ferma dal 01/12 (Luca: «togli la regola su diagnosi»): passa, con la nota sotto.
-            boolean diagnosis = crossing == CoachTopicPolicy.Crossing.DIAGNOSIS;
+            // Una diagnosi non si ferma dal 01/12 (Luca: «togli la regola su diagnosi»): passa. Il resto si riscrive.
             if (crossing.withholds()) {
                 SafeRewrite.Passed passed = safeRewrite.withinTheBoundary(userId, answer, crossing, "one-shot coach");
                 if (passed == null) {
                     return Written.failed(CoachTopicPolicy.WITHHELD_KEY);
                 }
                 answer = passed.text();
-                diagnosis = passed.diagnosis();
             }
-            // La chiusura fissa esce dal testo: con una diagnosi la dice la nota, una volta sola e sotto. E se il modello l'aveva
-            // scritta, la nota c'è anche senza il verdetto del controllo (revisione del 01/12: tolta e non rimessa, il
-            // richiamo al medico spariva).
-            String withoutClosing = CoachTopicPolicy.withoutTheClosing(answer);
-            diagnosis |= !java.util.Objects.equals(withoutClosing, answer);
-            answer = withoutClosing;
+            // La chiusura fissa esce dal testo: la dice la nota, una volta sola e sotto, che dal 01/12 c'è sempre.
+            answer = CoachTopicPolicy.withoutTheClosing(answer);
             // Le date in numeri che il modello ha lasciato, nelle parole dei giorni (28/10, Luca: «Basta menzionare le date
             // numeriche»): la regola e' nel prompt (AthleteLanguage), e qui il server la fa rispettare.
             answer = DaysInWords.inWords(answer, clock.today(userId), speaks);
