@@ -56565,6 +56565,7 @@ dolori aperti: 7, 4 e 2). Viste rosse con il filtro di prima.
 
 **Non fatto, e perché.** Le schede già scritte non si riscrivono: la fascia vale per le schede nuove, e la seduta di quelle vecchie
 la sistema la schermata (2026-12-01 (8)).
+
 ## 2026-12-01 (10) — La nota «A scopo puramente informativo» sta sotto ogni testo del coach, non solo dove c'è una diagnosi
 
 **Da dove viene.** Dalla mattina dell'01/12 una diagnosi non ferma più la risposta: passa con la nota sotto (2026-12-01 (3)).
