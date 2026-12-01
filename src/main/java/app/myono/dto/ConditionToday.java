@@ -24,8 +24,11 @@ import java.util.Set;
  * @param checkUp quando è stato salvato il check-up che la condizione ha letto, o null senza: lo legge l'impronta dei
  *                consigli della home ({@link DashboardSummary#factsFingerprint()}), perché ogni check-up li faccia
  *                riscrivere subito (04/11)
+ * @param checkUpToday se quel check-up è di oggi (01/12): quello di ieri vale ancora per la fatica e l'indolenzimento, non
+ *                per il sonno, e «Cosa ho guardato» non lo dice «in ordine» come se fosse fatto
  */
-public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.time.Instant checkUp) {
+public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.time.Instant checkUp,
+        boolean checkUpToday) {
 
     /** Le sottrazioni non vanno oltre questo, tutte insieme: il carico resta la base. */
     public static final int MOST = 30;
@@ -72,9 +75,12 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         return new ConditionToday(List.of(), Set.of());
     }
 
-    /** Senza il momento del check-up: chi non l'ha letto, come le prove. */
+    /**
+     * Senza il momento del check-up: chi non l'ha letto, come le prove. Un check-up che non manca si prende per quello di
+     * oggi, come prima del 01/12.
+     */
     public ConditionToday(List<Reason> reasons, Set<Source> missing) {
-        this(reasons, missing, null);
+        this(reasons, missing, null, !missing.contains(Source.CHECK_UP));
     }
 
     /** Quanto toglie oggi, al più {@link #MOST}. */

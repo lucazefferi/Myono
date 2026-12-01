@@ -163,7 +163,7 @@ public class MorningCheck {
         List<PainReport> open = pains.openFor(userId);
         List<PainAdaptation.Planned> planned = rearrangement.fromAPlanOn(userId, today);
         List<Decision> decisions = WeekAdaptation.today(today, condition, worked, open, planned,
-                gymZones(userId, planned, worked));
+                gymZones(userId, planned, worked), rearrangement.easedForAPain(userId, planned));
         return Optional.of(new Facts(today, condition, summary.condition(), worked, recent.yesterday(),
                 recent.dayBefore(), open, decisions));
     }
@@ -376,8 +376,9 @@ public class MorningCheck {
                     .collect(Collectors.joining(", "))).append(".\n");
         }
         if (!facts.pains().isEmpty()) {
+            // Con il lato (01/12): senza, il perché chiedeva a Davide «polpaccio destro o sinistro?» di un dolore già detto.
             text.append("Pain they reported: ").append(facts.pains().stream()
-                    .map(p -> p.area().name().toLowerCase(Locale.ROOT).replace('_', ' ') + " " + p.intensity() + "/10")
+                    .map(p -> painInEnglish(p) + " " + p.intensity() + "/10")
                     .collect(Collectors.joining(", "))).append(".\n");
         }
         text.append("Today's changes, already decided:\n");
@@ -386,11 +387,34 @@ public class MorningCheck {
                     // Da prima a dopo, senza la percentuale: era «20% shorter», e il modello la ripeteva (02/11).
                     .append(decision.action() == Action.SKIP ? "skipped today"
                             : "shorter (" + before(decision, locale) + " -> " + after(decision, locale) + ")")
-                    .append(", because ").append(zonesInWords(decision.zones(), Locale.ENGLISH)).append(' ')
-                    .append(decision.fromPain() ? "hurt" : "were trained " + when(facts, decision, Locale.ENGLISH))
+                    .append(", because ")
+                    .append(decision.fromPain() ? painsOf(facts, decision).stream().map(MorningCheck::painInEnglish)
+                            .collect(Collectors.joining(", ")) + " hurt"
+                            : zonesInWords(decision.zones(), Locale.ENGLISH) + " were trained "
+                                    + when(facts, decision, Locale.ENGLISH))
                     .append(".\n");
         }
         return text.toString();
+    }
+
+    /** «right calf», «calf on both sides», «neck»: la zona e il lato, come l'atleta li ha detti. */
+    private static String painInEnglish(PainReport pain) {
+        String area = pain.area().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+        return switch (pain.side() == null ? BodyArea.Side.NONE : pain.side()) {
+            case LEFT -> "left " + area;
+            case RIGHT -> "right " + area;
+            case BOTH -> area + " on both sides";
+            case NONE -> area;
+        };
+    }
+
+    /**
+     * I dolori aperti sulle zone che hanno deciso una seduta, il più forte prima: quelli che la carta nomina con il lato. Mai
+     * vuoto per una decisione presa da un dolore, che ne ha almeno uno.
+     */
+    private static List<PainReport> painsOf(Facts facts, Decision decision) {
+        return facts.pains().stream().filter(p -> decision.zones().contains(p.area()))
+                .sorted(java.util.Comparator.comparingInt(PainReport::intensity).reversed()).toList();
     }
 
     /**
@@ -435,8 +459,11 @@ public class MorningCheck {
         for (Decision decision : decisions) {
             boolean skip = decision.action() == Action.SKIP;
             // Il dolore a parole, senza il numero: accanto a «più corta» il numero diceva la fascia che l'ha deciso (02/11).
+            // Con il lato, come in «Cosa ho guardato» (01/12).
             String sub = decision.fromPain()
-                    ? word("morning.sub.pain", locale, zonesInWords(decision.zones(), locale), facts.condition())
+                    ? word("morning.sub.pain", locale, painsOf(facts, decision).stream()
+                            .map(p -> PainAdaptation.label(messages, p.area(), p.side(), locale))
+                            .collect(Collectors.joining("; ")), facts.condition())
                     : word("morning.sub.tired", locale, zonesInWords(decision.zones(), locale),
                             when(facts, decision, locale), facts.condition());
             changes.add(new MorningCard.Change(decision.session().sport(), day,
@@ -461,8 +488,7 @@ public class MorningCheck {
                 facts.condition() < WeekAdaptation.MIDDLE ? MorningCard.State.WEIGHS : MorningCard.State.OK));
         rows.add(fromCondition("sleep", Source.SLEEP, EnumSet.of(Reason.SLEEP_UNDER_7, Reason.SLEEP_UNDER_6,
                 Reason.SLEEP_UNDER_5, Reason.SLEEP_QUALITY_2, Reason.SLEEP_QUALITY_1), condition, locale));
-        rows.add(fromCondition("checkup", Source.CHECK_UP, EnumSet.of(Reason.FATIGUE_4, Reason.FATIGUE_5,
-                Reason.SORENESS), condition, locale));
+        rows.add(checkUpRow(condition, locale));
         rows.add(painRow(facts, locale));
         rows.add(fromCondition("steps", Source.STEPS, EnumSet.of(Reason.STEPS_SPIKE), condition, locale));
         return rows;
@@ -481,6 +507,24 @@ public class MorningCheck {
                     MorningCard.State.MISSING);
         }
         return new MorningCard.Looked(key, word("morning.looked." + key + ".ok", locale), MorningCard.State.OK);
+    }
+
+    /**
+     * Il check-up: quello di oggi come le altre fonti; quello dei giorni prima - che la condizione legge per la fatica e
+     * l'indolenzimento, 48 ore - si dice per quello che è (01/12). Diceva «in ordine» con il check-up di oggi «Da fare».
+     */
+    private MorningCard.Looked checkUpRow(ConditionToday condition, Locale locale) {
+        Set<Reason> fromIt = EnumSet.of(Reason.FATIGUE_4, Reason.FATIGUE_5, Reason.SORENESS);
+        if (condition.misses(Source.CHECK_UP) || condition.checkUpToday()) {
+            return fromCondition("checkup", Source.CHECK_UP, fromIt, condition, locale);
+        }
+        List<String> said = condition.reasons().stream().filter(fromIt::contains)
+                .map(reason -> word("condition.reason." + reason.name(), locale)).toList();
+        return said.isEmpty()
+                ? new MorningCard.Looked("checkup", word("morning.looked.checkup.missing", locale),
+                        MorningCard.State.MISSING)
+                : new MorningCard.Looked("checkup", word("morning.looked.checkup.earlier", locale,
+                        String.join(", ", said)), MorningCard.State.WEIGHS);
     }
 
     private MorningCard.Looked painRow(Facts facts, Locale locale) {

@@ -1003,6 +1003,27 @@ public class WeekRearrangementService {
     }
 
     /**
+     * Per seduta, il dolore che l'ha già alleggerita (V194), fra queste: solo quelle ancora com'erano dopo
+     * ({@link PainAdaptation.Planned#wasEased}), perché una seduta cambiata a mano è dell'atleta. Il controllo del mattino non
+     * propone di nuovo per lo stesso dolore (01/12). Una lettura, e nessuna quando nessuna seduta è stata alleggerita.
+     */
+    @Transactional(readOnly = true)
+    Map<UUID, PlannedSessionEaseRepository.ForPain> easedForAPain(UUID userId, List<PainAdaptation.Planned> planned) {
+        List<UUID> eased = planned.stream().filter(PainAdaptation.Planned::wasEased).map(PainAdaptation.Planned::id)
+                .toList();
+        Map<UUID, PlannedSessionEaseRepository.ForPain> found = new java.util.HashMap<>();
+        if (eased.isEmpty()) {
+            return found;
+        }
+        eases.of(userId, eased).forEach((id, ease) -> {
+            if (ease.pain() != null) {
+                found.put(id, ease.pain());
+            }
+        });
+        return found;
+    }
+
+    /**
      * Le sedute ancora da fare come le leggono le regole del dolore: il tipo come lo legge il pianificatore (le ripetute
      * sono «dure» qui come lì), i minuti e la scheda.
      */

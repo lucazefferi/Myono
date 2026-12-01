@@ -68,7 +68,7 @@ proposti Claude e li ha approvati Luca il 29/10** (*«Numeri in griglia vanno be
 | Fonte | Quando toglie | Quanto |
 |---|---|---|
 | **Sonno** della notte, dal telefono (`HealthSleepService`) | sotto le 7 ore / sotto le 6 / sotto le 5 | −5 / −10 / −15 |
-| … senza il telefono, la **qualità del sonno** del check-up | 2 su 5 / 1 su 5 | −5 / −10 |
+| … senza il telefono, la **qualità del sonno** del check-up, solo se è di oggi (01/12: quello di ieri racconta la notte prima) | 2 su 5 / 1 su 5 | −5 / −10 |
 | **Check-up** (l'ultimo, entro 48 ore): fatica | 4 su 5 / 5 su 5 | −5 / −10 |
 | Check-up: indolenzimento generale (le zone vanno nel dolore equivalente, §3.2) | 4 o 5 su 5 | −5 |
 | **Andamento dei passi**: media degli ultimi 3 giorni contro quella dei 28 | oltre il 150% e sopra 15.000 al giorno (carico che l'allenamento non registra) | −5 |
@@ -127,7 +127,7 @@ vero: la seduta di cui si parla è quella dopo l'allenamento.
 `TrainingWeek.lastDayTheCoachChanges`).
 > **Fatto diversamente (29/10, fase B)**: la regola della §3.2 guarda **solo le sedute di oggi**. «Il giorno prima» di una
 > seduta di giovedì è un mercoledì che non è ancora successo; domani la ricalcola l'apertura di domani. E fra le azioni della
-> §3.5 la carta usa `EASE` e `SKIP`: `MOVE` resta della pagina degli orari e della chat. La palestra salta e non si accorcia
+> §3.5 la carta usa `EASE` e `SKIP`: `MOVE` resta della pagina degli orari e della chat. La palestra salta (dal 01/12 solo per la stanchezza: un dolore lì lo legge la seduta, DA-FARE §115 B) e non si accorcia
 > (il 20% in meno di una scheda è esercizio per esercizio, nella seduta). `docs/DECISIONI.md` 2026-10-29 (8).
 > **E nella seduta c'è dal 02/11**: fino ad allora la frase qui sopra lo prometteva e il tracker non lo faceva. È l'avviso sopra
 > l'esercizio (`GymPain`), con la stessa tabella della §3.2 e l'anello: «Usa 50 kg» / «Tieni 62,5 kg», e «Fallo con …» quando la

@@ -34,7 +34,25 @@ class TheConditionSeesWhatTheLoadCannotTest {
 
     private static ConditionToday of(Integer sleepMinutes, DailyCheckInView checkUp, StepsAverage lastThree,
             StepsAverage usual, int worstPain, boolean injured) {
-        return Condition.of(sleepMinutes, checkUp, lastThree, usual, worstPain, injured);
+        return Condition.of(sleepMinutes, checkUp, YESTERDAY.plusDays(1), lastThree, usual, worstPain, injured);
+    }
+
+    /**
+     * 01/12, Davide: il sonno non arrivato e il check-up di oggi «Da fare», e «Cosa ho guardato» diceva il sonno «in ordine»:
+     * la qualità era quella del check-up di ieri, cioè la notte di due giorni fa. La fatica e l'indolenzimento di ieri
+     * valgono ancora (48 ore, regola di Davide); il sonno no, e il check-up si sa che non è di oggi.
+     */
+    @Test
+    @DisplayName("il check-up di ieri: la fatica conta ancora, il sonno detto lì no, e si sa che non è di oggi")
+    void yesterdaysCheckUpSaysNothingOfLastNight() {
+        DailyCheckInView yesterdays = new DailyCheckInView(YESTERDAY, 1, 4, 2, 2, 3, Set.of(), null, Instant.now());
+
+        ConditionToday today = of(null, yesterdays, null, null, 0, false);
+
+        assertThat(today.reasons()).containsExactly(Reason.FATIGUE_4);
+        assertThat(today.missing()).contains(Source.SLEEP).doesNotContain(Source.CHECK_UP);
+        assertThat(today.checkUpToday()).isFalse();
+        assertThat(of(null, checkUp(1, 4, 2), null, null, 0, false).checkUpToday()).isTrue();
     }
 
     @Test
@@ -127,6 +145,25 @@ class TheConditionSeesWhatTheLoadCannotTest {
 
         assertThat(rested(thirty).readiness()).isEqualTo(70);
         assertThat(rested(thirty).readinessNote()).isEqualTo("body.good");
+    }
+
+    /**
+     * 01/12, Davide con il polpaccio a 8: l'anello a 83 diceva «Pronto a spingere», e sotto «Hai recuperato: puoi allenarti
+     * come vuoi» con la seduta di qualità «il giorno giusto». Il dolore toglie i suoi 10 punti (Davide), e la parola, la
+     * frase e il consiglio non sono più quelli di chi è pronto.
+     */
+    @Test
+    @DisplayName("un dolore forte aperto: a 90 l'anello non è «pronto a spingere», al più «buona condizione»")
+    void aStrongPainIsNeverReady() {
+        DashboardSummary hurting = rested(new ConditionToday(List.of(Reason.PAIN_STRONG), Set.of()));
+
+        assertThat(hurting.readiness()).as("i dieci punti restano").isEqualTo(90);
+        assertThat(hurting.readinessLabel()).isEqualTo("good");
+        assertThat(hurting.readinessNote()).isEqualTo("body.good");
+        assertThat(rested(new ConditionToday(List.of(Reason.PAIN_MODERATE), Set.of())).readinessLabel())
+                .as("un dolore medio non cambia la parola").isEqualTo("ready");
+        assertThat(rested(new ConditionToday(List.of(Reason.PAIN_STRONG, Reason.SLEEP_UNDER_5, Reason.FATIGUE_5),
+                Set.of())).readinessLabel()).as("sotto la fascia resta la sua").isEqualTo("good");
     }
 
     @Test

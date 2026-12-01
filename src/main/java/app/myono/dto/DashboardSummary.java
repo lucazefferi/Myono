@@ -625,13 +625,24 @@ public record DashboardSummary(
      * stessa condizione, e la fascia è quella che si spiega con i numeri. Ora una settimana vuota è «pronto a spingere»
      * come ogni 100.
      *
-     * @return an i18n key suffix: {@code ready} (80 e oltre, «Pronto a spingere»), {@code good} (60-79),
-     *     {@code caution} (40-59), {@code easeOff} (20-39, «Consigliato il riposo»), {@code rest} (sotto 20, «Riposo
-     *     assoluto») or {@code unknown}
+     * <p><b>Con un dolore forte aperto non si è «pronti a spingere»</b> (01/12): il dolore toglie 10 punti, e da 93 restava 83,
+     * con sotto «Hai recuperato: puoi allenarti come vuoi» e la seduta di qualità «è il giorno giusto» mentre il polpaccio
+     * era a 8. La parola, la frase e il consiglio leggono tutti questa ({@link #readinessNote()}, {@code readiness-hero.html}).
+     *
+     * @return an i18n key suffix: {@code ready} (80 e oltre, «Pronto a spingere», mai con un dolore forte aperto),
+     *     {@code good} (60-79), {@code caution} (40-59), {@code easeOff} (20-39, «Consigliato il riposo»), {@code rest}
+     *     (sotto 20, «Riposo assoluto») or {@code unknown}
      */
     public String readinessLabel() {
         Integer score = readiness();
-        return score == null ? "unknown" : bandOf(score);
+        return score == null ? "unknown" : labelOf(score, condition);
+    }
+
+    /** La fascia del punteggio, e con un dolore forte aperto al più «buona condizione»: la regola sola dell'anello. */
+    static String labelOf(int score, ConditionToday condition) {
+        String band = bandOf(score);
+        boolean strongPain = condition != null && condition.reasons().contains(ConditionToday.Reason.PAIN_STRONG);
+        return "ready".equals(band) && strongPain ? "good" : band;
     }
 
     /**

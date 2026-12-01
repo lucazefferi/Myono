@@ -77,7 +77,7 @@ public class Condition {
         int worstPain = pains.openFor(userId).stream()
                 .mapToInt(app.myono.repository.PainReportRepository.PainReport::intensity).max().orElse(0);
         return of(sleep.nightForTheCondition(userId, today).orElse(null),
-                checkIns.recent(userId).orElse(null),
+                checkIns.recent(userId).orElse(null), clock.wakingDay(userId),
                 steps.averageForTheCondition(userId, today, STEPS_RECENT_DAYS).orElse(null),
                 steps.averageForTheCondition(userId, today, STEPS_USUAL_DAYS).orElse(null),
                 worstPain, injuries.countByUserIdAndResolvedOnIsNull(userId) > 0);
@@ -87,21 +87,25 @@ public class Condition {
      * I motivi di oggi dai fatti, senza leggere niente: le regole della §3.0 una per riga.
      *
      * @param sleepMinutes la notte appena passata, dal telefono, o null
-     * @param checkUp      l'ultimo check-up entro 48 ore, o null
+     * @param checkUp      l'ultimo check-up entro 48 ore, o null: la fatica e l'indolenzimento valgono per 48 ore
+     *                     (Davide), il sonno solo per la notte che racconta
+     * @param today        il giorno dell'atleta come lo conta il check-up ({@link AthleteClock#wakingDay})
      * @param lastThree    i passi medi dei tre giorni finiti ieri, o null
      * @param usual        i passi medi dei ventotto giorni finiti ieri, o null
      * @param worstPain    l'ultimo numero del dolore aperto più forte, 0 senza dolori
      * @param injured      se c'è un infortunio aperto
      */
-    static ConditionToday of(Integer sleepMinutes, DailyCheckInView checkUp, StepsAverage lastThree,
+    static ConditionToday of(Integer sleepMinutes, DailyCheckInView checkUp, LocalDate today, StepsAverage lastThree,
             StepsAverage usual, int worstPain, boolean injured) {
         List<Reason> reasons = new ArrayList<>();
         Set<Source> missing = EnumSet.noneOf(Source.class);
+        boolean checkUpToday = checkUp != null && checkUp.day() != null && checkUp.day().equals(today);
 
         // Il sonno del telefono vince sulla qualità detta: è una misura, e contarle tutte e due sarebbe la stessa notte due
-        // volte.
+        // volte. E la qualità detta vale solo nel check-up di oggi (01/12): quello di ieri racconta la notte di due giorni
+        // fa, e con il telefono che non aveva mandato niente «Cosa ho guardato» diceva il sonno «in ordine».
         Optional<Reason> night = sleepMinutes != null && sleepMinutes > 0 ? sleepOf(sleepMinutes)
-                : checkUp != null ? qualityOf(checkUp.sleepQuality()) : null;
+                : checkUpToday ? qualityOf(checkUp.sleepQuality()) : null;
         if (night == null) {
             missing.add(Source.SLEEP);
         } else {
@@ -137,7 +141,7 @@ public class Condition {
         if (injured) {
             reasons.add(Reason.INJURY);
         }
-        return new ConditionToday(reasons, missing, checkUp == null ? null : checkUp.updatedAt());
+        return new ConditionToday(reasons, missing, checkUp == null ? null : checkUp.updatedAt(), checkUpToday);
     }
 
     /**

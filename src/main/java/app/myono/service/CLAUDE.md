@@ -361,7 +361,11 @@ detto: le sedute tagliate tornano), dal settimo si chiude per la strada di «Pas
 (30/11, V266, `InjuryNature`, letta con la cadenza): dopo, contati dal più recente fra il suo inizio, il giorno in cui è stato registrato e un dolore aperto nella zona, non toglie
 più niente e si allena con attenzione. Chi legge un infortunio aperto per limitare qualcosa chiede `InjuryWindow.stillLimits`, che dice di no anche per uno con cui l'atleta
 convive (V268, `markLivesWithInjury`): lì resta solo il divieto del lavoro pesante sulla zona. Una zona con un dolore o
-un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore.
+un infortunio aperto non la chiede anche `NoteFollowUp`: una domanda sola sullo stesso dolore. **E il controllo del mattino
+non contraddice la chat** (01/12, Davide con il polpaccio a 8 e «Oggi è meglio saltare la palestra»): in palestra il dolore
+segnalato non decide la carta (`WeekAdaptation`, la seduta si alleggerisce da sé, §115 B), un dolore per cui una seduta è già
+stata alleggerita non la decide di nuovo (`WeekRearrangementService.easedForAPain`), e un dolore si dice con il suo lato,
+anche al modello. Una superficie nuova che propone sulle sedute per un dolore guarda le stesse due cose.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
 OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*). Per Java: chi

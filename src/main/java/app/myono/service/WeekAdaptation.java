@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import app.myono.model.BodyArea;
 import app.myono.model.SportType;
+import app.myono.repository.PlannedSessionEaseRepository;
 import app.myono.repository.PainReportRepository.PainReport;
 
 /**
@@ -41,8 +42,13 @@ import app.myono.repository.PainReportRepository.PainReport;
  * <p><b>Fuori, di proposito</b>: la gara, che non si tocca; e il 20% in meno della palestra, che si fa esercizio per
  * esercizio nella seduta e non da qui: dal 02/11 lo fa {@link GymPain#forWorkout}, con {@link #equivalent} e le zone di
  * {@link RecentlyTrained} - fino ad allora questa frase lo prometteva e il tracker non lo faceva. Una palestra che carica
- * una zona stanca con la condizione sotto 35 salta come le altre. Pura: niente database, niente atleta, come
- * {@link PainAdaptation}.
+ * una zona stanca con la condizione sotto 35 salta come le altre. <b>Il dolore segnalato, in palestra, qui non conta</b>
+ * (01/12): un dolore forte toglie solo il lavoro pesante della zona e la seduta si alleggerisce da sé (DA-FARE §115 B,
+ * {@link GymCatalogue}, {@link GymPain}); con il polpaccio a 8 la carta diceva «Oggi è meglio saltare la palestra» mentre
+ * la chat diceva di tenerla. E <b>un dolore per cui la seduta è già stata alleggerita</b> (dalla chat o dalla home: la riga
+ * di {@code planned_session_eases} con il suo nome) non la decide una seconda volta: la carta restava aperta, con
+ * «Applica», su una seduta già cambiata per lo stesso dolore. Una seduta tolta non c'è: non è più da fare. Pura: niente
+ * database, niente atleta, come {@link PainAdaptation}.
  */
 final class WeekAdaptation {
 
@@ -132,6 +138,18 @@ final class WeekAdaptation {
      */
     static List<Decision> today(LocalDate today, int condition, Worked worked, List<PainReport> pains,
             List<PainAdaptation.Planned> planned, Map<UUID, Set<BodyArea>> gymZones) {
+        return today(today, condition, worked, pains, planned, gymZones, Map.of());
+    }
+
+    /**
+     * Lo stesso, sapendo per quale dolore le sedute di oggi sono già state alleggerite.
+     *
+     * @param easedFor per seduta, il dolore che l'ha già alleggerita ({@code planned_session_eases}, V194): quel dolore non
+     *                 la decide di nuovo
+     */
+    static List<Decision> today(LocalDate today, int condition, Worked worked, List<PainReport> pains,
+            List<PainAdaptation.Planned> planned, Map<UUID, Set<BodyArea>> gymZones,
+            Map<UUID, PlannedSessionEaseRepository.ForPain> easedFor) {
         List<Decision> decisions = new ArrayList<>();
         if (!worked.any()) {
             return decisions;
@@ -152,8 +170,12 @@ final class WeekAdaptation {
                 if (tired == 0) {
                     continue;
                 }
-                int hurts = pains.stream().filter(pain -> pain.area() == area).mapToInt(PainReport::intensity).max()
-                        .orElse(0);
+                // In palestra il dolore lo legge la seduta (§115 B); e il dolore che l'ha già alleggerita non conta due volte.
+                PlannedSessionEaseRepository.ForPain already = easedFor.get(session.id());
+                int hurts = gym ? 0 : pains.stream().filter(pain -> pain.area() == area)
+                        .filter(pain -> already == null || already.area() != pain.area()
+                                || already.side() != pain.side())
+                        .mapToInt(PainReport::intensity).max().orElse(0);
                 int value = Math.max(tired, hurts);
                 if (value > highest) {
                     highest = value;

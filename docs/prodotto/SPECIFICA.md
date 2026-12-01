@@ -691,10 +691,21 @@ informativo senza vendor lock-in.
 > «salta»), «Cosa ho guardato» (carico, condizione, sonno, check-up, dolori, pasti, passi, ognuno con un pallino: ha pesato, in
 > ordine, mancava) e due comandi, **«Approva»** e **«Lascia com'è»**. Mai una soglia o una regola sulla carta. Decide Java: il
 > giorno prima con la condizione sotto 35 la seduta salta, nei due giorni prima con la condizione sotto 50 o il giorno prima con
-> 50 o più si accorcia del 20%; la palestra salta e non si accorcia, una gara non si tocca, le sedute scritte a mano nemmeno. Il
+> 50 o più si accorcia del 20%; la palestra salta solo per la stanchezza e non si accorcia (un dolore lì lo legge la seduta, [v4.661]), una gara non si tocca, le sedute scritte a mano nemmeno. Il
 > perché lo scrive il modello al più una volta al giorno, o la frase fissa di Java. «Approva» cambia la seduta solo se la
 > giornata è ancora quella che la carta mostrava; scelto, la carta non torna finché i fatti non cambiano. Finché «Come va?»
 > chiede un dolore la carta non c'è: arriva detto il numero. La carta arriva dopo la pagina, e senza script non c'è. `docs/DECISIONI.md`, 2026-10-29 (8); `docs/lavoro/SETTIMANA-ADATTIVA.md` §3 e §5.
+
+> **[v4.661] (2026-12-01)** **Il controllo del mattino e l'anello con un dolore forte.** Un dolore segnalato non fa più
+> saltare la palestra: la seduta resta, e si alleggerisce da sé sugli esercizi che caricano la zona, come dice la chat - *fino
+> alla v4.660 un dolore da 6 sulla zona diceva «Oggi è meglio saltare la palestra»*; la stanchezza con la condizione sotto 35
+> la fa saltare come prima. Una seduta già alleggerita per lo stesso dolore (dalla chat o dalla home) non si ripropone per
+> quel dolore. Il dolore si dice con il lato, nella riga della seduta («Dolore: polpaccio, lato destro») e nei fatti del
+> perché. Il sonno detto nel check-up conta solo se il check-up è di oggi, e «Cosa ho guardato» dice il check-up di ieri «non
+> ancora fatto oggi» (o «non ancora fatto oggi; dal precedente: …» quando la sua fatica pesa ancora), non «in ordine»; la
+> fatica e l'indolenzimento del check-up valgono 48 ore come prima. **Con un dolore forte aperto la parola sotto l'anello non
+> è mai «Pronto a spingere»**: da 80 in su è «Buona condizione», con la sua frase e il suo consiglio; il dolore toglie sempre
+> 10 punti (`docs/DECISIONI.md`, 2026-12-01 (2)).
 
 > **[v4.299] (2026-10-29)** **La condizione fisica non è più il carico da solo**: al carico (la settimana meno la fatica dei
 > tre giorni) toglie fino a 30 punti per una notte sotto le 7, 6 o 5 ore (−5, −10, −15; senza il telefono il sonno del
@@ -737,7 +748,7 @@ informativo senza vendor lock-in.
 > 2026-10-02 (4).
 
 > **[v4.70] (2026-10-03)** **La parola sotto l'anello ha cinque fasce**, al posto delle quattro (Pronto da 75,
-> Attenzione da 45 a 74, Rallenta sotto): da 80 «Pronto a spingere», da 60 «Buona condizione», da 40 «Attenzione»,
+> Attenzione da 45 a 74, Rallenta sotto): da 80 «Pronto a spingere» (mai con un dolore forte aperto, [v4.661]), da 60 «Buona condizione», da 40 «Attenzione»,
 > da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». ~~«Riposato» e «Dati assenti» restano.~~ Il «?» le elenca,
 > e non dice più che il numero scende stando fermi. `docs/DECISIONI.md`, 2026-10-03.
 > **[v4.84] (2026-10-03)** **«Riposato» non c'è più**: una settimana senza allenamenti è la fascia del suo punteggio,

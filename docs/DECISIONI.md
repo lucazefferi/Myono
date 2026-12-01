@@ -683,6 +683,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (2) — Analisi e referti in «I tuoi consensi»: un interruttore ciascuno, che è il consenso, e nessun secchiello
 - 2026-11-30 (8) — Il dolore calibrato: prudente quanto serve, non di più
 - 2026-11-30 (11) — La revisione del dolore calibrato: le sedute tornano col dolore che scende, i giorni da spuntare tornano, un fuso solo
+- 2026-12-01 (2) — Il mattino con un dolore forte: la palestra resta, il lato si dice, niente proposta due volte, il check-up di ieri non è «in ordine», l'anello non è «pronto»
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -56213,3 +56214,68 @@ Il campo nascosto non sopravvive a un rifiuto del modulo: lì la scelta si ridic
 **Non fatto, e perché.** La proposta in sessione resta finché non se ne chiede un'altra: tornare al modulo non la butta, così
 «Indietro» del browser la ritrova. Le parole di un giro di «Rifai la proposta» rimaste nel riquadro di una proposta di prima
 del rilascio tornano nel modulo come testo del riquadro, e si leggono come sempre.
+
+## 2026-12-01 (2) — Il mattino con un dolore forte: la palestra resta, il lato si dice, niente proposta due volte, il check-up di ieri non è «in ordine», l'anello non è «pronto»
+
+**Cosa non andava.** Luca, 01/12, con le catture della Home di Davide: *«Non ci siamo proprio, ho segnalato dolore forte al
+polpaccio [...] c'è scritto in ordine [...] quando in realtà non sono ancora entrati»*. Davide aveva detto in chat «Polpaccio,
+lato destro: 8 su 10»; la chat aveva proposto di togliere o ridurre le corse e di tenere le palestre alleggerite sulla zona
+(2026-11-30 (8), B), e lui aveva risposto «Toglile». Sulla Home, intanto, cinque cose dicevano il contrario o il falso:
+
+- la carta del mattino diceva **«Oggi è meglio saltare la palestra»**: `WeekAdaptation` prendeva il più alto fra la stanchezza
+  della zona e il dolore segnalato, e da 6 la fascia forte faceva saltare qualunque seduta, palestra compresa - contro la B
+  del 30/11, per cui in palestra un dolore forte toglie solo il lavoro pesante della zona;
+- il perché scritto dal modello chiedeva **«polpaccio destro o sinistro?»**: nei fatti del prompt (`MorningCheck.forTheModel`)
+  il dolore era «calf 8/10», senza il lato che Davide aveva detto;
+- la carta restava aperta con «Approva» e «Lascia com'è» **dopo che la chat aveva già cambiato le sedute per lo stesso
+  dolore**: una corsa già alleggerita per il polpaccio poteva tornare proposta da saltare per lo stesso polpaccio;
+- «Cosa ho guardato» diceva **Sonno «in ordine» e Check-up «in ordine»** con il sonno della notte non arrivato (0h 00m) e il
+  check-up di oggi «Da fare»: `Condition.of` legge l'ultimo check-up entro 48 ore (quello di ieri, regola di Davide per la
+  fatica e l'indolenzimento) e, senza il sonno del telefono, ne prendeva la qualità del sonno - la notte di due giorni fa;
+- l'anello diceva **«Pronto a spingere» (83)** e sotto *«Hai recuperato: puoi allenarti come vuoi. Consiglio tecnico: se oggi
+  hai una seduta di qualità [...] è il giorno giusto»*, con un dolore 8 aperto: un dolore forte toglie 10 punti
+  (`Reason.PAIN_STRONG`), e da 93 restava sopra 80.
+
+Luca, sulle correzioni della carta: *«Tutte e quattro»*; e l'anello deciso con loro.
+
+**Cosa cambia.**
+
+1. **In palestra il dolore segnalato non decide la carta** (`WeekAdaptation.today`): per una seduta di palestra conta solo la
+   stanchezza della zona, e la seduta si alleggerisce da sé sugli esercizi che caricano la zona (`GymCatalogue`, `GymPain`),
+   come dice la chat. La forma scelta è la più semplice: per la palestra la carta non propone niente, invece di una riga «la
+   tengo, alleggerita»; il come lo dice l'allenamento quando si apre. La palestra con la condizione sotto 35 e la zona allenata
+   ieri salta come prima, per la stanchezza. Le altre sedute restano con la regola di sempre.
+2. **Il lato del dolore va al modello e sulla carta**: «Pain they reported: right calf 8/10», e «because right calf hurt» nella
+   riga della seduta che cambia (`MorningCheck.painInEnglish`); sulla carta «Dolore: polpaccio, lato destro · condizione 42»
+   (`PainAdaptation.label`, la stessa di «Cosa ho guardato»).
+3. **Una seduta già alleggerita per lo stesso dolore non si ripropone per quel dolore**: il controllo del mattino chiede per
+   quale dolore le sedute di oggi sono già state alleggerite (`WeekRearrangementService.easedForAPain`, dalla riga di
+   `planned_session_eases` con il nome del dolore, V194, solo per le sedute ancora com'erano dopo l'alleggerimento), e quel
+   dolore - stessa zona e stesso lato - non entra nel conto di quella seduta. La stanchezza della zona sì: una corsa alleggerita
+   per il polpaccio, con le gambe di ieri e la condizione sotto 50, resta un'«alleggerisco» se c'è ancora da togliere, e
+   `alreadyEased` la tace se è già lì. Le sedute tolte con «Toglile» non c'erano già: non sono più da fare.
+4. **Il sonno del check-up conta solo se il check-up è di oggi** (`Condition.of`, con il giorno del check-up dell'atleta,
+   `AthleteClock.wakingDay`): senza il telefono e con il check-up di ieri il sonno è «non arrivato dal telefono», e la «?»
+   dell'anello lo dice mancante. La fatica e l'indolenzimento del check-up di ieri valgono 48 ore come prima (regola di
+   Davide, non toccata). `ConditionToday.checkUpToday` dice se il check-up letto è di oggi, e la riga «Check-up» di «Cosa ho
+   guardato» (`MorningCheck.checkUpRow`) per uno che non lo è dice **«non ancora fatto oggi»**, o **«non ancora fatto oggi; dal
+   precedente: stanco secondo il check-up»** quando la sua fatica pesa ancora (chiave nuova `morning.looked.checkup.earlier`,
+   nelle due lingue). Mai «in ordine» per un check-up che non è di oggi.
+5. **Con un dolore forte aperto la parola sotto l'anello non è «Pronto a spingere»**: `DashboardSummary.labelOf`, una regola
+   sola, porta «ready» a «good» quando fra i motivi c'è `PAIN_STRONG`. La leggono la parola, la frase sotto
+   (`readinessNote`: «Oggi il corpo è un po' sotto [...] Puoi allenarti come previsto, senza aggiungere altro», o quella della
+   fatica) e il consiglio tecnico (`tip.good`). I 10 punti restano: li ha decisi Davide. Sotto 80 la fascia è quella del
+   punteggio.
+
+**Provato**, ogni prova vista rossa togliendo la sua correzione: `WeekAdaptationTest.aStrongPainKeepsTheGym` e
+`aSessionEasedForThePainIsNotProposedAgain`, `TheMorningCheckTest.theModelKnowsTheSide`, `aPainIsSaidInWords` (ora con il
+lato), `aSessionEasedForThePainIsLeftToTheTiredness` e `yesterdaysCheckUpIsNotInOrder`,
+`TheConditionSeesWhatTheLoadCannotTest.yesterdaysCheckUpSaysNothingOfLastNight` e `aStrongPainIsNeverReady`.
+
+**Non fatto, e detto.**
+- La frase fissa del perché (`morning.why.*`, quando il modello non risponde) dice «Le zone allenate ieri (…) sono ancora
+  cariche» anche quando la seduta l'ha decisa un dolore: non era fra le cose chieste, e resta da rivedere.
+- La «?» dell'anello non dice che un dolore forte tiene la parola sotto «Pronto a spingere»: elenca i motivi e i punti come
+  prima.
+- Il costruttore di `ConditionToday` senza il momento del check-up (le prove, e `none()`) prende per «di oggi» un check-up che
+  non manca, come prima del 01/12.

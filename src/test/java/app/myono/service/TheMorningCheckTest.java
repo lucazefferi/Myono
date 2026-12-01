@@ -125,7 +125,64 @@ class TheMorningCheckTest {
                 TODAY.minusDays(1).atTime(20, 0).atZone(NOW.zone()).toInstant())));
 
         assertThat(card().changes()).singleElement().satisfies(change -> assertThat(change.sub())
-                .isEqualTo("Dolore: polpaccio · condizione 42"));
+                .isEqualTo("Dolore: polpaccio, lato destro · condizione 42"));
+    }
+
+    /**
+     * 01/12, Davide: «Polpaccio, lato destro: 8 su 10», e il perché scritto dal modello chiedeva «polpaccio destro o
+     * sinistro?»: nei fatti che riceveva il lato non c'era.
+     */
+    @Test
+    @DisplayName("al modello il dolore con il lato, anche nella riga della seduta che cambia")
+    void theModelKnowsTheSide() {
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new PainReportRepository.PainReport(
+                app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, TODAY.minusDays(1),
+                TODAY.minusDays(1).atTime(20, 0).atZone(NOW.zone()).toInstant())));
+
+        String facts = morning.forTheModel(morning.facts(ATHLETE, NOW).orElseThrow(), Locale.ITALIAN);
+
+        assertThat(facts).contains("Pain they reported: right calf 8/10.").contains("because right calf hurt.");
+    }
+
+    /**
+     * 01/12: la chat aveva già cambiato le ripetute per il polpaccio destro, e la carta le proponeva da saltare per lo
+     * stesso dolore. Il controllo del mattino chiede per quale dolore le sedute di oggi sono già state alleggerite.
+     */
+    @Test
+    @DisplayName("una seduta già alleggerita per lo stesso dolore: il dolore non la decide di nuovo")
+    void aSessionEasedForThePainIsLeftToTheTiredness() {
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new PainReportRepository.PainReport(
+                app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, TODAY.minusDays(1),
+                TODAY.minusDays(1).atTime(20, 0).atZone(NOW.zone()).toInstant())));
+        when(rearrangement.easedForAPain(eq(ATHLETE), any())).thenReturn(java.util.Map.of(quality.id(),
+                new app.myono.repository.PlannedSessionEaseRepository.ForPain(app.myono.model.BodyArea.CALF,
+                        app.myono.model.BodyArea.Side.RIGHT)));
+
+        assertThat(morning.facts(ATHLETE, NOW).orElseThrow().decisions()).singleElement().satisfies(d -> {
+            assertThat(d.fromPain()).isFalse();
+            assertThat(d.action()).as("le gambe di ieri, con la condizione 42: solo il 20% in meno")
+                    .isEqualTo(WeekAdaptation.Action.EASE);
+        });
+    }
+
+    /**
+     * 01/12, Davide: il sonno non arrivato (0h 00m) e il check-up di oggi «Da fare», e «Cosa ho guardato» diceva Sonno «in
+     * ordine» e Check-up «in ordine»: era il check-up di ieri.
+     */
+    @Test
+    @DisplayName("il check-up di ieri: la riga non dice «in ordine», dice che oggi non è fatto")
+    void yesterdaysCheckUpIsNotInOrder() {
+        when(summary.condition()).thenReturn(new ConditionToday(List.of(), Set.of(ConditionToday.Source.SLEEP,
+                ConditionToday.Source.STEPS), null, false));
+        assertThat(card().looked().get(3)).satisfies(row -> {
+            assertThat(row.text()).isEqualTo("non ancora fatto oggi");
+            assertThat(row.state()).isEqualTo(MorningCard.State.MISSING);
+        });
+        assertThat(card().looked().get(2).text()).isEqualTo("non arrivato dal telefono");
+
+        when(summary.condition()).thenReturn(new ConditionToday(List.of(ConditionToday.Reason.FATIGUE_4),
+                Set.of(ConditionToday.Source.SLEEP, ConditionToday.Source.STEPS), null, false));
+        assertThat(card().looked().get(3).text()).isEqualTo("non ancora fatto oggi; dal precedente: stanco secondo il check-up");
     }
 
     @Test

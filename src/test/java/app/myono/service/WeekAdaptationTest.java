@@ -16,6 +16,7 @@ import app.myono.model.BodyArea;
 import app.myono.model.SessionKind;
 import app.myono.model.SportType;
 import app.myono.repository.PainReportRepository.PainReport;
+import app.myono.repository.PlannedSessionEaseRepository;
 import app.myono.service.WeekAdaptation.Action;
 import app.myono.service.WeekAdaptation.Decision;
 import app.myono.service.WeekAdaptation.Worked;
@@ -131,6 +132,47 @@ class WeekAdaptationTest {
         assertThat(WeekAdaptation.today(TODAY, 42, QUADS_YESTERDAY, List.of(), List.of(gym), zones)).isEmpty();
         assertThat(WeekAdaptation.today(TODAY, 30, QUADS_YESTERDAY, List.of(), List.of(gym), Map.of()))
                 .as("una scheda di cui non si sa cosa carica non si tocca").isEmpty();
+    }
+
+    /**
+     * 01/12, Davide: «Polpaccio, lato destro: 8 su 10», la chat tiene le palestre alleggerite sulla zona (DA-FARE §115 B), e
+     * la carta del mattino diceva «Oggi è meglio saltare la palestra». In palestra il dolore lo legge la seduta; la
+     * stanchezza sotto 35 la fa saltare come prima.
+     */
+    @Test
+    @DisplayName("la palestra con un dolore forte sulla zona: non salta, la seduta si alleggerisce da sé; la stanchezza sotto 35 sì")
+    void aStrongPainKeepsTheGym() {
+        UUID legs = UUID.randomUUID();
+        PainAdaptation.Planned gym = new PainAdaptation.Planned(UUID.randomUUID(), SportType.STRENGTH,
+                SessionKind.STRENGTH, TODAY, null, (short) 60, legs);
+        Map<UUID, Set<BodyArea>> zones = Map.of(legs, Set.of(BodyArea.CALF));
+        Worked calves = new Worked(Set.of(BodyArea.CALF), Set.of());
+        List<PainReport> calf = List.of(new PainReport(BodyArea.CALF, BodyArea.Side.RIGHT, 8, TODAY,
+                java.time.Instant.parse("2026-10-29T07:00:00Z")));
+
+        assertThat(WeekAdaptation.today(TODAY, 83, calves, calf, List.of(gym), zones)).isEmpty();
+        assertThat(WeekAdaptation.today(TODAY, 30, calves, calf, List.of(gym), zones)).singleElement()
+                .satisfies(d -> assertThat(d.fromPain()).as("salta per la stanchezza, non per il dolore").isFalse());
+    }
+
+    /**
+     * 01/12: la chat aveva già alleggerito la corsa per il polpaccio destro, e la carta del mattino la proponeva da saltare
+     * per lo stesso dolore. La seduta già cambiata per quel dolore non si ripropone; per un altro dolore sì.
+     */
+    @Test
+    @DisplayName("una corsa già alleggerita per lo stesso dolore: niente proposta; per un altro dolore sì")
+    void aSessionEasedForThePainIsNotProposedAgain() {
+        PainAdaptation.Planned eased = new PainAdaptation.Planned(UUID.randomUUID(), SportType.RUNNING,
+                SessionKind.EASY_RUN, TODAY, new BigDecimal("8"), (short) 50, null, new BigDecimal("10"), null);
+        Worked calves = new Worked(Set.of(BodyArea.CALF), Set.of());
+        List<PainReport> calf = List.of(new PainReport(BodyArea.CALF, BodyArea.Side.RIGHT, 8, TODAY,
+                java.time.Instant.parse("2026-10-29T07:00:00Z")));
+
+        assertThat(WeekAdaptation.today(TODAY, 83, calves, calf, List.of(eased), Map.of(), Map.of(eased.id(),
+                new PlannedSessionEaseRepository.ForPain(BodyArea.CALF, BodyArea.Side.RIGHT)))).isEmpty();
+        assertThat(WeekAdaptation.today(TODAY, 83, calves, calf, List.of(eased), Map.of(), Map.of(eased.id(),
+                new PlannedSessionEaseRepository.ForPain(BodyArea.CALF, BodyArea.Side.LEFT)))).singleElement()
+                .satisfies(d -> assertThat(d.action()).isEqualTo(Action.SKIP));
     }
 
     @Test
