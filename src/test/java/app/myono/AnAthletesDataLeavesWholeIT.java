@@ -50,10 +50,11 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
      * Le tabelle che non escono, e il perché: non sono dati che l'atleta ci ha dato, o sono una chiave.
      * {@code persistent_logins} è il segreto del «ricordami», {@code exercise_catalog} il catalogo degli
      * esercizi, lo stesso per tutti, {@code app_releases} il numero delle versioni del sito (V202, 04/11),
-     * {@code feature_uses} i contatori senza chi della pagina «App» (V246).
+     * {@code feature_uses} i contatori senza chi della pagina «App» (V246), {@code ai_cost_days} la spesa del modello di
+     * ogni giorno della pagina «Costi», senza chi (V270, 01/12).
      */
     private static final Set<String> NOT_EXPORTED = Set.of("flyway_schema_history", "persistent_logins",
-            "exercise_catalog", "app_releases", "feature_uses");
+            "exercise_catalog", "app_releases", "feature_uses", "ai_cost_days");
 
     /**
      * Le colonne che non escono. L'hash della password e il gettone di un lavoro di
