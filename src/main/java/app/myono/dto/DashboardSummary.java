@@ -444,7 +444,9 @@ public record DashboardSummary(
     String factsFingerprintAt(Instant now) {
         Integer ring = readinessAt(now);
         String facts = weekPercent() + "/" + (isAgainstPlan() ? "plan" : "usual")
-                + "/" + (ring == null ? null : bandOf(ring))
+                // La parola dell'anello, non la fascia nuda (revisione del 01/12): con un dolore forte «pronto» diventa
+                // «buona», e un consiglio scritto per chi è pronto non deve restare sotto.
+                + "/" + (ring == null ? null : labelOf(ring, condition))
                 // Il sonno o i passi che arrivano cambiano quello che il consiglio sa, anche con la fascia ferma (19/11, Davide:
                 // «è arrivato il sonno, i passi [...] e ancora il messaggio è bloccato»): una volta per fonte al giorno.
                 + "/" + (condition == null ? "" : condition.missingInOrder())

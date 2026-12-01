@@ -660,8 +660,12 @@ public class ChatService {
             }
             boolean rejectedOutput = crossing != CoachTopicPolicy.Crossing.NONE;
             if (!rejectedOutput) {
-                // La chiusura fissa esce dal testo (01/12): con una diagnosi la dice la nota, una volta sola e sotto.
-                answer = CoachTopicPolicy.withoutTheClosing(answer);
+                // La chiusura fissa esce dal testo (01/12): con una diagnosi la dice la nota, una volta sola e sotto. E se il
+                // modello l'aveva scritta, la nota c'è anche senza il verdetto del controllo (spento, o un OK): tolta e non
+                // rimessa, il richiamo al medico spariva (revisione del 01/12).
+                String withoutClosing = CoachTopicPolicy.withoutTheClosing(answer);
+                diagnosis |= !java.util.Objects.equals(withoutClosing, answer);
+                answer = withoutClosing;
                 // Le date in numeri rimaste nella risposta, nelle parole dei giorni rispetto a oggi (28/10, Luca: «Basta
                 // menzionare le date numeriche»): si salvano cosi', perche' «ieri» e' vero il giorno in cui e' scritto.
                 answer = DaysInWords.inWords(answer, now.today(), language.of(userId));
@@ -682,6 +686,9 @@ public class ChatService {
             // summary and one localised question. The later "sì" can therefore refer to only this.
             // Tranne la lettura di uno screen, che resta sopra al riepilogo (keepsTheReading).
             boolean serverWrote = rejectedOutput;
+            // La lettura del modello rimasta sopra al riepilogo porta la sua nota (revisione del 01/12): la chiusura le è stata
+            // tolta, e senza la nota non avrebbe né l'una né l'altra.
+            boolean keptTheReading = false;
             if (!rejectedOutput && pendingBefore.isEmpty()) {
                 Optional<CoachPendingActions.Pending> proposed =
                         actionTurns.current(userId, conversation.getId());
@@ -689,8 +696,8 @@ public class ChatService {
                     // Un allenamento da una foto (10/10): la lettura dello screen resta, e la domanda viene sotto. La
                     // lettura è quello che l'atleta ha chiesto; il riepilogo in fondo dice lo stesso cosa conferma.
                     String confirmation = actionTurns.confirmationPrompt(userId, proposed.get());
-                    answer = proposed.get().keepsTheReading() && answer != null && !answer.isBlank()
-                            ? answer.strip() + "\n\n" + confirmation : confirmation;
+                    keptTheReading = proposed.get().keepsTheReading() && answer != null && !answer.isBlank();
+                    answer = keptTheReading ? answer.strip() + "\n\n" + confirmation : confirmation;
                     offered.clear();
                     serverWrote = true;
                 }
@@ -730,7 +737,7 @@ public class ChatService {
             reply.sayWhatItLookedAt(lookedAtLine);
             // La nota sotto una risposta del modello in cui il controllo ha visto una diagnosi: non sotto una frase del
             // server, che al suo posto dice altro (la proposta, «guardo più indietro»).
-            if (diagnosis && !serverWrote) {
+            if (diagnosis && (!serverWrote || keptTheReading)) {
                 reply.noteTheDiagnosis(language.of(userId));
             }
             messages.save(reply);

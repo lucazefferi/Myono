@@ -168,11 +168,21 @@ class WeekAdaptationTest {
         List<PainReport> calf = List.of(new PainReport(BodyArea.CALF, BodyArea.Side.RIGHT, 8, TODAY,
                 java.time.Instant.parse("2026-10-29T07:00:00Z")));
 
+        java.time.Instant afterTheRating = java.time.Instant.parse("2026-10-29T08:00:00Z");
         assertThat(WeekAdaptation.today(TODAY, 83, calves, calf, List.of(eased), Map.of(), Map.of(eased.id(),
-                new PlannedSessionEaseRepository.ForPain(BodyArea.CALF, BodyArea.Side.RIGHT)))).isEmpty();
+                easeFor(BodyArea.Side.RIGHT, afterTheRating)))).isEmpty();
         assertThat(WeekAdaptation.today(TODAY, 83, calves, calf, List.of(eased), Map.of(), Map.of(eased.id(),
-                new PlannedSessionEaseRepository.ForPain(BodyArea.CALF, BodyArea.Side.LEFT)))).singleElement()
+                easeFor(BodyArea.Side.LEFT, afterTheRating)))).singleElement()
                 .satisfies(d -> assertThat(d.action()).isEqualTo(Action.SKIP));
+        // Revisione del 01/12: alleggerita per un 4 e poi detto 8, il dolore rivalutato dopo la decide di nuovo.
+        assertThat(WeekAdaptation.today(TODAY, 83, calves, calf, List.of(eased), Map.of(), Map.of(eased.id(),
+                easeFor(BodyArea.Side.RIGHT, java.time.Instant.parse("2026-10-29T06:00:00Z"))))).singleElement()
+                .satisfies(d -> assertThat(d.action()).isEqualTo(Action.SKIP));
+    }
+
+    private static PlannedSessionEaseRepository.Ease easeFor(BodyArea.Side side, java.time.Instant at) {
+        return new PlannedSessionEaseRepository.Ease(new BigDecimal("10"), null, new BigDecimal("8"), null,
+                new PlannedSessionEaseRepository.ForPain(BodyArea.CALF, side), at);
     }
 
     @Test

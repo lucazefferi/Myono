@@ -40,13 +40,20 @@ public class PlannedSessionEaseRepository {
 
     /**
      * Com'era la seduta prima del primo alleggerimento, e com'è dopo l'ultimo; e il dolore che l'ha alleggerita, o null
-     * (i DOMS, una riorganizzazione chiesta al coach).
+     * (i DOMS, una riorganizzazione chiesta al coach); e quando è stato fatto l'ultimo, o null dove non si è letto: un dolore
+     * rivalutato dopo lo decide di nuovo (revisione del 01/12, {@code WeekAdaptation}).
      */
-    public record Ease(BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter, Short minAfter, ForPain pain) {
+    public record Ease(BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter, Short minAfter, ForPain pain,
+            java.time.Instant easedAt) {
+
+        /** Senza l'ora: chi non la legge. */
+        public Ease(BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter, Short minAfter, ForPain pain) {
+            this(kmBefore, minBefore, kmAfter, minAfter, pain, null);
+        }
 
         /** Un alleggerimento che non viene da un dolore. */
         public Ease(BigDecimal kmBefore, Short minBefore, BigDecimal kmAfter, Short minAfter) {
-            this(kmBefore, minBefore, kmAfter, minAfter, null);
+            this(kmBefore, minBefore, kmAfter, minAfter, null, null);
         }
 
         /**
@@ -76,7 +83,7 @@ public class PlannedSessionEaseRepository {
             return found;
         }
         jdbc.query("""
-                SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after, e.pain_area, e.pain_side
+                SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after, e.pain_area, e.pain_side, e.updated_at
                 FROM planned_session_eases e JOIN planned_sessions s ON s.id = e.session_id
                 WHERE s.user_id = ? AND e.session_id = ANY(CAST(? AS uuid[]))
                 """, rs -> {
@@ -93,7 +100,7 @@ public class PlannedSessionEaseRepository {
     public Map<UUID, Ease> easedFor(UUID userId, ForPain pain, java.time.LocalDate from) {
         Map<UUID, Ease> found = new HashMap<>();
         jdbc.query("""
-                SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after, e.pain_area, e.pain_side
+                SELECT e.session_id, e.km_before, e.min_before, e.km_after, e.min_after, e.pain_area, e.pain_side, e.updated_at
                 FROM planned_sessions s JOIN planned_session_eases e ON e.session_id = s.id
                 WHERE s.user_id = ? AND s.status = 'PLANNED' AND s.planned_on >= ?
                   AND e.pain_area = ? AND e.pain_side = ?
@@ -213,7 +220,9 @@ public class PlannedSessionEaseRepository {
         String side = rs.getString(7);
         ForPain pain = area == null || side == null ? null
                 : new ForPain(BodyArea.valueOf(area), BodyArea.Side.valueOf(side));
-        return new Ease(rs.getBigDecimal(2), shortOrNull(rs, 3), rs.getBigDecimal(4), shortOrNull(rs, 5), pain);
+        java.sql.Timestamp at = rs.getTimestamp(8);
+        return new Ease(rs.getBigDecimal(2), shortOrNull(rs, 3), rs.getBigDecimal(4), shortOrNull(rs, 5), pain,
+                at == null ? null : at.toInstant());
     }
 
     private static Short shortOrNull(java.sql.ResultSet rs, int column) throws java.sql.SQLException {

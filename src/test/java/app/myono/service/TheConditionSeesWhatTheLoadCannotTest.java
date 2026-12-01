@@ -178,6 +178,17 @@ class TheConditionSeesWhatTheLoadCannotTest {
                 .as("un 10 da 80 porterebbe a 50; da 100 a 70").isEqualTo(70);
     }
 
+    /** Revisione del 01/12: l'impronta dei consigli segue la parola dell'anello, o il consiglio di chi è pronto restava. */
+    @Test
+    void theAdviceFollowsTheRingWord() {
+        // Lo stesso punteggio (il dolore qui non toglie punti), una parola diversa.
+        DashboardSummary ready = rested(new ConditionToday(List.of(), Set.of(), null, true, 0));
+        DashboardSummary hurting = rested(new ConditionToday(List.of(Reason.PAIN_STRONG), Set.of(), null, true, 0));
+
+        assertThat(hurting.readiness()).isEqualTo(ready.readiness());
+        assertThat(hurting.factsFingerprint()).isNotEqualTo(ready.factsFingerprint());
+    }
+
     @Test
     @DisplayName("il coach legge cosa la condizione ha tolto e cosa non sapeva, e che è già dentro al numero")
     void theCoachReadsTheSameFigure() {

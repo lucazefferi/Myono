@@ -144,12 +144,13 @@ final class WeekAdaptation {
     /**
      * Lo stesso, sapendo per quale dolore le sedute di oggi sono già state alleggerite.
      *
-     * @param easedFor per seduta, il dolore che l'ha già alleggerita ({@code planned_session_eases}, V194): quel dolore non
-     *                 la decide di nuovo
+     * @param easedFor per seduta, l'alleggerimento fatto per un dolore ({@code planned_session_eases}, V194): quel dolore non
+     *                 la decide di nuovo, finché l'atleta non lo rivaluta dopo (revisione del 01/12: un 4 alleggerito e poi
+     *                 detto 8 non toglieva più la seduta)
      */
     static List<Decision> today(LocalDate today, int condition, Worked worked, List<PainReport> pains,
             List<PainAdaptation.Planned> planned, Map<UUID, Set<BodyArea>> gymZones,
-            Map<UUID, PlannedSessionEaseRepository.ForPain> easedFor) {
+            Map<UUID, PlannedSessionEaseRepository.Ease> easedFor) {
         List<Decision> decisions = new ArrayList<>();
         if (!worked.any()) {
             return decisions;
@@ -171,10 +172,9 @@ final class WeekAdaptation {
                     continue;
                 }
                 // In palestra il dolore lo legge la seduta (§115 B); e il dolore che l'ha già alleggerita non conta due volte.
-                PlannedSessionEaseRepository.ForPain already = easedFor.get(session.id());
+                PlannedSessionEaseRepository.Ease already = easedFor.get(session.id());
                 int hurts = gym ? 0 : pains.stream().filter(pain -> pain.area() == area)
-                        .filter(pain -> already == null || already.area() != pain.area()
-                                || already.side() != pain.side())
+                        .filter(pain -> !easedFor(already, pain))
                         .mapToInt(PainReport::intensity).max().orElse(0);
                 int value = Math.max(tired, hurts);
                 if (value > highest) {
@@ -189,6 +189,17 @@ final class WeekAdaptation {
             decide(session, gym, highest, deciding, fromPain).ifPresent(decisions::add);
         }
         return decisions;
+    }
+
+    /**
+     * Se la seduta è già stata alleggerita per questo dolore, e l'atleta non l'ha rivalutato dopo: allora non la decide di
+     * nuovo. Un numero detto dopo l'alleggerimento (un 4 diventato 8) la decide come la prima volta.
+     */
+    static boolean easedFor(PlannedSessionEaseRepository.Ease ease, PainReport pain) {
+        if (ease == null || ease.pain() == null || ease.pain().area() != pain.area() || ease.pain().side() != pain.side()) {
+            return false;
+        }
+        return ease.easedAt() == null || pain.ratedAt() == null || !pain.ratedAt().isAfter(ease.easedAt());
     }
 
     private static java.util.Optional<Decision> decide(PainAdaptation.Planned session, boolean gym, int intensity,

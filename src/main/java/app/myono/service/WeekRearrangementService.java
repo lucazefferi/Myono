@@ -1008,16 +1008,16 @@ public class WeekRearrangementService {
      * propone di nuovo per lo stesso dolore (01/12). Una lettura, e nessuna quando nessuna seduta è stata alleggerita.
      */
     @Transactional(readOnly = true)
-    Map<UUID, PlannedSessionEaseRepository.ForPain> easedForAPain(UUID userId, List<PainAdaptation.Planned> planned) {
+    Map<UUID, Ease> easedForAPain(UUID userId, List<PainAdaptation.Planned> planned) {
         List<UUID> eased = planned.stream().filter(PainAdaptation.Planned::wasEased).map(PainAdaptation.Planned::id)
                 .toList();
-        Map<UUID, PlannedSessionEaseRepository.ForPain> found = new java.util.HashMap<>();
+        Map<UUID, Ease> found = new java.util.HashMap<>();
         if (eased.isEmpty()) {
             return found;
         }
         eases.of(userId, eased).forEach((id, ease) -> {
             if (ease.pain() != null) {
-                found.put(id, ease.pain());
+                found.put(id, ease);
             }
         });
         return found;

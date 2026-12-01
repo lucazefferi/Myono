@@ -155,8 +155,9 @@ class TheMorningCheckTest {
                 app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, TODAY.minusDays(1),
                 TODAY.minusDays(1).atTime(20, 0).atZone(NOW.zone()).toInstant())));
         when(rearrangement.easedForAPain(eq(ATHLETE), any())).thenReturn(java.util.Map.of(quality.id(),
-                new app.myono.repository.PlannedSessionEaseRepository.ForPain(app.myono.model.BodyArea.CALF,
-                        app.myono.model.BodyArea.Side.RIGHT)));
+                new app.myono.repository.PlannedSessionEaseRepository.Ease(null, (short) 50, null, (short) 40,
+                        new app.myono.repository.PlannedSessionEaseRepository.ForPain(app.myono.model.BodyArea.CALF,
+                                app.myono.model.BodyArea.Side.RIGHT), TODAY.atTime(7, 0).atZone(NOW.zone()).toInstant())));
 
         assertThat(morning.facts(ATHLETE, NOW).orElseThrow().decisions()).singleElement().satisfies(d -> {
             assertThat(d.fromPain()).isFalse();

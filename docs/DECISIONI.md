@@ -56281,6 +56281,14 @@ lato), `aSessionEasedForThePainIsLeftToTheTiredness` e `yesterdaysCheckUpIsNotIn
   prima.
 - Il costruttore di `ConditionToday` senza il momento del check-up (le prove, e `none()`) prende per «di oggi» un check-up che
   non manca, come prima del 01/12.
+**Dalla revisione del codice.** Un dolore per cui la seduta era già stata alleggerita non la decideva più, anche peggiorato:
+un 4 alleggerito e poi detto 8 non toglieva la corsa. Ora il dolore rivalutato dopo l'alleggerimento la decide di nuovo
+(`WeekAdaptation.easedFor`: l'ora dell'ultimo numero contro quella dell'alleggerimento, `planned_session_eases.updated_at`,
+letta in `PlannedSessionEaseRepository.Ease.easedAt`, senza migrazioni). E l'impronta dei consigli della Home segue la parola
+dell'anello (`DashboardSummary.labelOf`) e non la fascia nuda: con un dolore forte aperto e il punteggio ancora da 80, il
+consiglio scritto per chi è pronto restava sotto «Buona condizione». Prove viste rosse senza:
+`WeekAdaptationTest.aSessionEasedForThePainIsNotProposedAgain`, `TheConditionSeesWhatTheLoadCannotTest.theAdviceFollowsTheRingWord`.
+
 ## 2026-12-01 (3) — Una diagnosi non ferma più la risposta: passa, e sotto c'è la nota «A scopo puramente informativo», piccola, grigia e in corsivo
 
 **Cosa non andava.** Il consiglio del giorno della Home di Davide, con un dolore al polpaccio a 8 su 10, è stato scritto,
@@ -56351,6 +56359,14 @@ identificati dal modello come dolore a rischio, quindi dolore al petto, polpacci
 sempre, in caso di dolore al petto e al braccio consulta un medico, polpaccio gonfio e caldo con formicolio [...] consulta
 immediatamente un medico. Quindi teoricamente dovremmo essere coperti»*). Il server non li ferma più; li copre la regola del
 prompt che manda dal medico (`SecureCoachPrompt.WHEN_IT_HURTS`), che resta.
+
+**Dalla revisione del codice.** Il server toglieva sempre la frase fissa dal testo, ma metteva la nota solo con il verdetto
+DIAGNOSIS: con il controllo spento, o con un OK su una risposta che aveva la frase, il richiamo al medico spariva del tutto.
+Ora, se il modello l'ha scritta, la nota c'è comunque (`OneShotCoach`, `ChatService`); e in chat anche sotto la lettura di
+uno screen rimasta sopra al riepilogo di una proposta, che non l'aveva. Prova vista rossa senza:
+`ADiagnosisPassesWithTheNoteTest.aClosingTheJudgePassedStillGetsItsNote`. **Lasciato com'è, deciso**: la revisione segnala che
+con DIAGNOSIS passano anche «non serve il medico» o un segnale d'allarme letto come muscolo; Luca l'ha deciso così (sopra).
+**In lista**: la nota salvata dentro all'HTML dei riquadri torna al modello come testo del coach nel riquadro dopo e in chat.
 
 ## 2026-12-01 (4) — Un dolore toglie alla condizione 3 punti per grado, fuori dal tetto; l'infortunio resta com'era
 

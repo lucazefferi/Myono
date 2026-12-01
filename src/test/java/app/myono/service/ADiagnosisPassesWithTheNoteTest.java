@@ -94,6 +94,18 @@ class ADiagnosisPassesWithTheNoteTest {
                 .isEqualTo("Come va stamattina?");
     }
 
+    /**
+     * Revisione del 01/12: con il verdetto OK (o il controllo spento) la chiusura usciva dal testo e la nota non arrivava, e il
+     * richiamo al medico spariva. Se il modello l'ha scritta, la nota c'è.
+     */
+    @Test
+    void aClosingTheJudgePassedStillGetsItsNote() {
+        GymCoachReply reply = homeBox(A_READING, "OK");
+
+        assertThat(reply.isAnswered()).isTrue();
+        assertThat(reply.safeHtml()).endsWith(CoachTopicPolicy.noteParagraph(SupportedLanguage.ITALIAN));
+    }
+
     @Test
     @DisplayName("una risposta normale non ha la nota")
     void aPlainAnswerHasNoNote() {
