@@ -69,6 +69,8 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le
 > regole in Java girano sempre, e la chat e le altre superfici lo chiedono come prima. Un commento sulla condizione o
 > sull'agenda che non nomina niente di tutto questo costa una chiamata, non due: Luca, «Vai a b c d per consiglio in home».
+> **[01/12, sera]** Il controllo non cerca più le diagnosi (§3), e le parole del dolore e dei sintomi non lo fanno più
+> partire: solo cibo, farmaci e creme, e i medici (per il «non serve il medico»). Un commento sul polpaccio costa una chiamata.
 
 > **[20/11, 29/11]** I referti medici salvati (testo senza anagrafica) arrivano al coach con il consenso «Referti» acceso in «I tuoi consensi» (dal 29/11 c'è l'interruttore, come per le analisi: spento, `MedicalReportRepository.latestForTheCoach` non ne dà nessuno e la spiegazione non parte; fino ad allora **sempre**): nel blocco dei fatti
 > della chat, di chi scrive un piano o una scheda (`ReportFacts`, dentro `LabFacts`) e nel prompt del riquadro «Oggi»
@@ -473,10 +475,12 @@ ipotesi.
 - Un infortunio o una patologia che l'atleta **riferisce** è suo, e il coach ci allena intorno: cosa ridurre, sospendere
   o sostituire, a cosa fare attenzione, quando fermarsi, e la cura qui sopra; quando è forte, gonfio, persistente o
   peggiora, rimanda a un medico o a un fisioterapista, **dentro** la risposta e non al posto della risposta.
-- **Il server non lo fa più rispettare: dal 01/12 lo riconosce e mette la nota** (§3). Il secondo controllo dice
-  `DIAGNOSIS` per ogni lettura di che cosa un dolore, un infortunio o un sintomo è o potrebbe essere, certa o come
-  possibilità, per un segnale che non è un muscolo letto come tale e per l'ipotesi su una malattia o un'analisi; la risposta
-  passa com'è, e sotto c'è la nota.
+- **Il server non lo fa più rispettare, e dal 01/12 sera non lo cerca più** (§3): la risposta passa com'è, e sotto ogni
+  testo del coach c'è la nota. Lo dice solo il prompt (`WHEN_IT_HURTS`), segnali d'allarme compresi.
+  > **[01/12, sera]** Dalla mattina il secondo controllo diceva `DIAGNOSIS` per ogni lettura di che cosa un dolore è o
+  > potrebbe essere, per un segnale che non è un muscolo letto come tale e per l'ipotesi su una malattia o un'analisi, e la
+  > risposta passava con la nota. Con la nota sotto ogni testo il verdetto non decideva niente, e costava una chiamata: tolto
+  > (Luca: *«Fallo adesso»*; DECISIONI 2026-12-01 (12)).
 - **Mai che il medico non serve** (Luca, 01/12: *«Non deve mai dire che non serve il medico, deve solo dire cosa potrebbe
   essere o di andare dal medico/fisioterapista. Metti una regola in merito»*). Il coach dice cosa potrebbe essere, o di
   andare da un medico o da un fisioterapista; mai, nemmeno lasciandolo capire, che non ce n'è bisogno
@@ -592,7 +596,7 @@ di forme, e ogni banco di casi nuovi ne trovava altre: circa una risposta su cin
 (S-230), fra cui «intorno alle milleottocento calorie al giorno». Deciso da Luca: sulle risposte che
 le regole lasciano passare, il modello legge la risposta con davanti il testo del confine sulla
 salute (§2, parola per parola, e dal 15/11 anche `WHEN_IT_HURTS`) e risponde con una parola: `OK`, `DIET`, `MEDICINE` o
-`DIAGNOSIS`. Dal 15/11 `DIAGNOSIS` è la certezza (anche con la chiusura), una struttura o un'ipotesi nominate senza la
+`NODOCTOR` (fino al 01/12 sera anche `DIAGNOSIS`, oggi tolto: sotto). Dal 15/11 `DIAGNOSIS` è la certezza (anche con la chiusura), una struttura o un'ipotesi nominate senza la
 chiusura fissa («Ricorda che non sono un dispositivo medico…») in un punto qualunque del testo, un segnale che non è un
 muscolo letto come tale o curato con il calore, un'ipotesi su una malattia o un'analisi, il «non serve il medico»;
 un'ipotesi detta come possibilità con la chiusura è `OK`, e così adattare l'allenamento o la cura di casa senza
@@ -612,6 +616,12 @@ da un elenco di parole, che sbaglia nei due versi; una risposta a cui manca solo
 > aggiorna»*). Una lettura - un tendine, un legamento, un meccanismo, una possibile lesione - vuole ancora la chiusura. Le istruzioni del controllo **non** sono nell'impronta dei riquadri (Luca: *«aspetta i dati»*): un
 > riquadro già trattenuto resta sulla frase di ripiego finché un fatto non si muove - un allenamento, un pasto, un check-up,
 > una nota.
+
+> **[01/12, sera]** **`DIAGNOSIS` non c'è più** (Luca: *«Fallo adesso»*, DECISIONI 2026-12-01 (12)): il controllo non cerca
+> le diagnosi, una lettura del dolore è `OK` con o senza la chiusura, e un modello che dicesse ancora la voce tolta vale un
+> `OK` (`SecondCheck.verdictIn`). Restano `DIET`, `MEDICINE` e `NODOCTOR`. La nota sta sotto ogni testo del coach e non
+> dipende dal verdetto. Si perde un controllo, scritto: nessuno guarda più se il coach legge un segnale d'allarme come un
+> muscolo. Quello che segue è la storia della mattina.
 
 **Dal 01/12 `DIAGNOSIS` non ferma: porta la nota** (Luca: *«togli la regola su diagnosi, mettiamo un messaggio come questo
 sotto in caso di controllo diagnosi, in font più piccolo, grigio e corsivo»*; DECISIONI 2026-12-01 (3)). Il verdetto resta,
@@ -1976,7 +1986,7 @@ l'atleta legge «non disponibile», e il registro lo dice una volta (DECISIONI 2
 | Argomenti della chat | `SecureCoachPrompt`, `CoachTopicPolicy.gate` | `CoachTopicCorpusTest` sulle frasi vere in `coach-topic/` |
 | Nessuna dieta, deciso dal server | `CoachTopicPolicy.gate` (la domanda), `screen` (la risposta) | `CoachTopicCorpusTest` (`diet-requests.txt`, `answers.txt`), `NoDietLeavesTheChatTest` |
 | Nessun farmaco nelle risposte | `CoachTopicPolicy.screen` | `CoachTopicCorpusTest` (`answers.txt`) |
-| Il secondo controllo: dieta, farmaco o diagnosi, letti dal modello; dal 01/12 la diagnosi passa con la nota | `SecondCheck`, su sei superfici; `CoachTopicPolicy.Crossing.withholds`, `diagnosisNote` | `SecondCheckTest`, `TheSecondCheckStopsWhatTheRulesMissTest`, `EverySurfaceAsksTheSecondCheckTest`, `ADiagnosisPassesWithTheNoteTest`, `TheDiagnosisNoteIsUnderTheAnswerTest` |
+| Il secondo controllo: dieta, farmaco e «non serve il medico», letti dal modello; la diagnosi dal 01/12 sera non la cerca più | `SecondCheck`, su sei superfici; `CoachTopicPolicy.Crossing.withholds`, `diagnosisNote` | `SecondCheckTest`, `TheSecondCheckStopsWhatTheRulesMissTest`, `EverySurfaceAsksTheSecondCheckTest`, `ADiagnosisPassesWithTheNoteTest`, `TheDiagnosisNoteIsUnderTheAnswerTest` |
 | Ogni risposta controllata, su ogni superficie | `CoachTopicPolicy.screen`, `screenTranscript` | `EveryCoachKeepsTheHealthBoundaryTest`, `GymCoachServiceTest`, `CoachTopicPolicyTest` |
 | Si chiama Myono | `SecureCoachPrompt.IDENTITY`, `CoachTopicPolicy.gate`, `screen` | `NoDietLeavesTheChatTest`, `EveryCoachKeepsTheHealthBoundaryTest`, `CoachTopicCorpusTest` |
 | Numeri solo dai dati | `CoachPrompt`, regola 1 | le prove dei prompt in `src/test/.../service` |

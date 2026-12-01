@@ -641,11 +641,6 @@ public class ChatService {
             } else {
                 crossing = secondCheck.screen(userId, answer, "chat");
             }
-            // A diagnosis is not stopped since 01/12 (Luca: «togli la regola su diagnosi, mettiamo un messaggio come
-            // questo sotto»): the answer goes through, and the note goes under every reply of the model (below).
-            if (crossing == CoachTopicPolicy.Crossing.DIAGNOSIS) {
-                crossing = CoachTopicPolicy.Crossing.NONE;
-            }
             // Crossed: written again without what crossed, and checked again, once since 30/11 (SafeRewrite: 02/10
             // for food, «deve sempre rispondere»; 06/10 for the rest, «MAI un messaggio del genere»). What it
             // cannot save is withheld with the fixed reply, as before.

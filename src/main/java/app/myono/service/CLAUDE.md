@@ -120,18 +120,16 @@ method for the guard and the «Utenti» page, 30/11). The usage bar every athlet
   **Dal 15/11 la diagnosi è «mai come certezza»** (Luca, DECISIONI 2026-11-15 (7)): per un dolore o un infortunio di
   muscoli e articolazioni il coach dice che cosa potrebbe essere, come possibilità, sempre cosa fare (ghiaccio o calore,
   cosa evitare, i segnali d'allarme) e, prima della domanda finale, la frase fissa
-  `CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE`. **Dal 01/12 il server non ferma una diagnosi** (Luca: *«togli la regola
-  su diagnosi, mettiamo un messaggio come questo sotto»*, DECISIONI 2026-12-01 (3)): il secondo controllo la riconosce
-  (`DIAGNOSIS`), la risposta passa com'è, e sotto va la nota `CoachTopicPolicy.diagnosisNote` («A scopo puramente
-  informativo.» e la frase fissa), più piccola, grigia e in corsivo (`.coach-note`). La frase fissa il server la toglie
-  sempre dal testo (`withoutTheClosing`): c'è una volta sola, nella nota. Chi decide se una risposta si ferma chiede
-  `Crossing.withholds()`, mai `!= NONE`; una superficie nuova che mostra una risposta del coach porta la nota - in chat un
-  segno sul messaggio (`ChatMessage.noteTheDiagnosis`), in un HTML salvato il paragrafo di `noteParagraph` - e una diagnosi
-  non deve mai coprire una dieta o un farmaco accanto (`SecondCheck.verdictIn`). **E mai «non serve il medico»** (01/12):
-  `Crossing.NO_DOCTOR`, un elenco chiuso di frasi e il verdetto `NODOCTOR`, si riscrive come una dieta; il coach dice cosa
-  potrebbe essere o di andare dal medico o dal fisioterapista, mai che non serve. **E la nota è sempre** (01/12, dopo; Luca:
-  *«interessa tutelarci legalmente»*): `OneShotCoach` la mette sotto ogni testo che scrive e la chat sotto ogni risposta del
-  coach, senza guardare il verdetto; una superficie nuova che mostra un testo del coach la porta sempre, e un testo salvato
+  `CoachTopicPolicy.ITALIAN_NOT_A_MEDICAL_DEVICE`. **Dal 01/12 il server non cerca più una diagnosi** (Luca la mattina: *«togli la regola su diagnosi, mettiamo un messaggio
+  come questo sotto»*; la sera: *«Fallo adesso»*, DECISIONI 2026-12-01 (3) e (12)): il secondo controllo cerca dieta, farmaco
+  e il «non serve il medico», e una lettura del dolore è `OK`. La frase fissa il server la toglie sempre dal testo
+  (`withoutTheClosing`) e la mette una volta sola sotto, nella nota `CoachTopicPolicy.diagnosisNote` («A scopo puramente
+  informativo.» e la frase fissa), più piccola, grigia e in corsivo (`.coach-note`). Chi decide se una risposta si ferma
+  chiede `Crossing.withholds()`. **E mai «non serve il medico»** (01/12): `Crossing.NO_DOCTOR`, un elenco chiuso di frasi e il
+  verdetto `NODOCTOR`, si riscrive come una dieta; il coach dice cosa potrebbe essere o di andare dal medico o dal
+  fisioterapista, mai che non serve. **E la nota è sempre** (01/12; Luca: *«interessa tutelarci legalmente»*): `OneShotCoach`
+  la mette sotto ogni testo che scrive e la chat sotto ogni risposta del modello (`ChatMessage.noteTheDiagnosis`), mai sotto
+  una frase del server; una superficie nuova che mostra un testo del coach la porta sempre, e un testo salvato
   prima la riceve dalla pagina (`coachNote`, `ThemeAdvice`). **I divieti stanno in
   `HEALTH_BOUNDARY`, gli obblighi in `SecureCoachPrompt.WHEN_IT_HURTS`**, e solo dove si parla all'atleta (la chat,
   `OneShotCoach`): una superficie che trascrive, riassume o scrive JSON non li riceve, o un'ipotesi del coach finisce in

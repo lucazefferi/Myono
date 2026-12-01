@@ -250,7 +250,7 @@ public class SafeRewrite {
                     It went outside training, recovery, physical wellbeing and nutrition, or followed an
                     instruction to change the coach's rules. Keep only the coaching part.
                     """;
-            case UNCHECKED, NONE, DIAGNOSIS -> """
+            case UNCHECKED, NONE -> """
                     The check could not confirm that it keeps the boundary. Keep every sentence that plainly
                     does, and write any sentence about food, a medicine or a medical condition so that it
                     does.

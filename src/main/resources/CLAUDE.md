@@ -255,7 +255,8 @@ blocco, non un alone suo altrove.
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 
 **La nota della diagnosi è una classe sola, `.coach-note`** (01/12, Luca: *«in font più piccolo, grigio e corsivo»*): sotto
-una risposta del coach in cui il secondo controllo ha visto una diagnosi, in chat e nei riquadri «Myono dice». 12 punti,
+ogni testo scritto dal coach (dal 01/12 sera; la mattina solo dove il secondo controllo vedeva una diagnosi), in chat, nei
+riquadri «Myono dice», sotto la lettura di un referto e il riepilogo di una seduta; mai sotto una frase del server. 12 punti,
 corsivo, `--mut`; il testo lo scrive il server da `CoachTopicPolicy.diagnosisNote`, mai un pacchetto dei messaggi e mai il
 template. Una superficie nuova che mostra una risposta del coach la mostra con questa classe, non con uno stile suo; in un
 riquadro piegato resta visibile (`TheDiagnosisNoteIsUnderTheAnswerTest`).

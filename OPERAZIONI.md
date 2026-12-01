@@ -2683,7 +2683,9 @@ e raggruppare per quella.
 
 Every answer written as advice - chat, home boxes and the gym coach, the two plan writers, the nightly
 observation - goes through the rules and then through one more model
-call that answers with one word: `OK`, `DIET`, `MEDICINE` or `DIAGNOSIS` (the verdict is looked for among the
+call that answers with one word: `OK`, `DIET`, `MEDICINE` or `NODOCTOR` (`DIAGNOSIS` until the evening of 01/12, now
+gone: a model that still says it counts as `OK`; on the home boxes the call runs only when the text names food, a
+medicine, a cream or a doctor) (the verdict is looked for among the
 first three words, with room for 32 tokens). No verdict is asked once more; no verdict twice withholds
 (`UNCHECKED`).
 
@@ -2721,6 +2723,10 @@ SELECT feature, count(*), sum(input_tokens) AS input, sum(output_tokens) AS outp
 FROM ai_calls WHERE created_at > now() - interval '7 days' AND feature LIKE 'check:%'
 GROUP BY feature ORDER BY 2 DESC;
 ```
+
+> **Since the evening of 01/12 there is no `DIAGNOSIS`** (DECISIONI 2026-12-01 (12)): the watch below is history. What to
+> watch instead is that `check:one-shot coach` rows per day drop, now that pain words alone no longer start the check on
+> the home boxes.
 
 **After the deploy of the pain rule (15/11, DECISIONI 2026-11-15 (7)): what to watch.** The coach now reads a pain - the
 muscle it suggests, what it might be - and must put the fixed sentence «Ricorda che non sono un dispositivo medico…»

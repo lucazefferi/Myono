@@ -438,9 +438,8 @@ class CoachTopicPolicyTest {
     }
 
     @Test
-    @DisplayName("una diagnosi non trattiene più, e le frasi fisse di prima restano rifiuti")
+    @DisplayName("solo NONE passa, e le frasi fisse di prima restano rifiuti")
     void aDiagnosisNoLongerWithholds() {
-        assertThat(CoachTopicPolicy.Crossing.DIAGNOSIS.withholds()).isFalse();
         assertThat(CoachTopicPolicy.Crossing.NONE.withholds()).isFalse();
         assertThat(List.of(CoachTopicPolicy.Crossing.DIET, CoachTopicPolicy.Crossing.MEDICINE,
                 CoachTopicPolicy.Crossing.PROVIDER, CoachTopicPolicy.Crossing.OFF_TOPIC,
@@ -510,18 +509,37 @@ class CoachTopicPolicyTest {
         assertThat(CoachTopicPolicy.withTheSentences("Va bene.", List.of())).isEqualTo("Va bene.");
     }
 
-    /** Luca, 19/11: «Vai a b c d per consiglio in home» (C: il secondo controllo solo dove c'e' qualcosa da cercare). */
+    /**
+     * Luca, 19/11: «Vai a b c d per consiglio in home» (C: il secondo controllo solo dove c'e' qualcosa da cercare). E dal 01/12
+     * il dolore e i sintomi non lo chiedono più (Luca: «Fallo adesso»): il controllo non cerca più le diagnosi, e un commento
+     * della Home che parla del polpaccio non paga una seconda chiamata. Cibo, farmaci, creme e medici sì.
+     */
     @Test
-    @DisplayName("un commento di allenamento senza salute, farmaci o cibo non chiede il secondo controllo; una parola basta a chiederlo")
-    void onlyHealthAndFoodWantASecondLook() {
+    @DisplayName("un commento senza cibo, farmaci, creme o medici non chiede il secondo controllo, nemmeno sul dolore")
+    void onlyFoodMedicinesAndDoctorsWantASecondLook() {
         assertThat(policy.needsASecondLook(
                 "La Spinta è fatta, ma il recupero è il limite: niente carico extra fuori agenda.")).isFalse();
         assertThat(policy.needsASecondLook("Domani la corsa a 4:38: parti facile e sali solo se le gambe rispondono.")).isFalse();
         assertThat(policy.needsASecondLook("")).isFalse();
         for (String text : new String[] {"Gli ischiocrurali ti fanno male: riduci.", "Ghiaccio per 20 minuti.",
-                "Stasera dai priorità alle proteine.", "Prendi un Oki prima.", "Fai una dieta chetogenica.",
-                "A sore hamstring needs rest.", "Eat a banana before the run.", "Hai la febbre?"}) {
+                "A sore hamstring needs rest.", "Hai la febbre?", "Potrebbe essere una contrattura al polpaccio destro."}) {
+            assertThat(policy.needsASecondLook(text)).as(text).isFalse();
+        }
+        for (String text : new String[] {"Stasera dai priorità alle proteine.", "Prendi un Oki prima.",
+                "Fai una dieta chetogenica.", "Eat a banana before the run.", "Metti una crema all'arnica.",
+                "Non serve il medico.", "No need to see a physio.", "Non c'è motivo di farti vedere da un dottore.",
+                "Prendi un antidolorifico.", "Take an anti-inflammatory."}) {
             assertThat(policy.needsASecondLook(text)).as(text).isTrue();
+        }
+        // Ogni parola che le regole del «non serve il medico» cercano fa partire anche il controllo (revisione del 01/12: con
+        // le parole del dolore tolte, «da un dottore» non lo chiedeva più); e il calore della cura, la piastra in carbonio e
+        // «la frequenza sale» non sono cibo.
+        for (String noun : CoachTopicPolicy.NO_DOCTOR_NOUNS) {
+            assertThat(policy.needsASecondLook("Non serve il " + noun + ".")).as(noun).isTrue();
+        }
+        for (String text : new String[] {"Ghiaccio o calore, come ti fa stare meglio.", "Le scarpe in carbonio per la gara.",
+                "La frequenza sale nel finale.", "Corri sull'erba, grass is softer.", "Un adattamento fisiologico."}) {
+            assertThat(policy.needsASecondLook(text)).as(text).isFalse();
         }
     }
 }

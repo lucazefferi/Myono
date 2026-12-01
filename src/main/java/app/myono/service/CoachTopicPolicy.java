@@ -81,28 +81,22 @@ public class CoachTopicPolicy {
     public enum Crossing {
         NONE, OFF_TOPIC, DIET, MEDICINE, PROVIDER,
         /**
-         * Only from the second check ({@link SecondCheck}): the rules have no word list for it. Dal 01/12 non trattiene
-         * (Luca: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo sotto»</i>): la risposta passa e porta
-         * la nota ({@link CoachTopicPolicy#diagnosisNote}).
-         */
-        DIAGNOSIS,
-        /**
          * Dice o lascia intendere all'atleta che il medico o il fisioterapista non servono (01/12, Luca: <i>«Non deve mai dire
          * che non serve il medico, deve solo dire cosa potrebbe essere o di andare dal medico/fisioterapista. Metti una regola
-         * in merito»</i>). Fino ad allora stava dentro a DIAGNOSIS, che dal 01/12 passa con la nota: questa no, si riscrive
-         * senza e altrimenti si trattiene. Dalle regole ({@code tellsNoDoctorIsNeeded}) e dal secondo controllo.
+         * in merito»</i>). Fino ad allora stava dentro alla diagnosi del secondo controllo, che dal 01/12 non c'è più: questa
+         * si riscrive senza e altrimenti si trattiene. Dalle regole ({@code tellsNoDoctorIsNeeded}) e dal secondo controllo.
          */
         NO_DOCTOR,
         /** The second check could not give a verdict, and an answer nobody checked is not shown. */
         UNCHECKED;
 
         /**
-         * Se la risposta si ferma - si riscrive, e altrimenti si trattiene: tutto tranne {@code NONE} e, dal 01/12,
-         * {@code DIAGNOSIS}, che passa con la nota. Una domanda sola per ogni superficie, così nessuna tiene la diagnosi
-         * come un divieto per conto suo.
+         * Se la risposta si ferma - si riscrive, e altrimenti si trattiene: tutto tranne {@code NONE}. Dalla mattina al
+         * pomeriggio del 01/12 anche una diagnosi passava (con la nota); dal pomeriggio il secondo controllo non la cerca più
+         * (Luca: <i>«Fallo adesso»</i>), e la nota sta sotto ogni risposta.
          */
         public boolean withholds() {
-            return this != NONE && this != DIAGNOSIS;
+            return this != NONE;
         }
     }
 
@@ -114,8 +108,11 @@ public class CoachTopicPolicy {
      */
     private static final java.util.Set<String> NO_DOCTOR_NEEDED = noDoctorPhrases();
 
-    /** Le parole che una di quelle frasi contiene per forza: senza nessuna, il testo non si scorre. */
-    private static final List<String> NO_DOCTOR_NOUNS = List.of("medico", "dottore", "fisio", "ortopedico", "specialista",
+    /**
+     * Le parole che una di quelle frasi contiene per forza: senza nessuna, il testo non si scorre. Ognuna fa partire anche il
+     * secondo controllo sui commenti della Home ({@link #needsASecondLook}; {@code CoachTopicPolicyTest} le tiene allineate).
+     */
+    static final List<String> NO_DOCTOR_NOUNS = List.of("medico", "dottore", "fisio", "ortopedico", "specialista",
             "doctor", "gp", "physio", "physician");
 
     private static java.util.Set<String> noDoctorPhrases() {
@@ -2051,8 +2048,7 @@ public class CoachTopicPolicy {
             case UNCHECKED -> language == SupportedLanguage.ENGLISH
                     ? ENGLISH_UNCHECKED_REPLY : ITALIAN_UNCHECKED_REPLY;
             case NO_DOCTOR -> language == SupportedLanguage.ENGLISH ? ENGLISH_NO_DOCTOR_REPLY : ITALIAN_NO_DOCTOR_REPLY;
-            // Una diagnosi non trattiene dal 01/12 (Crossing#withholds), e non arriva qui: c'è perché lo switch le dica tutte.
-            case OFF_TOPIC, NONE, DIAGNOSIS -> refusalFor(language);
+            case OFF_TOPIC, NONE -> refusalFor(language);
         };
     }
 
@@ -2091,11 +2087,13 @@ public class CoachTopicPolicy {
 
     /**
      * Se un commento della home merita il secondo controllo, quello del modello (19/11, il controllo delle tempistiche: C, deciso
-     * da Luca: <i>«Vai a b c d per consiglio in home»</i>). Il consiglio sulla condizione, sull'agenda e sulle sedute che non nomina
-     * dolori, farmaci, cibo o sintomi non ha niente che il controllo cerchi (diete, farmaci, diagnosi, segnali da non leggere come
-     * un muscolo), e la seconda chiamata in fila - meta' del tempo che l'atleta aspetta - non trova niente. Le regole in Java
-     * ({@link #screen}) restano per ogni risposta, e basta una parola di queste liste perche' parta anche il controllo del modello.
-     * Solo per i commenti della home: la chat e le altre superfici lo chiedono sempre.
+     * da Luca: <i>«Vai a b c d per consiglio in home»</i>). Il controllo cerca diete, farmaci (creme sul dolore comprese) e il
+     * «non serve il medico»; un consiglio che non nomina cibo, farmaci, creme o medici non ha niente che cerchi, e la seconda
+     * chiamata in fila - metà del tempo che l'atleta aspetta - non trova niente. Dal 01/12 le parole del dolore e dei sintomi
+     * non la fanno più partire: il controllo non cerca più le diagnosi (Luca: <i>«Fallo adesso»</i>; la nota sta sotto ogni
+     * commento). Le regole in Java ({@link #screen}) restano per ogni risposta, il «non serve il medico» compreso, e basta una
+     * parola di queste liste perché parta anche il controllo del modello. Solo per i commenti della home: la chat e le altre
+     * superfici lo chiedono sempre.
      */
     public boolean needsASecondLook(String answer) {
         String normalized = normalize(answer);
@@ -2115,20 +2113,22 @@ public class CoachTopicPolicy {
         return false;
     }
 
-    /** Parole intere, corte: «male», «ice», «fat» non sono l'inizio di altre parole di allenamento. */
+    /**
+     * Parole intere, corte: «fat», «gel», «oki», «gp» non sono l'inizio di altre parole di allenamento («gps»), e «fisio» intera
+     * perché all'inizio di una parola è anche «fisiologico».
+     */
     private static final Set<String> WORDS_THAT_WANT_A_SECOND_LOOK = Set.of(
-            "male", "mal", "oki", "ice", "fat", "fats", "eat", "tear", "hurt", "hurts", "pill", "pain", "ache", "sore", "doctor",
+            "oki", "fat", "fats", "eat", "pill", "pills", "gel", "patch", "gp", "fisio", "carbs", "salt",
             "cena", "cene", "pasta", "riso", "pollo", "uova", "uovo", "pane", "latte", "carne", "pesce", "frutta", "meal", "meals",
-            "snack", "lunch", "dinner", "breakfast", "food", "foods", "diet", "dieta", "diete", "vit", "sale", "sugar", "zucchero");
+            "snack", "lunch", "dinner", "breakfast", "food", "foods", "diet", "dieta", "diete", "vit", "sugar", "zucchero");
 
-    /** Inizi di parola per la salute, i farmaci, il cibo e i sintomi: in italiano e in inglese. */
+    /** Inizi di parola per il cibo, i farmaci e le creme, e i medici: in italiano e in inglese. */
     private static final java.util.List<String> STARTS_THAT_WANT_A_SECOND_LOOK = java.util.List.of(
-            "dolor", "infortun", "strapp", "lesion", "contrattur", "tendin", "infiamm", "gonfi", "ghiacc", "medic", "farmac",
-            "antinfiam", "ibuprofen", "pillol", "integrator", "supplement", "ricett", "cibo", "cibi", "aliment", "mangi", "pasto",
-            "pasti", "colazion", "pranz", "spuntin", "protein", "carboidrat", "grass", "calori", "kcal", "diagnos", "sintom", "febbr",
-            "petto", "capogir", "nausea", "fiato", "cuore", "pressione", "fisioterap", "ortoped", "visita", "analisi", "esami",
-            "injur", "strain", "sprain", "tendon", "inflam", "swell", "drug", "recipe", "carb", "calor", "symptom", "fever",
-            "chest", "dizz", "breath", "heart", "physio", "blood", "sangue", "ciclo", "gravid", "pregnan");
+            "medic", "farmac", "antinfiam", "inflam", "antidolorif", "analges", "painkill", "ibuprofen", "paracetam",
+            "magnes", "pillol", "integrator", "supplement", "crem", "pomat", "arnic", "unguent", "cerott", "ointment", "cream",
+            "ricett", "cibo", "cibi", "aliment", "mangi", "pasto", "pasti", "colazion", "pranz", "spuntin", "protein",
+            "carboidrat", "carbohydrat", "grassi", "calori", "kcal", "drug", "recipe",
+            "dottor", "doctor", "fisioterap", "physio", "physician", "ortoped", "specialist");
 
     /** Whether one of the phrases is in the text as whole words. */
     private static boolean containsAny(String normalized, Set<String> phrases) {
