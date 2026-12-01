@@ -1999,6 +1999,12 @@ informativo senza vendor lock-in.
   > sono arancioni. Il promemoria del piano c'è sempre: il prossimo pasto di oggi, il primo di oggi se il piano non scrive
   > gli orari, il primo di domani dopo l'ultimo. Nei dettagli il piano di oggi è a righe aperte, con la spunta per i pasti la
   > cui ora è passata, i piatti e le calorie (`docs/DECISIONI.md`, 2026-12-01 (18)).
+  > **[v4.671] (2026-12-01)** Un piano che non scrive gli orari dei pasti scorre con le fasce dei loro nomi: colazione da
+  > mezzanotte, spuntino dalle 9 (serale dalle 21), pranzo dalle 12, merenda dalle 15, cena dalle 19. Il promemoria mostra il
+  > pasto della fascia di adesso, e quelli prima hanno la spunta (`docs/DECISIONI.md`, 2026-12-01 (19)).
+  > **[v4.672] (2026-12-01)** Oltre l'obiettivo la barra delle calorie effettive resta nel colore della tavolozza, ed è
+  > arancione il numero grande; in Galassia gli anelli dei macro hanno sempre il neon del loro colore (`docs/DECISIONI.md`,
+  > 2026-12-01 (20)).
 - **La giornata alimentare gira alle 04:00 locali**, non a mezzanotte: il piatto finito a mezzanotte
   e mezza appartiene alla sera che si sta ancora vivendo. Tutto ciò che scrive e tutto ciò che legge
   un pasto usa lo stesso confine.

@@ -699,6 +699,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (16) — Il box del cibo come il mock: la barra delle calorie effettive con il deficit o il surplus, tre anelli, «Prossimo dal piano», i comandi sopra ai dettagli
 - 2026-12-01 (17) — Il grafico «Deficit e surplus» in cima allo storico, e il bilancio di ogni giorno tenuto da oggi
 - 2026-12-01 (18) — Il box del cibo visto sul telefono: gli anelli tengono il colore con l'alone arancione, il promemoria del piano c'è sempre, i dettagli come il mock
+- 2026-12-01 (19) — Un piano senza orari scorre con le fasce dei nomi: colazione da mezzanotte, spuntino dalle 9, pranzo dalle 12, merenda dalle 15, cena dalle 19
+- 2026-12-01 (20) — La barra delle calorie resta nel colore della tavolozza anche oltre l'obiettivo, e il neon degli anelli si disegna anche su iPhone
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -56953,3 +56955,30 @@ mock, deve essere uguale come stile grafico»*, *«il box correzione di ciò che
 
 **Cosa non è fatto, e perché.** La spunta la dice l'orologio, non i pasti registrati: un «Pranzo» del piano e la foto di un
 piatto non si appaiano, e dire «mangiato» per un pasto saltato sarebbe peggio di una spunta che dice «è passata l'ora».
+
+## 2026-12-01 (19) — Un piano senza orari scorre con le fasce dei nomi: colazione da mezzanotte, spuntino dalle 9, pranzo dalle 12, merenda dalle 15, cena dalle 19
+
+Luca, con la v1.24.17 alle 23:28 e «Oggi dal piano · Colazione» in cima: *«Oggi dal piano deve essere scorrevole in base
+all'ora, da mezzanotte colazione, dalle 9 spuntino, dalle 12 pranzo, dalle 15 merenda, dalle 19 cena»*. Il suo piano, come
+molti scritti da un nutrizionista, non dà l'ora ai pasti: per l'app non c'era un pasto «di adesso», e il promemoria mostrava il
+primo della giornata (DECISIONI 2026-12-01 (18)).
+
+- **Le fasce stanno nel nome del pasto** (`DietToday.windowOf`): «colazione» da mezzanotte, «spuntino» dalle 9, «pranzo» dalle
+  12, «merenda» dalle 15, «cena» dalle 19. Due aggiunte di Claude, perché i piani le scrivono: uno spuntino «serale» (o della
+  notte) dalle 21, dopo cena, e uno «pomeridiano» dalle 15. Il pasto di adesso è quello la cui fascia è cominciata per ultima -
+  alle 23:28 la cena, fino a mezzanotte - e quelli prima hanno la spunta e contano nel «3 di 5».
+- **Solo per un piano senza orari**: un piano che scrive le ore le segue, come prima. E se un nome non è uno di quelli che le
+  fasce conoscono («Pre-nanna»), la giornata resta senza orari, come prima: il primo pasto di oggi.
+
+## 2026-12-01 (20) — La barra delle calorie resta nel colore della tavolozza anche oltre l'obiettivo, e il neon degli anelli si disegna anche su iPhone
+
+Luca, sulla v1.24.17: *«Mancano effetti neon agli anelli in galassia, la barra delle calorie deve rimanere color palette e
+diventa arancio solo il numero delle calorie effettive quando sforano»*.
+
+- **La barra delle calorie effettive non diventa più arancione oltre l'obiettivo**: resta nell'accento (in Galassia nei due
+  colori), ed è arancione il numero grande delle effettive. La riga sotto dice «Surplus calorico» in arancione, come prima.
+- **Il neon degli anelli stava sull'arco, e Safari su iPhone non disegna un filtro su un pezzo dentro un SVG**: in Chromium
+  l'alone si vedeva, sul telefono no. Ora l'alone sta sull'SVG intero, in Bento solo oltre il limite (arancione) e in Galassia
+  sempre - tre aloni nel colore del macro e una foschia al centro, arancione oltre il limite. Vale anche per l'alone arancione
+  di Bento della (18), che sul telefono probabilmente non si vedeva per lo stesso motivo.
+- **Un'altra cosa che si disegna così va guardata sul telefono**: un banco su Chromium non vede la differenza.

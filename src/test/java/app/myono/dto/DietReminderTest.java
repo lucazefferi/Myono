@@ -59,4 +59,37 @@ class DietReminderTest {
     void nothingToRemind() {
         assertThat(DietReminder.of(new DietToday(List.of()), () -> new DietToday(List.of()))).isNull();
     }
+
+    private static WrittenDiet named(String... names) {
+        List<WrittenDiet.Meal> meals = new java.util.ArrayList<>();
+        for (String name : names) {
+            meals.add(new WrittenDiet.Meal(null, name, null, List.of(new WrittenDiet.Dish("riso", "100 g")), null, null));
+        }
+        return new WrittenDiet(null, 2000, null, null, null, meals, null, null);
+    }
+
+    /**
+     * Un piano senza orari scorre con le fasce dei nomi (Luca, 01/12, con «Oggi dal piano · Colazione» alle 23:28: <i>«deve
+     * essere scorrevole in base all'ora, da mezzanotte colazione, dalle 9 spuntino, dalle 12 pranzo, dalle 15 merenda, dalle 19
+     * cena»</i>): il pasto di adesso è quello la cui fascia è cominciata per ultima, e quelli prima sono passati.
+     */
+    @Test
+    @DisplayName("un piano senza orari scorre con le fasce: colazione da mezzanotte, spuntino dalle 9, pranzo, merenda, cena dalle 19")
+    void theWindowsOfTheNames() {
+        WrittenDiet plan = named("Colazione", "Spuntino", "Pranzo", "Merenda", "Cena");
+        record At(LocalTime now, String meal, long past) {
+        }
+        for (At at : List.of(new At(LocalTime.of(0, 30), "Colazione", 0), new At(LocalTime.of(9, 0), "Spuntino", 1),
+                new At(LocalTime.of(12, 30), "Pranzo", 2), new At(LocalTime.of(16, 0), "Merenda", 3),
+                new At(LocalTime.of(23, 28), "Cena", 4))) {
+            DietToday today = DietToday.of(plan, DayOfWeek.TUESDAY, at.now());
+            DietReminder reminder = DietReminder.of(today, () -> null);
+            assertThat(reminder.meal().name()).as("alle %s", at.now()).isEqualTo(at.meal());
+            assertThat(reminder.when()).isEqualTo(DietReminder.When.TODAY);
+            assertThat(today.pastCount()).as("alle %s", at.now()).isEqualTo(at.past());
+            assertThat(today.untimed()).isFalse();
+        }
+        assertThat(DietToday.windowOf("Spuntino serale")).as("dopo cena").isEqualTo(LocalTime.of(21, 0));
+        assertThat(DietToday.windowOf("Pre-nanna")).as("un nome che le fasce non conoscono").isNull();
+    }
 }

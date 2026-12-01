@@ -8725,7 +8725,10 @@ input, select, textarea { color-scheme: inherit; }
   overflow: hidden;
   --macro: var(--accent);
 }
-.nutrition-progress.is-over .nutrition-progress-track { --macro: var(--over); }
+/* Oltre l'obiettivo la barra resta nel colore della tavolozza, ed è arancione solo il numero delle calorie effettive (Luca,
+   01/12: «la barra delle calorie deve rimanere color palette e diventa arancio solo il numero delle calorie effettive quando
+   sforano»). */
+.nutrition-hero-main .nutrition-kcal-value.is-over { color: var(--over); }
 .nutrition-progress-sub {
   display: flex;
   justify-content: space-between;
@@ -8748,7 +8751,9 @@ input, select, textarea { color-scheme: inherit; }
    mi piace così, rimetti i colori e fai un alone arancione agli anelli fuori limite»). L'eccezione scritta in Bento alla regola
    senza aloni (NoGlowTest): l'arco non si anima, quindi l'alone è fermo e non si ridisegna. I numeri restano arancioni
    (macro-over, Davide 25/09; sotto). */
-.macro-ring.is-over .macro-ring-arc {
+/* Sull'SVG intero e non sull'arco: Safari su iPhone non disegna un filtro su un pezzo dentro un SVG, e l'alone sul telefono
+   non c'era (Luca, 01/12, in Galassia: «Mancano effetti neon agli anelli»). */
+.macro-ring.is-over .macro-ring-dial svg {
   filter: drop-shadow(0 0 2px var(--over)) drop-shadow(0 0 6px color-mix(in srgb, var(--over) 70%, transparent));
 }
 .macro-ring-pct {
@@ -21727,17 +21732,31 @@ details.plan-create-exercise-card[data-block-kind][open] {
   color: transparent;
 }
 :root[data-style="galassia"] .nutrition-progress-track > .macro-fill { background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
-:root[data-style="galassia"] .nutrition-progress.is-over .nutrition-progress-track > .macro-fill { background: var(--over); }
-:root[data-style="galassia"] .macro-ring-arc {
-  stroke-width: 4.5;
+/* Oltre l'obiettivo il numero perde il gradiente e diventa arancione; la barra resta nei due colori. */
+:root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value.is-over { background: none; color: var(--over); }
+:root[data-style="galassia"] .macro-ring-arc { stroke-width: 4.5; }
+/* Il neon degli anelli in Galassia (Luca, 01/12: «Mancano effetti neon agli anelli in galassia»): tre aloni nel colore del macro
+   sull'SVG intero - Safari non li disegna sull'arco - e una foschia dello stesso colore al centro, come l'anello delle calorie
+   del 14/11. Oltre l'obiettivo l'alone è arancione. Gli anelli sono fermi: niente si ridisegna. */
+:root[data-style="galassia"] .macro-ring-dial svg {
   filter:
     drop-shadow(0 0 1.5px color-mix(in srgb, var(--macro) 90%, transparent))
-    drop-shadow(0 0 6px color-mix(in srgb, var(--macro) 60%, transparent));
+    drop-shadow(0 0 5px color-mix(in srgb, var(--macro) 70%, transparent))
+    drop-shadow(0 0 10px color-mix(in srgb, var(--macro) 40%, transparent));
 }
-:root[data-style="galassia"] .macro-ring.is-over .macro-ring-arc {
+:root[data-style="galassia"] .macro-ring-dial::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--macro) 20%, transparent) 0, transparent 70%);
+  pointer-events: none;
+}
+:root[data-style="galassia"] .macro-ring.is-over .macro-ring-dial svg {
   filter:
     drop-shadow(0 0 2px var(--over))
-    drop-shadow(0 0 8px color-mix(in srgb, var(--over) 85%, transparent));
+    drop-shadow(0 0 6px color-mix(in srgb, var(--over) 85%, transparent))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--over) 45%, transparent));
 }
 
 /* L'ingresso in Galassia (il ridisegno del 28/11): l'icona del passo nei due colori con il suo alone, le tessere scelte

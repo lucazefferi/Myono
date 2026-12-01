@@ -314,8 +314,8 @@ class GalassiaTest {
         Cascade css = Cascade.app();
         Cascade.Context phone = new Cascade.Context(390, true, false);
         java.util.List<Cascade.El> arc = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
-                "section.nutrition-today", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial", "svg",
-                "circle.macro-ring-arc");
+                "section.nutrition-today", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial", "svg");
+        // Sull'SVG intero, non sull'arco: Safari su iPhone non disegna un filtro su un pezzo dentro un SVG (01/12).
         assertThat(css.winner(arc, "filter", phone).value()).contains("var(--macro)");
         java.util.List<Cascade.El> fill = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
                 "section.nutrition-today", "div.nutrition-head", "div.nutrition-progress", "span.nutrition-progress-track",

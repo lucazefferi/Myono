@@ -89,6 +89,21 @@ class TheCalorieBarFollowsTheBigFigureTest {
         assertThat(new CalorieBalance(900, 0).gapTo(null)).isNull();
     }
 
+    /**
+     * Oltre l'obiettivo la barra resta nel colore della tavolozza, e diventa arancione solo il numero delle calorie effettive
+     * (Luca, 01/12: «la barra delle calorie deve rimanere color palette e diventa arancio solo il numero delle calorie effettive
+     * quando sforano»).
+     */
+    @Test
+    @DisplayName("oltre l'obiettivo è arancione il numero delle effettive, non la barra")
+    void overTheTargetTheFigureTurns() throws Exception {
+        String over = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(2900, 120, 45, 25), 100));
+        assertThat(over).containsPattern("class=\"nutrition-kcal-value is-over\"");
+        assertThat(progress(over)).contains("fill-100").doesNotContain("is-over").contains("Surplus calorico");
+        String under = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(910, 120, 45, 25), 389));
+        assertThat(under).doesNotContain("nutrition-kcal-value is-over");
+    }
+
     @Test
     @DisplayName("un netto negativo - allenamento prima del primo pasto - è una barra vuota, mai negativa")
     void aNegativeNetIsAnEmptyBar() {

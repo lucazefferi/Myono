@@ -7,8 +7,9 @@ package app.myono.dto;
  *
  * <p>Until then the card showed only the meal marked «Adesso», and there is none after the day's last meal, nor on a plan whose
  * meals have no time: the card vanished exactly when the athlete opened the app in the evening. Now it always has a meal when
- * the plan has any: the next one today, or - with no time written - the first of today, or after the last one the first of
- * tomorrow.
+ * the plan has any: the next one today, or - with no time written - the one of now by the window of its name (breakfast from
+ * midnight, a snack from 9, lunch from 12, an afternoon snack from 15, dinner from 19; {@link DietToday#windowOf}), or the
+ * first of today when a name is not one of those, or after the last one the first of tomorrow.
  */
 public record DietReminder(DietToday.Meal meal, When when) {
 
@@ -16,7 +17,7 @@ public record DietReminder(DietToday.Meal meal, When when) {
     public enum When {
         /** The next meal today, by its time. */
         NEXT,
-        /** Today's meals say no time: the first one, «Oggi dal piano». */
+        /** Today's meals say no time: the one of now by the windows of their names, or the first one - «Oggi dal piano». */
         TODAY,
         /** Today's meals are behind: the first of tomorrow. */
         TOMORROW;
@@ -37,7 +38,8 @@ public record DietReminder(DietToday.Meal meal, When when) {
         if (today != null && !today.isEmpty()) {
             DietToday.Meal next = today.next();
             if (next != null) {
-                return new DietReminder(next, When.NEXT);
+                // Un piano senza orari, letto dalle fasce dei nomi: il pasto di adesso, «Oggi dal piano».
+                return new DietReminder(next, today.byWindow() ? When.TODAY : When.NEXT);
             }
             if (today.untimed()) {
                 return new DietReminder(today.meals().get(0), When.TODAY);

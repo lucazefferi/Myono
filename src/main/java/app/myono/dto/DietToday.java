@@ -12,20 +12,40 @@ import java.util.List;
  * filtered before this DTO reaches Thymeleaf, so the view cannot append Tuesday's breakfast below
  * Monday's dinner. A legacy or EVERY_DAY plan has no weekday tags and still applies every day.
  */
-public record DietToday(List<Meal> meals) {
+public record DietToday(List<Meal> meals, boolean byWindow) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public DietToday {
         meals = meals == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(meals));
     }
+
+    /** A day read by the written times, or with nothing to read. */
+    public DietToday(List<Meal> meals) {
+        this(meals, false);
+    }
+
+    /**
+     * When each meal of a plan with no times begins, from its name (Luca, 01/12, with «Oggi dal piano · Colazione» at 23:28:
+     * <i>«deve essere scorrevole in base all'ora, da mezzanotte colazione, dalle 9 spuntino, dalle 12 pranzo, dalle 15
+     * merenda, dalle 19 cena»</i>). A snack «serale» is the evening's, after dinner; one «pomeridiano» is the afternoon's.
+     */
+    static final LocalTime BREAKFAST = LocalTime.MIDNIGHT;
+    static final LocalTime SNACK = LocalTime.of(9, 0);
+    static final LocalTime LUNCH = LocalTime.of(12, 0);
+    static final LocalTime AFTERNOON = LocalTime.of(15, 0);
+    static final LocalTime DINNER = LocalTime.of(19, 0);
+    static final LocalTime EVENING_SNACK = LocalTime.of(21, 0);
 
     /** How many of the day's meals have their time behind: «4 di 5» beside «Dal tuo piano». */
     public long pastCount() {
         return meals == null ? 0 : meals.stream().filter(Meal::past).count();
     }
 
-    /** Whether no meal of the day says when: then the clock cannot tell which one comes next. */
+    /**
+     * Whether the clock cannot tell which meal is the one of now: no meal says when, and their names are not the ones the
+     * windows know ({@link #byWindow} false).
+     */
     public boolean untimed() {
-        return meals != null && meals.stream().noneMatch(Meal::hasTime);
+        return !byWindow && meals != null && meals.stream().noneMatch(Meal::hasTime);
     }
 
     /** Nothing to show: no plan, or no meals for the selected weekday. */
@@ -72,6 +92,12 @@ public record DietToday(List<Meal> meals) {
         if (mealsForToday.isEmpty()) {
             return new DietToday(List.of());
         }
+        if (mealsForToday.stream().allMatch(meal -> timeOf(meal.at()) == null)) {
+            DietToday byName = byWindow(mealsForToday, now);
+            if (byName != null) {
+                return byName;
+            }
+        }
         int nextIndex = nextIndexIn(mealsForToday, now);
 
         List<Meal> meals = new java.util.ArrayList<>();
@@ -82,6 +108,58 @@ public record DietToday(List<Meal> meals) {
                     at != null && at.isBefore(now)));
         }
         return new DietToday(List.copyOf(meals));
+    }
+
+    /**
+     * A plan with no times, by the windows of its meals' names: the meal of now is the one whose window has begun last - at
+     * 23:28 dinner, from midnight breakfast - and the ones before it are past. Null when a name is not one the windows know:
+     * then the day stays untimed, as before.
+     */
+    private static DietToday byWindow(List<WrittenDiet.Meal> mealsForToday, LocalTime now) {
+        List<LocalTime> starts = mealsForToday.stream().map(meal -> windowOf(meal.name())).toList();
+        if (starts.contains(null)) {
+            return null;
+        }
+        int current = -1;
+        for (int i = 0; i < starts.size(); i++) {
+            if (!starts.get(i).isAfter(now) && (current < 0 || !starts.get(i).isBefore(starts.get(current)))) {
+                current = i;
+            }
+        }
+        List<Meal> meals = new java.util.ArrayList<>();
+        for (int i = 0; i < mealsForToday.size(); i++) {
+            WrittenDiet.Meal meal = mealsForToday.get(i);
+            boolean past = current >= 0 && i != current && starts.get(i).isBefore(starts.get(current));
+            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == current, meal.kcal(), past));
+        }
+        return new DietToday(List.copyOf(meals), true);
+    }
+
+    /** When a meal's window begins, from its name; null for a name the windows do not know. */
+    static LocalTime windowOf(String name) {
+        if (name == null) {
+            return null;
+        }
+        String said = name.toLowerCase(java.util.Locale.ITALIAN);
+        if (said.contains("colazione")) {
+            return BREAKFAST;
+        }
+        if (said.contains("pranzo")) {
+            return LUNCH;
+        }
+        if (said.contains("merenda")) {
+            return AFTERNOON;
+        }
+        if (said.contains("cena")) {
+            return DINNER;
+        }
+        if (said.contains("spuntino")) {
+            if (said.contains("sera") || said.contains("notte")) {
+                return EVENING_SNACK;
+            }
+            return said.contains("pomerid") ? AFTERNOON : SNACK;
+        }
+        return null;
     }
 
     /** The first meal whose time has not passed, or -1 when the day's meals are all behind us. */
