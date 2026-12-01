@@ -100,6 +100,16 @@ class APhoneSyncIsATouchTest {
                         """.formatted(ticket, today)))
                 .andExpect(status().isOk());
         assertThat(touches.stillTouching(athlete, Instant.now())).as("e i passi").isGreaterThan(Duration.ofMinutes(4));
+
+        // Solo il primo arrivo del giorno (revisione del 01/12): con la Home aperta il telefono rilegge ogni cinque minuti, e
+        // ogni lettura che facesse ripartire l'attesa la terrebbe accesa per sempre.
+        touches.settled(athlete);
+        mvc.perform(post("/api/health/steps").session(session).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"ticket":"%s","consent":true,"provider":"HEALTHKIT","days":[{"date":"%s","steps":5300}]}
+                        """.formatted(ticket, today)))
+                .andExpect(status().isOk());
+        assertThat(touches.stillTouching(athlete, Instant.now())).as("i passi che salgono dopo non fanno aspettare").isZero();
     }
 
     /** Il biglietto della lettura, come lo chiede la pagina. */

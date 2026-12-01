@@ -47,7 +47,9 @@ public class HealthSyncController {
      * e ognuno cambiava i fatti del riquadro. Con un tocco a ogni caricamento, quelli che arrivano a pochi minuti l'uno
      * dall'altro diventano una riscrittura sola, {@link app.myono.service.AthleteTouches#QUIET} dopo l'ultimo; il primo
      * consiglio della giornata si scrive comunque subito, perché la Home aspetta solo quando ha già un consiglio di oggi da
-     * mostrare ({@code DashboardCommentController}).
+     * mostrare ({@code DashboardCommentController}). Solo il primo arrivo del giorno di ogni fonte, non ogni caricamento
+     * ({@link app.myono.service.AthleteTouches#dataArrived}, revisione del 01/12): con la Home aperta il telefono rilegge ogni
+     * cinque minuti, e un tocco a ogni lettura teneva l'attesa accesa per sempre.
      */
     private final app.myono.service.AthleteTouches touches;
 
@@ -127,7 +129,7 @@ public class HealthSyncController {
         }
         health.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.windows());
         dashboard.invalidate(userId);
-        touches.touched(userId, Instant.now());
+        touches.dataArrived(userId, "steps", athlete.now().today(), Instant.now());
         // The same ticket may be retried after a lost response; the database upsert is idempotent.
         return ResponseEntity.ok(Map.of("received", upload.days().size()));
     }
@@ -146,7 +148,7 @@ public class HealthSyncController {
         }
         sleep.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.sleepWindows());
         dashboard.invalidate(userId);
-        touches.touched(userId, Instant.now());
+        touches.dataArrived(userId, "sleep", athlete.now().today(), Instant.now());
         return ResponseEntity.ok(Map.of("received", upload.nights().size()));
     }
 

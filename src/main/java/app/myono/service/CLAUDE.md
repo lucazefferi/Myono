@@ -21,7 +21,7 @@ surface is bounded by the spend, by the per-minute limiter, and, if the applicat
 share (`AiBudgetGuard.isUnprompted`: since 01/12 25% of one day's part of the week, on today's automatic spend only, from
 zero every midnight - `MonthlySpend.unpromptedDayMax`, one method for the guard and the «Utenti» page; until then 25% of
 the week, which left the comments off for days). **Every limit counts from `RenewalMonth.LIMITS_COUNT_FROM`** (the 01/12
-reset, 17:00 Rome): a new place that decides where a spend count starts goes through `RenewalMonth.countsFrom` or
+reset, from midnight Rome of 02/12): a new place that decides where a spend count starts goes through `RenewalMonth.countsFrom` or
 `RenewalMonth.notBeforeTheReset`, or the page and the guard disagree. The usage bar every athlete sees is that spend (`UsageBar`).
 
 - **Every caller writes to the one ledger.** The daily cap used to be counted from stored chat

@@ -69,4 +69,29 @@ public class AthleteTouches {
         Duration left = Duration.between(now, last.plus(QUIET));
         return left.isNegative() ? Duration.ZERO : left;
     }
+
+    /**
+     * Il primo arrivo di oggi di una fonte del telefono (i passi, il sonno) è un tocco; i successivi no (revisione del 01/12).
+     * Con la Home aperta il telefono rilegge ogni cinque minuti, quanto {@link #QUIET}: se ogni lettura fosse un tocco l'attesa
+     * ripartirebbe a ogni lettura, e un allenamento arrivato non entrerebbe mai nel consiglio. Quello che fa riscrivere il
+     * consiglio è il primo arrivo della fonte nel giorno (l'impronta lo conta una volta per fonte); i passi che salgono dopo
+     * non lo cambiano e non devono farlo aspettare.
+     *
+     * @param source il nome della fonte, «steps» o «sleep»
+     * @param day    il giorno dell'atleta
+     */
+    public void dataArrived(UUID userId, String source, java.time.LocalDate day, Instant at) {
+        if (userId == null || source == null || day == null || at == null) {
+            return;
+        }
+        if (firstArrivals.asMap().putIfAbsent(userId + "/" + source + "/" + day, Boolean.TRUE) == null) {
+            touched(userId, at);
+        }
+    }
+
+    /** I primi arrivi di oggi già visti: una riga per atleta, fonte e giorno, per un giorno e qualche ora. */
+    private final Cache<String, Boolean> firstArrivals = Caffeine.newBuilder()
+            .maximumSize(MOST_ATHLETES * 2L)
+            .expireAfterWrite(Duration.ofHours(26))
+            .build();
 }

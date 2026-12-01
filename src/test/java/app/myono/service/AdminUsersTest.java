@@ -530,23 +530,23 @@ class AdminUsersTest {
     }
 
     /**
-     * L'azzeramento del 01/12 sulla pagina come nel guardiano: il mese di una riga conta dalle 17 di Roma
-     * ({@link RenewalMonth#LIMITS_COUNT_FROM}), e la settimana non prima del mese, senza spostare il rinnovo; prima delle 17
+     * L'azzeramento del 01/12 sulla pagina come nel guardiano: il mese di una riga conta dalla mezzanotte del 02/12 a Roma
+     * ({@link RenewalMonth#LIMITS_COUNT_FROM}), e la settimana non prima del mese, senza spostare il rinnovo; prima della mezzanotte
      * no.
      */
     @Test
     @DisplayName("la pagina conta il mese e la settimana dall'azzeramento del 01/12, come il guardiano")
     void thePageCountsFromTheReset() {
         AthletePlans.InForce pro = new AthletePlans.InForce(PlanInForce.PRO, null, Instant.parse("2026-11-10T09:00:00Z"));
-        java.time.LocalDate first = java.time.LocalDate.of(2026, 12, 1);
-        Instant after = Instant.parse("2026-12-01T16:30:00Z");
+        java.time.LocalDate first = java.time.LocalDate.of(2026, 12, 2);
+        Instant after = Instant.parse("2026-12-02T07:30:00Z");
         Instant month = AdminUsers.monthFrom(pro, first, after);
         assertThat(month).isEqualTo(RenewalMonth.LIMITS_COUNT_FROM);
         assertThat(AdminUsers.weekFrom(pro, first, month)).isEqualTo(RenewalMonth.LIMITS_COUNT_FROM);
         assertThat(RenewalMonth.of(pro, first).renewal()).isEqualTo(java.time.LocalDate.of(2026, 12, 10));
 
-        assertThat(AdminUsers.monthFrom(pro, first, Instant.parse("2026-12-01T15:00:00Z")))
-                .as("alle 16 di Roma il mese conta ancora dal suo inizio").isEqualTo(Instant.parse("2026-11-10T09:00:00Z"));
+        assertThat(AdminUsers.monthFrom(pro, java.time.LocalDate.of(2026, 12, 1), Instant.parse("2026-12-01T22:00:00Z")))
+                .as("alle 23 di Roma del 01/12 il mese conta ancora dal suo inizio").isEqualTo(Instant.parse("2026-11-10T09:00:00Z"));
     }
 
     /**
