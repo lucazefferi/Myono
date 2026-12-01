@@ -127,7 +127,6 @@ public class SafeRewrite {
      */
     public Passed withinTheBoundary(UUID userId, String answer, CoachTopicPolicy.Crossing crossing, String surface) {
         String checked = surface + " rewrite";
-        CoachTopicPolicy.Crossing[] verdict = {CoachTopicPolicy.Crossing.NONE};
         String text = untilItPasses(userId, answer, crossing, surface, ROOM,
                 // Gli obblighi sul dolore (15/11), perché la riscrittura parli di un dolore come il coach.
                 why -> INSTRUCTIONS + whatCrossed(why) + SecureCoachPrompt.WHEN_IT_HURTS,
@@ -138,17 +137,16 @@ public class SafeRewrite {
                         topicPolicy.recordWithheld(why, checked);
                         return why;
                     }
-                    verdict[0] = secondCheck.screen(userId, rewritten, checked);
-                    return verdict[0];
+                    return secondCheck.screen(userId, rewritten, checked);
                 });
-        return text == null ? null : new Passed(text, verdict[0] == CoachTopicPolicy.Crossing.DIAGNOSIS);
+        return text == null ? null : new Passed(text);
     }
 
     /**
-     * Una risposta riscritta che passa, e se il controllo vi ha riconosciuto una diagnosi: allora sotto va la nota
-     * ({@link CoachTopicPolicy#diagnosisNote}).
+     * Una risposta riscritta che passa. La nota ({@link CoachTopicPolicy#diagnosisNote}) la mette chi la mostra, sotto ogni
+     * risposta del modello, senza guardare il verdetto (01/12, dopo).
      */
-    public record Passed(String text, boolean diagnosis) {
+    public record Passed(String text) {
     }
 
     /**

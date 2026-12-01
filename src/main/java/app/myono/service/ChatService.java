@@ -642,9 +642,8 @@ public class ChatService {
                 crossing = secondCheck.screen(userId, answer, "chat");
             }
             // A diagnosis is not stopped since 01/12 (Luca: «togli la regola su diagnosi, mettiamo un messaggio come
-            // questo sotto»): the answer goes through, and the note goes under it.
-            boolean diagnosis = crossing == CoachTopicPolicy.Crossing.DIAGNOSIS;
-            if (diagnosis) {
+            // questo sotto»): the answer goes through, and the note goes under every reply of the model (below).
+            if (crossing == CoachTopicPolicy.Crossing.DIAGNOSIS) {
                 crossing = CoachTopicPolicy.Crossing.NONE;
             }
             // Crossed: written again without what crossed, and checked again, once since 30/11 (SafeRewrite: 02/10
@@ -654,18 +653,13 @@ public class ChatService {
                 SafeRewrite.Passed rewritten = safeRewrite.withinTheBoundary(userId, answer, crossing, "chat");
                 if (rewritten != null) {
                     answer = rewritten.text();
-                    diagnosis = rewritten.diagnosis();
                     crossing = CoachTopicPolicy.Crossing.NONE;
                 }
             }
             boolean rejectedOutput = crossing != CoachTopicPolicy.Crossing.NONE;
             if (!rejectedOutput) {
-                // La chiusura fissa esce dal testo (01/12): con una diagnosi la dice la nota, una volta sola e sotto. E se il
-                // modello l'aveva scritta, la nota c'è anche senza il verdetto del controllo (spento, o un OK): tolta e non
-                // rimessa, il richiamo al medico spariva (revisione del 01/12).
-                String withoutClosing = CoachTopicPolicy.withoutTheClosing(answer);
-                diagnosis |= !java.util.Objects.equals(withoutClosing, answer);
-                answer = withoutClosing;
+                // La chiusura fissa esce dal testo (01/12): la dice la nota, una volta sola e sotto ogni risposta del modello.
+                answer = CoachTopicPolicy.withoutTheClosing(answer);
                 // Le date in numeri rimaste nella risposta, nelle parole dei giorni rispetto a oggi (28/10, Luca: «Basta
                 // menzionare le date numeriche»): si salvano cosi', perche' «ieri» e' vero il giorno in cui e' scritto.
                 answer = DaysInWords.inWords(answer, now.today(), language.of(userId));
@@ -682,7 +676,6 @@ public class ChatService {
                 answer = stands.isPresent()
                         ? actionTurns.confirmationPrompt(userId, stands.get())
                         : topicPolicy.replyFor(crossing, language.of(userId));
-                diagnosis = false;
             }
 
             // Tool selection is model-driven; confirmation wording is not. Whenever this turn has
@@ -730,7 +723,6 @@ public class ChatService {
                     topicPolicy.recordNoData("chat");
                     answer = instead;
                     offered.clear();
-                    diagnosis = false;
                 } else {
                     lookedAtLine = lookedAt.caption(lastSessions, read, now.zone(), now.today(), speaks);
                 }
@@ -739,9 +731,9 @@ public class ChatService {
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
             reply.offerSections(offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
             reply.sayWhatItLookedAt(lookedAtLine);
-            // La nota sotto una risposta del modello in cui il controllo ha visto una diagnosi: non sotto una frase del
-            // server, che al suo posto dice altro (la proposta, «guardo più indietro»).
-            if (diagnosis && (!serverWrote || keptTheReading)) {
+            // La nota sotto ogni risposta del modello (01/12, Luca: «sempre», «interessa tutelarci legalmente»): non sotto
+            // una frase del server, che al suo posto dice altro (la proposta, «guardo più indietro», il rifiuto fisso).
+            if (!serverWrote || keptTheReading) {
                 reply.noteTheDiagnosis(language.of(userId));
             }
             messages.save(reply);
@@ -1005,8 +997,8 @@ public class ChatService {
     }
 
     /**
-     * Lo stesso, con la nota della diagnosi sotto (01/12): un messaggio della giornata scritto dal modello in cui il secondo
-     * controllo ha riconosciuto una diagnosi ({@link OneShotCoach.Said#note}).
+     * Lo stesso, con la nota sotto (01/12): un messaggio della giornata scritto dal modello, che dal pomeriggio dell'01/12 la
+     * porta sempre ({@link OneShotCoach.Said#note}); null per una frase del server.
      *
      * @param note la lingua della nota, o null per nessuna
      */

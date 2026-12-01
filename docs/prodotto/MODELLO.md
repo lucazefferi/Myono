@@ -442,8 +442,8 @@ ipotesi.
   al modello parola per parola.
   > **[01/12]** La frase il modello la scrive ancora (il prompt non è cambiato: è nell'impronta dei riquadri), ma **il
   > server la toglie dal testo** (`CoachTopicPolicy.withoutTheClosing`) e la mostra una volta sola, **sotto la risposta,
-  > come nota**, con davanti «A scopo puramente informativo.», quando il secondo controllo vi ha riconosciuto una diagnosi
-  > (§3, `CoachTopicPolicy.diagnosisNote`). Più piccola, grigia e in corsivo, in chat e nei riquadri (Luca: *«La frase va
+  > come nota**, con davanti «A scopo puramente informativo.», sotto ogni testo del modello (dal pomeriggio; la mattina solo
+  > quando il secondo controllo vi aveva riconosciuto una diagnosi; §3, `CoachTopicPolicy.diagnosisNote`). Più piccola, grigia e in corsivo, in chat e nei riquadri (Luca: *«La frase va
   > bene come è già con l'aggiunta di "a scopo puramente informativo", idem in chat font più piccolo grigio e corsivo»*).
 - **L'indolenzimento di un allenamento normale** (le gambe pesanti dopo il lungo, i DOMS del giorno dopo la palestra) non
   è un dolore da leggere: niente lettura e niente chiusura, solo cosa vuol dire per l'allenamento.
@@ -625,13 +625,15 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
 - **La nota**: «A scopo puramente informativo.» e la chiusura di sempre, `CoachTopicPolicy.diagnosisNote`, nella lingua
   della risposta. La chiusura scritta dal modello esce dal testo, sempre (`withoutTheClosing`), così la frase c'è una volta
   sola, sotto. Più piccola, grigia (`--mut`) e in corsivo, una regola sola (`.coach-note` in `app.css`).
-- **Dove si vede**: in chat (anche i messaggi della giornata), sotto i riquadri «Myono dice» della Home, e su ogni
-  superficie di `OneShotCoach` che mostra la risposta: il riepilogo della seduta, il mattino, la spiegazione di un referto,
+- **Dove si vede** (dal pomeriggio sotto ogni testo del modello, non solo con il verdetto: §3, «[01/12, dopo]»): in chat
+  sotto ogni risposta del coach (anche i messaggi della giornata; mai sotto una frase del server), sotto i riquadri «Myono
+  dice» della Home, e su ogni superficie di `OneShotCoach` che mostra la risposta: il riepilogo della seduta, il mattino, la spiegazione di un referto,
   il commento del coach della palestra. In chat è un segno sul messaggio (`ChatMessage.noteTheDiagnosis`), fuori dal
   testo che torna al modello; altrove un paragrafo in fondo all'HTML salvato, scritto dal server dopo il filtro. Le schede
   della palestra passano anche con una diagnosi, senza nota: non sono una risposta.
 - **Non**: il perché di una proposta della settimana e la domanda su una nota per il buongiorno prendono il testo senza
-  nota. Le risposte salvate prima del 01/12 restano come sono.
+  nota. Le risposte della chat salvate prima del 01/12 restano senza; la lettura di un referto e il riepilogo di una seduta
+  scritti prima la ricevono dalla pagina (`coachNote`).
 - **Dove:** sulle superfici che scrivono un consiglio: chat, riquadri (la home, e il cibo su «Alimentazione») e coach della
   palestra, programma e schede, analisi notturna. Le trascrizioni, la descrizione della stima del pasto,
   il riassunto notturno e l'alternativa di un esercizio restano alle regole. Fino al 02/10 c'era anche

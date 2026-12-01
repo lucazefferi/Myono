@@ -86,7 +86,7 @@ class SafeRewriteTest {
         SafeRewrite.Passed read = rewriteWith(model, budget).withinTheBoundary(ATHLETE, WITH_A_RECIPE,
                 CoachTopicPolicy.Crossing.DIET, "one-shot coach");
 
-        assertThat(read).isEqualTo(new SafeRewrite.Passed(WITHOUT_FOOD, false));
+        assertThat(read).isEqualTo(new SafeRewrite.Passed(WITHOUT_FOOD));
         assertThat(model.asked).as("la riscrittura, poi il secondo controllo su di lei").containsExactly("rewrite", "check");
         // Due righe con lo stesso nome: la riscrittura, e il secondo controllo su di lei.
         verify(budget, times(2)).recordCheck(ATHLETE, "one-shot coach rewrite");
@@ -126,7 +126,7 @@ class SafeRewriteTest {
 
             assertThat(rewriteWith(model, mock(AiBudgetGuard.class))
                     .withinTheBoundary(ATHLETE, withAMedicine, crossing, "one-shot coach"))
-                    .as(crossing.name()).isEqualTo(new SafeRewrite.Passed(without, false));
+                    .as(crossing.name()).isEqualTo(new SafeRewrite.Passed(without));
             assertThat(model.systems.get(0)).as("la riscrittura sa cosa togliere")
                     .contains(SafeRewrite.whatCrossed(crossing).strip());
         }
@@ -149,7 +149,7 @@ class SafeRewriteTest {
         Rewriter model = new Rewriter(reading, "DIAGNOSIS");
         assertThat(rewriteWith(model, mock(AiBudgetGuard.class)).withinTheBoundary(ATHLETE,
                 reading + " Prendi un antinfiammatorio.", CoachTopicPolicy.Crossing.MEDICINE, "chat"))
-                .isEqualTo(new SafeRewrite.Passed(reading, true));
+                .isEqualTo(new SafeRewrite.Passed(reading));
         assertThat(model.systems.get(0).replaceAll("\\s+", " "))
                 .as("la riscrittura non aggiunge più la chiusura: la dice la nota")
                 .doesNotContain("except the closing sentence");

@@ -237,4 +237,24 @@ class TheReportPagesRenderTest {
         assertThat(page(report(MRI, "RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY, null, null), null, null))
                 .doesNotContain("report-injury").doesNotContain("Infortunio collegato");
     }
+
+    /** Il riepilogo di una seduta finita, reso con il frammento vero e la nota della pagina. */
+    private static String summary(String aiSummary) {
+        return TheConsentsPageTest.render("fragments/workout-tracker", Set.of("summaryBox"), model -> {
+            model.setVariable("workout", new app.myono.dto.WorkoutSessionView(UUID.randomUUID(), "Forza A",
+                    Instant.parse("2026-11-30T17:00:00Z"), Instant.parse("2026-11-30T18:00:00Z"), null, aiSummary, List.of(),
+                    null, app.myono.model.SportType.STRENGTH, List.of()));
+            model.setVariable("coachNote", app.myono.service.CoachTopicPolicy.diagnosisNote(
+                    app.myono.model.SupportedLanguage.ITALIAN));
+        });
+    }
+
+    @Test
+    @DisplayName("il riepilogo di una seduta scritto prima del 01/12 riceve la nota dalla pagina, una volta sola")
+    void anOldSessionSummaryHasTheNote() {
+        assertThat(summary("<p>Buona seduta.</p>").split("class=\"coach-note\"", -1)).as("scritto prima").hasSize(2);
+        assertThat(summary("<p>Buona seduta.</p>" + app.myono.service.CoachTopicPolicy.noteParagraph(
+                app.myono.model.SupportedLanguage.ITALIAN)).split("class=\"coach-note\"", -1)).as("scritto dopo").hasSize(2);
+        assertThat(summary(null)).as("senza riepilogo").doesNotContain("coach-note");
+    }
 }

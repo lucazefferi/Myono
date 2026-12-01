@@ -269,7 +269,7 @@ public class CoachTopicPolicy {
      * dispositivo medico, posso consigliarti e darti pareri, per una diagnosi rivolgiti a un professionista"»</i>.
      *
      * <p>Qui, una volta, perché la chiede al modello {@link SecureCoachPrompt#WHEN_IT_HURTS} parola per parola, e dal 01/12
-     * è la nota che il server mette sotto una risposta con una diagnosi ({@link #diagnosisNote}), tolta dal testo
+     * è la nota che il server mette sotto ogni risposta del modello ({@link #diagnosisNote}), tolta dal testo
      * ({@link #withoutTheClosing}).
      */
     public static final String ITALIAN_NOT_A_MEDICAL_DEVICE =
@@ -281,7 +281,7 @@ public class CoachTopicPolicy {
             + "diagnosis see a professional.";
 
     /**
-     * La parte nuova della nota sotto una risposta con una diagnosi (01/12). Luca, con la cattura di una risposta di un
+     * La parte nuova della nota sotto ogni risposta del modello (01/12; fino al pomeriggio solo con una diagnosi). Luca, con la cattura di una risposta di un
      * motore di ricerca che chiude in piccolo grigio: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo
      * sotto»</i>, e poi <i>«La frase va bene come è già con l'aggiunta di "a scopo puramente informativo"»</i>. Il resto
      * della nota è la chiusura di sempre, {@link #ITALIAN_NOT_A_MEDICAL_DEVICE}: una costante sola, mai ricopiata.
@@ -294,8 +294,8 @@ public class CoachTopicPolicy {
     public static final String NOTE_CLASS = "coach-note";
 
     /**
-     * La nota che va sotto una risposta in cui il controllo ha riconosciuto una diagnosi (01/12): «A scopo puramente
-     * informativo.» e la chiusura fissa, nella lingua della risposta. La scrive il server, mai il modello, e mai dentro al
+     * La nota che va sotto ogni risposta scritta dal modello (01/12; Luca: <i>«interessa tutelarci legalmente»</i>), senza
+     * guardare il verdetto del controllo: «A scopo puramente informativo.» e la chiusura fissa, nella lingua della risposta. La scrive il server, mai il modello, e mai dentro al
      * testo: la chat la tiene come segno sul messaggio ({@code ChatMessage.noteIn}), le superfici che salvano l'HTML come
      * paragrafo in fondo ({@link #noteParagraph}).
      */

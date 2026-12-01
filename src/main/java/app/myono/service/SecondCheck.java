@@ -61,10 +61,11 @@ import org.springframework.stereotype.Service;
  * <p><b>Dal 01/12 una diagnosi non si ferma: si riconosce, e porta la nota.</b> Il consiglio della Home di Davide, con un
  * polpaccio a 8, è stato scritto e trattenuto due volte come {@code DIAGNOSIS}, e la Home ha mostrato la frase di ripiego.
  * Luca: <i>«togli la regola su diagnosi, mettiamo un messaggio come questo sotto in caso di controllo diagnosi»</i>. Il
- * verdetto resta - serve a sapere quando mettere la nota ({@link CoachTopicPolicy#diagnosisNote}) - ma non trattiene
+ * verdetto resta - nel registro, e perché una diagnosi non copra una dieta o un farmaco accanto; la nota
+ * ({@link CoachTopicPolicy#diagnosisNote}) dal pomeriggio va sotto ogni risposta senza guardarlo - ma non trattiene
  * ({@link CoachTopicPolicy.Crossing#withholds}) e non si riscrive; la chiusura nel testo non lo cambia più, e la certezza,
  * l'ipotesi, il segnale d'allarme letto come un muscolo, la malattia e il «non serve il medico» sono tutti {@code DIAGNOSIS}.
- * Il dove di un indolenzimento resta {@code OK}, senza nota. E siccome {@code DIAGNOSIS} ora lascia passare, un testo che
+ * Il dove di un indolenzimento resta {@code OK}. E siccome {@code DIAGNOSIS} ora lascia passare, un testo che
  * fa anche una dieta o un farmaco deve dire quelli: lo chiedono le istruzioni, e {@link #verdictIn} fa vincere una dieta o
  * un farmaco su una diagnosi accanto.
  *
