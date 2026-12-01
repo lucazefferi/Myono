@@ -233,6 +233,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (11) — Con i commenti della Home fermi dal tetto del giorno, il riquadro non dice più «Myono sta guardando…»
 - 2026-12-01 (12) — Il secondo controllo non cerca più le diagnosi, e sulla Home parte solo con cibo, farmaci, creme o medici
 - 2026-12-01 (13) — La parte automatica è del giorno, le sincronizzazioni del mattino sono un tocco, e i limiti ripartono dalla mezzanotte
+- 2026-12-01 (14) — Una giornata intera sta nella parte automatica: il check-up prima del commento, l'alimentazione solo a richiesta, il buongiorno di Java, e un messaggio dopo ogni allenamento
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56705,3 +56706,112 @@ passi e il primo sonno (`AthleteTouches.dataArrived`): è quello che cambia il c
   la riga «Mese vero» non nasce. Dal 01/01/2027 il mese di tutti comincia dopo, e la costante si può togliere.
 - **«Senza limiti»** non ha un tetto in dollari né un mese del piano: il suo tetto in token è un secchio delle ultime
   ventiquattro ore e resta com'era.
+
+## 2026-12-01 (14) — Una giornata intera sta nella parte automatica: il check-up prima del commento, l'alimentazione solo a richiesta, il buongiorno di Java, e un messaggio dopo ogni allenamento
+
+**Da dove viene.** Dalla (13): la parte automatica di un giorno del Pro sono 2,5 centesimi, e Davide il 01/12 ne aveva spesi
+4 prima di sera. Davide, lo stesso giorno, vuole che una giornata normale - un atleta che si allena ogni giorno, fa il check-up
+ogni mattina e sincronizza il telefono ogni giorno - ci stia sempre, senza fermarsi. Le sue parole, una decisione per pezzo:
+- il commento in testa: *«al mattino, quando l'utente apre l'app, il commento del giorno non deve essere il commento del
+  giorno, ma deve essere un messaggio che dice qualcosa tipo buongiorno, nome utente, compila il checkup così iniziamo la
+  giornata [...] A quel punto si scrive il commento del giorno. Se poi eventualmente dopo più di 5 minuti entrasse il sonno o
+  qualche altro dato di quelli interessanti per noi, allora si scrive di nuovo. Così ce ne abbiamo massimo 2 al mattino»*;
+- l'alimentazione: *«Alimentazione deve essere a zero. Solo se l'utente clicca "come sto andando", a quel punto lì si
+  conteggia, ma va conteggiato sul suo budget, non su quello automatico»*;
+- i messaggi del giorno in chat: *«eliminare il messaggio in chat dopo la risposta al checkup. La risposta al checkup l'utente
+  la vede già in home, quindi scendono a 2, buongiorno e chiusura»*, e *«il buongiorno scritto da Java e la buonanotte alle 8,
+  semmai ci mettiamo il modello in modo che sia un po' più adattato, più sensato e avvisi, tenga in conto cosa ha fatto quel
+  giorno l'atleta, la sua condizione, legga cosa c'è il giorno dopo e gli dia dei consigli un po' più sensati»*;
+- dopo un allenamento: *«5 minuti dopo che, ad esempio, io ho fatto una scheda di palestra tramite applicazione, la chiudo
+  [...] deve arrivare una notifica in chat con scritto tipo Strava [...] complimenti per il tuo allenamento, oppure bravo
+  Davide, seduta conclusa [...] deve dirgli anche il numero di allenamento della settimana [...] un po' randomico e
+  motivazionale, deve celebrare l'impegno [...] se invece io faccio una corsa solo con l'orologio e poi me la manda a salute,
+  5 minuti dopo mi arriva la notifica in chat, è entrata la seduta di corsa da salute [...] guarda com'è andata la tua
+  seduta»*.
+
+**Cosa cambia.**
+- **Il commento in testa aspetta il check-up** (`DashboardCommentService.awaitsTheCheckUp`): finché il check-up di oggi non
+  c'è e oggi non c'è un allenamento, la Home non chiede il commento e il servizio non chiama il modello (anche per una pagina
+  aperta da prima o un referto salvato: la risposta è l'invito). Al suo posto l'invito scritto da Java, tre frasi
+  (`dashboard.invite.*`) scelte con un seme dell'atleta e del giorno, con il nome e la porta del check-up
+  (`/check-up?compila=true`, il foglio sulla Home); il commento di ieri non resta sotto. **Senza «Myono dice» e senza la nota
+  della diagnosi**: quelle dicono che ha scritto il modello, e qui scrive Java (`fragments/box-comment :: invite`). Il
+  check-up salvato chiude già il tocco (`TouchInterceptor.SETTLES`), quindi il commento si scrive subito dopo. **Al mattino al
+  più due commenti scritti dal modello** prima del primo allenamento del giorno (`MORNING_HEADLINE_WRITES`, contati da
+  `writes_today` della riga del riquadro, `writesPerDay`): il primo dopo il check-up, il secondo quando i fatti cambiano ancora
+  (il sonno, i passi, che aspettano cinque minuti di quiete dalla (13)). Dal primo allenamento il tetto non c'è più, e ogni
+  allenamento riscrive il commento come prima.
+- **Il parere sul cibo solo dal bottone** (`DashboardBox.NUTRITION` è `Refresh.NEVER`, e resta mostrato perché si chiede,
+  `isAskable`): né la Home né `/diet` lo chiedono da sole, e una richiesta automatica di una pagina vecchia riceve quello che
+  c'è. Il bottone «Come sto andando oggi?» paga **come una domanda dell'atleta**: una riga senza corsia, `nutrition-asked`
+  (`OneShotCoach.ask`), con il limite al minuto e la spesa intera del piano, fuori dalla parte automatica
+  (`AiBudgetGuard.isUnprompted` non la conta); restano le sei al giorno. Tolti `nutritionAdviceDue`, la regola del mattino
+  in `BoxAdvice.needsRewriting` e la carta tenuta da `hx-preserve` durante l'attesa (`nutritionCoachKept`): non c'è più un
+  parere del mattino che aspetta.
+- **In chat due messaggi del giorno, non quattro.** Tolti la risposta del modello al check-up (`CHECKUP`) e il messaggio sul
+  sonno arrivato dopo il buongiorno (`SLEEP`), con quello che usavano solo loro: i due eventi (`DailyCheckInSaved`,
+  `NightsArrived`) e la lettura delle notti nuove prima di salvarle, la promessa (`promised:`), la lettura del buongiorno di
+  oggi dalla chat. **Il buongiorno, dalle 8 a mezzogiorno, lo scrive Java** (`CoachNudges.goodMorning`): il saluto con il nome
+  e un'emoji, quello che oggi è in programma con il cibo che lo sostiene, o un giorno senza sedute, la gara o il test dei
+  prossimi quattordici giorni con i giorni che mancano, e l'invito al check-up se non c'è; frasi diverse scelte con un seme
+  dell'atleta e del giorno, i bottoni «Vai al tuo programma», «Alimentazione», «Compila il check-up». Una volta al giorno
+  (`coach_nudges`, `DAY_OPEN`), solo per chi è attivo e con i messaggi della giornata nel piano, e la notifica parte come
+  sempre (`ChatService.fromTheCoach` → `CoachWrote`). Il messaggio di Java del giorno di una seduta (`TODAY_PLAN`,
+  `FUEL_FOR_TODAY`) aspetta il buongiorno come prima; la notte corta e la pesata no, perché il buongiorno di Java non le dice.
+  **La buonanotte, dalle 20, resta del modello**, con le regole riscritte (`DayBookends.CLOSING_RULES`): com'è andata oggi
+  (allenamento fatto o saltato, come è andato, l'assunto contro gli obiettivi, i passi), come sta (check-up, sonno, dolori),
+  cosa arriva domani e nei giorni dopo, due o tre consigli per stasera e domani, e un avviso quando serve (un dolore nella
+  parte che la seduta di domani carica, una seduta dura dopo una giornata storta, una gara vicina con qualcosa che non va).
+  Lunghezza, paragrafi, giorni detti una volta, «assunto» e mai i cibi come prima. Tolto dal blocco delle sedute il messaggio
+  della giornata di prima: il buongiorno di Java non consiglia niente.
+- **La domanda su una nota resta, fuori dal buongiorno** (`NoteFollowUp`): la scrive ancora il modello, nella sua corsia
+  (`service:note-follow-up`), e va in chat come un messaggio suo subito dopo il buongiorno di Java, con la nota della diagnosi
+  sotto; una al giorno.
+- **Un messaggio cinque minuti dopo ogni allenamento** (`WorkoutCheers`): un giro ogni minuto, con una query sola per tutti
+  gli atleti, cerca gli allenamenti entrati in Myono fra sei ore e cinque minuti fa, cominciati nelle ultime 24 ore, senza il
+  loro messaggio (`CoachNudgeRepository.workoutsWithoutTheirMessage`, sull'indice nuovo `activities(created_at)`, V269). Uno
+  per allenamento (il motivo `WORKOUT_DONE` con l'id della riga; un allenamento fatto in app e arrivato dall'orologio è una
+  riga sola). Il testo è di Java (`nudge.workoutDone.*`): il nome, lo sport, il numero dell'allenamento nella settimana
+  dell'atleta a parole («il terzo», «l'ottavo»; oltre il quattordicesimo con la cifra, in una frase sua), frasi diverse per
+  uno fatto in app, uno arrivato da Salute o Health Connect, uno entrato in un altro modo. Sotto «Guarda com'è andata»,
+  `/allenamento/ultimo`, che porta all'ultimo allenamento di chi lo tocca. Nessun modello.
+
+**I conti di una giornata normale** (Pro, 2,5 centesimi di parte automatica al giorno; un commento della Home o un messaggio
+del modello costano intorno a 0,3 centesimi, la stima in volo di `ADVICE_ESTIMATE_OUTPUT`; i secondi controlli non contano
+nella parte):
+- **mattino**: l'invito gratis, poi al più 2 commenti in testa ≈ 0,6 c;
+- **dopo un allenamento**: il commento in testa e quello dell'ultima sessione ≈ 0,6 c (con due allenamenti ≈ 1,2 c);
+- **chat**: il buongiorno di Java gratis, la buonanotte del modello ≈ 0,3 c, il messaggio dopo l'allenamento gratis, la
+  domanda su una nota quando c'è, una riga ≈ 0,1 c;
+- **il cibo**: niente; il bottone sta nella spesa dell'atleta.
+Una giornata con un allenamento ≈ 1,5-1,6 c, con due ≈ 2,1-2,2 c: sotto i 2,5. Prima, nella stessa giornata, il mattino
+poteva scrivere il commento quattro volte, il cibo una, e la chat quattro messaggi del modello: ≈ 3 c, oltre il tetto prima di
+sera.
+
+La revisione indipendente prima dell'unione ha trovato due difetti, corretti: il segno del buongiorno era ancora
+nell'impronta del consiglio in testa (dal 27/11, quando il buongiorno era del modello), e un check-up delle 7 con il
+buongiorno di Java delle 8 spendeva le due scritture del mattino senza un fatto nuovo, lasciando il sonno senza posto - via
+il segno, e con lui `ChatHistoryService.openedToday`, la sua query e `TheGoodMorningIsFoundIT`
+(`ScheduleFingerprintTest.theGoodMorningDoesNotRewriteTheHeadline`); e la casella sotto l'invito mandava in chat la domanda
+del consiglio di ieri, che l'atleta non vede - ora una domanda del consiglio in testa arriva solo se è di oggi
+(`ChatController.askedBy`, `TheHeadlineQuestionIsTodaysTest`).
+
+**Non fatto, e perché.**
+- **Senza check-up l'invito resta tutto il giorno** - è quello che Davide chiede: il commento si scrive dopo il check-up -
+  e **un allenamento di oggi fa scrivere il commento anche senza check-up**: questa la decide Claude, **da confermare**. Chi si
+  è allenato senza compilarlo legge del suo allenamento, non un invito.
+- **Il Gratuito non ha l'invito**: non ha i commenti del modello, e la sua carta «Oggi» resta la nota di Java. Né il buongiorno
+  di Java: `DAY_MESSAGES` è da Pro, e al Gratuito restano i messaggi di Java del mattino di prima. Darglieli è una decisione di
+  Luca, e non costa niente.
+- **I due motivi tolti restano nel `CHECK`** di `coach_nudges.kind` (V269): nessuno legge la colonna come enum, ma le righe ci
+  sono, e la pulizia dei trenta giorni le toglie. Dopo il 31/12 una migrazione può toglierli dal `CHECK`. I segni
+  `ChatMessage.OfTheDay.CHECKUP` e `SLEEP` restano: li portano i messaggi già scritti, e la chat li legge per nome.
+- **La domanda su una nota non è diventata di Java**: si scrive con le parole dell'atleta, ed è la cosa che Luca voleva
+  «che non sembri meccanica» (09/11). Resta del modello, in un messaggio suo, e se la si volesse togliere è una riga in
+  `DayBookends.open`.
+- **Il messaggio dopo un allenamento non aspetta che l'orologio si unisca**: arriva dalla riga che c'è cinque minuti dopo
+  l'entrata, con la sua fonte. Un allenamento chiuso in app e arrivato da Salute un'ora dopo è un messaggio solo, quello «in
+  app». Un allenamento entrato più di sei ore prima, o cominciato più di un giorno prima, non si festeggia: un deploy fermo, o
+  la prima sincronizzazione che porta settimane di storico.
+- **Il numero nella settimana conta tutti gli allenamenti di ogni sport**, anche quelli scritti a mano: è l'impegno della
+  settimana, che Davide vuole celebrare, non il volume di una disciplina.

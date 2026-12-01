@@ -122,8 +122,8 @@ final class RecoveryFacts {
     }
 
     /**
-     * Le parole della riga quando la notte appena passata non è arrivata (23/11): il buongiorno che le ha ricevute ha promesso
-     * di riprendere i consigli quando arriva, e {@code DayBookends} lo riconosce da qui.
+     * Le parole della riga quando la notte appena passata non è arrivata (23/11): il coach non legge una notte vecchia come
+     * quella di stanotte. Fino al 01/12 {@code DayBookends} le riconosceva anche, per il messaggio sul sonno arrivato dopo.
      */
     static final String NOT_RECEIVED = "last night: not received from the phone yet";
 

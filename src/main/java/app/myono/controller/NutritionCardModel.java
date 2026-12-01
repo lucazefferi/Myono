@@ -129,19 +129,15 @@ public class NutritionCardModel {
     }
 
     /**
-     * The card after an action on it, swapped in place on the page it was sent from: what {@link #putOn}
-     * puts, and whether the coach's morning advice is still due. While it is, the swapped card tells htmx
-     * to keep the coach's card that is on the page ({@code hx-preserve}): a meal logged during the 4.2 s
-     * wait, or while the advice was being written, dropped the waiting placeholder or left a paid answer
-     * landing on nothing (verifica del server, B2, 26/09). One read of the advice row, and only on a swap:
-     * the page itself has nothing to keep.
+     * The card after an action on it, swapped in place on the page it was sent from: what {@link #putOn} puts. Until
+     * 01/12 it also said whether the coach's morning advice was still due, so the swap kept the waiting card
+     * ({@code hx-preserve}, verifica del server, B2, 26/09); the eating card is written only by its button since then.
      *
      * @param fromTheHome the card was the home's: its links and forms go back there
      */
     public void putSwapOn(Model model, UUID userId, boolean fromTheHome) {
         fill(model, userId, energy(userId), fromTheHome ? HOME : FOOD_PAGE, null);
         putAdviceOn(model, userId);
-        model.addAttribute("nutritionCoachKept", comments.nutritionAdviceDue(userId, athlete.now()));
     }
 
     /**

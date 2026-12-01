@@ -87,14 +87,29 @@ public final class CoachPages {
         }
 
         public Chat(long messagesPerDay) {
+            this(messagesPerDay, mock(DashboardCommentService.class), null);
+        }
+
+        /** Con i consigli dei riquadri e l'orologio dell'atleta: la domanda di un riquadro arriva in chat da loro. */
+        public Chat(DashboardCommentService comments, app.myono.service.AthleteClock clock) {
+            this(300, comments, clock);
+        }
+
+        private Chat(long messagesPerDay, DashboardCommentService comments, app.myono.service.AthleteClock clock) {
             when(chat.canSendPhotos()).thenReturn(true);
             when(intake.from(any(), any())).thenReturn(new PhotoIntake.Taken(List.of(), null));
             when(history.messagesOf(any(), any(), anyInt())).thenReturn(List.of());
             when(actionTurns.current(any(), any())).thenReturn(Optional.empty());
-            controller = new ChatController(chat, history, BodyPages.signedIn(), messages(),
-                    actionTurns, photoLimit, intake, mock(DashboardCommentService.class),
-                    new RateLimiter(), messagesPerDay, mock(app.myono.service.ActivityService.class),
-                    new app.myono.controller.PhotoBatches());
+            controller = clock == null
+                    ? new ChatController(chat, history, BodyPages.signedIn(), messages(),
+                            actionTurns, photoLimit, intake, comments,
+                            new RateLimiter(), messagesPerDay, mock(app.myono.service.ActivityService.class),
+                            new app.myono.controller.PhotoBatches())
+                    : new ChatController(chat, history, BodyPages.signedIn(), messages(),
+                            actionTurns, photoLimit, intake, comments,
+                            new RateLimiter(), messagesPerDay, mock(app.myono.service.ActivityService.class),
+                            new app.myono.controller.PhotoBatches(), mock(app.myono.service.CoachNudges.class),
+                            mock(app.myono.service.CoachUnread.class), clock);
             mvc = MockMvcBuilders.standaloneSetup(controller).build();
         }
 

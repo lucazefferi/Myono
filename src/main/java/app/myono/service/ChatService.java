@@ -1029,7 +1029,7 @@ public class ChatService {
 
     /**
      * Quello che il coach sa dell'atleta, nel blocco dei dati dell'atleta (09/11: tirato fuori da {@code callModel}, perché
-     * anche l'apertura e la chiusura della giornata lo leggono, {@link DayBookends}). Il profilo, le note e le abitudini, i
+     * anche la chiusura della giornata lo legge, {@link DayBookends}). Il profilo, le note e le abitudini, i
      * giorni di riposo, oggi e domani con le schede, gli obiettivi e il cibo del giorno, il check-up, dolori e infortuni, l'allenamento
      * recente con le date segnate e sei mesi per disciplina. Una forma sola per chi parla all'atleta: una seconda copia di
      * questi blocchi in un'altra classe sarebbe un coach che sa cose diverse dalla chat.

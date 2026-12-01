@@ -364,20 +364,18 @@
         </details>
 
         <!--/*
-          The coach on the food, on request and stored; written by itself the first time this page is opened
-          after the day of eating turns (DietPlanController, boxPending). It was a card of its own, as in the
+          The coach on the food, on request and stored: since 01/12 only on request, with the button (Davide:
+          «Alimentazione deve essere a zero»); until then also written by itself the first time this page was opened
+          after the day of eating turned. It was a card of its own, as in the
           mock; on 28/09 it went inside one big card with the meals and the two rows (Luca: «queste card devono
           andare tutte dentro box nutrizione»), and on 29/09 that order was dropped for the bento of the new mock
           (Luca: «cibo decade l'ordine "tutto dentro box nutrizione" e segui le nuove linee guida»): the figures,
           the button's tile beside «Registra un pasto», the coach's reading under both (since 30/09), the meals and
           the rows are tiles of a stack, each with its own edge, and `section.nutrition-today` is no longer a card.
 
-          Inside the container every action swaps, so a meal logged while the morning advice waits its 4.2 s,
-          or is being written, would drop the waiting placeholder, or leave the answer to land on nothing -
-          paid and not seen (verifica del server, B2, 26/09). So a swap sends this card with hx-preserve as
-          long as the advice is still due (nutritionCoachKept, NutritionCardModel.putSwapOn): htmx keeps the
-          card that is on the page, with its request, by id. Once written, the swap brings the new one. Not
-          moved out of the container: it sits between the figures and the meals, both swapped.
+          From 26/09 to 01/12 a swap sent this card with hx-preserve while the morning advice was due, so a meal
+          logged during its 4.2 s wait did not drop the waiting placeholder (verifica del server, B2): with no
+          morning advice there is no placeholder that waits, and the mark went with it.
         */-->
         <!--/* «Come sto andando finora?» chiama il modello: nel Gratuito al suo posto la frase del piano (22/11, lotto 6), e il
              server rifiuta comunque la richiesta (DashboardCommentService.generate). */-->
@@ -390,8 +388,7 @@
                 <p th:replace="~{fragments/plan-needed :: line('HOME_COMMENTS')}"></p>
             </th:block>
         </div>
-        <div id="nutrition-coach"
-             th:attr="hx-preserve=${nutritionCoachKept == true} ? 'true' : null">
+        <div id="nutrition-coach">
             <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
         </div>
         </div>

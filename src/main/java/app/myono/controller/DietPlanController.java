@@ -2,7 +2,6 @@ package app.myono.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -19,10 +18,8 @@ import app.myono.dto.AthleteNow;
 import app.myono.dto.DietMealTyped;
 import app.myono.dto.DietToday;
 import app.myono.dto.WrittenDiet;
-import app.myono.model.DashboardBox;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthleteClock;
-import app.myono.service.DashboardCommentService;
 import app.myono.service.DietPlanStore;
 import app.myono.service.DietVisionService;
 import app.myono.service.PlanFeatures;
@@ -45,10 +42,9 @@ import app.myono.service.PlanFeatures;
  * athlete have a sheet on the page, and the name is only compared with their ids, so anything else -
  * another athlete's id, yesterday's, a typo - opens nothing, and is not an error page.
  *
- * <p><b>The coach's reading of the food.</b> The eating box's advice is written the first time this
- * page or the home is opened after the day of eating turns at 04:00, once: the page asks the service one
- * thing, whether that box is due ({@link DashboardCommentService#nutritionAdviceDue}), without the home's
- * summary or fingerprints - and the home asks the same rule for the same box.
+ * <p><b>The coach's reading of the food.</b> Since 01/12 written only by its button, «Come sto andando oggi?»
+ * (Davide: «Alimentazione deve essere a zero»): the page asks for nothing as it paints. Until then the eating box's
+ * advice was written the first time this page or the home was opened after the day of eating turned at 04:00.
  *
  * <p>No method takes a user id from the request: it comes from the security context every time
  * (spec §7.6).
@@ -65,7 +61,6 @@ public class DietPlanController {
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
     private final NutritionCardModel cardModel;
-    private final DashboardCommentService comments;
 
     /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
     private PlanFeatures features = PlanFeatures.everything();
@@ -77,7 +72,7 @@ public class DietPlanController {
 
     public DietPlanController(DietVisionService scanner, DietPlanStore store,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
-            NutritionCardModel cardModel, DashboardCommentService comments,
+            NutritionCardModel cardModel,
             PhotoUploadLimit photoLimit,
             PhotoIntake intake, app.myono.service.TrashService trash) {
         this.trash = trash;
@@ -88,22 +83,14 @@ public class DietPlanController {
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.cardModel = cardModel;
-        this.comments = comments;
     }
 
     @GetMapping("/diet")
     public String page(@RequestParam Map<String, String> asked, Model model) {
         UUID userId = currentUser.get().id();
-        // One moment for what this page decides: whether the coach's morning advice is due (src/main/java/app/myono/service/
-        // CLAUDE.md, AthleteNow). The card's figures read the day of eating in their own services, as they do on the home.
-        AthleteNow now = athlete.now();
-
-        // The food of the day, through the one filler the swaps use too; and the coach's reading of
-        // it, asked for as the page paints when it is due. The filler never writes boxPending: that is
-        // this page's to say, and a swapped card must not ask again (critica del server, E1).
+        // The food of the day, through the one filler the swaps use too. Nothing is asked of the coach as the page paints:
+        // the reading of the food is written by its button only, since 01/12.
         cardModel.putOn(model, userId);
-        model.addAttribute("boxPending", comments.nutritionAdviceDue(userId, now)
-                ? EnumSet.of(DashboardBox.NUTRITION) : EnumSet.noneOf(DashboardBox.class));
         String open = NutritionCardModel.sheetToOpen(model, asked);
         model.addAttribute("openSheet", open);
         if ("settimana".equals(open)) {

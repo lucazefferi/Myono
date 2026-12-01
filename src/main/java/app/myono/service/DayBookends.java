@@ -12,10 +12,8 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import app.myono.dto.AthleteNow;
 import app.myono.model.ChatMessage;
@@ -23,7 +21,7 @@ import app.myono.repository.CoachNudgeRepository;
 import app.myono.repository.UserActivitySummaryRepository;
 
 /**
- * L'apertura e la chiusura della giornata, in chat, scritte dal modello (09/11).
+ * L'apertura e la chiusura della giornata, in chat (09/11): il buongiorno di Java, la buonanotte del modello.
  *
  * <p>Chiesto da Luca con la cattura di un'altra app («Apre e chiude la tua giornata»): <i>«Dobbiamo farlo anche noi»</i>, e poi
  * <i>«Non devono essere tre messaggi prestampati ma il mood e il tono e il contenuto dei messaggi deve sempre adattarsi agli
@@ -32,23 +30,31 @@ import app.myono.repository.UserActivitySummaryRepository;
  * usati dal coach per consigliare e al tempo stesso deve farlo capire»</i>; <i>«il tono deve adattarsi al tono del coach
  * scelto»</i>; e, sui pasti, <i>«assunto calorie, non mangiato»</i>.
  *
- * <p>Quattro messaggi, uno per giorno ciascuno: l'apertura dalle 8 ({@link Moment#OPENING}), la chiusura dalle 20
- * ({@link Moment#CLOSING}), la risposta al check-up fatto dopo l'apertura ({@link Moment#CHECKUP}) e, dal 23/11, il sonno di
- * stanotte arrivato dopo l'apertura ({@link Moment#SLEEP}). Li scrive il modello,
- * con lo stesso contesto della chat ({@link ChatService#athleteDataFor}, {@link ChatService#measuredFactsFor}) e il tono
- * che l'atleta ha scelto ({@code CoachTone}); il giro è quello di ogni commento del coach, con il confine sulla salute e il
- * controllo del server ({@link OneShotCoach#writeForTheChat}). È l'eccezione scritta alla regola «quello che il coach scrive
- * da solo in chat è di Java» ({@link CoachNudges}): un consiglio che lega fra loro i dati di una giornata, e cambia tono con
- * lei, Java non lo sa scrivere senza diventare un modulo prestampato.
+ * <p><b>Due messaggi al giorno dal 01/12, ed è il modello solo la sera</b> (Davide: <i>«eliminare il messaggio in chat dopo la
+ * risposta al checkup. La risposta al checkup l'utente la vede già in home, quindi scendono a 2, buongiorno e chiusura»</i>, e
+ * <i>«il buongiorno scritto da Java e la buonanotte alle 8, semmai ci mettiamo il modello in modo che sia un po' più
+ * adattato, più sensato e avvisi, tenga in conto cosa ha fatto quel giorno l'atleta, la sua condizione, legga cosa c'è il
+ * giorno dopo e gli dia dei consigli un po' più sensati»</i>; DECISIONI 2026-12-01 (14)). Il buongiorno, dalle 8, lo scrive
+ * Java ({@link CoachNudges#goodMorning}): il saluto, il programma di oggi, la gara o il test vicini, l'invito al check-up; non
+ * costa niente. La buonanotte, dalle 20, la scrive il modello ({@link #CLOSING_RULES}), con lo stesso contesto della chat
+ * ({@link ChatService#athleteDataFor}, {@link ChatService#measuredFactsFor}) e il tono che l'atleta ha scelto
+ * ({@code CoachTone}); il giro è quello di ogni commento del coach, con il confine sulla salute e il controllo del server
+ * ({@link OneShotCoach#writeForTheChat}). È l'eccezione scritta alla regola «quello che il coach scrive da solo in chat è di
+ * Java» ({@link CoachNudges}). Fino al 01/12 il modello scriveva anche il buongiorno, la risposta al check-up fatto dopo e il
+ * messaggio sul sonno arrivato dopo il buongiorno: quattro chiamate al giorno, che con i commenti della Home non stavano
+ * nella parte automatica di un giorno.
  *
- * <p>Il buongiorno porta anche la domanda su una nota da ricontrollare, quando c'è ({@link NoteFollowUp}, 09/11): «come va
- * il gomito, fa ancora male dopo le partite?», con le parole del coach.
+ * <p>Dopo il buongiorno, quando c'è, la domanda su una nota da ricontrollare ({@link NoteFollowUp}, 09/11): «come va il
+ * gomito, fa ancora male dopo le partite?». La scrive il modello, nella sua corsia ({@code service:note-follow-up}); fino al
+ * 01/12 stava dentro al buongiorno del modello, e da allora è un messaggio suo, subito dopo quello di Java.
  *
- * <p>Solo per chi è attivo negli ultimi sette giorni ({@link UserActivitySummaryRepository#findEngagedSince}): le notifiche
- * non ci sono ancora (DA-FARE §101, che era il §75), quindi il messaggio lo trova chi apre l'app, e chi non la apre più non costa due chiamate
- * al giorno. Una riga di {@code coach_nudges} per atleta e giorno lo tiene scritto una volta sola; se il modello non risponde
- * la riga si toglie, e il giro dopo riprova, al più {@link #ATTEMPTS_PER_DAY} volte al giorno per messaggio (14/11), dentro
- * i tentativi del servizio ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}).
+ * <p>Solo per chi è attivo negli ultimi sette giorni ({@link UserActivitySummaryRepository#findEngagedSince}), e solo per i
+ * piani che hanno i messaggi della giornata ({@link PlanFeatures.Feature#DAY_MESSAGES}): al Gratuito restano i messaggi del
+ * mattino di {@link CoachNudges}. Una riga di {@code coach_nudges} per atleta e giorno tiene ognuno scritto una volta sola,
+ * anche con più istanze; se il modello non scrive la buonanotte la riga si toglie, e il giro dopo riprova, al più
+ * {@link #ATTEMPTS_PER_DAY} volte al giorno (14/11), dentro i tentativi del servizio
+ * ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}). Il messaggio va in chat da {@link ChatService#fromTheCoach}, che lo
+ * annuncia ({@code CoachWrote}), e la notifica parte anche con l'app chiusa.
  */
 @Service
 public class DayBookends {
@@ -64,15 +70,48 @@ public class DayBookends {
     static final Duration ACTIVE_WINDOW = Duration.ofDays(7);
 
     /**
-     * Quante volte al giorno, per atleta e per messaggio, si chiede il testo al modello (14/11). Fino ad allora un testo che
-     * non arrivava - il fornitore giù, o la risposta fermata dal controllo del server, che è pagata lo stesso - si richiedeva
-     * a ogni giro, ogni cinque minuti fino a mezzogiorno o a mezzanotte, e lo fermava solo il tetto di servizio
-     * ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}), dopo aver speso le chiamate del lavoro di notte. Due: il primo, e un
-     * altro se il primo è caduto per un attimo. Contati dal registro delle chiamate e non in memoria
-     * ({@link AiBudgetGuard#serviceCallsSince}), perché i deploy sono anche molti al giorno, e ognuno avrebbe ridato due
-     * tentativi a tutti.
+     * Quante volte al giorno, per atleta, si chiede la buonanotte al modello (14/11). Fino ad allora un testo che non arrivava -
+     * il fornitore giù, o la risposta fermata dal controllo del server, che è pagata lo stesso - si richiedeva a ogni giro,
+     * ogni cinque minuti fino a mezzanotte, e lo fermava solo il tetto di servizio ({@link AiBudgetGuard#SERVICE_CALLS_PER_DAY}),
+     * dopo aver speso le chiamate del lavoro di notte. Due: il primo, e un altro se il primo è caduto per un attimo. Contati
+     * dal registro delle chiamate e non in memoria ({@link AiBudgetGuard#serviceCallsSince}), perché i deploy sono anche molti
+     * al giorno, e ognuno avrebbe ridato due tentativi a tutti.
      */
     static final long ATTEMPTS_PER_DAY = 2;
+
+    /** Il nome della buonanotte nel registro delle chiamate, senza la corsia ({@code service:day-close}). */
+    static final String CLOSING_FEATURE = "day-close";
+
+    /**
+     * Le regole della buonanotte (riscritte il 01/12, Davide: <i>«tenga in conto cosa ha fatto quel giorno l'atleta, la sua
+     * condizione, legga cosa c'è il giorno dopo e gli dia dei consigli un po' più sensati»</i>, e che «avvisi»): com'è andata
+     * oggi, come sta, cosa arriva domani e nei giorni dopo, due o tre consigli per stasera e domani, e un avviso quando
+     * qualcosa lo chiede. La lunghezza, il formato, i giorni detti una volta, il cibo assunto e mai i cibi restano quelli di
+     * prima.
+     */
+    static final String CLOSING_RULES = """
+            You are the athlete's coach, writing them the closing message of the day in the chat, on your own, at eight
+            in the evening: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no
+            bold. Write one short paragraph for each part - today, then tonight and tomorrow, then the next days - and
+            leave a blank line between two paragraphs: never one block of text. Say the day once: never open a paragraph
+            with "Domani," and then say "domani" again in the next words (Davide, 18/11: «domani, domani»).
+            Exactly one emoji, the one that fits how the day went; no other emoji.
+            Read the athlete data below and build the message on three things, in this order. TODAY: what they trained
+            or skipped, and how it went; what they took in against their targets - in Italian say "assunto" or "assunte"
+            for food, never "mangiato" - and their steps. HOW THEY ARE: today's check-up if they did it, last night's
+            sleep, soreness, their open pains and injuries. WHAT COMES NEXT: what is planned tomorrow and in the next days
+            - sessions, tests, races. Then give two or three concrete, sensible pieces of advice for tonight and tomorrow
+            that follow from those facts - recovery, sleep, what to take in tonight given tomorrow - and make it plain
+            where each one comes from ("visto che", "per questo", "dato che").
+            WARN when something needs attention, plainly and with what to watch for: a pain or an injury in the part of
+            the body tomorrow's session loads; a hard session tomorrow after a poor day - little sleep, a low check-up,
+            little taken in, a heavy session today; a race or a test close with something off.
+            A pain or an injury on file was already explained in earlier messages: mention it in a few words and say only
+            what it changes tonight or tomorrow, never its causes, remedies or warning signs again as a list.
+            Never recite the data, and never give a number without what to do with it. Never name foods or meals: speak
+            of calories, protein, carbohydrates.
+            Let the mood follow the day they had: warm after a good one, plain and constructive after a hard or missed
+            one. Never invent a fact, a session, a feeling or a number.""";
 
     private final UserActivitySummaryRepository active;
     private final AthleteClock clock;
@@ -83,27 +122,24 @@ public class DayBookends {
     private final DailyCheckInService checkIns;
     private final NoteFollowUp followUps;
     private final AiBudgetGuard budget;
-    /** Dove si legge il buongiorno di oggi, per il messaggio sul sonno (23/11). */
-    private final app.myono.repository.ChatMessageRepository messages;
-    /** Se la notte che finisce oggi c'è, per il messaggio sul sonno (23/11). */
-    private final HealthSleepService sleep;
+    /** Chi scrive il buongiorno (01/12). */
+    private final CoachNudges nudges;
+    /** La lingua dell'atleta, per il buongiorno di Java. */
+    private final AthleteLanguage language;
     private final boolean enabled;
 
-     /** Senza il collaboratore del 27/11, per le prove che costruiscono la classe a mano. */
+    /** Senza le regole delle sedute, per le prove che costruiscono la classe a mano. */
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
-            AiBudgetGuard budget, app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
-            boolean enabled) {
-        this(active, clock, claims, coach, chat, users, checkIns, followUps, budget, messages, sleep, enabled, null);
+            AiBudgetGuard budget, CoachNudges nudges, AthleteLanguage language, boolean enabled) {
+        this(active, clock, claims, coach, chat, users, checkIns, followUps, budget, nudges, language, enabled, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public DayBookends(UserActivitySummaryRepository active, AthleteClock clock, CoachNudgeRepository claims,
             OneShotCoach coach, ChatService chat, UserService users, DailyCheckInService checkIns, NoteFollowUp followUps,
-            AiBudgetGuard budget, app.myono.repository.ChatMessageRepository messages, HealthSleepService sleep,
+            AiBudgetGuard budget, CoachNudges nudges, AthleteLanguage language,
             @Value("${app.day-bookends.enabled:true}") boolean enabled, SessionVerdicts verdicts) {
-        this.messages = messages;
-        this.sleep = sleep;
         this.active = active;
         this.clock = clock;
         this.claims = claims;
@@ -113,6 +149,8 @@ public class DayBookends {
         this.checkIns = checkIns;
         this.followUps = followUps;
         this.budget = budget;
+        this.nudges = nudges;
+        this.language = language;
         this.enabled = enabled;
         this.verdicts = verdicts;
     }
@@ -132,87 +170,9 @@ public class DayBookends {
         this.features = features;
     }
 
-    /** Quale dei quattro messaggi, con il suo motivo in {@code coach_nudges}, il nome nel registro e le sue regole. */
-    enum Moment {
-        OPENING(CoachNudges.Kind.DAY_OPEN, ChatMessage.OfTheDay.OPENING, "day-open", """
-                You are the athlete's coach, writing them the good-morning message in the chat, on your own, at eight in the
-                morning: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no bold.
-                Write one short paragraph for each day you speak about - today, then tomorrow, then the next days - and
-                leave a blank line between two paragraphs: never one block of text. Say the day once: never open a paragraph
-                with the day's name and then repeat it in the next words. A pain or an injury on file was already explained in
-                earlier messages: mention it in a few words and say only what it changes today, never its causes, remedies or
-                warning signs again as a list.
-                Begin with a short greeting and exactly one emoji that fits the morning they are having; no other emoji.
-                Use the athlete data below to ADVISE, and make it plain where each piece of advice comes from ("visto che",
-                "per questo", "dato che"): what they have to do today and what it loads; how their last sessions went;
-                today's check-up if they did it - sleep, soreness, pain, mood, their own words; their open pains, injuries
-                and notes; what is coming in the next days - tests, races, hard sessions. Pick the two or three things that
-                matter most today. Never recite the data, and never give a number without what to do with it.
-                If CHECK-UP TODAY says no, ask them to do it - or to tell you here how they slept and how their legs and any
-                pain feel - and say why it matters for what they have today.
-                If MEASURED RECOVERY says last night's sleep has not been received from the phone yet, say so in one short
-                sentence, and that as soon as last night's sleep arrives you will use it to adjust today - if CHECK-UP TODAY
-                says no, the check-up is what helps until then. Never present an older night as last night's sleep.
-                Let the mood follow their situation: gentler after a bad night, with pain or after a heavy stretch; more of
-                a push before a key session when they are fresh. Never invent a fact, a session, a feeling or a number.
-                If the context has QUESTION TO ASK TODAY, ask it once, in your own words, as part of the message: it is
-                about something they told you weeks ago. Never say it was a note, never when they said it."""),
-        CLOSING(CoachNudges.Kind.DAY_CLOSE, ChatMessage.OfTheDay.CLOSING, "day-close", """
-                You are the athlete's coach, writing them the closing message of the day in the chat, on your own, at eight
-                in the evening: nobody asked. One message of 60 to 120 words, in flowing prose - no lists, no headings, no
-                bold. Write one short paragraph for each day you speak about - today and tonight, then tomorrow, then the
-                next days - and leave a blank line between two paragraphs: never one block of text. Say the day once: never
-                open a paragraph with "Domani," and then say "domani" again in the next words (Davide, 18/11: «domani, domani»).
-                A pain or an injury on file was already explained in earlier messages: mention it in a few words and say only
-                what it changes tonight or tomorrow, never its causes, remedies or warning signs again as a list.
-                Exactly one emoji, the one that fits how the day went; no other emoji.
-                Use the athlete data below to ADVISE for tonight and tomorrow, and make it plain where the advice comes from
-                ("visto che", "per questo", "dato che"): what they took in today against their targets - in Italian say
-                "assunto" or "assunte" for food, never "mangiato" - and what that means for tonight given tomorrow; what
-                they trained today, or skipped, and how it went; their steps; their pains and notes; and what is coming
-                tomorrow and in the next days - sessions, tests, races. Pick the two or three things that matter most. Never
-                recite the data, and never give a number without what to do with it. Never name foods or meals: speak of
-                calories, protein, carbohydrates.
-                Let the mood follow the day they had: warm after a good one, plain and constructive after a hard or missed
-                one. Never invent a fact, a session, a feeling or a number."""),
-        CHECKUP(CoachNudges.Kind.CHECKUP_REPLY, ChatMessage.OfTheDay.CHECKUP, "day-checkup", """
-                You are the athlete's coach. This morning you already wrote them good morning in the chat; they have just
-                sent today's check-up. Write a short message of 40 to 90 words, in flowing prose - no greeting, no lists, no
-                bold, at most one emoji, never more than 90 words. THEY HAVE JUST TYPED THE CHECK-UP: never hand back to them
-                what they reported - not the hours of sleep, not the scores, not the list of where it is sore (Davide, 20/11:
-                «sempre elenco asettico di informazioni che l'utente sa già»). Start from what changes today BECAUSE of it - the
-                one or two things that matter for the session they have, or for tomorrow - and say it as a coach who read it,
-                with one concrete suggestion. A pain or an injury on file was already explained in earlier messages: mention it
-                in a few words and say only what it changes today, never its causes, its care measures or its warning signs. A
-                medical report is named only when today's subject is in its area. Never a diagnosis. Never invent a fact, a
-                session, a feeling or a number."""),
-        SLEEP(CoachNudges.Kind.SLEEP_REPLY, ChatMessage.OfTheDay.SLEEP, "day-sleep", """
-                You are the athlete's coach. This morning you wrote them good morning in the chat before their phone had sent
-                last night's sleep, and you told them you would adjust the day once it arrived: it has just arrived, and it is
-                in MEASURED RECOVERY as last night. Your good-morning message is below, as YOUR GOOD MORNING. Write a short
-                message of at most 80 words, in flowing prose - no greeting, no lists, no bold, at most one emoji. Say whether
-                last night's sleep confirms what you advised this morning or changes it: if it changes something, the one
-                concrete change for today or tonight, and why; if it confirms it, one or two sentences and nothing more. Give the
-                hours of sleep at most once, together with what they mean for today. If today's check-up is already in, read
-                the two together. A pain or an injury on file was already explained: only what it changes today. Never repeat
-                the good morning, never a diagnosis. Never invent a fact, a session, a feeling or a number.""");
-
-        final CoachNudges.Kind kind;
-        /** Il segno sul messaggio, che la chat richiama in cima (10/11). */
-        final ChatMessage.OfTheDay mark;
-        final String feature;
-        final String rules;
-
-        Moment(CoachNudges.Kind kind, ChatMessage.OfTheDay mark, String feature, String rules) {
-            this.kind = kind;
-            this.mark = mark;
-            this.feature = feature;
-            this.rules = rules;
-        }
-    }
-
     /**
-     * Come il buongiorno, la buonasera e le due risposte parlano delle sedute di oggi e di domani (27/11). Segnalato così:
+     * Come la buonanotte parla delle sedute di oggi e di domani (27/11; fino al 01/12 anche il buongiorno e le due risposte
+     * del modello). Segnalato così:
      * <i>«consiglia in alcuni posti di annullare sedute, in altri le considera da fare; il consiglio di annullare sedute non ha
      * un'azione con anteprima, come invece c'è per abbassarle»</i>. La sera del 26/11 diceva la forza di domani da fare, il
      * mattino dopo «annulla la Forza [...] e cancella anche quella di domani», in prosa, senza un comando sotto e con regole
@@ -223,7 +183,9 @@ public class DayBookends {
      * le regole annullano, con la riga {@link #CANCEL_LINE} che diventa la carta; e non consiglia di annullare o di
      * alleggerire quello che le regole tengono, nemmeno a parole - lo controlla il server ({@link #againstTheRules}). Una
      * seduta tenuta con «No», o con «Lascia com'è» sulla carta, resta tenuta finché le regole non leggono qualcosa di nuovo.
-     * Una regola per i quattro messaggi, nell'impronta di nessuna cache: non ne hanno.
+     * Nell'impronta di nessuna cache: il messaggio non ne ha. Fino al 01/12 il blocco portava anche il messaggio della giornata
+     * di prima («YOUR PREVIOUS DAY MESSAGE»), perché il buongiorno e la buonanotte del modello non si smentissero; il
+     * buongiorno di Java non consiglia niente, e la riga se n'è andata.
      */
     static final String SESSION_RULES = """
 
@@ -235,9 +197,7 @@ public class DayBookends {
             bring it up again as something to cancel or lighten.
             For a session the rules say to cancel, say so and end the message with one more line, exactly: CANCEL:
             followed by its number, or several numbers separated by commas. The app shows the athlete a card for it,
-            which they confirm or refuse: never say it is already cancelled. Never write that line for any other session.
-            YOUR PREVIOUS DAY MESSAGE is what you told them last time: when your advice about a session now differs from
-            it, say plainly what changed ("visto che").""";
+            which they confirm or refuse: never say it is already cancelled. Never write that line for any other session.""";
 
     /** La riga con cui il messaggio chiede di annullare: tolta dal testo prima che si salvi, e letta da Java. */
     static final java.util.regex.Pattern CANCEL_LINE = java.util.regex.Pattern.compile(
@@ -289,12 +249,11 @@ public class DayBookends {
     }
 
     /**
-     * Il blocco delle sedute per i messaggi della giornata (27/11): oggi e domani da fare, numerate, ognuna con cosa dicono le
-     * regole ({@link SessionVerdicts}) e se l'atleta l'ha tenuta; e il messaggio di prima - la sera il buongiorno di oggi, il
-     * mattino la buonasera di ieri. Solo enum e giorni: niente parole dell'atleta, che stanno nel blocco dei suoi dati.
-     * Numerate le sedute che si possono proporre di annullare, e solo quelle.
+     * Il blocco delle sedute per la buonanotte (27/11): oggi e domani da fare, numerate, ognuna con cosa dicono le regole
+     * ({@link SessionVerdicts}) e se l'atleta l'ha tenuta. Solo enum e giorni: niente parole dell'atleta, che stanno nel blocco
+     * dei suoi dati. Numerate le sedute che si possono proporre di annullare, e solo quelle.
      */
-    DaySessions sessionsFor(UUID userId, AthleteNow now, Moment moment) {
+    DaySessions sessionsFor(UUID userId, AthleteNow now) {
         if (verdicts == null) {
             return DaySessions.none();
         }
@@ -317,17 +276,6 @@ public class DayBookends {
         }
         if (all.isEmpty()) {
             text.append("- none\n");
-        }
-        ChatMessage.OfTheDay before = moment == Moment.OPENING ? ChatMessage.OfTheDay.CLOSING : ChatMessage.OfTheDay.OPENING;
-        java.time.LocalDate since = moment == Moment.OPENING ? today.minusDays(1) : today;
-        if (moment == Moment.OPENING || moment == Moment.CLOSING) {
-            messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(userId,
-                            ChatMessage.Role.ASSISTANT, ChatMessage.markOf(before), since.atStartOfDay(now.zone()).toInstant())
-                    .map(ChatMessage::getContent)
-                    .filter(content -> content != null && !content.isBlank())
-                    .ifPresent(content -> text.append("\nYOUR PREVIOUS DAY MESSAGE (")
-                            .append(moment == Moment.OPENING ? "last evening" : "this morning").append("):\n")
-                            .append(content.strip()).append('\n'));
         }
         return new DaySessions(text.toString(), numbered, ruled);
     }
@@ -372,6 +320,9 @@ public class DayBookends {
         return null;
     }
 
+    /** Il buongiorno, dalle 8 a mezzogiorno, o la buonanotte, dalle 20 a mezzanotte. */
+    enum Moment { OPENING, CLOSING }
+
     /** Il messaggio di quest'ora, o null: dalle 8 a mezzogiorno l'apertura, dalle 20 a mezzanotte la chiusura. */
     static Moment momentAt(LocalTime time) {
         if (!time.isBefore(OPENS_AT) && time.isBefore(OPENING_UNTIL)) {
@@ -406,188 +357,136 @@ public class DayBookends {
     }
 
     /**
-     * Se il buongiorno scritto dal modello sta per arrivare a questo atleta (20/11, Luca: «fai tacere quando l'apertura sta per
-     * arrivare»): lo scrive solo chi è attivo, solo fino a mezzogiorno, e solo finché gli tentativi di oggi non sono finiti.
-     * I messaggi di Java del mattino ({@link CoachNudges#SAID_BY_THE_OPENING}) aspettano finché è vero: se arrivano alle 06:55 e
-     * alle 08:00 il modello dice la stessa cosa, è la stessa cosa detta due volte. Falso quando il modello non risponde o dopo
-     * mezzogiorno: allora parlano loro, come prima.
+     * Se il buongiorno sta per arrivare a questo atleta (20/11, Luca: «fai tacere quando l'apertura sta per arrivare»): lo
+     * scrive solo chi è attivo, con un piano che ha i messaggi della giornata, e solo fino a mezzogiorno. I messaggi di Java
+     * del mattino che dice anche lui ({@link CoachNudges#SAID_BY_THE_OPENING}) aspettano finché è vero: se arrivano alle 06:55
+     * e alle 08:00 il buongiorno dice la stessa cosa, è la stessa cosa detta due volte. Falso dopo mezzogiorno: allora
+     * parlano loro, come prima. Dal 01/12 il buongiorno è di Java e non ha un tetto di spesa né tentativi da contare.
      */
     boolean openingExpected(UUID userId, AthleteNow now) {
-        // Il Gratuito non riceve il buongiorno del modello (22/11, lotto 6): i messaggi di Java del mattino parlano loro.
+        // Il Gratuito non riceve il buongiorno (22/11, lotto 6): i messaggi di Java del mattino parlano loro.
         if (!enabled || !now.time().isBefore(OPENING_UNTIL) || !features.allows(userId, PlanFeatures.Feature.DAY_MESSAGES)) {
             return false;
         }
         if (claims.taken(userId, CoachNudges.Kind.DAY_OPEN.name(), now.today().toString())) {
             return false;
         }
-        if (budget.serviceCallsSince(userId, Moment.OPENING.feature, now.today().atStartOfDay(now.zone()).toInstant())
-                >= ATTEMPTS_PER_DAY) {
-            return false;
-        }
-        // Fermo quello che l'app scrive da sola (27/11: la parte automatica di oggi, o la spesa): il buongiorno del
-        // modello non arriva, e i messaggi di Java del mattino non devono aspettarlo fino a mezzogiorno.
-        if (budget.unpromptedStopped(userId)) {
-            return false;
-        }
         return active.isEngagedSince(userId, Instant.now().minus(ACTIVE_WINDOW),
                 java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(ACTIVE_WINDOW.toDays() + 1));
     }
 
-    /**
-     * Il messaggio di quest'ora per un atleta, se c'è e non è ancora scritto, e il messaggio sul sonno quando è dovuto
-     * ({@link #sleepDue}): il giro di ogni pochi minuti è la rete dell'evento, per un tentativo andato male o una notte
-     * arrivata mentre il buongiorno si scriveva. Se ne ha scritto uno.
-     */
+    /** Il messaggio di quest'ora per un atleta, se c'è e non è ancora scritto. Se ne ha scritto uno. */
     boolean writeDueFor(UUID userId) {
         AthleteNow now = clock.now(userId);
         Moment moment = momentAt(now.time());
-        if (moment != null && write(userId, now, moment)) {
-            return true;
+        if (moment == Moment.OPENING) {
+            return open(userId, now);
         }
-        return sleepDue(userId, now) && write(userId, now, Moment.SLEEP);
-    }
-
-    /** Il segno che il buongiorno di quel giorno ha promesso di riprendere i consigli con la notte (23/11). */
-    static final String PROMISED = "promised:";
-
-    /**
-     * Se il messaggio sul sonno è dovuto adesso: il buongiorno di oggi è stato scritto senza la notte appena passata, e l'ha
-     * promessa ({@link #PROMISED}); il messaggio non è ancora scritto; la notte che finisce oggi c'è; è prima delle 20, quando
-     * la legge la buonanotte. Solo la promessa vera: un buongiorno scritto senza la riga del sonno (nessuna notte nella
-     * settimana) non ha promesso niente, e il coach non deve ricordare una promessa mai fatta (revisione del 23/11).
-     */
-    boolean sleepDue(UUID userId, AthleteNow now) {
-        String day = now.today().toString();
-        return now.time().isBefore(CLOSES_AT)
-                && claims.taken(userId, CoachNudges.Kind.SLEEP_REPLY.name(), PROMISED + day)
-                && !claims.taken(userId, CoachNudges.Kind.SLEEP_REPLY.name(), day)
-                && sleep.nightForTheCondition(userId, now.today()).isPresent();
+        return moment == Moment.CLOSING && close(userId, now);
     }
 
     /**
-     * Il check-up arrivato dopo l'apertura: il coach risponde con quello che ci ha letto («Se ha fatto il check-up, risponde anche
-     * in base a quello»). Prima delle 8 l'apertura lo legge da sé; dopo le 20 lo legge la chiusura.
+     * Il buongiorno di Java, una volta al giorno (01/12, {@link CoachNudges#goodMorning}): prende il motivo, scrive il testo
+     * nella lingua dell'atleta, e se qualcosa va storto lascia il motivo, così il giro dopo riprova. Poi, una volta scritto,
+     * la domanda su una nota ({@link #askAboutANote}).
      */
-    @Async
-    @TransactionalEventListener(fallbackExecution = true)
-    public void onCheckUp(DailyCheckInService.DailyCheckInSaved saved) {
-        if (!enabled || saved == null || saved.userId() == null) {
-            return;
-        }
-        UUID userId = saved.userId();
-        AthleteNow now = clock.now(userId);
-        if (!now.time().isBefore(CLOSES_AT)
-                || !claims.taken(userId, CoachNudges.Kind.DAY_OPEN.name(), now.today().toString())) {
-            return;
-        }
-        write(userId, now, Moment.CHECKUP);
-    }
-
-    /**
-     * La notte appena passata arrivata dopo il buongiorno (23/11, Luca: «nel buongiorno deve scrivere tipo "il sonno di
-     * stanotte non è ancora arrivato, per ora compila il check-up e appena arriva il sonno di stanotte lo considero per
-     * aggiustare la tua giornata" e appena entra sonno nuovo messaggio in chat che lo integra nei consigli che ha dato prima
-     * confermandoli o modificandoli»). Il telefono manda il sonno quando l'app si apre, e alle 8 di solito non c'è: il
-     * buongiorno lo dice ({@link Moment#OPENING}), e questo messaggio lo riprende subito, quando le condizioni di
-     * {@link #sleepDue} ci sono; se il tentativo non va, lo riprende il giro di {@link #writeDue}.
-     */
-    @Async
-    @TransactionalEventListener(fallbackExecution = true)
-    public void onNightArrived(HealthSleepService.NightsArrived arrived) {
-        if (!enabled || arrived == null || arrived.userId() == null) {
-            return;
-        }
-        UUID userId = arrived.userId();
-        AthleteNow now = clock.now(userId);
-        if (arrived.dates().contains(now.today()) && sleepDue(userId, now)) {
-            write(userId, now, Moment.SLEEP);
-        }
-    }
-
-    /**
-     * Scrive il messaggio una volta per giorno: prende il motivo, chiede il testo, e se il testo non c'è lascia il motivo.
-     * Dopo {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza quel messaggio.
-     */
-    boolean write(UUID userId, AthleteNow now, Moment moment) {
-        // Scritti dal modello, quindi da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6) «I piani»): per il Gratuito niente, prima
-        // del motivo e di ogni lettura. Al mattino arrivano i messaggi di Java ({@link #openingExpected} è falso); la sera e
-        // dopo il check-up niente, perché Java una chiusura sua non ce l'ha.
+    boolean open(UUID userId, AthleteNow now) {
+        // Da Pro in su, come prima (22/11, lotto 6): per il Gratuito al mattino arrivano i messaggi di Java di CoachNudges.
         if (!features.allows(userId, PlanFeatures.Feature.DAY_MESSAGES)) {
             return false;
         }
         String day = now.today().toString();
-        if (!claims.claim(userId, moment.kind.name(), day)) {
+        if (!claims.claim(userId, CoachNudges.Kind.DAY_OPEN.name(), day)) {
             return false;
         }
         boolean written = false;
-        // Il messaggio sul sonno senza un buongiorno da riprendere (la conversazione cancellata) resta preso: niente da dire.
-        boolean nothingToSay = false;
         try {
-            if (budget.serviceCallsSince(userId, moment.feature, now.today().atStartOfDay(now.zone()).toInstant())
+            CoachNudges.SaidByJava morning = nudges.goodMorning(userId, now, language.of(userId).toLocale());
+            chat.fromTheCoach(userId, morning.text(), morning.links(), null, ChatMessage.OfTheDay.OPENING);
+            written = true;
+        } finally {
+            if (!written) {
+                claims.release(userId, CoachNudges.Kind.DAY_OPEN.name(), day);
+            }
+        }
+        askAboutANote(userId, now);
+        return true;
+    }
+
+    /**
+     * La domanda su una nota da ricontrollare, subito dopo il buongiorno (09/11, {@link NoteFollowUp}): scritta dal modello
+     * nella sua corsia, con la nota della diagnosi sotto come ogni testo del modello. Fino al 01/12 stava dentro al
+     * buongiorno del modello; con il buongiorno di Java è un messaggio suo. Una domanda che non si scrive non ferma niente.
+     */
+    private void askAboutANote(UUID userId, AthleteNow now) {
+        try {
+            followUps.questionFor(userId, now).ifPresent(question -> chat.fromTheCoach(userId, question.text(), List.of(),
+                    null, null, question.note()));
+        } catch (RuntimeException failed) {
+            log.warn("The question about an old note failed: {}", failed.toString());
+        }
+    }
+
+    /**
+     * La buonanotte del modello, una volta al giorno: prende il motivo, chiede il testo, e se il testo non c'è lascia il
+     * motivo. Dopo {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza.
+     */
+    boolean close(UUID userId, AthleteNow now) {
+        // Scritta dal modello, quindi da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6) «I piani»): per il Gratuito
+        // niente, prima del motivo e di ogni lettura, perché Java una chiusura sua non ce l'ha.
+        if (!features.allows(userId, PlanFeatures.Feature.DAY_MESSAGES)) {
+            return false;
+        }
+        String kind = CoachNudges.Kind.DAY_CLOSE.name();
+        String day = now.today().toString();
+        if (!claims.claim(userId, kind, day)) {
+            return false;
+        }
+        boolean written = false;
+        try {
+            if (budget.serviceCallsSince(userId, CLOSING_FEATURE, now.today().atStartOfDay(now.zone()).toInstant())
                     >= ATTEMPTS_PER_DAY) {
                 return false;
             }
             // La parte automatica o la spesa ferme (27/11): niente contesto da preparare per una chiamata che il guardiano
-            // rifiuterebbe; il giro dopo riprova, e domani o con la settimana nuova si scrive.
+            // rifiuterebbe; il giro dopo riprova, e domani si scrive.
             if (budget.unpromptedStopped(userId)) {
                 return false;
             }
-            String context = contextFor(userId, now);
-            if (moment == Moment.OPENING) {
-                context += askedToday(userId, now);
-            }
-            DaySessions sessions = sessionsFor(userId, now, moment);
-            context += sessions.text();
-            if (moment == Moment.SLEEP) {
-                String morning = goodMorningOf(userId, now);
-                if (morning == null) {
-                    nothingToSay = true;
-                    return false;
-                }
-                context += "\nYOUR GOOD MORNING (written at " + OPENS_AT + " or later, before last night's sleep arrived):\n"
-                        + morning + "\n";
-            }
-            Optional<OneShotCoach.Said> said = coach.writeForTheChat(userId, moment.feature, rulesFor(userId, moment),
-                    context);
+            DaySessions sessions = sessionsFor(userId, now);
+            Optional<OneShotCoach.Said> said = coach.writeForTheChat(userId, CLOSING_FEATURE, rulesFor(userId),
+                    contextFor(userId, now) + sessions.text());
             // La riga CANCEL: non si legge mai in chat (27/11): Java la toglie e ne fa la proposta, sotto il messaggio.
             Cut cut = cut(said.map(OneShotCoach.Said::text).orElse(null));
             // Contro le regole di Java il testo non si scrive (27/11): il giorno resta libero, e il giro dopo lo richiede.
             String against = againstTheRules(cut.text(), sessions.ruled());
             if (against != null) {
-                log.info("A day message ({}) was withheld: it advised \"{}\" against the app's rules", moment.feature,
+                log.info("A day message ({}) was withheld: it advised \"{}\" against the app's rules", CLOSING_FEATURE,
                         against);
                 return false;
             }
             if (cut.text() != null && !cut.text().isBlank()) {
-                // Con la nota della diagnosi sotto, quando il controllo ne ha vista una (01/12).
-                chat.fromTheCoach(userId, cut.text(), List.of(), null, moment.mark,
+                // Con la nota della diagnosi sotto (01/12).
+                chat.fromTheCoach(userId, cut.text(), List.of(), null, ChatMessage.OfTheDay.CLOSING,
                         said.map(OneShotCoach.Said::note).orElse(null));
                 written = true;
-                proposeTheCancels(userId, moment, sessions, cut.numbers());
-                // Il consiglio della home non si riscrive più qui (27/11): dal 19/11 si riscriveva con il buongiorno, anche per
-                // chi la home non la apriva, e si paga solo quando la si apre (DECISIONI 2026-11-27).
-                if (moment == Moment.OPENING) {
-                    // Scritto senza la notte appena passata, ha promesso di riprendere i consigli quando arriva (23/11).
-                    if (context.contains(RecoveryFacts.NOT_RECEIVED)) {
-                        claims.claim(userId, CoachNudges.Kind.SLEEP_REPLY.name(), PROMISED + day);
-                    }
-                }
+                proposeTheCancels(userId, sessions, cut.numbers());
             }
         } finally {
-            if (!written && !nothingToSay) {
-                claims.release(userId, moment.kind.name(), day);
+            if (!written) {
+                claims.release(userId, kind, day);
             }
         }
         return written;
     }
 
     /**
-     * La proposta di annullare le sedute che il messaggio ha detto con {@code CANCEL:} (27/11): solo numeri della lista data al
-     * modello, e la proposta la scrive la chat con la sua carta ({@link ChatService#proposeCancelsFromTheDay}). Ogni seduta
-     * proposta si segna in {@code coach_nudges}, sotto il motivo del messaggio, perché i messaggi dopo sappiano che è stata
-     * proposta ({@link #sessionsFor}). Un errore qui non toglie il messaggio, che è già scritto.
+     * La proposta di annullare le sedute che la buonanotte ha detto con {@code CANCEL:} (27/11): solo numeri della lista data
+     * al modello, e la proposta la scrive la chat con la sua carta ({@link ChatService#proposeCancelsFromTheDay}). Ogni seduta
+     * proposta si segna in {@code coach_nudges}, sotto il motivo del messaggio, perché si sappia che è stata proposta. Un
+     * errore qui non toglie il messaggio, che è già scritto.
      */
-    private void proposeTheCancels(UUID userId, Moment moment, DaySessions sessions, List<Integer> numbers) {
+    private void proposeTheCancels(UUID userId, DaySessions sessions, List<Integer> numbers) {
         List<UUID> ids = numbers.stream().filter(n -> n >= 1 && n <= sessions.numbered().size())
                 .map(n -> sessions.numbered().get(n - 1)).distinct().toList();
         if (ids.isEmpty()) {
@@ -595,43 +494,21 @@ public class DayBookends {
         }
         try {
             if (chat.proposeCancelsFromTheDay(userId, ids)) {
-                ids.forEach(id -> claims.claim(userId, moment.kind.name(), CANCEL_SUBJECT + id));
+                ids.forEach(id -> claims.claim(userId, CoachNudges.Kind.DAY_CLOSE.name(), CANCEL_SUBJECT + id));
             }
         } catch (RuntimeException failed) {
             log.warn("The proposal to cancel a session from the day message failed: {}", failed.toString());
         }
     }
 
-    /** Il testo del buongiorno di oggi, o null: quello che il messaggio sul sonno conferma o cambia. */
-    private String goodMorningOf(UUID userId, AthleteNow now) {
-        return messages.findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(
-                        userId, ChatMessage.Role.ASSISTANT, ChatMessage.markOf(ChatMessage.OfTheDay.OPENING),
-                        now.today().atStartOfDay(now.zone()).toInstant())
-                .map(ChatMessage::getContent).orElse(null);
-    }
-
     /**
-     * La domanda su una nota da ricontrollare, per il buongiorno (09/11, {@link NoteFollowUp}), o niente: una domanda che
-     * non si scrive non ferma il buongiorno.
+     * Le regole della buonanotte e il tono scelto dall'atleta (09/11, Luca: «il tono deve adattarsi al tono del coach
+     * scelto»): quello del coach per tutto, e quello dell'alimentazione dove si parla di cibo, come nei riquadri della home.
      */
-    private String askedToday(UUID userId, AthleteNow now) {
-        try {
-            return followUps.questionFor(userId, now)
-                    .map(question -> "\nQUESTION TO ASK TODAY: " + question + "\n").orElse("");
-        } catch (RuntimeException failed) {
-            log.warn("The question about an old note failed: {}", failed.toString());
-            return "";
-        }
-    }
-
-    /**
-     * Le regole del messaggio e il tono scelto dall'atleta (09/11, Luca: «il tono deve adattarsi al tono del coach scelto»):
-     * quello del coach per tutto, e quello dell'alimentazione dove si parla di cibo, come nei riquadri della home.
-     */
-    String rulesFor(UUID userId, Moment moment) {
+    String rulesFor(UUID userId) {
         var tones = users.getCoachTones(userId);
         String sessions = verdicts == null ? "" : SESSION_RULES;
-        return moment.rules + sessions + "\n\n" + tones.coach().instruction()
+        return CLOSING_RULES + sessions + "\n\n" + tones.coach().instruction()
                 + "\nWhen you speak about food and intake, use this tone instead:\n" + tones.nutrition().instruction() + "\n";
     }
 

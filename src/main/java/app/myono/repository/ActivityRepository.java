@@ -30,6 +30,12 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
     Optional<Activity> findByIdAndUserId(UUID id, UUID userId);
 
     /**
+     * L'ultimo allenamento dell'atleta, il più recente per inizio: dove porta «Guarda com'è andata» sotto il messaggio dopo un
+     * allenamento (01/12, {@code ActivityController.lastWorkout}). Sull'indice {@code (user_id, start_time DESC)}.
+     */
+    Optional<Activity> findFirstByUserIdOrderByStartTimeDescIdDesc(UUID userId);
+
+    /**
      * Writes the coach's grade for one workout.
      *
      * <p>One column, by id and user. The alternative was loading the row, setting the field and

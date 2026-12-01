@@ -58,11 +58,15 @@ reset, from midnight Rome of 02/12): a new place that decides where a spend coun
   pallino del fumetto lo legge la pagina: in sottofondo arrivava alla pagina dopo (06/11). Un motivo nuovo è anche una riga del
   `CHECK` di `coach_nudges.kind`, in una migrazione (`EveryStoredEnumFitsItsCheckIT`). E una frase `nudge.*` senza argomenti
   si scrive con l'apostrofo singolo: Spring la rende così com'è, e solo con gli argomenti `''` diventa `'`
-  (`TheCoachWritesFirstTest.noDoubledApostrophe`). **L'eccezione è una, scritta** (09/11): l'apertura e la chiusura della
-  giornata e la risposta al check-up le scrive il modello (`DayBookends`), perché Luca le vuole adattate a tutto quello che
-  il coach sa e non prestampate; passano da `OneShotCoach.writeForTheChat` (corsia del servizio, controllo del server), solo
-  per chi è attivo, e la riga in `coach_nudges` le tiene una al giorno. Un altro messaggio scritto dal modello senza che
-  l'atleta abbia chiesto è una decisione di Luca, non una riga in più lì.
+  (`TheCoachWritesFirstTest.noDoubledApostrophe`). **L'eccezione è una, scritta** (09/11; dal 01/12 la sola chiusura): la
+  chiusura della giornata, alle 20, la scrive il modello (`DayBookends`), perché va adattata a tutto quello che il coach sa;
+  passa da `OneShotCoach.writeForTheChat` (corsia del servizio, controllo del server), solo per chi è attivo, e la riga in
+  `coach_nudges` la tiene una al giorno. Il buongiorno è di Java dal 01/12 (`CoachNudges.goodMorning`), e la risposta al
+  check-up e il messaggio sul sonno non ci sono più (Davide: *«scendono a 2, buongiorno e chiusura»*); la domanda su una nota
+  (`NoteFollowUp`) è del modello, una riga, nella sua corsia. **Un messaggio che deve arrivare anche con l'app chiusa** - a
+  un'ora, o dopo un fatto - ha il suo giro `@Scheduled` con **una query per tutti gli atleti**, mai una per atleta, e il suo
+  motivo in `coach_nudges` come segno che regge anche con più istanze (`DayBookends.writeDue`, `WorkoutCheers.cheerDue`).
+  Un altro messaggio scritto dal modello senza che l'atleta abbia chiesto è una decisione di Luca, non una riga in più lì.
 - **Si paga solo quello che cambia, e solo le parole dell'atleta.** Prima di un embedding o di una lettura si
   guarda se c'è qualcosa di nuovo: le stesse considerazioni del check-up non si rileggono, la stessa nota salvata
   di nuovo non si ricalcola, e la riga che scrive il server per una foto sola non si legge per le note (26-27/09,

@@ -233,29 +233,21 @@ class ScheduleFingerprintTest {
     }
 
     /**
-     * Il buongiorno (27/11): dal 27/11 non riscrive più il Carico in sottofondo, e il giorno nell'impronta cambia solo a
-     * mezzanotte; una Home aperta alle 7:30 avrebbe tenuto fino a sera un Carico scritto prima del buongiorno. Con il segno
-     * il Carico si riscrive una volta alla prima apertura dopo il buongiorno; l'ultima sessione no.
+     * Il buongiorno non entra nell'impronta del consiglio in testa (01/12, revisione). Dal 27/11 il suo segno lo faceva
+     * riscrivere alla prima apertura dopo le 8; dal 01/12 il buongiorno lo scrive Java e non porta fatti nuovi, e con il
+     * segno un check-up delle 7 e il buongiorno delle 8 spendevano le due scritture del mattino, senza posto per il sonno.
      */
     @Test
-    @DisplayName("il buongiorno arrivato riscrive il consiglio in testa una volta, non quello dell'ultima sessione")
-    void theGoodMorningRewritesTheHeadlineOnce() {
-        String before = DashboardCommentService.storable(sharedFacts());
+    @DisplayName("il buongiorno non fa riscrivere il consiglio in testa: la Home non guarda la chat per decidere")
+    void theGoodMorningDoesNotRewriteTheHeadline() {
+        String facts = DashboardCommentService.storable(sharedFacts());
         when(comments.advice(ATHLETE)).thenReturn(Map.of(
-                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, before),
+                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, facts),
                 DashboardBox.LAST_SESSION, new BoxAdvice("<p>Bella corsa.</p>", Instant.now(), TODAY, false, 1,
                         lastSessionFingerprint())));
-        assertThat(service.needingAdvice(ATHLETE, summary)).as("prima del buongiorno, niente")
-                .doesNotContain(DashboardBox.LOAD).doesNotContain(DashboardBox.LAST_SESSION);
-
-        when(chats.openedToday(org.mockito.ArgumentMatchers.eq(ATHLETE), any())).thenReturn(true);
-        assertThat(service.needingAdvice(ATHLETE, summary)).as("arrivato il buongiorno").contains(DashboardBox.LOAD)
+        assertThat(service.needingAdvice(ATHLETE, summary)).doesNotContain(DashboardBox.LOAD)
                 .doesNotContain(DashboardBox.LAST_SESSION);
-
-        String after = DashboardCommentService.storable(sharedFacts() + "-open");
-        when(comments.advice(ATHLETE)).thenReturn(Map.of(
-                DashboardBox.LOAD, new BoxAdvice("<p>Oggi facile.</p>", Instant.now(), TODAY, false, 1, after)));
-        assertThat(service.needingAdvice(ATHLETE, summary)).as("scritto dopo il buongiorno").doesNotContain(DashboardBox.LOAD);
+        org.mockito.Mockito.verifyNoInteractions(chats);
     }
 
     /**

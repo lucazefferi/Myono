@@ -70,26 +70,12 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
         //
         // A null fingerprint is advice written before this existed. Out of date by definition.
         //
-        // Not for a box about one day of eating, and a test caught this the hour it became possible.
-        // The fingerprint is of the *training* figures - the week against the usual week, the ratio,
-        // the last workout - and none of the eating card's numbers are in it. So a run landing changes
-        // the fingerprint, which would have made this return true for the eating card and spent a
-        // completion rewriting the day's food advice that nobody asked for, twice over on a day with
-        // two sessions. That is the exact cost the workout listener was careful not to incur, avoided
-        // there and then walked straight into here.
-        //
-        // The eating card has one occasion (its day turning) and one request (its button), and neither
-        // of them is somebody else's figures moving.
-        //
-        // E quell'occasione si guarda PRIMA dell'impronta. L'impronta porta anche il giorno (fino al
-        // 27/11 la fascia del giorno): un consiglio del cibo scritto ieri sera ha la data di ieri, e
-        // alle otto di stamattina l'impronta dice oggi. Con l'impronta per prima si usciva qui con
-        // false, il giorno girato non veniva mai guardato, e isAbout nascondeva quello vecchio: il
-        // riquadro restava vuoto fino al bottone (scan S-085). Girato il giorno, decide la regola
-        // del riquadro qui sotto.
-        boolean itsDayTurned = box.isAboutOneDay() && !today.equals(day);
-        if (!itsDayTurned && !java.util.Objects.equals(factsFingerprint, currentFacts)) {
-            return box.writesUnprompted() && !box.isAboutOneDay();
+        // Il riquadro del cibo, il solo che parla di un giorno, non si riscrive da sé dal 01/12 (Refresh.NEVER: solo il suo
+        // bottone, DECISIONI 2026-12-01 (14)): fino ad allora qui c'erano le sue due regole - l'impronta degli allenamenti
+        // non lo riscriveva, il giorno girato alle 04:00 sì (scan S-085) - e nessun riquadro che scrive da sé e' piu' di un
+        // giorno solo.
+        if (!java.util.Objects.equals(factsFingerprint, currentFacts)) {
+            return box.writesUnprompted();
         }
         return switch (box.refresh()) {
             case ON_EVENT -> stale;
@@ -99,11 +85,9 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
             // that decides which boxes a workout invalidates (it does not name this one). A flag
             // some boxes quietly disregard is a trap: V26 marked everything stale after the rules
             // changed, this box alone ignored it, and nobody would have known why.
-            // For the eating card, "today" is the day of eating rather than the calendar day, so
-            // this is what makes the morning advice happen: at 04:00 the stored day stops being the
-            // current one and the box becomes something the page fetches.
             case DAILY -> stale || !day.equals(today);
-            // No unprompted advice at all. The athlete can still ask a question under the box.
+            // No unprompted advice at all. The athlete can still ask a question under the box, and the
+            // eating card's button writes it (DashboardBox.isAskable).
             case NEVER -> false;
         };
     }
@@ -125,7 +109,7 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      * second, asked on the way out of the store rather than on the way in.
      *
      * <p>Nothing is deleted and nothing is spent by answering no: the row stays where it is until the
-     * morning's advice is written over it.
+     * button writes the next one over it.
      *
      * @param today for a box about one day, the day of eating rather than the calendar day — the
      *              caller picks, because it is the caller that knows which boundary the box uses

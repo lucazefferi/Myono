@@ -22,7 +22,6 @@ import app.myono.controller.NutritionCardModel;
 import app.myono.controller.PhotoIntake;
 import app.myono.controller.PhotoUploadLimit;
 import app.myono.model.PlanInForce;
-import app.myono.service.DashboardCommentService;
 import app.myono.service.DietPlanStore;
 import app.myono.service.DietVisionService;
 import app.myono.service.TestPlans;
@@ -41,7 +40,7 @@ class TheDietPlanIsInTheProTest {
 
     private DietPlanController on(PlanInForce plan) {
         DietPlanController controller = new DietPlanController(scanner, store, BodyPages.signedIn(), BodyPages.athlete(),
-                mock(NutritionCardModel.class), mock(DashboardCommentService.class), limit, intake,
+                mock(NutritionCardModel.class), limit, intake,
                 mock(app.myono.service.TrashService.class));
         controller.setPlanFeatures(TestPlans.on(plan));
         return controller;

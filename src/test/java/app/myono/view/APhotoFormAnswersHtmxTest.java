@@ -23,7 +23,6 @@ import app.myono.controller.NutritionCardModel;
 import app.myono.controller.PhotoIntake;
 import app.myono.controller.PhotoUploadLimit;
 import app.myono.controller.ProfilePhotoController;
-import app.myono.service.DashboardCommentService;
 import app.myono.service.DietPlanStore;
 import app.myono.service.DietVisionService;
 import app.myono.service.ProfilePhotoService;
@@ -48,7 +47,7 @@ class APhotoFormAnswersHtmxTest {
         when(limit.blocks(any(), any())).thenReturn(true);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new DietPlanController(mock(DietVisionService.class),
                 mock(DietPlanStore.class), BodyPages.signedIn(), BodyPages.athlete(), mock(NutritionCardModel.class),
-                mock(DashboardCommentService.class), limit, mock(PhotoIntake.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class))).build();
+                limit, mock(PhotoIntake.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class))).build();
 
         sameWay(htmx -> BodyPages.perform(mvc, send("/diet/scan", htmx)), "/diet/piano?scheda=true#scheda");
     }

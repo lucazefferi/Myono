@@ -137,35 +137,37 @@ class BoxAdviceTest {
      * tomorrow" four days after that tomorrow.
      */
     @Test
-    @DisplayName("three cards speak when something changes, and the volume chart never does")
+    @DisplayName("two cards speak when something changes; the volume chart never does, the eating card only when asked")
     void onlyTheVolumeChartStaysSilent() {
         assertThat(DashboardBox.LOAD.writesUnprompted()).isTrue();
         assertThat(DashboardBox.LAST_SESSION.writesUnprompted()).isTrue();
-        assertThat(DashboardBox.NUTRITION.writesUnprompted()).isTrue();
 
         assertThat(DashboardBox.VOLUME.writesUnprompted()).isFalse();
+        // Dal 01/12 (Davide: «Alimentazione deve essere a zero»): solo il suo bottone.
+        assertThat(DashboardBox.NUTRITION.writesUnprompted()).isFalse();
+        assertThat(DashboardBox.NUTRITION.isAskable()).isTrue();
     }
 
     /**
-     * The morning advice, as the rule that produces it.
-     *
-     * <p>This is the whole mechanism, and it is deliberately not a scheduled job. The card's advice is
-     * dated by the day of eating, so at 04:00 the stored day stops being the current one, this returns
-     * true, and the first visit after that writes it. An athlete who does not open the application
-     * that day is charged nothing — which a 04:00 job over every account would have charged for all of
-     * them, every day, read or not.
+     * The morning advice, as the rule that used to produce it: at 04:00 the stored day stopped being the current one and
+     * the first visit wrote it. Since 01/12 the eating card writes only from its button (Davide: «Alimentazione deve essere a
+     * zero»), so neither a turned day nor moved facts ask for it.
      */
     @Test
-    @DisplayName("the eating card wants rewriting once the day of eating has turned")
+    @DisplayName("the eating card never wants rewriting by itself, not even when its day has turned")
     void theEatingCardTurnsOverWithItsDay() {
         assertThat(written(MONDAY, false, 1)
                 .needsRewriting(DashboardBox.NUTRITION, MONDAY, SAME_FACTS))
-                .as("same day of eating, already written: nothing to do and nothing to spend")
+                .as("same day of eating, already written")
                 .isFalse();
         assertThat(written(MONDAY, false, 1)
                 .needsRewriting(DashboardBox.NUTRITION, TUESDAY, SAME_FACTS))
-                .as("the day of eating has turned, so the advice is about a day that is over")
-                .isTrue();
+                .as("the day of eating has turned: still only the button")
+                .isFalse();
+        assertThat(written(MONDAY, true, 1)
+                .needsRewriting(DashboardBox.NUTRITION, MONDAY, "other facts"))
+                .as("marked stale, other facts: still only the button")
+                .isFalse();
     }
 
     // ---------- and whether what is on file may be shown at all ----------
@@ -223,21 +225,5 @@ class BoxAdviceTest {
         assertThat(written(MONDAY, false, 0).writesLeftToday(MONDAY, 2)).isEqualTo(2);
         assertThat(written(MONDAY, false, 2).writesLeftToday(MONDAY, 2)).isZero();
         assertThat(written(MONDAY, false, 2).writesLeftToday(TUESDAY, 2)).isEqualTo(2);
-    }
-
-    /**
-     * Scan S-085: il consiglio del cibo scritto ieri sera porta la fascia «eve» nell'impronta, e alle
-     * otto del mattino dopo l'impronta dice «am». Con l'impronta guardata per prima si usciva con
-     * «no» e il giorno girato non contava: il riquadro restava vuoto fino al bottone.
-     */
-    @org.junit.jupiter.api.Test
-    @org.junit.jupiter.api.DisplayName("il cibo di ieri sera si riscrive la mattina dopo, anche con la fascia cambiata")
-    void theMorningFoodAdviceIsWritten() {
-        java.time.LocalDate yesterday = java.time.LocalDate.of(2026, 9, 22);
-        BoxAdvice lastNight = new BoxAdvice("<p>cena</p>", java.time.Instant.parse("2026-09-22T19:30:00Z"),
-                yesterday, false, 1, "facts|eve");
-
-        org.assertj.core.api.Assertions.assertThat(lastNight.needsRewriting(
-                app.myono.model.DashboardBox.NUTRITION, yesterday.plusDays(1), "facts|am")).isTrue();
     }
 }

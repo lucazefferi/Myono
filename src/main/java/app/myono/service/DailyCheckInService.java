@@ -40,21 +40,11 @@ public class DailyCheckInService {
     private final SelfReportNotes selfReports;
     /** Il sonno rilevato dall'orologio o da Salute, per la qualita' del sonno nel grafico (22/11), o null nelle prove. */
     private HealthSleepService sleepNights;
-    /** Chi sente un check-up salvato (09/11: la risposta del coach dopo l'apertura, {@link DayBookends}), o null. */
-    private org.springframework.context.ApplicationEventPublisher events;
-
     @Autowired
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
-            SelfReportNotes selfReports, org.springframework.context.ApplicationEventPublisher events,
-            HealthSleepService sleepNights) {
+            SelfReportNotes selfReports, HealthSleepService sleepNights) {
         this(checkIns, athleteClock, Clock.systemUTC(), selfReports);
-        this.events = events;
         this.sleepNights = sleepNights;
-    }
-
-    public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
-            SelfReportNotes selfReports, org.springframework.context.ApplicationEventPublisher events) {
-        this(checkIns, athleteClock, selfReports, events, null);
     }
 
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
@@ -250,14 +240,10 @@ public class DailyCheckInService {
         if (selfReports != null && feedback != null && newWords) {
             selfReports.readAndRemember(userId, feedback, "check-up");
         }
-        // Il check-up c'è (09/11): chi lo aspetta - la risposta del coach dopo l'apertura della giornata - parte dopo il commit.
-        if (events != null) {
-            events.publishEvent(new DailyCheckInSaved(userId));
-        }
+        // Fino al 01/12 qui partiva l'evento del check-up salvato, per la risposta del coach in chat dopo il buongiorno
+        // (DayBookends): la risposta non c'è più (Davide: «La risposta al checkup l'utente la vede già in home»), e il commento
+        // in testa si riscrive perché il salvataggio è un tocco che si chiude subito (TouchInterceptor.SETTLES).
     }
-
-    /** Un check-up salvato: l'atleta e basta, chi ascolta legge il resto da sé (09/11, {@link DayBookends}). */
-    public record DailyCheckInSaved(UUID userId) { }
 
     /** Il giorno del check-up dell'atleta: quello in cui si è svegliato ({@link AthleteClock#wakingDay}). */
     public java.time.LocalDate day(UUID userId) {

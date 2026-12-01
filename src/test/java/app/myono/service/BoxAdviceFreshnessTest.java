@@ -67,27 +67,22 @@ class BoxAdviceFreshnessTest {
     }
 
     /**
-     * The eating card is still left out, and the reason has changed.
+     * The eating card is still left out, and since 01/12 for the first reason again.
      *
-     * <p>It used to be left out because it could not act on the flag: it wrote nothing until the
-     * athlete pressed "close the day", so marking it set a column nothing read. It writes on its own
-     * now — the morning advice — which means marking it <em>would</em> work, and that is exactly why
-     * it must not be marked. A workout would silently spend a completion rewriting the day's eating
-     * advice, twice over on a day with two sessions, without anybody asking.
-     *
-     * <p>So this assertion has gone from "it cannot" to "we choose not to", and the test is worth
-     * more than it was: nothing in the code stops somebody adding it now, and this is what would
-     * object.
+     * <p>It was left out because it could not act on the flag: it wrote nothing until the athlete pressed a button. From
+     * September to 01/12 it wrote the morning advice on its own, and leaving it out was a decision about cost - a workout
+     * would have spent a completion rewriting the day's eating advice. Since 01/12 it is written only by its button again
+     * (Davide: «Alimentazione deve essere a zero»), so marking it would set a column nothing reads.
      */
     @Test
-    @DisplayName("the eating card is not rewritten by a workout, though it now could be")
+    @DisplayName("the eating card is not rewritten by a workout: only its button writes it")
     void nutritionIsNotRewrittenByAWorkout() {
         assertThat(invalidatedByAWorkout()).doesNotContain(DashboardBox.NUTRITION);
         assertThat(DashboardBox.NUTRITION.writesUnprompted())
-                .as("it does write on its own, so leaving it out is a decision about cost")
-                .isTrue();
+                .as("it does not write on its own")
+                .isFalse();
         assertThat(DashboardBox.NUTRITION.isAskable())
-                .as("and the athlete has a button for it, which is the cheap way to get the same thing")
+                .as("the athlete has a button for it, the only way to get it")
                 .isTrue();
     }
 

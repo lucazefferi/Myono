@@ -261,6 +261,10 @@ public class ChatController {
      */
     private String askedBy(UUID userId, String box) {
         return named(box).map(asking -> comments.stored(userId).get(asking))
+                // Il consiglio in testa di un altro giorno non ha chiesto niente (01/12, revisione): prima del check-up la Home
+                // mostra l'invito al suo posto, e la casella sotto mandava in chat la domanda di ieri, che l'atleta non vede.
+                .filter(advice -> clock == null || !DashboardBox.LOAD.name().equalsIgnoreCase(box.strip())
+                        || clock.now(userId).today().equals(advice.day()))
                 .map(BoxAdvice::closingQuestion)
                 .orElse(null);
     }

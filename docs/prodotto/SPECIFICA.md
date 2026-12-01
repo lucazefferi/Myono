@@ -930,6 +930,9 @@ informativo senza vendor lock-in.
 > **[v4.536] (2026-11-12)** **La proposta per un dolore si legge come un messaggio**: una frase per cosa cambia, un
 > paragrafo per il resto, il giorno della settimana e non la data, il dolore detto una volta; e il test di forza si legge
 > sempre dalla sua scheda, la seduta «Altro» con il nome scritto dall'atleta (`docs/DECISIONI.md`, 2026-11-12 (4)).
+> **[v4.666] (2026-12-01)** **I messaggi della giornata sono due: il buongiorno dell'app, la buonanotte del coach**; la
+> risposta al check-up e il messaggio sul sonno non ci sono più, e le regole delle sedute valgono per la buonanotte (nota
+> intera più su, `docs/DECISIONI.md`, 2026-12-01 (14)).
 > **[v4.626] (2026-11-27)** **I messaggi della giornata seguono le regole della carta della Home**: per ogni seduta di oggi e
 > di domani decidono le regole di Java (la carta del mattino e il dolore con il numero), e il messaggio spiega; propone di
 > annullare solo quello che le regole annullano, e un testo che annulla o alleggerisce quello che le regole tengono non si
@@ -1195,6 +1198,18 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-11-06 (25)).
 > **[v4.471] (2026-11-06)** **Le icone della barra in basso vibrano anche al tocco veloce**, e la vibrazione è più forte; **il
 > microfono dal «+» ascolta dopo mezzo secondo** di dito fermo, non dopo un secondo (`docs/DECISIONI.md`, 2026-11-06 (24)).
+> **[v4.666] (2026-12-01)** **Una giornata intera sta nella parte automatica** (Davide). **Al mattino, prima del check-up,
+> la Home invita a farlo**: al posto del commento in testa «Buongiorno Davide! Compila il check-up, così iniziamo la giornata»,
+> con la porta del check-up, scritto dall'app e senza «Myono dice»; dopo il check-up il coach scrive il commento, e lo riscrive
+> al più una volta ancora prima del primo allenamento del giorno (un allenamento di oggi lo fa scrivere anche senza
+> check-up). **Il parere sul cibo si scrive solo con «Come sto andando oggi?»**, e si conta nella spesa dell'atleta come una
+> domanda. **In chat i messaggi della giornata sono due**: il buongiorno delle 8 lo scrive l'app (il saluto, il programma di
+> oggi, la gara o il test vicini, l'invito al check-up), la buonanotte delle 20 il coach, su com'è andata oggi, come sta, cosa
+> arriva domani, con due o tre consigli e gli avvisi; non ci sono più la risposta al check-up e il messaggio sul sonno arrivato
+> dopo. **Cinque minuti dopo ogni allenamento** un messaggio dell'app lo festeggia, con il numero dell'allenamento nella
+> settimana, da dove è arrivato e «Guarda com'è andata». Sostituisce la [v4.523] per il buongiorno e la risposta al check-up,
+> la [v4.524] per dove si fa la domanda su una nota (un messaggio suo dopo il buongiorno), e il consiglio del mattino sul cibo
+> delle [v4.32], [v4.33], [v4.34] e [v4.44] (`docs/DECISIONI.md`, 2026-12-01 (14)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
@@ -1968,9 +1983,12 @@ informativo senza vendor lock-in.
   > confine, non da mezzanotte (Davide, S-080: «per i pasti e per l'allenamento»): fra le 00:00 e le
   > 03:00 il monitor metteva i pasti di un giorno contro l'allenamento di un altro. E il confine passa
   > dalle 03:00 alle **04:00**: proposto da Davide, confermato da Luca il 25/09.
-- Consiglio del mattino riscritto alla prima apertura dopo le 04:00 della home o di «Alimentazione» (`/diet`), una volta;
+- Parere del coach sul cibo chiesto con «Come sto andando oggi?», sulla home e su «Alimentazione» (`/diet`), e solo così;
   storico di sette giorni con i macro; correzione di una voce senza spendere una nuova stima quando le
   parole sono già note.
+  > **[v4.666] (2026-12-01)** Diceva «Consiglio del mattino riscritto alla prima apertura dopo le 04:00 della home o di
+  > «Alimentazione», una volta»: dal 01/12 il parere sul cibo non si scrive più da solo, e il bottone si paga come una domanda
+  > dell'atleta (Davide: *«Alimentazione deve essere a zero»*). Le note qui sotto sul consiglio del mattino sono la storia.
   > **[v4.32] (2026-09-26)** Diceva «dopo le 05:00»: il consiglio del mattino segue la giornata
   > alimentare, che gira alle 04:00 dal 25/09 (`AthleteClock.DAY_OF_EATING_BEGINS`). E **un rifiuto
   > della carta torna com'era scritto, nella piega che l'ha fatto**: il pasto con le sue parole, la

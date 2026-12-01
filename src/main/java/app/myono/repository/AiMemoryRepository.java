@@ -479,8 +479,8 @@ public class AiMemoryRepository {
     }
 
     /**
-     * La domanda più recente fatta dopo {@code since} su una nota ancora aperta: il buongiorno che si riprova usa quella di
-     * stamattina invece di farne un'altra.
+     * La domanda più recente fatta dopo {@code since} su una nota ancora aperta: con una domanda già fatta oggi non se ne fa
+     * un'altra (dal 01/12 la domanda è un messaggio suo, {@code NoteFollowUp.questionFor}).
      */
     public Optional<PendingQuestion> pendingQuestion(UUID userId, java.time.Instant since) {
         return jdbc.query("""

@@ -53,20 +53,6 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
      */
     long countByConversationIdAndUserId(UUID conversationId, UUID userId);
 
-    /**
-     * The newest message of a role carrying a mark among its links since an instant: the good morning of today
-     * ({@code DayBookends}, 23/11), which the message on last night's sleep confirms or changes.
-     */
-    java.util.Optional<ChatMessage> findFirstByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqualOrderByCreatedAtDesc(
-            UUID userId, ChatMessage.Role role, String mark, java.time.Instant since);
-
-    /**
-     * Whether such a message exists, without reading it (27/11): the Load box carries today's good morning in its
-     * fingerprint, asked at every render of the Home ({@code ChatHistoryService.openedToday}).
-     */
-    boolean existsByUserIdAndRoleAndLinksContainingAndCreatedAtGreaterThanEqual(UUID userId, ChatMessage.Role role,
-            String mark, java.time.Instant since);
-
     /** The oldest of an athlete's messages, for compacting them into a note. */
     List<ChatMessage> findByUserIdOrderByCreatedAt(UUID userId, Pageable pageable);
 

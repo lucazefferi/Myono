@@ -68,4 +68,49 @@ public class CoachNudgeRepository {
                 DELETE FROM coach_nudges WHERE ctid IN (SELECT ctid FROM coach_nudges WHERE created_at < ? LIMIT ?)
                 """, Timestamp.from(before), limit);
     }
+
+    /**
+     * Un allenamento che aspetta il suo messaggio (01/12, {@code WorkoutCheers}).
+     *
+     * @param activityId la riga di {@code activities}: una sola anche per un allenamento fatto in app e arrivato anche
+     *                   dall'orologio, perché le due si fondono all'entrata ({@code DuplicateWorkoutMerge})
+     * @param source     da dove è entrato ({@code IN_APP}, {@code HEALTHKIT}, {@code HEALTH_CONNECT}, ...)
+     */
+    public record WorkoutDone(UUID activityId, UUID userId, String sportType, String source, Instant startTime) {
+    }
+
+    /**
+     * Gli allenamenti entrati in Myono fra {@code enteredAfter} e {@code enteredBefore}, cominciati dopo
+     * {@code startedAfter}, che non hanno ancora il loro messaggio ({@code kind}, con l'id della riga come soggetto): una query
+     * per tutti gli atleti, i più vecchi per primi, al più {@code limit}. L'ora di entrata è {@code created_at}, che ha il suo
+     * indice (V269); il messaggio già scritto lo dice l'indice unico di {@code coach_nudges}.
+     */
+    public java.util.List<WorkoutDone> workoutsWithoutTheirMessage(String kind, Instant enteredAfter, Instant enteredBefore,
+            Instant startedAfter, int limit) {
+        return jdbc.query(WORKOUTS_WITHOUT_THEIR_MESSAGE, (rs, row) -> new WorkoutDone(rs.getObject("id", UUID.class),
+                rs.getObject("user_id", UUID.class), rs.getString("sport_type"), rs.getString("source"),
+                rs.getTimestamp("start_time").toInstant()), kind, Timestamp.from(enteredAfter), Timestamp.from(enteredBefore),
+                Timestamp.from(startedAfter), limit);
+    }
+
+    private static final String WORKOUTS_WITHOUT_THEIR_MESSAGE = """
+            SELECT a.id, a.user_id, a.sport_type, a.source, a.start_time
+            FROM activities a
+            WHERE NOT EXISTS (SELECT 1 FROM coach_nudges n
+                              WHERE n.user_id = a.user_id AND n.kind = ? AND n.subject = CAST(a.id AS text))
+              AND a.created_at > ? AND a.created_at <= ? AND a.start_time > ?
+            ORDER BY a.created_at, a.id
+            LIMIT ?
+            """;
+
+    /**
+     * Quanti allenamenti l'atleta ha cominciato da {@code from} fino a {@code upTo} compreso: il numero di un allenamento nella
+     * sua settimana, contato con lui (01/12, {@code WorkoutCheers}). Sull'indice {@code (user_id, start_time)}.
+     */
+    public int workoutsStartedBetween(UUID userId, Instant from, Instant upTo) {
+        Integer count = jdbc.queryForObject("""
+                SELECT count(*) FROM activities WHERE user_id = ? AND start_time >= ? AND start_time <= ?
+                """, Integer.class, userId, Timestamp.from(from), Timestamp.from(upTo));
+        return count == null ? 0 : count;
+    }
 }

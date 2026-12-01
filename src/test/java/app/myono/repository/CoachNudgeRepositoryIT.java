@@ -56,6 +56,43 @@ class CoachNudgeRepositoryIT extends DatabaseIntegrationTestBase {
         assertThat(repository.takenAmong(athlete, "PAIN_CHECK", java.util.List.of())).isEmpty();
     }
 
+    /**
+     * Gli allenamenti che aspettano il messaggio dopo un allenamento (01/12, {@code WorkoutCheers}): una query per tutti, con le
+     * tre finestre e il messaggio già scritto fuori; e il conto della settimana fino all'allenamento compreso.
+     */
+    @Test
+    @DisplayName("gli allenamenti maturi senza il loro messaggio, e il numero dell'allenamento nella settimana")
+    void workoutsWaitingForTheirMessage() {
+        UUID athlete = ItUsers.insert(jdbc, "coach-festeggia");
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        UUID ripe = activity(athlete, now.minus(1, ChronoUnit.HOURS), now.minus(10, ChronoUnit.MINUTES));
+        UUID tooFresh = activity(athlete, now.minus(30, ChronoUnit.MINUTES), now.minus(2, ChronoUnit.MINUTES));
+        UUID tooLate = activity(athlete, now.minus(8, ChronoUnit.HOURS), now.minus(7, ChronoUnit.HOURS));
+        UUID oldWorkout = activity(athlete, now.minus(3, ChronoUnit.DAYS), now.minus(20, ChronoUnit.MINUTES));
+        UUID cheered = activity(athlete, now.minus(2, ChronoUnit.HOURS), now.minus(15, ChronoUnit.MINUTES));
+        repository.claim(athlete, "WORKOUT_DONE", cheered.toString());
+
+        var found = repository.workoutsWithoutTheirMessage("WORKOUT_DONE", now.minus(6, ChronoUnit.HOURS),
+                now.minus(5, ChronoUnit.MINUTES), now.minus(24, ChronoUnit.HOURS), 1000).stream()
+                .filter(one -> one.userId().equals(athlete)).toList();
+
+        assertThat(found).extracting(CoachNudgeRepository.WorkoutDone::activityId).containsExactly(ripe)
+                .doesNotContain(tooFresh, tooLate, oldWorkout, cheered);
+        assertThat(found.get(0).sportType()).isEqualTo("RUNNING");
+        assertThat(found.get(0).source()).isEqualTo("IN_APP");
+        assertThat(repository.workoutsStartedBetween(athlete, now.minus(4, ChronoUnit.DAYS), now.minus(1, ChronoUnit.HOURS)))
+                .as("dal primo a quello maturo compreso, non quelli dopo").isEqualTo(4);
+    }
+
+    private UUID activity(UUID athlete, Instant startedAt, Instant enteredAt) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, start_time, sport_type, source, external_id, created_at)
+                VALUES (?, ?, ?, 'RUNNING', 'IN_APP', ?, ?)
+                """, id, athlete, java.sql.Timestamp.from(startedAt), id.toString(), java.sql.Timestamp.from(enteredAt));
+        return id;
+    }
+
     @Test
     @DisplayName("la notte toglie i segni più vecchi, e lascia quelli recenti")
     void theNightForgets() {

@@ -121,6 +121,13 @@ public class DashboardCommentController {
             // testo di base e la frase del piano, che la pagina disegna.
             return render(model, section, null, null);
         }
+        // Il commento in testa aspetta il check-up di oggi (01/12): la richiesta di una Home aperta da prima riceve
+        // l'invito, che la Home di adesso mostra al suo posto, e niente del commento di ieri.
+        if (DashboardCommentService.isWaitingForTheCheckUp(reply)) {
+            model.addAttribute("loadInvite", comments.morningInvite(userId, currentUser.get().displayName(),
+                    clock.now(userId).today()));
+            return "fragments/box-comment :: invite";
+        }
         if (DashboardCommentService.isTheDailyCap(reply)) {
             // Il tetto del giorno (04/11): l'ultimo consiglio resta com'è, con la riga del tetto in fondo, e niente di rosso.
             model.addAttribute("boxCommentCapped", true);
