@@ -135,6 +135,22 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
     }
 
     /**
+     * «Vuoi che guardi più indietro?» è una frase del server al posto di un «non ho i dati» del modello: non è un parere del
+     * coach, e la nota non ci va (revisione del 01/12: dopo «sempre», ce la metteva).
+     */
+    @Test
+    @DisplayName("«guardo più indietro» è del server, e non porta la nota")
+    void lookingFurtherHasNoNote() {
+        LookedAt lookedAt = mock(LookedAt.class);
+        when(lookedAt.askToLookFurther(any(), any(), any(), any(), any())).thenReturn("Vuoi che guardi più indietro?");
+        ChatMessage further = storedWith(new CoachAndJudge("OK", "Non ho accesso ai dati specifici sulla frequenza cardiaca "
+                + "media delle tue ultime sessioni, poiché non sono stati registrati valori.", "frequenza"), false,
+                mock(CoachActionTurns.class), lookedAt);
+        assertThat(further.getContent()).isEqualTo("Vuoi che guardi più indietro?");
+        assertThat(further.noteIn()).isNull();
+    }
+
+    /**
      * Una proposta preparata nello stesso giro non si perde per la prosa (Luca, 01/12: <i>«Le proposte e i messaggi non
      * devono mai venire bloccati e basta ma ragionati e riproposti nella formula corretta»</i>). Fino ad allora la prosa
      * che non passava cancellava anche la proposta, e l'atleta leggeva solo la frase fissa: ora legge il riepilogo del
@@ -167,6 +183,11 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
 
     /** Lo stesso, con le proposte del giro date da {@code turns}. */
     private ChatMessage storedWith(CoachAndJudge model, boolean rewrite, CoachActionTurns turns) {
+        return storedWith(model, rewrite, turns, mock(LookedAt.class));
+    }
+
+    /** Lo stesso, con la riga di quello che il coach ha guardato data da {@code lookedAt}. */
+    private ChatMessage storedWith(CoachAndJudge model, boolean rewrite, CoachActionTurns turns, LookedAt lookedAt) {
         UUID athlete = UUID.randomUUID();
         UUID conversationId = UUID.randomUUID();
         ChatClient client = ChatClient.builder(model).build();
@@ -219,7 +240,7 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)),
                 new SecondCheck(coach, budget, policy, true),
                 rewrite ? new SafeRewrite(coach, budget, policy, new SecondCheck(coach, budget, policy, true))
-                        : SecondChecks.noRewrite(), mock(DaysOff.class), mock(SixMonths.class), mock(LookedAt.class), ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)), org.mockito.Mockito.mock(ScheduledSessions.class))
+                        : SecondChecks.noRewrite(), mock(DaysOff.class), mock(SixMonths.class), lookedAt, ChatTurnContexts.off(), new LabFacts(org.mockito.Mockito.mock(app.myono.repository.LabRepository.class)), org.mockito.Mockito.mock(ScheduledSessions.class))
                 .ask(athlete, conversationId, "Quante calorie per dimagrire?", List.of(), null);
 
         assertThat(model.coachPrompt).as("il coach ha risposto").isNotNull();

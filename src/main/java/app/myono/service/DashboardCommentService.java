@@ -2044,7 +2044,8 @@ public class DashboardCommentService {
         if (previous == null || previous.html() == null || previous.html().isBlank()) {
             return;
         }
-        String said = CoachReplyRenderer.toPlainText(previous.html());
+        // Senza la nota (01/12): è in ogni riquadro, è del server, e nel prompt costa e si fa ricopiare.
+        String said = CoachReplyRenderer.toPlainText(CoachTopicPolicy.withoutTheNote(previous.html()));
         if (said.isBlank()) {
             return;
         }
@@ -3184,7 +3185,7 @@ public class DashboardCommentService {
         stored.forEach((otherBox, advice) -> {
             if (otherBox != box && advice.day().equals(today)) {
                 others.append("- ").append(otherBox.id()).append(": ")
-                        .append(CoachReplyRenderer.toPlainText(advice.html())).append('\n');
+                        .append(CoachReplyRenderer.toPlainText(CoachTopicPolicy.withoutTheNote(advice.html()))).append('\n');
             }
         });
         if (others.length() > 0) {
