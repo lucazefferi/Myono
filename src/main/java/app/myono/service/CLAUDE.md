@@ -550,8 +550,8 @@ resta `GymBrief.forAPlan`. **Le regole di
 allenamento stanno in `GymRules.TEXT`**, un testo solo, dato al coach come contesto (*«queste regole devono essere
 mantenute, ma devono essere passate come contesto all'IA che fa la scheda»*): una regola nuova di palestra, o una dose che
 Davide cambia, è una frase lì, non una tabella in Java. **Java toglie e controlla solo fatti, mai giudizi**: prima, dal
-catalogo, quello che per l'atleta è impossibile (`GymCatalogue`: il luogo, il lavoro pesante della zona di un dolore da 6 in su - dal 30/11 non più ogni esercizio della zona -,
-la spalla; il livello non
+catalogo, quello che per l'atleta è impossibile (`GymCatalogue`: il luogo; per un dolore, dal 01/12, ogni esercizio della zona da 6 in su e il solo lavoro pesante da 3 a 5 o
+per un infortunio - le fasce della schermata della seduta, `GymPain.Proposal` -; la spalla; il livello non
 filtra); dopo, sulla risposta, che ogni id sia fra i permessi, una volta per scheda e non fra i rifiutati
 (`GymCardCheck`), e i numeri dentro le misure. Un esercizio che non va si richiede al coach, solo quello, al più
 `GymDesigner.REPAIRS` volte; quello che resta sbagliato esce dalla scheda **senza una riga all'atleta** (Luca: *«un coach

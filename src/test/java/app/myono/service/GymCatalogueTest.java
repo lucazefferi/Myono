@@ -50,13 +50,14 @@ class GymCatalogueTest {
     }
 
     /**
-     * Dal 30/11 (DA-FARE §115 B): un dolore forte toglie solo i pesanti della zona. Roberto, trainer della prova: <i>«non ti fa
-     * fare più niente»</i>; Luca: <i>«non possiamo correre il rischio che consigli di fare squat con 120 kg se segnali un
-     * dolore alla schiena»</i>.
+     * Un dolore medio, o un infortunio, toglie solo i pesanti della zona (dal 30/11 per il dolore forte, DA-FARE §115 B; dal
+     * 01/12 per il medio): restano le varianti guidate, che sono le sostitute. Roberto, trainer della prova, su «ogni
+     * esercizio della zona»: <i>«non ti fa fare più niente»</i>; Luca: <i>«non possiamo correre il rischio che consigli di
+     * fare squat con 120 kg se segnali un dolore alla schiena»</i>.
      */
     @Test
-    @DisplayName("un dolore forte al ginocchio toglie lo squat con il bilanciere e gli affondi carichi; la pressa e la panca restano")
-    void aStrongPainRemovesTheHeavyWorkOfItsZone() {
+    @DisplayName("un dolore medio al ginocchio toglie lo squat con il bilanciere e gli affondi carichi; la pressa e la panca restano")
+    void aModeratePainRemovesTheHeavyWorkOfItsZone() {
         GymCatalogue.Allowed allowed = GymCatalogue.allowed(ALL, GymPlace.FULL_GYM, EnumSet.of(BodyArea.KNEE), false);
 
         assertThat(ids(allowed)).doesNotContain("Barbell_Squat").contains("Leg_Press", "Barbell_Bench_Press_-_Medium_Grip");
@@ -64,6 +65,46 @@ class GymCatalogueTest {
                 .noneMatch(one -> one.pattern() == Pattern.SQUAT && GymCatalogue.heavy(one));
         assertThat(ids(GymCatalogue.allowed(ALL, GymPlace.FULL_GYM, EnumSet.of(BodyArea.LOWER_BACK), false)))
                 .as("la schiena: via lo squat e lo stacco con il bilanciere").doesNotContain("Barbell_Squat", "Barbell_Deadlift");
+    }
+
+    /**
+     * Un dolore forte toglie ogni esercizio che carica la zona (Luca, 01/12: <i>«Dolore forte sarebbe meglio togliere esercizi
+     * che caricano»</i>, e <i>«Portale adesso nella scheda»</i>): anche la pressa; quello che non la carica resta.
+     */
+    @Test
+    @DisplayName("un dolore forte al ginocchio toglie anche la pressa; la panca resta")
+    void aStrongPainRemovesEveryExerciseOfItsZone() {
+        GymCatalogue.Allowed allowed = GymCatalogue.allowed(ALL, GymPlace.FULL_GYM, EnumSet.of(BodyArea.KNEE), NO_PAIN,
+                false);
+
+        assertThat(ids(allowed)).doesNotContain("Barbell_Squat", "Leg_Press")
+                .contains("Barbell_Bench_Press_-_Medium_Grip");
+        assertThat(allowed.exercises()).as("niente che carichi il ginocchio")
+                .noneMatch(one -> PainAdaptation.loadedBy(one).map(zones -> zones.contains(BodyArea.KNEE)).orElse(false));
+    }
+
+    /** Dai dolori aperti alle fasce: da 6 tutto, da 3 a 5 i pesanti, da 1 a 2 niente. */
+    @Test
+    @DisplayName("dai dolori aperti: il 7 toglie tutto della zona, il 4 i pesanti, il 2 niente")
+    void theOpenPainsChooseTheirBand() {
+        java.util.UUID athlete = java.util.UUID.randomUUID();
+        ExerciseCatalog catalog = new ExerciseCatalog(app.myono.TestJson.mapper());
+        app.myono.repository.PainReportRepository pains = org.mockito.Mockito.mock(
+                app.myono.repository.PainReportRepository.class);
+        HistoryAndRecordsService history = org.mockito.Mockito.mock(HistoryAndRecordsService.class);
+        AthleteClock clock = org.mockito.Mockito.mock(AthleteClock.class);
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 1);
+        org.mockito.Mockito.when(clock.today(athlete)).thenReturn(today);
+        GymCatalogue catalogue = new GymCatalogue(catalog, pains, history, clock);
+
+        for (int[] band : new int[][] {{7, 0, 0}, {4, 1, 0}, {2, 1, 1}}) {
+            org.mockito.Mockito.when(pains.openFor(athlete)).thenReturn(List.of(
+                    new app.myono.repository.PainReportRepository.PainReport(BodyArea.KNEE, BodyArea.Side.RIGHT, band[0],
+                            today, null)));
+            List<String> ids = ids(catalogue.allowedFor(athlete, GymPlace.FULL_GYM));
+            assertThat(ids.contains("Leg_Press")).as("la pressa con un dolore da " + band[0]).isEqualTo(band[1] == 1);
+            assertThat(ids.contains("Barbell_Squat")).as("lo squat con un dolore da " + band[0]).isEqualTo(band[2] == 1);
+        }
     }
 
     @Test

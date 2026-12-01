@@ -228,6 +228,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (6) — Il dolore e la seduta di oggi si leggono insieme: Java segna la seduta che carica un posto che fa male, e la condizione non lo copre
 - 2026-12-01 (7) — Il coach non promette più che «il check del giorno proporrà la modifica»: dice quello che l'app fa davvero
 - 2026-12-01 (8) — In palestra la proposta segue il numero del dolore: forte si toglie, medio si sostituisce, lieve si alleggerisce
+- 2026-12-01 (9) — Anche la scheda nuova segue il numero del dolore: da 6 nessun esercizio della zona, da 3 a 5 niente di pesante, da 1 a 2 tutto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -56473,8 +56474,7 @@ ginocchio infortunato, il dolore più forte prima; la palestra del busto domani 
 `ThePromptDecidesItsOwnGenerationTest`. Viste rosse togliendo la correzione.
 
 **Non fatto, e perché.**
-- **La scheda nuova** toglie ancora solo il lavoro pesante sulla zona da 6 in su (§115 B, 30/11): le tre fasce valgono per la
-  schermata della seduta (2026-12-01 (8)), non per la scheda che il coach progetta.
+- **La scheda nuova** segue le tre fasce dal 2026-12-01 (9).
 - **La frase di riserva di Java** sotto l'anello (quando il modello non risponde) non nomina ancora il dolore che carica la
   seduta di oggi: è il resto del perché del mattino, già in lista.
 - **Le sedute oltre domani** non sono segnate: il blocco è di oggi e domani; la settimana la governano le proposte di Java
@@ -56536,9 +56536,31 @@ dolore leggero alleggerite»*, e poi *«Porta fasce in schermata palestra»*.
 Viste rosse togliendo la correzione.
 
 **Non fatto, e perché.**
-- **La scheda nuova** che il coach progetta toglie ancora solo il lavoro pesante sulla zona da 6 in su (§115 B, 30/11): Luca ha
-  chiesto la schermata.
+- **La scheda nuova** che il coach progetta: fatta subito dopo, 2026-12-01 (9).
 - **Senza catture**: è cambiato il testo dell'avviso e quale bottone è pieno, con i bottoni e la sostituzione che c'erano già.
   Luca ha chiesto di unire subito; da guardare alla prima seduta con un dolore.
 - **Il carico della metà** per un dolore forte appena detto resta nel conto di «Abbassa» (`keepsNow`), se l'atleta sceglie di
   abbassare invece di toglierlo; non è più nella frase.
+
+## 2026-12-01 (9) — Anche la scheda nuova segue il numero del dolore: da 6 nessun esercizio della zona, da 3 a 5 niente di pesante, da 1 a 2 tutto
+
+**Cosa non andava.** Dopo la schermata della seduta (2026-12-01 (8)) la scheda progettata dal coach seguiva ancora la regola del
+30/11 (§115 B): un dolore da 6 in su toglieva dal catalogo solo il lavoro pesante della zona, e uno da 3 a 5 non toglieva niente.
+La scheda e la seduta dicevano due cose diverse sullo stesso dolore. Luca: *«Portale adesso nella scheda»*.
+
+**Cosa cambia** (`GymCatalogue.allowedFor`, il catalogo che riceve il coach):
+- **da 6 in su**: esce **ogni** esercizio che carica la zona (`PainAdaptation.loadedBy(CatalogExercise)`), anche la pressa, le
+  macchine e gli isolamenti. Torna la regola di prima del 30/11, che Roberto aveva trovato troppo stretta (*«non ti fa fare più
+  niente»*): ora vale solo per il dolore forte, che è quello che Luca vuole fuori;
+- **da 3 a 5, e per un infortunio che limita ancora** (o con cui l'atleta convive): escono i soli pesanti (`GymCatalogue.heavy`),
+  e le varianti guidate e leggere restano come sostitute - la «sostituzione» di un dolore medio, nella scheda;
+- **da 1 a 2**: non esce niente, e i carichi li abbassa la seduta del 10%.
+- Le regole che il coach riceve (`GymRules.TEXT`, I) lo dicono: le varianti rimaste sono le sostitute, un dolore lieve non toglie
+  esercizi.
+
+**Le prove.** `GymCatalogueTest`: `aStrongPainRemovesEveryExerciseOfItsZone` (con il ginocchio forte esce anche la pressa, la panca
+resta), `aModeratePainRemovesTheHeavyWorkOfItsZone` (la regola di prima, ora del dolore medio), `theOpenPainsChooseTheirBand` (dai
+dolori aperti: 7, 4 e 2). Viste rosse con il filtro di prima.
+
+**Non fatto, e perché.** Le schede già scritte non si riscrivono: la fascia vale per le schede nuove, e la seduta di quelle vecchie
+la sistema la schermata (2026-12-01 (8)).

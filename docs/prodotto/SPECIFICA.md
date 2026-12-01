@@ -295,7 +295,7 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-11-30 (8)).
 > E in palestra un dolore da 6 in su toglie solo il lavoro pesante della sua zona (squat e stacchi con il bilanciere, affondi
 > carichi, gli esplosivi): la pressa, le macchine e gli isolamenti restano, più leggeri. *Fino alla v4.653 usciva ogni esercizio
-> della zona.*
+> della zona.* *Dalla v4.665 da 6 in su esce di nuovo ogni esercizio della zona, e il solo lavoro pesante esce da 3 a 5.*
 > E un infortunio limita la scheda per i giorni della sua natura, contati da quando è cominciato (da 7 per una contrattura a 90 per
 > un crociato operato o una questione neurologica), poi si allena con attenzione e Myono chiede se è guarito. *Fino alla v4.653
 > limitava finché non lo segnavi guarito.*
@@ -1195,6 +1195,10 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-11-06 (25)).
 > **[v4.471] (2026-11-06)** **Le icone della barra in basso vibrano anche al tocco veloce**, e la vibrazione è più forte; **il
 > microfono dal «+» ascolta dopo mezzo secondo** di dito fermo, non dopo un secondo (`docs/DECISIONI.md`, 2026-11-06 (24)).
+> **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
+> esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
+> pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
+> regola del 30/11 sotto, in cui un dolore da 6 toglieva solo il lavoro pesante (`docs/DECISIONI.md`, 2026-12-01 (9)).
 > **[v4.664] (2026-12-01)** **L'avviso del dolore in palestra propone secondo il numero** (Luca: *«Dolore forte sarebbe meglio
 > togliere esercizi che caricano, dolore medio sostituire dolore leggero alleggerite»*): da 6 a 10 «Toglilo per oggi» o «Decido
 > io», con la sostituzione sotto; da 3 a 5 la sostituzione è il bottone pieno («Lo sostituisco?»), con «Abbassa» e «Decido io»;

@@ -1328,10 +1328,12 @@ perché. **Riceve**:
   regole di Davide - la settimana prima della scheda, l'ordine dentro a una scheda, i fondamentali, le dosi per scopo, la
   palestra accanto a un altro sport, l'età. Sono contesto e non un controllo: il modello le segue quasi sempre, non sempre;
 - **tutto il catalogo degli esercizi**, da cui Java toglie prima solo dei **fatti, mai dei giudizi** (`GymCatalogue`): il
-  luogo, cioè gli attrezzi che ci sono; con un dolore forte, da 6 in su, gli esercizi che caricano quella zona; con un
-  dolore alla spalla da 3 in su, o un infortunio aperto alla spalla, le spinte e le tirate verticali e l'elenco degli
+  luogo, cioè gli attrezzi che ci sono; con un dolore forte, da 6 in su, ogni esercizio che carica quella zona, e con uno
+  medio, da 3 a 5, o un infortunio che limita, i soli pesanti (dal 01/12, Luca: forte si toglie, medio si sostituisce, lieve
+  si alleggerisce; le varianti guidate che restano sono le sostitute); con un dolore alla spalla da 3 in su, o un infortunio aperto alla spalla, le spinte e le tirate verticali e l'elenco degli
   esercizi sopra la testa (`GymCatalogue.OVERHEAD`). **Il livello dell'atleta non toglie niente**: prima a un intermedio
-  spariva lo squat con il bilanciere. Un dolore più lieve arriva al modello come un fatto del ritratto;
+  spariva lo squat con il bilanciere. Un dolore lieve non toglie niente: arriva al modello come un fatto del ritratto, e i
+  carichi li abbassa la seduta;
 - **il ritratto dell'atleta** (`AthletePortrait`, lo stesso di chi scrive un piano) e le tre domande (intake);
 - **la richiesta così com'è** (`GymBrief`): le scelte del modulo - quante volte, una scheda o più, la divisione, i minuti,
   lo scopo, l'esperienza, il luogo - e le parole dell'atleta, scritte nel modulo o dette in chat, non più tradotte in un

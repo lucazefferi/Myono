@@ -33,13 +33,20 @@ import app.myono.repository.PainReportRepository;
  *
  * <ul>
  *   <li><b>il luogo</b>: a casa con i manubri non si propone una macchina ({@link CatalogExercise#minPlace});</li>
- *   <li><b>un dolore forte</b>, da 6 in su: via gli esercizi <b>pesanti</b> che caricano quella zona ({@link #heavy}: con un
- *       peso libero e multiarticolari, i trasporti, e ogni esercizio esplosivo), dal 30/11 - fino ad allora ogni esercizio
- *       della zona, e Roberto, trainer della prova, scriveva <i>«non ti fa fare più niente»</i>. Restano le varianti guidate e
- *       leggere (la pressa, la macchina, il cavo, l'isolamento), che la seduta alleggerisce come sempre ({@code GymPain}). Luca:
- *       <i>«non possiamo correre il rischio che consigli di fare squat con 120 kg se segnali un dolore alla schiena»</i> - e lo
- *       squat con il bilanciere carica la zona lombare ({@link PainAdaptation#loadedBy(CatalogExercise)}), quindi esce. Un
- *       dolore più lieve non toglie niente: arriva al coach come un fatto, e alleggerisce i carichi del 20% durante la seduta;</li>
+ *   <li><b>il dolore, per fascia</b> (Luca, 01/12: <i>«Dolore forte sarebbe meglio togliere esercizi che caricano, dolore
+ *       medio sostituire dolore leggero alleggerite»</i>, e <i>«Portale adesso nella scheda»</i>), come la schermata della seduta
+ *       ({@code GymPain.Proposal}):
+ *       <ul>
+ *         <li>da 6 in su, via <b>ogni</b> esercizio che carica quella zona;</li>
+ *         <li>da 3 a 5, e per un infortunio che limita ancora, via gli esercizi <b>pesanti</b> della zona ({@link #heavy}: con un
+ *             peso libero e multiarticolari, i trasporti, e ogni esercizio esplosivo); restano le varianti guidate e leggere
+ *             (la pressa, la macchina, il cavo, l'isolamento), che sono le sostitute. Luca: <i>«non possiamo correre il rischio
+ *             che consigli di fare squat con 120 kg se segnali un dolore alla schiena»</i> - e lo squat con il bilanciere carica
+ *             la zona lombare ({@link PainAdaptation#loadedBy(CatalogExercise)}), quindi esce;</li>
+ *         <li>da 1 a 2 non esce niente: i carichi li abbassa la seduta.</li>
+ *       </ul>
+ *       Dal 30/11 al 01/12 un dolore da 6 toglieva i soli pesanti (Roberto, trainer della prova, su «ogni esercizio della
+ *       zona»: <i>«non ti fa fare più niente»</i>); dal 01/12 è la regola di Luca, e da 3 a 5 vale quella di prima;</li>
  *   <li><b>la spalla</b>, con un dolore da 3 in su o un infortunio aperto: via le spinte e le tirate verticali e tutto
  *       quello che porta il peso sopra la testa ({@link #OVERHEAD}), la regola di sempre.</li>
  * </ul>
@@ -53,8 +60,11 @@ import app.myono.repository.PainReportRepository;
 @Component
 public class GymCatalogue {
 
-    /** Da quale numero un dolore toglie gli esercizi della sua zona: la fascia forte di {@link PainAdaptation.Band}. */
+    /** Da quale numero un dolore toglie ogni esercizio della sua zona: la fascia forte di {@link PainAdaptation.Band}. */
     static final int SEVERE_FROM = 6;
+
+    /** Da quale numero un dolore toglie gli esercizi pesanti della sua zona: la fascia media (01/12). */
+    static final int MODERATE_FROM = 3;
 
     /** Da quale numero un dolore alla spalla toglie il lavoro sopra la testa. */
     static final int SHOULDER_FROM = 3;
@@ -98,30 +108,44 @@ public class GymCatalogue {
     /** Gli esercizi che questo atleta può fare in questo luogo, con i dolori e gli infortuni che ha adesso. */
     public Allowed allowedFor(UUID userId, GymPlace place) {
         Set<BodyArea> severe = EnumSet.noneOf(BodyArea.class);
+        Set<BodyArea> heavyOut = EnumSet.noneOf(BodyArea.class);
         boolean soreShoulder = false;
         List<PainReportRepository.PainReport> open = pains.openFor(userId);
         java.time.LocalDate today = clock.today(userId);
         for (PainReportRepository.PainReport pain : open) {
             if (pain.intensity() >= SEVERE_FROM) {
                 severe.add(pain.area());
+            } else if (pain.intensity() >= MODERATE_FROM) {
+                heavyOut.add(pain.area());
             }
             soreShoulder |= pain.area() == BodyArea.SHOULDER && pain.intensity() >= SHOULDER_FROM;
         }
         for (AthleteInjury injury : history.openInjuries(userId)) {
             // Solo nei giorni della sua natura (30/11, DA-FARE §115 C): dopo, la spalla si allena con attenzione.
             soreShoulder |= injury.zones().contains(BodyArea.SHOULDER) && InjuryWindow.stillLimits(injury, open, today);
-            // Il lavoro pesante sulla sua zona esce, come per un dolore da 6 (dalla revisione del 30/11: un crociato operato da
+            // Il lavoro pesante sulla sua zona esce, come per un dolore medio (dalla revisione del 30/11: un crociato operato da
             // dieci giorni teneva lo squat con il bilanciere, un'ernia «con cui convivo» no): finché limita, e sempre per uno
             // con cui l'atleta convive (§115 F).
             if (injury.livesWith() || InjuryWindow.stillLimits(injury, open, today)) {
-                severe.addAll(injury.zones());
+                heavyOut.addAll(injury.zones());
             }
         }
-        return allowed(catalog.all(), place, severe, soreShoulder);
+        return allowed(catalog.all(), place, severe, heavyOut, soreShoulder);
     }
 
-    /** Lo stesso filtro, sui fatti già letti: per le prove, e per chi li ha in mano. */
-    static Allowed allowed(List<CatalogExercise> all, GymPlace place, Set<BodyArea> severe, boolean soreShoulder) {
+    /** Lo stesso filtro con i soli pesanti fuori, sui fatti già letti: come fino al 01/12, per le prove che lo usano. */
+    static Allowed allowed(List<CatalogExercise> all, GymPlace place, Set<BodyArea> heavyOut, boolean soreShoulder) {
+        return allowed(all, place, Set.of(), heavyOut, soreShoulder);
+    }
+
+    /**
+     * Lo stesso filtro, sui fatti già letti: per le prove, e per chi li ha in mano.
+     *
+     * @param severe   le zone di un dolore forte: ogni esercizio che le carica esce
+     * @param heavyOut le zone di un dolore medio o di un infortunio: escono i pesanti che le caricano
+     */
+    static Allowed allowed(List<CatalogExercise> all, GymPlace place, Set<BodyArea> severe, Set<BodyArea> heavyOut,
+            boolean soreShoulder) {
         List<CatalogExercise> kept = new ArrayList<>();
         for (CatalogExercise exercise : all) {
             if (exercise.retired() || !fitsThePlace(exercise, place)) {
@@ -130,7 +154,10 @@ public class GymCatalogue {
             if (soreShoulder && goesOverhead(exercise)) {
                 continue;
             }
-            if (!severe.isEmpty() && heavy(exercise) && loads(exercise, severe)) {
+            if (!severe.isEmpty() && loads(exercise, severe)) {
+                continue;
+            }
+            if (!heavyOut.isEmpty() && heavy(exercise) && loads(exercise, heavyOut)) {
                 continue;
             }
             kept.add(exercise);
@@ -153,7 +180,8 @@ public class GymCatalogue {
             CatalogExercise.Equipment.SANDBAG);
 
     /**
-     * Se un esercizio è pesante per la zona che carica, per un dolore da 6 in su (30/11, DA-FARE §115 B): lo squat e lo stacco
+     * Se un esercizio è pesante per la zona che carica, per un dolore da 3 a 5 o un infortunio (30/11, DA-FARE §115 B; fino al
+     * 01/12 per un dolore da 6 in su): lo squat e lo stacco
      * con il bilanciere, gli affondi carichi, la panca con i manubri - un peso libero su un multiarticolare - un trasporto, e
      * ogni esercizio esplosivo, che carica una zona di colpo anche a corpo libero. Non lo è una variante guidata o leggera:
      * la pressa, una macchina, un cavo, un isolamento.

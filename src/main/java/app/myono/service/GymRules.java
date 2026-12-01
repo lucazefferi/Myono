@@ -165,9 +165,13 @@ public final class GymRules {
                push and pull, carries, loaded walking lunges, wall balls, the rowing and ski ergometers - and legs and
                grip under fatigue. If the catalogue lacks one of these, use the closest exercise it has.
             I. WHAT HURTS, AND WHAT HURT.
-               The catalogue you receive already leaves out what a strong pain or a sore shoulder forbids. For every
-               other injury, pain or limitation you read about the athlete: do not load that area heavily, prefer
-               supported and controlled exercises around it, and never choose an exercise the athlete was told to avoid.
+               The catalogue you receive already leaves out, for an open pain: every exercise that loads its place
+               when it is strong (6 or more), and the heavy free-weight ones when it is moderate (3 to 5) or an
+               injury still limits - the supported and controlled ones left are the swaps, use them. A mild pain
+               (1 or 2) removes nothing: keep the exercises, the session screen lowers their loads. It also leaves out
+               what a sore shoulder forbids. For every other injury, pain or limitation you read about the athlete:
+               do not load that area heavily, prefer supported and controlled exercises around it, and never choose
+               an exercise the athlete was told to avoid.
                With a sore shoulder also avoid loading it stretched or behind the body: no incline curls, no lying
                triceps extensions, no dips, and no barbell on the back (leg press or a front-loaded squat instead of
                the back squat); choose neutral-grip and supported pulling and pushing.
