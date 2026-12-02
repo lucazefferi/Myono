@@ -9,11 +9,11 @@
     "native:prepare": "node scripts/prepare.mjs",
     "test": "node --test tests/*.test.mjs"
   },
-  "devDependencies": {"@capacitor/cli": "8.5.2", "plist": "3.1.1"},
+  "devDependencies": {"@capacitor/cli": "8.6.3", "plist": "3.1.1"},
   "dependencies": {
-    "@capacitor/android": "8.5.2",
-    "@capacitor/core": "8.5.2",
-    "@capacitor/ios": "8.5.2",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
     "@myono/health": "file:health-plugin"
   }
 }
