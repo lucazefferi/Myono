@@ -5268,7 +5268,14 @@ automatico, che poi si ritrova uguale in home»*.
   | sotto 35 | 6 - salta / -50% (come oggi) | **3** - -20% (oggi 3 solo sotto 50: invariato) |
 
   Così un anello a 91 non fa più comparire la carta per i muscoli di ieri, e chi è stanco viene protetto di più. **Davide
-  conferma i numeri** prima del push: sono regole di allenamento. Le prove di `WeekAdaptation` (e quelle di `GymPain`,
+  conferma i numeri** prima del push: sono regole di allenamento.
+  **E i DOMS del check-up pesano sempre, anche con la condizione alta** (Luca, 02/12: *«io posso avere condizione alta ma
+  comunque dolore muscolare, quindi anche la penalizzazione dei DOMS in check-up deve considerarlo»*). In palestra è già così
+  (`GymPain.soreNow`: i DOMS sono una causa loro, con il loro numero, fuori dalla tabella). **Ma il controllo del mattino li
+  mette fra i muscoli allenati ieri** (`MorningCheck.java:159-160`, `workedYesterday.addAll(sore.parts())`): con la tabella
+  invertita, un anello sopra 50 li porterebbe a 2 e la corsa con le gambe indolenzite non cambierebbe. Va separato insieme
+  all'inversione: i DOMS entrano in `WeekAdaptation` come una causa loro, con il numero che hanno in palestra
+  (`PainAdaptation.Sore`), qualunque sia l'anello. Con la prova: anello 91, DOMS alle gambe, corsa oggi → -20%. Le prove di `WeekAdaptation` (e quelle di `GymPain`,
   `MorningCheck`, `HeavyLegs` che si appoggiano a 5) si aggiornano con la tabella, e la regola si scrive in DECISIONI.
 - **Il test di forza oggi non è escluso** da nessuna di queste regole (`GymPain`, `WeekAdaptation`, `MorningCheck`,
   `HeavyLegs`): il punto B va fatto lì.
