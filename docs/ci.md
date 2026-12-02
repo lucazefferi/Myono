@@ -103,7 +103,7 @@ lo spegne da solo. A Sonatype non arriva niente.
 
 1. Scarica il codice con **tutta la storia** di Git (`fetch-depth: 0`).
 2. **gitleaks** legge ogni commit, dal primo all'ultimo, e cerca segreti: chiavi, password, token, certificati. È
-   **rosso** se ne trova uno, esclusi i falsi allarmi elencati in `.gitleaksignore`. Nel log i valori trovati sono
+   **rosso** se ne trova uno, esclusi i falsi allarmi elencati in `.gitleaksignore`. Nel log ogni avviso dice file, commit, riga e regola (`--verbose`, dal 02/12: prima diceva solo quanti erano), e i valori trovati sono
    nascosti (`--redact`).
 
 ### 4. «Prove dell'app mobile» (solo in Myono)
