@@ -5248,6 +5248,12 @@ automatico, che poi si ritrova uguale in home»*.
   la causa, non solo le zone: oggi suonano come un dolore anche quando è la stanchezza di ieri.
 - Da verificare con Davide, insieme: con la condizione alta un muscolo allenato ieri vale come un dolore da 5
   (`WeekAdaptation.YESTERDAY_HIGH`), e una palestra di sole braccia fa alleggerire squat e stacco. È la sua regola.
+- **Nella condizione i muscoli allenati contano una volta sola** (Luca, 02/12: *«Il muscolo allenato vale come un dolore da 5,
+  di conseguenza toglie 15 punti di preparazione, però totale [...] deve essere considerato solo una volta nella condizione
+  generale, perché sennò se uno allena 4 muscoli si ritrova ad avere un meno 60 punti, non ha tanto senso»*). Verificare come
+  la condizione conta oggi le zone stanche (`WeekAdaptation`, `RecentlyTrained`, il calcolo dell'anello): la stanchezza dei
+  giorni prima toglie **al più 15 punti in tutto**, qualunque sia il numero di muscoli allenati, e non 15 per muscolo. Con la
+  prova che quattro muscoli allenati ieri tolgono quanto uno.
 
 **B. Il test di forza non si adatta.** Un test è il metro di paragone: niente proposte di togliere, alleggerire o sostituire
 sulla scheda del test (`StrengthTestCard`, riconosciuta dal segno di V211), né la carta in cima, né quella della Home. Se un
