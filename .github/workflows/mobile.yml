@@ -251,6 +251,9 @@ jobs:
       GH_REPO: ${{ github.repository }}
       MYONO_APP_ID: app.myono.mobile
       TEAM_ID: ${{ vars.MYONO_IOS_TEAM_ID }}
+      # Le notifiche (02/12): la firma qui sotto riscrive i permessi, e senza questo l'app arrivava su TestFlight senza
+      # aps-environment - iOS non dava il codice del telefono, e nessun iPhone si registrava.
+      MYONO_IOS_PUSH: ${{ vars.MYONO_IOS_PUSH }}
       MYONO_IOS_CERT_P12_BASE64: ${{ secrets.MYONO_IOS_CERT_P12_BASE64 }}
       MYONO_IOS_CERT_PASSWORD: ${{ secrets.MYONO_IOS_CERT_PASSWORD }}
       MYONO_IOS_PROFILE_BASE64: ${{ secrets.MYONO_IOS_PROFILE_BASE64 }}
@@ -299,6 +302,10 @@ jobs:
             || { echo "the profile has no HealthKit: enable it on the App ID, then make the profile again"; exit 1; }
           profile Entitlements:com.apple.developer.associated-domains >/dev/null \
             || { echo "the profile has no Associated Domains: enable it on the App ID, then make the profile again"; exit 1; }
+          if [ "$MYONO_IOS_PUSH" = "true" ]; then
+            profile Entitlements:aps-environment >/dev/null \
+              || { echo "MYONO_IOS_PUSH is on but the profile has no Push Notifications: enable it on the App ID, then make the profile again"; exit 1; }
+          fi
           # The site the app opens, read from the app itself: the passwords iOS offers are that site's (§92).
           host=$(plutil -extract server.url raw -o - "$app/capacitor.config.json" | sed -E 's#^https://([^/]+)/?$#\1#')
           echo "$host" | grep -Eq '^[a-z0-9.-]+$' || { echo "no https origin in the app's capacitor.config.json"; exit 1; }
@@ -336,6 +343,10 @@ jobs:
             -c "Add :com.apple.developer.associated-domains array" \
             -c "Add :com.apple.developer.associated-domains:0 string webcredentials:$host" \
             "$entitlements"
+          # Le notifiche, come App.entitlements della build (prepare.mjs): solo con MYONO_IOS_PUSH, come il profilo.
+          if [ "$MYONO_IOS_PUSH" = "true" ]; then
+            /usr/libexec/PlistBuddy -c "Add :aps-environment string production" "$entitlements"
+          fi
 
           cp "$RUNNER_TEMP/profile.mobileprovision" "$app/embedded.mobileprovision"
           rm -rf "$app/_CodeSignature"
@@ -355,6 +366,10 @@ jobs:
             || { echo "the signed app has no HealthKit"; exit 1; }
           grep -q 'webcredentials:' "$RUNNER_TEMP/signed.plist" \
             || { echo "the signed app has no Associated Domains"; exit 1; }
+          if [ "$MYONO_IOS_PUSH" = "true" ]; then
+            grep -q 'aps-environment' "$RUNNER_TEMP/signed.plist" \
+              || { echo "the signed app has no push entitlement"; exit 1; }
+          fi
           (cd "$RUNNER_TEMP/sign" && rm -f ../Myono.ipa && zip -qry ../Myono.ipa Payload)
 
       - name: Publish to TestFlight

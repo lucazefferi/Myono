@@ -471,7 +471,8 @@ test('the security checks of the CI cannot be switched off quietly', () => {
   assert.match(trivyBlock, /--skip-db-update --skip-java-db-update/);
 
   const leaks = job(/name: Gitleaks/);
-  assert.match(leaks, / git --redact /, 'Gitleaks legge la storia di git, non la cartella');
+  // --verbose (Luca, 02/12) stampa le righe trovate, sempre oscurate da --redact: la storia resta quella che si legge.
+  assert.match(leaks, / git (?:--verbose )?--redact /, 'Gitleaks legge la storia di git, non la cartella');
   assert.doesNotMatch(leaks, /--log-opts|--exit-code/);
   assert.match(leaks, /-v "\$PWD:\/repo:ro"/, 'Gitleaks legge il repository e non lo scrive');
   assert.ok(!existsSync('../.gitleaks.toml'), 'un .gitleaks.toml nella radice cambierebbe le regole di Gitleaks');

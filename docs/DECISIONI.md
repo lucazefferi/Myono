@@ -1093,6 +1093,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (3) — Su iPhone la tastiera accorcia la pagina invece di spostarla: la barra in alto resta, e la barra nera di iOS non c'è più
 - 2026-11-27 (6) — La cartolina nell'app: «Salva l'immagine» e «Condividi» li fa il telefono, non la condivisione di WKWebView
 - 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
+- 2026-12-02 (3) — Le notifiche su iPhone non partivano: la firma di TestFlight toglieva il permesso delle notifiche
 
 ### Sicurezza, dati e produzione
 
@@ -57179,3 +57180,23 @@ risposta della chat, i referti - con la regola *«what it means for the next ses
 infortuni aperti bastano a dire cosa ha fatto l'allenamento al posto che fa male, e il referto aveva portato la risposta
 sul calendario. Una seduta a blocchi di
 palestra (un circuito) non ha le serie: la leggono i giri e le serie secondo per secondo, come gli altri sport.
+
+## 2026-12-02 (3) — Le notifiche su iPhone non partivano: la firma di TestFlight toglieva il permesso delle notifiche
+
+**Da dove viene.** Luca, il 02/12, con la configurazione di Apple fatta (la chiave APNs su Railway, il profilo nuovo,
+`MYONO_IOS_PUSH=true`, la build 133 su TestFlight): *«Le notifiche ios non partono»*. Il server era acceso («Push iOS: on») e
+Apple non aveva rifiutato niente; nei registri gli iPhone chiedevano `GET /api/notifiche` ma nessuno mandava mai
+`POST /api/notifiche/dispositivo`: il telefono non aveva il codice da mandare.
+
+**La causa.** La build compila l'app con `aps-environment` (`prepare.mjs`, App.entitlements), ma il lavoro che la firma per
+TestFlight (`publish-testflight` in `.github/workflows/mobile.yml`) riscrive i permessi a mano - Salute e password - e quello delle
+notifiche non c'era: l'app arrivava sull'iPhone senza, e iOS non le dava il codice. Il lavoro non sapeva nemmeno se le notifiche
+erano accese: `MYONO_IOS_PUSH` era solo nell'ambiente della build.
+
+**Cosa cambia.** Con `MYONO_IOS_PUSH=true` la firma chiede `aps-environment` (`production`), controlla prima che il profilo abbia
+Push Notifications e dopo che l'app firmata le abbia, e si ferma con la frase se manca qualcosa. La prova
+(`push-native.test.mjs`) legge il workflow. E la prova della CI su Gitleaks accetta il `--verbose` aggiunto da Luca lo stesso
+giorno (la storia si legge sempre, oscurata da `--redact`): era rossa, e la build mobile la lancia.
+
+**Da fare, per Luca.** Una build nuova da `main` con TestFlight; installata, l'app chiede il permesso una volta, e da lì il
+telefono si registra (nel registro di Railway `POST /api/notifiche/dispositivo`).

@@ -14,6 +14,7 @@ const gradle = readFileSync('health-plugin/android/build.gradle', 'utf8');
 const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
 const pkg = readFileSync('package.json', 'utf8');
 const page = readFileSync('../src/main/resources/static/js/app.js', 'utf8');
+const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
 
 function body(source, start, end) {
   const from = source.indexOf(start);
@@ -41,6 +42,16 @@ test('iPhone: the push entitlement only with MYONO_IOS_PUSH, and the token forwa
   assert.match(prepare, /if \(process\.env\.MYONO_IOS_PUSH === 'true'\) entitlements\['aps-environment'\] = 'production';/);
   assert.match(prepare, /didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data[\s\S]*capacitorDidRegisterForRemoteNotifications/);
   assert.match(prepare, /delegate\.includes\('didRegisterForRemoteNotificationsWithDeviceToken'\) \? '' : IOS_PUSH_FORWARDING/);
+});
+
+test('iPhone: the TestFlight signature keeps the push entitlement the build asked for', () => {
+  // 02/12: la firma di TestFlight riscriveva i permessi a mano, solo Salute e password, e l'app arrivava senza
+  // aps-environment: iOS non dava il codice, e nessun iPhone si registrava (GET /api/notifiche sì, POST mai).
+  const publish = workflow.slice(workflow.indexOf('publish-testflight:'));
+  assert.match(publish, /MYONO_IOS_PUSH: \$\{\{ vars\.MYONO_IOS_PUSH \}\}/, 'the publish job knows if push is on');
+  assert.match(publish, /profile Entitlements:aps-environment/, 'the profile is checked for Push Notifications');
+  assert.match(publish, /Add :aps-environment string production/, 'the signature asks for it');
+  assert.match(publish, /grep -q 'aps-environment' "\$RUNNER_TEMP\/signed\.plist"/, 'and the signed app is checked');
 });
 
 test('Android: every notification command answers the trusted page only', () => {

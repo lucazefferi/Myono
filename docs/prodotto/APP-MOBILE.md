@@ -895,7 +895,9 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
 - **Chi tace con la chat aperta è il telefono**: su iPhone il plugin guarda l'indirizzo della WebView, su Android la pagina glielo
   dice. Il tocco apre sempre `/chat` del sito fidato, mai un indirizzo della notifica.
 - **iPhone**: `prepare.mjs` aggiunge ad `AppDelegate.swift` il passaggio del codice di Apple al plugin, e `aps-environment` alle
-  entitlements solo con `MYONO_IOS_PUSH=true` (serve il profilo rifatto dopo la capacità Push).
+  entitlements solo con `MYONO_IOS_PUSH=true` (serve il profilo rifatto dopo la capacità Push). **E la firma di TestFlight**
+  (`publish-testflight`), che riscrive i permessi, aggiunge `aps-environment` con la stessa variabile e controlla profilo e app
+  firmata (02/12: senza, l'app arrivava senza notifiche e nessun iPhone si registrava; DECISIONI 2026-12-02 (3)).
 - **Android**: `firebase-messaging` è la sola libreria in più (niente Analytics, raccolta automatica spenta), senza
   `google-services.json`: `prepare.mjs` scrive `res/values/firebase.xml` dai quattro `MYONO_FCM_*` del workflow, tutti o nessuno.
   Il messaggio arriva come dati e la notifica la costruisce `CoachMessagingService`, sul canale «Messaggi di Myono»; dal 13 il
