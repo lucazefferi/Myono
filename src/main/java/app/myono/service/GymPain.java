@@ -833,24 +833,48 @@ public class GymPain {
         // Con la causa accanto (02/12, DA-FARE §118): «il collo e il polso, che hai allenato ieri», «il polpaccio destro, che
         // ti fa male». Con le sole zone, la carta in cima alla seduta e quella della Home suonavano come un dolore anche
         // quando era la stanchezza di ieri.
+        Map<String, java.util.LinkedHashSet<String>> byCause = new java.util.LinkedHashMap<>();
+        addZones(byCause, worst, tired, locale);
+        return sentences(byCause, locale);
+    }
+
+    /**
+     * Le zone di un esercizio sotto la loro causa: la chiave della frase ({@code session.changes.why.*}) e le zone a parole. Più
+     * esercizi della stessa scheda si sommano qui, e ogni causa si dice una volta sola con tutte le sue zone (revisione del
+     * 02/12: una frase per esercizio, con le stanche di ieri diverse da esercizio a esercizio, ripeteva «i quadricipiti, che
+     * hai allenato ieri» dopo «i quadricipiti e i glutei, che hai allenato ieri»).
+     */
+    private void addZones(Map<String, java.util.LinkedHashSet<String>> byCause, Worst worst, Tired tired, Locale locale) {
         if (worst.pain() != null) {
-            return List.of(text("session.changes.why.pain", locale,
-                    PainAdaptation.zonePhrase(messages, worst.pain().area(), worst.pain().side(), locale)));
+            byCause.computeIfAbsent("session.changes.why.pain", key -> new java.util.LinkedHashSet<>())
+                    .add(PainAdaptation.zonePhrase(messages, worst.pain().area(), worst.pain().side(), locale));
+            return;
         }
         if (worst.injury() != null) {
-            return List.of(text("session.changes.why.injury", locale,
-                    PainAdaptation.zonePhrase(messages, worst.injury().area(), worst.injury().side(), locale)));
+            byCause.computeIfAbsent("session.changes.why.injury", key -> new java.util.LinkedHashSet<>())
+                    .add(PainAdaptation.zonePhrase(messages, worst.injury().area(), worst.injury().side(), locale));
+            return;
         }
         if (worst.sore() != null) {
-            return List.of(text("session.changes.why.doms", locale,
-                    messages.getMessage("session.zone.sore." + worst.sore().name().toLowerCase(Locale.ROOT), null, locale)));
+            byCause.computeIfAbsent("session.changes.why.doms", key -> new java.util.LinkedHashSet<>()).add(messages
+                    .getMessage("session.zone.sore." + worst.sore().name().toLowerCase(Locale.ROOT), null, locale));
+            return;
         }
         boolean yesterday = tired.recent() == null
                 || worst.tired().stream().anyMatch(tired.recent().worked().yesterday()::contains);
-        return List.of(text(yesterday ? "session.changes.why.tiredYesterday" : "session.changes.why.tiredDayBefore", locale,
-                inWords(worst.tired().stream().sorted().limit(3)
-                        .map(area -> PainAdaptation.zonePhrase(messages, area, BodyArea.Side.NONE, locale)).toList(),
-                        locale)));
+        java.util.LinkedHashSet<String> zones = byCause.computeIfAbsent(
+                yesterday ? "session.changes.why.tiredYesterday" : "session.changes.why.tiredDayBefore",
+                key -> new java.util.LinkedHashSet<>());
+        worst.tired().stream().sorted()
+                .forEach(area -> zones.add(PainAdaptation.zonePhrase(messages, area, BodyArea.Side.NONE, locale)));
+    }
+
+    /** Una frase per causa, con le sue zone in elenco (al più tre). */
+    private List<String> sentences(Map<String, java.util.LinkedHashSet<String>> byCause, Locale locale) {
+        return byCause.entrySet().stream()
+                .map(cause -> text(cause.getKey(), locale,
+                        inWords(cause.getValue().stream().limit(3).toList(), locale)))
+                .toList();
     }
 
     /** Un elenco a parole: «A», «A e B», «A, B e C». */
@@ -886,14 +910,14 @@ public class GymPain {
         if (causes.none()) {
             return List.of();
         }
-        java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
+        Map<String, java.util.LinkedHashSet<String>> byCause = new java.util.LinkedHashMap<>();
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
             if (exercise.isOfTheStrengthTest() && !theTest) {
                 return List.of();
             }
-            worst(causes, zonesOf(exercise), now).ifPresent(worst -> zones.addAll(zonesOf(worst, causes.tired(), locale)));
+            worst(causes, zonesOf(exercise), now).ifPresent(worst -> addZones(byCause, worst, causes.tired(), locale));
         }
-        return List.copyOf(zones);
+        return sentences(byCause, locale);
     }
 
     /** «le gambe»: la zona che dicono le gambe pesanti prima di una corsa dura, per l'elenco in cima alla scheda (20/11). */

@@ -94,6 +94,21 @@ class WeekAdaptationTest {
     }
 
     @Test
+    @DisplayName("a pari numero fra un DOMS e una zona allenata ieri la carta dice «allenate ieri», in ogni ordine")
+    void aTieIsSaidAsYesterday() {
+        // Revisione del 02/12: il segno «indolenzite» seguiva l'ordine delle zone.
+        Worked quadsSore = new Worked(Set.of(BodyArea.CALF), Set.of(), Map.of(BodyArea.QUADS, 5));
+        Worked calvesSore = new Worked(Set.of(BodyArea.QUADS), Set.of(), Map.of(BodyArea.CALF, 5));
+        for (Worked worked : List.of(quadsSore, calvesSore)) {
+            assertThat(today(40, worked, run(TODAY, "8", 50))).singleElement().satisfies(d -> {
+                assertThat(d.intensity()).isEqualTo(5);
+                assertThat(d.zones()).contains(BodyArea.QUADS, BodyArea.CALF);
+                assertThat(d.fromSoreness()).as(worked.toString()).isFalse();
+            });
+        }
+    }
+
+    @Test
     @DisplayName("le soglie sono quelle di Luca: 35 e 50, e un 35 o un 50 esatti stanno sopra")
     void theThresholdsAreExact() {
         assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_YESTERDAY, 35)).isEqualTo(5);

@@ -57286,6 +57286,13 @@ tabella della §118, decisa con Luca (*«Non serve inventare nessun numero [...]
 `TheMorningAdviceIsPaidOnceTest.theGymSessionKeepsItsOwnSummary`, viste rosse con il codice di prima; `TheCoachSpeaksAtTheEndTest`
 dice che in fondo alla seduta non c'è più la casella (`TheCoachIsABoxNotALinkTest`, che la teneva, è uscita con lei).
 
+**Dalla revisione indipendente, prima della PR.** Le zone sotto la loro causa si sommano su tutta la scheda e ogni causa si
+dice una volta (`GymPain.addZones`): con una frase per esercizio, squat e leg extension davano «l'anca, il gluteo e il
+quadricipite, che hai allenato ieri, il quadricipite, il femorale e il ginocchio, che hai allenato ieri» (al più tre zone per
+causa). A pari numero fra un DOMS e una zona allenata ieri la carta dice «allenate ieri», in ogni ordine delle zone
+(`WeekAdaptation`); e una decisione dei soli DOMS non segna «Carico» fra le cose che pesano nel «Cosa ho guardato» del mattino.
+Prove: `GymPainTest.oneCauseIsSaidOnce`, `WeekAdaptationTest.aTieIsSaidAsYesterday`, viste rosse senza.
+
 ## 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro vero, con la sfocatura
 
 Luca, 02/12, con il mock approvato (`docs/lavoro/mock-mobile/storico-macro-e-barra/`): *«sposta le calorie nello stesso grafico
@@ -57321,8 +57328,8 @@ che scorre sotto** (`backdrop-filter: blur(16px) saturate(170%)`). Misure, icone
 sono quelle di prima; la barra delle azioni resta com'era.
 
 **La sfocatura è l'eccezione scritta alla regola del 29/09.** Misurata come chiede `static/CLAUDE.md` (Home a 390x844 a scala 3,
-quattro secondi di scorrimento, `Display::DrawAndSwap` per fotogramma, con e senza sfocatura sulla sola barra): da 0,7 a 1,9 ms
-al primo giro, da 0,9 a 1,3 al secondo. Il 29/09 Android arrancava a 2,8 ms con trenta sfocature: una sola ne costa fra un terzo
+quattro secondi di scorrimento, `Display::DrawAndSwap` per fotogramma, con e senza sfocatura sulla sola barra, due giri):
+1,9 ms con la sfocatura contro 0,7 senza al primo giro, 1,3 contro 0,9 al secondo. Il 29/09 Android arrancava a 2,8 ms con trenta sfocature: una sola ne costa fra un terzo
 e la metà. Mostrati i numeri, Luca: *«Sfocatura vera»*. `NothingBlursWhatIsBehindItTest` la ammette nella sola regola
 `.bottom-bar::before` e chiede che ci sia; ogni altra regola, le tessere e la barra delle azioni comprese, resta senza. Se su
 Android la Home torna a scattare, è la prima cosa da togliere.

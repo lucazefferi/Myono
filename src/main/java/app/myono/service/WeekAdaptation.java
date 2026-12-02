@@ -210,6 +210,10 @@ final class WeekAdaptation {
                     deciding.clear();
                     fromPain = hurts > tired;
                     fromSoreness = !fromPain && sore;
+                } else if (value == highest) {
+                    // «Indolenzite» solo se lo sono tutte le zone che decidono: a pari numero con una zona allenata ieri la
+                    // carta dice «allenate ieri», qualunque sia l'ordine delle zone (revisione del 02/12).
+                    fromSoreness = fromSoreness && sore;
                 }
                 if (value == highest) {
                     deciding.add(area);

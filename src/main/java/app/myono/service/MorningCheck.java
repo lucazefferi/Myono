@@ -490,7 +490,8 @@ public class MorningCheck {
     private List<MorningCard.Looked> looked(Facts facts, Locale locale) {
         ConditionToday condition = facts.conditionToday();
         List<MorningCard.Looked> rows = new ArrayList<>();
-        boolean tired = facts.decisions().stream().anyMatch(d -> !d.fromPain());
+        // Una decisione dei soli DOMS è del check-up, non del carico (revisione del 02/12).
+        boolean tired = facts.decisions().stream().anyMatch(d -> !d.fromPain() && !d.fromSoreness());
         rows.add(new MorningCard.Looked("load", loadInWords(facts, locale),
                 tired ? MorningCard.State.WEIGHS : MorningCard.State.OK));
         rows.add(new MorningCard.Looked("condition", word("morning.looked.condition.value", locale, facts.condition()),

@@ -662,6 +662,28 @@ class GymPainTest {
     }
 
     /**
+     * Revisione del 02/12: con la causa dentro alla frase, una frase per esercizio non si toglieva più i doppioni - lo squat
+     * e la leg extension, tutti e due sulle gambe corse ieri, davano due frasi sulle stesse zone. Una causa, una frase, con
+     * tutte le sue zone.
+     */
+    @Test
+    @DisplayName("due esercizi sulle zone allenate ieri: la Home dice la causa una volta, con le zone di tutti e due")
+    void oneCauseIsSaidOnce() {
+        when(summary.readiness()).thenReturn(45);
+        ranARace(YESTERDAY);
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Gambe");
+        var squat = plan.addExercise(UUID.randomUUID(), "Squat", null);
+        squat.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
+        var extension = plan.addExercise(UUID.randomUUID(), "Leg extension", null);
+        extension.linkToCatalog("Leg_Extensions", CatalogLinkedBy.CHOICE);
+        when(exercises.inPlans(eq(ATHLETE), anyCollection())).thenReturn(List.of(squat, extension));
+
+        List<String> zones = gymPain.zonesFor(ATHLETE, plan.getId(), NOW, Locale.ITALIAN);
+        assertThat(zones).as("una frase sola: " + zones).hasSize(1);
+        assertThat(zones.get(0)).contains("che hai allenato ieri");
+    }
+
+    /**
      * Luca, 02/11: <i>«addirittura consigliava esercizi più leggeri con cui sostituire»</i>. L'alternativa è quella che la
      * lettura «gambe pesanti» ha scritto sulla voce della scheda; senza, non se ne inventa una.
      */

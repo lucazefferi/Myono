@@ -686,9 +686,11 @@ barra**: e' CSS corretto e la consegna al compositore, che i browser mobili ripo
 tardi durante lo scorrimento — la barra si vede arrancare. La decorazione che ha bisogno di un
 transform va su `.bottom-bar::before`, che non e' fissa. (`BottomBarTest`, `BottomBarAndSavedTest`.)
 E il filo con la campana sotto la pagina accesa (01/10) si muove cambiando l'attributo `d` del suo tracciato SVG, mai con un
-transform. **Dal 04/11 le due barre sono di vetro nero** (`--glass-face`, `--glass-edge`, `--glass-shadow` in `:root`), senza
-sfocatura di quello che c'è dietro, e il filo colorato corre solo sul bordo basso, con il suo bagliore e senza alone sulle icone:
-una superficie nuova in basso prende quei gettoni, non un nero suo. **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11), **e il dito che la tocca la riapre intera** (05/11): cambiano larghezza, altezza e margini, il fondo resta
+transform. **Dal 04/11 le due barre sono di vetro nero** (`--glass-face`, `--glass-edge`, `--glass-shadow` in `:root`), e il
+filo colorato corre solo sul bordo basso, con il suo bagliore e senza alone sulle icone: una superficie nuova in basso prende
+quei gettoni, non un nero suo, e non sfoca. **Dal 02/12 la barra in basso ha la sua faccia** (`--bar-glass-*` sul suo
+`::before`: lo stesso nero, un riflesso in alto, il bordo più acceso) **e sfoca quello che scorre sotto**: l'eccezione scritta
+alla regola del 29/09, solo lì (`NothingBlursWhatIsBehindItTest`, DECISIONI 2026-12-02 (6)); la barra delle azioni no. **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11), **e il dito che la tocca la riapre intera** (05/11): cambiano larghezza, altezza e margini, il fondo resta
 fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingTest`).
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
 transform. Un box scuro senza bordo (il fondo e il raggio della barra in basso), e sopra le tre tessere con il filo della barra in

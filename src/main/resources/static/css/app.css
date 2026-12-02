@@ -6455,8 +6455,8 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   /* VETRO VERO, SOLO QUI (02/12, DA-FARE §117 B; Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore
      scuro», e vista la misura «Sfocatura vera»): lo stesso nero di --glass-face, che lascia intravedere sfocato quello che
      scorre sotto. E' l'eccezione scritta alla regola del 29/09 (NothingBlursWhatIsBehindItTest): una sfocatura sola, su una
-     superficie fissa, misurata scorrendo la Home (Display::DrawAndSwap, 390x844 a scala 3) - da 0,7 a 1,9 ms per fotogramma
-     al primo giro, da 0,9 a 1,3 al secondo, contro i 2,8 delle trenta tessere che il 29/09 facevano arrancare Android
+     superficie fissa, misurata scorrendo la Home (Display::DrawAndSwap, 390x844 a scala 3) - 1,3-1,9 ms per fotogramma con
+     la sfocatura, 0,7-0,9 senza (due giri), contro i 2,8 delle trenta tessere che il 29/09 facevano arrancare Android
      (DECISIONI 2026-12-02 (6)). Sul ::before, mai sulla barra; la barra delle azioni e le tessere restano senza. */
   -webkit-backdrop-filter: blur(16px) saturate(170%);
   backdrop-filter: blur(16px) saturate(170%);

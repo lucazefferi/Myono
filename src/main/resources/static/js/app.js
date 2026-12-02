@@ -12486,16 +12486,16 @@ document.addEventListener('toggle', function (event) {
     var riga = svg.querySelector('.chart-guide');
     if (riga) { riga.setAttribute('x1', x); riga.setAttribute('x2', x); riga.removeAttribute('hidden'); }
     // Una serie scelta da un bottone (lo storico dell'alimentazione, 02/12): il punto e il valore sono i suoi, se il punto li ha.
-    var scelto = box.closest('[data-picked]');
-    var serie = scelto ? scelto.getAttribute('data-picked') : '';
-    var suaY = serie && li.hasAttribute('data-y-' + serie) ? 'data-y-' + serie : 'data-y';
-    var suoValore = serie && li.querySelector('[data-value-' + serie + ']') ? '[data-value-' + serie + ']' : '[data-value]';
-    accendi(svg, '.chart-hit:not(.chart-hit-2)', x, li.getAttribute(suaY));
+    var picked = box.closest('[data-picked]');
+    var series = picked ? picked.getAttribute('data-picked') : '';
+    var yOf = series && li.hasAttribute('data-y-' + series) ? 'data-y-' + series : 'data-y';
+    var valueOf = series && li.querySelector('[data-value-' + series + ']') ? '[data-value-' + series + ']' : '[data-value]';
+    accendi(svg, '.chart-hit:not(.chart-hit-2)', x, li.getAttribute(yOf));
     accendi(svg, '.chart-hit-2', x, li.getAttribute('data-y2'));
     var fumetto = box.querySelector('.chart-bubble');
     if (!fumetto) return;
     scrivi(box, '.chart-bubble-when', li, '[data-when]');
-    scrivi(box, '.chart-bubble-value', li, suoValore);
+    scrivi(box, '.chart-bubble-value', li, valueOf);
     scrivi(box, '.chart-bubble-value-2', li, '[data-value-2]');
     scrivi(box, '.chart-bubble-sub', li, '[data-sub]');
     fumetto.removeAttribute('hidden');

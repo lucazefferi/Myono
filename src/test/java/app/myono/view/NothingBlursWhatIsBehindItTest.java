@@ -26,7 +26,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p><b>One written exception, since 02/12: the face of the bottom bar</b> ({@code .bottom-bar::before}; DA-FARE §117 B,
  * Luca: «la barra Liquid Glass solo quella che la contiene», then «Sfocatura vera» seen the measurement). One blur on one
- * fixed surface, measured the same way: 0,7 to 1,9 ms and 0,9 to 1,3 ms per frame (DECISIONI 2026-12-02 (6)). Only there:
+ * fixed surface, measured the same way: 1,3-1,9 ms per frame with the blur, 0,7-0,9 without, in two runs
+ * (DECISIONI 2026-12-02 (6)). Only there:
  * every other rule, the tiles and the actions bar included, stays without.
  * The landing page has its own sheet and is not covered: it is one screen with a bar over a static
  * hero, and it is not the page that was reported.
