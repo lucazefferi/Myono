@@ -23,6 +23,10 @@ bottone; il modulo si apre nel **foglio dal basso** che l'applicazione ha già (
 Le tre proposte di quel primo giro sono in [`gare-tre-proposte/`](gare-tre-proposte/): oggi accanto
 ad A, B e C, la C con il foglio aperto, e tutte e tre in tema chiaro.
 
+Lo storico dei macro in un grafico solo e la barra in basso in vetro scuro hanno il loro mock in
+[`storico-macro-e-barra/`](storico-macro-e-barra/) (02/12, approvato da Luca): la pagina `mock.html` e la cattura `mock.png`, Bento e
+Galassia. Il lavoro è la §117 di [`DA-FARE.md`](../DA-FARE.md).
+
 La carta «Condizione fisica» della home ha un suo mock, in [`condizione/`](condizione/) (28/09): l'anello
 nella metà sinistra, accanto le schede dei numeri con una foto in bianco e nero appena visibile, la
 pista dietro la carta, e la fila di passi e sonno quando ci sono. Le immagini in chiaro e in scuro, le

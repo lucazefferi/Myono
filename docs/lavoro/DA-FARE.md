@@ -5184,6 +5184,51 @@ fissare l'ora della prova (ieri alle 20, non «adesso»), o chiedere il giorno a
 chiusura della seduta usa il giorno giusto anche in produzione per chi si allena dopo mezzanotte. **Se non si fa**: la suite
 è rossa un'ora per notte, e un difetto vero in quella finestra si confonde con questo.
 
+## 117. Lo storico dei macro in un grafico solo, e la barra in basso in vetro scuro — *mock approvato da Luca il 02/12, da implementare*
+
+Approvato da Luca il 02/12, viste le catture: *«Ok implementa queste cose e push senza aspettare ci»*; scritto qui perché lo faccia
+un'altra sessione (la sua era quasi piena). Il mock è `docs/lavoro/mock-mobile/storico-macro-e-barra/mock.html` (si apre servito
+da `src/main/resources/static`, per i caratteri) e la cattura `mock.png` nella stessa cartella, Bento a sinistra e Galassia a
+destra. **Si segue com'è disegnato** (`src/main/resources/CLAUDE.md`), e si mostra la cattura prima del push.
+
+**A. Lo storico dei macro, kcal comprese** (il foglio «Storico alimentazione», `fragments/nutrition-card.html`, la parte del
+selettore «Macro / Kcal»). Luca: *«sposta le calorie nello stesso grafico del macro con 5 bottoni: all, proteine, carboidrati,
+grassi, kcal. Nei bottoni metti solo icona relativa tranne il primo che ci scrivi ALL. Di default aperto su all con tutti i grafici
+assieme, cliccando i singoli bottoni si evidenzia solo quello relativo e gli altri diventano grigi e tratteggiati»*.
+- **Cinque bottoni al posto di «Macro / Kcal»**: «ALL» scritto, poi solo le icone `protein`, `carbs`, `fat`, `flame` di
+  `fragments/icons.html`. *«I bottoni delle icone dei Macro devono essere evidenti»*: ognuno un riquadro nel colore del suo macro -
+  bordo pieno, fondo velato dello stesso colore, icona da 26 - e quello scelto si riempie del suo colore (in Galassia con l'alone);
+  «ALL» ha il riquadro chiaro e acceso è l'accento (in Galassia il gradiente). I colori sono quelli che le linee hanno già.
+- **Un grafico solo**: proteine, carboidrati e grassi in grammi sulla scala di sinistra (0-400), le kcal sulla scala di destra,
+  scritta **1k, 2k, 3k, 4k** (*«Scala a dx calorie metti 1k, 2k, 3k, 4k»*), senza lo 0, che sta a sinistra. Su «ALL» la legenda a
+  pallini sopra il grafico (la regola dei grafici con più serie), con «kcal · scala a destra».
+- **Aperto su «ALL»**, tutte e quattro le linee nei loro colori. Un bottone toccato: la sua linea accesa e più spessa, i suoi
+  punti, le altre **grigie e tratteggiate** e senza punti; sopra il grafico la sua media («156 g di proteine al giorno, in media»,
+  «2604 kcal al giorno, in media»). Le caselle delle medie dei tre macro di oggi (sotto «Macro») si possono togliere se il grafico
+  le dice: si decide guardando la cattura.
+- **Le linee sono curve**: *«I grafici devono sempre mantenere andamento tangenziale, tranne deficit che va bene come è ora»* -
+  `SmoothPath` (passano da ogni punto, senza superarlo), anche quelle grigie. Il grafico «Deficit e surplus» non si tocca.
+- Restano le regole di ogni grafico (`src/main/resources/CLAUDE.md`, «Ogni grafico ha i suoi periodi…»): il dito con il fumetto
+  sopra (con la serie scelta, o le quattro su «ALL»), i periodi S · M · Tutto, le medie nei periodi lunghi.
+- La scelta del bottone è della pagina (script), senza richiesta al server; senza script si vede «ALL».
+- La regola delle curve va scritta in `src/main/resources/CLAUDE.md`, accanto a quella dei grafici, con l'eccezione del deficit.
+
+**B. La barra in basso: solo il contenitore in vetro scuro.** Luca: *«la barra Liquid Glass solo quella che la contiene, stesso
+colore scuro, linea che forma campana per evidenziare cosa è selezionato deve rimanere»*, e *«mi raccomando la campana e la barra
+devono mantenere proporzioni attuali»*.
+- **Cambia solo la faccia del contenitore** (`.bottom-bar`): lo stesso scuro di oggi (`--glass-face`), un velo che lascia
+  intravedere quello che passa sotto, un filo di luce in alto e il bordo chiaro sottile. **Misure, raggio, posizione, icone, «+»,
+  la campana e la barra che si stringe scorrendo restano come sono**: il mock disegna la campana a mano, quella vera resta quella
+  di adesso con il suo movimento, l'elastico e le sue proporzioni.
+- **Il vincolo da misurare prima del push**: la sfocatura vera è un `backdrop-filter`, tolto a settembre perché su Android faceva
+  perdere fotogrammi (`src/main/resources/static/CLAUDE.md`, «Un `backdrop-filter` è un livello…»; `NothingBlursWhatIsBehindItTest`
+  lo vieta). Si prova sulla sola barra, misurando il disegno per fotogramma come dice quella regola: se regge, si apre
+  un'eccezione scritta nella prova per la sola `.bottom-bar`, con il perché; se non regge, il vetro è finto (gli stessi riflessi e
+  bordi, senza sfocare) e lo si dice a Luca. Mai un `transform` sulla barra.
+- Galassia: lo stesso contenitore, con il bordo appena rosato come nel mock.
+
+**Se non si fa**: lo storico resta con il selettore «Macro / Kcal» e le linee spezzate, e la barra com'è.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
