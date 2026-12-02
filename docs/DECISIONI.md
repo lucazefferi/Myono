@@ -623,6 +623,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
 - 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
+- 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta e i DOMS pesano sempre
 
 ### Nutrizione, peso, check-up e salute
 
@@ -57229,3 +57230,39 @@ l'alone. Niente si anima: l'alone è un'immagine ferma nella maschera, e l'ingre
 
 **Prove**: `TheBarsAreWavesTest` dice il pezzo alto 14; guardato in Galassia e in Bento sulla carta dell'alimentazione, con la
 barra ingrandita a quattro volte.
+
+## 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta e i DOMS pesano sempre
+
+Luca, 02/12, con le catture del Test di forza sul suo telefono: sotto lo squat *«Le zone che hai allenato ieri (colloe polso:
+palestra (curl alla panca scott, curl su panca inclinata)) sono ancora stanche»*, e *«va sempre spiegato in modo chiaro e che
+faccia capire l'adattività intelligente all'utente il motivo per cui abbassare o sostituire»* (DA-FARE §118, A). Poi: *«Inverti
+logica allora, condizione alta uguale meno penalizzazione, condizione bassa più penalizzazione»*, e *«io posso avere condizione alta
+ma comunque dolore muscolare, quindi anche la penalizzazione dei DOMS in check-up deve considerarlo»*; i numeri sono quelli della
+tabella della §118, decisa con Luca (*«Non serve inventare nessun numero [...] basta invertirli»*).
+
+**Che cosa non andava.**
+- **«colloe polso»**: la «e» fra due zone stava nel file dei messaggi come ` e `, e il lettore dei `.properties` toglie lo spazio
+  in testa al valore. Ogni frase con due zone le incollava.
+- **Le parentesi una dentro l'altra**, e una frase che diceva le zone ma non perché quell'esercizio contasse.
+- **La tabella al contrario**: un muscolo allenato ieri valeva 5 (il 20% in meno) con l'anello da 50 in su e 3 sotto, quindi chi
+  era in forma era penalizzato più di chi era stanco; con l'anello a 91 una palestra di sole braccia faceva alleggerire squat e stacco.
+- **I DOMS del check-up stavano fra i muscoli di ieri** nel controllo del mattino (`MorningCheck`): con la tabella invertita un
+  anello alto li avrebbe portati a 2, e la corsa con le gambe indolenzite non sarebbe cambiata.
+- **La carta in cima alla seduta e quella della Home** dicevano solo le zone, e una stanchezza di ieri suonava come un dolore.
+
+**Cosa cambia.**
+1. **La frase sotto l'esercizio è prosa**: «Ieri hai allenato collo e polso con curl alla panca scott e curl su panca inclinata, e
+   questo esercizio torna su quelle zone prima che abbiano recuperato: ti consiglio di abbassare il carico…». Quando, quali zone,
+   con cosa (la gara per titolo, gli esercizi, o la disciplina) e perché conta. La «e» la scrive Java con gli spazi
+   (`RecentlyTrained.zonesInWords`); la chiave `morning.zones.and` non c'è più.
+2. **Le due carte dicono la causa accanto alle zone** (`GymPain.zonesOf`): «il collo e il polso, che hai allenato ieri», «il
+   polpaccio destro, che ti fa male», «le spalle, dove senti indolenzimento», «il ginocchio, con l'infortunio aperto».
+3. **La tabella invertita** (`WeekAdaptation.equivalent`; vale per il controllo del mattino e per la palestra): ieri sotto 35 vale
+   6 (salta o metà), da 35 a 49 vale 5 (il 20% in meno), da 50 in su 2 (niente); l'altro ieri sotto 50 vale 3, da 50 in su 1.
+   Senza l'anello resta la riga «da 50 in su», che ora non cambia niente.
+4. **I DOMS sono una causa loro** (`WeekAdaptation.Worked.sore`): pesano con il loro numero del check-up qualunque sia l'anello
+   (un 4 è il 20% in meno anche con l'anello a 91), e la carta del mattino li dice come indolenzimento, non come «allenato ieri»
+   (`morning.why.sore`, `morning.sub.sore`). In palestra erano già una causa loro (`GymPain.soreNow`).
+
+**Prove**: `WeekAdaptationTest` (la tabella, l'anello a 91, i DOMS con l'anello alto), `TheTiredZonesAreSaidInProseTest`
+(«collo e polso»), `GymPainTest` (la frase nuova, la causa nelle zone), viste rosse con il codice di prima.

@@ -541,12 +541,17 @@ class GymPainTest {
     @DisplayName("ieri una gara: lo squat il 20% in meno con la causa a parole, la panca niente")
     void aRaceYesterdayEasesTheLegs() {
         ranARace(YESTERDAY);
+        // Fra 35 e 49 un muscolo di ieri vale 5, il 20% in meno; da 50 in su vale 2 dal 02/12 (la tabella invertita).
+        when(summary.readiness()).thenReturn(45);
 
         GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
 
-        assertThat(squat.text()).isEqualTo("Le zone che hai allenato ieri (gambe: gara «Corsa dei Santi») sono ancora"
-                + " stanche: ti consiglio di abbassare il carico a 50\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
+        assertThat(squat.text()).isEqualTo("Ieri hai allenato gambe nella gara «Corsa dei Santi», e questo esercizio torna su quelle zone prima che abbiano"
+                + " recuperato: ti consiglio di abbassare il carico a 50\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?");
         assertThat(squat.buttons()).extracting(GymPain.Button::label).containsExactly("Abbassa", "Decido io");
+        // La carta in cima alla seduta e quella della Home dicono la causa accanto alle zone (02/12, DA-FARE §118): con le
+        // sole zone una stanchezza di ieri suonava come un dolore.
+        assertThat(squat.zones()).singleElement().asString().endsWith(", che hai allenato ieri");
         assertThat(adviceFor(exercise("Barbell_Bench_Press_-_Medium_Grip", null, set("60", "60", false))))
                 .as("la panca non carica le gambe").isNull();
         assertThat(gymPain.keepsNow(ATHLETE, "Barbell_Squat", null, NOW)).as("«Usa» ricalcola anche dalla stanchezza")
@@ -556,11 +561,13 @@ class GymPainTest {
     @Test
     @DisplayName("ieri una seduta di gambe in palestra: lo squat di oggi il 20% in meno, e la causa la nomina")
     void aHeavyLegDayYesterdayEasesTheLegs() {
+        // Fra 35 e 49 un muscolo di ieri vale 5, il 20% in meno; da 50 in su vale 2 dal 02/12 (la tabella invertita).
+        when(summary.readiness()).thenReturn(45);
         when(recent.gymExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
                 new app.myono.repository.RecentTrainingRepository.Exercise("Barbell_Squat", "Squat", YESTERDAY)));
 
         assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
-                .startsWith("Le zone che hai allenato ieri (gambe: palestra (squat))")
+                .startsWith("Ieri hai allenato gambe con squat, e questo esercizio torna su quelle zone")
                 .contains("abbassare il carico a 50\u00a0kg");
     }
 
@@ -573,8 +580,8 @@ class GymPainTest {
         assertThat(adviceFor(squat)).as("un dolore equivalente da 1 non cambia niente").isNull();
 
         when(summary.readiness()).thenReturn(45);
-        assertThat(adviceFor(squat).text()).contains("Le zone che hai allenato l'altro ieri (gambe: gara «Corsa dei"
-                + " Santi») sono ancora stanche");
+        assertThat(adviceFor(squat).text()).contains("L'altro ieri hai allenato gambe nella gara «Corsa dei Santi», e con la condizione"
+                + " di oggi quelle zone non hanno ancora recuperato");
     }
 
     @Test
@@ -585,19 +592,18 @@ class GymPainTest {
 
         GymPain.Advice squat = adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)));
 
-        assertThat(squat.text()).isEqualTo("Le zone che hai allenato ieri (gambe: gara «Corsa dei Santi») sono ancora"
-                + " stanche: ti consiglio di abbassare il carico a 31\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?" + " Se preferisci saltarlo, non spuntare"
+        assertThat(squat.text()).isEqualTo("Ieri hai allenato gambe nella gara «Corsa dei Santi», e questo esercizio torna su quelle zone prima che abbiano"
+                + " recuperato: ti consiglio di abbassare il carico a 31\u00a0kg o di sostituirlo con uno più leggero. Applico le modifiche?" + " Se preferisci saltarlo, non spuntare"
                 + " le serie.");
     }
 
     @Test
-    @DisplayName("senza l'anello: ieri il 20% in meno, come con la condizione da 50 in su")
-    void withoutTheRingYesterdayStillCounts() {
+    @DisplayName("senza l'anello: come con la condizione da 50 in su, e dal 02/12 lì il giorno dopo non cambia niente")
+    void withoutTheRingYesterdayIsAsWithAHighCondition() {
         ranARace(YESTERDAY);
         when(summary.readiness()).thenReturn(null);
 
-        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
-                .contains("abbassare il carico a 50\u00a0kg");
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false)))).isNull();
     }
 
     @Test
@@ -621,6 +627,8 @@ class GymPainTest {
     @DisplayName("all'inizio della seduta l'aumento del coach non va sullo squat il giorno dopo una gara")
     void noRaiseOnATiredZone() {
         ranARace(YESTERDAY);
+        // Fra 35 e 49 un muscolo di ieri vale 5, il 20% in meno; da 50 in su vale 2 dal 02/12 (la tabella invertita).
+        when(summary.readiness()).thenReturn(45);
         var squat = legs.addExercise(UUID.randomUUID(), "Squat", null);
         squat.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
         var bench = legs.addExercise(UUID.randomUUID(), "Panca", null);
@@ -637,6 +645,8 @@ class GymPainTest {
     @DisplayName("la voce della scheda ha un'alternativa più leggera: l'avviso la porta; senza, niente")
     void theAdviceCarriesTheLighterAlternative() {
         ranARace(YESTERDAY);
+        // Fra 35 e 49 un muscolo di ieri vale 5, il 20% in meno; da 50 in su vale 2 dal 02/12 (la tabella invertita).
+        when(summary.readiness()).thenReturn(45);
         var line = legs.addExercise(UUID.randomUUID(), "Squat", null);
         line.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
         line.read("Squat", ExerciseLoad.HEAVY_LEGS, "Goblet squat");

@@ -20,15 +20,22 @@ import app.myono.repository.PainReportRepository.PainReport;
  * docs/lavoro/SETTIMANA-ADATTIVA.md §3.2).
  *
  * <p>Le regole sono di Luca, 29/10, corrette due volte lo stesso giorno, l'ultima così: <i>«USA le soglie che hai messo su
- * oggi»</i>, e la stanchezza di un distretto vale come un dolore. Si leggono dall'alto, e la prima che vale decide:
+ * oggi»</i>, e la stanchezza di un distretto vale come un dolore. <b>Dal 02/12 la tabella è invertita</b> (Luca: <i>«condizione
+ * alta uguale meno penalizzazione, condizione bassa più penalizzazione»</i>; DA-FARE §118): fino ad allora un muscolo di ieri
+ * valeva 5 con l'anello sopra 50 e 3 sotto, e un anello a 91 faceva alleggerire squat e stacco per una palestra di braccia. Si
+ * leggono dall'alto, e la prima che vale decide:
  *
  * <table>
  *   <tr><th>Zona allenata…</th><th>condizione</th><th>dolore equivalente</th><th>e quindi</th></tr>
  *   <tr><td>il giorno prima</td><td>sotto 35</td><td>6</td><td>salta</td></tr>
- *   <tr><td>il giorno prima o due giorni prima</td><td>sotto 50</td><td>3</td><td>il 20% in meno</td></tr>
- *   <tr><td>il giorno prima</td><td>50 o più</td><td>5</td><td>il 20% in meno</td></tr>
+ *   <tr><td>il giorno prima</td><td>sotto 50</td><td>5</td><td>il 20% in meno</td></tr>
+ *   <tr><td>due giorni prima, e non il giorno prima</td><td>sotto 50</td><td>3</td><td>il 20% in meno</td></tr>
+ *   <tr><td>il giorno prima</td><td>50 o più</td><td>2</td><td>niente</td></tr>
  *   <tr><td>due giorni prima, e non il giorno prima</td><td>50 o più</td><td>1</td><td>niente</td></tr>
  * </table>
+ *
+ * <p>I DOMS del check-up non passano da qui: sono un dolore muscolare con il loro numero, che pesa anche con l'anello alto
+ * (Luca, 02/12: <i>«io posso avere condizione alta ma comunque dolore muscolare»</i>), e li porta {@code soreness}.
  *
  * <p>Il numero passa dalle fasce di {@link PainAdaptation.Band} (da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il salto),
  * <b>una regola sola per il dolore e per la stanchezza</b>; e vale il più alto fra la stanchezza e il dolore segnalato
@@ -59,10 +66,12 @@ final class WeekAdaptation {
 
     /** Il giorno prima, con la condizione sotto {@link #LOW}. */
     static final int YESTERDAY_LOW = 6;
-    /** Il giorno prima o l'altro ieri, con la condizione sotto {@link #MIDDLE}. */
-    static final int RECENT_UNDER_MIDDLE = 3;
-    /** Il giorno prima, con la condizione da {@link #MIDDLE} in su. */
-    static final int YESTERDAY_HIGH = 5;
+    /** Il giorno prima, con la condizione da {@link #LOW} a sotto {@link #MIDDLE}. */
+    static final int YESTERDAY_MIDDLE = 5;
+    /** Solo l'altro ieri, con la condizione sotto {@link #MIDDLE}. */
+    static final int DAY_BEFORE_UNDER_MIDDLE = 3;
+    /** Il giorno prima, con la condizione da {@link #MIDDLE} in su: il recupero c'è. */
+    static final int YESTERDAY_HIGH = 2;
     /** Solo l'altro ieri, con la condizione da {@link #MIDDLE} in su. */
     static final int DAY_BEFORE_HIGH = 1;
 
@@ -72,14 +81,23 @@ final class WeekAdaptation {
     /**
      * Le zone lavorate: ieri, e l'altro ieri.
      *
-     * @param yesterday dalle sedute di ieri, dagli esercizi della palestra di ieri, dalle gare segnate ieri (02/11) e,
-     *                  per il controllo del mattino, dai DOMS del check-up ({@link RecentlyTrained})
+     * @param yesterday dalle sedute di ieri, dagli esercizi della palestra di ieri e dalle gare segnate ieri (02/11,
+     *                  {@link RecentlyTrained})
+     * @param sore      per il controllo del mattino, i DOMS di oggi con il loro numero ({@link PainAdaptation.Sore}): un dolore
+     *                  muscolare detto dall'atleta, che pesa con il suo numero qualunque sia l'anello (02/12; fino ad allora
+     *                  stavano fra le zone di ieri, e con la tabella invertita un anello alto li avrebbe portati a 2)
      */
-    record Worked(Set<BodyArea> yesterday, Set<BodyArea> dayBefore) {
+    record Worked(Set<BodyArea> yesterday, Set<BodyArea> dayBefore, Map<BodyArea, Integer> sore) {
 
         Worked {
             yesterday = yesterday.isEmpty() ? EnumSet.noneOf(BodyArea.class) : EnumSet.copyOf(yesterday);
             dayBefore = dayBefore.isEmpty() ? EnumSet.noneOf(BodyArea.class) : EnumSet.copyOf(dayBefore);
+            sore = sore == null || sore.isEmpty() ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.EnumMap<>(sore));
+        }
+
+        /** Le zone lavorate, senza DOMS: la palestra li legge per la sua strada ({@code GymPain.soreNow}). */
+        Worked(Set<BodyArea> yesterday, Set<BodyArea> dayBefore) {
+            this(yesterday, dayBefore, Map.of());
         }
 
         static Worked none() {
@@ -87,24 +105,24 @@ final class WeekAdaptation {
         }
 
         boolean any() {
-            return !yesterday.isEmpty() || !dayBefore.isEmpty();
+            return !yesterday.isEmpty() || !dayBefore.isEmpty() || !sore.isEmpty();
         }
     }
 
     /** Il dolore equivalente di una zona, da 0 (non lavorata) a 6, con le righe della tabella lette dall'alto. */
     static int equivalent(BodyArea area, Worked worked, int condition) {
-        boolean yesterday = worked.yesterday().contains(area);
-        boolean dayBefore = worked.dayBefore().contains(area);
-        if (yesterday && condition < LOW) {
-            return YESTERDAY_LOW;
+        return Math.max(tiredness(area, worked, condition), worked.sore().getOrDefault(area, 0));
+    }
+
+    /** La sola stanchezza dei giorni prima, con la tabella sopra. */
+    private static int tiredness(BodyArea area, Worked worked, int condition) {
+        if (worked.yesterday().contains(area)) {
+            return condition < LOW ? YESTERDAY_LOW : condition < MIDDLE ? YESTERDAY_MIDDLE : YESTERDAY_HIGH;
         }
-        if ((yesterday || dayBefore) && condition < MIDDLE) {
-            return RECENT_UNDER_MIDDLE;
+        if (worked.dayBefore().contains(area)) {
+            return condition < MIDDLE ? DAY_BEFORE_UNDER_MIDDLE : DAY_BEFORE_HIGH;
         }
-        if (yesterday) {
-            return YESTERDAY_HIGH;
-        }
-        return dayBefore ? DAY_BEFORE_HIGH : 0;
+        return 0;
     }
 
     /** Cosa fare di una seduta: l'elenco chiuso del piano (§3.5), senza «niente», che non è una decisione. */
@@ -122,9 +140,17 @@ final class WeekAdaptation {
      * @param zones     le zone che hanno deciso: quelle con il numero più alto
      * @param intensity il numero che ha deciso, da 3 a 10
      * @param fromPain  il numero era di un dolore segnalato, più alto della stanchezza della stessa zona
+     * @param fromSoreness il numero era di un DOMS del check-up, più alto della stanchezza dei giorni prima: la carta dice
+     *                  «indolenzite», non «allenate ieri» (02/12)
      */
     record Decision(PainAdaptation.Planned session, Action action, WeekRearrangementService.Step step,
-            Set<BodyArea> zones, int intensity, boolean fromPain) {
+            Set<BodyArea> zones, int intensity, boolean fromPain, boolean fromSoreness) {
+
+        /** Una decisione della stanchezza o di un dolore, senza DOMS. */
+        Decision(PainAdaptation.Planned session, Action action, WeekRearrangementService.Step step,
+                Set<BodyArea> zones, int intensity, boolean fromPain) {
+            this(session, action, step, zones, intensity, fromPain, false);
+        }
     }
 
     /**
@@ -165,12 +191,14 @@ final class WeekAdaptation {
                     : PainAdaptation.loadedBy(session);
             int highest = 0;
             boolean fromPain = false;
+            boolean fromSoreness = false;
             Set<BodyArea> deciding = EnumSet.noneOf(BodyArea.class);
             for (BodyArea area : loads) {
                 int tired = equivalent(area, worked, condition);
                 if (tired == 0) {
                     continue;
                 }
+                boolean sore = worked.sore().getOrDefault(area, 0) > tiredness(area, worked, condition);
                 // In palestra il dolore lo legge la seduta (§115 B); e il dolore che l'ha già alleggerita non conta due volte.
                 PlannedSessionEaseRepository.Ease already = easedFor.get(session.id());
                 int hurts = gym ? 0 : pains.stream().filter(pain -> pain.area() == area)
@@ -181,12 +209,13 @@ final class WeekAdaptation {
                     highest = value;
                     deciding.clear();
                     fromPain = hurts > tired;
+                    fromSoreness = !fromPain && sore;
                 }
                 if (value == highest) {
                     deciding.add(area);
                 }
             }
-            decide(session, gym, highest, deciding, fromPain).ifPresent(decisions::add);
+            decide(session, gym, highest, deciding, fromPain, fromSoreness).ifPresent(decisions::add);
         }
         return decisions;
     }
@@ -203,7 +232,7 @@ final class WeekAdaptation {
     }
 
     private static java.util.Optional<Decision> decide(PainAdaptation.Planned session, boolean gym, int intensity,
-            Set<BodyArea> zones, boolean fromPain) {
+            Set<BodyArea> zones, boolean fromPain, boolean fromSoreness) {
         return switch (PainAdaptation.Band.of(intensity)) {
             case MILD -> java.util.Optional.empty();
             case MODERATE -> {
@@ -211,12 +240,13 @@ final class WeekAdaptation {
                 WeekRearrangementService.Step step = gym || PainAdaptation.alreadyEased(session, keeps) ? null
                         : PainAdaptation.reduced(session, keeps);
                 yield step == null ? java.util.Optional.empty()
-                        : java.util.Optional.of(new Decision(session, Action.EASE, step, zones, intensity, fromPain));
+                        : java.util.Optional.of(new Decision(session, Action.EASE, step, zones, intensity, fromPain,
+                                fromSoreness));
             }
             case SEVERE -> java.util.Optional.of(new Decision(session, Action.SKIP,
                     new WeekRearrangementService.Step("DROP", session.id(), session.day().toString(), session.km(), null,
                             null),
-                    zones, intensity, fromPain));
+                    zones, intensity, fromPain, fromSoreness));
         };
     }
 }

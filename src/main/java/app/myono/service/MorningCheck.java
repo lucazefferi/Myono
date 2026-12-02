@@ -137,7 +137,7 @@ public class MorningCheck {
         String fingerprint() {
             String what = decisions.stream().map(d -> d.step().toString()).collect(Collectors.joining("|"))
                     + "#" + new java.util.TreeSet<>(worked.yesterday()) + "#"
-                    + new java.util.TreeSet<>(worked.dayBefore());
+                    + new java.util.TreeSet<>(worked.dayBefore()) + "#" + new java.util.TreeMap<>(worked.sore());
             return Integer.toHexString(what.hashCode());
         }
     }
@@ -153,12 +153,14 @@ public class MorningCheck {
         }
         LocalDate today = now.today();
         RecentlyTrained.Recent recent = recentlyTrained.of(userId, today, now.zone());
-        Set<BodyArea> workedYesterday = EnumSet.noneOf(BodyArea.class);
-        workedYesterday.addAll(recent.worked().yesterday());
-        // I DOMS del check-up contano come zona lavorata (§3.1): sono la stanchezza che l'atleta sente, detta da lui.
+        // I DOMS del check-up sono un dolore muscolare detto dall'atleta, con il suo numero, e pesano anche con l'anello alto
+        // (Luca, 02/12: «io posso avere condizione alta ma comunque dolore muscolare»). Fino al 02/12 stavano fra le zone
+        // allenate ieri: con la tabella invertita un anello sopra 50 li avrebbe portati a 2, e la corsa con le gambe
+        // indolenzite non cambiava.
+        Map<BodyArea, Integer> sore = new java.util.EnumMap<>(BodyArea.class);
         PainAdaptation.Sore.of(domsRepository.openFor(userId), today)
-                .ifPresent(sore -> workedYesterday.addAll(sore.parts()));
-        Worked worked = new Worked(workedYesterday, recent.worked().dayBefore());
+                .ifPresent(doms -> doms.parts().forEach(part -> sore.put(part, doms.level())));
+        Worked worked = new Worked(recent.worked().yesterday(), recent.worked().dayBefore(), sore);
 
         List<PainReport> open = pains.openFor(userId);
         List<PainAdaptation.Planned> planned = rearrangement.fromAPlanOn(userId, today);
@@ -179,6 +181,7 @@ public class MorningCheck {
         Set<BodyArea> tired = EnumSet.noneOf(BodyArea.class);
         tired.addAll(worked.yesterday());
         tired.addAll(worked.dayBefore());
+        tired.addAll(worked.sore().keySet());
         for (BodyArea area : tired) {
             gymPain.plansLoading(userId, plans, area).loads().forEach((plan, loads) -> {
                 if (Boolean.TRUE.equals(loads)) {
@@ -390,6 +393,8 @@ public class MorningCheck {
                     .append(", because ")
                     .append(decision.fromPain() ? painsOf(facts, decision).stream().map(MorningCheck::painInEnglish)
                             .collect(Collectors.joining(", ")) + " hurt"
+                            : decision.fromSoreness() ? zonesInWords(decision.zones(), Locale.ENGLISH)
+                                    + " are sore, says this morning's check-up"
                             : zonesInWords(decision.zones(), Locale.ENGLISH) + " were trained "
                                     + when(facts, decision, Locale.ENGLISH))
                     .append(".\n");
@@ -442,7 +447,8 @@ public class MorningCheck {
     /** La frase fissa del perché, in HTML: le zone, quando, e cosa cambia. */
     private String fallback(Facts facts, Locale locale) {
         Decision first = facts.decisions().get(0);
-        String key = first.action() == Action.SKIP ? "morning.why.skip" : "morning.why.ease";
+        String key = first.fromSoreness() ? "morning.why.sore"
+                : first.action() == Action.SKIP ? "morning.why.skip" : "morning.why.ease";
         String sentence = word(key, locale, zonesInWords(first.zones(), locale), when(facts, first, locale),
                 sessionName(first, locale).toLowerCase(locale));
         return "<p>" + HtmlUtils.htmlEscape(sentence) + "</p>";
@@ -465,6 +471,8 @@ public class MorningCheck {
                     ? word("morning.sub.pain", locale, painsOf(facts, decision).stream()
                             .map(p -> PainAdaptation.label(messages, p.area(), p.side(), locale))
                             .collect(Collectors.joining("; ")), facts.condition())
+                    : decision.fromSoreness() ? word("morning.sub.sore", locale, zonesInWords(decision.zones(), locale),
+                            facts.condition())
                     : word("morning.sub.tired", locale, zonesInWords(decision.zones(), locale),
                             when(facts, decision, locale), facts.condition());
             changes.add(new MorningCard.Change(decision.session().sport(), day,

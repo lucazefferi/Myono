@@ -123,9 +123,11 @@ class TheMorningCheckTest {
         when(pains.openFor(ATHLETE)).thenReturn(List.of(new PainReportRepository.PainReport(
                 app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 5, TODAY.minusDays(1),
                 TODAY.minusDays(1).atTime(20, 0).atZone(NOW.zone()).toInstant())));
+        // Con l'anello a 55 le gambe di ieri valgono 2 (la tabella invertita del 02/12): decide il dolore, da solo.
+        when(summary.readiness()).thenReturn(55);
 
         assertThat(card().changes()).singleElement().satisfies(change -> assertThat(change.sub())
-                .isEqualTo("Dolore: polpaccio, lato destro · condizione 42"));
+                .isEqualTo("Dolore: polpaccio, lato destro · condizione 55"));
     }
 
     /**

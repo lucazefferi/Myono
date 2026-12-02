@@ -697,8 +697,9 @@ informativo senza vendor lock-in.
 > una seduta» o «Oggi è meglio saltare…» - con il perché in due righe, la seduta com'era e com'è («~~8 km~~ 6 km più corta»: era «−20%» fino al [v4.360], o
 > «salta»), «Cosa ho guardato» (carico, condizione, sonno, check-up, dolori, pasti, passi, ognuno con un pallino: ha pesato, in
 > ordine, mancava) e due comandi, **«Approva»** e **«Lascia com'è»**. Mai una soglia o una regola sulla carta. Decide Java: il
-> giorno prima con la condizione sotto 35 la seduta salta, nei due giorni prima con la condizione sotto 50 o il giorno prima con
-> 50 o più si accorcia del 20%; la palestra salta solo per la stanchezza e non si accorcia (un dolore lì lo legge la seduta, [v4.661]), una gara non si tocca, le sedute scritte a mano nemmeno. Il
+> giorno prima con la condizione sotto 35 la seduta salta, nei due giorni prima con la condizione sotto 50 si accorcia del 20%
+> (**[v4.679]** dal 02/12 *il giorno prima con 50 o più non cambia niente: era il 20% in meno*; i DOMS del check-up pesano con il
+> loro numero anche con la condizione alta); la palestra salta solo per la stanchezza e non si accorcia (un dolore lì lo legge la seduta, [v4.661]), una gara non si tocca, le sedute scritte a mano nemmeno. Il
 > perché lo scrive il modello al più una volta al giorno, o la frase fissa di Java. «Approva» cambia la seduta solo se la
 > giornata è ancora quella che la carta mostrava; scelto, la carta non torna finché i fatti non cambiano. Finché «Come va?»
 > chiede un dolore la carta non c'è: arriva detto il numero. La carta arriva dopo la pagina, e senza script non c'è. `docs/DECISIONI.md`, 2026-10-29 (8); `docs/lavoro/SETTIMANA-ADATTIVA.md` §3 e §5.
@@ -1241,6 +1242,11 @@ informativo senza vendor lock-in.
 > **[v4.678] (2026-12-02)** **Gli anelli dei macro sono un pelo più sottili, e l'onda ha il loro spessore**: le barre a onda
 > passano da un tratto di 3 punti a uno di 5,5, quello degli anelli in Galassia. In Galassia l'onda delle calorie ha anche il
 > loro neon, nel suo colore; la linea grigia dritta a destra resta senza (`docs/DECISIONI.md`, 2026-12-02 (4)).
+> **[v4.679] (2026-12-02)** **La palestra dice perché propone di cambiare un esercizio**, in una frase sola: quando hai allenato
+> quella zona, con cosa, e perché quell'esercizio conta («Ieri hai allenato collo e polso con…, e questo esercizio torna su quelle
+> zone prima che abbiano recuperato»); la carta in cima alla seduta e quella della Home dicono la causa accanto alle zone. **Con la
+> condizione alta un muscolo allenato ieri non cambia più niente**, con la condizione fra 35 e 49 alleggerisce del 20%, sotto 35
+> fa saltare o dimezzare; **i DOMS del check-up pesano sempre**, con il loro numero (`docs/DECISIONI.md`, 2026-12-02 (5)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
