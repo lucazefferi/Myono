@@ -195,12 +195,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
      *
      * <p>Misurato il 15/11: 66 e 66 con una lettura della tabella per conto; 65 e 65 da quando {@code NamedSports}
      * ricorda per trenta minuti quello che la tabella ha detto, cioè nessuna lettura dei nomi alla seconda apertura.
-     * Quella che restava, stampata con la sua pila, non è dei nomi: la carta delle ultime sessioni legge una volta in più
-     * gli allenamenti per ogni allenamento che disegna senza un voto, per sapere se ce ne sono abbastanza di simili da
-     * chiederlo ({@code WorkoutEffectivenessService.ratingFor}) - due volte per una corsa, che si confronta anche con i
-     * trail: un'ora di corsa scritta a mano al posto del motocross porta la stessa atleta a 66. Per questo
-     * <b>il motocross di ieri ha già il suo voto</b>: qui si contano le letture dei nomi, e quella è di un'altra carta
-     * (DA-FARE §83, le letture della Home).
+     * Quella che restava, stampata con la sua pila, non era dei nomi: la carta delle ultime sessioni leggeva una volta in
+     * più gli allenamenti per ogni allenamento disegnato senza un voto, per sapere se chiederlo al modello. Dal 02/12 il voto
+     * non si chiede più (DECISIONI 2026-12-02 (1)) e quella lettura non c'è; il motocross di ieri tiene il suo voto, che
+     * ora si mostra e basta.
      */
     @Test
     @DisplayName("la home di chi ha uno sport «Altro» col suo nome resta sotto la stessa soglia, prima e dopo la lettura")
