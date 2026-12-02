@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * <p>Fatti del sorgente, e solo quelli: il gettone del vetro usato dalle due barre, il filo che non chiude il contorno, e
  * l'alone sotto le icone che non c'è più. Come si vede lo dicono le catture. <b>Dal 02/12 la barra in basso ha la sua faccia</b>
  * (DA-FARE §117 B, Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore scuro»): lo stesso nero, con un
- * riflesso in alto e il bordo più acceso, e ancora senza sfocatura (misurata, DECISIONI 2026-12-02 (6)).
+ * riflesso in alto e il bordo più acceso, e sfoca quello che scorre sotto («Sfocatura vera», misurata: DECISIONI 2026-12-02 (6)).
  */
 class TheBarIsBlackGlassTest {
 
@@ -31,7 +31,7 @@ class TheBarIsBlackGlassTest {
     }
 
     @Test
-    @DisplayName("le due barre hanno lo stesso nero, la barra in basso con la sua faccia di vetro, e nessuna sfocatura")
+    @DisplayName("le due barre hanno lo stesso nero, e la barra in basso la sua faccia di vetro con la sola sfocatura")
     void bothBarsAreTheSameGlass() throws IOException {
         String css = read("src/main/resources/static/css/app.css");
         assertThat(css).contains("--glass-face: linear-gradient(").contains("rgb(0 0 0 / .66) padding-box;");
@@ -40,7 +40,7 @@ class TheBarIsBlackGlassTest {
                 .doesNotContain("backdrop-filter");
         assertThat(rule(css, ".bottom-bar::before")).as("lo stesso nero, sotto il riflesso").contains("    var(--glass-face);")
                 .contains("border: 1px solid var(--bar-glass-edge);").contains("box-shadow: var(--bar-glass-shadow);")
-                .contains("var(--bar-glass-face);").doesNotContain("backdrop-filter");
+                .contains("var(--bar-glass-face);").as("e da 02/12 sfoca quello che scorre sotto").contains("backdrop-filter: blur(16px)");
         assertThat(css).contains(".bottom-bar.has-wave::before { background: var(--bar-glass-face); }");
     }
 

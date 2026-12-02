@@ -6437,7 +6437,7 @@ html.keyboard-open .actions-bar { visibility: hidden; }
      pagina in cui si e' e' l'unica accesa. Tutto su ::before perche' la barra e' fissa e non puo' avere un transform. */
   /* Dal 04/11 di vetro nero (--glass-face, in :root), con il suo filo chiaro intorno; il filo colorato corre solo in basso
      (Luca: «la linea solo bassa»), e lo disegna app.js con la campana. Senza script il filo colorato e' una riga in fondo,
-     l'ultimo strato qui sotto. Niente sfocatura di quello che c'e' dietro (29/09, `NothingBlursWhatIsBehindItTest`). */
+     l'ultimo strato qui sotto. Dal 02/12 sfoca quello che c'e' dietro: l'eccezione scritta qui sotto. */
   /* La faccia: il nero di --glass-face, una fascia di luce sotto il bordo alto (il riflesso del vetro, piu' stretta della
      barra) e il filo chiaro tutto intorno, un poco piu' acceso di quello della barra delle azioni. In Galassia il bordo e'
      appena rosato (il mock del 02/12). */
@@ -6452,11 +6452,14 @@ html.keyboard-open .actions-bar { visibility: hidden; }
     linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) bottom / 100% 1.5px no-repeat border-box,
     var(--bar-glass-face);
   box-shadow: var(--bar-glass-shadow);
-  /* IL VETRO DEL 02/12 (DA-FARE §117 B; Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore scuro»): i
-     riflessi e i bordi del vetro, SENZA sfocare quello che scorre sotto. La sfocatura vera sulla sola barra e' stata misurata
-     scorrendo la Home (Display::DrawAndSwap, 390x844 a scala 3): da 0,7 a 1,9 ms per fotogramma al primo giro, da 0,9 a 1,3
-     al secondo - fra un terzo e meta' dei 2,8 ms che il 29/09 facevano arrancare Android. Resta fuori finche' Luca non
-     decide (DECISIONI 2026-12-02 (6), NothingBlursWhatIsBehindItTest). */
+  /* VETRO VERO, SOLO QUI (02/12, DA-FARE §117 B; Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore
+     scuro», e vista la misura «Sfocatura vera»): lo stesso nero di --glass-face, che lascia intravedere sfocato quello che
+     scorre sotto. E' l'eccezione scritta alla regola del 29/09 (NothingBlursWhatIsBehindItTest): una sfocatura sola, su una
+     superficie fissa, misurata scorrendo la Home (Display::DrawAndSwap, 390x844 a scala 3) - da 0,7 a 1,9 ms per fotogramma
+     al primo giro, da 0,9 a 1,3 al secondo, contro i 2,8 delle trenta tessere che il 29/09 facevano arrancare Android
+     (DECISIONI 2026-12-02 (6)). Sul ::before, mai sulla barra; la barra delle azioni e le tessere restano senza. */
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
 }
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe

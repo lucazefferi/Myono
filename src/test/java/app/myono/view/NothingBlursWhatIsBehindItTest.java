@@ -23,6 +23,11 @@ import org.junit.jupiter.api.Test;
  * a phone GPU is a good ten times slower than that one, and there the same work overruns the frame.
  *
  * <p>So the property is out of the sheets the layout loads on every screen, and this keeps it out.
+ *
+ * <p><b>One written exception, since 02/12: the face of the bottom bar</b> ({@code .bottom-bar::before}; DA-FARE §117 B,
+ * Luca: «la barra Liquid Glass solo quella che la contiene», then «Sfocatura vera» seen the measurement). One blur on one
+ * fixed surface, measured the same way: 0,7 to 1,9 ms and 0,9 to 1,3 ms per frame (DECISIONI 2026-12-02 (6)). Only there:
+ * every other rule, the tiles and the actions bar included, stays without.
  * The landing page has its own sheet and is not covered: it is one screen with a bar over a static
  * hero, and it is not the page that was reported.
  *
@@ -39,11 +44,18 @@ class NothingBlursWhatIsBehindItTest {
             Path.of("src/main/resources/static/css/footer.css"));
 
     @Test
-    @DisplayName("no rule in the application's stylesheets uses backdrop-filter")
+    @DisplayName("no rule in the application's stylesheets uses backdrop-filter, but the face of the bottom bar")
     void noBackdropFilterAnywhere() throws IOException {
         for (Path sheet : SHEETS) {
-            String rules = withoutComments(Files.readString(sheet, StandardCharsets.UTF_8));
-            assertThat(rules)
+            String rules = withoutComments(Files.readString(sheet, StandardCharsets.UTF_8).replace("\r\n", "\n"));
+            String bar = "";
+            if (sheet.endsWith("app.css")) {
+                int from = rules.indexOf("\n.bottom-bar::before {");
+                bar = rules.substring(from, rules.indexOf("\n}", from) + 2);
+                assertThat(bar).as("the written exception: the bottom bar is real glass (Luca, 02/12: «Sfocatura vera»)")
+                        .contains("backdrop-filter: blur(");
+            }
+            assertThat(rules.replace(bar, ""))
                     .as(sheet + ": a backdrop-filter is a layer re-blurred on every scrolled frame,"
                             + " and on a phone it is the difference between 60 fps and a stutter")
                     .doesNotContain("backdrop-filter");

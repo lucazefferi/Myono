@@ -1035,7 +1035,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 - 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
 - 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
-- 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso con la faccia di vetro (senza sfocatura, da decidere)
+- 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro vero, con la sfocatura
 
 ### Mobile e integrazioni
 
@@ -57286,7 +57286,7 @@ tabella della §118, decisa con Luca (*«Non serve inventare nessun numero [...]
 `TheMorningAdviceIsPaidOnceTest.theGymSessionKeepsItsOwnSummary`, viste rosse con il codice di prima; `TheCoachSpeaksAtTheEndTest`
 dice che in fondo alla seduta non c'è più la casella (`TheCoachIsABoxNotALinkTest`, che la teneva, è uscita con lei).
 
-## 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso con la faccia di vetro (senza sfocatura, da decidere)
+## 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro vero, con la sfocatura
 
 Luca, 02/12, con il mock approvato (`docs/lavoro/mock-mobile/storico-macro-e-barra/`): *«sposta le calorie nello stesso grafico
 del macro con 5 bottoni: all, proteine, carboidrati, grassi, kcal. Nei bottoni metti solo icona relativa tranne il primo che ci
@@ -57316,18 +57316,22 @@ catture: *«lasciali così i bottoni ma anche icona deve avere colore del bordo�
   l'eccezione del grafico «Deficit e surplus», che non si tocca.
 
 **Cosa cambia nella barra in basso.** Solo la faccia del contenitore (`.bottom-bar::before`): lo stesso nero di `--glass-face`,
-una fascia di luce sotto il bordo alto, il filo chiaro intorno un poco più acceso e, in Galassia, appena rosato. Misure, icone,
-«+», la campana e la barra che si stringe sono quelle di prima; la barra delle azioni resta com'era.
+una fascia di luce sotto il bordo alto, il filo chiaro intorno un poco più acceso e, in Galassia, appena rosato; e **sfoca quello
+che scorre sotto** (`backdrop-filter: blur(16px) saturate(170%)`). Misure, icone, «+», la campana e la barra che si stringe
+sono quelle di prima; la barra delle azioni resta com'era.
 
-**Cosa non si fa, per ora: la sfocatura di quello che scorre sotto.** Misurata come chiede `static/CLAUDE.md` (Home a 390x844 a
-scala 3, quattro secondi di scorrimento, `Display::DrawAndSwap` per fotogramma, con e senza `backdrop-filter` sulla sola barra):
-da 0,7 a 1,9 ms al primo giro, da 0,9 a 1,3 al secondo. Il 29/09 Android arrancava a 2,8 ms con trenta sfocature: una sola ne
-costa fra un terzo e la metà. Il vetro resta finto (gli stessi riflessi e bordi, nessuna sfocatura) e
-`NothingBlursWhatIsBehindItTest` resta com'è; la scelta è di Luca, e se vuole la sfocatura vera si apre un'eccezione scritta per
-la sola `.bottom-bar`. Niente alone sulle linee accese in Galassia: un filtro su una curva che si disegna si ridipinge a ogni
+**La sfocatura è l'eccezione scritta alla regola del 29/09.** Misurata come chiede `static/CLAUDE.md` (Home a 390x844 a scala 3,
+quattro secondi di scorrimento, `Display::DrawAndSwap` per fotogramma, con e senza sfocatura sulla sola barra): da 0,7 a 1,9 ms
+al primo giro, da 0,9 a 1,3 al secondo. Il 29/09 Android arrancava a 2,8 ms con trenta sfocature: una sola ne costa fra un terzo
+e la metà. Mostrati i numeri, Luca: *«Sfocatura vera»*. `NothingBlursWhatIsBehindItTest` la ammette nella sola regola
+`.bottom-bar::before` e chiede che ci sia; ogni altra regola, le tessere e la barra delle azioni comprese, resta senza. Se su
+Android la Home torna a scattare, è la prima cosa da togliere.
+
+**Cosa non si fa.** Niente alone sulle linee accese in Galassia: un filtro su una curva che si disegna si ridipinge a ogni
 fotogramma. A 390 punti la legenda di ALL va su due righe («kcal · scala a destra» non ci sta sulla prima).
 
 **Prove**: `NutritionTrendViewTest.theScale` (le due scale, il passo che si adatta, la media di un macro),
 `TheNutritionHistoryIsDrawnTest` (i cinque bottoni, le quattro curve, la scala di destra, le medie nascoste, i punti del dito per
-serie, le linguette senza `grafico`), `TheBalanceChartTest` (il grafico del bilancio sopra lo storico); guardato in Bento e in
+serie, le linguette senza `grafico`), `TheBalanceChartTest` (il grafico del bilancio sopra lo storico), `NothingBlursWhatIsBehindItTest` e `TheBarIsBlackGlassTest` (la
+sfocatura solo sulla barra, viste rosse senza); guardato in Bento e in
 Galassia a 390, con il dito, su ALL, proteine e fiamma.
