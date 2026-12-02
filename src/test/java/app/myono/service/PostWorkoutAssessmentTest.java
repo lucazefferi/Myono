@@ -156,13 +156,13 @@ class PostWorkoutAssessmentTest {
 
     // ---------- what the coach is told ----------
 
-    /** The day's plan reaches the card that reads the day, and only that card. */
+    /** The plan of the workout's day reaches the card that assesses it, and only that card. */
     @Test
-    @DisplayName("the last-session card is given what was planned for today")
+    @DisplayName("the last-session card is given what was planned for the day of the workout")
     void theCardIsGivenTheDaysPlan() throws IOException {
         String comments = read(COMMENTS);
 
-        assertThat(comments).contains("appendAgainstThePlan(text, userId, today, today);");
+        assertThat(comments).contains("appendAgainstThePlan(text, userId, day, today);");
         assertThat(comments).contains("WHAT THEY HAD PLANNED FOR ");
         assertThat(comments)
                 .as("with the figures, so the reading can be specific rather than approving")
@@ -244,11 +244,11 @@ class PostWorkoutAssessmentTest {
         String comments = read(COMMENTS);
         int calls = comments.split("appendAgainstThePlan\\(", -1).length - 1;
 
-        // Dal 22/11 due chiamate, tutte e due nella carta dell'ultima sessione: oggi, e il giorno della seduta piu' recente
-        // quando oggi non c'e' niente (la lettura confrontava il fatto con un programma che non aveva).
+        // Dal 02/12 una chiamata, nel contesto della valutazione (appendTheWorkoutAlone): il giorno dell'allenamento in cima,
+        // che sia oggi o no. Dal 22/11 al 02/12 erano due, oggi e il giorno della seduta piu' recente.
         assertThat(calls)
-                .as("one definition and two call sites, both on the last-session card")
-                .isEqualTo(3);
+                .as("one definition and one call site, on the last-session card")
+                .isEqualTo(2);
     }
 
     // ---------- fixtures ----------

@@ -288,18 +288,19 @@ class TheCoachReadsTheLapsTest {
     }
 
     /**
-     * E la carta le chiama così: le sedute di oggi tutte con i lap, la più recente quando oggi non ce
-     * ne sono, le precedenti senza. Letto sul sorgente, perché il ramo intero vuole mezza home finta.
+     * E la carta le chiama così: l'allenamento da valutare con i suoi lap, le sedute dello stesso sport prima di lui senza
+     * (dal 02/12, «Valuta questo allenamento»: era tutta la giornata di oggi). Letto sul sorgente, perché il ramo intero
+     * vuole mezza home finta; il contesto eseguito lo prova {@code TheWorkoutIsAssessedOnItsOwnTest}.
      */
     @Test
-    @DisplayName("la carta chiede i lap delle sedute di oggi, o della più recente")
+    @DisplayName("la carta chiede i lap dell'allenamento che valuta, non di quelli prima")
     void theCardAsksForTheRightLaps() throws java.io.IOException {
         String source = java.nio.file.Files.readString(
                 java.nio.file.Path.of("src/main/java/app/myono/service/DashboardCommentService.java"));
-        String branch = source.substring(source.indexOf("case LAST_SESSION ->"), source.indexOf("case NUTRITION ->"));
+        String branch = source.substring(source.indexOf("void appendTheWorkoutAlone("),
+                source.indexOf("static String trendAgainst("));
 
-        assertThat(branch).contains("appendSessions(text, userId, todays, todays.size(), zone, today)")
-                .contains("appendSessions(text, userId, recent, 1, zone, today)")
-                .contains("earlier.forEach(session -> appendSession(text, session, zone, today))");
+        assertThat(branch).contains("appendSessions(text, userId, List.of(workout), 1, zone, today)")
+                .contains("alike.forEach(earlier -> appendSession(text, earlier, zone, today))");
     }
 }

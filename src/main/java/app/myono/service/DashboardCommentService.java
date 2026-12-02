@@ -919,14 +919,14 @@ public class DashboardCommentService {
             - A session marked DETAIL has no heart rate, no cadence and no power. Still read it as a coach: what was
               planned for that day against what was done (the distance met or not), the pace against this athlete's
               own recent paces for the same kind of session (was the easy run really easy, the long run really long),
-              how the laps spread it when there are laps, and what it means for the next days; then say in one clause
+              how the laps spread it when there are laps; then say in one clause
               what cannot be judged without the rest (the effort, above all). Do not ask for screenshots: the card
               asks for them under your text.
             - A session with heart rate, cadence, power or laps: take it apart - which figure explains what, what the
               spread or the peaks say that the average hides, the part that was the work and how the heart answered
               in it, the mechanics against the pace.
-            - Then what it means for the next sessions in their calendar, and what to do in them: one or two concrete
-              recommendations, rule 2 notwithstanding.
+            - Then what to do differently the next time they do this kind of session, from what this one showed: one or
+              two concrete recommendations about it, never about the calendar.
             """;
 
     /**
@@ -1623,12 +1623,15 @@ public class DashboardCommentService {
         // aveva nulla a cui appoggiarsi. Riportato cosi': "alcuni parlano di ieri come fosse oggi".
         AthleteMoment.appendNow(text, now, box != DashboardBox.NUTRITION);
         appendAthlete(text, userId, now);
+        // La valutazione dell'ultimo allenamento ha un contesto suo, e solo quello (02/12): vedi appendTheWorkoutAlone.
+        if (box == DashboardBox.LAST_SESSION) {
+            appendTheWorkoutAlone(text, userId, now);
+            text.append(subjectRuleFor(box));
+            return text.toString();
+        }
         // I giorni in cui non si allena, come il profilo (Luca, 03/10; senza le ore dal 13/11): un consiglio per
         // domani a chi domani riposa e' un consiglio sbagliato con i dati giusti.
-        // Non sotto l'ultima sessione (04/11): parla dell'allenamento fatto, e i riposi non entrano nella sua impronta.
-        if (box != DashboardBox.LAST_SESSION) {
-            daysOff.appendTo(text, userId, now.today());
-        }
+        daysOff.appendTo(text, userId, now.today());
         appendHowFarTheyHaveCome(text, userId, now);
         // I referti medici (20/11): il coach li tiene sempre presenti, anche sotto il consiglio di «Oggi».
         if (reportFacts != null && box == DashboardBox.LOAD) {
@@ -1648,8 +1651,7 @@ public class DashboardCommentService {
         appendThisWeek(text, userId, now, MarkedDates.racesOf(marked));
         // Le sedute di oggi e di domani con la loro scheda letta per intero, come in chat (13/11, DA-FARE §58: «la home può
         // consigliare le ripetute di domani senza sapere che la scheda di oggi è di gambe pesanti, mentre la chat lo sa»).
-        // Non sotto l'ultima sessione: parla dell'allenamento fatto, e la sua impronta non lo porta.
-        if (scheduled != null && box != DashboardBox.LAST_SESSION) {
+        if (scheduled != null) {
             scheduled.appendTo(text, userId, now.today(), now.zone(), MarkedDates.racesOf(marked));
         }
         appendOtherBoxes(text, userId, now, box);
@@ -1805,56 +1807,7 @@ public class DashboardCommentService {
                                 .append(week.sessions()).append(" sessions\n"));
             }
             case LAST_SESSION -> {
-                // Everything trained today, not the newest row alone. Reported: a gym session and a
-                // walk on the same day, and a card that discussed the walk as though the gym had not
-                // happened. What an athlete wants read back is the day they had, and two sessions in
-                // one day is the case where the reading changes most - it is the difference between
-                // "a gentle walk" and "an hour and a half of lifting, then a walk".
-                List<ActivitySummary> recent = dashboard.summaryFor(userId).recentActivities();
-                LocalDate today = daysFor(now).calendar();
-                ZoneId zone = now.zone();
-                List<ActivitySummary> todays = recent.stream()
-                        .filter(session -> session.startTime().atZone(zone).toLocalDate().equals(today))
-                        .toList();
-
-                if (!todays.isEmpty()) {
-                    text.append("SECTION: everything the athlete trained today (")
-                            .append(todays.size()).append(todays.size() == 1 ? " session" : " sessions")
-                            .append(", newest first)\n");
-                    appendSessions(text, userId, todays, todays.size(), zone, today);
-                    appendAgainstThePlan(text, userId, today, today);
-                    // The days before it, so the reading can place today against them rather than
-                    // describing it in isolation - which is the difference between a report and
-                    // coaching.
-                    List<ActivitySummary> earlier = recent.stream().filter(s -> !todays.contains(s)).toList();
-                    if (!earlier.isEmpty()) {
-                        text.append("\nThe sessions before today, for context:\n");
-                        earlier.forEach(session -> appendSession(text, session, zone, today));
-                    }
-                } else if (recent.isEmpty()) {
-                    text.append("SECTION: the athlete's most recent workout\n");
-                    text.append("- Nothing recorded yet.\n");
-                } else {
-                    // Detto in chiaro, e non lasciato dedurre da una data: questo e' il ramo in cui
-                    // il coach ha scritto "come stanno i polpacci dopo l'allenamento di oggi" alle
-                    // nove del mattino, sopra una seduta della sera prima. La sezione si chiamava
-                    // "l'allenamento piu' recente" e non diceva ne' che oggi non ce n'erano ne'
-                    // quanti giorni fossero passati.
-                    LocalDate newest = recent.get(0).startTime().atZone(zone).toLocalDate();
-                    long ago = java.time.temporal.ChronoUnit.DAYS.between(newest, today);
-                    text.append("SECTION: the athlete's most recent workouts, newest first\n")
-                            .append("- THE ATHLETE HAS NOT TRAINED TODAY. Nothing has been recorded")
-                            .append(" for ").append(today).append(" at all.\n")
-                            .append("- The most recent session was ").append(ago)
-                            .append(ago == 1 ? " day ago" : " days ago")
-                            .append(". Speak about it in the past, never as something they have")
-                            .append(" just done, and do not ask how they feel \"after today's")
-                            .append(" session\" - there was not one.\n");
-                    appendSessions(text, userId, recent, 1, zone, today);
-                    // Il programma di quel giorno (22/11): la lettura confronta il fatto con il programmato, e senza la
-                    // riga il modello lo confrontava con quello di oggi, o con niente.
-                    appendAgainstThePlan(text, userId, newest, today);
-                }
+                // Non arriva qui: ha il suo contesto, in cima (appendTheWorkoutAlone).
             }
             case NUTRITION -> {
                 NutritionDay today = nutrition.today(userId);
@@ -1960,18 +1913,34 @@ public class DashboardCommentService {
                     range, a number of steps per minute, a load to add - and never trade a specific
                     instruction for a general encouragement.""";
             case LAST_SESSION -> READ_THE_DETAIL + """
-                    the training done today, and how it sits against the rest: the rest taken before
-                    it, the sessions of the days before, and how the week is going. If there were
-                    two sessions today, they are one day's training and you talk about the day, not
-                    about whichever came last. This is also where the BALANCE BETWEEN DISCIPLINES
-                    belongs - too much running and no lifting, or the reverse - because this card is
-                    the only one that sees them all. A pain or an injury in the facts: say what it
-                    changes in the training - lighter, shorter, a rest, a professional if it
-                    persists - and, in a few words, how to ease it meanwhile (ice or heat, what to
-                    avoid), as WHEN IT HURTS says. What it might be, only as WHEN IT HURTS allows -
-                    a possibility, never a diagnosis - and only where the side and the place are
-                    written in the facts: this card cannot ask them, so where they are not, leave
-                    that reading to the chat, where they can tell you.""";
+                    THE WORKOUT ON TOP OF THE CARD, and NOTHING ELSE. The athlete pressed «Assess this workout» and
+                    paid for this reading: it is about what they did in that workout, in depth, and it has to be
+                    worth the money.
+                    - GO INTO THE MERIT OF WHAT WAS DONE, always. For a gym workout, exercise by exercise from the
+                      sets given: the sets done and the sets NOT done (name them), where the load went up or down
+                      against the plan and against the last time, the reps that held or dropped, the rests, what
+                      was left out, replaced or eased and why it was right or not, the athlete's notes. For any
+                      other sport: every figure and series given - the heart-rate zones, the stretches and the
+                      first half against the second, the laps, the running form, the power - what they say together
+                      and what the averages hide.
+                    - THE TREND: read the trend blocks (each exercise over its last sessions; the figures against
+                      the earlier sessions of the same sport) and say where this workout sits in it - progressing,
+                      stalled, slipping, more efficient or less - and why, from the figures.
+                    - THE PAINS AND INJURIES that are open: say what this workout did to the place that hurts -
+                      loaded it or spared it, at what load - and what that means, as WHEN IT HURTS says.
+                      What it might be, only as WHEN IT HURTS allows - a possibility, never a diagnosis -
+                      and only where the side and the place are written in the facts: this card cannot ask
+                      them, so where they are not, leave that reading to the chat, where they can tell you.
+                    - THE ADVICE IS ABOUT THIS WORKOUT ONLY: what to change the next time they do these exercises or
+                      this kind of session - the load to use, the sets to complete, the pace to hold, the effort to
+                      keep. Rule 2 does not apply here.
+                    - THE PLAN AROUND IT is given only as a reason to judge this workout: mention the week or the
+                      next session only where it says whether a choice in this workout was right - lighter loads
+                      with hard intervals coming next, a session cut short in a heavy week. NEVER review the plan,
+                      advise on the next sessions or describe what comes next for its own sake, and never other
+                      cards: the reading at the top of the home says that, and repeating it here is what the
+                      athlete called a waste of their money.
+                    - Two workouts on the same day: assess the one on top; the other only where it explains this one.""";
             case NUTRITION -> """
                     eating and drinking: what has been eaten, what is left of the day's targets, and
                     what the training planned or already done means for it. Training is context
@@ -3588,6 +3557,184 @@ public class DashboardCommentService {
         text.append("- Use it. Protein after strength work and carbohydrate around long or hard")
                 .append(" running are the two that change what to eat now; say which of them")
                 .append(" applies here rather than repeating the targets.\n");
+    }
+
+    /** Quante sedute dello stesso sport, prima di quella da valutare, arrivano per confrontarla: le più recenti. */
+    static final int EARLIER_ALIKE = 8;
+
+    /**
+     * Il contesto di «Valuta questo allenamento»: l'allenamento in cima alla carta dell'ultima sessione, tutto, e niente
+     * che non sia lui, se non come ragione per giudicarlo.
+     *
+     * <p>Luca, 02/12, con la valutazione di una seduta di palestra che diceva «La Spinta di ieri è stata registrata, ma non
+     * comprendeva tutti gli esercizi previsti» e poi parlava della Forza di domani: <i>«La valutazione deve SEMPRE entrare
+     * nel merito di cosa ho fatto [...] le serie che ho fatto, quelle che non ho fatto, dove sono salito di carico o dove
+     * sono sceso [...] anche correlata a dolori o infortuni che ho aperti»</i>, e <i>«perché il box della valutazione di un
+     * allenamento mi parla di cosa c'è in programma il giorno dopo?»</i>. Le due cause erano qui. Di una palestra il modello
+     * riceveva lo sport, il titolo, l'ora e la durata, e dal contesto condiviso una riga per esercizio con le serie fatte e
+     * il carico più alto: niente serie per serie, niente confronto con l'ultima volta. E riceveva il contesto di tutti i
+     * riquadri - la settimana, le date segnate, gli altri riquadri, l'ultima risposta della chat, i referti - e la regola
+     * «what it means for the next sessions in their calendar».
+     *
+     * <p>Adesso: l'atleta (chi è, la sua età), l'allenamento con tutte le cifre che ha - i giri, e per la palestra le serie
+     * come le legge il commento di fine seduta ({@link WorkoutSessionService#whatWasDone}); per gli altri sport le zone del
+     * cuore, la forma della corsa, i tratti e la prima metà contro la seconda come li ha la chat ({@link WorkoutStretches}:
+     * <i>«per qualsiasi altro sport deve analizzare tutti i dati e i grafici che ha, tutti, il più possibile»</i>) - il
+     * programma di quel giorno, le ultime sedute dello stesso sport per confrontarla, i dolori e gli infortuni aperti; e la
+     * settimana, le sedute di oggi e domani e l'ultima risposta della chat, solo come ragione per giudicarlo (<i>«con le
+     * ripetute previste domani hai fatto bene ad accettare il consiglio di abbassare i carichi»</i>). Il resto - le date
+     * segnate, i referti, gli altri riquadri - lo dice il consiglio in testa.
+     */
+    void appendTheWorkoutAlone(StringBuilder text, UUID userId, AthleteNow now) {
+        ZoneId zone = now.zone();
+        LocalDate today = now.today();
+        List<ActivitySummary> recent = dashboard.summaryFor(userId).recentActivities();
+        if (recent == null || recent.isEmpty()) {
+            text.append("\nSECTION: the workout to assess\n- Nothing recorded yet.\n");
+            return;
+        }
+        ActivitySummary workout = recent.get(0);
+        LocalDate day = workout.startTime().atZone(zone).toLocalDate();
+        text.append("\nSECTION: THE WORKOUT TO ASSESS - the one on top of the card, and the only subject of this card\n");
+        // Detto in chiaro, e non lasciato dedurre da una data (dal 31/08: «come stanno i polpacci dopo l'allenamento di oggi»
+        // alle nove del mattino, sopra una seduta della sera prima).
+        long ago = java.time.temporal.ChronoUnit.DAYS.between(day, today);
+        if (ago > 0) {
+            text.append("- THIS WORKOUT WAS NOT TODAY: it was ").append(ago).append(ago == 1 ? " day ago" : " days ago")
+                    .append(". Speak about it in the past, never as something they have just done.\n");
+        }
+        appendSessions(text, userId, List.of(workout), 1, zone, today);
+        // Dentro: la palestra serie per serie, gli altri con le serie secondo per secondo, dove ci sono.
+        if (workout.inAppSessionId() != null) {
+            workouts.whatWasDone(userId, workout.inAppSessionId()).ifPresent(sets -> text
+                    .append("\nWHAT WAS DONE, SET BY SET (the planned sets against the ones performed, and each exercise")
+                    .append(" against the last time it was done):").append(sets));
+        }
+        WorkoutStretches.Inside inside = insideOf(userId, workout);
+        if (inside != null) {
+            Map<String, Object> shape = WorkoutStretches.toolShape(inside);
+            if (!shape.isEmpty()) {
+                text.append("\nTHE WORKOUT FROM INSIDE, computed by the app from the recorded series (heart-rate zones,")
+                        .append(" running form, the workout cut into equal stretches, first half against second): ")
+                        .append(shape).append('\n');
+            }
+        }
+        appendAgainstThePlan(text, userId, day, today);
+        List<ActivitySummary> alike = recent.stream().skip(1)
+                .filter(earlier -> java.util.Objects.equals(earlier.sportType(), workout.sportType()))
+                .limit(EARLIER_ALIKE).toList();
+        if (!alike.isEmpty()) {
+            text.append("\nTHEIR EARLIER SESSIONS OF THE SAME SPORT, newest first - only to compare this one with:\n");
+            alike.forEach(earlier -> appendSession(text, earlier, zone, today));
+            text.append(trendAgainst(workout, alike));
+        }
+        // La forma della corsa nelle ultime corse, misurata (cadenza e falcata): per una corsa, il suo andamento.
+        SportType sport = SportType.normalize(workout.sportType());
+        if (sport == SportType.RUNNING || sport == SportType.TRAIL) {
+            appendRunningFormTrend(text, userId, now);
+        }
+        // I dolori e gli infortuni aperti: la valutazione dice cosa c'entrano con quello che è stato fatto.
+        injuries.appendTo(text, userId, today);
+        // La settimana e le sedute di oggi e domani, come ragione e non come argomento (Luca, 02/12: «Può menzionare la
+        // settimana e il giorno dopo ma se ha senso nell'ottica di giudicare l'allenamento in questione (tipo "con le
+        // ripetute previste domani hai fatto bene ad accettare il consiglio di abbassare i carichi")»).
+        text.append("\nTHE PLAN AROUND IT - only as a reason to judge the workout above, never as a subject of its own:\n");
+        appendThisWeek(text, userId, now, List.of());
+        if (scheduled != null) {
+            scheduled.appendTo(text, userId, today, zone, List.of());
+        }
+        // Cosa la chat ha detto oggi: un consiglio accettato in chat («abbassa i carichi») è una ragione per giudicare.
+        if (chats != null) {
+            chats.latestFromTheCoach(userId, today.atStartOfDay(zone).toInstant())
+                    .ifPresent(reply -> HomeAndChat.chatForTheHome(text, reply));
+        }
+    }
+
+    /**
+     * L'andamento di un allenamento contro le sedute dello stesso sport prima di lui, con i conti fatti in Java (Luca, 02/12:
+     * <i>«Dovrebbe confrontare lo storico e ricavarne un trend. Visto che lo pagano [...] almeno che siano ben
+     * approfonditi»</i>): per ogni cifra che c'è, questa contro la media delle altre, e se le altre salivano o scendevano
+     * (la metà più recente contro la più vecchia). E i metri per battito, che dicono se lo stesso cuore porta più lontano:
+     * la cifra dell'efficienza che il modello, lasciato a sé, ricaverebbe dividendo male.
+     *
+     * @param earlier le sedute dello stesso sport, dalla più recente
+     */
+    static String trendAgainst(ActivitySummary workout, List<ActivitySummary> earlier) {
+        StringBuilder trend = new StringBuilder();
+        trendLine(trend, "pace (min/km, lower is faster)", workout, earlier,
+                one -> one.paceSecondsPerKm() != null && one.paceSecondsPerKm() > 0 ? one.paceSecondsPerKm() : null,
+                DashboardCommentService::minutesPerKm);
+        trendLine(trend, "average heart rate (bpm)", workout, earlier,
+                one -> one.avgHeartRate() == null ? null : one.avgHeartRate().doubleValue(), DashboardCommentService::whole);
+        trendLine(trend, "distance (km)", workout, earlier,
+                one -> one.distanceMeters() != null && one.distanceMeters() > 0 ? one.distanceMeters() / 1000 : null,
+                value -> String.format(Locale.ROOT, "%.1f", value));
+        trendLine(trend, "moving time (min)", workout, earlier,
+                one -> one.durationSeconds() == null ? null : one.durationSeconds() / 60.0, DashboardCommentService::whole);
+        trendLine(trend, "cadence (as read)", workout, earlier,
+                one -> {
+                    Integer cadence = Cadence.asRead(one.sportType(), one.avgCadence());
+                    return cadence == null ? null : cadence.doubleValue();
+                }, DashboardCommentService::whole);
+        trendLine(trend, "average power (W)", workout, earlier,
+                one -> one.avgPowerWatts() == null ? null : one.avgPowerWatts().doubleValue(), DashboardCommentService::whole);
+        trendLine(trend, "metres per heartbeat (higher is more efficient)", workout, earlier,
+                DashboardCommentService::metresPerBeat, value -> String.format(Locale.ROOT, "%.2f", value));
+        return trend.isEmpty() ? "" : "\nTHE TREND, computed by the app - this session against the earlier ones of the same"
+                + " sport above (their mean, and whether they were moving up or down, newest half against oldest half):\n"
+                + trend;
+    }
+
+    private static void trendLine(StringBuilder trend, String what, ActivitySummary workout, List<ActivitySummary> earlier,
+            java.util.function.Function<ActivitySummary, Double> figure, java.util.function.DoubleFunction<String> said) {
+        Double now = figure.apply(workout);
+        List<Double> before = earlier.stream().map(figure).filter(java.util.Objects::nonNull).toList();
+        if (now == null || before.isEmpty()) {
+            return;
+        }
+        double mean = before.stream().mapToDouble(Double::doubleValue).average().orElse(now);
+        trend.append("- ").append(what).append(": this session ").append(said.apply(now)).append(", mean of the ")
+                .append(before.size()).append(" before: ").append(said.apply(mean));
+        if (before.size() >= 4) {
+            int half = before.size() / 2;
+            double newer = before.subList(0, half).stream().mapToDouble(Double::doubleValue).average().orElse(mean);
+            double older = before.subList(before.size() - half, before.size()).stream().mapToDouble(Double::doubleValue)
+                    .average().orElse(mean);
+            trend.append("; before it they went from ").append(said.apply(older)).append(" to ").append(said.apply(newer));
+        }
+        trend.append('\n');
+    }
+
+    /** Metri per battito: velocità in movimento per sessanta, sul cuore medio. Null senza passo o senza cuore. */
+    static Double metresPerBeat(ActivitySummary one) {
+        if (one.paceSecondsPerKm() == null || one.paceSecondsPerKm() <= 0 || one.avgHeartRate() == null
+                || one.avgHeartRate() <= 0) {
+            return null;
+        }
+        return 1000.0 / one.paceSecondsPerKm() * 60 / one.avgHeartRate();
+    }
+
+    private static String minutesPerKm(double seconds) {
+        long rounded = Math.round(seconds);
+        return rounded / 60 + ":" + String.format(Locale.ROOT, "%02d", rounded % 60);
+    }
+
+    private static String whole(double value) {
+        return String.valueOf(Math.round(value));
+    }
+
+    /** L'interno dell'allenamento, o null: un allenamento senza serie, o una lettura che non riesce, non ferma il commento. */
+    private WorkoutStretches.Inside insideOf(UUID userId, ActivitySummary workout) {
+        if (activityQueries == null) {
+            return null;
+        }
+        try {
+            return activityQueries.inside(workout.id(), userId);
+        } catch (RuntimeException unreadable) {
+            org.slf4j.LoggerFactory.getLogger(DashboardCommentService.class)
+                    .warn("Workout series not read for the assessment: {}", unreadable.getClass().getSimpleName());
+            return null;
+        }
     }
 
     /**

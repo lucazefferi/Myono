@@ -71,9 +71,9 @@ class CoachInUnisonTest {
         assertThat(read(BOXES))
                 .as("this is the branch that produced \"come stanno i polpacci dopo l'allenamento"
                         + " di oggi\" at nine in the morning")
-                .contains("THE ATHLETE HAS NOT TRAINED TODAY")
-                .as("with how long ago the last one was, worked out here rather than by the model")
-                .contains("The most recent session was ");
+                .contains("THIS WORKOUT WAS NOT TODAY: it was ")
+                .as("with how long ago it was, worked out here rather than by the model")
+                .contains("java.time.temporal.ChronoUnit.DAYS.between(day, today)");
     }
 
     @Test

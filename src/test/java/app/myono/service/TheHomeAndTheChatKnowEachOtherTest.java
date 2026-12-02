@@ -92,6 +92,11 @@ class TheHomeAndTheChatKnowEachOtherTest {
 
         DashboardCommentService service = service(chats);
         for (DashboardBox box : DashboardBox.values()) {
+            // La valutazione dell'ultimo allenamento senza un allenamento non ha niente da valutare, e si ferma lì (02/12): la
+            // chat con un allenamento la prova TheWorkoutIsAssessedOnItsOwnTest.
+            if (box == DashboardBox.LAST_SESSION) {
+                continue;
+            }
             String prompt = service.contextFor(ATHLETE, NOW, box);
             assertThat(prompt).as(box.name()).contains("WHAT YOU TOLD THEM IN THE CHAT TODAY");
             String block = prompt.substring(prompt.indexOf("WHAT YOU TOLD THEM IN THE CHAT TODAY"));

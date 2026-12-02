@@ -47,26 +47,22 @@ class BoxSubjectTest {
     }
 
     /**
-     * The whole day, and the balance between disciplines.
+     * The workout on top of the card, and nothing else.
      *
-     * <p>Both halves of what was asked for: the card must read the day rather than the newest row,
-     * and it is the card where the split across disciplines belongs — it is the only one that sees
-     * them all, so nowhere else can say "too much running and no lifting".
+     * <p>Until 02/12 this card read the whole day and the balance between disciplines. Since the card is written only by
+     * «Valuta questo allenamento», it assesses that workout (Luca: «il box dell'allenamento deve solo e esclusivamente
+     * valutare quello che ho fatto in quell'allenamento»): a second workout on the same day only where it explains this
+     * one, and the balance across disciplines is the headline's, which sees them all.
      */
     @Test
-    @DisplayName("the recent-workouts card reads the day and the balance between disciplines")
-    void theRecentCardReadsTheWholeDay() throws IOException {
+    @DisplayName("the last-session card assesses the workout on top, and a second one only to explain it")
+    void theRecentCardReadsTheWorkoutOnTop() throws IOException {
         String source = source();
 
+        assertThat(source).contains("THE WORKOUT ON TOP OF THE CARD, and NOTHING ELSE");
         assertThat(source)
-                .as("two sessions in a day are one day's training")
-                .contains("they are one day's training and you talk about the day");
-        assertThat(source)
-                .as("the general reading asked for, placed where it can be made")
-                .contains("BALANCE BETWEEN DISCIPLINES");
-        assertThat(source)
-                .as("and it is related to rest and to the week, not described in isolation")
-                .contains("the rest taken before");
+                .as("two workouts on one day: the one on top, the other only where it explains it")
+                .contains("assess the one on top; the other only where it explains this one");
     }
 
     /**
@@ -76,17 +72,17 @@ class BoxSubjectTest {
      * section now carries every session of today, with the days before it as context.
      */
     @Test
-    @DisplayName("the card is given all of today's sessions, and the days before as context")
+    @DisplayName("the card is given the workout it assesses, with the athlete's zone and today")
     void theSectionCarriesTheWholeDay() throws IOException {
         String source = source();
 
-        assertThat(source).contains("SECTION: everything the athlete trained today (");
+        assertThat(source).contains("SECTION: THE WORKOUT TO ASSESS");
         assertThat(source)
                 .as("con il fuso e la data di oggi: l'istante da solo si legge in UTC, e la seduta"
                         + " della sera prima diventa quella di stamattina")
                 // Dal 25/09 con i loro lap (appendSessions, TheCoachReadsTheLapsTest): il fuso e la
                 // data di oggi passano ancora, ed è questo che la riga tiene.
-                .contains("appendSessions(text, userId, todays, todays.size(), zone, today);");
+                .contains("appendSessions(text, userId, List.of(workout), 1, zone, today);");
 
         assertThat(source)
                 .as("gli esercizi stanno nel contesto CONDIVISO: la frase sotto l'anello viene dalla"
@@ -110,11 +106,11 @@ class BoxSubjectTest {
                 .contains("READ THE DAYS AROUND TODAY")
                 .contains("FORWARDS: a race");
         assertThat(source)
-                .as("without context the day is a report rather than coaching")
-                .contains("The sessions before today, for context:");
+                .as("without the earlier ones the workout is a report rather than coaching")
+                .contains("THEIR EARLIER SESSIONS OF THE SAME SPORT");
         assertThat(source)
-                .as("today is the athlete's day, not the server's")
-                .contains("session.startTime().atZone(zone).toLocalDate().equals(today)");
+                .as("the workout's day is the athlete's day, not the server's")
+                .contains("LocalDate day = workout.startTime().atZone(zone).toLocalDate();");
     }
 
     /**

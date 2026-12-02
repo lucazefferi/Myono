@@ -1229,6 +1229,12 @@ informativo senza vendor lock-in.
 > valutazione arriva sotto le caselle. **Il voto («Qualità allenamento») non si calcola più** (*«voto non si calcola più»*): era
 > una chiamata automatica al modello per ogni allenamento nuovo. I voti scritti prima restano sugli allenamenti più vecchi
 > (`docs/DECISIONI.md`, 2026-12-02 (1)).
+> **[v4.676] (2026-12-02)** **La valutazione di un allenamento parla solo di lui, nel merito.** Di una palestra legge le
+> serie fatte e quelle non fatte, il carico contro l'ultima volta e l'andamento di ogni esercizio; di una corsa o di un
+> altro sport tutte le cifre, le zone, i tratti e l'andamento contro le sedute dello stesso sport prima; e cosa
+> l'allenamento ha fatto ai dolori e agli infortuni aperti. La settimana e la seduta di domani le nomina solo quando dicono se
+> una scelta dell'allenamento era giusta («con le ripetute di domani hai fatto bene ad abbassare i carichi»); cosa c'è in
+> programma lo dice il consiglio in testa (`docs/DECISIONI.md`, 2026-12-02 (2)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

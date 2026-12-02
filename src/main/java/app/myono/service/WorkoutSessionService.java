@@ -1441,6 +1441,56 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Quello che c'è dentro a una seduta di palestra, serie per serie, come lo legge il commento di fine seduta
+     * ({@link GymCoachService#sessionContext}): le serie previste e fatte, quelle non fatte, il carico contro l'ultima
+     * volta di ogni esercizio, gli esercizi tolti, sostituiti o alleggeriti per un dolore, le note. Per «Valuta questo
+     * allenamento» sulla Home (02/12, Luca: <i>«Già il commento alla fine della sessione in palestra vede nello specifico
+     * cosa hai fatto dentro le serie. Quindi la logica per fargliele leggere c'è»</i>), in una transazione sua e breve.
+     *
+     * @return il testo, o vuoto se la seduta non è dell'atleta o è a blocchi (il suo allenamento lo dicono i giri e le serie
+     *         secondo per secondo, come gli altri sport)
+     */
+    public Optional<String> whatWasDone(UUID userId, UUID sessionId) {
+        if (userId == null || sessionId == null) {
+            return Optional.empty();
+        }
+        Done done = transactions.execute(status ->
+                sessions.findByIdAndUserId(sessionId, userId)
+                        .filter(session -> !session.usesBlocks())
+                        .map(session -> new Done(coach.sessionContext(session), session.getExercises().stream()
+                                .filter(exercise -> !exercise.isLeftOut())
+                                .map(exercise -> app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(),
+                                        exercise.getExerciseName()))
+                                .distinct().toList()))
+                        .orElse(null));
+        if (done == null) {
+            return Optional.empty();
+        }
+        // L'andamento di ogni esercizio sulle ultime sedute (Luca, 02/12: «per la palestra devi anche analizzare il trend
+        // [...] confrontare lo storico e ricavarne un trend»): i conti di ExerciseTrends, quelli del coach, in una lettura.
+        StringBuilder text = new StringBuilder(done.context());
+        Map<app.myono.dto.ExerciseKey, ExerciseTrends.Trend> trends =
+                exerciseTrends.of(userId, done.keys(), clock.zoneOf(userId));
+        if (!trends.isEmpty()) {
+            text.append("\nTREND OF EACH EXERCISE over its last ").append(ExerciseTrends.SESSIONS)
+                    .append(" sessions, this one included, computed by the app (top set, volume, sets left undone,")
+                    .append(" rests; the verdict is the app's own rule):\n");
+            trends.values().forEach(trend -> {
+                text.append("- ").append(trend.line()).append('\n');
+                trend.notes().forEach(note -> text.append("  note: ").append(note).append('\n'));
+            });
+        }
+        return Optional.of(text.toString());
+    }
+
+    /** Quello che {@link #whatWasDone} legge nella sua transazione: il testo della seduta e i suoi esercizi. */
+    private record Done(String context, List<app.myono.dto.ExerciseKey> keys) {
+        Done {
+            keys = keys == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(keys));
+        }
+    }
+
+    /**
      * The coach's closing analysis of a finished gym workout, asked by the recap page once it is on screen.
      *
      * <p>Once: a summary already written is given back as it is, and costs nothing. The workout state is read in a

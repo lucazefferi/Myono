@@ -237,6 +237,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (22) — Lo scarico in palestra è una proposta: «Esegui» parte con i carichi della scheda, e chiede se abbassarli
 - 2026-12-01 (23) — Il consiglio in testa ha i suoi momenti (check-up, sonno, 13, 20, allenamento, chat), e i bottoni li paga l'atleta
 - 2026-12-02 (1) — «Valuta questo allenamento» è la quarta casella dell'ultimo allenamento, e il voto non si calcola più
+- 2026-12-02 (2) — «Valuta questo allenamento» entra nel merito: le serie, l'andamento, i dolori, e quello che viene dopo solo come ragione
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -57139,3 +57140,42 @@ carta, sotto la frase di Garmin: in produzione era una tessera senza la sua rego
 
 **Cosa resta, di proposito.** La colonna `activities.effectiveness` e i voti che ci sono: si mostrano, e toglierli
 vorrebbe una migrazione per niente. Il «Carica screen o file .FIT» resta com'era (*«comando per i file fit rimane così»*).
+
+## 2026-12-02 (2) — «Valuta questo allenamento» entra nel merito: le serie, l'andamento, i dolori, e quello che viene dopo solo come ragione
+
+**Cosa c'era.** La prima valutazione di una palestra, alle 5:22: *«La Spinta di ieri è stata registrata, ma non comprendeva
+tutti gli esercizi previsti»*, e poi la Forza di domani, il referto del ginocchio e l'offerta di annullare la seduta. Luca:
+*«da utente se avessi speso budget per avere quella risposta mi incazzerei! La valutazione deve SEMPRE entrare nel merito di
+cosa ho fatto [...] le serie che ho fatto, quelle che non ho fatto, dove sono salito di carico o dove sono sceso e darmi una
+valutazione in merito a quello anche correlata a dolori o infortuni che ho aperti»*, e *«perché il box della valutazione di un
+allenamento mi parla di cosa c'è in programma il giorno dopo?»*. Poi: *«Già il commento alla fine della sessione in palestra
+vede nello specifico cosa hai fatto dentro le serie [...] per qualsiasi altro sport deve analizzare tutti i dati e i grafici
+che ha»*, e *«Dovrebbe confrontare lo storico e ricavarne un trend. Visto che lo pagano [...] almeno che siano ben
+approfonditi»*.
+
+**La causa, tutte e due le metà.** Di una palestra il modello riceveva lo sport, il titolo, l'ora e la durata, e dal
+contesto condiviso una riga per esercizio (serie fatte, carico più alto): niente serie per serie, niente confronto. E
+riceveva il contesto di tutti i riquadri - la settimana, le date segnate, le sedute di domani, gli altri riquadri, l'ultima
+risposta della chat, i referti - con la regola *«what it means for the next sessions in their calendar»*.
+
+**Cosa si fa** (`DashboardCommentService.appendTheWorkoutAlone`): il riquadro ha un contesto suo, e solo quello.
+- L'allenamento in cima alla carta, con le cifre e i giri. **Per la palestra le serie come le legge il commento di fine
+  seduta** (`WorkoutSessionService.whatWasDone`, che usa `GymCoachService.sessionContext`): previste e fatte, quelle non
+  fatte, l'ultima volta di ogni esercizio con la differenza in chili, gli esercizi tolti, sostituiti o alleggeriti per un
+  dolore, le note; e **l'andamento di ogni esercizio** sulle ultime sei sedute (`ExerciseTrends`, quello del coach).
+- **Per gli altri sport tutto quello che c'è dentro**: le zone del cuore, la forma della corsa, i tratti e la prima metà
+  contro la seconda (`WorkoutStretches`, gli stessi conti della chat); **e l'andamento contro le ultime otto sedute dello
+  stesso sport**, contato in Java (`trendAgainst`: passo, cuore, distanza, tempo, cadenza, potenza e metri per battito,
+  questa contro la media e la direzione delle altre); per una corsa anche la forma delle ultime corse.
+- Il programma di quel giorno, i dolori e gli infortuni aperti.
+- La regola del riquadro: nel merito, sempre; l'andamento; cosa ha fatto l'allenamento al posto che fa male; i consigli
+  solo su quell'allenamento e su come rifarlo. **La settimana, le sedute di domani e l'ultima risposta della chat ci sono,
+  ma solo come ragione per giudicarlo** (Luca, poco dopo: *«Può menzionare la settimana e il giorno dopo ma se ha senso
+  nell'ottica di giudicare l'allenamento in questione (tipo "con le ripetute previste domani hai fatto bene ad accettare il
+  consiglio di abbassare i carichi")»*): mai una rassegna del programma o un consiglio su quello che viene dopo, che dice il
+  consiglio in testa.
+
+**Cosa resta fuori, di proposito.** Le note al coach, i referti, le date segnate e gli altri riquadri: i dolori e gli
+infortuni aperti bastano a dire cosa ha fatto l'allenamento al posto che fa male, e il referto aveva portato la risposta
+sul calendario. Una seduta a blocchi di
+palestra (un circuito) non ha le serie: la leggono i giri e le serie secondo per secondo, come gli altri sport.

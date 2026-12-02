@@ -60,7 +60,7 @@ class TheLastSessionCardAgreesWithItselfTest {
         String prompt = service(dashboard, planned, activities).contextFor(ATHLETE, NOW, DashboardBox.LAST_SESSION);
 
         assertThat(prompt)
-                .contains("THE ATHLETE HAS NOT TRAINED TODAY")
+                .contains("THIS WORKOUT WAS NOT TODAY: it was 1 day ago")
                 .contains("Nothing was planned for that day (2026-11-21, the day of the session above)")
                 .as("e non quello di oggi, che non e' il giorno della seduta")
                 .doesNotContain("Nothing was planned for today");

@@ -83,6 +83,11 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > «Qualità allenamento» lo chiedeva da sola, una chiamata automatica (`advice:effectiveness`) per ogni allenamento nuovo, e al
 > suo posto sull'allenamento in cima c'è il bottone «Valuta questo allenamento». `WorkoutEffectivenessService` non c'è più; i
 > voti scritti prima restano nella colonna `activities.effectiveness` e si mostrano.
+> **[02/12]** **La valutazione dell'allenamento ha un contesto suo** (`DashboardCommentService.appendTheWorkoutAlone`): la
+> palestra serie per serie come il commento di fine seduta, con l'andamento di ogni esercizio (`ExerciseTrends`); gli altri
+> sport con le zone, i tratti e l'andamento contro le sedute dello stesso sport, contato in Java; i dolori e gli infortuni
+> aperti. La settimana, le sedute di oggi e domani e l'ultima risposta della chat arrivano come «THE PLAN AROUND IT», solo
+> come ragione per giudicare l'allenamento; niente date segnate, referti o altri riquadri (DECISIONI 2026-12-02 (2)).
 
 > **[19/11]** Il secondo controllo (la chiamata del modello che cerca diete, farmaci e diagnosi) non parte più su ogni commento
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le
