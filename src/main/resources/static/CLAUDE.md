@@ -301,7 +301,9 @@ invece di scrivere i suoi millisecondi, si spegne con «riduci movimento», anim
 si misura su Android prima di andare su `main` (la home che scattava, `docs/DECISIONI.md` 2026-09-29 (7)). Non
 si anima mai un testo mentre lo si legge, e della barra in basso solo due cose: la campana, e **la barra che si stringe
 scorrendo** (Luca, 02/11), l'unica eccezione al «solo `transform` e `opacity`» - larghezza, altezza e margini, perché un
-`transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). Il primo uso: la seduta
+`transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). **La seconda eccezione è l'onda delle barre di avanzamento** (02/12): si scopre con un `clip-path` sul suo
+`::before`, e la pista che la segue sposta `left` e `width` sull'`::after`: strisce alte dieci punti, due secondi e mezzo al primo
+ingresso, perché uno `scaleX` sulla scatola stirava le gobbe. Il primo uso: la seduta
 trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). Il secondo, le transizioni:
 fra Home, Calendario e Chat la pagina entra dal lato dell'icona (`data-arrive-from`, 2026-10-02 (9)), **già piena e mai da
 opacità zero** (05/11: il fondo scuro fra le due pagine sembrava un ricaricamento), **in `--motion-in` e non più `--motion-big`**

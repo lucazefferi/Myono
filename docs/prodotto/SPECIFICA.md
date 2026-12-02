@@ -1235,6 +1235,9 @@ informativo senza vendor lock-in.
 > l'allenamento ha fatto ai dolori e agli infortuni aperti. La settimana e la seduta di domani le nomina solo quando dicono se
 > una scelta dell'allenamento era giusta («con le ripetute di domani hai fatto bene ad abbassare i carichi»); cosa c'è in
 > programma lo dice il consiglio in testa (`docs/DECISIONI.md`, 2026-12-02 (2)).
+> **[v4.677] (2026-12-02)** **Le barre a onda si riempiono scoprendosi**: l'onda è già disegnata alla sua misura e si scopre da
+> sinistra fino al suo punto, come una curva sola; prima la barra intera si allargava da zero e le gobbe si stiravano. La linea
+> sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

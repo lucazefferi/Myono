@@ -49,4 +49,27 @@ class TheBarsAreWavesTest {
         assertThat(sheet).contains(".macro-fill.fill-100::before,\n.ai-left-fill.fill-100::before {")
                 .containsPattern("(?s)\\.ai-left-fill\\.fill-100::before \\{[^}]*mask: none;");
     }
+
+    /**
+     * L'onda si scopre, la scatola non si allarga (Luca, 02/12: «ora le gobbe sono le stesse e semplicemente è come se fosse
+     * compressa e si allungasse, invece deve essere come una barra unica già curvata che si riempie gradualmente»). Un
+     * {@code scaleX} su {@code .macro-fill} stira l'onda che sta dentro: l'animazione è un ritaglio sul solo {@code ::before}.
+     */
+    @Test
+    @DisplayName("all'ingresso l'onda ferma si scopre da sinistra; nessuna barra si allarga da zero")
+    void theWaveIsUncoveredNotStretched() throws IOException {
+        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(sheet)
+                .contains(".nutrition-progress.is-visible .macro-fill::before { animation: wave-fill")
+                .contains(".tile-week.is-visible .macro-fill::before { animation: wave-fill")
+                .contains("@keyframes wave-fill { from { clip-path: inset(0 100% 0 0); }")
+                .as("e la pista parte dalla punta: si muove con l'onda, la sua fine ferma")
+                .contains(".nutrition-progress.is-visible .macro-fill::after { animation: wave-rail")
+                .contains(".tile-week.is-visible .macro-fill::after { animation: wave-rail")
+                .contains("@keyframes wave-rail { from { left: 0; width: calc(100% * 100 / var(--f, 100)); } }")
+                .as("nessuna animazione sulla scatola dell'onda")
+                .doesNotContainPattern("\\.macro-fill \\{ animation:")
+                .doesNotContain("@keyframes macro-grow");
+    }
 }

@@ -267,8 +267,9 @@
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
   /* L'onda delle barre di avanzamento (01/12): un periodo da 46 per 10 punti - sette gobbe su e sette giù su una barra piena del
-     telefono (Luca: «portiamolo a 7 e 7»; erano dieci) - la maschera di LE BARRE A ONDA. */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='10'%3E%3Cpath d='M0 5 C11.5 1.4 11.5 1.4 23 5 S34.5 8.6 46 5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E");
+     telefono (Luca: «portiamolo a 7 e 7»; erano dieci) - la maschera di LE BARRE A ONDA. La curva va oltre i due bordi
+     del pezzo (02/12): tagliata lì, il tratto spesso finiva dritto e a ogni ripetizione c'era una tacca. */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='10'%3E%3Cpath d='M-46 5 C-34.5 1.4 -34.5 1.4 -23 5 S-11.5 8.6 0 5 S11.5 1.4 23 5 S34.5 8.6 46 5 S57.5 1.4 69 5 S80.5 8.6 92 5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E");
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
@@ -8873,10 +8874,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   border-radius: 999px;
   /* Il colore è dell'onda (LE BARRE A ONDA, sotto le larghezze), non della scatola. */
   --bar: var(--macro);
-  /* Cresce dal proprio bordo sinistro. Senza un'origine dichiarata si allargherebbe dal centro,
-     che su una barra di progresso e' il movimento sbagliato: dice "si sta gonfiando" invece di
-     "si sta riempiendo". */
-  transform-origin: left center;
 }
 /*
   ---------- e le barre si riempiono ----------
@@ -8897,13 +8894,21 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   Senza script la classe non arriva, non c'e' nessuna animazione, e la barra e' piena come e' sempre
   stata: e' per questo che si aggiunge una regola invece di toglierla.
 */
+/* DAL 02/12 SI SCOPRE L'ONDA, NON SI ALLARGA LA SCATOLA (Luca: «ora le gobbe sono le stesse e semplicemente è come se fosse
+   compressa e si allungasse, invece deve essere come una barra unica già curvata che si riempie gradualmente fino a fermarsi al
+   punto rispettivo»). Era un scaleX(0) sulla scatola, e con l'onda dentro (LE BARRE A ONDA) le gobbe si stiravano con lei.
+   Adesso l'onda sta ferma alla sua misura e si scopre da sinistra (clip-path sul ::before), fino alla percentuale della barra;
+   la pista dopo è già al suo posto. È l'eccezione scritta al «solo transform e opacity» (src/main/resources/static/CLAUDE.md): un ritaglio su una
+   striscia alta dieci punti, per due secondi e mezzo, al primo ingresso. */
+/* E la pista segue la punta (Luca, 02/12: «La linea stretta a dx deve toccare la fine della serpentina durante l'animazione»):
+   parte dall'inizio della barra e il suo inizio scorre con la punta dell'onda, con la stessa durata e la stessa curva, mentre la
+   sua fine resta ferma in fondo (left + width è sempre la barra intera: 100% / f * 100 della scatola). */
 @media (prefers-reduced-motion: no-preference) {
-  .nutrition-progress.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
+  .nutrition-progress.is-visible .macro-fill::before { animation: wave-fill 2.5s cubic-bezier(.2, .75, .3, 1); }
+  .nutrition-progress.is-visible .macro-fill::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
-/* Solo il "from": il valore d'arrivo e' quello calcolato sull'elemento, cioe' la larghezza che la
-   classe fill-N gli ha dato. Come per l'anello, e' l'unico modo di animare fino a un numero che il
-   foglio di stile non conosce. */
-@keyframes macro-grow { from { transform: scaleX(0); } }
+@keyframes wave-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes wave-rail { from { left: 0; width: calc(100% * 100 / var(--f, 100)); } }
 /* Width from a class, never a style attribute: script-src/style-src 'self' with no
    'unsafe-inline' blocks an inline style, and every bar would sit at zero. Five per cent
    steps are finer than the eye reads on a 4px bar.
@@ -8941,7 +8946,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
    onda da una maschera (--wave, un periodo da 46 punti ripetuto). La pista è il ::after, a destra dell'onda: la sua larghezza
    si calcola dalla percentuale (--f, sulla classe fill-N), perché la larghezza della barra intera la scatola non la sa. A zero
    la scatola prende tutta la barra e resta solo la pista. Gli anelli no («Anelli non mi piacciono»). La crescita all'ingresso
-   resta quella di prima (macro-grow, scaleX sulla scatola). */
+   all'ingresso è l'onda che si scopre (wave-fill sul ::before, dal 02/12): la scatola non si allarga più, o le gobbe si
+   stiravano. */
 .nutrition-progress-track,
 .macro-track,
 .week-cycle-bar,
@@ -18450,8 +18456,9 @@ label.error-page-menu {
 .kcal-ring .kcal-reveal { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 95 95; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .tile-burn.is-visible .kcal-ring .kcal-reveal { animation: kcal-draw 2.5s cubic-bezier(.2, .75, .3, 1); }
-  /* E la barra della settimana cresce come quelle del monitor del cibo (macro-grow, stessa durata). */
-  .tile-week.is-visible .macro-fill { animation: macro-grow 2.5s cubic-bezier(.2, .75, .3, 1); }
+  /* E la barra della settimana si riempie come quelle del monitor del cibo (wave-fill, stessa durata). */
+  .tile-week.is-visible .macro-fill::before { animation: wave-fill 2.5s cubic-bezier(.2, .75, .3, 1); }
+  .tile-week.is-visible .macro-fill::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 @keyframes kcal-draw { from { stroke-dashoffset: 95; } }
 .kcal-ring circle { transform: rotate(-90deg); transform-origin: 18px 18px; }
