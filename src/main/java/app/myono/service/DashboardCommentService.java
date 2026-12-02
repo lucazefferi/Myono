@@ -685,7 +685,7 @@ public class DashboardCommentService {
      * check-up di oggi non c'è, oggi non c'è un allenamento e non sono ancora le 13 ({@link #MIDDAY}). Finché è vero il modello non si chiama per il riquadro
      * {@link DashboardBox#LOAD}, e la Home mostra al suo posto l'invito scritto da Java ({@link #morningInvite}), senza il
      * commento di ieri sotto. <b>Un allenamento di oggi fa scrivere il commento anche senza check-up</b> (deciso da Claude il
-     * 01/12, da confermare: DECISIONI 2026-12-01 (14)): chi si è allenato senza compilarlo deve leggere del suo allenamento,
+     * 01/12, confermato da Luca il 02/12: DECISIONI 2026-12-01 (14)): chi si è allenato senza compilarlo deve leggere del suo allenamento,
      * non un invito. Il Gratuito non ha i commenti del modello, e nemmeno l'invito: la sua carta resta la nota di Java.
      */
     public boolean awaitsTheCheckUp(UUID userId, DashboardSummary summary, OnePageReads reads) {

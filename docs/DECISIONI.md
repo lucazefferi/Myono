@@ -56809,7 +56809,7 @@ del consiglio di ieri, che l'atleta non vede - ora una domanda del consiglio in 
 
 **Non fatto, e perché.**
 - **Senza check-up l'invito resta tutto il giorno** - è quello che Davide chiede: il commento si scrive dopo il check-up -
-  e **un allenamento di oggi fa scrivere il commento anche senza check-up**: questa la decide Claude, **da confermare**. Chi si
+  e **un allenamento di oggi fa scrivere il commento anche senza check-up**: questa l'ha decisa Claude, **confermata da Luca il 02/12** («Allenamento senza check-up basta»). Chi si
   è allenato senza compilarlo legge del suo allenamento, non un invito.
 - **Il Gratuito non ha l'invito**: non ha i commenti del modello, e la sua carta «Oggi» resta la nota di Java. Né il buongiorno
   di Java: `DAY_MESSAGES` è da Pro, e al Gratuito restano i messaggi di Java del mattino di prima. Darglieli è una decisione di
