@@ -57200,3 +57200,9 @@ giorno (la storia si legge sempre, oscurata da `--redact`): era rossa, e la buil
 
 **Da fare, per Luca.** Una build nuova da `main` con TestFlight; installata, l'app chiede il permesso una volta, e da lì il
 telefono si registra (nel registro di Railway `POST /api/notifiche/dispositivo`).
+
+**E le emoji, il giorno dopo l'arrivo delle prime.** Luca: *«le emoji delle notifiche push compaiono come testo tipo
+&#x1f44»*. Il filtro dell'HTML scrive le emoji e alcune lettere accentate come codici numerici (`&#x1f44b;`, `&#249;`), e
+`CoachReplyRenderer.toPlainText` - da cui passa il testo della notifica - toglieva solo i nomi (`&amp;`, `&#39;`…). Ora decodifica
+anche i codici numerici, prima di `&amp;` per la stessa ragione degli altri: `&amp;#x1f44b;` resta il testo `&#x1f44b;`
+(`PushTextTest.theEmojiAreEmoji`). Vale per ogni testo che passa da lì: il riassunto della Home e il prompt compresi.
