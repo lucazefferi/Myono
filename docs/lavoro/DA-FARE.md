@@ -5248,12 +5248,17 @@ automatico, che poi si ritrova uguale in home»*.
   la causa, non solo le zone: oggi suonano come un dolore anche quando è la stanchezza di ieri.
 - Da verificare con Davide, insieme: con la condizione alta un muscolo allenato ieri vale come un dolore da 5
   (`WeekAdaptation.YESTERDAY_HIGH`), e una palestra di sole braccia fa alleggerire squat e stacco. È la sua regola.
-- **Nella condizione i muscoli allenati contano una volta sola** (Luca, 02/12: *«Il muscolo allenato vale come un dolore da 5,
-  di conseguenza toglie 15 punti di preparazione, però totale [...] deve essere considerato solo una volta nella condizione
-  generale, perché sennò se uno allena 4 muscoli si ritrova ad avere un meno 60 punti, non ha tanto senso»*). Verificare come
-  la condizione conta oggi le zone stanche (`WeekAdaptation`, `RecentlyTrained`, il calcolo dell'anello): la stanchezza dei
-  giorni prima toglie **al più 15 punti in tutto**, qualunque sia il numero di muscoli allenati, e non 15 per muscolo. Con la
-  prova che quattro muscoli allenati ieri tolgono quanto uno.
+- **Verificato il 02/12: l'anello della condizione NON toglie punti per zona** (`DashboardSummary.readinessAt`: 100 meno il
+  costo delle sedute delle ultime 96 ore - al più 80 a seduta, recupero ~1,9 punti l'ora - meno il corpo, al più 30, più il
+  dolore). Quattro muscoli allenati ieri e uno solo tolgono lo stesso: conta quanto è costata la seduta. Il tetto «15 in tutto»
+  proposto da Luca (*«deve essere considerato solo una volta nella condizione generale»*) è quindi già vero nei fatti, e non va
+  aggiunto: un termine nuovo per zona abbasserebbe un numero che leggono le soglie di `WeekAdaptation.equivalent` (35 e 50), e
+  conterebbe la stessa stanchezza due volte (l'anello più basso fa pesare di più le stesse zone). Le zone stanche agiscono solo
+  sulle sedute: palestra -20% (al più -50% con l'anello sotto 35), altre sedute -20% o salto. **Da rivedere con Davide**: la
+  tabella non è monotona - con l'anello sopra 50 una zona di ieri vale 5 (più severo) e sotto 50 vale 3 - e una zona dell'altro
+  ieri pesa solo con l'anello sotto 50.
+- **Il test di forza oggi non è escluso** da nessuna di queste regole (`GymPain`, `WeekAdaptation`, `MorningCheck`,
+  `HeavyLegs`): il punto B va fatto lì.
 
 **B. Il test di forza non si adatta.** Un test è il metro di paragone: niente proposte di togliere, alleggerire o sostituire
 sulla scheda del test (`StrengthTestCard`, riconosciuta dal segno di V211), né la carta in cima, né quella della Home. Se un
