@@ -3,7 +3,6 @@ package app.myono.repository;
 
 
 import app.myono.model.Activity;
-import app.myono.model.WorkoutEffectiveness;
 
 import java.time.Instant;
 import java.util.List;
@@ -34,25 +33,6 @@ public interface ActivityRepository extends JpaRepository<Activity, UUID> {
      * allenamento (01/12, {@code ActivityController.lastWorkout}). Sull'indice {@code (user_id, start_time DESC)}.
      */
     Optional<Activity> findFirstByUserIdOrderByStartTimeDescIdDesc(UUID userId);
-
-    /**
-     * Writes the coach's grade for one workout.
-     *
-     * <p>One column, by id and user. The alternative was loading the row, setting the field and
-     * saving it back, which for a detached entity writes every column — so a provider re-sync that
-     * corrected the distance a moment earlier would be quietly undone by a grade arriving late.
-     *
-     * <p>Transactional here rather than at the caller: the caller deliberately does not hold a
-     * transaction across the model call, and a self-invoked {@code @Transactional} method would not
-     * be proxied at all.
-     *
-     * @return 1 when the row was this athlete's and was updated, 0 otherwise
-     */
-    @Transactional
-    @Modifying
-    @Query("update Activity a set a.effectiveness = :grade where a.id = :id and a.userId = :userId")
-    int recordEffectiveness(@Param("id") UUID id, @Param("userId") UUID userId,
-            @Param("grade") WorkoutEffectiveness grade);
 
     boolean existsByUserIdAndSourceAndExternalId(UUID userId, String source, String externalId);
 

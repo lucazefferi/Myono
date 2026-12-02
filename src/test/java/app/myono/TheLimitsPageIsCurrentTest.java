@@ -120,9 +120,8 @@ class TheLimitsPageIsCurrentTest {
                 }
             }
         }
-        // Le due che il nome lo prendono da una costante.
+        // Quella che il nome lo prende da una costante (dal 02/12 una sola: il voto dell'allenamento non c'è più).
         found.put("embed:form", "AiBudgetGuard.FORM_NOTE");
-        found.put("advice:effectiveness", "WorkoutEffectivenessService.FEATURE");
         assertThat(found).as("le chiamate al modello si trovano davvero").hasSizeGreaterThanOrEqualTo(15);
         List<String> missing = found.entrySet().stream()
                 .filter(call -> !page.contains("`" + call.getKey() + "`"))

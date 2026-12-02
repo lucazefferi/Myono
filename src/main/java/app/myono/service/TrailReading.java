@@ -1,15 +1,15 @@
 package app.myono.service;
 
 /**
- * Come si legge un trail accanto alle corse, per ogni coach che ne parla: la chat, i riquadri della home, il voto
- * dell'allenamento. Una classe e non una frase in uno dei tre, perché un'istruzione scritta dentro a un coach raggiunge
+ * Come si legge un trail accanto alle corse, per ogni coach che ne parla: la chat e i riquadri della home (fino al 02/12
+ * anche il voto dell'allenamento, che non si calcola più). Una classe e non una frase in uno dei due, perché un'istruzione scritta dentro a un coach raggiunge
  * quel coach e basta (src/main/java/app/myono/service/CLAUDE.md).
  *
  * <p>Luca, 16/10, con «Non hai fatto questo allenamento - Corsa 15/10» il giorno di un trail di 4 km e il voto
  * «Discreta»: <i>«trail running deve valere come una corsa (e deve anche considerare che il fondo e lo sforzo è
  * diverso) [...] allinea tutto»</i>. Il trail chiude la corsa in programma e conta nella settimana dal 13/10
- * ({@link app.myono.model.SportType#twin()}), e il voto lo paragona con le corse: al passo della strada, un trail esce
- * sempre peggio di com'è andato.
+ * ({@link app.myono.model.SportType#twin()}), e chi lo valuta lo paragona con le corse: al passo della strada, un trail
+ * esce sempre peggio di com'è andato.
  */
 final class TrailReading {
 

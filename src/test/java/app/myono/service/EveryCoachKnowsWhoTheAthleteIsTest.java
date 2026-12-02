@@ -104,7 +104,7 @@ class EveryCoachKnowsWhoTheAthleteIsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"CoachPrompt", "DashboardCommentService", "GymCoachService", "WorkoutEffectivenessService",
+    @ValueSource(strings = {"CoachPrompt", "DashboardCommentService", "GymCoachService",
             "MorningCheck", "MealEstimateService"})
     @DisplayName("ogni coach che consiglia scrive le righe di AthleteBasics")
     void everyCoachWritesThem(String coach) throws IOException {

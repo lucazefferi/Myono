@@ -294,21 +294,28 @@
       richiesta. DAL 01/12 E' L'UNICA COSA CHE SCRIVE IL PARERE (Davide: «Alimentazione deve essere a zero»): il parere del
       mattino non c'e' piu', e il tocco si paga come una domanda dell'atleta, non dalla parte automatica.
     */-->
+    <!--/* L'ultimo allenamento è una casella della sua griglia (02/12, fragments/last-session :: fourthTile): l'attesa sta
+         dentro al bottone, al posto della frase, e non sotto, dove allungherebbe la casella. */-->
     <form th:action="@{'/dashboard/comment/' + ${box.id()}}" method="post" hx-disabled-elt="find button"
+          th:with="inATile=${box.name() == 'LAST_SESSION'}"
+          th:classappend="${inATile} ? 'metric-ask-form'"
           th:hx-post="@{'/dashboard/comment/' + ${box.id()}}"
           th:hx-target="'#comment-' + ${box.id()}" hx-swap="outerHTML"
-          th:hx-indicator="'#closing-' + ${box.id()}">
+          th:hx-indicator="${inATile} ? '#ask-' + ${box.id()} : '#closing-' + ${box.id()}">
         <!--/* Nel mock e' una tessera: la stella, e la domanda in grosso. La tessera intera e' il
              bottone (il bersaglio e' tutta lei), senza l'effetto dei bottoni e senza la riga «usa una interazione AI»
              (Luca, 29/09: «rimuovi effetto bottone dalla domanda e togli la scritta»). */-->
-        <button class="box-ask-tile" type="submit">
+        <button th:class="${inATile} ? 'metric-ask' : 'box-ask-tile'" th:id="${inATile} ? 'ask-' + ${box.id()}" type="submit">
             <span class="box-ask-icon" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
             <span class="box-ask-title" th:text="#{${box.askKey()}}">How am I doing so far?</span>
-                    </button>
+            <span class="muted htmx-indicator waiting-wrap" th:if="${inATile}">
+                <th:block th:replace="~{fragments/waiting :: wait('sheet', #{chat.typing})}"></th:block>
+            </span>
+        </button>
         <!--/* Il foglio, perche' la frase dice «Myono sta scrivendo»: e' il commento che arriva, non il pasto
              stimato (quello ha la padella). Ognuna di queste attese e' una chiamata vera al modello, di
              qualche secondo. */-->
-        <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}">
+        <span class="muted htmx-indicator waiting-wrap" th:id="'closing-' + ${box.id()}" th:unless="${inATile}">
             <th:block th:replace="~{fragments/waiting :: wait('sheet', #{chat.typing})}"></th:block>
         </span>
     </form>

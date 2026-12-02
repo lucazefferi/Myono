@@ -8504,6 +8504,33 @@ input, select, textarea { color-scheme: inherit; }
 /* Nella carta dell'ultima sessione una corsa con il battito ha cinque caselle (13/10: la durata c'e' sempre): l'ultima,
    la qualita', prende tutta la riga invece di restare sola su mezza. */
 .last-session-block > .metric-grid > .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* «Valuta questo allenamento» è la quarta casella dell'allenamento in cima (02/12, Luca: «Box valutazione allenamento fallo
+   diventare bottone con simbolo AI»): un bottone della casa, quindi la faccia, il bordino e lo spessore li dà la regola di
+   tutti i bottoni in fondo al foglio, e qui solo la forma della casella - la stella in alto, la frase sotto, alta quanto
+   le altre della riga. Mentre il modello scrive, la frase lascia il posto all'attesa, dentro al bottone. */
+.metric-grid > .metric-ask-slot { display: flex; min-width: 0; }
+.metric-ask-form { display: flex; flex: 1 1 auto; min-width: 0; }
+button.metric-ask {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+button.metric-ask .box-ask-icon { display: block; width: 24px; height: 24px; color: var(--accent-text); }
+button.metric-ask .box-ask-icon .ico { display: block; width: 24px; height: 24px; }
+button.metric-ask .waiting-wrap { margin-top: 0; font-size: 13.5px; }
+button.metric-ask.htmx-request .box-ask-title { display: none; }
 /* La tessera: la faccia della pagina, il fianco del suo stesso colore, l'ombra corta di una
    casella appoggiata sulla carta.
 

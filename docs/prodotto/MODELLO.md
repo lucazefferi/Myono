@@ -79,6 +79,10 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > resto - la parola dell'anello, i passi, una nota - aspetta le 13 o le 20. **L'ultimo allenamento si scrive solo con il suo
 > bottone**, «Valuta questo allenamento», nella spesa dell'atleta (`advice:asked-…`), e si mostra finché parla
 > dell'allenamento in cima.
+> **[02/12]** **Il voto di un allenamento non si chiede più al modello** (Luca: *«voto non si calcola più»*): la casella
+> «Qualità allenamento» lo chiedeva da sola, una chiamata automatica (`advice:effectiveness`) per ogni allenamento nuovo, e al
+> suo posto sull'allenamento in cima c'è il bottone «Valuta questo allenamento». `WorkoutEffectivenessService` non c'è più; i
+> voti scritti prima restano nella colonna `activities.effectiveness` e si mostrano.
 
 > **[19/11]** Il secondo controllo (la chiamata del modello che cerca diete, farmaci e diagnosi) non parte più su ogni commento
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le
@@ -688,8 +692,8 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   > perché non c'era un verdetto (il motivo della fine e la lunghezza, mai il testo).
 - **Quello che fermano le regole o il secondo controllo si riscrive** (`SafeRewrite`, dal 06/10 per ogni
   motivo): senza la parte che l'ha fermato, con il resto - consigli, numeri, tempi - com'era, e si ricontrolla;
-  se la prima riscrittura non passa, una seconda con il motivo nuovo. Vale per la chat, i commenti della home, il coach
-  della palestra e l'efficacia di una seduta.
+  se la prima riscrittura non passa, una seconda con il motivo nuovo. Vale per la chat, i commenti della home e il coach
+  della palestra (fino al 02/12 anche l'efficacia di una seduta, che non si chiede più).
   > **[01/12]** **Di nuovo due, la seconda solo quando la prima non passa** (Luca: *«Le proposte e i messaggi non devono
   > mai venire bloccati e basta ma ragionati e riproposti nella formula corretta»*). Le due chiamate in più le paga solo
   > una risposta che altrimenti l'atleta non avrebbe letto. Le istruzioni non dicono più al modello che è l'unica, ma che

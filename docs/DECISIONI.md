@@ -236,6 +236,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (14) — Una giornata intera sta nella parte automatica: il check-up prima del commento, l'alimentazione solo a richiesta, il buongiorno di Java, e un messaggio dopo ogni allenamento
 - 2026-12-01 (22) — Lo scarico in palestra è una proposta: «Esegui» parte con i carichi della scheda, e chiede se abbassarli
 - 2026-12-01 (23) — Il consiglio in testa ha i suoi momenti (check-up, sonno, 13, 20, allenamento, chat), e i bottoni li paga l'atleta
+- 2026-12-02 (1) — «Valuta questo allenamento» è la quarta casella dell'ultimo allenamento, e il voto non si calcola più
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -57116,3 +57117,25 @@ registri dei prossimi giorni.
 - **il bottone del cibo resta quello della (14)**, una riga senza corsia come una domanda (`nutrition-asked`); il bottone
   dell'ultimo allenamento e il consiglio dopo la chat sono `advice:asked-…`, e la parte automatica del giorno della (13) li
   lascia fuori, nel guardiano e nella pagina «Utenti».
+
+## 2026-12-02 (1) — «Valuta questo allenamento» è la quarta casella dell'ultimo allenamento, e il voto non si calcola più
+
+**Cosa c'era.** Sulla carta dell'ultima sessione la quarta casella era «Qualità allenamento», un voto in cinque parole
+(scarsa… ottima) che il modello scriveva da solo per ogni allenamento nuovo, dopo il disegno della Home: una chiamata
+automatica (`advice:effectiveness`, `WorkoutEffectivenessService`), nella parte automatica della spesa. E dal 01/12 (23) il
+commento dell'ultimo allenamento si scriveva solo con il bottone «Valuta questo allenamento», che stava in fondo alla
+carta, sotto la frase di Garmin: in produzione era una tessera senza la sua regola di stile, cerchiata da Luca.
+
+**Cosa si fa.** Luca, con la casella cerchiata: *«Box valutazione allenamento fallo diventare bottone con simbolo AI
+"valuta questo allenamento"»*, e scelto fra le due strade del mock: *«voto non si calcola più»*.
+- Sull'allenamento in cima la quarta casella è il bottone, con la stella in alto e la frase sotto, una tessera che si
+  preme (la materia dei bottoni). Toccato, la valutazione arriva sotto le caselle, nella spesa dell'atleta come dal 01/12
+  (`fragments/last-session :: fourthTile`, `box-comment :: askFor`).
+- Il voto non si chiede più: tolti `WorkoutEffectivenessService`, la rotta `/dashboard/effectiveness/{id}`, lo stato «da
+  chiedere» di `WorkoutRating` e `ActivityRepository.recordEffectiveness`. Una chiamata automatica in meno per ogni
+  allenamento nuovo, e una query in meno per allenamento senza voto sulla Home (il paragone con gli allenamenti simili).
+- Sugli allenamenti più vecchi (la piega «Il giorno prima») il voto scritto prima, se c'è, o «Non valutato»: la casella
+  resta, perché la palestra ha sempre quattro caselle.
+
+**Cosa resta, di proposito.** La colonna `activities.effectiveness` e i voti che ci sono: si mostrano, e toglierli
+vorrebbe una migrazione per niente. Il «Carica screen o file .FIT» resta com'era (*«comando per i file fit rimane così»*).

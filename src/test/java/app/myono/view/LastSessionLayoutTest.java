@@ -43,7 +43,7 @@ class LastSessionLayoutTest {
         int duration = gymGrid.indexOf("#{lastSession.duration}");
         int calories = gymGrid.indexOf("#{lastSession.calories}");
         int volume = gymGrid.indexOf("#{lastSession.volume}");
-        int quality = gymGrid.indexOf("fragments/effectiveness :: tile");
+        int quality = gymGrid.indexOf("last-session :: fourthTile");
         assertThat(duration).as("top left").isPositive();
         assertThat(duration).isLessThan(calories);
         assertThat(calories).as("then tonnage, bottom left").isLessThan(volume);
@@ -60,7 +60,7 @@ class LastSessionLayoutTest {
         assertThat(runGrid.indexOf("#{lastSession.pace}"))
                 .isLessThan(runGrid.indexOf("#{lastSession.hrZone}"));
         assertThat(runGrid.indexOf("#{lastSession.hrZone}"))
-                .isLessThan(runGrid.indexOf("fragments/effectiveness :: tile"));
+                .isLessThan(runGrid.indexOf("last-session :: fourthTile"));
     }
 
     @Test
@@ -96,8 +96,9 @@ class LastSessionLayoutTest {
         assertThat(card)
                 .as("the newest workout of all was half an answer for somebody who lifts and runs")
                 .doesNotContain("${lastSessionZone}");
-        // The grade travels per block, so two blocks cannot end up showing the same one.
-        assertThat(card).contains("rating=${block.rating()}, ratingActivityId=${block.activity().id()}");
+        // The grade travels per block, so two blocks cannot end up showing the same one; and only the newest has the button.
+        assertThat(card).contains("th:with=\"rating=${block.rating()}\"")
+                .contains("assessHere=${doneAt.first}");
     }
 
     /**
@@ -334,6 +335,8 @@ class LastSessionLayoutTest {
                 ".metric-grid",
                 // 13/10: la quinta casella di una corsa con il battito (la qualita') prende tutta la riga, solo sulla home.
                 ".last-session-block > .metric-grid > .metric:last-child:nth-child(odd)",
+                // 02/12: «Valuta questo allenamento» è la quarta casella dell'allenamento in cima, un bottone nella griglia.
+                ".metric-grid > .metric-ask-slot",
                 ".metric",
                 ".metric-label",
                 ".metric-value",

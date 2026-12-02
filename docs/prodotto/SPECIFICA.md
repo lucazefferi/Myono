@@ -1224,6 +1224,11 @@ informativo senza vendor lock-in.
 > allenamento si scrive solo con «Valuta questo allenamento»**, e resta finché parla dell'allenamento in cima. Il bottone
 > dell'allenamento e il consiglio dopo la chat contano nella tua spesa, non in quella dei consigli automatici
 > (`docs/DECISIONI.md`, 2026-12-01 (23)).
+> **[v4.675] (2026-12-02)** **«Valuta questo allenamento» è la quarta casella dell'ultimo allenamento**, con la stella dell'AI,
+> al posto di «Qualità allenamento» (Luca: *«Box valutazione allenamento fallo diventare bottone con simbolo AI»*); toccata, la
+> valutazione arriva sotto le caselle. **Il voto («Qualità allenamento») non si calcola più** (*«voto non si calcola più»*): era
+> una chiamata automatica al modello per ogni allenamento nuovo. I voti scritti prima restano sugli allenamenti più vecchi
+> (`docs/DECISIONI.md`, 2026-12-02 (1)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
@@ -2685,8 +2690,10 @@ informativo senza vendor lock-in.
 - **[v3.13] (2026-09-23) La carta dell'ultima seduta di palestra ha sempre quattro riquadri, fissi:**
   durata in alto a sinistra, calorie in alto a destra, tonnellaggio in basso a sinistra, qualità in
   basso a destra. Un valore che manca non toglie il riquadro: scrive cosa manca («Non stimate»,
-  «Corpo libero», «Dopo qualche seduta»). Serie e battito escono dalla carta: restano nella
+  «Corpo libero», «Non valutato»). Serie e battito escono dalla carta: restano nella
   cartolina da condividere (le serie) e nei dati dei coach. Le corse tengono la griglia di prima.
+  > **[v4.675] (2026-12-02)** Sull'allenamento in cima la quarta casella è il bottone «Valuta questo allenamento», non la
+  > qualità; sugli altri il voto scritto prima o «Non valutato» (era «Dopo qualche seduta»).
   > **[v3.13]** prima una seduta di palestra mostrava serie, durata, tonnellaggio (o zona) e qualità,
   > e un riquadro senza valore si toglieva, facendo scorrere gli altri.
 - **[v3.14] (2026-09-23) Le calorie di una seduta di palestra fatta nell'app vengono dal lavoro
@@ -2955,7 +2962,8 @@ informativo senza vendor lock-in.
 > dell'allenamento: era in minuti interi, «33min» (`docs/DECISIONI.md`, 2026-10-13 (5)).
 > **[v4.216] (2026-10-13)** **Sulla carta «Ultima sessione» una corsa ha distanza, durata, passo e qualità**: la durata non è
 > più un'alternativa a distanza e passo, e la qualità che non c'è ancora dice «Dopo qualche seduta». Il voto di un trail si
-> paragona anche con le corse, quello di un trekking con le camminate (`docs/DECISIONI.md`, 2026-10-13 (6)).
+> paragona anche con le corse, quello di un trekking con le camminate (`docs/DECISIONI.md`, 2026-10-13 (6)). **[v4.675]**
+> Dal 02/12 il voto non si calcola più: la qualità che non c'è dice «Non valutato».
 > **[v4.217] (2026-10-13)** **Il passo dal vivo è la velocità del telefono** (Doppler, smussata su sei secondi), non più
 > la media fra i punti GPS contati, e ogni punto ha l'ora in cui il telefono l'ha misurato; vale per la corsa e per le
 > ripetute (`docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`; `docs/DECISIONI.md`, 2026-10-13 (7)).

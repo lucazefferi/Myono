@@ -57,8 +57,10 @@
             <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
         </th:block>
     </th:block>
-    <th:block th:each="done : ${latest.sessions()}">
-        <th:block th:with="block=${done}, withDate=false">
+    <!--/* `assessHere`: l'allenamento in cima, di cui parla «Valuta questo allenamento» (02/12): la sua quarta casella è il
+         bottone (fourthTile). */-->
+    <th:block th:each="done, doneAt : ${latest.sessions()}">
+        <th:block th:with="block=${done}, withDate=false, assessHere=${doneAt.first}">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
         </th:block>
     </th:block>
@@ -97,9 +99,8 @@
       in the tone the athlete chose.
     */-->
     <!--/* Dal 01/12 il commento si scrive solo con il bottone (Luca: «si scrive solo quando l'utente clicca per avere una
-         valutazione sull'allenamento preciso»), nella spesa dell'atleta: la tessera sopra, la valutazione sotto. Il bottone
-         c'è solo con un allenamento, e resta per richiederla dopo i giri o lo sforzo detto. */-->
-    <th:block th:replace="~{fragments/box-comment :: askFor('LAST_SESSION')}"></th:block>
+         valutazione sull'allenamento preciso»), nella spesa dell'atleta. Dal 02/12 il bottone è la quarta casella dell'allenamento in cima
+         (fourthTile), e la valutazione arriva qui, sotto le caselle; resta per richiederla dopo i giri o lo sforzo detto. */-->
     <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
     <!--/* Sotto il commento non c'è più la richiesta degli screenshot (28/11, Luca: tolta, con la tessera del caricamento
          che dice «del dispositivo»): dal 22/11 c'era per l'ultimo allenamento con la sola distanza, il tempo e il passo, e
@@ -151,6 +152,33 @@
 
 </section>
 
+
+<!--/*
+  La quarta casella di un allenamento (02/12, Luca: «Box valutazione allenamento fallo diventare bottone con simbolo AI
+  "valuta questo allenamento"», e sul voto «non si calcola più»).
+
+  Sull'allenamento in cima (`assessHere`) è il bottone «Valuta questo allenamento»: una tessera che si preme, con la
+  stella, al posto di «Qualità allenamento». Toccato, la valutazione arriva sotto le caselle, nel riquadro del commento
+  (box-comment :: forBox), e si paga nella spesa dell'atleta. Fino al 02/12 era la casella del voto, che il modello
+  scriveva da solo per ogni allenamento nuovo, e il bottone stava in fondo alla carta.
+
+  Sugli altri il voto scritto prima, se c'è, o «Non valutato»: la casella resta, perché la palestra ha sempre quattro
+  caselle (TheGymCardAlwaysHasFourTilesTest) e una corsa dice cosa manca (ARunCardHasItsTimeAndGradeTest).
+*/-->
+<th:block th:fragment="fourthTile">
+    <li class="metric-ask-slot" th:if="${assessHere == true}">
+        <th:block th:replace="~{fragments/box-comment :: askFor('LAST_SESSION')}"></th:block>
+    </li>
+    <th:block th:unless="${assessHere == true}">
+        <th:block th:with="rating=${block.rating()}">
+            <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
+        </th:block>
+        <li class="metric" th:if="${block.rating() == null or !block.rating().exists()}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('ai')}"></span><span th:text="#{lastSession.effectiveness}">Session quality</span></span>
+            <span class="metric-value metric-missing" th:text="#{lastSession.effectiveness.none}">Not rated</span>
+        </li>
+    </th:block>
+</th:block>
 
 <!--/*
   One workout: its row, and its four figures.
@@ -306,16 +334,7 @@
             <span class="metric-value metric-missing" th:if="${block.volumeKg() == null}"
                   th:text="#{lastSession.missing.volume}">Not recorded</span>
         </li>
-        <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
-            <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
-        </th:block>
-        <!--/* E quando un voto non ci sara' ancora: troppo poco storico per paragonarla. Il riquadro
-             resta, e dice come si riempie. */-->
-        <li class="metric"
-            th:if="${block.rating() == null or (!block.rating().exists() and !block.rating().pending())}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('ai')}"></span><span th:text="#{lastSession.effectiveness}">Session quality</span></span>
-            <span class="metric-value metric-missing" th:text="#{lastSession.effectiveness.later}">After a few sessions</span>
-        </li>
+        <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
     </ul>
 
     <ul class="metric-grid" th:unless="${block.isGym()}">
@@ -349,21 +368,7 @@
                   th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
         </li>
 
-        <!--/*
-          The fourth figure, and the only one that is a judgement. The locals are assigned on a
-          wrapper, not on the tag that pulls the fragment in: th:replace outranks th:with and
-          would run first, handing the fragment nothing.
-        */-->
-        <th:block th:with="rating=${block.rating()}, ratingActivityId=${block.activity().id()}">
-            <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
-        </th:block>
-        <!--/* E quando un voto non c'e' ancora, come nella palestra: la casella resta e dice come si riempie (13/10, un trail
-             scritto a mano senza la qualita', e niente che dicesse perche'). */-->
-        <li class="metric"
-            th:if="${block.rating() == null or (!block.rating().exists() and !block.rating().pending())}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('ai')}"></span><span th:text="#{lastSession.effectiveness}">Session quality</span></span>
-            <span class="metric-value metric-missing" th:text="#{lastSession.effectiveness.later}">After a few sessions</span>
-        </li>
+        <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
     </ul>
 
     <!--/*

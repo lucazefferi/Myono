@@ -86,7 +86,6 @@ public class LastSessionsService {
 
     private final ActivityQueryRepository activities;
     private final WorkoutSessionRepository sessions;
-    private final WorkoutEffectivenessService effectiveness;
     private final HeartRateZoneCalculator zones;
     private final UserService users;
     private final AthleteResultService results;
@@ -94,12 +93,11 @@ public class LastSessionsService {
     private final app.myono.repository.PlannedSessionRepository planned;
 
     public LastSessionsService(ActivityQueryRepository activities,
-            WorkoutSessionRepository sessions, WorkoutEffectivenessService effectiveness,
+            WorkoutSessionRepository sessions,
             HeartRateZoneCalculator zones, UserService users, AthleteResultService results,
             AthleteClock clock, app.myono.repository.PlannedSessionRepository planned) {
         this.activities = activities;
         this.sessions = sessions;
-        this.effectiveness = effectiveness;
         this.zones = zones;
         this.users = users;
         this.results = results;
@@ -152,7 +150,9 @@ public class LastSessionsService {
             byDay.computeIfAbsent(day, key -> new ArrayList<>()).add(new LastSessionCard(
                     workout,
                     zoneBounds == null ? null : workout.zoneOf(zoneBounds),
-                    effectiveness.ratingFor(userId, workout),
+                    // Il voto scritto prima del 02/12, se c'è: da allora non se ne chiedono più (Luca: «voto non si calcola
+                    // più»), e al suo posto sull'allenamento in cima c'è «Valuta questo allenamento».
+                    app.myono.dto.WorkoutRating.of(workout.effectiveness()),
                     volumeIn(userId, workout),
                     RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)));
         }

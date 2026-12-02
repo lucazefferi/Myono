@@ -32,7 +32,6 @@ class TheUnpromptedShareIsOneRuleTest {
     @DisplayName("sono automatici i commenti, i messaggi della giornata e la domanda su una nota; il resto no")
     void theRowsThatCount() {
         assertThat(AiBudgetGuard.isUnprompted("advice:box-load")).isTrue();
-        assertThat(AiBudgetGuard.isUnprompted("advice:effectiveness")).isTrue();
         assertThat(AiBudgetGuard.isUnprompted("service:day-open")).isTrue();
         assertThat(AiBudgetGuard.isUnprompted("service:day-sleep")).isTrue();
         assertThat(AiBudgetGuard.isUnprompted("service:note-follow-up")).isTrue();

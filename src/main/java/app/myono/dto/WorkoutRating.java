@@ -3,38 +3,26 @@ package app.myono.dto;
 import app.myono.model.WorkoutEffectiveness;
 
 /**
- * What the last-session card knows about one workout's grade: the word, or whether to ask for it.
+ * Il voto di un allenamento sulla carta dell'ultima sessione: la parola, o niente.
  *
- * <p>Three states rather than a nullable grade, and the third one is the reason. A card with no
- * grade yet has to fetch it after the page paints — the same pattern the advice under each box uses,
- * because a model call belongs after the figures are on screen and not in front of them. But a
- * session with too little history behind it will <em>never</em> have a grade, and a tile that asks
- * for one on every single page load would be a request every time the athlete opens the app, for
- * ever, to be told no again.
+ * <p>Fino al 02/12 c'era un terzo stato, «da chiedere», e la casella chiedeva il voto al modello dopo il disegno della
+ * pagina, una chiamata automatica per ogni allenamento nuovo. Luca, il 02/12: <i>«voto non si calcola più»</i>: sulla
+ * casella c'è «Valuta questo allenamento», che scrive una valutazione quando l'atleta la chiede. Restano i voti scritti
+ * prima, nella colonna {@code activities.effectiveness}.
  *
- * <p>So the server decides, once, whether asking is worth it, and the tile only carries the
- * {@code hx-post} when it is.
- *
- * @param grade   the coach's word, or null when there is none yet
- * @param pending true when there is no grade but enough history for one to be worth asking for
+ * @param grade il voto, o null
  */
-public record WorkoutRating(WorkoutEffectiveness grade, boolean pending) {
+public record WorkoutRating(WorkoutEffectiveness grade) {
 
-    private static final WorkoutRating NONE = new WorkoutRating(null, false);
-    private static final WorkoutRating PENDING = new WorkoutRating(null, true);
+    private static final WorkoutRating NONE = new WorkoutRating(null);
 
-    /** Nothing to show and nothing to ask: too little history, or not this athlete's workout. */
+    /** Nessun voto. */
     public static WorkoutRating none() {
         return NONE;
     }
 
-    /** No grade yet, and enough behind this session to be worth asking the coach for one. */
-    public static WorkoutRating worthAsking() {
-        return PENDING;
-    }
-
     public static WorkoutRating of(WorkoutEffectiveness grade) {
-        return grade == null ? NONE : new WorkoutRating(grade, false);
+        return grade == null ? NONE : new WorkoutRating(grade);
     }
 
     public boolean exists() {

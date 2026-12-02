@@ -248,10 +248,10 @@ public enum SportType {
     }
 
     /**
-     * Lo sport che vale questo, per il programma e per il voto (13/10, Luca: «un allenamento di trail running sia
+     * Lo sport che vale questo, per il programma (13/10, Luca: «un allenamento di trail running sia
      * equiparato a un allenamento di corsa [...] stesso discorso per trekking e camminata normale»): la corsa e il trail,
-     * la camminata e il trekking. Null per gli altri. Lo leggono {@link #closes()} e il paragone della qualità
-     * ({@code WorkoutEffectivenessService}); i record, le gare e i dispositivi li tengono due ({@link #recordedAs}).
+     * la camminata e il trekking. Null per gli altri. Lo legge {@link #closes()}, e fino al 02/12 il paragone della
+     * qualità, che non c'è più; i record, le gare e i dispositivi li tengono due ({@link #recordedAs}).
      */
     public SportType twin() {
         return switch (this) {

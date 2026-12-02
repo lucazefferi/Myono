@@ -20,7 +20,8 @@ import app.myono.model.WorkoutEffectiveness;
  *
  * <p>La durata la carta di una corsa la toglieva apposta, «distanza e passo dicono già il tempo»; e la qualità, senza due
  * allenamenti dello stesso sport con cui paragonarla, spariva senza una parola - la palestra invece dice «Dopo qualche
- * seduta». Ora una corsa ha distanza, durata, passo e qualità, e la qualità che non c'è ancora dice come arriva.
+ * seduta». Ora una corsa ha distanza, durata, passo e qualità, e la qualità che non c'è lo dice
+ * (dal 02/12, con il voto che non si calcola più, «Non valutato»).
  */
 class ARunCardHasItsTimeAndGradeTest {
 
@@ -107,12 +108,12 @@ class ARunCardHasItsTimeAndGradeTest {
     }
 
     @Test
-    @DisplayName("senza un voto ancora, la casella della qualità resta e dice «Dopo qualche seduta»")
+    @DisplayName("senza un voto, la casella della qualità resta e dice «Non valutato» (dal 02/12 il voto non si calcola più)")
     void noGradeYetSaysSo() {
         String html = TheGymCardAlwaysHasFourTilesTest.render(new LastSessionCard(trail(), null, WorkoutRating.none(), null));
 
         assertThat(TheGymCardAlwaysHasFourTilesTest.labelsOf(html)).endsWith("Qualità allenamento");
-        assertThat(html).contains("Dopo qualche seduta");
+        assertThat(html).contains("Non valutato");
     }
 
     /** 6 km in 33:49, scritto a mano: il trail della cattura. */

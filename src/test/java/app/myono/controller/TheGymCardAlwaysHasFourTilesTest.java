@@ -71,20 +71,40 @@ class TheGymCardAlwaysHasFourTilesTest {
         assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
                 "Qualità allenamento");
         assertThat(html).contains("Non registrata").contains("Non stimate")
-                .contains("Non registrato").contains("Dopo qualche seduta");
+                .contains("Non registrato").contains("Non valutato");
     }
 
     @Test
-    @DisplayName("a corpo libero il tonnellaggio lo dice, e il voto in arrivo tiene il suo posto")
-    void bodyweightAndAPendingGrade() {
-        String html = render(new LastSessionCard(gym(600, 60), null,
-                WorkoutRating.worthAsking(), 0));
+    @DisplayName("a corpo libero il tonnellaggio lo dice")
+    void bodyweight() {
+        String html = render(new LastSessionCard(gym(600, 60), null, WorkoutRating.none(), 0));
 
         assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
                 "Qualità allenamento");
-        assertThat(html).contains("Corpo libero").doesNotContain("0 kg")
-                .as("un voto che sta per arrivare non si somma al riquadro di attesa")
-                .doesNotContain("Dopo qualche seduta");
+        assertThat(html).contains("Corpo libero").doesNotContain("0 kg");
+    }
+
+    /**
+     * Sull'allenamento in cima la quarta casella è «Valuta questo allenamento» (02/12, Luca: <i>«Box valutazione allenamento
+     * fallo diventare bottone con simbolo AI»</i>, e <i>«voto non si calcola più»</i>): un bottone con la stella, nella
+     * griglia, al posto della qualità; anche dove un voto scritto prima c'è.
+     */
+    @Test
+    @DisplayName("in cima la quarta casella è il bottone «Valuta questo allenamento», con la stella")
+    void theNewestAsksToBeAssessed() {
+        String html = process("fragments/last-session", "sessionBlock", context -> {
+            context.setVariable("block", new LastSessionCard(gym(4980, 520), null,
+                    WorkoutRating.of(WorkoutEffectiveness.GOOD), 7082));
+            context.setVariable("assessHere", true);
+            context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+        });
+        String grid = html.substring(html.indexOf("<ul class=\"metric-grid\""),
+                html.indexOf("</ul>", html.indexOf("<ul class=\"metric-grid\"")));
+
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio");
+        assertThat(grid).contains("<button class=\"metric-ask\"").contains("Valuta questo allenamento")
+                .contains("box-ask-icon").contains("hx-post=\"/dashboard/comment/last_session\"")
+                .doesNotContain("BUONA").doesNotContain("Qualità allenamento");
     }
 
     /**
@@ -122,52 +142,6 @@ class TheGymCardAlwaysHasFourTilesTest {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-09-22T18:42:00Z"),
                 SportType.STRENGTH.id(), null, seconds, null, null, null, null, null, null, null, kcal,
                 "IN_APP", UUID.randomUUID(), null, null, null);
-    }
-
-    /**
-     * Scan S-066: the tile waiting for the grade is replaced by the reply to its POST, and a coach
-     * that could not answer replied with nothing - the swap took the fourth square away. The reply
-     * now keeps the square and says the grade is not there.
-     */
-    @Test
-    @DisplayName("se il voto non arriva, il quarto riquadro resta e lo dice")
-    void aGradeThatDoesNotComeKeepsItsSquare() {
-        String reply = renderTile(app.myono.dto.WorkoutRating.of(null));
-
-        assertThat(reply).contains("metric").contains("Non disponibile ora");
-    }
-
-    /**
-     * Lo stesso, con il controller vero e il modello che scrive lui. La prova qui sopra mette
-     * {@code ratingAsked} da sé, quindi toglierlo dal controller la lasciava verde (S-128), e il
-     * quarto riquadro spariva di nuovo senza che niente lo dicesse.
-     */
-    @Test
-    @DisplayName("il controller vero, con un coach che non risponde: il quarto riquadro resta")
-    void theRealControllerKeepsTheSquare() {
-        UUID athlete = UUID.randomUUID();
-        app.myono.security.CurrentUserProvider current =
-                org.mockito.Mockito.mock(app.myono.security.CurrentUserProvider.class);
-        org.mockito.Mockito.when(current.get()).thenReturn(new app.myono.security.CurrentUser(
-                athlete, "a@b.c", "A", app.myono.model.Role.USER));
-        org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
-
-        String view = new WorkoutEffectivenessController(
-                org.mockito.Mockito.mock(app.myono.service.WorkoutEffectivenessService.class), current)
-                .grade(UUID.randomUUID(), model);
-        String reply = process("fragments/effectiveness", "tile",
-                context -> model.asMap().forEach(context::setVariable));
-
-        assertThat(view).isEqualTo("fragments/effectiveness :: tile");
-        assertThat(reply).contains("metric").contains("Non disponibile ora");
-    }
-
-    private static String renderTile(app.myono.dto.WorkoutRating rating) {
-        return process("fragments/effectiveness", "tile", context -> {
-            context.setVariable("rating", rating);
-            context.setVariable("ratingActivityId", UUID.randomUUID());
-            context.setVariable("ratingAsked", true);
-        });
     }
 
     /** Un blocco della carta, reso come lo rende la home; lo usa anche {@link TheWorkoutSaysWhereItsDetailsAreTest}. */

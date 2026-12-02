@@ -57,12 +57,11 @@ class TrainingDayGroupingTest {
         when(clock.zoneOf(eq(ATHLETE))).thenReturn(ROME);
         when(activities.since(eq(ATHLETE), any(Instant.class), anyInt())).thenReturn(List.of(rows));
 
-        WorkoutEffectivenessService grades = mock(WorkoutEffectivenessService.class);
         UserService users = mock(UserService.class);
         // No profile means no maximum heart rate, which means no zone. The service is written to
         // survive that, and this test is not about zones.
         when(users.getProfile(any())).thenThrow(new IllegalStateException("no profile"));
-        return new LastSessionsService(activities, mock(WorkoutSessionRepository.class), grades,
+        return new LastSessionsService(activities, mock(WorkoutSessionRepository.class),
                 mock(HeartRateZoneCalculator.class), users, results, clock, planned);
     }
 
