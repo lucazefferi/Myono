@@ -5299,6 +5299,22 @@ nella sua spesa, fuori dalla parte automatica (`advice:asked-…` o la corsia de
 **Se non si fa**: le modifiche sembrano arbitrarie, il test non si confronta con il precedente, e il commento del coach si
 paga due volte o non si vede.
 
+## 119. Gli anelli dei macro un pelo più sottili, e l'onda delle calorie con il loro neon e il loro spessore — *chiesto da Luca il 02/12, da implementare*
+
+Con la carta «Alimentazione» della v1.25.10 (Galassia): *«Un pelo più sottili gli anelli e la serpentina stesso effetto neon e
+stesso spessore degli anelli, la riga dritta grigia senza neon»*.
+- **Gli anelli dei tre macro** (`fragments/nutrition-card.html`, `macro-rings`) un pelo più sottili: lo spessore del tratto
+  scende di poco (circa un punto), lo stesso per i tre; l'alone arancione oltre l'obiettivo resta.
+- **L'onda delle calorie effettive** (`.nutrition-progress`, LE BARRE A ONDA in `app.css`) prende **lo stesso spessore
+  degli anelli dopo la riduzione** e **lo stesso effetto neon** che hanno gli anelli in Galassia (il `drop-shadow` sul
+  `<svg>` degli anelli, sul `::before` dell'onda). Il neon è di Galassia: va nel suo blocco in fondo ad `app.css`, e l'alone di
+  Bento resta quello che è (`NoGlowTest`). Lo spessore dell'onda cambia anche la maschera `--wave` (oggi tratto da 3 in un
+  pezzo alto 10): la curva resta continua, senza tacche, come dal 02/12 (v4.677).
+- **La linea dritta grigia** a destra dell'onda (la pista, `::after`) resta **senza neon**, grigia e sottile com'è.
+- Le altre barre a onda (la settimana in Home, il blocco del piano, la riserva del coach) prendono lo stesso spessore se
+  la regola è una sola (`TheBarsAreWavesTest`); il neon solo dove gli anelli ce l'hanno, cioè in Galassia.
+- Si guarda nei due stili e si mostra la cattura prima del push.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
