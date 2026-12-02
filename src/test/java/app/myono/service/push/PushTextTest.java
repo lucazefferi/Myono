@@ -34,4 +34,16 @@ class PushTextTest {
     void theTitleIsMyono() {
         assertThat(PushText.TITLE).isEqualTo("Myono");
     }
+
+    /**
+     * Le emoji sono emoji (02/12, la notifica su iPhone diceva «&#x1f44b;»): il filtro dell'HTML le scrive come codici numerici,
+     * e il testo della notifica li riporta ai caratteri; un «&amp;#x1f44b;» scritto davvero resta com'è.
+     */
+    @Test
+    @DisplayName("le emoji e i caratteri scritti come codici numerici tornano caratteri")
+    void theEmojiAreEmoji() {
+        assertThat(PushText.of("<p>Buongiorno Davide &#x1f44b; &#128170; pi&#249; forte</p>"))
+                .isEqualTo("Buongiorno Davide \uD83D\uDC4B \uD83D\uDCAA più forte.");
+        assertThat(PushText.of("<p>Scrivi &amp;#x1f44b; così</p>")).isEqualTo("Scrivi &#x1f44b; così.");
+    }
 }

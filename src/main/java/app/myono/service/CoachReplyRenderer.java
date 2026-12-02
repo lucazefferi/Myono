@@ -181,9 +181,12 @@ public class CoachReplyRenderer {
      * <p>{@code &amp;amp;} last, and that ordering is the whole correctness of it: doing it first
      * would turn {@code &amp;amp;lt;} into {@code &lt;} and hand a tag back to a caller who has just
      * been promised there are none.
+     *
+     * <p>E i codici numerici, prima di {@code &amp;amp;} per la stessa ragione (02/12): il filtro scrive le emoji e le lettere
+     * accentate come {@code &#x1f44b;} o {@code &#249;}, e la notifica su iPhone mostrava il codice al posto dell'emoji.
      */
     private static String unescape(String text) {
-        return text
+        return numeric(text)
                 .replace("&#39;", "'")
                 .replace("&apos;", "'")
                 .replace("&quot;", "\"")
@@ -191,5 +194,25 @@ public class CoachReplyRenderer {
                 .replace("&lt;", "<")
                 .replace("&gt;", ">")
                 .replace("&amp;", "&");
+    }
+
+    /** Un codice numerico, decimale o esadecimale. */
+    private static final java.util.regex.Pattern NUMERIC_ENTITY =
+            java.util.regex.Pattern.compile("&#(?:[xX]([0-9a-fA-F]{1,6})|([0-9]{1,7}));");
+
+    /** I codici numerici come caratteri; uno che non è un carattere valido resta com'è. */
+    private static String numeric(String text) {
+        if (text.indexOf("&#") < 0) {
+            return text;
+        }
+        Matcher found = NUMERIC_ENTITY.matcher(text);
+        StringBuilder out = new StringBuilder(text.length());
+        while (found.find()) {
+            int code = found.group(1) != null ? Integer.parseInt(found.group(1), 16) : Integer.parseInt(found.group(2));
+            String decoded = Character.isValidCodePoint(code) && code != 0 ? new String(Character.toChars(code)) : found.group();
+            found.appendReplacement(out, Matcher.quoteReplacement(decoded));
+        }
+        found.appendTail(out);
+        return out.toString();
     }
 }
