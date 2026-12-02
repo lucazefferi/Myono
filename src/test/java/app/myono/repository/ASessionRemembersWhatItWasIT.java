@@ -41,8 +41,12 @@ class ASessionRemembersWhatItWasIT extends DatabaseIntegrationTestBase {
         UUID run = session(athlete);
 
         eases.remember(athlete, run, new BigDecimal("8.0"), null, new BigDecimal("6.4"), null);
-        assertThat(eases.of(athlete, List.of(run))).containsExactly(
-                Map.entry(run, new Ease(new BigDecimal("8.0"), null, new BigDecimal("6.4"), null)));
+        Map<UUID, Ease> first = eases.of(athlete, List.of(run));
+        assertThat(first).containsOnlyKeys(run);
+        assertThat(first.get(run)).usingRecursiveComparison().ignoringFields("easedAt")
+                .isEqualTo(new Ease(new BigDecimal("8.0"), null, new BigDecimal("6.4"), null));
+        // L'ora dell'alleggerimento si scrive e si rilegge (01/12): un dolore rivalutato dopo lo decide di nuovo.
+        assertThat(first.get(run).easedAt()).isNotNull();
 
         eases.remember(athlete, run, new BigDecimal("8.0"), null, new BigDecimal("4.0"), null);
         Ease now = eases.of(athlete, List.of(run)).get(run);
@@ -60,7 +64,10 @@ class ASessionRemembersWhatItWasIT extends DatabaseIntegrationTestBase {
 
         eases.remember(athlete, hyrox, null, (short) 60, null, (short) 45);
 
-        assertThat(eases.of(athlete, List.of(hyrox)).get(hyrox)).isEqualTo(new Ease(null, (short) 60, null, (short) 45));
+        Ease read = eases.of(athlete, List.of(hyrox)).get(hyrox);
+        assertThat(read).usingRecursiveComparison().ignoringFields("easedAt")
+                .isEqualTo(new Ease(null, (short) 60, null, (short) 45));
+        assertThat(read.easedAt()).isNotNull();
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
