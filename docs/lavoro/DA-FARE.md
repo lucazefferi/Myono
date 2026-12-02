@@ -5261,8 +5261,9 @@ singolo mentre si esegue. Il coach parla a fine seduta (già così dal 02/11 per
 gli esercizi con le serie fatte e non fatte e i carichi, e il commento del coach di fine seduta, scritto da solo
 (`WorkoutSessionService.summarise`). **Lo stesso commento** è quello che la Home mostra sotto l'ultimo allenamento: oggi la
 carta ha «Valuta questo allenamento» (DECISIONI 2026-12-02 (1) e (2)); per una seduta di palestra fatta nell'app il testo
-della Home è il riassunto già scritto, senza pagare una seconda chiamata, e il bottone resta per gli altri sport. Da decidere
-nella sessione: chi paga il commento di fine seduta (oggi la corsia del servizio) ora che si scrive sempre.
+della Home è il riassunto già scritto, senza pagare una seconda chiamata, e il bottone resta per gli altri sport. **Lo paga
+l'atleta, come una domanda al coach** (Luca, 02/12: *«Quel commento lo paga l'utente come se fosse una domanda al coach»*):
+nella sua spesa, fuori dalla parte automatica (`advice:asked-…` o la corsia delle domande), non nella corsia del servizio.
 
 **Se non si fa**: le modifiche sembrano arbitrarie, il test non si confronta con il precedente, e il commento del coach si
 paga due volte o non si vede.
