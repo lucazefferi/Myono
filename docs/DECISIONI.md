@@ -1033,6 +1033,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
 - 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 - 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
+- 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
 
 ### Mobile e integrazioni
 
@@ -57206,3 +57207,25 @@ telefono si registra (nel registro di Railway `POST /api/notifiche/dispositivo`)
 `CoachReplyRenderer.toPlainText` - da cui passa il testo della notifica - toglieva solo i nomi (`&amp;`, `&#39;`…). Ora decodifica
 anche i codici numerici, prima di `&amp;` per la stessa ragione degli altri: `&amp;#x1f44b;` resta il testo `&#x1f44b;`
 (`PushTextTest.theEmojiAreEmoji`). Vale per ogni testo che passa da lì: il riassunto della Home e il prompt compresi.
+
+## 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
+
+Luca, 02/12, con la carta «Alimentazione» della v1.25.10 in Galassia: *«Un pelo più sottili gli anelli e la serpentina stesso
+effetto neon e stesso spessore degli anelli, la riga dritta grigia senza neon»* (DA-FARE §119).
+
+**Cosa cambia.**
+- **Gli anelli dei tre macro**: il tratto passa da 5 a 4,3 su 44 in Bento (da 7,3 a 6,25 punti sull'anello da 64) e da 4,5 a 3,8
+  in Galassia (da 6,5 a 5,5). L'alone arancione oltre l'obiettivo resta.
+- **Ogni barra a onda** (le calorie, la settimana in Home, il blocco del piano, la riserva del coach, le barre degli admin) ha il
+  tratto degli anelli di Galassia: 5,5 punti invece di 3, in un pezzo alto 14 invece di 10 perché la curva non tocchi i bordi.
+  La regola è una sola (`--wave`), e la barra piena è una linea dello stesso spessore.
+- **Il neon dell'onda delle calorie, solo in Galassia**: un secondo strato della maschera (`--wave-glow`), la stessa onda
+  sfumata, che fa l'alone nel colore dell'onda. **Non un `drop-shadow`**: un filtro su un elemento con la maschera si disegna
+  prima della maschera, e la maschera se lo mangia. Lo strato si allarga di otto punti sopra e sotto; piena, la barra è una linea
+  senza maschera, e l'alone è un'ombra. La pista grigia a destra (`::after`) resta senza neon, e Bento resta piatto.
+
+**Cosa non si fa.** Il neon solo sull'onda delle calorie, quella della richiesta: le altre barre a onda prendono lo spessore, non
+l'alone. Niente si anima: l'alone è un'immagine ferma nella maschera, e l'ingresso resta il ritaglio di sempre.
+
+**Prove**: `TheBarsAreWavesTest` dice il pezzo alto 14; guardato in Galassia e in Bento sulla carta dell'alimentazione, con la
+barra ingrandita a quattro volte.

@@ -269,7 +269,12 @@
   /* L'onda delle barre di avanzamento (01/12): un periodo da 46 per 10 punti - sette gobbe su e sette giù su una barra piena del
      telefono (Luca: «portiamolo a 7 e 7»; erano dieci) - la maschera di LE BARRE A ONDA. La curva va oltre i due bordi
      del pezzo (02/12): tagliata lì, il tratto spesso finiva dritto e a ogni ripetizione c'era una tacca. */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='10'%3E%3Cpath d='M-46 5 C-34.5 1.4 -34.5 1.4 -23 5 S-11.5 8.6 0 5 S11.5 1.4 23 5 S34.5 8.6 46 5 S57.5 1.4 69 5 S80.5 8.6 92 5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E");
+  /* Dal 02/12 il tratto è quello degli anelli dei macro in Galassia (Luca: «la serpentina stesso effetto neon e stesso
+     spessore degli anelli», DA-FARE §119): 5,5 punti, in un pezzo alto 14 perché la curva non tocchi i bordi. */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='14'%3E%3Cpath d='M-46 7 C-34.5 3.4 -34.5 3.4 -23 7 S-11.5 10.6 0 7 S11.5 3.4 23 7 S34.5 10.6 46 7 S57.5 3.4 69 7 S80.5 10.6 92 7' fill='none' stroke='black' stroke-width='5.5'/%3E%3C/svg%3E");
+  /* Il neon dell'onda in Galassia: la stessa onda, sfumata, in un pezzo più alto. È un secondo strato della maschera, non un
+     drop-shadow: un filtro su un elemento con la maschera si disegna prima della maschera, e la maschera se lo mangia. */
+  --wave-glow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='30'%3E%3Cfilter id='g' filterUnits='userSpaceOnUse' x='-60' y='0' width='170' height='30'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3Cpath d='M-46 15 C-34.5 11.4 -34.5 11.4 -23 15 S-11.5 18.6 0 15 S11.5 11.4 23 15 S34.5 18.6 46 15 S57.5 11.4 69 15 S80.5 18.6 92 15' fill='none' stroke='black' stroke-width='8' filter='url(%23g)'/%3E%3C/svg%3E");
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
@@ -8775,7 +8780,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .macro-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 4px; text-align: center; }
 .macro-ring-dial { position: relative; display: block; width: 64px; height: 64px; }
 .macro-ring-dial svg { display: block; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
-.macro-ring-dial circle { fill: none; stroke-width: 5; }
+/* Un pelo più sottili (Luca, 02/12, DA-FARE §119): 4,3 su 44 è un tratto da 6,25 punti sull'anello da 64, era 7,3. */
+.macro-ring-dial circle { fill: none; stroke-width: 4.3; }
 .macro-ring-track { stroke: var(--field); }
 .macro-ring-arc { stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-linecap: round; }
 /* Oltre l'obiettivo l'anello resta nel suo colore e prende un alone arancione (Luca, 01/12, sull'anello tutto arancione: «Non
@@ -8956,7 +8962,7 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .condition-numbers.readiness-roomy .tile-bar.macro-track,
 .admin-users .admin-period-bar .ai-left-track {
   position: relative;
-  height: 10px;
+  height: 14px;
   border-radius: 0;
   background: none;
   overflow: visible;
@@ -8969,14 +8975,14 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   position: absolute;
   inset: 0;
   background: var(--bar);
-  -webkit-mask: var(--wave) left center / 46px 10px repeat-x;
-  mask: var(--wave) left center / 46px 10px repeat-x;
+  -webkit-mask: var(--wave) left center / 46px 14px repeat-x;
+  mask: var(--wave) left center / 46px 14px repeat-x;
 }
 .macro-fill::after,
 .ai-left-fill::after {
   content: "";
   position: absolute;
-  top: 4px;
+  top: 6px;
   left: calc(100% + 4px);
   width: calc(100% * (100 - var(--f, 100)) / var(--f, 100) - 4px);
   height: 2px;
@@ -8987,9 +8993,9 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
    dell'onda, senza maschera. Anche oltre l'obiettivo, dove la barra resta piena. */
 .macro-fill.fill-100::before,
 .ai-left-fill.fill-100::before {
-  top: 4px;
+  top: 4.25px;
   bottom: auto;
-  height: 3px;
+  height: 5.5px;
   border-radius: 999px;
   -webkit-mask: none;
   mask: none;
@@ -21834,7 +21840,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .nutrition-progress-track > .macro-fill { --bar: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 /* Oltre l'obiettivo il numero perde il gradiente e diventa arancione; la barra resta nei due colori. */
 :root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value.is-over { background: none; color: var(--over); }
-:root[data-style="galassia"] .macro-ring-arc { stroke-width: 4.5; }
+:root[data-style="galassia"] .macro-ring-arc { stroke-width: 3.8; }
 /* Il neon degli anelli in Galassia (Luca, 01/12: «Mancano effetti neon agli anelli in galassia»): tre aloni nel colore del macro
    sull'SVG intero - Safari non li disegna sull'arco - e una foschia dello stesso colore al centro, come l'anello delle calorie
    del 14/11. Oltre l'obiettivo l'alone è arancione. Gli anelli sono fermi: niente si ridisegna. */
@@ -21857,6 +21863,22 @@ details.plan-create-exercise-card[data-block-kind][open] {
     drop-shadow(0 0 2px var(--over))
     drop-shadow(0 0 6px color-mix(in srgb, var(--over) 85%, transparent))
     drop-shadow(0 0 12px color-mix(in srgb, var(--over) 45%, transparent));
+}
+/* L'onda delle calorie con il neon degli anelli (Luca, 02/12, DA-FARE §119): il secondo strato della maschera (--wave-glow) è
+   l'alone, nel colore dell'onda; lo strato si allarga di otto punti sopra e sotto. La pista dritta a destra (::after) resta
+   grigia e senza neon. Piena, la barra è una linea, senza maschera: l'alone è un'ombra. */
+:root[data-style="galassia"] .nutrition-progress-track > .macro-fill::before {
+  inset: -8px 0;
+  -webkit-mask: var(--wave) left center / 46px 14px repeat-x, var(--wave-glow) left center / 46px 30px repeat-x;
+  mask: var(--wave) left center / 46px 14px repeat-x, var(--wave-glow) left center / 46px 30px repeat-x;
+}
+:root[data-style="galassia"] .nutrition-progress-track > .macro-fill.fill-100::before {
+  inset: auto 0;
+  top: 4.25px;
+  height: 5.5px;
+  -webkit-mask: none;
+  mask: none;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 /* L'ingresso in Galassia (il ridisegno del 28/11): l'icona del passo nei due colori con il suo alone, le tessere scelte

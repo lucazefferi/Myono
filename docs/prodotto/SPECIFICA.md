@@ -1238,6 +1238,9 @@ informativo senza vendor lock-in.
 > **[v4.677] (2026-12-02)** **Le barre a onda si riempiono scoprendosi**: l'onda è già disegnata alla sua misura e si scopre da
 > sinistra fino al suo punto, come una curva sola; prima la barra intera si allargava da zero e le gobbe si stiravano. La linea
 > sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.
+> **[v4.678] (2026-12-02)** **Gli anelli dei macro sono un pelo più sottili, e l'onda ha il loro spessore**: le barre a onda
+> passano da un tratto di 3 punti a uno di 5,5, quello degli anelli in Galassia. In Galassia l'onda delle calorie ha anche il
+> loro neon, nel suo colore; la linea grigia dritta a destra resta senza (`docs/DECISIONI.md`, 2026-12-02 (4)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

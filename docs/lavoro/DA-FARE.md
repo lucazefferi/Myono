@@ -5299,7 +5299,7 @@ nella sua spesa, fuori dalla parte automatica (`advice:asked-…` o la corsia de
 **Se non si fa**: le modifiche sembrano arbitrarie, il test non si confronta con il precedente, e il commento del coach si
 paga due volte o non si vede.
 
-## 119. Gli anelli dei macro un pelo più sottili, e l'onda delle calorie con il loro neon e il loro spessore — *chiesto da Luca il 02/12, da implementare*
+## 119. Gli anelli dei macro un pelo più sottili, e l'onda delle calorie con il loro neon e il loro spessore — *fatto il 02/12 (DECISIONI 2026-12-02 (4))*
 
 Con la carta «Alimentazione» della v1.25.10 (Galassia): *«Un pelo più sottili gli anelli e la serpentina stesso effetto neon e
 stesso spessore degli anelli, la riga dritta grigia senza neon»*.
