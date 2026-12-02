@@ -13,3 +13,7 @@
 # non una chiave. Trovato il 23/11 dalla CI della PR di mobile-myono, rosso anche sulle PR prima. Ok di Luca del 23/11
 # («Sì, aggiungila»).
 8ac8efb6d0e9ac05688f734024bc7812edc317c4:src/test/java/app/myono/config/OriginGateTest.java:generic-api-key:41
+#Chiave RSA generata dinamicamente esclusivamente per i test:
+#non è una credenziale Firebase reale
+09b6adf5d5dd758e06ab8f0dcb40cea38026d75a:src/test/java/app/myono/service/push/FcmSenderTest.java:private-key:43
+2bb1678e7bac28c5f8880b698ba8fbce146296dd:src/test/java/app/myono/service/push/FcmSenderTest.java:private-key:43
