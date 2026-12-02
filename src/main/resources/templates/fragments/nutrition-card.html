@@ -1025,7 +1025,8 @@
   ---------- lo storico: la testata e il corpo del foglio #settimana ----------
 
   Reso dentro al foglio quando arriva aperto, e da solo per lo scambio (DietPlanController.history, GET /diet/storico): la
-  testata con l'occhiello del periodo, il selettore Macro / Kcal, le medie, le linguette S · M · All, il grafico e le righe.
+  testata con l'occhiello del periodo, il grafico «Deficit e surplus» con le linguette S · M · Tutto, i cinque bottoni dello
+  storico (ALL e i quattro numeri), la media, il grafico e le righe.
   Senza parametri, i dati nel modello: nutritionTrend, foodPage.
 */-->
 <th:block th:fragment="history"
@@ -1056,9 +1057,9 @@
                 <h3 class="balance-trend-h" th:text="#{nutrition.balance.title}">Deficit and surplus</h3>
                 <nav class="phone-ranges" th:attr="aria-label=#{phone.history.range}">
                         <a th:each="r : ${T(app.myono.dto.PhoneHistoryView.Range).values()}" class="phone-range"
-                       th:href="@{${foodPage}(settimana=true, vista=${r.code()}, grafico=${t.figure().code()})}"
+                       th:href="@{${foodPage}(settimana=true, vista=${r.code()})}"
                        hx-target="#storico" hx-swap="innerHTML"
-                       th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()}, grafico=${t.figure().code()})},
+                       th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()})},
                                 aria-current=${r == t.range()} ? 'page' : null,
                                 aria-label=#{${'phone.history.range.' + r.code() + '.long'}}"
                        th:text="#{${'phone.history.range.' + r.code()}}">S</a>
@@ -1131,36 +1132,38 @@
                 The chart starts on 1 December.</p>
         </section>
 
-        <nav class="phone-figures" th:attr="aria-label=#{nutrition.trend.figures}">
-            <a th:each="f : ${T(app.myono.dto.NutritionTrendView.Figure).values()}" class="programme-pill phone-figure"
-               th:href="@{${foodPage}(settimana=true, vista=${t.range().code()}, grafico=${f.code()})}"
-               hx-target="#storico" hx-swap="innerHTML"
-               th:attr="hx-get=@{/diet/storico(da=${da}, vista=${t.range().code()}, grafico=${f.code()})},
-                        aria-current=${f == t.figure()} ? 'page' : null">
-                <span th:replace="~{fragments/icons :: icon(${f.name() == 'MACRO'} ? 'bars' : 'flame')}"></span>
-                <span th:text="#{${'nutrition.trend.figure.' + f.code()}}">Macros</span>
-            </a>
-        </nav>
-
-        <div class="phone-trend-top">
-            <p class="trend-head">
-                <span class="trend-now" data-countup="thousands" th:text="${t.averageKcal()}">3146</span>
-                <span class="trend-since" th:text="#{nutrition.trend.perDay}">kcal a day, on average</span>
-            </p>
-        </div>
-
+        <!--/*
+          ---------- lo storico: un grafico solo, cinque bottoni (02/12, DA-FARE §117) ----------
+          Luca: «sposta le calorie nello stesso grafico del macro con 5 bottoni: all, proteine, carboidrati, grassi, kcal [...] Di
+          default aperto su all con tutti i grafici assieme, cliccando i singoli bottoni si evidenzia solo quello relativo e gli
+          altri diventano grigi e tratteggiati». Il server disegna tutte e quattro le curve e tutte le medie; il bottone lo
+          sceglie la pagina («Lo storico a cinque bottoni» in app.js), che mette data-picked sulla sezione, accende la sua
+          curva, spegne le altre e scopre la sua media. Senza script i bottoni non ci sono e si vede ALL.
+        */-->
+        <section class="macro-history" data-macro-history>
         <p class="muted trend-empty" th:unless="${t.hasData()}" th:text="#{nutrition.trend.empty}">No meals logged.</p>
 
         <th:block th:if="${t.hasData()}">
-            <ul class="trend-tiles" th:if="${t.isMacro()}">
-                <li class="macro-carbs"><span class="k" th:text="#{nutrition.trend.carbs}">Carbs</span>
-                    <span class="v"><th:block th:text="${t.averageCarbs()}">297</th:block><small>g</small></span></li>
-                <li class="macro-protein"><span class="k" th:text="#{nutrition.macro.protein}">Protein</span>
-                    <span class="v"><th:block th:text="${t.averageProtein()}">157</th:block><small>g</small></span></li>
-                <li class="macro-fat"><span class="k" th:text="#{nutrition.macro.fat}">Fat</span>
-                    <span class="v"><th:block th:text="${t.averageFat()}">144</th:block><small>g</small></span></li>
-            </ul>
-            <ul class="trend-tiles is-two" th:unless="${t.isMacro()}" th:with="hi=${t.highest()}, lo=${t.lowest()}">
+            <div class="macro-picks" role="group" th:attr="aria-label=#{nutrition.trend.figures}">
+                <button type="button" class="macro-pick is-all" data-macro-pick="all" aria-pressed="true"
+                        th:attr="aria-label=#{nutrition.trend.pick.allSaid}" th:text="#{nutrition.trend.pick.all}">ALL</button>
+                <button th:each="m : ${ {'protein', 'carbs', 'fat', 'kcal'} }" type="button" class="macro-pick"
+                        th:classappend="'macro-' + ${m}" aria-pressed="false"
+                        th:attr="data-macro-pick=${m}, aria-label=#{${'nutrition.macro.' + m}}">
+                    <span th:replace="~{fragments/icons :: icon(${m == 'kcal'} ? 'flame' : ${m})}"></span>
+                </button>
+            </div>
+
+            <!--/* La media sopra il grafico: delle calorie su ALL e sulla fiamma, del macro scelto sugli altri. */-->
+            <p class="trend-head" data-for="all kcal">
+                <span class="trend-now" data-countup="thousands" th:text="${t.averageKcal()}">3146</span>
+                <span class="trend-since" th:text="#{nutrition.trend.perDay}">kcal a day, on average</span>
+            </p>
+            <p class="trend-head" th:each="m : ${ {'protein', 'carbs', 'fat'} }" th:attr="data-for=${m}" hidden>
+                <span class="trend-now" th:text="${t.averageOf(m)}">156</span>
+                <span class="trend-since" th:text="#{${'nutrition.trend.perDay.' + m}}">g of protein a day, on average</span>
+            </p>
+            <ul class="trend-tiles is-two" data-for="kcal" hidden th:with="hi=${t.highest()}, lo=${t.lowest()}">
                 <li><span class="k" th:text="#{nutrition.trend.highest}">Highest</span>
                     <span class="v" th:text="${hi.kcalRounded()}">3865</span>
                     <span class="w" th:text="${when.formatDate(hi.from(), t.rowPattern())}">Mon 26/10</span></li>
@@ -1168,53 +1171,62 @@
                     <span class="v" th:text="${lo.kcalRounded()}">2165</span>
                     <span class="w" th:text="${when.formatDate(lo.from(), t.rowPattern())}">Sat 24/10</span></li>
             </ul>
+            <!--/* Quattro serie: la legenda a pallini sopra il grafico (la regola dei grafici), solo su ALL. */-->
+            <ul class="chart-legend macro-legend" data-for="all">
+                <li class="macro-protein" th:text="#{nutrition.trend.legend.protein}">protein</li>
+                <li class="macro-carbs" th:text="#{nutrition.trend.legend.carbs}">carbs</li>
+                <li class="macro-fat" th:text="#{nutrition.trend.legend.fat}">fat</li>
+                <li class="macro-kcal" th:text="#{nutrition.trend.legend.kcal}">kcal · right-hand scale</li>
+            </ul>
 
             <!--/* Le curve si disegnano da sinistra e accendono i pallini che incontrano, ogni volta che il foglio si apre o cambia
                  vista (Luca, 23/10: «I grafici e i valori devono sempre presentare animazione di crescita»; 07/11: «non carica
                  più il grafico con l'animazione nel tempo»): data-when-seen senza data-seen-once, il disegno del grafico del
-                 telefono. Da ferme sono intere. */-->
+                 telefono. Da ferme sono intere. I grammi a sinistra, le calorie a destra (1k, 2k…). */-->
             <div class="chart-touch" data-chart-touch>
             <div th:replace="~{fragments/chart-touch :: bubble}"></div>
             <svg class="trend-chart nutrition-chart" viewBox="0 0 320 138" role="img" data-when-seen tabindex="0"
-                 th:attr="aria-label=${t.isMacro()} ? #{nutrition.trend.chartMacro} : #{nutrition.trend.chartKcal}">
+                 th:attr="aria-label=#{nutrition.trend.chart}">
                 <g th:each="rule : ${t.grid()}">
                     <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
                     <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
                           th:attr="y=${rule.y()}" th:text="${rule.label()}">100</text>
+                    <text class="trend-grid-label is-kcal" x="305" text-anchor="start" dominant-baseline="middle"
+                          th:attr="y=${rule.y()}" th:text="${rule.kcal()}">1k</text>
                 </g>
-                <th:block th:if="${t.isMacro()}">
-                    <g th:each="m : ${ {'carbs', 'protein', 'fat'} }" th:class="'macro-' + ${m}">
-                        <path class="macro-line" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
-                              th:if="${t.hasCurve()}" th:attr="d=${t.path(m)}"/>
-                        <circle class="macro-dot" r="3.5" th:each="dot, it : ${t.dots(m)}"
-                                th:classappend="${t.lightsAt(dot)} + (${it.last} ? ' is-last' : '')"
-                                th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
-                    </g>
-                </th:block>
-                <th:block th:unless="${t.isMacro()}">
-                    <path class="trend-line" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
-                          th:if="${t.hasCurve()}" th:attr="d=${t.path('kcal')}"/>
-                    <circle class="trend-dot" r="4" th:each="dot, it : ${t.dots('kcal')}"
+                <g th:each="m : ${ {'carbs', 'protein', 'fat', 'kcal'} }" class="macro-series" th:classappend="'macro-' + ${m}"
+                   th:attr="data-series=${m}">
+                    <path class="macro-line" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
+                          th:if="${t.hasCurve()}" th:attr="d=${t.path(m)}"/>
+                    <circle class="macro-dot" r="3.5" th:each="dot, it : ${t.dots(m)}"
                             th:classappend="${t.lightsAt(dot)} + (${it.last} ? ' is-last' : '')"
                             th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
-                </th:block>
+                </g>
                 <text class="trend-grid-label" y="134" text-anchor="middle" th:each="tick : ${t.ticks()}"
                       th:attr="x=${tick.x()}" th:text="${#strings.toUpperCase(when.formatDate(tick.from(), t.tickPattern()))}">VEN</text>
                 <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="122"/>
                 <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
             </svg>
-            <!--/* I punti che il dito trova (22/11): il giorno, la settimana o il mese, le kcal, e con i macro i tre grammi. */-->
-            <ol class="chart-points" hidden>
-                <li th:each="dot, at : ${t.dots(t.isMacro() ? 'carbs' : 'kcal')}" th:with="p=${t.points()[at.index]}"
-                    th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+            <!--/* I punti che il dito trova (22/11): il giorno, la settimana o il mese, le kcal e i tre grammi. Il punto acceso sta
+                 sulla curva delle calorie, e con un bottone scelto su quella del suo numero (data-y-*, data-value-*: il dito li
+                 legge dalla sezione con data-picked). */-->
+            <ol class="chart-points" hidden
+                th:with="pr=${t.dots('protein')}, ca=${t.dots('carbs')}, fa=${t.dots('fat')}, pts=${t.points()}">
+                <li th:each="dot, at : ${t.dots('kcal')}" th:with="p=${pts[at.index]}"
+                    th:attr="data-x=${dot.x()}, data-y=${dot.y()}, data-y-kcal=${dot.y()}, data-y-protein=${pr[at.index].y()},
+                             data-y-carbs=${ca[at.index].y()}, data-y-fat=${fa[at.index].y()}">
                     <span data-when th:text="${when.formatDate(p.from(), t.rowPattern())}">lun 03/08</span>
                     <span data-value th:text="${p.kcalRounded()} + ' kcal'">2100 kcal</span>
-                    <span data-sub th:if="${t.isMacro()}"
+                    <span data-value-protein th:text="${p.proteinRounded()} + ' g ' + #{nutrition.trend.legend.protein}">150 g protein</span>
+                    <span data-value-carbs th:text="${p.carbsRounded()} + ' g ' + #{nutrition.trend.legend.carbs}">250 g carbs</span>
+                    <span data-value-fat th:text="${p.fatRounded()} + ' g ' + #{nutrition.trend.legend.fat}">60 g fat</span>
+                    <span data-sub
                           th:text="${p.carbsRounded()} + ' C · ' + ${p.proteinRounded()} + ' P · ' + ${p.fatRounded()} + ' G'">250 C · 150 P · 60 G</span>
                 </li>
             </ol>
             </div>
         </th:block>
+        </section>
 
         <th:block th:if="${t.hasData()}">
             <h3 class="trend-rows-h"><th:block th:text="#{${'nutrition.trend.rows.' + t.unit().name()}}">The days</th:block><span
@@ -1227,11 +1239,9 @@
                           th:text="#{nutrition.history.nothing}">nothing logged</span>
                     <span class="nutrition-history-figures" th:unless="${row.isEmpty()}">
                         <span class="nutrition-history-kcal" th:text="${row.point().kcalRounded()} + ' kcal'">2100 kcal</span>
-                        <th:block th:if="${t.isMacro()}">
-                            <span class="macro-carbs" th:text="${row.point().carbsRounded()} + ' C'">250 C</span>
-                            <span class="macro-protein" th:text="${row.point().proteinRounded()} + ' P'">150 P</span>
-                            <span class="macro-fat" th:text="${row.point().fatRounded()} + ' G'">60 G</span>
-                        </th:block>
+                        <span class="macro-carbs" th:text="${row.point().carbsRounded()} + ' C'">250 C</span>
+                        <span class="macro-protein" th:text="${row.point().proteinRounded()} + ' P'">150 P</span>
+                        <span class="macro-fat" th:text="${row.point().fatRounded()} + ' G'">60 G</span>
                     </span>
                 </li>
             </ul>

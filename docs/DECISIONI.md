@@ -623,6 +623,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
 - 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
+- 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1033,6 +1034,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-23 (6) — L'anello della condizione si anima una volta all'apertura, non a ogni dato di Salute che arriva
 - 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 - 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
+- 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
+- 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
 
 ### Mobile e integrazioni
 
@@ -57206,3 +57209,148 @@ telefono si registra (nel registro di Railway `POST /api/notifiche/dispositivo`)
 `CoachReplyRenderer.toPlainText` - da cui passa il testo della notifica - toglieva solo i nomi (`&amp;`, `&#39;`…). Ora decodifica
 anche i codici numerici, prima di `&amp;` per la stessa ragione degli altri: `&amp;#x1f44b;` resta il testo `&#x1f44b;`
 (`PushTextTest.theEmojiAreEmoji`). Vale per ogni testo che passa da lì: il riassunto della Home e il prompt compresi.
+
+## 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
+
+Luca, 02/12, con la carta «Alimentazione» della v1.25.10 in Galassia: *«Un pelo più sottili gli anelli e la serpentina stesso
+effetto neon e stesso spessore degli anelli, la riga dritta grigia senza neon»* (DA-FARE §119).
+
+**Cosa cambia.**
+- **Gli anelli dei tre macro**: il tratto passa da 5 a 4,3 su 44 in Bento (da 7,3 a 6,25 punti sull'anello da 64) e da 4,5 a 3,8
+  in Galassia (da 6,5 a 5,5). L'alone arancione oltre l'obiettivo resta.
+- **Ogni barra a onda** (le calorie, la settimana in Home, il blocco del piano, la riserva del coach, le barre degli admin) ha il
+  tratto degli anelli di Galassia: 5,5 punti invece di 3, in un pezzo alto 14 invece di 10 perché la curva non tocchi i bordi.
+  La regola è una sola (`--wave`), e la barra piena è una linea dello stesso spessore.
+- **Il neon dell'onda delle calorie, solo in Galassia**: un secondo strato della maschera (`--wave-glow`), la stessa onda
+  sfumata, che fa l'alone nel colore dell'onda. **Non un `drop-shadow`**: un filtro su un elemento con la maschera si disegna
+  prima della maschera, e la maschera se lo mangia. Lo strato si allarga di otto punti sopra e sotto; piena, la barra è una linea
+  senza maschera, e l'alone è un'ombra. La pista grigia a destra (`::after`) resta senza neon, e Bento resta piatto.
+
+**Cosa non si fa.** Il neon solo sull'onda delle calorie, quella della richiesta: le altre barre a onda prendono lo spessore, non
+l'alone. Niente si anima: l'alone è un'immagine ferma nella maschera, e l'ingresso resta il ritaglio di sempre.
+
+**Prove**: `TheBarsAreWavesTest` dice il pezzo alto 14; guardato in Galassia e in Bento sulla carta dell'alimentazione, con la
+barra ingrandita a quattro volte.
+
+## 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
+
+Luca, 02/12, con le catture del Test di forza sul suo telefono: sotto lo squat *«Le zone che hai allenato ieri (colloe polso:
+palestra (curl alla panca scott, curl su panca inclinata)) sono ancora stanche»*, e *«va sempre spiegato in modo chiaro e che
+faccia capire l'adattività intelligente all'utente il motivo per cui abbassare o sostituire»* (DA-FARE §118, A). Poi: *«Inverti
+logica allora, condizione alta uguale meno penalizzazione, condizione bassa più penalizzazione»*, e *«io posso avere condizione alta
+ma comunque dolore muscolare, quindi anche la penalizzazione dei DOMS in check-up deve considerarlo»*; i numeri sono quelli della
+tabella della §118, decisa con Luca (*«Non serve inventare nessun numero [...] basta invertirli»*).
+
+**Che cosa non andava.**
+- **«colloe polso»**: la «e» fra due zone stava nel file dei messaggi come ` e `, e il lettore dei `.properties` toglie lo spazio
+  in testa al valore. Ogni frase con due zone le incollava.
+- **Le parentesi una dentro l'altra**, e una frase che diceva le zone ma non perché quell'esercizio contasse.
+- **La tabella al contrario**: un muscolo allenato ieri valeva 5 (il 20% in meno) con l'anello da 50 in su e 3 sotto, quindi chi
+  era in forma era penalizzato più di chi era stanco; con l'anello a 91 una palestra di sole braccia faceva alleggerire squat e stacco.
+- **I DOMS del check-up stavano fra i muscoli di ieri** nel controllo del mattino (`MorningCheck`): con la tabella invertita un
+  anello alto li avrebbe portati a 2, e la corsa con le gambe indolenzite non sarebbe cambiata.
+- **La carta in cima alla seduta e quella della Home** dicevano solo le zone, e una stanchezza di ieri suonava come un dolore.
+
+**Cosa cambia.**
+1. **La frase sotto l'esercizio è prosa**: «Ieri hai allenato collo e polso con curl alla panca scott e curl su panca inclinata, e
+   questo esercizio torna su quelle zone prima che abbiano recuperato: ti consiglio di abbassare il carico…». Quando, quali zone,
+   con cosa (la gara per titolo, gli esercizi, o la disciplina) e perché conta. La «e» la scrive Java con gli spazi
+   (`RecentlyTrained.zonesInWords`); la chiave `morning.zones.and` non c'è più.
+2. **Le due carte dicono la causa accanto alle zone** (`GymPain.zonesOf`): «il collo e il polso, che hai allenato ieri», «il
+   polpaccio destro, che ti fa male», «le spalle, dove senti indolenzimento», «il ginocchio, con l'infortunio aperto».
+3. **La tabella invertita** (`WeekAdaptation.equivalent`; vale per il controllo del mattino e per la palestra): ieri sotto 35 vale
+   6 (salta o metà), da 35 a 49 vale 5 (il 20% in meno), da 50 in su 2 (niente); l'altro ieri sotto 50 vale 3, da 50 in su 1.
+   Senza l'anello resta la riga «da 50 in su», che ora non cambia niente.
+4. **I DOMS sono una causa loro** (`WeekAdaptation.Worked.sore`): pesano con il loro numero del check-up qualunque sia l'anello
+   (un 4 è il 20% in meno anche con l'anello a 91), e la carta del mattino li dice come indolenzimento, non come «allenato ieri»
+   (`morning.why.sore`, `morning.sub.sore`). In palestra erano già una causa loro (`GymPain.soreNow`).
+
+5. **Il test di forza non si adatta** (DA-FARE §118 B, Luca: *«fa sparire o abbassare esercizi nel test di forza e non ha senso,
+   test devono essere standard per avere metro di paragone»*). Nessuna proposta di togliere, alleggerire o sostituire sulla
+   scheda del test (`TrainingPlanExercise.isOfTheStrengthTest`, dal segno di V211): niente avvisi sotto gli esercizi, niente
+   gambe pesanti, niente controllo del mattino né «Riorganizza» su di lui, niente «niente aumento». Se oggi qualcosa pesa sulle
+   zone che carica, la Home dice una frase sola - «Il test carica…: ti consiglio di spostarlo a un giorno in cui quelle zone
+   stanno bene» (`HeavyLegs.Notice.strengthTest`) - mai un test diverso.
+6. **Via «Chiedi al coach» dalla seduta** (§118 C, *«elimina tutti i messaggi per chiedere valutazione di un singolo esercizio
+   dall'esecuzione schede»*): la casella in fondo al tracker, con le sue regole e le sue chiavi. Il coach parla a fine seduta,
+   e la chat resta nella barra in basso.
+7. **Il riepilogo di fine seduta è anche quello della Home** (§118 D, *«il commento del coach automatico, che poi si ritrova
+   uguale in home»*): «Termina» lascia sulla seduta finita, con le serie e il commento del coach; e «Valuta questo allenamento»
+   per una palestra fatta nell'app mostra quel commento (`DashboardCommentService.theGymSummary`, da
+   `WorkoutSessionService.summarise`), senza una seconda chiamata; se non c'è ancora lo scrive lì, una volta. **Lo paga
+   l'atleta come una domanda** (*«Quel commento lo paga l'utente come se fosse una domanda al coach»*): `gym-summary` non ha
+   corsia, ed era già così (`LIMITI.md`). Gli altri sport hanno il bottone di sempre.
+
+**Prove**: `WeekAdaptationTest` (la tabella, l'anello a 91, i DOMS con l'anello alto), `TheTiredZonesAreSaidInProseTest`
+(«collo e polso»), `GymPainTest` (la frase nuova, la causa nelle zone, il test di forza che non si adatta),
+`TheMorningAdviceIsPaidOnceTest.theGymSessionKeepsItsOwnSummary`, viste rosse con il codice di prima; `TheCoachSpeaksAtTheEndTest`
+dice che in fondo alla seduta non c'è più la casella (`TheCoachIsABoxNotALinkTest`, che la teneva, è uscita con lei).
+
+**Dalla revisione indipendente, prima della PR.** Le zone sotto la loro causa si sommano su tutta la scheda e ogni causa si
+dice una volta (`GymPain.addZones`): con una frase per esercizio, squat e leg extension davano «l'anca, il gluteo e il
+quadricipite, che hai allenato ieri, il quadricipite, il femorale e il ginocchio, che hai allenato ieri» (al più tre zone per
+causa). A pari numero fra un DOMS e una zona allenata ieri la carta dice «allenate ieri», in ogni ordine delle zone
+(`WeekAdaptation`); e una decisione dei soli DOMS non segna «Carico» fra le cose che pesano nel «Cosa ho guardato» del mattino.
+Prove: `GymPainTest.oneCauseIsSaidOnce`, `WeekAdaptationTest.aTieIsSaidAsYesterday`, viste rosse senza.
+
+## 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
+
+Luca, 02/12, con il mock approvato (`docs/lavoro/mock-mobile/storico-macro-e-barra/`): *«sposta le calorie nello stesso grafico
+del macro con 5 bottoni: all, proteine, carboidrati, grassi, kcal. Nei bottoni metti solo icona relativa tranne il primo che ci
+scrivi ALL. Di default aperto su all con tutti i grafici assieme, cliccando i singoli bottoni si evidenzia solo quello relativo e
+gli altri diventano grigi e tratteggiati»*; *«I grafici devono sempre mantenere andamento tangenziale, tranne deficit che va bene
+come è ora»*; e per la barra *«la barra Liquid Glass solo quella che la contiene, stesso colore scuro»* (DA-FARE §117). Viste le
+catture: *«lasciali così i bottoni ma anche icona deve avere colore del bordo»*.
+
+**Cosa cambia nello storico.**
+- **Un grafico solo, due scale sulle stesse righe**: i tre macro in grammi a sinistra, le calorie a destra in migliaia («1k, 2k,
+  3k, 4k», senza lo zero, che sta a sinistra). Cinque righe da zero; il passo dei grammi è il primo fra 25, 50, 100, 150… che
+  arriva sopra il macro più alto del periodo, quello delle calorie 1k fino a 4000 al giorno (poi 2k): la scala si adatta al
+  periodo, come chiede la regola dei grafici (`NutritionTrendView.grid`).
+- **Cinque bottoni al posto di «Macro / Kcal»**: «ALL», poi le icone di proteine, carboidrati, grassi e la fiamma, ognuno un
+  riquadro nel colore del suo numero con l'icona dello stesso colore; quello scelto si riempie (in Galassia il vetro della casa,
+  `--vetro`, non il pieno del mock: i pieni in Galassia sono vetro). Le calorie qui sono l'arancione delle calorie del telefono,
+  non l'accento, che accanto ai macro si leggerebbe come una quinta serie.
+- **La scelta è della pagina, senza una richiesta**: il server disegna le quattro curve e scrive tutte le medie; lo script («Lo
+  storico a cinque bottoni», `app.js`) mette `data-picked` sulla sezione, accende la curva scelta (più spessa, sopra le altre, già
+  intera), fa grigie e tratteggiate le altre senza punti, e scopre la media di quel numero («155 g di proteine al giorno, in
+  media»). La scelta resta quando le linguette S · M · Tutto scambiano il foglio. **Il dito** prende il punto e il valore della
+  serie scelta (`data-y-*`, `data-value-*` sui punti); su ALL quelli delle calorie, con i tre grammi sotto. Senza script i
+  bottoni non ci sono e si vede ALL. Il parametro `grafico` dell'indirizzo non c'è più.
+- **Le tre caselle delle medie dei macro sono tolte** (il mock lo lasciava decidere dalla cattura): le medie le dice la frase
+  sopra il grafico. «Più alta» e «Più bassa» restano, sotto la fiamma. Le righe sotto dicono sempre le calorie e i tre grammi.
+- **Le linee sono curve** (`SmoothPath`), anche le grigie: la regola è scritta in `src/main/resources/CLAUDE.md`, con
+  l'eccezione del grafico «Deficit e surplus», che non si tocca.
+
+**Cosa cambia nella barra in basso.** La faccia del contenitore (`.bottom-bar::before`): lo stesso nero di `--glass-face`, una
+fascia di luce sotto il bordo alto, il filo chiaro intorno un poco più acceso e, in Galassia, appena rosato. E **il vetro
+liquido**: Luca, vista la misura, *«Sfocatura vera»*, e poi *«Anziché sfocatura metti effetto distorsione Liquid Glass»*. Una
+lente (`#vetro-liquido` in `layout.html`: una mappa di rifrazione, `/img/vetro-liquido-mappa.png`, neutra al centro e più forte
+vicino ai bordi, con `feDisplacementMap`) piega verso i bordi quello che scorre sotto, con un velo appena sfocato. Misure,
+icone, «+», la campana e la barra che si stringe sono quelle di prima; la barra delle azioni resta com'era.
+
+**Dove si vede, e dove no.** Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium: Chrome,
+Edge e la WebView dell'app Android. WebKit - Safari, l'app iPhone, anche Chrome su iPhone - accetta la regola e non disegna
+niente; lì resta la sfocatura (`blur(16px)`). Lo decide `app.js` dal nome del motore (`has-liquid-glass`), perché
+`CSS.supports` dice di sì anche dove il disegno non c'è.
+
+**Il filtro sta sulla barra, non sul suo `::before`**: la barra ha un `view-transition-name` (ferma fra due pagine, 08/11), e
+un elemento così è una «radice dello sfondo» - un suo discendente vede dietro di sé solo la barra. La sfocatura approvata poche
+ore prima, scritta sul `::before`, **non si è mai vista**: le catture sembravano giuste perché il nero al 66% copre quasi tutto, e
+l'ha scoperto la lente, che con la scala esagerata non piegava niente. Non è un `transform`, la regola che la barra non deve
+rompere, e il raggio di 18 la ritaglia come la faccia. La trappola è scritta in `static/CLAUDE.md`.
+
+**La misura** (`static/CLAUDE.md`: Home a 390x844 a scala 3, quattro secondi di scorrimento, `Display::DrawAndSwap` per
+fotogramma, tre giri): circa 1,3 ms con la lente, 1,1-1,3 con la sfocatura, 0,5-0,85 senza. Il 29/09 Android arrancava a 2,8 ms
+con trenta sfocature. `NothingBlursWhatIsBehindItTest` ammette la proprietà nelle sole due regole della barra e chiede che ci
+siano; ogni altra regola, le tessere e la barra delle azioni comprese, resta senza. Se su Android la Home torna a scattare, è la
+prima cosa da togliere.
+
+**Cosa non si fa.** Niente alone sulle linee accese in Galassia: un filtro su una curva che si disegna si ridipinge a ogni
+fotogramma. A 390 punti la legenda di ALL va su due righe («kcal · scala a destra» non ci sta sulla prima).
+
+**Prove**: `NutritionTrendViewTest.theScale` (le due scale, il passo che si adatta, la media di un macro),
+`TheNutritionHistoryIsDrawnTest` (i cinque bottoni, le quattro curve, la scala di destra, le medie nascoste, i punti del dito per
+serie, le linguette senza `grafico`), `TheBalanceChartTest` (il grafico del bilancio sopra lo storico), `NothingBlursWhatIsBehindItTest` e `TheBarIsBlackGlassTest` (la
+lente e la sfocatura solo sulla barra; il filtro, la regola, la mappa e chi la accende legati); guardato in Bento e in
+Galassia a 390, con il dito, su ALL, proteine e fiamma; la barra con la lente da Android e con la sfocatura da iPhone.

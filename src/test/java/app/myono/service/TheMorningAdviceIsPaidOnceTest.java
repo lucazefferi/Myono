@@ -77,6 +77,8 @@ class TheMorningAdviceIsPaidOnceTest {
     };
 
     private final OneShotCoach oneShot = mock(OneShotCoach.class);
+    private final DashboardSummary summary = mock(DashboardSummary.class);
+    private final WorkoutSessionService workouts = mock(WorkoutSessionService.class);
     private DashboardCommentService service;
     /** L'orologio dell'atleta: il referto lo sposta alle 14 (01/12). */
     private final AthleteClock clock = mock(AthleteClock.class);
@@ -90,7 +92,7 @@ class TheMorningAdviceIsPaidOnceTest {
         PlannedSessionService planned = mock(PlannedSessionService.class);
         when(planned.agenda(ATHLETE)).thenReturn(new app.myono.service.PlannedSessionService.Agenda("planned", java.util.List.of()));
         DashboardService dashboard = mock(DashboardService.class);
-        when(dashboard.summaryFor(ATHLETE)).thenReturn(mock(DashboardSummary.class));
+        when(dashboard.summaryFor(ATHLETE)).thenReturn(summary);
         NutritionService nutrition = mock(NutritionService.class, RETURNS_DEEP_STUBS);
         when(nutrition.today(ATHLETE)).thenReturn(new NutritionDay(TUESDAY, List.of(),
                 new NutritionDay.Targets(2200, 280, 120, 65, false, false)));
@@ -98,7 +100,7 @@ class TheMorningAdviceIsPaidOnceTest {
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new app.myono.dto.NextWorkout(List.of(), false, null, false));
         service = new DashboardCommentService(comments, oneShot, dashboard, nutrition,
                 mock(DailyEnergyService.class, RETURNS_DEEP_STUBS), mock(TrainingPlanService.class),
-                mock(WorkoutSessionService.class), mock(UserGoalRepository.class), mock(MemoryService.class),
+                workouts, mock(UserGoalRepository.class), mock(MemoryService.class),
                 clock, users, mock(TrainingHistoryService.class), nextWorkout, planned,
                 mock(WeightLogService.class), mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
@@ -174,6 +176,28 @@ class TheMorningAdviceIsPaidOnceTest {
                 written.writesToday(), written.factsFingerprint()));
         assertThat(service.stored(ATHLETE)).as("un allenamento nuovo: la valutazione di prima non si mostra")
                 .doesNotContainKey(DashboardBox.LAST_SESSION);
+    }
+
+    /**
+     * Una palestra fatta nell'app ha già il suo commento, il riepilogo di fine seduta (02/12, DA-FARE §118 D: «il commento del
+     * coach automatico, che poi si ritrova uguale in home»): «Valuta questo allenamento» mostra quello, senza una seconda
+     * chiamata.
+     */
+    @Test
+    @DisplayName("l'ultimo allenamento è una palestra dell'app: il bottone mostra il riepilogo della seduta, senza pagarlo due volte")
+    void theGymSessionKeepsItsOwnSummary() {
+        java.util.UUID session = java.util.UUID.randomUUID();
+        app.myono.dto.ActivitySummary gym = mock(app.myono.dto.ActivitySummary.class);
+        when(gym.inAppSessionId()).thenReturn(session);
+        when(summary.recentActivities()).thenReturn(java.util.List.of(gym));
+        when(workouts.summarise(ATHLETE, session)).thenReturn(java.util.Optional.of(GymCoachReply.answered("<p>Bene così.</p>")));
+
+        GymCoachReply reply = service.generate(ATHLETE, DashboardBox.LAST_SESSION, false);
+
+        assertThat(reply.safeHtml()).isEqualTo("<p>Bene così.</p>");
+        verify(oneShot, times(0)).askForAdvice(any(), anyString(), anyString(),
+                org.mockito.ArgumentMatchers.<java.util.function.Supplier<String>>any(), any());
+        assertThat(service.stored(ATHLETE)).containsKey(DashboardBox.LAST_SESSION);
     }
 
     /** Il consiglio in testa alle 8:30 senza check-up aspetta, e non si paga (01/12). */

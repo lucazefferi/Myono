@@ -58,16 +58,14 @@ class WeekAdaptationTest {
             assertThat(d.action()).isEqualTo(Action.EASE);
             assertThat(d.step().op()).isEqualTo("SHORTEN");
             assertThat(d.step().km()).isEqualByComparingTo("6");
-            assertThat(d.intensity()).isEqualTo(3);
+            assertThat(d.intensity()).isEqualTo(5);
         });
     }
 
     @Test
-    @DisplayName("ieri e condizione 70: il 20% in meno lo stesso, vale un dolore da 5")
-    void yesterdayAndHighEases() {
-        assertThat(today(70, QUADS_YESTERDAY, run(TODAY, "8", 50))).singleElement()
-                .satisfies(d -> assertThat(d.action()).isEqualTo(Action.EASE))
-                .satisfies(d -> assertThat(d.intensity()).isEqualTo(5));
+    @DisplayName("ieri e condizione 70: niente, vale un dolore da 2 (fino al 02/12 era 5, e il 20% in meno)")
+    void yesterdayAndHighLeavesItBe() {
+        assertThat(today(70, QUADS_YESTERDAY, run(TODAY, "8", 50))).isEmpty();
     }
 
     @Test
@@ -78,15 +76,62 @@ class WeekAdaptationTest {
         assertThat(today(70, QUADS_DAY_BEFORE, run(TODAY, "8", 50))).isEmpty();
     }
 
+    /**
+     * I DOMS del check-up pesano con il loro numero anche con l'anello alto (Luca, 02/12: «io posso avere condizione alta ma
+     * comunque dolore muscolare»): fino al 02/12 stavano fra i muscoli di ieri, e con la tabella invertita un anello a 91 li
+     * avrebbe portati a 2.
+     */
+    @Test
+    @DisplayName("anello a 91 e DOMS alle gambe da 4: la corsa di oggi è il 20% più corta, e la carta dice il DOMS")
+    void sorenessWeighsWithAHighCondition() {
+        Worked sore = new Worked(Set.of(), Set.of(), Map.of(BodyArea.QUADS, 4));
+        assertThat(today(91, sore, run(TODAY, "8", 50))).singleElement().satisfies(d -> {
+            assertThat(d.action()).isEqualTo(Action.EASE);
+            assertThat(d.intensity()).isEqualTo(4);
+            assertThat(d.fromSoreness()).isTrue();
+            assertThat(d.fromPain()).isFalse();
+        });
+    }
+
+    @Test
+    @DisplayName("a pari numero fra un DOMS e una zona allenata ieri la carta dice «allenate ieri», in ogni ordine")
+    void aTieIsSaidAsYesterday() {
+        // Revisione del 02/12: il segno «indolenzite» seguiva l'ordine delle zone.
+        Worked quadsSore = new Worked(Set.of(BodyArea.CALF), Set.of(), Map.of(BodyArea.QUADS, 5));
+        Worked calvesSore = new Worked(Set.of(BodyArea.QUADS), Set.of(), Map.of(BodyArea.CALF, 5));
+        for (Worked worked : List.of(quadsSore, calvesSore)) {
+            assertThat(today(40, worked, run(TODAY, "8", 50))).singleElement().satisfies(d -> {
+                assertThat(d.intensity()).isEqualTo(5);
+                assertThat(d.zones()).contains(BodyArea.QUADS, BodyArea.CALF);
+                assertThat(d.fromSoreness()).as(worked.toString()).isFalse();
+            });
+        }
+    }
+
     @Test
     @DisplayName("le soglie sono quelle di Luca: 35 e 50, e un 35 o un 50 esatti stanno sopra")
     void theThresholdsAreExact() {
-        assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_YESTERDAY, 35)).isEqualTo(3);
+        assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_YESTERDAY, 35)).isEqualTo(5);
         assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_YESTERDAY, 34)).isEqualTo(6);
-        assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_YESTERDAY, 50)).isEqualTo(5);
+        assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_YESTERDAY, 50)).isEqualTo(2);
+        assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_DAY_BEFORE, 34)).isEqualTo(3);
         assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_DAY_BEFORE, 49)).isEqualTo(3);
         assertThat(WeekAdaptation.equivalent(BodyArea.QUADS, QUADS_DAY_BEFORE, 50)).isEqualTo(1);
         assertThat(WeekAdaptation.equivalent(BodyArea.SHOULDER, QUADS_YESTERDAY, 10)).isZero();
+    }
+
+    /**
+     * La tabella invertita (Luca, 02/12: «Inverti logica allora, condizione alta uguale meno penalizzazione, condizione bassa
+     * più penalizzazione»; DA-FARE §118): con l'anello alto un muscolo di ieri non cambia niente, perché il recupero c'è; fra 35
+     * e 49 pesa più dell'altro ieri. Fino al 02/12 era il contrario - 5 sopra 50 e 3 sotto - e un anello a 91 faceva alleggerire
+     * squat e stacco per una palestra di braccia.
+     */
+    @Test
+    @DisplayName("condizione alta, meno penalità: un muscolo di ieri con l'anello a 91 non cambia la seduta")
+    void aHighConditionForgivesYesterday() {
+        assertThat(today(91, QUADS_YESTERDAY, run(TODAY, "8", 50))).isEmpty();
+        assertThat(today(45, QUADS_YESTERDAY, run(TODAY, "8", 50))).singleElement()
+                .satisfies(d -> assertThat(d.action()).isEqualTo(Action.EASE));
     }
 
     @Test

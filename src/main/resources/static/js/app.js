@@ -1,4 +1,21 @@
 /* ---------------------------------------------------------------------------
+ * Il vetro liquido della barra in basso (02/12; la lente `#vetro-liquido` in layout.html, la regola in app.css).
+ *
+ * Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium - Chrome, Edge, la WebView
+ * dell'app Android. WebKit (Safari, l'app iPhone, anche Chrome su iPhone) accetta la regola e non disegna niente, e la
+ * barra resterebbe senza vetro: lì resta la sfocatura. Si chiede al nome del motore, una volta: `CSS.supports` dice di sì
+ * anche dove il disegno non c'è.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var agent = navigator.userAgent || '';
+  var chromium = /(Chrome|Chromium|Edg)\//.test(agent) && !/(CriOS|EdgiOS|FxiOS)/.test(agent);
+  if (chromium) document.documentElement.classList.add('has-liquid-glass');
+})();
+
+
+/* ---------------------------------------------------------------------------
  * Le pagine che arrivano senza ricaricare.
  *
  * Dal 01/10 Home, Calendario e Chat si passano dall'una all'altra senza ricaricare la pagina (Luca:
@@ -12371,6 +12388,64 @@ document.addEventListener('toggle', function (event) {
 
 
 /* ---------------------------------------------------------------------------
+ * Lo storico a cinque bottoni (02/12, DA-FARE §117; fragments/nutrition-card :: history).
+ *
+ * Luca: «Di default aperto su all con tutti i grafici assieme, cliccando i singoli bottoni si evidenzia solo quello relativo e
+ * gli altri diventano grigi e tratteggiati». Il server disegna le quattro curve e scrive tutte le medie; qui si sceglie, senza
+ * una richiesta: data-picked sulla sezione (il dito lo legge), is-picked sulla curva scelta e is-dim sulle altre, e le frasi
+ * [data-for] che dicono quel numero si scoprono. La curva scelta passa sopra alle altre, prima della riga e del punto del dito.
+ * La scelta resta quando le linguette S · M · Tutto scambiano il foglio. Nomi in inglese (src/main/resources/static/CLAUDE.md).
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var lastPick = 'all';
+
+  function pick(section, which) {
+    if (!section.querySelector('[data-macro-pick="' + which + '"]')) which = 'all';
+    lastPick = which;
+    if (which === 'all') section.removeAttribute('data-picked');
+    else section.setAttribute('data-picked', which);
+    section.classList.toggle('is-macro-picked', which !== 'all' && which !== 'kcal');
+    section.querySelectorAll('[data-macro-pick]').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-macro-pick') === which));
+    });
+    section.querySelectorAll('.macro-series').forEach(function (series) {
+      var mine = series.getAttribute('data-series') === which;
+      series.classList.toggle('is-picked', mine);
+      series.classList.toggle('is-dim', which !== 'all' && !mine);
+      if (mine) {
+        var guide = series.parentNode.querySelector('.chart-guide');
+        series.parentNode.insertBefore(series, guide);
+      }
+    });
+    section.querySelectorAll('[data-for]').forEach(function (said) {
+      said.hidden = (' ' + said.getAttribute('data-for') + ' ').indexOf(' ' + which + ' ') < 0;
+    });
+    // Il fumetto aperto diceva la serie di prima.
+    var box = section.querySelector('[data-chart-touch].is-touched');
+    if (box) {
+      box._chartAt = null;
+      box.classList.remove('is-touched');
+      box.querySelectorAll('.chart-bubble, .chart-guide, .chart-hit').forEach(function (el) { el.setAttribute('hidden', ''); });
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest ? event.target.closest('[data-macro-pick]') : null;
+    var section = button ? button.closest('[data-macro-history]') : null;
+    if (section) pick(section, button.getAttribute('data-macro-pick'));
+  });
+
+  document.addEventListener('htmx:afterSwap', function (event) {
+    if (lastPick === 'all' || !event.target || !event.target.querySelector) return;
+    var section = event.target.querySelector('[data-macro-history]');
+    if (section) pick(section, lastPick);
+  });
+})();
+
+
+/* ---------------------------------------------------------------------------
  * Il dito sui grafici (22/11, la regola dei grafici in src/main/resources/CLAUDE.md, DECISIONI 2026-11-22 (7)).
  *
  * Davide: «toccando un punto del grafico appare sopra la data precisa e il valore corrispondente, spostando il dito mentre
@@ -12427,12 +12502,17 @@ document.addEventListener('toggle', function (event) {
     var x = li.getAttribute('data-x');
     var riga = svg.querySelector('.chart-guide');
     if (riga) { riga.setAttribute('x1', x); riga.setAttribute('x2', x); riga.removeAttribute('hidden'); }
-    accendi(svg, '.chart-hit:not(.chart-hit-2)', x, li.getAttribute('data-y'));
+    // Una serie scelta da un bottone (lo storico dell'alimentazione, 02/12): il punto e il valore sono i suoi, se il punto li ha.
+    var picked = box.closest('[data-picked]');
+    var series = picked ? picked.getAttribute('data-picked') : '';
+    var yOf = series && li.hasAttribute('data-y-' + series) ? 'data-y-' + series : 'data-y';
+    var valueOf = series && li.querySelector('[data-value-' + series + ']') ? '[data-value-' + series + ']' : '[data-value]';
+    accendi(svg, '.chart-hit:not(.chart-hit-2)', x, li.getAttribute(yOf));
     accendi(svg, '.chart-hit-2', x, li.getAttribute('data-y2'));
     var fumetto = box.querySelector('.chart-bubble');
     if (!fumetto) return;
     scrivi(box, '.chart-bubble-when', li, '[data-when]');
-    scrivi(box, '.chart-bubble-value', li, '[data-value]');
+    scrivi(box, '.chart-bubble-value', li, valueOf);
     scrivi(box, '.chart-bubble-value-2', li, '[data-value-2]');
     scrivi(box, '.chart-bubble-sub', li, '[data-sub]');
     fumetto.removeAttribute('hidden');

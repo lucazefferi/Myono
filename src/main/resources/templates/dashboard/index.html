@@ -114,8 +114,11 @@
     <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null}" th:action="@{/dashboard/gambe-ok}"
           method="post" aria-labelledby="gambe-pesanti-titolo">
         <h2 class="nudge-card-title" id="gambe-pesanti-titolo"
-            th:text="${gymNoticeToday.onlyLegs()} ? #{dashboard.heavyLegs.title} : #{dashboard.gymNotice.title}">Watch your legs</h2>
-        <p class="nudge-card-text" th:text="#{dashboard.gymNotice.text(${gymNoticeToday.zonesText()})}">Today's schedule loads your legs.</p>
+            th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.title}
+                     : (${gymNoticeToday.onlyLegs()} ? #{dashboard.heavyLegs.title} : #{dashboard.gymNotice.title})">Watch your legs</h2>
+        <!--/* Il test di forza non si adatta (02/12, DA-FARE §118 B): una frase sola, spostarlo, mai un test diverso. */-->
+        <p class="nudge-card-text" th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.text(${gymNoticeToday.zonesText()})}
+                     : #{dashboard.gymNotice.text(${gymNoticeToday.zonesText()})}">Today's schedule loads your legs.</p>
         <label class="nudge-card-hit" for="gambe-pesanti-go" aria-hidden="true"></label>
         <button type="submit" class="btn btn-primary nudge-card-go" id="gambe-pesanti-go" th:text="#{dashboard.heavyLegs.ok}">OK</button>
     </form>

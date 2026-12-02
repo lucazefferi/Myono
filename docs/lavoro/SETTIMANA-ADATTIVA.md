@@ -109,13 +109,16 @@ riduzione e lo stesso salto. Vale la più alta fra il dolore segnalato sulla zon
 | Zona allenata… | condizione | dolore equivalente | fascia | si propone |
 |---|---|---|---|---|
 | il giorno prima | sotto 35 | 6 | `SEVERE` | **saltarla** (`SKIP`), come un dolore forte nei primi tre giorni |
-| il giorno prima o due giorni prima | sotto 50 | 3 | `MODERATE` | **il 20% in meno** (`EASE`) |
-| il giorno prima | 50 o più | 5 | `MODERATE` | **il 20% in meno** (`EASE`) |
+| il giorno prima | da 35 a sotto 50 | 5 | `MODERATE` | **il 20% in meno** (`EASE`) |
+| due giorni prima (e non il giorno prima) | sotto 50 | 3 | `MODERATE` | **il 20% in meno** (`EASE`) |
+| il giorno prima | 50 o più | 2 | `MILD` | niente: il recupero c'è |
 | due giorni prima (e non il giorno prima) | 50 o più | 1 | `MILD` | niente |
 | nessuno dei due | - | 0 | - | niente |
 
-Le righe si leggono dall'alto: la prima che vale decide. Il giorno prima con la condizione fra 35 e 50 cade nella seconda (il
-20% in meno). Le soglie (35, 50, uno e due giorni) e le intensità equivalenti sono costanti in un posto solo, con la fonte
+**Dal 02/12 la tabella è invertita** (Luca: *«condizione alta uguale meno penalizzazione, condizione bassa più penalizzazione»*;
+DA-FARE §118, DECISIONI 2026-12-02 (5)): fino ad allora il giorno prima valeva 5 con la condizione da 50 in su e 3 sotto, e un
+anello a 91 faceva alleggerire squat e stacco per una palestra di braccia. **I DOMS del check-up non sono una riga di questa
+tabella**: pesano con il loro numero qualunque sia la condizione (`WeekAdaptation.Worked.sore`). Le soglie (35, 50, uno e due giorni) e le intensità equivalenti sono costanti in un posto solo, con la fonte
 accanto (Luca, 29/10), e le cambia Davide.
 
 **Le fasce del dolore restano quelle di oggi** (da 1 a 2 niente, da 3 a 5 il 20% in meno, da 6 il salto nei primi tre

@@ -129,7 +129,9 @@ public class GymPain {
         planIds.forEach(id -> verdict.put(id, Boolean.FALSE));
         boolean anyToRead = false;
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, planIds)) {
-            if (TrainingPlanService.NEW_EXERCISE_NAME.equals(exercise.getName())) {
+            // Il test di forza non carica niente che si cambi (02/12, DA-FARE §118 B): il controllo del mattino e «Riorganizza»
+            // non lo toccano.
+            if (TrainingPlanService.NEW_EXERCISE_NAME.equals(exercise.getName()) || exercise.isOfTheStrengthTest()) {
                 continue;
             }
             anyToRead |= HeavyLegs.unread(exercise) || exercise.needsZones();
@@ -464,7 +466,7 @@ public class GymPain {
         }
         Set<UUID> under = new java.util.HashSet<>();
         for (TrainingPlanExercise line : lines) {
-            if (worst(causes, zonesOf(line), now).isPresent()) {
+            if (!line.isOfTheStrengthTest() && worst(causes, zonesOf(line), now).isPresent()) {
                 under.add(line.getId());
             }
         }
@@ -512,6 +514,9 @@ public class GymPain {
         List<String> names = new java.util.ArrayList<>();
         Set<PainReport> loaded = new java.util.HashSet<>();
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
+            if (exercise.isOfTheStrengthTest()) {
+                return Optional.empty();
+            }
             Set<BodyArea> zones = zonesOf(exercise).orElse(Set.of());
             List<PainReport> hit = open.stream().filter(pain -> zones.contains(pain.area())).toList();
             if (!hit.isEmpty()) {
@@ -563,8 +568,8 @@ public class GymPain {
     /**
      * Le zone stanche dei giorni prima che contano (02/11): il dolore equivalente della tabella di
      * {@link WeekAdaptation#equivalent}, da 3 in su - uno da 1 o 2 non cambia niente, come per un dolore. Senza l'anello
-     * (nessuna storia di carico) le righe della condizione da 50 in su: ieri il 20% in meno, l'altro ieri niente. La
-     * condizione si legge solo quando c'è stato un allenamento.
+     * (nessuna storia di carico) le righe della condizione da 50 in su, che dal 02/12 (la tabella invertita) non cambiano
+     * niente né ieri né l'altro ieri. La condizione si legge solo quando c'è stato un allenamento.
      */
     private Tired tiredNow(UUID userId, Instant now) {
         RecentlyTrained.Recent recent = recentlyTrained.at(userId, now);
@@ -708,12 +713,12 @@ public class GymPain {
         return switch (proposal) {
             case LEAVE_OUT -> new Advice(text("pain.gym.ask.leaveOut", locale, capitalized(cause, locale), swapTo),
                     List.of(new Button(Choice.LEAVE_OUT, messages.getMessage("pain.gym.leaveOut", null, locale), true),
-                            mine), lighter, zonesOf(worst, locale));
+                            mine), lighter, zonesOf(worst, tired, locale));
             // La sostituzione è il bottone pieno, sotto i due (il modulo «Sostituisci»): «Abbassa» resta come seconda strada.
             case SWAP -> new Advice(text("pain.gym.ask.swap", locale, capitalized(cause, locale), swapTo),
-                    List.of(new Button(Choice.EASE, lower.label(), false), mine), lighter, zonesOf(worst, locale), true);
+                    List.of(new Button(Choice.EASE, lower.label(), false), mine), lighter, zonesOf(worst, tired, locale), true);
             case LIGHTEN -> new Advice(text("pain.gym.ask", locale, capitalized(cause, locale), how, swapTo) + skip,
-                    List.of(lower, mine), lighter, zonesOf(worst, locale));
+                    List.of(lower, mine), lighter, zonesOf(worst, tired, locale));
         };
     }
 
@@ -791,16 +796,32 @@ public class GymPain {
     }
 
     /**
-     * «una zona allenata ieri (le gambe: gara «Corsa dei Santi»)»: quando, quali zone, e con cosa - la gara per titolo,
-     * se no le discipline e gli esercizi di quel giorno, con le parole del controllo del mattino.
+     * «ieri hai allenato collo e polso con curl alla panca scott e curl su panca inclinata, e questo esercizio torna su quelle
+     * zone prima che abbiano recuperato»: quando, quali zone, con cosa - la gara per titolo, gli esercizi della palestra, o le
+     * discipline - e perché conta. In prosa e senza parentesi (02/12, DA-FARE §118, Luca: «va sempre spiegato in modo chiaro e
+     * che faccia capire l'adattività intelligente all'utente il motivo per cui abbassare o sostituire»): era «le zone che hai
+     * allenato ieri (colloe polso: palestra (curl ...)) sono ancora stanche».
      */
     private String tiredCause(Set<BodyArea> zones, RecentlyTrained.Recent recent, Locale locale) {
         boolean yesterday = zones.stream().anyMatch(recent.worked().yesterday()::contains);
         RecentlyTrained.Done day = yesterday ? recent.yesterday() : recent.dayBefore();
-        String what = !day.races().isEmpty() ? text("pain.gym.tired.race", locale, day.races().get(0))
-                : RecentlyTrained.inWords(day, messages, locale);
         return text(yesterday ? "pain.gym.cause.tiredYesterday" : "pain.gym.cause.tiredDayBefore", locale,
-                RecentlyTrained.zonesInWords(zones, messages, locale), what);
+                RecentlyTrained.zonesInWords(zones, messages, locale), withWhat(day, locale));
+    }
+
+    /** «con curl alla panca scott e curl su panca inclinata», «nella gara «Corsa dei Santi»», «nella seduta di corsa». */
+    private String withWhat(RecentlyTrained.Done day, Locale locale) {
+        if (!day.races().isEmpty()) {
+            return text("pain.gym.tired.race", locale, day.races().get(0));
+        }
+        if (!day.exercises().isEmpty()) {
+            return text("pain.gym.tired.exercises", locale, inWords(day.exercises().stream().limit(2)
+                    .map(name -> name.toLowerCase(locale)).toList(), locale));
+        }
+        return text("pain.gym.tired.sports", locale, day.sports().stream()
+                .map(sport -> messages.getMessage("sport." + sport.name().toLowerCase(Locale.ROOT), null, locale)
+                        .toLowerCase(locale))
+                .distinct().collect(java.util.stream.Collectors.joining(", ")));
     }
 
     /**
@@ -808,18 +829,52 @@ public class GymPain {
      * destro», «le spalle» per i DOMS, «i polpacci» per la stanchezza): per le frasi in elenco, dove l'articolo o c'è su tutte o
      * non c'è su nessuna (20/11, Davide: «se metti un articolo poi lo metti sempre»).
      */
-    private List<String> zonesOf(Worst worst, Locale locale) {
+    private List<String> zonesOf(Worst worst, Tired tired, Locale locale) {
+        // Con la causa accanto (02/12, DA-FARE §118): «il collo e il polso, che hai allenato ieri», «il polpaccio destro, che
+        // ti fa male». Con le sole zone, la carta in cima alla seduta e quella della Home suonavano come un dolore anche
+        // quando era la stanchezza di ieri.
+        Map<String, java.util.LinkedHashSet<String>> byCause = new java.util.LinkedHashMap<>();
+        addZones(byCause, worst, tired, locale);
+        return sentences(byCause, locale);
+    }
+
+    /**
+     * Le zone di un esercizio sotto la loro causa: la chiave della frase ({@code session.changes.why.*}) e le zone a parole. Più
+     * esercizi della stessa scheda si sommano qui, e ogni causa si dice una volta sola con tutte le sue zone (revisione del
+     * 02/12: una frase per esercizio, con le stanche di ieri diverse da esercizio a esercizio, ripeteva «i quadricipiti, che
+     * hai allenato ieri» dopo «i quadricipiti e i glutei, che hai allenato ieri»).
+     */
+    private void addZones(Map<String, java.util.LinkedHashSet<String>> byCause, Worst worst, Tired tired, Locale locale) {
         if (worst.pain() != null) {
-            return List.of(PainAdaptation.zonePhrase(messages, worst.pain().area(), worst.pain().side(), locale));
+            byCause.computeIfAbsent("session.changes.why.pain", key -> new java.util.LinkedHashSet<>())
+                    .add(PainAdaptation.zonePhrase(messages, worst.pain().area(), worst.pain().side(), locale));
+            return;
         }
         if (worst.injury() != null) {
-            return List.of(PainAdaptation.zonePhrase(messages, worst.injury().area(), worst.injury().side(), locale));
+            byCause.computeIfAbsent("session.changes.why.injury", key -> new java.util.LinkedHashSet<>())
+                    .add(PainAdaptation.zonePhrase(messages, worst.injury().area(), worst.injury().side(), locale));
+            return;
         }
         if (worst.sore() != null) {
-            return List.of(messages.getMessage("session.zone.sore." + worst.sore().name().toLowerCase(Locale.ROOT), null, locale));
+            byCause.computeIfAbsent("session.changes.why.doms", key -> new java.util.LinkedHashSet<>()).add(messages
+                    .getMessage("session.zone.sore." + worst.sore().name().toLowerCase(Locale.ROOT), null, locale));
+            return;
         }
-        return worst.tired().stream().sorted().limit(3)
-                .map(area -> PainAdaptation.zonePhrase(messages, area, BodyArea.Side.NONE, locale)).toList();
+        boolean yesterday = tired.recent() == null
+                || worst.tired().stream().anyMatch(tired.recent().worked().yesterday()::contains);
+        java.util.LinkedHashSet<String> zones = byCause.computeIfAbsent(
+                yesterday ? "session.changes.why.tiredYesterday" : "session.changes.why.tiredDayBefore",
+                key -> new java.util.LinkedHashSet<>());
+        worst.tired().stream().sorted()
+                .forEach(area -> zones.add(PainAdaptation.zonePhrase(messages, area, BodyArea.Side.NONE, locale)));
+    }
+
+    /** Una frase per causa, con le sue zone in elenco (al più tre). */
+    private List<String> sentences(Map<String, java.util.LinkedHashSet<String>> byCause, Locale locale) {
+        return byCause.entrySet().stream()
+                .map(cause -> text(cause.getKey(), locale,
+                        inWords(cause.getValue().stream().limit(3).toList(), locale)))
+                .toList();
     }
 
     /** Un elenco a parole: «A», «A e B», «A, B e C». */
@@ -839,6 +894,15 @@ public class GymPain {
      */
     @Transactional(readOnly = true)
     public List<String> zonesFor(UUID userId, UUID planId, Instant now, Locale locale) {
+        return zonesFor(userId, planId, now, locale, false);
+    }
+
+    /**
+     * Lo stesso; con {@code theTest} anche per la scheda del test di forza, che non si adatta ma su cui la Home dice una frase
+     * sola - spostarlo - quando oggi qualcosa pesa (02/12, DA-FARE §118 B). Senza, il test non pesa mai.
+     */
+    @Transactional(readOnly = true)
+    public List<String> zonesFor(UUID userId, UUID planId, Instant now, Locale locale, boolean theTest) {
         if (planId == null) {
             return List.of();
         }
@@ -846,11 +910,14 @@ public class GymPain {
         if (causes.none()) {
             return List.of();
         }
-        java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
+        Map<String, java.util.LinkedHashSet<String>> byCause = new java.util.LinkedHashMap<>();
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
-            worst(causes, zonesOf(exercise), now).ifPresent(worst -> zones.addAll(zonesOf(worst, locale)));
+            if (exercise.isOfTheStrengthTest() && !theTest) {
+                return List.of();
+            }
+            worst(causes, zonesOf(exercise), now).ifPresent(worst -> addZones(byCause, worst, causes.tired(), locale));
         }
-        return List.copyOf(zones);
+        return sentences(byCause, locale);
     }
 
     /** «le gambe»: la zona che dicono le gambe pesanti prima di una corsa dura, per l'elenco in cima alla scheda (20/11). */

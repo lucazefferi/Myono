@@ -15,7 +15,10 @@ import org.junit.jupiter.api.Test;
  * «La barra Liquid Glass usa questa», «la linea solo bassa», «Le icone dentro al barra senza glow, linea colorata si»).
  *
  * <p>Fatti del sorgente, e solo quelli: il gettone del vetro usato dalle due barre, il filo che non chiude il contorno, e
- * l'alone sotto le icone che non c'è più. Come si vede lo dicono le catture.
+ * l'alone sotto le icone che non c'è più. Come si vede lo dicono le catture. <b>Dal 02/12 la barra in basso ha la sua faccia</b>
+ * (DA-FARE §117 B, Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore scuro»): lo stesso nero, con un
+ * riflesso in alto e il bordo più acceso; e la barra piega con una lente quello che scorre sotto, o lo sfoca dove la lente non
+ * si disegna (DECISIONI 2026-12-02 (6)).
  */
 class TheBarIsBlackGlassTest {
 
@@ -29,15 +32,33 @@ class TheBarIsBlackGlassTest {
     }
 
     @Test
-    @DisplayName("le due barre hanno lo stesso vetro nero, senza sfocatura")
+    @DisplayName("le due barre hanno lo stesso nero, e la barra in basso la sua faccia di vetro con la sola sfocatura")
     void bothBarsAreTheSameGlass() throws IOException {
         String css = read("src/main/resources/static/css/app.css");
         assertThat(css).contains("--glass-face: linear-gradient(").contains("rgb(0 0 0 / .66) padding-box;");
-        for (String bar : new String[] {".bottom-bar::before", ".actions-bar::before"}) {
-            assertThat(rule(css, bar)).as(bar).contains("var(--glass-face)").contains("border: 1px solid var(--glass-edge);")
-                    .contains("box-shadow: var(--glass-shadow);").doesNotContain("backdrop-filter");
-        }
-        assertThat(css).contains(".bottom-bar.has-wave::before { background: var(--glass-face); }");
+        assertThat(rule(css, ".actions-bar::before")).contains("var(--glass-face)")
+                .contains("border: 1px solid var(--glass-edge);").contains("box-shadow: var(--glass-shadow);")
+                .doesNotContain("backdrop-filter");
+        assertThat(rule(css, ".bottom-bar::before")).as("lo stesso nero, sotto il riflesso").contains("    var(--glass-face);")
+                .contains("border: 1px solid var(--bar-glass-edge);").contains("box-shadow: var(--bar-glass-shadow);")
+                .contains("var(--bar-glass-face);").as("il vetro vero è sulla barra, non qui: la barra è una radice dello sfondo")
+                .doesNotContain("backdrop-filter");
+        assertThat(css).contains(".bottom-bar.has-wave::before { background: var(--bar-glass-face); }");
+    }
+
+    @Test
+    @DisplayName("la lente del vetro liquido: il filtro nel guscio, la regola che lo nomina, la mappa, e chi la accende")
+    void theLiquidGlassIsWiredOnBothSides() throws IOException {
+        String layout = read("src/main/resources/templates/layout.html");
+        String css = read("src/main/resources/static/css/app.css");
+        String js = read("src/main/resources/static/js/app.js");
+        assertThat(layout).contains("<filter id=\"vetro-liquido\"").contains("th:href=\"@{/img/vetro-liquido-mappa.png}\"")
+                .contains("<feDisplacementMap in=\"SourceGraphic\" in2=\"mappa\"");
+        assertThat(Path.of("src/main/resources/static/img/vetro-liquido-mappa.png")).exists();
+        assertThat(rule(css, ".has-liquid-glass .bottom-bar")).contains("backdrop-filter: url(#vetro-liquido)");
+        assertThat(rule(css, ".bottom-bar")).as("sulla barra, con la sfocatura dove la lente non si disegna")
+                .contains("border-radius: 18px;").contains("backdrop-filter: blur(16px)");
+        assertThat(js).contains("classList.add('has-liquid-glass')");
     }
 
     @Test

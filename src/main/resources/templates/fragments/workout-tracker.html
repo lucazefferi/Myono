@@ -623,55 +623,9 @@
                   th:text="#{session.note.saved}">Saved</span>
         </form>
 
-        <!--/*
-          ---------- parlare con il coach di questo allenamento ----------
-
-          ERA UN COLLEGAMENTO SOTTOLINEATO, e non si capiva cosa fosse: "box di testo qua per far
-          capire che e' un posto di interazione con coach (pure io non lo avevo capito)". Una riga
-          di testo blu in fondo a una pagina si legge come una nota a pie' di pagina, non come un
-          posto dove si parla con qualcuno - e chi l'ha chiesta e' la stessa persona che l'aveva
-          disegnata, che e' il segno piu' chiaro che il disegno non diceva quello che faceva.
-
-          E' LA RIGA DELLA HOME, non un secondo disegno: .box-chat-ask, campo e freccia tonda, la
-          stessa con cui si risponde al consiglio della giornata. Dove il gesto e' lo stesso -
-          scrivi al coach e premi invio - la forma e' una sola.
-
-          LA DOMANDA ARRIVA GIA' SCRITTA e si puo' cancellare. Nomina la scheda, cosi' "com'e'
-          andato" ha qualcosa a cui riferirsi, e restano parole dell'atleta: e' il suo turno nella
-          conversazione, non una frase messa in bocca al coach. Quello che il browser non puo' fare
-          e' scrivere il turno del COACH - vedi askedBy in ChatController.
-
-          POST A /chat/ask, come la riga della home: la domanda parte e la chat si apre con la
-          risposta in arrivo, invece di aprirsi con le proprie parole da inviare una seconda volta.
-          Il collegamento di prima era un GET, e un GET non deve mai spendere una chiamata a
-          pagamento - un prefetch, uno scanner o una scheda ripristinata lo seguono da soli. Un POST
-          succede perche' qualcuno ha premuto qualcosa.
-        */-->
-        <form class="session-ask" th:action="@{/chat/ask}" method="post"
-              th:with="question=#{session.askCoach.question(${workout.planName()})}">
-            <span class="microlbl" th:text="#{session.askCoach.label}">Ask the coach</span>
-            <div class="box-chat-ask">
-                <!--/* Il microfono nella casella, come sulla Home (07/11). */-->
-                <span class="box-chat-field">
-                    <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.myono.dto.TextLimits).QUICK_QUESTION}"
-                           th:value="${question}"
-                           th:attr="aria-label=#{session.askCoach.link},
-                                    placeholder=#{session.askCoach.link}">
-                    <button type="button" class="box-chat-mic" data-dictate hidden
-                            th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="9" y="3" width="6" height="11" rx="3"/>
-                            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
-                        </svg>
-                    </button>
-                </span>
-                <button class="box-chat-ask-send" type="submit"
-                        th:attr="aria-label=#{chat.send}" th:title="#{chat.send}">
-                    <span aria-hidden="true">&#8593;</span>
-                </button>
-            </div>
-        </form>
+        <!--/* «Chiedi al coach» non c'è più nella seduta (02/12, DA-FARE §118 C, Luca: «elimina tutti i messaggi per chiedere
+             valutazione di un singolo esercizio dall'esecuzione schede»): il coach parla a fine seduta, con il riepilogo che
+             si scrive da solo, e la chat resta nella barra in basso. */-->
 
         <!--/*
           Deleting the workout from the workout itself, as well as from the history list. Someone
@@ -685,8 +639,8 @@
           stava il promemoria "in esecuzione": tornarci e' vedere che la cosa appena eliminata e'
           davvero sparita.
         */-->
-        <!--/* A seduta finita il comando sta qui, in fondo alla carta: dopo il riepilogo del coach e
-             la casella, perche' quello che distrugge sta in fondo. Mentre ci si allena lo stesso
+        <!--/* A seduta finita il comando sta qui, in fondo alla carta: dopo il riepilogo del coach,
+             perche' quello che distrugge sta in fondo. Mentre ci si allena lo stesso
              modulo sta nella testata, accanto a «Termina».
 
              La condizione sta su un blocco ATTORNO all'inclusione e non sullo stesso tag:

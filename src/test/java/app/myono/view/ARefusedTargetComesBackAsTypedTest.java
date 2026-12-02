@@ -101,7 +101,7 @@ class ARefusedTargetComesBackAsTypedTest {
                 .contains("<h1 class=\"page-title\">Pasti e nutrizione</h1>")
                 .contains("href=\"/diet/pasti?obiettivi=true#obiettivi\" data-sheet-open=\"obiettivi\"")
                 .contains("id=\"storico\"").contains("class=\"macro-dot").contains("data-chart-touch")
-                .contains("hx-get=\"/diet/storico?da=pasti&amp;vista=s&amp;grafico=kcal\"");
+                .contains("hx-get=\"/diet/storico?da=pasti&amp;vista=m\"");
         assertThat(BodyPages.perform(diet.mvc, MockMvcRequestBuilders.get("/diet/pasti").param("settimana", "true"))
                 .model()).as("le pastiglie dello storico non aprono un foglio").containsEntry("openSheet", null);
 

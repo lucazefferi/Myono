@@ -36,8 +36,8 @@ class TheBarsAreWavesTest {
             assertThat(css.winner(fill, "--f", Cascade.Context.PHONE).value()).as("la percentuale per la pista").isEqualTo("50");
         }
         String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
-        assertThat(sheet).as("sette gobbe su una barra piena: un periodo da 46").contains("width='46' height='10'")
-                .contains("mask: var(--wave) left center / 46px 10px repeat-x;");
+        assertThat(sheet).as("sette gobbe su una barra piena: un periodo da 46, alto 14 dal 02/12 (lo spessore degli anelli)").contains("width='46' height='14'")
+                .contains("mask: var(--wave) left center / 46px 14px repeat-x;");
     }
 
     /** Piena, la barra è dritta: l'onda è di una barra che si sta caricando (Luca, 01/12). */

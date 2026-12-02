@@ -17,19 +17,21 @@ import app.myono.util.SmoothPath;
 
 /**
  * Lo storico dell'alimentazione nel foglio di «Dettagli alimentazione» (Luca, 30/10, dal mock approvato: «un grafico con
- * storico dei macro assunti, con i loro rispettivi colori», S, M, All, e il selettore Macro / Kcal).
+ * storico dei macro assunti, con i loro rispettivi colori», S, M, All). <b>Dal 02/12 un grafico solo</b> (Luca: <i>«sposta le
+ * calorie nello stesso grafico del macro con 5 bottoni: all, proteine, carboidrati, grassi, kcal»</i>): i tre macro in grammi
+ * sulla scala di sinistra, le calorie sulla scala di destra in migliaia, tutte e quattro le curve sempre disegnate; quale si
+ * accende lo sceglie la pagina, senza chiederlo al server (DECISIONI 2026-12-02 (6)).
  *
  * <p>Gli stessi periodi della pagina dell'andamento del telefono ({@link Range}, {@link Unit}): S gli ultimi sette giorni
  * uno per uno, M le ultime quattro settimane con la media al giorno di ognuna, All tutto, a settimane o a mesi. Oggi resta
  * fuori: è ancora in corso. <b>Niente obiettivi</b>, come nella tabella di prima: quelli di oggi non sono quelli di un mese
  * fa. Una media conta solo i giorni con pasti.
  *
- * @param figure   Macro o Kcal: cosa disegna la curva
  * @param slotFrom il primo giorno dell'asse
  * @param slotTo   l'ultimo punto dell'asse: il giorno, o il primo giorno della settimana o del mese
  * @param points   i giorni con pasti, o le medie dei periodi, dal più vecchio
  */
-public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDate slotFrom, LocalDate slotTo,
+public record NutritionTrendView(Range range, Unit unit, LocalDate slotFrom, LocalDate slotTo,
         List<Point> points) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public NutritionTrendView {
@@ -44,26 +46,11 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
     /** Quante etichette sull'asse di «All» al più: a 360 punti di più si toccano. */
     private static final int MOST_TICKS = 6;
 
-    /** Cosa disegna: i tre macro o le calorie. La parola dell'indirizzo è {@link #code()}. */
-    public enum Figure {
-        MACRO("macro"), KCAL("kcal");
+    /** Gli intervalli fra le righe dell'asse: cinque righe, le stesse per i grammi e per le calorie. */
+    private static final int INTERVALS = 4;
 
-        private final String code;
-
-        Figure(String code) {
-            this.code = code;
-        }
-
-        /** Non {@code param()}: in un {@code th:attr} Thymeleaf rifiuta un'espressione che nomina {@code param}. */
-        public String code() {
-            return code;
-        }
-
-        /** Dalla parola dell'indirizzo; un'altra, o nessuna, è Macro. */
-        public static Figure ofParam(String param) {
-            return KCAL.code.equals(param) ? KCAL : MACRO;
-        }
-    }
+    /** I passi dei grammi: il primo che con {@value #INTERVALS} intervalli arriva sopra il punto più alto. */
+    private static final int[] GRAM_STEPS = {25, 50, 100, 150, 200, 250, 300, 400, 500};
 
     /**
      * Un punto: un giorno con pasti, o la media al giorno dei giorni con pasti di una settimana o di un mese.
@@ -97,16 +84,19 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
         }
     }
 
-    /** Una riga dell'asse delle quantità: dove cade e che numero segna. */
-    public record Rule(double y, String label) {
+    /**
+     * Una riga dell'asse: dove cade, i grammi a sinistra e le calorie a destra («1k»; vuota sullo zero, che sta già a sinistra:
+     * Luca, 02/12, «Scala a dx calorie metti 1k, 2k, 3k, 4k»).
+     */
+    public record Rule(double y, String label, String kcal) {
     }
 
     /** Un'etichetta sotto la curva: dove cade e il giorno o il periodo che nomina. */
     public record Tick(double x, LocalDate from) {
     }
 
-    public static NutritionTrendView empty(Figure figure, Range range, LocalDate until) {
-        return new NutritionTrendView(figure, range, Unit.DAY, until.minusDays(7), until.minusDays(1), List.of());
+    public static NutritionTrendView empty(Range range, LocalDate until) {
+        return new NutritionTrendView(range, Unit.DAY, until.minusDays(7), until.minusDays(1), List.of());
     }
 
     public boolean hasData() {
@@ -116,10 +106,6 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
     /** Una curva serve due punti: con uno solo si vede il pallino. */
     public boolean hasCurve() {
         return points.size() >= 2;
-    }
-
-    public boolean isMacro() {
-        return figure == Figure.MACRO;
     }
 
     // ---------- le medie in cima ----------
@@ -139,6 +125,11 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
 
     public int averageFat() {
         return average(Point::fat);
+    }
+
+    /** La media al giorno di {@code protein}, {@code carbs} o {@code fat}: la frase sopra il grafico col suo bottone scelto. */
+    public int averageOf(String which) {
+        return average(valueOf(which));
     }
 
     private int average(Function<Point, BigDecimal> what) {
@@ -164,41 +155,40 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
     // ---------- il disegno ----------
 
     /**
-     * La cima della scala: i grammi a centinaia, le calorie a migliaia, sopra il punto più alto. Da zero: due giorni a 180 e
-     * 220 g restano vicini, non una salita su tutta l'altezza.
+     * Il passo dei grammi, sopra il macro più alto del periodo. Da zero: due giorni a 180 e 220 g restano vicini, non una salita
+     * su tutta l'altezza.
      */
-    private int top() {
-        if (isMacro()) {
-            int most = points.stream().flatMap(p -> java.util.stream.Stream.of(p.carbs(), p.protein(), p.fat()))
-                    .mapToInt(NutritionTrendView::rounded).max().orElse(0);
-            return Math.max(100, (most + 99) / 100 * 100);
+    private int gramStep() {
+        int most = points.stream().flatMap(p -> java.util.stream.Stream.of(p.carbs(), p.protein(), p.fat()))
+                .mapToInt(NutritionTrendView::rounded).max().orElse(0);
+        for (int step : GRAM_STEPS) {
+            if (step * INTERVALS >= most) {
+                return step;
+            }
         }
+        return (most + INTERVALS * 100 - 1) / (INTERVALS * 100) * 100;
+    }
+
+    /** Il passo delle calorie, a migliaia: 1k fino a 4000 al giorno, poi 2k, 3k. */
+    private int kcalStep() {
         int most = points.stream().mapToInt(Point::kcalRounded).max().orElse(0);
-        return Math.max(1000, (most + 999) / 1000 * 1000);
+        return Math.max(1, (most + INTERVALS * 1000 - 1) / (INTERVALS * 1000)) * 1000;
     }
 
-    private int step() {
-        int top = top();
-        if (isMacro()) {
-            return top <= 500 ? 100 : top / 4 / 50 * 50;
-        }
-        return 1000;
-    }
-
-    /** Le righe dell'asse, da zero alla cima. Le calorie si scrivono in migliaia («3k»). */
+    /** Le cinque righe dell'asse, da zero alla cima: i grammi a sinistra, le calorie a destra. */
     public List<Rule> grid() {
-        int top = top();
-        int step = step();
+        int grams = gramStep();
+        int kcal = kcalStep();
         List<Rule> rules = new ArrayList<>();
-        for (int value = 0; value <= top; value += step) {
-            String label = isMacro() || value == 0 ? String.valueOf(value) : value / 1000 + "k";
-            rules.add(new Rule(y(value), label));
+        for (int i = 0; i <= INTERVALS; i++) {
+            rules.add(new Rule(BOTTOM - (BOTTOM - TOP) * i / INTERVALS, String.valueOf(i * grams),
+                    i == 0 ? "" : i * kcal / 1000 + "k"));
         }
         return rules;
     }
 
-    private double y(double value) {
-        return BOTTOM - (BOTTOM - TOP) * value / top();
+    private double y(double value, int step) {
+        return BOTTOM - (BOTTOM - TOP) * value / (step * (double) INTERVALS);
     }
 
     private double x(LocalDate day) {
@@ -209,7 +199,8 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
     /** I pallini di una curva, al posto della loro data: un giorno senza pasti lascia il suo buco sull'asse. */
     public List<SmoothPath.Point> dots(String which) {
         Function<Point, BigDecimal> value = valueOf(which);
-        return points.stream().map(p -> new SmoothPath.Point(x(p.from()), y(value.apply(p).doubleValue()))).toList();
+        int step = "kcal".equals(which) ? kcalStep() : gramStep();
+        return points.stream().map(p -> new SmoothPath.Point(x(p.from()), y(value.apply(p).doubleValue(), step))).toList();
     }
 
     /**
@@ -221,7 +212,10 @@ public record NutritionTrendView(Figure figure, Range range, Unit unit, LocalDat
         return "lights-" + Math.max(0, Math.min(20, step)) * 5;
     }
 
-    /** La curva: {@code carbs}, {@code protein}, {@code fat} o {@code kcal}. */
+    /**
+     * La curva: {@code carbs}, {@code protein}, {@code fat} o {@code kcal}. Tangente, da {@link SmoothPath}: passa da ogni punto
+     * senza superarlo (Luca, 02/12: «I grafici devono sempre mantenere andamento tangenziale»).
+     */
     public String path(String which) {
         return SmoothPath.through(dots(which));
     }

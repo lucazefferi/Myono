@@ -23,6 +23,15 @@ import org.junit.jupiter.api.Test;
  * a phone GPU is a good ten times slower than that one, and there the same work overruns the frame.
  *
  * <p>So the property is out of the sheets the layout loads on every screen, and this keeps it out.
+ *
+ * <p><b>One written exception, since 02/12: the bottom bar itself</b> ({@code .bottom-bar}, and the lens of
+ * {@code .has-liquid-glass .bottom-bar}; DA-FARE §117 B, Luca: «la barra Liquid Glass solo quella che la contiene», then
+ * «Sfocatura vera» seen the measurement, then «Anziché sfocatura metti effetto distorsione Liquid Glass»). On the bar and not
+ * on its {@code ::before}: the bar has a view-transition-name, which makes it a backdrop root, and a descendant of it sees
+ * nothing behind. One blur on one
+ * fixed surface, measured the same way: about 1,3 ms per frame with the lens or the blur, 0,5-0,9 without
+ * (DECISIONI 2026-12-02 (6)). Only there:
+ * every other rule, the tiles and the actions bar included, stays without.
  * The landing page has its own sheet and is not covered: it is one screen with a bar over a static
  * hero, and it is not the page that was reported.
  *
@@ -39,15 +48,32 @@ class NothingBlursWhatIsBehindItTest {
             Path.of("src/main/resources/static/css/footer.css"));
 
     @Test
-    @DisplayName("no rule in the application's stylesheets uses backdrop-filter")
+    @DisplayName("no rule in the application's stylesheets uses backdrop-filter, but the face of the bottom bar")
     void noBackdropFilterAnywhere() throws IOException {
         for (Path sheet : SHEETS) {
-            String rules = withoutComments(Files.readString(sheet, StandardCharsets.UTF_8));
-            assertThat(rules)
+            String rules = withoutComments(Files.readString(sheet, StandardCharsets.UTF_8).replace("\r\n", "\n"));
+            String bar = "";
+            if (sheet.endsWith("app.css")) {
+                bar = rule(rules, "\n.bottom-bar {") + rule(rules, "\n.has-liquid-glass .bottom-bar {");
+                assertThat(bar).as("the written exception: the bottom bar is real glass (Luca, 02/12: «Sfocatura vera», then"
+                        + " «effetto distorsione Liquid Glass»)").contains("backdrop-filter: blur(")
+                        .contains("backdrop-filter: url(#vetro-liquido)");
+            }
+            String others = rules;
+            for (String one : bar.split("(?<=\\n})")) {
+                others = others.replace(one, "");
+            }
+            assertThat(others)
                     .as(sheet + ": a backdrop-filter is a layer re-blurred on every scrolled frame,"
                             + " and on a phone it is the difference between 60 fps and a stutter")
                     .doesNotContain("backdrop-filter");
         }
+    }
+
+    private static String rule(String css, String head) {
+        int from = css.indexOf(head);
+        assertThat(from).as(head.trim()).isNotNegative();
+        return css.substring(from, css.indexOf("\n}", from) + 2);
     }
 
     private static String withoutComments(String css) {

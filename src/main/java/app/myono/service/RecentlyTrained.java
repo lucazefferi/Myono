@@ -165,9 +165,11 @@ public class RecentlyTrained {
         if (legs.size() >= 3) {
             return word(messages, "morning.zones.legs", locale);
         }
+        // La «e» con gli spazi scritti qui: in un file dei messaggi « e » perde lo spazio in testa (il lettore dei .properties
+        // lo toglie), e sul telefono di Luca si leggeva «colloe polso» (02/12, DA-FARE §118).
         return zones.stream().sorted().limit(2)
                 .map(area -> word(messages, area.messageKey(), locale).toLowerCase(locale))
-                .collect(Collectors.joining(word(messages, "morning.zones.and", locale)));
+                .collect(Collectors.joining(" " + word(messages, "session.changes.and", locale) + " "));
     }
 
     private static String word(MessageSource messages, String key, Locale locale) {
