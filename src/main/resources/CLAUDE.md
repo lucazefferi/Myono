@@ -83,6 +83,10 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
   delle rilevazioni vere**, piccoli, dietro alla linea.
 - **Un punto sta al suo giorno**, non accanto al precedente: con le pesate una accanto all'altra cinque giorni vuoti erano uno.
   **L'asse si adatta ai valori del periodo**, e la linea resta una curva che non inventa (`SmoothPath`).
+  **Ogni linea è una curva** (Luca, 02/12: *«I grafici devono sempre mantenere andamento tangenziale, tranne deficit che va bene
+  come è ora»*): `SmoothPath`, anche le serie spente; l'eccezione scritta è il grafico «Deficit e surplus», a segmenti. **Più
+  serie con la stessa unità o due unità sullo stesso grafico** (lo storico alimentazione, 02/12): due scale sulle stesse righe,
+  la seconda a destra, e una serie si sceglie con un bottone che la accende e spegne le altre, grigie e tratteggiate.
 - **Il dito**: appoggiato sul grafico mostra **sopra** il grafico la data e il valore del punto più vicino, con una riga verticale e
   il punto acceso; **tenuto premuto e spostato in orizzontale aggiorna il valore**, in verticale la pagina scorre (`touch-action:
   pan-y`). Un valore a schermo alla volta, e **resta dopo aver alzato il dito** finché non si tocca altrove (Davide); con la

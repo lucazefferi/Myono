@@ -124,7 +124,7 @@ class TheBalanceChartTest {
     @DisplayName("lo storico lo disegna in cima, con le pastiglie del periodo, le caselle, la legenda, il campo e il dito")
     void theSheetDrawsIt() {
         Map<String, Object> model = new HashMap<>();
-        model.put("nutritionTrend", new NutritionTrendView(NutritionTrendView.Figure.MACRO, Range.WEEK, Unit.DAY,
+        model.put("nutritionTrend", new NutritionTrendView(Range.WEEK, Unit.DAY,
                 TODAY.minusDays(7), TODAY.minusDays(1), List.of()));
         model.put("nutritionBalanceTrend", week());
         model.put("foodPage", "/dashboard");
@@ -141,8 +141,8 @@ class TheBalanceChartTest {
                 .contains("data-chart-touch").contains("tabindex=\"0\"")
                 .contains("deficit 144 · obiettivo 2600").contains("surplus 500 · obiettivo 2600")
                 .containsPattern("class=\"trend-dot balance-dot lights-100 is-deficit is-today\"");
-        assertThat(sheet.indexOf("<section class=\"balance-trend\"")).as("in cima, sopra Macro / Kcal")
-                .isLessThan(sheet.indexOf("class=\"phone-figures\""));
+        assertThat(sheet.indexOf("<section class=\"balance-trend\"")).as("in cima, sopra i cinque bottoni dello storico")
+                .isLessThan(sheet.indexOf("<section class=\"macro-history\""));
         assertThat(balance.indexOf("chart-legend")).as("la legenda sopra il grafico").isLessThan(balance.indexOf("<svg"));
     }
 
@@ -150,7 +150,7 @@ class TheBalanceChartTest {
     @DisplayName("senza giorni tenuti dice da quando parte e cosa fare, e le pastiglie restano")
     void beforeTheFirstDay() {
         Map<String, Object> model = new HashMap<>();
-        model.put("nutritionTrend", new NutritionTrendView(NutritionTrendView.Figure.MACRO, Range.WEEK, Unit.DAY,
+        model.put("nutritionTrend", new NutritionTrendView(Range.WEEK, Unit.DAY,
                 TODAY.minusDays(7), TODAY.minusDays(1), List.of()));
         model.put("nutritionBalanceTrend", CalorieBalanceTrend.empty(Range.WEEK, TODAY));
         model.put("foodPage", "/diet/pasti");

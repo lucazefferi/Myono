@@ -267,8 +267,8 @@ public final class BodyPages {
             when(photos.from(any(), any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(List.of(), null));
             // Lo storico dei pasti (22/11): una settimana con un giorno, per le pagine che lo disegnano.
             LocalDate yesterday = LocalDate.of(2026, 9, 25);
-            when(trends.of(any(), any(), any(), any())).thenReturn(new app.myono.dto.NutritionTrendView(
-                    app.myono.dto.NutritionTrendView.Figure.MACRO, app.myono.dto.PhoneHistoryView.Range.WEEK,
+            when(trends.of(any(), any(), any())).thenReturn(new app.myono.dto.NutritionTrendView(
+                    app.myono.dto.PhoneHistoryView.Range.WEEK,
                     app.myono.dto.PhoneHistoryView.Unit.DAY, yesterday.minusDays(6), yesterday,
                     List.of(new app.myono.dto.NutritionTrendView.Point(yesterday, 1, new java.math.BigDecimal("2400"),
                             new java.math.BigDecimal("280"), new java.math.BigDecimal("150"), new java.math.BigDecimal("70")))));

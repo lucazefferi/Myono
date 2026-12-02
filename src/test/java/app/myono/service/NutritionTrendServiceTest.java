@@ -17,7 +17,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.myono.dto.NutritionTrendView;
-import app.myono.dto.NutritionTrendView.Figure;
 import app.myono.dto.PhoneHistoryView.Range;
 import app.myono.dto.PhoneHistoryView.Unit;
 import app.myono.repository.NutritionHistoryRepository;
@@ -37,7 +36,7 @@ class NutritionTrendServiceTest {
     @Test
     @DisplayName("S: da venerdì scorso a ieri, un punto al giorno; oggi resta fuori")
     void theWeek() {
-        NutritionTrendView week = trends.of(ATHLETE, TODAY, Figure.MACRO, Range.WEEK);
+        NutritionTrendView week = trends.of(ATHLETE, TODAY, Range.WEEK);
 
         verify(history).points(ATHLETE, TODAY.minusDays(7), TODAY, Unit.DAY);
         assertThat(week.slotFrom()).isEqualTo(TODAY.minusDays(7));
@@ -47,11 +46,10 @@ class NutritionTrendServiceTest {
     @Test
     @DisplayName("M: le quattro settimane da lunedì, questa compresa, a settimane")
     void theMonth() {
-        NutritionTrendView month = trends.of(ATHLETE, TODAY, Figure.KCAL, Range.MONTH);
+        NutritionTrendView month = trends.of(ATHLETE, TODAY, Range.MONTH);
 
         verify(history).points(ATHLETE, LocalDate.of(2026, 10, 5), TODAY, Unit.WEEK);
         assertThat(month.slotTo()).isEqualTo(LocalDate.of(2026, 10, 26));
-        assertThat(month.figure()).isEqualTo(Figure.KCAL);
     }
 
     @Test
@@ -63,13 +61,13 @@ class NutritionTrendServiceTest {
                 new NutritionTrendView.Point(longAgo.withDayOfMonth(1), 12, BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE,
                         BigDecimal.ONE)));
 
-        assertThat(trends.of(ATHLETE, TODAY, Figure.MACRO, Range.ALL).unit()).isEqualTo(Unit.MONTH);
+        assertThat(trends.of(ATHLETE, TODAY, Range.ALL).unit()).isEqualTo(Unit.MONTH);
         verify(history).points(ATHLETE, longAgo, TODAY, Unit.MONTH);
 
         when(history.firstDay(ATHLETE, TODAY)).thenReturn(Optional.of(TODAY.minusWeeks(5)));
-        assertThat(trends.of(ATHLETE, TODAY, Figure.MACRO, Range.ALL).unit()).isEqualTo(Unit.WEEK);
+        assertThat(trends.of(ATHLETE, TODAY, Range.ALL).unit()).isEqualTo(Unit.WEEK);
 
         when(history.firstDay(ATHLETE, TODAY)).thenReturn(Optional.empty());
-        assertThat(trends.of(ATHLETE, TODAY, Figure.MACRO, Range.ALL).hasData()).isFalse();
+        assertThat(trends.of(ATHLETE, TODAY, Range.ALL).hasData()).isFalse();
     }
 }

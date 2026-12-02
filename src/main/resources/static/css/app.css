@@ -6438,11 +6438,25 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   /* Dal 04/11 di vetro nero (--glass-face, in :root), con il suo filo chiaro intorno; il filo colorato corre solo in basso
      (Luca: «la linea solo bassa»), e lo disegna app.js con la campana. Senza script il filo colorato e' una riga in fondo,
      l'ultimo strato qui sotto. Niente sfocatura di quello che c'e' dietro (29/09, `NothingBlursWhatIsBehindItTest`). */
-  border: 1px solid var(--glass-edge);
+  /* La faccia: il nero di --glass-face, una fascia di luce sotto il bordo alto (il riflesso del vetro, piu' stretta della
+     barra) e il filo chiaro tutto intorno, un poco piu' acceso di quello della barra delle azioni. In Galassia il bordo e'
+     appena rosato (il mock del 02/12). */
+  --bar-glass-face:
+    radial-gradient(58% 100% at 50% 0, rgb(255 255 255 / .12), rgb(255 255 255 / 0)) top / 100% 16px no-repeat padding-box,
+    var(--glass-face);
+  --bar-glass-edge: rgb(255 255 255 / .14);
+  --bar-glass-shadow: inset 0 1px 0 rgb(255 255 255 / .32), inset 0 -1px 0 rgb(255 255 255 / .05),
+    inset 0 0 16px rgb(255 255 255 / .04), 0 16px 32px -12px rgb(0 0 0 / .6);
+  border: 1px solid var(--bar-glass-edge);
   background:
     linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) bottom / 100% 1.5px no-repeat border-box,
-    var(--glass-face);
-  box-shadow: var(--glass-shadow);
+    var(--bar-glass-face);
+  box-shadow: var(--bar-glass-shadow);
+  /* IL VETRO DEL 02/12 (DA-FARE §117 B; Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore scuro»): i
+     riflessi e i bordi del vetro, SENZA sfocare quello che scorre sotto. La sfocatura vera sulla sola barra e' stata misurata
+     scorrendo la Home (Display::DrawAndSwap, 390x844 a scala 3): da 0,7 a 1,9 ms per fotogramma al primo giro, da 0,9 a 1,3
+     al secondo - fra un terzo e meta' dei 2,8 ms che il 29/09 facevano arrancare Android. Resta fuori finche' Luca non
+     decide (DECISIONI 2026-12-02 (6), NothingBlursWhatIsBehindItTest). */
 }
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
@@ -6464,7 +6478,7 @@ html.keyboard-open .actions-bar { visibility: hidden; }
 }
 .bar-wave-a { stop-color: var(--accent); }
 .bar-wave-b { stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--accent)); }
-.bottom-bar.has-wave::before { background: var(--glass-face); }
+.bottom-bar.has-wave::before { background: var(--bar-glass-face); }
 /* Il contenuto che arriva senza ricaricare (app.js, «Le tre pagine della barra»): compare in un attimo invece di
    scattare, mentre la campana scorre sotto. Solo opacita', sul <main> e mai sulla barra. */
 /* LA PAGINA ENTRA DAL LATO DELL'ICONA (Luca, 02/10, il gruppo «transizioni» dei mock «Myono in movimento»): fra Home,
@@ -13777,18 +13791,72 @@ h3.session-exercise-name {
 }
 .phone-range[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-/* «Il tuo storico» (Luca, 30/10, il mock Macro / Kcal approvato): il foglio di «Dettagli alimentazione». Il selettore e le
-   linguette sono quelli della pagina del telefono (.phone-figures, .phone-ranges); le curve dei macro prendono i loro colori
-   (--macro, come le barre e le cifre dell'elenco, scuriti nel chiaro con --macro-shade), quella delle calorie l'accento come
-   ogni andamento. Niente obiettivi: quelli di oggi non sono quelli di un mese fa. */
+/* «Il tuo storico» (Luca, 30/10; dal 02/12 un grafico solo, DA-FARE §117): il foglio di «Dettagli alimentazione». Le linguette
+   sono quelle della pagina del telefono (.phone-ranges); le curve prendono i loro colori (--macro, come le barre e le cifre
+   dell'elenco, scuriti nel chiaro con --macro-shade), e le calorie qui sono l'arancione delle calorie del telefono
+   (--phone-line di .is-calorie, «Calorie linea grafici arancione»), non l'accento: nello stesso grafico dei macro l'accento
+   si confonderebbe con una quinta serie. Niente obiettivi: quelli di oggi non sono quelli di un mese fa. */
 .nutrition-trend .phone-trend-top { margin: 0 0 16px; }
 .nutrition-trend .trend-head { margin: 0; }
-.nutrition-chart .macro-line { fill: none; stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-width: 2.5;
+.macro-history .macro-kcal { --macro: #ff8a1c; }
+:root[data-theme="light"] .macro-history .macro-kcal { --macro: #d96a00; }
+.nutrition-chart .macro-line { fill: none; stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-width: 2.4;
   stroke-linecap: round; stroke-linejoin: round; }
 .nutrition-chart .macro-dot { fill: var(--panel); stroke: color-mix(in srgb, var(--macro), black var(--macro-shade));
   stroke-width: 2; }
 .nutrition-chart .macro-dot.is-last { fill: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
-/* Le medie del periodo: tre caselle con il colore del macro, o due per le calorie (la più alta e la più bassa). */
+/* La scala delle calorie, a destra: nel loro colore su ALL e sulla fiamma, spenta quando è acceso un macro. */
+.macro-history .trend-grid-label.is-kcal { fill: color-mix(in srgb, #ff8a1c, black var(--macro-shade)); }
+.macro-history.is-macro-picked .trend-grid-label.is-kcal { fill: var(--mut2); opacity: .6; }
+/* Un bottone scelto: la sua curva accesa e più spessa, le altre grigie e tratteggiate, senza punti (Luca: «gli altri
+   diventano grigi e tratteggiati»). Le classi le mette lo script («Lo storico a cinque bottoni»); il tratteggio è in unità
+   della curva (pathLength 100), e la spenta non corre: il disegno all'ingresso è della curva accesa. */
+.nutrition-chart .macro-series.is-dim .macro-line { stroke: var(--mut); opacity: .55; stroke-width: 1.6;
+  stroke-dasharray: 1.4 1.4; animation: none; }
+.nutrition-chart .macro-series.is-dim .macro-dot { display: none; }
+/* La curva scelta passa sopra alle altre (lo script la sposta nell'SVG, e un nodo spostato rifarebbe il disegno
+   dell'ingresso a metà): c'è già intera, con i suoi punti. */
+.nutrition-chart .macro-series.is-picked .macro-line { stroke-width: 3.2; animation: none; }
+.nutrition-chart .macro-series.is-picked .macro-dot { r: 4.5; animation: none; }
+/* La legenda di ALL: il pallino nel colore della serie. */
+.macro-legend li::before { background: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
+.macro-history .trend-head { margin: 0 0 8px; }
+/* Le quattro voci su una riga a 360: dodici punti e otto fra le voci. */
+.macro-history .chart-legend { margin: 0 0 8px; gap: 4px 8px; font-size: 12px; }
+/* I cinque bottoni (mock approvato il 02/12): «ALL» scritto, poi le icone dei quattro numeri, ognuno un riquadro nel colore del
+   suo numero - bordo pieno, fondo velato, icona da 26 - perché si vedano («I bottoni delle icone dei Macro devono essere
+   evidenti»). Sono scelte, non comandi: la faccia e il fianco delle pastiglie, non la materia dei bottoni, e il selettore ha
+   il contenitore davanti perché button[class] pesa quanto una classe e un elemento (anche alla pressione). Senza script non ci
+   sono: lo storico resta su ALL. */
+.macro-picks { display: flex; gap: 8px; margin: 0 0 16px; }
+@media (scripting: none) { .macro-picks { display: none; } }
+.macro-picks .macro-pick,
+.macro-picks .macro-pick:active {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid color-mix(in srgb, var(--macro), black var(--macro-shade));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--macro) 15%, var(--panel));
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
+  color: color-mix(in srgb, var(--macro), black var(--macro-shade));
+  font-family: var(--cond);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+/* L'icona nel colore del suo numero: --ico-tint, che le icone del mangiare leggono (altrimenti il terzo accento). */
+.macro-picks .macro-pick .ico { display: block; width: 26px; height: 26px; --ico-tint: currentColor; }
+.macro-picks .macro-pick.is-all,
+.macro-picks .macro-pick.is-all:active { --macro: var(--ink); border-color: var(--line); background: var(--plain-face); color: var(--ink); }
+.macro-picks .macro-pick[aria-pressed="true"] { background: color-mix(in srgb, var(--macro), black var(--macro-shade));
+  color: #081214; }
+.macro-picks .macro-pick.is-all[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* Le medie del periodo: due caselle per le calorie (la più alta e la più bassa), e le due del bilancio. */
 .trend-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; padding: 0;
   list-style: none; }
 .trend-tiles.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -13796,9 +13864,6 @@ h3.session-exercise-name {
   border: 1px solid var(--line-soft); border-radius: 12px; }
 .trend-tiles .k { display: flex; align-items: center; gap: 4px; font-family: var(--cond); font-size: 12px;
   letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; color: var(--mut); }
-.trend-tiles > li[class^="macro-"] .k { color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
-.trend-tiles > li[class^="macro-"] .k::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%;
-  background: currentColor; }
 .trend-tiles .v { font-size: 22px; font-weight: 400; }
 .trend-tiles .v small { margin-left: 4px; font-family: var(--cond); font-size: 13px; color: var(--mut); }
 .trend-tiles .w { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut2); }
@@ -21716,6 +21781,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
    di queste cose si ridisegna a ogni fotogramma. */
 :root[data-style="galassia"] .btn-primary:not(:disabled),
 :root[data-style="galassia"] .btn-danger:not(:disabled),
+:root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="galassia"] button.plan-new:not(:disabled),
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="galassia"] .nutrition-actions > .meal-log,
@@ -21743,6 +21809,10 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Il colore di ciascuno: il rosso delle conferme che tolgono, il dettaglio dei quadratini e della domanda; la bandierina di
    «Fissa una gara» resta nell'accento, come in Bento. */
 :root[data-style="galassia"] .btn-danger:not(:disabled) { --vetro: var(--danger); }
+/* Il bottone scelto dello storico (02/12): il vetro del suo numero, e ALL quello dell'accento. */
+:root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all) { --vetro: var(--macro); }
+/* La barra in basso di vetro (02/12, DA-FARE §117 B): in Galassia il bordo e' appena rosato, il resto e' quello di Bento. */
+:root[data-style="galassia"] .bottom-bar::before { --bar-glass-edge: color-mix(in srgb, var(--accent) 26%, rgb(255 255 255 / .14)); }
 /* «Com'è adesso?» (16/11): il vetro dei tre bottoni nel colore fisso di ognuno, con l'inchiostro chiaro del vetro. */
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-better:not(:disabled) { --vetro: var(--condition-good); color: #fff; }
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-worse:not(:disabled) { --vetro: var(--condition-ease-off); color: #fff; }

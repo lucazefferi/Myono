@@ -1250,6 +1250,13 @@ informativo senza vendor lock-in.
 > oggi qualcosa pesa sulle zone che carica, la Home consiglia di spostarlo. **Nella seduta non c'è più «Chiedi al coach»**: il
 > coach parla con il riepilogo di fine seduta, che è anche quello che «Valuta questo allenamento» mostra in Home per una
 > palestra fatta nell'app (`docs/DECISIONI.md`, 2026-12-02 (5)).
+> **[v4.680] (2026-12-02)** **Lo storico alimentazione è un grafico solo**: proteine, carboidrati e grassi in grammi sulla scala
+> di sinistra, le calorie sulla scala di destra (1k, 2k, 3k, 4k), curve, con cinque bottoni al posto di «Macro / Kcal» - «ALL» e
+> le icone dei quattro numeri, nei loro colori. Si apre su ALL con la legenda e la media delle calorie; un bottone accende la sua
+> curva, fa grigie e tratteggiate le altre e dice la sua media; il dito dice il valore della serie scelta. Le caselle delle medie
+> dei macro non ci sono più; «Più alta» e «Più bassa» stanno sotto la fiamma. **La barra in basso ha la faccia di vetro**: lo
+> stesso nero, un riflesso in alto, il bordo chiaro (rosato in Galassia), senza sfocare quello che passa sotto
+> (`docs/DECISIONI.md`, 2026-12-02 (6)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

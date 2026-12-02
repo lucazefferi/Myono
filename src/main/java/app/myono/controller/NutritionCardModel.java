@@ -141,16 +141,16 @@ public class NutritionCardModel {
     }
 
     /**
-     * Lo storico del foglio «Storico alimentazione» (Luca, 30/10; con il grafico «Deficit e surplus» in cima dal 01/12): il periodo ({@code vista}: s, m, all) e cosa disegna
-     * ({@code grafico}: macro, kcal) dall'indirizzo, con i valori di partenza per una parola che non c'è. Lo mette la pagina
+     * Lo storico del foglio «Storico alimentazione» (Luca, 30/10; con il grafico «Deficit e surplus» in cima dal 01/12): il periodo ({@code vista}: s, m, all)
+     * dall'indirizzo, con il valore di partenza per una parola che non c'è (dal 02/12 il grafico è uno, e la serie accesa la
+     * sceglie la pagina: {@code grafico} non c'è più). Lo mette la pagina
      * quando il foglio arriva aperto, senza script, e lo scambio di {@code /diet/storico}; con lo script, a pagina appena
      * aperta, non si legge: il foglio lo chiede quando si apre.
      */
     public void putTrendOn(Model model, UUID userId, Map<String, String> asked) {
         java.time.LocalDate today = app.myono.service.AthleteClock.dayOfEatingAt(athlete.now().moment());
         app.myono.dto.PhoneHistoryView.Range range = app.myono.dto.PhoneHistoryView.Range.ofParam(asked.get("vista"));
-        model.addAttribute("nutritionTrend", trends.of(userId, today,
-                app.myono.dto.NutritionTrendView.Figure.ofParam(asked.get("grafico")), range));
+        model.addAttribute("nutritionTrend", trends.of(userId, today, range));
         // Il grafico «Deficit e surplus» in cima allo storico (01/12), con lo stesso periodo.
         model.addAttribute("nutritionBalanceTrend", trends.balance(userId, today, range));
     }
