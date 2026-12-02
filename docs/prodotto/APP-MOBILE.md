@@ -453,7 +453,14 @@ JS tests pass and `rimraf` still deletes by pattern. When `rimraf` itself moves 
 and `cross-spawn` 7.0.0-7.0.6 (GHSA-ghv9-86vm-4v8m, critical, command injection on Windows only), which `@capacitor/cli`
 pulls through `@ionic/utils-subprocess`. Overrides moved to `glob` 14.0.6 and `cross-spawn` 7.1.2 (same repository and
 maintainer as before; 7.1.2 is three days old, accepted because the advisory is critical and the build runs on Linux and
-macOS anyway). Checked: audit clean, the 194 JS tests pass. Third-
+macOS anyway). Checked: audit clean, the 194 JS tests pass.
+**2026-12-02**: stopped again (run of 0.1.131, iOS job), on new high advisories for `minimatch` 7.4.0-11.0.7 (three,
+among them GHSA-cf2h-pxjq-68xw) and `tar` up to 8.0.1 (about twenty, symlink escapes and PAX parsing, among them
+GHSA-mhqm-9wj8-w7r4). `minimatch` moved to 11.0.10. `tar` has no fixed 7.x, so the override is **`tar` 8.0.5, a major
+version above the `^7.5.3` that `@capacitor/cli` 8.5.2 asks for**: the CLI only calls `tar.extract({ file, cwd })` (its
+templates in `util/template.js`, the SPM template in `util/spm.js`), which 8.x keeps, and 8.x needs Node 22, which both
+workflows use. Checked: audit clean, the five templates the CLI ships extract with 8.0.5, `native:prepare` generates
+Android and iOS, the 194 JS tests pass. When `@capacitor/cli` itself moves to `tar` 8 the override goes. Third-
 party workflow actions use full commit SHAs (annotated with their release tag) rather than mutable
 tags.
 
