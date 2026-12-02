@@ -1255,7 +1255,8 @@ informativo senza vendor lock-in.
 > le icone dei quattro numeri, nei loro colori. Si apre su ALL con la legenda e la media delle calorie; un bottone accende la sua
 > curva, fa grigie e tratteggiate le altre e dice la sua media; il dito dice il valore della serie scelta. Le caselle delle medie
 > dei macro non ci sono più; «Più alta» e «Più bassa» stanno sotto la fiamma. **La barra in basso ha la faccia di vetro**: lo
-> stesso nero, un riflesso in alto, il bordo chiaro (rosato in Galassia), e sfoca quello che passa sotto
+> stesso nero, un riflesso in alto, il bordo chiaro (rosato in Galassia), e una lente che piega verso i bordi quello che passa
+> sotto (Android e Chrome; su iPhone e Safari, che la lente non la disegnano, lo sfoca)
 > (`docs/DECISIONI.md`, 2026-12-02 (6)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i

@@ -6424,6 +6424,17 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   padding: 8px 34px;
   /* Di quanto sale l'icona scelta dal dito (04/11, `.is-chosen` piu' giu'), e la campana con lei (app.js, misuraIcona). */
   --icona-alzata: 34px;
+  /* IL VETRO VERO (02/12, DA-FARE §117 B; Luca: «la barra Liquid Glass solo quella che la contiene», «Sfocatura vera», poi
+     «Anziché sfocatura metti effetto distorsione Liquid Glass»). Sulla barra e non sul suo ::before: la barra ha un
+     view-transition-name, e un elemento così è una «radice dello sfondo» - un suo discendente vede dietro di sé solo la barra, e
+     la sfocatura scritta sul ::before non si è mai vista. Non è un transform (la regola che la barra non deve rompere), e il
+     raggio la ritaglia come la faccia. Dove il browser disegna un filtro SVG dietro a un elemento (`has-liquid-glass`, app.js:
+     Chromium e l'app Android) è la lente di `#vetro-liquido` (layout.html), che piega verso i bordi quello che passa sotto con
+     un velo appena sfocato; altrove (WebKit: Safari e l'app iPhone) la sfocatura. E' l'eccezione scritta alla regola del 29/09
+     (NothingBlursWhatIsBehindItTest), misurata (DECISIONI 2026-12-02 (6)); la barra delle azioni e le tessere restano senza. */
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
 }
 /* La superficie: dritta, con il filo neon (sotto). */
 .bottom-bar::before {
@@ -6452,15 +6463,13 @@ html.keyboard-open .actions-bar { visibility: hidden; }
     linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) bottom / 100% 1.5px no-repeat border-box,
     var(--bar-glass-face);
   box-shadow: var(--bar-glass-shadow);
-  /* VETRO VERO, SOLO QUI (02/12, DA-FARE §117 B; Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore
-     scuro», e vista la misura «Sfocatura vera»): lo stesso nero di --glass-face, che lascia intravedere sfocato quello che
-     scorre sotto. E' l'eccezione scritta alla regola del 29/09 (NothingBlursWhatIsBehindItTest): una sfocatura sola, su una
-     superficie fissa, misurata scorrendo la Home (Display::DrawAndSwap, 390x844 a scala 3) - 1,3-1,9 ms per fotogramma con
-     la sfocatura, 0,7-0,9 senza (due giri), contro i 2,8 delle trenta tessere che il 29/09 facevano arrancare Android
-     (DECISIONI 2026-12-02 (6)). Sul ::before, mai sulla barra; la barra delle azioni e le tessere restano senza. */
-  -webkit-backdrop-filter: blur(16px) saturate(170%);
-  backdrop-filter: blur(16px) saturate(170%);
 }
+/* La lente, dove si disegna: vedi la regola della barra. */
+.has-liquid-glass .bottom-bar {
+  -webkit-backdrop-filter: url(#vetro-liquido) blur(1px) saturate(170%);
+  backdrop-filter: url(#vetro-liquido) blur(1px) saturate(170%);
+}
+.liquid-glass-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* Le icone stanno sopra la superficie. Niente z-index negativo sullo pseudo-elemento: finirebbe
    dietro allo sfondo di un antenato invece che dietro ai fratelli. */

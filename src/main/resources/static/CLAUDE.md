@@ -217,8 +217,12 @@ scorrimento, e il raggio non conta.** La home ne aveva una trentina - `blur(1.5p
 invisibile - piu' le due barre: disegno GPU per fotogramma 2,8 ms, senza 0,4, e su Android «lagga,
 pochi fps» (29/09, `docs/DECISIONI.md`). Il fondo quasi pieno fa il lavoro da solo, e
 `NothingBlursWhatIsBehindItTest` tiene la proprieta' fuori dai fogli. **L'eccezione e' una, scritta** (02/12, Luca: *«Sfocatura
-vera»*): la faccia della barra in basso (`.bottom-bar::before`), una sfocatura sola misurata a 1,3-1,9 ms per fotogramma contro
-0,7-0,9 senza (DECISIONI 2026-12-02 (6)). Un'altra superficie non la prende. **E un SVG che anima il
+vera»*, poi *«effetto distorsione Liquid Glass»*): la barra in basso, con la lente `#vetro-liquido` dove si disegna (Chromium) e
+la sfocatura altrove, misurate a circa 1,3 ms per fotogramma contro 0,5-0,85 senza (DECISIONI 2026-12-02 (6)). Un'altra
+superficie non la prende. **E un `view-transition-name` e' una radice dello sfondo**: un discendente dell'elemento che lo porta
+(la barra, i suoi `::before`) vede dietro di se' solo l'elemento, e il suo `backdrop-filter` non sfoca niente, senza un errore -
+la sfocatura sul `::before` della barra e' stata approvata guardando catture in cui non c'era. Il filtro va sull'elemento con il
+nome, e si prova con un valore esagerato prima di dire che si vede. **E un SVG che anima il
 tratteggio si ridipinge tutto, filtri compresi**: l'arco dell'anello con i suoi `drop-shadow` erano
 due sfocature per fotogramma per due secondi e mezzo. Dal 28/10 l'alone non c'e' piu' (`NoGlowTest`), e
 l'arco che si disegna non ha filtri (`TheRingRunsFromAccentToDetailTest`); in Galassia (13/11) la luce dell'anello e' una tela disegnata

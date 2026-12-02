@@ -1,4 +1,21 @@
 /* ---------------------------------------------------------------------------
+ * Il vetro liquido della barra in basso (02/12; la lente `#vetro-liquido` in layout.html, la regola in app.css).
+ *
+ * Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium - Chrome, Edge, la WebView
+ * dell'app Android. WebKit (Safari, l'app iPhone, anche Chrome su iPhone) accetta la regola e non disegna niente, e la
+ * barra resterebbe senza vetro: lì resta la sfocatura. Si chiede al nome del motore, una volta: `CSS.supports` dice di sì
+ * anche dove il disegno non c'è.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var agent = navigator.userAgent || '';
+  var chromium = /(Chrome|Chromium|Edg)\//.test(agent) && !/(CriOS|EdgiOS|FxiOS)/.test(agent);
+  if (chromium) document.documentElement.classList.add('has-liquid-glass');
+})();
+
+
+/* ---------------------------------------------------------------------------
  * Le pagine che arrivano senza ricaricare.
  *
  * Dal 01/10 Home, Calendario e Chat si passano dall'una all'altra senza ricaricare la pagina (Luca:

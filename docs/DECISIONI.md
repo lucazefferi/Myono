@@ -1035,7 +1035,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 - 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
 - 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
-- 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro vero, con la sfocatura
+- 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
 
 ### Mobile e integrazioni
 
@@ -57293,7 +57293,7 @@ causa). A pari numero fra un DOMS e una zona allenata ieri la carta dice «allen
 (`WeekAdaptation`); e una decisione dei soli DOMS non segna «Carico» fra le cose che pesano nel «Cosa ho guardato» del mattino.
 Prove: `GymPainTest.oneCauseIsSaidOnce`, `WeekAdaptationTest.aTieIsSaidAsYesterday`, viste rosse senza.
 
-## 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro vero, con la sfocatura
+## 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
 
 Luca, 02/12, con il mock approvato (`docs/lavoro/mock-mobile/storico-macro-e-barra/`): *«sposta le calorie nello stesso grafico
 del macro con 5 bottoni: all, proteine, carboidrati, grassi, kcal. Nei bottoni metti solo icona relativa tranne il primo che ci
@@ -57322,17 +57322,29 @@ catture: *«lasciali così i bottoni ma anche icona deve avere colore del bordo�
 - **Le linee sono curve** (`SmoothPath`), anche le grigie: la regola è scritta in `src/main/resources/CLAUDE.md`, con
   l'eccezione del grafico «Deficit e surplus», che non si tocca.
 
-**Cosa cambia nella barra in basso.** Solo la faccia del contenitore (`.bottom-bar::before`): lo stesso nero di `--glass-face`,
-una fascia di luce sotto il bordo alto, il filo chiaro intorno un poco più acceso e, in Galassia, appena rosato; e **sfoca quello
-che scorre sotto** (`backdrop-filter: blur(16px) saturate(170%)`). Misure, icone, «+», la campana e la barra che si stringe
-sono quelle di prima; la barra delle azioni resta com'era.
+**Cosa cambia nella barra in basso.** La faccia del contenitore (`.bottom-bar::before`): lo stesso nero di `--glass-face`, una
+fascia di luce sotto il bordo alto, il filo chiaro intorno un poco più acceso e, in Galassia, appena rosato. E **il vetro
+liquido**: Luca, vista la misura, *«Sfocatura vera»*, e poi *«Anziché sfocatura metti effetto distorsione Liquid Glass»*. Una
+lente (`#vetro-liquido` in `layout.html`: una mappa di rifrazione, `/img/vetro-liquido-mappa.png`, neutra al centro e più forte
+vicino ai bordi, con `feDisplacementMap`) piega verso i bordi quello che scorre sotto, con un velo appena sfocato. Misure,
+icone, «+», la campana e la barra che si stringe sono quelle di prima; la barra delle azioni resta com'era.
 
-**La sfocatura è l'eccezione scritta alla regola del 29/09.** Misurata come chiede `static/CLAUDE.md` (Home a 390x844 a scala 3,
-quattro secondi di scorrimento, `Display::DrawAndSwap` per fotogramma, con e senza sfocatura sulla sola barra, due giri):
-1,9 ms con la sfocatura contro 0,7 senza al primo giro, 1,3 contro 0,9 al secondo. Il 29/09 Android arrancava a 2,8 ms con trenta sfocature: una sola ne costa fra un terzo
-e la metà. Mostrati i numeri, Luca: *«Sfocatura vera»*. `NothingBlursWhatIsBehindItTest` la ammette nella sola regola
-`.bottom-bar::before` e chiede che ci sia; ogni altra regola, le tessere e la barra delle azioni comprese, resta senza. Se su
-Android la Home torna a scattare, è la prima cosa da togliere.
+**Dove si vede, e dove no.** Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium: Chrome,
+Edge e la WebView dell'app Android. WebKit - Safari, l'app iPhone, anche Chrome su iPhone - accetta la regola e non disegna
+niente; lì resta la sfocatura (`blur(16px)`). Lo decide `app.js` dal nome del motore (`has-liquid-glass`), perché
+`CSS.supports` dice di sì anche dove il disegno non c'è.
+
+**Il filtro sta sulla barra, non sul suo `::before`**: la barra ha un `view-transition-name` (ferma fra due pagine, 08/11), e
+un elemento così è una «radice dello sfondo» - un suo discendente vede dietro di sé solo la barra. La sfocatura approvata poche
+ore prima, scritta sul `::before`, **non si è mai vista**: le catture sembravano giuste perché il nero al 66% copre quasi tutto, e
+l'ha scoperto la lente, che con la scala esagerata non piegava niente. Non è un `transform`, la regola che la barra non deve
+rompere, e il raggio di 18 la ritaglia come la faccia. La trappola è scritta in `static/CLAUDE.md`.
+
+**La misura** (`static/CLAUDE.md`: Home a 390x844 a scala 3, quattro secondi di scorrimento, `Display::DrawAndSwap` per
+fotogramma, tre giri): circa 1,3 ms con la lente, 1,1-1,3 con la sfocatura, 0,5-0,85 senza. Il 29/09 Android arrancava a 2,8 ms
+con trenta sfocature. `NothingBlursWhatIsBehindItTest` ammette la proprietà nelle sole due regole della barra e chiede che ci
+siano; ogni altra regola, le tessere e la barra delle azioni comprese, resta senza. Se su Android la Home torna a scattare, è la
+prima cosa da togliere.
 
 **Cosa non si fa.** Niente alone sulle linee accese in Galassia: un filtro su una curva che si disegna si ridipinge a ogni
 fotogramma. A 390 punti la legenda di ALL va su due righe («kcal · scala a destra» non ci sta sulla prima).
@@ -57340,5 +57352,5 @@ fotogramma. A 390 punti la legenda di ALL va su due righe («kcal · scala a des
 **Prove**: `NutritionTrendViewTest.theScale` (le due scale, il passo che si adatta, la media di un macro),
 `TheNutritionHistoryIsDrawnTest` (i cinque bottoni, le quattro curve, la scala di destra, le medie nascoste, i punti del dito per
 serie, le linguette senza `grafico`), `TheBalanceChartTest` (il grafico del bilancio sopra lo storico), `NothingBlursWhatIsBehindItTest` e `TheBarIsBlackGlassTest` (la
-sfocatura solo sulla barra, viste rosse senza); guardato in Bento e in
-Galassia a 390, con il dito, su ALL, proteine e fiamma.
+lente e la sfocatura solo sulla barra; il filtro, la regola, la mappa e chi la accende legati); guardato in Bento e in
+Galassia a 390, con il dito, su ALL, proteine e fiamma; la barra con la lente da Android e con la sfocatura da iPhone.

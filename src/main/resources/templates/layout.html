@@ -888,6 +888,20 @@
      nella barra in basso e mostra la seconda barra dopo. Fuori schermo e non hidden, come quella del cassetto. */-->
 <input type="checkbox" id="actions-toggle" class="actions-toggle" aria-controls="actions-bar"
        th:if="${chrome == true and duringSetup == null and barHidden == null}">
+<!--/* Il vetro liquido della barra in basso (02/12, Luca: «Anziché sfocatura metti effetto distorsione Liquid Glass»): una lente
+     che piega verso i bordi quello che scorre sotto, con la mappa di rifrazione in /img (neutra al centro, più forte vicino al
+     bordo). La usa `.bottom-bar::before` con backdrop-filter dove il browser la sa disegnare (Chromium, e l'app Android): lo
+     dice app.js con `has-liquid-glass`; WebKit (Safari, l'app iPhone) non disegna un filtro SVG dietro a un elemento, e tiene
+     la sfocatura. Fuori dalla barra: dentro sarebbe un posto in più nella fila delle icone. */-->
+<svg class="liquid-glass-defs" aria-hidden="true" focusable="false"
+     th:if="${chrome == true and duringSetup == null and barHidden == null}">
+    <filter id="vetro-liquido" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox"
+            color-interpolation-filters="sRGB">
+        <feImage th:href="@{/img/vetro-liquido-mappa.png}" x="0" y="0" width="1" height="1" preserveAspectRatio="none"
+                 result="mappa"/>
+        <feDisplacementMap in="SourceGraphic" in2="mappa" scale="0.08" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+</svg>
 <nav class="bottom-bar" th:if="${chrome == true and duringSetup == null and barHidden == null}">
     <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home},aria-current=${currentPath == '/dashboard'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"

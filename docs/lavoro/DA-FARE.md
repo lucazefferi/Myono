@@ -5184,7 +5184,7 @@ fissare l'ora della prova (ieri alle 20, non «adesso»), o chiedere il giorno a
 chiusura della seduta usa il giorno giusto anche in produzione per chi si allena dopo mezzanotte. **Se non si fa**: la suite
 è rossa un'ora per notte, e un difetto vero in quella finestra si confonde con questo.
 
-## 117. Lo storico dei macro in un grafico solo, e la barra in basso in vetro scuro — *fatto il 02/12 (DECISIONI 2026-12-02 (6)), con la sfocatura vera sulla barra*
+## 117. Lo storico dei macro in un grafico solo, e la barra in basso in vetro scuro — *fatto il 02/12 (DECISIONI 2026-12-02 (6)), con il vetro liquido sulla barra (la sfocatura su iPhone)*
 
 Approvato da Luca il 02/12, viste le catture: *«Ok implementa queste cose e push senza aspettare ci»*; scritto qui perché lo faccia
 un'altra sessione (la sua era quasi piena). Il mock è `docs/lavoro/mock-mobile/storico-macro-e-barra/mock.html` (si apre servito
