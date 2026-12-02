@@ -5229,6 +5229,44 @@ devono mantenere proporzioni attuali»*.
 
 **Se non si fa**: lo storico resta con il selettore «Macro / Kcal» e le linee spezzate, e la barra com'è.
 
+## 118. Le modifiche della palestra si spiegano, il test di forza non si tocca, e la seduta finisce sul suo riepilogo — *chiesto da Luca il 02/12, da implementare*
+
+Viste le catture del 02/12 sul telefono di Luca (il Test di forza, con «Cosa ti consiglio di modificare» e sotto lo squat «Le
+zone che hai allenato ieri (colloe polso: palestra (curl alla panca scott, curl su panca inclinata)) sono ancora stanche»):
+*«va sempre spiegato in modo chiaro e che faccia capire l'adattività intelligente all'utente il motivo per cui abbassare o
+sostituire, inoltre fa sparire o abbassare esercizi nel test di forza e non ha senso, test devono essere standard per avere
+metro di paragone. Poi elimina tutti i messaggi per chiedere valutazione di un singolo esercizio dall'esecuzione schede. Dopo
+aver terminato una scheda deve rimanere la schermata con recap di tutti i carichi e serie fatte e il commento del coach
+automatico, che poi si ritrova uguale in home»*.
+
+**A. Il perché di ogni modifica, detto bene** (`GymPain`, le frasi `session.changes.*` e quelle sotto ogni esercizio).
+- La frase di oggi è rotta: «(colloe polso: palestra (curl ...))» - manca uno spazio, le parentesi sono annidate, e dice gli
+  esercizi di ieri dentro a una parentesi. Va riscritta da Java in prosa: *quale* zona, *perché* conta (allenata ieri con
+  quali esercizi, un dolore a N, un infortunio, i DOMS), e *cosa* si propone e perché quella modifica la protegge
+  («Ieri con i curl hai lavorato i polsi: lo squat con bilanciere li carica nella presa, il goblet squat no»).
+- La carta in cima («Questi esercizi caricano...») e la carta della Home «Attenzione alla scheda di oggi» dicono anche loro
+  la causa, non solo le zone: oggi suonano come un dolore anche quando è la stanchezza di ieri.
+- Da verificare con Davide, insieme: con la condizione alta un muscolo allenato ieri vale come un dolore da 5
+  (`WeekAdaptation.YESTERDAY_HIGH`), e una palestra di sole braccia fa alleggerire squat e stacco. È la sua regola.
+
+**B. Il test di forza non si adatta.** Un test è il metro di paragone: niente proposte di togliere, alleggerire o sostituire
+sulla scheda del test (`StrengthTestCard`, riconosciuta dal segno di V211), né la carta in cima, né quella della Home. Se un
+dolore o un infortunio rende il test un rischio, una frase sola che consiglia di spostarlo, mai un test diverso.
+
+**C. Niente più «Chiedi al coach» durante l'esecuzione.** Via la casella «Chiedi al coach - Come è andato il mio
+allenamento...» dalla pagina della seduta in corso, e ogni altro comando che chiede al modello di valutare un esercizio
+singolo mentre si esegue. Il coach parla a fine seduta (già così dal 02/11 per gli esercizi; resta questa casella).
+
+**D. Finita la scheda, resta il riepilogo.** «Termina» porta (o lascia) sulla schermata del riepilogo, che resta lì: tutti
+gli esercizi con le serie fatte e non fatte e i carichi, e il commento del coach di fine seduta, scritto da solo
+(`WorkoutSessionService.summarise`). **Lo stesso commento** è quello che la Home mostra sotto l'ultimo allenamento: oggi la
+carta ha «Valuta questo allenamento» (DECISIONI 2026-12-02 (1) e (2)); per una seduta di palestra fatta nell'app il testo
+della Home è il riassunto già scritto, senza pagare una seconda chiamata, e il bottone resta per gli altri sport. Da decidere
+nella sessione: chi paga il commento di fine seduta (oggi la corsia del servizio) ora che si scrive sempre.
+
+**Se non si fa**: le modifiche sembrano arbitrarie, il test non si confronta con il precedente, e il commento del coach si
+paga due volte o non si vede.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
