@@ -145,14 +145,6 @@ class TheTrackerTakesAFingerTest {
         assertThat(margins).anyMatch(r -> r.contains("#session-note") && r.contains("scroll-margin-top: 90px"));
     }
 
-    /** La domanda gia' scritta nella casella del coach finisce con i puntini, non a meta' lettera (D6). */
-    @Test
-    @DisplayName("la casella «Chiedi al coach» della seduta taglia con i puntini")
-    void theAskBoxEndsWithAnEllipsis() throws IOException {
-        assertThat(rules(css(), "\\.session-ask \\.box-chat-ask-input\\s*$"))
-                .anyMatch(r -> r.contains("text-overflow: ellipsis"));
-    }
-
     @Test
     @DisplayName("a 360 la scatola lascia al carico lo spazio di «102,5»")
     void aLongLoadFitsTheBox() throws IOException {

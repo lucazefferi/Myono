@@ -129,7 +129,9 @@ public class GymPain {
         planIds.forEach(id -> verdict.put(id, Boolean.FALSE));
         boolean anyToRead = false;
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, planIds)) {
-            if (TrainingPlanService.NEW_EXERCISE_NAME.equals(exercise.getName())) {
+            // Il test di forza non carica niente che si cambi (02/12, DA-FARE §118 B): il controllo del mattino e «Riorganizza»
+            // non lo toccano.
+            if (TrainingPlanService.NEW_EXERCISE_NAME.equals(exercise.getName()) || exercise.isOfTheStrengthTest()) {
                 continue;
             }
             anyToRead |= HeavyLegs.unread(exercise) || exercise.needsZones();
@@ -464,7 +466,7 @@ public class GymPain {
         }
         Set<UUID> under = new java.util.HashSet<>();
         for (TrainingPlanExercise line : lines) {
-            if (worst(causes, zonesOf(line), now).isPresent()) {
+            if (!line.isOfTheStrengthTest() && worst(causes, zonesOf(line), now).isPresent()) {
                 under.add(line.getId());
             }
         }
@@ -512,6 +514,9 @@ public class GymPain {
         List<String> names = new java.util.ArrayList<>();
         Set<PainReport> loaded = new java.util.HashSet<>();
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
+            if (exercise.isOfTheStrengthTest()) {
+                return Optional.empty();
+            }
             Set<BodyArea> zones = zonesOf(exercise).orElse(Set.of());
             List<PainReport> hit = open.stream().filter(pain -> zones.contains(pain.area())).toList();
             if (!hit.isEmpty()) {
@@ -865,6 +870,15 @@ public class GymPain {
      */
     @Transactional(readOnly = true)
     public List<String> zonesFor(UUID userId, UUID planId, Instant now, Locale locale) {
+        return zonesFor(userId, planId, now, locale, false);
+    }
+
+    /**
+     * Lo stesso; con {@code theTest} anche per la scheda del test di forza, che non si adatta ma su cui la Home dice una frase
+     * sola - spostarlo - quando oggi qualcosa pesa (02/12, DA-FARE §118 B). Senza, il test non pesa mai.
+     */
+    @Transactional(readOnly = true)
+    public List<String> zonesFor(UUID userId, UUID planId, Instant now, Locale locale, boolean theTest) {
         if (planId == null) {
             return List.of();
         }
@@ -874,6 +888,9 @@ public class GymPain {
         }
         java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
         for (TrainingPlanExercise exercise : exercises.inPlans(userId, List.of(planId))) {
+            if (exercise.isOfTheStrengthTest() && !theTest) {
+                return List.of();
+            }
             worst(causes, zonesOf(exercise), now).ifPresent(worst -> zones.addAll(zonesOf(worst, causes.tired(), locale)));
         }
         return List.copyOf(zones);

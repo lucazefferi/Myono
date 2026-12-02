@@ -334,13 +334,13 @@ class DashboardBoxesTest {
      * casella per rispondere ai consigli del coach deve sempre avere l'iconcina del microfono [...] se ho la tastiera aperta
      * il microfono non riesco a attivarlo»): con la tastiera su, il microfono della barra in basso è coperto. Il microfono
      * sta dentro alla casella, accanto al campo, come quello del pasto: il modulo «Dettare in una casella» di app.js detta
-     * nel campo che il bottone ha accanto, quindi bottone e campo sono fratelli nello stesso contenitore. Sulla Home e in
-     * fondo all'allenamento, le due righe che portano alla chat.
+     * nel campo che il bottone ha accanto, quindi bottone e campo sono fratelli nello stesso contenitore. Sulla Home; in
+     * fondo all'allenamento la riga non c'è più dal 02/12 (DA-FARE §118 C).
      */
     @Test
-    @DisplayName("la riga che risponde al coach ha il microfono dentro alla casella, sulla home e in fondo all'allenamento")
+    @DisplayName("la riga che risponde al coach ha il microfono dentro alla casella, sulla home")
     void theAnswerCanBeDictated() throws IOException {
-        for (Path where : List.of(COMMENT, Path.of("src/main/resources/templates/fragments/workout-tracker.html"))) {
+        for (Path where : List.of(COMMENT)) {
             String page = read(where).replaceAll("(?s)<!--.*?-->", "");
             int ask = page.indexOf("class=\"box-chat-ask\"");
             assertThat(ask).as("la riga in %s", where).isPositive();

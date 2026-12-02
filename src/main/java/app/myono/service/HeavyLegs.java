@@ -190,6 +190,15 @@ public class HeavyLegs {
                 continue;
             }
             GymPain pain = painReader == null ? null : painReader.getIfAvailable();
+            // Il test di forza non si adatta: se oggi qualcosa pesa sulle zone che carica, la carta dice una frase sola, di
+            // spostarlo (02/12, DA-FARE §118 B) - mai un test diverso.
+            if (isTheTest(userId, gym.getPlanId())) {
+                List<String> weighs = pain == null ? List.of() : pain.zonesFor(userId, gym.getPlanId(), now, locale, true);
+                if (weighs.isEmpty()) {
+                    continue;
+                }
+                return Optional.of(new Notice(gym.getPlanId(), weighs, false, pain.inWords(weighs, locale), true));
+            }
             boolean legs = warningFor(userId, gym.getPlanId(), today, days).isPresent();
             java.util.LinkedHashSet<String> zones = new java.util.LinkedHashSet<>();
             if (legs) {
@@ -212,16 +221,26 @@ public class HeavyLegs {
      *
      * @param onlyLegs solo le gambe, senza altre zone: il titolo di sempre, «Attenzione alle gambe»
      */
-    public record Notice(UUID planId, List<String> zones, boolean onlyLegs, String zonesText) {
+    public record Notice(UUID planId, List<String> zones, boolean onlyLegs, String zonesText, boolean strengthTest) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Notice {
             zones = zones == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(zones));
+        }
+
+        /** Una scheda che non è il test di forza. */
+        public Notice(UUID planId, List<String> zones, boolean onlyLegs, String zonesText) {
+            this(planId, zones, onlyLegs, zonesText, false);
         }
 
         /** Con le zone unite da virgole: le prove che non passano da {@link GymPain#inWords}. */
         public Notice(UUID planId, List<String> zones, boolean onlyLegs) {
             this(planId, zones, onlyLegs, zones == null ? "" : String.join(", ", zones));
         }
+    }
+
+    /** La scheda del test di forza (V211), riconosciuta dal suo segno e mai dal nome. */
+    private boolean isTheTest(UUID userId, UUID planId) {
+        return planId != null && plans.findByIdAndUserId(planId, userId).map(app.myono.model.TrainingPlan::isStrengthTest).orElse(false);
     }
 
     /** Le zone dei dolori e degli infortuni, per la carta della Home; con un provider, perché GymPain sta sotto la seduta. */
@@ -243,6 +262,10 @@ public class HeavyLegs {
 
     private Optional<Warning> warningFor(UUID userId, UUID planId, LocalDate today,
             List<PlannedSession> days) {
+        // Il test di forza non si adatta (02/12, DA-FARE §118 B): niente gambe pesanti sulla sua scheda.
+        if (isTheTest(userId, planId)) {
+            return Optional.empty();
+        }
         // La più vicina: stesso giorno prima di domani, perché è quella che arriva per prima.
         Optional<PlannedSession> hard = days.stream()
                 .filter(s -> s.getSport() == SportType.RUNNING && s.getStatus() == PlannedStatus.PLANNED)

@@ -331,6 +331,14 @@ public class TrainingPlanExercise {
         return plan.getId();
     }
 
+    /**
+     * Fa parte della scheda del test di forza (V211): quella non si adatta (02/12, DA-FARE §118 B, Luca: «test devono essere
+     * standard per avere metro di paragone»). Carica la scheda, una volta per scheda nella sessione.
+     */
+    public boolean isOfTheStrengthTest() {
+        return plan.isStrengthTest();
+    }
+
     public UUID getId() {
         return id;
     }

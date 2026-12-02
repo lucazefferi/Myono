@@ -623,7 +623,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (6) — Il builder delle schede di palestra ha le stesse domande del passo palestra di «Nuovo piano», e le tre domande sono la carta anche la prima volta
 - 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
-- 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta e i DOMS pesano sempre
+- 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -57231,7 +57231,7 @@ l'alone. Niente si anima: l'alone è un'immagine ferma nella maschera, e l'ingre
 **Prove**: `TheBarsAreWavesTest` dice il pezzo alto 14; guardato in Galassia e in Bento sulla carta dell'alimentazione, con la
 barra ingrandita a quattro volte.
 
-## 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta e i DOMS pesano sempre
+## 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 
 Luca, 02/12, con le catture del Test di forza sul suo telefono: sotto lo squat *«Le zone che hai allenato ieri (colloe polso:
 palestra (curl alla panca scott, curl su panca inclinata)) sono ancora stanche»*, e *«va sempre spiegato in modo chiaro e che
@@ -57264,5 +57264,23 @@ tabella della §118, decisa con Luca (*«Non serve inventare nessun numero [...]
    (un 4 è il 20% in meno anche con l'anello a 91), e la carta del mattino li dice come indolenzimento, non come «allenato ieri»
    (`morning.why.sore`, `morning.sub.sore`). In palestra erano già una causa loro (`GymPain.soreNow`).
 
+5. **Il test di forza non si adatta** (DA-FARE §118 B, Luca: *«fa sparire o abbassare esercizi nel test di forza e non ha senso,
+   test devono essere standard per avere metro di paragone»*). Nessuna proposta di togliere, alleggerire o sostituire sulla
+   scheda del test (`TrainingPlanExercise.isOfTheStrengthTest`, dal segno di V211): niente avvisi sotto gli esercizi, niente
+   gambe pesanti, niente controllo del mattino né «Riorganizza» su di lui, niente «niente aumento». Se oggi qualcosa pesa sulle
+   zone che carica, la Home dice una frase sola - «Il test carica…: ti consiglio di spostarlo a un giorno in cui quelle zone
+   stanno bene» (`HeavyLegs.Notice.strengthTest`) - mai un test diverso.
+6. **Via «Chiedi al coach» dalla seduta** (§118 C, *«elimina tutti i messaggi per chiedere valutazione di un singolo esercizio
+   dall'esecuzione schede»*): la casella in fondo al tracker, con le sue regole e le sue chiavi. Il coach parla a fine seduta,
+   e la chat resta nella barra in basso.
+7. **Il riepilogo di fine seduta è anche quello della Home** (§118 D, *«il commento del coach automatico, che poi si ritrova
+   uguale in home»*): «Termina» lascia sulla seduta finita, con le serie e il commento del coach; e «Valuta questo allenamento»
+   per una palestra fatta nell'app mostra quel commento (`DashboardCommentService.theGymSummary`, da
+   `WorkoutSessionService.summarise`), senza una seconda chiamata; se non c'è ancora lo scrive lì, una volta. **Lo paga
+   l'atleta come una domanda** (*«Quel commento lo paga l'utente come se fosse una domanda al coach»*): `gym-summary` non ha
+   corsia, ed era già così (`LIMITI.md`). Gli altri sport hanno il bottone di sempre.
+
 **Prove**: `WeekAdaptationTest` (la tabella, l'anello a 91, i DOMS con l'anello alto), `TheTiredZonesAreSaidInProseTest`
-(«collo e polso»), `GymPainTest` (la frase nuova, la causa nelle zone), viste rosse con il codice di prima.
+(«collo e polso»), `GymPainTest` (la frase nuova, la causa nelle zone, il test di forza che non si adatta),
+`TheMorningAdviceIsPaidOnceTest.theGymSessionKeepsItsOwnSummary`, viste rosse con il codice di prima; `TheCoachSpeaksAtTheEndTest`
+dice che in fondo alla seduta non c'è più la casella (`TheCoachIsABoxNotALinkTest`, che la teneva, è uscita con lei).

@@ -1531,6 +1531,23 @@ public class DashboardCommentService {
             return onFile(existing);
         }
 
+        // Una palestra fatta nell'app ha già il suo commento, il riepilogo di fine seduta (02/12, DA-FARE §118 D, Luca: «il
+        // commento del coach automatico, che poi si ritrova uguale in home»): «Valuta questo allenamento» mostra quello, e se
+        // non c'è ancora lo scrive lì, una volta sola, pagato dall'atleta come una domanda (gym-summary). Mai una seconda
+        // chiamata per lo stesso allenamento.
+        if (box == DashboardBox.LAST_SESSION && !automatic) {
+            java.util.Optional<GymCoachReply> sessionSummary = theGymSummary(userId);
+            if (sessionSummary.isPresent()) {
+                GymCoachReply reply = sessionSummary.get();
+                decided(userId, box, reply.isAnswered() ? "the session's own summary" : "not written: " + reply.messageKey(),
+                        automatic);
+                if (reply.isAnswered()) {
+                    comments.write(userId, box, day, reply.safeHtml(), facts);
+                }
+                return reply;
+            }
+        }
+
         String rules = COMMENT_RULES + TrailReading.INSTRUCTIONS + TheReading.INSTRUCTIONS + toneFor(userId, box);
         // Chi l'ha chiesto paga (01/12). Il bottone del cibo è una domanda dell'atleta (Davide: «va conteggiato sul suo budget,
         // non su quello automatico»): una riga senza corsia, come una domanda in chat. Il bottone dell'ultimo allenamento e il
@@ -3561,6 +3578,18 @@ public class DashboardCommentService {
 
     /** Quante sedute dello stesso sport, prima di quella da valutare, arrivano per confrontarla: le più recenti. */
     static final int EARLIER_ALIKE = 8;
+
+    /**
+     * Il riepilogo di fine seduta dell'allenamento in cima alla carta, se è una palestra fatta nell'app (02/12): vuoto per
+     * ogni altro allenamento, che si valuta con il suo contesto ({@link #appendTheWorkoutAlone}).
+     */
+    private java.util.Optional<GymCoachReply> theGymSummary(UUID userId) {
+        List<ActivitySummary> recent = dashboard.summaryFor(userId).recentActivities();
+        if (recent == null || recent.isEmpty() || recent.get(0).inAppSessionId() == null) {
+            return java.util.Optional.empty();
+        }
+        return workouts.summarise(userId, recent.get(0).inAppSessionId());
+    }
 
     /**
      * Il contesto di «Valuta questo allenamento»: l'allenamento in cima alla carta dell'ultima sessione, tutto, e niente

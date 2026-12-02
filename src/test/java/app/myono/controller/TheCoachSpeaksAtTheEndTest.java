@@ -25,14 +25,16 @@ import app.myono.view.TemplatePages;
  * in corso: <i>«Elimina chiedi al coach sotto ogni esercizio, lascia solo commento alla fine»</i>).
  *
  * <p>Il coach parla della seduta intera nel riepilogo dopo «Termina» ({@code TheCoachAtTheEndIsSaidOnceTest}), e la
- * riga «Chiedi al coach» in fondo alla pagina apre la chat su questo allenamento: quella resta. Sotto ogni carta - un
+ * riga «Chiedi al coach» in fondo alla pagina apriva la chat su questo allenamento: dal 02/12 non c'è più nemmeno quella
+ * (DA-FARE §118 C, Luca: «elimina tutti i messaggi per chiedere valutazione di un singolo esercizio dall'esecuzione
+ * schede»). Sotto ogni carta - un
  * esercizio della palestra o un blocco di una seduta a blocchi - non c'è più un bottone, e il controller non ha più la
  * strada che lo pagava.
  */
 class TheCoachSpeaksAtTheEndTest {
 
     @Test
-    @DisplayName("la palestra in corso: nessuna carta ha «Chiedi al coach», e la riga in fondo resta")
+    @DisplayName("la palestra in corso: nessuna carta ha «Chiedi al coach», e nemmeno il fondo della pagina")
     void noCoachUnderAnExercise() {
         WorkoutSessionView open = TrackerPages.inCorso();
         String page = new TrackerPages().with(open).open(open.id()).page();
@@ -43,8 +45,8 @@ class TheCoachSpeaksAtTheEndTest {
             assertThat(card).as("sotto %s", exercise.exerciseName())
                     .doesNotContain("/feedback\"").doesNotContain("Chiedi al coach");
         }
-        assertThat(page).as("la riga in fondo, che apre la chat su questo allenamento")
-                .contains("class=\"session-ask\"").contains("action=\"/chat/ask\"");
+        assertThat(page).as("nessuna riga in fondo che chiede al coach")
+                .doesNotContain("session-ask").doesNotContain("action=\"/chat/ask\"").doesNotContain("Chiedi al coach");
     }
 
     @Test

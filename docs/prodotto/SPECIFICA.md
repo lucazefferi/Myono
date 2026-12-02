@@ -1246,7 +1246,10 @@ informativo senza vendor lock-in.
 > quella zona, con cosa, e perché quell'esercizio conta («Ieri hai allenato collo e polso con…, e questo esercizio torna su quelle
 > zone prima che abbiano recuperato»); la carta in cima alla seduta e quella della Home dicono la causa accanto alle zone. **Con la
 > condizione alta un muscolo allenato ieri non cambia più niente**, con la condizione fra 35 e 49 alleggerisce del 20%, sotto 35
-> fa saltare o dimezzare; **i DOMS del check-up pesano sempre**, con il loro numero (`docs/DECISIONI.md`, 2026-12-02 (5)).
+> fa saltare o dimezzare; **i DOMS del check-up pesano sempre**, con il loro numero. **Il test di forza non si adatta mai**: se
+> oggi qualcosa pesa sulle zone che carica, la Home consiglia di spostarlo. **Nella seduta non c'è più «Chiedi al coach»**: il
+> coach parla con il riepilogo di fine seduta, che è anche quello che «Valuta questo allenamento» mostra in Home per una
+> palestra fatta nell'app (`docs/DECISIONI.md`, 2026-12-02 (5)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

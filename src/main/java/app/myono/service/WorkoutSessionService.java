@@ -350,6 +350,15 @@ public class WorkoutSessionService {
         this.starts = starts;
     }
 
+    /**
+     * Se la seduta è quella del test di forza (V211), che non si adatta (02/12, DA-FARE §118 B): niente avvisi dei dolori e
+     * della stanchezza, niente gambe pesanti.
+     */
+    private boolean isTheTest(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId).map(WorkoutSession::getPlanId)
+                .flatMap(planId -> plans.findByIdAndUserId(planId, userId)).map(TrainingPlan::isStrengthTest).orElse(false);
+    }
+
     /** @param deloadWeek se oggi la seduta di questa scheda è di scarico: niente aumento del coach */
     private void copyInto(WorkoutSession session, TrainingPlan plan, boolean deloadWeek) {
         // Le voci che caricano una zona che fa male (06/10), o stanca da una gara o da una seduta dei giorni prima (02/11):
@@ -1985,6 +1994,7 @@ public class WorkoutSessionService {
     public Optional<HeavyLegsBrief> heavyLegsBrief(UUID userId, UUID sessionId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished() && session.getPlanId() != null)
+                .filter(session -> !isTheTest(userId, session.getId()))
                 .flatMap(session -> {
                     Optional<HeavyLegs.Warning> warning =
                             heavyLegs.forSession(userId, session.getPlanId(), clock.today(userId));
@@ -2691,7 +2701,8 @@ public class WorkoutSessionService {
      * lo storico non consiglia niente, e il segno «Alleggerito» lo porta la riga.
      */
     public Map<UUID, GymPain.Advice> painAdvice(UUID userId, WorkoutSessionView workout, java.util.Locale locale) {
-        return workout.isFinished() ? Map.of()
+        // Il test di forza non si adatta (02/12, DA-FARE §118 B): è il metro di paragone, e un test cambiato non si confronta.
+        return workout.isFinished() || isTheTest(userId, workout.id()) ? Map.of()
                 : gymPain.forWorkout(userId, workout.exercises(), Instant.now(), locale,
                         without -> lastLoads(userId, without, workout.startedAt()));
     }

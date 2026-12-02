@@ -5229,7 +5229,7 @@ devono mantenere proporzioni attuali»*.
 
 **Se non si fa**: lo storico resta con il selettore «Macro / Kcal» e le linee spezzate, e la barra com'è.
 
-## 118. Le modifiche della palestra si spiegano, il test di forza non si tocca, e la seduta finisce sul suo riepilogo — *chiesto da Luca il 02/12, da implementare*
+## 118. Le modifiche della palestra si spiegano, il test di forza non si tocca, e la seduta finisce sul suo riepilogo — *fatto il 02/12 (DECISIONI 2026-12-02 (5))*
 
 Viste le catture del 02/12 sul telefono di Luca (il Test di forza, con «Cosa ti consiglio di modificare» e sotto lo squat «Le
 zone che hai allenato ieri (colloe polso: palestra (curl alla panca scott, curl su panca inclinata)) sono ancora stanche»):

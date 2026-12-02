@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -635,6 +636,29 @@ class GymPainTest {
         bench.linkToCatalog("Barbell_Bench_Press_-_Medium_Grip", CatalogLinkedBy.CHOICE);
 
         assertThat(gymPain.linesUnderPain(ATHLETE, legs.getExercises(), NOW)).containsExactly(squat.getId());
+    }
+
+    /**
+     * Il test di forza non si adatta (02/12, DA-FARE §118 B, Luca: «fa sparire o abbassare esercizi nel test di forza e non ha
+     * senso, test devono essere standard per avere metro di paragone»): con una gara ieri lo squat di una scheda qualunque è
+     * sotto la stanchezza, quello della scheda del test no, e la Home sul test non ha zone da cambiare.
+     */
+    @Test
+    @DisplayName("la scheda del test di forza non si adatta: niente voci sotto la stanchezza, niente zone per la Home")
+    void theStrengthTestIsNotAdapted() {
+        // Fra 35 e 49 un muscolo di ieri vale 5: su una scheda qualunque lo squat sarebbe sotto la stanchezza.
+        when(summary.readiness()).thenReturn(45);
+        ranARace(YESTERDAY);
+        TrainingPlan test = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Test di forza");
+        test.markAsStrengthTest();
+        var squat = test.addExercise(UUID.randomUUID(), "Squat", null);
+        squat.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
+        when(exercises.inPlans(eq(ATHLETE), anyCollection())).thenReturn(List.of(squat));
+
+        assertThat(gymPain.linesUnderPain(ATHLETE, test.getExercises(), NOW)).isEmpty();
+        assertThat(gymPain.zonesFor(ATHLETE, test.getId(), NOW, Locale.ITALIAN)).isEmpty();
+        assertThat(gymPain.zonesFor(ATHLETE, test.getId(), NOW, Locale.ITALIAN, true))
+                .as("la Home lo chiede per dire di spostarlo").isNotEmpty();
     }
 
     /**

@@ -11722,20 +11722,6 @@ body.is-dragging-session * {
   color: var(--on-accent);
 }
 .box-comment.is-advice-open .box-chat-ask-input::placeholder { color: color-mix(in srgb, var(--on-accent) 65%, transparent); }
-/* La stessa riga in fondo all'allenamento, con la sua etichetta sopra.
-
-   L'etichetta c'e' perche' li' la riga non segue nessun consiglio: sulla home sta sotto al commento
-   della giornata e si capisce a cosa risponde, qui sta in fondo a una seduta finita e senza una
-   parola sarebbe una barra di ricerca. .microlbl e' l'etichetta di casa - maiuscoletto condensato -
-   la stessa che porta la nota della sessione due carte piu' su. */
-.session-ask { margin-top: 24px; }
-.session-ask .box-chat-ask { margin-top: 8px; }
-/* La domanda gia' scritta («Come è andato il mio allenamento «Forza B — tirata» oggi?») e' piu' lunga
-   della casella, e il campo la tagliava a meta' lettera, «allenamentc» (26/09, verifica browser D6).
-   I puntini, come il mock: «…allenamento «Forz…». Solo qui: e' l'unica casella che arriva con una
-   frase gia' scritta, quella della home arriva vuota. */
-.session-ask .box-chat-ask-input { text-overflow: ellipsis; }
-
 .box-chat-ask-input {
   flex: 1 1 auto;
   min-width: 0;
