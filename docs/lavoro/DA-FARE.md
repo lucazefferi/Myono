@@ -5257,6 +5257,19 @@ automatico, che poi si ritrova uguale in home»*.
   sulle sedute: palestra -20% (al più -50% con l'anello sotto 35), altre sedute -20% o salto. **Da rivedere con Davide**: la
   tabella non è monotona - con l'anello sopra 50 una zona di ieri vale 5 (più severo) e sotto 50 vale 3 - e una zona dell'altro
   ieri pesa solo con l'anello sotto 50.
+- **La tabella si inverte: condizione alta, meno penalità; condizione bassa, di più** (Luca, 02/12: *«Inverti logica allora,
+  condizione alta uguale meno penalizzazione, condizione bassa più penalizzazione»*). In `WeekAdaptation.equivalent`, con le
+  fasce di `PainAdaptation.Band` (1-2 niente, 3-5 -20%, 6+ salta o -50%), la proposta è:
+
+  | Anello | Zona allenata ieri | Solo l'altro ieri |
+  |---|---|---|
+  | 50 e più | **2** - niente: il recupero c'è (oggi 5, -20%) | 1 - niente (come oggi) |
+  | 35-49 | **5** - -20% (oggi 3) | 3 - -20% (come oggi) |
+  | sotto 35 | 6 - salta / -50% (come oggi) | **3** - -20% (oggi 3 solo sotto 50: invariato) |
+
+  Così un anello a 91 non fa più comparire la carta per i muscoli di ieri, e chi è stanco viene protetto di più. **Davide
+  conferma i numeri** prima del push: sono regole di allenamento. Le prove di `WeekAdaptation` (e quelle di `GymPain`,
+  `MorningCheck`, `HeavyLegs` che si appoggiano a 5) si aggiornano con la tabella, e la regola si scrive in DECISIONI.
 - **Il test di forza oggi non è escluso** da nessuna di queste regole (`GymPain`, `WeekAdaptation`, `MorningCheck`,
   `HeavyLegs`): il punto B va fatto lì.
 
