@@ -74,6 +74,8 @@ class TheDiagnosisNoteIsUnderTheAnswerTest {
             assertThat(css.winner(place, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--mut)");
             assertThat(css.winner(place, "font-size", Cascade.Context.PHONE).value()).isEqualTo("12px");
         }
+        // Dal 02/12 la nota si vede solo aperto (Luca: «non mostrare avviso sul dispositivo medico, quello solo quando si clicca
+        // "leggi tutto"»): piegato no, aperto sì.
         assertThat(css.winner(places.get(1), "display", Cascade.Context.PHONE).value())
                 .as("aperto, la nota in fondo").isEqualTo("block");
         assertThat(css.winner(folded, "display", Cascade.Context.PHONE).value())

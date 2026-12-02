@@ -1373,6 +1373,8 @@ informativo senza vendor lock-in.
 > «Crea» fa una scheda nuova e lascia questa com'era. Il titolo si salva ancora da solo. Le righe si trascinano dalla presa,
 > come in creazione (v4.704), e il nuovo ordine va con «Salva modifiche». Sostituisce, nel passaggio v4.115, «ogni
 > esercizio è una carta che si salva da sola uscendo da un campo» (`docs/DECISIONI.md`, 2026-12-04 (20)).
+> **[v4.712] (2026-12-05)** **I riquadri «Myono dice» chiusi mostrano più testo**: otto righe della lettura, sfumate in fondo,
+> invece della sola prima frase a tre righe (la nota grigia resta solo da aperto, dal 03/12).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
