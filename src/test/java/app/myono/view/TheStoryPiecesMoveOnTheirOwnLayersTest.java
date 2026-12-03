@@ -59,6 +59,28 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
                 .doesNotContain("disegna()");
     }
 
+    /**
+     * Due dita girano un pezzo, come nelle storie (Luca, 03/12: <i>«non permette di ruotare le informazioni usando le due dita
+     * come IG, deve farlo»</i>): il pizzico legge anche l'angolo fra le dita, la tela gira nello stesso transform dello
+     * spostamento e della scala (con la proprieta' {@code rotate} girerebbe attorno al posto di partenza), il dito si cerca nel
+     * verso del pezzo, e l'immagine salvata gira uguale. Il gesto e' stato guardato in Chromium col dito vero (DECISIONI
+     * 2026-12-03 (7)); qui le forme.
+     */
+    @Test
+    @DisplayName("due dita girano un pezzo, sullo schermo e nell'immagine salvata")
+    void twoFingersTurnAPiece() throws IOException {
+        String script = read(SCRIPT);
+        assertThat(function(script, "freshPiece")).contains("r: 0");
+        assertThat(function(script, "pizzica")).contains("Math.atan2(pb.y - pa.y, pb.x - pa.x)");
+        String muovi = script.substring(script.indexOf("function muovi("), script.indexOf("function centroDelCestino("));
+        assertThat(muovi).contains("o.r = turnOf(preso.pizzico, Math.atan2(q2.y - p.y, q2.x - p.x))");
+        assertThat(function(script, "posa")).contains("rotate(\" + (o.r || 0)");
+        assertThat(function(script, "pezzoSotto")).contains("Math.cos(-(o.r || 0))");
+        String composta = function(script, "composta");
+        assertThat(composta.indexOf("c.rotate(o.r || 0)")).as("girato attorno al centro, prima della scala")
+                .isPositive().isLessThan(composta.indexOf("c.scale(o.s, o.s)"));
+    }
+
     @Test
     @DisplayName("l'immagine salvata compone la cartolina e i pezzi riscritti alla loro misura, senza quelli nel cestino")
     void theSavedImageIsComposed() throws IOException {

@@ -1278,6 +1278,8 @@ informativo senza vendor lock-in.
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno
 > senza allenamento resta la pillola di prima. Sostituisce l'archetto di v4.477 sui giorni con una disciplina
 > (`docs/DECISIONI.md`, 2026-12-03 (6)).
+> **[v4.687] (2026-12-03)** **Nella carta da condividere le scritte si girano con due dita**, come nelle storie: vicino al dritto
+> si agganciano, e l'immagine salvata è girata uguale. La foto no (`docs/DECISIONI.md`, 2026-12-03 (7)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
