@@ -1270,6 +1270,9 @@ informativo senza vendor lock-in.
 > **[v4.684] (2026-12-03)** **Sopra la tastiera dei numeri c'è «Fatto»**: mentre si scrive un carico, delle ripetizioni o un altro
 > numero, in basso a destra; toccato inserisce il valore e chiude la tastiera. Non nei fogli, che hanno il loro «Salva»
 > (`docs/DECISIONI.md`, 2026-12-03 (4)).
+> **[v4.685] (2026-12-03)** **Il tasto sopra la tastiera è un tasto della tastiera**: «Fine» grigio sull'iPhone, la spunta su
+> Android, e c'è solo con la tastiera a schermo. Toccata una casella della seduta, la riga si ferma sotto la carta in esecuzione
+> con un po' d'aria; «Fine» chiude la tastiera e rimette la pagina dov'era (`docs/DECISIONI.md`, 2026-12-03 (5)).
 > **[v4.686] (2026-12-03)** **Nelle pillole di «Questa settimana» c'è la sagoma dell'allenamento del giorno**, fatto o in
 > programma, al posto dell'archetto sotto, piccola e nel colore opposto alla pillola (rosa sui giorni passati, azzurra su oggi);
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno

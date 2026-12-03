@@ -1190,9 +1190,9 @@
 <!--/* «Fatto» sopra la tastiera dei numeri (03/12: «Aggiungi un bottone qua per approvare/inserire che chiude la tastiera»):
      nell'app la tastiera numerica dell'iPhone non ha un tasto per chiudersi. Uno solo, nascosto; lo scopre app.js mentre si
      scrive in un campo di numeri, e toccato toglie il fuoco al campo. Fisso: l'iPhone lo porta sopra la tastiera. */-->
-<button type="button" class="btn btn-primary keyboard-done" data-keyboard-done hidden>
-    <span th:replace="~{fragments/icons :: icon('check')}"></span>
-    <span th:text="#{keyboard.done}">Done</span>
+<button type="button" class="keyboard-done" data-keyboard-done hidden th:attr="aria-label=#{keyboard.doneSaid}">
+    <span class="keyboard-done-word" th:text="#{keyboard.done}">Done</span>
+    <span class="keyboard-done-tick" th:replace="~{fragments/icons :: icon('check')}"></span>
 </button>
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
 <!--/* Prima di app.js: il modulo del microfono legge la voce del telefono (myonoNativeVoice) quando parte. */-->
