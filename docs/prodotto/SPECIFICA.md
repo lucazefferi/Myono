@@ -1258,6 +1258,9 @@ informativo senza vendor lock-in.
 > stesso nero, un riflesso in alto, il bordo chiaro (rosato in Galassia), e una lente che piega verso i bordi quello che passa
 > sotto (Android e Chrome; su iPhone e Safari, che la lente non la disegnano, lo sfoca)
 > (`docs/DECISIONI.md`, 2026-12-02 (6)).
+> **[v4.681] (2026-12-03)** **La nota grigia del coach non è nell'anteprima piegata**: nei riquadri «Myono dice» chiusi si legge
+> solo l'anteprima, e «A scopo puramente informativo…» compare in fondo aprendo con «Leggi tutto» (`docs/DECISIONI.md`,
+> 2026-12-03 (1)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

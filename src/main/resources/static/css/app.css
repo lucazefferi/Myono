@@ -4137,8 +4137,9 @@ label.session-keep {
     overflow: hidden;
     margin: 0;
   }
-  /* La nota della diagnosi resta sotto anche a riquadro chiuso (01/12): va con la lettura, che chiusa si vede a metà. */
-  .advice-fold .ai-feedback-body > .coach-note { display: block; }
+  /* La nota della diagnosi non c'è a riquadro chiuso (03/12, Luca: «lì rimane anteprima del messaggio completo, aprendolo in
+     fondo appare il messaggio grigio. Ovunque»): è un figlio del corpo come gli altri, e si scopre in fondo all'apertura. Dal
+     01/12 al 03/12 una regola qui la teneva visibile anche chiuso. */
 }
 @media (scripting: none) {
   .advice-more { display: none; }

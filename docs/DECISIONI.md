@@ -1036,6 +1036,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
 - 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
 - 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
+- 2026-12-03 (1) — La nota grigia del coach non è nell'anteprima piegata: si vede in fondo, aprendo il testo
 
 ### Mobile e integrazioni
 
@@ -56360,7 +56361,7 @@ grigio e corsivo»*.
   paragrafo tengono già.
 - **L'aspetto** è una regola sola in `app.css`, `.coach-note`: 12 punti, corsivo, `--mut` (il grigio della casa, come la
   riga di cosa il coach ha guardato). Nel riquadro della Home piegato resta visibile: va con la lettura, che piegata si
-  vede a metà.
+  vede a metà. **[03/12] Non più**: piegato la nota non c'è, si vede in fondo aprendo (2026-12-03 (1)).
 
 **Le prove.** `ADiagnosisPassesWithTheNoteTest` (la strada dei riquadri: la diagnosi passa con la nota una volta sola e la
 domanda della carta resta; la risposta normale senza nota; farmaco, dieta e farmaco accanto a una diagnosi fermati),
@@ -57354,3 +57355,19 @@ fotogramma. A 390 punti la legenda di ALL va su due righe («kcal · scala a des
 serie, le linguette senza `grafico`), `TheBalanceChartTest` (il grafico del bilancio sopra lo storico), `NothingBlursWhatIsBehindItTest` e `TheBarIsBlackGlassTest` (la
 lente e la sfocatura solo sulla barra; il filtro, la regola, la mappa e chi la accende legati); guardato in Bento e in
 Galassia a 390, con il dito, su ALL, proteine e fiamma; la barra con la lente da Android e con la sfocatura da iPhone.
+
+## 2026-12-03 (1) — La nota grigia del coach non è nell'anteprima piegata: si vede in fondo, aprendo il testo
+
+Luca, 03/12, con la cattura di «Myono dice» sulla Home e la nota cerchiata e barrata: *«Il messaggio grigio non lo voglio in
+home, lì rimane anteprima del messaggio completo, aprendolo in fondo appare il messaggio grigio. Ovunque»*.
+
+**Cosa cambia.** Nel riquadro piegato (`fragments/box-comment`, la stessa piega sulla Home e su ogni pagina che lo usa) si vede
+solo la prima frase del coach; «A scopo puramente informativo…» compare in fondo quando si apre con «Leggi tutto». Dal 01/12 a
+oggi una regola la teneva visibile anche a riquadro chiuso («va con la lettura, che piegata si vede a metà»): tolta. La nota non
+cambia altrove: sotto ogni risposta in chat, sotto la lettura di un referto e sotto il riepilogo di una seduta, che non sono
+piegati, resta dov'era.
+
+**Cosa non si fa.** Un commento corto, senza piega, la mostra sempre sotto il testo: lì il testo è già tutto aperto.
+
+**Prove**: `TheDiagnosisNoteIsUnderTheAnswerTest.theNoteIsSmallGreyAndItalic` chiede alla cascata che piegata non si veda e
+aperta sì, in fondo; vista rossa con la regola di prima.
