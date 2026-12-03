@@ -52,18 +52,22 @@ class TheDiagnosisNoteIsUnderTheAnswerTest {
     }
 
     /**
-     * Chiesto alla cascata, in chat e nel riquadro della Home - anche piegato, dove ogni figlio del corpo tranne il primo è
-     * nascosto: la nota va con la lettura, che piegata si vede a metà.
+     * Chiesto alla cascata, in chat e nel riquadro della Home aperto. <b>Piegato la nota non c'è</b> (Luca, 03/12, con la
+     * nota sotto l'anteprima di «Myono dice»: <i>«Il messaggio grigio non lo voglio in home, lì rimane anteprima del messaggio
+     * completo, aprendolo in fondo appare il messaggio grigio. Ovunque»</i>): dal 01/12 al 03/12 restava anche a riquadro
+     * chiuso.
      */
     @Test
-    @DisplayName("la nota è più piccola, grigia del grigio di casa e in corsivo, in chat e nel riquadro anche piegato")
+    @DisplayName("la nota è più piccola, grigia del grigio di casa e in corsivo; nel riquadro solo aperto, in fondo")
     void theNoteIsSmallGreyAndItalic() throws java.io.IOException {
         Cascade css = Cascade.app();
         String note = "p." + CoachTopicPolicy.NOTE_CLASS;
+        List<Cascade.El> folded = Cascade.placed(Cascade.chain("html", "body", "main.app-shell", "div.box-comment",
+                "div.ai-feedback.advice-fold", "div.ai-feedback-box", "div.ai-feedback-body", note), false, true);
         List<List<Cascade.El>> places = List.of(
                 Cascade.chain("html", "body", "main.app-shell", "div.chat-thread", "div.bubble.bubble-coach", note),
                 // In fondo al corpo, dopo la lettura: mai il primo figlio, che piegato si mostra comunque.
-                Cascade.placed(Cascade.chain("html", "body", "main.app-shell", "div.box-comment",
+                Cascade.placed(Cascade.chain("html", "body", "main.app-shell", "div.box-comment.is-advice-open",
                         "div.ai-feedback.advice-fold", "div.ai-feedback-box", "div.ai-feedback-body", note), false, true));
         for (List<Cascade.El> place : places) {
             assertThat(css.winner(place, "font-style", Cascade.Context.PHONE).value()).isEqualTo("italic");
@@ -71,6 +75,8 @@ class TheDiagnosisNoteIsUnderTheAnswerTest {
             assertThat(css.winner(place, "font-size", Cascade.Context.PHONE).value()).isEqualTo("12px");
         }
         assertThat(css.winner(places.get(1), "display", Cascade.Context.PHONE).value())
-                .as("nel riquadro piegato la nota resta").isEqualTo("block");
+                .as("aperto, la nota in fondo").isEqualTo("block");
+        assertThat(css.winner(folded, "display", Cascade.Context.PHONE).value())
+                .as("piegato, l'anteprima senza la nota").isEqualTo("none");
     }
 }

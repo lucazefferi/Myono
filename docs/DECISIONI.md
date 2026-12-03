@@ -1036,6 +1036,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (14) — Sotto il commento dell'ultima seduta niente più richiesta degli screenshot: la tessera dice «Carica screen o file .FIT del tuo allenamento»
 - 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
 - 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
+- 2026-12-03 (1) — La nota grigia del coach non è nell'anteprima piegata: si vede in fondo, aprendo il testo
+- 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
+- 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
+- 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
 
 ### Mobile e integrazioni
 
@@ -56360,7 +56364,7 @@ grigio e corsivo»*.
   paragrafo tengono già.
 - **L'aspetto** è una regola sola in `app.css`, `.coach-note`: 12 punti, corsivo, `--mut` (il grigio della casa, come la
   riga di cosa il coach ha guardato). Nel riquadro della Home piegato resta visibile: va con la lettura, che piegata si
-  vede a metà.
+  vede a metà. **[03/12] Non più**: piegato la nota non c'è, si vede in fondo aprendo (2026-12-03 (1)).
 
 **Le prove.** `ADiagnosisPassesWithTheNoteTest` (la strada dei riquadri: la diagnosi passa con la nota una volta sola e la
 domanda della carta resta; la risposta normale senza nota; farmaco, dieta e farmaco accanto a una diagnosi fermati),
@@ -57024,7 +57028,7 @@ arbitrariamente abbassato i carichi di quasi tutti gli esercizi, assolutamente n
 
 **Cosa cambia.**
 - «Esegui» parte con i carichi della scheda, e nella settimana di scarico senza l'aumento del coach, come prima.
-- In cima alla seduta, finché l'atleta non sceglie: «Questa è la settimana di scarico: abbasso i carichi?», con «Abbassa» e
+- In cima alla seduta (**[03/12]** sotto la testata ferma, non dentro: 2026-12-03 (3)), finché l'atleta non sceglie: «Questa è la settimana di scarico: abbasso i carichi?», con «Abbassa» e
   «Lascia così» (`WorkoutSessionService.deloadOffer`, `decideDeload`; `POST /sessions/{id}/deload`). Dal modulo arriva solo la
   scelta; il server ricontrolla che la seduta sia aperta, dell'atleta e oggi davvero di scarico.
 - «Abbassa» porta ogni serie da fare con il carico ancora previsto ai carichi leggeri di prima (`LoadProgression.lighter`, la
@@ -57331,7 +57335,7 @@ icone, «+», la campana e la barra che si stringe sono quelle di prima; la barr
 
 **Dove si vede, e dove no.** Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium: Chrome,
 Edge e la WebView dell'app Android. WebKit - Safari, l'app iPhone, anche Chrome su iPhone - accetta la regola e non disegna
-niente; lì resta la sfocatura (`blur(16px)`). Lo decide `app.js` dal nome del motore (`has-liquid-glass`), perché
+niente; lì resta la sfocatura (`blur(16px)`; dal 03/12 `blur(2px)` con un nero più leggero, 2026-12-03 (2)). Lo decide `app.js` dal nome del motore (`has-liquid-glass`), perché
 `CSS.supports` dice di sì anche dove il disegno non c'è.
 
 **Il filtro sta sulla barra, non sul suo `::before`**: la barra ha un `view-transition-name` (ferma fra due pagine, 08/11), e
@@ -57354,3 +57358,87 @@ fotogramma. A 390 punti la legenda di ALL va su due righe («kcal · scala a des
 serie, le linguette senza `grafico`), `TheBalanceChartTest` (il grafico del bilancio sopra lo storico), `NothingBlursWhatIsBehindItTest` e `TheBarIsBlackGlassTest` (la
 lente e la sfocatura solo sulla barra; il filtro, la regola, la mappa e chi la accende legati); guardato in Bento e in
 Galassia a 390, con il dito, su ALL, proteine e fiamma; la barra con la lente da Android e con la sfocatura da iPhone.
+
+## 2026-12-03 (1) — La nota grigia del coach non è nell'anteprima piegata: si vede in fondo, aprendo il testo
+
+Luca, 03/12, con la cattura di «Myono dice» sulla Home e la nota cerchiata e barrata: *«Il messaggio grigio non lo voglio in
+home, lì rimane anteprima del messaggio completo, aprendolo in fondo appare il messaggio grigio. Ovunque»*.
+
+**Cosa cambia.** Nel riquadro piegato (`fragments/box-comment`, la stessa piega sulla Home e su ogni pagina che lo usa) si vede
+solo la prima frase del coach; «A scopo puramente informativo…» compare in fondo quando si apre con «Leggi tutto». Dal 01/12 a
+oggi una regola la teneva visibile anche a riquadro chiuso («va con la lettura, che piegata si vede a metà»): tolta. La nota non
+cambia altrove: sotto ogni risposta in chat, sotto la lettura di un referto e sotto il riepilogo di una seduta, che non sono
+piegati, resta dov'era.
+
+**Cosa non si fa.** Un commento corto, senza piega, la mostra sempre sotto il testo: lì il testo è già tutto aperto.
+
+**Prove**: `TheDiagnosisNoteIsUnderTheAnswerTest.theNoteIsSmallGreyAndItalic` chiede alla cascata che piegata non si veda e
+aperta sì, in fondo; vista rossa con la regola di prima.
+
+## 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
+
+**La versione nuova.** Il 02/12 sera, dopo il rilascio della v1.25.11, lo storico dell'alimentazione si vedeva senza stile e i
+cinque bottoni non rispondevano (*«Non è come i mock e bottoni non funzionano»*), e chiusa e riaperta l'app era giusto. La causa:
+Home, Calendario e Chat cambiano senza ricaricare, lo scambio sostituisce il `<main>` e tiene la testata, quindi un'app aperta
+prima del deploy vestiva la pagina nuova con `app.css` e `app.js` di prima. Poi: *«Ricarica pagina quando arriva versione
+nuova»*. Ora lo scambio (`scambia` in `app.js`) confronta prima gli indirizzi dei due file, che portano l'impronta del contenuto
+(`releaseOf`): se la pagina arriva con un `app.css` o un `app.js` diversi si carica intera. Fra due pagine della stessa versione
+non cambia niente (guardato: Home → Calendario senza ricaricare; con un `app.css` finto diverso, la pagina intera).
+**Cosa non si fa**: una pagina ferma, senza toccare niente, resta quella di prima finché non si cambia pagina; nessun controllo
+in sottofondo.
+
+**L'iPhone.** Sull'iPhone la barra era *«ok ma non va distorsione di ciò che c'è sotto e fa una sfocatura ma troppo satura, non
+si intravede ciò che c'è sotto»*. La lente non si può fare: WebKit non disegna un filtro SVG dietro a un elemento (2026-12-02
+(6)). Dove la lente non c'è la sfocatura è ora `blur(2px) saturate(110%)` (era 16 e 170%: a 5 il testo sottile spariva ancora
+del tutto) e il nero della faccia è al 42% invece del 66% (`html:not(.has-liquid-glass) .bottom-bar::before`). Android, con la
+lente, non cambia.
+
+**Prove**: `TheBarPagesArriveWithoutReloadingTest.aPageOfAnotherReleaseLoadsWhole`, vista rossa senza il confronto;
+`TheBarIsBlackGlassTest` e `NothingBlursWhatIsBehindItTest`; la barra guardata con l'aspetto di un iPhone.
+
+## 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
+
+Davide, 03/12, con un video della seduta sull'iPhone: *«Perché ciocca così?»*, *«quando tocco un box per scrivere dentro scorre
+da sola in alto, per ogni box»*, e *«fino a pochi giorni fa non lo faceva»*. Nel video la casella toccata sale sotto la carta in
+esecuzione, ferma in cima, e la pagina continua a scivolare per un secondo o due.
+
+**La causa**, dal rilascio del 01/12 (2026-12-01 (22), lo scarico come proposta): la domanda «Questa è la settimana di scarico:
+abbasso i carichi?» con «Abbassa» e «Lascia così» stava **dentro** la testata ferma (`.session-top.is-running`, `position:
+sticky`), che è diventata alta un terzo dello schermo. Con la tastiera aperta resta visibile circa metà schermo: l'iPhone porta la
+casella nella parte visibile senza sapere della testata ferma, la casella finisce sotto di lei, e la correzione ricomincia. La
+riproduzione su un iPhone qui non c'è (la tastiera di WebKit non si simula): la causa è dedotta dal video e dalla data, ed è
+l'unica modifica di quei giorni alla testata ferma.
+
+**Cosa cambia.** La domanda sta subito **sotto** la testata, in una carta sua che scorre via con la pagina; la testata ferma torna
+bassa com'era (il nome, il tempo, le serie, «Termina»). La riga «Settimana di scarico: carichi più leggeri», una riga sola,
+resta in testata.
+
+**Cosa non si fa.** Niente codice che insegue la tastiera: si toglie la causa. Se dopo il deploy la pagina scorre ancora, la
+seconda causa possibile è la selezione delle cifre al tocco (rifatta fino a quattro volte nei primi 160 ms), che sull'iPhone
+fa scorrere per mostrarla: è il passo dopo, da guardare con il telefono.
+
+**Prove**: `TheTrackerHeadTest.theDeloadIsOffered` chiede la domanda fuori dalla testata e subito sotto; vista rossa con il
+markup di prima.
+
+## 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
+
+Davide, 03/12, con la cattura della seduta sull'iPhone, la tastiera dei numeri aperta e un riquadro disegnato in basso a destra:
+*«Aggiungi un bottone qua per approvare/inserire che chiude la tastiera»*. Nell'app la tastiera numerica dell'iPhone non ha un tasto
+per chiudersi, e nemmeno la barra con la spunta che Safari mette sopra.
+
+**Cosa cambia.** Mentre il fuoco è in un campo di numeri - gli stessi che si selezionano al tocco: `inputmode` decimale o numerico,
+`type="number"`, le caselle della seduta - in basso a destra c'è «Fatto» con la spunta, il pieno dell'accento dei bottoni (vetro in
+Galassia). Toccato, il campo perde il fuoco: la tastiera si chiude e il campo si salva come a ogni uscita. Un bottone solo, nel guscio
+(`layout.html`), acceso da `app.js` («Fatto» sopra la tastiera dei numeri); fisso a 16 punti dal fondo, e con la tastiera aperta
+l'iPhone porta gli elementi fissi sopra di lei. Solo con il dito (`pointer: coarse`).
+
+**Cosa non si fa, e perché.**
+- **Nei fogli no**: un foglio aperto è un `<dialog>` modale nello strato in cima, e il bottone gli restava sotto, visibile e senza il
+  dito; messo dentro, copriva il «Salva» del foglio (provato col dito). I fogli hanno già il loro «Salva» in fondo.
+- **Il clic dopo il tocco si mangia**: il bottone si nasconde al tocco, e il clic che segue cadeva su quello che c'è sotto, la barra
+  in basso con il suo menu. Si mangia una volta, e l'ascolto si disarma al tocco dopo o dopo mezzo secondo.
+- I testi (nomi, note) no: la loro tastiera ha il suo «Invio».
+
+**Prove**: `TheKeyboardHasADoneButtonTest` (il bottone nel guscio, la regola fissa, lo script con i campi e l'uscita dai fogli), vista
+rossa prima del codice; nel browser col dito: il bottone c'è sul campo del peso target, toccato il fuoco esce, il bottone sparisce e
+il menu della barra non si apre; nel foglio della pesata no.

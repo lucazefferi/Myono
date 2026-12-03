@@ -260,7 +260,9 @@ Fino al 04/11 la Home dell'app si caricava intera così, e ogni tocco della barr
 e non deve far vedere niente di sbagliato nel fotogramma prima di lui. La pagina pronta è già letta a telefono fermo, e finché si
 tocca lo schermo resta fresca (`rinfresca`). Misurato con il dito, telefono simulato: Home→Calendario da 517 a 187 ms al primo
 fotogramma (DECISIONI 2026-11-09 (12)).
-**E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
+**E una pagina di un altro rilascio non si scambia** (03/12, `releaseOf`): se `app.css` o `app.js` della pagina nuova hanno
+un'altra impronta, si carica intera - un'app aperta durante un deploy vestiva il contenuto nuovo con lo stile e lo script
+vecchi. **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
 scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. Il 06/10, dopo un rilascio, la testata mandava il
 gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata
 che uno script legge a ogni richiesta va copiata anche lei. Lo stesso per la barra in basso, che resta: il pallino sul fumetto di Myono e il nome del
@@ -382,6 +384,10 @@ scrive un suo `history.back()`; un foglio che si apre da un parametro porta `dat
 riapre. Fino al 26/10 il collegamento al padre era tutto, e la pagina di un esame tornava all'elenco e non alla voce. Un
 collegamento che scorre fra pagine sorelle (l'esame prima e quello dopo) porta `data-back-replaces`: sostituisce la pagina,
 nella pila e nella storia, e «Indietro» torna al padre comune.
+
+**Sopra la tastiera dei numeri c'è «Fatto»** (03/12, `[data-keyboard-done]` nel guscio, il modulo in `app.js`): un campo di numeri nuovo
+è coperto da sé se è uno di `FIELDS` (gli stessi della selezione al tocco); nei fogli aperti il bottone non c'è, e il clic che segue
+il suo tocco si mangia, o cadeva sulla barra in basso.
 
 **Un numero che cresce porta `data-countup`, e se ha il separatore delle migliaia o e' un'ora lo dice** (23/10):
 `data-countup="thousands"` («2.134», rimette il separatore che trova) o `data-countup="hm"` («5h 24m»). Senza la forma

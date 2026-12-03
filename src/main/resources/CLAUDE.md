@@ -270,8 +270,9 @@ blocco, non un alone suo altrove.
 ogni testo scritto dal coach (dal 01/12 sera; la mattina solo dove il secondo controllo vedeva una diagnosi), in chat, nei
 riquadri «Myono dice», sotto la lettura di un referto e il riepilogo di una seduta; mai sotto una frase del server. 12 punti,
 corsivo, `--mut`; il testo lo scrive il server da `CoachTopicPolicy.diagnosisNote`, mai un pacchetto dei messaggi e mai il
-template. Una superficie nuova che mostra una risposta del coach la mostra con questa classe, non con uno stile suo; in un
-riquadro piegato resta visibile (`TheDiagnosisNoteIsUnderTheAnswerTest`).
+template. Una superficie nuova che mostra una risposta del coach la mostra con questa classe, non con uno stile suo; **in un
+riquadro piegato non c'è, e si vede in fondo aprendolo** (Luca, 03/12: *«lì rimane anteprima del messaggio completo, aprendolo
+in fondo appare il messaggio grigio. Ovunque»*; `TheDiagnosisNoteIsUnderTheAnswerTest`).
 
 **Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
 piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava

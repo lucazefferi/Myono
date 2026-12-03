@@ -10364,6 +10364,13 @@ document.addEventListener('toggle', function (event) {
     window.location.href = url;
   }
 
+  /** Il rilascio di una pagina: gli indirizzi di app.css e app.js, con la loro impronta. */
+  function releaseOf(root) {
+    var css = root.querySelector('link[rel="stylesheet"][href*="/css/app"]');
+    var js = root.querySelector('script[src*="/js/app"]');
+    return (css ? percorsoDi(css.getAttribute('href')) : '') + ' ' + (js ? percorsoDi(js.getAttribute('src')) : '');
+  }
+
   // Dopo il prossimo disegno: il fotogramma parte, e il lavoro subito dietro. Una pagina nascosta non disegna, e lo
   // stesso lavoro parte dopo un decimo di secondo; una volta sola.
   function dopoIlDisegno(fa) {
@@ -10382,6 +10389,14 @@ document.addEventListener('toggle', function (event) {
    * qui ({@link #restaQui}) - niente animazione d'arrivo, niente storia, e la vista dov'era.
    */
   function scambia(doc, url, conStoria, fermo) {
+    // Un rilascio nel frattempo (03/12, Luca con lo storico nuovo senza stile e i bottoni fermi: «Non è come i mock e
+    // bottoni non funzionano»): lo scambio cambia il <main> e tiene la testata, quindi un'app aperta prima del deploy
+    // vestiva la pagina nuova con il foglio di stile e lo script di prima. Se la pagina arriva con un app.css o un app.js
+    // diversi - l'impronta del contenuto è nell'indirizzo - si carica intera.
+    if (releaseOf(doc) !== releaseOf(document)) {
+      interaPagina(url);
+      return;
+    }
     var nuovo = doc.querySelector('main.app-shell');
     var vecchio = document.querySelector('main.app-shell');
     // Il fumetto aperto e le cose appese al contenuto di prima: lo stesso segnale di uno scambio HTMX.
@@ -11538,6 +11553,65 @@ document.addEventListener('toggle', function (event) {
     subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * «Fatto» sopra la tastiera dei numeri (03/12; layout.html, `.keyboard-done` in app.css).
+ *
+ * Davide, con la cattura della seduta e la tastiera numerica aperta: «Aggiungi un bottone qua per approvare/inserire che chiude
+ * la tastiera». La tastiera dei numeri dell'iPhone non ha un tasto per chiudersi, e nell'app nemmeno la barra con la spunta.
+ * Il bottone si vede finche' il fuoco e' in un campo di numeri (gli stessi che si selezionano al tocco), solo con il dito; al
+ * tocco il fuoco non passa al bottone (pointerdown fermato) e il campo lo perde: la tastiera si chiude, e il campo si salva come
+ * a ogni uscita. Nomi in inglese.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var FIELDS = 'input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"], input.session-box';
+  if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
+
+  function typing() {
+    var el = document.activeElement;
+    return !!(el && el.matches && el.matches(FIELDS) && !el.readOnly && !el.disabled);
+  }
+
+  function update() {
+    var done = document.querySelector('[data-keyboard-done]');
+    if (!done) return;
+    // In un foglio aperto no: ha il suo «Salva» in fondo, e un <dialog> modale sta nello strato in cima - il bottone gli
+    // resterebbe sotto, visibile e senza il dito, e messo dentro copriva il «Salva» (provato col dito).
+    var field = document.activeElement;
+    done.hidden = !typing() || !!field.closest('dialog[open]');
+  }
+
+  document.addEventListener('focusin', update, true);
+  // Un altro campo prende il fuoco subito dopo: si guarda a fuoco arrivato.
+  document.addEventListener('focusout', function () { window.setTimeout(update, 0); }, true);
+
+  // Il clic che segue il tocco: il bottone e' gia' nascosto, e cadrebbe su quello che c'e' sotto - la barra in basso, il suo
+  // menu (provato col dito). Si mangia una volta; l'ascolto si disarma al tocco dopo o dopo mezzo secondo (src/main/resources/static/CLAUDE.md).
+  var swallowUntil = 0;
+  document.addEventListener('click', function (event) {
+    if (Date.now() < swallowUntil) {
+      swallowUntil = 0;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+
+  document.addEventListener('pointerdown', function (event) {
+    var done = event.target.closest ? event.target.closest('[data-keyboard-done]') : null;
+    if (!done) {
+      swallowUntil = 0;
+      return;
+    }
+    event.preventDefault();
+    swallowUntil = Date.now() + 500;
+    var field = document.activeElement;
+    if (field && typeof field.blur === 'function') field.blur();
+    done.hidden = true;
+  }, true);
+})();
+
 
 /* ---------------------------------------------------------------------------
  * Toccare un campo di numeri lo seleziona tutto.

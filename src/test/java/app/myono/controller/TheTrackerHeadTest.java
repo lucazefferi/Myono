@@ -142,16 +142,21 @@ class TheTrackerHeadTest {
     }
 
     /**
-     * Lo scarico è una proposta (01/12, Luca: «Scarico deve essere una proposta»): in cima la domanda, con «Abbassa» e «Lascia
-     * così», che mandano solo la scelta; senza proposta, niente.
+     * Lo scarico è una proposta (01/12, Luca: «Scarico deve essere una proposta»): la domanda, con «Abbassa» e «Lascia così»,
+     * che mandano solo la scelta; senza proposta, niente. <b>Sotto la testata, non dentro</b> (03/12, con il video della seduta
+     * che scorreva da sola a ogni casella toccata: *«fino a pochi giorni fa non lo faceva»*): dentro, la testata ferma in cima
+     * diventava alta un terzo dello schermo, e con la tastiera aperta l'iPhone portava il campo sotto di lei.
      */
     @Test
-    @DisplayName("lo scarico si propone in cima, con «Abbassa» e «Lascia così»; senza proposta niente")
+    @DisplayName("lo scarico si propone sotto la testata ferma, con «Abbassa» e «Lascia così»; senza proposta niente")
     void theDeloadIsOffered() {
         WorkoutSessionView open = TrackerPages.inCorso();
         org.mockito.Mockito.when(pages.sessions.deloadOffer(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any())).thenReturn(true);
-        String offered = head(pages.with(open).open(open.id()).page());
+        String page = pages.with(open).open(open.id()).page();
+        assertThat(head(page)).as("la testata ferma resta bassa").doesNotContain("session-deload");
+        assertThat(page.indexOf("session-deload")).as("subito sotto la testata").isGreaterThan(page.indexOf("session-top"));
+        String offered = TemplatePages.element(page, "session-deload");
         assertThat(offered).contains("Questa è la settimana di scarico: abbasso i carichi?")
                 .contains("action=\"/sessions/" + open.id() + "/deload\"")
                 .contains("value=\"lower\"").contains(">Abbassa</button>")
