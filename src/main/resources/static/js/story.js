@@ -365,7 +365,7 @@
     var daCapo = sheet.querySelector("[data-story-reset]");
     if (daCapo) {
       daCapo.addEventListener("click", function () {
-        PEZZI.forEach(function (nome) { spostamenti[nome] = { x: 0, y: 0, s: 1, via: false }; });
+        PEZZI.forEach(function (nome) { spostamenti[nome] = freshPiece(); });
         fotoPosa = { x: 0, y: 0, s: 1 };
         disegnaFoto();
         PEZZI.forEach(disegnaPezzo);
@@ -617,7 +617,15 @@
   }
 
   function nuoviSpostamenti() {
-    return { info: { x: 0, y: 0, s: 1, via: false }, titolo: { x: 0, y: 0, s: 1, via: false } };
+    return { info: freshPiece(), titolo: freshPiece() };
+  }
+
+  /*
+   * Un pezzo al suo posto: nessuno scarto, misura uno, dritto (r, in radianti: la rotazione a due dita, 03/12 - Luca: «non
+   * permette di ruotare le informazioni usando le due dita come IG, deve farlo»), e non nel cestino.
+   */
+  function freshPiece() {
+    return { x: 0, y: 0, s: 1, r: 0, via: false };
   }
 
   /* Il centro di un pezzo al suo posto, senza scarto, in pixel della tela. */
@@ -646,8 +654,11 @@
       // suo posto di partenza, e scappava dal dito.
       var stretto = tela.classList.contains("is-over-trash") ? SOPRA_IL_CESTINO : 1;
       tela.style.transformOrigin = (c.x / G.W * 100) + "% " + (c.y / G.H * 100) + "%";
-      tela.style.transform = "translate(" + (o.x / G.W * 100) + "%, " + (o.y / G.H * 100) + "%) scale("
-        + (o.s / (disegnata[n] || 1) * stretto) + ")";
+      // La rotazione sta nello stesso transform, attorno al centro del pezzo come la scala: con la proprieta' `rotate` girava
+      // attorno all'origine prima dello spostamento, e il pezzo scappava dal dito (src/main/resources/static/CLAUDE.md,
+      // `scale` e `translate`).
+      tela.style.transform = "translate(" + (o.x / G.W * 100) + "%, " + (o.y / G.H * 100) + "%) rotate(" + (o.r || 0)
+        + "rad) scale(" + (o.s / (disegnata[n] || 1) * stretto) + ")";
     });
   }
 
@@ -678,12 +689,13 @@
     if (tela && c && verso) {
       tela.classList.add("is-trashing");
       tela.style.transform = "translate(" + ((verso.x - c.x) / G.W * 100) + "%, " + ((verso.y - c.y) / G.H * 100)
-        + "%) scale(" + (o.s / (disegnata[nome] || 1) * 0.15) + ")";
+        + "%) rotate(" + (o.r || 0) + "rad) scale(" + (o.s / (disegnata[nome] || 1) * 0.15) + ")";
       setTimeout(function () {
         tela.classList.remove("is-trashing");
         o.x = 0;
         o.y = 0;
         o.s = 1;
+        o.r = 0;
         disegnaPezzo(nome);
         posa(nome);
       }, 260);
@@ -854,7 +866,7 @@
   }
 
   function rimetti(nome) {
-    spostamenti[nome] = { x: 0, y: 0, s: 1, via: false };
+    spostamenti[nome] = freshPiece();
     disegnaPezzo(nome);
     assesta();
     cestinati();
@@ -875,7 +887,7 @@
     if (riga) {
       riga.hidden = !qualcuno && !fotoMossa() && !PEZZI.some(function (n) {
         var o = spostamenti[n];
-        return o.x || o.y || o.s !== 1;
+        return o.x || o.y || o.s !== 1 || o.r;
       });
       var freccia = sheet.querySelector("[data-story-tool=\"rimetti\"]");
       if (freccia) {
@@ -909,7 +921,7 @@
 
   /*
    * Trascinare un pezzo, come nelle storie: un dito lo sposta, due lo ingrandiscono o lo stringono (dal 08/10), da meta' a tre
-   * volte. Sotto i sei punti di movimento non e' un trascinamento, e' un tocco, che resta quello dei fianchi (tocco). Il
+   * volte, e lo girano (dal 03/12, turnOf). Sotto i sei punti di movimento non e' un trascinamento, e' un tocco, che resta quello dei fianchi (tocco). Il
    * centro del pezzo resta dentro la cartolina e si aggancia alla mezzeria quando ci passa vicino, con la riga che lo dice
    * (Luca, 08/10: «ottimo il meccanismo di centratura»); mentre si trascina compare il cestino in fondo. Col dito il gesto si
    * prende con i touch e non con i pointer: e' l'unico modo di fermare lo scorrimento della pagina SOLO quando il dito e'
@@ -918,6 +930,9 @@
    * la tela del pezzo. Dal 12/10 un dito che parte fuori dalle scritte prende la foto, se c'e' (muoviFoto): senza foto la
    * pagina scorre come prima, con la foto il foglio scorre da sopra e da sotto la cartolina.
    */
+  /* Quanto vicino al dritto, o a un quarto di giro, la rotazione a due dita si aggancia: 5 gradi. */
+  var STRAIGHT_SNAP = 5 * Math.PI / 180;
+
   function trascina(cornice) {
     if (!cornice) {
       return;
@@ -946,7 +961,12 @@
         var aria = 24;
         var mezzoW = s.w / 2 * o.s + aria;
         var mezzoH = s.h / 2 * o.s + aria;
-        if (Math.abs(p.x - (c.x + o.x)) <= mezzoW && Math.abs(p.y - (c.y + o.y)) <= mezzoH) {
+        // Il dito si guarda nel verso del pezzo: girato, la sua scatola gira con lui.
+        var dx = p.x - (c.x + o.x);
+        var dy = p.y - (c.y + o.y);
+        var cos = Math.cos(-(o.r || 0));
+        var sin = Math.sin(-(o.r || 0));
+        if (Math.abs(dx * cos - dy * sin) <= mezzoW && Math.abs(dx * sin + dy * cos) <= mezzoH) {
           return nome;
         }
       }
@@ -981,9 +1001,32 @@
       var pb = punto(b.clientX, b.clientY);
       var o = preso.nome === FOTO ? fotoPosa : spostamenti[preso.nome];
       preso.pizzico = { d0: Math.hypot(pa.x - pb.x, pa.y - pb.y) || 1, s0: o.s,
+                        a0: Math.atan2(pb.y - pa.y, pb.x - pa.x), r0: o.r || 0, straight: !o.r,
                         m0: { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 }, o0: { x: o.x, y: o.y } };
       preso.mosso = true;
       tieni();
+    }
+
+    /*
+     * La rotazione a due dita, come nelle storie (03/12): il pezzo gira quanto gira la riga fra le due dita. A meno di
+     * STRAIGHT_SNAP dal dritto (o da un quarto di giro) ci si mette sopra, con un tic quando ci arriva, cosi' tornare dritti
+     * non chiede una mano ferma.
+     */
+    function turnOf(pinch, angle) {
+      var r = pinch.r0 + angle - pinch.a0;
+      r = Math.atan2(Math.sin(r), Math.cos(r));
+      var quarter = Math.round(r / (Math.PI / 2)) * (Math.PI / 2);
+      var straight = Math.abs(r - quarter) < STRAIGHT_SNAP;
+      if (straight) {
+        r = quarter;
+      }
+      if (straight !== pinch.straight) {
+        pinch.straight = straight;
+        if (straight) {
+          vibra();
+        }
+      }
+      return r;
     }
 
     /*
@@ -1013,6 +1056,7 @@
         o.s = Math.max(0.5, Math.min(3, preso.pizzico.s0 * Math.hypot(p.x - q2.x, p.y - q2.y) / preso.pizzico.d0));
         o.x = preso.pizzico.o0.x + m.x - preso.pizzico.m0.x;
         o.y = preso.pizzico.o0.y + m.y - preso.pizzico.m0.y;
+        o.r = turnOf(preso.pizzico, Math.atan2(q2.y - p.y, q2.x - p.x));
       } else {
         var dx = p.x - preso.da.x;
         var dy = p.y - preso.da.y;
@@ -1976,6 +2020,7 @@
       // le lettere uscivano sfocate. Le funzioni che disegnano scrivono su ctx, come in disegna().
       c.save();
       c.translate(centroPezzo.x + o.x, centroPezzo.y + o.y);
+      c.rotate(o.r || 0);
       c.scale(o.s, o.s);
       c.translate(-centroPezzo.x, -centroPezzo.y);
       var cartolina = ctx;

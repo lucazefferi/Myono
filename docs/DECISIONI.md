@@ -1040,6 +1040,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
 - 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
 - 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
+- 2026-12-03 (7) — Nella carta da condividere le scritte si girano con due dita, come nelle storie
 
 ### Mobile e integrazioni
 
@@ -57442,3 +57443,25 @@ l'iPhone porta gli elementi fissi sopra di lei. Solo con il dito (`pointer: coar
 **Prove**: `TheKeyboardHasADoneButtonTest` (il bottone nel guscio, la regola fissa, lo script con i campi e l'uscita dai fogli), vista
 rossa prima del codice; nel browser col dito: il bottone c'è sul campo del peso target, toccato il fuoco esce, il bottone sparisce e
 il menu della barra non si apre; nel foglio della pesata no.
+
+## 2026-12-03 (7) — Nella carta da condividere le scritte si girano con due dita, come nelle storie
+
+Luca, 03/12, con la cattura di «Condividi questo allenamento»: *«non permette di ruotare le informazioni usando le due dita come
+IG, deve farlo»*. Dal 08/10 (2026-10-08 (2)) due dita su una scritta la ingrandivano e la spostavano, ma l'angolo fra le dita non
+contava.
+
+**Cosa cambia.** Il pizzico su una scritta (i numeri, il titolo) legge anche l'angolo della riga fra le due dita, e la scritta
+gira quanto gira quella riga (`turnOf` in `story.js`, la rotazione in `r` accanto a `x`, `y` e `s`). **A meno di 5 gradi dal
+dritto, o da un quarto di giro, si aggancia**, con un tic quando ci arriva: tornare dritti non chiede una mano ferma, come la
+mezzeria che attira lo spostamento. La rotazione sta nello stesso `transform` dello spostamento e della scala, attorno al centro
+della scritta (con la proprietà `rotate` girerebbe attorno al posto di partenza: `src/main/resources/static/CLAUDE.md`); il dito
+si cerca nel verso della scritta girata; **l'immagine salvata è girata uguale** (`composta`); il cestino, «Rimetti» e «Rimetti
+tutto com'era» la riportano dritta. La frase sulla carta dice «trascina e, con due dita, ingrandisci o gira»: con «e girarle» in
+coda finiva sotto le icone a destra.
+
+**Cosa non si fa.** La foto non gira: si sposta e si ingrandisce come prima. Girata, lascerebbe angoli vuoti nella cartolina, e
+la richiesta era sulle informazioni.
+
+**Prove**: `TheStoryPiecesMoveOnTheirOwnLayersTest.twoFingersTurnAPiece` (le forme, vista rossa sullo `story.js` di prima); nel
+browser col dito vero (CDP, due tocchi a 390): i numeri girati di 30 gradi, agganciati al dritto a 3, di nuovo a 30 alzando le
+dita, e l'immagine salvata a 1080 per 1920 con i numeri girati.
