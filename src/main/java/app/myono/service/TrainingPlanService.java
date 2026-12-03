@@ -670,7 +670,8 @@ public class TrainingPlanService {
                         clean(set.getTarget(), null, TextLimits.BLOCK_TARGET),
                         byMetres ? null : BlockFields.recovery(set.getRecovery()),
                         byMetres ? BlockFields.recoveryMetres(set.getRecovery()) : null,
-                        saysHow ? recoveryOf(set.getRecoveryMode()) : null);
+                        saysHow ? recoveryOf(set.getRecoveryMode()) : null,
+                        BlockFields.reps(set.getReps()), BlockFields.kilos(set.getKg()));
             } catch (BlockFields.Unreadable unreadable) {
                 // La sessione e quello che c'era scritto (19/10): «il recupero si scrive in secondi» sopra a quattro 90 non
                 // diceva quale campo, e quello sbagliato poteva essere in un altro blocco.
@@ -701,6 +702,11 @@ public class TrainingPlanService {
                 catalogId = null;
             }
         }
+        // Le ripetizioni e i chili (V272) solo dove il blocco li prende: una stazione con un carico o un esercizio. Su una
+        // corsa o un ergometro le caselle sono nascoste, e quello che c'era scritto prima di cambiare il nome non resta.
+        if (!TrainingPlanBlock.takesLoad(station, catalogId)) {
+            sets = sets.stream().map(TrainingPlanBlock.SetPlan::withoutLoad).toList();
+        }
         return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId);
     }
 
@@ -727,6 +733,8 @@ public class TrainingPlanService {
         return switch (key) {
             case "plan.blocks.error.recovery", "plan.blocks.error.recoveryMetres" -> set.getRecovery();
             case "plan.refused.tooLong" -> set.getTarget();
+            case "plan.blocks.error.reps" -> set.getReps();
+            case "plan.blocks.error.kilos" -> set.getKg();
             default -> set.getAmount();
         };
     }
@@ -1584,7 +1592,8 @@ public class TrainingPlanService {
                 plan.getBlocks().stream().map(block -> new PlanBlockView(block.getId(), block.getKind(),
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
-                                        set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode()))
+                                        set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode(),
+                                        set.getReps(), set.getWeightKg()))
                                 .toList(), block.getRecoveryMeasure(), block.getCatalogId(),
                         links.englishName(block.getCatalogId()))).toList(),
                 plan.isMyonoWrote());

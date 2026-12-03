@@ -552,7 +552,9 @@ stazione è la stazione, e il nome di un esercizio non si copia mai - lo dà il 
 tempo (`PlanWriter.hyroxLevel`), quello di CrossFit da «Cosa alleni», e chi non l'ha detto è un principiante. **Nell'Hyrox i
 chili di una stazione non stanno nel file**: lo sforzo è una parola, e i chili li scrive `WorkoutBlocks.raceKg` (categoria
 Open, dal sesso del profilo; leggero due terzi, pesante il 110%; senza il sesso, le parole). Un esercizio che non è una
-stazione dice i suoi chili nel file, come nel CrossFit.
+stazione dice i suoi chili nel file, come nel CrossFit. **Dal 03/12 ripetizioni e chili vanno nei loro campi** (V272,
+`BlockRow.loaded`), mai nel testo del passo: nel passo resta solo quello che non è un numero. Un blocco li prende solo se
+`TrainingPlanBlock.takesLoad` lo dice (una stazione con un carico, un esercizio), e il salvataggio li butta sugli altri.
 **Nel CrossFit li dice il file**, donne e uomini (`kg`), e «di gara» lì non si dice. Un AMRAP e un EMOM si scrivono con i
 blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 

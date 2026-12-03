@@ -88,10 +88,11 @@ class RunStepsTest {
     }
 
     @Test
-    @DisplayName("solo corsa e trail, con almeno una serie e al piu' duecento")
+    @DisplayName("corsa, trail e dal 03/12 Hyrox, con almeno una serie e al piu' duecento")
     void onlyRunningAndTrail() {
         assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.TRAIL))).isPresent();
-        assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.HYROX))).isEmpty();
+        assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.HYROX))).isPresent();
+        assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.CROSSFIT))).isEmpty();
         assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.SWIMMING))).isEmpty();
         assertThat(RunSteps.of(new TrainingPlan(UUID.randomUUID(), ATHLETE, "Vuota", SportType.RUNNING))).isEmpty();
         TrainingPlan long1 = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Lunga", SportType.RUNNING);

@@ -1280,6 +1280,12 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-12-03 (6)).
 > **[v4.687] (2026-12-03)** **Nella carta da condividere le scritte si girano con due dita**, come nelle storie: vicino al dritto
 > si agganciano, e l'immagine salvata è girata uguale. La foto no (`docs/DECISIONI.md`, 2026-12-03 (7)).
+> **[v4.689] (2026-12-03)** **Le schede di Hyrox hanno ripetizioni e chili veri**: una stazione o un esercizio ha la riga
+> «Rip/kg» sotto la serie, e «Me lo scrive Myono» la riempie (i chili di gara per il proprio sesso). **E si eseguono dal vivo**:
+> la corsa con i metri e il passo, le stazioni con il tempo che cresce e un tocco per finire, senza aspettare fra un blocco e
+> l'altro; salvando, ogni blocco ha il suo tempo (`docs/DECISIONI.md`, 2026-12-03 (8)).
+> **[v4.690] (2026-12-03)** **Nel menu, sotto «Le tue schede», «Crea nuova scheda»**: si sceglie la disciplina e si crea la scheda
+> (`docs/DECISIONI.md`, 2026-12-03 (9)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

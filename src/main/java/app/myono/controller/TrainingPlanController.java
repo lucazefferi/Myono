@@ -270,6 +270,24 @@ public class TrainingPlanController {
         return "redirect:/allenamento";
     }
 
+    /**
+     * «Crea nuova scheda» del menu (03/12, Luca: «un comando "crea nuova scheda" che permette di creare nuove schede di
+     * qualsiasi disciplina»): una riga per ogni sport che ha schede, nell'ordine di {@link SportType#forSchedules}, verso la
+     * sua creazione. Non chiama niente e non scrive niente.
+     */
+    @GetMapping("/plans/crea")
+    public String createAnySport(Model model) {
+        model.addAttribute("createChoices", SportType.forSchedules().stream()
+                .map(sport -> new CreateChoice(sport, SportType.iconFor(sport.id()),
+                        sport.name().toLowerCase(java.util.Locale.ROOT)))
+                .toList());
+        return "training/plan-create";
+    }
+
+    /** Una riga di «Crea nuova scheda»: lo sport, la sua sagoma, e il suffisso della sua frase ({@code live.choice.new.*}). */
+    public record CreateChoice(SportType sport, String icon, String key) {
+    }
+
     /** Lo sport di una scheda dal suo id; uno che non e' di una scheda, o nessuno, e' la palestra. */
     private static SportType scheduleSport(String id) {
         return SportType.forSchedules().stream().filter(choice -> choice.id().equals(id))
@@ -835,6 +853,8 @@ public class TrainingPlanController {
                     typedSet.setTarget(set.target());
                     typedSet.setRecovery(set.recoveryForInput());
                     typedSet.setRecoveryMode(set.recoveryMode() == null ? null : set.recoveryMode().name());
+                    typedSet.setReps(set.repsForInput());
+                    typedSet.setKg(set.kgForInput());
                     row.getSets().add(typedSet);
                 }
                 typed.getBlocks().add(row);

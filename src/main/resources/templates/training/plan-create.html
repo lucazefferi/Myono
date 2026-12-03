@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--
+  «Crea nuova scheda» (03/12, Luca, sul menu laterale cerchiato sotto «Le tue schede»: «voglio un comando "crea nuova scheda"
+  che permette di creare nuove schede di qualsiasi disciplina»): una riga per disciplina, che porta alla creazione di quella
+  (/plans/new?sport=), la stessa di «+ Nuova scheda» di «Scegli la scheda». Il 24/10 il passo «Che sport è?» della creazione
+  era stato tolto (Luca: «Si centralizza tutto su schede»): questa pagina non è quel passo, è la voce del menu che porta a
+  tutte le creazioni da un posto solo. Le righe sono le righe di elenco della casa (src/main/resources/CLAUDE.md), in una carta.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.create.title}">New schedule</title>
+</head>
+<body>
+<main class="app-shell plan-create-sport-page">
+    <div th:replace="~{fragments/back-link :: back(@{/allenamento})}">Back.</div>
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{plan.create.title}">New schedule</h1>
+        <p class="muted" th:text="#{plan.create.lead}">Choose the discipline: then write it yourself, from a photo or with Myono.</p>
+    </header>
+    <div class="card profile-rows">
+        <ul class="record-list">
+            <li class="record-tile body-row" th:each="choice : ${createChoices}">
+                <a class="record-open" th:href="@{/plans/new(sport=${choice.sport().id()})}">
+                    <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${choice.icon()})}"></span></span>
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{'live.choice.new.' + ${choice.key()}}">New gym schedule</span>
+                    </span>
+                    <span class="record-state record-go" aria-hidden="true">&#8250;</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</main>
+</body>
+</html>

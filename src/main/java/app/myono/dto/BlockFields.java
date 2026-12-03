@@ -145,6 +145,46 @@ public final class BlockFields {
         return seconds;
     }
 
+    /** Le ripetizioni più alte di una serie di un blocco (V272, {@code chk_training_plan_block_sets_reps}). */
+    public static final int MOST_REPS = 999;
+
+    /**
+     * Le ripetizioni di una serie (V272): un numero intero da 1 a {@link #MOST_REPS}, «50»; vuoto è null. Si accetta la
+     * «x» o «rip» scritta in coda, come la si dice («50 rip»).
+     */
+    public static Integer reps(String value) {
+        String text = blankToNull(value);
+        if (text == null) {
+            return null;
+        }
+        String number = text.toLowerCase(java.util.Locale.ROOT).replaceFirst("\\s*(x|×|rip\\.?|reps?)$", "");
+        if (text.length() > TextLimits.BLOCK_REPS || !number.matches("\\d{1,3}")) {
+            throw new Unreadable("plan.blocks.error.reps");
+        }
+        int reps = Integer.parseInt(number);
+        if (reps < 1 || reps > MOST_REPS) {
+            throw new Unreadable("plan.blocks.error.reps");
+        }
+        return reps;
+    }
+
+    /**
+     * I chili di una serie (V272): la forma del carico della palestra ({@link SetFields#weightKg}, con la virgola, fino a
+     * mille); vuoto è null, e una cosa che non si legge rifiuta, come ogni numero di un blocco. Si accetta «kg» in coda.
+     */
+    public static BigDecimal kilos(String value) {
+        String text = blankToNull(value);
+        if (text == null) {
+            return null;
+        }
+        String number = text.toLowerCase(java.util.Locale.ROOT).replaceFirst("\\s*kg$", "");
+        BigDecimal kilos = SetFields.weightKg(number);
+        if (kilos == null || kilos.signum() <= 0) {
+            throw new Unreadable("plan.blocks.error.kilos");
+        }
+        return kilos;
+    }
+
     /**
      * Il recupero a distanza (V179): metri interi, «200», fino a {@link #MOST_RECOVERY_METRES}. Si accetta la «m» scritta
      * in coda («200 m»), come la si dice.
@@ -201,6 +241,20 @@ public final class BlockFields {
             return "";
         }
         return count > 1 ? count + " × " + one : one;
+    }
+
+    /**
+     * Le ripetizioni e i chili di una serie come si leggono (V272): «50 × 6 kg», «20 rip.», «152 kg»; null senza nessuno
+     * dei due. Una regola sola per la scheda, la seduta e la pagina dal vivo; la pagina della creazione fa lo stesso nello
+     * script, dai campi.
+     */
+    public static String load(Integer reps, BigDecimal weightKg) {
+        String kilos = weightKg == null ? null
+                : weightKg.stripTrailingZeros().toPlainString().replace('.', ',') + " kg";
+        if (reps == null) {
+            return kilos;
+        }
+        return kilos == null ? reps + " rip." : reps + " × " + kilos;
     }
 
     /** «4:30/km», «1:45/100m», «2:05 /500 m»: il passo con la sua unita'. */

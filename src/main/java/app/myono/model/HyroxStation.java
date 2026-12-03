@@ -30,6 +30,15 @@ public enum HyroxStation {
     SANDBAG_LUNGES,
     WALL_BALLS;
 
+    /**
+     * Se la stazione si fa con ripetizioni e chili (V272, 03/12): tutte tranne i due ergometri, SkiErg e vogatore, che si
+     * fanno a metri e a passo come la corsa. Le slitte, il carry e gli affondi hanno i metri e il carico, i burpee i metri,
+     * i wall ball le ripetizioni e la palla.
+     */
+    public boolean takesLoad() {
+        return this != SKI_ERG && this != ROWING;
+    }
+
     /** La chiave nel bundle: {@code programme.station.sled_push} e le sue sorelle. */
     public String messageSuffix() {
         return name().toLowerCase(Locale.ROOT);

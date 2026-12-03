@@ -83,6 +83,13 @@ public class WorkoutBlockRep {
     @Column(name = "plan_recovery_m", updatable = false)
     private Integer planRecoveryM;
 
+    /** Le ripetizioni e i chili del piano della sua serie (V272): una stazione o un movimento di un WOD. */
+    @Column(name = "plan_reps", updatable = false)
+    private Short planReps;
+
+    @Column(name = "plan_weight_kg", precision = 6, scale = 2, updatable = false)
+    private java.math.BigDecimal planWeightKg;
+
     protected WorkoutBlockRep() {
         // for JPA
     }
@@ -101,12 +108,14 @@ public class WorkoutBlockRep {
         this.planTarget = plan.target();
         this.planRecoveryS = plan.recoveryS();
         this.planRecoveryM = plan.recoveryM();
+        this.planReps = plan.reps() == null ? null : plan.reps().shortValue();
+        this.planWeightKg = plan.weightKg();
     }
 
     /** Il piano della sua serie, o null quando non ne ha uno suo (prima di V157, o aggiunta in seduta). */
     public TrainingPlanBlock.SetPlan getPlan() {
         TrainingPlanBlock.SetPlan plan = new TrainingPlanBlock.SetPlan(planDistanceM, planDurationS, planTarget,
-                planRecoveryS, planRecoveryM, null);
+                planRecoveryS, planRecoveryM, null, planReps == null ? null : planReps.intValue(), planWeightKg);
         return plan.isEmpty() ? null : plan;
     }
 

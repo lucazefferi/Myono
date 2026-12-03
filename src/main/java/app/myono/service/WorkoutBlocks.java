@@ -155,7 +155,22 @@ public class WorkoutBlocks {
             return BlockRow.uniform(kind, sets, step.run(), null, ScheduleTemplates.km(how.paces().of(step.pace())),
                     restS, null);
         }
-        String target = target(step, how.sex(), how.locale());
+        HyroxStation station = WorkoutCatalog.stationOf(step.exercise());
+        boolean asStation = how.sport() == SportType.HYROX && station != null;
+        // Le ripetizioni e i chili nei loro campi (V272, 03/12: «non imposta da solo rep kg e recupero»), dove il blocco li
+        // prende - una stazione con un carico o un esercizio, la regola di TrainingPlanBlock.takesLoad. Nel passo resta solo
+        // quello che non è un numero: lo sforzo a parole senza il sesso, «per mano» per due attrezzi.
+        boolean loaded = asStation ? station.takesLoad() : step.exercise() != null;
+        String target;
+        Integer reps = null;
+        java.math.BigDecimal kilos = null;
+        if (loaded) {
+            reps = step.reps();
+            kilos = kilosOf(step, station, how.sex());
+            target = kilos != null ? perHand(station, how.locale()) : effortWords(step, how.sex(), how.locale());
+        } else {
+            target = target(step, how.sex(), how.locale());
+        }
         BlockRow row;
         if (everyS != null) {
             String inside = step.metres() == null ? target
@@ -164,13 +179,51 @@ public class WorkoutBlocks {
         } else {
             row = BlockRow.uniform(kind, sets, step.metres(), step.seconds(), target, restS, null);
         }
-        HyroxStation station = WorkoutCatalog.stationOf(step.exercise());
         // In una scheda di Hyrox una stazione è la stazione; un altro esercizio (25/11) si nomina, come nel CrossFit.
-        if (how.sport() == SportType.HYROX && station != null) {
+        if (asStation) {
             row.setStation(station.name());
-            return row;
+        } else {
+            row.naming(exerciseName(step.exercise(), how.locale()));
         }
-        return row.naming(exerciseName(step.exercise(), how.locale()));
+        return loaded ? row.loaded(reps, kilos) : row;
+    }
+
+    /**
+     * I chili di un passo come numero (V272), quelli di un attrezzo: dal file per il sesso dell'atleta, o per una stazione il
+     * peso di gara per lo sforzo ({@link #raceKg}). Null senza il sesso, quando donne e uomini hanno pesi diversi: un numero
+     * sbagliato l'atleta lo caricherebbe, e restano le parole.
+     */
+    static java.math.BigDecimal kilosOf(Step step, HyroxStation station, Sex sex) {
+        if (step.kg() != null) {
+            java.math.BigDecimal women = step.kg().get(0);
+            java.math.BigDecimal men = step.kg().get(1);
+            if (sex == null) {
+                return women.compareTo(men) == 0 ? men : null;
+            }
+            return sex == Sex.FEMALE ? women : men;
+        }
+        RaceWeight weight = station == null || sex == null || step.effort() == null ? null : RACE_KG.get(station);
+        if (weight == null) {
+            return null;
+        }
+        long kilos = Math.max(1, Math.round((sex == Sex.FEMALE ? weight.women() : weight.men()) * shareOf(step.effort())));
+        return java.math.BigDecimal.valueOf(kilos);
+    }
+
+    /** «per mano» quando i chili sono di uno di due attrezzi (il farmers carry), o null. */
+    private String perHand(HyroxStation station, Locale locale) {
+        RaceWeight weight = station == null ? null : RACE_KG.get(station);
+        return weight != null && weight.count() > 1 ? say("workoutCatalog.perHand", locale) : null;
+    }
+
+    /** Lo sforzo a parole («peso gara», «leggero», «facile»), senza ripetizioni né chili: quando i chili non si sanno. */
+    private String effortWords(Step step, Sex sex, Locale locale) {
+        if (step.kg() != null) {
+            return kilos(step.kg(), sex, locale);
+        }
+        return step.effort() == null ? null
+                : say("workoutCatalog.effort." + (weighted(step.exercise()) ? "weight." : "pace.")
+                        + step.effort().name().toLowerCase(Locale.ROOT), locale);
     }
 
     /**

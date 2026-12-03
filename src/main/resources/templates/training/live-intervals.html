@@ -28,17 +28,20 @@
 */-->
 <main class="app-shell live-shell live-run live-iv" data-iv data-iv-state="ready"
       th:with="leave=${leaveUrl != null ? leaveUrl : '/allenamento'},
-               sportKey=${'live.sport.' + intervals.sport().name().toLowerCase()}"
+               sportKey=${'live.sport.' + intervals.sport().name().toLowerCase()},
+               continuous=${T(app.myono.dto.RunSteps).CONTINUOUS.contains(intervals.sport())},
+               kickerKey=${continuous} ? ${sportKey} : 'live.iv.kicker'"
       th:attr="data-sport=${intervals.sport().name()}, data-plan-id=${intervals.planId()},
                data-plan-print=${intervals.steps().print()}, data-work-count=${intervals.steps().workCount()},
                data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/ripetute},
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},
-               data-gps-off=${gpsOff} ? 'yes' : null">
+               data-gps-off=${gpsOff} ? 'yes' : null,
+               data-iv-flow=${continuous} ? 'continuous' : null">
 
     <header class="live-run-top">
         <div class="live-run-heading">
             <p class="live-run-kicker" data-iv-kicker
-               th:text="#{live.iv.kicker} + ' · ' + #{live.iv.state.ready}">Intervals · Ready</p>
+               th:text="#{${kickerKey}} + ' · ' + #{live.iv.state.ready}">Intervals · Ready</p>
             <h1 class="live-run-title" th:text="${intervals.name()}">4 × 1.000 m</h1>
         </div>
         <div class="live-run-side">
@@ -108,7 +111,9 @@
          nel mock 2d: due caselle, non tre. */-->
     <div class="live-figures" data-iv-figures>
         <div class="metric live-figure live-iv-target" data-iv-target-box hidden>
-            <span class="metric-label" th:text="#{live.iv.paceTargetLabel}">Target pace</span>
+            <!--/* «Da fare» su una stazione dell'Hyrox (03/12): i metri, le ripetute e i chili, non un passo. */-->
+            <span class="metric-label" data-iv-target-label th:attr="data-station-label=#{live.iv.stationTargetLabel}"
+                  th:text="#{live.iv.paceTargetLabel}">Target pace</span>
             <span class="live-figure-value"><b data-iv-target>4:50</b><small data-iv-target-unit>/km</small></span>
         </div>
         <div class="metric live-figure live-figure-pace" data-iv-pace-box>
@@ -147,10 +152,16 @@
 
     <noscript><p class="live-note" th:text="#{live.iv.noScript}">Live intervals need JavaScript.</p></noscript>
 
-    <!--/* I PASSI, dal server (RunSteps): una riga per serie, nell'ordine della scheda. */-->
+    <!--/* I PASSI, dal server (RunSteps): una riga per serie, nell'ordine della scheda. Nell'Hyrox (03/12) ogni passo ha il
+         nome del suo blocco - la stazione, l'esercizio, «Corsa» - e le stazioni finiscono con un tocco (data-tap). */-->
     <ol class="live-texts" hidden data-iv-steps>
         <li th:each="step : ${intervals.steps().steps()}"
-            th:attr="data-kind=${step.kind().name()}, data-block=${step.block()}, data-set=${step.set()},
+            th:with="hyrox=${intervals.sport().name() == 'HYROX'},
+                     named=${step.catalogId() == null} ? null : ${exercisePhotos?.nameOf(step.catalogId(), #locale.language)},
+                     stepName=${step.station() != null} ? #{'programme.station.' + ${step.station().messageSuffix()}}
+                             : (${named != null} ? ${named} : (${hyrox and step.kind().name() == 'WORK'} ? #{sport.running} : null))"
+            th:attr="data-name=${stepName}, data-tap=${step.byTap()} ? 'yes' : null,
+                     data-kind=${step.kind().name()}, data-block=${step.block()}, data-set=${step.set()},
                      data-sets=${step.sets()}, data-work=${step.work()}, data-distance=${step.distanceM()},
                      data-duration=${step.durationS()}, data-recovery=${step.recoveryS()},
                      data-recovery-m=${step.recoveryM()},
@@ -165,7 +176,7 @@
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{live.run.done.kicker}">Workout finished</p>
-                    <h2 th:text="#{live.iv.kicker} + ' · ' + ${intervals.name()}">Intervals · 4 × 1.000 m</h2>
+                    <h2 th:text="#{${kickerKey}} + ' · ' + ${intervals.name()}">Intervals · 4 × 1.000 m</h2>
                 </div>
                 <button class="orb-x" type="button" data-iv-back th:attr="aria-label=#{live.run.done.back}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -207,7 +218,7 @@
 
     <!--/* Le parole che intervals.js scrive, dal server. Una chiave per riga; lo script le legge una volta. */-->
     <ul class="live-texts" hidden data-iv-texts>
-        <li data-k="kicker" th:text="#{live.iv.kicker}">Intervals</li>
+        <li data-k="kicker" th:text="#{${kickerKey}}">Intervals</li>
         <li data-k="state.ready" th:text="#{live.iv.state.ready}">Ready</li>
         <li data-k="state.WARMUP" th:text="#{live.iv.state.warmup}">Warm-up</li>
         <li data-k="state.COOLDOWN" th:text="#{live.iv.state.cooldown}">Cool-down</li>

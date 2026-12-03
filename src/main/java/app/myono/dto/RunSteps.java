@@ -8,6 +8,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
 
+import app.myono.model.HyroxStation;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlan;
 import app.myono.model.TrainingPlanBlock;
@@ -39,8 +40,19 @@ public record RunSteps(List<Step> steps, String print) {
      */
     public static final int MOST_STEPS = 200;
 
-    /** Gli sport delle ripetute dal vivo: corsa e trail (Luca, 12/10). Gli altri sport a blocchi restano al tracker. */
-    public static final List<SportType> SPORTS = List.of(SportType.RUNNING, SportType.TRAIL);
+    /**
+     * Gli sport delle ripetute dal vivo: corsa e trail (Luca, 12/10), e dal 03/12 l'Hyrox (Luca: «Scheda Hyrox deve avere
+     * esecuzione live come le ripetute coi blocchi e il tempo che cresce negli esercizi e m/tempo nei blocchi di corsa,
+     * salvare gli intertempi»). Gli altri sport a blocchi restano al tracker.
+     */
+    public static final List<SportType> SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.HYROX);
+
+    /**
+     * Gli sport in cui fra un blocco e l'altro non si aspetta START (03/12, Luca: il cambio «dentro il blocco dopo»): una
+     * serie senza recupero passa subito alla dopo, e il tempo del cambio va alla serie dopo - come in gara, dove la Roxzone
+     * corre con l'orologio.
+     */
+    public static final List<SportType> CONTINUOUS = List.of(SportType.HYROX);
 
     /**
      * Un passo: una serie di un blocco.
@@ -59,12 +71,21 @@ public record RunSteps(List<Step> steps, String print) {
      *                  distanza
      */
     public record Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
-            Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery, Integer recoveryM) {
+            Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery, Integer recoveryM,
+            HyroxStation station, String catalogId, boolean byTap) {
 
         /** Un passo con il recupero a tempo: le prove di prima della V179. */
         public Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
                 Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery) {
             this(kind, block, set, sets, work, distanceM, durationS, target, recoveryS, recovery, null);
+        }
+
+        /** Un passo di corsa: niente stazione né esercizio, e la misura la conta il GPS. */
+        public Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
+                Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery,
+                Integer recoveryM) {
+            this(kind, block, set, sets, work, distanceM, durationS, target, recoveryS, recovery, recoveryM, null, null,
+                    false);
         }
 
         /** Se dopo la serie c'e' un recupero, a tempo o a distanza. */
@@ -89,21 +110,46 @@ public record RunSteps(List<Step> steps, String print) {
         List<Step> steps = new ArrayList<>();
         int work = 0;
         int block = 0;
+        boolean hyrox = plan.getSport() == SportType.HYROX;
         for (TrainingPlanBlock planned : plan.getBlocks()) {
             block++;
             List<TrainingPlanBlockSet> sets = planned.getSets();
+            // Una stazione o un esercizio dell'Hyrox (03/12) finisce con un tocco e il tempo che cresce: i metri di una slitta
+            // o di uno SkiErg il GPS non li conta. Restano nel passo scritto, con le ripetute e i chili («25 m · 101 kg»).
+            boolean byTap = hyrox && (planned.getStation() != null || planned.getCatalogId() != null);
             for (int index = 0; index < sets.size(); index++) {
                 TrainingPlanBlock.SetPlan set = sets.get(index).plan();
                 boolean isWork = planned.getKind() == TrainingPlanBlock.Kind.WORK;
                 steps.add(new Step(planned.getKind(), block, index + 1, sets.size(), isWork ? ++work : 0,
-                        set.distanceM(), set.durationS(), set.target(), set.recoveryS(), set.recoveryMode(),
-                        set.recoveryM()));
+                        byTap ? null : set.distanceM(), set.durationS(), byTap ? said(set) : set.target(),
+                        set.recoveryS(), set.recoveryMode(), set.recoveryM(), planned.getStation(),
+                        planned.getCatalogId(), byTap));
             }
         }
         if (steps.isEmpty() || steps.size() > MOST_STEPS) {
             return Optional.empty();
         }
         return Optional.of(new RunSteps(List.copyOf(steps), printOf(steps)));
+    }
+
+    /**
+     * Quello che una stazione chiede, in una riga (03/12): i metri, le ripetute e i chili, e il passo scritto - «25 m · 101
+     * kg», «50 × 4 kg», «500 m · facile». Al più quaranta caratteri, come il passo di una serie.
+     */
+    static String said(TrainingPlanBlock.SetPlan set) {
+        List<String> parts = new ArrayList<>();
+        if (set.distanceM() != null) {
+            parts.add(set.distanceM() + " m");
+        }
+        String load = BlockFields.load(set.reps(), set.weightKg());
+        if (load != null) {
+            parts.add(load);
+        }
+        if (set.target() != null && !set.target().isBlank()) {
+            parts.add(set.target().strip());
+        }
+        String said = String.join(" · ", parts);
+        return said.isEmpty() ? null : said.length() > 40 ? said.substring(0, 40) : said;
     }
 
     /**

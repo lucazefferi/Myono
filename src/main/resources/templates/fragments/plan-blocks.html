@@ -70,6 +70,7 @@
   (data-block-field e data-set-field dicono quale campo e').
 */-->
 <div th:fragment="blockFields(row, index)" class="plan-block-fields"
+     th:classappend="${row != null and row.takesLoad()} ? 'takes-load'"
      th:with="base=${index == null} ? null : ${'blocks[' + index + '].'},
               byTime=${row != null and row.byTime()},
               saved=${row != null and row.id != null},
@@ -144,6 +145,23 @@
                     th:attr="aria-label=#{plan.blocks.removeSet(${setIt.count})}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
             </button>
+            <!--/* LE RIPETIZIONI E I CHILI (V272, 03/12, Luca: «non imposta da solo rep kg e recupero»): una riga sotto la serie,
+                 come quella del recupero, solo nei blocchi che li prendono - una stazione con un carico o un esercizio
+                 (TrainingPlanBlock.takesLoad). La mostra il foglio di stile da takes-load sulla carta, che il server scrive
+                 all'apertura e lo script cambia con la stazione o l'esercizio; nascosta, il server butta quello che c'è. */-->
+            <span class="plan-rec-n plan-load-cell" aria-hidden="true" th:text="#{plan.blocks.col.load}">Rip/kg</span>
+            <input class="session-box plan-rec-box plan-load-cell" type="text" inputmode="numeric" autocomplete="off"
+                   data-set-field="reps"
+                   th:attr="name=${setBase == null} ? null : ${setBase + 'reps'}, aria-label=#{plan.blocks.col.reps},
+                            placeholder=#{plan.blocks.load.reps}"
+                   th:value="${set == null} ? null : ${set.reps}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_REPS}">
+            <input class="session-box plan-rec-box plan-load-cell" type="text" inputmode="decimal" autocomplete="off"
+                   data-set-field="kg"
+                   th:attr="name=${setBase == null} ? null : ${setBase + 'kg'}, aria-label=#{plan.blocks.col.kg},
+                            placeholder=#{plan.blocks.load.kg}"
+                   th:value="${set == null} ? null : ${set.kg}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).SET_WEIGHT}">
             <span class="plan-rec-n" aria-hidden="true" th:text="#{plan.blocks.col.recovery}">Rec</span>
             <input class="session-box plan-rec-box" type="text" inputmode="numeric" autocomplete="off"
                    data-set-field="recovery"
@@ -177,6 +195,7 @@
             <option value="" th:text="#{plan.blocks.station.none}">None, a run</option>
             <option th:each="station : ${hyroxStations}" th:value="${station.name()}"
                     th:selected="${row != null and station.name() == row.station}"
+                    th:attr="data-takes-load=${station.takesLoad()} ? 'true' : null"
                     th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
         </select>
     </span>
@@ -225,6 +244,7 @@
                    first=${row == null or row.sets.isEmpty()} ? null : ${row.sets[0]},
                    measured=${row != null and (!row.uniform() or (first != null and !#strings.isEmpty(first.amount)))},
                    aimed=${row != null and row.uniform() and first != null and !#strings.isEmpty(first.target)},
+                   loadSaid=${row == null or !row.uniform()} ? null : ${row.loadSaid()},
                    hyrox=${scheduleSport != null and scheduleSport.name() == 'HYROX'},
                    named=${row != null and scheduleSport != null and (scheduleSport.name() == 'CROSSFIT' or hyrox) and !#strings.isEmpty(row.exercise)},
                    titleKey=${T(app.myono.dto.PlanBlocksForm.BlockRow).titleKeyOf(row, scheduleSport)}">
@@ -235,13 +255,15 @@
                     th:text="${named} ? ${row.exercise} : #{${titleKey}}">Work</strong>
             <span class="plan-create-exercise-summary-meta" data-block-summary-what
                   th:attr="data-empty=#{plan.blocks.toFill}, data-sets=#{plan.blocks.setsCount(99)}"><th:block
-                  th:unless="${measured or aimed}" th:text="#{plan.blocks.toFill}">to fill in</th:block><th:block
-                  th:if="${measured or aimed}"><th:block th:if="${row.uniform() and measured}"><th:block th:if="${many}"
+                  th:unless="${measured or aimed or loadSaid != null}" th:text="#{plan.blocks.toFill}">to fill in</th:block><th:block
+                  th:if="${measured or aimed or loadSaid != null}"><th:block th:if="${row.uniform() and measured}"><th:block th:if="${many}"
                   th:text="${row.sets.size()} + ' × '">6 × </th:block><th:block
                   th:text="${first.amount} + (${row.byTime()} ? '' : ' m')">1000 m</th:block></th:block><th:block
                   th:if="${!row.uniform() or (many and !measured)}" th:text="#{plan.blocks.setsCount(${row.sets.size()})}">4 serie</th:block><th:block
                   th:if="${aimed}"
-                  th:text="(${measured or many} ? ' · ' : '') + ${first.target}"> · 4:30/km</th:block></th:block></span>
+                  th:text="(${measured or many} ? ' · ' : '') + ${first.target}"> · 4:30/km</th:block><th:block
+                  th:if="${loadSaid != null}"
+                  th:text="(${measured or many or aimed} ? ' · ' : '') + ${loadSaid}"> · 50 × 6 kg</th:block></th:block></span>
         </span>
         <!--/* La spunta di «Duplica» (26/10): dentro al sommario, dove Luca l'ha cerchiata, ma toccarla non apre la carta
              (app.js). Senza nome: nella creazione i blocchi non hanno ancora un id, e li copia lo script. */-->

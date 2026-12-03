@@ -1043,6 +1043,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (5) — Il tasto sopra la tastiera ha lo stile della tastiera e c'è solo con lei; la casella toccata si ferma sotto la testata, e «Fine» rimette la vista dov'era
 - 2026-12-03 (6) — Nelle pillole di «Questa settimana» la sagoma della disciplina, e la seduta saltata grigia e barrata
 - 2026-12-03 (7) — Nella carta da condividere le scritte si girano con due dita, come nelle storie
+- 2026-12-03 (8) — L'Hyrox: ripetizioni e chili nei loro campi, la scheda riempita dal catalogo, e l'esecuzione dal vivo con un tempo per blocco
+- 2026-12-03 (9) — «Crea nuova scheda» nel menu, per ogni disciplina
 
 ### Mobile e integrazioni
 
@@ -57523,3 +57525,56 @@ la richiesta era sulle informazioni.
 **Prove**: `TheStoryPiecesMoveOnTheirOwnLayersTest.twoFingersTurnAPiece` (le forme, vista rossa sullo `story.js` di prima); nel
 browser col dito vero (CDP, due tocchi a 390): i numeri girati di 30 gradi, agganciati al dritto a 3, di nuovo a 30 alzando le
 dita, e l'immagine salvata a 1080 per 1920 con i numeri girati.
+
+## 2026-12-03 (8) — L'Hyrox: ripetizioni e chili nei loro campi, la scheda riempita dal catalogo, e l'esecuzione dal vivo con un tempo per blocco
+
+Luca, 03/12, con le parole di Roberto, un personal trainer che prova l'app con i suoi atleti: *«Le schede di Hyrox che crea sono
+[...] potenzialmente buone ma tratta ogni blocco come corsa quindi in quelli con ski erg ecc c'è sempre distanza rec ecc, non
+imposta da solo rep kg e recupero nemmeno nella corsa»*; e poco dopo: *«Scheda Hyrox deve avere esecuzione live come le
+ripetute coi blocchi e il tempo che cresce negli esercizi e m/tempo nei blocchi di corsa, salvare gli intertempi durante
+l'esecuzione di ogni singolo blocco»*. Le due scelte chieste: la corsa al chiuso si chiude con un tocco, e col GPS da sola alla
+distanza; il cambio fra un blocco e l'altro sta dentro il blocco dopo.
+
+**La causa.** La scheda a blocchi è nata l'08/10 per le ripetute di corsa: una serie conosceva i metri o il tempo, il passo come
+testo e il recupero. Gli allenamenti del catalogo (24/11) scrivevano le ripetizioni e i chili dentro il testo del passo («50 × 6
+kg»), perché non c'era un altro posto: non si cambiavano come numeri, la seduta non li leggeva, e ogni stazione si presentava
+con i campi di una corsa. E «Esegui» su una scheda di Hyrox apriva il tracker della palestra, a serie spuntate.
+
+**Cosa cambia.**
+- **Ripetizioni e chili sono due colonne della serie** (V272, `training_plan_block_sets.reps` e `weight_kg`, e la loro copia
+  nella seduta). Si scrivono nella riga «Rip/kg» sotto la serie, con la virgola, e si leggono come i numeri dei blocchi
+  (`BlockFields.reps`, `kilos`): un valore che non si legge rifiuta il salvataggio, con il blocco e la serie. La riga c'è solo nei
+  blocchi che li prendono - una stazione con un carico o un esercizio del catalogo (`TrainingPlanBlock.takesLoad`) -, non sulla
+  corsa né sugli ergometri (SkiErg, vogatore), dove quello che resta scritto in una casella nascosta il server lo butta.
+- **Il catalogo li riempie** (`WorkoutBlocks.row`): le ripetizioni dal file, i chili di gara per il sesso dell'atleta come numero
+  (il farmers carry per mano, con «per mano» nel passo). Nel passo resta solo quello che non è un numero: lo sforzo a parole
+  quando il sesso non c'è («peso gara»: un numero sbagliato l'atleta lo caricherebbe), il ritmo degli ergometri. I recuperi sono
+  quelli che il file scrive negli allenamenti a ripetute; **nella simulazione non ce ne sono, di proposito**: in gara la
+  stazione arriva subito dopo la corsa.
+- **L'Hyrox si esegue dal vivo, sulla pagina delle ripetute** (`RunSteps.SPORTS`): la corsa con i metri del GPS verso la sua
+  distanza e il passo, oppure chiusa con «Fine blocco»; una stazione o un esercizio con il tempo che cresce e quello che chiede in
+  una riga («25 m · 101 kg», «50 × 6 kg»), chiusi con un tocco (`RunSteps.Step.byTap`), senza i metri del GPS e senza il passo
+  corrente. **Fra due blocchi senza recupero non si aspetta START** (`RunSteps.CONTINUOUS`, `intervals.js` `flowOn`): il blocco dopo
+  parte dall'istante in cui il primo è finito, e il cambio conta nel suo tempo. In testa «Hyrox · 5 di 18», grande il nome del
+  blocco. Al salvataggio **ogni blocco ha il suo tempo** - gli intertempi - nella seduta, come ogni ripetuta: si vedono nello
+  storico e nei grafici senza lavoro in più.
+
+**Cosa non si fa.** Le ripetizioni non si contano dal vivo (un anello verso i 50 wall ball, nei mock 3a-3d di ottobre): la
+stazione si chiude con un tocco, e il suo tempo è quello che conta. Il CrossFit e l'OCR restano al tracker (DA-FARE §40, lotto 4).
+I recuperi di partenza per livello dove il file non li scrive li deciderà Davide; finché non li decide, valgono quelli del file.
+
+**Prove**: `AHyroxBlockCountsRepsAndKilosTest` (la lettura, il salvataggio solo dove il blocco li prende - vista rossa senza la
+regola -, il rifiuto, i passi dal vivo), `TheLiveIntervalsPageTest.aHyroxNamesItsBlocks`, `mobile/tests/intervals.test.mjs` (il
+passaggio continuo e la stazione senza metri, vista rossa sullo script di prima), e le prove del catalogo spostate sui campi
+(`TheWorkoutCatalogTest`, `ScheduleTemplatesTest`). Nel browser: la simulazione scritta da Myono con la riga «Rip/kg», salvata e
+riaperta; eseguita dal vivo blocco per blocco e salvata, con un tempo per blocco nel database.
+
+## 2026-12-03 (9) — «Crea nuova scheda» nel menu, per ogni disciplina
+
+Luca, 03/12, sul menu laterale con «Le tue schede» cerchiato: *«E qua voglio un comando "crea nuova scheda" che permette di creare
+nuove schede di qualsiasi disciplina»*. «Crea nuova scheda» è la prima voce sotto «Le tue schede» e apre `/plans/crea`: una riga
+per ogni sport delle schede, verso la sua creazione (`/plans/new?sport=`), la stessa di «+ Nuova scheda» in «Scegli la scheda».
+
+**Non è il passo «Che sport è?» tolto il 24/10** (*«Si centralizza tutto su schede»*): la creazione resta quella, e questa pagina è
+la strada del menu che porta a tutte le creazioni da un posto solo. **Prove**: `ANewScheduleOfAnySportTest`.
+

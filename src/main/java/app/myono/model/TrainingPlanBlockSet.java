@@ -56,6 +56,14 @@ public class TrainingPlanBlockSet {
     @Column(name = "recovery_mode", length = 8)
     private TrainingPlanBlock.Recovery recoveryMode;
 
+    /** Le ripetizioni (V272): una stazione o un movimento che si contano, «50» wall ball. Null per la corsa. */
+    @Column(name = "reps")
+    private Short reps;
+
+    /** I chili (V272): il carico della slitta, della palla, dei manubri. Null senza carico. */
+    @Column(name = "weight_kg", precision = 6, scale = 2)
+    private java.math.BigDecimal weightKg;
+
     protected TrainingPlanBlockSet() {
         // for JPA
     }
@@ -75,6 +83,8 @@ public class TrainingPlanBlockSet {
         this.recoveryS = plan.recoveryS();
         this.recoveryM = plan.recoveryM();
         this.recoveryMode = plan.recoveryMode();
+        this.reps = plan.reps() == null ? null : plan.reps().shortValue();
+        this.weightKg = plan.weightKg();
     }
 
     public UUID getId() {
@@ -109,8 +119,17 @@ public class TrainingPlanBlockSet {
         return recoveryMode;
     }
 
+    public Integer getReps() {
+        return reps == null ? null : reps.intValue();
+    }
+
+    public java.math.BigDecimal getWeightKg() {
+        return weightKg;
+    }
+
     /** La serie come piano: quello che la seduta copia a «Esegui» e la pagina rimette nei campi. */
     public TrainingPlanBlock.SetPlan plan() {
-        return new TrainingPlanBlock.SetPlan(distanceM, durationS, target, recoveryS, recoveryM, recoveryMode);
+        return new TrainingPlanBlock.SetPlan(distanceM, durationS, target, recoveryS, recoveryM, recoveryMode, getReps(),
+                weightKg);
     }
 }

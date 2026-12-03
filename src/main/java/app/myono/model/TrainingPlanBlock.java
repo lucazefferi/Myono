@@ -69,6 +69,20 @@ public class TrainingPlanBlock {
     public static final java.util.Set<SportType> NAMES_AN_EXERCISE = java.util.EnumSet.of(SportType.CROSSFIT,
             SportType.HYROX);
 
+    /**
+     * Se le serie di un blocco si contano a ripetizioni e si caricano a chili (V272, 03/12): un blocco che nomina un esercizio
+     * del catalogo, o una stazione che non è un ergometro ({@link HyroxStation#takesLoad}). La corsa, lo SkiErg e il vogatore
+     * no: metri o tempo, e il passo. Una regola sola per il salvataggio, la pagina e la seduta.
+     */
+    public static boolean takesLoad(HyroxStation station, String catalogId) {
+        return station != null ? station.takesLoad() : catalogId != null;
+    }
+
+    /** Lo stesso, per il blocco salvato. */
+    public boolean takesLoad() {
+        return takesLoad(station, catalogId);
+    }
+
     /** Al piu' tante serie per blocco ({@code chk_training_plan_block_sets_position}), come le ripetute della seduta. */
     public static final int MOST_SETS = 50;
 
@@ -99,11 +113,17 @@ public class TrainingPlanBlock {
      * ripetuta; il servizio la legge dal modulo ({@code TrainingPlanService}).
      */
     public record SetPlan(Integer distanceM, Integer durationS, String target, Integer recoveryS, Integer recoveryM,
-            Recovery recoveryMode) {
+            Recovery recoveryMode, Integer reps, java.math.BigDecimal weightKg) {
 
         /** Una serie con il recupero a tempo e senza il modo: le letture e le prove di prima della V179. */
         public SetPlan(Integer distanceM, Integer durationS, String target, Integer recoveryS) {
             this(distanceM, durationS, target, recoveryS, null, null);
+        }
+
+        /** Una serie senza ripetizioni né chili: corsa, nuoto, gli ergometri, e le letture di prima della V272. */
+        public SetPlan(Integer distanceM, Integer durationS, String target, Integer recoveryS, Integer recoveryM,
+                Recovery recoveryMode) {
+            this(distanceM, durationS, target, recoveryS, recoveryM, recoveryMode, null, null);
         }
 
         /**
@@ -111,7 +131,13 @@ public class TrainingPlanBlock {
          * un recupero non dice niente.
          */
         public boolean isEmpty() {
-            return distanceM == null && durationS == null && target == null && recoveryS == null && recoveryM == null;
+            return distanceM == null && durationS == null && target == null && recoveryS == null && recoveryM == null
+                    && reps == null && weightKg == null;
+        }
+
+        /** La stessa serie senza ripetizioni né chili: per un blocco che non li prende ({@link #takesLoad}). */
+        public SetPlan withoutLoad() {
+            return new SetPlan(distanceM, durationS, target, recoveryS, recoveryM, recoveryMode);
         }
 
         /** Se dopo la serie c'e' un recupero, a tempo o a distanza. */

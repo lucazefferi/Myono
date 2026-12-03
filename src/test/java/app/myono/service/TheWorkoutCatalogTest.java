@@ -136,9 +136,13 @@ class TheWorkoutCatalogTest {
                             .hasSizeLessThanOrEqualTo(TrainingPlan.MOST_BLOCKS);
                     for (BlockRow row : rows) {
                         assertThat(row.getSets()).as(where).isNotEmpty().allSatisfy(set -> {
-                            assertThat(set.getTarget()).as(where + ": una serie senza il suo passo").isNotBlank()
-                                    .hasSizeLessThanOrEqualTo(TextLimits.BLOCK_TARGET)
-                                    .as(where + ": una chiave senza la sua frase").doesNotContain("workoutCatalog.");
+                            // Dal 03/12 (V272) le ripetute e i chili stanno nei loro campi: una serie dice il passo, o
+                            // quelli, o tutti e due.
+                            assertThat(said(row, set)).as(where + ": una serie che non dice niente").isNotBlank();
+                            if (set.getTarget() != null) {
+                                assertThat(set.getTarget()).hasSizeLessThanOrEqualTo(TextLimits.BLOCK_TARGET)
+                                        .as(where + ": una chiave senza la sua frase").doesNotContain("workoutCatalog.");
+                            }
                         });
                     }
                     PlanBlocksForm form = new PlanBlocksForm();
@@ -204,16 +208,17 @@ class TheWorkoutCatalogTest {
         BlockRow wallBalls = rows.get(1);
         assertThat(wallBalls.getSets()).hasSize(1);
         assertThat(wallBalls.getSets().get(0).getAmount()).as("i wall ball si contano: nessun metro").isEmpty();
-        assertThat(wallBalls.getSets().get(0).getTarget()).as("chi non ha detto il sesso: il peso di gara a parole")
-                .isEqualTo("25 × peso gara");
+        assertThat(said(wallBalls, wallBalls.getSets().get(0))).as("chi non ha detto il sesso: il peso di gara a parole")
+                .isEqualTo("25 rip. · peso gara");
+        assertThat(wallBalls.getSets().get(0).getReps()).as("le ripetute nel loro campo (V272)").isEqualTo("25");
         assertThat(wallBalls.getSets().get(0).getRecovery()).as("fra la stazione e la corsa non ci si ferma").isEmpty();
         BlockRow run = rows.get(2);
         assertThat(run.getSets().get(0).getAmount()).isEqualTo("1000");
         assertThat(run.getSets().get(0).getTarget()).as("la corsa al passo di gara").isEqualTo("5:19/km");
         assertThat(run.getSets().get(0).getRecovery()).as("il recupero dopo il giro").isEqualTo("1:00");
         assertThat(rows.get(8).getSets().get(0).getRecovery()).as("dopo l'ultimo giro, il defaticamento").isEmpty();
-        assertThat(BLOCKS.rows(version, PACES, null, Locale.ENGLISH, app.myono.model.SportType.HYROX).get(1).getSets().get(0).getTarget())
-                .isEqualTo("25 × race weight");
+        BlockRow english = BLOCKS.rows(version, PACES, null, Locale.ENGLISH, app.myono.model.SportType.HYROX).get(1);
+        assertThat(said(english, english.getSets().get(0))).isEqualTo("25 rip. · race weight");
     }
 
     /**
@@ -234,13 +239,18 @@ class TheWorkoutCatalogTest {
                 new Step(null, null, "own_wall_ball", null, null, 20, Effort.EASY),
                 new Step(null, null, "Sled_Push", 25, null, null, Effort.HARD))));
 
+        // Dal 03/12 (V272) i chili e le ripetute stanno nei loro campi, e nel passo solo quello che non è un numero.
         assertThat(BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(0, 8))
-                .extracting(row -> row.getSets().get(0).getTarget())
-                .containsExactly("25 × 6 kg", "152 kg", "103 kg", "2 × 24 kg", "20 kg", "ritmo gara", "20 × 4 kg",
+                .extracting(row -> said(row, row.getSets().get(0)))
+                .containsExactly("25 × 6 kg", "152 kg", "103 kg", "24 kg · per mano", "20 kg", "ritmo gara", "20 × 4 kg",
                         "167 kg");
         assertThat(BLOCKS.rows(version, PACES, Sex.FEMALE, Locale.ENGLISH, app.myono.model.SportType.HYROX).subList(0, 8))
-                .extracting(row -> row.getSets().get(0).getTarget())
-                .containsExactly("25 × 4 kg", "102 kg", "78 kg", "2 × 16 kg", "10 kg", "race pace", "20 × 3 kg", "112 kg");
+                .extracting(row -> said(row, row.getSets().get(0)))
+                .containsExactly("25 × 4 kg", "102 kg", "78 kg", "16 kg · per hand", "10 kg", "race pace", "20 × 3 kg",
+                        "112 kg");
+        BlockRow wallBalls = BLOCKS.rows(version, PACES, Sex.MALE, Locale.ITALIAN, app.myono.model.SportType.HYROX).get(0);
+        assertThat(wallBalls.getSets().get(0).getReps()).isEqualTo("25");
+        assertThat(wallBalls.getSets().get(0).getKg()).as("un numero che si cambia, non una parola").isEqualTo("6");
         assertThat(WorkoutBlocks.raceKg(app.myono.model.HyroxStation.FARMERS_CARRY, Sex.MALE, Effort.EASY))
                 .as("due terzi di 24, a ogni kettlebell").isEqualTo("2 × 16 kg");
         assertThat(WorkoutBlocks.raceKg(app.myono.model.HyroxStation.SLED_PULL, Sex.FEMALE, Effort.HARD))
@@ -248,11 +258,11 @@ class TheWorkoutCatalogTest {
         assertThat(WorkoutBlocks.raceKg(app.myono.model.HyroxStation.ROWING, Sex.MALE, Effort.HARD))
                 .as("un ergometro non ha chili").isNull();
         assertThat(BLOCKS.rows(version, PACES, null, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(0, 5))
-                .extracting(row -> row.getSets().get(0).getTarget())
-                .as("senza il sesso nessun numero: un peso sbagliato si carica").containsExactly("25 × peso gara",
+                .extracting(row -> said(row, row.getSets().get(0)))
+                .as("senza il sesso nessun numero: un peso sbagliato si carica").containsExactly("25 rip. · peso gara",
                         "peso gara", "peso gara", "peso gara", "peso gara");
         assertThat(BLOCKS.rows(version, PACES, null, Locale.ITALIAN, app.myono.model.SportType.HYROX).subList(6, 8))
-                .extracting(row -> row.getSets().get(0).getTarget()).containsExactly("20 × leggero", "pesante");
+                .extracting(row -> said(row, row.getSets().get(0))).containsExactly("20 rip. · leggero", "pesante");
     }
 
     @Test
@@ -274,15 +284,31 @@ class TheWorkoutCatalogTest {
         });
         assertThat(ski.getSets().get(0).getRecovery()).isEqualTo("1:30");
         assertThat(ski.getSets().get(4).getRecovery()).as("dopo l'ultima, niente").isEmpty();
-        assertThat(rows.get(1).getSets().get(0).getTarget()).as("una slitta ha un peso: pesante, il 110% di 152")
-                .isEqualTo("167 kg");
-        assertThat(rows.get(2).getSets().get(0).getTarget()).as("leggero, due terzi di 103").isEqualTo("69 kg");
+        assertThat(rows.get(1).getSets().get(0).getKg()).as("una slitta ha un peso: pesante, il 110% di 152")
+                .isEqualTo("167");
+        assertThat(rows.get(1).getSets().get(0).getTarget()).as("e il passo resta vuoto").isNull();
+        assertThat(rows.get(2).getSets().get(0).getKg()).as("leggero, due terzi di 103").isEqualTo("69");
         BlockRow burpees = rows.get(3);
         assertThat(burpees.byTime()).as("una stazione a tempo").isTrue();
         assertThat(burpees.getSets()).hasSize(3);
         assertThat(burpees.getSets().get(0).getAmount()).isEqualTo("1:00");
         assertThat(burpees.getSets().get(0).getTarget()).as("il corpo libero ha un ritmo").isEqualTo("facile");
         assertThat(burpees.getSets().get(0).getRecovery()).as("senza recupero scritto").isEmpty();
+    }
+
+    /**
+     * Quello che una serie dice, come lo leggerebbe l'atleta: le ripetute e i chili dei loro campi (V272, 03/12), poi il
+     * passo - «25 × 6 kg», «24 kg · per mano», «25 rip. · peso gara». Prima del 03/12 era tutto nel passo.
+     */
+    private static String said(BlockRow row, PlanBlocksForm.SetRow set) {
+        String load = null;
+        if (row.takesLoad()) {
+            String reps = set.getReps() == null ? "" : set.getReps();
+            String kilos = set.getKg() == null ? null : set.getKg() + " kg";
+            load = reps.isEmpty() ? kilos : kilos == null ? reps + " rip." : reps + " × " + kilos;
+        }
+        return java.util.stream.Stream.of(load, set.getTarget()).filter(java.util.Objects::nonNull)
+                .filter(text -> !text.isBlank()).collect(java.util.stream.Collectors.joining(" · "));
     }
 
     // ---------------------------------------------------------------- le regole del file
@@ -348,7 +374,7 @@ class TheWorkoutCatalogTest {
         });
         assertThat(rows.subList(1, 4)).extracting(BlockRow::getExercise)
                 .containsExactly("Thruster con bilanciere", "Trazioni alla sbarra", "Vogatore");
-        assertThat(rows.subList(1, 4)).extracting(row -> row.getSets().get(0).getTarget())
+        assertThat(rows.subList(1, 4)).extracting(row -> said(row, row.getSets().get(0)))
                 .containsExactly("10 × 43 kg", "5 rip.", "forte");
         assertThat(rows.get(3).getSets().get(0).getAmount()).as("i metri del vogatore sono la misura").isEqualTo("250");
         assertThat(rows).as("la stazione è solo dell'Hyrox, anche per il vogatore").allSatisfy(
@@ -357,10 +383,11 @@ class TheWorkoutCatalogTest {
         assertThat(BLOCKS.rows(amrap, PACES, Sex.FEMALE, Locale.ENGLISH, SportType.CROSSFIT).get(1))
                 .satisfies(row -> {
                     assertThat(row.getExercise()).isEqualTo(EXERCISES.find("own_thruster").orElseThrow().nameEn());
-                    assertThat(row.getSets().get(0).getTarget()).isEqualTo("10 × 29 kg");
+                    assertThat(said(row, row.getSets().get(0))).isEqualTo("10 × 29 kg");
                 });
-        assertThat(BLOCKS.rows(amrap, PACES, null, Locale.ITALIAN, SportType.CROSSFIT).get(1).getSets().get(0)
-                .getTarget()).as("chi il sesso non l'ha detto li legge tutti e due").isEqualTo("10 × 29/43 kg");
+        BlockRow unsaid = BLOCKS.rows(amrap, PACES, null, Locale.ITALIAN, SportType.CROSSFIT).get(1);
+        assertThat(said(unsaid, unsaid.getSets().get(0))).as("chi il sesso non l'ha detto li legge tutti e due")
+                .isEqualTo("10 rip. · 29/43 kg");
         assertThat(WorkoutBlocks.kilos(kg("15", "22.5"), Sex.MALE, Locale.ITALIAN)).isEqualTo("22,5 kg");
         assertThat(WorkoutBlocks.kilos(kg("15", "22.5"), Sex.MALE, Locale.ENGLISH)).isEqualTo("22.5 kg");
         assertThat(WorkoutBlocks.kilos(kg("20", "20"), null, Locale.ITALIAN)).isEqualTo("20 kg");
@@ -379,11 +406,11 @@ class TheWorkoutCatalogTest {
                 assertThat(set.getRecovery()).as("il recupero è il resto del minuto").isEmpty();
             });
         });
-        assertThat(minutes.subList(0, 2)).extracting(row -> row.getSets().get(0).getTarget())
+        assertThat(minutes.subList(0, 2)).extracting(row -> said(row, row.getSets().get(0)))
                 .containsExactly("15 × 16 kg", "150 m · facile");
         assertThat(minutes.get(6).getSets()).hasSize(10).allSatisfy(set -> {
             assertThat(set.getAmount()).isEqualTo("1:30");
-            assertThat(set.getTarget()).isEqualTo("8 rip.");
+            assertThat(set.getReps()).isEqualTo("8");
         });
         assertThat(minutes.get(6).getExercise()).isEqualTo("Burpee");
     }

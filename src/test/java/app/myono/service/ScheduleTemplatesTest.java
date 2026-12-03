@@ -72,7 +72,8 @@ class ScheduleTemplatesTest {
     /** Un blocco come si confronta: il tipo, la stazione, la misura e le sue serie. */
     private static List<String> written(List<PlanBlocksForm.BlockRow> rows) {
         return rows.stream().map(row -> row.getKind() + " " + row.getStation() + " " + row.getMeasure() + " "
-                + row.getSets().stream().map(set -> set.getAmount() + "|" + set.getTarget() + "|" + set.getRecovery())
+                + row.getSets().stream().map(set -> set.getAmount() + "|" + set.getTarget() + "|" + set.getRecovery() + "|"
+                        + set.getReps() + "|" + set.getKg())
                         .toList()).toList();
     }
 
@@ -145,9 +146,13 @@ class ScheduleTemplatesTest {
                 .isEqualTo(fromTheFile("hyrox_run_wall_balls", app.myono.model.SkillLevel.ADVANCED, 263,
                         app.myono.model.Sex.FEMALE))
                 .isNotEqualTo(fromTheFile("hyrox_run_wall_balls", app.myono.model.SkillLevel.ADVANCED, 263));
+        // Dal 03/12 (V272) i chili sono nel loro campo, e il passo non dice più il peso di gara a parole.
+        assertThat(hers.getBlocks()).filteredOn(row -> "WALL_BALLS".equals(row.getStation()))
+                .flatExtracting(PlanBlocksForm.BlockRow::getSets).extracting(PlanBlocksForm.SetRow::getKg)
+                .as("la palla da 4").isNotEmpty().containsOnly("4");
         assertThat(hers.getBlocks()).flatExtracting(PlanBlocksForm.BlockRow::getSets)
-                .extracting(PlanBlocksForm.SetRow::getTarget).as("la palla da 4")
-                .anyMatch(target -> target.endsWith("× 4 kg")).noneMatch(target -> target.contains("peso gara"));
+                .extracting(PlanBlocksForm.SetRow::getTarget).filteredOn(java.util.Objects::nonNull)
+                .noneMatch(target -> target.contains("peso gara"));
     }
 
     @Test

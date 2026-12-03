@@ -7986,7 +7986,8 @@ window.myonoDito = (function () {
         var box = cells.filter(function (cell) { return cell.getAttribute('data-set-field') === field; })[0];
         return box ? box.value.trim() : '';
       };
-      return { amount: value('amount'), target: value('target'), recovery: value('recovery') };
+      return { amount: value('amount'), target: value('target'), recovery: value('recovery'), reps: value('reps'),
+               kg: value('kg') };
     }) : [];
     var many = sets.length > 1;
     var station = row.querySelector('[data-block-field="station"]');
@@ -8001,8 +8002,10 @@ window.myonoDito = (function () {
           : kind.options[kind.selectedIndex].text;
     }
     if (!what) return;
-    var first = sets[0] || { amount: '', target: '' };
-    var uniform = sets.every(function (set) { return set.amount === first.amount && set.target === first.target; });
+    var first = sets[0] || { amount: '', target: '', reps: '', kg: '' };
+    var uniform = sets.every(function (set) {
+      return set.amount === first.amount && set.target === first.target && set.reps === first.reps && set.kg === first.kg;
+    });
     var parts = [];
     if (uniform && first.amount) {
       parts.push((many ? sets.length + ' × ' : '') + first.amount + (byTime(row) ? '' : ' m'));
@@ -8011,6 +8014,12 @@ window.myonoDito = (function () {
       parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
     }
     if (uniform && first.target) parts.push(first.target);
+    // Le ripetizioni e i chili (V272), come BlockFields.load: «50 × 6 kg», «20 rip.», «152 kg».
+    var fields = row.querySelector('.plan-block-fields');
+    if (uniform && fields && fields.classList.contains('takes-load') && (first.reps || first.kg)) {
+      var kilos = first.kg ? first.kg + ' kg' : '';
+      parts.push(first.reps ? first.reps + (kilos ? ' × ' + kilos : ' rip.') : kilos);
+    }
     what.textContent = parts.length ? parts.join(' · ') : what.getAttribute('data-empty') || '';
   }
 
@@ -8054,9 +8063,26 @@ window.myonoDito = (function () {
     });
   }, true);
 
+  // Le ripetizioni e i chili (V272): la riga «Rip/kg» c'è nei blocchi che li prendono - una stazione con un carico (l'opzione
+  // porta data-takes-load) o un esercizio scritto - la regola di TrainingPlanBlock.takesLoad. Prima del sommario, che la
+  // guarda; anche sulla scheda salvata, che non ha carte della creazione.
+  function markLoad(fields) {
+    var station = fields.querySelector('[data-block-field="station"]');
+    var chosen = station && station.selectedIndex >= 0 ? station.options[station.selectedIndex] : null;
+    var exercise = fields.querySelector('[data-block-field="exercise"]');
+    var named = exercise && window.getComputedStyle(exercise.parentElement).display !== 'none' && exercise.value.trim();
+    var takes = chosen && chosen.value ? chosen.hasAttribute('data-takes-load') : !!named;
+    fields.classList.toggle('takes-load', takes);
+  }
+
   ['input', 'change'].forEach(function (type) {
     document.addEventListener(type, function (event) {
-      var row = event.target.closest && event.target.closest('[data-plan-create-block-row]');
+      var target = event.target;
+      if (target.matches && target.matches('[data-block-field="station"], [data-block-field="exercise"]')) {
+        var fields = target.closest('.plan-block-fields');
+        if (fields) markLoad(fields);
+      }
+      var row = target.closest && target.closest('[data-plan-create-block-row]');
       if (row) summarise(row);
     });
   });

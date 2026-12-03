@@ -86,8 +86,10 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("singole-9")).containsExactly("/cestino");
         // «Schede palestra» e «Altre discipline» sotto «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato solo
         // alla palestra / Altre discipline: tutte le altre schede»).
+        // «Crea nuova scheda» sotto «Inizia un allenamento» (Luca, 03/12: «voglio un comando "crea nuova scheda" che permette
+        // di creare nuove schede di qualsiasi disciplina»).
         assertThat(groups.get("Le tue schede")).as("lo storico allenamenti torna una voce sua (si apriva solo dal calendario)")
-                .containsExactly("/allenamento", "/allenamento?schede=palestra", "/allenamento?schede=altre", "/sessions");
+                .containsExactly("/allenamento", "/plans/crea", "/allenamento?schede=palestra", "/allenamento?schede=altre", "/sessions");
         // «Lascia anche inizia un allenamento anche se è ridondante» (Davide, 06/11).
         assertThat(drawer("/dashboard")).contains(">Inizia un allenamento<").contains(">Schede palestra<")
                 .contains(">Altre discipline<");

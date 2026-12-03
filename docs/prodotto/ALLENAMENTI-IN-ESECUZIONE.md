@@ -302,8 +302,8 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
 
 - **Ci si arriva da «Esegui»** su un'attività di corsa o di trail a blocchi (prima apriva il tracker della palestra: *«me la
   fa eseguire come una scheda palestra»*), da «Inizia l'attività» sulla carta di oggi che ha quell'attività, e da «Scegli la
-  scheda» con INIZIA su quell'attività (la X e i rifiuti tornano lì). Gli altri sport a blocchi (nuoto, Hyrox, OCR, CrossFit) restano al
-  tracker. **Senza GPS, sul tapis roulant**, la riga in basso da pronte apre il tracker di sempre.
+  scheda» con INIZIA su quell'attività (la X e i rifiuti tornano lì). Dal 03/12 anche l'Hyrox (sotto, «L'Hyrox dal vivo»); gli
+  altri sport a blocchi (nuoto, OCR, CrossFit) restano al tracker. **Senza GPS, sul tapis roulant**, la riga in basso da pronte apre il tracker di sempre.
 - **Una serie alla volta**, nell'ordine della scheda: il riscaldamento, le ripetute, il defaticamento, ogni serie con la sua
   misura. In alto le tre parti della seduta e una tacca per ripetuta; **STOP rosso in alto, sempre**. Sopra il comando, grande,
   la parte in corso: «RISCALDAMENTO», «RIPETUTA 2 DI 4», «RECUPERO», «DEFATICAMENTO» (Luca, 12/10: «scritto grosso che sezione
@@ -364,3 +364,22 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
   sullo START comparso sotto, e la ripetuta dopo partiva senza recupero.
 - **Il passo obiettivo non si confronta col passo corso** a schermo: lo dice la riga sotto la cifra, e il confronto resta del
   trend dei tempi della seduta salvata.
+
+## L'Hyrox dal vivo (03/12)
+
+Sulla pagina delle ripetute, con le regole del lotto 2 e tre differenze (DECISIONI 2026-12-03 (8)). Luca: *«Scheda Hyrox deve avere
+esecuzione live come le ripetute coi blocchi e il tempo che cresce negli esercizi e m/tempo nei blocchi di corsa, salvare gli
+intertempi durante l'esecuzione di ogni singolo blocco»*.
+
+- **Un blocco alla volta, con il suo nome grande**: «Corsa», «SkiErg», «Wall balls»; in testa «Hyrox · 5 di 18».
+- **La corsa** conta i metri del GPS verso la sua distanza, con il passo, e finisce da sola alla distanza; al chiuso, senza GPS, la
+  chiude «Fine blocco».
+- **Una stazione o un esercizio** ha il tempo che cresce e, nella casella «Da fare», quello che chiede («25 m · 101 kg», «50 × 6
+  kg»): finisce con un tocco su «Fine blocco». Niente metri del GPS e niente passo corrente.
+- **Fra due blocchi senza recupero non si aspetta START**: il blocco dopo parte dall'istante in cui il primo è finito, e il cambio
+  (la Roxzone) conta nel suo tempo. Dove la scheda ha un recupero, c'è il recupero delle ripetute.
+- **Salvando, ogni blocco ha il suo tempo**: gli intertempi stanno nella seduta come le ripetute, e lo storico li mostra blocco per
+  blocco.
+
+*Non c'è ancora*: il conto delle ripetizioni dal vivo (l'anello verso i 50 wall ball dei mock 3a-3d), e il CrossFit e l'OCR.
+

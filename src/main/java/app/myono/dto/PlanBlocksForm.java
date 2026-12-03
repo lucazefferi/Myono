@@ -120,6 +120,40 @@ public class PlanBlocksForm {
         }
 
         /**
+         * Le stesse serie con le ripetizioni e i chili (V272): quelli che il catalogo dice per una stazione o un movimento,
+         * scritti come li scriverebbe l'atleta («50», «6», «22,5»). Null lascia la casella vuota.
+         */
+        public BlockRow loaded(Integer reps, java.math.BigDecimal kg) {
+            for (SetRow set : sets) {
+                set.setReps(reps == null ? null : String.valueOf(reps));
+                set.setKg(kg == null ? null : kg.stripTrailingZeros().toPlainString().replace('.', ','));
+            }
+            return this;
+        }
+
+        /** Il recupero di ogni serie, anche dell'ultima (il catalogo lo dice dopo ogni passo): «1:30». */
+        public BlockRow recovering(Integer recoveryS) {
+            for (SetRow set : sets) {
+                set.setRecovery(BlockFields.clock(recoveryS));
+            }
+            return this;
+        }
+
+        /**
+         * Se le serie si contano a ripetizioni e si caricano a chili, da quello che c'è scritto: la regola di
+         * {@link app.myono.model.TrainingPlanBlock#takesLoad}, con l'esercizio scritto e non ancora riconosciuto. Decide la
+         * riga «Rip · kg» quando la pagina si apre; poi la cambia lo script.
+         */
+        public boolean takesLoad() {
+            for (app.myono.model.HyroxStation one : app.myono.model.HyroxStation.values()) {
+                if (one.name().equals(station)) {
+                    return one.takesLoad();
+                }
+            }
+            return exercise != null && !exercise.isBlank();
+        }
+
+        /**
          * La chiave del nome di {@code row} sulla carta della creazione: la regola di {@link BlockFields#titleKey}, quella
          * del tracker e di «Riordina», letta da quello che c'è scritto nel modulo. {@code row} nullo è lo stampo che lo
          * script clona: un lavoro vuoto. Un tipo o una stazione che non si leggono valgono «lavoro» e «nessuna»: è un
@@ -218,7 +252,28 @@ public class PlanBlocksForm {
             SetRow first = sets.isEmpty() ? null : sets.get(0);
             return first == null || sets.stream().allMatch(set -> set != null
                     && java.util.Objects.equals(blank(set.getAmount()), blank(first.getAmount()))
-                    && java.util.Objects.equals(blank(set.getTarget()), blank(first.getTarget())));
+                    && java.util.Objects.equals(blank(set.getTarget()), blank(first.getTarget()))
+                    && java.util.Objects.equals(blank(set.getReps()), blank(first.getReps()))
+                    && java.util.Objects.equals(blank(set.getKg()), blank(first.getKg())));
+        }
+
+        /**
+         * Le ripetizioni e i chili della prima serie come si leggono nel sommario della carta (V272): «50 × 6 kg», «20 rip.»,
+         * «152 kg»; null quando il blocco non li prende o non ce ne sono. La stessa forma di {@link BlockFields#load}, dai
+         * campi come sono scritti.
+         */
+        public String loadSaid() {
+            SetRow first = sets.isEmpty() ? null : sets.get(0);
+            if (first == null || !takesLoad()) {
+                return null;
+            }
+            String reps = blank(first.getReps());
+            String kg = blank(first.getKg());
+            String kilos = kg.isEmpty() ? null : kg + " kg";
+            if (reps.isEmpty()) {
+                return kilos;
+            }
+            return kilos == null ? reps + " rip." : reps + " × " + kilos;
         }
 
         private static String blank(String value) {
@@ -236,14 +291,35 @@ public class PlanBlocksForm {
     }
 
     /**
-     * Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, e nella riga sotto il recupero
-     * (secondi o metri, secondo il blocco) e come si fa (V179: STANDING, WALKING, JOGGING, o vuoto per «non detto»).
+     * Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, nei blocchi che le prendono le
+     * ripetizioni e i chili (V272), e nella riga sotto il recupero (secondi o metri, secondo il blocco) e come si fa (V179:
+     * STANDING, WALKING, JOGGING, o vuoto per «non detto»).
      */
     public static class SetRow {
         private String amount;
         private String target;
         private String recovery;
         private String recoveryMode;
+        private String reps;
+        private String kg;
+
+        /** Le ripetizioni come sono scritte (V272): solo nei blocchi che le prendono, una stazione o un esercizio. */
+        public String getReps() {
+            return reps;
+        }
+
+        public void setReps(String reps) {
+            this.reps = reps;
+        }
+
+        /** I chili come sono scritti, con la virgola (V272). */
+        public String getKg() {
+            return kg;
+        }
+
+        public void setKg(String kg) {
+            this.kg = kg;
+        }
 
         public String getAmount() {
             return amount;
