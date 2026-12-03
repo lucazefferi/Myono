@@ -1040,6 +1040,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
 - 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
 - 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
+- 2026-12-03 (6) — Nelle pillole di «Questa settimana» la sagoma della disciplina, e la seduta saltata grigia e barrata
 
 ### Mobile e integrazioni
 
@@ -57442,3 +57443,27 @@ l'iPhone porta gli elementi fissi sopra di lei. Solo con il dito (`pointer: coar
 **Prove**: `TheKeyboardHasADoneButtonTest` (il bottone nel guscio, la regola fissa, lo script con i campi e l'uscita dai fogli), vista
 rossa prima del codice; nel browser col dito: il bottone c'è sul campo del peso target, toccato il fuoco esce, il bottone sparisce e
 il menu della barra non si apre; nel foglio della pesata no.
+
+## 2026-12-03 (6) — Nelle pillole di «Questa settimana» la sagoma della disciplina, e la seduta saltata grigia e barrata
+
+Luca, 03/12, con le catture della Home e della settimana del piano: *«Proviamo a sostituire le pastiglie colorate in home a
+fianco al cerchio della condizione con le icone degli allenamenti in programma. Se ci sono allenamenti in programma. Se non ci
+sono allenamenti in programma, le pastiglie rimangono come sono ora. Quelle dove ci sono allenamenti in programma, anziché esserci
+il bagliore sotto, c'è dentro l'icona dell'attività programmata. E quelle saltate diventano icone grigie barrate.»* Le sette
+pillole dicevano quando (passato, oggi, a venire) e, con l'archetto del 07/11 (2026-11-07 (1)), se c'era un allenamento; non
+cosa, che la striscia del piano più sotto dice già con le sue sagome.
+
+**Cosa cambia.** Un giorno con una disciplina - fatta, in programma o saltata - porta dentro la pillola la sagoma della prima
+disciplina del giorno, la stessa del cerchio della striscia (`WeekAtAGlance.Day.primary()`, l'icona da `SportType.iconFor`), e
+l'archetto lì non c'è più. La sagoma ha l'inchiostro del pieno su cui sta: scuro sui passati (dettaglio) e su oggi (accento),
+chiaro sui giorni a venire. **Un giorno saltato** ha la pillola grigia come un giorno a venire e la sagoma spenta con la riga in
+diagonale, come le discipline saltate della striscia (`.week-sport-missed`); in Galassia senza alone. **Un giorno senza
+disciplina resta la pillola di prima**, e l'archetto resta solo per un giorno di allenamento che non ha una sagoma da mettere.
+Tutto in `WeekColumns.of(monday, today, week)`, dalla settimana della striscia già letta: nessuna lettura in più.
+
+**Cosa non si fa.** Una sagoma sola per giorno, anche con due discipline: la pillola è larga 17 punti a 390. Nessun segno per
+«fatto» oltre al colore della pillola: la spunta non ci sta, e il passato pieno lo dice già.
+
+**Prove**: `WeekColumnsTest.theDisciplineIsInThePill` (sagoma, saltato, archetto solo dove la sagoma non c'è) e
+`LoadTilesTest.thePlanAndItsSessions` (le due sagome rese, vista rossa senza la sagoma nel template); guardata nel browser a 390
+in Bento e in Galassia.

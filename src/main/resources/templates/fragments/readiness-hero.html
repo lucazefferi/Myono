@@ -429,9 +429,14 @@
                                 <em th:text="#{dashboard.load.week.programme}">programma</em>
                             </span>
                             <span class="week-cols" aria-hidden="true" th:if="${weekColumns != null and weekColumns.any()}">
-                                <!--/* L'archetto sui giorni con un allenamento fatto o in programma (07/11): WeekColumns. */-->
+                                <!--/* L'archetto sui giorni con un allenamento fatto o in programma (07/11), e dal 03/12 la sagoma della
+                                     disciplina dentro la pillola al posto dell'archetto, grigia e barrata se la seduta è saltata
+                                     (Luca): WeekColumns. Il th:replace sta dentro il th:block del th:if, non sullo stesso tag. */-->
                                 <span th:each="state, at : ${weekColumns.states()}" class="week-col"
-                                      th:classappend="'is-' + ${state} + (${weekColumns.trainedOn(at.index)} ? ' has-training' : '')"></span>
+                                      th:with="icon=${weekColumns.iconOn(at.index)}"
+                                      th:classappend="'is-' + ${state} + (${weekColumns.trainedOn(at.index)} ? ' has-training' : '')
+                                                      + (${icon != null} ? ' has-sport' : '') + (${weekColumns.missedOn(at.index)} ? ' is-missed' : '')"><th:block
+                                      th:if="${icon != null}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block></span>
                             </span>
                         </span>
                     </span>

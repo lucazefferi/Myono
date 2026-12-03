@@ -18647,6 +18647,19 @@ label.error-page-menu {
 .condition-numbers .tile-week .week-col { position: relative; }
 .condition-numbers .tile-week .week-col.has-training::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
   height: 50%; border-bottom: 3px solid var(--accent); border-radius: 0 0 999px 999px; pointer-events: none; }
+/* La sagoma dentro la pillola (03/12, Luca: «Quelle dove ci sono allenamenti in programma, anziché esserci il bagliore sotto, c'è
+   dentro l'icona dell'attività programmata. E quelle saltate diventano icone grigie barrate»): un giorno con una disciplina porta
+   la sua sagoma al centro, nell'inchiostro del pieno su cui sta, e niente archetto (WeekColumns.trainedOn). Saltata, la pillola
+   torna grigia come un giorno a venire e la sagoma è spenta con la riga in diagonale della striscia (.week-sport-missed). */
+.condition-numbers .tile-week .week-col.has-sport { display: flex; align-items: center; justify-content: center; color: var(--ink); }
+.condition-numbers .tile-week .week-col.has-sport .ico { width: 12px; height: 12px; flex: none; }
+.condition-numbers .tile-week .week-col.has-sport.is-today .ico { width: 15px; height: 15px; }
+.condition-numbers .tile-week .week-col.has-sport.is-past { color: var(--on-accent-2); }
+.condition-numbers .tile-week .week-col.has-sport.is-today { color: var(--on-accent); }
+.condition-numbers .tile-week .week-col.is-missed { background: color-mix(in srgb, var(--ink) 22%, transparent); color: var(--mut2); }
+.condition-numbers .tile-week .week-col.is-missed .ico { opacity: .7; }
+.condition-numbers .tile-week .week-col.is-missed::before { content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 2px;
+  margin: -1px 0 0 -7.5px; border-radius: 2px; background: var(--mut2); transform: rotate(-35deg); pointer-events: none; }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
 /* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
@@ -21787,6 +21800,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
     0 0 8px 0 color-mix(in srgb, var(--accent) 90%, transparent),
     0 0 20px 2px color-mix(in srgb, var(--accent) 50%, transparent);
 }
+:root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-missed { box-shadow: none; }
 :root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-future.has-training::after {
   filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 6px var(--accent));
 }
