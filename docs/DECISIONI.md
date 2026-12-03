@@ -57455,9 +57455,13 @@ cosa, che la striscia del piano più sotto dice già con le sue sagome.
 
 **Cosa cambia.** Un giorno con una disciplina - fatta, in programma o saltata - porta dentro la pillola la sagoma della prima
 disciplina del giorno, la stessa del cerchio della striscia (`WeekAtAGlance.Day.primary()`, l'icona da `SportType.iconFor`), e
-l'archetto lì non c'è più. La sagoma ha l'inchiostro del pieno su cui sta: scuro sui passati (dettaglio) e su oggi (accento),
-chiaro sui giorni a venire. **Un giorno saltato** ha la pillola grigia come un giorno a venire e la sagoma spenta con la riga in
-diagonale, come le discipline saltate della striscia (`.week-sport-missed`); in Galassia senza alone. **Un giorno senza
+l'archetto lì non c'è più. **[03/12 sera]** Viste le catture, Luca: *«Icone più piccole, prendono colore opposto: se pastiglia è
+dettaglio diventano accento e viceversa, allenamento saltato rimane nera con riga nera trasversale e pastiglia grigia»*. Quindi
+la sagoma è da 10 punti (13 su oggi) e nel colore opposto al pieno: l'accento sui passati (dettaglio), il dettaglio su oggi
+(accento), chiara sui giorni a venire (grigi); e su oggi, la pillola più alta, alla stessa altezza delle altre (*«deve
+rimanere alla stessa altezza delle altre icone»*), non a metà. **Un giorno saltato** ha la pillola grigia come un giorno a venire, la sagoma nera e
+la riga in diagonale nera; in Galassia senza alone. Nera in ogni tavolozza, come i colori fissi scritti in
+`src/main/resources/CLAUDE.md`: è il segno «non è successo», non un colore del tema. **Un giorno senza
 disciplina resta la pillola di prima**, e l'archetto resta solo per un giorno di allenamento che non ha una sagoma da mettere.
 Tutto in `WeekColumns.of(monday, today, week)`, dalla settimana della striscia già letta: nessuna lettura in più.
 
