@@ -1045,6 +1045,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (7) — Nella carta da condividere le scritte si girano con due dita, come nelle storie
 - 2026-12-03 (8) — L'Hyrox: ripetizioni e chili nei loro campi, la scheda riempita dal catalogo, e l'esecuzione dal vivo con un tempo per blocco
 - 2026-12-03 (9) — «Crea nuova scheda» nel menu, per ogni disciplina
+- 2026-12-03 (10) — Una scheda si legge a righe chiuse: niente recupero nell'Hyrox e nell'OCR, ogni stazione e ogni esercizio con le sue caselle
 
 ### Mobile e integrazioni
 
@@ -57577,4 +57578,53 @@ per ogni sport delle schede, verso la sua creazione (`/plans/new?sport=`), la st
 
 **Non è il passo «Che sport è?» tolto il 24/10** (*«Si centralizza tutto su schede»*): la creazione resta quella, e questa pagina è
 la strada del menu che porta a tutte le creazioni da un posto solo. **Prove**: `ANewScheduleOfAnySportTest`.
+
+## 2026-12-03 (10) — Una scheda si legge a righe chiuse: niente recupero nell'Hyrox e nell'OCR, ogni stazione e ogni esercizio con le sue caselle
+
+Luca, 03/12, sulla carta dei wall ball scritta da Myono: *«Recupero non c'è nell'Hyrox e ocr porco zio, inoltre va sempre a tempo
+in CrossFit, cosa sono quei box vuoti? Quando si crea una scheda deve essere visualizzata rapidamente con solo le righe di ogni
+blocco che dicono tipo di corsa (riscaldamento, sessione, defaticamento ecc) m o tempo, per le stazioni nome esercizio con foto da
+db di esercizi kg e rep»*; e subito dopo: *«Dobbiamo abbattere al massimo le frizioni e le azioni che deve compiere utente, schede
+devono uscire pronte fatte viste così senza blocchi aperti dopodiché l'utente può aprire e modificare i blocchi ma sistema
+impaginazione dei blocchi perché è troppo dispersivo e disordinato»*; e poi: *«Ovviamente tutto anche per CrossFit e ocr»*.
+
+**La causa.** Una carta di blocco aveva tutti i campi di una ripetuta di corsa per ogni sport: metri, passo, le pastiglie del
+recupero e la riga «REC», più la riga «Rip/kg» (8). Su una stazione metà erano scatole vuote, e il recupero non esiste in un Hyrox,
+dove si passa dalla stazione alla corsa senza fermarsi. E la creazione apriva il primo blocco, la scheda salvata li aveva tutti
+aperti: venti carte con i loro campi.
+
+**Cosa cambia.**
+- **Niente recupero nell'Hyrox e nell'OCR** (`TrainingPlanBlock.WITHOUT_RECOVERY`): via la riga «REC» e le pastiglie, il
+  salvataggio butta un recupero mandato a mano, e il catalogo non ne scrive (`WorkoutBlocks.row`). L'Hyrox esce da
+  `Recovery.SAID_IN`. **Nel CrossFit il recupero è a tempo** (`RECOVERS_BY_TIME`): niente pastiglie, e si legge in secondi
+  qualunque misura arrivi.
+- **Ogni stazione ha le sue caselle** (`HyroxStation.takesAmount`, `takesPace`, `takesReps`, `takesKilos`): i wall ball ripetizioni
+  e chili, slitte, carry e affondi metri e chili, i burpee i metri, gli ergometri metri e passo. La pagina nasconde le altre con le
+  classi di `BlockRow.missingFields` (lo script le cambia con la stazione) e le due caselle di una stazione con un carico stanno
+  sulla riga della serie, con la loro intestazione; il salvataggio butta un numero in una casella che la stazione non ha
+  (`SetPlan.keeping`). **Il passo resta**, nascosto: porta solo le parole del catalogo («peso gara» senza il sesso, «per mano»), che
+  l'esecuzione dal vivo dice. Con una stazione il campo «Esercizio» non c'è: un blocco ha un nome solo.
+- **Una riga per blocco, chiusa** (`plan-blocks :: blockSummary`), nella creazione e, da oggi, nella scheda salvata: nell'Hyrox e
+  nel CrossFit la miniatura dell'esercizio (la stazione è un esercizio del catalogo, `HyroxStation.exerciseId`; la corsa ha la sua
+  sagoma), il nome e sotto la misura - nell'Hyrox e nell'OCR **senza il passo**: metri o tempo, ripetizioni e chili. Si apre
+  l'unico blocco di una scheda nuova, tutti dopo un rifiuto, e dopo un comando quello su cui si lavorava
+  (`TrainingPlanController.openAfter`, `blockOpen`). Le righe sono a otto punti l'una dall'altra.
+- **Anche il CrossFit e l'OCR.** L'OCR nomina un esercizio del catalogo come il CrossFit (`TrainingPlanBlock.NAMES_AN_EXERCISE`,
+  `SportType.namesAnExercise`): un ostacolo che è un esercizio - i burpee, il carry, la corda - ha la sua immagine e i suoi
+  numeri. **Un blocco che nomina un esercizio ha le sue caselle** (`BlockRow.exerciseFields`): niente passo, e sulla riga della
+  serie i numeri che il blocco dice - i metri o il tempo (una remata, un EMOM), le ripetizioni, i chili, in tre colonne quando li
+  dice tutti -; uno appena scritto ripetizioni e chili. La riga non dice il passo di un esercizio.
+- **Il blocco aperto di Hyrox, CrossFit e OCR si legge dall'alto**: la stazione o l'esercizio, i numeri, il tipo e «Rimuovi
+  blocco»; le etichette attaccate alle loro tendine.
+
+**Cosa non si fa.** Il passo della corsa resta nella carta aperta e nell'esecuzione dal vivo, solo la riga non lo dice. Il campo
+«Esercizio» di un blocco di corsa dell'Hyrox resta, con la frase dentro: è il modo di mettere un esercizio che non è una stazione.
+La miniatura di un esercizio scritto a mano è il manubrio finché il salvataggio non lo riconosce. L'OCR non ha allenamenti
+nel catalogo, quindi «Me lo scrive Myono» non c'è ancora: la scheda si scrive a mano. Il CrossFit e l'OCR restano al tracker per
+l'esecuzione (DA-FARE §40, lotto 4).
+
+**Prove**: `AStationKeepsOnlyItsBoxesTest` (le caselle di ogni stazione, il recupero per sport - vista rossa senza le regole del
+salvataggio), `AScheduleOfEverySportTest.theBlocksArriveClosed` e `theTitleIsTheExercise` (chiuse, e la miniatura - viste rosse
+con le carte aperte di prima), le prove del catalogo e del salvataggio spostate sul recupero. Nel browser: la simulazione scritta
+da Myono a righe chiuse, e le carte aperte di wall ball, slitta e corsa, in Bento e Galassia; la scheda salvata chiusa.
 

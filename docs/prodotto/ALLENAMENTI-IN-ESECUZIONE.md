@@ -376,8 +376,9 @@ intertempi durante l'esecuzione di ogni singolo blocco»*.
   chiude «Fine blocco».
 - **Una stazione o un esercizio** ha il tempo che cresce e, nella casella «Da fare», quello che chiede («25 m · 101 kg», «50 × 6
   kg»): finisce con un tocco su «Fine blocco». Niente metri del GPS e niente passo corrente.
-- **Fra due blocchi senza recupero non si aspetta START**: il blocco dopo parte dall'istante in cui il primo è finito, e il cambio
-  (la Roxzone) conta nel suo tempo. Dove la scheda ha un recupero, c'è il recupero delle ripetute.
+- **Fra due blocchi non si aspetta START**: il blocco dopo parte dall'istante in cui il primo è finito, e il cambio (la Roxzone)
+  conta nel suo tempo. Dal 03/12 una scheda di Hyrox non ha recuperi (DECISIONI 2026-12-03 (10)); quelle salvate prima con un
+  recupero lo tengono finché non si salvano di nuovo, e lì c'è il recupero delle ripetute.
 - **Salvando, ogni blocco ha il suo tempo**: gli intertempi stanno nella seduta come le ripetute, e lo storico li mostra blocco per
   blocco.
 

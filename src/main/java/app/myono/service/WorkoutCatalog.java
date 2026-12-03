@@ -78,15 +78,8 @@ public final class WorkoutCatalog {
      * esercizio (V251): questi otto diventano la stazione, gli altri restano l'esercizio - il sostituto della slitta di chi
      * non ce l'ha.
      */
-    static final Map<String, HyroxStation> STATIONS = Map.of(
-            "own_skierg", HyroxStation.SKI_ERG,
-            "Sled_Push", HyroxStation.SLED_PUSH,
-            "own_sled_pull", HyroxStation.SLED_PULL,
-            "own_burpee_broad_jump", HyroxStation.BURPEE_BROAD_JUMP,
-            "Rowing_Stationary", HyroxStation.ROWING,
-            "Farmers_Walk", HyroxStation.FARMERS_CARRY,
-            "own_sandbag_lunge", HyroxStation.SANDBAG_LUNGES,
-            "own_wall_ball", HyroxStation.WALL_BALLS);
+    static final Map<String, HyroxStation> STATIONS = java.util.Arrays.stream(HyroxStation.values())
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(HyroxStation::exerciseId, station -> station));
 
     /** Il file: da dove vengono gli allenamenti, e gli allenamenti. */
     private record Source(Map<String, String> source, List<CatalogWorkout> workouts) {

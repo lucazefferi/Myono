@@ -17,6 +17,7 @@ import app.myono.dto.PlanBlocksForm.BlockRow;
 import app.myono.model.HyroxStation;
 import app.myono.model.Sex;
 import app.myono.model.SportType;
+import app.myono.model.TrainingPlanBlock;
 import app.myono.model.TrainingPlanBlock.Kind;
 
 /**
@@ -151,6 +152,10 @@ public class WorkoutBlocks {
      * dentro - le ripetizioni, i metri - sta nel campo «Passo» («12 × 16 kg», «150 m»).
      */
     private BlockRow row(Kind kind, int sets, Step step, Integer restS, Integer everyS, Written how) {
+        // Nell'Hyrox e nell'OCR un blocco non ha recupero (03/12): il cambio conta nel blocco dopo.
+        if (TrainingPlanBlock.WITHOUT_RECOVERY.contains(how.sport())) {
+            restS = null;
+        }
         if (step.isRun()) {
             return BlockRow.uniform(kind, sets, step.run(), null, ScheduleTemplates.km(how.paces().of(step.pace())),
                     restS, null);
@@ -171,19 +176,28 @@ public class WorkoutBlocks {
         } else {
             target = target(step, how.sex(), how.locale());
         }
+        // Una stazione scrive solo le caselle che ha (03/12): i wall ball le ripetizioni e la palla, la slitta i metri e i
+        // chili, gli ergometri metri e passo. Il passo di una stazione che non ne ha resta solo per le parole che non sono
+        // un numero - «peso gara» senza il sesso, «per mano» -, che l'esecuzione dal vivo dice: la casella non si vede.
+        if (asStation) {
+            reps = station.takesReps() ? reps : null;
+            kilos = station.takesKilos() ? kilos : null;
+        }
+        Integer metres = asStation && !station.takesAmount() ? null : step.metres();
+        Integer seconds = asStation && !station.takesAmount() ? null : step.seconds();
         BlockRow row;
         if (everyS != null) {
-            String inside = step.metres() == null ? target
-                    : step.metres() + " m" + (target == null ? "" : " · " + target);
+            String inside = metres == null ? target
+                    : metres + " m" + (target == null ? "" : " · " + target);
             row = BlockRow.uniform(kind, sets, null, everyS, inside, null, null);
         } else {
-            row = BlockRow.uniform(kind, sets, step.metres(), step.seconds(), target, restS, null);
+            row = BlockRow.uniform(kind, sets, metres, seconds, target, restS, null);
         }
         // In una scheda di Hyrox una stazione è la stazione; un altro esercizio (25/11) si nomina, come nel CrossFit.
         if (asStation) {
             row.setStation(station.name());
         } else {
-            row.naming(exerciseName(step.exercise(), how.locale()));
+            row.naming(exerciseName(step.exercise(), how.locale()), step.exercise());
         }
         return loaded ? row.loaded(reps, kilos) : row;
     }

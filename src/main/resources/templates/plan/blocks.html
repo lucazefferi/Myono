@@ -127,19 +127,31 @@
                  bro» («Riscaldamento» si tagliava gia' prima). Con lo script il nome lo scrive una riga di testo, che va a
                  capo, e la tendina le sta sopra invisibile e prende il tocco (data-block-title, app.css, app.js); senza
                  script la riga non c'e' e resta la tendina di prima. */-->
-            <th:block th:if="${plan.sport().name() == 'CROSSFIT' or plan.sport().name() == 'HYROX'}">
+            <th:block th:if="${plan.sport().namesAnExercise()}">
                 <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
             </th:block>
-            <ol class="plan-read-list plan-blocks-list" th:with="stationOnTop=${plan.sport().name() == 'HYROX'}">
-                <li class="card plan-read-item plan-block-item" th:each="row, it : ${blocksTyped.blocks}"
-                    th:id="'blocco-' + ${it.index}" th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind}">
+            <!--/* CHIUSI, UNA RIGA PER BLOCCO (03/12, Luca: «schede devono uscire pronte fatte viste così senza blocchi aperti
+                 dopodiché l'utente può aprire e modificare i blocchi»): la carta del blocco è una piega, con la riga della
+                 creazione guidata (plan-blocks :: blockSummary) - il nome, la misura, la miniatura nell'Hyrox e nel
+                 CrossFit, la spunta di «Duplica» - e dentro i campi di sempre. Aperta da sé quando è l'unica, dopo un
+                 rifiuto (tutte: la frase dice il blocco), e dopo un comando sul blocco (blockOpen, dal controller). I campi
+                 chiusi partono con il modulo lo stesso: il salvataggio da solo li manda tutti. */-->
+            <ol class="plan-read-list plan-blocks-list"
+                th:with="stationOnTop=${plan.sport().name() == 'HYROX'}, scheduleSport=${plan.sport()}">
+                <li class="plan-block-li" th:each="row, it : ${blocksTyped.blocks}" th:id="'blocco-' + ${it.index}">
                     <input type="hidden" th:if="${row.id != null}" th:name="'blocks[' + ${it.index} + '].id'" th:value="${row.id}">
+                    <details class="plan-create-exercise-card plan-read-item plan-block-item" data-block-fold
+                             th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
+                                      open=${it.size == 1 or builderError != null or blockOpen == it.index} ? 'open' : null">
+                    <summary th:replace="~{fragments/plan-blocks :: blockSummary(${row})}">Sled push · 25 m · 101 kg</summary>
+                    <div class="plan-create-exercise-body plan-block-fold-body">
                     <div class="plan-read-top">
                         <span class="session-exercise-n" aria-hidden="true" th:text="${it.count}">1</span>
                         <div class="plan-line-name plan-block-title" th:unless="${stationOnTop}">
                             <label class="sr-only" th:for="'kind-' + ${it.index}" th:text="#{plan.blocks.field.kind}">Kind</label>
                             <select class="plan-block-kind-name" th:id="'kind-' + ${it.index}"
-                                    th:name="'blocks[' + ${it.index} + '].kind'">
+                                    th:name="'blocks[' + ${it.index} + '].kind'"
+                                    th:attr="data-repeats-label=#{plan.blocks.kind.repeats}">
                                 <th:block th:replace="~{fragments/plan-blocks :: kindOptions(${row.kind == null} ? 'WORK' : ${row.kind})}"></th:block>
                             </select>
                             <!--/* Un blocco di CrossFit che nomina un esercizio (V251) lo dice nel titolo: «Thruster con
@@ -147,7 +159,7 @@
                                  «Esercizio», e app.js (titleOf) tiene il titolo al passo. */-->
                             <span class="plan-block-title-text" aria-hidden="true" data-block-title
                                   th:with="shown=${row.kind == null} ? 'WORK' : ${row.kind},
-                                           named=${plan.sport().name() == 'CROSSFIT' and !#strings.isEmpty(row.exercise)}"
+                                           named=${plan.sport().namesAnExercise() and !#strings.isEmpty(row.exercise)}"
                                   th:text="${named} ? ${row.exercise} : #{'plan.blocks.kind.' + ${shown}}">Work</span>
                         </div>
                         <div class="plan-line-name plan-block-title" th:if="${stationOnTop}">
@@ -157,6 +169,9 @@
                                 <option value="" th:text="#{sport.running}">Running</option>
                                 <option th:each="station : ${hyroxStations}" th:value="${station.name()}"
                                         th:selected="${station.name() == row.station}"
+                                        th:with="missing=${T(app.myono.dto.PlanBlocksForm.BlockRow).missingFieldsOf(station)}"
+                                        th:attr="data-takes-load=${station.takesLoad()} ? 'true' : null, data-missing=${missing},
+                                                 data-exercise-id=${station.exerciseId()}"
                                         th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
                             </select>
                             <!--/* Un esercizio che non è una stazione (25/11) dice il suo nome, al posto di «Corsa». */-->
@@ -164,13 +179,7 @@
                                   th:text="${!#strings.isEmpty(row.exercise)} ? ${row.exercise}
                                           : (${#strings.isEmpty(row.station)} ? #{sport.running} : #{'programme.station.' + ${#strings.toLowerCase(row.station)}})">Sled push</span>
                         </div>
-                        <!--/* La spunta di «Duplica» (26/10): parte con il modulo, e solo «Duplica» la legge. Dopo «Duplica»
-                             resta (blocksPicked), cosi' gli stessi blocchi si duplicano tre volte di fila. */-->
-                        <label class="plan-block-pick" th:if="${row.id != null}">
-                            <input type="checkbox" name="picked" data-block-pick th:value="${row.id}"
-                                   th:checked="${blocksPicked != null and blocksPicked.contains(row.id)}"
-                                   th:attr="aria-label=#{plan.blocks.pick}">
-                        </label>
+                        <!--/* La spunta di «Duplica» sta nella riga del blocco, dal 03/12 (blockSummary). */-->
                         <span class="plan-block-commands" th:if="${row.id != null}">
                             <button class="orb-x" type="submit" name="command" formnovalidate
                                     th:unless="${it.size == 1}" th:value="'removeBlock:' + ${row.id}"
@@ -178,6 +187,8 @@
                         </span>
                     </div>
                     <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${it.index})}">The block's fields.</div>
+                    </div>
+                    </details>
                 </li>
             </ol>
 

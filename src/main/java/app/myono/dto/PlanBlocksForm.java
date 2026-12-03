@@ -91,6 +91,7 @@ public class PlanBlocksForm {
         private String measure;
         private String station;
         private String exercise;
+        private String catalogId;
         private String recoveryMeasure;
         private List<SetRow> sets = new ArrayList<>();
 
@@ -237,6 +238,107 @@ public class PlanBlocksForm {
         public BlockRow naming(String exerciseName) {
             this.exercise = exerciseName;
             return this;
+        }
+
+        /**
+         * Lo stesso blocco, con l'esercizio che nomina e il suo id nel catalogo: la riga ne mostra l'immagine. L'id non ha un
+         * setter, quindi non arriva dal modulo: lo scrive solo chi conosce l'esercizio (il catalogo, la scheda salvata).
+         */
+        public BlockRow naming(String exerciseName, String catalogId) {
+            this.exercise = exerciseName;
+            this.catalogId = catalogId;
+            return this;
+        }
+
+        /**
+         * L'esercizio del catalogo di cui la riga mostra l'immagine (03/12, Luca: «per le stazioni nome esercizio con foto da
+         * db di esercizi»): la stazione, che è un esercizio del catalogo, o l'esercizio che il blocco nomina. Null per una
+         * corsa, o per un nome scritto a mano che il salvataggio non ha ancora riconosciuto.
+         */
+        public String photoId() {
+            app.myono.model.HyroxStation named = stationOrNull();
+            return named != null ? named.exerciseId() : catalogId;
+        }
+
+        /**
+         * Le caselle che il blocco non ha, come classi sulla carta (03/12, «cosa sono quei box vuoti?»): una stazione di
+         * Hyrox dice le sue ({@link app.myono.model.HyroxStation}), e il foglio di stile nasconde le altre. Vuoto per tutto
+         * il resto: lì decide ancora {@link #takesLoad}. Lo script le riscrive quando si cambia stazione.
+         */
+        public String missingFields() {
+            app.myono.model.HyroxStation named = stationOrNull();
+            if (named != null || exercise == null || exercise.isBlank()) {
+                return missingFieldsOf(named);
+            }
+            return exerciseFields(said(SetRow::getAmount), said(SetRow::getReps), said(SetRow::getKg));
+        }
+
+        private boolean said(java.util.function.Function<SetRow, String> box) {
+            return sets.stream().anyMatch(set -> set != null && !blank(box.apply(set)).isEmpty());
+        }
+
+        /**
+         * Le caselle di un blocco che nomina un esercizio del catalogo (CrossFit, OCR, e l'Hyrox fuori dalle stazioni; 03/12,
+         * Luca: «Ovviamente tutto anche per CrossFit e ocr»): niente passo, e sulla riga della serie i numeri che il blocco
+         * dice - i metri o il tempo (una remata, un EMOM), le ripetizioni, i chili -, tre colonne quando li dice tutti.
+         * Un esercizio che non dice ancora niente ha ripetizioni e chili, le caselle di un movimento.
+         */
+        public static String exerciseFields(boolean amount, boolean reps, boolean kilos) {
+            if (!amount && !reps && !kilos) {
+                reps = true;
+                kilos = true;
+            }
+            List<String> fields = new ArrayList<>(List.of("has-exercise", "single-row", "no-pace"));
+            if (amount && reps && kilos) {
+                fields.add("three-numbers");
+            }
+            if (!amount) {
+                fields.add("no-amount");
+            }
+            if (!reps) {
+                fields.add("no-reps");
+            }
+            if (!kilos) {
+                fields.add("no-kg");
+            }
+            return String.join(" ", fields);
+        }
+
+        /**
+         * Le caselle che una stazione non ha, e {@code has-station}, che toglie il campo «Esercizio» (un blocco ha un nome
+         * solo): le stesse classi di {@link #missingFields}, che lo script legge dall'opzione scelta. Vuoto senza stazione.
+         */
+        public static String missingFieldsOf(app.myono.model.HyroxStation named) {
+            if (named == null) {
+                return "";
+            }
+            List<String> missing = new ArrayList<>();
+            missing.add("has-station");
+            if (named.takesLoad()) {
+                missing.add("single-row");
+            }
+            if (!named.takesAmount()) {
+                missing.add("no-amount");
+            }
+            if (!named.takesPace()) {
+                missing.add("no-pace");
+            }
+            if (!named.takesReps()) {
+                missing.add("no-reps");
+            }
+            if (!named.takesKilos()) {
+                missing.add("no-kg");
+            }
+            return String.join(" ", missing);
+        }
+
+        private app.myono.model.HyroxStation stationOrNull() {
+            for (app.myono.model.HyroxStation one : app.myono.model.HyroxStation.values()) {
+                if (one.name().equals(station)) {
+                    return one;
+                }
+            }
+            return null;
         }
 
         public String getStation() {

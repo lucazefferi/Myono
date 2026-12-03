@@ -215,7 +215,8 @@ class TheWorkoutCatalogTest {
         BlockRow run = rows.get(2);
         assertThat(run.getSets().get(0).getAmount()).isEqualTo("1000");
         assertThat(run.getSets().get(0).getTarget()).as("la corsa al passo di gara").isEqualTo("5:19/km");
-        assertThat(run.getSets().get(0).getRecovery()).as("il recupero dopo il giro").isEqualTo("1:00");
+        assertThat(run.getSets().get(0).getRecovery()).as("nell'Hyrox niente recupero, anche dopo il giro (03/12)")
+                .isEmpty();
         assertThat(rows.get(8).getSets().get(0).getRecovery()).as("dopo l'ultimo giro, il defaticamento").isEmpty();
         BlockRow english = BLOCKS.rows(version, PACES, null, Locale.ENGLISH, app.myono.model.SportType.HYROX).get(1);
         assertThat(said(english, english.getSets().get(0))).isEqualTo("25 rip. · race weight");
@@ -282,7 +283,7 @@ class TheWorkoutCatalogTest {
             assertThat(set.getAmount()).isEqualTo("500");
             assertThat(set.getTarget()).as("un ergometro ha un ritmo").isEqualTo("forte");
         });
-        assertThat(ski.getSets().get(0).getRecovery()).isEqualTo("1:30");
+        assertThat(ski.getSets().get(0).getRecovery()).as("nell'Hyrox niente recupero (03/12)").isEmpty();
         assertThat(ski.getSets().get(4).getRecovery()).as("dopo l'ultima, niente").isEmpty();
         assertThat(rows.get(1).getSets().get(0).getKg()).as("una slitta ha un peso: pesante, il 110% di 152")
                 .isEqualTo("167");

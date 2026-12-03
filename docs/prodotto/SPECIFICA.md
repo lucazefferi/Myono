@@ -1286,6 +1286,14 @@ informativo senza vendor lock-in.
 > l'altro; salvando, ogni blocco ha il suo tempo (`docs/DECISIONI.md`, 2026-12-03 (8)).
 > **[v4.690] (2026-12-03)** **Nel menu, sotto «Le tue schede», «Crea nuova scheda»**: si sceglie la disciplina e si crea la scheda
 > (`docs/DECISIONI.md`, 2026-12-03 (9)).
+> **[v4.691] (2026-12-03)** **Una scheda a blocchi arriva chiusa, una riga per blocco**: il nome, la misura sotto e, nell'Hyrox e
+> nel CrossFit, l'immagine dell'esercizio; toccandola si apre e si modifica. **Nell'Hyrox e nell'OCR non c'è recupero**, e la riga
+> dice metri o tempo, ripetizioni e chili, senza il passo; **nel CrossFit il recupero è sempre a tempo**. Ogni stazione mostra solo
+> le sue caselle: i wall ball ripetizioni e chili, le slitte metri e chili, i burpee i metri, gli ergometri metri e passo; e un
+> blocco che nomina un esercizio (CrossFit, OCR - che da oggi lo nomina anche lui -, e l'Hyrox fuori dalle stazioni) ha i numeri che
+> dice sulla riga della serie, senza il passo. Sostituisce
+> la riga «REC» per l'Hyrox del 26/10 e la riga «Rip/kg» sotto la serie della v4.689 per le stazioni (`docs/DECISIONI.md`,
+> 2026-12-03 (10)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

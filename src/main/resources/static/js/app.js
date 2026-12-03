@@ -7977,12 +7977,17 @@ window.myonoDito = (function () {
   // altrimenti il tipo: la regola di BlockFields.titleKey, la stessa del server - e sotto la misura con il passo,
   // «6 × 1000 m · 4:30/km», «4 sessioni» quando le serie non sono uguali, o «da scrivere».
   function summarise(row) {
-    var kind = row.querySelector('[data-block-field="kind"]');
+    // Sulla scheda salvata (03/12) la tendina del tipo e' il titolo della carta, senza data-block-field (tranne l'Hyrox).
+    var kind = row.querySelector('[data-block-field="kind"]') || row.querySelector('select.plan-block-kind-name');
     var name = row.querySelector('[data-block-summary-name]');
     var what = row.querySelector('[data-block-summary-what]');
     var grid = row.querySelector('[data-block-set-list]');
+    var holder = row.querySelector('.plan-block-fields');
+    // Una casella che la stazione non ha non dice niente, anche se c'e' rimasto scritto qualcosa (il salvataggio la butta).
+    var gone = { amount: 'no-amount', target: 'no-pace', reps: 'no-reps', kg: 'no-kg' };
     var sets = grid ? setRows(grid).map(function (cells) {
       var value = function (field) {
+        if (holder && gone[field] && holder.classList.contains(gone[field])) return '';
         var box = cells.filter(function (cell) { return cell.getAttribute('data-set-field') === field; })[0];
         return box ? box.value.trim() : '';
       };
@@ -8013,7 +8018,8 @@ window.myonoDito = (function () {
       // Serie diverse, o piu' serie contate a ripetizioni («4 sessioni · 20 × 6 kg»): quante sono.
       parts.push((what.getAttribute('data-sets') || '').replace('99', String(sets.length)));
     }
-    if (uniform && first.target) parts.push(first.target);
+    // Nell'Hyrox e nell'OCR la riga dice i metri o il tempo, e il passo no (03/12, «solo le righe [...] m o tempo»).
+    if (uniform && first.target && !what.hasAttribute('data-no-pace')) parts.push(first.target);
     // Le ripetizioni e i chili (V272), come BlockFields.load: «50 × 6 kg», «20 rip.», «152 kg».
     var fields = row.querySelector('.plan-block-fields');
     if (uniform && fields && fields.classList.contains('takes-load') && (first.reps || first.kg)) {
@@ -8066,23 +8072,82 @@ window.myonoDito = (function () {
   // Le ripetizioni e i chili (V272): la riga «Rip/kg» c'è nei blocchi che li prendono - una stazione con un carico (l'opzione
   // porta data-takes-load) o un esercizio scritto - la regola di TrainingPlanBlock.takesLoad. Prima del sommario, che la
   // guarda; anche sulla scheda salvata, che non ha carte della creazione.
-  function markLoad(fields) {
-    var station = fields.querySelector('[data-block-field="station"]');
+  // Dal 03/12 anche le caselle che la stazione non ha (data-missing sull'opzione, BlockRow.missingFieldsOf): «no-pace»,
+  // «no-reps», «has-station»... Sulla scheda salvata di Hyrox la tendina della stazione e' il titolo della carta, fuori dai
+  // campi: si cerca nella carta.
+  var MISSING = ['has-station', 'has-exercise', 'single-row', 'three-numbers', 'no-amount', 'no-pace', 'no-reps', 'no-kg'];
+
+  function markLoad(card) {
+    var fields = card.querySelector('.plan-block-fields');
+    if (!fields) return;
+    var station = card.querySelector('[data-block-field="station"]');
     var chosen = station && station.selectedIndex >= 0 ? station.options[station.selectedIndex] : null;
     var exercise = fields.querySelector('[data-block-field="exercise"]');
     var named = exercise && window.getComputedStyle(exercise.parentElement).display !== 'none' && exercise.value.trim();
+    var missing = chosen && chosen.value ? (chosen.getAttribute('data-missing') || '').split(' ') : [];
+    // Un esercizio scritto (CrossFit, OCR, l'Hyrox fuori dalle stazioni): le classi di BlockRow.exerciseFields, con i numeri
+    // che il blocco dice (e ripetizioni e chili se non ne dice nessuno). La stessa regola: chi cambia una cambia l'altra.
+    if (!(chosen && chosen.value) && named) {
+      var said = function (field) {
+        return Array.prototype.some.call(fields.querySelectorAll('[data-set-field="' + field + '"]'), function (box) {
+          return box.value.trim() !== '';
+        });
+      };
+      var amount = said('amount');
+      var reps = said('reps');
+      var kilos = said('kg');
+      if (!amount && !reps && !kilos) {
+        reps = true;
+        kilos = true;
+      }
+      missing = ['has-exercise', 'single-row', 'no-pace'];
+      if (amount && reps && kilos) missing.push('three-numbers');
+      if (!amount) missing.push('no-amount');
+      if (!reps) missing.push('no-reps');
+      if (!kilos) missing.push('no-kg');
+    }
+    MISSING.forEach(function (name) { fields.classList.toggle(name, missing.indexOf(name) >= 0); });
     var takes = chosen && chosen.value ? chosen.hasAttribute('data-takes-load') : !!named;
     fields.classList.toggle('takes-load', takes);
+    markThumb(card, chosen && chosen.value ? chosen.getAttribute('data-exercise-id') || '' : null, !!named);
+  }
+
+  // La miniatura della riga (03/12): la stazione mostra il suo esercizio, chiesto a /esercizi/miniatura come le carte della
+  // palestra; un nome scritto il manubrio (l'id non lo sa la pagina); niente, la sagoma della corsa. Una risposta arrivata
+  // dopo un altro cambio non scrive sopra a quella giusta.
+  function markThumb(card, stationId, named) {
+    var box = card.querySelector('[data-block-thumb]');
+    if (!box) return;
+    var photo = box.querySelector('[data-block-thumb-photo]');
+    var run = box.querySelector('[data-block-thumb-run]');
+    var id = stationId !== null ? stationId : named ? '' : null;
+    if (id === null) {
+      box.setAttribute('data-block-thumb-id', '-');
+      photo.hidden = true;
+      run.hidden = false;
+      return;
+    }
+    if (box.getAttribute('data-block-thumb-id') === id && !photo.hidden) return;
+    box.setAttribute('data-block-thumb-id', id);
+    fetch('/esercizi/miniatura?id=' + encodeURIComponent(id), { credentials: 'same-origin' })
+      .then(function (answer) { return answer.ok ? answer.text() : null; })
+      .then(function (html) {
+        if (html === null || box.getAttribute('data-block-thumb-id') !== id) return;
+        photo.innerHTML = html;
+        photo.hidden = false;
+        run.hidden = true;
+      })
+      .catch(function () { /* resta quella di prima: il nome conta, la foto e' un aiuto */ });
   }
 
   ['input', 'change'].forEach(function (type) {
     document.addEventListener(type, function (event) {
       var target = event.target;
       if (target.matches && target.matches('[data-block-field="station"], [data-block-field="exercise"]')) {
-        var fields = target.closest('.plan-block-fields');
-        if (fields) markLoad(fields);
+        var card = target.closest('[data-plan-create-block-row], .plan-block-item');
+        if (card) markLoad(card);
       }
-      var row = target.closest && target.closest('[data-plan-create-block-row]');
+      var row = target.closest && target.closest('[data-plan-create-block-row], [data-block-fold]');
       if (row) summarise(row);
     });
   });

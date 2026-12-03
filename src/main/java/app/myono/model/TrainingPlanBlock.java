@@ -64,10 +64,12 @@ public class TrainingPlanBlock {
      * Gli sport in cui un blocco nomina un esercizio del catalogo (V251): il CrossFit, dove un WOD è fatto di movimenti, e
      * dal 25/11 l'Hyrox, accanto alle sue stazioni ({@link HyroxStation}) - un affondo con i manubri al posto della slitta
      * di chi non ce l'ha (Luca: «L'Hyrox con esercizi che non sono stazioni adesso»). Un blocco ha comunque un nome solo:
-     * la stazione o l'esercizio. La corsa e il nuoto non nominano niente.
+     * la stazione o l'esercizio. Dal 03/12 anche l'OCR (Luca: «Ovviamente tutto anche per CrossFit e ocr»): un ostacolo
+     * che è un esercizio del catalogo - i burpee, il carry, la corda - si nomina, con la sua immagine e i suoi numeri. La corsa
+     * e il nuoto non nominano niente.
      */
     public static final java.util.Set<SportType> NAMES_AN_EXERCISE = java.util.EnumSet.of(SportType.CROSSFIT,
-            SportType.HYROX);
+            SportType.HYROX, SportType.OCR);
 
     /**
      * Se le serie di un blocco si contano a ripetizioni e si caricano a chili (V272, 03/12): un blocco che nomina un esercizio
@@ -82,6 +84,19 @@ public class TrainingPlanBlock {
     public boolean takesLoad() {
         return takesLoad(station, catalogId);
     }
+
+    /**
+     * Gli sport in cui un blocco non ha recupero (03/12, Luca: «Recupero non c'è nell'Hyrox e OCR»): si va da una stazione
+     * o da un ostacolo alla corsa dopo senza fermarsi, e il cambio conta nel blocco dopo. La riga «REC» e le pastiglie del
+     * recupero non ci sono, e il salvataggio butta un recupero mandato lo stesso.
+     */
+    public static final java.util.Set<SportType> WITHOUT_RECOVERY = java.util.EnumSet.of(SportType.HYROX, SportType.OCR);
+
+    /**
+     * Gli sport in cui il recupero è sempre a tempo (03/12, Luca: «va sempre a tempo in CrossFit»): niente pastiglie «Il
+     * recupero si misura a», e il salvataggio lo legge in secondi qualunque misura arrivi.
+     */
+    public static final java.util.Set<SportType> RECOVERS_BY_TIME = java.util.EnumSet.of(SportType.CROSSFIT);
 
     /** Al piu' tante serie per blocco ({@code chk_training_plan_block_sets_position}), come le ripetute della seduta. */
     public static final int MOST_SETS = 50;
@@ -101,9 +116,12 @@ public class TrainingPlanBlock {
     public enum Recovery {
         WALKING, JOGGING, STANDING;
 
-        /** Gli sport in cui la scheda dice come si recupera: lo scrive solo una di loro (TrainingPlanService). */
+        /**
+         * Gli sport in cui la scheda dice come si recupera: lo scrive solo una di loro (TrainingPlanService). L'Hyrox è
+         * uscito il 03/12, con il recupero ({@link TrainingPlanBlock#WITHOUT_RECOVERY}).
+         */
         public static final java.util.Set<SportType> SAID_IN = java.util.EnumSet.of(SportType.RUNNING, SportType.TRAIL,
-                SportType.HYROX, SportType.CROSSFIT);
+                SportType.CROSSFIT);
     }
 
     /**
@@ -138,6 +156,22 @@ public class TrainingPlanBlock {
         /** La stessa serie senza ripetizioni né chili: per un blocco che non li prende ({@link #takesLoad}). */
         public SetPlan withoutLoad() {
             return new SetPlan(distanceM, durationS, target, recoveryS, recoveryM, recoveryMode);
+        }
+
+        /**
+         * La stessa serie con solo i numeri che il blocco prende: una stazione di Hyrox ha le sue caselle (i wall ball le
+         * ripetizioni e la palla, la slitta i metri e i chili, i burpee i metri, gli ergometri metri e passo; 03/12). Un
+         * numero in una casella nascosta non resta scritto. Il passo resta: su una stazione senza passo porta solo le parole
+         * del catalogo («peso gara», «per mano»), che l'esecuzione dal vivo dice.
+         */
+        public SetPlan keeping(boolean amount, boolean keepsReps, boolean keepsKilos) {
+            return new SetPlan(amount ? distanceM : null, amount ? durationS : null, target, recoveryS, recoveryM,
+                    recoveryMode, keepsReps ? reps : null, keepsKilos ? weightKg : null);
+        }
+
+        /** La stessa serie senza recupero: gli sport senza ({@link TrainingPlanBlock#WITHOUT_RECOVERY}). */
+        public SetPlan withoutRecovery() {
+            return new SetPlan(distanceM, durationS, target, null, null, null, reps, weightKg);
         }
 
         /** Se dopo la serie c'e' un recupero, a tempo o a distanza. */

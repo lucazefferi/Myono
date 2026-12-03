@@ -646,7 +646,11 @@ public class TrainingPlanService {
         TrainingPlanBlock.Kind kind = kindOf(row.getKind());
         TrainingPlanBlock.Measure measure = row.byTime() ? TrainingPlanBlock.Measure.TIME
                 : TrainingPlanBlock.Measure.DISTANCE;
-        TrainingPlanBlock.Measure recoveryMeasure = row.recoversByDistance() ? TrainingPlanBlock.Measure.DISTANCE
+        // Nel CrossFit il recupero è sempre a tempo, e nell'Hyrox e nell'OCR non c'è (03/12): le pastiglie non ci sono, e
+        // una misura mandata a mano non cambia come si legge.
+        TrainingPlanBlock.Measure recoveryMeasure = row.recoversByDistance()
+                && !TrainingPlanBlock.RECOVERS_BY_TIME.contains(sport)
+                && !TrainingPlanBlock.WITHOUT_RECOVERY.contains(sport) ? TrainingPlanBlock.Measure.DISTANCE
                 : TrainingPlanBlock.Measure.TIME;
         // Come si recupera (V165, di ogni serie dalla V179): corsa, trail, Hyrox e CrossFit (dal 26/10); un valore fuori
         // dall'elenco e' «non detto», come una stazione che non c'e'.
@@ -704,8 +708,20 @@ public class TrainingPlanService {
         }
         // Le ripetizioni e i chili (V272) solo dove il blocco li prende: una stazione con un carico o un esercizio. Su una
         // corsa o un ergometro le caselle sono nascoste, e quello che c'era scritto prima di cambiare il nome non resta.
-        if (!TrainingPlanBlock.takesLoad(station, catalogId)) {
+        if (station != null) {
+            // Una stazione tiene solo le sue caselle (03/12, «cosa sono quei box vuoti?»): quelle nascoste non restano.
+            HyroxStation kept = station;
+            sets = sets.stream().map(set -> set.keeping(kept.takesAmount(), kept.takesReps(), kept.takesKilos())).toList();
+        } else if (!TrainingPlanBlock.takesLoad(null, catalogId)) {
             sets = sets.stream().map(TrainingPlanBlock.SetPlan::withoutLoad).toList();
+        }
+        if (TrainingPlanBlock.WITHOUT_RECOVERY.contains(sport)) {
+            sets = sets.stream().map(TrainingPlanBlock.SetPlan::withoutRecovery).toList();
+        }
+        // Una serie che aveva scritto solo quello che il blocco non prende non è una serie; il blocco ne tiene una, vuota.
+        sets = sets.stream().filter(set -> !set.isEmpty()).toList();
+        if (sets.isEmpty()) {
+            sets = List.of(new TrainingPlanBlock.SetPlan(null, null, null, null));
         }
         return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId);
     }
