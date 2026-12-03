@@ -10364,6 +10364,13 @@ document.addEventListener('toggle', function (event) {
     window.location.href = url;
   }
 
+  /** Il rilascio di una pagina: gli indirizzi di app.css e app.js, con la loro impronta. */
+  function releaseOf(root) {
+    var css = root.querySelector('link[rel="stylesheet"][href*="/css/app"]');
+    var js = root.querySelector('script[src*="/js/app"]');
+    return (css ? percorsoDi(css.getAttribute('href')) : '') + ' ' + (js ? percorsoDi(js.getAttribute('src')) : '');
+  }
+
   // Dopo il prossimo disegno: il fotogramma parte, e il lavoro subito dietro. Una pagina nascosta non disegna, e lo
   // stesso lavoro parte dopo un decimo di secondo; una volta sola.
   function dopoIlDisegno(fa) {
@@ -10382,6 +10389,14 @@ document.addEventListener('toggle', function (event) {
    * qui ({@link #restaQui}) - niente animazione d'arrivo, niente storia, e la vista dov'era.
    */
   function scambia(doc, url, conStoria, fermo) {
+    // Un rilascio nel frattempo (03/12, Luca con lo storico nuovo senza stile e i bottoni fermi: «Non è come i mock e
+    // bottoni non funzionano»): lo scambio cambia il <main> e tiene la testata, quindi un'app aperta prima del deploy
+    // vestiva la pagina nuova con il foglio di stile e lo script di prima. Se la pagina arriva con un app.css o un app.js
+    // diversi - l'impronta del contenuto è nell'indirizzo - si carica intera.
+    if (releaseOf(doc) !== releaseOf(document)) {
+      interaPagina(url);
+      return;
+    }
     var nuovo = doc.querySelector('main.app-shell');
     var vecchio = document.querySelector('main.app-shell');
     // Il fumetto aperto e le cose appese al contenuto di prima: lo stesso segnale di uno scambio HTMX.

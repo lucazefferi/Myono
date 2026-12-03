@@ -72,6 +72,27 @@ class TheBarPagesArriveWithoutReloadingTest {
                 .containsExactlyInAnyOrderElementsOf(icone);
     }
 
+    /**
+     * Luca, 03/12, con lo storico dell'alimentazione senza stile e i cinque bottoni fermi dopo il rilascio: lo scambio tiene la
+     * testata, e un'app aperta prima del deploy vestiva la pagina nuova con app.css e app.js di prima. Prima di scambiare,
+     * lo script confronta gli indirizzi dei due file - con l'impronta del contenuto - e se cambiano carica la pagina intera.
+     */
+    @Test
+    @DisplayName("una pagina di un altro rilascio non si scambia: si carica intera")
+    void aPageOfAnotherReleaseLoadsWhole() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        String swap = js.substring(js.indexOf("function scambia(doc, url, conStoria, fermo) {"));
+        swap = swap.substring(0, swap.indexOf("var nuovo = doc.querySelector('main.app-shell');"));
+        assertThat(swap).as("il confronto viene prima di toccare la pagina")
+                .contains("if (releaseOf(doc) !== releaseOf(document)) {").contains("interaPagina(url);");
+        String release = js.substring(js.indexOf("function releaseOf(root) {"));
+        release = release.substring(0, release.indexOf("\n  }") + 4);
+        assertThat(release).contains("link[rel=\"stylesheet\"][href*=\"/css/app\"]").contains("script[src*=\"/js/app\"]");
+        String layout = withoutMarkupComments(read(LAYOUT));
+        assertThat(layout).as("i due file che il confronto cerca stanno nel guscio")
+                .contains("<link rel=\"stylesheet\" th:href=\"@{/css/app.css}\">").contains("<script th:src=\"@{/js/app.js}\"");
+    }
+
     @Test
     @DisplayName("dentro alle tre pagine c'e' solo uno script che si sa caricare una volta, o la pagina intera")
     void theScriptsInsideTheThreePagesAreKnown() throws IOException {

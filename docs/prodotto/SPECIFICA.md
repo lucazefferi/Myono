@@ -1261,6 +1261,9 @@ informativo senza vendor lock-in.
 > **[v4.681] (2026-12-03)** **La nota grigia del coach non è nell'anteprima piegata**: nei riquadri «Myono dice» chiusi si legge
 > solo l'anteprima, e «A scopo puramente informativo…» compare in fondo aprendo con «Leggi tutto» (`docs/DECISIONI.md`,
 > 2026-12-03 (1)).
+> **[v4.682] (2026-12-03)** **Un'app aperta durante un rilascio si aggiorna da sola**: cambiando pagina, se è arrivata una
+> versione nuova la pagina si carica intera, con lo stile e lo script nuovi. **Sull'iPhone la barra in basso lascia intravedere
+> quello che c'è sotto**: una sfocatura leggera e un nero meno coprente (`docs/DECISIONI.md`, 2026-12-03 (2)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

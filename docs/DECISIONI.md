@@ -1037,6 +1037,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (4) — Gli anelli dei macro più sottili, e l'onda delle calorie con il loro spessore e il loro neon
 - 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
 - 2026-12-03 (1) — La nota grigia del coach non è nell'anteprima piegata: si vede in fondo, aprendo il testo
+- 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
 
 ### Mobile e integrazioni
 
@@ -57332,7 +57333,7 @@ icone, «+», la campana e la barra che si stringe sono quelle di prima; la barr
 
 **Dove si vede, e dove no.** Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium: Chrome,
 Edge e la WebView dell'app Android. WebKit - Safari, l'app iPhone, anche Chrome su iPhone - accetta la regola e non disegna
-niente; lì resta la sfocatura (`blur(16px)`). Lo decide `app.js` dal nome del motore (`has-liquid-glass`), perché
+niente; lì resta la sfocatura (`blur(16px)`; dal 03/12 `blur(2px)` con un nero più leggero, 2026-12-03 (2)). Lo decide `app.js` dal nome del motore (`has-liquid-glass`), perché
 `CSS.supports` dice di sì anche dove il disegno non c'è.
 
 **Il filtro sta sulla barra, non sul suo `::before`**: la barra ha un `view-transition-name` (ferma fra due pagine, 08/11), e
@@ -57371,3 +57372,24 @@ piegati, resta dov'era.
 
 **Prove**: `TheDiagnosisNoteIsUnderTheAnswerTest.theNoteIsSmallGreyAndItalic` chiede alla cascata che piegata non si veda e
 aperta sì, in fondo; vista rossa con la regola di prima.
+
+## 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
+
+**La versione nuova.** Il 02/12 sera, dopo il rilascio della v1.25.11, lo storico dell'alimentazione si vedeva senza stile e i
+cinque bottoni non rispondevano (*«Non è come i mock e bottoni non funzionano»*), e chiusa e riaperta l'app era giusto. La causa:
+Home, Calendario e Chat cambiano senza ricaricare, lo scambio sostituisce il `<main>` e tiene la testata, quindi un'app aperta
+prima del deploy vestiva la pagina nuova con `app.css` e `app.js` di prima. Poi: *«Ricarica pagina quando arriva versione
+nuova»*. Ora lo scambio (`scambia` in `app.js`) confronta prima gli indirizzi dei due file, che portano l'impronta del contenuto
+(`releaseOf`): se la pagina arriva con un `app.css` o un `app.js` diversi si carica intera. Fra due pagine della stessa versione
+non cambia niente (guardato: Home → Calendario senza ricaricare; con un `app.css` finto diverso, la pagina intera).
+**Cosa non si fa**: una pagina ferma, senza toccare niente, resta quella di prima finché non si cambia pagina; nessun controllo
+in sottofondo.
+
+**L'iPhone.** Sull'iPhone la barra era *«ok ma non va distorsione di ciò che c'è sotto e fa una sfocatura ma troppo satura, non
+si intravede ciò che c'è sotto»*. La lente non si può fare: WebKit non disegna un filtro SVG dietro a un elemento (2026-12-02
+(6)). Dove la lente non c'è la sfocatura è ora `blur(2px) saturate(110%)` (era 16 e 170%: a 5 il testo sottile spariva ancora
+del tutto) e il nero della faccia è al 42% invece del 66% (`html:not(.has-liquid-glass) .bottom-bar::before`). Android, con la
+lente, non cambia.
+
+**Prove**: `TheBarPagesArriveWithoutReloadingTest.aPageOfAnotherReleaseLoadsWhole`, vista rossa senza il confronto;
+`TheBarIsBlackGlassTest` e `NothingBlursWhatIsBehindItTest`; la barra guardata con l'aspetto di un iPhone.

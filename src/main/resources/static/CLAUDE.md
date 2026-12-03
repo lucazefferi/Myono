@@ -260,7 +260,9 @@ Fino al 04/11 la Home dell'app si caricava intera così, e ogni tocco della barr
 e non deve far vedere niente di sbagliato nel fotogramma prima di lui. La pagina pronta è già letta a telefono fermo, e finché si
 tocca lo schermo resta fresca (`rinfresca`). Misurato con il dito, telefono simulato: Home→Calendario da 517 a 187 ms al primo
 fotogramma (DECISIONI 2026-11-09 (12)).
-**E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
+**E una pagina di un altro rilascio non si scambia** (03/12, `releaseOf`): se `app.css` o `app.js` della pagina nuova hanno
+un'altra impronta, si carica intera - un'app aperta durante un deploy vestiva il contenuto nuovo con lo stile e lo script
+vecchi. **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
 scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. Il 06/10, dopo un rilascio, la testata mandava il
 gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata
 che uno script legge a ogni richiesta va copiata anche lei. Lo stesso per la barra in basso, che resta: il pallino sul fumetto di Myono e il nome del
