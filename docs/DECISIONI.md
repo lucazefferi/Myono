@@ -1038,6 +1038,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (6) — Lo storico alimentazione in un grafico solo con cinque bottoni, e la barra in basso di vetro liquido, con la lente
 - 2026-12-03 (1) — La nota grigia del coach non è nell'anteprima piegata: si vede in fondo, aprendo il testo
 - 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
+- 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
 
 ### Mobile e integrazioni
 
@@ -57026,7 +57027,7 @@ arbitrariamente abbassato i carichi di quasi tutti gli esercizi, assolutamente n
 
 **Cosa cambia.**
 - «Esegui» parte con i carichi della scheda, e nella settimana di scarico senza l'aumento del coach, come prima.
-- In cima alla seduta, finché l'atleta non sceglie: «Questa è la settimana di scarico: abbasso i carichi?», con «Abbassa» e
+- In cima alla seduta (**[03/12]** sotto la testata ferma, non dentro: 2026-12-03 (3)), finché l'atleta non sceglie: «Questa è la settimana di scarico: abbasso i carichi?», con «Abbassa» e
   «Lascia così» (`WorkoutSessionService.deloadOffer`, `decideDeload`; `POST /sessions/{id}/deload`). Dal modulo arriva solo la
   scelta; il server ricontrolla che la seduta sia aperta, dell'atleta e oggi davvero di scarico.
 - «Abbassa» porta ogni serie da fare con il carico ancora previsto ai carichi leggeri di prima (`LoadProgression.lighter`, la
@@ -57393,3 +57394,27 @@ lente, non cambia.
 
 **Prove**: `TheBarPagesArriveWithoutReloadingTest.aPageOfAnotherReleaseLoadsWhole`, vista rossa senza il confronto;
 `TheBarIsBlackGlassTest` e `NothingBlursWhatIsBehindItTest`; la barra guardata con l'aspetto di un iPhone.
+
+## 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
+
+Davide, 03/12, con un video della seduta sull'iPhone: *«Perché ciocca così?»*, *«quando tocco un box per scrivere dentro scorre
+da sola in alto, per ogni box»*, e *«fino a pochi giorni fa non lo faceva»*. Nel video la casella toccata sale sotto la carta in
+esecuzione, ferma in cima, e la pagina continua a scivolare per un secondo o due.
+
+**La causa**, dal rilascio del 01/12 (2026-12-01 (22), lo scarico come proposta): la domanda «Questa è la settimana di scarico:
+abbasso i carichi?» con «Abbassa» e «Lascia così» stava **dentro** la testata ferma (`.session-top.is-running`, `position:
+sticky`), che è diventata alta un terzo dello schermo. Con la tastiera aperta resta visibile circa metà schermo: l'iPhone porta la
+casella nella parte visibile senza sapere della testata ferma, la casella finisce sotto di lei, e la correzione ricomincia. La
+riproduzione su un iPhone qui non c'è (la tastiera di WebKit non si simula): la causa è dedotta dal video e dalla data, ed è
+l'unica modifica di quei giorni alla testata ferma.
+
+**Cosa cambia.** La domanda sta subito **sotto** la testata, in una carta sua che scorre via con la pagina; la testata ferma torna
+bassa com'era (il nome, il tempo, le serie, «Termina»). La riga «Settimana di scarico: carichi più leggeri», una riga sola,
+resta in testata.
+
+**Cosa non si fa.** Niente codice che insegue la tastiera: si toglie la causa. Se dopo il deploy la pagina scorre ancora, la
+seconda causa possibile è la selezione delle cifre al tocco (rifatta fino a quattro volte nei primi 160 ms), che sull'iPhone
+fa scorrere per mostrarla: è il passo dopo, da guardare con il telefono.
+
+**Prove**: `TheTrackerHeadTest.theDeloadIsOffered` chiede la domanda fuori dalla testata e subito sotto; vista rossa con il
+markup di prima.

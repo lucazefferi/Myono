@@ -1264,6 +1264,9 @@ informativo senza vendor lock-in.
 > **[v4.682] (2026-12-03)** **Un'app aperta durante un rilascio si aggiorna da sola**: cambiando pagina, se è arrivata una
 > versione nuova la pagina si carica intera, con lo stile e lo script nuovi. **Sull'iPhone la barra in basso lascia intravedere
 > quello che c'è sotto**: una sfocatura leggera e un nero meno coprente (`docs/DECISIONI.md`, 2026-12-03 (2)).
+> **[v4.683] (2026-12-03)** **Nella settimana di scarico la domanda «abbasso i carichi?» sta sotto la carta in esecuzione**, non
+> dentro: la carta ferma in cima resta bassa, e toccando una casella con la tastiera aperta la pagina non scorre più da sola
+> (`docs/DECISIONI.md`, 2026-12-03 (3)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

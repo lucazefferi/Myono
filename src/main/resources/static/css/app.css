@@ -3303,6 +3303,10 @@ label.session-keep {
 /* La settimana di scarico (03/11): una riga sotto il titolo, nell'accento come l'occhiello, che dice perche' i carichi sono
    piu' leggeri del solito. */
 .session-top .session-lighter { margin: 4px 0 0; font-size: 13px; color: var(--accent-text); }
+/* La proposta dello scarico (03/12) sta sotto la testata ferma, in una carta sua che scorre con la pagina: la frase come la riga
+   dello scarico in testata, i due bottoni sotto. */
+.session-deload { margin-top: 8px; }
+.session-deload .session-lighter { margin: 0 0 8px; font-size: 13px; color: var(--accent-text); }
 .session-top .session-live {
   display: flex;
   align-items: center;
