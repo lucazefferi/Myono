@@ -3303,6 +3303,23 @@ label.session-keep {
 /* La settimana di scarico (03/11): una riga sotto il titolo, nell'accento come l'occhiello, che dice perche' i carichi sono
    piu' leggeri del solito. */
 .session-top .session-lighter { margin: 4px 0 0; font-size: 13px; color: var(--accent-text); }
+/* «Fatto» sopra la tastiera dei numeri (03/12): fisso in basso a destra, sopra la barra; con la tastiera aperta l'iPhone porta gli
+   elementi fissi sopra di lei, e Android rimpicciolisce la pagina. Il pieno nell'accento di ogni bottone (e il vetro in Galassia). */
+.keyboard-done {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  /* Sopra la barra in basso (30), largo quanto la sua parola: .btn è a tutta larghezza e con il margine in alto. */
+  z-index: 70;
+  width: auto;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.keyboard-done .ico { width: 20px; height: 20px; }
 /* La proposta dello scarico (03/12) sta sotto la testata ferma, in una carta sua che scorre con la pagina: la frase come la riga
    dello scarico in testata, i due bottoni sotto. */
 .session-deload { margin-top: 8px; }

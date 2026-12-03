@@ -385,6 +385,10 @@ riapre. Fino al 26/10 il collegamento al padre era tutto, e la pagina di un esam
 collegamento che scorre fra pagine sorelle (l'esame prima e quello dopo) porta `data-back-replaces`: sostituisce la pagina,
 nella pila e nella storia, e «Indietro» torna al padre comune.
 
+**Sopra la tastiera dei numeri c'è «Fatto»** (03/12, `[data-keyboard-done]` nel guscio, il modulo in `app.js`): un campo di numeri nuovo
+è coperto da sé se è uno di `FIELDS` (gli stessi della selezione al tocco); nei fogli aperti il bottone non c'è, e il clic che segue
+il suo tocco si mangia, o cadeva sulla barra in basso.
+
 **Un numero che cresce porta `data-countup`, e se ha il separatore delle migliaia o e' un'ora lo dice** (23/10):
 `data-countup="thousands"` («2.134», rimette il separatore che trova) o `data-countup="hm"` («5h 24m»). Senza la forma
 dichiarata un numero con le migliaia resta fermo: lo script non indovina la lingua che il server sa.

@@ -1187,6 +1187,13 @@
   athlete downloaded it to look at a gym schedule. app.js now fetches it from the chart container's
   own data-chart-src, so it is requested by the page that needs it and by no other.
 */-->
+<!--/* «Fatto» sopra la tastiera dei numeri (03/12: «Aggiungi un bottone qua per approvare/inserire che chiude la tastiera»):
+     nell'app la tastiera numerica dell'iPhone non ha un tasto per chiudersi. Uno solo, nascosto; lo scopre app.js mentre si
+     scrive in un campo di numeri, e toccato toglie il fuoco al campo. Fisso: l'iPhone lo porta sopra la tastiera. */-->
+<button type="button" class="btn btn-primary keyboard-done" data-keyboard-done hidden>
+    <span th:replace="~{fragments/icons :: icon('check')}"></span>
+    <span th:text="#{keyboard.done}">Done</span>
+</button>
 <script th:src="@{/vendor/htmx.min.js}" defer></script>
 <!--/* Prima di app.js: il modulo del microfono legge la voce del telefono (myonoNativeVoice) quando parte. */-->
 <script th:src="@{/js/native-voice.js}" defer></script>

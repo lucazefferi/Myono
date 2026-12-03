@@ -11555,6 +11555,65 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /* ---------------------------------------------------------------------------
+ * «Fatto» sopra la tastiera dei numeri (03/12; layout.html, `.keyboard-done` in app.css).
+ *
+ * Davide, con la cattura della seduta e la tastiera numerica aperta: «Aggiungi un bottone qua per approvare/inserire che chiude
+ * la tastiera». La tastiera dei numeri dell'iPhone non ha un tasto per chiudersi, e nell'app nemmeno la barra con la spunta.
+ * Il bottone si vede finche' il fuoco e' in un campo di numeri (gli stessi che si selezionano al tocco), solo con il dito; al
+ * tocco il fuoco non passa al bottone (pointerdown fermato) e il campo lo perde: la tastiera si chiude, e il campo si salva come
+ * a ogni uscita. Nomi in inglese.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var FIELDS = 'input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"], input.session-box';
+  if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
+
+  function typing() {
+    var el = document.activeElement;
+    return !!(el && el.matches && el.matches(FIELDS) && !el.readOnly && !el.disabled);
+  }
+
+  function update() {
+    var done = document.querySelector('[data-keyboard-done]');
+    if (!done) return;
+    // In un foglio aperto no: ha il suo «Salva» in fondo, e un <dialog> modale sta nello strato in cima - il bottone gli
+    // resterebbe sotto, visibile e senza il dito, e messo dentro copriva il «Salva» (provato col dito).
+    var field = document.activeElement;
+    done.hidden = !typing() || !!field.closest('dialog[open]');
+  }
+
+  document.addEventListener('focusin', update, true);
+  // Un altro campo prende il fuoco subito dopo: si guarda a fuoco arrivato.
+  document.addEventListener('focusout', function () { window.setTimeout(update, 0); }, true);
+
+  // Il clic che segue il tocco: il bottone e' gia' nascosto, e cadrebbe su quello che c'e' sotto - la barra in basso, il suo
+  // menu (provato col dito). Si mangia una volta; l'ascolto si disarma al tocco dopo o dopo mezzo secondo (src/main/resources/static/CLAUDE.md).
+  var swallowUntil = 0;
+  document.addEventListener('click', function (event) {
+    if (Date.now() < swallowUntil) {
+      swallowUntil = 0;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+
+  document.addEventListener('pointerdown', function (event) {
+    var done = event.target.closest ? event.target.closest('[data-keyboard-done]') : null;
+    if (!done) {
+      swallowUntil = 0;
+      return;
+    }
+    event.preventDefault();
+    swallowUntil = Date.now() + 500;
+    var field = document.activeElement;
+    if (field && typeof field.blur === 'function') field.blur();
+    done.hidden = true;
+  }, true);
+})();
+
+
+/* ---------------------------------------------------------------------------
  * Toccare un campo di numeri lo seleziona tutto.
  *
  * Luca, 08/10, cambiando un carico a meta' allenamento: «cliccando il box le cifre dentro devono essere automaticamente

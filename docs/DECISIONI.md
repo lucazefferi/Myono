@@ -1039,6 +1039,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (1) — La nota grigia del coach non è nell'anteprima piegata: si vede in fondo, aprendo il testo
 - 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
 - 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
+- 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
 
 ### Mobile e integrazioni
 
@@ -57418,3 +57419,26 @@ fa scorrere per mostrarla: è il passo dopo, da guardare con il telefono.
 
 **Prove**: `TheTrackerHeadTest.theDeloadIsOffered` chiede la domanda fuori dalla testata e subito sotto; vista rossa con il
 markup di prima.
+
+## 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
+
+Davide, 03/12, con la cattura della seduta sull'iPhone, la tastiera dei numeri aperta e un riquadro disegnato in basso a destra:
+*«Aggiungi un bottone qua per approvare/inserire che chiude la tastiera»*. Nell'app la tastiera numerica dell'iPhone non ha un tasto
+per chiudersi, e nemmeno la barra con la spunta che Safari mette sopra.
+
+**Cosa cambia.** Mentre il fuoco è in un campo di numeri - gli stessi che si selezionano al tocco: `inputmode` decimale o numerico,
+`type="number"`, le caselle della seduta - in basso a destra c'è «Fatto» con la spunta, il pieno dell'accento dei bottoni (vetro in
+Galassia). Toccato, il campo perde il fuoco: la tastiera si chiude e il campo si salva come a ogni uscita. Un bottone solo, nel guscio
+(`layout.html`), acceso da `app.js` («Fatto» sopra la tastiera dei numeri); fisso a 16 punti dal fondo, e con la tastiera aperta
+l'iPhone porta gli elementi fissi sopra di lei. Solo con il dito (`pointer: coarse`).
+
+**Cosa non si fa, e perché.**
+- **Nei fogli no**: un foglio aperto è un `<dialog>` modale nello strato in cima, e il bottone gli restava sotto, visibile e senza il
+  dito; messo dentro, copriva il «Salva» del foglio (provato col dito). I fogli hanno già il loro «Salva» in fondo.
+- **Il clic dopo il tocco si mangia**: il bottone si nasconde al tocco, e il clic che segue cadeva su quello che c'è sotto, la barra
+  in basso con il suo menu. Si mangia una volta, e l'ascolto si disarma al tocco dopo o dopo mezzo secondo.
+- I testi (nomi, note) no: la loro tastiera ha il suo «Invio».
+
+**Prove**: `TheKeyboardHasADoneButtonTest` (il bottone nel guscio, la regola fissa, lo script con i campi e l'uscita dai fogli), vista
+rossa prima del codice; nel browser col dito: il bottone c'è sul campo del peso target, toccato il fuoco esce, il bottone sparisce e
+il menu della barra non si apre; nel foglio della pesata no.
