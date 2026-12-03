@@ -18683,13 +18683,13 @@ label.error-page-menu {
 /* La sagoma dentro la pillola (03/12, Luca: «Quelle dove ci sono allenamenti in programma, anziché esserci il bagliore sotto, c'è
    dentro l'icona dell'attività programmata. E quelle saltate diventano icone grigie barrate»; poi, viste le catture: «Icone più
    piccole, prendono colore opposto: se pastiglia è dettaglio diventano accento e viceversa, allenamento saltato rimane nera con riga
-   nera trasversale e pastiglia grigia»): un giorno con una disciplina porta la sua sagoma al centro, da 12 (16 su oggi), nel colore
+   nera trasversale e pastiglia grigia»): un giorno con una disciplina porta la sua sagoma al centro, da 12 anche su oggi (Luca: «Icona della pastiglia più alta [...] deve
+   essere uguale anche quella»), nel colore
    opposto al pieno - l'accento sui passati (dettaglio), il dettaglio su oggi (accento) -, e niente archetto (WeekColumns.trainedOn).
    Saltata, la pillola torna grigia come un giorno a venire, e la sagoma e la riga in diagonale sono nere, la riga con un filo grigio
    attorno che la stacca dalla sagoma. */
 .condition-numbers .tile-week .week-col.has-sport { display: flex; align-items: center; justify-content: center; color: var(--ink); }
 .condition-numbers .tile-week .week-col.has-sport .ico { width: 12px; height: 12px; flex: none; }
-.condition-numbers .tile-week .week-col.has-sport.is-today .ico { width: 16px; height: 16px; }
 /* Oggi è alta 33 e le altre 22, tutte appoggiate sotto: la sagoma di oggi sta alla stessa altezza delle altre (Luca, 03/12: «Nella
    pastiglia del giorno, più alta, deve rimanere alla stessa altezza delle altre icone»), col centro a 11 punti dal fondo, non a metà
    della pillola. */

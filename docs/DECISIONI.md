@@ -57491,7 +57491,9 @@ la sagoma è da 10 punti (13 su oggi) e nel colore opposto al pieno: l'accento s
 (accento), chiara sui giorni a venire (grigi); e su oggi, la pillola più alta, alla stessa altezza delle altre (*«deve
 rimanere alla stessa altezza delle altre icone»*), non a metà. **[03/12, dopo il rilascio]** Vista sul telefono, Luca: *«Ingrandiscila e portala a stessa distanza da
 bordo sx e bordo dx, ingrandisci proporzionalmente»*: la fila è larga quanto la casella, con la stessa aria ai due lati (9 punti a
-390), e pillole e sagome crescono di un quinto - pillole da 22, oggi da 33, sagome da 12 e 16. **Un giorno saltato** ha la pillola grigia come un giorno a venire, la sagoma nera e
+390), e pillole e sagome crescono di un quinto - pillole da 22, oggi da 33, sagome da 12; **e la sagoma di oggi è grande come le
+altre** (*«Icona della pastiglia più alta è sempre più grossa delle altre, no deve essere uguale anche quella»*): fino ad allora
+era un terzo più grande. **Un giorno saltato** ha la pillola grigia come un giorno a venire, la sagoma nera e
 la riga in diagonale nera; in Galassia senza alone. Nera in ogni tavolozza, come i colori fissi scritti in
 `src/main/resources/CLAUDE.md`: è il segno «non è successo», non un colore del tema. **Un giorno senza
 disciplina resta la pillola di prima**, e l'archetto resta solo per un giorno di allenamento che non ha una sagoma da mettere.
