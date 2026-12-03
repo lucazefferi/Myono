@@ -99,6 +99,17 @@ class LoadTilesTest {
         String arcs = TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "tile-week");
         assertThat(java.util.regex.Pattern.compile("class=\"week-col is-\\w+( has-training)?\"").matcher(arcs).results()
                 .map(m -> m.group(1) != null).toList()).containsExactly(true, false, true, false, false, true, false);
+
+        // La sagoma dentro (03/12): il giorno con una disciplina la porta al posto dell'archetto, il saltato è segnato.
+        model.put("weekColumns", new app.myono.dto.WeekColumns(java.util.List.of("past", "past", "today", "future", "future",
+                "future", "future"), java.util.List.of(true, false, false, false, false, false, false),
+                java.util.List.of("sport-running", "sport-strength", "", "", "", "", ""),
+                java.util.List.of(false, true, false, false, false, false, false)));
+        String icons = TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "tile-week");
+        assertThat(icons).contains("class=\"week-col is-past has-sport\"").contains("class=\"week-col is-past has-sport is-missed\"")
+                .doesNotContain("has-training");
+        assertThat(java.util.regex.Pattern.compile("class=\"week-col[^\"]*\">\\s*<svg").matcher(icons).results().count())
+                .as("una sagoma per ognuno dei due giorni").isEqualTo(2);
     }
 
     /**

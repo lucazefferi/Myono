@@ -18678,6 +18678,29 @@ label.error-page-menu {
 .condition-numbers .tile-week .week-col { position: relative; }
 .condition-numbers .tile-week .week-col.has-training::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
   height: 50%; border-bottom: 3px solid var(--accent); border-radius: 0 0 999px 999px; pointer-events: none; }
+/* La sagoma dentro la pillola (03/12, Luca: «Quelle dove ci sono allenamenti in programma, anziché esserci il bagliore sotto, c'è
+   dentro l'icona dell'attività programmata. E quelle saltate diventano icone grigie barrate»; poi, viste le catture: «Icone più
+   piccole, prendono colore opposto: se pastiglia è dettaglio diventano accento e viceversa, allenamento saltato rimane nera con riga
+   nera trasversale e pastiglia grigia»): un giorno con una disciplina porta la sua sagoma al centro, da 10 (13 su oggi), nel colore
+   opposto al pieno - l'accento sui passati (dettaglio), il dettaglio su oggi (accento) -, e niente archetto (WeekColumns.trainedOn).
+   Saltata, la pillola torna grigia come un giorno a venire, e la sagoma e la riga in diagonale sono nere, la riga con un filo grigio
+   attorno che la stacca dalla sagoma. */
+.condition-numbers .tile-week .week-col.has-sport { display: flex; align-items: center; justify-content: center; color: var(--ink); }
+.condition-numbers .tile-week .week-col.has-sport .ico { width: 10px; height: 10px; flex: none; }
+.condition-numbers .tile-week .week-col.has-sport.is-today .ico { width: 13px; height: 13px; }
+/* Oggi è alta 27 e le altre 18, tutte appoggiate sotto: la sagoma di oggi sta alla stessa altezza delle altre (Luca, 03/12: «Nella
+   pastiglia del giorno, più alta, deve rimanere alla stessa altezza delle altre icone»), col centro a 9 punti dal fondo, non a metà
+   della pillola. */
+.condition-numbers .tile-week .week-col.has-sport.is-today .ico { position: absolute; left: 50%; bottom: 9px; transform: translate(-50%, 50%); }
+.condition-numbers .tile-week .week-col.has-sport.is-past { color: var(--accent); }
+.condition-numbers .tile-week .week-col.has-sport.is-today { color: var(--accent-2); }
+/* Con has-sport e is-past nel selettore, o il colore dei passati (che pesa di piu') vince sul nero. */
+.condition-numbers .tile-week .week-col.has-sport.is-past.is-missed, .condition-numbers .tile-week .week-col.is-missed {
+  background: color-mix(in srgb, var(--ink) 22%, transparent); color: #000; }
+.condition-numbers .tile-week .week-col.is-missed::before { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 2px;
+  margin: -1px 0 0 -6.5px; border-radius: 2px; background: #000; transform: rotate(-35deg); pointer-events: none;
+  /* Un filo del grigio della pillola attorno alla riga: nera su una sagoma nera, senza, la riga non si vedeva. */
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, var(--surface)); }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
 /* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
@@ -21818,6 +21841,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
     0 0 8px 0 color-mix(in srgb, var(--accent) 90%, transparent),
     0 0 20px 2px color-mix(in srgb, var(--accent) 50%, transparent);
 }
+:root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-missed { box-shadow: none; }
 :root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-future.has-training::after {
   filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 6px var(--accent));
 }
