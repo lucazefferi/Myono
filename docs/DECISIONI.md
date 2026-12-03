@@ -1040,6 +1040,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (2) — Una versione nuova ricarica la pagina, e sull'iPhone la barra lascia intravedere quello che c'è sotto
 - 2026-12-03 (3) — La domanda dello scarico esce dalla testata ferma della seduta: con la tastiera la pagina scorreva da sola
 - 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
+- 2026-12-03 (5) — Il tasto sopra la tastiera ha lo stile della tastiera e c'è solo con lei; la casella toccata si ferma sotto la testata, e «Fine» rimette la vista dov'era
+- 2026-12-03 (6) — Nelle pillole di «Questa settimana» la sagoma della disciplina, e la seduta saltata grigia e barrata
 - 2026-12-03 (7) — Nella carta da condividere le scritte si girano con due dita, come nelle storie
 
 ### Mobile e integrazioni
@@ -57423,6 +57425,9 @@ markup di prima.
 
 ## 2026-12-03 (4) — «Fatto» sopra la tastiera dei numeri: un tocco inserisce il valore e la chiude
 
+> **[03/12 sera]** Il bottone è diventato un tasto con lo stile della tastiera, c'è solo con la tastiera a schermo, e rimette la
+> vista dov'era: 2026-12-03 (5).
+
 Davide, 03/12, con la cattura della seduta sull'iPhone, la tastiera dei numeri aperta e un riquadro disegnato in basso a destra:
 *«Aggiungi un bottone qua per approvare/inserire che chiude la tastiera»*. Nell'app la tastiera numerica dell'iPhone non ha un tasto
 per chiudersi, e nemmeno la barra con la spunta che Safari mette sopra.
@@ -57443,6 +57448,59 @@ l'iPhone porta gli elementi fissi sopra di lei. Solo con il dito (`pointer: coar
 **Prove**: `TheKeyboardHasADoneButtonTest` (il bottone nel guscio, la regola fissa, lo script con i campi e l'uscita dai fogli), vista
 rossa prima del codice; nel browser col dito: il bottone c'è sul campo del peso target, toccato il fuoco esce, il bottone sparisce e
 il menu della barra non si apre; nel foglio della pesata no.
+
+## 2026-12-03 (5) — Il tasto sopra la tastiera ha lo stile della tastiera e c'è solo con lei; la casella toccata si ferma sotto la testata, e «Fine» rimette la vista dov'era
+
+Davide, 03/12, con due catture della seduta sull'iPhone con la v1.25.12: la riga 3 per metà sotto la carta «In esecuzione» e
+com'era giusto, con l'aria sopra (*«Cliccando [il] box deve aprirsi come foto 2 con margine sopra al box»*); *«il bottone "fatto"
+è equivoco, bottone deve avere stesso stile della tastiera (iPhone Android e web)»*; *«Quando premo fatto per approvare il valore
+che ho inserito, la vista deve tornare esattamente a come era quando ho cliccato il box»*; *«appare solo quando appare la
+tastiera, se non c'è tastiera a schermo non c'è nemmeno il bottone»*.
+
+**Cosa cambia.**
+- **Il tasto ha lo stile della tastiera del telefono**, non dei bottoni della casa: sull'iPhone il tasto grigio squadrato con
+  «Fine» (la parola dell'iPhone; #6a6a6a sul #2b2b2b della tastiera scura, misurati sulla cattura, bianco nel tema chiaro del
+  telefono), su Android la pillola con la spunta di Gboard; un altro telefono ha quello dell'iPhone. Segue il tema del telefono
+  (`prefers-color-scheme`), come la tastiera, non quello dell'app. A 8 punti dal bordo e dalla tastiera.
+- **Solo con la tastiera a schermo**: la vista visibile più bassa di almeno 120 punti di quella piena (presa quando non si scrive).
+  Con una tastiera esterna, o mentre la tastiera sale, non c'è.
+- **La casella toccata della seduta si ferma sotto la testata ferma, a 16 punti**: l'iPhone la porta sopra la tastiera senza
+  sapere della testata. A una posizione, ripetuta per un secondo mentre la tastiera si apre.
+- **«Fine» rimette la vista dov'era al tocco della casella**: la posizione si prende al tocco della prima casella, e si rimette
+  mentre la tastiera si chiude. Uscendo in un altro modo, o passando da una casella all'altra, no.
+
+**Prove**: `TheKeyboardHasADoneButtonTest` (lo stile, la tastiera a schermo, la testata, il ritorno), viste rosse prima del codice;
+nel browser col dito, con l'aspetto di iPhone e di Android: senza tastiera il tasto non c'è, con la vista accorciata sì; la
+casella 30 punti sotto la testata finisce a 16 sotto il suo bordo; «Fine» chiude e la pagina torna da 1343 a 1389, dov'era. La
+tastiera vera dell'iPhone qui non si simula: va guardato sul telefono.
+
+## 2026-12-03 (6) — Nelle pillole di «Questa settimana» la sagoma della disciplina, e la seduta saltata grigia e barrata
+
+Luca, 03/12, con le catture della Home e della settimana del piano: *«Proviamo a sostituire le pastiglie colorate in home a
+fianco al cerchio della condizione con le icone degli allenamenti in programma. Se ci sono allenamenti in programma. Se non ci
+sono allenamenti in programma, le pastiglie rimangono come sono ora. Quelle dove ci sono allenamenti in programma, anziché esserci
+il bagliore sotto, c'è dentro l'icona dell'attività programmata. E quelle saltate diventano icone grigie barrate.»* Le sette
+pillole dicevano quando (passato, oggi, a venire) e, con l'archetto del 07/11 (2026-11-07 (1)), se c'era un allenamento; non
+cosa, che la striscia del piano più sotto dice già con le sue sagome.
+
+**Cosa cambia.** Un giorno con una disciplina - fatta, in programma o saltata - porta dentro la pillola la sagoma della prima
+disciplina del giorno, la stessa del cerchio della striscia (`WeekAtAGlance.Day.primary()`, l'icona da `SportType.iconFor`), e
+l'archetto lì non c'è più. **[03/12 sera]** Viste le catture, Luca: *«Icone più piccole, prendono colore opposto: se pastiglia è
+dettaglio diventano accento e viceversa, allenamento saltato rimane nera con riga nera trasversale e pastiglia grigia»*. Quindi
+la sagoma è da 10 punti (13 su oggi) e nel colore opposto al pieno: l'accento sui passati (dettaglio), il dettaglio su oggi
+(accento), chiara sui giorni a venire (grigi); e su oggi, la pillola più alta, alla stessa altezza delle altre (*«deve
+rimanere alla stessa altezza delle altre icone»*), non a metà. **Un giorno saltato** ha la pillola grigia come un giorno a venire, la sagoma nera e
+la riga in diagonale nera; in Galassia senza alone. Nera in ogni tavolozza, come i colori fissi scritti in
+`src/main/resources/CLAUDE.md`: è il segno «non è successo», non un colore del tema. **Un giorno senza
+disciplina resta la pillola di prima**, e l'archetto resta solo per un giorno di allenamento che non ha una sagoma da mettere.
+Tutto in `WeekColumns.of(monday, today, week)`, dalla settimana della striscia già letta: nessuna lettura in più.
+
+**Cosa non si fa.** Una sagoma sola per giorno, anche con due discipline: la pillola è larga 17 punti a 390. Nessun segno per
+«fatto» oltre al colore della pillola: la spunta non ci sta, e il passato pieno lo dice già.
+
+**Prove**: `WeekColumnsTest.theDisciplineIsInThePill` (sagoma, saltato, archetto solo dove la sagoma non c'è) e
+`LoadTilesTest.thePlanAndItsSessions` (le due sagome rese, vista rossa senza la sagoma nel template); guardata nel browser a 390
+in Bento e in Galassia.
 
 ## 2026-12-03 (7) — Nella carta da condividere le scritte si girano con due dita, come nelle storie
 

@@ -11555,7 +11555,9 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /* ---------------------------------------------------------------------------
- * «Fatto» sopra la tastiera dei numeri (03/12; layout.html, `.keyboard-done` in app.css).
+ * «Fatto» sopra la tastiera dei numeri (03/12; layout.html, `.keyboard-done` in app.css). Dal 03/12 sera è un tasto con lo
+ * stile della tastiera del telefono, «Fine» sull'iPhone e la spunta su Android, e la casella toccata della seduta si ferma
+ * sotto la testata ferma.
  *
  * Davide, con la cattura della seduta e la tastiera numerica aperta: «Aggiungi un bottone qua per approvare/inserire che chiude
  * la tastiera». La tastiera dei numeri dell'iPhone non ha un tasto per chiudersi, e nell'app nemmeno la barra con la spunta.
@@ -11569,18 +11571,70 @@ document.addEventListener('toggle', function (event) {
   var FIELDS = 'input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"], input.session-box';
   if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
 
+  // Lo stile della tastiera del telefono (03/12): il tasto grigio dell'iPhone o la pillola con la spunta di Android. Un'altra
+  // tastiera, o un telefono che non si riconosce, ha quello dell'iPhone.
+  var android = /Android/i.test(navigator.userAgent || '');
+  var done = document.querySelector('[data-keyboard-done]');
+  if (done) done.classList.add(android ? 'is-android' : 'is-ios');
+
+  /*
+   * LA CASELLA SOTTO LA TESTATA FERMA DELLA SEDUTA (03/12, con due catture: la riga 3 per metà sotto «In esecuzione», e com'era
+   * giusto, con l'aria sopra). L'iPhone porta la casella sopra la tastiera senza sapere della testata ferma: se ci finisce sotto,
+   * la pagina scende fino a lasciarle HEAD_MARGIN punti. A una posizione, non a uno scarto: ripetuta mentre la tastiera si apre -
+   * a ogni passo della vista visibile, per un secondo - arriva allo stesso punto, e a posto non fa niente.
+   */
+  var HEAD_MARGIN = 16;
+  var watchUntil = 0;
+
+  function keepBelowTheHead() {
+    var field = document.activeElement;
+    var head = document.querySelector('.session-top.is-running');
+    if (!head || !field || !field.matches || !field.matches(FIELDS) || !head.parentNode.contains(field)) return;
+    var box = field.closest('.session-cell') || field;
+    var under = head.getBoundingClientRect().bottom + HEAD_MARGIN - box.getBoundingClientRect().top;
+    if (under > 0) window.scrollTo({ top: window.scrollY - under, left: 0, behavior: 'instant' });
+  }
+
+  document.addEventListener('focusin', function () {
+    watchUntil = Date.now() + 1000;
+    window.requestAnimationFrame(keepBelowTheHead);
+  }, true);
+  if (window.visualViewport) {
+    var follow = function () { if (Date.now() < watchUntil) keepBelowTheHead(); };
+    window.visualViewport.addEventListener('resize', follow);
+    window.visualViewport.addEventListener('scroll', follow);
+  }
+
   function typing() {
     var el = document.activeElement;
     return !!(el && el.matches && el.matches(FIELDS) && !el.readOnly && !el.disabled);
   }
 
+  /*
+   * SOLO CON LA TASTIERA A SCHERMO (03/12: «appare solo quando appare la tastiera, se non c'è tastiera a schermo non c'è
+   * nemmeno il bottone»). La tastiera la dice la vista visibile: l'altezza piena si prende quando non si scrive (e all'avvio),
+   * e la tastiera è aperta quando la vista è più bassa di KEYBOARD_MIN punti. Con una tastiera esterna, o mentre la tastiera
+   * sta ancora salendo, il bottone non c'è: arriva al primo passo della vista che la mostra.
+   */
+  var KEYBOARD_MIN = 120;
+  var fullHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
+  function keyboardShown() {
+    if (!window.visualViewport) return false;
+    return window.visualViewport.height < fullHeight - KEYBOARD_MIN;
+  }
+
   function update() {
     var done = document.querySelector('[data-keyboard-done]');
     if (!done) return;
+    var field = document.activeElement;
+    var on = typing();
+    if (!on && window.visualViewport) fullHeight = Math.max(fullHeight, window.visualViewport.height);
     // In un foglio aperto no: ha il suo «Salva» in fondo, e un <dialog> modale sta nello strato in cima - il bottone gli
     // resterebbe sotto, visibile e senza il dito, e messo dentro copriva il «Salva» (provato col dito).
-    var field = document.activeElement;
-    done.hidden = !typing() || !!field.closest('dialog[open]');
+    done.hidden = !on || !keyboardShown() || !!field.closest('dialog[open]');
+    // Uscendo dai numeri in un altro modo (un tocco altrove, un foglio) la vista resta dov'e': si dimentica.
+    if (!on) restoreTo = null;
   }
 
   document.addEventListener('focusin', update, true);
@@ -11598,10 +11652,34 @@ document.addEventListener('toggle', function (event) {
     }
   }, true);
 
+  /*
+   * E «FATTO» RIMETTE LA VISTA DOV'ERA AL TOCCO DELLA CASELLA (03/12: «Quando premo fatto per approvare il valore che ho
+   * inserito, la vista deve tornare esattamente a come era quando ho cliccato il box»). La posizione si prende al tocco della
+   * prima casella, prima che la tastiera e la testata ferma la spostino; passando da una casella all'altra resta quella. Al tocco
+   * di «Fatto» si rimette, e di nuovo a ogni passo della vista visibile per un secondo, mentre la tastiera si chiude e la pagina
+   * si riallunga: una posizione, non uno scarto. Il tocco dopo ferma tutto.
+   */
+  var restoreTo = null;
+  var backTo = 0;
+  var backUntil = 0;
+
+  function goBack() {
+    if (Date.now() < backUntil) window.scrollTo({ top: backTo, left: 0, behavior: 'instant' });
+  }
+  if (window.visualViewport) {
+    // La tastiera che sale o scende cambia la vista visibile: il bottone la segue.
+    window.visualViewport.addEventListener('resize', update);
+    window.visualViewport.addEventListener('resize', goBack);
+    window.visualViewport.addEventListener('scroll', goBack);
+  }
+
   document.addEventListener('pointerdown', function (event) {
+    var touched = event.target.closest ? event.target.closest(FIELDS) : null;
+    if (touched && !typing()) restoreTo = window.scrollY;
     var done = event.target.closest ? event.target.closest('[data-keyboard-done]') : null;
     if (!done) {
       swallowUntil = 0;
+      backUntil = 0;
       return;
     }
     event.preventDefault();
@@ -11609,6 +11687,12 @@ document.addEventListener('toggle', function (event) {
     var field = document.activeElement;
     if (field && typeof field.blur === 'function') field.blur();
     done.hidden = true;
+    if (restoreTo !== null) {
+      backTo = restoreTo;
+      restoreTo = null;
+      backUntil = Date.now() + 1000;
+      window.scrollTo({ top: backTo, left: 0, behavior: 'instant' });
+    }
   }, true);
 })();
 

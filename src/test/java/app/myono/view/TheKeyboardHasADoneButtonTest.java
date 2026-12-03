@@ -31,9 +31,9 @@ class TheKeyboardHasADoneButtonTest {
         String layout = read("src/main/resources/templates/layout.html");
         assertThat(layout).contains("data-keyboard-done hidden").contains("#{keyboard.done}");
         String css = read("src/main/resources/static/css/app.css");
-        String rule = css.substring(css.indexOf("\n.keyboard-done {"));
+        String rule = css.substring(css.indexOf("\nbody button.keyboard-done,\nbody button.keyboard-done:active {"));
         rule = rule.substring(0, rule.indexOf("\n}"));
-        assertThat(rule).contains("position: fixed;").contains("right: 16px;").contains("bottom: 16px;");
+        assertThat(rule).contains("position: fixed;").contains("right: 8px;").contains("bottom: 8px;");
         String js = read("src/main/resources/static/js/app.js");
         String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
         module = module.substring(0, module.indexOf("})();"));
@@ -41,5 +41,69 @@ class TheKeyboardHasADoneButtonTest {
                 .contains("input[inputmode=\"decimal\"], input[inputmode=\"numeric\"], input[type=\"number\"], input.session-box")
                 .contains("closest('[data-keyboard-done]')").contains("event.preventDefault();").contains(".blur();")
                 .as("in un foglio aperto no: c'è il suo «Salva»").contains("!!field.closest('dialog[open]')");
+    }
+
+    /**
+     * Il tasto ha lo stile della tastiera del telefono (03/12, con le catture: <i>«il bottone "fatto" è equivoco, bottone deve
+     * avere stesso stile della tastiera (iPhone Android e web)»</i>): grigio squadrato con «Fine» sull'iPhone, la pillola con la
+     * spunta su Android, chiaro quando il telefono è chiaro. Non un bottone della casa: niente pieno nell'accento, niente vetro.
+     */
+    @Test
+    @DisplayName("il tasto ha lo stile della tastiera di sistema, iPhone o Android, e non quello dei bottoni della casa")
+    void theKeyLooksLikeTheKeyboard() throws IOException {
+        String layout = read("src/main/resources/templates/layout.html");
+        String button = layout.substring(layout.indexOf("<button type=\"button\" class=\"keyboard-done\""));
+        button = button.substring(0, button.indexOf("</button>"));
+        assertThat(button).doesNotContain("btn-primary").doesNotContain("class=\"btn ");
+        String css = read("src/main/resources/static/css/app.css");
+        assertThat(css).contains("body button.keyboard-done,\nbody button.keyboard-done:active {").contains("body button.keyboard-done.is-ios {")
+                .contains("body button.keyboard-done.is-android {").contains("background: #6a6a6a;");
+        String js = read("src/main/resources/static/js/app.js");
+        assertThat(js).contains("done.classList.add(android ? 'is-android' : 'is-ios');");
+    }
+
+    /**
+     * Toccata una casella della seduta, la riga si ferma sotto la testata ferma, con un margine (03/12, due catture: la riga 3
+     * per metà sotto «In esecuzione», e com'era giusto, con l'aria sopra): l'iPhone la porta sopra la tastiera senza sapere
+     * della testata. Una posizione, non uno scarto: ripetuta mentre la tastiera si apre arriva allo stesso punto.
+     */
+    @Test
+    @DisplayName("la casella toccata si ferma sotto la testata ferma della seduta, a sedici punti")
+    void theTouchedBoxClearsTheHead() throws IOException {
+        String js = read("src/main/resources/static/js/app.js");
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
+        module = module.substring(0, module.indexOf("})();"));
+        assertThat(module).contains("document.querySelector('.session-top.is-running')")
+                .contains("field.closest('.session-cell')").contains("HEAD_MARGIN = 16")
+                .contains("window.scrollTo({ top: window.scrollY - under, left: 0, behavior: 'instant' });");
+    }
+
+    /**
+     * «Fatto» rimette la vista dov'era al tocco della casella (03/12: <i>«Quando premo fatto per approvare il valore che ho
+     * inserito, la vista deve tornare esattamente a come era quando ho cliccato il box»</i>): la posizione si prende al tocco
+     * della prima casella, prima che la tastiera o la testata la spostino, e si rimette mentre la tastiera si chiude. Uscendo in
+     * un altro modo non si rimette niente.
+     */
+    @Test
+    @DisplayName("«Fatto» rimette la vista dov'era al tocco della casella, anche mentre la tastiera si chiude")
+    void doneGoesBackWhereItWas() throws IOException {
+        String js = read("src/main/resources/static/js/app.js");
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
+        module = module.substring(0, module.indexOf("})();"));
+        assertThat(module).contains("if (touched && !typing()) restoreTo = window.scrollY;")
+                .contains("backTo = restoreTo;").contains("window.scrollTo({ top: backTo, left: 0, behavior: 'instant' });")
+                .as("uscendo in un altro modo si dimentica").contains("if (!on) restoreTo = null;");
+    }
+
+    /** Solo con la tastiera a schermo (03/12: «se non c'è tastiera a schermo non c'è nemmeno il bottone»). */
+    @Test
+    @DisplayName("il tasto c'è solo con la tastiera a schermo: la vista visibile più bassa di quella piena")
+    void onlyWithTheKeyboardOnScreen() throws IOException {
+        String js = read("src/main/resources/static/js/app.js");
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
+        module = module.substring(0, module.indexOf("})();"));
+        assertThat(module).contains("return window.visualViewport.height < fullHeight - KEYBOARD_MIN;")
+                .contains("done.hidden = !on || !keyboardShown() || !!field.closest('dialog[open]');")
+                .contains("window.visualViewport.addEventListener('resize', update);");
     }
 }
