@@ -11,7 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +43,8 @@ import app.myono.service.GymCardCheck.Reading;
  *   <li>Java controlla ({@link GymCardCheck}); per un esercizio che non va richiama il coach e gli chiede di cambiare
  *       solo quello, dicendo perché, fino a {@link #REPAIRS} volte; quello che non va ancora esce dalla scheda, senza una
  *       parola all'atleta.</li>
+ *   <li>gli esercizi che l'atleta ha chiesto ci sono per forza (04/12): il coach dice quali ha letto ({@code wanted}),
+ *       quelli che mancano gli si chiede di metterli, e se ancora mancano li mette Java ({@link GymCardCheck}).</li>
  * </ol>
  *
  * <p><b>Nessuna scheda di ripiego.</b> Se il coach non risponde la pagina lo dice e si riprova: la scheda di Java di
@@ -64,8 +65,14 @@ public class GymDesigner {
      */
     private static final int MAX_REPLY_TOKENS = 5000;
 
-    /** Una sostituzione è poche righe; sotto i 400 token la chiamata non ragiona, ed è questione di secondi. */
-    private static final int MAX_REPAIR_TOKENS = 350;
+    /**
+     * Una sostituzione è poche righe. Dal 04/12 sopra i 400 token, perché anche lei ragioni (Luca: «imposta il modello che
+     * legge e crea le schede su ragionamento alto»): sotto, la chiamata va senza ragionamento ({@code ModelParameters}).
+     */
+    private static final int MAX_REPAIR_TOKENS = 600;
+
+    /** Il livello di ragionamento delle schede quando la proprietà manca (04/12): alto. */
+    static final String CARDS_REASONING = "high";
 
     /** Quante volte si chiede al coach di cambiare gli esercizi che non vanno. */
     static final int REPAIRS = 2;
@@ -88,6 +95,15 @@ public class GymDesigner {
     private final GymCardCheck check;
     private final ObjectMapper json;
     private final MessageSource messages;
+
+    /** Il livello di ragionamento di chi progetta le schede: {@code app.ai.reasoning.cards}, alto di partenza (04/12). */
+    private String reasoningEffort = CARDS_REASONING;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setReasoningEffort(
+            @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards:high}") String effort) {
+        this.reasoningEffort = effort == null || effort.isBlank() ? CARDS_REASONING : effort.strip();
+    }
 
     public GymDesigner(CoachClient coach, AiBudgetGuard budget, AthleteLanguage language, UserService users,
             AthleteClock clock, AthletePortrait portrait, CoachTopicPolicy topicPolicy, SecondCheck secondCheck,
@@ -152,6 +168,17 @@ public class GymDesigner {
                 break;
             }
             reading = withReplacements(reading, asked, repaired.text());
+        }
+        // Gli esercizi chiesti ci sono per forza (04/12): quelli che mancano si chiedono al coach, che sceglie dove e con
+        // che numeri; quelli che ancora mancano li mette Java.
+        List<String> missing = check.missing(reading, allowed);
+        if (!missing.isEmpty()) {
+            log.info("Gym cards for user {}: asking to add {} exercise(s) the athlete asked for", userId, missing.size());
+            Answer added = ask(userId, client, system, additionRequest(reading, missing, request), MAX_REPAIR_TOKENS);
+            if (!added.failed()) {
+                reading = withAdditions(reading, missing, added.text());
+            }
+            reading = check.withEveryAsked(reading, allowed);
         }
         List<GymCard> cards = check.finish(reading, allowed, brief, written);
         if (cards.isEmpty()) {
@@ -218,7 +245,9 @@ public class GymDesigner {
                 return new Answer(null, "plan.write.error.busy");
             }
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(maxTokens))
+                    // Il ragionamento delle schede, alto (04/12): OpenAiChatOptions porta il livello, ChatOptions no.
+                    .options(org.springframework.ai.openai.OpenAiChatOptions.builder().maxTokens(maxTokens)
+                            .reasoningEffort(reasoningEffort))
                     .system(instructions + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(user)
                     .call()
@@ -267,10 +296,21 @@ public class GymDesigner {
                Never a weight.
             7. "unwanted": the catalogue ids of the exercises the athlete said, in their own words, they do NOT want.
                Empty when they named none. No exercise in this list may appear in a card.
+            7b. "wanted": the catalogue ids of EVERY exercise the athlete names as one they want ("panca" is the bench
+               press, "rematore" a row, "lat machine" a lat pulldown, "spinte con manubri sopra la testa" a dumbbell
+               shoulder press), choosing the variant that fits their place and records. Empty when they named none.
+               EVERY ONE OF THEM IS IN THE CARDS - with one card, in that card; with more, in the card that trains its
+               muscles. The server checks it.
+               WHEN THEY LIST THE EXERCISES THEY WANT, THAT LIST IS THE CARD: build it from those exercises, in the
+               right order, and add only what the session's time still needs, for the same muscles the list trains.
+               Never add a body area they did not name: a list of upper-body exercises gets no squat, no deadlift, no
+               leg or core exercise. The card's name says what the list trains ("Parte alta"), never "Total body".
+               This comes before the rules on the split and on what a full-body card needs.
             8. NEVER A WEIGHT anywhere. You do not know what this person lifts today; they choose the load.
             9. Names, notes and "why" in the athlete's language. Ids stay as they are.
-            10. Before answering, check: every id is in the catalogue; no card contradicts what the athlete asked;
-                the fundamentals are there; pushing and pulling are balanced over the week; each card fits its time.
+            10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; no card
+                contradicts what the athlete asked; the fundamentals are there unless the athlete listed the exercises
+                they want; pushing and pulling are balanced over the week; each card fits its time.
             """;
 
     /** Quello che l'atleta ha chiesto e la settimana in cui le schede cadono: lo stesso testo da ogni ingresso. */
@@ -288,8 +328,9 @@ public class GymDesigner {
         appendLine(text, brief.experience().instruction());
         appendLine(text, brief.place().instruction());
         if (brief.words() != null) {
-            text.append("- In their own words, about these cards: \"").append(brief.words().replace('"', '\''))
-                    .append("\"\n");
+            // Vincolanti (04/12): un esercizio nominato qui c'è, e una lista di esercizi è la scheda (CONTRACT, 7b).
+            text.append("- In their own words, about these cards - BINDING, every exercise they name here is in the"
+                    + " cards (rule 7b): \"").append(brief.words().replace('"', '\'')).append("\"\n");
         }
         if (alongside != null && !alongside.isEmpty()) {
             text.append("- They already have and keep these cards: ").append(String.join(", ", alongside))
@@ -341,6 +382,58 @@ public class GymDesigner {
                 {"replacements":[{"card":1,"position":3,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
                 """);
         return text.toString();
+    }
+
+    // ---------- aggiungere un esercizio chiesto ----------
+
+    /** La richiesta di mettere nelle schede gli esercizi che l'atleta ha chiesto e che mancano (04/12). */
+    static String additionRequest(Reading reading, List<String> missing, String request) {
+        StringBuilder text = new StringBuilder(request);
+        text.append("\nYOU DESIGNED THESE CARDS:\n");
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            GymCardCheck.Sheet sheet = reading.sheets().get(card);
+            text.append("Card ").append(card + 1).append(sheet.name() == null ? "" : " (" + sheet.name() + ")")
+                    .append(": ");
+            List<String> ids = new ArrayList<>();
+            for (int position = 0; position < sheet.lines().size(); position++) {
+                ids.add((position + 1) + "." + sheet.lines().get(position).id());
+            }
+            text.append(String.join(", ", ids)).append('\n');
+        }
+        text.append("\nTHE ATHLETE ASKED FOR THESE EXERCISES AND THEY ARE NOT IN THE CARDS: ")
+                .append(String.join(", ", missing))
+                .append(".\nPut each one in the card that trains its muscles, at the position where it belongs in the"
+                        + " order (the existing exercises move down), with its sets, repetitions and rest. Change"
+                        + " nothing else.\n");
+        text.append("""
+
+                ANSWER WITH THIS JSON AND NOTHING ELSE, one entry per exercise to add:
+                {"additions":[{"card":1,"position":2,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
+                """);
+        return text.toString();
+    }
+
+    /**
+     * Le schede con le aggiunte della risposta al loro posto: solo gli esercizi che mancavano, una volta ciascuno, in una
+     * scheda che c'è. Una risposta che non si legge non aggiunge niente, e allora li mette Java
+     * ({@link GymCardCheck#withEveryAsked}).
+     */
+    Reading withAdditions(Reading reading, List<String> missing, String reply) {
+        try {
+            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply));
+            java.util.Set<String> left = new java.util.HashSet<>(missing);
+            for (JsonNode node : root.path("additions")) {
+                int card = node.path("card").asInt(0) - 1;
+                int position = node.path("position").asInt(0) - 1;
+                GymCardCheck.Line line = check.line(node);
+                if (card >= 0 && card < reading.sheets().size() && left.remove(line.id())) {
+                    reading = reading.withAdded(card, position, line);
+                }
+            }
+        } catch (Exception notJson) {
+            log.info("The gym additions were not usable JSON: {}", notJson.getClass().getSimpleName());
+        }
+        return reading;
     }
 
     /**

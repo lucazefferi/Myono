@@ -584,7 +584,10 @@ filtra); dopo, sulla risposta, che ogni id sia fra i permessi, una volta per sch
 (`GymCardCheck`), e i numeri dentro le misure. Un esercizio che non va si richiede al coach, solo quello, al più
 `GymDesigner.REPAIRS` volte; quello che resta sbagliato esce dalla scheda **senza una riga all'atleta** (Luca: *«un coach
 non ti direbbe mai una cosa del genere»*), solo nel registro. **Non c'è una scheda di ripiego**: senza il coach la pagina lo
-dice e si riprova. Il modello non scrive mai un carico, e il riscaldamento lo scrive Java (`plan.fixed.warmUp`). Il testo
+dice e si riprova. **E gli esercizi che l'atleta chiede ci sono per forza** (04/12, un
+tester: chiesti cinque della parte alta, ricevuto un «Total body»): il coach li dice in `wanted`, `GymCardCheck.missing` li
+cerca, il coach è richiamato a metterli e poi li mette Java (`withEveryAsked`), e il taglio ai minuti non li tocca; chi
+progetta e chi legge la foto di una scheda ragionano a `app.ai.reasoning.cards`, alto. Il modello non scrive mai un carico, e il riscaldamento lo scrive Java (`plan.fixed.warmUp`). Il testo
 del catalogo per il coach è lo stesso, byte per byte, per chi è nello stesso luogo senza dolori: è quello che il fornitore
 tiene in cache, quindi niente dell'atleta va in `GymCatalogue.Allowed.promptBlock`. Le regole si provano con atleti tipo
 letti da un personal trainer, non con una prova che fissa gli esercizi (DECISIONI 2026-11-28 (9)).

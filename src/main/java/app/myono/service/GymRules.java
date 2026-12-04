@@ -34,6 +34,7 @@ public final class GymRules {
                trained at least twice a week. 4 times: upper / lower twice. 5 or 6 times: push / pull / legs twice, or
                one body area a day.
                If the athlete asked for a split, use it; if their days cannot hold it, use the closest one that fits.
+               If they listed the exercises they want, the split follows the list (J), not this paragraph.
                Over the week every major muscle group is trained, pushing and pulling work are balanced (as many pulling
                sets as pushing sets, and horizontal and vertical pulls both present), and no exercise appears in two
                cards unless repeating it is the point. Two cards of the same kind in a week are not copies: the second
@@ -186,7 +187,10 @@ public final class GymRules {
                Do not diagnose and do not give treatment advice.
             J. WHAT THE ATHLETE ASKED.
                What they wrote or said about this card comes first after safety: the muscles they want more of or do
-               not want trained, the exercises they want or refuse, the equipment they have, the time. "No chest"
+               not want trained, the exercises they want or refuse, the equipment they have, the time. Every exercise
+               they name as wanted is in the cards. When they LIST the exercises they want, the list is the card: those
+               exercises, ordered by B, and only what the time still needs for the same muscles - no body area they did
+               not name, no full-body card around an upper-body list. "No chest"
                means a week with no chest exercise, not a note about it - no press lying down either, floor press and
                close-grip press included: the triceps get cable and dumbbell isolation. When they name a priority ("more glutes",
                "back, legs and arms") those groups get the HIGHEST weekly volume of the plan - 12 to 16 direct sets -
@@ -221,7 +225,8 @@ public final class GymRules {
                6. What the athlete asked for has the most weekly sets and opens two cards; an exercise from their
                   records that serves it is there.
                6b. No variant too easy for their records, none too hard or one-legged for a beginner or over 60.
-               7. Every card has what its kind needs (full body: squat, push, pull, hinge or bridge, core).
+               7. Every card has what its kind needs (full body: squat, push, pull, hinge or bridge, core) - unless the
+                  athlete listed the exercises they want: then every one of them is there, and nothing of another area.
                8. The day before a hard session: nothing for the muscles that session uses.
                9. The time is within five minutes of what they asked.
                10. Every sentence of the "why" and every card name is true of the list under it. No invented biomechanics, no filler ("the first exercise of the card"), no
