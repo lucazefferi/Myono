@@ -86,23 +86,22 @@ class AnExerciseShowsItsPhotosTest {
                 .contains(">Partenza<").contains(">Arrivo<").contains(">Come si esegue<");
     }
 
+    /** Dal 04/12 (DA-FARE §120) le carte della scheda salvata sono quelle della creazione: la miniatura sta nella riga. */
     @Test
-    @DisplayName("sulla scheda: la miniatura al posto del numero, «Esercizio 1» sopra al nome, il foglio nella pagina")
+    @DisplayName("sulla scheda: la miniatura nella riga di ogni carta, il foglio nella pagina")
     void thePlanCardHasItsPhotos() {
         PlanExerciseView squat = squat();
         PlanExerciseView mine = mine();
         TrainingPlanView plan = GymPages.scheda("Gambe", squat, mine);
         String page = GymPages.planPage(new GymPages.Server().open(plan, null));
+        String[] cards = TemplatePages.element(page, "id=\"palestra\"").replaceAll("(?s)<template.*?</template>", "")
+                .split("<details class=\"plan-create-exercise-card\"", -1);
+        assertThat(cards).hasSize(3);
 
-        String first = TemplatePages.element(page, "id=\"exercise-" + squat.id() + "\"");
+        String first = TemplatePages.element(cards[1], "class=\"plan-create-exercise-summary");
         hasTheSquatPhotos(thumb(first));
-        assertThat(first).contains("<span class=\"exercise-order\" aria-hidden=\"true\">Esercizio 1</span>")
-                .doesNotContain("session-exercise-n");
-        assertThat(first.indexOf("exercise-thumb")).isLessThan(first.indexOf("exercise-order"));
-
-        String second = TemplatePages.element(page, "id=\"exercise-" + mine.id() + "\"");
-        hasTheDumbbell(thumb(second));
-        assertThat(second).contains(">Esercizio 2</span>");
+        assertThat(first.indexOf("exercise-thumb")).as("prima del nome").isLessThan(first.indexOf("Squat con bilanciere"));
+        hasTheDumbbell(thumb(TemplatePages.element(cards[2], "class=\"plan-create-exercise-summary")));
 
         hasThePhotoSheet(page);
     }

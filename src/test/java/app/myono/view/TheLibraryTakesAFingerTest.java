@@ -54,7 +54,7 @@ class TheLibraryTakesAFingerTest {
     void theExerciseLinesTakeAFinger() throws IOException {
         String css = read();
         assertThat(body(css, ".plan-read-how > summary")).contains("min-height: 44px");
-        assertThat(body(css, ".plan-read-item button.plan-read-trend")).contains("min-height: 44px");
+        assertThat(body(css, ":is(.plan-read-item, .plan-create-exercise-card) button.plan-read-trend")).contains("min-height: 44px");
     }
 
     /**

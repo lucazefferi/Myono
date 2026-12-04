@@ -338,13 +338,14 @@ class TheLoadTrendOpensFromTheCardTest {
     }
 
     /**
-     * <b>La voce c'è sotto ogni esercizio della scheda</b>, che dal 05/10 si legge e si modifica nello stesso posto:
+     * <b>La voce c'è sotto ogni esercizio della scheda</b>, che dal 05/10 si legge e si modifica nello stesso posto (dal 04/12
+     * nella carta della bozza):
      * <i>"ovunque ci sia un riferimento all'esercizio, storico, modifica, in esegui scheda"</i>. Fuori dal modulo della
      * carta, con {@code type="button"}: dentro, un bottone senza tipo sarebbe un invio, cioè premere «trend» salverebbe
      * la carta. E accanto al nome non c'è nessuna cifra.
      */
     @Test
-    @DisplayName("la carta della scheda ha la voce, fuori dal suo modulo, e il nome non ha numeri")
+    @DisplayName("la carta della scheda ha la voce, che non manda il modulo, e il nome non ha numeri")
     void thePlanCardHasTheEntry() {
         String html = scheda();
 
@@ -357,12 +358,11 @@ class TheLoadTrendOpensFromTheCardTest {
                 .contains("/trend\"")
                 .contains("hx-target=\"#trend-slot\"");
 
-        String fino = html.substring(0, voce);
-        assertThat(fino.lastIndexOf("<form")).as("l'ultimo modulo aperto prima della voce...")
-                .isLessThan(fino.lastIndexOf("</form>"));
-
-        int nome = html.indexOf("plan-line-name");
-        assertThat(html.substring(nome, html.indexOf("session-grid", nome)))
+        // Dal 04/12 (DA-FARE §120) la voce sta nella carta della bozza, dentro al suo modulo: per questo è type="button",
+        // che non manda niente. Accanto al nome, nella riga, nessuna cifra.
+        int nome = html.indexOf("data-plan-create-summary-name");
+        assertThat(nome).isGreaterThan(0);
+        assertThat(html.substring(nome, html.indexOf("</summary>", nome)))
                 .as("niente cifra accanto al nome")
                 .doesNotContain("trend-delta")
                 .doesNotContain("+10 kg");

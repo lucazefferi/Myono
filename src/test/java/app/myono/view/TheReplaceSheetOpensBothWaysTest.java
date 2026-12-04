@@ -64,19 +64,20 @@ class TheReplaceSheetOpensBothWaysTest {
         return new TrainingPlanService.Swap("Squat con bilanciere", CANDIDATES.similarTo(SQUAT));
     }
 
+    /**
+     * Dal 04/12 (DA-FARE §120) la pagina è la bozza, e un esercizio si cambia con il catalogo della sua carta: «Sostituisci»
+     * non c'è più sulla pagina. Il foglio dei simili, sotto, resta per una pagina aperta prima del rilascio (§120.1).
+     */
     @Test
-    @DisplayName("il comando c'è sotto l'esercizio del catalogo, e porta al foglio nelle due strade")
+    @DisplayName("sulla bozza l'esercizio si cambia con il catalogo della carta, e «Sostituisci» non c'è")
     void theCommandIsUnderACatalogueExercise() {
         PlanExerciseView squat = squat();
         TrainingPlanView plan = GymPages.scheda("Gambe", squat, mine());
         String page = GymPages.planPage(new GymPages.Server().open(plan, null));
 
-        assertThat(page.split("class=\"plan-read-replace\"", -1)).as("uno solo: il nome libero non ha simili")
-                .hasSize(2);
-        assertThat(page)
-                .contains("href=\"/plans/" + plan.id() + "?sostituisci=" + squat.id() + "#replace-" + squat.id() + "\"")
-                .contains("hx-get=\"/plans/" + plan.id() + "/exercises/" + squat.id() + "/similar\"")
-                .contains("hx-target=\"#trend-slot\"");
+        assertThat(page).doesNotContain("class=\"plan-read-replace\"").doesNotContain("/similar\"");
+        String draft = TemplatePages.element(page, "id=\"palestra\"").replaceAll("(?s)<template.*?</template>", "");
+        assertThat(draft.split("class=\"orb-x catalog-browse\"", -1)).as("i cursori in ogni carta").hasSize(3);
     }
 
     @Test

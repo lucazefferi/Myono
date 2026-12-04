@@ -13710,8 +13710,8 @@ h3.session-exercise-name {
 /* La voce in fondo all'esercizio della scheda in lettura. Il selettore porta l'antenato e non solo
    la classe: button[class] da' a ogni bottone con una classe la faccia metallica e vale 0-1-1,
    tanto quanto button.plan-read-trend, e a parita' vince la regola che viene dopo - che e' quella,
-   mille righe piu' in giu'. */
-.plan-read-item button.plan-read-trend {
+   mille righe piu' in giu'. Dal 04/12 anche nella carta della bozza della palestra (DA-FARE §120). */
+:is(.plan-read-item, .plan-create-exercise-card) button.plan-read-trend {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -13728,7 +13728,7 @@ h3.session-exercise-name {
   text-align: left;
   cursor: pointer;
 }
-.plan-read-item button.plan-read-trend .microlbl { margin: 0; }
+:is(.plan-read-item, .plan-create-exercise-card) button.plan-read-trend .microlbl { margin: 0; }
 /* «Sostituisci», la voce sotto il trend (05/10): la stessa riga, ma un collegamento, perche' senza script porta al
    foglio aperto dal server - il trend senza script non c'e'. */
 .plan-read-item a.plan-read-replace {

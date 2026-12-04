@@ -1415,6 +1415,130 @@ public class TrainingPlanService {
     }
 
     /**
+     * «Salva modifiche» → «Applica a questa scheda» per la palestra (04/12, DA-FARE §120; Luca: <i>«un bottone "salva modifiche"
+     * che appare solo quando si modifica qualcosa, salvando deve chiedere se crearne una nuova con le modifiche o applicare le
+     * modifiche a quella»</i>, per <i>«tutte le schede in app, anche schede palestra»</i>). Arriva la scheda intera, nel suo
+     * ordine, come la scrive l'editor della creazione: un esercizio con l'id di una voce della scheda la riscrive - il nome con
+     * il suo collegamento al catalogo, le note, le serie per id - e tiene il suo id, cioè la storia dei carichi e la lettura dei
+     * muscoli; una riga senza id è una voce nuova, con i chili dell'ultima volta nelle serie vuote; una voce che il modulo non
+     * manda se ne va. Lo stesso per le serie di una voce.
+     * Tutto o niente, con i limiti di {@link #saveAll}: un numero fuori misura rifiuta, e niente è scritto. Un id che non è della
+     * scheda non si trova, e la sua riga è una voce nuova: il controllo dell'atleta è nella lettura della scheda.
+     *
+     * @return perché niente è scritto, o vuoto se è scritto (o se la scheda non è dell'atleta, o non è di palestra)
+     */
+    @Transactional
+    public Optional<Refusal> rewriteGym(UUID userId, UUID planId, PlanSaveForm form) {
+        Optional<TrainingPlan> found = plans.findByIdAndUserId(planId, userId);
+        if (found.isEmpty() || found.get().getSport().usesBlocks() || form == null) {
+            return Optional.empty();
+        }
+        Optional<Refusal> refused = refusalOf(form);
+        if (refused.isPresent()) {
+            return refused;
+        }
+        List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null ? List.of() : form.getExercises().stream()
+                .filter(java.util.Objects::nonNull).limit(WorkoutSessionService.MAX_EXERCISES_PER_SESSION).toList();
+        if (rows.isEmpty()) {
+            return Optional.of(new Refusal("plan.refused.keepOne", null));
+        }
+        TrainingPlan plan = found.get();
+        String name = clean(form.getName(), plan.getName(), TextLimits.PLAN_NAME);
+        if (!name.equals(plan.getName())) {
+            plan.rename(name);
+        }
+        java.util.Set<UUID> kept = new java.util.HashSet<>();
+        rows.stream().map(PlanSaveForm.ExerciseRow::getId)
+                .filter(id -> id != null && plan.exercise(id).isPresent()).forEach(kept::add);
+        plan.getExercises().stream().map(TrainingPlanExercise::getId).filter(id -> !kept.contains(id)).toList()
+                .forEach(plan::removeExercise);
+        List<UUID> order = new ArrayList<>();
+        java.util.Set<UUID> written = new java.util.HashSet<>();
+        Map<app.myono.dto.ExerciseKey, List<BigDecimal>> read = new java.util.HashMap<>();
+        for (PlanSaveForm.ExerciseRow row : rows) {
+            UUID id = row.getId();
+            TrainingPlanExercise item;
+            boolean fresh = !(id != null && kept.contains(id) && written.add(id));
+            if (!fresh) {
+                item = plan.exercise(id).orElseThrow();
+                String before = item.getName();
+                app.myono.dto.ExerciseKey was = app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), before);
+                item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
+                links.follow(item, before, row.getCatalogId(), userId);
+                if (!app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), item.getName()).equals(was)) {
+                    item.setCoachRaiseStep(null);
+                }
+            } else {
+                item = addNamed(plan, userId, row.getName(), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES),
+                        row.getCatalogId());
+            }
+            writeTheSets(item, row);
+            if (fresh) {
+                // Una voce nuova, come «+ Aggiungi esercizio» della carta di prima: se l'esercizio è già stato fatto, i chili
+                // dell'ultima volta nelle serie lasciate vuote. Una voce che resta no: un carico tolto a mano resta tolto.
+                loadsOfLastTime(userId, item, read);
+            }
+            order.add(item.getId());
+        }
+        plan.reorderExercises(order);
+        exercisesWritten(userId);
+        events.publishEvent(new ScheduleSaved(userId, planId));
+        log.info("Gym plan {} rewritten: {} exercises", plan.getId(), rows.size());
+        return Optional.empty();
+    }
+
+    /**
+     * Le serie di una voce come le manda il modulo intero ({@link #rewriteGym}): quelle con l'id di una serie della voce si
+     * riscrivono, le altre si aggiungono in fondo, e quelle che il modulo non manda se ne vanno. Almeno una resta.
+     */
+    private void writeTheSets(TrainingPlanExercise item, PlanSaveForm.ExerciseRow row) {
+        List<PlanSaveForm.SetRow> sets = row.getSets() == null ? List.of() : row.getSets().stream()
+                .filter(java.util.Objects::nonNull).limit(WorkoutSessionService.MAX_SETS_PER_EXERCISE).toList();
+        java.util.Set<UUID> kept = new java.util.HashSet<>();
+        sets.stream().map(PlanSaveForm.SetRow::getId).filter(id -> id != null && item.set(id).isPresent())
+                .forEach(kept::add);
+        item.getSets().stream().map(app.myono.model.TrainingPlanSet::getId).filter(id -> !kept.contains(id)).toList()
+                .forEach(item::removeSet);
+        java.util.Set<UUID> written = new java.util.HashSet<>();
+        for (PlanSaveForm.SetRow setRow : sets) {
+            String reps = clean(setRow.getReps(), null, TextLimits.SET_REPS);
+            BigDecimal weight = app.myono.dto.SetFields.weightKg(setRow.getWeightKg());
+            app.myono.dto.SetFields.Rest typedRest = planRestOrNone(setRow.getRestSeconds());
+            Short restSeconds = rest.fillIfMissing(reps, typedRest.seconds());
+            if (setRow.getId() != null && kept.contains(setRow.getId()) && written.add(setRow.getId())) {
+                item.set(setRow.getId()).ifPresent(value -> value.update(reps, weight, restSeconds, typedRest.upTo()));
+            } else {
+                item.addSet(ids.newId(), reps, weight, restSeconds, typedRest.upTo());
+            }
+        }
+        if (item.getSets().isEmpty()) {
+            item.addSet(ids.newId(), null, null, null);
+        }
+    }
+
+    /**
+     * «Salva modifiche» → «Crea una nuova scheda» per la palestra (04/12): una scheda nuova con quello che c'è nel modulo, con
+     * le regole e il tetto della creazione ({@link #createStarted}); quella aperta resta com'era. Gli id delle righe non contano.
+     * Prima, i limiti di «Applica» ({@link #refusalOf}): la creazione legge un numero fuori misura come «niente», e la copia
+     * avrebbe perso un carico scritto male invece di dirlo.
+     *
+     * @return la scheda nata; o la frase del rifiuto, quella del tetto delle schede, o nessuna delle due se la scheda di partenza
+     *         non è dell'atleta
+     */
+    @Transactional
+    public BlocksCreated copyGym(UUID userId, UUID planId, PlanSaveForm form) {
+        if (form == null || plans.findByIdAndUserId(planId, userId).filter(plan -> !plan.getSport().usesBlocks()).isEmpty()) {
+            return new BlocksCreated(null, null);
+        }
+        Optional<Refusal> refused = refusalOf(form);
+        if (refused.isPresent()) {
+            return new BlocksCreated(null, refused.get().messageKey());
+        }
+        return createStarted(userId, form).map(id -> new BlocksCreated(id, null))
+                .orElseGet(() -> new BlocksCreated(null, "plan.copy.full"));
+    }
+
+    /**
      * Perché il foglio non si salva così com'è: la frase da mostrare, e l'esercizio da aprire perché
      * la si trovi accanto al campo (null quando il campo è il nome della scheda, in cima al foglio).
      */

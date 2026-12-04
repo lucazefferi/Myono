@@ -666,7 +666,12 @@ quella»*). Niente parte da solo: i comandi di un blocco (serie, blocchi, Duplic
 `save-bar :: floating` compare al primo cambio, e il suo bottone apre il foglio della scelta, i cui due bottoni mandano il
 modulo con `saveAs` (`this`, `new`). **In quel modulo nessun bottone porta `name="command"`**: lo script lo fermerebbe e
 aprirebbe la scelta, cioè un «+ serie» che chiede dove salvare (lo era la X di una serie il 04/12; `theBlocksAreOneForm`).
-Un comando nuovo di un blocco è di `type="button"`, nello script, come nella creazione. La palestra non è ancora così.
+Un comando nuovo di un blocco è di `type="button"`, nello script, come nella creazione. **Dal 04/12 anche la palestra**: la sua
+scheda salvata è l'editor della creazione (`plan-create :: exerciseEditor`, con gli id delle voci e delle serie da
+`TrainingPlanView.gymDraft()`), salvato intero su `POST /plans/{id}/gym`. **Quello che l'editor usa sta nell'editor**: gli stampi
+`<template>` di una carta e di una serie erano nel passo della creazione, e sulla scheda salvata «+ Aggiungi serie» non trovava
+niente da clonare, senza un errore (`PlanAddExerciseTest.theSavedPlanAddsLikeTheWizard`). E il foglio della scelta si chiude se la
+validazione ferma l'invio, o resta sopra alla frase.
 
 **I segni sono tre e non hanno niente dietro: `+`, `×`, la penna.** Puliti, nel colore dell'accento,
 **mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. Venti pixel e

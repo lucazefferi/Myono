@@ -35,8 +35,10 @@ import app.myono.view.TemplatePages;
  * banda solo quello che il server ha cambiato (il nome standard, il recupero riempito); un comando della carta torna
  * con la carta sola; aggiungere, togliere e spostare un esercizio tornano con la scheda. Senza script ogni strada
  * torna alla carta con un redirect. Le viste si rendono con il risolutore vero ({@code TemplatePages.view}): un
- * frammento reso a mano non prova che il controller lo possa restituire. E un legame fra due file si prova sui due
- * lati: ogni id che una risposta nomina c'e' nella pagina.
+ * frammento reso a mano non prova che il controller lo possa restituire.
+ *
+ * <p>Dal 04/12 (DA-FARE §120) la carta di palestra non si salva più da sola: la pagina è la bozza della creazione fino a
+ * «Salva modifiche». Le strade di ogni carta restano per una pagina aperta prima del rilascio, e qui si provano ancora.
  */
 class ThePlanIsEditedWhereItIsReadTest {
 
@@ -74,41 +76,45 @@ class ThePlanIsEditedWhereItIsReadTest {
         return ids;
     }
 
+    /**
+     * Dal 04/12 (DA-FARE §120) la pagina è la bozza: un modulo solo, quello della creazione, che non parte da solo e va a
+     * «Salva modifiche»; ogni carta porta l'id della sua voce, il nome e la nota. Il titolo resta un campo che si salva da
+     * solo. Il solo foglio che modifica è la scelta «Applica a questa» / «Crea una nuova».
+     */
     @Test
-    @DisplayName("la pagina: una carta per esercizio, che e' il suo modulo, il titolo e' un campo, e niente foglio")
+    @DisplayName("la pagina: la bozza della creazione, una carta per esercizio con il suo id, il titolo e' un campo")
     void thePageIsTheForm() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.forzaA();
         String page = GymPages.planPage(server.open(plan, null));
 
-        // Il solo foglio e' quello delle foto di un esercizio (26/10), che non modifica niente.
-        String sheets = page.replace(TemplatePages.element(page, "id=\"exercise-photo\""), "");
+        // I fogli: le foto di un esercizio (26/10), che non modifica niente, e la scelta di dove vanno le modifiche.
+        String choice = TemplatePages.element(page, "id=\"blocks-save-choice\"");
+        assertThat(choice).contains("form=\"palestra\"").contains("value=\"this\"").contains("value=\"new\"");
+        String sheets = page.replace(TemplatePages.element(page, "id=\"exercise-photo\""), "").replace(choice, "");
         assertThat(sheets).doesNotContain("<dialog").doesNotContain("modifica=").doesNotContain("id=\"plan-edit\"")
                 .doesNotContain("data-plan-edit");
         assertThat(TemplatePages.element(page, "data-plan-title")).contains("name=\"name\"")
                 .contains("action=\"/plans/" + plan.id() + "/save\"");
-        for (PlanExerciseView exercise : plan.exercises()) {
-            String li = TemplatePages.element(page, "id=\"exercise-" + exercise.id() + "\"");
-            String form = TemplatePages.element(li, "data-plan-line");
-            assertThat(form).contains("action=\"/plans/" + plan.id() + "/save\"")
-                    .contains("hx-trigger=\"change, catalog-picked, submit\"")
-                    .contains("name=\"exercises[0].id\" value=\"" + exercise.id() + "\"")
-                    .contains("name=\"exercises[0].name\"")
-                    .as("la nota sempre nel modulo, anche chiusa: un salvataggio senza la cancellava")
-                    .contains("name=\"exercises[0].notes\"");
-            String remove = TemplatePages.element(li, "plan-line-remove");
-            assertThat(remove).as("la X dell'esercizio, in un modulo suo, con la domanda")
-                    .contains("/exercises/" + exercise.id() + "/delete").contains("data-confirm=");
-            assertThat(form).as("e fuori da quello della carta: un modulo dentro a un modulo il browser lo butta")
-                    .doesNotContain("plan-line-remove");
-            // «Il bottone aggiorna la scheda non funziona» (il foglio di prima): un campo storto dentro a una piega
-            // chiusa ferma l'invio, e il browser non lo puo' nemmeno mostrare. Nella piega c'e' solo la nota, che
-            // non ha niente che il browser rifiuti.
-            assertThat(TemplatePages.element(form, "plan-read-how")).contains("<textarea")
-                    .doesNotContainPattern("\\s(required|pattern|min|max|step)[\\s=>]");
+
+        String draft = TemplatePages.element(page, "id=\"palestra\"");
+        assertThat(draft).startsWith("<form id=\"palestra\"").contains("action=\"/plans/" + plan.id() + "/gym\"")
+                .as("niente parte da solo").doesNotContain("hx-trigger").doesNotContain("hx-post");
+        assertThat(draft.substring(1)).as("un modulo dentro a un modulo il browser lo butta").doesNotContain("<form");
+        String cards = draft.replaceAll("(?s)<template.*?</template>", "");
+        for (int i = 0; i < plan.exercises().size(); i++) {
+            PlanExerciseView exercise = plan.exercises().get(i);
+            assertThat(cards).contains("name=\"exercises[" + i + "].id\" value=\"" + exercise.id() + "\"")
+                    .contains("name=\"exercises[" + i + "].name\"")
+                    .as("la nota sempre nel modulo: un salvataggio senza la cancellava")
+                    .contains("name=\"exercises[" + i + "].notes\"");
+            for (int j = 0; j < exercise.sets().size(); j++) {
+                assertThat(cards).containsPattern(Pattern.quote("name=\"exercises[" + i + "].sets[" + j + "].id\"") + "\\s+"
+                        + Pattern.quote("value=\"" + exercise.sets().get(j).id() + "\""));
+            }
         }
         // Un ?riordina= che non e' «1» (scritto a mano) rende la scheda, non la vista che riordina.
-        assertThat(GymPages.planPage(server.open(plan, "true"))).contains("data-plan-line");
+        assertThat(GymPages.planPage(server.open(plan, "true"))).contains("id=\"palestra\"");
     }
 
     @Test
@@ -165,12 +171,8 @@ class ThePlanIsEditedWhereItIsReadTest {
         server.controller.save(plan.id(), title, null, "true", titled, new RedirectAttributesModelMap(), NO_RESPONSE);
         assertThat(oobIds(TemplatePages.view(TrainingPlanController.SAVED_ANSWER, new HashMap<>(titled))))
                 .containsExactly("plan-title-error");
-
-        // Ogni passeggero ha il suo posto nella pagina.
-        String page = GymPages.planPage(server.open(plan, null));
-        for (String id : oobIds(answer)) {
-            assertThat(page).as(id).contains("id=\"" + id + "\"");
-        }
+        // I posti di questi passeggeri li ha la pagina di prima del 04/12, per cui la strada resta (DA-FARE §120): la pagina
+        // nuova è la bozza, che si salva intera (thePageIsTheForm).
     }
 
     /**
@@ -202,10 +204,8 @@ class ThePlanIsEditedWhereItIsReadTest {
         assertThat(oobIds(answer)).contains("set-" + first.id() + "-weight", "set-" + second.id() + "-weight")
                 .doesNotContain("set-" + typed.id() + "-weight");
         assertThat(answer).contains("name=\"exercises[0].sets[0].weightKg\"").contains("value=\"60\"");
-        String page = GymPages.planPage(server.open(plan, null));
-        for (String id : oobIds(answer)) {
-            assertThat(page).as(id).contains("id=\"" + id + "\"");
-        }
+        // I posti di questi passeggeri li ha la pagina di prima del 04/12, per cui la strada resta (DA-FARE §120): la pagina
+        // nuova è la bozza, che si salva intera (thePageIsTheForm).
     }
 
     @Test

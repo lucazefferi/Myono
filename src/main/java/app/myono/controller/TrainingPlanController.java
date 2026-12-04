@@ -1584,6 +1584,50 @@ public class TrainingPlanController {
                 .orElse(null));
     }
 
+    /**
+     * «Salva modifiche» della scheda di palestra (04/12, DA-FARE §120): la scheda intera, applicata a questa
+     * ({@link TrainingPlanService#rewriteGym}) o in una nuova ({@link TrainingPlanService#copyGym}), come le schede a blocchi. Un
+     * rifiuto torna alla scheda con la frase; al tetto delle schede, la frase del tetto.
+     */
+    @PostMapping("/plans/{planId}/gym")
+    public String saveGymDraft(@PathVariable UUID planId, @ModelAttribute PlanSaveForm form,
+            @RequestParam(name = "saveAs", required = false) String saveAs, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        if ("new".equals(saveAs)) {
+            TrainingPlanService.BlocksCreated created = plans.copyGym(userId, planId, form);
+            if (created.planId() != null) {
+                redirect.addFlashAttribute("savedKey", "saved.plan");
+                return "redirect:/plans/" + created.planId();
+            }
+            if (created.refusal() == null) {
+                return "redirect:/plans/" + planId;
+            }
+            redirect.addFlashAttribute(BUILDER_ERROR, created.refusal());
+            redirect.addFlashAttribute("gymTyped", app.myono.dto.SavedGymDraft.typed(form));
+            return "redirect:/plans/" + planId + "#plan-read";
+        }
+        Optional<TrainingPlanService.Refusal> refused = plans.rewriteGym(userId, planId, form);
+        if (refused.isPresent()) {
+            redirect.addFlashAttribute(BUILDER_ERROR, refused.get().messageKey());
+            redirect.addFlashAttribute("gymTyped", app.myono.dto.SavedGymDraft.typed(form));
+            redirect.addFlashAttribute("draftOpen", refusedAt(form, refused.get().exerciseId()));
+        } else {
+            redirect.addFlashAttribute("savedKey", "saved.plan");
+        }
+        return "redirect:/plans/" + planId + "#plan-read";
+    }
+
+    /** Il posto nel modulo della carta respinta, da aprire perché la frase si legga accanto al campo; null per il titolo. */
+    static Integer refusedAt(PlanSaveForm form, UUID exerciseId) {
+        List<PlanSaveForm.ExerciseRow> rows = form.getExercises() == null ? List.of() : form.getExercises();
+        for (int i = 0; exerciseId != null && i < rows.size(); i++) {
+            if (rows.get(i) != null && exerciseId.equals(rows.get(i).getId())) {
+                return i;
+            }
+        }
+        return null;
+    }
+
     /** Una scheda che non c'e' piu', a una richiesta HTMX: a «Scegli la scheda» con HX-Redirect, mai un redirect:. */
     private static String goneToTheChoice(HttpServletResponse response) {
         response.setHeader("HX-Redirect", "/allenamento");

@@ -112,21 +112,25 @@ class TheCatalogSheetTest {
                 .map(match -> match.group(1)).toList();
     }
 
+    /**
+     * Dal 04/12 (DA-FARE §120) la scheda salvata è la bozza della creazione: il «+» manda le scelte alle carte
+     * (data-catalog-cards), come in creazione, e i cursori accanto al nome al campo accanto (data-catalog-for vuoto).
+     */
     @Test
     @DisplayName("la scheda: il «+» e i cursori aprono il foglio, e quello che riceve la scelta è nella pagina")
     void theScheduleOpensItAndReceivesTheChoice() {
         PlanExerciseView bench = new PlanExerciseView(UUID.randomUUID(), "Panca piana con bilanciere", null,
                 List.of(GymPages.serie(1, "8", "80", 90)), BENCH);
         String page = GymPages.planPage(new GymPages.Server().open(GymPages.scheda("Spinta", bench), null));
-        String add = TemplatePages.element(page, "data-plan-add-exercise");
-        assertThat(add).contains("data-catalog-adds")
-                .contains("data-catalog-open=\"/esercizi/scegli?modo=tanti\"")
-                .contains("data-catalog-eyebrow=\"Spinta\"");
-        String browse = TemplatePages.element(page, "class=\"orb-x catalog-browse\"");
-        String field = "exercise-" + bench.id() + "-name";
-        assertThat(browse).contains("data-catalog-open=\"/esercizi/scegli?modo=uno\"")
-                .contains("data-catalog-for=\"" + field + "\"")
+        String draft = TemplatePages.element(page, "id=\"palestra\"").replaceAll("(?s)<template.*?</template>", "");
+        int at = draft.indexOf("data-plan-create-add-exercise");
+        assertThat(at).isPositive();
+        String add = draft.substring(draft.lastIndexOf("<button", at), draft.indexOf(">", at));
+        assertThat(add).contains("data-catalog-cards").contains("data-catalog-open=\"/esercizi/scegli?modo=tanti\"");
+        String browse = TemplatePages.element(draft, "class=\"orb-x catalog-browse\"");
+        assertThat(browse).contains("data-catalog-open=\"/esercizi/scegli?modo=uno\"").contains("data-catalog-for=\"\"")
                 .contains("aria-label=\"Sfoglia il catalogo con i filtri\"");
-        assertThat(page).as("il campo che riceve la scelta, con il suo id").contains("id=\"" + field + "\"");
+        assertThat(TemplatePages.element(draft, "class=\"catalog-browse-row\"")).as("il campo accanto, che riceve la scelta")
+                .contains("data-catalog-field").contains("data-catalog-id");
     }
 }

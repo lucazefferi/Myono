@@ -106,6 +106,130 @@
             This is what Myono proposes. Change anything before you create it.
         </p>
 
+        <th:block th:replace="~{fragments/plan-create :: exerciseEditor}"></th:block>
+
+
+        <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Myono si mette anche in calendario. Dal 03/11
+             (Luca: «Mettila anche in calendario anche in guidata») nel piano dell'atleta, una strada sola: la casella dice
+             dove va - nel piano con la palestra, per nome, o in un piano nuovo da «Nuovo piano». Solo sotto una proposta:
+             la scheda scritta a mano non ha passi prima. */-->
+        <label class="gym-calendar" th:if="${calendarShown == true and editingCard == null}">
+            <input type="checkbox" name="gymCalendar" value="true" checked>
+            <span th:if="${calendarPlan != null}" th:text="#{plan.brief.calendar.plan(${calendarPlan}, 1)}">
+                Put it on the calendar too, in your plan «Base»: it takes the place of its gym sessions.</span>
+            <span th:unless="${calendarPlan != null}" th:text="#{plan.brief.calendar.newPlan(1)}">
+                Put it on the calendar too: next I open «New plan» with the gym and this card already chosen.</span>
+        </label>
+
+        <div class="plan-create-nav" th:if="${editingCard == null}">
+            <button class="btn btn-secondary" type="button" data-plan-create-back
+                    th:text="#{plan.add.back}">Back</button>
+            <button class="btn btn-primary" type="submit"
+                    th:text="#{plan.createWizard.finish}">Create schedule</button>
+        </div>
+
+        <!--/*
+          Una scheda della proposta nell'editor («Modifica o integra questa scheda», 14/10): non si crea da qui. «Salva questa
+          scheda» la rimette nella proposta, letta dal server (TrainingPlanService.editedCard), e torna alle linguette su di
+          lei; «Torna alla proposta» non cambia niente. Le schede si creano tutte insieme, dalle linguette. hx-validate: il
+          carico e il recupero hanno la forma del server, e uno che non si legge si dice sotto il campo invece di partire.
+        */-->
+        <th:block th:if="${editingCard != null}">
+            <p class="alert alert-error" role="alert" th:if="${proposalError != null}" data-arrive-here="true"
+               th:text="#{${proposalError}}">Nothing was saved.</p>
+            <div class="plan-create-nav">
+                <button class="btn btn-secondary" type="submit" formnovalidate name="proposalTab"
+                        th:value="${editingCard}"
+                        th:formaction="@{/plans/new/proposal}"
+                        th:hx-post="@{/plans/new/proposal}" hx-target="#plan-create-steps" hx-swap="outerHTML"
+                        th:text="#{plan.brief.backToProposal}">Back to the proposal</button>
+                <button class="btn btn-primary" type="submit"
+                        th:formaction="@{'/plans/new/proposal/' + ${editingCard}}"
+                        th:hx-post="@{'/plans/new/proposal/' + ${editingCard}}" hx-validate="true"
+                        hx-target="#plan-create-steps" hx-swap="outerHTML"
+                        th:text="#{plan.brief.saveCard}">Save this card</button>
+            </div>
+        </th:block>
+    </fieldset>
+
+    <!--/*
+      ---------- più schede proposte dal builder (04/10) ----------
+
+      Una linguetta per giorno, la scheda sotto: il nome, «Perché questa scheda», gli esercizi con serie e
+      ripetizioni. Le linguette sono radio e il foglio di stile mostra la scheda della linguetta accesa
+      (:has, nessuno script); senza :has si leggono tutte di seguito. Si creano insieme, e si correggono
+      dopo una per una come ogni scheda: un editor per scheda, su un telefono, sono tre pagine in una.
+      Le schede create sono quelle della sessione (il controller), non i testi di questa pagina.
+    */-->
+    <fieldset class="plan-create-step gym-proposal" data-plan-create-step="cards" th:if="${proposal != null}">
+        <legend class="plan-create-step-title"
+                th:text="#{plan.brief.proposalTitle(${#lists.size(proposal)})}">Your 3 cards</legend>
+        <p class="plan-create-step-copy" th:text="#{plan.brief.proposalCopy}">
+            Myono's proposal. They are created together; you change each one afterwards, like any card.</p>
+
+        <div class="gym-tabs">
+            <label class="gym-tab" th:each="card, row : ${proposal}">
+                <input type="radio" name="gymTab" th:value="${row.index}"
+                       th:checked="${row.index == (proposalTab ?: 0)}">
+                <small th:if="${cardDays != null}" th:text="${cardDays[row.index]}">Tue</small>
+                <span th:text="${card.name()}">Push</span>
+            </label>
+        </div>
+
+        <div class="gym-card card" th:each="card, row : ${proposal}" th:attr="data-tab=${row.index}">
+            <h3 class="gym-card-name" th:text="${card.name()}">Push</h3>
+            <div class="plan-create-why" th:if="${card.summary() != null and !#strings.isEmpty(card.summary())}">
+                <span class="plan-create-why-label" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
+                <p th:text="${card.summary()}">Two or three sentences.</p>
+            </div>
+            <ol class="gym-card-exercises">
+                <li th:each="exercise : ${card.exercises()}">
+                    <span th:text="${exercise.name()}">Bench press</span>
+                    <span class="gym-card-sets"
+                          th:with="reps=${exercise.sets().isEmpty() ? null : exercise.sets()[0].reps()}"
+                          th:text="${reps == null or #strings.isEmpty(reps)} ? #{plan.brief.setsOnly(${#lists.size(exercise.sets())})}
+                                   : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
+                </li>
+            </ol>
+            <!--/* Luca, 14/10: «comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a
+                 quello durante esecuzione per aggiungere esercizi rep e rest». Apre questa scheda nell'editor della
+                 creazione - le serie RIP, KG e SEC dell'esecuzione, il menu del catalogo, «Aggiungi esercizio» - e la
+                 proposta resta in sessione finché non si creano tutte. */-->
+            <button class="btn btn-secondary gym-card-edit" type="submit" formnovalidate
+                    th:formaction="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
+                    th:hx-post="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
+                    hx-target="#plan-create-steps" hx-swap="outerHTML"
+                    th:text="#{plan.brief.editCard}">Change or add to this card</button>
+        </div>
+
+        <label class="gym-calendar" th:if="${calendarShown == true}" th:with="many=${#lists.size(proposal)}">
+            <input type="checkbox" name="gymCalendar" value="true" checked>
+            <span th:if="${calendarPlan != null}" th:text="#{plan.brief.calendar.plan(${calendarPlan}, ${many})}">
+                Put them on the calendar too, in your plan «Base»: they take the place of its gym sessions.</span>
+            <span th:unless="${calendarPlan != null}" th:text="#{plan.brief.calendar.newPlan(${many})}">
+                Put them on the calendar too: next I open «New plan» with the gym and these cards already chosen.</span>
+        </label>
+
+        <div class="plan-create-nav">
+            <button class="btn btn-secondary" type="button" data-plan-create-back
+                    th:text="#{plan.add.back}">Back</button>
+            <button class="btn btn-primary" type="submit" formnovalidate
+                    th:attr="formaction=@{/plans/new/all}"
+                    th:text="#{plan.brief.createAll(${#lists.size(proposal)})}">Create the 3 cards</button>
+        </div>
+    </fieldset>
+</div>
+
+<!--/*
+  ---------- l'elenco degli esercizi dell'editor ----------
+
+  Della creazione guidata (il passo «Scheda», sopra) e dal 04/12 della scheda di palestra salvata, in bozza fino a «Salva
+  modifiche» (plan-builder :: builder, DA-FARE §120): le righe strette, una carta per esercizio con le serie, «+ Aggiungi
+  esercizio» dal catalogo. Senza parametri, con ${draft} dal modello; sulla scheda salvata anche ${draftIds} e ${draftSetIds},
+  gli id delle voci e delle serie, che «Applica a questa» usa per riscriverle, e dopo un rifiuto ${draftOpen}, la carta da
+  aprire perché la frase si legga accanto al campo.
+*/-->
+<th:block th:fragment="exerciseEditor">
         <!--/* Le righe strette (04/12, Luca: «E scheda palestra a righe strette»): una riga per esercizio, un esercizio aperto alla
              volta (app.js, wireAccordion); aperto da sé solo quando è uno. */-->
         <div class="plan-create-exercise-list is-glance" data-plan-create-exercise-list>
@@ -114,7 +238,7 @@
                  del ciclo esista. Qui non c'è nessuna inclusione, ma la forma resta quella sicura. */-->
             <details class="plan-create-exercise-card" data-plan-create-exercise-row
                      th:each="ex, exRow : ${draft.exercises()}"
-                     th:attr="open=${exRow.size == 1} ? 'open' : null">
+                     th:attr="open=${exRow.size == 1 or exRow.index == draftOpen} ? 'open' : null">
                 <summary class="plan-create-exercise-summary has-thumb">
                     <!--/* La miniatura (26/10, Luca: «Le miniature devono stare anche in creazione scheda»): quella
                          dell'esercizio che la carta ha adesso. Il nome si cambia qui senza passare dal server, quindi
@@ -140,6 +264,10 @@
                 </summary>
 
                 <div class="plan-create-exercise-body">
+                    <!--/* L'id della voce, sulla scheda salvata (04/12, la bozza della palestra): «Applica a questa» la riscrive
+                         per id, e la voce tiene la storia dei carichi. Lo script lo rinumera; una carta nuova non ce l'ha. */-->
+                    <input type="hidden" data-plan-create-exercise-id th:if="${draftIds != null}"
+                           th:name="'exercises[' + ${exRow.index} + '].id'" th:value="${draftIds[exRow.index]}">
                     <label class="plan-create-field plan-create-exercise-name">
                         <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
                         <!--/* I cursori accanto al nome (25/11, il mock A dei filtri): il catalogo con i filtri, e la scelta
@@ -196,6 +324,9 @@
                             <div th:replace="~{fragments/plan-create :: setHeads}"></div>
                             <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row
                                  th:each="set, setRow : ${ex.sets()}">
+                                <input type="hidden" data-plan-create-set-id th:if="${draftSetIds != null}"
+                                       th:name="'exercises[' + ${exRow.index} + '].sets[' + ${setRow.index} + '].id'"
+                                       th:value="${draftSetIds[exRow.index][setRow.index]}">
                                 <th:block th:replace="~{fragments/plan-create :: setRow(
                                         'exercises[' + ${exRow.index} + '].sets['
                                                      + ${setRow.index} + '].',
@@ -232,6 +363,19 @@
                         </p>
                     </div>
 
+                    <!--/* L'andamento della voce, sulla scheda salvata (04/12): legge e basta, quindi sta anche nella bozza. */-->
+                    <th:block th:if="${draftIds != null and draftIds[exRow.index] != null}"
+                              th:with="lineId=${draftIds[exRow.index]}">
+                        <button class="session-trend-entry plan-read-trend" type="button"
+                                th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${lineId} + '/trend'}"
+                                hx-target="#trend-slot" hx-swap="innerHTML" hx-disabled-elt="this">
+                            <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+                            <th:block th:with="andamento=${trends?.get(lineId)}">
+                                <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
+                            </th:block>
+                            <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+                        </button>
+                    </th:block>
                     <div class="plan-create-remove-exercise-wrap">
                         <button class="badge-delete plan-create-remove-exercise" type="button"
                                 data-plan-create-remove-exercise
@@ -351,117 +495,7 @@
                         setRow(null, null, 1, 1)}"></th:block>
             </div>
         </template>
-
-        <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Myono si mette anche in calendario. Dal 03/11
-             (Luca: «Mettila anche in calendario anche in guidata») nel piano dell'atleta, una strada sola: la casella dice
-             dove va - nel piano con la palestra, per nome, o in un piano nuovo da «Nuovo piano». Solo sotto una proposta:
-             la scheda scritta a mano non ha passi prima. */-->
-        <label class="gym-calendar" th:if="${calendarShown == true and editingCard == null}">
-            <input type="checkbox" name="gymCalendar" value="true" checked>
-            <span th:if="${calendarPlan != null}" th:text="#{plan.brief.calendar.plan(${calendarPlan}, 1)}">
-                Put it on the calendar too, in your plan «Base»: it takes the place of its gym sessions.</span>
-            <span th:unless="${calendarPlan != null}" th:text="#{plan.brief.calendar.newPlan(1)}">
-                Put it on the calendar too: next I open «New plan» with the gym and this card already chosen.</span>
-        </label>
-
-        <div class="plan-create-nav" th:if="${editingCard == null}">
-            <button class="btn btn-secondary" type="button" data-plan-create-back
-                    th:text="#{plan.add.back}">Back</button>
-            <button class="btn btn-primary" type="submit"
-                    th:text="#{plan.createWizard.finish}">Create schedule</button>
-        </div>
-
-        <!--/*
-          Una scheda della proposta nell'editor («Modifica o integra questa scheda», 14/10): non si crea da qui. «Salva questa
-          scheda» la rimette nella proposta, letta dal server (TrainingPlanService.editedCard), e torna alle linguette su di
-          lei; «Torna alla proposta» non cambia niente. Le schede si creano tutte insieme, dalle linguette. hx-validate: il
-          carico e il recupero hanno la forma del server, e uno che non si legge si dice sotto il campo invece di partire.
-        */-->
-        <th:block th:if="${editingCard != null}">
-            <p class="alert alert-error" role="alert" th:if="${proposalError != null}" data-arrive-here="true"
-               th:text="#{${proposalError}}">Nothing was saved.</p>
-            <div class="plan-create-nav">
-                <button class="btn btn-secondary" type="submit" formnovalidate name="proposalTab"
-                        th:value="${editingCard}"
-                        th:formaction="@{/plans/new/proposal}"
-                        th:hx-post="@{/plans/new/proposal}" hx-target="#plan-create-steps" hx-swap="outerHTML"
-                        th:text="#{plan.brief.backToProposal}">Back to the proposal</button>
-                <button class="btn btn-primary" type="submit"
-                        th:formaction="@{'/plans/new/proposal/' + ${editingCard}}"
-                        th:hx-post="@{'/plans/new/proposal/' + ${editingCard}}" hx-validate="true"
-                        hx-target="#plan-create-steps" hx-swap="outerHTML"
-                        th:text="#{plan.brief.saveCard}">Save this card</button>
-            </div>
-        </th:block>
-    </fieldset>
-
-    <!--/*
-      ---------- più schede proposte dal builder (04/10) ----------
-
-      Una linguetta per giorno, la scheda sotto: il nome, «Perché questa scheda», gli esercizi con serie e
-      ripetizioni. Le linguette sono radio e il foglio di stile mostra la scheda della linguetta accesa
-      (:has, nessuno script); senza :has si leggono tutte di seguito. Si creano insieme, e si correggono
-      dopo una per una come ogni scheda: un editor per scheda, su un telefono, sono tre pagine in una.
-      Le schede create sono quelle della sessione (il controller), non i testi di questa pagina.
-    */-->
-    <fieldset class="plan-create-step gym-proposal" data-plan-create-step="cards" th:if="${proposal != null}">
-        <legend class="plan-create-step-title"
-                th:text="#{plan.brief.proposalTitle(${#lists.size(proposal)})}">Your 3 cards</legend>
-        <p class="plan-create-step-copy" th:text="#{plan.brief.proposalCopy}">
-            Myono's proposal. They are created together; you change each one afterwards, like any card.</p>
-
-        <div class="gym-tabs">
-            <label class="gym-tab" th:each="card, row : ${proposal}">
-                <input type="radio" name="gymTab" th:value="${row.index}"
-                       th:checked="${row.index == (proposalTab ?: 0)}">
-                <small th:if="${cardDays != null}" th:text="${cardDays[row.index]}">Tue</small>
-                <span th:text="${card.name()}">Push</span>
-            </label>
-        </div>
-
-        <div class="gym-card card" th:each="card, row : ${proposal}" th:attr="data-tab=${row.index}">
-            <h3 class="gym-card-name" th:text="${card.name()}">Push</h3>
-            <div class="plan-create-why" th:if="${card.summary() != null and !#strings.isEmpty(card.summary())}">
-                <span class="plan-create-why-label" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
-                <p th:text="${card.summary()}">Two or three sentences.</p>
-            </div>
-            <ol class="gym-card-exercises">
-                <li th:each="exercise : ${card.exercises()}">
-                    <span th:text="${exercise.name()}">Bench press</span>
-                    <span class="gym-card-sets"
-                          th:with="reps=${exercise.sets().isEmpty() ? null : exercise.sets()[0].reps()}"
-                          th:text="${reps == null or #strings.isEmpty(reps)} ? #{plan.brief.setsOnly(${#lists.size(exercise.sets())})}
-                                   : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
-                </li>
-            </ol>
-            <!--/* Luca, 14/10: «comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a
-                 quello durante esecuzione per aggiungere esercizi rep e rest». Apre questa scheda nell'editor della
-                 creazione - le serie RIP, KG e SEC dell'esecuzione, il menu del catalogo, «Aggiungi esercizio» - e la
-                 proposta resta in sessione finché non si creano tutte. */-->
-            <button class="btn btn-secondary gym-card-edit" type="submit" formnovalidate
-                    th:formaction="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
-                    th:hx-post="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
-                    hx-target="#plan-create-steps" hx-swap="outerHTML"
-                    th:text="#{plan.brief.editCard}">Change or add to this card</button>
-        </div>
-
-        <label class="gym-calendar" th:if="${calendarShown == true}" th:with="many=${#lists.size(proposal)}">
-            <input type="checkbox" name="gymCalendar" value="true" checked>
-            <span th:if="${calendarPlan != null}" th:text="#{plan.brief.calendar.plan(${calendarPlan}, ${many})}">
-                Put them on the calendar too, in your plan «Base»: they take the place of its gym sessions.</span>
-            <span th:unless="${calendarPlan != null}" th:text="#{plan.brief.calendar.newPlan(${many})}">
-                Put them on the calendar too: next I open «New plan» with the gym and these cards already chosen.</span>
-        </label>
-
-        <div class="plan-create-nav">
-            <button class="btn btn-secondary" type="button" data-plan-create-back
-                    th:text="#{plan.add.back}">Back</button>
-            <button class="btn btn-primary" type="submit" formnovalidate
-                    th:attr="formaction=@{/plans/new/all}"
-                    th:text="#{plan.brief.createAll(${#lists.size(proposal)})}">Create the 3 cards</button>
-        </div>
-    </fieldset>
-</div>
+</th:block>
 
 <!--/* La frase del passo dei giorni, quando il brief si rifiuta con lo script: HX-Retarget la mette in
      #plan-create-days-error (04/10). */-->

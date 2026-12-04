@@ -54,6 +54,11 @@ public record TrainingPlanView(UUID id, String name, String summary,
         return sport.usesBlocks() ? blocks.isEmpty() : exercises.isEmpty();
     }
 
+    /** La scheda di palestra nell'editor della bozza, con gli id che «Applica a questa» rimanda ({@link SavedGymDraft}). */
+    public SavedGymDraft gymDraft() {
+        return SavedGymDraft.of(this);
+    }
+
     /** Fatta di blocchi: ogni sport tranne la palestra ({@link SportType#usesBlocks}). */
     public boolean usesBlocks() {
         return sport.usesBlocks();

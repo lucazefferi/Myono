@@ -77,10 +77,11 @@ class ANameFieldOffersTheCatalogueTest {
         PlanExerciseView bench = new PlanExerciseView(UUID.randomUUID(), "Panca piana con bilanciere", null,
                 List.of(GymPages.serie(1, "8", "80", 90)), BENCH);
         String page = GymPages.planPage(new GymPages.Server().open(GymPages.scheda("Spinta", bench), null));
-        String card = TemplatePages.element(page, "plan-line-name-field");
+        // Dal 04/12 (DA-FARE §120) la carta della bozza, cioè quella della creazione.
+        String card = TemplatePages.element(TemplatePages.element(page, "id=\"palestra\""), "class=\"catalog-browse-row\"");
 
         assertThat(card)
-                .containsPattern("<input type=\"hidden\" name=\"exercises\\[0\\]\\.catalogId\" data-catalog-id\\s+"
+                .containsPattern("<input type=\"hidden\" data-catalog-id\\s+name=\"exercises\\[0\\]\\.catalogId\"\\s+"
                         + "value=\"" + BENCH + "\">")
                 .contains("data-catalog-field");
         // Dal 26/10 il consiglio sta nel «?» accanto a «Esercizi», con la frase di cosa si tocca: una volta per la pagina.

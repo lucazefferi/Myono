@@ -171,6 +171,11 @@ of before left «Modifica»'s error 600 points above the screen (26/09).
 **iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
 is the cause; the meta tag is not.
 
+**Un `MutationObserver` che reagisce a un cambio che lui stesso provoca gira per sempre, e la pagina si ferma** (04/12, la bozza
+della palestra): «Salva modifiche» guardava l'elenco delle carte per i comandi senza un campo, e a ogni cambio mandava un `input`;
+l'`input` riscrive il sommario della carta, che è un cambio dell'elenco. Al primo carico scritto la pagina non rispondeva più. Un
+osservatore guarda solo quello che conta (le righe aggiunte o tolte, `isRow` in `app.js`), mai «qualunque cosa cambi».
+
 **`<details>` does not space its children with `gap`.** The content lives in an anonymous
 `::details-content` box, so `gap` only separates summary from content. Use margins on the children.
 
