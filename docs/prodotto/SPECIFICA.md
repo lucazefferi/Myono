@@ -1280,6 +1280,8 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-12-03 (6)).
 > **[v4.687] (2026-12-03)** **Nella carta da condividere le scritte si girano con due dita**, come nelle storie: vicino al dritto
 > si agganciano, e l'immagine salvata è girata uguale. La foto no (`docs/DECISIONI.md`, 2026-12-03 (7)).
+> **[v4.688] (2026-12-03)** **Le pillole di «Questa settimana» sono più grandi** e la fila è larga quanto la casella, con lo
+> stesso spazio a sinistra e a destra (`docs/DECISIONI.md`, 2026-12-03 (6)).
 > **[v4.689] (2026-12-03)** **Le schede di Hyrox hanno ripetizioni e chili veri**: una stazione o un esercizio ha la riga
 > «Rip/kg» sotto la serie, e «Me lo scrive Myono» la riempie (i chili di gara per il proprio sesso). **E si eseguono dal vivo**:
 > la corsa con i metri e il passo, le stazioni con il tempo che cresce e un tocco per finire, senza aspettare fra un blocco e
