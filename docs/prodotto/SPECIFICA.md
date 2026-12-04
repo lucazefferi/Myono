@@ -1332,6 +1332,9 @@ informativo senza vendor lock-in.
 > 2026-12-04 (8)).
 > **[v4.700] (2026-12-04)** **Sopra i blocchi di una scheda la leggenda dei colori**: Riscaldamento azzurro, Lavoro arancione,
 > Defaticamento verde, nella creazione e nella scheda salvata (`docs/DECISIONI.md`, 2026-12-04 (9)).
+> **[v4.706] (2026-12-04)** **Una tessera sola per scegliere una disciplina**: in «Nuovo piano», in «Crea nuova scheda» (che era un
+> elenco di righe) e nell'ingresso, tessere in due colonne con la foto della disciplina e il solo nome, a 16 punti l'una dall'altra, con
+> le stesse foto nelle tre pagine (`docs/DECISIONI.md`, 2026-12-04 (16)).
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
 > lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
 > (`docs/DECISIONI.md`, 2026-12-04 (12)).
