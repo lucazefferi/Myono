@@ -398,6 +398,19 @@ in testa («CrossFit · 2 di 8»):
   recupero scritto (il CrossFit lo ha, a tempo) resta un recupero.
 - **Salvando, ogni blocco ha il suo tempo**, come le ripetute e l'Hyrox. Sotto il minuto non c'è niente da salvare.
 
-*Non c'è ancora*: il contatore dei giri di un AMRAP (GIRO COMPLETATO dei mock 4a-4d) e il formato EMOM, che la scheda non sa
-scrivere.
+## AMRAP ed EMOM (04/12)
+
+Luca, 04/12: *«Fai 40 lotto 4»*. Un blocco a tempo dei WOD e dei circuiti porta il suo formato, «Come si usa il tempo» nella scheda
+(V273; il catalogo lo scrive da sé), e dal vivo cambia così (DECISIONI 2026-12-04 (5)):
+
+- **Più giri possibile (AMRAP)**: la finestra si chiama «Più giri possibile», sotto il nome il giro - i blocchi dopo di lei, con
+  quello che chiedono -, e il bottone è **«Giro completato»**, che conta i giri («di 12:00 · Giri: 3»). Allo scadere finisce da sola
+  e dice «Tempo scaduto · giri: 3»; se è l'ultimo blocco, l'allenamento finisce lì. I blocchi del giro non si eseguono uno per uno
+  (si ripetono dentro la finestra) e non si contano in testa; salvando, la finestra e il giro hanno i giri, e la seduta li dice al
+  posto di «1/1» («3 giri»). Il giro sono i blocchi dello stesso tipo dopo la finestra, fino a un blocco con un formato suo.
+- **Ogni minuto (EMOM)**: il bottone è **«Fatto»**, che chiude il lavoro e lascia correre il minuto come riposo («Fatto in 0:40 ·
+  riposo»); il minuto dopo parte allo scoccare. Un secondo tocco, «Fine blocco», chiude il minuto prima. Il tempo salvato del
+  minuto è il lavoro.
+
+*Non c'è ancora*: il conto delle ripetizioni dentro un giro, e un EMOM a corsa (un blocco di corsa ogni minuto).
 

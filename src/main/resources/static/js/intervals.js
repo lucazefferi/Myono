@@ -36,7 +36,7 @@
   /** Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione. */
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'planId', 'planPrint', 'sport', 'phase', 'index', 'startedAt',
     'stoppedAt', 'meters', 'stepStartMs', 'stepStartM', 'recStartMs', 'recStartM', 'lastSeen', 'results', 'undo',
-    'phoneSeq', 'phoneGps'];
+    'phoneSeq', 'phoneGps', 'laps', 'tapAt'];
 
   /** Le sole chiavi del salvataggio, quelle che il server legge (LiveWorkoutController.IntervalsBody). */
   var SAVE_KEYS = ['key', 'planId', 'planPrint', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters',
@@ -59,12 +59,50 @@
   function fresh(owner, plan) {
     return { v: 1, owner: owner, tab: null, key: null, planId: plan.planId, planPrint: plan.planPrint,
       sport: plan.sport, phase: 'ready', index: 0, startedAt: 0, stoppedAt: 0, meters: 0, stepStartMs: 0, stepStartM: 0,
-      recStartMs: 0, recStartM: 0, lastSeen: 0, results: [], undo: null };
+      recStartMs: 0, recStartM: 0, lastSeen: 0, results: [], undo: null, laps: 0, tapAt: 0 };
   }
 
-  /** Se la serie in corso e' l'ultima: non finisce da sola, la chiude STOP (mock 2e). */
+  /**
+   * Il passo dopo i che si esegue, o -1: i blocchi del giro di un AMRAP (V273, ROUND) non si eseguono da soli - si ripetono
+   * dentro la finestra - e si saltano.
+   */
+  function nextPlayable(steps, i) {
+    for (var j = i + 1; j < steps.length; j++) {
+      if (steps[j].role !== 'ROUND') {
+        return j;
+      }
+    }
+    return -1;
+  }
+
+  /** Se la serie in corso e' l'ultima che si esegue: non finisce da sola, la chiude STOP (mock 2e). */
   function isLast(s, steps) {
-    return s.index >= steps.length - 1;
+    return nextPlayable(steps, s.index) < 0;
+  }
+
+  /** «Giro completato» (V273): un giro in piu' nella finestra dell'AMRAP in corso. */
+  function lap(s) {
+    s.laps = (s.laps || 0) + 1;
+  }
+
+  /** «Fatto» nel minuto di un EMOM (V273): il lavoro finisce adesso, e il resto del minuto e' riposo. */
+  function tapEmom(s, now) {
+    s.tapAt = now;
+  }
+
+  /**
+   * I giri della finestra dell'AMRAP che finisce, sulla finestra e sui blocchi del giro dopo di lei: il server li segna fatti
+   * quanto i giri (V273). Su ogni altro passo niente.
+   */
+  function closeRound(s, steps) {
+    var step = steps[s.index];
+    if (step.role !== 'AMRAP' || !s.results[s.index]) {
+      return;
+    }
+    s.results[s.index].g = s.laps || 0;
+    for (var j = s.index + 1; j < steps.length && steps[j].role === 'ROUND'; j++) {
+      s.results[j] = { t: null, m: null, r: null, g: s.laps || 0 };
+    }
   }
 
   /**
@@ -91,6 +129,8 @@
     s.stepStartMs = now;
     s.stepStartM = s.meters;
     s.recStartMs = 0;
+    s.laps = 0;
+    s.tapAt = 0;
   }
 
   /** START da pronte: la chiave dell'allenamento, e la prima serie. */
@@ -104,7 +144,8 @@
 
   /** Il risultato di una serie fermata adesso: i secondi (almeno uno) e i metri del GPS, o niente sotto il secondo. */
   function resultOf(s, step, now) {
-    var done = progress(s, step, now);
+    // Nel minuto di un EMOM (V273) il tempo del passo e' il lavoro, fino a «Fatto»: il resto era riposo.
+    var done = progress(s, step, step.role === 'EMOM' && s.tapAt > s.stepStartMs ? Math.min(now, s.tapAt) : now);
     if (done.ms < 1000) {
       return null;
     }
@@ -123,6 +164,7 @@
     // gira, e una 3:00 riaccesa a 3:40 valeva 3:40, con il recupero partito da li' (scan del lotto 2).
     var end = step.durationS > 0 ? Math.min(now, s.stepStartMs + step.durationS * 1000) : now;
     s.results[s.index] = resultOf(s, step, end) || { t: 1, m: null, r: null };
+    closeRound(s, steps);
     s.phase = step.recoveryS > 0 || step.recoveryM > 0 ? 'recovery' : 'between';
     s.recStartMs = end;
     s.recStartM = s.meters;
@@ -143,7 +185,8 @@
     if (s.phase === 'recovery' && s.results[s.index]) {
       s.results[s.index].r = Math.min(LONGEST_RECOVERY_S, Math.round((now - s.recStartMs) / 1000));
     }
-    s.index = Math.min(steps.length - 1, s.index + 1);
+    var after = nextPlayable(steps, s.index);
+    s.index = after < 0 ? steps.length - 1 : after;
     startStep(s, now);
   }
 
@@ -165,6 +208,7 @@
     s.undo = { phase: s.phase, result: s.results[s.index] ? Object.assign({}, s.results[s.index]) : null };
     if (s.phase === 'step') {
       s.results[s.index] = resultOf(s, steps[s.index], now);
+      closeRound(s, steps);
     } else if (s.phase === 'recovery' && s.results[s.index]) {
       s.results[s.index].r = Math.min(LONGEST_RECOVERY_S, Math.round((now - s.recStartMs) / 1000));
     }
@@ -192,7 +236,8 @@
     var meters = Math.round(s.meters);
     var stepsOut = steps.map(function (unused, i) {
       var r = s.results[i];
-      return r ? { t: r.t, m: withoutDistance ? null : r.m, r: r.r } : { t: null, m: null, r: null };
+      return r ? { t: r.t, m: withoutDistance ? null : r.m, r: r.r, g: isCount(r.g) && r.g !== null ? r.g : null }
+        : { t: null, m: null, r: null, g: null };
     });
     var body = {
       key: s.key,
@@ -229,7 +274,8 @@
 
   /** Un risultato scritto bene: null, o tre interi non negativi o null. */
   function isResult(result) {
-    return result === null || (typeof result === 'object' && isCount(result.t) && isCount(result.m) && isCount(result.r));
+    return result === null || (typeof result === 'object' && isCount(result.t) && isCount(result.m) && isCount(result.r) &&
+      (result.g === undefined || isCount(result.g)));
   }
 
   /**
@@ -319,7 +365,8 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = { fresh: fresh, progress: progress, elapsedMs: elapsedMs, begin: begin, endStep: endStep,
-      next: next, flowOn: flowOn, resultOf: resultOf, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs,
+      next: next, flowOn: flowOn, resultOf: resultOf, nextPlayable: nextPlayable, lap: lap, tapEmom: tapEmom,
+      closeRound: closeRound, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs,
       recoveryLeftM: recoveryLeftM, saveBody: saveBody, draftOf: draftOf, readDraft: readDraft, resume: resume,
       measureText: measureText, shortClock: shortClock, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS,
       WARN_BEFORE_MS: WARN_BEFORE_MS, WARN_BEFORE_M: WARN_BEFORE_M };
@@ -373,7 +420,7 @@
       durationS: number(item.getAttribute('data-duration')), recoveryS: number(item.getAttribute('data-recovery')),
       recoveryM: number(item.getAttribute('data-recovery-m')), recoveryMode: item.getAttribute('data-recovery-mode'),
       target: item.textContent.trim() || null, name: item.getAttribute('data-name'),
-      byTap: item.getAttribute('data-tap') === 'yes' };
+      byTap: item.getAttribute('data-tap') === 'yes', role: item.getAttribute('data-role') || null };
   });
   // L'Hyrox (03/12): fra due serie senza recupero si va avanti da soli, e ogni passo ha il nome del suo blocco.
   var continuous = page.getAttribute('data-iv-flow') === 'continuous';
@@ -702,6 +749,24 @@
       startWatching();
       core.vibrate(2);
     } else if (s.phase === 'step') {
+      var current = steps[s.index];
+      // «Giro completato» nella finestra di un AMRAP (V273): un giro in piu', e la finestra continua fino allo scadere.
+      if (current.role === 'AMRAP') {
+        lap(s);
+        signal(1);
+        saveDraft();
+        render();
+        return;
+      }
+      // «Fatto» nel minuto di un EMOM: il lavoro finisce qui, e il minuto continua come riposo. Un secondo tocco chiude il
+      // minuto prima.
+      if (current.role === 'EMOM' && !(s.tapAt > s.stepStartMs)) {
+        tapEmom(s, now);
+        signal(1);
+        saveDraft();
+        render();
+        return;
+      }
       if (isLast(s, steps)) {
         finish(now);
         return;
@@ -913,7 +978,10 @@
   function kicker(step) {
     // L'Hyrox (03/12): «Hyrox · 5 di 18», il blocco fra tutti, perché ogni blocco ha il suo nome grande sotto.
     if (continuous && s.phase !== 'ready' && s.phase !== 'done') {
-      return (t.kicker || '') + ' · ' + say('state.WORK', [String(s.index + 1), String(steps.length)]);
+      // I blocchi del giro di un AMRAP (V273) non si contano: si fanno dentro la finestra.
+      var played = steps.filter(function (one) { return one.role !== 'ROUND'; });
+      var at = steps.slice(0, s.index + 1).filter(function (one) { return one.role !== 'ROUND'; }).length;
+      return (t.kicker || '') + ' · ' + say('state.WORK', [String(at), String(played.length)]);
     }
     if (s.phase === 'recovery' && step.work > 0) {
       return say('state.recovery', [String(step.work)]);
@@ -935,6 +1003,15 @@
   }
 
   /** «Ripetuta 2 fatta», «Riscaldamento fatto», «Defaticamento fatto», «Blocco fatto». */
+  /** Il giro di un AMRAP, in una riga: «Rematore inverso 5 rip. · Piegamenti 8 rip. · Squat 12 rip.». */
+  function roundText(index) {
+    var parts = [];
+    for (var j = index + 1; j < steps.length && steps[j].role === 'ROUND'; j++) {
+      parts.push([steps[j].name, steps[j].target].filter(Boolean).join(' '));
+    }
+    return parts.length ? parts.join(' · ') : null;
+  }
+
   function doneText(step) {
     return step.work > 0 ? say('done.WORK', [String(step.work)]) : (t['done.' + step.kind] || '');
   }
@@ -970,7 +1047,11 @@
       ui.unit.textContent = '';
       var metres = new Intl.NumberFormat(language).format(Math.floor(meters / 10) * 10) + ' m';
       // Una finestra a tempo senza GPS (l'AMRAP del CrossFit, 04/12) dice solo il suo tempo: i metri non contano.
-      ui.label.textContent = step.durationS > 0 && step.byTap ? say('of', [measureText(step, language)])
+      ui.label.textContent = step.role === 'AMRAP' ? say('of', [measureText(step, language)]) + ' · '
+          + say('laps', [String(s.laps || 0)])
+        : step.role === 'EMOM' && s.tapAt > s.stepStartMs && s.phase === 'step'
+          ? say('emomDone', [shortClock(s.tapAt - s.stepStartMs)])
+        : step.durationS > 0 && step.byTap ? say('of', [measureText(step, language)])
         : step.durationS > 0 ? say('ofTime', [measureText(step, language), metres])
         : (step.byTap ? (t.time || '') : (t.time || '') + ' · ' + metres);
     }
@@ -1010,11 +1091,23 @@
     // E come si recupera, sotto, quando la scheda lo dice (V165): nel recupero dopo una serie e in un blocco di recupero.
     var how = (s.phase === 'recovery' || (s.phase === 'step' && step.kind === 'RECOVERY')) && step.recoveryMode
       ? t['how.' + step.recoveryMode] : null;
-    ui.phaseHow.hidden = !how;
-    ui.phaseHow.textContent = how || '';
+    // Il giro di un AMRAP (V273), sotto il nome della finestra: i blocchi che si ripetono, con quello che chiedono.
+    var round = s.phase === 'step' && step.role === 'AMRAP' ? roundText(s.index) : null;
+    ui.phaseHow.hidden = !(how || round);
+    ui.phaseHow.textContent = round || how || '';
+    ui.phaseHow.classList.toggle('is-round', !!round);
 
     // Il bersaglio: una serie che non e' l'ultima finisce da sola; l'ultima lo dice, e aspetta STOP.
     if (s.phase === 'step' && !passive && progress(s, step, now).reached) {
+      if (step.role === 'AMRAP') {
+        // Allo scadere della finestra (V273, «tempo scaduto»): i giri restano detti per qualche secondo.
+        note(say('timeUp', [String(s.laps || 0)]), 8000);
+      }
+      if (step.role === 'AMRAP' && isLast(s, steps)) {
+        signal(3);
+        finish(now);
+        return;
+      }
       if (!isLast(s, steps)) {
         endStep(s, steps, now);
         flowOn(s, steps, continuous);
@@ -1083,7 +1176,11 @@
       paceText = currentPace(now);
     } else if (s.phase === 'step') {
       paintStepRing(step, now, false);
-      if (isLast(s, steps)) {
+      if (step.role === 'AMRAP') {
+        setMain('flow', t.lap || '');
+      } else if (step.role === 'EMOM' && !(s.tapAt > s.stepStartMs)) {
+        setMain('flow', t.emomTap || '');
+      } else if (isLast(s, steps)) {
         setMain('stop', t.stop || '');
       } else {
         // Nell'Hyrox «Fine blocco», anche sul lavoro: non sono ripetute, sono la corsa e le stazioni.

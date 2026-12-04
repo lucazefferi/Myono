@@ -2895,7 +2895,7 @@ public class WorkoutSessionService {
                 block.getReps().stream().map(rep -> new WorkoutBlockRepView(rep.getId(), rep.getPosition(),
                         rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS(), rep.isCompleted(),
                         rep.isAddedDuringSession(), rep.getFromLap() == null ? null : rep.getFromLap().intValue(),
-                        rep.getPlan()))
+                        rep.getPlan(), rep.getRounds()))
                         .toList(), block.getRecoveryMode(), block.getRecoveryM(), block.getCatalogId());
     }
 

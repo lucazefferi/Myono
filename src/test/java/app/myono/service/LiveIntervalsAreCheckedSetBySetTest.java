@@ -209,4 +209,42 @@ class LiveIntervalsAreCheckedSetBySetTest {
                 "0000000000000000", many), NOW, Locale.ITALIAN).refusal()).isEqualTo(LiveWorkoutService.Refusal.INVALID);
         verify(sessions, never()).saveAndFlush(any());
     }
+
+    /**
+     * I giri di un AMRAP (V273): la pagina li manda sulla finestra e sui blocchi del giro, e il server li scrive solo lì, dove
+     * la scheda dice che c'è un AMRAP; un numero di giri su un'altra serie non si scrive.
+     */
+    @Test
+    @DisplayName("i giri di un AMRAP finiscono sulla finestra e sul giro, e solo lì")
+    void theRoundsOfAnAmrap() {
+        TrainingPlan wod = new TrainingPlan(UUID.randomUUID(), ATHLETE, "AMRAP 12", SportType.CROSSFIT);
+        app.myono.model.TrainingPlanBlock window = wod.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK);
+        window.update(app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.TIME, null,
+                List.of(new app.myono.model.TrainingPlanBlock.SetPlan(null, 720, null, null)), UUID::randomUUID);
+        window.time(app.myono.model.TrainingPlanBlock.Timing.AMRAP);
+        app.myono.model.TrainingPlanBlock squat = wod.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK);
+        squat.update(app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.TIME, null,
+                List.of(new app.myono.model.TrainingPlanBlock.SetPlan(null, null, null, null)), UUID::randomUUID);
+        squat.name("Bodyweight_Squat");
+        app.myono.model.TrainingPlanBlock cool = wod.addBlock(UUID.randomUUID(),
+                app.myono.model.TrainingPlanBlock.Kind.COOLDOWN);
+        cool.update(app.myono.model.TrainingPlanBlock.Kind.COOLDOWN, app.myono.model.TrainingPlanBlock.Measure.TIME, null,
+                List.of(new app.myono.model.TrainingPlanBlock.SetPlan(null, 300, null, null)), UUID::randomUUID);
+        when(plans.findByIdAndUserId(wod.getId(), ATHLETE)).thenReturn(Optional.of(wod));
+        when(sessions.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
+        String print = RunSteps.of(wod).orElseThrow().print();
+
+        LiveWorkoutService.LiveRun run = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.CROSSFIT,
+                NOW.minusSeconds(1500), NOW.minusSeconds(300), 1200, null, 0, NOW, false);
+        assertThat(live.saveIntervals(ATHLETE, new LiveWorkoutService.IntervalsRun(run, wod.getId(), print, List.of(
+                new LiveWorkoutService.StepMeasure(720, null, null, 7),
+                new LiveWorkoutService.StepMeasure(null, null, null, 7),
+                new LiveWorkoutService.StepMeasure(300, null, null, 4))), NOW, Locale.ITALIAN).ok()).isTrue();
+        List<WorkoutBlockRep> reps = new ArrayList<>();
+        written().getBlocks().forEach(block -> reps.addAll(block.getReps()));
+        assertThat(reps).extracting(WorkoutBlockRep::getRounds).as("non sul defaticamento").containsExactly(7, 7, null);
+        assertThat(reps.get(1).isCompleted()).as("il giro è fatto quanto i giri").isTrue();
+        assertThat(LiveWorkoutService.checkSteps(run, List.of(new LiveWorkoutService.StepMeasure(720, null, null, 1000))))
+                .as("mille giri non sono possibili").contains(LiveWorkoutService.Refusal.INVALID);
+    }
 }

@@ -51,7 +51,9 @@
             <span th:text="${heading}">Ripetute · 6 × 1000 m</span>
             <span class="sr-only" th:if="${block.allDone()}" th:text="#{session.blocks.done}">done</span>
         </h3>
-        <span class="session-progress">
+        <!--/* I giri di un AMRAP fatti dal vivo (V273), al posto del conto delle serie: la finestra e i blocchi del giro. */-->
+        <span class="session-progress" th:if="${block.rounds() != null}" th:text="#{session.blocks.rounds(${block.rounds()})}">4 giri</span>
+        <span class="session-progress" th:if="${block.rounds() == null}">
             <span aria-hidden="true" th:text="${block.done()} + '/' + ${block.reps().size()}">2/6</span>
             <span class="sr-only" th:text="#{session.blocks.progress(${block.done()}, ${block.reps().size()})}">Repeats done: 2 of 6</span>
         </span>

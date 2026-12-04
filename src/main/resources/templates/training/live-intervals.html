@@ -159,13 +159,15 @@
         <li th:each="step : ${intervals.steps().steps()}"
             th:with="tapping=${T(app.myono.dto.RunSteps).CONTINUOUS.contains(intervals.sport())},
                      named=${step.catalogId() == null} ? null : ${exercisePhotos?.nameOf(step.catalogId(), #locale.language)},
-                     stepName=${step.station() != null} ? #{'programme.station.' + ${step.station().messageSuffix()}}
-                             : (${named != null} ? ${named} : (${tapping and step.runs() and step.kind().name() == 'WORK'} ? #{sport.running} : null))"
+                     stepName=${step.role() != null and step.role().name() == 'AMRAP'} ? #{live.iv.amrapName}
+                             : (${step.station() != null} ? #{'programme.station.' + ${step.station().messageSuffix()}}
+                             : (${named != null} ? ${named} : (${tapping and step.runs() and step.kind().name() == 'WORK'} ? #{sport.running} : null)))"
             th:attr="data-name=${stepName}, data-tap=${step.byTap()} ? 'yes' : null,
                      data-kind=${step.kind().name()}, data-block=${step.block()}, data-set=${step.set()},
                      data-sets=${step.sets()}, data-work=${step.work()}, data-distance=${step.distanceM()},
                      data-duration=${step.durationS()}, data-recovery=${step.recoveryS()},
                      data-recovery-m=${step.recoveryM()},
+                     data-role=${step.role() == null or step.role().name() == 'NONE'} ? null : ${step.role().name()},
                      data-recovery-mode=${step.recovery() == null} ? null : ${step.recovery().name()}"
             th:text="${step.target()}"></li>
     </ol>
@@ -256,6 +258,11 @@
         <li data-k="end.WORK" th:text="#{live.iv.endWork}">End repeat</li>
         <li data-k="end.other" th:text="#{live.iv.endBlock}">End block</li>
         <li data-k="stop" th:text="#{live.iv.stop}">Stop</li>
+        <li data-k="lap" th:text="#{live.iv.lap}">Round done</li>
+        <li data-k="laps" th:text="#{live.iv.laps('{0}')}">Rounds: {0}</li>
+        <li data-k="timeUp" th:text="#{live.iv.timeUp('{0}')}">Time is up · rounds: {0}</li>
+        <li data-k="emomTap" th:text="#{live.iv.emomTap}">Done</li>
+        <li data-k="emomDone" th:text="#{live.iv.emomDone('{0}')}">Done in {0} · rest</li>
         <li data-k="row.WARMUP" th:text="#{live.iv.row.warmup}">W-up</li>
         <li data-k="row.COOLDOWN" th:text="#{live.iv.row.cooldown}">C-down</li>
         <li data-k="row.RECOVERY" th:text="#{live.iv.row.block}">Rec.</li>

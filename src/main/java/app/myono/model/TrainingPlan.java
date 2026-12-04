@@ -277,6 +277,7 @@ public class TrainingPlan {
             copy.update(source.getKind(), source.getMeasure(), source.getStation(),
                     source.getSets().stream().map(TrainingPlanBlockSet::plan).toList(), ids);
             copy.name(source.getCatalogId());
+            copy.time(source.getTiming());
             copy.measureRecoveryIn(source.getRecoveryMeasure());
         }
         return chosen.size();

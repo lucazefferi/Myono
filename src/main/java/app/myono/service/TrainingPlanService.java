@@ -696,11 +696,13 @@ public class TrainingPlanService {
 
     /** Un blocco letto e controllato, con le sue serie; si scrive dopo, quando tutte le righe sono state lette. */
     private record ParsedBlock(TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure measure, HyroxStation station,
-            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId) {
+            List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId,
+            TrainingPlanBlock.Timing timing) {
 
         void writeOn(TrainingPlanBlock block, IdGenerator ids) {
             block.update(kind, measure, station, sets, ids::newId);
             block.name(catalogId);
+            block.time(timing);
             block.measureRecoveryIn(recoveryMeasure);
         }
     }
@@ -810,7 +812,16 @@ public class TrainingPlanService {
         if (sets.isEmpty()) {
             sets = List.of(new TrainingPlanBlock.SetPlan(null, null, null, null));
         }
-        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId);
+        // AMRAP ed EMOM (V273) solo nei WOD e nei circuiti; dove il blocco li può portare lo decide TrainingPlanBlock.time, sul
+        // blocco scritto. Un valore che non è uno dei due non si scrive.
+        TrainingPlanBlock.Timing timing = TrainingPlanBlock.TIMED.contains(sport) ? timingOf(row.getTiming()) : null;
+        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId, timing);
+    }
+
+    /** Il segno del tempo scritto nel modulo, o null per ogni valore che non è AMRAP o EMOM. */
+    private static TrainingPlanBlock.Timing timingOf(String written) {
+        return java.util.Arrays.stream(TrainingPlanBlock.Timing.values()).filter(one -> one.name().equals(written))
+                .findFirst().orElse(null);
     }
 
     /**
@@ -1698,7 +1709,7 @@ public class TrainingPlanService {
                                         set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode(),
                                         set.getReps(), set.getWeightKg()))
                                 .toList(), block.getRecoveryMeasure(), block.getCatalogId(),
-                        links.englishName(block.getCatalogId()))).toList(),
+                        links.englishName(block.getCatalogId()), block.getTiming())).toList(),
                 plan.isMyonoWrote());
     }
 

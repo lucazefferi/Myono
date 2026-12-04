@@ -115,6 +115,19 @@
             <span th:text="#{plan.blocks.measure.time}">Time</span>
         </label>
     </fieldset>
+    <!--/* COME SI USA IL TEMPO (V273, 04/12, DA-FARE §40 lotto 4): «Più giri possibile» (AMRAP) su un blocco a tempo senza
+         esercizio, i blocchi dopo sono il giro; «Ogni minuto» (EMOM) su un blocco a tempo con un esercizio, che dal vivo si
+         chiude con «Fatto» e riposa fino allo scadere. Solo nei WOD e nei circuiti (il foglio di stile); il server rilegge e
+         non scrive un segno che il blocco non può portare (TrainingPlanBlock.Timing.fits). */-->
+    <span class="planned-field plan-block-target plan-block-timing">
+        <label th:attr="for=${index == null} ? null : ${'timing-' + index}" th:text="#{plan.blocks.field.timing}">Format</label>
+        <select data-block-field="timing"
+                th:attr="id=${index == null} ? null : ${'timing-' + index}, name=${base == null} ? null : ${base + 'timing'}">
+            <option value="" th:text="#{plan.blocks.timing.none}">Plain</option>
+            <option value="AMRAP" th:selected="${row != null and row.timing == 'AMRAP'}" th:text="#{plan.blocks.timing.AMRAP}">AMRAP</option>
+            <option value="EMOM" th:selected="${row != null and row.timing == 'EMOM'}" th:text="#{plan.blocks.timing.EMOM}">EMOM</option>
+        </select>
+    </span>
     <div class="session-grid session-grid-two plan-set-grid" data-block-set-list data-invalid-below>
         <span class="session-grid-h plan-n-head" aria-hidden="true"></span>
         <span class="session-grid-h plan-amount-cell" data-set-amount-head

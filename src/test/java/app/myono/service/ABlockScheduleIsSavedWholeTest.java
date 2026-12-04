@@ -196,6 +196,36 @@ class ABlockScheduleIsSavedWholeTest {
     }
 
     /**
+     * AMRAP ed EMOM (V273): il segno del modulo si scrive nei WOD e nei circuiti, dove il blocco lo può portare - l'AMRAP a
+     * tempo senza nome, l'EMOM a tempo con un esercizio -, e altrove no.
+     */
+    @Test
+    @DisplayName("AMRAP ed EMOM si scrivono nei WOD dove il blocco li porta; sulla corsa e su un blocco sbagliato no")
+    void theTimingIsKeptWhereItFits() {
+        TrainingPlan wod = new TrainingPlan(UUID.randomUUID(), ATHLETE, "WOD", SportType.HYROX);
+        TrainingPlanBlock window = wod.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        TrainingPlanBlock minute = wod.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        TrainingPlanBlock wrong = wod.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        when(repository.findByIdAndUserId(wod.getId(), ATHLETE)).thenReturn(Optional.of(wod));
+        PlanBlocksForm.BlockRow amrap = row(window.getId(), "WORK", "TIME", null, set("12:00", "", ""));
+        amrap.setTiming("AMRAP");
+        PlanBlocksForm.BlockRow emom = row(minute.getId(), "WORK", "TIME", "WALL_BALLS", set("1:00", "", ""));
+        emom.setTiming("EMOM");
+        PlanBlocksForm.BlockRow metres = row(wrong.getId(), "WORK", "DISTANCE", null, set("400", "", ""));
+        metres.setTiming("AMRAP");
+
+        assertThat(service.rewriteBlocks(ATHLETE, wod.getId(), form("WOD", amrap, emom, metres))).isEmpty();
+        assertThat(window.getTiming()).isEqualTo(TrainingPlanBlock.Timing.AMRAP);
+        assertThat(minute.getTiming()).isEqualTo(TrainingPlanBlock.Timing.EMOM);
+        assertThat(wrong.getTiming()).as("a metri non è un AMRAP").isNull();
+
+        PlanBlocksForm.BlockRow onARun = row(work.getId(), "WORK", "TIME", null, set("12:00", "", ""));
+        onARun.setTiming("AMRAP");
+        assertThat(service.rewriteBlocks(ATHLETE, PLAN, form("Ripetute", onARun))).isEmpty();
+        assertThat(work.getTiming()).as("una corsa non ha AMRAP").isNull();
+    }
+
+    /**
      * Luca, 12/10: <i>«Nei riposi deve dire se sono camminati, fermi o jogging»</i> (V165); il 26/10 <i>«Il recupero si
      * deve sempre poter selezionare se camminata jogging o fermo per le attività di corsa/hyrox/crossfit»</i>; e dalla V179
      * il modo e' di ogni serie, nella sua riga di recupero.

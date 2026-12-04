@@ -75,7 +75,15 @@ public record RunSteps(List<Step> steps, String print) {
      */
     public record Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
             Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery, Integer recoveryM,
-            HyroxStation station, String catalogId, boolean byTap) {
+            HyroxStation station, String catalogId, boolean byTap, Role role) {
+
+        /** Un passo senza ruolo: le prove e le schede di prima della V273. */
+        public Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
+                Integer durationS, String target, Integer recoveryS, TrainingPlanBlock.Recovery recovery,
+                Integer recoveryM, HyroxStation station, String catalogId, boolean byTap) {
+            this(kind, block, set, sets, work, distanceM, durationS, target, recoveryS, recovery, recoveryM, station,
+                    catalogId, byTap, Role.NONE);
+        }
 
         /** Un passo con il recupero a tempo: le prove di prima della V179. */
         public Step(TrainingPlanBlock.Kind kind, int block, int set, int sets, int work, Integer distanceM,
@@ -105,6 +113,16 @@ public record RunSteps(List<Step> steps, String print) {
         }
     }
 
+    /**
+     * Che parte ha un passo in un AMRAP o in un EMOM (V273, 04/12, DA-FARE §40 lotto 4). {@code AMRAP}: la finestra, con
+     * «Giro completato», che finisce allo scadere. {@code ROUND}: un blocco del giro dopo la finestra, che non si esegue da solo
+     * - si ripete dentro la finestra - e si salva fatto quanto i giri. {@code EMOM}: il minuto, in cui il tocco dice fatto e il
+     * resto è riposo fino allo scadere.
+     */
+    public enum Role {
+        NONE, AMRAP, ROUND, EMOM
+    }
+
     /** Quante sono le ripetute di lavoro: «2 di 4». */
     public int workCount() {
         return (int) steps.stream().filter(step -> step.work() > 0).count();
@@ -123,9 +141,22 @@ public record RunSteps(List<Step> steps, String print) {
         int block = 0;
         boolean taps = CONTINUOUS.contains(plan.getSport());
         boolean crossfit = plan.getSport() == SportType.CROSSFIT;
+        // Il giro di un AMRAP (V273): i blocchi dopo la finestra, dello stesso tipo, fino a un blocco con un suo segno del tempo.
+        TrainingPlanBlock.Kind roundOf = null;
         for (TrainingPlanBlock planned : plan.getBlocks()) {
             block++;
             List<TrainingPlanBlockSet> sets = planned.getSets();
+            TrainingPlanBlock.Timing timing = taps ? planned.getTiming() : null;
+            Role role;
+            if (timing == TrainingPlanBlock.Timing.AMRAP) {
+                role = Role.AMRAP;
+                roundOf = planned.getKind();
+            } else if (timing == null && roundOf != null && planned.getKind() == roundOf) {
+                role = Role.ROUND;
+            } else {
+                role = timing == TrainingPlanBlock.Timing.EMOM ? Role.EMOM : Role.NONE;
+                roundOf = null;
+            }
             // Una stazione o un esercizio dell'Hyrox (03/12), e un esercizio o un ostacolo del CrossFit e dell'OCR (04/12), finisce
             // con un tocco e il tempo che cresce - o al suo tempo, se ne ha uno: i metri di una slitta o di uno SkiErg il GPS
             // non li conta. Restano nel passo scritto, con le ripetute e i chili («25 m · 101 kg»).
@@ -134,12 +165,13 @@ public record RunSteps(List<Step> steps, String print) {
                 TrainingPlanBlock.SetPlan set = sets.get(index).plan();
                 // Nel CrossFit un blocco a tempo senza esercizio è la finestra di un AMRAP (la regola di BlockRow.runs): niente
                 // GPS, e finisce al suo tempo. A metri è una corsa, come nell'Hyrox e nell'OCR.
-                boolean byTap = named || crossfit && set.distanceM() == null;
-                boolean isWork = planned.getKind() == TrainingPlanBlock.Kind.WORK;
+                boolean byTap = named || crossfit && set.distanceM() == null || role == Role.AMRAP;
+                // I blocchi del giro di un AMRAP (V273) non sono ripetute a sé: non hanno la loro tacca.
+                boolean isWork = planned.getKind() == TrainingPlanBlock.Kind.WORK && role != Role.ROUND;
                 steps.add(new Step(planned.getKind(), block, index + 1, sets.size(), isWork ? ++work : 0,
                         byTap ? null : set.distanceM(), set.durationS(), byTap ? said(set) : set.target(),
                         set.recoveryS(), set.recoveryMode(), set.recoveryM(), planned.getStation(),
-                        planned.getCatalogId(), byTap));
+                        planned.getCatalogId(), byTap, role));
             }
         }
         if (steps.isEmpty() || steps.size() > MOST_STEPS) {
@@ -181,6 +213,11 @@ public record RunSteps(List<Step> steps, String print) {
                     .append(step.distanceM()).append('|').append(step.durationS()).append('|').append(step.recoveryS());
             if (step.recoveryM() != null) {
                 text.append("|m").append(step.recoveryM());
+            }
+            // Il ruolo in un AMRAP o in un EMOM (V273) decide dove vanno i giri: entra solo quando c'è, e le impronte delle schede
+            // di prima restano quelle.
+            if (step.role() != null && step.role() != Role.NONE) {
+                text.append("|").append(step.role());
             }
             text.append('\n');
         }

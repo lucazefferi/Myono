@@ -101,6 +101,14 @@ public class LiveWorkoutController {
     static final ObjectReader INTERVALS_READER = strictReaderFor(IntervalsBody.class);
 
     /**
+     * Il corpo delle ripetute di prima della V273, senza i giri di un AMRAP ({@code g}), con lo stesso lettore severo: lo
+     * manda una pagina aperta prima del rilascio del 04/12 (DA-FARE §40 lotto 4). Da togliere quando una copia sul telefono di
+     * prima non può più esistere - 48 ore dopo il deploy, {@link LiveWorkoutService#OLDEST_START} - e il registro non mostra
+     * più la riga di {@link #parseIntervals}, come dice OPERAZIONI.md.
+     */
+    private static final ObjectReader INTERVALS_READER_BEFORE = strictReaderFor(IntervalsBodyBefore.class);
+
+    /**
      * Il corpo del lotto 1, senza il segno dei km a mano, con lo stesso lettore: lo manda una pagina aperta prima del
      * rilascio del lotto 1b, con una corsa a meta'. Da togliere quando una copia sul telefono di prima non puo' piu'
      * esistere - 48 ore dopo il deploy, {@link LiveWorkoutService#OLDEST_START} - e il registro non mostra piu' la riga
@@ -424,10 +432,25 @@ public class LiveWorkoutController {
     }
 
     /**
-     * Una serie: i secondi corsi, i metri del GPS, i secondi del recupero dopo; tutti null per una serie non arrivata.
-     * Nomi di una lettera: duecento serie stanno nel tetto del corpo.
+     * Una serie: i secondi corsi, i metri del GPS, i secondi del recupero dopo, e i giri di un AMRAP (V273); tutti null per una
+     * serie non arrivata. Nomi di una lettera: duecento serie stanno nel tetto del corpo.
      */
-    record StepBody(Integer t, Integer m, Integer r) {
+    record StepBody(Integer t, Integer m, Integer r, Integer g) {
+    }
+
+    /** Il corpo di prima della V273, letto da {@link #INTERVALS_READER_BEFORE}: le serie senza i giri. */
+    record IntervalsBodyBefore(UUID key, UUID planId, String planPrint, String sport, long startedAt, long stoppedAt,
+            int movingSeconds, Integer distanceMeters, long sentAt, String owner, List<StepBodyBefore> steps) {
+
+        IntervalsBody withoutRounds() {
+            return new IntervalsBody(key, planId, planPrint, sport, startedAt, stoppedAt, movingSeconds, distanceMeters,
+                    sentAt, owner, steps == null ? null : steps.stream()
+                            .map(step -> step == null ? null : new StepBody(step.t(), step.m(), step.r(), null)).toList());
+        }
+    }
+
+    /** Una serie del corpo di prima della V273. */
+    record StepBodyBefore(Integer t, Integer m, Integer r) {
     }
 
     /**
@@ -641,12 +664,25 @@ public class LiveWorkoutController {
                 Instant.ofEpochMilli(parsed.sentAt()), parsed.distanceTyped()));
     }
 
-    /** Il corpo delle ripetute letto, o niente: malformato, o con un campo in piu' o in meno (il lettore severo). */
+    /**
+     * Il corpo delle ripetute letto, o niente: malformato, o con un campo in piu' o in meno (il lettore severo). Quello di
+     * adesso, o quello di una pagina aperta prima della V273 ({@link #INTERVALS_READER_BEFORE}), con una riga nel registro
+     * senza valori, che dice quando si può togliere.
+     */
     static Optional<IntervalsBody> parseIntervals(byte[] body) {
         try {
             return Optional.ofNullable(INTERVALS_READER.readValue(body));
-        } catch (RuntimeException malformed) {
-            return Optional.empty();
+        } catch (RuntimeException notTheBodyOfNow) {
+            try {
+                IntervalsBodyBefore before = INTERVALS_READER_BEFORE.readValue(body);
+                if (before == null) {
+                    return Optional.empty();
+                }
+                log.info("Live intervals sent with the body of before V273");
+                return Optional.of(before.withoutRounds());
+            } catch (RuntimeException malformed) {
+                return Optional.empty();
+            }
         }
     }
 
@@ -669,7 +705,8 @@ public class LiveWorkoutController {
                 Instant.ofEpochMilli(parsed.startedAt()), Instant.ofEpochMilli(parsed.stoppedAt()), parsed.movingSeconds(),
                 meters, 0, Instant.ofEpochMilli(parsed.sentAt()), false);
         List<LiveWorkoutService.StepMeasure> steps = parsed.steps().stream()
-                .map(step -> new LiveWorkoutService.StepMeasure(zeroIsNone(step.t()), zeroIsNone(step.m()), step.r()))
+                .map(step -> new LiveWorkoutService.StepMeasure(zeroIsNone(step.t()), zeroIsNone(step.m()), step.r(),
+                        step.g()))
                 .toList();
         return Optional.of(new LiveWorkoutService.IntervalsRun(run, parsed.planId(), parsed.planPrint(), steps));
     }

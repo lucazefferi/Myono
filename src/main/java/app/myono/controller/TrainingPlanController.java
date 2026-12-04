@@ -912,6 +912,7 @@ public class TrainingPlanController {
                 row.naming(templates.exerciseName(block.catalogId(),
                         org.springframework.context.i18n.LocaleContextHolder.getLocale()), block.catalogId());
                 row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
+                row.timed(block.timing());
                 for (app.myono.dto.PlanBlockView.SetView set : block.sets()) {
                     app.myono.dto.PlanBlocksForm.SetRow typedSet = new app.myono.dto.PlanBlocksForm.SetRow();
                     typedSet.setAmount(set.amountForInput());
