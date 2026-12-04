@@ -136,6 +136,16 @@ class ScheduleVisionServiceTest {
 
     // ---------- what is done with the answer ----------
 
+    /** Luca, 04/12: «imposta il modello che legge e crea le schede su ragionamento alto». */
+    @Test
+    @DisplayName("la lettura di una scheda ragiona al livello delle schede, alto")
+    void readsAtTheCardsReasoning() {
+        var options = service.readingOptions().build();
+        assertThat(options).isInstanceOf(org.springframework.ai.openai.OpenAiChatOptions.class);
+        assertThat(((org.springframework.ai.openai.OpenAiChatOptions) options).getReasoningEffort()).isEqualTo("high");
+        assertThat(options.getMaxTokens()).isGreaterThanOrEqualTo(400);
+    }
+
     @Test
     @DisplayName("a well-formed reply becomes exercises and sets")
     void parsesAReply() {

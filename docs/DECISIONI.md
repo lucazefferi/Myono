@@ -1053,6 +1053,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (5) — AMRAP ed EMOM: «Giro completato», «Tempo scaduto», e il minuto che riposa fino allo scoccare
 - 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
+- 2026-12-04 (10) — Gli esercizi che l'atleta chiede sono nella scheda per forza, e chi progetta e legge le schede ragiona ad alto
 
 ### Mobile e integrazioni
 
@@ -57871,3 +57872,39 @@ la soglia esatta, 15' + 3×8' a 4:38 con 1' di corsa lenta + 10'; una nota cambi
 scheda scritta una volta e riusata la settimana dopo; i WOD ibridi) e `EveryPlannedSessionStartsTest.aPlannedSessionWithoutACardGetsOne`.
 Nel browser, in Bento e Galassia: la soglia di oggi apre «Ripetute · Pronte · Soglia» con riscaldamento, sessione e defaticamento,
 e nel database la seduta ha la sua scheda.
+
+## 2026-12-04 (10) — Gli esercizi che l'atleta chiede sono nella scheda per forza, e chi progetta e legge le schede ragiona ad alto
+
+**Cosa non andava.** Un tester, con un messaggio vocale a Davide, arrabbiato e con ragione - l'aveva già segnalato: *«gli ho
+detto voglio fare la panca, il rematore e la lat machine, alzate laterali e spinte sopra la testa coi manubri, mi dà un total
+body [...] non riesce a scindere queste semplicissime cose»*. Nel riquadro «Esercizi che vuoi o che non vuoi» aveva scritto
+quei cinque; la scheda li aveva, ma con squat, stacco rumeno e plank, e si chiamava «Total body». Luca: *«Se l'utente dice che
+vuole determinati esercizi, devono per forza esserci nella scheda. Per forza.»* La causa, in tre pezzi: le parole dell'atleta
+arrivavano al coach come «In their own words, about these cards», senza dire che fossero vincolanti; le regole dicevano «1 or 2
+times: full body each time» e, nel controllo finale, che ogni full body ha squat, spinta, trazione, cerniera e core; e Java
+controllava gli esercizi non voluti (`unwanted`), non quelli voluti. Il ragionamento era quello di tutti, medio, e le
+sostituzioni (350 token) non ragionavano affatto.
+
+**Cosa si fa.**
+- **Il coach dice quali esercizi ha letto come voluti** (`wanted`, nel contratto di `GymDesigner`, regola 7b), e la regola
+  dice che una lista di esercizi chiesti *è* la scheda: quelli, nell'ordine giusto, e solo quello che il tempo chiede ancora
+  per gli stessi muscoli - nessuna parte del corpo non nominata, nessuna «Total body» attorno a una lista della parte alta. Le
+  stesse parole in `GymRules` (A, J, L.7), che altrimenti dicevano il contrario; e le parole dell'atleta arrivano come
+  «BINDING».
+- **Java li vuole tutti** (`GymCardCheck.missing`): uno che manca si chiede al coach di metterlo, al posto che sceglie lui
+  (`additionRequest`); se manca ancora lo mette Java, in fondo alla scheda più corta, con tre serie e 90 secondi
+  (`withEveryAsked`). Il taglio ai minuti chiesti toglie gli esercizi non chiesti, mai uno chiesto. Restano fuori solo quelli
+  che il catalogo permesso non ha - tolti per un dolore o per il luogo: la sicurezza viene prima - e quelli che l'atleta ha
+  anche detto di non volere.
+- **Ragionamento alto** (Luca: *«imposta il modello che legge e crea le schede su ragionamento alto»*): `app.ai.reasoning.cards`
+  (`APP_AI_REASONING_CARDS`), `high` di partenza, per ogni chiamata di `GymDesigner` (la scheda, le sostituzioni e l'aggiunta,
+  ora da 600 token perché ragionino) e per la lettura della foto di una scheda (`ScheduleVisionService`).
+
+**Cosa non si fa, e cosa resta da decidere.** Java non toglie un esercizio che il coach ha aggiunto alla lista: «solo gli stessi
+muscoli» è un giudizio, e resta al coach con la regola. Il flusso resta una chiamata che progetta e controlli dopo; una
+lettura a parte delle parole in esercizi, prima di progettare, renderebbe la lista un dato e non una frase: è una proposta, da
+decidere. Le regole di allenamento sono di Davide: il cambio di A, J e L.7 va riletto da lui.
+
+**Prove** (viste rosse): `TheAskedExercisesAreInTheCardTest` (il coach richiamato per l'esercizio che manca, Java che lo mette
+se il coach non lo fa, il taglio ai minuti che non tocca un esercizio chiesto, il contratto e il ragionamento alto) e
+`ScheduleVisionServiceTest.readsAtTheCardsReasoning`.

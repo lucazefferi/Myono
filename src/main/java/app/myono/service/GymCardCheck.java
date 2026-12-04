@@ -42,7 +42,10 @@ import app.myono.model.SupportedLanguage;
  *       ti direbbe mai una cosa del genere»</i>;</li>
  *   <li><b>i numeri stanno nei limiti</b>: le serie, le ripetizioni, i recuperi sulla griglia delle schede, la durata
  *       vicina ai minuti chiesti; e <b>nessun carico</b>, mai;</li>
- *   <li><b>il nome di un esercizio viene dal catalogo</b> per id, nella lingua dell'atleta: mai dalla risposta.</li>
+ *   <li><b>il nome di un esercizio viene dal catalogo</b> per id, nella lingua dell'atleta: mai dalla risposta;</li>
+ *   <li><b>ogni esercizio che l'atleta ha chiesto c'è</b> (04/12): quelli che mancano li dice {@link #missing}, il coach è
+ *       richiamato a metterli, e quelli che ancora mancano li mette {@link #withEveryAsked}; il taglio ai minuti non li
+ *       toglie mai.</li>
  * </ul>
  *
  * <p>Non chiama il modello e non legge il database: le prove gli danno una risposta e guardano cosa ne fa.
@@ -140,19 +143,36 @@ public class GymCardCheck {
      *
      * @param sheets   le schede, al più quante chieste
      * @param unwanted gli id che l'atleta ha detto di non volere, come il coach li ha capiti dalle sue parole
+     * @param wanted   gli id che l'atleta ha chiesto (04/12): ci sono per forza ({@link #missing}, {@link #withEveryAsked})
      */
-    public record Reading(List<Sheet> sheets, Set<String> unwanted) {
+    public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted) {
 
         public Reading {
             sheets = List.copyOf(sheets);
             unwanted = Set.copyOf(unwanted);
+            wanted = Set.copyOf(wanted);
         }
 
         /** La stessa, con un esercizio cambiato. */
         Reading with(int card, int position, Line line) {
             List<Sheet> changed = new ArrayList<>(sheets);
             changed.set(card, sheets.get(card).with(position, line));
-            return new Reading(changed, unwanted);
+            return new Reading(changed, unwanted, wanted);
+        }
+
+        /** La stessa, con un esercizio in più a quel posto della scheda (oltre l'ultimo, in fondo). */
+        Reading withAdded(int card, int position, Line line) {
+            List<Sheet> changed = new ArrayList<>(sheets);
+            Sheet sheet = sheets.get(card);
+            List<Line> lines = new ArrayList<>(sheet.lines());
+            lines.add(Math.max(0, Math.min(lines.size(), position)), line);
+            changed.set(card, new Sheet(sheet.name(), sheet.day(), sheet.why(), lines));
+            return new Reading(changed, unwanted, wanted);
+        }
+
+        /** Se l'id c'è in una delle schede. */
+        boolean has(String id) {
+            return sheets.stream().anyMatch(sheet -> sheet.lines().stream().anyMatch(line -> line.id().equals(id)));
         }
     }
 
@@ -181,17 +201,21 @@ public class GymCardCheck {
                             text(card.path("why"), MAX_WHY), lines));
                 }
             }
-            Set<String> unwanted = new HashSet<>();
-            for (JsonNode id : root.path("unwanted")) {
-                if (id.isTextual()) {
-                    unwanted.add(id.asString(""));
-                }
-            }
-            return sheets.isEmpty() ? null : new Reading(sheets, unwanted);
+            return sheets.isEmpty() ? null : new Reading(sheets, ids(root.path("unwanted")), ids(root.path("wanted")));
         } catch (Exception notJson) {
             log.info("The designed gym cards were not usable JSON: {}", notJson.getClass().getSimpleName());
             return null;
         }
+    }
+
+    private static Set<String> ids(JsonNode list) {
+        Set<String> ids = new HashSet<>();
+        for (JsonNode id : list) {
+            if (id.isTextual() && !id.asString("").isBlank()) {
+                ids.add(id.asString("").strip());
+            }
+        }
+        return ids;
     }
 
     /** Un esercizio della risposta; lo stesso formato per la scheda e per una sostituzione. */
@@ -254,6 +278,48 @@ public class GymCardCheck {
         return faults;
     }
 
+    // ---------- gli esercizi chiesti ----------
+
+    /**
+     * Gli esercizi che l'atleta ha chiesto e che le schede non hanno (04/12, un tester con panca, rematore, lat machine,
+     * alzate e lento scritti nel riquadro; Luca: «devono per forza esserci nella scheda. Per forza»). Solo quelli che si
+     * possono dare: un id fuori dal catalogo permesso - tolto per un dolore, per il luogo - resta fuori, perché la
+     * sicurezza viene prima, e uno che l'atleta ha anche detto di non volere pure. Nell'ordine del catalogo, per avere
+     * sempre la stessa richiesta.
+     */
+    public List<String> missing(Reading reading, GymCatalogue.Allowed allowed) {
+        Map<String, CatalogExercise> known = allowed.byId();
+        List<String> missing = new ArrayList<>();
+        for (String id : new java.util.TreeSet<>(reading.wanted())) {
+            if (!known.containsKey(id)) {
+                log.info("An asked gym exercise is not allowed for this athlete: {}",
+                        ExerciseCatalog.ID.matcher(id).matches() ? id : "not an id");
+            } else if (!reading.unwanted().contains(id) && !reading.has(id)) {
+                missing.add(id);
+            }
+        }
+        return missing;
+    }
+
+    /**
+     * Le schede con ogni esercizio chiesto che ancora manca, messo da Java in fondo alla scheda più corta, con le serie e
+     * il recupero di quando la risposta non li dice: l'ultima strada, dopo che il coach è stato richiamato a metterlo lui.
+     */
+    public Reading withEveryAsked(Reading reading, GymCatalogue.Allowed allowed) {
+        Reading filled = reading;
+        for (String id : missing(reading, allowed)) {
+            int shortest = 0;
+            for (int card = 1; card < filled.sheets().size(); card++) {
+                if (filled.sheets().get(card).lines().size() < filled.sheets().get(shortest).lines().size()) {
+                    shortest = card;
+                }
+            }
+            log.info("Gym card: an asked exercise added by the server: {}", id);
+            filled = filled.withAdded(shortest, Integer.MAX_VALUE, new Line(id, DEFAULT_SETS, 0, DEFAULT_REST, null));
+        }
+        return filled;
+    }
+
     // ---------- la scheda che l'atleta vede ----------
 
     /**
@@ -276,6 +342,7 @@ public class GymCardCheck {
             Sheet sheet = reading.sheets().get(card);
             List<ScannedExercise> exercises = new ArrayList<>();
             int seconds = WARM_UP_MINUTES * 60;
+            boolean full = false;
             for (int position = 0; position < sheet.lines().size(); position++) {
                 if (faulty.contains(card * MOST_EXERCISES + position)) {
                     continue;
@@ -287,10 +354,16 @@ public class GymCardCheck {
                 int rest = SetFields.onTheRestGrid(line.rest() > 0 ? line.rest() : DEFAULT_REST);
                 int work = exercise.unilateral() ? 2 * WORK_SECONDS : WORK_SECONDS;
                 int takes = sets * (work + rest);
-                // Oltre i minuti chiesti gli ultimi esercizi escono: il coach mette in fondo quello che conta meno.
-                if (exercises.size() >= LEAST_EXERCISES && seconds + takes > brief.minutes() * 60 * OVER_TIME) {
-                    log.info("Gym card trimmed to its minutes: {} exercises kept", exercises.size());
-                    break;
+                // Oltre i minuti chiesti gli ultimi esercizi escono: il coach mette in fondo quello che conta meno. Mai
+                // uno che l'atleta ha chiesto (04/12): quello resta, e dopo il taglio restano solo quelli.
+                boolean asked = reading.wanted().contains(line.id());
+                if (!asked && (full || exercises.size() >= LEAST_EXERCISES
+                        && seconds + takes > brief.minutes() * 60 * OVER_TIME)) {
+                    if (!full) {
+                        log.info("Gym card trimmed to its minutes: {} exercises kept", exercises.size());
+                    }
+                    full = true;
+                    continue;
                 }
                 seconds += takes;
                 exercises.add(exercise(exercise, line, sets, rest, language));

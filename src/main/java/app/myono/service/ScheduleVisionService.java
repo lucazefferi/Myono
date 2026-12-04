@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.content.Media;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
@@ -153,6 +152,24 @@ public class ScheduleVisionService {
 
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
+
+    /**
+     * Il livello di ragionamento della lettura di una scheda (04/12, Luca: «imposta il modello che legge e crea le schede
+     * su ragionamento alto»): {@code app.ai.reasoning.cards}, come chi le progetta ({@link GymDesigner}).
+     */
+    private String reasoningEffort = GymDesigner.CARDS_REASONING;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setReasoningEffort(
+            @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards:high}") String effort) {
+        this.reasoningEffort = effort == null || effort.isBlank() ? GymDesigner.CARDS_REASONING : effort.strip();
+    }
+
+    /** Le opzioni della lettura: il tetto della risposta e il livello di ragionamento delle schede. */
+    org.springframework.ai.openai.OpenAiChatOptions.Builder readingOptions() {
+        return org.springframework.ai.openai.OpenAiChatOptions.builder().maxTokens(MAX_REPLY_TOKENS)
+                .reasoningEffort(reasoningEffort);
+    }
 
     /**
      * Chi conta le schede lette bene da una foto per la pagina «App» degli admin, senza chi (V246, {@link FeatureUses}). Dal
@@ -306,7 +323,7 @@ public class ScheduleVisionService {
 
         try {
             ChatResponse response = client.prompt()
-                    .options(ChatOptions.builder().maxTokens(MAX_REPLY_TOKENS))
+                    .options(readingOptions())
                     .system(instructions)
                     .user(message -> message
                             .text(ask)
