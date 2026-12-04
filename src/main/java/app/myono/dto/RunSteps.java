@@ -43,16 +43,19 @@ public record RunSteps(List<Step> steps, String print) {
     /**
      * Gli sport delle ripetute dal vivo: corsa e trail (Luca, 12/10), e dal 03/12 l'Hyrox (Luca: «Scheda Hyrox deve avere
      * esecuzione live come le ripetute coi blocchi e il tempo che cresce negli esercizi e m/tempo nei blocchi di corsa,
-     * salvare gli intertempi»). Gli altri sport a blocchi restano al tracker.
+     * salvare gli intertempi»), dal 04/12 il CrossFit e l'OCR (Luca: «fai CrossFit e ocr»). Il nuoto resta al tracker.
      */
-    public static final List<SportType> SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.HYROX);
+    public static final List<SportType> SPORTS = List.of(SportType.RUNNING, SportType.TRAIL, SportType.HYROX,
+            SportType.CROSSFIT, SportType.OCR);
 
     /**
      * Gli sport in cui fra un blocco e l'altro non si aspetta START (03/12, Luca: il cambio «dentro il blocco dopo»): una
      * serie senza recupero passa subito alla dopo, e il tempo del cambio va alla serie dopo - come in gara, dove la Roxzone
-     * corre con l'orologio.
+     * corre con l'orologio. Dal 04/12 anche il CrossFit e l'OCR, dove gli esercizi di un WOD e gli ostacoli si fanno uno dopo
+     * l'altro; un recupero scritto (il CrossFit lo ha) resta un recupero. Sono anche gli sport in cui un esercizio si chiude
+     * con un tocco ({@link Step#byTap}) e un blocco di corsa si chiama «Corsa» ({@link Step#runs}).
      */
-    public static final List<SportType> CONTINUOUS = List.of(SportType.HYROX);
+    public static final List<SportType> CONTINUOUS = List.of(SportType.HYROX, SportType.CROSSFIT, SportType.OCR);
 
     /**
      * Un passo: una serie di un blocco.
@@ -88,6 +91,14 @@ public record RunSteps(List<Step> steps, String print) {
                     false);
         }
 
+        /**
+         * Se il passo e' una corsa in un allenamento di stazioni o di esercizi (04/12): niente stazione, niente esercizio, e
+         * il GPS che conta. La pagina lo chiama «Corsa»; la finestra a tempo di un AMRAP, che finisce con il tocco, no.
+         */
+        public boolean runs() {
+            return station == null && catalogId == null && !byTap;
+        }
+
         /** Se dopo la serie c'e' un recupero, a tempo o a distanza. */
         public boolean recovers() {
             return recoveryS != null || recoveryM != null;
@@ -110,15 +121,20 @@ public record RunSteps(List<Step> steps, String print) {
         List<Step> steps = new ArrayList<>();
         int work = 0;
         int block = 0;
-        boolean hyrox = plan.getSport() == SportType.HYROX;
+        boolean taps = CONTINUOUS.contains(plan.getSport());
+        boolean crossfit = plan.getSport() == SportType.CROSSFIT;
         for (TrainingPlanBlock planned : plan.getBlocks()) {
             block++;
             List<TrainingPlanBlockSet> sets = planned.getSets();
-            // Una stazione o un esercizio dell'Hyrox (03/12) finisce con un tocco e il tempo che cresce: i metri di una slitta
-            // o di uno SkiErg il GPS non li conta. Restano nel passo scritto, con le ripetute e i chili («25 m · 101 kg»).
-            boolean byTap = hyrox && (planned.getStation() != null || planned.getCatalogId() != null);
+            // Una stazione o un esercizio dell'Hyrox (03/12), e un esercizio o un ostacolo del CrossFit e dell'OCR (04/12), finisce
+            // con un tocco e il tempo che cresce - o al suo tempo, se ne ha uno: i metri di una slitta o di uno SkiErg il GPS
+            // non li conta. Restano nel passo scritto, con le ripetute e i chili («25 m · 101 kg»).
+            boolean named = taps && (planned.getStation() != null || planned.getCatalogId() != null);
             for (int index = 0; index < sets.size(); index++) {
                 TrainingPlanBlock.SetPlan set = sets.get(index).plan();
+                // Nel CrossFit un blocco a tempo senza esercizio è la finestra di un AMRAP (la regola di BlockRow.runs): niente
+                // GPS, e finisce al suo tempo. A metri è una corsa, come nell'Hyrox e nell'OCR.
+                boolean byTap = named || crossfit && set.distanceM() == null;
                 boolean isWork = planned.getKind() == TrainingPlanBlock.Kind.WORK;
                 steps.add(new Step(planned.getKind(), block, index + 1, sets.size(), isWork ? ++work : 0,
                         byTap ? null : set.distanceM(), set.durationS(), byTap ? said(set) : set.target(),

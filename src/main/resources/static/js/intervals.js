@@ -969,7 +969,9 @@
       ui.value.textContent = shortClock(ms);
       ui.unit.textContent = '';
       var metres = new Intl.NumberFormat(language).format(Math.floor(meters / 10) * 10) + ' m';
-      ui.label.textContent = step.durationS > 0 ? say('ofTime', [measureText(step, language), metres])
+      // Una finestra a tempo senza GPS (l'AMRAP del CrossFit, 04/12) dice solo il suo tempo: i metri non contano.
+      ui.label.textContent = step.durationS > 0 && step.byTap ? say('of', [measureText(step, language)])
+        : step.durationS > 0 ? say('ofTime', [measureText(step, language), metres])
         : (step.byTap ? (t.time || '') : (t.time || '') + ' · ' + metres);
     }
     ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - share)));

@@ -47,7 +47,7 @@ public class LiveWorkoutService {
     /**
      * Gli sport che si registrano dal vivo col GPS del telefono: corsa, trail e bici dal lotto 1, camminata e trekking
      * dall'11/10 (Luca: «Aggiungi anche camminata trekking»), con i limiti della corsa. Le ripetute dal vivo
-     * (lotto 2) sono di corsa e trail ({@code RunSteps.SPORTS}); Hyrox e CrossFit sono i lotti dopo (DA-FARE §40). Le discipline
+     * (lotto 2) sono di corsa e trail, poi Hyrox (03/12), CrossFit e OCR (04/12): {@code RunSteps.SPORTS}. Le discipline
      * di «Scegli la scheda» che hanno la prima carta senza scheda, col GPS ({@code StartChoice}). E dall'08/11 «Altro sport»,
      * a tempo e senza GPS ({@link #TIME_ONLY}), tranne quando la lettura del suo nome dice che si misura in distanza (15/11).
      */

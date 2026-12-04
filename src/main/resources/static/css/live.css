@@ -593,7 +593,7 @@ button.live-iv-stop-top {
   cursor: pointer;
 }
 /* LA PARTE IN CORSO, grande e in condensato, nello spazio sopra il comando (Luca, 12/10: «scritto grosso che sezione e'»):
-   si legge correndo, con il telefono al braccio. Solo durante una serie e nel recupero; da pronte ci sono gli avvisi, fra
+   si legge correndo, con il telefono al braccio; il nome di un esercizio lungo va su due righe. Solo durante una serie e nel recupero; da pronte ci sono gli avvisi, fra
    due serie la carta «fatto», finite il riepilogo. */
 .live-iv-phase {
   margin: 16px 0 0;
@@ -604,7 +604,9 @@ button.live-iv-stop-top {
   letter-spacing: 1px;
   text-align: center;
   text-transform: uppercase;
-  white-space: nowrap;
+  /* Il nome di un esercizio va a capo (04/12): «Thruster con kettlebell» su una riga sola usciva dallo schermo. */
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   color: #fff;
 }
 .live-iv[data-iv-state="recovery"] .live-iv-phase { color: var(--live-flow); }

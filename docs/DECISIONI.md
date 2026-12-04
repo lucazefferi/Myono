@@ -1049,6 +1049,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (1) — Appena scritta, tutta la scheda in una schermata
 - 2026-12-04 (2) — «Nascondi blocchi di corsa» nell'Hyrox e nell'OCR
 - 2026-12-04 (3) — Ogni scheda a blocchi a righe strette, e la scheda salvata è una bozza fino a «Salva modifiche»
+- 2026-12-04 (4) — Il CrossFit e l'OCR dal vivo, come l'Hyrox
 
 ### Mobile e integrazioni
 
@@ -57739,3 +57740,31 @@ quello estraneo - vista rossa senza il riordino e senza il controllo dell'id dop
 rifiuti - vista rossa con «this» sulla strada di prima) e `theBlocksAreOneForm` (nessun comando del server nel modulo - vista
 rossa con un comando rimesso). Nel browser, Hyrox a 390 in Bento e Galassia: la modifica fa uscire la barra, «Crea» porta a una
 scheda nuova e lascia la vecchia a 101 kg, «Annulla» rimette il blocco, un blocco aggiunto e «Applica» salvano diciannove righe.
+
+## 2026-12-04 (4) — Il CrossFit e l'OCR dal vivo, come l'Hyrox
+
+Luca, 04/12, alla domanda «adesso o in lista?» sul dal vivo a blocchi per gli altri sport: *«fai CrossFit e ocr»*. Fino a oggi
+«Esegui» su un WOD o su una gara OCR apriva il tracker della palestra, a serie spuntate (DA-FARE §40, lotto 4).
+
+**Cosa cambia.** Il CrossFit e l'OCR si eseguono sulla pagina delle ripetute, con il motore dell'Hyrox del 03/12 (8): sono in
+`RunSteps.SPORTS` e in `RunSteps.CONTINUOUS`, che dice anche gli sport in cui un esercizio si chiude con un tocco.
+- **Un esercizio o un ostacolo** (un blocco che nomina il catalogo) finisce con un tocco e il tempo che cresce, o al suo tempo se
+  ne ha uno; niente metri del GPS.
+- **Nel CrossFit un blocco a tempo senza esercizio è la finestra di un AMRAP**: a tocco, senza GPS, e finisce da solo; la riga dice
+  solo «di 12:00», senza i metri (`intervals.js`). È la stessa regola della riga della scheda (`BlockRow.runs`, 03/12): a metri è
+  una corsa. **Nell'OCR** un blocco senza esercizio è una corsa, a metri o a tempo, come nell'Hyrox. La corsa si chiama «Corsa»
+  (`Step.runs`); la finestra dell'AMRAP prende il nome del suo tipo.
+- **Fra due blocchi senza recupero non si aspetta START**: un For Time è una fila di esercizi, e il cambio conta nel blocco dopo.
+  Il recupero scritto del CrossFit resta.
+- **Il nome di un esercizio lungo va a capo** sulla pagina dal vivo («Thruster con kettlebell» usciva dallo schermo: valeva anche
+  per l'Hyrox, con «Burpee broad jump»).
+
+**Cosa non si fa, e perché.** GIRO COMPLETATO, il contatore dei giri dei mock 4a-4d, vuole un posto nella seduta per il numero dei
+giri, e una migrazione: resta nel lotto 4. L'EMOM la scheda non lo sa scrivere. Il nuoto resta al tracker. Nella pagina della
+seduta salvata, «Distanza» e «Passo medio» dicono «Senza GPS» anche su un WOD, come già sull'Hyrox: è la pagina di tutte le
+sedute dal vivo, e non è stata toccata qui.
+
+**Prove**: `RunStepsTest.aWodRunsLive` (l'esercizio a tocco, la finestra dell'AMRAP, la corsa del Murph, l'OCR - vista rossa senza
+la regola dell'AMRAP e con il CrossFit fuori dagli sport), `onlyRunningAndTrail`, `TheLiveIntervalsPageTest.aCrossfitNamesItsRunOnly`
+(«Corsa» solo sulla corsa - vista rossa con la regola dell'Hyrox). Nel browser, a 390 in Bento e Galassia: il For Time del catalogo
+creato, eseguito blocco per blocco con l'orologio fatto scorrere, e salvato come seduta di CrossFit con otto tempi.
