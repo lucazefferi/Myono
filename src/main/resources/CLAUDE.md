@@ -115,7 +115,8 @@ card dell'applicazione devono avere le sfumature che ricadono nello stesso punto
 verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;
 le due foto nell'angolo delle carte grandi (il cronometro del piano, lo stacco di «Attivita' recenti») con una regola sola,
 `--angolo-foto` per la foto (`TheWeekIsABentoTest.theCornerPhotosFadeAlike`). Una foto nuova in una carta prende una delle due, non
-una sfumatura sua.
+una sfumatura sua. **L'eccezione sono le tessere delle discipline dell'ingresso** (04/12): la foto è piena, su tutta la tessera, ed è la
+stessa della prima carta della Home di quella disciplina (`TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`).
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
