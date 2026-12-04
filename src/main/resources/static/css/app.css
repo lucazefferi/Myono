@@ -18664,13 +18664,15 @@ label.error-page-menu {
 .condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
 /* Sette pillole, una per giorno (04/11, mock A; 05/11, il ritocco: «Allineati a sinistra al numero sopra», «tutti i giorni passati
    color dettaglio, giorno attuale color accento», «I giorni passati tutti alti uguali solo il giorno attuale più alto»): larghe
-   uguali su quattro quinti della riga, a partire dalla cifra, così a destra resta aria e la «V»; alte 18, e oggi una volta e
-   mezza, 27, appoggiato sotto. I passati nel dettaglio, oggi nell'accento, i futuri grigi. */
+   uguali, appoggiate sotto, i passati nel dettaglio, oggi nell'accento, i futuri grigi. Dal 03/12 sera (Luca: «Ingrandiscila e
+   portala a stessa distanza da bordo sx e bordo dx, ingrandisci proporzionalmente») la fila è larga quanto la casella, con la
+   stessa aria ai due lati, e tutto cresce di un quinto: alte 22, oggi 33 (erano quattro quinti della riga, 18 e 27). La «V»
+   resta sotto, nell'angolo. */
 .condition-numbers .tile-week .week-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 4px;
-  width: 82%; height: 27px; margin-top: 8px; }
-.condition-numbers .tile-week .week-col { height: 18px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  width: 100%; height: 33px; margin-top: 8px; }
+.condition-numbers .tile-week .week-col { height: 22px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
 .condition-numbers .tile-week .week-col.is-past { background: var(--accent-2); }
-.condition-numbers .tile-week .week-col.is-today { height: 27px; background: var(--accent); }
+.condition-numbers .tile-week .week-col.is-today { height: 33px; background: var(--accent); }
 /* L'archetto (07/11, Luca: «un piccolo archetto sotto, tipo spessore», poi «color accento e devono essere sovrapposti al bordo
    inferiore della pastiglia», e «sempre color accento, quindi sulla pastiglia color accento sparisce»): sui giorni con un
    allenamento fatto o in programma (WeekColumns), un tratto nell'accento che segue la curva del fondo della pastiglia, sopra al
@@ -18681,24 +18683,24 @@ label.error-page-menu {
 /* La sagoma dentro la pillola (03/12, Luca: «Quelle dove ci sono allenamenti in programma, anziché esserci il bagliore sotto, c'è
    dentro l'icona dell'attività programmata. E quelle saltate diventano icone grigie barrate»; poi, viste le catture: «Icone più
    piccole, prendono colore opposto: se pastiglia è dettaglio diventano accento e viceversa, allenamento saltato rimane nera con riga
-   nera trasversale e pastiglia grigia»): un giorno con una disciplina porta la sua sagoma al centro, da 10 (13 su oggi), nel colore
+   nera trasversale e pastiglia grigia»): un giorno con una disciplina porta la sua sagoma al centro, da 12 anche su oggi (Luca: «Icona della pastiglia più alta [...] deve
+   essere uguale anche quella»), nel colore
    opposto al pieno - l'accento sui passati (dettaglio), il dettaglio su oggi (accento) -, e niente archetto (WeekColumns.trainedOn).
    Saltata, la pillola torna grigia come un giorno a venire, e la sagoma e la riga in diagonale sono nere, la riga con un filo grigio
    attorno che la stacca dalla sagoma. */
 .condition-numbers .tile-week .week-col.has-sport { display: flex; align-items: center; justify-content: center; color: var(--ink); }
-.condition-numbers .tile-week .week-col.has-sport .ico { width: 10px; height: 10px; flex: none; }
-.condition-numbers .tile-week .week-col.has-sport.is-today .ico { width: 13px; height: 13px; }
-/* Oggi è alta 27 e le altre 18, tutte appoggiate sotto: la sagoma di oggi sta alla stessa altezza delle altre (Luca, 03/12: «Nella
-   pastiglia del giorno, più alta, deve rimanere alla stessa altezza delle altre icone»), col centro a 9 punti dal fondo, non a metà
+.condition-numbers .tile-week .week-col.has-sport .ico { width: 12px; height: 12px; flex: none; }
+/* Oggi è alta 33 e le altre 22, tutte appoggiate sotto: la sagoma di oggi sta alla stessa altezza delle altre (Luca, 03/12: «Nella
+   pastiglia del giorno, più alta, deve rimanere alla stessa altezza delle altre icone»), col centro a 11 punti dal fondo, non a metà
    della pillola. */
-.condition-numbers .tile-week .week-col.has-sport.is-today .ico { position: absolute; left: 50%; bottom: 9px; transform: translate(-50%, 50%); }
+.condition-numbers .tile-week .week-col.has-sport.is-today .ico { position: absolute; left: 50%; bottom: 11px; transform: translate(-50%, 50%); }
 .condition-numbers .tile-week .week-col.has-sport.is-past { color: var(--accent); }
 .condition-numbers .tile-week .week-col.has-sport.is-today { color: var(--accent-2); }
 /* Con has-sport e is-past nel selettore, o il colore dei passati (che pesa di piu') vince sul nero. */
 .condition-numbers .tile-week .week-col.has-sport.is-past.is-missed, .condition-numbers .tile-week .week-col.is-missed {
   background: color-mix(in srgb, var(--ink) 22%, transparent); color: #000; }
-.condition-numbers .tile-week .week-col.is-missed::before { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 2px;
-  margin: -1px 0 0 -6.5px; border-radius: 2px; background: #000; transform: rotate(-35deg); pointer-events: none;
+.condition-numbers .tile-week .week-col.is-missed::before { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px;
+  margin: -1px 0 0 -8px; border-radius: 2px; background: #000; transform: rotate(-35deg); pointer-events: none;
   /* Un filo del grigio della pillola attorno alla riga: nera su una sagoma nera, senza, la riga non si vedeva. */
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, var(--surface)); }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
