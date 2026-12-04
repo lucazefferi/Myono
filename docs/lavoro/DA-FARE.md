@@ -3053,9 +3053,10 @@ in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI
   nei loro campi (V272). Il cambio fra due blocchi sta dentro il blocco dopo (Luca, 03/12).* **Resta** dei mock 3a-3d di Luca
   (12/10): la stazione a ripetizioni con l'anello verso le ripetizioni, e TRANSIZIONE arancione, che con il cambio dentro il
   blocco dopo non c'è più - da confermare con Luca.
-- **Lotto 4: CrossFit e circuiti.** AMRAP, EMOM e For Time: la scheda CrossFit oggi non ha né il formato né i movimenti.
-  Prima del codice, il mock dell'editor della scheda; la pagina dal vivo ha i mock 4a-4d di Luca (12/10): AMRAP con GIRO
-  COMPLETATO, tempo scaduto, la frazione di corsa col GPS (Murph), For Time con TERMINA WOD.
+- **Lotto 4: CrossFit e circuiti.** *Fatto in parte il 04/12 (DECISIONI 2026-12-04 (4)), con l'OCR, sulla pagina dell'Hyrox: gli
+  esercizi a tocco con il tempo che cresce (il For Time), la finestra a tempo che finisce da sola (l'AMRAP, «tempo scaduto»), la
+  corsa col GPS (il Murph), un tempo per blocco salvato.* **Resta** dei mock 4a-4d di Luca (12/10): GIRO COMPLETATO, il contatore
+  dei giri di un AMRAP (che vuole una colonna nella seduta), e l'EMOM, che la scheda non sa scrivere.
 - ~~**Lotto 5: lo schermo spento.**~~ *Fatto il 15/10 (DECISIONI 2026-10-15 (1)): su Android un servizio in primo piano
   senza `ACCESS_BACKGROUND_LOCATION`, su iPhone «mentre la usi» con la modalità in sottofondo; la pagina riprende i punti
   del telefono. **Arriva con un'app nuova**: da compilare (il workflow `mobile`, fermo per il pagamento di GitHub, o in

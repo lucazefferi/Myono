@@ -1,7 +1,7 @@
 # Allenamenti in esecuzione
 
-*Le sedute registrate dal vivo nell'app: corsa, trail e bici con il GPS del telefono (lotto 1), poi ripetute, Hyrox e
-CrossFit. Fonte: il «Documento Funzionale Allenamenti» di Luca e i suoi mockup (10/10), approvati con gli adattamenti
+*Le sedute registrate dal vivo nell'app: corsa, trail e bici con il GPS del telefono (lotto 1), poi ripetute, Hyrox,
+CrossFit e OCR. Fonte: il «Documento Funzionale Allenamenti» di Luca e i suoi mockup (10/10), approvati con gli adattamenti
 della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti dopo il primo stanno in
 `docs/lavoro/DA-FARE.md` §40.*
 
@@ -302,8 +302,8 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
 
 - **Ci si arriva da «Esegui»** su un'attività di corsa o di trail a blocchi (prima apriva il tracker della palestra: *«me la
   fa eseguire come una scheda palestra»*), da «Inizia l'attività» sulla carta di oggi che ha quell'attività, e da «Scegli la
-  scheda» con INIZIA su quell'attività (la X e i rifiuti tornano lì). Dal 03/12 anche l'Hyrox (sotto, «L'Hyrox dal vivo»); gli
-  altri sport a blocchi (nuoto, OCR, CrossFit) restano al tracker. **Senza GPS, sul tapis roulant**, la riga in basso da pronte apre il tracker di sempre.
+  scheda» con INIZIA su quell'attività (la X e i rifiuti tornano lì). Dal 03/12 anche l'Hyrox (sotto, «L'Hyrox dal vivo»), dal 04/12 il
+  CrossFit e l'OCR (sotto, «Il CrossFit e l'OCR dal vivo»); il nuoto resta al tracker. **Senza GPS, sul tapis roulant**, la riga in basso da pronte apre il tracker di sempre.
 - **Una serie alla volta**, nell'ordine della scheda: il riscaldamento, le ripetute, il defaticamento, ogni serie con la sua
   misura. In alto le tre parti della seduta e una tacca per ripetuta; **STOP rosso in alto, sempre**. Sopra il comando, grande,
   la parte in corso: «RISCALDAMENTO», «RIPETUTA 2 DI 4», «RECUPERO», «DEFATICAMENTO» (Luca, 12/10: «scritto grosso che sezione
@@ -382,5 +382,22 @@ intertempi durante l'esecuzione di ogni singolo blocco»*.
 - **Salvando, ogni blocco ha il suo tempo**: gli intertempi stanno nella seduta come le ripetute, e lo storico li mostra blocco per
   blocco.
 
-*Non c'è ancora*: il conto delle ripetizioni dal vivo (l'anello verso i 50 wall ball dei mock 3a-3d), e il CrossFit e l'OCR.
+*Non c'è ancora*: il conto delle ripetizioni dal vivo (l'anello verso i 50 wall ball dei mock 3a-3d).
+
+## Il CrossFit e l'OCR dal vivo (04/12)
+
+Luca, 04/12: *«fai CrossFit e ocr»*. La stessa pagina e le stesse regole dell'Hyrox (DECISIONI 2026-12-04 (4)), con il nome dello sport
+in testa («CrossFit · 2 di 8»):
+
+- **Un esercizio o un ostacolo** si chiude con un tocco su «Fine blocco», con il tempo che cresce e quello che chiede nella casella
+  «Da fare» («21 × 12 kg»); se il blocco ha una durata («Vogatore · 5:00») conta verso quella e finisce da solo.
+- **Nel CrossFit un blocco a tempo senza esercizio è la finestra di un AMRAP**: niente GPS, «di 12:00» sotto la cifra, e finisce al
+  suo tempo. A metri è una corsa (il Murph), col GPS, e si chiama «Corsa». **Nell'OCR** un blocco senza esercizio è sempre una
+  corsa, a metri o a tempo.
+- **Fra due blocchi senza recupero non si aspetta START**, come nell'Hyrox: gli esercizi di un WOD si fanno uno dopo l'altro. Un
+  recupero scritto (il CrossFit lo ha, a tempo) resta un recupero.
+- **Salvando, ogni blocco ha il suo tempo**, come le ripetute e l'Hyrox. Sotto il minuto non c'è niente da salvare.
+
+*Non c'è ancora*: il contatore dei giri di un AMRAP (GIRO COMPLETATO dei mock 4a-4d) e il formato EMOM, che la scheda non sa
+scrivere.
 

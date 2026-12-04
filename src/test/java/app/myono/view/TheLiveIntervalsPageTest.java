@@ -108,4 +108,31 @@ class TheLiveIntervalsPageTest {
         assertThat(TemplatePages.element(page(), "data-iv-steps")).as("le ripetute di corsa restano com'erano")
                 .doesNotContain("data-tap=").doesNotContain("data-name=");
     }
+
+    /**
+     * Il CrossFit dal vivo (04/12, Luca: «fai CrossFit e ocr»): «CrossFit» in testa, il passaggio continuo, la corsa del WOD
+     * chiamata «Corsa» e la finestra dell'AMRAP senza nome di corsa, a tocco e con il suo tempo.
+     */
+    @Test
+    @DisplayName("il CrossFit: la corsa si chiama «Corsa», la finestra dell'AMRAP no, e tutte e due nel passaggio continuo")
+    void aCrossfitNamesItsRunOnly() {
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), UUID.randomUUID(), "AMRAP con corsa", SportType.CROSSFIT);
+        plan.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK).update(
+                app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.DISTANCE, null,
+                java.util.List.of(new app.myono.model.TrainingPlanBlock.SetPlan(400, null, null, null)), UUID::randomUUID);
+        plan.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK).update(
+                app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.TIME, null,
+                java.util.List.of(new app.myono.model.TrainingPlanBlock.SetPlan(null, 720, "più giri possibile", null)),
+                UUID::randomUUID);
+        Map<String, Object> model = new HashMap<>();
+        model.put("intervals", new LiveIntervals(plan.getId(), plan.getName(), SportType.CROSSFIT,
+                RunSteps.of(plan).orElseThrow()));
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("fullScreen", true);
+        String page = TemplatePages.main("training/live-intervals", model);
+        String list = TemplatePages.element(page, "data-iv-steps");
+        assertThat(list).containsOnlyOnce("data-name=\"Corsa\"")
+                .containsPattern("data-tap=\"yes\"[^>]*data-duration=\"720\"[^>]*>più giri possibile<");
+        assertThat(page).contains("data-iv-flow=\"continuous\"").contains("CrossFit · Pronte");
+    }
 }

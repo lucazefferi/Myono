@@ -138,6 +138,6 @@ class AHyroxBlockCountsRepsAndKilosTest {
         RunSteps.Step running = steps.steps().get(1);
         assertThat(running.byTap()).isFalse();
         assertThat(running.distanceM()).isEqualTo(1000);
-        assertThat(RunSteps.CONTINUOUS).containsExactly(SportType.HYROX);
+        assertThat(RunSteps.CONTINUOUS).contains(SportType.HYROX);
     }
 }

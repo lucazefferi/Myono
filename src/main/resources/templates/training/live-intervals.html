@@ -152,14 +152,15 @@
 
     <noscript><p class="live-note" th:text="#{live.iv.noScript}">Live intervals need JavaScript.</p></noscript>
 
-    <!--/* I PASSI, dal server (RunSteps): una riga per serie, nell'ordine della scheda. Nell'Hyrox (03/12) ogni passo ha il
-         nome del suo blocco - la stazione, l'esercizio, «Corsa» - e le stazioni finiscono con un tocco (data-tap). */-->
+    <!--/* I PASSI, dal server (RunSteps): una riga per serie, nell'ordine della scheda. Nell'Hyrox (03/12), nel CrossFit e
+         nell'OCR (04/12) ogni passo ha il nome del suo blocco - la stazione, l'esercizio, «Corsa» - e le stazioni e gli esercizi
+         finiscono con un tocco (data-tap), o al loro tempo. */-->
     <ol class="live-texts" hidden data-iv-steps>
         <li th:each="step : ${intervals.steps().steps()}"
-            th:with="hyrox=${intervals.sport().name() == 'HYROX'},
+            th:with="tapping=${T(app.myono.dto.RunSteps).CONTINUOUS.contains(intervals.sport())},
                      named=${step.catalogId() == null} ? null : ${exercisePhotos?.nameOf(step.catalogId(), #locale.language)},
                      stepName=${step.station() != null} ? #{'programme.station.' + ${step.station().messageSuffix()}}
-                             : (${named != null} ? ${named} : (${hyrox and step.kind().name() == 'WORK'} ? #{sport.running} : null))"
+                             : (${named != null} ? ${named} : (${tapping and step.runs() and step.kind().name() == 'WORK'} ? #{sport.running} : null))"
             th:attr="data-name=${stepName}, data-tap=${step.byTap()} ? 'yes' : null,
                      data-kind=${step.kind().name()}, data-block=${step.block()}, data-set=${step.set()},
                      data-sets=${step.sets()}, data-work=${step.work()}, data-distance=${step.distanceM()},

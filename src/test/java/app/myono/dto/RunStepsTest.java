@@ -88,11 +88,12 @@ class RunStepsTest {
     }
 
     @Test
-    @DisplayName("corsa, trail e dal 03/12 Hyrox, con almeno una serie e al piu' duecento")
+    @DisplayName("corsa, trail, dal 03/12 Hyrox e dal 04/12 CrossFit e OCR, con almeno una serie e al piu' duecento")
     void onlyRunningAndTrail() {
         assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.TRAIL))).isPresent();
         assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.HYROX))).isPresent();
-        assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.CROSSFIT))).isEmpty();
+        assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.CROSSFIT))).as("dal 04/12").isPresent();
+        assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.OCR))).as("dal 04/12").isPresent();
         assertThat(RunSteps.of(UniformBlocks.fourByThousand(ATHLETE, SportType.SWIMMING))).isEmpty();
         assertThat(RunSteps.of(new TrainingPlan(UUID.randomUUID(), ATHLETE, "Vuota", SportType.RUNNING))).isEmpty();
         TrainingPlan long1 = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Lunga", SportType.RUNNING);
@@ -101,5 +102,47 @@ class RunStepsTest {
                     41, 200, null, null, 30, null);
         }
         assertThat(RunSteps.of(long1)).as("205 serie: il tracker").isEmpty();
+    }
+
+    /** Un blocco di lavoro con una serie, che nomina un esercizio del catalogo o niente. */
+    private static void block(TrainingPlan plan, String catalogId, TrainingPlanBlock.SetPlan set) {
+        TrainingPlanBlock block = plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        block.update(TrainingPlanBlock.Kind.WORK, set.distanceM() != null ? TrainingPlanBlock.Measure.DISTANCE
+                : TrainingPlanBlock.Measure.TIME, null, java.util.List.of(set), UUID::randomUUID);
+        block.name(catalogId);
+    }
+
+    /**
+     * Luca, 04/12: «fai CrossFit e ocr», dopo l'Hyrox dal vivo del 03/12. Un esercizio o un ostacolo si chiude con un tocco e il
+     * tempo che cresce (con una durata, verso quella); nel CrossFit un blocco a tempo senza esercizio è la finestra di un
+     * AMRAP, senza il GPS; la corsa conta i suoi metri. Fra due blocchi senza recupero non si aspetta START.
+     */
+    @Test
+    @DisplayName("CrossFit e OCR dal vivo: l'esercizio con un tocco, la finestra a tempo senza GPS, la corsa col GPS")
+    void aWodRunsLive() {
+        TrainingPlan wod = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Murph corto", SportType.CROSSFIT);
+        block(wod, null, new TrainingPlanBlock.SetPlan(800, null, "6:00/km", null, null, null, null, null));
+        block(wod, "own_thruster", new TrainingPlanBlock.SetPlan(null, null, null, 60, null, null, 21,
+                new java.math.BigDecimal("43")));
+        block(wod, null, new TrainingPlanBlock.SetPlan(null, 720, "più giri possibile", null, null, null, null, null));
+        java.util.List<RunSteps.Step> steps = RunSteps.of(wod).orElseThrow().steps();
+        assertThat(steps.get(0).byTap()).as("la corsa del Murph conta i metri").isFalse();
+        assertThat(steps.get(0).distanceM()).isEqualTo(800);
+        assertThat(steps.get(1).byTap()).as("il thruster si chiude con un tocco").isTrue();
+        assertThat(steps.get(1).target()).isEqualTo("21 × 43 kg");
+        assertThat(steps.get(1).recoveryS()).as("nel CrossFit il recupero resta").isEqualTo(60);
+        assertThat(steps.get(2).byTap()).as("la finestra dell'AMRAP non è una corsa").isTrue();
+        assertThat(steps.get(2).durationS()).as("e finisce al suo tempo").isEqualTo(720);
+        assertThat(steps.get(2).runs()).isFalse();
+        assertThat(steps.get(0).runs()).isTrue();
+
+        TrainingPlan race = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Spartan", SportType.OCR);
+        block(race, null, new TrainingPlanBlock.SetPlan(null, 300, null, null, null, null, null, null));
+        block(race, "own_burpee", new TrainingPlanBlock.SetPlan(null, null, null, null, null, null, 30, null));
+        java.util.List<RunSteps.Step> obstacles = RunSteps.of(race).orElseThrow().steps();
+        assertThat(obstacles.get(0).byTap()).as("nell'OCR un blocco a tempo senza esercizio è una corsa").isFalse();
+        assertThat(obstacles.get(0).runs()).isTrue();
+        assertThat(obstacles.get(1).byTap()).isTrue();
+        assertThat(RunSteps.CONTINUOUS).containsExactlyInAnyOrder(SportType.HYROX, SportType.CROSSFIT, SportType.OCR);
     }
 }

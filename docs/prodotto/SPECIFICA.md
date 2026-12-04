@@ -1309,6 +1309,10 @@ informativo senza vendor lock-in.
 > chiede se applicare le modifiche a questa scheda o crearne una nuova con le modifiche, lasciando questa com'era. Sostituisce
 > il salvataggio a ogni campo della [v4.177] e la scheda salvata «a righe intere» della [v4.692]; «Modifica i blocchi» e «Vedi
 > tutto il circuito» non ci sono più (`docs/DECISIONI.md`, 2026-12-04 (3)).
+> **[v4.695] (2026-12-04)** **Il CrossFit e l'OCR si eseguono dal vivo, come l'Hyrox**: «Esegui» apre la pagina dei blocchi invece
+> del tracker; un esercizio o un ostacolo si chiude con un tocco e il tempo che cresce, la finestra a tempo di un AMRAP finisce da
+> sola, la corsa conta i metri col GPS, e fra due blocchi senza recupero non si aspetta START. Salvando, ogni blocco ha il suo
+> tempo (`docs/DECISIONI.md`, 2026-12-04 (4); `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
