@@ -37,7 +37,8 @@ La pagina della corsa scrive solo testo (`th:text`, e `textContent` nello script
 dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigureHasItsLineColourTest`).
 **E i tipi dei blocchi di una scheda** (26/10, Luca: *«riscaldamento azzurro, lavoro arancione, recupero bianco,
 defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo leggero e al nome del blocco, uguale in ogni
-tavolozza; lo script lo cambia quando cambia la tendina del tipo.
+tavolozza; lo script lo cambia quando cambia la tendina del tipo. Dal 04/12 la leggenda sopra l'elenco dei blocchi (`.plan-blocks-legend`) li
+nomina, dagli stessi colori: un colore nuovo per un tipo cambia anche lei, da sé.
 **E i tre bottoni di «com'è adesso?»** in chat (16/11, Luca: *«con colori»*, e non li ha contestati viste le catture): passato `--condition-ready`, migliorato
 `--condition-good`, peggiorato `--condition-ease-off`, i gettoni del puntino della condizione, in Bento come `--solid` e in
 Galassia come `--vetro` (DECISIONI 2026-11-16 (4)).
