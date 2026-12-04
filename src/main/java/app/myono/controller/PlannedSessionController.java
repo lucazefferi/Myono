@@ -92,6 +92,14 @@ public class PlannedSessionController {
         this.currentUserProvider = currentUserProvider;
     }
 
+    /** La scheda eseguibile di una seduta del piano che non ne ha una (04/12): null nelle prove che costruiscono a mano. */
+    private app.myono.service.PlannedSessionCards sessionCards;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setSessionCards(app.myono.service.PlannedSessionCards sessionCards) {
+        this.sessionCards = sessionCards;
+    }
+
     /**
      * @param mese quanti mesi in la' - o indietro - si sta sfogliando il calendario. Zero, e non
      *     nullo, e' il mese che si sta vivendo.
@@ -734,6 +742,17 @@ public class PlannedSessionController {
         if (start.planId() != null) {
             // Lo stesso «Esegui» della scheda, con la stessa richiesta (il «da» compreso): una regola sola su dove si va.
             return "forward:/plans/" + start.planId() + "/execute";
+        }
+        // Una seduta del piano senza scheda (04/12, Luca: «ogni tipo di allenamento che mette a piani deve avere una controparte
+        // eseguibile live, se non c'è la crea per l'occasione»): la soglia, le ripetute, un test, il nuoto... la scheda si scrive
+        // adesso dai numeri del piano, si attacca alla seduta, e si esegue come «Esegui». La corsa facile, il lungo, la palestra
+        // e quello che non è a blocchi restano alle strade di sotto.
+        if (sessionCards != null) {
+            java.util.Optional<UUID> card = sessionCards.writeFor(userId, sessionId,
+                    org.springframework.context.i18n.LocaleContextHolder.getLocale());
+            if (card.isPresent()) {
+                return "forward:/plans/" + card.get() + "/execute";
+            }
         }
         String live = LiveWorkoutController.startsOf(planned.plannedFor(userId, today)).get(sessionId);
         if (live != null) {

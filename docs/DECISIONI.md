@@ -1052,6 +1052,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (4) — Il CrossFit e l'OCR dal vivo, come l'Hyrox
 - 2026-12-04 (5) — AMRAP ed EMOM: «Giro completato», «Tempo scaduto», e il minuto che riposa fino allo scoccare
 - 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
+- 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 
 ### Mobile e integrazioni
 
@@ -57838,3 +57839,35 @@ lavoro dopo (DA-FARE §120). Senza script la piega si apre e si chiude da sé, e
 aperta dopo un comando, senza `cardOpen`), `PlanFromMyonoTest.noExerciseStartsOpen`, e le prove che descrivevano la forma di prima
 (`AnOpenedFoldShowsItselfWholeTest`, `PlanAddExerciseTest`). Nel browser, in Bento e Galassia: una scheda di sei esercizi a righe,
 un esercizio aperto alla volta, «+ Aggiungi serie» che lascia la carta aperta e la riga che conta le serie nuove.
+
+## 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
+
+**Cosa non andava.** Luca, 04/12, con la carta «Oggi · Corsa · Ripetute» (Soglia 3×8' a 4:38/km) e «Inizia l'attività» che apriva
+«Scegli la scheda»: *«Le attività di corsa, i test ecc che mette a piano non hanno una controparte pronta da eseguire, ogni tipo di
+allenamento che mette a piani deve avere una controparte eseguibile live, se non c'è la crea per l'occasione.»* Una seduta di un
+piano (`PlanWriter`) è una riga con la nota del catalogo `planWorkout.*` e basta: la palestra ha la sua scheda (`GymDesigner`), il
+lento e il lungo partono con la corsa dal vivo, l'Hyrox e il CrossFit dal catalogo hanno la loro (`CatalogCards`); le ripetute,
+la soglia, il progressivo, il corri e cammina, i test, il nuoto, la camminata a ritmo, le salite e i WOD scritti dal piano no.
+
+**Cosa si fa.** `PlannedSessionCards`: al tocco di «Inizia» su una seduta senza scheda (`PlannedSessionController.start`, subito
+dopo l'inoltro di chi la scheda l'ha già) la nota si rilegge con `MessageFormat.parse` sui messaggi `planWorkout.*` delle due
+lingue: ne escono l'allenamento e i suoi numeri, anche per i piani già scritti, senza una migrazione. Da lì i blocchi (riscaldamento,
+lavoro con ripetizioni, passo e recupero, defaticamento), una scheda nascosta come quelle del catalogo
+(`TrainingPlanService.createFromTheCatalogue`, fuori dal tetto e dalla libreria) segnata `from_workout = plan:<allenamento>:<numeri>`,
+e la seduta la apre (`openWith`). La settimana dopo, la stessa seduta con gli stessi numeri riusa la stessa scheda. Si apre con
+l'inoltro a `/plans/{id}/execute`: la corsa va alle ripetute dal vivo (col GPS), le altre discipline ai blocchi dal vivo.
+
+**Perché al tocco e non quando il piano scrive.** Una scheda per ogni seduta di dodici settimane sono decine di righe che l'atleta
+non vedrà mai, e riscrivere il piano le lascerebbe orfane. Al tocco nasce solo quella che si esegue, e una nota toccata a mano (che
+non si rilegge più) resta com'era, con «Scegli la scheda».
+
+**Cosa non si fa, di proposito.** Il lento, il lungo, la camminata e l'escursione facili partono già con la corsa dal vivo: niente
+scheda. La palestra, la mobilità, il condizionamento e il test «Altro» non passano da qui: la palestra ha `GymDesigner`, gli altri
+non hanno numeri da cui scrivere blocchi. Una nota che non si rilegge (scritta a mano, o di un piano in un'altra lingua) non diventa
+niente: la strada di prima.
+
+**Prove** (viste rosse): `APlannedSessionGetsItsCardTest` (ogni allenamento a blocchi si rilegge nelle due lingue e dà dei blocchi;
+la soglia esatta, 15' + 3×8' a 4:38 con 1' di corsa lenta + 10'; una nota cambiata, il lento e la palestra non diventano schede; la
+scheda scritta una volta e riusata la settimana dopo; i WOD ibridi) e `EveryPlannedSessionStartsTest.aPlannedSessionWithoutACardGetsOne`.
+Nel browser, in Bento e Galassia: la soglia di oggi apre «Ripetute · Pronte · Soglia» con riscaldamento, sessione e defaticamento,
+e nel database la seduta ha la sua scheda.

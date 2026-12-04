@@ -414,3 +414,18 @@ Luca, 04/12: *«Fai 40 lotto 4»*. Un blocco a tempo dei WOD e dei circuiti port
 
 *Non c'è ancora*: il conto delle ripetizioni dentro un giro, e un EMOM a corsa (un blocco di corsa ogni minuto).
 
+## Le sedute del piano, sempre pronte (04/12)
+
+Luca, 04/12: *«ogni tipo di allenamento che mette a piani deve avere una controparte eseguibile live, se non c'è la crea per
+l'occasione»*. «Inizia l'attività» su una seduta del piano senza scheda la scrive in quel momento dai numeri della seduta e la apre
+(`PlannedSessionCards`, DECISIONI 2026-12-04 (7)):
+
+- **Corsa**: soglia (15' facile, le ripetizioni al passo con 1' di corsa lenta, 10'), ripetute (15' con 4 allunghi, i metri, 10'),
+  progressivo (i km al passo d'inizio, gli ultimi 10' al passo di fine), corri e cammina, test (15', i km a tutta, 10'), pre-gara.
+  Si aprono con le ripetute dal vivo, col GPS.
+- **Nuoto**: facile e lungo, tecnica, ritmo, velocità, test. **Camminata e escursione**: a ritmo, salite, test. **Hyrox, CrossFit,
+  OCR**: WOD e metcon (con la finestra AMRAP), aerobico, corsa compromessa (corsa e wall ball), test. Si aprono con i blocchi dal vivo.
+
+La scheda è nascosta come quelle del catalogo, e la stessa seduta con gli stessi numeri la riusa. Il lento e il lungo partono come
+prima con la corsa dal vivo; la palestra ha la sua scheda dal coach. *Non c'è ancora*: la mobilità, il condizionamento e il test
+«Altro», che non hanno numeri da cui scrivere blocchi.

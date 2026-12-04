@@ -561,6 +561,11 @@ su cosa ha un blocco va lì, e vale per il salvataggio, il catalogo e la pagina 
 **Nel CrossFit li dice il file**, donne e uomini (`kg`), e «di gara» lì non si dice. Un AMRAP e un EMOM si scrivono con i
 blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 
+**Una seduta del piano senza scheda la riceve al primo «Inizia»** (04/12, `PlannedSessionCards`): la nota si rilegge sui
+messaggi `planWorkout.*` (le due lingue) e ne escono i blocchi. Quindi **un messaggio `planWorkout.*` cambiato è una scheda che
+non nasce più** per le note già scritte con la frase di prima: chi lo cambia guarda `APlannedSessionGetsItsCardTest`, e un
+allenamento nuovo di `PlanWriter.Workout` che si esegue a blocchi ha il suo caso in `PlannedSessionCards.rows`.
+
 **Una scheda di palestra la progetta il coach, e Java controlla i fatti** (28/11; fino ad allora la impostava Java -
 `GymSkeleton`, quattro candidati per spazio - e il modello sceglieva: il goblet squat come fondamentale di un intermedio, i
 piegamenti al posto della panca per chi corre. Luca: *«è il modello che deve progettare la scheda»*). Una strada sola,

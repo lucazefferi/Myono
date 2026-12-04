@@ -109,6 +109,31 @@ class EveryPlannedSessionStartsTest {
         verify(events).testsFollow(ATHLETE, moves, List.of(session));
     }
 
+    /**
+     * Luca, 04/12: «ogni tipo di allenamento che mette a piani deve avere una controparte eseguibile live, se non c'è la crea
+     * per l'occasione». Una seduta del piano senza scheda che diventa blocchi - le ripetute, la soglia, un test - ne riceve una
+     * adesso, e si esegue come «Esegui»; una che non lo diventa va dove andava.
+     */
+    @Test
+    @DisplayName("una seduta del piano senza scheda la riceve adesso, e si esegue; una che non diventa blocchi va dove andava")
+    void aPlannedSessionWithoutACardGetsOne() {
+        UUID session = UUID.randomUUID();
+        UUID card = UUID.randomUUID();
+        when(planned.bringToToday(ATHLETE, session, TODAY)).thenReturn(Optional.of(new PlannedSessionService.ToStart(
+                session, null, SportType.RUNNING, new PlannedSessionService.Rearranged(1, null))));
+        app.myono.service.PlannedSessionCards cards = mock(app.myono.service.PlannedSessionCards.class);
+        when(cards.writeFor(eq(ATHLETE), eq(session), any())).thenReturn(Optional.of(card));
+        controller.setSessionCards(cards);
+
+        assertThat(controller.start(session, "home", new RedirectAttributesModelMap()))
+                .isEqualTo("forward:/plans/" + card + "/execute");
+
+        when(cards.writeFor(eq(ATHLETE), eq(session), any())).thenReturn(Optional.empty());
+        when(planned.plannedFor(ATHLETE, TODAY)).thenReturn(List.of(run(session)));
+        assertThat(controller.start(session, "home", new RedirectAttributesModelMap())).as("la corsa libera, come prima")
+                .startsWith("redirect:/allenamento/corsa");
+    }
+
     @Test
     @DisplayName("una corsa libera senza scheda parte dal vivo con il bersaglio della seduta")
     void aFreeRunStartsLive() {
