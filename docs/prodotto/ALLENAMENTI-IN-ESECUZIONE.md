@@ -99,7 +99,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   un'altra, una galleria) il tratto si conta in linea retta se è possibile, e la riga dice se l'ha contato o no. **Ogni punto
   ha l'istante in cui il telefono l'ha misurato** (`position.timestamp`), non quello in cui arriva alla pagina (13/10).
   **Il passo istantaneo è la velocità del telefono** (`coords.speed`, dall'effetto Doppler, quella degli orologi), smussata
-  (`doppler`: dal 04/12 la media degli ultimi dieci secondi senza gli estremi, «Il passo col telefono in mano» sotto); dove il telefono non la dà, la media degli ultimi quindici secondi di punti. Fermi da più di
+  (`doppler`; dal 04/12 vale dieci secondi, «Il passo col telefono in mano» sotto); dove il telefono non la dà, la media degli ultimi quindici secondi di punti. Fermi da più di
   45 secondi non c'è. Era sempre la media dei punti, e a istanti irregolari: Luca, 13/10, con il Garmin al polso, «a volte
   è molto più veloce, a volte è troppo lento» (`docs/DECISIONI.md`, 2026-10-13 (7)).
 - **La copia sul telefono** (`localStorage`, `myono.corsa`; con il nome di prima fino al 12/11, che si legge ancora quando la nuova manca): solo numeri e stato, e un'impronta dell'atleta (SHA-256 di
@@ -437,7 +437,7 @@ Luca, 04/12, con l'iPhone in mano nelle ripetute a 5:00: il passo istantaneo and
 - **Nella serie il passo grande è quello della serie**: «Passo serie» (nel riscaldamento e nel defaticamento «Passo medio»), i
   metri diviso il tempo dal primo tratto contato dopo START, letto all'ultimo tratto; sotto, piccolo, «adesso 5:01». Compare dopo
   15 secondi e 50 metri. Nel recupero e fra due serie resta il passo di adesso.
-- **Il passo di adesso** (ripetute e corsa) è la velocità del telefono degli ultimi dieci secondi, senza il quarto più alto e il
-  quarto più basso, e vale fino a dieci secondi senza un valore nuovo; solo dopo decidono i metri fra i punti.
+- **Il passo di adesso** (ripetute e corsa) è quello di prima, la velocità del telefono smussata su sei secondi e riscritta ogni
+  due, e vale fino a dieci secondi senza un valore nuovo (erano cinque); solo dopo decidono i metri fra i punti.
 
 *Non c'è ancora*: il passo dall'accelerometro dell'iPhone, che va con la prossima build (DA-FARE §64).

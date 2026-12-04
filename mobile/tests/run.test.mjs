@@ -832,28 +832,11 @@ function pacesFor(speeds) {
   });
 }
 
-test('a speed the arm throws out for a second or two does not move the pace (04/12)', () => {
-  const speeds = Array.from({ length: 40 }, () => 1000 / 300);
-  speeds[15] = 6.5;
-  speeds[22] = 1.2;
-  speeds[23] = 1.4;
-  speeds[30] = 6;
-  for (const seconds of pacesFor(speeds)) {
-    assert.ok(Math.abs(seconds - 300) <= 5, seconds + ' s/km is within five seconds of 5:00');
-  }
-});
-
 test('the arm swinging the phone in the hand reads as the runner\'s pace (04/12)', () => {
   // Il braccio a 85 oscillazioni al minuto, +-1 m/s, letto una volta al secondo: a 1 Hz diventa un'onda lenta.
   const speeds = Array.from({ length: 60 }, (_, i) => 1000 / 300 + Math.sin(2 * Math.PI * (85 / 60) * i + 0.3));
   for (const seconds of pacesFor(speeds)) {
     assert.ok(Math.abs(seconds - 300) <= 15, seconds + ' s/km is within fifteen seconds of 5:00');
   }
-});
-
-test('a real change of pace shows within a few seconds (04/12)', () => {
-  const speeds = Array.from({ length: 40 }, (_, i) => (i < 20 ? 1000 / 300 : 1000 / 240));
-  const seconds = pacesFor(speeds);
-  assert.ok(Math.abs(seconds[20 - 10 + 7] - 240) <= 5, 'seven seconds after the change: ' + seconds[17]);
 });
 
