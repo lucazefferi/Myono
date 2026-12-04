@@ -1051,6 +1051,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (3) — Ogni scheda a blocchi a righe strette, e la scheda salvata è una bozza fino a «Salva modifiche»
 - 2026-12-04 (4) — Il CrossFit e l'OCR dal vivo, come l'Hyrox
 - 2026-12-04 (5) — AMRAP ed EMOM: «Giro completato», «Tempo scaduto», e il minuto che riposa fino allo scoccare
+- 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
 
 ### Mobile e integrazioni
 
@@ -57810,3 +57811,30 @@ ogni minuto); il titolo della finestra nella riga della scheda resta il tipo («
 `mobile/tests/intervals.test.mjs` il giro saltato, i giri, il minuto che riposa. La migrazione applicata sul PostgreSQL locale. Nel
 browser, in Bento e Galassia: l'AMRAP e l'EMOM del catalogo creati, eseguiti col tempo fatto scorrere, e l'AMRAP salvato con tre
 giri sulla finestra e sul giro.
+
+## 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
+
+Luca, 04/12, dopo le schede a blocchi a righe strette (3): *«E scheda palestra a righe strette»*, la richiesta di quella mattina
+(*«anche schede palestra, ovunque e cliccando i singoli blocchi si aprono»*).
+
+**Cosa cambia.**
+- **Nella creazione** gli esercizi sono le stesse righe strette dei blocchi (`is-glance` su `[data-plan-create-exercise-list]`: le
+  regole della vista stretta sono ora di tutti e due gli elenchi), un esercizio aperto alla volta, come già faceva lo script; la
+  proposta di Myono arriva tutta chiusa (fino a oggi il primo esercizio era aperto), aperto da sé solo un esercizio che è l'unico.
+- **Sulla scheda salvata** ogni carta è una piega (`[data-plan-read-fold]` dentro il `<li>`): chiusa è una riga - la miniatura, il
+  nome, le serie e la prima, «4 serie · 8 × 60 kg» (`PlanExerciseView.glance`, e `TypedSheet.Exercise.glance` per la carta che
+  torna da un rifiuto) - e l'elenco chiuso è un riquadro solo. Un tocco apre un esercizio e chiude quello aperto; aperta, in cima
+  resta la freccia, centrata (a destra c'è la X dell'esercizio), e sotto la carta di sempre. Un indirizzo verso un esercizio
+  (`#exercise-…`) lo apre. **La carta che torna da un suo comando** (+ serie, la X di una serie) **torna aperta** (`cardOpen`),
+  o si chiuderebbe sotto al dito. Lo stato aperto lo dice una classe sul `<li>` (`is-open`, dal server e dallo script), non un
+  `:has()`: la prova della cascata non lo sa leggere, e lo rifiuta invece di saltarlo.
+
+**Cosa non si fa ancora, e perché.** **La scheda di palestra non è in bozza**: ogni carta si salva ancora da sola, come prima. La
+bozza con «Salva modifiche» e la scelta fra questa e una nuova (fatta per i blocchi in (3)) per la palestra vuol dire riscrivere il
+suo salvataggio - la storia dei carichi, «Sostituisci» e la lettura del carico sono legate all'id di ogni esercizio -, ed è il
+lavoro dopo (DA-FARE §120). Senza script la piega si apre e si chiude da sé, e la carta aperta ha la faccia della riga.
+
+**Prove** (viste rosse): `AGymScheduleReadsInRowsTest` (le righe chiuse col nome e la prima serie, senza `is-glance`; la carta
+aperta dopo un comando, senza `cardOpen`), `PlanFromMyonoTest.noExerciseStartsOpen`, e le prove che descrivevano la forma di prima
+(`AnOpenedFoldShowsItselfWholeTest`, `PlanAddExerciseTest`). Nel browser, in Bento e Galassia: una scheda di sei esercizi a righe,
+un esercizio aperto alla volta, «+ Aggiungi serie» che lascia la carta aperta e la riga che conta le serie nuove.

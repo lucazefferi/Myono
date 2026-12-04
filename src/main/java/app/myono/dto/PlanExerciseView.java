@@ -18,4 +18,21 @@ public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetV
     public PlanExerciseView {
         sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
     }
+
+    /**
+     * La prima serie in una riga, per la riga stretta della scheda (04/12): «8 × 60 kg», «8 rip.», «60 kg», o null senza
+     * serie o senza numeri.
+     */
+    public String glance(java.util.Locale locale) {
+        if (sets == null || sets.isEmpty()) {
+            return null;
+        }
+        PlanSetView first = sets.get(0);
+        String reps = first.reps() == null || first.reps().isBlank() ? null : first.reps().strip();
+        String kg = first.weightKg() == null ? null : SetDescription.kg(first.weightKg(), locale) + " kg";
+        if (reps != null && kg != null) {
+            return reps + " × " + kg;
+        }
+        return reps != null ? reps + " rip." : kg;
+    }
 }
