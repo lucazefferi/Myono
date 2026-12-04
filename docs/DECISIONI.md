@@ -1054,6 +1054,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
+- 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
 
 ### Mobile e integrazioni
@@ -57947,6 +57948,20 @@ solo i totali, e le prove simulano tutte e due.
 che oscilla (verde con la media di prima, rossa con la sola mediana); in `mobile/tests/intervals.test.mjs` il passo della serie, i metri di prima di START (rossa togliendo il
 controllo sull'istante), e la lettura all'ultimo tratto. Nel browser, in Bento e Galassia, una corsa simulata a 5:00: «Passo
 serie 5:04», «adesso 5:01» (prima della seconda correzione 4:40).
+
+## 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
+
+Luca, 04/12: *«E metti una piccola leggenda in alto con i colori rispettivi riscaldamenti lavoro defaticamento»*. Con le righe
+strette (3) il tipo di un blocco lo dice solo il colore della riga, azzurro, arancione o verde (26/10), e niente diceva quale
+fosse quale. Sopra l'elenco dei blocchi (`plan-blocks :: blocksEditor`, nella creazione e nella scheda salvata) una riga piccola
+con un pallino per colore e il nome del tipo (`.plan-blocks-legend`), dai colori di `[data-block-kind]`: uno per tipo, in un
+posto solo.
+
+**Cosa non si fa.** Il Recupero bianco non è nella leggenda: non si sceglie dal 26/10, e lo hanno solo blocchi di prima. La
+pagina dal vivo non la ha: lì i blocchi non sono colorati, e le linguette dicono già la parte.
+
+**Prove** (viste rosse): `AScheduleOfEverySportTest.theSavedBlocksLookLikeTheGym` e `theBlocksStepLooksLikeTheGym`, la leggenda
+nell'ordine dei tipi e prima dell'elenco. Nel browser, in Bento e Galassia, sulla scheda «Soglia» a 375.
 
 ## 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
 

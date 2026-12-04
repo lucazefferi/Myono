@@ -20934,6 +20934,11 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --button-extra: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
 }
 [data-block-kind] .plan-create-exercise-summary-name { color: var(--block-tone); }
+/* La leggenda dei colori sopra i blocchi (04/12): un pallino nel colore del tipo e il nome, piccola, su una riga. */
+.plan-blocks-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none;
+  font-size: 13px; color: var(--mut); }
+.plan-blocks-legend li { display: flex; align-items: center; gap: 8px; }
+.plan-blocks-legend li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--block-tone); }
 /* La spunta di «Duplica» (26/10): una casella da 22 in un bersaglio da 44, prima della freccia della carta o della X. E' un
    <label> che non e' l'etichetta di un campo: la regola delle etichette dei moduli (margini, maiuscolo) non la tocca. */
 .plan-block-pick {

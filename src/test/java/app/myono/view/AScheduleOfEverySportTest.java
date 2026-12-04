@@ -91,6 +91,11 @@ class AScheduleOfEverySportTest {
         assertThat(title).contains(">Blocchi<").contains("<details class=\"explain\"")
                 .contains("Tocca un blocco per aprirlo e cambiarlo");
         assertThat(page).doesNotContain("plan-edit-hint");
+        // Luca, 04/12: «metti una piccola leggenda in alto con i colori rispettivi riscaldamenti lavoro defaticamento».
+        assertThat(TemplatePages.element(page, "class=\"plan-blocks-legend\"")).as("la leggenda dei colori, sopra i blocchi")
+                .containsSubsequence("data-block-kind=\"WARMUP\"", ">Riscaldamento<", "data-block-kind=\"WORK\"", ">Lavoro<",
+                        "data-block-kind=\"COOLDOWN\"", ">Defaticamento<");
+        assertThat(page).containsSubsequence("class=\"plan-blocks-legend\"", "data-plan-create-block-list");
         String card = TemplatePages.element(page, "id=\"blocco-1\"");
         assertThat(card).as("la riga della creazione, con il nome e la misura (04/12)").contains("data-block-summary-name")
                 .contains("data-block-summary-what").contains("name=\"blocks[1].sets[0].amount\"")
@@ -348,7 +353,9 @@ class AScheduleOfEverySportTest {
                 .contains("data-plan-create-back").contains(">Crea l&#39;attività<")
                 .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
         assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start")
-                .as("e le righe strette anche lei, come ogni scheda (04/12)").contains("is-glance");
+                .as("e le righe strette anche lei, come ogni scheda (04/12)").contains("is-glance")
+                .as("con la leggenda dei colori sopra (04/12)").containsSubsequence("class=\"plan-blocks-legend\"",
+                        "data-plan-create-block-list");
         assertThat(TemplatePages.element(step, "data-plan-create-block-template"))
                 .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[")
                 .as("e nasce lavoro, con il suo colore").contains("data-block-kind=\"WORK\"")

@@ -1330,6 +1330,8 @@ informativo senza vendor lock-in.
 > defaticamento «Passo medio»), i metri diviso il tempo della serie, e sotto «adesso 5:01»; e il passo istantaneo, nelle ripetute e
 > nella corsa, non passa più ai metri fra i punti quando il telefono tace la velocità per qualche secondo (`docs/DECISIONI.md`,
 > 2026-12-04 (8)).
+> **[v4.700] (2026-12-04)** **Sopra i blocchi di una scheda la leggenda dei colori**: Riscaldamento azzurro, Lavoro arancione,
+> Defaticamento verde, nella creazione e nella scheda salvata (`docs/DECISIONI.md`, 2026-12-04 (9)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
