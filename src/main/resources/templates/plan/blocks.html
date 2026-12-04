@@ -18,18 +18,16 @@
       09/10 una scheda a blocchi ha il suo tracker), «Blocchi» con una carta per blocco - il numero, il tipo, i campi - e «+ Aggiungi blocco». Prima era il mock
       B dell'08/10: il tipo e la misura in grande, le pieghe, le tessere dello sport, il totale e «Salva la scheda».
 
-      UN MODULO SOLO, e si salva da solo: uscendo da un campo (hx-trigger change) parte tutta la scheda, come la carta della
-      palestra, e torna «Attività salvata» (app.js, form[data-plan-blocks]) con il conto nuovo fuori banda. Un valore che il
-      server non prende torna in #plan-blocks-error, con i campi come sono. Senza script il salva in fondo resta
-      (data-autosave-fallback), e un rifiuto torna alla pagina com'era scritta.
-
-      OGNI COMANDO E' UN BOTTONE DELLO STESSO MODULO (name=command): «+ Aggiungi blocco», la X del blocco, dal V157
-      «+ Aggiungi serie» e la X di una serie (plan-blocks :: blockFields), e dal 26/10 «Duplica» con le spunte dei blocchi,
-      partono con i campi, cosi' quello che si era
-      scritto non si perde, e ricaricano la pagina. Hanno formnovalidate: il server legge e
-      rifiuta con la frase (BlockFields). L'INVIO PREME IL PRIMO BOTTONE D'INVIO DEL MODULO
-      (src/main/resources/templates/CLAUDE.md): il primo e' un salva nascosto, o l'Invio in un campo sposterebbe il primo
-      blocco. Il cestino e' un modulo suo, dopo questo (un <form> dentro a un <form> il browser lo butta): il bottone sta
+      UN MODULO SOLO, IN BOZZA (04/12, Luca: «un bottone "salva modifiche" che appare solo quando si modifica qualcosa,
+      salvando deve chiedere se crearne una nuova con le modifiche o applicare le modifiche a quella»). Fino al 04/12 si
+      salvava da solo a ogni campo, e ogni comando era un bottone del modulo che salvava e ricaricava. Ora i blocchi hanno
+      l'editor della creazione (plan-blocks :: blocksEditor): i comandi li fa lo script, niente parte finché non si preme
+      «Salva modifiche», e il foglio della scelta (in fondo) manda la scheda intera con saveAs - «this» la riscrive
+      (TrainingPlanService.rewriteBlocks), «new» ne crea una nuova (copyBlocks). Un rifiuto torna alla pagina com'era scritta,
+      con la frase e «Salva modifiche» già fuori (data-draft-dirty). Lasciando la pagina con qualcosa in sospeso, il browser
+      chiede (app.js). Senza script il salva in fondo applica a questa scheda; i comandi dei blocchi senza script non ci
+      sono. L'INVIO PREME IL PRIMO BOTTONE D'INVIO DEL MODULO (src/main/resources/templates/CLAUDE.md): il primo e' un salva
+      nascosto. Il cestino e' un modulo suo, dopo questo (un <form> dentro a un <form> il browser lo butta): il bottone sta
       qui, al posto della palestra, e lo nomina con form=.
 
       I NOMI (Luca, 12/10): una scheda e' della palestra; qui si legge «attività», «WOD» (CrossFit) o «circuito» (Hyrox,
@@ -38,13 +36,11 @@
 
       Lo sport non si cambia qui, come la palestra: lo dice l'occhiello, e il salva non lo manda (resta quello della scheda).
     */-->
-    <form class="plan-blocks" id="blocchi" method="post" data-plan-blocks data-autosave
-          th:attr="data-sport=${plan.sport().name()}"
+    <form class="plan-blocks" id="blocchi" method="post" data-plan-blocks data-draft
+          th:attr="data-sport=${plan.sport().name()}, data-draft-dirty=${builderError != null} ? 'true' : null"
           th:action="@{'/plans/' + ${plan.id()} + '/blocks'}"
-          th:hx-post="@{'/plans/' + ${plan.id()} + '/blocks'}"
-          hx-trigger="change" hx-swap="none" hx-sync="this:queue all" hx-disabled-elt="unset"
           th:with="sportName=#{'sport.' + ${plan.sport().name().toLowerCase()}}">
-        <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
+        <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true" name="saveAs" value="this"
                 th:text="#{${'plan.noun.save.' + noun}}">Save</button>
 
         <th:block th:if="${builderError != null}">
@@ -91,8 +87,8 @@
 
         <section class="plan-read" id="plan-read">
             <div class="plan-exercise-list-head">
-                <!--/* «Tocca un tipo o un numero per cambiarlo» nel «?» accanto a «Blocchi» (26/10, Luca: com'e' gia' la
-                     palestra, la A dei mock della parte alta della scheda); era una riga sua con la matita. */-->
+                <!--/* Come si cambia, nel «?» accanto a «Blocchi» (26/10, Luca: com'e' gia' la palestra, la A dei mock della parte
+                     alta della scheda); dal 04/12 dice di toccare un blocco, e che niente si salva fino a «Salva modifiche». */-->
                 <div class="plan-exercise-list-title">
                     <h2 th:with="glyph=${'sport-' + plan.sport().name().toLowerCase()}">
                         <th:block th:replace="~{fragments/icons :: icon(${glyph})}"></th:block>
@@ -116,108 +112,59 @@
             </div>
             <th:block th:unless="${reordering == true}">
 
-            <!--/* Una carta per blocco, come la carta di un esercizio: il numero, il tipo al posto del nome e la X in alto;
-                 sotto i campi (plan-blocks :: blockFields, gli stessi del passo «Scheda»). L'ordine sta in «Riordina», dopo
-                 questo modulo, come per la palestra: le frecce nella carta se ne sono andate il 09/10.
-                 PER HYROX IL TITOLO E' L'ESERCIZIO (Davide, 24/11: «Il titolo lavoro deve prendere il nome dell'esercizio»):
-                 la tendina della stazione sale al posto del nome, con «Corsa» per nessuna stazione, e quella del tipo
-                 scende fra i campi (stationOnTop, letto da blockFields). Gli stessi due campi con gli stessi name: il
-                 server non vede differenza.
-                 IL TITOLO SI LEGGE INTERO: una tendina non va a capo, e a 360 punti «Burpee broad jump» si leggeva «Burpee
-                 bro» («Riscaldamento» si tagliava gia' prima). Con lo script il nome lo scrive una riga di testo, che va a
-                 capo, e la tendina le sta sopra invisibile e prende il tocco (data-block-title, app.css, app.js); senza
-                 script la riga non c'e' e resta la tendina di prima. */-->
             <th:block th:if="${plan.sport().namesAnExercise()}">
                 <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
             </th:block>
-            <!--/* CHIUSI, UNA RIGA PER BLOCCO (03/12, Luca: «schede devono uscire pronte fatte viste così senza blocchi aperti
-                 dopodiché l'utente può aprire e modificare i blocchi»): la carta del blocco è una piega, con la riga della
-                 creazione guidata (plan-blocks :: blockSummary) - il nome, la misura, la miniatura nell'Hyrox e nel
-                 CrossFit, la spunta di «Duplica» - e dentro i campi di sempre. Aperta da sé quando è l'unica, dopo un
-                 rifiuto (tutte: la frase dice il blocco), e dopo un comando sul blocco (blockOpen, dal controller). I campi
-                 chiusi partono con il modulo lo stesso: il salvataggio da solo li manda tutti. */-->
-            <div class="plan-glance-commands" th:if="${plan.sport().name() == 'HYROX' or plan.sport().name() == 'OCR'}">
-                <button th:replace="~{fragments/plan-blocks :: runsToggle}">Hide the running blocks</button>
-            </div>
-            <ol class="plan-read-list plan-blocks-list" data-block-list
-                th:with="stationOnTop=${plan.sport().name() == 'HYROX'}, scheduleSport=${plan.sport()}">
-                <li class="plan-block-li" th:each="row, it : ${blocksTyped.blocks}" th:id="'blocco-' + ${it.index}"
-                    th:attr="data-run-block=${row.runs()} ? 'true' : null">
-                    <input type="hidden" th:if="${row.id != null}" th:name="'blocks[' + ${it.index} + '].id'" th:value="${row.id}">
-                    <details class="plan-create-exercise-card plan-read-item plan-block-item" data-block-fold
-                             th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
-                                      open=${it.size == 1 or builderError != null or blockOpen == it.index} ? 'open' : null">
-                    <summary th:replace="~{fragments/plan-blocks :: blockSummary(${row})}">Sled push · 25 m · 101 kg</summary>
-                    <div class="plan-create-exercise-body plan-block-fold-body">
-                    <div class="plan-read-top">
-                        <span class="session-exercise-n" aria-hidden="true" th:text="${it.count}">1</span>
-                        <div class="plan-line-name plan-block-title" th:unless="${stationOnTop}">
-                            <label class="sr-only" th:for="'kind-' + ${it.index}" th:text="#{plan.blocks.field.kind}">Kind</label>
-                            <select class="plan-block-kind-name" th:id="'kind-' + ${it.index}"
-                                    th:name="'blocks[' + ${it.index} + '].kind'"
-                                    th:attr="data-repeats-label=#{plan.blocks.kind.repeats}">
-                                <th:block th:replace="~{fragments/plan-blocks :: kindOptions(${row.kind == null} ? 'WORK' : ${row.kind})}"></th:block>
-                            </select>
-                            <!--/* Un blocco di CrossFit che nomina un esercizio (V251) lo dice nel titolo: «Thruster con
-                                 bilanciere». La tendina sotto resta quella del tipo; il nome si cambia nel campo
-                                 «Esercizio», e app.js (titleOf) tiene il titolo al passo. */-->
-                            <span class="plan-block-title-text" aria-hidden="true" data-block-title
-                                  th:with="shown=${row.kind == null} ? 'WORK' : ${row.kind},
-                                           named=${plan.sport().namesAnExercise() and !#strings.isEmpty(row.exercise)}"
-                                  th:text="${named} ? ${row.exercise} : #{'plan.blocks.kind.' + ${shown}}">Work</span>
-                        </div>
-                        <div class="plan-line-name plan-block-title" th:if="${stationOnTop}">
-                            <label class="sr-only" th:for="'station-' + ${it.index}" th:text="#{plan.blocks.field.station}">Station</label>
-                            <select class="plan-block-kind-name" data-block-field="station" th:id="'station-' + ${it.index}"
-                                    th:name="'blocks[' + ${it.index} + '].station'">
-                                <option value="" th:text="#{sport.running}">Running</option>
-                                <option th:each="station : ${hyroxStations}" th:value="${station.name()}"
-                                        th:selected="${station.name() == row.station}"
-                                        th:with="missing=${T(app.myono.dto.PlanBlocksForm.BlockRow).missingFieldsOf(station)}"
-                                        th:attr="data-takes-load=${station.takesLoad()} ? 'true' : null, data-missing=${missing},
-                                                 data-exercise-id=${station.exerciseId()}"
-                                        th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
-                            </select>
-                            <!--/* Un esercizio che non è una stazione (25/11) dice il suo nome, al posto di «Corsa». */-->
-                            <span class="plan-block-title-text" aria-hidden="true" data-block-title
-                                  th:text="${!#strings.isEmpty(row.exercise)} ? ${row.exercise}
-                                          : (${#strings.isEmpty(row.station)} ? #{sport.running} : #{'programme.station.' + ${#strings.toLowerCase(row.station)}})">Sled push</span>
-                        </div>
-                        <!--/* La spunta di «Duplica» sta nella riga del blocco, dal 03/12 (blockSummary). */-->
-                        <span class="plan-block-commands" th:if="${row.id != null}">
-                            <button class="orb-x" type="submit" name="command" formnovalidate
-                                    th:unless="${it.size == 1}" th:value="'removeBlock:' + ${row.id}"
-                                    th:attr="aria-label=#{plan.blocks.remove(${it.count})}">&times;</button>
-                        </span>
-                    </div>
-                    <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${it.index})}">The block's fields.</div>
-                    </div>
-                    </details>
-                </li>
-            </ol>
-
-            <!--/* «Duplica» (26/10): un comando del modulo come «+ Aggiungi blocco», e c'e' quando un blocco e' spuntato (il
-                 foglio di stile, anche senza script). Il server copia in fondo i blocchi spuntati, nello stesso ordine. */-->
-            <button class="btn btn-secondary plan-blocks-duplicate" type="submit" name="command" value="duplicate"
-                    formnovalidate th:text="#{plan.blocks.duplicate}">Duplicate the ticked blocks</button>
-            <!--/* E «Elimina» (28/10, Luca: «Oltre a duplica blocchi metti anche comando "elimina i blocchi selezionati"»):
-                 accanto a «Duplica», con la stessa regola per esserci, e la conferma della casa: non si annulla. */-->
-            <button class="btn btn-danger plan-blocks-delete-picked" type="submit" name="command" value="deletePicked"
-                    formnovalidate th:attr="data-confirm=#{plan.blocks.deletePickedConfirm}"
-                    th:text="#{plan.blocks.deletePicked}">Delete the ticked blocks</button>
-            <button class="plan-new plan-add-open" type="submit" name="command" value="addBlock" formnovalidate
-                    th:if="${blocksTyped.blocks.size() < mostBlocks}">
-                <span class="plan-new-plus" aria-hidden="true">+</span>
-                <span class="plan-add-title" th:text="#{plan.createWizard.addBlock}">Add block</span>
-            </button>
-            <p class="muted" th:unless="${blocksTyped.blocks.size() < mostBlocks}"
-               th:text="#{${'plan.noun.full.' + noun}(${mostBlocks})}">At most 20 blocks.</p>
+            <!--/* I blocchi con l'editor della creazione (plan-blocks :: blocksEditor, 04/12): righe strette, un blocco aperto alla
+                 volta, i comandi nello script. Niente si salva da solo: «Salva modifiche» compare al primo cambio e chiede
+                 dove (sotto, il foglio della scelta). */-->
+            <th:block th:with="scheduleSport=${plan.sport()}">
+                <th:block th:replace="~{fragments/plan-blocks :: blocksEditor(${blocksTyped.blocks})}">The blocks.</th:block>
+            </th:block>
             </th:block>
         </section>
 
-        <button class="btn btn-primary plan-blocks-save" type="submit" data-autosave-fallback
+        <!--/* Senza script il salva in fondo, che applica a questa scheda; con lo script c'è «Salva modifiche» in
+             sovraimpressione (app.css lo nasconde). */-->
+        <button class="btn btn-primary plan-blocks-save" type="submit" name="saveAs" value="this"
                 th:unless="${reordering == true}" th:text="#{${'plan.noun.save.' + noun}}">Save</button>
     </form>
+
+    <!--/* «Salva modifiche» in sovraimpressione: compare al primo cambio (app.js, «The floating save changes»), e il suo
+         bottone apre la scelta qui sotto invece di mandare il modulo. */-->
+    <th:block th:unless="${reordering == true}">
+        <div th:replace="~{fragments/save-bar :: floating('blocchi')}"></div>
+    </th:block>
+
+    <!--/*
+      LA SCELTA DEL SALVATAGGIO (04/12, Luca: «salvando deve chiedere se crearne una nuova con le modifiche o applicare le
+      modifiche a quella»): il foglio di casa dal basso, con due bottoni che mandano il modulo della scheda (form=) con saveAs -
+      «Applica a questa scheda» la riscrive, «Crea una nuova scheda» ne fa nascere un'altra e ci porta. La X chiude e le
+      modifiche restano in sospeso.
+    */-->
+    <dialog class="checkin-dialog" id="blocks-save-choice" th:unless="${reordering == true}"
+            th:attr="aria-label=#{plan.draft.choice.title}">
+        <div class="checkin-form">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{save.changes}">Save changes</p>
+                    <h2 th:text="#{plan.draft.choice.title}">Where do the changes go?</h2>
+                </div>
+                <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </header>
+            <div class="record-sheet-body">
+                <p class="muted" th:text="#{${'plan.draft.choice.lead.' + noun}}">Apply them to this one, or keep it as it was.</p>
+            </div>
+            <div class="checkin-save-row plan-draft-choice">
+                <button class="btn btn-primary checkin-submit" type="submit" form="blocchi" name="saveAs" value="this"
+                        th:text="#{${'plan.draft.apply.' + noun}}">Apply to this one</button>
+                <button class="btn btn-secondary" type="submit" form="blocchi" name="saveAs" value="new"
+                        th:text="#{${'plan.draft.copy.' + noun}}">Create a new one</button>
+            </div>
+        </div>
+    </dialog>
 
     <!--/*
       ---------- «Riordina»: le righe dei blocchi, la presa e il salva in sovraimpressione ----------

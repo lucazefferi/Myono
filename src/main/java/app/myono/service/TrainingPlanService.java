@@ -596,6 +596,93 @@ public class TrainingPlanService {
         return Optional.empty();
     }
 
+    /**
+     * «Salva modifiche» → «Applica a questa scheda» (04/12, Luca: «un bottone "salva modifiche" che appare solo quando si
+     * modifica qualcosa, salvando deve chiedere se crearne una nuova con le modifiche o applicare le modifiche a quella»).
+     * La pagina non salva più da sola: aggiunge e toglie serie e blocchi senza il server, e qui arriva la scheda intera, nel
+     * suo ordine. Un blocco con l'id della scheda si riscrive, una riga senza id è un blocco nuovo, un blocco che il modulo non
+     * manda se ne va. Tutto o niente, come {@link #saveBlocks}: un numero che non si legge rifiuta con il blocco, e niente è
+     * scritto. Un id che non è della scheda non si trova e la sua riga è un blocco nuovo: il controllo dell'atleta.
+     *
+     * @return la chiave della frase del rifiuto, o vuoto se è scritto (o se la scheda non è dell'atleta)
+     */
+    @Transactional
+    public Optional<String> rewriteBlocks(UUID userId, UUID planId, PlanBlocksForm form) {
+        Optional<TrainingPlan> found = plans.findByIdAndUserId(planId, userId);
+        if (found.isEmpty() || !found.get().getSport().usesBlocks()) {
+            return Optional.empty();
+        }
+        TrainingPlan plan = found.get();
+        SportType sport = form.getSport() == null ? plan.getSport() : blockSportOf(form.getSport());
+        if (sport == null) {
+            return Optional.of("plan.blocks.error.sport");
+        }
+        String name = form.getName();
+        if (name != null && name.isBlank()) {
+            return Optional.of("plan.refused.name");
+        }
+        if (name != null && name.strip().length() > TextLimits.PLAN_NAME) {
+            return Optional.of("plan.refused.tooLong");
+        }
+        List<PlanBlocksForm.BlockRow> rows = rowsOf(form).stream().limit(TrainingPlan.MOST_BLOCKS).toList();
+        if (rows.isEmpty()) {
+            return Optional.of("plan.blocks.error.keepOne");
+        }
+        List<ParsedBlock> parsed = new ArrayList<>();
+        for (PlanBlocksForm.BlockRow row : rows) {
+            try {
+                parsed.add(parse(row, sport, 0));
+            } catch (BlockFields.Unreadable unreadable) {
+                form.refuse(unreadable.inBlock(parsed.size() + 1).where());
+                return Optional.of(unreadable.messageKey());
+            }
+        }
+        if (name != null) {
+            plan.rename(name.strip());
+        }
+        plan.changeSport(sport);
+        java.util.Set<UUID> kept = new java.util.HashSet<>();
+        for (PlanBlocksForm.BlockRow row : rows) {
+            if (row.getId() != null && plan.block(row.getId()).isPresent()) {
+                kept.add(row.getId());
+            }
+        }
+        plan.getBlocks().stream().map(TrainingPlanBlock::getId).filter(id -> !kept.contains(id)).toList()
+                .forEach(plan::removeBlock);
+        List<UUID> order = new ArrayList<>();
+        java.util.Set<UUID> written = new java.util.HashSet<>();
+        for (int i = 0; i < rows.size(); i++) {
+            UUID id = rows.get(i).getId();
+            // Una riga con l'id di un blocco già scritto da un'altra riga (due carte con lo stesso id) è un blocco nuovo.
+            TrainingPlanBlock block = id != null && kept.contains(id) && written.add(id) ? plan.block(id).orElseThrow()
+                    : plan.addBlock(ids.newId(), parsed.get(i).kind());
+            parsed.get(i).writeOn(block, ids);
+            order.add(block.getId());
+        }
+        plan.reorderBlocks(order);
+        events.publishEvent(new ScheduleSaved(userId, planId));
+        return Optional.empty();
+    }
+
+    /**
+     * «Salva modifiche» → «Crea una nuova scheda» (04/12): una scheda nuova con quello che c'è nel modulo, dello sport di
+     * quella aperta, con le regole e il tetto della creazione ({@link #createBlocks}); quella aperta resta com'era.
+     *
+     * @return l'id della scheda nata, o la frase del rifiuto; vuoti tutti e due al tetto delle schede, o se la scheda di
+     *         partenza non è dell'atleta
+     */
+    @Transactional
+    public BlocksCreated copyBlocks(UUID userId, UUID planId, PlanBlocksForm form) {
+        Optional<TrainingPlan> found = plans.findByIdAndUserId(planId, userId);
+        if (found.isEmpty() || !found.get().getSport().usesBlocks()) {
+            return new BlocksCreated(null, null);
+        }
+        // Lo sport è quello della scheda aperta: il modulo non lo manda. Gli id delle righe non contano, perché la creazione
+        // dà un id nuovo a ogni blocco.
+        form.setSport(found.get().getSport().id());
+        return createBlocks(userId, form, null, true);
+    }
+
     /** Uno sport a blocchi fra quelli di una scheda, dall'id della pastiglia; null per ogni altro valore. */
     private static SportType blockSportOf(String id) {
         return SportType.forSchedules().stream().filter(sport -> sport.usesBlocks() && sport.id().equals(id))

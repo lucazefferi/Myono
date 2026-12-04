@@ -7944,7 +7944,7 @@ window.myonoDito = (function () {
       row.querySelectorAll('[data-block-field]').forEach(function (field) {
         var name = field.getAttribute('data-block-field');
         field.name = base + name;
-        if (name === 'kind' || name === 'measure' || name === 'recoveryMeasure') return;
+        if (name === 'kind' || name === 'measure' || name === 'recoveryMeasure' || name === 'id') return;
         var label = field.closest('.planned-field') && field.closest('.planned-field').querySelector('label');
         field.id = name + '-' + index;
         if (label) label.htmlFor = field.id;
@@ -7977,8 +7977,7 @@ window.myonoDito = (function () {
   // altrimenti il tipo: la regola di BlockFields.titleKey, la stessa del server - e sotto la misura con il passo,
   // «6 × 1000 m · 4:30/km», «4 sessioni» quando le serie non sono uguali, o «da scrivere».
   function summarise(row) {
-    // Sulla scheda salvata (03/12) la tendina del tipo e' il titolo della carta, senza data-block-field (tranne l'Hyrox).
-    var kind = row.querySelector('[data-block-field="kind"]') || row.querySelector('select.plan-block-kind-name');
+    var kind = row.querySelector('[data-block-field="kind"]');
     var name = row.querySelector('[data-block-summary-name]');
     var what = row.querySelector('[data-block-summary-what]');
     var grid = row.querySelector('[data-block-set-list]');
@@ -8110,9 +8109,8 @@ window.myonoDito = (function () {
     var takes = chosen && chosen.value ? chosen.hasAttribute('data-takes-load') : !!named;
     fields.classList.toggle('takes-load', takes);
     // Un blocco di corsa (BlockRow.runs): niente stazione e niente esercizio, a metri o a tempo. «Nascondi blocchi di corsa»
-    // lo toglie dalla vista; sulla scheda salvata il segno sta sulla riga dell'elenco attorno alla carta.
-    var holder = card.closest('.plan-block-li') || card;
-    holder.toggleAttribute('data-run-block', !(chosen && chosen.value) && !named);
+    // lo toglie dalla vista.
+    card.toggleAttribute('data-run-block', !(chosen && chosen.value) && !named);
     markThumb(card, chosen && chosen.value ? chosen.getAttribute('data-exercise-id') || '' : null, !!named);
   }
 
@@ -8148,25 +8146,13 @@ window.myonoDito = (function () {
     document.addEventListener(type, function (event) {
       var target = event.target;
       if (target.matches && target.matches('[data-block-field="station"], [data-block-field="exercise"]')) {
-        var card = target.closest('[data-plan-create-block-row], .plan-block-item');
+        var card = target.closest('[data-plan-create-block-row]');
         if (card) markLoad(card);
       }
-      var row = target.closest && target.closest('[data-plan-create-block-row], [data-block-fold]');
+      var row = target.closest && target.closest('[data-plan-create-block-row]');
       if (row) summarise(row);
     });
   });
-
-  // Tutta la scheda in una schermata (04/12): la vista stretta delle righe (is-glance, app.css). «Modifica i blocchi» la
-  // toglie, «Vedi tutto il circuito» (il WOD, l'attività) la rimette chiudendo le carte; il tocco su una riga stretta la toglie e apre quella carta
-  // (il click prosegue, e la <details> si apre da sé).
-  function glance(list, on) {
-    list.classList.toggle('is-glance', on);
-    if (on) rows(list).forEach(function (row) { row.open = false; });
-    var form = list.closest('form') || document;
-    form.querySelectorAll('[data-plan-glance]').forEach(function (button) {
-      button.hidden = (button.getAttribute('data-plan-glance') === 'on') === on;
-    });
-  }
 
   // «Nascondi blocchi di corsa» / «Rimetti blocchi di corsa» (04/12): la classe hides-runs sull'elenco dei blocchi, e la
   // frase del bottone dall'altra.
@@ -8180,49 +8166,55 @@ window.myonoDito = (function () {
     toggle.textContent = toggle.getAttribute(hiding ? 'data-show-label' : 'data-hide-label');
   });
 
+  // «Fatto» e «Annulla» del blocco aperto (04/12): la vista stretta resta, un blocco aperto alla volta (il «toggle» qui
+  // sopra chiude gli altri). All'apertura si tiene da parte una copia della carta con i valori scritti; «Annulla» la rimette
+  // al posto della carta, chiusa, «Fatto» chiude e basta. Niente va al server.
+  var asOpened = new WeakMap();
+
+  function withValues(card) {
+    var copy = card.cloneNode(true);
+    var from = card.querySelectorAll('input, select, textarea');
+    var to = copy.querySelectorAll('input, select, textarea');
+    from.forEach(function (field, i) {
+      if (field.type === 'checkbox' || field.type === 'radio') to[i].checked = field.checked;
+      else if (field.tagName === 'SELECT') to[i].selectedIndex = field.selectedIndex;
+      else to[i].value = field.value;
+    });
+    return copy;
+  }
+
+  document.addEventListener('toggle', function (event) {
+    var row = event.target;
+    if (row.matches && row.matches('[data-plan-create-block-row]') && row.open) asOpened.set(row, withValues(row));
+  }, true);
+
   document.addEventListener('click', function (event) {
-    var button = event.target.closest && event.target.closest('[data-plan-glance]');
-    if (button) {
-      var form = button.closest('form') || document;
-      var list = form.querySelector('[data-plan-create-block-list]');
-      if (list) glance(list, button.getAttribute('data-plan-glance') === 'on');
+    var done = event.target.closest && event.target.closest('[data-block-done]');
+    var undo = event.target.closest && event.target.closest('[data-block-undo]');
+    if (!done && !undo) return;
+    var row = (done || undo).closest('[data-plan-create-block-row]');
+    if (!row) return;
+    var kept = undo ? asOpened.get(row) : null;
+    if (!kept) {
+      row.open = false;
       return;
     }
-    var summary = event.target.closest && event.target.closest('[data-plan-create-block-list].is-glance > details > summary');
-    if (summary && !event.target.closest('.plan-block-pick')) glance(summary.closest('[data-plan-create-block-list]'), false);
+    var list = row.parentElement;
+    kept.open = false;
+    row.replaceWith(kept);
+    renumber(list);
+    summarise(kept);
   });
 
   // Il tipo scelto passa alla carta: il colore lo decide il foglio di stile da data-block-kind.
   document.addEventListener('change', function (event) {
     var kind = event.target;
-    if (!kind.matches || !kind.matches('[data-block-field="kind"], select.plan-block-kind-name:not([data-block-field])')) return;
+    if (!kind.matches || !kind.matches('[data-block-field="kind"]')) return;
     var card = kind.closest('[data-block-kind]');
     if (card) card.setAttribute('data-block-kind', kind.value);
   });
 
-  // Il titolo della carta di una scheda salvata: la riga di testo sopra alla tendina (data-block-title, app.css) dice la
-  // voce scelta. Anche al ritorno sulla pagina: il browser rimette nella tendina il valore lasciato, non nel testo.
-  // Un blocco di CrossFit che nomina un esercizio (V251) lo dice al posto del tipo: il campo «Esercizio» della sua carta,
-  // quando si vede e non e' vuoto.
-  function titleOf(select) {
-    var text = select.parentElement.querySelector('[data-block-title]');
-    var card = select.closest('.plan-block-item');
-    var named = card ? exerciseNamedIn(card) : '';
-    if (text && select.selectedIndex >= 0) text.textContent = named || select.options[select.selectedIndex].text;
-  }
-  document.addEventListener('change', function (event) {
-    if (event.target.matches && event.target.matches('select.plan-block-kind-name')) titleOf(event.target);
-  });
-  document.addEventListener('input', function (event) {
-    if (!event.target.matches || !event.target.matches('.plan-block-item [data-block-field="exercise"]')) return;
-    var title = event.target.closest('.plan-block-item').querySelector('select.plan-block-kind-name');
-    if (title) titleOf(title);
-  });
-  window.addEventListener('pageshow', function () {
-    document.querySelectorAll('select.plan-block-kind-name').forEach(titleOf);
-  });
-
-  // La spunta non arriva al modulo: sulla scheda salvata il cambio la salverebbe da sola, per niente.
+  // La spunta non arriva al modulo: sulla scheda salvata, in bozza, farebbe uscire «Salva modifiche» per niente.
   document.addEventListener('change', function (event) {
     if (event.target.matches && event.target.matches('[data-block-pick]')) event.stopPropagation();
   }, true);
@@ -8260,6 +8252,8 @@ window.myonoDito = (function () {
         field.value = original.value;
       }
     });
+    // La copia di un blocco salvato è un blocco nuovo: senza l'id di quello di partenza (04/12).
+    copy.querySelectorAll('[data-block-field="id"]').forEach(function (id) { id.remove(); });
     copy.open = false;
     return copy;
   }
@@ -8348,8 +8342,6 @@ window.myonoDito = (function () {
     if (rows(blocks).length >= most) return;
     var fresh = stamp.content.firstElementChild.cloneNode(true);
     rows(blocks).forEach(function (other) { other.open = false; });
-    // Un blocco nuovo si scrive nelle righe intere: la vista stretta se ne va (04/12).
-    if (blocks.classList.contains('is-glance')) glance(blocks, false);
     blocks.appendChild(fresh);
     renumber(blocks);
     fresh.open = true;
@@ -8358,6 +8350,77 @@ window.myonoDito = (function () {
   });
 })();
 
+
+/* ---------------------------------------------------------------------------
+ * Una scheda in bozza (04/12, form[data-draft]).
+ *
+ * Luca: «il blocco si può modificare [...] e un bottone "salva modifiche" che appare solo quando si modifica qualcosa,
+ * salvando deve chiedere se crearne una nuova con le modifiche o applicare le modifiche a quella». La scheda salvata non
+ * si salva più da sola: «Salva modifiche» in sovraimpressione (save-bar :: floating) compare al primo cambio di un campo -
+ * lo fa il modulo «The floating save changes» - e anche dopo un comando dello script che non tocca un campo (una serie o
+ * un blocco aggiunto, tolto, copiato, rimesso com'era): lì lo dice l'osservatore dell'elenco, con lo stesso evento di un
+ * campo. Il suo bottone, e l'Invio in un campo, non mandano il modulo: aprono il foglio della scelta, i cui due bottoni
+ * («Applica a…», «Crea…») sono gli unici invii che passano. Con qualcosa in sospeso, lasciare la pagina chiede conferma; un
+ * rifiuto del server torna con la barra già fuori (data-draft-dirty).
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var leaving = false;
+
+  function edited(form) {
+    var field = form.querySelector('textarea, input:not([type="hidden"])');
+    if (field) field.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function choiceOf() {
+    return document.querySelector('dialog#blocks-save-choice');
+  }
+
+  function start() {
+    var form = document.querySelector('form[data-draft]');
+    if (!form) return;
+    var list = form.querySelector('[data-plan-create-block-list]');
+    if (list && window.MutationObserver) {
+      new MutationObserver(function () { edited(form); }).observe(list, { childList: true, subtree: true });
+    }
+    if (form.hasAttribute('data-draft-dirty')) edited(form);
+    // «Annulla» della barra ricarica la pagina per rimetterla com'era: non è un'uscita da confermare.
+    document.addEventListener('click', function (event) {
+      if (event.target.closest && event.target.closest('[data-discard]')) leaving = true;
+    }, true);
+
+    document.addEventListener('click', function (event) {
+      var save = event.target.closest && event.target.closest('.save-float button[type="submit"]');
+      if (!save || save.getAttribute('form') !== form.id) return;
+      var choice = choiceOf();
+      if (!choice) return;
+      event.preventDefault();
+      choice.showModal();
+    }, true);
+
+    form.addEventListener('submit', function (event) {
+      var choice = choiceOf();
+      var chosen = event.submitter && choice && choice.contains(event.submitter);
+      if (choice && !chosen) {
+        event.preventDefault();
+        choice.showModal();
+        return;
+      }
+      leaving = true;
+    });
+
+    window.addEventListener('beforeunload', function (event) {
+      var bar = document.querySelector('.save-float[data-watch="' + form.id + '"]');
+      if (leaving || !bar || bar.hidden) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+  }
+
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+})();
 
 /* ---------------------------------------------------------------------------
  * Il foglio del trend carichi: si apre quando arriva, e se ne va quando si chiude.

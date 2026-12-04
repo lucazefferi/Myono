@@ -470,10 +470,11 @@ mandare a capo.
   (L7): un bottone-riga nuovo la rimette (`.onboarding .record-tile > button.record-open` e il suo `:active`). E **una classe che sembra giusta può non
   avere nessuna regola**: `<p class="field-label">` non ne ha (l'etichetta della casa è `label`), e «Il tuo colore»
   si leggeva come testo; si cerca la regola prima di usare il nome.
-- **Le righe strette della creazione** (`[data-plan-create-block-list].is-glance`, 04/12): l'eccezione scritta alla misura
-  delle righe e ai 44 punti - una riga da 28 per blocco, perché una scheda appena scritta si legga in una schermata (Luca:
-  *«vedere tutto in una singola schermata di cell»*). Ogni punto di una riga riporta alle righe intere; non è un elenco da
-  usare, e un elenco nuovo non la prende come modello.
+- **Le righe strette dei blocchi** (`[data-plan-create-block-list].is-glance`, 04/12): l'eccezione scritta alla misura
+  delle righe e ai 44 punti - una riga da 28 per blocco, perché una scheda si legga in una schermata (Luca: *«vedere tutto in
+  una singola schermata di cell»*, poi *«questa stessa visualizzazione per tutte le schede in app»*). È l'editor dei blocchi
+  (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. Non
+  è un elenco da usare altrove, e un elenco nuovo non la prende come modello.
 - **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la
   sagoma della disciplina, il titolo, la riga piccola con il giorno, e **la spiegazione intera sotto**, che va a capo
   come una nota - e' il contenuto che l'atleta viene a leggere, e in quella pagina nessun foglio la mostra altrove. Si
@@ -654,6 +655,14 @@ l'invio** — un bottone disabilitato prima che il modulo parta e' il modo class
 niente. Dove i bottoni sono due si guarda `event.submitter`: far dire "Salvataggio…" a quello che non
 e' stato premuto e' peggio che non dire niente. (`ARecordOpensInASheetTest`,
 `ThePlanIsReadUntilYouEditItTest`.)
+
+**Una scheda a blocchi salvata è una bozza fino a «Salva modifiche»** (04/12, Luca: *«un bottone "salva modifiche" che appare
+solo quando si modifica qualcosa, salvando deve chiedere se crearne una nuova con le modifiche o applicare le modifiche a
+quella»*). Niente parte da solo: i comandi di un blocco (serie, blocchi, Duplica, Elimina) li fa lo script, la barra
+`save-bar :: floating` compare al primo cambio, e il suo bottone apre il foglio della scelta, i cui due bottoni mandano il
+modulo con `saveAs` (`this`, `new`). **In quel modulo nessun bottone porta `name="command"`**: lo script lo fermerebbe e
+aprirebbe la scelta, cioè un «+ serie» che chiede dove salvare (lo era la X di una serie il 04/12; `theBlocksAreOneForm`).
+Un comando nuovo di un blocco è di `type="button"`, nello script, come nella creazione. La palestra non è ancora così.
 
 **I segni sono tre e non hanno niente dietro: `+`, `×`, la penna.** Puliti, nel colore dell'accento,
 **mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. Venti pixel e

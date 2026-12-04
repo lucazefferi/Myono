@@ -1303,6 +1303,12 @@ informativo senza vendor lock-in.
 > **[v4.693] (2026-12-04)** **Nell'Hyrox e nell'OCR, «Nascondi blocchi di corsa»**: sopra i blocchi, toglie dalla vista le corse
 > (a metri o a tempo) e lascia le stazioni e gli esercizi; poi diventa «Rimetti blocchi di corsa». Solo vista: salvando non si perde
 > niente (`docs/DECISIONI.md`, 2026-12-04 (2)).
+> **[v4.694] (2026-12-04)** **Ogni scheda a blocchi si legge a righe strette, e la scheda salvata si salva quando lo si dice**:
+> nella creazione e nella scheda salvata una riga per blocco; toccandone una si apre, e quella aperta prima si chiude. Il blocco
+> aperto ha «Fatto» e «Annulla». Sulla scheda salvata niente si salva da solo: al primo cambio compare «Salva modifiche», che
+> chiede se applicare le modifiche a questa scheda o crearne una nuova con le modifiche, lasciando questa com'era. Sostituisce
+> il salvataggio a ogni campo della [v4.177] e la scheda salvata «a righe intere» della [v4.692]; «Modifica i blocchi» e «Vedi
+> tutto il circuito» non ci sono più (`docs/DECISIONI.md`, 2026-12-04 (3)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

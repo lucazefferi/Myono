@@ -58,10 +58,9 @@
   li scrivono, la scheda salvata (plan/blocks) e il passo «Scheda» della creazione guidata (plan/new), e sono lo stesso
   markup: una copia si aggiorna solo dove qualcuno si ricorda che esiste.
 
-  SULLA SCHEDA SALVATA (row.id) la X e «+ Aggiungi serie» sono comandi del modulo (removeSet:<id>:<n>, addSet:<id>): partono
-  con i campi e ricaricano la pagina, come «+ Aggiungi blocco», e funzionano senza script. NELLA CREAZIONE il blocco non ha
-  ancora un id: li fa lo script (app.js), come «+ Aggiungi blocco» li'. Una riga svuotata non e' una serie: il server non
-  la tiene (TrainingPlanService.parse).
+  La X e «+ Aggiungi serie» li fa lo script (app.js), nella creazione e, dal 04/12, anche sulla scheda salvata, che e' una
+  bozza fino a «Salva modifiche»: un comando del server la salverebbe a meta'. Una riga svuotata non e' una serie: il
+  server non la tiene (TrainingPlanService.parse).
 
   LE PASTIGLIE SONO RADIO: «Tempo» cambia l'intestazione della prima colonna e svuota le misure scritte (app.js), che in
   metri non vogliono dire niente come tempo; senza script le legge il server secondo la pastiglia scelta.
@@ -73,7 +72,6 @@
      th:classappend="(${row != null and row.takesLoad()} ? 'takes-load ' : '') + (${row == null} ? '' : ${row.missingFields()})"
      th:with="base=${index == null} ? null : ${'blocks[' + index + '].'},
               byTime=${row != null and row.byTime()},
-              saved=${row != null and row.id != null},
               recByMetres=${row != null and row.recoversByDistance()},
               sets=${row == null or row.sets.isEmpty()} ? ${ {null} } : ${row.sets}">
     <!--/* L'ESERCIZIO CHE IL BLOCCO NOMINA (V251, DA-FARE §108 lotto 2): il movimento di un WOD di CrossFit, dal catalogo
@@ -140,12 +138,7 @@
                    th:attr="name=${setBase == null} ? null : ${setBase + 'target'}, aria-label=#{plan.blocks.col.pace}"
                    th:value="${set == null} ? null : ${set.target}"
                    th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_TARGET}">
-            <button class="orb-x plan-set-x" th:if="${saved}" type="submit" name="command" formnovalidate
-                    th:value="'removeSet:' + ${row.id} + ':' + ${setIt.count}" th:disabled="${setIt.size == 1}"
-                    th:attr="aria-label=#{plan.blocks.removeSet(${setIt.count})}">
-                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-            </button>
-            <button class="orb-x plan-set-x" th:unless="${saved}" type="button" data-plan-create-remove-set
+            <button class="orb-x plan-set-x" type="button" data-plan-create-remove-set
                     th:disabled="${setIt.size == 1}"
                     th:attr="aria-label=#{plan.blocks.removeSet(${setIt.count})}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -185,15 +178,11 @@
             </select>
         </th:block>
     </div>
-    <button class="session-add-set" th:if="${saved and sets.size() < mostSets}" type="submit" name="command"
-            formnovalidate th:value="'addSet:' + ${row.id}">
-        <span aria-hidden="true">+</span><span th:text="#{plan.blocks.set.add}">Add a session</span>
-    </button>
-    <button class="session-add-set" th:unless="${saved}" type="button" data-plan-create-add-set
+    <button class="session-add-set" type="button" data-plan-create-add-set
             th:attr="data-most=${mostSets}">
         <span aria-hidden="true">+</span><span th:text="#{plan.blocks.set.add}">Add a session</span>
     </button>
-    <span class="planned-field plan-block-target plan-block-station" th:unless="${stationOnTop == true}">
+    <span class="planned-field plan-block-target plan-block-station">
         <label th:attr="for=${index == null} ? null : ${'station-' + index}" th:text="#{plan.blocks.field.station}">Station</label>
         <select data-block-field="station"
                 th:attr="id=${index == null} ? null : ${'station-' + index}, name=${base == null} ? null : ${base + 'station'}">
@@ -204,14 +193,6 @@
                     th:attr="data-takes-load=${station.takesLoad()} ? 'true' : null, data-missing=${missing},
                              data-exercise-id=${station.exerciseId()}"
                     th:text="#{'programme.station.' + ${station.messageSuffix()}}">Sled push</option>
-        </select>
-    </span>
-    <!--/* Sulla scheda salvata di Hyrox il titolo della carta e' la stazione (stationOnTop, plan/blocks.html), e il tipo
-         scende qui, dove stava lei: gli stessi due campi, scambiati di posto. */-->
-    <span class="planned-field plan-block-target" th:if="${stationOnTop == true}">
-        <label th:for="'kind-' + ${index}" th:text="#{plan.blocks.field.kind}">Kind</label>
-        <select data-block-field="kind" th:id="'kind-' + ${index}" th:name="${base + 'kind'}">
-            <th:block th:replace="~{fragments/plan-blocks :: kindOptions(${row.kind == null} ? 'WORK' : ${row.kind})}"></th:block>
         </select>
     </span>
 </div>
@@ -249,6 +230,8 @@
           th:with="kind=${row == null or row.kind == null} ? 'WORK' : ${row.kind}">
     <summary th:replace="~{fragments/plan-blocks :: blockSummary(${row})}">Work · 6 × 1000 m</summary>
     <div class="plan-create-exercise-body">
+        <input type="hidden" data-block-field="id" th:if="${row != null and row.id != null}"
+               th:name="'blocks[' + ${index} + '].id'" th:value="${row.id}">
         <label class="plan-create-field plan-create-block-kind">
             <span class="plan-field-label" th:text="#{plan.blocks.field.kind}">Kind</span>
             <select data-block-field="kind"
@@ -258,12 +241,75 @@
             </select>
         </label>
         <div th:replace="~{fragments/plan-blocks :: blockFields(${row}, ${index})}">The block's fields.</div>
+        <!--/* «Annulla» e «Fatto» (04/12): il blocco aperto si chiude con «Fatto», tenendo quello che c'è scritto, o con «Annulla»,
+             che lo rimette com'era quando si è aperto (app.js). Niente va al server da qui. */-->
+        <div class="plan-block-done-row">
+            <button class="btn btn-secondary btn-sm" type="button" data-block-undo th:text="#{plan.blocks.undo}">Undo</button>
+            <button class="btn btn-primary btn-sm" type="button" data-block-done th:text="#{plan.blocks.done}">Done</button>
+        </div>
         <div class="plan-create-remove-exercise-wrap">
             <button class="badge-delete plan-create-remove-exercise" type="button" data-plan-create-remove-block
                     th:attr="hidden=${count <= 1} ? 'hidden' : null"
                     th:text="#{plan.createWizard.removeBlock}">Remove block</button>
         </div>
     </div>
+</th:block>
+
+<!--/*
+  ---------- l'editor dei blocchi ----------
+
+  Uno per la creazione guidata (plan/new) e per la scheda salvata (plan/blocks), dal 04/12: prima erano due markup, e la scheda
+  salvata aveva le sue carte, i suoi comandi al server e il salvataggio a ogni campo.
+
+  TUTTA LA SCHEDA IN UNA SCHERMATA (04/12, Luca: «subito dopo la creazione voglio un modo per vedere tutto in una singola
+  schermata di cell», e poi «questa stessa visualizzazione per tutte le schede in app [...] ovunque e cliccando i singoli
+  blocchi si aprono, lasciando gli altri chiusi sopra o sotto»): sempre le righe strette (is-glance, app.css) - una riga sottile
+  per blocco, la miniatura piccola, il nome e la misura sulla stessa linea, in un riquadro solo. Toccandone una si apre la sua
+  carta, le altre restano strette sopra e sotto; una carta aperta si chiude con «Fatto», o con «Annulla» che la rimette com'era
+  quando si è aperta (app.js). Si apre da sé l'unico blocco di una scheda da scrivere, tutti dopo un rifiuto (la frase dice il
+  blocco), e sulla scheda salvata il blocco di un comando di prima (blockOpen).
+
+  I COMANDI SONO DELLO SCRIPT, anche sulla scheda salvata: «+ Aggiungi sessione», la X di una serie, «+ Aggiungi blocco»,
+  «Rimuovi blocco», «Duplica», «Elimina». Niente va al server finché non si crea la scheda o non si preme «Salva modifiche»
+  (plan/blocks.html). Un blocco salvato porta il suo id (data-block-field="id"), che lo script rinumera e che una copia perde.
+
+  «Nascondi blocchi di corsa» nell'Hyrox e nell'OCR (runsToggle, sotto). Lo sport lo dice scheduleSport; rows sono le righe del
+  modulo (PlanBlocksForm.BlockRow).
+*/-->
+<th:block th:fragment="blocksEditor(rows)">
+    <div class="plan-glance-commands" th:if="${scheduleSport.name() == 'HYROX' or scheduleSport.name() == 'OCR'}">
+        <button th:replace="~{fragments/plan-blocks :: runsToggle}">Hide the running blocks</button>
+    </div>
+    <div class="plan-create-exercise-list is-glance" data-plan-create-block-list th:attr="data-most=${mostBlocks}">
+        <details class="plan-create-exercise-card" data-plan-create-block-row
+                 th:each="row, it : ${rows}" th:id="'blocco-' + ${it.index}"
+                 th:attr="open=${it.size == 1 or builderError != null or blockOpen == it.index} ? 'open' : null,
+                          data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
+                          data-run-block=${row.runs()} ? 'true' : null">
+            <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(${row}, ${it.index}, ${it.size})}"></th:block>
+        </details>
+    </div>
+    <!--/* «Duplica» (26/10): c'e' quando un blocco e' spuntato (il foglio di stile), e copia in fondo, nello stesso ordine, i
+         blocchi spuntati (app.js). */-->
+    <button class="btn btn-secondary plan-blocks-duplicate" type="button" data-block-duplicate
+            th:text="#{plan.blocks.duplicate}">Duplicate the ticked blocks</button>
+    <p class="alert alert-error" role="alert" data-block-duplicate-full hidden
+       th:text="#{plan.blocks.error.duplicateFull}">They do not all fit.</p>
+    <!--/* E «Elimina» (28/10): toglie le carte spuntate, come «Rimuovi blocco» una per una, e senza domanda: niente è salvato
+         finché non si crea la scheda o non si preme «Salva modifiche». Tutte spuntate no: una resta. */-->
+    <button class="btn btn-danger plan-blocks-delete-picked" type="button" data-block-delete-picked
+            th:text="#{plan.blocks.deletePicked}">Delete the ticked blocks</button>
+    <p class="alert alert-error" role="alert" data-block-keep-one hidden
+       th:text="#{plan.blocks.error.keepOne}">At least one block stays.</p>
+    <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-block>
+        <span class="plan-new-plus" aria-hidden="true">+</span>
+        <span th:text="#{plan.createWizard.addBlock}">Add block</span>
+    </button>
+    <template data-plan-create-block-template>
+        <details class="plan-create-exercise-card" data-plan-create-block-row data-block-kind="WORK">
+            <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(null, null, 2)}"></th:block>
+        </details>
+    </template>
 </th:block>
 
 <!--/* «Nascondi blocchi di corsa» / «Rimetti blocchi di corsa» (04/12), nella creazione e sulla scheda salvata dell'Hyrox e

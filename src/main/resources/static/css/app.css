@@ -7329,7 +7329,7 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-text) 22%, transparent);
 }
 /* La penna a destra nel riquadro del titolo (Luca, 12/10): dice che il titolo si cambia. Sta sopra il campo e lascia
-   passare il tocco, e il testo non le va sotto. Nell'accento, come la matita di «Tocca un tipo o un numero». */
+   passare il tocco, e il testo non le va sotto. Nell'accento. */
 .page-title.plan-title { position: relative; }
 .plan-title .plan-title-input { padding-right: 40px; }
 .plan-title-pen {
@@ -20528,59 +20528,9 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   color: var(--mut);
 }
 
-.plan-blocks-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-/* La carta di un blocco di una scheda salvata (09/10), come la carta di un esercizio (.plan-read-item): il numero, il tipo
-   al posto del nome - un <select> che si legge come il titolo della carta; per Hyrox dal 24/11 e' la tendina della
-   stazione, con la stessa classe - e le frecce e la X nella stessa riga, non
-   sopra (la X della palestra sta sopra alla riga, da cui i 50 punti a destra che qui non servono). */
-.plan-block-item .plan-read-top { padding-right: 0; }
-.plan-block-commands { display: flex; flex: none; gap: 4px; }
-/* «+ Aggiungi blocco» staccato dall'ultima carta, come «+ Aggiungi esercizio» nel suo modulo. */
-.plan-blocks .plan-add-open { margin-top: 16px; }
-.plan-line-name select.plan-block-kind-name {
-  width: 100%;
-  min-height: 40px;
-  padding: 4px 32px 4px 8px;
-  margin: -4px 0;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background-color: transparent;
-  box-shadow: none;
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 500;
-}
-/* Il titolo si legge intero (24/11): una tendina non va a capo, e a 360 punti «Burpee broad jump» si leggeva «Burpee bro»
-   («Riscaldamento» si tagliava gia'). Con lo script il nome lo scrive una riga di testo che va a capo (data-block-title,
-   tenuta al valore della tendina da app.js) e la tendina le sta sopra, invisibile, a prendere il tocco; il fuoco da
-   tastiera si vede sul testo. Senza script la riga non c'e' e resta la tendina, come prima. */
-.plan-block-title-text {
-  display: none;
-  padding: 0 8px;
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-@media (scripting: enabled) {
-  .plan-line-name.plan-block-title { position: relative; display: flex; align-items: center; min-height: 40px; }
-  .plan-block-title .plan-block-title-text { display: block; }
-  .plan-line-name.plan-block-title select.plan-block-kind-name {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-  }
-  .plan-block-title select.plan-block-kind-name:focus-visible + .plan-block-title-text {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
-    border-radius: 12px;
-  }
-}
 /* I campi di un blocco (V157, il mock delle serie): le pastiglie «Distanza | Tempo», quelle del recupero, la griglia delle
    serie della palestra - il numero, due scatole e la X nella colonna da 44, e sotto ogni serie la sua riga di recupero - e
-   «+ Aggiungi serie»; sotto, la stazione di Hyrox (sulla scheda salvata di Hyrox, dove la stazione fa da titolo, il tipo). */
+   «+ Aggiungi serie»; sotto, la stazione di Hyrox. */
 .plan-block-fields { margin-top: 4px; }
 .plan-block-fields .plan-block-measure { margin: 4px 0 16px; padding: 0; border: 0; }
 /* Le pastiglie sono <label> (radio): la regola delle etichette dei moduli le farebbe maiuscole e spaziate. */
@@ -20809,42 +20759,52 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 14px;
   white-space: nowrap;
 }
-/* I due comandi della vista stretta ci sono con lo script: senza, il tocco apre la carta dov'è. E «Nascondi blocchi di
-   corsa» (04/12) accanto, a sinistra: l'elenco con hides-runs non mostra i blocchi di corsa (data-run-block). */
-.plan-glance-commands { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 8px; }
-.plan-glance-commands .plan-runs-toggle { width: auto; margin-right: auto; }
+/* «Nascondi blocchi di corsa» (04/12) sopra l'elenco, con lo script: l'elenco con hides-runs non mostra i blocchi di corsa
+   (data-run-block). */
+.plan-glance-commands { display: flex; gap: 8px; margin-bottom: 8px; }
+.plan-glance-commands .plan-runs-toggle { width: auto; }
 .hides-runs > [data-run-block] { display: none; }
-.plan-glance-commands .plan-glance-toggle { width: auto; }
 @media (scripting: none) {
   .plan-glance-commands { display: none; }
 }
 
-/* La scheda salvata, con i blocchi chiusi come nella creazione (03/12): le stesse righe, lo stesso passo (.plan-blocks-list,
-   sopra, da 16 a 8). */
-.plan-blocks-list > .plan-block-li { scroll-margin-top: 90px; }
-/* Il blocco aperto di Hyrox, CrossFit e OCR si legge dall'alto: cosa (la stazione o l'esercizio), poi i numeri, poi il tipo e
-   «Rimuovi blocco»; prima il tipo stava in cima e la stazione in fondo, sotto le serie. Sulla scheda salvata dell'Hyrox la
-   stazione e' gia' il titolo. */
-.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
-  :has(> input[name="sport"][value="OCR"])) .plan-block-fields { display: flex; flex-direction: column; }
+/* «Annulla» e «Fatto» in fondo al blocco aperto (04/12): a destra, stretti quanto la loro parola. */
+.plan-block-done-row { display: flex; justify-content: flex-end; gap: 8px; }
+.plan-block-done-row .btn { width: auto; }
+/* La scheda salvata in bozza (04/12): con lo script si salva da «Salva modifiche» in sovraimpressione, e il salva in fondo, che
+   senza script applica a questa scheda, non c'è. La scelta del foglio ha i due bottoni uno sopra l'altro. */
+@media (scripting: enabled) {
+  .plan-blocks[data-draft] .plan-blocks-save { display: none; }
+}
+.plan-draft-choice { display: grid; gap: 8px; }
+
+/* Il blocco aperto di Hyrox, CrossFit e OCR si legge dall'alto: cosa (la stazione o l'esercizio), poi i numeri, poi il tipo,
+   «Annulla» e «Fatto», e «Rimuovi blocco»; prima il tipo stava in cima e la stazione in fondo, sotto le serie. Nella creazione lo sport lo dice il
+   campo nascosto, sulla scheda salvata (04/12, con l'editor della creazione) data-sport sul modulo. */
+:is(.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])), .plan-blocks:is([data-sport="HYROX"], [data-sport="CROSSFIT"], [data-sport="OCR"]))
+  .plan-block-fields { display: flex; flex-direction: column; }
 /* .planned-field ha «flex: 1 1 130px» per la fila di casella e tendina: in colonna sarebbe un'altezza di 130. */
-.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
-  :has(> input[name="sport"][value="OCR"])) .plan-block-fields > * { flex: none; }
-.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-fields .plan-block-station {
+:is(.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])), .plan-blocks:is([data-sport="HYROX"], [data-sport="CROSSFIT"], [data-sport="OCR"]))
+  .plan-block-fields > * { flex: none; }
+:is(.plan-create-wizard:has(> input[name="sport"][value="HYROX"]), .plan-blocks[data-sport="HYROX"])
+  .plan-block-fields .plan-block-station {
   order: -2;
   margin: 0 0 16px;
 }
 /* Nel CrossFit e nell'OCR, e nell'Hyrox fuori dalle stazioni, il «cosa» è l'esercizio: anche lui in cima. */
-.plan-create-wizard .plan-block-fields .plan-block-exercise { order: -1; margin-top: 0; }
-.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
-  :has(> input[name="sport"][value="OCR"])) .plan-create-block-kind { order: 1; }
-.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
-  :has(> input[name="sport"][value="OCR"])) .plan-create-remove-exercise-wrap { order: 2; }
+:is(.plan-create-wizard, .plan-blocks) .plan-block-fields .plan-block-exercise { order: -1; margin-top: 0; }
+:is(.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])), .plan-blocks:is([data-sport="HYROX"], [data-sport="CROSSFIT"], [data-sport="OCR"]))
+  :is(.plan-create-block-kind, .plan-block-done-row) { order: 1; }
+:is(.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])), .plan-blocks:is([data-sport="HYROX"], [data-sport="CROSSFIT"], [data-sport="OCR"]))
+  .plan-create-remove-exercise-wrap { order: 2; }
 /* Il nome di un campo del blocco sta attaccato alla sua tendina: il margine di ogni etichetta sopra, e lo spazio sotto
    una tendina in linea (la riga di testo che la contiene), facevano 130 punti per una tendina da 56. */
 .plan-block-fields .plan-block-target > label { margin-top: 0; }
 .plan-block-fields .plan-block-target > :is(select, input) { display: block; }
-.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-create-remove-exercise-wrap { order: 2; }
 .plan-block-thumb .exercise-thumb.is-run { color: var(--accent-text); }
 .plan-blocks-save { width: 100%; margin-top: 16px; }
 /* I colori dei tipi (26/10, Luca: «I blocchi devono assumere un colore specifico dopo aver scelto il contenuto
@@ -20857,8 +20817,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 [data-block-kind="WARMUP"] { --block-tone: #4fb8ff; }
 [data-block-kind="RECOVERY"] { --block-tone: #f2f4f7; }
 [data-block-kind="COOLDOWN"] { --block-tone: #2fd170; }
-details.plan-create-exercise-card[data-block-kind],
-.card.plan-block-item[data-block-kind] {
+details.plan-create-exercise-card[data-block-kind] {
   --solid: color-mix(in srgb, var(--block-tone) 12%, var(--surface-2));
   border: 1px solid var(--block-tone);
 }
@@ -20866,9 +20825,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
   border-color: var(--block-tone);
   --button-extra: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
 }
-[data-block-kind] .plan-create-exercise-summary-name,
-.plan-block-item[data-block-kind] .plan-line-name select.plan-block-kind-name,
-.plan-block-item[data-block-kind] .plan-block-title-text { color: var(--block-tone); }
+[data-block-kind] .plan-create-exercise-summary-name { color: var(--block-tone); }
 /* La spunta di «Duplica» (26/10): una casella da 22 in un bersaglio da 44, prima della freccia della carta o della X. E' un
    <label> che non e' l'etichetta di un campo: la regola delle etichette dei moduli (margini, maiuscolo) non la tocca. */
 .plan-block-pick {
