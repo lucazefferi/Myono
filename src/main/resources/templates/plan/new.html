@@ -154,6 +154,12 @@
                        th:href="@{/plans/new(sport=${scheduleSport.id()}, scrive=${catalogPick.id()}, dopo=${catalogPicked.id()})}"
                        th:text="#{plan.catalogPick.another}">Another one</a>
                 </div>
+                <!--/* Dopo un modello toccato (04/12): i blocchi sono del modello, e «Un altro» della scelta di Myono resta. */-->
+                <div class="plan-create-catalog-picked" th:if="${catalogPicked == null and catalogAnotherAfter != null}">
+                    <a class="btn btn-secondary"
+                       th:href="@{/plans/new(sport=${scheduleSport.id()}, scrive=${catalogPick.id()}, dopo=${catalogAnotherAfter})}"
+                       th:text="#{plan.catalogPick.another}">Another one</a>
+                </div>
                 <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
                    th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">
@@ -169,8 +175,11 @@
                 <th:block th:if="${!#lists.isEmpty(scheduleTemplates)}">
                     <p class="plan-field-label plan-create-templates-label" th:text="#{plan.template.heading}">Start from a Myono template</p>
                     <nav class="plan-filter plan-templates" th:attr="aria-label=#{plan.template.heading}">
+                        <!--/* Dopo «Me lo scrive Myono» il modello porta con sé la scelta (scrive): senza, «Un altro» spariva. */-->
                         <a class="programme-pill" th:each="template : ${scheduleTemplates}"
-                           th:href="@{/plans/new(sport=${scheduleSport.id()}, modello=${template.id()})}"
+                           th:href="${catalogPick != null}
+                                    ? @{/plans/new(sport=${scheduleSport.id()}, modello=${template.id()}, scrive=${catalogPick.id()})}
+                                    : @{/plans/new(sport=${scheduleSport.id()}, modello=${template.id()})}"
                            th:attr="aria-current=${template == scheduleTemplate} ? 'page' : null"
                            th:text="#{'plan.template.' + ${template.id()}}">Intervals</a>
                     </nav>

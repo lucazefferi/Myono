@@ -20895,6 +20895,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --button-extra: 0 0 0 1px color-mix(in srgb, var(--block-tone) 55%, transparent);
 }
 [data-block-kind] .plan-create-exercise-summary-name { color: var(--block-tone); }
+/* Nell'Hyrox e nell'OCR il nome di una corsa e' nell'inchiostro del testo (04/12, Luca: «I blocchi di corsa falli con font
+   bianco»): fra le stazioni arancioni si legge a colpo d'occhio cosa e' corsa. Solo lavoro: il riscaldamento resta azzurro. */
+.has-runs > [data-block-kind="WORK"][data-run-block] .plan-create-exercise-summary-name { color: var(--ink); }
 /* La leggenda dei colori sopra i blocchi (04/12): un pallino nel colore del tipo e il nome, piccola, su una riga. */
 .plan-blocks-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none;
   font-size: 13px; color: var(--mut); }

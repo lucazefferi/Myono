@@ -34,7 +34,7 @@ class AScheduleOfEverySportTest {
                 app.myono.dto.UniformBlocks.view(UUID.randomUUID(), Kind.COOLDOWN, 1, null, 600, null, null, null)));
     }
 
-    private static String blocksPage(GymPages.Server server, TrainingPlanView plan, Map<String, Object> flash) {
+    static String blocksPage(GymPages.Server server, TrainingPlanView plan, Map<String, Object> flash) {
         return TemplatePages.main("plan/blocks", server.openBlocks(plan, flash));
     }
 
@@ -431,6 +431,30 @@ class AScheduleOfEverySportTest {
                 .contains(">Un altro<");
         assertThat(TemplatePages.element(pickedForm, "id=\"blocchi\"")).contains("value=\"" + simulation.nameIt() + "\"");
 
+        // Luca, 04/12, nel CrossFit: «Se premi uno di questi tre il bottone un altro sparisce». Il modello toccato porta con
+        // sé la scelta di Myono: i blocchi sono quelli del modello, e «Un altro» resta, per uno diverso da quello del modello.
+        assertThat(TemplatePages.element(pickedForm, "class=\"plan-filter plan-templates\""))
+                .as("i modelli portano la scelta").contains("scrive=simulation");
+        org.mockito.Mockito.when(server.templates.pickFor(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(SportType.HYROX),
+                org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Pick.SIMULATION),
+                org.mockito.ArgumentMatchers.eq("hyrox_full_simulation")))
+                .thenReturn(java.util.Optional.of(new app.myono.service.ScheduleTemplates.Picked(simulation, true)));
+        PlanBlocksForm fromTheTemplate = new PlanBlocksForm();
+        fromTheTemplate.setName("Simulazione dal modello");
+        fromTheTemplate.setSport("HYROX");
+        fromTheTemplate.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WORK, 1, 1000, null, null, null, null));
+        org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Template.HYROX_SIMULATION),
+                org.mockito.ArgumentMatchers.any())).thenReturn(fromTheTemplate);
+        Map<String, Object> templated = new HashMap<>();
+        server.newPlanPicked("HYROX", "hyrox_simulation", "simulation", null, templated);
+        String templatedForm = TemplatePages.element(TemplatePages.main("plan/new", templated), "class=\"plan-create-wizard\"");
+        assertThat(TemplatePages.element(templatedForm, "id=\"blocchi\"")).as("i blocchi del modello")
+                .contains("value=\"Simulazione dal modello\"")
+                .contains("href=\"/plans/new?sport=HYROX&amp;scrive=simulation&amp;dopo=hyrox_full_simulation\"")
+                .contains(">Un altro<");
+
         Map<String, Object> unknown = new HashMap<>();
         server.newPlanPicked("HYROX", "niente", null, unknown);
         assertThat(unknown).as("una parola sconosciuta non sceglie niente").doesNotContainKey("catalogPicked");
@@ -550,7 +574,7 @@ class AScheduleOfEverySportTest {
         // 04/12, Luca: «subito dopo la creazione voglio un modo per vedere tutto in una singola schermata di cell»: la scheda
         // scritta arriva con le righe strette, e un blocco toccato si apre da solo (dal 04/12 non c'è più «Modifica i blocchi»).
         assertThat(TemplatePages.element(page, "data-plan-create-block-list")).as("la vista stretta")
-                .startsWith("<div class=\"plan-create-exercise-list is-glance\"");
+                .startsWith("<div class=\"plan-create-exercise-list is-glance");
         // E «Nascondi blocchi di corsa» (04/12, Luca: «così utente può vedere solo le stazioni»): i blocchi di corsa hanno il
         // loro segno, le stazioni no.
         assertThat(page).contains(">Nascondi blocchi di corsa<").contains("data-show-label=\"Rimetti blocchi di corsa\"");

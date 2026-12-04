@@ -89,7 +89,7 @@ public class ScheduleTemplates {
         }
 
         /** L'id dell'allenamento del catalogo da cui viene, o null per un modello scritto qui. */
-        String workout() {
+        public String workout() {
             return workout;
         }
 

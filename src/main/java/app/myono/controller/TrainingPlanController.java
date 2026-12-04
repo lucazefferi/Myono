@@ -330,7 +330,8 @@ public class TrainingPlanController {
             boolean scanAvailable = vision.isAvailable();
             model.addAttribute("scanAvailable", scanAvailable);
             model.addAttribute("how", scanAvailable && "photo".equals(wayOf(strada)) ? "photo" : "own");
-            fromTheCatalogue(userId, chosen, scrive, dopo, model);
+            fromTheCatalogue(userId, chosen, scrive, dopo,
+                    app.myono.service.ScheduleTemplates.find(chosen, modello), model);
             blocksStep(userId, chosen, modello, model);
             return "plan/new";
         }
@@ -364,7 +365,8 @@ public class TrainingPlanController {
      * allenamenti nel catalogo, e la carta resta «A breve»), e con una scelta nell'indirizzo l'allenamento scelto, già
      * scritto nel passo «Scheda». Una scelta senza allenamenti dove l'atleta si allena lo dice, e resta sul passo «Come».
      */
-    private void fromTheCatalogue(UUID userId, SportType sport, String scrive, String dopo, Model model) {
+    private void fromTheCatalogue(UUID userId, SportType sport, String scrive, String dopo,
+            app.myono.service.ScheduleTemplates.Template template, Model model) {
         List<app.myono.service.ScheduleTemplates.Pick> picks = templates.picksFor(userId, sport);
         model.addAttribute("catalogPicks", picks);
         java.util.Optional<app.myono.service.ScheduleTemplates.Pick> pick =
@@ -375,6 +377,15 @@ public class TrainingPlanController {
         model.addAttribute("how", "catalog");
         model.addAttribute("catalogPick", pick.get());
         if (model.containsAttribute("blocksTyped")) {
+            return;
+        }
+        // Un modello toccato dopo la scelta (04/12, Luca nel CrossFit: «Se premi uno di questi tre il bottone un altro
+        // sparisce»): i blocchi sono quelli del modello (blocksStep), e «Un altro» resta, per uno diverso da lui.
+        if (template != null && template.workout() != null) {
+            templates.pickFor(userId, sport, pick.get(), template.workout()).ifPresent(next -> {
+                model.addAttribute("catalogAnotherAfter", template.workout());
+                model.addAttribute("catalogAnother", true);
+            });
             return;
         }
         templates.pickFor(userId, sport, pick.get(), dopo).ifPresentOrElse(picked -> {

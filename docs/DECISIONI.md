@@ -1055,6 +1055,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
+- 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
 
 ### Mobile e integrazioni
 
@@ -57927,3 +57928,22 @@ pagina dal vivo non la ha: lì i blocchi non sono colorati, e le linguette dicon
 
 **Prove** (viste rosse): `AScheduleOfEverySportTest.theSavedBlocksLookLikeTheGym` e `theBlocksStepLooksLikeTheGym`, la leggenda
 nell'ordine dei tipi e prima dell'elenco. Nel browser, in Bento e Galassia, sulla scheda «Soglia» a 375.
+
+## 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
+
+**I blocchi di corsa in bianco.** Luca, 04/12, con la scheda di un Hyrox a righe strette - «Corsa» arancione fra stazioni
+arancioni: *«I blocchi di corsa falli con font bianco»*. Nell'Hyrox e nell'OCR l'elenco dei blocchi porta `has-runs`, e il nome di
+un blocco di lavoro senza stazione né esercizio (`data-run-block`, che lo script rifà quando cambia la stazione) prende
+l'inchiostro del testo, `--ink`. Il riscaldamento resta azzurro e il defaticamento verde. In una scheda di corsa ogni blocco corre,
+e lì il colore resta quello del tipo.
+
+**«Un altro» dopo un modello.** Luca, 04/12, nel CrossFit, con «Me lo scrive Myono»: *«Se premi uno di questi tre il bottone un
+altro sparisce»*. Un modello di Myono è un allenamento del catalogo, ma il suo collegamento non portava la scelta fatta prima
+(`scrive`), e la pagina si apriva come una creazione qualunque: niente scelta, niente «Un altro». Ora il modello porta la scelta;
+i blocchi sono quelli del modello, e «Un altro» resta, per un allenamento della stessa scelta diverso da quello del modello
+(`dopo` = l'allenamento del modello). Il riquadro «Myono ha scelto…» no: l'allenamento l'ha scelto l'atleta.
+
+**Prove** (viste rosse): `ARunBlockReadsWhiteTest` (alla cascata: la corsa dell'Hyrox bianca, la stazione no, il riscaldamento
+no, la corsa di una scheda di corsa no) e `AScheduleOfEverySportTest.myonoWritesAHyroxCircuit` (il modello con la scelta, i
+suoi blocchi, «Un altro» con il `dopo` giusto). Nel browser, in Bento e Galassia: il CrossFit con la scelta, un modello toccato,
+«Un altro» che c'è e porta a un altro allenamento; la simulazione Hyrox con le corse in bianco.
