@@ -467,46 +467,37 @@
       t: t > 0 && t <= now + 1000 ? Math.min(t, now) : now, speed: coords.speed };
   }
 
-  /** Su quanti millisecondi di velocita' del telefono si fa la media: un passo che segue il ritmo, senza ballare. */
-  var SPEED_WINDOW_MS = 10000;
+  /** Su quanti millisecondi si smussa la velocita' del telefono: un passo che segue il ritmo, senza ballare. */
+  var SPEED_SMOOTH_MS = 6000;
 
   /**
    * Per quanto la velocita' del telefono vale ancora dopo l'ultima arrivata (04/12): su iPhone un punto puo' arrivare senza
-   * velocita' per qualche secondo, e fino ad allora il passo passava alla finestra dei punti, che va a scatti. Oltre, decide
-   * la finestra; da fermi lo dice stoppedNow.
+   * velocita' per qualche secondo, e dopo cinque secondi il passo passava alla finestra dei punti, che va a scatti (40 o 60
+   * metri contati in quindici secondi sono 6:15 o 4:10). Oltre, decide la finestra; da fermi lo dice stoppedNow.
    */
   var SPEED_STALE_MS = 10000;
 
   /**
    * La velocita' del telefono smussata (13/10, Luca: «il passo istantaneo sballa totalmente rispetto al mio Garmin»): il
-   * passo veniva dalla media fra i punti contati, pochi e a istanti irregolari - una corsa a 5:33 leggeva 4:46 e 6:40. La
-   * velocita' che il telefono misura da se' (coords.speed, dall'effetto Doppler, quella degli orologi) balla meno.
-   * Dal 04/12 la media degli ultimi SPEED_WINDOW_MS SENZA il quarto piu' alto e il quarto piu' basso, non piu' una media
-   * esponenziale su sei secondi (Luca, con l'iPhone in mano nelle ripetute a 5:00: «passava da segnare 7 al minuto a 6,30,
-   * poi 5, poi di nuovo 6, poi 4,30»): il telefono in mano porta qualche valore isolato fuori scala, che la media trascinava
-   * per secondi e il taglio toglie, e l'oscillazione del braccio, che la media dei valori di mezzo appiana (la mediana sola
-   * la lasciava passare: 5:25 su un 5:00). Un cambio di ritmo vero vince appena occupa meta' della finestra. Un punto senza velocita',
-   * o troppo vago per contare, lascia com'era; dopo un silenzio oltre SPEED_STALE_MS si riparte dal punto nuovo.
+   * passo veniva dalla media fra i punti contati, pochi e a istanti irregolari - una corsa a 5:33 leggeva 4:46 e 6:40.
+   * La velocita' che il telefono misura da se' (coords.speed, dall'effetto Doppler, quella degli orologi) balla meno, e
+   * una media esponenziale su SPEED_SMOOTH_MS la tiene ferma. Un punto senza velocita', o troppo vago per contare, lascia
+   * com'era; dopo un silenzio oltre STILL_FIX_MS si riparte dal punto nuovo.
+   * Il 04/12 e' stata provata al suo posto la media degli ultimi dieci secondi senza gli estremi: piu' pronta ai cambi di
+   * ritmo e ai valori sballati, ma piu' nervosa sul rumore di ogni giorno, col telefono fermo e in mano - e Luca, lo stesso
+   * giorno, sulle ripetute con questa: «era abbastanza preciso». E' rimasta questa (DECISIONI 2026-12-04 (8)).
    *
-   * @return {mps, t, samples}, o prev
+   * @return {mps, t}, o prev
    */
   function doppler(prev, fix, rules) {
     if (!fix || typeof fix.speed !== 'number' || !(fix.speed >= 0) || !(fix.accuracy <= rules.worstAccuracy)) {
       return prev;
     }
-    if (prev && !(fix.t > prev.t)) {
-      return prev;
+    if (!prev || !(fix.t > prev.t) || fix.t - prev.t > STILL_FIX_MS) {
+      return { mps: fix.speed, t: fix.t };
     }
-    var fresh = !prev || fix.t - prev.t > SPEED_STALE_MS;
-    var samples = (fresh ? [] : (prev.samples || [])).filter(function (one) {
-      return fix.t - one.t < SPEED_WINDOW_MS;
-    });
-    samples.push({ t: fix.t, v: fix.speed });
-    var sorted = samples.map(function (one) { return one.v; }).sort(function (a, b) { return a - b; });
-    var cut = Math.floor(sorted.length / 4);
-    var kept = sorted.slice(cut, sorted.length - cut);
-    var sum = kept.reduce(function (total, v) { return total + v; }, 0);
-    return { mps: sum / kept.length, t: fix.t, samples: samples };
+    var keep = Math.exp(-(fix.t - prev.t) / SPEED_SMOOTH_MS);
+    return { mps: prev.mps * keep + fix.speed * (1 - keep), t: fix.t };
   }
 
   /** La velocita' smussata se e' di adesso (meno di SPEED_STALE_MS), o null: allora decide la finestra del passo. */
