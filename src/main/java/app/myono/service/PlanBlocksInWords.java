@@ -107,6 +107,17 @@ final class PlanBlocksInWords {
         if (set.target() != null && !set.target().isBlank()) {
             words.append(" at ").append(set.target().strip());
         }
+        // Le ripetizioni e i chili (V272): «, 50 reps × 6 kg».
+        if (set.reps() != null || set.weightKg() != null) {
+            words.append(", ");
+            if (set.reps() != null) {
+                words.append(set.reps()).append(" reps");
+            }
+            if (set.weightKg() != null) {
+                words.append(set.reps() != null ? " × " : "")
+                        .append(set.weightKg().stripTrailingZeros().toPlainString()).append(" kg");
+            }
+        }
         if (withRecovery && (set.recoveryS() != null || set.recoveryM() != null)) {
             words.append(", ").append(set.recoveryS() != null ? set.recoveryS() + " s" : set.recoveryM() + " m")
                     .append(" recovery");

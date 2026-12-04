@@ -525,7 +525,10 @@ public class LiveWorkoutService {
      * @param namedByDistance se lo sport «Altro» della corsa si misura in distanza; per gli altri sport non conta
      */
     static Optional<Refusal> check(LiveRun run, Instant now, boolean namedByDistance) {
-        if (run == null || run.key() == null || run.sport() == null || !LIVE_SPORTS.contains(run.sport())
+        // Gli sport delle ripetute dal vivo contano anche loro: l'Hyrox (03/12) si esegue solo da una scheda, e non ha
+        // un'attività libera dal vivo (LIVE_SPORTS, «Scegli la scheda»).
+        if (run == null || run.key() == null || run.sport() == null
+                || !(LIVE_SPORTS.contains(run.sport()) || RunSteps.SPORTS.contains(run.sport()))
                 || run.startedAt() == null || run.stoppedAt() == null) {
             return Optional.of(Refusal.INVALID);
         }

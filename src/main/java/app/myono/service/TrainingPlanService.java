@@ -646,7 +646,11 @@ public class TrainingPlanService {
         TrainingPlanBlock.Kind kind = kindOf(row.getKind());
         TrainingPlanBlock.Measure measure = row.byTime() ? TrainingPlanBlock.Measure.TIME
                 : TrainingPlanBlock.Measure.DISTANCE;
-        TrainingPlanBlock.Measure recoveryMeasure = row.recoversByDistance() ? TrainingPlanBlock.Measure.DISTANCE
+        // Nel CrossFit il recupero è sempre a tempo, e nell'Hyrox e nell'OCR non c'è (03/12): le pastiglie non ci sono, e
+        // una misura mandata a mano non cambia come si legge.
+        TrainingPlanBlock.Measure recoveryMeasure = row.recoversByDistance()
+                && !TrainingPlanBlock.RECOVERS_BY_TIME.contains(sport)
+                && !TrainingPlanBlock.WITHOUT_RECOVERY.contains(sport) ? TrainingPlanBlock.Measure.DISTANCE
                 : TrainingPlanBlock.Measure.TIME;
         // Come si recupera (V165, di ogni serie dalla V179): corsa, trail, Hyrox e CrossFit (dal 26/10); un valore fuori
         // dall'elenco e' «non detto», come una stazione che non c'e'.
@@ -670,7 +674,8 @@ public class TrainingPlanService {
                         clean(set.getTarget(), null, TextLimits.BLOCK_TARGET),
                         byMetres ? null : BlockFields.recovery(set.getRecovery()),
                         byMetres ? BlockFields.recoveryMetres(set.getRecovery()) : null,
-                        saysHow ? recoveryOf(set.getRecoveryMode()) : null);
+                        saysHow ? recoveryOf(set.getRecoveryMode()) : null,
+                        BlockFields.reps(set.getReps()), BlockFields.kilos(set.getKg()));
             } catch (BlockFields.Unreadable unreadable) {
                 // La sessione e quello che c'era scritto (19/10): «il recupero si scrive in secondi» sopra a quattro 90 non
                 // diceva quale campo, e quello sbagliato poteva essere in un altro blocco.
@@ -701,6 +706,23 @@ public class TrainingPlanService {
                 catalogId = null;
             }
         }
+        // Le ripetizioni e i chili (V272) solo dove il blocco li prende: una stazione con un carico o un esercizio. Su una
+        // corsa o un ergometro le caselle sono nascoste, e quello che c'era scritto prima di cambiare il nome non resta.
+        if (station != null) {
+            // Una stazione tiene solo le sue caselle (03/12, «cosa sono quei box vuoti?»): quelle nascoste non restano.
+            HyroxStation kept = station;
+            sets = sets.stream().map(set -> set.keeping(kept.takesAmount(), kept.takesReps(), kept.takesKilos())).toList();
+        } else if (!TrainingPlanBlock.takesLoad(null, catalogId)) {
+            sets = sets.stream().map(TrainingPlanBlock.SetPlan::withoutLoad).toList();
+        }
+        if (TrainingPlanBlock.WITHOUT_RECOVERY.contains(sport)) {
+            sets = sets.stream().map(TrainingPlanBlock.SetPlan::withoutRecovery).toList();
+        }
+        // Una serie che aveva scritto solo quello che il blocco non prende non è una serie; il blocco ne tiene una, vuota.
+        sets = sets.stream().filter(set -> !set.isEmpty()).toList();
+        if (sets.isEmpty()) {
+            sets = List.of(new TrainingPlanBlock.SetPlan(null, null, null, null));
+        }
         return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId);
     }
 
@@ -727,6 +749,8 @@ public class TrainingPlanService {
         return switch (key) {
             case "plan.blocks.error.recovery", "plan.blocks.error.recoveryMetres" -> set.getRecovery();
             case "plan.refused.tooLong" -> set.getTarget();
+            case "plan.blocks.error.reps" -> set.getReps();
+            case "plan.blocks.error.kilos" -> set.getKg();
             default -> set.getAmount();
         };
     }
@@ -1584,7 +1608,8 @@ public class TrainingPlanService {
                 plan.getBlocks().stream().map(block -> new PlanBlockView(block.getId(), block.getKind(),
                         block.getMeasure(), block.getStation(), block.getSets().stream()
                                 .map(set -> new PlanBlockView.SetView(set.getDistanceM(), set.getDurationS(),
-                                        set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode()))
+                                        set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode(),
+                                        set.getReps(), set.getWeightKg()))
                                 .toList(), block.getRecoveryMeasure(), block.getCatalogId(),
                         links.englishName(block.getCatalogId()))).toList(),
                 plan.isMyonoWrote());

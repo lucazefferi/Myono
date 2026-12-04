@@ -764,6 +764,14 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1quater Ripetizioni e chili delle serie di un blocco (V272, dal 03/12/2026)
+
+Due colonne in più, vuote, su `training_plan_block_sets` (`reps`, `weight_kg`) e la loro copia su `workout_block_reps`
+(`plan_reps`, `plan_weight_kg`), con i loro `CHECK`. **Niente da fare a mano**: la migrazione aggiunge colonne che possono essere
+vuote, senza riscrivere le righe, sotto un `lock_timeout` di cinque secondi. Le schede di Hyrox e di CrossFit scritte prima del
+rilascio tengono ripetizioni e chili nel testo del passo, come prima: li porta nei campi solo una scheda scritta di nuovo da Myono
+(DECISIONI 2026-12-03 (8)).
+
 ### 6.1ter Il bilancio di ogni giorno (V271, dal 01/12/2026)
 
 `nutrition_day_balances` tiene, per atleta e giorno, l'obiettivo di calorie e le attive: i due numeri del grafico «Deficit e

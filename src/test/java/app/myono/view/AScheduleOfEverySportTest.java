@@ -89,21 +89,21 @@ class AScheduleOfEverySportTest {
                 .contains("Tocca un tipo o un numero per cambiarlo");
         assertThat(page).doesNotContain("plan-edit-hint");
         String card = TemplatePages.element(page, "id=\"blocco-1\"");
-        assertThat(card).contains("card plan-read-item").contains("session-exercise-n")
+        assertThat(card).contains("plan-read-item").contains("session-exercise-n")
                 .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].sets[0].amount\"")
                 .as("le pastiglie «Distanza | Tempo» e la griglia delle serie della palestra (V157)")
                 .contains("plan-block-measure").contains(">Distanza<").contains(">Tempo<").contains(">Metri<")
                 .contains(">Passo<").contains("session-grid session-grid-two plan-set-grid").contains("session-add-set")
                 .as("il recupero in una riga sotto ogni serie (V179, mock B): la sua misura, il valore e come si fa")
                 .contains("name=\"blocks[1].recoveryMeasure\"").contains(">Il recupero si misura a<")
-                .containsSubsequence("name=\"blocks[1].sets[0].target\"", "class=\"plan-rec-n\"",
+                .containsSubsequence("name=\"blocks[1].sets[0].target\"", "class=\"plan-rec-n plan-rec-cell\"",
                         "name=\"blocks[1].sets[0].recovery\"", "name=\"blocks[1].sets[0].recoveryMode\"",
                         "name=\"blocks[1].sets[1].amount\"")
                 .doesNotContain("name=\"blocks[1].recovery\"")
                 .as("come si recupera, nell'ordine di Luca (26/10: «Camminata, corsa lenta, da fermo»)")
                 .containsSubsequence(">Camminata<", ">Corsa lenta<", ">Da fermo<")
                 .as("il tipo sulla carta, per il colore (26/10)").contains("data-block-kind=\"WORK\"")
-                .as("la spunta di «Duplica»").contains("name=\"picked\" data-block-pick")
+                .as("la spunta di «Duplica», nella riga del blocco dal 03/12").containsPattern("data-block-pick[^>]*name=\"picked\"")
                 .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");
         assertThat(TemplatePages.element(page, "id=\"blocchi\"")).as("«Duplica», un comando del modulo")
                 .contains("name=\"command\" value=\"duplicate\"").contains(">Duplica i blocchi spuntati<")
@@ -180,7 +180,7 @@ class AScheduleOfEverySportTest {
                 SportType.HYROX, List.of(app.myono.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 2, 50, null, null, 60,
                         app.myono.model.HyroxStation.SLED_PUSH)));
         String page = blocksPage(new GymPages.Server(), hyrox, Map.of());
-        assertThat(page).contains("blocks[0].station").containsPattern("value=\"SLED_PUSH\"\\s+selected");
+        assertThat(page).contains("blocks[0].station").containsPattern("value=\"SLED_PUSH\"[^>]*selected");
     }
 
     /**
@@ -299,12 +299,13 @@ class AScheduleOfEverySportTest {
                 .contains("plan-create-add-exercise").contains("Aggiungi blocco").contains("data-plan-create-block-template")
                 .contains("data-plan-create-back").contains(">Crea l&#39;attività<")
                 .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
-        assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start");
+        assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start")
+                .as("e una scheda da scrivere non ha la vista stretta (04/12)").doesNotContain("is-glance");
         assertThat(TemplatePages.element(step, "data-plan-create-block-template"))
                 .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[")
                 .as("e nasce lavoro, con il suo colore").contains("data-block-kind=\"WORK\"")
                 .as("con la riga di recupero sotto la serie e le pastiglie della sua misura (V179)")
-                .containsSubsequence("data-set-field=\"target\"", "class=\"plan-rec-n\"", "data-set-field=\"recovery\"",
+                .containsSubsequence("data-set-field=\"target\"", "class=\"plan-rec-n plan-rec-cell\"", "data-set-field=\"recovery\"",
                         "data-set-field=\"recoveryMode\"")
                 .contains("data-block-field=\"recoveryMeasure\"");
         // Le spunte e «Duplica» (26/10): la spunta e' nel sommario della carta, senza nome (nella creazione copia lo
@@ -410,6 +411,42 @@ class AScheduleOfEverySportTest {
     }
 
     /**
+     * Luca, 03/12, sulla creazione di un circuito di Hyrox: <i>«Dobbiamo abbattere al massimo le frizioni e le azioni che deve
+     * compiere utente, schede devono uscire pronte fatte viste così senza blocchi aperti dopodiché l'utente può aprire e
+     * modificare i blocchi»</i>. Fino ad allora la scheda salvata aveva ogni blocco aperto, coi suoi campi, e la creazione
+     * apriva il primo. Ora una riga per blocco, chiusa; si apre l'unico di una scheda nuova, e dopo un comando il blocco su cui
+     * si lavorava (il controller lo dice, la pagina ci va).
+     */
+    @Test
+    @DisplayName("una scheda arriva con i blocchi chiusi, una riga per blocco; dopo un comando si riapre il suo")
+    void theBlocksArriveClosed() {
+        TrainingPlanView plan = intervals();
+        String page = blocksPage(new GymPages.Server(), plan, Map.of());
+        assertThat(java.util.regex.Pattern.compile("<details [^>]*data-block-fold").matcher(page).results().count())
+                .as("una piega per blocco").isEqualTo(3);
+        assertThat(page).as("tutte chiuse").doesNotContainPattern("<details [^>]*data-block-fold[^>]*open=")
+                .as("con la riga della creazione").contains("data-block-summary-name");
+
+        String reopened = blocksPage(new GymPages.Server(), plan, Map.of("blockOpen", 1));
+        assertThat(TemplatePages.element(reopened, "id=\"blocco-1\"")).containsPattern("data-block-fold[^>]*open=\"open\"");
+        assertThat(TemplatePages.element(reopened, "id=\"blocco-0\"")).doesNotContain("open=\"open\"");
+
+        PlanBlocksForm form = new PlanBlocksForm();
+        for (var block : plan.blocks()) {
+            PlanBlocksForm.BlockRow row = new PlanBlocksForm.BlockRow();
+            row.setId(block.id());
+            form.getBlocks().add(row);
+        }
+        UUID second = plan.blocks().get(1).id();
+        assertThat(app.myono.controller.TrainingPlanController.openAfter("addSet:" + second, form)).isEqualTo(1);
+        assertThat(app.myono.controller.TrainingPlanController.openAfter("removeSet:" + second + ":2", form)).isEqualTo(1);
+        assertThat(app.myono.controller.TrainingPlanController.openAfter("addBlock", form)).as("quello nuovo, in fondo")
+                .isEqualTo(3);
+        assertThat(app.myono.controller.TrainingPlanController.openAfter("duplicate", form)).isNull();
+        assertThat(app.myono.controller.TrainingPlanController.openAfter(null, form)).isNull();
+    }
+
+    /**
      * Davide, 24/11, con «Nuovo circuito» di Hyrox davanti: <i>«Il titolo lavoro deve prendere il nome dell'esercizio e sotto
      * la misura (esempio, titolo corsa e sotto 1000 metri col target di passo. Altro esempio, wall balls e sotto 25 per 6
      * kg)»</i>. Ogni carta diceva «Lavoro», e l'esercizio stava nella riga piccola. Ora il nome è la stazione, o «Corsa»
@@ -426,9 +463,12 @@ class AScheduleOfEverySportTest {
         Kind work = Kind.WORK;
         circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WARMUP, 1, 1500, null, "6:04/km", null, null));
         circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 1, 1000, null, "5:19/km", null, null));
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 1, null, null, "25 × 6 kg", 60, "WALL_BALLS"));
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 4, null, null, "20 × 6 kg", 60, "WALL_BALLS"));
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 6, 25, null, "152 kg", 90, "SLED_PUSH"));
+        // Ripetizioni e chili nei loro campi (V272), e niente recupero nell'Hyrox (03/12).
+        java.math.BigDecimal six = java.math.BigDecimal.valueOf(6);
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 1, null, null, null, null, "WALL_BALLS").loaded(25, six));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 4, null, null, null, null, "WALL_BALLS").loaded(20, six));
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 6, 25, null, null, null, "SLED_PUSH")
+                .loaded(null, java.math.BigDecimal.valueOf(152)));
         circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 6, 1000, null, "4:40/km", 90, null));
         circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(work, 1, null, null, " ", null, "SKI_ERG"));
         org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
@@ -440,13 +480,32 @@ class AScheduleOfEverySportTest {
         // Lo stampo che lo script clona e' l'ultima carta: un lavoro vuoto, che per Hyrox nasce «Corsa».
         assertThat(texts(page, "data-block-summary-name")).containsExactly("Riscaldamento", "Corsa", "Wall balls",
                 "Wall balls", "Sled push", "Corsa", "SkiErg", "Corsa");
-        assertThat(texts(page, "data-block-summary-what")).as("la misura e il passo, senza ripetere la stazione; più "
-                + "serie senza metri dicono quante sono; niente punto davanti e niente «4 ×» a vuoto; e un passo di soli "
-                + "spazi non è un passo, come per lo script")
-                .containsExactly("1500 m · 6:04/km", "1000 m · 5:19/km", "25 × 6 kg", "4 sessioni · 20 × 6 kg",
-                        "6 × 25 m · 152 kg", "6 × 1000 m · 4:40/km", "da scrivere", "da scrivere");
+        // Dal 03/12 nell'Hyrox la riga dice i metri o il tempo, e il passo no (Luca: «solo le righe di ogni blocco che dicono
+        // [...] m o tempo»).
+        assertThat(texts(page, "data-block-summary-what")).as("la misura senza il passo, senza ripetere la stazione; più "
+                + "serie senza metri dicono quante sono; niente punto davanti e niente «4 ×» a vuoto")
+                .containsExactly("1500 m", "1000 m", "25 × 6 kg", "4 sessioni · 20 × 6 kg",
+                        "6 × 25 m · 152 kg", "6 × 1000 m", "da scrivere", "da scrivere");
         assertThat(page).as("lo script riscrive il nome con la stessa regola: gli serve la parola «Corsa»")
                 .contains("data-run-label=\"Corsa\"");
+        // 03/12: la scheda scritta da Myono arriva chiusa (prima si apriva il primo blocco), e nella riga di una stazione c'è
+        // la sua immagine dal catalogo, in quella di una corsa la sagoma della corsa.
+        assertThat(page).as("i blocchi chiusi").doesNotContainPattern("data-plan-create-block-row\\s+open=");
+        // 04/12, Luca: «subito dopo la creazione voglio un modo per vedere tutto in una singola schermata di cell»: la scheda
+        // scritta arriva con le righe strette, e «Modifica i blocchi» le allarga.
+        assertThat(TemplatePages.element(page, "data-plan-create-block-list")).as("la vista stretta")
+                .startsWith("<div class=\"plan-create-exercise-list is-glance\"");
+        // E «Nascondi blocchi di corsa» (04/12, Luca: «così utente può vedere solo le stazioni»): i blocchi di corsa hanno il
+        // loro segno, le stazioni no.
+        assertThat(page).contains(">Nascondi blocchi di corsa<").contains("data-show-label=\"Rimetti blocchi di corsa\"");
+        assertThat(java.util.regex.Pattern.compile("data-plan-create-block-row[^>]*data-run-block").matcher(page).results()
+                .count()).as("riscaldamento e due corse; non le stazioni, non lo stampo").isEqualTo(3);
+        assertThat(page).containsPattern("data-plan-glance=\"off\">Modifica i blocchi<")
+                .containsPattern("data-plan-glance=\"on\"\\s+hidden");
+        assertThat(TemplatePages.element(page, "summary class=\"plan-create-exercise-summary has-thumb\""))
+                .as("la prima riga è il riscaldamento: la sagoma della corsa").contains("exercise-thumb is-run");
+        assertThat(page).as("i wall ball con la loro immagine").containsPattern(
+                "data-block-thumb-id=\"own_wall_ball\"[\\s\\S]*?exercise-thumb has-photos");
 
         // Un altro sport non ha stazioni: il titolo resta il tipo, e lo script non riceve «Corsa».
         PlanBlocksForm intervals = new PlanBlocksForm();
@@ -491,7 +550,7 @@ class AScheduleOfEverySportTest {
                 .containsPattern("value=\"WORK\"\\s+selected");
         String wallBalls = TemplatePages.element(page, "id=\"blocco-1\"");
         assertThat(TemplatePages.element(wallBalls, "class=\"plan-line-name plan-block-title\""))
-                .containsPattern("value=\"WALL_BALLS\"\\s+selected").containsPattern("data-block-title[^>]*>Wall balls<");
+                .containsPattern("value=\"WALL_BALLS\"[^>]*selected").containsPattern("data-block-title[^>]*>Wall balls<");
         assertThat(wallBalls).contains("value=\"25 × 6 kg\"");
 
         String running = blocksPage(new GymPages.Server(), intervals(), Map.of());
@@ -556,8 +615,9 @@ class AScheduleOfEverySportTest {
         PlanBlocksForm circuit = new PlanBlocksForm();
         circuit.setName("21-15-9");
         circuit.setSport("CROSSFIT");
-        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WORK, 1, null, null, "21 × 43 kg", null, null)
-                .naming("Thruster con bilanciere"));
+        // Ripetizioni e chili nei loro campi (V272): dal 03/12 la riga di un esercizio non dice il passo.
+        circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WORK, 1, null, null, null, null, null)
+                .naming("Thruster con bilanciere").loaded(21, java.math.BigDecimal.valueOf(43)));
         circuit.getBlocks().add(PlanBlocksForm.BlockRow.uniform(Kind.WORK, 1, null, 720, "più giri possibile", null, null));
         org.mockito.Mockito.when(server.templates.fill(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.eq(app.myono.service.ScheduleTemplates.Template.CROSSFIT_FOR_TIME),
@@ -567,6 +627,16 @@ class AScheduleOfEverySportTest {
         String wizard = TemplatePages.main("plan/new", chosen);
         assertThat(texts(wizard, "data-block-summary-name")).containsExactly("Thruster con bilanciere", "Lavoro", "Lavoro");
         assertThat(texts(wizard, "data-block-summary-what")).startsWith("21 × 43 kg", "12:00 · più giri possibile");
+        // 04/12, Luca: «Riscaldamento deve avere icona corrispondente, se è corsa»: nel CrossFit un blocco senza esercizio a
+        // metri è una corsa, e ha la sagoma della corsa; uno a tempo (un AMRAP) quella del CrossFit.
+        circuit.getBlocks().add(0, PlanBlocksForm.BlockRow.uniform(Kind.WARMUP, 1, 800, null, "6:35/km", null, null));
+        Map<String, Object> warmed = new HashMap<>();
+        server.newPlan("CROSSFIT", "crossfit_for_time", warmed);
+        String withRun = TemplatePages.main("plan/new", warmed);
+        // Il disegno della corsa (04/12, «Prendi una di queste per la corsa»), che c'è davvero fra i file serviti.
+        assertThat(TemplatePages.element(withRun, "data-block-thumb-run")).as("il riscaldamento di corsa")
+                .contains("src=\"/img/blocchi/corsa.webp\"");
+        assertThat(java.nio.file.Path.of("src/main/resources/static/img/blocchi/corsa.webp")).exists();
         assertThat(wizard).containsOnlyOnce("id=\"exercise-names\"");
         assertThat(TemplatePages.element(wizard, "data-block-field=\"exercise\""))
                 .contains("name=\"blocks[0].exercise\"").contains("value=\"Thruster con bilanciere\"");

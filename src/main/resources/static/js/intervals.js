@@ -108,8 +108,9 @@
     if (done.ms < 1000) {
       return null;
     }
-    return { t: Math.min(LONGEST_STEP_S, Math.round(done.ms / 1000)), m: done.meters >= 1 ? Math.round(done.meters) : null,
-      r: null };
+    // Una stazione dell'Hyrox (03/12) non ha metri del GPS: la slitta o lo SkiErg non si misurano camminando.
+    return { t: Math.min(LONGEST_STEP_S, Math.round(done.ms / 1000)),
+      m: !step.byTap && done.meters >= 1 ? Math.round(done.meters) : null, r: null };
   }
 
   /**
@@ -125,6 +126,16 @@
     s.phase = step.recoveryS > 0 || step.recoveryM > 0 ? 'recovery' : 'between';
     s.recStartMs = end;
     s.recStartM = s.meters;
+  }
+
+  /**
+   * Nell'Hyrox (03/12, Luca: il cambio «dentro il blocco dopo») fra due serie senza recupero non si aspetta START: la
+   * serie dopo parte subito, dall'istante in cui la prima e' finita, e il tempo del cambio e' suo.
+   */
+  function flowOn(s, steps, continuous) {
+    if (continuous && s.phase === 'between') {
+      next(s, steps, s.recStartMs);
+    }
   }
 
   /** START dopo il recupero o l'attesa: il recupero quanto e' durato davvero, e la serie dopo. */
@@ -308,7 +319,7 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = { fresh: fresh, progress: progress, elapsedMs: elapsedMs, begin: begin, endStep: endStep,
-      next: next, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs,
+      next: next, flowOn: flowOn, resultOf: resultOf, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs,
       recoveryLeftM: recoveryLeftM, saveBody: saveBody, draftOf: draftOf, readDraft: readDraft, resume: resume,
       measureText: measureText, shortClock: shortClock, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS,
       WARN_BEFORE_MS: WARN_BEFORE_MS, WARN_BEFORE_M: WARN_BEFORE_M };
@@ -361,8 +372,11 @@
       work: number(item.getAttribute('data-work')) || 0, distanceM: number(item.getAttribute('data-distance')),
       durationS: number(item.getAttribute('data-duration')), recoveryS: number(item.getAttribute('data-recovery')),
       recoveryM: number(item.getAttribute('data-recovery-m')), recoveryMode: item.getAttribute('data-recovery-mode'),
-      target: item.textContent.trim() || null };
+      target: item.textContent.trim() || null, name: item.getAttribute('data-name'),
+      byTap: item.getAttribute('data-tap') === 'yes' };
   });
+  // L'Hyrox (03/12): fra due serie senza recupero si va avanti da soli, e ogni passo ha il nome del suo blocco.
+  var continuous = page.getAttribute('data-iv-flow') === 'continuous';
   var workCount = steps.filter(function (step) { return step.work > 0; }).length;
   var plan = { planId: page.getAttribute('data-plan-id'), planPrint: page.getAttribute('data-plan-print'),
     sport: page.getAttribute('data-sport') };
@@ -374,6 +388,7 @@
     gps: el('[data-iv-gps]'), gpsLabel: el('[data-iv-gps-label]'),
     ring: el('[data-iv-ring]'), arc: el('[data-iv-arc]'), value: el('[data-iv-value]'), unit: el('[data-iv-unit]'),
     label: el('[data-iv-label]'), targetBox: el('[data-iv-target-box]'), target: el('[data-iv-target]'),
+    targetLabel: el('[data-iv-target-label]'), paceBox: el('[data-iv-pace-box]'),
     targetUnit: el('[data-iv-target-unit]'), pace: el('[data-iv-pace]'), recLast: el('[data-iv-rec-last]'), recNext: el('[data-iv-rec-next]'),
     noticeTitle: el('[data-iv-notice-title]'), noticeSub: el('[data-iv-notice-sub]'), note: el('[data-iv-note]'),
     main: el('[data-iv-main]'), mainText: el('[data-iv-main-text]'), stopTop: el('[data-iv-stop-top]'),
@@ -692,6 +707,7 @@
         return;
       }
       endStep(s, steps, now);
+      flowOn(s, steps, continuous);
       signal(3);
     } else if (s.phase === 'done') {
       openSummary();
@@ -754,7 +770,8 @@
       var row = doc.createElement('tr');
       var head = doc.createElement('th');
       head.scope = 'row';
-      head.textContent = step.work > 0 ? String(step.work) : (t['row.' + step.kind] || step.kind);
+      head.textContent = step.name ? step.name
+        : (step.work > 0 ? String(step.work) : (t['row.' + step.kind] || step.kind));
       row.appendChild(head);
       cell(row, result ? shortClock(result.t * 1000) : '—');
       cell(row, result && result.m ? (core.paceLabel(result.m, result.t * 1000) || '—') : '—');
@@ -894,6 +911,10 @@
    * «Recupero · dopo la 2» (mock 2c), che con «Ripetute ·» davanti a 360 punti andava su due righe.
    */
   function kicker(step) {
+    // L'Hyrox (03/12): «Hyrox · 5 di 18», il blocco fra tutti, perché ogni blocco ha il suo nome grande sotto.
+    if (continuous && s.phase !== 'ready' && s.phase !== 'done') {
+      return (t.kicker || '') + ' · ' + say('state.WORK', [String(s.index + 1), String(steps.length)]);
+    }
     if (s.phase === 'recovery' && step.work > 0) {
       return say('state.recovery', [String(step.work)]);
     }
@@ -949,7 +970,7 @@
       ui.unit.textContent = '';
       var metres = new Intl.NumberFormat(language).format(Math.floor(meters / 10) * 10) + ' m';
       ui.label.textContent = step.durationS > 0 ? say('ofTime', [measureText(step, language), metres])
-        : (t.time || '') + ' · ' + metres;
+        : (step.byTap ? (t.time || '') : (t.time || '') + ' · ' + metres);
     }
     ui.arc.setAttribute('stroke-dashoffset', String(ARC * (1 - share)));
     paintTarget(step);
@@ -962,6 +983,13 @@
   function paintTarget(step) {
     var target = (step.target || '').replace(/\s*\/\s*km\s*$/i, '').trim();
     ui.targetBox.hidden = !target;
+    // Una stazione dell'Hyrox (03/12): «Da fare», e niente passo corrente, che sulla slitta non vuol dire niente.
+    if (!ui.targetLabel.hasAttribute('data-pace-label')) {
+      ui.targetLabel.setAttribute('data-pace-label', ui.targetLabel.textContent);
+    }
+    ui.targetLabel.textContent = step.byTap ? ui.targetLabel.getAttribute('data-station-label')
+      : ui.targetLabel.getAttribute('data-pace-label');
+    ui.paceBox.hidden = !!step.byTap;
     ui.target.textContent = target;
     ui.targetUnit.hidden = !/^\d{1,2}:\d{2}$/.test(target);
   }
@@ -975,7 +1003,8 @@
     ui.kicker.textContent = kicker(step);
     // La parte in corso, grande: la serie, o il recupero (Luca, 12/10, «scritto grosso che sezione è»).
     ui.phase.textContent = s.phase === 'recovery' ? (t['state.RECOVERY'] || '')
-      : (step.work > 0 ? say('phase.WORK', [String(step.work), String(workCount)]) : (t['state.' + step.kind] || ''));
+      : (step.name ? step.name
+        : (step.work > 0 ? say('phase.WORK', [String(step.work), String(workCount)]) : (t['state.' + step.kind] || '')));
     // E come si recupera, sotto, quando la scheda lo dice (V165): nel recupero dopo una serie e in un blocco di recupero.
     var how = (s.phase === 'recovery' || (s.phase === 'step' && step.kind === 'RECOVERY')) && step.recoveryMode
       ? t['how.' + step.recoveryMode] : null;
@@ -986,6 +1015,7 @@
     if (s.phase === 'step' && !passive && progress(s, step, now).reached) {
       if (!isLast(s, steps)) {
         endStep(s, steps, now);
+        flowOn(s, steps, continuous);
         quietUntil = now + AUTO_QUIET_MS;
         signal(3);
         shown = 0;
@@ -1054,7 +1084,8 @@
       if (isLast(s, steps)) {
         setMain('stop', t.stop || '');
       } else {
-        setMain('flow', t['end.' + step.kind] || t['end.other'] || '');
+        // Nell'Hyrox «Fine blocco», anche sul lavoro: non sono ripetute, sono la corsa e le stazioni.
+        setMain('flow', (continuous && step.kind === 'WORK' ? t['end.other'] : t['end.' + step.kind]) || t['end.other'] || '');
       }
       paceText = currentPace(now);
     } else if (s.phase === 'done') {

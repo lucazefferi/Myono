@@ -43,11 +43,32 @@ public record PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBl
      * fa.
      */
     public record SetView(Integer distanceM, Integer durationS, String target, Integer recoveryS, Integer recoveryM,
-            TrainingPlanBlock.Recovery recoveryMode) {
+            TrainingPlanBlock.Recovery recoveryMode, Integer reps, java.math.BigDecimal weightKg) {
 
         /** Una serie con il recupero a tempo e senza il modo. */
         public SetView(Integer distanceM, Integer durationS, String target, Integer recoveryS) {
             this(distanceM, durationS, target, recoveryS, null, null);
+        }
+
+        /** Una serie senza ripetizioni né chili (V272). */
+        public SetView(Integer distanceM, Integer durationS, String target, Integer recoveryS, Integer recoveryM,
+                TrainingPlanBlock.Recovery recoveryMode) {
+            this(distanceM, durationS, target, recoveryS, recoveryM, recoveryMode, null, null);
+        }
+
+        /** Le ripetizioni come si scrivono nella loro casella: «50», o vuoto. */
+        public String repsForInput() {
+            return reps == null ? null : String.valueOf(reps);
+        }
+
+        /** I chili come si scrivono nella loro casella, con la virgola: «22,5», o vuoto. */
+        public String kgForInput() {
+            return weightKg == null ? null : weightKg.stripTrailingZeros().toPlainString().replace('.', ',');
+        }
+
+        /** «50 × 6 kg», «25 m · 152 kg», «12 rip.»: le ripetizioni e i chili come si leggono, o null senza nessuno dei due. */
+        public String load() {
+            return BlockFields.load(reps, weightKg);
         }
 
         /** La misura come si scrive nella sua colonna: «1000» metri, «3:00». */

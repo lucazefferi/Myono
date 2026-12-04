@@ -515,6 +515,10 @@
         <a th:href="@{/allenamento}"
            th:attr="aria-current=${currentPath == '/allenamento' and (startScope == null or startScope.name() == 'ALL')} ? 'page' : null"
            th:text="#{menu.plan.mine}">Start a workout</a>
+        <!--/* «Crea nuova scheda» (03/12, Luca): la scelta della disciplina e poi la sua creazione, per ogni sport. */-->
+        <a th:href="@{/plans/crea}"
+           th:attr="aria-current=${currentPath == '/plans/crea'} ? 'page' : null"
+           th:text="#{menu.plan.create}">Create a new schedule</a>
         <a th:href="@{/allenamento(schede='palestra')}"
            th:attr="aria-current=${currentPath == '/allenamento' and startScope != null and startScope.name() == 'GYM'} ? 'page' : null"
            th:text="#{menu.plan.gym}">Gym schedules</a>

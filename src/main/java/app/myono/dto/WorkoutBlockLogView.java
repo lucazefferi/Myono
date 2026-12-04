@@ -237,6 +237,20 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         return true;
     }
 
+    /**
+     * Le ripetizioni e i chili del piano (V272), come si leggono: «50 × 6 kg», della prima serie con un piano; null quando
+     * il blocco non ne ha (la corsa, gli ergometri, le schede di prima).
+     */
+    public String load() {
+        for (WorkoutBlockRepView rep : reps) {
+            TrainingPlanBlock.SetPlan plan = planOf(rep);
+            if (plan != null) {
+                return BlockFields.load(plan.reps(), plan.weightKg());
+            }
+        }
+        return null;
+    }
+
     /** Il totale del piano, quando le serie non sono uguali: «5 km», «6:00»; vuoto senza misure. */
     public String planTotal() {
         int metres = 0;

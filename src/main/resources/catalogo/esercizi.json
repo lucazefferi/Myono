@@ -6788,7 +6788,11 @@
    ],
    "cueIt": "Kettlebell al petto, scendi in squat e risalendo spingilo sopra la testa in un solo movimento.",
    "cueEn": "Kettlebell at your chest, squat down and press it overhead as you stand, in one movement.",
-   "dose": "REPS"
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "own-kettlebell-thruster",
+    "poses": 1
+   }
   },
   {
    "id": "Dumbbell_Clean",

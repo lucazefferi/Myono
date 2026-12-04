@@ -3048,10 +3048,11 @@ in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI
 - ~~**Lotto 2: le ripetute dal vivo.**~~ *Fatto il 12/10, da rilasciare insieme all'anello grande e ai nomi (DECISIONI
   2026-10-12 (3)): un'attività di corsa o di trail serie per serie col GPS, con i bottoni dei mock 2a-2f. **Per Davide:** la
   soglia di 10,5 m/s oltre la quale i metri di una serie non sono veri, e se una serie saltata conta come fatta.*
-- **Lotto 3: Hyrox dal vivo.** Corsa e stazioni, una transizione alla volta, al chiuso senza GPS. I mock 3a-3d di Luca
-  (12/10: «devono essere così», con l'anello e le caselle della corsa): la corsa col GPS e il passo, la stazione a tempo con il
-  GPS fermo, la stazione a ripetizioni con l'anello verso le ripetizioni, TRANSIZIONE arancione, STOP rosso sempre. Manca la misura delle
-  ripetizioni nelle stazioni (i wall ball, i burpee). *Da decidere:* le transizioni, se si contano a parte.
+- **Lotto 3: Hyrox dal vivo.** *Fatto in parte il 03/12 (DECISIONI 2026-12-03 (8)), sulla pagina delle ripetute: la corsa col
+  GPS o chiusa con un tocco, le stazioni con il tempo che cresce e un tocco, un tempo per blocco salvato, e le ripetizioni e i chili
+  nei loro campi (V272). Il cambio fra due blocchi sta dentro il blocco dopo (Luca, 03/12).* **Resta** dei mock 3a-3d di Luca
+  (12/10): la stazione a ripetizioni con l'anello verso le ripetizioni, e TRANSIZIONE arancione, che con il cambio dentro il
+  blocco dopo non c'è più - da confermare con Luca.
 - **Lotto 4: CrossFit e circuiti.** AMRAP, EMOM e For Time: la scheda CrossFit oggi non ha né il formato né i movimenti.
   Prima del codice, il mock dell'editor della scheda; la pagina dal vivo ha i mock 4a-4d di Luca (12/10): AMRAP con GIRO
   COMPLETATO, tempo scaduto, la frazione di corsa col GPS (Murph), For Time con TERMINA WOD.

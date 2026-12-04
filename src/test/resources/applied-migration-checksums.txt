@@ -272,3 +272,4 @@ V268__an_injury_one_lives_with.sql 1836050963
 V269__a_workout_is_cheered_once.sql -2109634241
 V270__the_cost_of_each_day.sql 1494644943
 V271__the_balance_of_each_day.sql -190269542
+V272__a_block_set_counts_reps_and_kilos.sql 384431887

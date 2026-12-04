@@ -20528,7 +20528,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   color: var(--mut);
 }
 
-.plan-blocks-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.plan-blocks-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 /* La carta di un blocco di una scheda salvata (09/10), come la carta di un esercizio (.plan-read-item): il numero, il tipo
    al posto del nome - un <select> che si legge come il titolo della carta; per Hyrox dal 24/11 e' la tendina della
    stazione, con la stessa classe - e le frecce e la X nella stessa riga, non
@@ -20653,6 +20653,11 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   border: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
   background-color: color-mix(in srgb, var(--ink) 5%, transparent);
 }
+/* Le ripetizioni e i chili (V272, 03/12): la riga «Rip/kg» sotto la serie, con le caselle tratteggiate del recupero, solo
+   nei blocchi che li prendono (takes-load, scritta dal server e cambiata dallo script con la stazione o l'esercizio). */
+.plan-block-fields:not(.takes-load) .plan-set-grid .plan-load-cell { display: none; }
+/* «RIP/KG» è più lunga di «REC»: nella colonna del numero ci sta solo più piccola. */
+.plan-block-fields .plan-set-grid .plan-rec-n.plan-load-cell { font-size: 8px; letter-spacing: 0; }
 /* La stazione e' solo di Hyrox: la mostra il foglio di stile, anche senza script, sulla scheda salvata di Hyrox
    (data-sport) e nel passo «Scheda» quando lo sport e' Hyrox; il server la butta su ogni altro sport. */
 .plan-block-station,
@@ -20662,20 +20667,185 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
    in cima ai campi del blocco, staccato dalle pastiglie sotto. */
 .plan-blocks[data-sport="CROSSFIT"] .plan-block-exercise,
 .plan-blocks[data-sport="HYROX"] .plan-block-exercise,
+.plan-blocks[data-sport="OCR"] .plan-block-exercise,
 .plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-exercise,
-.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-exercise { display: block; margin-bottom: 16px; }
-/* Come si recupera: corsa e trail (V165), e dal 26/10 Hyrox e CrossFit (Recovery.SAID_IN), come la stazione solo Hyrox;
-   dalla V179 e' la tendina della riga di recupero di ogni serie. */
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="OCR"]) .plan-block-exercise { display: block; margin-bottom: 16px; }
+/* Come si recupera: corsa e trail (V165), e dal 26/10 CrossFit (Recovery.SAID_IN; l'Hyrox fino al 03/12, quando il recupero
+   se n'e' andato); dalla V179 e' la tendina della riga di recupero di ogni serie. */
 .plan-blocks[data-sport="RUNNING"] .plan-block-recovery,
 .plan-blocks[data-sport="TRAIL"] .plan-block-recovery,
-.plan-blocks[data-sport="HYROX"] .plan-block-recovery,
 .plan-blocks[data-sport="CROSSFIT"] .plan-block-recovery,
 .plan-create-wizard:has(> input[name="sport"][value="RUNNING"]) .plan-block-recovery,
 .plan-create-wizard:has(> input[name="sport"][value="TRAIL"]) .plan-block-recovery,
-.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-recovery,
 .plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-recovery { display: block; }
 .plan-blocks[data-sport="HYROX"] .plan-block-station,
 .plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-station { display: block; }
+/* NIENTE RECUPERO NELL'HYROX E NELL'OCR, E NEL CROSSFIT SEMPRE A TEMPO (03/12, Luca: «Recupero non c'è nell'Hyrox e ocr
+   [...] inoltre va sempre a tempo in CrossFit»): via la riga «REC» e le pastiglie dove non c'e', solo le pastiglie nel
+   CrossFit. Il salvataggio fa lo stesso (TrainingPlanBlock.WITHOUT_RECOVERY, RECOVERS_BY_TIME). */
+.plan-blocks[data-sport="HYROX"] .plan-block-fields .plan-rec-cell,
+.plan-blocks[data-sport="OCR"] .plan-block-fields .plan-rec-cell,
+.plan-blocks[data-sport="HYROX"] .plan-block-fields .plan-rec-measure,
+.plan-blocks[data-sport="OCR"] .plan-block-fields .plan-rec-measure,
+.plan-blocks[data-sport="CROSSFIT"] .plan-block-fields .plan-rec-measure,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-fields .plan-rec-cell,
+.plan-create-wizard:has(> input[name="sport"][value="OCR"]) .plan-block-fields .plan-rec-cell,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-fields .plan-rec-measure,
+.plan-create-wizard:has(> input[name="sport"][value="OCR"]) .plan-block-fields .plan-rec-measure,
+.plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-fields .plan-rec-measure { display: none; }
+/* LE CASELLE CHE UNA STAZIONE NON HA (03/12, «cosa sono quei box vuoti?»): le classi le scrive il server sulla carta
+   (BlockRow.missingFields) e lo script le cambia con la stazione. I wall ball non hanno metri ne' le pastiglie, le slitte e
+   i burpee non hanno il passo, le slitte non hanno ripetizioni. Nella griglia la casella resta al suo posto, vuota d'aria,
+   cosi' le colonne non scivolano; una stazione toglie anche il campo «Esercizio»: un blocco ha un nome solo. */
+.plan-block-fields.no-pace .plan-set-grid .plan-pace-cell { visibility: hidden; }
+.plan-block-fields.no-amount .plan-block-measure.plan-amount-cell { display: none; }
+/* UNA RIGA PER SERIE (03/12, Luca: «sistema impaginazione dei blocchi perché è troppo dispersivo e disordinato», e «Ovviamente
+   tutto anche per CrossFit e ocr»): un blocco con un carico - una stazione con un peso, un esercizio del catalogo - non ha il
+   passo, quindi i suoi numeri stanno nelle colonne della serie, con la loro intestazione, al posto della riga «Rip/kg» sotto:
+   metri e chili per le slitte, il carry e gli affondi, ripetizioni e chili per i wall ball e per un esercizio, e i metri o il
+   tempo davanti quando un esercizio li dice (three-numbers: tre colonne). Le classi le scrive il server
+   (BlockRow.missingFields) e le cambia lo script; le caselle che mancano non ci sono (display: none), e «dense» riempie i
+   buchi della griglia con le caselle che hanno la colonna scritta. Le intestazioni delle ripetizioni e dei chili ci sono solo
+   qui. */
+.plan-block-fields .plan-set-grid .plan-load-head { display: none; }
+.plan-block-fields.single-row .plan-set-grid { grid-auto-flow: row dense; }
+.plan-block-fields.single-row .plan-set-grid :is(.plan-pace-cell, .plan-rec-n.plan-load-cell) { display: none; }
+.plan-block-fields.single-row .plan-set-grid .plan-load-head { display: block; }
+.plan-block-fields.single-row.no-amount .plan-set-grid .plan-amount-cell,
+.plan-block-fields.single-row.no-reps .plan-set-grid .plan-reps-cell,
+.plan-block-fields.single-row.no-kg .plan-set-grid .plan-kg-cell { display: none; }
+.plan-block-fields.single-row .plan-set-grid :is(.plan-x-head, .plan-set-x) { grid-column: 4; }
+.plan-block-fields.single-row .plan-set-grid .plan-reps-cell { grid-column: 2; }
+.plan-block-fields.single-row .plan-set-grid .plan-kg-cell { grid-column: 3; }
+/* Con i metri o il tempo nella prima colonna, le ripetizioni senza chili vanno nella seconda (un esercizio a metri e
+   ripetizioni). Ogni casella ha la sua colonna scritta: «dense» mette una casella senza colonna nel primo buco della griglia,
+   e i metri di una remata finivano accanto all'intestazione. Anche la riga del recupero del CrossFit. */
+.plan-block-fields.single-row:not(.no-amount) .plan-set-grid .plan-reps-cell { grid-column: 3; }
+.plan-block-fields.single-row .plan-set-grid :is(.plan-n-head, .plan-rec-n) { grid-column: 1; }
+.plan-block-fields.single-row .plan-set-grid :is(.plan-amount-cell, .plan-rec-box.plan-rec-cell) { grid-column: 2; }
+.plan-block-fields.single-row .plan-set-grid select.plan-rec-mode { grid-column: 3 / span 2; }
+.plan-block-fields.single-row.three-numbers .plan-set-grid { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 44px; }
+.plan-block-fields.single-row.three-numbers .plan-set-grid .plan-amount-cell { grid-column: 2; }
+.plan-block-fields.single-row.three-numbers .plan-set-grid .plan-reps-cell { grid-column: 3; }
+.plan-block-fields.single-row.three-numbers .plan-set-grid .plan-kg-cell { grid-column: 4; }
+.plan-block-fields.single-row.three-numbers .plan-set-grid :is(.plan-x-head, .plan-set-x) { grid-column: 5; }
+/* Sulla riga della serie le caselle dei chili e delle ripetizioni sono scatole della serie, non quelle tratteggiate. */
+.plan-block-fields.single-row .plan-set-grid input.session-box.plan-load-cell {
+  min-height: 56px;
+  height: 56px;
+  font-size: 19px;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: var(--surface-2);
+}
+/* Le pastiglie «Distanza | Tempo» solo dove si sceglie: una slitta, un carry, i burpee e gli affondi si fanno a metri. */
+.plan-block-fields.has-station.no-pace .plan-block-measure.plan-amount-cell { display: none; }
+.plan-blocks[data-sport="HYROX"] .plan-block-fields.has-station .plan-block-exercise,
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-fields.has-station .plan-block-exercise { display: none; }
+/* La miniatura nella riga di un blocco (03/12): la casella da 56 degli esercizi, prima del nome; una corsa ha la sua
+   sagoma nella stessa casella, nell'accento del testo. */
+.plan-create-exercise-card[data-block-kind] > .plan-create-exercise-summary.has-thumb {
+  grid-template-columns: 56px minmax(0, 1fr) 44px 18px;
+}
+.plan-create-exercise-summary .plan-block-thumb { display: flex; }
+/* Le righe dei blocchi strette (03/12, «troppo dispersivo»): la miniatura da 56 fa l'altezza, con otto punti sopra e
+   sotto, e fra una riga e l'altra otto punti invece di sedici. Una scheda di Hyrox sono venti righe. */
+.plan-create-exercise-summary.has-thumb { min-height: 72px; padding-block: 8px; }
+[data-plan-create-block-list]:not(.is-glance):has(.plan-create-exercise-summary.has-thumb) { gap: 8px; }
+/* TUTTA LA SCHEDA IN UNA SCHERMATA (04/12, Luca: «Troppo lunga [...] subito dopo la creazione voglio un modo per vedere tutto
+   in una singola schermata di cell»): nella creazione una scheda arrivata scritta ha le righe strette (is-glance, scritta dal
+   server, tolta e rimessa da app.js) - un riquadro solo, una riga da 28 punti per blocco con la miniatura da 24, il nome e
+   la misura sulla stessa linea, un filo fra le righe; niente spunta e niente freccia. Una carta aperta resta la carta di
+   sempre. È l'eccezione scritta alle righe di elenco della casa e ai 44 punti di un bersaglio: un'anteprima da leggere, in
+   cui ogni riga riporta alle righe intere. Diciotto blocchi di una simulazione di Hyrox fanno 531 punti, che stanno con
+   «Modifica i blocchi» nello schermo di un telefono da 360 per 740. */
+[data-plan-create-block-list].is-glance {
+  gap: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+[data-plan-create-block-list].is-glance > details.plan-create-exercise-card:not([open]) {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-plan-create-block-list].is-glance > details.plan-create-exercise-card:not([open]):last-child { border-bottom: 0; }
+[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 28px;
+  padding: 0;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+  grid-template-columns: 24px minmax(0, 1fr);
+}
+[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary::after,
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-block-pick { display: none; }
+[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb {
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 16px; height: 16px; }
+/* Nella vista stretta la miniatura non apre la foto: tutta la riga riporta alle righe intere. */
+[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb { pointer-events: none; }
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta {
+  flex: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+/* I due comandi della vista stretta ci sono con lo script: senza, il tocco apre la carta dov'è. E «Nascondi blocchi di
+   corsa» (04/12) accanto, a sinistra: l'elenco con hides-runs non mostra i blocchi di corsa (data-run-block). */
+.plan-glance-commands { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 8px; }
+.plan-glance-commands .plan-runs-toggle { width: auto; margin-right: auto; }
+.hides-runs > [data-run-block] { display: none; }
+.plan-glance-commands .plan-glance-toggle { width: auto; }
+@media (scripting: none) {
+  .plan-glance-commands { display: none; }
+}
+
+/* La scheda salvata, con i blocchi chiusi come nella creazione (03/12): le stesse righe, lo stesso passo (.plan-blocks-list,
+   sopra, da 16 a 8). */
+.plan-blocks-list > .plan-block-li { scroll-margin-top: 90px; }
+/* Il blocco aperto di Hyrox, CrossFit e OCR si legge dall'alto: cosa (la stazione o l'esercizio), poi i numeri, poi il tipo e
+   «Rimuovi blocco»; prima il tipo stava in cima e la stazione in fondo, sotto le serie. Sulla scheda salvata dell'Hyrox la
+   stazione e' gia' il titolo. */
+.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])) .plan-block-fields { display: flex; flex-direction: column; }
+/* .planned-field ha «flex: 1 1 130px» per la fila di casella e tendina: in colonna sarebbe un'altezza di 130. */
+.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])) .plan-block-fields > * { flex: none; }
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-fields .plan-block-station {
+  order: -2;
+  margin: 0 0 16px;
+}
+/* Nel CrossFit e nell'OCR, e nell'Hyrox fuori dalle stazioni, il «cosa» è l'esercizio: anche lui in cima. */
+.plan-create-wizard .plan-block-fields .plan-block-exercise { order: -1; margin-top: 0; }
+.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])) .plan-create-block-kind { order: 1; }
+.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])) .plan-create-remove-exercise-wrap { order: 2; }
+/* Il nome di un campo del blocco sta attaccato alla sua tendina: il margine di ogni etichetta sopra, e lo spazio sotto
+   una tendina in linea (la riga di testo che la contiene), facevano 130 punti per una tendina da 56. */
+.plan-block-fields .plan-block-target > label { margin-top: 0; }
+.plan-block-fields .plan-block-target > :is(select, input) { display: block; }
+.plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-create-remove-exercise-wrap { order: 2; }
+.plan-block-thumb .exercise-thumb.is-run { color: var(--accent-text); }
 .plan-blocks-save { width: 100%; margin-top: 16px; }
 /* I colori dei tipi (26/10, Luca: «I blocchi devono assumere un colore specifico dopo aver scelto il contenuto
    (riscaldamento azzurro, lavoro arancione, recupero bianco, defaticamento verde)»): fissi in ogni tavolozza, come le

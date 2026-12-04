@@ -154,6 +154,9 @@ public final class TextLimits {
     public static final int BLOCK_DISTANCE = 9;
     public static final int BLOCK_DURATION = 8;
     public static final int BLOCK_RECOVERY = 8;
+
+    /** Le ripetizioni di una serie di un blocco (V272): «999 rip». I chili usano {@link #SET_WEIGHT}, come la palestra. */
+    public static final int BLOCK_REPS = 7;
     /** Il nome di un piano di allenamento ({@code macro_cycles.title}, V128). */
     public static final int TRAINING_PLAN_TITLE = 120;
     /** Lo sport da migliorare, scritto dall'atleta ({@code macro_cycles.sport_name}, V128). */

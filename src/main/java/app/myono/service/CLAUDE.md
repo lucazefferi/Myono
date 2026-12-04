@@ -546,13 +546,18 @@ allenamento e livello, riconosciuta da `from_workout`). Un allenamento nuovo, o 
 del file: le regole le controlla l'avvio (un file sbagliato non fa partire l'applicazione, quindi `TheWorkoutCatalogTest` prima
 del push), i blocchi li scrive `WorkoutBlocks`, e la pagina che Davide rilegge (`docs/prodotto/CATALOGO-ALLENAMENTI.md`) si
 copia da `target/` quando `TheWorkoutCataloguePageIsCurrentTest` va rossa. **Un blocco di Hyrox nomina una stazione o un
-esercizio, uno di CrossFit un esercizio del catalogo** (V251, `TrainingPlanBlock.NAMES_AN_EXERCISE`): un esercizio che è una
+esercizio, uno di CrossFit o di OCR (dal 03/12) un esercizio del catalogo** (V251, `TrainingPlanBlock.NAMES_AN_EXERCISE`): un esercizio che è una
 stazione è la stazione, e il nome di un esercizio non si copia mai - lo dà il catalogo a chi legge. Gli allenamenti di Hyrox
 «al posto delle stazioni» (`standIn`) li riceve solo chi non ha la palestra completa (`CatalogSessions.Where`). Il livello di Hyrox viene dal
 tempo (`PlanWriter.hyroxLevel`), quello di CrossFit da «Cosa alleni», e chi non l'ha detto è un principiante. **Nell'Hyrox i
 chili di una stazione non stanno nel file**: lo sforzo è una parola, e i chili li scrive `WorkoutBlocks.raceKg` (categoria
 Open, dal sesso del profilo; leggero due terzi, pesante il 110%; senza il sesso, le parole). Un esercizio che non è una
-stazione dice i suoi chili nel file, come nel CrossFit.
+stazione dice i suoi chili nel file, come nel CrossFit. **Dal 03/12 ripetizioni e chili vanno nei loro campi** (V272,
+`BlockRow.loaded`), mai nel testo del passo: nel passo resta solo quello che non è un numero. Un blocco li prende solo se
+`TrainingPlanBlock.takesLoad` lo dice (una stazione con un carico, un esercizio), e il salvataggio li butta sugli altri; **una
+stazione tiene solo le sue caselle** (`HyroxStation.takesAmount`, `takesReps`, `takesKilos`, `takesPace`, 03/12), e **l'Hyrox e
+l'OCR non hanno recupero** (`TrainingPlanBlock.WITHOUT_RECOVERY`; il CrossFit lo ha a tempo, `RECOVERS_BY_TIME`): una regola nuova
+su cosa ha un blocco va lì, e vale per il salvataggio, il catalogo e la pagina insieme.
 **Nel CrossFit li dice il file**, donne e uomini (`kg`), e «di gara» lì non si dice. Un AMRAP e un EMOM si scrivono con i
 blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 

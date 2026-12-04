@@ -270,6 +270,24 @@ public class TrainingPlanController {
         return "redirect:/allenamento";
     }
 
+    /**
+     * «Crea nuova scheda» del menu (03/12, Luca: «un comando "crea nuova scheda" che permette di creare nuove schede di
+     * qualsiasi disciplina»): una riga per ogni sport che ha schede, nell'ordine di {@link SportType#forSchedules}, verso la
+     * sua creazione. Non chiama niente e non scrive niente.
+     */
+    @GetMapping("/plans/crea")
+    public String createAnySport(Model model) {
+        model.addAttribute("createChoices", SportType.forSchedules().stream()
+                .map(sport -> new CreateChoice(sport, SportType.iconFor(sport.id()),
+                        sport.name().toLowerCase(java.util.Locale.ROOT)))
+                .toList());
+        return "training/plan-create";
+    }
+
+    /** Una riga di «Crea nuova scheda»: lo sport, la sua sagoma, e il suffisso della sua frase ({@code live.choice.new.*}). */
+    public record CreateChoice(SportType sport, String icon, String key) {
+    }
+
     /** Lo sport di una scheda dal suo id; uno che non e' di una scheda, o nessuno, e' la palestra. */
     private static SportType scheduleSport(String id) {
         return SportType.forSchedules().stream().filter(choice -> choice.id().equals(id))
@@ -775,7 +793,35 @@ public class TrainingPlanController {
         if ("duplicate".equals(command)) {
             redirect.addFlashAttribute("blocksPicked", form.getPicked());
         }
+        // I blocchi arrivano chiusi (03/12), e un comando ricarica la pagina: il blocco su cui si lavorava torna aperto, e
+        // la pagina va a lui.
+        Integer open = openAfter(command, form);
+        if (open != null) {
+            redirect.addFlashAttribute("blockOpen", open);
+            return "redirect:/plans/" + planId + "#blocco-" + open;
+        }
         return "redirect:/plans/" + planId + "#blocchi";
+    }
+
+    /**
+     * Il blocco da riaprire dopo un comando della scheda salvata, per posizione: quello nuovo dopo «+ Aggiungi blocco», quello
+     * della serie aggiunta o tolta. Null per gli altri comandi, dopo i quali i blocchi restano tutti chiusi.
+     */
+    public static Integer openAfter(String command, app.myono.dto.PlanBlocksForm form) {
+        List<app.myono.dto.PlanBlocksForm.BlockRow> rows = form.getBlocks() == null ? List.of() : form.getBlocks();
+        if ("addBlock".equals(command)) {
+            return rows.size();
+        }
+        if (command == null || !(command.startsWith("addSet:") || command.startsWith("removeSet:"))) {
+            return null;
+        }
+        String id = command.split(":")[1];
+        for (int i = 0; i < rows.size(); i++) {
+            if (rows.get(i) != null && rows.get(i).getId() != null && rows.get(i).getId().toString().equals(id)) {
+                return i;
+            }
+        }
+        return null;
     }
 
     /**
@@ -826,8 +872,8 @@ public class TrainingPlanController {
                 row.setStation(block.station() == null ? null : block.station().name());
                 // L'esercizio che il blocco nomina (V251) torna nel suo campo col nome del catalogo, nella lingua della
                 // pagina: salvare senza toccare niente lo riconosce e non cambia niente.
-                row.setExercise(templates.exerciseName(block.catalogId(),
-                        org.springframework.context.i18n.LocaleContextHolder.getLocale()));
+                row.naming(templates.exerciseName(block.catalogId(),
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale()), block.catalogId());
                 row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
                 for (app.myono.dto.PlanBlockView.SetView set : block.sets()) {
                     app.myono.dto.PlanBlocksForm.SetRow typedSet = new app.myono.dto.PlanBlocksForm.SetRow();
@@ -835,6 +881,8 @@ public class TrainingPlanController {
                     typedSet.setTarget(set.target());
                     typedSet.setRecovery(set.recoveryForInput());
                     typedSet.setRecoveryMode(set.recoveryMode() == null ? null : set.recoveryMode().name());
+                    typedSet.setReps(set.repsForInput());
+                    typedSet.setKg(set.kgForInput());
                     row.getSets().add(typedSet);
                 }
                 typed.getBlocks().add(row);

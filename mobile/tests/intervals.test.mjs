@@ -216,3 +216,33 @@ test('the core run.js gives the browser has everything intervals.js reads from i
   const missing = [...used].filter((name) => !(name in core));
   assert.deepEqual(missing, [], 'ogni core.X letto da intervals.js');
 });
+
+/*
+ * L'Hyrox dal vivo (03/12, Luca: «esecuzione live come le ripetute coi blocchi e il tempo che cresce negli esercizi», e il
+ * cambio «dentro il blocco dopo»): fra due blocchi senza recupero si va avanti da soli, dall'istante della fine, e una
+ * stazione non porta i metri del GPS.
+ */
+const HYROX = [
+  { kind: 'WORK', work: 1, distanceM: 1000, durationS: null, recoveryS: null, byTap: false },
+  { kind: 'WORK', work: 2, distanceM: null, durationS: null, recoveryS: null, byTap: true },
+  { kind: 'WORK', work: 3, distanceM: 1000, durationS: null, recoveryS: null, byTap: false }
+];
+
+test('in a Hyrox the next block starts at once, and the change counts in it', () => {
+  const s = started();
+  s.meters = 1000;
+  iv.endStep(s, HYROX, T0 + 300000);
+  iv.flowOn(s, HYROX, true);
+  assert.equal(s.phase, 'step', 'nessuna attesa di START');
+  assert.equal(s.index, 1);
+  assert.equal(s.stepStartMs, T0 + 300000, 'la stazione parte dalla fine della corsa');
+  s.meters = 1030;
+  iv.endStep(s, HYROX, T0 + 420000);
+  assert.equal(s.results[1].t, 120);
+  assert.equal(s.results[1].m, null, 'una stazione non ha i metri del GPS');
+  const plain = started();
+  plain.meters = 1000;
+  iv.endStep(plain, HYROX, T0 + 300000);
+  iv.flowOn(plain, HYROX, false);
+  assert.equal(plain.phase, 'between', 'nelle ripetute si aspetta START');
+});

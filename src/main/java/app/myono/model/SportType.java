@@ -381,6 +381,14 @@ public enum SportType {
     }
 
     /**
+     * Se un blocco di una scheda di questo sport nomina un esercizio del catalogo: Hyrox, CrossFit e OCR
+     * ({@link TrainingPlanBlock#NAMES_AN_EXERCISE}). Per le pagine, che lo chiedono allo sport e non a un elenco di nomi.
+     */
+    public boolean namesAnExercise() {
+        return TrainingPlanBlock.NAMES_AN_EXERCISE.contains(this);
+    }
+
+    /**
      * Come si chiama un allenamento salvato di questo sport (Luca, 12/10: «rinominare in attività non scheda, scheda solo
      * per palestra, wod per CrossFit e circuito per Hyrox e ocr»): la scheda e' della palestra, il WOD del CrossFit, il
      * circuito di Hyrox e OCR, l'attivita' di tutto il resto. Prima ogni allenamento era una «scheda», e una seduta di

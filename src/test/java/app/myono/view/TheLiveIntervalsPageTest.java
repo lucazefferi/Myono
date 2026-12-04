@@ -76,4 +76,36 @@ class TheLiveIntervalsPageTest {
         assertThat(form).containsPattern("action=\"/plans/[0-9a-f-]{36}/execute\"").contains("method=\"post\"")
                 .contains("name=\"tracker\" value=\"1\"");
     }
+
+    /**
+     * L'Hyrox dal vivo (03/12, Luca: «esecuzione live come le ripetute coi blocchi e il tempo che cresce negli esercizi»):
+     * «Hyrox» al posto di «Ripetute», il passaggio continuo, e ogni passo con il nome del suo blocco - la stazione o «Corsa» -
+     * e il segno di quelli che finiscono con un tocco.
+     */
+    @Test
+    @DisplayName("l'Hyrox: il nome di ogni blocco, le stazioni a tocco, e il passaggio senza START")
+    void aHyroxNamesItsBlocks() {
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), UUID.randomUUID(), "Simulazione", SportType.HYROX);
+        plan.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK).update(
+                app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.DISTANCE, null,
+                java.util.List.of(new app.myono.model.TrainingPlanBlock.SetPlan(1000, null, "5:00/km", null)),
+                UUID::randomUUID);
+        plan.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK).update(
+                app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.DISTANCE,
+                app.myono.model.HyroxStation.WALL_BALLS, java.util.List.of(new app.myono.model.TrainingPlanBlock.SetPlan(
+                        null, null, null, null, null, null, 50, new java.math.BigDecimal("6"))), UUID::randomUUID);
+        RunSteps steps = RunSteps.of(plan).orElseThrow();
+        Map<String, Object> model = new HashMap<>();
+        model.put("intervals", new LiveIntervals(plan.getId(), plan.getName(), SportType.HYROX, steps));
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("fullScreen", true);
+        String page = TemplatePages.main("training/live-intervals", model);
+        String list = TemplatePages.element(page, "data-iv-steps");
+        assertThat(list).contains("data-name=\"Corsa\"").contains("data-name=\"Wall balls\"")
+                .containsPattern("data-tap=\"yes\"[^>]*>50 × 6 kg<");
+        assertThat(page).contains("data-iv-flow=\"continuous\"").contains("Hyrox · Pronte")
+                .contains("data-station-label=\"Da fare\"");
+        assertThat(TemplatePages.element(page(), "data-iv-steps")).as("le ripetute di corsa restano com'erano")
+                .doesNotContain("data-tap=").doesNotContain("data-name=");
+    }
 }

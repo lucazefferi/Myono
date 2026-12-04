@@ -131,7 +131,7 @@ class ABlockNamesACatalogueExerciseTest {
                 .as("su una corsa il campo non si legge nemmeno: un valore mandato a mano non rifiuta").isEmpty();
         assertThat(block.getCatalogId()).isNull();
         assertThat(TrainingPlanBlock.NAMES_AN_EXERCISE).as("chi aggiunge uno sport guarda la pagina e il foglio di stile")
-                .containsExactlyInAnyOrder(SportType.CROSSFIT, SportType.HYROX);
+                .containsExactlyInAnyOrder(SportType.CROSSFIT, SportType.HYROX, SportType.OCR);
     }
 
     /**

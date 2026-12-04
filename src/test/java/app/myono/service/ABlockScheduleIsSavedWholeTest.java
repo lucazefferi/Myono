@@ -221,7 +221,10 @@ class ABlockScheduleIsSavedWholeTest {
         when(repository.findByIdAndUserId(hyrox.getId(), ATHLETE)).thenReturn(Optional.of(hyrox));
         service.saveBlocks(ATHLETE, hyrox.getId(), form(null, row(sled.getId(), "WORK", "DISTANCE", "SLED_PUSH",
                 set("50", "", "60", "JOGGING"))), null);
-        assertThat(modes(sled)).as("Hyrox dal 26/10").containsExactly(TrainingPlanBlock.Recovery.JOGGING);
+        // Dal 03/12 nell'Hyrox il recupero non c'è (Luca: «Recupero non c'è nell'Hyrox e ocr»): né il tempo né il modo, anche
+        // mandati a mano.
+        assertThat(modes(sled)).as("Hyrox: niente recupero dal 03/12").containsExactly((TrainingPlanBlock.Recovery) null);
+        assertThat(sled.getSets().get(0).getRecoveryS()).as("nemmeno i secondi").isNull();
 
         TrainingPlan crossfit = new TrainingPlan(UUID.randomUUID(), ATHLETE, "WOD", SportType.CROSSFIT);
         TrainingPlanBlock wod = crossfit.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);

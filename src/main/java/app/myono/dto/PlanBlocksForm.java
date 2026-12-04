@@ -91,6 +91,7 @@ public class PlanBlocksForm {
         private String measure;
         private String station;
         private String exercise;
+        private String catalogId;
         private String recoveryMeasure;
         private List<SetRow> sets = new ArrayList<>();
 
@@ -117,6 +118,40 @@ public class PlanBlocksForm {
                 row.getSets().add(set);
             }
             return row;
+        }
+
+        /**
+         * Le stesse serie con le ripetizioni e i chili (V272): quelli che il catalogo dice per una stazione o un movimento,
+         * scritti come li scriverebbe l'atleta («50», «6», «22,5»). Null lascia la casella vuota.
+         */
+        public BlockRow loaded(Integer reps, java.math.BigDecimal kg) {
+            for (SetRow set : sets) {
+                set.setReps(reps == null ? null : String.valueOf(reps));
+                set.setKg(kg == null ? null : kg.stripTrailingZeros().toPlainString().replace('.', ','));
+            }
+            return this;
+        }
+
+        /** Il recupero di ogni serie, anche dell'ultima (il catalogo lo dice dopo ogni passo): «1:30». */
+        public BlockRow recovering(Integer recoveryS) {
+            for (SetRow set : sets) {
+                set.setRecovery(BlockFields.clock(recoveryS));
+            }
+            return this;
+        }
+
+        /**
+         * Se le serie si contano a ripetizioni e si caricano a chili, da quello che c'è scritto: la regola di
+         * {@link app.myono.model.TrainingPlanBlock#takesLoad}, con l'esercizio scritto e non ancora riconosciuto. Decide la
+         * riga «Rip · kg» quando la pagina si apre; poi la cambia lo script.
+         */
+        public boolean takesLoad() {
+            for (app.myono.model.HyroxStation one : app.myono.model.HyroxStation.values()) {
+                if (one.name().equals(station)) {
+                    return one.takesLoad();
+                }
+            }
+            return exercise != null && !exercise.isBlank();
         }
 
         /**
@@ -205,6 +240,118 @@ public class PlanBlocksForm {
             return this;
         }
 
+        /**
+         * Lo stesso blocco, con l'esercizio che nomina e il suo id nel catalogo: la riga ne mostra l'immagine. L'id non ha un
+         * setter, quindi non arriva dal modulo: lo scrive solo chi conosce l'esercizio (il catalogo, la scheda salvata).
+         */
+        public BlockRow naming(String exerciseName, String catalogId) {
+            this.exercise = exerciseName;
+            this.catalogId = catalogId;
+            return this;
+        }
+
+        /**
+         * L'esercizio del catalogo di cui la riga mostra l'immagine (03/12, Luca: «per le stazioni nome esercizio con foto da
+         * db di esercizi»): la stazione, che è un esercizio del catalogo, o l'esercizio che il blocco nomina. Null per una
+         * corsa, o per un nome scritto a mano che il salvataggio non ha ancora riconosciuto.
+         */
+        public String photoId() {
+            app.myono.model.HyroxStation named = stationOrNull();
+            return named != null ? named.exerciseId() : catalogId;
+        }
+
+        /**
+         * Le caselle che il blocco non ha, come classi sulla carta (03/12, «cosa sono quei box vuoti?»): una stazione di
+         * Hyrox dice le sue ({@link app.myono.model.HyroxStation}), e il foglio di stile nasconde le altre. Vuoto per tutto
+         * il resto: lì decide ancora {@link #takesLoad}. Lo script le riscrive quando si cambia stazione.
+         */
+        public String missingFields() {
+            app.myono.model.HyroxStation named = stationOrNull();
+            if (named != null || exercise == null || exercise.isBlank()) {
+                return missingFieldsOf(named);
+            }
+            return exerciseFields(said(SetRow::getAmount), said(SetRow::getReps), said(SetRow::getKg));
+        }
+
+        private boolean said(java.util.function.Function<SetRow, String> box) {
+            return sets.stream().anyMatch(set -> set != null && !blank(box.apply(set)).isEmpty());
+        }
+
+        /**
+         * Le caselle di un blocco che nomina un esercizio del catalogo (CrossFit, OCR, e l'Hyrox fuori dalle stazioni; 03/12,
+         * Luca: «Ovviamente tutto anche per CrossFit e ocr»): niente passo, e sulla riga della serie i numeri che il blocco
+         * dice - i metri o il tempo (una remata, un EMOM), le ripetizioni, i chili -, tre colonne quando li dice tutti.
+         * Un esercizio che non dice ancora niente ha ripetizioni e chili, le caselle di un movimento.
+         */
+        public static String exerciseFields(boolean amount, boolean reps, boolean kilos) {
+            if (!amount && !reps && !kilos) {
+                reps = true;
+                kilos = true;
+            }
+            List<String> fields = new ArrayList<>(List.of("has-exercise", "single-row", "no-pace"));
+            if (amount && reps && kilos) {
+                fields.add("three-numbers");
+            }
+            if (!amount) {
+                fields.add("no-amount");
+            }
+            if (!reps) {
+                fields.add("no-reps");
+            }
+            if (!kilos) {
+                fields.add("no-kg");
+            }
+            return String.join(" ", fields);
+        }
+
+        /**
+         * Se il blocco è una corsa nell'Hyrox o nell'OCR: niente stazione e niente esercizio, a metri o a tempo (04/12, Luca: «I
+         * blocchi di corsa possono essere anche a tempo non solo in metri»). È quello che «Nascondi blocchi di corsa» toglie
+         * dalla vista (Luca: «così utente può vedere solo le stazioni»); lo script la rifà quando cambia la stazione o
+         * l'esercizio (app.js, markLoad). Nel CrossFit un blocco a tempo senza esercizio è la finestra di un AMRAP, e lì il
+         * bottone non c'è.
+         */
+        public boolean runs() {
+            return blank(station).isEmpty() && blank(exercise).isEmpty();
+        }
+
+        /**
+         * Le caselle che una stazione non ha, e {@code has-station}, che toglie il campo «Esercizio» (un blocco ha un nome
+         * solo): le stesse classi di {@link #missingFields}, che lo script legge dall'opzione scelta. Vuoto senza stazione.
+         */
+        public static String missingFieldsOf(app.myono.model.HyroxStation named) {
+            if (named == null) {
+                return "";
+            }
+            List<String> missing = new ArrayList<>();
+            missing.add("has-station");
+            if (named.takesLoad()) {
+                missing.add("single-row");
+            }
+            if (!named.takesAmount()) {
+                missing.add("no-amount");
+            }
+            if (!named.takesPace()) {
+                missing.add("no-pace");
+            }
+            if (!named.takesReps()) {
+                missing.add("no-reps");
+            }
+            if (!named.takesKilos()) {
+                missing.add("no-kg");
+            }
+            return String.join(" ", missing);
+        }
+
+        private app.myono.model.HyroxStation stationOrNull() {
+            for (app.myono.model.HyroxStation one : app.myono.model.HyroxStation.values()) {
+                if (one.name().equals(station)) {
+                    return one;
+                }
+            }
+            return null;
+        }
+
         public String getStation() {
             return station;
         }
@@ -218,7 +365,28 @@ public class PlanBlocksForm {
             SetRow first = sets.isEmpty() ? null : sets.get(0);
             return first == null || sets.stream().allMatch(set -> set != null
                     && java.util.Objects.equals(blank(set.getAmount()), blank(first.getAmount()))
-                    && java.util.Objects.equals(blank(set.getTarget()), blank(first.getTarget())));
+                    && java.util.Objects.equals(blank(set.getTarget()), blank(first.getTarget()))
+                    && java.util.Objects.equals(blank(set.getReps()), blank(first.getReps()))
+                    && java.util.Objects.equals(blank(set.getKg()), blank(first.getKg())));
+        }
+
+        /**
+         * Le ripetizioni e i chili della prima serie come si leggono nel sommario della carta (V272): «50 × 6 kg», «20 rip.»,
+         * «152 kg»; null quando il blocco non li prende o non ce ne sono. La stessa forma di {@link BlockFields#load}, dai
+         * campi come sono scritti.
+         */
+        public String loadSaid() {
+            SetRow first = sets.isEmpty() ? null : sets.get(0);
+            if (first == null || !takesLoad()) {
+                return null;
+            }
+            String reps = blank(first.getReps());
+            String kg = blank(first.getKg());
+            String kilos = kg.isEmpty() ? null : kg + " kg";
+            if (reps.isEmpty()) {
+                return kilos;
+            }
+            return kilos == null ? reps + " rip." : reps + " × " + kilos;
         }
 
         private static String blank(String value) {
@@ -236,14 +404,35 @@ public class PlanBlocksForm {
     }
 
     /**
-     * Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, e nella riga sotto il recupero
-     * (secondi o metri, secondo il blocco) e come si fa (V179: STANDING, WALKING, JOGGING, o vuoto per «non detto»).
+     * Una serie come e' scritta: la misura (metri o tempo, secondo il blocco), il passo, nei blocchi che le prendono le
+     * ripetizioni e i chili (V272), e nella riga sotto il recupero (secondi o metri, secondo il blocco) e come si fa (V179:
+     * STANDING, WALKING, JOGGING, o vuoto per «non detto»).
      */
     public static class SetRow {
         private String amount;
         private String target;
         private String recovery;
         private String recoveryMode;
+        private String reps;
+        private String kg;
+
+        /** Le ripetizioni come sono scritte (V272): solo nei blocchi che le prendono, una stazione o un esercizio. */
+        public String getReps() {
+            return reps;
+        }
+
+        public void setReps(String reps) {
+            this.reps = reps;
+        }
+
+        /** I chili come sono scritti, con la virgola (V272). */
+        public String getKg() {
+            return kg;
+        }
+
+        public void setKg(String kg) {
+            this.kg = kg;
+        }
 
         public String getAmount() {
             return amount;
