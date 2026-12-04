@@ -1060,6 +1060,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
 - 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
+- 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
 
 ### Mobile e integrazioni
 
@@ -58107,3 +58108,24 @@ in sessione. Una scheda già creata non ha la casella: si cambia nell'editor, o 
 **Prove** (viste rosse togliendo la regola e l'applicazione dei numeri): `GymCardCheckTest.aCardForTheNamedPartsOnly`,
 `theAskedNumbersAreApplied`, `aRestRangeIsRead`; `TheCoachRewritesTheProposalTest`; `TheProposalCanBeRewrittenTest` (il controller vero,
 il coach finto: la casella sotto la proposta, la proposta nuova in sessione, le parole che si sommano, il rifiuto che tiene la proposta).
+
+## 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
+
+Luca, 04/12, sui mock dei moduli a passi nella cornice dell'ingresso: *«Moduli a passi ok»*; e la sera, con «Nuovo piano» sul
+telefono: *«dimmi se le modifiche ai flussi a blocchi come onboarding sono entrati perché vedo ancora le liste lunghe di testo»*. Non
+lo erano: «Nuovo piano» era a passi dal 30/11, ma con «Indietro» accanto ad «Avanti» e niente che dicesse che sotto c'era altro.
+
+**Ora, il primo lotto.** **«Scorri: c'è altro sotto»** è un pezzo solo (`fragments/more-below :: pill`, «Scorri: c'è altro sotto» in
+`app.js`): una pastiglia ferma sopra «Avanti», accesa finché il segno della fine del passo, subito prima di lei, sta più in basso -
+cioè finché sotto «Avanti» c'è ancora qualcosa. Non si preme e senza script non c'è. È in «Nuovo piano» e nei passi lunghi
+dell'ingresso (il corpo, gli sport, gli obiettivi). **«Nuovo piano»** prende la freccia in cima, accanto alle barre e a «Passo N di
+M», al posto di «Indietro» accanto ad «Avanti», che è a tutta larghezza; dal secondo passo «Indietro» della pagina, che esce, si
+nasconde, o le frecce indietro sarebbero due.
+
+**Non fatto ancora.** «Crea un nuovo allenamento» (la creazione di una scheda) e «Nuova seduta» non sono nella cornice del mock:
+la prima ha i suoi comandi in ogni passo e il passo in fondo alla carta, la seconda è un foglio. Restano il secondo lotto, in
+`docs/lavoro/DA-FARE.md`.
+
+**Prove** (viste rosse togliendo la pastiglia e la freccia): `ThePlansPagesRenderTest.theNewPlanStepsLookLikeTheEntrance`,
+`TheEntranceSaysThereIsMoreTest`. Nel browser col dito, in Bento e Galassia a 360: la freccia che c'è dal secondo passo e torna al
+primo, la pastiglia accesa a metà e spenta in fondo.

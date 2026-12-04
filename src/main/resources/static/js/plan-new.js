@@ -229,6 +229,11 @@
       head.querySelector('.plan-steps-count').textContent = (head.getAttribute('data-step-label') || '')
         .replace('%N%', String(i + 1)).replace('%OF%', String(list.length));
     }
+    var arrow = document.querySelector('[data-plan-steps-back]');
+    if (arrow) arrow.hidden = i === 0;
+    // Dal secondo passo «Indietro» è la freccia: quello della pagina, che esce, si nasconde, o sono due (04/12).
+    var leave = document.querySelector('main > .back-link');
+    if (leave) leave.hidden = i > 0;
     var last = i === list.length - 1;
     var next = form.querySelector('[data-plan-next]');
     var back = form.querySelector('[data-plan-back]');
@@ -463,6 +468,12 @@
       if (event.target.matches('input[type="text"], input:not([type]), textarea')) form.classList.add('is-typing');
     });
     form.addEventListener('focusout', function () { form.classList.remove('is-typing'); });
+    // La freccia in cima (04/12) fa quello che fa «Indietro»: sta fuori dal modulo, nella testata dei passi.
+    var arrow = document.querySelector('[data-plan-steps-back]');
+    if (arrow) {
+      arrow.addEventListener('click', function () { goTo(form, Math.max(0, current(form) - 1)); });
+    }
+
     form.addEventListener('click', function (event) {
       var t = event.target;
       // Il primo passo va avanti da sé, con il dito o il clic: le frecce della tastiera cambiano scelta e basta.

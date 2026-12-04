@@ -1336,6 +1336,9 @@ informativo senza vendor lock-in.
 > delle parti («solo petto e braccia») la scheda allena solo quelle; le serie chieste per un esercizio o per tutti e il recupero
 > minimo e massimo ci sono. Sotto la proposta, «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» e «Rifai la proposta»: Myono
 > la rifà con quella richiesta (`docs/DECISIONI.md`, 2026-12-04 (15)).
+> **[v4.708] (2026-12-04)** **«Nuovo piano» e l'ingresso dicono «Scorri: c'è altro sotto»** sopra «Avanti», finché sotto c'è ancora
+> qualcosa; in «Nuovo piano» si torna indietro con la freccia in cima, e «Avanti» è a tutta larghezza (`docs/DECISIONI.md`,
+> 2026-12-04 (18)).
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
 > lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
 > (`docs/DECISIONI.md`, 2026-12-04 (12)).
