@@ -117,8 +117,10 @@
             <span class="live-figure-value"><b data-iv-target>4:50</b><small data-iv-target-unit>/km</small></span>
         </div>
         <div class="metric live-figure live-figure-pace" data-iv-pace-box>
-            <span class="metric-label" th:text="#{live.iv.paceLabel}">Pace</span>
+            <span class="metric-label" data-iv-pace-label th:text="#{live.iv.paceLabel}">Pace</span>
             <span class="live-figure-value"><b data-iv-pace>-:--</b><small>/km</small></span>
+            <!--/* Nella serie, sopra il suo passo e qui quello di adesso (04/12, Luca: col telefono in mano l'istantaneo balla). */-->
+            <span class="live-iv-pace-now" data-iv-pace-now hidden></span>
         </div>
     </div>
 
@@ -236,6 +238,10 @@
         <li data-k="of" th:text="#{live.iv.of('{0}')}">of {0}</li>
         <li data-k="ofTime" th:text="#{live.iv.ofTime('{0}', '{1}')}">of {0} · {1}</li>
         <li data-k="time" th:text="#{live.iv.time}">Time</li>
+        <li data-k="pace" th:text="#{live.iv.paceLabel}">Pace</li>
+        <li data-k="stepPace" th:text="#{live.iv.stepPaceLabel}">Set pace</li>
+        <li data-k="partPace" th:text="#{live.iv.partPaceLabel}">Average pace</li>
+        <li data-k="paceNow" th:text="#{live.iv.paceNow('{0}')}">now {0}</li>
         <li data-k="recoveryOf" th:text="#{live.iv.recoveryOf('{0}')}">Recovery of {0}</li>
         <li data-k="recLast" th:text="#{live.iv.recLast('{0}', '{1}', '{2}')}">Repeat {0} · {1} in {2}</li>
         <li data-k="recLastTime" th:text="#{live.iv.recLastTime('{0}', '{1}')}">Repeat {0} · {1}</li>
