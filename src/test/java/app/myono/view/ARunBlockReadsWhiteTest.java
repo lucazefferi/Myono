@@ -51,6 +51,8 @@ class ARunBlockReadsWhiteTest {
                         app.myono.model.TrainingPlanBlock.Kind.WORK, 1, 1000, null, null, null, null)));
         String page = AScheduleOfEverySportTest.blocksPage(new GymPages.Server(), hyrox, java.util.Map.of());
         assertThat(page).contains("plan-create-exercise-list is-glance has-runs");
+        // Un elenco solo (04/12): unendo #286 su main un'apertura del contenitore era rimasta doppia, senza la sua chiusura.
+        assertThat(page.split("data-plan-create-block-list", -1)).as("un elenco dei blocchi").hasSize(2);
         var run = new app.myono.dto.TrainingPlanView(UUID.randomUUID(), "Ripetute", null, List.of(), 0,
                 app.myono.model.SportType.RUNNING, List.of(app.myono.dto.UniformBlocks.view(UUID.randomUUID(),
                         app.myono.model.TrainingPlanBlock.Kind.WORK, 4, 1000, null, null, 90, null)));
