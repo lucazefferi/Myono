@@ -625,6 +625,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 - 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
+- 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -58073,3 +58074,36 @@ del dispositivo (`DuplicateWorkoutMerge.enrich`, `schedaDecides`). Il prompt non
 **Prove** (vista rossa: la proposta diceva `NEW`): `AWorkoutFromAPhotoGivesWayToTheWatchIT.thePhotoGoesOnTheLiveRun` - la corsa
 dal vivo, gli screen alla stessa ora, trovata dal «+» e per giorno e ora, i numeri dell'orologio sulla seduta che resta
 `IN_APP` con il suo inizio, i giri, e una seconda foto che va sopra alla prima con un'osservazione sola.
+
+## 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
+
+Luca, 04/12: *«Quando atleta nomina
+delle parti del corpo deve creare una scheda solo per quelle, eventualmente poi potrei aggiungere l'utente altri esercizi e metti
+un secondo box di testo quando esce la proposta "vuoi aggiungere o modificare qualcosa? Scrivilo qua". Il coach deve capire anche
+se utente chiede tot serie per un esercizio o un minimo/massimo di recupero.»*
+
+**Le parti del corpo.** Il coach scrive nel JSON le parti a cui l'atleta ha limitato le schede (`zones`), con le voci del filtro
+«Zona» del catalogo: CHEST, BACK, SHOULDERS, ARMS, LEGS, GLUTES, ABS, NECK; «gambe» sono LEGS e GLUTES, «parte alta» CHEST, BACK,
+SHOULDERS e ARMS (CONTRACT, 7c). Java controlla i muscoli principali di ogni esercizio (`CatalogExercise.zones`): uno che non lavora
+nessuna di quelle parti è un `Fault` `OUTSIDE_THE_ZONES`, che il coach cambia come un esercizio inventato, e che altrimenti esce in
+silenzio. Uno chiesto per nome resta sempre: l'ha chiesto l'atleta. Una parola che non è una zona non conta.
+
+**I numeri chiesti.** Le serie di un esercizio («5 serie di panca»), quelle di tutti («3 serie per esercizio»), il recupero più corto
+e quello più lungo («fra 60 e 90 secondi») li legge il coach dalle parole (`asked`, CONTRACT 7d), e li mette Java in
+`GymCardCheck.finish`, sopra a quelli del coach: un recupero dentro il minimo e il massimo, sulla griglia delle schede quando la
+griglia ha un valore lì, altrimenti il numero chiesto. Un numero fuori misura (40 serie, un minimo sopra il massimo) non conta.
+
+**«Vuoi aggiungere o modificare qualcosa? Scrivilo qua».** Sotto la proposta di Myono, di una scheda o di più, una casella e «Rifai la
+proposta» (`/plans/new/revise`). Il coach riceve le schede di prima, con id, serie, ripetizioni e recupero, e la richiesta come
+vincolo, e rifà le schede intere (`GymDesigner.revise`), con gli stessi controlli di una proposta nuova; le parole si aggiungono a quelle
+del modulo (`GymBrief.withMoreWords`, al più il doppio della casella), quindi un esercizio, una parte del corpo o un numero chiesti lì
+valgono come nel modulo, e una seconda modifica tiene la prima. La proposta nuova prende il posto di quella in sessione: anche una
+scheda sola, da oggi, resta in sessione per questo. Senza parole, o se il coach non risponde, resta la proposta di prima, con la
+frase e quello che c'era scritto. Costa come una proposta: la stessa corsia (`gym-plan`) e le stesse chiamate (`docs/prodotto/LIMITI.md`).
+
+**Non fatto, di proposito.** La revisione non legge le modifiche fatte a mano nell'editor di una scheda sola: riparte dalla proposta
+in sessione. Una scheda già creata non ha la casella: si cambia nell'editor, o la chat.
+
+**Prove** (viste rosse togliendo la regola e l'applicazione dei numeri): `GymCardCheckTest.aCardForTheNamedPartsOnly`,
+`theAskedNumbersAreApplied`, `aRestRangeIsRead`; `TheCoachRewritesTheProposalTest`; `TheProposalCanBeRewrittenTest` (il controller vero,
+il coach finto: la casella sotto la proposta, la proposta nuova in sessione, le parole che si sommano, il rifiuto che tiene la proposta).

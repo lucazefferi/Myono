@@ -1332,6 +1332,10 @@ informativo senza vendor lock-in.
 > 2026-12-04 (8)).
 > **[v4.700] (2026-12-04)** **Sopra i blocchi di una scheda la leggenda dei colori**: Riscaldamento azzurro, Lavoro arancione,
 > Defaticamento verde, nella creazione e nella scheda salvata (`docs/DECISIONI.md`, 2026-12-04 (9)).
+> **[v4.705] (2026-12-04)** **La scheda di palestra segue le parti del corpo e i numeri che l'atleta chiede**: se nomina
+> delle parti («solo petto e braccia») la scheda allena solo quelle; le serie chieste per un esercizio o per tutti e il recupero
+> minimo e massimo ci sono. Sotto la proposta, «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» e «Rifai la proposta»: Myono
+> la rifà con quella richiesta (`docs/DECISIONI.md`, 2026-12-04 (15)).
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
 > lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
 > (`docs/DECISIONI.md`, 2026-12-04 (12)).

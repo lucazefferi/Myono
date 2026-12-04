@@ -255,6 +255,9 @@
             <span class="plan-new-plus" aria-hidden="true">+</span>
             <span th:text="#{plan.exercise.add}">Add exercise</span>
         </button>
+        <!--/* Sotto la proposta di una scheda sola, la casella per rifarla (04/12): c'è solo sulla strada di Myono, dove la
+             proposta è in sessione (brief). */-->
+        <th:block th:if="${brief != null and draft.isProposed()}"><th:block th:replace="~{fragments/plan-create :: reviseBox}"></th:block></th:block>
 
         <!--/*
           Gli stampi che lo script clona per una riga in più. Un <template> non si disegna, quindi i
@@ -445,6 +448,8 @@
                     th:text="#{plan.brief.editCard}">Change or add to this card</button>
         </div>
 
+        <th:block th:replace="~{fragments/plan-create :: reviseBox}"></th:block>
+
         <label class="gym-calendar" th:if="${calendarShown == true}" th:with="many=${#lists.size(proposal)}">
             <input type="checkbox" name="gymCalendar" value="true" checked>
             <span th:if="${calendarPlan != null}" th:text="#{plan.brief.calendar.plan(${calendarPlan}, ${many})}">
@@ -461,6 +466,32 @@
                     th:text="#{plan.brief.createAll(${#lists.size(proposal)})}">Create the 3 cards</button>
         </div>
     </fieldset>
+</div>
+
+<!--/*
+  ---------- «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» (04/12) ----------
+
+  Luca: «metti un secondo box di testo quando esce la proposta "vuoi aggiungere o modificare qualcosa? Scrivilo qua"». Sotto la
+  proposta di Myono, di una scheda o di più: il coach la rifà con quelle parole (TrainingPlanController.reviseProposal), che
+  valgono come quelle del modulo - un esercizio nominato, una parte del corpo, un numero di serie o di recupero. Il bottone è
+  del modulo della creazione, con la sua strada (formaction): un modulo dentro al modulo il browser lo butta. Un rifiuto torna
+  qui, con la frase e quello che c'era scritto.
+*/-->
+<div th:fragment="reviseBox" class="gym-revise">
+    <label class="plan-field-label gym-revise-label" for="gym-revise-change"
+           th:text="#{plan.brief.revise.label}">Do you want to add or change something? Write it here</label>
+    <textarea id="gym-revise-change" name="change" rows="3"
+              th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
+              th:placeholder="#{plan.brief.revise.hint}" th:text="${reviseTyped}"></textarea>
+    <p class="alert alert-error" role="alert" th:if="${reviseError != null}" data-arrive-here
+       th:text="#{${reviseError}}">Write what you want to add or change.</p>
+    <p class="plan-create-wait waiting-wrap htmx-indicator" id="gym-revise-wait">
+        <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.brief.revise.waiting})}"></th:block>
+    </p>
+    <button class="btn btn-secondary gym-revise-send" type="submit" formnovalidate
+            th:formaction="@{/plans/new/revise}" th:hx-post="@{/plans/new/revise}"
+            hx-target="#plan-create-steps" hx-swap="outerHTML" hx-indicator="#gym-revise-wait"
+            hx-disabled-elt="this" th:text="#{plan.brief.revise.send}">Rewrite the proposal</button>
 </div>
 
 <!--/* La frase del passo dei giorni, quando il brief si rifiuta con lo script: HX-Retarget la mette in

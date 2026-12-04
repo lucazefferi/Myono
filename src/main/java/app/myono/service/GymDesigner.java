@@ -134,6 +134,53 @@ public class GymDesigner {
      * @param alongside le schede che l'atleta ha già e che queste devono completare, come le chiama Myono; di solito vuoto
      */
     public GymDraft design(UUID userId, GymBrief brief, List<String> week, List<String> alongside) {
+        String request = requestBlock(brief, week, alongside);
+        return designFrom(userId, brief, request, request);
+    }
+
+    /**
+     * La proposta rifatta con quello che l'atleta ha scritto sotto (04/12, Luca: <i>«metti un secondo box di testo quando
+     * esce la proposta "vuoi aggiungere o modificare qualcosa? Scrivilo qua"»</i>): le schede di prima e la richiesta, che
+     * vince su di loro. Gli stessi controlli di una proposta nuova. Il brief porta già anche queste parole
+     * ({@link GymBrief#withMoreWords}): gli esercizi, le parti del corpo e i numeri chiesti qui valgono come quelli del
+     * modulo, e una seconda modifica tiene la prima.
+     *
+     * @param before le schede proposte, come l'atleta le ha viste
+     * @param change quello che ha scritto nella casella
+     */
+    public GymDraft revise(UUID userId, GymBrief brief, List<GymCard> before, String change, List<String> week) {
+        String request = requestBlock(brief, week, List.of());
+        return designFrom(userId, brief, request, request + revisionBlock(before, change));
+    }
+
+    /** Le schede di prima per il coach, una riga per scheda: gli id, le serie, le ripetizioni e il recupero. */
+    static String revisionBlock(List<GymCard> before, String change) {
+        StringBuilder text = new StringBuilder("\nYOU PROPOSED THESE CARDS:\n");
+        for (int card = 0; card < before.size(); card++) {
+            GymCard one = before.get(card);
+            text.append("Card ").append(card + 1).append(one.name() == null ? "" : " (" + one.name() + ")");
+            if (one.day() != null) {
+                text.append(", ").append(one.day().getDisplayName(TextStyle.FULL, Locale.ENGLISH));
+            }
+            text.append(": ");
+            List<String> lines = new ArrayList<>();
+            for (app.myono.dto.ScannedSchedule.ScannedExercise exercise : one.exercises()) {
+                String reps = exercise.sets().isEmpty() ? "" : String.valueOf(exercise.sets().get(0).reps());
+                Short rest = exercise.sets().isEmpty() ? null : exercise.sets().get(0).restSeconds();
+                lines.add((exercise.catalogId() == null ? exercise.name() : exercise.catalogId()) + " "
+                        + exercise.sets().size() + "x" + reps + (rest == null ? "" : " rest " + rest + "s"));
+            }
+            text.append(String.join(", ", lines)).append('\n');
+        }
+        text.append("\nTHE ATHLETE READ THEM AND ASKS FOR THESE CHANGES - BINDING, they come before everything above: \"")
+                .append(change.replace('"', '\'')).append("\"\n")
+                .append("Answer with the WHOLE cards again, in the same JSON: change what they ask, keep the rest as it"
+                        + " was.\n");
+        return text.toString();
+    }
+
+    /** La proposta da una richiesta: la chiamata, le correzioni, gli esercizi chiesti, la scheda finita e i controlli. */
+    private GymDraft designFrom(UUID userId, GymBrief brief, String request, String firstAsk) {
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
             return GymDraft.problem("plan.write.error.unavailable");
@@ -141,12 +188,11 @@ public class GymDesigner {
         SupportedLanguage written = language.of(userId);
         GymCatalogue.Allowed allowed = catalogue.allowedFor(userId, brief.place());
         String system = language.instructionFor(written) + CONTRACT + GymRules.TEXT + allowed.promptBlock();
-        String request = requestBlock(brief, week, alongside);
 
         StringBuilder athlete = new StringBuilder();
         IntakePrompt.appendTo(athlete, users.getIntake(userId));
         portrait.appendTo(athlete, userId, clock.today(userId), clock.zoneOf(userId));
-        Answer designed = ask(userId, client, system, athlete + request, MAX_REPLY_TOKENS);
+        Answer designed = ask(userId, client, system, athlete + firstAsk, MAX_REPLY_TOKENS);
         if (designed.failed()) {
             return GymDraft.problem(designed.errorKey());
         }
@@ -274,7 +320,7 @@ public class GymDesigner {
 
             {"cards":[{"name":"Spinta","day":"MONDAY","why":"...","exercises":[
                {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":8,"rest":150,"note":"..."}]}],
-             "unwanted":[]}
+             "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null}}
 
             1. CARDS. Exactly as many as the athlete asked, in the order they are trained in the week.
             2. "name": short, what the card trains - "Spinta", "Gambe e core", "Total body A". Never "Giorno 1".
@@ -306,11 +352,24 @@ public class GymDesigner {
                Never add a body area they did not name: a list of upper-body exercises gets no squat, no deadlift, no
                leg or core exercise. The card's name says what the list trains ("Parte alta"), never "Total body".
                This comes before the rules on the split and on what a full-body card needs.
+            7c. "zones": the parts of the body the athlete LIMITS the cards to, when they name them ("una scheda solo per
+               petto e braccia", "oggi solo gambe"), as these words: CHEST, BACK, SHOULDERS, ARMS, LEGS, GLUTES, ABS,
+               NECK. "Gambe" is LEGS and GLUTES; "parte alta" is CHEST, BACK, SHOULDERS and ARMS; "core" is ABS. Empty
+               when they did not limit the cards to some parts. Every exercise then trains one of those parts - the
+               server checks the main muscles of each one - and the card's name says those parts.
+            7d. "asked": the numbers the athlete asks for in their own words. "sets": one entry
+               {"id":"...","sets":5} for each exercise they give a number of sets to ("5 serie di panca"); "everySets":
+               the sets of every exercise when they say it for all ("3 serie per esercizio"); "restMin" and "restMax":
+               the shortest and the longest rest they want, in seconds ("recupero tra 60 e 90 secondi" is 60 and 90,
+               "non più di un minuto" is only restMax 60). null or empty for what they did not say. Use the same numbers
+               in the cards: the server applies them anyway.
             8. NEVER A WEIGHT anywhere. You do not know what this person lifts today; they choose the load.
             9. Names, notes and "why" in the athlete's language. Ids stay as they are.
-            10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; no card
+            10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; with
+                "zones", every exercise trains one of them; the numbers in "asked" are in the cards; no card
                 contradicts what the athlete asked; the fundamentals are there unless the athlete listed the exercises
-                they want; pushing and pulling are balanced over the week; each card fits its time.
+                they want or limited the parts of the body; pushing and pulling are balanced over the week; each card
+                fits its time.
             """;
 
     /** Quello che l'atleta ha chiesto e la settimana in cui le schede cadono: lo stesso testo da ogni ingresso. */

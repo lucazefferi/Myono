@@ -78,6 +78,21 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
         return new GymBrief(times, false, split, DEFAULT_MINUTES, focus, null, null, null, false);
     }
 
+    /**
+     * Lo stesso brief, con le parole scritte sotto la proposta dopo quelle del modulo (04/12): la proposta rifatta le legge
+     * tutte, e una seconda modifica tiene la prima. Al più il doppio della casella del modulo: il resto, il più vecchio,
+     * cade.
+     */
+    public GymBrief withMoreWords(String more) {
+        if (more == null || more.isBlank()) {
+            return this;
+        }
+        String all = words == null ? more.strip() : words + "\n" + more.strip();
+        int most = 2 * TextLimits.GYM_PREFERENCES;
+        return new GymBrief(times, oneCard, split, minutes, focus, experience, place,
+                all.length() <= most ? all : all.substring(all.length() - most), daysByThePlan);
+    }
+
     /** Quante schede si chiedono: una per volta, o una sola. */
     public int cards() {
         return oneCard ? 1 : times;
