@@ -1320,6 +1320,8 @@ informativo senza vendor lock-in.
 > **[v4.697] (2026-12-04)** **La scheda di palestra si legge a righe strette**: nella creazione e nella scheda salvata una riga per
 > esercizio - il nome, le serie, la prima («4 serie · 8 × 60 kg») -; un tocco apre l'esercizio e chiude quello aperto. Ogni carta si
 > salva ancora da sola: la bozza con «Salva modifiche» è delle schede a blocchi (`docs/DECISIONI.md`, 2026-12-04 (6)).
+> **[v4.701] (2026-12-04)** **Nell'ingresso, «Le tue discipline» ha le foto**: ogni tessera ha come sfondo, piena, la foto in
+> bianco e nero della sua disciplina, la stessa delle carte della Home; scura finché non è scelta (`docs/DECISIONI.md`, 2026-12-04 (11)).
 > **[v4.698] (2026-12-04)** **Ogni seduta del piano si esegue dal vivo**: «Inizia l'attività» su una seduta senza scheda - le
 > ripetute, la soglia, il progressivo, il corri e cammina, i test, il nuoto, la camminata a ritmo, le salite, i WOD - scrive la sua
 > scheda dai numeri della seduta e la apre dal vivo, invece di «Scegli la scheda»; la settimana dopo la stessa seduta riusa la stessa

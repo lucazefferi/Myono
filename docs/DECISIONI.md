@@ -1055,6 +1055,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
+- 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
 
 ### Mobile e integrazioni
 
@@ -30701,6 +30702,7 @@ di nuovo nella casella. Toccato «Analizza foto» subito dopo la scelta, al serv
   (`FERMA_MS` in `app.js`).
 - **La frase del WARN** («the multipart spool may be full») resta com'è: `OPERAZIONI.md` dice ora che la stessa riga,
   con un 408 dopo minuti, è un telefono il cui invio si è fermato.
+
 ## 2026-10-05 (22) — «Sposta» nella carta della home apre l'agenda, invece di ricaricare la home
 
 Luca, il 05/10: *«Se clicco sposta su un attività mi ricarica la home anziché aprirmi l'apposita sezione per spostare
@@ -30996,6 +30998,7 @@ telefoni da 360 a 768; vista fallire con i 18 punti di prima (a 360, 26,8 contro
 *Non fatto, di proposito*: le icone non si stringono (restano 46 punti, sopra i 44 della casa), e la campana non si
 restringe per far restare le icone dov'erano: Luca l'aveva già detto il 02/10, *«campana di home troppo stretta, uguale a
 quella su calendario»*.
+
 ## 2026-10-06 (4) — «Annulla» non riapre un giorno passato
 
 Trovato dall'architetto preparando i lotti 2 e 3 del dolore (DA-FARE §36), e scritto fra i buchi del lotto 1. Un
@@ -31074,6 +31077,7 @@ volte, non passa; senza un modello per riscrivere, come prima.
 *Non fatto, di proposito*: dopo due riscritture che non passano il pasto resta non registrato, con l'avviso.
 Registrarlo con le parole dell'atleta o con un'etichetta fissa vorrebbe dire scrivere un pasto con una descrizione
 che nessun controllo ha visto passare; è raro (due riscritture di fila), e si decide se succede.
+
 ## 2026-10-06 (7) — Il dolore, lotto 2: sopra l'esercizio che carica la zona, «Usa 50 kg» o «Tieni 62,5 kg», e la scheda non cambia
 
 Luca, sui mock del 05/10: l'avviso *«sopra l'esercizio in questione»* e non in cima alla pagina, con *«applica la
@@ -34469,6 +34473,7 @@ ingrandiscono, il tocco a sinistra cambia maschera, l'immagine salvata ha la fot
 la rimette. Sullo `story.js` di prima la foto restava ferma. Nella suite `TheStoryPiecesMoveOnTheirOwnLayersTest` tiene la tela
 della foto sotto alla cartolina, il dito che ridisegna solo lei, e la foto sotto alla cartolina nell'immagine composta: rossa sul
 codice di prima.
+
 ## 2026-10-12 (9) — «Dettagli alimentazione» sotto il titolo, e il foglio della condivisione scorre anche dai bordi
 
 Luca, 12/10, con due catture: sulla home una freccia da «Dettagli alimentazione» al titolo «Alimentazione» - *«Dettagli
@@ -35400,6 +35405,7 @@ di sistema; rossa prima), `WorkoutFromPhotoTest.aStandingLapStaysAndAnUnreadable
 `TenScreenshotsArriveOneByOneTest.theWaitForTheCoachIsNotAStall` (rossa sullo script di prima). Il timer provato in
 Chromium su un server vero che legge la foto e trattiene la risposta: prima l'ultima foto partiva due volte, ora una.
 Catture del foglio a 360 e 390 con l'omino.
+
 ## 2026-10-12 (6) — «Cambiati o tolti da te»: un esercizio sostituito dall'atleta non sta più sotto «Gambe pesanti»
 
 Luca, 12/10, con la cattura di una seduta aperta: in cima, sotto «GAMBE PESANTI», il titolo «Tolti o alleggeriti per oggi», la
@@ -39578,6 +39584,7 @@ seduta già passata è da decidere (M1b). Le corse scritte a mano non contano: i
 Prove viste rosse: `ThePlanFitsTheHoursTest.aSkippedRunIsWonBackOnce` (senza contare la saltata, e senza il segno),
 `TheWeekIsRearrangedAsAWholeTest.theRecoveredMarkHasItsInverse`. La V187 è stata eseguita su PostgreSQL nel container, con le
 IT delle sedute e della settimana.
+
 ## 2026-10-30 (11) — Un piano non scrive sopra la palestra delle schede, e una scheda non va sopra la corsa: un giorno, una seduta
 
 Luca, 30/10, con il calendario di novembre che aveva corsa e palestra insieme il 10 e il 12: *«Ho creato due piani di
@@ -39611,6 +39618,7 @@ la legge. I giorni dei piani sono ancora quelli dati al piano, non quelli degli 
 
 Prove viste rosse col codice di prima: `TheProgrammeLandsOnTheCalendarTest.theGymWithoutAPlanTakesItsDay` e
 `AGymCardDoesNotLandOnARunTest`.
+
 ## 2026-10-30 (12) — Gli orari a un tocco: i giorni con la spunta, le ore intere, sei momenti con «Indifferente», nessun foglio
 
 Luca, 30/10, con la cattura del foglio di un giorno disegnata sopra: *«Riga 1: blocco dei 7 giorni della settimana (lmmgvsd) con
@@ -42345,6 +42353,7 @@ diventa «Applica». La freccia e lui fanno la stessa cosa, e questo è voluto: 
 Provato, viste rosse: `TheReplanSheetRendersTest.theBoxSpeaksAndSends` (rossa prima del codice). Col dito vero (CDP) a 390 e
 360, con un riconoscitore finto: il microfono si accende, il detto arriva nella casella, il secondo tocco lo ferma; la freccia
 manda il testo nel foglio, e il bottone in fondo dice «Leggo…» finché arriva la risposta.
+
 ## 2026-11-04 (28) — Nell'app la Home arriva senza ricaricare: niente più pagina nera fra le icone della barra
 
 Luca: *«il passaggio tra schede diverse della barra con il semplice tocco è molto grezzo. La barra stuttera e ricarica sempre
@@ -42373,6 +42382,7 @@ Provato, viste rosse: `TheBarPagesArriveWithoutReloadingTest.theScriptsInsideThe
 Col dito vero (CDP) a 390 e 360, con il telefono che si presenta come l'app e un ponte della salute finto: cinque tocchi fra
 le tre schede, nessuno ricarica; la lettura si riaggancia a ogni Home nuova e chiede al telefono una volta; in 74 fotogrammi
 del passaggio Home → Calendario la barra non si muove di un punto, e a 40 ms dal tocco il Calendario sta già entrando.
+
 ## 2026-11-04 (29) — «Riorganizza» sposta anche i test segnati, e la Home, il calendario e la carta del test lo seguono
 
 Luca, con tre catture (il foglio con l'anteprima, la Home, «In programma»): *«GRAVISSIMO: quando applico una riorganizzazione
@@ -43057,6 +43067,7 @@ dove una pagina non ne nomina una, resta con il nome fisso.
 Provato: `WebSecurityIT.theManifestCarriesItsFingerprint` (la pagina resa nomina `/manifest-<32 cifre>.json`, e
 quell'indirizzo risponde, senza accesso, con «Myono»), rossa con il 404 prima dell'asterisco; `OnboardingGateTest` e
 `PublicPathsTest`; sul banco, `/manifest-<hash>.json` 200.
+
 ## 2026-11-09 (4) — Una proposta del coach lasciata indietro cede il posto alla prossima, invece di fermarla per 24 ore
 
 Luca, 09/11, con due catture della chat e un «Porcoddio»: il coach aveva proposto di togliere la palestra di oggi; poi si
@@ -44666,6 +44677,7 @@ Provato, viste rosse: `GymPainTest.aChoiceTakesTheAdviceAway` (con la scelta l'a
 causa e `mixedLoadsAndNoLoad` (le due forme della piramide); `AnExerciseEasedForAPainTest`, `ALighterLoadIsProposedWhereTheRaiseIsTest`.
 Sul banco a 390 e 360, ginocchio destro a 3 e la piramide 60/80/100: «abbassare il carico a 48, 64 e 80 kg»; «Abbassa» mette 48,
 64 e 80 e il riquadro non c'è più, «Decido io» lo toglie e lascia 60, 80 e 100.
+
 ## 2026-11-06 (22) — Il «?» torna accanto a «Sostituisci per oggi»
 
 Davide, il 06/11: *«Metti ? affianco a sostituisci per oggi»*. Il 26/10 (2026-10-26 (8)), compattando la riga sotto il nome
@@ -44677,6 +44689,7 @@ carichi e profili di resistenza diversi ma lo stesso bersaglio muscolare. La sch
 
 Provato, vista rossa: `ASwapForTodayIsOfferedUnderEveryExerciseTest`. Sul banco a 390 e 360 «Sostituisci per oggi» intero, il
 «?» accanto, e il tocco apre il fumetto.
+
 ## 2026-11-06 (21) — L'avviso del dolore chiede «Applico le modifiche?», dice di quanto abbassare, e ha «Abbassa», «Decido io» e la sostituzione
 
 Davide, il 06/11, sulla cattura del banco con «Fallo più leggero, con circa il 20% in meno…» e tre bottoni uno sotto l'altro:
@@ -44710,6 +44723,7 @@ Provato, viste rosse: `GymPainTest` (le frasi con i numeri, per ogni causa), `An
 .loweringWithoutLoadsUsesLastTimeOrTheReps`, `ALighterLoadIsProposedWhereTheRaiseIsTest`. Sul banco a 390 e 360, ginocchio destro
 a 3 e la scheda del test senza chili: la frase con «di 20 kg rispetto all'ultima volta (100 kg)», «Abbassa» e «Decido io» a metà
 riga, «Sostituisci con Goblet squat» sotto; «Abbassa» mette 80 kg nelle tre serie.
+
 ## 2026-11-06 (20) — Nel menu, sotto «Inizia un allenamento», «Schede palestra» e «Altre discipline»
 
 Davide, il 06/11, sottolineando «Inizia un allenamento» sotto «Le tue schede» del menu: *«Schede palestra: dedicato solo alla
@@ -44725,6 +44739,7 @@ nella Home, con tutte le discipline: il primo giro l'aveva tolto dal menu, e Dav
 Provato, viste rosse: `StartChoiceTest.theMenuSplitsGymFromTheRest`, `TheDrawerHasTheMockGroupsTest.theGroups`. Sul banco a 390
 e 360: «Schede palestra» con le schede di palestra e nessuna pastiglia, «Altre discipline» con nove discipline e la corsa
 aperta, la voce accesa nel menu.
+
 ## 2026-11-06 (19) — Senza chili nella scheda l'avviso del dolore dice quanto alleggerire, e un esercizio alleggerito a mano non entra nella scheda
 
 Davide, il 06/11, con la scheda del test di forza aperta, l'avviso «Questa scheda carica dove ti fa male (ginocchio, lato
@@ -44757,6 +44772,7 @@ Provato, viste rosse: `GymPainTest.aSquatWithoutLoadsSaysHowMuch` e `mixedLoadsA
 `theFullLoadUnderPainStillTeachesThePlan`, che resta verde). Sul banco, ginocchio destro a 3 e la scheda del test senza
 chili: «Myono consiglia 80 kg invece dei 100 dell'ultima volta» sopra lo squat, e «Lo faccio più leggero» lo cambia in «Oggi
 più leggero: … La scheda resta com'è».
+
 ## 2026-11-06 (18) — Ogni seduta da fare si inizia dalla sua carta, anche di un altro giorno: «Inizia l'attività» è l'ultima casella
 
 Davide, il 06/11, cerchiando sulle carte di «In programma» il posto vuoto accanto all'ultima casella, la riga sotto le
@@ -44792,6 +44808,7 @@ Provato, viste rosse: `EveryPlannedSessionStartsTest` (le quattro strade del con
 `DeleteAPlanAsksFirstTest.theLabelsGoBackAfterwards` (il colore del «sì»). Sul banco a 390 e 360, col dito: la corsa di
 sabato chiede, «Inizia oggi» la porta a venerdì e apre la scelta della corsa (oggi c'era la corsa del test); la palestra di
 domenica con la sua scheda passa a oggi e apre il tracker.
+
 ## 2026-11-06 (17) — Con le tessere del «+» aperte la campana resta sotto il «+», anche aperte con un tocco
 
 Davide, il 06/11: *«La campana deve spostarsi sul + e rimanerci centrata anche quando apro le icone secondarie con tocco»*.
@@ -44810,6 +44827,7 @@ resta aperta. Lo stesso bersaglio vale per l'osservatore che la ridisegna quando
 Provato, vista rossa: `TheBellFollowsTheFingerTest.theBellStaysUnderThePlusWhileTheBarIsOpen` (rossa con il bersaglio di
 prima; chiede anche che nessuna apertura o chiusura del modulo scavalchi `metti`). Col dito vero (CDP) a 390 e 360: aperta con
 un tocco la campana a 0 punti dal centro del «+» (195 e 180), chiusa col tocco o con Esc di nuovo sotto la Home.
+
 ## 2026-11-06 (16) — Nel calendario il test è la sua seduta: un'icona sola, gialla, e trascinandola la data del test la segue
 
 Davide, il 06/11, sul calendario delle attività: *«non funziona più lo spostamento delle icone dalla settimana per spostare le
@@ -45496,6 +45514,7 @@ dove serve, uno alla volta, guardando che il server rimandi alla stessa pagina.
 Provato, vista rossa: `TheHomeStaysWhenADateGoesTest` (la X lo chiede, lo script lo fa dopo la conferma e solo sulle tre
 pagine, e il contenuto ridisegnato tiene la vista). Col dito vero (CDP) a 390 e 360: nessun caricamento della pagina, la vista
 a 2444 e 2322 prima e dopo, la riga tolta e la data tolta nel database; senza `data-stay` la pagina si ricaricava.
+
 ## 2026-11-05 (9) — Il bordo del riquadro «Alimentazione» è grigio chiaro in ogni tavolozza
 
 Luca, con la cattura del riquadro della home dal bordo blu: *«Contorno del Box nutrizione fallo grigio chiaro per tutte le
@@ -45569,6 +45588,7 @@ mentre la barra si allarga. Fra due icone segue il dito come prima; sopra la bar
 Provato, vista rossa: `TheBellFollowsTheFingerTest.theGestureMovesTheBell`. Col dito vero (CDP) a 360 e 390, con la barra
 intera e ridotta, il dito 18 punti a destra del centro del «+»: la campana a 0 punti dal centro del «+» fermi sul «+», sulla
 tessera del microfono e su quella del pasto; sulla chat scelta, a 0 dal centro della chat.
+
 ## 2026-11-05 (6) — Eliminando un piano si spuntano gli eventi collegati da eliminare con lui: quelli non spuntati restano
 
 Luca, con il «Test di forza» nel foglio «Collega» di un piano nuovo: *«Questo evento faceva parte di un piano che ho eliminato
@@ -45712,6 +45732,7 @@ e la campana le segue dal suo `ResizeObserver`. Il gesto della barra non cambia.
 
 `TheBarShrinksWhenScrollingTest.theFingerOpensItBackUp`, rossa prima del codice. Col dito vero (CDP) a 390 e 360: stretta a 294
 per 46 (264 a 360), il dito la riporta a 346 per 62 (316), e alzato sul Calendario lo apre.
+
 ## 2026-11-04 (26) — Le icone della barra ferme al tocco veloce, e la campana che torna giù a gelatina
 
 Luca, provata la campana elastico: *«La campana deve muoversi quasi in maniera gelatinosa quando stacco il dito e lei torna
@@ -46107,6 +46128,7 @@ su PostgreSQL (rossa senza la colonna scritta); `TheReplanSheetRendersTest.theEm
 (rossa con una fila sola, con «Applica» solo quando qualcosa cambia, e senza le lettere sopra il piano) e `ThePlanFitsTheHoursTest.aWeekThatFitsIsApplied`
 (rossa con il rifiuto su una settimana che va bene). Guardato col dito a 375 punti: tocco, ritocco, ritocco con le ore
 di prima, «Riorganizza», l'anteprima con «Applica», e «Riorganizza» che torna scrivendo.
+
 ## 2026-11-04 (11) — Dopo il check-up il consiglio in testa si riscrive subito
 
 Luca, il 04/11 alle 11:35, con la cattura della home a check-up fatto e «Myono dice» delle 11:12: *«Dopo check-up deve sempre
@@ -46208,6 +46230,7 @@ che l'atleta chiede lui.
 Provato, viste rosse: `TheAdviceWaitsForTheAthleteTest` (rossa senza l'attesa, con il tetto in rosso, e con ogni richiesta
 contata come tocco), `ScheduleFingerprintTest.theHoursLeaveTheLastSessionAlone` (rossa con le ore nell'impronta
 dell'ultima sessione); `ScheduleFingerprintTest` rispecchia l'impronta senza le ore per quel riquadro.
+
 ## 2026-11-04 (18) — Il dito scorre su tutta la barra in basso: l'icona sotto si ingrandisce e si apre al rilascio
 
 Luca, il 04/11, con la barra in basso cerchiata: *«Voglio che anche queste icone della barra principale abbiano logica di
@@ -48781,6 +48804,7 @@ piatto, con l'inchiostro della piega un po' spento: si legge, e non sembra premi
 Provato: `TheMealArrivesAndWaitsInTheOpenTest` (la riga sopra la tastiera, le caselle che tornano al loro punto, nessuno
 scorrimento verso la carta), vista rossa con il codice di prima; nel banco l'invio di «60g orzo, 150g pollo»: i numeri cambiano,
 la piega si chiude, la vista non si muove.
+
 ## 2026-11-13 (25) — Via gli orari: un giorno è sì o no, lo dicono i giorni «no» del piano e un tocco in «Riorganizza» per quella settimana; «Stile di vita e orari» non c'è più
 
 Luca, 13/11: *«Togliamo la gestione degli orari sia dalla programmazione che dalla riorganizzazione (togli la selezione delle ore
@@ -49139,6 +49163,7 @@ server prende sui due lati, il giorno che arriva al pasto, il rifiuto prima dell
 giorno dopo un rifiuto, il foglio di stile con e senza script e nei due stili alla cascata), `TheLastMealOfTheDayIT`
 (il pasto messo su ieri conta con l'ora in cui è stato scritto, tre giorni fa no). Viste rosse togliendo, una alla volta,
 la scrittura sul giorno, i due giorni del parere, i limiti, il rifiuto, il velo di Bento e l'apertura del foglio di stile.
+
 ## 2026-11-14 (4) — «Registra un allenamento» anche per ieri o fino a tre giorni fa: oggi è adesso, un giorno passato mezzogiorno, e la conferma dice la seduta segnata fatta
 
 Un tester, il 14/11: *«non riesco a inserire l'allenamento nella giornata precedente, ad esempio ieri sera mi sono allenato e
@@ -49192,6 +49217,7 @@ Prove: `ManualActivityTest` (ieri a mezzogiorno, oggi adesso, i limiti, la sedut
 (il giorno torna com'era scelto, la conferma sulla home e sullo storico, il flash che si serializza) e
 `AWorkoutWrittenForYesterdayClosesYesterdayIT` (sul database vero: l'allenamento ieri a mezzogiorno, la seduta di ieri chiusa e
 quella di oggi no, la conferma che la nomina), tutte viste rosse togliendo la correzione.
+
 ## 2026-11-14 (5) — «Palestra libera»: una seduta di palestra senza scheda, scritta mentre la si fa, che chiude la palestra in programma oggi
 
 Un tester, il 14/11: *«ogni tanto mi alleno con il coach, sarebbe bello avere la possibilità di scrivere l'allenamento mentre lo
@@ -52292,6 +52318,7 @@ Provato: `TheCoachKnowsHowTheySleptTest.lastNightNotYetSentIsNotTheNightBefore`,
 `theRoundRetriesTheNight` (la promessa segnata, il secondo giro che riprende un tentativo a vuoto) e
 `theMorningSaysTheNightIsComing`, viste fallire senza il codice; `TheGoodMorningIsFoundIT` (il buongiorno di oggi del coach, non
 quello di ieri, non un messaggio dell'atleta, non la buonanotte).
+
 ## 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
 
 **Riferito** (Luca, 23/11): *«devo ogni volta reinserire a mano tutto dopo ogni push che disconnette sempre sia da webapp che da
@@ -52319,6 +52346,7 @@ già salvata, aggiungendo myono.it alla voce nell'app Password.
 Provato: `ARememberedDeviceSurvivesARaceTest.twoRequestsAtOnceDoNotLookLikeATheft`, con un deposito che si ferma dopo aver
 scritto il token nuovo e una seconda richiesta partita in quel momento: rossa senza il lucchetto (la seconda fuori e i token
 cancellati), verde con; e la seconda deve essere ancora in attesa quando la prima finisce, o la prova non ha provato la gara.
+
 ## 2026-11-23 — I permessi di Salute in un foglio solo, e una lettura interrotta riparte da quella che non ha finito
 
 **Riferito** (Luca, 23/11, dal telefono di Davide al primo accesso con l'app nuova): *«mi ha chiesto di sincronizzare solo i
@@ -53283,6 +53311,7 @@ PAID che diventa PRO** (in produzione sono tutti FREE).
 > intero. I due totali in testa restano quelli di tutto l'elenco; sotto il campo, quanti ne trova e «Mostra tutti».
 > **Non fatto, di proposito:** nessun indice per `ILIKE '%…%'` (una tabella di qualche migliaio di righe, letta da due persone) e
 > niente accenti ignorati (servirebbe l'estensione `unaccent`): «Nicolo» non trova «Nicolò».
+
 ## 2026-11-21 (9) — La cartolina: «Salva l'immagine» e «Condividi» affiancati subito sotto, poi «Modifica la card» e «Cambia foto»
 
 Davide, 21/11, con una cattura della cartolina e la schermata del carosello accanto: *«la schermata per creare la carta da
@@ -53729,6 +53758,7 @@ dice «senza gli account degli admin».
 
 Provato: `TheAdminPagesQueriesIT.theAdminsAreLeftOut` (un atleta e un admin con le stesse righe: conta solo l'atleta, in tutte e
 quattro le letture), vista fallire senza il filtro; `FeatureUsesTest.theAdminsAreNotCounted`, vista fallire senza il controllo.
+
 ## 2026-11-25 (3) — La chat vocale anche nell'app Android: ascolta e legge il telefono, e la pagina non cambia
 
 Luca, il giorno del rilascio della chat vocale (sopra), da Android: *«pk su app mobile non vedo il bottone vocale chat?»*,
@@ -54988,6 +55018,7 @@ dovuto. E *«una volta scattato, il riquadro non riprova fino al giorno dopo»*.
 
 **Prove**: `MonthlySpendTest.anAdviceInFlightWeighsWhatAnAdviceCosts`, `ThePausedCommentsSayUntilWhenTest.theFirstRefusalAsksOnceMore`
 e `theRetryKeepsTheRules` (con la chat ferma niente commento di prima, un tetto di giorni non richiede).
+
 ## 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 
 Davide, 28/11: *«Imposta per tutti tassativamente stile tema di default galassia. E poi il Bento semmai se lo mettono loro»*.
@@ -55184,6 +55215,7 @@ E senza la fine del periodo la lista si ferma a oggi, come i totali: dal più re
 `aLongPeriodIsCut`, che il taglio lasci fuori il più vecchio; `CoachPromptTest` tiene la frase di `oldestFirst` nella regola
 del «sì», `AiCoachToolCatalogBoundaryTest.thePeriodToolSaysWhichFifteenItLists` la descrizione e il parametro. Revisione
 indipendente: nessun blocco; corretti i documenti incompleti, le frasi senza prova e il javadoc.
+
 ## 2026-11-28 (13) — L'ingresso ridisegnato: un passo per schermata con la sua icona, le discipline in tre righe da tre con una carta alla volta, la disciplina che l'app non ha, e i cursori del peso
 
 Davide, 28/11, con le catture dell'ingresso: *«La UI e grafica di tutto l'onboarding fa schifo e non ha senso, ottimizza e rendi
@@ -55672,6 +55704,7 @@ partenza; rossa senza), `APlanSitsBesideTheOthersTest.aSessionMovedFromAPastWeek
 confluisce, senza bottoni; rossa senza), `ARaceBlockSitsBesideTheOthersTest.theBlockSportsAreTheOnesItWrites` (gli sport del
 blocco tenuti allineati a `sportOf`). Senza una prova sua: il blocco che non prende il posto di un giorno passato (con il giorno
 di oggi fisso la settimana di oggi non ne ha il lunedì) e il piano di schede, che dal 02/11 non si crea più nuovo.
+
 ## 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
 
 **Cosa non andava.** Luca, con due catture di «Riorganizza la settimana»: *«Domani donerò 500ml di sangue»* e *«Devo diminuire il
@@ -57032,6 +57065,7 @@ alte e 10 basse, portiamolo a 7 e 7»*.
 
 **Cosa non è fatto, e perché.** L'onda è ferma: Luca non ha detto se la voleva in movimento, come nel lettore. Muoverla è
 un'animazione del solo disegno, che le regole del movimento permettono; si aggiunge quando la chiede.
+
 ## 2026-12-01 (22) — Lo scarico in palestra è una proposta: «Esegui» parte con i carichi della scheda, e chiede se abbassarli
 
 **Cosa non andava.** Davide ha avviato «Spinta» nella settimana di scarico del suo piano e si è trovato tutti i carichi a due
@@ -57061,6 +57095,7 @@ l'avvio di prima.
 
 **Non fatto, e perché.** Le sedute già avviate oggi con i carichi abbassati restano come sono: Davide ha riscritto i suoi a mano.
 La seduta di scarico di un piano a blocchi (corsa, Hyrox) non passa da qui: non ha carichi in chili.
+
 ## 2026-12-01 (23) — Il consiglio in testa ha i suoi momenti (check-up, sonno, 13, 20, allenamento, chat), e i bottoni li paga l'atleta
 
 **Cosa non andava.** Il consiglio in testa si riscriveva a ogni fatto mosso: il giorno nuovo, il sonno e i passi arrivati, il
@@ -57927,3 +57962,19 @@ pagina dal vivo non la ha: lì i blocchi non sono colorati, e le linguette dicon
 
 **Prove** (viste rosse): `AScheduleOfEverySportTest.theSavedBlocksLookLikeTheGym` e `theBlocksStepLooksLikeTheGym`, la leggenda
 nell'ordine dei tipi e prima dell'elenco. Nel browser, in Bento e Galassia, sulla scheda «Soglia» a 375.
+
+## 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
+
+Luca, 04/12: *«Le tue discipline in onboarding metti le foto delle attività [...] quelle in bianco e nero, come sfondi delle box,
+intero»*. Le nove tessere di «Le tue discipline» erano un'icona e un nome su una faccia scura. Ora ognuna porta la foto in bianco
+e nero della sua disciplina, la prima delle carte della Home (la chiave è la stessa, `PlannedSessionView.photoOf`, e anche il
+punto della foto, `--foto-y`), piena su tutta la tessera e non sfumata in un angolo come sulle carte. Scura finché la disciplina
+non è scelta, più chiara quando lo è; l'icona resta nell'accento, il nome in bianco su un velo che sale dal basso, in tutti e due
+i temi, perché la foto è scura in ogni tavolozza.
+
+**Due regole per la stessa immagine, di proposito.** Le regole dell'ingresso stanno nella sua sezione del foglio di stile
+(`TheEntranceTakesAFingerTest`), quindi gli indirizzi delle nove foto sono scritti due volte: sulla carta della Home e sulla
+tessera. `TheDisciplinesAreTilesTest.everyTileWearsItsPhoto` le tiene uguali, immagine e punto, per ogni disciplina della griglia:
+una foto nuova per la prima carta di una disciplina cambia anche la tessera, o la prova va rossa.
+
+**Prove** (vista rossa): `TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`. Nel browser, in Bento e Galassia a 390.
