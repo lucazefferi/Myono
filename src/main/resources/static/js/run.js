@@ -442,7 +442,7 @@
     return { meters: last.meters - first.meters, ms: last.t - first.t };
   }
 
-  /** Quanto vale l'ultima velocita' del telefono: oltre, e' vecchia, e decide la finestra del passo. */
+  /** Per quanto l'ultimo punto del telefono dice se si e' fermi (stoppedNow); la velocita' vale SPEED_STALE_MS. */
   var STILL_FIX_MS = 5000;
 
   /**
@@ -471,11 +471,21 @@
   var SPEED_SMOOTH_MS = 6000;
 
   /**
+   * Per quanto la velocita' del telefono vale ancora dopo l'ultima arrivata (04/12): su iPhone un punto puo' arrivare senza
+   * velocita' per qualche secondo, e dopo cinque secondi il passo passava alla finestra dei punti, che va a scatti (40 o 60
+   * metri contati in quindici secondi sono 6:15 o 4:10). Oltre, decide la finestra; da fermi lo dice stoppedNow.
+   */
+  var SPEED_STALE_MS = 10000;
+
+  /**
    * La velocita' del telefono smussata (13/10, Luca: «il passo istantaneo sballa totalmente rispetto al mio Garmin»): il
    * passo veniva dalla media fra i punti contati, pochi e a istanti irregolari - una corsa a 5:33 leggeva 4:46 e 6:40.
    * La velocita' che il telefono misura da se' (coords.speed, dall'effetto Doppler, quella degli orologi) balla meno, e
    * una media esponenziale su SPEED_SMOOTH_MS la tiene ferma. Un punto senza velocita', o troppo vago per contare, lascia
    * com'era; dopo un silenzio oltre STILL_FIX_MS si riparte dal punto nuovo.
+   * Il 04/12 e' stata provata al suo posto la media degli ultimi dieci secondi senza gli estremi: piu' pronta ai cambi di
+   * ritmo e ai valori sballati, ma piu' nervosa sul rumore di ogni giorno, col telefono fermo e in mano - e Luca, lo stesso
+   * giorno, sulle ripetute con questa: «era abbastanza preciso». E' rimasta questa (DECISIONI 2026-12-04 (8)).
    *
    * @return {mps, t}, o prev
    */
@@ -490,9 +500,9 @@
     return { mps: prev.mps * keep + fix.speed * (1 - keep), t: fix.t };
   }
 
-  /** La velocita' smussata se e' di adesso (meno di STILL_FIX_MS), o null: allora decide la finestra del passo. */
+  /** La velocita' smussata se e' di adesso (meno di SPEED_STALE_MS), o null: allora decide la finestra del passo. */
   function speedNow(smooth, now) {
-    return smooth && now - smooth.t < STILL_FIX_MS ? smooth.mps : null;
+    return smooth && now - smooth.t < SPEED_STALE_MS ? smooth.mps : null;
   }
 
   /** «5:33» al chilometro da una velocita' in metri al secondo, o null (ferma, o oltre un'ora al chilometro). */

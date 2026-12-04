@@ -1320,10 +1320,21 @@ informativo senza vendor lock-in.
 > **[v4.697] (2026-12-04)** **La scheda di palestra si legge a righe strette**: nella creazione e nella scheda salvata una riga per
 > esercizio - il nome, le serie, la prima («4 serie · 8 × 60 kg») -; un tocco apre l'esercizio e chiude quello aperto. Ogni carta si
 > salva ancora da sola: la bozza con «Salva modifiche» è delle schede a blocchi (`docs/DECISIONI.md`, 2026-12-04 (6)).
+> **[v4.701] (2026-12-04)** **Nell'ingresso, «Le tue discipline» ha le foto**: ogni tessera ha come sfondo, piena, la foto in
+> bianco e nero della sua disciplina, la stessa delle carte della Home; scura finché non è scelta (`docs/DECISIONI.md`, 2026-12-04 (11)).
 > **[v4.698] (2026-12-04)** **Ogni seduta del piano si esegue dal vivo**: «Inizia l'attività» su una seduta senza scheda - le
 > ripetute, la soglia, il progressivo, il corri e cammina, i test, il nuoto, la camminata a ritmo, le salite, i WOD - scrive la sua
 > scheda dai numeri della seduta e la apre dal vivo, invece di «Scegli la scheda»; la settimana dopo la stessa seduta riusa la stessa
 > scheda (`docs/DECISIONI.md`, 2026-12-04 (7); `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`).
+> **[v4.699] (2026-12-04)** **Nelle ripetute il passo grande è quello della serie**: «Passo serie» (nel riscaldamento e nel
+> defaticamento «Passo medio»), i metri diviso il tempo della serie, e sotto «adesso 5:01»; e il passo istantaneo, nelle ripetute e
+> nella corsa, non passa più ai metri fra i punti quando il telefono tace la velocità per qualche secondo (`docs/DECISIONI.md`,
+> 2026-12-04 (8)).
+> **[v4.700] (2026-12-04)** **Sopra i blocchi di una scheda la leggenda dei colori**: Riscaldamento azzurro, Lavoro arancione,
+> Defaticamento verde, nella creazione e nella scheda salvata (`docs/DECISIONI.md`, 2026-12-04 (9)).
+> **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
+> lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
+> (`docs/DECISIONI.md`, 2026-12-04 (12)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

@@ -154,9 +154,14 @@ public final class GymPages {
 
         /** {@code /plans/new?sport=&scrive=&dopo=}: «Me lo scrive Myono» di Hyrox e CrossFit (25/11). */
         public String newPlanPicked(String sport, String scrive, String dopo, Map<String, Object> into) {
+            return newPlanPicked(sport, null, scrive, dopo, into);
+        }
+
+        /** Lo stesso, con un modello di Myono toccato dopo la scelta ({@code &modello=}). */
+        public String newPlanPicked(String sport, String modello, String scrive, String dopo, Map<String, Object> into) {
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(into);
-            String view = controller.newPlan(null, sport, null, scrive, dopo, model);
+            String view = controller.newPlan(null, sport, modello, scrive, dopo, model);
             into.putAll(model);
             return view;
         }

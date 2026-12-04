@@ -298,3 +298,45 @@ test('a window that is the last block finishes the workout with its rounds', () 
   assert.equal(s.results[0].g, 1);
   assert.equal(s.results[1].g, 1);
 });
+
+// 04/12, Luca nelle ripetute con l'iPhone in mano: il passo istantaneo ballava fra 4:30 e 7:00 su un 5:00. Il passo della
+// serie (i metri dal suo primo tratto diviso il tempo) e' quello su cui ci si regola, e non risente del braccio.
+function inASet() {
+  const s = started();
+  s.phase = 'step';
+  s.stepStartMs = T0;
+  s.stepStartM = 2000;
+  s.meters = 2012;
+  iv.noteCounted(s, T0 + 3000);
+  return s;
+}
+
+test('the pace of the set is its metres over its time, once it has some of both (04/12)', () => {
+  const s = inASet();
+  assert.equal(iv.stepPace(s, { t: T0 + 13000, meters: 2045 }, T0 + 13000), null, 'ten seconds are not a set pace yet');
+  assert.equal(iv.stepPace(s, { t: T0 + 3000, meters: 2012 }, T0 + 30000), null, 'no metres after the first, no pace');
+  assert.equal(iv.stepPace(s, { t: T0 + 63000, meters: 2212 }, T0 + 64000), '5:00', '200 m in a minute');
+});
+
+test('the metres from before START do not make the set faster (04/12)', () => {
+  // Il primo tratto dopo START porta 12 m, di cui quasi tutti corsi prima: il passo parte da lui.
+  const s = inASet();
+  assert.equal(s.stepFirstT, T0 + 3000);
+  assert.equal(s.stepFirstM, 2012);
+  s.meters = 2020;
+  iv.noteCounted(s, T0 + 6000);
+  assert.equal(s.stepFirstT, T0 + 3000, 'only the first one');
+  const before = iv.fresh(OWNER, PLAN);
+  before.phase = 'step';
+  before.stepStartMs = T0;
+  iv.noteCounted(before, T0 - 500);
+  assert.equal(before.stepFirstT, 0, 'a fix measured before START is not the start of the set');
+});
+
+test('the pace of the set is read at the last metre counted, not a second later (04/12)', () => {
+  // Il GPS conta un tratto quando supera la sua precisione: fra un tratto e l'altro i metri restano indietro, e il tempo no.
+  const s = inASet();
+  assert.equal(iv.stepPace(s, { t: T0 + 33000, meters: 2112 }, T0 + 36000), '5:00');
+  assert.equal(iv.stepPace(s, { t: T0 + 33000, meters: 2112 }, T0 + 43000), '6:40',
+    'standing still for ten seconds the set slows down');
+});
