@@ -22321,3 +22321,17 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .gym-revise .gym-revise-label { margin: 0; }
 .gym-revise textarea { width: 100%; }
 .gym-revise .gym-revise-send { align-self: stretch; justify-content: center; }
+
+/* ---------- Gli esercizi scelti dal catalogo per la scheda che scrive Myono (04/12) ----------
+   Righe con il nome e la X, il bottone del catalogo, e «Solo questi esercizi» quando c'è almeno una scelta. */
+.gym-picks { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.gym-picks .plan-q { margin: 0; }
+.gym-picked { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gym-picked:empty { display: none; }
+.gym-picked > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
+  padding-left: 16px; border: 1px solid var(--line-soft); border-radius: 12px; }
+.gym-picked-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gym-picks .gym-picks-open { align-self: stretch; justify-content: center; }
+/* «Solo questi esercizi» è una frase, non l'etichetta di un campo: niente maiuscoletto della regola dei moduli. */
+.gym-picks label.gym-only { display: flex; align-items: center; gap: 16px; min-height: 44px; margin: 0; font-size: 15px;
+  letter-spacing: 0; text-transform: none; color: var(--ink); }

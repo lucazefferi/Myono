@@ -1336,6 +1336,9 @@ informativo senza vendor lock-in.
 > delle parti («solo petto e braccia») la scheda allena solo quelle; le serie chieste per un esercizio o per tutti e il recupero
 > minimo e massimo ci sono. Sotto la proposta, «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» e «Rifai la proposta»: Myono
 > la rifà con quella richiesta (`docs/DECISIONI.md`, 2026-12-04 (15)).
+> **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
+> palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
+> 2026-12-04 (17)).
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
 > lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
 > (`docs/DECISIONI.md`, 2026-12-04 (12)).

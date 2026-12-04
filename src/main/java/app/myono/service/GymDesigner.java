@@ -197,6 +197,9 @@ public class GymDesigner {
             return GymDraft.problem(designed.errorKey());
         }
         Reading reading = check.read(designed.text(), brief);
+        if (reading != null) {
+            reading = reading.withPicked(brief.picked(), brief.onlyPicked());
+        }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
         if (reading == null || reading.sheets().size() != brief.cards()) {
             return GymDraft.problem("plan.write.error.notUsable");
@@ -386,6 +389,16 @@ public class GymDesigner {
                 + brief.focus().instruction());
         appendLine(text, brief.experience().instruction());
         appendLine(text, brief.place().instruction());
+        if (!brief.picked().isEmpty()) {
+            // Scelti dal catalogo (04/12): come gli esercizi nominati, ci sono per forza; con «Solo questi esercizi» sono
+            // tutta la scheda.
+            text.append("- They picked these exercises from the catalogue - BINDING, every one is in the cards and in"
+                    + " \"wanted\": ").append(String.join(", ", brief.picked())).append('\n');
+            if (brief.onlyPicked()) {
+                text.append("- ONLY THESE: the cards are made of exactly these exercises and nothing else, spread over"
+                        + " the cards by the muscles they train; the rule on 4 to 9 exercises does not apply.\n");
+            }
+        }
         if (brief.words() != null) {
             // Vincolanti (04/12): un esercizio nominato qui c'è, e una lista di esercizi è la scheda (CONTRACT, 7b).
             text.append("- In their own words, about these cards - BINDING, every exercise they name here is in the"
