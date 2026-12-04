@@ -145,4 +145,53 @@ class RunStepsTest {
         assertThat(obstacles.get(1).byTap()).isTrue();
         assertThat(RunSteps.CONTINUOUS).containsExactlyInAnyOrder(SportType.HYROX, SportType.CROSSFIT, SportType.OCR);
     }
+
+    /** Un blocco con il suo segno del tempo (V273). */
+    private static void timed(TrainingPlan plan, String catalogId, TrainingPlanBlock.Timing timing, Integer metres,
+            Integer seconds) {
+        TrainingPlanBlock block = plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        block.update(TrainingPlanBlock.Kind.WORK, metres != null ? TrainingPlanBlock.Measure.DISTANCE
+                : TrainingPlanBlock.Measure.TIME, null,
+                java.util.List.of(new TrainingPlanBlock.SetPlan(metres, seconds, null, null)), UUID::randomUUID);
+        block.name(catalogId);
+        block.time(timing);
+    }
+
+    /**
+     * Luca, 04/12: «Fai 40 lotto 4». La finestra di un AMRAP è a tocco e porta i giri; i blocchi dopo, fino a un blocco con
+     * un suo segno o di un altro tipo, sono il giro (anche una corsa: l'AMRAP dell'Hyrox ha i 300 m dentro); un EMOM è il suo
+     * minuto. Senza il segno niente cambia, e l'impronta delle schede di prima resta quella.
+     */
+    @Test
+    @DisplayName("AMRAP ed EMOM: la finestra, il giro dopo di lei, il minuto; senza segno nessun ruolo e la stessa impronta")
+    void theRolesOfAWod() {
+        TrainingPlan hyrox = new TrainingPlan(UUID.randomUUID(), ATHLETE, "AMRAP 15", SportType.HYROX);
+        timed(hyrox, null, TrainingPlanBlock.Timing.AMRAP, null, 900);
+        timed(hyrox, null, null, 300, null);
+        timed(hyrox, "own_burpee", null, null, null);
+        timed(hyrox, "own_burpee", TrainingPlanBlock.Timing.EMOM, null, 60);
+        timed(hyrox, "own_burpee", null, null, null);
+        java.util.List<RunSteps.Step> steps = RunSteps.of(hyrox).orElseThrow().steps();
+        assertThat(steps).extracting(RunSteps.Step::role).containsExactly(RunSteps.Role.AMRAP, RunSteps.Role.ROUND,
+                RunSteps.Role.ROUND, RunSteps.Role.EMOM, RunSteps.Role.NONE);
+        assertThat(steps.get(0).byTap()).as("la finestra dell'Hyrox non è una corsa a tempo").isTrue();
+        assertThat(steps.get(0).runs()).isFalse();
+
+        TrainingPlanBlock wrong = hyrox.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK);
+        wrong.update(TrainingPlanBlock.Kind.WORK, TrainingPlanBlock.Measure.DISTANCE, null,
+                java.util.List.of(new TrainingPlanBlock.SetPlan(400, null, null, null)), UUID::randomUUID);
+        wrong.time(TrainingPlanBlock.Timing.AMRAP);
+        assertThat(wrong.getTiming()).as("un AMRAP a metri non si scrive").isNull();
+
+        TrainingPlan plain = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Senza", SportType.HYROX);
+        timed(plain, null, null, null, 900);
+        timed(plain, "own_burpee", null, null, null);
+        RunSteps before = RunSteps.of(plain).orElseThrow();
+        assertThat(before.steps()).extracting(RunSteps.Step::role).containsOnly(RunSteps.Role.NONE);
+        TrainingPlan same = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Senza", SportType.HYROX);
+        timed(same, null, TrainingPlanBlock.Timing.AMRAP, null, 900);
+        timed(same, "own_burpee", null, null, null);
+        assertThat(RunSteps.of(same).orElseThrow().print()).as("il segno sposta i numeri: cambia l'impronta")
+                .isNotEqualTo(before.print());
+    }
 }

@@ -3053,10 +3053,11 @@ in `docs/prodotto/ALLENAMENTI-IN-ESECUZIONE.md`, le decisioni in `docs/DECISIONI
   nei loro campi (V272). Il cambio fra due blocchi sta dentro il blocco dopo (Luca, 03/12).* **Resta** dei mock 3a-3d di Luca
   (12/10): la stazione a ripetizioni con l'anello verso le ripetizioni, e TRANSIZIONE arancione, che con il cambio dentro il
   blocco dopo non c'è più - da confermare con Luca.
-- **Lotto 4: CrossFit e circuiti.** *Fatto in parte il 04/12 (DECISIONI 2026-12-04 (4)), con l'OCR, sulla pagina dell'Hyrox: gli
-  esercizi a tocco con il tempo che cresce (il For Time), la finestra a tempo che finisce da sola (l'AMRAP, «tempo scaduto»), la
-  corsa col GPS (il Murph), un tempo per blocco salvato.* **Resta** dei mock 4a-4d di Luca (12/10): GIRO COMPLETATO, il contatore
-  dei giri di un AMRAP (che vuole una colonna nella seduta), e l'EMOM, che la scheda non sa scrivere.
+- ~~**Lotto 4: CrossFit e circuiti.**~~ *Fatto il 04/12 (DECISIONI 2026-12-04 (4) e (5)), con l'OCR, sulla pagina dell'Hyrox: gli
+  esercizi a tocco con il tempo che cresce (il For Time, con STOP come «Termina WOD»), la corsa col GPS (il Murph), un tempo per
+  blocco salvato; e AMRAP ed EMOM come formato del blocco (V273): l'AMRAP con «Giro completato», «Tempo scaduto» e i giri
+  salvati, l'EMOM con «Fatto» e il riposo fino allo scoccare.* **Promemoria, dal 06/12**: togliere il lettore del corpo di prima
+  della V273 (`IntervalsBodyBefore`, `OPERAZIONI.md` §6.1quinquies), quando il registro non lo mostra più.
 - ~~**Lotto 5: lo schermo spento.**~~ *Fatto il 15/10 (DECISIONI 2026-10-15 (1)): su Android un servizio in primo piano
   senza `ACCESS_BACKGROUND_LOCATION`, su iPhone «mentre la usi» con la modalità in sottofondo; la pagina riprende i punti
   del telefono. **Arriva con un'app nuova**: da compilare (il workflow `mobile`, fermo per il pagamento di GitHub, o in

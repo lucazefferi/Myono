@@ -330,7 +330,12 @@ public class LiveWorkoutService {
      * I numeri di una serie delle ripetute dal vivo, misurati sul telefono: tutti null per una serie non arrivata (STOP
      * prima). I metri null anche senza GPS.
      */
-    public record StepMeasure(Integer timeS, Integer distanceM, Integer recoveryS) {
+    public record StepMeasure(Integer timeS, Integer distanceM, Integer recoveryS, Integer rounds) {
+
+        /** Una serie senza giri: le ripetute e le prove di prima della V273. */
+        public StepMeasure(Integer timeS, Integer distanceM, Integer recoveryS) {
+            this(timeS, distanceM, recoveryS, null);
+        }
     }
 
     /**
@@ -429,7 +434,8 @@ public class LiveWorkoutService {
             // Una serie non corsa non ha metri ne' recupero; i metri vogliono la distanza della corsa.
             boolean shape = step.timeS() != null || step.distanceM() == null && step.recoveryS() == null;
             boolean gps = step.distanceM() == null || run.distanceMeters() != null;
-            if (!time || !distance || !recovery || !shape || !gps) {
+            boolean rounds = step.rounds() == null || step.rounds() >= 0 && step.rounds() <= 999;
+            if (!time || !distance || !recovery || !shape || !gps || !rounds) {
                 return Optional.of(Refusal.INVALID);
             }
             seconds += (step.timeS() == null ? 0 : step.timeS()) + (step.recoveryS() == null ? 0 : step.recoveryS());
@@ -480,8 +486,14 @@ public class LiveWorkoutService {
             int index = 0;
             for (WorkoutBlockLog block : session.getBlocks()) {
                 for (WorkoutBlockRep rep : block.getReps()) {
+                    RunSteps.Role role = steps.get().steps().get(index).role();
                     StepMeasure measure = sent.steps().get(index++);
                     rep.measuredByPhone(measure.timeS(), credibleMeters(measure), measure.recoveryS());
+                    // I giri di un AMRAP (V273): sulla finestra e sui blocchi del giro, che la pagina manda con lo stesso numero.
+                    // Altrove un numero mandato a mano non si scrive: la forma della seduta la decide il server.
+                    if (measure.rounds() != null && (role == RunSteps.Role.AMRAP || role == RunSteps.Role.ROUND)) {
+                        rep.roundsDone(measure.rounds());
+                    }
                 }
             }
         }

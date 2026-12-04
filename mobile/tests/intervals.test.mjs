@@ -126,7 +126,7 @@ test('the save body has the keys the server reads, a row per set, and no positio
   const body = iv.saveBody(s, STEPS, T0 + 701000, false);
   assert.deepEqual(Object.keys(body).sort(), [...iv.SAVE_KEYS].sort());
   assert.equal(body.steps.length, STEPS.length);
-  assert.deepEqual(body.steps[2], { t: null, m: null, r: null }, 'una serie non arrivata e\' vuota');
+  assert.deepEqual(body.steps[2], { t: null, m: null, r: null, g: null }, 'una serie non arrivata e\' vuota (con i giri, V273)');
   assert.equal(body.distanceMeters, 2400);
   assert.equal(body.movingSeconds, 700);
   assert.equal(JSON.stringify(body).includes('45.43'), false);
@@ -245,4 +245,56 @@ test('in a Hyrox the next block starts at once, and the change counts in it', ()
   iv.endStep(plain, HYROX, T0 + 300000);
   iv.flowOn(plain, HYROX, false);
   assert.equal(plain.phase, 'between', 'nelle ripetute si aspetta START');
+});
+
+/**
+ * Luca, 04/12: «Fai 40 lotto 4». Un AMRAP: la finestra da 12 minuti conta i giri con «Giro completato» e finisce al suo tempo;
+ * i blocchi del giro dopo di lei non si eseguono uno per uno, e si salvano con gli stessi giri. Un EMOM: «Fatto» chiude il
+ * lavoro e il minuto continua; il minuto dopo parte allo scoccare, e il tempo del minuto è il lavoro.
+ */
+const WOD = [
+  { kind: 'WORK', work: 1, distanceM: null, durationS: 720, recoveryS: null, byTap: true, role: 'AMRAP' },
+  { kind: 'WORK', work: 2, distanceM: null, durationS: null, recoveryS: null, byTap: true, role: 'ROUND' },
+  { kind: 'WORK', work: 3, distanceM: null, durationS: null, recoveryS: null, byTap: true, role: 'ROUND' },
+  { kind: 'WORK', work: 4, distanceM: null, durationS: 60, recoveryS: null, byTap: true, role: 'EMOM' },
+  { kind: 'WORK', work: 5, distanceM: null, durationS: 60, recoveryS: null, byTap: true, role: 'EMOM' }
+];
+
+test('an AMRAP counts its rounds and skips the blocks of the round; an EMOM rests until the minute is up', () => {
+  const s = started();
+  iv.lap(s);
+  iv.lap(s);
+  iv.lap(s);
+  assert.equal(iv.isLast(s, WOD), false);
+  iv.endStep(s, WOD, T0 + 720000);
+  assert.equal(s.results[0].g, 3, 'i giri sulla finestra');
+  assert.deepEqual(s.results[1], { t: null, m: null, r: null, g: 3 }, 'e sui blocchi del giro');
+  assert.deepEqual(s.results[2], { t: null, m: null, r: null, g: 3 });
+  iv.flowOn(s, WOD, true);
+  assert.equal(s.index, 3, 'dopo la finestra il minuto, non il giro');
+  assert.equal(s.laps, 0, 'i giri ripartono');
+  assert.equal(s.stepStartMs, T0 + 720000);
+
+  iv.tapEmom(s, T0 + 762000);
+  assert.equal(iv.progress(s, WOD[3], T0 + 770000).reached, false, 'dopo «Fatto» il minuto continua');
+  iv.endStep(s, WOD, T0 + 781000);
+  assert.equal(s.results[3].t, 42, 'il tempo del minuto è il lavoro');
+  iv.flowOn(s, WOD, true);
+  assert.equal(s.stepStartMs, T0 + 780000, 'il minuto dopo parte allo scoccare, non quando lo script se ne accorge');
+  assert.equal(iv.isLast(s, WOD), true);
+
+  const body = iv.saveBody(s, WOD, T0 + 900000, false);
+  assert.deepEqual(body.steps.slice(0, 4).map((step) => step.g), [3, 3, 3, null]);
+  assert.deepEqual(Object.keys(body.steps[4]), ['t', 'm', 'r', 'g'], 'ogni serie porta i giri, anche vuoti');
+  assert.ok(iv.DRAFT_KEYS.includes('laps') && iv.DRAFT_KEYS.includes('tapAt'), 'i giri e «Fatto» restano nella copia');
+});
+
+test('a window that is the last block finishes the workout with its rounds', () => {
+  const only = [WOD[0], WOD[1]];
+  const s = started();
+  assert.equal(iv.isLast(s, only), true, 'dopo la finestra c\'è solo il giro');
+  iv.lap(s);
+  iv.stop(s, only, T0 + 720000);
+  assert.equal(s.results[0].g, 1);
+  assert.equal(s.results[1].g, 1);
 });

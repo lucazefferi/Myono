@@ -135,4 +135,39 @@ class TheLiveIntervalsPageTest {
                 .containsPattern("data-tap=\"yes\"[^>]*data-duration=\"720\"[^>]*>più giri possibile<");
         assertThat(page).contains("data-iv-flow=\"continuous\"").contains("CrossFit · Pronte");
     }
+
+    /**
+     * AMRAP ed EMOM dal vivo (V273, 04/12): la finestra si chiama «Più giri possibile», i blocchi del giro portano il loro
+     * ruolo, il minuto il suo, e le frasi di «Giro completato» e di «Fatto» sono nella pagina. Fino a questa prova nessuna resa
+     * aveva un passo AMRAP, e un'espressione rotta nel nome del passo fermava la pagina a metà senza che niente andasse rosso.
+     */
+    @Test
+    @DisplayName("AMRAP ed EMOM: la finestra col suo nome, il giro e il minuto col loro ruolo, le frasi dei due tocchi")
+    void anAmrapAndAnEmomRender() {
+        TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), UUID.randomUUID(), "AMRAP ed EMOM", SportType.CROSSFIT);
+        app.myono.model.TrainingPlanBlock window = plan.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK);
+        window.update(app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.TIME, null,
+                java.util.List.of(new app.myono.model.TrainingPlanBlock.SetPlan(null, 720, "più giri possibile", null)),
+                UUID::randomUUID);
+        window.time(app.myono.model.TrainingPlanBlock.Timing.AMRAP);
+        app.myono.model.TrainingPlanBlock round = plan.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK);
+        round.update(app.myono.model.TrainingPlanBlock.Kind.WORK, app.myono.model.TrainingPlanBlock.Measure.TIME, null,
+                java.util.List.of(new app.myono.model.TrainingPlanBlock.SetPlan(null, null, null, null)), UUID::randomUUID);
+        app.myono.model.TrainingPlanBlock minute = plan.addBlock(UUID.randomUUID(),
+                app.myono.model.TrainingPlanBlock.Kind.COOLDOWN);
+        minute.update(app.myono.model.TrainingPlanBlock.Kind.COOLDOWN, app.myono.model.TrainingPlanBlock.Measure.TIME,
+                app.myono.model.HyroxStation.WALL_BALLS,
+                java.util.List.of(new app.myono.model.TrainingPlanBlock.SetPlan(null, 60, null, null)), UUID::randomUUID);
+        Map<String, Object> model = new HashMap<>();
+        model.put("intervals", new LiveIntervals(plan.getId(), plan.getName(), SportType.CROSSFIT,
+                RunSteps.of(plan).orElseThrow()));
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("fullScreen", true);
+        String page = TemplatePages.main("training/live-intervals", model);
+        String list = TemplatePages.element(page, "data-iv-steps");
+        assertThat(list).contains("data-name=\"Più giri possibile\"").containsPattern("data-role=\"AMRAP\"[^>]*>più giri possibile<")
+                .contains("data-role=\"ROUND\"");
+        assertThat(page).as("le frasi dei due tocchi").contains(">Giro completato<").contains(">Fatto<")
+                .contains("Tempo scaduto · giri: {0}").contains("</main>");
+    }
 }

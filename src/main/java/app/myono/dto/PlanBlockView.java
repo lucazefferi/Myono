@@ -20,10 +20,16 @@ import app.myono.model.TrainingPlanBlock;
  */
 public record PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode,
         HyroxStation station, List<SetView> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId,
-        String exerciseEn) {
+        String exerciseEn, TrainingPlanBlock.Timing timing) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public PlanBlockView {
         sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+    }
+
+    /** Un blocco senza il segno del tempo (V273): quelli di prima, e le prove. */
+    public PlanBlockView(UUID id, TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure mode, HyroxStation station,
+            List<SetView> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId, String exerciseEn) {
+        this(id, kind, mode, station, sets, recoveryMeasure, catalogId, exerciseEn, null);
     }
 
     /** Un blocco con i recuperi a tempo: le schede di prima della V179, e le prove. */

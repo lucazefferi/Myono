@@ -60,6 +60,10 @@ public class WorkoutBlockRep {
     @Column(name = "from_lap")
     private Short fromLap;
 
+    /** I giri di un AMRAP (V273), o null. */
+    @Column(name = "rounds")
+    private Short rounds;
+
     /**
      * Se i numeri li ha misurati il telefono, con le ripetute dal vivo (V160, lotto 2): un giro dell'orologio li sostituisce
      * ({@link #fillFromLap}), perche' l'orologio misura meglio. Si toglie quando l'orologio ha dato il suo tempo.
@@ -124,6 +128,20 @@ public class WorkoutBlockRep {
         this.timeS = timeS;
         this.distanceM = distanceM;
         this.recoveryS = recoveryS;
+    }
+
+    /**
+     * I giri di un AMRAP fatti dal vivo con «Giro completato» (V273, 04/12): sulla finestra, e sui blocchi del giro, che non si
+     * eseguono uno per uno e sono fatti quanto i giri. Null fuori da un AMRAP.
+     */
+    public void roundsDone(int rounds) {
+        this.rounds = (short) Math.max(0, Math.min(999, rounds));
+        this.completed = true;
+        this.completedAt = this.completedAt == null ? Instant.now() : this.completedAt;
+    }
+
+    public Integer getRounds() {
+        return rounds == null ? null : rounds.intValue();
     }
 
     /**

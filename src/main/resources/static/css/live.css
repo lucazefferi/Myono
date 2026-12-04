@@ -622,6 +622,19 @@ button.live-iv-stop-top {
   white-space: nowrap;
   color: #fff;
 }
+/* Il giro di un AMRAP sotto il nome della finestra (04/12, V273): i blocchi che si ripetono, piccoli e a capo, perché sono tre o
+   quattro esercizi con quello che chiedono. */
+.live-iv-phase-how.is-round {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  text-wrap: balance;
+  color: #fff;
+  opacity: 0.8;
+}
 .live-iv:not([data-iv-state="step"]):not([data-iv-state="recovery"]) .live-iv-phase { display: none; }
 /* I due passi sotto la parte in corso (Luca, 12/10): l'obiettivo bianco e un poco piu' piccolo, il passo effettivo
    arancione e grosso. Caselle basse, perche' anello, scritta e due caselle stiano a 360 per 740. */

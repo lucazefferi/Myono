@@ -93,6 +93,7 @@ public class PlanBlocksForm {
         private String exercise;
         private String catalogId;
         private String recoveryMeasure;
+        private String timing;
         private List<SetRow> sets = new ArrayList<>();
 
         /**
@@ -228,6 +229,21 @@ public class PlanBlocksForm {
          */
         public String getExercise() {
             return exercise;
+        }
+
+        /** AMRAP, EMOM o vuoto (V273): come si usa il tempo del blocco; il servizio legge solo i due valori. */
+        public String getTiming() {
+            return timing;
+        }
+
+        public void setTiming(String timing) {
+            this.timing = timing;
+        }
+
+        /** Lo stesso blocco con il suo segno del tempo: per chi scrive le righe da un allenamento del catalogo. */
+        public BlockRow timed(app.myono.model.TrainingPlanBlock.Timing timing) {
+            this.timing = timing == null ? null : timing.name();
+            return this;
         }
 
         public void setExercise(String exercise) {

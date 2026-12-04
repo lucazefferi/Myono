@@ -20793,6 +20793,11 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   order: -2;
   margin: 0 0 16px;
 }
+/* «Come si usa il tempo» (V273, 04/12): AMRAP ed EMOM solo nei WOD e nei circuiti; altrove il server non lo scriverebbe. */
+.plan-block-fields .plan-block-timing { display: none; }
+:is(.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),
+  :has(> input[name="sport"][value="OCR"])), .plan-blocks:is([data-sport="HYROX"], [data-sport="CROSSFIT"], [data-sport="OCR"]))
+  .plan-block-fields .plan-block-timing { display: block; margin: 0 0 16px; }
 /* Nel CrossFit e nell'OCR, e nell'Hyrox fuori dalle stazioni, il «cosa» è l'esercizio: anche lui in cima. */
 :is(.plan-create-wizard, .plan-blocks) .plan-block-fields .plan-block-exercise { order: -1; margin-top: 0; }
 :is(.plan-create-wizard:is(:has(> input[name="sport"][value="HYROX"]), :has(> input[name="sport"][value="CROSSFIT"]),

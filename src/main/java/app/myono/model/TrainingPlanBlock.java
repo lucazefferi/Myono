@@ -101,6 +101,25 @@ public class TrainingPlanBlock {
     /** Al piu' tante serie per blocco ({@code chk_training_plan_block_sets_position}), come le ripetute della seduta. */
     public static final int MOST_SETS = 50;
 
+    /**
+     * Come si usa il tempo di un blocco a tempo (V273, 04/12, DA-FARE §40 lotto 4). {@code AMRAP}: la finestra di un «più giri
+     * possibile», un blocco senza stazione né esercizio, e i blocchi che lo seguono sono il giro; {@code EMOM}: un minuto (o la
+     * finestra scritta) con un esercizio dentro, finito il quale si riposa fino allo scadere. Un segno scritto e non una regola
+     * sulla forma: nell'Hyrox un blocco a tempo senza stazione è una corsa, e il vogatore del riscaldamento sembra un EMOM.
+     */
+    public enum Timing {
+        AMRAP, EMOM;
+
+        /** Se il segno vale su un blocco così: a tempo, e senza nome per l'AMRAP, con un nome per l'EMOM. */
+        public boolean fits(Measure measure, boolean named) {
+            return measure == Measure.TIME && (this == AMRAP ? !named : named);
+        }
+    }
+
+    /** Gli sport in cui un blocco porta il suo {@link Timing}: quelli dei WOD e dei circuiti. */
+    public static final java.util.Set<SportType> TIMED = java.util.EnumSet.of(SportType.CROSSFIT, SportType.HYROX,
+            SportType.OCR);
+
     /** Le due pastiglie del blocco: le serie si misurano in metri o a tempo. */
     public enum Measure {
         DISTANCE, TIME
@@ -213,6 +232,11 @@ public class TrainingPlanBlock {
      */
     @Column(name = "catalog_id", length = 80)
     private String catalogId;
+
+    /** Come si usa il suo tempo (V273): AMRAP, EMOM, o null per ogni altro blocco. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "timing", length = 5)
+    private Timing timing;
 
     /**
      * La misura dei recuperi delle serie (V179): le due pastiglie «Il recupero si misura a». Il modo, che fino alla V178
@@ -346,6 +370,18 @@ public class TrainingPlanBlock {
 
     public String getCatalogId() {
         return catalogId;
+    }
+
+    public Timing getTiming() {
+        return timing;
+    }
+
+    /**
+     * Il segno del tempo (V273), dopo la stazione e l'esercizio: un segno che il blocco non può portare - un AMRAP con un
+     * nome, un EMOM a metri - non si scrive.
+     */
+    public void time(Timing timing) {
+        this.timing = timing != null && timing.fits(measure, station != null || catalogId != null) ? timing : null;
     }
 
     /**

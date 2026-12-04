@@ -1050,6 +1050,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (2) — «Nascondi blocchi di corsa» nell'Hyrox e nell'OCR
 - 2026-12-04 (3) — Ogni scheda a blocchi a righe strette, e la scheda salvata è una bozza fino a «Salva modifiche»
 - 2026-12-04 (4) — Il CrossFit e l'OCR dal vivo, come l'Hyrox
+- 2026-12-04 (5) — AMRAP ed EMOM: «Giro completato», «Tempo scaduto», e il minuto che riposa fino allo scoccare
 
 ### Mobile e integrazioni
 
@@ -57768,3 +57769,44 @@ sedute dal vivo, e non è stata toccata qui.
 la regola dell'AMRAP e con il CrossFit fuori dagli sport), `onlyRunningAndTrail`, `TheLiveIntervalsPageTest.aCrossfitNamesItsRunOnly`
 («Corsa» solo sulla corsa - vista rossa con la regola dell'Hyrox). Nel browser, a 390 in Bento e Galassia: il For Time del catalogo
 creato, eseguito blocco per blocco con l'orologio fatto scorrere, e salvato come seduta di CrossFit con otto tempi.
+
+## 2026-12-04 (5) — AMRAP ed EMOM: «Giro completato», «Tempo scaduto», e il minuto che riposa fino allo scoccare
+
+Luca, 04/12: *«Fai 40 lotto 4»*: dei mock 4a-4d di ottobre restavano GIRO COMPLETATO e l'EMOM (DA-FARE §40). Il catalogo scriveva già
+AMRAP ed EMOM (lotto 2 del 24/11: la finestra «12:00 · più giri possibile» e poi gli esercizi di un giro, una volta; un blocco per
+minuto), ma dal vivo erano sbagliati tutti e due: dell'AMRAP si contavano i dodici minuti e **poi si facevano di nuovo gli esercizi
+del giro uno per uno**; nell'EMOM il tocco chiudeva il minuto e faceva partire subito il dopo, e **il riposo dentro il minuto si
+perdeva**. E nell'Hyrox la finestra di un AMRAP, senza stazione, era una corsa a tempo col GPS.
+
+**Un segno sul blocco, non una regola sulla forma** (V273, `training_plan_blocks.timing`): la forma inganna - nell'Hyrox un blocco a
+tempo senza stazione è una corsa, e il vogatore di cinque minuti del riscaldamento sembra un minuto di EMOM. L'AMRAP sta su un
+blocco a tempo senza nome, l'EMOM su un blocco a tempo con un esercizio o una stazione (`TrainingPlanBlock.Timing.fits`), solo nei
+WOD e nei circuiti; lo scrive il catalogo, lo sceglie l'atleta («Come si usa il tempo» nel blocco aperto), e le schede già scritte
+dal catalogo lo prendono con la migrazione, dall'allenamento da cui vengono (`from_workout`).
+
+**Cosa cambia dal vivo** (`RunSteps.Role`, `intervals.js`):
+- **AMRAP**: la finestra si chiama «Più giri possibile», a tocco e senza GPS anche nell'Hyrox; sotto il nome il giro; il bottone è
+  «Giro completato», e il conto sta sotto la cifra («di 12:00 · Giri: 3»). Allo scadere finisce da sola, con «Tempo scaduto · giri:
+  3»; ultima, chiude l'allenamento. **Il giro** sono i blocchi dello stesso tipo dopo la finestra, fino a un blocco con un formato suo
+  (`ROUND`): non si eseguono, non hanno la tacca né il posto in «2 di 3».
+- **EMOM**: «Fatto» chiude il lavoro e il minuto continua come riposo («Fatto in 0:40 · riposo»); il minuto dopo parte allo
+  scoccare, non quando lo script se ne accorge. Un secondo tocco chiude il minuto prima. Il tempo salvato è il lavoro.
+- **I giri si salvano** (`workout_block_reps.rounds`): la pagina li manda sulla finestra e sul giro (`g`), il server li scrive solo
+  dove la scheda dice che c'è un AMRAP, e la seduta dice «3 giri» al posto di «1/1».
+
+**Un campo nuovo nel corpo del salvataggio** rompe le pagine aperte prima (il lettore severo, `src/main/java/CLAUDE.md`): quello di
+prima si legge con un secondo lettore, da togliere dopo 48 ore (`OPERAZIONI.md` §6.1quinquies).
+
+**Un difetto trovato strada facendo, e la sua lezione.** Un nome di passo scritto con due condizioni in fila senza parentesi
+fermava la pagina dal vivo a metà (risposta troncata con 200): l'AMRAP era stato provato prima di quella modifica, l'EMOM no, e le
+prove della pagina non erano state rilanciate. Ora una prova rende un passo AMRAP (`anAmrapAndAnEmomRender`).
+
+**Cosa non si fa.** Il conto delle ripetizioni dentro un giro (un anello verso i 21 thruster); un EMOM di corsa (un blocco di corsa
+ogni minuto); il titolo della finestra nella riga della scheda resta il tipo («Lavoro · 12:00 · più giri possibile»).
+
+**Prove** (ognuna vista rossa col suo guasto): `RunStepsTest.theRolesOfAWod`, `LiveIntervalsAreCheckedSetBySetTest.theRoundsOfAnAmrap`,
+`TheIntervalsBodyCarriesTheRoundsTest`, `ABlockScheduleIsSavedWholeTest.theTimingIsKeptWhereItFits`,
+`TheWorkoutCatalogTest.theTimedWorksBecomeBlocks`, `TheLiveIntervalsPageTest.anAmrapAndAnEmomRender`, e in
+`mobile/tests/intervals.test.mjs` il giro saltato, i giri, il minuto che riposa. La migrazione applicata sul PostgreSQL locale. Nel
+browser, in Bento e Galassia: l'AMRAP e l'EMOM del catalogo creati, eseguiti col tempo fatto scorrere, e l'AMRAP salvato con tre
+giri sulla finestra e sul giro.

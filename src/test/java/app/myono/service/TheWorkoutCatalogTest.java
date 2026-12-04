@@ -369,6 +369,8 @@ class TheWorkoutCatalogTest {
         assertThat(rows).hasSize(4).hasSize(WorkoutCatalog.blocksOf(amrap));
         assertThat(rows.get(0).byTime()).isTrue();
         assertThat(rows.get(0).getExercise()).as("il blocco del tempo non nomina niente").isNull();
+        assertThat(rows.get(0).getTiming()).as("ed è la finestra dell'AMRAP (V273)").isEqualTo("AMRAP");
+        assertThat(rows.subList(1, 4)).as("il giro non ha un segno suo").allSatisfy(row -> assertThat(row.getTiming()).isNull());
         assertThat(rows.get(0).getSets()).singleElement().satisfies(set -> {
             assertThat(set.getAmount()).isEqualTo("12:00");
             assertThat(set.getTarget()).isEqualTo("più giri possibile");
@@ -414,6 +416,8 @@ class TheWorkoutCatalogTest {
             assertThat(set.getReps()).isEqualTo("8");
         });
         assertThat(minutes.get(6).getExercise()).isEqualTo("Burpee");
+        assertThat(minutes).as("ogni finestra è un minuto di EMOM (V273)").allSatisfy(row -> assertThat(row.getTiming())
+                .isEqualTo("EMOM"));
     }
 
     @Test

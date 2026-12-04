@@ -124,7 +124,7 @@ public class WorkoutBlocks {
                 // «Più giri possibile»: il blocco che dice il tempo, poi i passi di un giro, una volta. Un blocco non
                 // contiene blocchi (V149), e quanti giri verranno non lo sa nessuno prima.
                 rows.add(BlockRow.uniform(part.kind(), 1, null, part.amrapS(), say("workoutCatalog.amrap", locale), null,
-                        null));
+                        null).timed(TrainingPlanBlock.Timing.AMRAP));
                 part.steps().forEach(step -> rows.add(row(part.kind(), 1, step, null, null, how)));
                 continue;
             }
@@ -189,7 +189,7 @@ public class WorkoutBlocks {
         if (everyS != null) {
             String inside = metres == null ? target
                     : metres + " m" + (target == null ? "" : " · " + target);
-            row = BlockRow.uniform(kind, sets, null, everyS, inside, null, null);
+            row = BlockRow.uniform(kind, sets, null, everyS, inside, null, null).timed(TrainingPlanBlock.Timing.EMOM);
         } else {
             row = BlockRow.uniform(kind, sets, metres, seconds, target, restS, null);
         }

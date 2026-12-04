@@ -764,6 +764,17 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1quinquies AMRAP ed EMOM (V273, dal 04/12/2026)
+
+Una colonna vuota su `training_plan_blocks` (`timing`: AMRAP, EMOM o niente) e una su `workout_block_reps` (`rounds`, i giri di
+un AMRAP), con i loro `CHECK`, e due `UPDATE` che danno il segno ai blocchi delle schede già scritte dagli allenamenti AMRAP ed
+EMOM del catalogo (`training_plans.from_workout`): poche righe, sotto un `lock_timeout` di cinque secondi. **Niente da fare a
+mano.** **Dopo il rilascio:** il corpo delle ripetute dal vivo ha i giri (`g`) in ogni serie, e il lettore severo rifiuterebbe
+quello di una pagina aperta prima: lo legge `LiveWorkoutController.IntervalsBodyBefore` (`INTERVALS_READER_BEFORE`), con la riga
+`Live intervals sent with the body of before V273` nel registro. **Si toglie dal 06/12**, 48 ore dopo il deploy `SUCCESS` (la vita
+della copia sul telefono), quando nel registro la riga non compare più: il lettore, il record, la riga e il caso «quello di
+prima» di `TheIntervalsBodyCarriesTheRoundsTest` (DECISIONI 2026-12-04 (5)).
+
 ### 6.1quater Ripetizioni e chili delle serie di un blocco (V272, dal 03/12/2026)
 
 Due colonne in più, vuote, su `training_plan_block_sets` (`reps`, `weight_kg`) e la loro copia su `workout_block_reps`

@@ -174,6 +174,14 @@ public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distan
         return BlockFields.measure(distanceM, durationS, uniform() ? reps.size() : 1);
     }
 
+    /**
+     * I giri di un AMRAP fatti dal vivo (V273), per la testata della carta al posto di «1/1»: «4 giri». Null fuori da un
+     * AMRAP.
+     */
+    public Integer rounds() {
+        return reps.stream().map(WorkoutBlockRepView::rounds).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
     /** Le ripetute spuntate, per il «2/6» della testata della carta. */
     public long done() {
         return reps.stream().filter(WorkoutBlockRepView::completed).count();
