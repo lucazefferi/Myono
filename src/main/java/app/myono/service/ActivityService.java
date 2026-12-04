@@ -341,6 +341,35 @@ public class ActivityService {
     }
 
     /**
+     * I numeri di una foto su una seduta fatta nell'app - dal vivo, a blocchi, con «Esegui» - che nessun dispositivo ha
+     * misurato (04/12, Luca, con le ripetute registrate dal vivo e gli screen di Garmin della stessa corsa: <i>«se io carico
+     * gli screen su un allenamento vuol dire che sono di quello, devono andare su quello»</i>). Come un orologio che si
+     * unisce ({@link DuplicateWorkoutMerge#enrich}): distanza, tempo e passo del telefono lasciano il posto a quelli dello
+     * screen, il resto riempie quello che manca, e la riga resta della seduta - la fonte, l'inizio, le serie spuntate.
+     * Una seconda foto della stessa corsa prende il posto della prima ({@link DuplicateWorkoutMerge#rereadFrom}).
+     *
+     * @return false quando non è una seduta dell'app, o un dispositivo ci si è unito nel frattempo e vince lui
+     */
+    @Transactional
+    public boolean photoOnTheAppSession(UUID userId, UUID activityId, NewActivity read) {
+        Activity activity = requireOwned(activityId, userId);
+        if (!Activity.SOURCE_IN_APP.equals(activity.getSource()) || measuredBySomething(userId, activityId)) {
+            return false;
+        }
+        sources.ensurePrimary(activity);
+        // Una seconda foto della stessa corsa vince sulla prima; sulla palestra no, perché il tempo è della scheda.
+        if (photoObservationOf(userId, activityId) != null
+                && !SportType.STRENGTH.id().equals(activity.getSportType())) {
+            DuplicateWorkoutMerge.rereadFrom(activity, read);
+        } else {
+            DuplicateWorkoutMerge.enrich(activity, read);
+        }
+        sources.record(userId, activityId, read);
+        changed(userId, activity);
+        return true;
+    }
+
+    /**
      * I numeri di una foto su un allenamento che un dispositivo ha misurato (01/11, Luca: <i>«ho caricato screen ma non ha
      * voluto integrare i dati mancanti solo perché alcuni lo aveva già»</i>): solo quello che il dispositivo ha lasciato
      * vuoto - il battito, la cadenza, la potenza, il dislivello, la dinamica di corsa - e mai una sua cifra. La foto resta
