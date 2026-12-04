@@ -44,7 +44,9 @@ import app.myono.model.SportType;
  * @param illustration il disegno di RepDB (24/11), o null. Prima i nostri del CrossFit, che free-exercise-db non ha;
  *                     poi, lo stesso giorno, tutti quelli che in RepDB hanno un equivalente o una variante vicina, al
  *                     posto della foto, per avere uno stile solo; e i {@code repdb}, con il loro id. Null solo sui
- *                     sedici di free-exercise-db senza equivalente, che tengono la loro foto
+ *                     quindici di free-exercise-db senza equivalente, che tengono la loro foto. Dal 04/12 un disegno
+ *                     può essere nostro: l'id con il prefisso {@code own-} (il thruster con kettlebell), che non viene da
+ *                     RepDB
  */
 public record CatalogExercise(String id, String source, String nameIt, String nameEn, List<String> aliases,
         List<String> searchWords, Pattern pattern, Equipment equipment, Level level, Role role, int technique,
@@ -80,7 +82,7 @@ public record CatalogExercise(String id, String source, String nameIt, String na
      */
     public static final String DRAWINGS = "/img/esercizi/disegni/";
 
-    /** Dove stanno le foto di free-exercise-db, da sempre: dal 24/11 solo i sedici senza un disegno in RepDB. */
+    /** Dove stanno le foto di free-exercise-db, da sempre: dal 24/11 solo quelli senza un disegno (quindici dal 04/12). */
     public static final String PHOTOS = "/img/esercizi/";
 
     /**

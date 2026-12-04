@@ -102,7 +102,7 @@ class EveryCatalogPhotoIsThereTest {
         assertThat(squat.thumbnail(1)).isEqualTo(CatalogExercise.DRAWINGS + "mini/Barbell_Squat-1.webp");
 
         List<CatalogExercise> photos = CATALOG.all().stream().filter(exercise -> exercise.illustration() == null).toList();
-        assertThat(photos).as("i sedici senza un equivalente in RepDB").isNotEmpty()
+        assertThat(photos).as("i quindici senza un disegno (sedici fino al 04/12)").isNotEmpty()
                 .allMatch(exercise -> CatalogExercise.PHOTO_SOURCE.equals(exercise.source()))
                 .allMatch(exercise -> exercise.picture(0).equals(CatalogExercise.PHOTOS + exercise.id() + "-0.webp"));
         assertThat(CatalogExercise.DRAWINGS).startsWith(CatalogExercise.PHOTOS).isNotEqualTo(CatalogExercise.PHOTOS);

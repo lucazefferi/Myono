@@ -1046,6 +1046,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (8) — L'Hyrox: ripetizioni e chili nei loro campi, la scheda riempita dal catalogo, e l'esecuzione dal vivo con un tempo per blocco
 - 2026-12-03 (9) — «Crea nuova scheda» nel menu, per ogni disciplina
 - 2026-12-03 (10) — Una scheda si legge a righe chiuse: niente recupero nell'Hyrox e nell'OCR, ogni stazione e ogni esercizio con le sue caselle
+- 2026-12-04 (1) — Appena scritta, tutta la scheda in una schermata
+- 2026-12-04 (2) — «Nascondi blocchi di corsa» nell'Hyrox e nell'OCR
 
 ### Mobile e integrazioni
 
@@ -57628,3 +57630,61 @@ salvataggio), `AScheduleOfEverySportTest.theBlocksArriveClosed` e `theTitleIsThe
 con le carte aperte di prima), le prove del catalogo e del salvataggio spostate sul recupero. Nel browser: la simulazione scritta
 da Myono a righe chiuse, e le carte aperte di wall ball, slitta e corsa, in Bento e Galassia; la scheda salvata chiusa.
 
+
+## 2026-12-04 (1) — Appena scritta, tutta la scheda in una schermata
+
+Luca, 04/12, sulle righe chiuse del giorno prima (10): *«Troppo lunga utente deve scorrere troppo per leggere tutto, quella va bene
+per visualizzazione dopo averla salvata ma subito dopo la creazione voglio un modo per vedere tutto in una singola schermata di
+cell»*. Una simulazione di Hyrox sono diciotto blocchi: a 72 punti l'uno, più di due schermate.
+
+**Cosa cambia.** Nella creazione, una scheda che arriva scritta (da Myono, da un modello, da una foto: più di un blocco e nessun
+rifiuto) si apre con le righe strette (`is-glance` su `[data-plan-create-block-list]`, `plan/new.html`): un riquadro solo, una
+riga da 28 punti per blocco con la miniatura da 24, il nome e la misura sulla stessa linea, un filo fra le righe, senza spunta né
+freccia. Diciotto blocchi fanno 531 punti, e stanno con «Modifica i blocchi» in un telefono da 360 per 740. **Sono le stesse
+carte, non una copia**: il tocco su una riga toglie la vista stretta e apre quella carta, «Modifica i blocchi» la toglie, «Vedi
+tutto il circuito» (il WOD, l'attività: `plan.noun.glance.*`) la rimette chiudendo le carte, «+ Aggiungi blocco» la toglie (`app.js`, `glance`). La scheda salvata resta a
+righe intere, come chiesto.
+
+**E la corsa ha il suo disegno** (Luca, lo stesso giorno: *«Riscaldamento deve avere icona corrispondente, se è corsa. E guarda se
+nel db di esercizi c'è immagine della corsa, in quel caso metti anche quella affianco»*): nell'Hyrox ogni blocco senza stazione, nel
+CrossFit e nell'OCR un blocco senza esercizio misurato in metri - il riscaldamento di corsa del CrossFit aveva la sagoma del
+CrossFit. **Il catalogo degli esercizi non ha un disegno della corsa** (nessun esercizio corsa, tapis roulant o jogging fra i 282, né
+fra i disegni di RepDB che abbiamo), e Luca ne ha mandati quattro nello stile dei disegni: *«Prendi una di queste per la corsa»*.
+Il secondo corridore è `img/blocchi/corsa.webp` (256 punti), nella casella di ogni blocco di corsa, **su uno sfondo sabbia
+poco saturo** (`#EFE4D6`) al posto dell'azzurro dei disegni (Luca: *«fai un colore di fondo diverso così si distingue dalle
+stazioni, valuta te che colore ma non troppo saturo»*): nell'Hyrox corse e stazioni si alternano, e con lo stesso fondo le righe si
+confondevano. **Non è un esercizio del
+catalogo, di proposito**: un esercizio «corsa» lì comparirebbe nelle ricerche della palestra e nel catalogo che legge il coach.
+Un blocco a tempo senza esercizio del CrossFit (un AMRAP) resta con la sagoma del suo sport. **E il thruster con kettlebell**,
+l'unica foto vera fra i disegni nelle righe del CrossFit, ha il disegno che Luca ha mandato (*«Thruster con kettlebell»*, poi
+*«Migliora definizione e risoluzione»*): ripulito dalla cattura - lo sfondo uniforme, i contorni affilati, la misura del catalogo -
+ed entrato nel catalogo con un id nostro (`own-kettlebell-thruster`, `docs/lavoro/CATALOGO-ESERCIZI.md`). Le due immagini restano
+quanto le catture permettono: la figura del thruster era alta 240 pixel.
+
+**L'eccezione scritta.** Le righe strette non hanno i 44 punti di un bersaglio né la misura delle righe di elenco della casa: sono
+un'anteprima da leggere, e qualunque punto di una riga porta alle righe intere (la miniatura lì non apre la foto). Senza script i
+due comandi non ci sono e il tocco apre la carta dov'è.
+
+**Prove**: `AScheduleOfEverySportTest.theTitleIsTheExercise` (la scheda scritta arriva stretta, con i due comandi - vista rossa
+senza la classe), `theBlocksStepLooksLikeTheGym` (una scheda da scrivere no) e `aCrossfitBlockNamesItsExercise` (il riscaldamento di
+corsa del CrossFit ha il disegno della corsa - vista rossa senza la regola). Nel browser: Hyrox a 390 e a 360×740, CrossFit, in
+Bento e Galassia; il tocco su una riga e il ritorno alla vista stretta.
+
+## 2026-12-04 (2) — «Nascondi blocchi di corsa» nell'Hyrox e nell'OCR
+
+Luca, 04/12: *«Per Hyrox e ocr serve un bottone "nascondi blocchi di corsa" che fa sparire i blocchi poi diventa "rimetti blocchi di
+corsa" e riappaiono così utente può vedere solo le stazioni»*, e poco dopo: *«I blocchi di corsa possono essere anche a tempo non
+solo in metri»*.
+
+**Cosa cambia.** Nella creazione e nella scheda salvata dell'Hyrox e dell'OCR, sopra i blocchi, «Nascondi blocchi di corsa»
+(`plan-blocks :: runsToggle`): l'elenco prende `hides-runs` e i blocchi segnati `data-run-block` spariscono; il bottone diventa
+«Rimetti blocchi di corsa». **Un blocco di corsa** è un blocco senza stazione né esercizio, a metri o a tempo
+(`BlockRow.runs`); lo script rifà il segno quando cambia la stazione o l'esercizio. Nella riga, nell'Hyrox e nell'OCR un blocco
+così ha il disegno della corsa anche a tempo; nel CrossFit no, perché lì un blocco a tempo senza esercizio è la finestra di un
+AMRAP.
+
+**Cosa non si fa.** È solo la vista: i blocchi nascosti restano nel modulo e si salvano, e ricaricando la pagina tornano tutti.
+Senza script il bottone non c'è.
+
+**Prove**: `AScheduleOfEverySportTest.theTitleIsTheExercise` (il bottone e il segno sui tre blocchi di corsa, non sulle stazioni -
+vista rossa senza il segno) e `AStationKeepsOnlyItsBoxesTest.theMissingBoxes` (la regola, a metri e a tempo).

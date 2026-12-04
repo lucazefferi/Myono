@@ -133,6 +133,14 @@ class AStationKeepsOnlyItsBoxesTest {
         assertThat(PlanBlocksForm.BlockRow.uniform(TrainingPlanBlock.Kind.WORK, 1, 400, null, "2:00", null, null)
                 .missingFields()).as("una corsa del WOD resta com'è").isEmpty();
         assertThat(SportType.OCR.namesAnExercise()).as("l'OCR nomina un esercizio, dal 03/12").isTrue();
+        // «Nascondi blocchi di corsa» (04/12): una corsa è un blocco senza stazione né esercizio, a metri o a tempo («I blocchi
+        // di corsa possono essere anche a tempo non solo in metri»).
+        assertThat(PlanBlocksForm.BlockRow.uniform(TrainingPlanBlock.Kind.WORK, 1, 1000, null, null, null, null).runs()).isTrue();
+        assertThat(PlanBlocksForm.BlockRow.uniform(TrainingPlanBlock.Kind.WORK, 1, null, 300, null, null, null).runs())
+                .as("cinque minuti di corsa").isTrue();
+        assertThat(PlanBlocksForm.BlockRow.uniform(TrainingPlanBlock.Kind.WORK, 1, 25, null, null, null, "SLED_PUSH").runs())
+                .isFalse();
+        assertThat(thruster.runs()).as("un esercizio non è una corsa").isFalse();
         for (HyroxStation station : HyroxStation.values()) {
             assertThat(WorkoutCatalog.stationOf(station.exerciseId())).as("la strada inversa").isEqualTo(station);
             assertThat(EXERCISES.withPhotos(station.exerciseId())).as("%s ha la sua immagine", station).isNotNull();

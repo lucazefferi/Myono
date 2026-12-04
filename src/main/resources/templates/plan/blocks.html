@@ -136,9 +136,13 @@
                  CrossFit, la spunta di «Duplica» - e dentro i campi di sempre. Aperta da sé quando è l'unica, dopo un
                  rifiuto (tutte: la frase dice il blocco), e dopo un comando sul blocco (blockOpen, dal controller). I campi
                  chiusi partono con il modulo lo stesso: il salvataggio da solo li manda tutti. */-->
-            <ol class="plan-read-list plan-blocks-list"
+            <div class="plan-glance-commands" th:if="${plan.sport().name() == 'HYROX' or plan.sport().name() == 'OCR'}">
+                <button th:replace="~{fragments/plan-blocks :: runsToggle}">Hide the running blocks</button>
+            </div>
+            <ol class="plan-read-list plan-blocks-list" data-block-list
                 th:with="stationOnTop=${plan.sport().name() == 'HYROX'}, scheduleSport=${plan.sport()}">
-                <li class="plan-block-li" th:each="row, it : ${blocksTyped.blocks}" th:id="'blocco-' + ${it.index}">
+                <li class="plan-block-li" th:each="row, it : ${blocksTyped.blocks}" th:id="'blocco-' + ${it.index}"
+                    th:attr="data-run-block=${row.runs()} ? 'true' : null">
                     <input type="hidden" th:if="${row.id != null}" th:name="'blocks[' + ${it.index} + '].id'" th:value="${row.id}">
                     <details class="plan-create-exercise-card plan-read-item plan-block-item" data-block-fold
                              th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},

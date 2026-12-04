@@ -305,6 +305,17 @@ public class PlanBlocksForm {
         }
 
         /**
+         * Se il blocco è una corsa nell'Hyrox o nell'OCR: niente stazione e niente esercizio, a metri o a tempo (04/12, Luca: «I
+         * blocchi di corsa possono essere anche a tempo non solo in metri»). È quello che «Nascondi blocchi di corsa» toglie
+         * dalla vista (Luca: «così utente può vedere solo le stazioni»); lo script la rifà quando cambia la stazione o
+         * l'esercizio (app.js, markLoad). Nel CrossFit un blocco a tempo senza esercizio è la finestra di un AMRAP, e lì il
+         * bottone non c'è.
+         */
+        public boolean runs() {
+            return blank(station).isEmpty() && blank(exercise).isEmpty();
+        }
+
+        /**
          * Le caselle che una stazione non ha, e {@code has-station}, che toglie il campo «Esercizio» (un blocco ha un nome
          * solo): le stesse classi di {@link #missingFields}, che lo script legge dall'opzione scelta. Vuoto senza stazione.
          */

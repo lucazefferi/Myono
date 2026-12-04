@@ -299,7 +299,8 @@ class AScheduleOfEverySportTest {
                 .contains("plan-create-add-exercise").contains("Aggiungi blocco").contains("data-plan-create-block-template")
                 .contains("data-plan-create-back").contains(">Crea l&#39;attività<")
                 .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
-        assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start");
+        assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start")
+                .as("e una scheda da scrivere non ha la vista stretta (04/12)").doesNotContain("is-glance");
         assertThat(TemplatePages.element(step, "data-plan-create-block-template"))
                 .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[")
                 .as("e nasce lavoro, con il suo colore").contains("data-block-kind=\"WORK\"")
@@ -490,6 +491,17 @@ class AScheduleOfEverySportTest {
         // 03/12: la scheda scritta da Myono arriva chiusa (prima si apriva il primo blocco), e nella riga di una stazione c'è
         // la sua immagine dal catalogo, in quella di una corsa la sagoma della corsa.
         assertThat(page).as("i blocchi chiusi").doesNotContainPattern("data-plan-create-block-row\\s+open=");
+        // 04/12, Luca: «subito dopo la creazione voglio un modo per vedere tutto in una singola schermata di cell»: la scheda
+        // scritta arriva con le righe strette, e «Modifica i blocchi» le allarga.
+        assertThat(TemplatePages.element(page, "data-plan-create-block-list")).as("la vista stretta")
+                .startsWith("<div class=\"plan-create-exercise-list is-glance\"");
+        // E «Nascondi blocchi di corsa» (04/12, Luca: «così utente può vedere solo le stazioni»): i blocchi di corsa hanno il
+        // loro segno, le stazioni no.
+        assertThat(page).contains(">Nascondi blocchi di corsa<").contains("data-show-label=\"Rimetti blocchi di corsa\"");
+        assertThat(java.util.regex.Pattern.compile("data-plan-create-block-row[^>]*data-run-block").matcher(page).results()
+                .count()).as("riscaldamento e due corse; non le stazioni, non lo stampo").isEqualTo(3);
+        assertThat(page).containsPattern("data-plan-glance=\"off\">Modifica i blocchi<")
+                .containsPattern("data-plan-glance=\"on\"\\s+hidden");
         assertThat(TemplatePages.element(page, "summary class=\"plan-create-exercise-summary has-thumb\""))
                 .as("la prima riga è il riscaldamento: la sagoma della corsa").contains("exercise-thumb is-run");
         assertThat(page).as("i wall ball con la loro immagine").containsPattern(
@@ -615,6 +627,16 @@ class AScheduleOfEverySportTest {
         String wizard = TemplatePages.main("plan/new", chosen);
         assertThat(texts(wizard, "data-block-summary-name")).containsExactly("Thruster con bilanciere", "Lavoro", "Lavoro");
         assertThat(texts(wizard, "data-block-summary-what")).startsWith("21 × 43 kg", "12:00 · più giri possibile");
+        // 04/12, Luca: «Riscaldamento deve avere icona corrispondente, se è corsa»: nel CrossFit un blocco senza esercizio a
+        // metri è una corsa, e ha la sagoma della corsa; uno a tempo (un AMRAP) quella del CrossFit.
+        circuit.getBlocks().add(0, PlanBlocksForm.BlockRow.uniform(Kind.WARMUP, 1, 800, null, "6:35/km", null, null));
+        Map<String, Object> warmed = new HashMap<>();
+        server.newPlan("CROSSFIT", "crossfit_for_time", warmed);
+        String withRun = TemplatePages.main("plan/new", warmed);
+        // Il disegno della corsa (04/12, «Prendi una di queste per la corsa»), che c'è davvero fra i file serviti.
+        assertThat(TemplatePages.element(withRun, "data-block-thumb-run")).as("il riscaldamento di corsa")
+                .contains("src=\"/img/blocchi/corsa.webp\"");
+        assertThat(java.nio.file.Path.of("src/main/resources/static/img/blocchi/corsa.webp")).exists();
         assertThat(wizard).containsOnlyOnce("id=\"exercise-names\"");
         assertThat(TemplatePages.element(wizard, "data-block-field=\"exercise\""))
                 .contains("name=\"blocks[0].exercise\"").contains("value=\"Thruster con bilanciere\"");

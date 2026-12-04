@@ -20749,7 +20749,74 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* Le righe dei blocchi strette (03/12, «troppo dispersivo»): la miniatura da 56 fa l'altezza, con otto punti sopra e
    sotto, e fra una riga e l'altra otto punti invece di sedici. Una scheda di Hyrox sono venti righe. */
 .plan-create-exercise-summary.has-thumb { min-height: 72px; padding-block: 8px; }
-[data-plan-create-block-list]:has(.plan-create-exercise-summary.has-thumb) { gap: 8px; }
+[data-plan-create-block-list]:not(.is-glance):has(.plan-create-exercise-summary.has-thumb) { gap: 8px; }
+/* TUTTA LA SCHEDA IN UNA SCHERMATA (04/12, Luca: «Troppo lunga [...] subito dopo la creazione voglio un modo per vedere tutto
+   in una singola schermata di cell»): nella creazione una scheda arrivata scritta ha le righe strette (is-glance, scritta dal
+   server, tolta e rimessa da app.js) - un riquadro solo, una riga da 28 punti per blocco con la miniatura da 24, il nome e
+   la misura sulla stessa linea, un filo fra le righe; niente spunta e niente freccia. Una carta aperta resta la carta di
+   sempre. È l'eccezione scritta alle righe di elenco della casa e ai 44 punti di un bersaglio: un'anteprima da leggere, in
+   cui ogni riga riporta alle righe intere. Diciotto blocchi di una simulazione di Hyrox fanno 531 punti, che stanno con
+   «Modifica i blocchi» nello schermo di un telefono da 360 per 740. */
+[data-plan-create-block-list].is-glance {
+  gap: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+[data-plan-create-block-list].is-glance > details.plan-create-exercise-card:not([open]) {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-plan-create-block-list].is-glance > details.plan-create-exercise-card:not([open]):last-child { border-bottom: 0; }
+[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 28px;
+  padding: 0;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+  grid-template-columns: 24px minmax(0, 1fr);
+}
+[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary::after,
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-block-pick { display: none; }
+[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb {
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 16px; height: 16px; }
+/* Nella vista stretta la miniatura non apre la foto: tutta la riga riporta alle righe intere. */
+[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb { pointer-events: none; }
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+}
+[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta {
+  flex: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+/* I due comandi della vista stretta ci sono con lo script: senza, il tocco apre la carta dov'è. E «Nascondi blocchi di
+   corsa» (04/12) accanto, a sinistra: l'elenco con hides-runs non mostra i blocchi di corsa (data-run-block). */
+.plan-glance-commands { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 8px; }
+.plan-glance-commands .plan-runs-toggle { width: auto; margin-right: auto; }
+.hides-runs > [data-run-block] { display: none; }
+.plan-glance-commands .plan-glance-toggle { width: auto; }
+@media (scripting: none) {
+  .plan-glance-commands { display: none; }
+}
+
 /* La scheda salvata, con i blocchi chiusi come nella creazione (03/12): le stesse righe, lo stesso passo (.plan-blocks-list,
    sopra, da 16 a 8). */
 .plan-blocks-list > .plan-block-li { scroll-margin-top: 90px; }

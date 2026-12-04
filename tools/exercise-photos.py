@@ -48,6 +48,10 @@ def sources(exercise):
     """La cartella e gli indirizzi delle immagini di un esercizio, nell'ordine dei numeri dei file: il disegno vince
     sulla foto, come in CatalogExercise.picture; nessuno se non ne ha."""
     drawing = exercise.get("illustration")
+    if drawing and drawing["repdb"].startswith("own-"):
+        # Un disegno nostro (04/12, il thruster con kettlebell mandato da Luca): i file sono nel repository, e RepDB non
+        # l'ha. Non si scarica niente.
+        return DRAWINGS, []
     if drawing:
         poses = ("start", "peak") if drawing["poses"] == 2 else ("main",)
         return DRAWINGS, [REPDB.format(id=drawing["repdb"], pose=pose) for pose in poses]

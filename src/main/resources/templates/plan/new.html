@@ -183,14 +183,38 @@
                 <th:block th:if="${scheduleSport != null and scheduleSport.namesAnExercise()}">
                     <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
                 </th:block>
-                <div class="plan-create-exercise-list" data-plan-create-block-list th:attr="data-most=${mostBlocks}">
+                <!--/* TUTTA LA SCHEDA IN UNA SCHERMATA (04/12, Luca: «Troppo lunga utente deve scorrere troppo per leggere tutto
+                     [...] subito dopo la creazione voglio un modo per vedere tutto in una singola schermata di cell»): una
+                     scheda che arriva scritta - da Myono, da un modello, da una foto - si apre con le righe dei blocchi strette
+                     (is-glance: una riga sottile per blocco, la miniatura piccola, il nome e la misura sulla stessa linea, in
+                     un riquadro solo). Sono le stesse carte, non una copia: toccando una riga la vista torna quella di sempre e
+                     la carta si apre (app.js), e «Vedi tutto il circuito» (plan.noun.glance.*) la riporta stretta. Senza script il tocco apre la carta
+                     dov'è, e i due comandi non ci sono. Una scheda da scrivere (un blocco solo) o rifiutata si apre com'era. */-->
+                <th:block th:with="glance=${blocksTyped.blocks.size() > 1 and builderError == null}">
+                <div class="plan-glance-commands">
+                    <!--/* «Nascondi blocchi di corsa» (04/12, Luca: «Per Hyrox e ocr [...] così utente può vedere solo le
+                         stazioni»): toglie dalla vista i blocchi di corsa (data-run-block, BlockRow.runs) e diventa «Rimetti
+                         blocchi di corsa». Solo vista: i blocchi nascosti restano nel modulo e si salvano. */-->
+                    <th:block th:if="${scheduleSport.name() == 'HYROX' or scheduleSport.name() == 'OCR'}">
+                        <button th:replace="~{fragments/plan-blocks :: runsToggle}">Hide the running blocks</button>
+                    </th:block>
+                    <button class="btn btn-secondary btn-sm plan-glance-toggle" type="button" data-plan-glance="off"
+                            th:attr="hidden=${glance} ? null : 'hidden'" th:text="#{plan.glance.edit}">Edit the blocks</button>
+                    <button class="btn btn-secondary btn-sm plan-glance-toggle" type="button" data-plan-glance="on"
+                            th:attr="hidden=${glance} ? 'hidden' : null"
+                            th:text="#{${'plan.noun.glance.' + scheduleSport.planNoun()}}">See the whole circuit</button>
+                </div>
+                <div class="plan-create-exercise-list" data-plan-create-block-list th:attr="data-most=${mostBlocks}"
+                     th:classappend="${glance} ? 'is-glance'">
                     <details class="plan-create-exercise-card" data-plan-create-block-row
                              th:each="row, it : ${blocksTyped.blocks}"
                              th:attr="open=${(it.first and it.size == 1) or builderError != null} ? 'open' : null,
-                                      data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind}">
+                                      data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
+                                      data-run-block=${row.runs()} ? 'true' : null">
                         <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(${row}, ${it.index}, ${it.size})}"></th:block>
                     </details>
                 </div>
+                </th:block>
                 <!--/* «Duplica» (26/10): c'e' quando un blocco e' spuntato (il foglio di stile), e copia in fondo, nello stesso
                      ordine, i blocchi spuntati (app.js). */-->
                 <button class="btn btn-secondary plan-blocks-duplicate" type="button" data-block-duplicate

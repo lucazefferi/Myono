@@ -124,6 +124,11 @@ e per i nomi italiani.
   nel piè di pagina; niente ridistribuzione come raccolta (il repository resta privato) e niente modelli generativi.
   ~~Restano col manubrio, di proposito, quelli che RepDB disegna diversi (toes to bar, hollow hold, swing americano, stacco
   sumo con tirata alta, girata e spinta con manubrio) e quelli che non ha~~ (`docs/DECISIONI.md` 2026-11-24).
+- **Dal 04/12 un disegno può essere nostro** (Luca, con il disegno di un thruster con kettlebell nello stesso stile: *«Thruster
+  con kettlebell»*, poi *«Migliora definizione e risoluzione»*): `illustration.repdb` con il prefisso `own-`
+  (`own-kettlebell-thruster`, una posa) dice che il file è nel repository e non viene da RepDB; `tools/exercise-photos.py` non lo
+  scarica. Il disegno è ripulito da una cattura (sfondo uniforme, contorni affilati, 480 e 256 punti). Le foto di
+  `Kettlebell_Thruster` se ne sono andate: le foto restano a quindici esercizi.
 - **Dal 24/11, nello stesso giorno, uno stile solo e un'immagine per ogni esercizio** (*«Sostituisci tutte le immagini
   realistiche per avere un solo stile»*, *«Ogni esercizio deve avere un immagine correlata SEMPRE»*): 188 dei 204 hanno
   il disegno di RepDB - i 134 di free-exercise-db con l'equivalente esatto, le 19 varianti vicine, i 16 nostri di prima e

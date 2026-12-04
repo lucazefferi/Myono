@@ -1294,6 +1294,13 @@ informativo senza vendor lock-in.
 > dice sulla riga della serie, senza il passo. Sostituisce
 > la riga «REC» per l'Hyrox del 26/10 e la riga «Rip/kg» sotto la serie della v4.689 per le stazioni (`docs/DECISIONI.md`,
 > 2026-12-03 (10)).
+> **[v4.692] (2026-12-04)** **Appena scritta, la scheda si legge in una schermata**: nella creazione una scheda scritta da Myono,
+> da un modello o da una foto arriva con una riga stretta per blocco (immagine, nome, misura); toccandone una, o «Modifica i
+> blocchi», si torna alle righe intere, e «Vedi tutto il circuito» (il WOD, l'attività) la richiude. La scheda salvata resta a righe intere
+> (`docs/DECISIONI.md`, 2026-12-04 (1)).
+> **[v4.693] (2026-12-04)** **Nell'Hyrox e nell'OCR, «Nascondi blocchi di corsa»**: sopra i blocchi, toglie dalla vista le corse
+> (a metri o a tempo) e lascia le stazioni e gli esercizi; poi diventa «Rimetti blocchi di corsa». Solo vista: salvando non si perde
+> niente (`docs/DECISIONI.md`, 2026-12-04 (2)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

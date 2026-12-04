@@ -266,6 +266,12 @@
     </div>
 </th:block>
 
+<!--/* «Nascondi blocchi di corsa» / «Rimetti blocchi di corsa» (04/12), nella creazione e sulla scheda salvata dell'Hyrox e
+     dell'OCR: le due frasi viaggiano sul bottone, e lo script cambia la classe hides-runs sull'elenco dei blocchi. */-->
+<button th:fragment="runsToggle" class="btn btn-secondary btn-sm plan-runs-toggle" type="button" data-plan-runs
+        th:attr="data-hide-label=#{plan.runs.hide}, data-show-label=#{plan.runs.show}"
+        th:text="#{plan.runs.hide}">Hide the running blocks</button>
+
 <!--/*
   Il sommario di un blocco, la riga che si legge a carta chiusa: nella creazione guidata (newBlockCard) e, dal 03/12, sulla
   scheda salvata (plan/blocks.html) - Luca: «schede devono uscire pronte fatte viste così senza blocchi aperti dopodiché
@@ -287,16 +293,25 @@
     <!--/* LA RIGA SI LEGGE A COLPO D'OCCHIO (03/12, Luca: «deve essere visualizzata rapidamente con solo le righe di ogni
          blocco [...] per le stazioni nome esercizio con foto da db di esercizi kg e rep»): nell'Hyrox, nel CrossFit e nell'OCR la
          miniatura dell'esercizio - la stazione è un esercizio del catalogo (HyroxStation.exerciseId) - e per una corsa
-         la sua sagoma, nella stessa casella da 56, così i nomi si incolonnano. Lo script la cambia con la stazione. */-->
+         la sua sagoma - nell'Hyrox e nell'OCR ogni blocco senza stazione né esercizio, a metri o a tempo, nel CrossFit uno
+         senza esercizio misurato in metri (a tempo è la finestra di un AMRAP), come il riscaldamento di corsa (04/12, Luca: «Riscaldamento deve avere icona corrispondente, se è corsa»): il
+         catalogo degli esercizi non ha un disegno della corsa -, nella stessa casella da 56, così i nomi si incolonnano. Lo script la cambia con la stazione. */-->
     <span class="plan-block-thumb" data-block-thumb th:if="${thumbed}"
           th:attr="data-block-thumb-id=${photo == null} ? '' : ${photo.id()}">
         <span data-block-thumb-photo th:with="writtenOnly=${photo == null and row != null and !#strings.isEmpty(row.exercise)}"
               th:attr="hidden=${photo == null and !writtenOnly} ? 'hidden' : null"><th:block
               th:if="${photo != null or writtenOnly}"><th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block></th:block></span>
         <span class="exercise-thumb is-run" data-block-thumb-run aria-hidden="true"
-              th:with="glyph=${hyrox} ? 'sport-running' : ${'sport-' + scheduleSport.name().toLowerCase()}"
+              th:with="ranBy=${row != null and #strings.isEmpty(row.exercise) and #strings.isEmpty(row.station)
+                               and !row.byTime() and measured},
+                       glyph=${hyrox or scheduleSport.name() == 'OCR' or ranBy} ? 'sport-running' : ${'sport-' + scheduleSport.name().toLowerCase()}"
               th:attr="hidden=${photo != null or (row != null and !#strings.isEmpty(row.exercise))} ? 'hidden' : null">
-            <th:block th:replace="~{fragments/icons :: icon(${glyph})}"></th:block>
+            <!--/* La corsa ha il suo disegno, nello stile di quelli degli esercizi ma su un fondo sabbia, che la stacca dalle
+                 stazioni (04/12, Luca: «Prendi una di queste per la corsa», poi «un colore di fondo diverso»): un'immagine
+                 sola, fuori dal catalogo - un esercizio «corsa» lì finirebbe nelle ricerche della
+                 palestra e nel catalogo del coach. Il WOD a tempo resta con la sagoma del suo sport. */-->
+            <img th:if="${glyph == 'sport-running'}" alt="" width="56" height="56" loading="lazy" th:src="@{/img/blocchi/corsa.webp}">
+            <th:block th:unless="${glyph == 'sport-running'}"><th:block th:replace="~{fragments/icons :: icon(${glyph})}"></th:block></th:block>
         </span>
     </span>
     <span class="plan-create-exercise-summary-copy">

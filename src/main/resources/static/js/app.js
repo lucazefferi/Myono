@@ -8109,6 +8109,10 @@ window.myonoDito = (function () {
     MISSING.forEach(function (name) { fields.classList.toggle(name, missing.indexOf(name) >= 0); });
     var takes = chosen && chosen.value ? chosen.hasAttribute('data-takes-load') : !!named;
     fields.classList.toggle('takes-load', takes);
+    // Un blocco di corsa (BlockRow.runs): niente stazione e niente esercizio, a metri o a tempo. «Nascondi blocchi di corsa»
+    // lo toglie dalla vista; sulla scheda salvata il segno sta sulla riga dell'elenco attorno alla carta.
+    var holder = card.closest('.plan-block-li') || card;
+    holder.toggleAttribute('data-run-block', !(chosen && chosen.value) && !named);
     markThumb(card, chosen && chosen.value ? chosen.getAttribute('data-exercise-id') || '' : null, !!named);
   }
 
@@ -8150,6 +8154,42 @@ window.myonoDito = (function () {
       var row = target.closest && target.closest('[data-plan-create-block-row], [data-block-fold]');
       if (row) summarise(row);
     });
+  });
+
+  // Tutta la scheda in una schermata (04/12): la vista stretta delle righe (is-glance, app.css). «Modifica i blocchi» la
+  // toglie, «Vedi tutto il circuito» (il WOD, l'attività) la rimette chiudendo le carte; il tocco su una riga stretta la toglie e apre quella carta
+  // (il click prosegue, e la <details> si apre da sé).
+  function glance(list, on) {
+    list.classList.toggle('is-glance', on);
+    if (on) rows(list).forEach(function (row) { row.open = false; });
+    var form = list.closest('form') || document;
+    form.querySelectorAll('[data-plan-glance]').forEach(function (button) {
+      button.hidden = (button.getAttribute('data-plan-glance') === 'on') === on;
+    });
+  }
+
+  // «Nascondi blocchi di corsa» / «Rimetti blocchi di corsa» (04/12): la classe hides-runs sull'elenco dei blocchi, e la
+  // frase del bottone dall'altra.
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('[data-plan-runs]');
+    if (!toggle) return;
+    var form = toggle.closest('form') || document;
+    var list = form.querySelector('[data-plan-create-block-list], [data-block-list]');
+    if (!list) return;
+    var hiding = list.classList.toggle('hides-runs');
+    toggle.textContent = toggle.getAttribute(hiding ? 'data-show-label' : 'data-hide-label');
+  });
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-plan-glance]');
+    if (button) {
+      var form = button.closest('form') || document;
+      var list = form.querySelector('[data-plan-create-block-list]');
+      if (list) glance(list, button.getAttribute('data-plan-glance') === 'on');
+      return;
+    }
+    var summary = event.target.closest && event.target.closest('[data-plan-create-block-list].is-glance > details > summary');
+    if (summary && !event.target.closest('.plan-block-pick')) glance(summary.closest('[data-plan-create-block-list]'), false);
   });
 
   // Il tipo scelto passa alla carta: il colore lo decide il foglio di stile da data-block-kind.
@@ -8308,6 +8348,8 @@ window.myonoDito = (function () {
     if (rows(blocks).length >= most) return;
     var fresh = stamp.content.firstElementChild.cloneNode(true);
     rows(blocks).forEach(function (other) { other.open = false; });
+    // Un blocco nuovo si scrive nelle righe intere: la vista stretta se ne va (04/12).
+    if (blocks.classList.contains('is-glance')) glance(blocks, false);
     blocks.appendChild(fresh);
     renumber(blocks);
     fresh.open = true;
