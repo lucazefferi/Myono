@@ -402,4 +402,79 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(hyrox.getSport()).isEqualTo(SportType.RUNNING);
         assertThat(sled.getStation()).isNull();
     }
+
+    /**
+     * «Salva modifiche» → «Applica a questa» (04/12, Luca: «salvando deve chiedere se crearne una nuova con le modifiche o
+     * applicare le modifiche a quella»): la pagina manda la scheda intera, nel suo ordine. Un blocco con il suo id si
+     * riscrive al suo posto, una riga senza id è un blocco nuovo, uno che il modulo non porta se ne va.
+     */
+    @Test
+    @DisplayName("«Applica a questa»: la scheda intera si riscrive, nell'ordine del modulo, per id")
+    void theDraftIsAppliedWhole() {
+        TrainingPlanBlock cooldown = plan.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.COOLDOWN);
+        UUID stranger = UUID.randomUUID();
+        PlanBlocksForm draft = form("Ripetute nuove",
+                row(work.getId(), "WORK", "DISTANCE", null, set("1000", "4:30/km", "90"), set("1000", "4:30/km", "")),
+                row(null, "WORK", "DISTANCE", null, set("400", "", "")),
+                row(warmup.getId(), "WARMUP", "DISTANCE", null, set("3000", "facile", "")),
+                row(warmup.getId(), "WORK", "DISTANCE", null, set("200", "", "")),
+                row(stranger, "COOLDOWN", "TIME", null, set("10:00", "", "")));
+
+        assertThat(service.rewriteBlocks(ATHLETE, PLAN, draft)).isEmpty();
+        assertThat(plan.getName()).isEqualTo("Ripetute nuove");
+        List<TrainingPlanBlock> blocks = plan.getBlocks();
+        assertThat(blocks).as("cinque righe, cinque blocchi; il defaticamento che il modulo non porta è tolto").hasSize(5)
+                .noneMatch(block -> block.getId().equals(cooldown.getId()));
+        assertThat(blocks.get(0).getId()).as("il lavoro primo, con il suo id").isEqualTo(work.getId());
+        assertThat(plans(blocks.get(0))).hasSize(2).allMatch(one -> one.distanceM() == 1000);
+        assertThat(blocks.get(1).getId()).as("una riga senza id è un blocco nuovo").isNotIn(work.getId(), warmup.getId());
+        assertThat(plans(blocks.get(1)).get(0).distanceM()).isEqualTo(400);
+        assertThat(blocks.get(2).getId()).as("il riscaldamento terzo, riscritto").isEqualTo(warmup.getId());
+        assertThat(plans(blocks.get(2)).get(0).distanceM()).isEqualTo(3000);
+        assertThat(blocks.get(3).getId()).as("lo stesso id una seconda volta è un blocco nuovo")
+                .isNotEqualTo(warmup.getId());
+        assertThat(blocks.get(4).getId()).as("un id che non è della scheda non si trova").isNotEqualTo(stranger);
+        assertThat(blocks.get(4).getKind()).isEqualTo(TrainingPlanBlock.Kind.COOLDOWN);
+    }
+
+    @Test
+    @DisplayName("«Applica a questa» rifiutato non scrive niente, e un blocco almeno resta")
+    void aRefusedDraftWritesNothing() {
+        PlanBlocksForm draft = form("Nome nuovo", row(work.getId(), "WORK", "DISTANCE", null, set("1000", "", "")),
+                row(null, "WORK", "TIME", null, set("1000", "", "")));
+
+        assertThat(service.rewriteBlocks(ATHLETE, PLAN, draft)).contains("plan.blocks.error.duration");
+        assertThat(draft.getRefusedAt()).as("la frase dice il blocco").isEqualTo(new app.myono.dto.BlockFields.Where(2, 1, "1000"));
+        assertThat(plan.getName()).isEqualTo("Ripetute");
+        assertThat(plan.getBlocks()).extracting(TrainingPlanBlock::getId).containsExactly(warmup.getId(), work.getId());
+
+        assertThat(service.rewriteBlocks(ATHLETE, PLAN, form("Ripetute"))).contains("plan.blocks.error.keepOne");
+        assertThat(plan.getBlocks()).hasSize(2);
+        assertThat(service.rewriteBlocks(UUID.randomUUID(), PLAN, form("Altrui", row(null, "WORK", "DISTANCE", null,
+                set("1", "", ""))))).as("la scheda di un altro non si trova").isEmpty();
+        assertThat(plan.getName()).isEqualTo("Ripetute");
+    }
+
+    @Test
+    @DisplayName("«Crea una nuova»: la bozza nasce scheda nuova dello stesso sport, e quella aperta resta com'era")
+    void theDraftBecomesANewSchedule() {
+        PlanBlocksForm draft = form("Ripetute bis", row(work.getId(), "WORK", "DISTANCE", null, set("800", "", "")),
+                row(warmup.getId(), "WARMUP", "DISTANCE", null, set("1500", "", "")));
+
+        TrainingPlanService.BlocksCreated created = service.copyBlocks(ATHLETE, PLAN, draft);
+        assertThat(created.planId()).isNotNull().isNotEqualTo(PLAN);
+        org.mockito.ArgumentCaptor<TrainingPlan> saved = org.mockito.ArgumentCaptor.forClass(TrainingPlan.class);
+        Mockito.verify(repository).save(saved.capture());
+        TrainingPlan copy = saved.getValue();
+        assertThat(copy.getSport()).isEqualTo(SportType.RUNNING);
+        assertThat(copy.getName()).isEqualTo("Ripetute bis");
+        assertThat(copy.getBlocks()).extracting(TrainingPlanBlock::getId).as("blocchi suoi, non quelli di partenza")
+                .doesNotContain(work.getId(), warmup.getId());
+        assertThat(plans(copy.getBlocks().get(0)).get(0).distanceM()).isEqualTo(800);
+        assertThat(plan.getName()).isEqualTo("Ripetute");
+        assertThat(plan.getBlocks()).extracting(TrainingPlanBlock::getId).containsExactly(warmup.getId(), work.getId());
+
+        assertThat(service.copyBlocks(UUID.randomUUID(), PLAN, draft).planId()).as("la scheda di un altro non si copia")
+                .isNull();
+    }
 }

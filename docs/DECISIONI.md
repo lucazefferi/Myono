@@ -1048,6 +1048,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-03 (10) — Una scheda si legge a righe chiuse: niente recupero nell'Hyrox e nell'OCR, ogni stazione e ogni esercizio con le sue caselle
 - 2026-12-04 (1) — Appena scritta, tutta la scheda in una schermata
 - 2026-12-04 (2) — «Nascondi blocchi di corsa» nell'Hyrox e nell'OCR
+- 2026-12-04 (3) — Ogni scheda a blocchi a righe strette, e la scheda salvata è una bozza fino a «Salva modifiche»
 
 ### Mobile e integrazioni
 
@@ -57692,3 +57693,49 @@ Senza script il bottone non c'è.
 
 **Prove**: `AScheduleOfEverySportTest.theTitleIsTheExercise` (il bottone e il segno sui tre blocchi di corsa, non sulle stazioni -
 vista rossa senza il segno) e `AStationKeepsOnlyItsBoxesTest.theMissingBoxes` (la regola, a metri e a tempo).
+
+## 2026-12-04 (3) — Ogni scheda a blocchi a righe strette, e la scheda salvata è una bozza fino a «Salva modifiche»
+
+Luca, 04/12, viste le righe strette della creazione: *«Voglio questa stessa visualizzazione per tutte le schede in app, anche
+schede palestra, ovunque e cliccando i singoli blocchi si aprono. Lasciandoli gli altri chiusi sopra o sotto, il blocco si può
+modificare e salvare in tempo reale con appositi bottoni, e un bottone "salva modifiche" che appare solo quando si modifica
+qualcosa, salvando deve chiedere se crearne una nuova con le modifiche o applicare le modifiche a quella»*. Alle due domande:
+**«Bozza fino a Salva»**, e *«Schede salvate e creazione, poi in esecuzione rimane come ora»*.
+
+**Cosa c'era prima.** La scheda salvata di un altro sport aveva carte sue, a righe intere, e si salvava da sola a ogni campo
+(dal 09/10): ogni comando - una serie, un blocco, Duplica, Elimina - era un bottone del modulo che salvava e ricaricava la pagina.
+Non c'era un momento in cui decidere se le modifiche andavano su questa scheda o su una nuova, e la vista stretta (1) c'era solo
+appena scritta.
+
+**Cosa cambia.** Un editor solo per i blocchi, `plan-blocks :: blocksEditor`, nella creazione e nella scheda salvata: righe
+strette, un blocco aperto alla volta (il tocco su una riga chiude quello aperto), «Nascondi blocchi di corsa» dove c'è. Il
+blocco aperto ha **«Fatto»**, che lo chiude tenendo quello che c'è scritto, e **«Annulla»**, che lo rimette com'era quando si è
+aperto (`app.js`, una copia della carta al `toggle`). Tolti «Modifica i blocchi» e «Vedi tutto il circuito» della (1): con un
+blocco aperto alla volta non servono. Sulla scheda salvata **niente parte da solo**: al primo cambio compare la barra
+«Salva modifiche» della casa, e il suo bottone apre un foglio, *«Dove vanno le modifiche?»*, con **«Applica a questo circuito»**
+(la scheda, il WOD, l'attività: le frasi seguono `planNoun`) e **«Crea un nuovo circuito»**. Il modulo parte allora, intero, con
+`saveAs`: `this` lo riscrive (`TrainingPlanService.rewriteBlocks`: un blocco con il suo id si riscrive al suo posto, una riga
+senza id è un blocco nuovo, uno che il modulo non porta se ne va, l'ordine è quello del modulo; un id doppio o di un'altra scheda
+è un blocco nuovo), `new` crea una scheda con quelle righe e porta lì (`copyBlocks`, con le regole e il tetto della creazione),
+e quella aperta resta com'era. Un rifiuto torna alla scheda com'era scritta, con la frase e la barra già fuori. Lasciando la pagina
+con modifiche in sospeso il browser chiede. Nella scheda salvata dell'Hyrox il titolo non è più una tendina: è la riga della
+creazione, e la stazione sta in cima ai campi, come lì.
+
+**Un difetto trovato strada facendo.** La X di una serie e «+ Aggiungi sessione» della scheda salvata erano ancora comandi del
+server: in bozza lo script li avrebbe fermati e avrebbe aperto la scelta, cioè un «+» che chiede dove salvare. Ora sono quelli
+della creazione, e la regola sta nel `CLAUDE.md` dell'interfaccia: in quel modulo nessun `name="command"`.
+
+**Cosa non si fa, e perché.**
+- **La palestra non è ancora così.** La creazione della palestra e la sua scheda salvata hanno carte e salvataggi loro (ogni
+  esercizio si salva da solo, con la storia dei carichi legata all'id): portarle nella bozza è il lavoro dopo, non questo.
+- **La strada di prima resta, senza `saveAs`**: una pagina aperta prima del rilascio salva ancora a ogni campo e manda i suoi
+  comandi; si toglie quando una pagina così non può più esistere.
+- **Senza script** il salva in fondo applica a questa scheda; i comandi di un blocco non ci sono.
+- **L'esecuzione** (il tracker, la corsa e l'Hyrox dal vivo) resta com'era, come chiesto.
+
+**Prove**: `ABlockScheduleIsSavedWholeTest.theDraftIsAppliedWhole` (tenere, togliere, aggiungere, riordinare, l'id doppio e
+quello estraneo - vista rossa senza il riordino e senza il controllo dell'id doppio), `aRefusedDraftWritesNothing`,
+`theDraftBecomesANewSchedule`; `AScheduleOfEverySportTest.theDraftIsSavedWhereItWasChosen` (le due strade del controller e i
+rifiuti - vista rossa con «this» sulla strada di prima) e `theBlocksAreOneForm` (nessun comando del server nel modulo - vista
+rossa con un comando rimesso). Nel browser, Hyrox a 390 in Bento e Galassia: la modifica fa uscire la barra, «Crea» porta a una
+scheda nuova e lascia la vecchia a 101 kg, «Annulla» rimette il blocco, un blocco aggiunto e «Applica» salvano diciannove righe.

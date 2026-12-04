@@ -183,59 +183,7 @@
                 <th:block th:if="${scheduleSport != null and scheduleSport.namesAnExercise()}">
                     <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
                 </th:block>
-                <!--/* TUTTA LA SCHEDA IN UNA SCHERMATA (04/12, Luca: «Troppo lunga utente deve scorrere troppo per leggere tutto
-                     [...] subito dopo la creazione voglio un modo per vedere tutto in una singola schermata di cell»): una
-                     scheda che arriva scritta - da Myono, da un modello, da una foto - si apre con le righe dei blocchi strette
-                     (is-glance: una riga sottile per blocco, la miniatura piccola, il nome e la misura sulla stessa linea, in
-                     un riquadro solo). Sono le stesse carte, non una copia: toccando una riga la vista torna quella di sempre e
-                     la carta si apre (app.js), e «Vedi tutto il circuito» (plan.noun.glance.*) la riporta stretta. Senza script il tocco apre la carta
-                     dov'è, e i due comandi non ci sono. Una scheda da scrivere (un blocco solo) o rifiutata si apre com'era. */-->
-                <th:block th:with="glance=${blocksTyped.blocks.size() > 1 and builderError == null}">
-                <div class="plan-glance-commands">
-                    <!--/* «Nascondi blocchi di corsa» (04/12, Luca: «Per Hyrox e ocr [...] così utente può vedere solo le
-                         stazioni»): toglie dalla vista i blocchi di corsa (data-run-block, BlockRow.runs) e diventa «Rimetti
-                         blocchi di corsa». Solo vista: i blocchi nascosti restano nel modulo e si salvano. */-->
-                    <th:block th:if="${scheduleSport.name() == 'HYROX' or scheduleSport.name() == 'OCR'}">
-                        <button th:replace="~{fragments/plan-blocks :: runsToggle}">Hide the running blocks</button>
-                    </th:block>
-                    <button class="btn btn-secondary btn-sm plan-glance-toggle" type="button" data-plan-glance="off"
-                            th:attr="hidden=${glance} ? null : 'hidden'" th:text="#{plan.glance.edit}">Edit the blocks</button>
-                    <button class="btn btn-secondary btn-sm plan-glance-toggle" type="button" data-plan-glance="on"
-                            th:attr="hidden=${glance} ? 'hidden' : null"
-                            th:text="#{${'plan.noun.glance.' + scheduleSport.planNoun()}}">See the whole circuit</button>
-                </div>
-                <div class="plan-create-exercise-list" data-plan-create-block-list th:attr="data-most=${mostBlocks}"
-                     th:classappend="${glance} ? 'is-glance'">
-                    <details class="plan-create-exercise-card" data-plan-create-block-row
-                             th:each="row, it : ${blocksTyped.blocks}"
-                             th:attr="open=${(it.first and it.size == 1) or builderError != null} ? 'open' : null,
-                                      data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
-                                      data-run-block=${row.runs()} ? 'true' : null">
-                        <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(${row}, ${it.index}, ${it.size})}"></th:block>
-                    </details>
-                </div>
-                </th:block>
-                <!--/* «Duplica» (26/10): c'e' quando un blocco e' spuntato (il foglio di stile), e copia in fondo, nello stesso
-                     ordine, i blocchi spuntati (app.js). */-->
-                <button class="btn btn-secondary plan-blocks-duplicate" type="button" data-block-duplicate
-                        th:text="#{plan.blocks.duplicate}">Duplicate the ticked blocks</button>
-                <p class="alert alert-error" role="alert" data-block-duplicate-full hidden
-                   th:text="#{plan.blocks.error.duplicateFull}">They do not all fit.</p>
-                <!--/* E «Elimina» (28/10): toglie le carte spuntate, come «Rimuovi blocco» una per una e senza domanda - la
-                     scheda non e' ancora salvata. Tutte spuntate no: una resta. */-->
-                <button class="btn btn-danger plan-blocks-delete-picked" type="button" data-block-delete-picked
-                        th:text="#{plan.blocks.deletePicked}">Delete the ticked blocks</button>
-                <p class="alert alert-error" role="alert" data-block-keep-one hidden
-                   th:text="#{plan.blocks.error.keepOne}">At least one block stays.</p>
-                <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-block>
-                    <span class="plan-new-plus" aria-hidden="true">+</span>
-                    <span th:text="#{plan.createWizard.addBlock}">Add block</span>
-                </button>
-                <template data-plan-create-block-template>
-                    <details class="plan-create-exercise-card" data-plan-create-block-row data-block-kind="WORK">
-                        <th:block th:replace="~{fragments/plan-blocks :: newBlockCard(null, null, 2)}"></th:block>
-                    </details>
-                </template>
+                <th:block th:replace="~{fragments/plan-blocks :: blocksEditor(${blocksTyped.blocks})}">The blocks.</th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>

@@ -756,9 +756,15 @@ public class TrainingPlanController {
     @PostMapping("/plans/{planId}/blocks")
     public String saveBlocks(@PathVariable UUID planId, @ModelAttribute app.myono.dto.PlanBlocksForm form,
             @RequestParam(name = "command", required = false) String command,
+            @RequestParam(name = "saveAs", required = false) String saveAs,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
+        // «Salva modifiche» (04/12): la scheda intera, applicata a questa o in una nuova. Senza saveAs è una pagina aperta
+        // prima del rilascio, che salva ancora da sola a ogni campo: la strada di prima, finché una pagina così può esistere.
+        if ("new".equals(saveAs) || "this".equals(saveAs)) {
+            return saveTheDraft(userId, planId, form, saveAs, redirect);
+        }
         Optional<String> refused = plans.saveBlocks(userId, planId, form, command);
         // Il salvataggio da solo, uscendo da un campo (09/10, come la carta della palestra): niente si ridisegna. Un
         // rifiuto e' la frase sola, sotto al nome (#plan-blocks-error); un salvataggio riuscito il conto fuori banda.
@@ -799,6 +805,37 @@ public class TrainingPlanController {
         if (open != null) {
             redirect.addFlashAttribute("blockOpen", open);
             return "redirect:/plans/" + planId + "#blocco-" + open;
+        }
+        return "redirect:/plans/" + planId + "#blocchi";
+    }
+
+    /**
+     * Le modifiche in sospeso di una scheda a blocchi (04/12, Luca: «salvando deve chiedere se crearne una nuova con le
+     * modifiche o applicare le modifiche a quella»): «Applica a questa scheda» la riscrive
+     * ({@link app.myono.service.TrainingPlanService#rewriteBlocks}), «Crea una nuova scheda» ne fa nascere un'altra e ci porta
+     * ({@link app.myono.service.TrainingPlanService#copyBlocks}). Un rifiuto torna alla scheda com'era scritta, con la frase;
+     * al tetto delle schede, la frase del tetto.
+     */
+    private String saveTheDraft(UUID userId, UUID planId, app.myono.dto.PlanBlocksForm form, String saveAs,
+            RedirectAttributes redirect) {
+        if ("new".equals(saveAs)) {
+            app.myono.service.TrainingPlanService.BlocksCreated created = plans.copyBlocks(userId, planId, form);
+            if (created.planId() != null) {
+                redirect.addFlashAttribute("blocksSaved", true);
+                return "redirect:/plans/" + created.planId() + "#blocchi";
+            }
+            redirect.addFlashAttribute("blocksTyped", form);
+            redirect.addFlashAttribute(BUILDER_ERROR, created.refusal() == null ? "plan.copy.full" : created.refusal());
+            redirect.addFlashAttribute(BUILDER_ERROR_WHERE, form.getRefusedAt());
+            return "redirect:/plans/" + planId + "#blocchi";
+        }
+        Optional<String> refused = plans.rewriteBlocks(userId, planId, form);
+        if (refused.isPresent()) {
+            redirect.addFlashAttribute("blocksTyped", form);
+            redirect.addFlashAttribute(BUILDER_ERROR, refused.get());
+            redirect.addFlashAttribute(BUILDER_ERROR_WHERE, form.getRefusedAt());
+        } else {
+            redirect.addFlashAttribute("blocksSaved", true);
         }
         return "redirect:/plans/" + planId + "#blocchi";
     }

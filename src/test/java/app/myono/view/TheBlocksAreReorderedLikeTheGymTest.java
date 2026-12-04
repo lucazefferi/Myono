@@ -46,7 +46,7 @@ class TheBlocksAreReorderedLikeTheGymTest {
         String form = TemplatePages.element(page, "id=\"blocchi\"");
         assertThat(form).as("le frecce stanno in «Riordina», come per la palestra")
                 .doesNotContain("value=\"up:").doesNotContain("value=\"down:")
-                .contains("value=\"removeBlock:" + plan.blocks().get(2).id() + "\"");
+                .as("e la X di un blocco la fa lo script, nella bozza (04/12)").contains("data-plan-create-remove-block");
     }
 
     @Test

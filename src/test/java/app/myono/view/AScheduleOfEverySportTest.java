@@ -55,12 +55,15 @@ class AScheduleOfEverySportTest {
                 .contains("value=\"4:38/km\"").contains("value=\"1:30\"").contains("value=\"10:00\"")
                 .containsPattern("value=\"1000\"\\s+maxlength=\"9\" name=\"blocks\\[1]\\.sets\\[5]\\.amount\"")
                 .containsPattern("value=\"TIME\" data-block-field=\"measure\"\\s+name=\"blocks\\[2]\\.measure\" checked");
-        assertThat(form).as("la X di una serie e «+ Aggiungi serie» sono comandi del modulo, come per la palestra")
-                .contains("value=\"removeSet:" + plan.blocks().get(1).id() + ":6\"")
-                .contains("value=\"addSet:" + plan.blocks().get(1).id() + "\"");
-        assertThat(form).as("la X e «+ Aggiungi blocco» sono comandi dello stesso modulo; le frecce stanno in «Riordina»")
-                .contains("value=\"removeBlock:" + plan.blocks().get(2).id() + "\"")
-                .contains("value=\"addBlock\"");
+        // 04/12, Luca: «il blocco si può modificare [...] e un bottone "salva modifiche" che appare solo quando si modifica
+        // qualcosa». La scheda è una bozza: ogni comando di un blocco lo fa lo script, e nessun bottone del modulo la salva a
+        // metà. Il 04/12 la X di una serie e «+ Aggiungi sessione» erano ancora comandi del server.
+        assertThat(form).as("nessun comando del server: salverebbe la bozza a metà").doesNotContain("name=\"command\"")
+                .as("i comandi dello script, come nella creazione").contains("data-plan-create-remove-set")
+                .contains("data-plan-create-add-set").contains("data-plan-create-remove-block")
+                .contains("data-plan-create-add-block")
+                .as("si salva solo da «Salva modifiche»").contains("data-draft").doesNotContain("data-autosave")
+                .doesNotContain("hx-post");
         assertThat(form).as("lo sport non si cambia qui, come la palestra: il salva non lo manda")
                 .doesNotContain("name=\"sport\"").contains("data-sport=\"RUNNING\"");
         assertThat(page).as("«Esegui scheda» come la palestra (dal 09/10, V154): un modulo suo dopo quello della scheda")
@@ -86,11 +89,13 @@ class AScheduleOfEverySportTest {
         // mock della parte alta della scheda), e non piu' una riga sua con la matita.
         String title = TemplatePages.element(page, "class=\"plan-exercise-list-title\"");
         assertThat(title).contains(">Blocchi<").contains("<details class=\"explain\"")
-                .contains("Tocca un tipo o un numero per cambiarlo");
+                .contains("Tocca un blocco per aprirlo e cambiarlo");
         assertThat(page).doesNotContain("plan-edit-hint");
         String card = TemplatePages.element(page, "id=\"blocco-1\"");
-        assertThat(card).contains("plan-read-item").contains("session-exercise-n")
-                .contains("class=\"plan-block-kind-name\"").contains("name=\"blocks[1].sets[0].amount\"")
+        assertThat(card).as("la riga della creazione, con il nome e la misura (04/12)").contains("data-block-summary-name")
+                .contains("data-block-summary-what").contains("name=\"blocks[1].sets[0].amount\"")
+                .as("l'id del blocco, che «Applica» riscrive al suo posto").contains("data-block-field=\"id\"")
+                .as("«Fatto» e «Annulla» per il blocco aperto").contains("data-block-done").contains("data-block-undo")
                 .as("le pastiglie «Distanza | Tempo» e la griglia delle serie della palestra (V157)")
                 .contains("plan-block-measure").contains(">Distanza<").contains(">Tempo<").contains(">Metri<")
                 .contains(">Passo<").contains("session-grid session-grid-two plan-set-grid").contains("session-add-set")
@@ -105,18 +110,61 @@ class AScheduleOfEverySportTest {
                 .as("il tipo sulla carta, per il colore (26/10)").contains("data-block-kind=\"WORK\"")
                 .as("la spunta di «Duplica», nella riga del blocco dal 03/12").containsPattern("data-block-pick[^>]*name=\"picked\"")
                 .as("il Recupero non si sceglie piu'").doesNotContain("value=\"RECOVERY\"");
-        assertThat(TemplatePages.element(page, "id=\"blocchi\"")).as("«Duplica», un comando del modulo")
-                .contains("name=\"command\" value=\"duplicate\"").contains(">Duplica i blocchi spuntati<")
-                .as("ed «Elimina» (28/10), con la conferma della casa")
-                .containsPattern("name=\"command\" value=\"deletePicked\"\\s+formnovalidate\\s+"
-                        + "data-confirm=\"Eliminare i blocchi spuntati\\? Non si può annullare.\"")
-                .contains(">Elimina i blocchi spuntati<");
-        String form = TemplatePages.element(page, "id=\"blocchi\"");
-        assertThat(form).as("si salva da solo uscendo da un campo, come la carta della palestra")
-                .contains("hx-trigger=\"change\"").contains("hx-swap=\"none\"").contains("data-plan-blocks")
-                .contains("data-autosave-fallback").contains("id=\"plan-blocks-error\"")
-                .as("«+ Aggiungi blocco» pieno, come «+ Aggiungi esercizio»").contains("plan-new plan-add-open");
-        assertThat(page).contains("data-plan-saved");
+        assertThat(TemplatePages.element(page, "id=\"blocchi\"")).as("«Duplica» ed «Elimina», nello script come nella creazione")
+                .contains("data-block-duplicate").contains(">Duplica i blocchi spuntati<")
+                .as("senza la conferma: niente è salvato prima di «Salva modifiche»")
+                .contains("data-block-delete-picked").contains(">Elimina i blocchi spuntati<").doesNotContain("data-confirm=")
+                .contains("id=\"plan-blocks-error\"").contains("plan-new plan-create-add-exercise");
+        assertThat(page).as("«Salva modifiche» in sovraimpressione, per questo modulo").contains("class=\"save-float\" hidden data-watch=\"blocchi\"")
+                .as("e il foglio della scelta, i cui due bottoni mandano la scheda").contains("id=\"blocks-save-choice\"")
+                .contains("form=\"blocchi\" name=\"saveAs\" value=\"this\"").contains(">Applica a questa attività<")
+                .contains("form=\"blocchi\" name=\"saveAs\" value=\"new\"").contains(">Crea una nuova attività<");
+    }
+
+    /**
+     * Luca, 04/12: <i>«salvando deve chiedere se crearne una nuova con le modifiche o applicare le modifiche a quella»</i>. Il
+     * foglio della scelta manda la scheda con {@code saveAs}: «this» la riscrive e torna lì, «new» ne crea una e porta a
+     * quella. Un rifiuto torna alla scheda com'era scritta, con la frase e «Salva modifiche» già fuori.
+     */
+    @Test
+    @DisplayName("«Salva modifiche»: «Applica» riscrive questa, «Crea» porta alla nuova, un rifiuto torna com'era scritto")
+    void theDraftIsSavedWhereItWasChosen() {
+        GymPages.Server server = new GymPages.Server();
+        PlanBlocksForm typed = new PlanBlocksForm();
+        org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
+        org.mockito.Mockito.when(server.plans.rewriteBlocks(GymPages.ATHLETE, RUN, typed)).thenReturn(java.util.Optional.empty());
+        var applied = new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+        assertThat(server.controller.saveBlocks(RUN, typed, null, "this", null, model, applied,
+                new org.springframework.mock.web.MockHttpServletResponse())).isEqualTo("redirect:/plans/" + RUN + "#blocchi");
+        assertThat(new HashMap<String, Object>(applied.getFlashAttributes())).containsEntry("blocksSaved", true);
+        org.mockito.Mockito.verify(server.plans, org.mockito.Mockito.never()).saveBlocks(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+
+        UUID born = UUID.randomUUID();
+        org.mockito.Mockito.when(server.plans.copyBlocks(GymPages.ATHLETE, RUN, typed))
+                .thenReturn(new app.myono.service.TrainingPlanService.BlocksCreated(born, null));
+        var copied = new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+        assertThat(server.controller.saveBlocks(RUN, typed, null, "new", null, model, copied,
+                new org.springframework.mock.web.MockHttpServletResponse())).isEqualTo("redirect:/plans/" + born + "#blocchi");
+
+        org.mockito.Mockito.when(server.plans.copyBlocks(GymPages.ATHLETE, RUN, typed))
+                .thenReturn(new app.myono.service.TrainingPlanService.BlocksCreated(null, null));
+        var full = new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+        assertThat(server.controller.saveBlocks(RUN, typed, null, "new", null, model, full,
+                new org.springframework.mock.web.MockHttpServletResponse())).isEqualTo("redirect:/plans/" + RUN + "#blocchi");
+        assertThat(new HashMap<String, Object>(full.getFlashAttributes())).as("al tetto delle schede").containsEntry("builderError", "plan.copy.full")
+                .containsEntry("blocksTyped", typed);
+
+        org.mockito.Mockito.when(server.plans.rewriteBlocks(GymPages.ATHLETE, RUN, typed))
+                .thenReturn(java.util.Optional.of("plan.blocks.error.duration"));
+        var refused = new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+        server.controller.saveBlocks(RUN, typed, null, "this", null, model, refused,
+                new org.springframework.mock.web.MockHttpServletResponse());
+        assertThat(new HashMap<String, Object>(refused.getFlashAttributes())).containsEntry("builderError", "plan.blocks.error.duration")
+                .doesNotContainKey("blocksSaved");
+        assertThat(blocksPage(server, intervals(), Map.of("builderError", "plan.copy.full")))
+                .as("la scheda torna con «Salva modifiche» già fuori").contains("data-draft-dirty=\"true\"")
+                .contains("Hai già il numero massimo di schede");
     }
 
     @Test
@@ -130,7 +178,7 @@ class AScheduleOfEverySportTest {
         org.mockito.Mockito.when(server.plans.find(GymPages.ATHLETE, RUN)).thenReturn(java.util.Optional.of(plan));
         org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
         org.springframework.mock.web.MockHttpServletResponse response = new org.springframework.mock.web.MockHttpServletResponse();
-        assertThat(server.controller.saveBlocks(RUN, typed, null, "true", model,
+        assertThat(server.controller.saveBlocks(RUN, typed, null, null, "true", model,
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(), response))
                 .isEqualTo("fragments/plan-blocks :: savedCount");
         assertThat(TemplatePages.view("fragments/plan-blocks :: savedCount", model))
@@ -142,7 +190,7 @@ class AScheduleOfEverySportTest {
         });
         org.springframework.mock.web.MockHttpServletResponse refused = new org.springframework.mock.web.MockHttpServletResponse();
         org.springframework.ui.ExtendedModelMap refusedModel = new org.springframework.ui.ExtendedModelMap();
-        String view = server.controller.saveBlocks(RUN, typed, null, "true", refusedModel,
+        String view = server.controller.saveBlocks(RUN, typed, null, null, "true", refusedModel,
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap(), refused);
         assertThat(refused.getStatus()).isEqualTo(422);
         assertThat(refused.getHeader("HX-Retarget")).isEqualTo("#plan-blocks-error");
@@ -292,15 +340,15 @@ class AScheduleOfEverySportTest {
         String step = TemplatePages.element(form, "id=\"blocchi\"");
         assertThat(step).contains("data-plan-create-step=\"2\"").contains("Nome e blocchi")
                 .contains("name=\"name\"").contains("Parti da un modello di Myono")
-                .as("una carta della palestra per blocco, aperta la prima")
-                .containsPattern("<details class=\"plan-create-exercise-card\" data-plan-create-block-row\\s+open")
+                .as("una carta della palestra per blocco; l'unico blocco di una scheda nuova è aperto")
+                .containsPattern("<details class=\"plan-create-exercise-card\" data-plan-create-block-row\\s+id=\"blocco-0\"\\s+open")
                 .contains("name=\"blocks[0].kind\"").contains("name=\"blocks[0].sets[0].amount\"")
                 .contains("name=\"blocks[0].measure\"").contains("data-plan-create-add-set")
                 .contains("plan-create-add-exercise").contains("Aggiungi blocco").contains("data-plan-create-block-template")
                 .contains("data-plan-create-back").contains(">Crea l&#39;attività<")
                 .as("un blocco solo non si toglie").containsPattern("data-plan-create-remove-block\\s+hidden");
         assertThat(form).as("vuota si apre sul passo «Come»").doesNotContain("data-plan-create-start")
-                .as("e una scheda da scrivere non ha la vista stretta (04/12)").doesNotContain("is-glance");
+                .as("e le righe strette anche lei, come ogni scheda (04/12)").contains("is-glance");
         assertThat(TemplatePages.element(step, "data-plan-create-block-template"))
                 .as("lo stampo non ha nomi: li scrive lo script").doesNotContain("name=\"blocks[")
                 .as("e nasce lavoro, con il suo colore").contains("data-block-kind=\"WORK\"")
@@ -422,13 +470,14 @@ class AScheduleOfEverySportTest {
     void theBlocksArriveClosed() {
         TrainingPlanView plan = intervals();
         String page = blocksPage(new GymPages.Server(), plan, Map.of());
-        assertThat(java.util.regex.Pattern.compile("<details [^>]*data-block-fold").matcher(page).results().count())
-                .as("una piega per blocco").isEqualTo(3);
-        assertThat(page).as("tutte chiuse").doesNotContainPattern("<details [^>]*data-block-fold[^>]*open=")
-                .as("con la riga della creazione").contains("data-block-summary-name");
+        assertThat(java.util.regex.Pattern.compile("<details [^>]*data-plan-create-block-row\\s+id=").matcher(page).results()
+                .count()).as("una piega per blocco, lo stampo a parte").isEqualTo(3);
+        assertThat(page).as("tutte chiuse").doesNotContainPattern("<details [^>]*data-plan-create-block-row[^>]*open=")
+                .as("con la riga della creazione").contains("data-block-summary-name")
+                .as("e strette (04/12)").contains("plan-create-exercise-list is-glance");
 
         String reopened = blocksPage(new GymPages.Server(), plan, Map.of("blockOpen", 1));
-        assertThat(TemplatePages.element(reopened, "id=\"blocco-1\"")).containsPattern("data-block-fold[^>]*open=\"open\"");
+        assertThat(TemplatePages.element(reopened, "id=\"blocco-1\"")).containsPattern("^<details[^>]*open=\"open\"");
         assertThat(TemplatePages.element(reopened, "id=\"blocco-0\"")).doesNotContain("open=\"open\"");
 
         PlanBlocksForm form = new PlanBlocksForm();
@@ -492,7 +541,7 @@ class AScheduleOfEverySportTest {
         // la sua immagine dal catalogo, in quella di una corsa la sagoma della corsa.
         assertThat(page).as("i blocchi chiusi").doesNotContainPattern("data-plan-create-block-row\\s+open=");
         // 04/12, Luca: «subito dopo la creazione voglio un modo per vedere tutto in una singola schermata di cell»: la scheda
-        // scritta arriva con le righe strette, e «Modifica i blocchi» le allarga.
+        // scritta arriva con le righe strette, e un blocco toccato si apre da solo (dal 04/12 non c'è più «Modifica i blocchi»).
         assertThat(TemplatePages.element(page, "data-plan-create-block-list")).as("la vista stretta")
                 .startsWith("<div class=\"plan-create-exercise-list is-glance\"");
         // E «Nascondi blocchi di corsa» (04/12, Luca: «così utente può vedere solo le stazioni»): i blocchi di corsa hanno il
@@ -500,8 +549,7 @@ class AScheduleOfEverySportTest {
         assertThat(page).contains(">Nascondi blocchi di corsa<").contains("data-show-label=\"Rimetti blocchi di corsa\"");
         assertThat(java.util.regex.Pattern.compile("data-plan-create-block-row[^>]*data-run-block").matcher(page).results()
                 .count()).as("riscaldamento e due corse; non le stazioni, non lo stampo").isEqualTo(3);
-        assertThat(page).containsPattern("data-plan-glance=\"off\">Modifica i blocchi<")
-                .containsPattern("data-plan-glance=\"on\"\\s+hidden");
+        assertThat(page).doesNotContain("data-plan-glance");
         assertThat(TemplatePages.element(page, "summary class=\"plan-create-exercise-summary has-thumb\""))
                 .as("la prima riga è il riscaldamento: la sagoma della corsa").contains("exercise-thumb is-run");
         assertThat(page).as("i wall ball con la loro immagine").containsPattern(
@@ -524,12 +572,13 @@ class AScheduleOfEverySportTest {
     }
 
     /**
-     * Sulla scheda salvata il titolo della carta è una tendina: per Hyrox è quella della stazione, con «Corsa» per
-     * nessuna, e la tendina del tipo scende fra i campi. Gli stessi due campi con gli stessi nomi, una volta sola: il
-     * server non vede differenza, e una seconda {@code blocks[n].kind} gli manderebbe due valori.
+     * Sulla scheda salvata il titolo di un blocco è la riga della creazione (04/12, Luca: «Voglio questa stessa
+     * visualizzazione per tutte le schede in app»): per Hyrox la stazione, o «Corsa» per nessuna, e sotto la misura. Il tipo
+     * e la stazione sono campi del blocco aperto, una volta sola: una seconda {@code blocks[n].kind} manderebbe due valori.
+     * Fino al 04/12 il titolo era una tendina, con il nome scritto sopra per i 360 punti.
      */
     @Test
-    @DisplayName("sulla scheda salvata di Hyrox il titolo della carta è l'esercizio, e il tipo scende fra i campi")
+    @DisplayName("sulla scheda salvata di Hyrox il titolo del blocco è l'esercizio, e tipo e stazione sono fra i campi")
     void theSavedTitleIsTheExercise() {
         TrainingPlanView hyrox = new TrainingPlanView(UUID.randomUUID(), "Corsa e wall ball", null, List.of(), 0,
                 SportType.HYROX, List.of(
@@ -537,26 +586,18 @@ class AScheduleOfEverySportTest {
                         app.myono.dto.UniformBlocks.view(UUID.randomUUID(), Kind.WORK, 1, null, null, "25 × 6 kg", 60,
                                 app.myono.model.HyroxStation.WALL_BALLS)));
         String page = blocksPage(new GymPages.Server(), hyrox, Map.of());
+        assertThat(texts(page, "data-block-summary-name")).as("i due blocchi, poi lo stampo")
+                .startsWith("Corsa", "Wall balls");
         String run = TemplatePages.element(page, "id=\"blocco-0\"");
-        String title = TemplatePages.element(run, "class=\"plan-line-name plan-block-title\"");
-        assertThat(title).contains("name=\"blocks[0].station\"")
-                .as("con la classe del titolo della carta").containsPattern("class=\"[^\"]*\\bplan-block-kind-name\\b")
-                .as("nessuna stazione è la corsa, e si legge così").containsPattern("<option value=\"\"[^>]*>Corsa<")
-                .doesNotContain("blocks[0].kind");
-        assertThat(title).as("e il nome scritto anche in una riga di testo, che a 360 punti va a capo dove la tendina si "
-                + "taglierebbe: lo script la mostra sopra alla tendina").containsPattern("data-block-title[^>]*>Corsa<");
-        assertThat(run).as("il tipo fra i campi, una volta sola").containsOnlyOnce("name=\"blocks[0].kind\"")
+        assertThat(run).as("il tipo e la stazione fra i campi, una volta sola").containsOnlyOnce("name=\"blocks[0].kind\"")
                 .containsOnlyOnce("name=\"blocks[0].station\"").contains(">Tipo di blocco<")
-                .containsPattern("value=\"WORK\"\\s+selected");
+                .containsPattern("value=\"WORK\"\\s+selected").doesNotContain("data-block-title");
         String wallBalls = TemplatePages.element(page, "id=\"blocco-1\"");
-        assertThat(TemplatePages.element(wallBalls, "class=\"plan-line-name plan-block-title\""))
-                .containsPattern("value=\"WALL_BALLS\"[^>]*selected").containsPattern("data-block-title[^>]*>Wall balls<");
-        assertThat(wallBalls).contains("value=\"25 × 6 kg\"");
+        assertThat(wallBalls).containsPattern("value=\"WALL_BALLS\"[^>]*selected").contains("value=\"25 × 6 kg\"");
 
         String running = blocksPage(new GymPages.Server(), intervals(), Map.of());
-        assertThat(TemplatePages.element(TemplatePages.element(running, "id=\"blocco-1\""), "class=\"plan-line-name plan-block-title\""))
-                .as("gli altri sport restano com'erano: il titolo è il tipo").contains("name=\"blocks[1].kind\"")
-                .doesNotContain("station").containsPattern("data-block-title[^>]*>Lavoro<");
+        assertThat(texts(running, "data-block-summary-name")).as("gli altri sport: il titolo è il tipo, «Ripetute» per un lavoro di più serie")
+                .startsWith("Riscaldamento", "Ripetute", "Defaticamento");
         assertThat(TemplatePages.element(running, "id=\"blocco-1\"")).containsOnlyOnce("name=\"blocks[1].kind\"");
     }
 
@@ -586,12 +627,10 @@ class AScheduleOfEverySportTest {
                 .contains("name=\"blocks[0].exercise\"").contains("value=\"Thruster con bilanciere\"")
                 .contains("list=\"exercise-names\"");
         assertThat(named).contains(">Esercizio<");
-        assertThat(TemplatePages.element(named, "class=\"plan-line-name plan-block-title\""))
-                .as("il titolo dice il movimento; la tendina sotto resta quella del tipo")
-                .containsPattern("data-block-title[^>]*>Thruster con bilanciere<").contains("name=\"blocks[0].kind\"");
+        assertThat(texts(page, "data-block-summary-name")).as("il titolo dice il movimento; un blocco che non nomina niente "
+                + "dice il tipo").startsWith("Thruster con bilanciere", "Defaticamento");
+        assertThat(named).as("la tendina del tipo resta fra i campi").contains("name=\"blocks[0].kind\"");
         String plain = TemplatePages.element(page, "id=\"blocco-1\"");
-        assertThat(TemplatePages.element(plain, "class=\"plan-line-name plan-block-title\""))
-                .as("un blocco che non nomina niente dice il tipo").containsPattern("data-block-title[^>]*>Defaticamento<");
         assertThat(plain).containsOnlyOnce("name=\"blocks[1].exercise\"");
         String names = TemplatePages.element(page, "id=\"exercise-names\"");
         assertThat(names).as("i suggerimenti: i nomi del catalogo, nella lingua della pagina")
@@ -659,8 +698,8 @@ class AScheduleOfEverySportTest {
                 org.mockito.ArgumentMatchers.any())).thenReturn("Affondi con manubri");
         String page = blocksPage(server, hyrox, Map.of());
         String card = TemplatePages.element(page, "id=\"blocco-0\"");
-        assertThat(TemplatePages.element(card, "class=\"plan-line-name plan-block-title\""))
-                .contains("name=\"blocks[0].station\"").containsPattern("data-block-title[^>]*>Affondi con manubri<");
+        assertThat(texts(page, "data-block-summary-name")).startsWith("Affondi con manubri");
+        assertThat(card).contains("name=\"blocks[0].station\"");
         assertThat(TemplatePages.element(card, "data-block-field=\"exercise\""))
                 .contains("value=\"Affondi con manubri\"").contains("list=\"exercise-names\"");
         assertThat(page).containsOnlyOnce("id=\"exercise-names\"");
