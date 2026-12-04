@@ -77,7 +77,10 @@
                           colonne (fino ad allora una, T10-D23) e la carta sotto alla griglia, una per volta: il foglio
                           di stile toglie il contenitore (`display: contents`) e manda le carte dopo le tessere.
                         */-->
-                        <label class="discipline-pick">
+                        <!--/* La foto della disciplina, piena (04/12, Luca: «metti le foto delle attività [...] in bianco e nero, come
+                             sfondi delle box, intero»): la chiave delle carte della Home, e la stessa immagine (app.css). */-->
+                        <label class="discipline-pick" th:with="photo=${T(app.myono.dto.PlannedSessionView).photoOf(sport)}"
+                               th:attr="data-photo=${photo}">
                             <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
                             <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
                             <th:block th:replace="~{fragments/icons :: icon('sport-' + ${row.messageSuffix})}"></th:block>

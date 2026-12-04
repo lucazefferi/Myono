@@ -1053,6 +1053,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (5) — AMRAP ed EMOM: «Giro completato», «Tempo scaduto», e il minuto che riposa fino allo scoccare
 - 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
+- 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
 
 ### Mobile e integrazioni
 
@@ -57871,3 +57872,19 @@ la soglia esatta, 15' + 3×8' a 4:38 con 1' di corsa lenta + 10'; una nota cambi
 scheda scritta una volta e riusata la settimana dopo; i WOD ibridi) e `EveryPlannedSessionStartsTest.aPlannedSessionWithoutACardGetsOne`.
 Nel browser, in Bento e Galassia: la soglia di oggi apre «Ripetute · Pronte · Soglia» con riscaldamento, sessione e defaticamento,
 e nel database la seduta ha la sua scheda.
+
+## 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
+
+Luca, 04/12: *«Le tue discipline in onboarding metti le foto delle attività [...] quelle in bianco e nero, come sfondi delle box,
+intero»*. Le nove tessere di «Le tue discipline» erano un'icona e un nome su una faccia scura. Ora ognuna porta la foto in bianco
+e nero della sua disciplina, la prima delle carte della Home (la chiave è la stessa, `PlannedSessionView.photoOf`, e anche il
+punto della foto, `--foto-y`), piena su tutta la tessera e non sfumata in un angolo come sulle carte. Scura finché la disciplina
+non è scelta, più chiara quando lo è; l'icona resta nell'accento, il nome in bianco su un velo che sale dal basso, in tutti e due
+i temi, perché la foto è scura in ogni tavolozza.
+
+**Due regole per la stessa immagine, di proposito.** Le regole dell'ingresso stanno nella sua sezione del foglio di stile
+(`TheEntranceTakesAFingerTest`), quindi gli indirizzi delle nove foto sono scritti due volte: sulla carta della Home e sulla
+tessera. `TheDisciplinesAreTilesTest.everyTileWearsItsPhoto` le tiene uguali, immagine e punto, per ogni disciplina della griglia:
+una foto nuova per la prima carta di una disciplina cambia anche la tessera, o la prova va rossa.
+
+**Prove** (vista rossa): `TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`. Nel browser, in Bento e Galassia a 390.
