@@ -624,6 +624,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (7) — La Home torna a 60 letture: la corsa dell'Hyrox nella lettura della settimana, le note aperte da quelle già lette
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
+- 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
 
 ### Nutrizione, peso, check-up e salute
 
@@ -58035,3 +58036,40 @@ tessera. `TheDisciplinesAreTilesTest.everyTileWearsItsPhoto` le tiene uguali, im
 una foto nuova per la prima carta di una disciplina cambia anche la tessera, o la prova va rossa.
 
 **Prove** (vista rossa): `TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`. Nel browser, in Bento e Galassia a 390.
+
+## 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
+
+Luca, 04/12, con le ripetute registrate dal vivo alle 17:40 e gli screen di Garmin della stessa corsa: *«nonostante siano
+negli stessi orari, propone di salvarlo su un nuovo allenamento, e non va bene, perché se io carico gli screen su un
+allenamento vuol dire che sono di quello, devono andare su quello. Dopodiché gli ho detto di sì per vedere cosa fa e non fa
+nulla»*.
+
+**Cosa non andava.** `WorkoutFromPhoto.find` saltava di proposito le sedute dell'app (dal vivo, a blocchi, con «Esegui»), anche
+quella scelta dal «+» della sua riga: guardava solo gli scritti a mano, le foto di prima e i dispositivi. Per la corsa delle
+17:40 non trovava niente, e la chat proponeva «Lo salvo come allenamento nuovo». Al «sì» la foto entrava dalla porta degli
+import, che la stessa disciplina a meno di un'ora la unisce sempre (2026-11-20): i numeri finivano sulla seduta dal vivo, la
+chat diceva «è nel tuo storico», e nello storico non c'era nessun allenamento nuovo - *«non fa nulla»*. Due difetti, uno che
+nascondeva l'altro: la proposta sbagliata e una frase che diceva il contrario di quello che succedeva.
+
+**Ora.** Una seduta dell'app è un posto dove la foto va, come uno scritto a mano: scelta dal «+», ci va sopra; cercata per
+giorno e ora, è quella che parte a meno di un'ora dallo screen (`WorkoutFromPhoto.sameSession`, la stessa finestra della
+porta degli import, `DuplicateWorkoutMerge.SAME_DISCIPLINE_WINDOW`), e passa davanti agli scritti a mano. Non la distanza:
+il telefono in mano misura altri metri dell'orologio. La proposta dice «Li metto su Corsa delle 17:40 (7,2 km, 40:20),
+registrata con Myono» (`workout.photo.origin.app`), e al «sì» `ActivityService.photoOnTheAppSession` fa quello che fa un
+orologio che si unisce (`DuplicateWorkoutMerge.enrich`): distanza, tempo e passo dello screen al posto di quelli del
+telefono, battito, cadenza, dislivello, calorie e dinamica dove mancano, i giri se la seduta non ne ha, i grafici. La riga
+resta della seduta - la fonte, l'inizio sull'orologio del server, il collegamento alle ripetute spuntate - e una seconda
+foto della stessa corsa prende il posto della prima. Una seduta dell'app che un dispositivo ha già misurato resta del
+dispositivo, come prima: la foto aggiunge solo quello che gli manca.
+
+**Riconciliare il 4/12.** Con il «sì» di Luca i numeri degli screen sono, con ogni probabilità, già sulla corsa delle 17:40,
+perché la porta degli import l'ha unita (la prova lo rifà sul database vero). Da qui non si legge la produzione: se la
+corsa non mostra il battito di Garmin, si rimandano gli screen dal suo «+» dopo il deploy, e vanno su di lei.
+
+**Non fatto, di proposito.** Su una seduta di palestra dell'app la foto non sostituisce la durata né gli altri numeri: ne
+riempie solo i buchi (battito, calorie), come un orologio che si unisce, perché lì il tempo della scheda vale più di quello
+del dispositivo (`DuplicateWorkoutMerge.enrich`, `schedaDecides`). Il prompt non cambia, né la sua impronta: decide Java.
+
+**Prove** (vista rossa: la proposta diceva `NEW`): `AWorkoutFromAPhotoGivesWayToTheWatchIT.thePhotoGoesOnTheLiveRun` - la corsa
+dal vivo, gli screen alla stessa ora, trovata dal «+» e per giorno e ora, i numeri dell'orologio sulla seduta che resta
+`IN_APP` con il suo inizio, i giri, e una seconda foto che va sopra alla prima con un'osservazione sola.

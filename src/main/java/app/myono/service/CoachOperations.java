@@ -2417,9 +2417,9 @@ public class CoachOperations {
     }
 
     /**
-     * Scrive la foto: sopra allo scritto a mano, o nuova. Un dispositivo arrivato fra la domanda e il «sì» vince lo
-     * stesso: per un allenamento nuovo si guarda di nuovo, e uno scritto a mano che non è più solo scritto a mano non
-     * prende la foto.
+     * Scrive la foto: sopra allo scritto a mano o alla seduta dell'app, o nuova. Un dispositivo arrivato fra la domanda
+     * e il «sì» vince lo stesso: per un allenamento nuovo si guarda di nuovo, e uno scritto a mano che non è più solo
+     * scritto a mano non prende la foto.
      */
     private Map<String, Object> applyWorkoutPhoto(UUID userId, WorkoutPhotoPayload payload) {
         WorkoutFromPhoto.Read read = payload.read();

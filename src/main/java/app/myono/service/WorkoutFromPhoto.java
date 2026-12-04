@@ -2,6 +2,7 @@ package app.myono.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -138,7 +139,10 @@ public class WorkoutFromPhoto {
          * ({@link #missingFrom}, dal 01/11); se non gli manca niente, non si scrive niente.
          */
         ALREADY_RECORDED,
-        /** Uno scritto a mano, o letto da una foto di prima, che torna: la foto va su quello. */
+        /**
+         * Uno scritto a mano, o letto da una foto di prima, che torna; o una seduta dell'app nella stessa ora (04/12): la
+         * foto va su quello.
+         */
         ON_THE_ONE_WRITTEN,
         /** Uno scritto a mano che non torna, o più d'uno: si chiede. */
         IN_DOUBT,
@@ -352,16 +356,20 @@ public class WorkoutFromPhoto {
 
     /**
      * Dove va la lettura, con l'allenamento che l'atleta ha scelto dal «+» della sua riga (13/10): su di lui, senza
-     * cercarlo per giorno e orario, se e' scritto a mano o letto da una foto; se l'ha misurato un dispositivo, quello
-     * vince ({@link Where#ALREADY_RECORDED}). Una seduta dell'app, o un allenamento che non c'e', fanno come {@link #find}.
+     * cercarlo per giorno e orario, se e' scritto a mano, letto da una foto o una seduta dell'app (04/12); se l'ha misurato
+     * un dispositivo, quello vince ({@link Where#ALREADY_RECORDED}). Un allenamento che non c'e' fa come {@link #find}.
      */
     public Found find(UUID userId, Read read, UUID chosen) {
         Activity activity = chosen == null ? null : activities.findByIdAndUserId(chosen, userId).orElse(null);
-        if (activity == null || Activity.SOURCE_IN_APP.equals(activity.getSource())) {
+        if (activity == null) {
             return find(userId, read);
         }
+        // Una seduta dell'app scelta dal suo «+» è come una scritta a mano (04/12, Luca: «se io carico gli screen su un
+        // allenamento vuol dire che sono di quello»): fino ad allora si cercava per giorno e ora, saltando le sedute
+        // dell'app, e la chat proponeva un allenamento nuovo.
         boolean byHand = (Activity.SOURCE_MANUAL.equals(activity.getSource())
-                || Activity.SOURCE_PHOTO.equals(activity.getSource()))
+                || Activity.SOURCE_PHOTO.equals(activity.getSource())
+                || Activity.SOURCE_IN_APP.equals(activity.getSource()))
                 && !writer.measuredBySomething(userId, activity.getId());
         return new Found(byHand ? Where.ON_THE_ONE_WRITTEN : Where.ALREADY_RECORDED, activity);
     }
@@ -370,7 +378,8 @@ public class WorkoutFromPhoto {
      * Dove va la foto, fra gli allenamenti di quel giorno dello stesso sport. Uno che un dispositivo ha misurato con gli
      * stessi numeri vince, anche se accanto ce n'è uno scritto a mano; uno con numeri diversi è un altro allenamento (i
      * 15 km del mattino con l'orologio, i 7 della sera senza) e non conta. Uno letto da una foto di prima è come uno
-     * scritto a mano: la lettura nuova ci va sopra.
+     * scritto a mano: la lettura nuova ci va sopra. Una seduta dell'app che parte a meno di un'ora dallo screen è
+     * quell'allenamento, e passa davanti agli scritti a mano ({@link #sameSession}, 04/12).
      */
     public Found find(UUID userId, Read read) {
         ZoneId zone = clock.zoneOf(userId);
@@ -380,8 +389,17 @@ public class WorkoutFromPhoto {
                 .filter(activity -> SportType.normalize(activity.getSportType()) == read.sport())
                 .toList();
         List<Activity> written = new ArrayList<>();
+        Activity appSession = null;
         for (Activity activity : sameSport) {
-            if (Activity.SOURCE_IN_APP.equals(activity.getSource())) {
+            // Una seduta dell'app - dal vivo, a blocchi, con «Esegui» - nella stessa ora è quell'allenamento, e la foto
+            // ci va sopra (04/12): le ripetute registrate dal vivo alle 17:40 e gli screen di Garmin della stessa corsa.
+            // Fino ad allora le sedute dell'app si saltavano, la chat proponeva un allenamento nuovo, e al «sì» la porta
+            // degli import lo univa comunque alla seduta: «non fa nulla», perché un allenamento nuovo non c'era.
+            if (Activity.SOURCE_IN_APP.equals(activity.getSource())
+                    && !writer.measuredBySomething(userId, activity.getId())) {
+                if (appSession == null && sameSession(userId, activity, read)) {
+                    appSession = activity;
+                }
                 continue;
             }
             // Scritto a mano, o letto da una foto di prima: una lettura nuova ci va sopra (10/10, «non ha caricato tutti i
@@ -397,6 +415,9 @@ public class WorkoutFromPhoto {
             }
             written.add(activity);
         }
+        if (appSession != null) {
+            return new Found(Where.ON_THE_ONE_WRITTEN, appSession);
+        }
         if (written.isEmpty()) {
             return new Found(Where.NEW, null);
         }
@@ -405,6 +426,20 @@ public class WorkoutFromPhoto {
         return written.size() == 1 && sameWorkout(closest, read)
                 ? new Found(Where.ON_THE_ONE_WRITTEN, closest)
                 : new Found(Where.IN_DOUBT, closest);
+    }
+
+    /**
+     * Una seduta dell'app e la foto sono lo stesso allenamento se partono a meno di un'ora, la regola con cui la porta degli
+     * import le unisce ({@link DuplicateWorkoutMerge#SAME_DISCIPLINE_WINDOW}): il telefono in mano misura altri metri
+     * dell'orologio, e la distanza non lo dice. Senza l'ora sullo screen, come per uno scritto a mano.
+     */
+    private boolean sameSession(UUID userId, Activity session, Read read) {
+        if (read.start() == null) {
+            return sameWorkout(session, read);
+        }
+        Instant start = startOf(userId, read, null);
+        return Duration.between(session.getStartTime(), start).abs()
+                .compareTo(DuplicateWorkoutMerge.SAME_DISCIPLINE_WINDOW) < 0;
     }
 
     /** Lo stesso allenamento: la distanza, quando tutti e due l'hanno, o la durata (vedi {@link #SAME_DISTANCE_SHARE}). */
@@ -461,6 +496,9 @@ public class WorkoutFromPhoto {
         }
         if (writer.measuredBySomething(userId, activityId)) {
             return fill(userId, written, missingFrom(userId, written, read));
+        }
+        if (Activity.SOURCE_IN_APP.equals(written.getSource())) {
+            return onTheAppSession(userId, written, read);
         }
         Instant start = startOf(userId, read, written.getStartTime());
         String observation = writer.photoObservationOf(userId, activityId);
@@ -521,6 +559,24 @@ public class WorkoutFromPhoto {
         writeTheLaps(userId, measured.getId(), missing);
         writeTheCurves(userId, measured.getId(), missing, measured.getStartTime());
         log.info("Filled what a device left empty on activity {} for user {} from a photo", measured.getId(), userId);
+        return true;
+    }
+
+    /**
+     * La foto su una seduta dell'app che nessun dispositivo ha misurato (04/12): la riga resta della seduta - il suo
+     * inizio, preso dall'orologio del server, e il collegamento alle ripetute e alle serie - e prende i numeri della foto
+     * come da un orologio ({@link ActivityService#photoOnTheAppSession}), con i giri se non ne ha e i grafici.
+     */
+    private boolean onTheAppSession(UUID userId, Activity session, Read read) {
+        String observation = writer.photoObservationOf(userId, session.getId());
+        NewActivity row = asImport(userId, read, session.getStartTime(),
+                observation != null ? observation : UUID.randomUUID().toString());
+        if (!writer.photoOnTheAppSession(userId, session.getId(), row)) {
+            return false;
+        }
+        writeTheLaps(userId, session.getId(), read);
+        writeTheCharts(userId, session.getId(), read, session.getStartTime());
+        log.info("Put the figures of a photo on app session {} for user {}", session.getId(), userId);
         return true;
     }
 
@@ -698,8 +754,9 @@ public class WorkoutFromPhoto {
 
     /** «che avevi scritto a mano», «letto da una foto prima»: da dove vengono i numeri che la foto sostituisce. */
     public String origin(Activity written, Locale locale) {
-        return message(locale, Activity.SOURCE_PHOTO.equals(written.getSource())
-                ? "workout.photo.origin.photo" : "workout.photo.origin.manual");
+        return message(locale, Activity.SOURCE_PHOTO.equals(written.getSource()) ? "workout.photo.origin.photo"
+                : Activity.SOURCE_IN_APP.equals(written.getSource()) ? "workout.photo.origin.app"
+                : "workout.photo.origin.manual");
     }
 
     private String sportName(SportType sport, Locale locale) {

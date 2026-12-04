@@ -181,6 +181,49 @@ class AWorkoutFromAPhotoGivesWayToTheWatchIT extends DatabaseIntegrationTestBase
         assertThat(laps.find(watch, athlete)).hasSize(2);
     }
 
+    /**
+     * Luca, 04/12, con la corsa delle ripetute registrata dal vivo alle 17:40 e gli screen di Garmin della stessa corsa:
+     * <i>«se io carico gli screen su un allenamento vuol dire che sono di quello, devono andare su quello»</i>. La chat
+     * proponeva un allenamento nuovo, e al «sì» non cambiava niente.
+     */
+    @Test
+    @DisplayName("gli screen di una corsa registrata dal vivo vanno su quella: la proposta la trova, e il «sì» porta i numeri")
+    void thePhotoGoesOnTheLiveRun() {
+        Instant ran = today.minusDays(1).atTime(17, 40).atZone(ZoneId.of("Europe/Rome")).toInstant();
+        UUID live = activities.createWithResult(athlete, new NewActivity(ran, "RUNNING", 2420, 2380, 7200.0, null, null,
+                330.0, null, null, null, 40.0, 410, null, UUID.randomUUID().toString(), Activity.SOURCE_IN_APP), null)
+                .activityId();
+        WorkoutFromPhoto.Read screen = WorkoutFromPhoto.check("RUNNING", today.minusDays(1).toString(), "17:40", 7.23,
+                2425, 162, 181, 174, 31, 455, null, null, List.of(new WorkoutFromPhoto.Lap(1000, 300),
+                        new WorkoutFromPhoto.Lap(1000, 240), new WorkoutFromPhoto.Lap(1000, 330)), today).read();
+
+        WorkoutFromPhoto.Found found = photos.find(athlete, screen, live);
+        assertThat(found.where()).as("scelta dal suo «+»").isEqualTo(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN);
+        assertThat(found.activity().getId()).isEqualTo(live);
+        WorkoutFromPhoto.Found byTheHour = photos.find(athlete, screen);
+        assertThat(byTheHour.where()).as("e trovata per giorno e ora").isEqualTo(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN);
+        assertThat(byTheHour.activity().getId()).isEqualTo(live);
+        assertThat(photos.attach(athlete, live, screen)).isTrue();
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM activities WHERE user_id = ?", Integer.class, athlete))
+                .as("una corsa sola").isEqualTo(1);
+        assertThat(jdbc.queryForMap("SELECT source, avg_hr, max_hr, avg_cadence, elevation_gain_m FROM activities "
+                + "WHERE id = ?", live))
+                .as("la seduta dal vivo resta sua").containsEntry("source", Activity.SOURCE_IN_APP)
+                .as("e la foto porta il battito, la cadenza, il dislivello").containsEntry("avg_hr", 162)
+                .containsEntry("max_hr", 181).containsEntry("avg_cadence", 87);
+        assertThat(jdbc.queryForObject("SELECT distance_m FROM activities WHERE id = ?", java.math.BigDecimal.class, live))
+                .as("i metri dell'orologio al posto di quelli del telefono").isEqualByComparingTo("7230");
+        assertThat(jdbc.queryForObject("SELECT start_time FROM activities WHERE id = ?", java.sql.Timestamp.class, live)
+                .toInstant()).as("l'inizio resta quello della seduta").isEqualTo(ran);
+        assertThat(laps.find(live, athlete)).as("i giri della foto").hasSize(3);
+        assertThat(photos.find(athlete, screen).where()).as("una seconda foto ci va sopra di nuovo")
+                .isEqualTo(WorkoutFromPhoto.Where.ON_THE_ONE_WRITTEN);
+        assertThat(photos.attach(athlete, live, screen)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM activity_sources WHERE activity_id = ? AND provider = 'PHOTO'",
+                Integer.class, live)).isEqualTo(1);
+    }
+
     private UUID handWritten(Instant typedAt, double metres, int seconds) {
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, "

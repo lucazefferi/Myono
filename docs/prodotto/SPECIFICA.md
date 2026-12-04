@@ -1335,6 +1335,12 @@ informativo senza vendor lock-in.
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
 > lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
 > (`docs/DECISIONI.md`, 2026-12-04 (12)).
+> **[v4.703] (2026-12-04)** **Gli screen di una corsa registrata con Myono vanno su quella corsa**: dal suo «+», o mandati in
+> chat con l'ora d'inizio a meno di un'ora dalla seduta, la proposta è «Li metto su Corsa delle 17:40…, registrata con Myono»,
+> e al «sì» distanza, tempo e passo dell'orologio prendono il posto di quelli del telefono e il resto si aggiunge; la corsa
+> resta la stessa, con le sue ripetute. Sostituisce, nei passaggi v4.190 e v4.219, «su un allenamento scritto a mano» con
+> «scritto a mano, letto da una foto o registrato con Myono»: prima una seduta dell'app non si trovava, la chat proponeva un
+> allenamento nuovo e al «sì» non se ne vedeva nessuno (`docs/DECISIONI.md`, 2026-12-04 (13)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

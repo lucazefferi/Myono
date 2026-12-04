@@ -1714,7 +1714,7 @@ legge i dolori aperti nello stesso blocco degli infortuni, detti come dolori e n
 che li accetta solo se il messaggio ha una foto, e rifiuta la lettura intera se un numero è fuori misura (un giro no: da fermo resta senza distanza, illeggibile esce lui
 solo, 17/10). Dove vanno lo
 decide Java (`WorkoutFromPhoto.find`), sugli allenamenti di quel giorno dello stesso sport: uno di un dispositivo con gli
-stessi numeri ha già l'allenamento e vince, e non si propone niente; uno scritto a mano che torna prende i numeri della foto; uno che non torna,
+stessi numeri ha già l'allenamento e vince, e non si propone niente; una seduta dell'app (dal vivo, a blocchi) che parte a meno di un'ora dallo screen prende i numeri della foto come da un orologio (dal 04/12: fino ad allora si saltava, e la chat proponeva un allenamento nuovo, 2026-12-04 (13)); uno scritto a mano che torna prende i numeri della foto; uno che non torna,
 o due, è un dubbio con due strade e il «No» («Aggiungili a quello», «È un altro allenamento»); nessuno, un allenamento
 nuovo. Il riepilogo dice i numeri letti, perché un 6×880 letto al posto di 6×800 si veda prima di diventare un dato. **È
 l'eccezione al riepilogo che prende il posto del testo**: qui la lettura del coach resta, e la domanda viene sotto
@@ -1725,7 +1725,7 @@ chiamata i numeri di ogni schermata dello stesso allenamento e di non chiedere l
 della stessa corsa va sopra alla prima (2026-10-10 (12)). **Dal «+» di un allenamento** (13/10): lo screen caricato dalla
 riga di un allenamento sulla home arriva in chat con una riga scritta dal server («Ecco i dati del mio orologio per
 l'allenamento di Trail running: uniscili a quello.», non letta per le note), e lo strumento riceve l'id di quell'allenamento
-nel contesto (`CoachTools.ONTO_KEY`), mai dal modello: la lettura va su di lui se è scritto a mano o letto da una foto,
+nel contesto (`CoachTools.ONTO_KEY`), mai dal modello: la lettura va su di lui se è scritto a mano, letto da una foto o una seduta dell'app (dal 04/12),
 senza cercarlo per giorno e orario; se l'ha misurato un dispositivo vincono i suoi numeri (**dal 01/11 la foto aggiunge
 quello che il dispositivo ha lasciato vuoto** - battito, cadenza, potenza, dislivello, calorie, dinamica di corsa, i giri se
 non ne ha, i grafici se non ha una serie - con la domanda «Aggiungo…?», `WorkoutFromPhoto.missingFrom`, 2026-11-01 (6)), e
