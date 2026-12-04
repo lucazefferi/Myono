@@ -8352,6 +8352,43 @@ window.myonoDito = (function () {
 
 
 /* ---------------------------------------------------------------------------
+ * A gym card at a time (04/12, Luca: «E scheda palestra a righe strette").
+ *
+ * On a saved gym schedule every exercise card is a fold ([data-plan-read-fold]): closed it is the compact row, open it is the
+ * card that saves itself as before. Opening one closes the open one, keeping the tapped row still under the finger
+ * (myonoTieniFermo). An address pointing at an exercise (#exercise-<id>: after «Sostituisci», an added exercise) opens it.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  document.addEventListener('toggle', function (event) {
+    var fold = event.target;
+    if (!fold.matches || !fold.matches('[data-plan-read-fold]')) return;
+    var card = fold.closest('.plan-read-item');
+    if (card) card.classList.toggle('is-open', fold.open);
+    if (!fold.open) return;
+    var list = fold.closest('.plan-read-list');
+    if (!list) return;
+    window.myonoTieniFermo(fold, function () {
+      list.querySelectorAll('[data-plan-read-fold][open]').forEach(function (other) {
+        if (other !== fold) other.open = false;
+      });
+    });
+  }, true);
+
+  function openTheAddressed() {
+    var id = window.location.hash.replace(/^#/, '');
+    if (!/^exercise-[0-9a-f-]{36}$/.test(id)) return;
+    var card = document.getElementById(id);
+    var fold = card && card.querySelector('[data-plan-read-fold]');
+    if (fold) fold.open = true;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openTheAddressed);
+  else openTheAddressed();
+})();
+
+/* ---------------------------------------------------------------------------
  * Una scheda in bozza (04/12, form[data-draft]).
  *
  * Luca: «il blocco si può modificare [...] e un bottone "salva modifiche" che appare solo quando si modifica qualcosa,

@@ -163,10 +163,13 @@ class PlanFromMyonoTest {
                 .doesNotContain("Questa è la proposta di Myono");
     }
 
-    /** Il primo esercizio aperto, gli altri chiusi: l'accordione ne mostra uno per volta. */
+    /**
+     * Tutti chiusi, a righe strette (04/12, Luca: «E scheda palestra a righe strette»): la proposta si legge in una schermata, e
+     * un tocco apre un esercizio alla volta. Fino al 04/12 il primo nasceva aperto.
+     */
     @Test
-    @DisplayName("il primo esercizio della proposta e' aperto, il secondo no")
-    void onlyTheFirstExerciseStartsOpen() {
+    @DisplayName("gli esercizi della proposta arrivano chiusi, a righe strette")
+    void noExerciseStartsOpen() {
         String drawn = whatIsDrawn(render(proposal()));
 
         // Le carte e non ogni <details>: dal 04/10 sotto ogni nome c'e' anche il consiglio con il suo «?».
@@ -174,8 +177,9 @@ class PlanFromMyonoTest {
                 .as("i due esercizi proposti, senza lo stampo")
                 .isEqualTo(2);
         assertThat(drawn.split(" open", -1).length - 1)
-                .as("e uno solo nasce aperto")
-                .isEqualTo(1);
+                .as("e nessuno nasce aperto")
+                .isZero();
+        assertThat(drawn).contains("plan-create-exercise-list is-glance");
     }
 
     // ---------- come ci si arriva ----------

@@ -49,6 +49,20 @@ public record TypedSheet(String name, List<Exercise> exercises) {
         public Exercise {
             sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
         }
+
+        /** La prima serie in una riga, com'era scritta: la riga stretta della carta (PlanExerciseView#glance). */
+        public String glance(java.util.Locale locale) {
+            if (sets == null || sets.isEmpty()) {
+                return null;
+            }
+            Row first = sets.get(0);
+            String reps = first.reps() == null || first.reps().isBlank() ? null : first.reps().strip();
+            String kg = first.weightTyped() == null || first.weightTyped().isBlank() ? null : first.weightTyped().strip() + " kg";
+            if (reps != null && kg != null) {
+                return reps + " × " + kg;
+            }
+            return reps != null ? reps + " rip." : kg;
+        }
     }
 
     /** Una serie com'era scritta: i tre valori come testo, senza leggerli. */

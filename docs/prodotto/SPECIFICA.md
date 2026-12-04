@@ -1317,6 +1317,9 @@ informativo senza vendor lock-in.
 > usa il tempo»). Nell'AMRAP il bottone è «Giro completato», sotto il nome c'è il giro, allo scadere «Tempo scaduto», e i giri si
 > salvano e si leggono nella seduta («3 giri»); gli esercizi del giro non si rifanno uno per uno. Nell'EMOM «Fatto» chiude il lavoro e
 > il minuto continua come riposo fino allo scoccare (`docs/DECISIONI.md`, 2026-12-04 (5)).
+> **[v4.697] (2026-12-04)** **La scheda di palestra si legge a righe strette**: nella creazione e nella scheda salvata una riga per
+> esercizio - il nome, le serie, la prima («4 serie · 8 × 60 kg») -; un tocco apre l'esercizio e chiude quello aperto. Ogni carta si
+> salva ancora da sola: la bozza con «Salva modifiche» è delle schede a blocchi (`docs/DECISIONI.md`, 2026-12-04 (6)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

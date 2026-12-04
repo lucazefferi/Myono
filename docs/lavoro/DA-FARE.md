@@ -5796,3 +5796,19 @@ stretta non lascia prendere da una CDN — e leva bassa: nessuno si iscrive per 
 **Cosa.** «Non carica le gambe» non esiste più (Davide, 20/11, DECISIONI 2026-11-20 (2)): il codice non mappa né legge più la colonna e la V241 ha rimesso da leggere le voci su cui era stata data. La colonna resta, `NOT NULL DEFAULT FALSE`, perché la versione di prima la legge ancora durante l'avvio (`src/main/resources/db/CLAUDE.md`: una colonna si toglie nel rilascio **dopo** quello che smette di leggerla).
 
 **Da fare.** Dopo il deploy `SUCCESS` della V241, una migrazione `ALTER TABLE training_plan_exercises DROP COLUMN load_set_by_athlete;` da sola, con il suo `lock_timeout` e la sua riga nel registro dei checksum.
+
+## 120. La scheda di palestra salvata in bozza fino a «Salva modifiche» — *deciso il 04/12, da fare*
+
+Luca, 04/12: *«un bottone "salva modifiche" che appare solo quando si modifica qualcosa, salvando deve chiedere se crearne una
+nuova con le modifiche o applicare le modifiche a quella»*, per *«tutte le schede in app, anche schede palestra»*; alle domande,
+«Bozza fino a Salva» su schede salvate e creazione. Fatto per le schede a blocchi (DECISIONI 2026-12-04 (3)); la palestra ha le
+righe strette (2026-12-04 (6)) ma ogni carta si salva ancora da sola.
+
+**Cosa resta.** Sulla scheda di palestra salvata niente parte da solo: i comandi di una carta (+ serie, la X di una serie,
+aggiungere o togliere un esercizio) nello script, «Salva modifiche» al primo cambio, il foglio della scelta, e un salvataggio della
+scheda intera che la riscrive per id (gli esercizi che restano tengono il loro id, e con lui la storia dei carichi, il
+collegamento al catalogo e la lettura del carico) o ne crea una nuova. «Sostituisci», il trend e la lettura del carico in
+sottofondo, che oggi lavorano su una carta salvata, vanno ripensati dentro la bozza.
+
+**Se non si fa.** La palestra resta l'unica scheda che si salva a ogni campo: un cambio non voluto è già scritto, e non c'è il
+modo di farne una copia con le modifiche.

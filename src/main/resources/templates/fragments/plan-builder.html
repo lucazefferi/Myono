@@ -207,7 +207,7 @@
             <span th:text="#{plan.exercise.emptyBody}">Add the first exercise.</span>
         </div>
 
-        <ol class="plan-read-list" th:unless="${plan.exercises().isEmpty() or reordering == true}">
+        <ol class="plan-read-list is-glance" th:unless="${plan.exercises().isEmpty() or reordering == true}">
             <!--/* th:each e th:with su un blocco, la carta in un frammento suo: th:replace sullo stesso
                  tag vincerebbe su th:each (src/main/resources/templates/CLAUDE.md). La stessa carta
                  torna da sola dopo un comando (cardAnswer). */-->
@@ -314,148 +314,171 @@
   e «Si', togli» salvava invece di togliere (critica dell'architetto, 05/10, htmx 2.0.4).
 */-->
 <li th:fragment="card" class="card plan-read-item" th:id="'exercise-' + ${exercise.id()}"
+    th:classappend="${cardOpen == true} ? 'is-open' : ''"
     th:with="saveUrl=@{'/plans/' + ${plan.id()} + '/save'}">
-    <form class="plan-line" data-autosave data-plan-line method="post" th:action="${saveUrl}"
-          th:hx-post="${saveUrl}" hx-trigger="change, catalog-picked, submit" hx-swap="none"
-          hx-sync="closest main:queue all">
-        <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
-                th:text="#{plan.line.save}">Save</button>
-        <input type="hidden" name="exercises[0].id" th:value="${exercise.id()}">
+    <!--/*
+      LA RIGA STRETTA (04/12, Luca: «E scheda palestra a righe strette», come i blocchi): la carta è una piega, e chiusa è una
+      riga - la miniatura, il nome, le serie e la prima («3 serie · 8 × 60 kg»). Un esercizio aperto alla volta (app.js,
+      «Una carta della palestra alla volta»); aperta, in cima resta la freccia per chiuderla, e sotto c'è la carta di sempre, che
+      si salva da sola come prima. Torna aperta dopo un suo comando (cardOpen, dal controller), o una carta scambiata sotto al
+      dito si chiuderebbe.
+    */-->
+    <details class="plan-read-fold" data-plan-read-fold th:attr="open=${cardOpen == true} ? 'open' : null">
+        <summary class="plan-create-exercise-summary has-thumb plan-read-summary">
+            <span class="exercise-thumb-slot" th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+                <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+            </span>
+            <span class="plan-create-exercise-summary-copy">
+                <strong class="plan-create-exercise-summary-name" th:text="${exercise.name()}">Panca piana</strong>
+                <span class="plan-create-exercise-summary-meta"
+                      th:with="first=${exercise.glance(#locale)}"
+                      th:text="(${#lists.size(exercise.sets()) == 1} ? #{plan.createWizard.oneSet}
+                               : #{plan.createWizard.manySets(${#lists.size(exercise.sets())})})
+                               + (${first == null} ? '' : ' · ' + ${first})">3 serie · 8 × 60 kg</span>
+            </span>
+        </summary>
+        <form class="plan-line" data-autosave data-plan-line method="post" th:action="${saveUrl}"
+              th:hx-post="${saveUrl}" hx-trigger="change, catalog-picked, submit" hx-swap="none"
+              hx-sync="closest main:queue all">
+            <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true"
+                    th:text="#{plan.line.save}">Save</button>
+            <input type="hidden" name="exercises[0].id" th:value="${exercise.id()}">
 
-        <!--/* La miniatura, come nel tracker (26/10, Luca: «la miniatura se cliccata si deve espandere, non mi fa
-             impazzire il numeretto piccolo»): il numero non e' piu' un cerchio, e' «Esercizio 1» sopra il nome. */-->
-        <div class="plan-read-top">
-            <div th:replace="~{fragments/plan-builder :: thumb(false)}"></div>
-            <!--/* Il nome e il suo id del catalogo nella stessa etichetta: il menu a tendina si apre dopo
-                 l'etichetta, e l'id lo cerca accanto al campo (app.js, «Il menu a tendina degli
-                 esercizi»). Che si cambia toccandolo lo dice la riga in cima alla carta: la matita
-                 accanto a ogni nome e' tolta (Luca, 05/10, «togli l'icona modificare davanti ai
-                 nomi») - e su Android, con il campo misurato sul testo, tagliava il nome a meta'. */-->
-            <div class="plan-line-name">
-                <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${number})}">Esercizio 1</span>
-                <!--/* I cursori accanto al nome (25/11, il mock A dei filtri): aprono il catalogo con i filtri, e la scelta
-                     scrive il nome e l'id come una riga del menu a tendina (catalogo.js). Solo con lo script. */-->
-                <div class="catalog-browse-row">
-                    <label class="plan-line-name-field">
-                        <th:block th:replace="~{fragments/plan-builder :: nameField(false)}"></th:block>
-                        <input type="hidden" name="exercises[0].catalogId" data-catalog-id
-                               th:value="${exercise.catalogId()}">
-                    </label>
-                    <button class="orb-x catalog-browse" type="button"
-                            th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')},
-                                     data-catalog-for='exercise-' + ${exercise.id()} + '-name',
-                                     data-catalog-eyebrow=${exercise.name()}, aria-label=#{catalog.open}">
-                        <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
-                    </button>
+            <!--/* La miniatura, come nel tracker (26/10, Luca: «la miniatura se cliccata si deve espandere, non mi fa
+                 impazzire il numeretto piccolo»): il numero non e' piu' un cerchio, e' «Esercizio 1» sopra il nome. */-->
+            <div class="plan-read-top">
+                <div th:replace="~{fragments/plan-builder :: thumb(false)}"></div>
+                <!--/* Il nome e il suo id del catalogo nella stessa etichetta: il menu a tendina si apre dopo
+                     l'etichetta, e l'id lo cerca accanto al campo (app.js, «Il menu a tendina degli
+                     esercizi»). Che si cambia toccandolo lo dice la riga in cima alla carta: la matita
+                     accanto a ogni nome e' tolta (Luca, 05/10, «togli l'icona modificare davanti ai
+                     nomi») - e su Android, con il campo misurato sul testo, tagliava il nome a meta'. */-->
+                <div class="plan-line-name">
+                    <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${number})}">Esercizio 1</span>
+                    <!--/* I cursori accanto al nome (25/11, il mock A dei filtri): aprono il catalogo con i filtri, e la scelta
+                         scrive il nome e l'id come una riga del menu a tendina (catalogo.js). Solo con lo script. */-->
+                    <div class="catalog-browse-row">
+                        <label class="plan-line-name-field">
+                            <th:block th:replace="~{fragments/plan-builder :: nameField(false)}"></th:block>
+                            <input type="hidden" name="exercises[0].catalogId" data-catalog-id
+                                   th:value="${exercise.catalogId()}">
+                        </label>
+                        <button class="orb-x catalog-browse" type="button"
+                                th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')},
+                                         data-catalog-for='exercise-' + ${exercise.id()} + '-name',
+                                         data-catalog-eyebrow=${exercise.name()}, aria-label=#{catalog.open}">
+                            <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!--/*
-          ---------- una riga per serie, sempre, come nel tracker ----------
+            <!--/*
+              ---------- una riga per serie, sempre, come nel tracker ----------
 
-          "Ogni serie deve essere esplicita anche se sono uguali." La griglia, le intestazioni RIP · KG ·
-          SEC, il numero della serie e le scatole sono quelli della carta del tracker (.session-grid,
-          .session-grid-h, .session-row-n, input.session-box): «la visualizzazione deve essere simile a
-          quando esegui la scheda» (Luca, 05/10). La scatola qui ha un numero solo - nel tracker sopra c'e'
-          quello del piano - e al posto della spunta c'e' la X della serie, nella stessa colonna da 44 e
-          allineata con quella dell'esercizio («le x devono essere allineate verticalmente»). Un carico
-          vuoto e' una scatola vuota da riempire: niente trattini («Brutti i trattini»).
+              "Ogni serie deve essere esplicita anche se sono uguali." La griglia, le intestazioni RIP · KG ·
+              SEC, il numero della serie e le scatole sono quelli della carta del tracker (.session-grid,
+              .session-grid-h, .session-row-n, input.session-box): «la visualizzazione deve essere simile a
+              quando esegui la scheda» (Luca, 05/10). La scatola qui ha un numero solo - nel tracker sopra c'e'
+              quello del piano - e al posto della spunta c'e' la X della serie, nella stessa colonna da 44 e
+              allineata con quella dell'esercizio («le x devono essere allineate verticalmente»). Un carico
+              vuoto e' una scatola vuota da riempire: niente trattini («Brutti i trattini»).
 
-          CAMPI DI TESTO, come nel tracker: il carico con la virgola della lingua e la forma del server
-          (SetFields.WEIGHT_PATTERN) - in un campo numerico «62,5» diventava 625 - e il recupero in
-          secondi interi (REST_PATTERN): un type="number" step="15" fermava il salvataggio per 20 secondi.
-          Li controlla il server, che rifiuta la carta intera con la frase nella carta. data-invalid-below:
-          la frase del browser va sotto la griglia, non dentro a una scatola (app.js, show).
-        */-->
-        <div class="session-grid session-grid-kg" data-invalid-below th:unless="${exercise.sets().isEmpty()}">
-            <span class="session-grid-h" aria-hidden="true"></span>
-            <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
-            <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
-            <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
-            <span class="session-grid-h" aria-hidden="true"></span>
-            <!--/* Il numero della serie e' il suo posto nell'elenco (setStat.count), non la sua position:
-                 togliere una serie lascia un buco nelle posizioni. */-->
-            <th:block th:each="set, setStat : ${exercise.sets()}"
-                      th:with="row='exercises[0].sets[' + ${setStat.index} + ']'">
-                <span class="session-row-n" th:text="${setStat.count}">1</span>
-                <input type="hidden" th:name="${row} + '.id'" th:value="${set.id()}">
-                <input class="session-box" type="text" autocomplete="off" th:name="${row} + '.reps'"
-                       th:maxlength="${T(app.myono.dto.TextLimits).SET_REPS}"
-                       th:attr="aria-label=#{plan.field.reps}" th:value="${set.reps()}">
-                <th:block th:replace="~{fragments/plan-builder :: weightField(${row}, false)}"></th:block>
-                <th:block th:replace="~{fragments/plan-builder :: restField(${row}, false)}"></th:block>
-                <!--/* Un comando della carta e non un modulo suo: torna la carta, con i campi gia' salvati
-                     davanti in fila. formnovalidate: un carico sbagliato in un'altra serie non ferma la
-                     X - e quello della serie tolta non lo legge nemmeno il server. */-->
-                <button class="orb-x plan-set-x" type="submit" name="command" formnovalidate
-                        th:if="${set.id() != null}" th:value="'removeSet:' + ${set.id()}"
-                        th:attr="aria-label=#{plan.set.delete}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </button>
-                <span class="plan-set-x" th:if="${set.id() == null}" aria-hidden="true"></span>
+              CAMPI DI TESTO, come nel tracker: il carico con la virgola della lingua e la forma del server
+              (SetFields.WEIGHT_PATTERN) - in un campo numerico «62,5» diventava 625 - e il recupero in
+              secondi interi (REST_PATTERN): un type="number" step="15" fermava il salvataggio per 20 secondi.
+              Li controlla il server, che rifiuta la carta intera con la frase nella carta. data-invalid-below:
+              la frase del browser va sotto la griglia, non dentro a una scatola (app.js, show).
+            */-->
+            <div class="session-grid session-grid-kg" data-invalid-below th:unless="${exercise.sets().isEmpty()}">
+                <span class="session-grid-h" aria-hidden="true"></span>
+                <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
+                <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
+                <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
+                <span class="session-grid-h" aria-hidden="true"></span>
+                <!--/* Il numero della serie e' il suo posto nell'elenco (setStat.count), non la sua position:
+                     togliere una serie lascia un buco nelle posizioni. */-->
+                <th:block th:each="set, setStat : ${exercise.sets()}"
+                          th:with="row='exercises[0].sets[' + ${setStat.index} + ']'">
+                    <span class="session-row-n" th:text="${setStat.count}">1</span>
+                    <input type="hidden" th:name="${row} + '.id'" th:value="${set.id()}">
+                    <input class="session-box" type="text" autocomplete="off" th:name="${row} + '.reps'"
+                           th:maxlength="${T(app.myono.dto.TextLimits).SET_REPS}"
+                           th:attr="aria-label=#{plan.field.reps}" th:value="${set.reps()}">
+                    <th:block th:replace="~{fragments/plan-builder :: weightField(${row}, false)}"></th:block>
+                    <th:block th:replace="~{fragments/plan-builder :: restField(${row}, false)}"></th:block>
+                    <!--/* Un comando della carta e non un modulo suo: torna la carta, con i campi gia' salvati
+                         davanti in fila. formnovalidate: un carico sbagliato in un'altra serie non ferma la
+                         X - e quello della serie tolta non lo legge nemmeno il server. */-->
+                    <button class="orb-x plan-set-x" type="submit" name="command" formnovalidate
+                            th:if="${set.id() != null}" th:value="'removeSet:' + ${set.id()}"
+                            th:attr="aria-label=#{plan.set.delete}">
+                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                    </button>
+                    <span class="plan-set-x" th:if="${set.id() == null}" aria-hidden="true"></span>
+                </th:block>
+            </div>
+            <p class="plan-read-none" th:if="${exercise.sets().isEmpty()}"
+               th:text="#{plan.exercise.setZero}">Nessuna serie</p>
+
+            <!--/* «+ AGGIUNGI SERIE» del tracker: trasparente, il bordo e la scritta in maiuscolo («Aggiungi
+                 serie deve essere un bottone», e simile all'allenamento, Luca, 05/10). */-->
+            <button class="session-add-set" type="submit" name="command" value="addSet" formnovalidate>
+                <span aria-hidden="true">+</span>
+                <span th:text="#{plan.set.add}">Add set</span>
+            </button>
+
+            <!--/* Il rifiuto di questa carta, dentro alla carta: un numero che il server non prende, e niente
+                 e' stato scritto. Con lo script lo porta la risposta (HX-Retarget); senza, la pagina. */-->
+            <p class="alert alert-error plan-line-error" role="alert"
+               th:id="'exercise-' + ${exercise.id()} + '-error'"
+               th:text="${builderError != null and refusedExerciseId == exercise.id()} ? #{${builderError}} : ''"></p>
+
+            <!--/* Come si esegue: la nota dentro alla piega, sempre nel modulo anche chiusa - un salvataggio
+                 che non la portasse la cancellerebbe. Aperta quando non c'e' ancora niente da leggere? No:
+                 chiusa, e dentro il campo per scriverla. */-->
+            <details class="plan-read-how">
+                <summary>
+                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
+                    <span th:text="#{plan.read.how}">Come si esegue</span>
+                </summary>
+                <textarea class="plan-line-notes" rows="3" name="exercises[0].notes"
+                          th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}"
+                          th:attr="aria-label=#{plan.field.notes}, placeholder=#{plan.field.notes}"
+                          th:text="${exercise.notes()}">Scapole addotte.</textarea>
+            </details>
+
+            <!--/* Il salva di chi non ha lo script; con lo script lo nasconde app.js, che salva da solo. Figlio
+                 diretto della carta e non in un contenitore suo: nascosto, non lascia una riga vuota. */-->
+            <button class="btn btn-secondary btn-small plan-line-save" type="submit" data-autosave-fallback
+                    th:text="#{plan.line.save}">Save</button>
+        </form>
+
+        <!--/* La X dell'esercizio, nell'angolo in alto a destra della carta: chiede prima, perche' le sedute
+             gia' fatte perdono la loro voce (ON DELETE SET NULL) e il trend non torna. */-->
+        <form class="plan-line-remove" method="post" th:attr="data-confirm=#{plan.exercise.deleteConfirm}"
+              th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+              th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
+              hx-target="#plan-builder" hx-swap="outerHTML" hx-sync="closest main:queue all">
+            <button class="orb-x plan-exercise-x" type="submit" th:attr="aria-label=#{plan.exercise.delete}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </button>
+        </form>
+
+        <!--/* Il trend, fuori da ogni modulo e con type="button": un bottone senza tipo in un modulo e' un
+             invio. hx-disabled-elt="this": quello del costruttore lo cercherebbe dentro di se'. */-->
+        <button class="session-trend-entry plan-read-trend" type="button"
+                th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/trend'}"
+                hx-target="#trend-slot" hx-swap="innerHTML" hx-disabled-elt="this">
+            <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+            <th:block th:with="andamento=${trends?.get(exercise.id())}">
+                <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
             </th:block>
-        </div>
-        <p class="plan-read-none" th:if="${exercise.sets().isEmpty()}"
-           th:text="#{plan.exercise.setZero}">Nessuna serie</p>
-
-        <!--/* «+ AGGIUNGI SERIE» del tracker: trasparente, il bordo e la scritta in maiuscolo («Aggiungi
-             serie deve essere un bottone», e simile all'allenamento, Luca, 05/10). */-->
-        <button class="session-add-set" type="submit" name="command" value="addSet" formnovalidate>
-            <span aria-hidden="true">+</span>
-            <span th:text="#{plan.set.add}">Add set</span>
+            <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
         </button>
 
-        <!--/* Il rifiuto di questa carta, dentro alla carta: un numero che il server non prende, e niente
-             e' stato scritto. Con lo script lo porta la risposta (HX-Retarget); senza, la pagina. */-->
-        <p class="alert alert-error plan-line-error" role="alert"
-           th:id="'exercise-' + ${exercise.id()} + '-error'"
-           th:text="${builderError != null and refusedExerciseId == exercise.id()} ? #{${builderError}} : ''"></p>
-
-        <!--/* Come si esegue: la nota dentro alla piega, sempre nel modulo anche chiusa - un salvataggio
-             che non la portasse la cancellerebbe. Aperta quando non c'e' ancora niente da leggere? No:
-             chiusa, e dentro il campo per scriverla. */-->
-        <details class="plan-read-how">
-            <summary>
-                <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
-                <span th:text="#{plan.read.how}">Come si esegue</span>
-            </summary>
-            <textarea class="plan-line-notes" rows="3" name="exercises[0].notes"
-                      th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}"
-                      th:attr="aria-label=#{plan.field.notes}, placeholder=#{plan.field.notes}"
-                      th:text="${exercise.notes()}">Scapole addotte.</textarea>
-        </details>
-
-        <!--/* Il salva di chi non ha lo script; con lo script lo nasconde app.js, che salva da solo. Figlio
-             diretto della carta e non in un contenitore suo: nascosto, non lascia una riga vuota. */-->
-        <button class="btn btn-secondary btn-small plan-line-save" type="submit" data-autosave-fallback
-                th:text="#{plan.line.save}">Save</button>
-    </form>
-
-    <!--/* La X dell'esercizio, nell'angolo in alto a destra della carta: chiede prima, perche' le sedute
-         gia' fatte perdono la loro voce (ON DELETE SET NULL) e il trend non torna. */-->
-    <form class="plan-line-remove" method="post" th:attr="data-confirm=#{plan.exercise.deleteConfirm}"
-          th:action="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-          th:hx-post="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/delete'}"
-          hx-target="#plan-builder" hx-swap="outerHTML" hx-sync="closest main:queue all">
-        <button class="orb-x plan-exercise-x" type="submit" th:attr="aria-label=#{plan.exercise.delete}">
-            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-        </button>
-    </form>
-
-    <!--/* Il trend, fuori da ogni modulo e con type="button": un bottone senza tipo in un modulo e' un
-         invio. hx-disabled-elt="this": quello del costruttore lo cercherebbe dentro di se'. */-->
-    <button class="session-trend-entry plan-read-trend" type="button"
-            th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${exercise.id()} + '/trend'}"
-            hx-target="#trend-slot" hx-swap="innerHTML" hx-disabled-elt="this">
-        <span class="microlbl" th:text="#{trend.open}">Load trend</span>
-        <th:block th:with="andamento=${trends?.get(exercise.id())}">
-            <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
-        </th:block>
-        <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
-    </button>
-
-    <div th:replace="~{fragments/plan-builder :: catalogDoors(false)}"></div>
+        <div th:replace="~{fragments/plan-builder :: catalogDoors(false)}"></div>
+    </details>
 </li>
 
 

@@ -1004,6 +1004,8 @@ public class TrainingPlanController {
                 model.addAttribute(BUILDER_ERROR, full);
                 model.addAttribute(REFUSED_EXERCISE, exerciseId);
             }
+            // La carta torna aperta (04/12, la riga stretta): il comando l'ha premuto chi ci stava lavorando.
+            model.addAttribute("cardOpen", true);
             // La carta sola, al posto di se stessa: le altre non si toccano, e in una si puo' star scrivendo.
             response.setHeader("HX-Retarget", "#exercise-" + exerciseId);
             response.setHeader("HX-Reswap", "outerHTML");

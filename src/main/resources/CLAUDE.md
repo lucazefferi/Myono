@@ -473,8 +473,10 @@ mandare a capo.
 - **Le righe strette dei blocchi** (`[data-plan-create-block-list].is-glance`, 04/12): l'eccezione scritta alla misura
   delle righe e ai 44 punti - una riga da 28 per blocco, perché una scheda si legga in una schermata (Luca: *«vedere tutto in
   una singola schermata di cell»*, poi *«questa stessa visualizzazione per tutte le schede in app»*). È l'editor dei blocchi
-  (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. Non
-  è un elenco da usare altrove, e un elenco nuovo non la prende come modello.
+  (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. **E
+  dal 04/12 gli esercizi della palestra** (*«E scheda palestra a righe strette»*): nella creazione con le stesse regole
+  (`[data-plan-create-exercise-list].is-glance`), sulla scheda salvata con una piega per carta (`[data-plan-read-fold]`, lo stato
+  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello.
 - **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la
   sagoma della disciplina, il titolo, la riga piccola con il giorno, e **la spiegazione intera sotto**, che va a capo
   come una nota - e' il contenuto che l'atleta viene a leggere, e in quella pagina nessun foglio la mostra altrove. Si

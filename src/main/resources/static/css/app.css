@@ -20708,57 +20708,121 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
    la misura sulla stessa linea, un filo fra le righe; niente spunta e niente freccia. Una carta aperta resta la carta di
    sempre. È l'eccezione scritta alle righe di elenco della casa e ai 44 punti di un bersaglio: un'anteprima da leggere, in
    cui ogni riga riporta alle righe intere. Diciotto blocchi di una simulazione di Hyrox fanno 531 punti, che stanno con
-   «Modifica i blocchi» nello schermo di un telefono da 360 per 740. */
-[data-plan-create-block-list].is-glance {
+   «Modifica i blocchi» nello schermo di un telefono da 360 per 740. Dal 04/12 anche gli esercizi della palestra, nella
+   creazione (Luca: «E scheda palestra a righe strette»). */
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance {
   gap: 0;
   padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface-2);
 }
-[data-plan-create-block-list].is-glance > details.plan-create-exercise-card:not([open]) {
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details.plan-create-exercise-card:not([open]) {
   border: 0;
   border-bottom: 1px solid var(--line-soft);
   border-radius: 0;
   background: none;
   box-shadow: none;
 }
-[data-plan-create-block-list].is-glance > details.plan-create-exercise-card:not([open]):last-child { border-bottom: 0; }
-[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary {
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details.plan-create-exercise-card:not([open]):last-child { border-bottom: 0; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) > .plan-create-exercise-summary {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-height: 28px;
   padding: 0;
 }
-[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
   grid-template-columns: 24px minmax(0, 1fr);
 }
-[data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary::after,
-[data-plan-create-block-list].is-glance > details:not([open]) .plan-block-pick { display: none; }
-[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb {
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) > .plan-create-exercise-summary::after,
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .plan-block-pick { display: none; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .exercise-thumb {
   flex-basis: 24px;
   width: 24px;
   height: 24px;
   border-radius: 6px;
 }
-[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 16px; height: 16px; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .exercise-thumb .ico { width: 16px; height: 16px; }
 /* Nella vista stretta la miniatura non apre la foto: tutta la riga riporta alle righe intere. */
-[data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb { pointer-events: none; }
-[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-copy {
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .exercise-thumb { pointer-events: none; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .plan-create-exercise-summary-copy {
   display: flex;
   align-items: baseline;
   gap: 8px;
 }
-[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name {
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .plan-create-exercise-summary-name {
   flex: 1 1 0;
   min-width: 0;
   font-size: 15px;
 }
-[data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta {
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .plan-create-exercise-summary-meta {
   flex: none;
   font-size: 14px;
   white-space: nowrap;
 }
+/* LA SCHEDA DI PALESTRA SALVATA A RIGHE STRETTE (04/12, Luca: «E scheda palestra a righe strette»): ogni carta è una piega
+   ([data-plan-read-fold]), e l'elenco chiuso è un riquadro solo, con un filo fra le righe, come i blocchi qui sopra. La carta
+   aperta (is-open sul <li>, dal server dopo un comando e da app.js al tocco: un :has() qui la cascata non lo legge) resta la
+   carta di sempre; in cima la freccia, centrata, per chiuderla (a destra c'è la X dell'esercizio). */
+.plan-read-list.is-glance {
+  gap: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.plan-read-list.is-glance > li.card.plan-read-item:not(.is-open) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.plan-read-list.is-glance > li.card.plan-read-item:not(.is-open):last-child { border-bottom: 0; }
+.plan-read-list.is-glance > li.card.plan-read-item.is-open { margin-block: 8px; }
+.plan-read-fold:not([open]) > .plan-read-summary {
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  min-height: 28px;
+  padding: 0;
+}
+.plan-read-fold:not([open]) > .plan-read-summary::after { display: none; }
+.plan-read-fold:not([open]) > .plan-read-summary .exercise-thumb {
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.plan-read-fold:not([open]) > .plan-read-summary .exercise-thumb .ico { width: 16px; height: 16px; }
+.plan-read-fold:not([open]) > .plan-read-summary .plan-create-exercise-summary-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.plan-read-fold:not([open]) > .plan-read-summary .plan-create-exercise-summary-name {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px;
+}
+.plan-read-fold:not([open]) > .plan-read-summary .plan-create-exercise-summary-meta {
+  flex: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+/* Aperta: la riga si riduce alla freccia, al centro; il nome e la miniatura li ha la carta sotto. */
+.plan-read-fold[open] > .plan-read-summary {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  min-height: 24px;
+  padding: 0 0 8px;
+}
+.plan-read-fold[open] > .plan-read-summary > * { display: none; }
+.plan-read-fold[open] > .plan-read-summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+.plan-read-fold { display: grid; gap: 8px; }
+
 /* «Nascondi blocchi di corsa» (04/12) sopra l'elenco, con lo script: l'elenco con hides-runs non mostra i blocchi di corsa
    (data-run-block). */
 .plan-glance-commands { display: flex; gap: 8px; margin-bottom: 8px; }

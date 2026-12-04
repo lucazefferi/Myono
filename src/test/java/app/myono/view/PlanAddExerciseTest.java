@@ -53,7 +53,7 @@ class PlanAddExerciseTest {
     @DisplayName("il comando sta in fondo alla lista degli esercizi, dentro la sua carta")
     void itSitsAtTheFootOfTheList() throws IOException {
         String markup = read(BUILDER);
-        int list = markup.indexOf("class=\"plan-read-list\"");
+        int list = markup.indexOf("class=\"plan-read-list");
         int add = markup.indexOf("class=\"plan-add-new\"");
 
         assertThat(list).isGreaterThanOrEqualTo(0);
