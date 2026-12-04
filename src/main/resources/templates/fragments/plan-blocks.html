@@ -304,6 +304,7 @@
          stazioni ha l'inchiostro del testo (app.css). In una scheda di corsa ogni blocco corre, e il colore resta del tipo. */-->
     <div class="plan-create-exercise-list is-glance" data-plan-create-block-list th:attr="data-most=${mostBlocks}"
          th:classappend="${scheduleSport.name() == 'HYROX' or scheduleSport.name() == 'OCR'} ? 'has-runs'">
+    <div class="plan-create-exercise-list is-glance" data-plan-create-block-list th:attr="data-most=${mostBlocks}">
         <details class="plan-create-exercise-card" data-plan-create-block-row
                  th:each="row, it : ${rows}" th:id="'blocco-' + ${it.index}"
                  th:attr="open=${it.size == 1 or builderError != null or blockOpen == it.index} ? 'open' : null,

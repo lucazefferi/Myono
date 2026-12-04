@@ -483,6 +483,10 @@
   /* L'inchiostro su un pieno nel colore di dettaglio (05/11, i quadrati delle righe di comando della home): scuro e fisso,
      perche' il dettaglio e' chiaro in quasi ogni tavolozza (celeste, celeste chiarissimo, salmone) e il blu del neon lo regge. */
   --on-accent-2: #04111c;
+  /* Il testo sopra una foto in bianco e nero (04/12, le tessere delle discipline dell'ingresso), e il velo che lo regge: fissi,
+     perché la foto è scura in ogni tavolozza e in tutti e due i temi. */
+  --photo-ink: #fff;
+  --photo-veil: rgb(0 0 0 / .7);
   /* Quanto nero entra nelle cifre dei macronutrienti scritte su un foglio (i sette giorni): niente. Era
      meta' nel tema chiaro, tolto il 03/10, dove il ciano e il giallo delle barre sul bianco erano 1,5 a 1. */
   --macro-shade: 0%;
@@ -1907,6 +1911,41 @@ input[type="file"] {
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 .onboarding .onboarding-disciplines .discipline-pick-tick .ico { width: 18px; height: 18px; color: var(--accent-text); }
+/* La foto della disciplina, piena su tutta la tessera (04/12, Luca: «metti le foto delle attività [...] in bianco e nero, come
+   sfondi delle box, intero»): le stesse immagini delle carte della Home, con lo stesso punto della foto (--foto-y). Scura
+   finché la tessera non è scelta, più chiara quando lo è; sopra, l'icona e il nome in bianco su un velo che scende dal
+   basso, in tutti e due i temi: la foto è scura in ogni tavolozza. */
+.onboarding .discipline-pick[data-photo] { position: relative; isolation: isolate; overflow: hidden; color: var(--photo-ink); }
+.onboarding .discipline-pick[data-photo]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: center / cover no-repeat;
+  background-position: center var(--foto-y, 50%);
+  filter: brightness(.5);
+  transition: filter var(--motion-in) var(--ease-snap);
+}
+.onboarding .discipline-pick[data-photo]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, var(--photo-veil), transparent 70%);
+}
+.onboarding .discipline-pick[data-photo]:has(input:checked)::before { filter: brightness(.85); }
+.onboarding .discipline-pick[data-photo] .discipline-pick-name { color: var(--photo-ink); }
+/* Le immagini, una per disciplina: le stesse della prima carta di ogni disciplina sulla Home (.week-plan[data-photo]),
+   ricopiate perché le regole dell'ingresso stanno nella sua sezione - TheDisciplinesAreTilesTest le tiene uguali. */
+.onboarding .discipline-pick[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 31%; }
+.onboarding .discipline-pick[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }
+.onboarding .discipline-pick[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 15%; }
+.onboarding .discipline-pick[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); --foto-y: 45%; }
+.onboarding .discipline-pick[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 46%; }
+.onboarding .discipline-pick[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); --foto-y: 31%; }
+.onboarding .discipline-pick[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
+.onboarding .discipline-pick[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 50%; }
+.onboarding .discipline-pick[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco-luce.webp'); --foto-y: 48%; }
 .onboarding .onboarding-recap { margin: 16px 0 0; }
 
 /* La disciplina che l'app non ha: un bottone a tutta larghezza sotto la griglia, che si apre sul campo e sugli anni. */
