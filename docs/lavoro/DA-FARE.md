@@ -3682,6 +3682,15 @@ e dopo si prova: cartolina, «Salva l'immagine», «Salva immagine», iOS chiede
 senza registri, perché i minuti di GitHub Actions del mese sono finiti (§61). Luca: *«La build mobile per ora tieni in da fare,
 ci penseremo poi al rinnovo»*: si rilancia quando i minuti si rinnovano, o prima se si mette un budget di spesa su Actions.
 
+**Il 04/12, da mettere nella prossima build: il passo dall'accelerometro dell'iPhone** (Luca: *«metti c in da fare nuovo workflow
+mobile»*). Nelle ripetute col telefono in mano il passo istantaneo del GPS balla con il braccio; il 04/12 la pagina ha preso il
+passo della serie grande e una media più robusta (DECISIONI 2026-12-04 (8)), che sono solo script. Il passo successivo è nativo:
+`CMPedometer` (`currentPace`, `currentCadence`) in `RunTracker.swift`, mandato con ogni punto accanto alla velocità del GPS, e
+in `run.js` una fusione dei due - il pedometro non sente il braccio ma sbaglia la lunghezza del passo, il GPS il contrario.
+Serve il permesso «Movimento e fitness» (`NSMotionUsageDescription` in `prepare.mjs`) e la build nuova; su Android il
+corrispondente è il sensore dei passi, da valutare a parte. *Cosa succede se non si fa*: il passo istantaneo resta quello del
+GPS, più calmo di prima ma non quanto quello di un orologio; il passo della serie è già giusto.
+
 ## 65. Il piano di allenamento usa le schede dell'atleta e le sue sedute scritte a mano — *chiesto il 02/11; passi 0-4, R e F fatti il 02/11; il 03/11 le schede di Myono che si aprono dal piano, lo scarico applicato dal tracker, la forma che manca e la creazione guidata nel piano; resta il 5*
 
 Luca, 02/11: *«bisogna fare in modo che la creazione del piano di allenamento riconosce le schede già caricate dall'utente, le

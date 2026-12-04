@@ -36,7 +36,7 @@
   /** Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione. */
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'planId', 'planPrint', 'sport', 'phase', 'index', 'startedAt',
     'stoppedAt', 'meters', 'stepStartMs', 'stepStartM', 'recStartMs', 'recStartM', 'lastSeen', 'results', 'undo',
-    'phoneSeq', 'phoneGps', 'laps', 'tapAt'];
+    'phoneSeq', 'phoneGps', 'laps', 'tapAt', 'stepFirstT', 'stepFirstM'];
 
   /** Le sole chiavi del salvataggio, quelle che il server legge (LiveWorkoutController.IntervalsBody). */
   var SAVE_KEYS = ['key', 'planId', 'planPrint', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters',
@@ -59,7 +59,7 @@
   function fresh(owner, plan) {
     return { v: 1, owner: owner, tab: null, key: null, planId: plan.planId, planPrint: plan.planPrint,
       sport: plan.sport, phase: 'ready', index: 0, startedAt: 0, stoppedAt: 0, meters: 0, stepStartMs: 0, stepStartM: 0,
-      recStartMs: 0, recStartM: 0, lastSeen: 0, results: [], undo: null, laps: 0, tapAt: 0 };
+      recStartMs: 0, recStartM: 0, lastSeen: 0, results: [], undo: null, laps: 0, tapAt: 0, stepFirstT: 0, stepFirstM: 0 };
   }
 
   /**
@@ -114,6 +114,46 @@
     var meters = Math.max(0, s.meters - s.stepStartM);
     var share = step.distanceM > 0 ? meters / step.distanceM : (step.durationS > 0 ? ms / 1000 / step.durationS : 0);
     return { ms: ms, meters: meters, share: Math.min(1, share), reached: share >= 1 };
+  }
+
+  /** Da quanti secondi e quanti metri una serie ha un passo suo (04/12): prima, la cifra misurerebbe la partenza. */
+  var STEP_PACE_MIN_MS = 15000;
+  var STEP_PACE_MIN_M = 50;
+
+  /** Fino a quanto il passo della serie si legge all'ultimo tratto contato: oltre, si e' fermi, e il tempo corre. */
+  var STEP_PACE_LAG_MS = 5000;
+
+  /**
+   * Il primo tratto contato della serie in corso (04/12): da lui parte il suo passo. Il tratto che arriva dopo START porta
+   * anche i metri fatti prima, fino all'ultimo punto contato, e contarlo dava 4:40 a una serie a 5:00 nei primi trenta
+   * secondi. Lo chiama chi conta un tratto, all'istante t del punto, con i metri gia' sommati.
+   */
+  function noteCounted(s, t) {
+    if (s.phase === 'step' && t >= s.stepStartMs && !(s.stepFirstT >= s.stepStartMs)) {
+      s.stepFirstT = t;
+      s.stepFirstM = s.meters;
+    }
+  }
+
+  /**
+   * Il passo della serie in corso, «5:00», o null (04/12, Luca con l'iPhone in mano: il passo istantaneo ballava fra 4:30 e
+   * 7:00 su un 5:00): i metri diviso il tempo dal primo tratto contato della serie (noteCounted), come il «passo del giro»
+   * di un orologio - il braccio e i punti scartati non lo muovono, perche' i metri contati non dipendono dalla velocita' del
+   * momento. Si legge all'ultimo tratto contato (last, l'ultimo di recent), non a now: il GPS conta un tratto solo oltre la
+   * sua precisione, e fra un tratto e l'altro i metri restano indietro mentre il tempo no. Senza un tratto da
+   * STEP_PACE_LAG_MS si e' fermi, e conta now.
+   */
+  function stepPace(s, last, now) {
+    if (!(s.stepFirstT >= s.stepStartMs) || !last || !(last.t > s.stepFirstT)) {
+      return null;
+    }
+    var at = now - last.t > STEP_PACE_LAG_MS ? now : last.t;
+    var ms = at - s.stepFirstT;
+    var meters = last.meters - s.stepFirstM;
+    if (ms < STEP_PACE_MIN_MS || meters < STEP_PACE_MIN_M) {
+      return null;
+    }
+    return core.paceLabel(meters, ms);
   }
 
   /** Il tempo dell'allenamento, dalla partenza: le ripetute non hanno pause (il recupero e' il loro riposo). */
@@ -364,7 +404,7 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { fresh: fresh, progress: progress, elapsedMs: elapsedMs, begin: begin, endStep: endStep,
+    module.exports = { fresh: fresh, progress: progress, stepPace: stepPace, noteCounted: noteCounted, elapsedMs: elapsedMs, begin: begin, endStep: endStep,
       next: next, flowOn: flowOn, resultOf: resultOf, nextPlayable: nextPlayable, lap: lap, tapEmom: tapEmom,
       closeRound: closeRound, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs,
       recoveryLeftM: recoveryLeftM, saveBody: saveBody, draftOf: draftOf, readDraft: readDraft, resume: resume,
@@ -436,7 +476,8 @@
     ring: el('[data-iv-ring]'), arc: el('[data-iv-arc]'), value: el('[data-iv-value]'), unit: el('[data-iv-unit]'),
     label: el('[data-iv-label]'), targetBox: el('[data-iv-target-box]'), target: el('[data-iv-target]'),
     targetLabel: el('[data-iv-target-label]'), paceBox: el('[data-iv-pace-box]'),
-    targetUnit: el('[data-iv-target-unit]'), pace: el('[data-iv-pace]'), recLast: el('[data-iv-rec-last]'), recNext: el('[data-iv-rec-next]'),
+    targetUnit: el('[data-iv-target-unit]'), pace: el('[data-iv-pace]'),
+    paceLabel: el('[data-iv-pace-label]'), paceNow: el('[data-iv-pace-now]'), recLast: el('[data-iv-rec-last]'), recNext: el('[data-iv-rec-next]'),
     noticeTitle: el('[data-iv-notice-title]'), noticeSub: el('[data-iv-notice-sub]'), note: el('[data-iv-note]'),
     main: el('[data-iv-main]'), mainText: el('[data-iv-main-text]'), stopTop: el('[data-iv-stop-top]'),
     summary: el('[data-iv-summary]'), rows: el('[data-iv-rows]'), total: el('[data-iv-total]'),
@@ -659,6 +700,7 @@
       if (step.add > 0) {
         s.meters += step.add;
         recent.push({ t: fix.t, meters: s.meters });
+        noteCounted(s, fix.t);
       }
       if (fix.accuracy <= rules().worstAccuracy) {
         gpsState = 'on';
@@ -1201,7 +1243,12 @@
     }
     if (s.phase !== 'step' || now - paceAt >= core.PACE_EVERY_MS) {
       paceAt = s.phase === 'step' ? now : 0;
-      ui.pace.textContent = paceText;
+      // Nella serie, grande il suo passo e piccolo quello di adesso (04/12): il passo istantaneo col telefono in mano balla.
+      var setPace = s.phase === 'step' && !step.byTap ? stepPace(s, recent[recent.length - 1], now) : null;
+      ui.pace.textContent = setPace || paceText;
+      ui.paceLabel.textContent = (setPace ? (step.kind === 'WORK' ? t.stepPace : t.partPace) : t.pace) || '';
+      ui.paceNow.hidden = !setPace;
+      ui.paceNow.textContent = setPace ? say('paceNow', [paceText]) : '';
     }
 
     var gpsShown = gpsState;

@@ -99,7 +99,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   un'altra, una galleria) il tratto si conta in linea retta se è possibile, e la riga dice se l'ha contato o no. **Ogni punto
   ha l'istante in cui il telefono l'ha misurato** (`position.timestamp`), non quello in cui arriva alla pagina (13/10).
   **Il passo istantaneo è la velocità del telefono** (`coords.speed`, dall'effetto Doppler, quella degli orologi), smussata
-  su sei secondi (`doppler`); dove il telefono non la dà, la media degli ultimi quindici secondi di punti. Fermi da più di
+  (`doppler`; dal 04/12 vale dieci secondi, «Il passo col telefono in mano» sotto); dove il telefono non la dà, la media degli ultimi quindici secondi di punti. Fermi da più di
   45 secondi non c'è. Era sempre la media dei punti, e a istanti irregolari: Luca, 13/10, con il Garmin al polso, «a volte
   è molto più veloce, a volte è troppo lento» (`docs/DECISIONI.md`, 2026-10-13 (7)).
 - **La copia sul telefono** (`localStorage`, `myono.corsa`; con il nome di prima fino al 12/11, che si legge ancora quando la nuova manca): solo numeri e stato, e un'impronta dell'atleta (SHA-256 di
@@ -429,3 +429,15 @@ l'occasione»*. «Inizia l'attività» su una seduta del piano senza scheda la s
 La scheda è nascosta come quelle del catalogo, e la stessa seduta con gli stessi numeri la riusa. Il lento e il lungo partono come
 prima con la corsa dal vivo; la palestra ha la sua scheda dal coach. *Non c'è ancora*: la mobilità, il condizionamento e il test
 «Altro», che non hanno numeri da cui scrivere blocchi.
+
+## Il passo col telefono in mano (04/12)
+
+Luca, 04/12, con l'iPhone in mano nelle ripetute a 5:00: il passo istantaneo andava da 4:30 a 7:00 (DECISIONI 2026-12-04 (8)).
+
+- **Nella serie il passo grande è quello della serie**: «Passo serie» (nel riscaldamento e nel defaticamento «Passo medio»), i
+  metri diviso il tempo dal primo tratto contato dopo START, letto all'ultimo tratto; sotto, piccolo, «adesso 5:01». Compare dopo
+  15 secondi e 50 metri. Nel recupero e fra due serie resta il passo di adesso.
+- **Il passo di adesso** (ripetute e corsa) è quello di prima, la velocità del telefono smussata su sei secondi e riscritta ogni
+  due, e vale fino a dieci secondi senza un valore nuovo (erano cinque); solo dopo decidono i metri fra i punti.
+
+*Non c'è ancora*: il passo dall'accelerometro dell'iPhone, che va con la prossima build (DA-FARE §64).

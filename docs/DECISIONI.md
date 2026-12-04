@@ -1053,6 +1053,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (5) — AMRAP ed EMOM: «Giro completato», «Tempo scaduto», e il minuto che riposa fino allo scoccare
 - 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
+- 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
 
 ### Mobile e integrazioni
@@ -57906,6 +57907,46 @@ la soglia esatta, 15' + 3×8' a 4:38 con 1' di corsa lenta + 10'; una nota cambi
 scheda scritta una volta e riusata la settimana dopo; i WOD ibridi) e `EveryPlannedSessionStartsTest.aPlannedSessionWithoutACardGetsOne`.
 Nel browser, in Bento e Galassia: la soglia di oggi apre «Ripetute · Pronte · Soglia» con riscaldamento, sessione e defaticamento,
 e nel database la seduta ha la sua scheda.
+
+## 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
+
+**Cosa non andava.** Luca, 04/12, provando le ripetute dal vivo con l'app su iPhone: *«il passo istantaneo è calcolato molto
+male, cioè ha delle fluttuazioni molto nervose [...] mentre io correvo magari fisso a 5 [...] passava da segnare 7 al minuto a
+6,30, poi 5, poi di nuovo 6, poi 4,30»*, e *«uno il telefono lo tiene in mano e tante volte quando deve guardare il passo lo tiene
+fermo davanti a sé»*. Due cause, tutte e due nel calcolo e non nel GPS. La prima: la velocità del telefono era una media
+esponenziale su sei secondi, e il telefono in mano le porta l'oscillazione del braccio (1-2 m/s avanti e indietro, letta una
+volta al secondo) e qualche valore isolato fuori scala, che la media trascinava per secondi. La seconda: quando un punto arrivava
+senza velocità per più di cinque secondi il passo passava ai metri fra i punti degli ultimi 15 secondi, che il GPS conta a
+tratti di 10-15 m - 40 o 60 metri nella stessa finestra sono 6:15 o 4:10, e un punto scartato toglie metri che tornano tutti
+insieme dopo: il dente di sega di 7:00, 6:30, 5:00, 6:00, 4:30.
+
+**Cosa si fa.**
+- **B, il passo della serie** (`intervals.js`, `stepPace`): nella serie il riquadro arancione dice grande «Passo serie» (nel
+  riscaldamento e nel defaticamento «Passo medio»), i metri diviso il tempo dal primo tratto contato della serie
+  (`noteCounted`), e sotto, piccolo, «adesso 5:01». È il «passo del giro» degli orologi: il braccio e i punti scartati non lo
+  muovono. Due correzioni viste nel browser: si legge all'ultimo tratto contato e non a «adesso» (fra due tratti i metri restano
+  indietro e il tempo no; fermi da cinque secondi conta «adesso»), e parte dal primo tratto dopo START e non da START (quel tratto
+  porta i metri corsi prima: una serie a 5:00 leggeva 4:40). Compare dopo 15 secondi e 50 metri; prima, il passo di adesso.
+- **A, il passo istantaneo** (`run.js`, per le ripetute e la corsa): la velocità del telefono vale fino a dieci secondi dopo
+  l'ultima (`SPEED_STALE_MS`, erano cinque), e solo dopo decide la finestra dei metri fra i punti - la seconda causa.
+  **La media resta quella di prima**, esponenziale su sei secondi, aggiornata ogni due secondi. Al suo posto era stata scritta
+  la media degli ultimi dieci secondi senza il quarto più alto e il più basso; Luca, lo stesso giorno, dopo le ripetute con
+  quella di prima: *«non erano male oggi, era abbastanza preciso, a volte era 10-15 secondi più lento»*, e *«verifica che [...]
+  non si rischi di peggiorare»*. Una simulazione delle due su cinque corse a 5:00 (rumore del telefono fermo, in mano col
+  braccio, un valore sballato ogni dodici secondi, due cambi di ritmo) diceva: la nuova più pronta ai cambi (8 secondi contro
+  12 e 20) e molto meglio sui valori sballati (6,6 contro 15,4 s/km di errore medio), ma peggio sul rumore di ogni giorno -
+  5,9 contro 5,1 s/km col telefono fermo, 13,0 contro 10,7 in mano. Il rumore di ogni giorno è il caso di tutte le corse, i
+  valori sballati no: è rimasta la media di prima. Provato anche lo scarto dei soli valori fuori dalla mediana sopra la media
+  di prima: pari da fermi, peggio in mano. Il passo grande della serie (B) è quello che serve contro il braccio.
+**Cosa non si fa, di proposito.** Il passo dall'accelerometro dell'iPhone (`CMPedometer`), che è quello che un orologio aggiunge
+al GPS: è codice nativo e una build nuova, in DA-FARE §64. Non si arrotonda il passo a cinque secondi: nasconderebbe il rumore
+senza toglierlo. Non si sa con certezza quale delle due cause pesasse di più sulla corsa di Luca: della corsa al server arrivano
+solo i totali, e le prove simulano tutte e due.
+
+**Prove** (viste rosse): in `mobile/tests/run.test.mjs` la velocità che regge nove secondi senza un valore nuovo, e il braccio
+che oscilla (verde con la media di prima, rossa con la sola mediana); in `mobile/tests/intervals.test.mjs` il passo della serie, i metri di prima di START (rossa togliendo il
+controllo sull'istante), e la lettura all'ultimo tratto. Nel browser, in Bento e Galassia, una corsa simulata a 5:00: «Passo
+serie 5:04», «adesso 5:01» (prima della seconda correzione 4:40).
 
 ## 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
 

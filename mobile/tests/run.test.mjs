@@ -809,7 +809,34 @@ test('a speed the phone did not measure, or measured badly, or long ago, is not 
   assert.equal(run.doppler(first, { accuracy: 8, speed: -1, t: 1000 }, run.RULES.RUNNING), first);
   assert.equal(run.doppler(first, { accuracy: 80, speed: 9, t: 1000 }, run.RULES.RUNNING), first, 'a fix too vague');
   assert.equal(run.speedNow(first, 1000), 3);
-  assert.equal(run.speedNow(first, 6000), null, 'five seconds without a speed: the window decides');
+  assert.equal(run.speedNow(first, 9000), 3, 'a few seconds without a speed keep the phone\'s speed (04/12)');
+  assert.equal(run.speedNow(first, 10000), null, 'ten seconds without a speed: the window decides');
   assert.equal(run.speedNow(null, 0), null);
   assert.equal(run.paceOfSpeed(0.2), null, 'slower than an hour a kilometre is no pace');
 });
+
+// 04/12, Luca con l'iPhone in mano nelle ripetute, a 5:00 costante: «passava da segnare 7 al minuto a 6,30, poi 5, poi di nuovo
+// 6, poi 4,30». La velocita' del telefono in mano porta l'oscillazione del braccio e qualche valore isolato fuori scala.
+function pacesFor(speeds) {
+  let smooth = null;
+  const labels = [];
+  speeds.forEach((speed, i) => {
+    smooth = run.doppler(smooth, { accuracy: 8, speed, t: 10000 + i * 1000 }, run.RULES.RUNNING);
+    if (i >= 10) {
+      labels.push(run.paceOfSpeed(run.speedNow(smooth, 10000 + i * 1000)));
+    }
+  });
+  return labels.map((label) => {
+    const [m, s] = label.split(':').map(Number);
+    return m * 60 + s;
+  });
+}
+
+test('the arm swinging the phone in the hand reads as the runner\'s pace (04/12)', () => {
+  // Il braccio a 85 oscillazioni al minuto, +-1 m/s, letto una volta al secondo: a 1 Hz diventa un'onda lenta.
+  const speeds = Array.from({ length: 60 }, (_, i) => 1000 / 300 + Math.sin(2 * Math.PI * (85 / 60) * i + 0.3));
+  for (const seconds of pacesFor(speeds)) {
+    assert.ok(Math.abs(seconds - 300) <= 15, seconds + ' s/km is within fifteen seconds of 5:00');
+  }
+});
+

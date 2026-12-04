@@ -642,6 +642,8 @@ button.live-iv-stop-top {
 .live-iv .live-figures { margin-top: 8px; }
 .live-iv .live-figure-pace .live-figure-value b { font-size: 50px; }
 .live-iv-target .live-figure-value b { font-size: 36px; color: #fff; }
+/* Il passo di adesso sotto quello della serie (04/12): piccolo, nel bianco spento delle unita'. */
+.live-iv-pace-now { display: block; margin-top: 4px; font-size: 16px; color: rgba(255, 255, 255, .7); }
 /* Le righe che contano, piu' grandi delle etichette della corsa libera: la misura sotto la cifra e la serie dopo. */
 .live-iv .live-ring-label { font-size: 15px; letter-spacing: 1.4px; }
 .live-iv-rec-last { font-size: 20px; }
