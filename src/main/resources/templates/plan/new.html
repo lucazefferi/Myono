@@ -49,6 +49,9 @@
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
               th:attr="data-plan-create-start=${blocksStart == true} ? '2' : null">
             <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
+            <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
+            <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
+                    th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
             <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
@@ -122,6 +125,7 @@
                            th:text="#{${'plan.catalogPick.' + scheduleSport.id() + '.' + pick.id()}}">Race pace</a>
                     </nav>
                 </div>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav plan-create-nav-next">
                     <a class="btn btn-secondary" th:href="@{/allenamento(sport=${scheduleSport.id()})}"
                        th:text="#{plan.add.back}">Back</a>
@@ -193,6 +197,7 @@
                     <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
                 </th:block>
                 <th:block th:replace="~{fragments/plan-blocks :: blocksEditor(${blocksTyped.blocks})}">The blocks.</th:block>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>
@@ -223,6 +228,9 @@
                  (data-plan-create-only): per la scheda scritta a mano lo script li nasconde, e i trattini sono due.
                  Lo script la nasconde anche con la foto scelta, che ha il suo modulo e nessun passo 2; senza script
                  non si disegna, perche' i passi si vedono tutti di seguito (app.css). */-->
+            <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
+            <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
+                    th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
             <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
@@ -310,6 +318,7 @@
                   ha adesso due passi suoi, i giorni e l'obiettivo, e la proposta si chiede in fondo al
                   secondo. Solo la foto non ha Avanti: ha il suo modulo, sotto.
                 */-->
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav plan-create-nav-next">
                     <a class="btn btn-secondary" th:href="@{/allenamento(sport=${scheduleSport.id()})}"
                        th:text="#{plan.add.back}">Back</a>
@@ -373,6 +382,7 @@
                 </fieldset>
                 </div>
 
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>
@@ -440,6 +450,7 @@
                 <p class="plan-create-wait waiting-wrap htmx-indicator" id="plan-create-wait">
                     <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.createWizard.how.myono.waiting})}"></th:block>
                 </p>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>

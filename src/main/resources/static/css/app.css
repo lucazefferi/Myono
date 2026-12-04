@@ -22340,3 +22340,22 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* «Nuovo piano» a passi come l'ingresso (04/12): la freccia in cima al posto di «Indietro», e «Avanti» a tutta larghezza. */
 .plan-steps-head .plan-steps-arrow { flex: none; }
 .plan-steps.is-stepped .plan-steps-foot .plan-steps-back { display: none; }
+
+/* ---------- «Crea un nuovo allenamento» come l'ingresso (04/12, il mock dei moduli a passi) ----------
+   La freccia in cima, accanto a «Passo N di M», al posto di «Indietro» di ogni passo; «Avanti» fermo sopra la barra in basso a
+   tutta larghezza; «Scorri: c'è altro sotto» sopra di lui. Senza script tutto com'era: i passi si vedono tutti. */
+.plan-create-wizard { position: relative; }
+.plan-create-wizard .plan-create-arrow { position: absolute; top: -12px; left: -8px; z-index: 1; justify-content: center; align-items: center; }
+.plan-create-wizard.is-stepped .plan-create-nav [data-plan-create-back]:not(.plan-create-arrow) { display: none; }
+.plan-create-wizard.is-stepped .plan-create-nav { position: sticky; bottom: 96px; z-index: 3; margin-inline: -16px;
+  padding: 16px 16px 8px; background: linear-gradient(180deg, transparent, var(--solid) 16px); }
+.plan-create-wizard .more-below { --more-below-at: 176px; }
+/* Nel foglio «Nuova seduta» la pastiglia sta in fondo al corpo che scorre, sopra i comandi del foglio. */
+.checkin-dialog .more-below { --more-below-at: 8px; }
+/* In un <fieldset> Chromium non tiene ferma una cosa «sticky» (misurato il 04/12: «Avanti» restava al suo posto, 66 punti più
+   giù): durante i passi il fieldset non disegna una scatola sua, e la pastiglia e «Avanti» si fermano rispetto al modulo. */
+.plan-create-wizard.is-stepped > .plan-create-step { display: contents; }
+.plan-create-wizard.is-stepped .plan-create-nav-next > a.btn-secondary { display: none; }
+/* Fra «Avanti» e la barra in basso il colore della carta: quello che scorre sotto non si legge fra i due (come «Nuovo piano»). */
+.plan-create-wizard.is-stepped .plan-create-nav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
+  height: 96px; background: var(--solid); pointer-events: none; }

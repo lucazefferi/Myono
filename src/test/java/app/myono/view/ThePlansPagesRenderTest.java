@@ -133,6 +133,27 @@ class ThePlansPagesRenderTest {
     }
 
     /**
+     * Il secondo lotto dei moduli a passi (04/12, DA-FARE §121): «Crea un nuovo allenamento» ha la freccia in cima e «Scorri:
+     * c'è altro sotto» prima dei comandi di ogni passo; «Nuova seduta» la pastiglia in fondo al corpo del foglio.
+     */
+    @Test
+    @DisplayName("«Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: la freccia, e la pastiglia prima dei comandi")
+    void theOtherStepFormsLookLikeTheEntrance() throws java.io.IOException {
+        String page = GymPages.newPage(new GymPages.Server().newPlan("coach"));
+        assertThat(page).contains("data-plan-create-arrow");
+        java.util.regex.Matcher navs = java.util.regex.Pattern.compile("<div class=\"plan-create-nav").matcher(page);
+        while (navs.find()) {
+            String before = page.substring(Math.max(0, navs.start() - 400), navs.start());
+            assertThat(before).as("la pastiglia subito prima dei comandi").contains("data-more-below");
+        }
+        String planned = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/training/planned.html"));
+        assertThat(planned.substring(planned.indexOf("new-session-form"), planned.indexOf("event-sheet-foot")))
+                .contains("more-below :: pill");
+        String app = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"));
+        assertThat(app).contains("if (arrow) arrow.hidden = step === 1;");
+    }
+
+    /**
      * I moduli a passi come l'ingresso (04/12, il mock approvato: Luca, «Moduli a passi ok»): la freccia in cima al posto di
      * «Indietro», e «Scorri: c'è altro sotto» sopra «Avanti», col segno della fine del passo subito prima.
      */

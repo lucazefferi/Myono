@@ -367,6 +367,7 @@
                 Put it on the calendar too: next I open «New plan» with the gym and this card already chosen.</span>
         </label>
 
+        <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
         <div class="plan-create-nav" th:if="${editingCard == null}">
             <button class="btn btn-secondary" type="button" data-plan-create-back
                     th:text="#{plan.add.back}">Back</button>
@@ -383,6 +384,7 @@
         <th:block th:if="${editingCard != null}">
             <p class="alert alert-error" role="alert" th:if="${proposalError != null}" data-arrive-here="true"
                th:text="#{${proposalError}}">Nothing was saved.</p>
+            <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
             <div class="plan-create-nav">
                 <button class="btn btn-secondary" type="submit" formnovalidate name="proposalTab"
                         th:value="${editingCard}"
@@ -458,6 +460,7 @@
                 Put them on the calendar too: next I open «New plan» with the gym and these cards already chosen.</span>
         </label>
 
+        <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
         <div class="plan-create-nav">
             <button class="btn btn-secondary" type="button" data-plan-create-back
                     th:text="#{plan.add.back}">Back</button>
