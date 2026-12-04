@@ -35,7 +35,7 @@ class TheDisciplinesAreTilesTest {
         while (tile.find()) {
             tiles++;
             String row = tile.group(1);
-            String pick = row.substring(row.indexOf("<label class=\"discipline-pick\">"), row.indexOf("</label>"));
+            String pick = row.substring(row.indexOf("<label class=\"discipline-pick\""), row.indexOf("</label>"));
             assertThat(pick).contains("type=\"checkbox\"").contains("class=\"ico")
                     .contains("class=\"discipline-pick-name\"").contains("class=\"discipline-pick-tick\"");
             String card = row.substring(row.indexOf("<div class=\"discipline-body card\">"));
@@ -48,6 +48,30 @@ class TheDisciplinesAreTilesTest {
             }
         }
         assertThat(tiles).as("le discipline ci sono").isGreaterThanOrEqualTo(5);
+    }
+
+    /**
+     * Luca, 04/12: <i>«Le tue discipline in onboarding metti le foto delle attività [...] quelle in bianco e nero, come
+     * sfondi delle box, intero»</i>. Ogni tessera porta la foto della sua disciplina, la chiave delle carte della Home
+     * ({@code PlannedSessionView.photoOf}), e il foglio di stile dà a ogni chiave la stessa immagine e lo stesso punto della
+     * prima carta: due regole, perché quelle dell'ingresso stanno nella sua sezione, e questa prova le tiene uguali.
+     */
+    @Test
+    @DisplayName("ogni tessera ha la foto in bianco e nero della sua disciplina, la stessa della carta della Home")
+    void everyTileWearsItsPhoto() throws IOException {
+        String main = LayoutPages.main(new OnboardingPages().page(OnboardingStep.SPORTS));
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        for (app.myono.model.SportType sport : app.myono.dto.DisciplineChoice.ONBOARDING_GRID) {
+            String photo = app.myono.dto.PlannedSessionView.photoOf(sport);
+            assertThat(main).as(sport.name()).contains("<label class=\"discipline-pick\" data-photo=\"" + photo + "\">");
+            // La stessa immagine e lo stesso punto della prima carta della Home: due regole, tenute uguali da qui.
+            Matcher home = Pattern.compile("\\.week-plan\\[data-photo=\"" + photo + "\"\\]::before \\{ ([^}]*)\\}").matcher(css);
+            assertThat(home.find()).as("la carta della Home di " + photo).isTrue();
+            assertThat(css).as("la foto della tessera " + photo)
+                    .contains(".onboarding .discipline-pick[data-photo=\"" + photo + "\"]::before { " + home.group(1) + "}");
+        }
+        assertThat(css).as("piena, su tutta la tessera").contains(".onboarding .discipline-pick[data-photo]::before {");
     }
 
     @Test
