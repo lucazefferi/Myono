@@ -1256,7 +1256,7 @@ informativo senza vendor lock-in.
 > **[v4.711] (2026-12-05)** **Un allenamento chiude ogni seduta del suo sport in programma quel giorno**: una corsa qualsiasi
 > chiude le ripetute, la soglia e il lento; una palestra con un'altra scheda chiude la palestra in programma; anche una seduta
 > spostata su un giorno in cui l'allenamento c'è già (`docs/DECISIONI.md`, 2026-12-05 (1)).
-> **[v4.720] (2026-12-05)** **Una corsa che chiude due sedute si vede una volta**: nell'agenda («La tua settimana») e nelle
+> **[v4.725] (2026-12-05)** **Una corsa che chiude due sedute si vede una volta**: nell'agenda («La tua settimana») e nelle
 > carte dei giorni della Home le sedute chiuse dallo stesso allenamento si mostrano come una; restano chiuse tutte. E un trail
 > che ha chiuso il trail non chiude più anche la corsa quando il giorno si rilegge (una seduta scritta, il piano riscritto),
 > né la vela il motocross (`docs/DECISIONI.md`, 2026-12-05 (1)).
