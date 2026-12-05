@@ -1064,6 +1064,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (10) — La proposta della scheda è un lavoro sul server, che la pagina riprende
 - 2026-12-05 (11) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
 - 2026-12-05 (12) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
+- 2026-12-05 (13) — Le schede di palestra progettate insieme: prima la settimana, poi le schede in parallelo
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58708,6 +58709,41 @@ aperta, la vista visibile scorre dentro alla pagina, e lo script dà al tasto il
 sopra lo schermo. Mentre si scrive copre il menu e, in un foglio alto, la X: si tocca «Fatto» e tornano.
 
 **Cosa non si fa, di proposito.** Le date e le ore non accendono «Fatto»: aprono la rotella del sistema, che ha il suo «Fine».
-«Rifai la proposta» non ha la schermata d'attesa: aspetta ancora nella richiesta (§123) e resta con la riga di prima. Prove:
+«Rifai la proposta» aspetta ancora nella richiesta (§123), ma dallo stesso giorno sulla stessa schermata (Luca: *«Schermata
+anche a rifai la proposta»*): il frammento prende l'id dell'attesa (`screen(waitId)`), e la riga di prima è uscita con la sua
+chiave. Prove:
 `TheProposalWaitsOnItsOwnScreenTest`, `TheKeyboardHasADoneButtonTest` e `ThePlansPagesRenderTest`, viste rosse sul codice di
 prima.
+
+## 2026-12-05 (13) — Le schede di palestra progettate insieme: prima la settimana, poi le schede in parallelo
+
+**Il difetto.** Luca, 05/12: *«Minuti di attesa non è accettabile per una scheda che ChatGPT fa in 5 secondi»* e *«deve essere
+più veloce, massimo 20 secondi d'attesa»*, con il ragionamento che non scende sotto medio ((8)). Una chiamata sola
+per la settimana chiedeva 44-83 secondi a medio: il modello pensa tutte le schede prima di scrivere la prima riga, e il tempo
+cresce con il numero di schede. Fra le strade messe davanti, «Medio con parallelo».
+
+**Cosa cambia.** Con due o più schede `GymDesigner.inParallel` fa:
+- **lo scheletro**, una chiamata breve (`MAX_SKELETON_TOKENS = 1500`): la divisione, il nome, il giorno e cosa allena ogni
+  scheda («trains»), gli esercizi chiesti che le toccano, e la lettura delle parole dell'atleta (`unwanted`, `wanted`, `zones`,
+  `asked`), come la chiedono le regole di sempre;
+- **le schede in parallelo**, al più `MOST_PARALLEL = 4` chiamate insieme (`groupsOf`: sette schede in 2+2+2+1), una per gruppo
+  di schede vicine, ognuna con lo scheletro intero davanti e il tetto `MAX_PART_TOKENS = 3000`;
+- **la risposta rimessa insieme** (`merged`) come se fosse arrivata da una chiamata sola: il nome e il giorno sono quelli dello
+  scheletro - due chiamate che non si vedono non possono accordarsi su un giorno - e la lettura delle parole pure. Da lì i
+  controlli di sempre (`GymCardCheck`, le sostituzioni, l'aggiunta degli esercizi chiesti), uguali.
+
+Una scheda sola resta una chiamata sola. Il registro dice i tempi: «skeleton in N ms» e «N card(s) designed in M ms».
+Prove: `TheGymCardsAreDesignedTogetherTest` (le tre parti devono essere in volo insieme; con un esecutore a un filo solo è
+rossa), e i gruppi.
+
+**Cosa non si sa ancora.** I 20 secondi non sono misurati: lo scheletro ragiona anche lui, e le parti arrivano con la più lenta.
+Lo dicono i tempi nel registro dopo il rilascio, e si guardano prima di dire che il tetto è preso.
+
+**Cosa non si fa, di proposito.**
+- **Il prompt di sistema e quello dell'atleta si mandano a ogni chiamata**: è il testo che il fornitore tiene in cache, quindi
+  costa poco; in cambio le parti progettano con tutto quello che sa la chiamata sola.
+- **Una parte che fallisce fa fallire la proposta** con la sua frase, senza rifare le altre: rifarla in silenzio allungherebbe
+  l'attesa che questa scelta accorcia.
+- **Lo scheletro è una scelta di allenamento** (la divisione della settimana): lo scrive il coach con le regole di `GymRules`
+  come prima, e Davide lo rilegge sulle proposte vere.
+- **La proposta non aspetta più nella richiesta**: dal (10) gira sul server, e il parallelo corre lì dentro.

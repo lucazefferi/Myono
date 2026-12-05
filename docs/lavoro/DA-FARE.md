@@ -5852,7 +5852,7 @@ la pastiglia. «Nuova seduta» (il foglio a due passi di `/planned`) con la stes
 
 **Se non si fa.** Due moduli a passi su quattro hanno la cornice dell'ingresso e due no: l'atleta impara due modi di andare avanti.
 
-## 122. Le schede di palestra progettate in parallelo, una chiamata per scheda — *deciso il 05/12, da fare su un ramo e misurare*
+## 122. Le schede di palestra progettate in parallelo, una chiamata per scheda — *fatto il 05/12: da misurare in produzione*
 
 Luca, 05/12: *«deve essere più veloce, massimo 20 secondi d'attesa»*, e fra le tre strade messe davanti con i tempi dei log ha
 scelto «Medio con parallelo» (DECISIONI 2026-12-05 (8)). Oggi `GymDesigner` chiede tutta la settimana in una chiamata: a medio
@@ -5863,6 +5863,8 @@ lettura delle parole dell'atleta: `wanted`, `unwanted`, `zones`, `asked`), poi u
 con il suo pezzo e gli esercizi chiesti che le toccano; poi i controlli di oggi (`GymCardCheck`), uguali. Misurare in produzione
 prima di unire: il registro dice già i secondi di ogni `POST /plans/new/draft`. Lo scheletro è una scelta di allenamento (la
 divisione della settimana): Davide lo rilegge.
+
+**Fatto** (DECISIONI 2026-12-05 (13)): lo scheletro e al più quattro chiamate insieme. **Resta**: guardare nel registro «skeleton in» e «card(s) designed in» dopo il rilascio, e Davide che rilegge le divisioni delle proposte vere. La voce esce quando i tempi stanno nei 20 secondi.
 
 **Se non si fa.** La proposta resta sul minuto, e chi aspetta pensa che si sia rotta.
 

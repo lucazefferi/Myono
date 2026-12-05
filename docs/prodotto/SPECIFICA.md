@@ -1364,6 +1364,9 @@ informativo senza vendor lock-in.
 > **[v4.719] (2026-12-05)** **La proposta della scheda non si perde**: «Proponimi le schede» torna subito con «Myono sta
 > scrivendo le schede», e la proposta arriva quando è pronta, anche se nel frattempo l'app è andata in sottofondo o la pagina
 > è stata riaperta (`docs/DECISIONI.md`, 2026-12-05 (10)).
+> **[v4.724] (2026-12-05)** **Più schede insieme, più in fretta**: con due o più schede Myono decide prima la settimana (la
+> divisione, il nome, il giorno e cosa allena ogni scheda) e poi scrive le schede tutte insieme, invece di una dopo l'altra in
+> una risposta sola (`docs/DECISIONI.md`, 2026-12-05 (13)).
 > **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
 > palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
 > 2026-12-04 (17)).
@@ -2364,7 +2367,8 @@ informativo senza vendor lock-in.
   > `docs/DECISIONI.md` 2026-12-05 (11).
   > **[v4.721] (2026-12-05)** **Chiesta la proposta, si apre una schermata d'attesa intera**: il marchio, una scheda che si
   > scrive da sola con due orbite attorno, «Myono sta lavorando alla tua scheda», le parole sulla pazienza e una frase che
-  > cambia ogni tre secondi; resta finché la proposta non arriva. Sostituisce la riga d'attesa in fondo al passo. E **ogni
+  > cambia ogni tre secondi; resta finché la proposta non arriva. Sostituisce la riga d'attesa in fondo al passo, e anche
+  > quella di «Rifai la proposta». E **ogni
   > tendina dell'app ha la sua freccia**. `docs/DECISIONI.md` 2026-12-05 (12).
   > **[v4.220] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
   > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie

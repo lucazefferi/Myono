@@ -11,9 +11,10 @@
   frase che cambia ogni tre secondi su quello che Myono sta facendo. Tutto in CSS (app.css, «La schermata d'attesa della
   proposta»), solo transform e opacity, ferma con «riduci movimento»: nessuno script e niente per la CSP da aprire.
 
-  DUE USI, UN PEZZO. `indicator` vero: è l'attesa di htmx sul bottone «Fammi la proposta» (id plan-create-wait), e si vede dal
-  tocco finché il server non risponde; falso: è dentro alla proposta che gira sul server (plan-create :: steps, draftPending),
-  e resta finché la proposta non arriva. Le due sono uguali di proposito: il passaggio dall'una all'altra non si vede.
+  TRE USI, UN PEZZO. Con `waitId` è l'attesa di htmx di un bottone, con quell'id, e si vede dal tocco finché il server non
+  risponde: «Fammi la proposta» (plan-create-wait) e dal 05/12 «Rifai la proposta» (gym-revise-wait; Luca: «Schermata anche a
+  rifai la proposta»). Senza (null) è dentro alla proposta che gira sul server (plan-create :: steps, draftPending), e resta
+  finché la proposta non arriva. Sono uguali di proposito: il passaggio dall'una all'altra non si vede.
 
   aria: la frase intera è uno stato annunciato una volta (role="status"); il disegno e le frasi che girano sono aria-hidden,
   perché un lettore di schermo che le legge ogni tre secondi è rumore.
@@ -21,9 +22,9 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<th:block th:fragment="screen(indicator)">
+<th:block th:fragment="screen(waitId)">
     <div class="proposal-wait" role="status"
-         th:classappend="${indicator} ? 'htmx-indicator'" th:attr="id=${indicator} ? 'plan-create-wait' : null">
+         th:classappend="${waitId != null} ? 'htmx-indicator'" th:attr="id=${waitId}">
         <div class="proposal-wait-inner">
             <span class="proposal-wait-brand"><span th:replace="~{fragments/brand :: mark}"></span></span>
             <div class="proposal-wait-art" aria-hidden="true">
