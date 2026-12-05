@@ -2749,6 +2749,11 @@ informativo senza vendor lock-in.
   > sostituisce. E **la dinamica di corsa** - oscillazione verticale, rapporto verticale, tempo di contatto - si
   > salva in media e lettura per lettura, dal .FIT e dallo screenshot, con tre caselle e tre grafici in più.
   > `docs/DECISIONI.md`, 2026-10-14 (5).
+  >
+  > **[v4.715] (2026-12-05)** Per una seduta fatta con l'app - la corsa dal vivo, le ripetute, la palestra - la pagina che si
+  > apre dalla home e dallo storico è quella della seduta, non quella dell'allenamento: i grafici scritti dagli screen o dal
+  > .FIT non si vedevano. Ora la seduta finita, quando la sua riga ha le serie, ha la carta «Grafici» con «Vedi i grafici»,
+  > che porta ai grafici della pagina dell'allenamento. `docs/DECISIONI.md`, 2026-12-05 (4).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

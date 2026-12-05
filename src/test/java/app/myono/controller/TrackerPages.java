@@ -50,6 +50,8 @@ final class TrackerPages {
     final app.myono.service.TrainingPlanService plans = mock(app.myono.service.TrainingPlanService.class);
     /** Le righe di activities: quella di una seduta finita, vuota se una prova non la istruisce. */
     final app.myono.service.ActivityService activities = mock(app.myono.service.ActivityService.class);
+    /** Le serie di quella riga: nessuna, se una prova non la istruisce. */
+    final app.myono.service.TelemetryQueryService telemetry = mock(app.myono.service.TelemetryQueryService.class);
     final WorkoutSessionController controller;
 
     TrackerPages() {
@@ -59,6 +61,7 @@ final class TrackerPages {
                 .thenReturn(WorkoutSessionService.ExerciseSave.SAVED);
         controller = new WorkoutSessionController(sessions, mock(TrainingHistoryService.class), current,
                 watchLaps, plans, activities);
+        controller.setTelemetry(telemetry);
     }
 
     /** Questa seduta, per il servizio finto: quella che {@code find} restituisce. */

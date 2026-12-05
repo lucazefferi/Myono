@@ -626,6 +626,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 - 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
+- 2026-12-05 (4) — I grafici di una seduta dell'app: la sua pagina porta a quelli scritti dagli screen o dal .FIT
 - 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
 - 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
 - 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
@@ -58408,3 +58409,28 @@ myono+suunto ecc»*):
   allenamento.
 - **Il nativo non è compilato qui** (né Swift né Kotlin): arriva con la build nuova dell'app, e lo si prova su un telefono
   vero (`OPERAZIONI.md` §6.1sexies).
+
+## 2026-12-05 (4) — I grafici di una seduta dell'app: la sua pagina porta a quelli scritti dagli screen o dal .FIT
+
+**Il difetto.** Davide, la sera del 05/12, ha caricato in chat gli screen dei grafici della corsa delle 15:53, registrata dal
+vivo e unita a un allenamento di Salute («Corsa 15:53 · MYONO+SALUTE»). Il coach li ha letti, e il server ne ha scritto le
+serie: nel registro, alle 19:00, `Charts of a photo on activity … : WRITTEN (222 readings)`. Ma la pagina che la home e lo
+storico aprono per quella corsa è la seduta, `/sessions/{id}` (`LastSessionCard.detailsHref`, perché la riga ha una seduta
+dietro), con «Cosa hai fatto» e «Dall'orologio» e nessun grafico: i grafici li disegna solo `/activities/{id}`, sulla riga di
+activities della seduta, e nessun collegamento ci portava - nemmeno l'icona dei grafici della home, che apre la stessa pagina
+del nome. Luca: *«Prima lo faceva bene, fino a qualche tempo fa. Caricava i dati, creava i grafici e tutto. Perché non lo fa
+più?»*. Prima la corsa arrivava solo dall'orologio, era una riga senza seduta e si apriva su `/activities/{id}`; da quando si
+registra dal vivo (e dal 04/12 gli screen vanno sulla corsa dal vivo, (13) del 04/12) le serie finivano su una pagina che non
+si apre. Il «battito dal telefono» dello stesso giorno ((3)) non c'entra: la serie è stata scritta.
+
+**Cosa cambia.** Una seduta finita la cui riga di activities ha le serie mostra la carta «Grafici», sotto «Dall'orologio», con
+«Vedi i grafici» verso `/activities/{id}#charts` (`WorkoutSessionController.open`, `chartsOf`; `TelemetryQueryService`
+con un setter, come `PlanFeatures`). Vale per ogni seduta dell'app con le serie: la corsa dal vivo, le ripetute, la palestra
+unita a un `.FIT`. Senza serie la carta non c'è. Prova: `TheSessionPageLeadsToItsChartsTest`, vista rossa togliendo la riga.
+
+**Cosa non si fa, di proposito.**
+- **I grafici non si disegnano dentro la pagina della seduta**: la carta dei grafici vuole l'unità della cadenza e la data di
+  scadenza dell'attività (`ActivityDetail`), e copiarla qui sarebbe la seconda copia di un disegno. Un collegamento basta, e
+  se Luca li vuole lì è un lavoro suo.
+- **Le serie già scritte restano dove sono**: quelle di Davide del 05/12 ci sono già, e la carta compare da sé al rilascio;
+  non serve ricaricare gli screen.
