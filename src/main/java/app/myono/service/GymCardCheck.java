@@ -20,6 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Dose;
+import app.myono.dto.CatalogExercise.Zone;
 import app.myono.dto.GymBrief;
 import app.myono.dto.GymCard;
 import app.myono.dto.ScannedSchedule.ScannedExercise;
@@ -46,6 +47,8 @@ import app.myono.model.SupportedLanguage;
  *   <li><b>ogni esercizio che l'atleta ha chiesto c'è</b> (04/12): quelli che mancano li dice {@link #missing}, il coach è
  *       richiamato a metterli, e quelli che ancora mancano li mette {@link #withEveryAsked}; il taglio ai minuti non li
  *       toglie mai.</li>
+ *   <li><b>le parti del corpo nominate e i numeri chiesti</b> (04/12): un esercizio che non lavora nessuna delle zone
+ *       dell'atleta è un {@link Fault}, e le serie e il recupero chiesti ({@link Asked}) li mette {@link #finish}.</li>
  * </ul>
  *
  * <p>Non chiama il modello e non legge il database: le prove gli danno una risposta e guardano cosa ne fa.
@@ -68,6 +71,9 @@ public class GymCardCheck {
     private static final int MOST_SECONDS = 120;
     private static final int LEAST_METRES = 5;
     private static final int MOST_METRES = 200;
+
+    /** Il recupero più lungo che un atleta può chiedere e che la scheda tiene: dieci minuti. */
+    private static final int MOST_ASKED_REST = 600;
 
     /** Il recupero di una serie che la risposta non dice. */
     private static final int DEFAULT_REST = 90;
@@ -97,7 +103,9 @@ public class GymCardCheck {
     public enum Reason {
         NOT_IN_THE_CATALOGUE("it is not an id of the catalogue you were given"),
         TWICE_IN_THE_CARD("it is already in this card"),
-        NOT_WANTED("the athlete said they do not want it");
+        NOT_WANTED("the athlete said they do not want it"),
+        /** Fuori dalle parti del corpo che l'atleta ha nominato (04/12): «una scheda per petto e braccia». */
+        OUTSIDE_THE_ZONES("it trains a part of the body the athlete did not ask for - use one for the parts they named");
 
         private final String said;
 
@@ -139,25 +147,77 @@ public class GymCardCheck {
     }
 
     /**
+     * I numeri che l'atleta ha chiesto con le sue parole, come il coach li ha letti (04/12, Luca: <i>«Il coach deve capire
+     * anche se utente chiede tot serie per un esercizio o un minimo/massimo di recupero»</i>). Li mette Java, in
+     * {@link #finish}: il coach li legge dalle parole, che una regola non sa leggere, e la scheda li ha per forza.
+     *
+     * @param setsFor   le serie chieste per un esercizio, per id
+     * @param everySets le serie chieste per ogni esercizio, o null
+     * @param restMin   il recupero più corto chiesto, in secondi, o null
+     * @param restMax   il recupero più lungo chiesto, in secondi, o null
+     */
+    public record Asked(Map<String, Integer> setsFor, Integer everySets, Integer restMin, Integer restMax) {
+
+        /** Nessun numero chiesto. */
+        public static final Asked NOTHING = new Asked(Map.of(), null, null, null);
+
+        /** Un minimo sopra il massimo non dice niente: si tengono fuori tutti e due. */
+        public Asked {
+            setsFor = Map.copyOf(setsFor);
+            if (restMin != null && restMax != null && restMin > restMax) {
+                restMin = null;
+                restMax = null;
+            }
+        }
+
+        /** Le serie di un esercizio: quelle chieste per lui, poi quelle chieste per tutti, poi quelle del coach. */
+        int sets(String id, int proposed) {
+            Integer asked = setsFor.getOrDefault(id, everySets);
+            return asked == null ? proposed : asked;
+        }
+
+        /**
+         * Il recupero dentro a quello chiesto, sulla griglia delle schede ({@link SetFields#onTheRestGrid}) quando la
+         * griglia ha un valore dentro; altrimenti il numero chiesto com'è, che vale più della griglia.
+         */
+        int rest(int proposed) {
+            int least = restMin == null ? 0 : restMin;
+            int most = restMax == null ? Integer.MAX_VALUE : restMax;
+            int inside = Math.max(least, Math.min(most, proposed));
+            int grid = SetFields.onTheRestGrid(inside);
+            return grid >= least && grid <= most ? grid : inside;
+        }
+    }
+
+    /**
      * La risposta letta.
      *
      * @param sheets   le schede, al più quante chieste
      * @param unwanted gli id che l'atleta ha detto di non volere, come il coach li ha capiti dalle sue parole
      * @param wanted   gli id che l'atleta ha chiesto (04/12): ci sono per forza ({@link #missing}, {@link #withEveryAsked})
+     * @param zones    le parti del corpo a cui l'atleta ha limitato le schede (04/12), vuoto quando non ne ha nominate
+     * @param asked    i numeri che l'atleta ha chiesto (04/12)
      */
-    public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted) {
+    public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked) {
 
         public Reading {
             sheets = List.copyOf(sheets);
             unwanted = Set.copyOf(unwanted);
             wanted = Set.copyOf(wanted);
+            zones = Set.copyOf(zones);
+            asked = asked == null ? Asked.NOTHING : asked;
+        }
+
+        /** Senza parti del corpo e senza numeri chiesti. */
+        public Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted) {
+            this(sheets, unwanted, wanted, Set.of(), Asked.NOTHING);
         }
 
         /** La stessa, con un esercizio cambiato. */
         Reading with(int card, int position, Line line) {
             List<Sheet> changed = new ArrayList<>(sheets);
             changed.set(card, sheets.get(card).with(position, line));
-            return new Reading(changed, unwanted, wanted);
+            return new Reading(changed, unwanted, wanted, zones, asked);
         }
 
         /** La stessa, con un esercizio in più a quel posto della scheda (oltre l'ultimo, in fondo). */
@@ -167,7 +227,7 @@ public class GymCardCheck {
             List<Line> lines = new ArrayList<>(sheet.lines());
             lines.add(Math.max(0, Math.min(lines.size(), position)), line);
             changed.set(card, new Sheet(sheet.name(), sheet.day(), sheet.why(), lines));
-            return new Reading(changed, unwanted, wanted);
+            return new Reading(changed, unwanted, wanted, zones, asked);
         }
 
         /** Se l'id c'è in una delle schede. */
@@ -201,7 +261,8 @@ public class GymCardCheck {
                             text(card.path("why"), MAX_WHY), lines));
                 }
             }
-            return sheets.isEmpty() ? null : new Reading(sheets, ids(root.path("unwanted")), ids(root.path("wanted")));
+            return sheets.isEmpty() ? null : new Reading(sheets, ids(root.path("unwanted")), ids(root.path("wanted")),
+                    zones(root.path("zones")), asked(root.path("asked")));
         } catch (Exception notJson) {
             log.info("The designed gym cards were not usable JSON: {}", notJson.getClass().getSimpleName());
             return null;
@@ -216,6 +277,36 @@ public class GymCardCheck {
             }
         }
         return ids;
+    }
+
+    /** Le parti del corpo della risposta: solo quelle del filtro «Zona» del catalogo, le altre parole non contano. */
+    private static Set<Zone> zones(JsonNode list) {
+        Set<Zone> zones = EnumSet.noneOf(Zone.class);
+        for (JsonNode zone : list) {
+            try {
+                zones.add(Zone.valueOf(zone.asString("").strip().toUpperCase(Locale.ROOT)));
+            } catch (IllegalArgumentException notAZone) {
+                log.info("A gym zone that is not one: ignored");
+            }
+        }
+        return zones;
+    }
+
+    /** I numeri chiesti della risposta: uno fuori misura non conta, come se non l'avesse detto. */
+    private static Asked asked(JsonNode node) {
+        Map<String, Integer> setsFor = new java.util.HashMap<>();
+        for (JsonNode one : node.path("sets")) {
+            int sets = number(one.path("sets"));
+            String id = one.path("id").isTextual() ? one.path("id").asString("").strip() : "";
+            if (!id.isEmpty() && sets >= 1 && sets <= MOST_SETS) {
+                setsFor.put(id, sets);
+            }
+        }
+        int every = number(node.path("everySets"));
+        int least = number(node.path("restMin"));
+        int most = number(node.path("restMax"));
+        return new Asked(setsFor, every >= 1 && every <= MOST_SETS ? every : null,
+                least > 0 && least <= MOST_ASKED_REST ? least : null, most > 0 && most <= MOST_ASKED_REST ? most : null);
     }
 
     /** Un esercizio della risposta; lo stesso formato per la scheda e per una sostituzione. */
@@ -269,13 +360,26 @@ public class GymCardCheck {
                 String id = lines.get(position).id();
                 Reason reason = !known.containsKey(id) ? Reason.NOT_IN_THE_CATALOGUE
                         : reading.unwanted().contains(id) ? Reason.NOT_WANTED
-                        : !seen.add(id) ? Reason.TWICE_IN_THE_CARD : null;
+                        : !seen.add(id) ? Reason.TWICE_IN_THE_CARD
+                        : outsideTheZones(reading, known.get(id)) ? Reason.OUTSIDE_THE_ZONES : null;
                 if (reason != null) {
                     faults.add(new Fault(card, position, id, reason));
                 }
             }
         }
         return faults;
+    }
+
+    /**
+     * Se l'esercizio non lavora nessuna delle parti del corpo che l'atleta ha nominato (04/12, Luca: <i>«Quando atleta
+     * nomina delle parti del corpo deve creare una scheda solo per quelle»</i>): le zone dei suoi muscoli principali, quelle
+     * del filtro del catalogo ({@link CatalogExercise#zones}). Uno che l'atleta ha chiesto per nome resta sempre.
+     */
+    private static boolean outsideTheZones(Reading reading, CatalogExercise exercise) {
+        if (reading.zones().isEmpty() || reading.wanted().contains(exercise.id())) {
+            return false;
+        }
+        return exercise.zones().stream().noneMatch(reading.zones()::contains);
     }
 
     // ---------- gli esercizi chiesti ----------
@@ -349,9 +453,11 @@ public class GymCardCheck {
                 }
                 Line line = sheet.lines().get(position);
                 CatalogExercise exercise = known.get(line.id());
-                // Senza un numero di serie valgono tre, come per le ripetizioni e il recupero che mancano.
-                int sets = line.sets() <= 0 ? DEFAULT_SETS : Math.min(MOST_SETS, line.sets());
-                int rest = SetFields.onTheRestGrid(line.rest() > 0 ? line.rest() : DEFAULT_REST);
+                // Senza un numero di serie valgono tre, come per le ripetizioni e il recupero che mancano. Quelli che
+                // l'atleta ha chiesto vincono (04/12).
+                int sets = reading.asked().sets(line.id(), line.sets() <= 0 ? DEFAULT_SETS
+                        : Math.min(MOST_SETS, line.sets()));
+                int rest = reading.asked().rest(SetFields.onTheRestGrid(line.rest() > 0 ? line.rest() : DEFAULT_REST));
                 int work = exercise.unilateral() ? 2 * WORK_SECONDS : WORK_SECONDS;
                 int takes = sets * (work + rest);
                 // Oltre i minuti chiesti gli ultimi esercizi escono: il coach mette in fondo quello che conta meno. Mai

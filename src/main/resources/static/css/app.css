@@ -22309,6 +22309,18 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .replan-why-label { font-family: var(--font-condensed, inherit); text-transform: uppercase; letter-spacing: .08em;
   font-size: .78em; color: var(--accent-text); margin-right: 4px; }
 
+/* ---------- «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» sotto la proposta di Myono (04/12) ----------
+   Una casella e un bottone, sotto le schede proposte e sopra la casella del calendario: le classi dei moduli della casa, e
+   lo spazio dalla scala. */
+.gym-revise {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+.gym-revise .gym-revise-label { margin: 0; }
+.gym-revise textarea { width: 100%; }
+.gym-revise .gym-revise-send { align-self: stretch; justify-content: center; }
 /* ---------- Trascinare blocchi ed esercizi mentre si scrive una scheda (04/12) ----------
    Luca: «metti ovunque la logica di trascinare blocchi per spostarli durante la creazione e modifica». La presa
    ([data-row-grip], la stessa di «Riordina») sta a sinistra nel sommario di ogni riga degli elenchi della creazione e della
