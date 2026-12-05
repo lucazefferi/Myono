@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
  * tastiera»</i>). Nell'app la tastiera numerica non ha un tasto per chiudersi, e nemmeno la barra con la spunta di Safari.
  *
  * <p>Il bottone sta una volta sola nel guscio, nascosto; lo script lo scopre mentre il fuoco è in un campo di numeri (gli
- * stessi campi che si selezionano al tocco), solo con il dito e fuori dai fogli (che hanno il loro «Salva»), e toccato toglie
+ * stessi campi che si selezionano al tocco; dal 05/12 ogni campo che apre la tastiera, anche nei fogli, sopra al loro «Salva»),
+ * solo con il dito, e toccato toglie
  * il fuoco al campo: la tastiera si chiude e il campo si salva come all'uscita. Fatti del sorgente: come si vede lo dicono le catture.
  */
 class TheKeyboardHasADoneButtonTest {
@@ -26,27 +27,59 @@ class TheKeyboardHasADoneButtonTest {
     }
 
     @Test
-    @DisplayName("il bottone nel guscio, fisso in basso a destra, e lo script che lo accende sui campi di numeri e toglie il fuoco")
+    @DisplayName("il bottone nel guscio, fisso nell'angolo in alto a destra dello schermo, e lo script che lo accende e toglie il fuoco")
     void theDoneButtonIsWired() throws IOException {
         String layout = read("src/main/resources/templates/layout.html");
         assertThat(layout).contains("data-keyboard-done hidden").contains("#{keyboard.done}");
         String css = read("src/main/resources/static/css/app.css");
         String rule = css.substring(css.indexOf("\nbody button.keyboard-done,\nbody button.keyboard-done:active {"));
         rule = rule.substring(0, rule.indexOf("\n}"));
-        assertThat(rule).contains("position: fixed;").contains("right: 8px;").contains("bottom: 8px;");
+        // Dal 05/12 nell'angolo in alto a destra dello schermo (Luca: «Fatto nell'angolo in alto a destra»), sotto la tacca, e
+        // in cima alla vista visibile: sull'iPhone con la tastiera aperta la vista visibile scorre dentro a quella della pagina,
+        // e lo script ne dice lo scarto (--keyboard-done-top).
+        assertThat(rule).contains("position: fixed;")
+                .contains("top: calc(var(--keyboard-done-top, 0px) + var(--safe-top) + 8px);")
+                .contains("right: calc(var(--safe-right) + 8px);").contains("bottom: auto;");
+        assertThat(css).doesNotContain(".checkin-save-row:has(> .keyboard-done)").doesNotContain("button.keyboard-done.is-in-sheet");
         String js = read("src/main/resources/static/js/app.js");
-        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
         module = module.substring(0, module.indexOf("})();"));
         assertThat(module).contains("matchMedia('(pointer: coarse)')")
                 .contains("input[inputmode=\"decimal\"], input[inputmode=\"numeric\"], input[type=\"number\"], input.session-box")
                 .contains("closest('[data-keyboard-done]')").contains("event.preventDefault();").contains(".blur();")
-                .as("in un foglio aperto no: c'è il suo «Salva»").contains("!!field.closest('dialog[open]')");
+                .as("in un foglio aperto il tasto va nel foglio, nello strato in cima (05/12)").contains("if (on) placeFor(done, field);")
+                .contains("var home = sheet || document.body;").doesNotContain("!!field.closest('dialog[open]')")
+                .as("in cima alla vista visibile").contains("style.setProperty('--keyboard-done-top'");
+    }
+
+    /**
+     * Dal 05/12 sopra ogni tastiera (Luca: <i>«ogni volta in cui si apre la tastiera per scrivere o per inserire dati qualsiasi
+     * cosa [...] una pastiglia uguale allo stile della tastiera con scritto fatto, che toccata chiude la tastiera. Ovunque
+     * nell'app, ovunque»</i>): i testi e le aree di testo come i numeri, la parola «Fatto» anche su Android, una pastiglia.
+     */
+    @Test
+    @DisplayName("«Fatto» su ogni campo che apre la tastiera, con la parola e a pastiglia su tutti e due i telefoni")
+    void theDoneKeyIsOnEveryKeyboard() throws IOException {
+        String js = read("src/main/resources/static/js/app.js");
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
+        module = module.substring(0, module.indexOf("})();"));
+        assertThat(module).contains("input[type=\"text\"]").contains("textarea").contains("[contenteditable=\"true\"]")
+                .contains("el.matches(TYPED)").contains("event.target.closest(TYPED)");
+        assertThat(read("src/main/resources/messages_it.properties")).contains("keyboard.done=Fatto\n");
+        String css = read("src/main/resources/static/css/app.css");
+        String android = css.substring(css.indexOf("body button.keyboard-done.is-android {"));
+        android = android.substring(0, android.indexOf("}"));
+        String ios = css.substring(css.indexOf("body button.keyboard-done.is-ios {"));
+        ios = ios.substring(0, ios.indexOf("}"));
+        assertThat(ios).contains("border-radius: 999px;");
+        assertThat(android).contains("border-radius: 999px;");
+        assertThat(css).doesNotContain("body button.keyboard-done.is-android .keyboard-done-word { display: none; }");
     }
 
     /**
      * Il tasto ha lo stile della tastiera del telefono (03/12, con le catture: <i>«il bottone "fatto" è equivoco, bottone deve
-     * avere stesso stile della tastiera (iPhone Android e web)»</i>): grigio squadrato con «Fine» sull'iPhone, la pillola con la
-     * spunta su Android, chiaro quando il telefono è chiaro. Non un bottone della casa: niente pieno nell'accento, niente vetro.
+     * avere stesso stile della tastiera (iPhone Android e web)»</i>): il grigio dell'iPhone, l'azzurro di Gboard su Android
+     * (dal 05/12 tutti e due a pastiglia, con «Fatto»), chiaro quando il telefono è chiaro. Non un bottone della casa: niente pieno nell'accento, niente vetro.
      */
     @Test
     @DisplayName("il tasto ha lo stile della tastiera di sistema, iPhone o Android, e non quello dei bottoni della casa")
@@ -71,7 +104,7 @@ class TheKeyboardHasADoneButtonTest {
     @DisplayName("la casella toccata si ferma sotto la testata ferma della seduta, a sedici punti")
     void theTouchedBoxClearsTheHead() throws IOException {
         String js = read("src/main/resources/static/js/app.js");
-        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
         module = module.substring(0, module.indexOf("})();"));
         assertThat(module).contains("document.querySelector('.session-top.is-running')")
                 .contains("field.closest('.session-cell')").contains("HEAD_MARGIN = 16")
@@ -88,7 +121,7 @@ class TheKeyboardHasADoneButtonTest {
     @DisplayName("«Fatto» rimette la vista dov'era al tocco della casella, anche mentre la tastiera si chiude")
     void doneGoesBackWhereItWas() throws IOException {
         String js = read("src/main/resources/static/js/app.js");
-        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
         module = module.substring(0, module.indexOf("})();"));
         assertThat(module).contains("if (touched && !typing()) restoreTo = window.scrollY;")
                 .contains("backTo = restoreTo;").contains("window.scrollTo({ top: backTo, left: 0, behavior: 'instant' });")
@@ -100,10 +133,10 @@ class TheKeyboardHasADoneButtonTest {
     @DisplayName("il tasto c'è solo con la tastiera a schermo: la vista visibile più bassa di quella piena")
     void onlyWithTheKeyboardOnScreen() throws IOException {
         String js = read("src/main/resources/static/js/app.js");
-        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera dei numeri"));
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
         module = module.substring(0, module.indexOf("})();"));
         assertThat(module).contains("return window.visualViewport.height < fullHeight - KEYBOARD_MIN;")
-                .contains("done.hidden = !on || !keyboardShown() || !!field.closest('dialog[open]');")
+                .contains("done.hidden = !on || !keyboardShown();")
                 .contains("window.visualViewport.addEventListener('resize', update);");
     }
 }

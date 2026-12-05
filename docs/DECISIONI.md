@@ -1061,6 +1061,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 - 2026-12-04 (10) — Gli esercizi che l'atleta chiede sono nella scheda per forza, e chi progetta e legge le schede ragiona ad alto
 - 2026-12-05 (8) — La scheda di palestra non arrivava: il ragionamento alto riempiva il tetto e il JSON arrivava a metà
+- 2026-12-05 (10) — La proposta della scheda è un lavoro sul server, che la pagina riprende
+- 2026-12-05 (11) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
+- 2026-12-05 (12) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58607,3 +58610,104 @@ quello montato fino alle Foto o al foglio di condivisione; tutti e due si cancel
    montaggio di prima ancora aperto nel foglio di condivisione dell'iPhone. Con un video alla volta non succede; lasciato.
 
 Prove: `mobile/tests/run-native.test.mjs` (due prove nuove, rosse sul codice di prima); il banco con il telefono finto.
+
+## 2026-12-05 (10) — La proposta della scheda è un lavoro sul server, che la pagina riprende
+
+**Il difetto, com'è stato detto.** Luca, 05/12: *«Ci mette ore a fare la proposta e se cambio app mettendola in background si
+ferma»*, e dopo: *«Me l'ha fatto 4 volte»*. Un collega ha obiettato che la scheda si fa sul server e non dovrebbe fermarsi. **Ha
+ragione sul server, e il registro lo dice**: i quattro tentativi delle 20:37-20:42 sono arrivati tutti in fondo (78-82 secondi,
+risposta 200), e tutti con la scheda tagliata dal ragionamento ((8) qui sopra): era quello a fermarli. Resta vera l'altra metà:
+la proposta era legata alla richiesta che la aspettava, fino a un minuto e mezzo. Una pagina ricaricata, o una connessione persa
+da un telefono in sottofondo, la perdeva dopo averla pagata; il registro non distingue questi casi, perché il server risponde
+comunque.
+
+**Cosa cambia.** Con lo script `POST /plans/new/draft` avvia la proposta in `GymProposals` e torna subito con l'attesa («Myono
+sta scrivendo le schede…»), che chiede `GET /plans/new/draft/ready` ogni due secondi: ancora in corso, di nuovo l'attesa;
+finita, la proposta come prima, in sessione e nella pagina. **Una proposta per atleta**: un secondo tocco mentre gira ritrova
+quella, e non ne paga un'altra; **la pagina riaperta la aspetta** (`draftPending` da `/plans/new`). La proposta finita si prende
+una volta e resta al più 15 minuti (Caffeine, al più 2.000 atleti). Il lavoro gira su un esecutore suo (`gym-proposal-`, 8 insieme,
+40 in attesa: oltre, «occupato»), con il registro della richiesta (MDC) e la lingua della pagina. Senza script la richiesta la
+aspetta, come prima. Prove: `AProposalSurvivesTheBackgroundTest`, rossa con la richiesta che aspetta.
+
+**Cosa non si fa, di proposito.**
+- **La proposta non sta nel database**: un rilascio la perde, e la pagina lo dice («La proposta non c'è più: chiedila di nuovo»).
+  Una tabella per una cosa che vive due minuti è più di quello che serve oggi.
+- **«Rifai la proposta» aspetta ancora nella richiesta**: la stessa strada vale anche per lei, quando servirà (`DA-FARE.md` §123).
+- **Niente notifica a proposta pronta**: chi torna nella pagina la trova; chi non torna la ritrova riaprendo la creazione guidata
+  entro 15 minuti.
+
+## 2026-12-05 (11) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
+
+**Com'era, e com'è stato detto.** Il passo «Scopo» del builder era una schermata sola con sei domande una sotto l'altra:
+l'obiettivo a tessere, la durata, la divisione, da quanto ci si allena, dove (quattro luoghi a pastiglie), gli esercizi, le tre
+domande, «Cosa sa già Myono» e il comando. Luca, 05/12: *«Semplifica la schermata, togli la richiesta da quanti anni ti alleni e
+togli la richiesta palestra, piccola palestra, metti solo palestra, casa»*, *«Come opzioni metti palestra, casa con manubri,
+corpo libero, e le selezioni, come dividerla e dove ti alleni, mettile in menu a tendina, che clicchi, si apre e selezioni, non
+così a scorrimento»*, e poi *«quella schermata lì deve essere suddivisa in blocchi come l'onboarding»*.
+
+**Cosa cambia.**
+- **Quattro schermate al posto di una**, ognuna con il suo trattino nella barra dei passi e i suoi comandi: *Obiettivo* (le
+  tessere), *Seduta* (la durata, la divisione, il luogo), *Esercizi* (quelli scritti e quelli scelti dal catalogo, facoltativi),
+  *Domande* (le tre domande di Davide, «Cosa sa già Myono» e «Proponimi le schede»). La strada di Myono passa da quattro a sette
+  trattini. Lo script dei passi non cambia: conta i passi dal markup.
+- **Da quanto ci si allena non si chiede più**, e non esiste più: il modulo non lo manda, `GymBriefForm` non lo legge (una pagina
+  di prima che lo manda chiede la stessa scheda), e `GymExperience` con la riga del prompt se ne sono andati - nessun'altra
+  strada lo diceva. Il coach giudica il livello da quello che sa, come già diceva `GymRules` («Judge experience from everything
+  you know»).
+- **I luoghi offerti sono tre** (`GymPlace.offered()`): Palestra, Casa con manubri, Corpo libero. «Palestra piccola» resta un
+  valore valido, per il profilo e per chi l'aveva scelto, ma non si propone più qui.
+- **La divisione e il luogo sono menu a tendina** (`<select>`), con sotto la frase della scelta (`app.css`,
+  `.gym-group:has([value]:checked)`, che ora vale per l'`<option>` come per la casella) e **una freccia giù**: le tendine della
+  casa non ne avevano, e una tendina senza freccia si legge come una casella da scrivere. Lo stesso giorno la freccia è passata
+  a ogni tendina dell'app (sotto, (12)).
+- **Le domande sono le stesse in «Nuovo piano»** (Luca, 30/11: *«Devono essere uguali»*): il frammento `gym-brief` ha ora i
+  pezzi `goal`, `session`, `wishes`, e `questions` li mette insieme per «Nuovo piano», che resta una pagina sola.
+
+**Cosa non si fa, di proposito.** «Nuovo piano» non diventa a schermate anche lui: ha già i suoi passi, e la palestra è una
+parte di uno di loro. Il profilo continua a offrire i quattro luoghi: la richiesta era su questa schermata.
+Prove: `TheGoalComesInScreensTest` (rossa sulla schermata di prima), e le prove della creazione aggiornate.
+
+## 2026-12-05 (12) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
+
+Quattro richieste di Luca dello stesso giro, guardando lo Scopo a schermate. Quattro ritocchi dell'interfaccia, un tema: quello
+che si vede mentre si crea una scheda.
+
+**L'attesa della proposta.** *«Quando utente clicca dammi una proposta si apre schermata apposta con scritto "myono Sta lavorando
+la tua scheda. Potrebbe volerci un pochino di tempo in quanto ragiona a fondo per adattarla a te. Ti chiediamo di avere un po' di
+pazienza."»*, e *«deve esserci qualche tipo di animazione carina, figa per intrattenere l'utente mentre aspetta»*. Prima era una
+riga con il foglio che si scrive, in fondo al passo, mentre il modello ragiona per decine di secondi. Ora è una schermata intera
+sopra a tutto, barre comprese (`fragments/proposal-wait`): il marchio, una scheda che si scrive da sola una riga alla volta (la
+miniatura, la riga che si allunga, la spunta), due orbite che le girano attorno, le parole di Luca, e sotto una frase che cambia
+ogni tre secondi («Leggo il tuo profilo», «Scelgo gli esercizi», «Sistemo serie e recuperi», «Controllo ogni dettaglio»). Un
+pezzo solo per i due momenti: è l'attesa di htmx del bottone, dal tocco, e la stessa schermata sta nella proposta che gira sul
+server (§123), così il passaggio fra le due non si vede. Tutto in CSS, solo transform e opacity, ferma con «riduci movimento».
+Le frasi che girano non dicono il vero passo del lavoro: sono intrattenimento, e lo dice il commento del frammento.
+
+**La freccia su ogni tendina.** *«La freccia mettila su qualsiasi tendina dell'applicazione, ovunque, e alzala un po' perché così
+copre la barra sotto»*. Era un'icona accanto alle due tendine dello Scopo; ora è una regola sola su `select`: una «V» disegnata
+dal fondo (due righe a 45 gradi nel grigio dei segni), perché un `<select>` non ha `::after` e un'immagine non prenderebbe la
+tavolozza. Due punti sopra il centro. La casella del recupero di un blocco, stretta, la porta più vicina al bordo. Una regola che
+ridisegna il fondo di una tendina con la scorciatoia `background:` la cancella: si scrive `background-color`, e
+`TheProposalWaitsOnItsOwnScreenTest` lo rifiuta.
+
+**«C'è altro sotto» senza parole.** *«quel bottone scorri c'è altro sotto in sovraimpressione è veramente inguardabile, è un
+pugno in un occhio»*. Era la pastiglia del 04/12 (2026-12-04 (18)), con la scritta e il bordo nell'accento sopra ai campi. Scelto
+fra tre strade (sfumatura e freccina, sola sfumatura, niente): **il contenuto sfuma verso «Avanti» e una piccola «V» grigia
+respira sopra di lui**, nello stesso posto e con lo stesso script, in tutti i moduli a passi. La sfumatura va verso il fondo
+della pagina, o della carta dove il passo sta in una carta (`--more-below-fade`). La chiave `steps.moreBelow` è uscita.
+
+**«Fatto» sopra ogni tastiera.** *«ogni volta in cui si apre la tastiera per scrivere o per inserire dati qualsiasi cosa, in alto
+a destra deve apparire una pastiglia uguale allo stile della tastiera con scritto fatto, che toccata chiude la tastiera. Ovunque
+nell'app, ovunque»*. Il tasto del 03/12 (2026-12-03 (5)) c'era solo sui campi di numeri e mai nei fogli. Ora si accende su ogni
+campo che apre la tastiera (testi, aree di testo, numeri), dice «Fatto» su tutti e due i telefoni (Android aveva la sola spunta)
+ed è una pastiglia. **Nei fogli aperti c'è anche lui**: un `<dialog>` modale sta nello strato in cima e il tasto del guscio gli
+restava sotto, quindi lo script lo sposta nel foglio e lo riporta nel guscio dopo. **Sta nell'angolo in alto a destra dello
+schermo**: «in alto a destra» era stato letto prima come l'angolo della tastiera, dove il tasto già stava, e Luca ha corretto lo
+stesso giorno: *«Fatto nell'angolo in alto a destra»*. Sotto la tacca, sopra la barra in alto; sull'iPhone, con la tastiera
+aperta, la vista visibile scorre dentro alla pagina, e lo script dà al tasto il suo scarto (`--keyboard-done-top`), o finirebbe
+sopra lo schermo. Mentre si scrive copre il menu e, in un foglio alto, la X: si tocca «Fatto» e tornano.
+
+**Cosa non si fa, di proposito.** Le date e le ore non accendono «Fatto»: aprono la rotella del sistema, che ha il suo «Fine».
+«Rifai la proposta» non ha la schermata d'attesa: aspetta ancora nella richiesta (§123) e resta con la riga di prima. Prove:
+`TheProposalWaitsOnItsOwnScreenTest`, `TheKeyboardHasADoneButtonTest` e `ThePlansPagesRenderTest`, viste rosse sul codice di
+prima.

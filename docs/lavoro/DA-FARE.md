@@ -5866,7 +5866,7 @@ divisione della settimana): Davide lo rilegge.
 
 **Se non si fa.** La proposta resta sul minuto, e chi aspetta pensa che si sia rotta.
 
-## 123. La proposta della scheda come lavoro sul server, che la pagina riprende — *proposto il 05/12, da decidere*
+## 123. La proposta della scheda come lavoro sul server, che la pagina riprende — *fatto il 05/12 (DECISIONI 2026-12-05 (10)): resta «Rifai la proposta»*
 
 Luca, 05/12: *«se cambio app mettendola in background si ferma»*. `POST /plans/new/draft` è una richiesta che resta aperta per
 tutta la progettazione: su iPhone, con l'app in sottofondo, WebKit la chiude, il server finisce e paga la proposta, e la risposta
@@ -5876,3 +5876,7 @@ non arriva a nessuno.
 se è pronta, e al ritorno dal sottofondo la ritrova. La proposta resta sul server per l'atleta per qualche minuto.
 
 **Se non si fa.** Chi cambia app durante l'attesa perde la proposta e la paga.
+
+**Fatto** (05/12, Luca: *«poi fai 123»*): «Proponimi le schede» con lo script avvia la proposta in `GymProposals` e torna con
+l'attesa, che chiede ogni due secondi se è pronta; la pagina riaperta la ritrova. **Resta**: «Rifai la proposta» (la casella
+sotto la proposta) aspetta ancora nella richiesta; la stessa strada vale anche per lei, quando servirà.

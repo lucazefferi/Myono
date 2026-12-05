@@ -399,7 +399,6 @@ public class GymDesigner {
         appendLine(text, split == null ? null : "How they want the days split: " + split);
         appendLine(text, brief.focus().instruction() == null ? null : "What they want from it: "
                 + brief.focus().instruction());
-        appendLine(text, brief.experience().instruction());
         appendLine(text, brief.place().instruction());
         if (!brief.picked().isEmpty()) {
             // Scelti dal catalogo (04/12): come gli esercizi nominati, ci sono per forza; con «Solo questi esercizi» sono

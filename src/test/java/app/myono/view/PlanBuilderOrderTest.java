@@ -94,8 +94,9 @@ class PlanBuilderOrderTest {
                 .contains("data-plan-create-step=\"1\"")
                 .contains("value=\"coach\"")
                 .as("con le tre domande, che alla scheda servono prima di scriverla")
-                // Dal 30/11 dentro alle domande della palestra, le stesse di «Nuovo piano», che portano la carta delle tre domande.
-                .contains("~{fragments/gym-brief :: questions}");
+                // Dal 30/11 le domande della palestra di «Nuovo piano»; dal 05/12 a schermate, con la carta delle tre domande
+                // nell'ultima.
+                .contains("~{fragments/gym-brief :: goal}").contains("~{fragments/intake :: card}");
         assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/gym-brief.html"), StandardCharsets.UTF_8))
                 .contains("~{fragments/intake :: card}");
     }

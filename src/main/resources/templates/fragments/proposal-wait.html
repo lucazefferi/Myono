@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  La schermata d'attesa della proposta di una scheda (05/12, Luca: «Quando utente clicca dammi una proposta si apre schermata
+  apposta con scritto "myono Sta lavorando la tua scheda. Potrebbe volerci un pochino di tempo in quanto ragiona a fondo per
+  adattarla a te. Ti chiediamo di avere un po' di pazienza."», e «deve esserci qualche tipo di animazione carina, figa per
+  intrattenere l'utente mentre aspetta»).
+
+  UNA SCHERMATA INTERA, sopra a tutto (la barra in alto e quella in basso comprese): il modello ragiona a lungo, e una riga
+  d'attesa in fondo al passo non diceva quanto. Il disegno: il marchio, una scheda che si scrive da sola una riga alla volta
+  - la miniatura dell'esercizio, la riga che si allunga, la spunta - con due orbite attorno, e sotto le parole di Luca e una
+  frase che cambia ogni tre secondi su quello che Myono sta facendo. Tutto in CSS (app.css, «La schermata d'attesa della
+  proposta»), solo transform e opacity, ferma con «riduci movimento»: nessuno script e niente per la CSP da aprire.
+
+  DUE USI, UN PEZZO. `indicator` vero: è l'attesa di htmx sul bottone «Fammi la proposta» (id plan-create-wait), e si vede dal
+  tocco finché il server non risponde; falso: è dentro alla proposta che gira sul server (plan-create :: steps, draftPending),
+  e resta finché la proposta non arriva. Le due sono uguali di proposito: il passaggio dall'una all'altra non si vede.
+
+  aria: la frase intera è uno stato annunciato una volta (role="status"); il disegno e le frasi che girano sono aria-hidden,
+  perché un lettore di schermo che le legge ogni tre secondi è rumore.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="screen(indicator)">
+    <div class="proposal-wait" role="status"
+         th:classappend="${indicator} ? 'htmx-indicator'" th:attr="id=${indicator} ? 'plan-create-wait' : null">
+        <div class="proposal-wait-inner">
+            <span class="proposal-wait-brand"><span th:replace="~{fragments/brand :: mark}"></span></span>
+            <div class="proposal-wait-art" aria-hidden="true">
+                <span class="proposal-wait-orbit"><span class="proposal-wait-dot"></span></span>
+                <span class="proposal-wait-orbit is-second"><span class="proposal-wait-dot"></span></span>
+                <span class="proposal-wait-card">
+                    <span class="proposal-wait-head"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+                    <span class="proposal-wait-row" th:each="n : ${#numbers.sequence(1, 5)}">
+                        <span class="proposal-wait-thumb"></span><span class="proposal-wait-line"></span><span
+                            class="proposal-wait-tick"></span>
+                    </span>
+                </span>
+            </div>
+            <h2 class="proposal-wait-title" th:text="#{plan.wait.title}">Myono is working on your card</h2>
+            <p class="proposal-wait-copy" th:text="#{plan.wait.copy}">It may take a little while.</p>
+            <p class="proposal-wait-doing" aria-hidden="true">
+                <span th:each="n : ${#numbers.sequence(1, 4)}" th:text="#{${'plan.wait.doing.' + n}}">Reading your profile</span>
+            </p>
+        </div>
+    </div>
+</th:block>
+
+</body>
+</html>

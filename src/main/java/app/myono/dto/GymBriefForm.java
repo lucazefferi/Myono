@@ -1,7 +1,6 @@
 package app.myono.dto;
 
 
-import app.myono.model.GymExperience;
 import app.myono.model.GymFocus;
 import app.myono.model.GymPlace;
 import app.myono.model.GymSplit;
@@ -27,7 +26,6 @@ public class GymBriefForm implements java.io.Serializable {
     private String gymSplit;
     private String gymMinutes;
     private String gymFocus;
-    private String gymExperience;
     private String gymPlace;
     private String gymPreferences;
     private boolean gymCalendar;
@@ -53,7 +51,7 @@ public class GymBriefForm implements java.io.Serializable {
         }
         boolean oneCard = "one".equalsIgnoreCase(gymCards == null ? "" : gymCards.strip());
         return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
-                GymFocus.fromId(gymFocus), GymExperience.fromId(gymExperience), GymPlace.fromId(gymPlace),
+                GymFocus.fromId(gymFocus), GymPlace.fromId(gymPlace),
                 preferences(gymPreferences), false, gymPicked, gymOnlyPicked), null);
     }
 
@@ -92,7 +90,6 @@ public class GymBriefForm implements java.io.Serializable {
         form.setGymSplit(TextLimits.clip(fields.get("gymSplit"), CHOICE));
         form.setGymMinutes(TextLimits.clip(fields.get("gymMinutes"), CHOICE));
         form.setGymFocus(TextLimits.clip(fields.get("gymFocus"), CHOICE));
-        form.setGymExperience(TextLimits.clip(fields.get("gymExperience"), CHOICE));
         form.setGymPlace(TextLimits.clip(fields.get("gymPlace"), CHOICE));
         form.setGymPreferences(TextLimits.clip(fields.get("gymPreferences"), TextLimits.GYM_PREFERENCES));
         return form;
@@ -110,7 +107,6 @@ public class GymBriefForm implements java.io.Serializable {
         form.setGymSplit(asked.split() == null ? null : asked.split().id());
         form.setGymMinutes(Integer.toString(asked.minutes()));
         form.setGymFocus(asked.focus() == null ? null : asked.focus().id());
-        form.setGymExperience(asked.experience() == null ? null : asked.experience().id());
         form.setGymPlace(asked.place() == null ? null : asked.place().id());
         form.setGymPreferences(asked.words());
         return form;
@@ -122,7 +118,7 @@ public class GymBriefForm implements java.io.Serializable {
      */
     public GymBrief readForAPlan() {
         return new GymBrief(1, false, GymSplit.fromId(gymSplit), minutes(gymMinutes), GymFocus.fromId(gymFocus),
-                GymExperience.fromId(gymExperience), GymPlace.fromId(gymPlace), preferences(gymPreferences), true);
+                GymPlace.fromId(gymPlace), preferences(gymPreferences), true);
     }
 
     /** Un numero da 1 a 7, o null. */
@@ -219,13 +215,6 @@ public class GymBriefForm implements java.io.Serializable {
         this.gymFocus = gymFocus;
     }
 
-    public String getGymExperience() {
-        return gymExperience;
-    }
-
-    public void setGymExperience(String gymExperience) {
-        this.gymExperience = gymExperience;
-    }
 
     public String getGymPlace() {
         return gymPlace;

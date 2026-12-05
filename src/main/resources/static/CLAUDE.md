@@ -190,6 +190,11 @@ dentro a un tocco** (05/12, sfondo fermo e «Non riuscito, riprova»): un `play(
 è rifiutato. Lo si sveglia al tocco, in cattura (`wakeTheVideo`), e non lo si ferma per farlo ripartire dopo. Il banco lo rifà
 con un `play()` che parte solo dentro al clic: il criterio di Chromium sul tocco dura secondi e non lo vede.
 
+**Ogni tendina ha la sua freccia, e la disegna il fondo** (05/12, Luca: *«su qualsiasi tendina dell'applicazione»*): un
+`<select>` non ha `::after`, quindi la «V» sono due `linear-gradient` nella regola `select` di `app.css`. Una regola che
+ridisegna il fondo di una tendina con la scorciatoia `background:` la cancella senza un errore: si scrive `background-color`
+(`TheProposalWaitsOnItsOwnScreenTest`), e una tendina stretta sposta la freccia con `background-position`.
+
 **The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:; media-src 'self' blob:` — no inline
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
 never appears. Un'immagine scelta dall'atleta si legge come `data:`, un video come `blob:` (05/12, lo sfondo della cartolina):
@@ -402,10 +407,13 @@ riapre. Fino al 26/10 il collegamento al padre era tutto, e la pagina di un esam
 collegamento che scorre fra pagine sorelle (l'esame prima e quello dopo) porta `data-back-replaces`: sostituisce la pagina,
 nella pila e nella storia, e «Indietro» torna al padre comune.
 
-**Sopra la tastiera dei numeri c'è il suo tasto, «Fine»** (03/12, `[data-keyboard-done]` nel guscio, il modulo in `app.js`): un campo di
-numeri nuovo è coperto da sé se è uno di `FIELDS` (gli stessi della selezione al tocco). Ha lo stile della tastiera del telefono
-(`is-ios`, `is-android`, il tema del telefono), non dei bottoni della casa; c'è solo con la tastiera a schermo (la vista visibile più
-bassa di quella piena) e mai nei fogli aperti; il clic che segue il suo tocco si mangia, o cadeva sulla barra in basso; e rimette la
+**Sopra ogni tastiera c'è il suo tasto, «Fatto»** (03/12 per i numeri, dal 05/12 ovunque: `[data-keyboard-done]` nel guscio, il
+modulo in `app.js`): un campo nuovo in cui si scrive è coperto da sé se è uno di `TYPED` (testi, aree di testo, numeri; non date e
+ore, che hanno la rotella del sistema). Ha lo stile della tastiera del telefono (`is-ios`, `is-android`, il tema del telefono), a
+pastiglia e con la parola, non dei bottoni della casa; c'è solo con la tastiera a schermo (la vista visibile più bassa di quella
+piena); **sta nell'angolo in alto a destra dello schermo** (05/12, Luca), sotto la tacca, e sull'iPhone lo script gli dà lo
+scarto della vista visibile (`--keyboard-done-top`), o con la tastiera aperta resterebbe sopra lo schermo; **in un foglio aperto
+lo script lo sposta nel foglio** (`placeFor`): nel guscio restava sotto al `<dialog>`. Il clic che segue il suo tocco si mangia, o cadeva sulla barra in basso; e rimette la
 vista dov'era al tocco della casella. Nella seduta la casella toccata si ferma sotto la testata ferma.
 
 **Un numero che cresce porta `data-countup`, e se ha il separatore delle migliaia o e' un'ora lo dice** (23/10):
