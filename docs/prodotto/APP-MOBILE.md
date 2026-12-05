@@ -208,6 +208,8 @@ Mac.
 **Two boxes since 22/11** (DECISIONI 2026-11-22 (11)): *Run workflow* from `main` has **android** (build, sign and publish
 the pilot APK) and **testflight** (build, sign and upload to TestFlight). One box builds and publishes only that platform;
 both do both; none builds and checks both, like a pull request, and publishes nothing.
+A third field since 05/12, **nome**: the name this run gets in the list of runs (Luca: «rinominalo workflow storie»), so a
+build is found by what it is for; empty, the run is called «Mobile validation», and so is every pull request's.
 
 **How it works.** Running the `mobile` workflow by hand from `main` with **testflight** ticked builds
 the same unsigned Release package, in the `native` job, **with Xcode 26** (the runner picks 16.4 by itself, and

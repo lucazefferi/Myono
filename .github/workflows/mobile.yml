@@ -1,4 +1,7 @@
 name: Mobile validation
+# Il nome della singola esecuzione (Luca, 05/12: «rinominalo workflow storie»): chi lancia le build a mano scrive per che cosa
+# sono, e la lista delle esecuzioni lo dice. Senza nome, e su una pull request, resta quello del workflow.
+run-name: ${{ inputs.nome || 'Mobile validation' }}
 on:
   pull_request:
     branches: [main]
@@ -20,6 +23,10 @@ on:
         description: 'Android: costruisce, firma e pubblica l''APK del pilota (servono i segreti della chiave: docs/prodotto/APP-MOBILE.md)'
         type: boolean
         default: false
+      nome:
+        description: 'Il nome di questa esecuzione, per ritrovarla (per esempio «Workflow storie»); vuoto, «Mobile validation»'
+        type: string
+        default: ''
 
 permissions:
   contents: read
