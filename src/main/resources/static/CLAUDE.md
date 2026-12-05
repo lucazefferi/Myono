@@ -183,9 +183,10 @@ osservatore guarda solo quello che conta (le righe aggiunte o tolte, `isRow` in 
 **`<details>` does not space its children with `gap`.** The content lives in an anonymous
 `::details-content` box, so `gap` only separates summary from content. Use margins on the children.
 
-**The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:` — no inline
+**The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:; media-src 'self' blob:` — no inline
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
-never appears. **L'eccezione è una, scritta** (21/11): la registrazione e l'accesso caricano lo script e il riquadro di Cloudflare
+never appears. Un'immagine scelta dall'atleta si legge come `data:`, un video come `blob:` (05/12, lo sfondo della cartolina):
+un `blob:` per un'immagine non si vede. **L'eccezione è una, scritta** (21/11): la registrazione e l'accesso caricano lo script e il riquadro di Cloudflare
 Turnstile (l'accesso solo oltre i dieci tentativi della rete in un quarto d'ora, `SignInCheck`), e la CSP si apre a
 `https://challenges.cloudflare.com` solo lì (`PageContentSecurity`). Un'altra pagina che ne avesse bisogno si
 aggiunge a quel matcher, con la sua prova (`TheCheckOpensOnlyItsPagesTest`), non con una CSP sua.

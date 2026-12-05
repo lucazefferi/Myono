@@ -399,6 +399,30 @@ class SharingAWorkoutTest {
     }
 
     /**
+     * <b>Un video come sfondo</b> (05/12, Luca: <i>«basta mettere video sullo sfondo anziché foto»</i>). Il campo prende anche
+     * un video, e le parole che il bottone dice con un video - «Salva il video», «Preparo il video…», «Qui il video non si
+     * può salvare» - viaggiano con il markup e lo script le legge con lo stesso nome: rinominarne una sola lascia il bottone
+     * muto, o con la parola di prima, senza che niente vada in rosso.
+     */
+    @Test
+    @DisplayName("la cartolina prende anche un video, e il bottone ne dice le parole dal fascio dei messaggi")
+    void aVideoCanBeTheBackground() throws IOException {
+        String html = render();
+        assertThat(html).containsPattern("<input type=\"file\" accept=\"image/\\*,video/\\*\" id=\"story-photo\"");
+        String script = withoutJsComments(read(SCRIPT));
+        for (String[] coppia : new String[][] {
+                {"data-story-video=\"Salva il video\"", "dataset.storyVideo"},
+                {"data-story-video-saved=\"Video salvato\"", "\"storyVideoSaved\""},
+                {"data-story-preparing=\"Preparo il video…\"", "dataset.storyPreparing"},
+                {"data-story-no-video=\"Qui il video non si può salvare\"", "\"storyNoVideo\""},
+                {"data-story-again=\"Video pronto: tocca di nuovo\"", "\"storyAgain\""},
+                {"data-story-old-app=\"Aggiorna l&#39;app per salvare il video\"", "\"storyOldApp\""}}) {
+            assertThat(html).as("il foglio scrive %s", coppia[0]).contains(coppia[0]);
+            assertThat(script).as("e lo script lo legge come %s", coppia[1]).contains(coppia[1]);
+        }
+    }
+
+    /**
      * <b>Le parole delle scelte sono le stesse nei due file.</b> Il foglio scrive
      * {@code value="pennello"}, lo script confronta {@code "pennello"}: rinominarne uno solo non
      * rompe niente e non va in rosso — la cartolina torna in silenzio al carattere pulito e al

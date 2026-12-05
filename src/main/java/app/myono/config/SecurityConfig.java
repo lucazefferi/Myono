@@ -84,10 +84,15 @@ public class SecurityConfig {
      * <p>Written by {@link PageContentSecurity} since 21/11, which keeps this policy for every page but the registration:
      * there the Turnstile check needs Cloudflare's script and frame, and the policy names {@code challenges.cloudflare.com}
      * for those two directives and nothing else.
+     *
+     * <p>{@code media-src 'self' blob:} since 05/12: the share card takes a video as its background, and a video is read
+     * from the athlete's own file as an object URL ({@code story.js}, scegliVideo). A data: URI would hold the whole clip in
+     * a string. {@code blob:} names only URLs this page made itself from a file the athlete picked; images stay on
+     * {@code data:}.
      */
     private static final String CONTENT_SECURITY_POLICY =
             "default-src 'self'; script-src 'self'; style-src 'self'; "
-                    + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+                    + "img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; "
                     + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
     /**

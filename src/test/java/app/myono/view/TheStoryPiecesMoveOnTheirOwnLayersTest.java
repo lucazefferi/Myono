@@ -76,9 +76,10 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
         assertThat(muovi).contains("o.r = turnOf(preso.pizzico, Math.atan2(q2.y - p.y, q2.x - p.x))");
         assertThat(function(script, "posa")).contains("rotate(\" + (o.r || 0)");
         assertThat(function(script, "pezzoSotto")).contains("Math.cos(-(o.r || 0))");
-        String composta = function(script, "composta");
-        assertThat(composta.indexOf("c.rotate(o.r || 0)")).as("girato attorno al centro, prima della scala")
-                .isPositive().isLessThan(composta.indexOf("c.scale(o.s, o.s)"));
+        // Le scritte si compongono in sopraLaFoto dal 05/12: una volta per l'immagine, una volta sola per il video.
+        String sopra = function(script, "sopraLaFoto");
+        assertThat(sopra.indexOf("c.rotate(o.r || 0)")).as("girato attorno al centro, prima della scala")
+                .isPositive().isLessThan(sopra.indexOf("c.scale(o.s, o.s)"));
     }
 
     @Test
@@ -86,7 +87,8 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
     void theSavedImageIsComposed() throws IOException {
         String script = read(SCRIPT);
         assertThat(function(script, "immagine")).contains("composta().toBlob(");
-        assertThat(function(script, "composta"))
+        assertThat(function(script, "composta")).contains("c.drawImage(sopraLaFoto(), 0, 0)");
+        assertThat(function(script, "sopraLaFoto"))
                 .contains("o.via")
                 .contains("c.scale(o.s, o.s)")
                 .as("riscritto, non ingrandito: ingrandita tre volte la tela del pezzo era sfocata")
@@ -112,7 +114,9 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
         assertThat(function(script, "inizia")).as("fuori dalle scritte il dito prende la foto").contains("nome: FOTO");
         String composta = function(script, "composta");
         assertThat(composta.indexOf("dipingiFoto(c)")).as("la foto sotto alla cartolina nell'immagine salvata")
-                .isPositive().isLessThan(composta.indexOf("c.drawImage(canvas, 0, 0)"));
+                .isPositive().isLessThan(composta.indexOf("c.drawImage(sopraLaFoto(), 0, 0)"));
+        assertThat(function(script, "sopraLaFoto")).as("e la cartolina in cima a quello che sta sopra la foto")
+                .startsWith("function sopraLaFoto").contains("c.drawImage(canvas, 0, 0)");
         assertThat(function(script, "sfondo")).as("la cartolina non ridipinge la foto").doesNotContain("drawImage(photo");
         assertThat(script).as("«Rimetti tutto com'era» rimette anche la foto")
                 .contains("fotoPosa = { x: 0, y: 0, s: 1 };\n        disegnaFoto();");

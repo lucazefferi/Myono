@@ -1128,6 +1128,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (6) — La cartolina nell'app: «Salva l'immagine» e «Condividi» li fa il telefono, non la condivisione di WKWebView
 - 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
 - 2026-12-02 (3) — Le notifiche su iPhone non partivano: la firma di TestFlight toglieva il permesso delle notifiche
+- 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 
 ### Sicurezza, dati e produzione
 
@@ -58301,3 +58302,66 @@ si sposta su un giorno già fatto. Il tipo della seduta e la scheda non contano.
 **Cosa resta, di proposito.** Lo sport esatto viene prima della famiglia: un trail chiude il trail e la corsa resta, la forza
 chiude la forza e il METCON resta (le prove di S-073 e del 13/10). «Altro» chiude la seduta con il suo nome, perché due nomi
 sono due sport. Due allenamenti con una seduta sola la chiudono una volta: il secondo è allenamento in più.
+
+## 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
+
+Luca, 05/12: *«La card condivisione deve permettere di caricare anche video oltre foto e mettere i dati in sovraimpressione
+modificabili»*, e subito dopo, alla prima ipotesi di un lavoro più grosso: *«Ma basta semplicemente mettere video sullo sfondo
+anziché foto non mi sembra così complesso»*, *«Basta mettere in sovraimpressione le info e. Il logo e il resto rimane uguale,
+basta aggiungere un livello e via»*. Quindi i dati «modificabili» sono quelli di oggi - si spostano, si ingrandiscono, si
+girano, si buttano, con il nome scritto dall'atleta - e le cifre restano quelle del server.
+
+**Cosa fa.** Il selettore della cartolina prende una foto o un video (`accept="image/*,video/*"`). Il video fa da sfondo al
+posto della foto, sulla stessa tela e con la stessa posa (un dito lo sposta, due lo ingrandiscono), muto e in loop, ridipinto
+a ogni fotogramma (`story.js`, `scegliVideo` e `scorri`); sopra, i veli, il marchio, le cifre e il nome sono quelli di sempre.
+«Salva l'immagine» diventa «Salva il video». All'uscita la cartolina si **registra** mentre il video scorre da capo: una tela
+ridipinta a ogni fotogramma (il video sotto, tutto il resto composto una volta, `sopraLaFoto`) passata a `MediaRecorder` con
+`captureStream`, in MP4 dove il telefono lo registra (iPhone, Chrome) e altrimenti WebM, a 6 Mbit/s. Dura quanto il video, al
+più **15 secondi** (`VIDEO_MAX_S`), e per quel tempo i due bottoni dicono «Preparo il video…» e non si toccano. Dove non si
+registra niente il bottone dice «Qui il video non si può salvare».
+
+**Nell'app** il video lo salva e lo condivide il telefono, con un comando gemello di `shareImage`: `shareVideo`. Le stesse
+regole: la pagina fidata, «save» o «share» e nient'altro, un video riconosciuto dai suoi byte (MP4; su Android anche WebM), al più
+40 MB. Su iPhone passa da un file temporaneo, perché le Foto e il foglio di iOS vogliono un file, cancellato appena le Foto
+l'hanno copiato o il foglio si è chiuso; su Android va in Film/Myono con `MediaStore`. Un'app di prima risponde `UNIMPLEMENTED`
+e la pagina fa come nel browser - su Android, quindi, niente finché non arriva la build nuova.
+
+**La CSP ha una riga in più: `media-src 'self' blob:`.** Il video si legge come `blob:` dal file scelto: un `data:` terrebbe
+l'intero video in una stringa. Senza la riga il video non si carica e non dà errore - visto sul banco con la politica di prima:
+lo sfondo non arriva mai. `blob:` nomina solo indirizzi fatti da questa pagina con un file scelto dall'atleta; le immagini
+restano su `data:`.
+
+**Come la foto, il video non va al server**: si legge nel telefono, e il suo `blob:` si rilascia quando il foglio si chiude o
+si sceglie altro (`lasciaIlVideo`).
+
+**Cosa non fa, di proposito.** Niente audio: la cartolina è quella delle storie, dove la musica si sceglie dopo, e portare
+l'audio del video vorrebbe un grafo audio che su iPhone parte solo con il tocco. Niente taglio del video: escono i primi 15
+secondi; un selettore dell'inizio si aggiunge se serve. La registrazione dura quanto il video, e non si accorcia: è il modo
+in cui il telefono registra una tela. **Da vedere sul telefono**: la registrazione in WKWebView e nella WebView di Android, e
+la condivisione nel Safari di iPhone, che vuole il tocco ancora «vivo» e dopo la registrazione può rifiutare (il bottone dice
+di riprovare).
+
+**Dopo la revisione indipendente** (stesso giorno), tre difetti seri della registrazione, corretti prima di unire:
+- **Chiudere il foglio, o scegliere un altro file, durante la registrazione non la fermava**, e il video usciva lo stesso: nelle
+  Foto o nel foglio di condivisione sopra la Home. Ora la registrazione si annulla (`registrazione.annulla`, da `lasciaIlVideo`)
+  e non esce niente; mentre si registra la scelta del file è spenta.
+- **Un registratore che non parte lasciava i bottoni su «Preparo il video…» per sempre**, e ogni video dopo diceva «occupato».
+  Ora la registrazione finisce sempre: una scadenza armata prima di tutto, gli errori del video e del registratore, e un
+  registratore che non si costruisce chiudono con «Non riuscito, riprova». Un video quasi vuoto (non ripartito, iPhone a basso
+  consumo) è un fallimento, non un «Video salvato».
+- **«Condividi» nel browser dopo la registrazione veniva rifiutato** (il tocco «vivo» dura pochi secondi), e riprovare registrava
+  di nuovo e falliva di nuovo. Ora il video fatto resta pronto finché la cartolina non cambia (`ultimoVideo`, con la firma di
+  posa, scritte e scelte): il bottone dice «Video pronto: tocca di nuovo», e il secondo tocco lo condivide subito.
+E di minori: un'app di prima con un video dice «Aggiorna l'app per salvare il video» invece di registrare due volte e non
+salvare; le parole dei bottoni tornano giuste dopo un «Immagine salvata»; una foto che finisce di leggersi dopo un video
+scelto dopo non lo sostituisce; la posa e il fondo del video sono quelli del tocco, e un dito durante la registrazione non
+entra nel video. Su iPhone il file temporaneo resta finché il foglio è aperto (un'estensione annullata lo richiama e resta lì),
+si decodifica fuori dal thread principale, e i file rimasti da un'app chiusa a metà si portano via; su Android un video troppo
+grande per la memoria non chiude l'app.
+
+Prove: `run-native.test.mjs` (i due comandi nativi e la pagina che li chiama), `SharingAWorkoutTest.aVideoCanBeTheBackground`,
+`WebSecurityIT` (la CSP). Nel browser, sul foglio reso da Thymeleaf con il CSS e `story.js` veri e la CSP di produzione: un video
+di 6 secondi scorre sotto la cartolina in Bento e Galassia, «Salva il video» dice «Preparo il video…» e scarica `myono.mp4`, 1080
+× 1920, 5,98 secondi, con le cifre e il marchio sopra. I casi della revisione, sullo stesso banco: il secondo tocco con la
+cartolina uguale scarica in 0,1 secondi, con il nome cambiato registra di nuovo, il foglio chiuso a metà non scarica niente,
+un registratore che non si costruisce dice «Non riuscito, riprova» e torna «Salva il video».

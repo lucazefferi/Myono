@@ -23,6 +23,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareVideo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notificationStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearNotifications", returnType: CAPPluginReturnPromise),
@@ -239,6 +240,79 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             sheet.completionWithItemsHandler = { _, completed, _, _ in call.resolve(["done": completed]) }
             (host.presentedViewController ?? host).present(sheet, animated: true)
         }
+    }
+
+    /// La cartolina con un video sotto (05/12, Luca: «basta mettere video sullo sfondo anziché foto»), come shareImage: solo la
+    /// pagina fidata, solo un MP4 (i byte «ftyp» dopo i primi quattro: WKWebView registra in MP4), al piu' 40 MB. Il video
+    /// passa da un file temporaneo dell'app, perche' le Foto e il foglio di iOS prendono un file e non dei byte, e il file
+    /// si cancella appena le Foto l'hanno copiato o il foglio si e' chiuso: nell'app non resta niente. La decodifica e la
+    /// scrittura (fino a 40 MB) fuori dal thread principale; e all'inizio si portano via i file di una volta che l'app ha
+    /// chiuso a meta'.
+    @objc func shareVideo(_ call: CAPPluginCall) {
+        let mode = call.getString("mode") ?? ""
+        guard mode == "save" || mode == "share" else { call.reject("Unknown mode", "MODE"); return }
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            DispatchQueue.global(qos: .userInitiated).async {
+                let folder = FileManager.default.temporaryDirectory
+                let old = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+                for stale in old where stale.lastPathComponent.hasPrefix("myono-") && stale.pathExtension == "mp4" {
+                    _ = try? FileManager.default.removeItem(at: stale)
+                }
+                guard let text = call.getString("data"), text.utf8.count <= 56_000_000,
+                      let data = Data(base64Encoded: text), data.count <= 40_000_000, data.count > 12,
+                      data.subdata(in: 4..<8) == Data("ftyp".utf8) else {
+                    call.reject("Not a video", "VIDEO")
+                    return
+                }
+                let file = folder.appendingPathComponent("myono-\(UUID().uuidString).mp4")
+                do {
+                    try data.write(to: file, options: .atomic)
+                } catch {
+                    call.reject("Not saved", "FAILED")
+                    return
+                }
+                DispatchQueue.main.async { self.handOver(file, mode, call) }
+            }
+        }
+    }
+
+    /// Il file del video alle Foto o al foglio di iOS, e poi via.
+    private func handOver(_ file: URL, _ mode: String, _ call: CAPPluginCall) {
+        let forget: () -> Void = { _ = try? FileManager.default.removeItem(at: file) }
+        if mode == "save" {
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+                guard status == .authorized || status == .limited else {
+                    forget()
+                    call.reject("Photos not allowed", "DENIED")
+                    return
+                }
+                PHPhotoLibrary.shared().performChanges({
+                    _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: file)
+                }, completionHandler: { done, _ in
+                    forget()
+                    if done { call.resolve(["done": true]) } else { call.reject("Not saved", "FAILED") }
+                })
+            }
+            return
+        }
+        guard let host = self.bridge?.viewController, let view = self.bridge?.webView else {
+            forget()
+            call.reject("No screen", "FAILED")
+            return
+        }
+        let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80,
+                                                                  width: 1, height: 1)
+        // Un'estensione annullata richiama il foglio con activityType e completed falso, e il foglio resta aperto per
+        // un'altra scelta: il file serve ancora. Si cancella quando il foglio si chiude davvero.
+        sheet.completionWithItemsHandler = { activity, completed, _, _ in
+            guard completed || activity == nil else { return }
+            forget()
+            call.resolve(["done": completed])
+        }
+        (host.presentedViewController ?? host).present(sheet, animated: true)
     }
 
     /// Il GPS di un'attivita' che corre, anche a schermo spento e con un'altra app davanti (lotto 5, 15/10): la pagina

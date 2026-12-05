@@ -175,3 +175,35 @@ test('the story page asks the phone first, and an app without the command falls 
   assert.match(story, /shareFromThePhone\("save"/);
   assert.match(story, /shareFromThePhone\("share"/);
 });
+
+/*
+ * 05/12, Luca: «basta mettere video sullo sfondo anziché foto». La cartolina con un video sotto esce come video, e il telefono
+ * lo salva o lo condivide con shareVideo: la stessa porta di shareImage - la pagina fidata, «save» o «share» e nient'altro - ma
+ * solo un video riconosciuto dai suoi byte, con un tetto, e su iPhone un file temporaneo che si cancella.
+ */
+test('the story video is saved and shared by the phone, for the trusted page only, and only a bounded video', () => {
+  const kotlin = readFileSync(new URL('../health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt',
+      import.meta.url), 'utf8');
+  assert.match(swift, /CAPPluginMethod\(name: "shareVideo"/);
+  const ios = swift.split('@objc func shareVideo')[1].split('@objc func')[0];
+  assert.match(ios, /self\.trusted\(/);
+  assert.match(ios, /mode == "save" \|\| mode == "share"/);
+  assert.match(ios, /Data\("ftyp"\.utf8\)/, 'an MP4, by its bytes');
+  assert.match(ios, /data\.count <= 40_000_000/);
+  assert.match(ios, /requestAuthorization\(for: \.addOnly\)/, 'adds to Photos, never reads them');
+  assert.match(ios, /creationRequestForAssetFromVideo/);
+  assert.equal((ios.match(/forget\(\)/g) || []).length >= 4, true, 'the temporary file goes on every road');
+  assert.match(ios, /popoverPresentationController\?\.sourceView/);
+  const android = kotlin.split('fun shareVideo(call: PluginCall)')[1].split('@PluginMethod')[0];
+  assert.match(android, /trustedPage\(\)/);
+  assert.match(android, /mode != "save" && mode != "share"/);
+  assert.match(android, /bytes\.size > 40_000_000 \|\| \(!mp4 && !webm\)/);
+  assert.match(android, /MediaStore\.Video/);
+});
+
+test('a story with a video asks the phone for the video, and an app without the command falls back to the browser', () => {
+  const story = readFileSync(new URL('../../src/main/resources/static/js/story.js', import.meta.url), 'utf8');
+  assert.match(story, /isVideo \? plugin\.shareVideo\(\{ mode: mode, data: data \}\)/);
+  assert.match(story, /if \(code === "UNIMPLEMENTED"\) \{/);
+  assert.match(story, /var VIDEO_MAX_S = 15;/);
+});

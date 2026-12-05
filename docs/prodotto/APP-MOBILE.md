@@ -882,6 +882,14 @@ goes to Pictures/Myono through `MediaStore` (Android 10 and later, no permission
 Trusted page only, a JPEG by its first bytes, at most 12 MB. An app built before answers `UNIMPLEMENTED` and the page falls
 back to the browser's way (`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-11-27 (6)).
 
+**A video under the card (2026-12-05).** When the athlete picks a video as the card's background, «Salva il video» and
+«Condividi» go through `shareVideo`, the twin of `shareImage`: the page records the card (at most 15 seconds, no audio) and
+hands the phone the clip in base64 with `mode`. Trusted page only, a video by its bytes (MP4, `ftyp` after the first four
+bytes; on Android WebM too), at most 40 MB. iPhone: written to a temporary file, then `creationRequestForAssetFromVideo` with
+the add-only permission, or iOS's sheet with the file; the file is deleted on every road. Android: Movies/Myono through
+`MediaStore`, then the chooser. An app built before answers `UNIMPLEMENTED` and the page falls back to the browser's way
+(`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-12-05 (2)).
+
 ## Le notifiche del coach (2026-11-28)
 
 Ogni messaggio del coach nella chat (risposte comprese) arriva sul telefono come notifica: titolo «Myono», sotto il testo fino a

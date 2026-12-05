@@ -16212,6 +16212,17 @@ button.plan-create-remove-exercise.badge-delete {
   pointer-events: none;
 }
 .story-canvas.has-photo { background: none; }
+/* Il video scelto come sfondo (05/12): sta nel documento perche' WebKit decodifichi i fotogrammi, ma non si vede - lo si vede
+   dipinto sulla tela della foto, alla sua posa (story.js, scorri). Un punto, trasparente, e il dito non lo tocca. */
+.story-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
 /*
   Le due scritte sopra alla cartolina, ognuna su una tela sua (08/10, «rendi tutto fluido»): il dito le sposta e le ingrandisce
   con un transform che scrive story.js, e il telefono le muove da se' senza ridisegnare niente. Non prendono il dito: lo
