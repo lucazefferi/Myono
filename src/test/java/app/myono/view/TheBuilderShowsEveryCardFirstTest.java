@@ -149,9 +149,12 @@ class TheBuilderShowsEveryCardFirstTest {
         server.controller.draftPlan(new AthleteIntakeForm(), askingFor("one", 2), "true",
                 model, session, new MockHttpServletResponse());
 
-        assertThat(session.getAttribute("gymBuilderProposal")).isNull();
+        assertThat(session.getAttribute("gymBuilderProposal"))
+                .as("anche una scheda sola aspetta in sessione (04/12), per «Vuoi aggiungere o modificare qualcosa?»")
+                .isNotNull();
         String page = steps(model);
         assertThat(page).contains("data-plan-create-step=\"2\"").contains("value=\"Total body\"")
+                .contains("Vuoi aggiungere o modificare qualcosa? Scrivilo qua")
                 .contains("Mettila anche in calendario: dopo apro «Nuovo piano» con la palestra e questa scheda già"
                         + " scelta.")
                 .doesNotContain("gym-proposal");

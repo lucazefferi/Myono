@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/*
+  «Scorri: c'è altro sotto» (04/12, il mock approvato dei moduli a passi: Luca, «Moduli a passi ok»). Nei moduli a passi
+  «Avanti» sta fermo in fondo, e quello che resta sotto di lui non si vede: la pastiglia lo dice, ferma sopra «Avanti», finché
+  la fine del passo non è salita sopra di lei. Il segno della fine (data-more-end) sta subito prima, nel flusso: è lui che lo
+  script guarda (app.js, «Scorri: c'è altro sotto»). La pastiglia non si preme. Senza script non c'è.
+*/-->
+<th:block th:fragment="pill">
+    <span class="more-end" data-more-end aria-hidden="true"></span>
+    <p class="more-below" data-more-below hidden aria-hidden="true"><span th:text="#{steps.moreBelow}">Scroll: there is more
+        below</span></p>
+</th:block>
+</body>
+</html>

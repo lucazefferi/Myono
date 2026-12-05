@@ -171,6 +171,10 @@ of before left «Modifica»'s error 600 points above the screen (26/09).
 **iOS Safari ignores `user-scalable=no`.** It zooms when a field's `font-size` is under 16px. That
 is the cause; the meta tag is not.
 
+**Dentro a un `<fieldset>` `position: sticky` non tiene** (04/12, «Avanti» di «Crea un nuovo allenamento», misurato in Chromium: restava al
+suo posto). Un comando che deve restare fermo in fondo a un passo fatto di un fieldset ha il fieldset in `display: contents` mentre
+lo script mostra i passi (`.plan-create-wizard.is-stepped`), o sta fuori dal fieldset.
+
 **Un `MutationObserver` che reagisce a un cambio che lui stesso provoca gira per sempre, e la pagina si ferma** (04/12, la bozza
 della palestra): «Salva modifiche» guardava l'elenco delle carte per i comandi senza un campo, e a ogni cambio mandava un `input`;
 l'`input` riscrive il sommario della carta, che è un cambio dell'elenco. Al primo carico scritto la pagina non rispondeva più. Un

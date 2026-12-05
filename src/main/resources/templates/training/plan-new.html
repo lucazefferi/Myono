@@ -47,6 +47,10 @@
          segnaposto %N% e %OF%. Senza script non c'è: i passi si vedono tutti. */-->
     <div class="plan-steps-head" data-plan-steps-head hidden
          th:attr="data-step-label=#{trainingPlan.step.label}">
+        <!--/* «Indietro» è la freccia in cima, come nell'ingresso (04/12, il mock approvato dei moduli a passi). */-->
+        <button class="orb-x plan-steps-arrow" type="button" data-plan-steps-back hidden
+                th:attr="aria-label=#{trainingPlan.step.back}"><span
+                th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
         <div class="plan-steps-dashes" aria-hidden="true"></div>
         <p class="plan-steps-count"></p>
     </div>
@@ -456,6 +460,7 @@
 
         <!--/* In fondo, fermi: «Indietro» stretto quanto la sua parola, e il comando che prende il resto (la regola dei fogli a
              passi). Il primo bottone d'invio del modulo è «Visiona proposta del piano»: Invio in un campo non manda altro. */-->
+        <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
         <div class="plan-steps-foot">
             <button class="btn btn-primary plan-steps-go" type="submit" data-plan-submit
                     th:text="#{trainingPlan.form.submit}">See the plan proposal</button>

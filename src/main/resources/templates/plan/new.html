@@ -49,6 +49,9 @@
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
               th:attr="data-plan-create-start=${blocksStart == true} ? '2' : null">
             <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
+            <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
+            <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
+                    th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
             <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
@@ -122,6 +125,7 @@
                            th:text="#{${'plan.catalogPick.' + scheduleSport.id() + '.' + pick.id()}}">Race pace</a>
                     </nav>
                 </div>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav plan-create-nav-next">
                     <a class="btn btn-secondary" th:href="@{/allenamento(sport=${scheduleSport.id()})}"
                        th:text="#{plan.add.back}">Back</a>
@@ -193,6 +197,7 @@
                     <datalist th:replace="~{fragments/plan-blocks :: exerciseNames}"></datalist>
                 </th:block>
                 <th:block th:replace="~{fragments/plan-blocks :: blocksEditor(${blocksTyped.blocks})}">The blocks.</th:block>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>
@@ -223,6 +228,9 @@
                  (data-plan-create-only): per la scheda scritta a mano lo script li nasconde, e i trattini sono due.
                  Lo script la nasconde anche con la foto scelta, che ha il suo modulo e nessun passo 2; senza script
                  non si disegna, perche' i passi si vedono tutti di seguito (app.css). */-->
+            <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
+            <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
+                    th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
             <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
@@ -310,6 +318,7 @@
                   ha adesso due passi suoi, i giorni e l'obiettivo, e la proposta si chiede in fondo al
                   secondo. Solo la foto non ha Avanti: ha il suo modulo, sotto.
                 */-->
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav plan-create-nav-next">
                     <a class="btn btn-secondary" th:href="@{/allenamento(sport=${scheduleSport.id()})}"
                        th:text="#{plan.add.back}">Back</a>
@@ -373,6 +382,7 @@
                 </fieldset>
                 </div>
 
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>
@@ -401,6 +411,43 @@
                 <!--/* Le domande della palestra di «Nuovo piano», le stesse (30/11, Luca: «Devono essere uguali»): l'obiettivo,
                      la durata, la divisione, l'esperienza, il luogo, gli esercizi e la carta delle tre domande. */-->
                 <th:block th:replace="~{fragments/gym-brief :: questions}"></th:block>
+
+                <!--/* Gli esercizi scelti dal catalogo (04/12, Luca: «Scelta esercizi catalogo ok ora»): il foglio del catalogo con i
+                     filtri, a più scelte, e ogni scelta diventa una riga qui, con il suo id nascosto (e il nome, solo da rimostrare:
+                     il server usa l'id). Ci sono per forza, come gli esercizi scritti; con «Solo questi esercizi» sono tutta la
+                     scheda. Solo in questa pagina: «Nuovo piano» legge la palestra da una mappa di campi singoli. */-->
+                <div class="gym-picks" data-catalog-picked-box>
+                    <p class="plan-q" th:text="#{plan.brief.picked}">Exercises from the catalogue</p>
+                    <ul class="gym-picked" data-catalog-picked>
+                        <li th:each="row : ${gymForm.pickedRows()}">
+                            <input type="hidden" name="gymPicked" th:value="${row[0]}">
+                            <input type="hidden" name="gymPickedNames" th:value="${row[1]}">
+                            <span class="gym-picked-name" th:text="${row[1]}">Bench press</span>
+                            <button class="orb-x" type="button" data-catalog-picked-remove
+                                    th:attr="aria-label=#{plan.brief.picked.remove}"><span
+                                    th:replace="~{fragments/icons :: icon('remove')}"></span></button>
+                        </li>
+                    </ul>
+                    <!--/* Lo stampo di una riga, che lo script copia per ogni scelta: la X è l'icona della casa. */-->
+                    <template data-catalog-picked-row>
+                        <li>
+                            <input type="hidden" name="gymPicked">
+                            <input type="hidden" name="gymPickedNames">
+                            <span class="gym-picked-name"></span>
+                            <button class="orb-x" type="button" data-catalog-picked-remove
+                                    th:attr="aria-label=#{plan.brief.picked.remove}"><span
+                                    th:replace="~{fragments/icons :: icon('remove')}"></span></button>
+                        </li>
+                    </template>
+                    <button class="btn btn-secondary gym-picks-open" type="button" data-catalog-picks
+                            th:attr="data-catalog-open=@{/esercizi/scegli(modo='tanti')}"
+                            th:text="#{plan.brief.picked.open}">Choose from the catalogue</button>
+                    <label class="checkbox-row gym-only" data-catalog-picked-only
+                           th:attr="hidden=${#lists.isEmpty(gymForm.pickedRows())} ? 'hidden' : null">
+                        <input type="checkbox" name="gymOnlyPicked" value="true" th:checked="${gymForm.gymOnlyPicked}">
+                        <span th:text="#{plan.brief.picked.only}">Only these exercises</span>
+                    </label>
+                </div>
 
                 <!--/* Cosa sa già Myono: quello che lo scrittore legge già, detto perché si possa correggere prima
                      di spendere l'interazione. Chiuso: aperto allungava il passo di sei righe su un telefono. */-->
@@ -440,6 +487,7 @@
                 <p class="plan-create-wait waiting-wrap htmx-indicator" id="plan-create-wait">
                     <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.createWizard.how.myono.waiting})}"></th:block>
                 </p>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back
                             th:text="#{plan.add.back}">Back</button>

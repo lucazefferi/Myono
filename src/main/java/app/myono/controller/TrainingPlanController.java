@@ -530,6 +530,8 @@ public class TrainingPlanController {
             model.addAttribute("draft", firstCardOf(proposal));
             model.addAttribute("brief", brief);
             calendarOf(userId, proposal.cards(), model);
+            // Anche una scheda sola resta in sessione (04/12): «Vuoi aggiungere o modificare qualcosa?» la rifà da lì.
+            session.setAttribute(BUILDER_PROPOSAL, new BuilderProposal(proposal.cards(), brief));
         } else {
             BuilderProposal stored = new BuilderProposal(proposal.cards(), brief);
             session.setAttribute(BUILDER_PROPOSAL, stored);
@@ -542,6 +544,52 @@ public class TrainingPlanController {
         // tre carte, e scelta quella di Myono, da cui la proposta e' partita.
         firstStep(userId, "coach", model);
         return "plan/new";
+    }
+
+    /**
+     * «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» sotto la proposta (04/12, Luca: <i>«metti un secondo box di
+     * testo quando esce la proposta»</i>): il coach la rifà con quelle parole ({@link GymBuilder#revise}), che si aggiungono
+     * a quelle del modulo, e la proposta nuova prende il posto di quella in sessione. Senza parole, o se il coach non
+     * risponde, resta quella di prima, con la frase e quello che c'era scritto.
+     */
+    @PostMapping("/plans/new/revise")
+    public String reviseProposal(@RequestParam(name = "change", required = false) String change,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, HttpSession session,
+            RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request, HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)) {
+            return expired(redirect, request, response);
+        }
+        String said = app.myono.dto.TextLimits.clip(change, app.myono.dto.TextLimits.GYM_PREFERENCES);
+        if (said == null || said.isBlank()) {
+            shown(userId, proposal, model);
+            model.addAttribute("reviseError", "plan.brief.revise.empty");
+            return answer(userId, htmx, model);
+        }
+        GymBrief brief = proposal.brief().withMoreWords(said);
+        GymDraft revised = builder.revise(userId, brief, proposal.cards(), said);
+        if (revised.failed() || revised.cards().isEmpty()) {
+            shown(userId, proposal, model);
+            model.addAttribute("reviseError", revised.failed() ? revised.errorKey() : "plan.write.error.notUsable");
+            model.addAttribute("reviseTyped", said);
+            return answer(userId, htmx, model);
+        }
+        BuilderProposal stored = new BuilderProposal(revised.cards(), brief);
+        session.setAttribute(BUILDER_PROPOSAL, stored);
+        shown(userId, stored, model);
+        return answer(userId, htmx, model);
+    }
+
+    /** La proposta come esce la prima volta: una scheda nell'editor, più schede in linguette. */
+    private void shown(UUID userId, BuilderProposal proposal, Model model) {
+        if (proposal.cards().size() == 1) {
+            GymCard card = proposal.cards().get(0);
+            model.addAttribute("draft", new PlanDraftView(card.name(), card.summary(), card.exercises()));
+            model.addAttribute("brief", proposal.brief());
+            calendarOf(userId, proposal.cards(), model);
+        } else {
+            showProposal(userId, proposal, 0, model);
+        }
     }
 
     /** Le schede proposte in linguette, con quella accesa: dopo la proposta, e tornando da «Modifica o integra». */

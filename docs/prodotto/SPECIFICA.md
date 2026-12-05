@@ -1333,6 +1333,22 @@ informativo senza vendor lock-in.
 > 2026-12-04 (8)).
 > **[v4.700] (2026-12-04)** **Sopra i blocchi di una scheda la leggenda dei colori**: Riscaldamento azzurro, Lavoro arancione,
 > Defaticamento verde, nella creazione e nella scheda salvata (`docs/DECISIONI.md`, 2026-12-04 (9)).
+> **[v4.706] (2026-12-04)** **Una tessera sola per scegliere una disciplina**: in «Nuovo piano», in «Crea nuova scheda» (che era un
+> elenco di righe) e nell'ingresso, tessere in due colonne con la foto della disciplina e il solo nome, a 16 punti l'una dall'altra, con
+> le stesse foto nelle tre pagine (`docs/DECISIONI.md`, 2026-12-04 (16)).
+> **[v4.705] (2026-12-04)** **La scheda di palestra segue le parti del corpo e i numeri che l'atleta chiede**: se nomina
+> delle parti («solo petto e braccia») la scheda allena solo quelle; le serie chieste per un esercizio o per tutti e il recupero
+> minimo e massimo ci sono. Sotto la proposta, «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» e «Rifai la proposta»: Myono
+> la rifà con quella richiesta (`docs/DECISIONI.md`, 2026-12-04 (15)).
+> **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
+> palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
+> 2026-12-04 (17)).
+> **[v4.708] (2026-12-04)** **«Nuovo piano» e l'ingresso dicono «Scorri: c'è altro sotto»** sopra «Avanti», finché sotto c'è ancora
+> qualcosa; in «Nuovo piano» si torna indietro con la freccia in cima, e «Avanti» è a tutta larghezza (`docs/DECISIONI.md`,
+> 2026-12-04 (18)).
+> **[v4.709] (2026-12-04)** **«Crea un nuovo allenamento» come l'ingresso**: la freccia in cima per tornare al passo prima, il comando
+> che va avanti fermo in fondo e «Scorri: c'è altro sotto»; in «Nuova seduta» la pastiglia in fondo al foglio (`docs/DECISIONI.md`,
+> 2026-12-04 (19)).
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
 > lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
 > (`docs/DECISIONI.md`, 2026-12-04 (12)).
@@ -1342,13 +1358,17 @@ informativo senza vendor lock-in.
 > resta la stessa, con le sue ripetute. Sostituisce, nei passaggi v4.190 e v4.219, «su un allenamento scritto a mano» con
 > «scritto a mano, letto da una foto o registrato con Myono»: prima una seduta dell'app non si trovava, la chat proponeva un
 > allenamento nuovo e al «sì» non se ne vedeva nessuno (`docs/DECISIONI.md`, 2026-12-04 (13)).
+> **[v4.704] (2026-12-04)** **Blocchi ed esercizi si trascinano**: nella creazione di ogni scheda e sui blocchi di una scheda
+> salvata, ogni riga ha la presa a sinistra; si tiene e si sposta col dito, e i nomi dei campi seguono l'ordine. Sulla scheda
+> salvata lo spostamento è un cambio come gli altri, e si salva con «Salva modifiche» (`docs/DECISIONI.md`, 2026-12-04 (14)).
 > **[v4.710] (2026-12-04)** **La scheda di palestra salvata è una bozza fino a «Salva modifiche»**, come quelle a blocchi: gli
 > esercizi sono le carte della creazione (righe strette, una aperta alla volta, il trend in ogni carta, «+ Aggiungi esercizio» dal
 > catalogo, «+ Aggiungi serie» e le X), niente si salva da solo, «Salva modifiche» compare al primo cambio e chiede «Applica a
 > questa scheda» o «Crea una nuova scheda». «Applica» la riscrive per id: un esercizio che resta tiene la sua storia dei carichi e
 > il collegamento al catalogo, uno nuovo prende i chili dell'ultima volta nelle serie vuote, uno tolto se ne va, l'ordine è quello
 > della pagina; un valore fuori misura non scrive niente e la scheda torna com'era scritta, con la frase in cima e la carta aperta.
-> «Crea» fa una scheda nuova e lascia questa com'era. Il titolo si salva ancora da solo. Sostituisce, nel passaggio v4.115, «ogni
+> «Crea» fa una scheda nuova e lascia questa com'era. Il titolo si salva ancora da solo. Le righe si trascinano dalla presa,
+> come in creazione (v4.704), e il nuovo ordine va con «Salva modifiche». Sostituisce, nel passaggio v4.115, «ogni
 > esercizio è una carta che si salva da sola uscendo da un campo» (`docs/DECISIONI.md`, 2026-12-04 (20)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i

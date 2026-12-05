@@ -5722,6 +5722,99 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Trascinare i blocchi e gli esercizi mentre si scrive una scheda (04/12, Luca: «metti ovunque la logica di trascinare
+ * blocchi per spostarli durante la creazione e modifica»).
+ *
+ * Gli elenchi a righe strette della creazione e della scheda a blocchi salvata ([data-plan-create-block-list],
+ * [data-plan-create-exercise-list]): ogni riga ha la presa a sinistra nel suo sommario ([data-row-grip]). Lo stesso gesto
+ * di «Riordina» - la presa, il sollevamento (myonoLift), sopra la metà del vicino va prima, sotto va dopo - e lo stesso
+ * patto: niente va al server. Spostata la riga, l'elenco riceve «plan-rows-moved», e il modulo che lo conosce rinumera i
+ * nomi dei campi; sulla scheda salvata la barra «Salva modifiche» la scopre l'osservatore dell'elenco, che vede il figlio
+ * spostato. La presa sta dentro al <summary>: il tocco su di lei non apre né chiude la riga (il click si mangia).
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  var LISTS = '[data-plan-create-block-list], [data-plan-create-exercise-list]';
+  var dragging = null;
+  var pointerId = null;
+  var startY = 0;
+  var startBox = null;
+  var listBox = null;
+
+  function rowUnder(list, x, y) {
+    var element = document.elementFromPoint(x, y);
+    var row = element && element.closest ? element.closest('details') : null;
+    while (row && row.parentNode !== list) {
+      row = row.parentNode && row.parentNode.closest ? row.parentNode.closest('details') : null;
+    }
+    return row;
+  }
+
+  function highlight(row) {
+    document.querySelectorAll('.is-drop-target').forEach(function (other) {
+      if (other !== row) other.classList.remove('is-drop-target');
+    });
+    if (row && row !== dragging) row.classList.add('is-drop-target');
+  }
+
+  function reset() {
+    if (dragging) {
+      dragging.classList.remove('is-dragging');
+      dragging.style.transform = '';
+    }
+    highlight(null);
+    document.body.classList.remove('is-dragging-session');
+    dragging = null;
+    pointerId = null;
+  }
+
+  document.addEventListener('pointerdown', function (event) {
+    var grip = event.target.closest ? event.target.closest('[data-row-grip]') : null;
+    var row = grip && grip.closest('details');
+    if (!row || !row.parentNode.matches(LISTS)) return;
+    dragging = row;
+    pointerId = event.pointerId;
+    startY = event.clientY;
+    row.classList.add('is-dragging');
+    // Misurate adesso: durante il trascinamento la riga è già spostata dalla trasformazione.
+    startBox = row.getBoundingClientRect();
+    listBox = row.parentNode.getBoundingClientRect();
+    document.body.classList.add('is-dragging-session');
+    event.preventDefault();
+  });
+
+  document.addEventListener('pointermove', function (event) {
+    if (!dragging || event.pointerId !== pointerId) return;
+    window.myonoLift(dragging, event.clientY - startY, listBox, startBox);
+    highlight(rowUnder(dragging.parentNode, event.clientX, event.clientY));
+  });
+
+  document.addEventListener('pointerup', function (event) {
+    if (!dragging || event.pointerId !== pointerId) return;
+    var moving = dragging;
+    var list = moving.parentNode;
+    var over = rowUnder(list, event.clientX, event.clientY);
+    reset();
+    if (!over || over === moving) return;
+    var box = over.getBoundingClientRect();
+    var before = event.clientY < box.top + box.height / 2;
+    list.insertBefore(moving, before ? over : over.nextSibling);
+    list.dispatchEvent(new CustomEvent('plan-rows-moved', { bubbles: true }));
+  });
+
+  document.addEventListener('pointercancel', reset);
+
+  // La presa sta nel sommario: il suo click aprirebbe o chiuderebbe la riga.
+  document.addEventListener('click', function (event) {
+    if (event.target.closest && event.target.closest('[data-row-grip]')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * «Riordina»: un esercizio della scheda si trascina dalla sua presa, come una scheda in libreria.
  *
  * Luca, 05/10, sulla vista con le frecce: «Il riordina non mi piace deve avere il solito simbolo per
@@ -7590,6 +7683,13 @@ window.myonoDito = (function () {
     });
   };
 
+  // Un esercizio trascinato al suo posto nuovo (04/12): i nomi dei campi seguono l'ordine, come dopo «Rimuovi».
+  document.addEventListener('plan-rows-moved', function (event) {
+    var list = event.target;
+    var form = list.matches && list.matches('[data-plan-create-exercise-list]') && list.closest('[data-plan-create-wizard]');
+    if (form) updateControls(form);
+  });
+
   function removeExercise(form, button) {
     var exercises = exerciseRows(form);
     if (exercises.length <= 1) return;
@@ -7660,6 +7760,10 @@ window.myonoDito = (function () {
     var steps = stepsOf(form);
     var step = Math.max(1, Math.min(steps.length, wanted));
     form.dataset.step = String(step);
+    // I passi come l'ingresso (04/12): la freccia in cima dal secondo, e «Indietro» dei passi non si vede più (app.css).
+    form.classList.add('is-stepped');
+    var arrow = form.querySelector('[data-plan-create-arrow]');
+    if (arrow) arrow.hidden = step === 1;
 
     form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
       panel.hidden = panel !== steps[step - 1];
@@ -8157,6 +8261,11 @@ window.myonoDito = (function () {
       var row = target.closest && target.closest('[data-plan-create-block-row]');
       if (row) summarise(row);
     });
+  });
+
+  // Un blocco trascinato al suo posto nuovo (04/12, «Trascinare blocchi ed esercizi»): i nomi dei campi seguono l'ordine.
+  document.addEventListener('plan-rows-moved', function (event) {
+    if (event.target.matches && event.target.matches('[data-plan-create-block-list]')) renumber(event.target);
   });
 
   // «Nascondi blocchi di corsa» / «Rimetti blocchi di corsa» (04/12): la classe hides-runs sull'elenco dei blocchi, e la
@@ -13331,4 +13440,32 @@ document.addEventListener('toggle', function (event) {
   var health = plugins && plugins.MyonoHealth;
   if (!note || !health || typeof health.requestWorkoutAccess !== 'function') return;
   health.requestWorkoutAccess().catch(function () { /* il telefono ha risposto no, o non sa chiedere: si va avanti */ });
+})();
+
+/* ---------------------------------------------------------------------------
+ * «Scorri: c'è altro sotto» (04/12, il mock approvato dei moduli a passi). La pastiglia (fragments/more-below) è ferma sopra
+ * «Avanti»; si accende finché il segno della fine del passo, subito prima di lei nel flusso, sta più in basso di lei - cioè
+ * finché sotto «Avanti» c'è ancora qualcosa da leggere. Dentro un passo nascosto non c'è. Si rimisura scorrendo, cambiando
+ * misura e dopo ogni tocco (un passo che cambia, una piega che si apre).
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  function update() {
+    document.querySelectorAll('[data-more-below]').forEach(function (pill) {
+      var end = pill.previousElementSibling;
+      if (!end || !end.matches('[data-more-end]')) return;
+      pill.hidden = false;
+      var drawn = pill.getClientRects().length > 0;
+      pill.classList.toggle('is-shown', drawn && end.getBoundingClientRect().top > pill.getBoundingClientRect().top + 8);
+    });
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  document.addEventListener('click', function () { setTimeout(update, 80); });
+  document.addEventListener('toggle', function () { setTimeout(update, 80); }, true);
+  if (document.fonts) document.fonts.ready.then(update);
+  update();
 })();

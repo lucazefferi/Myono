@@ -178,6 +178,14 @@ public class GymBuilder {
         return propose(userId, brief, List.of());
     }
 
+    /**
+     * La proposta rifatta con quello che l'atleta ha scritto sotto (04/12, {@link GymDesigner#revise}), sulla stessa
+     * settimana. Il brief deve portare già quelle parole ({@link GymBrief#withMoreWords}).
+     */
+    public GymDraft revise(UUID userId, GymBrief brief, List<app.myono.dto.GymCard> before, String change) {
+        return designer.revise(userId, brief, before, change, week(userId, clock.today(userId)));
+    }
+
     /** Le stesse, accanto alle schede dell'atleta di queste forme: il coach le completa. */
     private GymDraft propose(UUID userId, GymBrief brief, List<SessionLoads.Shape> alongside) {
         List<String> shapes = alongside.stream().map(shape -> shape.name().toLowerCase(Locale.ROOT)).toList();
