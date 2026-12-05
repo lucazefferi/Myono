@@ -502,13 +502,15 @@ public class DashboardController {
           comando morto. Ventuno riquadri, uno solo visibile, nessuno script.
 
           UNA LETTURA SOLA per tutti e ventuno: e' la stessa interrogazione per intervallo che la
-          striscia fa gia' - vedi plannedBetween - su un intervallo di tre settimane.
+          striscia fa gia', su un intervallo di tre settimane - vedi shownBetween, che dal 05/12 mostra
+          una seduta sola per allenamento, come l'agenda.
         */
         List<WeekAtAGlance.Day> windowDays =
                 window.stream().flatMap(seven -> seven.days().stream()).toList();
         java.time.LocalDate windowFrom = windowDays.get(0).day();
         java.time.LocalDate windowTo = windowDays.get(windowDays.size() - 1).day();
-        var byDay = planned.plannedBetween(user.id(), windowFrom, windowTo).stream()
+        // Una seduta per allenamento, come l'agenda (05/12, PlannedSessionService.shownBetween).
+        var byDay = planned.shownBetween(user.id(), windowFrom, windowTo).stream()
                 .collect(java.util.stream.Collectors.groupingBy(
                         app.myono.dto.PlannedSessionView::plannedOn));
         List<app.myono.dto.DayPlan> weekPlans = windowDays.stream()

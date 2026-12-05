@@ -215,6 +215,34 @@ class AnotherSportHasItsNameTest {
         assertThat(motocross.getDoneActivityId()).isNull();
     }
 
+    /**
+     * Revisione del 05/12: ogni seduta scritta o spostata rilegge gli allenamenti del giorno (closeIfAlreadyDone), e la vela
+     * che aveva chiuso la «Vela», non trovando più una seduta con il suo nome, ripiegava sulla prima aperta: il «Motocross».
+     */
+    @Test
+    @DisplayName("la vela ha chiuso la «Vela»: riletta dopo, non chiude anche il «Motocross»")
+    void theNamedOneStaysChosen() {
+        LocalDate day = SUNDAY.minusDays(1);
+        PlannedSession motocross = other(day, "Motocross");
+        PlannedSession sailing = other(day, "Vela");
+        List<PlannedSession> both = List.of(motocross, sailing);
+        when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(eq(ATHLETE), eq(day), eq(SportType.OTHER), any()))
+                .thenAnswer(asked -> both.stream().filter(one -> one.getStatus() == asked.getArgument(3)).toList());
+        when(sessions.findByUserIdAndDoneActivityId(eq(ATHLETE), any())).thenAnswer(asked -> both.stream()
+                .filter(one -> asked.getArgument(1).equals(one.getDoneActivityId())).toList());
+        app.myono.model.Activity sailed = new app.myono.model.Activity(UUID.randomUUID(), ATHLETE,
+                Instant.parse("2026-11-14T10:00:00Z"), "OTHER");
+        sailed.setTitle("vela");
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(sailed));
+
+        planned.closeIfAlreadyDone(ATHLETE, day);
+        planned.closeIfAlreadyDone(ATHLETE, day);
+
+        assertThat(sailing.getDoneActivityId()).isEqualTo(sailed.getId());
+        assertThat(motocross.getDoneActivityId()).as("il motocross resta da fare").isNull();
+    }
+
     @Test
     @DisplayName("«Altro sport» da «Scegli la scheda»: il nome diventa la seduta di oggi, la stessa se c'e' gia'")
     void startingAnotherSportWritesTodaysSession() {

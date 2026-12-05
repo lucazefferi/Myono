@@ -55,7 +55,7 @@ class TheDayCardIsTheSessionPanelTest {
 
     private String home(Map<String, Object> flash, String... params) throws Exception {
         when(pages.planned.next(any())).thenReturn(List.of(gym, gymTomorrow));
-        when(pages.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(gym, gymTomorrow));
+        when(pages.planned.shownBetween(any(), any(), any())).thenReturn(List.of(gym, gymTomorrow));
         when(pages.planned.gymToday(any())).thenReturn(Optional.of(gym));
         when(pages.plans.all(any())).thenReturn(List.of(plan(legs, "Gambe", 6), plan(UUID.randomUUID(), "Trazione", 5)));
         return pages.render(flash, params);
@@ -185,7 +185,7 @@ class TheDayCardIsTheSessionPanelTest {
                 new java.math.BigDecimal("10.4"), (short) 55, intervals, "Ripetute", null, PlannedStatus.PLANNED,
                 null, null, null, null);
         when(pages.planned.next(any())).thenReturn(List.of(run));
-        when(pages.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(run));
+        when(pages.planned.shownBetween(any(), any(), any())).thenReturn(List.of(run));
         when(pages.planned.gymToday(any())).thenReturn(Optional.empty());
         TrainingPlanView scheda = new TrainingPlanView(intervals, "Ripetute", null, List.of(), 0, SportType.RUNNING,
                 List.of());

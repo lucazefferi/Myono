@@ -47,7 +47,7 @@ class TheComingUpHeadTest {
         PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null, null, null,
                 null, null, null, PlannedStatus.PLANNED, null, null);
         when(home.planned.next(any())).thenReturn(List.of(run));
-        when(home.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(run));
+        when(home.planned.shownBetween(any(), any(), any())).thenReturn(List.of(run));
 
         String main = home.render(Map.of());
         String head = TemplatePages.element(main, "class=\"card next-planned week-plan coming-up\"");
@@ -79,7 +79,7 @@ class TheComingUpHeadTest {
         PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today.plusDays(1), null, null,
                 null, null, null, null, PlannedStatus.PLANNED, null, null);
         when(home.planned.next(any())).thenReturn(List.of(run, gym));
-        when(home.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(run, gym));
+        when(home.planned.shownBetween(any(), any(), any())).thenReturn(List.of(run, gym));
 
         String main = home.render(Map.of());
         String top = TemplatePages.element(main, "class=\"week-today\"");

@@ -58315,6 +58315,31 @@ si sposta su un giorno già fatto. Il tipo della seduta e la scheda non contano.
 chiude la forza e il METCON resta (le prove di S-073 e del 13/10). «Altro» chiude la seduta con il suo nome, perché due nomi
 sono due sport. Due allenamenti con una seduta sola la chiudono una volta: il secondo è allenamento in più.
 
+**La sera stessa: due corse fatte per una corsa sola.** Il caso delle 17:12 era rimasto aperto: la regola si guarda quando
+arriva un allenamento o quando una seduta si scrive o si sposta, e il rilascio delle 17:50 non riguarda i giorni già passati.
+Spostate e rimesse le Ripetute, si sono chiuse, e l'agenda mostrava sabato due corse con la spunta (Luca, 22:28: *«me ne
+risultano chiuse due»*). Fra tre strade - la seconda seduta torna da riprogrammare; tutte chiuse e una sola a schermo; una
+corsa chiude una seduta sola, come prima - Luca ha scelto la seconda: **le sedute restano chiuse tutte, e l'agenda e le
+carte dei giorni della Home ne mostrano una per allenamento**, la prima dell'elenco (`PlannedSessionService.oneDonePerWorkout`,
+`shownBetween`). Quale delle due non conta: la revisione proponeva di preferire quella non spostata, e Luca: *«Lascia perdere
+le sedute spostate, nessuno sposta sedute a giorni prima»*. La settimana della Home ne mostrava già una per sport
+(`OneRunShowsOnceTest`, rossa sul codice di prima).
+
+La revisione indipendente ha trovato un difetto della regola di oggi pomeriggio: **il trail chiudeva anche la corsa lasciata
+da fare**. `closeIfAlreadyDone` rilegge tutti gli allenamenti del giorno a ogni seduta scritta o spostata, e il trail che aveva
+chiuso il trail, non trovando più un trail aperto, scendeva alla famiglia; lo stesso la forza con il METCON, e la vela che
+aveva chiuso la «Vela» ripiegava sul «Motocross». Ora l'allenamento tiene lo sport che ha già scelto quel giorno - letto una
+volta, dalle sedute che ha chiuso - e un «Altro» già chiuso ne chiude un altro solo con lo stesso nome (`closeEvery`,
+`ATrailClosesTheRunTest`, `AnotherSportHasItsNameTest`, tutte e tre rosse senza). Non serve uno spostamento perché succeda:
+`closeIfAlreadyDone` gira anche per ogni seduta scritta su oggi e per ogni riscrittura del piano (`PlanCalendar`). Così un
+allenamento chiude un solo sport.
+
+**Cosa resta, di proposito.** Il coach, l'aderenza e le proposte leggono ancora tutte le righe: per loro la corsa e le Ripetute
+sono due sedute fatte, mentre la pagina ne mostra una - è una scelta di cosa si vede, non di cosa è successo. Eliminata la
+corsa che si vede, compare l'altra, fatta anche lei: sono due righe. E una corsa che ha chiuso due corse e poi diventa
+trail unendosi all'orologio (`onWorkoutSportChanged`, già così prima del 05/12) ne tiene una sola chiusa e riapre l'altra,
+finché una seduta scritta o spostata quel giorno non la richiude.
+
 ## 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 
 Luca, 05/12: *«La card condivisione deve permettere di caricare anche video oltre foto e mettere i dati in sovraimpressione

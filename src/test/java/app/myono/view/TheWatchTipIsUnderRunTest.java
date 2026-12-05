@@ -75,7 +75,7 @@ class TheWatchTipIsUnderRunTest {
         PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null, null,
                 (short) 75, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
         when(pages.planned.next(any())).thenReturn(List.of(gym));
-        when(pages.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(gym));
+        when(pages.planned.shownBetween(any(), any(), any())).thenReturn(List.of(gym));
         when(pages.planned.gymToday(any())).thenReturn(Optional.of(gym));
         when(pages.plans.all(any())).thenReturn(List.of(new TrainingPlanView(legs, "Gambe", null, List.of(), 0)));
         String main = pages.render(Map.of());

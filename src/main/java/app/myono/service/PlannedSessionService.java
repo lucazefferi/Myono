@@ -9,6 +9,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -142,7 +143,9 @@ public class PlannedSessionService {
      * consuntivo — e con il consuntivo davanti si decide dove mettere quello che resta.
      *
      * <p><b>L'esito lo calcola {@code oneWeek}, la stessa funzione della striscia della home.</b> Non
-     * e' economia: e' l'unico modo perche' i due disegni della stessa settimana non si contraddicano.
+     * e' economia: e' l'unico modo perche' i due disegni della stessa settimana non si contraddicano. Dal 05/12 qui
+     * le arrivano le sedute senza i doppioni di un allenamento ({@link #oneDonePerWorkout}) e alla striscia tutte: i due
+     * disegni coincidono lo stesso, perche' la striscia mostra uno sport una volta e un allenamento chiude un solo sport.
      * La regola per cui un allenamento registrato lo stesso giorno nella stessa disciplina chiude una
      * seduta vale a tempo di lettura, e riscriverla qui vorrebbe dire due regole che divergono al
      * primo ritocco — con l'agenda che barra di rosso una corsa che la home spunta.
@@ -169,7 +172,8 @@ public class PlannedSessionService {
         ZoneId zone = clock.zoneOf(userId);
 
         List<PlannedSession> booked = sessions.between(userId, week.monday(), week.sunday());
-        List<PlannedSessionView> found = view(userId, booked);
+        // Una seduta per allenamento (05/12, oneDonePerWorkout); gli allenamenti senza seduta si cercano su tutte.
+        List<PlannedSessionView> found = view(userId, oneDonePerWorkout(booked));
 
         /*
           Cosa e' successo in questa settimana, letto una volta e nello stesso modo della home.
@@ -1441,6 +1445,54 @@ public class PlannedSessionService {
     }
 
     /**
+     * Le sedute fra due giorni come le disegnano le pagine: quelle di {@link #plannedBetween}, con una seduta sola per
+     * allenamento ({@link #oneDonePerWorkout}). Per la Home; il coach legge {@link #plannedBetween}, con tutte le righe.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> shownBetween(UUID userId, LocalDate from, LocalDate to) {
+        return view(userId, oneDonePerWorkout(sessions.between(userId, from, to)));
+    }
+
+    /**
+     * Le righe senza i doppioni di un allenamento: una seduta chiusa da un allenamento che ha già chiuso una seduta prima
+     * di lei nell'elenco non si mostra.
+     *
+     * <p>Dal 05/12 una corsa chiude tutte le sedute di corsa del suo giorno ({@link #closeEvery}), e con due in programma -
+     * la sua e una spostata lì dopo - l'agenda mostrava due corse fatte per una corsa sola (Luca, 05/12: <i>«me ne
+     * risultano chiuse due»</i>). Scelto da Luca: le sedute restano chiuse tutte, e se ne vede una, la prima dell'elenco
+     * (senza ora, in ordine di id: quale delle due non conta, Luca: <i>«nessuno sposta sedute a giorni prima»</i>). Solo per
+     * le pagine: chi conta o cambia le sedute legge le righe tutte. Eliminata quella che si vede, compare l'altra, chiusa
+     * anche lei: sono due righe.
+     */
+    static List<PlannedSession> oneDonePerWorkout(List<PlannedSession> rows) {
+        Set<UUID> shown = new java.util.HashSet<>();
+        List<PlannedSession> kept = new ArrayList<>(rows.size());
+        for (PlannedSession row : rows) {
+            UUID closedBy = closedBy(row);
+            if (closedBy == null || shown.add(closedBy)) {
+                kept.add(row);
+            }
+        }
+        return kept;
+    }
+
+    /** L'allenamento che ha chiuso la seduta, o null se non è chiusa da un allenamento. */
+    private static UUID closedBy(PlannedSession row) {
+        return row.getStatus() == PlannedStatus.DONE ? row.getDoneActivityId() : null;
+    }
+
+    /** Una seduta «Altro» aperta quel giorno con il nome dell'allenamento, senza ripiego sulla prima. */
+    private Optional<PlannedSession> openSessionNamed(UUID userId, LocalDate day, String title) {
+        if (title == null) {
+            return Optional.empty();
+        }
+        return sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, day, SportType.OTHER, PlannedStatus.PLANNED)
+                .stream()
+                .filter(one -> one.getSportName() != null && one.getSportName().equalsIgnoreCase(title.strip()))
+                .findFirst();
+    }
+
+    /**
      * A digest of everything the coach is told about the days ahead.
      *
      * <p>What makes the advice refresh when a session is planned, moved or done. The rule the
@@ -1929,8 +1981,22 @@ public class PlannedSessionService {
     private void closeEvery(UUID userId, LocalDate day, Activity activity) {
         SportType sport = SportType.normalize(activity.getSportType());
         List<PlannedSession> toClose = new java.util.ArrayList<>();
+        // Quello che l'allenamento ha già chiuso quel giorno, letto una volta (revisione del 05/12): riletto da
+        // closeIfAlreadyDone dopo una seduta scritta o spostata, l'allenamento tiene lo sport che ha scelto - il trail che
+        // aveva chiuso il trail scendeva alla famiglia e chiudeva anche la corsa lasciata da fare, la vela il motocross.
+        Set<SportType> chosen = EnumSet.noneOf(SportType.class);
+        for (PlannedSession done : sessions.findByUserIdAndDoneActivityId(userId, activity.getId())) {
+            if (day.equals(done.getPlannedOn())) {
+                chosen.add(done.getSport());
+            }
+        }
         if (sport == SportType.OTHER) {
-            openSessionClosedBy(userId, day, sport, activity.getTitle()).ifPresent(toClose::add);
+            if (chosen.contains(SportType.OTHER)) {
+                // Ha già chiuso la sua: un'altra «Altro» solo con lo stesso nome, mai la prima che capita.
+                openSessionNamed(userId, day, activity.getTitle()).ifPresent(toClose::add);
+            } else {
+                openSessionClosedBy(userId, day, sport, activity.getTitle()).ifPresent(toClose::add);
+            }
         } else {
             // Tutte le sedute dello sport che combacia per primo, nell'ordine di closes(): lo sport esatto prima della famiglia,
             // come sempre (un trail chiude il trail e la corsa resta; la forza chiude la forza e il METCON resta).
@@ -1939,6 +2005,9 @@ public class PlannedSessionService {
                         PlannedStatus.PLANNED);
                 if (!open.isEmpty()) {
                     toClose.addAll(open);
+                    break;
+                }
+                if (chosen.contains(planned)) {
                     break;
                 }
             }

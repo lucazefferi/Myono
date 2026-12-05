@@ -41,7 +41,7 @@ class TheRunStartsFromTheHomeTest {
     private static String home(PlannedSessionView... sessions) throws Exception {
         HomePages pages = new HomePages();
         when(pages.planned.next(any())).thenReturn(List.of(sessions));
-        when(pages.planned.plannedBetween(any(), any(), any())).thenReturn(List.of(sessions));
+        when(pages.planned.shownBetween(any(), any(), any())).thenReturn(List.of(sessions));
         return pages.render(Map.of());
     }
 

@@ -1,6 +1,8 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -103,6 +105,41 @@ class ATrailClosesTheRunTest {
         assertThat(run.getStatus()).isEqualTo(PlannedStatus.PLANNED);
     }
 
+    /**
+     * Revisione del 05/12: dal 05/12 ogni seduta scritta o spostata rilegge gli allenamenti del giorno, anche quelli che
+     * hanno già chiuso qualcosa (closeIfAlreadyDone), e il trail che aveva chiuso il trail, non trovando più un trail
+     * aperto, scendeva alla famiglia e chiudeva la corsa lasciata da fare di proposito.
+     */
+    @Test
+    @DisplayName("il trail ha chiuso il trail: una seduta spostata dopo non gli fa chiudere anche la corsa")
+    void theExactSportStaysChosen() {
+        PlannedSession run = kept(SportType.RUNNING);
+        PlannedSession trail = kept(SportType.TRAIL);
+        Activity workout = recorded("TrailRun");
+        assertThat(trail.getStatus()).isEqualTo(PlannedStatus.DONE);
+
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(workout));
+        planned.closeIfAlreadyDone(ATHLETE, TODAY);
+
+        assertThat(run.getStatus()).as("la corsa resta da fare").isEqualTo(PlannedStatus.PLANNED);
+    }
+
+    @Test
+    @DisplayName("la corsa ha chiuso la corsa: un trail spostato su quel giorno dopo resta da fare")
+    void aTrailMovedAfterTheRunStaysOpen() {
+        PlannedSession run = kept(SportType.RUNNING);
+        Activity workout = recorded("Run");
+        assertThat(run.getStatus()).isEqualTo(PlannedStatus.DONE);
+
+        PlannedSession trail = kept(SportType.TRAIL);
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
+                .thenReturn(List.of(workout));
+        planned.closeIfAlreadyDone(ATHLETE, TODAY);
+
+        assertThat(trail.getStatus()).as("un allenamento chiude un solo sport").isEqualTo(PlannedStatus.PLANNED);
+    }
+
     @Test
     @DisplayName("dal vivo: un trail senza seduta di trail prende la corsa di oggi, come quando si salva")
     void theLiveRunTakesTheSameSession() {
@@ -112,10 +149,25 @@ class ATrailClosesTheRunTest {
         assertThat(PlannedSessionService.closedByALiveRun(List.of(run), SportType.SWIMMING)).isEmpty();
     }
 
-    private void recorded(String sport) {
+    private Activity recorded(String sport) {
         Activity workout = new Activity(UUID.randomUUID(), ATHLETE, Instant.parse("2026-10-13T07:30:00Z"), sport);
         when(activities.findByIdAndUserId(workout.getId(), ATHLETE)).thenReturn(Optional.of(workout));
         planned.onWorkoutRecorded(new ActivityImportedEvent(ATHLETE, workout.getId()));
+        return workout;
+    }
+
+    private final List<PlannedSession> everyKept = new java.util.ArrayList<>();
+
+    /** Una seduta che il repository trova per il suo stato di adesso, come il database: chiusa, non è più fra le aperte. */
+    private PlannedSession kept(SportType sport) {
+        PlannedSession session = new PlannedSession(ATHLETE);
+        session.describe(sport, TODAY, null, null, (short) 45, null, null);
+        when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(eq(ATHLETE), eq(TODAY), eq(sport), any()))
+                .thenAnswer(asked -> session.getStatus() == asked.getArgument(3) ? List.of(session) : List.of());
+        everyKept.add(session);
+        when(sessions.findByUserIdAndDoneActivityId(eq(ATHLETE), any())).thenAnswer(asked -> everyKept.stream()
+                .filter(one -> asked.getArgument(1).equals(one.getDoneActivityId())).toList());
+        return session;
     }
 
     private PlannedSession plannedAs(SportType sport) {
