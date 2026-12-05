@@ -1065,6 +1065,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (11) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
 - 2026-12-05 (12) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
 - 2026-12-05 (13) — Le schede di palestra progettate insieme: prima la settimana, poi le schede in parallelo
+- 2026-12-05 (14) — La proposta falliva sempre: la lingua letta dalla richiesta già finita; i passi non spostano la pagina; «Fatto» torna sopra la tastiera
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58702,11 +58703,8 @@ a destra deve apparire una pastiglia uguale allo stile della tastiera con scritt
 nell'app, ovunque»*. Il tasto del 03/12 (2026-12-03 (5)) c'era solo sui campi di numeri e mai nei fogli. Ora si accende su ogni
 campo che apre la tastiera (testi, aree di testo, numeri), dice «Fatto» su tutti e due i telefoni (Android aveva la sola spunta)
 ed è una pastiglia. **Nei fogli aperti c'è anche lui**: un `<dialog>` modale sta nello strato in cima e il tasto del guscio gli
-restava sotto, quindi lo script lo sposta nel foglio e lo riporta nel guscio dopo. **Sta nell'angolo in alto a destra dello
-schermo**: «in alto a destra» era stato letto prima come l'angolo della tastiera, dove il tasto già stava, e Luca ha corretto lo
-stesso giorno: *«Fatto nell'angolo in alto a destra»*. Sotto la tacca, sopra la barra in alto; sull'iPhone, con la tastiera
-aperta, la vista visibile scorre dentro alla pagina, e lo script dà al tasto il suo scarto (`--keyboard-done-top`), o finirebbe
-sopra lo schermo. Mentre si scrive copre il menu e, in un foglio alto, la X: si tocca «Fatto» e tornano.
+restava sotto, quindi lo script lo sposta nel foglio e lo riporta nel guscio dopo. Per qualche ora è stato nell'angolo in
+alto a destra dello schermo: **sbagliato, e tolto lo stesso giorno** (sotto, (14)): sta appena sopra la tastiera, a destra.
 
 **Cosa non si fa, di proposito.** Le date e le ore non accendono «Fatto»: aprono la rotella del sistema, che ha il suo «Fine».
 «Rifai la proposta» aspetta ancora nella richiesta (§123), ma dallo stesso giorno sulla stessa schermata (Luca: *«Schermata
@@ -58747,3 +58745,34 @@ Lo dicono i tempi nel registro dopo il rilascio, e si guardano prima di dire che
 - **Lo scheletro è una scelta di allenamento** (la divisione della settimana): lo scrive il coach con le regole di `GymRules`
   come prima, e Davide lo rilegge sulle proposte vere.
 - **La proposta non aspetta più nella richiesta**: dal (10) gira sul server, e il parallelo corre lì dentro.
+
+## 2026-12-05 (14) — La proposta falliva sempre: la lingua letta dalla richiesta già finita; i passi non spostano la pagina; «Fatto» torna sopra la tastiera
+
+**Prima.** Dal rilascio del (10) **ogni** proposta di scheda finiva con «Non è andata a buon fine» (Luca, con un video: *«le
+schede le facevi fino a una settimana fa ora non va più»*). Il registro di produzione diceva perché: *«The request object has
+been recycled»*. Il lavoro sul server portava con sé il `LocaleContext` della richiesta per scrivere la scheda nella lingua
+dell'atleta, ma quello di Spring non è una lingua: è un rimando alla richiesta, che la legge quando serve. Il lavoro la leggeva
+dopo che la richiesta era già tornata, e Tomcat l'aveva già riciclata. La prova del (10) passava, perché la sua richiesta finta
+non si ricicla. **L'errore era nel (10), cioè mio**, e tre giorni di prove sulle schede sono andati dietro a lui.
+
+**Ora.** `GymProposals.start` legge la lingua mentre la richiesta è viva e passa al lavoro una copia ferma
+(`SimpleLocaleContext`). `AProposalSurvivesTheBackgroundTest` ora ha un `LocaleContext` che, a richiesta finita, lancia la
+stessa eccezione di Tomcat: senza la copia è rossa.
+
+**I passi non spostano la pagina** (Luca, con un video: *«devono rimanere ferme, costanti le visualizzazioni delle schede, non
+deve spostarle a caso»*). A ogni «Avanti» della creazione guidata la pagina saltava due volte: il passo nuovo si portava in cima
+(`scrollIntoView`), e il modulo di «quello che si apre» (2026-10-19 (2)) lo vedeva perdere `hidden` e lo faceva scorrere fino in
+fondo. E il primo campo del passo prendeva il fuoco, quindi dopo un rifiuto la tastiera si apriva da sola. Ora il passo nuovo
+compare dov'era il vecchio: `go()` lo dice al modulo (`myonoStepChanging`), che per quel giro lascia stare il modulo, e il fuoco
+non lo dà più. Solo se la cima della carta è sopra lo schermo (si era scesi fino ad «Avanti» di un passo lungo) torna sotto la
+barra, di colpo (`myonoKeepTheStepInView`). Il banco col dito sulla creazione guidata: 5 salti su 5 «Avanti» prima, 0 dopo.
+
+**«Fatto» torna appena sopra la tastiera, a destra, ovunque** (Luca: *«Perché fatto è qua su?»*, poi *«Sopra la tastiera
+OVUNQUE non solo li»*). Il suo «in alto a destra» era della tastiera, non dello schermo. La cima della tastiera la dice la vista
+visibile (`offsetTop + height`): sull'iPhone la tastiera copre la pagina senza rimpicciolirla, e un fisso in basso le resterebbe
+sotto. Lo script scrive la posizione in `--keyboard-done-top` a ogni passo della vista; nei fogli il tasto sta nel foglio, come
+prima.
+
+**Cosa non si fa, di proposito.** «Nuovo piano» (`plan-new.js`) a ogni passo torna ancora in cima alla pagina: la pagina è fatta
+solo di passi, e il passo nuovo si legge dall'inizio. Non è uno spostamento a caso. Le parti che si aprono dentro a un passo per
+una scelta continuano a farsi vedere fino in fondo: è la regola del 19/10.

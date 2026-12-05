@@ -150,6 +150,27 @@ class AProposalSurvivesTheBackgroundTest {
         runTheWork();
         assertThat(seen[0]).isEqualTo(Locale.ITALIAN);
 
+        // Il guasto di produzione (05/12, «The request object has been recycled»): nella richiesta vera la lingua è un
+        // LocaleContext che la legge dalla richiesta quando gli si chiede, e il lavoro gli chiedeva dopo che la richiesta era
+        // finita. Ogni proposta falliva con «Non è andata a buon fine». La lingua si fotografa alla partenza.
+        boolean[] requestOver = new boolean[1];
+        LocaleContextHolder.setLocaleContext(() -> {
+            if (requestOver[0]) {
+                throw new IllegalStateException("The request object has been recycled");
+            }
+            return Locale.ITALIAN;
+        });
+        GymProposals fromARequest = new GymProposals(later);
+        fromARequest.start(GymPages.ATHLETE, null, () -> {
+            seen[0] = LocaleContextHolder.getLocale();
+            return GymDraft.problem("x");
+        });
+        requestOver[0] = true;
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+        runTheWork();
+        assertThat(seen[0]).as("la lingua fotografata alla partenza").isEqualTo(Locale.ITALIAN);
+        assertThat(fromARequest.take(GymPages.ATHLETE).orElseThrow().draft().errorKey()).isEqualTo("x");
+
         GymProposals full = new GymProposals(task -> {
             throw new RejectedExecutionException("full");
         });

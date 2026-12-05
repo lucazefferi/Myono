@@ -7760,6 +7760,8 @@ window.myonoDito = (function () {
     var steps = stepsOf(form);
     var step = Math.max(1, Math.min(steps.length, wanted));
     form.dataset.step = String(step);
+    // Il passo cambia sul posto (05/12): quello che scopre qui non è «qualcosa che si apre» (myonoStepChanging).
+    if (window.myonoStepChanging) window.myonoStepChanging(form);
     // I passi come l'ingresso (04/12): la freccia in cima dal secondo, e «Indietro» dei passi non si vede più (app.css).
     form.classList.add('is-stepped');
     var arrow = form.querySelector('[data-plan-create-arrow]');
@@ -7795,13 +7797,12 @@ window.myonoDito = (function () {
     }
 
     if (focus) {
-      var active = steps[step - 1];
-      // I passi del builder si aprono dall'alto, senza cursore: il loro primo campo di testo e' una casella
-      // facoltativa in fondo, e sul telefono il cursore apriva la tastiera prima delle scelte (04/10).
-      var field = active && !active.hasAttribute('data-plan-create-only')
-          && active.querySelector('input:not([type="radio"]):not([type="checkbox"]), textarea');
-      if (field) field.focus();
-      else if (active) active.scrollIntoView({ block: 'start' });
+      // UN PASSO NON SPOSTA LA PAGINA (05/12, Luca con un video: «devono rimanere ferme, costanti le visualizzazioni
+      // delle schede, non deve spostarle a caso»). Fino ad allora il passo nuovo si portava in cima allo schermo
+      // (scrollIntoView) e il modulo di «quello che si apre» lo faceva scorrere fino in fondo: due salti a ogni «Avanti».
+      // Ora la carta resta dov'è; solo se la sua cima è sopra lo schermo (si era scesi fino ad «Avanti» di un passo
+      // lungo) torna sotto la barra, di colpo, perché il passo nuovo si legga dall'inizio.
+      if (window.myonoKeepTheStepInView) window.myonoKeepTheStepInView(form);
     }
   }
 
@@ -11886,6 +11887,37 @@ document.addEventListener('toggle', function (event) {
     seguiDopo(piega, function () { return piega.open; });
   }, true);
 
+  /*
+   * UN PASSO CHE CAMBIA NON È QUALCOSA CHE SI APRE (05/12). I moduli a passi scoprono il passo nuovo togliendo `hidden`, e
+   * questo modulo lo faceva scorrere fino in fondo a ogni «Avanti»: la pagina saltava (Luca, con un video: «devono rimanere
+   * ferme [...] non deve spostarle a caso»). Chi cambia passo segna il modulo per il giro in corso
+   * (`window.myonoStepChanging`), e quello che scopre lì dentro in quel giro non sposta niente. Un'altra cosa scoperta dopo,
+   * da un tocco dentro al passo, si fa vedere come sempre.
+   */
+  var stepping = [];
+  window.myonoStepChanging = function (form) {
+    if (!form || stepping.indexOf(form) >= 0) return;
+    stepping.push(form);
+    window.setTimeout(function () { stepping.splice(stepping.indexOf(form), 1); }, 0);
+  };
+  function inAStepChange(el) {
+    return stepping.some(function (form) { return form.contains(el); });
+  }
+
+  /*
+   * E il passo nuovo resta dov'era la carta: se la sua cima è sullo schermo la pagina non si muove; se è sopra (si era scesi
+   * fino ad «Avanti» di un passo lungo) torna appena sotto la barra in alto, di colpo e non scorrendo.
+   */
+  window.myonoKeepTheStepInView = function (form) {
+    if (!form) return;
+    var bar = document.querySelector('nav.top');
+    var under = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    var top = form.getBoundingClientRect().top;
+    if (top < under) {
+      window.scrollTo({ top: window.scrollY + top - under - ARIA, left: 0, behavior: 'instant' });
+    }
+  };
+
   /* Un elemento che perde `hidden` dopo un gesto: il piu' basso di quelli che cominciano sullo schermo. */
   function scoperti(mutazioni) {
     if (!appenaToccato()) {
@@ -11895,7 +11927,8 @@ document.addEventListener('toggle', function (event) {
     var fondo = -Infinity;
     mutazioni.forEach(function (m) {
       var el = m.target;
-      if (m.oldValue === null || el.hidden || el.tagName === 'DIALOG' || !el.getClientRects().length || esclusa(el)) {
+      if (m.oldValue === null || el.hidden || el.tagName === 'DIALOG' || !el.getClientRects().length || esclusa(el)
+          || inAStepChange(el)) {
         return;
       }
       var posizione = window.getComputedStyle(el).position;
@@ -11939,9 +11972,8 @@ document.addEventListener('toggle', function (event) {
  * Ovunque nell'app, ovunque»). Il tasto si accende per ogni campo che apre la tastiera (TYPED: i testi, le aree di testo, i
  * numeri), dice «Fatto» anche su Android, ed è una pastiglia. In un foglio aperto il <dialog> sta nello strato in cima e il
  * tasto nel guscio gli resterebbe sotto: lo script lo porta dentro al foglio, e lo riporta nel guscio quando il
- * foglio non scrive più. E sta NELL'ANGOLO IN ALTO A DESTRA DELLO SCHERMO (05/12, Luca: «Fatto nell'angolo in alto a destra»):
- * sull'iPhone la vista visibile scorre dentro a quella della pagina mentre si scrive, e lo script ne scrive lo scarto
- * (`--keyboard-done-top`, app.css) a ogni suo passo. I campi di numeri (FIELDS) restano quelli della testata ferma della seduta.
+ * foglio non scrive più. E sta APPENA SOPRA LA TASTIERA, A DESTRA, ovunque (05/12, Luca: «Sopra la tastiera OVUNQUE»): lo
+ * script ne calcola la cima dalla vista visibile (`--keyboard-done-top`, app.css) a ogni suo passo. I campi di numeri (FIELDS) restano quelli della testata ferma della seduta.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -12004,14 +12036,19 @@ document.addEventListener('toggle', function (event) {
   }
 
   /*
-   * IN CIMA ALLA VISTA VISIBILE (05/12). Un fisso si misura sulla vista della pagina; sull'iPhone, con la tastiera aperta, la
-   * vista visibile ne è una parte e scorre (offsetTop), e il tasto in cima alla pagina finirebbe sopra lo schermo. Lo scarto
-   * va in --keyboard-done-top; su Android la pagina si rimpicciolisce e lo scarto è zero.
+   * APPENA SOPRA LA TASTIERA, A DESTRA, OVUNQUE (05/12, Luca: «Sopra la tastiera OVUNQUE»). Per qualche ora è stato
+   * nell'angolo in alto a destra dello schermo, sopra al menu: «in alto a destra» era della tastiera, non dello schermo. La
+   * cima della tastiera la dice la vista visibile (offsetTop + height): sull'iPhone la tastiera copre la pagina senza
+   * rimpicciolirla, e un fisso in basso le resterebbe sotto. Il tasto sta KEY_GAP punti sopra di lei; il conto va in
+   * --keyboard-done-top (app.css) a ogni passo della vista.
    */
-  function pinToTheTop(done) {
-    var top = window.visualViewport ? Math.max(0, window.visualViewport.offsetTop) : 0;
-    done.style.setProperty('--keyboard-done-top', top + 'px');
+  function pinAboveTheKeys(done) {
+    var view = window.visualViewport;
+    if (!view) return;
+    var top = view.offsetTop + view.height - (done.offsetHeight || 44) - KEY_GAP;
+    done.style.setProperty('--keyboard-done-top', Math.max(0, Math.round(top)) + 'px');
   }
+  var KEY_GAP = 8;
 
   /*
    * SOLO CON LA TASTIERA A SCHERMO (03/12: «appare solo quando appare la tastiera, se non c'è tastiera a schermo non c'è
@@ -12036,7 +12073,7 @@ document.addEventListener('toggle', function (event) {
     // In un foglio aperto il tasto va nel foglio (placeFor): fino al 05/12 nei fogli non c'era, perché nel guscio restava sotto
     // al <dialog>.
     if (on) placeFor(done, field);
-    if (on) pinToTheTop(done);
+    if (on) pinAboveTheKeys(done);
     done.hidden = !on || !keyboardShown();
     // Uscendo dai numeri in un altro modo (un tocco altrove, un foglio) la vista resta dov'e': si dimentica.
     if (!on) restoreTo = null;

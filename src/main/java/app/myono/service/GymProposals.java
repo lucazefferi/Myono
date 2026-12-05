@@ -94,9 +94,11 @@ public class GymProposals {
             }
             CompletableFuture<GymDraft> answer;
             // La lingua della pagina viaggia con il lavoro: chi scrive la proposta la legge dalla richiesta
-            // (AthleteLanguage), e il thread del lavoro non ne ha una.
-            org.springframework.context.i18n.LocaleContext language =
-                    org.springframework.context.i18n.LocaleContextHolder.getLocaleContext();
+            // (AthleteLanguage), e il thread del lavoro non ne ha una. FOTOGRAFATA QUI, non il contesto della
+            // richiesta: quello la legge dalla richiesta quando gli si chiede, e il lavoro gli chiedeva a richiesta
+            // finita - «The request object has been recycled», e ogni proposta falliva (05/12, in produzione).
+            org.springframework.context.i18n.LocaleContext language = new org.springframework.context.i18n.SimpleLocaleContext(
+                    org.springframework.context.i18n.LocaleContextHolder.getLocale());
             Supplier<GymDraft> inTheLanguage = () -> {
                 org.springframework.context.i18n.LocaleContextHolder.setLocaleContext(language);
                 try {
