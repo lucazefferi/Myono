@@ -272,6 +272,12 @@
   var sceltaFile = 0;
   /* Quanto esce, al piu': una storia di Instagram ne tiene sessanta, ma la registrazione dura quanto il video, ed e' l'attesa. */
   var VIDEO_MAX_S = 15;
+  /*
+   * Il flusso del video che esce (05/12, Luca: «video girati in 60 fps escono a tipo 24 fps, pessimo»). Era 6 Mbit/s, con un
+   * tetto di 30 fotogrammi al secondo: il tetto non c'e' piu' (filmato, captureStream senza numero), e a sessanta fotogrammi
+   * sei megabit sfaldavano l'immagine.
+   */
+  var VIDEO_BITS = 10000000;
   var posizione = "destra";
   /*
    * Le altre due scelte della cartolina: il carattere e il colore delle scritte.
@@ -1444,7 +1450,11 @@
     if (!video || photo !== video) {
       return;
     }
-    disegnaFoto();
+    // Mentre si registra la cartolina resta ferma: il video disegnato due volte per fotogramma, qui e nella registrazione,
+    // era la meta' del lavoro del telefono, e i fotogrammi persi finivano nel video (05/12).
+    if (!registrando) {
+      disegnaFoto();
+    }
     videoGiro = requestAnimationFrame(scorri);
   }
 
@@ -2310,6 +2320,9 @@
       var c = tela.getContext("2d");
       var sopra = sopraLaFoto();
       var scadenza = setTimeout(basta, (durata + 5) * 1000);
+      var aOgniFotogramma = typeof v.requestVideoFrameCallback === "function";
+      var fotogrammiVisti = 0;
+      var riserva = 0;
 
       function fotogramma() {
         // La posa e il fondo del tocco, rimessi subito: e' tutto nello stesso giro, e nessun altro li legge nel mezzo.
@@ -2323,9 +2336,15 @@
         c.drawImage(sopra, 0, 0);
       }
       function chiudi() {
-        cancelAnimationFrame(giro);
+        if (aOgniFotogramma) {
+          v.cancelVideoFrameCallback(giro);
+        } else {
+          cancelAnimationFrame(giro);
+        }
         clearTimeout(scadenza);
+        clearTimeout(riserva);
         v.removeEventListener("error", basta);
+        v.removeEventListener("ended", basta);
         if (flusso) {
           flusso.getTracks().forEach(function (t) { t.stop(); });
         }
@@ -2368,20 +2387,47 @@
         if (finito) {
           return;
         }
+        fotogrammiVisti++;
         fotogramma();
         arrivato = Math.max(arrivato, v.currentTime);
         if (v.ended || v.currentTime >= durata) {
           basta();
           return;
         }
-        giro = requestAnimationFrame(passo);
+        prossimo();
+      }
+      // Un disegno per ogni fotogramma del video, quando arriva, e non uno per giro dello schermo: un video a 60 li ha tutti,
+      // uno a 30 non ne disegna due uguali. Dove il telefono non lo sa fare, il giro dello schermo.
+      // E se i fotogrammi del video non arrivano a dirlo (revisione del 05/12: la tela resterebbe sul primo, e il video fermo
+      // uscirebbe come buono), dopo mezzo secondo senza un fotogramma si torna al giro dello schermo.
+      function prossimo() {
+        if (!aOgniFotogramma) {
+          giro = requestAnimationFrame(passo);
+          return;
+        }
+        giro = v.requestVideoFrameCallback(passo);
+        if (!riserva && !fotogrammiVisti) {
+          riserva = setTimeout(function () {
+            if (finito || fotogrammiVisti) {
+              return;
+            }
+            v.cancelVideoFrameCallback(giro);
+            aOgniFotogramma = false;
+            giro = requestAnimationFrame(passo);
+          }, 500);
+        }
       }
 
       registrazione = { di: v, annulla: function () { annullato = true; basta(); } };
       v.addEventListener("error", basta);
+      // Alla fine del video non arriva piu' un fotogramma che lo dica: lo dice lui.
+      v.addEventListener("ended", basta);
       try {
-        flusso = tela.captureStream(30);
-        registratore = new MediaRecorder(flusso, { mimeType: tipo, videoBitsPerSecond: 6000000 });
+        // Senza un numero: ogni disegno e' un fotogramma, e il ritmo lo da' il video. Con un tetto (era 30, poi 60) la tela si
+        // prende a tempo, e un disegno che cade fra due prese si perde: sul banco 43 al secondo contro 53, e 14 contro 29 col
+        // processore rallentato (05/12).
+        flusso = tela.captureStream();
+        registratore = new MediaRecorder(flusso, { mimeType: tipo, videoBitsPerSecond: VIDEO_BITS });
       } catch (e) {
         registratore = null;
         basta();
@@ -2414,7 +2460,7 @@
             parte.catch(basta);
           }
         }
-        giro = requestAnimationFrame(passo);
+        prossimo();
       }, { once: true });
       v.currentTime = 0;
     });

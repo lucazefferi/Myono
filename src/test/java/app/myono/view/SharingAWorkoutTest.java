@@ -419,6 +419,26 @@ class SharingAWorkoutTest {
     }
 
     /**
+     * <b>Il video esce con i fotogrammi del video scelto</b> (Luca, 05/12: <i>«video girati in 60 fps escono a
+     * tipo 24 fps, pessimo»</i>). Il tetto era 30 (e a 60 sul banco ne perdeva ancora: la presa a tempo), la tela si ridipingeva a ogni giro dello schermo e non a ogni fotogramma, e la
+     * cartolina a schermo si ridipingeva accanto, raddoppiando il lavoro. Il numero di fotogrammi è misurato sul banco; qui i
+     * fatti del sorgente che lo tengono: nessun tetto alla presa della tela, un disegno per fotogramma, la cartolina ferma mentre si
+     * registra.
+     */
+    @Test
+    @DisplayName("il video registrato tiene i fotogrammi del video")
+    void theVideoKeepsItsFrames() throws IOException {
+        String script = withoutJsComments(read(SCRIPT));
+        assertThat(script).as("nessun tetto: ogni disegno è un fotogramma").contains("tela.captureStream()")
+                .doesNotContain("captureStream(30)")
+                .contains("v.requestVideoFrameCallback(passo)")
+                .contains("v.addEventListener(\"ended\", basta)");
+        int from = script.indexOf("function scorri()");
+        String preview = script.substring(from, script.indexOf("\n  }\n", from));
+        assertThat(preview).as("la cartolina a schermo ferma mentre si registra").contains("if (!registrando) {");
+    }
+
+    /**
      * <b>Il video parte dentro a un tocco</b> (05/12, la seconda registrazione dall'iPhone, col risparmio energetico: lo
      * sfondo fermo e «Non riuscito, riprova» mezzo secondo dopo «Salva il video»). WebKit allora fa partire un video solo
      * dentro a un tocco: il foglio lo sveglia in cattura, prima del bottone, e la registrazione non lo ferma per poi

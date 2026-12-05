@@ -1133,6 +1133,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
+- 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
 
 ### Sicurezza, dati e produzione
 
@@ -58320,7 +58321,7 @@ posto della foto, sulla stessa tela e con la stessa posa (un dito lo sposta, due
 a ogni fotogramma (`story.js`, `scegliVideo` e `scorri`); sopra, i veli, il marchio, le cifre e il nome sono quelli di sempre.
 «Salva l'immagine» diventa «Salva il video». All'uscita la cartolina si **registra** mentre il video scorre da capo: una tela
 ridipinta a ogni fotogramma (il video sotto, tutto il resto composto una volta, `sopraLaFoto`) passata a `MediaRecorder` con
-`captureStream`, in MP4 dove il telefono lo registra (iPhone, Chrome) e altrimenti WebM, a 6 Mbit/s. Dura quanto il video, al
+`captureStream`, in MP4 dove il telefono lo registra (iPhone, Chrome) e altrimenti WebM, a 6 Mbit/s (dal (7) a 10, con i fotogrammi del video e senza tetto). Dura quanto il video, al
 più **15 secondi** (`VIDEO_MAX_S`), e per quel tempo i due bottoni dicono «Preparo il video…» e non si toccano. Dove non si
 registra niente il bottone dice «Qui il video non si può salvare».
 
@@ -58488,3 +58489,34 @@ codice di prima dava esattamente la registrazione di Luca - sfondo fermo, «Non 
 esce con un video di 5,9 secondi; i casi della revisione del (2) sono rimasti verdi.
 
 Prove: `SharingAWorkoutTest.theVideoStartsInsideATap`, rossa sul codice di prima.
+
+## 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
+
+Luca, 05/12, dall'iPhone dopo il (6): *«video girati in 60 fps escono a tipo 24 fps, pessimo»*.
+
+**La causa, in tre pezzi.** La tela si registrava con un tetto di 30 fotogrammi al secondo (`captureStream(30)`): un video a 60
+ne perdeva metà prima di cominciare. Il resto lo perdeva il disegno: a ogni giro dello schermo il video si dipingeva due volte,
+una sulla cartolina a schermo e una sulla tela registrata, e un giro dello schermo non è un fotogramma del video - con il
+telefono sotto sforzo i giri saltano, e con loro i fotogrammi. Misurato sul banco con un video a 60 di 5 secondi: 28 fotogrammi
+al secondo col processore libero, 6,5 col processore rallentato quattro volte.
+
+**Ora.**
+- **La tela si prende senza tetto** (`captureStream()` senza numero): ogni disegno è un fotogramma, e il ritmo lo dà il video.
+  Con un tetto, anche a 60, la tela si prende a tempo, e un disegno che cade fra due prese si perde: sul banco 43 al secondo
+  contro 53, e 14 contro 29 rallentato (lo ha suggerito la revisione).
+- **Un disegno per ogni fotogramma del video**, quando arriva (`requestVideoFrameCallback`), e la fine la dice l'evento `ended`,
+  perché dopo l'ultimo fotogramma non ne arriva un altro. Dove il telefono non lo ha, o se in mezzo secondo non arriva nessun
+  fotogramma (la revisione: la tela resterebbe sul primo, e un video fermo uscirebbe come buono), il giro dello schermo di prima.
+- **Mentre si registra la cartolina a schermo resta ferma**: è la metà del lavoro, e i bottoni dicono già «Preparo il video…».
+- **Il flusso è 10 Mbit/s** (`VIDEO_BITS`, erano 6: a 60 fotogrammi l'immagine si sfaldava). Quindici secondi fanno circa 19 MB,
+  la metà del tetto di `shareVideo`.
+
+Sul banco, col video a 60: circa 50 fotogrammi al secondo col processore libero, 25-29 rallentato; con i fotogrammi del video
+che non arrivano, la riserva dà un video che scorre.
+
+**Cosa non so.** Il banco è Chromium senza scheda grafica, che decodifica, disegna e codifica tutto col processore; l'iPhone fa
+le tre cose con l'hardware, quindi i numeri del banco sono il caso peggiore. **Col risparmio energetico acceso, però, l'iPhone
+ridisegna la pagina a 30 al secondo**, e con lei arrivano i fotogrammi: lì il video esce a 30 al più, qualunque cosa faccia la
+pagina. Era acceso nella registrazione del (6). Un video più lento, a 30 o a 24, esce con i suoi fotogrammi: non se ne inventano.
+
+Prove: `SharingAWorkoutTest.theVideoKeepsItsFrames`, rossa sul codice di prima.
