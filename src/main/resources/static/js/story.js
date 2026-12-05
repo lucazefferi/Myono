@@ -253,7 +253,7 @@
   var photo = null;
   /*
    * Il video scelto (05/12), con il suo indirizzo blob: e il fotogramma che lo ridipinge; null con una foto. Il video sta nel
-   * documento, invisibile: WebKit non decodifica i fotogrammi di un video che non ci sta.
+   * documento sotto alle tele, coperto e grande quanto la cartolina: WebKit non fa partire un video che per lui non si vede.
    */
   var video = null;
   var videoUrl = null;
@@ -412,6 +412,9 @@
     sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
     sheet.querySelector("[data-story-close]").addEventListener("click", chiudi);
     sheet.querySelector("[data-story-save]").addEventListener("click", salva);
+    // In cattura: il video riparte dentro al tocco, prima che il bottone toccato cominci a registrare.
+    sheet.addEventListener("click", wakeTheVideo, true);
+    sheet.addEventListener("touchend", wakeTheVideo, { capture: true, passive: true });
 
     var condividi = sheet.querySelector("[data-story-share]");
     // Solo dove esiste davvero: su un portatile navigator.share o non c'e' o non accetta file, e
@@ -1352,6 +1355,24 @@
   }
 
   /*
+   * Il video riparte dentro a un tocco (05/12, la seconda registrazione dall'iPhone, con il risparmio energetico acceso: lo
+   * sfondo fermo sul primo fotogramma e «Non riuscito, riprova» mezzo secondo dopo «Salva il video»). Con il risparmio
+   * energetico WebKit fa partire un video solo dentro a un tocco, anche muto: il play() dopo la scelta del file e quello
+   * dopo il salto a capo della registrazione erano rifiutati, in silenzio il primo e con la registrazione fallita il secondo.
+   * Ogni tocco nel foglio lo fa ripartire, prima che il bottone toccato faccia la sua parte; la registrazione poi non lo
+   * ferma piu' (filmato).
+   */
+  function wakeTheVideo() {
+    if (!conVideo() || !video.paused || registrando) {
+      return;
+    }
+    var parte = video.play();
+    if (parte && typeof parte.catch === "function") {
+      parte.catch(function () {});
+    }
+  }
+
+  /*
    * Il video scelto dall'atleta, come sfondo al posto della foto (05/12). Si legge come blob: - un data: URI terrebbe tutto il
    * video in una stringa - e per questo la CSP ha «media-src 'self' blob:» (SecurityConfig). Muto, in loop e dentro la pagina
    * (playsinline: su iPhone, senza, si apre a tutto schermo). Al primo fotogramma prende il posto della foto, con la posa da
@@ -2263,7 +2284,7 @@
    * Finisce sempre (revisione del 05/12: un registratore che non parte lasciava i bottoni spenti per sempre): una scadenza
    * armata prima di tutto, un errore del video o del registratore, o l'annullamento (registrazione.annulla, da lasciaIlVideo)
    * la chiudono. Rifiuta con un codice: NO_VIDEO dove il telefono non registra, CANCELLED se il foglio si e' chiuso o si e'
-   * scelto altro, FAILED se non e' uscito niente - o quasi niente: un video che non e' ripartito (iPhone a basso consumo).
+   * scelto altro, FAILED se non e' uscito niente - o quasi niente: un video che non e' ripartito (iPhone col risparmio energetico, se il tocco non l'ha svegliato: wakeTheVideo).
    * La posa e il fondo sono quelli del tocco: un dito sulla cartolina durante la registrazione non entra nel video.
    */
   function filmato() {
@@ -2373,8 +2394,8 @@
       });
       registratore.addEventListener("stop", esito);
       registratore.addEventListener("error", basta);
-      // Da capo, senza loop: la registrazione finisce dove finisce il video.
-      v.pause();
+      // Da capo, senza loop: la registrazione finisce dove finisce il video. Senza fermarlo: un play() qui, fuori dal tocco,
+      // WebKit con il risparmio energetico lo rifiuta (wakeTheVideo). Riparte solo se era fermo.
       v.loop = false;
       v.addEventListener("seeked", function () {
         if (finito) {
@@ -2387,9 +2408,11 @@
           basta();
           return;
         }
-        var parte = v.play();
-        if (parte && typeof parte.catch === "function") {
-          parte.catch(basta);
+        if (v.paused) {
+          var parte = v.play();
+          if (parte && typeof parte.catch === "function") {
+            parte.catch(basta);
+          }
         }
         giro = requestAnimationFrame(passo);
       }, { once: true });

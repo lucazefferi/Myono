@@ -399,12 +399,6 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * <b>Un video come sfondo</b> (05/12, Luca: <i>«basta mettere video sullo sfondo anziché foto»</i>). Il campo prende anche
-     * un video, e le parole che il bottone dice con un video - «Salva il video», «Preparo il video…», «Qui il video non si
-     * può salvare» - viaggiano con il markup e lo script le legge con lo stesso nome: rinominarne una sola lascia il bottone
-     * muto, o con la parola di prima, senza che niente vada in rosso.
-     */
-    /**
      * <b>Il video sta sotto alle tele, grande quanto loro, non invisibile</b> (Luca, 05/12, con la registrazione dall'iPhone:
      * scelto il video, la cartolina restava vuota). Era un punto trasparente: WebKit non fa partire e non scarica un video che
      * per lui non si vede, e il primo fotogramma non arrivava. Chromium non ha questa regola, e il banco era verde. E un
@@ -424,6 +418,35 @@ class SharingAWorkoutTest {
                 .contains("v.addEventListener(\"canplay\", pronto)");
     }
 
+    /**
+     * <b>Il video parte dentro a un tocco</b> (05/12, la seconda registrazione dall'iPhone, col risparmio energetico: lo
+     * sfondo fermo e «Non riuscito, riprova» mezzo secondo dopo «Salva il video»). WebKit allora fa partire un video solo
+     * dentro a un tocco: il foglio lo sveglia in cattura, prima del bottone, e la registrazione non lo ferma per poi
+     * rifarlo partire fuori dal tocco. Il comportamento si è visto sul banco con la regola di WebKit rifatta in Chromium;
+     * qui restano i due fatti del sorgente che lo tengono.
+     */
+    @Test
+    @DisplayName("il video parte dentro a un tocco, e la registrazione non lo ferma")
+    void theVideoStartsInsideATap() throws IOException {
+        String script = withoutJsComments(read(SCRIPT));
+        assertThat(script).contains("sheet.addEventListener(\"click\", wakeTheVideo, true)")
+                .contains("sheet.addEventListener(\"touchend\", wakeTheVideo, { capture: true, passive: true })");
+        int wake = script.indexOf("function wakeTheVideo()");
+        String waking = script.substring(wake, script.indexOf("\n  }\n", wake));
+        assertThat(waking).as("sveglia solo un video fermo, e lo fa partire")
+                .contains("!video.paused").contains("video.play()");
+        int from = script.indexOf("function filmato()");
+        String recording = script.substring(from, script.indexOf("\n  function ", from + 20));
+        assertThat(recording).as("la registrazione non ferma il video").doesNotContain(".pause()");
+        assertThat(recording).as("e lo fa ripartire solo se era fermo").contains("if (v.paused) {");
+    }
+
+    /**
+     * <b>Un video come sfondo</b> (05/12, Luca: <i>«basta mettere video sullo sfondo anziché foto»</i>). Il campo prende anche
+     * un video, e le parole che il bottone dice con un video - «Salva il video», «Preparo il video…», «Qui il video non si
+     * può salvare» - viaggiano con il markup e lo script le legge con lo stesso nome: rinominarne una sola lascia il bottone
+     * muto, o con la parola di prima, senza che niente vada in rosso.
+     */
     @Test
     @DisplayName("la cartolina prende anche un video, e il bottone ne dice le parole dal fascio dei messaggi")
     void aVideoCanBeTheBackground() throws IOException {
