@@ -475,6 +475,23 @@ final class Cascade {
                 if (compound(inner.trim(), chain, index, context, selector)) {
                     return false;
                 }
+            } else if (piece.startsWith(":is(") && piece.endsWith(")")) {
+                // Una delle alternative, ognuna un selettore semplice (04/12, gli elenchi della creazione:
+                // «:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details»). Con una combinazione
+                // dentro non si sa valutare.
+                boolean any = false;
+                for (String alternative : piece.substring(4, piece.length() - 1).split(",")) {
+                    if (COMBINATOR.matcher(alternative.trim()).find()) {
+                        return unknown(piece, compound, chain, index, selector);
+                    }
+                    if (compound(alternative.trim(), chain, index, context, selector)) {
+                        any = true;
+                        break;
+                    }
+                }
+                if (!any) {
+                    return false;
+                }
             } else if (piece.equals(":disabled")) {
                 // Un controllo spento lo dice l'attributo: «button.btn[disabled]» (06/10, «Avanti» spento e rosa).
                 if (!el.attributes().contains("disabled")) {
@@ -705,6 +722,10 @@ final class Cascade {
         assertThat(sheet.winner(chain("p.b"), "height", Context.PHONE).value()).isEqualTo("9px");
         assertThat(sheet.winner(chain("p.b"), "height", new Context(400, true, false))).isNull();
         assertThat(sheet.winner(chain("p.b"), "flex-basis", Context.PHONE).value()).isEqualTo("88px");
+        Cascade either = ofText(":is([data-x], .y) > .b { width: 7px }");
+        assertThat(either.winner(chain("div[data-x]", "p.b"), "width", Context.PHONE).value()).as(":is, la prima").isEqualTo("7px");
+        assertThat(either.winner(chain("div.y", "p.b"), "width", Context.PHONE).value()).as(":is, la seconda").isEqualTo("7px");
+        assertThat(either.winner(chain("div.z", "p.b"), "width", Context.PHONE)).as(":is, nessuna").isNull();
         Cascade styled = ofText(":root[data-style=\"galassia\"] .b { color: #fff }");
         assertThat(styled.winner(chain("html[data-style=galassia]", "p.b"), "color", Context.PHONE).value())
                 .as("il valore dell'attributo combacia").isEqualTo("#fff");

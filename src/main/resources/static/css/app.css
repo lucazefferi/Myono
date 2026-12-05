@@ -1669,7 +1669,7 @@ input[type="file"] {
    dalla vista e non dalla tastiera. Dal 28/11 in tre colonne, con la carta sotto alla griglia (il ridisegno, più
    giù); fino ad allora una colonna (T10-D23) con la carta sotto alla sua tessera. La carta di una non scelta la
    nasconde il foglio di stile: i suoi campi non portano vincoli del browser, e partono vuoti o come erano. */
-.onboarding .onboarding-disciplines { display: grid; gap: 8px; margin: 4px 0 0; }
+.onboarding .onboarding-disciplines { display: grid; gap: 16px; margin: 4px 0 0; }
 .onboarding .onboarding-disciplines .discipline { display: block; padding: 0; border-bottom: 0; }
 .onboarding .discipline-pick {
   position: relative;
@@ -1871,21 +1871,24 @@ input[type="file"] {
 .onboarding .profile-sex { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .onboarding .profile-sex .programme-pill { min-height: 64px; border-radius: 16px; font-size: 18px; letter-spacing: .5px; }
 
-/* Le discipline: tessere in tre colonne, e le carte del livello di quelle scelte sotto a tutte. */
-.onboarding .onboarding-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Le discipline: tessere in due colonne, come quelle di «Nuovo piano» (04/12, Luca: «uguali ovunque, solo con nome
+   disciplina», «con un po' di margine per differenziare le tessere»), e le carte del livello di quelle scelte sotto a tutte. */
+.onboarding .onboarding-disciplines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .onboarding .onboarding-disciplines .discipline { display: contents; }
 .onboarding .onboarding-disciplines .discipline-pick {
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
-  min-height: 96px;
+  min-height: 112px;
   margin: 0;
-  padding: 16px 8px 16px 16px;
+  padding: 8px 16px;
   border-radius: 16px;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.2;
 }
+/* Solo il nome (04/12): la sagoma della disciplina non c'è, la dice la foto. */
+.onboarding .onboarding-disciplines .discipline-pick > .ico { display: none; }
 .onboarding .onboarding-disciplines .discipline-pick .ico { width: 28px; height: 28px; }
 .onboarding .onboarding-disciplines .discipline-pick-name { flex: 0 0 auto; }
 .onboarding .onboarding-disciplines .discipline-pick:has(input:checked) { border-color: var(--accent-line); }
@@ -1925,8 +1928,6 @@ input[type="file"] {
   z-index: -2;
   background: center / cover no-repeat;
   background-position: center var(--foto-y, 50%);
-  filter: brightness(.5);
-  transition: filter var(--motion-in) var(--ease-snap);
 }
 .onboarding .discipline-pick[data-photo]::after {
   content: "";
@@ -1935,19 +1936,19 @@ input[type="file"] {
   z-index: -1;
   background: linear-gradient(to top, var(--photo-veil), transparent 70%);
 }
-.onboarding .discipline-pick[data-photo]:has(input:checked)::before { filter: brightness(.85); }
 .onboarding .discipline-pick[data-photo] .discipline-pick-name { color: var(--photo-ink); }
-/* Le immagini, una per disciplina: le stesse della prima carta di ogni disciplina sulla Home (.week-plan[data-photo]),
-   ricopiate perché le regole dell'ingresso stanno nella sua sezione - TheDisciplinesAreTilesTest le tiene uguali. */
-.onboarding .discipline-pick[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 31%; }
-.onboarding .discipline-pick[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }
-.onboarding .discipline-pick[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 15%; }
-.onboarding .discipline-pick[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); --foto-y: 45%; }
-.onboarding .discipline-pick[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 46%; }
-.onboarding .discipline-pick[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); --foto-y: 31%; }
-.onboarding .discipline-pick[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
-.onboarding .discipline-pick[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 50%; }
-.onboarding .discipline-pick[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco-luce.webp'); --foto-y: 48%; }
+/* Le immagini, una per disciplina: dal 04/12 quelle delle tessere di «Nuovo piano» (.plan-tile[data-sport]), la tessera
+   modello - Luca: «uguali ovunque». Ricopiate perché le regole dell'ingresso stanno nella sua sezione;
+   TheDisciplinesAreTilesTest le tiene uguali. */
+.onboarding .discipline-pick[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); }
+.onboarding .discipline-pick[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); }
+.onboarding .discipline-pick[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); }
+.onboarding .discipline-pick[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); }
+.onboarding .discipline-pick[data-photo="trail"]::before { background-image: url('/img/home/trail-colline.webp'); }
+.onboarding .discipline-pick[data-photo="gym"]::before { background-image: url('/img/home/palestra-squat-bilanciere.webp'); }
+.onboarding .discipline-pick[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-slitta.webp'); }
+.onboarding .discipline-pick[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); }
+.onboarding .discipline-pick[data-photo="ocr"]::before { background-image: url('/img/home/ocr-fango.webp'); }
 .onboarding .onboarding-recap { margin: 16px 0 0; }
 
 /* La disciplina che l'app non ha: un bottone a tutta larghezza sotto la griglia, che si apre sul campo e sugli anni. */
@@ -21789,8 +21790,14 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-purpose-row:has(input:focus-visible), .plan-tile:has(input:focus-visible), .plan-chip:has(input:focus-visible),
 .plan-goal-tile:has(input:focus-visible), .plan-segment label:has(input:focus-visible), .plan-day:has(input:focus-visible) {
   outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.plan-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* La tessera di una disciplina (04/12, Luca: «uguali ovunque, solo con nome disciplina», «con un po' di margine per
+   differenziare le tessere»): questa, di «Nuovo piano», è il modello - anche in «Crea nuova scheda», dove è un collegamento - e
+   l'ingresso la ricopia nella sua sezione, con le stesse foto (TheDisciplinesAreTilesTest). */
+.plan-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .plan-tile-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* «Crea nuova scheda» (04/12): le tessere sono collegamenti, in un elenco. */
+.plan-create-tiles { margin: 0; padding: 0; list-style: none; }
+.plan-create-tiles > li { min-width: 0; }
 .plan-tile { position: relative; display: block; height: 112px; border-radius: 16px; overflow: hidden;
   border: 1px solid var(--line-soft); background: var(--surface-2) center / cover no-repeat; cursor: pointer;
   text-transform: none; letter-spacing: 0; }
@@ -22323,6 +22330,70 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .gym-revise .gym-revise-label { margin: 0; }
 .gym-revise textarea { width: 100%; }
 .gym-revise .gym-revise-send { align-self: stretch; justify-content: center; }
+/* ---------- Trascinare blocchi ed esercizi mentre si scrive una scheda (04/12) ----------
+   Luca: «metti ovunque la logica di trascinare blocchi per spostarli durante la creazione e modifica». La presa
+   ([data-row-grip], la stessa di «Riordina») sta a sinistra nel sommario di ogni riga degli elenchi della creazione e della
+   scheda a blocchi salvata, alta quanto la riga; fuori da quegli elenchi, con una riga sola, e senza script non c'è. Il
+   gesto è in app.js («Trascinare i blocchi e gli esercizi»). */
+.plan-row-grip { display: none; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary > .plan-row-grip {
+  display: flex;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  min-width: 24px;
+  width: 24px;
+  min-height: 0;
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary { padding-left: 32px; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) > .plan-create-exercise-summary {
+  padding-left: 24px;
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details:only-child > .plan-create-exercise-summary > .plan-row-grip {
+  display: none;
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details:only-child > .plan-create-exercise-summary { padding-left: 16px; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:only-child:not([open]) > .plan-create-exercise-summary {
+  padding-left: 0;
+}
+@media (scripting: none) {
+  :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary > .plan-row-grip { display: none; }
+  :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary { padding-left: 16px; }
+  :is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) > .plan-create-exercise-summary {
+    padding-left: 0;
+  }
+}
+/* La riga che segue il dito: sollevata, piena e trasparente ai puntatori, come in «Riordina»; il vicino su cui si sta per
+   lasciarla ha il filo nell'accento. */
+/* Con .is-glance e la classe della carta: la regola delle righe strette, che toglie fondo e ombra, pesa (0,4,1). */
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details.is-dragging,
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details.plan-create-exercise-card.is-dragging {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-card);
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details.is-drop-target,
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details.plan-create-exercise-card.is-drop-target {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* ---------- Gli esercizi scelti dal catalogo per la scheda che scrive Myono (04/12) ----------
+   Righe con il nome e la X, il bottone del catalogo, e «Solo questi esercizi» quando c'è almeno una scelta. */
+.gym-picks { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.gym-picks .plan-q { margin: 0; }
+.gym-picked { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gym-picked:empty { display: none; }
+.gym-picked > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px;
+  padding-left: 16px; border: 1px solid var(--line-soft); border-radius: 12px; }
+.gym-picked-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gym-picks .gym-picks-open { align-self: stretch; justify-content: center; }
+/* «Solo questi esercizi» è una frase, non l'etichetta di un campo: niente maiuscoletto della regola dei moduli. */
+.gym-picks label.gym-only { display: flex; align-items: center; gap: 16px; min-height: 44px; margin: 0; font-size: 15px;
+  letter-spacing: 0; text-transform: none; color: var(--ink); }
 
 /* ---------- «Scorri: c'è altro sotto» (04/12, il mock approvato dei moduli a passi) ----------
    Ferma sopra «Avanti», alta zero e con la pastiglia sopra la sua riga: non sposta niente. La accende lo script quando la fine

@@ -1332,10 +1332,16 @@ informativo senza vendor lock-in.
 > 2026-12-04 (8)).
 > **[v4.700] (2026-12-04)** **Sopra i blocchi di una scheda la leggenda dei colori**: Riscaldamento azzurro, Lavoro arancione,
 > Defaticamento verde, nella creazione e nella scheda salvata (`docs/DECISIONI.md`, 2026-12-04 (9)).
+> **[v4.706] (2026-12-04)** **Una tessera sola per scegliere una disciplina**: in «Nuovo piano», in «Crea nuova scheda» (che era un
+> elenco di righe) e nell'ingresso, tessere in due colonne con la foto della disciplina e il solo nome, a 16 punti l'una dall'altra, con
+> le stesse foto nelle tre pagine (`docs/DECISIONI.md`, 2026-12-04 (16)).
 > **[v4.705] (2026-12-04)** **La scheda di palestra segue le parti del corpo e i numeri che l'atleta chiede**: se nomina
 > delle parti («solo petto e braccia») la scheda allena solo quelle; le serie chieste per un esercizio o per tutti e il recupero
 > minimo e massimo ci sono. Sotto la proposta, «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» e «Rifai la proposta»: Myono
 > la rifà con quella richiesta (`docs/DECISIONI.md`, 2026-12-04 (15)).
+> **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
+> palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
+> 2026-12-04 (17)).
 > **[v4.708] (2026-12-04)** **«Nuovo piano» e l'ingresso dicono «Scorri: c'è altro sotto»** sopra «Avanti», finché sotto c'è ancora
 > qualcosa; in «Nuovo piano» si torna indietro con la freccia in cima, e «Avanti» è a tutta larghezza (`docs/DECISIONI.md`,
 > 2026-12-04 (18)).
@@ -1348,6 +1354,9 @@ informativo senza vendor lock-in.
 > resta la stessa, con le sue ripetute. Sostituisce, nei passaggi v4.190 e v4.219, «su un allenamento scritto a mano» con
 > «scritto a mano, letto da una foto o registrato con Myono»: prima una seduta dell'app non si trovava, la chat proponeva un
 > allenamento nuovo e al «sì» non se ne vedeva nessuno (`docs/DECISIONI.md`, 2026-12-04 (13)).
+> **[v4.704] (2026-12-04)** **Blocchi ed esercizi si trascinano**: nella creazione di ogni scheda e sui blocchi di una scheda
+> salvata, ogni riga ha la presa a sinistra; si tiene e si sposta col dito, e i nomi dei campi seguono l'ordine. Sulla scheda
+> salvata lo spostamento è un cambio come gli altri, e si salva con «Salva modifiche» (`docs/DECISIONI.md`, 2026-12-04 (14)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la

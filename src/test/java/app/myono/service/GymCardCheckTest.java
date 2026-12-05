@@ -219,4 +219,20 @@ class GymCardCheckTest {
                 .isEqualTo(50);
         assertThat(new GymCardCheck.Asked(java.util.Map.of(), null, null, 100).rest(150)).isEqualTo(90);
     }
+
+    /** Luca, 04/12: «Scelta esercizi catalogo ok ora» - gli esercizi scelti ci sono, e con «Solo questi» sono la scheda. */
+    @Test
+    @DisplayName("gli esercizi scelti ci sono per forza; con «Solo questi esercizi» gli altri escono, anche sotto i tre")
+    void thePickedExercisesAreTheCard() {
+        String push = card("Spinta", "MONDAY", exercise("Barbell_Bench_Press_-_Medium_Grip", 4, 8, 150),
+                exercise("Dumbbell_Shoulder_Press", 3, 10, 120), exercise("Plank", 3, 40, 60));
+        GymBrief one = GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, null);
+        Reading reading = CHECK.read(reply("", push), one);
+
+        assertThat(CHECK.missing(reading.withPicked(List.of("Barbell_Curl"), false), ALLOWED)).containsExactly("Barbell_Curl");
+
+        Reading only = reading.withPicked(List.of("Barbell_Bench_Press_-_Medium_Grip", "Plank"), true);
+        assertThat(CHECK.finish(only, ALLOWED, one, SupportedLanguage.ITALIAN).get(0).exercises())
+                .extracting(ScannedExercise::catalogId).containsExactly("Barbell_Bench_Press_-_Medium_Grip", "Plank");
+    }
 }
