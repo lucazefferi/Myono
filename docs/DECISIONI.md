@@ -1131,6 +1131,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (3) — Le notifiche su iPhone non partivano: la firma di TestFlight toglieva il permesso delle notifiche
 - 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 - 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
+- 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 
 ### Sicurezza, dati e produzione
 
@@ -58438,3 +58439,27 @@ controller; `EveryChartOnTheWorkoutPageIsServedTest` ora legge le tele dal framm
 - **Una copia sola del disegno**: il frammento è uno, e `app.js` disegna qualunque pagina abbia `#charts`.
 - **Le serie già scritte restano dove sono**: quelle di Davide del 05/12 ci sono già, e la carta compare da sé al rilascio;
   non serve ricaricare gli screen.
+
+## 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
+
+Luca, 05/12, con la registrazione dello schermo dall'app iPhone appena uscita (*«Porcoddio porco dio porcoddio»*): scelto un video
+di dieci secondi dalla libreria, la cartolina restava vuota, «Carica una foto o un video», e «Salva l'immagine» salvava la
+cartolina senza niente. Il 2026-12-05 (2) era stato provato solo in Chromium.
+
+**La causa.** Per far decodificare i fotogrammi, l'elemento `<video>` stava nella pagina grande un punto e trasparente
+(`.story-video`), e la cartolina aspettava il suo primo fotogramma (`loadeddata`). Su iPhone WebKit non fa partire, e non
+scarica, un video che per lui non si vede: `play()` si fermava, il fotogramma non arrivava, e la pagina non diceva niente.
+Chromium non ha questa regola, e il banco era verde. Non è l'app: `CAPBridgeViewController` di Capacitor ha già
+`allowsInlineMediaPlayback` e nessun tocco richiesto per i media.
+
+**Ora.** Il video sta dentro la cornice, sotto alle tele e grande quanto la cartolina (`z-index: -2`, `object-fit: cover`):
+coperto, non invisibile. La cartolina parte al primo fra `loadeddata` e `canplay`, dopo un `load()` esplicito. Un video che
+non si apre - un errore, o nessun fotogramma in otto secondi - lo dice nel riquadro: «Questo video qui non si apre: provane un
+altro». La correzione è tutta nella pagina, che l'app carica da myono.it: non serve una build nuova.
+
+**Cosa non so ancora.** Un iPhone qui non c'è, e WebKit per Linux non è installato: che questa fosse la causa lo dice il codice,
+non una prova sul telefono. Per questo la frase nel riquadro: se il video non arriva neanche così, la cartolina lo dice invece di
+restare vuota, e si cerca oltre.
+
+Prove: `SharingAWorkoutTest.theVideoIsVisibleToWebKit`, rossa con la regola di prima; sul banco in Chromium il video scorre come
+prima, un file video rotto fa comparire la frase, e un video buono dopo la toglie.

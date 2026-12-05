@@ -404,6 +404,26 @@ class SharingAWorkoutTest {
      * può salvare» - viaggiano con il markup e lo script le legge con lo stesso nome: rinominarne una sola lascia il bottone
      * muto, o con la parola di prima, senza che niente vada in rosso.
      */
+    /**
+     * <b>Il video sta sotto alle tele, grande quanto loro, non invisibile</b> (Luca, 05/12, con la registrazione dall'iPhone:
+     * scelto il video, la cartolina restava vuota). Era un punto trasparente: WebKit non fa partire e non scarica un video che
+     * per lui non si vede, e il primo fotogramma non arrivava. Chromium non ha questa regola, e il banco era verde. E un
+     * video che non si apre lo dice nel riquadro, invece di tacere.
+     */
+    @Test
+    @DisplayName("il video sotto alla cartolina si vede per WebKit, e un video che non si apre lo dice")
+    void theVideoIsVisibleToWebKit() throws IOException {
+        String css = read(Path.of("src/main/resources/static/css/app.css"));
+        int from = css.indexOf("\n.story-video {");
+        assertThat(from).as("la regola del video").isPositive();
+        String rule = css.substring(from, css.indexOf('}', from));
+        assertThat(rule).contains("width: 100%").contains("height: 100%").contains("z-index: -2")
+                .doesNotContain("opacity").doesNotContain("1px").doesNotContain("visibility");
+        assertThat(render()).contains("data-video-failed=\"Questo video qui non si apre: provane un altro\"");
+        assertThat(withoutJsComments(read(SCRIPT))).contains("setTimeout(nonSiApre, 8000)")
+                .contains("v.addEventListener(\"canplay\", pronto)");
+    }
+
     @Test
     @DisplayName("la cartolina prende anche un video, e il bottone ne dice le parole dal fascio dei messaggi")
     void aVideoCanBeTheBackground() throws IOException {
