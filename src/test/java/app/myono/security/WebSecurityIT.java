@@ -193,7 +193,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Security-Policy",
                         "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; "
-                                + "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+                                + "img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; "
                                 + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; "
                                 + "frame-src https://challenges.cloudflare.com"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))

@@ -265,12 +265,21 @@
          salvataggio la via d'uscita per chi non ha la condivisione di sistema. Dove condividere non c'è (un computer),
          «Salva l'immagine» prende la riga intera. */-->
     <div class="story-out">
+        <!--/* Con un video sotto (05/12) il primo si chiama «Salva il video» (data-story-video), e mentre il video si prepara -
+             si registra la cartolina mentre scorre, fino a quindici secondi - tutti e due dicono «Preparo il video…». Nel
+             browser la condivisione dopo la registrazione puo' essere rifiutata: allora «Video pronto: tocca di nuovo», e il
+             secondo tocco usa il video gia' fatto. Un'app di prima: «Aggiorna l'app per salvare il video». */-->
         <button class="btn btn-secondary" type="button" data-story-save th:text="#{story.save}"
                 th:data-story-saved="#{story.saved}" th:data-story-denied="#{story.denied}"
-                th:data-story-failed="#{story.failed}" th:data-story-unavailable="#{story.unavailable}">Save</button>
+                th:data-story-failed="#{story.failed}" th:data-story-unavailable="#{story.unavailable}"
+                th:data-story-video="#{story.saveVideo}" th:data-story-video-saved="#{story.videoSaved}"
+                th:data-story-preparing="#{story.preparing}" th:data-story-no-video="#{story.noVideo}"
+                th:data-story-again="#{story.again}" th:data-story-old-app="#{story.oldApp}">Save</button>
         <button class="btn btn-primary" type="button" data-story-share hidden th:text="#{story.shareNative}"
                 th:data-story-denied="#{story.denied}" th:data-story-failed="#{story.failed}"
-                th:data-story-unavailable="#{story.unavailable}">Share</button>
+                th:data-story-unavailable="#{story.unavailable}"
+                th:data-story-preparing="#{story.preparing}" th:data-story-no-video="#{story.noVideo}"
+                th:data-story-again="#{story.again}" th:data-story-old-app="#{story.oldApp}">Share</button>
     </div>
 
     <div class="story-actions">
@@ -283,7 +292,9 @@
           parola sta nel fascio dei messaggi come la prima, perche' lo script non conosce nessuna
           lingua.
         */-->
-        <input type="file" accept="image/*" id="story-photo" data-story-photo hidden>
+        <!--/* Una foto o un video (05/12, Luca: «basta mettere video sullo sfondo anziché foto»): il video fa da sfondo come la
+             foto, e le scritte, il marchio e i veli restano quelli. Come la foto, resta sul telefono. */-->
+        <input type="file" accept="image/*,video/*" id="story-photo" data-story-photo hidden>
         <label class="btn btn-secondary story-pick" for="story-photo"
                th:data-again="#{story.change}"
                th:text="#{story.pick}">Choose a photo</label>

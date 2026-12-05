@@ -1,6 +1,11 @@
 /*
  * La cartolina: la foto dell'atleta, i suoi numeri sopra, e niente che esca dal telefono.
  *
+ * O UN VIDEO, dal 05/12 (Luca: «basta mettere video sullo sfondo anziché foto [...] Il logo e il resto rimane uguale, basta
+ * aggiungere un livello e via»). Il video prende il posto della foto, sulla stessa tela e con la stessa posa: si ridipinge a
+ * ogni fotogramma (scorri), e le scritte, il marchio e i veli sopra sono quelli di sempre. All'uscita la cartolina si
+ * registra mentre il video scorre (filmato), fino a quindici secondi e senza audio. Come la foto, non va al server.
+ *
  * COSA DISEGNA E COSA NO. Il server manda le parole e le cifre gia' scritte - "10,0 km", "48:23",
  * "4:50/km" - e questo file le dipinge. Non divide, non arrotonda e non converte niente: il passo
  * e' quello misurato, non la distanza diviso il tempo, ed e' una regola che questa applicazione ha
@@ -244,7 +249,29 @@
   var tinteLogo = {};
   /* Vero solo se il marchio non e' arrivato: allora la cartolina non si disegna affatto. */
   var senzaMarchio = false;
+  /* La foto, o il video quando l'atleta ne sceglie uno: tutti e due si dipingono con drawImage, alla stessa posa. */
   var photo = null;
+  /*
+   * Il video scelto (05/12), con il suo indirizzo blob: e il fotogramma che lo ridipinge; null con una foto. Il video sta nel
+   * documento, invisibile: WebKit non decodifica i fotogrammi di un video che non ci sta.
+   */
+  var video = null;
+  var videoUrl = null;
+  var videoGiro = 0;
+  /* Una registrazione alla volta: due tocchi su «Salva il video» erano due registrazioni dello stesso video. */
+  var registrando = false;
+  /* La registrazione in corso, con il suo modo di annullarla: chiuso il foglio o scelto altro, non esce niente (revisione). */
+  var registrazione = null;
+  /*
+   * L'ultimo video registrato, con la firma della cartolina che l'ha dato (firmaDelVideo): un secondo tocco con la cartolina
+   * uguale lo riusa subito, dentro il tocco. E' la strada per condividere nel browser, che vuole il tocco «vivo»: dopo quindici
+   * secondi di registrazione il primo tocco non vale piu' (revisione del 05/12).
+   */
+  var ultimoVideo = null;
+  /* Quale scelta di file e' l'ultima: una foto che finisce di leggersi dopo un video scelto dopo di lei non lo sostituisce. */
+  var sceltaFile = 0;
+  /* Quanto esce, al piu': una storia di Instagram ne tiene sessanta, ma la registrazione dura quanto il video, ed e' l'attesa. */
+  var VIDEO_MAX_S = 15;
   var posizione = "destra";
   /*
    * Le altre due scelte della cartolina: il carattere e il colore delle scritte.
@@ -298,6 +325,7 @@
     canvas = sheet.querySelector("[data-story-canvas]");
     ctx = canvas.getContext("2d");
     fotoTela = sheet.querySelector("[data-story-photo-layer]");
+    lasciaIlVideo();
     photo = null;
     fotoPosa = { x: 0, y: 0, s: 1 };
     // Quale maschera e' accesa lo dice il markup, non questo file: il foglio arriva gia' con una
@@ -395,7 +423,7 @@
 
     // Esc chiude la finestra da solo, e senza questo il foglio resterebbe nel DOM: la prossima
     // condivisione ne troverebbe due, e aggancerebbe i comandi a quello vecchio.
-    sheet.addEventListener("close", function () { slot.innerHTML = ""; });
+    sheet.addEventListener("close", function () { lasciaIlVideo(); slot.innerHTML = ""; });
     if (typeof sheet.showModal === "function") {
       sheet.showModal();
     }
@@ -403,6 +431,7 @@
   }
 
   function chiudi() {
+    lasciaIlVideo();
     if (sheet.open) {
       sheet.close();
       return;
@@ -1298,10 +1327,20 @@
     if (!file) {
       return;
     }
+    var questa = ++sceltaFile;
+    // Il tipo, o l'estensione dove il telefono non lo dice.
+    if (/^video\//.test(file.type) || (!file.type && /\.(mp4|m4v|mov|webm)$/i.test(file.name))) {
+      scegliVideo(file);
+      return;
+    }
     var lettore = new FileReader();
     lettore.addEventListener("load", function () {
       var img = new Image();
       img.addEventListener("load", function () {
+        if (questa !== sceltaFile) {
+          return;
+        }
+        lasciaIlVideo();
         photo = img;
         fotoPosa = { x: 0, y: 0, s: 1 };
         disegna();
@@ -1310,6 +1349,97 @@
       img.src = lettore.result;
     });
     lettore.readAsDataURL(file);
+  }
+
+  /*
+   * Il video scelto dall'atleta, come sfondo al posto della foto (05/12). Si legge come blob: - un data: URI terrebbe tutto il
+   * video in una stringa - e per questo la CSP ha «media-src 'self' blob:» (SecurityConfig). Muto, in loop e dentro la pagina
+   * (playsinline: su iPhone, senza, si apre a tutto schermo). Al primo fotogramma prende il posto della foto, con la posa da
+   * capo, e da li' si ridipinge da solo (scorri).
+   */
+  function scegliVideo(file) {
+    lasciaIlVideo();
+    var v = document.createElement("video");
+    v.className = "story-video";
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.setAttribute("aria-hidden", "true");
+    v.preload = "auto";
+    // Un video che il telefono non sa leggere se ne va in silenzio, come una foto rotta: resta lo sfondo di prima.
+    v.addEventListener("error", function () {
+      if (video === v && photo !== v) {
+        lasciaIlVideo();
+      }
+    }, { once: true });
+    v.addEventListener("loadeddata", function () {
+      if (video !== v) {
+        return;
+      }
+      photo = v;
+      fotoPosa = { x: 0, y: 0, s: 1 };
+      disegna();
+      cestinati();
+      scorri();
+    }, { once: true });
+    video = v;
+    videoUrl = URL.createObjectURL(file);
+    sheet.querySelector(".story-frame").appendChild(v);
+    v.src = videoUrl;
+    var parte = v.play();
+    if (parte && typeof parte.catch === "function") {
+      // Un telefono che non lo fa partire da solo lo mostra fermo al primo fotogramma: resta uno sfondo.
+      parte.catch(function () {});
+    }
+  }
+
+  /* Il video sulla sua tela, un fotogramma alla volta, finche' e' lui lo sfondo. */
+  function scorri() {
+    videoGiro = 0;
+    if (!video || photo !== video) {
+      return;
+    }
+    disegnaFoto();
+    videoGiro = requestAnimationFrame(scorri);
+  }
+
+  /*
+   * Via il video: chiuso il foglio, o scelta un'altra foto o un altro video. Fermato, staccato e il suo blob: rilasciato - un
+   * object URL vive quanto il documento, e la Home non si ricarica.
+   */
+  function lasciaIlVideo() {
+    if (registrazione) {
+      registrazione.annulla();
+    }
+    ultimoVideo = null;
+    if (videoGiro) {
+      cancelAnimationFrame(videoGiro);
+      videoGiro = 0;
+    }
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.remove();
+      if (photo === video) {
+        photo = null;
+      }
+      video = null;
+    }
+    if (videoUrl) {
+      URL.revokeObjectURL(videoUrl);
+      videoUrl = null;
+    }
+  }
+
+  /* La larghezza e l'altezza vere dello sfondo: un video le ha in videoWidth, una foto in width. */
+  function larghezzaFoto() {
+    return photo === video ? video.videoWidth : photo.width;
+  }
+
+  function altezzaFoto() {
+    return photo === video ? video.videoHeight : photo.height;
   }
 
   /* ---------------- il disegno ---------------- */
@@ -1339,6 +1469,20 @@
     var scelta = sheet.querySelector(".story-pick");
     if (photo && scelta.dataset.again) {
       scelta.textContent = scelta.dataset.again;
+    }
+    // «Salva il video» con un video sotto, «Salva l'immagine» con una foto: la prima parola la tiene il bottone.
+    var salvaBottone = sheet.querySelector("[data-story-save]");
+    if (salvaBottone.dataset.storyVideo && !salvaBottone.dataset.storyBusy && !registrando) {
+      if (!salvaBottone.dataset.storyImage) {
+        salvaBottone.dataset.storyImage = salvaBottone.textContent;
+      }
+      var parole = conVideo() ? salvaBottone.dataset.storyVideo : salvaBottone.dataset.storyImage;
+      // Se il bottone sta dicendo com'e' andata (sayOnTheButton), torna alle parole nuove e non a quelle di prima.
+      if (salvaBottone.dataset.storyWords) {
+        salvaBottone.dataset.storyWords = parole;
+      } else {
+        salvaBottone.textContent = parole;
+      }
     }
   }
 
@@ -1375,8 +1519,8 @@
 
   /* La foto alla sua misura: 1 la fa riempire il riquadro, ritagliata e mai deformata. */
   function misuraFoto() {
-    var scala = Math.max(G.W / photo.width, G.H / photo.height) * fotoPosa.s;
-    return { w: photo.width * scala, h: photo.height * scala };
+    var scala = Math.max(G.W / larghezzaFoto(), G.H / altezzaFoto()) * fotoPosa.s;
+    return { w: larghezzaFoto() * scala, h: altezzaFoto() * scala };
   }
 
   /* La foto sulla sua tela, alla sua posa; dove una foto stretta o spostata non arriva, il fondo della cartolina. */
@@ -1995,7 +2139,15 @@
   /* ---------------- uscita ---------------- */
 
   function nuovoFile(blob) {
+    if (blob && /^video\//.test(blob.type)) {
+      return new File([blob], /mp4/.test(blob.type) ? "myono.mp4" : "myono.webm", { type: blob.type });
+    }
     return new File([blob], "myono.jpg", { type: "image/jpeg" });
+  }
+
+  /* Lo sfondo e' un video: allora esce un video. */
+  function conVideo() {
+    return !!video && photo === video;
   }
 
   /*
@@ -2009,6 +2161,19 @@
     var c = tela.getContext("2d");
     // La foto alla sua posa sotto, poi la cartolina con i veli e il marchio, poi le scritte.
     dipingiFoto(c);
+    c.drawImage(sopraLaFoto(), 0, 0);
+    return tela;
+  }
+
+  /*
+   * Tutto quello che sta sopra la foto, trasparente dove la foto si vede: la cartolina con i veli e il marchio, e le scritte
+   * alla loro posa. Una volta per l'immagine, e una volta sola per il video: i fotogrammi cambiano solo sotto.
+   */
+  function sopraLaFoto() {
+    var tela = document.createElement("canvas");
+    tela.width = G.W;
+    tela.height = G.H;
+    var c = tela.getContext("2d");
     c.drawImage(canvas, 0, 0);
     PEZZI.forEach(function (nome) {
       var o = spostamenti[nome];
@@ -2043,6 +2208,244 @@
   }
 
   /*
+   * Il formato del video che esce: MP4 dove il telefono lo registra (iPhone; Chrome e la WebView di Android recenti), che e'
+   * quello che Instagram e WhatsApp prendono; altrimenti WebM. Null dove non si registra niente.
+   */
+  function formatoVideo() {
+    if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function"
+      || typeof HTMLCanvasElement.prototype.captureStream !== "function") {
+      return null;
+    }
+    var tipi = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    for (var i = 0; i < tipi.length; i++) {
+      if (MediaRecorder.isTypeSupported(tipi[i])) {
+        return tipi[i];
+      }
+    }
+    return null;
+  }
+
+  /*
+   * Il video della cartolina (05/12): una tela come quella dell'immagine, ridipinta a ogni fotogramma - il video alla sua posa
+   * sotto, la cartolina con le scritte sopra, fatta una volta (sopraLaFoto) - e registrata dal telefono (captureStream e
+   * MediaRecorder) mentre il video scorre da capo, fino alla fine o a VIDEO_MAX_S. Dura quanto il video: per questo il
+   * bottone dice «Preparo il video…». Senza audio: la cartolina e' quella delle storie, dove la musica si sceglie dopo.
+   *
+   * Finisce sempre (revisione del 05/12: un registratore che non parte lasciava i bottoni spenti per sempre): una scadenza
+   * armata prima di tutto, un errore del video o del registratore, o l'annullamento (registrazione.annulla, da lasciaIlVideo)
+   * la chiudono. Rifiuta con un codice: NO_VIDEO dove il telefono non registra, CANCELLED se il foglio si e' chiuso o si e'
+   * scelto altro, FAILED se non e' uscito niente - o quasi niente: un video che non e' ripartito (iPhone a basso consumo).
+   * La posa e il fondo sono quelli del tocco: un dito sulla cartolina durante la registrazione non entra nel video.
+   */
+  function filmato() {
+    var tipo = formatoVideo();
+    if (!tipo) {
+      return Promise.reject({ code: "NO_VIDEO" });
+    }
+    var v = video;
+    var posa = { x: fotoPosa.x, y: fotoPosa.y, s: fotoPosa.s };
+    var inchiostroAllInizio = inchiostro;
+    var durata = Math.min(VIDEO_MAX_S, isFinite(v.duration) && v.duration > 0 ? v.duration : VIDEO_MAX_S);
+    return new Promise(function (risolvi, rifiuta) {
+      var finito = false;
+      var annullato = false;
+      var giro = 0;
+      var flusso = null;
+      var registratore = null;
+      var pezzi = [];
+      var arrivato = 0;
+      var tela = document.createElement("canvas");
+      tela.width = G.W;
+      tela.height = G.H;
+      var c = tela.getContext("2d");
+      var sopra = sopraLaFoto();
+      var scadenza = setTimeout(basta, (durata + 5) * 1000);
+
+      function fotogramma() {
+        // La posa e il fondo del tocco, rimessi subito: e' tutto nello stesso giro, e nessun altro li legge nel mezzo.
+        var adesso = fotoPosa;
+        var tinta = inchiostro;
+        fotoPosa = posa;
+        inchiostro = inchiostroAllInizio;
+        dipingiFoto(c);
+        fotoPosa = adesso;
+        inchiostro = tinta;
+        c.drawImage(sopra, 0, 0);
+      }
+      function chiudi() {
+        cancelAnimationFrame(giro);
+        clearTimeout(scadenza);
+        v.removeEventListener("error", basta);
+        if (flusso) {
+          flusso.getTracks().forEach(function (t) { t.stop(); });
+        }
+        if (registrazione && registrazione.di === v) {
+          registrazione = null;
+        }
+        v.loop = true;
+      }
+      function esito() {
+        chiudi();
+        if (annullato) {
+          rifiuta({ code: "CANCELLED" });
+          return;
+        }
+        if (video === v) {
+          var riparte = v.play();
+          if (riparte && typeof riparte.catch === "function") {
+            riparte.catch(function () {});
+          }
+        }
+        if (!pezzi.length || arrivato < Math.min(0.5, durata / 2)) {
+          rifiuta({ code: "FAILED" });
+          return;
+        }
+        risolvi(new Blob(pezzi, { type: tipo.split(";")[0] }));
+      }
+      function basta() {
+        if (finito) {
+          return;
+        }
+        finito = true;
+        arrivato = v.currentTime || arrivato;
+        if (registratore && registratore.state !== "inactive") {
+          registratore.stop();
+          return;
+        }
+        esito();
+      }
+      function passo() {
+        if (finito) {
+          return;
+        }
+        fotogramma();
+        arrivato = Math.max(arrivato, v.currentTime);
+        if (v.ended || v.currentTime >= durata) {
+          basta();
+          return;
+        }
+        giro = requestAnimationFrame(passo);
+      }
+
+      registrazione = { di: v, annulla: function () { annullato = true; basta(); } };
+      v.addEventListener("error", basta);
+      try {
+        flusso = tela.captureStream(30);
+        registratore = new MediaRecorder(flusso, { mimeType: tipo, videoBitsPerSecond: 6000000 });
+      } catch (e) {
+        registratore = null;
+        basta();
+        return;
+      }
+      registratore.addEventListener("dataavailable", function (e) {
+        if (e.data && e.data.size) {
+          pezzi.push(e.data);
+        }
+      });
+      registratore.addEventListener("stop", esito);
+      registratore.addEventListener("error", basta);
+      // Da capo, senza loop: la registrazione finisce dove finisce il video.
+      v.pause();
+      v.loop = false;
+      v.addEventListener("seeked", function () {
+        if (finito) {
+          return;
+        }
+        try {
+          fotogramma();
+          registratore.start(250);
+        } catch (e) {
+          basta();
+          return;
+        }
+        var parte = v.play();
+        if (parte && typeof parte.catch === "function") {
+          parte.catch(basta);
+        }
+        giro = requestAnimationFrame(passo);
+      }, { once: true });
+      v.currentTime = 0;
+    });
+  }
+
+  /*
+   * La firma della cartolina che un video registrato rappresenta: il video, la sua posa, le scritte e ogni scelta. Uguale, il
+   * video gia' fatto e' ancora quello giusto.
+   */
+  function firmaDelVideo() {
+    var nome = sheet.querySelector("[data-story-name]");
+    return JSON.stringify([videoUrl, fotoPosa, spostamenti, carattereScelto, inchiostro, inchiostroMarchio, posizione,
+      disposizione, allineamento, maschera, nome ? nome.value : ""]);
+  }
+
+  /*
+   * Mentre il video si prepara: i due bottoni dicono «Preparo il video…» e non si toccano, e nemmeno la scelta di un altro file.
+   * Restituisce chi rimette tutto com'era. Le parole di prima sono quelle del bottone, non un «Video salvato» rimasto li'.
+   */
+  function preparando() {
+    registrando = true;
+    var bottoni = sheet.querySelectorAll("[data-story-save], [data-story-share]");
+    var scelta = sheet.querySelector("[data-story-photo]");
+    scelta.disabled = true;
+    bottoni.forEach(function (b) {
+      clearTimeout(b.storyTimer);
+      b.dataset.storyBefore = b.dataset.storyWords || b.textContent;
+      delete b.dataset.storyWords;
+      b.disabled = true;
+      if (b.dataset.storyPreparing) {
+        b.textContent = b.dataset.storyPreparing;
+      }
+    });
+    return function () {
+      registrando = false;
+      scelta.disabled = false;
+      bottoni.forEach(function (b) {
+        b.disabled = false;
+        if (b.dataset.storyBefore) {
+          b.textContent = b.dataset.storyBefore;
+          delete b.dataset.storyBefore;
+        }
+      });
+    };
+  }
+
+  /*
+   * Il video, con i bottoni che lo dicono mentre si registra; dove non si registra, il bottone lo dice e basta. Con la
+   * cartolina uguale a quella dell'ultimo video, quello, subito.
+   */
+  function preparaIlVideo(button) {
+    if (registrando) {
+      return Promise.reject({ code: "BUSY" });
+    }
+    if (!formatoVideo()) {
+      sayOnTheButton(button, "storyNoVideo");
+      return Promise.reject({ code: "NO_VIDEO" });
+    }
+    var firma = firmaDelVideo();
+    if (ultimoVideo && ultimoVideo.firma === firma) {
+      return Promise.resolve(ultimoVideo.blob);
+    }
+    var fine = preparando();
+    return Promise.resolve().then(filmato).then(function (blob) {
+      fine();
+      ultimoVideo = { firma: firma, blob: blob };
+      return blob;
+    }, function (errore) {
+      fine();
+      if (!errore || errore.code !== "CANCELLED") {
+        sayOnTheButton(button, "storyFailed");
+      }
+      throw errore && errore.code ? errore : { code: "FAILED" };
+    });
+  }
+
+  /* Gli scarti che il bottone ha gia' detto, o che non hanno niente da dire. */
+  function giaDetto(errore) {
+    var code = errore && errore.code;
+    return code === "NO_VIDEO" || code === "BUSY" || code === "CANCELLED" || code === "FAILED";
+  }
+
+  /*
    * «Salva l'immagine» (01/11, Luca dall'iPhone: «non permette di salvare l'immagine nel telefono, non la fa scaricare»). Un
    * <a download> non porta l'immagine fra le foto: nell'app non succede niente, e in Safari su iPhone finisce, se ci arriva,
    * fra i file scaricati.
@@ -2060,28 +2463,31 @@
   function salva(event) {
     var bottone = event && event.currentTarget;
     if (nativeImage()) {
-      shareFromThePhone("save", bottone, function () { saveFromTheBrowser(); });
+      shareFromThePhone("save", bottone, function () { saveFromTheBrowser(bottone); });
       return;
     }
-    saveFromTheBrowser();
+    saveFromTheBrowser(bottone);
   }
 
-  function saveFromTheBrowser() {
+  function saveFromTheBrowser(button) {
     if (salvaDalFoglio()) {
-      shareFromTheBrowser();
+      shareFromTheBrowser(button);
       return;
     }
-    immagine().then(function (blob) {
+    var fatto = conVideo() ? preparaIlVideo(button) : immagine();
+    fatto.then(function (blob) {
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "myono.jpg";
+      a.download = nuovoFile(blob).name;
       document.body.appendChild(a);
       a.click();
       a.remove();
       // Rilasciato subito: un object URL vive finche' vive il documento, e un atleta che prova
       // cinque foto ne lascerebbe cinque interi in memoria.
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }).catch(function () {
+      // Il bottone l'ha gia' detto (preparaIlVideo, sayOnTheButton), o era un secondo tocco.
     });
   }
 
@@ -2091,27 +2497,37 @@
     var nellApp = !!(capacitor && typeof capacitor.isNativePlatform === "function" && capacitor.isNativePlatform());
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
       || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    return (nellApp || ios) && !!navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] });
+    var prova = conVideo() ? new Blob([], { type: (formatoVideo() || "video/mp4").split(";")[0] }) : new Blob();
+    return (nellApp || ios) && !!navigator.canShare && navigator.canShare({ files: [nuovoFile(prova)] });
   }
 
   function condividiNativo(event) {
     var bottone = event && event.currentTarget;
     if (nativeImage()) {
-      shareFromThePhone("share", bottone, shareFromTheBrowser);
+      shareFromThePhone("share", bottone, function () { shareFromTheBrowser(bottone); });
       return;
     }
-    shareFromTheBrowser();
+    shareFromTheBrowser(bottone);
   }
 
-  function shareFromTheBrowser() {
+  function shareFromTheBrowser(button) {
     // La WebView di Android non ha navigator.share: senza, un TypeError fuori dal catch (revisione del 27/11).
     if (typeof navigator.share !== "function") {
       return;
     }
-    immagine().then(function (blob) {
-      navigator.share({ files: [nuovoFile(blob)] }).catch(function () {
+    var fatto = conVideo() ? preparaIlVideo(button) : immagine();
+    fatto.then(function (blob) {
+      var file = nuovoFile(blob);
+      // Safari vuole il tocco ancora «vivo»: dopo la registrazione non c'e' piu', e rifiuta. Il video resta pronto
+      // (ultimoVideo), e il bottone dice di toccare ancora: il secondo tocco lo condivide subito, dentro il tocco.
+      return navigator.share({ files: [file] }).catch(function (errore) {
+        if (errore && errore.name === "NotAllowedError" && file.type.indexOf("video/") === 0) {
+          sayOnTheButton(button, "storyAgain");
+        }
         // Annullare la condivisione non e' un errore, e non ha niente da dire all'atleta.
       });
+    }).catch(function () {
+      // Il bottone l'ha gia' detto (preparaIlVideo), o era un secondo tocco.
     });
   }
 
@@ -2137,7 +2553,8 @@
     if (button) {
       button.dataset.storyBusy = "1";
     }
-    immagine().then(function (blob) {
+    var isVideo = conVideo();
+    (isVideo ? preparaIlVideo(button) : immagine()).then(function (blob) {
       return new Promise(function (resolve, reject) {
         var reader = new FileReader();
         reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
@@ -2145,14 +2562,25 @@
         reader.readAsDataURL(blob);
       });
     }).then(function (data) {
-      return plugin.shareImage({ mode: mode, data: data });
+      // Il video con il suo comando (05/12): un'app di prima non lo conosce e risponde UNIMPLEMENTED, come sotto.
+      return isVideo ? plugin.shareVideo({ mode: mode, data: data }) : plugin.shareImage({ mode: mode, data: data });
     }).then(function (answer) {
       if (mode === "save" && answer && answer.done) {
-        sayOnTheButton(button, "storySaved");
+        sayOnTheButton(button, isVideo ? "storyVideoSaved" : "storySaved");
       }
     }).catch(function (error) {
       var code = error && error.code;
+      // Il bottone ha gia' detto com'e' andata la registrazione, o era un secondo tocco, o il foglio si e' chiuso.
+      if (giaDetto(error)) {
+        return;
+      }
       if (code === "UNIMPLEMENTED") {
+        // Un'app di prima non sa salvare un video: la strada del browser nell'app non lo salva (Android) o vuole un tocco che
+        // non c'e' piu' (iPhone), quindi il bottone dice di aggiornare l'app invece di registrare una seconda volta.
+        if (isVideo) {
+          sayOnTheButton(button, "storyOldApp");
+          return;
+        }
         otherwise();
         return;
       }
@@ -2177,6 +2605,8 @@
     clearTimeout(button.storyTimer);
     button.storyTimer = setTimeout(function () {
       button.textContent = button.dataset.storyWords;
+      // Via, o ogni cambio dopo (una foto al posto del video) troverebbe le parole di allora (revisione del 05/12).
+      delete button.dataset.storyWords;
     }, 2500);
   }
 })();

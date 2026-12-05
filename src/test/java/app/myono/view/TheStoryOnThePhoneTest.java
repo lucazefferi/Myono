@@ -60,9 +60,11 @@ class TheStoryOnThePhoneTest {
     void savingReachesThePhotos() throws IOException {
         String script = script();
         assertThat(function(script, "salva")).as("nell'app prima il comando del telefono (27/11), poi la strada del browser")
-                .contains("if (nativeImage())").contains("shareFromThePhone(\"save\"").contains("saveFromTheBrowser()");
+                .contains("if (nativeImage())").contains("shareFromThePhone(\"save\"").contains("saveFromTheBrowser(bottone)");
+        // Il bottone viaggia fino in fondo dal 05/12: con un video sotto e' lui che dice «Preparo il video…».
         assertThat(function(script, "saveFromTheBrowser")).contains("if (salvaDalFoglio())")
-                .contains("shareFromTheBrowser()").contains("a.download = \"myono.jpg\"");
+                .contains("shareFromTheBrowser(button)").contains("a.download = nuovoFile(blob).name");
+        assertThat(function(script, "nuovoFile")).contains("\"myono.jpg\"").contains("\"myono.mp4\"");
         assertThat(function(script, "salvaDalFoglio")).contains("iPhone|iPad|iPod").contains("isNativePlatform")
                 .contains("navigator.canShare");
     }

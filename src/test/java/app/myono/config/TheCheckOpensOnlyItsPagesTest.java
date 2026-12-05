@@ -15,7 +15,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class TheCheckOpensOnlyItsPagesTest {
 
     private static final String SEMPRE = "default-src 'self'; script-src 'self'; style-src 'self'; "
-            + "img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; "
+            + "img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+            + "base-uri 'self'; "
             + "form-action 'self'";
 
     private static String policyOf(String method, String path) {

@@ -1106,6 +1106,11 @@ informativo senza vendor lock-in.
 > «Salva» la mette in Immagini/Myono e «Condividi» apre la scelta di Android. Il bottone dice «Immagine salvata», o che le
 > Foto non sono consentite, o di riprovare; su Android 9 che serve Android 10. Serve l'app nuova; un'app di prima fa come prima (`docs/DECISIONI.md`, 2026-11-27
 > (6)).
+> **[v4.711] (2026-12-05)** **La cartolina prende anche un video come sfondo**: «Scegli una foto o un video». Il video sta
+> dove stava la foto, muto e in loop, con la stessa posa; le cifre, il nome, il marchio e i comandi sono quelli di sempre.
+> «Salva il video» registra la cartolina mentre il video scorre, al più 15 secondi, senza audio (MP4 dove il telefono lo fa,
+> altrimenti WebM); intanto i bottoni dicono «Preparo il video…». Nell'app lo salva o lo condivide il telefono (`shareVideo`),
+> con l'app nuova. Il video, come la foto, non lascia il telefono (`docs/DECISIONI.md`, 2026-12-05).
 > **[v4.537] (2026-11-12)** **La cartolina parte già fatta, e le scelte si aprono da «Modifica la card»**: pulito, logo
 > chiaro a destra, scritte chiare, in riga, al centro; il nome dell'allenamento, i «Rimetti» e le sei righe di scelte in una
 > piega che si apre e si richiude con un bottone (`docs/DECISIONI.md`, 2026-11-12 (5)).
@@ -5124,7 +5129,7 @@ come header tramite listener `htmx:configRequest`.
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';
-  img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none';
+  img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none';
   base-uri 'self'; form-action 'self'
   (su /register, /register/expired, /login, /login/throttled e /login/refused: script-src 'self' https://challenges.cloudflare.com
    e frame-src https://challenges.cloudflare.com, per la verifica di Turnstile)
@@ -5133,6 +5138,10 @@ X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
 Permissions-Policy: microphone=(self), geolocation=(), camera=()
 ```
+
+> **[v4.711] (2026-12-05)** `media-src 'self' blob:` è nuova: il video scelto come sfondo della cartolina si legge come `blob:`
+> dal file dell'atleta. Prima la politica non aveva `media-src` (`docs/DECISIONI.md`, 2026-12-05).
+
 
 > **[v4.583] (2026-11-21)** Anche l'accesso apre la CSP a Turnstile: il widget compare lì oltre i dieci tentativi della rete in
 > un quarto d'ora (§7.2, DECISIONI 2026-11-21 (6) «Turnstile anche sull'accesso»).

@@ -329,6 +329,68 @@ class MyonoHealthPlugin : Plugin() {
         }
     }
 
+    /**
+     * La cartolina con un video sotto (05/12, Luca: «basta mettere video sullo sfondo anziché foto»), come shareImage: solo la
+     * pagina fidata, solo un MP4 («ftyp» dopo i primi quattro byte) o un WebM (1A 45 DF A3: la WebView che non registra MP4),
+     * al piu' 40 MB. Va in Film/Myono con MediaStore, da Android 10 senza permessi; «share» lo manda poi dalla stessa riga.
+     */
+    @PluginMethod
+    fun shareVideo(call: PluginCall) {
+        val mode = call.getString("mode")
+        if (mode != "save" && mode != "share") { call.reject("Unknown mode", "MODE"); return }
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { call.reject("Not on this Android", "UNAVAILABLE"); return@runOnUiThread }
+            Thread {
+                val text = call.getString("data")
+                // Senza memoria per decodificarlo il video non si salva, e l'app resta aperta.
+                val bytes = try {
+                    if (text == null || text.length > 56_000_000) null else Base64.decode(text, Base64.DEFAULT)
+                } catch (_: IllegalArgumentException) { null } catch (_: OutOfMemoryError) { null }
+                val mp4 = bytes != null && bytes.size > 12 && bytes[4] == 'f'.code.toByte() && bytes[5] == 't'.code.toByte() &&
+                    bytes[6] == 'y'.code.toByte() && bytes[7] == 'p'.code.toByte()
+                val webm = bytes != null && bytes.size > 12 && bytes[0] == 0x1A.toByte() && bytes[1] == 0x45.toByte() &&
+                    bytes[2] == 0xDF.toByte() && bytes[3] == 0xA3.toByte()
+                if (bytes == null || bytes.size > 40_000_000 || (!mp4 && !webm)) {
+                    call.reject("Not a video", "VIDEO")
+                    return@Thread
+                }
+                val type = if (mp4) "video/mp4" else "video/webm"
+                val resolver = context.contentResolver
+                val values = ContentValues().apply {
+                    put(MediaStore.Video.Media.DISPLAY_NAME, "myono-${System.currentTimeMillis()}.${if (mp4) "mp4" else "webm"}")
+                    put(MediaStore.Video.Media.MIME_TYPE, type)
+                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Myono")
+                    put(MediaStore.Video.Media.IS_PENDING, 1)
+                }
+                val uri = try {
+                    resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+                } catch (_: Exception) { null }
+                if (uri == null) { call.reject("Not saved", "FAILED"); return@Thread }
+                val written = try {
+                    resolver.openOutputStream(uri)?.use { it.write(bytes); true } ?: false
+                } catch (_: Exception) { false }
+                if (!written) {
+                    try { resolver.delete(uri, null, null) } catch (_: Exception) { }
+                    call.reject("Not saved", "FAILED")
+                    return@Thread
+                }
+                try {
+                    resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+                } catch (_: Exception) { }
+                if (mode == "save") { call.resolve(JSObject().put("done", true)); return@Thread }
+                activity.runOnUiThread {
+                    try {
+                        val send = Intent(Intent.ACTION_SEND).setType(type)
+                            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        activity.startActivity(Intent.createChooser(send, null))
+                    } catch (_: Exception) { }
+                    call.resolve(JSObject().put("done", true))
+                }
+            }.start()
+        }
+    }
+
     /** Lo stato del permesso delle notifiche: concesso, negato (spente dalle impostazioni), o da chiedere. */
     @PluginMethod
     fun notificationStatus(call: PluginCall) {
