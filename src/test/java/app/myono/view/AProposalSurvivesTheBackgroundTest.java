@@ -48,6 +48,9 @@ class AProposalSurvivesTheBackgroundTest {
     private final Queue<Runnable> waiting = new ArrayDeque<>();
     private final Executor later = waiting::add;
 
+    /** L'id del poller, come lo manda htmx in HX-Target: lo stesso del template, che la prova legge sulla pagina resa. */
+    private static final String POLL = "plan-create-poll";
+
     @BeforeEach
     void italian() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
@@ -100,24 +103,72 @@ class AProposalSurvivesTheBackgroundTest {
 
         assertThat(view).isEqualTo("fragments/plan-create :: steps");
         verify(server.builder, never()).propose(any(), any());
-        assertThat(steps(asked)).as("l'attesa che chiede se è pronta")
-                .contains("hx-get=\"/plans/new/draft/ready\"").contains("Myono sta lavorando alla tua scheda");
+        String waiting = steps(asked);
+        assertThat(waiting).as("l'attesa, con il poller che chiede se è pronta")
+                .contains("id=\"plan-create-poll\"").contains("hx-get=\"/plans/new/draft/ready\"")
+                .contains("Myono sta lavorando alla tua scheda");
+        assertThat(waiting).as("la barra vera, dal passo vero").contains("id=\"proposal-progress\"")
+                .contains("Leggo il tuo profilo").contains("0%").contains("fill-5");
+        assertThat(waiting).as("nell'attesa del lavoro niente frasi che girano: ripartivano a ogni giro")
+                .doesNotContain("proposal-wait-doing");
 
         ExtendedModelMap early = new ExtendedModelMap();
-        server.controller.draftReady(early, session);
-        assertThat(steps(early)).as("ancora in corso: di nuovo l'attesa").contains("hx-get=\"/plans/new/draft/ready\"");
+        MockHttpServletResponse polled = new MockHttpServletResponse();
+        String pollView = server.controller.draftReady(POLL, early, session, polled);
+        assertThat(pollView).as("ancora in corso: il poller e la barra, non l'attesa intera")
+                .isEqualTo("fragments/plan-create :: draftPolled");
+        String poll = TemplatePages.view(pollView, new HashMap<>(early));
+        assertThat(poll).contains("id=\"plan-create-poll\"").contains("hx-swap-oob=\"true\"")
+                .contains("id=\"proposal-progress\"").doesNotContain("proposal-wait-inner");
+        assertThat(polled.getHeader("HX-Retarget")).isNull();
 
         runTheWork();
         ExtendedModelMap ready = new ExtendedModelMap();
-        server.controller.draftReady(ready, session);
+        MockHttpServletResponse arrived = new MockHttpServletResponse();
+        assertThat(server.controller.draftReady(POLL, ready, session, arrived))
+                .isEqualTo("fragments/plan-create :: steps");
+        assertThat(arrived.getHeader("HX-Retarget")).as("la proposta prende il posto dei passi, non del poller")
+                .isEqualTo("#plan-create-steps");
+        assertThat(arrived.getHeader("HX-Reswap")).isEqualTo("outerHTML");
         String page = steps(ready);
         assertThat(Pattern.compile("class=\"gym-tab\"").matcher(page).results().count()).isEqualTo(3);
         assertThat(page).doesNotContain("hx-get=\"/plans/new/draft/ready\"");
         assertThat(session.getAttribute("gymBuilderProposal")).as("la proposta in sessione, come prima").isNotNull();
 
         ExtendedModelMap again = new ExtendedModelMap();
-        server.controller.draftReady(again, session);
+        MockHttpServletResponse gone = new MockHttpServletResponse();
+        server.controller.draftReady(POLL, again, session, gone);
         assertThat(steps(again)).as("presa una volta sola").contains("La proposta non c&#39;è più");
+        assertThat(gone.getHeader("HX-Retarget")).isEqualTo("#plan-create-steps");
+    }
+
+    @Test
+    @DisplayName("una pagina aperta prima del rilascio, che puntava ai passi, riceve i passi interi e al giro dopo il poller")
+    void aPageFromBeforeGetsTheWholeSteps() {
+        GymPages.Server server = server();
+        MockHttpSession session = new MockHttpSession();
+        server.controller.draftPlan(new AthleteIntakeForm(), threeDays(), "true", new ExtendedModelMap(), session,
+                new MockHttpServletResponse());
+
+        ExtendedModelMap old = new ExtendedModelMap();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        assertThat(server.controller.draftReady("plan-create-steps", old, session, response))
+                .isEqualTo("fragments/plan-create :: steps");
+        assertThat(response.getHeader("HX-Retarget")).isNull();
+        assertThat(steps(old)).contains("id=\"plan-create-poll\"").contains("id=\"proposal-progress\"");
+
+        runTheWork();
+        ExtendedModelMap ready = new ExtendedModelMap();
+        server.controller.draftReady("plan-create-steps", ready, session, new MockHttpServletResponse());
+        assertThat(Pattern.compile("class=\"gym-tab\"").matcher(steps(ready)).results().count()).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("nelle attese di un bottone restano le frasi che girano, senza la barra: la richiesta non dice a che punto è")
+    void aButtonsWaitHasNoBar() {
+        String screen = TemplatePages.view("fragments/proposal-wait :: screen(waitId='gym-revise-wait')", new HashMap<>());
+        assertThat(screen).contains("proposal-wait-doing").contains("Leggo il tuo profilo")
+                .doesNotContain("proposal-progress");
     }
 
     @Test

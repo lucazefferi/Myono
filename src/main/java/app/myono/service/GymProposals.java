@@ -50,10 +50,17 @@ public class GymProposals {
 
         private final GymBrief brief;
         private final CompletableFuture<GymDraft> answer;
+        private final GymProgress progress;
 
-        Job(GymBrief brief, CompletableFuture<GymDraft> answer) {
+        Job(GymBrief brief, CompletableFuture<GymDraft> answer, GymProgress progress) {
             this.brief = brief;
             this.answer = answer;
+            this.progress = progress;
+        }
+
+        /** A che punto è, per la barra dell'attesa (05/12): i passi veri del lavoro, {@link GymProgress}. */
+        public GymProgress.Shown progress() {
+            return progress.shown();
         }
 
         /** Quello che la pagina aveva chiesto, da rimettere con la proposta. */
@@ -93,6 +100,7 @@ public class GymProposals {
                 return running;
             }
             CompletableFuture<GymDraft> answer;
+            GymProgress progress = GymProgress.forAJob();
             // La lingua della pagina viaggia con il lavoro: chi scrive la proposta la legge dalla richiesta
             // (AthleteLanguage), e il thread del lavoro non ne ha una. FOTOGRAFATA QUI, non il contesto della
             // richiesta: quello la legge dalla richiesta quando gli si chiede, e il lavoro gli chiedeva a richiesta
@@ -102,7 +110,7 @@ public class GymProposals {
             Supplier<GymDraft> inTheLanguage = () -> {
                 org.springframework.context.i18n.LocaleContextHolder.setLocaleContext(language);
                 try {
-                    return design.get();
+                    return GymProgress.during(progress, design);
                 } finally {
                     org.springframework.context.i18n.LocaleContextHolder.resetLocaleContext();
                 }
@@ -116,7 +124,7 @@ public class GymProposals {
                 log.warn("A gym proposal was refused for user {}: the queue is full", id);
                 answer = CompletableFuture.completedFuture(GymDraft.problem("plan.write.error.busy"));
             }
-            return new Job(brief, answer);
+            return new Job(brief, answer, progress);
         });
     }
 
@@ -127,6 +135,11 @@ public class GymProposals {
             jobs.asMap().remove(userId, job);
         }
         return Optional.ofNullable(job);
+    }
+
+    /** A che punto è la proposta dell'atleta, senza prenderla: la pagina riaperta mostra la barra dov'era. */
+    public Optional<GymProgress.Shown> progressOf(UUID userId) {
+        return Optional.ofNullable(jobs.getIfPresent(userId)).map(Job::progress);
     }
 
     /** Se l'atleta ha una proposta in corso o da prendere: la pagina riaperta la aspetta. */

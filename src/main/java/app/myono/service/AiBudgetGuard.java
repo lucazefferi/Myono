@@ -1560,6 +1560,21 @@ public class AiBudgetGuard {
     }
 
     /**
+     * Quanti dei token in uscita sono ragionamento, dal blocco usage del fornitore ({@code reasoning_tokens}; la Responses API
+     * lo scrive in {@code ResponsesChatModel.usage}). Per il registro delle schede (05/12, {@code GymDesigner}): il tempo di
+     * una chiamata che ragiona è quasi tutto lì.
+     *
+     * @return i token di ragionamento, o null quando la risposta non lo dice
+     */
+    static Integer reasoningTokensOf(org.springframework.ai.chat.metadata.Usage usage) {
+        if (usage != null && usage.getNativeUsage() instanceof com.openai.models.completions.CompletionUsage provider) {
+            return provider.completionTokensDetails().flatMap(details -> details.reasoningTokens()).map(Long::intValue)
+                    .orElse(null);
+        }
+        return null;
+    }
+
+    /**
      * Quello che è costato un embedding con una riga sua (la nota corretta dall'atleta, {@code MemoryService.editNote}): i
      * token in entrata, nessuna uscita, senza modello - un embedding costa meno di un completamento, e il mese in dollari lo
      * conta al prezzo del modello della chat, per eccesso. Fino al 22/11 la riga non li scriveva: pesava la stima di una

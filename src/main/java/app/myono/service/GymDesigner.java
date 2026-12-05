@@ -130,6 +130,18 @@ public class GymDesigner {
     /** Il livello di ragionamento di chi progetta le schede: {@code app.ai.reasoning.cards-design}, medio di partenza (05/12). */
     private String reasoningEffort = CARDS_REASONING;
 
+    /**
+     * Una scheda sola in due metà insieme ({@link #inParts}, 05/12): {@code app.ai.cards.single-in-parts}, acceso di partenza.
+     * Spento ({@code APP_AI_CARDS_SINGLE_IN_PARTS=false} su Railway) torna la chiamata sola della v1.25.51, senza un rilascio.
+     */
+    private boolean singleInParts = true;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setSingleInParts(
+            @org.springframework.beans.factory.annotation.Value("${app.ai.cards.single-in-parts:true}") boolean on) {
+        this.singleInParts = on;
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     void setReasoningEffort(
             @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards-design:medium}") String effort) {
@@ -166,7 +178,7 @@ public class GymDesigner {
      */
     public GymDraft design(UUID userId, GymBrief brief, List<String> week, List<String> alongside) {
         String request = requestBlock(brief, week, alongside);
-        return designFrom(userId, brief, request, request);
+        return designFrom(userId, brief, request, request, true);
     }
 
     /**
@@ -181,7 +193,7 @@ public class GymDesigner {
      */
     public GymDraft revise(UUID userId, GymBrief brief, List<GymCard> before, String change, List<String> week) {
         String request = requestBlock(brief, week, List.of());
-        return designFrom(userId, brief, request, request + revisionBlock(before, change));
+        return designFrom(userId, brief, request, request + revisionBlock(before, change), false);
     }
 
     /** Le schede di prima per il coach, una riga per scheda: gli id, le serie, le ripetizioni e il recupero. */
@@ -210,8 +222,14 @@ public class GymDesigner {
         return text.toString();
     }
 
-    /** La proposta da una richiesta: la chiamata, le correzioni, gli esercizi chiesti, la scheda finita e i controlli. */
-    private GymDraft designFrom(UUID userId, GymBrief brief, String request, String firstAsk) {
+    /**
+     * La proposta da una richiesta: la chiamata, le correzioni, gli esercizi chiesti, la scheda finita e i controlli.
+     *
+     * @param fresh una proposta nuova; una rifatta su quella di prima ({@link #revise}) con una scheda sola resta una chiamata
+     *              sola, perché le due metà non vedrebbero insieme la scheda da tenere com'era
+     */
+    private GymDraft designFrom(UUID userId, GymBrief brief, String request, String firstAsk, boolean fresh) {
+        GymProgress progress = GymProgress.current();
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
             return GymDraft.problem("plan.write.error.unavailable");
@@ -224,9 +242,18 @@ public class GymDesigner {
         IntakePrompt.appendTo(athlete, users.getIntake(userId));
         portrait.appendTo(athlete, userId, clock.today(userId), clock.zoneOf(userId));
         long started = System.nanoTime();
-        Answer designed = brief.cards() <= 1
-                ? ask(userId, client, system, athlete + firstAsk, MAX_REPLY_TOKENS)
-                : inParallel(userId, client, system, athlete + firstAsk, brief.cards());
+        boolean halves = brief.cards() <= 1 && fresh && singleInParts;
+        progress.shape(brief.cards() > 1 || halves, brief.cards() > 1 || halves);
+        Answer designed;
+        if (brief.cards() > 1) {
+            designed = inParallel(userId, client, system, athlete + firstAsk, brief.cards(), progress);
+        } else if (halves) {
+            designed = inParts(userId, client, system, athlete + firstAsk, progress);
+        } else {
+            progress.writing(1);
+            designed = ask(userId, client, system, athlete + firstAsk, MAX_REPLY_TOKENS, "card");
+        }
+        progress.checking();
         log.info("Gym cards for user {}: {} card(s) designed in {} ms", userId, brief.cards(),
                 (System.nanoTime() - started) / 1_000_000);
         if (designed.failed()) {
@@ -248,7 +275,8 @@ public class GymDesigner {
             // Pochi per volta: la risposta ha un tetto di token, e una risposta tagliata non cambia niente.
             List<Fault> asked = faults.subList(0, Math.min(faults.size(), MOST_REPAIRED_AT_ONCE));
             log.info("Gym cards for user {}: asking to replace {} exercise(s), round {}", userId, asked.size(), round + 1);
-            Answer repaired = ask(userId, client, system, repairRequest(reading, asked, request), MAX_REPAIR_TOKENS);
+            Answer repaired = ask(userId, client, system, repairRequest(reading, asked, request), MAX_REPAIR_TOKENS,
+                    "repair");
             if (repaired.failed()) {
                 break;
             }
@@ -259,7 +287,8 @@ public class GymDesigner {
         List<String> missing = check.missing(reading, allowed);
         if (!missing.isEmpty()) {
             log.info("Gym cards for user {}: asking to add {} exercise(s) the athlete asked for", userId, missing.size());
-            Answer added = ask(userId, client, system, additionRequest(reading, missing, request), MAX_REPAIR_TOKENS);
+            Answer added = ask(userId, client, system, additionRequest(reading, missing, request), MAX_REPAIR_TOKENS,
+                    "addition");
             if (!added.failed()) {
                 reading = withAdditions(reading, missing, added.text());
             }
@@ -309,8 +338,10 @@ public class GymDesigner {
     /**
      * Una chiamata al modello sotto il guardiano dei costi: il permesso, il posto, la prenotazione, la spesa scritta. Le
      * istruzioni le chiude qui, per ogni chiamata, quello che Myono non dice e il confine sulla salute.
+     *
+     * @param step il nome del passo nel registro, con i tempi e i token ({@link #logTheCall})
      */
-    private Answer ask(UUID userId, ChatClient client, String instructions, String user, int maxTokens) {
+    private Answer ask(UUID userId, ChatClient client, String instructions, String user, int maxTokens, String step) {
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal != null) {
             return new Answer(null, switch (refusal) {
@@ -329,6 +360,7 @@ public class GymDesigner {
             if (reservation.refused()) {
                 return new Answer(null, "plan.write.error.busy");
             }
+            long began = System.nanoTime();
             ChatResponse response = client.prompt()
                     // Il ragionamento delle schede, alto (04/12): OpenAiChatOptions porta il livello, ChatOptions no.
                     .options(org.springframework.ai.openai.OpenAiChatOptions.builder().maxTokens(maxTokens)
@@ -338,6 +370,7 @@ public class GymDesigner {
                     .call()
                     .chatResponse();
             budget.recordSpend(reservation.callId(), response);
+            logTheCall(userId, step, began, response);
             return new Answer(ModelReply.text(response), null);
         } catch (RuntimeException e) {
             log.warn("Designing the gym cards failed for user {}: {}", userId, e.toString());
@@ -345,6 +378,19 @@ public class GymDesigner {
         } finally {
             budget.releaseCallSlot(userId);
         }
+    }
+
+    /**
+     * Il tempo e i token di una chiamata nel registro (05/12, Luca: «misura i token»): una scheda sola chiedeva 63 secondi, e il
+     * registro diceva solo il totale. Quanto è ragionamento e quanto è risposta lo dice il fornitore; una riga per chiamata,
+     * senza niente dell'atleta oltre al suo id.
+     */
+    private static void logTheCall(UUID userId, String step, long began, ChatResponse response) {
+        var usage = response == null || response.getMetadata() == null ? null : response.getMetadata().getUsage();
+        log.info("Gym call {} for user {}: {} ms, {} tokens in ({} cached), {} out ({} reasoning)", step, userId,
+                (System.nanoTime() - began) / 1_000_000, usage == null ? null : usage.getPromptTokens(),
+                AiBudgetGuard.cachedTokensOf(usage), usage == null ? null : usage.getCompletionTokens(),
+                AiBudgetGuard.reasoningTokensOf(usage));
     }
 
     // ---------- le schede in parallelo ----------
@@ -361,9 +407,11 @@ public class GymDesigner {
      * <p>Il giorno e il nome di ogni scheda sono quelli dello scheletro: due chiamate che non si vedono non possono
      * accordarsi su un giorno. Una chiamata che fallisce fa fallire la proposta, con la sua frase.
      */
-    private Answer inParallel(UUID userId, ChatClient client, String system, String asked, int count) {
+    private Answer inParallel(UUID userId, ChatClient client, String system, String asked, int count,
+            GymProgress progress) {
         long started = System.nanoTime();
-        Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS);
+        progress.planning();
+        Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS, "skeleton");
         if (planned.failed()) {
             return planned;
         }
@@ -374,6 +422,7 @@ public class GymDesigner {
         }
         log.info("Gym cards for user {}: skeleton in {} ms", userId, (System.nanoTime() - started) / 1_000_000);
         List<List<Integer>> groups = groupsOf(count);
+        progress.writing(groups.size());
         java.util.Map<String, String> context = org.slf4j.MDC.getCopyOfContextMap();
         List<java.util.concurrent.Future<Answer>> parts = new ArrayList<>();
         try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
@@ -384,7 +433,9 @@ public class GymDesigner {
                         org.slf4j.MDC.setContextMap(context);
                     }
                     try {
-                        return ask(userId, client, system, request, MAX_PART_TOKENS);
+                        Answer answer = ask(userId, client, system, request, MAX_PART_TOKENS, "part");
+                        progress.partDone();
+                        return answer;
                     } finally {
                         org.slf4j.MDC.clear();
                     }
@@ -513,6 +564,203 @@ public class GymDesigner {
                 cards.add(card);
             }
         }
+        for (String field : List.of("unwanted", "wanted", "zones", "asked")) {
+            if (skeleton.has(field)) {
+                whole.set(field, skeleton.path(field));
+            }
+        }
+        return whole.toString();
+    }
+
+    // ---------- una scheda in due metà ----------
+
+    /**
+     * Una scheda sola, in due metà scritte insieme (05/12, Luca: «Fai 3 ma devi essere assolutamente certo al massimo che non
+     * crei problemi», dopo i 63 secondi di una scheda in una chiamata sola). Come per più schede: una chiamata breve decide la
+     * scheda - il nome, il giorno, cosa allena, e le due metà nell'ordine in cui si fanno, con cosa allena ognuna, quanti
+     * esercizi ha e quali esercizi chiesti le toccano - e poi le due metà si scrivono insieme, ognuna con il piano intero
+     * davanti. Le risposte si rimettono nella forma di una scheda sola ({@link #mergedHalves}) e i controlli dopo sono quelli
+     * di sempre: un esercizio che finisce in tutte e due le metà è un doppione, e il coach lo cambia come ogni altro.
+     *
+     * <p><b>Mai peggio di prima.</b> Uno scheletro che non si legge, o delle metà che non si leggono, non fanno fallire la
+     * proposta: si torna alla chiamata sola, che è la strada della v1.25.51. Un rifiuto del guardiano dei costi o un fornitore
+     * che non risponde restano quello che erano, con la loro frase: rifarli subito non cambierebbe la risposta.
+     */
+    private Answer inParts(UUID userId, ChatClient client, String system, String asked, GymProgress progress) {
+        long started = System.nanoTime();
+        progress.planning();
+        Answer planned = ask(userId, client, system, asked + halvesRequest(), MAX_SKELETON_TOKENS, "skeleton");
+        if (planned.failed()) {
+            return planned;
+        }
+        JsonNode skeleton = halvesOf(planned.text());
+        if (skeleton == null) {
+            log.info("Gym cards for user {}: the card's halves were not usable, one call instead", userId);
+            return oneCall(userId, client, system, asked, progress);
+        }
+        log.info("Gym cards for user {}: halves planned in {} ms", userId, (System.nanoTime() - started) / 1_000_000);
+        progress.writing(2);
+        java.util.Map<String, String> context = org.slf4j.MDC.getCopyOfContextMap();
+        List<java.util.concurrent.Future<Answer>> halves = new ArrayList<>();
+        try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int half = 0; half < 2; half++) {
+                String request = asked + halfRequest(skeleton, half);
+                halves.add(pool.submit(() -> {
+                    if (context != null) {
+                        org.slf4j.MDC.setContextMap(context);
+                    }
+                    try {
+                        Answer answer = ask(userId, client, system, request, MAX_PART_TOKENS, "half");
+                        progress.partDone();
+                        return answer;
+                    } finally {
+                        org.slf4j.MDC.clear();
+                    }
+                }));
+            }
+            List<String> replies = new ArrayList<>();
+            for (java.util.concurrent.Future<Answer> half : halves) {
+                Answer answer = half.get(PART_WAIT.toSeconds(), java.util.concurrent.TimeUnit.SECONDS);
+                if (answer.failed()) {
+                    return answer;
+                }
+                replies.add(answer.text());
+            }
+            String whole = mergedHalves(skeleton, replies);
+            if (whole == null) {
+                log.info("Gym cards for user {}: the card's halves did not read, one call instead", userId);
+                return oneCall(userId, client, system, asked, progress);
+            }
+            return new Answer(whole, null);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new Answer(null, "plan.write.error.providerDown");
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+            log.warn("Designing the gym card in halves failed for user {}: {}", userId, e.toString());
+            return new Answer(null, "plan.write.error.providerDown");
+        }
+    }
+
+    /** La chiamata sola, come fino alla v1.25.51: il ripiego delle due metà. */
+    private Answer oneCall(UUID userId, ChatClient client, String system, String asked, GymProgress progress) {
+        progress.writing(1);
+        return ask(userId, client, system, asked, MAX_REPLY_TOKENS, "card");
+    }
+
+    /** Quanti esercizi può avere una metà, e quanti la scheda intera: la regola 4 del contratto. */
+    static final int FEWEST_IN_A_HALF = 1;
+    static final int FEWEST_IN_THE_CARD = 4;
+    static final int MOST_IN_THE_CARD = 9;
+
+    /** La richiesta dello scheletro di una scheda sola: tutte le scelte della scheda, e le due metà, nessun esercizio. */
+    static String halvesRequest() {
+        return "\nFIRST STEP - PLAN THE CARD, DO NOT WRITE THE EXERCISES YET. The card will be written in two halves at the"
+                + " same time, each by a coach who sees only your plan, so decide here everything that concerns the whole"
+                + " card: its name and day (rules 2 and 3), in \"trains\" what it trains and how, and in \"halves\" its two"
+                + " halves in the order they are done - the first with the main lifts, the second with what completes the"
+                + " card. For each half say in \"trains\" the muscles, the movement patterns and the kind of work it carries"
+                + " (not single exercises), in \"exercises\" how many exercises it has - together " + FEWEST_IN_THE_CARD
+                + " to " + MOST_IN_THE_CARD + ", as rule 4 and the rules on how many exercises say for this athlete and"
+                + " this time - and in \"wanted\" the catalogue ids of the exercises the athlete asked for that go in it"
+                + " (rule 7b). Read their words as rules 7, 7b, 7c and 7d say.\n"
+                + "ANSWER WITH THIS JSON AND NOTHING ELSE:\n"
+                + "{\"cards\":[{\"name\":\"...\",\"day\":\"MONDAY\",\"trains\":\"...\",\"halves\":["
+                + "{\"trains\":\"...\",\"exercises\":4,\"wanted\":[]},{\"trains\":\"...\",\"exercises\":3,\"wanted\":[]}]}],"
+                + "\"unwanted\":[],\"wanted\":[],\"zones\":[],"
+                + "\"asked\":{\"sets\":[],\"everySets\":null,\"restMin\":null,\"restMax\":null}}\n";
+    }
+
+    /**
+     * Lo scheletro di una scheda sola, o null quando non si legge: una scheda, due metà, ogni metà con almeno
+     * {@link #FEWEST_IN_A_HALF} esercizi e la scheda fra {@link #FEWEST_IN_THE_CARD} e {@link #MOST_IN_THE_CARD}.
+     */
+    JsonNode halvesOf(String reply) {
+        JsonNode root = skeletonOf(reply, 1);
+        if (root == null) {
+            return null;
+        }
+        JsonNode halves = root.path("cards").get(0).path("halves");
+        if (!halves.isArray() || halves.size() != 2) {
+            return null;
+        }
+        int together = 0;
+        for (JsonNode half : halves) {
+            int count = half.path("exercises").asInt(0);
+            if (count < FEWEST_IN_A_HALF) {
+                return null;
+            }
+            together += count;
+        }
+        return together >= FEWEST_IN_THE_CARD && together <= MOST_IN_THE_CARD ? root : null;
+    }
+
+    /** La richiesta di una metà: il piano intero, e la metà da scrivere con i suoi esercizi chiesti. */
+    static String halfRequest(JsonNode skeleton, int half) {
+        JsonNode card = skeleton.path("cards").get(0);
+        JsonNode halves = card.path("halves");
+        StringBuilder text = new StringBuilder("\nTHE CARD IS ALREADY PLANNED - BINDING, keep it as it is: \"")
+                .append(card.path("name").asString("")).append('"');
+        if (!card.path("day").asString("").isBlank()) {
+            text.append(", ").append(card.path("day").asString(""));
+        }
+        text.append(": ").append(card.path("trains").asString("")).append('\n');
+        for (int one = 0; one < halves.size(); one++) {
+            text.append(one == 0 ? "First" : "Second").append(" half, ").append(halves.get(one).path("exercises").asInt(0))
+                    .append(" exercises: ").append(halves.get(one).path("trains").asString("")).append('\n');
+        }
+        JsonNode mine = halves.get(half);
+        int count = mine.path("exercises").asInt(0);
+        text.append("\nNOW WRITE ONLY THE ").append(half == 0 ? "FIRST" : "SECOND").append(" HALF: exactly ").append(count)
+                .append(" exercise(s), in the order they are done, training what the plan says for this half - the other"
+                        + " half is written elsewhere at the same time, so do not use the exercises that belong to it.");
+        List<String> wanted = new ArrayList<>();
+        mine.path("wanted").forEach(id -> wanted.add(id.asString("")));
+        if (!wanted.isEmpty()) {
+            text.append(" These asked-for exercises go in this half: ").append(String.join(", ", wanted)).append('.');
+        }
+        text.append(half == 0
+                ? " Write \"why\" for the WHOLE card, both halves, as rule 6 says."
+                : " Leave \"why\" empty: it is written with the first half.");
+        text.append("\nAnswer with the same JSON, with exactly 1 card in \"cards\" holding only this half's exercises; this"
+                + " replaces rule 1 and the count of rule 4. Leave \"unwanted\", \"wanted\", \"zones\" and \"asked\" out:"
+                + " they are already read.\n");
+        return text.toString();
+    }
+
+    /**
+     * Le due metà come la risposta di una chiamata sola: una scheda con il nome e il giorno dello scheletro, il perché della
+     * prima metà (della seconda se la prima non l'ha scritto), gli esercizi della prima e poi quelli della seconda, e la
+     * lettura delle parole dello scheletro. Null quando una metà non si legge o non ha esercizi: allora si torna alla
+     * chiamata sola.
+     */
+    String mergedHalves(JsonNode skeleton, List<String> replies) {
+        tools.jackson.databind.node.ObjectNode whole = json.createObjectNode();
+        tools.jackson.databind.node.ObjectNode card = whole.putArray("cards").addObject();
+        JsonNode planned = skeleton.path("cards").get(0);
+        card.set("name", planned.path("name"));
+        if (planned.has("day")) {
+            card.set("day", planned.path("day"));
+        }
+        tools.jackson.databind.node.ArrayNode exercises = json.createArrayNode();
+        String why = "";
+        for (String reply : replies) {
+            JsonNode written;
+            try {
+                written = json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply)).path("cards").path(0);
+            } catch (Exception notJson) {
+                log.info("A half of the gym card was not usable JSON: {}", notJson.getClass().getSimpleName());
+                return null;
+            }
+            if (!written.path("exercises").isArray() || written.path("exercises").isEmpty()) {
+                return null;
+            }
+            written.path("exercises").forEach(exercises::add);
+            if (why.isBlank()) {
+                why = written.path("why").asString("");
+            }
+        }
+        card.put("why", why);
+        card.set("exercises", exercises);
         for (String field : List.of("unwanted", "wanted", "zones", "asked")) {
             if (skeleton.has(field)) {
                 whole.set(field, skeleton.path(field));
