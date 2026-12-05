@@ -42,6 +42,19 @@
     </div>
 
     <!--/*
+      La proposta che gira sul server (05/12, DA-FARE §123): l'attesa chiede fra due secondi se è pronta, e la risposta
+      prende il posto di tutto il blocco - di nuovo l'attesa, o la proposta. Una pagina riaperta mentre la proposta gira la
+      ritrova qui. Una GET: non porta i campi del modulo, che non servono più.
+    */-->
+    <div class="plan-create-pending" th:if="${draftPending}" role="status"
+         th:hx-get="@{/plans/new/draft/ready}" hx-trigger="load delay:2s"
+         hx-target="#plan-create-steps" hx-swap="outerHTML">
+        <p class="plan-create-wait waiting-wrap">
+            <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.createWizard.how.myono.waiting})}"></th:block>
+        </p>
+    </div>
+
+    <!--/*
       Perché questa scheda. Sta qui e non nella pagina perché è questo blocco a essere rimpiazzato:
       nella pagina resterebbe scritto anche sul modulo vuoto, dove non c'è nessuna proposta da
       spiegare.

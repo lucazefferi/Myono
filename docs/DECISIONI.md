@@ -1061,6 +1061,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 - 2026-12-04 (10) — Gli esercizi che l'atleta chiede sono nella scheda per forza, e chi progetta e legge le schede ragiona ad alto
 - 2026-12-05 (8) — La scheda di palestra non arrivava: il ragionamento alto riempiva il tetto e il JSON arrivava a metà
+- 2026-12-05 (9) — La proposta della scheda è un lavoro sul server, che la pagina riprende
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58554,3 +58555,28 @@ parallelo, per scendere verso i 20 secondi (sotto).
 - **La proposta non si scrive ancora mentre arriva**, e se l'app va in sottofondo la richiesta si perde (Luca, 05/12: *«se
   cambio app mettendola in background si ferma»*): è la richiesta sincrona di `/plans/new/draft`. Renderla un lavoro sul server
   che la pagina riprende è un cambiamento a parte, anche lui in `DA-FARE.md`.
+
+## 2026-12-05 (9) — La proposta della scheda è un lavoro sul server, che la pagina riprende
+
+**Il difetto, com'è stato detto.** Luca, 05/12: *«Ci mette ore a fare la proposta e se cambio app mettendola in background si
+ferma»*, e dopo: *«Me l'ha fatto 4 volte»*. Un collega ha obiettato che la scheda si fa sul server e non dovrebbe fermarsi. **Ha
+ragione sul server, e il registro lo dice**: i quattro tentativi delle 20:37-20:42 sono arrivati tutti in fondo (78-82 secondi,
+risposta 200), e tutti con la scheda tagliata dal ragionamento ((8) qui sopra): era quello a fermarli. Resta vera l'altra metà:
+la proposta era legata alla richiesta che la aspettava, fino a un minuto e mezzo. Una pagina ricaricata, o una connessione persa
+da un telefono in sottofondo, la perdeva dopo averla pagata; il registro non distingue questi casi, perché il server risponde
+comunque.
+
+**Cosa cambia.** Con lo script `POST /plans/new/draft` avvia la proposta in `GymProposals` e torna subito con l'attesa («Myono
+sta scrivendo le schede…»), che chiede `GET /plans/new/draft/ready` ogni due secondi: ancora in corso, di nuovo l'attesa;
+finita, la proposta come prima, in sessione e nella pagina. **Una proposta per atleta**: un secondo tocco mentre gira ritrova
+quella, e non ne paga un'altra; **la pagina riaperta la aspetta** (`draftPending` da `/plans/new`). La proposta finita si prende
+una volta e resta al più 15 minuti (Caffeine, al più 2.000 atleti). Il lavoro gira su un esecutore suo (`gym-proposal-`, 8 insieme,
+40 in attesa: oltre, «occupato»), con il registro della richiesta (MDC) e la lingua della pagina. Senza script la richiesta la
+aspetta, come prima. Prove: `AProposalSurvivesTheBackgroundTest`, rossa con la richiesta che aspetta.
+
+**Cosa non si fa, di proposito.**
+- **La proposta non sta nel database**: un rilascio la perde, e la pagina lo dice («La proposta non c'è più: chiedila di nuovo»).
+  Una tabella per una cosa che vive due minuti è più di quello che serve oggi.
+- **«Rifai la proposta» aspetta ancora nella richiesta**: la stessa strada vale anche per lei, quando servirà (`DA-FARE.md` §123).
+- **Niente notifica a proposta pronta**: chi torna nella pagina la trova; chi non torna la ritrova riaprendo la creazione guidata
+  entro 15 minuti.

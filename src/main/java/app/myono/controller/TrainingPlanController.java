@@ -161,6 +161,16 @@ public class TrainingPlanController {
     private final app.myono.service.PlanBookService book;
     /** Il Cestino (20/11): una scheda eliminata ci passa, e si ripristina per trenta giorni. */
     private final app.myono.service.TrashService trash;
+    /**
+     * Le proposte come lavoro sul server (05/12, DA-FARE §123): con lo script la richiesta avvia la proposta e la pagina la
+     * riprende ({@link #draftReady}). Senza, la proposta si aspetta nella richiesta, come prima.
+     */
+    private app.myono.service.GymProposals proposals;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setProposals(app.myono.service.GymProposals proposals) {
+        this.proposals = proposals;
+    }
 
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
@@ -447,6 +457,10 @@ public class TrainingPlanController {
         // le altre sedute, gli avvisi, cosa sa gia' Myono, e le scelte. Solo dove la strada di Myono
         // c'e': senza modello sono letture per una carta che non si disegna.
         if (writeAvailable) {
+            // Una proposta avviata e non ancora presa (05/12): la pagina riaperta la aspetta, invece di farla rifare.
+            if (proposals != null && proposals.has(userId) && !model.containsAttribute("draftPending")) {
+                model.addAttribute("draftPending", true);
+            }
             model.addAttribute("gymPage", builder.page(userId, LocaleContextHolder.getLocale()));
             model.addAttribute("gymSplits", GymSplit.values());
             model.addAttribute("gymFocuses", GymFocus.values());
@@ -494,7 +508,9 @@ public class TrainingPlanController {
      *
      * <p>Risponde in due modi, come ogni altra cosa qui dentro: il frammento dei passi per HTMX,
      * la pagina intera per un invio normale - che e' quello che fa il {@code formaction} del bottone
-     * quando JavaScript e' spento.
+     * quando JavaScript e' spento. Dal 05/12 con HTMX il frammento è l'attesa: la proposta gira sul server
+     * ({@link app.myono.service.GymProposals}) e la pagina la riprende da {@link #draftReady}; senza script la
+     * richiesta la aspetta, come prima.
      */
     @PostMapping("/plans/new/draft")
     public String draftPlan(@ModelAttribute AthleteIntakeForm intake, @ModelAttribute("gymForm") GymBriefForm gym,
@@ -521,8 +537,52 @@ public class TrainingPlanController {
         }
 
         GymBrief brief = read.brief();
-        GymDraft proposal = builder.propose(userId, brief);
         session.removeAttribute(BUILDER_PROPOSAL);
+        // Con lo script la proposta è un lavoro sul server (05/12): la richiesta torna subito con l'attesa, che chiede
+        // ogni due secondi se è pronta. Con la pagina ricaricata o la connessione persa la proposta non si perde.
+        if (htmx != null && proposals != null) {
+            proposals.start(userId, brief, () -> builder.propose(userId, brief));
+            model.addAttribute("draft", PlanDraftView.blank());
+            model.addAttribute("draftPending", true);
+            return PLAN_CREATE_STEPS;
+        }
+        showDraft(userId, brief, builder.propose(userId, brief), session, model);
+        if (htmx != null) {
+            return PLAN_CREATE_STEPS;
+        }
+        // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo: le
+        // tre carte, e scelta quella di Myono, da cui la proposta e' partita.
+        firstStep(userId, "coach", model);
+        return "plan/new";
+    }
+
+    /**
+     * La proposta avviata da {@link #draftPlan} (05/12): ancora in corso, l'attesa di nuovo, che richiede fra due secondi;
+     * finita, la proposta come la mostrava la richiesta che la aspettava. Senza una proposta dell'atleta - presa da
+     * un'altra pagina, o persa con un rilascio - la frase che dice di chiederla di nuovo.
+     */
+    @GetMapping("/plans/new/draft/ready")
+    public String draftReady(Model model, HttpSession session) {
+        UUID userId = currentUser.get().id();
+        var job = proposals == null ? java.util.Optional.<app.myono.service.GymProposals.Job>empty()
+                : proposals.take(userId);
+        if (job.isEmpty()) {
+            model.addAttribute("draft", PlanDraftView.blank());
+            model.addAttribute("draftError", "plan.write.error.lost");
+            return PLAN_CREATE_STEPS;
+        }
+        if (!job.get().done()) {
+            model.addAttribute("draft", PlanDraftView.blank());
+            model.addAttribute("draftPending", true);
+            return PLAN_CREATE_STEPS;
+        }
+        session.removeAttribute(BUILDER_PROPOSAL);
+        showDraft(userId, job.get().brief(), job.get().draft(), session, model);
+        return PLAN_CREATE_STEPS;
+    }
+
+    /** La proposta nella pagina: una scheda nell'editor, più schede in linguette, o la frase di quello che non è andato. */
+    private void showDraft(UUID userId, GymBrief brief, GymDraft proposal, HttpSession session, Model model) {
         if (proposal.failed() || proposal.cards().isEmpty()) {
             model.addAttribute("draft", PlanDraftView.blank());
             model.addAttribute("draftError", proposal.failed() ? proposal.errorKey() : null);
@@ -537,13 +597,6 @@ public class TrainingPlanController {
             session.setAttribute(BUILDER_PROPOSAL, stored);
             showProposal(userId, stored, 0, model);
         }
-        if (htmx != null) {
-            return PLAN_CREATE_STEPS;
-        }
-        // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo: le
-        // tre carte, e scelta quella di Myono, da cui la proposta e' partita.
-        firstStep(userId, "coach", model);
-        return "plan/new";
     }
 
     /**
