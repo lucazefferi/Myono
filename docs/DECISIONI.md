@@ -626,8 +626,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 - 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
 - 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
-- 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
 - 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
+- 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -58132,26 +58132,6 @@ in sessione. Una scheda già creata non ha la casella: si cambia nell'editor, o 
 `theAskedNumbersAreApplied`, `aRestRangeIsRead`; `TheCoachRewritesTheProposalTest`; `TheProposalCanBeRewrittenTest` (il controller vero,
 il coach finto: la casella sotto la proposta, la proposta nuova in sessione, le parole che si sommano, il rifiuto che tiene la proposta).
 
-## 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
-
-Luca, 04/12, sulla proposta di scegliere gli esercizi voluti dal catalogo invece di scriverli: *«Scelta esercizi catalogo ok ora»*.
-
-**Ora.** Nelle domande della palestra della creazione guidata («me la scrive Myono») c'è «Scegli dal catalogo»: il foglio del
-catalogo con i filtri, a più scelte, e ogni esercizio scelto diventa una riga con la sua X (`data-catalog-picks`, `catalogo.js`). Gli
-id viaggiano nascosti (`gymPicked`), con accanto il nome solo per rimostrarli dopo un rifiuto (il server usa l'id, e ne tiene al più
-`GymBrief.MOST_PICKED`, validi). Nel brief sono `GymBrief.picked`: il coach li riceve come vincolo, e Java li aggiunge agli esercizi
-chiesti (`Reading.withPicked`), che ci sono per forza (2026-12-04 (10)). **«Solo questi esercizi»**, che compare con almeno una
-scelta, fa delle schede quelle scelte e basta: al coach si dice, e Java toglie in `finish` ogni altro esercizio, anche se una scheda
-resta con meno di tre. Uno scelto che per l'atleta è impossibile (un dolore, il luogo) resta fuori lo stesso: la sicurezza prima.
-
-**Non fatto, di proposito.** «Nuovo piano» non ha la scelta dal catalogo: legge la palestra da una mappa di campi singoli, e una
-lista di id è un lavoro a sé. Un nome scritto a mano nel foglio del catalogo, senza id, non entra fra le scelte: si scrive nella
-casella delle parole.
-
-**Prove** (rosse senza il codice, che non compilavano): `ExercisesPickedFromTheCatalogueTest` (il brief tiene gli id validi una volta,
-la pagina ha il bottone, lo stampo, e dopo un rifiuto le scelte con «Solo questi esercizi»), `GymCardCheckTest.thePickedExercisesAreTheCard`.
-Nel browser col dito: due scelte dal catalogo vero, la X che ne toglie una, la casella che compare.
-
 ## 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
 
 Luca, 04/12, con le catture e il video della creazione: *«metti ovunque la logica di trascinare blocchi per spostarli durante
@@ -58174,3 +58154,23 @@ senza script; con lo script è un secondo modo di fare la stessa cosa, e si può
 negli elenchi e la riga in aria piena. La cascata di prova (`Cascade`) ora valuta `:is(...)` con alternative semplici, con il
 suo controllo. Nel browser, col dito (CDP), in Bento e Galassia: tre blocchi di una corsa, tre esercizi di palestra, la scheda
 salvata con «Salva modifiche» e l'ordine nuovo che resta dopo «Applica a questa attività».
+
+## 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
+
+Luca, 04/12, sulla proposta di scegliere gli esercizi voluti dal catalogo invece di scriverli: *«Scelta esercizi catalogo ok ora»*.
+
+**Ora.** Nelle domande della palestra della creazione guidata («me la scrive Myono») c'è «Scegli dal catalogo»: il foglio del
+catalogo con i filtri, a più scelte, e ogni esercizio scelto diventa una riga con la sua X (`data-catalog-picks`, `catalogo.js`). Gli
+id viaggiano nascosti (`gymPicked`), con accanto il nome solo per rimostrarli dopo un rifiuto (il server usa l'id, e ne tiene al più
+`GymBrief.MOST_PICKED`, validi). Nel brief sono `GymBrief.picked`: il coach li riceve come vincolo, e Java li aggiunge agli esercizi
+chiesti (`Reading.withPicked`), che ci sono per forza (2026-12-04 (10)). **«Solo questi esercizi»**, che compare con almeno una
+scelta, fa delle schede quelle scelte e basta: al coach si dice, e Java toglie in `finish` ogni altro esercizio, anche se una scheda
+resta con meno di tre. Uno scelto che per l'atleta è impossibile (un dolore, il luogo) resta fuori lo stesso: la sicurezza prima.
+
+**Non fatto, di proposito.** «Nuovo piano» non ha la scelta dal catalogo: legge la palestra da una mappa di campi singoli, e una
+lista di id è un lavoro a sé. Un nome scritto a mano nel foglio del catalogo, senza id, non entra fra le scelte: si scrive nella
+casella delle parole.
+
+**Prove** (rosse senza il codice, che non compilavano): `ExercisesPickedFromTheCatalogueTest` (il brief tiene gli id validi una volta,
+la pagina ha il bottone, lo stampo, e dopo un rifiuto le scelte con «Solo questi esercizi»), `GymCardCheckTest.thePickedExercisesAreTheCard`.
+Nel browser col dito: due scelte dal catalogo vero, la X che ne toglie una, la casella che compare.
