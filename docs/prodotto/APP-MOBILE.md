@@ -888,7 +888,7 @@ hands the phone the clip in base64 with `mode`. Trusted page only, a video by it
 bytes; on Android WebM too), at most 40 MB. iPhone: written to a temporary file, then `creationRequestForAssetFromVideo` with
 the add-only permission, or iOS's sheet with the file; the file is deleted on every road. Android: Movies/Myono through
 `MediaStore`, then the chooser. An app built before answers `UNIMPLEMENTED` and the page falls back to the browser's way
-(`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-12-05).
+(`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-12-05 (2)).
 
 ## Le notifiche del coach (2026-11-28)
 

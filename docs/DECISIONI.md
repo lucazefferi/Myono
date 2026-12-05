@@ -238,6 +238,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (23) — Il consiglio in testa ha i suoi momenti (check-up, sonno, 13, 20, allenamento, chat), e i bottoni li paga l'atleta
 - 2026-12-02 (1) — «Valuta questo allenamento» è la quarta casella dell'ultimo allenamento, e il voto non si calcola più
 - 2026-12-02 (2) — «Valuta questo allenamento» entra nel merito: le serie, l'andamento, i dolori, e quello che viene dopo solo come ragione
+- 2026-12-05 (1) — Un allenamento chiude ogni seduta del suo sport quel giorno, qualunque sia il tipo o la scheda
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1127,7 +1128,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-27 (6) — La cartolina nell'app: «Salva l'immagine» e «Condividi» li fa il telefono, non la condivisione di WKWebView
 - 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
 - 2026-12-02 (3) — Le notifiche su iPhone non partivano: la firma di TestFlight toglieva il permesso delle notifiche
-- 2026-12-05 — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
+- 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 
 ### Sicurezza, dati e produzione
 
@@ -58283,7 +58284,26 @@ Bento e Galassia, con il dito: la barra al primo cambio, «Applica» scrive 105 
 due esercizi e lascia la vecchia con tre, una serie e un esercizio dal catalogo aggiunti e salvati, 5000 kg fermato con la frase
 sotto al campo, il trend che si apre.
 
-## 2026-12-05 — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
+## 2026-12-05 (1) — Un allenamento chiude ogni seduta del suo sport quel giorno, qualunque sia il tipo o la scheda
+
+**Cosa c'era.** Il 05/12 Luca ha corso 6 km (registrati dal vivo in Myono, uniti alla corsa di Garmin arrivata da Salute) e la
+Home diceva ancora «Oggi la corsa - Ripetute, attività Soglia». La regola chiudeva per sport, senza guardare il tipo, ma **un
+allenamento chiudeva una seduta sola**, e una seconda seduta dello stesso sport quel giorno - due sedute, o una spostata su
+oggi dopo la corsa, come dicono i log delle 17:12 - restava da fare (`closeIfAlreadyDone` saltava una corsa che aveva già
+chiuso un'altra seduta). E una chiusura non lasciava traccia nel registro: la causa si è potuta solo restringere a due
+ipotesi, senza il database.
+
+**Cosa si fa** (Luca: *«Corsa normale chiude qualsiasi seduta di corsa»*, *«Idem per altre discipline, palestra se faccio una
+scheda diversa comunque chiude l'attività in programma»*): `PlannedSessionService.closeEvery` chiude **tutte** le sedute
+aperte dello sport che combacia per primo in `SportType.closes()`, all'arrivo dell'allenamento e quando una seduta si scrive o
+si sposta su un giorno già fatto. Il tipo della seduta e la scheda non contano. Ogni chiusura scrive una riga nel registro
+(`Planned session … closed by workout …`, solo id e sport).
+
+**Cosa resta, di proposito.** Lo sport esatto viene prima della famiglia: un trail chiude il trail e la corsa resta, la forza
+chiude la forza e il METCON resta (le prove di S-073 e del 13/10). «Altro» chiude la seduta con il suo nome, perché due nomi
+sono due sport. Due allenamenti con una seduta sola la chiudono una volta: il secondo è allenamento in più.
+
+## 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 
 Luca, 05/12: *«La card condivisione deve permettere di caricare anche video oltre foto e mettere i dati in sovraimpressione
 modificabili»*, e subito dopo, alla prima ipotesi di un lavoro più grosso: *«Ma basta semplicemente mettere video sullo sfondo

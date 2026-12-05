@@ -1843,25 +1843,19 @@ public class PlannedSessionService {
      * plan permanently unfulfilled and teach the athlete to stop planning.
      *
      * <p>The first open match by planned time and then id - the order of the home's list, where «Inizia» sits on that
-     * same session (lotto 1b, 10/10) - one workout to one session. Two runs on a day with two planned close
-     * one each; two runs on a day with one planned close it once, and the second run is training on
-     * top of the plan — which is a fact worth keeping distinct rather than double-counting. A workout
-     * that already closed a session closes no other: the event comes again when a watch joins it.
+     * same session (lotto 1b, 10/10). Since 05/12 one workout closes every open session of its sport that day
+     * ({@link #closeEvery}): two runs on a day with one planned close it once, and the second run is training on top of
+     * the plan; one run on a day with two planned closes both.
      */
     @EventListener
     @Transactional
     public void onWorkoutRecorded(ActivityImportedEvent event) {
         activities.findByIdAndUserId(event.activityId(), event.userId()).ifPresent(activity -> {
-            // Un orologio che si unisce a un allenamento gia' qui annuncia lo stesso id (FitImportService, il telefono):
-            // quell'allenamento ha gia' chiuso la sua seduta, e chiuderne una seconda dello stesso sport sarebbe
-            // contare due volte una corsa sola - la regola di closeIfAlreadyDone (09/10).
-            if (!sessions.findByUserIdAndDoneActivityId(event.userId(), activity.getId()).isEmpty()) {
-                return;
-            }
+            // Dal 05/12 un allenamento chiude ogni seduta aperta del suo sport quel giorno (closeEvery): un orologio che si
+            // unisce a un allenamento già qui annuncia lo stesso id, e trova chiuse quelle che ha già chiuso.
             ZoneId zone = clock.zoneOf(event.userId());
             LocalDate day = activity.getStartTime().atZone(zone).toLocalDate();
-            openSessionClosedBy(event.userId(), day, SportType.normalize(activity.getSportType()), activity.getTitle())
-                    .ifPresent(open -> open.fulfilledBy(activity.getId()));
+            closeEvery(event.userId(), day, activity);
             // No dashboard eviction here: the event that brought us in already evicts it, and the
             // advice fingerprint is read fresh on the next page load.
         });
@@ -1874,8 +1868,8 @@ public class PlannedSessionService {
      * afterwards - planned in the evening for the morning's run, dragged onto today after the run,
      * or rewritten by a programme saved at lunchtime - the session stayed open, and the home and
      * the coach called it missed on a day the athlete had trained (scan S-079). Same match as there:
-     * the day and the discipline, one workout to one session, and never a workout another session
-     * already claims. Only on days that have started: a session ahead cannot be done yet.
+     * the day and the discipline, and since 05/12 also a workout that already closed another session
+     * ({@link #closeEvery}). Only on days that have started: a session ahead cannot be done yet.
      */
     @Transactional
     public void closeIfAlreadyDone(UUID userId, LocalDate day) {
@@ -1913,12 +1907,45 @@ public class PlannedSessionService {
                 day.atStartOfDay(zone).toInstant(),
                 day.plusDays(1).atStartOfDay(zone).toInstant().minusSeconds(1));
         for (Activity activity : thatDay) {
-            if (gone.contains(activity.getId())
-                    || !sessions.findByUserIdAndDoneActivityId(userId, activity.getId()).isEmpty()) {
-                continue;
+            // Anche un allenamento che ha già chiuso un'altra seduta (05/12): una seduta spostata su oggi dopo la corsa
+            // restava aperta, e la Home diceva «Oggi la corsa - Ripetute» sopra a una corsa fatta.
+            if (!gone.contains(activity.getId())) {
+                closeEvery(userId, day, activity);
             }
-            openSessionClosedBy(userId, day, SportType.normalize(activity.getSportType()), activity.getTitle())
-                    .ifPresent(open -> open.fulfilledBy(activity.getId()));
+        }
+    }
+
+    /**
+     * Chiude ogni seduta aperta che l'allenamento chiude quel giorno (Luca, 05/12: <i>«Corsa normale chiude qualsiasi seduta
+     * di corsa»</i>, e <i>«Idem per altre discipline, palestra se faccio una scheda diversa comunque chiude l'attività in
+     * programma»</i>): conta lo sport - tutte le sedute dello sport che combacia per primo in {@link SportType#closes()} - mai il tipo della
+     * seduta o la sua scheda. Fino al 05/12
+     * un allenamento chiudeva una seduta sola, e una seconda dello stesso sport sullo stesso giorno - due sedute, o una
+     * spostata lì dopo l'allenamento - restava da fare sopra a un allenamento fatto. <b>Tranne «Altro»</b>: due sedute con
+     * nomi diversi («Motocross» e «Vela») sono due sport, e l'allenamento chiude la sua ({@link #openSessionClosedBy}).
+     * Ogni chiusura lascia una riga nel registro, con l'id della seduta e dell'allenamento e niente di personale: fino al
+     * 05/12 una seduta chiusa o non chiusa non lasciava traccia, e la ragione si poteva solo indovinare.
+     */
+    private void closeEvery(UUID userId, LocalDate day, Activity activity) {
+        SportType sport = SportType.normalize(activity.getSportType());
+        List<PlannedSession> toClose = new java.util.ArrayList<>();
+        if (sport == SportType.OTHER) {
+            openSessionClosedBy(userId, day, sport, activity.getTitle()).ifPresent(toClose::add);
+        } else {
+            // Tutte le sedute dello sport che combacia per primo, nell'ordine di closes(): lo sport esatto prima della famiglia,
+            // come sempre (un trail chiude il trail e la corsa resta; la forza chiude la forza e il METCON resta).
+            for (SportType planned : sport.closes()) {
+                List<PlannedSession> open = sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, day, planned,
+                        PlannedStatus.PLANNED);
+                if (!open.isEmpty()) {
+                    toClose.addAll(open);
+                    break;
+                }
+            }
+        }
+        for (PlannedSession open : toClose) {
+            open.fulfilledBy(activity.getId());
+            log.info("Planned session {} closed by workout {} ({})", open.getId(), activity.getId(), sport);
         }
     }
 

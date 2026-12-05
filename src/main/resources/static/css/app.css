@@ -4203,6 +4203,7 @@ body button.keyboard-done.is-android .ico { display: block; }
   in the middle of a word - four lines, measured, where three were asked for. -webkit-line-clamp
   counts line boxes and the paragraph margin between them is not one.
 
+  [Until 02/12; since then the fold shows eight lines of the whole reading - see DAL 02/12 below.]
   So the fold shows one thing: the sentence the prompt asks the coach to make able to stand alone.
   Three lines is its ceiling rather than its target - it is usually one or two - and the reasoning
   is what the control reveals. Folded, that reasoning is hidden from assistive technology as well as
@@ -4222,27 +4223,24 @@ body button.keyboard-done.is-android .ico { display: block; }
   cambio di pagina e' troppo lento»). Senza script la piega non c'e' e il consiglio si legge intero: il
   taglio a tre righe e' dello script, come il comando che lo toglie.
 */
+/* DAL 02/12 L'ANTEPRIMA È PIÙ LUNGA, E LA NOTA SOLO APERTA (Luca, con il riquadro di «Oggi» chiuso su una riga e la nota sotto:
+   «Tutti i box devono mostrare un'anteprima del messaggio più estesa, non mostrare avviso sul dispositivo medico, quello solo
+   quando si clicca "leggi tutto"»). Chiuso: tutta la lettura, tagliata a otto righe con una sfumatura in fondo, invece del
+   solo primo paragrafo a tre; la nota della diagnosi (.coach-note) c'è solo aperto. Dal 01/12 al 02/12 restava anche chiuso. */
 @media (scripting: enabled) {
-  .advice-fold .ai-feedback-body > * { display: none; }
-  .advice-fold .ai-feedback-body > :first-child {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+  .advice-fold .ai-feedback-body {
+    max-height: calc(1.5em * 8);
     overflow: hidden;
-    margin: 0;
+    -webkit-mask: linear-gradient(#000 72%, transparent);
+    mask: linear-gradient(#000 72%, transparent);
   }
-  /* La nota della diagnosi non c'è a riquadro chiuso (03/12, Luca: «lì rimane anteprima del messaggio completo, aprendolo in
-     fondo appare il messaggio grigio. Ovunque»): è un figlio del corpo come gli altri, e si scopre in fondo all'apertura. Dal
-     01/12 al 03/12 una regola qui la teneva visibile anche chiuso. */
+  .advice-fold .ai-feedback-body > .coach-note { display: none; }
 }
 @media (scripting: none) {
   .advice-more { display: none; }
 }
+.box-comment.is-advice-open .advice-fold .ai-feedback-body { max-height: none; overflow: visible; -webkit-mask: none; mask: none; }
 .box-comment.is-advice-open .advice-fold .ai-feedback-body > * { display: block; }
-.box-comment.is-advice-open .advice-fold .ai-feedback-body > :first-child {
-  -webkit-line-clamp: unset;
-  overflow: visible;
-}
 /* Paragraphs of advice, told apart. The reset zeroes every margin in the document, so the coach's
    verdict and the reasoning under it were printed as one wall of text - which for the reading under
    the ring is the difference between a sentence anyone can take in and a paragraph nobody reads.

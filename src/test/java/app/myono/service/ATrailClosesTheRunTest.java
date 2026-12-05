@@ -76,6 +76,22 @@ class ATrailClosesTheRunTest {
         assertThat(walk.getStatus()).isEqualTo(PlannedStatus.DONE);
     }
 
+    /** Luca, 05/12: «Corsa normale chiude qualsiasi seduta di corsa» - due sedute di corsa quel giorno, una corsa: tutte e due. */
+    @Test
+    @DisplayName("due sedute di corsa in programma (ripetute e lento), una corsa normale fatta: chiude tutte e due")
+    void oneRunClosesEveryRun() {
+        PlannedSession intervals = new PlannedSession(ATHLETE);
+        intervals.describe(SportType.RUNNING, TODAY, null, null, (short) 50, null, null);
+        PlannedSession easy = new PlannedSession(ATHLETE);
+        easy.describe(SportType.RUNNING, TODAY, null, null, (short) 40, null, null);
+        when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, SportType.RUNNING,
+                PlannedStatus.PLANNED)).thenReturn(List.of(intervals, easy));
+        recorded("Run");
+
+        assertThat(intervals.getStatus()).isEqualTo(PlannedStatus.DONE);
+        assertThat(easy.getStatus()).isEqualTo(PlannedStatus.DONE);
+    }
+
     @Test
     @DisplayName("una corsa e un trail in programma, un trail fatto: chiude il trail, la corsa resta da fare")
     void theExactSportFirst() {

@@ -61,8 +61,8 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
     }
 
     @Test
-    @DisplayName("un allenamento che chiude già un'altra seduta non ne chiude una seconda")
-    void aClaimedWorkoutClosesNothingElse() {
+    @DisplayName("una seduta di corsa spostata su un giorno con la corsa gia' fatta si chiude, anche se la corsa ne ha chiusa un'altra")
+    void aRunClosesEveryRunOfTheDay() {
         PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
         ActivityRepository activities = mock(ActivityRepository.class);
         AthleteClock clock = mock(AthleteClock.class);
@@ -83,7 +83,9 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
                 mock(DashboardService.class), mock(MemoryService.class))
                 .closeIfAlreadyDone(ATHLETE, TODAY);
 
-        assertThat(second.getStatus()).isEqualTo(PlannedStatus.PLANNED);
+        // Dal 05/12 (Luca: «Corsa normale chiude qualsiasi seduta di corsa»): fino ad allora restava da fare, e la Home diceva
+        // «Oggi la corsa - Ripetute» sopra a una corsa fatta.
+        assertThat(second.getStatus()).isEqualTo(PlannedStatus.DONE);
     }
 
     /**

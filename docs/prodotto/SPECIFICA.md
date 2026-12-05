@@ -1106,11 +1106,11 @@ informativo senza vendor lock-in.
 > «Salva» la mette in Immagini/Myono e «Condividi» apre la scelta di Android. Il bottone dice «Immagine salvata», o che le
 > Foto non sono consentite, o di riprovare; su Android 9 che serve Android 10. Serve l'app nuova; un'app di prima fa come prima (`docs/DECISIONI.md`, 2026-11-27
 > (6)).
-> **[v4.711] (2026-12-05)** **La cartolina prende anche un video come sfondo**: «Scegli una foto o un video». Il video sta
+> **[v4.713] (2026-12-05)** **La cartolina prende anche un video come sfondo**: «Scegli una foto o un video». Il video sta
 > dove stava la foto, muto e in loop, con la stessa posa; le cifre, il nome, il marchio e i comandi sono quelli di sempre.
 > «Salva il video» registra la cartolina mentre il video scorre, al più 15 secondi, senza audio (MP4 dove il telefono lo fa,
 > altrimenti WebM); intanto i bottoni dicono «Preparo il video…». Nell'app lo salva o lo condivide il telefono (`shareVideo`),
-> con l'app nuova. Il video, come la foto, non lascia il telefono (`docs/DECISIONI.md`, 2026-12-05).
+> con l'app nuova. Il video, come la foto, non lascia il telefono (`docs/DECISIONI.md`, 2026-12-05 (2)).
 > **[v4.537] (2026-11-12)** **La cartolina parte già fatta, e le scelte si aprono da «Modifica la card»**: pulito, logo
 > chiaro a destra, scritte chiare, in riga, al centro; il nome dell'allenamento, i «Rimetti» e le sei righe di scelte in una
 > piega che si apre e si richiude con un bottone (`docs/DECISIONI.md`, 2026-11-12 (5)).
@@ -1246,6 +1246,9 @@ informativo senza vendor lock-in.
 > sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.
 > **[v4.678] (2026-12-02)** **Gli anelli dei macro sono un pelo più sottili, e l'onda ha il loro spessore**: le barre a onda
 > passano da un tratto di 3 punti a uno di 5,5, quello degli anelli in Galassia. In Galassia l'onda delle calorie ha anche il
+> **[v4.711] (2026-12-05)** **Un allenamento chiude ogni seduta del suo sport in programma quel giorno**: una corsa qualsiasi
+> chiude le ripetute, la soglia e il lento; una palestra con un'altra scheda chiude la palestra in programma; anche una seduta
+> spostata su un giorno in cui l'allenamento c'è già (`docs/DECISIONI.md`, 2026-12-05 (1)).
 > loro neon, nel suo colore; la linea grigia dritta a destra resta senza (`docs/DECISIONI.md`, 2026-12-02 (4)).
 > **[v4.679] (2026-12-02)** **La palestra dice perché propone di cambiare un esercizio**, in una frase sola: quando hai allenato
 > quella zona, con cosa, e perché quell'esercizio conta («Ieri hai allenato collo e polso con…, e questo esercizio torna su quelle
@@ -1375,6 +1378,8 @@ informativo senza vendor lock-in.
 > «Crea» fa una scheda nuova e lascia questa com'era. Il titolo si salva ancora da solo. Le righe si trascinano dalla presa,
 > come in creazione (v4.704), e il nuovo ordine va con «Salva modifiche». Sostituisce, nel passaggio v4.115, «ogni
 > esercizio è una carta che si salva da sola uscendo da un campo» (`docs/DECISIONI.md`, 2026-12-04 (20)).
+> **[v4.712] (2026-12-05)** **I riquadri «Myono dice» chiusi mostrano più testo**: otto righe della lettura, sfumate in fondo,
+> invece della sola prima frase a tre righe (la nota grigia resta solo da aperto, dal 03/12).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
@@ -5139,8 +5144,8 @@ Referrer-Policy: no-referrer
 Permissions-Policy: microphone=(self), geolocation=(), camera=()
 ```
 
-> **[v4.711] (2026-12-05)** `media-src 'self' blob:` è nuova: il video scelto come sfondo della cartolina si legge come `blob:`
-> dal file dell'atleta. Prima la politica non aveva `media-src` (`docs/DECISIONI.md`, 2026-12-05).
+> **[v4.713] (2026-12-05)** `media-src 'self' blob:` è nuova: il video scelto come sfondo della cartolina si legge come `blob:`
+> dal file dell'atleta. Prima la politica non aveva `media-src` (`docs/DECISIONI.md`, 2026-12-05 (2)).
 
 
 > **[v4.583] (2026-11-21)** Anche l'accesso apre la CSP a Turnstile: il widget compare lì oltre i dieci tentativi della rete in
