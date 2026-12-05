@@ -31,6 +31,10 @@ public class GymBriefForm implements java.io.Serializable {
     private String gymPlace;
     private String gymPreferences;
     private boolean gymCalendar;
+    /** Gli esercizi scelti dal catalogo (04/12): gli id, e accanto i nomi, che servono solo a rimostrarli. */
+    private java.util.List<String> gymPicked = new java.util.ArrayList<>();
+    private java.util.List<String> gymPickedNames = new java.util.ArrayList<>();
+    private boolean gymOnlyPicked;
 
     /**
      * Il brief letto, o la chiave del rifiuto.
@@ -50,7 +54,24 @@ public class GymBriefForm implements java.io.Serializable {
         boolean oneCard = "one".equalsIgnoreCase(gymCards == null ? "" : gymCards.strip());
         return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
                 GymFocus.fromId(gymFocus), GymExperience.fromId(gymExperience), GymPlace.fromId(gymPlace),
-                preferences(gymPreferences), false), null);
+                preferences(gymPreferences), false, gymPicked, gymOnlyPicked), null);
+    }
+
+    /**
+     * Gli esercizi scelti, per rimostrarli dopo un rifiuto: l'id e il nome, a coppie, al più {@link GymBrief#MOST_PICKED};
+     * un nome che manca o troppo lungo diventa l'id. Il nome è solo da leggere: il server usa l'id.
+     */
+    public java.util.List<String[]> pickedRows() {
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < gymPicked.size() && rows.size() < GymBrief.MOST_PICKED; i++) {
+            String id = gymPicked.get(i);
+            if (id == null || !app.myono.service.ExerciseCatalog.ID.matcher(id).matches()) {
+                continue;
+            }
+            String name = i < gymPickedNames.size() ? gymPickedNames.get(i) : null;
+            rows.add(new String[] {id, name == null || name.isBlank() || name.length() > TextLimits.PLAN_NAME ? id : name});
+        }
+        return rows;
     }
 
     /** Il più lungo nome di una scelta della palestra («coach_decides», «home_dumbbells») con un margine. */
@@ -132,6 +153,30 @@ public class GymBriefForm implements java.io.Serializable {
         String trimmed = raw.strip();
         return trimmed.length() > TextLimits.GYM_PREFERENCES
                 ? trimmed.substring(0, TextLimits.GYM_PREFERENCES) : trimmed;
+    }
+
+    public java.util.List<String> getGymPicked() {
+        return java.util.Collections.unmodifiableList(gymPicked);
+    }
+
+    public void setGymPicked(java.util.List<String> gymPicked) {
+        this.gymPicked = gymPicked == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(gymPicked);
+    }
+
+    public java.util.List<String> getGymPickedNames() {
+        return java.util.Collections.unmodifiableList(gymPickedNames);
+    }
+
+    public void setGymPickedNames(java.util.List<String> gymPickedNames) {
+        this.gymPickedNames = gymPickedNames == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(gymPickedNames);
+    }
+
+    public boolean isGymOnlyPicked() {
+        return gymOnlyPicked;
+    }
+
+    public void setGymOnlyPicked(boolean gymOnlyPicked) {
+        this.gymOnlyPicked = gymOnlyPicked;
     }
 
     public String getGymTimes() {

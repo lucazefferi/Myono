@@ -359,6 +359,8 @@
                   photo=${thumbed and row != null} ? ${exercisePhotos?.withPhotos(row.photoId())} : null,
                   loadSaid=${row == null or !row.uniform()} ? null : ${row.loadSaid()},
                   titleKey=${T(app.myono.dto.PlanBlocksForm.BlockRow).titleKeyOf(row, scheduleSport)}" th:classappend="${thumbed} ? 'has-thumb'">
+    <!--/* La presa per trascinare il blocco (04/12, Luca: «metti ovunque la logica di trascinare blocchi»; app.js). */-->
+    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true"></span>
     <!--/* LA RIGA SI LEGGE A COLPO D'OCCHIO (03/12, Luca: «deve essere visualizzata rapidamente con solo le righe di ogni
          blocco [...] per le stazioni nome esercizio con foto da db di esercizi kg e rep»): nell'Hyrox, nel CrossFit e nell'OCR la
          miniatura dell'esercizio - la stazione è un esercizio del catalogo (HyroxStation.exerciseId) - e per una corsa

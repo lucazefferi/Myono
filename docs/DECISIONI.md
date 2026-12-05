@@ -626,6 +626,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 - 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
 - 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
+- 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
+- 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1060,6 +1062,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
 - 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
+- 2026-12-04 (16) — Una tessera sola per scegliere una disciplina: la foto, il nome, sedici punti fra l'una e l'altra
 - 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
 - 2026-12-04 (19) — «Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: il secondo lotto dei moduli a passi
 
@@ -58077,6 +58080,27 @@ del dispositivo (`DuplicateWorkoutMerge.enrich`, `schedaDecides`). Il prompt non
 dal vivo, gli screen alla stessa ora, trovata dal «+» e per giorno e ora, i numeri dell'orologio sulla seduta che resta
 `IN_APP` con il suo inizio, i giri, e una seconda foto che va sopra alla prima con un'osservazione sola.
 
+## 2026-12-04 (16) — Una tessera sola per scegliere una disciplina: la foto, il nome, sedici punti fra l'una e l'altra
+
+Luca, 04/12, con la scelta degli sport di «Nuovo piano» e l'elenco di «Crea nuova scheda» accanto: *«le schede delle selezioni delle
+discipline in ogni punto così, ma con un po' di margine per differenziare le tessere. Uguali ovunque, solo con nome disciplina»*.
+
+**Il modello è la tessera di «Nuovo piano»** (`.plan-tile`): due colonne, alta 112, la foto in bianco e nero piena, il nome in basso, la
+spunta dove si sceglie. Fra le tessere ora 16 punti, erano 8. **«Crea nuova scheda»** non è più un elenco di righe «Nuova scheda di
+…»: sono le stesse tessere, collegamenti, con il solo nome della disciplina (la frase intera resta a chi legge lo schermo, in
+`aria-label`). **L'ingresso** passa da tre colonne di tessere da 96 con la sagoma a due colonne da 112 senza sagoma, e prende le foto
+di «Nuovo piano»: per il trail, la palestra, l'Hyrox e l'OCR erano quelle della prima carta della Home (2026-12-04 (11)); adesso le
+foto di una disciplina sono le stesse nelle tre pagine. Le regole dell'ingresso restano nella sua sezione, ricopiate, e
+`TheDisciplinesAreTilesTest` le tiene uguali a quelle di `.plan-tile`.
+
+**Non fatto, di proposito.** Gli obiettivi («Cosa alleni?») restano righe: ogni disciplina scelta si apre sulle sue sedute, i km e i
+suoi obiettivi, e a due colonne la carta andrebbe sotto la griglia, una alla volta, come nell'ingresso - è un lavoro a sé, da
+decidere. «Scegli la scheda» ha le pastiglie delle discipline: non scelgono una disciplina da creare, filtrano le schede che ci sono.
+
+**Prove**: `ANewScheduleOfAnySportTest` (una tessera per sport, la sua foto nel foglio di stile, niente righe),
+`TheDisciplinesAreTilesTest` (le foto dell'ingresso uguali a quelle di «Nuovo piano», due colonne, 16 punti). Nel browser, in Bento e
+Galassia a 360.
+
 ## 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
 
 Luca, 04/12: *«Quando atleta nomina
@@ -58109,6 +58133,49 @@ in sessione. Una scheda già creata non ha la casella: si cambia nell'editor, o 
 **Prove** (viste rosse togliendo la regola e l'applicazione dei numeri): `GymCardCheckTest.aCardForTheNamedPartsOnly`,
 `theAskedNumbersAreApplied`, `aRestRangeIsRead`; `TheCoachRewritesTheProposalTest`; `TheProposalCanBeRewrittenTest` (il controller vero,
 il coach finto: la casella sotto la proposta, la proposta nuova in sessione, le parole che si sommano, il rifiuto che tiene la proposta).
+
+## 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
+
+Luca, 04/12, con le catture e il video della creazione: *«metti ovunque la logica di trascinare blocchi per spostarli durante
+la creazione e modifica»*. Per cambiare l'ordine dei blocchi di una scheda nuova si doveva toglierli e riscriverli; sulla scheda
+salvata c'era «Riordina», una vista a parte.
+
+**Ora.** Ogni riga degli elenchi della creazione - i blocchi di ogni sport, gli esercizi della palestra - e dei blocchi della
+scheda salvata ha a sinistra la presa di «Riordina» (`data-row-grip`, nel sommario della riga): col dito la riga si solleva e
+si lascia dove si vuole, sopra la metà del vicino va prima, sotto va dopo. Niente va al server: i nomi dei campi seguono
+l'ordine nuovo (`plan-rows-moved`, che i due moduli dei blocchi e degli esercizi ascoltano per rinumerare), e sulla scheda
+salvata compare «Salva modifiche», con la scelta «Applica a questa» o «Crea una nuova», come per ogni altro cambio. Un tocco
+sulla presa non apre la riga. Con una riga sola, e senza script, la presa non c'è.
+
+**Non fatto, di proposito.** La scheda di palestra salvata resta con «Riordina», che già trascina: le sue carte si salvano una
+per una, e la bozza fino a «Salva modifiche» è DA-FARE §120. «Riordina» resta anche sulla scheda a blocchi salvata, come strada
+senza script; con lo script è un secondo modo di fare la stessa cosa, e si può togliere se Luca lo vuole.
+
+**Prove** (vista rossa la riga in aria trasparente fra le righe strette, che la regola di quelle righe batteva):
+`TheRowsAreDraggedTest` - le prese nella pagina resa e nella creazione, gli ascolti dello spostamento, e alla cascata la presa
+negli elenchi e la riga in aria piena. La cascata di prova (`Cascade`) ora valuta `:is(...)` con alternative semplici, con il
+suo controllo. Nel browser, col dito (CDP), in Bento e Galassia: tre blocchi di una corsa, tre esercizi di palestra, la scheda
+salvata con «Salva modifiche» e l'ordine nuovo che resta dopo «Applica a questa attività».
+
+## 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
+
+Luca, 04/12, sulla proposta di scegliere gli esercizi voluti dal catalogo invece di scriverli: *«Scelta esercizi catalogo ok ora»*.
+
+**Ora.** Nelle domande della palestra della creazione guidata («me la scrive Myono») c'è «Scegli dal catalogo»: il foglio del
+catalogo con i filtri, a più scelte, e ogni esercizio scelto diventa una riga con la sua X (`data-catalog-picks`, `catalogo.js`). Gli
+id viaggiano nascosti (`gymPicked`), con accanto il nome solo per rimostrarli dopo un rifiuto (il server usa l'id, e ne tiene al più
+`GymBrief.MOST_PICKED`, validi). Nel brief sono `GymBrief.picked`: il coach li riceve come vincolo, e Java li aggiunge agli esercizi
+chiesti (`Reading.withPicked`), che ci sono per forza (2026-12-04 (10)). **«Solo questi esercizi»**, che compare con almeno una
+scelta, fa delle schede quelle scelte e basta: al coach si dice, e Java toglie in `finish` ogni altro esercizio, anche se una scheda
+resta con meno di tre. Uno scelto che per l'atleta è impossibile (un dolore, il luogo) resta fuori lo stesso: la sicurezza prima.
+
+**Non fatto, di proposito.** «Nuovo piano» non ha la scelta dal catalogo: legge la palestra da una mappa di campi singoli, e una
+lista di id è un lavoro a sé. Un nome scritto a mano nel foglio del catalogo, senza id, non entra fra le scelte: si scrive nella
+casella delle parole.
+
+**Prove** (rosse senza il codice, che non compilavano): `ExercisesPickedFromTheCatalogueTest` (il brief tiene gli id validi una volta,
+la pagina ha il bottone, lo stampo, e dopo un rifiuto le scelte con «Solo questi esercizi»), `GymCardCheckTest.thePickedExercisesAreTheCard`.
+Nel browser col dito: due scelte dal catalogo vero, la X che ne toglie una, la casella che compare.
 
 ## 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
 
