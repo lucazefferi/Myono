@@ -197,6 +197,11 @@ public class GymCardCheck {
      * @param wanted   gli id che l'atleta ha chiesto (04/12): ci sono per forza ({@link #missing}, {@link #withEveryAsked})
      * @param zones    le parti del corpo a cui l'atleta ha limitato le schede (04/12), vuoto quando non ne ha nominate
      * @param asked    i numeri che l'atleta ha chiesto (04/12)
+     * @param only     con «Solo questi esercizi» (04/12) gli id scelti dal catalogo, e le schede sono fatte di loro; vuoto
+     *                 altrimenti
+     */
+    public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked,
+            Set<String> only) {
      */
     public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked) {
 
@@ -206,6 +211,12 @@ public class GymCardCheck {
             wanted = Set.copyOf(wanted);
             zones = Set.copyOf(zones);
             asked = asked == null ? Asked.NOTHING : asked;
+            only = only == null ? Set.of() : Set.copyOf(only);
+        }
+
+        /** Senza «Solo questi esercizi». */
+        public Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked) {
+            this(sheets, unwanted, wanted, zones, asked, Set.of());
         }
 
         /** Senza parti del corpo e senza numeri chiesti. */
@@ -213,10 +224,24 @@ public class GymCardCheck {
             this(sheets, unwanted, wanted, Set.of(), Asked.NOTHING);
         }
 
+        /**
+         * La stessa, con gli esercizi scelti dal catalogo fra quelli chiesti (ci sono per forza, {@link #missing}) e, con
+         * «Solo questi esercizi», come i soli delle schede (04/12).
+         */
+        public Reading withPicked(List<String> picked, boolean onlyThese) {
+            if (picked.isEmpty()) {
+                return this;
+            }
+            Set<String> all = new HashSet<>(wanted);
+            all.addAll(picked);
+            return new Reading(sheets, unwanted, all, zones, asked, onlyThese ? Set.copyOf(picked) : Set.of());
+        }
+
         /** La stessa, con un esercizio cambiato. */
         Reading with(int card, int position, Line line) {
             List<Sheet> changed = new ArrayList<>(sheets);
             changed.set(card, sheets.get(card).with(position, line));
+            return new Reading(changed, unwanted, wanted, zones, asked, only);
             return new Reading(changed, unwanted, wanted, zones, asked);
         }
 
@@ -227,6 +252,7 @@ public class GymCardCheck {
             List<Line> lines = new ArrayList<>(sheet.lines());
             lines.add(Math.max(0, Math.min(lines.size(), position)), line);
             changed.set(card, new Sheet(sheet.name(), sheet.day(), sheet.why(), lines));
+            return new Reading(changed, unwanted, wanted, zones, asked, only);
             return new Reading(changed, unwanted, wanted, zones, asked);
         }
 
@@ -452,6 +478,11 @@ public class GymCardCheck {
                     continue;
                 }
                 Line line = sheet.lines().get(position);
+                // «Solo questi esercizi» (04/12): uno che l'atleta non ha scelto esce, in silenzio come uno sbagliato.
+                if (!reading.only().isEmpty() && !reading.only().contains(line.id())) {
+                    log.info("Gym card: an exercise not picked left out (only the picked ones)");
+                    continue;
+                }
                 CatalogExercise exercise = known.get(line.id());
                 // Senza un numero di serie valgono tre, come per le ripetizioni e il recupero che mancano. Quelli che
                 // l'atleta ha chiesto vincono (04/12).
@@ -474,7 +505,8 @@ public class GymCardCheck {
                 seconds += takes;
                 exercises.add(exercise(exercise, line, sets, rest, language));
             }
-            if (exercises.size() < LEAST_EXERCISES) {
+            // Con gli esercizi scelti e basta una scheda può averne meno di tre: li ha scelti l'atleta.
+            if (exercises.isEmpty() || reading.only().isEmpty() && exercises.size() < LEAST_EXERCISES) {
                 return List.of();
             }
             cards.add(new GymCard(sheet.name(), withDays ? sheet.day() : null, sheet.why(), exercises));

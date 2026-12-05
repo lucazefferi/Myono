@@ -21,9 +21,12 @@ import app.myono.model.GymSplit;
  * @param place         dove si allena, cioè con che cosa
  * @param words         quello che l'atleta ha scritto o detto sulla scheda, con le sue parole, o null
  * @param daysByThePlan se i giorni li decide un piano: il coach non li sceglie, e le schede escono senza un giorno
+ * @param picked        gli id degli esercizi scelti dal catalogo (04/12): ci sono per forza, come quelli nominati
+ * @param onlyPicked    «Solo questi esercizi»: le schede sono fatte di quelli e basta; mai senza esercizi scelti
  */
 public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, GymFocus focus,
-        GymExperience experience, GymPlace place, String words, boolean daysByThePlan) implements java.io.Serializable {
+        GymExperience experience, GymPlace place, String words, boolean daysByThePlan, List<String> picked,
+        boolean onlyPicked) implements java.io.Serializable {
 
     private static final long serialVersionUID = 2L;
 
@@ -42,6 +45,15 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
     /** Quella già scelta quando la pagina si apre: un'ora, la seduta più comune. */
     public static final int DEFAULT_MINUTES = 60;
 
+    /** Quanti esercizi si possono scegliere dal catalogo per una richiesta. */
+    public static final int MOST_PICKED = 12;
+
+    /** Senza esercizi scelti: ogni ingresso tranne la creazione guidata. */
+    public GymBrief(int times, boolean oneCard, GymSplit split, int minutes, GymFocus focus, GymExperience experience,
+            GymPlace place, String words, boolean daysByThePlan) {
+        this(times, oneCard, split, minutes, focus, experience, place, words, daysByThePlan, List.of(), false);
+    }
+
     /** Le volte dentro ai limiti, e le scelte mancanti lasciate al coach: chi chiama non deve ricordarselo. */
     public GymBrief {
         times = Math.max(1, Math.min(MOST_DAYS, times));
@@ -51,6 +63,10 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
         place = place == null ? GymPlace.FULL_GYM : place;
         minutes = MINUTES.contains(minutes) ? minutes : DEFAULT_MINUTES;
         words = words == null || words.isBlank() ? null : words.strip();
+        picked = picked == null ? List.of() : List.copyOf(picked.stream()
+                .filter(id -> id != null && app.myono.service.ExerciseCatalog.ID.matcher(id).matches())
+                .distinct().limit(MOST_PICKED).toList());
+        onlyPicked = onlyPicked && !picked.isEmpty();
     }
 
     /** Quello che l'atleta ha chiesto in chat: le volte, e il resto solo se l'ha detto. */
@@ -70,7 +86,7 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
      * piano. Una scheda per volta: con «Una sola» il piano avrebbe una palestra senza scheda.
      */
     public GymBrief forThePlan(int count) {
-        return new GymBrief(count, false, split, minutes, focus, experience, place, words, true);
+        return new GymBrief(count, false, split, minutes, focus, experience, place, words, true, picked, onlyPicked);
     }
 
     /** La configurazione iniziale: le volte, la divisione e lo scopo scelti lì. */
@@ -90,6 +106,7 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
         String all = words == null ? more.strip() : words + "\n" + more.strip();
         int most = 2 * TextLimits.GYM_PREFERENCES;
         return new GymBrief(times, oneCard, split, minutes, focus, experience, place,
+                all.length() <= most ? all : all.substring(all.length() - most), daysByThePlan, picked, onlyPicked);
                 all.length() <= most ? all : all.substring(all.length() - most), daysByThePlan);
     }
 

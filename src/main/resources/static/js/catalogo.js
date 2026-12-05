@@ -342,6 +342,10 @@
       else modulo.submit();
       return;
     }
+    if (chi.hasAttribute('data-catalog-picks')) {
+      addPicked(chi, scelte);
+      return;
+    }
     if (chi.hasAttribute('data-catalog-cards') && typeof window.myonoNuoveCarte === 'function') {
       window.myonoNuoveCarte(chi, scelte);
       return;
@@ -356,5 +360,47 @@
       campo.focus({ preventScroll: true });
     }
   }
+
+  /* ---------- gli esercizi scelti per la scheda che scrive Myono (04/12) ---------- */
+
+  /**
+   * The picks from the sheet, as rows of the brief: the id in a hidden field, the name beside it (only to show it again
+   * after a refusal), the X. An exercise already there is not added twice; a name typed by hand has no id and is left out:
+   * the words box is for those. «Only these exercises» shows when there is at least one.
+   */
+  function addPicked(opener, picks) {
+    var box = opener.closest('[data-catalog-picked-box]');
+    var list = box && box.querySelector('[data-catalog-picked]');
+    var stencil = box && box.querySelector('template[data-catalog-picked-row]');
+    if (!list || !stencil) return;
+    var english = (document.documentElement.lang || '').indexOf('en') === 0;
+    var have = Array.prototype.map.call(list.querySelectorAll('input[name="gymPicked"]'), function (field) {
+      return field.value;
+    });
+    picks.forEach(function (pick) {
+      if (!pick.id || have.indexOf(pick.id) >= 0) return;
+      have.push(pick.id);
+      var name = (english ? pick.en : pick.it) || pick.it || pick.id;
+      var row = stencil.content.firstElementChild.cloneNode(true);
+      row.querySelector('input[name="gymPicked"]').value = pick.id;
+      row.querySelector('input[name="gymPickedNames"]').value = name;
+      row.querySelector('.gym-picked-name').textContent = name;
+      list.appendChild(row);
+    });
+    showOnly(box);
+  }
+
+  function showOnly(box) {
+    var only = box.querySelector('[data-catalog-picked-only]');
+    if (only) only.hidden = !box.querySelector('[data-catalog-picked] li');
+  }
+
+  document.addEventListener('click', function (event) {
+    var remove = event.target.closest && event.target.closest('[data-catalog-picked-remove]');
+    if (!remove) return;
+    var box = remove.closest('[data-catalog-picked-box]');
+    remove.closest('li').remove();
+    if (box) showOnly(box);
+  });
 
 })();
