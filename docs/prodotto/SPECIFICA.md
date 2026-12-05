@@ -1364,6 +1364,9 @@ informativo senza vendor lock-in.
 > **[v4.719] (2026-12-05)** **La proposta della scheda non si perde**: «Proponimi le schede» torna subito con «Myono sta
 > scrivendo le schede», e la proposta arriva quando è pronta, anche se nel frattempo l'app è andata in sottofondo o la pagina
 > è stata riaperta (`docs/DECISIONI.md`, 2026-12-05 (10)).
+> **[v4.724] (2026-12-05)** **Più schede insieme, più in fretta**: con due o più schede Myono decide prima la settimana (la
+> divisione, il nome, il giorno e cosa allena ogni scheda) e poi scrive le schede tutte insieme, invece di una dopo l'altra in
+> una risposta sola (`docs/DECISIONI.md`, 2026-12-05 (13)).
 > **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
 > palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
 > 2026-12-04 (17)).
