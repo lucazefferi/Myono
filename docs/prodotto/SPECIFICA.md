@@ -1106,6 +1106,9 @@ informativo senza vendor lock-in.
 > «Salva» la mette in Immagini/Myono e «Condividi» apre la scelta di Android. Il bottone dice «Immagine salvata», o che le
 > Foto non sono consentite, o di riprovare; su Android 9 che serve Android 10. Serve l'app nuova; un'app di prima fa come prima (`docs/DECISIONI.md`, 2026-11-27
 > (6)).
+> **[v4.718] (2026-12-05)** **Nell'app il video della cartolina lo monta il telefono**, con l'hardware: esce con i fotogrammi, la
+> qualità e l'audio del video scelto, con la cartolina sopra; nel browser e in un'app di prima resta la registrazione della
+> pagina, senza audio (`docs/DECISIONI.md`, 2026-12-05 (8)).
 > **[v4.717] (2026-12-05)** Il video della cartolina esce con i fotogrammi del video scelto, fino a **60 al secondo** (erano al
 > più 30, e su iPhone un video a 60 usciva a circa 24; col risparmio energetico acceso l'iPhone ne dà al più 30); mentre si
 > prepara, la cartolina a schermo resta ferma (`docs/DECISIONI.md`, 2026-12-05 (7)).

@@ -1,4 +1,6 @@
+import AVFoundation
 import Capacitor
+import CoreImage
 import HealthKit
 import Photos
 import UIKit
@@ -26,6 +28,8 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareVideo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "videoChunk", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "composeVideo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notificationStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearNotifications", returnType: CAPPluginReturnPromise),
@@ -37,6 +41,10 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private var pending: CAPPluginCall?
     private var queries: [HKQuery] = []
     private var timeout: DispatchWorkItem?
+    /// Il video della cartolina in arrivo dalla pagina, a pezzi (videoChunk): il suo nome, il file e quanto e' arrivato.
+    /// Solo su videoQueue, che fa una cosa alla volta.
+    private var incoming: (id: String, file: URL, size: Int)?
+    private let videoQueue = DispatchQueue(label: "app.myono.video")
 
     private func trusted(_ url: URL?) -> Bool {
         guard let url = url, let origin = getConfig().getString("origin"),
@@ -315,6 +323,173 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve(["done": completed])
         }
         (host.presentedViewController ?? host).present(sheet, animated: true)
+    }
+
+    /// Il video scelto per la cartolina, dalla pagina al telefono a pezzi (05/12, Luca: «Fa pena come fps»; scelto «Montaggio
+    /// sul telefono»). Il ponte porta testo: un pezzo e' base64, al piu' 8 MB, e arriva in ordine - offset e' quanto e' gia'
+    /// arrivato, e 0 comincia un video nuovo, buttando quello di prima. Il nome e' un UUID, il totale al piu' un gigabyte. Il
+    /// file sta nella cartella temporanea dell'app solo fino al montaggio (composeVideo), che lo cancella comunque vada.
+    @objc func videoChunk(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            self.videoQueue.async {
+                guard let id = call.getString("id"), UUID(uuidString: id) != nil,
+                      let offset = call.getInt("offset"), offset >= 0,
+                      let text = call.getString("data"), text.utf8.count <= 12_000_000,
+                      let data = Data(base64Encoded: text), !data.isEmpty, data.count <= 8_400_000 else {
+                    call.reject("Not a piece of video", "VIDEO")
+                    return
+                }
+                let manager = FileManager.default
+                if offset == 0 {
+                    if let old = self.incoming { _ = try? manager.removeItem(at: old.file) }
+                    self.incoming = nil
+                    let folder = manager.temporaryDirectory
+                    let left = (try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+                    for stale in left where stale.lastPathComponent.hasPrefix("myono-") {
+                        _ = try? manager.removeItem(at: stale)
+                    }
+                    let file = folder.appendingPathComponent("myono-source-\(id).mov")
+                    guard manager.createFile(atPath: file.path, contents: nil) else {
+                        call.reject("Not saved", "FAILED")
+                        return
+                    }
+                    self.incoming = (id, file, 0)
+                }
+                guard let current = self.incoming, current.id == id, current.size == offset,
+                      current.size + data.count <= 1_000_000_000 else {
+                    call.reject("Out of order", "VIDEO")
+                    return
+                }
+                do {
+                    let handle = try FileHandle(forWritingTo: current.file)
+                    defer { try? handle.close() }
+                    try handle.seekToEnd()
+                    try handle.write(contentsOf: data)
+                } catch {
+                    call.reject("Not saved", "FAILED")
+                    return
+                }
+                self.incoming = (id, current.file, current.size + data.count)
+                call.resolve(["received": current.size + data.count])
+            }
+        }
+    }
+
+    /// Il montaggio: il video arrivato com'e' - i suoi fotogrammi, la sua qualita', il suo audio, al piu' `seconds` secondi -
+    /// sulla cartolina da 1080 per 1920, nel rettangolo x, y, w, h (in punti della cartolina, dall'angolo in alto a sinistra),
+    /// sul colore `background` dove non arriva, e sopra `overlay`, la cartolina senza il video in PNG. Lo fa AVFoundation con
+    /// l'hardware, in H.264 e nei colori normali (un video HDR dell'iPhone si riporta ai colori di tutti, come lo mostrano le
+    /// storie). Poi «save» o «share» come shareVideo, e il video di partenza si cancella comunque vada.
+    @objc func composeVideo(_ call: CAPPluginCall) {
+        let mode = call.getString("mode") ?? ""
+        guard mode == "save" || mode == "share" else { call.reject("Unknown mode", "MODE"); return }
+        DispatchQueue.main.async {
+            guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
+            self.videoQueue.async {
+                let arrived = self.incoming
+                self.incoming = nil
+                let forgetSource: () -> Void = {
+                    if let arrived = arrived { _ = try? FileManager.default.removeItem(at: arrived.file) }
+                }
+                guard let source = arrived, source.id == call.getString("id"), source.size > 0 else {
+                    forgetSource()
+                    call.reject("No video", "VIDEO")
+                    return
+                }
+                guard let text = call.getString("overlay"), text.utf8.count <= 16_000_000,
+                      let png = Data(base64Encoded: text), png.starts(with: [0x89, 0x50, 0x4E, 0x47]),
+                      let picture = UIImage(data: png)?.cgImage, picture.width == 1080, picture.height == 1920,
+                      let place = Self.place(call), let background = Self.colour(call.getString("background")) else {
+                    forgetSource()
+                    call.reject("Not a card", "IMAGE")
+                    return
+                }
+                let seconds = min(max(call.getDouble("seconds") ?? 15, 1), 60)
+                Self.compose(source.file, CIImage(cgImage: picture), place, background, seconds) { out in
+                    forgetSource()
+                    guard let out = out else {
+                        call.reject("Not composed", "FAILED")
+                        return
+                    }
+                    DispatchQueue.main.async { self.handOver(out, mode, call) }
+                }
+            }
+        }
+    }
+
+    /// Il rettangolo del video sulla cartolina, in punti della cartolina; nell'immagine di Core Image l'origine e' in basso.
+    private static func place(_ call: CAPPluginCall) -> CGRect? {
+        guard let x = call.getDouble("x"), let y = call.getDouble("y"), let w = call.getDouble("w"), let h = call.getDouble("h"),
+              x.isFinite, y.isFinite, w.isFinite, h.isFinite, w >= 1, h >= 1, w <= 20_000, h <= 20_000,
+              abs(x) <= 20_000, abs(y) <= 20_000 else { return nil }
+        return CGRect(x: x, y: 1920 - y - h, width: w, height: h)
+    }
+
+    /// «#rrggbb», e nient'altro.
+    private static func colour(_ text: String?) -> CIColor? {
+        guard let text = text, text.count == 7, text.hasPrefix("#"), let value = UInt32(text.dropFirst(), radix: 16) else { return nil }
+        return CIColor(red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
+                       blue: CGFloat(value & 0xFF) / 255)
+    }
+
+    /// Come il video va girato per stare dritto: lo dice la trasformazione della sua traccia (un video verticale dell'iPhone e'
+    /// orizzontale nel file, girato di un quarto).
+    private static func orientation(_ t: CGAffineTransform) -> CGImagePropertyOrientation {
+        if t.a == 0 && t.b == 1 && t.c == -1 && t.d == 0 { return .right }
+        if t.a == 0 && t.b == -1 && t.c == 1 && t.d == 0 { return .left }
+        if t.a == -1 && t.d == -1 { return .down }
+        return .up
+    }
+
+    private static func compose(_ source: URL, _ card: CIImage, _ place: CGRect, _ background: CIColor, _ seconds: Double,
+                                _ done: @escaping (URL?) -> Void) {
+        let asset = AVURLAsset(url: source)
+        guard let track = asset.tracks(withMediaType: .video).first else { done(nil); return }
+        let turn = orientation(track.preferredTransform)
+        let upright = track.naturalSize.applying(track.preferredTransform)
+        let tall = abs(upright.height) > abs(upright.width)
+        let frame = CGRect(x: 0, y: 0, width: 1080, height: 1920)
+        let floor = CIImage(color: background).cropped(to: frame)
+        let composition = AVMutableVideoComposition(asset: asset) { request in
+            var picture = request.sourceImage
+            // Dritto: se il fotogramma arriva come e' nel file (orizzontale per un video verticale), lo si gira; se arriva gia'
+            // girato, no. Lo dice la forma: un mezzo giro non cambia la forma, e quello si gira sempre.
+            if turn == .down || (turn != .up && (picture.extent.height > picture.extent.width) != tall) {
+                picture = picture.oriented(turn)
+            }
+            let e = picture.extent
+            picture = picture
+                .transformed(by: CGAffineTransform(translationX: -e.minX, y: -e.minY))
+                .transformed(by: CGAffineTransform(scaleX: place.width / e.width, y: place.height / e.height))
+                .transformed(by: CGAffineTransform(translationX: place.minX, y: place.minY))
+            request.finish(with: card.composited(over: picture.composited(over: floor)).cropped(to: frame), context: nil)
+        }
+        composition.renderSize = CGSize(width: 1080, height: 1920)
+        let rate = track.nominalFrameRate > 0 ? min(max(Int32(track.nominalFrameRate.rounded()), 1), 60) : 30
+        composition.frameDuration = CMTime(value: 1, timescale: rate)
+        composition.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
+        composition.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
+        composition.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
+        guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
+            done(nil)
+            return
+        }
+        let out = FileManager.default.temporaryDirectory.appendingPathComponent("myono-\(UUID().uuidString).mp4")
+        export.outputURL = out
+        export.outputFileType = .mp4
+        export.shouldOptimizeForNetworkUse = true
+        export.videoComposition = composition
+        export.timeRange = CMTimeRange(start: .zero,
+                                       duration: CMTimeMinimum(asset.duration, CMTime(seconds: seconds, preferredTimescale: 600)))
+        export.exportAsynchronously {
+            if export.status == .completed {
+                done(out)
+            } else {
+                _ = try? FileManager.default.removeItem(at: out)
+                done(nil)
+            }
+        }
     }
 
     /// Il GPS di un'attivita' che corre, anche a schermo spento e con un'altra app davanti (lotto 5, 15/10): la pagina

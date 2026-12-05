@@ -1134,6 +1134,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
+- 2026-12-05 (8) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
 
 ### Sicurezza, dati e produzione
 
@@ -58520,3 +58521,39 @@ ridisegna la pagina a 30 al secondo**, e con lei arrivano i fotogrammi: lì il v
 pagina. Era acceso nella registrazione del (6). Un video più lento, a 30 o a 24, esce con i suoi fotogrammi: non se ne inventano.
 
 Prove: `SharingAWorkoutTest.theVideoKeepsItsFrames`, rossa sul codice di prima.
+
+## 2026-12-05 (8) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
+
+Luca, 05/12, con il video salvato dall'iPhone dopo il (7): *«Fa pena come fps e condivisa direttamente su ig ancora peggio»*.
+
+**Cosa diceva il video.** 17,5 fotogrammi al secondo, su una griglia di 33 millisecondi: 65 passi da 33, 106 da 67 e 8 più
+lunghi. Il telefono disegnava al più 30 volte al secondo, e più di metà delle volte saltava un giro: copiare nella pagina un
+fotogramma di un video 4K HDR dell'iPhone, a ogni passo, costa più di un giro dello schermo. Dalla pagina i 60 non arrivano,
+qualunque cosa faccia il (7); e Instagram, ricomprimendo un video già a scatti, li peggiora.
+
+**La scelta** (Luca, fra quattro: il montaggio sul telefono, un ritocco della pagina a 30 costanti, tutti e due, in lista):
+**il montaggio sul telefono.** Nell'app la pagina non registra più: manda al telefono il video scelto com'è, a pezzi da 4 MB (il
+ponte porta testo), la cartolina senza il video in PNG con il buco dove il video si vede (`sopraLaFoto`), e il rettangolo dove
+il video sta alla posa del tocco. Il telefono monta con l'hardware - AVFoundation su iPhone, Media3 Transformer su Android -
+e il video esce con i suoi fotogrammi, la sua qualità e **il suo audio**, più veloce del video stesso; poi lo salva o lo
+condivide come prima. I comandi sono `videoChunk` e `composeVideo` (`docs/prodotto/APP-MOBILE.md`).
+
+**Cosa resta com'era.** Nel browser, e in un'app di prima che non conosce `videoChunk`, la registrazione della pagina del (7),
+senza audio. Il video scelto non lascia il telefono: il file sta nella cartella temporanea dell'app solo per il montaggio, e
+quello montato fino alle Foto o al foglio di condivisione; tutti e due si cancellano su ogni strada.
+
+**Cosa non so, e i compromessi.**
+- **Il telefono qui non c'è, e nemmeno i compilatori**: il codice Swift e Kotlin lo compila la CI (i due lavori `native`), e
+  che monti giusto - dritto, nel rettangolo, con i colori - lo dice solo il primo video dall'app nuova. La pagina è provata sul
+  banco con un telefono finto: i pezzi arrivano in ordine e interi, la cartolina è un PNG 1080×1920 trasparente dove si vede il
+  video, un'app di prima ricade sulla registrazione.
+- **Su iPhone il fotogramma si raddrizza dalla trasformazione della traccia**, e se arriva già dritto non si gira: lo dice la
+  forma (verticale o orizzontale). Un video capovolto si gira sempre.
+- **Su Android dove un video spostato o rimpicciolito non arriva resta il nero**, non il fondo della cartolina: Media3 non ha un
+  fondo da colorare. Su iPhone il fondo è quello della cartolina.
+- **Il video passa intero**, anche se ne escono 15 secondi: un video lungo è più lento a passare (sul banco 8 MB in mezzo
+  secondo; un 4K di un minuto sono centinaia di megabyte).
+- **Serve l'app nuova** (TestFlight e APK): la pagina da sola non basta.
+- **Una dipendenza nuova su Android**: Media3 1.8.0 (`media3-transformer`, `media3-effect`, `media3-common`).
+
+Prove: `mobile/tests/run-native.test.mjs` (due prove nuove, rosse sul codice di prima); il banco con il telefono finto.

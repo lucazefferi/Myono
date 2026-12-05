@@ -5,6 +5,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -16,6 +18,7 @@ import android.os.VibratorManager
 import android.view.WindowManager
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
@@ -37,7 +40,27 @@ import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.BitmapOverlay
+import androidx.media3.effect.MatrixTransformation
+import androidx.media3.effect.OverlayEffect
+import androidx.media3.effect.Presentation
+import androidx.media3.effect.TextureOverlay
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.Transformer
 import com.getcapacitor.*
+import com.google.common.collect.ImmutableList
+import java.io.File
+import java.io.FileOutputStream
+import java.io.OutputStream
+import java.util.UUID
+import java.util.concurrent.Executors
 import com.getcapacitor.annotation.CapacitorPlugin
 import kotlinx.coroutines.*
 import java.time.Duration
@@ -377,39 +400,201 @@ class MyonoHealthPlugin : Plugin() {
                     call.reject("Not a video", "VIDEO")
                     return@Thread
                 }
-                val type = if (mp4) "video/mp4" else "video/webm"
-                val resolver = context.contentResolver
-                val values = ContentValues().apply {
-                    put(MediaStore.Video.Media.DISPLAY_NAME, "myono-${System.currentTimeMillis()}.${if (mp4) "mp4" else "webm"}")
-                    put(MediaStore.Video.Media.MIME_TYPE, type)
-                    put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Myono")
-                    put(MediaStore.Video.Media.IS_PENDING, 1)
-                }
-                val uri = try {
-                    resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
-                } catch (_: Exception) { null }
-                if (uri == null) { call.reject("Not saved", "FAILED"); return@Thread }
-                val written = try {
-                    resolver.openOutputStream(uri)?.use { it.write(bytes); true } ?: false
-                } catch (_: Exception) { false }
-                if (!written) {
-                    try { resolver.delete(uri, null, null) } catch (_: Exception) { }
-                    call.reject("Not saved", "FAILED")
-                    return@Thread
-                }
-                try {
-                    resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
-                } catch (_: Exception) { }
-                if (mode == "save") { call.resolve(JSObject().put("done", true)); return@Thread }
-                activity.runOnUiThread {
-                    try {
-                        val send = Intent(Intent.ACTION_SEND).setType(type)
-                            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        activity.startActivity(Intent.createChooser(send, null))
-                    } catch (_: Exception) { }
-                    call.resolve(JSObject().put("done", true))
-                }
+                val written = storeVideo(if (mp4) "mp4" else "webm", mode, call) { it.write(bytes) }
+                if (!written) call.reject("Not saved", "FAILED")
             }.start()
+        }
+    }
+
+    /**
+     * Un video in Film/Myono con MediaStore (da Android 10, senza permessi), scritto da `write`; con «share» poi la scelta di
+     * Android, dalla stessa riga. Risponde lei alla chiamata quando ha scritto; false se non ha scritto niente, e allora la
+     * riga mezza fatta non resta.
+     */
+    private fun storeVideo(ext: String, mode: String?, call: PluginCall, write: (OutputStream) -> Unit): Boolean {
+        val type = if (ext == "mp4") "video/mp4" else "video/webm"
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, "myono-${System.currentTimeMillis()}.$ext")
+            put(MediaStore.Video.Media.MIME_TYPE, type)
+            put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Myono")
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val uri = try {
+            resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+        } catch (_: Exception) { null } ?: return false
+        val written = try {
+            resolver.openOutputStream(uri)?.use { write(it); true } ?: false
+        } catch (_: Exception) { false }
+        if (!written) {
+            try { resolver.delete(uri, null, null) } catch (_: Exception) { }
+            return false
+        }
+        try {
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+        } catch (_: Exception) { }
+        if (mode == "save") { call.resolve(JSObject().put("done", true)); return true }
+        activity.runOnUiThread {
+            try {
+                val send = Intent(Intent.ACTION_SEND).setType(type)
+                    .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                activity.startActivity(Intent.createChooser(send, null))
+            } catch (_: Exception) { }
+            call.resolve(JSObject().put("done", true))
+        }
+        return true
+    }
+
+    /** Il video della cartolina in arrivo dalla pagina, a pezzi: il suo nome, il file e quanto e' arrivato. Solo su videoWorker. */
+    private var incoming: Triple<String, File, Long>? = null
+    private val videoWorker = Executors.newSingleThreadExecutor()
+
+    /**
+     * Il video scelto per la cartolina, dalla pagina al telefono a pezzi (05/12, Luca: «Fa pena come fps»; scelto «Montaggio
+     * sul telefono»), come su iPhone: un pezzo in base64 al piu' 8 MB, in ordine (offset e' quanto e' gia' arrivato, 0 comincia
+     * un video nuovo e butta quello di prima), il nome un UUID, il totale al piu' un gigabyte. Il file sta nella cache dell'app
+     * solo fino al montaggio (composeVideo), che lo cancella comunque vada.
+     */
+    @PluginMethod
+    fun videoChunk(call: PluginCall) {
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            videoWorker.execute {
+                val id = call.getString("id")
+                val offset = call.getLong("offset")
+                val text = call.getString("data")
+                val bytes = try {
+                    if (text == null || text.length > 12_000_000) null else Base64.decode(text, Base64.DEFAULT)
+                } catch (_: IllegalArgumentException) { null } catch (_: OutOfMemoryError) { null }
+                val named = id != null && try { UUID.fromString(id).toString() == id.lowercase() } catch (_: IllegalArgumentException) { false }
+                if (!named || offset == null || offset < 0 || bytes == null || bytes.isEmpty() || bytes.size > 8_400_000) {
+                    call.reject("Not a piece of video", "VIDEO")
+                    return@execute
+                }
+                if (offset == 0L) {
+                    incoming?.second?.delete()
+                    incoming = null
+                    context.cacheDir.listFiles()?.filter { it.name.startsWith("myono-") }?.forEach { it.delete() }
+                    incoming = Triple(id!!, File(context.cacheDir, "myono-source-$id"), 0L)
+                }
+                val current = incoming
+                if (current == null || current.first != id || current.third != offset || current.third + bytes.size > 1_000_000_000L) {
+                    call.reject("Out of order", "VIDEO")
+                    return@execute
+                }
+                val written = try {
+                    FileOutputStream(current.second, true).use { it.write(bytes) }
+                    true
+                } catch (_: Exception) { false }
+                if (!written) { call.reject("Not saved", "FAILED"); return@execute }
+                incoming = Triple(current.first, current.second, current.third + bytes.size)
+                call.resolve(JSObject().put("received", current.third + bytes.size))
+            }
+        }
+    }
+
+    /**
+     * Il montaggio, come su iPhone: il video arrivato com'e' - i suoi fotogrammi, la sua qualita', il suo audio, al piu' `seconds`
+     * secondi - sulla cartolina da 1080 per 1920, nel rettangolo x, y, w, h (in punti della cartolina, dall'angolo in alto a
+     * sinistra), con sopra `overlay`, la cartolina senza il video in PNG. Lo fa Media3 Transformer con l'hardware, in H.264. Dove
+     * un video spostato non arriva resta il nero: Media3 non ha un fondo da colorare. Poi «save» o «share» come shareVideo, e il
+     * video di partenza e quello montato si cancellano comunque vada.
+     */
+    @OptIn(markerClass = [UnstableApi::class])
+    @PluginMethod
+    fun composeVideo(call: PluginCall) {
+        val mode = call.getString("mode")
+        if (mode != "save" && mode != "share") { call.reject("Unknown mode", "MODE"); return }
+        activity.runOnUiThread {
+            if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { call.reject("Not on this Android", "UNAVAILABLE"); return@runOnUiThread }
+            videoWorker.execute {
+                val arrived = incoming
+                incoming = null
+                if (arrived == null || arrived.first != call.getString("id") || arrived.third <= 0L) {
+                    arrived?.second?.delete()
+                    call.reject("No video", "VIDEO")
+                    return@execute
+                }
+                val text = call.getString("overlay")
+                val png = try {
+                    if (text == null || text.length > 16_000_000) null else Base64.decode(text, Base64.DEFAULT)
+                } catch (_: IllegalArgumentException) { null } catch (_: OutOfMemoryError) { null }
+                val card = if (png != null && png.size > 8 && png[0] == 0x89.toByte() && png[1] == 'P'.code.toByte()) {
+                    try { BitmapFactory.decodeByteArray(png, 0, png.size) } catch (_: OutOfMemoryError) { null }
+                } else null
+                val x = call.getDouble("x")
+                val y = call.getDouble("y")
+                val w = call.getDouble("w")
+                val h = call.getDouble("h")
+                val fits = x != null && y != null && w != null && h != null && x.isFinite() && y.isFinite() && w.isFinite() &&
+                    h.isFinite() && w >= 1 && h >= 1 && w <= 20_000 && h <= 20_000 && kotlin.math.abs(x) <= 20_000 &&
+                    kotlin.math.abs(y) <= 20_000
+                if (card == null || card.width != 1080 || card.height != 1920 || !fits) {
+                    arrived.second.delete()
+                    call.reject("Not a card", "IMAGE")
+                    return@execute
+                }
+                val seconds = (call.getDouble("seconds") ?: 15.0).coerceIn(1.0, 60.0)
+                val out = File(context.cacheDir, "myono-${UUID.randomUUID()}.mp4")
+                activity.runOnUiThread {
+                    compose(arrived.second, card, x!!.toFloat(), y!!.toFloat(), w!!.toFloat(), h!!.toFloat(), seconds, out) { made ->
+                        arrived.second.delete()
+                        if (!made) {
+                            out.delete()
+                            call.reject("Not composed", "FAILED")
+                            return@compose
+                        }
+                        videoWorker.execute {
+                            val stored = try {
+                                storeVideo("mp4", mode, call) { stream -> out.inputStream().use { it.copyTo(stream) } }
+                            } finally {
+                                out.delete()
+                            }
+                            if (!stored) call.reject("Not saved", "FAILED")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Il montaggio vero, sul thread principale (Transformer vuole un thread con il suo giro di messaggi, e risponde li'). Il
+     * video si stende sulla cartolina e poi si stringe nel suo rettangolo: le coordinate di Media3 vanno da -1 a 1, con l'alto
+     * in alto. La rotazione di un video verticale la applica Transformer.
+     */
+    @OptIn(markerClass = [UnstableApi::class])
+    private fun compose(source: File, card: android.graphics.Bitmap, x: Float, y: Float, w: Float, h: Float, seconds: Double,
+                        out: File, done: (Boolean) -> Unit) {
+        val clip = MediaItem.Builder().setUri(Uri.fromFile(source))
+            .setClippingConfiguration(MediaItem.ClippingConfiguration.Builder()
+                .setEndPositionMs((seconds * 1000).toLong()).build())
+            .build()
+        val sx = w / 1080f
+        val sy = h / 1920f
+        val tx = (x + w / 2f) / 1080f * 2f - 1f
+        val ty = 1f - (y + h / 2f) / 1920f * 2f
+        val place = MatrixTransformation { _ -> Matrix().apply { postScale(sx, sy); postTranslate(tx, ty) } }
+        val effects = Effects(listOf(), listOf(
+            Presentation.createForWidthAndHeight(1080, 1920, Presentation.LAYOUT_STRETCH_TO_FIT),
+            place,
+            OverlayEffect(ImmutableList.of<TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(card)))
+        ))
+        val edited = EditedMediaItem.Builder(clip).setEffects(effects).build()
+        try {
+            Transformer.Builder(context)
+                .setVideoMimeType(MimeTypes.VIDEO_H264)
+                .addListener(object : Transformer.Listener {
+                    override fun onCompleted(composition: Composition, exportResult: ExportResult) { done(true) }
+                    override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+                        done(false)
+                    }
+                })
+                .build()
+                .start(edited, out.absolutePath)
+        } catch (_: Exception) {
+            done(false)
         }
     }
 

@@ -900,8 +900,23 @@ back to the browser's way (`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026
 hands the phone the clip in base64 with `mode`. Trusted page only, a video by its bytes (MP4, `ftyp` after the first four
 bytes; on Android WebM too), at most 40 MB. iPhone: written to a temporary file, then `creationRequestForAssetFromVideo` with
 the add-only permission, or iOS's sheet with the file; the file is deleted on every road. Android: Movies/Myono through
-`MediaStore`, then the chooser. An app built before answers `UNIMPLEMENTED` and the page falls back to the browser's way
-(`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-12-05 (2)).
+`MediaStore`, then the chooser. An app built before answers `UNIMPLEMENTED`, and the button says to update the app
+(«Aggiorna l'app per salvare il video») instead of recording a second time (`tests/run-native.test.mjs`; `docs/DECISIONI.md`
+2026-12-05 (2)).
+
+**The phone composes the video (2026-12-05).** The page's recording came out at 17.5 frames a second on an iPhone, in jerks,
+and Instagram made it worse. In the app the phone now composes it: `videoChunk` receives the picked video as it is, in base64
+pieces of 4 MB (at most 8 MB each, in order: `offset` is how much has arrived, 0 starts a new video and drops the previous
+one; the name is a UUID; at most 1 GB in all), into a temporary file. `composeVideo` then takes the card without the video as a
+1080×1920 PNG (`overlay`, transparent where the video shows), the video's rectangle on the card (`x`, `y`, `w`, `h`, in card
+points from the top left), the background colour (`#rrggbb`, iPhone only) and `seconds` (at most 15 from the page), and
+exports the video's own frames, quality and audio under the card, in H.264. iPhone: `AVAssetExportSession` with a Core Image
+video composition (the frame turned upright from the track's transform, BT.709 colours, so an HDR clip comes out in everyone's
+colours). Android: Media3 Transformer (`media3-transformer`, `media3-effect`, 1.8.0) with `Presentation`, a
+`MatrixTransformation` into the rectangle and a `BitmapOverlay`; where a moved video does not reach, Android leaves black. Then
+the same «save» and «share» as `shareVideo`; the source and the output are deleted on every road. Trusted page only. **It needs
+the new app**: an app built before answers `UNIMPLEMENTED` to `videoChunk`, and the page falls back to its own recording and
+`shareVideo` (`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-12-05 (8)).
 
 ## Le notifiche del coach (2026-11-28)
 
