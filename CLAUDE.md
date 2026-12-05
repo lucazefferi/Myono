@@ -66,8 +66,8 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
    conferma per fare push e merge su main, prima voglio i mockup»*): mock o catture, poi si aspetta il via.
    **Prima di ogni push, una revisione del codice** di quello che si spinge, e i dubbi si dicono (Luca, 08/11; skill `rilascio`, passo 3b). **Dopo ogni unione su `main` la risposta dice la versione da vedere in app** (Davide, 27/11; skill `rilascio`, passo 8).
 7. **Rispondere sempre e solo in italiano** (Luca, 09/10: *«Scrivi in italiano, metti la regola»*): ogni frase, le domande
-   a scelta, le catture e il riepilogo, mai a metà in inglese; sempre nella stessa forma: cosa è cambiato, detto per chi
-   usa l'app; i documenti toccati; cosa resta aperto (le tre sezioni qui sotto).
+   a scelta, le catture e il riepilogo, mai a metà in inglese; sempre nella stessa forma, corta: cosa è cambiato, detto per
+   chi usa l'app, e cosa deve fare lui (la sezione qui sotto).
 8. **Chiudere**: la voce esce da `DA-FARE.md` o diventa `CORRETTO` nello scan; chi ha segnalato un
    difetto riprova dopo il deploy.
 
@@ -75,32 +75,15 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
 un servizio o dei dati, cambiare una variabile su Railway, aprire o chiudere una porta. Davide decide
 le regole di nutrizione e di allenamento. Claude propone, ed esegue quello che è deciso.
 
-### And say so, at the end of the reply
+### In fondo a ogni risposta: cosa è cambiato, cosa devi fare tu, e basta
 
-**Every time the documentation is updated, the reply that reports the work ends by saying which
-files were touched and what they now say.** One short paragraph, last thing, after the explanation
-of the change itself.
-
-Not out of ceremony: the documentation is the half of the work that nobody sees happen. A commit is
-visible in the diff and the deploy; an entry in `docs/DECISIONI.md` is visible only to whoever
-thinks to look. Saying it at the end is what lets the reader decide the entry is wrong, or thin, or
-about the wrong thing — which is the only moment that check is cheap.
-
-If nothing was documented because nothing needed documenting, say that instead, in one line. The
-silence and the "nothing to say" look identical from outside, and only one of them is fine.
-
-### E il riepilogo di cosa resta da fare, in fondo a ogni risposta
-
-**Ogni risposta finisce con l'elenco di cosa resta aperto.** Dopo la riga sulla documentazione, un
-**elenco puntato, una voce per cosa, ognuna con una breve descrizione** di che cos'e' - non il solo
-codice (*«S-003»* non dice niente a chi legge; *«S-003: il database si raggiunge da Internet»* si').
-Raggruppato per chi deve muoversi: cosa aspetta una decisione, cosa e' in `docs/lavoro/DA-FARE.md`,
-cosa e' rimasto fuori da questo giro. Chiesto cosi': *«quando dici cosa resta aperto deve essere un
-elenco puntato, con breve descrizione»*. Se non resta niente, si scrive che non resta niente. **E in coda, sempre, il
-promemoria dei punti aperti dal 56 al 65 di `DA-FARE.md`**, una riga ciascuno (Luca, 03/11: *«così gradualmente li
-affrontiamo»*); un punto chiuso esce dal promemoria. Serve perche' il lavoro qui arriva a ondate e quello che non si fa
-subito sparisce: una cosa decisa a voce in mezzo a un giro, e non ripetuta in fondo, nessuno la rivede piu'; l'elenco in
-fondo e' l'unico punto in cui il lettore puo' dire "non era quello che intendevo" mentre costa ancora poco.
+Luca, 05/12, con due sessioni aperte: *«Alla fine di ogni cosa che fai non mi scrivere un elenco infinito da fare, non da
+fare, cosa c'è da fare, cosa non ho fatto, cosa aspetta, cosa non aspetta. Dimmi solo cosa hai cambiato, cosa devo fare io e
+basta.»* Quindi due parti, brevi: **cosa ho cambiato** (per chi usa l'app; i documenti toccati in una riga, perché sono la
+metà del lavoro che non si vede), e **cosa devi fare tu** (una decisione, una prova sul telefono, un via; se niente, «niente»).
+Niente elenco di quello che resta aperto, niente promemoria di `DA-FARE.md`: quello che non si fa adesso sta lì, e lo si
+riprende quando lo chiede lui. Fino al 05/12 ogni risposta finiva con i documenti, l'elenco aperto per gruppi e il promemoria
+dei punti 56-65: troppo da leggere, e il filo si perdeva.
 
 ### Brainstorming: si chiede sempre "adesso o in lista?"
 

@@ -115,7 +115,7 @@ class TheNewPlanStepsTest {
     void theAskedCardReachesTheWriter() {
         when(builder.writeForAPlan(eq(ATHLETE), anyInt(), anyList(), any())).thenReturn(List.of(UUID.randomUUID()));
         send(List.of("STRENGTH"), "nuove", Map.of("volte_STRENGTH", "3", "gymFocus", "strength", "gymMinutes", "45",
-                "gymSplit", "coach_decides", "gymExperience", "coach_decides", "gymPlace", "full_gym",
+                "gymSplit", "coach_decides", "gymPlace", "full_gym",
                 "gymPreferences", "niente stacchi"));
 
         ArgumentCaptor<GymBrief> asked = ArgumentCaptor.forClass(GymBrief.class);
@@ -227,7 +227,7 @@ class TheNewPlanStepsTest {
     @DisplayName("un rifiuto di un piano già proposto rimette le risposte della palestra: il modulo rifatto dalla scheda chiesta")
     void thePendingGymAnswersComeBack() {
         app.myono.dto.GymBriefForm typed = app.myono.dto.GymBriefForm.from(Map.of("gymFocus", "strength", "gymMinutes", "45",
-                "gymSplit", "upper_lower", "gymExperience", "coach_decides", "gymPlace", "home_dumbbells",
+                "gymSplit", "upper_lower", "gymPlace", "home_dumbbells",
                 "gymPreferences", "sì trazioni"));
         app.myono.dto.GymBriefForm back = app.myono.dto.GymBriefForm.of(typed.readForAPlan());
         assertThat(back.readForAPlan()).as("le stesse scelte").isEqualTo(typed.readForAPlan());

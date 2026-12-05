@@ -375,7 +375,7 @@
       }
       var source = step.querySelector('[data-plan-gym-source]:checked:not([disabled]), input[type="hidden"][data-plan-gym-source]');
       if (source) add(where.getAttribute(source.value === 'nuove' ? 'data-gym-new' : 'data-gym-mine'));
-      var quiet = ['gymSplit', 'gymExperience', 'gymPlace', 'giorniDiFila', 'scheda', 'noDietConditions', 'start', 'giorni'];
+      var quiet = ['gymSplit', 'gymPlace', 'giorniDiFila', 'scheda', 'noDietConditions', 'start', 'giorni'];
       all(step, 'input:checked:not([disabled])').forEach(function (box) {
         // Le scelte dei fogli delle tre domande («No / Sì», form="plan-intake-local") non sono risposte del piano.
         if (box.type === 'hidden' || box.matches('[data-plan-duration], [data-plan-gym-source], [form]')) return;

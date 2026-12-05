@@ -140,6 +140,27 @@ public class ImportExecutorConfig {
         return executor;
     }
 
+    /** Le proposte di scheda in progettazione insieme (05/12), e quante in attesa. */
+    public static final String GYM_PROPOSAL_EXECUTOR_BEAN = "gymProposalExecutor";
+    static final int GYM_PROPOSAL_WORKERS = 8;
+    static final int GYM_PROPOSAL_BACKLOG = 40;
+
+    /**
+     * L'esecutore delle proposte di scheda ({@code GymProposals}, 05/12): una proposta chiede al modello fino a un minuto e
+     * mezzo, e la richiesta della pagina non la aspetta più, quindi gira qui. Suo, non quello di {@code @Async}: quello
+     * scarta in silenzio, e una proposta scartata è una pagina che aspetta per sempre. Otto insieme stanno sotto i venti
+     * posti del guardiano per tutto il processo; oltre le quaranta in attesa la proposta risponde «occupato».
+     */
+    @Bean(GYM_PROPOSAL_EXECUTOR_BEAN)
+    ThreadPoolTaskExecutor gymProposalExecutor() {
+        ThreadPoolTaskExecutor executor = baseExecutor("gym-proposal-", new MdcPropagatingDecorator(null));
+        executor.setCorePoolSize(GYM_PROPOSAL_WORKERS);
+        executor.setMaxPoolSize(GYM_PROPOSAL_WORKERS);
+        executor.setQueueCapacity(GYM_PROPOSAL_BACKLOG);
+        executor.initialize();
+        return executor;
+    }
+
     private ThreadPoolTaskExecutor baseExecutor(String prefix, TaskDecorator decorator) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         configure(executor, prefix, decorator);

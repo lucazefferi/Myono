@@ -2624,6 +2624,11 @@ Nel registro:
   sa (scelta di Luca). Deve restare raro: è la riga da contare.
 - `Gym card trimmed to its minutes` - la scheda superava di oltre un quinto i minuti chiesti.
 - `Designing the gym cards failed for user …` - il fornitore non ha risposto: l'atleta ha letto di riprovare.
+- `A gym proposal failed for user …` / `A gym proposal was refused for user …: the queue is full` - dal 05/12 la proposta
+  chiesta dalla creazione guidata gira sul server (`GymProposals`, esecutore `gym-proposal-`, 8 insieme e 40 in attesa) e la
+  pagina la riprende ogni due secondi. La seconda riga vuol dire più di 48 proposte insieme: l'atleta legge «occupato».
+  **La proposta in corso sta in memoria**: un rilascio la perde, e la pagina dice di chiederla di nuovo (il lavoro già
+  avviato finisce prima dello spegnimento, al più 60 secondi, ma nessuno lo prende).
 
 ### Reading what the AI actually costs
 

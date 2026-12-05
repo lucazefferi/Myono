@@ -86,6 +86,25 @@ public class GymDesigner {
      */
     static final String CARDS_REASONING = "medium";
 
+    /**
+     * Lo scheletro della settimana in parallelo ({@link #inParallel}): nomi, giorni, una frase per scheda e la lettura
+     * delle parole; sette schede stanno in poche centinaia di token.
+     */
+    static final int MAX_SKELETON_TOKENS = 1500;
+
+    /** Un gruppo di al più due schede ({@link #groupsOf}): la metà di quello che serve a sette. */
+    static final int MAX_PART_TOKENS = 3000;
+
+    /**
+     * Quante chiamate insieme al più per le schede (05/12): con lo scheletro, due correzioni e un'aggiunta sono otto, sotto
+     * le dieci al minuto dell'atleta ({@code app.ratelimit.ai-per-minute}) e gli otto posti per atleta del guardiano.
+     */
+    static final int MOST_PARALLEL = 4;
+
+    /** Quanto si aspetta un gruppo: l'attesa del modello, e un margine per la fila dei permessi. */
+    private static final java.time.Duration PART_WAIT =
+            app.myono.config.AiConfig.REASONING_READ_TIMEOUT.plusSeconds(15);
+
     /** Quante volte si chiede al coach di cambiare gli esercizi che non vanno. */
     static final int REPAIRS = 2;
 
@@ -204,7 +223,12 @@ public class GymDesigner {
         StringBuilder athlete = new StringBuilder();
         IntakePrompt.appendTo(athlete, users.getIntake(userId));
         portrait.appendTo(athlete, userId, clock.today(userId), clock.zoneOf(userId));
-        Answer designed = ask(userId, client, system, athlete + firstAsk, MAX_REPLY_TOKENS);
+        long started = System.nanoTime();
+        Answer designed = brief.cards() <= 1
+                ? ask(userId, client, system, athlete + firstAsk, MAX_REPLY_TOKENS)
+                : inParallel(userId, client, system, athlete + firstAsk, brief.cards());
+        log.info("Gym cards for user {}: {} card(s) designed in {} ms", userId, brief.cards(),
+                (System.nanoTime() - started) / 1_000_000);
         if (designed.failed()) {
             return GymDraft.problem(designed.errorKey());
         }
@@ -323,6 +347,180 @@ public class GymDesigner {
         }
     }
 
+    // ---------- le schede in parallelo ----------
+
+    /**
+     * Più schede, progettate insieme (05/12, Luca: <i>«deve essere più veloce, massimo 20 secondi d'attesa»</i>, e fra le
+     * strade messe davanti con i tempi dei log, «Medio con parallelo»). Una chiamata sola per la settimana intera chiedeva
+     * 44-83 secondi a medio: il modello pensa tutta la settimana prima di scrivere la prima riga. Qui una chiamata breve
+     * decide lo scheletro - la divisione, il nome, il giorno e cosa allena ogni scheda, e la lettura delle parole
+     * dell'atleta ({@code unwanted}, {@code wanted}, {@code zones}, {@code asked}) - e poi le schede si progettano tutte
+     * insieme, una chiamata per gruppo ({@link #groupsOf}), ognuna con lo scheletro intero davanti. Le risposte si rimettono
+     * nella forma di una risposta sola ({@link #merged}), e i controlli dopo sono quelli di sempre.
+     *
+     * <p>Il giorno e il nome di ogni scheda sono quelli dello scheletro: due chiamate che non si vedono non possono
+     * accordarsi su un giorno. Una chiamata che fallisce fa fallire la proposta, con la sua frase.
+     */
+    private Answer inParallel(UUID userId, ChatClient client, String system, String asked, int count) {
+        long started = System.nanoTime();
+        Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS);
+        if (planned.failed()) {
+            return planned;
+        }
+        JsonNode skeleton = skeletonOf(planned.text(), count);
+        if (skeleton == null) {
+            log.info("Gym cards for user {}: the week's skeleton was not usable", userId);
+            return new Answer(null, "plan.write.error.notUsable");
+        }
+        log.info("Gym cards for user {}: skeleton in {} ms", userId, (System.nanoTime() - started) / 1_000_000);
+        List<List<Integer>> groups = groupsOf(count);
+        java.util.Map<String, String> context = org.slf4j.MDC.getCopyOfContextMap();
+        List<java.util.concurrent.Future<Answer>> parts = new ArrayList<>();
+        try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            for (List<Integer> group : groups) {
+                String request = asked + partRequest(skeleton, group);
+                parts.add(pool.submit(() -> {
+                    if (context != null) {
+                        org.slf4j.MDC.setContextMap(context);
+                    }
+                    try {
+                        return ask(userId, client, system, request, MAX_PART_TOKENS);
+                    } finally {
+                        org.slf4j.MDC.clear();
+                    }
+                }));
+            }
+            List<String> replies = new ArrayList<>();
+            for (java.util.concurrent.Future<Answer> part : parts) {
+                Answer answer = part.get(PART_WAIT.toSeconds(), java.util.concurrent.TimeUnit.SECONDS);
+                if (answer.failed()) {
+                    return answer;
+                }
+                replies.add(answer.text());
+            }
+            return new Answer(merged(skeleton, groups, replies), null);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new Answer(null, "plan.write.error.providerDown");
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+            log.warn("Designing the gym cards in parallel failed for user {}: {}", userId, e.toString());
+            return new Answer(null, "plan.write.error.providerDown");
+        }
+    }
+
+    /** Le schede divise in al più {@link #MOST_PARALLEL} gruppi di schede vicine: «1 2 3 4 5» in «1 2», «3», «4», «5». */
+    static List<List<Integer>> groupsOf(int count) {
+        int groups = Math.min(count, MOST_PARALLEL);
+        List<List<Integer>> split = new ArrayList<>();
+        int next = 0;
+        for (int group = 0; group < groups; group++) {
+            int size = count / groups + (group < count % groups ? 1 : 0);
+            List<Integer> cards = new ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                cards.add(next++);
+            }
+            split.add(cards);
+        }
+        return split;
+    }
+
+    /** La richiesta dello scheletro: tutte le scelte della settimana, nessun esercizio. */
+    static String skeletonRequest(int count) {
+        return "\nFIRST STEP - PLAN THE WEEK, DO NOT WRITE THE EXERCISES YET. The " + count + " cards will be designed"
+                + " one by one from your plan, so decide here everything that concerns the whole week: the split, each"
+                + " card's name and day (rules 2 and 3), and in \"trains\" what each card trains and how - the muscles,"
+                + " the movement patterns and the fundamentals it carries - in one or two sentences. Put in each card's"
+                + " \"wanted\" the catalogue ids of the exercises the athlete asked for that belong in it (rule 7b), and"
+                + " read their words as rules 7, 7b, 7c and 7d say.\n"
+                + "ANSWER WITH THIS JSON AND NOTHING ELSE, exactly " + count + " cards in the order they are trained:\n"
+                + "{\"cards\":[{\"name\":\"...\",\"day\":\"MONDAY\",\"trains\":\"...\",\"wanted\":[]}],"
+                + "\"unwanted\":[],\"wanted\":[],\"zones\":[],"
+                + "\"asked\":{\"sets\":[],\"everySets\":null,\"restMin\":null,\"restMax\":null}}\n";
+    }
+
+    /** Lo scheletro della risposta, o null quando non si legge o non ha esattamente le schede chieste. */
+    JsonNode skeletonOf(String reply, int count) {
+        try {
+            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply));
+            return root.path("cards").isArray() && root.path("cards").size() == count ? root : null;
+        } catch (Exception notJson) {
+            log.info("The gym skeleton was not usable JSON: {}", notJson.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    /** La richiesta di un gruppo: lo scheletro intero, e le schede da progettare con i loro esercizi chiesti. */
+    static String partRequest(JsonNode skeleton, List<Integer> group) {
+        StringBuilder text = new StringBuilder("\nTHE WEEK IS ALREADY PLANNED - BINDING, keep it as it is:\n");
+        JsonNode cards = skeleton.path("cards");
+        for (int card = 0; card < cards.size(); card++) {
+            JsonNode one = cards.get(card);
+            text.append("Card ").append(card + 1).append(" \"").append(one.path("name").asString(""))
+                    .append('"');
+            if (!one.path("day").asString("").isBlank()) {
+                text.append(", ").append(one.path("day").asString(""));
+            }
+            text.append(": ").append(one.path("trains").asString("")).append('\n');
+        }
+        List<String> wanted = new ArrayList<>();
+        List<String> numbers = new ArrayList<>();
+        for (int card : group) {
+            numbers.add(String.valueOf(card + 1));
+            cards.get(card).path("wanted").forEach(id -> wanted.add(id.asString("")));
+        }
+        text.append("\nNOW DESIGN ONLY CARD").append(group.size() > 1 ? "S " : " ").append(String.join(" AND ", numbers))
+                .append(", with the name and day above, training what the plan says - the other cards are designed"
+                        + " elsewhere, so do not use the exercises that belong to them.");
+        if (!wanted.isEmpty()) {
+            text.append(" These asked-for exercises go in ").append(group.size() > 1 ? "these cards" : "this card")
+                    .append(": ").append(String.join(", ", wanted)).append('.');
+        }
+        text.append("\nAnswer with the same JSON, with exactly ").append(group.size())
+                .append(" card(s) in \"cards\"; this replaces rule 1. Leave \"unwanted\", \"wanted\", \"zones\" and"
+                        + " \"asked\" out: they are already read.\n");
+        return text.toString();
+    }
+
+    /**
+     * Le risposte dei gruppi come la risposta di una chiamata sola: le schede nell'ordine dello scheletro, con il suo nome e
+     * il suo giorno, e la lettura delle parole dello scheletro. Una scheda che un gruppo non ha scritto manca, e allora le
+     * schede sono meno di quelle chieste: la proposta non vale, come per una chiamata sola.
+     */
+    String merged(JsonNode skeleton, List<List<Integer>> groups, List<String> replies) {
+        tools.jackson.databind.node.ObjectNode whole = json.createObjectNode();
+        tools.jackson.databind.node.ArrayNode cards = whole.putArray("cards");
+        for (int part = 0; part < groups.size(); part++) {
+            List<Integer> group = groups.get(part);
+            JsonNode written;
+            try {
+                written = json.readTree(AiPhotoRules.stripFences(replies.get(part) == null ? "" : replies.get(part)))
+                        .path("cards");
+            } catch (Exception notJson) {
+                log.info("A part of the gym cards was not usable JSON: {}", notJson.getClass().getSimpleName());
+                continue;
+            }
+            for (int i = 0; i < group.size() && i < written.size(); i++) {
+                if (!(written.get(i) instanceof tools.jackson.databind.node.ObjectNode card)) {
+                    continue;
+                }
+                JsonNode planned = skeleton.path("cards").get(group.get(i));
+                card.set("name", planned.path("name"));
+                if (planned.has("day")) {
+                    card.set("day", planned.path("day"));
+                } else {
+                    card.remove("day");
+                }
+                cards.add(card);
+            }
+        }
+        for (String field : List.of("unwanted", "wanted", "zones", "asked")) {
+            if (skeleton.has(field)) {
+                whole.set(field, skeleton.path(field));
+            }
+        }
+        return whole.toString();
+    }
+
     // ---------- il contratto ----------
 
     /** Che cosa si chiede al coach, e in che forma risponde: JSON, perché la risposta diventa righe di una scheda. */
@@ -399,7 +597,6 @@ public class GymDesigner {
         appendLine(text, split == null ? null : "How they want the days split: " + split);
         appendLine(text, brief.focus().instruction() == null ? null : "What they want from it: "
                 + brief.focus().instruction());
-        appendLine(text, brief.experience().instruction());
         appendLine(text, brief.place().instruction());
         if (!brief.picked().isEmpty()) {
             // Scelti dal catalogo (04/12): come gli esercizi nominati, ci sono per forza; con «Solo questi esercizi» sono

@@ -155,10 +155,11 @@ class ThePlansPagesRenderTest {
 
     /**
      * I moduli a passi come l'ingresso (04/12, il mock approvato: Luca, «Moduli a passi ok»): la freccia in cima al posto di
-     * «Indietro», e «Scorri: c'è altro sotto» sopra «Avanti», col segno della fine del passo subito prima.
+     * «Indietro», e «C'è altro sotto» sopra «Avanti», col segno della fine del passo subito prima: dal 05/12 una sfumatura
+     * e una «V», senza la pastiglia con le parole.
      */
     @Test
-    @DisplayName("«Nuovo piano» come l'ingresso: la freccia in cima, e «Scorri: c'è altro sotto» prima dei comandi in fondo")
+    @DisplayName("«Nuovo piano» come l'ingresso: la freccia in cima, e «C'è altro sotto» prima dei comandi in fondo")
     void theNewPlanStepsLookLikeTheEntrance() throws java.io.IOException {
         String html = render("training/plan-new", model -> {
             newPlanPage(model);
@@ -170,7 +171,9 @@ class ThePlansPagesRenderTest {
         String head = TemplatePages.element(html, "<div class=\"plan-steps-head\"");
         assertThat(head).contains("data-plan-steps-back").contains("aria-label=\"Indietro\"");
         assertThat(html).containsPattern("data-more-end[^>]*></span>\\s*<p class=\"more-below\" data-more-below hidden")
-                .contains("Scorri: c&#39;è altro sotto");
+                .contains("<span class=\"more-below-mark\"></span>")
+                .as("dal 05/12 senza parole: una sfumatura e una «V» (Luca: «un pugno in un occhio»)")
+                .doesNotContain("Scorri: c&#39;è altro sotto");
         assertThat(html.indexOf("data-more-below")).as("prima dei comandi in fondo").isLessThan(html.indexOf("plan-steps-foot"));
         String script = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/plan-new.js"));
         assertThat(script).contains("document.querySelector('[data-plan-steps-back]')").contains("leave.hidden = i > 0");
@@ -327,9 +330,9 @@ class ThePlansPagesRenderTest {
         // 30/11, Luca: «non ti permette di specificare cosa vuoi dalla scheda, come invece fa il builder delle schede».
         String brief = TemplatePages.element(html, "<div class=\"plan-part plan-gym-brief\"");
         List<Integer> minutes = app.myono.dto.GymBrief.MINUTES;
-        assertThat(brief).as("con «Nuove» le domande del builder: obiettivo, durata, divisione, esperienza, luogo, esercizi")
+        assertThat(brief).as("con «Nuove» le domande del builder: obiettivo, durata, divisione, luogo, esercizi")
                 .contains("name=\"gymFocus\" value=\"coach_decides\"").contains("name=\"gymSplit\"")
-                .contains("name=\"gymExperience\"").contains("name=\"gymPlace\"").contains("name=\"gymPreferences\"")
+                .doesNotContain("name=\"gymExperience\"").contains("name=\"gymPlace\"").contains("name=\"gymPreferences\"")
                 .as("la durata è uno slider con i passi del builder, GymBrief.MINUTES")
                 .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
                 .contains("min=\"" + minutes.get(0) + "\"").contains("max=\"" + minutes.get(minutes.size() - 1) + "\"")
@@ -940,8 +943,7 @@ class ThePlansPagesRenderTest {
         model.setVariable("races", List.of());
         model.setVariable("gymSplits", app.myono.model.GymSplit.values());
         model.setVariable("gymFocuses", app.myono.model.GymFocus.values());
-        model.setVariable("gymExperiences", app.myono.model.GymExperience.values());
-        model.setVariable("gymPlaces", app.myono.model.GymPlace.values());
+        model.setVariable("gymPlaces", app.myono.model.GymPlace.offered());
         model.setVariable("gymMinutes", app.myono.dto.GymBrief.MINUTES);
         model.setVariable("gymForm", new app.myono.dto.GymBriefForm());
         model.setVariable("mostPerSport", app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE);

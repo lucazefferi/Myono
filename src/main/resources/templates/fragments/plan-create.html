@@ -42,6 +42,17 @@
     </div>
 
     <!--/*
+      La proposta che gira sul server (05/12, DA-FARE §123): l'attesa chiede fra due secondi se è pronta, e la risposta
+      prende il posto di tutto il blocco - di nuovo l'attesa, o la proposta. Una pagina riaperta mentre la proposta gira la
+      ritrova qui. Una GET: non porta i campi del modulo, che non servono più.
+    */-->
+    <div class="plan-create-pending" th:if="${draftPending}"
+         th:hx-get="@{/plans/new/draft/ready}" hx-trigger="load delay:2s"
+         hx-target="#plan-create-steps" hx-swap="outerHTML">
+        <th:block th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block>
+    </div>
+
+    <!--/*
       Perché questa scheda. Sta qui e non nella pagina perché è questo blocco a essere rimpiazzato:
       nella pagina resterebbe scritto anche sul modulo vuoto, dove non c'è nessuna proposta da
       spiegare.
@@ -245,9 +256,8 @@
               th:placeholder="#{plan.brief.revise.hint}" th:text="${reviseTyped}"></textarea>
     <p class="alert alert-error" role="alert" th:if="${reviseError != null}" data-arrive-here
        th:text="#{${reviseError}}">Write what you want to add or change.</p>
-    <p class="plan-create-wait waiting-wrap htmx-indicator" id="gym-revise-wait">
-        <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.brief.revise.waiting})}"></th:block>
-    </p>
+    <!--/* Dal 05/12 la schermata d'attesa intera, come «Fammi la proposta» (fragments/proposal-wait). */-->
+    <th:block th:replace="~{fragments/proposal-wait :: screen('gym-revise-wait')}"></th:block>
     <button class="btn btn-secondary gym-revise-send" type="submit" formnovalidate
             th:formaction="@{/plans/new/revise}" th:hx-post="@{/plans/new/revise}"
             hx-target="#plan-create-steps" hx-swap="outerHTML" hx-indicator="#gym-revise-wait"

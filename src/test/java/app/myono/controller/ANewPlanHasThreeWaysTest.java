@@ -192,7 +192,7 @@ class ANewPlanHasThreeWaysTest {
                     .doesNotContainPattern("\\shidden(?=[\\s>=])")
                     .doesNotContain("style=");
         }
-        assertThat(builderSteps).as("i giorni e l'obiettivo").isEqualTo(2);
+        assertThat(builderSteps).as("i giorni e le quattro schermate dello scopo (05/12)").isEqualTo(5);
         Matcher photo = Pattern.compile("<section[^>]*data-plan-create-photo[^>]*>").matcher(page);
         assertThat(photo.find()).as("il pannello della foto c'è").isTrue();
         assertThat(photo.group()).as("e nemmeno lui nasce nascosto")
