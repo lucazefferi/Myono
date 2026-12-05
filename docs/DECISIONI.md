@@ -1061,6 +1061,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
 - 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
+- 2026-12-04 (16) — Una tessera sola per scegliere una disciplina: la foto, il nome, sedici punti fra l'una e l'altra
 
 ### Mobile e integrazioni
 
@@ -58075,6 +58076,27 @@ del dispositivo (`DuplicateWorkoutMerge.enrich`, `schedaDecides`). Il prompt non
 **Prove** (vista rossa: la proposta diceva `NEW`): `AWorkoutFromAPhotoGivesWayToTheWatchIT.thePhotoGoesOnTheLiveRun` - la corsa
 dal vivo, gli screen alla stessa ora, trovata dal «+» e per giorno e ora, i numeri dell'orologio sulla seduta che resta
 `IN_APP` con il suo inizio, i giri, e una seconda foto che va sopra alla prima con un'osservazione sola.
+
+## 2026-12-04 (16) — Una tessera sola per scegliere una disciplina: la foto, il nome, sedici punti fra l'una e l'altra
+
+Luca, 04/12, con la scelta degli sport di «Nuovo piano» e l'elenco di «Crea nuova scheda» accanto: *«le schede delle selezioni delle
+discipline in ogni punto così, ma con un po' di margine per differenziare le tessere. Uguali ovunque, solo con nome disciplina»*.
+
+**Il modello è la tessera di «Nuovo piano»** (`.plan-tile`): due colonne, alta 112, la foto in bianco e nero piena, il nome in basso, la
+spunta dove si sceglie. Fra le tessere ora 16 punti, erano 8. **«Crea nuova scheda»** non è più un elenco di righe «Nuova scheda di
+…»: sono le stesse tessere, collegamenti, con il solo nome della disciplina (la frase intera resta a chi legge lo schermo, in
+`aria-label`). **L'ingresso** passa da tre colonne di tessere da 96 con la sagoma a due colonne da 112 senza sagoma, e prende le foto
+di «Nuovo piano»: per il trail, la palestra, l'Hyrox e l'OCR erano quelle della prima carta della Home (2026-12-04 (11)); adesso le
+foto di una disciplina sono le stesse nelle tre pagine. Le regole dell'ingresso restano nella sua sezione, ricopiate, e
+`TheDisciplinesAreTilesTest` le tiene uguali a quelle di `.plan-tile`.
+
+**Non fatto, di proposito.** Gli obiettivi («Cosa alleni?») restano righe: ogni disciplina scelta si apre sulle sue sedute, i km e i
+suoi obiettivi, e a due colonne la carta andrebbe sotto la griglia, una alla volta, come nell'ingresso - è un lavoro a sé, da
+decidere. «Scegli la scheda» ha le pastiglie delle discipline: non scelgono una disciplina da creare, filtrano le schede che ci sono.
+
+**Prove**: `ANewScheduleOfAnySportTest` (una tessera per sport, la sua foto nel foglio di stile, niente righe),
+`TheDisciplinesAreTilesTest` (le foto dell'ingresso uguali a quelle di «Nuovo piano», due colonne, 16 punti). Nel browser, in Bento e
+Galassia a 360.
 
 ## 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
 

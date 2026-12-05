@@ -1332,6 +1332,9 @@ informativo senza vendor lock-in.
 > 2026-12-04 (8)).
 > **[v4.700] (2026-12-04)** **Sopra i blocchi di una scheda la leggenda dei colori**: Riscaldamento azzurro, Lavoro arancione,
 > Defaticamento verde, nella creazione e nella scheda salvata (`docs/DECISIONI.md`, 2026-12-04 (9)).
+> **[v4.706] (2026-12-04)** **Una tessera sola per scegliere una disciplina**: in «Nuovo piano», in «Crea nuova scheda» (che era un
+> elenco di righe) e nell'ingresso, tessere in due colonne con la foto della disciplina e il solo nome, a 16 punti l'una dall'altra, con
+> le stesse foto nelle tre pagine (`docs/DECISIONI.md`, 2026-12-04 (16)).
 > **[v4.705] (2026-12-04)** **La scheda di palestra segue le parti del corpo e i numeri che l'atleta chiede**: se nomina
 > delle parti («solo petto e braccia») la scheda allena solo quelle; le serie chieste per un esercizio o per tutti e il recupero
 > minimo e massimo ci sono. Sotto la proposta, «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» e «Rifai la proposta»: Myono
