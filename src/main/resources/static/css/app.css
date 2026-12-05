@@ -1830,6 +1830,8 @@ input[type="file"] {
 .onboarding .page-top .page-title { font-size: 34px; line-height: 1.1; }
 /* «Avanti» resta in fondo allo schermo finché il modulo scorre. */
 .onboarding .onboarding-go { position: sticky; bottom: 16px; z-index: 5; min-height: 56px; font-size: 18px; }
+/* «Scorri: c'è altro sotto» (04/12) sopra «Avanti», che sta a 16 dal fondo ed è alto 56. */
+.onboarding .more-below { --more-below-at: 88px; }
 
 /* Peso, altezza e peso target: il numero grande, con − e + e il cursore sotto (li aggiunge lo script). */
 .onboarding .onboarding-big.is-dial {
@@ -22392,3 +22394,20 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* «Solo questi esercizi» è una frase, non l'etichetta di un campo: niente maiuscoletto della regola dei moduli. */
 .gym-picks label.gym-only { display: flex; align-items: center; gap: 16px; min-height: 44px; margin: 0; font-size: 15px;
   letter-spacing: 0; text-transform: none; color: var(--ink); }
+
+/* ---------- «Scorri: c'è altro sotto» (04/12, il mock approvato dei moduli a passi) ----------
+   Ferma sopra «Avanti», alta zero e con la pastiglia sopra la sua riga: non sposta niente. La accende lo script quando la fine
+   del passo (.more-end) è ancora sotto di lei. Non si preme. Dove sta «Avanti» lo dice --more-below-at. */
+.more-end { display: block; height: 0; }
+.more-below { position: sticky; bottom: var(--more-below-at, 184px); z-index: 4; display: flex; justify-content: center;
+  height: 0; margin: 0; pointer-events: none; opacity: 0; transition: opacity var(--motion-tap) var(--ease-exit); }
+.more-below.is-shown { opacity: 1; }
+.more-below > span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--accent);
+  border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: 14px; translate: 0 -100%; }
+.more-below > span::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent); rotate: 45deg; translate: 0 -2px; }
+@media (prefers-reduced-motion: reduce) { .more-below { transition: none; } }
+
+/* «Nuovo piano» a passi come l'ingresso (04/12): la freccia in cima al posto di «Indietro», e «Avanti» a tutta larghezza. */
+.plan-steps-head .plan-steps-arrow { flex: none; }
+.plan-steps.is-stepped .plan-steps-foot .plan-steps-back { display: none; }

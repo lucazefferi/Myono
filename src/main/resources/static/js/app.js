@@ -13410,3 +13410,31 @@ document.addEventListener('toggle', function (event) {
   if (!note || !health || typeof health.requestWorkoutAccess !== 'function') return;
   health.requestWorkoutAccess().catch(function () { /* il telefono ha risposto no, o non sa chiedere: si va avanti */ });
 })();
+
+/* ---------------------------------------------------------------------------
+ * «Scorri: c'è altro sotto» (04/12, il mock approvato dei moduli a passi). La pastiglia (fragments/more-below) è ferma sopra
+ * «Avanti»; si accende finché il segno della fine del passo, subito prima di lei nel flusso, sta più in basso di lei - cioè
+ * finché sotto «Avanti» c'è ancora qualcosa da leggere. Dentro un passo nascosto non c'è. Si rimisura scorrendo, cambiando
+ * misura e dopo ogni tocco (un passo che cambia, una piega che si apre).
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  function update() {
+    document.querySelectorAll('[data-more-below]').forEach(function (pill) {
+      var end = pill.previousElementSibling;
+      if (!end || !end.matches('[data-more-end]')) return;
+      pill.hidden = false;
+      var drawn = pill.getClientRects().length > 0;
+      pill.classList.toggle('is-shown', drawn && end.getBoundingClientRect().top > pill.getBoundingClientRect().top + 8);
+    });
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  document.addEventListener('click', function () { setTimeout(update, 80); });
+  document.addEventListener('toggle', function () { setTimeout(update, 80); }, true);
+  if (document.fonts) document.fonts.ready.then(update);
+  update();
+})();
