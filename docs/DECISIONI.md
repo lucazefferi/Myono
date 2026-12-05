@@ -1063,6 +1063,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (8) — La scheda di palestra non arrivava: il ragionamento alto riempiva il tetto e il JSON arrivava a metà
 - 2026-12-05 (9) — La proposta della scheda è un lavoro sul server, che la pagina riprende
 - 2026-12-05 (10) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
+- 2026-12-05 (11) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58603,12 +58604,55 @@ così a scorrimento»*, e poi *«quella schermata lì deve essere suddivisa in b
 - **I luoghi offerti sono tre** (`GymPlace.offered()`): Palestra, Casa con manubri, Corpo libero. «Palestra piccola» resta un
   valore valido, per il profilo e per chi l'aveva scelto, ma non si propone più qui.
 - **La divisione e il luogo sono menu a tendina** (`<select>`), con sotto la frase della scelta (`app.css`,
-  `.gym-group:has([value]:checked)`, che ora vale per l'`<option>` come per la casella) e **una freccia giù** accanto
-  (`.gym-pick-box`): le tendine della casa non ne hanno, e una tendina senza freccia si legge come una casella da scrivere. Le
-  altre tendine dell'app restano come sono.
+  `.gym-group:has([value]:checked)`, che ora vale per l'`<option>` come per la casella) e **una freccia giù**: le tendine della
+  casa non ne avevano, e una tendina senza freccia si legge come una casella da scrivere. Lo stesso giorno la freccia è passata
+  a ogni tendina dell'app (sotto, (11)).
 - **Le domande sono le stesse in «Nuovo piano»** (Luca, 30/11: *«Devono essere uguali»*): il frammento `gym-brief` ha ora i
   pezzi `goal`, `session`, `wishes`, e `questions` li mette insieme per «Nuovo piano», che resta una pagina sola.
 
 **Cosa non si fa, di proposito.** «Nuovo piano» non diventa a schermate anche lui: ha già i suoi passi, e la palestra è una
 parte di uno di loro. Il profilo continua a offrire i quattro luoghi: la richiesta era su questa schermata.
 Prove: `TheGoalComesInScreensTest` (rossa sulla schermata di prima), e le prove della creazione aggiornate.
+
+## 2026-12-05 (11) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
+
+Quattro richieste di Luca dello stesso giro, guardando lo Scopo a schermate. Quattro ritocchi dell'interfaccia, un tema: quello
+che si vede mentre si crea una scheda.
+
+**L'attesa della proposta.** *«Quando utente clicca dammi una proposta si apre schermata apposta con scritto "myono Sta lavorando
+la tua scheda. Potrebbe volerci un pochino di tempo in quanto ragiona a fondo per adattarla a te. Ti chiediamo di avere un po' di
+pazienza."»*, e *«deve esserci qualche tipo di animazione carina, figa per intrattenere l'utente mentre aspetta»*. Prima era una
+riga con il foglio che si scrive, in fondo al passo, mentre il modello ragiona per decine di secondi. Ora è una schermata intera
+sopra a tutto, barre comprese (`fragments/proposal-wait`): il marchio, una scheda che si scrive da sola una riga alla volta (la
+miniatura, la riga che si allunga, la spunta), due orbite che le girano attorno, le parole di Luca, e sotto una frase che cambia
+ogni tre secondi («Leggo il tuo profilo», «Scelgo gli esercizi», «Sistemo serie e recuperi», «Controllo ogni dettaglio»). Un
+pezzo solo per i due momenti: è l'attesa di htmx del bottone, dal tocco, e la stessa schermata sta nella proposta che gira sul
+server (§123), così il passaggio fra le due non si vede. Tutto in CSS, solo transform e opacity, ferma con «riduci movimento».
+Le frasi che girano non dicono il vero passo del lavoro: sono intrattenimento, e lo dice il commento del frammento.
+
+**La freccia su ogni tendina.** *«La freccia mettila su qualsiasi tendina dell'applicazione, ovunque, e alzala un po' perché così
+copre la barra sotto»*. Era un'icona accanto alle due tendine dello Scopo; ora è una regola sola su `select`: una «V» disegnata
+dal fondo (due righe a 45 gradi nel grigio dei segni), perché un `<select>` non ha `::after` e un'immagine non prenderebbe la
+tavolozza. Due punti sopra il centro. La casella del recupero di un blocco, stretta, la porta più vicina al bordo. Una regola che
+ridisegna il fondo di una tendina con la scorciatoia `background:` la cancella: si scrive `background-color`, e
+`TheProposalWaitsOnItsOwnScreenTest` lo rifiuta.
+
+**«C'è altro sotto» senza parole.** *«quel bottone scorri c'è altro sotto in sovraimpressione è veramente inguardabile, è un
+pugno in un occhio»*. Era la pastiglia del 04/12 (2026-12-04 (18)), con la scritta e il bordo nell'accento sopra ai campi. Scelto
+fra tre strade (sfumatura e freccina, sola sfumatura, niente): **il contenuto sfuma verso «Avanti» e una piccola «V» grigia
+respira sopra di lui**, nello stesso posto e con lo stesso script, in tutti i moduli a passi. La sfumatura va verso il fondo
+della pagina, o della carta dove il passo sta in una carta (`--more-below-fade`). La chiave `steps.moreBelow` è uscita.
+
+**«Fatto» sopra ogni tastiera.** *«ogni volta in cui si apre la tastiera per scrivere o per inserire dati qualsiasi cosa, in alto
+a destra deve apparire una pastiglia uguale allo stile della tastiera con scritto fatto, che toccata chiude la tastiera. Ovunque
+nell'app, ovunque»*. Il tasto del 03/12 (2026-12-03 (5)) c'era solo sui campi di numeri e mai nei fogli. Ora si accende su ogni
+campo che apre la tastiera (testi, aree di testo, numeri), dice «Fatto» su tutti e due i telefoni (Android aveva la sola spunta)
+ed è una pastiglia. **Nei fogli aperti c'è anche lui**: un `<dialog>` modale sta nello strato in cima e il tasto del guscio gli
+restava sotto, quindi lo script lo sposta nel foglio, sopra al suo «Salva» a destra, e lo riporta nel guscio dopo. «In alto a
+destra» è letto come l'angolo in alto a destra della tastiera, dove il tasto già stava; se era l'angolo dello schermo, è da
+spostare.
+
+**Cosa non si fa, di proposito.** Le date e le ore non accendono «Fatto»: aprono la rotella del sistema, che ha il suo «Fine».
+«Rifai la proposta» non ha la schermata d'attesa: aspetta ancora nella richiesta (§123) e resta con la riga di prima. Prove:
+`TheProposalWaitsOnItsOwnScreenTest`, `TheKeyboardHasADoneButtonTest` e `ThePlansPagesRenderTest`, viste rosse sul codice di
+prima.

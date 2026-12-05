@@ -155,10 +155,11 @@ class ThePlansPagesRenderTest {
 
     /**
      * I moduli a passi come l'ingresso (04/12, il mock approvato: Luca, «Moduli a passi ok»): la freccia in cima al posto di
-     * «Indietro», e «Scorri: c'è altro sotto» sopra «Avanti», col segno della fine del passo subito prima.
+     * «Indietro», e «C'è altro sotto» sopra «Avanti», col segno della fine del passo subito prima: dal 05/12 una sfumatura
+     * e una «V», senza la pastiglia con le parole.
      */
     @Test
-    @DisplayName("«Nuovo piano» come l'ingresso: la freccia in cima, e «Scorri: c'è altro sotto» prima dei comandi in fondo")
+    @DisplayName("«Nuovo piano» come l'ingresso: la freccia in cima, e «C'è altro sotto» prima dei comandi in fondo")
     void theNewPlanStepsLookLikeTheEntrance() throws java.io.IOException {
         String html = render("training/plan-new", model -> {
             newPlanPage(model);
@@ -170,7 +171,9 @@ class ThePlansPagesRenderTest {
         String head = TemplatePages.element(html, "<div class=\"plan-steps-head\"");
         assertThat(head).contains("data-plan-steps-back").contains("aria-label=\"Indietro\"");
         assertThat(html).containsPattern("data-more-end[^>]*></span>\\s*<p class=\"more-below\" data-more-below hidden")
-                .contains("Scorri: c&#39;è altro sotto");
+                .contains("<span class=\"more-below-mark\"></span>")
+                .as("dal 05/12 senza parole: una sfumatura e una «V» (Luca: «un pugno in un occhio»)")
+                .doesNotContain("Scorri: c&#39;è altro sotto");
         assertThat(html.indexOf("data-more-below")).as("prima dei comandi in fondo").isLessThan(html.indexOf("plan-steps-foot"));
         String script = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/plan-new.js"));
         assertThat(script).contains("document.querySelector('[data-plan-steps-back]')").contains("leave.hidden = i > 0");

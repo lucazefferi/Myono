@@ -11924,7 +11924,7 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /* ---------------------------------------------------------------------------
- * «Fatto» sopra la tastiera dei numeri (03/12; layout.html, `.keyboard-done` in app.css). Dal 03/12 sera è un tasto con lo
+ * «Fatto» sopra la tastiera (03/12 per i numeri; dal 05/12 sopra ogni tastiera: layout.html, `.keyboard-done` in app.css). Dal 03/12 sera è un tasto con lo
  * stile della tastiera del telefono, «Fine» sull'iPhone e la spunta su Android, e la casella toccata della seduta si ferma
  * sotto la testata ferma.
  *
@@ -11933,11 +11933,21 @@ document.addEventListener('toggle', function (event) {
  * Il bottone si vede finche' il fuoco e' in un campo di numeri (gli stessi che si selezionano al tocco), solo con il dito; al
  * tocco il fuoco non passa al bottone (pointerdown fermato) e il campo lo perde: la tastiera si chiude, e il campo si salva come
  * a ogni uscita. Nomi in inglese.
+ *
+ * DAL 05/12 SU OGNI TASTIERA, ANCHE NEI FOGLI (Luca: «ogni volta in cui si apre la tastiera per scrivere o per inserire dati
+ * qualsiasi cosa [...] una pastiglia uguale allo stile della tastiera con scritto fatto, che toccata chiude la tastiera.
+ * Ovunque nell'app, ovunque»). Il tasto si accende per ogni campo che apre la tastiera (TYPED: i testi, le aree di testo, i
+ * numeri), dice «Fatto» anche su Android, ed è una pastiglia. In un foglio aperto il <dialog> sta nello strato in cima e il
+ * tasto nel guscio gli resterebbe sotto: lo script lo porta dentro al foglio, sopra al suo «Salva» (`is-in-sheet`), e lo
+ * riporta nel guscio quando il foglio non scrive più. I campi di numeri (FIELDS) restano quelli della testata ferma della seduta.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
   var FIELDS = 'input[inputmode="decimal"], input[inputmode="numeric"], input[type="number"], input.session-box';
+  // Ogni campo che apre la tastiera (05/12). Non le date, le ore e le scelte: aprono la rotella del sistema, che ha il suo «Fine».
+  var TYPED = 'input:not([type]), input[type="text"], input[type="email"], input[type="password"], input[type="search"], '
+    + 'input[type="tel"], input[type="url"], input[type="number"], textarea, [contenteditable="true"]';
   if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
 
   // Lo stile della tastiera del telefono (03/12): il tasto grigio dell'iPhone o la pillola con la spunta di Android. Un'altra
@@ -11976,7 +11986,20 @@ document.addEventListener('toggle', function (event) {
 
   function typing() {
     var el = document.activeElement;
-    return !!(el && el.matches && el.matches(FIELDS) && !el.readOnly && !el.disabled);
+    return !!(el && el.matches && el.matches(TYPED) && !el.readOnly && !el.disabled);
+  }
+
+  /*
+   * IN UN FOGLIO, DENTRO AL FOGLIO (05/12). Un <dialog> modale sta nello strato in cima: il tasto nel guscio gli resta sotto,
+   * visibile e senza il dito. Lo si porta nel foglio, nella riga del «Salva» se c'è (app.css, `.is-in-sheet`: sopra il
+   * «Salva», a destra, che non copre), o in fondo al foglio; fuori dai fogli torna in fondo al <body>, dove l'ha scritto il
+   * guscio. Spostare un bottone non perde il suo ascolto: il tocco è delegato sul documento.
+   */
+  function placeFor(done, field) {
+    var sheet = field && field.closest ? field.closest('dialog[open]') : null;
+    var home = sheet ? (sheet.querySelector('.checkin-save-row') || sheet) : document.body;
+    if (done.parentNode !== home) home.appendChild(done);
+    done.classList.toggle('is-in-sheet', !!sheet);
   }
 
   /*
@@ -11999,9 +12022,10 @@ document.addEventListener('toggle', function (event) {
     var field = document.activeElement;
     var on = typing();
     if (!on && window.visualViewport) fullHeight = Math.max(fullHeight, window.visualViewport.height);
-    // In un foglio aperto no: ha il suo «Salva» in fondo, e un <dialog> modale sta nello strato in cima - il bottone gli
-    // resterebbe sotto, visibile e senza il dito, e messo dentro copriva il «Salva» (provato col dito).
-    done.hidden = !on || !keyboardShown() || !!field.closest('dialog[open]');
+    // In un foglio aperto il tasto va nel foglio, sopra al suo «Salva» (placeFor): fino al 05/12 nei fogli non c'era, perché
+    // nel guscio restava sotto al <dialog> e messo in fondo al foglio copriva il «Salva» (provato col dito).
+    if (on) placeFor(done, field);
+    done.hidden = !on || !keyboardShown();
     // Uscendo dai numeri in un altro modo (un tocco altrove, un foglio) la vista resta dov'e': si dimentica.
     if (!on) restoreTo = null;
   }
@@ -12043,7 +12067,7 @@ document.addEventListener('toggle', function (event) {
   }
 
   document.addEventListener('pointerdown', function (event) {
-    var touched = event.target.closest ? event.target.closest(FIELDS) : null;
+    var touched = event.target.closest ? event.target.closest(TYPED) : null;
     if (touched && !typing()) restoreTo = window.scrollY;
     var done = event.target.closest ? event.target.closest('[data-keyboard-done]') : null;
     if (!done) {
@@ -13443,8 +13467,9 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /* ---------------------------------------------------------------------------
- * «Scorri: c'è altro sotto» (04/12, il mock approvato dei moduli a passi). La pastiglia (fragments/more-below) è ferma sopra
- * «Avanti»; si accende finché il segno della fine del passo, subito prima di lei nel flusso, sta più in basso di lei - cioè
+ * «C'è altro sotto» (04/12, il mock approvato dei moduli a passi; dal 05/12 una sfumatura e una «V», senza parole). Il
+ * segno (fragments/more-below) è fermo sopra «Avanti»; si accende finché la fine del passo, subito prima di lui nel flusso,
+ * sta più in basso di lui - cioè
  * finché sotto «Avanti» c'è ancora qualcosa da leggere. Dentro un passo nascosto non c'è. Si rimisura scorrendo, cambiando
  * misura e dopo ogni tocco (un passo che cambia, una piega che si apre).
  * ------------------------------------------------------------------------- */

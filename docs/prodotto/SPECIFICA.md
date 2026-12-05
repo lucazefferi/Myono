@@ -1284,6 +1284,8 @@ informativo senza vendor lock-in.
 > **[v4.685] (2026-12-03)** **Il tasto sopra la tastiera è un tasto della tastiera**: «Fine» grigio sull'iPhone, la spunta su
 > Android, e c'è solo con la tastiera a schermo. Toccata una casella della seduta, la riga si ferma sotto la carta in esecuzione
 > con un po' d'aria; «Fine» chiude la tastiera e rimette la pagina dov'era (`docs/DECISIONI.md`, 2026-12-03 (5)).
+> **[v4.723] (2026-12-05)** **«Fatto» è sopra ogni tastiera**, non solo dei numeri: ogni campo in cui si scrive, anche nei
+> fogli (sopra al loro «Salva»), a pastiglia e con la parola «Fatto» su iPhone e Android. `docs/DECISIONI.md` 2026-12-05 (11).
 > **[v4.686] (2026-12-03)** **Nelle pillole di «Questa settimana» c'è la sagoma dell'allenamento del giorno**, fatto o in
 > programma, al posto dell'archetto sotto, piccola e nel colore opposto alla pillola (rosa sui giorni passati, azzurra su oggi);
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno
@@ -1365,6 +1367,8 @@ informativo senza vendor lock-in.
 > **[v4.708] (2026-12-04)** **«Nuovo piano» e l'ingresso dicono «Scorri: c'è altro sotto»** sopra «Avanti», finché sotto c'è ancora
 > qualcosa; in «Nuovo piano» si torna indietro con la freccia in cima, e «Avanti» è a tutta larghezza (`docs/DECISIONI.md`,
 > 2026-12-04 (18)).
+> **[v4.722] (2026-12-05)** **«Scorri: c'è altro sotto» non c'è più**: al suo posto il contenuto sfuma verso «Avanti» e una
+> piccola «V» grigia respira sopra di lui, senza parole. `docs/DECISIONI.md` 2026-12-05 (11).
 > **[v4.709] (2026-12-04)** **«Crea un nuovo allenamento» come l'ingresso**: la freccia in cima per tornare al passo prima, il comando
 > che va avanti fermo in fondo e «Scorri: c'è altro sotto»; in «Nuova seduta» la pastiglia in fondo al foglio (`docs/DECISIONI.md`,
 > 2026-12-04 (19)).
@@ -2355,6 +2359,10 @@ informativo senza vendor lock-in.
   > tre: palestra, casa con manubri, corpo libero («palestra piccola» resta solo nel profilo). Le stesse domande, con
   > le stesse scelte, in «Nuovo piano». Sostituisce, qui sopra, «da quanto ci si allena» e i quattro luoghi.
   > `docs/DECISIONI.md` 2026-12-05 (10).
+  > **[v4.721] (2026-12-05)** **Chiesta la proposta, si apre una schermata d'attesa intera**: il marchio, una scheda che si
+  > scrive da sola con due orbite attorno, «Myono sta lavorando alla tua scheda», le parole sulla pazienza e una frase che
+  > cambia ogni tre secondi; resta finché la proposta non arriva. Sostituisce la riga d'attesa in fondo al passo. E **ogni
+  > tendina dell'app ha la sua freccia**. `docs/DECISIONI.md` 2026-12-05 (11).
   > **[v4.220] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
   > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie
   > Myono**: liberi dalle altre sedute, distanziati, mai il giorno prima delle ripetute o del lungo, dove l'atleta ha scritto

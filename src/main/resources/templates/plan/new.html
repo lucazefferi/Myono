@@ -535,9 +535,8 @@
                     One interaction from today's allowance. The loads stay yours to fill in.
                 </p>
 
-                <p class="plan-create-wait waiting-wrap htmx-indicator" id="plan-create-wait">
-                    <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.createWizard.how.myono.waiting})}"></th:block>
-                </p>
+                <!--/* Dal tocco la schermata d'attesa intera (05/12, fragments/proposal-wait): l'attesa di htmx sul bottone. */-->
+                <th:block th:replace="~{fragments/proposal-wait :: screen(true)}"></th:block>
                 <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
                     <button class="btn btn-secondary" type="button" data-plan-create-back

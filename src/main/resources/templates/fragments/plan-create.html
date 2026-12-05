@@ -46,12 +46,10 @@
       prende il posto di tutto il blocco - di nuovo l'attesa, o la proposta. Una pagina riaperta mentre la proposta gira la
       ritrova qui. Una GET: non porta i campi del modulo, che non servono più.
     */-->
-    <div class="plan-create-pending" th:if="${draftPending}" role="status"
+    <div class="plan-create-pending" th:if="${draftPending}"
          th:hx-get="@{/plans/new/draft/ready}" hx-trigger="load delay:2s"
          hx-target="#plan-create-steps" hx-swap="outerHTML">
-        <p class="plan-create-wait waiting-wrap">
-            <th:block th:replace="~{fragments/waiting :: wait('sheet', #{plan.createWizard.how.myono.waiting})}"></th:block>
-        </p>
+        <th:block th:replace="~{fragments/proposal-wait :: screen(false)}"></th:block>
     </div>
 
     <!--/*

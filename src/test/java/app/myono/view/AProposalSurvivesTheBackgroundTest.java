@@ -101,7 +101,7 @@ class AProposalSurvivesTheBackgroundTest {
         assertThat(view).isEqualTo("fragments/plan-create :: steps");
         verify(server.builder, never()).propose(any(), any());
         assertThat(steps(asked)).as("l'attesa che chiede se è pronta")
-                .contains("hx-get=\"/plans/new/draft/ready\"").contains("Myono sta scrivendo le schede");
+                .contains("hx-get=\"/plans/new/draft/ready\"").contains("Myono sta lavorando alla tua scheda");
 
         ExtendedModelMap early = new ExtendedModelMap();
         server.controller.draftReady(early, session);

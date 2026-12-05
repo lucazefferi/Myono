@@ -1830,7 +1830,7 @@ input[type="file"] {
 .onboarding .page-top .page-title { font-size: 34px; line-height: 1.1; }
 /* «Avanti» resta in fondo allo schermo finché il modulo scorre. */
 .onboarding .onboarding-go { position: sticky; bottom: 16px; z-index: 5; min-height: 56px; font-size: 18px; }
-/* «Scorri: c'è altro sotto» (04/12) sopra «Avanti», che sta a 16 dal fondo ed è alto 56. */
+/* «C'è altro sotto» (04/12) sopra «Avanti», che sta a 16 dal fondo ed è alto 56. */
 .onboarding .more-below { --more-below-at: 88px; }
 
 /* Peso, altezza e peso target: il numero grande, con − e + e il cursore sotto (li aggiunge lo script). */
@@ -3375,21 +3375,26 @@ body button.keyboard-done:active {
   letter-spacing: 0;
   text-transform: none;
 }
-body button.keyboard-done .ico { display: none; width: 24px; height: 24px; }
+/* Dal 05/12 una pastiglia con «Fatto», su ogni tastiera e su tutti e due i telefoni (Luca: «una pastiglia uguale allo stile
+   della tastiera con scritto fatto»): la spunta di Android non c'è più, resta la parola. */
+body button.keyboard-done .ico { display: none; }
 body button.keyboard-done.is-ios {
-  border-radius: 8px;
+  border-radius: 999px;
   background: #6a6a6a;
   color: #fff;
 }
 body button.keyboard-done.is-ios:active { background: #4a4a4a; }
 body button.keyboard-done.is-android {
-  min-width: 64px;
   border-radius: 999px;
   background: #a8c7fa;
   color: #062e6f;
 }
-body button.keyboard-done.is-android .keyboard-done-word { display: none; }
-body button.keyboard-done.is-android .ico { display: block; }
+/* Dentro a un foglio aperto (05/12, app.js `placeFor`): nella riga del «Salva», sopra di lui a destra, così non lo copre. */
+.checkin-save-row:has(> .keyboard-done) { position: relative; }
+body button.keyboard-done.is-in-sheet,
+body button.keyboard-done.is-in-sheet:active { position: absolute; bottom: calc(100% + 8px); }
+dialog > button.keyboard-done.is-in-sheet,
+dialog > button.keyboard-done.is-in-sheet:active { position: fixed; bottom: 8px; }
 @media (prefers-color-scheme: light) {
   body button.keyboard-done.is-ios { background: #fff; color: #000; }
   body button.keyboard-done.is-ios:active { background: #abb0ba; }
@@ -8203,7 +8208,20 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
 */
 select {
   background-color: var(--panel);
-  background-image: none;
+  /*
+    LA FRECCIA DI OGNI TENDINA (05/12, Luca: «La freccia mettila su qualsiasi tendina dell'applicazione, ovunque, e alzala
+    un po'»). Con `appearance: none` il campo perde la freccia del sistema e si legge come una casella da scrivere; un
+    <select> non ha ::after, quindi la «V» sono due righe disegnate dal fondo, nel grigio dei segni (--mut) e nella
+    tavolozza di ognuno: un'immagine non prenderebbe il colore. Due punti sopra il centro, perché centrata sembrava cadere
+    sul bordo basso. Un campo che ridisegna il fondo con la scorciatoia `background:` la perde: si scrive `background-color`.
+  */
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - 1.25px), var(--mut) calc(50% - 1.25px), var(--mut) calc(50% + 1.25px), transparent calc(50% + 1.25px)),
+    linear-gradient(-45deg, transparent calc(50% - 1.25px), var(--mut) calc(50% - 1.25px), var(--mut) calc(50% + 1.25px), transparent calc(50% + 1.25px));
+  background-size: 8px 8px;
+  background-repeat: no-repeat;
+  background-position: right 32px top calc(50% - 2px), right 24px top calc(50% - 2px);
+  padding-right: 48px;
 }
 select option {
   background-color: var(--panel);
@@ -15965,13 +15983,6 @@ button.plan-create-remove-exercise.badge-delete {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; border: 0;
 }
-/* La divisione e il luogo a tendina, a tutta larghezza come gli altri campi del passo, con la freccia che dice che si apre
-   (la casella della casa non ne ha, e una tendina senza freccia si legge come un campo da scrivere). La freccia non prende il
-   dito: il tocco va alla tendina. */
-.gym-pick-box { position: relative; display: block; }
-.gym-pick select { width: 100%; padding-right: 48px; }
-.gym-pick-box > .ico { position: absolute; right: 24px; top: 50%; translate: 0 -50%; rotate: 90deg; pointer-events: none;
-  color: var(--mut); }
 .plan-segment-field:has(input[name="gymCards"][value="day"]:checked) .gym-cards-what[data-what="one"],
 .plan-segment-field:has(input[name="gymCards"][value="one"]:checked) .gym-cards-what[data-what="day"] { display: none; }
 
@@ -20664,11 +20675,13 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   grid-column: span 2;
   min-height: 40px;
   height: 40px;
-  padding: 0 8px;
+  padding: 0 24px 0 8px;
   font-size: 16px;
   border-radius: 14px;
   border: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
   background-color: color-mix(in srgb, var(--ink) 5%, transparent);
+  /* La freccia di ogni tendina (sopra, `select`), stretta come la casella: a 24 punti dal bordo copriva la parola. */
+  background-position: right 16px top calc(50% - 2px), right 8px top calc(50% - 2px);
 }
 /* Le ripetizioni e i chili (V272, 03/12): la riga «Rip/kg» sotto la serie, con le caselle tratteggiate del recupero, solo
    nei blocchi che li prendono (takes-load, scritta dal server e cambiata dallo script con la stazione o l'esercizio). */
@@ -22420,18 +22433,98 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .gym-picks label.gym-only { display: flex; align-items: center; gap: 16px; min-height: 44px; margin: 0; font-size: 15px;
   letter-spacing: 0; text-transform: none; color: var(--ink); }
 
-/* ---------- «Scorri: c'è altro sotto» (04/12, il mock approvato dei moduli a passi) ----------
-   Ferma sopra «Avanti», alta zero e con la pastiglia sopra la sua riga: non sposta niente. La accende lo script quando la fine
-   del passo (.more-end) è ancora sotto di lei. Non si preme. Dove sta «Avanti» lo dice --more-below-at. */
+/* ---------- La schermata d'attesa della proposta (05/12, Luca: «una nuova schermata [...] qualche tipo di animazione carina,
+   figa per intrattenere l'utente mentre aspetta»; fragments/proposal-wait) ----------
+   Sopra a tutto, barre comprese, con il fondo della pagina. Una scheda che si scrive da sola: la miniatura, la riga che si
+   allunga, la spunta nel colore di dettaglio, una riga dopo l'altra, poi riparte; due orbite le girano attorno in versi opposti,
+   e sotto una frase su quello che Myono sta facendo cambia ogni tre secondi. Solo transform e opacity; i giri sono lunghi
+   apposta (sei secondi la scheda, dodici le frasi) e non usano le durate del sistema, che sono per un tocco o un arrivo. Con
+   «riduci movimento» tutto fermo: la scheda scritta e la prima frase. */
+.proposal-wait { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: var(--bg); text-align: center; animation: proposal-wait-in var(--motion-in) var(--ease-snap); }
+/* L'attesa di htmx: nascosta finché la richiesta non parte (htmx mette htmx-request sull'attesa stessa). */
+.proposal-wait.htmx-indicator { display: none; }
+.proposal-wait.htmx-indicator.htmx-request { display: flex; opacity: 1; }
+.proposal-wait-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 320px; }
+.proposal-wait-brand .logo-mark { height: 28px; }
+.proposal-wait-art { position: relative; display: grid; place-items: center; width: 232px; height: 232px; margin: 8px 0; }
+.proposal-wait-orbit { position: absolute; inset: 0; border: 1px dashed var(--line); border-radius: 50%;
+  animation: proposal-wait-spin 9s linear infinite; }
+.proposal-wait-orbit.is-second { inset: 24px; animation-duration: 14s; animation-direction: reverse; }
+.proposal-wait-dot { position: absolute; top: -5px; left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); }
+.proposal-wait-orbit.is-second .proposal-wait-dot { background: var(--accent-2); }
+.proposal-wait-card { position: relative; display: flex; flex-direction: column; gap: 8px; width: 128px; padding: 16px 16px 16px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2);
+  animation: proposal-wait-float 3s ease-in-out infinite; }
+.proposal-wait-head { display: flex; justify-content: center; color: var(--accent-text); }
+.proposal-wait-head .ico { display: block; width: 24px; height: 24px; }
+.proposal-wait-row { display: flex; align-items: center; gap: 8px; height: 12px; }
+.proposal-wait-thumb { flex: none; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.proposal-wait-line { flex: 1 1 0; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 55%, transparent);
+  transform-origin: left center; transform: scaleX(0); animation: 6s ease-out infinite; }
+.proposal-wait-tick { flex: none; width: 4px; height: 8px; margin: 0 4px 4px 0; border-right: 2px solid var(--accent-2);
+  border-bottom: 2px solid var(--accent-2); opacity: 0; animation: 6s var(--ease-snap) infinite; }
+.proposal-wait-row:nth-child(2) .proposal-wait-line { animation-name: proposal-wait-line-1; }
+.proposal-wait-row:nth-child(2) .proposal-wait-tick { animation-name: proposal-wait-tick-1; }
+.proposal-wait-row:nth-child(3) .proposal-wait-line { animation-name: proposal-wait-line-2; }
+.proposal-wait-row:nth-child(3) .proposal-wait-tick { animation-name: proposal-wait-tick-2; }
+.proposal-wait-row:nth-child(4) .proposal-wait-line { animation-name: proposal-wait-line-3; }
+.proposal-wait-row:nth-child(4) .proposal-wait-tick { animation-name: proposal-wait-tick-3; }
+.proposal-wait-row:nth-child(5) .proposal-wait-line { animation-name: proposal-wait-line-4; }
+.proposal-wait-row:nth-child(5) .proposal-wait-tick { animation-name: proposal-wait-tick-4; }
+.proposal-wait-row:nth-child(6) .proposal-wait-line { animation-name: proposal-wait-line-5; }
+.proposal-wait-row:nth-child(6) .proposal-wait-tick { animation-name: proposal-wait-tick-5; }
+.proposal-wait-title { margin: 0; font-size: 22px; line-height: 1.25; }
+.proposal-wait-copy { margin: 0; color: var(--mut); line-height: 1.45; }
+.proposal-wait-doing { position: relative; width: 100%; height: 24px; margin: 0; color: var(--accent-text); font-size: 14px;
+  letter-spacing: 1px; text-transform: uppercase; }
+.proposal-wait-doing > span { position: absolute; inset: 0; opacity: 0; animation: proposal-wait-say 12s ease-in-out infinite; }
+.proposal-wait-doing > span:nth-child(2) { animation-delay: 3s; }
+.proposal-wait-doing > span:nth-child(3) { animation-delay: 6s; }
+.proposal-wait-doing > span:nth-child(4) { animation-delay: 9s; }
+@keyframes proposal-wait-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes proposal-wait-spin { to { transform: rotate(360deg); } }
+@keyframes proposal-wait-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes proposal-wait-say { 0% { opacity: 0; transform: translateY(8px); } 4%, 21% { opacity: 1; transform: none; }
+  25%, 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes proposal-wait-line-1 { 0%, 4% { transform: scaleX(0); opacity: 1; } 14%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes proposal-wait-tick-1 { 0%, 14% { transform: scale(0) rotate(45deg); opacity: 0; } 18%, 88% { transform: scale(1) rotate(45deg); opacity: 1; } 96%, 100% { transform: scale(1) rotate(45deg); opacity: 0; } }
+@keyframes proposal-wait-line-2 { 0%, 18% { transform: scaleX(0); opacity: 1; } 28%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes proposal-wait-tick-2 { 0%, 28% { transform: scale(0) rotate(45deg); opacity: 0; } 32%, 88% { transform: scale(1) rotate(45deg); opacity: 1; } 96%, 100% { transform: scale(1) rotate(45deg); opacity: 0; } }
+@keyframes proposal-wait-line-3 { 0%, 32% { transform: scaleX(0); opacity: 1; } 42%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes proposal-wait-tick-3 { 0%, 42% { transform: scale(0) rotate(45deg); opacity: 0; } 46%, 88% { transform: scale(1) rotate(45deg); opacity: 1; } 96%, 100% { transform: scale(1) rotate(45deg); opacity: 0; } }
+@keyframes proposal-wait-line-4 { 0%, 46% { transform: scaleX(0); opacity: 1; } 56%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes proposal-wait-tick-4 { 0%, 56% { transform: scale(0) rotate(45deg); opacity: 0; } 60%, 88% { transform: scale(1) rotate(45deg); opacity: 1; } 96%, 100% { transform: scale(1) rotate(45deg); opacity: 0; } }
+@keyframes proposal-wait-line-5 { 0%, 60% { transform: scaleX(0); opacity: 1; } 70%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes proposal-wait-tick-5 { 0%, 70% { transform: scale(0) rotate(45deg); opacity: 0; } 74%, 88% { transform: scale(1) rotate(45deg); opacity: 1; } 96%, 100% { transform: scale(1) rotate(45deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .proposal-wait, .proposal-wait-orbit, .proposal-wait-card, .proposal-wait-line, .proposal-wait-tick,
+  .proposal-wait-doing > span { animation: none; }
+  .proposal-wait-line { transform: none; }
+  .proposal-wait-tick { opacity: 1; transform: rotate(45deg); }
+  .proposal-wait-doing > span:first-child { opacity: 1; }
+}
+
+/* ---------- «C'è altro sotto» (04/12, il mock approvato dei moduli a passi; senza parole dal 05/12) ----------
+   Fermo sopra «Avanti», alto zero: non sposta niente. Lo accende lo script quando la fine del passo (.more-end) è ancora sotto di
+   lui. Non si preme. Dove sta «Avanti» lo dice --more-below-at; il colore verso cui sfuma il contenuto, --more-below-fade (la
+   pagina, o la carta dove il passo sta in una carta). Era una pastiglia con «Scorri: c'è altro sotto» e il bordo nell'accento,
+   sopra ai campi: Luca, 05/12, «un pugno in un occhio». */
 .more-end { display: block; height: 0; }
 .more-below { position: sticky; bottom: var(--more-below-at, 184px); z-index: 4; display: flex; justify-content: center;
-  height: 0; margin: 0; pointer-events: none; opacity: 0; transition: opacity var(--motion-tap) var(--ease-exit); }
+  height: 0; margin: 0; pointer-events: none; opacity: 0; transition: opacity var(--motion-in) var(--ease-exit); }
 .more-below.is-shown { opacity: 1; }
-.more-below > span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--accent);
-  border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: 14px; translate: 0 -100%; }
-.more-below > span::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--accent);
-  border-bottom: 2px solid var(--accent); rotate: 45deg; translate: 0 -2px; }
-@media (prefers-reduced-motion: reduce) { .more-below { transition: none; } }
+/* La sfumatura scende sotto il segno fin dentro la fascia trasparente sopra «Avanti», o lì il testo tornava a vedersi. */
+.more-below::before { content: ""; position: absolute; left: 0; right: 0; bottom: -16px; height: 80px;
+  background: linear-gradient(180deg, transparent, var(--more-below-fade, var(--bg)) 70%); }
+.more-below-mark { position: relative; width: 12px; height: 12px; margin-top: -16px; border-right: 2px solid var(--mut);
+  border-bottom: 2px solid var(--mut); transform: rotate(45deg); animation: more-below-breathe 1.8s ease-in-out infinite; }
+@keyframes more-below-breathe {
+  0%, 100% { transform: translateY(-4px) rotate(45deg); opacity: .45; }
+  50% { transform: translateY(0) rotate(45deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .more-below { transition: none; } .more-below-mark { animation: none; } }
 
 /* «Nuovo piano» a passi come l'ingresso (04/12): la freccia in cima al posto di «Indietro», e «Avanti» a tutta larghezza. */
 .plan-steps-head .plan-steps-arrow { flex: none; }
@@ -22439,15 +22532,15 @@ details.plan-create-exercise-card[data-block-kind][open] {
 
 /* ---------- «Crea un nuovo allenamento» come l'ingresso (04/12, il mock dei moduli a passi) ----------
    La freccia in cima, accanto a «Passo N di M», al posto di «Indietro» di ogni passo; «Avanti» fermo sopra la barra in basso a
-   tutta larghezza; «Scorri: c'è altro sotto» sopra di lui. Senza script tutto com'era: i passi si vedono tutti. */
+   tutta larghezza; «C'è altro sotto» sopra di lui. Senza script tutto com'era: i passi si vedono tutti. */
 .plan-create-wizard { position: relative; }
 .plan-create-wizard .plan-create-arrow { position: absolute; top: -12px; left: -8px; z-index: 1; justify-content: center; align-items: center; }
 .plan-create-wizard.is-stepped .plan-create-nav [data-plan-create-back]:not(.plan-create-arrow) { display: none; }
 .plan-create-wizard.is-stepped .plan-create-nav { position: sticky; bottom: 96px; z-index: 3; margin-inline: -16px;
   padding: 16px 16px 8px; background: linear-gradient(180deg, transparent, var(--solid) 16px); }
-.plan-create-wizard .more-below { --more-below-at: 176px; }
+.plan-create-wizard .more-below { --more-below-at: 176px; --more-below-fade: var(--solid); }
 /* Nel foglio «Nuova seduta» la pastiglia sta in fondo al corpo che scorre, sopra i comandi del foglio. */
-.checkin-dialog .more-below { --more-below-at: 8px; }
+.checkin-dialog .more-below { --more-below-at: 8px; --more-below-fade: var(--solid); }
 /* In un <fieldset> Chromium non tiene ferma una cosa «sticky» (misurato il 04/12: «Avanti» restava al suo posto, 66 punti più
    giù): durante i passi il fieldset non disegna una scatola sua, e la pastiglia e «Avanti» si fermano rispetto al modulo. */
 .plan-create-wizard.is-stepped > .plan-create-step { display: contents; }

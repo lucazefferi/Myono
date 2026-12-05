@@ -61,32 +61,26 @@
         <p class="plan-help" th:text="#{plan.brief.minutes.copy}">Warm-up included.</p>
     </div>
     <!--/* La divisione e il luogo in un menu a tendina (05/12, Luca: «mettile in menu a tendina, che clicchi, si apre e
-         selezioni, non così a scorrimento»): fino ad allora pastiglie in fila. La freccia accanto dice che si apre: un
-         campo della casa senza freccia si legge come una casella da scrivere (app.css, .gym-pick-box). Sotto, la frase della scelta (app.css,
+         selezioni, non così a scorrimento»): fino ad allora pastiglie in fila. La freccia è quella di ogni tendina (app.css,
+         `select`). Sotto, la frase della scelta (app.css,
          .gym-group:has(option:checked)). Con «Una sola» scheda la divisione non si chiede (app.css, .gym-split). */-->
     <div class="gym-group gym-split gym-pick">
         <label class="plan-q" for="plan-gym-split" th:text="#{plan.brief.split}">How to split them</label>
-        <span class="gym-pick-box">
-            <select id="plan-gym-split" name="gymSplit">
-                <option th:each="choice : ${gymSplits}" th:value="${choice.id()}"
-                        th:selected="${(gymForm.gymSplit ?: 'coach_decides') == choice.id()}"
-                        th:text="#{${'gym.split.short.' + choice.id()}}">Myono</option>
-            </select>
-            <span th:replace="~{fragments/icons :: icon('chev-right')}"></span>
-        </span>
+        <select id="plan-gym-split" name="gymSplit">
+            <option th:each="choice : ${gymSplits}" th:value="${choice.id()}"
+                    th:selected="${(gymForm.gymSplit ?: 'coach_decides') == choice.id()}"
+                    th:text="#{${'gym.split.short.' + choice.id()}}">Myono</option>
+        </select>
         <p class="gym-what" th:each="choice : ${gymSplits}" th:attr="data-what=${choice.id()}"
            th:text="#{${'gym.split.what.' + choice.id()}}">What it means.</p>
     </div>
     <div class="gym-group gym-pick">
         <label class="plan-q" for="plan-gym-place" th:text="#{plan.brief.place}">Where you train</label>
-        <span class="gym-pick-box">
-            <select id="plan-gym-place" name="gymPlace">
-                <option th:each="choice : ${gymPlaces}" th:value="${choice.id()}"
-                        th:selected="${(gymForm.gymPlace ?: 'full_gym') == choice.id()}"
-                        th:text="#{${'gym.place.' + choice.id()}}">Gym</option>
-            </select>
-            <span th:replace="~{fragments/icons :: icon('chev-right')}"></span>
-        </span>
+        <select id="plan-gym-place" name="gymPlace">
+            <option th:each="choice : ${gymPlaces}" th:value="${choice.id()}"
+                    th:selected="${(gymForm.gymPlace ?: 'full_gym') == choice.id()}"
+                    th:text="#{${'gym.place.' + choice.id()}}">Gym</option>
+        </select>
         <p class="gym-what" th:each="choice : ${gymPlaces}" th:attr="data-what=${choice.id()}"
            th:text="#{${'gym.place.what.' + choice.id()}}">What it means.</p>
     </div>
