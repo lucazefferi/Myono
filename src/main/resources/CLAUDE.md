@@ -116,8 +116,11 @@ card dell'applicazione devono avere le sfumature che ricadono nello stesso punto
 verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;
 le due foto nell'angolo delle carte grandi (il cronometro del piano, lo stacco di «Attivita' recenti») con una regola sola,
 `--angolo-foto` per la foto (`TheWeekIsABentoTest.theCornerPhotosFadeAlike`). Una foto nuova in una carta prende una delle due, non
-una sfumatura sua. **L'eccezione sono le tessere delle discipline dell'ingresso** (04/12): la foto è piena, su tutta la tessera, ed è la
-stessa della prima carta della Home di quella disciplina (`TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`).
+una sfumatura sua. **L'eccezione sono le tessere delle discipline** (04/12): la foto è piena, su tutta la tessera. **Ed è una tessera sola, uguale
+ovunque si sceglie una disciplina** (Luca, 04/12: *«uguali ovunque, solo con nome disciplina»*, *«con un po' di margine per
+differenziare le tessere»*): quella di «Nuovo piano» (`.plan-tile`, con la foto per `data-sport`), in due colonne a 16 punti, alta 112,
+solo il nome; «Crea nuova scheda» la usa come collegamento, e l'ingresso la ricopia nella sua sezione con le stesse foto
+(`TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`). Una scelta di disciplina nuova prende `.plan-tile`, non una tessera sua.
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
@@ -478,7 +481,10 @@ mandare a capo.
   (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. **E
   dal 04/12 gli esercizi della palestra** (*«E scheda palestra a righe strette»*): nella creazione con le stesse regole
   (`[data-plan-create-exercise-list].is-glance`), sulla scheda salvata con una piega per carta (`[data-plan-read-fold]`, lo stato
-  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello.
+  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello. **E le righe
+  si trascinano** (04/12): la presa (`data-row-grip`) sta nel sommario, posizionata a sinistra; uno spostamento manda
+  `plan-rows-moved` all'elenco, e chi ne conosce i campi li rinumera lì. Un elenco nuovo di righe da scrivere che si
+  trascinano entra in `LISTS` del modulo di `app.js`, non in un gesto suo (`TheRowsAreDraggedTest`).
 - **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la
   sagoma della disciplina, il titolo, la riga piccola con il giorno, e **la spiegazione intera sotto**, che va a capo
   come una nota - e' il contenuto che l'atleta viene a leggere, e in quella pagina nessun foglio la mostra altrove. Si

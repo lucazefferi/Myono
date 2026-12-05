@@ -202,6 +202,8 @@ public class GymCardCheck {
      */
     public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked,
             Set<String> only) {
+     */
+    public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked) {
 
         public Reading {
             sheets = List.copyOf(sheets);
@@ -240,6 +242,7 @@ public class GymCardCheck {
             List<Sheet> changed = new ArrayList<>(sheets);
             changed.set(card, sheets.get(card).with(position, line));
             return new Reading(changed, unwanted, wanted, zones, asked, only);
+            return new Reading(changed, unwanted, wanted, zones, asked);
         }
 
         /** La stessa, con un esercizio in più a quel posto della scheda (oltre l'ultimo, in fondo). */
@@ -250,6 +253,7 @@ public class GymCardCheck {
             lines.add(Math.max(0, Math.min(lines.size(), position)), line);
             changed.set(card, new Sheet(sheet.name(), sheet.day(), sheet.why(), lines));
             return new Reading(changed, unwanted, wanted, zones, asked, only);
+            return new Reading(changed, unwanted, wanted, zones, asked);
         }
 
         /** Se l'id c'è in una delle schede. */

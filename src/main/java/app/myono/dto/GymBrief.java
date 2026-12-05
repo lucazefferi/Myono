@@ -107,6 +107,7 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
         int most = 2 * TextLimits.GYM_PREFERENCES;
         return new GymBrief(times, oneCard, split, minutes, focus, experience, place,
                 all.length() <= most ? all : all.substring(all.length() - most), daysByThePlan, picked, onlyPicked);
+                all.length() <= most ? all : all.substring(all.length() - most), daysByThePlan);
     }
 
     /** Quante schede si chiedono: una per volta, o una sola. */

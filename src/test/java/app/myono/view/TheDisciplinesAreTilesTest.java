@@ -65,11 +65,14 @@ class TheDisciplinesAreTilesTest {
         for (app.myono.model.SportType sport : app.myono.dto.DisciplineChoice.ONBOARDING_GRID) {
             String photo = app.myono.dto.PlannedSessionView.photoOf(sport);
             assertThat(main).as(sport.name()).contains("<label class=\"discipline-pick\" data-photo=\"" + photo + "\">");
-            // La stessa immagine e lo stesso punto della prima carta della Home: due regole, tenute uguali da qui.
-            Matcher home = Pattern.compile("\\.week-plan\\[data-photo=\"" + photo + "\"\\]::before \\{ ([^}]*)\\}").matcher(css);
-            assertThat(home.find()).as("la carta della Home di " + photo).isTrue();
+            // Dal 04/12 la stessa immagine della tessera di «Nuovo piano», il modello (Luca: «uguali ovunque»): due regole,
+            // tenute uguali da qui. Fino ad allora era quella della prima carta della Home.
+            String key = sport.name().toLowerCase(java.util.Locale.ROOT);
+            Matcher model = Pattern.compile("\\.plan-tile\\[data-sport=\"" + key + "\"\\] \\{ (background-image: [^;]*;) \\}")
+                    .matcher(css);
+            assertThat(model.find()).as("la tessera di «Nuovo piano» di " + key).isTrue();
             assertThat(css).as("la foto della tessera " + photo)
-                    .contains(".onboarding .discipline-pick[data-photo=\"" + photo + "\"]::before { " + home.group(1) + "}");
+                    .contains(".onboarding .discipline-pick[data-photo=\"" + photo + "\"]::before { " + model.group(1) + " }");
         }
         assertThat(css).as("piena, su tutta la tessera").contains(".onboarding .discipline-pick[data-photo]::before {");
     }
@@ -81,11 +84,12 @@ class TheDisciplinesAreTilesTest {
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css)
                 .contains(".onboarding .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }")
-                .contains(".onboarding .onboarding-disciplines { display: grid; gap: 8px;");
+                .contains(".onboarding .onboarding-disciplines { display: grid; gap: 16px;");
         // Dal 28/11 tre righe da tre (Davide, sul mock del ridisegno): fino ad allora una colonna, con le carte sotto a ogni
         // tessera; ora le carte stanno sotto alla griglia, una alla volta (app.js, «Le tessere di Cosa alleni»).
-        assertThat(css).as("tre colonne")
-                .contains(".onboarding .onboarding-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); }");
+        // Dal 04/12 due, come le tessere di «Nuovo piano».
+        assertThat(css).as("due colonne")
+                .contains(".onboarding .onboarding-disciplines { grid-template-columns: repeat(2, minmax(0, 1fr)); }");
         // I 64 punti della tessera li chiede alla cascata TheDisciplineTileIs64Test: letti da questa regola, una
         // regola scritta dopo li riportava a 40 con la prova verde (verifiche del taglio 10, C4).
     }
