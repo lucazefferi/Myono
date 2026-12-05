@@ -1061,9 +1061,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 - 2026-12-04 (10) — Gli esercizi che l'atleta chiede sono nella scheda per forza, e chi progetta e legge le schede ragiona ad alto
 - 2026-12-05 (8) — La scheda di palestra non arrivava: il ragionamento alto riempiva il tetto e il JSON arrivava a metà
-- 2026-12-05 (9) — La proposta della scheda è un lavoro sul server, che la pagina riprende
-- 2026-12-05 (10) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
-- 2026-12-05 (11) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
+- 2026-12-05 (10) — La proposta della scheda è un lavoro sul server, che la pagina riprende
+- 2026-12-05 (11) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
+- 2026-12-05 (12) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -1138,6 +1138,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
+- 2026-12-05 (9) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
 
 ### Sicurezza, dati e produzione
 
@@ -58558,7 +58559,59 @@ parallelo, per scendere verso i 20 secondi (sotto).
   cambio app mettendola in background si ferma»*): è la richiesta sincrona di `/plans/new/draft`. Renderla un lavoro sul server
   che la pagina riprende è un cambiamento a parte, anche lui in `DA-FARE.md`.
 
-## 2026-12-05 (9) — La proposta della scheda è un lavoro sul server, che la pagina riprende
+## 2026-12-05 (9) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
+
+Luca, 05/12, con il video salvato dall'iPhone dopo il (7): *«Fa pena come fps e condivisa direttamente su ig ancora peggio»*.
+
+**Cosa diceva il video.** 17,5 fotogrammi al secondo, su una griglia di 33 millisecondi: 65 passi da 33, 106 da 67 e 8 più
+lunghi. Il telefono disegnava al più 30 volte al secondo, e più di metà delle volte saltava un giro: copiare nella pagina un
+fotogramma di un video 4K HDR dell'iPhone, a ogni passo, costa più di un giro dello schermo. Dalla pagina i 60 non arrivano,
+qualunque cosa faccia il (7); e Instagram, ricomprimendo un video già a scatti, li peggiora.
+
+**La scelta** (Luca, fra quattro: il montaggio sul telefono, un ritocco della pagina a 30 costanti, tutti e due, in lista):
+**il montaggio sul telefono.** Nell'app la pagina non registra più: manda al telefono il video scelto com'è, a pezzi da 4 MB (il
+ponte porta testo), la cartolina senza il video in PNG con il buco dove il video si vede (`sopraLaFoto`), e il rettangolo dove
+il video sta alla posa del tocco. Il telefono monta con l'hardware - AVFoundation su iPhone, Media3 Transformer su Android -
+e il video esce con i suoi fotogrammi, la sua qualità e **il suo audio**, più veloce del video stesso; poi lo salva o lo
+condivide come prima. I comandi sono `videoChunk` e `composeVideo` (`docs/prodotto/APP-MOBILE.md`).
+
+**Cosa resta com'era.** Nel browser, e in un'app di prima che non conosce `videoChunk`, la registrazione della pagina del (7),
+senza audio. Il video scelto non lascia il telefono: il file sta nella cartella temporanea dell'app solo per il montaggio, e
+quello montato fino alle Foto o al foglio di condivisione; tutti e due si cancellano su ogni strada.
+
+**Cosa non so, e i compromessi.**
+- **Il telefono qui non c'è, e nemmeno i compilatori**: il codice Swift e Kotlin lo compila la CI (i due lavori `native`), e
+  che monti giusto - dritto, nel rettangolo, con i colori - lo dice solo il primo video dall'app nuova. La pagina è provata sul
+  banco con un telefono finto: i pezzi arrivano in ordine e interi, la cartolina è un PNG 1080×1920 trasparente dove si vede il
+  video, un'app di prima ricade sulla registrazione.
+- **Su iPhone il fotogramma si raddrizza dalla trasformazione della traccia**, e se arriva già dritto non si gira: lo dice la
+  forma (verticale o orizzontale). Un video capovolto si gira sempre.
+- **Su Android dove un video spostato o rimpicciolito non arriva resta il nero**, non il fondo della cartolina: Media3 non ha un
+  fondo da colorare. Su iPhone il fondo è quello della cartolina.
+- **Il video passa intero**, anche se ne escono 15 secondi: un video lungo è più lento a passare (sul banco 8 MB in mezzo
+  secondo; un 4K di un minuto sono centinaia di megabyte).
+- **Serve l'app nuova** (TestFlight e APK): la pagina da sola non basta.
+- **Una dipendenza nuova su Android**: Media3 1.8.0 (`media3-transformer`, `media3-effect`, `media3-common`).
+
+**La revisione indipendente** (stesso giorno, prima del push) ha trovato sette punti:
+1. **Su Android il montaggio non sarebbe mai partito**: `getLong("offset")` di Capacitor risponde solo a un `Long`, e un numero
+   piccolo da JSON è un `Integer`, quindi ogni pezzo era rifiutato. Ora `getInt(...)?.toLong()`.
+2. **Un montaggio fallito non ricadeva sulla registrazione**: il bottone diceva solo «riprova», e riprovare dava lo stesso
+   errore. Ora la pagina ricade sulla registrazione anche a `FAILED` (un codificatore che non regge un 4K a 60, per esempio), e
+   l'iPhone dice `VIDEO` subito a un file senza traccia video.
+3. **File lasciati indietro**: un modo sbagliato o un Android 9 rifiutavano prima di togliere il video arrivato. Ora il video si
+   prende per primo, e Android 9 è rifiutato al primo pezzo, prima di riceverlo.
+4. **Un video HDR su Android**: Transformer non lo porta in H.264 se resta HDR. Ora si riporta ai colori di tutti, come su iPhone.
+5. **Una risposta che non arriva** lasciava i bottoni spenti per sempre: ora 30 secondi per pezzo e 5 minuti per il montaggio
+   (con dentro il permesso delle Foto e il foglio aperto), poi «riprova»; il foglio chiuso ferma l'invio.
+6. **L'orientamento è dedotto, non provato**: un video girato a specchio (la fotocamera frontale di certe app) o quadrato su
+   iPhone, e il caso «già dritto ma con una trasformazione», li dice solo il telefono. Lasciato, e scritto qui.
+7. **La cartella temporanea è una sola**: il primo pezzo di un video nuovo cancella i `myono-*` rimasti, anche l'uscita di un
+   montaggio di prima ancora aperto nel foglio di condivisione dell'iPhone. Con un video alla volta non succede; lasciato.
+
+Prove: `mobile/tests/run-native.test.mjs` (due prove nuove, rosse sul codice di prima); il banco con il telefono finto.
+
+## 2026-12-05 (10) — La proposta della scheda è un lavoro sul server, che la pagina riprende
 
 **Il difetto, com'è stato detto.** Luca, 05/12: *«Ci mette ore a fare la proposta e se cambio app mettendola in background si
 ferma»*, e dopo: *«Me l'ha fatto 4 volte»*. Un collega ha obiettato che la scheda si fa sul server e non dovrebbe fermarsi. **Ha
@@ -58583,7 +58636,7 @@ aspetta, come prima. Prove: `AProposalSurvivesTheBackgroundTest`, rossa con la r
 - **Niente notifica a proposta pronta**: chi torna nella pagina la trova; chi non torna la ritrova riaprendo la creazione guidata
   entro 15 minuti.
 
-## 2026-12-05 (10) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
+## 2026-12-05 (11) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
 
 **Com'era, e com'è stato detto.** Il passo «Scopo» del builder era una schermata sola con sei domande una sotto l'altra:
 l'obiettivo a tessere, la durata, la divisione, da quanto ci si allena, dove (quattro luoghi a pastiglie), gli esercizi, le tre
@@ -58606,7 +58659,7 @@ così a scorrimento»*, e poi *«quella schermata lì deve essere suddivisa in b
 - **La divisione e il luogo sono menu a tendina** (`<select>`), con sotto la frase della scelta (`app.css`,
   `.gym-group:has([value]:checked)`, che ora vale per l'`<option>` come per la casella) e **una freccia giù**: le tendine della
   casa non ne avevano, e una tendina senza freccia si legge come una casella da scrivere. Lo stesso giorno la freccia è passata
-  a ogni tendina dell'app (sotto, (11)).
+  a ogni tendina dell'app (sotto, (12)).
 - **Le domande sono le stesse in «Nuovo piano»** (Luca, 30/11: *«Devono essere uguali»*): il frammento `gym-brief` ha ora i
   pezzi `goal`, `session`, `wishes`, e `questions` li mette insieme per «Nuovo piano», che resta una pagina sola.
 
@@ -58614,7 +58667,7 @@ così a scorrimento»*, e poi *«quella schermata lì deve essere suddivisa in b
 parte di uno di loro. Il profilo continua a offrire i quattro luoghi: la richiesta era su questa schermata.
 Prove: `TheGoalComesInScreensTest` (rossa sulla schermata di prima), e le prove della creazione aggiornate.
 
-## 2026-12-05 (11) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
+## 2026-12-05 (12) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
 
 Quattro richieste di Luca dello stesso giro, guardando lo Scopo a schermate. Quattro ritocchi dell'interfaccia, un tema: quello
 che si vede mentre si crea una scheda.

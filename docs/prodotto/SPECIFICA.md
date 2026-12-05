@@ -1106,6 +1106,9 @@ informativo senza vendor lock-in.
 > «Salva» la mette in Immagini/Myono e «Condividi» apre la scelta di Android. Il bottone dice «Immagine salvata», o che le
 > Foto non sono consentite, o di riprovare; su Android 9 che serve Android 10. Serve l'app nuova; un'app di prima fa come prima (`docs/DECISIONI.md`, 2026-11-27
 > (6)).
+> **[v4.719] (2026-12-05)** **Nell'app il video della cartolina lo monta il telefono**, con l'hardware: esce con i fotogrammi, la
+> qualità e l'audio del video scelto, con la cartolina sopra; nel browser e in un'app di prima resta la registrazione della
+> pagina, senza audio (`docs/DECISIONI.md`, 2026-12-05 (9)).
 > **[v4.717] (2026-12-05)** Il video della cartolina esce con i fotogrammi del video scelto, fino a **60 al secondo** (erano al
 > più 30, e su iPhone un video a 60 usciva a circa 24; col risparmio energetico acceso l'iPhone ne dà al più 30); mentre si
 > prepara, la cartolina a schermo resta ferma (`docs/DECISIONI.md`, 2026-12-05 (7)).
@@ -1285,7 +1288,7 @@ informativo senza vendor lock-in.
 > Android, e c'è solo con la tastiera a schermo. Toccata una casella della seduta, la riga si ferma sotto la carta in esecuzione
 > con un po' d'aria; «Fine» chiude la tastiera e rimette la pagina dov'era (`docs/DECISIONI.md`, 2026-12-03 (5)).
 > **[v4.723] (2026-12-05)** **«Fatto» è sopra ogni tastiera**, non solo dei numeri: ogni campo in cui si scrive, anche nei
-> fogli, nell'angolo in alto a destra dello schermo, a pastiglia e con la parola «Fatto» su iPhone e Android. `docs/DECISIONI.md` 2026-12-05 (11).
+> fogli, nell'angolo in alto a destra dello schermo, a pastiglia e con la parola «Fatto» su iPhone e Android. `docs/DECISIONI.md` 2026-12-05 (12).
 > **[v4.686] (2026-12-03)** **Nelle pillole di «Questa settimana» c'è la sagoma dell'allenamento del giorno**, fatto o in
 > programma, al posto dell'archetto sotto, piccola e nel colore opposto alla pillola (rosa sui giorni passati, azzurra su oggi);
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno
@@ -1360,7 +1363,7 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-12-05 (8)).
 > **[v4.719] (2026-12-05)** **La proposta della scheda non si perde**: «Proponimi le schede» torna subito con «Myono sta
 > scrivendo le schede», e la proposta arriva quando è pronta, anche se nel frattempo l'app è andata in sottofondo o la pagina
-> è stata riaperta (`docs/DECISIONI.md`, 2026-12-05 (9)).
+> è stata riaperta (`docs/DECISIONI.md`, 2026-12-05 (10)).
 > **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
 > palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
 > 2026-12-04 (17)).
@@ -1368,7 +1371,7 @@ informativo senza vendor lock-in.
 > qualcosa; in «Nuovo piano» si torna indietro con la freccia in cima, e «Avanti» è a tutta larghezza (`docs/DECISIONI.md`,
 > 2026-12-04 (18)).
 > **[v4.722] (2026-12-05)** **«Scorri: c'è altro sotto» non c'è più**: al suo posto il contenuto sfuma verso «Avanti» e una
-> piccola «V» grigia respira sopra di lui, senza parole. `docs/DECISIONI.md` 2026-12-05 (11).
+> piccola «V» grigia respira sopra di lui, senza parole. `docs/DECISIONI.md` 2026-12-05 (12).
 > **[v4.709] (2026-12-04)** **«Crea un nuovo allenamento» come l'ingresso**: la freccia in cima per tornare al passo prima, il comando
 > che va avanti fermo in fondo e «Scorri: c'è altro sotto»; in «Nuova seduta» la pastiglia in fondo al foglio (`docs/DECISIONI.md`,
 > 2026-12-04 (19)).
@@ -2358,11 +2361,11 @@ informativo senza vendor lock-in.
   > comando). La strada di Myono ha sette trattini. **Da quanto ci si allena non si chiede più**, e i luoghi sono
   > tre: palestra, casa con manubri, corpo libero («palestra piccola» resta solo nel profilo). Le stesse domande, con
   > le stesse scelte, in «Nuovo piano». Sostituisce, qui sopra, «da quanto ci si allena» e i quattro luoghi.
-  > `docs/DECISIONI.md` 2026-12-05 (10).
+  > `docs/DECISIONI.md` 2026-12-05 (11).
   > **[v4.721] (2026-12-05)** **Chiesta la proposta, si apre una schermata d'attesa intera**: il marchio, una scheda che si
   > scrive da sola con due orbite attorno, «Myono sta lavorando alla tua scheda», le parole sulla pazienza e una frase che
   > cambia ogni tre secondi; resta finché la proposta non arriva. Sostituisce la riga d'attesa in fondo al passo. E **ogni
-  > tendina dell'app ha la sua freccia**. `docs/DECISIONI.md` 2026-12-05 (11).
+  > tendina dell'app ha la sua freccia**. `docs/DECISIONI.md` 2026-12-05 (12).
   > **[v4.220] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
   > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie
   > Myono**: liberi dalle altre sedute, distanziati, mai il giorno prima delle ripetute o del lungo, dove l'atleta ha scritto

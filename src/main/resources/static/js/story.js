@@ -257,6 +257,8 @@
    */
   var video = null;
   var videoUrl = null;
+  /* Il file del video scelto, com'e': nell'app lo monta il telefono (videoFromThePhone), e lo riceve intero. */
+  var videoFile = null;
   var videoGiro = 0;
   /* Una registrazione alla volta: due tocchi su «Salva il video» erano due registrazioni dello stesso video. */
   var registrando = false;
@@ -1420,6 +1422,7 @@
     v.addEventListener("loadeddata", pronto);
     v.addEventListener("canplay", pronto);
     video = v;
+    videoFile = file;
     videoUrl = URL.createObjectURL(file);
     // Prima della cartolina, dentro la cornice: sotto alle tele, grande quanto loro (CSS .story-video).
     var cornice = sheet.querySelector(".story-frame");
@@ -1485,6 +1488,7 @@
       URL.revokeObjectURL(videoUrl);
       videoUrl = null;
     }
+    videoFile = null;
   }
 
   /* La larghezza e l'altezza vere dello sfondo: un video le ha in videoWidth, una foto in width. */
@@ -2652,17 +2656,27 @@
       button.dataset.storyBusy = "1";
     }
     var isVideo = conVideo();
-    (isVideo ? preparaIlVideo(button) : immagine()).then(function (blob) {
-      return new Promise(function (resolve, reject) {
-        var reader = new FileReader();
-        reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
+    var fatto;
+    if (isVideo) {
+      // Il video lo monta il telefono (videoFromThePhone). Un'app di prima non sa montarlo (UNIMPLEMENTED), un video che il
+      // telefono non sa leggere (VIDEO) nemmeno, e un montaggio che non riesce (MONTAGE_FAILED: un codificatore che non regge
+      // un 4K a 60, per esempio) si riproverebbe uguale: li' la registrazione nella pagina, come prima, con il suo comando
+      // shareVideo - e un'app ancora piu' vecchia, che non ha nemmeno quello, risponde di nuovo UNIMPLEMENTED, come sotto.
+      fatto = videoFromThePhone(plugin, mode).catch(function (error) {
+        var code = error && error.code;
+        if (code !== "UNIMPLEMENTED" && code !== "VIDEO" && code !== "MONTAGE_FAILED") {
+          throw error;
+        }
+        return preparaIlVideo(button).then(base64Of).then(function (data) {
+          return plugin.shareVideo({ mode: mode, data: data });
+        });
       });
-    }).then(function (data) {
-      // Il video con il suo comando (05/12): un'app di prima non lo conosce e risponde UNIMPLEMENTED, come sotto.
-      return isVideo ? plugin.shareVideo({ mode: mode, data: data }) : plugin.shareImage({ mode: mode, data: data });
-    }).then(function (answer) {
+    } else {
+      fatto = immagine().then(base64Of).then(function (data) {
+        return plugin.shareImage({ mode: mode, data: data });
+      });
+    }
+    fatto.then(function (answer) {
       if (mode === "save" && answer && answer.done) {
         sayOnTheButton(button, isVideo ? "storyVideoSaved" : "storySaved");
       }
@@ -2689,6 +2703,104 @@
         delete button.dataset.storyBusy;
       }
     });
+  }
+
+  /* Un blob in base64, senza la testa del data: URI: il ponte con il telefono porta testo. */
+  function base64Of(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  /*
+   * Il video della cartolina montato dal telefono (05/12, Luca, sul video salvato dall'iPhone: «Fa pena come fps e condivisa
+   * direttamente su ig ancora peggio»; scelto «Montaggio sul telefono»). La registrazione nella pagina dipinge ogni fotogramma
+   * del video su una tela, e su iPhone copiare un fotogramma 4K HDR nella pagina costa piu' di un giro dello schermo: usciva a
+   * 17,5 fotogrammi al secondo, a scatti, e Instagram li peggiorava ricomprimendo. Qui il telefono monta il video com'e' -
+   * i suoi fotogrammi, la sua qualita', il suo audio - con la cartolina sopra come immagine, con l'hardware, e piu' veloce
+   * del video stesso.
+   *
+   * Al telefono vanno tre cose: il file del video, a pezzi da 4 MB (il ponte porta testo, e un video da cento megabyte in
+   * una stringa sola non ci sta); la cartolina senza il video, in PNG con il buco dove il video si vede (sopraLaFoto); e il
+   * rettangolo dove il video sta sulla cartolina da 1080 per 1920, alla posa del tocco, con il colore del fondo dove un
+   * video spostato non arriva. Il file resta nell'app solo il tempo del montaggio, come quello che esce.
+   */
+  var VIDEO_PIECE = 4 * 1024 * 1024;
+  function videoFromThePhone(plugin, mode) {
+    if (registrando) {
+      return Promise.reject({ code: "BUSY" });
+    }
+    var file = videoFile;
+    if (!file) {
+      return Promise.reject({ code: "VIDEO" });
+    }
+    var id = videoId();
+    var m = misuraFoto();
+    var place = { x: (G.W - m.w) / 2 + fotoPosa.x, y: (G.H - m.h) / 2 + fotoPosa.y, w: m.w, h: m.h };
+    var overlay = sopraLaFoto().toDataURL("image/png").split(",")[1] || "";
+    var background = fondoColore();
+    var done = preparando();
+    function send(offset) {
+      // Chiuso il foglio, o scelto un altro file, il video non si manda piu'.
+      if (videoFile !== file) {
+        return Promise.reject({ code: "CANCELLED" });
+      }
+      if (offset >= file.size) {
+        return Promise.resolve();
+      }
+      return base64Of(file.slice(offset, offset + VIDEO_PIECE)).then(function (data) {
+        return inTime(plugin.videoChunk({ id: id, offset: offset, data: data }), VIDEO_PIECE_S);
+      }).then(function () {
+        return send(offset + VIDEO_PIECE);
+      });
+    }
+    return send(0).then(function () {
+      // Salvare o condividere aspetta l'atleta (il permesso delle Foto, il foglio aperto): la scadenza e' larga.
+      return inTime(plugin.composeVideo({ id: id, mode: mode, overlay: overlay, x: place.x, y: place.y, w: place.w, h: place.h,
+        background: background, seconds: VIDEO_MAX_S }), VIDEO_MONTAGE_S);
+    }).then(function (answer) {
+      done();
+      return answer;
+    }, function (error) {
+      done();
+      // FAILED, qui, e' il telefono: il bottone non l'ha ancora detto (giaDetto lo prenderebbe per la registrazione).
+      throw error && error.code === "FAILED" ? { code: "MONTAGE_FAILED" } : error;
+    });
+  }
+
+  /*
+   * Una risposta del telefono con una scadenza (revisione del 05/12): un comando che non risponde - un montaggio bloccato -
+   * lasciava i bottoni spenti per sempre, come la registrazione prima della sua scadenza. Il bottone dice «riprova».
+   */
+  var VIDEO_PIECE_S = 30;
+  var VIDEO_MONTAGE_S = 300;
+  function inTime(promise, seconds) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject({ code: "TIMEOUT" }); }, seconds * 1000);
+      promise.then(function (value) {
+        clearTimeout(timer);
+        resolve(value);
+      }, function (error) {
+        clearTimeout(timer);
+        reject(error);
+      });
+    });
+  }
+
+  /* Il nome del video in arrivo al telefono: un UUID, l'unica forma che il telefono accetta. */
+  function videoId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    var b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 0x100).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
 
   function sayOnTheButton(button, key) {
