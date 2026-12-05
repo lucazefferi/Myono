@@ -249,7 +249,7 @@ public class WatchLaps {
         if (activity == null) {
             return Optional.empty();
         }
-        return Optional.of(WatchCard.of(watch.get().title(), watch.get().activity().source(),
+        return Optional.of(WatchCard.of(watch.get().title(), watch.get().activity().source(), watch.get().brand(),
                 activity.getDistanceMeters(), workout.blocks(), ON_PACE_SECONDS_PER_KM));
     }
 

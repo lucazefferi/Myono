@@ -136,6 +136,15 @@ public class HealthWorkoutService {
             lapsOf(workout).ifPresent(laps -> lapsByWorkout.putIfAbsent(written.activityId(), laps));
         }
         writeLaps(userId, upload.provider(), lapsByWorkout);
+        // La marca di ogni allenamento (05/12), dopo le righe: anche di quelli gia' arrivati, che un'app installata prima
+        // aveva mandato senza. Un'osservazione che non c'e' (una seconda app dello stesso telefono) resta senza.
+        Map<String, String> brands = new LinkedHashMap<>();
+        for (var workout : upload.workouts()) {
+            if (workout.brand() != null) {
+                brands.put(workout.externalId(), workout.brand());
+            }
+        }
+        activities.writeBrands(userId, upload.provider(), brands);
         log.info("Phone workouts for user {} from {}: {} received, {} new, {} merged, {} already here; the newest ended {}",
                 userId, upload.provider(), upload.workouts().size(), outcome.getOrDefault(WriteDisposition.CREATED, 0),
                 outcome.getOrDefault(WriteDisposition.MERGED, 0), outcome.getOrDefault(WriteDisposition.REPLAYED, 0),

@@ -1,6 +1,7 @@
 package app.myono.controller;
 
 import app.myono.dto.HealthReadWindow;
+import app.myono.dto.HealthSeriesUpload;
 import app.myono.dto.HealthSleepUpload;
 import app.myono.dto.HealthStepsUpload;
 import app.myono.dto.HealthWorkoutUpload;
@@ -8,6 +9,7 @@ import app.myono.dto.HealthWorkoutWindow;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.HealthConsentService;
 import app.myono.service.HealthReadPlan;
+import app.myono.service.HealthSeriesService;
 import app.myono.service.HealthSleepService;
 import app.myono.service.HealthStepsService;
 import app.myono.service.HealthWorkoutService;
@@ -52,12 +54,15 @@ public class HealthSyncController {
      * cinque minuti, e un tocco a ogni lettura teneva l'attesa accesa per sempre.
      */
     private final app.myono.service.AthleteTouches touches;
+    /** Il battito secondo per secondo degli allenamenti del telefono (05/12): quali lo aspettano, e il suo arrivo. */
+    private final HealthSeriesService series;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
             HealthStepsService health, HealthWorkoutService workouts, HealthSleepService sleep,
             HealthConsentService consent,
             @Value("${app.health.enabled:false}") boolean enabled, app.myono.service.DashboardService dashboard,
-            app.myono.service.AthleteTouches touches) {
+            app.myono.service.AthleteTouches touches, HealthSeriesService series) {
+        this.series = series;
         this.dashboard = dashboard;
         this.touches = touches;
         this.currentUser = currentUser;
@@ -170,7 +175,30 @@ public class HealthSyncController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
         }
         int received = workouts.save(userId, upload, ticket.workoutWindow());
-        return ResponseEntity.ok(Map.of("received", received));
+        // Quali di questi aspettano il battito (05/12): il telefono lo legge e lo manda a /series, uno alla volta. Un'app
+        // di prima legge solo «received», e il campo in piu' non la tocca. Niente, se la lettura e' spenta.
+        List<String> wanted = received > 0 ? series.wanted(userId, upload) : List.of();
+        return ResponseEntity.ok(Map.of("received", received, "series", wanted));
+    }
+
+    /**
+     * Il battito di un allenamento appena mandato (05/12, Luca: «Battito e grafici da Salute strada A»), con lo stesso
+     * biglietto e la stessa finestra dei riepiloghi. Conta sul tetto dei lotti di allenamenti ({@code HealthRequestFilter}):
+     * pesa fino a 64 KiB come loro. Risponde com'e' andata, senza dire niente dell'allenamento: «WRITTEN», o
+     * «ALREADY_THERE» se un'altra fonte l'aveva gia', o «NOTHING_USABLE».
+     */
+    @PostMapping(value = "/series", consumes = "application/json")
+    public ResponseEntity<?> syncSeries(@Valid @RequestBody HealthSeriesUpload upload, HttpSession session) {
+        if (!enabled) return ResponseEntity.notFound().build();
+        var userId = currentUser.get().id();
+        Object stored = session.getAttribute(TICKET);
+        if (!(stored instanceof Ticket ticket) || !ticket.userId().equals(userId)
+                || !ticket.id().equals(upload.ticket()) || ticket.workoutWindow() == null
+                || ticket.issuedAt().plus(TICKET_TTL).isBefore(Instant.now())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
+        }
+        var outcome = series.save(userId, upload, ticket.workoutWindow());
+        return ResponseEntity.ok(Map.of("outcome", outcome.name()));
     }
 
     /**

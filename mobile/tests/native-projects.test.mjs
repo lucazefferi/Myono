@@ -570,7 +570,8 @@ test('the calories have their own read and their own system permission, on both 
   const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
   const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
   assert.match(swift, /CAPPluginMethod\(name: "readEnergy"/);
-  assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts"\]/);
+  // E dal 05/12 il battito di un allenamento, con il permesso che gli allenamenti chiedono gia'.
+  assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts", "heartRate"\]/);
   const energyRead = swift.slice(swift.indexOf('func startEnergyRead'), swift.indexOf('func readNextEnergy'));
   assert.match(energyRead, /requestAuthorization\(toShare: \[\], read: asked\)/);
   assert.match(kotlin, /fun readEnergy\(call: PluginCall\)/);

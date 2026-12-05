@@ -934,6 +934,15 @@ corsa alle 20, o una seduta dura alle 22, senza che niente lo dica.
 **Stato:** in lista il 25/09, deciso da Luca: Google e Apple *«devono importare i grafici»*, e poi *«teniamo a mente
 Apple e Google»*.
 
+**Il battito è fatto (05/12, ramo `battito-da-salute`; Luca: *«Battito e grafici da Salute strada A»*).** I due plugin
+leggono il battito di un allenamento come medie di cinque secondi o più, al più 3.600 punti, e solo degli allenamenti che il
+server chiede rispondendo ai riepiloghi (senza una serie misurata, i più recenti, tre per lettura); il server lo manda a
+`TelemetryIntake` da `POST /api/health/series` (`HealthSeriesService`, `docs/DECISIONI.md` 2026-12-05 (3)). Arriva ai
+telefoni con la versione nuova dell'app. **Resta qui**: la potenza e la cadenza secondo per secondo (lo stesso cammino, un
+elenco in più nell'invio), e il passo, che vuole il permesso nuovo. Le domande «Da decidere prima» qui sotto hanno avuto la
+loro risposta per il battito: 3.600 punti diradati sul telefono, e gli allenamenti dell'ultimo mese che non hanno una serie,
+non solo quelli nuovi.
+
 **Da dove viene.** Guardando la corsa di oggi, importata: *«l'attività è di oggi, perché dice
 che i grafici non sono disponibili?»*. I grafici si disegnano dai valori secondo per secondo
 (`telemetry_samples`), e oggi li scrive solo il caricamento di un file `.FIT` (`FitImportService`).
@@ -5430,7 +5439,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§19** | Il contesto del coach: ritratto dell'atleta e prova di qualità | un ritratto compresso riscritto a settimana (passo 4); trenta situazioni vere sul modello prima di ogni cambio del prompt (passo 5) | una settimana di numeri della cache (V117) | in lista (25/09) |
 | **§20** | La sezione «Analitica» | una pagina per le tendenze lunghe: passi, sonno, peso, carico, sui dodici mesi che si tengono. Da decidere: cosa mostra, per chi, e se il coach la legge | — | in lista (25/09) |
 | **§21** | Gli orari consigliati degli allenamenti | le regole di Davide (25/09): 6 ore fra corsa e palestra, il lungo in una finestra libera, 8 ore dopo un turno di notte, nessuna seduta dura che finisca dopo le 22. Strada A (avvisi dove l'ora c'è) o B (orari e turni dell'atleta) | — | in lista (25/09) |
-| **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. La porta sul server c'è dal 25/09 (`TelemetryIntake`, già usata dal `.FIT`). Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in lista (25/09) |
+| **§22** | I grafici dal telefono: Apple Salute e Health Connect | il telefono manda anche le serie secondo per secondo (battito, potenza, cadenza; il passo con un permesso nuovo), non solo le medie. **Il battito è fatto il 05/12** (`HealthSeriesService`); restano potenza, cadenza e passo. Senza la quota, che vorrebbe il GPS | una versione nuova dell'app | in parte (05/12) |
 | **§23** | L'applicazione più da telefono (il mock completo, dalla proposta C) | pagine che mostrano e fogli dal basso che modificano, a passi; titolo grande e una riga; elenchi a righe; un'azione principale sopra la barra. Una pagina alla volta: **la C è fatta (25/09), la home, l'agenda, le schede (4a), il tracker (4b), lo storico con le attività (5), corpo e cibo (6) e check-up e coach (7) anche (26/09), il 7 corretto dopo le verifiche il 27/09 e su `main` (Luca, 27/09); storico e record (8) e account (9) su `main` e in produzione dal 27/09; l'ingresso (10) sul ramo, corretto dopo le verifiche il 02/10, su `main` quando lo dice Luca**. Da decidere: il menu; quello che i mock 01, 03, 06-13 e 26 propongono e le pagine non fanno; e le voci rimaste dai tagli (§23) | — | in corso (25/09) |
 | **§25** | **⚠ LA SEDUTA DI DOMANI, ADATTATA** | **la piramide di priorità nel codice, con le soglie di Davide e i dati che ci sono; il modello scrive solo il messaggio; una proposta da accettare, mai una modifica da sola. Dal prompt proposto da Luca il 30/09** | **le soglie di Davide** | **in lista (30/09), in evidenza** |
 | **§26** | **⚠ IL MASTER PLAN** | **priorità degli obiettivi scelta dall'atleta; griglia degli orari a fasce di due ore (allenamento e lavoro, giorno e notte); settimana tipo ripetuta o turni settimana per settimana; ogni modifica valutata dal coach; il calendario lo scrive il server, il modello spiega e propone. Assorbe §21 e §25. La pagina degli orari è fatta (30/09)** | **le regole di Davide** | **in corso (30/09), in evidenza** |

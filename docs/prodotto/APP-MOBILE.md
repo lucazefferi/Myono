@@ -500,6 +500,17 @@ written down: JavaScript running on the trusted origin can read what the athlete
 without a prompt; the gates left are the origin check in the plugin, the consent kept by the server and
 the OS permission.
 
+**The heart rate of a workout, and the brand of the app that recorded it (2026-12-05, Luca: «Battito e grafici da Salute
+strada A», «Etichetta myono+salute o myono+garmin, myono+suunto ecc»).** Each workout row may carry `brand`, a key from a
+closed list (`garmin`, `suunto`, `polar`, `coros`, `wahoo`, `apple_watch`, `strava`, `zwift`) that the plugin derives from the
+recording app's bundle id or package; the id itself never crosses the bridge (scan S-164). The server answers a batch with
+`series`, the ids of the workouts still without a measured series, newest first, three at most; the page then calls
+`readHeartRate({start, end})` for each, one at a time like every other read, and posts the result to `/api/health/series`.
+The plugin returns averages over five seconds or more, at most 3,600 points (`HKStatisticsCollectionQuery` with
+`.discreteAverage` on iPhone, `HeartRateRecord` pages summed per step on Android), from every app that wrote heart rate in
+the workout's time span. `status` lists `heartRate` among the reads; an app built before does not, and the page asks nothing.
+No new permission: heart rate was already among the workout types.
+
 > **[23/11/2026]** One sheet, not four: each read carries the list of everything this sync will ask (`ask`, only what is
 > consented and switched on), and the plugin asks the system for its own types together with those (`askedTypes` on iOS,
 > `alsoAsked` on Android), so the first read opens one Health sheet or one Health Connect screen with everything. And steps

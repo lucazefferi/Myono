@@ -128,7 +128,7 @@ class ConsentIsGivenByTheAnswerTest {
         var mvc = MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser,
                         mock(CurrentAthlete.class), steps, workouts,
                         mock(HealthSleepService.class), consent, true, org.mockito.Mockito.mock(app.myono.service.DashboardService.class),
-                        new app.myono.service.AthleteTouches()))
+                        new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.HealthSeriesService.class)))
                 .build();
 
         mvc.perform(post("/api/health/consent")).andExpect(status().isNotFound());

@@ -1131,6 +1131,19 @@ public class ActivityQueryRepository {
             END""";
 
     /**
+     * Il telefono che ha visto l'allenamento {@code a}, e la marca dell'app che l'ha registrato: «HEALTHKIT:garmin»,
+     * «HEALTH_CONNECT:» senza marca, o null (05/12, la targhetta «Myono+Garmin», {@link ActivitySummary#sourceKey}).
+     * Cercato solo per una riga dell'app o del telefono, sull'indice per allenamento delle osservazioni; la prima
+     * osservazione del telefono, come {@code OWN_NAME}.
+     */
+    private static final String PHONE_SEEN = """
+            CASE WHEN a.source IN ('IN_APP', 'HEALTHKIT', 'HEALTH_CONNECT') THEN
+                (SELECT p.provider || ':' || COALESCE(p.device_brand, '') FROM activity_sources p
+                  WHERE p.user_id = a.user_id AND p.activity_id = a.id AND p.provider IN ('HEALTHKIT', 'HEALTH_CONNECT')
+                  ORDER BY p.observed_at LIMIT 1)
+            END""";
+
+    /**
      * The columns {@link #mapSummary} reads, in one place because two queries feed it.
      *
      * <p>They did not share this, and the consequence reached production. A column was added to the
@@ -1148,11 +1161,17 @@ public class ActivityQueryRepository {
              AS duration_s, distance_m,
             avg_pace_s_km, avg_hr, max_hr, training_load, avg_cadence, avg_power_w,
             calories, source, effectiveness, max_power_w, elevation_gain_m,
-            """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session, " + OWN_NAME + " AS own_name";
+            """ + ActivitySourceRepository.SESSION_BEHIND_A + " AS in_app_session, " + OWN_NAME + " AS own_name, "
+            + PHONE_SEEN + " AS phone_seen";
 
 
     private ActivitySummary mapSummary(ResultSet rs, int rowNum) throws SQLException {
         String source = rs.getString("source");
+        // «HEALTHKIT:garmin»: il telefono, e la marca dopo i due punti (vuota quando non l'ha riconosciuta).
+        String phone = rs.getString("phone_seen");
+        int colon = phone == null ? -1 : phone.indexOf(':');
+        String phoneProvider = colon < 0 ? null : phone.substring(0, colon);
+        String phoneBrand = colon < 0 || colon == phone.length() - 1 ? null : phone.substring(colon + 1);
         return new ActivitySummary(
                 rs.getObject("id", UUID.class),
                 rs.getTimestamp("start_time").toInstant(),
@@ -1172,7 +1191,9 @@ public class ActivityQueryRepository {
                 gradeOf(rs.getString("effectiveness")),
                 nullableInt(rs, "max_power_w"),
                 nullableDouble(rs, "elevation_gain_m"),
-                rs.getString("own_name"));
+                rs.getString("own_name"),
+                phoneProvider,
+                phoneBrand);
     }
 
     /**

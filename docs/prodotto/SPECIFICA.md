@@ -4178,12 +4178,25 @@ informativo senza vendor lock-in.
   > più (`docs/DECISIONI.md`, 2026-11-13 (27)).
 - Garmin: prevista, non implementata (vedi DECISIONS §2).
 - Apple HealthKit e Android Health Connect: pilota Capacitor che legge passi degli ultimi sette
-  giorni e riepiloghi allenamento degli ultimi 30 **con un comando solo**, con sessione e CSRF,
+  giorni e riepiloghi allenamento degli ultimi 30 **[v4.714]** (con la marca dell'app che li ha registrati, e il battito
+  secondo per secondo di quelli che non hanno ancora una serie) **con un comando solo**, con sessione e CSRF,
   disponibile in Connessioni solo quando `app.health.enabled` è vero (falso in `application.properties`, vero in
   produzione dal 19/10; **[v4.252]** scritto in `application-prod.properties`, era la variabile `HEALTH_SYNC_ENABLED`). Il consenso si
   dà una volta per entrambe le letture, è registrato al momento della risposta e vale finché non si
   cancella la relativa sorgente; **[v4.253]** ogni lettura, e il GPS della corsa, si spegne da sola da «I tuoi consensi». La lettura riparte da sé a ogni apertura dell'applicazione [v4.242] (era: se l'ultima
   era più vecchia di quindici minuti; resta un minuto di margine), sempre in primo piano; il comando manuale non guarda l'orologio. **[v4.504]** Quando la lettura all'apertura porta qualcosa, la Home si ridisegna da sola dov'è, senza ricaricare, e aspetta se l'atleta sta scrivendo o ha un foglio aperto.
+  > **[v4.714] (2026-12-05)** **Il battito e la marca dal telefono** (Luca: *«Battito e grafici da Salute strada A»*,
+  > *«Etichetta myono+salute o myono+garmin, myono+suunto ecc»*). Prima dal telefono arrivava solo il riepilogo: la pagina
+  > di un allenamento di Salute o di Health Connect non aveva il grafico del battito né le zone, e la riga diceva «Salute»
+  > anche per una corsa di Garmin. Ora il server, rispondendo ai riepiloghi, chiede il battito degli allenamenti senza una
+  > serie misurata (i più recenti, tre per lettura); il telefono lo legge come medie di cinque secondi o più, al più 3.600
+  > punti, e lo manda da `POST /api/health/series`, che lo passa a `TelemetryIntake` sull'allenamento che la pagina mostra
+  > (anche quando si è unito a una registrazione dal vivo). Ogni riepilogo porta la marca dell'app che l'ha registrato, da un
+  > elenco chiuso (garmin, suunto, polar, coros, wahoo, apple_watch, strava, zwift), mai il nome dell'app; la riga dice
+  > «Garmin», o «Myono+Garmin» per una seduta dell'app unita a lui, e «Myono+Salute» / «Myono+Health Connect» quando
+  > la marca non si conosce; la carta «Dall'orologio» dice la marca. Potenza, cadenza e passo secondo per secondo restano in
+  > `docs/lavoro/DA-FARE.md` §22. Arriva con la versione nuova dell'app; le app installate continuano a mandare il solo
+  > riepilogo. `docs/DECISIONI.md` 2026-12-05 (3).
   > **[v4.504] (2026-11-07)** Prima la lettura portava passi, sonno e allenamenti al server e la Home restava quella di prima: Luca, *«refreshare l'app per vedere i dati aggiornati»*. La lettura ad app chiusa è in `docs/lavoro/DA-FARE.md` §82. `docs/DECISIONI.md` 2026-11-07 (32).
   Legge anche il **sonno**, un numero per notte, nella finestra 18:00–12:00 etichettata con il
   giorno del risveglio. Passi e sonno entrano nel coach (`RecoveryFacts`, v2.4), e quindi arrivano

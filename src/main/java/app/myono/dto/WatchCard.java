@@ -18,9 +18,16 @@ import java.util.Locale;
  * @param onPace   le ripetute di lavoro nel passo, fra quelle con un tempo e un bersaglio
  * @param measured le ripetute di lavoro con un tempo e un bersaglio: zero, e la riga del passo non c'e'
  * @param over     quelle sopra il passo, con i secondi
+ * @param brand    la marca dell'app che l'ha registrato sul telefono ({@link app.myono.model.DeviceBrand}), o null
  */
 public record WatchCard(String title, String source, BigDecimal km, int filled, int onPace, int measured,
-        List<Over> over) {
+        List<Over> over, String brand) {
+
+    /** Senza la marca: un {@code .FIT}, un telefono che non l'ha riconosciuta, le prove che non la guardano. */
+    public WatchCard(String title, String source, BigDecimal km, int filled, int onPace, int measured, List<Over> over) {
+        this(title, source, km, filled, onPace, measured, over, null);
+    }
+
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public WatchCard {
         over = over == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(over));
@@ -37,6 +44,12 @@ public record WatchCard(String title, String source, BigDecimal km, int filled, 
      */
     public static WatchCard of(String title, String source, BigDecimal metres, List<WorkoutBlockLogView> blocks,
             int secondsPerKm) {
+        return of(title, source, null, metres, blocks, secondsPerKm);
+    }
+
+    /** La carta, con la marca dell'app del telefono: «Abbinata all'allenamento arrivato da Garmin» (05/12). */
+    public static WatchCard of(String title, String source, String brand, BigDecimal metres,
+            List<WorkoutBlockLogView> blocks, int secondsPerKm) {
         int filled = 0;
         int onPace = 0;
         int measured = 0;
@@ -63,11 +76,18 @@ public record WatchCard(String title, String source, BigDecimal km, int filled, 
         BigDecimal km = metres == null ? null
                 : metres.divide(BigDecimal.valueOf(1000), 1, RoundingMode.HALF_UP);
         return new WatchCard(title == null || title.isBlank() ? null : title.strip(), source, km, filled, onPace,
-                measured, List.copyOf(over));
+                measured, List.copyOf(over), app.myono.model.DeviceBrand.ofId(brand).map(app.myono.model.DeviceBrand::id)
+                        .orElse(null));
     }
 
-    /** La chiave del nome della fonte: «File .FIT», «Salute». */
+    /**
+     * La chiave del nome della fonte: «File .FIT», «Salute»; e dal 05/12 la marca, quando il telefono l'ha riconosciuta -
+     * «Garmin» invece di «Salute» (Luca: «Etichetta myono+salute o myono+garmin, myono+suunto ecc»).
+     */
     public String sourceKey() {
+        if (brand != null) {
+            return "source.brand." + brand;
+        }
         return "source." + source.toLowerCase(Locale.ROOT);
     }
 

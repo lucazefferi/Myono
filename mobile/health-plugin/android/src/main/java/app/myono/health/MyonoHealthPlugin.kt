@@ -45,9 +45,10 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * Foreground summaries only. No route, write or raw-sample health API crosses the bridge. The one thing that runs in the
- * background is the GPS of a run the athlete started (lotto 5, 15/10: [RunTrackingService]), and its points go to the
- * run page only - never to the network from here.
+ * Foreground summaries, and since 05/12 the heart rate of a workout averaged over a few seconds ([readHeartRate]). No
+ * route, write or raw-sample health API crosses the bridge, nor the package of the app that recorded a workout: only a
+ * brand from a closed list ([brandOf]). The one thing that runs in the background is the GPS of a run the athlete started
+ * (lotto 5, 15/10: [RunTrackingService]), and its points go to the run page only - never to the network from here.
  */
 @CapacitorPlugin(name = "MyonoHealth")
 class MyonoHealthPlugin : Plugin() {
@@ -57,8 +58,17 @@ class MyonoHealthPlugin : Plugin() {
         const val MAX_LAPS = 500
         /** Un tetto alla lettura della distanza di una sessione: anche un'ultra al secondo ci sta. */
         const val MAX_DISTANCE_RECORDS = 20_000
+        /** Quanti punti al piu' per il battito di un allenamento: come TelemetryIntake.MOST_SAMPLES_KEPT sul server. */
+        const val MAX_HEART_POINTS = 3_600
+        /** Un tetto ai battiti letti per un allenamento: un'ultra al secondo ci sta. */
+        const val MAX_HEART_SAMPLES = 100_000
+        /**
+         * Le marche che si riconoscono dal nome del pacchetto, in quest'ordine: le stesse chiavi di DeviceBrand sul server,
+         * del plugin iOS e di health-sync.js (TheBrandsAreOneListTest). Il nome del pacchetto resta qui.
+         */
+        val BRAND_MARKS = listOf("garmin", "suunto", "polar", "coros", "wahoo", "strava", "zwift")
     }
-    private enum class ReadKind { STEPS, ENERGY, SLEEP, WORKOUTS, GRANT }
+    private enum class ReadKind { STEPS, ENERGY, SLEEP, WORKOUTS, HEART_RATE, GRANT }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepPermissions = setOf(HealthPermission.getReadPermission(StepsRecord::class))
@@ -72,6 +82,8 @@ class MyonoHealthPlugin : Plugin() {
         HealthPermission.getReadPermission(BasalMetabolicRateRecord::class)
     )
     private val sleepPermissions = setOf(HealthPermission.getReadPermission(SleepSessionRecord::class))
+    /** Il battito di un allenamento (05/12): lo stesso permesso che gli allenamenti chiedono gia', nessuna schermata nuova. */
+    private val heartRatePermissions = setOf(HealthPermission.getReadPermission(HeartRateRecord::class))
     private val workoutPermissions = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
         HealthPermission.getReadPermission(DistanceRecord::class),
@@ -176,7 +188,7 @@ class MyonoHealthPlugin : Plugin() {
             // e' il motivo per cui e' un campo in piu' e non un cambio.
             call.resolve(JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
                 .put("available", status == HealthConnectClient.SDK_AVAILABLE)
-                .put("reads", JSArray().apply { put("steps"); put("energy"); put("sleep"); put("workouts") })
+                .put("reads", JSArray().apply { put("steps"); put("energy"); put("sleep"); put("workouts"); put("heartRate") })
                 .put("canOpenSettings", true)
                 .put("runTracking", true)
                 .put("updateRequired", status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED))
@@ -202,6 +214,16 @@ class MyonoHealthPlugin : Plugin() {
         }
         require(result.map { it.date }.toSet().size == result.size)
         return result
+    }
+
+    /** L'inizio e la fine di un allenamento gia' letto, per il suo battito: al piu' sette giorni, dentro l'ultimo mese. */
+    private fun workoutSpan(call: PluginCall): WorkoutWindow {
+        val start = Instant.parse(call.getString("start") ?: error("Missing start"))
+        val end = Instant.parse(call.getString("end") ?: error("Missing end"))
+        val now = Instant.now()
+        require(end > start && Duration.between(start, end) <= Duration.ofDays(7))
+        require(start >= now.minus(Duration.ofDays(31)) && end <= now.plusSeconds(300))
+        return WorkoutWindow(start, end)
     }
 
     private fun workoutWindow(call: PluginCall): WorkoutWindow {
@@ -755,6 +777,16 @@ class MyonoHealthPlugin : Plugin() {
         beginRead(call, ReadKind.WORKOUTS, workoutPermissions)
     }
 
+    /**
+     * Il battito di un allenamento (05/12, Luca: «Battito e grafici da Salute strada A»): una lettura per allenamento, con
+     * le altre (una per volta), e solo di quelli che il server ha chiesto.
+     */
+    @PluginMethod
+    fun readHeartRate(call: PluginCall) {
+        try { workoutSpan(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
+        beginRead(call, ReadKind.HEART_RATE, heartRatePermissions)
+    }
+
     private fun beginRead(call: PluginCall, kind: ReadKind, requested: Set<String>) {
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
@@ -846,6 +878,8 @@ class MyonoHealthPlugin : Plugin() {
             ReadKind.ENERGY -> if (granted.any { it in dayEnergyPermissions }) readEnergyNow(call, granted)
                 else cancel("PERMISSION")
             ReadKind.SLEEP -> if (granted.containsAll(sleepPermissions)) readSleepNow(call)
+                else cancel("PERMISSION")
+            ReadKind.HEART_RATE -> if (granted.containsAll(heartRatePermissions)) readHeartRateNow(call)
                 else cancel("PERMISSION")
             ReadKind.WORKOUTS -> {
                 val required = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
@@ -965,6 +999,73 @@ class MyonoHealthPlugin : Plugin() {
         }
     }
 
+    /**
+     * Le medie del battito a passi di qualche secondo, dall'inizio dell'allenamento: cinque secondi, o piu' larghi quanto
+     * serve a stare in [MAX_HEART_POINTS] (un'ora sono 720 punti). I battiti di Health Connect si leggono a pagine e si
+     * sommano per passo, senza tenerli; un passo senza battiti non c'e', un valore impossibile nemmeno. Di tutte le app,
+     * come su iPhone: l'allenamento qui non c'e', solo il suo inizio e la sua fine.
+     */
+    private fun readHeartRateNow(call: PluginCall) {
+        readJob = scope.launch {
+            try {
+                val span = workoutSpan(call)
+                val result = withTimeout(60_000) {
+                    withContext(Dispatchers.IO) {
+                        val client = HealthConnectClient.getOrCreate(context)
+                        val seconds = Duration.between(span.start, span.end).seconds
+                        val step = maxOf(5L, (seconds + MAX_HEART_POINTS) / MAX_HEART_POINTS)
+                        val buckets = (seconds / step + 1).toInt()
+                        val sums = DoubleArray(buckets)
+                        val counts = IntArray(buckets)
+                        var read = 0
+                        var pageToken: String? = null
+                        do {
+                            val response = client.readRecords(ReadRecordsRequest(
+                                recordType = HeartRateRecord::class,
+                                timeRangeFilter = TimeRangeFilter.between(span.start, span.end),
+                                pageSize = 1000,
+                                pageToken = pageToken
+                            ))
+                            for (record in response.records) for (sample in record.samples) {
+                                if (sample.time < span.start || sample.time > span.end ||
+                                    sample.beatsPerMinute !in 25L..250L) continue
+                                val index = (Duration.between(span.start, sample.time).seconds / step).toInt()
+                                if (index !in 0 until buckets) continue
+                                sums[index] += sample.beatsPerMinute.toDouble()
+                                counts[index]++
+                                read++
+                            }
+                            pageToken = response.pageToken
+                        } while (pageToken != null && read < MAX_HEART_SAMPLES)
+                        val offsets = JSArray()
+                        val beats = JSArray()
+                        for (index in 0 until buckets) {
+                            if (counts[index] == 0) continue
+                            offsets.put(index * step)
+                            beats.put(Math.round(sums[index] / counts[index]).toInt())
+                        }
+                        Pair(offsets, beats)
+                    }
+                }
+                finish(call, JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
+                    .put("offsets", result.first).put("heartRate", result.second))
+            } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
+              catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
+              catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
+              catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
+        }
+    }
+
+    /**
+     * La marca dell'app che ha registrato l'allenamento, dal nome del suo pacchetto, o null (05/12, Luca: «Etichetta
+     * myono+salute o myono+garmin, myono+suunto ecc»). Solo una chiave di [BRAND_MARKS]: il pacchetto non attraversa il
+     * ponte (scan S-164).
+     */
+    private fun brandOf(packageName: String): String? {
+        val name = packageName.lowercase()
+        return BRAND_MARKS.firstOrNull { name.contains(it) }
+    }
+
     private fun readWorkoutsNow(call: PluginCall, granted: Set<String>) {
         readJob = scope.launch {
             try {
@@ -1047,9 +1148,10 @@ class MyonoHealthPlugin : Plugin() {
             .put("endTime", session.endTime.toString())
             .put("sportType", sport(session.exerciseType))
         session.title?.take(120)?.let { row.put("title", it) }
-        // L'app che l'ha registrato e l'ora dell'ultima modifica non si leggono piu': il server non
-        // le teneva per niente (scan S-164), e quale app e quale orologio usa l'atleta e' un dato
-        // in piu' da non chiedere.
+        // L'app che l'ha registrato e l'ora dell'ultima modifica non attraversano il ponte (scan S-164: quale app e
+        // quale orologio usa l'atleta e' un dato in piu' da non chiedere). Dal 05/12 ne passa la sola marca, se e' una
+        // di quelle che si conoscono, per la targhetta «Myono+Garmin».
+        brandOf(session.metadata.dataOrigin.packageName)?.let { row.put("brand", it) }
 
         aggregate[ExerciseSessionRecord.EXERCISE_DURATION_TOTAL]?.seconds
             ?.takeIf { it in 1..Duration.between(session.startTime, session.endTime).seconds }

@@ -59,7 +59,7 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
                         currentUser, mock(CurrentAthlete.class), steps, workouts,
                         mock(app.myono.service.HealthSleepService.class),
                         mock(app.myono.service.HealthConsentService.class), true, org.mockito.Mockito.mock(app.myono.service.DashboardService.class),
-                        new app.myono.service.AthleteTouches()))
+                        new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.HealthSeriesService.class)))
                 .setControllerAdvice(new GlobalMvcExceptionHandler(app.myono.controller.LayoutModels.anonymous()))
                 .setValidator(new LocalValidatorFactoryBean() {{ afterPropertiesSet(); }})
                 .build();
@@ -132,6 +132,71 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
                     .andExpect(jsonPath("$.code").value("INVALID_HEALTH_DATA"));
         }
         verify(workouts, never()).save(any(), any(), any());
+    }
+
+    /**
+     * La marca (05/12) passa solo dall'elenco chiuso, e un corpo senza marca - un'app di prima - resta valido: le due
+     * arrivano al controllo del biglietto (409 senza una lettura aperta). Il nome di un'app, o una chiave che non c'è, è un
+     * rifiuto.
+     */
+    @Test
+    @DisplayName("la marca è una chiave dell'elenco o niente, e il nome di un'app è un rifiuto")
+    void theBrandIsAKeyOrNothing() throws Exception {
+        for (String body : new String[] {withLaps("null"), withBrand("\"garmin\""), withBrand("\"apple_watch\""),
+                withBrand("null")}) {
+            mvc.perform(post("/api/health/workouts").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isConflict());
+        }
+        for (String bad : new String[] {"\"com.garmin.connect.mobile\"", "\"GARMIN\"", "\"nike\"", "1"}) {
+            mvc.perform(post("/api/health/workouts").contentType(MediaType.APPLICATION_JSON).content(withBrand(bad)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_HEALTH_DATA"));
+        }
+        verify(workouts, never()).save(any(), any(), any());
+    }
+
+    /**
+     * Il battito di un allenamento (05/12): due elenchi di interi veri, della stessa lunghezza, al più 3.600, i secondi solo
+     * avanti e i battiti fra 25 e 250. Quello buono arriva al controllo del biglietto; il resto è un rifiuto con il codice.
+     */
+    @Test
+    @DisplayName("il battito di un allenamento passa la validazione solo come coppie di interi in ordine")
+    void theHeartRateIsValidatedLikeEverythingElse() throws Exception {
+        mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON)
+                        .content(series("[0,5,10]", "[120,130,140]")))
+                .andExpect(status().isConflict());
+        String many = "[" + String.join(",", java.util.stream.IntStream.range(0, 3601).mapToObj(String::valueOf)
+                .toList()) + "]";
+        String manyBeats = "[" + String.join(",", java.util.Collections.nCopies(3601, "120")) + "]";
+        String[][] bad = {
+                {"[0,5]", "[120,130,140]"},
+                {"[0,10,5]", "[120,130,140]"},
+                {"[0,5,5]", "[120,130,140]"},
+                {"[0,5,10]", "[120,130,251]"},
+                {"[0,5,10]", "[120,130.5,140]"},
+                {"[0,\"5\",10]", "[120,130,140]"},
+                {"[-1,5,10]", "[120,130,140]"},
+                {"[]", "[]"},
+                {many, manyBeats}};
+        for (String[] one : bad) {
+            mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON)
+                            .content(series(one[0], one[1])))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_HEALTH_DATA"));
+        }
+    }
+
+    private static String series(String offsets, String beats) {
+        return """
+                {"ticket":"t","consent":true,"provider":"HEALTHKIT","externalId":"x",
+                 "offsets":%s,"heartRate":%s}""".formatted(offsets, beats);
+    }
+
+    private static String withBrand(String brand) {
+        return """
+                {"ticket":"t","consent":true,"provider":"HEALTH_CONNECT",
+                 "workouts":[{"externalId":"x","startTime":"2026-09-15T10:00:00Z",
+                 "endTime":"2026-09-15T11:00:00Z","sportType":"RUNNING","brand":%s}]}""".formatted(brand);
     }
 
     private static String withLaps(String laps) {

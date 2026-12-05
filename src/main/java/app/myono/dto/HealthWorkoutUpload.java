@@ -19,7 +19,11 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 
-/** Summary-only native workouts. Device input is untrusted and never supplies the owner or load. */
+/**
+ * Native workout summaries. Device input is untrusted and never supplies the owner or load. The heart rate second by second
+ * travels apart, one workout per request ({@link HealthSeriesUpload}): a hundred summaries and their series would not fit in
+ * one body.
+ */
 public record HealthWorkoutUpload(
         @NotBlank @Size(max = 36) String ticket,
         // See HealthStepsUpload: asserted per upload, and checked against the consent kept per scope.
@@ -57,10 +61,24 @@ public record HealthWorkoutUpload(
             Integer calories,
             // I lap come li ha scritti l'app nel telefono, in ordine (Luca, 25/09: «I lap servono
             // assolutamente anche con healthkit e connect»). Al più quanti ne tiene la tabella.
-            @Size(max = ActivityLap.MOST_LAPS) List<@NotNull @Valid Lap> laps) {
+            @Size(max = ActivityLap.MOST_LAPS) List<@NotNull @Valid Lap> laps,
+            // La marca dell'app che l'ha registrato, riconosciuta dal telefono (05/12, Luca: «Etichetta myono+salute o
+            // myono+garmin, myono+suunto ecc»): solo una chiave dell'elenco chiuso, mai il nome dell'app (scan S-164).
+            // Facoltativa: un'app installata prima non la manda, e il corpo resta valido.
+            @Pattern(regexp = app.myono.model.DeviceBrand.PATTERN) String brand) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Workout {
             laps = laps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(laps));
+        }
+
+        /** Senza la marca: il corpo di un'app di prima del 05/12, e le prove che non la guardano. */
+        public Workout(String externalId, String title, Instant startTime, Instant endTime, String sportType,
+                Integer movingTimeSeconds, Double distanceMeters, Integer averageHeartRate, Integer maxHeartRate,
+                Integer averagePowerWatts, Integer maxPowerWatts, Double averageCadenceSpm, Double elevationGainMeters,
+                Integer calories, List<Lap> laps) {
+            this(externalId, title, startTime, endTime, sportType, movingTimeSeconds, distanceMeters, averageHeartRate,
+                    maxHeartRate, averagePowerWatts, maxPowerWatts, averageCadenceSpm, elevationGainMeters, calories, laps,
+                    null);
         }
     }
 

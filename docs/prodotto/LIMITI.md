@@ -285,7 +285,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
 | Account eliminati dalla pagina «Utenti» all'ora, per admin (22/11) | con l'email riscritta; una conferma sbagliata non conta, e oltre il limite non si tocca niente | `AdminUsers.DELETIONS_PER_HOUR = 10` | 10 |
 | Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
-| Lotti di allenamenti dal telefono al minuto, per atleta | | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
+| Lotti di allenamenti dal telefono al minuto, per atleta | dal 05/12 anche il battito di un allenamento (`/api/health/series`), che pesa come un lotto | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
 | Richieste della Salute al minuto in memoria, per atleta (14/11) | il secchio davanti a quello del database, che scrive una riga anche quando rifiuta: il doppio, perché il database conta per minuto di calendario | `HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE = 24`, `HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE = 12` | 24 / 12 |
 | Letture dei grafici di un allenamento al minuto, per atleta (14/11) | ogni lettura sono fino a nove query sui campioni | `TelemetryRestController.READS_PER_MINUTE = 60` | 60 |
 | Sedute avviate in 24 ore, per atleta (14/11) | «Esegui», «Palestra libera» e i salvataggi dal vivo: le sedute, e le righe che copiano (esercizi e serie, blocchi e ripetute), contate dal database | `WorkoutStarts.MOST_PER_DAY = 20`, `WorkoutStarts.MOST_ROWS_PER_DAY = 3_000` | 20 / 3.000 |
@@ -293,6 +293,8 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | File `.FIT` in attesa di lettura, per atleta (14/11) | due richieste piene; conti e inserimento sotto il lucchetto dell'atleta | `ImportController.MAX_FILES_PER_REQUEST = 5` per richiesta (20 fino al 26/11), `UploadService.MOST_PENDING = 40` in attesa | 5 / 40 |
 | Allenamenti conservati da un telefono, per atleta | | `HealthWorkoutService.MAX_STORED_PER_PROVIDER = 5000` | 5000 |
 | Giri scritti da un telefono in 30 giorni, per atleta (14/11) | contati dal database; oltre, l'allenamento arriva senza i giri | `HealthWorkoutService.MOST_LAPS_PER_MONTH = 30_000` | 30.000 |
+| Allenamenti di cui il server chiede il battito, per lotto (05/12) | i più recenti fra quelli senza una serie misurata; il telefono ne legge al più tre per lettura (`SERIES_PER_READ` in `health-sync.js`), gli altri arrivano alle aperture dopo | `HealthSeriesService.MOST_ASKED = 3` | 3 |
+| Punti del battito di un allenamento dal telefono (05/12) | medie di cinque secondi o più, fatte dal telefono; lo stesso tetto di ogni serie (`TelemetryIntake.MOST_SAMPLES_KEPT`) | `HealthSeriesUpload.MOST_POINTS = 3_600` | 3.600 |
 | Lavori di sfondo in attesa, in tutto e per atleta e tipo (14/11) | ogni `@Async`; oltre si scartano, come oltre la coda di tutti | `ImportExecutorConfig.ASYNC_BACKLOG = 100` di tutti, `ImportExecutorConfig.ASYNC_QUEUED_PER_ATHLETE = 3` per atleta e tipo | 100 / 3 |
 | Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
 

@@ -209,6 +209,15 @@ public class ActivityService {
         return sources.countFrom(userId, source);
     }
 
+    /**
+     * La marca dell'app che ha registrato gli allenamenti di un invio del telefono, sulle loro osservazioni (05/12): la
+     * targhetta «Garmin», «Myono+Garmin». Solo le marche riconosciute; vedi {@link ActivitySourceRepository#writeBrands}.
+     */
+    @Transactional
+    public void writeBrands(UUID userId, String source, Map<String, String> brands) {
+        sources.writeBrands(userId, source, brands);
+    }
+
     /** What this provider already sent, by its own id; see {@link #fillGaps}. */
     @Transactional(readOnly = true)
     public Map<String, Observed> alreadyObserved(UUID userId, String source,

@@ -80,8 +80,10 @@ public class TelemetryQueryService {
      * Whether the second-by-second detail for this activity is still stored.
      *
      * <p>False for anything older than the retention window (migration V5), and for anything that
-     * never had samples: a {@code .FIT} upload and a screenshot of the watch's charts write them ({@link TelemetryIntake}),
-     * while the phone brings the summary alone. The page uses it to explain the absence instead of
+     * never had samples: a {@code .FIT} upload, a screenshot of the watch's charts and, since 05/12, the heart rate the phone
+     * reads from Health or Health Connect write them ({@link TelemetryIntake}, {@code HealthSeriesService}). A phone workout
+     * still has none when the app that recorded it wrote no heart rate, or the phone is an app installed before 05/12, which
+     * sends the summary alone. The page uses it to explain the absence instead of
      * drawing an empty chart card. (It used to say "and to point the athlete at their export, where the original .FIT
      * still holds every reading": there is no export, and the .FIT is thrown away once imported.)
      *

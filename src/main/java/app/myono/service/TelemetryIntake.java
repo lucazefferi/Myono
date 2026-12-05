@@ -17,7 +17,8 @@ import app.myono.repository.TelemetryQueryRepository;
 
 /**
  * La porta da cui entrano le serie secondo per secondo di un allenamento, qualunque cosa le porti:
- * un file {@code .FIT}, gli screenshot dei grafici, e domani il telefono ({@code docs/lavoro/DA-FARE.md} §22).
+ * un file {@code .FIT}, gli screenshot dei grafici, e dal 05/12 il battito che il telefono legge da Salute o Health Connect
+ * ({@code HealthSeriesService}; Luca: <i>«Battito e grafici da Salute strada A»</i>).
  *
  * <p>Chiesto il 25/09: i grafici, <i>«quanti più dati possibili»</i>, e <i>«predisponi il
  * codice in modo che in futuro [...] importeremo quanti più dati possibili anche tramite Apple e
@@ -102,6 +103,16 @@ public class TelemetryIntake {
     public Result accept(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
             List<ParsedSample> samples) {
         return take(userId, activityId, start, durationSeconds, samples, false);
+    }
+
+    /**
+     * Quali di questi allenamenti prenderebbero ancora una serie misurata: senza campioni, o con quelli stimati da uno
+     * screenshot. Il telefono legge il battito solo di questi (05/12), invece di rileggere ogni volta trenta giorni di
+     * campioni che qui si butterebbero (vince la prima serie arrivata).
+     */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> wantingSeries(UUID userId, java.util.Collection<UUID> activityIds) {
+        return telemetry.wantingSeries(userId, activityIds);
     }
 
     /** Whether the activity already has a series of its own, measured or estimated: a screenshot's charts would not fill it. */

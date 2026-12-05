@@ -151,7 +151,10 @@
         sportType: workout.sportType
       };
       // Non l'app che l'ha registrato ne' l'ora dell'ultima modifica: un plugin di prima le manda
-      // ancora, e il server non le tiene (scan S-164).
+      // ancora, e il server non le tiene (scan S-164). Dal 05/12 la sola marca, una chiave dell'elenco chiuso che il
+      // telefono ha riconosciuto (Luca: «Etichetta myono+salute o myono+garmin, myono+suunto ecc»); una che non e'
+      // nell'elenco resta fuori, e l'allenamento entra lo stesso.
+      if (BRANDS.indexOf(workout.brand) >= 0) clean.brand = workout.brand;
       ['title', 'movingTimeSeconds', 'distanceMeters', 'averageHeartRate',
         'maxHeartRate', 'averagePowerWatts', 'maxPowerWatts', 'averageCadenceSpm',
         'elevationGainMeters', 'calories'].forEach(function (key) {
@@ -161,6 +164,57 @@
       if (laps) clean.laps = laps;
       return clean;
     });
+  }
+
+  /**
+   * Le marche che il telefono riconosce dal nome dell'app che ha registrato un allenamento (05/12): le stesse chiavi di
+   * DeviceBrand sul server e dei due plugin (TheBrandsAreOneListTest). Il nome dell'app non arriva mai qui.
+   */
+  var BRANDS = ['garmin', 'suunto', 'polar', 'coros', 'wahoo', 'apple_watch', 'strava', 'zwift'];
+
+  /** Come TelemetryIntake.MOST_SAMPLES_KEPT e HealthSeriesUpload.MOST_POINTS: il telefono riduce, il server non ne tiene di piu'. */
+  var MOST_HEART_POINTS = 3600;
+
+  /**
+   * Il battito di un allenamento letto dal telefono (05/12, Luca: «Battito e grafici da Salute strada A»): medie di
+   * qualche secondo, in secondi dall'inizio dell'allenamento. Stessa diffidenza del resto: una risposta che non e' quella
+   * del telefono giusto e' un rifiuto; un punto fuori misura (un battito impossibile, un secondo fuori dall'allenamento o
+   * non dopo il precedente) resta fuori da solo, come un lap. Al piu' MOST_HEART_POINTS. Vuoto: niente da mandare.
+   */
+  function validateHeartRateResult(result, expectedProvider, workout) {
+    if (!result || result.version !== 1 || result.provider !== expectedProvider ||
+        !Array.isArray(result.offsets) || !Array.isArray(result.heartRate) ||
+        result.offsets.length !== result.heartRate.length || result.offsets.length > MOST_HEART_POINTS) {
+      throw new Error('INVALID');
+    }
+    var seconds = (Date.parse(workout.endTime) - Date.parse(workout.startTime)) / 1000;
+    if (!Number.isFinite(seconds) || seconds <= 0) throw new Error('INVALID');
+    var offsets = [];
+    var heartRate = [];
+    for (var i = 0; i < result.offsets.length; i++) {
+      var at = result.offsets[i];
+      var beat = result.heartRate[i];
+      if (!Number.isSafeInteger(at) || at < 0 || at > seconds || !Number.isSafeInteger(beat) || beat < 25 ||
+          beat > 250 || offsets.length && at <= offsets[offsets.length - 1]) continue;
+      offsets.push(at);
+      heartRate.push(beat);
+    }
+    return { offsets: offsets, heartRate: heartRate };
+  }
+
+  /**
+   * Di quali allenamenti leggere il battito: quelli che il server ha chiesto rispondendo ai lotti (`series`), fra quelli
+   * appena mandati, i piu' recenti per primi, al piu' `most`. Un id che il server non ha chiesto, o che non era nel
+   * lotto, non si legge.
+   */
+  var SERIES_PER_READ = 3;
+  function seriesToRead(sent, asked, most) {
+    var wanted = new Set((Array.isArray(asked) ? asked : []).filter(function (id) {
+      return typeof id === 'string' && /^[A-Za-z0-9._:-]{1,120}$/.test(id);
+    }));
+    return sent.filter(function (workout) { return wanted.has(workout.externalId); })
+      .sort(function (a, b) { return Date.parse(b.endTime) - Date.parse(a.endTime); })
+      .slice(0, most);
   }
 
   // Un invio sta sotto i 64 KiB che il server accetta (HealthRequestFilter.MAX_WORKOUT_BYTES) e sotto
@@ -310,7 +364,9 @@
       validateEnergyResult: validateEnergyResult, withEnergy: withEnergy,
       withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped, readsOn: readsOn,
       askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches,
-      recentWorkoutWindow: recentWorkoutWindow, RECENT_WORKOUTS_MS: RECENT_WORKOUTS_MS };
+      recentWorkoutWindow: recentWorkoutWindow, RECENT_WORKOUTS_MS: RECENT_WORKOUTS_MS,
+      validateHeartRateResult: validateHeartRateResult, seriesToRead: seriesToRead, SERIES_PER_READ: SERIES_PER_READ,
+      BRANDS: BRANDS, MOST_HEART_POINTS: MOST_HEART_POINTS };
     return;
   }
   // Una radice sola per due pagine: la carta delle connessioni, che ha i comandi, e un elemento
@@ -646,6 +702,31 @@
   }
 
   /**
+   * Il battito degli allenamenti che il server ha chiesto (05/12, Luca: «Battito e grafici da Salute strada A»), dopo i
+   * riepiloghi: una lettura del telefono e un invio per allenamento, uno alla volta (il telefono ne fa una per volta, e
+   * risponde BUSY alla seconda), al piu' SERIES_PER_READ per lettura - gli altri arrivano alle aperture dopo, perche' il
+   * server chiede solo quelli che non hanno ancora una serie. Facoltativo come il sonno: un errore lascia quell'allenamento
+   * senza grafico e passa al prossimo; il cambio di pagina ferma tutto. Un'app installata prima non sa leggerlo
+   * (canRead), e non si chiede niente.
+   */
+  async function readSeries(context, sent, asked, ask) {
+    if (!canRead('heartRate', 'readHeartRate')) return;
+    var chosen = seriesToRead(sent, asked, SERIES_PER_READ);
+    for (var i = 0; i < chosen.length; i++) {
+      var workout = chosen[i];
+      try {
+        var beats = validateHeartRateResult(await withTimeout(native.readHeartRate({
+          start: workout.startTime, end: workout.endTime, ask: ask }), 60000), provider, workout);
+        if (!beats.offsets.length) continue;
+        await api('series', 'POST', { ticket: context.ticket, consent: true, provider: provider,
+          externalId: workout.externalId, offsets: beats.offsets, heartRate: beats.heartRate }, 60000);
+      } catch (error) {
+        if (interrupted(error)) return;
+      }
+    }
+  }
+
+  /**
    * Una lettura sola: i passi e il sonno, nell'ordine di readOrder, poi gli allenamenti, con lo stesso biglietto.
    *
    * In quest'ordine perche' i passi sono sette righe e gli allenamenti fino a cento: il primo esito
@@ -727,15 +808,19 @@
           unfinished = Number.isSafeInteger(answer.skipped) && answer.skipped > 0 &&
             answer.skipped <= 500 ? answer.skipped : 0;
           var batches = workoutBatches(read);
+          var asked = [];
           for (var b = 0; b < batches.length; b++) {
-            await api('workouts', 'POST', {
+            var sent = await api('workouts', 'POST', {
               ticket: context.ticket, consent: true, provider: provider,
               workouts: batches[b]
             }, 60000);
+            // Quali di questi aspettano il battito (05/12): un server di prima non lo dice, e non si legge niente.
+            if (sent && Array.isArray(sent.series)) asked = asked.concat(sent.series);
           }
           workouts = read.length;
           // Solo la lettura lunga segna l'ora: la breve non toglie la mezz'ora ai trenta giorni.
           if (!quick) finished('workouts', Date.now());
+          await readSeries(context, read, asked, ask);
         } catch (error) { failed = codeOf(error); }
       }
       await refreshRead();

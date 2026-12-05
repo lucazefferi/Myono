@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { validateResult, validateWorkoutResult, validateSleepResult, validateEnergyResult, withEnergy, withTimeout,
-  dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn, askedOf, readOrder } = require('../../src/main/resources/static/js/health-sync.js');
+  dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn, askedOf, readOrder, validateHeartRateResult,
+  seriesToRead, SERIES_PER_READ, MOST_HEART_POINTS, BRANDS } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -84,6 +85,45 @@ test('the source app and the modification time do not leave the page', () => {
   const input = { version: 1, provider: 'HEALTHKIT', workouts: [{ ...workout,
     originalAppId: 'com.example.watch', providerModifiedAt: '2026-09-14T11:00:00Z' }] };
   assert.deepEqual(validateWorkoutResult(input, 'HEALTHKIT', workoutWindow), [workout]);
+});
+
+// La marca dell'app che ha registrato l'allenamento (05/12, Luca: «Etichetta myono+salute o myono+garmin, myono+suunto
+// ecc»): passa solo una chiave dell'elenco chiuso; il nome dell'app, o una chiave che non c'e', restano sul telefono, e
+// l'allenamento entra lo stesso.
+test('a known brand travels with the workout, and anything else stays on the phone', () => {
+  for (const brand of BRANDS) {
+    assert.deepEqual(validateWorkoutResult({ version: 1, provider: 'HEALTHKIT', workouts: [{ ...workout, brand }] },
+      'HEALTHKIT', workoutWindow), [{ ...workout, brand }]);
+  }
+  for (const brand of ['com.garmin.connect.mobile', 'GARMIN', 'nike', '', 1, null]) {
+    assert.deepEqual(validateWorkoutResult({ version: 1, provider: 'HEALTHKIT', workouts: [{ ...workout, brand }] },
+      'HEALTHKIT', workoutWindow), [workout]);
+  }
+});
+
+// Il battito di un allenamento (05/12, Luca: «Battito e grafici da Salute strada A»): coppie di secondi e battiti, al piu'
+// 3.600; un punto fuori misura resta fuori da solo, una risposta che non e' del telefono giusto e' un rifiuto.
+test('the heart rate of a workout keeps its good points and refuses what is not the phone\'s answer', () => {
+  const answer = { version: 1, provider: 'HEALTHKIT', offsets: [0, 5, 5, 10, 20, 2701, 30, 40],
+    heartRate: [120, 125, 126, 300, 130.5, 140, 'x', 150] };
+  assert.deepEqual(validateHeartRateResult(answer, 'HEALTHKIT', workout),
+    { offsets: [0, 5, 40], heartRate: [120, 125, 150] }, 'doppioni, impossibili, fuori dall\'allenamento: via');
+  assert.equal(MOST_HEART_POINTS, 3600);
+  const many = Array.from({ length: MOST_HEART_POINTS + 1 }, (_, i) => i);
+  for (const bad of [null, { ...answer, version: 2 }, { ...answer, provider: 'HEALTH_CONNECT' },
+    { ...answer, heartRate: [120] }, { ...answer, offsets: 'x' },
+    { ...answer, offsets: many, heartRate: many.map(() => 120) }]) {
+    assert.throws(() => validateHeartRateResult(bad, 'HEALTHKIT', workout));
+  }
+});
+
+test('only the workouts the server asked for are read, newest first and a few per read', () => {
+  const at = (id, end) => ({ ...workout, externalId: id, endTime: end });
+  const sent = [at('a', '2026-09-10T10:45:00Z'), at('b', '2026-09-14T10:45:00Z'), at('c', '2026-09-12T10:45:00Z'),
+    at('d', '2026-09-13T10:45:00Z'), at('e', '2026-09-11T10:45:00Z')];
+  assert.deepEqual(seriesToRead(sent, ['a', 'b', 'c', 'd', 'zzz', '../x'], SERIES_PER_READ).map(w => w.externalId),
+    ['b', 'd', 'c']);
+  assert.deepEqual(seriesToRead(sent, undefined, 3), [], 'un server di prima non chiede niente');
 });
 
 test('rejects unsafe, duplicate, contradictory and out-of-window workouts', () => {

@@ -1,0 +1,154 @@
+package app.myono.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import app.myono.dto.HealthSeriesUpload;
+import app.myono.dto.HealthWorkoutUpload;
+import app.myono.dto.HealthWorkoutWindow;
+import app.myono.dto.NewActivity;
+import app.myono.dto.ParsedSample;
+import app.myono.model.Activity;
+import app.myono.model.PhoneRead;
+import app.myono.repository.ActivityRepository;
+import app.myono.repository.ActivitySourceRepository;
+import app.myono.repository.ActivitySourceRepository.Observed;
+import app.myono.repository.HealthConsentRepository;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+/**
+ * Il battito degli allenamenti del telefono (05/12, Luca: «Battito e grafici da Salute strada A»): va sull'allenamento che
+ * la pagina mostra, cioè quello a cui l'osservazione del telefono appartiene dopo una fusione, dalla porta di tutte le
+ * serie; e il server chiede solo quello che gli manca, i più recenti per primi.
+ */
+class HealthSeriesServiceTest {
+
+    private static final UUID USER = UUID.randomUUID();
+    private static final UUID MERGED = UUID.randomUUID();
+    private static final Instant NOW = Instant.parse("2026-12-05T18:00:00Z");
+    /** La corsa dal vivo di Myono è cominciata un minuto prima dell'orologio, e a lei si è unito l'allenamento di Salute. */
+    private static final Instant LIVE_START = NOW.minusSeconds(3660);
+    private static final Instant WATCH_START = NOW.minusSeconds(3600);
+
+    private ActivitySourceRepository sources;
+    private ActivityRepository activities;
+    private HealthConsentRepository consents;
+    private TelemetryIntake intake;
+    private HealthSeriesService service;
+
+    @BeforeEach
+    void setUp() {
+        sources = mock(ActivitySourceRepository.class);
+        activities = mock(ActivityRepository.class);
+        consents = mock(HealthConsentRepository.class);
+        intake = mock(TelemetryIntake.class);
+        when(consents.readUnderConsent(any(), any(), any())).thenReturn(true);
+        when(intake.accept(any(), any(), any(), any(), anyList()))
+                .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 3));
+        Activity live = new Activity(MERGED, USER, LIVE_START, "RUNNING");
+        live.setDurationSeconds(3700);
+        when(activities.findByIdAndUserId(MERGED, USER)).thenReturn(Optional.of(live));
+        service = new HealthSeriesService(sources, activities, consents, intake);
+    }
+
+    @Test
+    @DisplayName("il battito va sull'allenamento unito, con gli istanti dall'inizio del riepilogo del telefono")
+    void theHeartRateLandsOnTheMergedWorkout() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
+                .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
+
+        var outcome = service.save(USER, series("watch-1", List.of(0, 5, 10), List.of(120, 130, 140)), window());
+
+        assertThat(outcome).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
+        verify(intake).accept(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
+        assertThat(samples.getValue()).extracting(ParsedSample::time)
+                .containsExactly(WATCH_START, WATCH_START.plusSeconds(5), WATCH_START.plusSeconds(10));
+        assertThat(samples.getValue()).extracting(ParsedSample::heartRate).containsExactly(120, 130, 140);
+    }
+
+    @Test
+    @DisplayName("un id che questo atleta non ha, o fuori dalla lettura, non scrive niente")
+    void anUnknownWorkoutWritesNothing() {
+        when(sources.findObserved(any(), any(), any())).thenReturn(Map.of());
+        assertThat(service.save(USER, series("someone-else", List.of(0), List.of(120)), window()))
+                .isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
+
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("old")))
+                .thenReturn(Map.of("old", new Observed(MERGED, observed("old", NOW.minusSeconds(40 * 86400L)))));
+        assertThat(service.save(USER, series("old", List.of(0), List.of(120)), window()))
+                .isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
+        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+    }
+
+    @Test
+    @DisplayName("la lettura spenta non scrive niente, e senza consenso è il rifiuto del consenso")
+    void theGateIsTheSameAsTheSummaries() {
+        when(consents.isOff(USER, PhoneRead.WORKOUTS)).thenReturn(true);
+        assertThat(service.save(USER, series("watch-1", List.of(0), List.of(120)), window()))
+                .isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
+
+        when(consents.isOff(USER, PhoneRead.WORKOUTS)).thenReturn(false);
+        when(consents.readUnderConsent(any(), any(), any())).thenReturn(false);
+        assertThatThrownBy(() -> service.save(USER, series("watch-1", List.of(0), List.of(120)), window()))
+                .isInstanceOf(NoHealthConsent.class);
+        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+    }
+
+    @Test
+    @DisplayName("il server chiede il battito dei soli allenamenti senza serie, i più recenti, al più tre, uno per allenamento unito")
+    void onlyWhatIsMissingIsAskedFor() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        UUID c = UUID.randomUUID();
+        UUID d = UUID.randomUUID();
+        UUID e = UUID.randomUUID();
+        var upload = new HealthWorkoutUpload("t", true, "HEALTHKIT", List.of(
+                workout("a", 5), workout("b", 1), workout("b-bis", 1), workout("c", 2), workout("d", 3),
+                workout("e", 4), workout("never-arrived", 0)));
+        when(sources.findObserved(eq(USER), eq("HEALTHKIT"), any())).thenReturn(Map.of(
+                "a", new Observed(a, observed("a", NOW)), "b", new Observed(b, observed("b", NOW)),
+                "b-bis", new Observed(b, observed("b-bis", NOW)), "c", new Observed(c, observed("c", NOW)),
+                "d", new Observed(d, observed("d", NOW)), "e", new Observed(e, observed("e", NOW))));
+        // «c» ha già la sua serie: non si chiede.
+        when(intake.wantingSeries(eq(USER), any())).thenReturn(Set.of(a, b, d, e));
+
+        assertThat(service.wanted(USER, upload)).containsExactly("b", "d", "e");
+    }
+
+    private static HealthWorkoutUpload.Workout workout(String id, int daysAgo) {
+        Instant end = NOW.minusSeconds(daysAgo * 86400L + 60);
+        return new HealthWorkoutUpload.Workout(id, null, end.minusSeconds(1800), end, "RUNNING", null, null, null,
+                null, null, null, null, null, null, null);
+    }
+
+    private static NewActivity observed(String id, Instant start) {
+        return new NewActivity(start, "RUNNING", 3600, null, null, null, null, null, null, null, null, null, null, null,
+                id, "HEALTHKIT");
+    }
+
+    private static HealthSeriesUpload series(String id, List<Integer> offsets, List<Integer> beats) {
+        return new HealthSeriesUpload("t", true, "HEALTHKIT", id, offsets, beats);
+    }
+
+    private static HealthWorkoutWindow window() {
+        return new HealthWorkoutWindow(NOW.minusSeconds(30 * 86400L), NOW);
+    }
+}

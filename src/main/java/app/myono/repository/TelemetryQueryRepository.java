@@ -64,6 +64,24 @@ public class TelemetryQueryRepository {
     }
 
     /**
+     * Quali di questi allenamenti aspettano ancora una serie misurata (05/12): nessun campione, o solo quelli ricostruiti
+     * da uno screenshot, che la prima serie di un dispositivo sostituisce ({@code TelemetryIntake}). Una query per il
+     * lotto del telefono, non una per allenamento: l'{@code EXISTS} va per allenamento sull'indice {@code (activity_id,
+     * time)}.
+     */
+    public java.util.Set<UUID> wantingSeries(UUID userId, java.util.Collection<UUID> activityIds) {
+        if (activityIds == null || activityIds.isEmpty()) {
+            return java.util.Set.of();
+        }
+        return new java.util.HashSet<>(jdbc.query("""
+                SELECT a.id FROM activities a
+                WHERE a.user_id = ? AND a.id = ANY(CAST(? AS uuid[]))
+                  AND (a.series_from_photo
+                       OR NOT EXISTS (SELECT 1 FROM telemetry_samples t WHERE t.activity_id = a.id AND t.user_id = a.user_id))
+                """, (rs, row) -> rs.getObject(1, UUID.class), userId, SqlArrays.uuids(activityIds)));
+    }
+
+    /**
      * Whether the series of this workout was rebuilt from a screenshot's charts (V163): approximate, and the first
      * device series to arrive takes its place.
      */

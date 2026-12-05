@@ -764,6 +764,26 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1sexies La marca di un allenamento del telefono, e il suo battito (V274, dal 05/12/2026)
+
+Una colonna vuota su `activity_sources` (`device_brand`, con il suo `CHECK` sull'elenco chiuso di `DeviceBrand`), sotto un
+`lock_timeout` di cinque secondi: nessuna riga riscritta. **Niente da fare a mano sul server.** Il server accetta da subito i
+due campi nuovi - la marca nei riepiloghi, il battito su `POST /api/health/series` - e con le app installate non cambia
+niente: non li mandano, e il corpo di prima resta valido.
+
+**Serve una versione nuova dell'app, su iPhone e su Android**: la marca e il battito li legge il plugin nativo
+(`readHeartRate`, `brandOf`), che non è stato compilato qui (né Swift né Kotlin). Da fare: il workflow `mobile` da `main` dopo
+il merge, la build su TestFlight e su Play (il canale dei tester), e una prova su un telefono vero con un allenamento di Garmin
+in Salute o in Health Connect: la riga dice «Garmin» (o «Myono+Garmin» se unita a una registrazione dal vivo) e la pagina
+dell'allenamento ha il grafico del battito e le zone. Il foglio dei permessi di Salute non cambia (il battito era già fra i
+tipi chiesti con gli allenamenti); cambia la frase del permesso in `prepare.mjs`, che dice anche l'andamento del battito
+(DECISIONI 2026-12-05 (3)).
+
+**Cosa guardare nel registro**: `Phone heart rate on activity … : WRITTEN (n readings)` a ogni serie arrivata, `ALREADY_THERE`
+se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete in the read` se l'id non corrisponde - solo id,
+mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
+lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
+
 ### 6.1quinquies AMRAP ed EMOM (V273, dal 04/12/2026)
 
 Una colonna vuota su `training_plan_blocks` (`timing`: AMRAP, EMOM o niente) e una su `workout_block_reps` (`rounds`, i giri di

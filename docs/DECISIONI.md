@@ -1129,6 +1129,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (2) — Le notifiche dei messaggi del coach: Apple per l'iPhone, Firebase per Android, dal server solo in uscita
 - 2026-12-02 (3) — Le notifiche su iPhone non partivano: la firma di TestFlight toglieva il permesso delle notifiche
 - 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
+- 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
 
 ### Sicurezza, dati e produzione
 
@@ -58365,3 +58366,45 @@ di 6 secondi scorre sotto la cartolina in Bento e Galassia, «Salva il video» d
 × 1920, 5,98 secondi, con le cifre e il marchio sopra. I casi della revisione, sullo stesso banco: il secondo tocco con la
 cartolina uguale scarica in 0,1 secondi, con il nome cambiato registra di nuovo, il foglio chiuso a metà non scarica niente,
 un registratore che non si costruisce dice «Non riuscito, riprova» e torna «Salva il video».
+## 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
+
+**Cosa c'era.** Dal telefono arrivava solo il riepilogo di un allenamento: la pagina di una corsa di Salute o di Health
+Connect non aveva il grafico del battito né le zone (`TelemetryQueryService` lo diceva: *«the phone brings the summary
+alone»*), e la riga diceva «Salute» anche per una corsa di Garmin, «Myono» per una registrazione dal vivo unita a lei. Dal
+24/09 (scan S-164) il telefono non mandava più l'app che aveva registrato l'allenamento: *«quale app usa l'atleta è un dato
+in più da non chiedere»*.
+
+**Cosa si fa** (Luca, 05/12: *«Battito e grafici da Salute strada A»*, *«Etichetta myono+salute o myono+garmin,
+myono+suunto ecc»*):
+- **La marca, da un elenco chiuso.** Il plugin riconosce la marca dal bundle id o dal pacchetto dell'app (`brandOf`: garmin,
+  suunto, polar, coros, wahoo, strava, zwift, e su iPhone apple_watch per l'app di Apple su un orologio) e manda la chiave o
+  niente; la pagina e il corpo (`DeviceBrand.PATTERN`) accettano solo quelle, e `activity_sources.device_brand` (V274) ha il
+  `CHECK`. Si scrive per lotto, in un'istruzione (`ActivitySourceRepository.writeBrands`), e un invio senza marca - un'app di
+  prima - non toglie quella scritta. La targhetta la sceglie `ActivitySummary.sourceKey`: «Garmin» per un allenamento del
+  telefono, «Myono+Garmin» per una seduta dell'app unita a lui, «Myono+Salute» / «Myono+Health Connect» quando la marca
+  non si conosce; la carta «Dall'orologio» dice la marca. **Scritte senza spazi**, come le ha scritte Luca («myono+salute»): «Myono + Health Connect» sono 22 caratteri, e una targhetta sta sotto i 20 (`EverySourceHasANameTest`: sta accanto al titolo). È S-164 riaperta per l'etichetta e solo così: l'identificativo
+  dell'app non lascia il telefono, `original_app_id` resta tolta (`docs/lavoro/SCAN-PRODUZIONE.md`, S-164).
+- **Il battito, in due passi.** Un riepilogo e la sua serie non stanno nei 64 KiB di un invio. Il server risponde a ogni
+  lotto con `series`, gli allenamenti senza una serie misurata (o con la sola stima di uno screenshot), i più recenti, al più
+  tre (`HealthSeriesService.wanted`, due query per il lotto); la pagina chiede al telefono `readHeartRate` di quelli, uno
+  alla volta, e manda il risultato a `POST /api/health/series` (`HealthSeriesUpload`: due elenchi di interi, al più 3.600,
+  in ordine). Il telefono fa le medie di cinque secondi o più (su iPhone `HKStatisticsCollectionQuery` con
+  `.discreteAverage`, senza tenere i campioni; su Android i battiti di `HeartRateRecord` sommati per passo, a pagine). Il
+  server trova l'allenamento dall'id del telefono fra le osservazioni dell'atleta - quindi la riga sopravvissuta a una
+  fusione, quella che la pagina mostra - e passa dalla porta di tutte le serie (`TelemetryIntake.accept`): dentro
+  all'allenamento, niente valori impossibili, vince la prima serie arrivata. Stesso consenso, stessa lettura spenta, stesso
+  biglietto dei riepiloghi; la richiesta conta sul tetto dei lotti (`WORKOUTS_PER_MINUTE`).
+- **Le app installate continuano a funzionare.** I due campi nuovi sono facoltativi, la risposta ha un campo in più che un
+  plugin di prima non legge, e la pagina chiede il battito solo se il ponte dice `heartRate` fra le sue letture.
+
+**Cosa resta, di proposito.**
+- **Potenza, cadenza e passo secondo per secondo**: lo stesso cammino con un elenco in più, ma il passo vuole un permesso
+  nuovo e la potenza su iPhone due tipi per sport; restano in `docs/lavoro/DA-FARE.md` §22.
+- **Il battito è di tutte le app** che lo hanno scritto in quell'intervallo, non della sola app dell'allenamento: su iPhone
+  la query è per intervallo come su Android, che l'allenamento non lo ha più quando arriva la richiesta. Un orologio e una
+  fascia insieme fanno la media dei due.
+- **Nessun evento all'arrivo della serie**: le zone e i grafici si leggono dalla pagina, e la cache dei grafici la svuota
+  la porta; un consiglio della Home riscritto per una serie arrivata sarebbe una chiamata al modello in più per lo stesso
+  allenamento.
+- **Il nativo non è compilato qui** (né Swift né Kotlin): arriva con la build nuova dell'app, e lo si prova su un telefono
+  vero (`OPERAZIONI.md` §6.1sexies).

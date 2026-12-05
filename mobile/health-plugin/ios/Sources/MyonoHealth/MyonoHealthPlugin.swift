@@ -5,9 +5,10 @@ import UIKit
 import UserNotifications
 import WebKit
 
-/// Foreground summaries only. No write, route or raw-sample health API crosses the bridge. The one thing that runs in
-/// the background is the GPS of a run the athlete started (lotto 5, 15/10: RunTracker), and its points go to the run
-/// page only - never to the network from here.
+/// Foreground summaries, and since 05/12 the heart rate of a workout averaged over a few seconds (`readHeartRate`). No
+/// write, route or raw-sample health API crosses the bridge, nor the name of the app that recorded a workout: only a brand
+/// from a closed list (`brandOf`). The one thing that runs in the background is the GPS of a run the athlete started
+/// (lotto 5, 15/10: RunTracker), and its points go to the run page only - never to the network from here.
 @objc(MyonoHealthPlugin)
 public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "MyonoHealthPlugin"
@@ -18,6 +19,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "readSleep", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readEnergy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readHeartRate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise),
@@ -373,7 +375,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             // sui metodi: e' il motivo per cui la lista e' un campo in piu' e non un cambio.
             call.resolve(["version": 1, "provider": "HEALTHKIT",
                           "available": HKHealthStore.isHealthDataAvailable(),
-                          "reads": ["steps", "energy", "sleep", "workouts"],
+                          "reads": ["steps", "energy", "sleep", "workouts", "heartRate"],
                           "canOpenSettings": true, "runTracking": true])
         }
     }
@@ -392,6 +394,12 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func readWorkouts(_ call: CAPPluginCall) {
         DispatchQueue.main.async { self.startWorkoutRead(call) }
+    }
+
+    /// Il battito di un allenamento (05/12, Luca: «Battito e grafici da Salute strada A»): una lettura per allenamento,
+    /// con le altre (`begin`: una per volta), e solo di quelli che il server ha chiesto.
+    @objc func readHeartRate(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.startHeartRateRead(call) }
     }
 
     /// Chiede il permesso e basta: nessun dato attraversa il ponte, quindi nessuna conferma nostra.
@@ -476,6 +484,16 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             result.append(Window(date: date, start: start, end: end))
         }
         return result
+    }
+
+    /// L'inizio e la fine di un allenamento gia' letto, per il suo battito: al piu' sette giorni, dentro l'ultimo mese.
+    private func workoutSpan(_ call: CAPPluginCall) -> WorkoutWindow? {
+        guard let rawStart = call.getString("start"), let rawEnd = call.getString("end"),
+              let start = parseDate(rawStart), let end = parseDate(rawEnd) else { return nil }
+        let now = Date()
+        guard end > start, end.timeIntervalSince(start) <= 7 * 86400,
+              start >= now.addingTimeInterval(-31 * 86400), end <= now.addingTimeInterval(300) else { return nil }
+        return WorkoutWindow(start: start, end: end)
     }
 
     private func workoutWindow(_ call: CAPPluginCall) -> WorkoutWindow? {
@@ -853,8 +871,10 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         if let title = workout.metadata?[HKMetadataKeyWorkoutBrandName] as? String, !title.isEmpty {
             row["title"] = String(title.prefix(120))
         }
-        // L'app che l'ha registrato non si legge piu': il server non la teneva per niente (scan
-        // S-164), e quale app usa l'atleta e' un dato in piu' da non chiedere.
+        // L'app che l'ha registrato non attraversa il ponte (scan S-164: quale app usa l'atleta e' un dato in piu' da
+        // non chiedere). Dal 05/12 ne passa la sola marca, se e' una di quelle che si conoscono, per la targhetta
+        // «Myono+Garmin» (Luca: «Etichetta myono+salute o myono+garmin, myono+suunto ecc»).
+        if let brand = brandOf(workout.sourceRevision) { row["brand"] = brand }
         let moving = Int(workout.duration.rounded())
         if moving >= 1, moving <= Int(elapsed.rounded(.down)) { row["movingTimeSeconds"] = moving }
         if let distance = workout.totalDistance?.doubleValue(for: .meter()),
@@ -912,6 +932,78 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             return active + basal
         }
         return workout.totalEnergyBurned?.doubleValue(for: .kilocalorie())
+    }
+
+    // MARK: - La marca e il battito (05/12)
+
+    /// Le marche che si riconoscono dal nome dell'app, in quest'ordine: le stesse chiavi di DeviceBrand sul server, del
+    /// plugin Android e di health-sync.js (TheBrandsAreOneListTest). Il nome dell'app resta qui.
+    private let brandMarks: [String] = ["garmin", "suunto", "polar", "coros", "wahoo", "strava", "zwift"]
+
+    /// La marca dell'app che ha registrato l'allenamento, o nil. L'Apple Watch e' l'app Allenamento di Apple su un
+    /// orologio: un'app di Apple, con il prodotto che comincia con «Watch».
+    private func brandOf(_ revision: HKSourceRevision) -> String? {
+        let bundle = revision.source.bundleIdentifier.lowercased()
+        if let mark = brandMarks.first(where: { bundle.contains($0) }) { return mark }
+        if bundle.hasPrefix("com.apple."), revision.productType?.hasPrefix("Watch") == true { return "apple_watch" }
+        return nil
+    }
+
+    /// Quanti punti al piu' per un allenamento: come TelemetryIntake.MOST_SAMPLES_KEPT sul server.
+    private let mostHeartRatePoints = 3600
+
+    private func startHeartRateRead(_ call: CAPPluginCall) {
+        guard let span = workoutSpan(call), let type = HKQuantityType.quantityType(forIdentifier: .heartRate)
+            else { call.reject("Invalid read window", "INVALID"); return }
+        let asked = askedTypes(call, own: [type])
+        // Per nome, come sopra.
+        guard begin(call,
+                    confirmed: { [weak self] in
+            guard let self = self else { return }
+            self.store.requestAuthorization(toShare: [], read: asked) { [weak self] completed, error in
+                DispatchQueue.main.async {
+                    guard let self = self, self.pending === call else { return }
+                    guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
+                    self.queryHeartRate(span, type: type, call: call)
+                }
+            }
+        }) else { return }
+    }
+
+    /// Una query sola: le medie del battito a passi di qualche secondo, dall'inizio dell'allenamento, fatte da HealthKit
+    /// (`HKStatisticsCollectionQuery`), quindi senza tenere in memoria i campioni. Il passo e' di cinque secondi, o piu'
+    /// largo quanto serve a stare in `mostHeartRatePoints`: un'ora sono 720 punti, un'ultra di dieci ore uno ogni dieci
+    /// secondi. Un passo senza battiti non c'e'; un valore impossibile nemmeno.
+    private func queryHeartRate(_ span: WorkoutWindow, type: HKQuantityType, call: CAPPluginCall) {
+        let seconds = span.end.timeIntervalSince(span.start)
+        let step = max(5, Int(((seconds + 1) / Double(mostHeartRatePoints)).rounded(.up)))
+        var interval = DateComponents()
+        interval.second = step
+        let predicate = HKQuery.predicateForSamples(withStart: span.start, end: span.end, options: [])
+        let query = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate,
+                                                options: .discreteAverage, anchorDate: span.start,
+                                                intervalComponents: interval)
+        query.initialResultsHandler = { [weak self] _, collection, error in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                guard error == nil, let collection = collection else { self.cancelRead("READ_FAILED"); return }
+                let unit = HKUnit.count().unitDivided(by: .minute())
+                var offsets: [Int] = []
+                var beats: [Int] = []
+                collection.enumerateStatistics(from: span.start, to: span.end) { statistics, stop in
+                    guard offsets.count < self.mostHeartRatePoints else { stop.pointee = true; return }
+                    guard let value = self.boundedInt(statistics.averageQuantity()?.doubleValue(for: unit), 25, 250)
+                        else { return }
+                    let offset = Int(statistics.startDate.timeIntervalSince(span.start).rounded())
+                    guard offset >= 0, Double(offset) <= seconds, offset > (offsets.last ?? -1) else { return }
+                    offsets.append(offset)
+                    beats.append(value)
+                }
+                self.finish(call, ["version": 1, "provider": "HEALTHKIT", "offsets": offsets, "heartRate": beats])
+            }
+        }
+        queries.append(query)
+        store.execute(query)
     }
 
     // MARK: - I lap

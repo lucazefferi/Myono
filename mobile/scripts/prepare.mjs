@@ -218,7 +218,7 @@ async function configureIosPrivacyManifest() {
  * tengono l'app, e le due lingue non devono dire due cose diverse (native-projects.test.mjs le confronta per chiave).
  */
 const IOS_ITALIAN = {
-  NSHealthShareUsageDescription: 'Myono legge i passi di ogni giorno e le calorie attive e a riposo, quanto hai dormito ogni notte e i riepiloghi degli allenamenti, come durata, distanza, frequenza cardiaca, potenza, cadenza, dislivello e calorie, e li manda al tuo account, dove il coach AI li usa per i suoi consigli. Dopo che l\'hai permesso nell\'app, li rilegge ogni volta che apri l\'app e quando lo chiedi; mai in sottofondo o ad app chiusa.',
+  NSHealthShareUsageDescription: 'Myono legge i passi di ogni giorno e le calorie attive e a riposo, quanto hai dormito ogni notte e i riepiloghi degli allenamenti, come durata, distanza, frequenza cardiaca, potenza, cadenza, dislivello e calorie, con l\'andamento del battito durante l\'allenamento, e li manda al tuo account, dove il coach AI li usa per i suoi consigli. Dopo che l\'hai permesso nell\'app, li rilegge ogni volta che apri l\'app e quando lo chiedi; mai in sottofondo o ad app chiusa.',
   NSHealthUpdateUsageDescription: 'Myono non scrive mai niente in Salute: legge solo i dati descritti sopra, dopo che l\'hai permesso.',
   NSCameraUsageDescription: 'Myono usa la fotocamera solo quando scegli di scattare una foto: un pasto da stimare, una scheda di palestra o una dieta da trascrivere, o la tua foto del profilo. Le foto si leggono e si buttano; si tiene solo la foto del profilo.',
   NSPhotoLibraryAddUsageDescription: 'Myono aggiunge un\'immagine alle tue Foto solo quando scegli Salva immagine per la cartolina di un allenamento. Non legge mai la tua libreria di foto.',
@@ -483,7 +483,7 @@ for (const platform of platforms) {
     // the sentence both the athlete and App Review hold the app to. And when: it said "only after you
     // select the specific synchronisation action", and after the consent the app reads by itself
     // each time it is opened - the privacy notice says so, this did not (scan S-129).
-    info.NSHealthShareUsageDescription = 'Myono reads daily steps and the active and resting calories of each day, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories, and sends them to your account, where the AI coach uses them for its advice. Once you have allowed it in the app, it reads again every time you open the app and whenever you ask; never in the background or while the app is closed.';
+    info.NSHealthShareUsageDescription = 'Myono reads daily steps and the active and resting calories of each day, how long you slept each night, and workout summaries such as duration, distance, heart rate, power, cadence, elevation and calories, with the heart rate over the workout, and sends them to your account, where the AI coach uses them for its advice. Once you have allowed it in the app, it reads again every time you open the app and whenever you ask; never in the background or while the app is closed.';
     // And the writing one, although the app never writes to Health: App Store Connect refuses an app with the HealthKit
     // entitlement without both sentences (409 on the first TestFlight upload, 19/10). It says what is true: nothing.
     info.NSHealthUpdateUsageDescription = 'Myono never writes anything to Apple Health: it only reads the data described above, after you allow it.';

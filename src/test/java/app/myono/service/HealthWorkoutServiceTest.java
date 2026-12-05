@@ -333,6 +333,29 @@ class HealthWorkoutServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * La marca dell'app che ha registrato l'allenamento (05/12, Luca: «Etichetta myono+salute o myono+garmin, myono+suunto
+     * ecc») va sulla sua osservazione, per un lotto in una volta; un allenamento senza marca - un'app di prima, o un'app
+     * che il telefono non conosce - non toglie quella scritta prima.
+     */
+    @Test
+    @DisplayName("la marca di ogni allenamento va sulla sua osservazione, e senza marca non si toglie niente")
+    void theBrandOfEachWorkoutIsWritten() {
+        var garmin = withBrand(workout("garmin-1", NOW.minusSeconds(7200), NOW.minusSeconds(3600)), "garmin");
+        var unknown = workout("other-1", NOW.minusSeconds(3600), NOW);
+
+        service.save(USER, upload(List.of(garmin, unknown)), window());
+
+        verify(activities).writeBrands(USER, "HEALTHKIT", java.util.Map.of("garmin-1", "garmin"));
+    }
+
+    private static HealthWorkoutUpload.Workout withBrand(HealthWorkoutUpload.Workout w, String brand) {
+        return new HealthWorkoutUpload.Workout(w.externalId(), w.title(), w.startTime(), w.endTime(),
+                w.sportType(), w.movingTimeSeconds(), w.distanceMeters(), w.averageHeartRate(),
+                w.maxHeartRate(), w.averagePowerWatts(), w.maxPowerWatts(), w.averageCadenceSpm(),
+                w.elevationGainMeters(), w.calories(), w.laps(), brand);
+    }
+
     private static HealthWorkoutUpload.Workout withLaps(HealthWorkoutUpload.Workout w,
             HealthWorkoutUpload.Lap... laps) {
         return new HealthWorkoutUpload.Workout(w.externalId(), w.title(), w.startTime(), w.endTime(),

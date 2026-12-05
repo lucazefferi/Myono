@@ -32,7 +32,7 @@ public class ActivitySourceRepository {
             activity_id, provider, external_id,
             start_time, sport_type, title, duration_s, moving_time_s, distance_m,
             avg_hr, max_hr, avg_pace_s_km, avg_power_w, max_power_w, avg_cadence,
-            elevation_gain_m, calories, training_load, data_quality, observed_at
+            elevation_gain_m, calories, training_load, data_quality, observed_at, device_brand
             """;
 
     /**
@@ -154,6 +154,39 @@ public class ActivitySourceRepository {
                     rs.getObject("activity_id", UUID.class), map(rs, 0).activity()));
         }, userId, provider(provider), externalIds.toArray(String[]::new));
         return observed;
+    }
+
+    /**
+     * La marca di ogni allenamento di un invio del telefono, sulla sua osservazione (05/12, Luca: <i>«Etichetta
+     * myono+salute o myono+garmin, myono+suunto ecc»</i>): una chiave di {@link app.myono.model.DeviceBrand}, o null per
+     * un'app che il telefono non riconosce. Un'istruzione sola per il lotto, con due array, e solo dove cambia: il
+     * telefono rilegge trenta giorni a ogni apertura, e quasi sempre non cambia niente. Un'osservazione che non c'è - una
+     * seconda app dello stesso telefono unita all'allenamento senza una riga sua - non si crea qui.
+     *
+     * @param brands la marca per id dell'allenamento; senza null: un'app di prima, che la marca non la manda, non
+     *     toglie quella scritta da un'app nuova
+     */
+    public void writeBrands(UUID userId, String provider, Map<String, String> brands) {
+        if (brands == null || brands.isEmpty()) {
+            return;
+        }
+        if (brands.size() > 100) {
+            throw new IllegalArgumentException("Too many provider ids");
+        }
+        String[] ids = brands.keySet().toArray(String[]::new);
+        String[] keys = new String[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            keys[i] = brands.get(ids[i]);
+            if (app.myono.model.DeviceBrand.ofId(keys[i]).isEmpty()) {
+                throw new IllegalArgumentException("Unknown device brand");
+            }
+        }
+        jdbc.update("""
+                UPDATE activity_sources s SET device_brand = b.brand
+                FROM unnest(CAST(? AS text[]), CAST(? AS text[])) AS b(external_id, brand)
+                WHERE s.user_id = ? AND s.provider = ? AND s.external_id = b.external_id
+                  AND s.device_brand IS DISTINCT FROM b.brand
+                """, ids, keys, userId, provider(provider));
     }
 
     /**
@@ -337,7 +370,7 @@ public class ActivitySourceRepository {
                 nullableInt(rs, "calories"), nullableDouble(rs, "training_load"),
                 rs.getString("external_id"), rs.getString("provider"));
         return new StoredSource(
-                activity, rs.getString("title"));
+                activity, rs.getString("title"), rs.getString("device_brand"));
     }
 
     private static String provider(String raw) {
@@ -393,6 +426,12 @@ public class ActivitySourceRepository {
      */
     public record StoredSource(
             NewActivity activity,
-            String title) {
+            String title,
+            /** La marca dell'app che l'ha registrato, per un allenamento del telefono ({@link #writeBrands}), o null. */
+            String brand) {
+        /** Senza la marca: tutte le fonti che non sono il telefono, e le prove che non la guardano. */
+        public StoredSource(NewActivity activity, String title) {
+            this(activity, title, null);
+        }
     }
 }

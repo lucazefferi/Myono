@@ -24,7 +24,7 @@ public class HealthRequestFilter extends OncePerRequestFilter {
     public static final int MAX_WORKOUT_BYTES = 65536;
     /** Richieste della salute (consenso, passi, sonno) per atleta in un minuto; docs/prodotto/LIMITI.md. */
     static final int HEALTH_PER_MINUTE = 12;
-    /** Lotti di allenamenti dal telefono per atleta in un minuto: pesano fino a 64 KiB l'uno. */
+    /** Lotti di allenamenti dal telefono, e serie del battito (05/12), per atleta in un minuto: fino a 64 KiB l'uno. */
     static final int WORKOUTS_PER_MINUTE = 6;
     /**
      * Il secchio in memoria davanti a quello del database (14/11), per atleta in un minuto: il doppio di
@@ -75,7 +75,9 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         String path = pathOf(request);
         var user = currentUser.find();
         if (user.isEmpty()) { response.setStatus(401); return; }
-        boolean workouts = path.endsWith("/workouts");
+        // Il battito di un allenamento (05/12, /series) pesa come un lotto di riepiloghi, e conta con loro: tre serie e
+        // un lotto per lettura stanno nei sei al minuto.
+        boolean workouts = path.endsWith("/workouts") || path.endsWith("/series");
         // Prima la memoria, poi il database (14/11). Il contatore del database scrive una riga anche quando risponde 429
         // (un INSERT ... ON CONFLICT), e un client che martella le richieste rifiutate scriveva WAL e lavoro per il
         // vacuum a ogni colpo. Il secchio in memoria è più largo e si svuota a ogni rilascio: ferma il martello senza

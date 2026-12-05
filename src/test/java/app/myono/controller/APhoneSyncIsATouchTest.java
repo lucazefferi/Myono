@@ -59,7 +59,7 @@ class APhoneSyncIsATouchTest {
         when(consent.readable(athlete)).thenReturn(List.of(PhoneRead.values()));
         mvc = MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser, now, mock(HealthStepsService.class),
                 mock(HealthWorkoutService.class), mock(HealthSleepService.class), consent, true,
-                mock(app.myono.service.DashboardService.class), touches))
+                mock(app.myono.service.DashboardService.class), touches, mock(app.myono.service.HealthSeriesService.class)))
                 .setValidator(new LocalValidatorFactoryBean() {
                     {
                         afterPropertiesSet();

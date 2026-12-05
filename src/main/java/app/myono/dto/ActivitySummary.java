@@ -87,7 +87,26 @@ public record ActivitySummary(
          * dall'osservazione {@code MANUAL} o {@code IN_APP} della riga, non dalla sua fonte: un orologio arrivato prima di
          * una registrazione dal vivo tiene la fonte sua, e la carta diceva «Altro».
          */
-        String ownName) {
+        String ownName,
+        /**
+         * Il telefono che ha visto questo allenamento, {@code HEALTHKIT} o {@code HEALTH_CONNECT}, o null (05/12): per una
+         * riga dell'app unita a un allenamento del telefono, e per una riga del telefono. Con {@link #phoneBrand} fa la
+         * targhetta ({@link #sourceKey}).
+         */
+        String phoneProvider,
+        /** La marca dell'app che l'ha registrato sul telefono ({@link app.myono.model.DeviceBrand}), o null. */
+        String phoneBrand) {
+
+    /** Senza il telefono: le righe costruite prima del 05/12, e quelle delle prove che non lo guardano. */
+    public ActivitySummary(UUID id, Instant startTime, String sportType, String title, Integer durationSeconds,
+            Double distanceMeters, Double paceSecondsPerKm, Integer avgHeartRate, Integer maxHeartRate,
+            Double trainingLoad, Integer avgCadence, Integer avgPowerWatts, Integer calories, String source,
+            UUID inAppSessionId, WorkoutEffectiveness effectiveness, Integer maxPowerWatts, Double elevationGainMeters,
+            String ownName) {
+        this(id, startTime, sportType, title, durationSeconds, distanceMeters, paceSecondsPerKm, avgHeartRate,
+                maxHeartRate, trainingLoad, avgCadence, avgPowerWatts, calories, source, inAppSessionId, effectiveness,
+                maxPowerWatts, elevationGainMeters, ownName, null, null);
+    }
 
     /** Senza il nome scritto: le righe costruite prima del 15/11, e quelle delle prove che non lo guardano. */
     public ActivitySummary(UUID id, Instant startTime, String sportType, String title, Integer durationSeconds,
@@ -96,7 +115,25 @@ public record ActivitySummary(
             UUID inAppSessionId, WorkoutEffectiveness effectiveness, Integer maxPowerWatts, Double elevationGainMeters) {
         this(id, startTime, sportType, title, durationSeconds, distanceMeters, paceSecondsPerKm, avgHeartRate,
                 maxHeartRate, trainingLoad, avgCadence, avgPowerWatts, calories, source, inAppSessionId, effectiveness,
-                maxPowerWatts, elevationGainMeters, null);
+                maxPowerWatts, elevationGainMeters, null, null, null);
+    }
+
+    /**
+     * La chiave della targhetta «da dove viene» (05/12, Luca: <i>«Etichetta myono+salute o myono+garmin, myono+suunto
+     * ecc»</i>). Una seduta dell'app unita a un allenamento del telefono dice «Myono+Garmin» quando il telefono ha
+     * riconosciuto la marca, altrimenti «Myono+Salute» o «Myono+Health Connect»; un allenamento solo del telefono dice
+     * «Garmin» invece di «Salute». Tutto il resto, come prima: {@code source.<fonte>}.
+     */
+    public String sourceKey() {
+        String own = "source." + String.valueOf(source).toLowerCase(java.util.Locale.ROOT);
+        if (phoneProvider == null) {
+            return own;
+        }
+        String brand = app.myono.model.DeviceBrand.ofId(phoneBrand).map(app.myono.model.DeviceBrand::id).orElse(null);
+        if (app.myono.model.Activity.SOURCE_IN_APP.equalsIgnoreCase(source)) {
+            return "source.myono." + (brand != null ? brand : phoneProvider.toLowerCase(java.util.Locale.ROOT));
+        }
+        return brand != null && phoneProvider.equalsIgnoreCase(source) ? "source.brand." + brand : own;
     }
 
     /**

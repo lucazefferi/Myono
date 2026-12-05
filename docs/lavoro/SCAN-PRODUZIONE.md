@@ -2922,6 +2922,13 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
   compressa su un TimescaleDB vecchio (S-010), che qui non si può provare. Restano anche le colonne
   che vanno con altre voci: `merged_external_id` e `provider_events.last_error` (S-021),
   `ai_memory.resolved_*` (S-100), le quattro di `diet_plans`.
+- **Riaperto in parte da Luca, il 05/12, per l'etichetta** (*«Etichetta myono+salute o myono+garmin, myono+suunto ecc»*;
+  DECISIONI 2026-12-05 (3)). L'app che ha registrato un allenamento torna a dire qualcosa al server, ma non il suo nome:
+  il plugin la riconosce dal bundle id o dal pacchetto e manda una chiave di un elenco chiuso (`DeviceBrand`: garmin,
+  suunto, polar, coros, wahoo, apple_watch, strava, zwift) o niente; la pagina e il server accettano solo quelle, e la
+  colonna nuova `activity_sources.device_brand` (V274) ha il `CHECK` sullo stesso elenco. `original_app_id` resta tolta, e
+  l'identificativo dell'app non lascia il telefono. La voce resta chiusa: quello che toglieva (un dato grezzo, tenuto per
+  sempre, che nessuno leggeva) non torna; la marca è letta, dalla targhetta, e se ne va con l'osservazione.
 
 ### S-165 — Giorni UTC nei tool del coach e nelle barre «per seduta» della home
 **BASSO · VERIFICATO (giro 3, 24/09: `CoachTools` vero, una corsa alle 00:40 di Roma non è «di oggi») · CORRETTO (lotto 19: ActivityFilter porta il fuso dell'atleta e il filtro per data lo usa (ARunAfterMidnightIsTodaysIT, rossa prima); le barre «per seduta» della home portano il giorno dell'atleta (ASessionBarCarriesTheAthletesDayTest))**
