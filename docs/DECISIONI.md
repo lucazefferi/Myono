@@ -626,6 +626,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 - 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
 - 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
+- 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
 
 ### Nutrizione, peso, check-up e salute
 
@@ -58107,3 +58108,26 @@ in sessione. Una scheda già creata non ha la casella: si cambia nell'editor, o 
 **Prove** (viste rosse togliendo la regola e l'applicazione dei numeri): `GymCardCheckTest.aCardForTheNamedPartsOnly`,
 `theAskedNumbersAreApplied`, `aRestRangeIsRead`; `TheCoachRewritesTheProposalTest`; `TheProposalCanBeRewrittenTest` (il controller vero,
 il coach finto: la casella sotto la proposta, la proposta nuova in sessione, le parole che si sommano, il rifiuto che tiene la proposta).
+
+## 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
+
+Luca, 04/12, con le catture e il video della creazione: *«metti ovunque la logica di trascinare blocchi per spostarli durante
+la creazione e modifica»*. Per cambiare l'ordine dei blocchi di una scheda nuova si doveva toglierli e riscriverli; sulla scheda
+salvata c'era «Riordina», una vista a parte.
+
+**Ora.** Ogni riga degli elenchi della creazione - i blocchi di ogni sport, gli esercizi della palestra - e dei blocchi della
+scheda salvata ha a sinistra la presa di «Riordina» (`data-row-grip`, nel sommario della riga): col dito la riga si solleva e
+si lascia dove si vuole, sopra la metà del vicino va prima, sotto va dopo. Niente va al server: i nomi dei campi seguono
+l'ordine nuovo (`plan-rows-moved`, che i due moduli dei blocchi e degli esercizi ascoltano per rinumerare), e sulla scheda
+salvata compare «Salva modifiche», con la scelta «Applica a questa» o «Crea una nuova», come per ogni altro cambio. Un tocco
+sulla presa non apre la riga. Con una riga sola, e senza script, la presa non c'è.
+
+**Non fatto, di proposito.** La scheda di palestra salvata resta con «Riordina», che già trascina: le sue carte si salvano una
+per una, e la bozza fino a «Salva modifiche» è DA-FARE §120. «Riordina» resta anche sulla scheda a blocchi salvata, come strada
+senza script; con lo script è un secondo modo di fare la stessa cosa, e si può togliere se Luca lo vuole.
+
+**Prove** (vista rossa la riga in aria trasparente fra le righe strette, che la regola di quelle righe batteva):
+`TheRowsAreDraggedTest` - le prese nella pagina resa e nella creazione, gli ascolti dello spostamento, e alla cascata la presa
+negli elenchi e la riga in aria piena. La cascata di prova (`Cascade`) ora valuta `:is(...)` con alternative semplici, con il
+suo controllo. Nel browser, col dito (CDP), in Bento e Galassia: tre blocchi di una corsa, tre esercizi di palestra, la scheda
+salvata con «Salva modifiche» e l'ordine nuovo che resta dopo «Applica a questa attività».

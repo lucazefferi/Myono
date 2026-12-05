@@ -1345,6 +1345,9 @@ informativo senza vendor lock-in.
 > resta la stessa, con le sue ripetute. Sostituisce, nei passaggi v4.190 e v4.219, «su un allenamento scritto a mano» con
 > «scritto a mano, letto da una foto o registrato con Myono»: prima una seduta dell'app non si trovava, la chat proponeva un
 > allenamento nuovo e al «sì» non se ne vedeva nessuno (`docs/DECISIONI.md`, 2026-12-04 (13)).
+> **[v4.704] (2026-12-04)** **Blocchi ed esercizi si trascinano**: nella creazione di ogni scheda e sui blocchi di una scheda
+> salvata, ogni riga ha la presa a sinistra; si tiene e si sposta col dito, e i nomi dei campi seguono l'ordine. Sulla scheda
+> salvata lo spostamento è un cambio come gli altri, e si salva con «Salva modifiche» (`docs/DECISIONI.md`, 2026-12-04 (14)).
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
