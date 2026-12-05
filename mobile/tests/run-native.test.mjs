@@ -204,7 +204,8 @@ test('the story video is saved and shared by the phone, for the trusted page onl
 test('a story with a video asks the phone to compose it, and an older app falls back to the recording', () => {
   const story = readFileSync(new URL('../../src/main/resources/static/js/story.js', import.meta.url), 'utf8');
   assert.match(story, /fatto = videoFromThePhone\(plugin, mode\)\.catch\(/);
-  assert.match(story, /if \(code !== "UNIMPLEMENTED" && code !== "VIDEO"\) \{/, 'an app without the montage records in the page');
+  assert.match(story, /if \(code !== "UNIMPLEMENTED" && code !== "VIDEO" && code !== "MONTAGE_FAILED"\) \{/,
+    'an app without the montage, a video the phone cannot read and a montage that fails all record in the page');
   assert.match(story, /return plugin\.shareVideo\(\{ mode: mode, data: data \}\);/);
   assert.match(story, /plugin\.videoChunk\(\{ id: id, offset: offset, data: data \}\)/);
   assert.match(story, /plugin\.composeVideo\(\{ id: id, mode: mode, overlay: overlay,/);

@@ -913,10 +913,15 @@ points from the top left), the background colour (`#rrggbb`, iPhone only) and `s
 exports the video's own frames, quality and audio under the card, in H.264. iPhone: `AVAssetExportSession` with a Core Image
 video composition (the frame turned upright from the track's transform, BT.709 colours, so an HDR clip comes out in everyone's
 colours). Android: Media3 Transformer (`media3-transformer`, `media3-effect`, 1.8.0) with `Presentation`, a
-`MatrixTransformation` into the rectangle and a `BitmapOverlay`; where a moved video does not reach, Android leaves black. Then
-the same «save» and «share» as `shareVideo`; the source and the output are deleted on every road. Trusted page only. **It needs
-the new app**: an app built before answers `UNIMPLEMENTED` to `videoChunk`, and the page falls back to its own recording and
-`shareVideo` (`tests/run-native.test.mjs`; `docs/DECISIONI.md` 2026-12-05 (8)).
+`MatrixTransformation` into the rectangle and a `BitmapOverlay`, an HDR clip tone-mapped to SDR (`Composition`); where a moved
+video does not reach, Android leaves black. Android 9 answers `UNAVAILABLE` already to the first piece. Then the same «save» and
+«share» as `shareVideo`; the source is deleted on every road, the output once saved or shared (on iPhone a shared output stays
+in the app's temporary folder until the next video, as with `shareVideo`), and the first piece of a new video sweeps the
+`myono-*` files left behind. Trusted page only. **It needs the new app**: an app built before answers `UNIMPLEMENTED` to
+`videoChunk`, and the page falls back to its own recording and `shareVideo`; it does the same when the phone cannot read the
+video (`VIDEO`) or the montage fails (`FAILED`). Every piece has 30 seconds and the montage 5 minutes, then the button says
+«riprova» (`TIMEOUT`); a closed sheet or another file stops the sending (`tests/run-native.test.mjs`; `docs/DECISIONI.md`
+2026-12-05 (8)).
 
 ## Le notifiche del coach (2026-11-28)
 

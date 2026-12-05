@@ -58556,4 +58556,20 @@ quello montato fino alle Foto o al foglio di condivisione; tutti e due si cancel
 - **Serve l'app nuova** (TestFlight e APK): la pagina da sola non basta.
 - **Una dipendenza nuova su Android**: Media3 1.8.0 (`media3-transformer`, `media3-effect`, `media3-common`).
 
+**La revisione indipendente** (stesso giorno, prima del push) ha trovato sette punti:
+1. **Su Android il montaggio non sarebbe mai partito**: `getLong("offset")` di Capacitor risponde solo a un `Long`, e un numero
+   piccolo da JSON è un `Integer`, quindi ogni pezzo era rifiutato. Ora `getInt(...)?.toLong()`.
+2. **Un montaggio fallito non ricadeva sulla registrazione**: il bottone diceva solo «riprova», e riprovare dava lo stesso
+   errore. Ora la pagina ricade sulla registrazione anche a `FAILED` (un codificatore che non regge un 4K a 60, per esempio), e
+   l'iPhone dice `VIDEO` subito a un file senza traccia video.
+3. **File lasciati indietro**: un modo sbagliato o un Android 9 rifiutavano prima di togliere il video arrivato. Ora il video si
+   prende per primo, e Android 9 è rifiutato al primo pezzo, prima di riceverlo.
+4. **Un video HDR su Android**: Transformer non lo porta in H.264 se resta HDR. Ora si riporta ai colori di tutti, come su iPhone.
+5. **Una risposta che non arriva** lasciava i bottoni spenti per sempre: ora 30 secondi per pezzo e 5 minuti per il montaggio
+   (con dentro il permesso delle Foto e il foglio aperto), poi «riprova»; il foglio chiuso ferma l'invio.
+6. **L'orientamento è dedotto, non provato**: un video girato a specchio (la fotocamera frontale di certe app) o quadrato su
+   iPhone, e il caso «già dritto ma con una trasformazione», li dice solo il telefono. Lasciato, e scritto qui.
+7. **La cartella temporanea è una sola**: il primo pezzo di un video nuovo cancella i `myono-*` rimasti, anche l'uscita di un
+   montaggio di prima ancora aperto nel foglio di condivisione dell'iPhone. Con un video alla volta non succede; lasciato.
+
 Prove: `mobile/tests/run-native.test.mjs` (due prove nuove, rosse sul codice di prima); il banco con il telefono finto.

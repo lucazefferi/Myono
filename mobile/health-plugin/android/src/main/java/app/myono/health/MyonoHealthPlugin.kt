@@ -50,6 +50,7 @@ import androidx.media3.effect.Presentation
 import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
@@ -459,9 +460,12 @@ class MyonoHealthPlugin : Plugin() {
     fun videoChunk(call: PluginCall) {
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
+            // Prima di ricevere il video, non dopo: su Android 9 il montaggio non si salva (MediaStore), e la pagina lo sa subito.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { call.reject("Not on this Android", "UNAVAILABLE"); return@runOnUiThread }
             videoWorker.execute {
                 val id = call.getString("id")
-                val offset = call.getLong("offset")
+                // getLong di Capacitor risponde solo a un Long, e org.json legge un numero piccolo come Integer (revisione).
+                val offset = call.getInt("offset")?.toLong()
                 val text = call.getString("data")
                 val bytes = try {
                     if (text == null || text.length > 12_000_000) null else Base64.decode(text, Base64.DEFAULT)
@@ -496,7 +500,8 @@ class MyonoHealthPlugin : Plugin() {
     /**
      * Il montaggio, come su iPhone: il video arrivato com'e' - i suoi fotogrammi, la sua qualita', il suo audio, al piu' `seconds`
      * secondi - sulla cartolina da 1080 per 1920, nel rettangolo x, y, w, h (in punti della cartolina, dall'angolo in alto a
-     * sinistra), con sopra `overlay`, la cartolina senza il video in PNG. Lo fa Media3 Transformer con l'hardware, in H.264. Dove
+     * sinistra), con sopra `overlay`, la cartolina senza il video in PNG. Lo fa Media3 Transformer con l'hardware, in H.264 e nei
+     * colori normali (un video HDR si riporta in SDR). Dove
      * un video spostato non arriva resta il nero: Media3 non ha un fondo da colorare. Poi «save» o «share» come shareVideo, e il
      * video di partenza e quello montato si cancellano comunque vada.
      */
@@ -504,13 +509,17 @@ class MyonoHealthPlugin : Plugin() {
     @PluginMethod
     fun composeVideo(call: PluginCall) {
         val mode = call.getString("mode")
-        if (mode != "save" && mode != "share") { call.reject("Unknown mode", "MODE"); return }
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) { call.reject("Not on this Android", "UNAVAILABLE"); return@runOnUiThread }
             videoWorker.execute {
+                // Il video arrivato si prende e si toglie per primo: da qui ogni strada lo cancella.
                 val arrived = incoming
                 incoming = null
+                if (mode != "save" && mode != "share") {
+                    arrived?.second?.delete()
+                    call.reject("Unknown mode", "MODE")
+                    return@execute
+                }
                 if (arrived == null || arrived.first != call.getString("id") || arrived.third <= 0L) {
                     arrived?.second?.delete()
                     call.reject("No video", "VIDEO")
@@ -582,17 +591,21 @@ class MyonoHealthPlugin : Plugin() {
             OverlayEffect(ImmutableList.of<TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(card)))
         ))
         val edited = EditedMediaItem.Builder(clip).setEffects(effects).build()
+        // Un video HDR si riporta ai colori di tutti, come su iPhone: tenuto HDR, Transformer non farebbe un H.264 (revisione).
+        val composition = Composition.Builder(EditedMediaItemSequence(edited))
+            .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
+            .build()
         try {
             Transformer.Builder(context)
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .addListener(object : Transformer.Listener {
-                    override fun onCompleted(composition: Composition, exportResult: ExportResult) { done(true) }
-                    override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+                    override fun onCompleted(made: Composition, exportResult: ExportResult) { done(true) }
+                    override fun onError(made: Composition, exportResult: ExportResult, exportException: ExportException) {
                         done(false)
                     }
                 })
                 .build()
-                .start(edited, out.absolutePath)
+                .start(composition, out.absolutePath)
         } catch (_: Exception) {
             done(false)
         }

@@ -383,7 +383,6 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// storie). Poi «save» o «share» come shareVideo, e il video di partenza si cancella comunque vada.
     @objc func composeVideo(_ call: CAPPluginCall) {
         let mode = call.getString("mode") ?? ""
-        guard mode == "save" || mode == "share" else { call.reject("Unknown mode", "MODE"); return }
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
             self.videoQueue.async {
@@ -391,6 +390,11 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 self.incoming = nil
                 let forgetSource: () -> Void = {
                     if let arrived = arrived { _ = try? FileManager.default.removeItem(at: arrived.file) }
+                }
+                guard mode == "save" || mode == "share" else {
+                    forgetSource()
+                    call.reject("Unknown mode", "MODE")
+                    return
                 }
                 guard let source = arrived, source.id == call.getString("id"), source.size > 0 else {
                     forgetSource()
@@ -406,6 +410,11 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                     return
                 }
                 let seconds = min(max(call.getDouble("seconds") ?? 15, 1), 60)
+                guard AVURLAsset(url: source.file).tracks(withMediaType: .video).first != nil else {
+                    forgetSource()
+                    call.reject("Not a video", "VIDEO")
+                    return
+                }
                 Self.compose(source.file, CIImage(cgImage: picture), place, background, seconds) { out in
                     forgetSource()
                     guard let out = out else {

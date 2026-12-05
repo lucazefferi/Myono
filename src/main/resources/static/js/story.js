@@ -2658,12 +2658,13 @@
     var isVideo = conVideo();
     var fatto;
     if (isVideo) {
-      // Il video lo monta il telefono (videoFromThePhone). Un'app di prima non sa montarlo (UNIMPLEMENTED), e un video che il
-      // telefono non sa leggere (VIDEO) nemmeno: li' la registrazione nella pagina, con il suo comando shareVideo - e
-      // un'app ancora piu' vecchia, che non ha nemmeno quello, risponde di nuovo UNIMPLEMENTED, come sotto.
+      // Il video lo monta il telefono (videoFromThePhone). Un'app di prima non sa montarlo (UNIMPLEMENTED), un video che il
+      // telefono non sa leggere (VIDEO) nemmeno, e un montaggio che non riesce (MONTAGE_FAILED: un codificatore che non regge
+      // un 4K a 60, per esempio) si riproverebbe uguale: li' la registrazione nella pagina, come prima, con il suo comando
+      // shareVideo - e un'app ancora piu' vecchia, che non ha nemmeno quello, risponde di nuovo UNIMPLEMENTED, come sotto.
       fatto = videoFromThePhone(plugin, mode).catch(function (error) {
         var code = error && error.code;
-        if (code !== "UNIMPLEMENTED" && code !== "VIDEO") {
+        if (code !== "UNIMPLEMENTED" && code !== "VIDEO" && code !== "MONTAGE_FAILED") {
           throw error;
         }
         return preparaIlVideo(button).then(base64Of).then(function (data) {
@@ -2743,18 +2744,23 @@
     var background = fondoColore();
     var done = preparando();
     function send(offset) {
+      // Chiuso il foglio, o scelto un altro file, il video non si manda piu'.
+      if (videoFile !== file) {
+        return Promise.reject({ code: "CANCELLED" });
+      }
       if (offset >= file.size) {
         return Promise.resolve();
       }
       return base64Of(file.slice(offset, offset + VIDEO_PIECE)).then(function (data) {
-        return plugin.videoChunk({ id: id, offset: offset, data: data });
+        return inTime(plugin.videoChunk({ id: id, offset: offset, data: data }), VIDEO_PIECE_S);
       }).then(function () {
         return send(offset + VIDEO_PIECE);
       });
     }
     return send(0).then(function () {
-      return plugin.composeVideo({ id: id, mode: mode, overlay: overlay, x: place.x, y: place.y, w: place.w, h: place.h,
-        background: background, seconds: VIDEO_MAX_S });
+      // Salvare o condividere aspetta l'atleta (il permesso delle Foto, il foglio aperto): la scadenza e' larga.
+      return inTime(plugin.composeVideo({ id: id, mode: mode, overlay: overlay, x: place.x, y: place.y, w: place.w, h: place.h,
+        background: background, seconds: VIDEO_MAX_S }), VIDEO_MONTAGE_S);
     }).then(function (answer) {
       done();
       return answer;
@@ -2762,6 +2768,25 @@
       done();
       // FAILED, qui, e' il telefono: il bottone non l'ha ancora detto (giaDetto lo prenderebbe per la registrazione).
       throw error && error.code === "FAILED" ? { code: "MONTAGE_FAILED" } : error;
+    });
+  }
+
+  /*
+   * Una risposta del telefono con una scadenza (revisione del 05/12): un comando che non risponde - un montaggio bloccato -
+   * lasciava i bottoni spenti per sempre, come la registrazione prima della sua scadenza. Il bottone dice «riprova».
+   */
+  var VIDEO_PIECE_S = 30;
+  var VIDEO_MONTAGE_S = 300;
+  function inTime(promise, seconds) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject({ code: "TIMEOUT" }); }, seconds * 1000);
+      promise.then(function (value) {
+        clearTimeout(timer);
+        resolve(value);
+      }, function (error) {
+        clearTimeout(timer);
+        reject(error);
+      });
     });
   }
 
