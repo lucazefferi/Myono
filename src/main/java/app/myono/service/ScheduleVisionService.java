@@ -153,16 +153,19 @@ public class ScheduleVisionService {
     /** What checks every answer before the athlete reads it (see CoachTopicPolicy#screen). */
     private final CoachTopicPolicy topicPolicy;
 
+    /** Il livello della lettura quando la proprietà manca: alto (04/12); chi progetta le schede ha il suo, medio (05/12). */
+    static final String READING_REASONING = "high";
+
     /**
      * Il livello di ragionamento della lettura di una scheda (04/12, Luca: «imposta il modello che legge e crea le schede
-     * su ragionamento alto»): {@code app.ai.reasoning.cards}, come chi le progetta ({@link GymDesigner}).
+     * su ragionamento alto»): {@code app.ai.reasoning.cards}; chi le progetta ({@link GymDesigner}) ha dal 05/12 il suo, medio.
      */
-    private String reasoningEffort = GymDesigner.CARDS_REASONING;
+    private String reasoningEffort = READING_REASONING;
 
     @org.springframework.beans.factory.annotation.Autowired
     void setReasoningEffort(
             @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards:high}") String effort) {
-        this.reasoningEffort = effort == null || effort.isBlank() ? GymDesigner.CARDS_REASONING : effort.strip();
+        this.reasoningEffort = effort == null || effort.isBlank() ? READING_REASONING : effort.strip();
     }
 
     /** Le opzioni della lettura: il tetto della risposta e il livello di ragionamento delle schede. */

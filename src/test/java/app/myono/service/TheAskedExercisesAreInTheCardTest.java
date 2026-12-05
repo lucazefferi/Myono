@@ -170,6 +170,7 @@ class TheAskedExercisesAreInTheCardTest {
         ChatOptions built = options.getAllValues().stream().filter(java.util.Objects::nonNull).findFirst().orElseThrow()
                 .build();
         assertThat(built).isInstanceOf(OpenAiChatOptions.class);
-        assertThat(((OpenAiChatOptions) built).getReasoningEffort()).isEqualTo("high");
+        // Basso dal 05/12: ad alto il ragionamento riempiva il tetto e la scheda arrivava a metà (TheGymCardsFitTheirReplyTest).
+        assertThat(((OpenAiChatOptions) built).getReasoningEffort()).isEqualTo(GymDesigner.CARDS_REASONING);
     }
 }

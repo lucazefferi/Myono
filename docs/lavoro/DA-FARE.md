@@ -5851,3 +5851,28 @@ l'occhiello con lo sport e il titolo del passo grande; in fondo «Avanti» fermo
 la pastiglia. «Nuova seduta» (il foglio a due passi di `/planned`) con la stessa testata, dentro al foglio.
 
 **Se non si fa.** Due moduli a passi su quattro hanno la cornice dell'ingresso e due no: l'atleta impara due modi di andare avanti.
+
+## 122. Le schede di palestra progettate in parallelo, una chiamata per scheda — *deciso il 05/12, da fare su un ramo e misurare*
+
+Luca, 05/12: *«deve essere più veloce, massimo 20 secondi d'attesa»*, e fra le tre strade messe davanti con i tempi dei log ha
+scelto «Medio con parallelo» (DECISIONI 2026-12-05 (7)). Oggi `GymDesigner` chiede tutta la settimana in una chiamata: a medio
+44-83 secondi, perché il modello pensa la settimana intera prima di scrivere.
+
+**Da fare.** Una chiamata breve che decide lo scheletro (la divisione, il nome, il giorno e cosa allena ogni scheda, e la
+lettura delle parole dell'atleta: `wanted`, `unwanted`, `zones`, `asked`), poi una chiamata per scheda, tutte insieme, ognuna
+con il suo pezzo e gli esercizi chiesti che le toccano; poi i controlli di oggi (`GymCardCheck`), uguali. Misurare in produzione
+prima di unire: il registro dice già i secondi di ogni `POST /plans/new/draft`. Lo scheletro è una scelta di allenamento (la
+divisione della settimana): Davide lo rilegge.
+
+**Se non si fa.** La proposta resta sul minuto, e chi aspetta pensa che si sia rotta.
+
+## 123. La proposta della scheda come lavoro sul server, che la pagina riprende — *proposto il 05/12, da decidere*
+
+Luca, 05/12: *«se cambio app mettendola in background si ferma»*. `POST /plans/new/draft` è una richiesta che resta aperta per
+tutta la progettazione: su iPhone, con l'app in sottofondo, WebKit la chiude, il server finisce e paga la proposta, e la risposta
+non arriva a nessuno.
+
+**Da fare.** La richiesta avvia il lavoro e torna subito con «Myono sta scrivendo le schede»; la pagina chiede ogni pochi secondi
+se è pronta, e al ritorno dal sottofondo la ritrova. La proposta resta sul server per l'atleta per qualche minuto.
+
+**Se non si fa.** Chi cambia app durante l'attesa perde la proposta e la paga.

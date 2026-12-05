@@ -1348,6 +1348,11 @@ informativo senza vendor lock-in.
 > delle parti («solo petto e braccia») la scheda allena solo quelle; le serie chieste per un esercizio o per tutti e il recupero
 > minimo e massimo ci sono. Sotto la proposta, «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» e «Rifai la proposta»: Myono
 > la rifà con quella richiesta (`docs/DECISIONI.md`, 2026-12-04 (15)).
+>
+> **[v4.717] (2026-12-05)** **La proposta della scheda arriva intera**: dal 04/12 tre proposte su cinque finivano con «Myono
+> non è riuscito a scrivere una scheda utilizzabile», perché il ragionamento alto riempiva lo spazio della risposta. Chi
+> progetta le schede ragiona di nuovo a medio, con più spazio per la risposta, e la proposta arriva intera
+> (`docs/DECISIONI.md`, 2026-12-05 (7)).
 > **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
 > palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
 > 2026-12-04 (17)).
