@@ -124,6 +124,9 @@ public class WorkoutSessionController {
     /** Il Cestino (20/11): una seduta eliminata dallo storico ci passa, e si ripristina per trenta giorni. */
     private final app.myono.service.TrashService trash;
 
+    /** Se la riga di activities di una seduta finita ha le serie: la carta dei grafici ({@link #open}). */
+    private app.myono.service.TelemetryQueryService telemetry;
+
     /** Senza la domanda dello sforzo e senza le frasi: le prove che costruiscono il controller a mano. */
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
             CurrentUserProvider currentUser, WatchLaps watchLaps, app.myono.service.TrainingPlanService plans,
@@ -145,6 +148,15 @@ public class WorkoutSessionController {
         this.watchLaps = watchLaps;
         this.plans = plans;
         this.activities = activities;
+    }
+
+    /**
+     * Le serie di un allenamento, per la carta dei grafici di una seduta finita (05/12). Con un setter, come
+     * {@code PlanFeatures}: le prove che costruiscono il controller a mano restano com'erano, e senza la carta non c'è.
+     */
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setTelemetry(app.myono.service.TelemetryQueryService telemetry) {
+        this.telemetry = telemetry;
     }
 
     /**
@@ -277,6 +289,13 @@ public class WorkoutSessionController {
                             model.addAttribute("loadOnto", activity);
                             model.addAttribute("openSheet", DashboardController.addDataSheet(dati));
                             addEffort(model, userId, activity, sessionId);
+                            // I grafici dell'allenamento (05/12, Davide con gli screen della corsa delle 15:53: «Prima
+                            // [...] creava i grafici e tutto»): le serie stanno sulla riga di activities, da un .FIT o
+                            // dagli screen caricati da qui, e questa pagina - dove portano la home e lo storico - non
+                            // ne mostrava nemmeno l'ingresso. Solo quando ci sono.
+                            if (telemetry != null && telemetry.hasDetailedData(activity, userId)) {
+                                model.addAttribute("chartsOf", activity);
+                            }
                             // Le calorie nella carta «Cosa hai fatto» di una registrazione dal vivo (15/11, Luca: «La
                             // pagina cosa hai fatto, la registrazione dal vivo [...] fagli mostrare le calorie»): quelle
                             // dell'allenamento che ha scritto, stimate o dell'orologio che si è unito.
