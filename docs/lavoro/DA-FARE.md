@@ -5343,7 +5343,11 @@ fonte MYONO è voluta: la riga resta quella dell'app, i numeri dell'orologio val
 (`PlannedSessionService.openSessionClosedBy`: la prima seduta dello stesso sport del giorno); la causa più probabile è lo
 spostamento di una seduta su oggi alle 17:12 dopo la corsa (`closeIfAlreadyDone` salta una corsa che ha già chiuso un'altra
 seduta) o due sedute di corsa nello stesso giorno - serve il database per dirlo, e oggi una chiusura non lascia traccia nei log:
-**aggiungere la riga di log** (id della seduta, nessun dato personale). (4) **Battito e grafici**: da Salute arriva solo il
+**aggiungere la riga di log** (id della seduta, nessun dato personale). **Deciso da Luca il 05/12: *«Corsa normale chiude qualsiasi seduta
+di corsa»*** - ripetute, soglia, lungo: una corsa del giorno la chiude sempre. Quindi anche una seduta di corsa spostata su
+un giorno in cui la corsa c'è già si chiude (`closeIfAlreadyDone` oggi salta una corsa che ha già chiuso un'altra seduta: va
+tolto quel salto per la corsa, con la prova «seduta spostata su oggi dopo la corsa → chiusa»), e la Home dice che è stata fatta
+una corsa diversa dal previsto quando il tipo non combacia. (4) **Battito e grafici**: da Salute arriva solo il
 riepilogo, mai le serie secondo per secondo (`HealthWorkoutService` non chiama `TelemetryIntake`); le serie vengono solo da un
 `.FIT` o dalla foto dei grafici. Funzionalità nuova da decidere: leggere da Salute i campioni del battito e scriverli con
 `TelemetryIntake`, o almeno mostrare sulla pagina il battito medio e massimo dell'orologio.
