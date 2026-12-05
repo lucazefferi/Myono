@@ -31,7 +31,7 @@ import app.myono.model.TelemetryMetric;
  */
 class EveryChartOnTheWorkoutPageIsServedTest {
 
-    private static final Path PAGE = Path.of("src/main/resources/templates/activity/detail.html");
+    private static final Path PAGE = Path.of("src/main/resources/templates/fragments/activity-charts.html");
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
 
     /**

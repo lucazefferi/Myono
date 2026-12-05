@@ -454,14 +454,12 @@
         <section th:replace="~{fragments/workout-blocks :: watchCard}"></section>
     </th:block>
     <!--/* I grafici (05/12): le serie stanno sulla riga di activities della seduta - da un .FIT o dagli screen caricati da
-         qui - e li disegna la sua pagina. Questa pagina, dove portano la home e lo storico, non lo diceva: gli screen di
-         una corsa dal vivo diventavano grafici che nessuno trovava. Solo quando le serie ci sono (chartsOf). */-->
-    <section class="card session-charts" th:if="${chartsOf != null}">
-        <h2 th:text="#{activity.detail.charts}">Charts</h2>
-        <p class="muted" th:text="#{session.charts.text}">Heart rate, pace, cadence and the rest, second by second.</p>
-        <a class="btn btn-secondary" th:href="@{'/activities/' + ${chartsOf}} + '#charts'"
-           th:text="#{session.charts.open}">See the charts</a>
-    </section>
+         qui - e questa pagina, dove portano la home e lo storico, non li mostrava: gli screen di una corsa dal vivo
+         diventavano grafici che nessuno trovava. Disegnati qui, già aperti (Luca: «i grafici devono essere già tutti
+         aperti»), con lo stesso frammento della pagina dell'allenamento. Solo quando le serie ci sono (chartsActivity). */-->
+    <th:block th:if="${chartsActivity != null}">
+        <th:block th:replace="~{fragments/activity-charts :: charts}"></th:block>
+    </th:block>
     <th:block th:if="${workout.usesBlocks()}" th:with="current=${workout.firstUnfinishedBlock()}">
     <th:block th:each="block : ${workout.blocks()}"
               th:with="cardOpen=${!workout.isFinished() and ((openBlockId == null and block == current) or (openBlockId != null and openBlockId == block.id())

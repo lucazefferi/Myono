@@ -124,8 +124,16 @@ public class WorkoutSessionController {
     /** Il Cestino (20/11): una seduta eliminata dallo storico ci passa, e si ripristina per trenta giorni. */
     private final app.myono.service.TrashService trash;
 
-    /** Se la riga di activities di una seduta finita ha le serie: la carta dei grafici ({@link #open}). */
+    /** Se la riga di activities di una seduta finita ha le serie: i grafici ({@link #open}). */
     private app.myono.service.TelemetryQueryService telemetry;
+
+    /** L'allenamento dei grafici, per l'unità della cadenza e fino a quando restano ({@link #open}). */
+    private app.myono.service.ActivityQueryService activityQueries;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setActivityQueries(app.myono.service.ActivityQueryService activityQueries) {
+        this.activityQueries = activityQueries;
+    }
 
     /** Senza la domanda dello sforzo e senza le frasi: le prove che costruiscono il controller a mano. */
     public WorkoutSessionController(WorkoutSessionService sessions, TrainingHistoryService history,
@@ -293,8 +301,10 @@ public class WorkoutSessionController {
                             // [...] creava i grafici e tutto»): le serie stanno sulla riga di activities, da un .FIT o
                             // dagli screen caricati da qui, e questa pagina - dove portano la home e lo storico - non
                             // ne mostrava nemmeno l'ingresso. Solo quando ci sono.
-                            if (telemetry != null && telemetry.hasDetailedData(activity, userId)) {
-                                model.addAttribute("chartsOf", activity);
+                            if (telemetry != null && activityQueries != null
+                                    && telemetry.hasDetailedData(activity, userId)) {
+                                model.addAttribute("chartsActivity", activityQueries.detail(activity, userId));
+                                model.addAttribute("chartsFromPhoto", telemetry.isEstimate(activity, userId));
                             }
                             // Le calorie nella carta «Cosa hai fatto» di una registrazione dal vivo (15/11, Luca: «La
                             // pagina cosa hai fatto, la registrazione dal vivo [...] fagli mostrare le calorie»): quelle

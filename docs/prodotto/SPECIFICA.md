@@ -2754,6 +2754,10 @@ informativo senza vendor lock-in.
   > apre dalla home e dallo storico è quella della seduta, non quella dell'allenamento: i grafici scritti dagli screen o dal
   > .FIT non si vedevano. Ora la seduta finita, quando la sua riga ha le serie, ha la carta «Grafici» con «Vedi i grafici»,
   > che porta ai grafici della pagina dell'allenamento. `docs/DECISIONI.md`, 2026-12-05 (4).
+  >
+  > **[v4.716] (2026-12-05)** Al posto della carta «Vedi i grafici», i grafici sono disegnati nella pagina della seduta, già
+  > aperti, gli stessi della pagina dell'allenamento; la carta «Dall'orologio» sopra ha il testo piccolo.
+  > `docs/DECISIONI.md`, 2026-12-05 (4).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

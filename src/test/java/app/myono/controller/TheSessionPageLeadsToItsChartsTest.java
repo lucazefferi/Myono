@@ -19,12 +19,12 @@ import app.myono.view.TemplatePages;
  * il coach li ha letti, il server ne ha scritto le serie sulla riga di activities della seduta (nel registro «Charts of a
  * photo on activity …: WRITTEN (222 readings)»), e la pagina che la home e lo storico aprono - {@code /sessions/{id}} -
  * non portava ai grafici: <i>«Prima lo faceva bene [...] Caricava i dati, creava i grafici e tutto. Perché non lo fa
- * più?»</i>. I grafici li disegna {@code /activities/{id}}, e la seduta ora ci porta quando le serie ci sono.
+ * più?»</i>. Dal 05/12 la seduta li disegna lei, già aperti, con il frammento della pagina dell'allenamento.
  */
 class TheSessionPageLeadsToItsChartsTest {
 
     @Test
-    @DisplayName("una seduta finita con le serie sulla sua riga porta ai grafici; senza serie la carta non c'è")
+    @DisplayName("una seduta finita con le serie sulla sua riga ha i grafici già aperti; senza serie non ci sono")
     void theSeriesAreReachable() {
         TrackerPages pages = new TrackerPages();
         WorkoutSessionView done = TrackerPages.finita();
@@ -32,15 +32,22 @@ class TheSessionPageLeadsToItsChartsTest {
         pages.with(done);
         when(pages.activities.activityOfSession(TrackerPages.ATHLETE, done.id())).thenReturn(Optional.of(activity));
         when(pages.telemetry.hasDetailedData(activity, TrackerPages.ATHLETE)).thenReturn(true);
+        app.myono.dto.ActivityDetail detail = org.mockito.Mockito.mock(app.myono.dto.ActivityDetail.class);
+        when(detail.id()).thenReturn(activity);
+        when(detail.cadenceUnitKey()).thenReturn("cadence.unit.spm");
+        when(detail.detailKeptUntil()).thenReturn(java.time.Instant.parse("2027-06-05T00:00:00Z"));
+        when(pages.activityQueries.detail(activity, TrackerPages.ATHLETE)).thenReturn(detail);
 
         String page = main(pages.open(done.id()));
-        assertThat(TemplatePages.element(page, "class=\"card session-charts\""))
-                .contains("href=\"/activities/" + activity + "#charts\"").contains("Vedi i grafici");
+        // Già aperti, nella pagina (Luca, 05/12: «i grafici devono essere già tutti aperti»): le tele, non un collegamento.
+        assertThat(TemplatePages.element(page, "id=\"charts\""))
+                .contains("data-activity-id=\"" + activity + "\"").contains("id=\"chart-hr\"")
+                .doesNotContain("Vedi i grafici");
 
         TrackerPages without = new TrackerPages();
         without.with(done);
         when(without.activities.activityOfSession(TrackerPages.ATHLETE, done.id())).thenReturn(Optional.of(activity));
-        assertThat(main(without.open(done.id()))).doesNotContain("session-charts");
+        assertThat(main(without.open(done.id()))).doesNotContain("id=\"charts\"");
     }
 
     /** Il <main> della pagina della seduta, con il modello che il controller ha scritto. */

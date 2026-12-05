@@ -977,8 +977,8 @@ window.myonoSchermoAcceso = (function () {
 /* ---------------------------------------------------------------------------
  * Activity charts.
  *
- * Runs only on the detail page, which is the one carrying #charts with a
- * data-activity-id. The series arrive already thinned to ~1,200 points by the
+ * Runs only on a page carrying #charts with a data-activity-id: the activity page, and since
+ * 05/12 the page of a finished app session whose row has the series (fragments/activity-charts). The series arrive already thinned to ~1,200 points by the
  * server, so there is nothing to downsample here - just draw.
  *
  * Everything lives in this file rather than inline in the template so the

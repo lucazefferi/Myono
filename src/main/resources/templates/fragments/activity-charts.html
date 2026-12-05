@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  I grafici di un allenamento, secondo per secondo: la pagina dell'allenamento e, dal 05/12, la pagina di una seduta
+  dell'app unita a un orologio o con gli screen dei grafici (Luca: «i grafici devono essere già tutti aperti»). Un frammento
+  solo, perché le tele hanno gli id che app.js cerca (EveryChartOnTheWorkoutPageIsServedTest), e una seconda copia sarebbe
+  una seconda lista da tenere in pari. Vuole `chartsActivity` (ActivityDetail) e `chartsFromPhoto`.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<th:block th:fragment="charts">
+    <div class="card" th:attr="data-activity-id=${chartsActivity.id()},data-chart-src=@{/vendor/chart.min.js}"
+         id="charts">
+        <h3 th:text="#{activity.detail.charts}">Charts</h3>
+        <!--/* Una tela per grafico, con la sua riga in app.js: EveryChartOnTheWorkoutPageIsServedTest.
+             Un grafico senza valori - niente misuratore di potenza - lo toglie lo script. */-->
+        <div class="chart-box"><canvas id="chart-hr" th:attr="data-label=#{activity.chart.hr}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-pace" th:attr="data-label=#{activity.chart.pace}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-power" th:attr="data-label=#{activity.chart.power}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-cadence"
+             th:attr="data-label=#{activity.chart.cadence} + ' (' + #{${chartsActivity.cadenceUnitKey()}} + ')'"></canvas></div>
+        <div class="chart-box"><canvas id="chart-altitude" th:attr="data-label=#{activity.chart.altitude}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-vertical-oscillation"
+             th:attr="data-label=#{activity.chart.verticalOscillation}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-vertical-ratio"
+             th:attr="data-label=#{activity.chart.verticalRatio}"></canvas></div>
+        <div class="chart-box"><canvas id="chart-ground-contact"
+             th:attr="data-label=#{activity.chart.groundContact}"></canvas></div>
+        <!--/* Ricostruiti dai grafici di uno screenshot (14/10): si dice, e si dice chi li sostituisce. */-->
+        <p class="muted chart-hint" th:if="${chartsFromPhoto}" th:text="#{activity.detail.chartsFromPhoto}">
+            Rebuilt from the screenshots: shapes and values are approximate.
+        </p>
+        <p class="muted chart-hint" th:text="#{activity.detail.chartHint}">
+            Series are thinned server-side.
+        </p>
+        <p class="muted chart-hint"
+           th:text="#{activity.detail.keptUntil(${when.format(chartsActivity.detailKeptUntil(), 'dd/MM/yyyy')})}">
+            Second-by-second detail stays available until 01/01/2027.
+        </p>
+    </div>
+</th:block>
+</body>
+</html>

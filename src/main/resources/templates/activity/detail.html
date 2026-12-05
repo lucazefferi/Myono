@@ -184,36 +184,10 @@
         </p>
     </div>
 
-    <div class="card" th:if="${hasDetailedData}"
-         th:attr="data-activity-id=${activity.id()},data-chart-src=@{/vendor/chart.min.js}"
-         id="charts">
-        <h3 th:text="#{activity.detail.charts}">Charts</h3>
-        <!--/* Una tela per grafico, con la sua riga in app.js: EveryChartOnTheWorkoutPageIsServedTest.
-             Un grafico senza valori - niente misuratore di potenza - lo toglie lo script. */-->
-        <div class="chart-box"><canvas id="chart-hr" th:attr="data-label=#{activity.chart.hr}"></canvas></div>
-        <div class="chart-box"><canvas id="chart-pace" th:attr="data-label=#{activity.chart.pace}"></canvas></div>
-        <div class="chart-box"><canvas id="chart-power" th:attr="data-label=#{activity.chart.power}"></canvas></div>
-        <div class="chart-box"><canvas id="chart-cadence"
-             th:attr="data-label=#{activity.chart.cadence} + ' (' + #{${activity.cadenceUnitKey()}} + ')'"></canvas></div>
-        <div class="chart-box"><canvas id="chart-altitude" th:attr="data-label=#{activity.chart.altitude}"></canvas></div>
-        <div class="chart-box"><canvas id="chart-vertical-oscillation"
-             th:attr="data-label=#{activity.chart.verticalOscillation}"></canvas></div>
-        <div class="chart-box"><canvas id="chart-vertical-ratio"
-             th:attr="data-label=#{activity.chart.verticalRatio}"></canvas></div>
-        <div class="chart-box"><canvas id="chart-ground-contact"
-             th:attr="data-label=#{activity.chart.groundContact}"></canvas></div>
-        <!--/* Ricostruiti dai grafici di uno screenshot (14/10): si dice, e si dice chi li sostituisce. */-->
-        <p class="muted chart-hint" th:if="${chartsFromPhoto}" th:text="#{activity.detail.chartsFromPhoto}">
-            Rebuilt from the screenshots: shapes and values are approximate.
-        </p>
-        <p class="muted chart-hint" th:text="#{activity.detail.chartHint}">
-            Series are thinned server-side.
-        </p>
-        <p class="muted chart-hint"
-           th:text="#{activity.detail.keptUntil(${when.format(activity.detailKeptUntil(), 'dd/MM/yyyy')})}">
-            Second-by-second detail stays available until 01/01/2027.
-        </p>
-    </div>
+    <!--/* I grafici: un frammento solo, che usa anche la pagina della seduta dell'app (05/12, fragments/activity-charts). */-->
+    <th:block th:if="${hasDetailedData}" th:with="chartsActivity=${activity}">
+        <th:block th:replace="~{fragments/activity-charts :: charts}"></th:block>
+    </th:block>
 
     <!--/*
       ---------- i lap ----------

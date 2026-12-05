@@ -52,6 +52,9 @@ final class TrackerPages {
     final app.myono.service.ActivityService activities = mock(app.myono.service.ActivityService.class);
     /** Le serie di quella riga: nessuna, se una prova non la istruisce. */
     final app.myono.service.TelemetryQueryService telemetry = mock(app.myono.service.TelemetryQueryService.class);
+    /** L'allenamento dei grafici (05/12): un finto, con un ActivityDetail finto se una prova lo accende. */
+    final app.myono.service.ActivityQueryService activityQueries = mock(app.myono.service.ActivityQueryService.class,
+            org.mockito.Mockito.RETURNS_DEEP_STUBS);
     final WorkoutSessionController controller;
 
     TrackerPages() {
@@ -62,6 +65,7 @@ final class TrackerPages {
         controller = new WorkoutSessionController(sessions, mock(TrainingHistoryService.class), current,
                 watchLaps, plans, activities);
         controller.setTelemetry(telemetry);
+        controller.setActivityQueries(activityQueries);
     }
 
     /** Questa seduta, per il servizio finto: quella che {@code find} restituisce. */

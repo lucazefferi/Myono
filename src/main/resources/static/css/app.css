@@ -2873,8 +2873,10 @@ input[type="file"] {
   color: var(--mut2);
 }
 /* La carta «Dall'orologio» di una seduta a blocchi finita: un riquadro come gli altri, le frasi una sotto l'altra. */
-.watch-card .watch-card-title { margin: 0 0 4px; }
-.watch-card p { margin: 4px 0 0; }
+/* «Dall'orologio» piccolina (Luca, 05/12: «la scritta dall'orologio falla piccolina»): sotto ci sono i grafici, e la carta
+   dice solo da dove vengono i numeri. */
+.watch-card .watch-card-title { margin: 0 0 4px; font-size: 15px; }
+.watch-card p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--mut); }
 /* La «×» al posto del numero di una serie aggiunta per sbaglio (08/10): senza faccia di bottone - l'antenato e :active nel selettore,
    perche' button[class] da' a ogni bottone con una classe la faccia metallica e vale quanto button.session-row-x - nel rosso di
    «attenzione» e grande quanto il numero. Alta quanto la riga, perche' il dito la trovi: e' il bersaglio, e il numero che sostituisce no. */

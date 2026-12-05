@@ -626,7 +626,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 - 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
-- 2026-12-05 (4) — I grafici di una seduta dell'app: la sua pagina porta a quelli scritti dagli screen o dal .FIT
+- 2026-12-05 (4) — I grafici di una seduta dell'app: disegnati già aperti nella sua pagina, dagli screen o dal .FIT
 - 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
 - 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
 - 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
@@ -58410,7 +58410,7 @@ myono+suunto ecc»*):
 - **Il nativo non è compilato qui** (né Swift né Kotlin): arriva con la build nuova dell'app, e lo si prova su un telefono
   vero (`OPERAZIONI.md` §6.1sexies).
 
-## 2026-12-05 (4) — I grafici di una seduta dell'app: la sua pagina porta a quelli scritti dagli screen o dal .FIT
+## 2026-12-05 (4) — I grafici di una seduta dell'app: disegnati già aperti nella sua pagina, dagli screen o dal .FIT
 
 **Il difetto.** Davide, la sera del 05/12, ha caricato in chat gli screen dei grafici della corsa delle 15:53, registrata dal
 vivo e unita a un allenamento di Salute («Corsa 15:53 · MYONO+SALUTE»). Il coach li ha letti, e il server ne ha scritto le
@@ -58423,14 +58423,18 @@ più?»*. Prima la corsa arrivava solo dall'orologio, era una riga senza seduta 
 registra dal vivo (e dal 04/12 gli screen vanno sulla corsa dal vivo, (13) del 04/12) le serie finivano su una pagina che non
 si apre. Il «battito dal telefono» dello stesso giorno ((3)) non c'entra: la serie è stata scritta.
 
-**Cosa cambia.** Una seduta finita la cui riga di activities ha le serie mostra la carta «Grafici», sotto «Dall'orologio», con
-«Vedi i grafici» verso `/activities/{id}#charts` (`WorkoutSessionController.open`, `chartsOf`; `TelemetryQueryService`
-con un setter, come `PlanFeatures`). Vale per ogni seduta dell'app con le serie: la corsa dal vivo, le ripetute, la palestra
-unita a un `.FIT`. Senza serie la carta non c'è. Prova: `TheSessionPageLeadsToItsChartsTest`, vista rossa togliendo la riga.
+**Cosa cambia.** Una seduta finita la cui riga di activities ha le serie disegna i grafici nella sua pagina, sotto
+«Dall'orologio», **già aperti**: lo stesso frammento della pagina dell'allenamento (`fragments/activity-charts.html`, che
+usano tutte e due), con l'`ActivityDetail` della riga per l'unità della cadenza e la data fino a cui restano
+(`WorkoutSessionController.open`, `chartsActivity`; `TelemetryQueryService` e `ActivityQueryService` con un setter, come
+`PlanFeatures`). La prima versione, lo stesso giorno, metteva una carta «Vedi i grafici» verso `/activities/{id}#charts`;
+Luca: *«No i grafici devono essere già tutti aperti e la scritta dall'orologio falla piccolina»*. Così la carta
+«Dall'orologio» ora ha il testo piccolo (13 px, colore attenuato): dice da dove vengono i numeri, i grafici sotto sono la
+cosa da guardare. Vale per ogni seduta dell'app con le serie: la corsa dal vivo, le ripetute, la palestra unita a un `.FIT`.
+Senza serie i grafici non ci sono. Prova: `TheSessionPageLeadsToItsChartsTest`, vista rossa togliendo `chartsActivity` dal
+controller; `EveryChartOnTheWorkoutPageIsServedTest` ora legge le tele dal frammento.
 
 **Cosa non si fa, di proposito.**
-- **I grafici non si disegnano dentro la pagina della seduta**: la carta dei grafici vuole l'unità della cadenza e la data di
-  scadenza dell'attività (`ActivityDetail`), e copiarla qui sarebbe la seconda copia di un disegno. Un collegamento basta, e
-  se Luca li vuole lì è un lavoro suo.
+- **Una copia sola del disegno**: il frammento è uno, e `app.js` disegna qualunque pagina abbia `#charts`.
 - **Le serie già scritte restano dove sono**: quelle di Davide del 05/12 ci sono già, e la carta compare da sé al rilascio;
   non serve ricaricare gli screen.
