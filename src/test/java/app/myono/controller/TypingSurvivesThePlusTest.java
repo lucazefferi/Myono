@@ -142,35 +142,29 @@ class TypingSurvivesThePlusTest {
         verify(plans, never()).addSet(any(), any(), any());
     }
 
+    /**
+     * Dal 04/12 (DA-FARE §120) la pagina è la bozza: nessuna carta si salva da sola, nessun comando del server dentro (lo
+     * script lo fermerebbe e aprirebbe la scelta), e l'Invio in un campo apre «Dove vanno le modifiche?» (app.js, «Una scheda
+     * in bozza»). Le strade sopra restano per una pagina aperta prima del rilascio. Ogni modulo che parte da solo - il titolo -
+     * resta in fila.
+     */
     @Test
-    @DisplayName("nella pagina l'Invio salva, i comandi saltano la validazione, e tutto va in fila")
+    @DisplayName("nella pagina la bozza non ha comandi del server, e ogni modulo che parte da solo è in fila")
     void theMarkupSavesOnEnterAndQueues() {
         TrainingPlanView plan = GymPages.forzaA();
         String page = GymPages.planPage(new GymPages.Server().open(plan, null));
 
-        Matcher cards = Pattern.compile("<form[^>]*data-plan-line[^>]*>").matcher(page);
-        int seen = 0;
-        while (cards.find()) {
-            seen++;
-            String form = TemplatePages.whole(page, cards.start());
-            Matcher first = Pattern.compile("<button[^>]*type=\"submit\"[^>]*>").matcher(form);
-            assertThat(first.find()).isTrue();
-            assertThat(first.group()).as("il primo invio della carta e' il salva").doesNotContain("name=\"command\"");
-            Matcher commands = Pattern.compile("<button[^>]*name=\"command\"[^>]*>").matcher(form);
-            int commanded = 0;
-            while (commands.find()) {
-                commanded++;
-                assertThat(commands.group()).as("un comando non lo ferma un campo storto").contains("formnovalidate");
-            }
-            assertThat(commanded).as("+ Aggiungi serie e una X per serie").isEqualTo(1 + 3);
-            assertThat(cards.group()).contains("hx-sync=\"closest main:queue all\"");
-        }
-        assertThat(seen).as("una carta per esercizio").isEqualTo(plan.exercises().size());
+        assertThat(page).as("nessuna carta con un modulo suo").doesNotContain("data-plan-line");
+        String draft = TemplatePages.element(page, "id=\"palestra\"");
+        assertThat(draft).isNotEmpty().doesNotContain("name=\"command\"").doesNotContain("hx-post");
 
         Matcher forms = Pattern.compile("<form[^>]*hx-post[^>]*>").matcher(page);
+        int seen = 0;
         while (forms.find()) {
+            seen++;
             assertThat(forms.group()).as("ogni modulo della scheda e' in fila: " + forms.group())
                     .contains("hx-sync=\"closest main:queue all\"");
         }
+        assertThat(seen).as("almeno il titolo").isPositive();
     }
 }

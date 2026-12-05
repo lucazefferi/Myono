@@ -1065,6 +1065,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (16) — Una tessera sola per scegliere una disciplina: la foto, il nome, sedici punti fra l'una e l'altra
 - 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
 - 2026-12-04 (19) — «Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: il secondo lotto dei moduli a passi
+- 2026-12-04 (20) — La scheda di palestra salvata è una bozza fino a «Salva modifiche», come quelle a blocchi
 
 ### Mobile e integrazioni
 
@@ -58147,7 +58148,7 @@ l'ordine nuovo (`plan-rows-moved`, che i due moduli dei blocchi e degli esercizi
 salvata compare «Salva modifiche», con la scelta «Applica a questa» o «Crea una nuova», come per ogni altro cambio. Un tocco
 sulla presa non apre la riga. Con una riga sola, e senza script, la presa non c'è.
 
-**Non fatto, di proposito.** La scheda di palestra salvata resta con «Riordina», che già trascina: le sue carte si salvano una
+**Non fatto, di proposito.** ~~La scheda di palestra salvata resta con «Riordina», che già trascina~~ (superato dal (20), lo stesso giorno: la sua bozza ha la presa come la creazione): le sue carte si salvano una
 per una, e la bozza fino a «Salva modifiche» è DA-FARE §120. «Riordina» resta anche sulla scheda a blocchi salvata, come strada
 senza script; con lo script è un secondo modo di fare la stessa cosa, e si può togliere se Luca lo vuole.
 
@@ -58215,3 +58216,68 @@ comando, di proposito: è la regola dei fogli a passi (`src/main/resources/CLAUD
 
 **Prove** (vista rossa togliendo la freccia): `ThePlansPagesRenderTest.theOtherStepFormsLookLikeTheEntrance`. Nel browser col dito, in
 Bento e Galassia a 360: la freccia che c'è dal secondo passo e torna al primo, «Avanti» fermo, la pastiglia accesa.
+
+## 2026-12-04 (20) — La scheda di palestra salvata è una bozza fino a «Salva modifiche», come quelle a blocchi
+
+Luca, 04/12, per *«tutte le schede in app, anche schede palestra»*: *«un bottone "salva modifiche" che appare solo quando si
+modifica qualcosa, salvando deve chiedere se crearne una nuova con le modifiche o applicare le modifiche a quella»*; il 04/12 sera,
+*«Fai 121, 120, ora»* (DA-FARE §120).
+
+**Cosa c'era prima.** Le schede a blocchi erano una bozza dal mattino (3); la palestra no. Ogni carta era un modulo che si salvava
+da solo uscendo da un campo (dal 05/10), e «+ Aggiungi serie», la X di una serie, «+ Aggiungi esercizio» e la X di un esercizio
+erano comandi del server: ogni cambio era già scritto, e non c'era il modo di farne una copia con le modifiche.
+
+**Cosa cambia.** Gli esercizi della scheda salvata sono l'editor della creazione (`plan-create :: exerciseEditor`, estratto dal passo
+«Scheda»): le righe strette con il nome e le serie, una carta aperta alla volta, «+ Aggiungi esercizio» dal catalogo, il nome che
+sceglie un altro esercizio (è «Sostituisci» dentro la bozza), le serie, e il trend dei carichi in ogni carta, come prima. Niente
+parte da solo: al primo cambio la barra «Salva modifiche», e il foglio delle schede a blocchi, «Applica a questa scheda» o «Crea una
+nuova scheda». La pagina manda la scheda intera a `POST /plans/{id}/gym`:
+- **«Applica»** (`TrainingPlanService.rewriteGym`) la riscrive per id: una voce che torna con il suo id lo tiene - la storia dei
+  carichi, il collegamento al catalogo (`CatalogLink.follow`, che toglie il passo del coach se l'esercizio cambia), la lettura del
+  carico -; una riga senza id, o con un id già usato o di un'altra scheda, è una voce nuova, e prende i chili dell'ultima volta
+  nelle serie vuote come il «+» di prima; una voce che il modulo non porta se ne va; l'ordine è quello della pagina. Lo stesso per
+  le serie di una voce, e almeno una resta. Tutto o niente con i limiti di `saveAll` (`refusalOf`), e almeno un esercizio
+  (`plan.refused.keepOne`).
+- **«Crea»** (`copyGym`) fa nascere una scheda con quello che c'è nella pagina, con le regole e il tetto della creazione
+  (`createStarted`), e ci porta; quella aperta resta com'era. Prima passa dai limiti di «Applica»: la creazione legge un numero
+  fuori misura come «niente», e la copia avrebbe perso un carico scritto male invece di dirlo (trovato rileggendo il diff).
+- **Un rifiuto** torna alla scheda com'era scritta (`SavedGymDraft.typed`), con la frase in cima e la carta respinta aperta
+  (`draftOpen`). Con lo script un carico fuori misura lo ferma già il browser: allora il foglio della scelta si chiude, o restava
+  sopra alla frase e al campo acceso, e l'atleta non vedeva niente.
+
+Le carte con i loro id le legge la vista della scheda (`TrainingPlanView.gymDraft()`, `SavedGymDraft`), non il controller: il
+frammento della scheda lo rendono anche le risposte ai comandi, e ognuna l'avrebbe dovuto ricordare (le prove lo hanno mostrato:
+cinque si fermavano su un `draft` vuoto).
+
+**Due difetti trovati con il dito.**
+- **La pagina si fermava al primo carico scritto.** L'osservatore che fa uscire la barra dopo un comando senza un campo (3) guardava
+  ogni cambio dell'elenco e mandava un `input`; nella palestra l'`input` riscrive il sommario della carta, che è un cambio
+  dell'elenco: un giro senza fine. Ora guarda solo le righe aggiunte o tolte (`static/CLAUDE.md`).
+- **«+ Aggiungi serie» e «+ Aggiungi esercizio» non facevano niente** sulla scheda salvata: gli stampi `<template>` che lo script
+  clona erano nel passo della creazione, fuori dall'editor. Ora stanno nell'editor (`PlanAddExerciseTest`, vista rossa con gli
+  stampi fuori).
+
+**Cosa non si fa, e perché.**
+- **La riga chiusa dice il nome e le serie, non la prima** («4 serie», non «4 serie · 8 × 60 kg» del (6)): è la riga della
+  creazione, che lo script aggiorna mentre si scrive; la prima serie si legge aprendo.
+- **«Sostituisci», il foglio degli esercizi simili, non è nella bozza**: un esercizio si cambia con i cursori accanto al nome, cioè
+  il catalogo con i filtri (Zona, Attrezzo, Tipo). Il foglio dei simili sceglieva sul server, su una carta salvata; portarlo nella
+  bozza vuol dire farlo scrivere nella carta, ed è una domanda per Luca, non un pezzo di questo lavoro.
+- **La X di un esercizio non chiede più prima**: nella bozza non si scrive niente fino a «Salva modifiche», e «Annulla» della barra
+  rimette tutto.
+- **Le strade di una carta restano**, per una pagina aperta prima del rilascio (`…/save` con le carte e i comandi, `…/exercises`,
+  `…/exercises/{id}/delete`), con le loro risposte e le loro prove; si tolgono al rilascio dopo (DA-FARE §120.1). Il titolo si
+  salva ancora da solo, come prima.
+- **«Riordina»** resta la sua vista, come prima. Con lo script le righe della bozza si trascinano anche dalla presa del (14), che
+  arriva con l'editor della creazione: lo spostamento è un cambio come gli altri, e va con «Salva modifiche».
+
+**Prove**: `AGymScheduleIsSavedWholeTest` (tenere, togliere, aggiungere, riordinare, l'id doppio e quello estraneo, le serie per
+id - vista rossa senza il riordino e senza il controllo dell'id doppio -; il rifiuto che non scrive niente; i chili dell'ultima
+volta solo sulla voce nuova, vista rossa senza; «Crea» che rifiuta come «Applica», vista rossa senza il controllo); `ThePlanSheetComesBackAsTypedTest.aRefusedDraftComesBackAsTyped` (vista rossa
+senza la bozza scritta); `ThePlanIsEditedWhereItIsReadTest.thePageIsTheForm`, `AGymScheduleReadsInRowsTest`, `UnbornPlanTest`,
+`ThePlanReadsItsNumbersTest`, `ThePlanSaysWhereItHurtsTest`, `PlanAddExerciseTest`, `AnExerciseShowsItsPhotosTest`,
+`TheLoadTrendOpensFromTheCardTest`, `TypingSurvivesThePlusTest`, `ANameFieldOffersTheCatalogueTest`, `EveryTapIsFeltTest`,
+`SaveFloatTest`, `TheCatalogSheetTest`, `TheReplaceSheetOpensBothWaysTest` e `TheLibraryTakesAFingerTest` spostate sulla bozza. Nel browser, a 390 in
+Bento e Galassia, con il dito: la barra al primo cambio, «Applica» scrive 105 kg e lo ritrova, «Crea» porta a una scheda nuova con
+due esercizi e lascia la vecchia con tre, una serie e un esercizio dal catalogo aggiunti e salvati, 5000 kg fermato con la frase
+sotto al campo, il trend che si apre.

@@ -100,35 +100,44 @@ class ThePlanSheetComesBackAsTypedTest {
                 .doesNotContainKey("savedKey");
     }
 
+    /**
+     * La bozza della scheda salvata (04/12, DA-FARE §120): «Applica a questa» respinto torna alla scheda con la frase in cima,
+     * la bozza com'era scritta - il 5000 compreso - e la carta respinta aperta; le altre carte come il modulo le portava.
+     */
     @Test
-    @DisplayName("la pagina disegna la carta com'era scritta, con la frase dentro, e le altre come sono salvate")
-    void theCardIsDrawnAsTyped() {
+    @DisplayName("«Applica a questa» respinto: la bozza torna com'era scritta, la frase in cima e la carta respinta aperta")
+    void aRefusedDraftComesBackAsTyped() {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.forzaA();
         UUID squat = plan.exercises().get(0).id();
-        Map<String, Object> flash = new HashMap<>();
-        flash.put("builderError", "plan.refused.weight");
-        flash.put("planTyped", typed(plan));
-        flash.put("refusedExerciseId", squat);
-        String page = GymPages.planPage(server.open(plan, null, flash));
+        PlanSaveForm form = typed(plan);
+        PlanSaveForm.ExerciseRow bench = new PlanSaveForm.ExerciseRow();
+        bench.setId(plan.exercises().get(1).id());
+        bench.setName("Panca piana");
+        form.getExercises().add(0, bench);
+        when(server.plans.rewriteGym(GymPages.ATHLETE, plan.id(), form)).thenReturn(
+                Optional.of(new TrainingPlanService.Refusal("plan.refused.weight", squat)));
 
-        String card = TemplatePages.element(page, "id=\"exercise-" + squat + "\"");
-        assertThat(card).isNotEmpty();
-        assertThat(TemplatePages.element(card, "plan-line-error"))
-                .as("la frase nella carta, con il tetto che il server applica")
-                .contains("fino a " + app.myono.dto.SetFields.MAX_WEIGHT_KG.toPlainString() + " kg");
-        assertThat(page.substring(0, page.indexOf("plan-read-list")))
-                .as("e non anche in cima: e' di questa carta").doesNotContain("fino a 1000 kg");
-        assertThat(textOf(card, "exercises[0].name")).isEqualTo("Squat bulgaro");
-        assertThat(valueOf(card, "exercises[0].sets[0].weightKg")).as("il 5000 torna").isEqualTo("5000");
-        assertThat(valueOf(card, "exercises[0].sets[1].weightKg")).isEqualTo("60");
+        RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
+        assertThat(server.controller.saveGymDraft(plan.id(), form, "this", flash))
+                .isEqualTo("redirect:/plans/" + plan.id() + "#plan-read");
+        Map<String, Object> after = new HashMap<>(flash.getFlashAttributes());
+        assertThat(after).containsEntry("builderError", "plan.refused.weight").containsEntry("draftOpen", 1)
+                .as("niente «Scheda salvata» su un salva che non ha scritto niente").doesNotContainKey("savedKey");
 
-        String bench = TemplatePages.element(page, "id=\"exercise-" + plan.exercises().get(1).id() + "\"");
-        assertThat(textOf(bench, "exercises[0].name")).as("le altre carte ci sono, come sono salvate")
-                .isEqualTo("Panca piana");
-        assertThat(valueOf(bench, "exercises[0].sets[0].weightKg")).isEqualTo("60");
-        assertThat(TemplatePages.element(page, "page-title")).as("il titolo e' quello salvato")
-                .contains(plan.name());
+        String page = GymPages.planPage(server.open(plan, null, after));
+        assertThat(TemplatePages.element(page, "data-arrive-here")).contains("fino a 1000 kg");
+        String draft = TemplatePages.element(page, "id=\"palestra\"").replaceAll("(?s)<template.*?</template>", "");
+        assertThat(valueOf(draft, "exercises[1].name")).isEqualTo("Squat bulgaro");
+        assertThat(valueOf(draft, "exercises[1].sets[0].weightKg")).as("il 5000 torna").isEqualTo("5000");
+        assertThat(valueOf(draft, "exercises[1].sets[1].weightKg")).isEqualTo("60");
+        assertThat(valueOf(draft, "exercises[1].id")).isEqualTo(squat.toString());
+        assertThat(valueOf(draft, "exercises[0].name")).as("l'ordine del modulo").isEqualTo("Panca piana");
+        assertThat(draft.split("<details class=\"plan-create-exercise-card\"", -1)[2]).as("la carta respinta, aperta")
+                .startsWith(" data-plan-create-exercise-row open");
+        assertThat(draft.split("<details class=\"plan-create-exercise-card\"", -1)[1]).as("l'altra chiusa")
+                .doesNotStartWith(" data-plan-create-exercise-row open");
+        assertThat(TemplatePages.element(page, "page-title")).as("il titolo e' quello salvato").contains(plan.name());
     }
 
     @Test
@@ -163,10 +172,8 @@ class ThePlanSheetComesBackAsTypedTest {
         server.controller.save(plan.id(), title, null, "true", new ExtendedModelMap(),
                 new RedirectAttributesModelMap(), titled);
         assertThat(titled.getHeader("HX-Retarget")).isEqualTo("#plan-title-error");
-
-        // E i due posti ci sono, sulla pagina: un legame fra due file si prova sui due lati.
-        String page = GymPages.planPage(server.open(plan, null));
-        assertThat(page).contains("id=\"exercise-" + squat + "-error\"").contains("id=\"plan-title-error\"");
+        // Dal 04/12 la pagina nuova non ha più questi posti: la bozza si salva intera (aRefusedDraftComesBackAsTyped). La
+        // strada resta per una pagina aperta prima del rilascio, che li ha.
     }
 
     @Test
@@ -175,13 +182,12 @@ class ThePlanSheetComesBackAsTypedTest {
         GymPages.Server server = new GymPages.Server();
         TrainingPlanView plan = GymPages.daLeggere();
         String page = GymPages.planPage(server.open(plan, null));
-        String panca = TemplatePages.element(page, "id=\"exercise-" + plan.exercises().get(0).id() + "\"");
-        String squat = TemplatePages.element(page, "id=\"exercise-" + plan.exercises().get(1).id() + "\"");
+        String draft = TemplatePages.element(page, "id=\"palestra\"");
 
-        assertThat(valueOf(panca, "exercises[0].sets[0].weightKg")).isEqualTo("60");
-        assertThat(valueOf(panca, "exercises[0].sets[1].weightKg")).isEqualTo("62,5");
-        assertThat(valueOf(squat, "exercises[0].sets[0].weightKg")).isEqualTo("102,5");
-        assertThat(valueOf(panca, "exercises[0].sets[0].restSeconds")).isEqualTo("90");
-        assertThat(valueOf(squat, "exercises[0].sets[1].restSeconds")).as("senza recupero").isNullOrEmpty();
+        assertThat(valueOf(draft, "exercises[0].sets[0].weightKg")).isEqualTo("60");
+        assertThat(valueOf(draft, "exercises[0].sets[1].weightKg")).isEqualTo("62,5");
+        assertThat(valueOf(draft, "exercises[1].sets[0].weightKg")).isEqualTo("102,5");
+        assertThat(valueOf(draft, "exercises[0].sets[0].restSeconds")).isEqualTo("90");
+        assertThat(valueOf(draft, "exercises[1].sets[1].restSeconds")).as("senza recupero").isNullOrEmpty();
     }
 }

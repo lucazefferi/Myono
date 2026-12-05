@@ -206,8 +206,9 @@ class EveryTapIsFeltTest {
         app.myono.dto.PlanExerciseView bench = new app.myono.dto.PlanExerciseView(java.util.UUID.randomUUID(),
                 "Panca piana con bilanciere", null, java.util.List.of(GymPages.serie(1, "8", "60", 90)),
                 "Barbell_Bench_Press_-_Medium_Grip");
+        // Dal 04/12 (DA-FARE §120) la carta della bozza: «Sostituisci» è il catalogo della carta, che non è un hx-get.
         String card = TemplatePages.element(GymPages.planPage(new GymPages.Server().open(GymPages.scheda("Spinta", bench),
-                null)), "plan-read-item");
+                null)), "class=\"plan-create-exercise-card\"");
         java.util.regex.Matcher door = java.util.regex.Pattern.compile("<(a|button)\\s[^>]*hx-get[^>]*>").matcher(card);
         int doors = 0;
         while (door.find()) {
@@ -219,6 +220,6 @@ class EveryTapIsFeltTest {
                     || pieces.contains("." + c));
             assertThat(taken).as("batte: " + door.group()).isTrue();
         }
-        assertThat(doors).as("il trend e «Sostituisci»").isEqualTo(2);
+        assertThat(doors).as("il trend").isEqualTo(1);
     }
 }

@@ -25,12 +25,11 @@ import org.junit.jupiter.api.Test;
  * <p>Quello che resta da tenere fermo è meno e più importante: che il comando sia <b>un invio
  * solo</b>, che <b>non butti via quello che è già scritto nella scheda</b>, e che non torni nessun
  * campo da riempire prima di avere la carta. Dal 05/10 la scheda si modifica dove si legge, e la
- * carta nuova è una carta come le altre, da scrivere dove sta.
+ * carta nuova è una carta come le altre, da scrivere dove sta. Dal 04/12 (DA-FARE §120) la scheda salvata è una bozza fino
+ * a «Salva modifiche», e il «+» è quello della creazione: la carta nasce sulla pagina, e non si salva niente prima.
  */
 class PlanAddExerciseTest {
 
-    private static final Path BUILDER =
-            Path.of("src/main/resources/templates/fragments/plan-builder.html");
     private static final Path CONTROLLER =
             Path.of("src/main/java/app/myono/controller/TrainingPlanController.java");
 
@@ -42,96 +41,6 @@ class PlanAddExerciseTest {
         return markup.replaceAll("(?s)<!--.*?-->", "");
     }
 
-    /** Solo il comando, dal suo tag alla sua chiusura. */
-    private static String command(String markup) {
-        int start = markup.indexOf("<form class=\"plan-add-new\"");
-        assertThat(start).as("il comando esiste").isGreaterThan(0);
-        return markup.substring(start, markup.indexOf("</form>", start));
-    }
-
-    @Test
-    @DisplayName("il comando sta in fondo alla lista degli esercizi, dentro la sua carta")
-    void itSitsAtTheFootOfTheList() throws IOException {
-        String markup = read(BUILDER);
-        int list = markup.indexOf("class=\"plan-read-list");
-        int add = markup.indexOf("class=\"plan-add-new\"");
-
-        assertThat(list).isGreaterThanOrEqualTo(0);
-        assertThat(add).as("dopo la lista: e' li' che l'esercizio nuovo comparira'").isGreaterThan(list);
-    }
-
-    /**
-     * <b>Niente da compilare.</b> Nessun campo del nome, nessuna nota, nessuna riga di serie da
-     * comporre: il comando manda una richiesta vuota e la carta torna già fatta.
-     */
-    @Test
-    @DisplayName("nessun campo da riempire prima di avere la carta")
-    void thereIsNothingToFillIn() throws IOException {
-        String comando = command(withoutComments(read(BUILDER)));
-
-        assertThat(comando)
-                .as("un bottone che manda")
-                .contains("type=\"submit\"")
-                .as("e nient'altro dentro")
-                .doesNotContain("<input")
-                .doesNotContain("<textarea")
-                .doesNotContain("<template");
-    }
-
-    /**
-     * <b>Non butta via la scheda scritta.</b> La risposta rimpiazza la scheda intera, e un numero
-     * appena scritto è ancora solo nel campo. Non serve portarselo dietro: lasciare il campo per
-     * premere qui è un {@code change}, che salva la sua carta, e tutte le richieste della pagina sono
-     * in fila ({@code hx-sync}), quindi questa parte dopo quel salvataggio e la scheda che torna lo
-     * ha già. Fino al 05/10 il comando portava i campi del foglio con sé ({@code hx-include}) e il
-     * controller li salvava prima di aggiungere.
-     */
-    @Test
-    @DisplayName("premere qui non butta via quello che e' stato scritto nella scheda")
-    void itComesAfterWhatWasTyped() throws IOException {
-        String markup = withoutComments(read(BUILDER));
-        assertThat(command(markup))
-                .as("in fila dopo i salvataggi delle carte")
-                .contains("hx-sync=\"closest main:queue all\"")
-                .as("e rimpiazza la scheda, che e' quello che torna con la carta nuova dentro")
-                .contains("hx-target=\"#plan-builder\"");
-        assertThat(markup).as("le carte si salvano lasciando un campo (la fila comune la prova TypingSurvivesThePlusTest)")
-                .contains("hx-trigger=\"change, catalog-picked, submit\"");
-
-        String controller = read(CONTROLLER).replaceAll("(?s)/\\*.*?\\*/", "");
-        int method = controller.indexOf("public String addExercise(");
-        assertThat(method).isGreaterThan(0);
-        assertThat(controller.substring(method, controller.indexOf(") {", method)))
-                .as("e non legge campi: un secondo posto da cui si scrive la scheda sarebbe un'altra regola")
-                .doesNotContain("PlanSaveForm");
-    }
-
-    /**
-     * Il bottone pieno del tracker, «Aggiungi un esercizio», con le sue classi ({@code .plan-new}, il «+» che è un buco
-     * nell'accento): la scheda si disegna come l'allenamento, e Luca, 05/10, ha detto «procedi» anche su questo. La
-     * mattina era un bottone secondario (il mock), perché in cima c'era già «Esegui scheda» pieno.
-     */
-    @Test
-    @DisplayName("e' il bottone pieno del tracker, con le stesse classi")
-    void itIsTheTrackersButton() throws IOException {
-        String markup = withoutComments(read(BUILDER));
-        String tracker = withoutComments(Files.readString(Path.of("src/main/resources/templates/fragments/workout-tracker.html"),
-                StandardCharsets.UTF_8));
-        String button = "<button class=\"plan-new plan-add-open\" type=\"submit\"";
-        assertThat(command(markup)).contains(button).contains("class=\"plan-new-plus\"").contains("class=\"plan-add-title\"")
-                .as("dal 25/11 apre il catalogo con i filtri").contains("data-catalog-open=@{/esercizi/scegli(modo='tanti')}");
-        assertThat(tracker).as("lo stesso del tracker").contains(button)
-                .contains("data-catalog-open=@{/esercizi/scegli(modo='tanti')}");
-    }
-
-    /**
-     * E lo stesso bottone pieno nella creazione guidata (Luca, 05/10: <i>«bottone pieno anche nella creazione
-     * guidata»</i>), dove era il secondario con il bordo. Il titolo senza {@code .plan-add-title}: quella classe porta i
-     * 20 punti di quando era un {@code <h2>}, e li perde solo dentro al modulo {@code .plan-add-new} - qui uscirebbe piu'
-     * grande di «Crea scheda» sotto. Che la classe non ci sia lo dice il markup; che un titolo senza classe prenda la
-     * misura del bottone, 15 come «Crea scheda», lo dice la cascata. E al tetto degli esercizi il bottone spento si vede
-     * spento.
-     */
     @Test
     @DisplayName("nella creazione guidata «+ Aggiungi esercizio» e' lo stesso bottone pieno, con il titolo nella sua misura")
     void theWizardHasTheSameFilledButton() throws IOException {
@@ -200,12 +109,25 @@ class PlanAddExerciseTest {
                 .contains("nuova.classList.add('is-arrived')");
     }
 
-    /** Senza JavaScript resta un {@code <form>} vero che posta dove dice. */
+    /**
+     * Sulla scheda salvata, dal 04/12 (DA-FARE §120): il «+ Aggiungi esercizio» della creazione, dentro alla bozza - apre il
+     * catalogo con i filtri e la carta nasce sulla pagina, senza andare al server; si salva con «Salva modifiche». Il comando
+     * di prima, che creava la carta sul server, non c'e' piu' sulla pagina (la sua strada resta per una pagina aperta prima).
+     */
     @Test
-    @DisplayName("funziona anche senza script")
-    void itWorksWithoutScripting() throws IOException {
-        assertThat(command(withoutComments(read(BUILDER))))
-                .contains("method=\"post\"")
-                .contains("th:action=\"@{'/plans/' + ${plan.id()} + '/exercises'}\"");
+    @DisplayName("sulla scheda salvata e' il bottone pieno della creazione, nella bozza, e non va al server")
+    void theSavedPlanAddsLikeTheWizard() {
+        String page = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
+        String draft = TemplatePages.element(page, "id=\"palestra\"");
+        int list = draft.indexOf("data-plan-create-exercise-list");
+        int add = draft.indexOf("data-plan-create-add-exercise");
+        assertThat(add).as("dopo la lista").isGreaterThan(list).isGreaterThan(0);
+        String button = draft.substring(draft.lastIndexOf("<button", add), draft.indexOf("</button>", add));
+        assertThat(button).contains("type=\"button\"").contains("class=\"plan-new plan-create-add-exercise\"")
+                .contains("data-catalog-open=\"/esercizi/scegli?modo=tanti\"");
+        assertThat(page).doesNotContain("class=\"plan-add-new\"");
+        // Gli stampi che lo script clona stanno nell'editor, non nel passo della creazione: fuori, sulla scheda salvata «+ Aggiungi
+        // serie» e «+ Aggiungi esercizio» non trovavano niente da clonare (04/12, visto con il dito).
+        assertThat(draft).contains("<template data-plan-create-exercise-template>").contains("<template data-plan-create-set-template>");
     }
 }

@@ -269,10 +269,9 @@ class SaveFloatTest {
                     .contains("id=\"" + page.formId() + "\"");
         }
 
-        // LA SCHEDA PALESTRA NON HA UN SALVA DELLA SCHEDA INTERA, e questa e' la riga che lo dice a voce
-        // alta: dal 05/10 si modifica dove si legge e ogni carta si salva da sola uscendo da un campo
-        // (ThePlanIsEditedWhereItIsReadTest). La barra c'e' solo in «Riordina», come nella libreria -
-        // «stessa logica e stile che c'e' qui» (Luca, 05/10) - e guarda il modulo dell'ordine.
+        // LA SCHEDA PALESTRA: dal 05/10 al 04/12 ogni carta si salvava da sola e la barra c'era solo in «Riordina»; dal 04/12
+        // (DA-FARE §120) la scheda è una bozza, e la barra guarda anche lei (#palestra), con la scelta «Applica» / «Crea».
+        // Il vecchio salva della scheda intera (#plan-save, il foglio di prima del 05/10) non torna.
         String planPage = withoutMarkupComments(read(
                 Path.of("src/main/resources/templates/plan/index.html")));
         String planBuilder = withoutMarkupComments(read(
@@ -280,9 +279,10 @@ class SaveFloatTest {
         assertThat(planPage + planBuilder)
                 .as("niente salva della scheda intera")
                 .doesNotContain("id=\"plan-save\"", "plan-save-bar", "#{plan.saveAll}");
-        assertThat(planBuilder.split("save-bar :: floating", -1)).as("una barra sola, quella di «Riordina»").hasSize(2);
+        assertThat(planBuilder.split("save-bar :: floating", -1)).as("due barre: «Riordina» e la bozza").hasSize(3);
         assertThat(planBuilder).contains("~{fragments/save-bar :: floating('plan-exercise-order')}")
-                .contains("id=\"plan-exercise-order\"");
+                .contains("id=\"plan-exercise-order\"")
+                .contains("~{fragments/save-bar :: floating('palestra')}").contains("id=\"palestra\"");
 
         // E IL PROFILO NEMMENO, dal taglio 9 (27/09): era un modulo lungo tre schermate con la barra;
         // ora ogni cosa si cambia nel suo foglio, e ogni foglio ha il suo salva in fondo. Una barra che

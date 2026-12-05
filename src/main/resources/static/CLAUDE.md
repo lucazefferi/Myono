@@ -175,6 +175,11 @@ is the cause; the meta tag is not.
 suo posto). Un comando che deve restare fermo in fondo a un passo fatto di un fieldset ha il fieldset in `display: contents` mentre
 lo script mostra i passi (`.plan-create-wizard.is-stepped`), o sta fuori dal fieldset.
 
+**Un `MutationObserver` che reagisce a un cambio che lui stesso provoca gira per sempre, e la pagina si ferma** (04/12, la bozza
+della palestra): «Salva modifiche» guardava l'elenco delle carte per i comandi senza un campo, e a ogni cambio mandava un `input`;
+l'`input` riscrive il sommario della carta, che è un cambio dell'elenco. Al primo carico scritto la pagina non rispondeva più. Un
+osservatore guarda solo quello che conta (le righe aggiunte o tolte, `isRow` in `app.js`), mai «qualunque cosa cambi».
+
 **`<details>` does not space its children with `gap`.** The content lives in an anonymous
 `::details-content` box, so `gap` only separates summary from content. Use margins on the children.
 

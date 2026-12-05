@@ -3,7 +3,6 @@ package app.myono.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import app.myono.dto.PlanExerciseView;
-import app.myono.dto.PlanSetView;
 import app.myono.dto.TrainingPlanView;
 import java.util.List;
 import java.util.Locale;
@@ -43,12 +42,6 @@ class UnbornPlanTest {
 
     private static TrainingPlanView empty() {
         return new TrainingPlanView(UUID.randomUUID(), "Scheda", null, List.of(), 0);
-    }
-
-    private static TrainingPlanView withSet(PlanSetView set) {
-        return new TrainingPlanView(UUID.randomUUID(), "Push Day", null,
-                List.of(new PlanExerciseView(UUID.randomUUID(), "Panca piana", null, List.of(set), null)),
-                1);
     }
 
     private static TrainingPlanView withOneExercise() {
@@ -132,41 +125,23 @@ class UnbornPlanTest {
     }
 
     /**
-     * Su una scheda vuota il comando è uno solo, e non chiede niente.
-     *
-     * <p>Ha avuto tre forme. Un contatore — «quante serie?» — con le righe vuote da riempire una per
-     * una; poi un modulo intero come quello della creazione guidata, nome, note e serie dentro; e
-     * adesso nessun modulo affatto: <i>"aggiungi esercizio deve creare direttamente una nuova card
-     * con nome Nuovo esercizio con una serie vuota, se la apri puoi modificarla"</i>.
-     *
-     * <p>La regola che è sopravvissuta a tutte e tre: <b>non si torna sulla scheda una seconda volta
-     * per finire l'esercizio</b>. Prima perché l'esercizio si scriveva tutto in una volta, adesso
-     * perché non c'è niente da scrivere prima — la carta esiste già e si corregge dove si corregge
-     * tutto il resto.
+     * Dal 04/12 (DA-FARE §120) la scheda vuota si scrive nella bozza, come la creazione: una carta vuota da scrivere, senza id,
+     * e «+ Aggiungi esercizio» e «+ Aggiungi serie» sono dello script - nessun comando del server, nessun salvataggio prima di
+     * «Salva modifiche».
      */
     @Test
-    @DisplayName("su una scheda vuota il comando crea e basta, senza campi da compilare")
-    void theCommandAsksForNothing() {
+    @DisplayName("la scheda vuota e' una bozza con una carta da scrivere, e i «+» sono dello script")
+    void anEmptyScheduleIsADraftToWrite() {
         String markup = render(empty());
+        String draft = TemplatePages.element(markup, "id=\"palestra\"").replaceAll("(?s)<template.*?</template>", "");
 
-        assertThat(markup)
-                .as("un bottone che manda, non un modulo da riempire")
-                .contains("class=\"plan-add-new\"")
-                .doesNotContain("name=\"exerciseName\"")
-                .doesNotContain("name=\"setReps\"")
-                .doesNotContain("name=\"setRestSeconds\"");
-    }
-
-    /** «+ Aggiungi serie» è un comando della carta, un bottone: la serie nasce vuota, e la riga di campi è lei. */
-    @Test
-    @DisplayName("«+ Aggiungi serie» e' un bottone della carta, e non porta campi suoi")
-    void thePlusCarriesNoFields() {
-        String markup = render(withSet(
-                new PlanSetView(UUID.randomUUID(), (short) 1, "8", null, (short) 90)));
-
-        assertThat(markup).containsPattern("<button[^>]*class=\"[^\"]*\\bsession-add-set\\b[^\"]*\"[^>]*value=\"addSet\"");
-        assertThat(markup)
-                .as("nessun campo di una serie da comporre prima")
-                .doesNotContain("name=\"weightKg\"");
+        assertThat(draft).as("la bozza c'e'").isNotEmpty();
+        assertThat(draft.split("<details class=\"plan-create-exercise-card\"", -1)).as("una carta").hasSize(2);
+        assertThat(draft).contains("name=\"exercises[0].name\"").contains("name=\"exercises[0].sets[0].reps\"")
+                .as("una carta nuova non ha un id da riscrivere").doesNotContainPattern("name=\"exercises\\[0\\]\\.id\"[^>]*value=\"[0-9a-f]");
+        assertThat(draft).containsPattern("<button[^>]*class=\"[^\"]*\\bsession-add-set\\b[^\"]*\"[^>]*type=\"button\"[^>]*data-plan-create-add-set")
+                .contains("data-plan-create-add-exercise")
+                .as("nessun comando del server dentro alla bozza").doesNotContain("name=\"command\"").doesNotContain("value=\"addSet\"");
+        assertThat(markup).as("e il vecchio «Aggiungi esercizio» che salvava non c'e' piu'").doesNotContain("class=\"plan-add-new\"");
     }
 }

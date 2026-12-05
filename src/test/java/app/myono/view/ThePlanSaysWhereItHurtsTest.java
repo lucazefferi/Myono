@@ -49,7 +49,7 @@ class ThePlanSaysWhereItHurtsTest {
         assertThat(page).contains(PLAN_LINE);
         int line = page.indexOf("plan-pain");
         assertThat(line).as("sotto «Esegui»").isGreaterThan(page.indexOf("class=\"plan-run\""));
-        assertThat(line).as("prima degli esercizi").isLessThan(page.indexOf("plan-read-item"));
+        assertThat(line).as("prima degli esercizi").isLessThan(page.indexOf("class=\"plan-create-exercise-card\""));
     }
 
     /** Dentro al frammento che i comandi ridisegnano: la risposta a un comando lo rilegge (builderReads). */

@@ -7593,6 +7593,9 @@ window.myonoDito = (function () {
       var catalog = exercise.querySelector('.plan-create-exercise-name [data-catalog-id]');
       var notes = exercise.querySelector('.plan-create-exercise-notes textarea');
       if (name) name.name = 'exercises[' + exerciseIndex + '].name';
+      // L'id della voce sulla scheda salvata (04/12, la bozza della palestra), che segue la sua carta.
+      var exerciseId = exercise.querySelector('[data-plan-create-exercise-id]');
+      if (exerciseId) exerciseId.name = 'exercises[' + exerciseIndex + '].id';
       // L'esercizio scelto dal menu a tendina viaggia con il suo nome, nella stessa riga.
       if (catalog) catalog.name = 'exercises[' + exerciseIndex + '].catalogId';
       if (notes) notes.name = 'exercises[' + exerciseIndex + '].notes';
@@ -7608,6 +7611,8 @@ window.myonoDito = (function () {
         });
         // Il numero scritto nella testa della riga, che altrimenti direbbe 1, 2, 2 dopo che la
         // seconda serie di tre e' stata tolta.
+        var setId = set.querySelector('[data-plan-create-set-id]');
+        if (setId) setId.name = prefix + 'id';
         var number = set.querySelector('.session-row-n');
         if (number) number.textContent = String(setIndex + 1);
       });
@@ -8526,9 +8531,22 @@ window.myonoDito = (function () {
   function start() {
     var form = document.querySelector('form[data-draft]');
     if (!form) return;
-    var list = form.querySelector('[data-plan-create-block-list]');
+    // I blocchi, e dal 04/12 gli esercizi della palestra (DA-FARE §120): un comando dello script che non tocca un campo.
+    var list = form.querySelector('[data-plan-create-block-list], [data-plan-create-exercise-list]');
+    // Solo una carta o una serie che arriva o se ne va: il sommario che si riscrive mentre si scrive è anche lui un cambio
+    // dell'elenco, e lo provoca proprio l'evento di edited() - il primo campo modificato della palestra fermava la pagina in
+    // un giro senza fine (04/12, visto con il dito).
+    var ROWS = '[data-plan-create-block-row], [data-plan-create-exercise-row], [data-plan-create-set-row], [data-set-n]';
+    function isRow(node) {
+      return node.nodeType === 1 && (node.matches(ROWS) || !!node.querySelector(ROWS));
+    }
     if (list && window.MutationObserver) {
-      new MutationObserver(function () { edited(form); }).observe(list, { childList: true, subtree: true });
+      new MutationObserver(function (changes) {
+        var rows = changes.some(function (change) {
+          return Array.prototype.some.call(change.addedNodes, isRow) || Array.prototype.some.call(change.removedNodes, isRow);
+        });
+        if (rows) edited(form);
+      }).observe(list, { childList: true, subtree: true });
     }
     if (form.hasAttribute('data-draft-dirty')) edited(form);
     // «Annulla» della barra ricarica la pagina per rimetterla com'era: non è un'uscita da confermare.
@@ -8543,6 +8561,15 @@ window.myonoDito = (function () {
       if (!choice) return;
       event.preventDefault();
       choice.showModal();
+    }, true);
+
+    // Un campo sbagliato ferma l'invio scelto nel foglio: il foglio, modale, si chiude, o resta sopra alla frase e al campo
+    // che la validazione di casa apre (04/12, 5000 kg con «Applica a questa»: il foglio aperto, e sotto niente da vedere).
+    document.addEventListener('click', function (event) {
+      var choice = choiceOf();
+      var button = event.target.closest && event.target.closest('button[type="submit"]');
+      if (!choice || !button || !choice.contains(button) || button.getAttribute('form') !== form.id) return;
+      if (window.myonoRefuses && window.myonoRefuses(form, button)) choice.close();
     }, true);
 
     form.addEventListener('submit', function (event) {

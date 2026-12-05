@@ -106,258 +106,11 @@
             This is what Myono proposes. Change anything before you create it.
         </p>
 
-        <!--/* Le righe strette (04/12, Luca: «E scheda palestra a righe strette»): una riga per esercizio, un esercizio aperto alla
-             volta (app.js, wireAccordion); aperto da sé solo quando è uno. */-->
-        <div class="plan-create-exercise-list is-glance" data-plan-create-exercise-list>
-            <!--/* th:each sul <details> e non su un blocco che lo include: th:replace vale 100 e
-                 th:each 200, quindi su uno stesso tag il frammento entrerebbe prima che la variabile
-                 del ciclo esista. Qui non c'è nessuna inclusione, ma la forma resta quella sicura. */-->
-            <details class="plan-create-exercise-card" data-plan-create-exercise-row
-                     th:each="ex, exRow : ${draft.exercises()}"
-                     th:attr="open=${exRow.size == 1} ? 'open' : null">
-                <summary class="plan-create-exercise-summary has-thumb">
-                    <!--/* La presa per trascinare la carta (04/12, app.js «Trascinare i blocchi e gli esercizi»). */-->
-                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true"></span>
-                    <!--/* La miniatura (26/10, Luca: «Le miniature devono stare anche in creazione scheda»): quella
-                         dell'esercizio che la carta ha adesso. Il nome si cambia qui senza passare dal server, quindi
-                         quando cambia la chiede app.js («La miniatura di una carta in creazione»), e la mette nel
-                         posto segnato data-exercise-thumb; data-exercise-thumb-id dice l'id della miniatura che c'e'
-                         (nessuno: il manubrio). */-->
-                    <span class="exercise-thumb-slot" data-exercise-thumb
-                          th:with="photo=${exercisePhotos?.withPhotos(ex.catalogId())}"
-                          th:attr="data-exercise-thumb-id=${ex.catalogId()}">
-                        <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
-                    </span>
-                    <span class="plan-create-exercise-summary-copy">
-                        <strong class="plan-create-exercise-summary-name"
-                                data-plan-create-summary-name
-                                th:text="${#strings.isEmpty(ex.name())}
-                                         ? #{plan.field.exercise} : ${ex.name()}">Exercise</strong>
-                        <span class="plan-create-exercise-summary-meta"
-                              data-plan-create-summary-sets
-                              th:text="${#lists.size(ex.sets()) == 1}
-                                       ? #{plan.createWizard.oneSet}
-                                       : #{plan.createWizard.manySets(${#lists.size(ex.sets())})}">1 set</span>
-                    </span>
-                </summary>
-
-                <div class="plan-create-exercise-body">
-                    <label class="plan-create-field plan-create-exercise-name">
-                        <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <!--/* I cursori accanto al nome (25/11, il mock A dei filtri): il catalogo con i filtri, e la scelta
-                             scrive il nome e l'id come il menu a tendina (catalogo.js). Il nome, l'id e i cursori stanno
-                             nello stesso contenitore: e' li' che il menu cerca l'id. */-->
-                        <div class="catalog-browse-row">
-                            <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
-                                   th:name="'exercises[' + ${exRow.index} + '].name'"
-                                   th:value="${ex.name()}" data-catalog-field
-                                   th:attr="placeholder=#{plan.add.exercisePlaceholder},
-                                            aria-label=#{plan.field.exercise},
-                                            data-catalog-suggest=#{exercise.catalog.suggest}">
-                            <!--/* L'id scelto dal menu a tendina (app.js, «Il menu a tendina degli esercizi»): vuoto finche'
-                                 non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. In una
-                                 proposta di Myono arriva gia' scritto: l'esercizio l'ha scelto il coach dal catalogo
-                                 (GymDesigner), e cambiare il nome lo toglie come una scelta dal menu. */-->
-                            <input type="hidden" data-catalog-id
-                                   th:name="'exercises[' + ${exRow.index} + '].catalogId'" th:value="${ex.catalogId()}">
-                            <button class="orb-x catalog-browse" type="button" data-catalog-for=""
-                                    th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')}, aria-label=#{catalog.open}">
-                                <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
-                            </button>
-                        </div>
-                    </label>
-                    <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
-                         nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
-                    <details class="explain catalog-hint">
-                        <summary>
-                            <span class="catalog-hint-text" th:text="#{exercise.catalog.hint}">Better a name from the list</span>
-                            <span class="explain-mark" aria-hidden="true">?</span>
-                        </summary>
-                        <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
-                    </details>
-
-                    <label class="plan-create-field plan-create-exercise-notes">
-                        <span class="plan-field-label"
-                              th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <!--/* th:text e non th:value: un textarea tiene il suo contenuto fra i
-                             tag, e th:value su un textarea non scrive niente senza dare errore. */-->
-                        <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
-                                  th:name="'exercises[' + ${exRow.index} + '].notes'"
-                                  th:text="${ex.notes()}"
-                                  th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
-                                           aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
-                    </label>
-
-                    <!--/* Le serie come nella carta della scheda e del tracker (Luca, 05/10: la creazione guidata
-                         «allineata alle carte nuove», «procedi»): le intestazioni RIP · KG · SEC una volta, una
-                         riga per serie con il numero, le tre scatole e la X. Ogni riga e' una griglia sua con le
-                         stesse colonne (.session-grid-kg), cosi' una X nascosta lascia la sua colonna vuota e le
-                         righe restano incolonnate; e lo script la clona, la toglie e la rinumera intera. */-->
-                    <div class="plan-create-set-block">
-                        <div class="plan-create-set-list" data-plan-create-set-list data-invalid-below>
-                            <div th:replace="~{fragments/plan-create :: setHeads}"></div>
-                            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row
-                                 th:each="set, setRow : ${ex.sets()}">
-                                <th:block th:replace="~{fragments/plan-create :: setRow(
-                                        'exercises[' + ${exRow.index} + '].sets['
-                                                     + ${setRow.index} + '].',
-                                        ${set}, ${setRow.count}, ${#lists.size(ex.sets())})}">
-                                </th:block>
-                            </div>
-                        </div>
-
-                        <button class="session-add-set" type="button" data-plan-create-add-set>
-                            <span aria-hidden="true">+</span>
-                            <span th:text="#{plan.set.add}">Add set</span>
-                        </button>
-                        <!--/*
-                          ---------- il carico si puo' mettere dopo ----------
-
-                          "Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire
-                          il carico ora oppure la prima volta che la esegui»."
-
-                          La scatola dei chili e' vuota e non dice perche': su una proposta di Myono
-                          e' vuota di proposito - nessuno sa quanto solleva questo atleta - e su una
-                          scheda scritta a mano e' vuota perche' il carico della prima volta spesso
-                          si scopre sotto il bilanciere. In tutti e due i casi il campo vuoto si
-                          legge come una cosa lasciata a meta', e la scheda si conferma con il
-                          dubbio di averla fatta male.
-
-                          SOTTO LE TRE SCATOLE e dentro alla carta dell'esercizio, non una riga sola
-                          in cima alla pagina: la domanda nasce guardando la scatola dei chili, e un
-                          avviso che sta dodici esercizi piu' su quando la si guarda e' un avviso
-                          che non c'e'.
-                        */-->
-                        <p class="plan-create-load-later"
-                           th:text="#{plan.createWizard.loadLater}">
-                            You can set the load now, or the first time you run it.
-                        </p>
-                    </div>
-
-                    <div class="plan-create-remove-exercise-wrap">
-                        <button class="badge-delete plan-create-remove-exercise" type="button"
-                                data-plan-create-remove-exercise
-                                th:attr="hidden=${#lists.size(draft.exercises()) <= 1}
-                                                ? 'hidden' : null"
-                                th:text="#{plan.createWizard.removeExercise}">
-                            Remove exercise
-                        </button>
-                    </div>
-                </div>
-            </details>
-        </div>
-
-        <!--/* Il bottone pieno della scheda e del tracker (Luca, 05/10: «bottone pieno anche nella creazione guidata»).
-             Il titolo senza .plan-add-title: quella classe porta i 20 punti di quando era un <h2>, e li perde solo
-             dentro al modulo .plan-add-new. */-->
-        <!--/* Con lo script apre il catalogo (25/11): le carte delle scelte le crea il modulo della creazione
-             (app.js, myonoNuoveCarte), come il «+» faceva con una carta vuota. */-->
-        <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-exercise data-catalog-cards
-                th:attr="data-catalog-open=@{/esercizi/scegli(modo='tanti')}">
-            <span class="plan-new-plus" aria-hidden="true">+</span>
-            <span th:text="#{plan.exercise.add}">Add exercise</span>
-        </button>
+        <th:block th:replace="~{fragments/plan-create :: exerciseEditor}"></th:block>
         <!--/* Sotto la proposta di una scheda sola, la casella per rifarla (04/12): c'è solo sulla strada di Myono, dove la
              proposta è in sessione (brief). */-->
         <th:block th:if="${brief != null and draft.isProposed()}"><th:block th:replace="~{fragments/plan-create :: reviseBox}"></th:block></th:block>
 
-        <!--/*
-          Gli stampi che lo script clona per una riga in più. Un <template> non si disegna, quindi i
-          campi qui dentro non hanno un name: glielo mette app.js rinumerando, ed è anche il motivo
-          per cui una prova che cerca una classe "in tutta la pagina" va ristretta a quello che
-          disegna davvero - lo stampo la contiene per definizione.
-        */-->
-        <template data-plan-create-exercise-template>
-            <details class="plan-create-exercise-card" data-plan-create-exercise-row>
-                <summary class="plan-create-exercise-summary has-thumb">
-                    <!--/* La presa per trascinare la carta (04/12, app.js «Trascinare i blocchi e gli esercizi»). */-->
-                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true"></span>
-                    <!--/* Una carta nuova parte senza esercizio: il manubrio, finche' il nome non ne sceglie uno. */-->
-                    <span class="exercise-thumb-slot" data-exercise-thumb>
-                        <th:block th:replace="~{fragments/exercise-photo :: thumb(null)}"></th:block>
-                    </span>
-                    <span class="plan-create-exercise-summary-copy">
-                        <strong class="plan-create-exercise-summary-name"
-                                data-plan-create-summary-name
-                                th:text="#{plan.field.exercise}">Exercise</strong>
-                        <span class="plan-create-exercise-summary-meta"
-                              data-plan-create-summary-sets
-                              th:text="#{plan.createWizard.oneSet}">1 set</span>
-                    </span>
-                </summary>
-
-                <div class="plan-create-exercise-body">
-                    <label class="plan-create-field plan-create-exercise-name">
-                        <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
-                        <div class="catalog-browse-row">
-                            <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
-                                   data-catalog-field
-                                   th:attr="placeholder=#{plan.add.exercisePlaceholder},
-                                            aria-label=#{plan.field.exercise},
-                                            data-catalog-suggest=#{exercise.catalog.suggest}">
-                            <input type="hidden" data-catalog-id value="">
-                            <button class="orb-x catalog-browse" type="button" data-catalog-for=""
-                                    th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')}, aria-label=#{catalog.open}">
-                                <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
-                            </button>
-                        </div>
-                    </label>
-                    <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
-                         nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
-                    <details class="explain catalog-hint">
-                        <summary>
-                            <span class="catalog-hint-text" th:text="#{exercise.catalog.hint}">Better a name from the list</span>
-                            <span class="explain-mark" aria-hidden="true">?</span>
-                        </summary>
-                        <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
-                    </details>
-
-                    <label class="plan-create-field plan-create-exercise-notes">
-                        <span class="plan-field-label"
-                              th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
-                        <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
-                                  th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
-                                           aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
-                    </label>
-
-                    <div class="plan-create-set-block">
-                        <div class="plan-create-set-list" data-plan-create-set-list data-invalid-below>
-                            <div th:replace="~{fragments/plan-create :: setHeads}"></div>
-                            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row>
-                                <th:block th:replace="~{fragments/plan-create ::
-                                        setRow(null, null, 1, 1)}"></th:block>
-                            </div>
-                        </div>
-
-                        <button class="session-add-set" type="button" data-plan-create-add-set>
-                            <span aria-hidden="true">+</span>
-                            <span th:text="#{plan.set.add}">Add set</span>
-                        </button>
-                        <!--/* Lo stesso promemoria della carta viva: un esercizio aggiunto a
-                             mano ha la scatola dei chili vuota come tutti gli altri. */-->
-                        <p class="plan-create-load-later"
-                           th:text="#{plan.createWizard.loadLater}">
-                            You can set the load now, or the first time you run it.
-                        </p>
-                    </div>
-
-                    <div class="plan-create-remove-exercise-wrap">
-                        <button class="badge-delete plan-create-remove-exercise" type="button"
-                                data-plan-create-remove-exercise
-                                th:text="#{plan.createWizard.removeExercise}">
-                            Remove exercise
-                        </button>
-                    </div>
-                </div>
-            </details>
-        </template>
-
-        <template data-plan-create-set-template>
-            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row>
-                <th:block th:replace="~{fragments/plan-create ::
-                        setRow(null, null, 1, 1)}"></th:block>
-            </div>
-        </template>
 
         <!--/* Dal builder (04/10, «calendario sì»): la scheda proposta da Myono si mette anche in calendario. Dal 03/11
              (Luca: «Mettila anche in calendario anche in guidata») nel piano dell'atleta, una strada sola: la casella dice
@@ -500,6 +253,287 @@
             hx-target="#plan-create-steps" hx-swap="outerHTML" hx-indicator="#gym-revise-wait"
             hx-disabled-elt="this" th:text="#{plan.brief.revise.send}">Rewrite the proposal</button>
 </div>
+
+<!--/*
+  ---------- l'elenco degli esercizi dell'editor ----------
+
+  Della creazione guidata (il passo «Scheda», sopra) e dal 04/12 della scheda di palestra salvata, in bozza fino a «Salva
+  modifiche» (plan-builder :: builder, DA-FARE §120): le righe strette, una carta per esercizio con le serie, «+ Aggiungi
+  esercizio» dal catalogo. Senza parametri, con ${draft} dal modello; sulla scheda salvata anche ${draftIds} e ${draftSetIds},
+  gli id delle voci e delle serie, che «Applica a questa» usa per riscriverle, e dopo un rifiuto ${draftOpen}, la carta da
+  aprire perché la frase si legga accanto al campo.
+*/-->
+<th:block th:fragment="exerciseEditor">
+        <!--/* Le righe strette (04/12, Luca: «E scheda palestra a righe strette»): una riga per esercizio, un esercizio aperto alla
+             volta (app.js, wireAccordion); aperto da sé solo quando è uno. */-->
+        <div class="plan-create-exercise-list is-glance" data-plan-create-exercise-list>
+            <!--/* th:each sul <details> e non su un blocco che lo include: th:replace vale 100 e
+                 th:each 200, quindi su uno stesso tag il frammento entrerebbe prima che la variabile
+                 del ciclo esista. Qui non c'è nessuna inclusione, ma la forma resta quella sicura. */-->
+            <details class="plan-create-exercise-card" data-plan-create-exercise-row
+                     th:each="ex, exRow : ${draft.exercises()}"
+                     th:attr="open=${exRow.size == 1 or exRow.index == draftOpen} ? 'open' : null">
+                <summary class="plan-create-exercise-summary has-thumb">
+                    <!--/* La presa per trascinare la carta (04/12, app.js «Trascinare i blocchi e gli esercizi»). */-->
+                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true"></span>
+                    <!--/* La miniatura (26/10, Luca: «Le miniature devono stare anche in creazione scheda»): quella
+                         dell'esercizio che la carta ha adesso. Il nome si cambia qui senza passare dal server, quindi
+                         quando cambia la chiede app.js («La miniatura di una carta in creazione»), e la mette nel
+                         posto segnato data-exercise-thumb; data-exercise-thumb-id dice l'id della miniatura che c'e'
+                         (nessuno: il manubrio). */-->
+                    <span class="exercise-thumb-slot" data-exercise-thumb
+                          th:with="photo=${exercisePhotos?.withPhotos(ex.catalogId())}"
+                          th:attr="data-exercise-thumb-id=${ex.catalogId()}">
+                        <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+                    </span>
+                    <span class="plan-create-exercise-summary-copy">
+                        <strong class="plan-create-exercise-summary-name"
+                                data-plan-create-summary-name
+                                th:text="${#strings.isEmpty(ex.name())}
+                                         ? #{plan.field.exercise} : ${ex.name()}">Exercise</strong>
+                        <span class="plan-create-exercise-summary-meta"
+                              data-plan-create-summary-sets
+                              th:text="${#lists.size(ex.sets()) == 1}
+                                       ? #{plan.createWizard.oneSet}
+                                       : #{plan.createWizard.manySets(${#lists.size(ex.sets())})}">1 set</span>
+                    </span>
+                </summary>
+
+                <div class="plan-create-exercise-body">
+                    <!--/* L'id della voce, sulla scheda salvata (04/12, la bozza della palestra): «Applica a questa» la riscrive
+                         per id, e la voce tiene la storia dei carichi. Lo script lo rinumera; una carta nuova non ce l'ha. */-->
+                    <input type="hidden" data-plan-create-exercise-id th:if="${draftIds != null}"
+                           th:name="'exercises[' + ${exRow.index} + '].id'" th:value="${draftIds[exRow.index]}">
+                    <label class="plan-create-field plan-create-exercise-name">
+                        <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
+                        <!--/* I cursori accanto al nome (25/11, il mock A dei filtri): il catalogo con i filtri, e la scelta
+                             scrive il nome e l'id come il menu a tendina (catalogo.js). Il nome, l'id e i cursori stanno
+                             nello stesso contenitore: e' li' che il menu cerca l'id. */-->
+                        <div class="catalog-browse-row">
+                            <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
+                                   th:name="'exercises[' + ${exRow.index} + '].name'"
+                                   th:value="${ex.name()}" data-catalog-field
+                                   th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                                            aria-label=#{plan.field.exercise},
+                                            data-catalog-suggest=#{exercise.catalog.suggest}">
+                            <!--/* L'id scelto dal menu a tendina (app.js, «Il menu a tendina degli esercizi»): vuoto finche'
+                                 non si sceglie, e lo controlla il server (CatalogLink). Rinumerato con il nome. In una
+                                 proposta di Myono arriva gia' scritto: l'esercizio l'ha scelto il coach dal catalogo
+                                 (GymDesigner), e cambiare il nome lo toglie come una scelta dal menu. */-->
+                            <input type="hidden" data-catalog-id
+                                   th:name="'exercises[' + ${exRow.index} + '].catalogId'" th:value="${ex.catalogId()}">
+                            <button class="orb-x catalog-browse" type="button" data-catalog-for=""
+                                    th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')}, aria-label=#{catalog.open}">
+                                <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
+                            </button>
+                        </div>
+                    </label>
+                    <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
+                         nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
+                    <details class="explain catalog-hint">
+                        <summary>
+                            <span class="catalog-hint-text" th:text="#{exercise.catalog.hint}">Better a name from the list</span>
+                            <span class="explain-mark" aria-hidden="true">?</span>
+                        </summary>
+                        <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
+                    </details>
+
+                    <label class="plan-create-field plan-create-exercise-notes">
+                        <span class="plan-field-label"
+                              th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
+                        <!--/* th:text e non th:value: un textarea tiene il suo contenuto fra i
+                             tag, e th:value su un textarea non scrive niente senza dare errore. */-->
+                        <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
+                                  th:name="'exercises[' + ${exRow.index} + '].notes'"
+                                  th:text="${ex.notes()}"
+                                  th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
+                                           aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
+                    </label>
+
+                    <!--/* Le serie come nella carta della scheda e del tracker (Luca, 05/10: la creazione guidata
+                         «allineata alle carte nuove», «procedi»): le intestazioni RIP · KG · SEC una volta, una
+                         riga per serie con il numero, le tre scatole e la X. Ogni riga e' una griglia sua con le
+                         stesse colonne (.session-grid-kg), cosi' una X nascosta lascia la sua colonna vuota e le
+                         righe restano incolonnate; e lo script la clona, la toglie e la rinumera intera. */-->
+                    <div class="plan-create-set-block">
+                        <div class="plan-create-set-list" data-plan-create-set-list data-invalid-below>
+                            <div th:replace="~{fragments/plan-create :: setHeads}"></div>
+                            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row
+                                 th:each="set, setRow : ${ex.sets()}">
+                                <input type="hidden" data-plan-create-set-id th:if="${draftSetIds != null}"
+                                       th:name="'exercises[' + ${exRow.index} + '].sets[' + ${setRow.index} + '].id'"
+                                       th:value="${draftSetIds[exRow.index][setRow.index]}">
+                                <th:block th:replace="~{fragments/plan-create :: setRow(
+                                        'exercises[' + ${exRow.index} + '].sets['
+                                                     + ${setRow.index} + '].',
+                                        ${set}, ${setRow.count}, ${#lists.size(ex.sets())})}">
+                                </th:block>
+                            </div>
+                        </div>
+
+                        <button class="session-add-set" type="button" data-plan-create-add-set>
+                            <span aria-hidden="true">+</span>
+                            <span th:text="#{plan.set.add}">Add set</span>
+                        </button>
+                        <!--/*
+                          ---------- il carico si puo' mettere dopo ----------
+
+                          "Reminder sotto ogni esercizio prima di confermare scheda: «puoi inserire
+                          il carico ora oppure la prima volta che la esegui»."
+
+                          La scatola dei chili e' vuota e non dice perche': su una proposta di Myono
+                          e' vuota di proposito - nessuno sa quanto solleva questo atleta - e su una
+                          scheda scritta a mano e' vuota perche' il carico della prima volta spesso
+                          si scopre sotto il bilanciere. In tutti e due i casi il campo vuoto si
+                          legge come una cosa lasciata a meta', e la scheda si conferma con il
+                          dubbio di averla fatta male.
+
+                          SOTTO LE TRE SCATOLE e dentro alla carta dell'esercizio, non una riga sola
+                          in cima alla pagina: la domanda nasce guardando la scatola dei chili, e un
+                          avviso che sta dodici esercizi piu' su quando la si guarda e' un avviso
+                          che non c'e'.
+                        */-->
+                        <p class="plan-create-load-later"
+                           th:text="#{plan.createWizard.loadLater}">
+                            You can set the load now, or the first time you run it.
+                        </p>
+                    </div>
+
+                    <!--/* L'andamento della voce, sulla scheda salvata (04/12): legge e basta, quindi sta anche nella bozza. */-->
+                    <th:block th:if="${draftIds != null and draftIds[exRow.index] != null}"
+                              th:with="lineId=${draftIds[exRow.index]}">
+                        <button class="session-trend-entry plan-read-trend" type="button"
+                                th:hx-get="@{'/plans/' + ${plan.id()} + '/exercises/' + ${lineId} + '/trend'}"
+                                hx-target="#trend-slot" hx-swap="innerHTML" hx-disabled-elt="this">
+                            <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+                            <th:block th:with="andamento=${trends?.get(lineId)}">
+                                <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
+                            </th:block>
+                            <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
+                        </button>
+                    </th:block>
+                    <div class="plan-create-remove-exercise-wrap">
+                        <button class="badge-delete plan-create-remove-exercise" type="button"
+                                data-plan-create-remove-exercise
+                                th:attr="hidden=${#lists.size(draft.exercises()) <= 1}
+                                                ? 'hidden' : null"
+                                th:text="#{plan.createWizard.removeExercise}">
+                            Remove exercise
+                        </button>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!--/* Il bottone pieno della scheda e del tracker (Luca, 05/10: «bottone pieno anche nella creazione guidata»).
+             Il titolo senza .plan-add-title: quella classe porta i 20 punti di quando era un <h2>, e li perde solo
+             dentro al modulo .plan-add-new. */-->
+        <!--/* Con lo script apre il catalogo (25/11): le carte delle scelte le crea il modulo della creazione
+             (app.js, myonoNuoveCarte), come il «+» faceva con una carta vuota. */-->
+        <button class="plan-new plan-create-add-exercise" type="button" data-plan-create-add-exercise data-catalog-cards
+                th:attr="data-catalog-open=@{/esercizi/scegli(modo='tanti')}">
+            <span class="plan-new-plus" aria-hidden="true">+</span>
+            <span th:text="#{plan.exercise.add}">Add exercise</span>
+        </button>
+
+        <!--/*
+          Gli stampi che lo script clona per una riga in più. Un <template> non si disegna, quindi i
+          campi qui dentro non hanno un name: glielo mette app.js rinumerando, ed è anche il motivo
+          per cui una prova che cerca una classe "in tutta la pagina" va ristretta a quello che
+          disegna davvero - lo stampo la contiene per definizione.
+        */-->
+        <template data-plan-create-exercise-template>
+            <details class="plan-create-exercise-card" data-plan-create-exercise-row>
+                <summary class="plan-create-exercise-summary has-thumb">
+                    <!--/* La presa per trascinare la carta (04/12, app.js «Trascinare i blocchi e gli esercizi»). */-->
+                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true"></span>
+                    <!--/* Una carta nuova parte senza esercizio: il manubrio, finche' il nome non ne sceglie uno. */-->
+                    <span class="exercise-thumb-slot" data-exercise-thumb>
+                        <th:block th:replace="~{fragments/exercise-photo :: thumb(null)}"></th:block>
+                    </span>
+                    <span class="plan-create-exercise-summary-copy">
+                        <strong class="plan-create-exercise-summary-name"
+                                data-plan-create-summary-name
+                                th:text="#{plan.field.exercise}">Exercise</strong>
+                        <span class="plan-create-exercise-summary-meta"
+                              data-plan-create-summary-sets
+                              th:text="#{plan.createWizard.oneSet}">1 set</span>
+                    </span>
+                </summary>
+
+                <div class="plan-create-exercise-body">
+                    <label class="plan-create-field plan-create-exercise-name">
+                        <span class="plan-field-label" th:text="#{plan.field.exercise}">Exercise</span>
+                        <div class="catalog-browse-row">
+                            <input type="text" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NAME}" required autocomplete="off"
+                                   data-catalog-field
+                                   th:attr="placeholder=#{plan.add.exercisePlaceholder},
+                                            aria-label=#{plan.field.exercise},
+                                            data-catalog-suggest=#{exercise.catalog.suggest}">
+                            <input type="hidden" data-catalog-id value="">
+                            <button class="orb-x catalog-browse" type="button" data-catalog-for=""
+                                    th:attr="data-catalog-open=@{/esercizi/scegli(modo='uno')}, aria-label=#{catalog.open}">
+                                <span th:replace="~{fragments/icons :: icon('sliders')}"></span>
+                            </button>
+                        </div>
+                    </label>
+                    <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
+                         nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
+                    <details class="explain catalog-hint">
+                        <summary>
+                            <span class="catalog-hint-text" th:text="#{exercise.catalog.hint}">Better a name from the list</span>
+                            <span class="explain-mark" aria-hidden="true">?</span>
+                        </summary>
+                        <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
+                    </details>
+
+                    <label class="plan-create-field plan-create-exercise-notes">
+                        <span class="plan-field-label"
+                              th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
+                        <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
+                                  th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
+                                           aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
+                    </label>
+
+                    <div class="plan-create-set-block">
+                        <div class="plan-create-set-list" data-plan-create-set-list data-invalid-below>
+                            <div th:replace="~{fragments/plan-create :: setHeads}"></div>
+                            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row>
+                                <th:block th:replace="~{fragments/plan-create ::
+                                        setRow(null, null, 1, 1)}"></th:block>
+                            </div>
+                        </div>
+
+                        <button class="session-add-set" type="button" data-plan-create-add-set>
+                            <span aria-hidden="true">+</span>
+                            <span th:text="#{plan.set.add}">Add set</span>
+                        </button>
+                        <!--/* Lo stesso promemoria della carta viva: un esercizio aggiunto a
+                             mano ha la scatola dei chili vuota come tutti gli altri. */-->
+                        <p class="plan-create-load-later"
+                           th:text="#{plan.createWizard.loadLater}">
+                            You can set the load now, or the first time you run it.
+                        </p>
+                    </div>
+
+                    <div class="plan-create-remove-exercise-wrap">
+                        <button class="badge-delete plan-create-remove-exercise" type="button"
+                                data-plan-create-remove-exercise
+                                th:text="#{plan.createWizard.removeExercise}">
+                            Remove exercise
+                        </button>
+                    </div>
+                </div>
+            </details>
+        </template>
+
+        <template data-plan-create-set-template>
+            <div class="session-grid session-grid-kg plan-create-set-row" data-plan-create-set-row>
+                <th:block th:replace="~{fragments/plan-create ::
+                        setRow(null, null, 1, 1)}"></th:block>
+            </div>
+        </template>
+</th:block>
 
 <!--/* La frase del passo dei giorni, quando il brief si rifiuta con lo script: HX-Retarget la mette in
      #plan-create-days-error (04/10). */-->

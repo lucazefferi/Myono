@@ -23,7 +23,7 @@ import app.myono.dto.TrainingPlanView;
  * rinumera); lo «0, 1, 2» del README veniva dai dati di prova scritti a mano. Il numero è il
  * posto nell'elenco (critica della pagina, E10); il carico è il testo con la virgola, come il trend e
  * il coach (decisioni del 26/09, D14). Dal 05/10 la scheda si modifica dove si legge: il carico sta
- * nella sua scatola, e la virgola nel valore del campo.
+ * nella sua scatola, e la virgola nel valore del campo; dal 04/12 le scatole sono quelle della creazione, nella bozza.
  *
  * <p>E <b>ogni serie resta una riga</b>, anche quattro uguali: <i>«ogni serie deve essere esplicita
  * anche se sono uguali»</i>. Il conto «N esercizi · M serie» sta sotto al titolo, e non anche accanto a
@@ -33,7 +33,8 @@ class ThePlanReadsItsNumbersTest {
 
     private static String read(TrainingPlanView plan) {
         String page = GymPages.planPage(new GymPages.Server().open(plan, null));
-        return nonEmpty(TemplatePages.element(page, "id=\"plan-read\""));
+        // Senza gli stampi: un <template> non si disegna, e porta una serie «1» per la carta che lo script aggiunge.
+        return nonEmpty(TemplatePages.element(page, "id=\"plan-read\"")).replaceAll("(?s)<template.*?</template>", "");
     }
 
     /** Un'assenza cercata su una stringa vuota passerebbe sempre. */
@@ -56,7 +57,7 @@ class ThePlanReadsItsNumbersTest {
     void theLoadIsWrittenAsTheAthleteWritesIt() {
         String card = read(GymPages.daLeggere());
         List<String> values = new ArrayList<>();
-        Matcher load = Pattern.compile("<input[^>]*name=\"[^\"]*\\.weightKg\"[^>]*value=\"([^\"]*)\"").matcher(card);
+        Matcher load = Pattern.compile("<input[^>]*value=\"([^\"]*)\"[^>]*name=\"[^\"]*\\.weightKg\"").matcher(card);
         while (load.find()) {
             values.add(load.group(1));
         }
@@ -69,17 +70,17 @@ class ThePlanReadsItsNumbersTest {
     void theSetsAreCountedFromOne() {
         String card = read(GymPages.daLeggere());
         assertThat(cells(card, "session-row-n"))
-                .as("panca 0-3 e squat 1, 3: quattro righe e due righe")
-                .containsExactly("1", "2", "3", "4", "1", "2");
+                .as("panca 0-3 e squat 1, 3: quattro righe e due righe; il plank, senza serie, una riga vuota da scrivere")
+                .containsExactly("1", "2", "3", "4", "1", "2", "1");
     }
 
     @Test
     @DisplayName("quattro serie uguali sono quattro righe, senza «×» nella tabella")
     void fourEqualSetsAreFourRows() {
         String card = read(GymPages.forzaA());
-        String squat = TemplatePages.element(card, "plan-read-item");
+        String squat = TemplatePages.element(card, "class=\"plan-create-exercise-card\"");
         assertThat(cells(squat, "session-row-n")).containsExactly("1", "2", "3");
-        assertThat(nonEmpty(TemplatePages.element(squat, "session-grid"))).doesNotContain("×");
+        assertThat(nonEmpty(TemplatePages.element(squat, "plan-create-set-list"))).doesNotContain("×");
     }
 
     @Test
