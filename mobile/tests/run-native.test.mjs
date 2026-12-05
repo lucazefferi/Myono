@@ -201,9 +201,53 @@ test('the story video is saved and shared by the phone, for the trusted page onl
   assert.match(android, /MediaStore\.Video/);
 });
 
-test('a story with a video asks the phone for the video, and an app without the command falls back to the browser', () => {
+test('a story with a video asks the phone to compose it, and an older app falls back to the recording', () => {
   const story = readFileSync(new URL('../../src/main/resources/static/js/story.js', import.meta.url), 'utf8');
-  assert.match(story, /isVideo \? plugin\.shareVideo\(\{ mode: mode, data: data \}\)/);
+  assert.match(story, /fatto = videoFromThePhone\(plugin, mode\)\.catch\(/);
+  assert.match(story, /if \(code !== "UNIMPLEMENTED" && code !== "VIDEO" && code !== "MONTAGE_FAILED"\) \{/,
+    'an app without the montage, a video the phone cannot read and a montage that fails all record in the page');
+  assert.match(story, /return plugin\.shareVideo\(\{ mode: mode, data: data \}\);/);
+  assert.match(story, /plugin\.videoChunk\(\{ id: id, offset: offset, data: data \}\)/);
+  assert.match(story, /plugin\.composeVideo\(\{ id: id, mode: mode, overlay: overlay,/);
   assert.match(story, /if \(code === "UNIMPLEMENTED"\) \{/);
   assert.match(story, /var VIDEO_MAX_S = 15;/);
+});
+
+/*
+ * 05/12, Luca sul video salvato dall'iPhone: «Fa pena come fps». La registrazione nella pagina usciva a 17,5 fotogrammi al
+ * secondo; nell'app il video lo monta il telefono (videoChunk, composeVideo). Le stesse porte di shareVideo - la pagina fidata,
+ * «save» o «share» - con un nome che e' un UUID, pezzi in ordine e con un tetto, la cartolina che e' un PNG da 1080 per 1920, e
+ * il video di partenza cancellato su ogni strada.
+ */
+test('the story video is composed by the phone, for the trusted page only, from bounded pieces in order', () => {
+  const kotlin = readFileSync(new URL('../health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt',
+      import.meta.url), 'utf8');
+  for (const name of ['videoChunk', 'composeVideo']) {
+    assert.match(swift, new RegExp(`CAPPluginMethod\\(name: "${name}"`));
+  }
+  const chunk = swift.split('@objc func videoChunk')[1].split('@objc func')[0];
+  assert.match(chunk, /self\.trusted\(/);
+  assert.match(chunk, /UUID\(uuidString: id\) != nil/);
+  assert.match(chunk, /data\.count <= 8_400_000/);
+  assert.match(chunk, /current\.size == offset/, 'pieces in order');
+  assert.match(chunk, /current\.size \+ data\.count <= 1_000_000_000/);
+  const compose = swift.split('@objc func composeVideo')[1].split('@objc func')[0];
+  assert.match(compose, /self\.trusted\(/);
+  assert.match(compose, /mode == "save" \|\| mode == "share"/);
+  assert.match(compose, /picture\.width == 1080, picture\.height == 1920/);
+  assert.ok((compose.match(/forgetSource\(\)/g) || []).length >= 3, 'the source goes on every road');
+  assert.match(compose, /AVAssetExportPresetHighestQuality/);
+  assert.match(compose, /self\.handOver\(out, mode, call\)/);
+  const androidChunk = kotlin.split('fun videoChunk(call: PluginCall)')[1].split('@PluginMethod')[0];
+  assert.match(androidChunk, /trustedPage\(\)/);
+  assert.match(androidChunk, /UUID\.fromString\(id\)/);
+  assert.match(androidChunk, /bytes\.size > 8_400_000/);
+  assert.match(androidChunk, /current\.third != offset/, 'pieces in order');
+  const androidCompose = kotlin.split('fun composeVideo(call: PluginCall)')[1].split('@PluginMethod')[0];
+  assert.match(androidCompose, /trustedPage\(\)/);
+  assert.match(androidCompose, /mode != "save" && mode != "share"/);
+  assert.match(androidCompose, /card\.width != 1080 \|\| card\.height != 1920/);
+  assert.match(androidCompose, /arrived\.second\.delete\(\)/);
+  assert.match(androidCompose, /out\.delete\(\)/);
+  assert.match(androidCompose, /Transformer\.Builder\(context\)/);
 });
