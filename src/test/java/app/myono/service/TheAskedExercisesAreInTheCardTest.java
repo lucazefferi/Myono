@@ -77,6 +77,9 @@ class TheAskedExercisesAreInTheCardTest {
 
     @BeforeEach
     void anAthleteWithNothingThatHurts() {
+        // La strada della chiamata sola, con le risposte del modello in fila: le due metà di una scheda sola hanno la loro prova
+        // (ACardIsWrittenInTwoHalvesTest), e da lì in poi i controlli sono questi.
+        designer.setSingleInParts(false);
         when(language.of(ATHLETE)).thenReturn(SupportedLanguage.ITALIAN);
         when(language.instructionFor(any(SupportedLanguage.class))).thenReturn("");
         when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());

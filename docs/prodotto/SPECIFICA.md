@@ -1375,6 +1375,12 @@ informativo senza vendor lock-in.
 > **[v4.724] (2026-12-05)** **Più schede insieme, più in fretta**: con due o più schede Myono decide prima la settimana (la
 > divisione, il nome, il giorno e cosa allena ogni scheda) e poi scrive le schede tutte insieme, invece di una dopo l'altra in
 > una risposta sola (`docs/DECISIONI.md`, 2026-12-05 (13)).
+> **[v4.726] (2026-12-05)** **Anche una scheda sola si scrive in due metà insieme**: Myono la imposta (cosa allena e quanti
+> esercizi per metà) e scrive le due metà nello stesso momento; se qualcosa non torna, la scrive in una volta come prima.
+> «Rifai la proposta» resta in una volta. **E l'attesa ha una barra con la percentuale e il passo vero** («Leggo il tuo
+> profilo», «Imposto la struttura», «Scrivo le parti: 1 di 2», «Controllo ogni dettaglio»): la schermata resta ferma invece di
+> ripartire ogni due secondi. Sostituisce, nell'attesa della proposta, la frase che cambiava ogni tre secondi di v4.721
+> (`docs/DECISIONI.md`, 2026-12-05 (15)).
 > **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
 > palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
 > 2026-12-04 (17)).

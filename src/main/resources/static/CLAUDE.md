@@ -490,6 +490,12 @@ ripartenza rilegge il modulo dalla pagina** e porta da sé solo il bottone premu
 salvato nel frattempo tornava al valore di prima. E vale solo per i rifiuti dati prima di scrivere: chi aggiunge un 429 o
 un 503 dopo una scrittura lo sa. Il banco è `docs/lavoro/mock-mobile/rifiuti/banco.mjs`.
 
+**Un'attesa che chiede al server non si ridisegna** (05/12, `plan-create :: draftPoll`): a rifarsi è un poller piccolo, che prende
+il posto di sé stesso, e quello che cambia arriva fuori banda (`hx-swap-oob`, la barra di `proposal-wait :: progress`). La
+schermata intera tornava ogni due secondi e le sue animazioni ripartivano da capo: le frasi da tre secondi dicevano sempre la
+prima (*«Dice solo "leggo il tuo profilo"»*). Una barra che cresce fra due risposte ha l'id anche sulla scatola che si riempie,
+così htmx rimette la classe di prima e la larghezza scivola; e non parte da `fill-0`, che nelle barre a onda è la pista intera.
+
 **Un passo che cambia non sposta la pagina** (05/12, Luca con un video: *«devono rimanere ferme, costanti le visualizzazioni
 delle schede, non deve spostarle a caso»*): il passo nuovo compare dove c'era il vecchio, senza `scrollIntoView` e senza fuoco
 (che apre la tastiera). Uno script di passi che toglie `hidden` lo dice prima con `window.myonoStepChanging(form)`, o il modulo

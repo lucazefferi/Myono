@@ -1066,6 +1066,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (12) — L'attesa della proposta su una schermata sua, la freccia su ogni tendina, «C'è altro sotto» senza parole, «Fatto» sopra ogni tastiera
 - 2026-12-05 (13) — Le schede di palestra progettate insieme: prima la settimana, poi le schede in parallelo
 - 2026-12-05 (14) — La proposta falliva sempre: la lingua letta dalla richiesta già finita; i passi non spostano la pagina; «Fatto» torna sopra la tastiera
+- 2026-12-05 (15) — Una scheda sola si scrive in due metà insieme, ogni chiamata dice tempo e token, e l'attesa ha la barra del lavoro vero
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58801,3 +58802,54 @@ prima.
 **Cosa non si fa, di proposito.** «Nuovo piano» (`plan-new.js`) a ogni passo torna ancora in cima alla pagina: la pagina è fatta
 solo di passi, e il passo nuovo si legge dall'inizio. Non è uno spostamento a caso. Le parti che si aprono dentro a un passo per
 una scelta continuano a farsi vedere fino in fondo: è la regola del 19/10.
+
+## 2026-12-05 (15) — Una scheda sola si scrive in due metà insieme, ogni chiamata dice tempo e token, e l'attesa ha la barra del lavoro vero
+
+**Prima.** Luca, 05/12: *«È comunque molto lenta la creazione, con le schede in parallelo e ragionamento medio non dovrebbe
+essere veloce?»*. No: il parallelo del (13) parte solo con due schede o più, e la proposta di una scheda sola era una chiamata
+di 63 secondi, quasi tutta ragionamento prima della prima riga. Fra le strade messe davanti, la terza: *«Fai 3 ma devi essere
+assolutamente certo al massimo che non crei problemi e svarioni, tieniti salvata l'impostazione attuale per tornarci nel
+caos»*, e *«E misura i token»*. E poi, con un video dell'attesa: *«Dice solo "leggo il tuo profilo". Possiamo mettere una barra
+con percentuale che cresce ma che rispecchi davvero il lavoro dietro?»* - la schermata d'attesa tornava intera ogni due secondi,
+e le frasi da tre secondi ripartivano ogni volta dalla prima.
+
+**Una scheda sola in due metà** (`GymDesigner.inParts`). Come il (13), su una scheda: uno scheletro (`halvesRequest`: il nome,
+il giorno, cosa allena, e la scheda divisa in due metà con quanti esercizi ha ciascuna, al più 9 in tutto e almeno uno per
+metà), poi le due metà in parallelo, ognuna con lo scheletro davanti e il suo numero di esercizi; il perché lo scrive la prima,
+per tutta la scheda. Rimesse insieme (`mergedHalves`), da lì i controlli di sempre. **Ogni strada storta torna alla chiamata
+sola della v1.25.51**: uno scheletro che non si legge, una metà senza esercizi o non leggibile. **L'interruttore**:
+`APP_AI_CARDS_SINGLE_IN_PARTS=false` su Railway rimette la chiamata sola senza un rilascio (`OPERAZIONI.md`). **«Rifai la
+proposta» resta una chiamata sola**: porta le schede di prima e la richiesta, e due metà che le rileggono ognuna per conto suo
+non si accordano su cosa cambiare. Prove: `ACardIsWrittenInTwoHalvesTest` (le metà in volo insieme, il ripiego, l'interruttore,
+la revisione, i limiti dello scheletro), rossa con le metà spente.
+
+**Ogni chiamata nel registro** (`GymDesigner.logTheCall`): *«Gym call half for user …: 21034 ms, 6120 tokens in (5888 cached),
+1830 out (1210 reasoning)»* - il passo (`card`, `skeleton`, `part`, `half`, `repair`, `addition`), il tempo, i token in entrata
+con quelli in cache, in uscita con quelli di ragionamento (`AiBudgetGuard.reasoningTokensOf`, dal fornitore).
+
+**La barra** (`GymProgress`, `fragments/proposal-wait :: progress`). I passi sono veri: `GymDesigner` dice quando legge il profilo,
+quando scrive lo scheletro, quando scrive (e quante parti sono già tornate) e quando controlla. Dentro a un passo il modello non
+dice a che punto è, quindi lì la barra avanza col tempo sulla durata **misurata** del passo nelle proposte di prima (una media che
+si aggiorna, `GymProgress.SECONDS`), rallenta senza finire il passo, non torna mai indietro e non dice 100 prima della proposta.
+**La schermata non si ridisegna più**: un poller piccolo (`plan-create :: draftPoll`) chiede ogni secondo e prende il posto di sé
+stesso, con la barra fuori banda; a proposta pronta il server manda i passi interi al posto dei passi (`HX-Retarget`). Una pagina
+aperta prima del rilascio puntava ai passi e li riceve interi, come prima, e al giro dopo ha il poller. Le frasi che girano
+restano solo nelle due attese di un bottone (il tocco su «Fammi la proposta», e «Rifai la proposta», che aspetta nella
+richiesta). Prove: `GymProgressTest`, `AProposalSurvivesTheBackgroundTest`; nel browser vero la schermata resta lo stesso
+elemento e le orbite non ripartono.
+
+**Cosa non si sa ancora.** Quanto accorciano le metà: lo scheletro ragiona anche lui, e la proposta arriva con la metà più
+lenta. Lo dicono le righe «Gym call» dopo il rilascio; se non accorciano, l'interruttore torna a `false`. E le medie della barra
+partono dai tempi di oggi (1, 20, 60 o 35, 10 secondi) e si correggono da sole con le proposte vere; si tengono in memoria, e un
+rilascio le rimette alla partenza.
+
+**Cosa non si fa, di proposito.**
+- **Le chiamate per una scheda sola passano da una a tre** (lo scheletro e le due metà; con le correzioni al più sei, sotto le
+  dieci al minuto): il prompt di sistema e quello dell'atleta sono quelli che il fornitore tiene in cache, e i token in uscita
+  sono quasi gli stessi; il registro lo misura.
+- **Una percentuale dentro al passo è una stima, e la riga lo dice solo col passo**: la frase («Scrivo le parti: 1 di 2») è il
+  fatto, il numero la stima. Una barra che sta ferma finché il modello non risponde sarebbe vera e sembrerebbe rotta.
+- **Le medie non vanno nel database**: si rifanno in poche proposte, e una tabella per una barra è più di quello che vale.
+- **Il poller chiede ogni secondo, non ogni due**: ogni richiesta porta con sé le letture degli advice del layout (il profilo, il
+  tema, per gli admin la spesa), poche e per un atleta solo, e le proposte che girano insieme sono al più 8. Un secondo è quello
+  che fa sembrare viva la barra.

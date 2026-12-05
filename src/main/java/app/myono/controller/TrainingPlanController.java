@@ -121,6 +121,9 @@ public class TrainingPlanController {
      */
     static final String PLAN_CREATE_STEPS = "fragments/plan-create :: steps";
 
+    /** L'id del poller della proposta che gira sul server (fragments/plan-create :: draftPoll), come lo manda HX-Target. */
+    static final String DRAFT_POLL_ID = "plan-create-poll";
+
     /** Dove torna una foto respinta: la sua carta di {@code /plans/new}, scelta, e il suo pannello. */
     private static final String PHOTO_REFUSED = "redirect:/plans/new?strada=foto#foto";
 
@@ -459,6 +462,7 @@ public class TrainingPlanController {
             // Una proposta avviata e non ancora presa (05/12): la pagina riaperta la aspetta, invece di farla rifare.
             if (proposals != null && proposals.has(userId) && !model.containsAttribute("draftPending")) {
                 model.addAttribute("draftPending", true);
+                proposals.progressOf(userId).ifPresent(shown -> model.addAttribute("draftProgress", shown));
             }
             model.addAttribute("gymPage", builder.page(userId, LocaleContextHolder.getLocale()));
             model.addAttribute("gymSplits", GymSplit.values());
@@ -539,9 +543,10 @@ public class TrainingPlanController {
         // Con lo script la proposta è un lavoro sul server (05/12): la richiesta torna subito con l'attesa, che chiede
         // ogni due secondi se è pronta. Con la pagina ricaricata o la connessione persa la proposta non si perde.
         if (htmx != null && proposals != null) {
-            proposals.start(userId, brief, () -> builder.propose(userId, brief));
+            var job = proposals.start(userId, brief, () -> builder.propose(userId, brief));
             model.addAttribute("draft", PlanDraftView.blank());
             model.addAttribute("draftPending", true);
+            model.addAttribute("draftProgress", job.progress());
             return PLAN_CREATE_STEPS;
         }
         showDraft(userId, brief, builder.propose(userId, brief), session, model);
@@ -555,23 +560,37 @@ public class TrainingPlanController {
     }
 
     /**
-     * La proposta avviata da {@link #draftPlan} (05/12): ancora in corso, l'attesa di nuovo, che richiede fra due secondi;
-     * finita, la proposta come la mostrava la richiesta che la aspettava. Senza una proposta dell'atleta - presa da
-     * un'altra pagina, o persa con un rilascio - la frase che dice di chiederla di nuovo.
+     * La proposta avviata da {@link #draftPlan} (05/12): ancora in corso, il poller di nuovo con la barra fuori banda;
+     * finita, la proposta come la mostrava la richiesta che la aspettava, al posto dei passi. Senza una proposta
+     * dell'atleta - presa da un'altra pagina, o persa con un rilascio - la frase che dice di chiederla di nuovo.
+     *
+     * <p>Chi chiede lo dice {@code HX-Target}: il poller ({@value #DRAFT_POLL_ID}) riceve sé stesso finché la proposta gira,
+     * e i passi interi con {@code HX-Retarget} quando c'è; una pagina aperta prima del rilascio puntava ai passi, e li
+     * riceve interi ogni volta, come prima - al giro dopo ha il poller.
      */
     @GetMapping("/plans/new/draft/ready")
-    public String draftReady(Model model, HttpSession session) {
+    public String draftReady(@RequestHeader(value = "HX-Target", required = false) String target, Model model,
+            HttpSession session, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
+        boolean polled = DRAFT_POLL_ID.equals(target);
         var job = proposals == null ? java.util.Optional.<app.myono.service.GymProposals.Job>empty()
                 : proposals.take(userId);
+        if (job.isPresent() && !job.get().done()) {
+            model.addAttribute("draftProgress", job.get().progress());
+            if (polled) {
+                return "fragments/plan-create :: draftPolled";
+            }
+            model.addAttribute("draft", PlanDraftView.blank());
+            model.addAttribute("draftPending", true);
+            return PLAN_CREATE_STEPS;
+        }
+        if (polled) {
+            response.setHeader("HX-Retarget", "#plan-create-steps");
+            response.setHeader("HX-Reswap", "outerHTML");
+        }
         if (job.isEmpty()) {
             model.addAttribute("draft", PlanDraftView.blank());
             model.addAttribute("draftError", "plan.write.error.lost");
-            return PLAN_CREATE_STEPS;
-        }
-        if (!job.get().done()) {
-            model.addAttribute("draft", PlanDraftView.blank());
-            model.addAttribute("draftPending", true);
             return PLAN_CREATE_STEPS;
         }
         session.removeAttribute(BUILDER_PROPOSAL);

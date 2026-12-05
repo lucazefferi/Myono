@@ -14,10 +14,11 @@
   TRE USI, UN PEZZO. Con `waitId` è l'attesa di htmx di un bottone, con quell'id, e si vede dal tocco finché il server non
   risponde: «Fammi la proposta» (plan-create-wait) e dal 05/12 «Rifai la proposta» (gym-revise-wait; Luca: «Schermata anche a
   rifai la proposta»). Senza (null) è dentro alla proposta che gira sul server (plan-create :: steps, draftPending), e resta
-  finché la proposta non arriva. Sono uguali di proposito: il passaggio dall'una all'altra non si vede.
+  finché la proposta non arriva. Uguali di proposito, tranne la riga in fondo: le frasi che girano nella prima, la barra vera
+  nella seconda (05/12 sera, sotto). Dal tocco alla barra passa il tempo di una richiesta che torna subito.
 
-  aria: la frase intera è uno stato annunciato una volta (role="status"); il disegno e le frasi che girano sono aria-hidden,
-  perché un lettore di schermo che le legge ogni tre secondi è rumore.
+  aria: la frase intera è uno stato annunciato una volta (role="status"); il disegno, le frasi che girano e la barra sono
+  aria-hidden, perché un lettore di schermo che le legge ogni tre secondi è rumore. Il passo della barra resta leggibile.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -40,10 +41,38 @@
             </div>
             <h2 class="proposal-wait-title" th:text="#{plan.wait.title}">Myono is working on your card</h2>
             <p class="proposal-wait-copy" th:text="#{plan.wait.copy}">It may take a little while.</p>
-            <p class="proposal-wait-doing" aria-hidden="true">
+            <p class="proposal-wait-doing" aria-hidden="true" th:if="${waitId != null}">
                 <span th:each="n : ${#numbers.sequence(1, 4)}" th:text="#{${'plan.wait.doing.' + n}}">Reading your profile</span>
             </p>
+            <th:block th:if="${waitId == null}"><th:block th:replace="~{:: progress(false)}"></th:block></th:block>
         </div>
+    </div>
+</th:block>
+
+<!--/*
+  La barra vera (05/12, Luca: «Possiamo mettere una barra con percentuale che cresce ma che rispecchi davvero il lavoro
+  dietro?»). Solo nell'attesa della proposta che gira sul server: lì il server sa a che passo è (GymProgress). Nelle due
+  attese di un bottone restano le frasi che girano, perché la richiesta che aspetta non dice niente finché non risponde.
+
+  NON SI RIDISEGNA LA SCHERMATA: fino al 05/12 l'attesa intera tornava ogni due secondi, e le frasi da tre secondi
+  ripartivano sempre dalla prima - «Dice solo "leggo il tuo profilo"». Adesso il poller (plan-create :: draftPoll) prende
+  il posto di sé stesso e porta questo pezzo fuori banda (`oob`, un parametro del frammento e mai una variabile del modello).
+
+  Il passo è vero, la percentuale dentro al passo è stimata sul tempo misurato (GymProgress). `draftProgress` manca sulla
+  pagina riaperta prima che il lavoro esista: allora la barra parte da zero.
+*/-->
+<th:block th:fragment="progress(oob)">
+    <div id="proposal-progress" class="proposal-wait-progress" th:attr="hx-swap-oob=${oob} ? 'true'"
+         th:with="shown=${draftProgress != null} ? ${draftProgress} : ${T(app.myono.service.GymProgress.Shown).START}">
+        <p class="proposal-wait-step">
+            <span class="proposal-wait-step-label"
+                  th:text="${shown.countsParts()} ? #{plan.wait.step.WRITE.parts(${shown.partsDone()}, ${shown.parts()})} : #{${'plan.wait.step.' + shown.step().name()}}">Reading your profile</span>
+            <span class="proposal-wait-percent" th:text="${shown.percent()} + '%'">0%</span>
+        </p>
+        <span class="ai-left-track" aria-hidden="true">
+            <!--/* L'id fa scivolare la barra: htmx rimette la classe di prima e poi la nuova (settle), e la larghezza ha la sua transizione. */-->
+            <span id="proposal-progress-fill" class="ai-left-fill" th:classappend="${'fill-' + shown.fill()}"></span>
+        </span>
     </div>
 </th:block>
 
