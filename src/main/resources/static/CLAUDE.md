@@ -411,8 +411,9 @@ nella pila e nella storia, e «Indietro» torna al padre comune.
 modulo in `app.js`): un campo nuovo in cui si scrive è coperto da sé se è uno di `TYPED` (testi, aree di testo, numeri; non date e
 ore, che hanno la rotella del sistema). Ha lo stile della tastiera del telefono (`is-ios`, `is-android`, il tema del telefono), a
 pastiglia e con la parola, non dei bottoni della casa; c'è solo con la tastiera a schermo (la vista visibile più bassa di quella
-piena); **in un foglio aperto lo script lo sposta nel foglio**, sopra al suo «Salva» (`placeFor`, `is-in-sheet`): nel guscio
-restava sotto al `<dialog>`. Il clic che segue il suo tocco si mangia, o cadeva sulla barra in basso; e rimette la
+piena); **sta nell'angolo in alto a destra dello schermo** (05/12, Luca), sotto la tacca, e sull'iPhone lo script gli dà lo
+scarto della vista visibile (`--keyboard-done-top`), o con la tastiera aperta resterebbe sopra lo schermo; **in un foglio aperto
+lo script lo sposta nel foglio** (`placeFor`): nel guscio restava sotto al `<dialog>`. Il clic che segue il suo tocco si mangia, o cadeva sulla barra in basso; e rimette la
 vista dov'era al tocco della casella. Nella seduta la casella toccata si ferma sotto la testata ferma.
 
 **Un numero che cresce porta `data-countup`, e se ha il separatore delle migliaia o e' un'ora lo dice** (23/10):

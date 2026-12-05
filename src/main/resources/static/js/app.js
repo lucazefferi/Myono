@@ -11938,8 +11938,10 @@ document.addEventListener('toggle', function (event) {
  * qualsiasi cosa [...] una pastiglia uguale allo stile della tastiera con scritto fatto, che toccata chiude la tastiera.
  * Ovunque nell'app, ovunque»). Il tasto si accende per ogni campo che apre la tastiera (TYPED: i testi, le aree di testo, i
  * numeri), dice «Fatto» anche su Android, ed è una pastiglia. In un foglio aperto il <dialog> sta nello strato in cima e il
- * tasto nel guscio gli resterebbe sotto: lo script lo porta dentro al foglio, sopra al suo «Salva» (`is-in-sheet`), e lo
- * riporta nel guscio quando il foglio non scrive più. I campi di numeri (FIELDS) restano quelli della testata ferma della seduta.
+ * tasto nel guscio gli resterebbe sotto: lo script lo porta dentro al foglio, e lo riporta nel guscio quando il
+ * foglio non scrive più. E sta NELL'ANGOLO IN ALTO A DESTRA DELLO SCHERMO (05/12, Luca: «Fatto nell'angolo in alto a destra»):
+ * sull'iPhone la vista visibile scorre dentro a quella della pagina mentre si scrive, e lo script ne scrive lo scarto
+ * (`--keyboard-done-top`, app.css) a ogni suo passo. I campi di numeri (FIELDS) restano quelli della testata ferma della seduta.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -11991,15 +11993,24 @@ document.addEventListener('toggle', function (event) {
 
   /*
    * IN UN FOGLIO, DENTRO AL FOGLIO (05/12). Un <dialog> modale sta nello strato in cima: il tasto nel guscio gli resta sotto,
-   * visibile e senza il dito. Lo si porta nel foglio, nella riga del «Salva» se c'è (app.css, `.is-in-sheet`: sopra il
-   * «Salva», a destra, che non copre), o in fondo al foglio; fuori dai fogli torna in fondo al <body>, dove l'ha scritto il
-   * guscio. Spostare un bottone non perde il suo ascolto: il tocco è delegato sul documento.
+   * visibile e senza il dito. Lo si porta nel foglio, figlio del <dialog>: fisso, resta nell'angolo dello schermo come fuori
+   * (il foglio non ha un transform a riposo, e il suo overflow non taglia un fisso). Fuori dai fogli torna in fondo al <body>,
+   * dove l'ha scritto il guscio. Spostare un bottone non perde il suo ascolto: il tocco è delegato sul documento.
    */
   function placeFor(done, field) {
     var sheet = field && field.closest ? field.closest('dialog[open]') : null;
-    var home = sheet ? (sheet.querySelector('.checkin-save-row') || sheet) : document.body;
+    var home = sheet || document.body;
     if (done.parentNode !== home) home.appendChild(done);
-    done.classList.toggle('is-in-sheet', !!sheet);
+  }
+
+  /*
+   * IN CIMA ALLA VISTA VISIBILE (05/12). Un fisso si misura sulla vista della pagina; sull'iPhone, con la tastiera aperta, la
+   * vista visibile ne è una parte e scorre (offsetTop), e il tasto in cima alla pagina finirebbe sopra lo schermo. Lo scarto
+   * va in --keyboard-done-top; su Android la pagina si rimpicciolisce e lo scarto è zero.
+   */
+  function pinToTheTop(done) {
+    var top = window.visualViewport ? Math.max(0, window.visualViewport.offsetTop) : 0;
+    done.style.setProperty('--keyboard-done-top', top + 'px');
   }
 
   /*
@@ -12022,9 +12033,10 @@ document.addEventListener('toggle', function (event) {
     var field = document.activeElement;
     var on = typing();
     if (!on && window.visualViewport) fullHeight = Math.max(fullHeight, window.visualViewport.height);
-    // In un foglio aperto il tasto va nel foglio, sopra al suo «Salva» (placeFor): fino al 05/12 nei fogli non c'era, perché
-    // nel guscio restava sotto al <dialog> e messo in fondo al foglio copriva il «Salva» (provato col dito).
+    // In un foglio aperto il tasto va nel foglio (placeFor): fino al 05/12 nei fogli non c'era, perché nel guscio restava sotto
+    // al <dialog>.
     if (on) placeFor(done, field);
+    if (on) pinToTheTop(done);
     done.hidden = !on || !keyboardShown();
     // Uscendo dai numeri in un altro modo (un tocco altrove, un foglio) la vista resta dov'e': si dimentica.
     if (!on) restoreTo = null;
@@ -12062,6 +12074,7 @@ document.addEventListener('toggle', function (event) {
   if (window.visualViewport) {
     // La tastiera che sale o scende cambia la vista visibile: il bottone la segue.
     window.visualViewport.addEventListener('resize', update);
+    window.visualViewport.addEventListener('scroll', update);
     window.visualViewport.addEventListener('resize', goBack);
     window.visualViewport.addEventListener('scroll', goBack);
   }

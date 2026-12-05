@@ -1285,7 +1285,7 @@ informativo senza vendor lock-in.
 > Android, e c'è solo con la tastiera a schermo. Toccata una casella della seduta, la riga si ferma sotto la carta in esecuzione
 > con un po' d'aria; «Fine» chiude la tastiera e rimette la pagina dov'era (`docs/DECISIONI.md`, 2026-12-03 (5)).
 > **[v4.723] (2026-12-05)** **«Fatto» è sopra ogni tastiera**, non solo dei numeri: ogni campo in cui si scrive, anche nei
-> fogli (sopra al loro «Salva»), a pastiglia e con la parola «Fatto» su iPhone e Android. `docs/DECISIONI.md` 2026-12-05 (11).
+> fogli, nell'angolo in alto a destra dello schermo, a pastiglia e con la parola «Fatto» su iPhone e Android. `docs/DECISIONI.md` 2026-12-05 (11).
 > **[v4.686] (2026-12-03)** **Nelle pillole di «Questa settimana» c'è la sagoma dell'allenamento del giorno**, fatto o in
 > programma, al posto dell'archetto sotto, piccola e nel colore opposto alla pillola (rosa sui giorni passati, azzurra su oggi);
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno

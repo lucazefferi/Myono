@@ -27,22 +27,29 @@ class TheKeyboardHasADoneButtonTest {
     }
 
     @Test
-    @DisplayName("il bottone nel guscio, fisso in basso a destra, e lo script che lo accende sui campi di numeri e toglie il fuoco")
+    @DisplayName("il bottone nel guscio, fisso nell'angolo in alto a destra dello schermo, e lo script che lo accende e toglie il fuoco")
     void theDoneButtonIsWired() throws IOException {
         String layout = read("src/main/resources/templates/layout.html");
         assertThat(layout).contains("data-keyboard-done hidden").contains("#{keyboard.done}");
         String css = read("src/main/resources/static/css/app.css");
         String rule = css.substring(css.indexOf("\nbody button.keyboard-done,\nbody button.keyboard-done:active {"));
         rule = rule.substring(0, rule.indexOf("\n}"));
-        assertThat(rule).contains("position: fixed;").contains("right: 8px;").contains("bottom: 8px;");
+        // Dal 05/12 nell'angolo in alto a destra dello schermo (Luca: «Fatto nell'angolo in alto a destra»), sotto la tacca, e
+        // in cima alla vista visibile: sull'iPhone con la tastiera aperta la vista visibile scorre dentro a quella della pagina,
+        // e lo script ne dice lo scarto (--keyboard-done-top).
+        assertThat(rule).contains("position: fixed;")
+                .contains("top: calc(var(--keyboard-done-top, 0px) + var(--safe-top) + 8px);")
+                .contains("right: calc(var(--safe-right) + 8px);").contains("bottom: auto;");
+        assertThat(css).doesNotContain(".checkin-save-row:has(> .keyboard-done)").doesNotContain("button.keyboard-done.is-in-sheet");
         String js = read("src/main/resources/static/js/app.js");
         String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
         module = module.substring(0, module.indexOf("})();"));
         assertThat(module).contains("matchMedia('(pointer: coarse)')")
                 .contains("input[inputmode=\"decimal\"], input[inputmode=\"numeric\"], input[type=\"number\"], input.session-box")
                 .contains("closest('[data-keyboard-done]')").contains("event.preventDefault();").contains(".blur();")
-                .as("in un foglio aperto il tasto va nel foglio, sopra al «Salva» (05/12)").contains("if (on) placeFor(done, field);")
-                .contains("sheet.querySelector('.checkin-save-row')").doesNotContain("!!field.closest('dialog[open]')");
+                .as("in un foglio aperto il tasto va nel foglio, nello strato in cima (05/12)").contains("if (on) placeFor(done, field);")
+                .contains("var home = sheet || document.body;").doesNotContain("!!field.closest('dialog[open]')")
+                .as("in cima alla vista visibile").contains("style.setProperty('--keyboard-done-top'");
     }
 
     /**

@@ -58648,9 +58648,11 @@ a destra deve apparire una pastiglia uguale allo stile della tastiera con scritt
 nell'app, ovunque»*. Il tasto del 03/12 (2026-12-03 (5)) c'era solo sui campi di numeri e mai nei fogli. Ora si accende su ogni
 campo che apre la tastiera (testi, aree di testo, numeri), dice «Fatto» su tutti e due i telefoni (Android aveva la sola spunta)
 ed è una pastiglia. **Nei fogli aperti c'è anche lui**: un `<dialog>` modale sta nello strato in cima e il tasto del guscio gli
-restava sotto, quindi lo script lo sposta nel foglio, sopra al suo «Salva» a destra, e lo riporta nel guscio dopo. «In alto a
-destra» è letto come l'angolo in alto a destra della tastiera, dove il tasto già stava; se era l'angolo dello schermo, è da
-spostare.
+restava sotto, quindi lo script lo sposta nel foglio e lo riporta nel guscio dopo. **Sta nell'angolo in alto a destra dello
+schermo**: «in alto a destra» era stato letto prima come l'angolo della tastiera, dove il tasto già stava, e Luca ha corretto lo
+stesso giorno: *«Fatto nell'angolo in alto a destra»*. Sotto la tacca, sopra la barra in alto; sull'iPhone, con la tastiera
+aperta, la vista visibile scorre dentro alla pagina, e lo script dà al tasto il suo scarto (`--keyboard-done-top`), o finirebbe
+sopra lo schermo. Mentre si scrive copre il menu e, in un foglio alto, la X: si tocca «Fatto» e tornano.
 
 **Cosa non si fa, di proposito.** Le date e le ore non accendono «Fatto»: aprono la rotella del sistema, che ha il suo «Fine».
 «Rifai la proposta» non ha la schermata d'attesa: aspetta ancora nella richiesta (§123) e resta con la riga di prima. Prove:

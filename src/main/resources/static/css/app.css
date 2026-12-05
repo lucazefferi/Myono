@@ -3347,8 +3347,10 @@ label.session-keep {
 /* La settimana di scarico (03/11): una riga sotto il titolo, nell'accento come l'occhiello, che dice perche' i carichi sono
    piu' leggeri del solito. */
 .session-top .session-lighter { margin: 4px 0 0; font-size: 13px; color: var(--accent-text); }
-/* Il tasto sopra la tastiera dei numeri (03/12): fisso in basso a destra, sopra la barra; con la tastiera aperta l'iPhone porta
-   gli elementi fissi sopra di lei, e Android rimpicciolisce la pagina. Ha lo stile della tastiera del telefono, non quello dei
+/* Il tasto «Fatto» della tastiera (03/12 per i numeri, dal 05/12 per ogni tastiera). Dal 05/12 sta NELL'ANGOLO IN ALTO A DESTRA
+   DELLO SCHERMO (Luca: «Fatto nell'angolo in alto a destra»; fino ad allora in basso a destra, sopra la tastiera), sotto la tacca
+   (--safe-top) e sopra la barra in alto. Sull'iPhone con la tastiera aperta la vista visibile scorre dentro a quella della
+   pagina, e un fisso in cima resterebbe sopra lo schermo: app.js scrive lo scarto in --keyboard-done-top. Ha lo stile della tastiera del telefono, non quello dei
    bottoni della casa (Davide: «il bottone "fatto" è equivoco, bottone deve avere stesso stile della tastiera»): sull'iPhone il
    tasto grigio squadrato con «Fine» (#6a6a6a sul #2b2b2b della tastiera scura, misurati sulla cattura; bianco nel chiaro), su
    Android la pillola con la spunta di Gboard. La tastiera segue il tema del telefono, non quello dell'app: prefers-color-scheme.
@@ -3356,8 +3358,9 @@ label.session-keep {
 body button.keyboard-done,
 body button.keyboard-done:active {
   position: fixed;
-  right: 8px;
-  bottom: 8px;
+  top: calc(var(--keyboard-done-top, 0px) + var(--safe-top) + 8px);
+  right: calc(var(--safe-right) + 8px);
+  bottom: auto;
   z-index: 70;
   display: inline-flex;
   align-items: center;
@@ -3389,12 +3392,6 @@ body button.keyboard-done.is-android {
   background: #a8c7fa;
   color: #062e6f;
 }
-/* Dentro a un foglio aperto (05/12, app.js `placeFor`): nella riga del «Salva», sopra di lui a destra, così non lo copre. */
-.checkin-save-row:has(> .keyboard-done) { position: relative; }
-body button.keyboard-done.is-in-sheet,
-body button.keyboard-done.is-in-sheet:active { position: absolute; bottom: calc(100% + 8px); }
-dialog > button.keyboard-done.is-in-sheet,
-dialog > button.keyboard-done.is-in-sheet:active { position: fixed; bottom: 8px; }
 @media (prefers-color-scheme: light) {
   body button.keyboard-done.is-ios { background: #fff; color: #000; }
   body button.keyboard-done.is-ios:active { background: #abb0ba; }
