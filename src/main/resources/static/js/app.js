@@ -7755,6 +7755,10 @@ window.myonoDito = (function () {
     var steps = stepsOf(form);
     var step = Math.max(1, Math.min(steps.length, wanted));
     form.dataset.step = String(step);
+    // I passi come l'ingresso (04/12): la freccia in cima dal secondo, e «Indietro» dei passi non si vede più (app.css).
+    form.classList.add('is-stepped');
+    var arrow = form.querySelector('[data-plan-create-arrow]');
+    if (arrow) arrow.hidden = step === 1;
 
     form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
       panel.hidden = panel !== steps[step - 1];

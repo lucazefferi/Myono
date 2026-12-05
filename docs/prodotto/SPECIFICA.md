@@ -1345,6 +1345,9 @@ informativo senza vendor lock-in.
 > **[v4.708] (2026-12-04)** **«Nuovo piano» e l'ingresso dicono «Scorri: c'è altro sotto»** sopra «Avanti», finché sotto c'è ancora
 > qualcosa; in «Nuovo piano» si torna indietro con la freccia in cima, e «Avanti» è a tutta larghezza (`docs/DECISIONI.md`,
 > 2026-12-04 (18)).
+> **[v4.709] (2026-12-04)** **«Crea un nuovo allenamento» come l'ingresso**: la freccia in cima per tornare al passo prima, il comando
+> che va avanti fermo in fondo e «Scorri: c'è altro sotto»; in «Nuova seduta» la pastiglia in fondo al foglio (`docs/DECISIONI.md`,
+> 2026-12-04 (19)).
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del
 > lavoro; e **dopo «Me lo scrive Myono» un modello toccato tiene «Un altro»**, che propone un allenamento diverso dal modello
 > (`docs/DECISIONI.md`, 2026-12-04 (12)).

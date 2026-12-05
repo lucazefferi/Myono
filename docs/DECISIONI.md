@@ -1064,6 +1064,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (11) — Le tessere delle discipline nell'ingresso hanno la foto della disciplina, piena
 - 2026-12-04 (16) — Una tessera sola per scegliere una disciplina: la foto, il nome, sedici punti fra l'una e l'altra
 - 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
+- 2026-12-04 (19) — «Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: il secondo lotto dei moduli a passi
 
 ### Mobile e integrazioni
 
@@ -58196,3 +58197,21 @@ la prima ha i suoi comandi in ogni passo e il passo in fondo alla carta, la seco
 **Prove** (viste rosse togliendo la pastiglia e la freccia): `ThePlansPagesRenderTest.theNewPlanStepsLookLikeTheEntrance`,
 `TheEntranceSaysThereIsMoreTest`. Nel browser col dito, in Bento e Galassia a 360: la freccia che c'è dal secondo passo e torna al
 primo, la pastiglia accesa a metà e spenta in fondo.
+
+## 2026-12-04 (19) — «Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: il secondo lotto dei moduli a passi
+
+Luca, 04/12: *«Fai 121, 120, ora»*. Il secondo lotto di DA-FARE §121, dopo il primo (2026-12-04 (18)).
+
+**«Crea un nuovo allenamento».** La freccia in cima, sulla riga di «Passo N di M» (`data-plan-create-arrow`, che è un «Indietro» del
+passo: lo script la mostra dal secondo), al posto di «Indietro» di ogni passo, che con lo script non si vede più (anche quello del
+primo passo, che usciva: c'è «Indietro» della pagina). «Avanti», o «Crea l'attività», fermo a 96 punti dal fondo a tutta larghezza,
+con il colore della carta dietro e fra lui e la barra in basso; «Scorri: c'è altro sotto» sopra, prima dei comandi di ogni passo.
+**Una trappola**: dentro a un `<fieldset>` Chromium non tiene ferma una cosa `position: sticky` (misurato: «Avanti» restava al suo
+posto, 66 punti più in basso); durante i passi il fieldset è `display: contents` (`.plan-create-wizard.is-stepped`), e i comandi si
+fermano rispetto al modulo. Scritta nel `CLAUDE.md` di CSS e JavaScript.
+
+**«Nuova seduta».** La pastiglia in fondo al corpo che scorre del foglio, sopra i suoi comandi. «Indietro» resta accanto all'altro
+comando, di proposito: è la regola dei fogli a passi (`src/main/resources/CLAUDE.md`), e nel foglio la testata con la X è già in cima.
+
+**Prove** (vista rossa togliendo la freccia): `ThePlansPagesRenderTest.theOtherStepFormsLookLikeTheEntrance`. Nel browser col dito, in
+Bento e Galassia a 360: la freccia che c'è dal secondo passo e torna al primo, «Avanti» fermo, la pastiglia accesa.

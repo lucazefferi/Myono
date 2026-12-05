@@ -5822,7 +5822,7 @@ sottofondo, che oggi lavorano su una carta salvata, vanno ripensati dentro la bo
 **Se non si fa.** La palestra resta l'unica scheda che si salva a ogni campo: un cambio non voluto è già scritto, e non c'è il
 modo di farne una copia con le modifiche.
 
-## 121. I moduli a passi come l'ingresso, il secondo lotto: «Crea un nuovo allenamento» e «Nuova seduta» — *deciso il 04/12, da fare*
+## 121. I moduli a passi come l'ingresso, il secondo lotto: «Crea un nuovo allenamento» e «Nuova seduta» — *fatto il 04/12 (DECISIONI 2026-12-04 (19))*
 
 Luca, 04/12, sui mock nella cornice dell'ingresso: *«Moduli a passi ok»*. Il primo lotto è fatto (DECISIONI 2026-12-04 (18)): «Scorri:
 c'è altro sotto» in «Nuovo piano» e nell'ingresso, la freccia in cima in «Nuovo piano».
