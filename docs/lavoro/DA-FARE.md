@@ -5315,6 +5315,27 @@ stesso spessore degli anelli, la riga dritta grigia senza neon»*.
   la regola è una sola (`TheBarsAreWavesTest`); il neon solo dove gli anelli ce l'hanno, cioè in Galassia.
 - Si guarda nei due stili e si mostra la cattura prima del push.
 
+## 120. La corsa di Garmin che non chiude la seduta, e una corsa che non arriva — *segnalato da Luca il 05/12, da indagare per primo*
+
+Le catture del 05/12, alle 17:16-17:18 (v1.25.37, Apple Health «AGGIORNATO, ultima lettura 05/12 17:17», 9 allenamenti letti):
+- **Garmin Connect** ha «Ieri - Genova Corsa, 7,20 km, 40:20, 5:36/km» (il 04/12). **Salute** ha l'ultimo allenamento da
+  Garmin: «Corsa 37 min, 459 kcal, 6 km» (oggi, 05/12).
+- **Myono** mostra come ultima sessione «Corsa, 15:53 · MYONO», 6,0 km, 37:06, 6:08/km, 515 kcal di cui 459 attive: è la corsa di
+  oggi, ma con la fonte **MYONO** e non Salute/Garmin (da capire: una registrazione dal vivo nell'app unita a quella del
+  telefono, o una fonte scritta male). «Il giorno prima, venerdì 4 dicembre, 1 attività»: **verificare che sia la Genova Corsa da
+  7,20 km**; Luca dice che dopo la sincronizzazione «ancora nulla su Myono».
+- **«In programma» dice ancora «Oggi la corsa - Ripetute, attività Soglia»**, aperta: la corsa di oggi non ha chiuso la seduta.
+  Luca: *«ho fatto una seduta di corsa normale e comunque mi dice che mancano le ripetute»*. Da decidere con Luca cosa deve
+  succedere: una corsa dello stesso sport nello stesso giorno chiude la seduta come fatta (diversa dal previsto, e il coach lo
+  dice), o resta aperta con una riga «fatta una corsa facile al posto delle ripetute». Oggi non dice niente, e sembra che la
+  corsa non sia arrivata.
+
+**Il lavoro**: dai log di Railway del 05/12 fra le 15:50 e le 17:20 (le letture di Salute dell'atleta: righe di import, scarti,
+fusioni - senza dati personali nei log) e dal codice di `PhoneImports`, `DuplicateWorkoutMerge`, e della chiusura delle sedute in
+programma (`PlannedSessionService`, chi segna una seduta fatta da un allenamento arrivato), trovare: (1) perché la corsa del 04/12
+non c'è (o non si vede), (2) perché la corsa di oggi ha la fonte MYONO, (3) perché non chiude la corsa in programma. Ogni causa
+con la sua prova vista rossa.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
