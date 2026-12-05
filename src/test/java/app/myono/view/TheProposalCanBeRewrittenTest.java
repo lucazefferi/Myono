@@ -97,6 +97,27 @@ class TheProposalCanBeRewrittenTest {
                 .isLessThan(page.indexOf("name=\"gymCalendar\""));
     }
 
+    /**
+     * «Rifai la proposta» aspetta sulla stessa schermata di «Fammi la proposta» (05/12, Luca: <i>«Schermata anche a rifai la
+     * proposta»</i>): fino ad allora una riga con il foglio che si scrive, sopra al bottone.
+     */
+    @Test
+    @DisplayName("«Rifai la proposta» accende la schermata d'attesa intera, non la riga di prima")
+    void theRewriteWaitsOnTheScreen() {
+        GymPages.Server server = new GymPages.Server();
+        ExtendedModelMap model = new ExtendedModelMap();
+        when(server.builder.propose(eq(GymPages.ATHLETE), any()))
+                .thenReturn(GymDraft.of(List.of(card("Spinta"), card("Trazione"))));
+        server.controller.draftPlan(new AthleteIntakeForm(), twoCards(), "true", model, new MockHttpSession(),
+                new MockHttpServletResponse());
+
+        String page = steps(model);
+        String screen = TemplatePages.element(page, "id=\"gym-revise-wait\"");
+        assertThat(screen).contains("class=\"proposal-wait htmx-indicator\"").contains("Myono sta lavorando alla tua scheda");
+        assertThat(screen).doesNotContain("waiting-wrap");
+        assertThat(page).containsPattern("hx-post=\"/plans/new/revise\"[^>]*hx-indicator=\"#gym-revise-wait\"");
+    }
+
     @Test
     @DisplayName("scritto qualcosa, il coach rifà la proposta con le parole del modulo e queste, e la nuova prende il posto")
     void theProposalIsRewritten() {

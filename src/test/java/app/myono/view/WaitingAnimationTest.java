@@ -157,7 +157,7 @@ class WaitingAnimationTest {
         // scrive la scheda nuova: dal 05/12 quella attesa è una schermata sua, con la scheda che si scrive da sola
         // (`fragments/proposal-wait`, TheProposalWaitsOnItsOwnScreenTest). Lo stesso tema, più grande.
         assertThat(read(Path.of("src/main/resources/templates/plan/new.html")))
-                .contains("fragments/proposal-wait :: screen(true)");
+                .contains("fragments/proposal-wait :: screen('plan-create-wait')");
         assertThat(read(FRAGMENT))
                 .contains("th:case=\"'runner'\"", "th:case=\"'wok'\"", "th:case=\"'sheet'\"")
                 .doesNotContain("th:case=\"'shoes'\"", "th:case=\"'barbell'\"", "th:case=\"'fork'\"");

@@ -2364,7 +2364,8 @@ informativo senza vendor lock-in.
   > `docs/DECISIONI.md` 2026-12-05 (11).
   > **[v4.721] (2026-12-05)** **Chiesta la proposta, si apre una schermata d'attesa intera**: il marchio, una scheda che si
   > scrive da sola con due orbite attorno, «Myono sta lavorando alla tua scheda», le parole sulla pazienza e una frase che
-  > cambia ogni tre secondi; resta finché la proposta non arriva. Sostituisce la riga d'attesa in fondo al passo. E **ogni
+  > cambia ogni tre secondi; resta finché la proposta non arriva. Sostituisce la riga d'attesa in fondo al passo, e anche
+  > quella di «Rifai la proposta». E **ogni
   > tendina dell'app ha la sua freccia**. `docs/DECISIONI.md` 2026-12-05 (12).
   > **[v4.220] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
   > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie

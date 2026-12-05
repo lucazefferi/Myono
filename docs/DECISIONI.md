@@ -58708,6 +58708,8 @@ aperta, la vista visibile scorre dentro alla pagina, e lo script dà al tasto il
 sopra lo schermo. Mentre si scrive copre il menu e, in un foglio alto, la X: si tocca «Fatto» e tornano.
 
 **Cosa non si fa, di proposito.** Le date e le ore non accendono «Fatto»: aprono la rotella del sistema, che ha il suo «Fine».
-«Rifai la proposta» non ha la schermata d'attesa: aspetta ancora nella richiesta (§123) e resta con la riga di prima. Prove:
+«Rifai la proposta» aspetta ancora nella richiesta (§123), ma dallo stesso giorno sulla stessa schermata (Luca: *«Schermata
+anche a rifai la proposta»*): il frammento prende l'id dell'attesa (`screen(waitId)`), e la riga di prima è uscita con la sua
+chiave. Prove:
 `TheProposalWaitsOnItsOwnScreenTest`, `TheKeyboardHasADoneButtonTest` e `ThePlansPagesRenderTest`, viste rosse sul codice di
 prima.

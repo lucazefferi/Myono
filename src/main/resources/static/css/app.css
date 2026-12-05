@@ -15776,9 +15776,6 @@ button.orb-x.goal-step:hover {
   .plan-block-fields .plan-set-x[data-plan-create-remove-set] { display: block; visibility: hidden; }
 }
 .plan-create-write { width: 100%; margin-top: 4px; }
-/* L'attesa e' lunga - e' una chiamata al modello - e l'indicatore lo accende HTMX. Centrata sotto
-   il bottone, come la lettura di una foto. */
-.plan-create-wait { justify-content: center; margin-top: 16px; }
 .plan-create-step-title {
   margin-bottom: 8px;
   color: var(--ink);
