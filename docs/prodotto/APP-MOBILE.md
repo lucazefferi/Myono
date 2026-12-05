@@ -921,7 +921,7 @@ in the app's temporary folder until the next video, as with `shareVideo`), and t
 `videoChunk`, and the page falls back to its own recording and `shareVideo`; it does the same when the phone cannot read the
 video (`VIDEO`) or the montage fails (`FAILED`). Every piece has 30 seconds and the montage 5 minutes, then the button says
 «riprova» (`TIMEOUT`); a closed sheet or another file stops the sending (`tests/run-native.test.mjs`; `docs/DECISIONI.md`
-2026-12-05 (8)).
+2026-12-05 (9)).
 
 ## Le notifiche del coach (2026-11-28)
 

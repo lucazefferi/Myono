@@ -61,18 +61,30 @@ public class GymDesigner {
 
     /**
      * Sette schede da otto esercizi, con il perché e le note: circa 3.800 token. Il tetto per il caso peggiore, non un
-     * obiettivo; una risposta troncata non si legge.
+     * obiettivo; una risposta troncata non si legge. Il ragionamento si conta nella stessa uscita, quindi dal 05/12 sono 8.000
+     * (5.000 prima): con gli 8.000 del ragionamento ({@code ModelParameters.REASONING_ROOM}) fanno 16.000, che al ritmo più
+     * lento misurato in produzione (13.000 token in 94 secondi) stanno nei 120 secondi dell'attesa del modello
+     * ({@code AiConfig.REASONING_READ_TIMEOUT}). Solo per le schede (Luca: «aumentiamo il limite dei token solo per la
+     * creazione delle schede»): le sostituzioni e l'aggiunta restano a {@link #MAX_REPAIR_TOKENS}.
      */
-    private static final int MAX_REPLY_TOKENS = 5000;
+    static final int MAX_REPLY_TOKENS = 8000;
 
     /**
      * Una sostituzione è poche righe. Dal 04/12 sopra i 400 token, perché anche lei ragioni (Luca: «imposta il modello che
-     * legge e crea le schede su ragionamento alto»): sotto, la chiamata va senza ragionamento ({@code ModelParameters}).
+     * legge e crea le schede su ragionamento alto»; dal 05/12 al livello di {@link #CARDS_REASONING}): sotto, la chiamata va
+     * senza ragionamento ({@code ModelParameters}).
      */
     private static final int MAX_REPAIR_TOKENS = 600;
 
-    /** Il livello di ragionamento delle schede quando la proprietà manca (04/12): alto. */
-    static final String CARDS_REASONING = "high";
+    /**
+     * Il livello di ragionamento delle schede quando la proprietà manca: medio (05/12). Alto dal 04/12, ma il ragionamento
+     * si conta nell'uscita: sette proposte si sono fermate al tetto (5.000 della scheda più gli 8.000 del ragionamento) dopo
+     * 78-94 secondi, con il JSON a metà e «Myono non è riuscito a scrivere una scheda utilizzabile» (Davide: «pesi liberi per
+     * pettorali, spalle e schiena, niente»). Ad alto il modello pensa più di 13.000 token, cioè più di 90 secondi solo per
+     * pensare: un tetto che bastasse passerebbe i 120 secondi dell'attesa. Medio, con il tetto più alto, era la scelta di
+     * Luca fra le tre che gli ho messo davanti con i tempi dei log (05/12).
+     */
+    static final String CARDS_REASONING = "medium";
 
     /** Quante volte si chiede al coach di cambiare gli esercizi che non vanno. */
     static final int REPAIRS = 2;
@@ -96,12 +108,12 @@ public class GymDesigner {
     private final ObjectMapper json;
     private final MessageSource messages;
 
-    /** Il livello di ragionamento di chi progetta le schede: {@code app.ai.reasoning.cards}, alto di partenza (04/12). */
+    /** Il livello di ragionamento di chi progetta le schede: {@code app.ai.reasoning.cards-design}, medio di partenza (05/12). */
     private String reasoningEffort = CARDS_REASONING;
 
     @org.springframework.beans.factory.annotation.Autowired
     void setReasoningEffort(
-            @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards:high}") String effort) {
+            @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards-design:medium}") String effort) {
         this.reasoningEffort = effort == null || effort.isBlank() ? CARDS_REASONING : effort.strip();
     }
 

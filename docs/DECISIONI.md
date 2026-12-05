@@ -1060,6 +1060,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (6) — La scheda di palestra a righe strette, in creazione e salvata
 - 2026-12-04 (7) — Ogni seduta del piano ha la sua scheda da eseguire: se manca, la scrive Myono al primo «Inizia»
 - 2026-12-04 (10) — Gli esercizi che l'atleta chiede sono nella scheda per forza, e chi progetta e legge le schede ragiona ad alto
+- 2026-12-05 (8) — La scheda di palestra non arrivava: il ragionamento alto riempiva il tetto e il JSON arrivava a metà
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -1134,7 +1135,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
-- 2026-12-05 (8) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
+- 2026-12-05 (9) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
 
 ### Sicurezza, dati e produzione
 
@@ -58522,7 +58523,40 @@ pagina. Era acceso nella registrazione del (6). Un video più lento, a 30 o a 24
 
 Prove: `SharingAWorkoutTest.theVideoKeepsItsFrames`, rossa sul codice di prima.
 
-## 2026-12-05 (8) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
+## 2026-12-05 (8) — La scheda di palestra non arrivava: il ragionamento alto riempiva il tetto e il JSON arrivava a metà
+
+**Il difetto.** Davide, 05/12 alle 20:30, nella creazione di una scheda: *«Le ho detto fai tu la scheda utilizzando pesi liberi
+per pettorali, spalle e schiena, niente»* - la pagina diceva «Myono non è riuscito a scrivere una scheda utilizzabile. Riprova,
+o aggiungi gli esercizi a mano». Luca ci ha riprovato quattro volte fra le 20:37 e le 20:42: *«Sospetto possa essersi rotto
+qualcosa»*. Nel registro, a ogni tentativo: `Responses API answer cut short: max_output_tokens`, dopo 78-94 secondi. Dal 04/12
+chi progetta le schede ragionava ad alto ((10) del 04/12), e il ragionamento si conta nella stessa uscita della risposta: 5.000
+token della scheda più gli 8.000 di `ModelParameters.REASONING_ROOM`. Ad alto il modello li usava quasi tutti per pensare, e il
+JSON delle schede arrivava a metà, che `GymCardCheck.read` giustamente non legge. Dal 04/12 le proposte tagliate così sono
+sette; le due riuscite avevano impiegato 41 e 61 secondi.
+
+**Cosa cambia.** Chi progetta le schede (`GymDesigner`: la scheda, le sostituzioni e l'aggiunta) ha un livello suo,
+`app.ai.reasoning.cards-design` (`APP_AI_REASONING_CARDS_DESIGN`), **medio** di partenza, e **un tetto più alto solo per la
+scheda**: `MAX_REPLY_TOKENS` 8.000 invece di 5.000 (Luca: *«aumentiamo il limite dei token solo per la creazione delle
+schede»*). Con gli 8.000 del ragionamento sono 16.000 token, che al ritmo più lento misurato (13.000 in 94 secondi) stanno nei 120 secondi
+dell'attesa del modello. La lettura della foto di una scheda resta ad alto (`app.ai.reasoning.cards`): la sua risposta è più
+corta, e lì il taglio non si è visto. Prove: `TheGymCardsFitTheirReplyTest`, vista rossa sul codice di prima.
+
+**Perché medio e non alto.** Luca voleva l'alto (*«deve farle bene, l'utente le usa poche volte, quelle funzionalità devono
+essere perfette»*) e al più 20 secondi d'attesa. I log dicono che le due cose, con una chiamata sola per la settimana, non stanno
+insieme: ad alto il modello pensa più di 13.000 token, cioè più di 90 secondi solo per pensare, e un tetto che bastasse passerebbe
+i 120 secondi dell'attesa. Anche a medio, prima del 04/12, una proposta chiedeva 44-83 secondi. Messe davanti le tre strade con
+questi numeri, Luca ha scelto «Medio con parallelo»: medio adesso, e la progettazione divisa in una chiamata per scheda in
+parallelo, per scendere verso i 20 secondi (sotto).
+
+**Cosa non si fa, di proposito.**
+- **Nessun secondo tentativo automatico** quando la risposta si taglia: costerebbe il doppio.
+- **Il parallelo non è in questo commit**: cambia chi decide la divisione e i giorni (oggi il coach, in una chiamata sola, li
+  vede tutti insieme), ed è da misurare prima di unirlo. È in `docs/lavoro/DA-FARE.md`.
+- **La proposta non si scrive ancora mentre arriva**, e se l'app va in sottofondo la richiesta si perde (Luca, 05/12: *«se
+  cambio app mettendola in background si ferma»*): è la richiesta sincrona di `/plans/new/draft`. Renderla un lavoro sul server
+  che la pagina riprende è un cambiamento a parte, anche lui in `DA-FARE.md`.
+
+## 2026-12-05 (9) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
 
 Luca, 05/12, con il video salvato dall'iPhone dopo il (7): *«Fa pena come fps e condivisa direttamente su ig ancora peggio»*.
 
