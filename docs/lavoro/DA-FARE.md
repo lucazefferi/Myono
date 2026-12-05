@@ -5347,7 +5347,10 @@ seduta) o due sedute di corsa nello stesso giorno - serve il database per dirlo,
 di corsa»*** - ripetute, soglia, lungo: una corsa del giorno la chiude sempre. Quindi anche una seduta di corsa spostata su
 un giorno in cui la corsa c'è già si chiude (`closeIfAlreadyDone` oggi salta una corsa che ha già chiuso un'altra seduta: va
 tolto quel salto per la corsa, con la prova «seduta spostata su oggi dopo la corsa → chiusa»), e la Home dice che è stata fatta
-una corsa diversa dal previsto quando il tipo non combacia. (4) **Battito e grafici**: da Salute arriva solo il
+una corsa diversa dal previsto quando il tipo non combacia. **E vale per ogni disciplina** (Luca: *«Idem per altre discipline, palestra se faccio una
+scheda diversa comunque chiude l'attività in programma»*): una palestra con un'altra scheda chiude la palestra in programma
+quel giorno, una bici qualsiasi la bici, e così via - lo sport (con i gemelli di `SportType.closes`) basta, la scheda o il tipo
+no. Da controllare dove oggi una palestra chiude solo con la sua scheda, e la prova per due discipline. (4) **Battito e grafici**: da Salute arriva solo il
 riepilogo, mai le serie secondo per secondo (`HealthWorkoutService` non chiama `TelemetryIntake`); le serie vengono solo da un
 `.FIT` o dalla foto dei grafici. Funzionalità nuova da decidere: leggere da Salute i campioni del battito e scriverli con
 `TelemetryIntake`, o almeno mostrare sulla pagina il battito medio e massimo dell'orologio.
