@@ -22315,3 +22315,66 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .replan-why-text { margin: 0; line-height: 1.4; }
 .replan-why-label { font-family: var(--font-condensed, inherit); text-transform: uppercase; letter-spacing: .08em;
   font-size: .78em; color: var(--accent-text); margin-right: 4px; }
+
+/* ---------- «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» sotto la proposta di Myono (04/12) ----------
+   Una casella e un bottone, sotto le schede proposte e sopra la casella del calendario: le classi dei moduli della casa, e
+   lo spazio dalla scala. */
+.gym-revise {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+.gym-revise .gym-revise-label { margin: 0; }
+.gym-revise textarea { width: 100%; }
+.gym-revise .gym-revise-send { align-self: stretch; justify-content: center; }
+/* ---------- Trascinare blocchi ed esercizi mentre si scrive una scheda (04/12) ----------
+   Luca: «metti ovunque la logica di trascinare blocchi per spostarli durante la creazione e modifica». La presa
+   ([data-row-grip], la stessa di «Riordina») sta a sinistra nel sommario di ogni riga degli elenchi della creazione e della
+   scheda a blocchi salvata, alta quanto la riga; fuori da quegli elenchi, con una riga sola, e senza script non c'è. Il
+   gesto è in app.js («Trascinare i blocchi e gli esercizi»). */
+.plan-row-grip { display: none; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary > .plan-row-grip {
+  display: flex;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  min-width: 24px;
+  width: 24px;
+  min-height: 0;
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary { padding-left: 32px; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) > .plan-create-exercise-summary {
+  padding-left: 24px;
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details:only-child > .plan-create-exercise-summary > .plan-row-grip {
+  display: none;
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details:only-child > .plan-create-exercise-summary { padding-left: 16px; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:only-child:not([open]) > .plan-create-exercise-summary {
+  padding-left: 0;
+}
+@media (scripting: none) {
+  :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary > .plan-row-grip { display: none; }
+  :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary { padding-left: 16px; }
+  :is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) > .plan-create-exercise-summary {
+    padding-left: 0;
+  }
+}
+/* La riga che segue il dito: sollevata, piena e trasparente ai puntatori, come in «Riordina»; il vicino su cui si sta per
+   lasciarla ha il filo nell'accento. */
+/* Con .is-glance e la classe della carta: la regola delle righe strette, che toglie fondo e ombra, pesa (0,4,1). */
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details.is-dragging,
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details.plan-create-exercise-card.is-dragging {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-card);
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details.is-drop-target,
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details.plan-create-exercise-card.is-drop-target {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}

@@ -174,4 +174,49 @@ class GymCardCheckTest {
         assertThat(CHECK.read("{\"cards\":[]}", TWO_CARDS)).isNull();
         assertThat(CHECK.read(null, TWO_CARDS)).isNull();
     }
+
+    /** Luca, 04/12: «Quando atleta nomina delle parti del corpo deve creare una scheda solo per quelle». */
+    @Test
+    @DisplayName("con le parti del corpo nominate, un esercizio che non ne lavora nessuna è da cambiare; uno chiesto per nome resta")
+    void aCardForTheNamedPartsOnly() {
+        String mixed = card("Petto e braccia", "MONDAY", exercise("Barbell_Bench_Press_-_Medium_Grip", 4, 8, 150),
+                exercise("Barbell_Squat", 4, 8, 150), exercise("Barbell_Curl", 3, 10, 90),
+                exercise("Romanian_Deadlift", 3, 10, 120));
+        String zones = "{\"cards\":[" + mixed + "],\"zones\":[\"CHEST\",\"ARMS\",\"elbows\"],\"wanted\":[\"Romanian_Deadlift\"]}";
+
+        Reading reading = CHECK.read(zones, TWO_CARDS);
+
+        assertThat(reading.zones()).as("le parole che non sono una zona non contano")
+                .containsExactlyInAnyOrder(app.myono.dto.CatalogExercise.Zone.CHEST, app.myono.dto.CatalogExercise.Zone.ARMS);
+        assertThat(CHECK.faults(reading, ALLOWED)).as("lo squat no; lo stacco rumeno sì, perché l'ha chiesto")
+                .containsExactly(new Fault(0, 1, "Barbell_Squat", Reason.OUTSIDE_THE_ZONES));
+        assertThat(CHECK.faults(CHECK.read(reply("", mixed), TWO_CARDS), ALLOWED)).as("senza zone, nessuna regola")
+                .isEmpty();
+    }
+
+    /** Luca, 04/12: «Il coach deve capire anche se utente chiede tot serie per un esercizio o un minimo/massimo di recupero». */
+    @Test
+    @DisplayName("i numeri chiesti li mette Java: le serie di un esercizio, quelle di tutti, il recupero fra il minimo e il massimo")
+    void theAskedNumbersAreApplied() {
+        String push = card("Spinta", "MONDAY", exercise("Barbell_Bench_Press_-_Medium_Grip", 3, 8, 150),
+                exercise("Dumbbell_Shoulder_Press", 3, 10, 30), exercise("Plank", 3, 40, 60));
+        String asked = "{\"cards\":[" + push + "],\"asked\":{\"sets\":[{\"id\":\"Barbell_Bench_Press_-_Medium_Grip\","
+                + "\"sets\":5},{\"id\":\"Plank\",\"sets\":40}],\"everySets\":2,\"restMin\":60,\"restMax\":90}}";
+
+        GymCard card = CHECK.finish(CHECK.read(asked, TWO_CARDS), ALLOWED, TWO_CARDS, SupportedLanguage.ITALIAN).get(0);
+
+        assertThat(card.exercises()).extracting(exercise -> exercise.sets().size())
+                .as("5 di panca, 2 per gli altri; 40 serie di plank fuori misura non contano").containsExactly(5, 2, 2);
+        assertThat(card.exercises()).extracting(exercise -> exercise.sets().get(0).restSeconds())
+                .as("150 scende a 90, 30 sale a 60, 60 resta").containsExactly((short) 90, (short) 60, (short) 60);
+    }
+
+    @Test
+    @DisplayName("un recupero minimo sopra il massimo non dice niente, e uno fuori dalla griglia resta com'è chiesto")
+    void aRestRangeIsRead() {
+        assertThat(new GymCardCheck.Asked(java.util.Map.of(), null, 120, 60).restMin()).isNull();
+        assertThat(new GymCardCheck.Asked(java.util.Map.of(), null, 45, 50).rest(150)).as("la griglia non ha niente fra 45 e 50")
+                .isEqualTo(50);
+        assertThat(new GymCardCheck.Asked(java.util.Map.of(), null, null, 100).rest(150)).isEqualTo(90);
+    }
 }

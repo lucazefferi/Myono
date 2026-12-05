@@ -625,6 +625,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 — «No, cambio qualcosa» sotto la proposta del piano riporta al modulo, sull'ultimo passo
 - 2026-12-02 (5) — La palestra dice perché cambia un esercizio, la stanchezza di ieri pesa meno con la condizione alta, i DOMS pesano sempre, il test di forza non si tocca e la seduta finisce sul suo riepilogo
 - 2026-12-04 (13) — Gli screen di una corsa registrata dal vivo vanno su quella, e il «sì» dice quello che fa
+- 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
+- 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
 
 ### Nutrizione, peso, check-up e salute
 
@@ -58095,3 +58097,59 @@ decidere. «Scegli la scheda» ha le pastiglie delle discipline: non scelgono un
 **Prove**: `ANewScheduleOfAnySportTest` (una tessera per sport, la sua foto nel foglio di stile, niente righe),
 `TheDisciplinesAreTilesTest` (le foto dell'ingresso uguali a quelle di «Nuovo piano», due colonne, 16 punti). Nel browser, in Bento e
 Galassia a 360.
+
+## 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
+
+Luca, 04/12: *«Quando atleta nomina
+delle parti del corpo deve creare una scheda solo per quelle, eventualmente poi potrei aggiungere l'utente altri esercizi e metti
+un secondo box di testo quando esce la proposta "vuoi aggiungere o modificare qualcosa? Scrivilo qua". Il coach deve capire anche
+se utente chiede tot serie per un esercizio o un minimo/massimo di recupero.»*
+
+**Le parti del corpo.** Il coach scrive nel JSON le parti a cui l'atleta ha limitato le schede (`zones`), con le voci del filtro
+«Zona» del catalogo: CHEST, BACK, SHOULDERS, ARMS, LEGS, GLUTES, ABS, NECK; «gambe» sono LEGS e GLUTES, «parte alta» CHEST, BACK,
+SHOULDERS e ARMS (CONTRACT, 7c). Java controlla i muscoli principali di ogni esercizio (`CatalogExercise.zones`): uno che non lavora
+nessuna di quelle parti è un `Fault` `OUTSIDE_THE_ZONES`, che il coach cambia come un esercizio inventato, e che altrimenti esce in
+silenzio. Uno chiesto per nome resta sempre: l'ha chiesto l'atleta. Una parola che non è una zona non conta.
+
+**I numeri chiesti.** Le serie di un esercizio («5 serie di panca»), quelle di tutti («3 serie per esercizio»), il recupero più corto
+e quello più lungo («fra 60 e 90 secondi») li legge il coach dalle parole (`asked`, CONTRACT 7d), e li mette Java in
+`GymCardCheck.finish`, sopra a quelli del coach: un recupero dentro il minimo e il massimo, sulla griglia delle schede quando la
+griglia ha un valore lì, altrimenti il numero chiesto. Un numero fuori misura (40 serie, un minimo sopra il massimo) non conta.
+
+**«Vuoi aggiungere o modificare qualcosa? Scrivilo qua».** Sotto la proposta di Myono, di una scheda o di più, una casella e «Rifai la
+proposta» (`/plans/new/revise`). Il coach riceve le schede di prima, con id, serie, ripetizioni e recupero, e la richiesta come
+vincolo, e rifà le schede intere (`GymDesigner.revise`), con gli stessi controlli di una proposta nuova; le parole si aggiungono a quelle
+del modulo (`GymBrief.withMoreWords`, al più il doppio della casella), quindi un esercizio, una parte del corpo o un numero chiesti lì
+valgono come nel modulo, e una seconda modifica tiene la prima. La proposta nuova prende il posto di quella in sessione: anche una
+scheda sola, da oggi, resta in sessione per questo. Senza parole, o se il coach non risponde, resta la proposta di prima, con la
+frase e quello che c'era scritto. Costa come una proposta: la stessa corsia (`gym-plan`) e le stesse chiamate (`docs/prodotto/LIMITI.md`).
+
+**Non fatto, di proposito.** La revisione non legge le modifiche fatte a mano nell'editor di una scheda sola: riparte dalla proposta
+in sessione. Una scheda già creata non ha la casella: si cambia nell'editor, o la chat.
+
+**Prove** (viste rosse togliendo la regola e l'applicazione dei numeri): `GymCardCheckTest.aCardForTheNamedPartsOnly`,
+`theAskedNumbersAreApplied`, `aRestRangeIsRead`; `TheCoachRewritesTheProposalTest`; `TheProposalCanBeRewrittenTest` (il controller vero,
+il coach finto: la casella sotto la proposta, la proposta nuova in sessione, le parole che si sommano, il rifiuto che tiene la proposta).
+
+## 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
+
+Luca, 04/12, con le catture e il video della creazione: *«metti ovunque la logica di trascinare blocchi per spostarli durante
+la creazione e modifica»*. Per cambiare l'ordine dei blocchi di una scheda nuova si doveva toglierli e riscriverli; sulla scheda
+salvata c'era «Riordina», una vista a parte.
+
+**Ora.** Ogni riga degli elenchi della creazione - i blocchi di ogni sport, gli esercizi della palestra - e dei blocchi della
+scheda salvata ha a sinistra la presa di «Riordina» (`data-row-grip`, nel sommario della riga): col dito la riga si solleva e
+si lascia dove si vuole, sopra la metà del vicino va prima, sotto va dopo. Niente va al server: i nomi dei campi seguono
+l'ordine nuovo (`plan-rows-moved`, che i due moduli dei blocchi e degli esercizi ascoltano per rinumerare), e sulla scheda
+salvata compare «Salva modifiche», con la scelta «Applica a questa» o «Crea una nuova», come per ogni altro cambio. Un tocco
+sulla presa non apre la riga. Con una riga sola, e senza script, la presa non c'è.
+
+**Non fatto, di proposito.** La scheda di palestra salvata resta con «Riordina», che già trascina: le sue carte si salvano una
+per una, e la bozza fino a «Salva modifiche» è DA-FARE §120. «Riordina» resta anche sulla scheda a blocchi salvata, come strada
+senza script; con lo script è un secondo modo di fare la stessa cosa, e si può togliere se Luca lo vuole.
+
+**Prove** (vista rossa la riga in aria trasparente fra le righe strette, che la regola di quelle righe batteva):
+`TheRowsAreDraggedTest` - le prese nella pagina resa e nella creazione, gli ascolti dello spostamento, e alla cascata la presa
+negli elenchi e la riga in aria piena. La cascata di prova (`Cascade`) ora valuta `:is(...)` con alternative semplici, con il
+suo controllo. Nel browser, col dito (CDP), in Bento e Galassia: tre blocchi di una corsa, tre esercizi di palestra, la scheda
+salvata con «Salva modifiche» e l'ordine nuovo che resta dopo «Applica a questa attività».

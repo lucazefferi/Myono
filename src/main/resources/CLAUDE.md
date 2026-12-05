@@ -481,7 +481,10 @@ mandare a capo.
   (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. **E
   dal 04/12 gli esercizi della palestra** (*«E scheda palestra a righe strette»*): nella creazione con le stesse regole
   (`[data-plan-create-exercise-list].is-glance`), sulla scheda salvata con una piega per carta (`[data-plan-read-fold]`, lo stato
-  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello.
+  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello. **E le righe
+  si trascinano** (04/12): la presa (`data-row-grip`) sta nel sommario, posizionata a sinistra; uno spostamento manda
+  `plan-rows-moved` all'elenco, e chi ne conosce i campi li rinumera lì. Un elenco nuovo di righe da scrivere che si
+  trascinano entra in `LISTS` del modulo di `app.js`, non in un gesto suo (`TheRowsAreDraggedTest`).
 - **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la
   sagoma della disciplina, il titolo, la riga piccola con il giorno, e **la spiegazione intera sotto**, che va a capo
   come una nota - e' il contenuto che l'atleta viene a leggere, e in quella pagina nessun foglio la mostra altrove. Si
