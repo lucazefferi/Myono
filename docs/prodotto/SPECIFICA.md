@@ -1241,6 +1241,9 @@ informativo senza vendor lock-in.
 > sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.
 > **[v4.678] (2026-12-02)** **Gli anelli dei macro sono un pelo più sottili, e l'onda ha il loro spessore**: le barre a onda
 > passano da un tratto di 3 punti a uno di 5,5, quello degli anelli in Galassia. In Galassia l'onda delle calorie ha anche il
+> **[v4.711] (2026-12-05)** **Un allenamento chiude ogni seduta del suo sport in programma quel giorno**: una corsa qualsiasi
+> chiude le ripetute, la soglia e il lento; una palestra con un'altra scheda chiude la palestra in programma; anche una seduta
+> spostata su un giorno in cui l'allenamento c'è già (`docs/DECISIONI.md`, 2026-12-05 (1)).
 > loro neon, nel suo colore; la linea grigia dritta a destra resta senza (`docs/DECISIONI.md`, 2026-12-02 (4)).
 > **[v4.679] (2026-12-02)** **La palestra dice perché propone di cambiare un esercizio**, in una frase sola: quando hai allenato
 > quella zona, con cosa, e perché quell'esercizio conta («Ieri hai allenato collo e polso con…, e questo esercizio torna su quelle

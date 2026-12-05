@@ -238,6 +238,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (23) — Il consiglio in testa ha i suoi momenti (check-up, sonno, 13, 20, allenamento, chat), e i bottoni li paga l'atleta
 - 2026-12-02 (1) — «Valuta questo allenamento» è la quarta casella dell'ultimo allenamento, e il voto non si calcola più
 - 2026-12-02 (2) — «Valuta questo allenamento» entra nel merito: le serie, l'andamento, i dolori, e quello che viene dopo solo come ragione
+- 2026-12-05 (1) — Un allenamento chiude ogni seduta del suo sport quel giorno, qualunque sia il tipo o la scheda
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -58281,3 +58282,22 @@ senza la bozza scritta); `ThePlanIsEditedWhereItIsReadTest.thePageIsTheForm`, `A
 Bento e Galassia, con il dito: la barra al primo cambio, «Applica» scrive 105 kg e lo ritrova, «Crea» porta a una scheda nuova con
 due esercizi e lascia la vecchia con tre, una serie e un esercizio dal catalogo aggiunti e salvati, 5000 kg fermato con la frase
 sotto al campo, il trend che si apre.
+
+## 2026-12-05 (1) — Un allenamento chiude ogni seduta del suo sport quel giorno, qualunque sia il tipo o la scheda
+
+**Cosa c'era.** Il 05/12 Luca ha corso 6 km (registrati dal vivo in Myono, uniti alla corsa di Garmin arrivata da Salute) e la
+Home diceva ancora «Oggi la corsa - Ripetute, attività Soglia». La regola chiudeva per sport, senza guardare il tipo, ma **un
+allenamento chiudeva una seduta sola**, e una seconda seduta dello stesso sport quel giorno - due sedute, o una spostata su
+oggi dopo la corsa, come dicono i log delle 17:12 - restava da fare (`closeIfAlreadyDone` saltava una corsa che aveva già
+chiuso un'altra seduta). E una chiusura non lasciava traccia nel registro: la causa si è potuta solo restringere a due
+ipotesi, senza il database.
+
+**Cosa si fa** (Luca: *«Corsa normale chiude qualsiasi seduta di corsa»*, *«Idem per altre discipline, palestra se faccio una
+scheda diversa comunque chiude l'attività in programma»*): `PlannedSessionService.closeEvery` chiude **tutte** le sedute
+aperte dello sport che combacia per primo in `SportType.closes()`, all'arrivo dell'allenamento e quando una seduta si scrive o
+si sposta su un giorno già fatto. Il tipo della seduta e la scheda non contano. Ogni chiusura scrive una riga nel registro
+(`Planned session … closed by workout …`, solo id e sport).
+
+**Cosa resta, di proposito.** Lo sport esatto viene prima della famiglia: un trail chiude il trail e la corsa resta, la forza
+chiude la forza e il METCON resta (le prove di S-073 e del 13/10). «Altro» chiude la seduta con il suo nome, perché due nomi
+sono due sport. Due allenamenti con una seduta sola la chiudono una volta: il secondo è allenamento in più.
