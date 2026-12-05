@@ -5336,6 +5336,18 @@ programma (`PlannedSessionService`, chi segna una seduta fatta da un allenamento
 non c'è (o non si vede), (2) perché la corsa di oggi ha la fonte MYONO, (3) perché non chiude la corsa in programma. Ogni causa
 con la sua prova vista rossa.
 
+**Indagato il 05/12 (log e codice, senza database).** (1) La corsa del 04/12 è arrivata: si è unita alla corsa registrata
+dal vivo in Myono (`Merged an incoming HEALTHKIT workout`, poi anche la foto), quindi «1 attività» con la targa MYONO. (2) La
+fonte MYONO è voluta: la riga resta quella dell'app, i numeri dell'orologio valgono per storico, Home e coach
+(`DuplicateWorkoutMerge`); da decidere se la targa dice «Myono + Salute». (3) La chiusura non chiede le ripetute
+(`PlannedSessionService.openSessionClosedBy`: la prima seduta dello stesso sport del giorno); la causa più probabile è lo
+spostamento di una seduta su oggi alle 17:12 dopo la corsa (`closeIfAlreadyDone` salta una corsa che ha già chiuso un'altra
+seduta) o due sedute di corsa nello stesso giorno - serve il database per dirlo, e oggi una chiusura non lascia traccia nei log:
+**aggiungere la riga di log** (id della seduta, nessun dato personale). (4) **Battito e grafici**: da Salute arriva solo il
+riepilogo, mai le serie secondo per secondo (`HealthWorkoutService` non chiama `TelemetryIntake`); le serie vengono solo da un
+`.FIT` o dalla foto dei grafici. Funzionalità nuova da decidere: leggere da Salute i campioni del battito e scriverli con
+`TelemetryIntake`, o almeno mostrare sulla pagina il battito medio e massimo dell'orologio.
+
 ## 13. Promemoria — tutto quello che resta, in una tabella
 
 **Questa sezione sta in fondo e ci resta.** È la prima cosa da leggere aprendo il file e l'ultima
