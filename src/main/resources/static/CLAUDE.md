@@ -185,7 +185,10 @@ osservatore guarda solo quello che conta (le righe aggiunte o tolte, `isRow` in 
 
 **Un `<video>` che WebKit non vede non parte** (05/12, la cartolina dall'iPhone restava vuota): grande un punto o trasparente,
 `play()` si ferma e i fotogrammi non arrivano, in silenzio. Chromium lo fa partire lo stesso, quindi un banco in Chromium è verde.
-Un video da cui si dipinge una tela sta sotto, coperto e grande quanto lei (`.story-video`), mai nascosto.
+Un video da cui si dipinge una tela sta sotto, coperto e grande quanto lei (`.story-video`), mai nascosto. **E col risparmio energetico parte solo
+dentro a un tocco** (05/12, sfondo fermo e «Non riuscito, riprova»): un `play()` dopo un evento - la scelta del file, un `seeked` -
+è rifiutato. Lo si sveglia al tocco, in cattura (`wakeTheVideo`), e non lo si ferma per farlo ripartire dopo. Il banco lo rifà
+con un `play()` che parte solo dentro al clic: il criterio di Chromium sul tocco dura secondi e non lo vede.
 
 **The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:; media-src 'self' blob:` — no inline
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply

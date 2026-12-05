@@ -1132,6 +1132,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 - 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
+- 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 
 ### Sicurezza, dati e produzione
 
@@ -58463,3 +58464,27 @@ restare vuota, e si cerca oltre.
 
 Prove: `SharingAWorkoutTest.theVideoIsVisibleToWebKit`, rossa con la regola di prima; sul banco in Chromium il video scorre come
 prima, un file video rotto fa comparire la frase, e un video buono dopo la toglie.
+
+## 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
+
+Luca, 05/12, con la seconda registrazione dall'app iPhone dopo il (5) (*«sto perdendo la pazienza»*): il video ora c'era, ma
+fermo sul primo fotogramma, e «Salva il video» e «Condividi» rispondevano «Non riuscito, riprova» mezzo secondo dopo il tocco,
+ogni volta. Nella registrazione la batteria è gialla: il risparmio energetico è acceso.
+
+**La causa.** Con il risparmio energetico WebKit fa partire un video solo dentro a un tocco, anche muto e anche con l'app che non
+chiede tocchi per i media. Il `play()` dopo la scelta del file non era in un tocco: rifiutato in silenzio, sfondo fermo. E la
+registrazione fermava il video, lo riportava a capo e lo rifaceva partire quando il salto era finito, cioè fuori dal tocco:
+rifiutato, e la registrazione finiva senza niente, «Non riuscito». Il commento della registrazione nominava già il caso («un video
+che non è ripartito, iPhone a basso consumo»): era stato messo fra i fallimenti da dire, non fra quelli da evitare.
+
+**Ora.** Ogni tocco nel foglio fa ripartire il video fermo, in cattura, prima che il bottone toccato cominci (`wakeTheVideo`); e la
+registrazione non ferma più il video: lo porta a capo mentre scorre, e lo rifà partire solo se era fermo. Il tocco su «Salva il
+video» basta da solo. Tutto nella pagina: non serve una build nuova.
+
+**Cosa resta.** Finché non si tocca il foglio, col risparmio energetico lo sfondo resta fermo sul primo fotogramma: senza un tocco
+WebKit non lo fa partire, e non c'è modo di chiederglielo. Dopo una registrazione si ferma alla fine finché non si tocca di nuovo.
+Il telefono qui non c'è: la regola di WebKit è rifatta sul banco in Chromium (un `play()` che parte solo dentro al clic), dove il
+codice di prima dava esattamente la registrazione di Luca - sfondo fermo, «Non riuscito, riprova» in 0,4 secondi - e quello nuovo
+esce con un video di 5,9 secondi; i casi della revisione del (2) sono rimasti verdi.
+
+Prove: `SharingAWorkoutTest.theVideoStartsInsideATap`, rossa sul codice di prima.
