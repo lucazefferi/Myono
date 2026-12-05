@@ -1367,31 +1367,54 @@
     v.setAttribute("playsinline", "");
     v.setAttribute("aria-hidden", "true");
     v.preload = "auto";
-    // Un video che il telefono non sa leggere se ne va in silenzio, come una foto rotta: resta lo sfondo di prima.
-    v.addEventListener("error", function () {
-      if (video === v && photo !== v) {
-        lasciaIlVideo();
-      }
-    }, { once: true });
-    v.addEventListener("loadeddata", function () {
-      if (video !== v) {
+    // Un video che il telefono non sa aprire lo dice nel riquadro, invece di lasciare la cartolina vuota senza una parola (Luca,
+    // 05/12, dall'iPhone: scelto il video, non succedeva niente). Anche quando il primo fotogramma non arriva entro otto secondi.
+    var nonSiApre = function () {
+      if (video !== v || photo === v) {
         return;
       }
+      lasciaIlVideo();
+      videoNonSiApre();
+    };
+    var attesa = setTimeout(nonSiApre, 8000);
+    v.addEventListener("error", nonSiApre, { once: true });
+    // Il primo dei due: WebKit puo' dire «canplay» senza «loadeddata».
+    var pronto = function () {
+      if (video !== v || photo === v || v.readyState < 2) {
+        return;
+      }
+      clearTimeout(attesa);
       photo = v;
       fotoPosa = { x: 0, y: 0, s: 1 };
       disegna();
       cestinati();
       scorri();
-    }, { once: true });
+    };
+    v.addEventListener("loadeddata", pronto);
+    v.addEventListener("canplay", pronto);
     video = v;
     videoUrl = URL.createObjectURL(file);
-    sheet.querySelector(".story-frame").appendChild(v);
+    // Prima della cartolina, dentro la cornice: sotto alle tele, grande quanto loro (CSS .story-video).
+    var cornice = sheet.querySelector(".story-frame");
+    cornice.insertBefore(v, cornice.firstChild);
     v.src = videoUrl;
+    v.load();
     var parte = v.play();
     if (parte && typeof parte.catch === "function") {
       // Un telefono che non lo fa partire da solo lo mostra fermo al primo fotogramma: resta uno sfondo.
       parte.catch(function () {});
     }
+  }
+
+  /* Il riquadro del vuoto dice che il video non si apre; la scelta di una foto lo rimette com'era (disegna). */
+  function videoNonSiApre() {
+    var riquadro = sheet.querySelector("[data-story-empty]");
+    var testo = riquadro.querySelector(".story-empty-text");
+    if (!testo.dataset.before) {
+      testo.dataset.before = testo.textContent;
+    }
+    testo.textContent = sheet.dataset.videoFailed;
+    riquadro.hidden = false;
   }
 
   /* Il video sulla sua tela, un fotogramma alla volta, finche' e' lui lo sfondo. */
@@ -1464,6 +1487,12 @@
     PEZZI.forEach(disegnaPezzo);
     posa();
     sheet.querySelector("[data-story-empty]").hidden = !!photo;
+    // Dopo «questo video non si apre», una foto o un altro video riportano la frase di sempre.
+    var vuoto = sheet.querySelector("[data-story-empty] .story-empty-text");
+    if (photo && vuoto.dataset.before) {
+      vuoto.textContent = vuoto.dataset.before;
+      delete vuoto.dataset.before;
+    }
     // "Scegli una foto" dopo che ne hai scelta una non e' sbagliato, e' la frase di prima rimasta
     // li'. Il nome nuovo arriva dal markup: qui dentro non c'e' nessuna parola in nessuna lingua.
     var scelta = sheet.querySelector(".story-pick");

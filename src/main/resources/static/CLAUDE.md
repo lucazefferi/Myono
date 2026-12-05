@@ -183,6 +183,10 @@ osservatore guarda solo quello che conta (le righe aggiunte o tolte, `isRow` in 
 **`<details>` does not space its children with `gap`.** The content lives in an anonymous
 `::details-content` box, so `gap` only separates summary from content. Use margins on the children.
 
+**Un `<video>` che WebKit non vede non parte** (05/12, la cartolina dall'iPhone restava vuota): grande un punto o trasparente,
+`play()` si ferma e i fotogrammi non arrivano, in silenzio. Chromium lo fa partire lo stesso, quindi un banco in Chromium è verde.
+Un video da cui si dipinge una tela sta sotto, coperto e grande quanto lei (`.story-video`), mai nascosto.
+
 **The CSP is strict and fails silently.** `default-src 'self'; img-src 'self' data:; media-src 'self' blob:` — no inline
 scripts or styles, no external images, no CDN. A blocked resource does not error visibly; it simply
 never appears. Un'immagine scelta dall'atleta si legge come `data:`, un video come `blob:` (05/12, lo sfondo della cartolina):

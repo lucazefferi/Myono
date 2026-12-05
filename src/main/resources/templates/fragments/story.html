@@ -18,6 +18,7 @@
         th:data-wordmark="@{/img/myono-story.png}"
         th:data-claim="#{story.claim}"
         th:data-broken="#{story.noLogo}"
+        th:data-video-failed="#{story.videoFailed}"
         th:attr="data-pb=${card.personalBest()} ? #{story.pb} : null,
                  aria-label=#{story.title}">
     <!--/* La carta: il dialogo intorno e' tutto lo schermo e scorre lui, anche toccando i bordi ai lati (12/10). */-->
