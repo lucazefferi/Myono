@@ -411,8 +411,9 @@ nella pila e nella storia, e «Indietro» torna al padre comune.
 modulo in `app.js`): un campo nuovo in cui si scrive è coperto da sé se è uno di `TYPED` (testi, aree di testo, numeri; non date e
 ore, che hanno la rotella del sistema). Ha lo stile della tastiera del telefono (`is-ios`, `is-android`, il tema del telefono), a
 pastiglia e con la parola, non dei bottoni della casa; c'è solo con la tastiera a schermo (la vista visibile più bassa di quella
-piena); **sta nell'angolo in alto a destra dello schermo** (05/12, Luca), sotto la tacca, e sull'iPhone lo script gli dà lo
-scarto della vista visibile (`--keyboard-done-top`), o con la tastiera aperta resterebbe sopra lo schermo; **in un foglio aperto
+piena); **sta appena sopra la tastiera, a destra, ovunque** (05/12, Luca: *«Sopra la tastiera OVUNQUE»*; per qualche ora
+era nell'angolo in alto dello schermo, e non andava): la cima della tastiera la dice la vista visibile, e lo script scrive la
+posizione in `--keyboard-done-top` a ogni suo passo; **in un foglio aperto
 lo script lo sposta nel foglio** (`placeFor`): nel guscio restava sotto al `<dialog>`. Il clic che segue il suo tocco si mangia, o cadeva sulla barra in basso; e rimette la
 vista dov'era al tocco della casella. Nella seduta la casella toccata si ferma sotto la testata ferma.
 
@@ -488,6 +489,12 @@ stanno nella testata (`meta name="myono-busy-*"`), mai scritte nello script (`Th
 ripartenza rilegge il modulo dalla pagina** e porta da sé solo il bottone premuto: con la fotografia del rifiuto un campo
 salvato nel frattempo tornava al valore di prima. E vale solo per i rifiuti dati prima di scrivere: chi aggiunge un 429 o
 un 503 dopo una scrittura lo sa. Il banco è `docs/lavoro/mock-mobile/rifiuti/banco.mjs`.
+
+**Un passo che cambia non sposta la pagina** (05/12, Luca con un video: *«devono rimanere ferme, costanti le visualizzazioni
+delle schede, non deve spostarle a caso»*): il passo nuovo compare dove c'era il vecchio, senza `scrollIntoView` e senza fuoco
+(che apre la tastiera). Uno script di passi che toglie `hidden` lo dice prima con `window.myonoStepChanging(form)`, o il modulo
+qui sotto lo fa scorrere fino in fondo; e se la cima del modulo è sopra lo schermo chiama `window.myonoKeepTheStepInView(form)`,
+che la porta sotto la barra. Era il salto doppio a ogni «Avanti» della creazione guidata (DECISIONI 2026-12-05 (14)).
 
 **Quello che si apre si fa vedere fino in fondo, e lo fa un modulo solo di `app.js`** (19/10, DECISIONI 2026-10-19 (2)): un
 `<details>` aperto o un elemento che perde `hidden` dopo un tocco, solo se il fondo esce da sotto, nella pagina o nel corpo di
