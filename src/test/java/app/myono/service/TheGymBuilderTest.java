@@ -28,7 +28,6 @@ import app.myono.dto.GymDraft;
 import app.myono.dto.PlannedSessionView;
 import app.myono.dto.ScannedSchedule.ScannedExercise;
 import app.myono.dto.ScannedSchedule.ScannedSet;
-import app.myono.model.GymExperience;
 import app.myono.model.GymFocus;
 import app.myono.model.GymPlace;
 import app.myono.model.GymSplit;
@@ -79,7 +78,7 @@ class TheGymBuilderTest {
 
     private static GymBrief brief(int times) {
         return new GymBrief(times, false, GymSplit.COACH_DECIDES, 45, GymFocus.COACH_DECIDES,
-                GymExperience.COACH_DECIDES, GymPlace.FULL_GYM, null, false);
+                GymPlace.FULL_GYM, null, false);
     }
 
     // ---------- la pagina ----------
@@ -266,7 +265,7 @@ class TheGymBuilderTest {
         typed.setGymTimes(" 2 ");
         typed.setGymCards("one");
         typed.setGymMinutes("1000");
-        typed.setGymExperience("<script>");
+        typed.setGymSplit("<script>");
         typed.setGymPlace("home_dumbbells");
         typed.setGymPreferences("x".repeat(400));
         GymBrief brief = typed.read().brief();
@@ -274,7 +273,7 @@ class TheGymBuilderTest {
         assertThat(brief.oneCard()).isTrue();
         assertThat(brief.cards()).isEqualTo(1);
         assertThat(brief.minutes()).isEqualTo(GymBrief.DEFAULT_MINUTES);
-        assertThat(brief.experience()).isEqualTo(GymExperience.COACH_DECIDES);
+        assertThat(brief.split()).isEqualTo(GymSplit.COACH_DECIDES);
         assertThat(brief.place()).isEqualTo(GymPlace.HOME_DUMBBELLS);
         assertThat(brief.words()).hasSize(app.myono.dto.TextLimits.GYM_PREFERENCES);
         assertThat(brief.daysByThePlan()).as("dal modulo i giorni li sceglie il coach").isFalse();

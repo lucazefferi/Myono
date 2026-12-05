@@ -12,7 +12,6 @@ import app.myono.dto.GymBrief;
 import app.myono.dto.GymBriefForm;
 import app.myono.dto.GymCard;
 import app.myono.dto.GymDraft;
-import app.myono.model.GymExperience;
 import app.myono.model.GymFocus;
 import app.myono.model.GymPlace;
 import app.myono.model.GymSplit;
@@ -464,8 +463,7 @@ public class TrainingPlanController {
             model.addAttribute("gymPage", builder.page(userId, LocaleContextHolder.getLocale()));
             model.addAttribute("gymSplits", GymSplit.values());
             model.addAttribute("gymFocuses", GymFocus.values());
-            model.addAttribute("gymExperiences", GymExperience.values());
-            model.addAttribute("gymPlaces", GymPlace.values());
+            model.addAttribute("gymPlaces", GymPlace.offered());
             model.addAttribute("gymMinutes", GymBrief.MINUTES);
             if (!model.containsAttribute("gymForm")) {
                 model.addAttribute("gymForm", new GymBriefForm());

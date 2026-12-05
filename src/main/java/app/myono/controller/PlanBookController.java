@@ -334,8 +334,7 @@ public class PlanBookController {
         // risposte di prima.
         model.addAttribute("gymSplits", app.myono.model.GymSplit.values());
         model.addAttribute("gymFocuses", app.myono.model.GymFocus.values());
-        model.addAttribute("gymExperiences", app.myono.model.GymExperience.values());
-        model.addAttribute("gymPlaces", app.myono.model.GymPlace.values());
+        model.addAttribute("gymPlaces", app.myono.model.GymPlace.offered());
         model.addAttribute("gymMinutes", app.myono.dto.GymBrief.MINUTES);
         if (!model.containsAttribute("gymForm")) {
             model.addAttribute("gymForm", new GymBriefForm());

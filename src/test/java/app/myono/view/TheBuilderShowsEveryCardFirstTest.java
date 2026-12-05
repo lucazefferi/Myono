@@ -317,10 +317,11 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(days).containsPattern("name=\"gymTimes\" value=\"3\"[^>]*checked")
                 .contains("aria-label=\"1 volta\"").contains("aria-label=\"7 volte\"")
                 .contains("class=\"plan-segment\"").contains("name=\"gymCards\" value=\"one\"");
-        String brief = TemplatePages.element(page, "data-plan-create-step=\"brief\"");
-        assertThat(brief).contains("data-gym-brief").contains("class=\"plan-goal-tile\"")
+        // Dal 05/12 lo scopo è in quattro schermate (TheGoalComesInScreensTest), in un contenitore solo.
+        String brief = TemplatePages.element(page, "data-gym-brief");
+        assertThat(brief).contains("class=\"plan-goal-tile\"")
                 .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
-                .contains("name=\"gymSplit\"").contains("name=\"gymExperience\"").contains("name=\"gymPlace\"")
+                .contains("name=\"gymSplit\"").contains("name=\"gymPlace\"")
                 .contains("name=\"gymPreferences\"").contains("maxlength=\"300\"")
                 .contains("data-plan-intake-card").contains("id=\"plan-intake-limits\"")
                 .contains("34 anni · 78,4 kg");

@@ -2348,6 +2348,13 @@ informativo senza vendor lock-in.
   > (durata, esperienza, luogo, preferenze) **non si salvano**: si scelgono ogni volta. Nessun giorno scelto non
   > chiama il modello, e la frase torna nel passo dei giorni. Fino a qui la proposta di Myono era una scheda
   > sola, di un giorno, dopo le tre domande. `docs/DECISIONI.md` 2026-10-04 (20).
+  > **[v4.720] (2026-12-05)** **Lo scopo è in quattro schermate**, ognuna con il suo trattino: *Obiettivo* (le
+  > tessere), *Seduta* (la durata, la divisione e il luogo, questi due in menu a tendina con la freccia),
+  > *Esercizi* (scritti o scelti dal catalogo, facoltativi), *Domande* (le tre domande, «Cosa sa già Myono» e il
+  > comando). La strada di Myono ha sette trattini. **Da quanto ci si allena non si chiede più**, e i luoghi sono
+  > tre: palestra, casa con manubri, corpo libero («palestra piccola» resta solo nel profilo). Le stesse domande, con
+  > le stesse scelte, in «Nuovo piano». Sostituisce, qui sopra, «da quanto ci si allena» e i quattro luoghi.
+  > `docs/DECISIONI.md` 2026-12-05 (10).
   > **[v4.220] (2026-10-14)** **Il passo dei giorni chiede solo quante volte a settimana**: un menu da 1 a 7 (erano i sette
   > giorni da spuntare, al più sei), già sulle palestre in calendario la settimana dopo o su tre. **I giorni li sceglie
   > Myono**: liberi dalle altre sedute, distanziati, mai il giorno prima delle ripetute o del lungo, dove l'atleta ha scritto

@@ -237,7 +237,11 @@
                 th:attr="aria-label=#{plan.createWizard.progress}">
                 <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
                 <li data-plan-create-progress-step="days" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepDays}">Days</span></li>
-                <li data-plan-create-progress-step="brief" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepGoal}">Goal</span></li>
+                <!--/* Lo scopo in quattro schermate dal 05/12, ognuna con il suo trattino. */-->
+                <li data-plan-create-progress-step="goal" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepGoal}">Goal</span></li>
+                <li data-plan-create-progress-step="brief" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepSession}">Session</span></li>
+                <li data-plan-create-progress-step="wishes" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepWishes}">Exercises</span></li>
+                <li data-plan-create-progress-step="send" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepSend}">Questions</span></li>
                 <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
             </ol>
 
@@ -392,26 +396,56 @@
             </fieldset>
 
             <!--/*
-              ---------- il builder: l'obiettivo, e la proposta (04/10) ----------
+              ---------- il builder: lo scopo, a schermate (04/10; a passi dal 05/12) ----------
 
-              A cosa serve, da quanto, dove, e gli esercizi che vuole o non vuole. Poi le tre domande di
-              Davide, «SEMPRE» prima di scrivere una scheda («1 cosa vorresti ottenere, 2 infortuni o
-              limitazioni, 3 patologie alimentari»): restano, con le risposte di prima. Poi cosa sa già
-              Myono, chiuso. In fondo il comando che spende l'interazione.
+              A cosa serve, quanto dura e dove, gli esercizi che vuole o non vuole, poi le tre domande di Davide, «SEMPRE» prima
+              di scrivere una scheda («1 cosa vorresti ottenere, 2 infortuni o limitazioni, 3 patologie alimentari»), con le
+              risposte di prima, e cosa sa già Myono, chiuso. In fondo il comando che spende l'interazione. Fino al 05/12 una
+              schermata sola, lunga sei domande; poi una per gruppo, come l'ingresso (Luca: «quella schermata lì deve essere
+              suddivisa in blocchi come l'onboarding»), con i suoi trattini nella barra dei passi. Il contenitore porta
+              data-gym-brief una volta per tutti e quattro: gym-brief.js si aggancia lì, e le tessere dell'obiettivo scrivono
+              nella prima delle tre domande, due passi dopo.
 
               UN SUBMIT CON formaction, non un bottone che vive solo di script. Senza JavaScript il modulo
               intero parte verso /plans/new/draft e torna la pagina ricompilata; con HTMX la richiesta è la
               stessa e torna solo il blocco dei passi. formnovalidate perché i campi obbligatori sono quelli
               dell'editor, dopo.
             */-->
-            <fieldset class="plan-create-step gym-brief plan-create-myono" data-plan-create-step="brief"
-                      data-plan-create-only="coach" data-plan-create-myono th:if="${writeAvailable and gymPage != null}">
+            <div class="plan-brief" data-gym-brief th:if="${writeAvailable and gymPage != null}">
+            <fieldset class="plan-create-step gym-brief" data-plan-create-step="goal" data-plan-create-only="coach">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.goalTitle}">What is the gym for?</legend>
+                <div class="plan-step">
+                    <th:block th:replace="~{fragments/gym-brief :: goal}"></th:block>
+                </div>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
 
-                <!--/* Le domande della palestra di «Nuovo piano», le stesse (30/11, Luca: «Devono essere uguali»): l'obiettivo,
-                     la durata, la divisione, l'esperienza, il luogo, gli esercizi e la carta delle tre domande. */-->
-                <th:block th:replace="~{fragments/gym-brief :: questions}"></th:block>
+            <fieldset class="plan-create-step gym-brief" data-plan-create-step="brief" data-plan-create-only="coach">
+                <legend class="plan-create-step-title" th:text="#{plan.brief.sessionTitle}">What is a session like?</legend>
+                <div class="plan-step">
+                    <th:block th:replace="~{fragments/gym-brief :: session}"></th:block>
+                </div>
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
 
+            <fieldset class="plan-create-step gym-brief" data-plan-create-step="wishes" data-plan-create-only="coach">
+                <legend class="plan-create-step-title" th:text="#{plan.brief.wishesTitle}">Any exercises you want?</legend>
+                <p class="plan-create-step-copy" th:text="#{plan.brief.wishesCopy}">Optional.</p>
+                <div class="plan-step">
+                    <th:block th:replace="~{fragments/gym-brief :: wishes}"></th:block>
+                </div>
                 <!--/* Gli esercizi scelti dal catalogo (04/12, Luca: «Scelta esercizi catalogo ok ora»): il foglio del catalogo con i
                      filtri, a più scelte, e ogni scelta diventa una riga qui, con il suo id nascosto (e il nome, solo da rimostrare:
                      il server usa l'id). Ci sono per forza, come gli esercizi scritti; con «Solo questi esercizi» sono tutta la
@@ -449,6 +483,23 @@
                     </label>
                 </div>
 
+                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                            th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next
+                            th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+
+            <!--/* L'ultima schermata dello scopo: le tre domande di Davide, cosa sa già Myono e il comando che spende l'interazione.
+                 data-plan-create-myono: le altre strade non la raggiungono mai, e app.js la tiene nascosta per loro. */-->
+            <fieldset class="plan-create-step gym-brief plan-create-myono" data-plan-create-step="send"
+                      data-plan-create-only="coach" data-plan-create-myono>
+                <legend class="plan-create-step-title" th:text="#{plan.brief.sendTitle}">Before Myono writes it</legend>
+                <div class="plan-step">
+                    <th:block th:replace="~{fragments/intake :: card}"></th:block>
+                </div>
                 <!--/* Cosa sa già Myono: quello che lo scrittore legge già, detto perché si possa correggere prima
                      di spendere l'interazione. Chiuso: aperto allungava il passo di sei righe su un telefono. */-->
                 <details class="gym-knows" th:with="facts=${gymPage.facts()}">
@@ -500,6 +551,7 @@
                             th:text="#{plan.createWizard.how.myono.submit}">Propose my cards</button>
                 </div>
             </fieldset>
+            </div>
 
             <th:block th:replace="~{fragments/plan-create :: steps}"></th:block>
         </form>

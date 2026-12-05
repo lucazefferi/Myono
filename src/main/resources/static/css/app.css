@@ -15959,29 +15959,39 @@ button.plan-create-remove-exercise.badge-delete {
 /* Con una sola scheda la divisione non ha senso, e non si chiede: gym-brief.js mette is-one-card sul modulo (un :has() sul
    modulo intero lo ricalcola a ogni tocco: src/main/resources/static/CLAUDE.md). E la frase di «Una per giorno» o di «Una sola», quella accesa. */
 .is-one-card .gym-split { display: none; }
+/* Lo scopo a schermate (05/12): la schermata dell'obiettivo ha già la domanda nel titolo, e la legenda delle tessere resta per
+   chi legge con la voce. */
+.plan-create-wizard [data-plan-create-step="goal"] .plan-goal-tiles > legend {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+/* La divisione e il luogo a tendina, a tutta larghezza come gli altri campi del passo, con la freccia che dice che si apre
+   (la casella della casa non ne ha, e una tendina senza freccia si legge come un campo da scrivere). La freccia non prende il
+   dito: il tocco va alla tendina. */
+.gym-pick-box { position: relative; display: block; }
+.gym-pick select { width: 100%; padding-right: 48px; }
+.gym-pick-box > .ico { position: absolute; right: 24px; top: 50%; translate: 0 -50%; rotate: 90deg; pointer-events: none;
+  color: var(--mut); }
 .plan-segment-field:has(input[name="gymCards"][value="day"]:checked) .gym-cards-what[data-what="one"],
 .plan-segment-field:has(input[name="gymCards"][value="one"]:checked) .gym-cards-what[data-what="day"] { display: none; }
 
 
-/* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script), nel piano e nel builder. */
+/* Sotto ogni gruppo, la frase della scelta accesa (come il tono del coach: :has, nessuno script), nel piano e nel builder.
+   [value]:checked vale per la casella e, dal 05/12, per l'<option> scelta di una tendina (la divisione, il luogo). */
 .gym-what { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--mut2); }
-.gym-group:has(input[value="coach_decides"]:checked) .gym-what:not([data-what="coach_decides"]),
-.gym-group:has(input[value="full_body"]:checked) .gym-what:not([data-what="full_body"]),
-.gym-group:has(input[value="upper_lower"]:checked) .gym-what:not([data-what="upper_lower"]),
-.gym-group:has(input[value="push_pull_legs"]:checked) .gym-what:not([data-what="push_pull_legs"]),
-.gym-group:has(input[value="by_muscle_group"]:checked) .gym-what:not([data-what="by_muscle_group"]),
-.gym-group:has(input[value="hypertrophy"]:checked) .gym-what:not([data-what="hypertrophy"]),
-.gym-group:has(input[value="strength"]:checked) .gym-what:not([data-what="strength"]),
-.gym-group:has(input[value="fat_loss"]:checked) .gym-what:not([data-what="fat_loss"]),
-.gym-group:has(input[value="conditioning"]:checked) .gym-what:not([data-what="conditioning"]),
-.gym-group:has(input[value="coming_back"]:checked) .gym-what:not([data-what="coming_back"]),
-.gym-group:has(input[value="beginner"]:checked) .gym-what:not([data-what="beginner"]),
-.gym-group:has(input[value="under_two_years"]:checked) .gym-what:not([data-what="under_two_years"]),
-.gym-group:has(input[value="over_two_years"]:checked) .gym-what:not([data-what="over_two_years"]),
-.gym-group:has(input[value="full_gym"]:checked) .gym-what:not([data-what="full_gym"]),
-.gym-group:has(input[value="basic_gym"]:checked) .gym-what:not([data-what="basic_gym"]),
-.gym-group:has(input[value="home_dumbbells"]:checked) .gym-what:not([data-what="home_dumbbells"]),
-.gym-group:has(input[value="bodyweight"]:checked) .gym-what:not([data-what="bodyweight"]) { display: none; }
+.gym-group:has([value="coach_decides"]:checked) .gym-what:not([data-what="coach_decides"]),
+.gym-group:has([value="full_body"]:checked) .gym-what:not([data-what="full_body"]),
+.gym-group:has([value="upper_lower"]:checked) .gym-what:not([data-what="upper_lower"]),
+.gym-group:has([value="push_pull_legs"]:checked) .gym-what:not([data-what="push_pull_legs"]),
+.gym-group:has([value="by_muscle_group"]:checked) .gym-what:not([data-what="by_muscle_group"]),
+.gym-group:has([value="hypertrophy"]:checked) .gym-what:not([data-what="hypertrophy"]),
+.gym-group:has([value="strength"]:checked) .gym-what:not([data-what="strength"]),
+.gym-group:has([value="fat_loss"]:checked) .gym-what:not([data-what="fat_loss"]),
+.gym-group:has([value="conditioning"]:checked) .gym-what:not([data-what="conditioning"]),
+.gym-group:has([value="coming_back"]:checked) .gym-what:not([data-what="coming_back"]),
+.gym-group:has([value="full_gym"]:checked) .gym-what:not([data-what="full_gym"]),
+.gym-group:has([value="home_dumbbells"]:checked) .gym-what:not([data-what="home_dumbbells"]),
+.gym-group:has([value="bodyweight"]:checked) .gym-what:not([data-what="bodyweight"]) { display: none; }
 
 /* Sedici punti nelle caselle di testo: sotto, l'iPhone ingrandisce la pagina quando le tocchi. */
 .gym-brief textarea { font-size: 16px; }

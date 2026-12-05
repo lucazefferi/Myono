@@ -48,12 +48,12 @@ class WhereTheAthleteTrainsTest {
         assertThat(state(page, "Dove ti alleni")).isEqualTo("Non detto");
         assertThat(TemplatePages.element(page, "id=\"luogo\"")).contains("action=\"/profile/luogo\"")
                 .containsPattern("name=\"trainingPlace\" value=\"\"[^>]*checked")
-                .contains("value=\"home_dumbbells\"").contains("Casa, manubri").contains("Solo manubri e una panca.");
+                .contains("value=\"home_dumbbells\"").contains("Casa con manubri").contains("Solo manubri e una panca.");
 
         AccountPages.Profile home = new AccountPages.Profile();
         when(home.users.trainingPlaceOf(AccountPages.ATHLETE)).thenReturn(GymPlace.HOME_DUMBBELLS);
         String homePage = home.page(Map.of());
-        assertThat(state(homePage, "Dove ti alleni")).isEqualTo("Casa, manubri");
+        assertThat(state(homePage, "Dove ti alleni")).isEqualTo("Casa con manubri");
         assertThat(TemplatePages.element(homePage, "id=\"luogo\""))
                 .containsPattern("value=\"home_dumbbells\"[^>]*checked");
 

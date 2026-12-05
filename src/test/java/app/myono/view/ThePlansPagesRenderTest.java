@@ -327,9 +327,9 @@ class ThePlansPagesRenderTest {
         // 30/11, Luca: «non ti permette di specificare cosa vuoi dalla scheda, come invece fa il builder delle schede».
         String brief = TemplatePages.element(html, "<div class=\"plan-part plan-gym-brief\"");
         List<Integer> minutes = app.myono.dto.GymBrief.MINUTES;
-        assertThat(brief).as("con «Nuove» le domande del builder: obiettivo, durata, divisione, esperienza, luogo, esercizi")
+        assertThat(brief).as("con «Nuove» le domande del builder: obiettivo, durata, divisione, luogo, esercizi")
                 .contains("name=\"gymFocus\" value=\"coach_decides\"").contains("name=\"gymSplit\"")
-                .contains("name=\"gymExperience\"").contains("name=\"gymPlace\"").contains("name=\"gymPreferences\"")
+                .doesNotContain("name=\"gymExperience\"").contains("name=\"gymPlace\"").contains("name=\"gymPreferences\"")
                 .as("la durata è uno slider con i passi del builder, GymBrief.MINUTES")
                 .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
                 .contains("min=\"" + minutes.get(0) + "\"").contains("max=\"" + minutes.get(minutes.size() - 1) + "\"")
@@ -940,8 +940,7 @@ class ThePlansPagesRenderTest {
         model.setVariable("races", List.of());
         model.setVariable("gymSplits", app.myono.model.GymSplit.values());
         model.setVariable("gymFocuses", app.myono.model.GymFocus.values());
-        model.setVariable("gymExperiences", app.myono.model.GymExperience.values());
-        model.setVariable("gymPlaces", app.myono.model.GymPlace.values());
+        model.setVariable("gymPlaces", app.myono.model.GymPlace.offered());
         model.setVariable("gymMinutes", app.myono.dto.GymBrief.MINUTES);
         model.setVariable("gymForm", new app.myono.dto.GymBriefForm());
         model.setVariable("mostPerSport", app.myono.dto.DisciplineMix.MOST_PER_DISCIPLINE);

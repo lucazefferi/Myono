@@ -186,7 +186,7 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .isSubsetOf(readWithTheMap(readBy(PlanBookController.class, "save"), "paceFiveMin", "paceFiveSec",
                         // La scheda chiesta per il piano (30/11) la legge GymBriefForm.from dalla stessa mappa, e le volte di
                         // uno sport il controllo del mix, «volte_» più lo sport.
-                        "gymFocus", "gymMinutes", "gymSplit", "gymExperience", "gymPlace", "gymPreferences",
+                        "gymFocus", "gymMinutes", "gymSplit", "gymPlace", "gymPreferences",
                         // La scelta sui giorni con altri allenamenti, riportata da «No, cambio qualcosa» (01/12).
                         "accanto",
                         "volte_OTHER",

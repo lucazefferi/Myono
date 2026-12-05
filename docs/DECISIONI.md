@@ -1062,6 +1062,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (10) — Gli esercizi che l'atleta chiede sono nella scheda per forza, e chi progetta e legge le schede ragiona ad alto
 - 2026-12-05 (8) — La scheda di palestra non arrivava: il ragionamento alto riempiva il tetto e il JSON arrivava a metà
 - 2026-12-05 (9) — La proposta della scheda è un lavoro sul server, che la pagina riprende
+- 2026-12-05 (10) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58580,3 +58581,34 @@ aspetta, come prima. Prove: `AProposalSurvivesTheBackgroundTest`, rossa con la r
 - **«Rifai la proposta» aspetta ancora nella richiesta**: la stessa strada vale anche per lei, quando servirà (`DA-FARE.md` §123).
 - **Niente notifica a proposta pronta**: chi torna nella pagina la trova; chi non torna la ritrova riaprendo la creazione guidata
   entro 15 minuti.
+
+## 2026-12-05 (10) — Lo scopo della scheda a schermate, come l'ingresso, con tre luoghi e due tendine
+
+**Com'era, e com'è stato detto.** Il passo «Scopo» del builder era una schermata sola con sei domande una sotto l'altra:
+l'obiettivo a tessere, la durata, la divisione, da quanto ci si allena, dove (quattro luoghi a pastiglie), gli esercizi, le tre
+domande, «Cosa sa già Myono» e il comando. Luca, 05/12: *«Semplifica la schermata, togli la richiesta da quanti anni ti alleni e
+togli la richiesta palestra, piccola palestra, metti solo palestra, casa»*, *«Come opzioni metti palestra, casa con manubri,
+corpo libero, e le selezioni, come dividerla e dove ti alleni, mettile in menu a tendina, che clicchi, si apre e selezioni, non
+così a scorrimento»*, e poi *«quella schermata lì deve essere suddivisa in blocchi come l'onboarding»*.
+
+**Cosa cambia.**
+- **Quattro schermate al posto di una**, ognuna con il suo trattino nella barra dei passi e i suoi comandi: *Obiettivo* (le
+  tessere), *Seduta* (la durata, la divisione, il luogo), *Esercizi* (quelli scritti e quelli scelti dal catalogo, facoltativi),
+  *Domande* (le tre domande di Davide, «Cosa sa già Myono» e «Proponimi le schede»). La strada di Myono passa da quattro a sette
+  trattini. Lo script dei passi non cambia: conta i passi dal markup.
+- **Da quanto ci si allena non si chiede più**, e non esiste più: il modulo non lo manda, `GymBriefForm` non lo legge (una pagina
+  di prima che lo manda chiede la stessa scheda), e `GymExperience` con la riga del prompt se ne sono andati - nessun'altra
+  strada lo diceva. Il coach giudica il livello da quello che sa, come già diceva `GymRules` («Judge experience from everything
+  you know»).
+- **I luoghi offerti sono tre** (`GymPlace.offered()`): Palestra, Casa con manubri, Corpo libero. «Palestra piccola» resta un
+  valore valido, per il profilo e per chi l'aveva scelto, ma non si propone più qui.
+- **La divisione e il luogo sono menu a tendina** (`<select>`), con sotto la frase della scelta (`app.css`,
+  `.gym-group:has([value]:checked)`, che ora vale per l'`<option>` come per la casella) e **una freccia giù** accanto
+  (`.gym-pick-box`): le tendine della casa non ne hanno, e una tendina senza freccia si legge come una casella da scrivere. Le
+  altre tendine dell'app restano come sono.
+- **Le domande sono le stesse in «Nuovo piano»** (Luca, 30/11: *«Devono essere uguali»*): il frammento `gym-brief` ha ora i
+  pezzi `goal`, `session`, `wishes`, e `questions` li mette insieme per «Nuovo piano», che resta una pagina sola.
+
+**Cosa non si fa, di proposito.** «Nuovo piano» non diventa a schermate anche lui: ha già i suoi passi, e la palestra è una
+parte di uno di loro. Il profilo continua a offrire i quattro luoghi: la richiesta era su questa schermata.
+Prove: `TheGoalComesInScreensTest` (rossa sulla schermata di prima), e le prove della creazione aggiornate.

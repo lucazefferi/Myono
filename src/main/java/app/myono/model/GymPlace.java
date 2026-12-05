@@ -1,5 +1,6 @@
 package app.myono.model;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -28,6 +29,15 @@ public enum GymPlace {
 
     GymPlace(String instruction) {
         this.instruction = instruction;
+    }
+
+    /**
+     * I luoghi che le domande della scheda propongono (05/12, Luca: «Come opzioni metti palestra, casa con manubri, corpo
+     * libero»): la palestra piccola resta un valore valido - il profilo la offre, e chi l'aveva scelta la tiene - ma non si
+     * propone più lì.
+     */
+    public static List<GymPlace> offered() {
+        return List.of(FULL_GYM, HOME_DUMBBELLS, BODYWEIGHT);
     }
 
     /** Il suffisso della chiave di messaggio, che è anche il valore che arriva dal modulo. */
