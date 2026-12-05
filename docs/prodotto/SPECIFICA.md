@@ -1353,6 +1353,9 @@ informativo senza vendor lock-in.
 > non è riuscito a scrivere una scheda utilizzabile», perché il ragionamento alto riempiva lo spazio della risposta. Chi
 > progetta le schede ragiona di nuovo a medio, con più spazio per la risposta, e la proposta arriva intera
 > (`docs/DECISIONI.md`, 2026-12-05 (7)).
+> **[v4.718] (2026-12-05)** **Più schede insieme, più in fretta**: con due o più schede Myono decide prima la settimana (la
+> divisione, il nome, il giorno e cosa allena ogni scheda) e poi scrive le schede tutte insieme, invece di una dopo l'altra in
+> una risposta sola (`docs/DECISIONI.md`, 2026-12-05 (8)).
 > **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
 > palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
 > 2026-12-04 (17)).
