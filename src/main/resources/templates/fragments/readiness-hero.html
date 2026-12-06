@@ -428,15 +428,26 @@
                                 <b data-countup th:text="${summary.weekProgrammePercent()} + '%'">75%</b>
                                 <em th:text="#{dashboard.load.week.programme}">programma</em>
                             </span>
-                            <span class="week-cols" aria-hidden="true" th:if="${weekColumns != null and weekColumns.any()}">
+                            <span class="week-cols" th:if="${weekColumns != null and weekColumns.any()}">
                                 <!--/* L'archetto sui giorni con un allenamento fatto o in programma (07/11), e dal 03/12 la sagoma della
                                      disciplina dentro la pillola al posto dell'archetto, grigia e barrata se la seduta è saltata
-                                     (Luca): WeekColumns. Il th:replace sta dentro il th:block del th:if, non sullo stesso tag. */-->
-                                <span th:each="state, at : ${weekColumns.states()}" class="week-col"
-                                      th:with="icon=${weekColumns.iconOn(at.index)}"
-                                      th:classappend="'is-' + ${state} + (${weekColumns.trainedOn(at.index)} ? ' has-training' : '')
-                                                      + (${icon != null} ? ' has-sport' : '') + (${weekColumns.missedOn(at.index)} ? ' is-missed' : '')"><th:block
+                                     (Luca): WeekColumns. Il th:replace sta dentro il th:block del th:if, non sullo stesso tag.
+                                     LA PASTIGLIA DI OGGI APRE LA SEDUTA DEL GIORNO (06/12, Luca: «Toccando la pastiglia dell'attività
+                                     di oggi deve rimandare alla scheda dettagliata se ci sono attività programmate»): un collegamento
+                                     alla sua scheda, o all'agenda aperta su di lei se scheda non ne ha (DayPlan.toOpenOn). Senza
+                                     sedute oggi resta una pillola, e le altre pure: sono un disegno, nascosto a chi legge. */-->
+                                <th:block th:each="state, at : ${weekColumns.states()}"
+                                          th:with="icon=${weekColumns.iconOn(at.index)},
+                                                   opens=${state == 'today' ? weekTodayOpens : null},
+                                                   look=${'is-' + state + (weekColumns.trainedOn(at.index) ? ' has-training' : '')
+                                                         + (icon != null ? ' has-sport' : '') + (weekColumns.missedOn(at.index) ? ' is-missed' : '')}">
+                                <span class="week-col" aria-hidden="true" th:if="${opens == null}" th:classappend="${look}"><th:block
                                       th:if="${icon != null}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block></span>
+                                <a class="week-col" th:if="${opens != null}" th:classappend="${look}"
+                                   th:href="${opens.hasPlan()} ? @{/plans/{id}(id=${opens.planId()})} : @{/planned(seduta=${opens.id()})} + '#settimana'"
+                                   th:attr="aria-label=#{dashboard.load.week.todayOpens}"><th:block
+                                      th:if="${icon != null}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block></a>
+                                </th:block>
                             </span>
                         </span>
                     </span>
