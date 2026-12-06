@@ -20216,18 +20216,17 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-week-day.is-today { border-color: var(--accent-line); }
 .replan-week-l { font-family: var(--cond); font-size: 13px; letter-spacing: 1px; }
 .replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
-/* «Riorganizza» (30/10): sotto la casella, a tutta larghezza, con il segno del giro davanti. */
-.btn.replan-again { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 0; }
-.btn.replan-again .ico { width: 18px; height: 18px; }
 .replan-sheet .card.adapt-card { margin-top: 24px; padding-left: 8px; padding-right: 8px; }
 .replan-sheet .card.adapt-card > .eyebrow,
 .replan-sheet .card.adapt-card .adapt-row-name,
 .replan-sheet .card.adapt-card .adapt-summary,
 .replan-sheet .card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
 .adapt-card .adapt-t { white-space: nowrap; }
-.replan-foot { display: flex; gap: 8px; }
-.replan-foot > .btn-secondary { flex: 0 0 auto; width: auto; }
-.replan-foot > .checkin-submit { flex: 1 1 auto; width: auto; }
+/* Il bottone sotto la casella (06/12): uno, a tutta larghezza; la domanda delle sedute spostate a mano ne mette due in fila. */
+.replan-act { display: flex; gap: 8px; margin-top: 16px; }
+.replan-act > .btn { flex: 1 1 auto; width: auto; min-height: 52px; margin: 0; }
+.replan-act > .btn-secondary { flex: 0 0 auto; }
+.replan-act > .checkin-submit .ico { width: 18px; height: 18px; margin-right: 8px; }
 /* «Il piano non torna» (fase B2, il mock della carta del mattino del 29/10): tratteggiato nell'ambra, sulla carta del mattino e
    nell'anteprima di «Riorganizza». Le scelte sono <label> con il radio dentro, e la regola delle etichette dei moduli le
    farebbe maiuscole e spaziate: la riga le rimette come testo. Tutta la riga prende il dito. */

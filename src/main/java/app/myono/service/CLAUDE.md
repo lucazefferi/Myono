@@ -339,7 +339,9 @@ riadattare tutta la settimana»*. Due cose che non si rompono: **i passi si appl
 nessuno**, ognuno ricontrollato sul giorno e lo stato in cui la proposta l'aveva visto; e **l'inverso
 non è mai una proposta in attesa** (ha colonne sue sulla conversazione), perché un «sì» detto dopo
 a qualunque altra domanda lo applicherebbe. Una regola nuova per la settimana è un costo in
-`WeekRearranger` con il perché accanto, non una frase nel prompt.
+`WeekRearranger` con il perché accanto, non una frase nel prompt. **E quando l'atleta vuole una disciplina in un giorno, la seduta la sceglie Java** (06/12, `want`):
+il modello dice il giorno e la disciplina, `WeekRequestReader.placeTheWanted` sceglie la seduta e dice quando non c'è (`missing`).
+La sceglieva il modello attraverso `off`, al contrario.
 
 **Un pacchetto dice solo i passi veri** (14/11, Luca: *«È così difficile?»*). Il modello aveva proposto di spostare il test sul
 giorno della soglia, di annullare la soglia e di aggiungere una corsa: il primo passo toglieva già la seduta

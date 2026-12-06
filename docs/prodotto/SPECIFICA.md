@@ -280,11 +280,26 @@ informativo senza vendor lock-in.
 > non si riapriva)*. **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
 > E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (11)).
 
+> **[v4.736] (2026-12-06)** **Sotto la casella una frase sola e un bottone solo, color accento**: «Scrivi o detta cosa
+> cambia e tocca «Vedi proposta». Se la settimana va già bene, «Lascia così».». All'apertura il bottone è **«Lascia così»**:
+> niente anteprima e niente modello, le sedute restano dove sono, la settimana è sistemata (la carta «Sistema la settimana»
+> della Home se ne va) e il foglio si chiude con «La settimana resta com'era.». Dopo «Vedi proposta» al suo posto c'è
+> **«Conferma»** (era «Applica»), con il segno delle frecce. Il piede in fondo al foglio, con il suo «Riorganizza», non c'è più
+> (`docs/DECISIONI.md`, 2026-12-06 (10)).
+
+> **[v4.735] (2026-12-06)** **In «Riorganizza la settimana» si può dire quale disciplina si vuole in un giorno**: «lunedì,
+> mercoledì e venerdì corsa, martedì e giovedì palestra» mette in quei giorni le sedute di quella disciplina, lasciando dove sono
+> quelle che ci sono già e portando la più vicina dove manca. Quando in settimana non c'è una seduta da metterci, l'anteprima lo
+> dice, un giorno per riga («Lunedì: in questa settimana non c'è una seduta di corsa da metterci, e la proposta non ne
+> aggiunge.»): la proposta non aggiunge sedute. Il riquadro «Perché» dice la ragione, non più i cambi, che dicono le frecce e le
+> righe sotto. Prima «palestra lunedì» poteva diventare «lunedì niente corsa» e spostare la sola corsa a lunedì, con un «Perché»
+> che parlava di sedute tolte (`docs/DECISIONI.md`, 2026-12-06 (9)).
+
 > **[v4.658] (2026-11-29)** **«Riorganizza la settimana» capisce quello che succede, e dice perché**: si può scrivere o dettare
 > anche senza dire cosa cambiare («Domani donerò 500 ml di sangue», «devo diminuire il volume della corsa», «domani devo essere
 > fresco»), e Myono toglie una seduta, tiene leggero un giorno (niente ripetute, lungo, palestra o circuiti: un lento o una
 > camminata ci stanno), sposta o accorcia. In cima all'anteprima un riquadro «Perché» dice in una o due frasi cosa ha cambiato e
-> perché. In cima al foglio «Le tue attività programmate», le sedute della settimana, sotto la casella per scrivere e poi i
+> perché *(dal [v4.735] solo il perché: i cambi li dicono le frecce e le righe sotto)*. In cima al foglio «Le tue attività programmate», le sedute della settimana, sotto la casella per scrivere e poi i
 > giorni da spuntare, senza più la scritta «I tuoi giorni» *(fino alla v4.649 i giorni stavano sopra la casella; per qualche ora
 > il 30/11 erano stati tolti, v4.659)*. Il microfono c'è anche nell'app Android
 > (sull'iPhone non ancora). Fino ad allora l'elenco aveva solo i giorni in cui non puoi, gli spostamenti, i minuti, i test e i
@@ -3090,7 +3105,7 @@ informativo senza vendor lock-in.
   definitiva: le sue caselle si leggono, non si salta, non si rimette e non si sposta, e una frase lo dice; si elimina
   ancora, come una gara passata. [v4.416]
 - «Ripianifica la settimana» [v4.305]: un foglio dell'agenda, aperto da «Ripianifica la settimana» sotto la settimana della
-  home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce, e «Applica». È la sola
+  home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce, e «Conferma». È la sola
   strada per riorganizzare la settimana [v4.549]: in cima i sette giorni con la spunta, che un tocco cambia per quella settimana
   sola; senza un tocco un giorno è di riposo se è un giorno «no» di un piano in corso. Niente ore: il tempo di un giorno si dice
   a parole, nella casella, e diventa un consiglio [v4.550]: il lento, la bici o il nuoto di quel giorno restano e diventano brevi,

@@ -32,13 +32,13 @@ import app.myono.service.WeekRequestReader;
  *
  * <p>Due passi, tutti e due con un ritorno alla pagina ({@code /planned?ripianifica}, il foglio aperto): le parole si leggono
  * una volta ({@link WeekRequestReader}, il modello) in un elenco chiuso, che torna alla pagina in flash e diventa l'anteprima
- * con le frecce; «Applica» rimanda lo stesso elenco nei campi nascosti, e il server ricalcola tutto da lì - senza il modello,
+ * con le frecce; «Conferma» rimanda lo stesso elenco nei campi nascosti, e il server ricalcola tutto da lì - senza il modello,
  * e solo se l'anteprima è ancora quella vista. Un elenco nei campi lo scrive il mittente, e per questo ogni data si ricontrolla
  * dentro la settimana e ogni seduta si legge con l'atleta nella query: al più ripianifica la sua settimana in un altro modo.
  *
  * <p><b>E la sola strada per riorganizzare la settimana</b> (13/11, Luca: <i>«la riorganizzazione settimanale passa solo dalla
  * pagina riorganizza [...] Stile di vita e orari è una copia di riorganizza settimana: non ha più senso di esistere»</i>). Qui si
- * toccano i giorni in cui ci si allena, per quella settimana ({@link #touchDay}), e «Applica» sistema anche la settimana che la
+ * toccano i giorni in cui ci si allena, per quella settimana ({@link #touchDay}), e «Conferma» sistema anche la settimana che la
  * carta «Sistema la settimana» della Home chiede la domenica e il lunedì. Fino ad allora c'erano anche i due passi di «Sistema
  * la settimana» (31/10, F4 di DA-FARE §49): gli orari con «Qualcosa da dire?», poi la pagina {@code /settimana} con la stessa
  * anteprima; ne resta l'indirizzo, che porta qui.
@@ -175,12 +175,12 @@ public class WeekRequestController {
     }
 
     /**
-     * «Applica»: la stessa richiesta, ricalcolata, applicata solo se l'anteprima è ancora quella vista.
+     * «Conferma»: la stessa richiesta, ricalcolata, applicata solo se l'anteprima è ancora quella vista.
      *
      * <p>Quando tocca sedute spostate a mano, la prima volta non scrive niente e il foglio chiede (Luca, 30/10: «hai spostato
      * manualmente delle sedute, vuoi spostarle o preferisci lasciarle così?»). I due bottoni mandano {@code risposta}:
      * «Spostale» applica quello che si è visto; «Lasciale così» torna all'anteprima ricalcolata con quelle sedute ferme, e la
-     * scelta viaggia nel campo nascosto {@code amano} fino all'«Applica» dopo, che allora scrive.
+     * scelta viaggia nel campo nascosto {@code amano} fino al «Conferma» dopo, che allora scrive.
      */
     @PostMapping("/planned/ripianifica/applica")
     public String apply(@RequestParam(required = false) List<String> cannot,
@@ -191,7 +191,7 @@ public class WeekRequestController {
             @RequestParam(required = false) String doppie, @RequestParam(required = false) String difila,
             @RequestParam(required = false) List<String> test, @RequestParam(required = false) List<String> senza,
             @RequestParam(required = false) List<String> togli, @RequestParam(required = false) List<String> leggero,
-            @RequestParam(required = false) String perche,
+            @RequestParam(required = false) String perche, @RequestParam(required = false) List<String> manca,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
@@ -199,7 +199,7 @@ public class WeekRequestController {
         Boolean moveThem = "sposta".equals(risposta) ? Boolean.TRUE
                 : "lascia".equals(risposta) || "lascia".equals(amano) ? Boolean.FALSE : null;
         // La domanda sulle due sedute nello stesso giorno (Luca, 02/11): i bottoni mandano risposta, e la scelta viaggia poi nel
-        // campo nascosto doppie fino ad «Applica».
+        // campo nascosto doppie fino a «Conferma».
         Boolean together = DOUBLES_YES.equals(risposta) || "si".equals(doppie) ? Boolean.TRUE
                 : DOUBLES_NO.equals(risposta) || "no".equals(doppie) ? Boolean.FALSE : null;
         // E la domanda di «Quando approvo io» sulle due attività uguali di fila (05/11), allo stesso modo: risposta, poi il campo
@@ -207,7 +207,8 @@ public class WeekRequestController {
         Boolean inARow = ALIKE_YES.equals(risposta) || "si".equals(difila) ? Boolean.TRUE
                 : ALIKE_NO.equals(risposta) || "no".equals(difila) ? Boolean.FALSE : null;
         WeekRequest request = withTheCoachsChoices(requestOf(monday, cannot, sposta, minuti, test, senza), monday, togli,
-                leggero, reader.screenedWhy(perche)).answering(moveThem).doubling(together).allowingAlike(inARow);
+                leggero, reader.screenedWhy(perche)).lacking(missingOf(monday, manca)).answering(moveThem)
+                .doubling(together).allowingAlike(inARow);
         String words = testo == null ? "" : testo;
         if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta) || ALIKE_YES.equals(risposta)
                 || ALIKE_NO.equals(risposta)) {
@@ -240,6 +241,20 @@ public class WeekRequestController {
         // lunedì se ne va (dal 13/11 la porta qui; fino ad allora lo faceva il passo 2, /settimana).
         weeks.confirm(userId, today, monday);
         redirect.addFlashAttribute("successKey", "replan.done");
+        return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
+    }
+
+    /**
+     * «Lascia così» (Luca, 06/12: <i>«un bottone "lascia così" se utente non vuole cambiare nulla»</i>; e <i>«deve essere prima
+     * ancora dell'anteprima»</i>): il bottone sotto la casella finché non c'è una proposta, poi «Conferma» al suo posto. Le
+     * sedute restano dove sono, niente si ricalcola e il modello non si chiama. La settimana però è sistemata, come dopo
+     * «Conferma»: la carta «Sistema la settimana» della Home non la chiede più.
+     */
+    @PostMapping("/planned/ripianifica/lascia")
+    public String keep(@RequestParam(required = false) Integer settimana, RedirectAttributes redirect) {
+        LocalDate today = athlete.now().today();
+        weeks.confirm(currentUser.get().id(), today, mondayFor(today, settimana));
+        redirect.addFlashAttribute("successKey", "replan.kept");
         return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
     }
 
@@ -309,7 +324,7 @@ public class WeekRequestController {
      * Le sedute da togliere, i giorni leggeri e il perché (29/11), dai campi nascosti dell'anteprima: un id storto, un giorno
      * fuori dalla settimana o in cui non si può si buttano. Il perché torna com'era stato mostrato, alla stessa persona e nella
      * sua misura, dopo il controllo del server ({@link WeekRequestReader#screenedWhy}, chi lo chiama): l'anteprima dopo una
-     * risposta lo rimostra, e «Applica» non lo legge.
+     * risposta lo rimostra, e «Conferma» non lo legge.
      */
     static WeekRequest withTheCoachsChoices(WeekRequest request, LocalDate monday, List<String> togli, List<String> leggero,
             String perche) {
@@ -330,6 +345,33 @@ public class WeekRequestController {
             }
         }
         return request.dropping(drops, easy, perche);
+    }
+
+    /**
+     * Le discipline volute senza una seduta da metterci (06/12), dal campo nascosto dell'anteprima, «giorno:SPORT»: tornano
+     * all'anteprima dopo una risposta, e «Conferma» non le legge - dicono solo cosa manca. Un giorno fuori dalla settimana o uno
+     * sport che non c'è si buttano.
+     */
+    static List<WeekRequest.Missing> missingOf(LocalDate monday, List<String> manca) {
+        LocalDate sunday = monday.plusDays(6);
+        List<WeekRequest.Missing> missing = new java.util.ArrayList<>();
+        for (String raw : manca == null ? List.<String>of() : manca) {
+            int colon = raw == null ? -1 : raw.indexOf(':');
+            if (colon < 0) {
+                continue;
+            }
+            LocalDate day = within(raw.substring(0, colon), monday, sunday);
+            try {
+                app.myono.model.SportType sport = app.myono.model.SportType.valueOf(raw.substring(colon + 1));
+                WeekRequest.Missing one = new WeekRequest.Missing(day, sport);
+                if (day != null && !missing.contains(one)) {
+                    missing.add(one);
+                }
+            } catch (IllegalArgumentException unknown) {
+                // Uno sport che non c'è non manca.
+            }
+        }
+        return missing;
     }
 
     /** «id:giorno», uno per voce: un id storto, un giorno fuori dalla settimana o in cui non si può si buttano. */

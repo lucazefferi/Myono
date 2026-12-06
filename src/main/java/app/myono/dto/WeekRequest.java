@@ -1,6 +1,7 @@
 package app.myono.dto;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -38,10 +39,33 @@ import app.myono.model.SportType;
  * @param why       perché la proposta è questa, in una o due frasi del coach nella lingua dell'atleta (29/11, Luca: «voglio che
  *                  il modello scriva la motivazione [...] in un piccolo box, facciamo capire che è intelligente»), già
  *                  controllata dal server; null quando non c'è
+ * @param missing   le discipline volute in un giorno senza una seduta da metterci (06/12, Luca con la cattura: «lunedì,
+ *                  mercoledì e venerdì corsa» con una corsa sola in settimana): la richiesta non le aggiunge, l'anteprima lo
+ *                  dice. Le sedute che ci vanno sono in {@code moves}, scelte da Java ({@code WeekRequestReader})
  */
 public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
         Boolean handMoved, Boolean doubles, Map<UUID, LocalDate> tests, Boolean alike,
-        Map<LocalDate, Set<SportType>> off, Set<UUID> drops, Set<LocalDate> easy, String why) {
+        Map<LocalDate, Set<SportType>> off, Set<UUID> drops, Set<LocalDate> easy, String why, List<Missing> missing) {
+
+    /**
+     * Una disciplina voluta in un giorno, senza una seduta di quella disciplina da metterci (06/12).
+     *
+     * @param day   il giorno
+     * @param sport la disciplina
+     */
+    public record Missing(LocalDate day, SportType sport) {
+
+        /** Il giorno, con la maiuscola: «Lunedì». */
+        public String dayName(java.util.Locale locale) {
+            String name = day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+            return name.substring(0, 1).toUpperCase(locale) + name.substring(1);
+        }
+
+        /** La chiave del nome della disciplina, {@code sport.running}. */
+        public String sportKey() {
+            return "sport." + sport.id().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
 
     /** Quanto è lungo al più il perché: due frasi corte, il riquadro sopra l'anteprima. */
     public static final int WHY_MOST = 280;
@@ -70,6 +94,14 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
         easy = easy == null ? Set.of() : Set.copyOf(easy);
         why = why == null || why.isBlank() ? null : why.strip().length() > WHY_MOST ? why.strip().substring(0, WHY_MOST)
                 : why.strip();
+        missing = missing == null ? List.of() : List.copyOf(missing);
+    }
+
+    /** Senza le discipline che mancano: com'era fino al 06/12. */
+    public WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map<LocalDate, Integer> minutes,
+            Boolean handMoved, Boolean doubles, Map<UUID, LocalDate> tests, Boolean alike,
+            Map<LocalDate, Set<SportType>> off, Set<UUID> drops, Set<LocalDate> easy, String why) {
+        this(cannot, moves, minutes, handMoved, doubles, tests, alike, off, drops, easy, why, List.of());
     }
 
     /** Senza sedute da togliere, giorni leggeri e perché: com'era fino al 29/11. */
@@ -110,17 +142,17 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** La stessa richiesta con la risposta sulle sedute spostate a mano. */
     public WeekRequest answering(Boolean moveThem) {
-        return new WeekRequest(cannot, moves, minutes, moveThem, doubles, tests, alike, off, drops, easy, why);
+        return new WeekRequest(cannot, moves, minutes, moveThem, doubles, tests, alike, off, drops, easy, why, missing);
     }
 
     /** La stessa richiesta con la risposta sulle due sedute nello stesso giorno. */
     public WeekRequest doubling(Boolean together) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, together, tests, alike, off, drops, easy, why);
+        return new WeekRequest(cannot, moves, minutes, handMoved, together, tests, alike, off, drops, easy, why, missing);
     }
 
     /** La stessa richiesta con la risposta sulle attività uguali di fila. */
     public WeekRequest allowingAlike(Boolean inARow) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, inARow, off, drops, easy, why);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, inARow, off, drops, easy, why, missing);
     }
 
     /** Se l'atleta ha detto che stavolta due attività uguali possono stare di fila: «Sì, di fila». */
@@ -145,17 +177,17 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** La stessa richiesta con i test da spostare. */
     public WeekRequest movingTests(Map<UUID, LocalDate> which) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, which, alike, off, drops, easy, why);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, which, alike, off, drops, easy, why, missing);
     }
 
     /** La stessa richiesta con altre sedute da mettere in un giorno: quelle dei test spostati, che vanno con loro. */
     public WeekRequest moving(Map<UUID, LocalDate> sessions) {
-        return new WeekRequest(cannot, sessions, minutes, handMoved, doubles, tests, alike, off, drops, easy, why);
+        return new WeekRequest(cannot, sessions, minutes, handMoved, doubles, tests, alike, off, drops, easy, why, missing);
     }
 
     /** La stessa richiesta con i giorni senza una disciplina. */
     public WeekRequest keepingOff(Map<LocalDate, Set<SportType>> days) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, days, drops, easy, why);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, days, drops, easy, why, missing);
     }
 
     /** Se in quel giorno non vuole quella disciplina. */
@@ -165,7 +197,7 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
 
     /** La stessa richiesta con le sedute da togliere, i giorni leggeri e il perché (29/11). */
     public WeekRequest dropping(Set<UUID> sessions, Set<LocalDate> light, String because) {
-        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, off, sessions, light, because);
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, off, sessions, light, because, missing);
     }
 
     /** Se chiede di togliere questa seduta. */
@@ -173,9 +205,17 @@ public record WeekRequest(Set<LocalDate> cannot, Map<UUID, LocalDate> moves, Map
         return drops.contains(session);
     }
 
-    /** Se chiede qualcosa: senza, non c'è niente da ripianificare. */
+    /** La stessa richiesta con le discipline volute che non hanno una seduta da metterci (06/12). */
+    public WeekRequest lacking(List<Missing> which) {
+        return new WeekRequest(cannot, moves, minutes, handMoved, doubles, tests, alike, off, drops, easy, why, which);
+    }
+
+    /**
+     * Se chiede qualcosa: senza, non c'è niente da ripianificare. Una disciplina voluta che non ha una seduta è una richiesta
+     * anche lei: l'anteprima dice che manca, invece di «Non ho capito».
+     */
     public boolean asksAnything() {
         return !cannot.isEmpty() || !moves.isEmpty() || !minutes.isEmpty() || !tests.isEmpty() || !off.isEmpty()
-                || !drops.isEmpty() || !easy.isEmpty();
+                || !drops.isEmpty() || !easy.isEmpty() || !missing.isEmpty();
     }
 }

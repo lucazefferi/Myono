@@ -82,7 +82,7 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("aperto, senza anteprima: la settimana nell'occhiello, la casella con il suo tetto, e solo «Riorganizza»")
+    @DisplayName("aperto, senza anteprima: la settimana nell'occhiello, la casella con il suo tetto, e sotto solo «Lascia così»")
     void theEmptySheet() {
         String sheet = sheet(Map.of());
 
@@ -91,14 +91,25 @@ class TheReplanSheetRendersTest {
                 .as("il nome di Luca del 30/10, sul comando e sul foglio").doesNotContain("Ripianifica")
                 .contains("action=\"/planned/ripianifica\"").contains("name=\"testo\"")
                 .contains("maxlength=\"" + app.myono.dto.TextLimits.WEEK_REQUEST + "\"")
-                .doesNotContain("Applica").doesNotContain("??").doesNotContain("replan-again")
-                .as("Luca, 04/11: «prima, solo riorganizza [...] nel bottone colorato»").containsOnlyOnce("checkin-submit")
-                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-testo\"").contains(">Riorganizza<")
-                .doesNotContain("data-replan-reread");
+                .doesNotContain("Conferma").doesNotContain("??")
+                // Luca, 06/12: «Non ha senso che ci sia il bottone "vedi proposta" nel coso e sotto già "riorganizza"».
+                .doesNotContain(">Riorganizza<").doesNotContain("replan-foot")
+                // e una frase sola, sintetica (06/12: «ingloba i due, spiega come riorganizzare o se va bene cliccare lascia così»)
+                .contains(">Scrivi o detta cosa cambia e tocca «Vedi proposta». Se la settimana va già bene, «Lascia così».<");
+        // Luca, 06/12: «Lascia così, deve essere prima ancora dell'anteprima» e «spostalo di sotto al box di testo, color
+        // accento»: il bottone sotto la casella, prima dei giorni, ed è l'unico salva.
+        assertThat(sheet).contains("<form id=\"ripianifica-lascia\" action=\"/planned/ripianifica/lascia\" method=\"post\" hidden>")
+                .containsPattern("class=\"btn btn-primary checkin-submit replan-keep\"[^>]*form=\"ripianifica-lascia\"[^>]*>"
+                        + "\\s*<span data-sheet-save-label>Lascia così</span>")
+                .containsOnlyOnce("checkin-submit");
+        int act = sheet.indexOf("class=\"replan-act\"");
+        int box = sheet.indexOf("<form id=\"ripianifica-testo\"");
+        assertThat(act).as("subito dopo la casella").isGreaterThan(sheet.indexOf("</form>", box))
+                .isLessThan(sheet.indexOf("<form", sheet.indexOf("</form>", box) + 1) + 1);
     }
 
     @Test
-    @DisplayName("con l'anteprima: le due file con la freccia, le parole rimaste, l'elenco nei campi nascosti, «Applica»")
+    @DisplayName("con l'anteprima: le due file con la freccia, le parole rimaste, l'elenco nei campi nascosti, «Conferma»")
     void thePreview() {
         UUID easy = UUID.randomUUID();
         WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)),
@@ -115,15 +126,19 @@ class TheReplanSheetRendersTest {
                 .contains("name=\"sposta\" value=\"" + LONG_RUN + ":2026-11-01\"")
                 .contains("name=\"sposta\" value=\"" + easy + ":2026-10-30\"").doesNotContain("name=\"il\"")
                 .contains("name=\"minuti\" value=\"2026-10-30:45\"")
-                .contains(">Applica<").doesNotContain("Rileggi");
+                .contains(">Conferma<").doesNotContain("Rileggi");
         // Luca, 04/11, con «Riorganizza» e «Applica» uno sopra l'altro: «Dopo che ho fatto riorganizza [...] a quel punto
         // diventa applica». Un bottone colorato solo: «Riorganizza» c'è, nascosto, e torna se si scrive ancora (app.js).
         String words = sheet.substring(sheet.indexOf("<form id=\"ripianifica-testo\""),
                 sheet.indexOf("</form>", sheet.indexOf("<form id=\"ripianifica-testo\"")));
         assertThat(words).as("niente più «Riorganizza» sotto la casella").doesNotContain(">Riorganizza<");
-        String foot = sheet.substring(sheet.indexOf("replan-foot"));
-        assertThat(foot).containsPattern("data-replan-reread=\"1\"[^>]*hidden=\"hidden\"")
-                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply");
+        // Luca, 06/12: «nel momento in cui utente clicca vedi proposta [Lascia così] sparisce e viene sostituito poi da
+        // "conferma" col logo delle frecce che girano».
+        String act = sheet.substring(sheet.indexOf("class=\"replan-act\""),
+                sheet.indexOf("</div>", sheet.indexOf("data-replan-apply")));
+        assertThat(act).doesNotContain("form=\"ripianifica-testo\"").doesNotContain(">Lascia così<")
+                .containsPattern("(?s)checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply[^>]*>\\s*<svg.*?"
+                        + "<span data-sheet-save-label>Conferma</span>");
         assertThat(sheet).as("«riposo» solo sul giorno in cui non può").containsOnlyOnce(">riposo<");
     }
 
@@ -156,6 +171,29 @@ class TheReplanSheetRendersTest {
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), false)));
         assertThat(impossible).as("sopra «nessuna settimana tiene» il perché direbbe il falso")
                 .doesNotContain("class=\"replan-why\"");
+    }
+
+    /**
+     * Luca, 06/12, con la cattura: <i>«lunedì, mercoledì e venerdì corsa»</i> con una corsa sola in settimana. La proposta non
+     * aggiunge sedute, e lo dice, un giorno per riga; e i giorni che mancano tornano all'anteprima nei campi nascosti.
+     */
+    @Test
+    @DisplayName("una disciplina voluta senza una seduta da metterci si dice, giorno per giorno, anche quando niente cambia")
+    void aMissingSessionIsSaid() {
+        WeekRequest request = new WeekRequest(Set.of(), Map.of(), Map.of()).lacking(List.of(
+                new WeekRequest.Missing(MONDAY, SportType.RUNNING), new WeekRequest.Missing(MONDAY.plusDays(2), SportType.RUNNING)));
+        String sheet = sheet(Map.of("replanText", "lunedì, mercoledì e venerdì corsa", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
+
+        assertThat(sheet).contains("<li>Lunedì: in questa settimana non c&#39;è una seduta di corsa da metterci, e la proposta"
+                + " non ne aggiunge.</li>")
+                .contains("<li>Mercoledì: in questa settimana non c&#39;è una seduta di corsa da metterci")
+                .contains("name=\"manca\" value=\"2026-10-26:RUNNING\"")
+                .contains("name=\"manca\" value=\"2026-10-28:RUNNING\"");
+        assertThat(sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true))))
+                .doesNotContain("replan-missing").doesNotContain("name=\"manca\"");
     }
 
     /**
@@ -220,9 +258,8 @@ class TheReplanSheetRendersTest {
                 .doesNotContain("adapt-arc").doesNotContain("adapt-stay").doesNotContain(">La tua settimana<")
                 .contains("va già bene");
         // E il bottone è «Applica», anche qui (Luca, 04/11: «non permette di salvarla»).
-        assertThat(sheet.substring(sheet.indexOf("replan-foot")))
-                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply")
-                .containsPattern("data-replan-reread=\"1\"[^>]*hidden=\"hidden\"");
+        assertThat(sheet.substring(sheet.indexOf("replan-act")))
+                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply");
     }
 
     /**
@@ -443,7 +480,7 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("«Applica» ha trovato sedute spostate a mano: la domanda, «Lasciale così» e «Spostale», niente «Applica»")
+    @DisplayName("«Conferma» ha trovato sedute spostate a mano: la domanda, «Lasciale così» e «Spostale», niente «Conferma»")
     void theHandMovedQuestion() {
         WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of());
         String asking = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request, "replanAskHand", true,
@@ -452,12 +489,12 @@ class TheReplanSheetRendersTest {
         assertThat(asking).contains("Hai spostato manualmente delle sedute: vuoi spostarle, o preferisci lasciarle così?")
                 .contains("name=\"risposta\" value=\"lascia\"").contains(">Lasciale così<")
                 .containsPattern("name=\"risposta\"\\s+value=\"sposta\"").contains(">Spostale<")
-                .doesNotContain(">Applica<").doesNotContain("name=\"amano\"");
+                .doesNotContain(">Conferma<").doesNotContain(">Lascia così<").doesNotContain("name=\"amano\"");
 
         String kept = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request.answering(false),
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
         assertThat(kept).contains("<input type=\"hidden\" name=\"amano\" value=\"lascia\"")
-                .contains("Le sedute che hai spostato a mano restano dove sono.").contains(">Applica<")
+                .contains("Le sedute che hai spostato a mano restano dove sono.").contains(">Conferma<")
                 .doesNotContain("name=\"risposta\"");
     }
 
@@ -493,14 +530,14 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("nessuna settimana tiene le regole: la frase, e niente «Applica»")
+    @DisplayName("nessuna settimana tiene le regole: la frase, e niente «Conferma»")
     void notPossible() {
         String sheet = sheet(Map.of("replanText", "tutti i giorni no", "replanRequest",
                 new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), false)));
 
         assertThat(sheet).contains("non trovo una settimana che tenga le tue regole").doesNotContain("adapt-arc")
-                .doesNotContain(">Applica<");
+                .doesNotContain(">Conferma<");
     }
 
     @Test
@@ -578,11 +615,12 @@ class TheReplanSheetRendersTest {
                 .containsPattern("(?s)<span class=\"replan-field\">\\s*<textarea id=\"ripianifica-parole\".*?</textarea>"
                         + "\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden[^>]*aria-label=\"Detta cosa cambia\""
                         + "[^>]*data-listening-label=\"Smetti di dettare\".*?</button>"
-                        + "\\s*<button class=\"replan-send\" type=\"submit\" data-sheet-save-proxy>Vedi proposta</button>");
+                        + "\\s*<button class=\"replan-send\" type=\"submit\" data-sheet-save data-saving-label=\"Leggo…\"><span"
+                        + "\\s*data-sheet-save-label>Vedi proposta</span></button>");
         // Luca, 09/11, cerchiando la freccia: «deve avere un bottone "vedi proposta" anziché la freccia».
         String send = box.substring(box.indexOf("class=\"replan-send\""));
         assertThat(send.substring(0, send.indexOf("</button>"))).as("una parola, non una freccia").doesNotContain("<svg");
-        assertThat(sheet).as("il bottone colorato in fondo resta uno").containsOnlyOnce("checkin-submit");
+        assertThat(sheet).as("sotto la casella un salva solo, «Lascia così»").containsOnlyOnce("checkin-submit");
 
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
         int rule = css.indexOf(".replan-field .replan-mic {");
@@ -590,7 +628,6 @@ class TheReplanSheetRendersTest {
         assertThat(css.substring(rule, css.indexOf('}', rule))).contains("touch-action: none");
 
         String js = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"));
-        assertThat(js).as("la freccia fa dire «Leggo…» al bottone in fondo, come lui")
-                .contains("premuto.matches('[data-sheet-save-proxy]')");
+        assertThat(js).as("niente più un bottone che fa parlare un altro").doesNotContain("data-sheet-save-proxy");
     }
 }
