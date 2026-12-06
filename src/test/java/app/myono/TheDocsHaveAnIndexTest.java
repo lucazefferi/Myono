@@ -57,11 +57,12 @@ class TheDocsHaveAnIndexTest {
      */
     /**
      * Not scanned. The skill {@code security-audit} (23/11) is Cloudflare's, copied as it is from Fedelix: its pages name
-     * the report files a run writes outside the repository, which never exist here.
+     * the report files a run writes outside the repository, which never exist here. So is {@code hook-generator} (06/12),
+     * Charlie Hills's: it names the profile and voice files of its author, which Myono does not have.
      */
     private static final List<String> NOT_LIVE =
             List.of("docs/archivio/", "src/main/resources/db/migration/", "docs/DECISIONI.md",
-                    "node_modules/", "/target/", "/build/", ".claude/worktrees/", ".claude/skills/security-audit/");
+                    "node_modules/", "/target/", "/build/", ".claude/worktrees/", ".claude/skills/security-audit/", ".claude/skills/hook-generator/");
 
     /** Names of a convention rather than of a file: the rules describe them before one exists. */
     private static final Set<String> CONVENTION_NAMES = Set.of("SKILL.md", "CLAUDE.local.md");

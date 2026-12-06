@@ -215,6 +215,7 @@ Le procedure sono skill in `.claude/skills/`: si caricano quando servono, o con 
 | `controllo-ui` | guardare un'interfaccia: la larghezza giusta, le tavolozze, un dito vero |
 | `scan` | lo scan di produzione, per il giro 2 e i successivi, e una voce che cambia stato con il memo che la segue |
 | `short-content-setting` | il video breve per i social da una foto: 3 secondi in loop, fumo che scorre, logo con glitch |
+| `hook-generator` | sei ganci di due righe da 40 caratteri per l'apertura di un Reel o di una didascalia (di Charlie Hills, nata per LinkedIn) |
 | `security-audit` | l'audit di sicurezza completo, la skill di Cloudflare presa da Fedelix (23/11): ricognizione, caccia, verifica, report fuori dal repo |
 
 E un hook, in `.claude/settings.json`: prima di ogni `git commit` di Claude Code compila e lancia le prove veloci

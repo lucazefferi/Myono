@@ -59238,5 +59238,10 @@ toglievano senza perdere niente.
   `scan` per il giro periodico completo, `security-audit` per l'analisi di sicurezza profonda; dentro un giro di `scan` la
   parte sicurezza segue la procedura di `security-audit`, e i finding vanno nel registro dello scan.
 - **Restano** `controllo-ui`, `rilascio`, `scan`, `security-audit` e `short-content-setting`. `strategia-marketing` (il
-  copy, sul ramo `da-fare-reel-abc` dal 26/11) e `hook-generator` entrano con il loro giro.
+  copy, sul ramo `da-fare-reel-abc` dal 26/11) entra con il suo giro.
+- **`hook-generator` entra** (Luca, 06/12: *«installa questa skill e mettila disponibile per tutte le sessioni»*): la skill
+  di Charlie Hills per i ganci di LinkedIn, scaricata da Luca dal suo sito (si scarica solo con un account) e copiata
+  com'è, con in fondo la sezione «Per Myono»: in italiano, le regole di `COMUNICAZIONE.md`, niente numeri inventati.
+  Come `security-audit`, `TheDocsHaveAnIndexTest` non la legge: nomina i file di profilo e di voce del suo autore,
+  che qui non ci sono.
 
