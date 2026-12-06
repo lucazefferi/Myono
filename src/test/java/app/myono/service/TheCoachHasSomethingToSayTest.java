@@ -101,6 +101,20 @@ class TheCoachHasSomethingToSayTest {
     }
 
     /**
+     * Luca, 06/12: «Il commento sotto Myono dice è davvero troppo lungo e prolisso, rendilo più sintetico». Erano da tre a
+     * sei punti in 200-250 parole: sul telefono, aperto, era una pagina intera.
+     */
+    @Test
+    @DisplayName("il consiglio in testa è corto: due o tre punti, al più centoventi parole")
+    void theHeadlineIsShort() {
+        assertThat(DashboardCommentService.HEADLINE_SECTION)
+                .contains("two or three short NAMED points")
+                .contains("one hundred and twenty words")
+                .doesNotContain("three to six")
+                .doesNotContain("Two hundred");
+    }
+
+    /**
      * Lo spazio e la temperatura, che erano il default per i lettori di JSON.
      *
      * <p>700 token e 0,3 sono giusti per il pianificatore e per i parser delle foto, che devono

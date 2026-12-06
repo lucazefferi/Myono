@@ -882,9 +882,9 @@ per giro»), **lo screenshot è il dato di quella seduta** anche prima di essere
 e in Home: niente battito, cadenza e potenza, da qualunque fonte, letta contro il programma e i passi di sempre, con la richiesta
 degli screenshot. **La Home e la chat si conoscono** (`HomeAndChat`): la chat riceve i riquadri di oggi, ogni riquadro l'ultima
 risposta della chat di oggi; non sono fatti, e non si contraddicono senza dire perché. **Le forme della Home**: il commento
-dell'ultima sessione può essere più lungo (fino a circa 250 parole con dati ricchi), il consiglio in testa tocca da tre a sei aree
-(allenamenti fatti, programma, condizione, dolori, alimentazione - la direzione, non i grammi - e quello che viene) in 200-250
-parole, il commento sui pasti ragiona sul giorno in 80-140 parole. `docs/DECISIONI.md` 2026-11-22 (6).
+dell'ultima sessione può essere più lungo (fino a circa 250 parole con dati ricchi), il consiglio in testa tocca le due o tre aree che contano di più oggi
+(fra allenamenti fatti, programma, condizione, dolori, alimentazione - la direzione, non i grammi - e quello che viene) in 60-120
+parole (dal 06/12; erano da tre a sei aree in 200-250, *«troppo lungo e prolisso»*, `docs/DECISIONI.md` 2026-12-06 (5)), il commento sui pasti ragiona sul giorno in 80-140 parole. `docs/DECISIONI.md` 2026-11-22 (6).
 **Come lo commenta (17/10).** Luca, con la risposta di Gemini accanto: *«Deve commentare i dati come gemini»*. Il coach
 chiama sempre lo strumento, anche quando l'allenamento gli sembra già registrato (decide il server), e poi legge lo screen
 in tre passi, in ordine: **i tempi**, uno per riga (totale, in movimento, corsa, camminata, fermo); **quale media racconta
