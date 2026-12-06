@@ -227,20 +227,33 @@ button.live-stop-line {
 .start-empty-copy { margin: 0 0 8px; max-width: 30ch; color: var(--mut); font-size: 14px; line-height: 1.45; }
 .start-empty .btn.start-empty-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; }
 .start-empty-go .ico { display: block; width: 18px; height: 18px; }
-.start-new {
+/* «Le tue schede» e il «+» (06/12, Luca: «Il + deve essere molto più evidente», e sotto il filtro «il testo "le tue schede" e il
+   +»): il titolo a sinistra, a destra un tondo pieno nell'accento, al posto del tratteggio «+ Nuova scheda di …». È l'eccezione
+   scritta al «mai un bollo pieno» dei segni: qui il «+» è il comando della riga, e da solo. La materia è quella dei bottoni; in
+   Galassia è vetro, nella lista dei pieni (app.css). */
+.start-list-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  border: 1.5px dashed var(--line);
-  border-radius: var(--r-sm);
-  color: var(--accent-text);
-  font-weight: 400;
-  text-decoration: none;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
 }
-.start-new:hover { text-decoration: none; border-color: var(--accent-line); }
-.start-new .ico { display: block; width: 18px; height: 18px; }
+.start-list-title { margin: 0 0 0 4px; font-size: 20px; font-weight: 500; line-height: 1.2; }
+.start-plus {
+  --solid: var(--accent);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--button-face);
+  box-shadow: var(--button-bevel), var(--button-edge), var(--shadow-button);
+  color: var(--on-accent);
+}
+.start-plus:hover { color: var(--on-accent); text-decoration: none; }
+.start-plus:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
+.start-plus .ico { display: block; width: 24px; height: 24px; }
 /* Il filtro delle schede (06/12, mock approvato: «Entrambe filtro in cima ed etichetta sulla carta»): una fila di pastiglie in
    una pista, la scelta piena nell'accento, il numero accanto alla parola. A nascondere le carte è :has() sul pannello: senza
    (o senza script, dove i radio si vedono lo stesso) le schede ci sono tutte, che è la pagina di prima. */

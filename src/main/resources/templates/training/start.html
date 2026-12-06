@@ -115,14 +115,6 @@
                     </button>
                 </form>
 
-                <!--/* «Nuova scheda» in cima (Luca, 08/11: «Nuova scheda deve essere la prima voce»): era in fondo, sotto tutte le
-                     schede. */-->
-                <a class="start-new" th:if="${discipline.schedulable() and !discipline.isEmpty()}"
-                   th:href="@{/plans/new(sport=${discipline.sport().id()})}">
-                    <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                    <span th:text="#{'live.choice.new.' + ${sport}}">New gym schedule</span>
-                </a>
-
                 <!--/* L'attivita' libera: la corsa dal vivo di questa disciplina, senza scheda, con la seduta di oggi, che la
                      pagina della corsa tiene solo se e' quella che la corsa chiude. */-->
                 <!--/* «Altro sport» (08/11, Luca: «io domenica farò motocross»): lo sport che l'app non ha si scrive, e INIZIA lo
@@ -188,6 +180,19 @@
                     </th:block>
                 </div>
                 </th:block>
+
+                <!--/* «Le tue schede» e il «+» (06/12, Luca: «il bottone nuova scheda palestra toglilo, metti un icona "+" che porta
+                     alla creazione di una nuova scheda», poi «Il + deve essere molto più evidente», e l'ordine: «Sotto palestra
+                     libera le pastiglie di selezione, sotto il testo "le tue schede" e il + e poi le varie schede già fatte»): al
+                     posto del tratteggio «+ Nuova scheda di …», un tondo pieno nell'accento a destra del titolo. Una disciplina senza
+                     niente da far partire ha la sua carta con il comando pieno, e la bici schede non ne ha. */-->
+                <div class="start-list-head" th:if="${discipline.schedulable() and !discipline.isEmpty()}">
+                    <h3 class="start-list-title" th:text="#{plan.yours}">Your schedules</h3>
+                    <a class="start-plus" th:href="@{/plans/new(sport=${discipline.sport().id()})}"
+                       th:attr="aria-label=#{'live.choice.new.' + ${sport}},title=#{'live.choice.new.' + ${sport}}">
+                        <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                    </a>
+                </div>
 
                 <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. Prima quelle scritte
                      dall'atleta, poi quelle di Myono, poi quelle lette da una foto (Luca, 08/11: «metti una separazione tra le

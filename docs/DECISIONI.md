@@ -1070,7 +1070,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (1) — L'impostazione della scheda ragiona a basso, gli esercizi restano a medio
 - 2026-12-06 (2) — La proposta di più schede mostra gli esercizi come quella di una scheda sola
 - 2026-12-06 (3) — «Fatto» ha la forma e il colore dei tasti della tastiera, non una pastiglia
-- 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, e quando è nata
+- 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, quando è nata, e il «+»
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58920,7 +58920,7 @@ tutti e due, e la posizione appena sopra la tastiera, a destra. Prova: `TheKeybo
 **Cosa non si fa, di proposito.** Gboard su molti Android colora i tasti dallo sfondo del telefono (Material You), e la pagina
 non può saperlo: il grigio è quello neutro della cattura. E non prende il colore del tasto d'invio, che su Gboard cambia con il
 campo: il tasto si legge come uno dei tasti delle lettere, che sono la maggior parte.
-## 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, e quando è nata
+## 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, quando è nata, e il «+»
 
 **Cosa c'era.** Dall'08/11 le schede stavano in due gruppi, «Le tue schede» e «Scritte da Myono» (V220), e una scheda letta da
 una foto finiva fra quelle dell'atleta: da dove venisse non lo registrava nessuno. Della data non si vedeva niente, anche se
@@ -58943,6 +58943,17 @@ palestra, `PlanBlocksForm.imported` per i blocchi, che resta anche dopo un rifiu
 scheda porta `imported` e `createdAt` (`TrainingPlanView`), letti dove si legge la libreria. Prove: `StartChoiceTest.threeOrigins`,
 `TheStartPageTest` (il filtro, le etichette, nessun filtro con un'origine sola; il filtro provato col dito nelle catture), `AMyonoCardIsLikeAnEditorCardTest.aPhotographedCardIsImported`,
 `ABlockScheduleIsSavedWholeTest.aPhotographedScheduleIsImported`, e il campo nascosto in `ANewPlanHasThreeWaysTest`.
+
+**E il tratteggio «+ Nuova scheda di palestra» diventa un «+».** Luca, sulle stesse catture: *«il bottone nuova scheda palestra
+toglilo, metti un icona "+" che porta alla creazione di una nuova scheda»*. Il primo «+» stava nell'angolo della testata, da
+27 come gli altri segni, e seguiva la disciplina aperta; è durato una cattura: *«Il + deve essere molto più evidente»*, e
+l'ordine: *«Sotto palestra libera le pastiglie di selezione, sotto il testo "le tue schede" e il + e poi le varie schede già
+fatte»*. Quindi in ogni disciplina: l'attività libera, il filtro, una riga con «Le tue schede» a sinistra e a destra un tondo
+pieno da 48 nell'accento (`.start-plus`, in Galassia vetro), poi le schede. Il «+» porta alla nuova scheda di quella
+disciplina, e lo dice a chi legge con il nome intero («Nuova scheda di palestra»). È l'eccezione scritta al «mai un bollo
+pieno» dei segni (`src/main/resources/CLAUDE.md`): qui il «+» è il comando della riga, da solo. Una disciplina senza niente
+da far partire tiene la sua carta con il comando pieno, e la bici, che schede non ne ha, non ha né titolo né «+». Prova:
+`TheStartPageTest.freeGymThenTheFilterThenTheHeadWithThePlus`.
 
 **Cosa non si fa, di proposito.** Le schede fotografate prima del 06/12 non diventano importate: nessuna riga lo dice, e
 indovinarlo dal nome o dalla forma metterebbe nel gruppo sbagliato schede scritte a mano. Restano fra le «Mie». Il campo

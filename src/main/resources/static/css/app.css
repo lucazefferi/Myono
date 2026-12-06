@@ -22204,7 +22204,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn:not(:disabled),
 :root[data-style="galassia"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
-:root[data-style="galassia"] .start-filter-pill:has(input:checked) {
+:root[data-style="galassia"] .start-filter-pill:has(input:checked),
+:root[data-style="galassia"] .start-plus {
   --vetro: var(--accent);
   border: 1.5px solid transparent;
   background:

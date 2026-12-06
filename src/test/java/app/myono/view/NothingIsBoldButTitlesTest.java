@@ -37,6 +37,9 @@ class NothingIsBoldButTitlesTest {
             "h2.home-section-title", ".plan-line-name select.plan-block-kind-name", ".plan-block-title-text",
             ".checkin-today-title",
             ".lp h1, .lp h2", ".lp h3", ".live-draft-title", ".live-today-title", ".start-card-name",
+            // «Le tue schede» sopra le schede di «Scegli la scheda», accanto al «+» (06/12, Luca: «sotto il testo "le tue
+            // schede" e il +»).
+            ".start-list-title",
             ".live-run-title", ".live-iv-notice-title",
             // Gli avvisi importanti (02/11, Luca: «Va bene grassetto su avvisi importanti»): i compromessi sotto l'anteprima di
             // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.
