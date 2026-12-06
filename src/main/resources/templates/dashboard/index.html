@@ -99,77 +99,6 @@
         </div>
     </form>
 
-    <form class="card nudge-card" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
-          method="post" aria-labelledby="imposta-piano-titolo">
-        <h2 class="nudge-card-title" id="imposta-piano-titolo" th:text="#{home.planNudge.title}">Set up your plan</h2>
-        <p class="nudge-card-text" th:text="#{home.planNudge.text}">You have not set up your training plan yet.</p>
-        <label class="nudge-card-hit" for="imposta-piano-go" aria-hidden="true"></label>
-        <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
-    </form>
-
-    <!--/* «ATTENZIONE ALLE GAMBE» (20/11, Davide, con la cattura: «qua deve dire "quando avvii la scheda ti proporrò quali esercizi
-         sostituire, evitare o alleggerire" e tasto sotto "va bene". E sparisce avviso dopo aver accettato»): la scheda di oggi
-         carica le gambe e la corsa dura è domani o oggi (HeavyLegs). Non porta più alla scheda: dice cosa succederà e si chiude,
-         per quella scheda e quel giorno (CoachNudges.Kind.CHANGES_SEEN). Un modulo: il tocco si scrive sul server. */-->
-    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null}" th:action="@{/dashboard/gambe-ok}"
-          method="post" aria-labelledby="gambe-pesanti-titolo">
-        <h2 class="nudge-card-title" id="gambe-pesanti-titolo"
-            th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.title}
-                     : (${gymNoticeToday.onlyLegs()} ? #{dashboard.heavyLegs.title} : #{dashboard.gymNotice.title})">Watch your legs</h2>
-        <!--/* Il test di forza non si adatta (02/12, DA-FARE §118 B): una frase sola, spostarlo, mai un test diverso. */-->
-        <p class="nudge-card-text" th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.text(${gymNoticeToday.zonesText()})}
-                     : #{dashboard.gymNotice.text(${gymNoticeToday.zonesText()})}">Today's schedule loads your legs.</p>
-        <label class="nudge-card-hit" for="gambe-pesanti-go" aria-hidden="true"></label>
-        <button type="submit" class="btn btn-primary nudge-card-go" id="gambe-pesanti-go" th:text="#{dashboard.heavyLegs.ok}">OK</button>
-    </form>
-
-    <!--/* LA NOVITÀ DEI REFERTI MEDICI (20/11, Luca: «Manda nuovo consenso spiegando che ora utente può caricare e memorizzare
-         referti»): una carta a chi non ha risposto e non ha dato il consenso, sotto il saluto. Accetto con la casella spuntata
-         (il consenso è esplicito, art. 9) - «Accetto e carico un referto» porta a «Referti», «Accetto, lo faccio dopo» resta qui -
-         oppure «Non ora». Una risposta data chiude la carta per sempre (users.report_notice_at, V238). Un modulo: il tocco si scrive
-         sul server. Una carta alla volta: il benvenuto vince. */-->
-    <form class="card plan-adapts report-notice" id="novita-referti" th:if="${reportNotice == true}" th:action="@{/referti/novita}"
-          method="post" aria-labelledby="novita-referti-h">
-        <p class="card-eyebrow" th:text="#{reports.notice.eyebrow}">News</p>
-        <h2 class="plan-adapts-h" id="novita-referti-h" th:text="#{reports.notice.title}">You can now upload your medical reports</h2>
-        <p class="plan-adapts-p" th:text="#{reports.notice.text}">Photograph a report: Myono reads the text and keeps it.</p>
-        <ul class="report-notice-list">
-            <li th:text="#{reports.notice.point1}">Photos are read and thrown away.</li>
-            <li th:text="#{reports.notice.point2}">The coach always takes the reports into account.</li>
-            <li th:text="#{reports.notice.point3}">Explained in plain words, or deleted whenever you want.</li>
-        </ul>
-        <p class="muted report-notice-law">
-            <th:block th:text="#{reports.notice.law}">It is health data.</th:block>
-            <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
-        </p>
-        <p class="alert alert-error" role="alert" data-arrive-here th:if="${reportNoticeError}"
-           th:text="#{${reportNoticeError}}">Tick the box to accept.</p>
-        <div class="checkbox-row lab-consent">
-            <input type="checkbox" id="novita-referti-consent" name="consenso" value="true" required>
-            <label for="novita-referti-consent" th:text="#{reports.notice.consent}">I agree that Myono reads and keeps my medical reports.</label>
-        </div>
-        <div class="plan-adapts-ways welcome-one">
-            <button class="btn btn-primary" type="submit" name="risposta" value="carica" th:text="#{reports.notice.upload}">Accept and upload a report</button>
-            <button class="btn btn-secondary" type="submit" name="risposta" value="dopo" th:text="#{reports.notice.later}">Accept, I will do it later</button>
-            <button class="btn btn-secondary" type="submit" name="risposta" value="no" formnovalidate th:text="#{reports.notice.no}">Not now</button>
-        </div>
-    </form>
-
-    <!--/* Un testo del percorso del test cambiato (07/11, Luca: «Se un giorno il testo cambia, si manda una nota in home con il
-         dettaglio di ciò che è cambiato»): una carta come «Imposta il tuo piano», per card, con cosa è cambiato
-         (tester.changed.<card>.<versione>, scritta quando la versione si alza), «Rileggi» e «Ho letto», che segna la versione
-         nuova (TesterAgreements.readTheChange). Non si rifà il percorso. */-->
-    <section class="card nudge-card agreement-changed" th:each="changed : ${agreementChanges}"
-             th:with="detailKey=${'tester.changed.' + changed.id() + '.' + changed.version()},
-                      what=#{${'tester.card.' + changed.id()}}">
-        <h2 class="nudge-card-title" th:text="#{tester.changed.title(${what})}">We have updated the agreement</h2>
-        <p class="nudge-card-text" th:if="${#messages.msgOrNull(detailKey) != null}" th:text="${#messages.msg(detailKey)}">
-            What changed.</p>
-        <a class="btn btn-secondary btn-small" th:href="@{/il-test}" th:text="#{tester.reread}">Read it again</a>
-        <form th:action="@{'/il-test/' + ${changed.id()} + '/letto'}" method="post">
-            <button type="submit" class="btn btn-primary nudge-card-go" th:text="#{tester.changed.read}">Got it</button>
-        </form>
-    </section>
 
     <!--/* Il check-up appena salvato: dove si atterra dopo il salvataggio, sotto la testata. */-->
     <div class="alert alert-success" role="status" th:if="${checkUpSaved}"
@@ -183,8 +112,6 @@
     <!--/* «Approva» del controllo del mattino rifiutato senza script: la giornata era cambiata. */-->
     <div class="alert alert-error" th:if="${morningError}" th:text="#{${morningError}}">The day changed.</div>
 
-    <!--/* «Come sarà la tua settimana?», la domenica e il lunedì finché non è confermata (29/10, il mock): sopra a «Oggi». */-->
-    <th:block th:replace="~{fragments/week-availability :: homeCard}"></th:block>
 
     <!--/*
       ---------- le sezioni della home: una carta per argomento (Luca, 29/09) ----------
@@ -305,6 +232,7 @@
     <!--/* «Com'e' andata?» stava qui, una riga in «Oggi»: dal 01/11 e' la carta «Risultati» in «In programma»
          (week-strip :: resultCards). */-->
     </section>
+
     <!--/* «Non hai fatto questo allenamento» subito sotto «Oggi» e sopra «In programma» (13/11, Luca: «Questo messaggio deve stare
          in alto in home prima della card così se utente inserisce di non averlo fatto sparisce la card dei risultati», e viste le
          catture con la carta sopra «Oggi»: «sotto la scheda home»). Stava in fondo a «Piano di allenamento», sotto la carta
@@ -312,6 +240,92 @@
          Il giorno dopo una seduta non fatta, e solo allora: la condizione sta dentro il frammento su un th:block, non qui sullo
          stesso tag del th:replace, che ha precedenza 100 contro i 300 di th:if (FragmentPrecedenceTest). */-->
     <div th:replace="~{fragments/skip-box :: skipBox}"></div>
+
+    <!--/*
+      ---------- gli avvisi, sotto «Oggi» (06/12) ----------
+      Luca, 06/12, con la cattura della home aperta su «Sistema la settimana» sopra la carta della condizione: «Confermo
+      avvisi sotto alla scheda con condizione». Fino ad allora stavano fra il saluto e «Oggi», e la pila degli avvisi della
+      configurazione sopra al saluto (layout.html): chi apriva la home leggeva prima i compiti e poi come stava. Sotto a «Non
+      hai fatto questo allenamento», che sta subito sotto «Oggi» (13/11), in quest'ordine: la pila (layout :: setupBanners,
+      che sulla home il telaio non disegna: bannersBelowToday), «Imposta il tuo piano», «Attenzione alle gambe», la novità dei
+      referti, i testi del test cambiati, «Come sarà la tua settimana?». Restano in cima il benvenuto, la prima cosa di chi
+      arriva, e le frasi che rispondono a un gesto appena fatto («Salvato»).
+    */-->
+    <th:block th:replace="~{layout :: setupBanners(true)}"></th:block>
+    <form class="card nudge-card" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
+          method="post" aria-labelledby="imposta-piano-titolo">
+        <h2 class="nudge-card-title" id="imposta-piano-titolo" th:text="#{home.planNudge.title}">Set up your plan</h2>
+        <p class="nudge-card-text" th:text="#{home.planNudge.text}">You have not set up your training plan yet.</p>
+        <label class="nudge-card-hit" for="imposta-piano-go" aria-hidden="true"></label>
+        <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
+    </form>
+
+    <!--/* «ATTENZIONE ALLE GAMBE» (20/11, Davide, con la cattura: «qua deve dire "quando avvii la scheda ti proporrò quali esercizi
+         sostituire, evitare o alleggerire" e tasto sotto "va bene". E sparisce avviso dopo aver accettato»): la scheda di oggi
+         carica le gambe e la corsa dura è domani o oggi (HeavyLegs). Non porta più alla scheda: dice cosa succederà e si chiude,
+         per quella scheda e quel giorno (CoachNudges.Kind.CHANGES_SEEN). Un modulo: il tocco si scrive sul server. */-->
+    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null}" th:action="@{/dashboard/gambe-ok}"
+          method="post" aria-labelledby="gambe-pesanti-titolo">
+        <h2 class="nudge-card-title" id="gambe-pesanti-titolo"
+            th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.title}
+                     : (${gymNoticeToday.onlyLegs()} ? #{dashboard.heavyLegs.title} : #{dashboard.gymNotice.title})">Watch your legs</h2>
+        <!--/* Il test di forza non si adatta (02/12, DA-FARE §118 B): una frase sola, spostarlo, mai un test diverso. */-->
+        <p class="nudge-card-text" th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.text(${gymNoticeToday.zonesText()})}
+                     : #{dashboard.gymNotice.text(${gymNoticeToday.zonesText()})}">Today's schedule loads your legs.</p>
+        <label class="nudge-card-hit" for="gambe-pesanti-go" aria-hidden="true"></label>
+        <button type="submit" class="btn btn-primary nudge-card-go" id="gambe-pesanti-go" th:text="#{dashboard.heavyLegs.ok}">OK</button>
+    </form>
+
+    <!--/* LA NOVITÀ DEI REFERTI MEDICI (20/11, Luca: «Manda nuovo consenso spiegando che ora utente può caricare e memorizzare
+         referti»): una carta a chi non ha risposto e non ha dato il consenso, sotto «Oggi» dal 06/12 (era sotto il saluto). Accetto con la casella spuntata
+         (il consenso è esplicito, art. 9) - «Accetto e carico un referto» porta a «Referti», «Accetto, lo faccio dopo» resta qui -
+         oppure «Non ora». Una risposta data chiude la carta per sempre (users.report_notice_at, V238). Un modulo: il tocco si scrive
+         sul server. Una carta alla volta: il benvenuto vince. */-->
+    <form class="card plan-adapts report-notice" id="novita-referti" th:if="${reportNotice == true}" th:action="@{/referti/novita}"
+          method="post" aria-labelledby="novita-referti-h">
+        <p class="card-eyebrow" th:text="#{reports.notice.eyebrow}">News</p>
+        <h2 class="plan-adapts-h" id="novita-referti-h" th:text="#{reports.notice.title}">You can now upload your medical reports</h2>
+        <p class="plan-adapts-p" th:text="#{reports.notice.text}">Photograph a report: Myono reads the text and keeps it.</p>
+        <ul class="report-notice-list">
+            <li th:text="#{reports.notice.point1}">Photos are read and thrown away.</li>
+            <li th:text="#{reports.notice.point2}">The coach always takes the reports into account.</li>
+            <li th:text="#{reports.notice.point3}">Explained in plain words, or deleted whenever you want.</li>
+        </ul>
+        <p class="muted report-notice-law">
+            <th:block th:text="#{reports.notice.law}">It is health data.</th:block>
+            <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a>
+        </p>
+        <p class="alert alert-error" role="alert" data-arrive-here th:if="${reportNoticeError}"
+           th:text="#{${reportNoticeError}}">Tick the box to accept.</p>
+        <div class="checkbox-row lab-consent">
+            <input type="checkbox" id="novita-referti-consent" name="consenso" value="true" required>
+            <label for="novita-referti-consent" th:text="#{reports.notice.consent}">I agree that Myono reads and keeps my medical reports.</label>
+        </div>
+        <div class="plan-adapts-ways welcome-one">
+            <button class="btn btn-primary" type="submit" name="risposta" value="carica" th:text="#{reports.notice.upload}">Accept and upload a report</button>
+            <button class="btn btn-secondary" type="submit" name="risposta" value="dopo" th:text="#{reports.notice.later}">Accept, I will do it later</button>
+            <button class="btn btn-secondary" type="submit" name="risposta" value="no" formnovalidate th:text="#{reports.notice.no}">Not now</button>
+        </div>
+    </form>
+
+    <!--/* Un testo del percorso del test cambiato (07/11, Luca: «Se un giorno il testo cambia, si manda una nota in home con il
+         dettaglio di ciò che è cambiato»): una carta come «Imposta il tuo piano», per card, con cosa è cambiato
+         (tester.changed.<card>.<versione>, scritta quando la versione si alza), «Rileggi» e «Ho letto», che segna la versione
+         nuova (TesterAgreements.readTheChange). Non si rifà il percorso. */-->
+    <section class="card nudge-card agreement-changed" th:each="changed : ${agreementChanges}"
+             th:with="detailKey=${'tester.changed.' + changed.id() + '.' + changed.version()},
+                      what=#{${'tester.card.' + changed.id()}}">
+        <h2 class="nudge-card-title" th:text="#{tester.changed.title(${what})}">We have updated the agreement</h2>
+        <p class="nudge-card-text" th:if="${#messages.msgOrNull(detailKey) != null}" th:text="${#messages.msg(detailKey)}">
+            What changed.</p>
+        <a class="btn btn-secondary btn-small" th:href="@{/il-test}" th:text="#{tester.reread}">Read it again</a>
+        <form th:action="@{'/il-test/' + ${changed.id()} + '/letto'}" method="post">
+            <button type="submit" class="btn btn-primary nudge-card-go" th:text="#{tester.changed.read}">Got it</button>
+        </form>
+    </section>
+
+    <!--/* «Come sarà la tua settimana?», la domenica e il lunedì finché non è confermata (29/10, il mock): sopra a «Oggi» fino al 06/12, ora sotto. */-->
+    <th:block th:replace="~{fragments/week-availability :: homeCard}"></th:block>
     <!--/* «Inizia un allenamento» grande fra «Oggi» e «In programma» c'era dall'11/10 al 07/11 (Luca: «Elimina quel bottone»):
          un allenamento libero si inizia dall'azione rapida della barra, uno in programma dalla sua carta. */-->
     <!--/* «In programma · oggi» e gli altri giorni: una carta a se' (Luca, 29/09), dal 30/09 subito sotto «Oggi» - e' l'azione del

@@ -773,7 +773,11 @@
   e la carta intera con lui: un collegamento vuoto steso sotto al bottone, fuori dal tab e dai lettori di schermo,
   perche' il bottone c'e' gia' (la carta del piano fa lo stesso con un'etichetta: li' il comando e' un modulo).
 */-->
-<div class="setup-banners" th:if="${fullScreen == null and !#lists.isEmpty(setupBanners)}">
+<!--/* Sulla home la pila sta sotto «Oggi» (06/12, Luca: «Confermo avvisi sotto alla scheda con condizione»): la disegna la
+     pagina con questo stesso frammento, setupBanners(true), e qui nel telaio, dove inPage non c'è, no (bannersBelowToday, da
+     DashboardController). */-->
+<div class="setup-banners" th:fragment="setupBanners(inPage)"
+     th:if="${fullScreen == null and !#lists.isEmpty(setupBanners) and (bannersBelowToday != true or inPage == true)}">
     <th:block th:each="banner : ${setupBanners}">
     <div class="card nudge-card">
         <h2 class="nudge-card-title" th:text="#{${banner.titleKey()}}">Finish setting up</h2>

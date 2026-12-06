@@ -45,7 +45,7 @@ class TheHeavyLegsNoticeIsOnTheHomeTest {
         assertThat(form.group(1)).contains("Attenzione alle gambe")
                 .contains("La scheda prevista per oggi carica le gambe: quando avvii l&#39;attività ti consiglierò quali modifiche fare.")
                 .contains(">Va bene<").doesNotContain("Apri la scheda").doesNotContain("/plans/");
-        assertThat(form.start()).as("sopra a «Oggi»").isLessThan(page.indexOf("id=\"sezione-oggi\""));
+        assertThat(form.start()).as("sotto «Oggi» (06/12)").isGreaterThan(TheNoticesSitUnderTodayTest.endOfToday(page));
     }
 
     @Test

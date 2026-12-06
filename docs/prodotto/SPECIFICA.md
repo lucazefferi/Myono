@@ -1793,6 +1793,11 @@ informativo senza vendor lock-in.
 > **[v4.367] (2026-11-02)** Il secondo tocco sul microfono della chat mandava il messaggio (mentre ascoltava era la freccia
 > dell'invio), il silenzio lo chiudeva senza aspettare le ultime parole, e il microfono del pasto non si teneva premuto per
 > mandare (`docs/DECISIONI.md`, 2026-11-02 (37)).
+> **[v4.733] (2026-12-06)** **Sulla home gli avvisi stanno sotto la carta «Oggi»**, non più in cima (Luca: *«Confermo avvisi
+> sotto alla scheda con condizione»*): «Pesati oggi», «Finisci la configurazione», «Imposta il tuo piano», «Attenzione alle
+> gambe», i referti nuovi, gli accordi cambiati e la disponibilità della settimana. In cima restano il saluto e le frasi di un
+> invio appena fatto (salvato, non riuscito). Sulle altre pagine gli avvisi stanno dove stavano (`docs/DECISIONI.md`,
+> 2026-12-06 (7)).
 > **[v4.366] (2026-11-02)** **Gli avvisi in cima alle pagine sono carte come «Imposta il tuo piano»**, e portano dritti al
 > posto giusto (Luca: *«Gli avvisi rendili delle carte come quella del piano con link diretto alla sezione appropriata»*). Erano
 > scatolette con la frase e «Apri il profilo ›»; ora ognuno ha un titolo («Finisci la configurazione», «Aggiungi la data di
@@ -1800,7 +1805,7 @@ informativo senza vendor lock-in.
 > pieno a tutta larghezza con il testo di prima, e la carta intera porta dove porta il bottone. Il profilo si apre sul foglio di
 > quello che manca (il peso e l'altezza su «Corpo», il sesso e la data di nascita su «Età e sesso», quanto ti muovi su
 > «Attività»), gli obiettivi con «Cosa alleni?» aperta (`/goals?obiettivi`), il peso sul foglio della pesata; la configurazione
-> sulla sua porta e le gambe sulla scheda, come prima. Stanno dove stavano, a 16 l'una dall'altra. **E le sedute scritte a mano
+> sulla sua porta e le gambe sulla scheda, come prima. Stanno dove stavano, a 16 l'una dall'altra (**[v4.733]** sulla home sotto «Oggi»). **E le sedute scritte a mano
 > contano come piano** (*«Le sedute scritte a mano devono contare come piano»*): «Imposta il tuo piano» non si vede a chi ha
 > almeno una seduta da fare, da oggi in poi, che nessun piano ha scritto - «Aggiungi attività», una scheda messa in calendario,
 > una seduta del coach confermata in chat (`docs/DECISIONI.md`, 2026-11-02 (35)).
