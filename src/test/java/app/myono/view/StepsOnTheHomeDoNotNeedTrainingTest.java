@@ -93,8 +93,8 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
                 .isEqualTo(1);
         assertThat(trained).doesNotContain("??");
         assertThat(renderNumbers(null, false))
-                .as("dal 25/10 la sezione c'e' sempre, con tutte le sue carte: senza numeri dicono cosa le riempie")
-                .contains("id=\"numeri\"").contains("si riempie con la prima seduta");
+                .as("dal 25/10 la sezione c'e' sempre, con le sue carte")
+                .contains("id=\"numeri\"").contains("tile-burn");
     }
 
     /**
@@ -145,28 +145,6 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     }
 
     /**
-     * <b>Le due schede con la foto alte uguali</b> (Luca, 28/09: «card deve mantenere stesse misure
-     * dell'altra»): la griglia le pareggia solo quando ci sono tutte e due, altrimenti la frazione
-     * eguaglierebbe le calorie ai passi.
-     */
-    @Test
-    @DisplayName("la settimana e le calorie hanno la stessa altezza, e solo quando ci sono tutte e due")
-    void theTwoPhotoTilesAreAsTallAsEachOther() {
-        String both = render("numbers", context -> {
-            context.setVariable("today", LocalDate.of(2026, 9, 28));
-            context.setVariable("summary", new DashboardSummary(0, 1.0, List.of(),
-                    List.of(org.mockito.Mockito.mock(app.myono.dto.ActivitySummary.class)),
-                    List.of(), DashboardSummary.PlannedWeek.none(), app.myono.dto.ConditionToday.none()));
-            context.setVariable("energy", new DailyEnergy(232, false, 353));
-        });
-        assertThat(both).contains("tile-week").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
-
-        String noWeekYet = renderNumbers(null, true);
-        assertThat(noWeekYet).as("senza una settimana da misurare la carta c'e' lo stesso, vuota, e le gemelle restano due")
-                .contains("tile-week is-empty").containsPattern("class=\"tiles[^\"]*\\btiles-twin\\b");
-    }
-
-    /**
      * <b>Sempre tutte e quattro le carte</b> (25/10, Luca, sulla home di un account senza allenamenti, con passi e sonno
      * allungati fino in fondo all'anello: <i>«Perché si vede male a destra?»</i>, e poi <i>«Che ne dici di mostrare sempre
      * tutte le card?»</i>). La combinazione «solo passi e sonno» nessuno l'aveva disegnata: ora la griglia ha una forma sola.
@@ -177,7 +155,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
      * dal browser, o con l'app senza aver mai dato Salute - due caselle «—» non dicono niente, e abbassavano le due grandi.
      */
     @Test
-    @DisplayName("senza allenamenti le due carte grandi ci sono e dicono cosa le riempie; passi e sonno vuoti solo dopo una sincronizzazione")
+    @DisplayName("senza allenamenti la carta grande c'è; passi e sonno vuoti solo dopo una sincronizzazione")
     void everyCardIsAlwaysThere() {
         var noConsent = app.myono.repository.HealthConsentRepository.State.NONE;
         String empty = render("numbers", context -> {
@@ -189,9 +167,8 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("healthConsent", noConsent);
             context.setVariable("phoneReadsOff", "");
         });
-        assertThat(empty).contains("tile-week is-empty").contains("tile-burn")
-                .contains(">si riempie con la prima seduta<").contains("href=\"/allenamento\"");
-        assertThat(empty).as("mai sincronizzato con Salute: niente passi e sonno vuoti, e le due grandi restano alte")
+        assertThat(empty).contains("tile-burn");
+        assertThat(empty).as("mai sincronizzato con Salute: niente passi e sonno vuoti, e la grande resta alta")
                 .doesNotContain("tile-small").doesNotContain("tiles-with-pair");
 
         var givenNeverRead = new app.myono.repository.HealthConsentRepository.State(
@@ -218,7 +195,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("healthConsent", given);
             context.setVariable("phoneReadsOff", "sleep");
         });
-        assertThat(waiting).containsPattern("class=\"tiles tiles-twin tiles-with-pair\"");
+        assertThat(waiting).containsPattern("class=\"tiles tiles-with-pair\"");
         assertThat(waiting.split("tile tile-small is-empty", -1)).as("passi e sonno, vuoti").hasSize(3);
         assertThat(waiting).as("già sincronizzato, e oggi niente passi: si sincronizza dalla carta Salute")
                 .contains(">sincronizza dal telefono<").contains("href=\"/connections#salute\"")
@@ -254,13 +231,10 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         });
         assertThat(all).containsPattern("<text[^>]*\\bdata-countup\\b[^>]*>353<")
                 .containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>232<").containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>121<")
-                .containsPattern("\\bdata-countup\\b[^>]*>8432<")
-                .containsPattern("week-counter\"[^>]*><span data-countup>1</span><span> / 3 ")
-                .containsPattern("week-counter\"[^>]*><span data-countup>7,5</span><span> / 12,0 km ");
+                .containsPattern("\\bdata-countup\\b[^>]*>8432<");
         assertThat(all).as("il sonno e' la lettura di una notte: non cambia durante la giornata, e non conta")
                 .containsPattern("<b>7h 05m</b>").doesNotContainPattern("data-countup[^>]*>7</span>h");
-        assertThat(all).as("le due schede con la foto partono quando sono inquadrate")
-                .containsPattern("tile-week\"\\s+data-when-seen").containsPattern("tile-burn\"\\s+data-when-seen");
+        assertThat(all).as("la scheda con la foto parte quando è inquadrata").containsPattern("tile-burn\"\\s+data-when-seen");
         assertThat(all).as("l'anello piccolo si disegna con la sua maschera").contains("id=\"kcalReveal\"")
                 .contains("mask=\"url(#kcalReveal)\"");
     }

@@ -234,32 +234,6 @@ public record DashboardSummary(
         public int percent() {
             return (int) Math.round(ratio() * 100);
         }
-
-        /**
-         * Whether this counter is whole numbers.
-         *
-         * <p>Sessions are: half a gym session is not a thing, and "1,0 / 3,0 palestra" reads as a
-         * measurement rather than a count. Kilometres are not, and 7,5 km is 7,5 km.
-         *
-         * <p>The formatting itself stays in the template, where the athlete's locale is - a comma
-         * in Italian, a point in English. Doing it here produced "7.5 / 12.0 km" on an Italian page,
-         * which is two mistakes: the wrong separator, and a decimal on a target that has none.
-         */
-        public boolean isWholeUnit() {
-            return unit == Unit.SESSIONS;
-        }
-
-        /** The i18n key suffix for the unit, so the template does not decide wording; «extra» for a sport done out of the plan. */
-        public String unitSuffix() {
-            if (isExtra()) {
-                return "extra";
-            }
-            return unit == Unit.SESSIONS ? "sessions" : "km";
-        }
-
-        public String sportSuffix() {
-            return sport.id().toLowerCase(java.util.Locale.ROOT);
-        }
     }
 
     /**
@@ -596,27 +570,6 @@ public record DashboardSummary(
     public Integer weekPercent() {
         Double ratio = effectiveRatio();
         return ratio == null ? null : (int) Math.round(ratio * 100);
-    }
-
-    /**
-     * La barra sotto la percentuale della settimana, come quelle delle macro (Luca, 28/09: «con
-     * barra percentuale nel completamento settimanale (come macro)»). La stessa regola delle macro,
-     * dalla stessa classe: piena a 100 e oltre, a passi di cinque, perche' la larghezza la da' una
-     * classe {@code fill-N} e non uno stile scritto nella pagina, che la CSP blocca.
-     *
-     * @return la barra, o null quando non c'e' nessuna percentuale da disegnare
-     */
-    public NutritionDay.Bar weekBar() {
-        Integer percent = weekPercent();
-        return percent == null ? null : NutritionDay.Bar.of(percent, 100);
-    }
-
-    /**
-     * Il programma della settimana in percentuale, la prima delle due cifre della tessera sdoppiata (Luca, 08/10): quanto
-     * del calendario è fatto, al più 100. Null quando la settimana non si misura sul calendario: lì c'è la cifra sola.
-     */
-    public Integer weekProgrammePercent() {
-        return isAgainstPlan() ? (int) Math.round(plannedWeek.programmeRatio() * 100) : null;
     }
 
     /**

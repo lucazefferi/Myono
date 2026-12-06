@@ -52,7 +52,7 @@ class TheConditionWordHasItsDotTest {
     }
 
     private static List<Cascade.El> burn(String style, String... rest) {
-        List<String> all = new ArrayList<>(List.of("div.condition-numbers", "div.tiles.tiles-twin",
+        List<String> all = new ArrayList<>(List.of("div.condition-numbers", "div.tiles",
                 "div.tile.tile-wide.tile-photo.tile-burn.is-visible", "span.kcal-row", "svg.kcal-ring"));
         all.addAll(List.of(rest));
         return chain(style, all.toArray(String[]::new));
@@ -168,7 +168,7 @@ class TheConditionWordHasItsDotTest {
 
         List<Cascade.El> relit = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
                 "section.card.home-section", "section.condition-card", "div.readiness", "div.condition-numbers",
-                "div.tiles.tiles-twin", "div.tile.tile-wide.tile-photo.tile-burn.is-visible.is-relit", "span.kcal-row",
+                "div.tiles", "div.tile.tile-wide.tile-photo.tile-burn.is-visible.is-relit", "span.kcal-row",
                 "svg.kcal-ring", "g.kcal-ring-glow");
         assertThat(css.winner(relit, "animation", new Cascade.Context(390, true, false)).value())
                 .as("passando a Galassia dal selettore l'alone si accende subito").isEqualTo("none");

@@ -1,0 +1,138 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import app.myono.dto.DayPlan;
+import app.myono.dto.PlannedSessionView;
+import app.myono.model.PlannedStatus;
+import app.myono.model.SportType;
+
+/**
+ * Il carosello di «Oggi» sulla home (06/12, Luca: <i>«La pastiglia attività in programma oggi portala sotto le altre e falla un
+ * po' più bassa»</i> e <i>«voglio che la pastiglia abbia possibilità di scorrere lateralmente come in carosello mostrando le
+ * prossime sedute programmate, senza ricaricare la pagina»</i>): al posto di «Questa settimana», sotto l'anello e i numeri, una
+ * scheda per seduta - prima quelle di oggi, o il riposo, poi le prossime da fare -, e ognuna apre la sua scheda o l'agenda.
+ */
+class TodayCarouselTest {
+
+    /** Domenica: il giorno dopo è lunedì, e la settimana della striscia finisce qui. */
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 6);
+
+    private static PlannedSessionView session(SportType sport, LocalDate day, UUID planId, PlannedStatus status) {
+        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, null, planId,
+                planId == null ? null : "Gambe", null, status, null, null);
+    }
+
+    @Test
+    @DisplayName("oggi prima, una da fare prima di una fatta e una con la scheda prima di una senza; poi le prossime da fare")
+    void theSlidesInOrder() {
+        PlannedSessionView run = session(SportType.RUNNING, TODAY, null, PlannedStatus.PLANNED);
+        PlannedSessionView gym = session(SportType.STRENGTH, TODAY, UUID.randomUUID(), PlannedStatus.PLANNED);
+        PlannedSessionView done = session(SportType.STRENGTH, TODAY, UUID.randomUUID(), PlannedStatus.DONE);
+        PlannedSessionView skipped = session(SportType.SWIMMING, TODAY, null, PlannedStatus.SKIPPED);
+        PlannedSessionView yesterday = session(SportType.RUNNING, TODAY.minusDays(1), null, PlannedStatus.PLANNED);
+        PlannedSessionView tuesday = session(SportType.RUNNING, TODAY.plusDays(2), null, PlannedStatus.PLANNED);
+        PlannedSessionView mondayDone = session(SportType.RUNNING, TODAY.plusDays(1), null, PlannedStatus.DONE);
+        PlannedSessionView monday = session(SportType.STRENGTH, TODAY.plusDays(1), UUID.randomUUID(), PlannedStatus.PLANNED);
+
+        List<DayPlan.Slide> slides = DayPlan.slides(List.of(
+                new DayPlan(TODAY.minusDays(1), List.of(yesterday)),
+                new DayPlan(TODAY, List.of(done, skipped, run, gym)),
+                new DayPlan(TODAY.plusDays(1), List.of(mondayDone, monday)),
+                new DayPlan(TODAY.plusDays(2), List.of(tuesday))), TODAY);
+
+        assertThat(slides).extracting(DayPlan.Slide::session).containsExactly(gym, run, done, monday, tuesday);
+        assertThat(slides.get(0).nearnessKey(TODAY)).isEqualTo("planned.today");
+        assertThat(slides.get(3).nearnessKey(TODAY)).isEqualTo("planned.tomorrow");
+        assertThat(slides.get(4).nearnessKey(TODAY)).as("martedì si dice col nome").isNull();
+    }
+
+    @Test
+    @DisplayName("oggi senza sedute è il riposo, e il carosello si ferma a sette schede")
+    void restAndAtMostSeven() {
+        List<DayPlan> days = new java.util.ArrayList<>();
+        days.add(new DayPlan(TODAY, List.of()));
+        for (int day = 1; day <= 14; day++) {
+            days.add(new DayPlan(TODAY.plusDays(day), List.of(session(SportType.RUNNING, TODAY.plusDays(day), null,
+                    PlannedStatus.PLANNED))));
+        }
+        List<DayPlan.Slide> slides = DayPlan.slides(days, TODAY);
+        assertThat(slides).hasSize(DayPlan.SLIDES);
+        assertThat(slides.get(0).isRest()).isTrue();
+        assertThat(slides.get(0).day()).isEqualTo(TODAY);
+        assertThat(slides.get(1).day()).isEqualTo(TODAY.plusDays(1));
+
+        assertThat(DayPlan.slides(null, TODAY)).as("senza giorni letti, niente carosello").isEmpty();
+    }
+
+    @Test
+    @DisplayName("con la striscia sfogliata lontano oggi non è fra i giorni letti: niente carosello, non un riposo che non c'è")
+    void noCarouselWhenTodayWasNotRead() {
+        List<DayPlan> farAway = List.of(new DayPlan(TODAY.plusWeeks(3), List.of(
+                session(SportType.RUNNING, TODAY.plusWeeks(3), null, PlannedStatus.PLANNED))));
+        assertThat(DayPlan.slides(farAway, TODAY)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("ogni scheda è un collegamento: la scheda d'allenamento, o l'agenda sulla seduta; il riposo apre la settimana")
+    void everySlideIsALink() {
+        PlannedSessionView gym = session(SportType.STRENGTH, TODAY, UUID.randomUUID(), PlannedStatus.PLANNED);
+        PlannedSessionView run = session(SportType.RUNNING, TODAY.plusDays(3), null, PlannedStatus.PLANNED);
+        String carousel = carousel(DayPlan.slides(List.of(new DayPlan(TODAY, List.of(gym)),
+                new DayPlan(TODAY.plusDays(3), List.of(run))), TODAY));
+
+        assertThat(carousel).contains("role=\"region\"").contains("aria-label=\"Oggi e le prossime sedute\"");
+        assertThat(carousel).contains("<a class=\"today-slide\" href=\"/plans/" + gym.planId() + "\" data-photo=\"gym\"")
+                .contains("<span class=\"today-slide-when\">oggi</span>")
+                .contains("<span class=\"today-slide-name\">Palestra</span>");
+        assertThat(carousel).contains("href=\"/planned?seduta=" + run.id() + "#settimana\" data-photo=\"run\"")
+                .contains("<span class=\"today-slide-when\">mercoledì 9</span>")
+                .contains("<span class=\"today-slide-name\">Corsa</span>");
+
+        String rest = carousel(DayPlan.slides(List.of(new DayPlan(TODAY, List.of())), TODAY));
+        assertThat(rest).contains("<a class=\"today-slide is-rest\" href=\"/planned#settimana\" data-photo=\"calendar\"")
+                .contains("<span class=\"today-slide-name\">Riposo</span>");
+    }
+
+    @Test
+    @DisplayName("il carosello è l'ultima della colonna dei numeri, sotto «Bruciate», e «Questa settimana» non c'è più")
+    void lastInTheNumbersColumn() {
+        Map<String, Object> model = model(DayPlan.slides(List.of(new DayPlan(TODAY, List.of())), TODAY));
+        String hero = TemplatePages.view("fragments/readiness-hero :: hero", model);
+        assertThat(hero).doesNotContain("tile-week").doesNotContain("Questa settimana");
+        // Luca, 06/12, con il disegno: «la pastiglia dell'attività sotto a quella delle calorie lì, dei passi e del sonno».
+        String tiles = TemplatePages.element(hero, "class=\"tiles");
+        int burn = tiles.indexOf("tile-burn");
+        int carousel = tiles.indexOf("class=\"today-carousel\"");
+        assertThat(burn).isPositive();
+        assertThat(carousel).as("dentro alla colonna dei numeri, dopo «Bruciate»").isGreaterThan(burn);
+    }
+
+    private static String carousel(List<DayPlan.Slide> slides) {
+        return TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model(slides)), "today-carousel");
+    }
+
+    private static Map<String, Object> model(List<DayPlan.Slide> slides) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("today", TODAY);
+        model.put("summary", new app.myono.dto.DashboardSummary(0, 1.0, List.of(),
+                List.of(org.mockito.Mockito.mock(app.myono.dto.ActivitySummary.class)), List.of(),
+                new app.myono.dto.DashboardSummary.PlannedWeek(List.of(new app.myono.dto.DashboardSummary.DisciplineProgress(
+                        SportType.RUNNING, app.myono.dto.DashboardSummary.DisciplineProgress.Unit.SESSIONS, 2, 4))),
+                app.myono.dto.ConditionToday.none()));
+        model.put("todaySlides", slides);
+        model.put("checkInForm", new app.myono.dto.DailyCheckInForm());
+        model.put("energy", new app.myono.dto.DailyEnergy(0, false, 0));
+        model.put("healthEnabled", false);
+        return model;
+    }
+}

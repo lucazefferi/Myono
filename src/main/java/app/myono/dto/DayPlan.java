@@ -102,21 +102,65 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
         return day.equals(today.plusDays(1)) ? "planned.tomorrow" : null;
     }
 
+    /** Quante schede al più ha il carosello di «Oggi»: oggi e le prossime sedute, poco più di una settimana. */
+    public static final int SLIDES = 7;
+
     /**
-     * La seduta che la pastiglia di oggi apre in «Questa settimana» (06/12, Luca: «Toccando la pastiglia dell'attività di oggi
-     * deve rimandare alla scheda dettagliata se ci sono attività programmate»): fra le sedute del giorno {@code day}, una da
-     * fare prima di una fatta, e fra quelle una con la scheda prima di una senza. Una saltata non conta. Vuoto se il giorno
-     * non ha sedute, o se non è fra i giorni letti (la striscia sfogliata lontano da questa settimana).
+     * Una scheda del carosello di «Oggi» (06/12): un giorno e la sua seduta, o il riposo di oggi ({@code session} null).
+     *
+     * @param day il giorno della seduta
+     * @param session la seduta, o null per oggi senza sedute
      */
-    public static java.util.Optional<PlannedSessionView> toOpenOn(List<DayPlan> plans, LocalDate day) {
-        if (plans == null || day == null) {
-            return java.util.Optional.empty();
+    public record Slide(LocalDate day, PlannedSessionView session) {
+
+        /** Oggi senza sedute: la scheda dice «Riposo» e apre il programma della settimana. */
+        public boolean isRest() {
+            return session == null;
         }
-        return plans.stream().filter(plan -> day.equals(plan.day()))
+
+        /** «Oggi» e «domani», o null: allora la scheda dice il giorno e la data. */
+        public String nearnessKey(LocalDate today) {
+            return new DayPlan(day, List.of()).nearnessKey(today);
+        }
+
+        public String dayName(Locale locale) {
+            return day.getDayOfWeek().getDisplayName(TextStyle.FULL, locale);
+        }
+
+        public int dayOfMonth() {
+            return day.getDayOfMonth();
+        }
+    }
+
+    /**
+     * Il carosello di «Oggi» sulla home (06/12, Luca: «voglio che la pastiglia abbia possibilità di scorrere lateralmente come in
+     * carosello mostrando le prossime sedute programmate, senza ricaricare la pagina»): prima le sedute di oggi - una da fare prima
+     * di una fatta, una con la scheda prima di una senza (la prima è quella che la pastiglia di oggi apriva dal 06/12) -, o il
+     * riposo se oggi non ce n'è; poi le sedute da fare dei giorni dopo, in ordine, fino a {@link #SLIDES}. Una saltata non conta
+     * (il record le toglie), e dopo oggi nemmeno una fatta. Dai giorni già letti per la striscia: nessuna lettura in più. Quindi
+     * con la striscia sfogliata lontano, quando oggi non è fra i giorni letti, il carosello non c'è: le sedute di oggi non si
+     * conoscono, e un «Riposo» lì sarebbe falso.
+     */
+    public static List<Slide> slides(List<DayPlan> plans, LocalDate today) {
+        List<DayPlan> days = plans == null ? List.of() : plans;
+        if (days.stream().noneMatch(plan -> today.equals(plan.day()))) {
+            return List.of();
+        }
+        List<Slide> slides = new java.util.ArrayList<>();
+        days.stream().filter(plan -> today.equals(plan.day()))
                 .flatMap(plan -> plan.sessions().stream())
-                .filter(session -> session.isOpen() || session.isDone())
-                .min(java.util.Comparator.comparing((PlannedSessionView session) -> !session.isOpen())
-                        .thenComparing(session -> !session.hasPlan()));
+                .sorted(java.util.Comparator.comparing((PlannedSessionView session) -> !session.isOpen())
+                        .thenComparing(session -> !session.hasPlan()))
+                .forEach(session -> slides.add(new Slide(today, session)));
+        if (slides.isEmpty()) {
+            slides.add(new Slide(today, null));
+        }
+        days.stream().filter(plan -> plan.day().isAfter(today))
+                .sorted(java.util.Comparator.comparing(DayPlan::day))
+                .flatMap(plan -> plan.sessions().stream().filter(PlannedSessionView::isOpen)
+                        .map(session -> new Slide(plan.day(), session)))
+                .forEach(slides::add);
+        return List.copyOf(slides.subList(0, Math.min(SLIDES, slides.size())));
     }
 
     /**

@@ -204,7 +204,6 @@ class TheWeekCountsTheCalendarTest {
         assertThat(week.counters()).extracting(row -> row.sport() + " " + (int) row.done() + "/" + (int) row.planned())
                 .containsExactly("RUNNING 2/2", "SWIMMING 1/0");
         assertThat(week.counters().get(1).isExtra()).isTrue();
-        assertThat(week.counters().get(1).unitSuffix()).isEqualTo("extra");
         assertThat(week.ratio()).isEqualTo(1.5);
     }
 

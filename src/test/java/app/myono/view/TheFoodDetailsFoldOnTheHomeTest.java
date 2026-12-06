@@ -41,7 +41,7 @@ class TheFoodDetailsFoldOnTheHomeTest {
     void thePhoto() throws Exception {
         assertThat(Path.of("src/main/resources/static/img/home/alimentazione-padella.webp")).exists();
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        assertThat(css).contains(".week-plan[data-photo=\"food\"]::before { background-image: url('/img/home/alimentazione-padella.webp');");
+        assertThat(css).contains(":is(.week-plan, .today-slide)[data-photo=\"food\"]::before { background-image: url('/img/home/alimentazione-padella.webp');");
     }
 
     /**

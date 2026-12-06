@@ -356,7 +356,7 @@
   vedo i passi". Adesso la sezione c'e' quando c'e' almeno un numero, e ogni casella porta la sua
   condizione: il difetto resta chiuso, e il markup dei passi e' incluso una volta.
 */-->
-<!--/* `pair`: la fila di passi e sonno sotto alle due grandi, con un numero dal telefono o vuota a chi ha già sincronizzato con
+<!--/* `pair`: la fila di passi e sonno sotto alla grande, con un numero dal telefono o vuota a chi ha già sincronizzato con
      Salute (06/11). Senza la fila le tessere sono larghe (`readiness-roomy`, anello delle calorie più grande): la stessa
      condizione, scritta una volta qui, decide le due cose. Fino al 06/11 erano due condizioni, e a chi non aveva mai
      sincronizzato le caselle vuote abbassavano le grandi mentre l'anello restava quello largo: tagliato (la home di un beta
@@ -366,134 +366,20 @@
               pair=${todaySteps != null or lastNight != null or synced}"
      th:classappend="${!pair} ? 'readiness-roomy'">
     <!--/*
-      ---------- one figure, in a unit people already own ----------
-
-      There used to be three tiles here: "249 punti carico", "279 punti carico" and "0,88
-      rapporto". The athlete's verdict was that it was not understandable, and they were right -
-      a load point is an arbitrary quantity. 249 means nothing on its own; neither does 279.
-      Only their relationship does, and that is what this says: 88% of your usual week.
-
-      The raw totals are gone from the page entirely, including from behind the "?". Putting
-      them there was a compromise, and the instruction was to remove the unit, not to hide it:
-      a disclosure is still the page, and an arbitrary number a curious athlete opens is still
-      an arbitrary number they then have to make sense of. Nothing is lost that the percentage
-      does not already say.
-
-      It also stops the page saying the same thing three times. The ring, its state word, and
-      the ratio were all derived from this one number - readiness IS a curve over it - so three
-      tiles were three views of a single fact, none of them in plain language.
-    */-->
-    <!--/*
-      LE DUE SCHEDE GRANDI HANNO UNA FOTO, e passi e sonno no (Luca, 28/09). Bianco e nero morbido e
+      LA SCHEDA GRANDE HA UNA FOTO, e passi e sonno no (Luca, 28/09). Bianco e nero morbido e
       appena visibile, scritto dal foglio di stile e non qui: «devono essere meno visibili, altrimenti
-      non fungono piu' da sfondo ma catturano l'attenzione». Con passi e sonno le due schede si
-      abbassano e sotto si apre la fila (tiles-with-pair): con un numero dal telefono, o vuote a chi ha già
+      non fungono piu' da sfondo ma catturano l'attenzione». Con passi e sonno la scheda si
+      abbassa e sotto si apre la fila (tiles-with-pair): con un numero dal telefono, o vuote a chi ha già
       sincronizzato con Salute (06/11; dal 25/10 era sempre, e a chi non aveva mai letto niente due caselle «—»
-      abbassavano le due grandi e tagliavano l'anello).
+      abbassavano le grandi e tagliavano l'anello). Fino al 06/12 le grandi erano due, con «Questa settimana» sopra a
+      «Bruciate»: è diventata il carosello di «Oggi», l'ultima della colonna (todayCarousel).
     */-->
-    <div class="tiles tiles-twin" th:classappend="${pair} ? 'tiles-with-pair'">
-        <th:block th:if="${summary.hasData() and summary.weekPercent() != null}">
-            <!--/* La festa della settimana completata: il programma della settimana fatto tutto, una volta per settimana. */-->
-            <th:block th:if="${summary.weekPercent() != null and summary.isAgainstPlan() and summary.weekPercent() >= 100}">
-                <span th:replace="~{fragments/fest :: mark('settimana', 'settimana-' + ${today.minusDays(today.getDayOfWeek().getValue() - 1)}, null, null)}"></span>
-            </th:block>
-            <div class="tile tile-wide tile-photo tile-week" data-when-seen th:if="${summary.weekPercent() != null}">
-                <details class="explain tile-explain">
-                    <summary>
-                        <span class="tile-label">
-                    <span th:replace="~{fragments/icons :: icon('volume')}"></span>
-                    <span th:text="#{dashboard.load.thisWeek}">This week</span>
-                        </span>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                    </summary>
-                    <p class="explain-body" th:text="${summary.isAgainstPlan()} ? #{explain.week.plan} : #{explain.week.usual}">Explanation.</p>
-                </details>
-                <!--/* data-countup, come l'anello sopra: "ogni contatore, che sia di percentuale
-                     che sia numerico a calorie eccetera, non deve avere il valore fisso ma deve
-                     avere un contatore come quello che ha il cerchio". Il segno di percentuale resta
-                     attaccato mentre il numero sale - lo script conta la cifra e rimette quello che
-                     le sta intorno. */-->
-                <!--/*
-                  IL PROGRAMMA E LA SETTIMANA (Luca, 02/11: «Togli carico totale e lascia solo percentuale del programma»; il
-                  04/11 il mock A, e il 05/11 il suo ritocco): sopra la percentuale del programma, sotto sette pillole, una per
-                  giorno da lunedì a domenica, larghe uguali e allineate a sinistra con la cifra - i giorni passati nel colore di
-                  dettaglio, oggi nell'accento e alto una volta e mezza, i futuri grigi (WeekColumns). Dal 04/11 al 05/11
-                  l'accento era dei giorni fatti e oggi era nel dettaglio; dal 02/11 al 04/11 erano una colonnina per seduta;
-                  dall'08/10 al 02/11 sotto c'era il carico totale. Senza calendario resta la cifra sola, della settimana tipo.
-                */-->
-                <th:block th:if="${summary.isAgainstPlan()}">
-                    <span class="tile-value week-split">
-                        <span class="week-row is-programme">
-                            <span class="week-line">
-                                <b data-countup th:text="${summary.weekProgrammePercent()} + '%'">75%</b>
-                                <em th:text="#{dashboard.load.week.programme}">programma</em>
-                            </span>
-                            <span class="week-cols" th:if="${weekColumns != null and weekColumns.any()}">
-                                <!--/* L'archetto sui giorni con un allenamento fatto o in programma (07/11), e dal 03/12 la sagoma della
-                                     disciplina dentro la pillola al posto dell'archetto, grigia e barrata se la seduta è saltata
-                                     (Luca): WeekColumns. Il th:replace sta dentro il th:block del th:if, non sullo stesso tag.
-                                     LA PASTIGLIA DI OGGI APRE LA SEDUTA DEL GIORNO (06/12, Luca: «Toccando la pastiglia dell'attività
-                                     di oggi deve rimandare alla scheda dettagliata se ci sono attività programmate»): un collegamento
-                                     alla sua scheda, o all'agenda aperta su di lei se scheda non ne ha (DayPlan.toOpenOn). Senza
-                                     sedute oggi resta una pillola, e le altre pure: sono un disegno, nascosto a chi legge. */-->
-                                <th:block th:each="state, at : ${weekColumns.states()}"
-                                          th:with="icon=${weekColumns.iconOn(at.index)},
-                                                   opens=${state == 'today' ? weekTodayOpens : null},
-                                                   look=${'is-' + state + (weekColumns.trainedOn(at.index) ? ' has-training' : '')
-                                                         + (icon != null ? ' has-sport' : '') + (weekColumns.missedOn(at.index) ? ' is-missed' : '')}">
-                                <span class="week-col" aria-hidden="true" th:if="${opens == null}" th:classappend="${look}"><th:block
-                                      th:if="${icon != null}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block></span>
-                                <a class="week-col" th:if="${opens != null}" th:classappend="${look}"
-                                   th:href="${opens.hasPlan()} ? @{/plans/{id}(id=${opens.planId()})} : @{/planned(seduta=${opens.id()})} + '#settimana'"
-                                   th:attr="aria-label=#{dashboard.load.week.todayOpens}"><th:block
-                                      th:if="${icon != null}"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></th:block></a>
-                                </th:block>
-                            </span>
-                        </span>
-                    </span>
-                </th:block>
-                <span class="tile-value" th:unless="${summary.isAgainstPlan()}">
-                    <b data-countup th:text="${summary.weekPercent()} + '%'">88%</b>
-                </span>
-                <span class="tile-foot">
-                    <th:block th:if="${summary.isAgainstPlan()}">
-                        <span class="week-counters" th:with="rows=${summary.plannedWeek().counters()}">
-                            <details class="week-more" th:if="${!#lists.isEmpty(rows)}">
-                                <summary th:attr="aria-label=#{dashboard.load.week.open}">
-                                    <span class="session-detail-mark" aria-hidden="true"></span>
-                                </summary>
-                                <th:block th:each="row : ${rows}">
-                                    <th:block th:replace="~{fragments/readiness-hero :: counterRow(${row})}"></th:block>
-                                </th:block>
-                            </details>
-                        </span>
-                    </th:block>
-                    <th:block th:unless="${summary.isAgainstPlan()}">
-                        <span class="macro-track tile-bar" aria-hidden="true">
-                            <span class="macro-fill" th:classappend="'fill-' + ${summary.weekBar().fill()}"></span>
-                        </span>
-                        <!--/* "delle 6 sedute che ti sei dato", not "della tua settimana tipo": the tile
-                             is a fraction and it has to name its own denominator. */-->
-                        <span class="tile-hint" th:text="#{dashboard.load.thisWeekHint}">of your usual week</span>
-                    </th:block>
-                </span>
-            </div>
-
+    <div class="tiles" th:classappend="${pair} ? 'tiles-with-pair'">
+        <!--/* La festa della settimana completata: il programma della settimana fatto tutto, una volta per settimana. Stava dentro a
+             «Questa settimana», che dal 06/12 non c'è più (il carosello di «Oggi», sotto): la festa resta. */-->
+        <th:block th:if="${summary.weekPercent() != null and summary.isAgainstPlan() and summary.weekPercent() >= 100}">
+            <span th:replace="~{fragments/fest :: mark('settimana', 'settimana-' + ${today.minusDays(today.getDayOfWeek().getValue() - 1)}, null, null)}"></span>
         </th:block>
-        <!--/* «Questa settimana» senza ancora una settimana da misurare (25/10): «—», non «0%», perché una percentuale senza
-             una settimana tipo o un programma non dice niente; e il tocco porta a cominciare. */-->
-        <div class="tile tile-wide tile-photo tile-week is-empty" th:unless="${summary.hasData() and summary.weekPercent() != null}">
-            <span class="tile-label">
-                <span th:replace="~{fragments/icons :: icon('volume')}"></span>
-                <span th:text="#{dashboard.load.thisWeek}">This week</span>
-            </span>
-            <span class="tile-value"><b>—</b></span>
-            <span class="tile-foot">
-                <span class="tile-hint" th:text="#{dashboard.load.thisWeekEmpty}">fills up with your first session</span>
-            </span>
-            <a class="tile-open" th:href="@{/allenamento}" th:attr="aria-label=#{dashboard.load.thisWeekEmpty.go}"></a>
-        </div>
-
             <!--/*
               The burned tile: what training cost today, and nothing else.
 
@@ -629,6 +515,9 @@
              niente, quindi ogni casella porta la sua condizione dentro al frammento. */-->
         <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
         <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
+        <!--/* La carta «Oggi» per ultima, sotto «Bruciate», passi e sonno (06/12, Luca con il disegno: «la pastiglia dell'attività
+             sotto a quella delle calorie lì, dei passi e del sonno»). */-->
+        <th:block th:replace="~{fragments/readiness-hero :: todayCarousel}"></th:block>
     </div>
 
     <!--/*
@@ -640,11 +529,6 @@
 
 </div>
 
-<!--/*
-  One counter line, defined once and used twice: the one on show and the ones behind "e altre 4".
-  Written out in two places it would be two message expressions to keep in step, and the day they
-  drifted the hidden rows would be formatted differently from the visible one.
-*/-->
 <!--/*
   ---------- la casella dei passi ----------
 
@@ -770,21 +654,40 @@
     </div>
 </th:block>
 
-<th:block th:fragment="counterRow(row)">
-    <!--/* Il numero fatto conta come gli altri (Luca, 28/09), il resto della frase - «/ 3 Camminata» - resta
-         com'e': il messaggio comincia sempre con {0}, quindi il resto e' quello che viene dopo. */-->
-    <span class="week-counter"
-          th:with="sport=#{'sport.' + ${row.sportSuffix()}},
-                   done=${row.isWholeUnit()}
-                         ? ${#numbers.formatInteger(row.done(), 1)}
-                         : ${#numbers.formatDecimal(row.done(), 1, 'DEFAULT', 1, 'DEFAULT')},
-                   text=#{'dashboard.load.counter.' + ${row.unitSuffix()}(
-                       ${done},
-                       ${row.isWholeUnit()}
-                         ? ${#numbers.formatInteger(row.planned(), 1)}
-                         : ${#numbers.formatDecimal(row.planned(), 1, 'DEFAULT', 1, 'DEFAULT')},
-                       ${sport})}"><span data-countup th:text="${done}">1</span><span
-          th:text="${#strings.substring(text, #strings.length(done))}"> / 3 gym</span></span>
-</th:block>
+<!--/*
+  ---------- il carosello di «Oggi» ----------
+
+  Al posto di «Questa settimana» (06/12, Luca: «La pastiglia attività in programma oggi portala sotto le altre e falla un po' più
+  bassa, accorciando anche di conseguenza il box condizione generale», e «voglio che la pastiglia abbia possibilità di scorrere
+  lateralmente come in carosello mostrando le prossime sedute programmate, senza ricaricare la pagina»). Nella colonna dei numeri,
+  sotto «Bruciate», passi e sonno, larga quanto loro (Luca, con il disegno: «la pastiglia dell'attività sotto a quella delle calorie
+  lì, dei passi e del sonno»; per un'ora era stata a tutta larghezza sotto l'anello): una scheda per seduta, prima quelle di oggi (o «Riposo»), poi le prossime da fare (DayPlan.slides). Ogni
+  scheda è la tessera D scelta il 06/12: «OGGI» nel colore principale, la disciplina grande e a metà altezza, la foto della
+  disciplina contro il bordo destro e quello in alto. Il gesto lo fa il browser (scroll-snap, come la striscia della settimana):
+  nessuno script, nessuna richiesta. Toccata, una scheda apre la sua scheda di allenamento, o l'agenda aperta sulla seduta se scheda
+  non ne ha; il riposo apre la settimana. Fino al 06/12 qui c'erano la percentuale del programma, sette pillole e la «V» con le
+  attività: la percentuale la dice il coach, le sedute l'agenda.
+*/-->
+<div th:fragment="todayCarousel" class="today-carousel" role="region" th:attr="aria-label=#{dashboard.today.carousel}"
+     th:if="${todaySlides != null and !#lists.isEmpty(todaySlides)}">
+    <th:block th:each="slide : ${todaySlides}">
+        <a class="today-slide is-rest" th:if="${slide.isRest()}" th:href="@{/planned} + '#settimana'" data-photo="calendar">
+            <span class="today-slide-when" th:text="#{planned.today}">oggi</span>
+            <span class="today-slide-name" th:text="#{dashboard.days.rest}">Riposo</span>
+        </a>
+        <a class="today-slide" th:unless="${slide.isRest()}"
+           th:with="booked=${slide.session()}, photo=${booked.photo(trainingPhoto)}"
+           th:classappend="${booked.isDone()} ? 'is-done'"
+           th:href="${booked.hasPlan()} ? @{/plans/{id}(id=${booked.planId()})} : @{/planned(seduta=${booked.id()})} + '#settimana'"
+           th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)}">
+            <span class="today-slide-when"><th:block th:if="${slide.nearnessKey(today) != null}"
+                  th:text="#{${slide.nearnessKey(today)}}">oggi</th:block><th:block th:unless="${slide.nearnessKey(today) != null}"
+                  th:text="${slide.dayName(#locale)} + ' ' + ${slide.dayOfMonth()}">giovedì 10</th:block><th:block
+                  th:if="${booked.isDone()}" th:text="' · ' + #{next.planned.done}"> · Fatta</th:block></span>
+            <span class="today-slide-name" th:text="(${booked.ownName()} ?: #{'sport.' + ${booked.sportSuffix()}})">Corsa</span>
+        </a>
+    </th:block>
+</div>
+
 </body>
 </html>
