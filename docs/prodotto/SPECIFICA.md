@@ -1348,8 +1348,9 @@ informativo senza vendor lock-in.
 > modifica e cancella, «Crea un piano» e «Fissa una gara o un evento». **Con il check-up da fare le attività sotto sono una**:
 > fatto il check-up, tornano due. Supera la testata del [v4.328] e i posti «in «In programma»» dei passaggi qui sopra
 > (`docs/DECISIONI.md`, 2026-12-06 (12)).
-> **[v4.740] (2026-12-06)** **«Piano di allenamento» ha nell'angolo la foto del calendario**, non più il cronometro; **la
-> testata della settimana è solo la tessera del nome con le frecce** (alta 54, era 136): niente «La settimana», «Il mese» e
+> **[v4.740] (2026-12-06)** **«Piano di allenamento» ha il titolo nel colore di dettaglio** (era bianco) **e nell'angolo la
+> foto del calendario**, non più il cronometro; **la testata della settimana è solo la tessera del nome con le frecce, senza
+> riquadro** (alta 36, era 136): niente «La settimana», «Il mese» e
 > intervallo dei giorni, e una settimana più lontana di una porta nella tessera i suoi giorni. Supera la foto e la testata del
 > [v4.382] qui sotto e la testata «con «Il mese»» del [v4.57] (`docs/DECISIONI.md`, 2026-12-06 (14)).
 > **[v4.737] (2026-12-06)** **L'anello della condizione è più grande** (150, 146 in Galassia) e la parola sotto è alta

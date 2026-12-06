@@ -64,17 +64,19 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
 
     /**
      * Luca, 02/11: «il titolo attività recenti deve essere bianco» - dentro la carta prendeva l'accento di «Oggi». Lo stesso
-     * per «Piano di allenamento», che fuori era bianco.
+     * per «Piano di allenamento» fino al 06/12, quando e' passato al colore di dettaglio (Luca: «Piano di allenamento color
+     * dettaglio»).
      */
     @Test
-    @DisplayName("«Attività recenti» e «Piano di allenamento» sono bianchi dentro le carte, «Oggi» resta nell'accento")
+    @DisplayName("«Attività recenti» bianco, «Piano di allenamento» nel colore di dettaglio, «Oggi» nell'accento")
     void theHeadingsInsideAreWhite() throws Exception {
         Cascade css = Cascade.app();
-        for (String sezione : new String[] {"sezione-allenamenti", "sezione-programma"}) {
-            Cascade.Winner color = css.winner(Cascade.chain("html", "body", "main", "section#" + sezione + ".card.home-section",
-                    "h2#" + sezione + "-titolo.home-section-title"), "color", Cascade.Context.PHONE);
-            assertThat(color.value()).as(sezione).isEqualTo("var(--ink)");
-        }
+        Cascade.Winner recent = css.winner(Cascade.chain("html", "body", "main", "section#sezione-allenamenti.card.home-section",
+                "h2#sezione-allenamenti-titolo.home-section-title"), "color", Cascade.Context.PHONE);
+        assertThat(recent.value()).isEqualTo("var(--ink)");
+        Cascade.Winner plan = css.winner(Cascade.chain("html", "body", "main", "section#sezione-programma.card.home-section",
+                "h2#sezione-programma-titolo.home-section-title"), "color", Cascade.Context.PHONE);
+        assertThat(plan.value()).as("il dettaglio da leggere, non il segno crudo").isEqualTo("var(--accent-2-text)");
         Cascade.Winner today = css.winner(Cascade.chain("html", "body", "main", "section#sezione-oggi.card.home-section",
                 "h2#sezione-oggi-titolo.home-section-title"), "color", Cascade.Context.PHONE);
         assertThat(today.value()).isEqualTo("var(--accent-text)");

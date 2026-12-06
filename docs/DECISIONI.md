@@ -1080,7 +1080,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (8) — «Questa settimana» diventa la carta «Oggi», sotto passi e sonno, che scorre fra le prossime sedute
 - 2026-12-06 (11) — Home: l'anello più grande, una pastiglia alla volta con la foto più larga, e «Myono dice» chiuso a tre righe
 - 2026-12-06 (12) — «In programma» entra in «Piano di allenamento», e con il check-up da fare sotto di lui una sola attività
-- 2026-12-06 (14) — «Piano di allenamento»: la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce
+- 2026-12-06 (14) — «Piano di allenamento»: il titolo nel colore di dettaglio, la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce, senza riquadro
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -59221,22 +59221,27 @@ Provato da `TheWeekRequestComesBackToTheSheetTest` (`aConfirmedReorganisationRew
 `theWhyIsSaid`, `theHandMovedQuestion`, `nothingMovesAndTheGraphIsStillThere`), viste rosse prima; la freccia con un dito vero in
 Chromium, in Bento e Galassia.
 
-## 2026-12-06 (14) — «Piano di allenamento»: la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce
+## 2026-12-06 (14) — «Piano di allenamento»: il titolo nel colore di dettaglio, la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce, senza riquadro
 
 Luca, con la cattura della carta barrata su «La settimana … Il mese» e su «30 nov – 6 dic»: *«Metti immagine del calendario,
 togli le scritte sopra e le date sotto e accorcia tutto così occupa meno spazio»*; e alla domanda su quale immagine, *«Foto del
-calendario»*.
+calendario»*. Vista la prima versione: *«Togli il box che contiene le pastiglie questa settimana e le frecce laterali»*; e poi
+*«Piano di allenamento color dettaglio»*.
 
 - **La foto nell'angolo della carta è il calendario** (`programma-calendario-scrivania.webp`, la stessa delle carte dei giorni
   senza disciplina), al posto del cronometro del 02/11. Stessa casella e stessa sfumatura di «Attività recenti»
   (`theCornerPhotosFadeAlike`); cambia la foto e le sue proporzioni, 480 / 282. **Il cronometro esce dal repository**: non lo
   usava più nessuno.
-- **La testata della settimana è la sola tessera del nome**, con 8 punti sopra e sotto e le frecce ai suoi lati alla stessa
-  altezza (cima a 9): **alta 54, era 136**. Escono «La settimana», «Il mese» e l'intervallo dei giorni, che dicono le sette
+- **La testata della settimana non è più una tessera**: sulla carta restano la tessera del nome e le due frecce, in una riga
+  alta 36 in cima alla pista, le frecce sul filo delle tessere sotto (non più rientrate di 12): **alta 36, era 136**. Escono «La settimana», «Il mese» e l'intervallo dei giorni, che dicono le sette
   colonne. Una settimana più lontana di una, che un nome non ce l'ha, porta nella tessera i suoi giorni («8 – 14 dic»): senza,
   la tessera sarebbe vuota.
+- **Il titolo «Piano di allenamento» è nel colore di dettaglio**, con `--accent-2-text` come ogni testo nel dettaglio;
+  «Attività recenti» resta bianco e «Oggi» nell'accento. Guardato nelle cinque tavolozze: sul neon il dettaglio è il blu, 5 a 1
+  sul fondo; su chrome e atomic è un celeste quasi bianco.
 - **«Il mese» non ha più un collegamento dalla Home**: il calendario del mese resta in «Piano», dalla barra in basso.
 
 Provato da `TheWeekIsABentoTest` (`theMarkupIsAStackOfTiles`, `theHeadIsCompact`, `theCornerPhotosFadeAlike`) e da
-`TheCardsUnderTheWeekTest.theNewPhotos`, viste rosse prima; misurato in Chromium a 390, in Bento e Galassia: la tessera e le
-frecce partono alla stessa altezza.
+`TheCardsUnderTheWeekTest.theNewPhotos` e `TheHomeHasHeadingsBetweenItsCardsTest.theHeadingsInsideAreWhite`, viste rosse
+prima; misurato in Chromium a 390, in Bento e Galassia: la tessera del nome e le frecce partono alla stessa altezza, e la riga è
+alta 36; il titolo guardato nelle cinque tavolozze.

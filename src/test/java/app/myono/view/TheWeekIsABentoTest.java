@@ -90,9 +90,10 @@ class TheWeekIsABentoTest {
     }
 
     /**
-     * La settimana compatta. Dal 06/12 la testata e' la sola tessera del nome (Luca: <i>«togli le scritte sopra e le date sotto
-     * e accorcia tutto così occupa meno spazio»</i>): 8 punti sopra e sotto, alta 54 (era 136, e 131 prima del 02/11); le
-     * frecce con la cima a 9, alla stessa altezza della tessera, misurato in Chromium a 390. I giorni 107 (erano 131, 02/11).
+     * La settimana compatta. Dal 06/12 la testata e' la sola tessera del nome con le frecce, senza riquadro (Luca: <i>«togli
+     * le scritte sopra e le date sotto e accorcia tutto così occupa meno spazio»</i>, e <i>«togli il box che contiene le
+     * pastiglie questa settimana e le frecce laterali»</i>): alta 36 (era 136, e 131 prima del 02/11); le frecce in cima e sul
+     * filo delle tessere sotto, alla stessa altezza del nome, misurato in Chromium a 390. I giorni 107 (erano 131, 02/11).
      * Qui i numeri che lo fanno, chiesti alla cascata sulla catena vera.
      */
     @Test
