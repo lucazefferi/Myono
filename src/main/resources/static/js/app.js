@@ -9855,8 +9855,9 @@ window.myonoDito = (function () {
     });
   });
 
-  /* Con la proposta il colorato è «Conferma»; scrivendo ancora nella casella se ne va, e le parole nuove si rileggono con
-     «Vedi proposta» prima di confermare (04/11, e dal 06/12 senza un «Riorganizza» nel piede). */
+  /* Con la proposta il colorato è «Conferma la riorganizzazione», nell'anteprima dal 06/12; scrivendo ancora nella casella se
+     ne va, e le parole nuove si rileggono con «Vedi proposta» prima di confermare (04/11, e dal 06/12 senza un «Riorganizza»
+     nel piede). */
   document.addEventListener('input', function (event) {
     if (!(event.target instanceof Element) || event.target.id !== 'ripianifica-parole') return;
     var foglio = event.target.closest('#ripianifica');

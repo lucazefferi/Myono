@@ -76,7 +76,9 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > due scritture. **Dalle 13** il consiglio si scrive anche senza check-up, e da lì si riscrive nei suoi momenti
 > (`DashboardCommentService.loadDue`): **alle 13 e alle 20** solo se un fatto si è mosso, **un allenamento arrivato** subito,
 > **un check-up rifatto** subito, **un fatto mosso dopo un turno di chat** al ritorno alla Home, nella spesa dell'atleta. Il
-> resto - la parola dell'anello, i passi, una nota - aspetta le 13 o le 20. **L'ultimo allenamento si scrive solo con il suo
+> resto - la parola dell'anello, i passi, una nota - aspetta le 13 o le 20 (**[06/12]** tranne una settimana riorganizzata
+> e confermata in «Riorganizza la settimana», che lo fa riscrivere subito come un allenamento: DECISIONI 2026-12-06 (13)).
+> **L'ultimo allenamento si scrive solo con il suo
 > bottone**, «Valuta questo allenamento», nella spesa dell'atleta (`advice:asked-…`), e si mostra finché parla
 > dell'allenamento in cima.
 > **[02/12]** **Il voto di un allenamento non si chiede più al modello** (Luca: *«voto non si calcola più»*): la casella

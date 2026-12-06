@@ -47,7 +47,8 @@ class ADayIsSetInOneTapTest {
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
         controller = new WeekRequestController(mock(app.myono.service.WeekRequestReader.class),
                 mock(app.myono.service.WeekRearrangementService.class), mock(app.myono.service.AdaptedWeekService.class),
-                current, PlannedSessionTestAthlete.today(), weeks);
+                current, PlannedSessionTestAthlete.today(), weeks,
+                mock(app.myono.service.DashboardCommentService.class));
     }
 
     @Test

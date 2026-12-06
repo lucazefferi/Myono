@@ -43,6 +43,7 @@ class TheWeekRequestComesBackToTheSheetTest {
     private final WeekRearrangementService rearrangement = mock(WeekRearrangementService.class);
     private final AdaptedWeekService adaptedWeeks = mock(AdaptedWeekService.class);
     private final app.myono.service.WeekAvailabilityService weeks = mock(app.myono.service.WeekAvailabilityService.class);
+    private final app.myono.service.DashboardCommentService advice = mock(app.myono.service.DashboardCommentService.class);
     private final WeekRequestController controller;
 
     TheWeekRequestComesBackToTheSheetTest() {
@@ -52,7 +53,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 new app.myono.service.WeekRearranger.Plan(List.of(), Set.of(), true), null, List.of(),
                 MONDAY.plusDays(4), Map.of(), Set.of()));
         controller = new WeekRequestController(reader, rearrangement, adaptedWeeks, current,
-                PlannedSessionTestAthlete.today(), weeks);
+                PlannedSessionTestAthlete.today(), weeks, advice);
     }
 
     private static Map<String, Object> flashOf(RedirectAttributesModelMap redirect) {
@@ -150,6 +151,23 @@ class TheWeekRequestComesBackToTheSheetTest {
                 nothing)).isEqualTo("redirect:/planned");
         verify(adaptedWeeks).applyRequest(any(), any(), org.mockito.ArgumentMatchers.argThat(r -> !r.asksAnything()),
                 eq("abc"), any(), any());
+    }
+
+    @Test
+    @DisplayName("una riorganizzazione confermata fa riscrivere subito il consiglio della Home; rifiutata o «Lascia così», no")
+    void aConfirmedReorganisationRewritesTheHomeAdvice() {
+        // Luca, 06/12: «ho spostato le sedute, lui però il consiglio ce lo ferma come avevo le sedute prima di riorganizzare».
+        when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("vecchia"), any(), any()))
+                .thenReturn("replan.error.changed");
+        controller.apply(List.of("2026-10-31"), null, null, "vecchia", null, "sabato", null, null, null, null, null, null, null,
+                null, null, null, null, Locale.ITALIAN, new RedirectAttributesModelMap());
+        controller.keep(null, new RedirectAttributesModelMap());
+        verify(advice, never()).markStale(any(), any(app.myono.model.DashboardBox[].class));
+
+        when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("abc"), any(), any())).thenReturn(null);
+        controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, null, null, null, null, null, null,
+                null, null, null, null, Locale.ITALIAN, new RedirectAttributesModelMap());
+        verify(advice).markStale(ATHLETE, app.myono.model.DashboardBox.LOAD);
     }
 
     @Test

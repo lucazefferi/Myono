@@ -1082,10 +1082,6 @@
                 </ol>
                 <p class="alert alert-error" role="alert" data-arrive-here th:if="${replanError}"
                    th:text="#{${replanError}}">I could not tell what to change.</p>
-                <!--/* «Conferma» ha trovato sedute spostate a mano (Luca, 30/10): la domanda, e i due bottoni sotto la casella. */-->
-                <p class="alert alert-notice replan-ask" role="alert" data-arrive-here th:if="${replanAskHand == true}"
-                   th:text="#{replan.ask.handMoved}">You moved some sessions by hand: move them, or leave them as they are?</p>
-
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
                     <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                     <label for="ripianifica-parole" th:text="#{replan.label}">What changes, and why?</label>
@@ -1118,42 +1114,20 @@
                         week is already fine, "Leave it as it is".</p>
                 </form>
 
-                <!--/* IL BOTTONE SOTTO LA CASELLA, UNO E COLOR ACCENTO (Luca, 06/12: «Lascia così spostalo di sotto al box di testo,
-                     color accento, nel momento in cui utente clicca vedi proposta sparisce e viene sostituito poi da "conferma"
-                     col logo delle frecce che girano»). Aperto il foglio è «Lascia così» (Luca: «Se l'utente vede che la settimana
-                     che lui ha programmato va già bene, lascia così e non chiede neanche anteprime, nulla»): un modulo suo, niente
-                     anteprima e niente modello. Con la proposta al suo posto c'è «Conferma» (fino al 06/12 «Applica», in fondo al
-                     foglio con un «Riorganizza» che ripeteva «Vedi proposta»: «Non ha senso»), SEMPRE - anche quando la settimana
-                     non cambia (04/11: «non permette di salvarla quindi settimana rimane uguale»). Se dopo si scrive ancora nella
-                     casella lo script toglie «Conferma» (data-replan-apply): le parole nuove si rileggono con «Vedi proposta».
-                     Quando «Conferma» ha chiesto delle sedute spostate a mano, al suo posto le due risposte: «Lasciale così» e
-                     «Spostale». */-->
-                <div class="replan-act"
-                     th:with="applica=${anteprima != null and anteprima.possible()}, chiede=${replanAskHand == true}">
+                <!--/* IL BOTTONE SOTTO LA CASELLA, COLOR ACCENTO (Luca, 06/12: «Lascia così spostalo di sotto al box di testo, color
+                     accento, nel momento in cui utente clicca vedi proposta sparisce»): «Lascia così» (Luca: «Se l'utente vede che
+                     la settimana che lui ha programmato va già bene, lascia così e non chiede neanche anteprime, nulla»), un modulo
+                     suo, niente anteprima e niente modello. Con la proposta non c'è: il suo posto lo prende «Conferma la
+                     riorganizzazione», dentro l'anteprima sopra il piano (fragments/replan-preview, 06/12). */-->
+                <div class="replan-act" th:unless="${anteprima != null and anteprima.possible()}">
                     <form id="ripianifica-lascia" th:action="@{/planned/ripianifica/lascia}" method="post" hidden>
                         <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                     </form>
                     <button class="btn btn-primary checkin-submit replan-keep" type="submit" form="ripianifica-lascia"
-                            th:unless="${applica}" data-sheet-save th:attr="data-saving-label=#{records.saving}">
+                            data-sheet-save th:attr="data-saving-label=#{records.saving}">
                         <span data-sheet-save-label th:text="#{replan.keepAsIs}">Leave it as it is</span>
                         <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                     </button>
-                    <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica"
-                            th:if="${applica and !chiede}" data-sheet-save data-replan-apply
-                            th:attr="data-saving-label=#{records.saving}">
-                        <span th:replace="~{fragments/icons :: icon('sync')}"></span>
-                        <span data-sheet-save-label th:text="#{replan.apply}">Confirm</span>
-                        <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                    </button>
-                    <th:block th:if="${applica and chiede}">
-                        <button class="btn btn-secondary" type="submit" form="ripianifica-applica" name="risposta" value="lascia"
-                                th:text="#{replan.ask.keep}">Leave them</button>
-                        <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" name="risposta"
-                                value="sposta" data-sheet-save th:attr="data-saving-label=#{records.saving}">
-                            <span data-sheet-save-label th:text="#{replan.ask.move}">Move them</span>
-                            <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                        </button>
-                    </th:block>
                 </div>
 
                 <!--/*
@@ -1194,7 +1168,7 @@
 
 
                 <th:block th:if="${anteprima != null}">
-                    <th:block th:replace="~{fragments/replan-preview :: preview(${anteprima}, ${replanRequest}, ${replanText}, ${replanNext == true})}"></th:block>
+                    <th:block th:replace="~{fragments/replan-preview :: preview(${anteprima}, ${replanRequest}, ${replanText}, ${replanNext == true}, ${replanAskHand == true})}"></th:block>
                 </th:block>
             </div>
 

@@ -21,7 +21,9 @@ import app.myono.dto.AthleteNow;
 import app.myono.dto.TextLimits;
 import app.myono.dto.WeekRequest;
 import app.myono.security.CurrentUserProvider;
+import app.myono.model.DashboardBox;
 import app.myono.service.AdaptedWeekService;
+import app.myono.service.DashboardCommentService;
 import app.myono.service.WeekAvailabilityService;
 import app.myono.service.WeekRearrangementService;
 import app.myono.service.WeekRequestReader;
@@ -52,16 +54,18 @@ public class WeekRequestController {
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
     private final WeekAvailabilityService weeks;
+    private final DashboardCommentService advice;
 
     public WeekRequestController(WeekRequestReader reader, WeekRearrangementService rearrangement,
             AdaptedWeekService adaptedWeeks, CurrentUserProvider currentUser, CurrentAthlete athlete,
-            WeekAvailabilityService weeks) {
+            WeekAvailabilityService weeks, DashboardCommentService advice) {
         this.reader = reader;
         this.rearrangement = rearrangement;
         this.adaptedWeeks = adaptedWeeks;
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.weeks = weeks;
+        this.advice = advice;
     }
 
     /** Nessuna richiesta: la settimana com'è nei suoi giorni, senza parole da leggere. */
@@ -240,6 +244,11 @@ public class WeekRequestController {
         // Un sì solo: le sedute sistemate, e la settimana sistemata - la carta «Sistema la settimana» della domenica e del
         // lunedì se ne va (dal 13/11 la porta qui; fino ad allora lo faceva il passo 2, /settimana).
         weeks.confirm(userId, today, monday);
+        // E il consiglio in testa alla Home si riscrive alla prossima apertura (Luca, 06/12: «ho spostato le sedute, lui però il
+        // consiglio ce lo ferma come avevo le sedute prima di riorganizzare [...] ogni volta che il cliente preme riorganizza, si
+        // aggiorna»). Una seduta spostata da sola aspetta le 13 o le 20 (DashboardCommentService.loadDue); una settimana
+        // riorganizzata no: si fa una o due volte a settimana, e il consiglio di prima parla di sedute che non ci sono più.
+        advice.markStale(userId, DashboardBox.LOAD);
         redirect.addFlashAttribute("successKey", "replan.done");
         return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
     }

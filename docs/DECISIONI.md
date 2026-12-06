@@ -621,6 +621,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
 - 2026-12-06 (9) — «Lunedì corsa» in «Riorganizza la settimana»: una disciplina voluta in un giorno, la seduta la sceglie Java, e quella che manca si dice
 - 2026-12-06 (10) — «Riorganizza la settimana»: sotto la casella un bottone solo, «Lascia così» e dopo la proposta «Conferma»
+- 2026-12-06 (13) — «Conferma la riorganizzazione» sta nell'anteprima, e una settimana riorganizzata fa riscrivere subito «Myono dice»
 - 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
 - 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
 - 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
@@ -59133,3 +59134,38 @@ scopre. Il taglio a tre righe resta dello script, come prima: senza script il co
 
 Provato da `TheConditionWordHasItsDotTest.aBiggerRingAndATighterWord`, `TodayCarouselTest.oneSlideAtATime` e
 `TheDiagnosisNoteIsUnderTheAnswerTest.threeLinesThenReadItAll`, viste rosse prima.
+
+## 2026-12-06 (13) — «Conferma la riorganizzazione» sta nell'anteprima, e una settimana riorganizzata fa riscrivere subito «Myono dice»
+
+**Cosa c'era.** Due cose, riportate da Luca il 06/12 con le catture.
+
+- **Il bottone.** Dopo «Vedi proposta», «Conferma» (2026-12-06 (10)) stava sotto la casella, al posto di «Lascia così»: in
+  alto, sopra i giorni da spuntare, lontano dalla proposta che confermava. *«Dopo aver cliccato vedi proposta, il bottone
+  conferma la riorganizzazione, chiamalo così, deve stare lì perché rimane alto e sembra fuori»*, con la freccia fra il
+  riquadro «Perché» e «Il piano».
+- **Il consiglio.** *«Una riorganizzazione settimanale deve immediatamente triggerare un aggiornamento del consiglio in home,
+  perché io adesso ho spostato le sedute, lui però il consiglio ce la ferma come avevo le sedute prima di riorganizzare [...]
+  Tanto l'utente lo fa massimo una volta a settimana, una o due volte a settimana, non ci costa nulla.»* La causa: dal 01/12
+  (2026-12-01 (23)) il consiglio in testa si riscrive nei suoi momenti, e una seduta spostata fuori dalla chat aspetta le 13 o
+  le 20 (`DashboardCommentService.loadDue`). L'impronta delle sedute era cambiata; il momento no.
+
+**Cosa fa.**
+
+- **«Conferma la riorganizzazione»** (era «Conferma») sta dentro l'anteprima, fra il perché del coach (e le sedute che
+  mancano) e «Il piano», a tutta larghezza, con le frecce che girano. Sotto la casella resta solo «Lascia così», finché non c'è
+  una proposta. Quando la conferma chiede delle sedute spostate a mano, la domanda e le due risposte («Lasciale così»,
+  «Spostale») stanno nello stesso posto, nella carta, e non più sopra la casella.
+- **Una riorganizzazione confermata** (`POST /planned/ripianifica/applica`, andata a buon fine) segna da riscrivere il
+  consiglio in testa (`markStale(LOAD)`): alla prossima apertura della Home si riscrive subito, nella parte automatica, come
+  dopo un allenamento arrivato. Una conferma rifiutata (la settimana cambiata intanto, la domanda delle sedute a mano) non lo
+  segna, e nemmeno «Lascia così», che non sposta niente.
+
+**Cosa non fa.** Una seduta spostata a mano nell'agenda, una per volta, aspetta ancora le 13 o le 20: la regola del 01/12
+resta per i tocchi singoli, che sono tanti. Al mattino, prima del check-up di oggi e senza un allenamento, vale ancora l'invito
+di Java (2026-12-01 (14)), e il tetto di due scritture prima delle 13 resta: una riorganizzazione dopo le due scritture del
+mattino si legge alle 13. I riquadri del volume e dell'ultimo allenamento non si toccano: leggono le sedute nell'impronta, e si
+riscrivono già da soli.
+
+Provato da `TheWeekRequestComesBackToTheSheetTest.aConfirmedReorganisationRewritesTheHomeAdvice` e da
+`TheReplanSheetRendersTest` (`thePreview`, `theWhyIsSaid`, `theHandMovedQuestion`, `nothingMovesAndTheGraphIsStillThere`),
+viste rosse prima.
