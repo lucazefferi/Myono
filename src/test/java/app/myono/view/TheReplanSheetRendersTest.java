@@ -95,7 +95,10 @@ class TheReplanSheetRendersTest {
                 // Luca, 06/12: «Non ha senso che ci sia il bottone "vedi proposta" nel coso e sotto già "riorganizza"».
                 .doesNotContain(">Riorganizza<").doesNotContain("replan-foot")
                 // e una frase sola, sintetica (06/12: «ingloba i due, spiega come riorganizzare o se va bene cliccare lascia così»)
-                .contains(">Scrivi o detta cosa cambia e tocca «Vedi proposta». Se la settimana va già bene, «Lascia così».<");
+                .contains(">Scrivi o detta cosa cambia e tocca «Vedi proposta». Se la settimana va già bene, «Lascia così».<")
+                // A passi (Luca, 06/12: «facciamo a blocchi anche questa sezione»): senza proposta è il passo 1, senza freccia.
+                .contains(">Passo 1 di 2<").doesNotContain("data-replan-step=\"2\"").doesNotContain("data-replan-back")
+                .doesNotContain("is-away");
         // Luca, 06/12: «Lascia così, deve essere prima ancora dell'anteprima» e «spostalo di sotto al box di testo, color
         // accento»: il bottone sotto la casella, prima dei giorni, ed è l'unico salva.
         assertThat(sheet).contains("<form id=\"ripianifica-lascia\" action=\"/planned/ripianifica/lascia\" method=\"post\" hidden>")
@@ -109,7 +112,7 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("con l'anteprima: le due file con la freccia, le parole rimaste, l'elenco nei campi nascosti, «Conferma»")
+    @DisplayName("con l'anteprima: le due file con la freccia, le parole rimaste, l'elenco nei campi nascosti, «Conferma la riorganizzazione»")
     void thePreview() {
         UUID easy = UUID.randomUUID();
         WeekRequest request = new WeekRequest(Set.of(MONDAY.plusDays(5)),
@@ -126,7 +129,7 @@ class TheReplanSheetRendersTest {
                 .contains("name=\"sposta\" value=\"" + LONG_RUN + ":2026-11-01\"")
                 .contains("name=\"sposta\" value=\"" + easy + ":2026-10-30\"").doesNotContain("name=\"il\"")
                 .contains("name=\"minuti\" value=\"2026-10-30:45\"")
-                .contains(">Conferma<").doesNotContain("Rileggi");
+                .contains(">Conferma la riorganizzazione<").doesNotContain("Rileggi");
         // Luca, 04/11, con «Riorganizza» e «Applica» uno sopra l'altro: «Dopo che ho fatto riorganizza [...] a quel punto
         // diventa applica». Un bottone colorato solo: «Riorganizza» c'è, nascosto, e torna se si scrive ancora (app.js).
         String words = sheet.substring(sheet.indexOf("<form id=\"ripianifica-testo\""),
@@ -134,12 +137,50 @@ class TheReplanSheetRendersTest {
         assertThat(words).as("niente più «Riorganizza» sotto la casella").doesNotContain(">Riorganizza<");
         // Luca, 06/12: «nel momento in cui utente clicca vedi proposta [Lascia così] sparisce e viene sostituito poi da
         // "conferma" col logo delle frecce che girano».
-        String act = sheet.substring(sheet.indexOf("class=\"replan-act\""),
-                sheet.indexOf("</div>", sheet.indexOf("data-replan-apply")));
-        assertThat(act).doesNotContain("form=\"ripianifica-testo\"").doesNotContain(">Lascia così<")
-                .containsPattern("(?s)checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply[^>]*>\\s*<svg.*?"
-                        + "<span data-sheet-save-label>Conferma</span>");
+        // E dal 06/12 dentro l'anteprima, sopra «Il piano» (Luca, con la cattura: «il bottone conferma la riorganizzazione,
+        // chiamalo così, deve stare lì perché rimane alto e sembra fuori»): sotto la casella non resta niente.
+        assertThat(sheet).as("sotto la casella non c'è più un bottone").doesNotContain("class=\"replan-act\"")
+                .doesNotContain(">Lascia così<").containsOnlyOnce("data-replan-apply");
+        String card = sheet.substring(sheet.indexOf("class=\"card adapt-card replan-preview\""));
+        assertThat(card.indexOf("data-replan-apply")).as("nella carta, sopra «Il piano»").isPositive()
+                .isLessThan(card.indexOf(">Il piano<"));
+        assertThat(card).containsPattern("(?s)class=\"replan-confirm\">\\s*<button class=\"btn btn-primary checkin-submit\"[^>]*"
+                + "form=\"ripianifica-applica\"[^>]*data-replan-apply[^>]*>\\s*<svg.*?"
+                + "<span data-sheet-save-label>Conferma la riorganizzazione</span>");
         assertThat(sheet).as("«riposo» solo sul giorno in cui non può").containsOnlyOnce(">riposo<");
+    }
+
+    /**
+     * Luca, 06/12: <i>«facciamo a blocchi anche questa sezione. Quando uno clicca vedi proposta, passa allo step 2, al blocco 2,
+     * che è le linee della riorganizzazione, con scritto col box, il bottone conferma la riorganizzazione e sotto un secondo box
+     * di testo per scrivere nel caso il primo non andasse bene»</i>.
+     */
+    @Test
+    @DisplayName("a passi: con la proposta il passo 2 - la proposta, «Conferma», poi una seconda casella; il passo 1 resta, lontano")
+    void theProposalIsStepTwo() {
+        String sheet = sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true),
+                "replanError", "replan.error.changed"));
+
+        assertThat(sheet).contains(">Passo 2 di 2<").contains("data-replan-back")
+                .contains("class=\"replan-step is-away\" data-replan-step=\"1\"");
+        int one = sheet.indexOf("data-replan-step=\"1\"");
+        int two = sheet.indexOf("data-replan-step=\"2\"");
+        assertThat(two).isGreaterThan(one);
+        String stepOne = sheet.substring(one, two);
+        String stepTwo = sheet.substring(two);
+        assertThat(stepOne).contains("id=\"ripianifica-testo\"").contains("class=\"replan-weeks\"")
+                .doesNotContain("replan-preview");
+        assertThat(stepTwo).contains("class=\"card adapt-card replan-preview\"").contains("data-replan-apply");
+        int again = stepTwo.indexOf("<form id=\"ripianifica-ancora\"");
+        assertThat(again).as("la seconda casella sotto la proposta").isGreaterThan(stepTwo.indexOf(">Il piano<"));
+        assertThat(stepTwo.substring(again)).contains("action=\"/planned/ripianifica\"")
+                .contains("name=\"prima\" value=\"Sabato sono via\"")
+                .containsPattern("<textarea id=\"ripianifica-ancora-parole\" name=\"testo\"")
+                .contains(">Non ti convince? Scrivi cosa cambiare<").contains(">Nuova proposta<");
+        assertThat(sheet.indexOf("class=\"alert alert-error\"")).as("un errore si vede in tutti e due i passi").isPositive()
+                .isLessThan(one);
     }
 
     /**
@@ -158,6 +199,9 @@ class TheReplanSheetRendersTest {
         String why = sheet.substring(sheet.indexOf("class=\"replan-why\""), sheet.indexOf("</div>",
                 sheet.indexOf("class=\"replan-why\"")));
         assertThat(why).contains(">Perché<").contains("Domani doni il sangue: oggi riposo, e sabato solo cose leggere.");
+        // Il bottone fra il perché e il piano (Luca, 06/12).
+        assertThat(sheet.indexOf("data-replan-apply")).isGreaterThan(sheet.indexOf("class=\"replan-why\""))
+                .isLessThan(sheet.indexOf(">Il piano<"));
         assertThat(sheet).contains("name=\"togli\" value=\"" + LONG_RUN + "\"")
                 .contains("name=\"leggero\" value=\"2026-10-31\"")
                 .contains("name=\"perche\" value=\"Domani doni il sangue: oggi riposo, e sabato solo cose leggere.\"");
@@ -257,8 +301,8 @@ class TheReplanSheetRendersTest {
                 .as("niente si sposta: nessuna linea (Luca, 04/11: «quelle che rimangono ugual non mettere linee dritte»)")
                 .doesNotContain("adapt-arc").doesNotContain("adapt-stay").doesNotContain(">La tua settimana<")
                 .contains("va già bene");
-        // E il bottone è «Applica», anche qui (Luca, 04/11: «non permette di salvarla»).
-        assertThat(sheet.substring(sheet.indexOf("replan-act")))
+        // E il bottone c'è, anche qui (Luca, 04/11: «non permette di salvarla»), nella carta sopra il piano (06/12).
+        assertThat(card.substring(0, card.indexOf(">Il piano<")))
                 .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply");
     }
 
@@ -489,12 +533,16 @@ class TheReplanSheetRendersTest {
         assertThat(asking).contains("Hai spostato manualmente delle sedute: vuoi spostarle, o preferisci lasciarle così?")
                 .contains("name=\"risposta\" value=\"lascia\"").contains(">Lasciale così<")
                 .containsPattern("name=\"risposta\"\\s+value=\"sposta\"").contains(">Spostale<")
-                .doesNotContain(">Conferma<").doesNotContain(">Lascia così<").doesNotContain("name=\"amano\"");
+                .doesNotContain("Conferma la riorganizzazione").doesNotContain(">Lascia così<").doesNotContain("name=\"amano\"");
+        // La domanda e le due risposte al posto del bottone, nella carta sopra il piano (06/12).
+        String card = asking.substring(asking.indexOf("class=\"card adapt-card replan-preview\""));
+        assertThat(card.substring(0, card.indexOf(">Il piano<"))).contains("Hai spostato manualmente delle sedute")
+                .contains(">Lasciale così<").contains(">Spostale<");
 
         String kept = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request.answering(false),
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
         assertThat(kept).contains("<input type=\"hidden\" name=\"amano\" value=\"lascia\"")
-                .contains("Le sedute che hai spostato a mano restano dove sono.").contains(">Conferma<")
+                .contains("Le sedute che hai spostato a mano restano dove sono.").contains(">Conferma la riorganizzazione<")
                 .doesNotContain("name=\"risposta\"");
     }
 
@@ -537,7 +585,7 @@ class TheReplanSheetRendersTest {
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), false)));
 
         assertThat(sheet).contains("non trovo una settimana che tenga le tue regole").doesNotContain("adapt-arc")
-                .doesNotContain(">Conferma<");
+                .doesNotContain("Conferma la riorganizzazione").doesNotContain("data-replan-apply");
     }
 
     @Test

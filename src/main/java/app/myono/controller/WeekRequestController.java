@@ -21,7 +21,9 @@ import app.myono.dto.AthleteNow;
 import app.myono.dto.TextLimits;
 import app.myono.dto.WeekRequest;
 import app.myono.security.CurrentUserProvider;
+import app.myono.model.DashboardBox;
 import app.myono.service.AdaptedWeekService;
+import app.myono.service.DashboardCommentService;
 import app.myono.service.WeekAvailabilityService;
 import app.myono.service.WeekRearrangementService;
 import app.myono.service.WeekRequestReader;
@@ -52,16 +54,18 @@ public class WeekRequestController {
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
     private final WeekAvailabilityService weeks;
+    private final DashboardCommentService advice;
 
     public WeekRequestController(WeekRequestReader reader, WeekRearrangementService rearrangement,
             AdaptedWeekService adaptedWeeks, CurrentUserProvider currentUser, CurrentAthlete athlete,
-            WeekAvailabilityService weeks) {
+            WeekAvailabilityService weeks, DashboardCommentService advice) {
         this.reader = reader;
         this.rearrangement = rearrangement;
         this.adaptedWeeks = adaptedWeeks;
         this.currentUser = currentUser;
         this.athlete = athlete;
         this.weeks = weeks;
+        this.advice = advice;
     }
 
     /** Nessuna richiesta: la settimana com'è nei suoi giorni, senza parole da leggere. */
@@ -96,13 +100,19 @@ public class WeekRequestController {
         return settimana != null && settimana == 1;
     }
 
-    /** Le parole: lette una volta, e la pagina torna con l'anteprima o con la frase di cosa non va. */
+    /**
+     * Le parole: lette una volta, e la pagina torna con l'anteprima o con la frase di cosa non va.
+     *
+     * <p>{@code prima} viene dalla seconda casella del passo 2 (Luca, 06/12: <i>«sotto un secondo box di testo per scrivere nel
+     * caso il primo non andasse bene»</i>): le parole che hanno dato la proposta di adesso. Le nuove si leggono insieme a loro,
+     * perché «il lungo mettilo venerdì» senza «sabato sono via» chiede un'altra settimana ({@link #together}).
+     */
     @PostMapping("/planned/ripianifica")
     public String read(@RequestParam(required = false) String testo, @RequestParam(required = false) Integer settimana,
-            RedirectAttributes redirect) {
+            @RequestParam(required = false) String prima, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         AthleteNow now = athlete.now();
-        String words = testo == null ? "" : testo.strip();
+        String words = together(prima, testo);
         redirect.addFlashAttribute("replanText", words.length() > TextLimits.WEEK_REQUEST
                 ? words.substring(0, TextLimits.WEEK_REQUEST) : words);
         if (words.length() > TextLimits.WEEK_REQUEST) {
@@ -117,6 +127,21 @@ public class WeekRequestController {
         }
         readInto(userId, now, mondayFor(now.today(), settimana), words, redirect);
         return back(settimana);
+    }
+
+    /**
+     * Le parole di prima e le nuove, su due righe. Una casella vuota vale le parole di prima: si chiede un'altra lettura delle
+     * stesse. E se insieme passano il tetto ({@link TextLimits#WEEK_REQUEST}) restano le nuove, che sono la correzione: chi ha
+     * scritto tanto la prima volta non si ferma alla seconda su «troppo lungo».
+     */
+    static String together(String before, String words) {
+        String old = before == null ? "" : before.strip();
+        String now = words == null ? "" : words.strip();
+        if (old.isEmpty() || now.isEmpty()) {
+            return now.isEmpty() ? old : now;
+        }
+        String both = old + "\n" + now;
+        return both.length() > TextLimits.WEEK_REQUEST ? now : both;
     }
 
     /** Le parole lette una volta, in flash: l'elenco chiuso, o la chiave di cosa non va. */
@@ -240,6 +265,11 @@ public class WeekRequestController {
         // Un sì solo: le sedute sistemate, e la settimana sistemata - la carta «Sistema la settimana» della domenica e del
         // lunedì se ne va (dal 13/11 la porta qui; fino ad allora lo faceva il passo 2, /settimana).
         weeks.confirm(userId, today, monday);
+        // E il consiglio in testa alla Home si riscrive alla prossima apertura (Luca, 06/12: «ho spostato le sedute, lui però il
+        // consiglio ce lo ferma come avevo le sedute prima di riorganizzare [...] ogni volta che il cliente preme riorganizza, si
+        // aggiorna»). Una seduta spostata da sola aspetta le 13 o le 20 (DashboardCommentService.loadDue); una settimana
+        // riorganizzata no: si fa una o due volte a settimana, e il consiglio di prima parla di sedute che non ci sono più.
+        advice.markStale(userId, DashboardBox.LOAD);
         redirect.addFlashAttribute("successKey", "replan.done");
         return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
     }

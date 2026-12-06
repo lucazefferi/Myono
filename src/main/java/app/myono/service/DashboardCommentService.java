@@ -1197,16 +1197,16 @@ public class DashboardCommentService {
      *
      * <ol>
      *   <li>il primo del giorno: dopo il check-up di oggi, o dalle 13 senza;</li>
-     *   <li>segnato da riscrivere ({@code stale}: un allenamento arrivato, un referto salvato): subito, nella parte
-     *       automatica;</li>
+     *   <li>segnato da riscrivere ({@code stale}: un allenamento arrivato, un referto salvato, una settimana riorganizzata
+     *       e confermata dal 06/12): subito, nella parte automatica;</li>
      *   <li>niente di mosso: resta;</li>
      *   <li>mosso dopo un turno di chat dell'atleta: subito, nella sua spesa;</li>
      *   <li>scritto prima delle 13 e adesso sono passate, o prima delle 20 e adesso sono passate: si riscrive;</li>
      *   <li>un check-up salvato dopo (il gesto dell'atleta): si riscrive;</li>
      *   <li>prima delle 13, il sonno di stanotte arrivato dopo (con Garmin arriva quando si apre Garmin Connect, spesso
      *       dopo Myono): si riscrive, al più {@link #MORNING_HEADLINE_WRITES} scritture al mattino;</li>
-     *   <li>il resto - la parola dell'anello, i passi, una nota, una seduta spostata fuori dalla chat - aspetta le 13 o le
-     *       20.</li>
+     *   <li>il resto - la parola dell'anello, i passi, una nota, una seduta spostata a mano fuori dalla chat - aspetta le
+     *       13 o le 20.</li>
      * </ol>
      *
      * @param facts        l'impronta di adesso ({@link #loadFingerprint})

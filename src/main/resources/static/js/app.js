@@ -9775,10 +9775,10 @@ window.myonoDito = (function () {
  * giorni salvava con un invio normale, e il server rispondeva con la pagina intera: il
  * foglio si chiudeva, si riapriva e tornava in cima.
  *
- * Qui, dentro al foglio, il tocco su un giorno, le due settimane e «Riorganizza» partono in sottofondo, e
+ * Qui, dentro al foglio, il tocco su un giorno, le due settimane, «Vedi proposta» e «Nuova proposta» partono in sottofondo, e
  * della risposta - la stessa pagina che arriverebbe ricaricando - si prende il contenuto del foglio e si mette al posto di
- * quello di prima: il foglio resta aperto e il corpo resta dov'era. Dopo «Riorganizza» il corpo scorre fino all'anteprima,
- * con le frecce delle sedute spostate (o fino all'errore, se il server ne ha scritto uno). L'anteprima nuova si prepara come
+ * quello di prima: il foglio resta aperto e il corpo resta dov'era. Dopo una proposta il foglio è al passo 2 (06/12) e il
+ * corpo riparte dalla sua cima (o scorre fino all'errore, se il server ne ha scritto uno). L'anteprima nuova si prepara come
  * quella arrivata con la pagina. Senza script, o se la richiesta non va, resta la strada di prima: la pagina intera.
  * Le richieste sono quelle dei moduli, con il loro gettone: nessun indirizzo nuovo sul server.
  * ------------------------------------------------------------------------- */
@@ -9803,8 +9803,9 @@ window.myonoDito = (function () {
     var errore = qui.querySelector('[data-arrive-here]');
     if (errore) {
       errore.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    } else if (dopo === 'anteprima' && anteprima) {
-      anteprima.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } else if (dopo === 'anteprima' && anteprima && corpo) {
+      // Con la proposta il foglio è al passo 2 (06/12): si parte dalla sua cima, i trattini e la proposta.
+      corpo.scrollTop = 0;
     }
     return true;
   }
@@ -9830,7 +9831,7 @@ window.myonoDito = (function () {
   document.addEventListener('submit', function (event) {
     var modulo = event.target;
     if (!(modulo instanceof HTMLFormElement) || event.defaultPrevented) return;
-    if ((modulo.id !== 'ripianifica-testo' && modulo.id !== 'ripianifica-tocco')
+    if (['ripianifica-testo', 'ripianifica-tocco', 'ripianifica-ancora'].indexOf(modulo.id) < 0
         || !modulo.closest('#ripianifica')) return;
     if (typeof window.myonoRefuses === 'function' && window.myonoRefuses(modulo, event.submitter)) return;
     event.preventDefault();
@@ -9842,7 +9843,7 @@ window.myonoDito = (function () {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: campi.toString()
-    }, modulo.id === 'ripianifica-testo' ? 'anteprima' : null, function () {
+    }, modulo.id === 'ripianifica-tocco' ? null : 'anteprima', function () {
       // Senza il bottone premuto un invio a mano perde il giorno toccato: lo si rimette come campo.
       if (event.submitter && event.submitter.name && !modulo.querySelector('input[name="' + event.submitter.name + '"]')) {
         var campo = document.createElement('input');
@@ -9855,8 +9856,29 @@ window.myonoDito = (function () {
     });
   });
 
-  /* Con la proposta il colorato è «Conferma»; scrivendo ancora nella casella se ne va, e le parole nuove si rileggono con
-     «Vedi proposta» prima di confermare (04/11, e dal 06/12 senza un «Riorganizza» nel piede). */
+  /* La freccia del passo 2 (06/12, Luca: «facciamo a blocchi anche questa sezione»): torna al passo 1, che è già nel foglio,
+     senza chiedere niente al server. La proposta resta dov'è, lontana: «Vedi proposta» ne chiede una nuova. Un tocco sui giorni
+     da qui resta al passo 1 - il campo «anteprima» del suo modulo riportava al passo 2. */
+  document.addEventListener('click', function (event) {
+    var freccia = event.target instanceof Element && event.target.closest('#ripianifica [data-replan-back]');
+    if (!freccia) return;
+    var foglio = freccia.closest('#ripianifica');
+    foglio.querySelectorAll('[data-replan-step]').forEach(function (passo) {
+      passo.classList.toggle('is-away', passo.getAttribute('data-replan-step') !== '1');
+    });
+    var trattini = foglio.querySelectorAll('.replan-steps-head .plan-steps-dashes span');
+    if (trattini[1]) trattini[1].classList.remove('is-on');
+    var conto = foglio.querySelector('.replan-steps-head .plan-steps-count');
+    if (conto && conto.getAttribute('data-step-one')) conto.textContent = conto.getAttribute('data-step-one');
+    freccia.hidden = true;
+    foglio.querySelectorAll('#ripianifica-tocco input[name="anteprima"]').forEach(function (campo) { campo.remove(); });
+    var corpo = foglio.querySelector('.record-sheet-body');
+    if (corpo) corpo.scrollTop = 0;
+  });
+
+  /* Con la proposta il colorato è «Conferma la riorganizzazione», nell'anteprima dal 06/12; scrivendo ancora nella casella se
+     ne va, e le parole nuove si rileggono con «Vedi proposta» prima di confermare (04/11, e dal 06/12 senza un «Riorganizza»
+     nel piede). */
   document.addEventListener('input', function (event) {
     if (!(event.target instanceof Element) || event.target.id !== 'ripianifica-parole') return;
     var foglio = event.target.closest('#ripianifica');

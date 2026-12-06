@@ -20209,11 +20209,27 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-sheet .card.adapt-card .adapt-summary,
 .replan-sheet .card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
 .adapt-card .adapt-t { white-space: nowrap; }
-/* Il bottone sotto la casella (06/12): uno, a tutta larghezza; la domanda delle sedute spostate a mano ne mette due in fila. */
-.replan-act { display: flex; gap: 8px; margin-top: 16px; }
+/* «Riorganizza la settimana» a passi (06/12, Luca: «facciamo a blocchi anche questa sezione»): i trattini e «Passo N di 2»
+   di «Nuovo piano» in cima al corpo del foglio, e la freccia dal passo 2. Il passo lontano si nasconde solo con lo script,
+   che sa riportarlo: senza, si vedono tutti e due, e la freccia no. La seconda casella sta 24 sotto la proposta. */
+.replan-steps-head { margin: 0 0 16px; }
+@media (scripting: enabled) { .replan-step.is-away { display: none; } }
+@media (scripting: none) { .replan-back { display: none; } }
+.replan-again { margin-top: 24px; }
+/* Il bottone sotto la casella (06/12): «Lascia così», uno, a tutta larghezza. */
+.replan-act { display: flex; margin-top: 16px; }
 .replan-act > .btn { flex: 1 1 auto; width: auto; min-height: 52px; margin: 0; }
-.replan-act > .btn-secondary { flex: 0 0 auto; }
-.replan-act > .checkin-submit .ico { width: 18px; height: 18px; margin-right: 8px; }
+/* «Conferma la riorganizzazione» nell'anteprima, fra il perché e il piano (06/12, Luca: «deve stare lì perché rimane alto e
+   sembra fuori»): a tutta larghezza come «Lascia così», 16 dal perché e 24 dal piano, che è un'altra parte della carta. La
+   domanda delle sedute spostate a mano mette le due risposte in fila. */
+.replan-confirm { margin: 16px 0 24px; }
+.replan-confirm > .btn,
+.replan-confirm-pair > .btn { width: 100%; min-height: 52px; margin: 0; }
+.replan-confirm > .checkin-submit .ico { width: 18px; height: 18px; margin-right: 8px; }
+.replan-confirm > .replan-ask { margin: 0 0 16px; }
+.replan-confirm-pair { display: flex; gap: 8px; }
+.replan-confirm-pair > .btn { flex: 1 1 auto; width: auto; }
+.replan-confirm-pair > .btn-secondary { flex: 0 0 auto; }
 /* «Il piano non torna» (fase B2, il mock della carta del mattino del 29/10): tratteggiato nell'ambra, sulla carta del mattino e
    nell'anteprima di «Riorganizza». Le scelte sono <label> con il radio dentro, e la regola delle etichette dei moduli le
    farebbe maiuscole e spaziate: la riga le rimette come testo. Tutta la riga prende il dito. */

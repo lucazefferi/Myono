@@ -642,6 +642,10 @@ perche' cambiano con gli scopi scelti.
 - **In fondo, due comandi per riga**: «Indietro» stretto quanto la sua parola, l'altro prende il
   resto (`.event-sheet-foot`). E' l'eccezione al salva a tutta larghezza: una parola lunga a
   360 punti non sta in mezza riga.
+- **«Riorganizza la settimana» è a due passi dal 06/12** (`training/planned.html`, `div.replan-step`), e qui **il passo lo
+  decide il server**: con la proposta è il 2, perché la proposta arriva da una lettura del server («Vedi proposta», «Nuova
+  proposta»). Il passo 1 resta nel markup con `is-away`, nascosto solo sotto `@media (scripting: enabled)`: la freccia lo
+  riporta senza una richiesta (`data-replan-back`, `app.js`), e senza script si vedono tutti e due.
 - **«Nuovo piano» è a passi dal 30/11** (`training/plan-new.html`, `static/js/plan-new.js`): cinque `fieldset.plan-step` in un
   modulo solo, e **il passo lontano lo nasconde una classe** (`is-away`, con `inert`), **mai `[hidden]`**: le parti nascoste da
   una scelta spengono i loro campi, e un passo che si spegnesse uguale non manderebbe le sue risposte. Il riepilogo

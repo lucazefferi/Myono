@@ -43,6 +43,7 @@ class TheWeekRequestComesBackToTheSheetTest {
     private final WeekRearrangementService rearrangement = mock(WeekRearrangementService.class);
     private final AdaptedWeekService adaptedWeeks = mock(AdaptedWeekService.class);
     private final app.myono.service.WeekAvailabilityService weeks = mock(app.myono.service.WeekAvailabilityService.class);
+    private final app.myono.service.DashboardCommentService advice = mock(app.myono.service.DashboardCommentService.class);
     private final WeekRequestController controller;
 
     TheWeekRequestComesBackToTheSheetTest() {
@@ -52,7 +53,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 new app.myono.service.WeekRearranger.Plan(List.of(), Set.of(), true), null, List.of(),
                 MONDAY.plusDays(4), Map.of(), Set.of()));
         controller = new WeekRequestController(reader, rearrangement, adaptedWeeks, current,
-                PlannedSessionTestAthlete.today(), weeks);
+                PlannedSessionTestAthlete.today(), weeks, advice);
     }
 
     private static Map<String, Object> flashOf(RedirectAttributesModelMap redirect) {
@@ -116,14 +117,38 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn(new WeekRequestReader.Read(read, null));
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
 
-        assertThat(controller.read("sabato sono via", null, flash)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
+        assertThat(controller.read("sabato sono via", null, null, flash)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
         assertThat(flashOf(flash)).containsEntry("replanRequest", read)
                 .containsEntry("replanText", "sabato sono via");
 
         RedirectAttributesModelMap tooLong = new RedirectAttributesModelMap();
-        controller.read("x".repeat(app.myono.dto.TextLimits.WEEK_REQUEST + 1), null, tooLong);
+        controller.read("x".repeat(app.myono.dto.TextLimits.WEEK_REQUEST + 1), null, null, tooLong);
         assertThat(flashOf(tooLong)).containsEntry("replanError", "replan.error.long");
         verify(reader, never()).read(any(), any(), any(), any(), any(), any(), eq("x".repeat(app.myono.dto.TextLimits.WEEK_REQUEST + 1)));
+    }
+
+    @Test
+    @DisplayName("la seconda casella del passo 2: le parole nuove si leggono con quelle di prima; troppo lunghe insieme, da sole")
+    void theSecondBoxReadsWithTheFirst() {
+        // Luca, 06/12: «sotto un secondo box di testo per scrivere nel caso il primo non andasse bene».
+        WeekRequest read = new WeekRequest(Set.of(LocalDate.of(2026, 10, 31)), Map.of(), Map.of());
+        when(reader.read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(), anyString()))
+                .thenReturn(new WeekRequestReader.Read(read, null));
+
+        RedirectAttributesModelMap again = new RedirectAttributesModelMap();
+        assertThat(controller.read(" il lungo mettilo venerdì ", null, "sabato sono via", again))
+                .isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
+        verify(reader).read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(),
+                eq("sabato sono via\nil lungo mettilo venerdì"));
+        assertThat(flashOf(again)).as("e la casella del passo 1 le ha tutte e due")
+                .containsEntry("replanText", "sabato sono via\nil lungo mettilo venerdì");
+
+        String long_ = "y".repeat(app.myono.dto.TextLimits.WEEK_REQUEST - 5);
+        controller.read("domenica no", null, long_, new RedirectAttributesModelMap());
+        verify(reader).read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(), eq("domenica no"));
+
+        controller.read("  ", null, "martedì no", new RedirectAttributesModelMap());
+        verify(reader).read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(), eq("martedì no"));
     }
 
     @Test
@@ -153,6 +178,23 @@ class TheWeekRequestComesBackToTheSheetTest {
     }
 
     @Test
+    @DisplayName("una riorganizzazione confermata fa riscrivere subito il consiglio della Home; rifiutata o «Lascia così», no")
+    void aConfirmedReorganisationRewritesTheHomeAdvice() {
+        // Luca, 06/12: «ho spostato le sedute, lui però il consiglio ce lo ferma come avevo le sedute prima di riorganizzare».
+        when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("vecchia"), any(), any()))
+                .thenReturn("replan.error.changed");
+        controller.apply(List.of("2026-10-31"), null, null, "vecchia", null, "sabato", null, null, null, null, null, null, null,
+                null, null, null, null, Locale.ITALIAN, new RedirectAttributesModelMap());
+        controller.keep(null, new RedirectAttributesModelMap());
+        verify(advice, never()).markStale(any(), any(app.myono.model.DashboardBox[].class));
+
+        when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("abc"), any(), any())).thenReturn(null);
+        controller.apply(List.of("2026-10-31"), null, null, "abc", null, "sabato", null, null, null, null, null, null, null,
+                null, null, null, null, Locale.ITALIAN, new RedirectAttributesModelMap());
+        verify(advice).markStale(ATHLETE, app.myono.model.DashboardBox.LOAD);
+    }
+
+    @Test
     @DisplayName("la settimana dopo: letta dal lunedì dopo, il foglio torna su quella, «Applica» scrive lì")
     void theWeekAfter() {
         // Luca, 30/10: «ripianifica anche settimana dopo».
@@ -165,7 +207,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn(new WeekRequestReader.Read(read, null));
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
 
-        assertThat(controller.read("mercoledì prossimo no", 1, flash))
+        assertThat(controller.read("mercoledì prossimo no", 1, null, flash))
                 .isEqualTo("redirect:/planned?ripianifica&settimana=1&anteprima#settimana");
         assertThat(flashOf(flash)).containsEntry("replanRequest", read);
 
