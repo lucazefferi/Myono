@@ -57,10 +57,12 @@ class TheKeyboardHasADoneButtonTest {
     /**
      * Dal 05/12 sopra ogni tastiera (Luca: <i>«ogni volta in cui si apre la tastiera per scrivere o per inserire dati qualsiasi
      * cosa [...] una pastiglia uguale allo stile della tastiera con scritto fatto, che toccata chiude la tastiera. Ovunque
-     * nell'app, ovunque»</i>): i testi e le aree di testo come i numeri, la parola «Fatto» anche su Android, una pastiglia.
+     * nell'app, ovunque»</i>): i testi e le aree di testo come i numeri, la parola «Fatto» anche su Android. Dal 06/12 non è
+     * più una pastiglia: ha la forma e il colore dei tasti della tastiera del telefono (Luca, con la cattura di Gboard: <i>«deve
+     * rispettare la forma dei tasti della tastiera e il colore»</i>), il tasto grigio arrotondato di Gboard e quello dell'iPhone.
      */
     @Test
-    @DisplayName("«Fatto» su ogni campo che apre la tastiera, con la parola e a pastiglia su tutti e due i telefoni")
+    @DisplayName("«Fatto» su ogni campo che apre la tastiera, con la parola e la forma e il colore dei tasti del telefono")
     void theDoneKeyIsOnEveryKeyboard() throws IOException {
         String js = read("src/main/resources/static/js/app.js");
         String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
@@ -73,15 +75,16 @@ class TheKeyboardHasADoneButtonTest {
         android = android.substring(0, android.indexOf("}"));
         String ios = css.substring(css.indexOf("body button.keyboard-done.is-ios {"));
         ios = ios.substring(0, ios.indexOf("}"));
-        assertThat(ios).contains("border-radius: 999px;");
-        assertThat(android).contains("border-radius: 999px;");
+        assertThat(ios).contains("border-radius: 8px;").contains("background: #6a6a6a;");
+        assertThat(android).contains("border-radius: 6px;").contains("background: #313737;").contains("color: #e3e3e3;");
+        assertThat(css).doesNotContain("body button.keyboard-done.is-android {\n  border-radius: 999px;");
         assertThat(css).doesNotContain("body button.keyboard-done.is-android .keyboard-done-word { display: none; }");
     }
 
     /**
      * Il tasto ha lo stile della tastiera del telefono (03/12, con le catture: <i>«il bottone "fatto" è equivoco, bottone deve
-     * avere stesso stile della tastiera (iPhone Android e web)»</i>): il grigio dell'iPhone, l'azzurro di Gboard su Android
-     * (dal 05/12 tutti e due a pastiglia, con «Fatto»), chiaro quando il telefono è chiaro. Non un bottone della casa: niente pieno nell'accento, niente vetro.
+     * avere stesso stile della tastiera (iPhone Android e web)»</i>): il grigio dell'iPhone, il tasto di Gboard su Android
+     * (dal 05/12 con «Fatto»; dal 06/12 con la forma dei tasti, non a pastiglia), chiaro quando il telefono è chiaro. Non un bottone della casa: niente pieno nell'accento, niente vetro.
      */
     @Test
     @DisplayName("il tasto ha lo stile della tastiera di sistema, iPhone o Android, e non quello dei bottoni della casa")

@@ -3352,8 +3352,9 @@ label.session-keep {
    cima della tastiera la sa la vista visibile, e app.js scrive dove va il tasto in --keyboard-done-top; senza il conto resta in
    fondo a destra. Niente bottom: con top e bottom insieme il tasto si allungava fino al fondo. Ha lo stile della tastiera del telefono, non quello dei
    bottoni della casa (Davide: «il bottone "fatto" è equivoco, bottone deve avere stesso stile della tastiera»): sull'iPhone il
-   tasto grigio squadrato con «Fine» (#6a6a6a sul #2b2b2b della tastiera scura, misurati sulla cattura; bianco nel chiaro), su
-   Android la pillola con la spunta di Gboard. La tastiera segue il tema del telefono, non quello dell'app: prefers-color-scheme.
+   tasto grigio arrotondato (#6a6a6a sul #2b2b2b della tastiera scura, misurati sulla cattura; bianco nel chiaro), su Android il
+   tasto di Gboard (#313737 sul #1b2020, misurati sulla cattura del 06/12). La tastiera segue il tema del telefono, non quello
+   dell'app: prefers-color-scheme.
    `body button` davanti perché `button[class]` pesa quanto una classe e un elemento, anche alla pressione. */
 body button.keyboard-done,
 body button.keyboard-done:active {
@@ -3371,31 +3372,36 @@ body button.keyboard-done:active {
   margin: 0;
   padding: 0 16px;
   border: none;
-  box-shadow: 0 1px 0 rgb(0 0 0 / .35);
+  box-shadow: none;
   font-family: -apple-system, system-ui, sans-serif;
   font-size: 17px;
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
 }
-/* Dal 05/12 una pastiglia con «Fatto», su ogni tastiera e su tutti e due i telefoni (Luca: «una pastiglia uguale allo stile
-   della tastiera con scritto fatto»): la spunta di Android non c'è più, resta la parola. */
+/* Dal 05/12 dice «Fatto» su ogni tastiera e su tutti e due i telefoni: la spunta di Android non c'è più, resta la parola. Dal 06/12
+   ha la forma e il colore di un tasto della tastiera, non di una pastiglia (Luca, con la cattura di Gboard: «deve rispettare la
+   forma dei tasti della tastiera e il colore»; la pastiglia azzurra era quella del 05/12): un rettangolo arrotondato, il grigio
+   dei tasti delle lettere e la scritta chiara; sull'iPhone con l'ombra da un punto sotto, che i suoi tasti hanno e Gboard no. */
 body button.keyboard-done .ico { display: none; }
 body button.keyboard-done.is-ios {
-  border-radius: 999px;
+  border-radius: 8px;
   background: #6a6a6a;
   color: #fff;
+  box-shadow: 0 1px 0 rgb(0 0 0 / .35);
 }
 body button.keyboard-done.is-ios:active { background: #4a4a4a; }
 body button.keyboard-done.is-android {
-  border-radius: 999px;
-  background: #a8c7fa;
-  color: #062e6f;
+  border-radius: 6px;
+  background: #313737;
+  color: #e3e3e3;
 }
+body button.keyboard-done.is-android:active { background: #4a5151; }
 @media (prefers-color-scheme: light) {
   body button.keyboard-done.is-ios { background: #fff; color: #000; }
   body button.keyboard-done.is-ios:active { background: #abb0ba; }
-  body button.keyboard-done.is-android { background: #0b57d0; color: #fff; }
+  body button.keyboard-done.is-android { background: #fff; color: #1f1f1f; }
+  body button.keyboard-done.is-android:active { background: #d3d7d7; }
 }
 /* La proposta dello scarico (03/12) sta sotto la testata ferma, in una carta sua che scorre con la pagina: la frase come la riga
    dello scarico in testata, i due bottoni sotto. */

@@ -1297,6 +1297,9 @@ informativo senza vendor lock-in.
 > alto dello schermo, sopra al menu). **La proposta della scheda arriva di nuovo**: dal 05/12 finiva sempre con «Non è andata a
 > buon fine». **E «Avanti» nella creazione di una scheda non sposta la pagina**: il passo nuovo compare dove c'era il vecchio, e
 > la tastiera non si apre da sola (`docs/DECISIONI.md`, 2026-12-05 (14)).
+> **[v4.729] (2026-12-06)** **«Fatto» ha la forma e il colore dei tasti della tastiera**, non è più una pastiglia: su Android il
+> tasto grigio arrotondato di Gboard con la scritta chiara, sull'iPhone il tasto grigio arrotondato; bianchi quando il telefono è
+> in chiaro (`docs/DECISIONI.md`, 2026-12-06 (3)).
 > **[v4.686] (2026-12-03)** **Nelle pillole di «Questa settimana» c'è la sagoma dell'allenamento del giorno**, fatto o in
 > programma, al posto dell'archetto sotto, piccola e nel colore opposto alla pillola (rosa sui giorni passati, azzurra su oggi);
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno
