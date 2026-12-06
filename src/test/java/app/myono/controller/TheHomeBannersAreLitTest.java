@@ -106,8 +106,7 @@ class TheHomeBannersAreLitTest {
                 currentUser, athlete, mock(RacesWaitingForAResult.class),
                 mock(AthleteEventService.class), mock(MacroCycleService.class), heavyLegs, painFollowUp,
                 mock(app.myono.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.AdaptedWeekService.class),
-                mock(app.myono.service.PlanNudge.class),
-                app.myono.view.TheHomeRendersWholeTest.comingUpLine());
+                mock(app.myono.service.PlanNudge.class));
     }
 
     @Test

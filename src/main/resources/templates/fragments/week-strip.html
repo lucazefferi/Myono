@@ -215,10 +215,40 @@
     <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
     <span th:text="#{replan.open}">Replan the week</span>
 </a>
+<th:block th:replace="~{fragments/week-strip :: upNext}"></th:block>
 <th:block th:replace="~{fragments/week-strip :: nextDates}"></th:block>
-
-    
 </th:block>
+
+<!--/*
+  ---------- le carte di quello che viene, sotto la settimana ----------
+  Fino al 06/12 erano una carta loro sopra questa, «In programma», con il calendario e una riga scritta dal server; il 06/12
+  sono entrate qui, fra «Riorganizza la settimana» e le date segnate (Luca: «Inglobiamo queste due box, in programma diventa
+  "piano di allenamento", sotto c'è la settimana schematizzata [...] e il bottone "riorganizza la settimana", poi sotto ancora
+  le card delle prossime due attività in programma [...] Sotto le card le pastiglie attuali di prossima gara»).
+  L'ORDINE (Luca, 02/11 sera, e 07/11): il check-up finche' non e' fatto, la cosa piu' vicina - un test o le sedute del giorno,
+  o tutti e due lo stesso giorno - e sotto la cosa dopo (ComingUp.Order); poi il risultato da scrivere e la gara della
+  settimana. Con il check-up da fare la cosa dopo non c'e' (06/12, Order.behindTheCheckUp): le carte restano due.
+  id e data-anchor-wins (08/11): «Vai al tuo programma» del messaggio del coach porta qui (AppSection.TODAY), e l'ancora vince
+  sulla posizione di prima della Home. Senza carte il contenitore non c'e': vuoto, la colonna gli darebbe il suo passo sopra e
+  sotto, e fra la settimana e le date ci sarebbe il doppio. Le condizioni sono quelle dei frammenti qui dentro.
+*/-->
+<div class="plan-next" id="in-programma" data-anchor-wins th:fragment="upNext"
+     th:if="${dailyCheckIn == null or raceCard != null or !#lists.isEmpty(racesWaiting)
+              or (queue != null and (queue.leadTest() != null or queue.leadDay() != null
+                                     or queue.nextTest() != null or queue.nextDay() != null))}">
+    <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
+    <th:block th:if="${queue != null and queue.leadTest() != null}"
+              th:with="testCard=${queue.leadTest()}, testSession=${testSessions.get(queue.leadTest().id())}">
+        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+    </th:block>
+    <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
+    <th:block th:if="${queue != null and queue.nextTest() != null}"
+              th:with="testCard=${queue.nextTest()}, testSession=${testSessions.get(queue.nextTest().id())}">
+        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
+    </th:block>
+    <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
+    <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
+</div>
 
 <!--/*
   ---------- e sotto, cosa c'e' in programma quel giorno ----------
@@ -415,7 +445,7 @@
   un giorno con allenamenti programmati subito sotto la settimana deve farmi apparire le card relative alle attivita'
   programmate»*; e, chiesto cosa resta in alto, «Oggi resta in alto». Quindi due posti e due frammenti:
 
-  - `today`: in «In programma», le carte del giorno programmato piu' vicino (openDay: oggi quando oggi ha una seduta),
+  - `today`: fra le carte sotto «Riorganizza la settimana» (`upNext`; fino al 06/12 in «In programma»), le carte del giorno programmato piu' vicino (openDay: oggi quando oggi ha una seduta),
     sempre aperte e senza radio. Il tocco su una colonna non le cambia piu'.
   - `plans`: sotto le sette colonne (dentro `strip`), un riquadro per giorno della finestra, chiusi, e il tocco su una
     colonna apre il suo. Le colonne sono etichette per i radio di qui (`wd-` piu' la data).
@@ -425,10 +455,9 @@
   e solo uno si vede: avanzando su quelli la carta in alto e la sua copia sotto finivano su foto diverse).
 */-->
 <!--/* La festa di una seduta di oggi chiusa da un allenamento scritto a mano o arrivato da fuori (10/10): fuori dalla carta,
-     perche' la carta non c'e' piu' - una seduta fatta non resta in «In programma». Le sedute le sceglie il controller
+     perche' la carta non c'e' piu' - una seduta fatta non resta fra le carte di quello che viene. Le sedute le sceglie il controller
      (DashboardController.completedToday); una festa per pagina, una volta per seduta su questo telefono. Un frammento suo dal
-     03/11, fuori dalla scheda unica di «In programma»: la scheda c'e' solo con una carta dentro, e la festa serve proprio
-     quando l'ultima seduta del giorno e' fatta e sotto non resta niente. */-->
+     03/11, fuori dalle carte: la festa serve proprio quando l'ultima seduta del giorno e' fatta e non resta nessuna carta. */-->
 <th:block th:fragment="todayFest">
 <th:block th:each="done : ${completedToday}"><span th:replace="~{fragments/fest :: done('completato-' + ${done.id()},
       'sport-' + ${done.sportSuffix()})}"></span></th:block>
@@ -461,7 +490,7 @@
   ---------- i fogli delle caselle, una volta per seduta ----------
 
   Le caselle della piega di una carta (06/10) aprono i fogli «Quando», «Allenamento» e «Nota» della seduta, gli stessi
-  dell'agenda. La stessa seduta ha DUE carte - in alto in «In programma» (today) e sotto la settimana (plans) - quindi
+  dell'agenda. La stessa seduta ha DUE carte - sotto «Riorganizza la settimana» (today) e nel giorno toccato della settimana (plans) - quindi
   i fogli non stanno nella carta: due fogli con lo stesso id sono un id che apre il primo e lascia l'altro morto. Qui,
   uno per seduta da fare delle tre settimane, e le caselle di tutte e due le carte aprono lo stesso.
 
@@ -518,7 +547,7 @@
             <a class="next-planned-edit" th:href="@{/planned} + '#settimana'" th:text="#{next.planned.edit}">Move or change it</a>
         </div>
 
-        <!--/* In «In programma» (lead) una seduta fatta non c'e' piu' (Luca, 10/10: «deve [...] sparire la scheda
+        <!--/* Fra le carte sotto la settimana (lead, fino al 06/12 «In programma») una seduta fatta non c'e' piu' (Luca, 10/10: «deve [...] sparire la scheda
              dell'attività prevista quel giorno»), e al suo posto la festa (today); sotto la settimana resta, con «Fatta». */-->
         <th:block th:each="booked : ${plan.sessions()}" th:unless="${lead and booked.isDone()}">
         <!--/* Sotto la settimana una seduta gia' fatta resta la carta del giorno, ma lo dice (Luca, 02/10: «La camminata l'ho fatta quindi
@@ -529,7 +558,7 @@
              th:classappend="${booked.isDone()} ? 'next-planned-done'"
              th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)}">
 
-            <!--/* In «In programma» (lead) l'occhiello e' il giorno e basta, senza «In programma» e senza la data (03/11, Luca,
+            <!--/* Fra le carte sotto la settimana (lead, fino al 06/12 «In programma») l'occhiello e' il giorno e basta, senza «In programma» e senza la data (03/11, Luca,
                  mock C: «togli la scritta blu in programma, togli il numero a fianco al giorno e lasci solo la scritta del
                  giorno»); sotto la settimana resta com'era. */-->
             <div class="card-head">
@@ -544,7 +573,7 @@
                     </span>
                 </span>
                 <!--/* Il nome: la disciplina e, se il programma ne ha scritto uno, il tipo («Corsa · Lungo»).
-                     IN «IN PROGRAMMA» LA DISCIPLINA E' GRANDE, CON LA SUA SAGOMA (09/11, Luca, scegliendo il mock B: «voglio che la
+                     FRA LE CARTE SOTTO LA SETTIMANA LA DISCIPLINA E' GRANDE, CON LA SUA SAGOMA (09/11, Luca, scegliendo il mock B: «voglio che la
                      disciplina degli allenamenti in programma sia scritta bella grande, devi girare POV e si deve vedere bene [...]
                      immediatamente comprensibile», e poi «in minuscolo con iniziale maiuscola»). Il tipo scende nella riga
                      sotto, perche' il nome resti uno solo e grande; sotto la settimana la carta resta com'era. */-->

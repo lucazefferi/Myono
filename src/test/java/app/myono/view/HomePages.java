@@ -83,6 +83,7 @@ final class HomePages {
     /** «Imposta il tuo piano»: spenta, come per chi ha un piano, finché una prova non la accende. */
     final app.myono.service.PlanNudge planNudge = mock(app.myono.service.PlanNudge.class);
     final RacesWaitingForAResult racesWaiting = mock(RacesWaitingForAResult.class);
+    final DailyCheckInService checkIns = mock(DailyCheckInService.class);
     final DashboardController controller;
 
     HomePages() {
@@ -117,13 +118,13 @@ final class HomePages {
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans,
                         mock(app.myono.service.NutritionTrendService.class)), nextWorkout, planned,
                 dailyEnergy, mock(HealthStepsService.class), mock(HealthConsentService.class),
-                mock(HealthSleepService.class), mock(DailyCheckInService.class), mock(LastSessionsService.class),
+                mock(HealthSleepService.class), checkIns, mock(LastSessionsService.class),
                 comments, weights, users, plans, workouts,
                 currentUser, athlete,
                 racesWaiting, mock(AthleteEventService.class), mock(MacroCycleService.class),
                 heavyLegs, painFollowUp, mock(app.myono.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.AdaptedWeekService.class),
                 planNudge,
-                app.myono.view.TheHomeRendersWholeTest.comingUpLine(), nudges, efforts, agreements, medicalReports);
+                nudges, efforts, agreements, medicalReports);
         when(athlete.profile()).thenReturn(Optional.empty());
     }
 

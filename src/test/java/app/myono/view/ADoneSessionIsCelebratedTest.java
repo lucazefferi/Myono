@@ -64,24 +64,26 @@ class ADoneSessionIsCelebratedTest {
     }
 
     @Test
-    @DisplayName("l'ultima seduta del giorno fatta e niente sotto: la scheda «In programma» non c'e', la festa si'")
+    @DisplayName("l'ultima seduta del giorno fatta e nessuna carta sotto la settimana: la festa c'e' lo stesso")
     void theFestDoesNotNeedTheBox() throws Exception {
-        // Dal 03/11 le carte stanno in una scheda unica che c'e' solo con una carta dentro (comingUp non nullo): la festa
-        // serve proprio quando la seduta fatta era l'ultima, e non puo' stare dentro alla scheda.
+        // La festa serve proprio quando la seduta fatta era l'ultima e non resta nessuna carta: sta fuori dalle carte (dal 03/11
+        // fuori dalla scheda «In programma», dal 06/12 fuori da quelle sotto la settimana).
         PlannedSessionView run = session(SportType.RUNNING, PlannedStatus.DONE);
         HomePages home = new HomePages();
         org.springframework.ui.ExtendedModelMap model = home.model(Map.of());
         model.addAttribute("today", TODAY);
         model.addAttribute("when", new AvailableInTheAppTest.Clock(ROME));
         model.addAttribute("nativeApp", false);
-        model.addAttribute("comingUp", null);
+        model.addAttribute("dailyCheckIn", new app.myono.dto.DailyCheckInView(TODAY, 4, 2, 2, 2, 4, java.util.Set.of(), null,
+                java.time.Instant.parse("2026-09-26T06:30:00Z")));
         model.addAttribute("completedToday", app.myono.controller.DashboardController.completedToday(List.of(run),
                 List.of(activity("WATCH", SportType.RUNNING)), ROME, TODAY));
 
         String main = TheHomeRendersWholeTest.renderMain("dashboard/index", model);
 
-        assertThat(main).doesNotContain("coming-up-box").doesNotContain("checkup-card")
-                .contains("data-fest-key=\"completato-" + run.id() + "\"");
+        assertThat(TemplatePages.element(main, "class=\"plan-next\"")).doesNotContain("checkup-card")
+                .doesNotContain("week-plan-day");
+        assertThat(main).contains("data-fest-key=\"completato-" + run.id() + "\"");
     }
 
     @Test

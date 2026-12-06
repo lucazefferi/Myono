@@ -109,10 +109,10 @@
 </th:block>
 
 <!--/*
-  ---------- la carta del check-up, in «In programma» (Luca, 08/10) ----------
+  ---------- la carta del check-up, fra le carte sotto la settimana (Luca, 08/10; fino al 06/12 in «In programma») ----------
 
   «Il check-up deve essere indicato che e' da fare, e crea anche una scheda come quelle delle attivita' programmate apposta per il
-  check-up.» E' una carta come quella di una seduta (`card next-planned week-plan`: l'occhiello grigio e il nome grosso) in cima a «In programma», finche' il check-up di oggi non e' fatto - poi sparisce, e resta la pastiglia
+  check-up.» E' una carta come quella di una seduta (`card next-planned week-plan`: l'occhiello grigio e il nome grosso) in cima alle carte sotto la settimana in «Piano di allenamento» (dal 06/12; prima in cima a «In programma»), finche' il check-up di oggi non e' fatto - poi sparisce, e resta la pastiglia
   sotto l'anello, «Check-up fatto». La riga di «Oggi» non c'e' piu' (Luca, 08/10: «toglila da Oggi e lasciala solo in programma»): due porte, la pastiglia e questa, e un foglio solo.
 
   ALTA COME LE CARTE DELLE ATTIVITA' (08/10, sulla cattura: la carta era piu' alta di «Palestra»): occhiello e nome, niente terza riga - «5 tocchi · 20 s»
@@ -428,7 +428,7 @@
                th:text="${p.dayLabel() != null} ? #{checkin.say.plans.day(${p.dayLabel()})} : #{checkin.say.plans}">Ok,
                 tomorrow no training. Do you want to move the sessions?</p>
             <!--/* «Riorganizza la settimana», sul giorno detto quando è di questa settimana o della prossima: il collegamento
-                 porta via dal foglio, e il check-up non salvato resta da fare in «In programma». */-->
+                 porta via dal foglio, e il check-up non salvato resta da fare, con la sua carta sotto la settimana. */-->
             <a class="btn btn-secondary checkin-say-link"
                th:href="${p.day() == null} ? @{/planned(ripianifica='')} + '#settimana'
                         : (${p.nextWeek()} ? @{/planned(ripianifica='', giorno=${p.day()}, settimana=1)} + '#settimana'

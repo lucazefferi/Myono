@@ -1079,6 +1079,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (7) — Sulla home gli avvisi stanno sotto la carta «Oggi»
 - 2026-12-06 (8) — «Questa settimana» diventa la carta «Oggi», sotto passi e sonno, che scorre fra le prossime sedute
 - 2026-12-06 (11) — Home: l'anello più grande, una pastiglia alla volta con la foto più larga, e «Myono dice» chiuso a tre righe
+- 2026-12-06 (12) — «In programma» entra in «Piano di allenamento», e con il check-up da fare sotto di lui una sola attività
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -59134,6 +59135,37 @@ scopre. Il taglio a tre righe resta dello script, come prima: senza script il co
 
 Provato da `TheConditionWordHasItsDotTest.aBiggerRingAndATighterWord`, `TodayCarouselTest.oneSlideAtATime` e
 `TheDiagnosisNoteIsUnderTheAnswerTest.threeLinesThenReadItAll`, viste rosse prima.
+
+## 2026-12-06 (12) — «In programma» entra in «Piano di allenamento», e con il check-up da fare sotto di lui una sola attività
+
+**Cosa c'era.** Due carte di fila sulla Home: «In programma», con la testata del calendario, la riga scritta dal server («Oggi la
+corsa · il check-up da fare») e sotto il check-up, i test, le sedute, i risultati e la gara; e «Piano di allenamento», con la
+settimana, «Riorganizza la settimana», le date segnate e i due bottoni. Luca, 06/12, con tre catture: *«Inglobiamo queste due box,
+in programma diventa "piano di allenamento", sotto c'è la settimana schematizzata con le icone delle attività programmate, fatte o
+saltate e il bottone "riorganizza la settimana", poi sotto ancora le card delle prossime due attività in programma (con aggiunta di
+quella del check-up che prende il primo posto e sotto rimane solo la prossima in programma finché non è fatto, appena fatto sparisce
+e tornano la prossima e quella dopo). Sotto le card le pastiglie attuali di prossima gara o prossimo evento in programma, il
+bottoncino modifica, quello cancella e gli altri 2 bottoni sotto colorati.»* Il mock è stato approvato così, con le tre scelte
+dette prima: il navigatore «La settimana / Il mese / ‹ Questa settimana ›» resta sopra la settimana, e la carta grande della gara
+(da sette giorni prima) e quella del risultato da scrivere stanno con le altre carte, dopo le attività.
+
+**Cosa fa.**
+
+- Le carte stanno in `week-strip :: upNext` (`div.plan-next`, con l'`id="in-programma"` che «Vai al tuo programma» del coach
+  apre), fra «Riorganizza la settimana» e le date segnate, larghe quanto la settimana e a 16 punti l'una dall'altra, il passo della colonna: il mock le aveva a 12, fuori dalla scala degli 8 (`SpacingIsOnTheScaleTest`).
+  Senza carte il contenitore non c'è.
+- **Dietro il check-up una cosa sola**: con il check-up di oggi da fare, la fila (`ComingUp.Order`) perde la cosa dopo
+  (`behindTheCheckUp`); fatto il check-up, tornano la prossima e quella dopo. Lo decide il controller, dove la fila nasce.
+- La testata «In programma» e la sua riga se ne vanno con il loro codice: `ComingUpLine`, i fatti di `ComingUp` che la
+  scrivevano, le chiavi `home.comingUp.*` e le regole `.coming-up-box`. Di `ComingUp` resta la fila.
+
+**Cosa non fa.** La foto del calendario resta: dal 06/12 è quella della pastiglia del riposo in «Oggi». E il giorno toccato nella
+settimana apre ancora le sue carte subito sotto le colonne, sopra «Riorganizza»: è un'altra cosa, il dettaglio di un giorno, e le
+carte sotto «Riorganizza» restano quelle di quello che viene.
+
+Provato da `ThePlanCardHoldsWhatIsNextTest` (la Home vera: una carta sola, il check-up e una attività, poi due, niente
+contenitore senza carte) e `ComingUpOrderTest.behindTheCheckUp`, visti rossi prima; le prove della vecchia carta seguono
+(`TheCardsUnderTheWeekTest`, che era `TheComingUpHeadTest`).
 
 ## 2026-12-06 (13) — «Conferma la riorganizzazione» sta nell'anteprima, e una settimana riorganizzata fa riscrivere subito «Myono dice»
 

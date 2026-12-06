@@ -46,25 +46,25 @@ Galassia come `--vetro` (DECISIONI 2026-11-16 (4)).
 di comando della Home e, dal 22/11, quello con il caricamento di «Carica screen o file .FIT del tuo allenamento» (fino al 28/11 «Carica foto, screen o file .FIT») (Luca: *«in color dettaglio»*), il pallino sul fumetto della barra (messaggi del coach non visti) e, dal 06/12, la sfumatura sulla foto delle carte di «Oggi» (dal dettaglio all'accento; fino al 06/12 i giorni passati di «Questa settimana», che non c'è più) sono `--accent-2`, e un segno sopra al
 dettaglio pieno è `--on-accent-2`, scuro su tutti e cinque. La bandierina di «Fissa una gara» resta nell'accento, e gli altri
 comandi pure (`TheCommandSquaresWearTheDetailTest`, `TheCoachSaysWhatIsNewTest`).
-**E l'angolo delle carte sotto «In programma»** (02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):
+**E l'angolo delle carte sotto la settimana** (fino al 06/12 sotto «In programma»; 02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):
 grigio chiaro la seduta, rosso la gara, arancione il risultato da scrivere, azzurro il check-up, giallo il test (03/11), dai gettoni `--corner-*` di `:root`
-che nessuna tavolozza cambia, dentro al bordo con un punto della carta in mezzo (`TheComingUpHeadTest`). **Dal 03/11 la
-testata e le carte sotto sono una carta sola** (`section.card.coming-up-box`, mock A): le carte dentro restano carte, e
-`.card .card` le spoglierebbe - la faccia, il bordo e l'ombra tornano nella regola di `.week-plans .week-plan`, il rientro
-in quella di `.coming-up-box`. **Una carta nuova sotto la testata** sta dentro alla scheda, prende il suo gettone, la faccia
-di quella regola e un posto in `ComingUp` e in `ComingUpLine`: la scheda c'è solo se dentro c'è una carta, e la riga della
-testata dice quello che le carte mostrano, dagli stessi valori. Quello che deve esserci anche senza carte (la festa di una
-seduta fatta, `week-strip :: todayFest`) sta fuori dalla scheda. **Dal 03/11 (mock C) le carte in cima dicono solo il giorno**, senza
+che nessuna tavolozza cambia, dentro al bordo con un punto della carta in mezzo (`TheCardsUnderTheWeekTest`). **Dal 06/12 le carte stanno dentro «Piano
+di allenamento»**, fra «Riorganizza la settimana» e le date segnate (`week-strip :: upNext`, `div.plan-next`; dal 03/11 al
+06/12 erano la carta «In programma», con una testata e la riga del server): restano carte, e `.card .card` le spoglierebbe -
+la faccia, il bordo e l'ombra tornano nella regola di `.week-plans .week-plan`. **Una carta nuova fra queste** prende il suo
+gettone, la faccia di quella regola e la sua condizione nel `th:if` di `upNext`: il contenitore c'è solo se dentro c'è una
+carta. **Con il check-up da fare sotto di lui c'è una cosa sola**, poi tornano due (`ComingUp.Order.behindTheCheckUp`, Luca
+06/12). Quello che deve esserci anche senza carte (la festa di una seduta fatta, `week-strip :: todayFest`) sta fuori. **Dal 03/11 (mock C) le carte in cima dicono solo il giorno**, senza
 «In programma» e senza la data (`dayCards(plan, lead)`), e sotto la seduta in cima c'e' il giorno dopo, senza scritte sopra («Seduta successiva» tolta il 07/11)
-(`DayPlan.after`): le sedute stanno sempre sopra i risultati e la gara. **Fra tutte le carte della scheda lo stesso passo, 16
-punti** (Luca, 16/11, con «Domani · Corsa» attaccata a «Mercoledì · Palestra»): i due giorni sono due `.week-plan-day` in
+(`DayPlan.after`): le sedute stanno sempre sopra i risultati e la gara. **Fra tutte le carte lo stesso passo, 12
+punti dal 06/12 (16 fino ad allora)** (Luca, 16/11, con «Domani · Corsa» attaccata a «Mercoledì · Palestra»): i due giorni sono due `.week-plan-day` in
 `.week-today`, e le carte lì dentro non hanno il margine di ogni carta, quindi il passo lo dà il contenitore - una colonna con
-`--passo-sezione`, come il giorno. Un contenitore nuovo fra le carte di un giorno e quelle di un altro fa lo stesso
+il passo delle carte. Un contenitore nuovo fra le carte di un giorno e quelle di un altro fa lo stesso
 (`TheComingUpCardsKeepTheirStepTest`). **Dal 09/11 la disciplina e' grande** (mock B, per i
 video girati in mano): il nome della seduta con la sua sagoma davanti e il tipo nella riga sotto; test e gara dicono «Test
 corsa», «Gara Hyrox» (`test.card.name.*`, `race.card.name.*`), con il loro nome sotto; **e il titolo di ogni carta ha la
-stessa misura**, 28 punti (*«stesse dimensioni del font per il titolo di tutte le card»*). Una carta nuova sotto la testata
-entra nella regola di quella misura. Solo in «In programma» (`TheDisciplineIsBigTest`, alla cascata). **Dal 07/11 un test è una seduta della stessa fila**
+stessa misura**, 28 punti (*«stesse dimensioni del font per il titolo di tutte le card»*). Una carta nuova sotto la settimana
+entra nella regola di quella misura. Solo fra quelle carte (`TheDisciplineIsBigTest`, alla cascata). **Dal 07/11 un test è una seduta della stessa fila**
 (`ComingUp.order`): in cima la cosa più vicina, sotto quella dopo, test o sedute, e nient'altro - Luca: *«i
 test devono valere come un allenamento normale»*.
 
@@ -112,7 +112,7 @@ gobbe; e la pista (`wave-rail` sull'`::after`) parte dalla punta, con la fine fe
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
-verticalmente»*): le carte delle sedute, del check-up, della gara e della testata «In programma» con `.week-plan[data-photo]::before`;
+verticalmente»*): le carte delle sedute, del check-up, della gara (e fino al 06/12 della testata «In programma») con `.week-plan[data-photo]::before`;
 le due foto nell'angolo delle carte grandi (il cronometro del piano, lo stacco di «Attivita' recenti») con una regola sola,
 `--angolo-foto` per la foto (`TheWeekIsABentoTest.theCornerPhotosFadeAlike`). Una foto nuova in una carta prende una delle due, non
 una sfumatura sua. **L'eccezione sono le tessere delle discipline** (04/12): la foto è piena, su tutta la tessera. **Ed è una tessera sola, uguale

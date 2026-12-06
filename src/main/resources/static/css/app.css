@@ -180,7 +180,7 @@
   */
   --tiffany: #2ee6df;
   --tiffany-line: rgba(46, 230, 223, .45);
-  /* L'angolo delle carte sotto «In programma» (Luca, 02/11: «l'angolo resta e diventa un triangolo pieno del colore»): un
+  /* L'angolo delle carte sotto la settimana (fino al 06/12 «In programma»; Luca, 02/11: «l'angolo resta e diventa un triangolo pieno del colore»): un
      colore per cosa e' la carta, uguale in ogni tavolozza - come il semaforo della corsa, un codice che cambia con l'accento
      non e' un codice. Grigio chiaro la seduta (nera fino al 02/11 sera: «Il triangolo per le sedute di allenamento fallo grigio
      chiaro»), rossa la gara (gialla fino al 02/11: «Triangolo per gara fallo rosso»), arancione il
@@ -9929,7 +9929,7 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 /* Fra una carta e l'altra dello stesso giorno lo stesso passo che fra le sezioni, e la prima non aggiunge il margine
    di ogni carta: sommati al passo davano 34 sopra la prima e 28 fra le due (29/09, «sempre uguale»). */
 .week-plan-toggle:checked + .week-plan-day { display: flex; flex-direction: column; gap: var(--passo-sezione); }
-/* In alto, in «In programma», il giorno programmato piu' vicino e' sempre aperto, senza radio (Luca, 04/10: «Oggi resta in
+/* Fra le carte sotto «Riorganizza la settimana» (fino al 06/12 «In programma», in alto), il giorno programmato piu' vicino e' sempre aperto, senza radio (Luca, 04/10: «Oggi resta in
    alto»); quello toccato nella settimana si apre sotto le colonne, con il radio qui sopra. Dal 03/11 sotto c'e' anche il giorno
    dopo (DayPlan.after), un secondo contenitore accanto al primo: il passo fra i due e' quello fra le carte di un giorno. Senza,
    le carte di ognuno perdevano il margine (qui sotto) e i due giorni si toccavano (Luca, 16/11: «Domani · Corsa» attaccata a
@@ -9941,11 +9941,11 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 /* Sotto la settimana le carte del giorno stanno dentro la carta «Piano di allenamento», e `.card .card` le spoglierebbe
    (niente fondo, bordo, raggio, ombra: il contenuto di una carta). Qui sono le stesse carte di «In programma», tessere
    come la settimana e la gara accanto (Luca, 04/10), quindi la faccia della carta torna. Pesa (0,2,0) come `.card .card`:
-   lo batte perche' viene dopo, e perde contro il bordo della seduta fatta, che viene dopo lui. Dal 03/11 anche le carte
-   dentro la scheda unica di «In programma» (il check-up, la gara, il risultato, le sedute del giorno): restano carte. */
+   lo batte perche' viene dopo, e perde contro il bordo della seduta fatta, che viene dopo lui. Anche il check-up e la gara
+   fra le carte sotto la settimana (.plan-next; dal 03/11 al 06/12 nella scheda unica di «In programma»): restano carte. */
 .week-plans .week-plan,
-.coming-up-box > .checkup-card,
-.coming-up-box > .race-card,
+.plan-next > .checkup-card,
+.plan-next > .race-card,
 .week-today .week-plan {
   padding-inline: 16px;
   border: 1px solid var(--line);
@@ -18850,7 +18850,7 @@ label.error-page-menu {
   color: inherit;
 }
 .week-plan .next-planned-when::before { content: "\00b7\00a0"; }
-/* In cima a «In programma» l'occhiello e' il solo giorno (03/11, mock C), e il punto non separa niente. */
+/* Fra le carte sotto la settimana l'occhiello e' il solo giorno (03/11, mock C), e il punto non separa niente. */
 .week-plan .next-planned-head.is-day-only .next-planned-when::before { content: none; }
 /* Quanto manca a un test o a una gara, bianco per ogni data (07/11, Luca: «"tra 3 giorni" falla in bianco sempre per qualsiasi
    data»): era il grigio dell'occhiello, accanto a «TEST» nel suo colore. Il punto davanti resta del grigio dell'occhiello. */
@@ -18895,8 +18895,8 @@ label.error-page-menu {
    giorno), la bandiera nell'occhiello, il bordo nell'accento (la gara e' un giorno che non e'
    come gli altri) e sotto il nome disciplina, ora e durata nella voce condensata. La piega va da bordo a bordo, sotto. */
 /* .card davanti: .app-shell > .card, che viene dopo e pesa uguale, rimetteva il bordo di tutte le carte - la carta della gara
-   era figlia diretta del <main>, quella di una seduta no. Dal 03/11 sta nella scheda unica, e il bordo che le rimette la faccia
-   (`.coming-up-box > .race-card`, due classi) perde lo stesso contro queste tre. */
+   era figlia diretta del <main>, quella di una seduta no. Dal 03/11 sta fra le carte (dal 06/12 sotto la settimana), e il bordo che le
+   rimette la faccia (`.plan-next > .race-card`, due classi) perde lo stesso contro queste tre. */
 .card.week-plan.race-card {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
 }
@@ -18904,12 +18904,12 @@ label.error-page-menu {
    sempre allineato a sx per tutte»), e la casella del giorno sta davanti al nome, grande come la sagoma della disciplina
    davanti a «Palestra» («bastava farla grande come l'icona dello sport nella card»): fino al 09/11 era una colonna sua, alta
    60, e spingeva tutto il testo a destra. */
-.coming-up-box .race-card .next-planned-title {
+.plan-next .race-card .next-planned-title {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.coming-up-box .race-card .next-planned-title > span:last-child { min-width: 0; }
+.plan-next .race-card .next-planned-title > span:last-child { min-width: 0; }
 .race-card-day {
   display: grid;
   flex: none;
@@ -19013,72 +19013,53 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 #nutrition[data-on-home] > .nutrition-today > .macro-rings { gap: 8px; }
 @media (max-width: 374px) { #nutrition[data-on-home] > .nutrition-today .macro-ring-name { font-size: 13px; } }
 
-/* LA TESTATA «IN PROGRAMMA» E LE CARTE SOTTO (Luca, 02/11, mock B). Una carta con il calendario, l'occhiello «Settimana», il
-   titolo e la riga che il server scrive su cosa c'e' sotto (ComingUpLine); sotto, il check-up, i risultati, la gara e le sedute
-   del giorno «un pelino piu' piccole»: 16 punti di rientro per lato e il nome a 0,92 em. Il passo fra le carte resta quello. */
-.week-plan.coming-up { min-height: 132px; }
-.week-plan.coming-up .next-planned-title { font-size: 24px; }
-.coming-up-line { position: relative; margin: 4px 0 0; font-size: 15px; color: var(--mut); }
-.coming-up-box > .checkup-card,
-.coming-up-box > .race-card,
-.coming-up-box > .week-today { margin-inline: 16px; }
-/* LA SCHEDA UNICA (Luca, 03/11, mock A: «una scheda unica che larga come la card iniziale che racchiude tutte le card in
-   programma»). Una carta della colonna, larga come «Piano di allenamento», con lo stacco delle sezioni sopra e sotto come prima.
-   La cima e' la testata, a filo dei bordi e senza contorno ne' ombra sua: la faccia la prende dalla scheda (`inherit`, la
-   stessa misurata sulla testata, quindi uguale a com'era). La riga che la separava dalle carte sotto, come nel mock, e'
-   andata il 03/11 sera (Luca, cerchiandola: «Togli questa riga»). Le carte
-   sotto restano carte (la faccia torna con `.week-plans .week-plan`, sopra), rientrate di 16, a 16 l'una dall'altra, e 16
-   sotto l'ultima. `.card .card` spoglierebbe tutte e due: qui si rimette quello che serve, dichiarato. */
-/* Lo stacco delle sezioni sopra la testata «In programma»: dal 07/11, tolto «Inizia un allenamento» che lo portava sotto di sé. */
-.coming-up-box { padding: 0 0 16px; margin-top: var(--stacco-sezione); }
-.coming-up-box > .coming-up {
-  margin: 0;
-  padding: 16px;
-  border: 0;
-  border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;
-  background: inherit;
-  box-shadow: none;
-}
-.coming-up-box > .checkup-card,
-.coming-up-box > .race-card,
+/* LE CARTE SOTTO LA SETTIMANA (06/12, Luca: «Inglobiamo queste due box, in programma diventa "piano di allenamento"»): il
+   check-up, i test, le sedute, i risultati e la gara, dentro «Piano di allenamento» fra «Riorganizza la settimana» e le date
+   segnate (week-strip :: upNext). Dal 02/11 al 06/12 erano una carta loro, «In programma», con una testata col calendario e la
+   riga del server, e le carte rientrate di 16. Qui sono larghe quanto la settimana, e a 16 l'una dall'altra come dalla settimana
+   sopra e dalle date sotto (il passo della colonna, .next-workout): il mock approvato le aveva a 12, che è fuori dalla scala
+   degli 8 (SpacingIsOnTheScaleTest), e fra le carte di due giorni (.week-today) il passo era già 16. Senza carte il
+   contenitore non c'e' (il template non lo scrive), e il passo non si conta due volte. */
+.plan-next { display: flex; flex-direction: column; gap: var(--passo-sezione); }
+.plan-next > .checkup-card,
+.plan-next > .race-card,
 .week-today .week-plan { padding-block: 16px; }
-.coming-up-box > .week-today { margin-top: 16px; }
 .checkup-card .next-planned-title,
 .race-card .next-planned-title,
 .week-today .next-planned-title { font-size: .92em; }
 /* LA DISCIPLINA GRANDE (09/11, Luca, mock B: «voglio che la disciplina degli allenamenti in programma sia scritta bella grande,
    devi girare POV e si deve vedere bene», «in minuscolo con iniziale maiuscola»), E LA STESSA MISURA PER TUTTE (lo stesso giorno:
-   «stesse dimensioni del font per il titolo di tutte le card»). In «In programma» il titolo di ogni carta - la seduta, il
+   «stesse dimensioni del font per il titolo di tutte le card»). Fra le carte sotto la settimana il titolo di ogni carta - la seduta, il
    check-up, il test, la gara, il risultato - e' a 28 punti, la misura che sta accanto alla casella del giorno; l'ombra stacca le
    lettere dalla foto, che sotto un titolo grande arriva. La seduta ha davanti la sagoma della disciplina, nel colore del testo
    dell'accento, e il giorno sopra e' bianco; test e gara dicono «Test corsa», «Gara Hyrox», con il loro nome nella riga sotto.
    Un nome lungo va a capo, non si taglia: e' la cosa da leggere. */
-.coming-up-box > .checkup-card .next-planned-title,
-.coming-up-box .race-card .next-planned-title,
-.coming-up-box .week-today .next-planned-title {
+.plan-next > .checkup-card .next-planned-title,
+.plan-next .race-card .next-planned-title,
+.plan-next .week-today .next-planned-title {
   font-size: 28px;
   line-height: 1.05;
   letter-spacing: -.3px;
   text-shadow: 0 2px 16px rgba(0, 0, 0, .75);
 }
-.coming-up-box .week-today .next-planned-title.is-big {
+.plan-next .week-today .next-planned-title.is-big {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 8px;
 }
-.coming-up-box .week-today .next-planned-title.is-big > span:last-child { min-width: 0; }
+.plan-next .week-today .next-planned-title.is-big > span:last-child { min-width: 0; }
 .next-planned-title.is-big .next-planned-sport { flex: none; display: flex; color: var(--accent-text); }
 /* Nel colore dell'accento anche la sagoma generica della seduta («Altro allenamento»), che per conto suo (.ico-training) ha il
    secondo accento. */
 .next-planned-title.is-big .next-planned-sport .ico { width: 36px; height: 36px; display: block; color: var(--accent-text); }
 .next-planned-kind { display: block; margin-top: 4px; font-size: 15.5px; color: var(--ink); }
-:root .coming-up-box .week-today .next-planned-head.is-day-only .next-planned-when {
+:root .plan-next .week-today .next-planned-head.is-day-only .next-planned-when {
   color: var(--ink);
   letter-spacing: .14em;
   text-shadow: 0 1px 8px rgba(0, 0, 0, .8);
 }
-.coming-up-box .race-card .next-planned-title.is-big { margin-top: 4px; }
+.plan-next .race-card .next-planned-title.is-big { margin-top: 4px; }
 .race-card-name {
   display: block;
   margin-top: 4px;
@@ -19278,7 +19259,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* La prossima gara di corsa (03/11, Luca, scegliendo fra i mock: «per le gare di corsa va bene la H»): la volata in pista con la
    tribuna, passata con il buio sopra la testa come le foto di corsa. I risultati da scrivere restano con le medaglie. */
 :is(.week-plan, .today-slide)[data-photo="race-run"]::before { background-image: url('/img/home/gara-corsa-pista.webp'); --foto-y: 31%; }
-/* Il calendario della testata «In programma» (02/11): foto-carta --fino-a, che sopra il calendario mette il buio (22 righe su
+/* Il calendario: dal 02/11 al 06/12 la testata «In programma», ora la pastiglia del riposo in «Oggi». Foto-carta --fino-a, che sopra il calendario mette il buio (22 righe su
    282). --foto-y lo porta sopra la carta a ogni larghezza: a 360 la striscia e' il 31% della corsa, a 402 il 24. */
 :is(.week-plan, .today-slide)[data-photo="calendar"]::before { background-image: url('/img/home/programma-calendario-scrivania.webp'); --foto-y: 34%; }
 /* Lo sport scritto dall'atleta col suo nome («Altro sport», 08/11): il riquadro «Custom activity» che ha mandato Luca, senza
@@ -19913,10 +19894,9 @@ h2.home-section-title {
    i 16 del monitor che la contiene. */
 :root { --stacco-sezione: 69px; }
 #sezione-allenamenti { margin-top: var(--stacco-sezione); isolation: isolate; }
-/* Fra l'ultima carta in programma e il piano lo stacco delle sezioni, lo stesso che c'e' sopra la testata «In programma» (Luca,
-   02/11 sera: «metti lo stacco di 69 tra l'ultima scheda in programma e la scheda sotto»). Prima, dal 02/11 pomeriggio, il piano
-   stava a sedici dalle carte, come un gruppo solo: da quando «In programma» e' una carta-testata il gruppo lo fa lei. Senza carte
-   sopra lo stacco resta uno solo, perche' i due margini si sovrappongono. */
+/* Sopra il piano lo stacco delle sezioni (Luca, 02/11 sera: «metti lo stacco di 69 tra l'ultima scheda in programma e la scheda
+   sotto»). Dal 06/12 le carte in programma sono dentro il piano, e lo stacco lo separa da quello che c'e' sopra; i margini che si
+   toccano si sovrappongono, e lo stacco resta uno solo. */
 #sezione-programma { margin-top: var(--stacco-sezione); isolation: isolate; }
 /* IL CRONOMETRO NELL'ANGOLO DEL PIANO (02/11 sera: l'allenatore «non mi piace», al suo posto la foto del cronometro che Luca ha
    mandato, alla stessa misura, con il cronometro alla stessa distanza dal bordo in alto e da quello a destra - «il bordino sulla
