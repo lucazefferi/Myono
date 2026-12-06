@@ -258,12 +258,11 @@ class TheCardsUnderTheWeekTest {
     }
 
     @Test
-    @DisplayName("le due foto nuove hanno un nome nuovo, e il file c'e'")
+    @DisplayName("la foto del calendario ha il suo file; il cronometro, che non usa più nessuno (06/12), non c'è")
     void theNewPhotos() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        for (String photo : List.of("programma-calendario-scrivania.webp", "piano-cronometro-tavolo.webp")) {
-            assertThat(css).contains("url('/img/home/" + photo + "')");
-            assertThat(Path.of("src/main/resources/static/img/home", photo)).exists();
-        }
+        assertThat(css).contains("url('/img/home/programma-calendario-scrivania.webp')").doesNotContain("piano-cronometro-tavolo");
+        assertThat(Path.of("src/main/resources/static/img/home/programma-calendario-scrivania.webp")).exists();
+        assertThat(Path.of("src/main/resources/static/img/home/piano-cronometro-tavolo.webp")).doesNotExist();
     }
 }

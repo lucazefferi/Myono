@@ -33,7 +33,7 @@ class NothingIsBoldButTitlesTest {
             ".plan-line-name-input", ".nutrition-title", ".card-title-row h2, .card-title-row h3",
             ".agenda-sheet .agenda-sheet-title", ".plan-create-choice-title", ".plan-create-step-title",
             ".plan-create-exercise-summary-name", ".import-drop-title", ".hurt-choice-title", ".error-page h1, .error-page h2",
-            ".week-plan .next-planned-title", ".today-slide-name", ".week-head .week-head-title",
+            ".week-plan .next-planned-title", ".today-slide-name",
             "h2.home-section-title", ".plan-line-name select.plan-block-kind-name", ".plan-block-title-text",
             ".checkin-today-title",
             ".lp h1, .lp h2", ".lp h3", ".live-draft-title", ".live-today-title", ".start-card-name",

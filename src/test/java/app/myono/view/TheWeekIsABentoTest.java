@@ -32,8 +32,10 @@ class TheWeekIsABentoTest {
         String next = TemplatePages.element(main, "<section class=\"next-workout\"");
         assertThat(next).as("la sezione non e' una carta").isNotEmpty();
         assertThat(main).doesNotContain("class=\"card next-workout\"");
-        assertThat(next).contains("class=\"week-head\"").contains("class=\"week-head-title\"")
-                .contains("week-head-month").contains("week-panel-when");
+        assertThat(next).contains("class=\"week-head\"").contains("week-panel-when")
+                // Luca, 06/12, con la cattura barrata: «togli le scritte sopra e le date sotto e accorcia tutto»
+                .as("niente «La settimana», «Il mese» e date").doesNotContain("week-head-title").doesNotContain("week-head-month")
+                .doesNotContain("week-panel-range");
         assertThat(next).as("un'etichetta piccola e una frase, sui due comandi")
                 .contains("manual-entry-kicker").contains("manual-entry-what").contains("manual-entry-flag");
     }
@@ -42,8 +44,10 @@ class TheWeekIsABentoTest {
     @DisplayName("le tessere della settimana hanno il materiale del bento: fianco da due, filo di luce, ombra corta")
     void theTilesShareTheMaterial() throws IOException {
         String css = css();
-        int at = css.indexOf(".next-workout .week-head,");
-        assertThat(at).as("la testata e' nel gruppo del materiale").isPositive();
+        int at = css.indexOf(".next-workout .week-cycle,");
+        assertThat(at).as("le tessere sono nel gruppo del materiale").isPositive();
+        // Luca, 06/12: «togli il box che contiene le pastiglie questa settimana e le frecce laterali»
+        assertThat(css).as("la testata non e' piu' una tessera").doesNotContain(".next-workout .week-head,");
         String rule = css.substring(at, css.indexOf("}", at));
         assertThat(rule).contains(".next-workout .week-cycle").contains(".next-workout .week-panel > .week-strip")
                 .contains(".next-workout .record-tile.event-row > .record-open").contains(".next-commands .manual-entry-open")
@@ -86,11 +90,10 @@ class TheWeekIsABentoTest {
     }
 
     /**
-     * La settimana compatta (Luca, 02/11, mock B, e poi: <i>«la pastiglia e l'intervallo delle date formano un blocco unico
-     * che deve stare a metà strada tra il titolo sopra e il bordo della scheda inferiore»</i>). Misurato nel browser a 360 e a
-     * 402, sulla settimana di oggi, con il titolo a 17: il fondo del titolo a 39 dalla cima della testata, il blocco da 57 a 102, la testata alta
-     * 119 (era 131) - 18 punti sopra il blocco e 17 sotto; il centro delle frecce a 80, quello del blocco a 79,5; i giorni
-     * 107 (erano 131). Qui i numeri che lo fanno, chiesti alla cascata sulla catena vera.
+     * La settimana compatta. Dal 06/12 la testata e' la sola tessera del nome (Luca: <i>«togli le scritte sopra e le date sotto
+     * e accorcia tutto così occupa meno spazio»</i>): 8 punti sopra e sotto, alta 54 (era 136, e 131 prima del 02/11); le
+     * frecce con la cima a 9, alla stessa altezza della tessera, misurato in Chromium a 390. I giorni 107 (erano 131, 02/11).
+     * Qui i numeri che lo fanno, chiesti alla cascata sulla catena vera.
      */
     @Test
     @DisplayName("la testata compatta: il blocco della settimana a meta' fra titolo e bordo, le frecce sul suo centro")
@@ -100,25 +103,21 @@ class TheWeekIsABentoTest {
         List<Cascade.El> panel = Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
                 "section.next-workout", "div.week-carousel", "div.week-track", "section.week-panel");
         List<Cascade.El> head = with(panel, "div.week-head");
-        assertThat(css.winner(head, "padding-top", phone).value()).isEqualTo("8px");
-        assertThat(css.winner(head, "padding-bottom", phone).value()).isEqualTo("16px");
-        assertThat(css.winner(with(head, "div.week-head-row", "h3.week-head-title"), "font-size", phone).value())
-                .as("il titolo che si vede: `.card h3` batteva la regola del titolo, e il 20 del mock non si e' mai visto")
-                .isEqualTo("17px");
+        assertThat(css.winner(head, "padding-top", phone).value()).as("senza riquadro, niente rientro (06/12)").isEqualTo("0");
+        assertThat(css.winner(head, "padding-bottom", phone).value()).isEqualTo("0");
         List<Cascade.El> when = with(head, "p.week-panel-when");
-        assertThat(css.winner(when, "margin-top", phone).value()).isEqualTo("4px");
-        assertThat(css.winner(when, "flex-direction", phone).value()).as("la pastiglia sopra, l'intervallo sotto")
-                .isEqualTo("column");
+        assertThat(css.winner(when, "margin-top", phone).value()).isEqualTo("0");
         List<Cascade.El> arrow = Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
                 "section.next-workout", "div.week-carousel", "a.week-nav.week-nav-next");
-        assertThat(css.winner(arrow, "top", phone).value()).as("alla stessa altezza della tessera del nome").isEqualTo("57px");
+        assertThat(css.winner(arrow, "top", phone).value()).as("alla stessa altezza della tessera del nome").isEqualTo("0");
+        assertThat(css.winner(arrow, "right", phone).value()).as("sul filo delle tessere sotto, non piu' rientrate nel riquadro")
+                .isEqualTo("0");
         // La settimana di oggi e' una tessera scura con il bordo nell'accento e il raggio delle frecce (04/11, mock A).
         List<Cascade.El> name = with(with(head, "p.week-panel-when.week-panel-now"), "span.week-panel-name");
         assertThat(css.winner(name, "border-radius", phone).value()).isEqualTo("12px");
         assertThat(css.winner(name, "border-color", phone).value()).isEqualTo("var(--accent)");
         assertThat(css.winner(name, "background", phone).value()).as("scura, non piena nell'accento")
                 .isNotEqualTo("var(--accent)");
-        assertThat(css.winner(with(head, "p.week-panel-when"), "gap", phone).value()).isEqualTo("8px");
         assertThat(css.winner(arrow, "width", phone).value()).isEqualTo("36px");
         assertThat(css.winner(arrow, "height", phone).value()).isEqualTo("36px");
         List<Cascade.El> strip = with(panel, "ul.week-strip");
@@ -130,7 +129,7 @@ class TheWeekIsABentoTest {
     }
 
     /**
-     * Le foto nell'angolo delle due carte grandi, il cronometro del piano (02/11) e lo stacco di «Attività recenti» (03/11).
+     * Le foto nell'angolo delle due carte grandi, il calendario del piano (06/12; fino ad allora il cronometro del 02/11) e lo stacco di «Attività recenti» (03/11).
      * Luca, 03/11: <i>«La foto in attività recenti è troppo grossa, ridimensionala un pochino perché la sfumatura copre troppa
      * parte della card»</i> e <i>«tutte le immagini sfumate nelle card dell'applicazione devono avere le sfumature che
      * ricadono nello stesso punto orizzontalmente e, dove possibile, anche verticalmente, in base alla lunghezza della
@@ -161,8 +160,9 @@ class TheWeekIsABentoTest {
                     .startsWith("radial-gradient(ellipse 115% 125% at 100% 0%, #000 42%").endsWith("transparent 100%)");
             assertThat(photo.apply("-webkit-mask-image")).isEqualTo(photo.apply("mask-image"));
         }
-        assertThat(css.winner(plan, "--angolo-foto", phone).value()).isEqualTo("url('/img/home/piano-cronometro-tavolo.webp')");
-        assertThat(css.winner(plan, "aspect-ratio", phone, "::before").value()).isEqualTo("600 / 355");
+        assertThat(css.winner(plan, "--angolo-foto", phone).value()).isEqualTo("url('/img/home/programma-calendario-scrivania.webp')");
+        assertThat(css.winner(plan, "aspect-ratio", phone, "::before").value()).as("la foto del calendario (06/12)")
+                .isEqualTo("480 / 282");
         assertThat(css.winner(recent, "--angolo-foto", phone).value())
                 .isEqualTo("url('/img/home/attivita-stacco-intero.webp')");
         assertThat(css.winner(recent, "aspect-ratio", phone, "::before").value()).as("niente ritaglio").isEqualTo("2197 / 1536");

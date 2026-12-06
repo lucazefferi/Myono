@@ -12142,12 +12142,13 @@ body.is-dragging-session * {
 }
 /* Di quale settimana si tratta. Dentro il pannello, quindi scorre con le sue colonne e nessuno
    script deve tenerla in pari con quello che si sta guardando. */
-/* L'etichetta della settimana, che adesso e' due righe e una delle tre e' accesa.
+/* L'etichetta della settimana, e quella di oggi e' accesa.
 
    Era una micro-etichetta come tutte le altre, e su una striscia di sette colonne tutte uguali era
    l'unica cosa che dicesse in che settimana si fosse: "evidenzia maggiormente quale settimana e',
-   perche' mi sono confuso persino io che sono il founder". Il nome sopra, l'intervallo di giorni
-   sotto - un nome si legge di sfuggita e si scambia, "8 - 14 set" no. */
+   perche' mi sono confuso persino io che sono il founder". Fino al 06/12 sotto il nome c'era anche
+   l'intervallo dei giorni; tolto per accorciare la testata (Luca: «togli [...] le date sotto»), lo
+   dicono le sette colonne con i loro numeri. */
 .week-panel-when {
   margin: 0 0 4px;
   display: flex;
@@ -12171,16 +12172,6 @@ body.is-dragging-session * {
   border: 1px solid transparent;
   border-radius: 12px;
 }
-/* L'intervallo non e' maiuscolo e non e' spaziato: e' una data, e una data spaziata si legge peggio
-   di una data scritta normale. Cifre tabulari cosi' le tre settimane non ballano mentre si scorre. */
-.week-panel-range {
-  font-size: 11.5px;
-  font-weight: 400;
-  letter-spacing: .2px;
-  text-transform: none;
-  color: var(--mut2);
-  font-variant-numeric: tabular-nums;
-}
 /* Quella di oggi, accesa: una tessera e non solo un colore, perche' il colore da solo si perde fra sette colonne che sono
    gia' dell'accento, ed e' l'unica delle tre a portarla. Dal 04/11 scura con il bordo nell'accento, il fianco e l'ombra delle
    tessere e il raggio delle frecce accanto (Luca, sulla pastiglia piena: «È orribile mettilo in una card scura con bordo
@@ -12193,7 +12184,6 @@ body.is-dragging-session * {
   border-color: var(--accent);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
 }
-.week-panel-now .week-panel-range { color: var(--accent-text); }
 .week-panel-here .week-panel-when { color: var(--accent-text); }
 
 /* ---------- a che punto del viaggio ----------
@@ -18537,7 +18527,6 @@ label.error-page-menu {
 .nutrition-today > .nutrition-fold,
 .nutrition-actions > *,
 .nutrition-actions > #nutrition-coach > .box-comment,
-.next-workout .week-head,
 .next-workout .week-cycle,
 .next-workout .week-panel > .week-strip,
 .next-workout .record-tile.event-row > .record-open,
@@ -19612,27 +19601,18 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .next-workout > .btn.week-replan { margin: 0; }
 .next-workout .week-dates > .record-list { margin-top: 0; }
 
-/* La testata: «La settimana» e «Il mese» sopra, la settimana di oggi e il suo intervallo sotto, e le frecce ai due lati.
-   COMPATTA DAL 02/11 (Luca, mock B, e poi: «la pastiglia e l'intervallo delle date formano un blocco unico che deve stare a
-   meta' strada tra il titolo sopra e il bordo della scheda inferiore»): otto punti sopra il titolo, e il
-   blocco della pastiglia con l'intervallo centrato in colonna, con la stessa aria sopra e sotto (misurata nel browser,
-   docs/DECISIONI.md 2026-11-02 (34); TheWeekIsABentoTest). */
-.week-head { padding: 8px 16px 16px; }
-.week-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-/* Il titolo a 17, quello che si vede dal 02/11 e che il mock approvato mostrava: da quando il piano e' una carta, `.card h3`
-   (0,1,1) batteva il 22 scritto qui per `.week-head-title` (0,1,0), e il 20 del mock era scritto nello stesso modo. Con la
-   testata davanti la regola vince, e dice la misura vera. */
-.week-head .week-head-title { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 500; }
-.week-head-month { font-family: var(--cond); font-size: 12.5px; letter-spacing: 2px; text-transform: uppercase; }
-/* Quattro sopra: la riga del titolo e' gia' alta quanto il bersaglio di «Il mese», e sotto il titolo restano 14 punti d'aria.
-   Misurato a 360 e a 402: 18 fra il fondo del titolo e la tessera del nome, 17 fra l'intervallo e il bordo; testata 131 -> 119,
-   e 136 dal 04/11 con la tessera alta 36 e 8 punti fra lei e le date («la data sotto spostala di qualche pixel»). */
-.week-head .week-panel-when { margin: 4px 0 0; gap: 8px; }
+/* La testata: la tessera del nome della settimana, e le frecce ai due lati, sulla carta. CORTA DAL 06/12 (Luca, con la
+   cattura barrata: «togli le scritte sopra e le date sotto e accorcia tutto così occupa meno spazio», e poi «togli il box che
+   contiene le pastiglie questa settimana e le frecce laterali»): fino ad allora era una tessera, alta 136, con «La settimana» e
+   «Il mese» sopra e l'intervallo dei giorni sotto; ora e' la riga da 36 del nome e delle frecce, senza riquadro
+   (docs/DECISIONI.md 2026-12-06 (14); TheWeekIsABentoTest). */
+.week-head { padding: 0; }
+.week-head .week-panel-when { margin: 0; }
 /* Le frecce sono due tessere di bottone ai due lati della settimana, alla stessa altezza della tessera del nome (04/11):
-   36 punti tutte e tre, in fila, la cima a 57 dalla cima della testata. Fino al 04/11 erano centrate sul blocco nome piu'
-   date (a 62), quando il nome era una pastiglia piu' bassa. */
+   36 punti tutte e tre, in fila, in cima alla pista e sul filo delle tessere sotto. Fino al 06/12 a 57 dalla cima e rientrate
+   di 12, dentro il riquadro della testata. */
 .week-carousel .week-nav {
-  top: 57px;
+  top: 0;
   width: 36px;
   height: 36px;
   border-radius: 12px;
@@ -19640,8 +19620,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   background: var(--button-face);
   box-shadow: var(--button-bevel), var(--sign-edge), var(--shadow-tile);
 }
-.week-carousel .week-nav-prev { left: 12px; }
-.week-carousel .week-nav-next { right: 12px; }
 .week-carousel .week-nav .ico { width: 20px; height: 20px; }
 .week-panel > .week-strip { margin: 0; padding: 8px 8px; }
 /* I pannelli della pista sono alti uguali (la pista li stira), e la tessera dei giorni prende quello che resta: una settimana con
@@ -19935,8 +19913,8 @@ h2.home-section-title {
   mask-image: radial-gradient(ellipse 115% 125% at 100% 0%, #000 42%, rgba(0, 0, 0, .75) 58%, rgba(0, 0, 0, .4) 74%, rgba(0, 0, 0, .12) 88%, transparent 100%);
   pointer-events: none;
 }
-#sezione-programma { --angolo-foto: url('/img/home/piano-cronometro-tavolo.webp'); }
-#sezione-programma::before { aspect-ratio: 600 / 355; }
+#sezione-programma { --angolo-foto: url('/img/home/programma-calendario-scrivania.webp'); }
+#sezione-programma::before { aspect-ratio: 480 / 282; }
 #sezione-allenamenti { --angolo-foto: url('/img/home/attivita-stacco-intero.webp'); }
 #sezione-allenamenti::before { aspect-ratio: 2197 / 1536; }
 /* Il titolo bianco (02/11, Luca: «il titolo attività recenti deve essere bianco»): era bianco fuori dalla carta, e dentro
