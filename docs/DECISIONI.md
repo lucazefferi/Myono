@@ -1073,6 +1073,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (3) — «Fatto» ha la forma e il colore dei tasti della tastiera, non una pastiglia
 - 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, quando è nata, e il «+»
 - 2026-12-06 (6) — La pastiglia di oggi in «Questa settimana» apre la seduta del giorno
+- 2026-12-06 (7) — Sulla home gli avvisi stanno sotto la carta «Oggi»
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58997,3 +58998,18 @@ il tocco sul resto della tessera apre la «V» come prima (lo script salta i col
 **Cosa non si fa, di proposito.** Le pillole degli altri giorni non aprono niente: la richiesta è per oggi, e le sedute degli altri
 giorni sono sotto, nelle carte. E con la striscia sfogliata lontano da questa settimana le sedute di oggi non sono fra quelle lette:
 la pastiglia resta un disegno, invece di leggere ancora il database per una pagina che guarda un'altra settimana.
+## 2026-12-06 (7) — Sulla home gli avvisi stanno sotto la carta «Oggi»
+
+**Cosa c'era.** Gli avvisi della home - «Pesati oggi», «Finisci la configurazione», «Imposta il tuo piano», «Attenzione alle
+gambe», i referti nuovi, gli accordi cambiati, la disponibilità della settimana - stavano in cima, sopra la carta con la
+condizione: chi apriva l'app vedeva prima quello che manca e poi come sta. Luca: *«Confermo avvisi sotto alla scheda con
+condizione»*.
+
+**Cosa si fa.** Sulla home tutti gli avvisi stanno subito sotto «Oggi» (la carta con la condizione, la settimana, le calorie, il
+consiglio e la casella della domanda), nello stesso ordine di prima e a 16 l'uno dall'altro. Quelli del guscio (`setupBanners`)
+li disegna il telaio fuori dal `<main>` su ogni altra pagina; sulla home il controller dice `bannersBelowToday`, il telaio li
+salta e la pagina li chiama al suo posto con `layout :: setupBanners(true)`, lo stesso frammento. In cima restano il saluto, il
+benvenuto e le frasi di un invio appena fatto, che rispondono a quello che si è appena toccato. Prove: `TheNoticesSitUnderTodayTest`,
+e le tre prove degli avvisi della home che chiedono la loro carta dopo la fine di «Oggi».
+
+**Cosa non si fa, di proposito.** Sulle altre pagine gli avvisi restano in cima: lì non c'è una carta «Oggi» sotto cui metterli.

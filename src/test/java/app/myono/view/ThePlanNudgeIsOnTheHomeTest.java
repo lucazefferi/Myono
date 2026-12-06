@@ -26,8 +26,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class ThePlanNudgeIsOnTheHomeTest {
 
     @Test
-    @DisplayName("senza piano: il modulo POST sotto il saluto, con titolo, frase e bottone, prima di «Oggi»")
-    void theCardIsUnderTheGreeting() throws Exception {
+    @DisplayName("senza piano: il modulo POST con titolo, frase e bottone, sotto «Oggi»")
+    void theCardIsUnderToday() throws Exception {
         HomePages home = new HomePages();
         when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(true);
 
@@ -45,13 +45,8 @@ class ThePlanNudgeIsOnTheHomeTest {
                         + "Imposta il piano</button>")
                 // La carta intera preme il bottone: l'etichetta stesa sotto di lui lo nomina.
                 .containsPattern("<label class=\"nudge-card-hit\" for=\"imposta-piano-go\" aria-hidden=\"true\"></label>");
-        int greeting = page.indexOf("page-top-hero");
-        int card = form.start();
-        assertThat(greeting).as("il saluto").isPositive();
-        assertThat(card).as("subito dopo il saluto").isGreaterThan(greeting);
-        assertThat(page.substring(greeting, card)).as("niente in mezzo fuori dalla testata")
-                .doesNotContain("<section").doesNotContain("<form");
-        assertThat(card).as("sopra a «Oggi»").isLessThan(page.indexOf("id=\"sezione-oggi\""));
+        // Fino al 06/12 subito sotto il saluto e sopra «Oggi»; da allora con gli altri avvisi, sotto (TheNoticesSitUnderTodayTest).
+        assertThat(form.start()).as("sotto «Oggi» (06/12)").isGreaterThan(TheNoticesSitUnderTodayTest.endOfToday(page));
     }
 
     @Test

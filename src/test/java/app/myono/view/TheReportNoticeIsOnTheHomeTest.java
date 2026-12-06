@@ -49,7 +49,7 @@ class TheReportNoticeIsOnTheHomeTest {
                 .containsPattern("name=\"risposta\" value=\"dopo\"[^>]*>Accetto, lo faccio dopo<")
                 .containsPattern("name=\"risposta\" value=\"no\" formnovalidate[^>]*>Non ora<")
                 .contains("href=\"/privacy-policy\"");
-        assertThat(form.start()).as("sopra a «Oggi»").isLessThan(page.indexOf("id=\"sezione-oggi\""));
+        assertThat(form.start()).as("sotto «Oggi» (06/12)").isGreaterThan(TheNoticesSitUnderTodayTest.endOfToday(page));
     }
 
     @Test

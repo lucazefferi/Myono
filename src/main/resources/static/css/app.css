@@ -3915,6 +3915,8 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
   padding: 0 16px;
 }
 .setup-banners > .card { margin-top: 0; }
+/* Sulla home la pila sta dentro la pagina, sotto «Oggi» (06/12): la colonna e il rientro sono già quelli di .app-shell. */
+.app-shell > .setup-banners { max-width: none; margin: 16px 0 0; padding: 0; }
 .mt-24 { margin-top: 24px; }
 .lang-switch { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
 .lang-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }

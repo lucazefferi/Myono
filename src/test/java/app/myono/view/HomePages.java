@@ -138,8 +138,8 @@ final class HomePages {
     }
 
     /**
-     * Il modello che il controller vero riempie: gli avvisi della home si disegnano nel telaio, fuori dal
-     * {@code <main>}, quindi chi li guarda li legge da qui ({@code setupBanners}).
+     * Il modello che il controller vero riempie. Gli avvisi della home ({@code setupBanners}) dal 06/12 si disegnano nel
+     * {@code <main>}, sotto «Oggi»; chi guarda solo quali sono li legge anche da qui.
      */
     ExtendedModelMap model(Map<String, Object> flash, String... params) {
         ExtendedModelMap model = new ExtendedModelMap();

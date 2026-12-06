@@ -295,8 +295,8 @@ public class DashboardController {
         trace.leaveOn(request);
 
         model.addAttribute("displayName", user.displayName());
-        // «Imposta il tuo piano» (Luca, 02/11): la carta grande sotto il saluto, a chi non ha un piano aperto né una seduta
-        // scritta a mano ancora davanti, finché non la tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è
+        // «Imposta il tuo piano» (Luca, 02/11): la carta grande sotto «Oggi» (dal 06/12; era sotto il saluto), a chi non ha un
+        // piano aperto né una seduta scritta a mano ancora davanti, finché non la tocca e di nuovo sette giorni esatti dopo il tocco se il piano non c'è
         // ancora (PlanNudge). Una query: la riga dell'account e un EXISTS sui piani e uno sulle sedute. Letto solo dal template.
         // Il benvenuto (07/11, Welcome): finché c'è, «Imposta il tuo piano» no - due carte grandi per la stessa cosa.
         app.myono.service.Welcome.Card welcomeCard = welcome == null ? null : welcome.showsFor(user.id()).orElse(null);
@@ -870,6 +870,9 @@ public class DashboardController {
         // «Attenzione alle gambe» non è più un avviso di questa fila: è una carta sua, con «Va bene» (dashboard/index.html,
         // `gymNoticeToday`), perché si chiude invece di portare altrove (Davide, 20/11).
         model.addAttribute("setupBanners", List.copyOf(banners));
+        // Sulla home la pila sta sotto «Oggi» (06/12, Luca: «Confermo avvisi sotto alla scheda con condizione»): la disegna la
+        // pagina, e il telaio la salta.
+        model.addAttribute("bannersBelowToday", true);
     }
 
     /**
