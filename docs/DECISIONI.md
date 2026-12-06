@@ -59234,6 +59234,9 @@ toglievano senza perdere niente.
   preparate. Lo script `foto-carta.py` resta nella storia di git (l'ultimo commit che lo ha è quello prima di questo): se
   servono foto nuove si riprende da lì. I commenti di `app.css` che dicono «rifatte con la skill foto-carta» restano veri,
   e non si toccano.
+- **`scan` e `security-audit` restano tutte e due, con due ruoli** (Luca, *«ma scan e security audit non sono simili?»*):
+  `scan` per il giro periodico completo, `security-audit` per l'analisi di sicurezza profonda; dentro un giro di `scan` la
+  parte sicurezza segue la procedura di `security-audit`, e i finding vanno nel registro dello scan.
 - **Restano** `controllo-ui`, `rilascio`, `scan`, `security-audit` e `short-content-setting`. `strategia-marketing` (il
   copy, sul ramo `da-fare-reel-abc` dal 26/11) e `hook-generator` entrano con il loro giro.
 

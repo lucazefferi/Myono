@@ -7,6 +7,12 @@ description: Lo scan di produzione di Myono, da zero e a giri - sicurezza (OWASP
 
 Il testo qui sotto è il prompt di Luca del 23/09, con i nomi dei file di oggi e tre note in fondo.
 
+**`scan` e `security-audit` hanno due ruoli** (Luca, 06/12). `scan` è il giro periodico completo: sicurezza, soldi, dati,
+memoria, query, wrapper mobile, codice morto, con il registro e il memo. `security-audit` è l'analisi di sicurezza
+profonda, quando serve. Dentro un giro di `scan`, **la parte sicurezza si fa con la procedura di `security-audit`**
+(ricognizione, caccia, verifica): i suoi finding entrano nel registro `SCAN-PRODUZIONE.md` come le altre voci, così la
+stessa cosa non si cerca due volte con due metodi.
+
 Scan di produzione di Myono, DA ZERO e ITERATIVO. Obiettivo: trovare tutto ciò che rende l'app
 non pronta per la produzione o che può costarci caro — sicurezza (OWASP Top 10 e oltre), soldi,
 dati, memoria, configurazione, query, wrapper mobile — e togliere il codice morto.
