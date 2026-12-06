@@ -71,11 +71,13 @@ class TheStartPageTest {
 
     /**
      * Luca, 08/11, con la pagina delle sue schede: <i>«Nuova scheda deve essere la prima voce e metti una separazione tra le
-     * schede create dall'utente e le schede create da Myono»</i>. «Nuova scheda» era in fondo, e le schede tutte in una fila.
+     * schede create dall'utente e le schede create da Myono»</i>. Dal 06/12 la separazione è il filtro in cima e l'etichetta
+     * sulla carta (<i>«Le scritte create da te ecc non mi piace, fai tutto in stile più mobile»</i>, poi <i>«Entrambe filtro in
+     * cima ed etichetta sulla carta»</i>): niente titoli fra i gruppi, l'ordine resta.
      */
     @Test
-    @DisplayName("«Nuova scheda» in cima, poi create da te, create da Myono e importate, ognuna con il suo titolo")
-    void newFirstThenMineThenMyonoThenImported() {
+    @DisplayName("«Nuova scheda» in cima, il filtro, poi le tue, quelle di Myono e le importate, con la loro etichetta")
+    void newFirstThenTheFilterThenMineThenMyonoThenImported() {
         TrainingPlanView shape = GymPages.forzaA();
         TrainingPlanView mine = gym("Spinta");
         TrainingPlanView written = new TrainingPlanView(UUID.randomUUID(), "Test di forza", null, shape.exercises(),
@@ -86,15 +88,29 @@ class TheStartPageTest {
                 null), null, Map.of()), "data-start-panel=\"STRENGTH\"");
 
         int nuova = gym.indexOf("href=\"/plans/new?sport=STRENGTH\"");
-        int tue = gym.indexOf(">Create da te<");
+        int filtro = gym.indexOf("class=\"start-filter\"");
         int spinta = gym.indexOf(">Spinta<");
-        int sue = gym.indexOf(">Create da Myono<");
         int test = gym.indexOf(">Test di forza<");
-        int importate = gym.indexOf(">Importate<");
         int foto = gym.indexOf(">Dalla palestra<");
-        assertThat(nuova).as("«Nuova scheda» c'è").isPositive();
-        assertThat(List.of(nuova, tue, spinta, sue, test, importate, foto)).as("in quest'ordine").isSorted()
-                .doesNotContain(-1);
+        assertThat(List.of(nuova, filtro, spinta, test, foto)).as("in quest'ordine").isSorted().doesNotContain(-1);
+        assertThat(gym).as("i titoli fra i gruppi non ci sono più").doesNotContain("start-group")
+                .doesNotContain(">Create da te<");
+        assertThat(gym).as("il filtro: tutte, e ogni origine con quante")
+                .containsPattern("value=\"all\" checked[^>]*>\\s*<span>Tutte</span>")
+                .containsPattern("value=\"mine\"[^>]*><span>Mie</span><small>1</small>")
+                .containsPattern("value=\"app\"[^>]*><span>Myono</span><small>1</small>")
+                .containsPattern("value=\"imported\"[^>]*><span>Importate</span><small>1</small>");
+        assertThat(gym.substring(spinta, test)).as("le tue senza etichetta").doesNotContain("start-origin");
+        assertThat(gym.substring(test, foto)).as("quella di Myono").contains("start-origin is-app\">Myono<");
+        assertThat(gym.substring(foto)).as("l'importata").contains(">Importata<");
+    }
+
+    @Test
+    @DisplayName("con le schede di un'origine sola il filtro non c'è")
+    void noFilterForOneOrigin() {
+        String gym = TemplatePages.element(page(StartChoice.of(List.of(gym("Spinta"), gym("Tirata")), Map.of(), NOW, null,
+                null), null, Map.of()), "data-start-panel=\"STRENGTH\"");
+        assertThat(gym).contains(">Spinta<").doesNotContain("start-filter");
     }
 
     /**

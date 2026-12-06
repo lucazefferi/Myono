@@ -156,6 +156,11 @@ button.live-stop-line {
   line-height: 1.2;
 }
 .start-card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Con l'etichetta dell'origine le etichette possono essere due («Importata» e «Tocca a lei»), e a 360 il nome restava «Sche…»
+   (06/12, cattura): le etichette vanno a capo sotto il nome quando non ci stanno, e il nome si taglia solo se da solo è più
+   lungo della riga. */
+.start-card-name { flex-wrap: wrap; row-gap: 8px; }
+.start-card-name .start-card-title { flex: 0 1 auto; max-width: 100%; }
 .start-card-ico { display: inline-flex; flex: 0 0 auto; color: var(--accent-text); }
 .start-card-ico .ico { display: block; width: 20px; height: 20px; }
 .start-tag {
@@ -236,16 +241,48 @@ button.live-stop-line {
 }
 .start-new:hover { text-decoration: none; border-color: var(--accent-line); }
 .start-new .ico { display: block; width: 18px; height: 18px; }
-/* I due gruppi di schede, quelle dell'atleta e quelle di Myono (08/11, V220): un titolo in condensato come i conti delle
-   carte, staccato dal gruppo di sopra. */
-.start-group {
-  margin: 16px 4px 0;
-  color: var(--mut2);
-  font-family: var(--cond);
-  font-size: 12.5px;
-  font-weight: 400;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+/* Il filtro delle schede (06/12, mock approvato: «Entrambe filtro in cima ed etichetta sulla carta»): una fila di pastiglie in
+   una pista, la scelta piena nell'accento, il numero accanto alla parola. A nascondere le carte è :has() sul pannello: senza
+   (o senza script, dove i radio si vedono lo stesso) le schede ci sono tutte, che è la pagina di prima. */
+.start-filter {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.start-filter-pill {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  border-radius: 999px;
+  color: var(--mut);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.start-filter-pill input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.start-filter-pill small { opacity: .7; font-size: 12px; }
+.start-filter-pill:has(input:checked) { background: var(--accent); color: var(--on-accent); }
+.start-filter-pill:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.start-panel:has(.start-filter input[value="mine"]:checked) .start-card[data-origin]:not([data-origin="mine"]),
+.start-panel:has(.start-filter input[value="app"]:checked) .start-card[data-origin]:not([data-origin="app"]),
+.start-panel:has(.start-filter input[value="imported"]:checked) .start-card[data-origin]:not([data-origin="imported"]) {
+  display: none;
+}
+/* L'etichetta dell'origine accanto al nome: «Myono» nell'accento, «Importata» nel colore di dettaglio. Le schede dell'atleta
+   non ne hanno: sono la regola, le altre l'eccezione. */
+.start-tag.start-origin.is-imported {
+  background: color-mix(in srgb, var(--accent-2) 18%, transparent);
+  color: var(--accent-2);
 }
 
 /* Senza il pie' di pagina (Luca, 24/10: «Il footer non si deve vedere») e senza INIZIA (26/10) sotto all'ultima carta non

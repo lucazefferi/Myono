@@ -1070,7 +1070,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (1) — L'impostazione della scheda ragiona a basso, gli esercizi restano a medio
 - 2026-12-06 (2) — La proposta di più schede mostra gli esercizi come quella di una scheda sola
 - 2026-12-06 (3) — «Fatto» ha la forma e il colore dei tasti della tastiera, non una pastiglia
-- 2026-12-06 (4) — «Scegli la scheda»: create da te, create da Myono, importate, e quando è nata
+- 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, e quando è nata
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58920,7 +58920,7 @@ tutti e due, e la posizione appena sopra la tastiera, a destra. Prova: `TheKeybo
 **Cosa non si fa, di proposito.** Gboard su molti Android colora i tasti dallo sfondo del telefono (Material You), e la pagina
 non può saperlo: il grigio è quello neutro della cattura. E non prende il colore del tasto d'invio, che su Gboard cambia con il
 campo: il tasto si legge come uno dei tasti delle lettere, che sono la maggior parte.
-## 2026-12-06 (4) — «Scegli la scheda»: create da te, create da Myono, importate, e quando è nata
+## 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, e quando è nata
 
 **Cosa c'era.** Dall'08/11 le schede stavano in due gruppi, «Le tue schede» e «Scritte da Myono» (V220), e una scheda letta da
 una foto finiva fra quelle dell'atleta: da dove venisse non lo registrava nessuno. Della data non si vedeva niente, anche se
@@ -58928,17 +58928,24 @@ una foto finiva fra quelle dell'atleta: da dove venisse non lo registrava nessun
 te" "creata da myono" "importata" anche data e ora di creazione»*, e poi i nomi: *«create da te, create da Myono,
 importate»*.
 
-**Cosa si fa.** Tre gruppi, in quest'ordine: «Create da te», «Create da Myono», «Importate». Sotto l'ultima volta, ogni carta
+**Cosa si fa.** Tre origini, in quest'ordine: le schede dell'atleta, quelle di Myono, le importate. I titoli fra i gruppi sono
+durati poche ore: Luca, con le catture, *«Le scritte create da te ecc non mi piace, fai tutto in stile più mobile»*, e fra i due
+mock (un filtro in cima, un'etichetta sulla carta) *«Entrambe filtro in cima ed etichetta sulla carta»*. Quindi in cima una pista
+di pastiglie, «Tutte», «Mie», «Myono», «Importate», ognuna col numero, solo quando le origini sono almeno due; e accanto al nome
+un'etichetta «Myono» (accento) o «Importata» (dettaglio), mentre le schede dell'atleta non ne hanno. Il filtro sono radio senza
+modulo, e a nascondere le carte è il foglio di stile (`:has()` sul pannello, `live.css`): senza script o senza `:has()` si vedono
+tutte, cioè la pagina di prima. In Galassia la pastiglia accesa è vetro, come gli altri pieni. Con due etichette il nome restava
+«Sche…» a 360: le etichette vanno a capo sotto il nome quando non ci stanno. Sotto l'ultima volta, ogni carta
 dice «Creata il 6 dic 2026 alle 01:08», nel fuso e nella lingua dell'atleta (`when.format`). Importata è una colonna nuova,
 `training_plans.imported` (V275): dopo una foto letta il controller mette nel modulo un campo nascosto (`gymImported` per la
 palestra, `PlanBlocksForm.imported` per i blocchi, che resta anche dopo un rifiuto), e il servizio segna la scheda con
 `markImported()` quando nasce. Una scheda con la spiegazione di Myono resta di Myono anche se il campo arriva. La vista della
 scheda porta `imported` e `createdAt` (`TrainingPlanView`), letti dove si legge la libreria. Prove: `StartChoiceTest.threeOrigins`,
-`TheStartPageTest`, `AMyonoCardIsLikeAnEditorCardTest.aPhotographedCardIsImported`,
+`TheStartPageTest` (il filtro, le etichette, nessun filtro con un'origine sola; il filtro provato col dito nelle catture), `AMyonoCardIsLikeAnEditorCardTest.aPhotographedCardIsImported`,
 `ABlockScheduleIsSavedWholeTest.aPhotographedScheduleIsImported`, e il campo nascosto in `ANewPlanHasThreeWaysTest`.
 
 **Cosa non si fa, di proposito.** Le schede fotografate prima del 06/12 non diventano importate: nessuna riga lo dice, e
-indovinarlo dal nome o dalla forma metterebbe nel gruppo sbagliato schede scritte a mano. Restano fra «Create da te». Il campo
+indovinarlo dal nome o dalla forma metterebbe nel gruppo sbagliato schede scritte a mano. Restano fra le «Mie». Il campo
 nascosto lo scrive il mittente: decide solo il gruppo in cui la scheda si vede, nessun permesso e nessun dato di un altro
 dipende da lui, quindi non serve tenerlo sul server fra la lettura e il salvataggio. E la data è quella di nascita, non
 dell'ultima modifica: una scheda cambiata ieri resta nata quando è nata.

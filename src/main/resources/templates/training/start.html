@@ -167,19 +167,42 @@
                     <span class="start-play" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('play')}"></span></span>
                 </a>
 
+                <!--/* Il filtro in cima (06/12, Luca: «Le scritte create da te ecc non mi piace, fai tutto in stile più mobile», poi
+                     «Entrambe filtro in cima ed etichetta sulla carta»): una fila di pastiglie, Tutte e le origini che hanno
+                     schede, con quante; toccata, l'elenco mostra solo quelle. Sono radio senza modulo, e a nascondere è il foglio
+                     di stile (live.css, «Il filtro delle schede»): senza script, o senza :has(), si vedono tutte. C'è solo con
+                     due origini o più: con una sola filtrerebbe il niente. */-->
+                <!--/* th:with su un blocco intorno: sullo stesso tag th:if (300) viene prima di th:with (600). */-->
+                <th:block th:with="kinds=${(#lists.isEmpty(discipline.mine()) ? 0 : 1)
+                                         + (#lists.isEmpty(discipline.fromMyono()) ? 0 : 1)
+                                         + (#lists.isEmpty(discipline.imported()) ? 0 : 1)}">
+                <div class="start-filter" th:if="${kinds > 1}" role="radiogroup" th:attr="aria-label=#{live.choice.filter}">
+                    <label class="start-filter-pill"><input type="radio" th:name="'origine-' + ${sport}" value="all" checked><span
+                           th:text="#{live.choice.group.all}">All</span></label>
+                    <th:block th:each="origin : ${ {'mine', 'app', 'imported'} }"
+                              th:with="group=${origin == 'mine'} ? ${discipline.mine()}
+                                      : (${origin == 'app'} ? ${discipline.fromMyono()} : ${discipline.imported()})">
+                    <label class="start-filter-pill" th:unless="${#lists.isEmpty(group)}"><input type="radio"
+                           th:name="'origine-' + ${sport}" th:value="${origin}"><span
+                           th:text="#{'live.choice.group.' + ${origin}}">Mine</span><small th:text="${group.size()}">2</small></label>
+                    </th:block>
+                </div>
+                </th:block>
+
                 <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. Prima quelle scritte
-                     dall'atleta, poi quelle di Myono, poi quelle lette da una foto, ognuna con il suo titolo (Luca, 08/11: «metti
-                     una separazione tra le schede create dall'utente e le schede create da Myono»; V220; e 06/12, V275: «create da
-                     te, create da Myono, importate»). */-->
+                     dall'atleta, poi quelle di Myono, poi quelle lette da una foto (Luca, 08/11: «metti una separazione tra le
+                     schede create dall'utente e le schede create da Myono»; V220; e 06/12, V275). La separazione dal 06/12 è
+                     un'etichetta accanto al nome, «Myono» o «Importata», e il filtro qui sopra: i titoli fra i gruppi non ci
+                     sono più. */-->
                 <th:block th:each="origin : ${ {'mine', 'app', 'imported'} }"
                           th:with="group=${origin == 'mine'} ? ${discipline.mine()}
                                   : (${origin == 'app'} ? ${discipline.fromMyono()} : ${discipline.imported()})">
-                <h3 class="start-group" th:unless="${#lists.isEmpty(group)}"
-                    th:text="#{'live.choice.group.' + ${origin}}">Created by you</h3>
-                <a class="plan-create-choice-card start-card" th:each="option : ${group}"
+                <a class="plan-create-choice-card start-card" th:each="option : ${group}" th:attr="data-origin=${origin}"
                    th:href="@{/plans/{id}(id=${option.plan().id()})}">
                     <span class="start-card-body">
                         <span class="start-card-name"><span class="start-card-title" th:text="${option.plan().name()}">Legs</span><span
+                              class="start-tag start-origin" th:if="${origin != 'mine'}" th:classappend="'is-' + ${origin}"
+                              th:text="#{'live.choice.tag.' + ${origin}}">Myono</span><span
                               class="start-tag" th:if="${option.isDue()}" th:text="#{live.choice.due}">Up next</span><span
                               class="start-tag" th:if="${option.isToday()}" th:text="#{live.choice.ofToday}">Today</span></span>
                         <span class="start-card-meta"><th:block
