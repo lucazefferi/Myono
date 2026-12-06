@@ -119,6 +119,14 @@ public class TrainingPlan {
     private boolean myonoWrote;
 
     /**
+     * Se è nata da una foto letta (06/12, V275): «Scegli la scheda» la mette fra le importate, sotto quelle dell'atleta e quelle
+     * di Myono (Luca: <i>«suddivisione "creata da te" "creata da myono" "importata"»</i>). Falsa per le schede di prima del
+     * 06/12, di cui nessuno sapeva da dove venissero.
+     */
+    @Column(name = "imported", nullable = false)
+    private boolean imported;
+
+    /**
      * Cascade and orphan removal, so deleting a plan takes its exercises with it without a second
      * statement anyone could forget. Eager because a plan is never useful without its exercises and
      * is always rendered whole — a lazy list here would only produce a lazy-loading error the
@@ -195,6 +203,21 @@ public class TrainingPlan {
     /** Se l'ha scritta Myono. */
     public boolean isMyonoWrote() {
         return myonoWrote;
+    }
+
+    /** Nata da una foto letta (V275). */
+    public void markImported() {
+        this.imported = true;
+    }
+
+    /** Se è nata da una foto letta. */
+    public boolean isImported() {
+        return imported;
+    }
+
+    /** Quando è nata: il giorno e l'ora che «Scegli la scheda» dice sotto il nome (06/12). */
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     public TrainingPlan(UUID id, UUID userId, String name) {

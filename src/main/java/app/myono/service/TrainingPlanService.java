@@ -481,6 +481,10 @@ public class TrainingPlanService {
         }
         TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", TextLimits.PLAN_NAME),
                 sport);
+        if (form.isImported()) {
+            // Letta da una foto (06/12, V275): fra le importate di «Scegli la scheda».
+            plan.markImported();
+        }
         for (ParsedBlock block : parsed) {
             block.writeOn(plan.addBlock(ids.newId(), block.kind()), ids);
         }
@@ -944,6 +948,9 @@ public class TrainingPlanService {
         if (plan.getSummary() != null) {
             // Il perché c'è solo quando l'ha scritta Myono (la creazione guidata «Me la scrive Myono»): sua (V220).
             plan.markWrittenByMyono();
+        } else if (form.isImported()) {
+            // Letta da una foto (06/12, V275): fra le importate di «Scegli la scheda». Una scheda di Myono resta sua.
+            plan.markImported();
         }
         int addedExercises = 0;
         // I chili dell'ultima volta della scheda di Myono, letti una volta per esercizio (sotto).
@@ -1818,7 +1825,7 @@ public class TrainingPlanService {
     private static TrainingPlanView toView(TrainingPlan plan) {
         return new TrainingPlanView(plan.getId(), plan.getName(), plan.getSummary(),
                 plan.getExercises().stream().map(TrainingPlanService::toView).toList(),
-                plan.totalSets(), plan.getSport(), List.of(), plan.isMyonoWrote());
+                plan.totalSets(), plan.getSport(), List.of(), plan.isMyonoWrote(), plan.isImported(), plan.getCreatedAt());
     }
 
     /** La scheda con i blocchi, quando e' fatta di blocchi: la pagina della scheda e la libreria. */
@@ -1834,7 +1841,7 @@ public class TrainingPlanService {
                                         set.getReps(), set.getWeightKg()))
                                 .toList(), block.getRecoveryMeasure(), block.getCatalogId(),
                         links.englishName(block.getCatalogId()), block.getTiming())).toList(),
-                plan.isMyonoWrote());
+                plan.isMyonoWrote(), plan.isImported(), plan.getCreatedAt());
     }
 
     /**

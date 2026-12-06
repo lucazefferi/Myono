@@ -1051,6 +1051,7 @@ informativo senza vendor lock-in.
 > «In programma» della Home. Solo in chat, nessuna carta nuova. `docs/DECISIONI.md`, 2026-11-08 (7).
 > **[v4.513] (2026-11-08)** **«Scegli la scheda»: «+ Nuova scheda» è la prima voce**, e sotto le schede stanno in due
 > gruppi, «Le tue schede» e «Scritte da Myono» (`training_plans.myono_wrote`, V220). `docs/DECISIONI.md`, 2026-11-08 (6).
+> *Dal 06/12 ([v4.730]) i gruppi sono tre, «Create da te», «Create da Myono» e «Importate», e ogni carta dice quando è nata.*
 > **[v4.512] (2026-11-08)** **Una palestra aggiunta dal coach, o nata da un test segnato a mano e sostituito, prende la
 > prossima scheda del piano**: la scheda dopo quella dell'ultima palestra, nell'ordine in cui le schede sono spuntate, senza
 > quella del test di forza. Senza un piano con delle schede resta senza scheda. **E «domenica niente palestra» si dice anche in
@@ -1300,6 +1301,10 @@ informativo senza vendor lock-in.
 > **[v4.729] (2026-12-06)** **«Fatto» ha la forma e il colore dei tasti della tastiera**, non è più una pastiglia: su Android il
 > tasto grigio arrotondato di Gboard con la scritta chiara, sull'iPhone il tasto grigio arrotondato; bianchi quando il telefono è
 > in chiaro (`docs/DECISIONI.md`, 2026-12-06 (3)).
+> **[v4.730] (2026-12-06)** **«Scegli la scheda» divide le schede in tre gruppi, «Create da te», «Create da Myono» e
+> «Importate»** (era «Le tue schede» e «Scritte da Myono», [v4.513]), **e ogni carta dice il giorno e l'ora in cui è nata**
+> («Creata il 6 dic 2026 alle 01:08», nel fuso dell'atleta). Importata è una scheda nata da una foto letta, dal 06/12
+> (`training_plans.imported`, V275): quelle fotografate prima restano fra «Create da te» (`docs/DECISIONI.md`, 2026-12-06 (4)).
 > **[v4.686] (2026-12-03)** **Nelle pillole di «Questa settimana» c'è la sagoma dell'allenamento del giorno**, fatto o in
 > programma, al posto dell'archetto sotto, piccola e nel colore opposto alla pillola (rosa sui giorni passati, azzurra su oggi);
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno

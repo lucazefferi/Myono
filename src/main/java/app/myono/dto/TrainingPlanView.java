@@ -1,5 +1,6 @@
 package app.myono.dto;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,14 +24,22 @@ import app.myono.model.SportType;
  * @param totalSets how many sets this schedule holds in total, for the library card
  * @param blocks    i blocchi in ordine, dove letti; vuoto per la palestra e dove non servono
  * @param myonoWrote se l'ha scritta Myono (V220): «Scegli la scheda» la mette fra le sue
+ * @param imported   se è nata da una foto letta (V275): «Scegli la scheda» la mette fra le importate
+ * @param createdAt  quando è nata, il giorno e l'ora che «Scegli la scheda» dice sotto il nome; null dove non letta
  */
 public record TrainingPlanView(UUID id, String name, String summary,
         List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks,
-        boolean myonoWrote) {
+        boolean myonoWrote, boolean imported, Instant createdAt) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public TrainingPlanView {
         blocks = blocks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(blocks));
         exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
+    }
+
+    /** Senza sapere se è importata né quando è nata: chi non mostra «Scegli la scheda». */
+    public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets,
+            SportType sport, List<PlanBlockView> blocks, boolean myonoWrote) {
+        this(id, name, summary, exercises, totalSets, sport, blocks, myonoWrote, false, null);
     }
 
     /** Senza sapere chi l'ha scritta: come fino al 08/11, una scheda dell'atleta. */

@@ -168,12 +168,14 @@
                 </a>
 
                 <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. Prima quelle scritte
-                     dall'atleta, poi quelle di Myono, ognuna con il suo titolo (Luca, 08/11: «metti una separazione tra le schede
-                     create dall'utente e le schede create da Myono»; V220). */-->
-                <th:block th:each="mine : ${ {true, false} }"
-                          th:with="group=${mine} ? ${discipline.mine()} : ${discipline.fromMyono()}">
+                     dall'atleta, poi quelle di Myono, poi quelle lette da una foto, ognuna con il suo titolo (Luca, 08/11: «metti
+                     una separazione tra le schede create dall'utente e le schede create da Myono»; V220; e 06/12, V275: «create da
+                     te, create da Myono, importate»). */-->
+                <th:block th:each="origin : ${ {'mine', 'app', 'imported'} }"
+                          th:with="group=${origin == 'mine'} ? ${discipline.mine()}
+                                  : (${origin == 'app'} ? ${discipline.fromMyono()} : ${discipline.imported()})">
                 <h3 class="start-group" th:unless="${#lists.isEmpty(group)}"
-                    th:text="${mine} ? #{live.choice.group.mine} : #{live.choice.group.myono}">Your schedules</h3>
+                    th:text="#{'live.choice.group.' + ${origin}}">Created by you</h3>
                 <a class="plan-create-choice-card start-card" th:each="option : ${group}"
                    th:href="@{/plans/{id}(id=${option.plan().id()})}">
                     <span class="start-card-body">
@@ -187,6 +189,10 @@
                               th:classappend="${option.isDue()} ? 'is-due'"
                               th:text="#{live.choice.last.when(${option.daysAgo()})}">8 days ago</b></th:block><span
                               th:if="${option.daysAgo() == null}" th:text="#{live.choice.last.never}">Never done</span></span>
+                        <!--/* Il giorno e l'ora in cui è nata (06/12, Luca: «anche data e ora di creazione»), nel fuso dell'atleta. */-->
+                        <span class="start-card-last start-card-made" th:if="${option.plan().createdAt() != null}"><span
+                              th:replace="~{fragments/icons :: icon('calendar')}"></span><span
+                              th:text="#{live.choice.created(${when.format(option.plan().createdAt(), 'd MMM yyyy')}, ${when.format(option.plan().createdAt(), 'HH:mm')})}">Created 6 Dec 2026 at 01:08</span></span>
                     </span>
                     <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
                 </a>

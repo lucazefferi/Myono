@@ -187,4 +187,26 @@ class StartChoiceTest {
         assertThat(StartChoice.Scope.GYM.showsToday(SportType.TRAINING)).isTrue();
         assertThat(StartChoice.Scope.GYM.showsToday(SportType.RUNNING)).isFalse();
     }
+
+    /**
+     * Luca, 06/12: <i>«suddivisione "creata da te" "creata da myono" "importata"»</i>. Una scheda letta da una foto non sta
+     * più fra quelle dell'atleta; una di Myono resta di Myono.
+     */
+    @Test
+    @DisplayName("le schede si dividono in create dall'atleta, da Myono e importate")
+    void threeOrigins() {
+        TrainingPlanView shape = GymPages.forzaA();
+        TrainingPlanView mine = gym("Spinta");
+        TrainingPlanView myono = new TrainingPlanView(UUID.randomUUID(), "Di Myono", null, shape.exercises(),
+                shape.totalSets(), SportType.STRENGTH, List.of(), true, false, null);
+        TrainingPlanView photo = new TrainingPlanView(UUID.randomUUID(), "Dalla foto", null, shape.exercises(),
+                shape.totalSets(), SportType.STRENGTH, List.of(), false, true, null);
+
+        StartChoice.Discipline gym = of(StartChoice.of(List.of(photo, myono, mine), Map.of(), NOW, null, null),
+                SportType.STRENGTH);
+
+        assertThat(gym.mine()).extracting(option -> option.plan().name()).containsExactly("Spinta");
+        assertThat(gym.fromMyono()).extracting(option -> option.plan().name()).containsExactly("Di Myono");
+        assertThat(gym.imported()).extracting(option -> option.plan().name()).containsExactly("Dalla foto");
+    }
 }

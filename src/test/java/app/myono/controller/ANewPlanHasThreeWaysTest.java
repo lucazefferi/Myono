@@ -291,8 +291,11 @@ class ANewPlanHasThreeWaysTest {
                 .as("il nome si chiede: vuoto e obbligatorio").containsPattern("<input type=\"text\" name=\"name\"[^>]*required")
                 .doesNotContainPattern("name=\"name\"[^>]*value=\"[^\"]+\"")
                 .contains("Crea scheda");
-        assertThat(TemplatePages.element(GymPages.newPage(new GymPages.Server().newPlan(null)), "data-plan-create-wizard"))
-                .as("senza foto si parte dal primo passo").doesNotContain("data-plan-create-start");
+        assertThat(wizard).as("letta da una foto: la scheda nasce fra le importate (06/12)")
+                .contains("<input type=\"hidden\" name=\"imported\" value=\"true\">");
+        String blank = TemplatePages.element(GymPages.newPage(new GymPages.Server().newPlan(null)), "data-plan-create-wizard");
+        assertThat(blank).as("senza foto si parte dal primo passo").doesNotContain("data-plan-create-start");
+        assertThat(blank).as("e la scheda è dell'atleta").doesNotContain("name=\"imported\"");
     }
 
     /**
@@ -427,6 +430,7 @@ class ANewPlanHasThreeWaysTest {
         assertThat(read.controller.importBlocks("SWIMMING", photos, ok, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?sport=SWIMMING#blocchi");
         assertThat(flash(ok)).containsEntry("blocksTyped", form).containsEntry("blocksScanned", true);
+        assertThat(form.isImported()).as("letta da una foto: la scheda nasce fra le importate (06/12)").isTrue();
         org.mockito.Mockito.verifyNoInteractions(read.plans);
 
         GymPages.Server unreadable = new GymPages.Server();
@@ -448,7 +452,8 @@ class ANewPlanHasThreeWaysTest {
         back.put("blocksScanned", true);
         new GymPages.Server().newPlan("SWIMMING", null, back);
         assertThat(TemplatePages.main("plan/new", back)).contains("Letta dalla foto")
-                .contains("action=\"/plans/new/blocks\"").contains("data-plan-create-start=\"2\"");
+                .contains("action=\"/plans/new/blocks\"").contains("data-plan-create-start=\"2\"")
+                .contains("<input type=\"hidden\" name=\"imported\" value=\"true\">");
     }
 
     /** Un «Crea scheda» rifiutato torna al passo «Scheda» del suo sport, com'era scritto e con la frase (09/10). */

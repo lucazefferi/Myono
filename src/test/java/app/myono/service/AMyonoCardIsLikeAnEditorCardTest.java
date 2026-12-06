@@ -134,4 +134,26 @@ class AMyonoCardIsLikeAnEditorCardTest {
         form.setExercises(List.of(bench));
         return form;
     }
+
+    /**
+     * Luca, 06/12: <i>«suddivisione "creata da te" "creata da myono" "importata"»</i>. Il modulo riempito da una foto porta
+     * il campo nascosto {@code imported}, e la scheda nasce importata; senza, è dell'atleta; con la spiegazione di Myono
+     * resta di Myono anche se il campo arriva.
+     */
+    @Test
+    @DisplayName("una scheda letta da una foto nasce importata; una di Myono resta di Myono")
+    void aPhotographedCardIsImported() {
+        app.myono.dto.PlanSaveForm photographed = form(null);
+        photographed.setImported(true);
+        assertThat(service.createStarted(athlete, photographed)).isPresent();
+        app.myono.dto.PlanSaveForm myono = form("Perché questa scheda.");
+        myono.setImported(true);
+        assertThat(service.createStarted(athlete, myono)).isPresent();
+        assertThat(service.createStarted(athlete, form(null))).isPresent();
+
+        ArgumentCaptor<TrainingPlan> saved = ArgumentCaptor.forClass(TrainingPlan.class);
+        verify(plans, org.mockito.Mockito.times(3)).save(saved.capture());
+        assertThat(saved.getAllValues()).extracting(TrainingPlan::isImported).containsExactly(true, false, false);
+        assertThat(saved.getAllValues()).extracting(TrainingPlan::isMyonoWrote).containsExactly(false, true, false);
+    }
 }

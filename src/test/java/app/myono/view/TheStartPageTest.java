@@ -74,22 +74,54 @@ class TheStartPageTest {
      * schede create dall'utente e le schede create da Myono»</i>. «Nuova scheda» era in fondo, e le schede tutte in una fila.
      */
     @Test
-    @DisplayName("«Nuova scheda» in cima, poi le schede dell'atleta, poi quelle scritte da Myono, ognuna con il suo titolo")
-    void newFirstThenMineThenMyono() {
+    @DisplayName("«Nuova scheda» in cima, poi create da te, create da Myono e importate, ognuna con il suo titolo")
+    void newFirstThenMineThenMyonoThenImported() {
         TrainingPlanView shape = GymPages.forzaA();
         TrainingPlanView mine = gym("Spinta");
         TrainingPlanView written = new TrainingPlanView(UUID.randomUUID(), "Test di forza", null, shape.exercises(),
                 shape.totalSets(), SportType.STRENGTH, List.of(), true);
-        String gym = TemplatePages.element(page(StartChoice.of(List.of(written, mine), Map.of(), NOW, null, null), null,
-                Map.of()), "data-start-panel=\"STRENGTH\"");
+        TrainingPlanView photographed = new TrainingPlanView(UUID.randomUUID(), "Dalla palestra", null, shape.exercises(),
+                shape.totalSets(), SportType.STRENGTH, List.of(), false, true, null);
+        String gym = TemplatePages.element(page(StartChoice.of(List.of(photographed, written, mine), Map.of(), NOW, null,
+                null), null, Map.of()), "data-start-panel=\"STRENGTH\"");
 
         int nuova = gym.indexOf("href=\"/plans/new?sport=STRENGTH\"");
-        int tue = gym.indexOf(">Le tue schede<");
+        int tue = gym.indexOf(">Create da te<");
         int spinta = gym.indexOf(">Spinta<");
-        int sue = gym.indexOf(">Scritte da Myono<");
+        int sue = gym.indexOf(">Create da Myono<");
         int test = gym.indexOf(">Test di forza<");
+        int importate = gym.indexOf(">Importate<");
+        int foto = gym.indexOf(">Dalla palestra<");
         assertThat(nuova).as("«Nuova scheda» c'è").isPositive();
-        assertThat(List.of(nuova, tue, spinta, sue, test)).as("in quest'ordine").isSorted().doesNotContain(-1);
+        assertThat(List.of(nuova, tue, spinta, sue, test, importate, foto)).as("in quest'ordine").isSorted()
+                .doesNotContain(-1);
+    }
+
+    /**
+     * Luca, 06/12: <i>«Le schede create devo mantenere oltre a suddivisione [...] anche data e ora di creazione»</i>. Sotto
+     * l'ultima volta, il giorno e l'ora in cui è nata, nel fuso dell'atleta: le 00:08 UTC del 6 dicembre sono l'01:08 a Roma.
+     */
+    @Test
+    @DisplayName("ogni scheda dice il giorno e l'ora in cui è nata, nel fuso dell'atleta")
+    void eachCardSaysWhenItWasCreated() {
+        TrainingPlanView shape = GymPages.forzaA();
+        TrainingPlanView made = new TrainingPlanView(UUID.randomUUID(), "Spinta", null, shape.exercises(),
+                shape.totalSets(), SportType.STRENGTH, List.of(), false, false, Instant.parse("2026-12-06T00:08:00Z"));
+        Map<String, Object> more = new HashMap<>();
+        more.put("when", new RomeClock());
+        String gym = TemplatePages.element(page(StartChoice.of(List.of(made, gym("Senza data")), Map.of(), NOW, null,
+                null), null, more), "data-start-panel=\"STRENGTH\"");
+
+        assertThat(gym).contains("Creata il 6 dic 2026 alle 01:08");
+        assertThat(gym.split("start-card-made", -1)).as("solo la scheda che sa quando è nata").hasSize(2);
+    }
+
+    /** Il {@code when} delle pagine, per l'atleta a Roma e in italiano ({@code AthleteTimeFormat} non si costruisce da qui). */
+    public record RomeClock() {
+        public String format(Instant moment, String pattern) {
+            return moment == null ? "" : java.time.format.DateTimeFormatter.ofPattern(pattern, java.util.Locale.ITALIAN)
+                    .withZone(ROME).format(moment);
+        }
     }
 
     /**

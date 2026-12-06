@@ -353,6 +353,8 @@ public class TrainingPlanController {
         if (model.getAttribute(SCANNED_DRAFT) instanceof PlanDraftView scanned) {
             model.addAttribute("draft", scanned);
             model.addAttribute("gymStart", 2);
+            // Letta da una foto: il modulo lo dice con un campo nascosto, e la scheda nasce fra le importate (06/12, V275).
+            model.addAttribute("gymImported", true);
         } else {
             model.addAttribute("draft", PlanDraftView.blank());
         }
@@ -1329,7 +1331,11 @@ public class TrainingPlanController {
             }
             return refused;
         }
-        redirect.addFlashAttribute("blocksTyped", scanned.form());
+        app.myono.dto.PlanBlocksForm read = scanned.form();
+        // Letta da una foto: il modulo lo porta in un campo nascosto, anche dopo un rifiuto, e la scheda nasce fra le
+        // importate (06/12, V275).
+        read.setImported(true);
+        redirect.addFlashAttribute("blocksTyped", read);
         redirect.addFlashAttribute("blocksScanned", true);
         return "redirect:/plans/new?sport=" + sport.id() + "#blocchi";
     }
