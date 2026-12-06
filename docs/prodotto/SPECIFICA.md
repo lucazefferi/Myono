@@ -3517,6 +3517,9 @@ informativo senza vendor lock-in.
 > 200-250 parole; il commento sui pasti ragiona sul giorno in 80-140 parole; la chat sa cosa dicono oggi i riquadri e i riquadri
 > l'ultima risposta della chat; gli screenshot che portano i giri fanno riscrivere il commento dell'ultima sessione
 > (`docs/DECISIONI.md`, 2026-11-22 (6)).
+> **[v4.731] (2026-12-06)** **Il consiglio in testa è corto**: il verdetto, poi due o tre punti di una frase sulle aree che contano
+> di più oggi, in 60-120 parole, e la domanda; sostituisce «da tre a sei aree in 200-250 parole» del [v4.587] (`docs/DECISIONI.md`,
+> 2026-12-06 (5)).
 > **[v4.586] (2026-11-22)** **«Attività recenti»**: in cima «Avvia o registra un allenamento» (il foglio ha Avvia e Registra;
 > programmare sta nel Calendario); sotto l'ultima seduta «Carica foto, screen o file .FIT», la stessa tessera
 > con il caricamento nel quadrato di dettaglio al posto del «+», poi «Myono dice» e la richiesta

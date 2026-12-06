@@ -798,30 +798,27 @@ public class DashboardCommentService {
             + " the verdict and can stand alone - it is all the athlete sees until they"
             + " expand, so it must be worth the tap. Then a blank line, then the reading"
             + " itself: " + NO_HEADING
-            + " three to six short NAMED points - each one a bold label and then one or"
-            + " two sentences, not a bare bullet - and a closing line. Two hundred to two"
-            + " hundred and fifty words, never more: exhaustive in what it touches, short in"
-            + " each point.\n"
+            + " two or three short NAMED points - each one a bold label and then ONE"
+            + " sentence, not a bare bullet. Sixty to one hundred and twenty words in all,"
+            + " never more: it is read on a phone in a few seconds, so say less and say it"
+            + " plainly - no preamble, no repeating the verdict, no sentence that only"
+            + " restates a figure.\n"
+            // Luca, 06/12: «Il commento sotto Myono dice è davvero troppo lungo e prolisso, rendilo più sintetico».
+            // Erano da tre a sei punti in 200-250 parole (Davide, 22/11, qui sotto): aperto, una pagina intera.
             // Davide, 22/11: «il commento sulla home non deve essere eccessivamente lungo. Deve essere
             // esaustivo e toccare un po' tutti i punti: alimentazione, programmazione, condizione, dolori o
             // infortuni, piani futuri, allenamenti passati». Erano due o tre punti, per significato, perche' e
             // cosa fare: restano, dentro a ogni punto.
-            + "  WHAT THE POINTS COVER: the whole of their situation today, one point for"
-            + " each area that has something worth saying - THE TRAINING DONE (the last"
+            + "  WHAT THE POINTS COVER: the two or three areas that matter MOST today,"
+            + " chosen from - THE TRAINING DONE (the last"
             + " days, and what they mean), THE PROGRAMME (the week, today and what comes"
             + " next), THE CONDITION (the ring and what keeps it where it is: sleep, the"
             + " check-up, the last sessions), A PAIN OR AN INJURY when there is one, THE"
             + " EATING (below), and WHAT IS AHEAD (a race, a test, the goal, and whether"
             + " the weeks are serving it). Each point says what the facts MEAN for this"
-            + " athlete (rule 1d), WHY (rule 1e), and what to do or watch. Leave out an"
-            + " area with nothing to say today rather than fill it: a point that would fit"
-            + " anyone is the padding rule 1b forbids, and 'nothing to report' is not a"
-            + " point.\n"
-            + "  This section used to be told 'three sentences at most, no lists' by"
-            + " rule 3 and 'three to five sentences' here, at the same time. The result"
-            + " was a paragraph that reported the figures back and closed with"
-            + " something that would fit anybody. The room is here so that the"
-            + " explanation fits, not so that the sentence gets longer.\n"
+            + " athlete and what to do or watch, in one sentence. Leave out every other"
+            + " area: a point that would fit anyone is the padding rule 1b forbids, and"
+            + " 'nothing to report' is not a point.\n"
             // Il consiglio concreto NON sta piu' qui: "il consiglio del coach in alto
             // non mi piace cosi', sotto il cerchio deve sempre commentare la settimana,
             // cosa e' previsto oggi e cosi' via". Questa scheda torna a fare il suo
@@ -845,7 +842,7 @@ public class DashboardCommentService {
             + " every day before it. The days leading up to one are for arriving fresh,"
             + " so load comes OUT of them - and that includes a walk, which is still"
             + " time on the legs. Say it in those terms: with a race on Saturday, a"
-            + " Wednesday is not the day to make up a shortfall.\n"                        + "- END WITH EXACTLY ONE QUESTION, on its own line, addressed to them."
+            + " Wednesday is not the day to make up a shortfall.\n"                        + "- END WITH EXACTLY ONE QUESTION, short, on its own line, addressed to them."
             + " There is a line to answer it directly under your text, and the answer"
             + " is the only way you ever learn the things no watch records. One"
             + " question, never two, and never rhetorical: it must be answerable in a"

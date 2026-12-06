@@ -239,6 +239,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (1) — «Valuta questo allenamento» è la quarta casella dell'ultimo allenamento, e il voto non si calcola più
 - 2026-12-02 (2) — «Valuta questo allenamento» entra nel merito: le serie, l'andamento, i dolori, e quello che viene dopo solo come ragione
 - 2026-12-05 (1) — Un allenamento chiude ogni seduta del suo sport quel giorno, qualunque sia il tipo o la scheda
+- 2026-12-06 (5) — «Myono dice» in testa alla Home è corto: due o tre punti, al più 120 parole
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -58960,3 +58961,20 @@ indovinarlo dal nome o dalla forma metterebbe nel gruppo sbagliato schede scritt
 nascosto lo scrive il mittente: decide solo il gruppo in cui la scheda si vede, nessun permesso e nessun dato di un altro
 dipende da lui, quindi non serve tenerlo sul server fra la lettura e il salvataggio. E la data è quella di nascita, non
 dell'ultima modifica: una scheda cambiata ieri resta nata quando è nata.
+## 2026-12-06 (5) — «Myono dice» in testa alla Home è corto: due o tre punti, al più 120 parole
+
+Luca, 06/12: *«Il commento sotto Myono dice è davvero troppo lungo e prolisso, rendilo più sintetico»*. Dal 22/11 (Davide: *«deve
+essere esaustivo e toccare un po' tutti i punti»*) il consiglio in testa chiedeva al modello una frase di verdetto e poi da tre a sei
+punti con una o due frasi ciascuno, in 200-250 parole: aperto, sul telefono, era una pagina intera, e i punti si ripetevano.
+
+Adesso (`DashboardCommentService.HEADLINE_SECTION`): la frase di verdetto resta quella che si vede da piegato; sotto, **due o tre
+punti**, ognuno un'etichetta in grassetto e **una frase**, **da 60 a 120 parole in tutto**, niente preambolo, niente verdetto
+ripetuto, niente frase che ripete una cifra. Le aree sono le stesse di prima (allenamenti fatti, programma, condizione, dolori,
+alimentazione, quello che viene), ma il modello sceglie **le due o tre che contano di più oggi** e lascia le altre. La domanda finale
+resta, corta. Il testo del prompt è nell'impronta, quindi i consigli scritti con la forma di prima si riscrivono al loro prossimo
+momento (check-up, sonno, 13, 20, allenamento, chat), non tutti insieme.
+
+**Cosa non si fa, di proposito.** Non si tocca il commento dell'ultima sessione né quello dei pasti: la frase era sul consiglio in
+testa. Il tetto di token resta com'è: un testo più corto ne usa meno da sé, e un tetto più basso taglierebbe a metà una risposta che
+sfora invece di lasciarla finire. La richiesta di Davide di toccare tutte le aree cede: chi vuole il resto lo chiede in chat.
+
