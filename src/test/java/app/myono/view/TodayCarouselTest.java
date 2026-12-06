@@ -117,6 +117,24 @@ class TodayCarouselTest {
         assertThat(carousel).as("dentro alla colonna dei numeri, dopo «Bruciate»").isGreaterThan(burn);
     }
 
+    /**
+     * Luca, 06/12, cerchiando il bordo destro della pastiglia: <i>«Nella pastiglia non deve vedersi la fetta della
+     * successiva»</i>; e <i>«l'immagine dentro la pastiglia un po' più grande perché sennò si legge male»</i>.
+     */
+    @Test
+    @DisplayName("una scheda alla volta, senza la fetta della prossima, e la foto più larga")
+    void oneSlideAtATime() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = new Cascade.Context(390, true, false);
+        for (String style : List.of("galassia", "bento")) {
+            List<Cascade.El> slide = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
+                    "section.condition-card", "div.readiness", "div.condition-numbers", "div.tiles", "div.today-carousel",
+                    "a.today-slide");
+            assertThat(css.winner(slide, "flex", phone).value()).as("in %s", style).isEqualTo("0 0 100%");
+            assertThat(css.winner(slide, "width", phone, "::before").value()).as("la foto, in %s", style).isEqualTo("85%");
+        }
+    }
+
     private static String carousel(List<DayPlan.Slide> slides) {
         return TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model(slides)), "today-carousel");
     }

@@ -126,8 +126,11 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      * is the only thing that can fold accurately — this only decides whether to draw the control at
      * all. Getting it a little wrong is cheap in one direction (a control that opens a comment
      * already fully visible) and cheap in the other (a comment of four lines shown whole).
+     *
+     * <p>130 dal 06/12, quando il riquadro chiuso è sceso a tre righe (Luca: «anteprima di massimo 2/3 righe poi scritta leggi
+     * tutto»): con 190 un consiglio di quattro righe restava intero senza il comando, cioè più lungo dell'anteprima.
      */
-    private static final int LONG_ENOUGH_TO_FOLD = 190;
+    private static final int LONG_ENOUGH_TO_FOLD = 130;
 
     /**
      * Whether this comment needs an "Espandi" under it.

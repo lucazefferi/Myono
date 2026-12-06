@@ -1332,6 +1332,11 @@ informativo senza vendor lock-in.
 > **[v4.732] (2026-12-06)** **Toccando la pastiglia di oggi in «Questa settimana» si apre la seduta del giorno**: la sua scheda, o
 > l'agenda aperta su di lei se scheda non ne ha. Senza sedute oggi la pastiglia resta un disegno, e le altre pure
 > (`docs/DECISIONI.md`, 2026-12-06 (6)).
+> **[v4.737] (2026-12-06)** **L'anello della condizione è più grande** (150, 146 in Galassia) e la parola sotto è alta
+> quanto la sua riga. **La carta «Oggi» mostra una seduta alla volta**, senza la fetta della prossima, e la foto prende 85 punti
+> su 100 della carta. **«Myono dice» chiuso mostra tre righe**, poi «Leggi tutto» (dal [v4.712] erano otto); il comando c'è
+> da 130 caratteri (`docs/DECISIONI.md`, 2026-12-06 (11)).
+
 > **[v4.734] (2026-12-06)** **«Questa settimana» non c'è più: al suo posto, nella colonna accanto all'anello, sotto «Bruciate in
 > allenamento», passi e sonno, la carta «Oggi», che scorre di lato come un carosello** (Luca: *«La pastiglia attività in programma
 > oggi portala sotto le altre e falla un po' più bassa»*, *«voglio che la pastiglia abbia possibilità di scorrere lateralmente come
@@ -1339,8 +1344,8 @@ informativo senza vendor lock-in.
 > dell'attività sotto a quella delle calorie lì, dei passi e del sonno»*). La prima carta è la seduta di oggi (una da fare prima di una fatta,
 > e con la scheda prima di una senza), o «Riposo» se oggi non ce n'è; poi le prossime sedute da fare, ognuna con il quando («domani»,
 > o il giorno e la data) e il nome, fino a sette carte. Il tocco apre la sua scheda, o l'agenda su di lei se scheda non ne ha; il
-> riposo apre l'agenda. Lo scorrimento è del browser, la pagina non si ricarica. L'anello è un po' più piccolo, e la carta della
-> condizione più bassa. **Bruciate oggi resta in alto da sola, passi e sonno sotto**. Sostituisce «Questa settimana» di [v4.50] e
+> riposo apre l'agenda. Lo scorrimento è del browser, la pagina non si ricarica. L'anello è un po' più piccolo *(dal [v4.737] di nuovo
+> più grande)*, e la carta della condizione più bassa. **Bruciate oggi resta in alto da sola, passi e sonno sotto**. Sostituisce «Questa settimana» di [v4.50] e
 > [v4.279], e le sue pillole: [v4.336], [v4.413], [v4.446], [v4.477], [v4.686], [v4.688] e [v4.732] (`docs/DECISIONI.md`,
 > 2026-12-06 (8)).
 > **[v4.687] (2026-12-03)** **Nella carta da condividere le scritte si girano con due dita**, come nelle storie: vicino al dritto
@@ -1461,7 +1466,7 @@ informativo senza vendor lock-in.
 > come in creazione (v4.704), e il nuovo ordine va con «Salva modifiche». Sostituisce, nel passaggio v4.115, «ogni
 > esercizio è una carta che si salva da sola uscendo da un campo» (`docs/DECISIONI.md`, 2026-12-04 (20)).
 > **[v4.712] (2026-12-05)** **I riquadri «Myono dice» chiusi mostrano più testo**: otto righe della lettura, sfumate in fondo,
-> invece della sola prima frase a tre righe (la nota grigia resta solo da aperto, dal 03/12).
+> invece della sola prima frase a tre righe (la nota grigia resta solo da aperto, dal 03/12). *(Dal [v4.737] tre righe.)*
 > **[v4.665] (2026-12-01)** **Anche la scheda nuova segue il numero del dolore**: da 6 in su il coach non riceve nessun
 > esercizio che carichi quella zona (anche la pressa e le macchine), da 3 a 5 - e con un infortunio che limita - non riceve i
 > pesanti e usa le varianti guidate al loro posto, da 1 a 2 li riceve tutti e i carichi li abbassa la seduta. Sostituisce la
