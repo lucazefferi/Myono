@@ -69,6 +69,8 @@
         <p th:text="${draft.summary()}">Two or three sentences.</p>
         <input type="hidden" name="summary" th:value="${draft.summary()}">
     </div>
+    <!--/* Letta da una foto (06/12, V275): la scheda nasce fra le importate di «Scegli la scheda». */-->
+    <input type="hidden" name="imported" value="true" th:if="${gymImported == true}">
 
     <!--/*
       ---------- il nome e gli esercizi, in una schermata sola ----------

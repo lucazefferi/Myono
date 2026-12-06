@@ -164,6 +164,8 @@
                        th:href="@{/plans/new(sport=${scheduleSport.id()}, scrive=${catalogPick.id()}, dopo=${catalogAnotherAfter})}"
                        th:text="#{plan.catalogPick.another}">Another one</a>
                 </div>
+                <!--/* Letta da una foto (06/12, V275): il campo resta anche dopo un rifiuto, che rimanda il modulo com'era. */-->
+                <input type="hidden" name="imported" value="true" th:if="${blocksTyped.imported}">
                 <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
                    th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">

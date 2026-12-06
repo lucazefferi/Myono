@@ -681,7 +681,7 @@ niente da clonare, senza un errore (`PlanAddExerciseTest.theSavedPlanAddsLikeThe
 validazione ferma l'invio, o resta sopra alla frase.
 
 **I segni sono tre e non hanno niente dietro: `+`, `×`, la penna.** Puliti, nel colore dell'accento,
-**mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. Venti pixel e
+**mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. *L'eccezione scritta* e' il «+» di «Le tue schede» in «Scegli la scheda» (`.start-plus`, 06/12, Luca: *«Il + deve essere molto più evidente»*): li' il «+» e' il comando della riga, da solo. Venti pixel e
 non quindici: sotto, sono segni che si indovinano. Le sagome delle discipline prendono l'accento
 ovunque, **tranne nel calendario mensile, dove sono bianche** (06/11, Luca: «icone nel calendario tutte bianche»;
 fino ad allora una tinta per disciplina): la regola ha due classi, `.sport-ink.agenda-month-sport`, perche' con una

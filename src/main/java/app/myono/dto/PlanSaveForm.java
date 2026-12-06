@@ -46,6 +46,21 @@ public class PlanSaveForm {
      */
     private List<ExerciseRow> exercises = new ArrayList<>();
 
+    /**
+     * Se le righe vengono da una foto letta (06/12, V275): un campo nascosto che il controller mette solo dopo una lettura
+     * riuscita, perché «Scegli la scheda» la metta fra le importate. Lo scrive il mittente, quindi decide solo il gruppo in
+     * cui la scheda si vede: nessun permesso e nessun dato di un altro dipende da lui.
+     */
+    private boolean imported;
+
+    public boolean isImported() {
+        return imported;
+    }
+
+    public void setImported(boolean imported) {
+        this.imported = imported;
+    }
+
     public String getName() {
         return name;
     }

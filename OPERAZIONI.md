@@ -764,6 +764,14 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1septies Una scheda sa se è importata (V275, dal 06/12/2026)
+
+Una colonna su `training_plans` (`imported`, `BOOLEAN NOT NULL DEFAULT FALSE`) sotto un `lock_timeout` di cinque secondi: con un
+default costante PostgreSQL la aggiunge senza riscrivere la tabella. **Niente da fare a mano.** Le schede di prima restano
+`false`, cioè «Create da te» in «Scegli la scheda»: da dove venissero non lo sapeva nessuno, e non si indovina. Da adesso una
+scheda nata da una foto letta (palestra o blocchi) è `true`. Se dopo il deploy servisse saperlo, in sola lettura:
+`SELECT imported, myono_wrote, count(*) FROM training_plans GROUP BY 1, 2;` (DECISIONI 2026-12-06 (4)).
+
 ### 6.1sexies La marca di un allenamento del telefono, e il suo battito (V274, dal 05/12/2026)
 
 Una colonna vuota su `activity_sources` (`device_brand`, con il suo `CHECK` sull'elenco chiuso di `DeviceBrand`), sotto un

@@ -507,4 +507,21 @@ class ABlockScheduleIsSavedWholeTest {
         assertThat(service.copyBlocks(UUID.randomUUID(), PLAN, draft).planId()).as("la scheda di un altro non si copia")
                 .isNull();
     }
+
+    /** Luca, 06/12: una scheda a blocchi letta da una foto nasce importata (V275); scritta a mano no. */
+    @Test
+    @DisplayName("una scheda a blocchi letta da una foto nasce importata")
+    void aPhotographedScheduleIsImported() {
+        PlanBlocksForm photographed = form("Ripetute", row(null, "WORK", "DISTANCE", null, set("1000", "4:38/km", "90")));
+        photographed.setSport("RUNNING");
+        photographed.setImported(true);
+        PlanBlocksForm byHand = form("Ripetute", row(null, "WORK", "DISTANCE", null, set("1000", "4:38/km", "90")));
+        byHand.setSport("RUNNING");
+        assertThat(service.createBlocks(ATHLETE, photographed, null).planId()).isNotNull();
+        assertThat(service.createBlocks(ATHLETE, byHand, null).planId()).isNotNull();
+
+        org.mockito.ArgumentCaptor<TrainingPlan> saved = org.mockito.ArgumentCaptor.forClass(TrainingPlan.class);
+        Mockito.verify(repository, Mockito.times(2)).save(saved.capture());
+        assertThat(saved.getAllValues()).extracting(TrainingPlan::isImported).containsExactly(true, false);
+    }
 }

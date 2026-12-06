@@ -95,11 +95,21 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
         }
 
         /**
-         * Le schede scritte dall'atleta - a mano, fotografate, copiate - nell'ordine della libreria (08/11, Luca: «metti una
-         * separazione tra le schede create dall'utente e le schede create da Myono»).
+         * Le schede scritte dall'atleta - a mano, copiate - nell'ordine della libreria (08/11, Luca: «metti una separazione
+         * tra le schede create dall'utente e le schede create da Myono»). Dal 06/12 le fotografate stanno fra le
+         * {@link #imported() importate}.
          */
         public List<Option> mine() {
-            return plans.stream().filter(option -> !option.plan().myonoWrote()).toList();
+            return plans.stream().filter(option -> !option.plan().myonoWrote() && !option.plan().imported()).toList();
+        }
+
+        /**
+         * Le schede nate da una foto letta (06/12, V275; Luca: «suddivisione "creata da te" "creata da myono"
+         * "importata"»), nell'ordine della libreria, sotto quelle di Myono. Quelle fotografate prima del
+         * 06/12 non lo sapevano, e restano fra quelle dell'atleta.
+         */
+        public List<Option> imported() {
+            return plans.stream().filter(option -> !option.plan().myonoWrote() && option.plan().imported()).toList();
         }
 
         /** Le schede scritte da Myono (V220), nell'ordine della libreria, sotto quelle dell'atleta. */
