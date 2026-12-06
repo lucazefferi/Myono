@@ -38,7 +38,7 @@ documentation that states something false is worse than none, because the next p
 | Una procedura che si ripete | una skill in `.claude/skills/` |
 | Una regola che deve reggere per forza | una prova (o l'hook in `.claude/settings.json`), e la frase che dice perché |
 | Lavoro deciso e approvato come direzione, ma non ancora avviato | `docs/lavoro/DA-FARE.md` |
-| Una voce dello scan trovata o chiusa | `docs/lavoro/SCAN-PRODUZIONE.md`, e il memo in `DA-FARE.md` (skill `scan-voce`) |
+| Una voce dello scan trovata o chiusa | `docs/lavoro/SCAN-PRODUZIONE.md`, e il memo in `DA-FARE.md` (skill `scan`, «Quando una voce cambia stato») |
 | Un documento nuovo, spostato o archiviato | `docs/README.md` |
 
 Nothing to say? Then there was nothing to document, and that is a fine outcome. The test is whether
@@ -213,9 +213,7 @@ Le procedure sono skill in `.claude/skills/`: si caricano quando servono, o con 
 |---|---|
 | `rilascio` | dalla suite verde al deploy `SUCCESS` su Railway |
 | `controllo-ui` | guardare un'interfaccia: la larghezza giusta, le tavolozze, un dito vero |
-| `scan` | lo scan di produzione, per il giro 2 e i successivi |
-| `scan-voce` | una voce dello scan che cambia stato, e il memo che la segue |
-| `foto-carta` | una foto nuova per le carte della Home: inquadratura, filtro, nome nuovo |
+| `scan` | lo scan di produzione, per il giro 2 e i successivi, e una voce che cambia stato con il memo che la segue |
 | `short-content-setting` | il video breve per i social da una foto: 3 secondi in loop, fumo che scorre, logo con glitch |
 | `security-audit` | l'audit di sicurezza completo, la skill di Cloudflare presa da Fedelix (23/11): ricognizione, caccia, verifica, report fuori dal repo |
 

@@ -14,7 +14,7 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
    e un'IT rossa è arrivata su `main` (`1b81aa7`, il conto dei consensi). Prima di `clean verify`, `docker info`; dopo,
    il conto delle IT in `target/failsafe-reports` (nessuna `Skipped` che non lo era già).
 2. **I documenti nello stesso commit**, con la tabella «dove va cosa» del `CLAUDE.md` in radice. Se
-   una voce dello scan cambia stato, skill `scan-voce`.
+   una voce dello scan cambia stato, skill `scan` («Quando una voce cambia stato»).
 3. **Il commit**: un lotto per commit. Messaggio in italiano: la prima riga dice cosa cambia, il resto
    il perché e come è stato provato. In fondo le righe di attribuzione che l'ambiente indica. Niente
    dati personali, segreti o nomi di modelli. **Solo una funzionalità nuova vera, o un cambio grosso delle logiche, porta la

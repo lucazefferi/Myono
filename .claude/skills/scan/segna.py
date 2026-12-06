@@ -1,7 +1,7 @@
 """Segna voci dello scan e rigenera il memo in docs/lavoro/DA-FARE.md §16.
 
 Uso, dalla radice del repository:
-    python3 .claude/skills/scan-voce/segna.py S-037 "nota" [S-038 "nota" ...]
+    python3 .claude/skills/scan/segna.py S-037 "nota" [S-038 "nota" ...]
 Una nota che comincia con '=' sostituisce la riga di stato intera; altrimenti la voce diventa
 CORRETTO (nota), tenendo gravità e verifica. Senza argomenti rigenera solo il memo.
 

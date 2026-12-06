@@ -1,6 +1,6 @@
 ---
 name: scan
-description: Lo scan di produzione di Myono, da zero e a giri - sicurezza (OWASP e oltre), soldi, dati, memoria, configurazione, query, wrapper mobile, codice morto - con il registro in docs/lavoro/SCAN-PRODUZIONE.md. Da usare quando Luca chiede un nuovo giro dello scan.
+description: Lo scan di produzione di Myono, da zero e a giri - sicurezza (OWASP e oltre), soldi, dati, memoria, configurazione, query, wrapper mobile, codice morto - con il registro in docs/lavoro/SCAN-PRODUZIONE.md. Da usare quando Luca chiede un nuovo giro dello scan. Anche quando una voce del registro cambia stato (corretta, non corretta per decisione, in sospeso): la sezione «Quando una voce cambia stato» e lo script segna.py rigenerano il memo in DA-FARE §16.
 ---
 
 # Lo scan di produzione
@@ -115,3 +115,20 @@ Parti e leggi anche le metriche e le info che puoi ricavare su railway db e non 
   riuscito non dice che la CI lo sia.
 - **Railway resta in sola lettura** anche se nel giro 1 Luca ha autorizzato modifiche puntuali
   (health check, tetto delle chiamate): ogni modifica su Railway è una sua decisione, caso per caso.
+
+## Quando una voce cambia stato
+
+Fino al 06/12 era la skill `scan-voce`, unita qui (Luca: le skill sono troppe, una procedura dello scan sta con lo scan).
+
+1. **Lo stato giusto.** `CORRETTO (nota)` quando la correzione è nel commit, con la prova vista
+   fallire; `NON CORREGGO (perché)` quando Luca ha deciso di non farla - anche questa è chiusa;
+   `IN SOSPESO (per chi)` quando aspetta qualcuno, ed è aperta. Tutto il resto è aperto.
+2. **Lo script**, dalla radice del repository:
+   `python3 .claude/skills/scan/segna.py S-009 "nota"` segna la voce `CORRETTO (nota)` tenendo
+   gravità e verifica, e togliendo APERTO, IN SOSPESO e IN PARTE; una nota che comincia con `=` sostituisce la riga di stato intera, e si scrive senza gli asterischi del grassetto (li mette lo script). Senza
+   argomenti rigenera solo il memo. Rigenera sempre le due righe fra i marcatori `scan-memo` in
+   `docs/lavoro/DA-FARE.md`.
+3. **Nello stesso commit**: la riga della voce in `OPERAZIONI.md` §6.3bis se è nella tabella prima
+   del lancio, e una sezione in `docs/DECISIONI.md` se c'è stata una decisione.
+4. **`TheScanMemoIsCurrentTest` verde**: se il memo non conta come il registro, stampa le due righe
+   giuste.

@@ -190,7 +190,7 @@ tornano solo le sette dentro, e l'owner cambia e tornano zero.
 **Documenti.** `docs/prodotto/MODELLO.md` §6 («Cosa vede il coach»): «gli ultimi 7 giorni» e «14 giorni» ora
 sono veri, con la nota del 03/10; `DECISIONI.md`: una sezione, «Le finestre erano una pagina», con il sintomo
 («4 settimane su dieci giorni»); `docs/lavoro/SCAN-PRODUZIONE.md`: una voce nuova, chiusa nello stesso commit
-con la skill `scan-voce`.
+con la skill `scan` («Quando una voce cambia stato»).
 
 **Token.** Per chi si allena poco, zero differenza. Per chi si allena molto il blocco **cresce** (fino a ~80
 righe × ~45 caratteri ≈ 900 token nella proposta della settimana, chiamata rara): è il prezzo di una finestra

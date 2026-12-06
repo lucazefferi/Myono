@@ -63,6 +63,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
 - 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
 - 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
+- 2026-12-06 (14) — Le skill: `scan-voce` dentro `scan`, `foto-carta` tolta
 
 ### Il coach e il modello
 
@@ -59219,3 +59220,20 @@ Provato da `TheWeekRequestComesBackToTheSheetTest` (`aConfirmedReorganisationRew
 `theSecondBoxReadsWithTheFirst`) e da `TheReplanSheetRendersTest` (`theProposalIsStepTwo`, `theEmptySheet`, `thePreview`,
 `theWhyIsSaid`, `theHandMovedQuestion`, `nothingMovesAndTheGraphIsStillThere`), viste rosse prima; la freccia con un dito vero in
 Chromium, in Bento e Galassia.
+
+## 2026-12-06 (14) — Le skill: `scan-voce` dentro `scan`, `foto-carta` tolta
+
+Luca, 06/12, rileggendo le skill del repository: *«Quali skill dobbiamo tenere?»*. Su `main` erano sette; due si
+toglievano senza perdere niente.
+
+- **`scan-voce` è una sezione di `scan`** («Quando una voce cambia stato»), con lo script `segna.py` spostato in
+  `.claude/skills/scan/`. Era una procedura di quattro passi che si usa solo insieme allo scan: due skill per la stessa
+  cosa obbligavano a ricordarsi di caricare la seconda. `CLAUDE.md`, `rilascio` e `CONTESTO-E-ABITUDINI.md` ora rimandano
+  a `scan`.
+- **`foto-carta` è tolta.** A novembre nessuna foto nuova delle carte: le carte della Home oggi si fanno con le foto già
+  preparate. Lo script `foto-carta.py` resta nella storia di git (l'ultimo commit che lo ha è quello prima di questo): se
+  servono foto nuove si riprende da lì. I commenti di `app.css` che dicono «rifatte con la skill foto-carta» restano veri,
+  e non si toccano.
+- **Restano** `controllo-ui`, `rilascio`, `scan`, `security-audit` e `short-content-setting`. `strategia-marketing` (il
+  copy, sul ramo `da-fare-reel-abc` dal 26/11) e `hook-generator` entrano con il loro giro.
+
