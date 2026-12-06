@@ -1069,6 +1069,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (15) — Una scheda sola si scrive in due metà insieme, ogni chiamata dice tempo e token, e l'attesa ha la barra del lavoro vero
 - 2026-12-06 (1) — L'impostazione della scheda ragiona a basso, gli esercizi restano a medio
 - 2026-12-06 (2) — La proposta di più schede mostra gli esercizi come quella di una scheda sola
+- 2026-12-06 (3) — «Fatto» ha la forma e il colore dei tasti della tastiera, non una pastiglia
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58902,3 +58903,19 @@ tengono il nome con cui sono state scritte.
 delle scatole (`.gym-card-box`), non campi, quindi niente parte con «Crea le 3 schede» e niente lo può fermare; una scheda si
 cambia con «Modifica o integra questa scheda», come prima. E l'elenco non prende `data-plan-create-exercise-list`, il gancio
 dello script dell'editor.
+
+## 2026-12-06 (3) — «Fatto» ha la forma e il colore dei tasti della tastiera, non una pastiglia
+
+**Cosa c'era.** Dal 05/12 il tasto sopra la tastiera era una pastiglia: grigia sull'iPhone, azzurra (#a8c7fa) su Android,
+presa dal tasto di invio di Gboard. Luca, con la cattura di Gboard scura e la pastiglia cerchiata (06/12): *«Tasto fatto deve
+mantenere stile del device, qua di Android e in stile iPhone, poi deve rispettare la forma dei tasti della tastiera e il
+colore»*. Accanto ai tasti grigi e squadrati, la pastiglia azzurra non sembrava parte della tastiera.
+
+**Cosa si fa.** Il tasto è un tasto: un rettangolo arrotondato con il grigio dei tasti delle lettere e la scritta chiara. Su
+Android #313737 con #e3e3e3, raggio 6 (misurati sulla cattura: la tastiera è #1b2020); sull'iPhone #6a6a6a con il bianco, raggio
+8 e l'ombra da un punto sotto, come era il 03/12. Con il telefono in chiaro tutti e due bianchi. Resta la parola «Fatto» su
+tutti e due, e la posizione appena sopra la tastiera, a destra. Prova: `TheKeyboardHasADoneButtonTest`.
+
+**Cosa non si fa, di proposito.** Gboard su molti Android colora i tasti dallo sfondo del telefono (Material You), e la pagina
+non può saperlo: il grigio è quello neutro della cattura. E non prende il colore del tasto d'invio, che su Gboard cambia con il
+campo: il tasto si legge come uno dei tasti delle lettere, che sono la maggior parte.

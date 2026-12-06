@@ -11958,8 +11958,8 @@ document.addEventListener('toggle', function (event) {
 
 /* ---------------------------------------------------------------------------
  * «Fatto» sopra la tastiera (03/12 per i numeri; dal 05/12 sopra ogni tastiera: layout.html, `.keyboard-done` in app.css). Dal 03/12 sera è un tasto con lo
- * stile della tastiera del telefono, «Fine» sull'iPhone e la spunta su Android, e la casella toccata della seduta si ferma
- * sotto la testata ferma.
+ * stile della tastiera del telefono, dal 06/12 con la forma e il colore dei suoi tasti (app.css), e la casella toccata della
+ * seduta si ferma sotto la testata ferma.
  *
  * Davide, con la cattura della seduta e la tastiera numerica aperta: «Aggiungi un bottone qua per approvare/inserire che chiude
  * la tastiera». La tastiera dei numeri dell'iPhone non ha un tasto per chiudersi, e nell'app nemmeno la barra con la spunta.
@@ -11970,7 +11970,7 @@ document.addEventListener('toggle', function (event) {
  * DAL 05/12 SU OGNI TASTIERA, ANCHE NEI FOGLI (Luca: «ogni volta in cui si apre la tastiera per scrivere o per inserire dati
  * qualsiasi cosa [...] una pastiglia uguale allo stile della tastiera con scritto fatto, che toccata chiude la tastiera.
  * Ovunque nell'app, ovunque»). Il tasto si accende per ogni campo che apre la tastiera (TYPED: i testi, le aree di testo, i
- * numeri), dice «Fatto» anche su Android, ed è una pastiglia. In un foglio aperto il <dialog> sta nello strato in cima e il
+ * numeri) e dice «Fatto» anche su Android (la pastiglia del 05/12 è diventata un tasto il 06/12). In un foglio aperto il <dialog> sta nello strato in cima e il
  * tasto nel guscio gli resterebbe sotto: lo script lo porta dentro al foglio, e lo riporta nel guscio quando il
  * foglio non scrive più. E sta APPENA SOPRA LA TASTIERA, A DESTRA, ovunque (05/12, Luca: «Sopra la tastiera OVUNQUE»): lo
  * script ne calcola la cima dalla vista visibile (`--keyboard-done-top`, app.css) a ogni suo passo. I campi di numeri (FIELDS) restano quelli della testata ferma della seduta.
@@ -11984,8 +11984,8 @@ document.addEventListener('toggle', function (event) {
     + 'input[type="tel"], input[type="url"], input[type="number"], textarea, [contenteditable="true"]';
   if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
 
-  // Lo stile della tastiera del telefono (03/12): il tasto grigio dell'iPhone o la pillola con la spunta di Android. Un'altra
-  // tastiera, o un telefono che non si riconosce, ha quello dell'iPhone.
+  // Lo stile della tastiera del telefono (03/12; dal 06/12 la forma e il colore dei suoi tasti): il tasto dell'iPhone o quello
+  // di Gboard. Un'altra tastiera, o un telefono che non si riconosce, ha quello dell'iPhone.
   var android = /Android/i.test(navigator.userAgent || '');
   var done = document.querySelector('[data-keyboard-done]');
   if (done) done.classList.add(android ? 'is-android' : 'is-ios');

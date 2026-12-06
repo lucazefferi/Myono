@@ -409,8 +409,8 @@ nella pila e nella storia, e «Indietro» torna al padre comune.
 
 **Sopra ogni tastiera c'è il suo tasto, «Fatto»** (03/12 per i numeri, dal 05/12 ovunque: `[data-keyboard-done]` nel guscio, il
 modulo in `app.js`): un campo nuovo in cui si scrive è coperto da sé se è uno di `TYPED` (testi, aree di testo, numeri; non date e
-ore, che hanno la rotella del sistema). Ha lo stile della tastiera del telefono (`is-ios`, `is-android`, il tema del telefono), a
-pastiglia e con la parola, non dei bottoni della casa; c'è solo con la tastiera a schermo (la vista visibile più bassa di quella
+ore, che hanno la rotella del sistema). Ha lo stile della tastiera del telefono (`is-ios`, `is-android`, il tema del telefono): **la
+forma e il colore di un suo tasto** (06/12: la pastiglia azzurra del 05/12 non lo era), con la parola, non dei bottoni della casa; c'è solo con la tastiera a schermo (la vista visibile più bassa di quella
 piena); **sta appena sopra la tastiera, a destra, ovunque** (05/12, Luca: *«Sopra la tastiera OVUNQUE»*; per qualche ora
 era nell'angolo in alto dello schermo, e non andava): la cima della tastiera la dice la vista visibile, e lo script scrive la
 posizione in `--keyboard-done-top` a ogni suo passo; **in un foglio aperto
