@@ -46,7 +46,7 @@ class TheSkipBoxSitsUnderTodayTest {
         assertThat(today).as("non dentro «Oggi»").doesNotContain("skip-box");
         assertThat(page.indexOf(today) + today.length()).as("«Oggi» viene prima").isLessThan(question);
         int comingUp = page.indexOf("id=\"in-programma\"");
-        assertThat(comingUp < 0 || comingUp > question).as("«In programma» viene dopo").isTrue();
+        assertThat(comingUp < 0 || comingUp > question).as("le carte in programma, sotto la settimana, vengono dopo").isTrue();
         int result = page.indexOf("result-card test-card");
         assertThat(result).as("la carta del risultato c'è").isPositive().isGreaterThan(question);
         assertThat(TemplatePages.element(page, "id=\"sezione-programma\"")).as("e non sta più in «Piano di allenamento»")

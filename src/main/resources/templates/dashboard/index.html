@@ -119,7 +119,7 @@
       allenamento". Altrimenti sono troppe schede buttate alla rinfusa ed è difficile fare ordine logico», e la regola: **le uniche carte
       che non stanno dentro un'altra sono quelle delle discipline previste per il giorno («In programma · oggi») e la scheda palestra.**
       Tre carte-sezione qui: «Oggi» (condizione, numeri, lettura del coach, check-up), «Programma» (la settimana, la gara, i due comandi;
-      «perché l'hai saltato?» dal 13/11 sta fra «Oggi» e «In programma») e «Attività recenti» (l'ultima sessione, con le gare finite dal 04/10, e gli ultimi sette giorni;
+      «perché l'hai saltato?» dal 13/11 sta sotto «Oggi»; dal 06/12 le carte di «In programma» sono dentro «Programma») e «Attività recenti» (l'ultima sessione, con le gare finite dal 04/10, e gli ultimi sette giorni;
       era «Allenamenti»); l'alimentazione e' gia' una carta sola.
       La classe `home-section` e' una carta con il titolo della sezione in cima; quello che c'e' dentro tiene le sue carte, che il foglio
       schiarisce di un gradino come ogni carta dentro una carta.
@@ -229,11 +229,11 @@
         </p>
     </section>
 
-    <!--/* «Com'e' andata?» stava qui, una riga in «Oggi»: dal 01/11 e' la carta «Risultati» in «In programma»
-         (week-strip :: resultCards). */-->
+    <!--/* «Com'e' andata?» stava qui, una riga in «Oggi»: dal 01/11 e' la carta «Risultati», dal 06/12
+         sotto la settimana in «Piano di allenamento» (week-strip :: resultCards). */-->
     </section>
 
-    <!--/* «Non hai fatto questo allenamento» subito sotto «Oggi» e sopra «In programma» (13/11, Luca: «Questo messaggio deve stare
+    <!--/* «Non hai fatto questo allenamento» subito sotto «Oggi» (13/11; fino al 06/12 sopra la carta «In programma»; Luca: «Questo messaggio deve stare
          in alto in home prima della card così se utente inserisce di non averlo fatto sparisce la card dei risultati», e viste le
          catture con la carta sopra «Oggi»: «sotto la scheda home»). Stava in fondo a «Piano di allenamento», sotto la carta
          «Risultato» del test che la sua risposta toglie (RacesWaitingForAResult).
@@ -328,14 +328,11 @@
     <th:block th:replace="~{fragments/week-availability :: homeCard}"></th:block>
     <!--/* «Inizia un allenamento» grande fra «Oggi» e «In programma» c'era dall'11/10 al 07/11 (Luca: «Elimina quel bottone»):
          un allenamento libero si inizia dall'azione rapida della barra, uno in programma dalla sua carta. */-->
-    <!--/* «In programma · oggi» e gli altri giorni: una carta a se' (Luca, 29/09), dal 30/09 subito sotto «Oggi» - e' l'azione del
-         giorno, si tocca per partire (vedi l'ordine, sotto).
-         I radio e i riquadri stanno insieme qui; le colonne che li aprono, nella carta sopra, si legano per id. */-->
     <!--/* I TITOLI FRA LE CARTE (Luca, 03/10: «Separa le card qua con testo bianco come in esempio "in programma"
          "alimentazione" "piano di allenamento"») stavano fuori dalle carte, bianchi. Dal 02/11 non ce n'e' piu' nessuno: o
          sono il titolo dentro la loro carta («Piano di allenamento», «Attività recenti»), o non ci sono («In programma»,
          «Alimentazione»). Gli stacchi che davano restano: --stacco-sezione. */-->
-    <!--/* Il dolore (lotto 2, 06/10): la scheda di oggi carica dove fa male. Sopra le carte in programma (fino al 02/11 sopra il loro titolo) e non fra
+    <!--/* Il dolore (lotto 2, 06/10): la scheda di oggi carica dove fa male. Sopra «Piano di allenamento» e le sue carte in programma (fino al 06/12 sopra la carta «In programma») e non fra
          gli avvisi in cima alla pagina - Luca, sulle catture: «non mi piacciono molto gli avvisi lì in alto [...] oppure
          sopra il titolo in programma». Solo finché la seduta è da fare (DashboardController); i chili li propone
          l'allenamento, sopra ogni esercizio. */-->
@@ -347,57 +344,12 @@
          readiness-hero :: hero. */-->
     <!--/* I DOMS e le sedute aggiunte dopo un dolore stavano qui, due righe con «Proponimelo in chat»: dal 31/10 sono righe
          di «Myono propone», nella sezione «Oggi» (F5). */-->
-    <!--/* Il titolo «In programma» stava qui, fra «Inizia un allenamento» e le carte: dal 02/11 non c'è (Luca, sulla cattura:
-         «titolo in programma cancellalo [...] lascia invariati gli spazi tra le card»). Ogni carta lo dice gia' nel suo
-         occhiello («In programma · oggi»), e lo stacco che occupava lo tiene «Inizia un allenamento» (--stacco-sezione). Lo
-         stesso giorno torna, ma come carta e con la riga di cosa c'e' sotto: la testata qui sotto (mock B). */-->
-    <!--/* LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): una carta con il calendario sopra le carte di oggi - il check-up, i
-         risultati, la gara, le sedute del giorno - che dice in una riga cosa c'e' sotto. La riga la scrive il server
-         (ComingUpLine), e la testata c'e' solo quando sotto c'e' una carta (comingUp non nullo). Le carte sotto stanno
-         rientrate di 16 per lato, con il nome piu' piccolo e il triangolo del loro colore nell'angolo (app.css, «In programma»).
-         LA SCHEDA UNICA (Luca, 03/11, mock A: «una scheda unica che larga come la card iniziale che racchiude tutte le card in
-         programma»): la testata e le carte sotto stanno in una carta sola, larga come «Piano di allenamento». La testata ne e' la
-         cima, le carte restano carte dentro (app.css, «La scheda unica»). La condizione e' sulla carta grande: senza carte sotto
-         non c'e' niente, ne' la testata ne' la cornice. */-->
-    <!--/* La festa di una seduta di oggi fatta (week-strip :: todayFest) sta fuori dalla scheda, che senza carte non c'e'. */-->
+    <!--/* «IN PROGRAMMA» (02/11-06/12) era una carta sua qui, con il calendario, la testata e una riga del server su cosa c'era
+         sotto, e sotto il check-up, i test, le sedute, i risultati e la gara. Dal 06/12 le carte stanno dentro «Piano di
+         allenamento», sotto «Riorganizza la settimana» (Luca: «Inglobiamo queste due box, in programma diventa "piano di
+         allenamento"»): week-strip :: upNext. */-->
+    <!--/* La festa di una seduta di oggi fatta (week-strip :: todayFest). */-->
     <th:block th:replace="~{fragments/week-strip :: todayFest}"></th:block>
-    <!--/* id e data-anchor-wins (08/11): «Vai al tuo programma» del messaggio del coach porta qui (AppSection.TODAY), e
-         l'ancora vince sulla posizione di prima della Home. */-->
-    <section class="card coming-up-box" id="in-programma" data-anchor-wins th:if="${comingUp != null}"
-             aria-labelledby="in-programma-titolo">
-    <div class="card next-planned week-plan coming-up" data-photo="calendar">
-        <div class="card-head">
-            <span class="card-eyebrow next-planned-head day-lit">
-                <span class="next-planned-eyebrow" th:text="#{home.comingUp.eyebrow}">Week</span>
-            </span>
-            <h2 class="next-planned-title" id="in-programma-titolo" th:text="#{home.comingUp.title}">Coming up</h2>
-            <p class="coming-up-line" th:unless="${#strings.isEmpty(comingUp)}" th:text="${comingUp}">Today a run</p>
-        </div>
-    </div>
-    <!--/* Il check-up di oggi, finche' non e' fatto: una carta come quelle delle sedute programmate (08/10). */-->
-    <th:block th:replace="~{fragments/daily-check-in :: programCard}"></th:block>
-    <!--/* L'ordine (Luca, 02/11 sera): il check-up finche' non e' fatto, la prossima seduta, il risultato da scrivere, la prossima
-         gara. Fatto il check-up, la seduta va prima. */-->
-    <!--/* Il test (03/11) al posto della sua seduta: in cima quando viene prima delle sedute da fare (o non ce ne sono), sotto
-         di loro quando viene dopo. */-->
-    <!--/* Dal 06/11 al 07/11 ogni test della settimana aveva la sua carta (testCards): con il test di forza oggi, il test di
-         corsa di domani non ne aveva. Dal 07/11 vale la fila qui sotto, e il test di domani viene sotto la seduta di oggi. La seduta
-         di ogni test sta in testSessions. */-->
-    <!--/* Dal 07/11 una fila (ComingUp.Order, «queue»): un test vale come un allenamento. In cima la cosa più vicina - il test,
-         le sedute del giorno, o tutti e due nello stesso giorno - e sotto quella dopo, test o sedute (la scritta «Seduta successiva» è tolta il 07/11, Luca: «Elimina anche questo»).
-         Gli altri test aspettano il loro turno, come le altre sedute. */-->
-    <th:block th:if="${queue != null and queue.leadTest() != null}"
-              th:with="testCard=${queue.leadTest()}, testSession=${testSessions.get(queue.leadTest().id())}">
-        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
-    </th:block>
-    <th:block th:replace="~{fragments/week-strip :: today}"></th:block>
-    <th:block th:if="${queue != null and queue.nextTest() != null}"
-              th:with="testCard=${queue.nextTest()}, testSession=${testSessions.get(queue.nextTest().id())}">
-        <th:block th:replace="~{fragments/week-strip :: testCard}"></th:block>
-    </th:block>
-    <th:block th:replace="~{fragments/week-strip :: resultCards}"></th:block>
-    <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
-    </section>
     <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la
          settimana, il giorno toccato con le sue carte, la gara e i due comandi vengono subito dopo le carte di oggi, e
          il monitor del cibo sotto di loro. Dal 30/09 era il contrario («sposta i box dei macro subito sotto gli

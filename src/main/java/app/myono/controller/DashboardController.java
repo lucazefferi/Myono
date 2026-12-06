@@ -120,8 +120,6 @@ public class DashboardController {
 
     /** «Imposta il tuo piano», la carta grande in cima per chi non ha un piano (02/11). */
     private final app.myono.service.PlanNudge planNudge;
-    /** La riga sotto «In programma», dalle carte che la home mette sotto (02/11). */
-    private final app.myono.service.ComingUpLine comingUpLine;
     /** I messaggi che il coach scrive da solo in chat (05/11): li scrive all'apertura della home, in sottofondo. */
     private final app.myono.service.CoachNudges nudges;
     /** «Quanto hai spinto?» sull'ultimo allenamento che non lo dice (07/11). */
@@ -170,7 +168,6 @@ public class DashboardController {
             app.myono.service.WeekAvailabilityService weekAvailability,
             app.myono.service.AdaptedWeekService adaptedWeeks,
             app.myono.service.PlanNudge planNudge,
-            app.myono.service.ComingUpLine comingUpLine,
             app.myono.service.CoachNudges nudges,
             app.myono.service.EffortAsk efforts,
             app.myono.service.TesterAgreements agreements, app.myono.service.MedicalReportService medicalReports) {
@@ -179,7 +176,6 @@ public class DashboardController {
         this.efforts = efforts;
         this.nudges = nudges;
         this.planNudge = planNudge;
-        this.comingUpLine = comingUpLine;
         this.weekAvailability = weekAvailability;
         this.adaptedWeeks = adaptedWeeks;
         this.schedulePlans = schedulePlans;
@@ -236,9 +232,8 @@ public class DashboardController {
             app.myono.service.SchedulePlanService schedulePlans,
             app.myono.service.WeekAvailabilityService weekAvailability,
             app.myono.service.AdaptedWeekService adaptedWeeks,
-            app.myono.service.PlanNudge planNudge,
-            app.myono.service.ComingUpLine comingUpLine) {
-        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, comingUpLine, null, null, null, null);
+            app.myono.service.PlanNudge planNudge) {
+        this(dashboard, memory, cardModel, nextWorkout, planned, dailyEnergy, healthSteps, healthConsent, healthSleep, checkIns, lastSessions, boxComments, weights, users, plans, workouts, currentUserProvider, athlete, racesWaiting, athleteEvents, cycles, heavyLegs, painFollowUp, schedulePlans, weekAvailability, adaptedWeeks, planNudge, null, null, null, null);
     }
 
     /**
@@ -545,22 +540,20 @@ public class DashboardController {
         /*
           LA FILA (07/11, Luca: «i test devono valere come un allenamento normale [...] Se oggi c'è un test, mi dice oggi c'è il
           test, prossima seduta, o l'allenamento che c'è dopo, o l'eventuale test che c'è dopo»): in cima la cosa più vicina,
-          test o sedute, e sotto «Seduta successiva» quella dopo. Gli altri test non hanno una carta: fino a qui ce l'avevano
-          tutti, e sotto la palestra e la corsa c'erano altri due test.
+          test o sedute, e sotto quella dopo. Gli altri test non hanno una carta: fino a qui ce l'avevano tutti, e sotto la
+          palestra e la corsa c'erano altri due test.
+          DIETRO IL CHECK-UP UNA SOLA (06/12, Luca: «quella del check-up che prende il primo posto e sotto rimane solo la prossima
+          in programma finché non è fatto, appena fatto sparisce e tornano la prossima e quella dopo»): le carte sotto la
+          settimana, in «Piano di allenamento», restano due.
+          Fino al 06/12 qui c'era anche la riga della testata «In programma» (ComingUpLine), che con la testata se n'è andata.
         */
         app.myono.dto.ComingUp.Order queue = app.myono.dto.ComingUp.order(liveTests, programmePlans, programmeDay);
+        if (dailyCheckIn == null) {
+            queue = queue.behindTheCheckUp();
+        }
         model.addAttribute("queue", queue);
         model.addAttribute("programmeDay", queue.leadDay());
         model.addAttribute("nextDay", queue.nextDay());
-        /*
-          LA TESTATA «IN PROGRAMMA» (Luca, 02/11, mock B): sopra il check-up, i risultati, la gara e le sedute del giorno, con
-          una riga che dice cosa c'e' sotto. Dagli stessi valori che le carte leggono - il check-up di oggi, le gare che
-          aspettano il risultato, la gara della carta, il giorno aperto e i suoi ventuno vicini - letti una volta sopra: la
-          testata c'e' solo quando sotto c'e' una carta (null), e la riga la scrive ComingUpLine.
-        */
-        model.addAttribute("comingUp", comingUpLine.of(app.myono.dto.ComingUp.ofTests(athlete.now().today(),
-                dailyCheckIn == null, waiting, raceCard, queue.tests(), queue.dayForTheLine(), programmePlans),
-                org.springframework.context.i18n.LocaleContextHolder.getLocale()));
         // Il carosello di «Oggi» (06/12): le sedute di oggi, o il riposo, e poi le prossime da fare, dai giorni già letti qui sopra.
         model.addAttribute("todaySlides", app.myono.dto.DayPlan.slides(weekPlans, athlete.now().today()));
         model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),

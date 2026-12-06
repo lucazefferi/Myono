@@ -152,8 +152,7 @@ public class TheHomeRendersWholeTest {
                 currentUser, athlete, waiting, events, mock(MacroCycleService.class),
                 mock(HeavyLegs.class), mock(app.myono.service.PainFollowUp.class),
                 mock(app.myono.service.SchedulePlanService.class), org.mockito.Mockito.mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.AdaptedWeekService.class),
-                mock(app.myono.service.PlanNudge.class),
-                app.myono.view.TheHomeRendersWholeTest.comingUpLine());
+                mock(app.myono.service.PlanNudge.class));
     }
 
     @Test
@@ -229,8 +228,8 @@ public class TheHomeRendersWholeTest {
         assertInOrder(main,
                 "id=\"load\"",             // l'anello
                 "id=\"numeri\"",           // e i numeri, che dall'anello non si staccano
-                "result-card",              // «Risultati», in «In programma» dal 01/11 (era una riga in «Oggi»)
                 "id=\"next\"",
+                "result-card",              // «Risultati», dal 06/12 sotto la settimana nel piano (dal 01/11 in «In programma»)
                 "id=\"date-segnate\"");
 
         // L'allenamento in corso SUBITO sotto l'anello, come ha chiesto Davide: dentro alla carta
@@ -242,7 +241,8 @@ public class TheHomeRendersWholeTest {
         assertInOrder(hero, "gauge-hero", "readiness-state", "running-workout", "readiness-note");
 
         int from = main.indexOf("result-card");
-        String oggi = main.substring(from, main.indexOf("id=\"next\"", from));
+        // Dal 06/12 la carta «Risultati» sta sotto la settimana, prima delle date segnate.
+        String oggi = main.substring(from, main.indexOf("id=\"date-segnate\"", from));
         assertThat(count(oggi, "Mezza di Verona"))
                 .as("la sera della gara: la carta «Risultati», una volta")
                 .isEqualTo(1);
@@ -405,14 +405,6 @@ public class TheHomeRendersWholeTest {
      * <p>Il resolver e non il motore nudo: è lui che mette nel contesto il {@code RequestContext}, e
      * senza quello {@code th:field} non ha un {@code BindStatus} e il foglio del check-up muore.
      */
-    /** La riga sotto «In programma» con i pacchetti veri, per chi costruisce il controller della home a mano. */
-    public static app.myono.service.ComingUpLine comingUpLine() {
-        ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
-        messages.setBasename("messages");
-        messages.setDefaultEncoding("UTF-8");
-        messages.setFallbackToSystemLocale(false);
-        return new app.myono.service.ComingUpLine(messages);
-    }
 
     static String renderMain(String view, Map<String, Object> model) throws Exception {
         MockServletContext servletContext = new MockServletContext();

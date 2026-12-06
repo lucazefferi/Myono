@@ -23,7 +23,7 @@ class TheFoodBoxHasTheCardFrameTest {
         Cascade css = Cascade.app();
         List<Cascade.El> box = Cascade.chain("html", "body", "main.app-shell", "div#nutrition[data-on-home]",
                 "section.nutrition-today");
-        List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell", "section.card.coming-up-box");
+        List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell", "section#sezione-programma.card.home-section");
         assertThat(css.winner(box, "border", Cascade.Context.PHONE).value())
                 .isEqualTo(css.winner(card, "border", Cascade.Context.PHONE).value());
 

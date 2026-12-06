@@ -26,38 +26,16 @@ import app.myono.model.PlannedStatus;
 import app.myono.model.SportType;
 
 /**
- * La testata «In programma» e le carte sotto (Luca, 02/11, mock B): la carta con il calendario e la riga che il server
- * scrive, sopra il check-up, i risultati, la gara e le sedute del giorno; le carte sotto rientrate di 16 per lato con il nome
- * a 0,92 em; e nell'angolo di ognuna il triangolo del suo colore, dentro al bordo - nero la seduta, giallo la gara, arancione
- * il risultato, azzurro il check-up, uguali in ogni tavolozza. Le misure e i colori si chiedono alla cascata.
+ * Le carte sotto la settimana in «Piano di allenamento» (dal 06/12; dal 02/11 al 06/12 nella carta «In programma», con la sua
+ * testata): il check-up, i test, le sedute, i risultati e la gara, larghe quanto la settimana, con il nome a 28; e nell'angolo
+ * di ognuna il triangolo del suo colore, dentro al bordo - grigio la seduta, rosso la gara, arancione il risultato, azzurro il
+ * check-up, uguali in ogni tavolozza. Le misure e i colori si chiedono alla cascata.
  */
-class TheComingUpHeadTest {
+class TheCardsUnderTheWeekTest {
 
     @AfterEach
     void forgetTheLocale() {
         LocaleContextHolder.resetLocaleContext();
-    }
-
-    @Test
-    @DisplayName("la testata sta sopra le carte, con la riga scritta dal server da quello che le carte mostrano")
-    void theHeadSaysWhatIsBelow() throws Exception {
-        LocaleContextHolder.setLocale(Locale.ITALIAN);
-        HomePages home = new HomePages();
-        LocalDate today = BodyPages.NOW.today();
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null, null, null,
-                null, null, null, PlannedStatus.PLANNED, null, null);
-        when(home.planned.next(any())).thenReturn(List.of(run));
-        when(home.planned.shownBetween(any(), any(), any())).thenReturn(List.of(run));
-
-        String main = home.render(Map.of());
-        String head = TemplatePages.element(main, "class=\"card next-planned week-plan coming-up\"");
-        assertThat(head).as("la testata c'e', con il calendario").contains("data-photo=\"calendar\"")
-                .contains("In programma").contains("Settimana")
-                .contains("<p class=\"coming-up-line\">Oggi la corsa · il check-up da fare</p>");
-        int at = main.indexOf("coming-up\"");
-        assertThat(at).as("sopra il check-up e le sedute di oggi")
-                .isLessThan(main.indexOf("checkup-card")).isLessThan(main.indexOf("class=\"week-today\""))
-                .isGreaterThan(main.indexOf("coming-up-box"));
     }
 
     /**
@@ -80,6 +58,9 @@ class TheComingUpHeadTest {
                 null, null, null, null, PlannedStatus.PLANNED, null, null);
         when(home.planned.next(any())).thenReturn(List.of(run, gym));
         when(home.planned.shownBetween(any(), any(), any())).thenReturn(List.of(run, gym));
+        // Con il check-up fatto: da fare, la seduta dopo aspetta (ThePlanCardHoldsWhatIsNextTest).
+        when(home.checkIns.today(any())).thenReturn(java.util.Optional.of(new app.myono.dto.DailyCheckInView(today, 4, 2, 2,
+                2, 4, java.util.Set.of(), null, java.time.Instant.parse("2026-09-26T06:30:00Z"))));
 
         String main = home.render(Map.of());
         String top = TemplatePages.element(main, "class=\"week-today\"");
@@ -88,8 +69,8 @@ class TheComingUpHeadTest {
         assertThat(top).as("la seduta dopo").contains(">domani<").contains("Palestra");
         assertThat(top.indexOf("Corsa")).isLessThan(top.indexOf("Palestra"));
         // La scritta sopra la seduta dopo e' tolta il 07/11 (Luca, cerchiandola: «Elimina anche questo»).
-        String box = TemplatePages.element(main, "class=\"card coming-up-box\"");
-        assertThat(box).as("dentro la scheda unica").contains("Palestra").doesNotContain("Seduta successiva")
+        String box = TemplatePages.element(main, "class=\"plan-next\"");
+        assertThat(box).as("fra le carte sotto la settimana").contains("Palestra").doesNotContain("Seduta successiva")
                 .doesNotContain("week-next-label");
     }
 
@@ -111,13 +92,14 @@ class TheComingUpHeadTest {
     }
 
     @Test
-    @DisplayName("l'ordine sotto la testata: il check-up, la prossima seduta, il risultato da scrivere, la prossima gara")
+    @DisplayName("l'ordine delle carte: il check-up, la prossima seduta, il risultato da scrivere, la prossima gara")
     void theOrderUnderTheHead() throws IOException {
         // Luca, 02/11 sera: «deve esserci sempre per primo il checkup giornaliero che poi sparisce una volta fatto, per secondo
         // [...] la prossima attività di allenamento programmata che una volta sparito il checkup va per prima, poi sotto la gara
         // da cui inserire i risultati se c'è e sotto ancora la prossima gara». Le carte si rendono nell'ordine del modello della
-        // home: si guarda l'ordine dei quattro frammenti che le disegnano.
-        String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"));
+        // home: si guarda l'ordine dei quattro frammenti che le disegnano, dal 06/12 in week-strip :: upNext.
+        String strip = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/fragments/week-strip.html"));
+        String home = strip.substring(strip.indexOf("th:fragment=\"upNext\""));
         int checkUp = home.indexOf("~{fragments/daily-check-in :: programCard}");
         int today = home.indexOf("~{fragments/week-strip :: today}");
         int results = home.indexOf("~{fragments/week-strip :: resultCards}");
@@ -127,16 +109,18 @@ class TheComingUpHeadTest {
         assertThat(results).isLessThan(race);
     }
 
-    /** Dal 03/11 le carte stanno nella scheda unica (mock A), non piu' nella colonna. */
-    private static final String BOX = "section.card.coming-up-box";
+    /** Dal 06/12 le carte stanno nella carta «Piano di allenamento», sotto la settimana (week-strip :: upNext). */
+    static final String[] BOX = {"html", "body", "main.app-shell", "section#sezione-programma.card.home-section",
+            "section#next.next-workout", "div#in-programma.plan-next"};
 
-    private static List<Cascade.El> card(String card) {
-        return Cascade.chain("html", "body", "main.app-shell", BOX, card);
+    static List<Cascade.El> card(String... below) {
+        String[] all = java.util.Arrays.copyOf(BOX, BOX.length + below.length);
+        System.arraycopy(below, 0, all, BOX.length, below.length);
+        return Cascade.chain(all);
     }
 
-    private static List<Cascade.El> planned() {
-        return Cascade.chain("html", "body", "main.app-shell", BOX, "div.week-today", "div.week-plan-day",
-                "div.card.next-planned.week-plan");
+    static List<Cascade.El> planned() {
+        return card("div.week-today", "div.week-plan-day", "div.card.next-planned.week-plan");
     }
 
     private static String afterOf(List<Cascade.El> chain, String property) throws IOException {
@@ -208,15 +192,23 @@ class TheComingUpHeadTest {
     }
 
     @Test
-    @DisplayName("le carte sotto la testata: 16 per lato, il nome a 28 per tutte; la testata col titolo a 24")
-    void theCardsBelowAreALittleSmaller() throws IOException {
+    @DisplayName("le carte larghe quanto la settimana, al passo della colonna l'una dall'altra, il nome a 28 per tutte")
+    void theCardsAreAsWideAsTheWeek() throws IOException {
         Cascade css = Cascade.app();
         for (List<Cascade.El> chain : List.of(card("a.card.next-planned.week-plan.checkup-card"),
-                card("div.card.next-planned.week-plan.race-card"),
-                Cascade.chain("html", "body", "main.app-shell", BOX, "div.week-today"))) {
-            assertThat(css.winner(chain, "margin-left", Cascade.Context.PHONE).value()).isEqualTo("16px");
-            assertThat(css.winner(chain, "margin-right", Cascade.Context.PHONE).value()).isEqualTo("16px");
+                card("div.card.next-planned.week-plan.race-card"), card("div.week-today"))) {
+            for (String side : List.of("margin-left", "margin-right")) {
+                Cascade.Winner margin = css.winner(chain, side, Cascade.Context.PHONE);
+                assertThat(margin == null ? "0" : margin.value()).as("%s di %s", side, chain.get(chain.size() - 1))
+                        .isIn("0", "0px");
+            }
         }
+        List<Cascade.El> next = card();
+        assertThat(css.winner(next, "display", Cascade.Context.PHONE).value()).isEqualTo("flex");
+        assertThat(css.winner(next, "flex-direction", Cascade.Context.PHONE).value()).isEqualTo("column");
+        assertThat(css.winner(next, "gap", Cascade.Context.PHONE).value()).isEqualTo("var(--passo-sezione)");
+        assertThat(css.winner(card("div.week-today"), "gap", Cascade.Context.PHONE).value())
+                .as("fra le carte di due giorni lo stesso passo").isEqualTo("var(--passo-sezione)");
         for (List<Cascade.El> chain : List.of(card("a.card.next-planned.week-plan.checkup-card"),
                 card("div.card.next-planned.week-plan.race-card"), planned())) {
             List<Cascade.El> title = new java.util.ArrayList<>(chain);
@@ -226,25 +218,20 @@ class TheComingUpHeadTest {
             // del font per il titolo di tutte le card»). La misura per tipo di carta la tiene TheDisciplineIsBigTest.
             assertThat(css.winner(title, "font-size", Cascade.Context.PHONE).value()).isEqualTo("28px");
         }
-        List<Cascade.El> head = Cascade.chain("html", "body", "main.app-shell", BOX,
-                "div.card.next-planned.week-plan.coming-up", "div.card-head", "h2.next-planned-title");
-        assertThat(css.winner(head, "font-size", Cascade.Context.PHONE).value()).isEqualTo("24px");
         assertThat(css.winner(Cascade.chain("html", "body", "main.app-shell", "section.card.home-section",
                 "section.next-workout", "div.week-plans", "div.week-plan-day", "div.card.next-planned.week-plan",
                 "div.card-head", "h3.next-planned-title"), "font-size", Cascade.Context.PHONE).value())
-                .as("sotto la settimana il nome resta quello di sempre").isEqualTo("21px");
+                .as("nel giorno toccato della settimana il nome resta quello di sempre").isEqualTo("21px");
     }
 
     @Test
-    @DisplayName("la scheda unica: la testata ne e' la cima, e le carte dentro restano carte")
-    void oneCardHoldsThemAll() throws Exception {
-        // Luca, 03/11, mock A: «una scheda unica che larga come la card iniziale che racchiude tutte le card in programma».
+    @DisplayName("dentro «Piano di allenamento» le carte restano carte")
+    void theCardsStayCards() throws Exception {
+        // Dentro un'altra carta `.card .card` spoglierebbe la faccia: si rimette (app.css, `.plan-next > .checkup-card`).
         LocaleContextHolder.setLocale(Locale.ITALIAN);
-        HomePages home = new HomePages();
-        String main = home.render(Map.of());
-        String box = TemplatePages.element(main, "class=\"card coming-up-box\"");
-        assertThat(box).as("la testata e il check-up sono dentro la scheda")
-                .contains("coming-up\"").contains("checkup-card");
+        String main = new HomePages().render(Map.of());
+        assertThat(TemplatePages.element(main, "class=\"plan-next\"")).as("il check-up e' fra le carte")
+                .contains("checkup-card");
 
         Cascade css = Cascade.app();
         // La faccia e il contorno di una carta della pagina: `.card .card` li toglie a una carta dentro un'altra.
@@ -268,31 +255,6 @@ class TheComingUpHeadTest {
         }
         assertThat(css.winner(card("div.card.next-planned.week-plan.race-card"), "border-color", Cascade.Context.PHONE)
                 .value()).as("la gara tiene il bordo nell'accento").contains("var(--accent)");
-
-        // La testata: a filo della scheda, senza contorno ne' ombra sua, la faccia della scheda; e dal 03/11 nessuna riga sotto
-        // (Luca, cerchiandola: «Togli questa riga»).
-        List<Cascade.El> head = card("div.card.next-planned.week-plan.coming-up");
-        // Il margine sopra lo dicono anche le regole fra fratelli (`.card h3 + ul`), che la cascata di prova non sa valutare:
-        // lo si guarda in Chromium, con la scheda a filo della testata.
-        for (String side : List.of("margin-left", "margin-right", "margin-bottom")) {
-            assertThat(css.winner(head, side, Cascade.Context.PHONE).value()).as(side).isEqualTo("0");
-        }
-        assertThat(css.winner(head, "border", Cascade.Context.PHONE).value()).isEqualTo("0");
-        Cascade.Winner below = css.winner(head, "border-bottom", Cascade.Context.PHONE);
-        assertThat(below == null ? "0" : below.value()).as("nessuna riga sotto la testata: vale il `border: 0`")
-                .isEqualTo("0");
-        assertThat(css.winner(head, "box-shadow", Cascade.Context.PHONE).value()).isEqualTo("none");
-        assertThat(css.winner(head, "background", Cascade.Context.PHONE).value()).isEqualTo("inherit");
-        assertThat(css.winner(head, "border-radius", Cascade.Context.PHONE).value())
-                .isEqualTo("calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0");
-
-        // La scheda: nessun rientro sopra e ai lati (la testata e' la cima), 16 sotto l'ultima carta.
-        List<Cascade.El> outer = Cascade.chain("html", "body", "main.app-shell", BOX);
-        assertThat(css.winner(outer, "padding-top", Cascade.Context.PHONE).value()).isEqualTo("0");
-        assertThat(css.winner(outer, "padding-left", Cascade.Context.PHONE).value()).isEqualTo("0");
-        assertThat(css.winner(outer, "padding-bottom", Cascade.Context.PHONE).value()).isEqualTo("16px");
-        assertThat(css.winner(Cascade.chain("html", "body", "main.app-shell", BOX, "div.week-today"), "margin-top",
-                Cascade.Context.PHONE).value()).as("le sedute a 16 dalla carta sopra").isEqualTo("16px");
     }
 
     @Test

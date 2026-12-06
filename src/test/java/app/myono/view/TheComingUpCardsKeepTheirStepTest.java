@@ -3,7 +3,6 @@ package app.myono.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,10 +22,13 @@ import org.junit.jupiter.api.Test;
  * quella giusta. Il passo dentro a un giorno solo ({@code .week-plan-day}, con il radio della settimana come fratello) la
  * cascata non lo sa valutare, e nemmeno il margine di una carta (le regole {@code :where(.card h3 + ul, ...)} sul suo
  * contenuto): qui si chiedono il passo dal check-up al primo giorno e quello da un giorno all'altro, che è il pezzo mancato.
+ *
+ * <p>Dal 06/12 le carte stanno sotto la settimana in «Piano di allenamento» ({@code .plan-next}), e il passo è 16 per tutte,
+ * quello della colonna (il mock approvato aveva 12, fuori dalla scala degli 8): il contenitore delle carte lo dà al check-up e
+ * al primo giorno, {@code .week-today} fra i giorni.
  */
 class TheComingUpCardsKeepTheirStepTest {
 
-    private static final String BOX = "section#in-programma.card.coming-up-box";
 
     private static final Pattern VAR = Pattern.compile("^var\\((--[\\w-]+)(?:,\\s*([^)]+))?\\)$");
 
@@ -47,19 +49,20 @@ class TheComingUpCardsKeepTheirStepTest {
     }
 
     private static List<Cascade.El> inTheBox(String... below) {
-        List<String> specs = new ArrayList<>(List.of("html", "body", "main.app-shell", BOX));
-        specs.addAll(List.of(below));
-        return Cascade.chain(specs.toArray(String[]::new));
+        return TheCardsUnderTheWeekTest.card(below);
     }
 
     @Test
-    @DisplayName("il giorno dopo sta a 16 punti dalla seduta in cima, come le altre carte della scheda")
+    @DisplayName("il giorno dopo sta a 16 punti dalla seduta in cima, come le altre carte sotto la settimana")
     void theNextDayKeepsTheStep() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> days = inTheBox("div.week-today");
 
-        assertThat(points(css, days, css.winner(days, "margin-top", Cascade.Context.PHONE)))
-                .as("dal check-up al primo giorno, lo spazio che c'era già").isEqualTo(16);
+        Integer top = points(css, days, css.winner(days, "margin-top", Cascade.Context.PHONE));
+        assertThat(top == null ? 0 : top).as("dal check-up al primo giorno il passo lo dà il contenitore, non un margine").isZero();
+        List<Cascade.El> next = inTheBox();
+        assertThat(css.winner(next, "display", Cascade.Context.PHONE).value()).isEqualTo("flex");
+        assertThat(points(css, next, css.winner(next, "gap", Cascade.Context.PHONE))).as("il passo fra le carte").isEqualTo(16);
 
         Cascade.Winner display = css.winner(days, "display", Cascade.Context.PHONE);
         assertThat(display).as("i due giorni, quello in cima e quello dopo, stanno in una colonna con un passo").isNotNull();
