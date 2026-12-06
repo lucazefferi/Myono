@@ -108,18 +108,17 @@ class TheHeroFillsTheRoomWithoutStepsTest {
     }
 
     /**
-     * Le due tessere grandi dei numeri hanno il loro «?» (Luca, 29/09: <i>«aggiungi dei piccoli "?" alla card che spiegano il contenuto,
+     * La tessera grande dei numeri ha il suo «?» (dal 06/12 una sola: «Questa settimana» è il carosello di «Oggi») (Luca, 29/09: <i>«aggiungi dei piccoli "?" alla card che spiegano il contenuto,
      * come era gia' prima»</i>): erano sul titolo «I tuoi numeri», che nel bento non c'e' piu'. Passi e sonno non lo hanno: nella
      * schedina da 72 punti non ci sta accanto all'icona e alla parola, e l'icona - «bruciate e passi devono avere l'icona» - vince.
      */
     @Test
-    @DisplayName("«Questa settimana» e «Bruciate in allenamento» hanno il loro «?»; passi e sonno hanno l'icona")
+    @DisplayName("«Bruciate in allenamento» ha il suo «?»; passi e sonno hanno l'icona")
     void theBigTilesHaveTheirQuestionMark() {
         String both = hero(true, true);
-        assertThat(both.split("class=\"explain tile-explain\"", -1).length - 1).as("una piega di spiegazione per tessera grande").isEqualTo(2);
+        assertThat(both.split("class=\"explain tile-explain\"", -1).length - 1).as("una piega di spiegazione per tessera grande").isEqualTo(1);
         // Dal 04/11 il «?» dice a cosa serve la tessera, in una frase (Luca: «non dobbiamo spiegare all'utente le logiche»).
-        assertThat(both).contains("explain-mark").contains("allenamenti in programma questa settimana")
-                .contains("Le calorie bruciate negli allenamenti di oggi.");
+        assertThat(both).contains("explain-mark").contains("Le calorie bruciate negli allenamenti di oggi.");
         assertThat(both).as("passi e sonno: l'icona, e nessuna piega").doesNotContain("I passi di oggi, dal telefono")
                 .containsPattern("tile tile-small[^>]*>\\s*<span class=\"tile-label\">\\s*<svg");
     }

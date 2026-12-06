@@ -43,8 +43,7 @@ nomina, dagli stessi colori: un colore nuovo per un tipo cambia anche lei, da s�
 `--condition-good`, peggiorato `--condition-ease-off`, i gettoni del puntino della condizione, in Bento come `--solid` e in
 Galassia come `--vetro` (DECISIONI 2026-11-16 (4)).
 **E il colore di dettaglio pieno** (05/11, Luca: *«Colore dettaglio per ora solo lì»*): i tre quadrati con il «+» delle righe
-di comando della Home e, dal 22/11, quello con il caricamento di «Carica screen o file .FIT del tuo allenamento» (fino al 28/11 «Carica foto, screen o file .FIT») (Luca: *«in color dettaglio»*), il pallino sul fumetto della barra (messaggi del coach non visti) e i giorni passati di «Questa
-settimana» (dove oggi è nell'accento, `TheWeekPillsSayWhenTest`; dal 03/12 con dentro la sagoma della disciplina del giorno nel colore opposto - l'accento sul dettaglio e il dettaglio sull'accento -, e grigie con la sagoma e la riga di traverso nere se saltate, `WeekColumns`) sono `--accent-2`, e un segno sopra al
+di comando della Home e, dal 22/11, quello con il caricamento di «Carica screen o file .FIT del tuo allenamento» (fino al 28/11 «Carica foto, screen o file .FIT») (Luca: *«in color dettaglio»*), il pallino sul fumetto della barra (messaggi del coach non visti) e, dal 06/12, la sfumatura sulla foto delle carte di «Oggi» (dal dettaglio all'accento; fino al 06/12 i giorni passati di «Questa settimana», che non c'è più) sono `--accent-2`, e un segno sopra al
 dettaglio pieno è `--on-accent-2`, scuro su tutti e cinque. La bandierina di «Fissa una gara» resta nell'accento, e gli altri
 comandi pure (`TheCommandSquaresWearTheDetailTest`, `TheCoachSaysWhatIsNewTest`).
 **E l'angolo delle carte sotto «In programma»** (02/11, Luca: *«l'angolo resta e diventa un triangolo pieno del colore»*):
@@ -148,8 +147,7 @@ rotazione): **toccata un'icona si stringe lei sola, del 20%** (`is-tapped-icon`,
 scritta - il comando - del 10%** (`is-tapped`, `tap-beat-soft`), sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha
 gia' il suo. La carta o la tessera che contiene il comando sta ferma. **Tranne la casella che e' essa stessa il comando**
 (23/10, le quattro della home cerchiate e le medie dell'andamento): un collegamento steso sopra (`a.tile-open`) fa battere
-la casella che lo porta, del 10%. «Questa settimana» no (*«Questa settimana togli effetto battito»*): il tocco su tutta la
-casella apre la sua «V», e battono il «?», la «V» e, dal 06/12, la pastiglia di oggi quando apre la seduta del giorno (`DayPlan.toOpenOn`). **Dal 04/11 batte ogni cosa che si tocca, collegamenti compresi, e una riga di elenco batte intera** (Luca: *«deve farlo
+la casella che lo porta, del 10%. Le carte di «Oggi» (06/12, il carosello sotto passi e sonno, `DayPlan.slides`) battono come le altre carte; «Questa settimana», che non batteva (*«Questa settimana togli effetto battito»*), non c'è più. **Dal 04/11 batte ogni cosa che si tocca, collegamenti compresi, e una riga di elenco batte intera** (Luca: *«deve farlo
 qualsiasi elemento interagibile dell'app»*; batteva il collegamento dentro alla riga, con la penna, e la cornice restava
 ferma): `a[href]` in `TAPPABLE`, la `.record-tile` al posto del suo `.record-open`, e oltre 200 per 120 il battito della
 carta, del 4% (`is-tapped-card`). Le voci del menu laterale e il suo pannello non si muovono mai

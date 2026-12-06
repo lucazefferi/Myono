@@ -133,10 +133,9 @@ class FigureStyleTest {
 
         // E i contatori che l'atleta guarda per primi lo dichiarano.
         String hero = Files.readString(HERO, StandardCharsets.UTF_8);
+        // «Questa settimana», con la sua percentuale, dal 06/12 non c'è più (il carosello di «Oggi»).
         assertThat(hero)
-                .as("the week's percentage")
-                .contains("<b data-countup th:text=\"${summary.weekPercent()} + '%'\">")
-                .as("and what today's training burned")
+                .as("what today's training burned")
                 .contains("<b data-countup th:text=\"${energy.trainedKcal()}\">");
         // The span may carry other attributes - since 25/09 the class that turns the number orange
         // past its target - so the counter is found by its two attributes, not by the tag whole.

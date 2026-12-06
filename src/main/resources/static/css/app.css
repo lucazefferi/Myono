@@ -4264,11 +4264,9 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 .advice-more[open] .advice-more-open { display: none; }
 .advice-more[open] .advice-more-close { display: inline; }
 
-.week-counters { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
-.week-counter { display: block; font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
-/* "e altre 4": lo stesso controllo della lista dei pasti, in una casella larga meta' schermo.
-   Piu' piccolo di quello - qui accanto sta una riga da dodici pixel, non una lista - e comunque
-   alto 44 perche' e' una cosa da toccare con un dito. */
+/* «+ un'altra» delle date della striscia (week-strip.html, .week-more-events): lo stesso controllo della lista dei pasti, piu'
+   piccolo, e comunque alto 44 perche' e' una cosa da toccare con un dito. Fino al 06/12 era anche «e altre 4» di «Questa
+   settimana», che non c'e' piu'. */
 .week-more > summary {
   display: flex;
   align-items: center;
@@ -4288,7 +4286,6 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 .week-more .week-more-close,
 .week-more[open] .week-more-open { display: none; }
 .week-more[open] .week-more-close { display: inline; }
-.week-more > .week-counter { padding-left: 0; }
 
 .load-estimate-note { margin-top: 8px; font-size: 13px; }
 .load-estimate-note a { margin-left: 4px; }
@@ -9113,8 +9110,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .macro-track,
 .week-cycle-bar,
 .ai-left-track,
-.condition-numbers .tile-bar.macro-track,
-.condition-numbers.readiness-roomy .tile-bar.macro-track,
 .admin-users .admin-period-bar .ai-left-track {
   position: relative;
   height: 14px;
@@ -12604,10 +12599,10 @@ body.is-dragging-session * {
    E' la forma di residuo piu' difficile da vedere: non e' codice morto - girava, si disegnava, aveva
    le sue regole per ogni stato - era codice VIVO che aveva smesso di dire qualcosa.
 
-   ATTENZIONE, il nome .week-more esiste ancora e NON e' questo: e' il "e altre 4" della carta della
-   condizione, un <details> che non ha niente a che vedere con la striscia. Due componenti con lo
-   stesso nome di classe, ed e' il motivo per cui questa nota sta qui invece che in un commit e
-   basta. */
+   ATTENZIONE, il nome .week-more esiste ancora e NON e' questo: e' il «+ un'altra» delle date
+   (.week-more-events), un <details>; fino al 06/12 anche il «e altre 4» della carta della condizione. Due
+   componenti con lo stesso nome di classe, ed e' il motivo per cui questa nota sta qui invece che in un
+   commit e basta. */
 
 /* The tile takes a tint of its own state, which is what makes the row readable without reading. */
 .week-day.day-done { border-color: var(--accent-line); background: var(--accent-soft); }
@@ -18408,9 +18403,12 @@ label.error-page-menu {
   overflow: hidden;
   padding: 8px 8px 16px;
 }
-/* L'anello e' grande uguale con e senza passi e sonno (30/09): e' il suo riquadro a dare l'altezza alla fila. */
-.condition-card .gauge-hero { width: min(150px, 40vw); height: min(150px, 40vw); }
-.condition-card .gauge-hero .gauge-score { font-size: clamp(30px, 9.6vw, 38px); }
+/* L'anello e' grande uguale con e senza passi e sonno (30/09): e' il suo riquadro a dare l'altezza alla fila. PIU' PICCOLO DAL 06/12
+   (Luca: «falla un po' più bassa, accorciando anche di conseguenza il box condizione generale»): «Questa settimana» e' scesa sotto,
+   nel carosello di «Oggi», e la fila ha una tessera in meno da tenere; l'anello da 150 a 124 e la porta del check-up piu' vicina
+   allo stato accorciano la fila di una quarantina di punti. */
+.condition-card .gauge-hero { width: min(124px, 33vw); height: min(124px, 33vw); }
+.condition-card .gauge-hero .gauge-score { font-size: clamp(26px, 8vw, 32px); }
 .condition-card .gauge-hero .gauge-outof { font-size: 13px; }
 /* Le parole dell'anello si dispongono da sole nella tessera: la parola che dice cosa misura in alto a sinistra,
    come l'etichetta di ogni altra tessera; l'anello al centro dello spazio che resta; lo stato e la porta del
@@ -18425,7 +18423,7 @@ label.error-page-menu {
   white-space: nowrap;
 }
 .readiness-left .gauge-hero { margin: auto 0; }
-.readiness-left .checkin-door { margin-top: 16px; align-self: stretch; }
+.readiness-left .checkin-door { margin-top: 8px; align-self: stretch; }
 /* LA PORTA DEL CHECK-UP E' UNA TESSERA (Luca, 12/11: «Check up da fare così non mi piace rendilo una card con spessore»), con
    il materiale del bento delle caselle accanto (sopra, `.bento-tile`): l'occhiello «Check-up» e sotto lo stato grande, «Da
    fare» nell'accento e «Fatto» nel dettaglio (02/10). Era una pastiglia da 32 punti con il pallino; il dito resta quello di
@@ -18525,6 +18523,7 @@ label.error-page-menu {
    destra (Luca, 29/09: «aggiungi 2px di spessore alle card, luce alto sx»): era da uno. */
 .bento-tile,
 .condition-numbers .tile,
+.today-slide,
 .nutrition-today > .nutrition-head,
 .nutrition-today > .macro-rings > .macro-ring,
 .nutrition-today > .nutrition-next,
@@ -18552,7 +18551,8 @@ label.error-page-menu {
    sotto (Luca, 30/09: «c'entra il testo nella card con bordi uguali sopra e sotto»). */
 .condition-numbers .tile-small { display: flex; flex-direction: column; justify-content: center; }
 .condition-numbers .tile-small .tile-hint-line { display: block; white-space: nowrap; }
-.condition-numbers .tile-wide + .tile-small:last-child,
+/* Passi o sonno da solo prende la fila, anche con la carta «Oggi» sotto (06/12). */
+.condition-numbers .tile-wide + .tile-small:is(:last-child, :has(+ .today-carousel:last-child)),
 .condition-numbers .tile-small:first-child:last-child { grid-column: 1 / -1; }
 .condition-numbers .tile-label { font-size: 9.5px; letter-spacing: .7px; line-height: 1.25; }
 .condition-numbers .tile-label > .ico { width: 12px; height: 12px; }
@@ -18562,11 +18562,6 @@ label.error-page-menu {
 .condition-numbers .tile-small .tile-value b { font-size: 15px; }
 .condition-numbers .tile-small .tile-value { flex-wrap: nowrap; white-space: nowrap; }
 .condition-numbers .tile-hint { margin-top: 4px; font-size: 11px; line-height: 1.3; }
-.condition-numbers .week-counters { font-size: 11px; }
-.condition-numbers .tile-bar { display: block; width: 100%; height: 3px; margin: 4px 0 4px; }
-/* Il colore: quello delle macro lo da' la classe di ogni macro (--macro), che qui non c'e'. L'accento,
-   come la cifra sopra. */
-.condition-numbers .tile-bar .macro-fill { --bar: var(--accent); }
 /* Una carta che non ha ancora niente (25/10, sempre tutte e quattro): «—» grigio, che si legge come un valore che manca e
    non come uno zero misurato, e sotto il motivo; il tocco porta dove si risolve (readiness-hero.html). */
 .condition-numbers .tile.is-empty { position: relative; }
@@ -18581,14 +18576,8 @@ label.error-page-menu {
 .condition-numbers .tiles-with-pair .tile-wide { padding: 4px 8px 8px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 16px; }
 .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 10.5px; }
-/* E con passi e sonno «Questa settimana» tiene anche «e altre N» (30/09): le righe strette sulla loro scrittura, la barra con meno
-   aria, il controllo alto 18 (il dito ne prende comunque 44, sotto). Misurato: 97 punti chiesti in 87, ora 85. */
+/* E con passi e sonno le righe strette sulla loro scrittura (30/09). */
 .condition-numbers .tiles-with-pair .tile-wide .tile-value { line-height: 1; }
-.condition-numbers .tiles-with-pair .tile-bar { margin: 4px 0 4px; }
-.condition-numbers .tiles-with-pair .week-counters { margin-top: 4px; gap: 0; }
-.condition-numbers .tiles-with-pair .week-counter { line-height: 1.25; }
-.condition-numbers .tiles-with-pair .week-more > summary { min-height: 18px; }
-.condition-numbers .tiles-with-pair .week-more > summary::after { inset: -13px 0; }
 
 /* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
    sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
@@ -18621,11 +18610,104 @@ label.error-page-menu {
   opacity: .15;
   pointer-events: none;
 }
-.tile-week::before { background-image: url('/img/home/condizione-corsa.webp'); }
 /* «Bruciate in allenamento»: l'uomo che fa i bicipiti (Luca, 03/10, scelta fra bicipiti e squat dal mock: «Usa foto curl
    bicipiti»). Ritagliata sulla parte destra della foto della palestra, dove stanno il viso e il manubrio: la tessera e'
    quasi quadrata. Era uno scatto di corsa, come la tessera accanto. */
 .tile-burn::before { background-image: url('/img/home/condizione-bicipiti.webp'); }
+
+/* IL CAROSELLO DI «OGGI» (06/12, Luca: «La pastiglia attività in programma oggi portala sotto le altre e falla un po' più bassa» e
+   «voglio che la pastiglia abbia possibilità di scorrere lateralmente come in carosello mostrando le prossime sedute programmate,
+   senza ricaricare la pagina»). Sotto l'anello e i numeri, larga tutta la carta: una scheda per seduta (readiness-hero ::
+   todayCarousel). Il gesto lo fa il browser, come la striscia della settimana (.week-track): scroll-snap, nessuno script. La scheda
+   dopo si affaccia di 40 punti, perché si capisca che scorre; una scheda sola prende tutta la riga. La pista non è un contenitore
+   di scorrimento verticale: il dito che scende muove la pagina. */
+/* NELLA COLONNA DEI NUMERI, l'ultima riga, sotto «Bruciate», passi e sonno (06/12, Luca con il disegno: «la pastiglia
+   dell'attività sotto a quella delle calorie lì, dei passi e del sonno»): larga quanto la colonna, e la prossima scheda si vede
+   per un filo a destra, che dice che si scorre. */
+.today-carousel {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  margin-top: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.today-carousel::-webkit-scrollbar { display: none; }
+/* LA TESSERA D (scelta il 06/12 sul mock, «Colore principale»): il materiale del bento (sopra, .bento-tile), «OGGI» piccolo in
+   maiuscolo nel colore principale, la disciplina grande, bianca e a metà altezza, e la foto della disciplina contro il bordo destro
+   e quello in alto, con la maschera delle carte «In programma» (.week-plan[data-photo]) e i due colori della tavolozza sopra. Le
+   foto sono quelle delle carte, una regola per disciplina (:is(.week-plan, .today-slide)[data-photo]); il riposo ha quella del
+   programma. */
+.today-slide {
+  flex: 0 0 calc(100% - 16px);
+  min-width: 0;
+  height: 60px;
+  scroll-snap-align: start;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.today-slide:only-child { flex-basis: 100%; }
+.today-slide::before,
+.today-slide::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 70%;
+  height: 100%;
+  border-radius: 0 16px 16px 0;
+  -webkit-mask-image:
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
+  mask-image:
+    radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
+  pointer-events: none;
+}
+.today-slide::before {
+  z-index: -1;
+  background: right var(--foto-y, 31%) / cover no-repeat;
+  filter: grayscale(1) contrast(1.05) brightness(.95);
+  opacity: .9;
+}
+/* I due colori della tavolozza sulla foto in bianco e nero, come nel mock: il dettaglio a sinistra, il principale a destra. */
+.today-slide::after {
+  z-index: -1;
+  background: linear-gradient(115deg, var(--accent-2) 15%, color-mix(in srgb, var(--accent-2), var(--accent)) 55%, var(--accent) 100%);
+  mix-blend-mode: color;
+  opacity: .5;
+}
+.today-slide-when {
+  position: absolute;
+  left: 10px;
+  top: 7px;
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.today-slide-name {
+  position: absolute;
+  left: 10px;
+  right: 30%;
+  top: 50%;
+  transform: translateY(-25%);
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .45);
+}
+/* Fatta: la parola resta, il nome si spegne di poco. */
+.today-slide.is-done .today-slide-name { opacity: .7; }
 
 
 /* «di cui 232 attive» sotto le calorie totali della carta dell'ultima sessione (28/09): piccola e grigia,
@@ -18649,23 +18731,17 @@ label.error-page-menu {
    colore dal suo gradiente, attributo `stroke` sul tag: qui non si scrive `stroke`, o lo coprirebbe. */
 /* LE SCHEDE NON HANNO UNA MISURA LORO (dal 30/09; dal 28/09 avevano un minimo di 134 punti, 128 con passi e sonno, e
    allungavano la fila oltre l'anello): si allungano fino all'altezza che da' il riquadro dell'anello (sopra, `container-type:
-   size`), e la gemella le segue (tiles-twin). La riga dell'anello prende quello che resta, ed e' un contenitore
+   size`). Dal 06/12 la tessera con la foto e' una sola, «Bruciate» (sopra di lei c'era «Questa settimana», che e' diventata il
+   carosello di «Oggi», sotto l'anello). La riga dell'anello prende quello che resta, ed e' un contenitore
    (`kcal`, in larghezza e altezza): le cifre e le etichette crescono con la sua larghezza, e l'anello prende
    tutto il resto - a sinistra sul filo dell'icona della voce, con le cifre a destra sul bordo interno - fino a
    dove lo ferma l'altezza. */
 .condition-numbers .tiles > .tile-wide { align-self: stretch; }
-.condition-numbers .tile-burn, .condition-numbers .tile-week { display: flex; flex-direction: column; }
-/* Quello che avanza nelle due tessere sta metà sopra la cifra e metà sotto il piede (30/09): con il piede spinto in fondo la barra
-   si staccava dalla cifra, con la cifra in alto il vuoto finiva in fondo. Cifra, barra e righe restano un blocco solo, a metà. */
-.condition-numbers .tile-week .tile-value,
+.condition-numbers .tile-burn { display: flex; flex-direction: column; }
+/* Quello che avanza nella tessera sta metà sopra la cifra e metà sotto il piede (30/09): con il piede spinto in fondo la riga
+   si staccava dalla cifra, con la cifra in alto il vuoto finiva in fondo. Cifra e righe restano un blocco solo, a metà. */
 .condition-numbers .tile-burn > .tile-value { margin-top: auto; }
-.condition-numbers .tile-week .tile-foot,
 .condition-numbers .tile-burn > .tile-value + .tile-foot { margin-bottom: auto; }
-/* «e altre N» nella tessera disegnato alto 22 e non 44 (30/09): con l'altezza data dall'anello, i 22 punti vuoti del controllo
-   tagliavano la riga stessa quando c'erano passi e sonno. Il bersaglio del dito resta 44, come la pastiglia del check-up: uno
-   pseudo-elemento trasparente di undici punti sopra e sotto, che non sposta niente. */
-.condition-numbers .week-more > summary { position: relative; min-height: 22px; }
-.condition-numbers .week-more > summary::after { content: ""; position: absolute; inset: -11px 0; }
 /* IL CERCHIO E LE INFORMAZIONI HANNO LA STESSA ALTEZZA (Luca, 28/09, cerchiando il cerchio piccolo fra la riga
    di «232» e quella di «nostra stima»: il cerchio grosso come le informazioni, allineato al bordo alto e a
    quello basso). Due colonne di una griglia: il cerchio, quadrato, prende la larghezza che le cifre lasciano
@@ -18690,9 +18766,6 @@ label.error-page-menu {
 .kcal-ring .kcal-reveal { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 95 95; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .tile-burn.is-visible .kcal-ring .kcal-reveal { animation: kcal-draw 2.5s cubic-bezier(.2, .75, .3, 1); }
-  /* E la barra della settimana si riempie come quelle del monitor del cibo (wave-fill, stessa durata). */
-  .tile-week.is-visible .macro-fill::before { animation: wave-fill 2.5s cubic-bezier(.2, .75, .3, 1); }
-  .tile-week.is-visible .macro-fill::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 @keyframes kcal-draw { from { stroke-dashoffset: 95; } }
 .kcal-ring circle { transform: rotate(-90deg); transform-origin: 18px 18px; }
@@ -18744,102 +18817,12 @@ label.error-page-menu {
   .condition-numbers .tile-small .tile-label { letter-spacing: .2px; gap: 4px; }
   .condition-numbers .tile-small .tile-value b { font-size: 13px; }
 }
-/* LE DUE SCHEDE CON LA FOTO ALTE UGUALI (Luca, 28/09: «card deve mantenere stesse misure dell'altra»):
-   due righe della griglia da una frazione ciascuna si danno la stessa altezza, quella della piu' alta.
-   La classe c'e' solo quando ci sono tutte e due (il template), altrimenti la frazione eguaglierebbe la
-   scheda delle calorie a quella dei passi. */
-.condition-numbers .tiles-twin { grid-template-rows: 1fr 1fr; }
-.condition-numbers .tiles-twin > .tile-wide { align-self: stretch; }
-
-/* «QUESTA SETTIMANA» SDOPPIATA (Luca, 08/10): il programma sopra nell'accento, il carico totale sotto nel colore di dettaglio, ognuno con la
-   sua barra, e una «V» in basso a destra che apre le attivita'. La misura della tessera e' quella di prima: i caratteri scendono (22 e 15)
-   e le due righe di attivita' di prima, tolte, lasciano lo spazio. Le etichette sono corte e strette (8,5 punti): «CARICO TOTALE» accanto a «200%» deve stare nei 118 punti di una tessera a 360. Specificita' piena, perche' .tile-value, .tile-bar e .week-more hanno
-   le loro regole piu' su, per la forma di prima.
-   IL PROGRAMMA E' A META' fra il titolo e il carico totale (Luca, 08/10): il blocco cifra + barra ha tanta aria sopra, fino al titolo, quanta
-   sotto, fino alla cifra del carico totale - misurato sulle cifre e non sulle righe, che hanno mezzo carattere di vuoto ciascuna. */
-.condition-numbers .tile-week .tile-value.week-split { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 8px; margin-top: -5px; }
-.condition-numbers .tile-week .week-row { display: block; }
-.condition-numbers .tile-week .week-line { display: flex; align-items: baseline; gap: 4px; line-height: 1; white-space: nowrap; }
-.condition-numbers .tile-week .tile-value.week-split .week-line b { font-weight: 400; letter-spacing: -.01em; line-height: 1; }
-.condition-numbers .tile-week .tile-value.week-split .week-line em { min-width: 0; font-style: normal; font-size: 8.5px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); }
-.condition-numbers .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 22px; color: var(--accent-text); }
-/* Sette pillole, una per giorno (04/11, mock A; 05/11, il ritocco: «Allineati a sinistra al numero sopra», «tutti i giorni passati
-   color dettaglio, giorno attuale color accento», «I giorni passati tutti alti uguali solo il giorno attuale più alto»): larghe
-   uguali, appoggiate sotto, i passati nel dettaglio, oggi nell'accento, i futuri grigi. Dal 03/12 sera (Luca: «Ingrandiscila e
-   portala a stessa distanza da bordo sx e bordo dx, ingrandisci proporzionalmente») la fila è larga quanto la casella, con la
-   stessa aria ai due lati, e tutto cresce di un quinto: alte 22, oggi 33 (erano quattro quinti della riga, 18 e 27). La «V»
-   resta sotto, nell'angolo. */
-.condition-numbers .tile-week .week-cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 4px;
-  width: 100%; height: 33px; margin-top: 8px; }
-.condition-numbers .tile-week .week-col { height: 22px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-.condition-numbers .tile-week .week-col.is-past { background: var(--accent-2); }
-.condition-numbers .tile-week .week-col.is-today { height: 33px; background: var(--accent); }
-/* L'archetto (07/11, Luca: «un piccolo archetto sotto, tipo spessore», poi «color accento e devono essere sovrapposti al bordo
-   inferiore della pastiglia», e «sempre color accento, quindi sulla pastiglia color accento sparisce»): sui giorni con un
-   allenamento fatto o in programma (WeekColumns), un tratto nell'accento che segue la curva del fondo della pastiglia, sopra al
-   suo bordo. Mezza pastiglia d'altezza, cosi' la curva e' quella del fondo. Su oggi, gia' nell'accento, sparisce: voluto. */
-.condition-numbers .tile-week .week-col { position: relative; }
-.condition-numbers .tile-week .week-col.has-training::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
-  height: 50%; border-bottom: 3px solid var(--accent); border-radius: 0 0 999px 999px; pointer-events: none; }
-/* La sagoma dentro la pillola (03/12, Luca: «Quelle dove ci sono allenamenti in programma, anziché esserci il bagliore sotto, c'è
-   dentro l'icona dell'attività programmata. E quelle saltate diventano icone grigie barrate»; poi, viste le catture: «Icone più
-   piccole, prendono colore opposto: se pastiglia è dettaglio diventano accento e viceversa, allenamento saltato rimane nera con riga
-   nera trasversale e pastiglia grigia»): un giorno con una disciplina porta la sua sagoma al centro, da 12 anche su oggi (Luca: «Icona della pastiglia più alta [...] deve
-   essere uguale anche quella»), nel colore
-   opposto al pieno - l'accento sui passati (dettaglio), il dettaglio su oggi (accento) -, e niente archetto (WeekColumns.trainedOn).
-   Saltata, la pillola torna grigia come un giorno a venire, e la sagoma e la riga in diagonale sono nere, la riga con un filo grigio
-   attorno che la stacca dalla sagoma. */
-.condition-numbers .tile-week .week-col.has-sport { display: flex; align-items: center; justify-content: center; color: var(--ink); }
-.condition-numbers .tile-week .week-col.has-sport .ico { width: 12px; height: 12px; flex: none; }
-/* Oggi è alta 33 e le altre 22, tutte appoggiate sotto: la sagoma di oggi sta alla stessa altezza delle altre (Luca, 03/12: «Nella
-   pastiglia del giorno, più alta, deve rimanere alla stessa altezza delle altre icone»), col centro a 11 punti dal fondo, non a metà
-   della pillola. */
-.condition-numbers .tile-week .week-col.has-sport.is-today .ico { position: absolute; left: 50%; bottom: 11px; transform: translate(-50%, 50%); }
-.condition-numbers .tile-week .week-col.has-sport.is-past { color: var(--accent); }
-.condition-numbers .tile-week .week-col.has-sport.is-today { color: var(--accent-2); }
-/* Con has-sport e is-past nel selettore, o il colore dei passati (che pesa di piu') vince sul nero. */
-.condition-numbers .tile-week .week-col.has-sport.is-past.is-missed, .condition-numbers .tile-week .week-col.is-missed {
-  background: color-mix(in srgb, var(--ink) 22%, transparent); color: #000; }
-.condition-numbers .tile-week .week-col.is-missed::before { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px;
-  margin: -1px 0 0 -8px; border-radius: 2px; background: #000; transform: rotate(-35deg); pointer-events: none;
-  /* Un filo del grigio della pillola attorno alla riga: nera su una sagoma nera, senza, la riga non si vedeva. */
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, var(--surface)); }
-/* La pastiglia di oggi con una seduta è un collegamento (06/12): alla sua scheda, o all'agenda. Il dito prende anche l'aria
-   sopra e sotto e metà del passo accanto, perché la pillola da sola è larga una ventina di punti; il disegno non cambia. */
-.condition-numbers .tile-week a.week-col::before { content: ""; position: absolute; inset: -8px -2px; }
-.condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
-.condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
-/* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
-   la barra, in mezzo alla tessera, e i contatori le stavano sotto: «comando chiusura sempre ancorato al bordo inferiore del box»).
-   La «V» e' assoluta nell'angolo in basso a destra, dove sta da chiusa, e il suo posto in fila resta riservato dalla piega (min-height):
-   aperta, i contatori scendono nel flusso e la freccia non si muove. I contatori lasciano il posto della freccia a destra. */
-.condition-numbers .tile-week { position: relative; }
-.condition-numbers .tile-week .week-more { display: block; width: 100%; min-height: 22px; }
-.condition-numbers .tile-week .week-more > summary { position: absolute; right: 9px; bottom: 12px; display: flex; width: auto; justify-content: flex-end; align-items: center; }
-.condition-numbers .tile-week .week-more[open] { padding-top: 4px; }
-.condition-numbers .tile-week .week-more[open] > .week-counter { padding-right: 24px; }
-.condition-numbers .tile-week .week-more > .week-counter { padding: 1px 0; }
-/* APERTA, LA TESSERA DEL CIBO NON SI ALLUNGA CON LEI (Luca, 08/10): le due righe della griglia, da una frazione ciascuna, davano alla tessera
-   accanto l'altezza di quella aperta. Aperta, le righe seguono il contenuto, e la tessera delle calorie tiene l'altezza che aveva da chiusa
-   (--burn-h, che app.js scrive sul riquadro quando si tocca la «V»: da chiusa non si puo' sapere in CSS). La tessera grande a sinistra
-   si allunga, perche' e' lei che tiene insieme le due. */
-.condition-numbers .tiles-twin.is-week-open { grid-template-rows: auto auto; }
-.condition-numbers .tiles-twin.is-week-open > .tile-burn { align-self: start; height: var(--burn-h); }
-
-/* CON PASSI E SONNO LE DUE TESSERE ALTE SI STRINGONO E LE INFORMAZIONI NON ESCONO (Luca, 08/10, sul telefono: «con anche passi e sonno le info nei box
-   escono, risolvi, piuttosto abbassa i margini verticali o diminuisci font»). Le due tessere con la foto sono alte 96 punti (la riga
-   dell'anello ne da' di piu' ai passi e al sonno sotto), e la testata di una tessera ne prendeva 44 - il dito, `.explain > summary` - con la
-   scritta di 12 al centro: 32 punti d'aria che le righe non avevano piu'. Qui la testata e' alta quanto la scritta, il bersaglio da 44
-   e' uno pseudo-elemento che non sposta niente (come «e altre N»), le cifre scendono (19 e 13) e le righe si stringono; la «V» e' alta 14.
-   Misurato a 390 e 360: nessun figlio oltre il bordo della tessera, e il programma a meta' fra il titolo e il carico totale. */
+/* CON PASSI E SONNO LA TESSERA ALTA SI STRINGE E LE INFORMAZIONI NON ESCONO (Luca, 08/10, sul telefono: «con anche passi e sonno le info nei box
+   escono, risolvi, piuttosto abbassa i margini verticali o diminuisci font»). La testata di una tessera prendeva 44 punti - il dito,
+   `.explain > summary` - con la scritta di 12 al centro: qui la testata e' alta quanto la scritta, e il bersaglio da 44 e' uno
+   pseudo-elemento che non sposta niente. */
 .condition-numbers .tiles-with-pair .tile-wide > .tile-explain > summary { min-height: 0; align-items: flex-start; position: relative; }
 .condition-numbers .tiles-with-pair .tile-wide > .tile-explain > summary::after { content: ""; position: absolute; inset: -16px -4px -16px -4px; }
-.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split { gap: 4px; margin-top: 0; }
-.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-row.is-programme b { font-size: 19px; }
-.condition-numbers .tiles-with-pair .tile-week .tile-value.week-split .week-line em { font-size: 8px; }
-.condition-numbers .tiles-with-pair .tile-week .week-more { min-height: 14px; }
-.condition-numbers .tiles-with-pair .tile-week .week-more > summary { min-height: 14px; bottom: 7px; }
-.condition-numbers .tiles-with-pair .tile-week .week-more > summary::after { inset: -15px 0; }
 
 /* ---------- «IN PROGRAMMA · OGGI», COME LA CARTA DELLE SCHEDE PALESTRA (Luca, 29/09) ----------
    «NO, la card che abbiamo per palestra e' piu' sicura e concentrata: mettici solo "in programma oggi", "Corsa -
@@ -19248,75 +19231,75 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
     radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%);
   pointer-events: none;
 }
-.week-plan[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 31%; }
+:is(.week-plan, .today-slide)[data-photo="run"]::before { background-image: url('/img/home/corsa-pista-luce.webp'); --foto-y: 31%; }
 /* Le altre foto della corsa, scelte a caso per pagina (data-variant, PhotoDeck; Luca, 03/10). */
 /* La seconda e la terza dal 03/11 (Luca: «Aggiungi queste al repertorio delle immagini per la corsa», e scegliendo fra i mock «Per
    la corsa teniamo A, D, E»: il porto e il sole se ne sono andati): la strada sotto il ponte e la pista con la tribuna. La testa
    era a pochi punti dal bordo dello scatto, e lo sfondo riflesso sopra ne specchiava la cima: le foto sono passate con il buio
    sopra, come quelle di foto-carta --fino-a. */
-.week-plan[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-citta-ponte.webp'); --foto-y: 31%; }
-.week-plan[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp'); --foto-y: 31%; }
+:is(.week-plan, .today-slide)[data-photo="run"][data-variant="2"]::before { background-image: url('/img/home/corsa-citta-ponte.webp'); --foto-y: 31%; }
+:is(.week-plan, .today-slide)[data-photo="run"][data-variant="3"]::before { background-image: url('/img/home/corsa-pista-tribuna.webp'); --foto-y: 31%; }
 /* La quarta (03/11, «F3 ok»): la partenza in pista vista da dietro, con la scarpa in primo piano. Luca la voleva intera - «mi
    interessa che si veda tutto il soggetto» - quindi la foto e' rimpicciolita a destra, dalla testa al terreno nel 66% alto
    (quello che la carta chiusa mostra anche a 402), sfumata a sinistra e in basso, e la casella non scorre (0%). */
-.week-plan[data-photo="run"][data-variant="4"]::before { background-image: url('/img/home/corsa-scarpa-testa.webp'); --foto-y: 0%; }
+:is(.week-plan, .today-slide)[data-photo="run"][data-variant="4"]::before { background-image: url('/img/home/corsa-scarpa-testa.webp'); --foto-y: 0%; }
 /* Nuoto, camminata, la prima di Hyrox, CrossFit e la padella rifatte dagli originali con la skill foto-carta (Luca, 03/10,
    che li ha rimandati); il nuoto e CrossFit hanno tre foto, l'OCR sei. */
-.week-plan[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }
-.week-plan[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 33%; }
-.week-plan[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 42%; }
-.week-plan[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 15%; }
+:is(.week-plan, .today-slide)[data-photo="swim"]::before { background-image: url('/img/home/nuoto-vasca.webp'); --foto-y: 42%; }
+:is(.week-plan, .today-slide)[data-photo="swim"][data-variant="2"]::before { background-image: url('/img/home/nuoto-corsia.webp'); --foto-y: 33%; }
+:is(.week-plan, .today-slide)[data-photo="swim"][data-variant="3"]::before { background-image: url('/img/home/nuoto-onda.webp'); --foto-y: 42%; }
+:is(.week-plan, .today-slide)[data-photo="walk"]::before { background-image: url('/img/home/camminata-tapis.webp'); --foto-y: 15%; }
 /* Il trekking, tre foto (Luca, 03/10): il bosco, il prato e il sentiero. Il trail running ha le sue due (sotto). */
-.week-plan[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); --foto-y: 45%; }
-.week-plan[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato-luce.webp'); --foto-y: 63%; }
-.week-plan[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero-luce.webp'); --foto-y: 65%; }
+:is(.week-plan, .today-slide)[data-photo="trek"]::before { background-image: url('/img/home/trekking-bosco-luce.webp'); --foto-y: 45%; }
+:is(.week-plan, .today-slide)[data-photo="trek"][data-variant="2"]::before { background-image: url('/img/home/trekking-prato-luce.webp'); --foto-y: 63%; }
+:is(.week-plan, .today-slide)[data-photo="trek"][data-variant="3"]::before { background-image: url('/img/home/trekking-sentiero-luce.webp'); --foto-y: 65%; }
 /* Il trail running, disciplina a se' dal 03/10 (Luca: «SOLO per trail running»): la corsa fra le rocce e la salita. */
-.week-plan[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 46%; }
-.week-plan[data-photo="trail"][data-variant="2"]::before { background-image: url('/img/home/trail-colline.webp'); --foto-y: 52%; }
+:is(.week-plan, .today-slide)[data-photo="trail"]::before { background-image: url('/img/home/trail-roccia.webp'); --foto-y: 46%; }
+:is(.week-plan, .today-slide)[data-photo="trail"][data-variant="2"]::before { background-image: url('/img/home/trail-colline.webp'); --foto-y: 52%; }
 /* La palestra rifatta il 06/10 (Luca, con la cattura della home: «Le foto nelle card sono mal inquadrate e non si capisce il
    soggetto della foto»): la carta chiusa mostrava solo un viso tagliato sulla fronte, e il manubrio stava sotto. Inquadrata con
    foto-carta --fino-a, dalla testa al manubrio nella meta' alta. */
-.week-plan[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); --foto-y: 31%; }
+:is(.week-plan, .today-slide)[data-photo="gym"]::before { background-image: url('/img/home/palestra-manubrio.webp'); --foto-y: 31%; }
 /* La seconda, lo squat col bilanciere sulle spalle (03/11, Luca: «due palestre consecutive [...] un'altra immagine di palestra»):
    foto-carta --fino-a, dai dischi in alto al bilanciere e al busto. Il mazzo la da' alla seconda carta di palestra della pagina. */
-.week-plan[data-photo="gym"][data-variant="2"]::before { background-image: url('/img/home/palestra-squat-bilanciere.webp'); --foto-y: 31%; }
-.week-plan[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
-.week-plan[data-photo="checkup"]::before { background-image: url('/img/home/check-up-fogli.webp'); --foto-y: 0%; }
+:is(.week-plan, .today-slide)[data-photo="gym"][data-variant="2"]::before { background-image: url('/img/home/palestra-squat-bilanciere.webp'); --foto-y: 31%; }
+:is(.week-plan, .today-slide)[data-photo="hyrox"]::before { background-image: url('/img/home/hyrox-muro.webp'); --foto-y: 8%; }
+:is(.week-plan, .today-slide)[data-photo="checkup"]::before { background-image: url('/img/home/check-up-fogli.webp'); --foto-y: 0%; }
 /* La gara e i suoi risultati (01/11, la foto delle medaglie di Luca): ritagliata a mano attorno alle tre medaglie e passata
    con la sfumatura di tutte (foto-carta --solo-sfumatura: non c'e' una persona da inquadrare). */
-.week-plan[data-photo="race"]::before { background-image: url('/img/home/gara-medaglie.webp'); --foto-y: 0%; }
+:is(.week-plan, .today-slide)[data-photo="race"]::before { background-image: url('/img/home/gara-medaglie.webp'); --foto-y: 0%; }
 /* La prossima gara di corsa (03/11, Luca, scegliendo fra i mock: «per le gare di corsa va bene la H»): la volata in pista con la
    tribuna, passata con il buio sopra la testa come le foto di corsa. I risultati da scrivere restano con le medaglie. */
-.week-plan[data-photo="race-run"]::before { background-image: url('/img/home/gara-corsa-pista.webp'); --foto-y: 31%; }
+:is(.week-plan, .today-slide)[data-photo="race-run"]::before { background-image: url('/img/home/gara-corsa-pista.webp'); --foto-y: 31%; }
 /* Il calendario della testata «In programma» (02/11): foto-carta --fino-a, che sopra il calendario mette il buio (22 righe su
    282). --foto-y lo porta sopra la carta a ogni larghezza: a 360 la striscia e' il 31% della corsa, a 402 il 24. */
-.week-plan[data-photo="calendar"]::before { background-image: url('/img/home/programma-calendario-scrivania.webp'); --foto-y: 34%; }
+:is(.week-plan, .today-slide)[data-photo="calendar"]::before { background-image: url('/img/home/programma-calendario-scrivania.webp'); --foto-y: 34%; }
 /* Lo sport scritto dall'atleta col suo nome («Altro sport», 08/11): il riquadro «Custom activity» che ha mandato Luca, senza
    persona - la cima del riquadro sta in cima alla carta chiusa, come una testa. */
-.week-plan[data-photo="other"]::before { background-image: url('/img/home/altro-attivita-riquadro.webp'); --foto-y: 0%; }
+:is(.week-plan, .today-slide)[data-photo="other"]::before { background-image: url('/img/home/altro-attivita-riquadro.webp'); --foto-y: 0%; }
 /* Hyrox, quattro foto (Luca, 03/10): la palla al muro, il vogatore, la palla, la slitta. Dal 03/10 Hyrox e' una disciplina, e le sue
    sedute e gare le mostrano. */
-.week-plan[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 39%; }
-.week-plan[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla-luce.webp'); --foto-y: 8%; }
-.week-plan[data-photo="hyrox"][data-variant="4"]::before { background-image: url('/img/home/hyrox-slitta.webp'); --foto-y: 48%; }
-.week-plan[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 50%; }
-.week-plan[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 52%; }
+:is(.week-plan, .today-slide)[data-photo="hyrox"][data-variant="2"]::before { background-image: url('/img/home/hyrox-remo-luce.webp'); --foto-y: 39%; }
+:is(.week-plan, .today-slide)[data-photo="hyrox"][data-variant="3"]::before { background-image: url('/img/home/hyrox-palla-luce.webp'); --foto-y: 8%; }
+:is(.week-plan, .today-slide)[data-photo="hyrox"][data-variant="4"]::before { background-image: url('/img/home/hyrox-slitta.webp'); --foto-y: 48%; }
+:is(.week-plan, .today-slide)[data-photo="crossfit"]::before { background-image: url('/img/home/crossfit-squat.webp'); --foto-y: 50%; }
+:is(.week-plan, .today-slide)[data-photo="crossfit"][data-variant="2"]::before { background-image: url('/img/home/crossfit-front.webp'); --foto-y: 52%; }
 /* L'alzata sopra la testa (06/10): a 8% la carta chiusa tagliava l'atleta al viso, sul bordo di sotto; a 55% bilanciere e viso. */
-.week-plan[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 55%; }
+:is(.week-plan, .today-slide)[data-photo="crossfit"][data-variant="3"]::before { background-image: url('/img/home/crossfit-slancio.webp'); --foto-y: 55%; }
 /* Le trazioni (Luca, 03/10): la 6 e' una donna, e la sceglie PhotoDeck per un'atleta (WITH_A_WOMAN). */
-.week-plan[data-photo="crossfit"][data-variant="4"]::before { background-image: url('/img/home/crossfit-lsit.webp'); --foto-y: 46%; }
-.week-plan[data-photo="crossfit"][data-variant="5"]::before { background-image: url('/img/home/crossfit-trazioni.webp'); --foto-y: 46%; }
-.week-plan[data-photo="crossfit"][data-variant="6"]::before { background-image: url('/img/home/crossfit-donna.webp'); --foto-y: 33%; }
-.week-plan[data-photo="crossfit"][data-variant="7"]::before { background-image: url('/img/home/crossfit-basso.webp'); --foto-y: 30%; }
+:is(.week-plan, .today-slide)[data-photo="crossfit"][data-variant="4"]::before { background-image: url('/img/home/crossfit-lsit.webp'); --foto-y: 46%; }
+:is(.week-plan, .today-slide)[data-photo="crossfit"][data-variant="5"]::before { background-image: url('/img/home/crossfit-trazioni.webp'); --foto-y: 46%; }
+:is(.week-plan, .today-slide)[data-photo="crossfit"][data-variant="6"]::before { background-image: url('/img/home/crossfit-donna.webp'); --foto-y: 33%; }
+:is(.week-plan, .today-slide)[data-photo="crossfit"][data-variant="7"]::before { background-image: url('/img/home/crossfit-basso.webp'); --foto-y: 30%; }
 /* L'OCR, cinque foto (Luca, 03/10). Il muro e' uscito: il viso era sul bordo destro dello scatto, e messo dove sta nelle
    altre carte sarebbe uscito per meta' («i gradienti di tutte le card devono essere allineati e identici»). */
-.week-plan[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco-luce.webp'); --foto-y: 48%; }
-.week-plan[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-scala-luce.webp'); --foto-y: 35%; }
-.week-plan[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 36%; }
-.week-plan[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 42%; }
-.week-plan[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 56%; }
+:is(.week-plan, .today-slide)[data-photo="ocr"]::before { background-image: url('/img/home/ocr-sacco-luce.webp'); --foto-y: 48%; }
+:is(.week-plan, .today-slide)[data-photo="ocr"][data-variant="2"]::before { background-image: url('/img/home/ocr-scala-luce.webp'); --foto-y: 35%; }
+:is(.week-plan, .today-slide)[data-photo="ocr"][data-variant="3"]::before { background-image: url('/img/home/ocr-rete.webp'); --foto-y: 36%; }
+:is(.week-plan, .today-slide)[data-photo="ocr"][data-variant="4"]::before { background-image: url('/img/home/ocr-fango.webp'); --foto-y: 42%; }
+:is(.week-plan, .today-slide)[data-photo="ocr"][data-variant="5"]::before { background-image: url('/img/home/ocr-colline.webp'); --foto-y: 56%; }
 /* «Dettagli alimentazione» sulla home (30/09): la padella, preparata da foto-oggi.py come le foto degli sport. */
-.week-plan[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 40%; }
+:is(.week-plan, .today-slide)[data-photo="food"]::before { background-image: url('/img/home/alimentazione-padella.webp'); --foto-y: 40%; }
 /* «Dettagli alimentazione» (02/11): una tessera del bento sopra i due comandi, con la scritta centrata e la V che apre (Luca,
    dal mock a 402 punti); dentro i pasti di oggi, lo storico e gli obiettivi. La V e' quella di «Registra un pasto», due fili
    dell'accento, rovesciata da aperta. Dentro, i pasti e le righe stanno sul filo della tessera, come stavano sul filo della
@@ -19863,9 +19846,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    l'altezza alla fila. */
 .condition-numbers.readiness-roomy .tile-value b { font-size: 26px; }
 .condition-numbers.readiness-roomy .tile-value em { font-size: 11px; }
-.condition-numbers.readiness-roomy .tile-hint,
-.condition-numbers.readiness-roomy .week-counters { font-size: 12.5px; }
-.condition-numbers.readiness-roomy .tile-bar { height: 4px; margin: 4px 0 4px; }
+.condition-numbers.readiness-roomy .tile-hint { font-size: 12.5px; }
 .condition-numbers.readiness-roomy .kcal-row { min-height: 72px; }
 .condition-numbers.readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }
 
@@ -19876,10 +19857,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    prendeva tutto lo spazio avanzato, sotto «Questa settimana» (la riga vuota cerchiata). */
 .condition-numbers .tile-wide > .tile-explain { flex: none; }
 .condition-numbers .tile-wide .tile-value, .condition-numbers .tile-wide .tile-value b { line-height: 1; }
-.condition-numbers.readiness-roomy .week-counter { line-height: 1.25; }
-.condition-numbers.readiness-roomy .tile-week .week-more { min-height: 18px; }
-.condition-numbers.readiness-roomy .week-more > summary { min-height: 18px; }
-.condition-numbers.readiness-roomy .week-more > summary::after { inset: -13px 0; }
 .condition-numbers .tile-wide { padding-bottom: 16px; }
 /* «Non hai ancora registrato nulla» su una riga (Luca, 30/09: «fallo stare su una sola riga»): a capo, la seconda riga toccava il
    bordo. La misura segue la larghezza della colonna (cqw), fino a 11 punti: a 390 la frase ne chiede 150 su 142. */
@@ -22030,8 +22007,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
   dietro (NothingBlursWhatIsBehindItTest): il «liquido» del riquadro sono gradienti.
 */
 
-/* L'anello, un pelo piu' stretto (12/11, «restringi un pelo l'anello»): 146 e non 156. */
-:root[data-style="galassia"] .gauge-hero { width: min(146px, 41vw); height: min(146px, 41vw); }
+/* L'anello, un pelo piu' stretto (12/11, «restringi un pelo l'anello»): 146 e non 156; dal 06/12 120, come in Bento la fila piu'
+   bassa (sopra, .condition-card .gauge-hero). */
+:root[data-style="galassia"] .gauge-hero { width: min(120px, 32vw); height: min(120px, 32vw); }
 /* Il filo: sottile, sul solco spento. La luce, gli estremi che si assottigliano e la foschia sono della tela. */
 /* Piu' spesso dal 13/11 (Luca: «più spessore e più glow»): da 3 e 3,5 a 5 e 5,5, come il filo della tela. */
 /* E dal 14/11 spesso quanto era l'anello delle calorie (Luca: «inverti lo spessore, condizione spesso come calorie e calorie spesso
@@ -22146,23 +22124,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-input::placeholder { color: var(--mut2); }
 :root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic { color: var(--accent-text); }
 :root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic.is-listening::after { border-color: var(--accent); }
-
-/* I pallini della settimana: dettaglio sui giorni passati, accento su oggi e sugli spicchi dei giorni in programma (12/11,
-   «alone anche ai pallini, ognuno del colore corrispondente»). */
-:root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-past {
-  box-shadow:
-    0 0 6px 0 color-mix(in srgb, var(--accent-2) 85%, transparent),
-    0 0 16px 2px color-mix(in srgb, var(--accent-2) 45%, transparent);
-}
-:root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-today {
-  box-shadow:
-    0 0 8px 0 color-mix(in srgb, var(--accent) 90%, transparent),
-    0 0 20px 2px color-mix(in srgb, var(--accent) 50%, transparent);
-}
-:root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-missed { box-shadow: none; }
-:root[data-style="galassia"] .condition-numbers .tile-week .week-col.is-future.has-training::after {
-  filter: drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 6px var(--accent));
-}
 
 /* Il check-up da fare chiama con un alone lieve; fatto, torna una tessera come le altre. */
 :root[data-style="galassia"] .readiness-left .checkin-door > .checkin-state:not(.is-done) {

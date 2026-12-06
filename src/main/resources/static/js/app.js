@@ -9126,47 +9126,6 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * «Questa settimana» aperta non allunga la tessera accanto (Luca, 08/10: «il box delle calorie non deve allungarsi anche lui»);
- * e dal 23/10 si apre toccando la tessera intera, non solo la «V».
- *
- * Le due tessere della home stanno in due righe da una frazione ciascuna: aprire la «V» della settimana dava anche a quella del
- * cibo l'altezza di quella aperta. Toccando la «V» si ricorda l'altezza che la tessera delle calorie ha da chiusa (--burn-h sul
- * riquadro) e si mette la classe che libera le righe (is-week-open, nel foglio di stile); richiusa, tutto torna com'era.
- * Un ascolto solo sul documento, in cattura e PRIMA dell'apertura: dopo, l'altezza di prima non c'e' piu'. Senza script la «V» e'
- * una piega come le altre, e la tessera accanto segue.
- * ------------------------------------------------------------------------- */
-(function () {
-  'use strict';
-
-  document.addEventListener('click', function (event) {
-    var segno = event.target.closest && event.target.closest('.tile-week .week-more > summary');
-    if (!segno) return;
-    var riquadro = segno.closest('.tiles');
-    var calorie = riquadro && riquadro.querySelector('.tile-burn');
-    if (!riquadro || !calorie) return;
-    var piega = segno.parentElement;
-    if (piega.open) {
-      // Sta per chiudersi: le righe tornano a una frazione ciascuna.
-      riquadro.classList.remove('is-week-open');
-      riquadro.style.removeProperty('--burn-h');
-    } else {
-      riquadro.style.setProperty('--burn-h', calorie.getBoundingClientRect().height + 'px');
-      riquadro.classList.add('is-week-open');
-    }
-  }, true);
-
-  /* E la tessera intera apre la «V» (23/10), senza battere: battono il «?» e la «V», come prima. Fuori da quei due, che
-     hanno il loro clic: questo lo gira alla «V», e passa dall'ascolto qui sopra come un tocco vero. */
-  document.addEventListener('click', function (event) {
-    var tessera = event.target.closest && event.target.closest('.tile-week');
-    if (!tessera || event.target.closest('summary, a, button, .explain')) return;
-    var segno = tessera.querySelector('.week-more > summary');
-    if (segno) segno.click();
-  });
-})();
-
-
-/* ---------------------------------------------------------------------------
  * Tirare giu' per aggiornare.
  *
  * Luca, 22/10: «scorrendo in basso la schermata si attiva l'icona del cerchio che si carica per refreshare (come sulle
@@ -12460,9 +12419,9 @@ document.addEventListener('toggle', function (event) {
     }
   }
 
-  // L'alone dei pallini della settimana (app.css, «I pallini della settimana», .week-col.is-past): due box-shadow, qui
-  // nell'ordine in cui si dipingono - [sfocatura, allargamento, opacita'], in punti: 16 allargata di 2 al 45%, sotto, e 6 all'85%.
-  // GalassiaTest.theRingHasTheHaloOfTheDots tiene questi numeri al passo con il foglio.
+  // L'alone dell'anello, quello che avevano i pallini di «Questa settimana» (13/11, Luca: «Dai stesso alone dei pallini, identico
+  // come estensione e densità»; i pallini non ci sono più dal 06/12): due luci, nell'ordine in cui si dipingono - [sfocatura,
+  // allargamento, opacita'], in punti: 16 allargata di 2 al 45%, sotto, e 6 all'85%.
   var ALONE = [[16, 2, 0.45], [6, 0, 0.85]];
   // Quanto si allarga la tela quando batte (app.css, @keyframes gauge-light, scale(1.06)): la rampa sul bordo del riquadro
   // si stringe di tanto verso il centro, se no al picco del battito l'alone tornerebbe tagliato di netto per mezzo secondo.

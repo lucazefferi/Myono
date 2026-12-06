@@ -224,29 +224,6 @@ class GalassiaTest {
     }
 
     /**
-     * L'anello ha l'alone dei pallini della settimana (13/11, Luca: <i>«Dai stesso alone dei pallini, identico come estensione
-     * e densità»</i>). I numeri stanno in due posti - il box-shadow del pallino nel foglio, e {@code ALONE} nel modulo, che
-     * sfoca la tela a mano - e questa prova li tiene al passo: le due ombre del pallino, sfocatura, allargamento e opacità,
-     * sono le due luci dell'anello, dipinte nell'ordine del foglio (la prima ombra scritta sta sopra).
-     */
-    @Test
-    @DisplayName("l'alone dell'anello ha la sfocatura, l'allargamento e l'opacità dei pallini della settimana")
-    void theRingHasTheHaloOfTheDots() throws IOException {
-        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        Matcher rule = Pattern.compile("\\.tile-week \\.week-col\\.is-past \\{\\s*box-shadow:([^;]*);").matcher(css);
-        assertThat(rule.find()).as("l'alone del pallino nel foglio").isTrue();
-        Matcher shadow = Pattern.compile("0 0 (\\d+)px (\\d+)(?:px)? color-mix\\(in srgb, var\\(--accent-2\\) (\\d+)%")
-                .matcher(rule.group(1));
-        java.util.List<String> dots = new java.util.ArrayList<>();
-        while (shadow.find()) {
-            dots.add(0, "[" + shadow.group(1) + ", " + shadow.group(2) + ", " + Double.parseDouble(shadow.group(3)) / 100 + "]");
-        }
-        assertThat(dots).as("le ombre del pallino").hasSize(2);
-
-        assertThat(ringModule()).contains("var ALONE = [" + String.join(", ", dots) + "];");
-    }
-
-    /**
      * Il vetro dei pieni (14/11, Luca: <i>«fai un effetto vetro col colore corrispondente con alone solo del colore
      * corrispondente»</i>, poi <i>«Vetro sì tutti i bottoni, anche i quadratini»</i>). In Galassia ogni pieno legge il suo colore
      * da {@code --vetro} - lo sfondo, il bordo e l'alone - e l'inchiostro torna bianco; chiesto alla cascata per ognuno, con il

@@ -6,13 +6,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import app.myono.dto.DashboardSummary;
-import app.myono.model.SportType;
 
 /**
  * The two load tiles: one shape, one baseline, one line of detail.
@@ -26,6 +23,8 @@ import app.myono.model.SportType;
  * so the figure under the second started a line lower; and five discipline rows under the first made
  * it three times taller than its neighbour. Shared grid rows fix the first, and a fold fixes the
  * second.
+ *
+ * <p>Dal 06/12 «Questa settimana» non c'è più (è il carosello di «Oggi», {@link TodayCarouselTest}): delle due resta «Bruciate».
  */
 class LoadTilesTest {
 
@@ -35,81 +34,6 @@ class LoadTilesTest {
 
     private static String read(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
-    }
-
-    private static DashboardSummary.DisciplineProgress row(SportType sport) {
-        return new DashboardSummary.DisciplineProgress(sport,
-                DashboardSummary.DisciplineProgress.Unit.SESSIONS, 1, 2);
-    }
-
-    /**
-     * <b>Le attività stanno dietro una «V»</b> (Luca, 08/10: «togli queste scritte, lascia solo una V in basso che espande e mostra
-     * le attività del programma»). Prima la tessera ne mostrava una riga e contava le altre («e altre 2»); ora non mostra
-     * nessuna parola, e la piega le porta tutte - quelle del programma e, dopo, quelle in più.
-     */
-    @Test
-    @DisplayName("the tile shows no activity line: one «V» opens all of them")
-    void allTheCountersAreBehindTheV() throws IOException {
-        var week = new DashboardSummary.PlannedWeek(List.of(
-                row(SportType.RUNNING), row(SportType.WALKING), row(SportType.STRENGTH)));
-        assertThat(week.counters()).hasSize(3);
-
-        String hero = read(HERO).replaceAll("(?s)<!--.*?-->", "");
-        String tile = hero.substring(hero.indexOf("tile tile-wide tile-photo tile-week"), hero.indexOf("tile tile-wide tile-photo tile-burn"));
-        assertThat(tile).contains("plannedWeek().counters()").contains("class=\"week-more\"")
-                .contains("dashboard.load.week.open")
-                .as("the old lead line and the «e altre N» are gone")
-                .doesNotContain("leadCounter").doesNotContain("otherCounters").doesNotContain("dashboard.load.counter.more");
-        int fold = tile.indexOf("class=\"week-more\"");
-        assertThat(tile.substring(tile.indexOf("<summary", fold), tile.indexOf("</summary>", fold)))
-                .as("the summary is the arrow and nothing else: no words to read")
-                .doesNotContain("th:text");
-        assertThat(hero).as("one counter row, written once").contains("th:fragment=\"counterRow(row)\"");
-    }
-
-    /**
-     * <b>Il programma e le sue sedute</b> (Luca, 02/11, mock approvato): la percentuale del programma e sotto una colonnina per
-     * seduta; il carico totale, che dall'08/10 stava sotto con la sua barra, non c'è più. Resa con il modello, non letta.
-     */
-    @Test
-    @DisplayName("the tile says the plan and draws a pill per day: the days gone, today and the days to come")
-    void thePlanAndItsSessions() {
-        java.util.Map<String, Object> model = new java.util.HashMap<>();
-        model.put("today", java.time.LocalDate.of(2026, 11, 4));
-        model.put("summary", new app.myono.dto.DashboardSummary(0, 1.0, java.util.List.of(),
-                java.util.List.of(org.mockito.Mockito.mock(app.myono.dto.ActivitySummary.class)), java.util.List.of(),
-                new app.myono.dto.DashboardSummary.PlannedWeek(java.util.List.of(new app.myono.dto.DashboardSummary.DisciplineProgress(
-                        app.myono.model.SportType.RUNNING, app.myono.dto.DashboardSummary.DisciplineProgress.Unit.SESSIONS, 2, 4))),
-                app.myono.dto.ConditionToday.none()));
-        model.put("weekColumns", new app.myono.dto.WeekColumns(java.util.List.of("past", "past", "today", "future", "future",
-                "future", "future")));
-        model.put("checkInForm", new app.myono.dto.DailyCheckInForm());
-        model.put("energy", new app.myono.dto.DailyEnergy(0, false, 0));
-        model.put("healthEnabled", false);
-        String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
-        String tile = TemplatePages.element(page, "tile-week");
-
-        assertThat(tile).contains(">50%<").contains("programma").doesNotContain("carico totale").doesNotContain("macro-track");
-        assertThat(java.util.regex.Pattern.compile("class=\"week-col is-(\\w+)\"").matcher(tile).results()
-                .map(m -> m.group(1)).toList()).containsExactly("past", "past", "today", "future", "future", "future", "future");
-
-        // L'archetto (07/11) sui giorni con un allenamento fatto o in programma, e sugli altri no.
-        model.put("weekColumns", new app.myono.dto.WeekColumns(java.util.List.of("past", "past", "today", "future", "future",
-                "future", "future"), java.util.List.of(true, false, true, false, false, true, false)));
-        String arcs = TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "tile-week");
-        assertThat(java.util.regex.Pattern.compile("class=\"week-col is-\\w+( has-training)?\"").matcher(arcs).results()
-                .map(m -> m.group(1) != null).toList()).containsExactly(true, false, true, false, false, true, false);
-
-        // La sagoma dentro (03/12): il giorno con una disciplina la porta al posto dell'archetto, il saltato è segnato.
-        model.put("weekColumns", new app.myono.dto.WeekColumns(java.util.List.of("past", "past", "today", "future", "future",
-                "future", "future"), java.util.List.of(true, false, false, false, false, false, false),
-                java.util.List.of("sport-running", "sport-strength", "", "", "", "", ""),
-                java.util.List.of(false, true, false, false, false, false, false)));
-        String icons = TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "tile-week");
-        assertThat(icons).contains("class=\"week-col is-past has-sport\"").contains("class=\"week-col is-past has-sport is-missed\"")
-                .doesNotContain("has-training");
-        assertThat(java.util.regex.Pattern.compile("class=\"week-col[^\"]*\"[^>]*>\\s*<svg").matcher(icons).results().count())
-                .as("una sagoma per ognuno dei due giorni").isEqualTo(2);
     }
 
     /**
@@ -133,20 +57,6 @@ class LoadTilesTest {
 
         assertThat(page).doesNotContain("load-spike").doesNotContain("tile-warn")
                 .doesNotContain("Hai già superato le sedute che ti eri dato");
-    }
-
-    /**
-     * <b>Aperta, la tessera del cibo non si allunga</b> (Luca, 08/10): le righe della griglia seguono il contenuto e la tessera delle
-     * calorie tiene l'altezza di prima, che app.js scrive quando si tocca la «V».
-     */
-    @Test
-    @DisplayName("an open week does not stretch the burned tile")
-    void anOpenWeekDoesNotStretchTheBurnedTile() throws IOException {
-        String css = read(CSS).replaceAll("(?s)/\\*.*?\\*/", "");
-        String js = read(Path.of("src/main/resources/static/js/app.js"));
-        assertThat(css).contains(".tiles-twin.is-week-open { grid-template-rows: auto auto; }")
-                .contains(".tiles-twin.is-week-open > .tile-burn { align-self: start; height: var(--burn-h); }");
-        assertThat(js).contains("'.tile-week .week-more > summary'").contains("--burn-h").contains("is-week-open");
     }
 
     /**
@@ -178,10 +88,9 @@ class LoadTilesTest {
     }
 
     /**
-     * <b>Con passi e sonno le informazioni restano dentro le due tessere alte</b> (Luca, 08/10, sul telefono: «con anche passi e sonno
+     * <b>Con passi e sonno le informazioni restano dentro la tessera alta</b> (Luca, 08/10, sul telefono: «con anche passi e sonno
      * le info nei box escono, risolvi, piuttosto abbassa i margini verticali o diminuisci font»). Le tessere sono alte 96 punti e la
-     * testata di una ne prendeva 44 (il dito, `.explain > summary`): nessuno spazio per le due righe del programma e per la «V», che
-     * usciva dal bordo. Si chiede alla cascata: la testata della tessera con passi e sonno e' alta quanto la sua scritta, e senza passi e
+     * testata di una ne prendeva 44 (il dito, `.explain > summary`): nessuno spazio per le righe, che uscivano dal bordo. Si chiede alla cascata: la testata della tessera con passi e sonno e' alta quanto la sua scritta, e senza passi e
      * sonno (la tessera grande) resta da 44. Il resto - che niente esce dal bordo - si e' misurato nel browser, a 360 e 390.
      */
     @Test
@@ -189,9 +98,9 @@ class LoadTilesTest {
     void theTileHeaderGivesBackItsHeightWhenTheRowIsTight() throws IOException {
         Cascade css = Cascade.app();
         var tight = Cascade.chain("html", "body", "main.app-shell", "section.card.readiness-hero", "div.condition-numbers", "div.tiles.tiles-with-pair",
-                "div.tile.tile-wide.tile-week", "details.explain.tile-explain", "summary");
+                "div.tile.tile-wide.tile-burn", "details.explain.tile-explain", "summary");
         var roomy = Cascade.chain("html", "body", "main.app-shell", "section.card.readiness-hero", "div.condition-numbers", "div.tiles",
-                "div.tile.tile-wide.tile-week", "details.explain.tile-explain", "summary");
+                "div.tile.tile-wide.tile-burn", "details.explain.tile-explain", "summary");
 
         assertThat(Cascade.px(css.winner(tight, "min-height", Cascade.Context.PHONE)))
                 .as("con passi e sonno la testata non tiene i 44 punti del dito").isZero();
@@ -202,24 +111,4 @@ class LoadTilesTest {
                 .as("il bersaglio del dito e' uno pseudo-elemento: la testata e' il suo riferimento").isEqualTo("relative");
     }
 
-    /**
-     * <b>Il comando di chiusura sta sempre sul bordo basso della tessera</b> (Luca, 08/10, con i contatori aperti: la freccia saliva
-     * sotto la barra, in mezzo alla tessera: «comando chiusura sempre ancorato al bordo inferiore del box»). La «V» e' assoluta,
-     * nell'angolo in basso a destra: aperta o chiusa e' nello stesso punto, e i contatori scendono nel flusso. Si chiede alla cascata,
-     * con e senza passi e sonno (il bordo basso e' 12 e 7: il margine interno della tessera).
-     */
-    @Test
-    @DisplayName("the «V» is absolutely placed at the tile's bottom-right, open or closed, with and without steps and sleep")
-    void theCloseControlStaysOnTheBottomEdge() throws IOException {
-        Cascade css = Cascade.app();
-        for (String tiles : new String[] {"div.tiles", "div.tiles.tiles-with-pair"}) {
-            var v = Cascade.chain("html", "body", "main.app-shell", "section.card.readiness-hero", "div.condition-numbers", tiles,
-                    "div.tile.tile-wide.tile-week", "span.tile-foot", "span.week-counters", "details.week-more", "summary");
-            assertThat(css.winner(v, "position", Cascade.Context.PHONE).value()).as(tiles + ": ancorata, non nel flusso")
-                    .isEqualTo("absolute");
-            assertThat(Cascade.px(css.winner(v, "bottom", Cascade.Context.PHONE))).as(tiles + ": sul margine interno in basso")
-                    .isEqualTo(tiles.contains("pair") ? 7 : 12);
-            assertThat(Cascade.px(css.winner(v, "right", Cascade.Context.PHONE))).as(tiles + ": e a destra").isEqualTo(9);
-        }
-    }
 }
