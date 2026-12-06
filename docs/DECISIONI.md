@@ -1067,6 +1067,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (13) — Le schede di palestra progettate insieme: prima la settimana, poi le schede in parallelo
 - 2026-12-05 (14) — La proposta falliva sempre: la lingua letta dalla richiesta già finita; i passi non spostano la pagina; «Fatto» torna sopra la tastiera
 - 2026-12-05 (15) — Una scheda sola si scrive in due metà insieme, ogni chiamata dice tempo e token, e l'attesa ha la barra del lavoro vero
+- 2026-12-06 (1) — L'impostazione della scheda ragiona a basso, gli esercizi restano a medio
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58853,3 +58854,29 @@ rilascio le rimette alla partenza.
 - **Il poller chiede ogni secondo, non ogni due**: ogni richiesta porta con sé le letture degli advice del layout (il profilo, il
   tema, per gli admin la spesa), poche e per un atleta solo, e le proposte che girano insieme sono al più 8. Un secondo è quello
   che fa sembrare viva la barra.
+
+## 2026-12-06 (1) — L'impostazione della scheda ragiona a basso, gli esercizi restano a medio
+
+**Cosa diceva il registro.** La prima proposta dopo le due metà (v1.25.53, un iPhone, 01:02 del 06/12) è arrivata in 39 secondi
+dal tocco, contro i circa 63 della chiamata sola: lo scheletro 25,7 secondi con 3.285 token di ragionamento, le due metà 8,6 e
+9,8 secondi in parallelo con 849 e 884. Due terzi dell'attesa erano il piano della scheda, che non scrive un esercizio.
+
+**Cosa si fa.** Luca, 06/12: *«Fai impostazione a basso e metà a medio, idem per schede da più giorni, basta che non abbassi la
+qualità delle schede prodotte»*. Lo scheletro - quello di una scheda sola (`GymDesigner.inParts`) e quello della settimana
+(`GymDesigner.inParallel`) - ragiona al livello di `app.ai.reasoning.cards-skeleton` (`APP_AI_REASONING_CARDS_SKELETON`,
+**basso** di partenza, `GymDesigner.SKELETON_REASONING`); le metà, le parti, la chiamata sola, le sostituzioni e l'aggiunta
+restano a `app.ai.reasoning.cards-design`, medio. La riga del registro dice ora anche il livello: *«Gym call skeleton (low) for
+user …»*. Prove: `ACardIsWrittenInTwoHalvesTest` e `TheGymCardsAreDesignedTogetherTest` leggono il livello di ogni chiamata.
+
+**La qualità, cosa la tiene e cosa no.** Gli esercizi, le serie, le ripetizioni, i recuperi, le note e il perché li scrivono le
+metà e le parti, a medio come prima. Lo scheletro decide il nome, il giorno, cosa allena ogni scheda o metà, quanti esercizi ha
+ogni metà e la lettura delle parole (gli esercizi chiesti, le zone, le serie e i recuperi chiesti): quello che ne esce di
+misurabile lo fermano gli stessi controlli di prima - uno scheletro che non si legge o con le metà fuori misura torna alla
+chiamata sola, a medio; un esercizio chiesto che manca lo aggiunge il coach o Java; uno fuori dalle zone si cambia. **Quello che
+nessun controllo misura è la bontà della divisione**, e prima del rilascio non si può provare su schede vere: qui il modello non
+si chiama. Si guarda dopo, nel registro: le righe «asking to replace» e «asking to add» per proposta (se crescono, lo scheletro
+legge peggio) e le schede che Davide prova. Se la qualità cala, `APP_AI_REASONING_CARDS_SKELETON=medium` su Railway torna a
+com'era, senza un rilascio.
+
+**Cosa non si fa, di proposito.** Le metà non scendono a basso: sono quelle che scrivono la scheda. E il livello non torna a
+medio da solo quando uno scheletro basso non regge: quella strada c'è già, ed è la chiamata sola a medio.

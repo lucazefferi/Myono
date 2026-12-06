@@ -119,7 +119,7 @@ class TheGymCardsAreDesignedTogetherTest {
      * Il modello finto: lo scheletro alla richiesta del primo passo, la scheda giusta a ogni parte. Ogni parte aspetta che
      * le altre siano in corsa; {@code together} diventa falso se una aspetta invano.
      */
-    private void answering(CountDownLatch parts, AtomicBoolean together) {
+    private ChatClient answering(CountDownLatch parts, AtomicBoolean together) {
         ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         when(coach.withoutTools()).thenReturn(Optional.of(client));
         when(client.prompt().options(any()).system(anyString()).user(anyString())).thenAnswer(invocation -> {
@@ -142,6 +142,18 @@ class TheGymCardsAreDesignedTogetherTest {
             });
             return spec;
         });
+        return client;
+    }
+
+    /** Il livello di ragionamento di ogni chiamata, nell'ordine: lo scheletro è la prima, prima che partano le altre. */
+    private static List<String> effortsOf(ChatClient client) {
+        org.mockito.ArgumentCaptor<org.springframework.ai.chat.prompt.ChatOptions.Builder<?>> options =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.ai.chat.prompt.ChatOptions.Builder.class);
+        org.mockito.Mockito.verify(client.prompt(), org.mockito.Mockito.atLeastOnce()).options(options.capture());
+        // Le chiamate con null sono quelle della verifica, che passa anche lei da options(any()).
+        return options.getAllValues().stream().filter(java.util.Objects::nonNull)
+                .map(builder -> ((org.springframework.ai.openai.OpenAiChatOptions) builder.build()).getReasoningEffort())
+                .toList();
     }
 
     @Test
@@ -163,6 +175,17 @@ class TheGymCardsAreDesignedTogetherTest {
         // Ogni parte vede tutto lo scheletro, e l'esercizio chiesto va solo alla scheda a cui lo scheletro l'ha dato.
         assertThat(asked.get("NOW DESIGN ONLY CARD 1,")).contains("Card 3 \"Gambe\"").doesNotContain("go in this card");
         assertThat(asked.get("NOW DESIGN ONLY CARD 2,")).contains("go in this card: Barbell_Deadlift");
+    }
+
+    @Test
+    @DisplayName("lo scheletro della settimana ragiona a basso, le schede al livello delle schede")
+    void theSkeletonThinksLess() {
+        ChatClient client = answering(new CountDownLatch(3), new AtomicBoolean(true));
+
+        designer.design(ATHLETE, THREE, WEEK, List.of());
+
+        assertThat(effortsOf(client)).containsExactly(GymDesigner.SKELETON_REASONING, GymDesigner.CARDS_REASONING,
+                GymDesigner.CARDS_REASONING, GymDesigner.CARDS_REASONING);
     }
 
     @Test
