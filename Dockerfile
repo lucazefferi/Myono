@@ -16,7 +16,7 @@
 # the runtime image on 2026-11-13, the same way.
 
 # ---------- build stage ----------
-FROM maven:3.9-eclipse-temurin-21@sha256:c2a2c58516d160f43b50f12baa427ca86989e0bc942609e04aff61da5d9a7d74 AS build
+FROM maven:3.10.0-eclipse-temurin-27@sha256:a83dca2f65c72ace081f55a63231adbd6d88741caa4fdc68f7d5c9e450d1070c AS build
 WORKDIR /app
 
 # Copy the POM first so the dependency layer is cached until the POM itself changes.
@@ -33,7 +33,7 @@ RUN mvn -q -B -C package -DskipTests \
 # Digest refreshed on 2026-11-13 (image of 2026-11-11, Java 21.0.13+9; the one before was of 2026-09-09, 21.0.12+8):
 # the one before carried five high CVEs with a fix, in apt, brotli and openssl (Trivy, the same check Fedelix's CI
 # runs); this one had none on 2026-11-13.
-FROM eclipse-temurin:21-jre-jammy@sha256:dff6eb46527bd293a3c06bbbe9e64e8c9f91f01905b5abbdad31761c03059d2c
+FROM eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c
 
 # Non-root user: a compromised process should not own the filesystem.
 RUN useradd -r -u 1001 -m appuser
