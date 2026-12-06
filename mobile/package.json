@@ -9,7 +9,7 @@
     "native:prepare": "node scripts/prepare.mjs",
     "test": "node --test tests/*.test.mjs"
   },
-  "devDependencies": {"@capacitor/cli": "8.5.2", "plist": "3.1.1"},
+  "devDependencies": {"@capacitor/cli": "8.5.2", "plist": "5.1.2"},
   "dependencies": {
     "@capacitor/android": "8.5.2",
     "@capacitor/core": "8.5.2",
