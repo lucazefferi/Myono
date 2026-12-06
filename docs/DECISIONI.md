@@ -619,6 +619,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 — «Mettile lo stesso»: un piano può mettere le sue sedute accanto agli altri allenamenti, e le conta nelle regole di carico
 - 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
 - 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
+- 2026-12-06 (9) — «Lunedì corsa» in «Riorganizza la settimana»: una disciplina voluta in un giorno, la seduta la sceglie Java, e quella che manca si dice
 - 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
 - 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
 - 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
@@ -59013,3 +59014,32 @@ benvenuto e le frasi di un invio appena fatto, che rispondono a quello che si è
 e le tre prove degli avvisi della home che chiedono la loro carta dopo la fine di «Oggi».
 
 **Cosa non si fa, di proposito.** Sulle altre pagine gli avvisi restano in cima: lì non c'è una carta «Oggi» sotto cui metterli.
+## 2026-12-06 (9) — «Lunedì corsa» in «Riorganizza la settimana»: una disciplina voluta in un giorno, la seduta la sceglie Java, e quella che manca si dice
+
+**Cosa c'era.** Luca, con la cattura: l'atleta aveva scritto lunedì, mercoledì e venerdì corsa, martedì e giovedì palestra,
+domenica riposo. La settimana aveva la palestra martedì, giovedì e sabato e il lungo di 9 km venerdì, e la proposta spostava
+la sola corsa da venerdì a lunedì, con un «Perché» che diceva di aver tolto delle sedute. Tre cause, ritrovate riproducendo
+la lettura: il vocabolario del lettore (`WeekRequestReader`) sapeva dire «niente palestra domenica» (`off`) ma non «palestra
+lunedì», e il modello aveva scritto la richiesta come giorni senza l'altra disciplina - lunedì niente palestra, martedì niente
+corsa -, cioè al contrario; il «Perché» lo scriveva il modello prima che Java calcolasse la settimana, e raccontava i cambi che
+si aspettava, non quelli calcolati; e due corse chieste con una sola in settimana non si dicevano da nessuna parte.
+
+**Cosa si fa.**
+- **Una voce nuova, `want`**: un giorno e la disciplina voluta. Il prompt dice che «lunedì palestra» è un `want`, anche dove la
+  disciplina c'è già, e mai un `off` per le altre; un `off` che contraddice un `want` dello stesso giorno si butta.
+- **La seduta la sceglie Java** (`WeekRequestReader.placeTheWanted`): quella della disciplina già in quel giorno, che resta lì; poi,
+  per i giorni ancora senza, la più vicina fra quelle che non stanno già in un giorno voluto. Si scrive come uno spostamento
+  (`moves`), anche quando la seduta resta al suo giorno: così è fissata, e il riorganizzatore non la porta via.
+- **Quella che manca si dice**: un giorno voluto senza una seduta da metterci va in `WeekRequest.missing`, e l'anteprima lo scrive
+  giorno per giorno («Lunedì: in questa settimana non c'è una seduta di corsa da metterci, e la proposta non ne aggiunge.»), anche
+  quando la settimana non cambia; torna all'anteprima dopo una risposta nel campo nascosto `manca`, e «Applica» non lo legge.
+- **Il «Perché» dice la ragione, non i cambi**: il prompt glielo chiede, perché la settimana la calcola Java dopo di lui. I cambi
+  li dicono già, scritti da Java, le frecce, il riepilogo («1 spostata») e il perché di ogni seduta.
+
+Con la richiesta della cattura la proposta tiene la corsa venerdì e la palestra martedì e giovedì, e dice che lunedì e mercoledì
+non hanno una corsa. Prove: `AWantedDisciplineIsPinnedTest` (vista rossa prima del codice), `TheReplanSheetRendersTest`,
+`TheWeekRequestComesBackToTheSheetTest`.
+
+**Cosa non si fa, di proposito.** La proposta non aggiunge sedute: una seduta nuova la scrive l'atleta nell'agenda, o un piano; qui
+si sposta quello che c'è. E il «Perché» resta del modello (Luca, 29/11: *«facciamo capire che è intelligente»*): non lo si
+confronta parola per parola con la settimana calcolata, che ha già le sue righe scritte da Java.

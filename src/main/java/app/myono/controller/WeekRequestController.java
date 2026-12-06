@@ -191,7 +191,7 @@ public class WeekRequestController {
             @RequestParam(required = false) String doppie, @RequestParam(required = false) String difila,
             @RequestParam(required = false) List<String> test, @RequestParam(required = false) List<String> senza,
             @RequestParam(required = false) List<String> togli, @RequestParam(required = false) List<String> leggero,
-            @RequestParam(required = false) String perche,
+            @RequestParam(required = false) String perche, @RequestParam(required = false) List<String> manca,
             Locale locale, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         LocalDate today = athlete.now().today();
@@ -207,7 +207,8 @@ public class WeekRequestController {
         Boolean inARow = ALIKE_YES.equals(risposta) || "si".equals(difila) ? Boolean.TRUE
                 : ALIKE_NO.equals(risposta) || "no".equals(difila) ? Boolean.FALSE : null;
         WeekRequest request = withTheCoachsChoices(requestOf(monday, cannot, sposta, minuti, test, senza), monday, togli,
-                leggero, reader.screenedWhy(perche)).answering(moveThem).doubling(together).allowingAlike(inARow);
+                leggero, reader.screenedWhy(perche)).lacking(missingOf(monday, manca)).answering(moveThem)
+                .doubling(together).allowingAlike(inARow);
         String words = testo == null ? "" : testo;
         if (DOUBLES_YES.equals(risposta) || DOUBLES_NO.equals(risposta) || ALIKE_YES.equals(risposta)
                 || ALIKE_NO.equals(risposta)) {
@@ -330,6 +331,33 @@ public class WeekRequestController {
             }
         }
         return request.dropping(drops, easy, perche);
+    }
+
+    /**
+     * Le discipline volute senza una seduta da metterci (06/12), dal campo nascosto dell'anteprima, «giorno:SPORT»: tornano
+     * all'anteprima dopo una risposta, e «Applica» non le legge - dicono solo cosa manca. Un giorno fuori dalla settimana o uno
+     * sport che non c'è si buttano.
+     */
+    static List<WeekRequest.Missing> missingOf(LocalDate monday, List<String> manca) {
+        LocalDate sunday = monday.plusDays(6);
+        List<WeekRequest.Missing> missing = new java.util.ArrayList<>();
+        for (String raw : manca == null ? List.<String>of() : manca) {
+            int colon = raw == null ? -1 : raw.indexOf(':');
+            if (colon < 0) {
+                continue;
+            }
+            LocalDate day = within(raw.substring(0, colon), monday, sunday);
+            try {
+                app.myono.model.SportType sport = app.myono.model.SportType.valueOf(raw.substring(colon + 1));
+                WeekRequest.Missing one = new WeekRequest.Missing(day, sport);
+                if (day != null && !missing.contains(one)) {
+                    missing.add(one);
+                }
+            } catch (IllegalArgumentException unknown) {
+                // Uno sport che non c'è non manca.
+            }
+        }
+        return missing;
     }
 
     /** «id:giorno», uno per voce: un id storto, un giorno fuori dalla settimana o in cui non si può si buttano. */

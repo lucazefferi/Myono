@@ -125,7 +125,11 @@ ripetute, lungo, palestra o circuiti) e `why`, il perché per l'atleta: l'unico 
 `CoachTopicPolicy.screen` come ogni frase del coach (una frase che incrocia si riscrive con `SafeRewrite`, e se non passa
 nemmeno così non si mostra; la proposta resta) e si taglia a 280 caratteri. La chiamata porta `HOW_MYONO_DECIDES` e
 `HEALTH_BOUNDARY`, e la risposta arriva a 390 token (erano 300; sotto i 400 che accendono il ragionamento)
-(`docs/DECISIONI.md`, 2026-11-29 (6)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
+(`docs/DECISIONI.md`, 2026-11-29 (6)). **Dal 06/12 anche `want`**, un giorno e la disciplina voluta («lunedì palestra»): il modello
+la scriveva come un `off` per le altre discipline, cioè al contrario. La seduta che ci va non la sceglie il modello, la sceglie
+Java (`WeekRequestReader.placeTheWanted`), e un giorno voluto senza una seduta da metterci torna come `missing` e l'anteprima lo
+dice. E il `why` dice la ragione, mai i cambi: la settimana la calcola Java dopo di lui, e «ho tolto» poteva essere falso
+(`docs/DECISIONI.md`, 2026-12-06 (9)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
 (`PlanNoteReader`, una chiamata per piano creato): le parole diventano giorni della settimana - in cui non ci si allena, senza
 sedute dure - e una disciplina in un giorno, fra quelle del piano, e dal 07/11 anche «mai due sedute uguali di fila» e «parto
 dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 al 30/11 anche le parole di «No, cambio qualcosa» sotto la proposta,

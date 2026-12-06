@@ -159,6 +159,29 @@ class TheReplanSheetRendersTest {
     }
 
     /**
+     * Luca, 06/12, con la cattura: <i>«lunedì, mercoledì e venerdì corsa»</i> con una corsa sola in settimana. La proposta non
+     * aggiunge sedute, e lo dice, un giorno per riga; e i giorni che mancano tornano all'anteprima nei campi nascosti.
+     */
+    @Test
+    @DisplayName("una disciplina voluta senza una seduta da metterci si dice, giorno per giorno, anche quando niente cambia")
+    void aMissingSessionIsSaid() {
+        WeekRequest request = new WeekRequest(Set.of(), Map.of(), Map.of()).lacking(List.of(
+                new WeekRequest.Missing(MONDAY, SportType.RUNNING), new WeekRequest.Missing(MONDAY.plusDays(2), SportType.RUNNING)));
+        String sheet = sheet(Map.of("replanText", "lunedì, mercoledì e venerdì corsa", "replanRequest", request,
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));
+
+        assertThat(sheet).contains("<li>Lunedì: in questa settimana non c&#39;è una seduta di corsa da metterci, e la proposta"
+                + " non ne aggiunge.</li>")
+                .contains("<li>Mercoledì: in questa settimana non c&#39;è una seduta di corsa da metterci")
+                .contains("name=\"manca\" value=\"2026-10-26:RUNNING\"")
+                .contains("name=\"manca\" value=\"2026-10-28:RUNNING\"");
+        assertThat(sheet(Map.of("replanText", "Sabato sono via", "replanRequest",
+                new WeekRequest(Set.of(MONDAY.plusDays(5)), Map.of(), Map.of()),
+                "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true))))
+                .doesNotContain("replan-missing").doesNotContain("name=\"manca\"");
+    }
+
+    /**
      * <b>Il test segnato si sposta anche lui</b> (Luca, 04/11: «Metti palestra venerdì, test corsa sabato e easy run domenica»,
      * e in Home il test dei 5 km restava mercoledì). Nel piano resta dov'era, nella settimana arriva dove va, con il suo segno
      * nell'angolo e il suo perché; e torna ad «Applica» in un campo nascosto suo.
