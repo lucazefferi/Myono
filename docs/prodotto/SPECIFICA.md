@@ -1313,6 +1313,9 @@ informativo senza vendor lock-in.
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno
 > senza allenamento resta la pillola di prima. Sostituisce l'archetto di v4.477 sui giorni con una disciplina
 > (`docs/DECISIONI.md`, 2026-12-03 (6)).
+> **[v4.732] (2026-12-06)** **Toccando la pastiglia di oggi in «Questa settimana» si apre la seduta del giorno**: la sua scheda, o
+> l'agenda aperta su di lei se scheda non ne ha. Senza sedute oggi la pastiglia resta un disegno, e le altre pure
+> (`docs/DECISIONI.md`, 2026-12-06 (6)).
 > **[v4.687] (2026-12-03)** **Nella carta da condividere le scritte si girano con due dita**, come nelle storie: vicino al dritto
 > si agganciano, e l'immagine salvata è girata uguale. La foto no (`docs/DECISIONI.md`, 2026-12-03 (7)).
 > **[v4.688] (2026-12-03)** **Le pillole di «Questa settimana» sono più grandi** e la fila è larga quanto la casella, con lo

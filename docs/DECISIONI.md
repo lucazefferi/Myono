@@ -1072,6 +1072,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (2) — La proposta di più schede mostra gli esercizi come quella di una scheda sola
 - 2026-12-06 (3) — «Fatto» ha la forma e il colore dei tasti della tastiera, non una pastiglia
 - 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, quando è nata, e il «+»
+- 2026-12-06 (6) — La pastiglia di oggi in «Questa settimana» apre la seduta del giorno
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58978,3 +58979,21 @@ momento (check-up, sonno, 13, 20, allenamento, chat), non tutti insieme.
 testa. Il tetto di token resta com'è: un testo più corto ne usa meno da sé, e un tetto più basso taglierebbe a metà una risposta che
 sfora invece di lasciarla finire. La richiesta di Davide di toccare tutte le aree cede: chi vuole il resto lo chiede in chat.
 
+## 2026-12-06 (6) — La pastiglia di oggi in «Questa settimana» apre la seduta del giorno
+
+**Cosa c'era.** Le sette pillole di «Questa settimana» erano un disegno: dal 03/12 con dentro la sagoma della seduta del giorno,
+ma toccandole si apriva la «V» della tessera, come ovunque sulla tessera. Per arrivare alla scheda di oggi si scendeva fino alla
+carta in «In programma». Luca, 06/12: *«Toccando la pastiglia dell'attività di oggi deve rimandare alla scheda dettagliata se ci
+sono attività programmate»*.
+
+**Cosa si fa.** Quando oggi ha una seduta, la pastiglia di oggi è un collegamento: alla sua scheda (`/plans/{id}`), o all'agenda
+aperta su di lei se scheda non ne ha (`/planned?seduta=ID#settimana`, come «Spostala o cambiala»). Con più sedute nel giorno
+vince una da fare su una fatta, e fra quelle una con la scheda (`DayPlan.toOpenOn`); una saltata non conta. La seduta viene dalle
+sedute che la home ha già letto (`weekPlans`), nessuna lettura in più. Il disegno non cambia; il dito prende anche un po' d'aria
+sopra e sotto la pillola, che da sola è larga una ventina di punti. Le altre pillole restano un disegno nascosto a chi legge, e
+il tocco sul resto della tessera apre la «V» come prima (lo script salta i collegamenti). Prove: `TodaysPillOpensTheSessionTest`
+(la scelta, e il collegamento nella tessera resa).
+
+**Cosa non si fa, di proposito.** Le pillole degli altri giorni non aprono niente: la richiesta è per oggi, e le sedute degli altri
+giorni sono sotto, nelle carte. E con la striscia sfogliata lontano da questa settimana le sedute di oggi non sono fra quelle lette:
+la pastiglia resta un disegno, invece di leggere ancora il database per una pagina che guarda un'altra settimana.

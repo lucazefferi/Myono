@@ -108,7 +108,7 @@ class LoadTilesTest {
         String icons = TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "tile-week");
         assertThat(icons).contains("class=\"week-col is-past has-sport\"").contains("class=\"week-col is-past has-sport is-missed\"")
                 .doesNotContain("has-training");
-        assertThat(java.util.regex.Pattern.compile("class=\"week-col[^\"]*\">\\s*<svg").matcher(icons).results().count())
+        assertThat(java.util.regex.Pattern.compile("class=\"week-col[^\"]*\"[^>]*>\\s*<svg").matcher(icons).results().count())
                 .as("una sagoma per ognuno dei due giorni").isEqualTo(2);
     }
 

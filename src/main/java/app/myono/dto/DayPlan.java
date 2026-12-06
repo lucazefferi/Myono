@@ -103,6 +103,23 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
     }
 
     /**
+     * La seduta che la pastiglia di oggi apre in «Questa settimana» (06/12, Luca: «Toccando la pastiglia dell'attività di oggi
+     * deve rimandare alla scheda dettagliata se ci sono attività programmate»): fra le sedute del giorno {@code day}, una da
+     * fare prima di una fatta, e fra quelle una con la scheda prima di una senza. Una saltata non conta. Vuoto se il giorno
+     * non ha sedute, o se non è fra i giorni letti (la striscia sfogliata lontano da questa settimana).
+     */
+    public static java.util.Optional<PlannedSessionView> toOpenOn(List<DayPlan> plans, LocalDate day) {
+        if (plans == null || day == null) {
+            return java.util.Optional.empty();
+        }
+        return plans.stream().filter(plan -> day.equals(plan.day()))
+                .flatMap(plan -> plan.sessions().stream())
+                .filter(session -> session.isOpen() || session.isDone())
+                .min(java.util.Comparator.comparing((PlannedSessionView session) -> !session.isOpen())
+                        .thenComparing(session -> !session.hasPlan()));
+    }
+
+    /**
      * La seduta di un test: la prima da fare del suo giorno nella sua disciplina (con un test senza disciplina, la prima del
      * giorno), quella che {@link #withoutTests} toglie perché la carta del test è lei. «Inizia il test» la apre (06/11).
      */

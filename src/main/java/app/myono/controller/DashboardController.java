@@ -570,6 +570,8 @@ public class DashboardController {
         WeekAtAGlance thisWeek = window.stream().filter(seven -> monday.equals(seven.monday())).findFirst()
                 .orElseGet(() -> planned.weeksAround(user.id(), 0, 0).stream().findFirst().orElse(null));
         model.addAttribute("weekColumns", app.myono.dto.WeekColumns.of(monday, athlete.now().today(), thisWeek));
+        // La pastiglia di oggi apre la seduta del giorno (06/12): la sua scheda, o l'agenda aperta su di lei; dalle sedute già lette.
+        model.addAttribute("weekTodayOpens", app.myono.dto.DayPlan.toOpenOn(weekPlans, athlete.now().today()).orElse(null));
         model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),
                 summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
         // L'impronta dell'atleta per la riga della corsa non salvata, dentro al contenuto della pagina, che uno scambio senza

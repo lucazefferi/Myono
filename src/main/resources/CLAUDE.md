@@ -149,7 +149,7 @@ scritta - il comando - del 10%** (`is-tapped`, `tap-beat-soft`), sulla proprieta
 gia' il suo. La carta o la tessera che contiene il comando sta ferma. **Tranne la casella che e' essa stessa il comando**
 (23/10, le quattro della home cerchiate e le medie dell'andamento): un collegamento steso sopra (`a.tile-open`) fa battere
 la casella che lo porta, del 10%. «Questa settimana» no (*«Questa settimana togli effetto battito»*): il tocco su tutta la
-casella apre la sua «V», e battono il «?» e la «V». **Dal 04/11 batte ogni cosa che si tocca, collegamenti compresi, e una riga di elenco batte intera** (Luca: *«deve farlo
+casella apre la sua «V», e battono il «?», la «V» e, dal 06/12, la pastiglia di oggi quando apre la seduta del giorno (`DayPlan.toOpenOn`). **Dal 04/11 batte ogni cosa che si tocca, collegamenti compresi, e una riga di elenco batte intera** (Luca: *«deve farlo
 qualsiasi elemento interagibile dell'app»*; batteva il collegamento dentro alla riga, con la penna, e la cornice restava
 ferma): `a[href]` in `TAPPABLE`, la `.record-tile` al posto del suo `.record-open`, e oltre 200 per 120 il battito della
 carta, del 4% (`is-tapped-card`). Le voci del menu laterale e il suo pannello non si muovono mai

@@ -18802,6 +18802,9 @@ label.error-page-menu {
   margin: -1px 0 0 -8px; border-radius: 2px; background: #000; transform: rotate(-35deg); pointer-events: none;
   /* Un filo del grigio della pillola attorno alla riga: nera su una sagoma nera, senza, la riga non si vedeva. */
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, var(--surface)); }
+/* La pastiglia di oggi con una seduta è un collegamento (06/12): alla sua scheda, o all'agenda. Il dito prende anche l'aria
+   sopra e sotto e metà del passo accanto, perché la pillola da sola è larga una ventina di punti; il disegno non cambia. */
+.condition-numbers .tile-week a.week-col::before { content: ""; position: absolute; inset: -8px -2px; }
 .condition-numbers .tile-week .tile-foot { width: 100%; margin-bottom: 0; }
 .condition-numbers .tile-week .week-counters { width: 100%; margin-top: 0; }
 /* IL COMANDO DI CHIUSURA E' SEMPRE SUL BORDO BASSO DELLA TESSERA (Luca, 08/10, sulla cattura con i contatori aperti: la freccia saliva sotto
