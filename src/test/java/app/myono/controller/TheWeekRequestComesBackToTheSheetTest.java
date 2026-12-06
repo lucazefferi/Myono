@@ -270,6 +270,24 @@ class TheWeekRequestComesBackToTheSheetTest {
         verify(weeks, never()).confirm(eq(ATHLETE), any(), eq(MONDAY));
     }
 
+    /**
+     * Luca, 06/12: <i>«aggiunto un bottone "lascia così" se utente non vuole cambiare nulla»</i>. Niente si scrive sulle sedute,
+     * e la settimana è sistemata come con «Applica»: la carta «Sistema la settimana» se ne va.
+     */
+    @Test
+    @DisplayName("«Lascia così» non tocca le sedute, sistema la settimana e chiude il foglio")
+    void keepItAsItIs() {
+        LocalDate next = MONDAY.plusWeeks(1);
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        assertThat(controller.keep(1, redirect)).isEqualTo("redirect:/planned?settimana=1");
+        verify(weeks).confirm(eq(ATHLETE), any(), eq(next));
+        verify(adaptedWeeks, never()).applyRequest(any(), any(), any(), any(), any(), any());
+        assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("replan.kept");
+
+        assertThat(controller.keep(null, new RedirectAttributesModelMap())).isEqualTo("redirect:/planned");
+        verify(weeks).confirm(eq(ATHLETE), any(), eq(MONDAY));
+    }
+
     @Test
     @DisplayName("l'indirizzo del passo 2 di «Sistema la settimana» porta al foglio «Riorganizza» della stessa settimana")
     void theSetupAddressLeadsToTheSheet() {

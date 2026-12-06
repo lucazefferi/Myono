@@ -280,6 +280,13 @@ informativo senza vendor lock-in.
 > non si riapriva)*. **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
 > E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (11)).
 
+> **[v4.736] (2026-12-06)** **Sotto la casella una frase sola e un bottone solo, color accento**: «Scrivi o detta cosa
+> cambia e tocca «Vedi proposta». Se la settimana va già bene, «Lascia così».». All'apertura il bottone è **«Lascia così»**:
+> niente anteprima e niente modello, le sedute restano dove sono, la settimana è sistemata (la carta «Sistema la settimana»
+> della Home se ne va) e il foglio si chiude con «La settimana resta com'era.». Dopo «Vedi proposta» al suo posto c'è
+> **«Conferma»** (era «Applica»), con il segno delle frecce. Il piede in fondo al foglio, con il suo «Riorganizza», non c'è più
+> (`docs/DECISIONI.md`, 2026-12-06 (10)).
+
 > **[v4.735] (2026-12-06)** **In «Riorganizza la settimana» si può dire quale disciplina si vuole in un giorno**: «lunedì,
 > mercoledì e venerdì corsa, martedì e giovedì palestra» mette in quei giorni le sedute di quella disciplina, lasciando dove sono
 > quelle che ci sono già e portando la più vicina dove manca. Quando in settimana non c'è una seduta da metterci, l'anteprima lo
@@ -3086,7 +3093,7 @@ informativo senza vendor lock-in.
   definitiva: le sue caselle si leggono, non si salta, non si rimette e non si sposta, e una frase lo dice; si elimina
   ancora, come una gara passata. [v4.416]
 - «Ripianifica la settimana» [v4.305]: un foglio dell'agenda, aperto da «Ripianifica la settimana» sotto la settimana della
-  home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce, e «Applica». È la sola
+  home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce, e «Conferma». È la sola
   strada per riorganizzare la settimana [v4.549]: in cima i sette giorni con la spunta, che un tocco cambia per quella settimana
   sola; senza un tocco un giorno è di riposo se è un giorno «no» di un piano in corso. Niente ore: il tempo di un giorno si dice
   a parole, nella casella, e diventa un consiglio [v4.550]: il lento, la bici o il nuoto di quel giorno restano e diventano brevi,

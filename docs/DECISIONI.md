@@ -620,6 +620,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (2) — Il sì delle due dure si dice a ogni visita, le sedute spostate a mano restano, e il blocco verso una gara si allontana dalle dure d'altri
 - 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
 - 2026-12-06 (9) — «Lunedì corsa» in «Riorganizza la settimana»: una disciplina voluta in un giorno, la seduta la sceglie Java, e quella che manca si dice
+- 2026-12-06 (10) — «Riorganizza la settimana»: sotto la casella un bottone solo, «Lascia così» e dopo la proposta «Conferma»
 - 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
 - 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
 - 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
@@ -59043,3 +59044,33 @@ non hanno una corsa. Prove: `AWantedDisciplineIsPinnedTest` (vista rossa prima d
 **Cosa non si fa, di proposito.** La proposta non aggiunge sedute: una seduta nuova la scrive l'atleta nell'agenda, o un piano; qui
 si sposta quello che c'è. E il «Perché» resta del modello (Luca, 29/11: *«facciamo capire che è intelligente»*): non lo si
 confronta parola per parola con la settimana calcolata, che ha già le sue righe scritte da Java.
+
+## 2026-12-06 (10) — «Riorganizza la settimana»: sotto la casella un bottone solo, «Lascia così» e dopo la proposta «Conferma»
+
+**Cosa c'era.** Il piede del foglio aveva un bottone solo, «Riorganizza» e dopo l'anteprima «Applica» (Luca, 04/11: *«UN
+BOTTONE COLORATO SOLO»*). Chi trovava la settimana già giusta aveva la sola croce del foglio, che lo chiudeva senza dire niente, e la carta
+«Sistema la settimana» della Home restava lì a chiederla. Luca, 06/12: *«aggiunto un bottone "lascia così" se utente non vuole
+cambiare nulla»*.
+
+**Cosa fa.** Luca, subito dopo, in quattro messaggi: *«deve essere prima ancora dell'anteprima. Se l'utente vede che la
+settimana che lui ha programmato va già bene, lascia così e non chiede neanche anteprime, nulla»*; *«Non ha senso che ci sia il
+bottone "vedi proposta" nel coso e sotto già "riorganizza" [...] chiamalo "conferma"»*; *«Lascia così spostalo di sotto al box
+di testo, color accento, nel momento in cui utente clicca vedi proposta sparisce e viene sostituito poi da "conferma" col logo
+delle frecce che girano»*; e della frase: *«più sintetico e ingloba i due»*. Quindi:
+
+- **Sotto la casella** una frase sola, «Scrivi o detta cosa cambia e tocca «Vedi proposta». Se la settimana va già bene,
+  «Lascia così».», e un bottone solo, color accento, a tutta larghezza: «Lascia così» all'apertura, «Conferma» (era
+  «Applica») con il segno delle frecce dopo la proposta. Il piede in fondo al foglio non c'è più, e con lui il «Riorganizza»
+  che mandava le stesse parole di «Vedi proposta». «Vedi proposta» è diventato il salva della casella e dice «Leggo…» (prima
+  lo faceva dire al «Riorganizza» con `data-sheet-save-proxy`, tolto da `app.js`).
+- Scrivendo ancora nella casella dopo la proposta, lo script toglie «Conferma»: le parole nuove si rileggono con «Vedi
+  proposta». Quando «Conferma» chiede delle sedute spostate a mano, al suo posto ci sono «Lasciale così» e «Spostale».
+- **«Lascia così»** ha un modulo suo, `POST /planned/ripianifica/lascia`, che manda solo `settimana`: nessuna seduta si
+  scrive, niente si ricalcola e il modello non si chiama. La settimana però è sistemata come dopo «Conferma»
+  (`WeekAvailabilityService.confirm`), quindi la carta della Home non la chiede più, e il foglio si chiude con «La settimana
+  resta com'era.».
+
+**Cosa non fa.** Dopo la proposta «Lascia così» non c'è: Luca l'ha chiesto *«sostituito»*, e chi ha visto la proposta e
+non la vuole chiude il foglio con la croce (la carta della Home resta, e la settimana com'era). Non usa `risposta=lascia`, che
+è la risposta alla domanda delle sedute spostate a mano. Provato da `TheWeekRequestComesBackToTheSheetTest.keepItAsItIs` e da `TheReplanSheetRendersTest` (`theEmptySheet`,
+`thePreview`, `theBoxSpeaksAndSends`).

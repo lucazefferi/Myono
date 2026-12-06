@@ -419,10 +419,7 @@ window.myonoSchermoAcceso = (function () {
     var premuto = event.submitter;
     // Un modulo che la validazione sta per fermare non sta salvando niente.
     if (window.myonoRefuses && window.myonoRefuses(form, premuto)) return;
-    // Un bottone che manda lo stesso modulo del salva, senza esserlo (data-sheet-save-proxy: la freccia nella casella di
-    // «Riorganizza la settimana», 04/11), fa cambiare parola al salva: il bottone colorato resta uno, e dice «Leggo…».
-    if (premuto && premuto.matches && !premuto.matches('[data-sheet-save]')
-        && !premuto.matches('[data-sheet-save-proxy]')) return;
+    if (premuto && premuto.matches && !premuto.matches('[data-sheet-save]')) return;
     var salva = premuto && premuto.matches && premuto.matches('[data-sheet-save]')
         ? premuto
         // Dentro al modulo, o fuori e legato per attributo: il salva del foglio di una gara sta
@@ -9899,15 +9896,13 @@ window.myonoDito = (function () {
     });
   });
 
-  /* Un bottone colorato solo (04/11): con l'anteprima è «Applica»; scrivendo ancora nella casella torna «Riorganizza», che
-     rilegge le parole nuove prima di applicare (Luca: «Dopo che ho fatto riorganizza [...] a quel punto diventa applica»). */
+  /* Con la proposta il colorato è «Conferma»; scrivendo ancora nella casella se ne va, e le parole nuove si rileggono con
+     «Vedi proposta» prima di confermare (04/11, e dal 06/12 senza un «Riorganizza» nel piede). */
   document.addEventListener('input', function (event) {
     if (!(event.target instanceof Element) || event.target.id !== 'ripianifica-parole') return;
     var foglio = event.target.closest('#ripianifica');
-    var rileggi = foglio && foglio.querySelector('[data-replan-reread]');
-    if (!rileggi || !rileggi.hidden) return;
-    rileggi.hidden = false;
-    foglio.querySelectorAll('[data-replan-apply]').forEach(function (applica) { applica.hidden = true; });
+    if (!foglio) return;
+    foglio.querySelectorAll('[data-replan-apply]').forEach(function (conferma) { conferma.hidden = true; });
   });
 })();
 

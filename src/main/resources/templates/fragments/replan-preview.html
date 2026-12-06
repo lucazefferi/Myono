@@ -46,7 +46,7 @@
             <th:block th:if="${anteprima.week().conflict() != null}"><div th:replace="~{fragments/plan-conflict :: box(${anteprima.week().conflict()}, 'ripianifica-applica')}"></div></th:block>
             <!--/* La domanda di Luca (02/11): «preferisci sacrificare delle sedute o mettere due volte corsa e palestra assieme?».
                  Solo quando due sedute nello stesso giorno ne salverebbero qualcuna; la risposta torna all'anteprima ricalcolata,
-                 e niente si scrive prima di «Applica». */-->
+                 e niente si scrive prima di «Conferma». */-->
             <div class="replan-doubles" th:if="${anteprima.doublesWouldKeep() > 0}">
                 <p th:text="#{replan.doubles.ask(${anteprima.doublesWouldKeep()})}">To keep a session I would put two on
                     one day.</p>
@@ -58,7 +58,7 @@
                 </div>
             </div>
             <!--/* «Quando approvo io» (Luca, 05/11): tenere separate due attività uguali farebbe saltare delle sedute, e lo si chiede.
-                 La risposta torna all'anteprima ricalcolata, e niente si scrive prima di «Applica». */-->
+                 La risposta torna all'anteprima ricalcolata, e niente si scrive prima di «Conferma». */-->
             <div class="replan-doubles replan-alike" th:if="${anteprima.alikeWouldKeep() > 0}">
                 <p th:text="#{replan.alike.ask(${anteprima.alikeWouldKeep()})}">To keep a session I would put two alike in a
                     row.</p>

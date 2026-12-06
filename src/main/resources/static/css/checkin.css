@@ -208,8 +208,6 @@
    proposito non modale - show() in app.js non si usa - quindi la seconda regola non spegne niente
    di voluto. Nati con «Fissa una gara o un evento» (25/09). */
 @media (scripting: none) {
-  /* «Riorganizza» resta accanto ad «Applica» senza script (04/11): è lo script a scambiarli quando si scrive ancora. */
-  .replan-foot [data-replan-reread][hidden] { display: inline-flex !important; }
   .checkin-dialog[open] { position: static; max-height: none; margin: 0 0 16px; border-radius: 24px; box-shadow: none; animation: none; }
   .checkin-dialog[open] button[data-sheet-close],
   .checkin-dialog[open] [data-checkin-close] { display: none; }
