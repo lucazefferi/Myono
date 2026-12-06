@@ -13,31 +13,28 @@ import org.junit.jupiter.api.Test;
  * uno per volta: «Alimentazione» e' la carta con la padella, «Attività recenti» e «Piano di allenamento» sono il titolo dentro
  * la carta, bianchi, e «In programma» non c'e' piu' (ogni carta lo dice nel suo occhiello). Gli stacchi restano quelli che
  * davano i titoli: --stacco-sezione. La sera stessa «In programma» torna, ma come carta: la testata con il calendario e la
- * riga di cosa c'e' sotto (mock B, {@link TheComingUpHeadTest}), e il suo titolo sta dentro di lei.
+ * riga di cosa c'e' sotto (mock B), e il suo titolo sta dentro di lei. Dal 06/12 non c'e' piu': le sue carte sono dentro «Piano
+ * di allenamento», sotto la settimana ({@link TheCardsUnderTheWeekTest}).
  */
 class TheHomeHasHeadingsBetweenItsCardsTest {
 
     @Test
-    @DisplayName("nessun titolo fuori dalle carte, e le sezioni nell'ordine: oggi, in programma, il piano, il cibo, le attività")
+    @DisplayName("nessun titolo fuori dalle carte, e le sezioni nell'ordine: oggi, il piano con le carte in programma, il cibo, le attività")
     void noHeadingOutsideTheCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
-        // Luca, 02/11: «titolo in programma cancellalo», e «Piani di allenamento portalo dentro la card». Torna come carta
-        // (mock B): il titolo c'e' una volta, ed e' quello della testata.
-        assertThat(main).doesNotContain("class=\"home-heading\"").containsOnlyOnce(">In programma</h2>");
-        assertThat(TemplatePages.element(main, "class=\"card next-planned week-plan coming-up\""))
-                .contains(">In programma</h2>");
+        // Luca, 02/11: «titolo in programma cancellalo», e «Piani di allenamento portalo dentro la card». Tornato come carta con
+        // la sua testata (mock B), dal 06/12 «In programma» non c'e' piu': le sue carte sono dentro il piano.
+        assertThat(main).doesNotContain("class=\"home-heading\"").doesNotContain(">In programma</h2>");
 
-        int start = main.indexOf("class=\"card coming-up-box\"");
         int plan = main.indexOf("id=\"sezione-programma\"");
         int food = main.indexOf("<div id=\"nutrition\"");
-        // Le carte del giorno programmato piu' vicino stanno fra «Inizia un allenamento» e il piano (week-strip :: today).
+        // Le carte del giorno programmato piu' vicino stanno nel piano, sotto la settimana (week-strip :: upNext).
         int today = main.indexOf("week-today");
         if (today >= 0) {
-            assertThat(start).isLessThan(today);
-            assertThat(today).isLessThan(plan);
+            assertThat(today).isGreaterThan(plan).isLessThan(food);
         }
-        assertThat(start).isPositive().isLessThan(plan);
+        assertThat(plan).isGreaterThan(main.indexOf("id=\"sezione-oggi\""));
         // Dal 05/10 il piano sta sopra al cibo (Luca: «sposta intero box piano di allenamento sopra a nutrizione»).
         assertThat(plan).isLessThan(food);
         assertThat(main.indexOf("week-plans")).as("i giorni da toccare, sotto la settimana").isGreaterThan(plan);
@@ -84,25 +81,20 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
     }
 
     /**
-     * Lo stacco sotto «Inizia un allenamento» non cambia (Luca, 02/11: «lascia invariati gli spazi tra le card»): lo davano i
-     * titoli fuori, 69 punti misurati nel browser prima e dopo. Il piano, invece, dal 02/11 sta a sedici dalle carte in
-     * programma sopra di lui, come loro fra di loro (Luca: «accorcia quella distanza»): un gruppo solo con la settimana.
+     * Lo stacco fra le sezioni non cambia (Luca, 02/11: «lascia invariati gli spazi tra le card»): lo davano i titoli fuori, 69
+     * punti misurati nel browser prima e dopo. Dal 06/12 lo stacco che c'era sopra «In programma» e' quello sopra il piano, che
+     * tiene le sue carte.
      */
     @Test
-    @DisplayName("lo stacco resta sopra «In programma»; il piano sta a sedici dalle carte in programma, come loro")
+    @DisplayName("lo stacco delle sezioni resta sopra il piano e sopra «Attività recenti»")
     void theGapsStay() throws Exception {
-        Cascade css = Cascade.app();
-        // Lo stacco sopra «In programma» dal 07/11 lo porta la carta: prima stava sotto «Inizia un allenamento», tolto. La
-        // cascata qui non si puo' chiedere (la regola con un fratello sulle carte, sotto): si guarda la regola.
-        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css")))
-                .contains(".coming-up-box { padding: 0 0 16px; margin-top: var(--stacco-sezione); }");
         // Sopra la carta del piano la cascata non si puo' chiedere: una regola con un fratello («.card h3 + ul») nomina ogni
         // carta, e Cascade non la sa valutare. Si guarda la regola: il 69 l'ha misurato il browser, prima e dopo.
         String foglio = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
         // «Attività recenti» isola i suoi strati dal 03/11, per la foto dello stacco dietro al contenuto: lo stacco resta.
         assertThat(foglio).contains("#sezione-allenamenti { margin-top: var(--stacco-sezione); isolation: isolate; }")
-                // Dal 02/11 sera il piano torna allo stacco delle sezioni, sotto l'ultima carta in programma come sopra la testata
-                // (Luca: «metti lo stacco di 69 tra l'ultima scheda in programma e la scheda sotto»).
+                // Dal 02/11 sera il piano torna allo stacco delle sezioni (Luca: «metti lo stacco di 69 tra l'ultima scheda in
+                // programma e la scheda sotto»); dal 06/12 le carte in programma sono dentro di lui.
                 .contains("#sezione-programma { margin-top: var(--stacco-sezione); isolation: isolate; }");
     }
 }

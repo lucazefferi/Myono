@@ -70,7 +70,9 @@ class TheRaceHasItsCardTest {
     void itSitsBelowThePlannedCard() throws Exception {
         // Dal 02/11 sera sotto la prossima seduta (Luca: «per secondo [...] la prossima attività di allenamento programmata
         // [...], poi sotto la gara da cui inserire i risultati se c'è e sotto ancora la prossima gara»); prima stava sopra.
-        String home = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/dashboard/index.html"));
+        // Dal 06/12 le carte stanno sotto la settimana, in week-strip :: upNext.
+        String strip = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/fragments/week-strip.html"));
+        String home = strip.substring(strip.indexOf("th:fragment=\"upNext\""));
         assertThat(home.indexOf("~{fragments/week-strip :: raceCard}")).isGreaterThan(home.indexOf("~{fragments/week-strip :: today}"));
     }
 

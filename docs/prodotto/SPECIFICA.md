@@ -816,7 +816,8 @@ informativo senza vendor lock-in.
 > con accanto cosa misura, lo stato e la porta del check-up, e sotto la lettura del coach con il suo
 > campo, e fra i due l'allenamento in corso; «I tuoi numeri» (questa settimana, bruciate in
 > allenamento, passi, sonno); ~~«Oggi» («Com'è andata?» per la gara appena corsa~~ (**[v4.328]** dal 01/11 la carta
-> «Risultati» in «In programma», e «Oggi» non c'è più); il check-up da fare è una carta di «In programma» [v4.162]);
+> «Risultati» in «In programma», e «Oggi» non c'è più); il check-up da fare è una carta di «In programma» [v4.162];
+> **[v4.738]** dal 06/12 le carte di «In programma» stanno nel piano, sotto la settimana);
 > la settimana, con sotto la prossima data segnata (**[v4.494]** dal 07/11 la prima gara, se ce n'è una) e «+ altre N», e il giorno aperto; e poi, come
 > prima, ~~«Perché hai
 > saltato?»~~ (**[v4.542]** dal 13/11 subito sotto «Oggi», prima di «In programma»), le schede nei giorni di palestra, l'ultima seduta, la nutrizione, ~~i sette giorni~~ (**[v4.338]** dal 02/11 nello storico allenamenti), il
@@ -1332,6 +1333,12 @@ informativo senza vendor lock-in.
 > **[v4.732] (2026-12-06)** **Toccando la pastiglia di oggi in «Questa settimana» si apre la seduta del giorno**: la sua scheda, o
 > l'agenda aperta su di lei se scheda non ne ha. Senza sedute oggi la pastiglia resta un disegno, e le altre pure
 > (`docs/DECISIONI.md`, 2026-12-06 (6)).
+> **[v4.738] (2026-12-06)** **«In programma» entra in «Piano di allenamento»**: la carta con la testata e la riga del server non
+> c'è più. Nel piano, dall'alto: la settimana, «Riorganizza la settimana», le carte di quello che viene (il check-up da fare, la
+> prossima seduta o il prossimo test e quello dopo, il risultato da scrivere, la gara della settimana), le date segnate con
+> modifica e cancella, «Crea un piano» e «Fissa una gara o un evento». **Con il check-up da fare le attività sotto sono una**:
+> fatto il check-up, tornano due. Supera la testata del [v4.328] e i posti «in «In programma»» dei passaggi qui sopra
+> (`docs/DECISIONI.md`, 2026-12-06 (12)).
 > **[v4.737] (2026-12-06)** **L'anello della condizione è più grande** (150, 146 in Galassia) e la parola sotto è alta
 > quanto la sua riga. **La carta «Oggi» mostra una seduta alla volta**, senza la fetta della prossima, e la foto prende 85 punti
 > su 100 della carta. **«Myono dice» chiuso mostra tre righe**, poi «Leggi tutto» (dal [v4.712] erano otto); il comando c'è
