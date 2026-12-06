@@ -1077,6 +1077,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (6) — La pastiglia di oggi in «Questa settimana» apre la seduta del giorno
 - 2026-12-06 (7) — Sulla home gli avvisi stanno sotto la carta «Oggi»
 - 2026-12-06 (8) — «Questa settimana» diventa la carta «Oggi», sotto passi e sonno, che scorre fra le prossime sedute
+- 2026-12-06 (11) — Home: l'anello più grande, una pastiglia alla volta con la foto più larga, e «Myono dice» chiuso a tre righe
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -59105,3 +59106,30 @@ delle frecce che girano»*; e della frase: *«più sintetico e ingloba i due»*.
 non la vuole chiude il foglio con la croce (la carta della Home resta, e la settimana com'era). Non usa `risposta=lascia`, che
 è la risposta alla domanda delle sedute spostate a mano. Provato da `TheWeekRequestComesBackToTheSheetTest.keepItAsItIs` e da `TheReplanSheetRendersTest` (`theEmptySheet`,
 `thePreview`, `theBoxSpeaksAndSends`).
+
+## 2026-12-06 (11) — Home: l'anello più grande, una pastiglia alla volta con la foto più larga, e «Myono dice» chiuso a tre righe
+
+**Cosa c'era.** Luca, con tre catture della Home di Davide in v1.25.61 cerchiate:
+
+- l'anello della condizione: *«Anello della condizione più grande. Dai meno margine superiore e inferiore alla scritta buona
+  condizione, così facciamo spazio per l'anello più grande»*;
+- il bordo destro della carta «Oggi»: *«Nella pastiglia non deve vedersi la fetta della successiva»*, e *«l'immagine dentro la
+  pastiglia un po' più grande perché sennò si legge male»*;
+- il secondo paragrafo di «Myono dice» chiuso: *«Troppo testo qua, anteprima di massimo 2/3 righe poi scritta leggi tutto»*.
+
+**Cosa fa.**
+
+- **L'anello** è 150 in Bento e 146 in Galassia (era 124 e 120). La parola sotto («Buona condizione») non tiene più l'altezza
+  del summary di prima, 44 punti con 8 sopra e 4 di margine: è alta quanto la sua riga, e quei trenta punti li prende l'anello.
+  A 390 la fila resta alta uguale, anzi sei punti meno (misurato: 280 → 274 in Bento).
+- **La carta «Oggi»** mostra una seduta alla volta, larga tutta la colonna. La prossima non si affaccia più per un filo; si scorre
+  lo stesso, con il dito. La foto copre 85 punti su 100 della carta invece di 70, sfumata sotto il nome.
+- **«Myono dice» chiuso** mostra tre righe e non otto (02/12), l'ultima sfumata, poi «Leggi tutto». La soglia del comando scende
+  da 190 a 130 caratteri (`BoxAdvice.LONG_ENOUGH_TO_FOLD`): con 190 un consiglio di quattro righe sarebbe rimasto intero, senza
+  il comando, cioè più lungo dell'anteprima.
+
+**Cosa non fa.** Senza la fetta, che la carta scorra non lo dice più niente: è la scelta di Luca, e chi la tocca e la trascina lo
+scopre. Il taglio a tre righe resta dello script, come prima: senza script il consiglio si legge intero.
+
+Provato da `TheConditionWordHasItsDotTest.aBiggerRingAndATighterWord`, `TodayCarouselTest.oneSlideAtATime` e
+`TheDiagnosisNoteIsUnderTheAnswerTest.threeLinesThenReadItAll`, viste rosse prima.

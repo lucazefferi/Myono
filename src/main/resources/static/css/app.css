@@ -4239,12 +4239,14 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
    «Tutti i box devono mostrare un'anteprima del messaggio più estesa, non mostrare avviso sul dispositivo medico, quello solo
    quando si clicca "leggi tutto"»). Chiuso: tutta la lettura, tagliata a otto righe con una sfumatura in fondo, invece del
    solo primo paragrafo a tre; la nota della diagnosi (.coach-note) c'è solo aperto. Dal 01/12 al 02/12 restava anche chiuso. */
+/* E DAL 06/12 TRE RIGHE (Luca, cerchiando il secondo paragrafo: «Troppo testo qua, anteprima di massimo 2/3 righe poi scritta
+   leggi tutto»): l'ultima sfuma, e il resto lo apre «Leggi tutto». */
 @media (scripting: enabled) {
   .advice-fold .ai-feedback-body {
-    max-height: calc(1.5em * 8);
+    max-height: calc(1.5em * 3);
     overflow: hidden;
-    -webkit-mask: linear-gradient(#000 72%, transparent);
-    mask: linear-gradient(#000 72%, transparent);
+    -webkit-mask: linear-gradient(#000 55%, transparent);
+    mask: linear-gradient(#000 55%, transparent);
   }
   .advice-fold .ai-feedback-body > .coach-note { display: none; }
 }
@@ -18406,9 +18408,11 @@ label.error-page-menu {
 /* L'anello e' grande uguale con e senza passi e sonno (30/09): e' il suo riquadro a dare l'altezza alla fila. PIU' PICCOLO DAL 06/12
    (Luca: «falla un po' più bassa, accorciando anche di conseguenza il box condizione generale»): «Questa settimana» e' scesa sotto,
    nel carosello di «Oggi», e la fila ha una tessera in meno da tenere; l'anello da 150 a 124 e la porta del check-up piu' vicina
-   allo stato accorciano la fila di una quarantina di punti. */
-.condition-card .gauge-hero { width: min(124px, 33vw); height: min(124px, 33vw); }
-.condition-card .gauge-hero .gauge-score { font-size: clamp(26px, 8vw, 32px); }
+   allo stato accorciano la fila di una quarantina di punti. E DI NUOVO PIU' GRANDE, IL 06/12 STESSO (Luca, cerchiandolo: «Anello
+   della condizione più grande. Dai meno margine superiore e inferiore alla scritta buona condizione, così facciamo spazio per
+   l'anello più grande»): da 124 a 150, con i trenta punti che la parola sotto teneva vuoti (.gauge-state, sotto). */
+.condition-card .gauge-hero { width: min(150px, 38vw); height: min(150px, 38vw); }
+.condition-card .gauge-hero .gauge-score { font-size: clamp(30px, 9vw, 38px); }
 .condition-card .gauge-hero .gauge-outof { font-size: 13px; }
 /* Le parole dell'anello si dispongono da sole nella tessera: la parola che dice cosa misura in alto a sinistra,
    come l'etichetta di ogni altra tessera; l'anello al centro dello spazio che resta; lo stato e la porta del
@@ -18464,9 +18468,10 @@ label.error-page-menu {
    («Consigliato il riposo») vanno su due righe pari (balance). Il «?» va nell'angolo in alto a destra della tessera, come
    nelle tessere accanto: e' il summary intero, 44 per 44, come il «?» delle testate; il segno disegnato sta a 8 punti
    dall'angolo, e il bersaglio si stende verso la tessera. */
-/* Alta quanto il summary che la portava fino al 14/11 (44, piu' i 4 sopra): con la parola fuori la tessera si accorciava di
-   venti punti, e con lei la fila, e l'anello delle calorie che ne prende l'altezza. */
-.readiness-left .gauge-state { margin-top: 4px; padding-top: 8px; min-height: 44px; font-family: var(--sans); font-size: 15px; font-weight: 400; letter-spacing: 0;
+/* Alta quanto la sua riga, dal 06/12: fino ad allora quanto il summary che la portava fino al 14/11 (44, piu' gli 8 e i 4 sopra),
+   perche' la fila non si accorciasse. Quei trenta punti li prende l'anello, piu' grande (sopra, Luca: «Dai meno margine superiore
+   e inferiore alla scritta buona condizione»). */
+.readiness-left .gauge-state { margin-top: 0; padding-top: 0; min-height: 0; font-family: var(--sans); font-size: 15px; font-weight: 400; letter-spacing: 0;
   line-height: 1.2; text-transform: none; text-align: center; text-wrap: balance; }
 .readiness-left .gauge-state::before { content: ""; display: inline-block; vertical-align: .12em; width: 8px; height: 8px;
   margin-right: 8px; border-radius: 50%; }
@@ -18618,12 +18623,13 @@ label.error-page-menu {
 /* IL CAROSELLO DI «OGGI» (06/12, Luca: «La pastiglia attività in programma oggi portala sotto le altre e falla un po' più bassa» e
    «voglio che la pastiglia abbia possibilità di scorrere lateralmente come in carosello mostrando le prossime sedute programmate,
    senza ricaricare la pagina»). Sotto l'anello e i numeri, larga tutta la carta: una scheda per seduta (readiness-hero ::
-   todayCarousel). Il gesto lo fa il browser, come la striscia della settimana (.week-track): scroll-snap, nessuno script. La scheda
-   dopo si affaccia di 40 punti, perché si capisca che scorre; una scheda sola prende tutta la riga. La pista non è un contenitore
+   todayCarousel). Il gesto lo fa il browser, come la striscia della settimana (.week-track): scroll-snap, nessuno script. Ogni scheda
+   prende tutta la riga (sotto, dal 06/12). La pista non è un contenitore
    di scorrimento verticale: il dito che scende muove la pagina. */
 /* NELLA COLONNA DEI NUMERI, l'ultima riga, sotto «Bruciate», passi e sonno (06/12, Luca con il disegno: «la pastiglia
-   dell'attività sotto a quella delle calorie lì, dei passi e del sonno»): larga quanto la colonna, e la prossima scheda si vede
-   per un filo a destra, che dice che si scorre. */
+   dell'attività sotto a quella delle calorie lì, dei passi e del sonno»): larga quanto la colonna, una scheda alla volta. La
+   prossima si affacciava per un filo a destra, e lo stesso giorno Luca l'ha cerchiata: «Nella pastiglia non deve vedersi la fetta
+   della successiva». */
 .today-carousel {
   grid-column: 1 / -1;
   display: flex;
@@ -18641,7 +18647,7 @@ label.error-page-menu {
    foto sono quelle delle carte, una regola per disciplina (:is(.week-plan, .today-slide)[data-photo]); il riposo ha quella del
    programma. */
 .today-slide {
-  flex: 0 0 calc(100% - 16px);
+  flex: 0 0 100%;
   min-width: 0;
   height: 60px;
   scroll-snap-align: start;
@@ -18652,14 +18658,15 @@ label.error-page-menu {
   color: inherit;
   text-decoration: none;
 }
-.today-slide:only-child { flex-basis: 100%; }
 .today-slide::before,
 .today-slide::after {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
-  width: 70%;
+  /* La foto su 85 punti su 100 e non 70 (06/12, Luca: «l'immagine dentro la pastiglia un po' più grande perché sennò si legge
+     male»): la maschera la sfuma a sinistra, sotto il nome. */
+  width: 85%;
   height: 100%;
   border-radius: 0 16px 16px 0;
   -webkit-mask-image:
@@ -22007,8 +22014,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 */
 
 /* L'anello, un pelo piu' stretto (12/11, «restringi un pelo l'anello»): 146 e non 156; dal 06/12 120, come in Bento la fila piu'
-   bassa (sopra, .condition-card .gauge-hero). */
-:root[data-style="galassia"] .gauge-hero { width: min(120px, 32vw); height: min(120px, 32vw); }
+   bassa, e lo stesso giorno di nuovo 146 (Luca: «Anello della condizione più grande»; sopra, .condition-card .gauge-hero). */
+:root[data-style="galassia"] .gauge-hero { width: min(146px, 37vw); height: min(146px, 37vw); }
 /* Il filo: sottile, sul solco spento. La luce, gli estremi che si assottigliano e la foschia sono della tela. */
 /* Piu' spesso dal 13/11 (Luca: «più spessore e più glow»): da 3 e 3,5 a 5 e 5,5, come il filo della tela. */
 /* E dal 14/11 spesso quanto era l'anello delle calorie (Luca: «inverti lo spessore, condizione spesso come calorie e calorie spesso

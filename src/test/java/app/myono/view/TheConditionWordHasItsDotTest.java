@@ -106,9 +106,6 @@ class TheConditionWordHasItsDotTest {
                 assertThat(dot.value()).as("il puntino di %s in %s (vince «%s»)", band, style, dot.selector())
                         .isEqualTo(token(band));
             }
-            assertThat(css.winner(word(style, "ready"), "min-height", PHONE).value())
-                    .as("alta quanto il summary che la portava: senza, la fila e l'anello delle calorie si accorciano")
-                    .isEqualTo("44px");
             Cascade.Winner face = css.winner(word(style, "ready"), "text-transform", PHONE);
             assertThat(face.value()).as("la frase normale, non maiuscola, in %s", style).isEqualTo("none");
         }
@@ -185,5 +182,26 @@ class TheConditionWordHasItsDotTest {
         assertThat(hero).as("il filtro dell'alone sta nel frammento").contains("<filter id=\"kcalAlone\"");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).as("la tela dell'anello acceso ha il filo spesso come l'arco").contains("var FILO = 8.5;");
+    }
+
+    /**
+     * Luca, 06/12, con la Home cerchiata: <i>«Anello della condizione più grande. Dai meno margine superiore e inferiore alla
+     * scritta buona condizione, così facciamo spazio per l'anello più grande»</i>. La parola non tiene più l'altezza del
+     * summary di prima (44 punti, con 8 sopra e 4 di margine): l'anello prende quei trenta punti.
+     */
+    @Test
+    @DisplayName("l'anello più grande, e la parola sotto senza l'aria di prima, in tutti e due gli stili")
+    void aBiggerRingAndATighterWord() throws IOException {
+        Cascade css = Cascade.app();
+        for (String style : List.of("galassia", "bento")) {
+            List<Cascade.El> word = word(style, "good");
+            assertThat(Cascade.px(css.winner(word, "margin-top", PHONE))).as("sopra la parola, in %s", style).isZero();
+            assertThat(Cascade.px(css.winner(word, "padding-top", PHONE))).as("sopra la parola, in %s", style).isZero();
+            Cascade.Winner tall = css.winner(word, "min-height", PHONE);
+            assertThat(tall == null || "0".equals(tall.value()) || "auto".equals(tall.value()))
+                    .as("la parola alta quanto la sua riga, in %s (vince «%s»)", style, tall == null ? "-" : tall.value()).isTrue();
+            String ring = css.winner(chain(style, "div.readiness-left.bento-tile", "div.gauge.gauge-hero"), "width", PHONE).value();
+            assertThat(ring).as("l'anello di %s", style).isIn("min(150px, 38vw)", "min(146px, 37vw)");
+        }
     }
 }

@@ -81,4 +81,17 @@ class TheDiagnosisNoteIsUnderTheAnswerTest {
         assertThat(css.winner(folded, "display", Cascade.Context.PHONE).value())
                 .as("piegato, l'anteprima senza la nota").isEqualTo("none");
     }
+
+    /**
+     * Luca, 06/12, cerchiando il secondo paragrafo di «Myono dice» chiuso: <i>«Troppo testo qua, anteprima di massimo 2/3
+     * righe poi scritta leggi tutto»</i>. Fino ad allora otto righe (02/12).
+     */
+    @Test
+    @DisplayName("chiuso, il riquadro mostra tre righe e poi «Leggi tutto»")
+    void threeLinesThenReadItAll() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> folded = Cascade.chain("html", "body", "main.app-shell", "div.box-comment",
+                "div.ai-feedback.advice-fold", "div.ai-feedback-box", "div.ai-feedback-body");
+        assertThat(css.winner(folded, "max-height", Cascade.Context.PHONE).value()).isEqualTo("calc(1.5em * 3)");
+    }
 }

@@ -278,8 +278,8 @@ riquadri «Myono dice», sotto la lettura di un referto e il riepilogo di una se
 corsivo, `--mut`; il testo lo scrive il server da `CoachTopicPolicy.diagnosisNote`, mai un pacchetto dei messaggi e mai il
 template. Una superficie nuova che mostra una risposta del coach la mostra con questa classe, non con uno stile suo; **in un
 riquadro piegato non c'è, e si vede in fondo aprendolo** (Luca, 03/12: *«lì rimane anteprima del messaggio completo, aprendolo
-in fondo appare il messaggio grigio. Ovunque»*; `TheDiagnosisNoteIsUnderTheAnswerTest`). E piegato, un riquadro mostra otto righe della lettura
-(02/12).
+in fondo appare il messaggio grigio. Ovunque»*; `TheDiagnosisNoteIsUnderTheAnswerTest`). E piegato, un riquadro mostra tre righe della lettura
+(06/12; otto dal 02/12: *«anteprima di massimo 2/3 righe poi scritta leggi tutto»*).
 
 **Spento non sembra premibile** (06/10): `.btn:disabled`, una regola sola dopo i pieni nell'accento - faccia grigia e
 piatta, niente taglio, fianco né bagliore, testo spento. «Avanti» dell'ingresso, spento mentre la foto parte, restava
