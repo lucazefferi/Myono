@@ -1076,6 +1076,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (4) — «Scegli la scheda»: un filtro in cima (Tutte, Mie, Myono, Importate), l'etichetta sulla carta, quando è nata, e il «+»
 - 2026-12-06 (6) — La pastiglia di oggi in «Questa settimana» apre la seduta del giorno
 - 2026-12-06 (7) — Sulla home gli avvisi stanno sotto la carta «Oggi»
+- 2026-12-06 (8) — «Questa settimana» diventa la carta «Oggi», sotto passi e sonno, che scorre fra le prossime sedute
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -59015,6 +59016,36 @@ benvenuto e le frasi di un invio appena fatto, che rispondono a quello che si è
 e le tre prove degli avvisi della home che chiedono la loro carta dopo la fine di «Oggi».
 
 **Cosa non si fa, di proposito.** Sulle altre pagine gli avvisi restano in cima: lì non c'è una carta «Oggi» sotto cui metterli.
+## 2026-12-06 (8) — «Questa settimana» diventa la carta «Oggi», sotto passi e sonno, che scorre fra le prossime sedute
+
+**Cosa c'era.** Accanto all'anello, in alto, la casella «Questa settimana»: la percentuale del programma, sette pillole con la
+sagoma della seduta del giorno, e dal 06/12 (6) la pillola di oggi che apriva la seduta. Una casella piccola per sette giorni, e
+per vedere cosa c'era dopo oggi si scendeva fino a «In programma». Luca, 06/12: *«La pastiglia attività in programma oggi portala
+sotto le altre e falla un po' più bassa, accorciando anche di conseguenza il box condizione generale»*, e *«voglio che la pastiglia
+abbia possibilità di scorrere lateralmente come in carosello mostrando le prossime sedute programmate, senza ricaricare la pagina»*;
+«OGGI» nel colore principale. La prima versione la metteva a tutta larghezza sotto l'anello, e Luca l'ha ridisegnata sulla
+cattura: *«deve essere così, e la pastiglia dell'attività sotto a quella delle calorie lì, dei passi e del sonno»*.
+
+**Cosa si fa.** La casella «Questa settimana» esce dalla tessera. Nella colonna accanto all'anello, dall'alto: «Bruciate in
+allenamento», passi e sonno, e per ultima, larga quanto la colonna, una fila di carte alte 60 che scorre di lato con lo scorrimento del browser (`scroll-snap`, come
+la striscia della settimana): niente script e niente richieste. La prima è la seduta di oggi - una da fare prima di una fatta, e
+con la scheda prima di una senza -, o «Riposo» se oggi non ce n'è; poi le prossime da fare, in ordine, fino a sette carte
+(`DayPlan.slides`, dalle sedute che la home ha già letto: nessuna lettura in più). Ogni carta dice quando («oggi», «domani», o il
+giorno e la data) nell'accento, e il nome sotto; a destra la foto della disciplina in bianco e nero, con la sfumatura dal colore
+di dettaglio all'accento, con le stesse regole delle carte di «In programma» (`:is(.week-plan, .today-slide)[data-photo]`). Il tocco
+apre la scheda, o l'agenda sulla seduta se scheda non ne ha; il riposo apre l'agenda. L'anello passa da 146 a `min(124px, 33vw)`,
+e la carta della condizione scende da 314 a 280 punti a 390 di larghezza, in Bento e in Galassia; la prossima carta si vede per
+un filo a destra, e dice che si scorre. Via con la casella:
+`WeekColumns`, `DayPlan.toOpenOn`, la barra del programma di `DashboardSummary` e le sue frasi. Prove: `TodayCarouselTest`
+(l'ordine, il riposo e il tetto di sette, i collegamenti, il posto in fondo alla colonna dei numeri); le prove della vecchia casella sono uscite
+con lei.
+
+**Cosa non si fa, di proposito.** Le sedute fatte dei giorni dopo e quelle saltate non entrano: il carosello guarda avanti, e
+la storia è nell'agenda. Non si va oltre i giorni che la home ha già letto: una seduta più lontana sta in «In programma» e nel
+calendario, non in una seconda lettura del database; e con la striscia sfogliata lontano da oggi il carosello non c'è, invece di
+un «Riposo» falso. E la percentuale del programma della settimana non è più sulla home: resta
+dove la usano il coach e la festa di fine settimana.
+
 ## 2026-12-06 (9) — «Lunedì corsa» in «Riorganizza la settimana»: una disciplina voluta in un giorno, la seduta la sceglie Java, e quella che manca si dice
 
 **Cosa c'era.** Luca, con la cattura: l'atleta aveva scritto lunedì, mercoledì e venerdì corsa, martedì e giovedì palestra,

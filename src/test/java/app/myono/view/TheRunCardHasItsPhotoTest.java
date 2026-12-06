@@ -171,7 +171,7 @@ class TheRunCardHasItsPhotoTest {
             String key = photo.substring(0, photo.indexOf(':'));
             String file = photo.substring(photo.indexOf(':') + 1) + ".webp";
             assertThat(css).as("la regola di %s nomina il file", key)
-                    .contains(".week-plan[data-photo=\"" + key + "\"]::before { background-image: url('/img/home/" + file + "');");
+                    .contains(":is(.week-plan, .today-slide)[data-photo=\"" + key + "\"]::before { background-image: url('/img/home/" + file + "');");
             Path path = Path.of("src/main/resources/static/img/home/" + file);
             assertThat(path).exists();
             assertThat(Files.size(path)).as("una foto di sfondo pesa poco").isLessThan(60_000);

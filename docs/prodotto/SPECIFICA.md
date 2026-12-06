@@ -795,7 +795,8 @@ informativo senza vendor lock-in.
 > prevista; nella piega la nota e «Modifica la gara». Prima la carta «In programma» apriva il primo giorno con una seduta, e
 > una gara, che è una data segnata, non c'era. `docs/DECISIONI.md`, 2026-10-03 (2).
 
-> **[v4.279] (2026-10-25)** **Le quattro carte accanto all'anello ci sono sempre**: «Questa settimana» e «Bruciate oggi»
+> **[v4.279] (2026-10-25)** **Le quattro carte accanto all'anello ci sono sempre** *(dal [v4.734] tre: «Questa settimana» è
+> diventata la carta «Oggi», sotto passi e sonno)*: «Questa settimana» e «Bruciate oggi»
 > in alto, passi e sonno sotto. Senza dati dicono «—» e cosa le riempie, e il tocco porta dove si risolve (la prima seduta,
 > «I tuoi consensi», la carta Salute); passi e sonno mancano solo con il pilota salute spento. Sostituisce «Passi e sonno
 > compaiono solo quando c'è un dato» della [v4.50] qui sotto (`docs/DECISIONI.md`, 2026-10-25 (8)).
@@ -1331,6 +1332,17 @@ informativo senza vendor lock-in.
 > **[v4.732] (2026-12-06)** **Toccando la pastiglia di oggi in «Questa settimana» si apre la seduta del giorno**: la sua scheda, o
 > l'agenda aperta su di lei se scheda non ne ha. Senza sedute oggi la pastiglia resta un disegno, e le altre pure
 > (`docs/DECISIONI.md`, 2026-12-06 (6)).
+> **[v4.734] (2026-12-06)** **«Questa settimana» non c'è più: al suo posto, nella colonna accanto all'anello, sotto «Bruciate in
+> allenamento», passi e sonno, la carta «Oggi», che scorre di lato come un carosello** (Luca: *«La pastiglia attività in programma
+> oggi portala sotto le altre e falla un po' più bassa»*, *«voglio che la pastiglia abbia possibilità di scorrere lateralmente come
+> in carosello mostrando le prossime sedute programmate, senza ricaricare la pagina»*, e con il disegno: *«la pastiglia
+> dell'attività sotto a quella delle calorie lì, dei passi e del sonno»*). La prima carta è la seduta di oggi (una da fare prima di una fatta,
+> e con la scheda prima di una senza), o «Riposo» se oggi non ce n'è; poi le prossime sedute da fare, ognuna con il quando («domani»,
+> o il giorno e la data) e il nome, fino a sette carte. Il tocco apre la sua scheda, o l'agenda su di lei se scheda non ne ha; il
+> riposo apre l'agenda. Lo scorrimento è del browser, la pagina non si ricarica. L'anello è un po' più piccolo, e la carta della
+> condizione più bassa. **Bruciate oggi resta in alto da sola, passi e sonno sotto**. Sostituisce «Questa settimana» di [v4.50] e
+> [v4.279], e le sue pillole: [v4.336], [v4.413], [v4.446], [v4.477], [v4.686], [v4.688] e [v4.732] (`docs/DECISIONI.md`,
+> 2026-12-06 (8)).
 > **[v4.687] (2026-12-03)** **Nella carta da condividere le scritte si girano con due dita**, come nelle storie: vicino al dritto
 > si agganciano, e l'immagine salvata è girata uguale. La foto no (`docs/DECISIONI.md`, 2026-12-03 (7)).
 > **[v4.688] (2026-12-03)** **Le pillole di «Questa settimana» sono più grandi** e la fila è larga quanto la casella, con lo
@@ -4357,7 +4369,7 @@ informativo senza vendor lock-in.
   > **[v4.251] (2026-10-23)** Le tre medie si toccano e aprono il loro grafico: Settimana porta a S, Mese a M, Storica ad
   > All. La media del grafico che si vede è accesa. I numeri crescono e la curva si disegna ogni volta che la pagina si
   > apre. Sulla home «Bruciate oggi», «Passi» e «Sonno» battono al tocco, e «Questa settimana» si apre toccandola tutta
-  > (`docs/DECISIONI.md`, 2026-10-23 (7)).
+  > (`docs/DECISIONI.md`, 2026-10-23 (7); dal 06/12 «Questa settimana» non c'è più, [v4.734]).
   > **[v4.253] (2026-10-23)** La pagina **«I tuoi consensi»** (`/consensi`), solo dal bottone «Gestisci i
   > tuoi consensi» sotto la carta Salute di Sincronizzazioni. Un interruttore per passi, calorie, sonno, allenamenti e GPS,
   > che vale subito:

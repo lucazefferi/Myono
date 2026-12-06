@@ -561,17 +561,8 @@ public class DashboardController {
         model.addAttribute("comingUp", comingUpLine.of(app.myono.dto.ComingUp.ofTests(athlete.now().today(),
                 dailyCheckIn == null, waiting, raceCard, queue.tests(), queue.dayForTheLine(), programmePlans),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()));
-        // Le pillole di «Questa settimana» (05/11): una per giorno, i passati, oggi e i futuri; l'archetto sui giorni con un
-        // allenamento fatto o in programma (07/11), e dal 03/12 la sagoma della disciplina dentro, barrata se saltata, dalla
-        // settimana della striscia già letta. Solo se la striscia è stata
-        // sfogliata oltre una settimana da questa non c'è, e allora si legge questa (una lettura, e solo in quel caso).
-        java.time.LocalDate monday = athlete.now().today()
-                .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
-        WeekAtAGlance thisWeek = window.stream().filter(seven -> monday.equals(seven.monday())).findFirst()
-                .orElseGet(() -> planned.weeksAround(user.id(), 0, 0).stream().findFirst().orElse(null));
-        model.addAttribute("weekColumns", app.myono.dto.WeekColumns.of(monday, athlete.now().today(), thisWeek));
-        // La pastiglia di oggi apre la seduta del giorno (06/12): la sua scheda, o l'agenda aperta su di lei; dalle sedute già lette.
-        model.addAttribute("weekTodayOpens", app.myono.dto.DayPlan.toOpenOn(weekPlans, athlete.now().today()).orElse(null));
+        // Il carosello di «Oggi» (06/12): le sedute di oggi, o il riposo, e poi le prossime da fare, dai giorni già letti qui sopra.
+        model.addAttribute("todaySlides", app.myono.dto.DayPlan.slides(weekPlans, athlete.now().today()));
         model.addAttribute("completedToday", completedToday(byDay.getOrDefault(athlete.now().today(), List.of()),
                 summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
         // L'impronta dell'atleta per la riga della corsa non salvata, dentro al contenuto della pagina, che uno scambio senza

@@ -62,11 +62,9 @@ class TheBarsAreWavesTest {
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(sheet)
                 .contains(".nutrition-progress.is-visible .macro-fill::before { animation: wave-fill")
-                .contains(".tile-week.is-visible .macro-fill::before { animation: wave-fill")
                 .contains("@keyframes wave-fill { from { clip-path: inset(0 100% 0 0); }")
                 .as("e la pista parte dalla punta: si muove con l'onda, la sua fine ferma")
                 .contains(".nutrition-progress.is-visible .macro-fill::after { animation: wave-rail")
-                .contains(".tile-week.is-visible .macro-fill::after { animation: wave-rail")
                 .contains("@keyframes wave-rail { from { left: 0; width: calc(100% * 100 / var(--f, 100)); } }")
                 .as("nessuna animazione sulla scatola dell'onda")
                 .doesNotContainPattern("\\.macro-fill \\{ animation:")
