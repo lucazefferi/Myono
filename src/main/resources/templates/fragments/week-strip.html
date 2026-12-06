@@ -100,25 +100,20 @@
               Dentro il pannello e non sopra la pista: cosi' scorre insieme alle sue colonne e nessuno
               script deve tenerla aggiornata.
             */-->
-            <!--/* LA TESTATA E' UNA TESSERA, dentro al pannello (29/09, il mock del bento): «La settimana» e «Il mese» sopra,
-                 e sotto il nome di questa settimana e il suo intervallo, con le frecce ai due lati (assolute, sul
-                 carosello). Scorre con le sue colonne, come l'etichetta: nessuno script deve tenerla in pari. Il
-                 collegamento al mese va dritto alla griglia, non in cima all'agenda: un collegamento che scarica una
-                 pagina e la lascia scorrere dall'inizio e' un collegamento a cui bisogna credere. */-->
+            <!--/* LA TESTATA E' UNA TESSERA, dentro al pannello (29/09, il mock del bento): il nome della settimana, con le
+                 frecce ai due lati (assolute, sul carosello). Scorre con le sue colonne, come l'etichetta: nessuno script
+                 deve tenerla in pari. Dal 06/12 solo il nome (Luca, con la cattura barrata: «togli le scritte sopra e le date
+                 sotto e accorcia tutto così occupa meno spazio»): niente «La settimana», «Il mese» e intervallo. Una
+                 settimana piu' lontana di una non ha nome, e la tessera dice i suoi giorni. */-->
             <div class="week-head">
-                <div class="week-head-row">
-                    <h3 class="week-head-title" th:text="#{next.today.heading}">Your week</h3>
-                    <a class="link-more week-head-month" th:href="@{/planned} + '#mese'"
-                       th:text="#{next.month.link}">Month</a>
-                </div>
                 <p class="week-panel-when"
                    th:classappend="${sette.weeksFrom(today) == 0} ? 'week-panel-now' : ''">
                     <span class="week-panel-name" th:switch="${sette.weeksFrom(today)}">
                         <span th:case="0" th:text="#{week.when.this}">This week</span>
                         <span th:case="-1" th:text="#{week.when.last}">Last week</span>
                         <span th:case="1" th:text="#{week.when.next}">Next week</span>
+                        <span th:case="*" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
                     </span>
-                    <span class="week-panel-range" th:text="${sette.rangeLabel(#locale)}">8 – 14 set</span>
                 </p>
             </div>
 

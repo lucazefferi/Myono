@@ -113,7 +113,7 @@ gobbe; e la pista (`wave-rail` sull'`::after`) parte dalla punta, con la fine fe
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
 verticalmente»*): le carte delle sedute, del check-up, della gara (e fino al 06/12 della testata «In programma») con `.week-plan[data-photo]::before`;
-le due foto nell'angolo delle carte grandi (il cronometro del piano, lo stacco di «Attivita' recenti») con una regola sola,
+le due foto nell'angolo delle carte grandi (il calendario del piano, lo stacco di «Attivita' recenti») con una regola sola,
 `--angolo-foto` per la foto (`TheWeekIsABentoTest.theCornerPhotosFadeAlike`). Una foto nuova in una carta prende una delle due, non
 una sfumatura sua. **L'eccezione sono le tessere delle discipline** (04/12): la foto è piena, su tutta la tessera. **Ed è una tessera sola, uguale
 ovunque si sceglie una disciplina** (Luca, 04/12: *«uguali ovunque, solo con nome disciplina»*, *«con un po' di margine per
