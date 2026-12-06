@@ -621,7 +621,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-29 (6) — «Riorganizza la settimana» capisce quello che succede: toglie, alleggerisce, dice perché; la casella in cima e il microfono nell'app Android
 - 2026-12-06 (9) — «Lunedì corsa» in «Riorganizza la settimana»: una disciplina voluta in un giorno, la seduta la sceglie Java, e quella che manca si dice
 - 2026-12-06 (10) — «Riorganizza la settimana»: sotto la casella un bottone solo, «Lascia così» e dopo la proposta «Conferma»
-- 2026-12-06 (13) — «Conferma la riorganizzazione» sta nell'anteprima, e una settimana riorganizzata fa riscrivere subito «Myono dice»
+- 2026-12-06 (13) — «Riorganizza la settimana» a due passi: la proposta con «Conferma la riorganizzazione» e una seconda casella; e una settimana riorganizzata fa riscrivere subito «Myono dice»
 - 2026-11-30 (3) — «Nuovo piano» a passi: cinque schermate da telefono, gli sport a tessere, e con «Nuove» le domande del builder delle schede
 - 2026-11-30 (4) — «Nuovo piano»: la frase di una scelta che manca sta sopra o sotto il suo gruppo, mai dentro
 - 2026-11-30 (5) — Le tre domande già risposte sono una carta con le risposte, e si cambiano nel foglio dal basso
@@ -59167,7 +59167,7 @@ Provato da `ThePlanCardHoldsWhatIsNextTest` (la Home vera: una carta sola, il ch
 contenitore senza carte) e `ComingUpOrderTest.behindTheCheckUp`, visti rossi prima; le prove della vecchia carta seguono
 (`TheCardsUnderTheWeekTest`, che era `TheComingUpHeadTest`).
 
-## 2026-12-06 (13) — «Conferma la riorganizzazione» sta nell'anteprima, e una settimana riorganizzata fa riscrivere subito «Myono dice»
+## 2026-12-06 (13) — «Riorganizza la settimana» a due passi: la proposta con «Conferma la riorganizzazione» e una seconda casella; e una settimana riorganizzata fa riscrivere subito «Myono dice»
 
 **Cosa c'era.** Due cose, riportate da Luca il 06/12 con le catture.
 
@@ -59181,8 +59181,25 @@ contenitore senza carte) e `ComingUpOrderTest.behindTheCheckUp`, visti rossi pri
   (2026-12-01 (23)) il consiglio in testa si riscrive nei suoi momenti, e una seduta spostata fuori dalla chat aspetta le 13 o
   le 20 (`DashboardCommentService.loadDue`). L'impronta delle sedute era cambiata; il momento no.
 
+Poco dopo, sulle catture: *«Anzi, facciamo a blocchi anche questa sezione. Quando uno clicca vedi proposta, passa allo step 2,
+al blocco 2, che è le linee della riorganizzazione, con scritto col box, il bottone conferma la riorganizzazione e sotto un secondo
+box di testo per scrivere nel caso il primo non andasse bene. Se non avesse capito bene che l'utente può riscrivere di nuovo per
+provare una seconda proposta.»*
+
 **Cosa fa.**
 
+- **Due passi, come l'ingresso**: i trattini e «Passo N di 2» di «Nuovo piano» in cima al corpo del foglio. Il **passo 1** è
+  quello di prima: le due settimane, la casella con «Vedi proposta», «Lascia così», i giorni da spuntare. Il **passo 2** arriva
+  con la proposta: l'anteprima (il perché, il bottone, le linee) e sotto **una seconda casella**, «Non ti convince? Scrivi cosa
+  cambiare», con il microfono e «Nuova proposta». Il passo lo decide il server (con la proposta è il 2); l'errore sta sopra ai
+  passi, perché «la settimana è cambiata intanto» torna con la proposta.
+- **La freccia** del passo 2 riporta al passo 1, che è già nel foglio: lo script lo mostra senza chiedere niente al server, e
+  toglie dal modulo dei giorni il campo che riportava al passo 2. Senza script i due passi si vedono uno sotto l'altro e la
+  freccia no (`@media (scripting: ...)`).
+- **La seconda casella** manda le parole nuove con quelle che hanno dato la proposta (`prima`,
+  `WeekRequestController.together`): «il lungo mettilo venerdì» da solo, senza «sabato sono via», chiederebbe un'altra
+  settimana. Vanno su due righe, e tornano insieme nella casella del passo 1. Se insieme passano i 400 caratteri restano le
+  nuove, che sono la correzione; vuota, si rileggono quelle di prima.
 - **«Conferma la riorganizzazione»** (era «Conferma») sta dentro l'anteprima, fra il perché del coach (e le sedute che
   mancano) e «Il piano», a tutta larghezza, con le frecce che girano. Sotto la casella resta solo «Lascia così», finché non c'è
   una proposta. Quando la conferma chiede delle sedute spostate a mano, la domanda e le due risposte («Lasciale così»,
@@ -59198,6 +59215,7 @@ di Java (2026-12-01 (14)), e il tetto di due scritture prima delle 13 resta: una
 mattino si legge alle 13. I riquadri del volume e dell'ultimo allenamento non si toccano: leggono le sedute nell'impronta, e si
 riscrivono già da soli.
 
-Provato da `TheWeekRequestComesBackToTheSheetTest.aConfirmedReorganisationRewritesTheHomeAdvice` e da
-`TheReplanSheetRendersTest` (`thePreview`, `theWhyIsSaid`, `theHandMovedQuestion`, `nothingMovesAndTheGraphIsStillThere`),
-viste rosse prima.
+Provato da `TheWeekRequestComesBackToTheSheetTest` (`aConfirmedReorganisationRewritesTheHomeAdvice`,
+`theSecondBoxReadsWithTheFirst`) e da `TheReplanSheetRendersTest` (`theProposalIsStepTwo`, `theEmptySheet`, `thePreview`,
+`theWhyIsSaid`, `theHandMovedQuestion`, `nothingMovesAndTheGraphIsStillThere`), viste rosse prima; la freccia con un dito vero in
+Chromium, in Bento e Galassia.

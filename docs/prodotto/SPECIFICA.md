@@ -280,7 +280,10 @@ informativo senza vendor lock-in.
 > non si riapriva)*. **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
 > E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (11)).
 
-> **[v4.739] (2026-12-06)** **«Conferma la riorganizzazione»** (era «Conferma») **sta nell'anteprima**, fra il riquadro
+> **[v4.739] (2026-12-06)** **«Riorganizza la settimana» è a due passi**, con i trattini e «Passo N di 2»: il primo è quello di
+> prima (le settimane, la casella, «Lascia così», i giorni); «Vedi proposta» porta al secondo, con la proposta e sotto una seconda
+> casella, «Non ti convince? Scrivi cosa cambiare», e «Nuova proposta», che legge le parole nuove insieme a quelle di prima. La
+> freccia in cima torna al primo. **«Conferma la riorganizzazione»** (era «Conferma») **sta nell'anteprima**, fra il riquadro
 > «Perché» e «Il piano», e non più sotto la casella al posto di «Lascia così», che resta lì solo finché non c'è una proposta.
 > La domanda delle sedute spostate a mano e le sue due risposte stanno nello stesso posto. **E una riorganizzazione confermata
 > fa riscrivere «Myono dice» in testa alla Home** alla prossima apertura, senza aspettare le 13 o le 20

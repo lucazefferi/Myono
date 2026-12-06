@@ -117,14 +117,38 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn(new WeekRequestReader.Read(read, null));
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
 
-        assertThat(controller.read("sabato sono via", null, flash)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
+        assertThat(controller.read("sabato sono via", null, null, flash)).isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
         assertThat(flashOf(flash)).containsEntry("replanRequest", read)
                 .containsEntry("replanText", "sabato sono via");
 
         RedirectAttributesModelMap tooLong = new RedirectAttributesModelMap();
-        controller.read("x".repeat(app.myono.dto.TextLimits.WEEK_REQUEST + 1), null, tooLong);
+        controller.read("x".repeat(app.myono.dto.TextLimits.WEEK_REQUEST + 1), null, null, tooLong);
         assertThat(flashOf(tooLong)).containsEntry("replanError", "replan.error.long");
         verify(reader, never()).read(any(), any(), any(), any(), any(), any(), eq("x".repeat(app.myono.dto.TextLimits.WEEK_REQUEST + 1)));
+    }
+
+    @Test
+    @DisplayName("la seconda casella del passo 2: le parole nuove si leggono con quelle di prima; troppo lunghe insieme, da sole")
+    void theSecondBoxReadsWithTheFirst() {
+        // Luca, 06/12: «sotto un secondo box di testo per scrivere nel caso il primo non andasse bene».
+        WeekRequest read = new WeekRequest(Set.of(LocalDate.of(2026, 10, 31)), Map.of(), Map.of());
+        when(reader.read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(), anyString()))
+                .thenReturn(new WeekRequestReader.Read(read, null));
+
+        RedirectAttributesModelMap again = new RedirectAttributesModelMap();
+        assertThat(controller.read(" il lungo mettilo venerdì ", null, "sabato sono via", again))
+                .isEqualTo("redirect:/planned?ripianifica&anteprima#settimana");
+        verify(reader).read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(),
+                eq("sabato sono via\nil lungo mettilo venerdì"));
+        assertThat(flashOf(again)).as("e la casella del passo 1 le ha tutte e due")
+                .containsEntry("replanText", "sabato sono via\nil lungo mettilo venerdì");
+
+        String long_ = "y".repeat(app.myono.dto.TextLimits.WEEK_REQUEST - 5);
+        controller.read("domenica no", null, long_, new RedirectAttributesModelMap());
+        verify(reader).read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(), eq("domenica no"));
+
+        controller.read("  ", null, "martedì no", new RedirectAttributesModelMap());
+        verify(reader).read(eq(ATHLETE), any(), any(), eq(MONDAY), any(), any(), eq("martedì no"));
     }
 
     @Test
@@ -183,7 +207,7 @@ class TheWeekRequestComesBackToTheSheetTest {
                 .thenReturn(new WeekRequestReader.Read(read, null));
         RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
 
-        assertThat(controller.read("mercoledì prossimo no", 1, flash))
+        assertThat(controller.read("mercoledì prossimo no", 1, null, flash))
                 .isEqualTo("redirect:/planned?ripianifica&settimana=1&anteprima#settimana");
         assertThat(flashOf(flash)).containsEntry("replanRequest", read);
 

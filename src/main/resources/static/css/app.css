@@ -20209,6 +20209,13 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-sheet .card.adapt-card .adapt-summary,
 .replan-sheet .card.adapt-card .adapt-whys { margin-left: 8px; margin-right: 8px; }
 .adapt-card .adapt-t { white-space: nowrap; }
+/* «Riorganizza la settimana» a passi (06/12, Luca: «facciamo a blocchi anche questa sezione»): i trattini e «Passo N di 2»
+   di «Nuovo piano» in cima al corpo del foglio, e la freccia dal passo 2. Il passo lontano si nasconde solo con lo script,
+   che sa riportarlo: senza, si vedono tutti e due, e la freccia no. La seconda casella sta 24 sotto la proposta. */
+.replan-steps-head { margin: 0 0 16px; }
+@media (scripting: enabled) { .replan-step.is-away { display: none; } }
+@media (scripting: none) { .replan-back { display: none; } }
+.replan-again { margin-top: 24px; }
 /* Il bottone sotto la casella (06/12): «Lascia così», uno, a tutta larghezza. */
 .replan-act { display: flex; margin-top: 16px; }
 .replan-act > .btn { flex: 1 1 auto; width: auto; min-height: 52px; margin: 0; }

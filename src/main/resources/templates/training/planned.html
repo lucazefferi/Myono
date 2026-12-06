@@ -1052,6 +1052,26 @@
             </header>
 
             <div class="record-sheet-body">
+                <!--/* A PASSI, COME L'INGRESSO (Luca, 06/12: «facciamo a blocchi anche questa sezione. Quando uno clicca vedi
+                     proposta, passa allo step 2, al blocco 2, che è le linee della riorganizzazione, con scritto col box, il
+                     bottone conferma la riorganizzazione e sotto un secondo box di testo»). Il passo lo decide il server: con la
+                     proposta è il 2. Il passo 1 resta nel markup, lontano (is-away): la freccia lo riporta senza chiedere niente
+                     al server (app.js, «Il foglio Riorganizza resta aperto»), e senza script si vedono tutti e due (app.css,
+                     scripting). I trattini e «Passo N di 2» sono quelli di «Nuovo piano». */-->
+                <div class="plan-steps-head replan-steps-head" th:with="passo=${anteprima != null ? 2 : 1}">
+                    <button class="orb-x plan-steps-arrow replan-back" type="button" data-replan-back th:if="${anteprima != null}"
+                            th:attr="aria-label=#{replan.back}"><span
+                            th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
+                    <div class="plan-steps-dashes" aria-hidden="true"><span class="is-on"></span><span
+                            th:classappend="${anteprima != null} ? 'is-on'"></span></div>
+                    <p class="plan-steps-count" th:text="#{replan.step(${passo})}"
+                       th:attr="data-step-one=#{replan.step(1)}">Step 1 of 2</p>
+                </div>
+                <!--/* L'errore sopra ai passi: «la settimana è cambiata intanto» torna con la proposta, cioè al passo 2. */-->
+                <p class="alert alert-error" role="alert" data-arrive-here th:if="${replanError}"
+                   th:text="#{${replanError}}">I could not tell what to change.</p>
+
+                <div class="replan-step" data-replan-step="1" th:classappend="${anteprima != null} ? 'is-away'">
                 <!--/* Questa settimana o la prossima (Luca, 30/10: «ripianifica anche settimana dopo»): collegamenti, che
                      funzionano senza script e portano dietro al foglio la stessa settimana dell'agenda. Senza ancora: ricaricano
                      questa pagina, e la rimette dov'era il ripristino (ThePageComesBackWhereItWasTest). */-->
@@ -1080,8 +1100,6 @@
                               th:text="${#strings.toUpperCase(when.formatDate(cell.day(), 'EEEEE'))}">L</span>
                     </li>
                 </ol>
-                <p class="alert alert-error" role="alert" data-arrive-here th:if="${replanError}"
-                   th:text="#{${replanError}}">I could not tell what to change.</p>
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
                     <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                     <label for="ripianifica-parole" th:text="#{replan.label}">What changes, and why?</label>
@@ -1165,11 +1183,40 @@
                     <p class="replan-hint" th:text="#{replan.days.hint}">Tick the days you can train: the others are rest
                         days. It counts for this week only; your plans' days off stay the rule.</p>
                 </section>
+                </div>
 
-
-                <th:block th:if="${anteprima != null}">
+                <!--/* IL PASSO 2: la proposta - il perché, «Conferma la riorganizzazione», le linee - e sotto una seconda casella
+                     (Luca, 06/12: «per scrivere nel caso il primo non andasse bene. Se non avesse capito bene che l'utente può
+                     riscrivere di nuovo per provare una seconda proposta»). Le parole nuove vanno con quelle di prima (prima,
+                     WeekRequestController.together), e la proposta che torna è di nuovo il passo 2. */-->
+                <div class="replan-step" data-replan-step="2" th:if="${anteprima != null}">
                     <th:block th:replace="~{fragments/replan-preview :: preview(${anteprima}, ${replanRequest}, ${replanText}, ${replanNext == true}, ${replanAskHand == true})}"></th:block>
-                </th:block>
+                    <form id="ripianifica-ancora" class="replan-again" th:action="@{/planned/ripianifica}" method="post"
+                          data-send-once>
+                        <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
+                        <input type="hidden" name="prima" th:value="${replanText}">
+                        <label for="ripianifica-ancora-parole" th:text="#{replan.again.label}">Not quite right? Say what to
+                            change</label>
+                        <span class="replan-field">
+                            <textarea id="ripianifica-ancora-parole" name="testo" rows="3"
+                                      th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
+                                      th:attr="placeholder=#{replan.again.placeholder}"></textarea>
+                            <button type="button" class="replan-mic" data-dictate hidden
+                                    th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                                </svg>
+                            </button>
+                            <button class="replan-send" type="submit" data-sheet-save
+                                    th:attr="data-saving-label=#{replan.reading}"><span
+                                    data-sheet-save-label th:text="#{replan.again.send}">New proposal</span></button>
+                        </span>
+                        <p class="replan-hint" th:text="#{replan.again.hint}">I read what you wrote before together with this,
+                            and propose another week.</p>
+                    </form>
+                </div>
             </div>
 
         </div>
