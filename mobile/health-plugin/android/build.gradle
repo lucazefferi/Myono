@@ -22,11 +22,11 @@ repositories { google(); mavenCentral() }
 dependencies {
     implementation project(':capacitor-android')
     // Capacitor's Plugin.activity type is AppCompatActivity; declare it for Kotlin compilation.
-    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.health.connect:connect-client:1.1.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
     // Le notifiche dei messaggi del coach (27/11): Firebase Cloud Messaging e basta, senza Analytics.
-    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+    implementation 'com.google.firebase:firebase-messaging:26.0.2'
     // La cartolina con un video (05/12): il telefono monta il video con la cartolina sopra, con l'hardware (composeVideo).
     implementation 'androidx.media3:media3-transformer:1.8.0'
     implementation 'androidx.media3:media3-effect:1.8.0'
