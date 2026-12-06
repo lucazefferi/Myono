@@ -58894,6 +58894,9 @@ arrivavano nelle linguette come un elenco di nomi con «3 × 8» (dal 04/10). L'
 `[data-plan-read-fold]`): la miniatura dal catalogo, il nome, le serie. Toccata, la riga si apre: la miniatura grande (che apre
 il disegno come ovunque), «Esercizio N» e il nome, le serie nella griglia del tracker (ripetizioni, chili, recupero) e la nota
 del coach. Un esercizio aperto alla volta, dallo script della scheda salvata. Prova: `AProposalOfManyCardsShowsItsExercisesTest`.
+**E la Pressa si chiama «Leg press»** (Luca: *«deve chiamarlo leg press non "pressa"»*): il nome italiano di `Leg_Press` nel
+catalogo; «pressa» resta fra i sinonimi, quindi un nome scritto a mano «Pressa» si lega ancora a lui. Le schede già salvate
+tengono il nome con cui sono state scritte.
 
 **Cosa non si fa, di proposito.** Le tre schede non sono tre editor nella stessa pagina: le scatole sono testo con il disegno
 delle scatole (`.gym-card-box`), non campi, quindi niente parte con «Crea le 3 schede» e niente lo può fermare; una scheda si

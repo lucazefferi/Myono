@@ -1385,7 +1385,8 @@ informativo senza vendor lock-in.
 > esercizi con la stessa cura di prima (`docs/DECISIONI.md`, 2026-12-06 (1)).
 > **[v4.728] (2026-12-06)** **La proposta di più schede mostra gli esercizi come quella di una scheda sola**: in ogni
 > linguetta una riga per esercizio con il suo disegno e le serie, che toccata si apre con il disegno grande, le ripetizioni, il
-> recupero e la nota. Sostituisce l'elenco di nomi con «3 × 8» delle linguette (`docs/DECISIONI.md`, 2026-12-06 (2)).
+> recupero e la nota. Sostituisce l'elenco di nomi con «3 × 8» delle linguette. **E la Pressa si chiama «Leg press»**
+> (`docs/DECISIONI.md`, 2026-12-06 (2)).
 > **[v4.707] (2026-12-04)** **Gli esercizi della scheda di Myono si scelgono dal catalogo**: «Scegli dal catalogo» nelle domande della
 > palestra, una riga per esercizio scelto, e «Solo questi esercizi» per una scheda fatta di quelli e basta (`docs/DECISIONI.md`,
 > 2026-12-04 (17)).
