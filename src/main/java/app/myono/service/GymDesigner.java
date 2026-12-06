@@ -87,6 +87,16 @@ public class GymDesigner {
     static final String CARDS_REASONING = "medium";
 
     /**
+     * Il livello di ragionamento dello scheletro ({@link #inParts}, {@link #inParallel}) quando la proprietà manca: basso
+     * (06/12). La prima proposta dopo le due metà ha messo 25,7 secondi nello scheletro, con 3.285 token di ragionamento, e
+     * 8,6 e 9,8 nelle due metà: due terzi dell'attesa erano il piano, che non scrive un esercizio. Gli esercizi, le serie e i
+     * recuperi li scrivono le metà e le parti, a {@link #CARDS_REASONING}; e quello che lo scheletro sbaglia di misurabile
+     * (un esercizio chiesto che manca, uno fuori dalle zone, le metà fuori misura) lo fermano gli stessi controlli di prima.
+     * Luca: «basta che non abbassi la qualità»: si torna a medio con {@code APP_AI_REASONING_CARDS_SKELETON=medium}.
+     */
+    static final String SKELETON_REASONING = "low";
+
+    /**
      * Lo scheletro della settimana in parallelo ({@link #inParallel}): nomi, giorni, una frase per scheda e la lettura
      * delle parole; sette schede stanno in poche centinaia di token.
      */
@@ -130,6 +140,9 @@ public class GymDesigner {
     /** Il livello di ragionamento di chi progetta le schede: {@code app.ai.reasoning.cards-design}, medio di partenza (05/12). */
     private String reasoningEffort = CARDS_REASONING;
 
+    /** Il livello di ragionamento dello scheletro: {@code app.ai.reasoning.cards-skeleton}, basso di partenza (06/12). */
+    private String skeletonReasoning = SKELETON_REASONING;
+
     /**
      * Una scheda sola in due metà insieme ({@link #inParts}, 05/12): {@code app.ai.cards.single-in-parts}, acceso di partenza.
      * Spento ({@code APP_AI_CARDS_SINGLE_IN_PARTS=false} su Railway) torna la chiamata sola della v1.25.51, senza un rilascio.
@@ -146,6 +159,12 @@ public class GymDesigner {
     void setReasoningEffort(
             @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards-design:medium}") String effort) {
         this.reasoningEffort = effort == null || effort.isBlank() ? CARDS_REASONING : effort.strip();
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setSkeletonReasoning(
+            @org.springframework.beans.factory.annotation.Value("${app.ai.reasoning.cards-skeleton:low}") String effort) {
+        this.skeletonReasoning = effort == null || effort.isBlank() ? SKELETON_REASONING : effort.strip();
     }
 
     public GymDesigner(CoachClient coach, AiBudgetGuard budget, AthleteLanguage language, UserService users,
@@ -342,6 +361,15 @@ public class GymDesigner {
      * @param step il nome del passo nel registro, con i tempi e i token ({@link #logTheCall})
      */
     private Answer ask(UUID userId, ChatClient client, String instructions, String user, int maxTokens, String step) {
+        return ask(userId, client, instructions, user, maxTokens, step, reasoningEffort);
+    }
+
+    /**
+     * La chiamata con un livello di ragionamento suo: lo scheletro a {@link #skeletonReasoning}, tutto il resto a
+     * {@link #reasoningEffort}.
+     */
+    private Answer ask(UUID userId, ChatClient client, String instructions, String user, int maxTokens, String step,
+            String effort) {
         AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
         if (refusal != null) {
             return new Answer(null, switch (refusal) {
@@ -362,15 +390,15 @@ public class GymDesigner {
             }
             long began = System.nanoTime();
             ChatResponse response = client.prompt()
-                    // Il ragionamento delle schede, alto (04/12): OpenAiChatOptions porta il livello, ChatOptions no.
+                    // Il livello del passo: OpenAiChatOptions porta il ragionamento, ChatOptions no.
                     .options(org.springframework.ai.openai.OpenAiChatOptions.builder().maxTokens(maxTokens)
-                            .reasoningEffort(reasoningEffort))
+                            .reasoningEffort(effort))
                     .system(instructions + SecureCoachPrompt.HOW_MYONO_DECIDES + SecureCoachPrompt.HEALTH_BOUNDARY)
                     .user(user)
                     .call()
                     .chatResponse();
             budget.recordSpend(reservation.callId(), response);
-            logTheCall(userId, step, began, response);
+            logTheCall(userId, step, effort, began, response);
             return new Answer(ModelReply.text(response), null);
         } catch (RuntimeException e) {
             log.warn("Designing the gym cards failed for user {}: {}", userId, e.toString());
@@ -385,9 +413,10 @@ public class GymDesigner {
      * registro diceva solo il totale. Quanto è ragionamento e quanto è risposta lo dice il fornitore; una riga per chiamata,
      * senza niente dell'atleta oltre al suo id.
      */
-    private static void logTheCall(UUID userId, String step, long began, ChatResponse response) {
+    private static void logTheCall(UUID userId, String step, String effort, long began, ChatResponse response) {
         var usage = response == null || response.getMetadata() == null ? null : response.getMetadata().getUsage();
-        log.info("Gym call {} for user {}: {} ms, {} tokens in ({} cached), {} out ({} reasoning)", step, userId,
+        log.info("Gym call {} ({}) for user {}: {} ms, {} tokens in ({} cached), {} out ({} reasoning)", step, effort,
+                userId,
                 (System.nanoTime() - began) / 1_000_000, usage == null ? null : usage.getPromptTokens(),
                 AiBudgetGuard.cachedTokensOf(usage), usage == null ? null : usage.getCompletionTokens(),
                 AiBudgetGuard.reasoningTokensOf(usage));
@@ -411,7 +440,8 @@ public class GymDesigner {
             GymProgress progress) {
         long started = System.nanoTime();
         progress.planning();
-        Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS, "skeleton");
+        Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS, "skeleton",
+                skeletonReasoning);
         if (planned.failed()) {
             return planned;
         }
@@ -589,7 +619,8 @@ public class GymDesigner {
     private Answer inParts(UUID userId, ChatClient client, String system, String asked, GymProgress progress) {
         long started = System.nanoTime();
         progress.planning();
-        Answer planned = ask(userId, client, system, asked + halvesRequest(), MAX_SKELETON_TOKENS, "skeleton");
+        Answer planned = ask(userId, client, system, asked + halvesRequest(), MAX_SKELETON_TOKENS, "skeleton",
+                skeletonReasoning);
         if (planned.failed()) {
             return planned;
         }

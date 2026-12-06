@@ -199,13 +199,55 @@
                 <span class="plan-create-why-label" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
                 <p th:text="${card.summary()}">Two or three sentences.</p>
             </div>
-            <ol class="gym-card-exercises">
-                <li th:each="exercise : ${card.exercises()}">
-                    <span th:text="${exercise.name()}">Bench press</span>
-                    <span class="gym-card-sets"
-                          th:with="reps=${exercise.sets().isEmpty() ? null : exercise.sets()[0].reps()}"
-                          th:text="${reps == null or #strings.isEmpty(reps)} ? #{plan.brief.setsOnly(${#lists.size(exercise.sets())})}
-                                   : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
+            <!--/*
+              Gli esercizi come nella proposta di una scheda sola e nella scheda salvata (06/12, Luca sulle catture della
+              proposta di tre schede: «Non fa vedere la scheda come nella singola con disegni degli esercizi e blocchi
+              espandibili»; fino ad allora un elenco di nomi con «3 × 8»). La riga stretta della scheda salvata - la miniatura,
+              il nome, le serie - e aperta la carta: la miniatura grande, le serie con le ripetizioni e il recupero, la nota.
+              Si legge e basta: le scatole sono testo con l'aspetto delle scatole, non campi, quindi niente parte con il modulo
+              e niente lo ferma; si cambia con «Modifica o integra questa scheda», qui sotto. Un esercizio aperto alla volta lo fa lo
+              script della scheda salvata ([data-plan-read-fold] in una .plan-read-list). Non porta
+              data-plan-create-exercise-list: è il gancio dello script dell'editor, che qui non c'è.
+            */-->
+            <ol class="plan-read-list is-glance gym-card-list">
+                <li class="card plan-read-item" th:each="exercise, exRow : ${card.exercises()}">
+                    <details class="plan-read-fold" data-plan-read-fold>
+                        <summary class="plan-create-exercise-summary has-thumb plan-read-summary">
+                            <span class="exercise-thumb-slot"
+                                  th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+                                <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+                            </span>
+                            <span class="plan-create-exercise-summary-copy">
+                                <strong class="plan-create-exercise-summary-name" th:text="${exercise.name()}">Bench press</strong>
+                                <span class="plan-create-exercise-summary-meta"
+                                      th:with="reps=${exercise.sets().isEmpty() ? null : exercise.sets()[0].reps()}"
+                                      th:text="${reps == null or #strings.isEmpty(reps)} ? #{plan.brief.setsOnly(${#lists.size(exercise.sets())})}
+                                               : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
+                            </span>
+                        </summary>
+                        <div class="plan-read-top gym-card-top">
+                            <span class="exercise-thumb-slot"
+                                  th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+                                <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+                            </span>
+                            <div class="plan-line-name">
+                                <span class="exercise-order" th:text="#{exercise.order(${exRow.count})}">Esercizio 1</span>
+                                <strong class="plan-create-exercise-summary-name gym-card-exercise-name" th:text="${exercise.name()}">Bench press</strong>
+                            </div>
+                        </div>
+                        <div class="session-grid session-grid-kg" th:unless="${exercise.sets().isEmpty()}">
+                            <th:block th:replace="~{fragments/plan-create :: setHeadCells}"></th:block>
+                            <th:block th:each="set, setRow : ${exercise.sets()}">
+                                <span class="session-row-n" th:text="${setRow.count}">1</span>
+                                <span class="gym-card-box" th:text="${set.reps()}">8</span>
+                                <span class="gym-card-box" th:text="${set.weightForInput(#locale)}">8</span>
+                                <span class="gym-card-box" th:text="${set.restForInput()}">8</span>
+                                <span aria-hidden="true"></span>
+                            </th:block>
+                        </div>
+                        <p class="gym-card-note" th:if="${!#strings.isEmpty(exercise.notes())}"
+                           th:text="${exercise.notes()}">Keep the back flat.</p>
+                    </details>
                 </li>
             </ol>
             <!--/* Luca, 14/10: «comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a
@@ -616,12 +658,17 @@
 
 <!--/* Le intestazioni delle colonne, una volta per esercizio, con le parole del tracker e della scheda. */-->
 <div th:fragment="setHeads" class="session-grid session-grid-kg plan-create-set-heads">
+    <th:block th:replace="~{fragments/plan-create :: setHeadCells}"></th:block>
+</div>
+
+<!--/* Le cinque celle delle intestazioni, anche per le serie in sola lettura della proposta di più schede (06/12). */-->
+<th:block th:fragment="setHeadCells">
     <span class="session-grid-h" aria-hidden="true"></span>
     <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
     <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
     <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
     <span class="session-grid-h" aria-hidden="true"></span>
-</div>
+</th:block>
 
 </body>
 </html>

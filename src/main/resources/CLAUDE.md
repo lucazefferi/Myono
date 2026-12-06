@@ -482,7 +482,7 @@ mandare a capo.
   (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. **E
   dal 04/12 gli esercizi della palestra** (*«E scheda palestra a righe strette»*): nella creazione con le stesse regole
   (`[data-plan-create-exercise-list].is-glance`), sulla scheda salvata con una piega per carta (`[data-plan-read-fold]`, lo stato
-  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello. **E le righe
+  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello; **l'eccezione scritta è la proposta di più schede** (06/12, Luca: *«come nella singola con disegni degli esercizi e blocchi espandibili»*), che prende le righe della scheda salvata in sola lettura, con le scatole fatte di testo (`.gym-card-box`) e senza `data-plan-create-exercise-list` (DECISIONI 2026-12-06 (2)). **E le righe
   si trascinano** (04/12): la presa (`data-row-grip`) sta nel sommario, posizionata a sinistra; uno spostamento manda
   `plan-rows-moved` all'elenco, e chi ne conosce i campi li rinumera lì. Un elenco nuovo di righe da scrivere che si
   trascinano entra in `LISTS` del modulo di `app.js`, non in un gesto suo (`TheRowsAreDraggedTest`).

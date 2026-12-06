@@ -123,7 +123,7 @@ class ACardIsWrittenInTwoHalvesTest {
      * Il modello finto: lo scheletro (con o senza le metà) alla richiesta del primo passo, la metà giusta a ogni metà, la
      * scheda intera alla chiamata sola. Ogni metà aspetta l'altra; {@code together} diventa falso se aspetta invano.
      */
-    private void answering(String skeleton, CountDownLatch both, AtomicBoolean together) {
+    private ChatClient answering(String skeleton, CountDownLatch both, AtomicBoolean together) {
         ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         when(coach.withoutTools()).thenReturn(Optional.of(client));
         when(client.prompt().options(any()).system(anyString()).user(anyString())).thenAnswer(invocation -> {
@@ -151,6 +151,18 @@ class ACardIsWrittenInTwoHalvesTest {
             });
             return spec;
         });
+        return client;
+    }
+
+    /** Il livello di ragionamento di ogni chiamata, nell'ordine: lo scheletro è la prima, prima che partano le altre. */
+    private static List<String> effortsOf(ChatClient client) {
+        org.mockito.ArgumentCaptor<org.springframework.ai.chat.prompt.ChatOptions.Builder<?>> options =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.ai.chat.prompt.ChatOptions.Builder.class);
+        org.mockito.Mockito.verify(client.prompt(), org.mockito.Mockito.atLeastOnce()).options(options.capture());
+        // Le chiamate con null sono quelle della verifica, che passa anche lei da options(any()).
+        return options.getAllValues().stream().filter(java.util.Objects::nonNull)
+                .map(builder -> ((org.springframework.ai.openai.OpenAiChatOptions) builder.build()).getReasoningEffort())
+                .toList();
     }
 
     private static List<String> idsOf(GymDraft draft) {
@@ -183,6 +195,30 @@ class ACardIsWrittenInTwoHalvesTest {
                 .contains("go in this half: Barbell_Bench_Press_-_Medium_Grip").contains("WHOLE card");
         assertThat(halves.get("second")).contains("First half, 3 exercises").doesNotContain("go in this half")
                 .contains("Leave \"why\" empty");
+    }
+
+    @Test
+    @DisplayName("lo scheletro ragiona a basso, le due metà che scrivono gli esercizi al livello delle schede")
+    void theSkeletonThinksLess() {
+        ChatClient client = answering(HALVES, new CountDownLatch(2), new AtomicBoolean(true));
+
+        designer.design(ATHLETE, ONE, WEEK, List.of());
+
+        // 06/12: lo scheletro era 25,7 dei 39 secondi di una proposta, con quasi quattro volte il ragionamento di una metà.
+        assertThat(effortsOf(client)).containsExactly(GymDesigner.SKELETON_REASONING, GymDesigner.CARDS_REASONING,
+                GymDesigner.CARDS_REASONING);
+        assertThat(GymDesigner.SKELETON_REASONING).isEqualTo("low");
+    }
+
+    @Test
+    @DisplayName("con la variabile a medium lo scheletro torna a ragionare come prima")
+    void theSkeletonCanGoBack() {
+        designer.setSkeletonReasoning("medium");
+        ChatClient client = answering(HALVES, new CountDownLatch(2), new AtomicBoolean(true));
+
+        designer.design(ATHLETE, ONE, WEEK, List.of());
+
+        assertThat(effortsOf(client)).containsExactly("medium", "medium", "medium");
     }
 
     @Test

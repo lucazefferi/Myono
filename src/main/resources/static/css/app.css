@@ -16046,11 +16046,32 @@ button.plan-create-remove-exercise.badge-delete {
 .gym-proposal:has(.gym-tab input[value="5"]:checked) .gym-card:not([data-tab="5"]),
 .gym-proposal:has(.gym-tab input[value="6"]:checked) .gym-card:not([data-tab="6"]) { display: none; }
 .gym-card-name { margin: 0 0 8px; font-size: 18px; }
-.gym-card-exercises { margin: 0; padding: 0; list-style: none; }
-.gym-card-exercises li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 4px;
-  border-top: 1px solid var(--line-soft); font-size: 14.5px; color: var(--ink); }
-.gym-card-exercises li:first-child { border-top: 0; }
-.gym-card-sets { flex: 0 0 auto; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 13.5px; }
+/* Gli esercizi di ogni scheda proposta (06/12): le righe strette della scheda salvata (.plan-read-list.is-glance), e aperta
+   la carta in sola lettura - la miniatura con «Esercizio 1» e il nome, le serie nella griglia del tracker, la nota. Il nome
+   è quello del sommario (il peso dei titoli) con la misura del nome della scheda salvata, e va a capo. Le scatole sono testo
+   con il disegno di input.session-box, non campi: non partono con il modulo e non chiedono un limite. */
+.gym-card-list { display: grid; }
+.gym-card-exercise-name.plan-create-exercise-summary-name { display: block; font-size: 20px; white-space: normal;
+  overflow-wrap: anywhere; }
+.gym-card-top { padding-right: 0; }
+.gym-card-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 56px;
+  padding-inline: 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gym-card-note { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
 /* «Modifica o integra questa scheda» (14/10): sotto gli esercizi della scheda, a tutta larghezza. */
 .gym-card-edit { width: 100%; margin-top: 16px; }
 
