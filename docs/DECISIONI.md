@@ -1068,6 +1068,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (14) — La proposta falliva sempre: la lingua letta dalla richiesta già finita; i passi non spostano la pagina; «Fatto» torna sopra la tastiera
 - 2026-12-05 (15) — Una scheda sola si scrive in due metà insieme, ogni chiamata dice tempo e token, e l'attesa ha la barra del lavoro vero
 - 2026-12-06 (1) — L'impostazione della scheda ragiona a basso, gli esercizi restano a medio
+- 2026-12-06 (2) — La proposta di più schede mostra gli esercizi come quella di una scheda sola
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
 - 2026-12-04 (12) — I blocchi di corsa dell'Hyrox e dell'OCR in bianco, e «Un altro» che resta dopo un modello
@@ -58880,3 +58881,21 @@ com'era, senza un rilascio.
 
 **Cosa non si fa, di proposito.** Le metà non scendono a basso: sono quelle che scrivono la scheda. E il livello non torna a
 medio da solo quando uno scheletro basso non regge: quella strada c'è già, ed è la chiamata sola a medio.
+
+## 2026-12-06 (2) — La proposta di più schede mostra gli esercizi come quella di una scheda sola
+
+**Cosa c'era.** Luca, sulle catture di una proposta di tre schede (06/12, v1.25.53): *«Non fa vedere la scheda come nella
+singola con disegni degli esercizi e blocchi espandibili»*, e poi *«dice che mette lavoro per quadricipite ma non mi sembra ci
+siano gli esercizi per quadricipiti»*. Una scheda sola arriva nell'editor, a righe strette con la miniatura; più schede
+arrivavano nelle linguette come un elenco di nomi con «3 × 8» (dal 04/10). L'esercizio per i quadricipiti c'era - la
+**Pressa**, `Leg_Press`, muscolo principale i quadricipiti - ma un nome senza disegno non lo diceva.
+
+**Cosa si fa.** Gli esercizi di ogni scheda proposta sono le righe strette della scheda salvata (`.plan-read-list.is-glance`,
+`[data-plan-read-fold]`): la miniatura dal catalogo, il nome, le serie. Toccata, la riga si apre: la miniatura grande (che apre
+il disegno come ovunque), «Esercizio N» e il nome, le serie nella griglia del tracker (ripetizioni, chili, recupero) e la nota
+del coach. Un esercizio aperto alla volta, dallo script della scheda salvata. Prova: `AProposalOfManyCardsShowsItsExercisesTest`.
+
+**Cosa non si fa, di proposito.** Le tre schede non sono tre editor nella stessa pagina: le scatole sono testo con il disegno
+delle scatole (`.gym-card-box`), non campi, quindi niente parte con «Crea le 3 schede» e niente lo può fermare; una scheda si
+cambia con «Modifica o integra questa scheda», come prima. E l'elenco non prende `data-plan-create-exercise-list`, il gancio
+dello script dell'editor.
