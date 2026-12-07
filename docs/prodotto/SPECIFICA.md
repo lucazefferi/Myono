@@ -2557,6 +2557,11 @@ informativo senza vendor lock-in.
   > schede e le sedute di prima del catalogo si sono collegate da sole al primo avvio, con i soli sinonimi (il giro è
   > tolto dal 05/10, [v4.114]). Un nome libero non lo
   > collega il modello (deciso da Luca il 05/10: un collegamento sbagliato unirebbe in silenzio due record). `docs/DECISIONI.md` 2026-10-05 (6).
+  > **[v4.742] (2026-12-07)** **Sette nomi della scheda «Ipertrofia» sono sinonimi del catalogo** («Flessioni del busto»,
+  > «Distensioni - panca inclinata», «Pec fly», «Split squat bulgaro», «Rematore a braccio singolo», «Flessioni delle gambe»,
+  > «Flessioni delle braccia - presa a martello»), e le schede e le sedute già salvate con quei nomi si sono collegate una volta
+  > (`V276`), con il nome di prima: l'immagine e lo storico vengono dall'esercizio del catalogo. È l'unica eccezione alla regola
+  > di [v4.114] per cui le righe di prima non si ricollegano. `docs/DECISIONI.md` 2026-12-07 (2).
   > **[v4.116] (2026-10-05)** **«Collega al catalogo», «Scollega» e «collegato a» sono tolti: il collegamento lo decide
   > il nome.** Scelto dalla lista, o scritto uguale a un nome o a un sinonimo del catalogo con qualunque maiuscola, un
   > esercizio è collegato e prende il nome standard; un nome che il catalogo non riconosce è un esercizio a sé, anche

@@ -669,6 +669,11 @@ rimandato indietro per un valore sbagliato («5000 kg») tiene la scelta (`Typed
 > «collegato a» *«togli tutto»*. Il collegamento lo decide il nome (§7.3); `V140` ha sciolto i collegamenti fatti a mano,
 > con le sedute che «Collega» aveva portato con sé. Un nome che il catalogo non riconosce è un esercizio a sé, e
 > «Panca personal» resta «Panca personal». DECISIONI 2026-10-05 (13).
+>
+> **[07/12, Luca]** Un'eccezione al punto 3, per nome: sette nomi della scheda «Ipertrofia» sono diventati sinonimi (due
+> ambigui con la scelta di Luca: «Pec fly» la pectoral machine, «Flessioni delle gambe» il leg curl sdraiato), e `V276` ha
+> collegato una volta le schede e le sedute già salvate con quei nomi, lasciando il nome com'era. La regola resta per tutti
+> gli altri nomi liberi. DECISIONI 2026-12-07 (2).
 
 
 ### 7.5 Il catalogo con i filtri (25/11)
