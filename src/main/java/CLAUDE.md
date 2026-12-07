@@ -219,7 +219,8 @@ solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo
   percorso, `geolocation=(self)` sui soli `GET /allenamento/corsa` e, dal 12/10, `GET /allenamento/ripetute`. Un secondo scrittore accanto a quello di Spring non scrive
   niente (Spring scrive per primo, e solo se l'intestazione non c'è): una pagina nuova che chiede un permesso del telefono va
   lì, con la sua prova (`TheLocationIsOnlyForTheRunTest`, `WebSecurityIT`). È difesa in profondità, non il confine: WebKit
-  non la applica, e la barriera è la CSP.
+  non la applica, e la barriera è la CSP. La fotocamera (07/12, quella del pasto) è su ogni pagina tranne la corsa, non solo
+  sulla home: la home arriva anche senza ricaricare, e un documento tiene l'intestazione con cui è nato.
 - **Un corpo JSON che scrive dati si legge con un tetto e un lettore severo** (10/10, la corsa dal vivo): `BoundedBody` prima di
   Jackson - un `@RequestBody` legge tutto quello che arriva -, e un `ObjectReader` suo che rifiuta campi in più o in meno,
   chiavi doppie, decimali e null (`LiveWorkoutController.RUN_READER`): l'ObjectMapper di Spring Boot li accetta tutti. E su

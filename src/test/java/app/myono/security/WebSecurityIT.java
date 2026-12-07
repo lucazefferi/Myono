@@ -199,7 +199,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
-                .andExpect(header().string("Permissions-Policy", "microphone=(self), geolocation=(), camera=()"));
+                .andExpect(header().string("Permissions-Policy", "microphone=(self), geolocation=(), camera=(self)"));
     }
 
     /**
@@ -213,9 +213,9 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
         var run = mockMvc.perform(get("/allenamento/corsa").param("sport", "TRAIL")).andReturn().getResponse();
         assertThat(run.getHeaders("Permissions-Policy")).containsExactly("geolocation=(self), microphone=(), camera=()");
         var login = mockMvc.perform(get("/login")).andReturn().getResponse();
-        assertThat(login.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=()");
+        assertThat(login.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=(self)");
         var choice = mockMvc.perform(get("/allenamento")).andReturn().getResponse();
-        assertThat(choice.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=()");
+        assertThat(choice.getHeaders("Permissions-Policy")).containsExactly("microphone=(self), geolocation=(), camera=(self)");
     }
 
     /**

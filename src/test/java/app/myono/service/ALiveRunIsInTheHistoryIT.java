@@ -262,12 +262,13 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * Due corse in programma oggi, senza ora: la corsa salvata chiude la prima della lista della home, quella su cui c'e'
-     * «Inizia» (lotto 1b). Prima le due query non avevano un ordine per lo stesso giorno, e la corsa poteva chiudere
-     * l'altra: qui la seconda e' scritta per prima, cosi' l'ordine di scrittura non basta a far tornare i conti.
+     * Due corse in programma oggi, senza ora: «Inizia» della home sta sempre sulla prima della lista (lotto 1b), e la corsa
+     * salvata la chiude. Prima le due query non avevano un ordine per lo stesso giorno: qui la seconda e' scritta per prima,
+     * cosi' l'ordine di scrittura non basta a far tornare i conti. Dal 05/12 (DECISIONI 2026-12-05 (1)) la corsa chiude anche
+     * l'altra: una corsa chiude ogni seduta di corsa del suo giorno.
      */
     @Test
-    @DisplayName("due corse oggi: la corsa salvata chiude la prima della home, sempre la stessa")
+    @DisplayName("due corse oggi: «Inizia» sta sulla prima della home, e la corsa salvata le chiude tutte e due")
     void twoRunsTodayCloseTheFirstOfTheHome() {
         Instant start = Instant.now().minus(65, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
         LocalDate day = start.atZone(clock.zoneOf(athlete)).toLocalDate();
@@ -287,7 +288,7 @@ class ALiveRunIsInTheHistoryIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT status FROM planned_sessions WHERE id = ?", String.class, first))
                 .isEqualTo("DONE");
         assertThat(jdbc.queryForObject("SELECT status FROM planned_sessions WHERE id = ?", String.class, second))
-                .isEqualTo("PLANNED");
+                .as("una corsa chiude ogni seduta di corsa del giorno (05/12)").isEqualTo("DONE");
     }
 
     /**

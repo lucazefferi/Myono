@@ -11,8 +11,11 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * La {@code Permissions-Policy}: cosa la pagina puo' chiedere al telefono. Il microfono ovunque (la dettatura), la
  * posizione solo sulla corsa dal vivo (lotto 1 dei moduli in esecuzione, 10/10) e sulle ripetute dal vivo (lotto 2, 12/10),
- * la fotocamera da nessuna parte (le foto
- * passano dal selettore dei file, che non la chiede).
+ * e dal 07/12 la fotocamera ovunque tranne la corsa: la fotocamera del pasto sulla home (Luca: «Icona fotocamera se cliccata
+ * apre direttamente fotocamera»). Ovunque e non solo sulla home perche' la home arriva anche senza ricaricare, dalla barra
+ * (myonoVersoLaHome), e un documento tiene l'intestazione con cui e' nato: con la fotocamera solo su {@code /dashboard}, da
+ * un'altra pagina il tocco avrebbe trovato la fotocamera negata. Fino ad allora era da nessuna parte: le foto passavano solo
+ * dal selettore dei file, che non la chiede.
  *
  * <p><b>Uno scrittore solo, che sceglie dal percorso.</b> Quello di Spring ({@code permissionsPolicy(...)}) scrive un
  * valore per tutte le risposte e solo se l'intestazione non c'e' ancora, e gli scrittori aggiunti accanto vengono dopo:
@@ -31,8 +34,8 @@ final class PagePermissions implements HeaderWriter {
 
     static final String HEADER = "Permissions-Policy";
 
-    /** Ogni pagina: il microfono della dettatura, niente posizione, niente fotocamera. */
-    static final String EVERYWHERE = "microphone=(self), geolocation=(), camera=()";
+    /** Ogni pagina: il microfono della dettatura, la fotocamera del pasto, niente posizione. */
+    static final String EVERYWHERE = "microphone=(self), geolocation=(), camera=(self)";
 
     /** La corsa dal vivo: la posizione, e il microfono no - li' non si detta. */
     static final String DURING_A_RUN = "geolocation=(self), microphone=(), camera=()";

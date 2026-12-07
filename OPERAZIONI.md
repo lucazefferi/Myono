@@ -1438,6 +1438,12 @@ sopra la tastiera non c'è più. Arriva solo con il workflow `mobile` lanciato a
 provare su TestFlight prima della revisione: «Registra un pasto» sulla Home e la chat, con la barra in alto che resta, le
 barre in basso nascoste a tastiera aperta e di nuovo lì chiudendola. Con l'app di prima tutto resta com'era.
 
+**Un'app Android nuova da pubblicare, per la fotocamera del pasto** (07/12, DECISIONI 2026-12-07 (5)): sulla home la macchina
+fotografica del pasto apre la fotocamera nella pagina, e su Android il WebView la dà solo se l'app dichiara `CAMERA`, che entra
+con il workflow `mobile` lanciato a mano da `main` (l'APK nella release pilota). Con l'app di prima il foglio dice «Fotocamera
+non disponibile» e Galleria e File funzionano. Sull'iPhone e sul sito niente da fare. Niente su Railway: la pagina manda
+`Permissions-Policy: camera=(self)` ovunque tranne che nelle pagine della corsa.
+
 **Un'app nuova da pubblicare, per le vibrazioni** (02/11, DECISIONI 2026-11-02 (18)): il comando `haptic` ha lo stile `tap` su
 iPhone ed esiste anche su Android. Arriva ai telefoni solo con il workflow `mobile` lanciato a mano da `main` (TestFlight con la
 casella spuntata, l'APK nella release pilota). Con l'app di prima tutto funziona come prima: su iPhone il tic dei tocchi non

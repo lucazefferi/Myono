@@ -140,6 +140,14 @@ build:
   page (`getUserMedia`) with no origin check. **It needs a new Android build** (the `mobile`
   workflow from `main`): an app installed before has none of the five methods and keeps the button hidden. Nothing changes
   on iPhone, where the WebView does the listening and the reading itself. Tests: `mobile/tests/native-voice.test.mjs`.
+- **La fotocamera del pasto, nell'app Android** (07/12, `DECISIONI.md` 2026-12-07 (5)). Sulla home la macchina fotografica
+  del pasto apre la fotocamera nella pagina (`getUserMedia`), e il WebView di Capacitor la passa al telefono chiedendo il
+  permesso `CAMERA` (`BridgeWebChromeClient.onPermissionRequest`): il manifest lo dichiara, con
+  `android.hardware.camera` non richiesta. Il WebView non guarda l'origine della richiesta, ma nell'app ne carica una sola
+  (`allowNavigation` vuoto) e le pagine si danno la fotocamera solo a sé stesse (`Permissions-Policy: camera=(self)`, mai
+  nelle pagine della corsa). **Serve un'app Android nuova** (il workflow `mobile` da `main`): con quella di prima il foglio dice
+  «Fotocamera non disponibile» e restano Galleria e File. Sull'iPhone niente da fare: il WebView di Capacitor 8 concede la
+  richiesta (`WebViewDelegationHandler`) dopo la domanda del telefono, che ha già la frase della fotocamera.
 - On both, `mailto:` links open the mail app instead of being swallowed (S-033) - the privacy
   notice's channel for the GDPR rights.
 

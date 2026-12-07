@@ -43,14 +43,16 @@ class TheLocationIsOnlyForTheRunTest {
     }
 
     @Test
-    @DisplayName("ogni altra risposta, la scelta e il salvataggio compresi, ha la regola di sempre")
+    @DisplayName("ogni altra risposta, la scelta e il salvataggio compresi, ha la regola di sempre: il microfono e la fotocamera")
     void everythingElseKeepsTheRuleOfAlways() {
         for (String[] request : new String[][] {{"GET", "/dashboard"}, {"GET", "/allenamento"}, {"POST", "/allenamento"},
                 {"POST", "/api/allenamento/corsa"}, {"POST", "/allenamento/corsa"},
                 {"POST", "/api/allenamento/ripetute"}, {"GET", "/allenamento/ripetute/x"}, {"GET", "/allenamento/corsa/x"},
                 {"GET", "/error/404"}}) {
             assertThat(policyFor(request[0], request[1], null)).as(request[1])
-                    .isEqualTo("microphone=(self), geolocation=(), camera=()");
+                    .as("la fotocamera del pasto dal 07/12, su ogni pagina: la home arriva anche senza ricaricare, e tiene "
+                            + "l'intestazione della pagina da cui si parte")
+                    .isEqualTo("microphone=(self), geolocation=(), camera=(self)");
         }
     }
 

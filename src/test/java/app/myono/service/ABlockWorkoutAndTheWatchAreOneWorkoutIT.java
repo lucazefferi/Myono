@@ -133,9 +133,15 @@ class ABlockWorkoutAndTheWatchAreOneWorkoutIT extends DatabaseIntegrationTestBas
                 .intValue()).isEqualTo(9500);
     }
 
+    /**
+     * Due corse in programma oggi. Fino al 05/12 l'allenamento ne chiudeva una e l'orologio unito non doveva chiudere l'altra;
+     * dal 05/12 (DECISIONI 2026-12-05 (1), Luca: «Corsa normale chiude qualsiasi seduta di corsa») la corsa le chiude tutte e
+     * due. Quello che resta da tenere è che l'orologio unito non diventi un secondo allenamento: le due sedute sono chiuse
+     * dalla stessa corsa.
+     */
     @Test
-    @DisplayName("due corse in programma oggi: la seduta ne chiude una, e l'orologio unito non chiude l'altra")
-    void oneWorkoutClosesOneSession() {
+    @DisplayName("due corse in programma oggi: la corsa le chiude tutte e due, e l'orologio unito non fa un secondo allenamento")
+    void oneWorkoutClosesEveryRunOfTheDay() {
         Instant start = Instant.now().minus(50, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
         LocalDate day = start.atZone(clock.zoneOf(athlete)).toLocalDate();
         for (int i = 0; i < 2; i++) {
@@ -147,7 +153,11 @@ class ABlockWorkoutAndTheWatchAreOneWorkoutIT extends DatabaseIntegrationTestBas
 
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM planned_sessions WHERE user_id = ? AND done_activity_id IS NOT NULL""",
-                Integer.class, athlete)).as("un allenamento chiude una seduta").isEqualTo(1);
+                Integer.class, athlete)).as("la corsa chiude ogni seduta di corsa del giorno (05/12)").isEqualTo(2);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(DISTINCT done_activity_id) FROM planned_sessions WHERE user_id = ?""",
+                Integer.class, athlete)).as("chiuse dalla stessa corsa").isEqualTo(1);
+        assertThat(rows()).as("una corsa, non due").isEqualTo(1);
     }
 
     /** Riscaldamento di 2 km, sei mille con il recupero corso dopo ognuno: il tasto giro premuto a ogni cambio. */

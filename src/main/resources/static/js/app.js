@@ -3653,6 +3653,136 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * La fotocamera del pasto (07/12).
+ *
+ * Luca: «Icona fotocamera se cliccata apre direttamente fotocamera con visuale tipo scanner, pen bottoni di opzione
+ * "galleria" e "file" con stile come da cellulare». Sulla home il tocco sulla macchina fotografica del pasto
+ * (`label[data-scanner]`) non apre più il menu del telefono: apre il foglio `dialog.cam` con l'inquadratura dal vivo
+ * (getUserMedia, la fotocamera dietro). Lo scatto è una foto JPEG messa nel campo `photo` del modulo, accanto a quelle già
+ * scelte, e un `change` lanciato a mano fa il resto come per una foto scelta: il nome nella casella, la X, «Analizza foto»,
+ * il tetto dei file. Galleria e File chiudono il foglio e aprono il selettore di sempre, nel tocco stesso (un selettore si
+ * apre solo dentro un gesto): Galleria con `image/*`, File con i due tipi che il server prende, che su Android apre i File e
+ * non le Foto; i tipi stanno sui bottoni (`data-cam-accept`). Sull'iPhone il selettore resta uno, il menu del telefono.
+ *
+ * DOVE LA FOTOCAMERA NON C'È il tocco resta quello di prima: senza getUserMedia (una pagina non sicura, un browser vecchio) il
+ * click passa all'etichetta e si apre il selettore. Negata, o rifiutata dal telefono, il foglio lo dice e restano Galleria e
+ * File. Il flusso si chiude con il foglio, da qualunque parte si chiuda (la X, lo scatto, il tasto indietro): la luce della
+ * fotocamera non resta accesa.
+ * ------------------------------------------------------------------------ */
+(function () {
+  var cameraStream = null;
+
+  function cameraField(sheet) {
+    var label = document.querySelector('label[data-scanner="' + sheet.id + '"]');
+    return label ? label.querySelector('input[type="file"]') : null;
+  }
+
+  function stopCamera(sheet) {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(function (track) { track.stop(); });
+      cameraStream = null;
+    }
+    var video = sheet.querySelector('[data-cam-feed]');
+    if (video) video.srcObject = null;
+  }
+
+  function closeCamera(sheet) {
+    stopCamera(sheet);
+    if (sheet.open) sheet.close();
+  }
+
+  function withoutCamera(sheet) {
+    sheet.classList.add('is-off');
+    sheet.querySelector('[data-cam-hint]').hidden = true;
+    sheet.querySelector('[data-cam-off]').hidden = false;
+  }
+
+  function openCamera(sheet) {
+    sheet.classList.remove('is-off');
+    sheet.querySelector('[data-cam-hint]').hidden = false;
+    sheet.querySelector('[data-cam-off]').hidden = true;
+    sheet.showModal();
+    var video = sheet.querySelector('[data-cam-feed]');
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    }).then(function (granted) {
+      // Chiuso mentre il telefono chiedeva il permesso: la fotocamera si spegne subito.
+      if (!sheet.open) {
+        granted.getTracks().forEach(function (track) { track.stop(); });
+        return null;
+      }
+      cameraStream = granted;
+      video.srcObject = granted;
+      return video.play();
+    }).catch(function () {
+      if (sheet.open) withoutCamera(sheet);
+    });
+  }
+
+  function takePhoto(sheet, button) {
+    var video = sheet.querySelector('[data-cam-feed]');
+    var field = cameraField(sheet);
+    if (!cameraStream || !field || !video.videoWidth) return;
+    var canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      try {
+        var chosen = new DataTransfer();
+        Array.prototype.forEach.call(field.files || [], function (kept) { chosen.items.add(kept); });
+        chosen.items.add(new File([blob], (button.getAttribute('data-photo-name') || 'Foto') + '.jpg',
+          { type: 'image/jpeg', lastModified: Date.now() }));
+        field.files = chosen.files;
+      } catch (e) {
+        // Un telefono che non lascia scrivere i file di un campo: il foglio lo dice, e restano Galleria e File.
+        stopCamera(sheet);
+        withoutCamera(sheet);
+        return;
+      }
+      closeCamera(sheet);
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    }, 'image/jpeg', 0.9);
+  }
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+    var label = event.target.closest('label[data-scanner]');
+    if (label) {
+      var field = label.querySelector('input[type="file"]');
+      // Il click che il selettore riceve da Galleria e File, qui sotto, risale fino all'etichetta: passa.
+      if (!field || event.target === field || field.disabled) return;
+      var camera = document.getElementById(label.getAttribute('data-scanner'));
+      if (!camera || typeof camera.showModal !== 'function' || !navigator.mediaDevices
+          || typeof navigator.mediaDevices.getUserMedia !== 'function') return;
+      event.preventDefault();
+      openCamera(camera);
+      return;
+    }
+    var sheet = event.target.closest('dialog.cam');
+    if (!sheet) return;
+    if (event.target.closest('[data-cam-close]')) {
+      closeCamera(sheet);
+    } else if (event.target.closest('[data-cam-shoot]')) {
+      takePhoto(sheet, event.target.closest('[data-cam-shoot]'));
+    } else if (event.target.closest('[data-cam-pick]')) {
+      var picker = cameraField(sheet);
+      if (!picker) return;
+      picker.accept = event.target.closest('[data-cam-pick]').getAttribute('data-cam-accept');
+      closeCamera(sheet);
+      picker.click();
+    }
+  });
+
+  // Il tasto indietro di Android e Esc chiudono il foglio da soli: la fotocamera si spegne anche così.
+  document.addEventListener('close', function (event) {
+    if (event.target instanceof HTMLDialogElement && event.target.classList.contains('cam')) stopCamera(event.target);
+  }, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * Schedule scan: say which files were chosen.
  *
  * A file input shows "3 files" and nothing else, which is no help when the athlete
