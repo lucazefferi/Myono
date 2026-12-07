@@ -11964,7 +11964,8 @@ document.addEventListener('toggle', function (event) {
   // di Gboard. Un'altra tastiera, o un telefono che non si riconosce, ha quello dell'iPhone.
   var android = /Android/i.test(navigator.userAgent || '');
   var done = document.querySelector('[data-keyboard-done]');
-  if (done) done.classList.add(android ? 'is-android' : 'is-ios');
+  if (!done) return;
+  done.classList.add(android ? 'is-android' : 'is-ios');
 
   /*
    * LA CASELLA SOTTO LA TESTATA FERMA DELLA SEDUTA (03/12, con due catture: la riga 3 per metà sotto «In esecuzione», e com'era
@@ -12004,6 +12005,13 @@ document.addEventListener('toggle', function (event) {
    * visibile e senza il dito. Lo si porta nel foglio, figlio del <dialog>: fisso, resta nell'angolo dello schermo come fuori
    * (il foglio non ha un transform a riposo, e il suo overflow non taglia un fisso). Fuori dai fogli torna in fondo al <body>,
    * dove l'ha scritto il guscio. Spostare un bottone non perde il suo ascolto: il tocco è delegato sul documento.
+   *
+   * E TORNA NEL GUSCIO APPENA NON SI SCRIVE PIÙ, e lo si tiene per riferimento, non lo si cerca nella pagina (07/12, Luca,
+   * con la cattura della seduta e la tastiera dei numeri aperta senza il tasto: «Manca bottone fatto, deve essere ovunque»).
+   * Un foglio chiuso si toglie dal documento (#trend-slot si svuota, «Sostituisci per oggi» compreso): il tasto rimasto dentro
+   * se ne andava con lui, e da lì fino a ricaricare la pagina non lo trovava più nessuno. Ora esce dal foglio con il fuoco, e
+   * se un foglio sparisce mentre ci si scrive lo si riporta nel guscio al campo dopo: un bottone staccato dal documento ha
+   * ancora un genitore, il foglio tolto, che non è il guscio.
    */
   function placeFor(done, field) {
     var sheet = field && field.closest ? field.closest('dialog[open]') : null;
@@ -12041,14 +12049,12 @@ document.addEventListener('toggle', function (event) {
   }
 
   function update() {
-    var done = document.querySelector('[data-keyboard-done]');
-    if (!done) return;
     var field = document.activeElement;
     var on = typing();
     if (!on && window.visualViewport) fullHeight = Math.max(fullHeight, window.visualViewport.height);
     // In un foglio aperto il tasto va nel foglio (placeFor): fino al 05/12 nei fogli non c'era, perché nel guscio restava sotto
-    // al <dialog>.
-    if (on) placeFor(done, field);
+    // al <dialog>. Senza un campo torna nel guscio (07/12).
+    placeFor(done, on ? field : null);
     if (on) pinAboveTheKeys(done);
     done.hidden = !on || !keyboardShown();
     // Uscendo dai numeri in un altro modo (un tocco altrove, un foglio) la vista resta dov'e': si dimentica.

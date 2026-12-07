@@ -1082,6 +1082,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (11) — Home: l'anello più grande, una pastiglia alla volta con la foto più larga, e «Myono dice» chiuso a tre righe
 - 2026-12-06 (12) — «In programma» entra in «Piano di allenamento», e con il check-up da fare sotto di lui una sola attività
 - 2026-12-07 (1) — Home: la pastiglia di oggi nel colore di dettaglio, e le calorie attive e basali più vicine alla mezzeria del cerchio
+- 2026-12-07 (3) — «Fatto» spariva dopo un foglio chiuso: il tasto si tiene e torna nel guscio
 - 2026-12-06 (14) — «Piano di allenamento»: il titolo nel colore di dettaglio, la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce, senza riquadro
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
@@ -59301,3 +59302,17 @@ per nome. Un'altra scheda con nomi tradotti allo stesso modo avrà gli stessi ma
 
 Provato da `TheNamesOfAnImportedSheetLinkTest` (i sette collegano, la French press no, e `V276` ha la stessa lista dei
 sinonimi) e da `TheNamesOfAnImportedSheetLinkOnceIT` su PostgreSQL vero, viste rosse prima.
+
+## 2026-12-07 (3) — «Fatto» spariva dopo un foglio chiuso: il tasto si tiene e torna nel guscio
+
+**Cosa c'era.** Luca, 07/12, con la cattura della seduta «Ipertrofia» sull'iPhone (v1.25.65), la tastiera dei numeri aperta sulla
+casella delle ripetizioni e nessun tasto sopra: *«Manca bottone fatto, deve essere ovunque»*. Poco prima aveva sostituito lo split
+squat bulgaro con la leg press. La causa: scrivendo in un foglio (qui la ricerca di «Sostituisci per oggi») il tasto va dentro al
+foglio, perché un `<dialog>` aperto sta nello strato in cima (2026-12-05 (12)); ma un foglio chiuso si toglie dal documento
+(`#trend-slot` si svuota), e il tasto se ne andava con lui. Lo script lo cercava nella pagina a ogni passo, non lo trovava più, e
+fino a ricaricare la pagina «Fatto» non c'era su nessun campo.
+
+**Cosa si fa.** Lo script prende il tasto una volta, all'avvio, e lo tiene; appena non si scrive più lo riporta nel guscio, e se un
+foglio sparisce mentre ci si scrive lo riporta al campo dopo. Provato sul banco col dito (Chromium con il tocco, la vista accorciata
+come la WebView dell'iPhone): foglio aperto, si scrive, il foglio si chiude, si tocca una casella della seduta: prima «Fatto» non
+esisteva più, ora è visibile nel guscio. Prova: `TheKeyboardHasADoneButtonTest.theKeyOutlivesAClosedSheet`, vista rossa prima.
