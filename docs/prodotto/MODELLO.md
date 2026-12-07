@@ -226,8 +226,11 @@ Il modello spiega. Propone di annullare solo una seduta che le regole annullano,
 dal testo e fa diventare la proposta della chat con la sua carta (`CoachOperations.proposeCancelsFromTheDay`, Sì e No); un
 numero che non è fra quelle si ignora. **E non consiglia di annullare o di alleggerire quello che le regole tengono, nemmeno a
 parole**: lo controlla il server (`DayBookends.againstTheRules`, le parole che annullano - l'imperativo, non «resta
-annullata» - e quelle che alleggeriscono), e un testo contro le regole non si scrive: il giorno resta libero e il giro dopo
-lo richiede, al più due volte al giorno. Una seduta tenuta con «No», o con «Lascia com'è» sulla carta, resta tenuta finché il
+annullata» - e quelle che alleggeriscono), e un testo contro le regole non si scrive. **Dal 07/12 si richiede subito,
+dicendo al modello la parola fermata e cosa non può consigliare** (`DayBookends.refused`: niente che annulli o alleggerisca;
+con una seduta che le regole alleggeriscono, solo niente che annulli): richiesto
+uguale al giro dopo rispondeva uguale, e la sera restava senza messaggio (DECISIONI 2026-12-07 (6)). Al più due tentativi al
+giorno, contati dal registro delle chiamate. Una seduta tenuta con «No», o con «Lascia com'è» sulla carta, resta tenuta finché il
 numero che le regole leggono (il dolore, o la stanchezza con il sonno e la condizione) non sale sopra quello del «No»
 (`coach_nudges`, `kept:<id>` e `kept-at:<id>:<n>`, scritti da `SessionVerdicts.onCancelRefused`). Il messaggio riceve anche il
 testo del messaggio di prima, e quando cambia consiglio dice perché. Vale per i quattro messaggi; la proposta con la carta

@@ -73,8 +73,21 @@ class ADayMessageProposesTheCancelTest {
         NoteFollowUp followUps = mock(NoteFollowUp.class);
         when(followUps.questionFor(eq(ATHLETE), any())).thenReturn(Optional.empty());
         verdicts = mock(SessionVerdicts.class);
-        bookends = new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users, checkIns,
-                followUps, mock(AiBudgetGuard.class), mock(CoachNudges.class), mock(AthleteLanguage.class), true, verdicts);
+        this.clock = clock;
+        this.users = users;
+        this.checkIns = checkIns;
+        this.followUps = followUps;
+        bookends = withBudget(mock(AiBudgetGuard.class));
+    }
+
+    private AthleteClock clock;
+    private UserService users;
+    private DailyCheckInService checkIns;
+    private NoteFollowUp followUps;
+
+    private DayBookends withBudget(AiBudgetGuard budget) {
+        return new DayBookends(mock(UserActivitySummaryRepository.class), clock, claims, coach, chat, users, checkIns,
+                followUps, budget, mock(CoachNudges.class), mock(AthleteLanguage.class), true, verdicts);
     }
 
     private void rules(Verdict today, Verdict tomorrow) {
@@ -112,6 +125,76 @@ class ADayMessageProposesTheCancelTest {
         verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any(), any());
         verify(chat, never()).proposeCancelsFromTheDay(any(), any());
         verify(claims).release(ATHLETE, "DAY_CLOSE", "2026-11-27");
+    }
+
+    @Test
+    @DisplayName("un testo fermato si richiede subito, con il perché, e il secondo arriva in chat (Luca, 07/12: la sera senza messaggio)")
+    void aWithheldEveningIsAskedAgainWithTheReason() {
+        rules(Verdict.KEEP, Verdict.KEEP);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Col ginocchio che tira, domani tieni i carichi più leggeri.", null)),
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani la Forza resta: ascolta il ginocchio e scrivimi.", null)));
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
+
+        ArgumentCaptor<String> rulesSent = ArgumentCaptor.forClass(String.class);
+        verify(coach, org.mockito.Mockito.times(2)).writeForTheChat(eq(ATHLETE), eq("day-close"), rulesSent.capture(),
+                anyString());
+        assertThat(rulesSent.getAllValues().get(0)).doesNotContain("REFUSED");
+        assertThat(rulesSent.getAllValues().get(1)).as("il secondo tentativo sa cosa è stato fermato")
+                .contains("YOUR PREVIOUS DRAFT WAS REFUSED").contains("\"più leggeri\"");
+        verify(chat).fromTheCoach(ATHLETE, "Buonanotte 🌙 Domani la Forza resta: ascolta il ginocchio e scrivimi.", List.of(), null,
+                ChatMessage.OfTheDay.CLOSING, null);
+        verify(claims, never()).release(ATHLETE, "DAY_CLOSE", "2026-11-27");
+    }
+
+    @Test
+    @DisplayName("fermato due volte, la sera resta senza: mai più dei due tentativi del giorno")
+    void neverMoreThanTheDaysAttempts() {
+        rules(Verdict.KEEP, Verdict.KEEP);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani alleggerisci la Forza.", null)));
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
+
+        verify(coach, org.mockito.Mockito.times((int) DayBookends.ATTEMPTS_PER_DAY)).writeForTheChat(eq(ATHLETE),
+                eq("day-close"), anyString(), anyString());
+        verify(chat, never()).fromTheCoach(any(), anyString(), any(), any(), any(), any());
+        verify(claims).release(ATHLETE, "DAY_CLOSE", "2026-11-27");
+    }
+
+    @Test
+    @DisplayName("un tentativo già fatto oggi: il testo fermato non si richiede, mai più di due chiamate al giorno")
+    void aDayWithOneAttemptLeftAsksOnce() {
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        when(budget.serviceCallsSince(eq(ATHLETE), eq("day-close"), any())).thenReturn(1L);
+        bookends = withBudget(budget);
+        rules(Verdict.KEEP, Verdict.KEEP);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani alleggerisci la Forza.", null)));
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
+
+        verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("una risposta vuota non si richiede subito: è il fornitore, non le regole")
+    void anEmptyAnswerIsNotAskedAgainAtOnce() {
+        rules(Verdict.KEEP, Verdict.KEEP);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(Optional.empty());
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
+
+        verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("con una seduta da alleggerire, fermato un «salta», la seconda domanda lascia il consiglio di tenerla leggera")
+    void aRefusedCancelKeepsTheLighterAdvice() {
+        assertThat(DayBookends.refused("salta la seduta", true)).contains("cancel or skip")
+                .contains("may still advise to keep lighter").doesNotContain("alleggerire");
+        assertThat(DayBookends.refused("più leggeri", false)).contains("lighten").contains("alleggerire");
     }
 
     @Test

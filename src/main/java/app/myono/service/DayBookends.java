@@ -429,7 +429,8 @@ public class DayBookends {
 
     /**
      * La buonanotte del modello, una volta al giorno: prende il motivo, chiede il testo, e se il testo non c'è lascia il
-     * motivo. Dopo {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza.
+     * motivo. Un testo fermato dalle regole si richiede subito, con il perché ({@link #refused}). Dopo
+     * {@link #ATTEMPTS_PER_DAY} tentativi di oggi lascia il motivo senza chiedere: il giorno resta senza.
      */
     boolean close(UUID userId, AthleteNow now) {
         // Scritta dal modello, quindi da Pro in su (22/11, lotto 6; DECISIONI 2026-11-21 (6) «I piani»): per il Gratuito
@@ -444,8 +445,9 @@ public class DayBookends {
         }
         boolean written = false;
         try {
-            if (budget.serviceCallsSince(userId, CLOSING_FEATURE, now.today().atStartOfDay(now.zone()).toInstant())
-                    >= ATTEMPTS_PER_DAY) {
+            long used = budget.serviceCallsSince(userId, CLOSING_FEATURE,
+                    now.today().atStartOfDay(now.zone()).toInstant());
+            if (used >= ATTEMPTS_PER_DAY) {
                 return false;
             }
             // La parte automatica o la spesa ferme (27/11): niente contesto da preparare per una chiamata che il guardiano
@@ -454,15 +456,28 @@ public class DayBookends {
                 return false;
             }
             DaySessions sessions = sessionsFor(userId, now);
-            Optional<OneShotCoach.Said> said = coach.writeForTheChat(userId, CLOSING_FEATURE, rulesFor(userId),
-                    contextFor(userId, now) + sessions.text());
-            // La riga CANCEL: non si legge mai in chat (27/11): Java la toglie e ne fa la proposta, sotto il messaggio.
-            Cut cut = cut(said.map(OneShotCoach.Said::text).orElse(null));
-            // Contro le regole di Java il testo non si scrive (27/11): il giorno resta libero, e il giro dopo lo richiede.
-            String against = againstTheRules(cut.text(), sessions.ruled());
+            String firstRules = rulesFor(userId);
+            String rules = firstRules;
+            String context = contextFor(userId, now) + sessions.text();
+            Optional<OneShotCoach.Said> said;
+            Cut cut;
+            String against;
+            do {
+                said = coach.writeForTheChat(userId, CLOSING_FEATURE, rules, context);
+                used++;
+                // La riga CANCEL: non si legge mai in chat (27/11): Java la toglie e ne fa la proposta, sotto il messaggio.
+                cut = cut(said.map(OneShotCoach.Said::text).orElse(null));
+                // Contro le regole di Java il testo non si scrive (27/11). E si richiede subito, dicendo al modello cosa è
+                // stato rifiutato (07/12): richiesto uguale al giro dopo rispondeva uguale, e la sera restava senza.
+                against = againstTheRules(cut.text(), sessions.ruled());
+                if (against != null) {
+                    log.info("A day message ({}) was withheld: it advised \"{}\" against the app's rules",
+                            CLOSING_FEATURE, against);
+                    // Dalle regole di partenza, non da quelle già allungate: il perché è uno, quello dell'ultimo testo.
+                    rules = firstRules + refused(against, sessions.ruled().stream().anyMatch(SessionVerdicts.One::mayEase));
+                }
+            } while (against != null && used < ATTEMPTS_PER_DAY);
             if (against != null) {
-                log.info("A day message ({}) was withheld: it advised \"{}\" against the app's rules", CLOSING_FEATURE,
-                        against);
                 return false;
             }
             if (cut.text() != null && !cut.text().isBlank()) {
@@ -478,6 +493,32 @@ public class DayBookends {
             }
         }
         return written;
+    }
+
+    /**
+     * Cosa dire al modello quando il suo testo è stato fermato (07/12). Luca, il 07/12: <i>«Non è arrivata la notifica delle 20
+     * col messaggio in chat»</i>: il 06/12 e il 07/12 la buonanotte diceva «alleggerisci» e «più leggeri» con le sedute che
+     * le regole tengono (un dolore aperto, la seduta di domani da fare), il server la fermava, e il giro dopo rimandava la
+     * stessa domanda: stesso testo, fermato di nuovo, e dopo {@link #ATTEMPTS_PER_DAY} tentativi la sera restava vuota. Il
+     * secondo tentativo sa cosa non va, e che le parole fermate lo sono anche per il cibo: il controllo le guarda tutte. Se
+     * una seduta le regole la alleggeriscono, la parola fermata annullava, e si vieta solo quella.
+     *
+     * @param mayEase se una delle sedute le regole la alleggeriscono o la annullano
+     */
+    static String refused(String word, boolean mayEase) {
+        String head = "\n\nYOUR PREVIOUS DRAFT WAS REFUSED: it advised \"" + word + "\", and the app's rules above do not allow it.";
+        // Con una seduta che le regole alleggeriscono la parola fermata annullava (revisione del 07/12): si toglie solo
+        // quella, e il consiglio di tenerla più leggera resta, come dicono le regole.
+        if (mayEase) {
+            return head + " Write the message again without advising to cancel or skip any session, and without those words"
+                    + " at all (in Italian: annullare, cancellare, saltare, rinunciare). A session the rules mark lighter you"
+                    + " may still advise to keep lighter.";
+        }
+        return head + " Write the message again without advising to cancel, skip, lighten, reduce, shorten or lower anything -"
+                + " not a session, not a load, not the evening's intake - and without those words at all (in Italian:"
+                + " annullare, cancellare, saltare, rinunciare, alleggerire, più leggero, ridurre, abbassare, accorciare, meno"
+                + " intenso, dimezzare). For a pain, say what to watch for during the session, and that they can write to you"
+                + " here.";
     }
 
     /**

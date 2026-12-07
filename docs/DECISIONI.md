@@ -240,6 +240,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (2) — «Valuta questo allenamento» entra nel merito: le serie, l'andamento, i dolori, e quello che viene dopo solo come ragione
 - 2026-12-05 (1) — Un allenamento chiude ogni seduta del suo sport quel giorno, qualunque sia il tipo o la scheda
 - 2026-12-06 (5) — «Myono dice» in testa alla Home è corto: due o tre punti, al più 120 parole
+- 2026-12-07 (6) — La buonanotte fermata dalle regole si richiede subito, con il perché: la sera non resta senza messaggio
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -59430,3 +59431,34 @@ Provato sul banco con la fotocamera finta di Chromium: uno scatto, il foglio chi
 foto», con «Foto del piatto.jpg» dentro; il doppio tocco, una foto e un invio; lo scatto con «Analizza foto» spento, nessun
 invio e la foto nella casella. `TheMealCameraTest` vista rossa senza `estimateNow`, senza il controllo del bottone spento e
 senza `shooting`; e `estimateNow` chiamato una volta sola nello script, dallo scatto. SPECIFICA [v4.746].
+
+## 2026-12-07 (6) — La buonanotte fermata dalle regole si richiede subito, con il perché: la sera non resta senza messaggio
+
+**Il difetto.** Luca, il 07/12 a mezzanotte, con la chat aperta: *«Non è arrivata la notifica delle 20 col messaggio in
+chat»*. Il messaggio non c'era, quindi nemmeno la notifica. Nel registro, le due sere: il 06/12 alle 20:03 «A day message
+(day-close) was withheld: it advised "alleggerisci"», il 07/12 alle 20:03 e alle 20:10 lo stesso su «più leggeri». Il
+modello, con un dolore aperto e la seduta di domani che le regole tengono, consigliava di alleggerirla;
+il server lo ferma (2026-11-27, «decide Java, il messaggio spiega»), e giustamente. Ma il giro dopo rimandava al modello la
+stessa domanda, con le stesse regole e gli stessi dati: lo stesso consiglio, fermato di nuovo, e dopo i due tentativi del
+giorno (`ATTEMPTS_PER_DAY`) la sera restava vuota. Due chiamate pagate, nessun messaggio.
+
+**Cosa fa adesso.** Un testo fermato si richiede subito, nello stesso giro, e la seconda domanda dice al modello cosa è stato
+fermato e perché (`DayBookends.refused`): la parola, che le regole non lo permettono, di non consigliare di annullare,
+saltare, alleggerire, ridurre, abbassare o accorciare niente - né una seduta, né un carico, né quello che si assume stasera -
+e di non usare quelle parole, perché il controllo le guarda tutte; per un dolore, dire cosa guardare durante la seduta e che
+può scrivere in chat. **Se una seduta le regole la alleggeriscono**, la parola fermata annullava (alleggerire allora è
+permesso): la seconda domanda vieta solo di annullare o saltare, e lascia il consiglio di tenerla più leggera, come dicono
+le regole (trovato dalla revisione: vietare tutto avrebbe fatto tacere la decisione di Java). Una risposta vuota (il
+fornitore) non si richiede subito: è il giro dopo, come prima. La regola resta com'era, e i tentativi pure: al più due al
+giorno, contati dal registro delle chiamate, quindi con un tentativo già fatto oggi il testo fermato non si richiede.
+
+**Cosa non si fa.** Non si allarga la regola: con un dolore aperto e una proposta di alleggerire in «Myono propone», la
+buonanotte resta senza parole che alleggeriscono quando le regole delle sedute tengono la seduta; cambiarle è una decisione
+sulle regole di allenamento. Fermato due volte, la sera resta senza, come prima, e il registro lo dice. Le notifiche non
+c'entrano: quelle partite il 07/12 sono tutte «SENT» da Apple.
+
+**Prove.** `ADayMessageProposesTheCancelTest`: un testo con «più leggeri» fermato e il secondo, richiesto con il perché,
+scritto in chat (rossa senza la correzione: una chiamata sola, niente messaggio); fermato due volte, due chiamate e niente
+messaggio, mai più dei tentativi del giorno; con un tentativo già fatto, una chiamata sola (rosse tutte e due alzando il
+tetto del ciclo); una risposta vuota, una chiamata; con una seduta da alleggerire, fermato un «salta», la seconda domanda
+lascia il consiglio di tenerla leggera.
