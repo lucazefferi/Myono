@@ -59413,3 +59413,20 @@ lasciato all'etichetta senza `getUserMedia`. `TheLocationIsOnlyForTheRunTest` e 
 **Cosa non si fa.** Il foglio del pasto di `/diet` e gli altri campi foto (la scheda, i referti, la chat) restano al
 selettore del telefono: la richiesta era sul box della home. Niente lampo, zoom o cambio di fotocamera: il piatto si
 fotografa con quella di dietro. Lo scatto non si rivede prima di mandarlo: il nome nella casella e la X bastano a toglierlo.
+
+**Il seguito, la sera: la stima parte dallo scatto.** Luca: *«Appena scattata una foto dal sistema creato oggi della sezione
+alimentare, deve automaticamente partire la stima senza richiedere di premere analizza foto»*. Dopo il `change`, lo scatto
+manda il modulo con `requestSubmit` e il bottone «Analizza foto» come mittente (`estimateNow` in `app.js`): passa da ogni
+ascolto dell'invio - la foto che si rimpicciolisce (l'invio la aspetta), la validazione, htmx, «Sto inviando la foto…» e
+«Sto stimando…». Una scelta svuotata dal tetto dei file non parte. **Due differenze da un tocco, trovate dalla revisione**:
+`requestSubmit` manda anche con «Analizza foto» spento (`hx-disabled-elt` lo spegne mentre la stima va, e la fotocamera
+resta apribile), e htmx metteva la seconda richiesta in coda - dopo un rifiuto due stime pagate, dopo una risposta lo scatto
+perso senza una parola; quindi con «Analizza foto» spento lo scatto non parte e resta nella casella. E un doppio tocco sullo
+scatto faceva due foto uguali nei millisecondi in cui la prima si codifica, mandate insieme: uno scatto alla volta
+(`shooting`). **Solo lo scatto**: Galleria e File aprono il selettore, e una
+foto scelta da lì aspetta «Analizza foto» com'era, perché accanto si può ancora scrivere cosa c'è nel piatto; scattando, chi
+vuole aggiungere parole le scrive prima di aprire la fotocamera. Il server non cambia: è lo stesso invio di prima.
+Provato sul banco con la fotocamera finta di Chromium: uno scatto, il foglio chiuso, un invio solo, mandato da «Analizza
+foto», con «Foto del piatto.jpg» dentro; il doppio tocco, una foto e un invio; lo scatto con «Analizza foto» spento, nessun
+invio e la foto nella casella. `TheMealCameraTest` vista rossa senza `estimateNow`, senza il controllo del bottone spento e
+senza `shooting`; e `estimateNow` chiamato una volta sola nello script, dallo scatto. SPECIFICA [v4.746].
