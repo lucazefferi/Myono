@@ -764,6 +764,15 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1octies Sette nomi di esercizio si collegano al catalogo (V276, dal 07/12/2026)
+
+Due `UPDATE` sotto un `lock_timeout` di cinque secondi e uno `statement_timeout` di dieci minuti: gli esercizi delle schede e
+delle sedute senza collegamento il cui nome, senza maiuscole e punteggiatura, è uno dei sette nuovi sinonimi del catalogo
+prendono l'id di quell'esercizio. Nessuna riga nuova, nessun nome riscritto. **Niente da fare a mano.** Se servisse vedere
+quante righe ha collegato, in sola lettura: `SELECT catalog_id, count(*) FROM training_plan_exercises WHERE catalog_id IN
+('Crunches', 'Butterfly', 'Lying_Leg_Curls', 'Hammer_Curls', 'One-Arm_Dumbbell_Row', 'own_bulgarian_split_squat',
+'Barbell_Incline_Bench_Press_-_Medium_Grip') GROUP BY 1;` (DECISIONI 2026-12-07 (2)).
+
 ### 6.1septies Una scheda sa se è importata (V275, dal 06/12/2026)
 
 Una colonna su `training_plans` (`imported`, `BOOLEAN NOT NULL DEFAULT FALSE`) sotto un `lock_timeout` di cinque secondi: con un
