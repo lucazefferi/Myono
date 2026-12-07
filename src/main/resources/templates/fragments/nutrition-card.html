@@ -336,6 +336,7 @@
              delle azioni ci dà il fuoco, e un rifiuto ci scrive la frase. */-->
         <div class="meal-log" id="pasto" th:if="${mealFold}">
             <th:block th:replace="~{fragments/nutrition-card :: mealForm(true)}"></th:block>
+            <th:block th:replace="~{fragments/nutrition-card :: mealCamera}"></th:block>
         </div>
 
         <!--/*
@@ -633,6 +634,41 @@
 </div>
 
 
+<!--/* LA FOTOCAMERA DEL PASTO (Luca, 07/12: «Icona fotocamera se cliccata apre direttamente fotocamera con visuale tipo
+     scanner, pen bottoni di opzione "galleria" e "file" con stile come da cellulare»; il mock approvato). A tutto schermo:
+     l'inquadratura dal vivo, la cornice da scanner con la riga che scorre, e sotto come nella fotocamera del telefono
+     Galleria, lo scatto, File. Lo scatto diventa una foto nel campo del modulo (app.js, «La fotocamera del pasto») e da li'
+     parte come una foto scelta: la stessa strada, gli stessi controlli del server. Niente si tiene: il flusso si chiude
+     con il foglio. Senza la fotocamera (negata, o un telefono che non la da' alla pagina) il foglio lo dice e restano
+     Galleria e File. */-->
+<dialog class="cam" id="pasto-camera" th:fragment="mealCamera" th:attr="aria-label=#{nutrition.log.photo}">
+    <video class="cam-feed" playsinline muted autoplay data-cam-feed></video>
+    <div class="cam-top">
+        <button type="button" class="cam-round" data-cam-close th:attr="aria-label=#{nutrition.cam.close}"><span
+                th:replace="~{fragments/icons :: icon('remove')}"></span></button>
+        <span class="cam-title" th:text="#{nutrition.log.photo}">Photograph the plate</span>
+        <span class="cam-round is-ghost" aria-hidden="true"></span>
+    </div>
+    <div class="cam-frame" aria-hidden="true"><i class="cam-corner is-tl"></i><i class="cam-corner is-tr"></i><i
+            class="cam-corner is-bl"></i><i class="cam-corner is-br"></i><i class="cam-line"></i></div>
+    <p class="cam-hint" data-cam-hint th:text="#{nutrition.cam.hint}">Frame the whole plate, from above</p>
+    <p class="cam-hint is-off" data-cam-off hidden th:text="#{nutrition.cam.off}">The camera is not available.</p>
+    <div class="cam-bar">
+        <button type="button" class="cam-opt" data-cam-pick="gallery" data-cam-accept="image/*">
+            <span class="cam-opt-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle
+                 cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+            <span th:text="#{nutrition.cam.gallery}">Gallery</span>
+        </button>
+        <button type="button" class="cam-shutter" data-cam-shoot th:attr="aria-label=#{nutrition.cam.shoot},data-photo-name=#{nutrition.cam.photoName}"><span></span></button>
+        <button type="button" class="cam-opt" data-cam-pick="file" data-cam-accept="image/jpeg,image/png">
+            <span class="cam-opt-ico"><span th:replace="~{fragments/icons :: icon('doc')}"></span></span>
+            <span th:text="#{nutrition.cam.file}">File</span>
+        </button>
+    </div>
+</dialog>
+
+
 <!--/*
   ---------- the meal form: one, for the fold on the home and the sheet on /diet ----------
 
@@ -692,8 +728,11 @@
              writes the photo's name - in the placeholder, never in the value, because the value travels to the
              model as what the athlete said they ate. */-->
         <div class="meal-row-fields">
+            <!--/* Sulla home (data-scanner, 07/12) con lo script il tocco apre la fotocamera dell'app, mealCamera; senza, o dove il
+                 telefono non la da', il selettore di sempre. */-->
             <label class="meal-photo" for="meal-photo" th:classappend="${photosOff != null} ? 'photo-off'"
-                   th:attr="aria-label=#{nutrition.log.photo},aria-disabled=${photosOff != null} ? 'true' : null">
+                   th:attr="aria-label=#{nutrition.log.photo},aria-disabled=${photosOff != null} ? 'true' : null,
+                            data-scanner=${folded and photosOff == null} ? 'pasto-camera' : null">
                 <input type="file" id="meal-photo" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).MEAL.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"

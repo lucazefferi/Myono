@@ -125,6 +125,9 @@ test('generated Android application cannot back up the session or allow cleartex
     const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
     assert.match(manifest, /android:allowBackup="false"/);
     assert.match(manifest, /android:usesCleartextTraffic="false"/);
+    // La fotocamera del pasto (07/12): senza il permesso il WebView la nega sempre, e il telefono senza fotocamera resta nello store.
+    assert.match(manifest, /<uses-permission android:name="android\.permission\.CAMERA" \/>/);
+    assert.match(manifest, /<uses-feature android:name="android\.hardware\.camera" android:required="false" \/>/);
     // Il telefono in verticale, il tablet libero (09/11): lo sceglie l'attivita' all'avvio, dal lato corto dello schermo, e
     // il manifest non blocca niente, o bloccherebbe anche i tablet fino ad Android 15.
     assert.doesNotMatch(manifest, /screenOrientation/);

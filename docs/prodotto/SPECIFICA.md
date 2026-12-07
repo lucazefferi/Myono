@@ -2283,6 +2283,11 @@ informativo senza vendor lock-in.
   > alimentazione», che aperta si allarga intorno alla domanda; in fondo al box la barra «Registra un pasto passato». La
   > pastiglia del piano dice «Oggi dal piano • Pranzo» su una riga e i piatti su due al più. Sostituisce «Registra un pasto»
   > come piega accanto alla domanda e «Dettagli alimentazione» sotto i due comandi (`docs/DECISIONI.md`, 2026-12-07 (4)).
+  > **[v4.745] (2026-12-07)** **Sulla home la macchina fotografica del pasto apre la fotocamera**, a tutto schermo, con
+  > l'inquadratura dal vivo, gli angoli e la riga dello scanner, e sotto Galleria, lo scatto e File; lo scatto si aggiunge alle
+  > foto scelte del pasto. Galleria e File aprono il selettore del telefono; senza fotocamera (negata, o l'app Android di prima)
+  > il foglio lo dice e restano loro. Il foglio del pasto di `/diet` resta al selettore. Sostituisce il menu del telefono al
+  > tocco della macchina fotografica (`docs/DECISIONI.md`, 2026-12-07 (5)).
   > **[v4.669] (2026-12-01)** **In cima allo storico («Storico alimentazione», era «Il tuo storico») il grafico «Deficit e
   > surplus»**: le calorie effettive di ogni giorno con dei pasti, oggi compreso, contro l'obiettivo di quel giorno, con la
   > linea dell'obiettivo a gradini, il campo arancione sopra e azzurro sotto, la media al giorno e i giorni in deficit; le

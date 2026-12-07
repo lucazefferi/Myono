@@ -471,6 +471,17 @@ for (const platform of platforms) {
     await replace('android/variables.gradle', 'minSdkVersion = 24', 'minSdkVersion = 28');
     await replace('android/app/src/main/AndroidManifest.xml', 'android:allowBackup="true"', 'android:allowBackup="false" android:usesCleartextTraffic="false"');
     await configureAndroidDataExtraction('android/app/src/main/AndroidManifest.xml');
+    // La fotocamera del pasto (07/12): la pagina la chiede con getUserMedia, e il WebView di Capacitor la passa al telefono
+    // chiedendo il permesso CAMERA (BridgeWebChromeClient.onPermissionRequest), che senza questa riga Android nega sempre.
+    // required="false": un telefono senza fotocamera resta nello store, e lì il foglio dice che non c'è e offre Galleria e File.
+    // Il WebView non controlla da quale pagina arriva la richiesta, ma nell'app ne apre una sola origine (allowNavigation
+    // vuoto) e le sue pagine permettono la fotocamera solo a sé stesse (Permissions-Policy camera=(self), mai durante la
+    // corsa): è quello che il browser del telefono fa già con il sito. MODIFY_AUDIO_SETTINGS resta fuori (il microfono alla
+    // pagina, DECISIONI 2026-11-25 (3)).
+    await replace('android/app/src/main/AndroidManifest.xml',
+      '<uses-permission android:name="android.permission.INTERNET" />',
+      '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n'
+        + '    <uses-feature android:name="android.hardware.camera" android:required="false" />');
     // Il telefono in verticale e il tablet libero li sceglie l'attivita' all'avvio (MAIN_ACTIVITY), non il manifest.
     await configureAndroidMainActivity();
     await configureAndroidIcon();

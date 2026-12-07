@@ -1084,6 +1084,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-07 (1) — Home: la pastiglia di oggi nel colore di dettaglio, e le calorie attive e basali più vicine alla mezzeria del cerchio
 - 2026-12-07 (3) — «Fatto» spariva dopo un foglio chiuso: il tasto si tiene e torna nel guscio
 - 2026-12-07 (4) — Il box dell'alimentazione: la casella del pasto sempre aperta, «Dettagli alimentazione» accanto a «Come sto andando?», «Registra un pasto passato» in fondo
+- 2026-12-07 (5) — La fotocamera del pasto: la macchina fotografica della home apre l'inquadratura dal vivo, con Galleria e File
 - 2026-12-06 (14) — «Piano di allenamento»: il titolo nel colore di dettaglio, la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce, senza riquadro
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
@@ -59364,3 +59365,51 @@ riscritte sulla casella.
 **Cosa non si fa.** «Come sto andando?» resta un bottone suo dentro la tessera aperta, non diventa parte del sommario: toccarla
 chiede il parere, non chiude i dettagli.
 
+## 2026-12-07 (5) — La fotocamera del pasto: la macchina fotografica della home apre l'inquadratura dal vivo, con Galleria e File
+
+**La richiesta.** Luca, dopo il box del pasto sempre aperto: *«Icona fotocamera se cliccata apre direttamente fotocamera con
+visuale tipo scanner, pen bottoni di opzione "galleria" e "file" con stile come da cellulare»*; visto il mock nei due stili,
+*«Ok implementa e push»*. Prima il tocco apriva il menu del telefono (scatta, libreria, file), una scelta in più prima di
+inquadrare il piatto.
+
+**Cosa fa.**
+- **Sulla home il tocco della macchina fotografica apre `dialog.cam`**, a tutto schermo: la fotocamera di dietro dal vivo
+  (`getUserMedia`, `facingMode: environment`), i quattro angoli e la riga che scorre nel colore d'accento (in Galassia con
+  l'alone), «Inquadra tutto il piatto, dall'alto» in una pastiglia, e in fondo Galleria, lo scatto e File, come la
+  fotocamera del telefono. La X in alto chiude.
+- **Lo scatto è una foto JPEG che si aggiunge a quelle già scelte** nel campo `photo` del modulo (`DataTransfer`), poi un
+  `change` fa quello che fa una foto scelta: il nome nella casella («Foto del piatto»; due scatti, «2 foto scelte»), la X,
+  «Analizza foto», il tetto dei file. Il server la riceve come ogni foto del pasto: niente cambia dopo il modulo.
+- **Galleria e File chiudono il foglio e aprono il selettore di sempre** nello stesso tocco (un selettore si apre solo dentro
+  un gesto): Galleria con `image/*`, File con `image/jpeg,image/png`, i due tipi che il server prende, che su Android apre i
+  File e non le Foto. I tipi stanno sui bottoni (`data-cam-accept`). Sull'iPhone il selettore resta uno, il menu del telefono.
+- **La luce della fotocamera non resta accesa**: chiuso il foglio da qualunque parte (la X, lo scatto, il tasto indietro,
+  Esc) le tracce si fermano; chiuso mentre il telefono chiedeva il permesso, si fermano appena arrivano.
+- **Dove la fotocamera non c'è** - negata, rifiutata dal telefono, o l'app Android di prima - il foglio dice «Fotocamera non
+  disponibile: scegli la foto da Galleria o da File», e lo scatto si spegne. Senza `getUserMedia` (un browser vecchio, una
+  pagina non sicura) il foglio non si apre e il tocco resta al selettore. Senza script, l'etichetta apre il selettore come prima.
+- **Con le foto del piano finite** l'etichetta resta spenta com'era, e non apre niente.
+- **Il permesso.** `Permissions-Policy` diceva `camera=()` ovunque (`PagePermissions`: le foto passavano solo dal selettore
+  dei file, che non la chiede). Ora `camera=(self)` su tutte le pagine tranne quelle della corsa, che
+  restano chiuse: la home arriva anche senza ricaricare (`myonoVersoLaHome`), e una pagina tiene l'intestazione con cui è
+  stata caricata, quindi la fotocamera non può essere aperta solo sulla home. Nell'app Android il WebView la dà solo con il
+  permesso `CAMERA` nel manifest (`prepare.mjs`, `android.hardware.camera` non richiesta): non guarda l'origine della
+  richiesta, ma l'app carica una sola origine (`allowNavigation` vuoto) e le pagine si danno la fotocamera solo a sé stesse,
+  che è quello che il browser del telefono fa già con il sito. Sull'iPhone il WebView di Capacitor 8 la concede dopo la
+  domanda del telefono, e la frase della fotocamera c'è già (S-095).
+
+**Cosa è venuto fuori provando.** Il banco con la fotocamera finta di Chromium (`--use-fake-device-for-media-stream`), nei
+due stili: aperto, scatto, secondo scatto, chiuso, Galleria, File, negata, senza `getUserMedia`. Nel mock la regola comune
+dei bottoni dava una faccia a quelli della fotocamera: dentro `.cam` i bottoni partono da `all: unset`. E `'image/*'` scritto
+nello script apriva un commento per il lettore dello script delle prove (`ScriptSource`), che si mangiava il resto del file: i
+tipi sono andati sui bottoni, dove si leggono meglio comunque.
+
+**Prove.** `TheMealCameraTest`: sulla home l'etichetta porta `data-scanner` e il foglio sta nella casella con Galleria a
+sinistra dello scatto e File a destra (rossa togliendo l'attributo); su `/diet` e con le foto finite niente fotocamera; nello
+script lo scatto aggiunto alle foto scelte e poi il `change`, il `close` che ferma le tracce (rossa togliendolo), il tocco
+lasciato all'etichetta senza `getUserMedia`. `TheLocationIsOnlyForTheRunTest` e `WebSecurityIT` su `camera=(self)`;
+`mobile/tests/native-projects.test.mjs` sul manifest Android.
+
+**Cosa non si fa.** Il foglio del pasto di `/diet` e gli altri campi foto (la scheda, i referti, la chat) restano al
+selettore del telefono: la richiesta era sul box della home. Niente lampo, zoom o cambio di fotocamera: il piatto si
+fotografa con quella di dietro. Lo scatto non si rivede prima di mandarlo: il nome nella casella e la X bastano a toglierlo.
