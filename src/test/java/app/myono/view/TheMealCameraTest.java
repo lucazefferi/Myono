@@ -26,7 +26,8 @@ import app.myono.service.RenewalMonth;
  * spenta e non apre niente. Lo script non ha un motore nella suite: qui si tiene quello che il banco con la fotocamera
  * finta ha visto (la skill {@code controllo-ui}) - lo scatto va nel campo accanto alle foto già scelte e passa dal
  * {@code change} di sempre, il foglio chiuso spegne la fotocamera, e senza {@code getUserMedia} il tocco resta al
- * selettore del telefono.
+ * selettore del telefono. <b>E dopo lo scatto la stima parte da sola</b> (Luca, 07/12: <i>«Appena scattata una foto [...] deve
+ * automaticamente partire la stima senza richiedere di premere analizza foto»</i>), solo dallo scatto.
  */
 class TheMealCameraTest {
 
@@ -87,6 +88,21 @@ class TheMealCameraTest {
         assertThat(shoot).as("le foto già scelte restano").contains("field.files").contains("new DataTransfer()");
         assertThat(shoot.indexOf("field.files = chosen.files")).as("poi il change di sempre: nome, X, tetto dei file")
                 .isPositive().isLessThan(shoot.indexOf("dispatchEvent(new Event('change'"));
+
+        assertThat(shoot.indexOf("estimateNow(field)")).as("e la stima parte da sola, dopo il change (Luca, 07/12)")
+                .isGreaterThan(shoot.indexOf("dispatchEvent(new Event('change'"));
+        String now = ScriptSource.function(code, "estimateNow");
+        assertThat(now).as("per la strada di «Analizza foto»: la foto che si rimpicciolisce, la validazione, htmx")
+                .contains("querySelector('.meal-analyse')").contains("requestSubmit(analyse)");
+        assertThat(now.indexOf("field.files.length")).as("una scelta svuotata dal tetto dei file non parte").isPositive()
+                .isLessThan(now.indexOf("requestSubmit(analyse)"));
+        assertThat(now.indexOf("analyse.disabled")).as("né sopra una stima in corso: la seconda andava in coda, pagata")
+                .isPositive().isLessThan(now.indexOf("requestSubmit(analyse)"));
+        assertThat(code.split("estimateNow\\(", -1)).as("solo lo scatto: Galleria e File lasciano il tempo di scrivere")
+                .hasSize(3);
+        assertThat(shoot.indexOf("if (shooting ||")).as("uno scatto alla volta: un doppio tocco mandava due foto uguali")
+                .isPositive().isLessThan(shoot.indexOf("shooting = true"));
+        assertThat(shoot.indexOf("shooting = true")).isLessThan(shoot.indexOf("toBlob"));
 
         String close = ScriptSource.handler(code, "close", "contains('cam')");
         assertThat(close).as("chiuso da qualunque parte, la luce della fotocamera si spegne").contains("stopCamera(");

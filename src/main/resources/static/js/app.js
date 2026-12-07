@@ -3659,10 +3659,11 @@ window.myonoDito = (function () {
  * "galleria" e "file" con stile come da cellulare». Sulla home il tocco sulla macchina fotografica del pasto
  * (`label[data-scanner]`) non apre più il menu del telefono: apre il foglio `dialog.cam` con l'inquadratura dal vivo
  * (getUserMedia, la fotocamera dietro). Lo scatto è una foto JPEG messa nel campo `photo` del modulo, accanto a quelle già
- * scelte, e un `change` lanciato a mano fa il resto come per una foto scelta: il nome nella casella, la X, «Analizza foto»,
- * il tetto dei file. Galleria e File chiudono il foglio e aprono il selettore di sempre, nel tocco stesso (un selettore si
- * apre solo dentro un gesto): Galleria con `image/*`, File con i due tipi che il server prende, che su Android apre i File e
- * non le Foto; i tipi stanno sui bottoni (`data-cam-accept`). Sull'iPhone il selettore resta uno, il menu del telefono.
+ * scelte, e un `change` lanciato a mano fa il resto come per una foto scelta: il nome nella casella, la X, il tetto dei
+ * file; poi la stima parte da sola, senza «Analizza foto» (`estimateNow`). Galleria e File chiudono il foglio e aprono il
+ * selettore di sempre, nel tocco stesso (un selettore si apre solo dentro un gesto): Galleria con `image/*`, File con i due
+ * tipi che il server prende, che su Android apre i File e non le Foto; i tipi stanno sui bottoni (`data-cam-accept`).
+ * Sull'iPhone il selettore resta uno, il menu del telefono.
  *
  * DOVE LA FOTOCAMERA NON C'È il tocco resta quello di prima: senza getUserMedia (una pagina non sicura, un browser vecchio) il
  * click passa all'etichetta e si apre il selettore. Negata, o rifiutata dal telefono, il foglio lo dice e restano Galleria e
@@ -3671,6 +3672,9 @@ window.myonoDito = (function () {
  * ------------------------------------------------------------------------ */
 (function () {
   var cameraStream = null;
+  // Uno scatto alla volta: fra il tocco e la foto pronta passano decine di millisecondi, e un doppio tocco ne faceva due,
+  // mandate insieme in una stima sola (revisione del 07/12).
+  var shooting = false;
 
   function cameraField(sheet) {
     var label = document.querySelector('label[data-scanner="' + sheet.id + '"]');
@@ -3723,12 +3727,14 @@ window.myonoDito = (function () {
   function takePhoto(sheet, button) {
     var video = sheet.querySelector('[data-cam-feed]');
     var field = cameraField(sheet);
-    if (!cameraStream || !field || !video.videoWidth) return;
+    if (shooting || !cameraStream || !field || !video.videoWidth) return;
+    shooting = true;
     var canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(function (blob) {
+      shooting = false;
       if (!blob) return;
       try {
         var chosen = new DataTransfer();
@@ -3744,7 +3750,29 @@ window.myonoDito = (function () {
       }
       closeCamera(sheet);
       field.dispatchEvent(new Event('change', { bubbles: true }));
+      estimateNow(field);
     }, 'image/jpeg', 0.9);
+  }
+
+  /*
+   * Lo scatto parte da solo (07/12, Luca: «Appena scattata una foto [...] deve automaticamente partire la stima senza
+   * richiedere di premere analizza foto»). Dopo il change, per la strada di «Analizza foto»: requestSubmit con quel bottone,
+   * cosi' passano la foto che si rimpicciolisce (aspetta lei), la validazione e htmx, come per un tocco. Solo lo scatto:
+   * Galleria e File aprono il selettore, e una foto scelta lascia ancora il tempo di scriverci accanto. Una scelta svuotata
+   * dal tetto dei file non parte. E NON PARTE SOPRA UNA STIMA IN CORSO: hx-disabled-elt spegne «Analizza foto» mentre la
+   * richiesta va, ma requestSubmit manda lo stesso, e htmx metteva la seconda in coda - due stime pagate dopo un rifiuto, o
+   * lo scatto perso dopo una risposta (revisione del 07/12). La foto resta nella casella, con «Analizza foto».
+   */
+  function estimateNow(field) {
+    var form = field.form;
+    var analyse = form ? form.querySelector('.meal-analyse') : null;
+    if (!analyse || !field.files || !field.files.length) return;
+    if (analyse.disabled) return;
+    if (typeof form.requestSubmit === 'function') {
+      form.requestSubmit(analyse);
+    } else {
+      analyse.click();
+    }
   }
 
   document.addEventListener('click', function (event) {
