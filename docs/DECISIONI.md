@@ -1080,6 +1080,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (8) — «Questa settimana» diventa la carta «Oggi», sotto passi e sonno, che scorre fra le prossime sedute
 - 2026-12-06 (11) — Home: l'anello più grande, una pastiglia alla volta con la foto più larga, e «Myono dice» chiuso a tre righe
 - 2026-12-06 (12) — «In programma» entra in «Piano di allenamento», e con il check-up da fare sotto di lui una sola attività
+- 2026-12-07 (1) — Home: la pastiglia di oggi nel colore di dettaglio, e le calorie attive e basali più vicine alla mezzeria del cerchio
 - 2026-12-06 (14) — «Piano di allenamento»: il titolo nel colore di dettaglio, la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce, senza riquadro
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
@@ -59245,3 +59246,24 @@ Provato da `TheWeekIsABentoTest` (`theMarkupIsAStackOfTiles`, `theHeadIsCompact`
 `TheCardsUnderTheWeekTest.theNewPhotos` e `TheHomeHasHeadingsBetweenItsCardsTest.theHeadingsInsideAreWhite`, viste rosse
 prima; misurato in Chromium a 390, in Bento e Galassia: la tessera del nome e le frecce partono alla stessa altezza, e la riga è
 alta 36; il titolo guardato nelle cinque tavolozze.
+
+## 2026-12-07 (1) — Home: la pastiglia di oggi nel colore di dettaglio, e le calorie attive e basali più vicine alla mezzeria del cerchio
+
+Luca, 07/12, con la cattura della Home su v1.25.65 e «OGGI» della pastiglia cerchiato: *«Color dettaglio e aumenta un po i
+margini superiori e inferiori di calorie attive e basali, devono essere più vicine alla mediana orizzontale»*, e subito dopo
+*«alla mediana orizzontale del cerchio»*. Poi: *«La pastiglia in programma oggi, falla con colore predominante dettaglio anziché
+accento (in pratica inverti il gradiente)»*.
+
+- **«Oggi» sulla pastiglia sotto passi e sonno è nel colore di dettaglio** (`--accent-2-text`), non più nel principale: era
+  una seconda «OGGI» accesa sotto quella della carta.
+- **La tinta della pastiglia è invertita**: il principale a sinistra, sul fondo scuro, e il dettaglio a destra, sulla foto in
+  bianco e nero, dove il colore si vede e quindi domina. Fino ad allora, come nel mock del 06/12, il contrario. Guardata nelle
+  cinque tavolozze: su atomic e chrome il dettaglio è un celeste quasi bianco, e la foto resta quasi grigia.
+- **Le calorie attive e basali rientrano del 6% dell'altezza della riga dell'anello**, sopra e sotto; prima stavano sui due
+  bordi del cerchio. Misurato in Chromium, il centro di ogni cifra dalla mezzeria del cerchio: 21 a 430 (era 29), 16 a 390 (era
+  24), 12 a 360 (era 19). **In proporzione e non in punti**: la riga va da 117 a 134 fra 360 e 430, e a 360 fra le due cifre
+  restano 9 punti; 8 punti fissi le avrebbero quasi fatte toccare lì. Con «nostra stima» le righe sono tre, e il rientro è lo
+  stesso.
+
+Provato da `TodayCarouselTest` (`theKickerIsInTheDetailColour`, `theSlideIsInTheDetailColour`) e `TheCaloriesTileFillsItselfTest.theRingAndTheFiguresAreAsTallAsEachOther`,
+viste rosse prima; catture a 390 in Bento e Galassia.

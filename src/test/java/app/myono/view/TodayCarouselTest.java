@@ -135,6 +135,38 @@ class TodayCarouselTest {
         }
     }
 
+    /** Luca, 07/12, cerchiando «OGGI» sulla pastiglia: <i>«Color dettaglio»</i>; era nel colore principale. */
+    @Test
+    @DisplayName("«Oggi» sulla pastiglia nel colore di dettaglio")
+    void theKickerIsInTheDetailColour() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = new Cascade.Context(390, true, false);
+        for (String style : List.of("galassia", "bento")) {
+            List<Cascade.El> when = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
+                    "section.condition-card", "div.readiness", "div.condition-numbers", "div.tiles", "div.today-carousel",
+                    "a.today-slide", "span.today-slide-when");
+            assertThat(css.winner(when, "color", phone).value()).as("in %s", style).isEqualTo("var(--accent-2-text)");
+        }
+    }
+
+    /**
+     * Luca, 07/12: <i>«La pastiglia in programma oggi, falla con colore predominante dettaglio anziché accento (in pratica inverti
+     * il gradiente)»</i>. Il principale a sinistra, sul fondo scuro, e il dettaglio a destra, sulla foto, dove il colore si vede.
+     */
+    @Test
+    @DisplayName("la pastiglia è nel colore di dettaglio: il principale a sinistra, il dettaglio sulla foto")
+    void theSlideIsInTheDetailColour() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        Cascade.Context phone = new Cascade.Context(390, true, false);
+        for (String style : List.of("galassia", "bento")) {
+            List<Cascade.El> slide = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
+                    "section.condition-card", "div.readiness", "div.condition-numbers", "div.tiles", "div.today-carousel",
+                    "a.today-slide");
+            assertThat(css.winner(slide, "background", phone, "::after").value()).as("in %s", style)
+                    .startsWith("linear-gradient(115deg, var(--accent) 15%").endsWith("var(--accent-2) 100%)");
+        }
+    }
+
     private static String carousel(List<DayPlan.Slide> slides) {
         return TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model(slides)), "today-carousel");
     }

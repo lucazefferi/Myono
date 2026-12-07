@@ -70,7 +70,11 @@ class TheCaloriesTileFillsItselfTest {
         assertThat(css.winner(ring, "aspect-ratio", Context.PHONE).value()).as("quadrato").isEqualTo("1");
         assertThat(css.winner(legend, "align-self", Context.PHONE).value()).as("alto quanto il cerchio").isEqualTo("stretch");
         assertThat(css.winner(legend, "justify-content", Context.PHONE).value())
-                .as("la cifra sul bordo alto, «nostra stima» sul basso").isEqualTo("space-between");
+                .as("la prima cifra in alto, l'ultima riga in basso").isEqualTo("space-between");
+        // Luca, 07/12: «aumenta un po i margini superiori e inferiori di calorie attive e basali, devono essere più vicine alla
+        // mediana orizzontale del cerchio». Un rientro in proporzione alla riga dell'anello, che cresce con il telefono: a 360 fra le due cifre restano 9 punti.
+        assertThat(css.winner(legend, "padding-top", Context.PHONE).value()).isEqualTo("6cqh");
+        assertThat(css.winner(legend, "padding-bottom", Context.PHONE).value()).isEqualTo("6cqh");
         assertThat(css.winner(figure, "font-size", Context.PHONE).value()).as("le cifre seguono la riga").contains("cqw");
     }
 }

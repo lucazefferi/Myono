@@ -18670,10 +18670,12 @@ label.error-page-menu {
   filter: grayscale(1) contrast(1.05) brightness(.95);
   opacity: .9;
 }
-/* I due colori della tavolozza sulla foto in bianco e nero, come nel mock: il dettaglio a sinistra, il principale a destra. */
+/* I due colori della tavolozza sulla foto in bianco e nero: il principale a sinistra, il dettaglio a destra, sulla foto, dove il
+   colore si vede e quindi domina. Invertiti il 07/12 (Luca: «falla con colore predominante dettaglio anziché accento (in pratica
+   inverti il gradiente)»); fino ad allora, come nel mock del 06/12, il dettaglio a sinistra e il principale sulla foto. */
 .today-slide::after {
   z-index: -1;
-  background: linear-gradient(115deg, var(--accent-2) 15%, color-mix(in srgb, var(--accent-2), var(--accent)) 55%, var(--accent) 100%);
+  background: linear-gradient(115deg, var(--accent) 15%, color-mix(in srgb, var(--accent), var(--accent-2)) 55%, var(--accent-2) 100%);
   mix-blend-mode: color;
   opacity: .5;
 }
@@ -18685,7 +18687,9 @@ label.error-page-menu {
   font-weight: 400;
   letter-spacing: .11em;
   text-transform: uppercase;
-  color: var(--accent-text);
+  /* Nel colore di dettaglio dal 07/12 (Luca, cerchiandolo: «Color dettaglio»): nel principale era una seconda «OGGI» accesa
+     sotto quella della carta. */
+  color: var(--accent-2-text);
 }
 .today-slide-name {
   position: absolute;
@@ -18773,8 +18777,13 @@ label.error-page-menu {
    alla pulizia, Luca 02/11: «quella cifra lì continua ad essere grassettata grossa come prima»), e piu' piccolo: 8,5 unita'
    dell'anello sono la misura delle cifre accanto. */
 .kcal-ring-total { font: 400 8.5px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
+/* Le due righe rientrano, sopra e sotto, del 6% dell'altezza della riga dell'anello (07/12, Luca: «aumenta un po i margini
+   superiori e inferiori di calorie attive e basali, devono essere più vicine alla mediana orizzontale del cerchio»): erano sui
+   bordi del cerchio. In proporzione e non in punti, perche' la riga va da 117 a 134 e il cerchio da 53 a 78 fra 360 e 430, e lo
+   spazio fra le due cifre con lui: a 360 ne restano 9. Misurato in Chromium: il centro di ogni cifra a 21 dalla mezzeria del
+   cerchio a 430 (era 29), a 16 a 390 (era 24), a 12 a 360 (era 19). */
 .kcal-legend { display: flex; justify-self: end; align-self: stretch; flex-direction: column;
-  justify-content: space-between; align-items: flex-start; gap: 0; }
+  justify-content: space-between; align-items: flex-start; gap: 0; padding-block: 6cqh; }
 .kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1; }
 .kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 400; font-variant-numeric: tabular-nums; }
 .kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6cqw, 13px); letter-spacing: .5px;
