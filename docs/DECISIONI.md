@@ -634,6 +634,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (15) — La scheda di palestra per le sole parti del corpo nominate, i numeri chiesti messi da Java, e «Vuoi aggiungere o modificare qualcosa?» sotto la proposta
 - 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
 - 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
+- 2026-12-07 (2) — Sette nomi della scheda «Ipertrofia» diventano sinonimi del catalogo, e le righe già salvate si collegano una volta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -59268,6 +59269,39 @@ accento (in pratica inverti il gradiente)»*.
 
 Provato da `TodayCarouselTest` (`theKickerIsInTheDetailColour`, `theSlideIsInTheDetailColour`) e `TheCaloriesTileFillsItselfTest.theRingAndTheFiguresAreAsTallAsEachOther`,
 viste rosse prima; catture a 390 in Bento e Galassia.
+
+## 2026-12-07 (2) — Sette nomi della scheda «Ipertrofia» diventano sinonimi del catalogo, e le righe già salvate si collegano una volta
+
+Luca, 07/12, con tre catture della seduta in corso della scheda «Ipertrofia», dove otto esercizi su dieci avevano il manubrio
+al posto dell'immagine: *«Perché così tanti esercizi non hanno immagine?»*
+
+**La causa.** Ogni esercizio del catalogo ha la sua immagine (`EveryCatalogPhotoIsThereTest`); il manubrio è il segno di un nome
+che il catalogo non riconosce, che dal 05/10 è un esercizio a sé (2026-10-05 (13)). I due con l'immagine, «Lento avanti seduto»
+e «Calf raise in piedi», erano gli unici due nomi del catalogo; gli altri otto il catalogo li ha con un altro nome («Flessioni
+del busto» è il crunch, «Flessioni delle braccia - presa a martello» il curl a martello). Da dove venga la scheda non si è
+visto: il database di produzione non si legge da qui.
+
+**Scelto da Luca fra tre strade** (modificare la scheda a mano, sinonimi nel catalogo, il modello che collega i nomi liberi): i
+sinonimi, *«Fai 2»*, e poi due risposte.
+
+- **Sette nomi diventano sinonimi** (`esercizi.json`): «Flessioni del busto» → Crunch, «Distensioni - panca inclinata» → Panca
+  inclinata con bilanciere (come il sinonimo «panca inclinata» che c'era già), «Split squat bulgaro» → Bulgarian split squat,
+  «Rematore a braccio singolo» → Rematore con manubrio, «Flessioni delle braccia - presa a martello» → Curl a martello. **E i due
+  ambigui con una scelta** (Luca: *«Sì, con una scelta»*): «Pec fly» → Pectoral machine, «Flessioni delle gambe» → Leg curl
+  sdraiato. Da qui in poi un nome scritto così si collega e prende il nome standard, come ogni sinonimo (2026-10-05 (11)).
+- **«French press con un braccio - cavo alto» resta a sé**: il catalogo non ha un esercizio uguale, e un collegamento a uno
+  vicino unirebbe in silenzio due storici - la ragione per cui il modello non collega i nomi liberi (2026-10-05 (8)).
+- **Le schede e le sedute già salvate si collegano una volta** (`V276`; Luca: *«Ricollega una volta»*), contro la regola del
+  05/10 per cui un nome libero già salvato non si ricollega da solo: solo questi sette nomi, solo stavolta, e solo le righe
+  senza collegamento. **Il nome resta com'è scritto**: è la parola dell'atleta, e l'immagine e lo storico vengono dall'id. Le
+  sedute fatte si collegano anche loro, sostituzioni comprese, così i chili di prima e quelli di adesso stanno nello stesso
+  trend. Il confronto è quello del catalogo: minuscole, punteggiatura e trattini non contano.
+
+**Cosa non si fa.** Non si cercano altri nomi liberi da collegare: la regola del 05/10 resta, e questa è un'eccezione chiesta
+per nome. Un'altra scheda con nomi tradotti allo stesso modo avrà gli stessi manubri finché un suo nome non diventa sinonimo.
+
+Provato da `TheNamesOfAnImportedSheetLinkTest` (i sette collegano, la French press no, e `V276` ha la stessa lista dei
+sinonimi) e da `TheNamesOfAnImportedSheetLinkOnceIT` su PostgreSQL vero, viste rosse prima.
 
 ## 2026-12-07 (3) — «Fatto» spariva dopo un foglio chiuso: il tasto si tiene e torna nel guscio
 

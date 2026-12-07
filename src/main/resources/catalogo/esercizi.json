@@ -1578,7 +1578,8 @@
     "bulgarian",
     "squat bulgaro",
     "affondi bulgari",
-    "rear foot elevated split squat"
+    "rear foot elevated split squat",
+    "split squat bulgaro"
    ],
    "searchWords": [
     "split",
@@ -1876,7 +1877,8 @@
    "nameEn": "Lying leg curl",
    "aliases": [
     "lying leg curls",
-    "leg curl prono"
+    "leg curl prono",
+    "flessioni delle gambe"
    ],
    "searchWords": [
     "femorali",
@@ -2267,7 +2269,8 @@
    "nameEn": "Incline barbell bench press",
    "aliases": [
     "panca inclinata",
-    "incline bench press"
+    "incline bench press",
+    "distensioni - panca inclinata"
    ],
    "searchWords": [
     "panca",
@@ -2941,7 +2944,8 @@
    "aliases": [
     "butterfly",
     "pectoral",
-    "peck deck"
+    "peck deck",
+    "pec fly"
    ],
    "searchWords": [
     "petto",
@@ -4134,7 +4138,8 @@
    "aliases": [
     "rematore manubrio",
     "one arm row",
-    "rematore a un braccio"
+    "rematore a un braccio",
+    "rematore a braccio singolo"
    ],
    "searchWords": [
     "rematore",
@@ -5126,7 +5131,8 @@
    "nameIt": "Curl a martello",
    "nameEn": "Hammer curl",
    "aliases": [
-    "hammer curls"
+    "hammer curls",
+    "flessioni delle braccia - presa a martello"
    ],
    "searchWords": [
     "curl",
@@ -5904,7 +5910,8 @@
    "nameIt": "Crunch",
    "nameEn": "Crunch",
    "aliases": [
-    "crunches"
+    "crunches",
+    "flessioni del busto"
    ],
    "searchWords": [
     "addome",
