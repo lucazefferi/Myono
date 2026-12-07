@@ -184,8 +184,9 @@ class TheHomeHoldsTheMonitorTest {
     /**
      * Un frammento solo, e la prova che sulla home è lo stesso: il contenitore della home è quello di
      * {@code /diet} parola per parola, tranne la pagina a cui tornano i suoi collegamenti e la forma del pasto -
-     * sulla home la piega in fondo alle cifre, su {@code /diet} il foglio (27/09, «Registra un pasto deve rimanere
-     * in home col monitor come era prima»; lo stesso modulo, {@code TheMealLogIsInTheMonitorTest}).
+     * sulla home la casella nel monitor, sempre aperta dal 07/12 con il pasto passato in fondo al box, su {@code /diet} il
+     * foglio (27/09, «Registra un pasto deve rimanere in home col monitor come era prima»; lo stesso modulo,
+     * {@code TheMealLogIsInTheMonitorTest}).
      */
     @Test
     @DisplayName("il monitor della home è quello di /diet, salvo la pagina a cui torna, la forma del pasto, la carta dei dettagli e il segno della cornice")
@@ -194,9 +195,11 @@ class TheHomeHoldsTheMonitorTest {
         String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
 
         assertThat(home).isNotEmpty();
-        String fold = TemplatePages.element(home, "<details class=\"meal-log\"");
+        String fold = TemplatePages.element(home, "<div class=\"meal-log\" id=\"pasto\"");
+        String past = TemplatePages.element(home, "<div class=\"meal-past is-bar\"");
         String sheet = TheWeightSheetComesBackAsTypedTest.sheet(diet, "pasto");
         assertThat(fold).isNotEmpty();
+        assertThat(past).isNotEmpty();
         // Dal 30/09 sulla home i pasti e le due righe stanno nella piega di «Dettagli alimentazione»: tolta la carta che li
         // avvolge, quello che c'e' dentro e' quello di /diet.
         // Dal 02/11 la carta con la padella è la testata «Alimentazione», e i pasti, le due righe e gli obiettivi stanno nella
@@ -216,7 +219,7 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(flatDiet).contains(flatInside);
         String flatTargets = flat(withoutBlankLines(toTheFoodPage(targets))).strip();
         assertThat(flatDiet).as("gli obiettivi sono gli stessi").contains(flatTargets);
-        assertThat(flat(withoutBlankLines(toTheFoodPage(home.replace(fold, "").replace(header, "").replace(details, "")))))
+        assertThat(flat(withoutBlankLines(toTheFoodPage(home.replace(fold, "").replace(past, "").replace(header, "").replace(details, "")))))
                 .isEqualTo(withoutBlankLines(flatDiet.replace(flatInside, "").replace(flatTargets, "")));
     }
 
@@ -259,7 +262,7 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     @Test
-    @DisplayName("la riga «Alimentazione» non c'è più, c'è la barra delle effettive; il pasto si registra nella piega del monitor")
+    @DisplayName("la riga «Alimentazione» non c'è più, c'è la barra delle effettive; il pasto si registra nella casella del monitor")
     void theRowAboveIt() throws Exception {
         String main = new HomePages().render(Map.of());
 
@@ -270,14 +273,14 @@ class TheHomeHoldsTheMonitorTest {
                 .contains("class=\"nutrition-progress").containsPattern(">\\d+% dell");
 
         assertThat(main).as("sulla home il pasto non è un foglio").doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
-        String fold = TemplatePages.element(monitor(main), "<details class=\"meal-log\" id=\"pasto\"");
+        String fold = TemplatePages.element(monitor(main), "<div class=\"meal-log\" id=\"pasto\"");
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(fold, "<form class=\"meal-form\"")))
                 .as("il pasto dalla home scambia il monitor della home").contains("hx-target=\"#nutrition\"");
         assertThat(fold).contains("name=\"back\" value=\"/dashboard\"").contains("name=\"meal\"");
     }
 
     @Test
-    @DisplayName("senza modello niente piega del pasto e niente foglio")
+    @DisplayName("senza modello niente casella del pasto e niente foglio")
     void withoutTheModelNoPlus() throws Exception {
         HomePages home = new HomePages();
         when(home.nutrition.isEstimateAvailable()).thenReturn(false);
@@ -304,10 +307,11 @@ class TheHomeHoldsTheMonitorTest {
             assertThat(TheWeightSheetComesBackAsTypedTest.opening(TheWeightSheetComesBackAsTypedTest.sheet(main, one[2])))
                     .as("?%s sulla home", one[0]).contains(" open").contains("data-sheet-autoopen=\"1\"");
         }
-        // ?pasto apre la piega del pasto del monitor, che sulla home è dove un pasto si registra (27/09).
+        // ?pasto porta alla casella del pasto del monitor, che sulla home è dove un pasto si registra (27/09), sempre aperta
+        // dal 07/12: non c'è niente da aprire, e il foglio del pasto sulla home non c'è.
         String meal = new HomePages().render(Map.of(), "pasto", "true");
-        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(meal,
-                "<details class=\"meal-log\" id=\"pasto\""))).as("?pasto sulla home").contains(" open");
+        assertThat(TemplatePages.element(meal, "<div class=\"meal-log\" id=\"pasto\"")).as("?pasto sulla home").isNotEmpty();
+        assertThat(meal).doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
 
         String monitor = monitor(new HomePages().render(Map.of()));
         assertThat(monitor).contains("href=\"/dashboard?settimana=true#settimana\"")

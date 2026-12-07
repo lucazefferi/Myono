@@ -32,15 +32,26 @@ import app.myono.service.NutritionService;
  * <p><b>Prima</b> il pasto finiva sempre nel giorno in cui lo si scriveva. Adesso sotto la casella c'è un bottone vero;
  * toccato apre Ieri e il calendario del telefono, fino a tre giorni indietro, e il server verifica il giorno. Qui il
  * modulo reso (sulla home e su {@code /diet}), il legame fra quello che il modulo manda e quello che il server prende, il
- * rifiuto di un giorno fuori, e il foglio di stile che lo apre e lo colora nei due stili.
+ * rifiuto di un giorno fuori, e il foglio di stile che lo apre.
+ *
+ * <p><b>Dal 07/12 sulla home è la barra in fondo al box</b> (Luca: <i>«Attuale comandi dettagli alimentazione diventa
+ * "registra un pasto passato"»</i>): fuori dal modulo della casella sempre aperta, con ogni campo legato al modulo
+ * dall'attributo {@code form}, così parte con il pasto. Nel foglio di {@code /diet} resta nel modulo, sotto la casella.
  */
 class APastMealTest {
 
     /** Sabato 26/09 nella casa di prova: ieri il 25, tre giorni fa il 23. */
     private static final LocalDate TODAY = BodyPages.NOW.today();
 
-    private static String fold(String page) {
-        return TemplatePages.element(page, "<details class=\"meal-log\"");
+    /** La casella del pasto sulla home, sempre aperta dal 07/12. */
+    private static String box(String page) {
+        return TemplatePages.element(page, "<div class=\"meal-log\" id=\"pasto\"");
+    }
+
+    /** Il foglio del pasto su {@code /diet}. */
+    private static String sheet() {
+        String page = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());
+        return TemplatePages.element(page, "<dialog class=\"checkin-dialog\" id=\"pasto\"");
     }
 
     private static String past(String form) {
@@ -52,16 +63,17 @@ class APastMealTest {
     }
 
     @Test
-    @DisplayName("sotto la casella un bottone vero con il calendario, chiuso; dentro Oggi, Ieri, Scegli la data, il calendario da tre giorni fa a ieri e la frase per giorno")
+    @DisplayName("nel foglio sotto la casella un bottone vero con il calendario, chiuso; dentro Oggi, Ieri, Scegli la data, il calendario da tre giorni fa a ieri e la frase per giorno")
     void theButtonUnderTheField() throws Exception {
-        String form = TemplatePages.element(fold(new HomePages().render(Map.of())), "<form");
+        String form = TemplatePages.element(sheet(), "<form");
         String past = past(form);
 
         assertThat(past).as("nel modulo del pasto").isNotEmpty();
         assertThat(form.indexOf("class=\"meal-row-fields\"")).as("sotto la casella")
                 .isLessThan(form.indexOf("class=\"meal-past"));
         assertThat(form.indexOf("class=\"meal-past")).as("sopra al come e al costo").isLessThan(form.indexOf("meal-help"));
-        assertThat(opening(past)).doesNotContain("is-open");
+        assertThat(opening(past)).doesNotContain("is-open").doesNotContain("is-bar");
+        assertThat(past).as("nel modulo nessun campo ha bisogno di dire a chi appartiene").doesNotContain(" form=\"");
 
         String toggle = TemplatePages.element(past, "<button type=\"button\"");
         assertThat(opening(toggle)).as("un bottone che non spedisce, con la sua materia")
@@ -86,12 +98,42 @@ class APastMealTest {
                 .containsPattern("data-meal-past-says=\"2026-09-23\"[^>]*>[^<]*totale di mercoledì 23,");
     }
 
+    /**
+     * Sulla home la scelta del giorno sta fuori dal modulo, in fondo al box: ogni suo campo dice a quale modulo appartiene
+     * con l'attributo {@code form}, e quel modulo esiste. Senza, il pasto partiva sempre per oggi qualunque giorno si
+     * scegliesse: la prova l'ha vista rossa togliendo {@code th:form}.
+     */
+    @Test
+    @DisplayName("sulla home la barra in fondo al box, fuori dal modulo: ogni campo appartiene al modulo del pasto, che esiste")
+    void onTheHomeTheBarAtTheFoot() throws Exception {
+        String main = new HomePages().render(Map.of());
+        String today = TemplatePages.element(main, "<section class=\"nutrition-today\"");
+        String actions = TemplatePages.element(today, "<div class=\"nutrition-actions\"");
+        String past = past(today);
+
+        assertThat(opening(past)).contains("is-bar").doesNotContain("is-open");
+        assertThat(actions).as("fuori dai comandi").doesNotContain("class=\"meal-past");
+        assertThat(today.indexOf("class=\"meal-past")).as("dopo i comandi").isGreaterThan(today.indexOf("class=\"nutrition-actions\""));
+        assertThat(box(main)).as("niente nella casella: né la scelta né la frase delle quantità")
+                .doesNotContain("class=\"meal-past").doesNotContain("meal-help");
+
+        String form = opening(TemplatePages.element(box(main), "<form"));
+        String id = attribute(form, "id");
+        Matcher field = Pattern.compile("<input type=\"(radio|date)\"[^>]*>").matcher(past);
+        int fields = 0;
+        while (field.find()) {
+            assertThat(field.group()).as("ogni campo del giorno parte con il pasto").contains(" form=\"" + id + "\"");
+            fields++;
+        }
+        assertThat(fields).as("tre scelte e il calendario").isEqualTo(4);
+        assertThat(TemplatePages.element(past, "<button type=\"button\"")).as("la barra dice cosa fa, con la V")
+                .contains("Registra un pasto passato").contains("class=\"nutrition-fold-v\"");
+    }
+
     @Test
     @DisplayName("lo stesso modulo nel foglio di /diet")
     void theSameOnTheFoodPage() {
-        String page = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());
-        String sheet = TemplatePages.element(page, "<dialog class=\"checkin-dialog\" id=\"pasto\"");
-        assertThat(past(sheet)).contains("data-meal-past-toggle").contains("name=\"when\"").contains("name=\"day\"");
+        assertThat(past(sheet())).contains("data-meal-past-toggle").contains("name=\"when\"").contains("name=\"day\"");
     }
 
     /**
@@ -101,7 +143,7 @@ class APastMealTest {
     @Test
     @DisplayName("ogni scelta del modulo è un giorno che il server prende, e il calendario si ferma dove si ferma il server")
     void whatTheFormSendsTheServerTakes() throws Exception {
-        String past = past(TemplatePages.element(fold(new HomePages().render(Map.of())), "<form"));
+        String past = past(new HomePages().render(Map.of()));
         List<String> values = new ArrayList<>();
         Matcher radio = Pattern.compile("name=\"when\" value=\"([^\"]+)\"").matcher(past);
         while (radio.find()) {
@@ -135,7 +177,7 @@ class APastMealTest {
     }
 
     @Test
-    @DisplayName("un giorno fuori si rifiuta prima di leggere la foto: con lo script la frase nel suo posto, senza la piega torna aperta con la scelta")
+    @DisplayName("un giorno fuori si rifiuta prima di leggere la foto: con lo script la frase nel suo posto, senza la home torna con la frase e la scelta aperta")
     void aDayOutOfReachIsRefused() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         when(food.nutrition.dayOfMeal(eq(BodyPages.ATHLETE), any(), any())).thenReturn(null);
@@ -154,14 +196,13 @@ class APastMealTest {
         assertThat(back.flash()).containsEntry("nutritionError", "nutrition.error.dayOutOfReach")
                 .containsEntry("mealWhen", "date").containsEntry("mealDay", "2026-09-01").containsEntry("mealTyped", "pane");
 
-        String fold = fold(new HomePages().render(back.flash()));
-        assertThat(opening(fold)).contains(" open");
-        assertThat(fold).contains("Un pasto si registra fino a tre giorni indietro");
-        String past = past(fold);
+        String main = new HomePages().render(back.flash());
+        assertThat(box(main)).contains("Un pasto si registra fino a tre giorni indietro");
+        String past = past(main);
         assertThat(opening(past)).as("la scelta torna aperta").contains("is-open");
         assertThat(past).contains("aria-expanded=\"true\"")
-                .containsPattern("name=\"when\" value=\"date\" autocomplete=\"off\" checked")
-                .doesNotContainPattern("name=\"when\" value=\"today\" autocomplete=\"off\" checked");
+                .containsPattern("name=\"when\" value=\"date\"[^>]* checked")
+                .doesNotContainPattern("name=\"when\" value=\"today\"[^>]* checked");
         assertThat(opening(TemplatePages.element(past, "<input type=\"date\"")))
                 .contains("is-chosen").contains("value=\"2026-09-01\"");
 
@@ -174,8 +215,8 @@ class APastMealTest {
     @Test
     @DisplayName("riaperta dopo un rifiuto su ieri, la frase dice ieri")
     void aRefusalOnYesterdaySaysYesterday() throws Exception {
-        String past = past(fold(new HomePages().render(Map.of("nutritionError", "nutrition.error.providerDown",
-                "nutritionSheet", "pasto", "mealWhen", "yesterday"))));
+        String past = past(new HomePages().render(Map.of("nutritionError", "nutrition.error.providerDown",
+                "nutritionSheet", "pasto", "mealWhen", "yesterday")));
         assertThat(past).containsPattern("<span data-meal-past-says=\"2026-09-25\">[^<]*totale di ieri")
                 .contains("<span data-meal-past-says=\"\" hidden=\"hidden\">");
     }
@@ -184,37 +225,42 @@ class APastMealTest {
     @DisplayName("il foglio: con lo script la scelta si vede solo aperta, senza script il bottone non c'è e la scelta sì")
     void theStylesheetOpensIt() throws IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> choice = Cascade.chain("html[data-style=bento]", "body", "main.app-shell", "section.nutrition-today",
-                "div.nutrition-actions", "details.meal-log[open]", "form.meal-form", "div.meal-log-body", "div.meal-past",
-                "fieldset.meal-past-choice");
+        List<Cascade.El> choice = Cascade.chain("html[data-style=bento]", "body", "main.app-shell", "dialog.checkin-dialog",
+                "form.checkin-form.meal-form", "div.meal-log-body", "div.meal-past", "fieldset.meal-past-choice");
         assertThat(css.winner(choice, "display", Cascade.Context.PHONE).value()).isEqualTo("none");
         assertThat(css.winner(choice, "display", Cascade.Context.PHONE_WITHOUT_SCRIPT)).as("senza script si vede").isNull();
         List<Cascade.El> open = new ArrayList<>(choice);
-        open.set(8, Cascade.El.of("div.meal-past.is-open"));
+        open.set(6, Cascade.El.of("div.meal-past.is-open"));
         assertThat(css.winner(open, "display", Cascade.Context.PHONE).value()).isEqualTo("block");
 
-        List<Cascade.El> toggle = new ArrayList<>(choice.subList(0, 9));
+        List<Cascade.El> toggle = new ArrayList<>(choice.subList(0, 7));
         toggle.add(Cascade.El.of("button.btn.btn-secondary.btn-small.meal-past-toggle"));
         assertThat(css.winner(toggle, "display", Cascade.Context.PHONE).value()).isEqualTo("inline-flex");
         assertThat(css.winner(toggle, "display", Cascade.Context.PHONE_WITHOUT_SCRIPT).value()).isEqualTo("none");
     }
 
+    /**
+     * Sulla home il bottone è la barra di «Dettagli alimentazione» com'era (07/12): a tutta larghezza, senza la faccia dei
+     * bottoni, la scritta nell'inchiostro e niente icona del calendario; senza script resta nascosto, e la scelta si vede.
+     */
     @Test
-    @DisplayName("sulla piega piena di Bento il bottone è il velo chiaro con l'inchiostro della piega; in Galassia vetro scuro con la scritta chiara")
-    void itReadsOnTheFold() throws IOException {
+    @DisplayName("sulla home il bottone è la barra in fondo al box: a tutta larghezza, senza faccia, senza icona, nei due stili")
+    void onTheHomeItIsTheBar() throws IOException {
         Cascade css = Cascade.app();
         Cascade.Context phone = Cascade.Context.PHONE;
-        List<Cascade.El> bento = Cascade.chain("html[data-style=bento]", "body", "main.app-shell", "section.nutrition-today",
-                "div.nutrition-actions", "details.meal-log[open]", "form.meal-form", "div.meal-log-body", "div.meal-past",
-                "button.btn.btn-secondary.btn-small.meal-past-toggle");
-        assertThat(css.winner(bento, "background", phone).value()).isEqualTo("rgba(255, 255, 255, .3)");
-        assertThat(css.winner(bento, "color", phone).value()).isEqualTo("var(--on-accent)");
-        assertThat(css.winner(bento, "border", phone).value()).contains("var(--on-accent) 50%");
-
-        List<Cascade.El> galassia = new ArrayList<>(bento);
-        galassia.set(0, Cascade.El.of("html[data-style=galassia]"));
-        assertThat(css.winner(galassia, "background", phone).value()).contains("rgb(12 13 24 / .72)");
-        assertThat(css.winner(galassia, "color", phone).value()).isEqualTo("#fff");
+        for (String style : List.of("bento", "galassia")) {
+            List<Cascade.El> bar = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell", "div#nutrition.nutrition-page",
+                    "section.nutrition-today", "div.meal-past.is-bar", "button.btn.btn-secondary.btn-small.meal-past-toggle");
+            assertThat(css.winner(bar, "display", phone).value()).as(style).isEqualTo("flex");
+            assertThat(css.winner(bar, "width", phone).value()).as(style).isEqualTo("100%");
+            assertThat(css.winner(bar, "background", phone).value()).as(style).isEqualTo("none");
+            assertThat(css.winner(bar, "box-shadow", phone).value()).as(style).isEqualTo("none");
+            assertThat(css.winner(bar, "color", phone).value()).as(style).isEqualTo("var(--ink)");
+            assertThat(css.winner(bar, "display", Cascade.Context.PHONE_WITHOUT_SCRIPT).value()).as(style).isEqualTo("none");
+            List<Cascade.El> icon = new ArrayList<>(bar);
+            icon.add(Cascade.El.of("svg.ico"));
+            assertThat(css.winner(icon, "display", phone).value()).as(style).isEqualTo("none");
+        }
     }
 
     private static String attribute(String tag, String name) {

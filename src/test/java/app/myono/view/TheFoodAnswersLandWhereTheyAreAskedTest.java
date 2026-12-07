@@ -52,18 +52,18 @@ class TheFoodAnswersLandWhereTheyAreAskedTest {
         }
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(
                 where(home, "pasto", true), "<form class=\"meal-form\"")))
-                .as("il pasto della home - la piega del monitor dal 27/09 - scambia il monitor della home")
+                .as("il pasto della home - nel monitor dal 27/09, sempre aperto dal 07/12 - scambia il monitor della home")
                 .contains("hx-target=\"#nutrition\"");
     }
 
     /**
-     * Dove un modulo sta sulla pagina: il suo foglio, e sulla home il pasto nella piega del monitor (27/09:
-     * «Registra un pasto deve rimanere in home col monitor come era prima»).
+     * Dove un modulo sta sulla pagina: il suo foglio, e sulla home il pasto nella casella del monitor (27/09:
+     * «Registra un pasto deve rimanere in home col monitor come era prima»; sempre aperta dal 07/12).
      */
     private static String where(String page, String id, boolean home) {
         if (home && id.equals("pasto")) {
-            String fold = TemplatePages.element(page, "<details class=\"meal-log\" id=\"pasto\"");
-            assertThat(fold).as("la piega del pasto sulla home").isNotEmpty();
+            String fold = TemplatePages.element(page, "<div class=\"meal-log\" id=\"pasto\"");
+            assertThat(fold).as("la casella del pasto sulla home").isNotEmpty();
             return fold;
         }
         return TheWeightSheetComesBackAsTypedTest.sheet(page, id);

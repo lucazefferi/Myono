@@ -26,9 +26,15 @@ class TheFoodDetailsComeFirstTest {
                 .as("prima delle calorie").isLessThan(page.indexOf("class=\"nutrition-head"))
                 .as("prima degli anelli").isLessThan(page.indexOf("class=\"macro-rings\""));
         // Dal 01/12 sotto i due comandi, come nel mock approvato (Luca: «I bottoni portalo sopra e dettagli alimentazione
-        // portalo sotto»); dal 02/11 stavano sopra («riportalo sopra i bottoni»).
-        assertThat(page.indexOf("<details class=\"nutrition-fold\"")).as("i dettagli sotto i due comandi")
-                .isGreaterThan(page.indexOf("class=\"nutrition-actions\""));
+        // portalo sotto»); dal 02/11 stavano sopra («riportalo sopra i bottoni»). Dal 07/12 fra i comandi, accanto a «Come
+        // sto andando?» e sotto la casella del pasto (Luca: «"dettagli alimentazione" che prende il posto di "registra un
+        // pasto" di prima»).
+        String actions = TemplatePages.element(page, "<div class=\"nutrition-actions\"");
+        assertThat(actions.indexOf("<details class=\"nutrition-fold\"")).as("i dettagli fra i comandi, dopo la domanda")
+                .isGreaterThan(actions.indexOf("class=\"nutrition-ask\""));
+        assertThat(actions.indexOf("class=\"nutrition-ask\"")).as("la domanda sotto la casella del pasto")
+                .isGreaterThan(actions.indexOf("<div class=\"meal-log\" id=\"pasto\""));
+        assertThat(actions.indexOf("<div class=\"meal-log\" id=\"pasto\"")).isGreaterThanOrEqualTo(0);
         assertThat(page.indexOf("class=\"nutrition-actions\"")).as("i comandi sotto gli anelli")
                 .isGreaterThan(page.indexOf("class=\"macro-rings\""));
     }

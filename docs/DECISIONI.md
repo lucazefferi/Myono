@@ -1083,6 +1083,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (12) — «In programma» entra in «Piano di allenamento», e con il check-up da fare sotto di lui una sola attività
 - 2026-12-07 (1) — Home: la pastiglia di oggi nel colore di dettaglio, e le calorie attive e basali più vicine alla mezzeria del cerchio
 - 2026-12-07 (3) — «Fatto» spariva dopo un foglio chiuso: il tasto si tiene e torna nel guscio
+- 2026-12-07 (4) — Il box dell'alimentazione: la casella del pasto sempre aperta, «Dettagli alimentazione» accanto a «Come sto andando?», «Registra un pasto passato» in fondo
 - 2026-12-06 (14) — «Piano di allenamento»: il titolo nel colore di dettaglio, la foto del calendario, e la testata della settimana è solo «Questa settimana» con le frecce, senza riquadro
 - 2026-12-04 (8) — Nelle ripetute il passo della serie grande, e il passo istantaneo che non passa ai metri fra i punti
 - 2026-12-04 (9) — Sopra i blocchi di una scheda, la leggenda dei colori
@@ -59316,3 +59317,50 @@ fino a ricaricare la pagina «Fatto» non c'era su nessun campo.
 foglio sparisce mentre ci si scrive lo riporta al campo dopo. Provato sul banco col dito (Chromium con il tocco, la vista accorciata
 come la WebView dell'iPhone): foglio aperto, si scrive, il foglio si chiude, si tocca una casella della seduta: prima «Fatto» non
 esisteva più, ora è visibile nel guscio. Prova: `TheKeyboardHasADoneButtonTest.theKeyOutlivesAClosedSheet`, vista rossa prima.
+
+## 2026-12-07 (4) — Il box dell'alimentazione: la casella del pasto sempre aperta, «Dettagli alimentazione» accanto a «Come sto andando?», «Registra un pasto passato» in fondo
+
+**Cosa c'era.** Sulla home la casella del pasto era una piega, «+ Registra un pasto», accanto a «Come sto andando?»: per scrivere un
+pasto la si apriva, e dentro c'erano la riga (foto, casella, invio), il bottone «Registra un pasto passato» e la frase «Con le
+quantità, anche a occhio.». «Dettagli alimentazione» era una tessera a tutta larghezza sotto i due comandi. E la pastiglia del piano
+diceva «Prossimo dal piano» su una riga, il pasto su un'altra, le calorie a destra e tutti i piatti sotto: alta, e a 390 punti le
+calorie rubavano lo spazio al nome («Pranzo» finiva in «P..»).
+
+**Cosa ha chiesto Luca, il 07/12, con le catture della home.** *«Box di testo, icona foto e invio sempre aperti nel box
+alimentazione, elimina le scritte sopra e sotto. Sotto bottone come sto andando e bottone "dettagli alimentazione" che prende il
+posto di "registra un pasto" di prima. Attuale comandi dettagli alimentazione diventa "registra un pasto passato"»*; poi *«Oggi dal
+piano • Pranzo (in bianco) sulla stessa riga e anteprima massimo due righe poi... Così si accorcia la pastiglia»*; e sulla prima
+cattura, con un riquadro intorno ai due bottoni: *«Dentro il box di testo, in grigio "inserisci pasto". Dettagli alimentazione si
+apre così inglobando il bottone del parere, rimanendo scritto come nel bottone»*.
+
+**Cosa si fa.**
+- **La casella è sempre aperta**: la tessera rosa è la riga stessa, foto, casella con «Inserisci pasto» in grigio (sulla home; nel
+  foglio di `/diet` resta l'esempio «O scrivi: 60g orzo, 150g pollo»), invio. Non è più una `<details>` ma un `<div id="pasto">`:
+  l'id resta, perché la barra delle azioni ci dà il fuoco e un rifiuto ci scrive la frase. Niente «+», niente frase delle quantità.
+- **Sotto, «Come sto andando?» e «Dettagli alimentazione» affiancate e alte uguali** (`--azione-cibo`). Aperta, «Dettagli
+  alimentazione» prende tutta la riga e la domanda le sta dentro in alto a sinistra, nella stessa cella della griglia; la scritta
+  della tessera resta nella metà destra, alta e scritta come da chiusa.
+- **«Registra un pasto passato» è la barra in fondo al box**, dove stava «Dettagli alimentazione», con la V. Sta fuori dal modulo
+  del pasto: ogni suo campo gli appartiene con l'attributo `form` (`pasto-modulo`), così il giorno scelto parte con il pasto scritto
+  sopra (verificato sul banco con `FormData`: scelto «Ieri», il modulo manda `when=yesterday`). Il frammento è uno,
+  `nutrition-card :: mealPast(formId)`: nel foglio di `/diet` sta nel modulo come prima, sulla home fuori.
+- **La pastiglia del piano**: «Oggi dal piano • Pranzo» su una riga, poi «600 kcal · i piatti» su due righe al massimo, con i
+  puntini.
+- **A 360 punti** la casella aveva 92 punti per scrivere e «Inserisci pasto» ne chiede 96: il bordo della tessera passa da 16 a 8.
+
+**Cosa è venuto fuori provando.** Senza script la barra del pasto passato si vedeva comunque (la sua regola, più pesante, batteva
+quella che spegne il bottone senza script) e toccarla non faceva niente: ora è spenta anche lei, e la scelta si vede sempre, come
+nel foglio. E con la riga e la colonna della domanda non scritte tutte e due, la griglia apriva una terza colonna e la tessera
+aperta finiva stretta in una sola (la cattura mandata a Luca: *«Ma che è sta merda?»*): la colonna della domanda è scritta. Infine,
+senza la stima dei pasti (la casella non c'è) la domanda era la prima dei comandi e la regola della domanda sola la allargava, e
+«Dettagli alimentazione» restava a mezza riga sotto: la domanda si allarga solo quando accanto non c'è la tessera dei dettagli.
+
+**Prove.** `APastMealTest.onTheHomeTheBarAtTheFoot` (ogni campo del giorno appartiene al modulo che esiste; rossa togliendo un
+`th:form`) e `onTheHomeItIsTheBar` (rossa sul difetto senza script, prima della correzione);
+`TheMealLogIsInTheMonitorTest.theFoldIsAtTheFootOfTheMonitor` (niente piega, «Inserisci pasto»; rossa con il segnaposto di prima);
+`TheTwoFoodActionsAreOneSizeTest` sulle regole di «Dettagli alimentazione» chiusa e aperta. Le prove della piega di prima sono
+riscritte sulla casella.
+
+**Cosa non si fa.** «Come sto andando?» resta un bottone suo dentro la tessera aperta, non diventa parte del sommario: toccarla
+chiede il parere, non chiude i dettagli.
+

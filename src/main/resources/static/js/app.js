@@ -4366,7 +4366,7 @@ window.myonoDito = (function () {
     var where = event.target;
     if (!(where instanceof HTMLElement)) return;
 
-    if (/-error$/.test(where.id) && where.closest('dialog, details.meal-log')) {
+    if (/-error$/.test(where.id) && where.closest('dialog, .meal-log')) {
       var form = where.closest('form');
       if (form) {
         form.querySelectorAll('[data-sheet-save].is-saving').forEach(function (save) {
@@ -9353,7 +9353,7 @@ window.myonoDito = (function () {
   // dito tenuto, nel gesto della barra. Il «+» batte ancora.
   var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon';
   var CLASSES = ['is-tapped', 'is-tapped-icon', 'is-tapped-card'];
-  var ICON = 'svg, .ico, .meal-log-plus, .session-detail-mark, .box-ask-icon, .record-ico, '
+  var ICON = 'svg, .ico, .session-detail-mark, .box-ask-icon, .record-ico, '
       + '.event-row-edit, .memory-row-edit';
   var ICON_MAX = 64;
   var SAFETY_MS = 800;
@@ -11126,7 +11126,7 @@ document.addEventListener('toggle', function (event) {
  * schermata così con la tastiera già aperta, pronta per scrivere»).
  *
  * Su iPhone la tastiera si apre solo per un fuoco dato dentro al tocco: una pagina che arriva dopo non la apre più. Quindi,
- * nel tocco: sulla Home la piega del pasto si apre e la casella prende il fuoco subito; dalle altre due pagine della barra il
+ * nel tocco: sulla Home la casella del pasto (sempre aperta dal 07/12) prende il fuoco subito; dalle altre due pagine della barra il
  * fuoco va a una casella di passaggio fuori dallo schermo - la tastiera si apre - e la Home arriva senza ricaricare
  * (myonoVersoLaHome), poi il fuoco passa alla casella del pasto. Da ogni altra pagina la Home si carica intera, e la casella
  * prende il fuoco all'arrivo: su Android la tastiera si apre, su iPhone si tocca la casella.
@@ -11141,8 +11141,6 @@ document.addEventListener('toggle', function (event) {
   }
 
   function apri(campo) {
-    var piega = document.getElementById('pasto');
-    if (piega && piega.tagName === 'DETAILS') piega.open = true;
     var caselle = document.getElementById('macro-oggi');
     if (caselle) caselle.scrollIntoView({ block: 'start', behavior: 'instant' });
     campo.focus({ preventScroll: true });
@@ -11255,7 +11253,7 @@ document.addEventListener('toggle', function (event) {
   }
 
   function dalPasto(elemento) {
-    return !!(elemento && elemento.closest && elemento.closest('details#pasto form.meal-form'));
+    return !!(elemento && elemento.closest && elemento.closest('#pasto form.meal-form'));
   }
 
   document.addEventListener('htmx:beforeRequest', function (event) {
@@ -11279,7 +11277,8 @@ document.addEventListener('toggle', function (event) {
    * della risposta, prima che entri. Riaperte dopo, la carta entrava piu' corta, il browser spostava la pagina per tenere ferma
    * quella sotto, e alla riapertura la vista scendeva di 700 punti (misurato: un pasto tolto con «Dettagli alimentazione»
    * aperto). Aperte da qui e non da un tocco dentro di loro, la regola che inquadra una piega aperta non le insegue.
-   * Tranne la piega del pasto dopo un pasto riuscito: quella si chiude, e la vista resta ferma sui numeri (qui sopra).
+   * La casella del pasto dal 07/12 non è una piega: è sempre aperta, e dopo un pasto riuscito la vista resta ferma sui numeri
+   * (qui sopra).
    */
   function chiave(piega) {
     return piega.id ? '#' + piega.id : (piega.classList.length ? '.' + piega.classList[0] : null);
@@ -11299,7 +11298,7 @@ document.addEventListener('toggle', function (event) {
     var pasto = dalPasto(dettagli.requestConfig && dettagli.requestConfig.elt);
     allaCarta = pasto;
     var aperte = Array.prototype.map.call(vecchia.querySelectorAll('details[open]'), chiave)
-      .filter(function (k) { return !!k && !(pasto && k === '#pasto'); });
+      .filter(function (k) { return !!k; });
     if (!aperte.length) return;
     var stampo = document.createElement('template');
     stampo.innerHTML = dettagli.serverResponse;
