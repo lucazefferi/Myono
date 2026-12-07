@@ -1348,6 +1348,10 @@ informativo senza vendor lock-in.
 > modifica e cancella, «Crea un piano» e «Fissa una gara o un evento». **Con il check-up da fare le attività sotto sono una**:
 > fatto il check-up, tornano due. Supera la testata del [v4.328] e i posti «in «In programma»» dei passaggi qui sopra
 > (`docs/DECISIONI.md`, 2026-12-06 (12)).
+> **[v4.741] (2026-12-07)** **La pastiglia della carta «Oggi» è nel colore di dettaglio**: la sua «Oggi», e la tinta della
+> foto (il principale a sinistra, il dettaglio sulla foto: prima il contrario); e **in «Bruciate» le
+> calorie attive e basali sono più vicine alla mezzeria del cerchio**: rientrano del 6% dell'altezza della riga, dove prima
+> stavano sui bordi del cerchio (`docs/DECISIONI.md`, 2026-12-07 (1)).
 > **[v4.740] (2026-12-06)** **«Piano di allenamento» ha il titolo nel colore di dettaglio** (era bianco) **e nell'angolo la
 > foto del calendario**, non più il cronometro; **la testata della settimana è solo la tessera del nome con le frecce, senza
 > riquadro** (alta 36, era 136): niente «La settimana», «Il mese» e
