@@ -36,15 +36,16 @@ import app.myono.dto.MealLogged;
  * ({@code nutrition-card :: mealForm}), così la foto, il segnaposto, la X, il limite del testo e i bersagli di
  * htmx non possono andare per due strade.
  *
- * <p>La piega si apre da sola quando c'è da leggere: il rifiuto di un pasto (senza script dal flash, con lo
- * script la frase arriva nel suo posto dentro alla piega aperta) e il parere sul piatto appena registrato, che
- * sulla home sta nella piega e non sopra ai pasti.
+ * <p><b>Dal 07/12 non è più una piega: la casella è sempre aperta</b> (Luca, con la cattura della piega aperta: <i>«Box di
+ * testo, icona foto e invio sempre aperti nel box alimentazione, elimina le scritte sopra e sotto»</i>). Niente riga «+
+ * Registra un pasto», niente frase delle quantità: la tessera rosa è la riga, con «Inserisci pasto» in grigio nella
+ * casella. Il rifiuto di un pasto arriva nel suo posto sotto la riga, con o senza script.
  */
 class TheMealLogIsInTheMonitorTest {
 
-    /** La piega del pasto, dal suo tag d'apertura alla chiusura. */
+    /** La casella del pasto, dal suo tag d'apertura alla chiusura. */
     private static String fold(String page) {
-        return TemplatePages.element(page, "<details class=\"meal-log\"");
+        return TemplatePages.element(page, "<div class=\"meal-log\" id=\"pasto\"");
     }
 
     private static String opening(String element) {
@@ -52,16 +53,20 @@ class TheMealLogIsInTheMonitorTest {
     }
 
     @Test
-    @DisplayName("sulla home la piega è in fondo alla carta delle cifre, chiusa; niente + sulla riga e niente foglio")
+    @DisplayName("sulla home la casella è nella carta delle cifre, sempre aperta: niente riga da aprire, niente + e niente foglio")
     void theFoldIsAtTheFootOfTheMonitor() throws Exception {
         String main = new HomePages().render(Map.of());
 
         String today = TemplatePages.element(main, "<section class=\"nutrition-today\"");
         String fold = fold(today);
-        assertThat(fold).as("la piega dentro alla carta delle cifre").isNotEmpty();
+        assertThat(fold).as("la casella dentro alla carta delle cifre").isNotEmpty();
         assertThat(today.indexOf("class=\"macro-rings\"")).isPositive().as("sotto gli anelli").isLessThan(today.indexOf("class=\"meal-log\""));
-        assertThat(opening(fold)).contains("id=\"pasto\"").doesNotContain(" open");
-        assertThat(TemplatePages.element(fold, "<summary")).contains("class=\"meal-log-plus\"").contains("Registra un pasto");
+        assertThat(today).as("non è più una piega (07/12)").doesNotContain("<details class=\"meal-log\"");
+        assertThat(fold).doesNotContain("<summary").doesNotContain("meal-log-plus").doesNotContain("Registra un pasto<");
+        assertThat(opening(TemplatePages.element(fold, "<input type=\"text\" name=\"meal\"")))
+                .as("in grigio nella casella (Luca, 07/12: «Dentro il box di testo, in grigio \"inserisci pasto\"»)")
+                .contains("placeholder=\"Inserisci pasto\"").contains("aria-label=\"Inserisci pasto\"");
+        assertThat(fold).as("niente scritte sotto").doesNotContain("meal-help").doesNotContain("class=\"meal-past");
 
         assertThat(main).as("la riga «Alimentazione» non c'è più (Luca, 29/09)").doesNotContain("nutrition-door");
         assertThat(main).as("sulla home il pasto non è più un foglio").doesNotContain("<dialog class=\"checkin-dialog\" id=\"pasto\"");
@@ -79,7 +84,7 @@ class TheMealLogIsInTheMonitorTest {
                 .contains("hx-swap=\"outerHTML\"").contains("hx-indicator=\"#meal-status\"")
                 .contains("hx-disabled-elt=\"find .meal-send, find .meal-analyse\"");
         assertThat(form).contains("name=\"back\" value=\"/dashboard\"").contains("id=\"pasto-error\"")
-                .contains("id=\"meal-status\"").contains("Con le quantità, anche a occhio.")
+                .contains("id=\"meal-status\"")
                 .as("la frase del costo è tolta (Luca, 16/11: «limita quel testo dalla sezione inserire nuovo pasto»)")
                 .doesNotContain("Ogni pasto registrato usa una interazione AI");
 
@@ -93,30 +98,31 @@ class TheMealLogIsInTheMonitorTest {
         assertThat(row).containsPattern("<input type=\"file\" id=\"meal-photo\" name=\"photo\" accept=\"image/\\*\" multiple[^>]*>");
         String text = opening(TemplatePages.element(row, "<input type=\"text\" name=\"meal\""));
         assertThat(text).as("il nome della foto nel segnaposto, il valore vuoto: viaggia al modello come parole")
-                .contains("data-chosen-name").contains("placeholder=\"O scrivi:").doesNotContainPattern("value=\"[^\"]");
+                .contains("data-chosen-name").contains("placeholder=\"Inserisci pasto\"").doesNotContainPattern("value=\"[^\"]");
         assertThat(TemplatePages.element(row, "<button type=\"button\" class=\"meal-photo-clear\""))
                 .as("la X grigia: non spedisce, nascosta finché non c'è una foto").contains("data-chosen-clear").contains(" hidden");
         assertThat(form).containsPattern("<button class=\"btn btn-primary meal-analyse\" type=\"submit\" hidden");
     }
 
     @Test
-    @DisplayName("si apre da sola con il rifiuto di un pasto (con le parole scritte) e con ?pasto")
+    @DisplayName("il rifiuto di un pasto torna nella casella con le parole scritte; quello degli obiettivi no")
     void itOpensWhenThereIsSomethingToRead() throws Exception {
         String refused = new HomePages().render(Map.of("nutritionError", "nutrition.error.providerDown",
                 "nutritionSheet", "pasto", "mealTyped", "pasta al pomodoro"));
         String fold = fold(refused);
-        assertThat(opening(fold)).contains(" open");
         assertThat(TemplatePages.element(fold, "<div id=\"pasto-error\""))
                 .containsPattern("<p class=\"alert alert-error\" data-arrive-here>Non è stato possibile fare la stima");
         assertThat(fold).contains("value=\"pasta al pomodoro\"");
 
-        assertThat(opening(fold(new HomePages().render(Map.of(), "pasto", "true")))).as("?pasto, senza script").contains(" open");
-        assertThat(opening(fold(new HomePages().render(Map.of("nutritionError", "nutrition.targets.error.range",
-                "nutritionSheet", "obiettivi"))))).as("un rifiuto degli obiettivi non la apre").doesNotContain(" open");
+        assertThat(fold(new HomePages().render(Map.of(), "pasto", "true"))).as("?pasto, senza script").isNotEmpty();
+        String targets = fold(new HomePages().render(Map.of("nutritionError", "nutrition.targets.error.range",
+                "nutritionSheet", "obiettivi")));
+        assertThat(targets).as("un rifiuto degli obiettivi non scrive nella casella").doesNotContain("alert-error")
+                .doesNotContainPattern("name=\"meal\"[^>]*value=\"[^\"]");
     }
 
     @Test
-    @DisplayName("con lo script: un pasto riuscito chiude la piega del monitor scambiato, il rifiuto arriva nel suo posto della piega")
+    @DisplayName("con lo script: un pasto riuscito torna con la casella vuota, il rifiuto arriva nel suo posto della casella")
     void withAScriptTheAnswersLandInTheFold() throws Exception {
         BodyPages.Food food = new BodyPages.Food();
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.ok());
@@ -125,7 +131,7 @@ class TheMealLogIsInTheMonitorTest {
         String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
         // Fino al 02/10 restava aperta, con il parere del coach sul pasto sotto al modulo: tolto (Luca, «Elimina questo
         // commento automatico che parte a ogni caricamento di un pasto»). Il pasto è nelle cifre sopra.
-        assertThat(opening(fold(card))).doesNotContain(" open");
+        assertThat(fold(card)).doesNotContainPattern("name=\"meal\"[^>]*value=\"[^\"]");
         assertThat(card).doesNotContain("meal-advice");
 
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
@@ -137,7 +143,7 @@ class TheMealLogIsInTheMonitorTest {
     }
 
     @Test
-    @DisplayName("senza script il pasto torna sulla home: riuscito sul monitor, respinto sulla piega con la frase")
+    @DisplayName("senza script il pasto torna sulla home: riuscito sul monitor, respinto sulla casella con la frase")
     void withoutAScriptItComesBackToTheFold() {
         BodyPages.Food food = new BodyPages.Food();
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.ok());
@@ -152,13 +158,13 @@ class TheMealLogIsInTheMonitorTest {
     }
 
     @Test
-    @DisplayName("senza modello niente piega")
+    @DisplayName("senza modello niente casella, e niente pasto passato")
     void withoutTheModelNoFold() throws Exception {
         HomePages home = new HomePages();
         when(home.nutrition.isEstimateAvailable()).thenReturn(false);
         String main = home.render(Map.of());
         assertThat(fold(main)).isEmpty();
-        assertThat(main).doesNotContain("nutrition-door");
+        assertThat(main).doesNotContain("nutrition-door").doesNotContain("class=\"meal-past");
     }
 
     /**
@@ -179,31 +185,24 @@ class TheMealLogIsInTheMonitorTest {
                 BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()), "pasto");
         assertThat(TemplatePages.element(sheet, "<div class=\"meal-row-fields\""))
                 .as("nel foglio la riga senza l'invio: il salva sta in fondo").doesNotContain("meal-send");
+        assertThat(sheet).as("nel foglio il segnaposto con l'esempio, e la frase delle quantità").contains("placeholder=\"O scrivi:")
+                .contains("meal-help");
     }
 
     /**
-     * La grafica, chiesta alla cascata sulla catena vera: il {@code +} disegnato come la casa lo disegna, la riga
-     * alta 44; la macchina fotografica e l'invio con la regola comune dei bottoni (metallo bombato, fianco da quattro),
-     * l'invio pieno nell'accento; con e senza script.
+     * La grafica, chiesta alla cascata sulla catena vera: la macchina fotografica e l'invio con la regola comune dei
+     * bottoni (metallo bombato, fianco da quattro), l'invio pieno nell'accento; con e senza script.
      */
     @Test
-    @DisplayName("la grafica: il + della casa in una riga da 44, la macchina fotografica e l'invio bottoni della casa")
+    @DisplayName("la grafica: la macchina fotografica e l'invio bottoni della casa")
     void theHouseSigns() throws IOException {
         List<Cascade.El> fold = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                "section.nutrition-today", "details#pasto.meal-log");
-        List<Cascade.El> summary = with(fold, "summary");
-        List<Cascade.El> plus = with(summary, "span.meal-log-plus");
+                "section.nutrition-today", "div.nutrition-actions", "div#pasto.meal-log");
         List<Cascade.El> row = with(with(with(fold, "form.meal-form"), "div.meal-log-body"), "div.meal-row-fields");
         List<Cascade.El> camera = with(row, "label.meal-photo");
         List<Cascade.El> send = with(row, "button.meal-send");
         Cascade dark = Cascade.app();
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(Cascade.px(dark.winner(summary, "min-height", where))).as("la riga da 44").isGreaterThanOrEqualTo(44);
-            assertThat(Cascade.px(dark.winner(plus, "font-size", where))).as("il glifo non si vede").isZero();
-            for (String bar : List.of("::before", "::after")) {
-                assertThat(dark.winner(plus, "background", where, bar).value()).as(bar).isEqualTo("currentColor");
-                assertThat(dark.winner(plus, "margin", where, bar).value()).as(bar).isEqualTo("auto");
-            }
             assertThat(dark.winner(row, "display", where).value()).isEqualTo("flex");
             for (List<Cascade.El> button : List.of(camera, send)) {
                 assertThat(Cascade.px(dark.winner(button, "width", where))).as("%s", button).isEqualTo(44);
@@ -230,23 +229,5 @@ class TheMealLogIsInTheMonitorTest {
             n++;
         }
         return n;
-    }
-
-    /**
-     * Aperta o chiusa, la tessera «Registra un pasto» tiene la scritta ferma e cambia solo il segno (Luca, 29/09, con lo
-     * screenshot: «quando aperto la scritta cambia spaziatura e si estende a sinistra»): il binario delle pieghe aperte
-     * (bordo e rientro a sinistra, titolo con margine negativo) la spostava. Il segno: «+» chiuso, V rovesciata (il chevron delle altre pieghe) aperto.
-     */
-    @Test
-    @DisplayName("aperta, la testata non si sposta: niente binario, e il + diventa una V rovesciata")
-    void theOpenSummaryStaysPut() throws IOException {
-        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
-                .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).contains(".nutrition-actions > .meal-log[open] { padding-left: 16px; border-left: 1px solid transparent; }")
-                .contains(".nutrition-actions > .meal-log[open] > summary { margin-left: 0; padding-left: 0; }");
-        int at = css.indexOf(".nutrition-actions > .meal-log[open] .meal-log-plus::after {");
-        assertThat(at).as("la V rovesciata").isPositive();
-        assertThat(css.substring(at, css.indexOf('}', at))).contains("display: block").contains("rotate(-135deg)").doesNotContain("clip-path");
-        assertThat(css).contains(".nutrition-actions > .meal-log[open] .meal-log-plus::before { display: none; }");
     }
 }

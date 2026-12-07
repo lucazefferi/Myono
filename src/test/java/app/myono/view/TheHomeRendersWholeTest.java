@@ -327,12 +327,13 @@ public class TheHomeRendersWholeTest {
     /**
      * <b>Senza script, un pasto rifiutato dalla home torna sulla home, dove è stato scritto</b> (taglio 6, 26/09;
      * dal 27/09 con il monitor intero sulla home, e il pasto di nuovo nella piega in fondo alle sue cifre -
-     * «Registra un pasto deve rimanere in home col monitor come era prima»). Un rifiuto torna nella piega
+     * «Registra un pasto deve rimanere in home col monitor come era prima»; dal 07/12 una casella sempre aperta).
+     * Un rifiuto torna nella casella
      * aperta con le parole scritte e la frase dentro, non su /diet e non in cima al monitor. Il giro intero: il
      * controller vero, il suo redirect e il suo flash, la home resa con quel flash.
      */
     @Test
-    @DisplayName("senza script, un pasto rifiutato dalla home torna nella piega del monitor, aperta, con le parole scritte")
+    @DisplayName("senza script, un pasto rifiutato dalla home torna nella casella del monitor, con le parole scritte")
     void aRefusedMealFromTheHomeComesBackInItsSheet() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
         when(nutrition.dayOfMeal(eq(ATHLETE), any(), any())).thenReturn(LocalDate.of(2026, 9, 25));
@@ -346,8 +347,7 @@ public class TheHomeRendersWholeTest {
         assertThat(view).isEqualTo("redirect:/dashboard?pasto=true#pasto");
         String main = home(new java.util.HashMap<String, Object>(redirect.getFlashAttributes()));
 
-        String fold = TemplatePages.element(main, "<details class=\"meal-log\" id=\"pasto\"");
-        assertThat(fold.substring(0, fold.indexOf('>'))).as("la piega del pasto, aperta dal server").contains(" open");
+        String fold = TemplatePages.element(main, "<div class=\"meal-log\" id=\"pasto\"");
         assertThat(fold).as("con la frase dentro, dove si guarda")
                 .containsPattern("<p class=\"alert alert-error\"[^>]*data-arrive-here");
         assertThat(fold).contains("value=\"un piatto di qualcosa\"");
@@ -359,17 +359,17 @@ public class TheHomeRendersWholeTest {
 
     /**
      * Niente frase del coach sotto a un pasto appena registrato, dal 02/10: la scriveva il modello a ogni pasto, e
-     * Luca l'ha tolta per il costo. Un flash rimasto da prima del deploy non la rimette, e non apre la piega.
+     * Luca l'ha tolta per il costo. Un flash rimasto da prima del deploy non la rimette, e la casella resta vuota.
      */
     @Test
-    @DisplayName("senza script, un pasto registrato non porta nessuna frase del coach, e la piega resta chiusa")
+    @DisplayName("senza script, un pasto registrato non porta nessuna frase del coach, e la casella resta vuota")
     void aMealBringsNoSentenceOfTheCoach() throws Exception {
         when(nutrition.isEstimateAvailable()).thenReturn(true);
 
         String main = home(java.util.Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
 
-        String fold = TemplatePages.element(main, "<details class=\"meal-log\" id=\"pasto\"");
-        assertThat(fold.substring(0, fold.indexOf('>'))).doesNotContain(" open");
+        String fold = TemplatePages.element(main, "<div class=\"meal-log\" id=\"pasto\"");
+        assertThat(fold).isNotEmpty().doesNotContain("alert-error").doesNotContainPattern("name=\"meal\"[^>]*value=\"[^\"]");
         assertThat(main).doesNotContain("Buon piatto: tante proteine.");
     }
 

@@ -244,7 +244,7 @@ class GalassiaTest {
         java.util.List<Cascade.El> nutrition = Cascade.chain(root, "body", "main.app-shell", "section.nutrition-today",
                 "div.nutrition-actions");
         java.util.List<Cascade.El> meal = new java.util.ArrayList<>(nutrition);
-        meal.add(Cascade.El.of("details.meal-log"));
+        meal.add(Cascade.El.of("div.meal-log"));
         java.util.List<Cascade.El> ask = new java.util.ArrayList<>(nutrition);
         ask.add(Cascade.El.of("div.nutrition-ask"));
         for (java.util.Map.Entry<String, java.util.List<Cascade.El>> fill : fills.entrySet()) {

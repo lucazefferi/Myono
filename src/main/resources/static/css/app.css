@@ -7149,7 +7149,6 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .manual-entry-plus,
 .agenda-add,
 .story-plus,
-.meal-log-plus,
 .page-top-plus {
   position: relative;
   font-size: 0;
@@ -7158,7 +7157,6 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .manual-entry-plus::before, .manual-entry-plus::after,
 .agenda-add::before, .agenda-add::after,
 .story-plus::before, .story-plus::after,
-.meal-log-plus::before, .meal-log-plus::after,
 .page-top-plus::before, .page-top-plus::after {
   content: "";
   position: absolute;
@@ -7176,8 +7174,6 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .agenda-add::after { width: 1.8px; height: 10px; }
 .story-plus::before { width: 17px; height: 2.4px; }
 .story-plus::after { width: 2.4px; height: 17px; }
-.meal-log-plus::before { width: 16px; height: 2px; }
-.meal-log-plus::after { width: 2px; height: 16px; }
 .page-top-plus { display: block; width: 20px; height: 20px; }
 .page-top-plus::before { width: 18px; height: 2.2px; }
 .page-top-plus::after { width: 2.2px; height: 18px; }
@@ -8976,11 +8972,19 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   background: color-mix(in srgb, var(--accent-2) 14%, transparent); color: var(--accent-2-text); }
 .nutrition-next-ico .ico { display: block; width: 20px; height: 20px; }
 .nutrition-next-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 0; min-width: 0; }
+/* L'occhiello e il pasto sulla stessa riga, il pasto in bianco; i piatti su due righe al più, poi i puntini (07/12, Luca: «Oggi
+   dal piano • Pranzo (in bianco) sulla stessa riga e anteprima massimo due righe poi... Così si accorcia la pastiglia»). Un nome
+   lungo si taglia lui, non l'occhiello. */
+.nutrition-next-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.nutrition-next-head > .nutrition-next-eyebrow,
+.nutrition-next-dot { flex: 0 0 auto; }
+.nutrition-next-dot { font-size: 11px; color: var(--accent-2-text); }
+.nutrition-next-head > .nutrition-next-meal { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .nutrition-next-eyebrow { font-family: var(--cond); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-2-text); }
 .nutrition-next-meal { font-size: 15px; color: var(--ink); }
 .nutrition-next-at { white-space: nowrap; }
-.nutrition-next-dishes { font-size: 13px; color: var(--mut); }
-.nutrition-next-kcal { flex: 0 0 auto; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.nutrition-next-dishes { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 13px; color: var(--mut); }
+.nutrition-next-kcal { color: var(--ink); white-space: nowrap; }
 
 /* Inside the head the explainer is a row, not a card heading. */
 .nutrition-explain > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -13342,8 +13346,7 @@ details.card-fold:not(.card)[open],
 details.explain[open],
 details.diet-alt[open],
 details.session-when[open],
-details.goal-fold[open],
-details.meal-log[open] {
+details.goal-fold[open] {
   padding-left: 16px;
   border-left: 2px solid var(--accent-line);
 }
@@ -13351,8 +13354,7 @@ details.card-fold:not(.card)[open] > summary,
 details.explain[open] > summary,
 details.diet-alt[open] > summary,
 details.session-when[open] > summary,
-details.goal-fold[open] > summary,
-details.meal-log[open] > summary {
+details.goal-fold[open] > summary {
   /*
     Il titolo torna dov'era e il suo testo si incolonna con il contenuto.
 
@@ -18080,8 +18082,32 @@ input.meal-past-date { margin: 8px 0 0; }
     white-space: nowrap;
   }
 }
+/* SULLA HOME UNA BARRA IN FONDO AL BOX (07/12, Luca: «Attuale comandi dettagli alimentazione diventa "registra un pasto
+   passato"»): la tessera di «Dettagli alimentazione» com'era, la scritta centrata con la V che apre, e dentro la scelta. Il
+   bottone non ha la faccia dei bottoni: e' la tessera a esserlo, come il sommario di una piega. */
+.meal-past.is-bar { margin: 0; padding: 0 16px; }
+.meal-past.is-bar .btn.meal-past-toggle {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.meal-past.is-bar .meal-past-toggle > .ico { display: none; }
+.meal-past.is-bar.is-open .nutrition-fold-v { transform: translateY(2px) rotate(225deg); }
+.meal-past.is-bar .meal-past-choice { margin: 0 0 16px; }
 @media (scripting: none) {
-  .btn.meal-past-toggle { display: none; }
+  /* Anche la barra della home, che la regola sopra rende flex con piu' peso (07/12). */
+  .btn.meal-past-toggle,
+  .meal-past.is-bar .btn.meal-past-toggle { display: none; }
+  .meal-past.is-bar .meal-past-choice { margin-top: 16px; }
   .meal-past-pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -18106,30 +18132,14 @@ input.meal-past-date { margin: 8px 0 0; }
    pulito e senza il bollo pieno che aveva (i segni «mai un bollo pieno»), che aprendo diventa un −; la
    macchina fotografica e l'invio con la regola comune dei bottoni (metallo bombato, sei pixel), l'invio pieno
    nell'accento. Sulla home il + della riga «Alimentazione» non c'e' piu': era il secondo modo della stessa
-   cosa. */
+   cosa. DAL 07/12 NON E' PIU' UNA PIEGA: la riga e' sempre aperta, senza «+ Registra un pasto» sopra e senza la frase delle
+   quantita' sotto (Luca: «Box di testo, icona foto e invio sempre aperti nel box alimentazione, elimina le scritte sopra e
+   sotto»); il + e il suo binario sono usciti dal foglio di stile. */
 .meal-log { margin: 0; }
-.meal-log > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--cond);
-  font-size: 13px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.meal-log > summary::-webkit-details-marker { display: none; }
-.meal-log > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Venti di scatola, come i segni; le barre sono quelle del gruppo «Il "+" dentro a un cerchio: disegnato,
-   non scritto». Aperta, sulla home il segno diventa una V rovesciata (piu' sotto); altrove la barra verticale se ne va. */
-.meal-log-plus { display: block; flex: 0 0 20px; width: 20px; height: 20px; color: var(--accent-text); }
-.meal-log[open] .meal-log-plus::after { display: none; }
-/* Il corpo: la riga, poi «Analizza foto» quando c'e' una foto, il come e il costo. Sotto, lo spazio per il
-   fianco da quattro dei bottoni della riga. */
+/* Il corpo: la riga, poi «Analizza foto» quando c'e' una foto. Sotto, lo spazio per il fianco da quattro dei bottoni della
+   riga. Dal 07/12 sulla home la riga e' tutta la tessera, sempre aperta (nutrition-card): sedici sopra e sotto. */
 .meal-log-body { padding: 4px 0 8px; }
+.nutrition-actions > .meal-log .meal-log-body { padding: 16px 0; }
 .meal-log .meal-analyse { margin: 16px 0 0; }
 /* L'invio: tondo, 44, come quello della chat. La materia - la faccia bombata, il taglio, il fianco - e il
    pieno nell'accento vengono dalla regola comune dei bottoni (button[class], button.meal-send). */
@@ -18524,7 +18534,7 @@ label.error-page-menu {
 .nutrition-today > .nutrition-next,
 .nutrition-today > .nutrition-meals,
 .nutrition-today > .nutrition-more .record-tile,
-.nutrition-today > .nutrition-fold,
+.nutrition-today > .meal-past.is-bar,
 .nutrition-actions > *,
 .nutrition-actions > #nutrition-coach > .box-comment,
 .next-workout .week-cycle,
@@ -19003,7 +19013,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-head,
 #nutrition[data-on-home] > .nutrition-today > .macro-rings,
 #nutrition[data-on-home] > .nutrition-today > .nutrition-next,
-#nutrition[data-on-home] > .nutrition-today > .nutrition-fold,
+#nutrition[data-on-home] > .nutrition-today > .meal-past.is-bar,
 #nutrition[data-on-home] > .nutrition-today > .nutrition-actions { margin-inline: 16px; }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-head { margin-top: 0; }
 /* Dentro alla cornice le tre caselle degli anelli hanno 32 punti in meno: otto fra le caselle, e sotto i 375 il nome a 13
@@ -19292,7 +19302,32 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    carta con la padella dove erano prima: con il margine dei pasti (18) il nome dei sette giorni si tagliava a 390. */
 /* La carta con la padella e' la testata di «Alimentazione» e non si apre (02/11): niente mano sulla testata. */
 .nutrition-details > .card-head { cursor: default; }
-.nutrition-today > .nutrition-fold { padding: 0 8px; }
+.nutrition-actions > .nutrition-fold { padding: 0 8px; }
+/* Chiusa, dal 07/12 la tessera sta accanto a «Come sto andando?», alta quanto lei, con la scritta della domanda: 15 punti. */
+.nutrition-actions > .nutrition-fold:not([open]) > .nutrition-fold-sum { min-height: var(--azione-cibo); font-size: 15px; line-height: 1.25; }
+/* APERTA INGLOBA «COME STO ANDANDO?» (07/12, Luca con il riquadro sulla cattura: «Dettagli alimentazione si apre così inglobando
+   il bottone del parere, rimanendo scritto come nel bottone»). La tessera prende tutta la riga dei due e la domanda le sta sopra,
+   nella stessa cella, otto punti dentro al suo filo; la scritta della tessera resta nella metà destra, dov'era da chiusa, e
+   alta quanto la domanda. La riga e' scritta: la seconda dopo la casella del pasto, la prima senza. Il parere, quando c'e',
+   viene dopo. */
+.nutrition-actions:has(> .nutrition-fold[open]) > :is(.nutrition-ask, .nutrition-fold) { grid-row: 1; }
+.nutrition-actions:has(> .meal-log):has(> .nutrition-fold[open]) > :is(.nutrition-ask, .nutrition-fold) { grid-row: 2; }
+/* La colonna scritta anche lei: con la riga scritta e la colonna libera la griglia non trova una cella vuota e ne apre una terza
+   (vista nel banco: la tessera stretta in una colonna, la domanda in una nuova). */
+.nutrition-actions:has(> .nutrition-fold[open]) > .nutrition-ask {
+  grid-column: 1;
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  margin: 8px 0 0 8px;
+}
+.nutrition-actions > .nutrition-fold[open] > .nutrition-fold-sum {
+  justify-content: space-between;
+  min-height: var(--azione-cibo);
+  margin: 8px 0 16px calc((100% + 16px) / 2 + 8px);
+  font-size: 15px;
+  line-height: 1.25;
+}
 .nutrition-fold > .nutrition-fold-sum {
   display: flex;
   align-items: center;
@@ -19389,7 +19424,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* Le due azioni affiancate: a sinistra «Registra un pasto» pieno nell'accento, a destra «Come sto andando finora?»; sotto,
    a tutta larghezza, il parere del coach quando c'e' o mentre lo scrive (dal 30/09: «deve rimanere per poterlo ripremere e il
    box deve rimanere sotto espandibile»). Con la piega dei pasti aperta, la piega prende la riga. Sulla pagina del cibo il
-   pasto si registra da un foglio e il bottone resta solo, a tutta larghezza. */
+   pasto si registra da un foglio e il bottone resta solo, a tutta larghezza. Dal 07/12 sulla home la casella del pasto e'
+   sempre aperta, a tutta larghezza in cima, e le due affiancate sono «Come sto andando?» e «Dettagli alimentazione». */
 /* align-items: stretch dal 02/11 (Luca, con le due tessere di altezze diverse: «Devono essere grandi uguali»): a 360 punti una
    delle due scritte va a capo, e l'altra la segue. Fino ad allora era start, perche' il parere del coach stava accanto e
    «Registra un pasto» si allungava a riempire il vuoto (29/09); il parere sta sotto, a tutta larghezza, dal 30/09. */
@@ -19405,11 +19441,12 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   gap: 16px;
   align-items: stretch;
 }
-/* Stirate, le due tessere tengono la scritta in mezzo: il pasto con il sommario alto quanto la tessera (la domanda e' centrata
-   nella sua regola, sotto). */
-.nutrition-actions > .meal-log:not([open]) > summary { min-height: 100%; }
-.nutrition-actions > .nutrition-ask:first-child,
-.nutrition-actions > .meal-log[open] { grid-column: 1 / -1; }
+/* A tutta larghezza: la domanda quando e' sola (su /diet, e sulla home senza la stima dei pasti accanto a «Dettagli
+   alimentazione» resta affiancata), la casella del pasto, e «Dettagli alimentazione» aperta (07/12). La domanda e' centrata
+   nella sua regola, sotto. */
+.nutrition-actions > .nutrition-ask:first-child:not(:has(~ .nutrition-fold)),
+.nutrition-actions > .meal-log,
+.nutrition-actions > .nutrition-fold[open] { grid-column: 1 / -1; }
 /* «Come sto andando finora?» e' piena nel colore di dettaglio della tavolozza (`--accent-2`, il 10% del 60/30/10: il ciano
    del rosa, il ghiaccio del viola, il blu del verde), come «Registra un pasto» accanto e' piena nel principale (Luca, 14/10,
    con la cattura della home: «Bottone come sto andando finora color dettaglio», due volte). Era il nero all'80% delle cifre,
@@ -19439,29 +19476,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-actions > #nutrition-coach > .box-comment { grid-column: 1 / -1; margin: 0; padding: 16px 16px; border: 0; }
 .nutrition-actions > #nutrition-coach > .box-comment.is-empty { display: none; }
 .nutrition-actions > .meal-log { padding: 0 16px; --solid: var(--accent); background: var(--accent); border-color: transparent; }
-/* «Registra un pasto»: il segno in alto, la scritta in basso, come nel mock; aperta, il segno e la scritta sulla riga. */
-.nutrition-actions > .meal-log > summary {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  min-height: var(--azione-cibo);
-  padding: 16px 0;
-  /* Scritta come la domanda accanto, minuscolo, 15 punti e in grassetto (Luca, 28/10: «Anche registra un pasto in
-     minuscolo, mantieni grassetto per i bottoni interagibili»; il grassetto dal 14/10). Era il maiuscolo spaziato dei
-     sommari a 12,5: due bottoni affiancati con due voci diverse. */
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--on-accent);
-}
-/* Aperta o chiusa la testata e' la stessa: stesso rientro, stesso passo, la scritta ferma dov'era (Luca, 29/09, con lo
-   screenshot: «quando aperto la scritta cambia spaziatura e si estende a sinistra»). Era il binario delle pieghe aperte
-   (bordo a sinistra e titolo con margine negativo) a spostarla: qui la tessera ha il suo filo e non ne vuole un secondo. */
-.nutrition-actions > .meal-log[open] { padding-left: 16px; border-left: 1px solid transparent; }
-.nutrition-actions > .meal-log[open] > summary { margin-left: 0; padding-left: 0; }
+/* Sui telefoni da 360 la casella sempre aperta ha 92 punti per scrivere, e «Inserisci pasto» ne chiede 96: si tagliava in
+   «Inserisci past» (07/12, nel banco). Otto punti di bordo invece di sedici le danno lo spazio. */
+@media (max-width: 374px) { .nutrition-actions > .meal-log { padding: 0 8px; } }
 /* Il velo dell'accento sulla testata, dall'angolo in alto a sinistra, come il mock. */
 .nutrition-today > .nutrition-head {
   background:
@@ -19503,24 +19520,11 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-row-go { display: block; flex: 0 0 auto; width: 18px; height: 18px; margin-right: 8px; color: var(--accent-text); }
 .nutrition-row-go .ico { display: block; width: 18px; height: 18px; }
 
-.nutrition-actions > .meal-log .meal-log-plus { color: inherit; }
-/* Cambia solo il segno: «+» per inserire, una V rovesciata (il chevron delle altre pieghe) per chiudere. Stessa scatola da venti, stesso posto. */
-.nutrition-actions > .meal-log[open] .meal-log-plus::before { display: none; }
-.nutrition-actions > .meal-log[open] .meal-log-plus::after {
-  display: block;
-  width: 9px;
-  height: 9px;
-  border-radius: 0;
-  background: none;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-135deg) translateY(3px);
-}
-/* Aperta, la tessera e' piena nell'accento e tutto quello che c'e' scritto dentro e' scuro: il testo, il
+/* La tessera e' piena nell'accento e tutto quello che c'e' scritto dentro e' scuro: il testo, il
    segnaposto, il bordo del campo (Luca, 29/09, con lo screenshot: «testo e bordi del campo di testo devono essere
    neri»). Il rosa su rosa non si leggeva. Le stesse variabili che leggono i campi e le note, rimesse per questa tessera
    sola: l'inchiostro e' `--on-accent`, il campo un velo di bianco, il bordo un velo dello stesso inchiostro. */
-.nutrition-actions > .meal-log[open] {
+.nutrition-actions > .meal-log {
   --ink: var(--on-accent);
   --ink-2: var(--on-accent);
   --mut: color-mix(in srgb, var(--on-accent) 82%, transparent);
@@ -19531,35 +19535,17 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   --field: rgba(255, 255, 255, .3);
   color: var(--on-accent);
 }
-:root:not([data-theme="light"]) .nutrition-actions > .meal-log[open] label.meal-photo { color: #f2f3f7; }
-.nutrition-actions > .meal-log[open] ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
-/* Spento dentro alla piega aperta (13/11, Luca con la cattura di «Analizza foto» mentre stima: «il bottone si scurisce
+:root:not([data-theme="light"]) .nutrition-actions > .meal-log label.meal-photo { color: #f2f3f7; }
+.nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
+/* Spento dentro alla tessera del pasto (13/11, Luca con la cattura di «Analizza foto» mentre stima: «il bottone si scurisce
    così»). La faccia di .btn:disabled e' scura, pensata per il fondo della pagina: sul rosa diventava un blocco viola con la
    scritta scura dentro, illeggibile. Qui lo spento e' il velo del campo, piatto, con l'inchiostro della piega un po' spento:
    si legge, e non sembra premibile. */
-.nutrition-actions > .meal-log[open] .btn:disabled {
+.nutrition-actions > .meal-log .btn:disabled {
   border-color: var(--line-soft);
   background: var(--field);
   color: var(--mut2);
   opacity: 1;
-}
-/* «Registra un pasto passato» sulla piega piena (14/11). La faccia scura dei bottoni, sul rosa, era un blocco illeggibile
-   nel mock di Bento: qui e' il velo chiaro del campo, la scritta nell'inchiostro della piega, il bordo dell'inchiostro a
-   meta', e un fianco corto dello stesso inchiostro. Le due pastiglie hanno lo stesso velo, e quella scelta e' piena
-   nell'inchiostro con la scritta nell'accento: due veli uguali non dicevano quale fosse scelta. */
-.nutrition-actions > .meal-log[open] .meal-past-toggle,
-.nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill {
-  --solid: rgba(255, 255, 255, .3);
-  background: rgba(255, 255, 255, .3);
-  border: 1px solid color-mix(in srgb, var(--on-accent) 50%, transparent);
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--on-accent) 35%, transparent);
-  color: var(--on-accent);
-}
-.nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill:has(input:checked) {
-  --solid: var(--on-accent);
-  background: var(--on-accent);
-  border-color: var(--on-accent);
-  color: var(--accent);
 }
 
 /* ---------- IL TOCCO SI VEDE (Luca, 29/09) ----------
@@ -22156,8 +22142,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="galassia"] .nutrition-actions > .meal-log,
 :root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-send:not(:disabled),
+:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn:not(:disabled),
 :root[data-style="galassia"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
@@ -22197,8 +22183,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb { --vetro: var(--accent-2); }
 /* I quadratini e i comandi piccoli della piega, un alone piu' corto: sono alti 32-44 punti, e quello dei bottoni li avvolgeva. */
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-send:not(:disabled) {
+:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
   box-shadow:
     0 0 6px -1px color-mix(in srgb, var(--vetro) 75%, transparent),
     0 0 16px -4px color-mix(in srgb, var(--vetro) 60%, transparent),
@@ -22216,44 +22202,18 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --accent-text: color-mix(in srgb, var(--vetro) 55%, white);
   --on-accent: #fff;
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log > summary,
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: #fff; }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-log-plus { color: color-mix(in srgb, var(--vetro) 55%, white); }
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
-/* La piega aperta: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] {
+/* La tessera del pasto: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log {
   --line: color-mix(in srgb, var(--vetro) 55%, transparent);
   --line-soft: color-mix(in srgb, var(--vetro) 30%, transparent);
   --field: rgb(255 255 255 / .06);
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] ::placeholder { color: rgb(255 255 255 / .5); }
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] label.meal-photo { color: #fff; }
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-field input,
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-field textarea { border-color: var(--line-soft); }
-/* «Registra un pasto passato» (14/11): un secondario, quindi non il vetro acceso dei pieni ma vetro scuro, con il filo del
-   colore e la scritta chiara; le pastiglie il velo del campo, e quella scelta il vetro tinto con la scritta del colore. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-past-toggle {
-  --solid: rgb(12 13 24 / .72);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / .1), transparent 55%),
-    rgb(12 13 24 / .72);
-  border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 2px 0 rgb(0 0 0 / .35);
-  color: #fff;
-}
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill {
-  --solid: var(--field);
-  background: var(--field);
-  border-color: var(--line);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12);
-  color: #fff;
-}
-:root[data-style="galassia"] .nutrition-actions > .meal-log[open] .meal-past-pills .programme-pill:has(input:checked) {
-  --solid: color-mix(in srgb, var(--vetro) 22%, transparent);
-  background: color-mix(in srgb, var(--vetro) 22%, transparent);
-  border-color: var(--vetro);
-  color: var(--accent-text);
-}
+:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder { color: rgb(255 255 255 / .5); }
+:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo { color: #fff; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field input,
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field textarea { border-color: var(--line-soft); }
 
 /* ---------- IL BOX DEL CIBO IN GALASSIA (01/12, dal mock approvato) ----------
    La barra delle calorie effettive va dal dettaglio all'accento, e i tre anelli dei macro hanno l'alone del loro colore: la

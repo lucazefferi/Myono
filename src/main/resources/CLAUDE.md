@@ -531,7 +531,7 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   dove si legge); `/sessions/{id}?fine` (dal 14/11 il foglio «Fine allenamento», dove porta «Termina» di una seduta che puo'
   diventare una scheda: anche con lo script, perche' il suo contenuto lo decide il server con la seduta di adesso); i
   fogli di `/weight` (`?pesa`, `?promemoria`), di `/diet` (`?pasto`, `?correggi=id`, `?obiettivi`,
-  `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6 - dal 27/09 `?pasto` sulla home apre la piega del pasto nel monitor, non un foglio; e dal 27/09, con il monitor intero sulla home, anche `/dashboard?obiettivi`, `?settimana`, `?correggi=id`; il foglio
+  `?settimana`, `?scheda`) e il foglio del pasto sulla home (`/dashboard?pasto`) dal taglio 6 - dal 27/09 `?pasto` sulla home apre la piega del pasto nel monitor, non un foglio (dal 07/12 la casella è sempre aperta, e `?pasto` ci porta soltanto); e dal 27/09, con il monitor intero sulla home, anche `/dashboard?obiettivi`, `?settimana`, `?correggi=id`; il foglio
   del check-up (`/check-up?compila`: sulla home la X resta il bottone) e i due fogli delle note
   (`/memory?aggiungi`, `/memory?nota=id`) dal taglio 7; i fogli dello storico di gare, infortuni e record
   (`?risultato=id`, `?infortunio=id`, `?aperta=area&riga=n`, `?aggiungi`) dal taglio 8 - le righe e i «+» sono

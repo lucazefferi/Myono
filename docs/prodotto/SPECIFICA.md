@@ -2278,6 +2278,11 @@ informativo senza vendor lock-in.
   > piano» con il pasto segnato «Adesso», poi «Registra un pasto» e «Come sto andando?» (senza più «oggi»), e sotto «Dettagli alimentazione»
   > (i pasti, il piano di oggi, «Storico alimentazione», gli obiettivi). Sostituisce l'anello accanto al numero e la piega dei
   > dettagli sopra i due comandi (`docs/DECISIONI.md`, 2026-12-01 (16)).
+  > **[v4.744] (2026-12-07)** **Sulla home la casella del pasto è sempre aperta**, con «Inserisci pasto» in grigio, senza «+
+  > Registra un pasto» sopra e senza la frase delle quantità sotto; sotto, affiancate, «Come sto andando?» e «Dettagli
+  > alimentazione», che aperta si allarga intorno alla domanda; in fondo al box la barra «Registra un pasto passato». La
+  > pastiglia del piano dice «Oggi dal piano • Pranzo» su una riga e i piatti su due al più. Sostituisce «Registra un pasto»
+  > come piega accanto alla domanda e «Dettagli alimentazione» sotto i due comandi (`docs/DECISIONI.md`, 2026-12-07 (4)).
   > **[v4.669] (2026-12-01)** **In cima allo storico («Storico alimentazione», era «Il tuo storico») il grafico «Deficit e
   > surplus»**: le calorie effettive di ogni giorno con dei pasti, oggi compreso, contro l'obiettivo di quel giorno, con la
   > linea dell'obiettivo a gradini, il campo arancione sopra e azzurro sotto, la media al giorno e i giorni in deficit; le
