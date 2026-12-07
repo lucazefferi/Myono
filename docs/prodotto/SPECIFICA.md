@@ -1327,6 +1327,9 @@ informativo senza vendor lock-in.
 > **[v4.729] (2026-12-06)** **«Fatto» ha la forma e il colore dei tasti della tastiera**, non è più una pastiglia: su Android il
 > tasto grigio arrotondato di Gboard con la scritta chiara, sull'iPhone il tasto grigio arrotondato; bianchi quando il telefono è
 > in chiaro (`docs/DECISIONI.md`, 2026-12-06 (3)).
+> **[v4.743] (2026-12-07)** **«Fatto» resta dopo un foglio chiuso**: aperto «Sostituisci per oggi» (o un altro foglio) e scritto
+> dentro, alla chiusura il tasto spariva fino a ricaricare la pagina; ora torna sopra la tastiera al campo dopo (`docs/DECISIONI.md`,
+> 2026-12-07 (3)).
 > **[v4.730] (2026-12-06)** **«Scegli la scheda» ha un filtro in cima, «Tutte», «Mie», «Myono», «Importate», con il numero, e
 > un'etichetta «Myono» o «Importata» accanto al nome** (erano i gruppi «Le tue schede» e «Scritte da Myono», [v4.513]; il filtro
 > c'è con almeno due origini), **e ogni carta dice il giorno e l'ora in cui è nata**

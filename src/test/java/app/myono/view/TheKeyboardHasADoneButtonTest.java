@@ -47,7 +47,7 @@ class TheKeyboardHasADoneButtonTest {
         assertThat(module).contains("matchMedia('(pointer: coarse)')")
                 .contains("input[inputmode=\"decimal\"], input[inputmode=\"numeric\"], input[type=\"number\"], input.session-box")
                 .contains("closest('[data-keyboard-done]')").contains("event.preventDefault();").contains(".blur();")
-                .as("in un foglio aperto il tasto va nel foglio, nello strato in cima (05/12)").contains("if (on) placeFor(done, field);")
+                .as("in un foglio aperto il tasto va nel foglio, nello strato in cima (05/12)").contains("placeFor(done, on ? field : null);")
                 .contains("var home = sheet || document.body;").doesNotContain("!!field.closest('dialog[open]')")
                 .as("sopra la tastiera: dalla cima della vista visibile")
                 .contains("view.offsetTop + view.height - (done.offsetHeight || 44) - KEY_GAP")
@@ -131,6 +131,28 @@ class TheKeyboardHasADoneButtonTest {
         assertThat(module).contains("if (touched && !typing()) restoreTo = window.scrollY;")
                 .contains("backTo = restoreTo;").contains("window.scrollTo({ top: backTo, left: 0, behavior: 'instant' });")
                 .as("uscendo in un altro modo si dimentica").contains("if (!on) restoreTo = null;");
+    }
+
+    /**
+     * <b>Un foglio chiuso non si porta via il tasto</b> (07/12, Luca, con la cattura della seduta e la tastiera dei numeri aperta
+     * senza il tasto: <i>«Manca bottone fatto, deve essere ovunque»</i>). Scrivendo in un foglio il tasto va dentro al foglio; un
+     * foglio chiuso si toglie dal documento (#trend-slot si svuota: «Sostituisci per oggi», il trend), e il tasto se ne andava
+     * con lui. Lo script lo cercava nella pagina a ogni passo, non lo trovava, e fino a ricaricare non c'era più su nessun campo.
+     * Ora lo tiene per riferimento e lo riporta nel guscio appena non si scrive, o al campo dopo se il foglio è sparito prima.
+     * Sul banco col dito (Chromium, la vista accorciata come la WebView dell'iPhone): prima «non c'è», dopo «visibile nel guscio».
+     */
+    @Test
+    @DisplayName("un foglio chiuso e tolto dal documento non si porta via «Fatto»: il tasto si tiene e torna nel guscio")
+    void theKeyOutlivesAClosedSheet() throws IOException {
+        String js = read("src/main/resources/static/js/app.js");
+        String module = js.substring(js.indexOf(" * «Fatto» sopra la tastiera ("));
+        module = module.substring(0, module.indexOf("})();"));
+        String update = module.substring(module.indexOf("function update() {"));
+        update = update.substring(0, update.indexOf("\n  }\n"));
+        assertThat(update).as("il tasto non si cerca nella pagina a ogni passo: dopo un foglio tolto non c'è più")
+                .doesNotContain("querySelector('[data-keyboard-done]')")
+                .as("senza un campo torna nel guscio").contains("placeFor(done, on ? field : null);");
+        assertThat(module).as("uno solo, preso all'avvio").containsOnlyOnce("document.querySelector('[data-keyboard-done]')");
     }
 
     /** Solo con la tastiera a schermo (03/12: «se non c'è tastiera a schermo non c'è nemmeno il bottone»). */
