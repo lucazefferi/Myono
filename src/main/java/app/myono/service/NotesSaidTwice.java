@@ -23,7 +23,8 @@ import org.springframework.stereotype.Component;
  * che non resta nessuno da riunire si toglie senza toccare il resto della notte, come il 23/10 (DECISIONI 2026-10-23
  * (13)). Dieci minuti dopo il riassunto della chat, perché le note che quello scrive stanotte sono già riunite da sé. Al
  * più {@value #MOST_PER_NIGHT} atleti per notte, sulla corsia della notte del budget: chi resta aspetta la notte dopo, e
- * non costa niente a nessuno. Un no del budget ferma la notte e non segna l'atleta a metà ({@link NoteMerger.Lane#TIDY}).
+ * non costa niente a nessuno. Un no del budget ferma la notte di quell'atleta e non lo segna a metà
+ * ({@link NoteMerger.Lane#TIDY}); gli altri continuano (08/12).
  */
 @Component
 public class NotesSaidTwice {
@@ -56,10 +57,11 @@ public class NotesSaidTwice {
             try {
                 written += memory.tidyOnce(athlete, merger.with(client, athlete, NoteMerger.Lane.TIDY));
             } catch (NoteMerger.Refused e) {
-                // Il budget della notte è finito: quello che è riunito resta, l'atleta non si segna, e gli altri
-                // aspettano con lui la notte dopo.
-                log.info("Notes said twice stopped for tonight: {}", e.getMessage());
-                break;
+                // Il budget ha detto no: quello che è riunito resta, l'atleta non si segna e la notte dopo riprende. Gli
+                // altri no (08/12): il no è quasi sempre il tetto della notte di questo atleta (AiBudgetGuard.
+                // SERVICE_KEPT_FOR_THE_DAY), e fermare tutti per uno lasciava le note degli altri ad aspettare. Quando è la
+                // piattaforma, gli altri ricevono un no ciascuno, senza chiamare il modello.
+                log.info("Notes said twice stopped for user {} tonight: {}", athlete, e.getMessage());
             } catch (RuntimeException e) {
                 // Non segnato: la notte dopo ci riprova.
                 log.warn("Could not tidy the notes of user {}: {}", athlete, e.toString());
