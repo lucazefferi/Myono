@@ -68,7 +68,8 @@
          home c'e' il foglio «Il tuo storico» (fino al 30/10 «I 7 giorni precedenti») del monitor del cibo con quell'id - toccare la riga apriva
          la pista, la prima delle due (TheHomeHoldsTheMonitorTest). La pista la trova lo script per
          data-week-track. */-->
-    <div class="week-track" data-week-track>
+    <!--/* Si scorre, quindi si raggiunge da tastiera e ha un nome (08/12, revisione di accessibilita'). */-->
+    <div class="week-track" data-week-track tabindex="0" role="region" th:attr="aria-label=#{week.track.label}">
         <!--/* La variabile del ciclo NON si chiama "week", e non e' una preferenza di stile: il
              frammento qui sotto ha un parametro che si chiama cosi', e Thymeleaf lo mette in scope
              prima di valutare l'argomento - quindi ${week} arriverebbe nullo e la pagina si

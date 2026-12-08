@@ -214,7 +214,9 @@
           L'id resta quello che il menu collega.
         */-->
         <div class="card" id="goals-weight">
-            <h3 th:text="#{'goals.category.weight'}">Weight</h3>
+            <!--/* Di secondo livello per chi legge (08/12, revisione di accessibilita'): sotto il titolo della pagina non c'e'
+                 un h2, e un h3 diceva che mancava un gradino. L'aspetto resta quello dell'h3 della carta. */-->
+            <h3 aria-level="2" th:text="#{'goals.category.weight'}">Weight</h3>
 
             <!--/* Quattro tessere, due per due, con la loro sagoma (24/10, mock A di Luca: «più mobile friendly»): erano
                  quattro righe con la casella. Restano caselle: le tre direzioni si escludono (lo script delle

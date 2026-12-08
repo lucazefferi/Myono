@@ -225,7 +225,8 @@
                                   primo schermo - ma non pigre: dentro a un contenitore che scorre, un'immagine pigra si
                                   carica solo quando entra, e si vedrebbe arrivare vuota.
                                 */-->
-                                <div class="lp-device__view">
+                                <!--/* Si scorre, quindi si raggiunge da tastiera e ha un nome (08/12, revisione di accessibilita'). */-->
+                                <div class="lp-device__view" tabindex="0" role="region" th:attr="aria-label=#{landing.film.label}">
                                     <div class="lp-slide">
                                         <div class="lp-slide__shot">
                                             <img th:src="@{/img/landing/film-home.webp}" width="780" height="1473" decoding="async"
@@ -769,7 +770,7 @@
             </p>
         </div>
         <div>
-            <h4 th:text="#{landing.footer.nav}">Navigate</h4>
+            <h4 aria-level="3" th:text="#{landing.footer.nav}">Navigate</h4>
             <div class="lp-footer__links">
                 <a href="#prodotto" th:text="#{landing.nav.product}">What it does</a>
                 <a href="#come-funziona" th:text="#{landing.nav.how}">How it works</a>
@@ -779,7 +780,7 @@
             </div>
         </div>
         <div>
-            <h4 th:text="#{landing.footer.access}">Get in</h4>
+            <h4 aria-level="3" th:text="#{landing.footer.access}">Get in</h4>
             <div class="lp-footer__links">
                 <a th:href="@{/login}" th:text="#{landing.signIn}">Sign in</a>
                 <a th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>

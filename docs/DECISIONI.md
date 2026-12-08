@@ -1097,6 +1097,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
 - 2026-12-04 (19) — «Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: il secondo lotto dei moduli a passi
 - 2026-12-04 (20) — La scheda di palestra salvata è una bozza fino a «Salva modifiche», come quelle a blocchi
+- 2026-12-08 (6) — La revisione di accessibilità: bersagli a 44, «Vai al contenuto», nomi alle barre; lo zoom resta bloccato
 
 ### Mobile e integrazioni
 
@@ -5046,6 +5047,10 @@ si risolvono:
   pagina non è una scelta che si lascia a chi la pagina la scrive. Nessuna riga la riporta indietro.
   Quello che si può fare è non provocarlo, ed è la regola dei 16 px sui campi che questo progetto ha
   già scritta.
+
+> **[2026-12-08]** Superato: `maximum-scale=1, user-scalable=no` è nel `viewport` di `layout.html` (rientrato con il
+> commit del menu del 06/11), e resta per decisione di Luca, *«le app non offrono zoom»*: vedi 2026-12-08 (6). Su iOS
+> Safari il pizzico resta comunque possibile, perché Safari ignora la richiesta.
 
 ### I denti del marchio
 
@@ -59607,3 +59612,37 @@ di un altro atleta non scrive niente), `TheDisciplinesAreTilesTest.everyDiscipli
 `AGymCardWrittenFromTheSheetIT.aDoubleTapWritesOneWorkout` e il carico nella prima, `ACardMadeElsewhereForgetsTheSheetTest`,
 ognuna vista rossa togliendo la sua correzione. Catture a 360 in Bento e
 Galassia: le tessere, le schede, la strada senza schede, le due strade, la corsa, «Nuova seduta», «Allenamento», la gara.
+
+## 2026-12-08 (6) — La revisione di accessibilità: bersagli a 44, «Vai al contenuto», nomi alle barre; lo zoom resta bloccato
+
+Luca: *«Usa questa skill per rivedere ogni parte dell'app, ogni processo e ogni possibile combinazione»* (la skill
+`design-accessibility-review`, WCAG 2.1 AA), poi *«Correggo tutto tranne lo zoom, le app non offrono zoom»*. Ogni pagina
+con l'atleta di prova in Chromium a 390 punti, con axe, i bersagli misurati col dito a 44, a 320 punti e col testo al
+200%, il contrasto nelle cinque tavolozze.
+
+**Corretto:**
+- **i bersagli sotto i 44 punti**, allargati con uno pseudo-elemento che non sposta il disegno: le frecce della settimana
+  sulla home (36), l'interruttore dei consensi (51×31), «Come si calcola» della nutrizione (alto 20), le caselle del
+  calendario del mese (43, fino a 45 dentro le fughe);
+- **«Vai al contenuto»**, il primo Tab di ogni pagina, che salta testata e menu;
+- **un nome** alla casella del menu e ai tre `<nav>` (testata, barra, piede), che un lettore di schermo elencava uguali;
+- **quello che scorre si raggiunge da tastiera**: la pista delle settimane della home e la vetrina della landing;
+- **i titoli senza gradini mancanti** su Alimentazione, Obiettivi, Importa e nel piede della landing (`aria-level`, con
+  l'aspetto di prima), e il titolo di «Nuovo piano» nascosto solo alla vista, non ai lettori di schermo;
+- **i collegamenti nel testo delle pagine legali sottolineati**: il rosa sul grigio del testo fa 2,7 a 1;
+- **il fuoco della casella della chat** all'accento pieno, non a metà.
+
+`TheAccessibilityReviewHoldsTest` li tiene fermi, vista rossa senza le correzioni.
+
+**Lo zoom resta bloccato** (`maximum-scale=1, user-scalable=no`): l'unica cosa del rapporto lasciata così, per decisione
+di Luca. È il criterio 1.4.4 di WCAG, e la voce del 2026-09-11 (12) che diceva il contrario ha una nota.
+
+**Non corretto, e perché:**
+- `region` di axe sulle due caselle nascoste del menu e delle azioni: devono stare in cima al documento per il
+  combinatore `~` che apre i cassetti, e sono fuori dallo schermo;
+- la colonna del giorno nella striscia della home, 38×62: passa il minimo AA di 24 punti, e allargarla toccherebbe quella
+  accanto.
+
+**Falsi allarmi** della prima passata, rimisurati nello stato vero: lo stile e i colori dell'aspetto (si misuravano
+dentro una piega chiusa), le icone della barra e il comando delle azioni (46×44 e 58×46), la riga dei numeri di telefono
+(già 44 nel foglio), e i frammenti caricati da soli senza titolo né lingua.

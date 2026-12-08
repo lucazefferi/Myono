@@ -85,7 +85,8 @@
     </form>
 
     <div class="card">
-        <h3 th:text="#{import.jobs.heading}">Recent imports</h3>
+        <!--/* aria-level 2: subito sotto il titolo della pagina (08/12, revisione di accessibilita'). */-->
+        <h3 aria-level="2" th:text="#{import.jobs.heading}">Recent imports</h3>
         <div th:replace="~{fragments/import-jobs :: jobList}"></div>
     </div>
 </main>
