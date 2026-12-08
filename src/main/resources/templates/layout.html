@@ -347,6 +347,10 @@
 <aside class="menu-panel" th:if="${chrome}">
     <!--/* Il nome dal profilo, o dal principal quando il profilo non si legge: la pagina del 500 non
          chiede niente al database (taglio 9, D1), e il cassetto diceva «MENU». */-->
+    <!--/* La testata (08/12, Luca: le voci della proposta A con «la testata di C»): una fascia col gradiente dell'accento
+         che arriva ai bordi del cassetto, con la foto, il nome, che tipo di atleta e', e sotto il consumo del coach in due
+         riquadri. Il contatore degli admin resta fuori, sotto la fascia. */-->
+    <div class="menu-hero">
     <div class="menu-head" th:with="shownName=${athlete != null} ? ${athlete.displayName()} : ${drawerName}">
         <!--/*
           La foto del profilo, e nient'altro del ridisegno che c'era qui: "annulla i commit grafici
@@ -366,10 +370,17 @@
               decoding="async" data-hide-on-error></span>
         <!--/* Il nome al posto di "MENU", e solo il nome: "menu sostituiscilo con nome utente, solo
              nome non cognome". La prima parola di come si e' chiamato; "MENU" se non c'e'. */-->
+        <span class="menu-who">
         <span class="menu-title"
               th:text="${shownName != null and !#strings.isEmpty(#strings.trim(shownName))}
                        ? ${#strings.arraySplit(#strings.trim(shownName), ' ')[0]}
                        : #{nav.menu}">Menu</span>
+        <!--/* Sotto il nome, che tipo di atleta e', in due parole (athleteType.short.*: «Atleta ibrido (forza e
+             resistenza)» non ci sta). «Altro» non si scrive: non dice niente. */-->
+        <span class="menu-kind"
+              th:if="${athlete != null and athlete.athleteType() != null and athlete.athleteType().name() != 'OTHER'}"
+              th:text="#{${'athleteType.short.' + athlete.athleteType().id()}}">Hybrid athlete</span>
+        </span>
         <label for="menu-toggle" class="rbtn menu-close orb-x" th:attr="aria-label=#{nav.close}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
         </label>
@@ -379,6 +390,7 @@
          agli admin). Era sulla home, come blocco e come riga sotto l'anello, e spingeva in basso le cifre di cui l'anello
          e' fatto: qui non spinge niente. Il "?" dice a cosa serve. */-->
     <div th:replace="~{fragments/ai-allowance :: counters}"></div>
+    </div>
     <!--/* E sotto, per gli admin (ADMIN_ACCOUNTS), quanto ha speso il modello (04/10). */-->
     <div th:replace="~{fragments/ai-spend :: meter}"></div>
 
@@ -739,14 +751,20 @@
         </ul>
     </div>
 
+    <!--/* Il piede su una riga (08/12): le lingue come un interruttore a due, con la lingua in uso accesa, e «Esci» a
+         destra, col suo filo rosso. */-->
+    <div class="menu-foot">
     <span class="menu-langs">
-        <a th:href="@{''(lang='en')}" th:text="#{language.short.english}">EN</a>
-        <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}">IT</a>
+        <a th:href="@{''(lang='en')}" th:text="#{language.short.english}"
+           th:attr="aria-current=${#locale.language == 'en'} ? 'true' : null">EN</a>
+        <a th:href="@{''(lang='it')}" th:text="#{language.short.italian}"
+           th:attr="aria-current=${#locale.language == 'it'} ? 'true' : null">IT</a>
     </span>
 
     <form th:action="@{/logout}" method="post">
         <button type="submit" class="menu-logout" th:text="#{nav.logout}">Log out</button>
     </form>
+    </div>
 </aside>
 
 <!--/*

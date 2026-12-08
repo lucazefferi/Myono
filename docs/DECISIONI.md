@@ -1098,6 +1098,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (18) — I moduli a passi come l'ingresso: la freccia in cima, «Avanti» in fondo, «Scorri: c'è altro sotto»
 - 2026-12-04 (19) — «Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: il secondo lotto dei moduli a passi
 - 2026-12-04 (20) — La scheda di palestra salvata è una bozza fino a «Salva modifiche», come quelle a blocchi
+- 2026-12-08 (4) — Il menu laterale ridisegnato: le voci in tessere, la testata col gradiente
 
 ### Mobile e integrazioni
 
@@ -59608,6 +59609,26 @@ di un altro atleta non scrive niente), `TheDisciplinesAreTilesTest.everyDiscipli
 `AGymCardWrittenFromTheSheetIT.aDoubleTapWritesOneWorkout` e il carico nella prima, `ACardMadeElsewhereForgetsTheSheetTest`,
 ognuna vista rossa togliendo la sua correzione. Catture a 360 in Bento e
 Galassia: le tessere, le schede, la strada senza schede, le due strade, la corsa, «Nuova seduta», «Allenamento», la gara.
+
+## 2026-12-08 (4) — Il menu laterale ridisegnato: le voci in tessere, la testata col gradiente
+
+Luca: *«Rifai il menù laterale più bello graficamente e più stile. Mobile»*. Tre mock sul cassetto vero (A, tessere; B,
+neon; C, editoriale), poi *«A»* e *«Ci. La testata di C»*. Cambia l'aspetto, non le voci: gli stessi gruppi nello stesso
+ordine (2026-11-06 (8)).
+
+- **La testata** è una fascia col gradiente dell'accento, ai bordi del cassetto: la foto in un quadrato tondo pieno
+  d'accento (l'iniziale in `--on-accent`), il nome, e sotto **il tipo di atleta in due parole** (`athleteType.short.*`;
+  «Altro» non si scrive). Il consumo del coach, lo stesso frammento, in due riquadri: quanto e quando si rinnova.
+- **Le voci** hanno l'icona in una tessera velata d'accento e la scritta con la sola iniziale maiuscola, del colore del
+  testo e senza grassetto (31/10), con le spaziature sulla scala degli 8: il maiuscolo spaziato d'accento su ogni riga faceva del cassetto un muro.
+- **Un gruppo aperto è una carta**, e la sottovoce in cui sei è una pillola piena d'accento con `--on-accent` (il bianco
+  sparisce su volt, verde e tiffany, come già misurato il 23/09). **L'albero di fili e pallini se n'è andato**: la carta
+  dice già quali voci stanno sotto quale. `SideMenuTest` ora prova la carta e la pillola.
+- **Il piede su una riga**: EN/IT come un interruttore con la lingua in uso accesa, «Esci» col filo rosso. Il promemoria
+  dell'installazione resta aperto, con il titolo in minuscolo.
+
+Il ridisegno del 23/09 coi gradienti fu annullato lo stesso giorno perché troppo diverso dal resto dell'app; questo è
+stato scelto sui mock, e le cinque tavolozze sono state guardate a 360 punti.
 
 ## 2026-12-08 (5) — Nel calendario del mese la casella di un giorno con un allenamento apre quell'allenamento
 

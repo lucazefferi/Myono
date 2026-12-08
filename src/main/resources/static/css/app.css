@@ -5832,15 +5832,30 @@ nav.top button.rbtn:active {
   cursor: pointer;
 }
 
+/*
+  ---------- il cassetto, dall'08/12: le voci della proposta A, la testata della C ----------
+
+  Luca, davanti a tre mock: «Rifai il menù laterale più bello graficamente e più stile», poi «A», poi «Ci. La testata di
+  C». Cambia l'aspetto, non le voci: gli stessi gruppi, nello stesso ordine (TheDrawerHasTheMockGroupsTest).
+  - La testata e' una fascia col gradiente dell'accento, ai bordi del cassetto: la foto in un quadrato tondo, il nome, il
+    tipo di atleta, e il consumo del coach in due riquadri.
+  - Ogni voce di primo livello ha la sua icona in una tessera velata d'accento; le scritte con la sola iniziale maiuscola,
+    del colore del testo. Il maiuscolo spaziato d'accento su ogni riga era il motivo per cui il cassetto si leggeva come
+    un muro.
+  - Un gruppo aperto e' una carta, e la pagina in cui sei e' una pillola piena d'accento: l'albero di fili e pallini
+    (dal 23/09) se n'e' andato, perche' la carta dice gia' «queste voci stanno sotto quella».
+  - Il piede su una riga: le lingue come un interruttore a due, «Esci» col suo filo rosso.
+  Il ridisegno del 23/09 con i gradienti fu annullato lo stesso giorno (DECISIONI): questo e' stato scelto sui mock.
+*/
 .menu-panel {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
   z-index: 41;
-  width: min(300px, 84vw);
-  padding: 18px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-  padding-right: calc(16px + var(--safe-right));
+  width: min(318px, 86vw);
+  padding: 18px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding-right: calc(14px + var(--safe-right));
   overflow-y: auto;
   /* Lo scorrimento resta nel cassetto: trascinato oltre la fine portava con se' la pagina sotto (verifiche
      del taglio 9, 27/09). Come i fogli. */
@@ -5849,6 +5864,7 @@ nav.top button.rbtn:active {
   flex-direction: column;
   gap: 4px;
   border-left: 1px solid var(--line);
+  border-radius: 26px 0 0 26px;
   background: var(--panel);
   box-shadow: var(--shadow-panel);
   transform: translateX(100%);
@@ -5863,29 +5879,40 @@ nav.top button.rbtn:active {
   .menu-scrim, .menu-panel { transition: none; }
 }
 
+/* La fascia arriva ai bordi: margini negativi pari al padding del cassetto, la tacca compresa. */
+.menu-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: -18px calc(-14px - var(--safe-right)) 8px -14px;
+  padding: 24px calc(16px + var(--safe-right)) 16px 16px;
+  border-radius: 26px 0 0 0;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(160deg,
+      color-mix(in srgb, var(--accent) 28%, transparent),
+      color-mix(in srgb, var(--accent-2) 10%, transparent) 70%,
+      transparent);
+}
 .menu-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  margin-bottom: 8px;
 }
-/* La foto del profilo in testata, grande quanto la X che chiude: e sotto l'iniziale, che resta
-   quando la foto non c'e'. Il titolo prende lo spazio in mezzo e la X resta sul bordo destro. */
+/* La foto del profilo, e sotto l'iniziale, che resta quando la foto non c'e'. Un quadrato tondo pieno del gradiente
+   dell'accento; l'iniziale nel colore che si legge sopra l'accento di ogni tavolozza. */
 .menu-avatar {
   position: relative;
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #6a2cff));
   display: grid;
   place-items: center;
-  color: var(--ink);
+  color: var(--on-accent);
   font-family: var(--sans);
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 400;
 }
 .menu-avatar-photo {
@@ -5895,49 +5922,66 @@ nav.top button.rbtn:active {
   height: 100%;
   object-fit: cover;
 }
-.menu-head .menu-title { flex: 1 1 0; }
+.menu-who { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
 .menu-title {
-  font-family: var(--cond);
-  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: 24px;
   font-weight: 500;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--mut2);
+  line-height: 1.15;
+  color: var(--ink);
 }
-.menu-close { margin: 0; }
+.menu-kind { font-size: 13.5px; color: var(--mut); }
+.menu-close { margin: 0; align-self: flex-start; }
 
+/* Il consumo del coach in due riquadri, «quanto» e «quando si rinnova», sotto un'etichetta col «?». Il frammento e' lo
+   stesso di prima (ai-allowance): cambia la disposizione, una griglia nel <summary>. */
+.menu-hero .ai-left { margin: 0; padding: 0; border: none; background: none; }
+.menu-hero .ai-left > summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.menu-hero .ai-left-head { grid-column: 1; }
+.menu-hero .ai-left > summary > .explain-mark { grid-column: 2; justify-self: end; }
+.menu-hero .ai-left-meters { display: contents; }
+.menu-hero .ai-left-meter,
+.menu-hero .ai-left-reset {
+  align-self: stretch;
+  min-width: 0;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.menu-hero .ai-left-line { flex-direction: column; align-items: flex-start; gap: 4px; }
+.menu-hero .ai-left-what { white-space: nowrap; font-size: 10.5px; letter-spacing: 1.1px; text-transform: uppercase; color: var(--mut); }
+.menu-hero .ai-left-pct { font-size: 17px; color: var(--ink); }
+.menu-hero .ai-left-reset { display: flex; align-items: center; font-size: 13.5px; line-height: 1.3; color: var(--ink); }
+
+/* Le righe: le voci di primo livello, le sottovoci, «Esci». */
 .menu-panel a, .menu-logout, .menu-panel .menu-group > summary {
   display: block;
   width: 100%;
-  padding: 16px 16px;
+  padding: 0 8px;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background: none;
-  color: var(--mut);
-  font-family: var(--cond);
-  font-size: 15px;
-  font-weight: 400; /* tutte le voci senza grassetto (31/10, Luca: «Togli il grassetto da tutte le voci del menu laterale») */
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  font-weight: 400; /* senza grassetto (31/10, Luca: «Togli il grassetto da tutte le voci del menu laterale») */
+  letter-spacing: 0;
+  text-transform: none;
   text-align: left;
+  white-space: nowrap;
 }
 /*
-  Il passaggio del dito, il fuoco da tastiera - e la pagina in cui sei gia'.
-
-  "Quando apro il menu la pagina corrente, se presente nel menu, deve essere evidenziata come se
-  fossi in hover." Sono lo stesso aspetto perche' dicono la stessa cosa - "questa qui" - e darle due
-  aspetti diversi sarebbe stato inventare un secondo linguaggio per un'informazione sola.
-
-  Una differenza c'e', ed e' voluta: la voce corrente porta anche il pallino acceso sul ramo. Il
-  passaggio del dito e' una cosa che succede e finisce; dove sei e' una cosa che resta, e resta anche
-  quando il dito e' passato oltre e ha acceso un'altra riga.
-
-  IL FILO SUL FIANCO NON C'E' PIU'. Era un'ombra interna da tre pixel sul bordo sinistro, e dentro
-  una pastiglia con gli angoli tondi si leggeva come una parentesi aperta: "togli quella parentesi e
-  lascia solo il pallino colorato che ricordi che pagina c'e' aperta ora". Aveva anche una ragione
-  piu' vecchia per andarsene: quel filo era nato quando il cassetto non aveva un albero, cioe'
-  quando nessun altro segno diceva dove si era. Adesso il pallino lo dice, e lo dice meglio - sta
-  sul ramo, quindi dice anche dentro cosa.
+  Il passaggio del dito, il fuoco da tastiera - e la pagina in cui sei gia', che hanno lo stesso aspetto perche' dicono la
+  stessa cosa, «questa qui» ("Quando apro il menu la pagina corrente [...] deve essere evidenziata come se fossi in
+  hover"). La sottovoce corrente ha in piu' il pieno d'accento, sotto: e' il segno che resta quando il dito e' passato.
 */
 .menu-panel a:hover, .menu-logout:hover,
 .menu-panel a:focus-visible,
@@ -5946,85 +5990,125 @@ nav.top button.rbtn:active {
   color: var(--ink);
   text-decoration: none;
 }
-/*
-  IL COLORE DICE IL LIVELLO, IL FONDO DICE "SEI QUI", e i due non si possono scambiare.
-
-  "Attivita' programmate e' sotto Allenamenti: perche' e' rossa? Non e' coerente." Aveva ragione, ed
-  e' un difetto di grammatica e non di gusto: in questo cassetto l'accento vuol dire UN SOLO LIVELLO
-  - le voci di primo livello sono tutte accese, le sottovoci tutte spente - e la pagina corrente
-  prendeva l'accento qualunque fosse il suo livello. Una sottovoce accesa si legge come una voce di
-  primo livello, cioe' l'albero dice una cosa e il colore un'altra.
-
-  Adesso "sei qui" lo dicono il fondo, il filo sul fianco e - da quando c'e' l'albero - il pallino
-  acceso sul ramo. Il testo torna a dire solo a che altezza si e': acceso se e' di primo livello,
-  chiaro se e' una sottovoce, spento se non e' nessuna delle due. Tre segni per una domanda sola e
-  nessuno che ne risponde a due.
-*/
-.menu-panel .menu-top:hover,
-.menu-panel .menu-top:focus-visible,
 .menu-panel .menu-top[aria-current="page"] { color: var(--accent-text); }
 
-/*
-  Le icone accanto alle voci di primo livello: "lascia le icone a lato delle voci nel menu
-  laterale", l'unica cosa del ridisegno tenuta insieme alla foto. Sono quelle dell'applicazione, dal
-  frammento delle icone, e sempre del colore del testo - bianche nel tema scuro, nere nel chiaro -
-  perche' il colore di una voce qui dice gia' il suo livello, e un'icona d'accento accanto a una
-  scritta d'accento sarebbe lo stesso segno due volte. Le sottovoci restano senza: e' l'albero a
-  legarle alla voce che le apre.
-*/
 .menu-panel .menu-top {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-height: 48px;
 }
+/* L'icona nella sua tessera: l'svg stesso, con il padding, il fondo velato e gli angoli - nessun elemento in piu'. */
 .menu-panel .menu-top > .ico {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   display: block;
-  color: var(--ink);
+  padding: 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent-text);
 }
-.menu-panel .menu-top > .menu-label { flex: 1 1 0; min-width: 0; }
+.menu-panel .menu-top > .menu-label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- the drawer's eleven entries ----------
+/* I gruppi: <details>, con il triangolino disegnato e non quello del sistema, che cambia da un browser all'altro e in un
+   cassetto scuro su iOS e' nero su nero. */
+/* Il prefisso con il gruppo, e non .menu-top da solo: la regola condivisa delle righe vale tre classi e una tag, e con
+   display: block li' davanti l'icona finiva sopra il nome e il triangolino diventava una barretta. */
+.menu-panel .menu-group > summary.menu-top { display: flex; cursor: pointer; list-style: none; }
+.menu-group > summary::-webkit-details-marker { display: none; }
+.menu-group > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  margin: 0 8px 4px 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  color: var(--mut2);
+}
+.menu-group[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; color: var(--accent-text); }
 
-   One line each, and each of them a link out of the menu. This was briefly a tree of <details>
-   with numbers down the side; it read as a table of contents, the longer labels wrapped, and
-   opening a section shifted everything below it while the athlete was reaching for something else.
+/* Il gruppo aperto e' una carta, e le sottovoci stanno sotto il nome, quasi nella sua colonna (8 + 36 + 16 = 60; 48 + 8 = 56,
+   sulla scala degli 8). */
+.menu-group[open] {
+  padding-bottom: 8px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.menu-panel .menu-group > a {
+  display: flex;
+  align-items: center;
+  width: auto;
+  min-height: 44px;
+  margin: 0 8px 0 48px;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--mut);
+  font-size: 14.5px;
+  font-weight: 400;
+}
+.menu-panel .menu-group > a:hover,
+.menu-panel .menu-group > a:focus-visible { color: var(--ink); }
+.menu-panel .menu-group > a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 
-   Nothing here wraps. The two longest labels - "Piano di allenamento AI", "I tuoi dati e
-   abbonamento" - are what the sizing is set against: slightly tighter letter-spacing than the rest
-   of the interface. nowrap rather than an ellipsis, because a menu entry that has been cut off is
-   not a menu entry.
-
-   There was a second style here, .menu-soon, for an entry listed before it was built: text with a
-   badge instead of a link. Every section it was written for has shipped, so nothing rendered it any
-   more - forty lines of stylesheet, a message key and a test guarding a state the application can no
-   longer be in. Gone. If a section is ever listed early again it is a badge and a span, which is
-   less work than reading dead rules for the rest of the project. */
-.menu-panel a {
-  white-space: nowrap;
-  letter-spacing: 1.2px;
-  font-size: 14px;
+/* «Completa la configurazione», finche' la configurazione e' aperta: una pillola col filo dell'accento. */
+.menu-panel a.menu-onboarding {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--accent-text);
+  font-size: 14.5px;
 }
 
 .menu-sep { display: block; height: 1px; margin: 8px 4px; background: var(--line-soft); }
-.menu-langs { display: flex; gap: 4px; }
+
+/* Il piede: le lingue e «Esci» sulla stessa riga, in fondo. */
+.menu-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.menu-langs {
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
 .menu-langs a {
   width: auto;
   min-height: 44px;
   min-width: 44px;
-  padding: 8px 16px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border-radius: 9px;
+  color: var(--mut);
+  font-size: 13.5px;
 }
+.menu-panel .menu-langs a[aria-current] { background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); }
 .menu-logout {
   display: flex;
   align-items: center;
+  width: auto;
   min-height: 44px;
-  margin-top: auto;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: 12px;
   color: var(--danger);
+  font-size: 14.5px;
   cursor: pointer;
 }
 .menu-panel form { margin: 0; }
@@ -6041,14 +6125,13 @@ nav.top button.rbtn:active {
   questo menu. Quindi la spiegazione sta qui.
 */
 .menu-install { padding: 4px 16px 4px; }
+/* Con la sola iniziale maiuscola e del colore del testo, come le voci dall'08/12. */
 .menu-install-title {
   margin: 0 0 8px;
-  color: var(--accent-text);
-  font-family: var(--cond);
-  font-size: 12.5px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
 }
 
 /* Piu' piccolo delle voci e piu' fitto: e' una nota a pie' di menu, non una sedicesima riga da
@@ -15194,122 +15277,6 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 .plan-watch-tip > .ico { flex: 0 0 auto; width: 18px; height: 18px; color: var(--accent-text); }
 .plan-watch-tip-text { min-width: 0; }
 .plan-watch-tip > .explain { flex: 0 0 auto; margin-left: auto; }
-
-/* ---------- il cassetto, in gruppi ----------
-
-   "Voci singole in colore accento con triangolino a punta in basso per far capire che si estendono."
-
-   LE VOCI DI PRIMO LIVELLO SONO TUTTE DELL'ACCENTO, quelle che si aprono e quelle che portano
-   dritte da qualche parte: sono lo stesso livello di lettura, e distinguerle col colore direbbe che
-   una delle due conta di piu'. A dire quali si aprono ci pensa il triangolino, che e' l'unica
-   differenza vera fra le due.
-
-   Il triangolino e' disegnato e non quello del sistema: il marcatore predefinito di <summary> cambia
-   forma da un browser all'altro, e in un cassetto scuro su iOS e' un triangolino nero su nero. */
-/* Scritte tutte con .menu-panel davanti, e non e' zelo: la regola condivisa delle voci -
-   ".menu-panel a, .menu-logout, .menu-panel .menu-group > summary" - vale tre classi, e senza il
-   prefisso queste perdevano il confronto. Il triangolino usciva come una barretta verticale, perche'
-   il display: flex non arrivava, e le intestazioni dei gruppi restavano grigie. */
-.menu-panel .menu-top { color: var(--accent-text); }
-
-.menu-panel .menu-group > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  cursor: pointer;
-  list-style: none;
-}
-.menu-panel .menu-group > summary.menu-top { color: var(--accent-text); }
-/* I nomi dei gruppi su una riga (30/09): «Biometria e nutrizione» chiedeva 227 punti nel corpo 15 con 1,8
-   di spaziatura, e nel cassetto largo 300 accanto all'icona e al triangolino ne restano 194 - andava a capo.
-   Il corpo 14 delle voci, con 0,8 di spaziatura: 193. I nomi sono di Luca, e si stringe la scritta. */
-.menu-panel .menu-group > summary.menu-top { font-size: 14px; letter-spacing: 0.8px; white-space: nowrap; }
-/* Home e Analisi, le voci dirette, come i nomi dei gruppi (31/10, Luca: «Allinea le voci home e analisi che ora sono spostate
-   rispetto alle altre verso destra»): la scritta partiva 8 punti più a destra, perché fra icona e scritta il gruppo ha 8 e la
-   voce diretta 16. */
-.menu-panel a.menu-top { gap: 8px; font-size: 14px; letter-spacing: 0.8px; }
-.menu-group > summary::-webkit-details-marker { display: none; }
-.menu-group > summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  flex: 0 0 auto;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  margin-bottom: 4px;
-  opacity: .7;
-}
-.menu-group[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
-
-/* <details> non distanzia i figli con gap - stanno in una scatola anonima - quindi il rientro e lo
-   spazio stanno sui figli. E' costato una volta, sul modulo dei giorni. */
-.menu-group > a,
-.menu-group > .menu-group > summary { padding-left: 16px; }
-
-/*
-  ---------- l'albero: il filo che lega una sottovoce alla voce che la apre ----------
-
-  FILO E PALLINI DELLO STESSO COLORE, e discreto. La prima stesura accendeva i pallini di un grigio
-  piu' chiaro della barra, con la logica che un cerchio da tre pixel al nove per cento di bianco si
-  vede meno di una barra da due - vero in astratto, e sbagliato qui: "i puntini stesso colore delle
-  righe, cosi' sono troppo ingombranti visivamente, distraggono e sporcano la UI". Una fila di
-  pallini piu' accesi del filo diventa un secondo elenco accanto all'elenco.
-
-  L'albero e' una cosa che si vede senza guardarla: deve dire "queste voci stanno sotto quella" a chi
-  scorre, non chiedere attenzione a chi legge. --line fa da se' i due temi - un bianco tenue sul
-  fondo scuro, un grigio chiaro su quello chiaro - che e' esattamente come e' stato chiesto.
-
-  "Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con le voci che le aprono",
-  con il disegno accanto: un filo che scende dall'intestazione e un pallino su ogni voce.
-
-  IL RIENTRO DA SOLO NON BASTA. Diciotto pixel dicono "piu' dentro" a chi sa gia' che c'e' un dentro;
-  aperti due gruppi di fila, una voce rientrata e la successiva intestazione stanno a sei pixel l'una
-  dall'altra e l'occhio le legge come una lista sola. Il filo e' la stessa informazione detta da una
-  cosa che si vede senza leggere.
-
-  UN SOLO PSEUDO-ELEMENTO, DUE GRADIENTI. Il triangolino dei gruppi occupa gia' ::after, quindi filo
-  e pallino stanno insieme nel ::before: una barra verticale al centro della colonna e un cerchio a
-  meta' altezza. E' lo stesso modo in cui e' disegnata la catena delle attivita' fatte nella striscia
-  della home - un fondo a piu' strati, non due scatole.
-
-  L'ULTIMA VOCE CHIUDE IL RAMO: la sua barra e' alta la meta' e finisce nel suo pallino, invece di
-  proseguire nel vuoto sotto. Si ottiene accorciando lo strato della barra, non l'elemento, cosi' il
-  pallino resta dov'e'.
-*/
-.menu-group[open] > a,
-.menu-group[open] > .menu-group > summary { position: relative; }
-.menu-group[open] > a::before,
-.menu-group[open] > .menu-group > summary::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 0;
-  bottom: 0;
-  width: 12px;
-  background:
-    radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
-    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
-}
-.menu-group[open] > a:last-child::before {
-  background:
-    radial-gradient(circle at 50% 50%, var(--line) 3px, transparent 3.5px) no-repeat,
-    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
-}
-/* E il pallino della pagina in cui si e': acceso, e da solo. E' il terzo dei tre segni che dicono
-   "sei qui" - fondo, filo sul fianco, pallino - e l'unico che sta sull'albero, quindi e' anche
-   quello che dice DOVE si e' dentro l'albero. */
-.menu-panel .menu-group[open] > a[aria-current="page"]::before {
-  background:
-    radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
-    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 100% no-repeat;
-}
-.menu-panel .menu-group[open] > a[aria-current="page"]:last-child::before {
-  background:
-    radial-gradient(circle at 50% 50%, var(--accent) 3.5px, transparent 4px) no-repeat,
-    linear-gradient(var(--line), var(--line)) 50% 0 / 2px 50% no-repeat;
-}
 
 /* Il comando che porta il programma sul calendario. In fondo alla carta della settimana, largo
    quanto lei: e' l'unica cosa in questa pagina che cambia qualcosa fuori da questa pagina, e un
