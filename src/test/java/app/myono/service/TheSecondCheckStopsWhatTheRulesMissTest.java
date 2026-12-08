@@ -171,6 +171,28 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
         org.mockito.Mockito.verify(turns, org.mockito.Mockito.never()).clear(any(), any());
     }
 
+    /**
+     * Una modifica chiesta è già nel database quando il resto del turno si rompe (revisione del 08/12): il «Fatto» con il suo
+     * «Annulla» si salva lo stesso. Prima l'atleta leggeva «il coach non risponde», e la seduta restava spostata senza un
+     * messaggio che lo dicesse e senza il modo di rimetterla.
+     */
+    @Test
+    @DisplayName("una modifica fatta resta detta, con «Annulla», anche se il turno si rompe dopo")
+    void aDoneChangeIsSaidWhenTheTurnBreaks() {
+        CoachActionTurns turns = mock(CoachActionTurns.class);
+        CoachPendingActions.Pending asked = new CoachPendingActions.Pending(CoachOperations.WEEK_SESSION_EDIT,
+                "Corsa lenta da mercoledì a giovedì.", java.time.Instant.parse("2026-09-25T08:00:00Z"), "{}", true);
+        when(turns.current(any(), any())).thenReturn(Optional.empty(), Optional.of(asked));
+        when(turns.doWhatWasAsked(any(), any(), any())).thenReturn(Optional.of(new CoachActionTurns.ResolvedAction(
+                "Fatto:\n\nCorsa lenta da mercoledì a giovedì.", List.of(), null, "{\"card\":1}", "{\"kind\":\"SESSION\"}")));
+
+        ChatMessage said = storedWith(new CoachAndJudge("OK", "Sposto la corsa.", "corsa"), false, turns,
+                mock(LookedAt.class), true);
+
+        assertThat(said.getContent()).isEqualTo("Fatto:\n\nCorsa lenta da mercoledì a giovedì.");
+        assertThat(said.undo()).isEqualTo("{\"kind\":\"SESSION\"}");
+    }
+
     /** L'ultima risposta salvata nella conversazione, dopo un turno con quel verdetto del controllo. */
     private String replyStoredWith(String verdict, boolean rewrite) {
         return storedWith(new CoachAndJudge(verdict), rewrite).getContent();
@@ -188,6 +210,12 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
 
     /** Lo stesso, con la riga di quello che il coach ha guardato data da {@code lookedAt}. */
     private ChatMessage storedWith(CoachAndJudge model, boolean rewrite, CoachActionTurns turns, LookedAt lookedAt) {
+        return storedWith(model, rewrite, turns, lookedAt, false);
+    }
+
+    /** Lo stesso; con {@code replyBreaks} il primo salvataggio della risposta solleva, come un database che cade. */
+    private ChatMessage storedWith(CoachAndJudge model, boolean rewrite, CoachActionTurns turns, LookedAt lookedAt,
+            boolean replyBreaks) {
         UUID athlete = UUID.randomUUID();
         UUID conversationId = UUID.randomUUID();
         ChatClient client = ChatClient.builder(model).build();
@@ -200,7 +228,13 @@ class TheSecondCheckStopsWhatTheRulesMissTest {
                 Optional.of(new ChatConversation(conversationId, athlete, "Peso")));
         List<ChatMessage> stored = new java.util.ArrayList<>();
         ChatMessageRepository messages = mock(ChatMessageRepository.class);
+        boolean[] broken = {!replyBreaks};
         when(messages.save(any(ChatMessage.class))).thenAnswer(call -> {
+            ChatMessage saving = call.getArgument(0);
+            if (!broken[0] && saving.getRole() == ChatMessage.Role.ASSISTANT) {
+                broken[0] = true;
+                throw new IllegalStateException("il database è caduto");
+            }
             stored.add(call.getArgument(0));
             return call.getArgument(0);
         });

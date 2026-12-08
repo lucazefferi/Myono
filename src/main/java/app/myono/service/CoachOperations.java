@@ -35,6 +35,8 @@ import app.myono.model.GymPlace;
 import app.myono.dto.NutritionDay;
 import app.myono.dto.OpenSessions;
 import app.myono.dto.PlannedSessionView;
+import app.myono.model.PlannedSession;
+import app.myono.model.PlannedStatus;
 import app.myono.dto.WrittenDiet;
 import app.myono.model.BodyArea;
 import app.myono.repository.PainReportRepository;
@@ -155,7 +157,7 @@ public class CoachOperations {
     private static final Set<String> AFFIRMATIVE = Set.of(
             "si", "sì", "confermo", "procedi", "approvo", "ok", "okay", "va bene",
             "fallo", "certo", "yes", "sure", "yes please", "do it", "sounds good",
-            "si procedi", "sì procedi", "confermo le modifiche");
+            "si procedi", "sì procedi", "confermo le modifiche", "confirm");
     private static final Set<String> NEGATIVE = Set.of(
             "no", "annulla", "non procedere", "lascia stare", "rifiuto",
             "cancel", "do not proceed", "don't proceed", "no thanks");
@@ -459,6 +461,20 @@ public class CoachOperations {
      */
     public Map<String, Object> proposePlannedSessionChange(String action, String sessionId,
             String isoDate, String sport, String km, ToolContext context) {
+        return proposePlannedSessionChange(action, sessionId, isoDate, sport, km, null, context);
+    }
+
+    /**
+     * La stessa, per una modifica che l'atleta ha chiesto (08/12, Luca: «le azioni richieste dall'utente vengono
+     * immediatamente eseguite con un bottone per annullarle»): con le sue parole trovate nel messaggio del turno, scritto e
+     * non detto a voce ({@link #asked}), la proposta si fa alla fine del turno, con «Annulla» sotto. Senza, aspetta
+     * «Confermo» come prima.
+     *
+     * @param askedWith le parole del messaggio di adesso con cui l'atleta la chiede, o null
+     */
+    public Map<String, Object> proposePlannedSessionChange(String action, String sessionId,
+            String isoDate, String sport, String km, String askedWith, ToolContext context) {
+        boolean asked = asked(askedWith, context);
         UUID userId = userIdFrom(context);
         UUID conversationId = conversationIdFrom(context);
         Locale locale = localeFor(userId);
@@ -487,7 +503,7 @@ public class CoachOperations {
                 }
                 var payload = new WeekSessionEditPayload("CANCEL", id, null, null, null);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
-                        cancelSummary(target, locale));
+                        cancelSummary(target, locale), asked);
             }
             case "MOVE" -> {
                 UUID id = parseId(sessionId);
@@ -543,7 +559,7 @@ public class CoachOperations {
                 }
                 var payload = new WeekSessionEditPayload("MOVE", id, day.toString(), null, null);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
-                        moveSummary(target, day, locale));
+                        moveSummary(target, day, locale), asked);
             }
             case "ADD" -> {
                 SportType type = plannableSport(sport);
@@ -563,7 +579,7 @@ public class CoachOperations {
                 BigDecimal distance = distanceFor(type, km);
                 var payload = new WeekSessionEditPayload("ADD", null, day.toString(), type, distance);
                 return storePending(userId, conversationId, WEEK_SESSION_EDIT, payload,
-                        addSummary(type, day, distance, locale));
+                        addSummary(type, day, distance, locale), asked);
             }
             default -> {
                 return Map.of("status", "rejected", "reason", "unknown_action");
@@ -851,8 +867,13 @@ public class CoachOperations {
     private Map<String, Object> applyTogether(UUID userId, ChatConversation conversation, String payload, Instant now)
             throws JacksonException {
         List<CoachPendingActions.Part> parts = CoachPendingActions.partsOf(payload);
+        // L'«Annulla» di un pacchetto (08/12): gli inversi delle parti, applicati al contrario; uno che manca lo toglie.
+        List<String> inverses = new ArrayList<>();
         for (CoachPendingActions.Part part : parts) {
             Map<String, Object> one = applyOne(part.type(), userId, conversation, part.payload(), now);
+            if (one.get(CoachUndo.RESULT_KEY) instanceof String inverse) {
+                inverses.add(inverse);
+            }
             if (!"applied".equals(one.get("status"))) {
                 if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
                     org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus()
@@ -863,7 +884,41 @@ public class CoachOperations {
                 return refused;
             }
         }
-        return Map.of("status", "applied", "action", "actions_together", "count", parts.size());
+        Map<String, Object> result = applied("actions_together",
+                inverses.size() == parts.size() ? CoachUndo.together(json, inverses) : null);
+        result.put("count", parts.size());
+        return result;
+    }
+
+    /**
+     * La modifica che l'atleta ha chiesto, fatta alla fine del turno del coach senza chiedere «Confermo» (08/12, Luca: «le
+     * azioni richieste dall'utente vengono immediatamente eseguite con un bottone per annullarle»): la proposta in attesa,
+     * sotto il lucchetto, solo se è segnata come chiesta ({@link ChatConversation#isPendingActionAsked}) ed è di un tipo che si
+     * fa subito ({@link CoachUndo#DONE_WHEN_ASKED}: un pacchetto no). Si ricontrolla come al «Confermo»; non applicata, resta una
+     * proposta e chiede «Confermo».
+     */
+    @Transactional
+    public Map<String, Object> applyAsked(UUID userId, UUID conversationId) {
+        Instant now = Instant.now();
+        ChatConversation conversation = conversations.lockByIdAndUserId(conversationId, userId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Coach action executed outside its athlete conversation"));
+        if (!conversation.hasActivePendingAction(now, CoachPendingActions.LIFETIME)
+                || !conversation.isPendingActionAsked()
+                || !CoachUndo.DONE_WHEN_ASKED.contains(conversation.getPendingActionType())) {
+            return Map.of("status", "not_applied", "reason", "no_live_proposal");
+        }
+        Map<String, Object> result;
+        try {
+            result = applyOne(conversation.getPendingActionType(), userId, conversation,
+                    conversation.getPendingActionPayload(), now);
+        } catch (JacksonException corrupt) {
+            return Map.of("status", "not_applied", "reason", "invalid_stored_proposal");
+        }
+        if ("applied".equals(result.get("status"))) {
+            conversation.clearPendingAction();
+        }
+        return result;
     }
 
     /** Cancels only when the athlete's current message is an explicit refusal. */
@@ -1004,6 +1059,20 @@ public class CoachOperations {
     }
 
     /**
+     * «Applicata», con come tornare indietro quando si sa (08/12, {@link CoachUndo}): il messaggio «Fatto» lo porta, e sotto
+     * c'è «Annulla». Senza un inverso la risposta è quella di sempre.
+     */
+    static Map<String, Object> applied(String action, String undo) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("status", "applied");
+        result.put("action", action);
+        if (undo != null) {
+            result.put(CoachUndo.RESULT_KEY, undo);
+        }
+        return result;
+    }
+
+    /**
      * Applies the one pending single-session edit, re-checking the window at the last moment.
      *
      * <p>The week can have rolled over between the proposal and the confirmation, and a session can
@@ -1027,12 +1096,14 @@ public class CoachOperations {
                 if (cancelled == null) {
                     return Map.of("status", "not_applied", "reason", "session_no_longer_available");
                 }
+                PlannedSession.Before before = planned.before(userId, payload.sessionId()).orElse(null);
                 String refused = planned.skip(userId, payload.sessionId());
                 if (refused == null) {
                     // Annullata in chat: del test di quel giorno il coach non chiede più «come mai?» (10/11).
                     events.calledOffInChat(userId, cancelled.sport(), cancelled.plannedOn());
                 }
-                return refused == null ? Map.of("status", "applied", "action", "session_cancelled")
+                return refused == null ? applied("session_cancelled", before == null ? null
+                        : CoachUndo.sessionBack(json, before, before.day(), PlannedStatus.SKIPPED))
                         : Map.of("status", "not_applied", "reason", refused);
             }
             case "MOVE" -> {
@@ -1048,9 +1119,11 @@ public class CoachOperations {
                 if (!sameWeek(target.plannedOn(), day)) {
                     return Map.of("status", "not_applied", "reason", "day_in_another_week");
                 }
+                PlannedSession.Before before = planned.before(userId, payload.sessionId()).orElse(null);
                 String error = planned.moveTo(userId, payload.sessionId(), day);
                 return error == null
-                        ? Map.of("status", "applied", "action", "session_moved")
+                        ? applied("session_moved", before == null ? null
+                                : CoachUndo.sessionBack(json, before, day, before.status()))
                         : Map.of("status", "not_applied", "reason", error);
             }
             case "ADD" -> {
@@ -1060,9 +1133,11 @@ public class CoachOperations {
                     return Map.of("status", "not_applied", "reason", "day_not_this_week_or_next");
                 }
                 // Il tetto delle sedute aperte della pagina vale anche per il coach (04/11).
-                String refused = planned.adopt(userId, payload.sport(), day, null, payload.km(), null, null);
-                return refused == null ? Map.of("status", "applied", "action", "session_added")
-                        : Map.of("status", "not_applied", "reason", refused);
+                PlannedSessionService.Adoption added = planned.adoptNew(userId, payload.sport(), day, null, payload.km(),
+                        null, null);
+                return added.refused() == null
+                        ? applied("session_added", CoachUndo.sessionAdded(json, added.id(), day))
+                        : Map.of("status", "not_applied", "reason", added.refused());
             }
             default -> {
                 return Map.of("status", "not_applied", "reason", "unknown_action");
@@ -1317,14 +1392,17 @@ public class CoachOperations {
         if (applied.problem() != null) {
             return Map.of("status", "not_applied", "reason", applied.problem());
         }
+        String inverse = json.writeValueAsString(new RearrangePayload(true, applied.inverse(), pain));
         if (undo) {
             conversation.rememberUndo(null, now);
         } else {
-            conversation.rememberUndo(json.writeValueAsString(new RearrangePayload(true, applied.inverse(), pain)),
-                    now);
+            conversation.rememberUndo(inverse, now);
         }
-        return Map.of("status", "applied", "action", undo ? "week_restored" : "week_rearranged",
-                "canBeUndone", !undo);
+        // E l'«Annulla» sotto il «Fatto» (08/12): lo stesso inverso, anche per la settimana rimessa com'era.
+        Map<String, Object> result = applied(undo ? "week_restored" : "week_rearranged",
+                CoachUndo.week(json, inverse));
+        result.put("canBeUndone", !undo);
+        return result;
     }
 
     // ---------- un dolore (05/10) ----------
@@ -2826,6 +2904,15 @@ public class CoachOperations {
 
     private Map<String, Object> storePending(UUID userId, UUID conversationId, String type,
             Object payload, String summary) {
+        return storePending(userId, conversationId, type, payload, summary, false);
+    }
+
+    /**
+     * La stessa, per una modifica che l'atleta ha chiesto con parole sue (08/12, {@code asked}): sola nel turno si fa alla
+     * fine del turno, con «Annulla» sotto ({@link CoachActionTurns#doWhatWasAsked}), e il modello lo sa dalla risposta.
+     */
+    private Map<String, Object> storePending(UUID userId, UUID conversationId, String type,
+            Object payload, String summary, boolean asked) {
         final String document;
         try {
             document = json.writeValueAsString(payload);
@@ -2833,7 +2920,14 @@ public class CoachOperations {
             return Map.of("status", "not_created", "reason", "proposal_serialization_failed");
         }
         CoachPendingActions.Proposed proposed = pending.propose(
-                userId, conversationId, type, document, summary, Instant.now());
+                userId, conversationId, type, document, summary, Instant.now(), part -> false, asked);
+        if (asked && proposed.stored() && proposed.pending().asked()) {
+            return Map.of(
+                    "status", "done_at_the_end_of_the_turn",
+                    "summary", proposed.pending().summary(),
+                    "instruction", "They asked for it: the server applies it when your turn ends and shows it with an"
+                            + " Undo button. Do not ask for confirmation; the server writes the reply.");
+        }
         return pendingResult(proposed.stored(), proposed.pending());
     }
 
@@ -3727,6 +3821,50 @@ public class CoachOperations {
                     "instruction", THEIR_WORDS_INSTRUCTION));
         }
         return Optional.empty();
+    }
+
+    /**
+     * Se una modifica l'ha chiesta l'atleta (08/12): le parole citate stanno nel messaggio scritto di questo turno
+     * ({@link #theirWords}), e il turno non è detto a voce ({@link CoachTools#SPOKEN_KEY}: il microfono si riapre da solo, e una
+     * parola sentita non decide niente). E le parole chiedono davvero (revisione del 08/12): almeno due, con un verbo che chiede
+     * una modifica ({@link #ASKING}), e senza una negazione davanti - «non spostare la corsa» citato come «spostare la corsa»
+     * sarebbe stato una richiesta. Il modello sceglie le parole, Java le controlla; nel dubbio la modifica aspetta «Confermo»,
+     * che è il modo sicuro di sbagliare.
+     */
+    static boolean asked(String askedWith, ToolContext context) {
+        boolean spoken = context != null && Boolean.TRUE.equals(context.getContext().get(CoachTools.SPOKEN_KEY));
+        String message = currentMessageOrNull(context);
+        String quoted = spoken ? null : theirWords(askedWith, message);
+        if (quoted == null) {
+            return false;
+        }
+        List<String> words = wordsOf(quoted);
+        if (words.size() < 2 || NEGATIONS.contains(words.get(0))
+                || words.stream().noneMatch(word -> ASKING.stream().anyMatch(word::startsWith))) {
+            return false;
+        }
+        String said = String.join(" ", wordsOf(message));
+        int at = said.indexOf(String.join(" ", words));
+        List<String> before = at <= 0 ? List.of() : wordsOf(said.substring(0, at));
+        // «non», «mai», «don't» subito prima, o a due parole («non me la spostare»).
+        return before.stream().skip(Math.max(0, before.size() - 3L)).noneMatch(NEGATIONS::contains);
+    }
+
+    /**
+     * Gli inizi dei verbi con cui si chiede di spostare, togliere o aggiungere una seduta, in italiano e in inglese. Un verbo
+     * che manca fa chiedere «Confermo»: l'elenco si allunga quando una richiesta vera resta una domanda.
+     */
+    static final List<String> ASKING = List.of("spost", "togl", "lev", "aggiung", "mett", "salt", "annull", "cancell", "rimand",
+            "anticip", "inser", "sostitu", "cambi", "fai", "fammi", "move", "cancel", "add", "skip", "put", "drop", "remove",
+            "schedul", "postpon", "push", "swap", "delet");
+
+    /** Le parole che negano quello che segue. */
+    private static final java.util.Set<String> NEGATIONS = java.util.Set.of("non", "no", "mai", "not", "never", "dont",
+            "don", "nope");
+
+    private static List<String> wordsOf(String text) {
+        String plain = BodyArea.plain(normalizeEvidence(text)).replace("'", "").replace("\u2019", "");
+        return java.util.Arrays.stream(plain.split("[^\\p{L}\\p{N}]+")).filter(word -> !word.isEmpty()).toList();
     }
 
     /**

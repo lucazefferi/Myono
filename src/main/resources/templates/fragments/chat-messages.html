@@ -65,7 +65,8 @@
         <div th:each="message, messageState : ${day.messages()}"
              th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'"
              th:classappend="${(newSince != null and message.fromCoach() and message.createdAt().isAfter(newSince) ? 'is-new' : '')
-                               + (pendingCardMessage != null and message == pendingCardMessage ? ' bubble-proposal' : '')}"
+                               + ((pendingCardMessage != null and message == pendingCardMessage)
+                                  or (message.fromCoach() and message.doneCard() != null) ? ' bubble-proposal' : '')}"
              th:attr="id=${dayState.last and messageState.last} ? 'chat-ultimo' : null">
 
             <!--/* Dove porta la pastiglia del messaggio della giornata, in cima alla chat (10/11). Un elemento suo, perché l'ultimo
@@ -136,10 +137,39 @@
                 <th:block th:replace="~{fragments/chat-messages :: choices}"></th:block>
                 <p th:replace="~{fragments/proposal-card :: link(${pendingCard})}"></p>
             </th:block>
-            <div class="bubble-text" th:if="${message.fromCoach() and (pendingCardMessage == null or message != pendingCardMessage)}"
-                 th:utext="${message.content()}">
-                Sanitised coach reply.
-            </div>
+
+            <!--/*
+              Una cosa fatta, con «Annulla» (08/12, Luca: «dev essere tutto reversibile e annullabile sempre»). La carta è la
+              fotografia della proposta presa prima di applicarla (CoachUndo.DoneCard), con il titolo al passato; il bottone
+              c'è finché il server tiene l'inverso (undoable), e manda l'id del messaggio, mai cosa rimettere: l'inverso sta
+              sul messaggio, ricontrollato sullo stato di adesso (CoachUndo.undo). Annullata, la carta resta spenta con l'ora.
+              Il solo «Annulla» è pieno nell'accento, largo quanto un bottone della coppia «Confermo / Annulla».
+            */-->
+            <!--/* Senza la carta (una proposta che la carta non dice tutta) il testo resta, e «Annulla» sta sotto lui. */-->
+            <th:block th:if="${message.fromCoach() and (pendingCardMessage == null or message != pendingCardMessage)}">
+                <div class="proposal-done" th:if="${message.doneCard() != null}"
+                     th:classappend="${message.undoneAt() != null} ? 'proposal-undone'">
+                    <th:block th:replace="~{fragments/proposal-card :: card(${message.doneCard()})}"></th:block>
+                </div>
+                <div class="bubble-text" th:if="${message.doneCard() == null}" th:utext="${message.content()}">
+                    Sanitised coach reply.
+                </div>
+                <form class="chat-action-choices undo-choice" th:if="${message.undoable()}"
+                      th:hx-post="@{/chat/undo}" hx-target="#thread" hx-swap="outerHTML" hx-indicator="#typing"
+                      hx-sync="closest main:drop" hx-disabled-elt="find fieldset"
+                      th:action="@{/chat/undo}" method="post">
+                    <input type="hidden" name="message" th:value="${message.id()}">
+                    <fieldset th:attr="aria-label=#{chat.action.undo}">
+                        <button type="submit" class="btn btn-primary btn-small" th:text="#{chat.action.undo}">Undo</button>
+                    </fieldset>
+                </form>
+                <p class="undo-done" th:if="${message.undoneAt() != null}"
+                   th:text="#{chat.undo.doneAt(${when.format(message.undoneAt(), 'HH:mm')})}">Annullato alle 18:42</p>
+                <th:block th:if="${message.doneCard() != null and message.undoneAt() == null
+                                   and message.doneCard().link() != null}">
+                    <p th:replace="~{fragments/proposal-card :: link(${message.doneCard()})}"></p>
+                </th:block>
+            </th:block>
             <div class="bubble-text" th:unless="${message.fromCoach()}" th:text="${message.content()}">
                 Athlete question.
             </div>
@@ -183,7 +213,8 @@
             <!--/* E il foglio del risultato di un test, sotto i messaggi del coach su un test (06/11, Davide: «Collegamento e
                  inserimento risultati test»): lo stesso indirizzo della carta della home, con l'id scritto dal server. */-->
             <p class="bubble-links" th:if="${message.fromCoach() and (!#lists.isEmpty(message.links())
-                                             or message.eventToEdit() != null or message.resultFor() != null)}">
+                                             or message.eventToEdit() != null or message.resultFor() != null)
+                                             and message.doneCard() == null}">
                 <a th:if="${message.resultFor() != null}" class="bubble-link"
                    th:href="@{/programma(risultato=${message.resultFor()})} + '#gare'"
                    th:text="#{chat.link.results}">Write the result</a>
@@ -357,12 +388,15 @@
             <button type="submit" name="decision" value="gone" class="btn btn-small pain-check-gone"
                     th:text="#{chat.action.checkGone}">Gone</button>
         </fieldset>
+        <!--/* «Confermo» e «Annulla» sotto ogni proposta, anche di una settimana (08/12, Luca: «I bottoni sempre uguale e
+             diventano "confermo" "annulla" per quelle che richiedono conferma e solo "annulla" per quelle automatiche»): fino
+             ad allora una settimana diceva «Applica» e «Lascia com'è» (F5). */-->
         <fieldset th:unless="${pendingAsksARating or pendingOffersTwoWays or pendingOffersAWorkoutChoice or pendingChecksAPain == true}"
                   th:attr="aria-label=#{chat.action.confirmChoice}">
             <button type="submit" name="decision" value="yes" class="btn btn-primary btn-small"
-                    th:text="${pendingIsWeek == true} ? #{week.apply} : #{chat.action.confirmYes}">Yes</button>
+                    th:text="#{chat.action.confirmYes}">Confirm</button>
             <button type="submit" name="decision" value="no" class="btn btn-secondary btn-small"
-                    th:text="${pendingIsWeek == true} ? #{week.keep} : #{chat.action.confirmNo}">No</button>
+                    th:text="#{chat.action.confirmNo}">Cancel</button>
         </fieldset>
     </form>
 </th:block>

@@ -67,6 +67,13 @@ public class CoachTools {
     public static final String USER_MESSAGE_KEY = "userMessage";
 
     /**
+     * Presente, e vero, quando il turno è detto a voce (08/12): una modifica chiesta a voce non si fa da sola alla fine del
+     * turno, chiede «Confermo» come una proposta dell'app - il microfono si riapre da solo, e la parola l'ha sentita lui
+     * ({@code CoachOperations.asked}).
+     */
+    public static final String SPOKEN_KEY = "spoken";
+
+    /**
      * Key under which the server places the list that collects the sections offered this turn.
      *
      * <p>A mutable list handed in by the caller, like the athlete's id: the tool has nowhere else to

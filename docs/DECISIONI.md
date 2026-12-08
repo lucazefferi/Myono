@@ -243,6 +243,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-07 (6) — La buonanotte fermata dalle regole si richiede subito, con il perché: la sera non resta senza messaggio
 - 2026-12-08 (1) — Il messaggio delle 20 può consigliare di alleggerire: il server ferma solo un annullamento
 - 2026-12-08 (7) — La chiusura delle 20 rifiutata dal tetto della corsia del servizio: il riordino di notte delle note è tolto, e la notte lascia al giorno metà della corsia
+- 2026-12-08 (8) — In chat quello che l'atleta chiede si fa subito, con «Annulla»; quello che propone l'app chiede «Confermo»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -59736,3 +59737,56 @@ delle note sono rifiutate con `service_night_cap` e niente si scrive, la chiusur
 le note passavano). Le prove del riordino escono con lui (`TheNotesSaidTwiceAreTidiedIT`, quattro in
 `ANewNoteReplacesTheOldOnesTest`, una in `NoteMergerTest`); `ANoteClosesWhenThePainHasGoneTest` tiene la nota salvata com'è sul
 no del budget.
+
+## 2026-12-08 (8) — In chat quello che l'atleta chiede si fa subito, con «Annulla»; quello che propone l'app chiede «Confermo»
+
+**Cosa era.** Ogni modifica che il coach faceva in chat passava da una proposta e da «Sì»: anche «spostami la corsa a giovedì»,
+detto dall'atleta con le sue parole, tornava come riepilogo con la domanda, e una volta applicata non si tornava indietro se
+non chiedendo di nuovo al coach. Luca, con la cattura di un'altra app: *«le azioni richieste dall'utente vengono
+immediatamente eseguite con un bottone per annullarle se non vanno bene, mentre le azioni [...] proposte dall'app invece
+chiedono conferma»*, e poi *«Fai 1 2 e 3 soprattutto 1, dev essere tutto reversibile e annullabile sempre»*. Sui bottoni:
+*«I bottoni sempre uguale e diventano "confermo" "annulla" per quelle che richiedono conferma e solo "annulla" per quelle
+automatiche. Confermo e annulla per le automatiche color accento»*.
+
+**Cosa fa adesso.**
+- **«Chiesta» lo decide Java, non il modello.** Lo strumento `proposePlannedSessionChange` ha `askedWith`: le poche parole del
+  messaggio dell'atleta che chiedono la modifica. Vale solo se stanno davvero nel messaggio scritto di questo turno
+  (`CoachOperations.theirWords`, la regola di «hai detto») e se il turno non è a voce (`CoachTools.SPOKEN_KEY`: in una chat
+  vocale una parola sentita non decide niente); e le parole citate devono essere almeno due, con un verbo che chiede
+  (`CoachOperations.ASKING`: sposta, togli, aggiungi, metti…) e senza un «non» davanti: «non spostare la corsa» citato dal
+  modello non sposta niente (revisione del 08/12). La conversazione lo tiene in `pending_action_asked` (V277).
+- **Fatta alla fine del turno, non dentro lo strumento** (`CoachActionTurns.doWhatWasAsked` → `CoachOperations.applyAsked`):
+  così un pacchetto di più parti resta una proposta da confermare, e il riepilogo che il server scrive è quello di sempre.
+  In questa prima parte si fanno subito solo le sedute spostate, tolte o aggiunte (`CoachUndo.DONE_WHEN_ASKED`); una settimana
+  intera, un piano o più passi insieme chiedono «Confermo» anche quando li chiede l'atleta. Se il turno si rompe dopo che
+  la modifica è fatta, il server salva lo stesso il «Fatto» con la carta e «Annulla» (`ChatService.sayWhatWasDone`): senza,
+  la seduta restava spostata e la chat diceva solo «il coach non risponde».
+- **Tutto quello che si applica ha «Annulla»**, anche dopo «Confermo». L'inverso lo scrive chi applica, nel momento in cui
+  applica, e sta sul messaggio «Fatto» (`chat_messages.undo`), mai sulla conversazione come proposta: un «sì» detto dopo lo
+  applicherebbe (service/CLAUDE.md). Si annulla solo se le sedute sono ancora come il gesto le ha lasciate - stesso giorno,
+  stesso stato -, mai su un giorno passato né su una seduta definitiva, e tutto o niente per un pacchetto o una settimana
+  (`CoachUndo`, `PlannedSessionService.putBack` e `removeAdded`). Una seduta toccata dopo non si tocca: «Non posso annullare:
+  nel frattempo è cambiato qualcosa», e il bottone sparisce. Il bottone c'è finché c'è l'inverso: il controllo è sullo
+  stato, non sul tempo. `POST /chat/undo` manda l'id del messaggio e non cosa rimettere.
+- **La carta resta, al passato.** Prima di applicare si fotografa la carta della proposta (`chat_messages.done_card`) con il
+  titolo al passato («Fatto, ho spostato:», `chat.proposal.done.*`): il «Fatto» la mostra con il solo «Annulla» pieno
+  nell'accento, largo quanto un bottone della coppia; annullata, la carta resta spenta con «Annullato alle 18:42»
+  (`undone_at`). Una proposta che la carta non dice tutta tiene il suo testo, e «Annulla» sta sotto.
+- **I bottoni sono due parole in tutta la chat**: «Confermo» e «Annulla» sotto ogni proposta, anche di una settimana, che
+  fino a oggi diceva «Applica» e «Lascia com'è» (F5). «Confermo» e «confirm» scritti valgono come il tocco.
+
+**Uno scostamento dal mock, detto.** Nel mock dopo «Confermo» il fumetto della proposta diventava lui il «Fatto». La chat
+scrive il tocco come messaggio dell'atleta («Confermo») e il «Fatto» come risposta, come sempre: la carta al passato e
+«Annulla» stanno nella risposta, subito sotto.
+
+**Non fatto, di proposito.** L'«Annulla» degli altri tipi - obiettivi, date segnate, una nota chiusa, una pesata, un carico
+cambiato, i dolori - viene con le prossime parti: ognuno ha bisogno della sua fotografia di prima. Fino ad allora quei
+«Fatto» non hanno il bottone, e restano come erano.
+
+**Prove.** `ACoachChangeIsUndoneTest` (rimessa, cambiata dopo, giorno passato, aggiunta tolta, pacchetto tutto o niente, «chiesta»
+solo con le parole scritte e non a voce; rossa senza i controlli di `putBack`), `CoachActionTurnsTest.whatWasAskedIsDone` (rossa
+facendo «chiesta» ogni proposta), `ChatActionButtonsTest.aDoneChangeHasItsUndo` (rossa senza il bottone) e `ACoachChangeIsUndoneIT`
+sul database vero: spostata, aggiunta e tolta su richiesta e rimesse, una proposta del coach che aspetta, una seduta spostata a
+mano dopo che resta dov'è (rossa con «chiesta» sempre vera), e un pacchetto con una parte cambiata dopo che non torna a metà
+(rosso con `noRollbackFor = NotUndone.class`). `TheSecondCheckStopsWhatTheRulesMissTest.aDoneChangeIsSaidWhenTheTurnBreaks`: il
+«Fatto» salvato anche quando il salvataggio della risposta cade (rossa senza il ramo nel `catch`).

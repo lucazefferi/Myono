@@ -565,6 +565,37 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         this.updatedAt = Instant.now();
     }
 
+    /**
+     * Com'era prima di un gesto del coach in chat (08/12): quello che spostare, saltare e rimettere in programma cambiano, e
+     * che «Annulla» rimette ({@link #putBack}). Un record, perché si salva sul messaggio «Fatto» come JSON.
+     */
+    public record Before(UUID id, LocalDate day, PlannedStatus status, UUID doneActivityId, SkipReason skipReason,
+            String skipNote, boolean touched, boolean moved, boolean movedByHand, LocalDate movedFrom) {
+    }
+
+    /** Questa seduta adesso, per poterla rimettere così ({@link #putBack}). */
+    public Before before() {
+        return new Before(id, plannedOn, status, doneActivityId, skipReason, skipNote, touched, moved, movedByHand,
+                movedFrom);
+    }
+
+    /**
+     * Rimessa com'era prima del gesto del coach (08/12, «Annulla»): il giorno, lo stato e i segni. Chi chiama ha già
+     * controllato che sia ancora come il gesto l'aveva lasciata; qui si scrive e basta.
+     */
+    public void putBack(Before before) {
+        this.plannedOn = before.day();
+        this.status = before.status();
+        this.doneActivityId = before.doneActivityId();
+        this.skipReason = before.skipReason();
+        this.skipNote = before.skipNote();
+        this.touched = before.touched();
+        this.moved = before.moved();
+        this.movedByHand = before.movedByHand();
+        this.movedFrom = before.movedFrom();
+        this.updatedAt = Instant.now();
+    }
+
     /** Back to planned: an athlete who skipped by mistake, or who did it after all. */
     public void reopen() {
         this.touched = true;

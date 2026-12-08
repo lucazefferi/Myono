@@ -348,6 +348,16 @@ a qualunque altra domanda lo applicherebbe. Una regola nuova per la settimana è
 il modello dice il giorno e la disciplina, `WeekRequestReader.placeTheWanted` sceglie la seduta e dice quando non c'è (`missing`).
 La sceglieva il modello attraverso `off`, al contrario.
 
+**Quello che il coach applica in chat ha il suo «Annulla», e una modifica chiesta si fa alla fine del turno** (08/12, Luca:
+*«dev essere tutto reversibile e annullabile sempre»*). Chi applica un tipo di proposta scrive l'inverso nel momento in cui
+applica e lo mette nel risultato (`CoachOperations.applied`, `CoachUndo.RESULT_KEY`): com'era prima, e come il gesto l'ha
+lasciato, perché `CoachUndo` rimetta solo se è ancora così, tutto o niente, mai su un giorno passato. L'inverso sta sul
+messaggio «Fatto», mai come proposta in attesa (sopra). Un tipo nuovo senza inverso resta senza bottone: è un buco, non una
+scelta, finché non lo si scrive in `DECISIONI.md`. E «chiesta» la decide Java, dalle parole del messaggio scritto
+(`CoachOperations.asked`), non il modello: un tipo nuovo che si fa subito entra in `CoachUndo.DONE_WHEN_ASKED`, e si applica
+alla fine del turno (`CoachActionTurns.doWhatWasAsked`), mai dentro lo strumento, o un pacchetto di più parti si applicherebbe a
+metà.
+
 **Un pacchetto dice solo i passi veri** (14/11, Luca: *«È così difficile?»*). Il modello aveva proposto di spostare il test sul
 giorno della soglia, di annullare la soglia e di aggiungere una corsa: il primo passo toglieva già la seduta
 (`AthleteEventService.takeTheDay`), al «Sì» il secondo non la trovava, e «tutti o nessuno» fermava tutto. Uno strumento di
