@@ -241,6 +241,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (1) — Un allenamento chiude ogni seduta del suo sport quel giorno, qualunque sia il tipo o la scheda
 - 2026-12-06 (5) — «Myono dice» in testa alla Home è corto: due o tre punti, al più 120 parole
 - 2026-12-07 (6) — La buonanotte fermata dalle regole si richiede subito, con il perché: la sera non resta senza messaggio
+- 2026-12-08 (1) — Il messaggio delle 20 può consigliare di alleggerire: il server ferma solo un annullamento
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -59454,7 +59455,7 @@ giorno, contati dal registro delle chiamate, quindi con un tentativo già fatto 
 
 **Cosa non si fa.** Non si allarga la regola: con un dolore aperto e una proposta di alleggerire in «Myono propone», la
 buonanotte resta senza parole che alleggeriscono quando le regole delle sedute tengono la seduta; cambiarle è una decisione
-sulle regole di allenamento. Fermato due volte, la sera resta senza, come prima, e il registro lo dice. Le notifiche non
+sulle regole di allenamento. *(Superato l'08/12: la buonanotte può consigliare di alleggerire, 2026-12-08 (1).)* Fermato due volte, la sera resta senza, come prima, e il registro lo dice. Le notifiche non
 c'entrano: quelle partite il 07/12 sono tutte «SENT» da Apple.
 
 **Prove.** `ADayMessageProposesTheCancelTest`: un testo con «più leggeri» fermato e il secondo, richiesto con il perché,
@@ -59462,3 +59463,30 @@ scritto in chat (rossa senza la correzione: una chiamata sola, niente messaggio)
 messaggio, mai più dei tentativi del giorno; con un tentativo già fatto, una chiamata sola (rosse tutte e due alzando il
 tetto del ciclo); una risposta vuota, una chiamata; con una seduta da alleggerire, fermato un «salta», la seconda domanda
 lascia il consiglio di tenerla leggera.
+
+## 2026-12-08 (1) — Il messaggio delle 20 può consigliare di alleggerire: il server ferma solo un annullamento
+
+**La decisione.** Luca, l'08/12, letto il 2026-12-07 (6): *«Il messaggio delle 20 deve ovviamente poter dire di
+alleggerire»*. Dal 27/11 la buonanotte non poteva consigliare di alleggerire una seduta che le regole della carta della Home
+tengono, e il server fermava il testo per parole come «alleggerisci» o «più leggeri». Il 06/12 e il 07/12 ha fermato proprio
+il consiglio che serviva: un dolore aperto nella zona della seduta di domani, e il coach che diceva di tenerla più leggera.
+
+**Cosa fa adesso.** Il prompt (`SESSION_RULES`) dice che il coach può consigliare di alleggerire una seduta quando i fatti lo
+chiedono - un dolore in quello che carica, poco sonno, una giornata dura - e perché. Il server non guarda più le parole che
+alleggeriscono (`EASES` è tolto): `againstTheRules` ferma solo un annullamento di una seduta che le regole non annullano,
+perché annullare ha la sua carta con Sì e No e una parola in prosa la scavalcherebbe. Un testo fermato si richiede subito
+con il perché, che ora vieta solo di annullare e ricorda che alleggerire si può (`refused`).
+
+Le regole di allenamento non cambiano (quelle le decide Davide): cambia cosa il messaggio può consigliare a parole, e lo
+decide Luca. Nel prompt «l'app decide cosa si annulla», non più «l'app decide» e basta, perché le due righe non si
+contraddicessero.
+
+**Cosa non si fa.** Alleggerire resta un consiglio in prosa: nessuna carta e nessuna seduta cambiata da sola; le proposte
+che cambiano le sedute restano quelle di «Myono propone» e del dolore. Annullare contro le regole resta fermato, come dal 27/11.
+Una seduta che l'atleta ha tenuto («No», o «Lascia com'è» sulla carta del mattino) il prompt chiede di non riproporla né da
+annullare né da alleggerire: l'atleta ha scelto, e la buonanotte non la rimette in discussione finché le regole non leggono
+qualcosa di nuovo (trovato dalla revisione). Lo dice il prompt, non lo controlla il server: alleggerire è un consiglio.
+
+**Prove.** `ADayMessageProposesTheCancelTest.easingIsAdvice`: con le sedute che le regole tengono, «domani tieni i carichi
+più leggeri» va in chat con una chiamata sola, e il prompt lo permette; rossa, con altre due, rimettendo il blocco delle parole
+che alleggeriscono. Le prove del 07/12 ora fermano «salta la Forza» e «annulla la Forza».

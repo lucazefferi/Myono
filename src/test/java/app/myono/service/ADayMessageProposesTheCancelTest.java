@@ -40,7 +40,8 @@ import app.myono.service.SessionVerdicts.Verdict;
  * annullare sedute non ha un'azione con anteprima, come invece c'è per abbassarle»</i>. Alle 08:05 del 27/11 il buongiorno
  * diceva «oggi annulla la Forza [...] cancella anche quella di domani», in prosa e con regole sue. Deciso dall'atleta lo
  * stesso giorno: il messaggio riceve cosa dicono le regole di ogni seduta, propone di annullare solo quelle che le regole
- * annullano (con la carta), e non consiglia di annullare o alleggerire quello che le regole tengono - lo ferma il server.
+ * annullano (con la carta), e non consiglia di annullare quello che le regole tengono - lo ferma il server. Alleggerire sì,
+ * dall'08/12 (Luca: <i>«Il messaggio delle 20 deve ovviamente poter dire di alleggerire»</i>).
  */
 class ADayMessageProposesTheCancelTest {
 
@@ -132,8 +133,8 @@ class ADayMessageProposesTheCancelTest {
     void aWithheldEveningIsAskedAgainWithTheReason() {
         rules(Verdict.KEEP, Verdict.KEEP);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(
-                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Col ginocchio che tira, domani tieni i carichi più leggeri.", null)),
-                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani la Forza resta: ascolta il ginocchio e scrivimi.", null)));
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Col ginocchio che tira, domani salta la Forza.", null)),
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Col ginocchio che tira, domani la Forza più leggera.", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
 
@@ -142,8 +143,8 @@ class ADayMessageProposesTheCancelTest {
                 anyString());
         assertThat(rulesSent.getAllValues().get(0)).doesNotContain("REFUSED");
         assertThat(rulesSent.getAllValues().get(1)).as("il secondo tentativo sa cosa è stato fermato")
-                .contains("YOUR PREVIOUS DRAFT WAS REFUSED").contains("\"più leggeri\"");
-        verify(chat).fromTheCoach(ATHLETE, "Buonanotte 🌙 Domani la Forza resta: ascolta il ginocchio e scrivimi.", List.of(), null,
+                .contains("YOUR PREVIOUS DRAFT WAS REFUSED").contains("\"salta la Forza\"");
+        verify(chat).fromTheCoach(ATHLETE, "Buonanotte 🌙 Col ginocchio che tira, domani la Forza più leggera.", List.of(), null,
                 ChatMessage.OfTheDay.CLOSING, null);
         verify(claims, never()).release(ATHLETE, "DAY_CLOSE", "2026-11-27");
     }
@@ -153,7 +154,7 @@ class ADayMessageProposesTheCancelTest {
     void neverMoreThanTheDaysAttempts() {
         rules(Verdict.KEEP, Verdict.KEEP);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(
-                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani alleggerisci la Forza.", null)));
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani annulla la Forza.", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
@@ -171,7 +172,7 @@ class ADayMessageProposesTheCancelTest {
         bookends = withBudget(budget);
         rules(Verdict.KEEP, Verdict.KEEP);
         when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(
-                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani alleggerisci la Forza.", null)));
+                Optional.of(new OneShotCoach.Said("Buonanotte 🌙 Domani annulla la Forza.", null)));
 
         assertThat(bookends.writeDueFor(ATHLETE)).isFalse();
 
@@ -190,11 +191,27 @@ class ADayMessageProposesTheCancelTest {
     }
 
     @Test
-    @DisplayName("con una seduta da alleggerire, fermato un «salta», la seconda domanda lascia il consiglio di tenerla leggera")
+    @DisplayName("fermato un «salta», la seconda domanda vieta di annullare e lascia il consiglio di alleggerire")
     void aRefusedCancelKeepsTheLighterAdvice() {
-        assertThat(DayBookends.refused("salta la seduta", true)).contains("cancel or skip")
-                .contains("may still advise to keep lighter").doesNotContain("alleggerire");
-        assertThat(DayBookends.refused("più leggeri", false)).contains("lighten").contains("alleggerire");
+        assertThat(DayBookends.refused("salta la Forza")).contains("cancel or skip").contains("saltare")
+                .contains("may still advise making a session lighter").doesNotContain("alleggerire");
+    }
+
+    @Test
+    @DisplayName("alleggerire si può anche con le sedute che le regole tengono (Luca, 08/12): il messaggio arriva")
+    void easingIsAdvice() {
+        rules(Verdict.KEEP, Verdict.KEEP);
+        when(coach.writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString())).thenReturn(Optional.of(
+                new OneShotCoach.Said("Buonanotte 🌙 Col ginocchio che tira, domani tieni i carichi più leggeri.", null)));
+
+        assertThat(bookends.writeDueFor(ATHLETE)).isTrue();
+
+        verify(coach, org.mockito.Mockito.times(1)).writeForTheChat(eq(ATHLETE), eq("day-close"), anyString(), anyString());
+        verify(chat).fromTheCoach(eq(ATHLETE), eq("Buonanotte 🌙 Col ginocchio che tira, domani tieni i carichi più leggeri."),
+                any(), any(), any(), any());
+        assertThat(DayBookends.SESSION_RULES).as("il prompt lo permette").contains("You may advise making a session lighter")
+                .doesNotContain("Never advise cancelling, skipping or making lighter")
+                .as("ma non quella che l'atleta ha tenuto").contains("do not bring it up again as something to cancel or make lighter");
     }
 
     @Test
@@ -209,7 +226,7 @@ class ADayMessageProposesTheCancelTest {
         verify(chat, never()).proposeCancelsFromTheDay(any(), any());
         assertThat(DayBookends.againstTheRules("Riduci il carico di oggi.", List.of(
                 new One(TODAY_GYM, FRIDAY, SportType.STRENGTH, SessionKind.STRENGTH, Verdict.KEEP, 0, -1, false))))
-                .as("alleggerire contro le regole").isEqualTo("Riduci");
+                .as("alleggerire è un consiglio, dall'08/12").isNull();
         assertThat(DayBookends.againstTheRules("Oggi la soglia resta annullata: riposa.", List.of(
                 new One(TODAY_GYM, FRIDAY, SportType.STRENGTH, SessionKind.STRENGTH, Verdict.KEEP, 0, -1, false))))
                 .as("una seduta già tolta si racconta").isNull();
