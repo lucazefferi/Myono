@@ -94,7 +94,7 @@ class SessionVerdictsTest {
 
         assertThat(all).extracting(SessionVerdicts.One::verdict).containsExactly(Verdict.CANCEL, Verdict.KEEP);
         assertThat(all.get(0).mayCancel()).isTrue();
-        assertThat(all.get(1).mayEase()).isFalse();
+        assertThat(all.get(1).mayCancel()).isFalse();
     }
 
     @Test

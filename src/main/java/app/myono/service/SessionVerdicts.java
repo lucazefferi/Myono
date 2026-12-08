@@ -67,11 +67,6 @@ public class SessionVerdicts {
         public boolean mayCancel() {
             return verdict == Verdict.CANCEL && !keptAndUnchanged();
         }
-
-        /** Le regole dicono di alleggerirla, o di annullarla (che la alleggerisce del tutto), e non è tenuta. */
-        public boolean mayEase() {
-            return verdict != Verdict.KEEP && !keptAndUnchanged();
-        }
     }
 
     /**

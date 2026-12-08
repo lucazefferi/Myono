@@ -180,8 +180,10 @@ public class DayBookends {
      *
      * <p>Deciso dall'atleta lo stesso giorno: <b>decide Java, il messaggio spiega</b>. Il messaggio riceve per ogni seduta cosa
      * dicono le regole della carta della Home e del dolore ({@link SessionVerdicts}); propone di annullare solo una seduta che
-     * le regole annullano, con la riga {@link #CANCEL_LINE} che diventa la carta; e non consiglia di annullare o di
-     * alleggerire quello che le regole tengono, nemmeno a parole - lo controlla il server ({@link #againstTheRules}). Una
+     * le regole annullano, con la riga {@link #CANCEL_LINE} che diventa la carta; e non consiglia di annullare quello che le
+     * regole tengono, nemmeno a parole - lo controlla il server ({@link #againstTheRules}). Alleggerire sì, dall'08/12 (Luca:
+     * <i>«Il messaggio delle 20 deve ovviamente poter dire di alleggerire»</i>): con un dolore o una giornata storta il
+     * consiglio di tenere più leggera la seduta di domani è proprio quello che il messaggio deve dare. Una
      * seduta tenuta con «No», o con «Lascia com'è» sulla carta, resta tenuta finché le regole non leggono qualcosa di nuovo.
      * Nell'impronta di nessuna cache: il messaggio non ne ha. Fino al 01/12 il blocco portava anche il messaggio della giornata
      * di prima («YOUR PREVIOUS DAY MESSAGE»), perché il buongiorno e la buonanotte del modello non si smentissero; il
@@ -190,11 +192,11 @@ public class DayBookends {
     static final String SESSION_RULES = """
 
             THE APP'S RULES FOR TODAY'S AND TOMORROW'S SESSIONS lists each session still to do and what the app's own
-            training rules decide for it: keep it, make it lighter, or cancel it. The app decides; you explain why, with the
-            facts. Never advise cancelling, skipping or making lighter a session the rules say to keep - not even as a
-            suggestion, not even in other words: if you think it is a lot, say what to watch for during it. A session marked
-            lighter you may advise to keep lighter, never to cancel. A session marked "kept by the athlete" stays: do not
-            bring it up again as something to cancel or lighten.
+            training rules decide for it: keep it, make it lighter, or cancel it. The app decides what is cancelled; you
+            explain why, with the facts. Never advise cancelling or skipping a session the rules say to keep or make lighter - not even as a
+            suggestion, not even in other words. You may advise making a session lighter when the facts call for it - a
+            pain in what it loads, little sleep, a hard day - and say why. A session marked "kept by the athlete" stays as it
+            is: the athlete chose, so do not bring it up again as something to cancel or make lighter.
             For a session the rules say to cancel, say so and end the message with one more line, exactly: CANCEL:
             followed by its number, or several numbers separated by commas. The app shows the athlete a card for it,
             which they confirm or refuse: never say it is already cancelled. Never write that line for any other session.""";
@@ -290,16 +292,12 @@ public class DayBookends {
             + "(?:sedut|allenament|forz|cors|palestr|ripetut|lung|soglia|nuot)\\w*"
             + "|cancel\\s+(?:it|the|today|tomorrow)|skip\\s+(?:it|the|today|tomorrow))\\b");
 
-    /** Le parole che consigliano di alleggerire una seduta. */
-    static final java.util.regex.Pattern EASES = java.util.regex.Pattern.compile(
-            "(?iu)\\b(abbass\\w*|alleggeri\\w*|riduci\\w*|ridurre|accorci\\w*|più\\s+legger\\w*|meno\\s+intens\\w*"
-            + "|dimezz\\w*|ease\\s+off|lighter|shorten\\w*|reduce\\w*)");
-
     /**
-     * Se il testo consiglia di annullare o di alleggerire contro le regole (27/11): parole che annullano senza una seduta che
-     * le regole annullano, o parole che alleggeriscono senza una seduta che le regole alleggeriscono o annullano. Il controllo
-     * è del messaggio intero, non della singola seduta: largo di proposito, perché un consiglio contro le regole non arrivi
-     * mai; il prezzo è un messaggio riscritto al giro dopo.
+     * Se il testo consiglia di annullare contro le regole (27/11): parole che annullano senza una seduta che le regole
+     * annullano. Il controllo è del messaggio intero, non della singola seduta: largo di proposito, perché un consiglio di
+     * annullare contro le regole non arrivi mai; il prezzo è un messaggio richiesto. Dall'08/12 le parole che alleggeriscono
+     * non si fermano più (Luca: <i>«Il messaggio delle 20 deve ovviamente poter dire di alleggerire»</i>): il 06/12 e il
+     * 07/12 fermavano il consiglio giusto, con un dolore aperto, e la sera restava senza messaggio.
      *
      * @return la parola che ha fermato il testo, o null
      */
@@ -308,14 +306,9 @@ public class DayBookends {
             return null;
         }
         boolean mayCancel = ruled.stream().anyMatch(SessionVerdicts.One::mayCancel);
-        boolean mayEase = ruled.stream().anyMatch(SessionVerdicts.One::mayEase);
         java.util.regex.Matcher cancels = CANCELS.matcher(text);
         if (!mayCancel && cancels.find()) {
             return cancels.group();
-        }
-        java.util.regex.Matcher eases = EASES.matcher(text);
-        if (!mayEase && eases.find()) {
-            return eases.group();
         }
         return null;
     }
@@ -474,7 +467,7 @@ public class DayBookends {
                     log.info("A day message ({}) was withheld: it advised \"{}\" against the app's rules",
                             CLOSING_FEATURE, against);
                     // Dalle regole di partenza, non da quelle già allungate: il perché è uno, quello dell'ultimo testo.
-                    rules = firstRules + refused(against, sessions.ruled().stream().anyMatch(SessionVerdicts.One::mayEase));
+                    rules = firstRules + refused(against);
                 }
             } while (against != null && used < ATTEMPTS_PER_DAY);
             if (against != null) {
@@ -497,28 +490,15 @@ public class DayBookends {
 
     /**
      * Cosa dire al modello quando il suo testo è stato fermato (07/12). Luca, il 07/12: <i>«Non è arrivata la notifica delle 20
-     * col messaggio in chat»</i>: il 06/12 e il 07/12 la buonanotte diceva «alleggerisci» e «più leggeri» con le sedute che
-     * le regole tengono (un dolore aperto, la seduta di domani da fare), il server la fermava, e il giro dopo rimandava la
-     * stessa domanda: stesso testo, fermato di nuovo, e dopo {@link #ATTEMPTS_PER_DAY} tentativi la sera restava vuota. Il
-     * secondo tentativo sa cosa non va, e che le parole fermate lo sono anche per il cibo: il controllo le guarda tutte. Se
-     * una seduta le regole la alleggeriscono, la parola fermata annullava, e si vieta solo quella.
-     *
-     * @param mayEase se una delle sedute le regole la alleggeriscono o la annullano
+     * col messaggio in chat»</i>: il 06/12 e il 07/12 la buonanotte era fermata, il giro dopo rimandava la stessa domanda,
+     * stesso testo, fermato di nuovo, e dopo {@link #ATTEMPTS_PER_DAY} tentativi la sera restava vuota. Il secondo tentativo
+     * sa cosa non va. Dall'08/12 si ferma solo un annullamento, e si vieta solo quello: alleggerire resta un consiglio.
      */
-    static String refused(String word, boolean mayEase) {
-        String head = "\n\nYOUR PREVIOUS DRAFT WAS REFUSED: it advised \"" + word + "\", and the app's rules above do not allow it.";
-        // Con una seduta che le regole alleggeriscono la parola fermata annullava (revisione del 07/12): si toglie solo
-        // quella, e il consiglio di tenerla più leggera resta, come dicono le regole.
-        if (mayEase) {
-            return head + " Write the message again without advising to cancel or skip any session, and without those words"
-                    + " at all (in Italian: annullare, cancellare, saltare, rinunciare). A session the rules mark lighter you"
-                    + " may still advise to keep lighter.";
-        }
-        return head + " Write the message again without advising to cancel, skip, lighten, reduce, shorten or lower anything -"
-                + " not a session, not a load, not the evening's intake - and without those words at all (in Italian:"
-                + " annullare, cancellare, saltare, rinunciare, alleggerire, più leggero, ridurre, abbassare, accorciare, meno"
-                + " intenso, dimezzare). For a pain, say what to watch for during the session, and that they can write to you"
-                + " here.";
+    static String refused(String word) {
+        return "\n\nYOUR PREVIOUS DRAFT WAS REFUSED: it advised \"" + word + "\", and the app's rules above do not allow it."
+                + " Write the message again without advising to cancel or skip any session, and without those words at all"
+                + " (in Italian: annullare, cancellare, saltare, rinunciare). You may still advise making a session lighter"
+                + " when the facts call for it.";
     }
 
     /**
