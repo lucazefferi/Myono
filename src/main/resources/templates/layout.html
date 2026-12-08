@@ -116,6 +116,9 @@
 <body th:attr="data-zone=${#authorization.expression('isAuthenticated()')} ? ${timeZone} : null"
       th:with="chrome=${#authorization.expression('isAuthenticated()') and fullScreen == null}"
       th:classappend="${chrome or fullScreen != null ? '' : 'no-chrome'}">
+<!--/* «Vai al contenuto» (08/12, revisione di accessibilita'): il primo tasto Tab salta testata e menu e va alla pagina. Fuori
+     dallo schermo finche' non ha il fuoco. Il bersaglio e' l'ancora qui sotto, davanti al <main> che ogni pagina scrive da se'. */-->
+<a class="skip-link" href="#contenuto" th:text="#{nav.skip}">Skip to content</a>
 <!--/*
   The menu's open/closed state.
 
@@ -126,8 +129,10 @@
   It keeps no `hidden` attribute: a hidden input is dropped from the tab order,
   and the menu has to stay reachable by keyboard. CSS parks it off-screen instead.
 */-->
+<!--/* Con un nome suo (08/12, revisione di accessibilita'): le due etichette che la aprono sono una nascosta ai lettori
+     di schermo e una nella barra in basso, e la casella col fuoco si leggeva «casella, non selezionata» e basta. */-->
 <input type="checkbox" id="menu-toggle" class="menu-toggle"
-       th:if="${chrome}">
+       th:if="${chrome}" th:attr="aria-label=#{nav.menu}">
 
 <!--/*
   Top bar: il marchio, il tema e il profilo. Il cassetto delle destinazioni si apre dalla barra in
@@ -139,7 +144,9 @@
   Content-Security-Policy. La casella sta in cima al documento e si apre da una <label for> che
   puo' vivere ovunque, che e' anche il motivo per cui spostarla in fondo non ha toccato niente.
 */-->
-<nav class="top" th:if="${chrome}">
+<!--/* Ogni <nav> col suo nome (08/12, revisione di accessibilita'): erano tre senza, e un lettore di schermo ne elencava
+     tre uguali. */-->
+<nav class="top" th:if="${chrome}" th:attr="aria-label=#{nav.header}">
     <!--/*
       The logo, from fragments/brand - the same fragment the sign-in page renders large. It used to be
       drawn here inline and, separately, as a plain gradient word on the sign-in page: two logos for
@@ -819,6 +826,7 @@
     <section th:replace="~{fragments/trash :: kept(${trashedId})}">Deleted.</section>
 </div>
 
+<span id="contenuto" tabindex="-1"></span>
 <main class="app-shell" th:replace="${content}">
     <!--/* page content is injected here */-->
 </main>
@@ -847,7 +855,7 @@
             <span class="footer-tagline" th:text="#{footer.tagline}">AI training coach</span>
         </div>
 
-        <nav class="footer-links">
+        <nav class="footer-links" th:attr="aria-label=#{nav.footer}">
             <!--/* Da anonimi l'informativa, che e' pubblica: «I tuoi dati» portava a /privacy, autenticata, cioe'
                  di nuovo alla pagina di accesso da cui si partiva - sulla pagina dove chi si registra cerca che
                  cosa succede ai suoi dati di salute (taglio 10, D15). */-->
@@ -928,7 +936,8 @@
         <feDisplacementMap in="SourceGraphic" in2="mappa" scale="0.08" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
 </svg>
-<nav class="bottom-bar" th:if="${chrome == true and duringSetup == null and barHidden == null}">
+<nav class="bottom-bar" th:if="${chrome == true and duringSetup == null and barHidden == null}"
+     th:attr="aria-label=#{nav.bar}">
     <a class="bar-icon" th:href="@{/dashboard}" th:attr="aria-label=#{nav.home},aria-current=${currentPath == '/dashboard'} ? 'page' : null">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

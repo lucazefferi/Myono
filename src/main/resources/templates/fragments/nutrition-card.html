@@ -970,7 +970,7 @@
         */-->
         <div class="nutrition-meals" id="pasti">
             <!--/* Il totale a destra del titolo, come nel mock del 01/12 («I PASTI DI OGGI · 2885 kcal»). */-->
-            <h3 class="nutrition-meals-h"><span th:text="#{nutrition.meals.heading}">Today's meals</span><span
+            <h3 class="nutrition-meals-h" th:attr="aria-level=${foodPage != '/dashboard'} ? '2' : null"><span th:text="#{nutrition.meals.heading}">Today's meals</span><span
                     class="nutrition-meals-total" th:unless="${nutrition.isEmpty()}"
                     th:text="${nutrition.totalKcal()} + ' kcal'">2885 kcal</span></h3>
             <div class="meal-card" th:unless="${nutrition.isEmpty()}">
@@ -1022,7 +1022,7 @@
                  se la sua ora è passata, il nome (con l'ora, se deve ancora venire), i piatti sotto, le calorie del piano a
                  destra. La spunta la dice l'orologio, non i pasti registrati: un «Pranzo» del piano e la foto di un piatto non
                  si appaiano. Fino ad allora una piega per pasto con la V (13/10), che resta su «Piano alimentare». */-->
-            <h3 class="nutrition-meals-h"><span th:text="#{diet.today.eyebrow}">From your plan</span><span
+            <h3 class="nutrition-meals-h" th:attr="aria-level=${foodPage != '/dashboard'} ? '2' : null"><span th:text="#{diet.today.eyebrow}">From your plan</span><span
                     class="nutrition-meals-total" th:unless="${dietToday.isEmpty() or dietToday.untimed()}"
                     th:text="#{nutrition.plan.past(${dietToday.pastCount()}, ${dietToday.meals().size()})}">4 of 5</span></h3>
             <p class="muted nutrition-meals-empty" th:if="${dietToday.isEmpty()}"
