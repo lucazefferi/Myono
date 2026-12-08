@@ -664,6 +664,45 @@ class ThePlansPagesRenderTest {
         assertThat(html.indexOf("agenda-month-card")).as("sopra le settimane").isLessThan(html.indexOf("id=\"settimane\""));
     }
 
+    /**
+     * Luca, 08/12, con un video del calendario: <i>«Se clicco un allenamento presente in calendario deve aprirmi i dettagli di
+     * quell'allenamento non la proposta per inserirne uno nuovo, se tocco spazio vuoto allora va bene proposta per inserirne
+     * uno nuovo»</i>. Ogni casella con una seduta apriva il foglio «Nuova seduta».
+     */
+    @Test
+    @DisplayName("la casella con un allenamento apre quell'allenamento, quella vuota la nuova seduta")
+    void aCellWithAWorkoutOpensIt() {
+        java.util.UUID session = java.util.UUID.fromString("00000000-0000-0000-0000-0000000000a1");
+        java.util.UUID done = java.util.UUID.fromString("00000000-0000-0000-0000-0000000000b2");
+        var planned = new app.myono.service.PlannedSessionService.MonthCell(java.time.LocalDate.of(2026, 11, 20), true,
+                false, false, List.of("running"), List.of(), session, null);
+        var loose = new app.myono.service.PlannedSessionService.MonthCell(java.time.LocalDate.of(2026, 11, 3), true,
+                false, true, List.of("strength"), List.of(), null, done);
+        var empty = new app.myono.service.PlannedSessionService.MonthCell(java.time.LocalDate.of(2026, 11, 21), true,
+                false, false, List.of());
+        String html = render("training/plan", model -> {
+            model.setVariable("plan", swim());
+            model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));
+            model.setVariable("generatorOn", true);
+            model.setVariable("planWeek", week());
+            model.setVariable("month", new app.myono.service.PlannedSessionService.MonthGrid(java.time.YearMonth.of(2026, 11),
+                    List.of(loose, planned, empty)));
+            model.setVariable("monthOffset", 0);
+            model.setVariable("agendaWeekOffset", 0);
+            model.setVariable("monthBase", "/piani/" + SWIM);
+            model.setVariable("monthWeek", 2);
+        });
+        String month = TemplatePages.element(html, "class=\"card agenda-month-card\"");
+        assertThat(month)
+                .as("la seduta del giorno, nella sua settimana")
+                .contains("href=\"/planned?seduta=" + session + "&amp;mese=0#seduta-" + session + "\"")
+                .as("l'allenamento fatto senza seduta, anche in un giorno passato")
+                .contains("href=\"/activities/" + done + "\"")
+                .as("e il giorno vuoto la nuova seduta, lui solo")
+                .contains("nuova=2026-11-21")
+                .doesNotContain("nuova=2026-11-20");
+    }
+
     /** Il nuoto con la scelta sui giorni con altri allenamenti. */
     private static PlanCard swim(app.myono.model.BesideChoice beside) {
         PlanCard plan = swim();
