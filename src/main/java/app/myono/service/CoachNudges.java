@@ -51,7 +51,10 @@ import app.myono.util.SlicedPurge;
  * sulla lista di tutti. Prima di disegnare, e non in sottofondo, perché la home accenda il pallino del fumetto per quello che
  * ha appena scritto (06/11, Davide: «non è apparso il pallino delle notifiche»): in sottofondo si accendeva alla pagina dopo,
  * e se la pagina dopo era la chat non si vedeva mai. La home fa il giro al più una volta ogni {@link #HOME_EVERY} per atleta
- * ({@link #homeMayCatchUp}). Le regole stanno in {@link #due}, che non legge niente.
+ * ({@link #homeMayCatchUp}). Le regole stanno in {@link #due}, che non legge niente. <b>E dall'08/12 anche con l'app
+ * chiusa</b>, per chi ha un telefono con le notifiche: lo stesso giro lo fa {@link CoachNudgeRound} ogni dieci minuti, dalle
+ * 8 alle 22 dell'atleta. Con le notifiche, un messaggio scritto solo all'apertura era una notifica che partiva quando l'app si
+ * apriva, cioè mai prima (Luca: «non arrivano notifiche finché non apro l'app»).
  */
 @Service
 public class CoachNudges {

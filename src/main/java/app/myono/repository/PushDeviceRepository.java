@@ -2,6 +2,7 @@ package app.myono.repository;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -67,6 +68,29 @@ public class PushDeviceRepository {
                  LIMIT ?
                 """, (rs, row) -> new Device(PushPlatform.valueOf(rs.getString("platform")), rs.getString("token")),
                 userId, userId, MOST_DEVICES);
+    }
+
+    /**
+     * Gli atleti con almeno un telefono di una di queste piattaforme e l'interruttore acceso, con l'account attivo, con una
+     * query sola (08/12, {@code CoachNudgeRound}): quelli per cui un messaggio del coach scritto con l'app chiusa diventa una
+     * notifica. Un account sospeso tiene i telefoni, e qui non entra (come in {@code findEngagedSince}, S-171). Al più
+     * {@code most}, i telefoni visti più di recente prima.
+     */
+    public List<UUID> athletesWithPush(Collection<PushPlatform> platforms, int most) {
+        if (platforms.isEmpty()) {
+            return List.of();
+        }
+        String[] names = platforms.stream().map(PushPlatform::name).toArray(String[]::new);
+        return jdbc.queryForList("""
+                SELECT d.user_id
+                  FROM push_devices d
+                 WHERE d.platform = ANY(CAST(? AS text[]))
+                   AND EXISTS (SELECT 1 FROM users u
+                                WHERE u.id = d.user_id AND u.coach_push AND u.account_status = 'ACTIVE')
+                 GROUP BY d.user_id
+                 ORDER BY max(d.last_seen_at) DESC, d.user_id
+                 LIMIT ?
+                """, UUID.class, names, most);
     }
 
     /** Toglie il telefono di questo atleta (l'uscita, o la pagina che lo chiede); un codice di un altro non si tocca. */

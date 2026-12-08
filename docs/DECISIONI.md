@@ -1163,6 +1163,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
 - 2026-12-05 (9) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
+- 2026-12-08 (2) — Le notifiche dei messaggi del coach partono all'ora del messaggio, non all'apertura dell'app
 
 ### Sicurezza, dati e produzione
 
@@ -59490,3 +59491,49 @@ qualcosa di nuovo (trovato dalla revisione). Lo dice il prompt, non lo controlla
 **Prove.** `ADayMessageProposesTheCancelTest.easingIsAdvice`: con le sedute che le regole tengono, «domani tieni i carichi
 più leggeri» va in chat con una chiamata sola, e il prompt lo permette; rossa, con altre due, rimettendo il blocco delle parole
 che alleggeriscono. Le prove del 07/12 ora fermano «salta la Forza» e «annulla la Forza».
+
+## 2026-12-08 (2) — Le notifiche dei messaggi del coach partono all'ora del messaggio, non all'apertura dell'app
+
+**Cosa non andava.** Luca, l'08/12: *«Con risparmio energetico attivo non arrivano notifiche finché non apro l'app, tutte le
+altre app mandano ugualmente notifiche su iPhone, risolvere per tutte le piattaforme»*. Il server manda ad Apple notifiche
+normali, ad alta priorità (`ApnsSender`: `apns-push-type: alert`, `apns-priority: 10`), che l'iPhone mostra anche col
+risparmio energetico, e il registro le dice tutte `SENT`. Il ritardo era prima: i messaggi di Java del coach (`CoachNudges`: la
+seduta di oggi, il pasto non registrato dopo le 13, il peso, lo sforzo, il sonno, il dolore da richiedere, il risultato di un
+test) si scrivevano solo quando l'atleta apriva la Home o la chat (`catchUp`), com'era giusto il 05/11, quando un messaggio
+esisteva per essere letto all'apertura. Arrivate le notifiche (28/11), quel messaggio e la sua notifica nascevano con
+l'apertura dell'app: l'08/12 alle 14:20 l'app si apre (`GET /`), e meno di un secondo dopo parte la notifica di un messaggio
+dovuto da ore. Il risparmio energetico c'entrava per caso: con lui l'iPhone riapre meno l'app in sottofondo, e il ritardo si
+vedeva di più. Il buongiorno e la buonanotte (`DayBookends`) e il messaggio dopo un allenamento (`WorkoutCheers`) avevano già
+il loro giro sul server, e arrivavano all'ora.
+
+**Cosa fa adesso.** `CoachNudgeRound`, ogni dieci minuti: chi può ricevere una notifica adesso - un telefono di una
+piattaforma con le chiavi (`CoachPush.platformsOn`: oggi l'iPhone), l'interruttore acceso, l'account attivo
+(`PushDeviceRepository.athletesWithPush`) e un fatto negli ultimi sette giorni, come per il buongiorno
+(`findEngagedSince`) - e per ognuno lo stesso `CoachNudges.catchUp` della Home, nella sua lingua. Le regole di cosa è dovuto
+restano in `CoachNudges.due`, una volta; il motivo in `coach_nudges` tiene il messaggio uno solo, anche con la Home aperta nello
+stesso momento. Vale per iPhone e Android insieme, perché la causa era sul server.
+
+**Quando aspetta (trovato dalla revisione).** Di notte: dalle 8 alle 22 dell'atleta. Un messaggio dovuto dalle 5 del mattino
+(`CoachNudges.MORNING`) letto all'apertura va bene, come notifica suonerebbe all'alba; quello che matura di notte arriva dopo il
+buongiorno. Finché il buongiorno sta per arrivare (`DayBookends.openingExpected`): alle 8 i due giri partono insieme, e una
+carta del dolore («com'è adesso?») scritta prima del buongiorno veniva lasciata indietro da lui, con «Migliorato» che
+rispondeva «è ancora aperta». E con una proposta nata da meno di mezz'ora ancora davanti all'atleta
+(`CoachPendingActions.awaitsAnAnswer`): è in chat a metà di una decisione, e un messaggio del giro le avrebbe tolto i bottoni, o
+una carta del dolore l'avrebbe sostituita. Dopo la mezz'ora il giro scrive, come la Home all'apertura.
+
+**Cosa non si fa.** Chi non ha un telefono con le notifiche (il sito, l'interruttore spento, Android finché mancano le chiavi
+di Firebase) non entra nel giro: legge all'apertura, come prima, e il giro non lavora per lui; un messaggio che non suona non ha
+motivo di nascere prima. Chi non è attivo da sette giorni nemmeno: «oggi hai in programma» ogni giorno a chi ha smesso è
+rumore, e le sue carte del dolore chiuderebbero i dolori da sole. **Il costo**: per ogni atleta del giro le letture della Home
+(qualche decina di query sui suoi indici) ogni dieci minuti, di giorno, ed è l'eccezione scritta alla regola «una query per
+tutti gli atleti» dei giri: le regole di `due` sono per atleta, e una seconda copia in SQL si allontanerebbe dalla prima. Il giro
+ha un tetto di 5.000 atleti, e pieno lo dice nel registro. La carta del dolore di un infortunio può chiedere al modello la sua
+finestra (`InjuryCadenceReader`, corsia del servizio, con il suo tetto), come alla Home. Android non cambia: il messaggio arriva come dati ad alta priorità e
+la notifica la costruisce l'app, che Android sveglia anche col risparmio energetico; le notifiche Android restano spente
+finché non ci sono le chiavi di Firebase (`OPERAZIONI.md` §6.3bis).
+
+**Prove.** `CoachNudgeRoundTest`, ognuna vista rossa togliendo il suo controllo: alle 13:05 il giro scrive per tutti e due gli
+atleti, uno in italiano e uno in inglese; alle 5:30 e alle 22 niente; aspetta il buongiorno; aspetta sotto una proposta appena
+fatta; niente per chi non è attivo; niente senza le chiavi; un atleta che fallisce non ferma gli altri; spento non legge niente.
+`PushDeviceRepositoryIT.theRoundFindsWhoCanBeNotified`: un atleta con due telefoni una volta, nessuno con l'interruttore spento
+o l'account sospeso, solo le piattaforme accese.

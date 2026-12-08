@@ -81,6 +81,28 @@ class PushDeviceRepositoryIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("il giro dei messaggi con l'app chiusa: ogni atleta con un telefono una volta, mai spento o sospeso, solo le piattaforme accese")
+    void theRoundFindsWhoCanBeNotified() {
+        UUID third = app.myono.ItUsers.insert(jdbc, "push-tre");
+        devices.register(first, PushPlatform.APNS, apns(1), UUID.randomUUID());
+        devices.register(first, PushPlatform.APNS, apns(2), UUID.randomUUID());
+        devices.register(second, PushPlatform.FCM, "f".repeat(150), UUID.randomUUID());
+        devices.register(third, PushPlatform.APNS, apns(3), UUID.randomUUID());
+        devices.switchTo(third, false);
+        UUID suspended = app.myono.ItUsers.insert(jdbc, "push-sospeso");
+        devices.register(suspended, PushPlatform.APNS, apns(4), UUID.randomUUID());
+        jdbc.update("UPDATE users SET account_status = 'SUSPENDED' WHERE id = ?", suspended);
+        java.util.Set<PushPlatform> both = java.util.EnumSet.allOf(PushPlatform.class);
+
+        assertThat(devices.athletesWithPush(both, 100)).as("due telefoni, un atleta; spento o sospeso, nessuno")
+                .containsExactlyInAnyOrder(first, second);
+        assertThat(devices.athletesWithPush(java.util.EnumSet.of(PushPlatform.APNS), 100))
+                .as("Android senza chiavi: solo chi ha un iPhone").containsExactly(first);
+        assertThat(devices.athletesWithPush(both, 1)).hasSize(1);
+        assertThat(devices.athletesWithPush(java.util.EnumSet.noneOf(PushPlatform.class), 100)).isEmpty();
+    }
+
+    @Test
     @DisplayName("al più cinque telefoni: il sesto toglie quello visto meno di recente")
     void atMostFive() {
         for (int n = 1; n <= 6; n++) {

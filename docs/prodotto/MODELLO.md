@@ -180,6 +180,9 @@ aspetta in «Myono propone», il risultato di un test fatto (con il suo allename
 non registrato dopo le 13, dal 07/11 «Quanto hai spinto?» per un allenamento delle 48 ore che non lo dice, e fino al 30/11 l'annuncio che da oggi il coach scrive in chat, sono frasi di Java (`nudge.*`), scritte come righe del coach nella conversazione, una volta per
 motivo. Non costano niente e non passano dai controlli delle risposte, perché non le scrive il modello; se l'atleta risponde,
 la domanda va al modello come ogni altra, e quella riga è nella storia che legge (`docs/DECISIONI.md`, 2026-11-05 (14)).
+**Dall'08/12 le scrive anche il server con l'app chiusa** (`CoachNudgeRound`), per chi ha le notifiche ed è attivo, dalle 8 alle
+22 e dopo il buongiorno: scritte solo all'apertura della Home o della chat, la loro notifica partiva quando l'app si apriva
+(DECISIONI 2026-12-08 (2)).
 
 > **[01/12] Il buongiorno è di Java, e i messaggi della giornata sono due** (Davide: *«scendono a 2, buongiorno e
 > chiusura»*, *«il buongiorno scritto da Java e la buonanotte alle 8»*; DECISIONI 2026-12-01 (14)). Il buongiorno, dalle 8, lo

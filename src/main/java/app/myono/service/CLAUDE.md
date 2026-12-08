@@ -66,6 +66,11 @@ reset, from midnight Rome of 02/12): a new place that decides where a spend coun
   (`NoteFollowUp`) è del modello, una riga, nella sua corsia. **Un messaggio che deve arrivare anche con l'app chiusa** - a
   un'ora, o dopo un fatto - ha il suo giro `@Scheduled` con **una query per tutti gli atleti**, mai una per atleta, e il suo
   motivo in `coach_nudges` come segno che regge anche con più istanze (`DayBookends.writeDue`, `WorkoutCheers.cheerDue`).
+  **L'eccezione è `CoachNudgeRound`** (08/12): i messaggi di `CoachNudges`, scritti solo all'apertura, facevano partire la
+  notifica quando l'app si apriva. Il giro sceglie gli atleti con due query per tutti (telefoni con le chiavi, attivi), poi fa
+  per ognuno le letture della Home - qualche decina di query, ogni dieci minuti, dalle 8 alle 22 - perché le regole di `due`
+  sono per atleta e una copia in SQL si allontanerebbe. Aspetta il buongiorno e una proposta appena fatta. Un motivo nuovo in
+  `due` arriva da sé anche lì; se di sera suonerebbe male, la sua regola dice l'ora.
   Un altro messaggio scritto dal modello senza che l'atleta abbia chiesto è una decisione di Luca, non una riga in più lì.
 - **Si paga solo quello che cambia, e solo le parole dell'atleta.** Prima di un embedding o di una lettura si
   guarda se c'è qualcosa di nuovo: le stesse considerazioni del check-up non si rileggono, la stessa nota salvata
