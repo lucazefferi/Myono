@@ -299,7 +299,7 @@ class SideMenuTest {
      * una voce di primo livello, cioè l'albero dice una cosa e il colore un'altra.
      *
      * <p>Quello che questa prova tiene fermo è la divisione dei compiti: <b>uno stato non può
-     * rispondere a due domande</b>. Dove sei lo dicono il fondo e il pallino acceso sul ramo; a che
+     * rispondere a due domande</b>. Dove sei lo dice il fondo (sulla sottovoce, dall'08/12, la pillola piena d'accento); a che
      * altezza sei lo dice il colore del testo, e nient'altro.
      */
     @Test
@@ -327,47 +327,33 @@ class SideMenuTest {
     }
 
     /**
-     * <b>L'albero.</b> <i>"Crea qualcosa del genere che colleghi chiaramente le varie sottovoci con
-     * le voci che le aprono"</i>, con il disegno accanto.
+     * <b>Il gruppo aperto e' una carta</b> (08/12, la proposta A del ridisegno: «Rifai il menù laterale più bello
+     * graficamente e più stile»). Fino ad allora un albero di fili e pallini legava le sottovoci alla voce che le apre;
+     * adesso lo fa il fondo della carta, e la pagina in cui sei e' una pillola piena d'accento.
      *
-     * <p>Il rientro da solo non basta: diciotto pixel dicono «più dentro» a chi sa già che c'è un
-     * dentro, e con due gruppi aperti di fila l'ultima voce rientrata e l'intestazione successiva
-     * stanno a sei pixel l'una dall'altra.
-     *
-     * <p>Due cose si possono perdere in silenzio e sono queste: che il filo ci sia, e che l'ultima voce
-     * lo <b>chiuda</b> invece di lasciarlo proseguire nel vuoto. (Il ramo dentro il ramo, il gruppo
-     * annidato, non c'è più dal 27/09, e la sua regola è uscita il 03/10.)
+     * <p>Due cose si possono perdere in silenzio: la carta (senza, le sottovoci di un gruppo aperto e la voce dopo si
+     * leggono come una lista sola), e che il testo sulla pillola usi il colore che si legge sopra l'accento di quella
+     * tavolozza: il bianco sul pieno d'accento sparisce su volt, verde, ghiaccio e tiffany (DECISIONI 2026-09-23).
      */
     @Test
-    @DisplayName("un gruppo aperto disegna il filo che tiene le sue voci")
-    void anOpenGroupDrawsItsBranch() throws IOException {
+    @DisplayName("un gruppo aperto e' una carta, e la sottovoce in cui sei e' una pillola d'accento")
+    void anOpenGroupIsACard() throws IOException {
         String css = stylesheet();
 
-        String branch = rule(css, ".menu-group[open] > a::before,");
-        assertThat(branch)
-                .as("il filo e il pallino stanno nello stesso strato: ::after e' gia' del"
-                        + " triangolino dei gruppi")
-                .contains("radial-gradient")
-                .contains("linear-gradient")
-                .contains("position: absolute");
+        assertThat(rule(css, ".menu-group[open] {"))
+                .as("la carta del gruppo aperto")
+                .contains("background:")
+                .contains("border-radius:");
 
-        assertThat(branch)
-                .as("filo e pallini dello stesso colore: una fila di pallini piu' accesi del filo"
-                        + " diventa un secondo elenco accanto all'elenco - \"cosi' sono troppo"
-                        + " ingombranti, distraggono e sporcano la UI\"")
-                .contains("var(--line) 3px")
-                .doesNotContain("var(--mut")
-                .doesNotContain("var(--ink");
+        assertThat(rule(css, ".menu-panel .menu-group > a[aria-current=\"page\"] {"))
+                .as("la pillola piena, col testo che si legge sopra l'accento di ogni tavolozza")
+                .contains("background: var(--accent)")
+                .contains("color: var(--on-accent)")
+                .doesNotContain("#fff");
 
-        assertThat(rule(css, ".menu-group[open] > a:last-child::before {"))
-                .as("l'ultima voce chiude il ramo: la barra e' alta la meta' e finisce nel suo"
-                        + " pallino, invece di proseguire sotto")
-                .contains("2px 50%");
-
-        assertThat(rule(css, ".menu-panel .menu-group[open] > a[aria-current=\"page\"]::before {"))
-                .as("e il pallino della pagina in cui si e' e' acceso: e' il segno che dice dove si"
-                        + " e' DENTRO l'albero")
-                .contains("var(--accent)");
+        assertThat(css)
+                .as("l'albero se n'e' andato con la carta: due segni per la stessa cosa")
+                .doesNotContain(".menu-group[open] > a::before");
     }
 
     /**
