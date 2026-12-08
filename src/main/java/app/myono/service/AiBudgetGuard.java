@@ -281,6 +281,24 @@ public class AiBudgetGuard {
     static final long SERVICE_CALLS_PER_DAY = 12;
 
     /**
+     * Le chiamate di servizio che il riordino delle note ({@link #NIGHT_SERVICE}) lascia sempre al giorno: la domanda su una
+     * nota, i carichi degli esercizi, la chiusura delle 20 con i suoi due tentativi.
+     *
+     * <p>Il 07/12 e l'08/12 (Luca: <i>«Non ha mandato la notifica delle 20»</i>) il riordino delle note delle 3:40, una
+     * chiamata per nota, andava avanti fino al tetto: la finestra si apre alla prima chiamata e dura almeno venti ore, quindi
+     * la notte spendeva il giorno dopo, e la chiusura veniva rifiutata ogni cinque minuti fino a mezzanotte. Quello che la
+     * notte non riordina resta lì, e la notte dopo riprende.
+     */
+    static final long SERVICE_KEPT_FOR_THE_DAY = 6;
+
+    /**
+     * Il lavoro di servizio della notte che si ferma prima del tetto: l'unione e la divisione delle note, una chiamata per nota.
+     * Il riassunto della chat no: è una chiamata a notte, e fermato prima del tetto lo perderebbe, una notte dopo l'altra, chi
+     * di giorno ne usa sei (revisione dell'08/12).
+     */
+    static final java.util.Set<String> NIGHT_SERVICE = java.util.Set.of("note-merge", "note-split");
+
+    /**
      * La parte che l'app può spendere da sola, in percento della parte di un giorno della settimana (27/11; del giorno dal
      * 01/12): i commenti della Home, i messaggi della giornata in chat e la domanda su una nota ({@link #isUnprompted}). Il
      * registro della settimana fino al 27/11: i commenti erano metà della spesa dell'AI, 0,77 $ su 1,50 $, e con quelli dei
@@ -1315,10 +1333,13 @@ public class AiBudgetGuard {
                 AthletePlans.InForce plan = plans.inForce(userId);
                 PlanCaps.Caps caps = planCaps.of(plan.plan());
                 boolean unlimited = plan.plan() == PlanInForce.UNLIMITED;
+                // Il lavoro notturno resta a finestra: non lo aspetta nessuno, e il suo tetto difende il conto. La notte si
+                // ferma prima, e lascia al giorno la sua parte (08/12, SERVICE_KEPT_FOR_THE_DAY).
+                boolean night = NIGHT_SERVICE.contains(feature);
+                long ceiling = night ? SERVICE_CALLS_PER_DAY - SERVICE_KEPT_FOR_THE_DAY : SERVICE_CALLS_PER_DAY;
                 if (!unlimited && calls.countWithPrefixFor(userId, clock.allowanceWindowStart(userId),
-                        SERVICE_PREFIX + "%") >= SERVICE_CALLS_PER_DAY) {
-                    // Il lavoro notturno resta a finestra: non lo aspetta nessuno, e il suo tetto difende il conto.
-                    refusal = laneFull("service_cap", Refusal.DAILY_CAP_REACHED);
+                        SERVICE_PREFIX + "%") >= ceiling) {
+                    refusal = laneFull(night ? "service_night_cap" : "service_cap", Refusal.DAILY_CAP_REACHED);
                 }
                 List<AiCallMoment> moments = refusal == null ? momentsOf(userId) : List.of();
                 if (refusal == null && !unlimited) {

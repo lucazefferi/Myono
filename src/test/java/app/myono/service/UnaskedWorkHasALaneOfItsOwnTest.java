@@ -70,6 +70,27 @@ class UnaskedWorkHasALaneOfItsOwnTest {
         verify(calls, never()).save(any());
     }
 
+    /**
+     * Luca, 08/12: <i>«Non ha mandato la notifica delle 20»</i>, <i>«Né il messaggio»</i>. Il riordino delle note delle 3:40
+     * fa una chiamata per nota e andava avanti fino al tetto della corsia: la finestra dura almeno venti ore, e il 07/12 e
+     * l'08/12 la domanda sulla nota, i carichi degli esercizi e la chiusura delle 20 trovavano la corsia piena.
+     */
+    @Test
+    @DisplayName("il lavoro della notte lascia al giorno la sua parte della corsia")
+    void theNightLeavesTheDayItsPart() {
+        when(calls.countWithPrefixFor(eq(athlete), any(Instant.class), eq(AiBudgetGuard.SERVICE_PREFIX + "%")))
+                .thenReturn(AiBudgetGuard.SERVICE_CALLS_PER_DAY - AiBudgetGuard.SERVICE_KEPT_FOR_THE_DAY);
+
+        for (String night : AiBudgetGuard.NIGHT_SERVICE) {
+            assertThat(guard.reserveService(athlete, night).refused()).as(night).isTrue();
+        }
+        assertThat(refusals("service_night_cap")).isEqualTo(AiBudgetGuard.NIGHT_SERVICE.size());
+        verify(calls, never()).save(any());
+
+        assertThat(guard.reserveService(athlete, "day-close").refused()).as("la chiusura delle 20").isFalse();
+        assertThat(guard.reserveService(athlete, "exercise-load").refused()).isFalse();
+    }
+
     @Test
     @DisplayName("la notte prende al più il 30% del tetto di piattaforma")
     void theNightTakesAShareOfThePlatform() {

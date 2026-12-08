@@ -1575,8 +1575,9 @@ finché si torna avanti. Niente da fare su Railway.
 `notes_tidied_at`: vuota negli account di oggi, che il lavoro delle 03:40 (`app.ai.notes-tidy-cron`) riordina una volta, al più
 40 per notte; il default `now()`, messo dopo, segna gli account nuovi alla nascita. Istantanea. **Da guardare**: nel registro
 della notte la riga `Notes said twice: N athlete(s) tidied, M merged note(s) written`; quando non compare più, il lavoro ha
-finito e si toglie (DA-FARE §85). Un `Notes said twice stopped for tonight` è il budget della notte finito: riprende la notte
-dopo. In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM users;`. Si annulla senza danni:
+finito e si toglie (DA-FARE §85). Un `Notes said twice stopped for user … tonight` è un no del budget per quell'atleta - quasi
+sempre il suo tetto della notte (dal 08/12 al più 6 delle 12 chiamate di servizio, `service_night_cap`), a volte nessun posto
+libero o il tetto di piattaforma: lui riprende la notte dopo, gli altri continuano. In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM users;`. Si annulla senza danni:
 un'immagine di prima non legge la colonna. Niente da fare su Railway.
 
 **V218: le richieste della Home anche in chat** (08/11, DECISIONI 2026-11-07 (33)). Riscrive il `CHECK` di
@@ -2359,7 +2360,9 @@ most 30% of the platform ceiling across everybody (`SERVICE_SHARE_PERCENT`) - wi
 1000 the night stops at 300 and the day keeps 700, where before the batch could spend all of it by
 itself from about five hundred athletes up. They are no longer among the athlete's 25. In the log:
 `AI service lane at its share of the platform ceiling`, and one line per refusal, `AI request refused:
-service_share` or `service_cap` (a counter, `ai.refusals`, until 2026-11-12: nothing could read it). Every lane's refusal leaves its line now - `photo_cap`,
+service_share`, `service_cap` or `service_night_cap` (since 2026-12-08 the merging and splitting of notes, one call per
+note, stops at 6 of the 12 and leaves the rest to the day: it used to fill the lane at 03:40 and refuse the next day's 20:00
+closing; a counter, `ai.refusals`, until 2026-11-12: nothing could read it). Every lane's refusal leaves its line now - `photo_cap`,
 `advice_cap`, `note_cap` as well; the note lane's was not (scan S-115).
 
 The athlete's 25 are the ledger rows **without a lane**: a lane is a prefix ending in a colon

@@ -242,6 +242,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (5) — «Myono dice» in testa alla Home è corto: due o tre punti, al più 120 parole
 - 2026-12-07 (6) — La buonanotte fermata dalle regole si richiede subito, con il perché: la sera non resta senza messaggio
 - 2026-12-08 (1) — Il messaggio delle 20 può consigliare di alleggerire: il server ferma solo un annullamento
+- 2026-12-08 (7) — Il lavoro della notte lascia al giorno metà della corsia del servizio: la chiusura delle 20 non trova più il tetto pieno
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -59686,3 +59687,38 @@ di Luca. È il criterio 1.4.4 di WCAG, e la voce del 2026-09-11 (12) che diceva 
 **Falsi allarmi** della prima passata, rimisurati nello stato vero: lo stile e i colori dell'aspetto (si misuravano
 dentro una piega chiusa), le icone della barra e il comando delle azioni (46×44 e 58×46), la riga dei numeri di telefono
 (già 44 nel foglio), e i frammenti caricati da soli senza titolo né lingua.
+
+## 2026-12-08 (7) — Il lavoro della notte lascia al giorno metà della corsia del servizio: la chiusura delle 20 non trova più il tetto pieno
+
+**Il difetto.** Luca, l'08/12 alle 21:53: *«Non ha mandato la notifica delle 20»*, e con la chat aperta *«Né il messaggio»*. Il
+buongiorno era arrivato, e la notifica del check-up fatto alle 21:55 pure: le notifiche funzionano, mancava il messaggio. Nel
+registro, dalle 20:06 ogni cinque minuti, «AI request refused: service_cap»: la corsia del servizio dell'atleta (12 chiamate,
+`SERVICE_CALLS_PER_DAY`) era piena. Lo era anche il 07/12, dalle 20:04 a mezzanotte, e alle 8 e alle 12 dei due giorni (la
+domanda sulla nota, i carichi delle schede importate): la diagnosi del 07/12 (2026-12-07 (6)) aveva visto i testi fermati e non
+questi rifiuti. **La causa**: alle 3:40 il riordino delle note già superate (`NotesSaidTwice`) fa una chiamata per nota da unire o
+dividere, e andava avanti finché la corsia diceva no - alle 3:40 dell'08/12 «Notes of user … not merged: DAILY_CAP_REACHED». La
+finestra della corsia si apre alla prima chiamata (il riassunto della chat delle 3:30) e dura almeno venti ore
+(`AthleteClock.allowanceWindowStart`): la notte spendeva tutto il giorno dopo. Un atleta con molte note non riordinate la
+riempiva ogni notte, perché un riordino fermato non si segna e riprende la notte dopo.
+
+**Cosa fa adesso.** L'unione e la divisione delle note (`AiBudgetGuard.NIGHT_SERVICE`), una chiamata per nota, si fermano a 6
+chiamate nella finestra e lasciano al giorno le altre 6
+(`SERVICE_KEPT_FOR_THE_DAY`): la domanda sulla nota, i carichi degli esercizi, il nome di uno sport, la cadenza di un infortunio,
+la chiusura con i suoi due tentativi. Il rifiuto ha la sua riga, `service_night_cap`. Quello che la notte non riordina resta lì
+e riprende la notte dopo, come prima. E un no del budget al riordino di un atleta ferma lui, non gli altri: fino a oggi il
+primo atleta che toccava il suo tetto fermava la notte di tutti (`NotesSaidTwice`), e con un tetto più basso sarebbe successo
+più spesso. Il riassunto della chat resta fuori dal tetto della notte (trovato dalla revisione): è una chiamata a notte, e la
+finestra di chi apre la giornata dopo le 7:30 è ancora aperta alle 3:30 della notte dopo - con il tetto a 6, chi di giorno usa
+sei chiamate di servizio non avrebbe più avuto la chat riassunta.
+
+**Cosa non si fa.** Il tetto resta 12, e il giorno non ha un tetto suo più basso: se il giorno spende per primo (una finestra
+aperta di mattina), la notte trova meno posto, ed è il verso giusto. Non si separano le finestre di notte e di giorno: una
+finestra sola per atleta è la difesa contro il cambio di fuso (2026-09, `allowanceWindowStart`). La sera di oggi resta senza
+chiusura: il tetto era già pieno, e un messaggio rifatto a mano non si scrive. E il riordino sceglie i 40 atleti della notte
+per id (`AiMemoryRepository.athletesWithNotesToTidy`): uno fermato ogni notte tiene il suo posto, e chi viene dopo il
+quarantesimo aspetta. Finché gli atleti da riordinare sono meno di 40 non morde, e la riga `Notes said twice: N athlete(s)` dice
+quanti sono.
+
+**Prove.** `UnaskedWorkHasALaneOfItsOwnTest.theNightLeavesTheDayItsPart`: con 6 chiamate nella finestra l'unione e la divisione delle note
+sono rifiutate con `service_night_cap` e niente si scrive, la chiusura e i carichi passano (rossa senza la correzione: le note
+passavano).
