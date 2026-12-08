@@ -6862,15 +6862,18 @@ window.myonoDito = (function () {
 })();
 
 /*
-  Inserimento manuale di un'attività: mostra i campi della sola disciplina scelta, e il calendario solo con «Altro giorno».
+  «Registra un allenamento»: la disciplina con le tessere, i campi della sola disciplina scelta, e per la palestra la scheda
+  fatta (08/12, il mock approvato). Il calendario si vede solo con «Altro giorno».
 
-  Ogni gruppo di campi porta data-manual-for con le discipline a cui appartiene. Senza JavaScript
-  restano visibili tutti e il modulo funziona lo stesso, perché il server ignora comunque i campi
-  che non appartengono alla disciplina inviata - questo toglie solo il rumore.
+  Le tessere sono radio (name="sport"). Scelta una, le altre si nascondono e «Cambia disciplina» le rimette; finché non c'è
+  una scelta il resto del foglio (data-manual-rest, con «Salva») non si vede. Con la palestra le schede arrivano dal server
+  (data-manual-cards-url) la prima volta che servono, e il resto si vede solo con un elenco da cui scegliere: senza schede
+  c'è «Carica la scheda che hai fatto», e le due strade (data-manual-load-options) prendono il posto dell'elenco.
 
-  I campi nascosti vengono anche disabilitati: un input nascosto ma abilitato viene comunque
-  inviato, e un "required" su un campo che non si vede è un modulo che si rifiuta di partire senza
-  dire perché.
+  Ogni gruppo di campi porta data-manual-for con le discipline a cui appartiene. Senza JavaScript restano visibili tutti e il
+  modulo funziona lo stesso, perché il server ignora i campi che non appartengono alla disciplina inviata. I campi nascosti
+  vengono anche spenti: un campo nascosto e acceso parte lo stesso, e un vincolo su un campo che non si vede è un modulo che
+  si rifiuta di partire senza dire perché. Nomi nuovi in inglese (src/main/resources/static/CLAUDE.md).
 */
 (function () {
   'use strict';
@@ -6880,25 +6883,94 @@ window.myonoDito = (function () {
     if (!blocchi.length) return;
 
     blocchi.forEach(function (blocco) {
-      var tendina = blocco.querySelector('[data-manual-sport]');
+      var form = blocco.querySelector('form');
+      var tiles = Array.prototype.slice.call(blocco.querySelectorAll('[data-manual-tiles] input[name="sport"]'));
       var gruppi = Array.prototype.slice.call(blocco.querySelectorAll('[data-manual-for]'));
-      if (!tendina || !gruppi.length) return;
+      if (!tiles.length || !gruppi.length) return;
+      var change = blocco.querySelector('[data-manual-change]');
+      var rests = Array.prototype.slice.call(blocco.querySelectorAll('[data-manual-rest]'));
+      var cards = blocco.querySelector('[data-manual-cards]');
 
-      function aggiorna() {
-        var scelta = tendina.value;
+      function chosen() {
+        var on = tiles.filter(function (tile) { return tile.checked; })[0];
+        return on ? on.value : '';
+      }
+
+      function loadOptionsOpen() {
+        var options = cards && cards.querySelector('[data-manual-load-options]');
+        return !!options && !options.hidden;
+      }
+
+      function update() {
+        if (form && window.myonoStepChanging) window.myonoStepChanging(form);
+        var sport = chosen();
+        tiles.forEach(function (tile) {
+          var cell = tile.closest('.plan-tile-cell');
+          if (cell) cell.hidden = sport !== '' && !tile.checked;
+        });
+        if (change) change.hidden = sport === '';
         gruppi.forEach(function (gruppo) {
           var suoi = (gruppo.getAttribute('data-manual-for') || '').split(/\s+/);
-          var serve = suoi.indexOf(scelta) >= 0;
+          var serve = suoi.indexOf(sport) >= 0;
           gruppo.hidden = !serve;
           gruppo.querySelectorAll('input').forEach(function (campo) {
+            // Le pastiglie del filtro delle schede non sono del modulo (form=), e restano accese.
+            if (campo.getAttribute('form')) return;
             campo.disabled = !serve;
-            if (!serve && campo.type === 'checkbox') campo.checked = false;
           });
+        });
+        var gymWithoutAList = sport === 'STRENGTH'
+            && (!cards || !cards.querySelector('[data-manual-card-list]') || loadOptionsOpen());
+        rests.forEach(function (rest) { rest.hidden = sport === '' || gymWithoutAList; });
+        if (sport === 'STRENGTH') loadCards();
+      }
+
+      // Le schede una volta per foglio: la seconda scelta della palestra trova quelle di prima, con la spunta di prima.
+      function loadCards() {
+        if (!cards || cards.getAttribute('data-manual-cards-loaded') || !window.htmx) return;
+        cards.setAttribute('data-manual-cards-loaded', '1');
+        window.htmx.ajax('GET', cards.getAttribute('data-manual-cards-url'), { target: cards, swap: 'innerHTML' });
+      }
+
+      if (cards) {
+        cards.addEventListener('htmx:afterSwap', function (event) {
+          if (event.target === cards) update();
+        });
+        // Una richiesta andata male non resta «caricata»: la palestra scelta di nuovo riprova.
+        ['htmx:responseError', 'htmx:sendError'].forEach(function (name) {
+          cards.addEventListener(name, function () { cards.removeAttribute('data-manual-cards-loaded'); });
+        });
+        cards.addEventListener('click', function (event) {
+          var load = event.target.closest('[data-manual-load]');
+          if (!load) return;
+          var options = cards.querySelector('[data-manual-load-options]');
+          if (!options) return;
+          if (form && window.myonoStepChanging) window.myonoStepChanging(form);
+          cards.querySelectorAll('[data-manual-card-list], [data-manual-no-card]').forEach(function (part) {
+            part.hidden = true;
+          });
+          options.hidden = false;
+          update();
         });
       }
 
-      tendina.addEventListener('change', aggiorna);
-      aggiorna();
+      if (change) {
+        // «Cambia disciplina»: tutte le tessere di nuovo, e nessuna scelta; l'elenco delle schede torna com'era.
+        change.addEventListener('click', function () {
+          tiles.forEach(function (tile) { tile.checked = false; });
+          if (cards) {
+            cards.querySelectorAll('[data-manual-card-list], [data-manual-no-card]').forEach(function (part) {
+              part.hidden = false;
+            });
+            var options = cards.querySelector('[data-manual-load-options]');
+            if (options) options.hidden = true;
+          }
+          update();
+        });
+      }
+
+      tiles.forEach(function (tile) { tile.addEventListener('change', update); });
+      update();
 
       // «Quando» (14/11): il calendario si vede solo con «Altro giorno», e altrimenti si spegne - un type="date"
       // scritto a meta' e nascosto fermerebbe «Salva» senza una parola (src/main/resources/templates/CLAUDE.md).
@@ -6926,8 +6998,8 @@ window.myonoDito = (function () {
   Luca, 05/10: «Ogni disciplina deve chiedere le informazioni corrette (corsa camminata trail trekking e nuoto distanza,
   palestra la scheda da fare, Hyrox numero di stazioni ecc)». Ogni gruppo di campi porta data-asked-by con le discipline
   che lo chiedono, scritte dal server (SportType.askedBy); qui si mostra e si accende solo quello della disciplina scelta
-  nel suo modulo - le pastiglie di «Nuova seduta» o la tendina del foglio «Allenamento», che si chiamano tutte e due
-  «sport».
+  nel suo modulo - le tessere della disciplina (fragments/sport-tiles, dall'08/12 in tutti e due i fogli), radio con il
+  nome «sport».
 
   Come l'inserimento manuale qui sopra: senza script si vedono tutti, e il server butta quello che la disciplina non chiede;
   un campo nascosto si spegne, perche' un campo nascosto e acceso parte lo stesso. Un ascolto solo, sul documento: le pieghe
@@ -6937,9 +7009,7 @@ window.myonoDito = (function () {
   'use strict';
   function scelta(modulo) {
     var spuntata = modulo.querySelector('input[name="sport"]:checked');
-    if (spuntata) return spuntata.value;
-    var tendina = modulo.querySelector('select[name="sport"]');
-    return tendina ? tendina.value : null;
+    return spuntata ? spuntata.value : null;
   }
   function aggiorna(modulo) {
     var sport = scelta(modulo);
@@ -7241,9 +7311,23 @@ window.myonoDito = (function () {
     var campo = modulo.querySelector('[data-event-sport]');
     if (campo) campo.hidden = CON_DISCIPLINA.indexOf(tipo) < 0;
     // Una gara dice il suo sport (M6, 01/11): obbligatorio solo per la gara, e lo scrive lo script perche' il tipo si
-    // cambia nel foglio. Senza script lo chiede il server, con la frase.
-    var sport = campo && campo.querySelector('select[name="sport"]');
-    if (sport) sport.required = tipo === 'RACE';
+    // cambia nel foglio. Senza script lo chiede il server, con la frase. Dall'08/12 sono tessere (fragments/sport-tiles):
+    // per la gara «Nessuna in particolare» se ne va e si spegne - spuntata, una scelta ci sarebbe sempre - e le altre
+    // chiedono una scelta, con la frase del contenitore.
+    var race = tipo === 'RACE';
+    if (campo) {
+      campo.querySelectorAll('input[name="sport"]').forEach(function (tile) {
+        if (tile.value === '') {
+          var cell = tile.closest('.plan-tile-cell');
+          if (cell) cell.hidden = race;
+          tile.disabled = race;
+          if (race) tile.checked = false;
+          return;
+        }
+        tile.required = race;
+        if (campo.dataset.missingMessage) tile.dataset.missingMessage = campo.dataset.missingMessage;
+      });
+    }
     var orario = modulo.querySelector('[data-event-timing]');
     if (orario) orario.hidden = CON_ORARIO.indexOf(tipo) < 0;
   }

@@ -18,8 +18,8 @@
   posto - la forma giusta finche' i fogli non c'erano, e due comandi vicini che si comportano in modo
   diverso sono due comandi da imparare invece di uno.
 
-  UNA DISCIPLINA ALLA VOLTA, e la forma del modulo e' cio' che lo garantisce: c'e' un solo menu a
-  tendina, quindi "corsa e poi pesi" non puo' arrivare come una cosa sola. Il promemoria in fondo lo
+  UNA DISCIPLINA ALLA VOLTA, e la forma del modulo e' cio' che lo garantisce: le tessere sono radio (fino
+  all'08/12 un menu a tendina), quindi "corsa e poi pesi" non puo' arrivare come una cosa sola. Il promemoria in fondo lo
   dice a parole, perche' un vincolo che l'interfaccia impone in silenzio e' un vincolo che l'atleta
   scopre sbagliando.
 
@@ -148,17 +148,43 @@
             Something needs changing.
         </p>
 
-            <label for="manual-sport" th:text="#{manual.field.sport}">Discipline</label>
-            <select id="manual-sport" name="sport" data-manual-sport required>
-                <!--/* Ogni disciplina dichiarabile, nell'ordine della pagina degli obiettivi (03/10: erano corsa,
-                     camminata e palestra scritte a mano, e mancavano nuoto e trekking). */-->
-                <option th:each="choice : ${T(app.myono.model.SportType).declarable()}"
-                        th:value="${choice.name()}" th:text="#{'sport.' + ${choice.name().toLowerCase()}}"
-                        th:selected="${manualTyped != null and manualTyped.sport() == choice.name()}">Running</option>
-                <option value="OTHER" th:text="#{manual.sport.other}"
-                        th:selected="${manualTyped != null and manualTyped.sport() == 'OTHER'}">Something else</option>
-            </select>
+            <!--/* La disciplina con le tessere della casa (08/12, Luca: «devi mettere scelta della disciplina con i box con le
+                 immagini come in creazione nuova scheda. ovunque dove si sceglie una disciplina»): quelle di «Nuovo piano»,
+                 .plan-tile con la foto per data-sport, radio, dal frammento di tutte le scelte (fragments/sport-tiles). Ogni disciplina dichiarabile, nell'ordine della pagina degli
+                 obiettivi, e «Altro». Scelta una, app.js lascia la sua tessera e «Cambia disciplina» le rimette tutte; senza
+                 script si vedono tutte, e «Cambia disciplina» non c'è. Nessuna scelta di partenza: era la prima voce della
+                 tendina, e senza una scelta il server risponde con la frase. */-->
+            <p class="manual-field-label" id="manual-sport-label" th:text="#{manual.field.sport}">Discipline</p>
+            <th:block th:with="declarable=${T(app.myono.model.SportType).declarable()}">
+            <div class="manual-tiles" data-manual-tiles>
+                <th:block th:replace="~{fragments/sport-tiles :: tiles(${declarable}, ${manualTyped?.sport()}, null, true, null,
+                        false, 'manual-sport-label')}"></th:block>
+            </div>
+            </th:block>
+            <button class="manual-sport-change" type="button" data-manual-change hidden
+                    th:text="#{manual.sport.change}">Change discipline</button>
 
+            <!--/*
+              Palestra: la scheda fatta (08/12, Luca: «deve far scegliere la scheda fatta, se non presente scheda mettere
+              comando "carica la scheda che hai fatto" e utente la scriva a mano o la importi»). L'allenamento diventa la
+              sua seduta, con gli esercizi e le serie della scheda (WorkoutSessionService.recordDone). Fino ad allora qui
+              c'erano i gruppi muscolari, e lo storico non sapeva cosa si era fatto.
+
+              Le schede arrivano quando si sceglie la palestra (app.js, GET /activities/manual/schede): sono una libreria
+              senza tetto, e il foglio la home lo disegna a ogni visita. La scheda già scelta - un rifiuto, o quella appena
+              caricata - viaggia nell'indirizzo, e torna spuntata.
+            */-->
+            <div class="manual-field" data-manual-for="STRENGTH">
+                <p class="manual-field-label" th:text="#{manual.field.card}">Which schedule did you do?</p>
+                <div data-manual-cards
+                     th:attr="data-manual-cards-url=@{/activities/manual/schede(scelta=${manualTyped?.planId()},back=${manualBack})}">
+                    <p class="manual-entry-hint" th:text="#{manual.card.loading}">Loading your schedules…</p>
+                </div>
+            </div>
+
+            <!--/* Il resto del foglio si vede scelta una disciplina, e per la palestra con una scheda da scegliere: app.js lo
+                 nasconde prima, e con «Carica la scheda che hai fatto» (08/12, il mock approvato). Senza script si vede. */-->
+            <div data-manual-rest>
             <!--/*
               Quando: «Oggi», «Ieri», «Altro giorno» (14/11). Un tester: «ieri sera mi sono allenato e l'ho scritto sta
               mattina ma non capisco come inserirlo nella giornata di ieri» - l'allenamento nasceva adesso. Senza ora
@@ -253,25 +279,8 @@
             </div>
 
             <!--/*
-              Palestra: gli stessi gruppi muscolari che il check-up mostra quando i DOMS superano 1,
-              cosi' l'atleta indica lo stesso corpo nei due posti. Facoltativi: la seduta vale anche
-              senza, e la lista serve al coach per sapere che cosa e' stato allenato.
-            */-->
-            <div class="manual-field" data-manual-for="STRENGTH">
-                <p class="manual-field-label" th:text="#{manual.field.areas}">Which muscle groups?</p>
-                <div class="checkin-area-chips">
-                    <label class="checkin-area-chip"
-                           th:each="area : ${T(app.myono.model.SorenessArea).values()}">
-                        <input type="checkbox" name="areas" th:value="${area.name()}"
-                               th:checked="${manualTyped != null and manualTyped.ticked(area.name())}">
-                        <span th:text="${#messages.msg(area.messageKey())}">Legs</span>
-                    </label>
-                </div>
-            </div>
-
-            <!--/*
               La durata la chiedono tutte: e' la cifra da cui si stima l'energia spesa, e per la
-              palestra - dove non c'e' distanza - e' l'unica insieme ai distretti scelti.
+              palestra - dove non c'e' distanza - e' l'unica insieme alla scheda fatta (fino all'08/12 ai distretti scelti).
 
               TRE CASELLE, ore minuti e secondi. Era una casella sola che chiedeva "DURATA
               (MINUTI)": per un'uscita di due ore e un quarto bisognava fare una moltiplicazione a
@@ -295,9 +304,10 @@
             <p class="manual-entry-note" th:text="#{manual.one-at-a-time}">
                 One activity at a time.
             </p>
+            </div>
         </div>
 
-        <div class="checkin-save-row">
+        <div class="checkin-save-row" data-manual-rest>
             <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
                     th:attr="data-saving-label=#{records.saving}">
                 <span data-sheet-save-label th:text="#{manual.submit}">Save</span>
@@ -307,6 +317,90 @@
     </form>
 </dialog>
 
+</th:block>
+
+<!--/*
+  Le schede della palestra nel foglio (08/12, il mock approvato): GET /activities/manual/schede, quando si sceglie la
+  tessera della palestra. Senza parametri: un frammento reso come vista non li prende (src/main/resources/templates/CLAUDE.md), e il
+  modello ha tutto (manualCards, manualChosen, manualBack).
+
+  Le carte sono quelle di «Scegli la scheda» (live.css, che si porta dietro: la home non lo ha), con il filtro per
+  origine; qui sono radio del modulo del foglio, planId, e la scelta e' la cornice nell'accento. Le pastiglie del
+  filtro non partono con il modulo: il loro form= nomina un modulo che non c'e'.
+
+  Senza schede, la carta che lo dice e il comando pieno; «Carica la scheda che hai fatto» (anche il «+ Un'altra
+  scheda» sotto l'elenco) apre le due strade - a mano, da una foto - e chi la salva torna nel foglio con quella
+  scheda scelta (ManualActivityController.backAfterACard).
+*/-->
+<th:block th:fragment="cards">
+    <link rel="stylesheet" th:href="@{/css/live.css}">
+    <th:block th:if="${manualCards != null and !manualCards.isEmpty()}">
+    <div class="start-panel is-open manual-cards-panel" data-manual-card-list
+         th:with="kinds=${(#lists.isEmpty(manualCards.mine()) ? 0 : 1)
+                        + (#lists.isEmpty(manualCards.fromMyono()) ? 0 : 1)
+                        + (#lists.isEmpty(manualCards.imported()) ? 0 : 1)}">
+        <div class="start-filter" th:if="${kinds > 1}" role="radiogroup" th:attr="aria-label=#{live.choice.filter}">
+            <label class="start-filter-pill"><input type="radio" name="manual-card-origin" form="manual-card-filter"
+                   value="all" checked><span th:text="#{live.choice.group.all}">All</span></label>
+            <th:block th:each="origin : ${ {'mine', 'app', 'imported'} }"
+                      th:with="group=${origin == 'mine'} ? ${manualCards.mine()}
+                              : (${origin == 'app'} ? ${manualCards.fromMyono()} : ${manualCards.imported()})">
+            <label class="start-filter-pill" th:unless="${#lists.isEmpty(group)}"><input type="radio"
+                   name="manual-card-origin" form="manual-card-filter" th:value="${origin}"><span
+                   th:text="#{'live.choice.group.' + ${origin}}">Mine</span><small th:text="${group.size()}">2</small></label>
+            </th:block>
+        </div>
+        <th:block th:each="origin : ${ {'mine', 'app', 'imported'} }"
+                  th:with="group=${origin == 'mine'} ? ${manualCards.mine()}
+                          : (${origin == 'app'} ? ${manualCards.fromMyono()} : ${manualCards.imported()})">
+        <label class="plan-create-choice-card start-card manual-card" th:each="option : ${group}"
+               th:attr="data-origin=${origin}">
+            <input type="radio" name="planId" th:value="${option.plan().id()}"
+                   th:checked="${manualChosen.chosePlan(option.plan().id())}">
+            <span class="start-card-body">
+                <span class="start-card-name"><span class="start-card-title" th:text="${option.plan().name()}">Legs</span><span
+                      class="start-tag start-origin" th:if="${origin != 'mine'}" th:classappend="'is-' + ${origin}"
+                      th:text="#{'live.choice.tag.' + ${origin}}">Myono</span></span>
+                <span class="start-card-meta"><th:block
+                      th:replace="~{fragments/plan-blocks :: sums(${option.plan()})}">6 exercises · 18 sets</th:block></span>
+                <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><th:block
+                      th:if="${option.daysAgo() != null}"><span th:text="#{live.choice.last}">Last done</span>&#32;<b
+                      th:text="#{live.choice.last.when(${option.daysAgo()})}">8 days ago</b></th:block><span
+                      th:if="${option.daysAgo() == null}" th:text="#{live.choice.last.never}">Never done</span></span>
+            </span>
+        </label>
+        </th:block>
+        <button class="manual-card-more" type="button" data-manual-load
+                th:text="#{manual.card.more}">+ Another schedule: load it</button>
+        <p class="manual-entry-hint" th:text="#{manual.card.hint}">It is saved with the schedule's sets.</p>
+    </div>
+    </th:block>
+    <th:block th:unless="${manualCards != null and !manualCards.isEmpty()}">
+    <div class="card manual-no-card" data-manual-no-card>
+        <p class="manual-no-card-title" th:text="#{manual.card.emptyTitle}">No schedule yet</p>
+        <p class="manual-entry-hint" th:text="#{manual.card.empty}">Load the schedule you did.</p>
+        <button class="btn btn-primary manual-wide" type="button" data-manual-load
+                th:text="#{manual.card.load}">Load the schedule you did</button>
+    </div>
+    </th:block>
+    <div class="manual-load" data-manual-load-options hidden>
+        <p class="eyebrow" th:text="#{manual.card.load}">Load the schedule you did</p>
+        <a class="plan-create-choice-card start-card" th:href="@{/activities/manual/carica(strada='mano',back=${manualBack})}">
+            <span class="start-card-body">
+                <span class="start-card-name"><span class="start-card-title" th:text="#{manual.card.byHand}">Write it</span></span>
+                <span class="start-card-meta" th:text="#{manual.card.byHand.what}">Exercises, sets and loads</span>
+            </span>
+            <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+        </a>
+        <a class="plan-create-choice-card start-card" th:href="@{/activities/manual/carica(strada='foto',back=${manualBack})}">
+            <span class="start-card-body">
+                <span class="start-card-name"><span class="start-card-title" th:text="#{manual.card.photo}">From a photo</span></span>
+                <span class="start-card-meta" th:text="#{manual.card.photo.what}">A photo of the schedule</span>
+            </span>
+            <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+        </a>
+        <p class="manual-entry-hint" th:text="#{manual.card.back}">Then you come back here.</p>
+    </div>
 </th:block>
 
 </body>

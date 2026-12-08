@@ -57,6 +57,8 @@ class AnEmptyStateSaysWhatToDoTest {
             "plan.exercise.emptyTitle", "e' l'intestazione, il corpo e' emptyBody",
             // Lo stesso in «Scegli la scheda» (24/10): sotto, live.choice.empty dice come crearne una.
             "live.choice.emptyTitle", "e' l'intestazione, il corpo e' live.choice.empty",
+            // E nel foglio «Registra un allenamento» (08/12): sotto, manual.card.empty e «Carica la scheda che hai fatto».
+            "manual.card.emptyTitle", "e' l'intestazione, il corpo e' manual.card.empty",
             // "File vuoto": il rifiuto di un caricamento, non una schermata senza contenuti.
             "import.upload.empty", "e' l'errore su un file caricato vuoto");
 

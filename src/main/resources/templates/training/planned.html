@@ -126,30 +126,20 @@
                     <fieldset class="event-step" data-event-step="1">
                         <legend th:text="#{event.steps.what}">What and when</legend>
 
-                        <!--/* Una pastiglia per ogni disciplina di SportType.plannable() - dal 03/10 tutte le
-                             dichiarabili, Hyrox, OCR e CrossFit comprese - con la sua sagoma, e la prima gia'
-                             scelta; dopo un rifiuto, quella scelta. La sagoma e' 'sport-' piu' la disciplina
-                             (prima tre casi scritti a mano, e tutto il resto prendeva il manubrio). Il th:replace
-                             dell'icona sta su un tag suo, dentro al th:with. */-->
+                        <!--/* Le tessere della disciplina (08/12, Luca: «ovunque dove si sceglie una disciplina»; fino ad
+                             allora pastiglie con la sagoma), dal frammento di tutte le scelte: ogni disciplina di
+                             SportType.plannable() - dal 03/10 tutte le dichiarabili, Hyrox, OCR e CrossFit comprese - e
+                             «Altro», lo sport che l'app non ha e che l'atleta scrive col suo nome (Luca, 08/11: «io domenica
+                             farò motocross»). «Altro» non e' in plannable(), che e' anche il CHECK delle schede: una scheda
+                             di «altro» non esiste; lo accetta solo la seduta in programma, con il nome qui sotto. La prima
+                             gia' scelta; dopo un rifiuto, quella scelta. */-->
                         <fieldset class="programme-kinds agenda-new-sports">
-                            <legend th:text="#{planned.field.sport}">Discipline</legend>
-                            <label class="programme-pill" th:each="choice, it : ${sports}">
-                                <input type="radio" name="sport" required th:value="${choice.id()}"
-                                       th:checked="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${it.first}">
-                                <th:block th:with="glyph=${'sport-' + choice.name().toLowerCase()}">
-                                    <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
-                                </th:block>
-                                <span th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</span>
-                            </label>
-                            <!--/* «Altro», lo sport che l'app non ha e che l'atleta scrive col suo nome (Luca, 08/11: «io domenica
-                                 farò motocross»). Non e' in SportType.plannable(), che e' anche il CHECK delle schede: una scheda
-                                 di «altro» non esiste. Lo accetta solo la seduta in programma, con il nome qui sotto. */-->
-                            <label class="programme-pill">
-                                <input type="radio" name="sport" required value="OTHER"
-                                       th:checked="${scritto != null and 'OTHER'.equals(scritto.sport())}">
-                                <span th:replace="~{fragments/icons :: icon('sport-other')}"></span>
-                                <span th:text="#{sport.other}">Other</span>
-                            </label>
+                            <legend id="new-session-sport-label" th:text="#{planned.field.sport}">Discipline</legend>
+                            <th:block th:with="chosenSport=${scritto != null} ? ${scritto.sport()}
+                                              : (${sports.isEmpty()} ? null : ${sports.get(0).id()})">
+                            <th:block th:replace="~{fragments/sport-tiles :: tiles(${sports}, ${chosenSport}, null, true, null,
+                                    true, 'new-session-sport-label')}"></th:block>
+                            </th:block>
                         </fieldset>
 
                         <!--/* Il nome, solo per «Altro» (app.js, «I campi della disciplina», lo mostra e lo accende con la pastiglia;

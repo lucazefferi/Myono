@@ -74,25 +74,21 @@ class ANewSessionIsASheetTest {
                 .contains("data-event-steps").contains("data-event-steps-all")
                 .containsPattern("class=\"programme-setup event-sheet-form\"");
         assertThat(count(form, "<fieldset class=\"event-step\"")).isEqualTo(2);
-        List<String> sports = matches(form, "<label class=\"programme-pill\">\\s*<input type=\"radio\" name=\"sport\"[^>]*>.*?</label>");
-        // Dal 03/10 tutte le dichiarabili, nel loro ordine, ognuna con la sua sagoma (prima tre, e tutto quello che
-        // non era corsa o camminata prendeva il manubrio).
+        List<String> sports = matches(form, "<label class=\"plan-tile\" data-sport=\"[a-z]+\">\\s*<input type=\"radio\" name=\"sport\"[^>]*>.*?</label>");
+        // Dal 03/10 tutte le dichiarabili, nel loro ordine; dall'08/12 le tessere con la foto di tutte le scelte (Luca:
+        // «ovunque dove si sceglie una disciplina»), fino ad allora pastiglie con la sagoma.
         // E in fondo «Altro», lo sport scritto col suo nome (08/11), con il campo del nome che chiede solo lei.
         assertThat(sports).hasSize(app.myono.model.SportType.plannable().size() + 1);
-        assertThat(sports.get(sports.size() - 1)).contains("value=\"OTHER\"");
+        assertThat(sports.get(sports.size() - 1)).contains("value=\"OTHER\"").contains("data-sport=\"other\"");
         assertThat(form).contains("data-asked-by=\"OTHER\"").contains("name=\"sportName\"");
         assertThat(sports.get(0)).contains("value=\"RUNNING\"").contains("checked");
-        assertThat(sports.subList(1, sports.size())).allSatisfy(pill -> assertThat(pill).doesNotContain("checked"));
+        assertThat(sports.subList(1, sports.size())).allSatisfy(tile -> assertThat(tile).doesNotContain("checked"));
         for (int i = 0; i < sports.size(); i++) {
             String sport = i < app.myono.model.SportType.plannable().size()
                     ? app.myono.model.SportType.plannable().get(i).name() : "OTHER";
-            assertThat(sports.get(i)).contains("value=\"" + sport + "\"").contains("<svg");
+            assertThat(sports.get(i)).contains("value=\"" + sport + "\"")
+                    .contains("data-sport=\"" + sport.toLowerCase(java.util.Locale.ROOT) + "\"").contains("required");
         }
-        String hyrox = sports.get(app.myono.model.SportType.plannable().indexOf(app.myono.model.SportType.HYROX));
-        String gym = sports.get(app.myono.model.SportType.plannable().indexOf(app.myono.model.SportType.STRENGTH));
-        assertThat(hyrox.substring(hyrox.indexOf("<svg"), hyrox.indexOf("</svg>")))
-                .as("Hyrox ha la sua sagoma, non quella della palestra")
-                .isNotEqualTo(gym.substring(gym.indexOf("<svg"), gym.indexOf("</svg>")));
     }
 
     @Test

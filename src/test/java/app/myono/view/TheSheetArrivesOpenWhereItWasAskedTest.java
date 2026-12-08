@@ -186,8 +186,8 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
                 .isEqualTo(page.lastIndexOf("I chilometri devono"));
         assertThat(field(sheet, "km-" + GIOVEDI.id())).contains("value=\"900\"");
         assertThat(field(sheet, "min-" + GIOVEDI.id())).contains("value=\"50\"");
-        assertThat(sheet).containsPattern("<option value=\"WALKING\"[^>]*selected")
-                .doesNotContainPattern("<option value=\"RUNNING\"[^>]*selected");
+        assertThat(sheet).containsPattern("<input type=\"radio\" name=\"sport\" value=\"WALKING\"[^>]*checked")
+                .doesNotContainPattern("<input type=\"radio\" name=\"sport\" value=\"RUNNING\"[^>]*checked");
 
         for (String closed : new String[] {"quando-" + GIOVEDI.id(), "nota-" + GIOVEDI.id(), "allenamento-" + SABATO.id()}) {
             String other = AgendaPages.element(page, "id=\"" + closed + "\"");

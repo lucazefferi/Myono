@@ -61,18 +61,19 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     AManualActivityComesBackWhereItWasWrittenTest() {
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.get()).thenReturn(new CurrentUser(ATHLETE, "a@b.c", "A", Role.USER));
-        mvc = MockMvcBuilders.standaloneSetup(new ManualActivityController(manual, current))
+        mvc = MockMvcBuilders.standaloneSetup(new ManualActivityController(manual, current, mock(app.myono.controller.CurrentAthlete.class),
+                mock(app.myono.service.TrainingPlanService.class), mock(app.myono.service.WorkoutSessionService.class)))
                 .setControllerAdvice(new GlobalMvcExceptionHandler(app.myono.controller.LayoutModels.anonymous()))
                 .build();
     }
 
     private void refuses(String key) {
-        when(manual.record(eq(ATHLETE), any()))
+        when(manual.recordFromTheSheet(eq(ATHLETE), any()))
                 .thenReturn(new ManualActivityService.Recorded(key, null, null));
     }
 
     private void saves() {
-        when(manual.record(eq(ATHLETE), any()))
+        when(manual.recordFromTheSheet(eq(ATHLETE), any()))
                 .thenReturn(new ManualActivityService.Recorded(null,
                         new ManualEffort.Effort(null, null, null), null));
     }
@@ -112,7 +113,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     @Test
     @DisplayName("salvata dallo storico, lo storico mostra il passo, la velocita' e le calorie")
     void aSaveFromTheHistoryShowsWhatItCameTo() throws Exception {
-        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+        when(manual.recordFromTheSheet(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
                 new ManualEffort.Effort(new java.math.BigDecimal("351"), 368, 42.0), null));
         Map<String, Object> flash = send(walk("/sessions")).getFlashMap();
 
@@ -175,13 +176,12 @@ class AManualActivityComesBackWhereItWasWrittenTest {
                 .param("sport", "S".repeat(50_000)).param("distanceKm", "9".repeat(50_000))
                 .param("distanceM", "300").param("durationH", "1".repeat(50_000)).param("durationMin", "5")
                 .param("description", "x".repeat(200_000));
-        for (int i = 0; i < 2_000; i++) {
-            huge = huge.param("areas", i % 2 == 0 ? "LEGS" : "ZONA-" + i);
-        }
+        huge = huge.param("planId", "p".repeat(50_000));
         ManualActivityForm typed = (ManualActivityForm) send(huge).getFlashMap().get("manualTyped");
 
         assertThat(typed.description()).hasSize(app.myono.dto.TextLimits.MANUAL_ACTIVITY_DESCRIPTION);
-        assertThat(typed.areas()).as("solo le zone che il foglio conosce, una volta").containsExactly("LEGS");
+        assertThat(typed.planId()).as("una scheda che non e' un id non va nel flash").isNull();
+        assertThat(typed.areas()).as("i gruppi muscolari il foglio non li manda piu' (08/12)").isNullOrEmpty();
         for (String box : new String[] {typed.sport(), typed.distanceKm(), typed.durationH()}) {
             assertThat(box.length()).as("una casella tagliata").isLessThanOrEqualTo(ManualActivityForm.BOX);
         }
@@ -202,8 +202,8 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         for (String page : new String[] {home(flash), history(flash)}) {
             String sheet = TemplatePages.element(page, "id=\"manual-sheet\"");
             assertThat(sheet).as("il foglio si e' reso fino in fondo").endsWith("</dialog>");
-            assertThat(option(sheet, "manual-sport", "WALKING")).contains("selected");
-            assertThat(option(sheet, "manual-sport", "RUNNING")).isNotEmpty().doesNotContain("selected");
+            assertThat(tile(sheet, "WALKING")).contains("checked");
+            assertThat(tile(sheet, "RUNNING")).isNotEmpty().doesNotContain("checked");
             assertThat(option(sheet, "manual-km", "5")).contains("selected");
             assertThat(option(sheet, "manual-km", "0")).isNotEmpty().doesNotContain("selected");
             assertThat(option(sheet, "manual-m", "300")).contains("selected");
@@ -216,25 +216,24 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     }
 
     @Test
-    @DisplayName("una palestra respinta torna con le sue zone, e «Altro» con le sue parole, escapate")
-    void theZonesAndTheWordsComeBackToo() throws Exception {
+    @DisplayName("una palestra respinta torna con la sua scheda, e «Altro» con le sue parole, escapate")
+    void theCardAndTheWordsComeBackToo() throws Exception {
         refuses("manual.error.duration");
+        java.util.UUID card = java.util.UUID.randomUUID();
         Map<String, Object> gym = send(post("/activities/manual").param("back", "/sessions")
-                .param("sport", "STRENGTH").param("distanceKm", "0").param("distanceM", "0")
-                .param("durationH", "").param("durationMin", "")
-                .param("areas", "LEGS").param("areas", "CHEST")).getFlashMap();
+                .param("sport", "STRENGTH").param("durationH", "").param("durationMin", "")
+                .param("planId", card.toString())).getFlashMap();
         String sheet = TemplatePages.element(history(gym), "id=\"manual-sheet\"");
-        assertThat(option(sheet, "manual-sport", "STRENGTH")).contains("selected");
-        assertThat(area(sheet, "LEGS")).contains("checked");
-        assertThat(area(sheet, "CHEST")).contains("checked");
-        assertThat(area(sheet, "BACK")).isNotEmpty().doesNotContain("checked");
+        assertThat(tile(sheet, "STRENGTH")).contains("checked");
+        assertThat(sheet).as("la scheda scelta torna spuntata, con l'elenco che la chiede")
+                .contains("data-manual-cards-url=\"/activities/manual/schede?scelta=" + card + "&amp;back=/sessions\"");
 
         refuses("manual.error.description");
         Map<String, Object> other = send(post("/activities/manual")
                 .param("sport", "OTHER").param("durationMin", "40")
                 .param("description", "padel <b>coi</b> \"soci\"")).getFlashMap();
         String home = TemplatePages.element(home(other), "id=\"manual-sheet\"");
-        assertThat(option(home, "manual-sport", "OTHER")).contains("selected");
+        assertThat(tile(home, "OTHER")).contains("checked");
         assertThat(input(home, "manual-what"))
                 .as("la descrizione torna, escapata: viene da chi scrive")
                 .contains("value=\"padel &lt;b&gt;coi&lt;/b&gt; &quot;soci&quot;\"");
@@ -245,8 +244,8 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     @DisplayName("senza rifiuto il foglio e' quello di sempre: corsa, 0 km, niente di scritto")
     void withoutARefusalNothingIsPrefilled() {
         String sheet = TemplatePages.element(home(Map.of()), "id=\"manual-sheet\"");
-        assertThat(option(sheet, "manual-sport", "RUNNING")).isNotEmpty().doesNotContain("selected");
-        assertThat(option(sheet, "manual-sport", "WALKING")).isNotEmpty().doesNotContain("selected");
+        assertThat(tile(sheet, "RUNNING")).isNotEmpty().doesNotContain("checked");
+        assertThat(tile(sheet, "WALKING")).isNotEmpty().doesNotContain("checked");
         assertThat(option(sheet, "manual-km", "0")).contains("selected");
         assertThat(option(sheet, "manual-m", "0")).contains("selected");
         assertThat(input(sheet, "manual-h")).isNotEmpty().doesNotContainPattern("value=\"[^\"]");
@@ -286,7 +285,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     @Test
     @DisplayName("salvato per ieri, la conferma dice che la seduta di ieri e' segnata fatta")
     void theConfirmationSaysWhichSessionIsDone() throws Exception {
-        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+        when(manual.recordFromTheSheet(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
                 new ManualEffort.Effort(null, null, null),
                 new ManualActivityService.Ticked("Lento 6 km", 1, java.time.LocalDate.of(2026, 11, 13))));
         Map<String, Object> flash = send(walk("/sessions").param("when", "YESTERDAY")).getFlashMap();
@@ -297,14 +296,14 @@ class AManualActivityComesBackWhereItWasWrittenTest {
                     .contains("Ieri c&#39;era «Lento 6 km» in programma: è segnata fatta.");
         }
 
-        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+        when(manual.recordFromTheSheet(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
                 new ManualEffort.Effort(null, null, null),
                 new ManualActivityService.Ticked("Corsa", 3, java.time.LocalDate.of(2026, 11, 11))));
         assertThat(TemplatePages.element(home(send(walk(null)).getFlashMap()), "class=\"manual-entry-body\""))
                 .as("tre giorni fa si dice con il giorno della settimana")
                 .contains("Mercoledì c&#39;era «Corsa» in programma: è segnata fatta.");
 
-        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+        when(manual.recordFromTheSheet(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
                 new ManualEffort.Effort(null, null, null),
                 new ManualActivityService.Ticked("Corsa", 7, java.time.LocalDate.of(2026, 11, 7)), true));
         assertThat(TemplatePages.element(home(send(walk(null)).getFlashMap()), "class=\"manual-entry-body\""))
@@ -324,7 +323,7 @@ class AManualActivityComesBackWhereItWasWrittenTest {
     @Test
     @DisplayName("salvato su un giorno della settimana scorsa, la conferma lo dice; della settimana in corso, «Adesso conta»")
     void theConfirmationSaysWhichWeek() throws Exception {
-        when(manual.record(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
+        when(manual.recordFromTheSheet(eq(ATHLETE), any())).thenReturn(new ManualActivityService.Recorded(null,
                 new ManualEffort.Effort(null, null, null), null, true));
         Map<String, Object> flash = send(walk("/sessions").param("when", "YESTERDAY")).getFlashMap();
         for (String page : new String[] {home(flash), history(flash)}) {
@@ -385,8 +384,8 @@ class AManualActivityComesBackWhereItWasWrittenTest {
         return m.find() ? m.group() : "";
     }
 
-    private static String area(String sheet, String name) {
-        Matcher m = Pattern.compile("<input[^>]*name=\"areas\"[^>]*value=\"" + Pattern.quote(name)
+    private static String tile(String sheet, String sport) {
+        Matcher m = Pattern.compile("<input[^>]*name=\"sport\"[^>]*value=\"" + Pattern.quote(sport)
                 + "\"[^>]*>").matcher(sheet);
         return m.find() ? m.group() : "";
     }

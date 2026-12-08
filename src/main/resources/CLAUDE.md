@@ -119,7 +119,7 @@ una sfumatura sua. **L'eccezione sono le tessere delle discipline** (04/12): la 
 ovunque si sceglie una disciplina** (Luca, 04/12: *«uguali ovunque, solo con nome disciplina»*, *«con un po' di margine per
 differenziare le tessere»*): quella di «Nuovo piano» (`.plan-tile`, con la foto per `data-sport`), in due colonne a 16 punti, alta 112,
 solo il nome; «Crea nuova scheda» la usa come collegamento, e l'ingresso la ricopia nella sua sezione con le stesse foto
-(`TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`). Una scelta di disciplina nuova prende `.plan-tile`, non una tessera sua.
+(`TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`). Una scelta di disciplina nuova prende `.plan-tile`, non una tessera sua. **Dal 08/12 dove la disciplina è un radio da mandare le tessere sono un frammento solo, `fragments/sport-tiles :: tiles`** (Luca: *«ovunque dove si sceglie una disciplina»*): «Registra un allenamento», «Nuova seduta», il foglio «Allenamento» di una seduta e la disciplina di una gara; una tendina della disciplina non c'è più (`TheDisciplinesAreTilesTest.everyDisciplineChoiceIsTheTiles`). Una scelta nuova include il frammento, con `th:with` per l'elenco (DECISIONI 2026-12-08 (3)).
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul

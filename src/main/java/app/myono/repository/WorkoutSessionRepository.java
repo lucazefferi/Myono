@@ -446,4 +446,17 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
              WHERE s.user_id = :userId AND s.created_at > :since
             """, nativeQuery = true)
     List<Object[]> startedSince(@Param("userId") UUID userId, @Param("since") java.time.Instant since);
+
+    /**
+     * La seduta finita di questa scheda nata dopo {@code since}, la più recente: il primo «Salva» di un doppio tocco su
+     * «Registra un allenamento» ({@code WorkoutSessionService.recordDone}), che il secondo restituisce invece di scriverne
+     * un'altra. Sulla nascita della riga, come {@link #startedSince}; l'atleta è nella query.
+     */
+    @Query(value = """
+            SELECT s.id FROM workout_sessions s
+             WHERE s.user_id = :userId AND s.plan_id = :planId AND s.finished_at IS NOT NULL AND s.created_at > :since
+             ORDER BY s.created_at DESC LIMIT 1
+            """, nativeQuery = true)
+    Optional<UUID> doneFromPlanSince(@Param("userId") UUID userId, @Param("planId") UUID planId,
+            @Param("since") java.time.Instant since);
 }

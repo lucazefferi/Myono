@@ -21,6 +21,15 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 
     Optional<TrainingPlan> findByIdAndUserId(UUID id, UUID userId);
 
+    /**
+     * La scheda, tenuta fino alla fine della transazione: due «Salva» di «Registra un allenamento» con la stessa scheda
+     * (un doppio tocco) passano uno alla volta, e il secondo vede la seduta del primo
+     * ({@code WorkoutSessionService.recordDone}).
+     */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM TrainingPlan p WHERE p.id = :id AND p.userId = :userId")
+    Optional<TrainingPlan> lockByIdAndUserId(@Param("id") UUID id, @Param("userId") UUID userId);
+
     /** La scheda del test di forza dell'atleta (V211), se c'è: una sola, per l'indice unico. */
     Optional<TrainingPlan> findFirstByUserIdAndStrengthTestTrue(UUID userId);
 

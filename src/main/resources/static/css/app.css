@@ -14300,6 +14300,45 @@ h3.session-exercise-name {
 }
 .manual-entry-form .manual-when > .programme-pill:has(input:checked) { color: var(--accent-text); }
 .manual-when-note { margin: 8px 0 0; font-size: 13px; color: var(--mut); }
+/* Le tessere della disciplina dove si sceglie (08/12, fragments/sport-tiles): sono <label>, e la regola di ogni etichetta
+   - `label`, `.programme-setup label`, `.manual-entry-form label` - darebbe loro un margine, e nel foglio manuale il
+   condensato maiuscolo grigio. Questa pesa di piu' di tutte e le rimette come in «Nuovo piano». */
+.sport-tiles > .plan-tile-cell > label.plan-tile { display: block; margin: 0; font: inherit; letter-spacing: 0;
+  text-transform: none; color: inherit; }
+.manual-tiles { margin-top: 8px; }
+/* La disciplina nel foglio «Allenamento» di una seduta: la sua etichetta, come quelle dei campi accanto. E' un paragrafo
+   (le tessere sono un gruppo, non un campo), quindi il maiuscoletto delle etichette lo scrive qui: senza, «Disciplina»
+   usciva nel corpo del testo, bianca, sopra a «CHE SPORT È?» e «DURATA». */
+.planned-sport-label, .event-sport-label { font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mut); }
+.planned-sport-label { margin: 16px 0 8px; }
+/* E in quello di una gara, come le etichette del suo modulo (`.programme-setup label`). */
+.event-sport-label { margin: 8px 0 8px; }
+/* «Cambia disciplina» e «+ Un'altra scheda: caricala»: due comandi di testo nell'accento, come nel mock. Sono bottoni, e
+   `button[class]` darebbe loro la faccia dei bottoni, anche alla pressione: il contenitore davanti la toglie. */
+.manual-entry-form button.manual-sport-change,
+.manual-entry-form button.manual-sport-change:active,
+.manual-entry-form button.manual-card-more,
+.manual-entry-form button.manual-card-more:active {
+  display: block; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+  font: inherit; font-size: 15px; letter-spacing: normal; text-transform: none; text-align: left; color: var(--accent-text);
+}
+/* Le schede: le carte di «Scegli la scheda» (live.css), ma radio. La cornice nell'accento e' la scelta. */
+.manual-entry-form label.manual-card { margin: 0; font: inherit; letter-spacing: normal; text-transform: none; color: inherit;
+  cursor: pointer; }
+.manual-card > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.manual-card:has(input:checked) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.manual-card:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* display: la regola delle etichette del foglio le fa blocchi, e la parola stava nell'angolo sopra la pastiglia. */
+.manual-entry-form .start-filter-pill { display: flex; margin: 0; font: inherit; font-size: 15px; letter-spacing: normal; text-transform: none; }
+.manual-cards-panel > .manual-entry-hint { margin: 0; }
+/* Senza schede: la carta con il comando pieno; e le due strade, che prendono il posto dell'elenco. */
+.manual-no-card { margin-top: 8px; padding: 16px; }
+.manual-no-card-title { margin: 0 0 8px; font-size: 17px; color: var(--ink); }
+.manual-wide { width: 100%; }
+.manual-load { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.manual-load > .eyebrow, .manual-load > .manual-entry-hint { margin: 0; }
+.manual-load > a.start-card, .manual-load > a.start-card:hover { color: inherit; text-decoration: none; }
 /* La seduta in programma segnata fatta, nella conferma: una frase intera, sotto le cifre. */
 .manual-result-ticked { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 
@@ -17492,21 +17531,11 @@ button.plan-create-remove-exercise.badge-delete {
   color: var(--mut);
 }
 
-/* ---------- il foglio «Nuova seduta» (mock 04) ----------
+/* ---------- il foglio «Nuova seduta» ----------
 
-   Le tre discipline con la sagoma sopra la parola, come nel mock: tasti grandi per una scelta da un
-   tocco. `margin: 0` con due classi, perche' `.programme-setup label` (una classe e un elemento)
-   spingerebbe giu' le pastiglie di dieci punti; `display: block` sull'<svg> per lo spazio delle
-   discendenti che lo terrebbe sopra al centro. */
-.agenda-new-sports .programme-pill {
-  flex-direction: column;
-  gap: 4px;
-  min-height: 72px;
-  margin: 0;
-  padding: 8px 4px 8px;
-  border-radius: 18px;
-}
-.agenda-new-sports .programme-pill .ico { display: block; width: 24px; height: 24px; }
+   Dall'08/12 la disciplina sono le tessere di tutte le scelte (fragments/sport-tiles; fino ad allora le pastiglie con la
+   sagoma del mock 04): la riga di .programme-kinds e' flessibile, e le tessere la prendono intera. */
+.agenda-new-sports > .sport-tiles { flex: 1 1 100%; }
 /* Sotto il nome di «Altro sport», la frase piccola che dice chi lo legge (08/11). */
 .planned-sport-name-hint { margin: 8px 0 0; font-size: 13px; }
 /* Durante lo scambio della carta dell'alimentazione il browser non aggancia la vista a quello che se ne va (09/11, app.js in coda
