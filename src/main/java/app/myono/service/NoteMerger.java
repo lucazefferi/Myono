@@ -24,8 +24,8 @@ import tools.jackson.databind.ObjectMapper;
  * del 15/10 nomina anche la spalla, che quello del 20/10 non nomina, e scartarlo intero l'avrebbe persa.
  *
  * <p>Una responsabilità che nessuna classe aveva, e il motivo per cui è una classe sua: i due scrittori di note
- * ({@link SelfReportNotes}, {@link ChatCompactionService}) e il riordino delle note già superate ({@link NotesSaidTwice})
- * la chiamano tutti e tre, ognuno con la sua corsia del budget. Il modello lo riceve da loro: questa classe non dipende dal client, come
+ * ({@link SelfReportNotes}, {@link ChatCompactionService}) la chiamano tutti e due, ognuno con la sua corsia del budget
+ * (fino all'08/12 anche il riordino di notte delle note già superate, tolto: DECISIONI 2026-12-08 (7)). Il modello lo riceve da loro: questa classe non dipende dal client, come
  * {@link MemoryService}, che riceve da lei solo una funzione.
  *
  * <p>Il confine sulla salute nel prompt e il controllo sulla risposta, come ogni testo che l'atleta legge: la nota si
@@ -38,19 +38,11 @@ public class NoteMerger {
     private static final Logger log = LoggerFactory.getLogger(NoteMerger.class);
 
     /**
-     * Le corsie del budget: quella di chi ha appena scritto qualcosa, quella della notte, e quella della notte per le note
-     * già superate ({@link NotesSaidTwice}, di nuovo dal 08/11), che su un rifiuto solleva {@link Refused} invece di
-     * rispondere «niente da unire»: l'atleta riordinato a metà non si segna, e la notte dopo ci riprova. Sulle altre due un
-     * rifiuto è «niente da unire», perché lì la nota nuova si deve salvare comunque.
+     * Le corsie del budget: quella di chi ha appena scritto qualcosa (le letture delle note) e quella della notte (il
+     * servizio). Su tutte e due un rifiuto è «non ora» ({@link MemoryService.NoteMerging.NotNow}): la nota nuova si salva
+     * com'è.
      */
-    public enum Lane { DAY, NIGHT, TIDY }
-
-    /** Il budget ha detto no al riordino delle note già superate: si riprova la notte dopo. */
-    public static final class Refused extends MemoryService.NoteMerging.NotNow {
-        Refused(String why) {
-            super(why);
-        }
-    }
+    public enum Lane { DAY, NIGHT }
 
     private final AiBudgetGuard budget;
     private final AthleteLanguage language;
@@ -95,7 +87,7 @@ public class NoteMerger {
         // La notte prende un posto fra quelli dei lavori in blocco, come il riassunto: chi è sveglio non aspetta.
         if (night && !budget.tryAcquireBatchSlot()) {
             log.debug("Notes of user {} not merged: no batch slot free", userId);
-            return refused(lane, "no batch slot free");
+            return refused("no batch slot free");
         }
         try {
             AiBudgetGuard.Reservation reservation = night
@@ -103,7 +95,7 @@ public class NoteMerger {
                     : budget.reserveNoteRead(userId, "note-merge");
             if (reservation.refused()) {
                 log.info("Notes of user {} not merged: {}", userId, reservation.refusal());
-                return refused(lane, String.valueOf(reservation.refusal()));
+                return refused(String.valueOf(reservation.refusal()));
             }
             String reply = asked(client, userId, PROMPT, numbered(note, older), reservation);
             // Il controllo di ogni testo che l'atleta legge: la nota unita si legge nella pagina delle note.
@@ -139,14 +131,11 @@ public class NoteMerger {
     }
 
     /**
-     * Un no del budget: {@link Refused} per le note già superate, e dal 27/11 {@link MemoryService.NoteMerging.NotNow} anche per
-     * la nota nuova, che si salva com'è e rimette l'atleta fra quelli da riordinare. Fino ad allora qui era «niente da unire», e
-     * una nota con due zone salvata così restava doppia per sempre: il riordino della notte gira una volta per atleta.
+     * Un no del budget (dal 27/11): {@link MemoryService.NoteMerging.NotNow}, e la nota nuova si salva com'è. Non «niente da
+     * unire», che vuol dire che il modello ha guardato. Dall'08/12 non rimette più l'atleta fra quelli da riordinare: il
+     * riordino di notte è tolto, e la nota rimasta sola la riunisce la prossima nota sullo stesso argomento.
      */
-    private static Optional<MemoryService.Merge> refused(Lane lane, String why) {
-        if (lane == Lane.TIDY) {
-            throw new Refused(why);
-        }
+    private static Optional<MemoryService.Merge> refused(String why) {
         throw new MemoryService.NoteMerging.NotNow(why);
     }
 
@@ -246,7 +235,7 @@ public class NoteMerger {
         }
         boolean night = lane != Lane.DAY;
         if (night && !budget.tryAcquireBatchSlot()) {
-            refused(lane, "no batch slot free");
+            refused("no batch slot free");
             return Optional.empty();
         }
         try {
@@ -255,7 +244,7 @@ public class NoteMerger {
                     : budget.reserveNoteRead(userId, "note-split");
             if (reservation.refused()) {
                 log.info("Note of user {} not split: {}", userId, reservation.refusal());
-                refused(lane, String.valueOf(reservation.refusal()));
+                refused(String.valueOf(reservation.refusal()));
                 return Optional.empty();
             }
             String reply = asked(client, userId, SPLIT_PROMPT, "NOTE:\n" + note.strip(), reservation);

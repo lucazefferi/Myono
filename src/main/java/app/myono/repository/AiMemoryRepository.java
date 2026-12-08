@@ -65,80 +65,6 @@ public class AiMemoryRepository {
     }
 
     /**
-     * Le sorgenti delle note che il riordino di notte guarda (V219, 08/11): quelle scritte dall'applicazione e quelle che
-     * l'atleta aveva chiesto di ricordare (CHAT_NOTE, fino al 03/10). Non l'obiettivo del profilo, che ha la sua regola, e
-     * non le abitudini, che non hanno un vettore e le riscrive la notte. Il 22/10 le CHAT_NOTE restavano fuori, perché
-     * parole sue; dal 07/11 una nota nuova le sostituisce come le altre, e restavano aperte solo quelle già superate.
-     */
-    private static final String NOTE_SOURCES = "('SELF_REPORT', 'CHAT_SUMMARY', 'CHAT_NOTE')";
-
-    /**
-     * Gli atleti con note aperte da riordinare e non ancora riordinati ({@code users.notes_tidied_at} vuoto, V219): al più
-     * {@code limit} per notte.
-     */
-    public List<UUID> athletesWithNotesToTidy(int limit) {
-        return jdbc.queryForList("""
-                SELECT u.id FROM users u
-                WHERE u.notes_tidied_at IS NULL
-                  AND EXISTS (SELECT 1 FROM ai_memory m
-                              WHERE m.user_id = u.id AND m.resolved_at IS NULL AND m.hidden_at IS NULL
-                                AND m.embedding IS NOT NULL AND m.source IN """ + NOTE_SOURCES + """
-                              )
-                ORDER BY u.id
-                LIMIT ?
-                """, UUID.class, limit);
-    }
-
-    /** Le note aperte di un atleta che il riordino guarda, dalla più recente; al più {@code limit}. */
-    public List<MemoryEntry> openNotesToTidy(UUID userId, int limit) {
-        return jdbc.query("""
-                SELECT id, content, source, created_at, updated_at, resolved_at, hidden_at, habit_detail, resolved_because
-                FROM ai_memory
-                WHERE user_id = ? AND resolved_at IS NULL AND hidden_at IS NULL AND embedding IS NOT NULL
-                  AND source IN """ + NOTE_SOURCES + """
-
-                ORDER BY created_at DESC, id
-                LIMIT ?
-                """, AiMemoryRepository::mapEntry, userId, limit);
-    }
-
-    /**
-     * Le coppie di note aperte vicine, la più recente con ognuna delle più vecchie entro {@code maxDistance}: il lavoro
-     * dei vettori al database, una query per atleta.
-     */
-    public List<UUID[]> nearPairs(UUID userId, double maxDistance) {
-        return jdbc.query("""
-                SELECT a.id AS newer, b.id AS older
-                FROM ai_memory a
-                JOIN ai_memory b ON b.user_id = a.user_id AND b.id <> a.id
-                    AND (b.created_at < a.created_at OR (b.created_at = a.created_at AND b.id > a.id))
-                WHERE a.user_id = ?
-                  AND a.resolved_at IS NULL AND b.resolved_at IS NULL
-                  AND a.hidden_at IS NULL AND b.hidden_at IS NULL
-                  AND a.embedding IS NOT NULL AND b.embedding IS NOT NULL
-                  AND a.source IN """ + NOTE_SOURCES + """
-                  AND b.source IN """ + NOTE_SOURCES + """
-
-                  AND a.embedding <=> b.embedding <= ?
-                ORDER BY a.created_at DESC, a.embedding <=> b.embedding
-                """, (rs, row) -> new UUID[] {rs.getObject("newer", UUID.class), rs.getObject("older", UUID.class)},
-                userId, maxDistance);
-    }
-
-    /**
-     * L'atleta torna fra quelli da riordinare (27/11): una sua nota è stata salvata senza unione né divisione, perché il budget
-     * ha detto no, e la notte la riprende finché non riesce.
-     */
-    public void markToTidy(UUID userId) {
-        jdbc.update("UPDATE users SET notes_tidied_at = NULL WHERE id = ?", userId);
-    }
-
-    /** Il riordino della notte ha guardato le note di questo atleta (V219). */
-    public void markTidied(UUID userId) {
-        jdbc.update("UPDATE users SET notes_tidied_at = now() WHERE id = ? AND notes_tidied_at IS NULL", userId);
-    }
-
-    /**
      * Finds the memories closest in meaning to a question.
      *
      * @param queryEmbedding      the question, embedded with the same model as the stored memories
@@ -416,8 +342,8 @@ public class AiMemoryRepository {
     }
 
     /**
-     * Una nota da scrivere con la sua data (09/11): il giorno in cui quello che dice è stato detto, non quello in cui il
-     * riordino l'ha riscritta. Null vuol dire adesso.
+     * Una nota da scrivere con la sua data (09/11): il giorno in cui quello che dice è stato detto, non quello in cui
+     * un'unione o una divisione l'ha riscritta. Null vuol dire adesso.
      */
     public record DatedNote(UUID id, String content, float[] embedding, MemorySource source, java.time.Instant said) {
 

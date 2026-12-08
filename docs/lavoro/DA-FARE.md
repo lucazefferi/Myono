@@ -4313,14 +4313,13 @@ chat: il check-up del giorno da fare, «Come va?» dei dolori, il risultato di u
 «Imposta il tuo piano», il benvenuto, il profilo da completare, gli obiettivi da scegliere, le gambe pesanti, il testo del
 percorso del test cambiato. «Notifica» oggi è il pallino sul fumetto; quella del telefono è §75.
 
-## 85. Togliere il riordino di notte delle note quando ha finito — *da fare quando il registro lo dice (08/11)*
+## 85. Togliere la colonna `users.notes_tidied_at` — *da fare nel rilascio dopo l'08/12*
 
-**Perché** (DECISIONI 2026-11-08 (1)): `NotesSaidTwice` riunisce una volta per atleta le note già superate, comprese quelle
-chieste dall'atleta, e segna l'atleta in `users.notes_tidied_at` (V219); gli account nuovi nascono segnati. Finiti gli atleti
-di oggi, gira ogni notte su nessuno. **Da fare**: quando il registro di una notte dice `Notes said twice` senza nessun atleta
-da fare (la riga non compare più), togliere il lavoro, `MemoryService.tidyOnce`, le query che leggono solo per lui e la corsia
-`TIDY` di `NoteMerger`, come il 23/10 (DECISIONI 2026-10-23 (13)); la colonna nel rilascio dopo. Se non si fa: una query la
-notte, che non trova niente.
+**Perché**: il riordino di notte delle note (`NotesSaidTwice`) è tolto l'08/12 (DECISIONI 2026-12-08 (7)): per un atleta con
+molte note non finiva mai, e riempiva ogni notte la corsia del servizio del giorno dopo - la chiusura delle 20 rifiutata il 07/12
+e l'08/12. Il lavoro, le query, `markToTidy` e la corsia `TIDY` sono usciti con lui; resta la colonna (V219), che nessuno legge
+più. **Da fare**: una migrazione che la toglie, nel rilascio dopo, così che un ritorno all'immagine di prima non trovi una
+colonna mancante. Se non si fa: una colonna con un default che non serve a niente.
 
 ## 86. Niente più ricaricamenti — *in corso (08/11)*
 
@@ -5386,7 +5385,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§82** | Salute letta anche ad app chiusa | iPhone: la consegna in sottofondo di HealthKit; Android: un lavoro ogni quindici minuti; un gettone del dispositivo e un consenso nuovo. Garmin diretto scartato (le API non ci sono più) | Luca | per Luca (07/11) |
 | **§83** | Le letture della Home la domenica | il 15/11 quattro tolte (68 → 64), il 20/11 check-up e settimane (64 → 60, tetto a 60); resta da decidere la lettura per riga delle ultime sessioni | Luca, per la lettura per riga | in lista |
 | **§84** | Ogni richiesta della Home anche in chat | fatti peso e settimana; restano check-up, dolori, gara, test, piano, benvenuto, profilo, obiettivi, gambe pesanti, testo cambiato | — | in corso (08/11) |
-| **§85** | Togliere il riordino di notte delle note quando ha finito | quando il registro della notte non ha più atleti da riordinare: il lavoro, le query, la corsia `TIDY`; la colonna nel rilascio dopo | il registro di produzione | da fare (08/11) |
+| **§85** | Togliere la colonna `users.notes_tidied_at` | il riordino di notte è tolto l'08/12; la colonna nel rilascio dopo, con una migrazione | niente | da fare (08/12) |
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
 | **§87** | Una regola fissa per una disciplina in un giorno | «la domenica mai palestra» in «Organizza», per tutte le settimane | il mock, poi Luca | mock prima (08/11) |
 | **§88** | La frase del mattino | le cinquanta frasi di `FRASI-DEL-MATTINO.md`, una al giorno, nella notifica (dopo la §75) o sulla Home; le «estratto» da controllare sulla fonte, la 43 a Davide | Luca: dove e come gira | in lista (09/11) |

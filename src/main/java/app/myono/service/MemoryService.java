@@ -271,9 +271,9 @@ public class MemoryService {
     public interface NoteMerging {
 
         /**
-         * Il budget ha detto no all'unione o alla divisione (27/11): la nota si salva com'è, e l'atleta torna fra quelli che
-         * il riordino della notte riprende ({@code AiMemoryRepository.markToTidy}). Non un «niente da unire»: quello vuol
-         * dire che il modello ha guardato.
+         * Il budget ha detto no all'unione o alla divisione (27/11): la nota si salva com'è, e la riunisce la prossima nota
+         * sullo stesso argomento (dall'08/12; fino ad allora la riprendeva il riordino della notte, tolto). Non un «niente da
+         * unire»: quello vuol dire che il modello ha guardato.
          */
         class NotNow extends RuntimeException {
             public NotNow(String why) {
@@ -395,8 +395,7 @@ public class MemoryService {
     }
 
     /**
-     * Divide una nota aperta in una nota per argomento, come il riordino di notte ({@link #tidyOnce}: con la sua data e la sua
-     * fonte, chiusa con {@link #SPLIT}), e poi chiude i pezzi sul dolore passato (27/11). Niente se la nota non c'è più, non
+     * Divide una nota aperta in una nota per argomento (con la sua data e la sua fonte, chiusa con {@link #SPLIT}), e poi chiude i pezzi sul dolore passato (27/11). Niente se la nota non c'è più, non
      * è più aperta, o il modello non la divide: resta com'era, e la regola del 04/11 la tiene aperta.
      *
      * @return quante note sul dolore passato ha chiuso dopo la divisione
@@ -464,7 +463,7 @@ public class MemoryService {
                 pieces = merging.split(cleaned);
             } catch (NoteMerging.NotNow notNow) {
                 memories.save(idGenerator.newId(), userId, cleaned, embedding, source);
-                toTidy(userId, notNow);
+                notMerged(userId, notNow);
                 pruneIfNeeded(userId);
                 return;
             }
@@ -492,7 +491,7 @@ public class MemoryService {
                     : mergeWithNeighbours(userId, cleaned, embedding, merging);
         } catch (NoteMerging.NotNow notNow) {
             merge = Optional.empty();
-            toTidy(userId, notNow);
+            notMerged(userId, notNow);
         }
         if (merge.isPresent()) {
             MemorySource kept = merge.get().replacesAnAskedNote() ? MemorySource.CHAT_NOTE : source;
@@ -581,114 +580,14 @@ public class MemoryService {
                         && offered.containsAll(piece.fromOlder()));
     }
 
-    /** La nota è salvata senza che il modello l'abbia guardata: il riordino della notte la riprende (27/11). */
-    private void toTidy(UUID userId, NoteMerging.NotNow why) {
-        memories.markToTidy(userId);
-        log.info("A note of user {} was stored without being merged ({}): the night tidies it", userId, why.getMessage());
-    }
-
-    /** Quante note di un atleta il riordino guarda in una notte: tutte quelle di un atleta normale. */
-    static final int TIDY_AT_MOST = 120;
-
-    /** Gli atleti con note già superate ancora da riordinare, al più {@code limit} (V219). */
-    public List<UUID> athletesWithNotesToTidy(int limit) {
-        return memories.athletesWithNotesToTidy(limit);
-    }
-
     /**
-     * Le note già superate da altre, riunite una volta sola (Luca, 07/11: <i>«tiene a memoria delle note vecchissime e
-     * superate da altre note»</i>, e <i>«le note chiuderle di notte»</i>).
-     *
-     * <p>Dal 07/11 una nota nuova prende da sé il posto delle vecchie sullo stesso argomento, comprese quelle che
-     * l'atleta aveva chiesto di ricordare ({@link #mergeWithNeighbours}); restavano aperte quelle già superate prima. Dalla
-     * più recente: ogni nota con le più vecchie vicine a lei va al modello, e se parlano della stessa cosa la nota che le
-     * unisce prende il posto di tutte - di lei e delle vecchie, chiuse in «Riunite in altre note», che si ripristinano. Una nota già
-     * riunita non si riusa. La nota unita al posto di una chiesta dall'atleta è {@link MemorySource#CHAT_NOTE} anche lei,
-     * come in {@link #store}. Poi i numeri del dolore escono dalle note scritte dall'applicazione che restano
-     * ({@link DurableNote#withoutPainScores}). Alla fine l'atleta è segnato, anche quando non c'era niente da riunire. Se
-     * la funzione solleva (un no del budget, {@code NoteMerger.Refused}) l'atleta non si segna: quello che è riunito resta
-     * chiuso, e la notte dopo si riprende da quello che resta.
-     *
-     * <p>Lo stesso lavoro del 22/10, tolto il 23/10 a lavoro finito (DECISIONI 2026-10-23 (13)), con le note chieste
-     * dall'atleta in più e il segno su {@code users} invece che in una tabella sua.
-     *
-     * @return quante note riunite sono state scritte
+     * La nota è salvata senza che il modello l'abbia guardata (27/11). Resta aperta da sola, e la riunisce la prossima nota
+     * sullo stesso argomento, che la trova fra le vicine ({@link #mergeWithNeighbours}). Fino all'08/12 rimetteva l'atleta fra
+     * quelli del riordino della notte, che ripassava tutte le sue note e riempiva la corsia del servizio del giorno dopo:
+     * la chiusura delle 20 non arrivava (DECISIONI 2026-12-08 (7)).
      */
-    public int tidyOnce(UUID userId, NoteMerging merging) {
-        EmbeddingModel model = embeddingModel.getIfAvailable();
-        if (model == null) {
-            return 0;
-        }
-        List<MemoryEntry> notes = memories.openNotesToTidy(userId, TIDY_AT_MOST);
-        Map<UUID, MemoryEntry> byId = new LinkedHashMap<>();
-        notes.forEach(note -> byId.put(note.id(), note));
-        Map<UUID, List<MemoryEntry>> olderNear = new LinkedHashMap<>();
-        for (UUID[] pair : memories.nearPairs(userId, SAME_SUBJECT_DISTANCE)) {
-            if (byId.containsKey(pair[0]) && byId.containsKey(pair[1])) {
-                olderNear.computeIfAbsent(pair[0], id -> new java.util.ArrayList<>()).add(byId.get(pair[1]));
-            }
-        }
-        java.util.Set<UUID> used = new java.util.HashSet<>();
-        int written = 0;
-        for (MemoryEntry note : notes) {
-            if (used.contains(note.id())) {
-                continue;
-            }
-            List<MemoryEntry> near = olderNear.getOrDefault(note.id(), List.of()).stream()
-                    .filter(older -> !used.contains(older.id()))
-                    .limit(SAME_SUBJECT_LOOKED_AT)
-                    .toList();
-            if (near.isEmpty()) {
-                continue;
-            }
-            java.util.Set<UUID> offered = near.stream().map(MemoryEntry::id)
-                    .collect(java.util.stream.Collectors.toSet());
-            Optional<Merge> merge = merging.merge(note.content(), near).filter(m -> holds(m, offered));
-            if (merge.isEmpty()) {
-                continue;
-            }
-            List<UUID> replaced = new java.util.ArrayList<>(merge.get().replaces());
-            replaced.add(note.id());
-            boolean asked = replaced.stream().anyMatch(id -> byId.get(id).source() == MemorySource.CHAT_NOTE);
-            // La nota «nuova» qui è una nota che c'è già: i pezzi che vengono da lei hanno la sua data, non quella notte.
-            memories.saveReplacing(userId, dated(userId, model, merge.get().pieces(), note.createdAt(), near,
-                    asked ? MemorySource.CHAT_NOTE : note.source()), replaced, SUPERSEDED);
-            used.addAll(replaced);
-            written++;
-        }
-        // Le note che mescolano più argomenti, e che nessuna unione ha preso, si dividono (09/11): ogni pezzo con la data e
-        // la fonte della nota da cui viene.
-        for (MemoryEntry note : notes) {
-            if (used.contains(note.id()) || !mixed(note.content())) {
-                continue;
-            }
-            Optional<List<String>> pieces = merging.split(note.content());
-            if (pieces.isEmpty()) {
-                continue;
-            }
-            List<Piece> asPieces = pieces.get().stream().map(text -> new Piece(text, true, List.<UUID>of())).toList();
-            if (asPieces.stream().anyMatch(piece -> written(piece.note()).isBlank()
-                    || written(piece.note()).length() > MAX_CONTENT_LENGTH)) {
-                continue;
-            }
-            memories.saveReplacing(userId, dated(userId, model, asPieces, note.createdAt(), List.of(), note.source()),
-                    List.of(note.id()), SPLIT);
-            used.add(note.id());
-            written++;
-        }
-        for (MemoryEntry note : notes) {
-            if (used.contains(note.id()) || !note.source().isGenerated()) {
-                continue;
-            }
-            String without = written(note.content());
-            if (!without.isBlank() && !without.equals(note.content().strip())) {
-                budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-                memories.updateContent(note.id(), userId, without, model.embed(without));
-            }
-        }
-        memories.markTidied(userId);
-        log.info("Notes of user {} tidied: {} merged note(s) written", userId, written);
-        return written;
+    private void notMerged(UUID userId, NoteMerging.NotNow why) {
+        log.info("A note of user {} was stored without being merged ({})", userId, why.getMessage());
     }
 
     /**

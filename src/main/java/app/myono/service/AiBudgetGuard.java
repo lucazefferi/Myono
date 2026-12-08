@@ -281,13 +281,14 @@ public class AiBudgetGuard {
     static final long SERVICE_CALLS_PER_DAY = 12;
 
     /**
-     * Le chiamate di servizio che il riordino delle note ({@link #NIGHT_SERVICE}) lascia sempre al giorno: la domanda su una
-     * nota, i carichi degli esercizi, la chiusura delle 20 con i suoi due tentativi.
+     * Le chiamate di servizio che l'unione delle note della notte ({@link #NIGHT_SERVICE}) lascia sempre al giorno: la
+     * domanda su una nota, i carichi degli esercizi, la chiusura delle 20 con i suoi due tentativi.
      *
      * <p>Il 07/12 e l'08/12 (Luca: <i>«Non ha mandato la notifica delle 20»</i>) il riordino delle note delle 3:40, una
      * chiamata per nota, andava avanti fino al tetto: la finestra si apre alla prima chiamata e dura almeno venti ore, quindi
-     * la notte spendeva il giorno dopo, e la chiusura veniva rifiutata ogni cinque minuti fino a mezzanotte. Quello che la
-     * notte non riordina resta lì, e la notte dopo riprende.
+     * la notte spendeva il giorno dopo, e la chiusura veniva rifiutata ogni cinque minuti fino a mezzanotte. Il riordino è
+     * tolto; questo tetto resta per l'unione e la divisione delle note che il riassunto della chat scrive di notte, perché
+     * nessun lavoro della notte possa più arrivare al giorno dopo.
      */
     static final long SERVICE_KEPT_FOR_THE_DAY = 6;
 
