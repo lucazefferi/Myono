@@ -729,11 +729,25 @@ public class PlannedSessionService {
         */
         List<PlannedSession> booked = sessions.between(userId, first, last);
         java.util.Map<LocalDate, java.util.Set<String>> byDay = new java.util.LinkedHashMap<>();
+        /*
+          E QUALE APRIRE toccando la casella (08/12): una seduta gia' fatta apre l'allenamento che l'ha chiusa, dove ci sono i
+          dati; una ancora da fare apre il suo pannello, ma solo dalla settimana scorsa in avanti, perche' l'agenda non si
+          sfoglia piu' indietro (PlannedSessionController, «indietro si arriva a una sola») e il pannello di una seduta di un
+          mese fa non sarebbe in pagina. Poi il primo allenamento fatto senza una seduta, qui sotto.
+        */
+        LocalDate lastWeek = TrainingWeek.containing(today).monday().minusWeeks(1);
+        java.util.Map<LocalDate, UUID> firstSession = new java.util.HashMap<>();
+        java.util.Map<LocalDate, UUID> firstActivity = new java.util.HashMap<>();
         for (PlannedSession session : booked) {
             if (session.getStatus() != PlannedStatus.SKIPPED) {
                 byDay.computeIfAbsent(session.getPlannedOn(),
                                 day -> new java.util.LinkedHashSet<>())
                         .add(session.getSport().name().toLowerCase(java.util.Locale.ROOT));
+                if (session.getDoneActivityId() != null) {
+                    firstActivity.putIfAbsent(session.getPlannedOn(), session.getDoneActivityId());
+                } else if (!session.getPlannedOn().isBefore(lastWeek)) {
+                    firstSession.putIfAbsent(session.getPlannedOn(), session.getId());
+                }
             }
         }
 
@@ -749,10 +763,11 @@ public class PlannedSessionService {
         */
         ZoneId zone = clock.zoneOf(userId);
         for (Activity activity : looseWorkouts(userId, booked, first, last, zone)) {
-            byDay.computeIfAbsent(activity.getStartTime().atZone(zone).toLocalDate(),
-                            day -> new java.util.LinkedHashSet<>())
+            LocalDate day = activity.getStartTime().atZone(zone).toLocalDate();
+            byDay.computeIfAbsent(day, d -> new java.util.LinkedHashSet<>())
                     .add(SportType.normalize(activity.getSportType()).name()
                             .toLowerCase(java.util.Locale.ROOT));
+            firstActivity.putIfAbsent(day, activity.getId());
         }
 
         List<MonthCell> cells = new ArrayList<>();
@@ -761,7 +776,8 @@ public class PlannedSessionService {
                     month == null || java.time.YearMonth.from(day).equals(month),
                     day.equals(today),
                     day.isBefore(today),
-                    List.copyOf(byDay.getOrDefault(day, java.util.Set.of()))));
+                    List.copyOf(byDay.getOrDefault(day, java.util.Set.of())),
+                    List.of(), firstSession.get(day), firstActivity.get(day)));
         }
         return cells;
     }
@@ -818,7 +834,8 @@ public class PlannedSessionService {
                             cell.isPast(), cell.sports(),
                             marked.stream()
                                     .filter(event -> event.eventOn().equals(cell.day()))
-                                    .toList()))
+                                    .toList(),
+                            cell.sessionId(), cell.activityId()))
                     .toList());
         }
 
@@ -845,9 +862,13 @@ public class PlannedSessionService {
      *     corse lo stesso giorno restano una scarpa. Portava un numero, e un numero da solo non
      *     dice se quel giorno sono due corse o una corsa e la palestra — che è l'unica cosa per cui
      *     si apre un calendario del mese.
+     * @param sessionId la prima seduta del giorno ancora da fare, dalla settimana scorsa in avanti, che la casella apre
+     *     toccandola, o {@code null}
+     * @param activityId l'allenamento fatto quel giorno - quello che ha chiuso una seduta, o uno fatto senza - che la
+     *     casella apre quando una seduta da aprire non c'e', o {@code null}
      */
     public record MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
-            List<String> sports, List<app.myono.dto.AthleteEventView> events) {
+            List<String> sports, List<app.myono.dto.AthleteEventView> events, UUID sessionId, UUID activityId) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public MonthCell {
             events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
@@ -862,7 +883,22 @@ public class PlannedSessionService {
          */
         public MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
                 List<String> sports) {
-            this(day, inMonth, isToday, isPast, sports, List.of());
+            this(day, inMonth, isToday, isPast, sports, List.of(), null, null);
+        }
+
+        /** Con le date segnate e senza un allenamento da aprire: le prove che disegnano una casella a mano. */
+        public MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
+                List<String> sports, List<app.myono.dto.AthleteEventView> events) {
+            this(day, inMonth, isToday, isPast, sports, events, null, null);
+        }
+
+        /**
+         * Se toccare la casella apre un allenamento che c'e' gia' (08/12, Luca: «Se clicco un allenamento presente in
+         * calendario deve aprirmi i dettagli di quell'allenamento non la proposta per inserirne uno nuovo, se tocco
+         * spazio vuoto allora va bene proposta per inserirne uno nuovo»).
+         */
+        public boolean opensWorkout() {
+            return sessionId != null || activityId != null;
         }
 
         /**

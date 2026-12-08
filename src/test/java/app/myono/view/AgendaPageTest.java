@@ -80,14 +80,16 @@ class AgendaPageTest {
      * press is worse than no control.
      */
     @Test
-    @DisplayName("tapping a day opens the form on it, and the past is not tappable")
+    @DisplayName("tapping an empty day opens the form on it, and the empty past is not tappable")
     void aDayOpensTheForm() throws IOException {
         String page = read(PAGE);
 
+        // Dall'08/12 una casella con un allenamento apre quell'allenamento, anche nel passato (Luca: «se tocco spazio
+        // vuoto allora va bene proposta per inserirne uno nuovo»): ThePlansPagesRenderTest#aCellWithAWorkoutOpensIt.
         assertThat(page)
-                .as("only from today onwards")
-                .contains("th:if=\"${cell.isPlannable() and !cell.hasEvent()}\"")
-                .contains("th:if=\"${!cell.isPlannable() and !cell.hasEvent()}\"");
+                .as("only from today onwards, and only on an empty day")
+                .contains("th:if=\"${cell.isPlannable() and !cell.hasEvent() and !cell.opensWorkout()}\"")
+                .contains("th:if=\"${!cell.isPlannable() and !cell.hasEvent() and !cell.opensWorkout()}\"");
         // E una casella con una data segnata porta a quella data, non al modulo delle sedute:
         // "anche toccando dal calendario del mese deve aprirmi un form per modificare o cancellare
         // un evento". Vale anche all'indietro - non si programma nel passato, ma una gara di ieri

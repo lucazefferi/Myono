@@ -117,6 +117,35 @@ class TheCalendarCountsWhatHappenedTest {
     }
 
     /** Una seduta saltata non è un giorno di allenamento, e non lo era nemmeno prima. */
+    /**
+     * Cosa apre la casella toccata (08/12, Luca: «Se clicco un allenamento presente in calendario deve aprirmi i dettagli di
+     * quell'allenamento non la proposta per inserirne uno nuovo»): la seduta da fare apre il suo pannello, una fatta apre
+     * l'allenamento che l'ha chiusa, e una non fatta di un mese fa niente, perche' l'agenda non arriva piu' indietro della
+     * settimana scorsa e il suo pannello non sarebbe in pagina.
+     */
+    @Test
+    @DisplayName("la casella sa cosa aprire: la seduta da fare, l'allenamento che l'ha chiusa, niente di troppo vecchio")
+    void theCellKnowsWhatToOpen() {
+        LocalDate thursday = TODAY.plusDays(2);
+        LocalDate monday = TODAY.minusDays(1);
+        LocalDate longAgo = TODAY.minusDays(14);
+        PlannedSession toDo = planned(thursday, SportType.RUNNING);
+        Activity workout = recorded(monday, SportType.STRENGTH);
+        PlannedSession done = planned(monday, SportType.STRENGTH);
+        done.fulfilledBy(workout.getId());
+        PlannedSession missed = planned(longAgo, SportType.RUNNING);
+
+        when(sessions.between(eq(ATHLETE), any(), any())).thenReturn(List.of(toDo, done, missed));
+        when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(
+                eq(ATHLETE), any(Instant.class), any(Instant.class)))
+                .thenReturn(List.of(workout));
+
+        assertThat(cellFor(thursday).sessionId()).isEqualTo(toDo.getId());
+        assertThat(cellFor(monday).activityId()).as("la fatta apre i dati, non il pannello").isEqualTo(workout.getId());
+        assertThat(cellFor(monday).sessionId()).isNull();
+        assertThat(cellFor(longAgo).opensWorkout()).as("due settimane fa: l'agenda non ci arriva").isFalse();
+    }
+
     @Test
     @DisplayName("una seduta saltata non segna niente")
     void aSkippedSessionMarksNothing() {

@@ -356,7 +356,7 @@
                             + (${cell.hasEvent()} ? 'agenda-month-event ' : '')
                             + (${cell.sessions() > 0} ? 'agenda-month-busy' : '')">
 
-                    <!--/* Il giorno programmabile: un collegamento al foglio «Nuova seduta» di questa
+                    <!--/* Il giorno programmabile e vuoto: un collegamento al foglio «Nuova seduta» di questa
                          pagina, aperto su quel giorno (?nuova=GIORNO) - lo stesso del + della
                          settimana. Un collegamento e non uno script: un calendario che si accende solo a
                          file arrivato non serve a chi ha la rete lenta. Il conto delle sedute si legge ad
@@ -385,7 +385,23 @@
                         <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
                     </a>
 
-                    <a th:if="${cell.isPlannable() and !cell.hasEvent()}"
+                    <!--/* UNA CASELLA CON UN ALLENAMENTO APRE QUELL'ALLENAMENTO (08/12, Luca, con un video: «Se clicco un
+                         allenamento presente in calendario deve aprirmi i dettagli di quell'allenamento non la proposta per
+                         inserirne uno nuovo, se tocco spazio vuoto allora va bene proposta per inserirne uno nuovo»). La prima
+                         seduta del giorno, col suo pannello nella settimana che la contiene (senza ?settimana la pagina salta
+                         li', come dal collegamento della home); un allenamento fatto senza seduta, la sua pagina. Anche nei
+                         giorni passati: un allenamento di ieri si guarda. Una seconda seduta lo stesso giorno si aggiunge
+                         col + della settimana. */-->
+                    <a th:if="${!cell.hasEvent() and cell.opensWorkout()}"
+                       th:href="${cell.sessionId() != null}
+                                ? @{/planned(seduta=${cell.sessionId()},mese=${monthOffset})} + '#seduta-' + ${cell.sessionId()}
+                                : @{/activities/{id}(id=${cell.activityId()})}"
+                       th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.sessions()}">
+                        <span class="agenda-month-num" th:text="${cell.number()}">22</span>
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
+                    </a>
+
+                    <a th:if="${cell.isPlannable() and !cell.hasEvent() and !cell.opensWorkout()}"
                        th:href="@{/planned(nuova=${cell.isoDay()},settimana=${agendaWeekOffset},mese=${monthOffset})} + '#new-session'"
                        th:attr="aria-label=${cell.isoDay()}
                                 + (${cell.sessions() > 0} ? ' - ' + ${cell.sessions()} : '')">
@@ -393,7 +409,7 @@
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                     </a>
 
-                    <span th:if="${!cell.isPlannable() and !cell.hasEvent()}">
+                    <span th:if="${!cell.isPlannable() and !cell.hasEvent() and !cell.opensWorkout()}">
                         <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                     </span>
