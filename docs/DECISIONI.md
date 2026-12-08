@@ -638,6 +638,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
 - 2026-12-07 (2) — Sette nomi della scheda «Ipertrofia» diventano sinonimi del catalogo, e le righe già salvate si collegano una volta
 - 2026-12-08 (3) — «Registra un allenamento»: la disciplina con le tessere, ovunque si sceglie, e la palestra è la scheda fatta («Carica la scheda che hai fatto» quando non c'è)
+- 2026-12-08 (5) — Nel calendario del mese la casella di un giorno con un allenamento apre quell'allenamento
 
 ### Nutrizione, peso, check-up e salute
 
@@ -59607,3 +59608,21 @@ di un altro atleta non scrive niente), `TheDisciplinesAreTilesTest.everyDiscipli
 `AGymCardWrittenFromTheSheetIT.aDoubleTapWritesOneWorkout` e il carico nella prima, `ACardMadeElsewhereForgetsTheSheetTest`,
 ognuna vista rossa togliendo la sua correzione. Catture a 360 in Bento e
 Galassia: le tessere, le schede, la strada senza schede, le due strade, la corsa, «Nuova seduta», «Allenamento», la gara.
+
+## 2026-12-08 (5) — Nel calendario del mese la casella di un giorno con un allenamento apre quell'allenamento
+
+Luca, con un video del calendario: *«Se clicco un allenamento presente in calendario deve aprirmi i dettagli di
+quell'allenamento non la proposta per inserirne uno nuovo, se tocco spazio vuoto allora va bene proposta per inserirne
+uno nuovo»*. Ogni casella da oggi in avanti portava al foglio «Nuova seduta», anche quella con la scarpa o il manubrio
+sopra; e quelle dei giorni passati non erano nemmeno toccabili.
+
+- **Una casella con una seduta da fare** porta a `/planned?seduta=ID`: la pagina salta alla settimana della seduta e ne
+  apre il pannello, come il collegamento della home. Solo dalla settimana scorsa in avanti, perché l'agenda non si sfoglia
+  più indietro: una seduta non fatta di un mese fa lascia la casella come testo.
+- **Una casella con un allenamento fatto** porta alla sua pagina, `/activities/ID`, anche nei giorni passati: quello
+  che ha chiuso la seduta del giorno, dove ci sono i dati, o uno fatto senza seduta.
+- **Una casella vuota** da oggi in avanti apre la nuova seduta, come prima; vuota nel passato resta testo.
+
+`PlannedSessionService.MonthCell` porta i due id (`sessionId`, `activityId`), letti nella stessa lettura che già
+disegnava le sagome: nessuna query in più. **Non fatto**: con due sedute lo stesso giorno la casella apre la prima, e la
+seconda si raggiunge dalla settimana; una seconda seduta in un giorno già occupato si aggiunge col + della settimana.
