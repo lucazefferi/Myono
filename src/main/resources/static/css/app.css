@@ -4924,6 +4924,13 @@ strong.coach-head { font-weight: 500; }
 .chat-action-choices .pain-check .btn { padding-left: 8px; padding-right: 8px; letter-spacing: 0; }
 .bubble-proposal .chat-action-choices { margin: 8px 0 0; }
 .proposal-link { margin: 16px 0 0; }
+/* Una cosa fatta, con «Annulla» (08/12, mock approvato): il solo «Annulla» è largo quanto un bottone della coppia
+   «Confermo / Annulla» (Luca: «solo "annulla" per quelle automatiche»), pieno nell'accento; annullata, la carta resta spenta
+   e sotto c'è l'ora in condensato maiuscolo. */
+.proposal-undone { opacity: .5; }
+.proposal-undone .proposal-after { color: var(--mut); }
+.undo-choice .btn { flex: 0 0 calc(50% - 4px); }
+.undo-done { margin: 8px 0 0; font-family: var(--cond); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut2); }
 /* La settimana con le linee sotto una proposta senza carta, nel filo: otto punti ai lati come nel foglio «Riorganizza» (sotto),
    o a 360 i «10 km» di una colonna toccavano i «45′» di quella accanto. */
 .card.adapt-card.chat-week { padding-left: 8px; padding-right: 8px; }

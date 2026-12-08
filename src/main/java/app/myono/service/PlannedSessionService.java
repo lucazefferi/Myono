@@ -1723,8 +1723,22 @@ public class PlannedSessionService {
     @Transactional
     String adopt(UUID userId, SportType sport, LocalDate day, LocalTime time,
             BigDecimal distanceKm, Short durationMin, String note) {
+        return adoptNew(userId, sport, day, time, distanceKm, durationMin, note).refused();
+    }
+
+    /** Una seduta scritta da {@link #adoptNew}: il suo id, o il motivo per cui non c'è. */
+    public record Adoption(String refused, UUID id) {
+    }
+
+    /**
+     * La stessa di {@link #adopt}, con l'id della seduta scritta (08/12): l'«Annulla» del coach la toglie per id
+     * ({@link #removeAdded}).
+     */
+    @Transactional
+    Adoption adoptNew(UUID userId, SportType sport, LocalDate day, LocalTime time,
+            BigDecimal distanceKm, Short durationMin, String note) {
         if (sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED) >= MOST_OPEN_SESSIONS) {
-            return "planned.error.tooMany";
+            return new Adoption("planned.error.tooMany", null);
         }
         PlannedSession session = new PlannedSession(userId);
         // Una palestra prende la prossima scheda del piano (Luca, 08/11: «Palestra aggiunta prende prossima seduta ora»):
@@ -1735,6 +1749,71 @@ public class PlannedSessionService {
         sessions.save(session);
         closeIfAlreadyDone(userId, day);
         trainingChanged(userId);
+        return new Adoption(null, session.getId());
+    }
+
+    // ---------- l'«Annulla» del coach in chat (08/12) ----------
+
+    /** Il motivo di un «Annulla» rifiutato: la seduta non è più come il gesto l'aveva lasciata, o non c'è più. */
+    public static final String UNDO_CHANGED = "chat.undo.changed";
+    /** Il motivo di un «Annulla» rifiutato: rimetterla vorrebbe dire scrivere su un giorno già passato. */
+    public static final String UNDO_PAST = "chat.undo.past";
+
+    /** La seduta com'è adesso, per rimetterla così dopo un gesto del coach; vuota per quella di un altro atleta. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<PlannedSession.Before> before(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId).map(PlannedSession::before);
+    }
+
+    /**
+     * Rimette una seduta com'era prima di un gesto del coach (08/12, «Annulla»), solo se è ancora come il gesto l'ha
+     * lasciata: sul giorno {@code expectedDay} e nello stato {@code expectedStatus}. Toccata dopo - spostata a mano, chiusa
+     * da un allenamento - non si tocca: si dice. E mai su un giorno passato né su una seduta definitiva, come ogni gesto.
+     *
+     * @return null quando è rimessa, o {@link #UNDO_CHANGED}, {@link #UNDO_PAST}, {@code planned.error.final}
+     */
+    @Transactional
+    public String putBack(UUID userId, PlannedSession.Before before, LocalDate expectedDay,
+            PlannedStatus expectedStatus) {
+        PlannedSession session = before == null ? null : sessions.findByIdAndUserId(before.id(), userId).orElse(null);
+        if (session == null || !session.getPlannedOn().equals(expectedDay) || session.getStatus() != expectedStatus) {
+            return UNDO_CHANGED;
+        }
+        LocalDate today = clock.today(userId);
+        if (PlannedSession.isFinal(session.getPlannedOn(), today) || PlannedSession.isFinal(before.day(), today)) {
+            return FINAL;
+        }
+        // Rimessa aperta su un giorno passato sarebbe una seduta mancata che l'atleta non ha mai saltato: anche una di ieri tolta
+        // dal coach resta tolta (revisione del 08/12).
+        if (before.status() == PlannedStatus.PLANNED && before.day().isBefore(today)) {
+            return UNDO_PAST;
+        }
+        session.putBack(before);
+        if (session.getStatus() == PlannedStatus.PLANNED) {
+            closeIfAlreadyDone(userId, session.getPlannedOn());
+        }
+        trainingChanged(userId);
+        log.info("Planned session put back for user {}", userId);
+        return null;
+    }
+
+    /**
+     * Toglie la seduta che il coach aveva aggiunto (08/12, «Annulla»): solo se è ancora da fare e sul suo giorno. Non passa
+     * dal Cestino: l'atleta non la elimina, annulla un'aggiunta appena fatta (`src/main/java/app/myono/service/CLAUDE.md`, «Un'eliminazione che chiede
+     * l'atleta»).
+     *
+     * @return null quando è tolta, o {@link #UNDO_CHANGED}
+     */
+    @Transactional
+    public String removeAdded(UUID userId, UUID sessionId, LocalDate expectedDay) {
+        PlannedSession session = sessionId == null ? null : sessions.findByIdAndUserId(sessionId, userId).orElse(null);
+        if (session == null || session.getStatus() != PlannedStatus.PLANNED
+                || !session.getPlannedOn().equals(expectedDay)) {
+            return UNDO_CHANGED;
+        }
+        sessions.delete(session);
+        trainingChanged(userId);
+        log.info("Planned session added by the coach taken back for user {}", userId);
         return null;
     }
 

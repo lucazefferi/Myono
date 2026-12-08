@@ -233,7 +233,10 @@ faccia o ombre e' una seconda copia (quella di «Vedi dettagli attivita'» e' st
   e' alta.
 
 **Una proposta che cambia la settimana si risponde con due verbi, «Applica» e «Lascia com'è»** (`week.apply`, `week.keep`;
-F5, 31/10): il mattino, «Riorganizza» e in chat ogni proposta di settimana. Erano quattro modi di dire sì («Approva», «Va
+F5, 31/10): il mattino e «Riorganizza»; **in chat dal 08/12 ogni proposta dice «Confermo» e «Annulla»** (Luca: *«I bottoni
+sempre uguale e diventano "confermo" "annulla" per quelle che richiedono conferma e solo "annulla" per quelle automatiche»*), e
+una cosa fatta ha il solo «Annulla», pieno nell'accento e largo quanto un bottone della coppia (`.undo-choice`), sotto la carta
+al passato; annullata, la carta è spenta (`.proposal-undone`) con l'ora (`.undo-done`). Erano quattro modi di dire sì («Approva», «Va
 bene così», «Applica», «Sì»); resta fuori «Conferma la settimana» di «Sistema la settimana», il sì del rituale (F4). Dal
 01/11 anche l'anteprima sotto gli orari (F5b: era «Va bene così / Tieni il piano com'era»; la pagina se n'è andata il 13/11). E **una proposta che sposta sedute si disegna con le due file e le
 frecce** di `fragments/adapted-week :: rows`, ovunque compaia (F6): in chat dai passi salvati (`AdaptedWeekService.ofSteps`).
@@ -246,8 +249,8 @@ nuovo della home va dopo `skip-box :: skipBox`, non in cima; quelli del guscio l
 graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»*):
 `fragments/proposal-card`, nel fumetto del coach al posto del primo paragrafo del riepilogo - il titolo breve, una riga per
 seduta (sagoma, nome, giorno in maiuscoletto con la nota, a destra il valore di prima barrato **in fila** con quello nuovo,
-o la parola), la settimana con le linee quando si sposta qualcosa, la prosa che resta, «Confermi?», i bottoni («Applica» e
-«Lascia com'è» sotto una settimana, anche di un dolore: F5) e il collegamento. La riga con i due valori dice il giorno corto
+o la parola), la settimana con le linee quando si sposta qualcosa, la prosa che resta, «Confermi?», i bottoni («Confermo» e
+«Annulla», dall'08/12 anche sotto una settimana) e il collegamento. La riga con i due valori dice il giorno corto
 («lun · ritmo facile»).
 Le righe le scrive `ProposalCards` dai passi salvati, mai il modello; un tipo di proposta nuovo che tocca sedute ha la sua
 carta lì. Uno spostamento sta nella riga piccola con la freccia («giovedì → venerdì»): la riga ci deve stare a 360, e si

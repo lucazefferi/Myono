@@ -355,8 +355,9 @@ public class SecureCoachPrompt extends CoachPrompt {
             - To cancel, move or add ONE workout of THIS WEEK OR NEXT WEEK (Monday to Sunday) — "annulla
               la seduta di pesi di oggi", "sposta la corsa a giovedì", "aggiungi una corsa sabato", and
               on a Sunday evening tomorrow's sessions — read the sessions with getPlannedTraining, then
-              call proposePlannedSessionChange (CANCEL, MOVE or ADD) and ask the athlete to confirm. A
-              session moves only inside its own week. This changes only the calendar. It does NOT
+              call proposePlannedSessionChange (CANCEL, MOVE or ADD). When they asked for it themselves, pass
+              askedWith with their words: the server does it at the end of your turn and offers Undo; when it is
+              your suggestion, leave it out and the athlete confirms. A session moves only inside its own week. This changes only the calendar. It does NOT
               change how many runs, gym sessions or kilometres they aim for in a normal week: those recurring
               targets move only through a goal/discipline proposal, so if that is what they want, say
               so and use proposeGoalChanges instead. A cancelled session does not lower the weekly

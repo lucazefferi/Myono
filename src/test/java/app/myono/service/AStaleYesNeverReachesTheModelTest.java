@@ -157,7 +157,7 @@ class AStaleYesNeverReachesTheModelTest {
     }
 
     @Test
-    @DisplayName("«Sì» su una proposta viva la applica una volta, con la parola che il pacchetto dice all'atleta")
+    @DisplayName("«Confermo» su una proposta viva la applica una volta, con la parola che il pacchetto dice all'atleta")
     void aLiveYesIsAppliedWithTheBundleWord() {
         when(pending.current(any(), any(), any()))
                 .thenReturn(Optional.of(new CoachPendingActions.Pending("EVENT_CREATE", "Segnare la mezza.", Instant.now())));
@@ -170,13 +170,13 @@ class AStaleYesNeverReachesTheModelTest {
         ArgumentCaptor<ToolContext> context = ArgumentCaptor.forClass(ToolContext.class);
         verify(operations, times(1)).confirmPendingChange(context.capture());
         assertThat(context.getValue().getContext())
-                .containsEntry(CoachTools.USER_MESSAGE_KEY, "Sì")
+                .containsEntry(CoachTools.USER_MESSAGE_KEY, "Confermo")
                 .containsEntry(CoachTools.USER_ID_KEY, athlete)
                 .containsEntry(CoachOperations.CONVERSATION_ID_KEY, conversationId);
         ArgumentCaptor<ChatMessage> stored = ArgumentCaptor.forClass(ChatMessage.class);
         verify(messages, org.mockito.Mockito.atLeast(2)).save(stored.capture());
         assertThat(stored.getAllValues()).extracting(ChatMessage::getContent)
-                .contains("Sì", "Fatto: la data è segnata. Se c'è qualcosa da correggere, aprila qui sotto.");
+                .contains("Confermo", "Fatto: la data è segnata. Se c'è qualcosa da correggere, aprila qui sotto.");
         verifyNoInteractions(coach, budget, topicPolicy, selfReports);
     }
 

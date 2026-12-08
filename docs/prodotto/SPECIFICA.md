@@ -872,6 +872,15 @@ informativo senza vendor lock-in.
   > lì ascolta e legge il pezzo nativo dell'app, con il riconoscitore e la voce del sistema e il permesso del microfono
   > chiesto da Android al primo uso; con lei funziona lì anche la dettatura della chat. Serve una build nuova dell'app
   > (`docs/DECISIONI.md`, 2026-11-25 (3)).
+- **[v4.750] (2026-12-08)** **Quello che l'atleta chiede si fa subito, con «Annulla»; quello che propone l'app chiede
+  «Confermo».** Una seduta spostata, tolta o aggiunta che l'atleta chiede con le sue parole, scrivendo, si fa alla fine della
+  risposta: il coach dice «Fatto» con la carta al passato («Fatto, ho spostato:») e un bottone solo, «Annulla», che la rimette
+  com'era. Quello che il coach propone da sé, una settimana intera, un piano o più cose insieme, e tutto quello che arriva a
+  voce, chiede prima, con «Confermo» e «Annulla» (fino a oggi «Sì» e «No», e «Applica» e «Lascia com'è» sotto una settimana).
+  Anche quello che si conferma ha poi «Annulla». «Annulla» rimette com'era solo se nel frattempo non è cambiato niente - una
+  seduta spostata a mano dopo resta dov'è, e il bottone sparisce con la frase che lo dice -, mai su un giorno passato, e tutto
+  o niente; annullata, la carta resta spenta con l'ora. In questa prima parte il bottone c'è per le sedute e per la
+  settimana; obiettivi, date, note, pesate e carichi lo avranno con le prossime (`docs/DECISIONI.md`, 2026-12-08 (8)).
 - **[v1.1] Fotografie nella chat, lette come allenamenti.** L'atleta può allegare fino a tre
   immagini a un messaggio (il pulsante graffetta), e quando l'immagine è uno schermo di un
   allenamento — orologio, Garmin, un'app di fitness, tapis roulant — il coach **legge i numeri e commenta in
@@ -3836,6 +3845,8 @@ informativo senza vendor lock-in.
 > due avvisi con «Proponimelo in chat» sopra «In programma». Due verbi, «Applica» e «Lascia com'è», al mattino e per ogni
 > proposta di settimana in chat; in chat una proposta che sposta sedute si disegna con le due file e le frecce di
 > «Riorganizza» (`docs/DECISIONI.md`, 2026-10-31 (5)).
+> **[v4.750]** In chat i due verbi sono diventati «Confermo» e «Annulla», come sotto ogni altra proposta; al mattino
+> restano «Applica» e «Lascia com'è» (`docs/DECISIONI.md`, 2026-12-08 (8)).
 > **[v4.318] (2026-10-31)** **Lo scheletro del piano parte dalla settimana tipo degli orari**: le sedute di un piano nuovo, o
 > riscritto, stanno sui giorni liberi dell'ultima settimana scritta negli orari, non più sui giorni «no» detti alla nascita del
 > piano (`unavailable_days`), che restano il ripiego senza orari o con meno giorni liberi delle sedute *(dal [v4.332] solo per i
@@ -5528,7 +5539,7 @@ Interagisce solo con tool Java tipizzati.
 |---|---|---|---|
 | Login | 5/min (e 30/min per IP) | IP+email | 429 + attesa |
 | Registrazione | 3/ora | IP | 429 |
-| Chat AI | **[v4.35]** 300 messaggi/giorno (anche le risposte fisse e «Sì»/«No»), 25 domande al modello, 10 chiamate/min (diceva «10/min e 100/giorno») | userId | Messaggio di cortesia |
+| Chat AI | **[v4.35]** 300 messaggi/giorno (anche le risposte fisse, «Confermo»/«Annulla» e, dal [v4.750], il solo «Annulla»), 25 domande al modello, 10 chiamate/min (diceva «10/min e 100/giorno») | userId | Messaggio di cortesia |
 | Upload | 10 richieste/ora | userId | 429 |
 | Export GDPR | 1/giorno | userId | Messaggio informativo |
 | Check-up salvato | 12/ora | userId | Messaggio di cortesia |

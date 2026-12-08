@@ -339,9 +339,10 @@ public class AiCoachToolCatalog {
             + "distance sport on ADD, else null. This never changes their recurring weekly targets - "
             + "for those use proposeGoalChanges. Several changes asked in one message ('sposta la palestra a domani e "
             + "annulla la corsa di domani') are one call each, in the same turn; to MOVE a session onto a day whose "
-            + "session they asked to cancel, CANCEL that one first. After proposing, show the returned summary and ask "
-            + "the athlete to confirm; the change happens only when they confirm in their next "
-            + "message, and the application applies it - there is nothing for you to call.")
+            + "session they asked to cancel, CANCEL that one first. When THEY asked for this exact change, pass askedWith:"
+            + " the server then applies it when your turn ends and shows it with an Undo button. When it is your idea,"
+            + " or several changes together, leave askedWith out: the change waits until they confirm, and the"
+            + " application applies it - there is nothing for you to call.")
     public Map<String, Object> proposePlannedSessionChange(
             @ToolParam(description = "CANCEL, MOVE or ADD") String action,
             @ToolParam(description = "Session id from getPlannedTraining, for CANCEL and MOVE", required = false)
@@ -352,9 +353,13 @@ public class AiCoachToolCatalog {
             String sport,
             @ToolParam(description = "Distance in km for a distance sport on ADD, else null", required = false)
             String km,
+            @ToolParam(description = "Only when the athlete asked for this change themselves: the few words of THIS"
+                    + " message in which they ask for it, copied exactly ('sposta la corsa a giovedì'). Leave it out when"
+                    + " you suggest it, or when they only answer a question of yours", required = false)
+            String askedWith,
             ToolContext context) {
         requireAthlete(context);
-        return operations.proposePlannedSessionChange(action, sessionId, isoDate, sport, km, context);
+        return operations.proposePlannedSessionChange(action, sessionId, isoDate, sport, km, askedWith, context);
     }
 
     @Tool(description = "Rearrange THE REST OF THIS WEEK, or THE WHOLE OF NEXT WEEK, in one "

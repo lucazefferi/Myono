@@ -194,6 +194,17 @@ public class CoachPendingActions {
     @Transactional
     public Proposed propose(UUID userId, UUID conversationId, String type, String payload,
             String summary, Instant now, Predicate<Part> superseded) {
+        return propose(userId, conversationId, type, payload, summary, now, superseded, false);
+    }
+
+    /**
+     * La stessa, per una modifica che l'atleta ha chiesto con parole sue (08/12, {@code asked}): sola, si fa alla fine del
+     * turno con «Annulla» sotto ({@link CoachActionTurns#doWhatWasAsked}); dentro a un pacchetto di più passi torna a chiedere
+     * «Confermo», come tutto quello che cambia più cose insieme.
+     */
+    @Transactional
+    public Proposed propose(UUID userId, UUID conversationId, String type, String payload,
+            String summary, Instant now, Predicate<Part> superseded, boolean asked) {
         ChatConversation conversation = conversations.lockByIdAndUserId(conversationId, userId)
                 .orElseThrow(() -> new IllegalStateException(
                         "Coach action executed outside its athlete conversation"));
@@ -208,6 +219,9 @@ public class CoachPendingActions {
         }
         conversation.clearPendingAction();
         conversation.proposeAction(type, payload, summary, now);
+        if (asked) {
+            conversation.markPendingActionAsked();
+        }
         return new Proposed(true, Pending.of(conversation));
     }
 
@@ -286,7 +300,12 @@ public class CoachPendingActions {
     /**
      * La proposta viva, con il suo tipo: da lui la chat sa quali bottoni mettere sotto (05/10, il dolore).
      */
-    public record Pending(String type, String summary, Instant createdAt, String payload) {
+    public record Pending(String type, String summary, Instant createdAt, String payload, boolean asked) {
+
+        /** Proposta dall'app: chiede «Confermo» (08/12, {@link ChatConversation#isPendingActionAsked}). */
+        public Pending(String type, String summary, Instant createdAt, String payload) {
+            this(type, summary, createdAt, payload, false);
+        }
 
         /** Senza il contenuto: quello che conta per i bottoni è il tipo. */
         public Pending(String type, String summary, Instant createdAt) {
@@ -295,10 +314,11 @@ public class CoachPendingActions {
 
         static Pending of(ChatConversation conversation) {
             return new Pending(conversation.getPendingActionType(), conversation.getPendingActionSummary(),
-                    conversation.getPendingActionCreatedAt(), conversation.getPendingActionPayload());
+                    conversation.getPendingActionCreatedAt(), conversation.getPendingActionPayload(),
+                    conversation.isPendingActionAsked());
         }
 
-        /** Una proposta che sposta sedute della settimana: sotto, le due file con le frecce e «Applica» / «Lascia com'è». */
+        /** Una proposta che sposta sedute della settimana: sotto, le due file con le frecce. */
         public boolean movesSessions() {
             return CoachOperations.WEEK_REARRANGE.equals(type);
         }

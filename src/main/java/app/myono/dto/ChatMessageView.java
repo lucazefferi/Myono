@@ -23,13 +23,26 @@ import app.myono.model.ChatMessage;
  * @param resultFor   il test di cui il bottone «Scrivi il risultato» apre il foglio (06/11), o null
  * @param ofTheDay    il buongiorno, la buonanotte o la risposta al check-up (10/11), o null
  * @param note        la nota della diagnosi sotto la risposta (01/12), testo scritto dal server, o null
+ * @param id          il messaggio, per il suo «Annulla» (08/12)
+ * @param doneCard    la carta di quello che il «Fatto» ha cambiato (08/12), o null
+ * @param undoable    se sotto c'è «Annulla»: c'è il suo inverso, e non è stato annullato
+ * @param undoneAt    quando è stato annullato, o null
  */
 public record ChatMessageView(boolean fromCoach, String content, Instant createdAt,
         List<AppSection> links, String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit,
-        java.util.UUID resultFor, ChatMessage.OfTheDay ofTheDay, String note) {
+        java.util.UUID resultFor, ChatMessage.OfTheDay ofTheDay, String note, java.util.UUID id, ProposalCard doneCard,
+        boolean undoable, Instant undoneAt) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public ChatMessageView {
         links = links == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(links));
+    }
+
+    /** Senza quello che ha fatto (08/12): la forma di prima di «Annulla». */
+    public ChatMessageView(boolean fromCoach, String content, Instant createdAt, List<AppSection> links,
+            String lookedAt, ChatTurnContext context, java.util.UUID eventToEdit, java.util.UUID resultFor,
+            ChatMessage.OfTheDay ofTheDay, String note) {
+        this(fromCoach, content, createdAt, links, lookedAt, context, eventToEdit, resultFor, ofTheDay, note, null, null,
+                false, null);
     }
 
     /** Senza la nota della diagnosi: la forma di prima del 01/12. */

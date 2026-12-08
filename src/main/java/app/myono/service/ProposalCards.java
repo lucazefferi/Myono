@@ -93,6 +93,25 @@ public class ProposalCards {
         return sessions.saysAll() ? card : card.map(ProposalCard::partial);
     }
 
+    /** I titoli delle proposte che hanno un «Fatto» al passato (08/12): {@code chat.proposal.title.X} diventa {@code done.X}. */
+    private static final List<String> TITLES = List.of("pain", "doms", "undo", "rearrange", "change", "cancel", "move",
+            "add", "reopen", "test");
+
+    /**
+     * La stessa carta detta a cosa fatta (08/12, «Fatto, ho spostato:»): il titolo al passato, e niente settimana con le
+     * linee, che dopo si disegnerebbe dallo stato nuovo. Un titolo che non è fra quelli noti resta com'è.
+     */
+    public ProposalCard done(ProposalCard card, Locale locale) {
+        String title = card.title();
+        for (String which : TITLES) {
+            if (title != null && title.equals(text(locale, "chat.proposal.title." + which))) {
+                title = text(locale, "chat.proposal.done." + which);
+                break;
+            }
+        }
+        return new ProposalCard(title, card.rows(), null, card.link(), card.linkText(), "", "", false);
+    }
+
     /** Un pacchetto: le righe di ogni parte in fila, e la settimana con le linee calcolata una volta per tutte le parti. */
     private Optional<ProposalCard> together(UUID userId, CoachPendingActions.Pending proposal, Sessions sessions,
             LocalDate today, Locale locale) {

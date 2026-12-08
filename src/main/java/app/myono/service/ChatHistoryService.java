@@ -195,6 +195,26 @@ public class ChatHistoryService {
                 // La nota (01/12), sotto ogni risposta scritta dal modello, nella lingua in cui è scritta: il segno sul
                 // messaggio lo mette chi lo salva (ChatService), mai sotto una frase del server - una conferma, un
                 // promemoria, un rifiuto fisso (revisione del codice dell'01/12).
-                fromCoach && message.noteIn() != null ? CoachTopicPolicy.diagnosisNote(message.noteIn()) : null);
+                fromCoach && message.noteIn() != null ? CoachTopicPolicy.diagnosisNote(message.noteIn()) : null,
+                message.getId(),
+                // Quello che il «Fatto» ha cambiato, e il suo «Annulla» (08/12, CoachUndo): JSON del server.
+                fromCoach ? doneCardOf(message) : null,
+                fromCoach && message.undo() != null,
+                fromCoach ? message.undoneAt() : null);
+    }
+
+    /** Il mapper della carta di un «Fatto»: testi e una sezione, scritti da {@code CoachActionTurns}. */
+    private static final tools.jackson.databind.ObjectMapper JSON = new tools.jackson.databind.ObjectMapper();
+
+    /** La carta salvata sul messaggio, o null: una carta che non si legge lascia la frase, mai un 500 sulla chat. */
+    private static app.myono.dto.ProposalCard doneCardOf(ChatMessage message) {
+        if (message.doneCard() == null) {
+            return null;
+        }
+        try {
+            return JSON.readValue(message.doneCard(), CoachUndo.DoneCard.class).drawn();
+        } catch (tools.jackson.core.JacksonException unreadable) {
+            return null;
+        }
     }
 }

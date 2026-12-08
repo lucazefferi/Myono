@@ -764,6 +764,15 @@ leave the database unable to start. In this order:
 
 If step 4 fails, restore from step 1 on the old tag - which is why step 1 includes the restore.
 
+### 6.1nonies «Annulla» in chat (V277, dal 08/12/2026)
+
+Quattro colonne vuote sotto un `lock_timeout` di cinque secondi: `chat_conversations.pending_action_asked` (`BOOLEAN NOT NULL
+DEFAULT FALSE`, se la proposta aperta l'ha chiesta l'atleta) e su `chat_messages` `done_card` e `undo` (testo, la carta del
+«Fatto» e come rimetterlo) e `undone_at` (quando è stato annullato). Con un default costante PostgreSQL le aggiunge senza
+riscrivere le tabelle. **Niente da fare a mano.** I messaggi di prima restano senza «Annulla». Se servisse vedere quanto si
+annulla, in sola lettura: `SELECT count(*) FILTER (WHERE undo IS NOT NULL), count(*) FILTER (WHERE undone_at IS NOT NULL) FROM
+chat_messages;` (DECISIONI 2026-12-08 (8)).
+
 ### 6.1octies Sette nomi di esercizio si collegano al catalogo (V276, dal 07/12/2026)
 
 Due `UPDATE` sotto un `lock_timeout` di cinque secondi e uno `statement_timeout` di dieci minuti: gli esercizi delle schede e

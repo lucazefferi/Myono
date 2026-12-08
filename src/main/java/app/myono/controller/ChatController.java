@@ -409,6 +409,41 @@ public class ChatController {
         return "fragments/chat-messages :: threadRefresh";
     }
 
+    /**
+     * «Annulla» sotto un «Fatto» del coach (08/12, {@link ChatService#undo}): rimette com'era, senza il modello, e risponde
+     * con il filo come un messaggio. La conversazione è quella dell'atleta, letta qui; il messaggio si cerca dentro di lei e
+     * per atleta. Conta nel secchio dei messaggi del giorno, come un «Confermo»: scrive una riga.
+     */
+    @PostMapping("/chat/undo")
+    public String undo(@RequestParam(required = false) String message,
+            @RequestHeader(value = "HX-Request", required = false) String htmxRequest,
+            Model model, RedirectAttributes redirect) {
+        CurrentUser user = currentUserProvider.get();
+        UUID conversationId = history.mostRecentConversationId(user.id()).orElse(null);
+        UUID messageId;
+        try {
+            messageId = message == null ? null : UUID.fromString(message.strip());
+        } catch (IllegalArgumentException notAnId) {
+            messageId = null;
+        }
+        ChatReply reply = !rateLimiter.tryConsumeFor(user.id(), "chat", messagesPerDay, Duration.ofDays(1))
+                ? ChatReply.unavailable("chat.error.dailyLimit")
+                : chat.undo(user.id(), conversationId, messageId);
+        UUID thread = reply.conversationId() != null ? reply.conversationId() : conversationId;
+        if (htmxRequest == null) {
+            if (!reply.isAnswered()) {
+                redirect.addFlashAttribute("errorKey", reply.messageKey());
+            }
+            return "redirect:/chat" + (reply.isAnswered() ? "#chat-ultimo" : "#chat-errore");
+        }
+        model.addAttribute("errorKey", reply.messageKey());
+        putThreadOnModel(model, user.id(), thread);
+        if (unread != null) {
+            unread.seeNow(user.id());
+        }
+        return "fragments/chat-messages :: threadRefresh";
+    }
+
     /** Se la richiesta non porta nessuna foto: un campo file vuoto arriva comunque, come una parte senza contenuto. */
     private static boolean noneOf(List<MultipartFile> photos) {
         return photos == null || photos.stream().allMatch(photo -> photo == null || photo.isEmpty());
@@ -824,10 +859,8 @@ public class ChatController {
         model.addAttribute("pendingCardMessage", card != null && card.inBubble() ? lastWord : null);
         model.addAttribute("pendingWeek", answerable && card == null
                 ? actionTurns.weekOf(userId, live.get()).orElse(null) : null);
-        // E i due verbi di tutta l'app, «Applica» / «Lascia com'è», su ogni proposta di settimana, anche quella che
-        // alleggerisce senza spostare (i DOMS, un dolore): F5, 31/10.
-        model.addAttribute("pendingIsWeek", answerable && live.get().movesSessions());
-        // Quali bottoni sotto: le undici pillole del dolore, le sue due strade, o Sì e No (05/10).
+        // Quali bottoni sotto: le undici pillole del dolore, le sue due strade, o «Confermo» e «Annulla» (05/10; dall'08/12 anche
+        // sotto una settimana, che fino ad allora diceva «Applica» e «Lascia com'è»).
         model.addAttribute("pendingAsksARating", live.map(app.myono.service.CoachPendingActions.Pending::asksARating)
                 .orElse(false));
         model.addAttribute("pendingOffersTwoWays", live.map(

@@ -67,22 +67,23 @@ class ChatActionButtonsTest {
         String styles = Files.readString(STYLES, StandardCharsets.UTF_8);
 
         assertThat(english)
-                .contains("chat.action.confirmYes=Yes")
-                .contains("chat.action.confirmNo=No");
+                .contains("chat.action.confirmYes=Confirm")
+                .contains("chat.action.confirmNo=Cancel");
         assertThat(italian)
-                .contains("chat.action.confirmYes=Sì")
-                .contains("chat.action.confirmNo=No");
+                .contains("chat.action.confirmYes=Confermo")
+                .contains("chat.action.confirmNo=Annulla");
         assertThat(styles)
                 .contains(".chat-action-choices {")
                 .contains(".chat-action-choices .btn {");
     }
 
     /**
-     * F6 (DA-FARE §49, 31/10): una proposta che sposta sedute si disegna con le due file e le frecce di «Riorganizza», e si
-     * risponde «Applica» / «Lascia com'è»; le altre restano «Sì» / «No». Resa, non letta.
+     * F6 (DA-FARE §49, 31/10): una proposta che sposta sedute si disegna con le due file e le frecce di «Riorganizza». Dal
+     * 08/12 si risponde «Confermo» / «Annulla» come ogni altra proposta (Luca: «I bottoni sempre uguale»); fino ad allora
+     * «Applica» / «Lascia com'è». Resa, non letta.
      */
     @Test
-    @DisplayName("una proposta che sposta sedute: le due file con le frecce, «Applica» e «Lascia com'è»")
+    @DisplayName("una proposta che sposta sedute: le due file con le frecce, «Confermo» e «Annulla» come le altre")
     void aProposalThatMovesIsDrawn() {
         java.util.Map<String, Object> model = new java.util.HashMap<>();
         model.put("messages", java.util.List.of());
@@ -93,22 +94,19 @@ class ChatActionButtonsTest {
         model.put("pendingOffersAWorkoutChoice", false);
         model.put("conversationId", java.util.UUID.randomUUID());
         model.put("pendingWeek", movedToMonday());
-        model.put("pendingIsWeek", true);
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
 
         String drawn = TemplatePages.view("fragments/chat-messages :: thread", model);
         assertThat(drawn).contains("class=\"card adapt-card chat-week\"").contains("adapt-week-plan")
-                .contains("Da martedì a lunedì.").contains(">Applica<").contains(">Lascia com&#39;è<")
-                .doesNotContain(">Sì<");
+                .contains("Da martedì a lunedì.").contains(">Confermo<").contains(">Annulla<")
+                .doesNotContain(">Applica<").doesNotContain(">Lascia com&#39;è<");
 
         model.put("pendingWeek", null);
         String lighter = TemplatePages.view("fragments/chat-messages :: thread", model);
         assertThat(lighter).as("una settimana alleggerita senza spostamenti: niente frecce, gli stessi due verbi")
-                .doesNotContain("chat-week").contains(">Applica<");
-
-        model.put("pendingIsWeek", false);
+                .doesNotContain("chat-week").contains(">Confermo<");
         String said = TemplatePages.view("fragments/chat-messages :: thread", model);
-        assertThat(said).doesNotContain("chat-week").contains(">Sì<").contains(">No<");
+        assertThat(said).doesNotContain("chat-week").contains(">Confermo<").contains(">Annulla<");
     }
 
     /**
@@ -136,7 +134,6 @@ class ChatActionButtonsTest {
         model.put("pendingOffersTwoWays", false);
         model.put("pendingOffersAWorkoutChoice", false);
         model.put("conversationId", java.util.UUID.randomUUID());
-        model.put("pendingIsWeek", true);
         model.put("pendingCard", card);
         model.put("pendingCardMessage", said);
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
@@ -151,6 +148,53 @@ class ChatActionButtonsTest {
         assertThat(drawn.split("class=\"chat-action-choices", -1)).as("i bottoni una volta sola").hasSize(2);
         assertThat(drawn.indexOf("proposal-ask")).isLessThan(drawn.indexOf("chat-action-choices"));
         assertThat(drawn.indexOf("chat-action-choices")).isLessThan(drawn.indexOf("proposal-link"));
+    }
+
+    /**
+     * Una cosa fatta in chat (08/12, mock approvato): la carta al passato al posto del «Fatto: ho applicato la modifica.», il
+     * solo «Annulla» pieno nell'accento che manda l'id del messaggio, e il collegamento; annullata, la carta spenta con l'ora,
+     * senza bottone e senza collegamento.
+     */
+    @Test
+    @DisplayName("una cosa fatta: la carta al passato, il solo «Annulla» con l'id del messaggio; annullata, spenta con l'ora")
+    void aDoneChangeHasItsUndo() {
+        java.util.UUID id = java.util.UUID.randomUUID();
+        app.myono.dto.ProposalCard card = new app.myono.dto.ProposalCard("Fatto, ho spostato:", java.util.List.of(
+                new app.myono.dto.ProposalCard.Row("sport-running", "Corsa lenta", "gio · ritmo facile", "mer", "gio", null)),
+                null, app.myono.model.AppSection.SCHEDULED, "Apri il calendario", "", "", false);
+        app.myono.dto.ChatMessageView done = new app.myono.dto.ChatMessageView(true, "<p>Fatto: ho applicato la modifica.</p>",
+                java.time.Instant.now(), java.util.List.of(app.myono.model.AppSection.THIS_WEEK), null, null, null, null, null,
+                null, id, card, true, null);
+
+        String drawn = threadOf(done);
+
+        assertThat(drawn).contains(">Fatto, ho spostato:<").contains(">Corsa lenta<").contains("href=\"/planned\"")
+                .containsPattern("class=\"chat-action-choices undo-choice\"[^>]*hx-post=\"/chat/undo\"")
+                .contains("name=\"message\" value=\"" + id + "\"")
+                .containsPattern("class=\"btn btn-primary btn-small\">Annulla<")
+                .as("il testo che la carta dice non si ripete").doesNotContain("ho applicato la modifica")
+                .doesNotContain(">Confermo<").doesNotContain("proposal-undone");
+
+        app.myono.dto.ChatMessageView undone = new app.myono.dto.ChatMessageView(true, done.content(), done.createdAt(),
+                done.links(), null, null, null, null, null, null, id, card, false,
+                java.time.Instant.parse("2026-12-08T17:42:00Z"));
+        String after = threadOf(undone);
+
+        assertThat(after).contains("proposal-done proposal-undone").contains(">Annullato alle 18:42<")
+                .doesNotContain("/chat/undo").doesNotContain("href=\"/planned\"");
+    }
+
+    private static String threadOf(app.myono.dto.ChatMessageView message) {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("messages", java.util.List.of(message));
+        model.put("chatDays", app.myono.dto.ChatDay.group(java.util.List.of(message), java.time.ZoneId.of("Europe/Rome")));
+        model.put("hasPendingAction", false);
+        model.put("pendingAsksARating", false);
+        model.put("pendingOffersTwoWays", false);
+        model.put("pendingOffersAWorkoutChoice", false);
+        model.put("conversationId", java.util.UUID.randomUUID());
+        model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        return TemplatePages.view("fragments/chat-messages :: thread", model);
     }
 
     /**
@@ -173,7 +217,6 @@ class ChatActionButtonsTest {
         model.put("pendingOffersTwoWays", false);
         model.put("pendingOffersAWorkoutChoice", false);
         model.put("conversationId", java.util.UUID.randomUUID());
-        model.put("pendingIsWeek", true);
         model.put("pendingCard", card.around("", "", true));
         model.put("pendingCardMessage", said);
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
@@ -210,7 +253,6 @@ class ChatActionButtonsTest {
         model.put("pendingOffersAWorkoutChoice", false);
         model.put("pendingChecksAPain", true);
         model.put("conversationId", java.util.UUID.randomUUID());
-        model.put("pendingIsWeek", false);
         model.put("pendingCard", card);
         model.put("pendingCardMessage", said);
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
@@ -222,7 +264,7 @@ class ChatActionButtonsTest {
                 .containsPattern("value=\"better\"[^>]*pain-check-better[^>]*>Migliorato<")
                 .containsPattern("value=\"worse\"[^>]*pain-check-worse[^>]*>Peggiorato<")
                 .containsPattern("value=\"gone\"[^>]*pain-check-gone[^>]*>Passato<")
-                .contains("href=\"/storico/infortuni\"").doesNotContain(">Sì<").doesNotContain(">Confermi?<");
+                .contains("href=\"/storico/infortuni\"").doesNotContain(">Confermo<").doesNotContain(">Confermi?<");
     }
 
     /**

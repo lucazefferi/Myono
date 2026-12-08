@@ -57,6 +57,14 @@ public class ChatConversation {
     private Instant pendingActionCreatedAt;
 
     /**
+     * La proposta in attesa l'ha chiesta l'atleta, con parole sue trovate nel messaggio del turno (V277, 08/12): alla fine del
+     * turno il server la applica da sé, con «Annulla» sotto, invece di chiedere «Confermo». Falso per tutto quello che propone
+     * l'app, e per un pacchetto di più passi. Scritto dal server.
+     */
+    @Column(name = "pending_action_asked", nullable = false)
+    private boolean pendingActionAsked;
+
+    /**
      * L'inverso dell'ultima settimana riorganizzata qui, per rimetterla com'era.
      *
      * <p>Non e' una proposta in attesa, ed e' il motivo per cui ha colonne sue: se lo fosse, il
@@ -119,6 +127,17 @@ public class ChatConversation {
         pendingActionPayload = payload;
         pendingActionSummary = summary;
         pendingActionCreatedAt = now;
+        pendingActionAsked = false;
+    }
+
+    /** La proposta appena scritta l'ha chiesta l'atleta (V277): vedi {@link #isPendingActionAsked}. */
+    public void markPendingActionAsked() {
+        pendingActionAsked = pendingActionType != null;
+    }
+
+    /** Se la proposta in attesa l'ha chiesta l'atleta con parole sue (V277), e si fa senza chiedere «Confermo». */
+    public boolean isPendingActionAsked() {
+        return pendingActionAsked;
     }
 
     /** Whether the complete proposal is still confirmable at {@code now}. */
@@ -133,6 +152,7 @@ public class ChatConversation {
         pendingActionPayload = null;
         pendingActionSummary = null;
         pendingActionCreatedAt = null;
+        pendingActionAsked = false;
     }
 
     public String getPendingActionType() {

@@ -307,6 +307,7 @@ class CoachActionTurnsTest {
     private static StaticMessageSource messages() {
         StaticMessageSource source = new StaticMessageSource();
         source.addMessage("chat.action.applied", java.util.Locale.ITALIAN, "Fatto: ho applicato la modifica.");
+        source.addMessage("chat.action.doneAsked", java.util.Locale.ITALIAN, "Fatto:\n\n{0}");
         for (String key : List.of("chat.action.eventChanged", "chat.action.testsReplaced", "chat.action.sessionUpdated",
                 "chat.action.sessionReopened", "chat.action.planPaused", "chat.action.weightApplied")) {
             if (source.getMessage(key, null, null, java.util.Locale.ITALIAN) == null) {
@@ -419,6 +420,34 @@ class CoachActionTurnsTest {
                 .thenReturn(Map.of("status", "applied", "action", "weight_recorded"));
         assertThat(turns.resolve(athlete, conversation, "Sì").orElseThrow().sections())
                 .doesNotContain(AppSection.THIS_WEEK, AppSection.REPLAN);
+    }
+
+    /**
+     * Una seduta spostata, tolta o aggiunta che l'atleta ha chiesto si fa alla fine del turno, con l'inverso per «Annulla»
+     * (08/12); una proposta del coach, o una settimana intera chiesta, aspetta «Confermo».
+     */
+    @Test
+    @DisplayName("chiesta: fatta alla fine del turno con il suo «Annulla»; proposta, o una settimana intera, aspetta")
+    void whatWasAskedIsDone() {
+        when(language.of(athlete)).thenReturn(SupportedLanguage.ITALIAN);
+        when(operations.applyAsked(athlete, conversation)).thenReturn(Map.of("status", "applied", "action", "session_moved",
+                CoachUndo.RESULT_KEY, "{\"kind\":\"SESSION\"}"));
+        var asked = new CoachPendingActions.Pending(CoachOperations.WEEK_SESSION_EDIT, "Corsa lenta da mercoledì a giovedì.",
+                Instant.now(), "{}", true);
+
+        CoachActionTurns.ResolvedAction done = turns.doWhatWasAsked(athlete, conversation, asked).orElseThrow();
+
+        assertThat(done.markdown()).isEqualTo("Fatto:\n\nCorsa lenta da mercoledì a giovedì.");
+        assertThat(done.undo()).isEqualTo("{\"kind\":\"SESSION\"}");
+        assertThat(done.sections()).contains(AppSection.THIS_WEEK);
+
+        var proposed = new CoachPendingActions.Pending(CoachOperations.WEEK_SESSION_EDIT, "Corsa lenta a giovedì.",
+                Instant.now(), "{}", false);
+        var wholeWeek = new CoachPendingActions.Pending("WEEK_REARRANGE", "Riorganizzo la settimana.", Instant.now(), "{}",
+                true);
+        assertThat(turns.doWhatWasAsked(athlete, conversation, proposed)).as("proposta dal coach").isEmpty();
+        assertThat(turns.doWhatWasAsked(athlete, conversation, wholeWeek)).as("una settimana intera").isEmpty();
+        verify(operations, org.mockito.Mockito.times(1)).applyAsked(athlete, conversation);
     }
 
     /**

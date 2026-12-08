@@ -1472,6 +1472,16 @@ righe lunghe restano negli strumenti, per la domanda che le chiede. `docs/DECISI
 
 ## 7. Scrivere nell'app: sempre in due tempi
 
+**Chiesta dall'atleta, fatta subito; proposta dal coach, confermata (08/12).** Due tempi resta la regola, con un'eccezione:
+una seduta spostata, tolta o aggiunta che l'atleta chiede lui. `proposePlannedSessionChange` ha `askedWith`, le poche parole
+del messaggio di questo turno che chiedono la modifica; il modello lo lascia vuoto quando la propone lui o quando l'atleta
+risponde a una sua domanda. Decide il server: le parole devono stare davvero nel messaggio scritto (`theirWords`, come «hai
+detto») e il turno non deve essere a voce. Allora lo strumento risponde `done_at_the_end_of_the_turn` e dice al modello di non
+chiedere conferma: alla fine del turno il server applica la proposta, scrive lui la risposta («Fatto» con la carta al passato) e
+mette sotto «Annulla». Tutto il resto - una settimana, un piano, più parti insieme, un turno a voce - chiede «Confermo», e una
+volta applicato ha «Annulla» anche lui. «Annulla» non passa dal modello: è una decisione chiusa del server, ricontrollata sullo
+stato di adesso, e l'inverso sta sul messaggio, mai come proposta in attesa (`CoachUndo`, `docs/DECISIONI.md` 2026-12-08 (8)).
+
 Una seduta singola che il coach propone di aggiungere può essere di ogni disciplina pianificabile: dal 03/10
 corsa, trail running, camminata, palestra, trekking, nuoto, Hyrox, OCR e CrossFit (prima solo corsa, camminata e palestra), sempre
 dentro alle discipline che l'atleta ha dichiarato (`docs/DECISIONI.md`, 2026-10-03 (21)).

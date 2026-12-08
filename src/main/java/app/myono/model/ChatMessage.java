@@ -84,6 +84,24 @@ public class ChatMessage {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
+    /**
+     * La carta di quello che questo «Fatto» ha cambiato (V277, 08/12), scritta prima di applicarlo: dopo, le sedute sono già
+     * nel giorno nuovo, e la carta direbbe «giovedì → giovedì». JSON del server ({@code CoachUndo.DoneCard}), mai del modello.
+     */
+    @Column(name = "done_card", columnDefinition = "text")
+    private String doneCard;
+
+    /**
+     * Come rimettere com'era quello che questo messaggio ha fatto (V277, {@code CoachUndo}): il bottone «Annulla» c'è finché
+     * c'è lui. Scritto dal server con quello che ogni passo si aspetta di trovare, perché si annulla solo se è ancora così.
+     */
+    @Column(name = "undo", columnDefinition = "text")
+    private String undo;
+
+    /** Quando è stato annullato (V277): la carta resta, sbiadita, con l'ora. */
+    @Column(name = "undone_at")
+    private Instant undoneAt;
+
     protected ChatMessage() {
     }
 
@@ -93,6 +111,43 @@ public class ChatMessage {
         this.userId = userId;
         this.role = role;
         this.content = content;
+    }
+
+    /**
+     * Quello che questo messaggio ha fatto (08/12): la carta, se si disegna, e come tornare indietro, se si può. Due valori
+     * scritti dal server ({@code CoachUndo}); null lascia la colonna vuota.
+     */
+    public void recordWhatWasDone(String card, String undo) {
+        this.doneCard = card;
+        this.undo = undo;
+    }
+
+    /** La conversazione del messaggio: «Annulla» lo cerca solo dentro quella dell'atleta. */
+    public UUID conversationId() {
+        return conversationId;
+    }
+
+    public String doneCard() {
+        return doneCard;
+    }
+
+    public String undo() {
+        return undo;
+    }
+
+    public Instant undoneAt() {
+        return undoneAt;
+    }
+
+    /** Annullato adesso: il bottone sparisce, la carta resta con l'ora. */
+    public void undone(Instant at) {
+        this.undo = null;
+        this.undoneAt = at;
+    }
+
+    /** Non si può più annullare - è cambiato dopo -, e non è stato annullato: il bottone sparisce e basta. */
+    public void noLongerUndoable() {
+        this.undo = null;
     }
 
     /**

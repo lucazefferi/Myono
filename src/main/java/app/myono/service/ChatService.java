@@ -146,6 +146,17 @@ public class ChatService {
         this.spokenReasoningEffort = effort == null || effort.isBlank() ? "low" : effort.strip();
     }
 
+    /** «Annulla» sotto un «Fatto» del coach (08/12); null nelle prove che costruiscono il servizio a mano. */
+    private CoachUndo undo;
+    /** Le frasi fisse di «Annulla»; null nelle prove che costruiscono il servizio a mano. */
+    private org.springframework.context.MessageSource messageSource;
+
+    @Autowired(required = false)
+    public void setUndo(CoachUndo undo, org.springframework.context.MessageSource messageSource) {
+        this.undo = undo;
+        this.messageSource = messageSource;
+    }
+
     private final CoachPrompt prompt;
     private final CoachReplyRenderer renderer;
     private final AiBudgetGuard budget;
@@ -603,6 +614,13 @@ public class ChatService {
         // One id for this turn, so the rounds of tool calls it makes are counted as its own and
         // billed to its own ledger row. See BoundedToolRounds.
         UUID turnId = idGenerator.newId();
+        // Una modifica che l'atleta ha chiesto, fatta adesso, con «Annulla» sotto (08/12): il messaggio dice «Fatto» con il
+        // riepilogo, e non chiede «Confermo». Mai a voce: lì resta la domanda, e la chat vocale la ferma. Fuori dal try
+        // perché è già nel database quando il resto del turno si rompe, e il «Fatto» con il suo «Annulla» va salvato lo
+        // stesso (revisione del 08/12): senza, la seduta restava spostata senza un messaggio che lo dicesse.
+        CoachActionTurns.ResolvedAction doneNow = null;
+        boolean doneIsSaid = false;
+        ChatMessage doneReply = null;
         try {
             // Riempita dallo strumento, se il coach decide di proporre delle sezioni. Va creata qui
             // e non dentro: dopo la chiamata e' l'unico posto da cui si puo' leggere quello che il
@@ -684,7 +702,13 @@ public class ChatService {
             if (!rejectedOutput && pendingBefore.isEmpty()) {
                 Optional<CoachPendingActions.Pending> proposed =
                         actionTurns.current(userId, conversation.getId());
-                if (proposed.isPresent()) {
+                doneNow = proposed.isPresent() && !aloud
+                        ? actionTurns.doWhatWasAsked(userId, conversation.getId(), proposed.get()).orElse(null) : null;
+                if (doneNow != null) {
+                    answer = doneNow.markdown();
+                    offered.clear();
+                    serverWrote = true;
+                } else if (proposed.isPresent()) {
                     // Un allenamento da una foto (10/10): la lettura dello screen resta, e la domanda viene sotto. La
                     // lettura è quello che l'atleta ha chiesto; il riepilogo in fondo dice lo stesso cosa conferma.
                     String confirmation = actionTurns.confirmationPrompt(userId, proposed.get());
@@ -725,7 +749,12 @@ public class ChatService {
             }
 
             ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, answer);
-            reply.offerSections(offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
+            doneReply = doneNow != null ? reply : null;
+            reply.offerSections(doneNow != null ? doneNow.sections()
+                    : offered.stream().map(AppSection::named).flatMap(Optional::stream).toList());
+            if (doneNow != null) {
+                reply.recordWhatWasDone(doneNow.doneCard(), doneNow.undo());
+            }
             reply.sayWhatItLookedAt(lookedAtLine);
             // La nota sotto ogni risposta del modello (01/12, Luca: «sempre», «interessa tutelarci legalmente»): non sotto
             // una frase del server, che al suo posto dice altro (la proposta, «guardo più indietro», il rifiuto fisso).
@@ -733,6 +762,7 @@ public class ChatService {
                 reply.noteTheDiagnosis(language.of(userId));
             }
             messages.save(reply);
+            doneIsSaid = true;
             recordTokens(stored, reply, response);
             if (!given.isEmpty()) {
                 ChatTurnContext prompted = given.get(0);
@@ -758,6 +788,15 @@ public class ChatService {
             // Una foto mandata con un messaggio senza risposta non conta fra le foto (24/11, DA-FARE §107 punto 5): i
             // giri pagati sì. Un messaggio senza foto ha una riga senza corsia, che photoUnread lascia com'è.
             budget.photoUnread(callId);
+            if (doneNow != null && !doneIsSaid) {
+                log.warn("Coach reply failed after a change was done for user {}: {}", userId, e.toString());
+                try {
+                    return sayWhatWasDone(conversation, userId, doneNow, doneReply);
+                } catch (RuntimeException again) {
+                    // Il database che cade due volte: la frase d'errore di sempre, non un 500.
+                    log.warn("The done change could not be said for user {}: {}", userId, again.toString());
+                }
+            }
             if (e instanceof BoundedToolRounds.RoundsSpent) {
                 return ChatReply.unavailableInThread(conversation.getId(), "chat.error.tooManySteps");
             }
@@ -766,6 +805,22 @@ public class ChatService {
         } finally {
             budget.releaseCallSlot(userId);
         }
+    }
+
+    /**
+     * Il «Fatto» di una modifica già applicata, quando il turno si è rotto dopo (revisione del 08/12): la modifica è nel
+     * database, e senza questo messaggio l'atleta non la vedeva e non aveva «Annulla». Solo il riepilogo del server, la
+     * carta e l'inverso: niente del modello. Il messaggio già scritto, se c'è, si completa: un secondo «Fatto» sarebbe un
+     * doppione.
+     */
+    private ChatReply sayWhatWasDone(ChatConversation conversation, UUID userId, CoachActionTurns.ResolvedAction done,
+            ChatMessage written) {
+        ChatMessage said = written != null ? written
+                : storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, done.markdown());
+        said.offerSections(done.sections());
+        said.recordWhatWasDone(done.doneCard(), done.undo());
+        messages.save(said);
+        return ChatReply.answered(conversation.getId());
     }
 
     /**
@@ -1253,7 +1308,7 @@ public class ChatService {
                 // counted. (Another, the memory ids a search returned, went
                 // with the tool that deleted notes: scan S-100.)
                 .toolContext(toolContext(turnId, userId, conversationId, question, offered, read, toSay, images.size(),
-                        onto))
+                        onto, aloud))
                 .call()
                 .chatResponse();
     }
@@ -1263,7 +1318,7 @@ public class ChatService {
      * only when there is one, since a map of the JDK holds no null.
      */
     private static Map<String, Object> toolContext(UUID turnId, UUID userId, UUID conversationId, String question,
-            List<String> offered, List<LookedAt.Days> read, List<String> toSay, int photos, UUID onto) {
+            List<String> offered, List<LookedAt.Days> read, List<String> toSay, int photos, UUID onto, boolean aloud) {
         Map<String, Object> context = new java.util.HashMap<>(Map.of(
                 CoachTools.TURN_KEY, turnId,
                 CoachTools.USER_ID_KEY, userId,
@@ -1275,6 +1330,10 @@ public class ChatService {
                 CoachTools.PHOTOS_KEY, photos));
         if (onto != null) {
             context.put(CoachTools.ONTO_KEY, onto);
+        }
+        // Detto a voce (08/12): una modifica chiesta così non si fa da sola, chiede «Confermo» (CoachOperations.asked).
+        if (aloud) {
+            context.put(CoachTools.SPOKEN_KEY, Boolean.TRUE);
         }
         return context;
     }
@@ -1432,6 +1491,35 @@ public class ChatService {
                 storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT, action.markdown());
         reply.offerSections(action.sections());
         reply.offerEventToEdit(action.eventToEdit());
+        reply.recordWhatWasDone(action.doneCard(), action.undo());
+        messages.save(reply);
+        return ChatReply.answered(conversation.getId());
+    }
+
+    /**
+     * «Annulla» sotto un «Fatto» del coach (08/12, {@link CoachUndo}): rimette com'era, senza il modello e senza un tetto AI,
+     * e il coach lo dice con una frase fissa. Già annullato, o senza niente da annullare, non scrive niente; cambiato dopo,
+     * lo dice e il bottone sparisce. La conversazione è quella dell'atleta, letta dal server.
+     */
+    public ChatReply undo(UUID userId, UUID conversationId, UUID messageId) {
+        if (conversationId == null || undo == null) {
+            return ChatReply.unavailable("chat.undo.nothing");
+        }
+        ChatConversation conversation = resolveConversation(userId, conversationId, null);
+        String said;
+        try {
+            if (undo.undo(userId, conversation.getId(), messageId) != CoachUndo.Outcome.UNDONE) {
+                return ChatReply.unavailableInThread(conversation.getId(), "chat.undo.nothing");
+            }
+            said = "chat.undo.done";
+        } catch (CoachUndo.NotUndone refused) {
+            undo.forget(userId, messageId);
+            said = refused.outcome() == CoachUndo.Outcome.PAST ? PlannedSessionService.UNDO_PAST
+                    : PlannedSessionService.UNDO_CHANGED;
+        }
+        ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT,
+                messageSource.getMessage(said, null, language.of(userId).toLocale()));
+        reply.offerSections(List.of(AppSection.THIS_WEEK, AppSection.REPLAN));
         messages.save(reply);
         return ChatReply.answered(conversation.getId());
     }

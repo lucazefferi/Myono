@@ -33,6 +33,9 @@ public class CoachActionTurns {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CoachActionTurns.class);
 
+    /** La carta di un «Fatto» in JSON: testi, una sezione e righe di testi, niente che chieda un modulo. */
+    private static final tools.jackson.databind.ObjectMapper JSON = new tools.jackson.databind.ObjectMapper();
+
     /** I valori dei bottoni sotto una proposta ({@link #tapOf}); un numero da 0 a 10 è il quinto. */
     public static final String TAP_YES = "yes";
     public static final String TAP_NO = "no";
@@ -126,10 +129,61 @@ public class CoachActionTurns {
                 CoachTools.USER_ID_KEY, userId,
                 CoachOperations.CONVERSATION_ID_KEY, conversationId,
                 CoachTools.USER_MESSAGE_KEY, currentMessage));
+        String card = decision == CoachOperations.PendingDecision.CONFIRM ? doneCardOf(userId, live.get()) : null;
         Map<String, Object> result = decision == CoachOperations.PendingDecision.CONFIRM
                 ? confirmed(userId, context)
                 : operations.cancelPendingChange(context);
-        return Optional.of(replyFor(userId, result));
+        return Optional.of(withWhatWasDone(replyFor(userId, result), card, result));
+    }
+
+    /**
+     * La modifica che l'atleta ha chiesto nel turno appena finito, fatta senza chiedere «Confermo» (08/12, Luca: «le azioni
+     * richieste dall'utente vengono immediatamente eseguite con un bottone per annullarle se non vanno bene»): solo una, di un
+     * tipo che si fa così ({@link CoachUndo#DONE_WHEN_ASKED}), segnata come chiesta, e con il suo inverso. Il messaggio dice
+     * «Fatto» con il riepilogo, la carta la disegna la chat, e sotto c'è «Annulla». Vuota quando non si fa: la proposta resta,
+     * e chiede «Confermo» come prima.
+     */
+    public Optional<ResolvedAction> doWhatWasAsked(UUID userId, UUID conversationId, CoachPendingActions.Pending live) {
+        if (conversationId == null || live == null || !live.asked() || !CoachUndo.DONE_WHEN_ASKED.contains(live.type())) {
+            return Optional.empty();
+        }
+        String card = doneCardOf(userId, live);
+        Map<String, Object> result = operations.applyAsked(userId, conversationId);
+        if (!"applied".equals(result.get("status"))) {
+            return Optional.empty();
+        }
+        ResolvedAction done = new ResolvedAction(message(userId, "chat.action.doneAsked", live.summary()), THE_WEEK);
+        return Optional.of(withWhatWasDone(done, card, result));
+    }
+
+    /**
+     * La carta di quello che una proposta fa, come «Fatto» (08/12): il titolo al passato, senza la settimana con le linee, in
+     * JSON per il messaggio. Null quando la proposta non ha una carta, o non la dice tutta.
+     */
+    private String doneCardOf(UUID userId, CoachPendingActions.Pending live) {
+        java.util.Locale locale = language.of(userId).toLocale();
+        try {
+            return cards.of(userId, live, locale).filter(app.myono.dto.ProposalCard::complete)
+                    .map(card -> cards.done(card, locale))
+                    .map(card -> JSON.writeValueAsString(new CoachUndo.DoneCard(card.title(), card.rows(), card.link(),
+                            card.linkText())))
+                    .orElse(null);
+        } catch (RuntimeException failed) {
+            // Come la carta della proposta: un suo errore lascia la frase, e non ferma il «Fatto».
+            log.warn("Done card not drawn for {}: {}", live.type(), failed.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    /**
+     * La risposta di un'applicazione, con la carta e «Annulla» quando c'è l'inverso (08/12). Senza inverso resta la risposta
+     * di sempre: una carta senza «Annulla» prenderebbe il posto di frasi che dicono altro (una data da correggere).
+     */
+    private static ResolvedAction withWhatWasDone(ResolvedAction reply, String card, Map<String, Object> result) {
+        if (!"applied".equals(result.get("status")) || !(result.get(CoachUndo.RESULT_KEY) instanceof String inverse)) {
+            return reply;
+        }
+        return reply.withWhatWasDone(card, inverse);
     }
 
     /**
@@ -173,6 +227,8 @@ public class CoachActionTurns {
         if (askedInTheChat && pending.spokenSince(userId, conversationId, live.get())) {
             return Optional.of(restated(userId, live.get()));
         }
+        // La carta di quello che il tocco fa, scritta adesso: dopo, le sedute sono già cambiate (08/12, «Annulla»).
+        String card = doneCardOf(userId, live.get());
         Map<String, Object> result;
         if (TAP_DROP.equals(tap) || TAP_REDUCE.equals(tap)) {
             result = operations.choosePain(userId, conversationId, TAP_DROP.equals(tap));
@@ -199,7 +255,7 @@ public class CoachActionTurns {
         if (closedMeanwhile(result)) {
             return Optional.empty();
         }
-        return Optional.of(replyFor(userId, result));
+        return Optional.of(withWhatWasDone(replyFor(userId, result), card, result));
     }
 
     /** Un dolore nuovo dalla pagina «Dolori e infortuni»: la domanda del numero in attesa ({@link CoachOperations#askNew}). */
@@ -505,17 +561,30 @@ public class CoachActionTurns {
         return messages.getMessage(key, arguments, language.of(userId).toLocale());
     }
 
-    /** Text stored as the assistant reply and server-owned destinations drawn directly below it. */
-    public record ResolvedAction(String markdown, List<AppSection> sections, UUID eventToEdit) {
+    /**
+     * Text stored as the assistant reply and server-owned destinations drawn directly below it; and since 08/12 the card of
+     * what it did and how to undo it, when there is one ({@link CoachUndo}).
+     */
+    public record ResolvedAction(String markdown, List<AppSection> sections, UUID eventToEdit, String doneCard,
+            String undo) {
 
         public ResolvedAction {
             markdown = markdown == null ? "" : markdown;
             sections = sections == null ? List.of() : List.copyOf(sections);
         }
 
+        public ResolvedAction(String markdown, List<AppSection> sections, UUID eventToEdit) {
+            this(markdown, sections, eventToEdit, null, null);
+        }
+
         /** Senza una data da correggere: tutte le risposte tranne quelle di una data segnata o cambiata. */
         public ResolvedAction(String markdown, List<AppSection> sections) {
             this(markdown, sections, null);
+        }
+
+        /** La stessa risposta, con la carta di quello che ha fatto e «Annulla» (08/12). */
+        ResolvedAction withWhatWasDone(String card, String inverse) {
+            return new ResolvedAction(markdown, sections, eventToEdit, card, inverse);
         }
     }
 }
