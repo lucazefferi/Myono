@@ -142,6 +142,24 @@ public class CoachPendingActions {
                         : Pending.of(conversation));
     }
 
+    /**
+     * Se l'atleta ha davanti una proposta nata da poco - da meno di {@code within} - ancora viva e non lasciata indietro
+     * (08/12, {@code CoachNudgeRound}): è in chat, a metà di una decisione. Un messaggio scritto adesso la lascerebbe indietro, e
+     * il suo «Sì» risponderebbe «è ancora aperta»; una carta del dolore la sostituirebbe.
+     */
+    @Transactional(readOnly = true)
+    public boolean awaitsAnAnswer(UUID userId, Instant now, Duration within) {
+        Optional<ChatConversation> found = conversations.findMostRecent(userId);
+        if (found.isEmpty() || !found.get().hasActivePendingAction(now, LIFETIME)) {
+            return false;
+        }
+        Pending proposal = Pending.of(found.get());
+        if (proposal.createdAt() == null || !proposal.createdAt().isAfter(now.minus(within))) {
+            return false;
+        }
+        return !passedOver(userId, found.get().getId(), proposal);
+    }
+
     /** Quanti messaggi si leggono per trovare l'ultimo del coach: il suo, e la domanda dell'atleta prima. */
     private static final int LOOK_BACK = 4;
 

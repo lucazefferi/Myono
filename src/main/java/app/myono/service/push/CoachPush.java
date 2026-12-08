@@ -70,6 +70,21 @@ public class CoachPush {
         }
     }
 
+    /**
+     * Le piattaforme a cui si può mandare adesso: quelle con le chiavi, e nessuna con le notifiche spente (08/12,
+     * {@code CoachNudgeRound}: senza chiavi un messaggio scritto con l'app chiusa non diventa una notifica, e non si scrive).
+     */
+    public java.util.Set<app.myono.model.PushPlatform> platformsOn() {
+        java.util.Set<app.myono.model.PushPlatform> on = java.util.EnumSet.noneOf(app.myono.model.PushPlatform.class);
+        if (apns.enabled()) {
+            on.add(app.myono.model.PushPlatform.APNS);
+        }
+        if (fcm.enabled()) {
+            on.add(app.myono.model.PushPlatform.FCM);
+        }
+        return on;
+    }
+
     /** I telefoni dell'atleta (nessuno con l'interruttore spento), il tetto, il testo, e un invio per telefono. */
     void deliver(CoachWrote wrote) {
         try {

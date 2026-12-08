@@ -941,6 +941,9 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   telefono), `clearNotifications`, e su Android `chatShown({on})`. Tutti rispondono solo alla pagina fidata.
 - **La pagina** (`app.js`): con l'interruttore acceso registra il telefono a `POST /api/notifiche/dispositivo` una volta al
   giorno, segnato solo a registrazione finita; la pagina d'accesso cancella il segno, così chi entra registra subito; a «Esci» manda il codice nel modulo, e il server lo cancella. Aperta la chat, toglie le notifiche di Myono.
+- **Quando parte** (08/12): quando il messaggio nasce. I messaggi di Java del coach (`CoachNudges`) nascevano all'apertura
+  della Home o della chat, e la notifica con loro; ora li scrive anche il server, ogni dieci minuti dalle 8 alle 22
+  dell'atleta e dopo il buongiorno, per chi ha un telefono con le notifiche ed è attivo (`CoachNudgeRound`; DECISIONI 2026-12-08 (2)).
 - **Chi tace con la chat aperta è il telefono**: su iPhone il plugin guarda l'indirizzo della WebView, su Android la pagina glielo
   dice. Il tocco apre sempre `/chat` del sito fidato, mai un indirizzo della notifica.
 - **iPhone**: `prepare.mjs` aggiunge ad `AppDelegate.swift` il passaggio del codice di Apple al plugin, e `aps-environment` alle
