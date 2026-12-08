@@ -1,7 +1,6 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -137,115 +136,11 @@ class ANewNoteReplacesTheOldOnesTest {
                 eq(MemorySource.CHAT_NOTE), eq(List.of(asked.id())), anyString());
     }
 
-    /**
-     * Il riordino di notte delle note già superate (08/11): una nota chiesta dall'atleta superata da una scritta dopo si
-     * riunisce come le altre, e la nota unita resta {@link MemorySource#CHAT_NOTE}. Fino al 07/11 il riordino guardava
-     * solo le note scritte dall'applicazione, e quelle chieste restavano aperte accanto a quello che l'atleta diceva dopo.
-     */
-    @Test
-    @DisplayName("di notte: la nota chiesta e superata si riunisce, la nota unita resta chiesta, e l'atleta si segna")
-    void theNightTidiesAnAskedNoteToo() {
-        MemoryEntry asked = note("Non può correre il martedì per lavoro.", MemorySource.CHAT_NOTE);
-        MemoryEntry newer = new MemoryEntry(UUID.randomUUID(), "Da novembre il martedì è libero e può correre.",
-                MemorySource.SELF_REPORT, Instant.parse("2026-11-02T08:00:00Z"), null, null, null);
-        when(memories.openNotesToTidy(eq(athlete), anyInt())).thenReturn(List.of(newer, asked));
-        when(memories.nearPairs(eq(athlete), anyDouble())).thenReturn(List.<UUID[]>of(new UUID[] {newer.id(), asked.id()}));
-
-        int written = memory.tidyOnce(athlete, (text, near) -> Optional.of(
-                new MemoryService.Merge("Da novembre il martedì può correre.", List.of(asked.id()))));
-
-        assertThat(written).isEqualTo(1);
-        @SuppressWarnings("unchecked")
-        org.mockito.ArgumentCaptor<List<AiMemoryRepository.DatedNote>> saved = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(memories).saveReplacing(eq(athlete), saved.capture(), eq(List.of(asked.id(), newer.id())),
-                eq(MemoryService.SUPERSEDED));
-        assertThat(saved.getValue()).singleElement().satisfies(note -> {
-            assertThat(note.content()).isEqualTo("Da novembre il martedì può correre.");
-            assertThat(note.source()).isEqualTo(MemorySource.CHAT_NOTE);
-            assertThat(note.said()).as("la data della nota piu' recente, non quella notte").isEqualTo(newer.createdAt());
-        });
-        verify(memories).markTidied(athlete);
-    }
-
-    /**
-     * Il riordino di notte divide per argomento, e ogni nota tiene la data di quando è stata detta (09/11). Fino ad allora
-     * la nota unita era una sola e di quella notte: «ginocchio e soleo destro [...] tono colloquiale [...] focaccia ai fichi
-     * d'India», del 09/11, fatta di note di ottobre, che non invecchiava mai.
-     */
-    @Test
-    @DisplayName("di notte: una nota per argomento, ognuna con la data di quando e' stata detta")
-    void theNightKeepsTheDates() {
-        MemoryEntry calf = new MemoryEntry(UUID.randomUUID(), "Fastidio al soleo destro quando spinge di mesopiede.",
-                MemorySource.CHAT_SUMMARY, Instant.parse("2026-10-27T08:00:00Z"), null, null, null);
-        MemoryEntry newer = new MemoryEntry(UUID.randomUUID(), "Gonfiore al ginocchio destro dopo la corsa.",
-                MemorySource.SELF_REPORT, Instant.parse("2026-11-05T08:00:00Z"), null, null, null);
-        when(memories.openNotesToTidy(eq(athlete), anyInt())).thenReturn(List.of(newer, calf));
-        when(memories.nearPairs(eq(athlete), anyDouble())).thenReturn(List.<UUID[]>of(new UUID[] {newer.id(), calf.id()}));
-
-        memory.tidyOnce(athlete, (text, near) -> Optional.of(new MemoryService.Merge(List.of(
-                new MemoryService.Piece("Gonfiore al ginocchio destro dopo la corsa.", true, List.of()),
-                new MemoryService.Piece("Fastidio al soleo destro quando spinge di mesopiede.", false,
-                        List.of(calf.id()))), List.of(calf.id()))));
-
-        @SuppressWarnings("unchecked")
-        org.mockito.ArgumentCaptor<List<AiMemoryRepository.DatedNote>> saved = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(memories).saveReplacing(eq(athlete), saved.capture(), eq(List.of(calf.id(), newer.id())),
-                eq(MemoryService.SUPERSEDED));
-        assertThat(saved.getValue()).extracting(AiMemoryRepository.DatedNote::said)
-                .containsExactly(newer.createdAt(), calf.createdAt());
-    }
-
-    @Test
-    @DisplayName("di notte: una nota che mescola due parti del corpo si divide, con la sua data e la sua fonte")
-    void theNightSplitsAMixedNote() {
-        MemoryEntry mixed = new MemoryEntry(UUID.randomUUID(),
-                "Riferisce dolore al ginocchio destro e al soleo destro in corsa; preferisce un tono colloquiale.",
-                MemorySource.CHAT_NOTE, Instant.parse("2026-10-20T08:00:00Z"), null, null, null);
-        when(memories.openNotesToTidy(eq(athlete), anyInt())).thenReturn(List.of(mixed));
-        when(memories.nearPairs(eq(athlete), anyDouble())).thenReturn(List.of());
-        MemoryService.NoteMerging merging = new MemoryService.NoteMerging() {
-            @Override
-            public Optional<MemoryService.Merge> merge(String note, List<MemoryEntry> older) {
-                return Optional.empty();
-            }
-
-            @Override
-            public Optional<List<String>> split(String note) {
-                return Optional.of(List.of("Dolore al ginocchio destro in corsa.", "Dolore al soleo destro in corsa.",
-                        "Preferisce un tono colloquiale."));
-            }
-        };
-
-        assertThat(memory.tidyOnce(athlete, merging)).isEqualTo(1);
-
-        @SuppressWarnings("unchecked")
-        org.mockito.ArgumentCaptor<List<AiMemoryRepository.DatedNote>> saved = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(memories).saveReplacing(eq(athlete), saved.capture(), eq(List.of(mixed.id())), eq(MemoryService.SPLIT));
-        assertThat(saved.getValue()).hasSize(3).allSatisfy(note -> {
-            assertThat(note.said()).isEqualTo(mixed.createdAt());
-            assertThat(note.source()).isEqualTo(MemorySource.CHAT_NOTE);
-        });
-    }
-
     @Test
     @DisplayName("si chiede di dividere solo una nota con due parti del corpo, o una lunga con una")
     void whatIsMixed() {
         assertThat(MemoryService.mixed("Dolore al ginocchio destro e al soleo destro in corsa.")).isTrue();
         assertThat(MemoryService.mixed("Dolore al ginocchio destro in discesa.")).isFalse();
         assertThat(MemoryService.mixed("Preferisce un tono colloquiale e diretto.")).isFalse();
-    }
-
-    @Test
-    @DisplayName("un no del budget a meta' del riordino: il riunito resta, e l'atleta non si segna")
-    void aRefusedTidyIsTriedAgain() {
-        MemoryEntry newer = new MemoryEntry(UUID.randomUUID(), "Gonfiore al ginocchio destro risolto.",
-                MemorySource.CHAT_SUMMARY, Instant.parse("2026-10-20T08:00:00Z"), null, null, null);
-        when(memories.openNotesToTidy(eq(athlete), anyInt())).thenReturn(List.of(newer, knee));
-        when(memories.nearPairs(eq(athlete), anyDouble())).thenReturn(List.<UUID[]>of(new UUID[] {newer.id(), knee.id()}));
-
-        assertThatThrownBy(() -> memory.tidyOnce(athlete, (text, near) -> {
-            throw new NoteMerger.Refused("DAILY_CAP_REACHED");
-        })).isInstanceOf(NoteMerger.Refused.class);
-        verify(memories, never()).markTidied(athlete);
     }
 }

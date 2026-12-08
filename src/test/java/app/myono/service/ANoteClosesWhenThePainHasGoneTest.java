@@ -174,12 +174,12 @@ class ANoteClosesWhenThePainHasGoneTest {
 
     /**
      * 27/11, le due note aperte sugli stessi ischiocrurali: la seconda era stata salvata senza unione né divisione perché la
-     * corsia del budget aveva detto no, e il riordino della notte gira una volta sola. Ora quella nota si salva com'è e
-     * l'atleta torna fra quelli da riordinare.
+     * corsia del budget aveva detto no. Ora quella nota si salva com'è, e la riunisce la prossima nota sullo stesso argomento
+     * (dall'08/12: fino ad allora la riprendeva il riordino della notte, tolto).
      */
     @Test
-    @DisplayName("un no del budget all'unione o alla divisione: la nota si salva com'è, e la notte la riprende")
-    void aNoteStoredWithoutTheModelIsTidiedAtNight() {
+    @DisplayName("un no del budget all'unione o alla divisione: la nota si salva com'è")
+    void aNoteStoredWithoutTheModelIsStoredAsItIs() {
         when(memories.findSimilar(eq(athlete), any(), org.mockito.ArgumentMatchers.anyDouble(), anyInt()))
                 .thenReturn(List.of(note("Dolore agli ischiocrurali sinistri.", MemorySource.SELF_REPORT)));
         MemoryService.NoteMerging refused = new MemoryService.NoteMerging() {
@@ -200,6 +200,5 @@ class ANoteClosesWhenThePainHasGoneTest {
                 MemorySource.SELF_REPORT, refused)).isTrue();
 
         verify(memories, org.mockito.Mockito.times(2)).save(any(), eq(athlete), any(), any(), eq(MemorySource.SELF_REPORT));
-        verify(memories, org.mockito.Mockito.times(2)).markToTidy(athlete);
     }
 }

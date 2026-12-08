@@ -125,8 +125,8 @@ class NoteMergerTest {
     }
 
     /**
-     * Un no del budget di notte (dal 27/11) non è «niente da unire»: la nota nuova si salva comunque, il posto si libera, e
-     * l'atleta torna fra quelli che il riordino riprende ({@link MemoryService.NoteMerging.NotNow}).
+     * Un no del budget di notte (dal 27/11) non è «niente da unire»: la nota nuova si salva comunque e il posto si libera
+     * ({@link MemoryService.NoteMerging.NotNow}).
      */
     @Test
     @DisplayName("un no del budget di notte, o nessun posto libero: «non ora», e il modello non e' chiamato")
@@ -145,29 +145,6 @@ class NoteMergerTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> merger.merge(ChatClient.builder(model).build(), athlete,
                 "Nota.", older, NoteMerger.Lane.NIGHT)).as("nessun posto libero")
                 .isInstanceOf(MemoryService.NoteMerging.NotNow.class);
-        verify(model, never()).call(any(org.springframework.ai.chat.prompt.Prompt.class));
-    }
-
-    /**
-     * Un no del budget al riordino delle note già superate (08/11) non è «niente da unire»: segnato, l'atleta non si
-     * riguarderebbe più, e le sue note superate resterebbero aperte per sempre.
-     */
-    @Test
-    @DisplayName("un no del budget al riordino di notte, o nessun posto libero: un rifiuto che si vede")
-    void aRefusalOfTheTidyIsSeen() {
-        ChatModel model = mock(ChatModel.class);
-        when(budget.tryAcquireBatchSlot()).thenReturn(true);
-        when(budget.reserveService(any(), anyString()))
-                .thenReturn(new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
-        UUID athlete = UUID.randomUUID();
-
-        assertThatThrownBy(() -> merger.merge(ChatClient.builder(model).build(), athlete, "Nota.", older,
-                NoteMerger.Lane.TIDY)).isInstanceOf(NoteMerger.Refused.class);
-        verify(budget).releaseBatchSlot();
-
-        when(budget.tryAcquireBatchSlot()).thenReturn(false);
-        assertThatThrownBy(() -> merger.merge(ChatClient.builder(model).build(), athlete, "Nota.", older,
-                NoteMerger.Lane.TIDY)).as("nessun posto libero e' un no anche lui").isInstanceOf(NoteMerger.Refused.class);
         verify(model, never()).call(any(org.springframework.ai.chat.prompt.Prompt.class));
     }
 

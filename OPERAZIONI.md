@@ -914,7 +914,8 @@ guardare dopo qualche giorno:
 
 Un rollback lascia la tabella, che l'immagine vecchia non legge: «passato» torna a cancellare la riga e basta.
 
-**`V257` rimette il riordino delle note per chi ha almeno due note aperte** (27/11/2026, DECISIONI 2026-11-27 (2)): azzera
+**`V257` rimette il riordino delle note per chi ha almeno due note aperte** (27/11/2026, DECISIONI 2026-11-27 (2)). *Il
+riordino è tolto l'08/12 (DECISIONI 2026-12-08 (7)).* Azzera
 `users.notes_tidied_at`, e il riordino della notte (`NotesSaidTwice`, alle 03:40, al più 40 atleti a notte) li riprende
 una volta, come la prima notte del 08/11. **Cosa costa**: una chiamata al modello (`service:note-merge`, e
 `service:note-split` per una nota con più zone) per ogni nota aperta che ha note più vecchie vicine, circa 2.000 token
@@ -922,11 +923,8 @@ ciascuna; per un atleta con una ventina di note di solito da 3 a 10 chiamate, ma
 `AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` in un giorno (oltre, la notte dopo riprende da dove è rimasta). Con 40 atleti a
 notte il giro finisce in tante notti quanti sono gli atleti con note diviso 40; poi un atleta torna nel giro solo quando una
 sua nota è stata salvata senza unione perché il budget ha detto no (`AiMemoryRepository.markToTidy`, la riga `A note of
-user … was stored without being merged` nel registro). Da guardare:
-
-    SELECT count(*) FROM users WHERE notes_tidied_at IS NULL;
-
-che deve scendere notte dopo notte; se resta ferma, nel registro ci sono `Notes of user … not merged: …` con il motivo.
+user … was stored without being merged` nel registro). *Dall'08/12 non c'è più
+niente da guardare: il riordino è tolto, e il conteggio dei `notes_tidied_at` vuoti non scende più (DECISIONI 2026-12-08 (7)).*
 
 **Niente più lavoro all'avvio sugli esercizi** (05/10): il collegamento con i sinonimi delle schede e delle sedute di
 prima del catalogo (`CatalogBackfill`, la riga `Catalogue backfill: …` nel registro) ha fatto il suo giro al primo
@@ -1533,9 +1531,9 @@ all'avvio; le righe già spostate le leggerebbe senza zone e senza foto.
 
 **V224: una nota per argomento, e la domanda dopo un mese** (09/11, DECISIONI 2026-11-09 (16)). Due colonne nullabili su
 `ai_memory` (`follow_up_question`, `follow_up_at`), istantanee, e `UPDATE users SET notes_tidied_at = NULL`, una riga per
-account: il riordino delle note delle 03:40 (`NotesSaidTwice`, V219) ripassa una volta su tutti, al più 40 atleti per notte,
+account: il riordino delle note delle 03:40 (`NotesSaidTwice`, V219; tolto l'08/12) ripassa una volta su tutti, al più 40 atleti per notte,
 con la regola nuova - una nota per argomento con la sua data, e le note che mescolano più parti del corpo divise. **Da
-guardare**: nel registro della notte `Notes said twice: N athlete(s) tidied`; costa una chiamata per nota con note vicine o
+guardare** (fino all'08/12, quando il riordino è tolto): nel registro della notte `Notes said twice: N athlete(s) tidied`; costa una chiamata per nota con note vicine o
 mescolata (`service:note-merge`, `service:note-split`), una volta. Le note riunite e divise vanno in «Non più vere» (perché
 `superseded` e `split`), e si riaprono. Si annulla senza danni: un'immagine di prima non legge le colonne nuove, e il segno
 rimesso a null fa solo ripassare il riordino. In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM
@@ -1571,13 +1569,12 @@ un piano in `macro_cycle_cards.myono_wrote`. Istantanea. In sola lettura: `SELEC
 GROUP BY myono_wrote;`. Si annulla senza danni: un'immagine di prima non legge la colonna, e le schede nuove nascono false
 finché si torna avanti. Niente da fare su Railway.
 
-**V219: le note già superate, riordinate di notte** (08/11, DECISIONI 2026-11-08 (1)). Una colonna su `users`,
+**V219: le note già superate, riordinate di notte** (08/11, DECISIONI 2026-11-08 (1)). *Il lavoro che la usava è tolto
+l'08/12 (DECISIONI 2026-12-08 (7)): la colonna resta, non letta, ed esce con una migrazione nel rilascio dopo.* Una colonna su `users`,
 `notes_tidied_at`: vuota negli account di oggi, che il lavoro delle 03:40 (`app.ai.notes-tidy-cron`) riordina una volta, al più
 40 per notte; il default `now()`, messo dopo, segna gli account nuovi alla nascita. Istantanea. **Da guardare**: nel registro
 della notte la riga `Notes said twice: N athlete(s) tidied, M merged note(s) written`; quando non compare più, il lavoro ha
-finito e si toglie (DA-FARE §85). Un `Notes said twice stopped for user … tonight` è un no del budget per quell'atleta - quasi
-sempre il suo tetto della notte (dal 08/12 al più 6 delle 12 chiamate di servizio, `service_night_cap`), a volte nessun posto
-libero o il tetto di piattaforma: lui riprende la notte dopo, gli altri continuano. In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM users;`. Si annulla senza danni:
+finito e si toglie (tolto l'08/12; la colonna esce con DA-FARE §85). In sola lettura: `SELECT count(*) FILTER (WHERE notes_tidied_at IS NULL) FROM users;`. Si annulla senza danni:
 un'immagine di prima non legge la colonna. Niente da fare su Railway.
 
 **V218: le richieste della Home anche in chat** (08/11, DECISIONI 2026-11-07 (33)). Riscrive il `CHECK` di
@@ -2360,9 +2357,9 @@ most 30% of the platform ceiling across everybody (`SERVICE_SHARE_PERCENT`) - wi
 1000 the night stops at 300 and the day keeps 700, where before the batch could spend all of it by
 itself from about five hundred athletes up. They are no longer among the athlete's 25. In the log:
 `AI service lane at its share of the platform ceiling`, and one line per refusal, `AI request refused:
-service_share`, `service_cap` or `service_night_cap` (since 2026-12-08 the merging and splitting of notes, one call per
-note, stops at 6 of the 12 and leaves the rest to the day: it used to fill the lane at 03:40 and refuse the next day's 20:00
-closing; a counter, `ai.refusals`, until 2026-11-12: nothing could read it). Every lane's refusal leaves its line now - `photo_cap`,
+service_share`, `service_cap` or `service_night_cap` (since 2026-12-08 the merging and splitting of notes at night, one
+call per note, stops at 6 of the 12 and leaves the rest to the day: the night tidy of the notes, removed the same day, used to
+fill the lane at 03:40 and the next day's 20:00 closing was refused; a counter, `ai.refusals`, until 2026-11-12: nothing could read it). Every lane's refusal leaves its line now - `photo_cap`,
 `advice_cap`, `note_cap` as well; the note lane's was not (scan S-115).
 
 The athlete's 25 are the ledger rows **without a lane**: a lane is a prefix ending in a colon
@@ -2876,7 +2873,7 @@ plus four that repeat through the day: scan S-129.)*
 |---|---|---|
 | `app.ai.insight-cron` | `0 0 3 * * *` | Rewrites every habit the athlete's record supports, one row per key, and drops the ones it no longer supports (since 2026-10-03, no call to the model; until then at most one observation, written by the model). Since 2026-10-22 also the phone's average sleep and steps, under the consent that sends them to the coach, and the sessions moved often. Nightly (it was weekly, `0 0 3 * * MON`, from 2026-08 to 2026-09-03). |
 | `app.ai.compaction-cron` | `0 30 3 * * *` | Replaces an athlete's oldest conversation with one summary note. Since 2026-10-22 the summary takes the place of the open notes on the same subject (`NoteMerger`, the night lane of the budget). |
-| `app.ai.notes-tidy-cron` | `0 40 3 * * *` | **Back on 2026-11-08** (DECISIONI 2026-11-08 (1)): once per athlete, merges the open notes already superseded by later ones, the notes the athlete asked to remember included (`NotesSaidTwice`, at most 40 athletes a night, the `TIDY` lane of the budget). The athlete is marked in `users.notes_tidied_at` (V219); accounts created after V219 are born marked. To be removed when its log line no longer appears (DA-FARE §85). |
+| ~~`app.ai.notes-tidy-cron`~~ (second life) | — | **Removed on 2026-12-08** (DECISIONI 2026-12-08 (7)). Back on 2026-11-08, once per athlete, it merged the open notes already superseded by later ones (`NotesSaidTwice`), and from 27/11 it also took back the notes stored without a merge. For an athlete with many notes it never finished: every night it went through all of them again, one call per note, and filled the service lane of the next day, so the 20:00 closing was refused. The column `users.notes_tidied_at` (V219) stays, unread, and leaves with a migration in the next release. |
 | ~~`app.ai.notes-tidy-cron`~~ (first life) | — | **Removed on 2026-10-23.** From 22/10, once per athlete, it merged the notes on the same subject written before that day (`NotesSaidTwice`). Its log of the night of 23/10 said every athlete with notes was done (4 athletes, 5 merged notes), and the job left with its code (DECISIONI 2026-10-23 (13)); its table `notes_tidied` leaves in the next release. |
 | `app.health.readings-purge-cron` | `0 20 3 * * *` | Drops the days of steps older than twelve months, in slices (S-188, since 2026-09-25). Runs with the pilot off too. |
 | `app.health.sleep-purge-cron` | `0 25 3 * * *` | The same for the nights of sleep. |

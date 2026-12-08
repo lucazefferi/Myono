@@ -263,7 +263,7 @@ cinque riquadri a tutti ogni mattina. E un'abitudine vale anche per Java: `Memor
 la dà a `WeekHabits`, e in `WeekRearranger` diventa un costo con il perché accanto.
 
 **Una nota parla di una cosa sola, e ha la data di quando è stata detta** (09/11). Chi scrive note al posto di altre
-(`NoteMerger`, il riordino di notte) ne scrive una per argomento - una parte del corpo per nota - e ognuna con la data delle
+(`NoteMerger`) ne scrive una per argomento - una parte del corpo per nota - e ognuna con la data delle
 note da cui viene (`MemoryService.dated`): una nota con due parti del corpo non si chiude per una sola, e una nota datata
 oggi con cose di ottobre non invecchia, e nessuno la richiede. Quale nota richiedere e quando lo dice Java
 (`NoteFollowUp`); il modello scrive solo le parole della domanda.

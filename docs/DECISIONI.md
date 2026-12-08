@@ -242,7 +242,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-06 (5) — «Myono dice» in testa alla Home è corto: due o tre punti, al più 120 parole
 - 2026-12-07 (6) — La buonanotte fermata dalle regole si richiede subito, con il perché: la sera non resta senza messaggio
 - 2026-12-08 (1) — Il messaggio delle 20 può consigliare di alleggerire: il server ferma solo un annullamento
-- 2026-12-08 (7) — Il lavoro della notte lascia al giorno metà della corsia del servizio: la chiusura delle 20 non trova più il tetto pieno
+- 2026-12-08 (7) — La chiusura delle 20 rifiutata dal tetto della corsia del servizio: il riordino di notte delle note è tolto, e la notte lascia al giorno metà della corsia
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -43657,6 +43657,9 @@ Provato, viste rosse: `WeekRearrangerTest.aDayWithoutTheGym` (rossa con la pales
 
 ## 2026-11-08 (1) — Le note già superate si riuniscono di notte, una volta per atleta, comprese quelle chieste dall'atleta
 
+*(Superato l'08/12: il riordino di notte è tolto, perché per un atleta con molte note non finiva mai e riempiva la corsia del
+servizio del giorno dopo, 2026-12-08 (7).)*
+
 Luca, 07/11, con la pagina delle note: *«Tiene a memoria delle note vecchissime e superate da altre note o da messaggi miei»*;
 e alla proposta di un passaggio di notte: *«Le note chiuderle di notte e ogni volta che un'azione dell'utente le smentisce»*.
 La seconda metà sono i gesti, in 2026-11-07 (29); questa è la prima.
@@ -59688,37 +59691,48 @@ di Luca. È il criterio 1.4.4 di WCAG, e la voce del 2026-09-11 (12) che diceva 
 dentro una piega chiusa), le icone della barra e il comando delle azioni (46×44 e 58×46), la riga dei numeri di telefono
 (già 44 nel foglio), e i frammenti caricati da soli senza titolo né lingua.
 
-## 2026-12-08 (7) — Il lavoro della notte lascia al giorno metà della corsia del servizio: la chiusura delle 20 non trova più il tetto pieno
+## 2026-12-08 (7) — La chiusura delle 20 rifiutata dal tetto della corsia del servizio: il riordino di notte delle note è tolto, e la notte lascia al giorno metà della corsia
 
 **Il difetto.** Luca, l'08/12 alle 21:53: *«Non ha mandato la notifica delle 20»*, e con la chat aperta *«Né il messaggio»*. Il
 buongiorno era arrivato, e la notifica del check-up fatto alle 21:55 pure: le notifiche funzionano, mancava il messaggio. Nel
 registro, dalle 20:06 ogni cinque minuti, «AI request refused: service_cap»: la corsia del servizio dell'atleta (12 chiamate,
 `SERVICE_CALLS_PER_DAY`) era piena. Lo era anche il 07/12, dalle 20:04 a mezzanotte, e alle 8 e alle 12 dei due giorni (la
 domanda sulla nota, i carichi delle schede importate): la diagnosi del 07/12 (2026-12-07 (6)) aveva visto i testi fermati e non
-questi rifiuti. **La causa**: alle 3:40 il riordino delle note già superate (`NotesSaidTwice`) fa una chiamata per nota da unire o
-dividere, e andava avanti finché la corsia diceva no - alle 3:40 dell'08/12 «Notes of user … not merged: DAILY_CAP_REACHED». La
-finestra della corsia si apre alla prima chiamata (il riassunto della chat delle 3:30) e dura almeno venti ore
-(`AthleteClock.allowanceWindowStart`): la notte spendeva tutto il giorno dopo. Un atleta con molte note non riordinate la
-riempiva ogni notte, perché un riordino fermato non si segna e riprende la notte dopo.
+questi rifiuti. **La causa**: alle 3:40 il riordino delle note già superate (`NotesSaidTwice`, 2026-11-08 (1)) faceva una
+chiamata per nota da unire o dividere, e andava avanti finché la corsia diceva no - alle 3:40 dell'08/12 «Notes of user … not
+merged: DAILY_CAP_REACHED». La finestra della corsia si apre alla prima chiamata (il riassunto della chat delle 3:30) e dura
+almeno venti ore (`AthleteClock.allowanceWindowStart`): la notte spendeva tutto il giorno dopo. E non finiva mai: doveva
+riordinare ogni atleta una volta, ma fermato a metà non lo segnava, il giorno dopo ripassava tutte le sue note - anche quelle
+che il modello aveva già guardato - e dal 27/11 ogni nota salvata senza unione lo rimetteva in coda. Finché toccava a un atleta,
+il suo no fermava anche il riordino di tutti gli altri.
 
-**Cosa fa adesso.** L'unione e la divisione delle note (`AiBudgetGuard.NIGHT_SERVICE`), una chiamata per nota, si fermano a 6
-chiamate nella finestra e lasciano al giorno le altre 6
-(`SERVICE_KEPT_FOR_THE_DAY`): la domanda sulla nota, i carichi degli esercizi, il nome di uno sport, la cadenza di un infortunio,
-la chiusura con i suoi due tentativi. Il rifiuto ha la sua riga, `service_night_cap`. Quello che la notte non riordina resta lì
-e riprende la notte dopo, come prima. E un no del budget al riordino di un atleta ferma lui, non gli altri: fino a oggi il
-primo atleta che toccava il suo tetto fermava la notte di tutti (`NotesSaidTwice`), e con un tetto più basso sarebbe successo
-più spesso. Il riassunto della chat resta fuori dal tetto della notte (trovato dalla revisione): è una chiamata a notte, e la
-finestra di chi apre la giornata dopo le 7:30 è ancora aperta alle 3:30 della notte dopo - con il tetto a 6, chi di giorno usa
-sei chiamate di servizio non avrebbe più avuto la chat riassunta.
+**Cosa fa adesso.** Luca: *«Fai 85 ma verifica che non rompa qualcosa o non crei problemi»*. Il riordino di notte è **tolto**
+(DA-FARE §85, che lo prevedeva a lavoro finito): `NotesSaidTwice`, `MemoryService.tidyOnce`, le query che leggevano solo per lui,
+`markToTidy` e la corsia `TIDY` di `NoteMerger`. Quello che faceva resta fatto altrove: una nota nuova si unisce alle vecchie
+sullo stesso argomento quando nasce (dal 07/11), e una nota mista si divide quando nasce (dal 09/11). Una nota salvata senza unione
+perché il budget ha detto no resta aperta da sola, e la riunisce la prossima nota sullo stesso argomento, che la trova fra le
+vicine (`mergeWithNeighbours`). In più, perché nessun lavoro della notte arrivi di nuovo al giorno dopo, l'unione e la divisione
+delle note che il riassunto della chat scrive di notte (`AiBudgetGuard.NIGHT_SERVICE`) si fermano a 6 chiamate nella finestra e
+lasciano al giorno le altre 6 (`SERVICE_KEPT_FOR_THE_DAY`): la domanda sulla nota, i carichi degli esercizi, il nome di uno
+sport, la cadenza di un infortunio, la chiusura con i suoi due tentativi. Il rifiuto ha la sua riga, `service_night_cap`. Il
+riassunto della chat resta fuori da quel tetto (trovato dalla revisione): è una chiamata a notte, e la finestra di chi apre la
+giornata dopo le 7:30 è ancora aperta alle 3:30 della notte dopo - con il tetto a 6, chi di giorno usa sei chiamate di servizio
+non avrebbe più avuto la chat riassunta.
 
-**Cosa non si fa.** Il tetto resta 12, e il giorno non ha un tetto suo più basso: se il giorno spende per primo (una finestra
-aperta di mattina), la notte trova meno posto, ed è il verso giusto. Non si separano le finestre di notte e di giorno: una
-finestra sola per atleta è la difesa contro il cambio di fuso (2026-09, `allowanceWindowStart`). La sera di oggi resta senza
-chiusura: il tetto era già pieno, e un messaggio rifatto a mano non si scrive. E il riordino sceglie i 40 atleti della notte
-per id (`AiMemoryRepository.athletesWithNotesToTidy`): uno fermato ogni notte tiene il suo posto, e chi viene dopo il
-quarantesimo aspetta. Finché gli atleti da riordinare sono meno di 40 non morde, e la riga `Notes said twice: N athlete(s)` dice
-quanti sono.
+**Verificato che non rompe niente.** Nessun'altra classe chiamava il riordino o le sue query (il compilatore, da pulito); la
+colonna `users.notes_tidied_at` non è nell'entità, quindi Hibernate non la cerca; nessuna migrazione nuova, quindi un ritorno
+all'immagine di prima trova la colonna dov'era. I nomi passati a `reserveService` sono solo quelli del riassunto e delle note di
+notte: di giorno le note passano dalla loro corsia (`reserveNoteRead`), che il tetto della notte non tocca.
 
-**Prove.** `UnaskedWorkHasALaneOfItsOwnTest.theNightLeavesTheDayItsPart`: con 6 chiamate nella finestra l'unione e la divisione delle note
-sono rifiutate con `service_night_cap` e niente si scrive, la chiusura e i carichi passano (rossa senza la correzione: le note
-passavano).
+**Cosa non si fa.** Le note già superate che l'atleta ha oggi restano aperte finché una nota nuova sullo stesso argomento non le
+riunisce, e una nota mista salvata senza divisione resta mista: è il prezzo, piccolo, di non pagare ogni notte da capo. La
+colonna esce nel rilascio dopo (DA-FARE §85), così che un ritorno a questa immagine non trovi una colonna mancante. Il tetto resta
+12, e il giorno non ha un tetto suo: se il giorno spende per primo, la notte trova meno posto, ed è il verso giusto. Non si
+separano le finestre di notte e di giorno: una finestra sola per atleta è la difesa contro il cambio di fuso (2026-09,
+`allowanceWindowStart`). La sera di oggi resta senza chiusura: il tetto era già pieno, e un messaggio rifatto a mano non si scrive.
+
+**Prove.** `UnaskedWorkHasALaneOfItsOwnTest.theNightLeavesTheDayItsPart`: con 6 chiamate nella finestra l'unione e la divisione
+delle note sono rifiutate con `service_night_cap` e niente si scrive, la chiusura e i carichi passano (rossa senza la correzione:
+le note passavano). Le prove del riordino escono con lui (`TheNotesSaidTwiceAreTidiedIT`, quattro in
+`ANewNoteReplacesTheOldOnesTest`, una in `NoteMergerTest`); `ANoteClosesWhenThePainHasGoneTest` tiene la nota salvata com'è sul
+no del budget.
