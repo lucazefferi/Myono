@@ -162,7 +162,7 @@ class AgendaPageTest {
                 .contains("parse(userId, form, found.get().getSport())");
         assertThat(read(ACTIONS))
                 .as("the edit control keeps a discipline it could not otherwise show")
-                .contains("th:if=\"${!sports.contains(entry.sport())}\"");
+                .contains("firstSport=${sports.contains(entry.sport())} ? null : ${entry.sport()}");
     }
 
     /**

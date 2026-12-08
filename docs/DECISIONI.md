@@ -637,6 +637,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (14) — Blocchi ed esercizi si trascinano mentre si scrive una scheda, e nella scheda a blocchi salvata
 - 2026-12-04 (17) — Gli esercizi della scheda di Myono si scelgono dal catalogo, e «Solo questi esercizi»
 - 2026-12-07 (2) — Sette nomi della scheda «Ipertrofia» diventano sinonimi del catalogo, e le righe già salvate si collegano una volta
+- 2026-12-08 (3) — «Registra un allenamento»: la disciplina con le tessere, ovunque si sceglie, e la palestra è la scheda fatta («Carica la scheda che hai fatto» quando non c'è)
 
 ### Nutrizione, peso, check-up e salute
 
@@ -59537,3 +59538,72 @@ atleti, uno in italiano e uno in inglese; alle 5:30 e alle 22 niente; aspetta il
 fatta; niente per chi non è attivo; niente senza le chiavi; un atleta che fallisce non ferma gli altri; spento non legge niente.
 `PushDeviceRepositoryIT.theRoundFindsWhoCanBeNotified`: un atleta con due telefoni una volta, nessuno con l'interruttore spento
 o l'account sospeso, solo le piattaforme accese.
+
+## 2026-12-08 (3) — «Registra un allenamento»: la disciplina con le tessere, ovunque si sceglie, e la palestra è la scheda fatta («Carica la scheda che hai fatto» quando non c'è)
+
+**Cosa non andava.** Luca, l'08/12, con una registrazione dello schermo: *«Registra allenamento fa schifo per palestra,
+intanto devi mettere scelta della disciplina con i box con le immagini come in creazione nuova scheda. ovunque dove si
+sceglie una disciplina. Poi deve far scegliere la scheda fatta, se non presente scheda mettere comando "carica la scheda che
+hai fatto" e utente la scriva a mano o la importi»*. La disciplina era una tendina in «Registra un allenamento», in «Nuova
+seduta», nel foglio «Allenamento» di una seduta e nella disciplina di una gara; la palestra scritta a mano era una riga con
+la durata e i gruppi muscolari, senza esercizi, e lo storico, i record e il coach non sapevano cosa si era fatto. Mock
+approvato lo stesso giorno (*«Ok unisci»*).
+
+**Cosa fa adesso.**
+- **Le tessere sono un frammento solo**, `fragments/sport-tiles :: tiles`: quelle di «Nuovo piano» (`.plan-tile` con la foto
+  per `data-sport`), radio `sport`, con «Altro» e «Nessuna in particolare» dove servono. Le usano i quattro posti qui sopra; la
+  tendina non c'è più in nessuno (`TheDisciplinesAreTilesTest.everyDisciplineChoiceIsTheTiles`). In «Registra un allenamento»
+  scelta una disciplina restano la sua tessera e «Cambia disciplina», e sotto arriva il resto del foglio. In una gara la
+  tessera «Nessuna in particolare» se ne va con il tipo «Gara», che una disciplina la vuole.
+- **La palestra chiede «Quale scheda hai fatto?»**: le schede di palestra con almeno un esercizio, le stesse carte e lo
+  stesso filtro di «Scegli la scheda» (Tutte, Mie, Myono, Importate), con quando è stata fatta l'ultima volta. Arrivano
+  quando si sceglie la palestra (`GET /activities/manual/schede`), non con la pagina: una libreria non ha un tetto, e il
+  foglio si disegna a ogni visita della Home. Salvando, la seduta nasce **già finita**, con gli esercizi e le serie della
+  scheda spuntati e i suoi carichi (`WorkoutSessionService.recordDone`), entra nello storico come un «Termina» e chiude la
+  seduta in programma di quel giorno. Nasce finita, non aperta: una seduta aperta di ieri senza serie spuntate la
+  cancellerebbe la pulizia delle sedute dimenticate.
+- **Senza una scheda, «Carica la scheda che hai fatto»**, con due strade, «Scrivila a mano» e «Importala da una foto»: la
+  creazione della scheda come la apre «Scegli la scheda». Creata la scheda, si torna nel foglio con la palestra e quella scheda
+  scelte (`ManualActivityController.backAfterACard`), una volta sola e solo entro mezz'ora: una creazione lasciata a metà non
+  deve fare di una scheda scritta la settimana dopo un viaggio al foglio. «+ Un'altra scheda: caricala» porta alle stesse
+  due strade anche quando le schede ci sono.
+- **Il server rifiuta una palestra senza scheda dal foglio** (`ManualActivityService.recordFromTheSheet`,
+  `manual.error.card`): una pagina aperta prima del rilascio manda ancora i gruppi muscolari. La scheda di un altro atleta
+  non si registra (la query della scheda ha l'atleta).
+
+**Trovato dalla revisione, e corretto prima dell'unione.**
+- **Il carico di allenamento.** Una seduta di «Termina» non ne ha uno, e la palestra registrata dal foglio non muoveva più la
+  prontezza, che la palestra scritta a mano muoveva: la riga prende il carico della palestra a mano, dalla durata
+  (`ManualEffort`), dove non ne ha già uno (un orologio unito porta il suo).
+- **«Oggi» resta oggi.** Alle 00:30 un'ora scritta per oggi cominciava alle 23:30 di ieri, contava nel giorno prima e chiudeva
+  la sua seduta in programma: comincia a mezzanotte e dura quanto detto (`ManualActivityService.cardSpan`).
+- **Un doppio tocco su «Salva» scrive una seduta sola.** Il foglio non spegne il bottone mentre parte, e due richieste
+  scrivevano due sedute finite: la scheda si tiene fino alla fine della transazione (`TrainingPlanRepository.lockByIdAndUserId`),
+  e una seduta finita della stessa scheda nata nell'ultimo minuto è la risposta anche alla seconda
+  (`WorkoutSessionRepository.doneFromPlanSince`, `WorkoutSessionService.A_DOUBLE_TAP`).
+- **Il ritorno al foglio si dimentica** quando la scheda nasce per un'altra strada (per l'ingresso, «Me la scrive Myono», in
+  calendario): la scheda scritta dopo, entro mezz'ora, finiva sul foglio invece che sulla sua pagina
+  (`ManualActivityController.forgetTheSheet`).
+
+**Cosa non si fa, e perché.**
+- **I carichi non si correggono dopo**: una seduta finita si legge e non si modifica, quindi i numeri sono quelli della
+  scheda. Il mock diceva «i carichi li correggi dopo, nella seduta»; la frase sotto le schede dice invece «Si salva con gli
+  esercizi, le serie e i carichi della scheda». **E la scheda non impara niente** da questa seduta (né i carichi né il prossimo
+  aumento): numeri che nessuno ha confermato serie per serie farebbero un aumento inventato. I record e l'andamento degli
+  esercizi invece la leggono, come ogni seduta finita: l'atleta ha detto di aver fatto quella scheda, e una scheda importata
+  con carichi alti può fare un record.
+- **Senza script la palestra non si registra dal foglio**: le schede arrivano con uno scambio, e senza l'invio è rifiutato
+  con la frase. Le altre discipline funzionano come prima.
+- **Il coach in chat scrive ancora una palestra senza scheda**, con la durata e i gruppi muscolari (`ManualActivityService.record`):
+  in chat non c'è una scheda da scegliere.
+- **Le pastiglie di «Scegli la scheda»** (`training/start.html`) restano pastiglie: lì non si sceglie una disciplina da
+  salvare, si sfogliano le schede per disciplina.
+
+**Prove.** `TheManualSheetAsksForTheCardTest` (le tessere, le schede piene e solo di palestra, il filtro fuori dal modulo, la
+strada senza schede, il ritorno una volta sola e non dopo mezz'ora), `ManualActivityTest` (il rifiuto senza scheda, la scheda
+che va a `recordDone`), `AGymCardWrittenFromTheSheetIT` (sul database vero: la seduta finita di ieri a mezzogiorno nel fuso
+dell'atleta, lunga quanto detto, con le sei serie spuntate, una riga nello storico, la palestra in programma chiusa; la scheda
+di un altro atleta non scrive niente), `TheDisciplinesAreTilesTest.everyDisciplineChoiceIsTheTiles`; e per la revisione `ManualActivityTest.todayNeverStartsYesterday`,
+`AGymCardWrittenFromTheSheetIT.aDoubleTapWritesOneWorkout` e il carico nella prima, `ACardMadeElsewhereForgetsTheSheetTest`,
+ognuna vista rossa togliendo la sua correzione. Catture a 360 in Bento e
+Galassia: le tessere, le schede, la strada senza schede, le due strade, la corsa, «Nuova seduta», «Allenamento», la gara.

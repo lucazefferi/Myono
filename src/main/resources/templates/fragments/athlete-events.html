@@ -322,15 +322,16 @@
           la disciplina sui tipi che non la prevedono, quindi la scelta sbagliata non puo'
           salvarsi.
         */-->
-        <div data-event-sport>
-            <label th:for="${idPrefix} + 'sport'" th:text="#{event.field.sport}">Which one</label>
-            <select name="sport" th:id="${idPrefix} + 'sport'" th:attr="data-missing-message=#{event.error.sport}">
-                <option value="" th:text="#{event.sport.none}">Not one in particular</option>
-                <option th:each="s : ${T(app.myono.model.SportType).declarable()}"
-                        th:value="${s.name()}"
-                        th:selected="${chosenSport != null and chosenSport.name() == s.name()}"
-                        th:text="#{'sport.' + ${#strings.toLowerCase(s.name())}}">Running</option>
-            </select>
+        <div data-event-sport th:with="declarable=${T(app.myono.model.SportType).declarable()},
+                                         sportLabel=${idPrefix + 'sport-label'},
+                                         chosenId=${chosenSport != null} ? ${chosenSport.id()} : null"
+             th:attr="data-missing-message=#{event.error.sport}">
+            <p class="event-sport-label" th:id="${sportLabel}" th:text="#{event.field.sport}">Which one</p>
+            <!--/* Le tessere di tutte le scelte (08/12, Luca: «ovunque dove si sceglie una disciplina»; fino ad allora una
+                 tendina), con «Nessuna in particolare» per prima. Obbligatoria solo per la gara: lo scrive app.js sulle
+                 tessere quando cambia il tipo. */-->
+            <th:block th:replace="~{fragments/sport-tiles :: tiles(${declarable}, ${chosenId}, null, false, 'event.sport.none',
+                    false, ${sportLabel})}"></th:block>
         </div>
 
         <!--/*

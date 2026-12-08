@@ -4018,6 +4018,15 @@ informativo senza vendor lock-in.
 > seduta passata si cambia ancora~~ (**[v4.567]** sette giorni fa, come il coach in chat). Se l'allenamento chiude la seduta in programma di quel giorno, lo dice la conferma dopo il
 > salvataggio, con il suo nome: «Ieri c'era «Lento 6 km» in programma: è segnata fatta.». Prima l'allenamento nasceva sempre
 > adesso, e quello di ieri sera scritto stamattina contava oggi (`docs/DECISIONI.md`, 2026-11-14 (4)).
+> **[v4.748] (2026-12-08)** **In «Registra un allenamento» la disciplina sono le tessere con la foto**, quelle di «Nuovo piano»
+> (non più una tendina), e così in «Nuova seduta», nel foglio «Allenamento» di una seduta e nella disciplina di una gara: un
+> frammento solo, `fragments/sport-tiles`. Scelta la disciplina restano la sua tessera e «Cambia disciplina». **La palestra
+> chiede «Quale scheda hai fatto?»** al posto dei gruppi muscolari: le schede di palestra con esercizi, con il filtro di «Scegli
+> la scheda», e salvando la seduta nasce finita con gli esercizi, le serie e i carichi della scheda, nello storico come un
+> «Termina» (i carichi non si correggono dopo, e la scheda non ne impara niente). Senza schede, **«Carica la scheda che hai
+> fatto»**: «Scrivila a mano» o «Importala da una foto», e creata la scheda si torna nel foglio con quella scelta (entro mezz'ora,
+> una volta). Dal foglio una palestra senza scheda è rifiutata; il coach in chat la scrive ancora con la durata
+> (`docs/DECISIONI.md`, 2026-12-08 (3)).
 > **[v4.94] (2026-10-04)** **La gara e la corsa dell'orologio dello stesso giorno sono una riga**: la corsa che parte più vicino
 > all'ora della gara (entro tre ore, dello sport giusto; senza un'ora, la più lunga) è collegata da sola, e nel foglio del
 > risultato l'atleta vede quale e la può cambiare o togliere. La riga della gara porta condividi e grafici della corsa e

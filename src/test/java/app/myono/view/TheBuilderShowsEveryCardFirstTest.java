@@ -287,7 +287,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .thenReturn(Optional.of(new app.myono.service.PlanBookService.GymDaysTaken(plan, "Forza e corsa", 6)));
 
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createStarted(new PlanSaveForm(), askingFor("one", 2), null, redirect))
+        assertThat(server.controller.createStarted(new PlanSaveForm(), askingFor("one", 2), null, redirect, new org.springframework.mock.web.MockHttpSession()))
                 .isEqualTo("redirect:/plans/" + created);
         verify(server.book, never()).takeTheGymDays(any(), any());
         assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan");
@@ -295,7 +295,7 @@ class TheBuilderShowsEveryCardFirstTest {
         GymBriefForm ticked = askingFor("one", 2);
         ticked.setGymCalendar(true);
         redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createStarted(new PlanSaveForm(), ticked, null, redirect))
+        assertThat(server.controller.createStarted(new PlanSaveForm(), ticked, null, redirect, new org.springframework.mock.web.MockHttpSession()))
                 .isEqualTo("redirect:/piani/" + plan);
         assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("saved.plan.inThePlan");
     }

@@ -294,11 +294,14 @@ class TheSessionPanelIsTheSheetTest {
         for (String which : List.of("quando", "allenamento", "nota")) {
             String form = AgendaPages.element(sheet(page, which, GIOVEDI), "<form");
             assertThat(form).as(which).contains("action=\"/planned/" + GIOVEDI.id() + "\"");
+            // Una scelta a radio (le tessere della disciplina, 08/12) e' un campo: parte solo quella spuntata.
+            List<String> radios = new java.util.ArrayList<>();
             List<String> sent = Pattern.compile("<(?:input|select|textarea)\\b[^>]*>").matcher(form).results()
                     .map(MatchResult::group)
                     .filter(tag -> !Pattern.compile("(?<![\\w:-])form=\"").matcher(tag).find())
                     .flatMap(tag -> Pattern.compile("\\sname=\"([^\"]+)\"").matcher(tag).results()
-                            .map(found -> found.group(1)))
+                            .map(found -> found.group(1))
+                            .filter(name -> !tag.contains("type=\"radio\"") || !radios.contains(name) && radios.add(name)))
                     .filter(name -> !name.equals("_csrf"))
                     .sorted().toList();
             assertThat(sent).as("%s: ogni campo di edit, una volta", which).containsExactly(

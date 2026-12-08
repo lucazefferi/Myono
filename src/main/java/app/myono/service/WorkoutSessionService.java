@@ -388,6 +388,69 @@ public class WorkoutSessionService {
     }
 
     /**
+     * Una seduta di palestra già fatta, scritta da «Registra un allenamento» con la scheda che l'atleta ha fatto (08/12, Luca:
+     * <i>«Registra allenamento fa schifo per palestra [...] deve far scegliere la scheda fatta»</i>): fino ad allora la
+     * palestra scritta a mano era una riga con la durata e i gruppi muscolari, senza esercizi, e lo storico, i record e il
+     * coach non sapevano cosa si era fatto.
+     *
+     * <p>Nasce chiusa: gli esercizi e le serie della scheda, tutte spuntate con i loro carichi, dall'inizio per la durata. Il
+     * giorno e la durata li ha già controllati il foglio ({@code ManualActivityService}). Entra nello storico come un
+     * «Termina» ({@link InAppWorkoutHistory#record}), quindi chiude la seduta in programma di quel giorno e si unisce a un
+     * orologio che l'ha registrata.
+     *
+     * <p><b>La scheda non impara niente</b>: né i carichi, né il prossimo aumento. I numeri sono quelli della scheda, non
+     * scritti dall'atleta serie per serie, e un aumento calcolato su numeri che nessuno ha confermato sarebbe un aumento
+     * inventato. I record e l'andamento degli esercizi invece li leggono, come leggono ogni seduta finita: l'atleta ha detto
+     * di aver fatto quella scheda. Non c'è il controllo «un allenamento alla volta»: questa seduta non resta aperta. Il tetto
+     * delle sedute del giorno sì ({@link WorkoutStarts}), perché copia le righe della scheda come «Esegui».
+     *
+     * <p><b>Un doppio tocco su «Salva» scrive una seduta sola</b>: la scheda si tiene fino alla fine della transazione, e una
+     * seduta finita della stessa scheda nata nell'ultimo {@link #A_DOUBLE_TAP} è la risposta anche per la seconda richiesta.
+     *
+     * @param start quando è cominciata: lo decide chi scrive ({@code ManualActivityService}), nel giorno che l'atleta ha scelto
+     * @param end   quando è finita
+     * @return la seduta scritta, o perché non c'è: una scheda non dell'atleta, non di palestra o vuota, o il tetto
+     */
+    @Transactional
+    public WorkoutStart recordDone(UUID userId, UUID planId, Instant start, Instant end) {
+        Optional<TrainingPlan> found = plans.lockByIdAndUserId(planId, userId)
+                .filter(plan -> plan.getSport() == SportType.STRENGTH);
+        if (found.isEmpty()) {
+            return WorkoutStart.noSuchPlan();
+        }
+        TrainingPlan plan = found.get();
+        if (plan.getExercises().isEmpty()) {
+            return WorkoutStart.emptyPlan();
+        }
+        Instant now = Instant.now();
+        Optional<UUID> justWritten = sessions.doneFromPlanSince(userId, planId, now.minus(A_DOUBLE_TAP));
+        if (justWritten.isPresent()) {
+            return WorkoutStart.started(justWritten.get());
+        }
+        Instant from = start;
+        WorkoutSession session = new WorkoutSession(ids.newId(), userId, plan.getId(), plan.getName());
+        plan.getExercises().forEach(exercise -> {
+            WorkoutExerciseLog done = session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
+            done.linkToCatalog(exercise.getCatalogId());
+            exercise.getSets().forEach(set -> done.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
+                    set.getRestSeconds(), set.getRestUpToSeconds()));
+            done.getSets().forEach(WorkoutSetLog::toggle);
+            done.conclude(now);
+        });
+        session.moveTo(from);
+        session.finishAt(end, now);
+        WorkoutStart written = saved(userId, session);
+        if (written.started()) {
+            history.record(userId, session);
+            log.info("Gym workout {} written as done from plan {} for user {}", session.getId(), planId, userId);
+        }
+        return written;
+    }
+
+    /** Quanto dopo il primo «Salva» un secondo, con la stessa scheda, è lo stesso tocco ripetuto ({@link #recordDone}). */
+    static final java.time.Duration A_DOUBLE_TAP = java.time.Duration.ofMinutes(1);
+
+    /**
      * «Palestra libera» (14/11, da un tester: <i>«ogni tanto mi alleno con il coach, sarebbe bello avere la possibilità di
      * scrivere l'allenamento mentre lo faccio, come quando scrivi le rep mentre esegui la scheda ma senza la scheda già
      * impostata»</i>): una seduta di palestra senza scheda, vuota, che si riempie con «Aggiungi un esercizio» come quella di

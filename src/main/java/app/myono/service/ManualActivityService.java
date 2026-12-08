@@ -165,9 +165,25 @@ public class ManualActivityService {
     }
 
     /**
+     * Quello che scrive il foglio «Registra un allenamento»: dall'08/12 la palestra vuole la scheda fatta, e senza scheda il
+     * foglio non ha il salva (mostra «Carica la scheda che hai fatto»). Un invio senza - una pagina aperta prima del
+     * rilascio, o fatta a mano - si rifiuta con la frase; il coach in chat scrive ancora una palestra senza scheda, da
+     * {@link #record}.
+     */
+    @Transactional
+    public Recorded recordFromTheSheet(UUID userId, ManualActivityForm form) {
+        if (form != null && sportOf(form.sport()) == SportType.STRENGTH && form.plan().isEmpty()) {
+            return Recorded.refused("manual.error.card");
+        }
+        return record(userId, form);
+    }
+
+    /**
      * Records one session and hands back what it worked out about it: today or up to {@link #DAYS_BACK} days back, from
      * the sheet and from the coach in the chat. The coach checks the day already when it proposes, and says so with its
-     * sentence; it is checked again here, because the «si'» comes later.
+     * sentence; it is checked again here, because the «si'» comes later. A gym session with the card that was done (the
+     * sheet, since 08/12) becomes that card's workout ({@link #recordTheCard}); without one it is a row with the duration
+     * and the muscle groups, as the coach writes it.
      *
      * @return a {@link Recorded} carrying the refusal to show, or the figures the session yielded and the planned
      *         session it ticked off
@@ -191,6 +207,12 @@ public class ManualActivityService {
         Integer durationSeconds = form.totalSeconds();
         if (durationSeconds == null || durationSeconds <= 0 || durationSeconds > MAX_SECONDS) {
             return Recorded.refused("manual.error.duration");
+        }
+
+        // La palestra con la scheda fatta (08/12): la sua seduta, con gli esercizi e le serie, e non una riga con la durata.
+        java.util.Optional<UUID> card = sport == SportType.STRENGTH ? form.plan() : java.util.Optional.empty();
+        if (card.isPresent()) {
+            return recordTheCard(userId, card.get(), day, today, zone, durationSeconds);
         }
 
         BigDecimal km = null;
@@ -271,6 +293,70 @@ public class ManualActivityService {
         log.info("Recorded a manual {} activity for user {}{}", sport.id(), userId,
                 merged == null ? "" : " (merged into an activity already on file)");
         return Recorded.saved(cost, tickedBy(userId, kept, day, today), inLastWeek(day, today));
+    }
+
+    /**
+     * Una palestra fatta con una scheda, dal foglio (08/12): la seduta la scrive {@link WorkoutSessionService#recordDone},
+     * con gli esercizi e le serie della scheda, ed entra nello storico come un «Termina»; da lì le calorie e la seduta in
+     * programma che ha chiuso, per la conferma. Se un orologio aveva già lo stesso allenamento, la seduta si è unita a lui e
+     * la riga di Myono non c'è: la conferma dice solo «registrato».
+     *
+     * <p><b>Il carico di allenamento è quello della palestra scritta a mano</b> ({@link ManualEffort}, dalla durata): una
+     * seduta di «Termina» non ne ha uno, e senza la palestra registrata dal foglio non muoveva più la prontezza, come
+     * prima della palestra a mano con il carico (revisione dell'08/12). Solo dove la riga non ne ha già uno: un orologio
+     * unito porta il suo.
+     */
+    private Recorded recordTheCard(UUID userId, UUID planId, LocalDate day, LocalDate today, ZoneId zone, int seconds) {
+        Instant[] span = cardSpan(day, today, zone, seconds, Instant.now());
+        app.myono.dto.WorkoutStart written = gymSessions.getObject().recordDone(userId, planId, span[0], span[1]);
+        if (!written.started()) {
+            return Recorded.refused(written.refusalKey() != null ? written.refusalKey() : "manual.error.card");
+        }
+        java.util.Optional<Activity> row = activities.findByUserIdAndSourceAndExternalId(userId, Activity.SOURCE_IN_APP,
+                written.sessionId().toString());
+        ManualEffort.Effort load = effort.of(SportType.STRENGTH, null, seconds, profileOf(userId), null);
+        row.filter(activity -> activity.getTrainingLoad() == null && load.trainingLoad() != null).ifPresent(activity -> {
+            activity.setTrainingLoad(BigDecimal.valueOf(load.trainingLoad()).setScale(1, RoundingMode.HALF_UP));
+            activities.save(activity);
+        });
+        ManualEffort.Effort cost = new ManualEffort.Effort(null, row.map(Activity::getCalories).orElse(null),
+                load.trainingLoad());
+        Ticked ticked = row.map(activity -> tickedBy(userId, activity.getId(), day, today)).orElse(null);
+        return Recorded.saved(cost, ticked, inLastWeek(day, today));
+    }
+
+    /**
+     * Quando cominciò e finì la palestra di una scheda, dentro al giorno scelto. Un giorno passato a mezzogiorno, come
+     * {@link #startOf}. Oggi finita adesso e cominciata quanto è durata prima; ma mai prima della mezzanotte di oggi: alle
+     * 00:30 un'ora scritta per «Oggi» cominciava ieri sera, contava nel giorno prima e chiudeva la sua seduta in programma
+     * (revisione dell'08/12). Lì comincia a mezzanotte e dura quanto detto, anche se finisce dopo adesso, come la palestra a
+     * mano, che comincia adesso.
+     *
+     * @return l'inizio e la fine
+     */
+    static Instant[] cardSpan(LocalDate day, LocalDate today, ZoneId zone, int seconds, Instant now) {
+        if (!day.equals(today)) {
+            Instant noon = startOf(day, today, zone);
+            return new Instant[] {noon, noon.plusSeconds(seconds)};
+        }
+        Instant midnight = today.atStartOfDay(zone).toInstant();
+        Instant start = now.minusSeconds(seconds);
+        if (start.isBefore(midnight)) {
+            return new Instant[] {midnight, midnight.plusSeconds(seconds)};
+        }
+        return new Instant[] {start, now};
+    }
+
+    /**
+     * Chi scrive la seduta di una scheda: dato da Spring dopo il costruttore, e letto solo quando serve. Il servizio delle
+     * sedute sta sopra al coach, e il coach in chat scrive allenamenti da qui ({@code CoachGestures}): dal costruttore
+     * sarebbe un cerchio fra bean (src/main/java/CLAUDE.md).
+     */
+    private org.springframework.beans.factory.ObjectProvider<WorkoutSessionService> gymSessions;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setGymSessions(org.springframework.beans.factory.ObjectProvider<WorkoutSessionService> gymSessions) {
+        this.gymSessions = gymSessions;
     }
 
     /**

@@ -32,16 +32,19 @@ import app.myono.model.SorenessArea;
  *
  * @param distanceKm whole kilometres, as chosen
  * @param distanceM  the remainder in metres, in steps of one hundred
- * @param areas      the muscle groups ticked, never null: a run sends none, and a null list was a
- *                   {@code contains} on nothing when the refused sheet was drawn again
+ * @param areas      the muscle groups, never null: only the coach in the chat sends them since 08/12, when the sheet
+ *                   began asking for the card instead
  * @param when       {@link #TODAY}, {@link #YESTERDAY} o {@link #ANOTHER_DAY}; assente vuol dire oggi
  * @param day        il giorno del calendario, {@code 2026-11-12}, letto solo con {@link #ANOTHER_DAY}
+ * @param planId     la scheda di palestra fatta, dal foglio (08/12): l'allenamento diventa la sua seduta, con gli esercizi
+ *                   e le serie ({@code WorkoutSessionService.recordDone}); che sia dell'atleta lo dice la query
  */
 public record ManualActivityForm(
         String sport, String distanceKm, String distanceM,
         /** Le ore, dove ce ne sono: la durata si batte in tre caselle, ore minuti secondi. */
         String durationH, String durationMin, String durationSec,
-        List<String> areas, String description, String when, String day) implements java.io.Serializable {
+        List<String> areas, String description, String when, String day, String planId)
+        implements java.io.Serializable {
 
     /** Le tre pastiglie di «Quando», con i valori che mandano. */
     public static final String TODAY = "TODAY";
@@ -58,6 +61,15 @@ public record ManualActivityForm(
     public ManualActivityForm(String sport, String distanceKm, String distanceM, String durationH,
             String durationMin, String durationSec, List<String> areas, String description) {
         this(sport, distanceKm, distanceM, durationH, durationMin, durationSec, areas, description, null, null);
+    }
+
+    /**
+     * Senza la scheda: il coach in chat, che scrive una palestra con i gruppi muscolari, e le prove. La scheda la manda solo
+     * il foglio (08/12).
+     */
+    public ManualActivityForm(String sport, String distanceKm, String distanceM, String durationH,
+            String durationMin, String durationSec, List<String> areas, String description, String when, String day) {
+        this(sport, distanceKm, distanceM, durationH, durationMin, durationSec, areas, description, when, day, null);
     }
 
     /**
@@ -86,7 +98,8 @@ public record ManualActivityForm(
         return new ManualActivityForm(cut(sport, BOX), cut(distanceKm, BOX), cut(distanceM, BOX),
                 cut(durationH, BOX), cut(durationMin, BOX), cut(durationSec, BOX),
                 areas.stream().filter(KNOWN_AREAS::contains).distinct().toList(),
-                cut(description, TextLimits.MANUAL_ACTIVITY_DESCRIPTION), cut(when, BOX), cut(day, A_DATE));
+                cut(description, TextLimits.MANUAL_ACTIVITY_DESCRIPTION), cut(when, BOX), cut(day, A_DATE),
+                planOrNull());
     }
 
     /**
@@ -139,9 +152,26 @@ public record ManualActivityForm(
         return String.valueOf(value).equals(strip(distanceM));
     }
 
-    /** Se questa zona era spuntata. */
-    public boolean ticked(String area) {
-        return areas.contains(area);
+    /** La scheda scelta, se è un id; un testo che non lo è vale come nessuna scheda. */
+    public java.util.Optional<java.util.UUID> plan() {
+        if (planId == null || planId.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        try {
+            return java.util.Optional.of(java.util.UUID.fromString(planId.strip()));
+        } catch (IllegalArgumentException notAnId) {
+            return java.util.Optional.empty();
+        }
+    }
+
+    /** Se è questa la scheda scelta: il foglio che torna dopo un rifiuto, o dalla scheda appena caricata, la tiene. */
+    public boolean chosePlan(java.util.UUID id) {
+        return plan().map(id::equals).orElse(false);
+    }
+
+    /** Per il flash: l'id com'è, o niente. */
+    private String planOrNull() {
+        return plan().map(java.util.UUID::toString).orElse(null);
     }
 
     private static String strip(String typed) {

@@ -125,8 +125,19 @@ class AFormSendsWhatItsHandlerReadsTest {
         Set<String> sent = Stream.concat(FIELD.matcher(form).results(),
                         DURATION_BOX.matcher(form).results())
                 .map(found -> found.group(1))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(java.util.HashSet::new));
 
+        // Le tessere della disciplina (08/12) sono un frammento di un altro file, fragments/sport-tiles: il modulo che le
+        // include manda «sport», le radio di quel frammento.
+        if (form.contains("fragments/sport-tiles :: tiles(")) {
+            sent.add("sport");
+        }
+        // Le schede della palestra (08/12) arrivano dentro al modulo del foglio dopo, dal frammento «cards» dello stesso file
+        // (GET /activities/manual/schede, dentro data-manual-cards): i loro campi sono del modulo.
+        if (pair.controller() == ManualActivityController.class) {
+            String cards = template.substring(template.indexOf("th:fragment=\"cards\""));
+            FIELD.matcher(cards).results().map(found -> found.group(1)).forEach(sent::add);
+        }
         Set<String> read = new java.util.HashSet<>(readBy(pair.controller(), pair.handler()));
         // I campi del risultato li legge la correzione di una data solo con «withResult» (26/10, un salva solo nel
         // foglio di una gara gia' fatta): un modulo che non lo manda - la piega della correzione nello storico - non li

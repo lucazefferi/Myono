@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  Le tessere della disciplina, dove si sceglie una disciplina (08/12, Luca: «devi mettere scelta della disciplina con i box
+  con le immagini come in creazione nuova scheda. ovunque dove si sceglie una disciplina»).
+
+  Sono quelle di «Nuovo piano» (.plan-tile, la foto per data-sport: src/main/resources/CLAUDE.md, «una tessera sola, uguale
+  ovunque»), radio con il nome sport: un frammento solo, perché la stessa scelta scritta in quattro posti è quattro
+  scelte che si allontanano. Lo usano «Registra un allenamento», «Nuova seduta», il foglio «Allenamento» di una seduta e la
+  disciplina di una gara.
+
+  sports      le discipline da offrire, nell'ordine
+  chosen      il valore scelto (SportType.id()), o null: nessuna tessera spuntata
+  first       la disciplina fuori dall'elenco che la cosa ha già (una pedalata di prima), o null: la sua tessera viene per
+              prima, o la scelta si perderebbe - spostare la seduta di giorno la farebbe diventare una corsa
+  other       con la tessera «Altro» (OTHER), lo sport scritto col suo nome
+  none        la chiave della tessera «nessuna in particolare» (valore vuoto), o null
+  required    se una scelta serve: il browser la chiede, e la frase sta sopra le tessere (data-invalid-above)
+  labelledBy  l'id dell'etichetta del gruppo
+
+  T(...) non si scrive negli argomenti (src/main/resources/templates/CLAUDE.md): chi la include calcola l'elenco con th:with.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<th:block th:fragment="tiles(sports, chosen, first, other, none, required, labelledBy)">
+<div class="plan-tiles sport-tiles" role="radiogroup" data-invalid-above th:attr="aria-labelledby=${labelledBy}">
+    <div class="plan-tile-cell" th:if="${none != null}">
+        <label class="plan-tile" data-sport="none">
+            <input type="radio" name="sport" value="" th:checked="${chosen == null or chosen == ''}">
+            <span class="plan-tile-name" th:text="#{${none}}">None in particular</span>
+            <span class="plan-tile-check" aria-hidden="true"></span>
+        </label>
+    </div>
+    <div class="plan-tile-cell" th:if="${first != null}">
+        <label class="plan-tile" th:attr="data-sport=${first.name().toLowerCase()}">
+            <input type="radio" name="sport" th:value="${first.id()}" th:required="${required}"
+                   th:checked="${chosen != null and chosen == first.id()}">
+            <span class="plan-tile-name" th:text="#{'sport.' + ${first.name().toLowerCase()}}">Cycling</span>
+            <span class="plan-tile-check" aria-hidden="true"></span>
+        </label>
+    </div>
+    <div class="plan-tile-cell" th:each="sport : ${sports}">
+        <label class="plan-tile" th:attr="data-sport=${sport.name().toLowerCase()}">
+            <input type="radio" name="sport" th:value="${sport.id()}" th:required="${required}"
+                   th:checked="${chosen != null and chosen == sport.id()}">
+            <span class="plan-tile-name" th:text="#{'sport.' + ${sport.name().toLowerCase()}}">Running</span>
+            <span class="plan-tile-check" aria-hidden="true"></span>
+        </label>
+    </div>
+    <div class="plan-tile-cell" th:if="${other}">
+        <label class="plan-tile" data-sport="other">
+            <input type="radio" name="sport" value="OTHER" th:required="${required}"
+                   th:checked="${chosen != null and chosen == 'OTHER'}">
+            <span class="plan-tile-name" th:text="#{sport.other}">Other</span>
+            <span class="plan-tile-check" aria-hidden="true"></span>
+        </label>
+    </div>
+</div>
+</th:block>
+</body>
+</html>

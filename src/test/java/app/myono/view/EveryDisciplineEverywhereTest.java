@@ -46,7 +46,9 @@ class EveryDisciplineEverywhereTest {
         Set<String> distance = new TreeSet<>();
         SportType.declarable().stream().filter(SportType::isDistanceBased).forEach(s -> distance.add(s.name()));
         assertThat(asked).as("il server rifiuta una disciplina a distanza senza distanza").isEqualTo(distance);
-        assertThat(sheet).contains("th:each=\"choice : ${T(app.myono.model.SportType).declarable()}\"");
+        assertThat(sheet).as("le tessere offrono le dichiarabili")
+                .contains("th:with=\"declarable=${T(app.myono.model.SportType).declarable()}\"")
+                .contains("fragments/sport-tiles :: tiles(${declarable},");
     }
 
     @Test

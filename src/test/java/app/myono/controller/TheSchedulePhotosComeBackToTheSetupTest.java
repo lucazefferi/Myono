@@ -82,10 +82,10 @@ class TheSchedulePhotosComeBackToTheSetupTest {
         when(server.plans.createStarted(eq(GymPages.ATHLETE), any())).thenReturn(Optional.of(created));
 
         assertThat(server.controller.createStarted(new PlanSaveForm(), new GymBriefForm(), 2,
-                new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/plan?giorni=2#giorni-scheda");
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpSession())).isEqualTo("redirect:/welcome/plan?giorni=2#giorni-scheda");
         assertThat(server.controller.createStarted(new PlanSaveForm(), new GymBriefForm(), null,
-                new RedirectAttributesModelMap())).isEqualTo("redirect:/plans/" + created);
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpSession())).isEqualTo("redirect:/plans/" + created);
         assertThat(server.controller.createStarted(new PlanSaveForm(), new GymBriefForm(), 99,
-                new RedirectAttributesModelMap())).isEqualTo("redirect:/plans/" + created);
+                new RedirectAttributesModelMap(), new org.springframework.mock.web.MockHttpSession())).isEqualTo("redirect:/plans/" + created);
     }
 }

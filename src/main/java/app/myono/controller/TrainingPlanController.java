@@ -812,6 +812,7 @@ public class TrainingPlanController {
             return "redirect:/plans/new?strada=coach";
         }
         session.removeAttribute(BUILDER_PROPOSAL);
+        ManualActivityController.forgetTheSheet(session);
         if (gym.isGymCalendar()) {
             return toThePlan(userId, created.ids(), proposal.brief().times(), true, redirect);
         }
@@ -824,24 +825,32 @@ public class TrainingPlanController {
      *
      * <p>Dal builder (04/10) la casella «Mettila anche in calendario» c'e' sotto una proposta di Myono; dal 03/11 la porta
      * nel piano dell'atleta ({@link #toThePlan}), e le volte a settimana sono quelle dei passi prima, che stanno nello
-     * stesso modulo.
+     * stesso modulo. Dall'08/12 una scheda caricata da «Registra un allenamento» torna al foglio, scelta
+     * ({@link ManualActivityController#backAfterACard}).
      */
     @PostMapping("/plans/new")
     public String createStarted(
             @ModelAttribute PlanSaveForm form,
             @ModelAttribute("gymForm") GymBriefForm gym,
             @RequestParam(name = "ritornoGiorni", required = false) Integer ritornoGiorni,
-            RedirectAttributes redirect) {
+            RedirectAttributes redirect, HttpSession session) {
         UUID userId = currentUser.get().id();
         Integer welcome = welcomeDays(ritornoGiorni);
         return plans.createStarted(userId, form)
                 .map(id -> {
                     if (welcome != null) {
+                        ManualActivityController.forgetTheSheet(session);
                         return "redirect:/welcome/plan?giorni=" + welcome + "#giorni-scheda";
                     }
                     GymBrief brief = gym.isGymCalendar() ? gym.read().brief() : null;
                     if (brief != null) {
+                        ManualActivityController.forgetTheSheet(session);
                         return toThePlan(userId, List.of(id), brief.times(), false, redirect);
+                    }
+                    // Caricata da «Registra un allenamento» (08/12): si torna al foglio, con questa scheda scelta.
+                    Optional<String> sheet = ManualActivityController.backAfterACard(session, id, redirect);
+                    if (sheet.isPresent()) {
+                        return "redirect:" + sheet.get();
                     }
                     redirect.addFlashAttribute("savedKey", "saved.plan");
                     return "redirect:/plans/" + id;

@@ -93,4 +93,32 @@ class TheDisciplinesAreTilesTest {
         // I 64 punti della tessera li chiede alla cascata TheDisciplineTileIs64Test: letti da questa regola, una
         // regola scritta dopo li riportava a 40 con la prova verde (verifiche del taglio 10, C4).
     }
+
+    /**
+     * <b>Dove si sceglie una disciplina, le tessere</b> (08/12, Luca: «devi mettere scelta della disciplina con i box con le
+     * immagini come in creazione nuova scheda. ovunque dove si sceglie una disciplina»). Erano una tendina in «Registra un
+     * allenamento», nel foglio «Allenamento» di una seduta e nella gara, e pastiglie con la sagoma in «Nuova seduta»: ora
+     * un frammento solo, fragments/sport-tiles, e nessun modulo sceglie lo sport in un altro modo.
+     */
+    @Test
+    @DisplayName("nessuna tendina e nessuna pastiglia sceglie lo sport: le tessere di fragments/sport-tiles, ovunque")
+    void everyDisciplineChoiceIsTheTiles() throws IOException {
+        Pattern ownChoice = Pattern.compile("<select\\b[^>]*\\bname=\"sport\"|<input\\b[^>]*type=\"radio\"[^>]*\\bname=\"sport\"");
+        java.util.List<String> elsewhere = new java.util.ArrayList<>();
+        java.util.List<String> users = new java.util.ArrayList<>();
+        try (var files = Files.walk(Path.of("src/main/resources/templates"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".html")).toList()) {
+                String text = Files.readString(file, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+                if (file.endsWith("sport-tiles.html")) continue;
+                if (ownChoice.matcher(text).find()) elsewhere.add(file.toString());
+                if (text.contains("fragments/sport-tiles :: tiles(")) users.add(file.getFileName().toString());
+            }
+        }
+        assertThat(elsewhere).as("una scelta dello sport fatta a mano").isEmpty();
+        assertThat(users).as("le quattro scelte").contains("manual-activity.html", "planned.html", "planned-actions.html",
+                "athlete-events.html");
+        assertThat(Pattern.compile(ownChoice.pattern()).matcher(
+                "<select name=\"sport\" id=\"x\"> <input type=\"radio\" name=\"sport\" value=\"RUNNING\">")
+                .results().count()).as("la guardia vede tutte e due le forme").isEqualTo(2);
+    }
 }

@@ -602,4 +602,90 @@ class ManualActivityTest {
         assertThat(run.getDurationSeconds()).isEqualTo(54 * 60 + 40);
         assertThat(run.getAvgPaceSecondsPerKm()).isEqualByComparingTo("328.0");
     }
+
+    /** La palestra dal foglio con la scheda detta (08/12), ieri, un'ora. */
+    private static ManualActivityForm gymWith(UUID plan) {
+        return new ManualActivityForm("STRENGTH", null, null, "1", "0", "0", null, null, ManualActivityForm.YESTERDAY, null,
+                plan == null ? null : plan.toString());
+    }
+
+    /** Il servizio con chi scrive la seduta di una scheda, finto. */
+    private WorkoutSessionService gymSessionsReturning(app.myono.dto.WorkoutStart answer) {
+        WorkoutSessionService gym = mock(WorkoutSessionService.class);
+        when(gym.recordDone(any(), any(), any(), any())).thenReturn(answer);
+        @SuppressWarnings("unchecked")
+        org.springframework.beans.factory.ObjectProvider<WorkoutSessionService> provider =
+                mock(org.springframework.beans.factory.ObjectProvider.class);
+        when(provider.getObject()).thenReturn(gym);
+        service.setGymSessions(provider);
+        return gym;
+    }
+
+    /**
+     * <b>La palestra dal foglio si registra con la scheda fatta</b> (08/12, Luca: «Registra allenamento fa schifo per
+     * palestra [...] deve far scegliere la scheda fatta»). Fino ad allora erano la durata e i gruppi muscolari, e lo storico
+     * non sapeva cosa si era fatto: ora è la seduta della scheda, scritta da chi scrive le sedute, all'ora del giorno detto
+     * e lunga quanto detto - e nessuna riga «a mano» accanto.
+     */
+    @Test
+    @DisplayName("la palestra con una scheda diventa la seduta di quella scheda, ieri a mezzogiorno, per la durata detta")
+    void aGymSessionIsTheCardThatWasDone() {
+        UUID plan = UUID.randomUUID();
+        UUID session = UUID.randomUUID();
+        WorkoutSessionService gym = gymSessionsReturning(app.myono.dto.WorkoutStart.started(session));
+
+        LocalDate before = LocalDate.now(ROME);
+        assertThat(service.recordFromTheSheet(athlete, gymWith(plan)).isSaved()).isTrue();
+
+        ArgumentCaptor<java.time.Instant> start = ArgumentCaptor.forClass(java.time.Instant.class);
+        ArgumentCaptor<java.time.Instant> end = ArgumentCaptor.forClass(java.time.Instant.class);
+        verify(gym).recordDone(org.mockito.ArgumentMatchers.eq(athlete), org.mockito.ArgumentMatchers.eq(plan),
+                start.capture(), end.capture());
+        assertThat(java.time.Duration.between(start.getValue(), end.getValue())).isEqualTo(java.time.Duration.ofHours(1));
+        assertThat(start.getValue().atZone(ROME).toLocalTime()).isEqualTo(LocalTime.NOON);
+        assertThat(start.getValue().atZone(ROME).toLocalDate()).isIn(before.minusDays(1), before.minusDays(2));
+        verify(activities, never()).save(any());
+        verify(activities).findByUserIdAndSourceAndExternalId(athlete, Activity.SOURCE_IN_APP, session.toString());
+    }
+
+    /**
+     * <b>«Oggi» resta oggi</b> (revisione dell'08/12): alle 00:30 un'ora scritta per oggi cominciava alle 23:30 di ieri, e
+     * contava nel giorno prima, con la sua seduta in programma. Comincia a mezzanotte, e dura quanto detto.
+     */
+    @Test
+    @DisplayName("la palestra di oggi finisce adesso, ma non comincia mai prima della mezzanotte di oggi")
+    void todayNeverStartsYesterday() {
+        LocalDate today = LocalDate.of(2026, 12, 8);
+        java.time.Instant midnight = today.atStartOfDay(ROME).toInstant();
+        java.time.Instant halfPastMidnight = midnight.plusSeconds(30 * 60);
+
+        java.time.Instant[] early = ManualActivityService.cardSpan(today, today, ROME, 3600, halfPastMidnight);
+        assertThat(early[0]).isEqualTo(midnight);
+        assertThat(early[1]).isEqualTo(midnight.plusSeconds(3600));
+
+        java.time.Instant evening = today.atTime(19, 0).atZone(ROME).toInstant();
+        java.time.Instant[] late = ManualActivityService.cardSpan(today, today, ROME, 3600, evening);
+        assertThat(late[0]).isEqualTo(evening.minusSeconds(3600));
+        assertThat(late[1]).isEqualTo(evening);
+    }
+
+    @Test
+    @DisplayName("la palestra dal foglio senza una scheda è rifiutata con la frase, e niente si scrive")
+    void aGymSessionFromTheSheetNeedsACard() {
+        WorkoutSessionService gym = gymSessionsReturning(app.myono.dto.WorkoutStart.started(UUID.randomUUID()));
+
+        assertThat(service.recordFromTheSheet(athlete, gymWith(null)).errorKey()).isEqualTo("manual.error.card");
+        assertThat(service.recordFromTheSheet(athlete, new ManualActivityForm("STRENGTH", null, null, "1", "0", "0", null,
+                null, ManualActivityForm.TODAY, null, "non-un-id")).errorKey()).isEqualTo("manual.error.card");
+        verify(gym, never()).recordDone(any(), any(), any(), any());
+        verify(activities, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("una scheda che non c'è più, o vuota, torna con la frase di chi scrive le sedute")
+    void aCardThatCannotBeRecordedSaysWhy() {
+        gymSessionsReturning(app.myono.dto.WorkoutStart.emptyPlan());
+        assertThat(service.recordFromTheSheet(athlete, gymWith(UUID.randomUUID())).isSaved()).isFalse();
+        verify(activities, never()).save(any());
+    }
 }

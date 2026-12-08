@@ -505,35 +505,25 @@
   era stato scritto, dopo un rifiuto; altrimenti i valori della seduta.
 */-->
 <th:block th:fragment="workoutFields(entry, sports, plans, scritto)">
+        <!--/*
+          La disciplina con le tessere (08/12, Luca: «ovunque dove si sceglie una disciplina»; fino ad allora una tendina),
+          dal frammento di tutte le scelte. La disciplina che la seduta ha gia', quando non e' fra quelle che si possono
+          scegliere oggi, ha la sua tessera per prima: senza, una pedalata - scritta prima che la lista si restringesse, o
+          accettata da una settimana del coach - si aprirebbe senza scelta, e spostarla di giorno la trasformerebbe in
+          un'altra cosa senza che nessuno lo abbia chiesto. «Altro», lo sport scritto col suo nome (08/11): anche una corsa si
+          cambia in motocross; una seduta che e' gia' «Altro» ha la sua tessera per prima.
+        */-->
+        <th:block th:with="sportLabel=${'sport-label-' + entry.id()},
+                           firstSport=${sports.contains(entry.sport())} ? null : ${entry.sport()},
+                           chosenSport=${scritto != null} ? ${scritto.sport()} : ${entry.sport().id()},
+                           withOther=${entry.sport().name() != 'OTHER'}">
+        <div class="planned-sport-tiles">
+            <p class="planned-sport-label" th:id="${sportLabel}" th:text="#{planned.field.sport}">Discipline</p>
+            <th:block th:replace="~{fragments/sport-tiles :: tiles(${sports}, ${chosenSport}, ${firstSport}, ${withOther}, null,
+                    true, ${sportLabel})}"></th:block>
+        </div>
+        </th:block>
         <div class="planned-row">
-            <span class="planned-field">
-                <label th:for="'sport-' + ${entry.id()}"
-                       th:text="#{planned.field.sport}">Discipline</label>
-                <select th:id="'sport-' + ${entry.id()}" name="sport" required>
-                    <!--/*
-                      La disciplina che la seduta ha gia', quando non e' fra le tre che
-                      si possono scegliere oggi.
-
-                      Senza questa riga una pedalata - scritta prima che la lista si
-                      restringesse, oppure accettata da una settimana del coach - si
-                      aprirebbe su una tendina che non la contiene: il browser
-                      selezionerebbe la prima voce e spostarla di giorno la
-                      trasformerebbe in una corsa senza che nessuno lo abbia chiesto.
-                    */-->
-                    <option th:if="${!sports.contains(entry.sport())}"
-                            th:selected="${scritto == null or entry.sport().id().equals(scritto.sport())}"
-                            th:value="${entry.sport().id()}"
-                            th:text="#{'sport.' + ${entry.sport().name().toLowerCase()}}">Cycling</option>
-                    <option th:each="choice : ${sports}" th:value="${choice.id()}"
-                            th:selected="${scritto != null} ? ${choice.id().equals(scritto.sport())} : ${choice == entry.sport()}"
-                            th:text="#{'sport.' + ${choice.name().toLowerCase()}}">Running</option>
-                    <!--/* «Altro», lo sport scritto col suo nome (08/11): anche una corsa si cambia in motocross. Una seduta che e'
-                         gia' «Altro» ha la sua voce qui sopra, la riga della disciplina che c'e'. */-->
-                    <option th:if="${entry.sport().name() != 'OTHER'}" value="OTHER"
-                            th:selected="${scritto != null and 'OTHER'.equals(scritto.sport())}"
-                            th:text="#{sport.other}">Other</option>
-                </select>
-            </span>
             <!--/* Il nome di «Altro», solo per lei (app.js, «I campi della disciplina»): si corregge dove si sceglie lo sport. */-->
             <span class="planned-field asked-field" data-asked-by="OTHER">
                 <label th:for="'sport-name-' + ${entry.id()}" th:text="#{planned.field.sportName}">Which sport is it?</label>
