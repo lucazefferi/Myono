@@ -228,7 +228,10 @@ class TheHomeHoldsTheMonitorTest {
         // E lo storico (30/10) dice da quale pagina viene: il suo «da» è la pagina.
         // E dal 04/11 il segno della home (`data-on-home`), che le da' la cornice della carta sola.
         return markup.replace(" data-on-home=\"si\"", "").replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
-                .replace("\"/dashboard#", "\"/diet#").replace("storico?da=home", "storico?da=diet");
+                .replace("\"/dashboard#", "\"/diet#").replace("storico?da=home", "storico?da=diet")
+                // E dall'08/12 il livello del titolo dei pasti (revisione di accessibilita'): sulla home sta sotto l'h2 della carta,
+                // su /diet sotto l'h1 della pagina, e li' si legge di secondo livello.
+                .replace("<h3 class=\"nutrition-meals-h\">", "<h3 class=\"nutrition-meals-h\" aria-level=\"2\">");
     }
 
     /** Senza il rientro delle righe: lo stesso frammento incluso a due profondita' diverse. */

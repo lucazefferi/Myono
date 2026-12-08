@@ -1313,6 +1313,9 @@ p.lp-install__soon {
 .lp-legal-nav .lp-btn { display: inline-flex; }
 .lp-legal .lp-wrap { max-width: 760px; }
 .lp-legal h1 { margin: 4px 0 16px; }
+/* I collegamenti dentro il testo sottolineati (08/12, revisione di accessibilita'): il rosa sul grigio del testo fa 2,7 a 1, e
+   il colore da solo non bastava a dire che quella parola si tocca. */
+.lp-legal p a, .lp-legal li a, .lp-legal td a { text-decoration: underline; text-underline-offset: 2px; }
 .lp-legal h2 {
   margin: 40px 0 16px;
   font-size: clamp(20px, 3vw, 25px);
