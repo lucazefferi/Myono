@@ -365,7 +365,7 @@ test('the microphone is asked by Android the first time, and never through the o
 test('the phone stops listening and speaking when the page changes, the app goes behind or closes', () => {
   const navigation = kotlin.slice(kotlin.indexOf('override fun shouldOverrideLoad'), kotlin.indexOf('@PluginMethod'));
   assert.match(navigation, /voice\?\.quiet\(\)/);
-  assert.match(kotlin, /override fun handleOnPause\(\) \{ voice\?\.quiet\(\) \}/);
+  assert.match(kotlin, /override fun handleOnPause\(\) \{[^}]*voice\?\.quiet\(\)/);
   assert.match(kotlin, /override fun handleOnDestroy\(\) \{[^}]*voice\?\.shutdown\(\)/);
 });
 
