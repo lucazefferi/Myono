@@ -126,11 +126,12 @@ function storage() {
 }
 
 /* Loads a page with the module; the phone's 30 seconds pass in 5 ms. */
-async function openAPage(localStorage, { phone, signedIn = true, consentsJustOn = false, switchOn = true }) {
+async function openAPage(localStorage, { phone, signedIn = true, consentsJustOn = false, switchOn = true,
+  path = '/dashboard', visibility = 'visible' }) {
   const sent = [];
   const window = {
     Capacitor: { isNativePlatform: () => true, Plugins: { MyonoHealth: phone } },
-    localStorage, location: { pathname: '/dashboard' },
+    localStorage, location: { pathname: path },
     setTimeout: (run, ms) => setTimeout(run, ms >= 30000 ? 5 : ms), clearTimeout, addEventListener() {},
   };
   const section = consentsJustOn ? {
@@ -139,6 +140,7 @@ async function openAPage(localStorage, { phone, signedIn = true, consentsJustOn 
   } : null;
   const document = {
     readyState: 'complete',
+    visibilityState: visibility,
     body: { hasAttribute: (name) => name === 'data-zone' && signedIn },
     addEventListener() {},
     querySelector(selector) {
@@ -236,4 +238,26 @@ test('page: a phone that does not answer is told as TIMEOUT, and it is not a try
 
   const apple = await openAPage(storage(), { phone: refusing('TIMEOUT') });
   assert.deepEqual(apple.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code: 'TIMEOUT' }]);
+});
+
+test('page: the chat clears the notifications and says it is on screen only while it is seen', async () => {
+  const calls = [];
+  const phone = {
+    ...giving,
+    chatShown: (options) => { calls.push(['chatShown', options.on]); return Promise.resolve(); },
+    clearNotifications: () => { calls.push(['clear']); return Promise.resolve(); },
+  };
+  await openAPage(storage(), { phone, path: '/chat' });
+  assert.deepEqual(calls, [['chatShown', true], ['clear']]);
+
+  calls.length = 0;
+  await openAPage(storage(), { phone, path: '/chat', visibility: 'hidden' });
+  assert.deepEqual(calls, [['chatShown', false]], 'a reply swapped in after Home wiped its own notification');
+});
+
+test('native: the notifications are cleared only with the app in front', () => {
+  const android = body(kotlin, 'fun clearNotifications(call: PluginCall)', '@PluginMethod');
+  assert.match(android, /if \(activity\.lifecycle\.currentState\.isAtLeast\(Lifecycle\.State\.RESUMED\)\)\s*\{?\s*androidx\.core\.app\.NotificationManagerCompat\.from\(context\)\.cancelAll\(\)/);
+  const ios = body(swift, '@objc func clearNotifications', '@objc func');
+  assert.match(ios, /if UIApplication\.shared\.applicationState == \.active \{\s*UNUserNotificationCenter\.current\(\)\.removeAllDeliveredNotifications\(\)/);
 });

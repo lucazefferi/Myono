@@ -940,7 +940,8 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
 - **Il plugin** (il nostro solo, S-035): `notificationStatus`, `enableNotifications` (chiede il permesso e dà il codice del
   telefono), `clearNotifications`, e su Android `chatShown({on})`. Tutti rispondono solo alla pagina fidata.
 - **La pagina** (`app.js`): con l'interruttore acceso registra il telefono a `POST /api/notifiche/dispositivo` una volta al
-  giorno, segnato solo a registrazione finita; la pagina d'accesso cancella il segno, così chi entra registra subito; a «Esci» manda il codice nel modulo, e il server lo cancella. Aperta la chat, toglie le notifiche di Myono.
+  giorno, segnato solo a registrazione finita; la pagina d'accesso cancella il segno, così chi entra registra subito; a «Esci» manda il codice nel modulo, e il server lo cancella. Aperta la chat, toglie le notifiche di Myono, solo con l'app davanti e la pagina vista (09/12: la
+  risposta arrivata dopo Home cancellava la sua stessa notifica).
   **Un rifiuto del telefono** (08/12) va al server con il motivo, `POST /api/notifiche/rifiuto`, e il registro lo scrive
   («Push not registered on the phone»); la pagina riprova al prossimo caricamento intero (aprire l'app), e al secondo rifiuto si
   ferma fino a domani. Il telefono zitto per mezzo minuto è solo un avviso (`TIMEOUT`), non un tentativo. Un

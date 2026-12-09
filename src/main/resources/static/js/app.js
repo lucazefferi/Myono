@@ -13542,11 +13542,14 @@ document.addEventListener('toggle', function (event) {
     }).catch(function () {});
   }
 
-  /** La chat sullo schermo: via le notifiche di Myono, e Android tace finché resta lì. */
+  /**
+   * The chat on screen: Myono's notifications cleared, and Android quiet while it stays there. Only while the page is
+   * seen: a reply swapped in after Home cleared its own notification (09/12).
+   */
   function chatOnScreen() {
     var native = plugin();
     if (!native) return;
-    var onChat = /^\/chat(\/|$)/.test(window.location.pathname);
+    var onChat = /^\/chat(\/|$)/.test(window.location.pathname) && document.visibilityState !== 'hidden';
     if (typeof native.chatShown === 'function') native.chatShown({ on: onChat }).catch(function () {});
     if (onChat && typeof native.clearNotifications === 'function') native.clearNotifications().catch(function () {});
   }
