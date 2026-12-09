@@ -40,6 +40,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
         assertThat(sheet.find()).as("il pop-up").isTrue();
         assertThat(sheet.group(1)).contains("data-sheet-autoopen").contains("data-sheet-locked").contains("open");
         assertThat(sheet.group(2)).contains("Ora leggiamo anche battito a riposo e HRV").contains("per tutti")
+                .contains("un orologio, un bracciale o un anello")
                 .contains("href=\"/consensi\"").contains("Scegli i consensi")
                 .doesNotContain("data-sheet-close").doesNotContain("orb-x");
     }
