@@ -153,8 +153,8 @@ class ASwitchedOffReadingIsNotWrittenTest {
         List<ConsentRow> rows = new HealthConsentService(consents, true).phoneRows(ATHLETE);
         assertThat(rows).extracting(ConsentRow::read).containsExactly(PhoneRead.values());
         assertThat(rows).extracting(ConsentRow::state).containsExactly(ConsentRow.State.OFF, ConsentRow.State.WAITS,
-                ConsentRow.State.NOT_GIVEN, ConsentRow.State.ON, ConsentRow.State.OFF);
-        assertThat(rows.get(3).since()).isEqualTo(given);
+                ConsentRow.State.NOT_GIVEN, ConsentRow.State.NOT_GIVEN, ConsentRow.State.ON, ConsentRow.State.OFF);
+        assertThat(rows.get(4).since()).isEqualTo(given);
 
         // Un consenso per lettura (25/10, V175): i passi concessi e le calorie no, le calorie chiedono il loro; e
         // «Sincronizza» legge solo quello che è concesso e acceso.
@@ -163,13 +163,14 @@ class ASwitchedOffReadingIsNotWrittenTest {
         when(consents.switchedOff(ATHLETE)).thenReturn(off(PhoneRead.SLEEP));
         var service = new HealthConsentService(consents, true);
         assertThat(service.phoneRows(ATHLETE)).extracting(ConsentRow::state).containsExactly(ConsentRow.State.ON,
-                ConsentRow.State.NOT_GIVEN, ConsentRow.State.OFF, ConsentRow.State.NOT_GIVEN, ConsentRow.State.ON);
+                ConsentRow.State.NOT_GIVEN, ConsentRow.State.OFF, ConsentRow.State.NOT_GIVEN, ConsentRow.State.NOT_GIVEN,
+                ConsentRow.State.ON);
         assertThat(service.readable(ATHLETE)).as("i passi soli: il sonno è spento, il resto non concesso, il GPS non è suo")
                 .containsExactly(PhoneRead.STEPS);
 
         when(consents.switchedOff(ATHLETE)).thenReturn(off());
         assertThat(new HealthConsentService(consents, false).phoneRows(ATHLETE))
-                .as("pilota spento: le quattro letture non si fanno per nessuno, resta il GPS")
+                .as("pilota spento: le letture del telefono non si fanno per nessuno, resta il GPS")
                 .extracting(ConsentRow::read).containsExactly(PhoneRead.LOCATION);
     }
 }

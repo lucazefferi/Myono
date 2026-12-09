@@ -164,6 +164,7 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             "account_changes.what", "AdminUsers.PLAN e AdminUsers.STATUS",
             "health_daily_steps.provider", "il @Pattern di HealthStepsUpload",
             "health_sleep_nights.provider", "il @Pattern di HealthSleepUpload",
+            "health_heart_days.provider", "il @Pattern di HealthHeartUpload",
             "user_photos.content_type", "ProfilePhotoService.STORED_TYPE",
             "lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse",
             // V197 (03/11): la risposta alla proposta del passo dal test, scritta solo da AthleteResult.decidePace.

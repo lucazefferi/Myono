@@ -34,10 +34,13 @@ public class PhoneImports {
     private final HealthWorkoutService workouts;
     private final HealthStepsService steps;
     private final HealthSleepService sleep;
+    private final HealthHeartService heart;
     private final app.myono.repository.TrashRepository trash;
 
     public PhoneImports(HealthConsentRepository consents, HealthWorkoutService workouts,
-            HealthStepsService steps, HealthSleepService sleep, app.myono.repository.TrashRepository trash) {
+            HealthStepsService steps, HealthSleepService sleep, HealthHeartService heart,
+            app.myono.repository.TrashRepository trash) {
+        this.heart = heart;
         this.trash = trash;
         this.consents = consents;
         this.workouts = workouts;
@@ -46,7 +49,7 @@ public class PhoneImports {
     }
 
     /**
-     * Withdraws the three consents, then erases the workouts, the steps and the nights the phone sent.
+     * Withdraws every consent, then erases the workouts, the steps, the nights and the heart days the phone sent.
      *
      * <p>A workout seen by the phone only goes with its telemetry and laps; one seen by a
      * {@code .FIT} too is rebuilt from the sources that remain ({@code ActivityService.deleteAllFromSource}).
@@ -62,6 +65,7 @@ public class PhoneImports {
         trash.forgetThePhone(userId);
         steps.delete(userId);
         sleep.delete(userId);
+        heart.forget(userId);
     }
 
     /**

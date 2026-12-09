@@ -43,7 +43,7 @@
             long we keep it and what you can ask us for at any time. It is written to be read, not to be
             ticked.
         </p>
-        <p class="lp-legal__updated">Last updated: 29 November 2026 · version 1.41</p>
+        <p class="lp-legal__updated">Last updated: 9 December 2026 · version 1.42</p>
 
         <section>
             <h2>1. Who handles your data</h2>
@@ -130,7 +130,8 @@
                 last seven days of daily step totals with the active and resting calories the phone summed for
                 each of those days (since version 1.21; since 1.22 whoever had already agreed to the other readings is not asked again: the phone asks them only for the calories permission, with its own system prompt), how long you
                 slept on each of the last seven
-                nights, and up to 500 summaries of finished workouts from the last 30 days: discipline, start and end, active duration, distance, heart rate, power, cadence,
+                nights, the resting heart rate and heart rate variability (HRV) of each of the last seven days (since
+                version 1.42: one number per value and per day, the average the phone computed, without the samples), and up to 500 summaries of finished workouts from the last 30 days: discipline, start and end, active duration, distance, heart rate, power, cadence,
                 elevation and calories when the phone provides them, the laps the app marked (only the
                 time and distance of each), plus its record identifiers. We do
                 not read which application or watch recorded it. We do not import routes or raw sensor samples through this feature.
@@ -138,7 +139,8 @@
                 samples: a night is the one that ends when you wake, and the reading window runs
                 from 18:00 the evening before to 12:00. Steps and sleep are used by the AI coach, and so
                 they are part of the summary that section 5 sends to the model provider: the last night
-                and the last full day, with the averages of the week. They are not used for readiness. The day's
+                and the last full day, with the averages of the week. The same goes for the resting heart rate and HRV: the
+                last day and the average of the week. They are not used for readiness. The day's
                 calories take the place, in the home tile and in the food monitor's balance, of the workouts' calories alone.
                 Imported workouts are activities and are used like a FIT activity, AI coach
                 included. If you consented under version 1.7 of this policy or an earlier one, which
@@ -147,14 +149,14 @@
                 consented the reading runs again by itself every time you open the application, as well as
                 whenever you ask for it, and it reads only what you consented to and left switched on: it always happens with the
                 application open and in the foreground, and there is no background sync and nothing is
-                read while the application is closed. Steps (with the day's calories) and sleep are kept for twelve months, and older
+                read while the application is closed. Steps (with the day's calories), sleep, resting heart rate and HRV are kept for twelve months, and older
                 ones are deleted by themselves every night; imported workouts are activities, and stay like
                 the others. Within the twelve months imports remain until you erase the relevant source
                 with “Delete imported data” in Connections, reset your data or delete your account;
                 deleting the imported data also withdraws their consents, and to read again you give them anew from their
                 switches. Revoking phone permission stops future
                 reads but does not delete previous imports. Since version 1.23 you can also switch off one reading
-                at a time - steps, calories, sleep, workouts - from “Your consents”, in Connections:
+                at a time - steps, calories, sleep, resting heart rate and HRV, workouts - from “Your consents”, in Connections:
                 switched off, it is no longer read, not even when you open the application, and what already arrived
                 stays until you delete it. Calories are read with the steps: with the steps off they are not read either, and the
                 yes to the calories also covers the steps, if you had not given it yet. The AI coach uses the day's calories for
@@ -427,7 +429,7 @@
                 <li><strong>Changes to your plan and activation: for as long as you have an account.</strong> When an
                     administrator changes your plan or activates your account we keep what changed, when and which
                     administrator did it; they go with your account.</li>
-                <li><strong>Steps and sleep read from your phone: 12 months.</strong> Every night the ones
+                <li><strong>Steps, sleep, resting heart rate and HRV read from your phone: 12 months.</strong> Every night the ones
                     older than twelve months are deleted automatically.</li>
                 <li><strong>Second-by-second telemetry: 13 months.</strong> The detail of the beats and
                     paces of each single workout is deleted automatically after thirteen months. Activity

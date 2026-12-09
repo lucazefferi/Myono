@@ -146,6 +146,18 @@ public class ChatService {
         this.spokenReasoningEffort = effort == null || effort.isBlank() ? "low" : effort.strip();
     }
 
+    /** Resting heart rate and HRV of each day (09/12); null in the tests that build the service by hand. */
+    private HealthHeartService heartReadings;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHeartReadings(HealthHeartService heartReadings) {
+        this.heartReadings = heartReadings;
+    }
+
+    private java.util.List<app.myono.dto.HealthHeartView> heartForThePrompt(java.util.UUID userId) {
+        return heartReadings == null ? java.util.List.of() : heartReadings.forThePrompt(userId);
+    }
+
     /** «Annulla» sotto un «Fatto» del coach (08/12); null nelle prove che costruiscono il servizio a mano. */
     private CoachUndo undo;
     /** Le frasi fisse di «Annulla»; null nelle prove che costruiscono il servizio a mano. */
@@ -219,7 +231,7 @@ public class ChatService {
     private String measuredRecovery(java.util.UUID userId, java.time.LocalDate today) {
         StringBuilder text = new StringBuilder();
         RecoveryFacts.appendTo(text, sleepReadings.forThePrompt(userId),
-                stepReadings.forThePrompt(userId), today);
+                stepReadings.forThePrompt(userId), heartForThePrompt(userId), today);
         return text.toString();
     }
 

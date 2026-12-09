@@ -90,8 +90,8 @@ public class HealthRequestFilter extends OncePerRequestFilter {
             response.setStatus(429);
             return;
         }
-        // Il sonno ha lo stesso tetto dei passi: sette numeri, non cento riepiloghi.
-        boolean steps = path.endsWith("/steps") || path.endsWith("/sleep");
+        // Il sonno e il battito a riposo hanno lo stesso tetto dei passi: sette giorni, non cento riepiloghi.
+        boolean steps = path.endsWith("/steps") || path.endsWith("/sleep") || path.endsWith("/heart");
         if (!"POST".equals(request.getMethod()) || !steps && !workouts) {
             chain.doFilter(request, response);
             return;

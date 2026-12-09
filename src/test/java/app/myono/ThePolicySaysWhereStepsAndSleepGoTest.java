@@ -74,10 +74,11 @@ class ThePolicySaysWhereStepsAndSleepGoTest {
         if (!theCoachReadsStepsAndSleep()) {
             return;
         }
-        // Sei dal 29/11: anche «Accendi tutti» del passo dei consensi dell'ingresso (consents.ask.all).
-        assertThat(consentQuestions("src/main/resources/messages_it.properties")).hasSize(6)
+        // Sei dal 29/11: anche «Accendi tutti» del passo dei consensi dell'ingresso (consents.ask.all); sette dal 09/12,
+        // con il battito a riposo e la HRV (consents.ask.heart).
+        assertThat(consentQuestions("src/main/resources/messages_it.properties")).hasSize(7)
                 .allSatisfy(question -> assertThat(question).contains("coach AI").contains("OpenAI"));
-        assertThat(consentQuestions("src/main/resources/messages.properties")).hasSize(6)
+        assertThat(consentQuestions("src/main/resources/messages.properties")).hasSize(7)
                 .allSatisfy(question -> assertThat(question).contains("AI coach").contains("OpenAI"));
     }
 }

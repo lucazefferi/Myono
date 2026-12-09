@@ -45,11 +45,13 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
     private MockMvc mvc;
     private HealthStepsService steps;
     private HealthWorkoutService workouts;
+    private app.myono.service.HealthHeartService heart;
 
     @BeforeEach
     void setUp() {
         steps = mock(HealthStepsService.class);
         workouts = mock(HealthWorkoutService.class);
+        heart = mock(app.myono.service.HealthHeartService.class);
         var currentUser = mock(CurrentUserProvider.class);
         org.mockito.Mockito.when(currentUser.get()).thenReturn(
                 new CurrentUser(UUID.randomUUID(), "a@b.c", "Athlete", Role.USER));
@@ -59,7 +61,8 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
                         currentUser, mock(CurrentAthlete.class), steps, workouts,
                         mock(app.myono.service.HealthSleepService.class),
                         mock(app.myono.service.HealthConsentService.class), true, org.mockito.Mockito.mock(app.myono.service.DashboardService.class),
-                        new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.HealthSeriesService.class)))
+                        new app.myono.service.AthleteTouches(), org.mockito.Mockito.mock(app.myono.service.HealthSeriesService.class),
+                        heart))
                 .setControllerAdvice(new GlobalMvcExceptionHandler(app.myono.controller.LayoutModels.anonymous()))
                 .setValidator(new LocalValidatorFactoryBean() {{ afterPropertiesSet(); }})
                 .build();
@@ -87,6 +90,30 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
                                  "days":[{"date":"2026-09-15","steps":200001}]}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_HEALTH_DATA"));
+    }
+
+    /**
+     * Resting heart rate and HRV (09/12): a value no body shows, a decimal, a string or a day with neither value is a
+     * refusal; a good day reaches the ticket check (409 without an open read).
+     */
+    @Test
+    @DisplayName("un battito a riposo o una HRV impossibili sono un rifiuto, e un giorno vero arriva al biglietto")
+    void anImpossibleHeartValueIsARefusal() throws Exception {
+        mvc.perform(post("/api/health/heart").contentType(MediaType.APPLICATION_JSON)
+                        .content(heartDay("\"restingBpm\":52,\"hrvMs\":61")))
+                .andExpect(status().isConflict());
+        for (String bad : new String[] {"\"restingBpm\":10", "\"restingBpm\":131", "\"hrvMs\":0",
+                "\"hrvMs\":301", "\"restingBpm\":52.5", "\"hrvMs\":\"61\"", "\"restingBpm\":null"}) {
+            mvc.perform(post("/api/health/heart").contentType(MediaType.APPLICATION_JSON).content(heartDay(bad)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_HEALTH_DATA"));
+        }
+        verify(heart, never()).save(any(), any(), any(), any(), any());
+    }
+
+    private static String heartDay(String values) {
+        return "{\"ticket\":\"t\",\"consent\":true,\"provider\":\"HEALTHKIT\",\"days\":[{\"date\":\"2026-12-08\","
+                + values + "}]}";
     }
 
     @Test

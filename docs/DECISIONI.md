@@ -1174,6 +1174,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (2) — Le notifiche dei messaggi del coach partono all'ora del messaggio, non all'apertura dell'app
 - 2026-12-09 (2) — Android: la notifica di una risposta arrivata subito dopo Home non si butta più, e il telefono che non si registra dice perché
 - 2026-12-09 (3) — La notifica della risposta la cancellava la pagina stessa: si toglie solo con l'app davanti, su Android e su iPhone
+- 2026-12-09 (5) — Il battito a riposo e la HRV di ogni giorno dal telefono: una lettura col suo consenso, al coach con la media dell'atleta, non nella condizione
 
 ### Sicurezza, dati e produzione
 
@@ -59900,3 +59901,46 @@ l'editor con `rowsStill=true`: niente presa, nemmeno sulle righe aggiunte con «
 **Prove.** `TheRowsAreDraggedTest.onlyTheCreationHasTheGrip` (la scheda a blocchi e quella di palestra salvate senza presa, la
 creazione con la presa anche nello stampo) e `theGripAndTheLiftedRow` (il rientro tolto, dalla cascata): rosse sul codice di
 prima. Guardata a 390 punti in Bento e in Galassia.
+
+## 2026-12-09 (5) — Il battito a riposo e la HRV di ogni giorno dal telefono: una lettura col suo consenso, al coach con la media dell'atleta, non nella condizione
+
+Luca, 09/12: *«Per importare hrv e battito serve nuova build mobile?»*, poi *«Unisci poi fai hrv e battito riposo»*. Era la fase E
+di `docs/lavoro/SETTIMANA-ADATTIVA.md` e il secondo blocco di `docs/lavoro/DA-FARE.md` sull'adattività.
+
+**Cosa fa.** Ogni lettura del telefono, dopo passi e sonno, chiede il battito a riposo e la HRV dei sette giorni solari dei
+passi: un numero per valore e per giorno, la media che il telefono calcola (iPhone: `restingHeartRate` e
+`heartRateVariabilitySDNN`, media discreta per finestra; Android: l'aggregato `RestingHeartRateRecord.BPM_AVG` e la media dei
+record `HeartRateVariabilityRmssdRecord`, che non hanno un aggregato, letti a pagine fino a 5.000 per giorno). Nessun campione
+attraversa il ponte. Il server li tiene in `health_heart_days` (V278), una riga per atleta, fornitore e giorno, con la lettura
+più recente che vince e non cancella un valore che non porta; battito 25-130, HRV 1-300 ms, interi, fuori si rifiuta il
+caricamento intero (`AnInvalidHealthUploadIsRefusedNotBrokenTest`). Il telefono butta da sé un valore fuori misura, e la pagina
+ricontrolla la risposta prima di mandarla (`validateHeartDaysResult`).
+
+**Il consenso è suo, come ogni lettura dal 25/10.** «Battito a riposo e HRV» in «I tuoi consensi», fra il sonno e gli
+allenamenti, con il pop-up che nomina il coach e OpenAI (`consents.ask.heart`); spento, il caricamento non scrive niente; il
+coach li legge solo con il consenso al testo valido, nella stessa query. «Accendi tutti» dell'ingresso li comprende, e la sua
+frase li nomina. L'informativa passa alla 1.42 (cosa si legge, cosa arriva al coach, dodici mesi, l'interruttore): la versione
+si mostra soltanto, nessuno deve rifirmare. Si cancellano con «Elimina i dati importati» (`PhoneImports`), con il reset e con
+l'account, e la notte dopo dodici mesi a fette, come passi e sonno (`HealthHeartService.purgeOld`).
+
+**Due HRV, non una.** Salute la dà come SDNN, Health Connect come RMSSD: numeri diversi per lo stesso cuore. Il fornitore sta
+nella chiave, e al coach arriva una sola delle due, quella del giorno più recente, con il nome della misura («HRV (SDNN)»).
+
+**Al coach, non alla condizione.** Nel blocco del recupero misurato (`RecoveryFacts`), in chat, nei riquadri della home e per
+chi scrive piani e schede: il valore dell'ultimo giorno e la media dell'atleta sui giorni letti degli ultimi sette, con
+l'istruzione di leggerli solo contro la sua media, una tendenza di più giorni e mai un giorno da solo, e mai contro i valori di
+altri (`RecoveryFacts.HEART_INSTRUCTIONS`, nell'impronta dei riquadri). **Nella condizione no, di proposito**: quanto carico
+toglie un battito alto o una HRV bassa è una regola di allenamento, e la decide Davide (le soglie di SETTIMANA-ADATTIVA, fase E);
+un numero scelto qui sarebbe la stessa scelta presa senza di lui. **E non c'è una pagina che li mostra**: Sincronizzazioni dice
+quanti giorni sono arrivati, e basta; un grafico come quelli di passi e sonno è un lavoro a parte, da decidere.
+
+**Serve la versione nuova dell'app.** I telefoni di prima non hanno `readHeartDays`: la pagina lo vede dall'elenco `reads` del
+ponte e non lo chiede, quindi non cambia niente per loro. Il battito è l'ultimo dell'elenco `ask`, perché le app di prima
+leggono solo i primi quattro nomi. Android dichiara `READ_RESTING_HEART_RATE` e `READ_HEART_RATE_VARIABILITY`, e la prova che
+ricava i permessi dal plugin sa che la classe RMSSD ha un permesso senza «Rmssd»; la scheda di Health Connect su Play Console
+deve elencare i due tipi nuovi (`OPERAZIONI.md` §9bis). Il testo del permesso di Salute li nomina.
+
+**Prove.** `TheHeartOfEachDayIsKeptIT` (la lettura più recente, il consenso, la pulizia, i vincoli), `SomethingToEraseIT`,
+`TheCoachKnowsHowTheySleptTest.theHeartIsSaidWithItsAverage`, `AnInvalidHealthUploadIsRefusedNotBrokenTest
+.anImpossibleHeartValueIsARefusal` e, sul telefono, `protocol.test.mjs` e `native-projects.test.mjs`. Il Swift e il Kotlin sono
+scritti senza compilatore qui: li compila il flusso `mobile` prima della pubblicazione.

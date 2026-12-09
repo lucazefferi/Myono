@@ -980,7 +980,7 @@ public class DashboardCommentService {
                     // La lettura di ogni superficie (22/11) e quello che la home sa della chat: un commento scritto prima
                     // ripeteva le cifre dello schermo, e non sapeva cosa la chat aveva consigliato.
                     + TheReading.INSTRUCTIONS + HomeAndChat.CHAT_FOR_THE_HOME + EATING_ON_THE_HEADLINE
-                    + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS
+                    + EnergyBalanceFacts.INSTRUCTIONS + RecoveryFacts.INSTRUCTIONS + RecoveryFacts.HEART_INSTRUCTIONS
                     // The health boundary travels with every box (OneShotCoach adds it); in the
                     // key too, so advice written before it is rewritten under it. The same for the
                     // rules that stay inside (02/11): a box written before them could still quote one.
@@ -3517,8 +3517,21 @@ public class DashboardCommentService {
      */
     private void appendMeasuredRecovery(StringBuilder text, UUID userId, AthleteNow now) {
         RecoveryFacts.appendTo(text, sleepReadings.forThePrompt(userId),
-                stepReadings.forThePrompt(userId), now.today());
+                stepReadings.forThePrompt(userId), heartForThePrompt(userId), now.today());
     }
+
+    /** Resting heart rate and HRV of each day (09/12); null in the tests that build the service by hand. */
+    private HealthHeartService heartReadings;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHeartReadings(HealthHeartService heartReadings) {
+        this.heartReadings = heartReadings;
+    }
+
+    private java.util.List<app.myono.dto.HealthHeartView> heartForThePrompt(java.util.UUID userId) {
+        return heartReadings == null ? java.util.List.of() : heartReadings.forThePrompt(userId);
+    }
+
 
     /**
      * Which way the weight is going, which is the part a single number cannot say.

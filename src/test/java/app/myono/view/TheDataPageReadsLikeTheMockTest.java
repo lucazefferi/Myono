@@ -40,7 +40,7 @@ class TheDataPageReadsLikeTheMockTest {
         assertThat(TemplatePages.element(page, "id=\"elimina\"")).doesNotContainPattern("<dialog[^>]*\\sopen[\\s=>]")
                 .contains("action=\"/privacy/delete-account\"").contains("data-send-once")
                 .contains("data-confirm-yes=\"Sì, eliminalo\"").contains("data-confirm-no=\"No, tienilo\"")
-                .as("e dice tutto quello che se ne va").contains("passi, notti e allenamenti dal telefono");
+                .as("e dice tutto quello che se ne va").contains("passi, notti, battito a riposo, HRV e allenamenti dal telefono");
     }
 
     @Test

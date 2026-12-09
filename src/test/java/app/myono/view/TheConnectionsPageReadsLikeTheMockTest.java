@@ -149,7 +149,7 @@ class TheConnectionsPageReadsLikeTheMockTest {
         String page = AccountPages.connections(server.get(Map.of()));
 
         String row = TemplatePages.element(page, "record-tile body-row is-danger");
-        assertThat(row).contains("Elimina i dati importati").contains("Passi, notti e allenamenti");
+        assertThat(row).contains("Elimina i dati importati").contains("Passi, notti, battito e allenamenti");
         assertThat(page.indexOf("health-privacy-line")).isGreaterThan(page.indexOf("is-danger"));
         assertThat(TemplatePages.element(page, "class=\"health-privacy-line\""))
                 .contains("href=\"/privacy-policy\"").contains("Come li usiamo");

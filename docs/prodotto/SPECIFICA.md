@@ -4462,6 +4462,14 @@ informativo senza vendor lock-in.
   >
   > Sotto, «Il tuo account»: il consenso ai dati di salute dell'iscrizione e l'informativa accettata, senza interruttore.
   > Informativa 1.23 (`docs/DECISIONI.md`, 2026-10-23 (14)).
+  > **[v4.753] (2026-12-09)** **Il telefono legge anche il battito a riposo e la HRV di ogni giorno**: una lettura sua, con il
+  > suo consenso e il suo interruttore in «I tuoi consensi» («Battito a riposo e HRV», fra il sonno e gli allenamenti), sugli
+  > ultimi sette giorni solari. Un numero per valore e per giorno, la media che calcola il telefono, mai i campioni
+  > (`health_heart_days`, V278; battito 25-130, HRV 1-300 ms, fuori si rifiuta). Su iPhone la HRV è SDNN, su Android RMSSD: il
+  > fornitore lo dice, e le due non si confrontano. Arrivano al coach nel blocco del recupero misurato, ognuno con la media
+  > dell'atleta, **e non nella condizione**: quanto pesano lo deciderà Davide. Si cancellano con «Elimina i dati importati»,
+  > con il reset e con l'account, e dopo dodici mesi come passi e sonno. Serve la versione nuova dell'app; «Accendi tutti»
+  > dell'ingresso li comprende. Informativa 1.42 (`docs/DECISIONI.md`, 2026-12-09 (5)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

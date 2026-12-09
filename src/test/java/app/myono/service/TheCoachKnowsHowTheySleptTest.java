@@ -44,6 +44,29 @@ class TheCoachKnowsHowTheySleptTest {
         return text.toString();
     }
 
+    /**
+     * Resting heart rate and HRV (09/12): the latest day and the average on how many days, computed in Java; HRV from one
+     * provider only, because SDNN and RMSSD are not one measure; and the reading rule only when the lines are there.
+     */
+    @Test
+    @DisplayName("il battito a riposo e la HRV con la media, e la HRV di un fornitore solo")
+    void theHeartIsSaidWithItsAverage() {
+        StringBuilder text = new StringBuilder();
+        RecoveryFacts.appendTo(text, List.of(), List.of(), List.of(
+                new app.myono.dto.HealthHeartView("HEALTHKIT", OGGI, 50, 60),
+                new app.myono.dto.HealthHeartView("HEALTHKIT", OGGI.minusDays(1), 54, 40),
+                new app.myono.dto.HealthHeartView("HEALTH_CONNECT", OGGI.minusDays(2), 58, 20)), OGGI);
+
+        assertThat(text.toString())
+                .contains("- Resting heart rate, today: 50 bpm; average 54 bpm over 3 of the last 7 days")
+                .contains("- HRV (SDNN), today: 60 ms; average 50 ms over 2 of the last 7 days")
+                .contains(RecoveryFacts.HEART_INSTRUCTIONS);
+
+        StringBuilder without = new StringBuilder();
+        RecoveryFacts.appendTo(without, List.of(notte(OGGI, 400, "HEALTHKIT")), List.of(), List.of(), OGGI);
+        assertThat(without.toString()).doesNotContain(RecoveryFacts.HEART_INSTRUCTIONS).doesNotContain("HRV");
+    }
+
     @Test
     @DisplayName("l'ultima notte e la media, in ore e minuti")
     void sleepIsSaidInHours() {

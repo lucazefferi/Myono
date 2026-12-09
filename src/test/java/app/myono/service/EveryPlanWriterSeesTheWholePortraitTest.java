@@ -57,7 +57,7 @@ class EveryPlanWriterSeesTheWholePortraitTest {
                 .contains("events.forThePrompt(userId, today, zone)")
                 .contains("dashboard.summaryFor(userId)")
                 .contains("WeightTrendPrompt.appendTo(text, weights.trendFor(userId))")
-                .contains("RecoveryFacts.appendTo(text, sleep.forThePrompt(userId), steps.forThePrompt(userId), today)")
+                .contains("RecoveryFacts.appendTo(text, sleep.forThePrompt(userId), steps.forThePrompt(userId), heartForThePrompt(userId),")
                 .contains("checkIns.lastDays(userId, CHECK_IN_DAYS)")
                 .contains("history.records(userId, zone)")
                 .contains("sixMonths.render(userId)")

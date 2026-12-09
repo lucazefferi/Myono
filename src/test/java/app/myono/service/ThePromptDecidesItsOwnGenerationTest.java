@@ -67,7 +67,7 @@ class ThePromptDecidesItsOwnGenerationTest {
                 // La lettura di ogni superficie, la chat vista dalla home, il mangiare nel consiglio in testa (22/11).
                 + TheReading.INSTRUCTIONS + HomeAndChat.CHAT_FOR_THE_HOME + (String) read("EATING_ON_THE_HEADLINE")
                 + EnergyBalanceFacts.INSTRUCTIONS
-                + RecoveryFacts.INSTRUCTIONS
+                + RecoveryFacts.INSTRUCTIONS + RecoveryFacts.HEART_INSTRUCTIONS
                 // Le regole che restano dentro (02/11): un riquadro scritto prima poteva ancora citarne una.
                 // Gli obblighi sul dolore (15/11): un riquadro scritto prima non chiudeva con «non sono un dispositivo medico».
                 + SecureCoachPrompt.WHEN_IT_HURTS

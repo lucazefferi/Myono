@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import app.myono.dto.HealthHeartView;
 import app.myono.dto.HealthSleepView;
 import app.myono.dto.HealthStepsView;
 
@@ -43,19 +44,75 @@ final class RecoveryFacts {
      */
     static void appendTo(StringBuilder text, List<HealthSleepView> nights,
             List<HealthStepsView> days, LocalDate today) {
+        appendTo(text, nights, days, List.of(), today);
+    }
+
+    /** With the resting heart rate and HRV of each day too (09/12): their lines and their reading rule only when present. */
+    static void appendTo(StringBuilder text, List<HealthSleepView> nights,
+            List<HealthStepsView> days, List<HealthHeartView> heart, LocalDate today) {
         String sleep = sleepLine(nights, today);
         String steps = stepsLine(days, today);
-        if (sleep == null && steps == null) {
+        String resting = restingLine(heart, today);
+        String hrv = hrvLine(heart, today);
+        if (sleep == null && steps == null && resting == null && hrv == null) {
             return;
         }
         text.append("\nMEASURED RECOVERY (from the athlete's phone, not from what they told you)\n");
-        if (sleep != null) {
-            text.append(sleep);
-        }
-        if (steps != null) {
-            text.append(steps);
+        for (String line : new String[] {sleep, steps, resting, hrv}) {
+            if (line != null) {
+                text.append(line);
+            }
         }
         text.append(INSTRUCTIONS);
+        if (resting != null || hrv != null) {
+            text.append(HEART_INSTRUCTIONS);
+        }
+    }
+
+    /** How to read the two heart values; an instruction, so it is part of the prompt's fingerprint. */
+    static final String HEART_INSTRUCTIONS =
+            "  - Resting heart rate and HRV are daily averages from the phone. Read them only against this athlete's own"
+            + " average above: a resting rate clearly over it or an HRV clearly under it, for more than one day, can mean"
+            + " fatigue or a short night; one day alone decides nothing. Never compare them with other people's values.\n";
+
+    /** The latest resting heart rate in the window and the average, on how many days. */
+    private static String restingLine(List<HealthHeartView> heart, LocalDate today) {
+        List<HealthHeartView> said = heart.stream().filter(row -> row.restingBpm() != null).toList();
+        Map<LocalDate, Integer> perDay = bestPerDay(said, HealthHeartView::day, HealthHeartView::restingBpm, today);
+        return perDay.isEmpty() ? null : dayLine("- Resting heart rate", perDay, " bpm", today);
+    }
+
+    /**
+     * HRV from one provider only, the one of the latest day: Apple Health gives SDNN and Health Connect RMSSD, two measures
+     * that are not averaged together.
+     */
+    private static String hrvLine(List<HealthHeartView> heart, LocalDate today) {
+        HealthHeartView latest = heart.stream().filter(row -> row.hrvMs() != null && row.day() != null
+                && !row.day().isAfter(today)).max(java.util.Comparator.comparing(HealthHeartView::day)).orElse(null);
+        if (latest == null) {
+            return null;
+        }
+        List<HealthHeartView> said = heart.stream().filter(row -> row.hrvMs() != null
+                && latest.provider().equals(row.provider())).toList();
+        Map<LocalDate, Integer> perDay = bestPerDay(said, HealthHeartView::day, HealthHeartView::hrvMs, today);
+        if (perDay.isEmpty()) {
+            return null;
+        }
+        String kind = "HEALTHKIT".equals(latest.provider()) ? "SDNN" : "RMSSD";
+        return dayLine("- HRV (" + kind + ")", perDay, " ms", today);
+    }
+
+    private static String dayLine(String name, Map<LocalDate, Integer> perDay, String unit, LocalDate today) {
+        LocalDate last = perDay.keySet().stream().max(LocalDate::compareTo).orElseThrow();
+        StringBuilder line = new StringBuilder(name).append(", ")
+                .append(last.equals(today) ? "today" : last.equals(today.minusDays(1)) ? "yesterday" : "on " + last)
+                .append(": ").append(perDay.get(last)).append(unit);
+        if (perDay.size() > 1) {
+            int average = perDay.values().stream().mapToInt(Integer::intValue).sum() / perDay.size();
+            line.append("; average ").append(average).append(unit).append(" over ").append(perDay.size())
+                    .append(" of the last ").append(WINDOW_DAYS).append(" days");
+        }
+        return line.append('\n').toString();
     }
 
     /**
