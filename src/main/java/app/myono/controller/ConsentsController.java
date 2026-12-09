@@ -83,18 +83,12 @@ public class ConsentsController {
         model.addAttribute("reportConsent", medicalReports == null ? null : medicalReports.consent(userId).orElse(null));
         // Le notifiche dei messaggi del coach (27/11): l'interruttore, acceso di default.
         model.addAttribute("pushOn", pushDevices == null || pushDevices.switchedOn(userId));
-        model.addAttribute("phoneReadsNews", users.hasNewPhoneReadsToSee(userId));
+        boolean news = users.seeThePhoneReads(userId);
+        model.addAttribute("phoneReadsNews", news);
+        if (news) {
+            model.addAttribute("back", "/dashboard");
+        }
         return "user/consents";
-    }
-
-    /**
-     * «Fatto» under the consents of an athlete who had the news sheet on the home (09/12): the choice is what the switches
-     * say now, and the sheet stops opening.
-     */
-    @PostMapping("/consensi/novita")
-    public String seen() {
-        users.seeThePhoneReads(currentUser.get().id());
-        return "redirect:/dashboard";
     }
 
     /**

@@ -11910,8 +11910,6 @@ body.is-dragging-session * {
 @media (scripting: enabled) {
   .phone-news[open]:not(:modal) { display: none; }
 }
-.consents-news-done { margin: 24px 0 0; }
-
 .confirm-form { padding: 24px 24px 16px; }
 
 .confirm-question {

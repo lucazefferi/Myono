@@ -383,6 +383,10 @@ window.myonoSchermoAcceso = (function () {
       target.showModal();
     }
   }, true);
+  // Back from the page that answers it brings the Home out of the cache with the sheet still in: ask the server again.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && document.querySelector('dialog[data-sheet-locked]')) location.reload();
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', apriQuelloMarcato);

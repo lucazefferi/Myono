@@ -1176,7 +1176,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (2) — Android: la notifica di una risposta arrivata subito dopo Home non si butta più, e il telefono che non si registra dice perché
 - 2026-12-09 (3) — La notifica della risposta la cancellava la pagina stessa: si toglie solo con l'app davanti, su Android e su iPhone
 - 2026-12-09 (5) — Il battito a riposo e la HRV di ogni giorno dal telefono: una lettura col suo consenso, al coach con la media dell'atleta, non nella condizione
-- 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, fino a «Fatto» in «I tuoi consensi»
+- 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, finché non si apre «I tuoi consensi»
 
 ### Sicurezza, dati e produzione
 
@@ -59975,7 +59975,7 @@ data"»*), perché le due caselle fossero alte uguale. Resta la data, su tutte e
 di ieri non passa per oggi. «media del» era solo nei mock del battito, mai nell'app. Le due chiavi sono tolte dai pacchetti
 (`StepsOnTheHomeDoNotNeedTrainingTest.anOlderDayReadsAsItsDate`).
 
-## 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, fino a «Fatto» in «I tuoi consensi»
+## 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, finché non si apre «I tuoi consensi»
 
 Luca, 09/12: *«Metti un messaggio in home che dice che ora prendiamo anche hrv e battito a riposo per tutti, e forza
 obbligatoriamente la scelta dei consensi per chi ha già fatto il primo accesso, chi fa per la prima volta accesso all'app non
@@ -59993,10 +59993,14 @@ fermato (`data-sheet-locked`, in `app.js`; Chrome rispetta il fermo una volta so
 collegalo a…»*), e un comando solo, «Scegli i consensi». **Nell'app la sorgente è quella del suo telefono** - Salute di Apple
 sull'iPhone, Health Connect su Android - e solo la web app le nomina tutte e due (Luca: *«non deve mostrare il messaggio doppio
 alle build»*); lo decide il server dallo User-Agent (`NativeAppAdvice.storeOf`), come il resto delle pagine dell'app. Torna a ogni
-Home finché in «I tuoi consensi» - con la frase in cima che dice della riga nuova - non si tocca **«Fatto»** in fondo alla pagina
-(`POST /consensi/novita`), che torna alla Home. La scelta è quella che dicono gli interruttori: il battito si può accendere o
-lasciare spento, e «Fatto» non accende niente. **Non è un cancello su ogni pagina**, di proposito: l'app si apre sulla Home e
+Home finché non si apre «I tuoi consensi», con la frase in cima che dice della riga nuova e «Indietro» che torna alla Home.
+La scelta è quella che dicono gli interruttori: il battito si può accendere o lasciare spento, e aprire la pagina non accende
+niente. **Fino alla sera del 09/12 serviva «Fatto» in fondo alla pagina** (`POST /consensi/novita`), e Luca, provandolo: *«Il
+bottone fatto in fondo non si vede. Io stesso ho accettato e sono tornato indietro pensando bastasse ma il messaggio c'era
+ancora [...] basta che utente clicchi e apra la sezione dei consensi per far sparire il messaggio»*. Ora la apertura di
+`GET /consensi` segna la novità vista; e una Home che torna dalla cache del browser con il pop-up ancora dentro si ricarica
+(`pageshow`, `app.js`). **Non è un cancello su ogni pagina**, di proposito: l'app si apre sulla Home e
 il pop-up la copre tutta; un cancello come quello dell'ingresso avrebbe chiuso anche i collegamenti delle notifiche e le
 pagine aperte durante il rilascio. Senza script il pop-up è un riquadro sopra la Home, con lo stesso comando.
 
-`TheNewPhoneReadingIsAskedOnTheHomeTest` (chi lo vede, il pop-up senza X, «Fatto»), `TheConsentsPageTest.theNewsSaysDoneAtTheFoot`.
+`TheNewPhoneReadingIsAskedOnTheHomeTest` (chi lo vede, il pop-up senza X, l'apertura dei consensi), `TheConsentsPageTest.theNewsIsSaidAtTheTop`.

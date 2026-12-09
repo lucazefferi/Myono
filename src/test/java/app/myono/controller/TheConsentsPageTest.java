@@ -106,13 +106,10 @@ class TheConsentsPageTest {
     }
 
     @Test
-    @DisplayName("con la novità del battito da vedere, la frase in cima e «Fatto» in fondo; senza, nessuno dei due")
-    void theNewsSaysDoneAtTheFoot() {
+    @DisplayName("con la novità del battito, la frase in cima e nessun «Fatto» da toccare; senza, niente")
+    void theNewsIsSaidAtTheTop() {
         String withNews = page(Set.of("main"), model -> model.setVariable("phoneReadsNews", true));
-        assertThat(withNews).contains("c&#39;è la riga «Battito a riposo e HRV»")
-                .containsPattern("action=\"/consensi/novita\"[^>]*>\\s*<button[^>]*>Fatto<");
-        assertThat(withNews.indexOf("/consensi/novita")).as("in fondo, dopo «Il tuo account»")
-                .isGreaterThan(withNews.lastIndexOf("/privacy-policy"));
+        assertThat(withNews).contains("c&#39;è la riga «Battito a riposo e HRV»").doesNotContain("consensi/novita");
         String without = page(Set.of("main"), model -> { });
         assertThat(without).doesNotContain("consensi/novita").doesNotContain("Battito a riposo e HRV»");
     }
