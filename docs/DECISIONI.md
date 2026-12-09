@@ -59958,6 +59958,14 @@ deve elencare i due tipi nuovi (`OPERAZIONI.md` §9bis). Il testo del permesso d
 .anImpossibleHeartValueIsARefusal` e, sul telefono, `protocol.test.mjs` e `native-projects.test.mjs`. Il Swift e il Kotlin sono
 scritti senza compilatore qui: li compila il flusso `mobile` prima della pubblicazione.
 
+**L'informativa completata la sera stessa, sempre 1.42** (Luca: *«sistema privacy policy e documento informativo»*). Il punto 3
+e la conservazione nominavano già il battito e la HRV, ma tre frasi no: il riassunto del punto 5 mandato al fornitore del
+modello diceva «i passi e il sonno dell'ultima settimana», la cancellazione dell'account «passi, notti e allenamenti», e la
+pubblicità «nessuno dei due». Ora nominano anche battito e HRV, in italiano e in inglese. **La versione resta 1.42 e nessuno
+riaccetta**: è uscita oggi, il trattamento è quello che il consenso del battito già diceva (anche il fornitore del modello),
+e le frasi completano senza aggiungere niente. In `APP-MOBILE.md` le risposte per *App Privacy* di Apple, per la sicurezza dei
+dati e per la dichiarazione di Health Connect di Google elencano i tipi letti, i due nuovi compresi.
+
 ## 2026-12-09 (6) — Sotto passi e sonno, sulla Home, la sola data: «del giorno» e «notte del» sono tolti
 
 Luca, 09/12: *«Intanto togliamo "del giorno" "media del" "notte del" da tutte le pastiglie»*. Dal 30/09 le caselle di passi e
