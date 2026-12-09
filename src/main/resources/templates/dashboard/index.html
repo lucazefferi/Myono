@@ -287,6 +287,9 @@
             <p class="card-eyebrow" th:text="#{dashboard.phoneNews.eyebrow}">News</p>
             <h2 class="phone-news-h" id="novita-letture-h" th:text="#{dashboard.phoneNews.title}">Resting heart rate and HRV, too</h2>
             <p class="phone-news-p" th:text="#{dashboard.phoneNews.text}">Myono can now read your resting heart rate and HRV.</p>
+            <!--/* Nell'app la sola sorgente del suo telefono, nella web app tutte e due (Luca, 09/12: «non deve mostrare il
+                 messaggio doppio alle build»). */-->
+            <p class="phone-news-p" th:text="#{${'dashboard.phoneNews.connect.' + (phoneNewsStore ?: 'web')}}">Connect it to Apple Health.</p>
             <p class="phone-news-p muted" th:text="#{dashboard.phoneNews.choose}">Look at your consents before you go on.</p>
             <a class="btn btn-primary btn-block" th:href="@{/consensi}" th:text="#{dashboard.phoneNews.go}">Choose your consents</a>
         </div>
