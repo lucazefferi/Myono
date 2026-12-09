@@ -47,6 +47,7 @@ INSERT INTO diet_plans (id, user_id, plan_json, source) VALUES (gen_random_uuid(
 INSERT INTO health_consents (user_id, scope, granted_at) VALUES ('{A}', 'sleep', now());
 INSERT INTO health_daily_steps (user_id, provider, day, time_zone, steps, observed_at) VALUES ('{A}', 'HEALTHKIT', current_date, 'Europe/Rome', 9000, now());
 INSERT INTO health_sleep_nights (user_id, provider, day, time_zone, minutes_asleep, observed_at) VALUES ('{A}', 'HEALTHKIT', current_date, 'Europe/Rome', 420, now());
+INSERT INTO health_heart_days (user_id, provider, day, time_zone, resting_bpm, hrv_ms, observed_at) VALUES ('{A}', 'HEALTHKIT', current_date, 'Europe/Rome', 52, 61, now());
 INSERT INTO health_request_limits (user_id, scope, window_start, request_count) VALUES ('{A}', 'sync', now(), 1);
 INSERT INTO macro_cycles (id, user_id, goal, race_on, started_on) VALUES ('{ID8}', '{A}', 'HYROX', current_date+30, current_date);
 INSERT INTO plan_events (cycle_id, event_id, user_id) VALUES ('{ID8}', '{ID9}', '{A}');

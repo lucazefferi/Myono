@@ -138,6 +138,8 @@ public class AccountResetRepository {
         "medical_reports",
         "health_daily_steps",
         "health_sleep_nights",
+        // Il battito a riposo e la HRV (V278, 09/12), come il sonno.
+        "health_heart_days",
         // Il contesto di una risposta (V136): se ne andrebbe con chat_messages per CASCADE, ma l'elenco
         // nomina ogni tabella dell'atleta, e prima della risposta a cui e' legato.
         "chat_turn_contexts",

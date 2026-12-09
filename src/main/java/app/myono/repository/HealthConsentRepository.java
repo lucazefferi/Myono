@@ -45,6 +45,8 @@ public class HealthConsentRepository {
     public static final String ENERGY = "energy";
     public static final String WORKOUTS = "workouts";
     public static final String SLEEP = "sleep";
+    /** Resting heart rate and HRV of each day (09/12, V278). */
+    public static final String HEART = "heart";
 
     /**
      * La versione del testo a cui l'atleta dice sì: la domanda della scheda
@@ -237,9 +239,10 @@ public class HealthConsentRepository {
                 SELECT EXISTS (SELECT 1 FROM health_consents WHERE user_id = ?)
                     OR EXISTS (SELECT 1 FROM health_daily_steps WHERE user_id = ?)
                     OR EXISTS (SELECT 1 FROM health_sleep_nights WHERE user_id = ?)
+                    OR EXISTS (SELECT 1 FROM health_heart_days WHERE user_id = ?)
                     OR EXISTS (SELECT 1 FROM activity_sources
                                 WHERE user_id = ? AND provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))
-                """, Boolean.class, userId, userId, userId, userId));
+                """, Boolean.class, userId, userId, userId, userId, userId));
     }
 
     /**
@@ -296,7 +299,8 @@ public class HealthConsentRepository {
     }
 
     private static String scope(String raw) {
-        if (!STEPS.equals(raw) && !ENERGY.equals(raw) && !WORKOUTS.equals(raw) && !SLEEP.equals(raw)) {
+        if (!STEPS.equals(raw) && !ENERGY.equals(raw) && !WORKOUTS.equals(raw) && !SLEEP.equals(raw)
+                && !HEART.equals(raw)) {
             throw new IllegalArgumentException("Unknown health consent scope");
         }
         return raw;

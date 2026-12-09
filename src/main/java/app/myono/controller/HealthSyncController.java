@@ -1,5 +1,6 @@
 package app.myono.controller;
 
+import app.myono.dto.HealthHeartUpload;
 import app.myono.dto.HealthReadWindow;
 import app.myono.dto.HealthSeriesUpload;
 import app.myono.dto.HealthSleepUpload;
@@ -8,6 +9,7 @@ import app.myono.dto.HealthWorkoutUpload;
 import app.myono.dto.HealthWorkoutWindow;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.HealthConsentService;
+import app.myono.service.HealthHeartService;
 import app.myono.service.HealthReadPlan;
 import app.myono.service.HealthSeriesService;
 import app.myono.service.HealthSleepService;
@@ -56,12 +58,15 @@ public class HealthSyncController {
     private final app.myono.service.AthleteTouches touches;
     /** Il battito secondo per secondo degli allenamenti del telefono (05/12): quali lo aspettano, e il suo arrivo. */
     private final HealthSeriesService series;
+    /** Resting heart rate and HRV of each day (09/12). */
+    private final HealthHeartService heart;
 
     public HealthSyncController(CurrentUserProvider currentUser, CurrentAthlete athlete,
             HealthStepsService health, HealthWorkoutService workouts, HealthSleepService sleep,
             HealthConsentService consent,
             @Value("${app.health.enabled:false}") boolean enabled, app.myono.service.DashboardService dashboard,
-            app.myono.service.AthleteTouches touches, HealthSeriesService series) {
+            app.myono.service.AthleteTouches touches, HealthSeriesService series, HealthHeartService heart) {
+        this.heart = heart;
         this.series = series;
         this.dashboard = dashboard;
         this.touches = touches;
@@ -155,6 +160,24 @@ public class HealthSyncController {
         dashboard.invalidate(userId);
         touches.dataArrived(userId, "sleep", athlete.now().today(), Instant.now());
         return ResponseEntity.ok(Map.of("received", upload.nights().size()));
+    }
+
+    /**
+     * Resting heart rate and HRV of each day (09/12), on the ticket's calendar days like the steps. Not a touch: the home
+     * boxes read them in their next moment, the arrival alone does not rewrite them.
+     */
+    @PostMapping(value = "/heart", consumes = "application/json")
+    public ResponseEntity<?> syncHeart(@Valid @RequestBody HealthHeartUpload upload, HttpSession session) {
+        if (!enabled) return ResponseEntity.notFound().build();
+        var userId = currentUser.get().id();
+        Object stored = session.getAttribute(TICKET);
+        if (!(stored instanceof Ticket ticket) || !ticket.userId().equals(userId)
+                || !ticket.id().equals(upload.ticket())
+                || ticket.issuedAt().plus(TICKET_TTL).isBefore(Instant.now())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
+        }
+        heart.save(userId, upload, ticket.zone(), ticket.issuedAt(), ticket.windows());
+        return ResponseEntity.ok(Map.of("received", upload.days().size()));
     }
 
     /**

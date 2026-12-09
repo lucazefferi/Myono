@@ -658,6 +658,21 @@ again - see the consent paragraph above.
    otherwise count it twice: seven hours or fourteen), and clips each stretch to the window so a
    long sleep is not attributed whole to two nights.
 
+### Resting heart rate and HRV (2026-12-09)
+
+1. `readHeartDays({windows, ask})` uses the step windows (calendar days) and returns, per day, the platform's average of
+   each value: iOS `restingHeartRate` and `heartRateVariabilitySDNN` with a `.discreteAverage` statistics query per window
+   (`errorNoData` is an empty day, not a failure); Android the `RestingHeartRateRecord.BPM_AVG` aggregate and the mean of the
+   `HeartRateVariabilityRmssdRecord` records, which have no aggregate, read a page at a time up to 5,000 per day. No sample
+   crosses the bridge. A value outside 25-130 bpm or 1-300 ms is dropped on the phone; a day with neither is not sent.
+2. **The two HRVs are not one measure**: HealthKit's is SDNN, Health Connect's RMSSD. `provider` says which, and the server
+   keeps them apart (`health_heart_days`, V278, one row per day and provider).
+3. `POST /api/health/heart` takes at most seven unique ticket dates, integers only, under the heart consent (`heart`) and its
+   switch; the latest reading wins without erasing a value it did not carry. The values reach the coach (`RecoveryFacts`,
+   each with the athlete's own average) and not readiness. Android declares `READ_RESTING_HEART_RATE` and
+   `READ_HEART_RATE_VARIABILITY`; the Play Console Health Connect declaration must list both. Older apps do not have the
+   method: the page reads `reads` from `status` and skips it (`docs/DECISIONI.md` 2026-12-09 (5)).
+
 ### Workouts
 
 1. The same context also returns an absolute 30-day workout window. **A session is imported only

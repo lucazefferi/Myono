@@ -79,6 +79,34 @@
     });
   }
 
+  /**
+   * Resting heart rate and HRV of each day (09/12), validated like the nights: only the dates of the ticket's calendar days,
+   * whole numbers inside the server's bounds (HealthHeartUpload), and a day with neither value left out.
+   */
+  function validateHeartDaysResult(result, expectedProvider, windows) {
+    if (!result || result.version !== 1 || result.provider !== expectedProvider ||
+        !Array.isArray(result.days) || result.days.length > 7) throw new Error('INVALID');
+    var allowed = new Set(windows.map(function (window) { return window.date; }));
+    var seen = new Set();
+    function value(raw, min, max) {
+      if (raw === undefined || raw === null) return undefined;
+      if (!Number.isSafeInteger(raw) || raw < min || raw > max) throw new Error('INVALID');
+      return raw;
+    }
+    var rows = [];
+    result.days.forEach(function (day) {
+      if (!day || !allowed.has(day.date) || seen.has(day.date)) throw new Error('INVALID');
+      seen.add(day.date);
+      var row = { date: day.date };
+      var resting = value(day.restingBpm, 25, 130);
+      var hrv = value(day.hrvMs, 1, 300);
+      if (resting !== undefined) row.restingBpm = resting;
+      if (hrv !== undefined) row.hrvMs = hrv;
+      if (resting !== undefined || hrv !== undefined) rows.push(row);
+    });
+    return rows;
+  }
+
   function validateWorkoutResult(result, expectedProvider, window) {
     if (!result || result.version !== 1 || result.provider !== expectedProvider ||
         result.truncated === true || !Array.isArray(result.workouts) ||
@@ -313,8 +341,8 @@
       return gone.indexOf(what) < 0 && (!Array.isArray(allowed) || allowed.indexOf(what) >= 0);
     }
     var reads = { steps: on('steps'), energy: on('steps') && on('energy'), sleep: on('sleep'),
-      workouts: on('workouts') };
-    reads.any = reads.steps || reads.sleep || reads.workouts;
+      heart: on('heart'), workouts: on('workouts') };
+    reads.any = reads.steps || reads.sleep || reads.heart || reads.workouts;
     return reads;
   }
 
@@ -326,7 +354,8 @@
    * un'app di prima l'elenco lo ignora e chiede come prima. Solo quello che e' concesso e acceso (readsOn).
    */
   function askedOf(wanted) {
-    return ['steps', 'energy', 'sleep', 'workouts'].filter(function (what) { return wanted[what] === true; });
+    // The heart last (09/12): an app installed before reads only the first four names of the list.
+    return ['steps', 'energy', 'sleep', 'workouts', 'heart'].filter(function (what) { return wanted[what] === true; });
   }
 
   /**
@@ -360,7 +389,7 @@
   // Export the protocol validator for executable tests, without introducing a frontend build step.
   if (typeof module === 'object' && module.exports) {
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
-      validateSleepResult: validateSleepResult,
+      validateSleepResult: validateSleepResult, validateHeartDaysResult: validateHeartDaysResult,
       validateEnergyResult: validateEnergyResult, withEnergy: withEnergy,
       withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped, readsOn: readsOn,
       askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches,
@@ -564,7 +593,7 @@
    * <p>Etichette e non frasi: «Allenamenti: 1» non ha un plurale da sbagliare, e questo progetto ha
    * gia' mandato in produzione "Restano 1 sedute".
    */
-  function detail(stepDays, nights, workoutCount, workoutCode, unfinished) {
+  function detail(stepDays, nights, workoutCount, workoutCode, unfinished, heartDays) {
     if (!detailLine) return;
     // Una lettura spenta in «I tuoi consensi» dice «spento», non zero: zero e' una risposta del telefono (23/10). E una
     // senza consenso dice «senza consenso» (25/10).
@@ -579,6 +608,8 @@
         (unfinished ? ' (' + card.dataset.labelUnfinished + ': ' + unfinished + ')' : '');
     detailLine.textContent = card.dataset.labelSteps + ': ' + (wanted.steps ? stepDays : off('steps')) + ' \u00b7 ' +
       card.dataset.labelSleep + ': ' + (wanted.sleep ? nights : off('sleep')) + ' \u00b7 ' +
+      (card.dataset.labelHeart ? card.dataset.labelHeart + ': ' + (wanted.heart ? heartDays || 0 : off('heart')) +
+        ' \u00b7 ' : '') +
       card.dataset.labelWorkouts + ': ' + said;
   }
 
@@ -702,6 +733,25 @@
   }
 
   /**
+   * Resting heart rate and HRV of the last seven days, and their upload (09/12): how many days arrived. Optional like the
+   * sleep: an error counts as none, and an app installed before cannot read them (canRead) and is not asked.
+   */
+  async function readHeartDays(context, wanted, ask) {
+    if (!wanted.heart || !context.windows || !canRead('heart', 'readHeartDays')) return 0;
+    try {
+      var days = validateHeartDaysResult(
+        await withTimeout(native.readHeartDays({ windows: context.windows, ask: ask }), 60000),
+        provider, context.windows);
+      if (days.length) {
+        await api('heart', 'POST', { ticket: context.ticket, consent: true, provider: provider, days: days });
+      }
+      return days.length;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  /**
    * Il battito degli allenamenti che il server ha chiesto (05/12, Luca: «Battito e grafici da Salute strada A»), dopo i
    * riepiloghi: una lettura del telefono e un invio per allenamento, uno alla volta (il telefono ne fa una per volta, e
    * risponde BUSY alla seconda), al piu' SERIES_PER_READ per lettura - gli altri arrivano alle aperture dopo, perche' il
@@ -780,6 +830,7 @@
           drawn = true;
         }
       }
+      var heartDays = await readHeartDays(context, wanted, ask);
       // Un istante nel futuro (l'orologio del telefono spostato) non spegne gli allenamenti fino a quel giorno.
       var lastFull = Number(finishedAt().workouts);
       var quick = automatic && Number.isFinite(lastFull) && lastFull <= Date.now() &&
@@ -832,7 +883,7 @@
       if (automatic && (workouts || (!drawn && (days.length || nights))) && typeof root.myonoRidisegnaQui === 'function') {
         root.myonoRidisegnaQui();
       }
-      detail(days.length, nights, workouts, failed, unfinished);
+      detail(days.length, nights, workouts, failed, unfinished, heartDays);
       // Il consiglio su come collegare l'app compare solo dopo una lettura riuscita che non ha
       // trovato niente: prima di quella sarebbe un consiglio dato a caso, e dopo una che ha trovato
       // qualcosa sarebbe rumore. Sparisce da solo il giorno in cui gli allenamenti arrivano.

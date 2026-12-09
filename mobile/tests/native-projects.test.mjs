@@ -190,11 +190,12 @@ test('every read permission the plugin asks for is declared in its manifest', ()
   const manifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
 
   // `SleepSessionRecord` è `READ_SLEEP` e `ExerciseSessionRecord` è `READ_EXERCISE`: la parola
-  // "Session" sta nel nome della classe e non in quello del permesso. Per tutti gli altri il nome
-  // del permesso è il nome della classe in maiuscolo con gli underscore.
+  // "Session" sta nel nome della classe e non in quello del permesso; e `HeartRateVariabilityRmssdRecord`
+  // è `READ_HEART_RATE_VARIABILITY`, senza "Rmssd". Per tutti gli altri il nome del permesso è il nome
+  // della classe in maiuscolo con gli underscore.
   const required = [...plugin.matchAll(/getReadPermission\((\w+)::class\)/g)]
     .map(match => 'READ_' + match[1]
-      .replace(/Record$/, '').replace(/Session$/, '')
+      .replace(/Record$/, '').replace(/Session$/, '').replace(/Rmssd$/, '')
       .replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase());
 
   assert.ok(required.length >= 10, `il plugin chiede solo ${required.length} permessi: sospetto`);
@@ -573,8 +574,9 @@ test('the calories have their own read and their own system permission, on both 
   const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
   const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
   assert.match(swift, /CAPPluginMethod\(name: "readEnergy"/);
-  // E dal 05/12 il battito di un allenamento, con il permesso che gli allenamenti chiedono gia'.
-  assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts", "heartRate"\]/);
+  // E dal 05/12 il battito di un allenamento, con il permesso che gli allenamenti chiedono gia'; dal 09/12 il battito a
+  // riposo e la HRV di ogni giorno, con i loro permessi.
+  assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts", "heartRate", "heart"\]/);
   const energyRead = swift.slice(swift.indexOf('func startEnergyRead'), swift.indexOf('func readNextEnergy'));
   assert.match(energyRead, /requestAuthorization\(toShare: \[\], read: asked\)/);
   assert.match(kotlin, /fun readEnergy\(call: PluginCall\)/);
@@ -655,16 +657,47 @@ test('the first read asks for every permission of the sync in one sheet, on both
   const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
   const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
   const asked = swift.slice(swift.indexOf('func askedTypes'), swift.indexOf('func askedTypes') + 1200);
-  for (const one of ['steps', 'energy', 'sleep', 'workouts']) assert.match(asked, new RegExp('case "' + one + '"'));
+  for (const one of ['steps', 'energy', 'sleep', 'workouts', 'heart']) assert.match(asked, new RegExp('case "' + one + '"'));
+  assert.match(asked, /prefix\(6\)/, 'tutte le letture della pagina, battito compreso');
   assert.match(asked, /getArray\("ask", String\.self\)/);
   for (const [start, end] of [['func startStepRead', 'func readNext('], ['func startEnergyRead', 'func readNextEnergy'],
-    ['func startSleepRead', 'func readNextNight'], ['func startWorkoutRead', 'func queryWorkouts']]) {
+    ['func startSleepRead', 'func readNextNight'], ['func startWorkoutRead', 'func queryWorkouts'],
+    ['func startHeartDayRead', 'func readNextHeartDay']]) {
     const read = swift.slice(swift.indexOf(start), swift.indexOf(end));
     assert.match(read, /askedTypes\(call, own:/, start + ' chiede anche il resto della lettura');
     assert.match(read, /requestAuthorization\(toShare: \[\], read: asked\)/, start);
   }
   const also = kotlin.slice(kotlin.indexOf('private fun alsoAsked'), kotlin.indexOf('private fun alsoAsked') + 1200);
-  for (const one of ['steps', 'energy', 'sleep', 'workouts']) assert.match(also, new RegExp('"' + one + '" ->'));
+  for (const one of ['steps', 'energy', 'sleep', 'workouts', 'heart']) assert.match(also, new RegExp('"' + one + '" ->'));
+  assert.match(also, /take\(6\)/, 'tutte le letture della pagina, battito compreso');
   const begin = kotlin.slice(kotlin.indexOf('private fun beginRead'), kotlin.indexOf('private fun authorizeRead'));
   assert.match(begin, /requested \+ alsoAsked\(call\)/, 'Android chiede in una schermata quello che la lettura chiederà');
+});
+
+/*
+ * Il battito a riposo e la HRV di ogni giorno (09/12): una lettura sua, con i suoi tipi e i suoi permessi, sui due
+ * telefoni. Su iPhone la HRV è SDNN, su Android RMSSD: lo dice il `provider`, e il server le tiene separate.
+ */
+test('the resting heart rate and the HRV are read by day, with their own permissions, on both phones', () => {
+  const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
+  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
+  const manifest = readFileSync('health-plugin/android/src/main/AndroidManifest.xml', 'utf8');
+  assert.match(swift, /CAPPluginMethod\(name: "readHeartDays"/);
+  assert.match(swift, /\.restingHeartRate/);
+  assert.match(swift, /\.heartRateVariabilitySDNN/);
+  assert.match(swift, /options: \.discreteAverage/);
+  assert.match(swift, /"provider": "HEALTHKIT", "days": rows/);
+  assert.match(kotlin, /fun readHeartDays\(call: PluginCall\)/);
+  assert.match(kotlin, /beginRead\(call, ReadKind\.HEART_DAYS, heartDayPermissions\)/);
+  assert.match(kotlin, /RestingHeartRateRecord\.BPM_AVG/);
+  assert.match(kotlin, /HeartRateVariabilityRmssdRecord::class/);
+  assert.match(kotlin, /put\("provider", "HEALTH_CONNECT"\)/);
+  assert.match(kotlin, /put\("heart"\) \}\)/);
+  for (const one of ['READ_RESTING_HEART_RATE', 'READ_HEART_RATE_VARIABILITY']) {
+    assert.match(manifest, new RegExp('android\\.permission\\.health\\.' + one));
+  }
+  const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
+  assert.match(prepare, /il battito a riposo e la variabilità del battito \(HRV\)/);
+  assert.match(prepare, /the resting heart rate and heart rate variability \(HRV\)/);
 });

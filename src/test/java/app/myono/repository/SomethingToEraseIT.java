@@ -66,6 +66,16 @@ class SomethingToEraseIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("solo il battito a riposo e la HRV")
+    void onlyTheHeart() {
+        UUID athlete = ItUsers.insert(jdbc, "solo-battito");
+        jdbc.update("""
+                INSERT INTO health_heart_days (user_id, provider, day, time_zone, resting_bpm, hrv_ms, observed_at)
+                VALUES (?, 'HEALTH_CONNECT', current_date, 'Europe/Rome', NULL, 58, now())""", athlete);
+        assertThat(consents.anythingToErase(athlete)).isTrue();
+    }
+
+    @Test
     @DisplayName("solo gli allenamenti dal telefono, dei due fornitori")
     void onlyWorkoutsFromThePhone() {
         for (String provider : new String[] {"HEALTH_CONNECT", "HEALTHKIT"}) {

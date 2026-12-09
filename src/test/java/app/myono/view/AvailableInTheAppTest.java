@@ -98,7 +98,7 @@ class AvailableInTheAppTest {
                 .as("ma quello che la sezione fa si legge lo stesso, passi e allenamenti insieme -"
                         + " «perché parla solo di passi? a me servono gli allenamenti anche»; e dal"
                         + " taglio 9 anche le notti, che legge")
-                .contains("passi e le notti degli ultimi sette giorni e gli allenamenti");
+                .contains("i passi, le notti, il battito a riposo e la HRV degli ultimi sette giorni e gli allenamenti");
         assertThat(commands(page))
                 .as("e il comando è uno solo: «gli allenamenti servono per forza, quindi tanto vale"
                         + " avere una sola Sync»")

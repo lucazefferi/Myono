@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { validateResult, validateWorkoutResult, validateSleepResult, validateEnergyResult, withEnergy, withTimeout,
   dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn, askedOf, readOrder, validateHeartRateResult,
+  validateHeartDaysResult,
   seriesToRead, SERIES_PER_READ, MOST_HEART_POINTS, BRANDS } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
@@ -299,7 +300,7 @@ test('gli invii si dividono per numero e per peso, nell\'ordine', () => {
 // «I tuoi consensi» (23/10): una lettura spenta non si chiede al telefono, e le calorie stanno dentro ai giorni dei passi.
 test('a reading switched off in the consents page is not asked of the phone', () => {
   const all = readsOn(undefined);
-  assert.deepEqual([all.steps, all.energy, all.sleep, all.workouts, all.any], [true, true, true, true, true]);
+  assert.deepEqual([all.steps, all.energy, all.sleep, all.heart, all.workouts, all.any], [true, true, true, true, true, true]);
   const noEnergy = readsOn('energy');
   assert.equal(noEnergy.steps, true);
   assert.equal(noEnergy.energy, false, 'calories off, steps still read');
@@ -307,7 +308,7 @@ test('a reading switched off in the consents page is not asked of the phone', ()
   assert.equal(noSteps.steps, false);
   assert.equal(noSteps.energy, false, 'calories ride the steps: without them there is no day to put them in');
   assert.equal(noSteps.sleep, true);
-  assert.equal(readsOn('steps sleep workouts').any, false, 'everything off: no read starts');
+  assert.equal(readsOn('steps sleep heart workouts').any, false, 'everything off: no read starts');
   assert.equal(readsOn('location').any, true, 'the GPS is not a reading of this script');
 });
 
@@ -364,4 +365,32 @@ test('la lettura breve chiede gli allenamenti degli ultimi 7 giorni, dentro la f
   assert.equal(recentWorkoutWindow(null), null);
   assert.ok(validateWorkoutResult({ version: 1, provider: 'HEALTHKIT', workouts: [] }, 'HEALTHKIT', recent),
     'la pagina sa validare quello che arriva dalla finestra breve');
+});
+
+// Il battito a riposo e la HRV di ogni giorno (09/12): una lettura sua, spenta e concessa come le altre, chiesta per ultima
+// (un'app di prima legge solo i primi quattro nomi), e una risposta che si controlla prima di mandarla.
+test('the heart of each day is its own reading, asked last', () => {
+  assert.equal(readsOn('', ['heart']).heart, true);
+  assert.equal(readsOn('', ['heart']).any, true);
+  assert.equal(readsOn('heart', ['heart']).heart, false, 'switched off on this page');
+  assert.equal(readsOn('', ['steps']).heart, false, 'not consented');
+  assert.deepEqual(askedOf(readsOn('', ['heart', 'steps', 'energy', 'sleep', 'workouts'])),
+    ['steps', 'energy', 'sleep', 'workouts', 'heart']);
+});
+
+test('a heart answer from the phone is checked before it is sent', () => {
+  const days = [{ date: '2026-09-14', restingBpm: 52, hrvMs: 61 }, { date: '2026-09-15', hrvMs: 40 }];
+  assert.deepEqual(validateHeartDaysResult({ version: 1, provider: 'HEALTHKIT', days }, 'HEALTHKIT', windows), days);
+  assert.deepEqual(validateHeartDaysResult({ version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14' }] },
+    'HEALTHKIT', windows), [], 'a day with nothing is not sent');
+  for (const bad of [
+    { version: 1, provider: 'HEALTH_CONNECT', days },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-01-01', restingBpm: 50 }] },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14', restingBpm: 50 }, { date: '2026-09-14', hrvMs: 50 }] },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14', restingBpm: 131 }] },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14', restingBpm: 52.5 }] },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14', hrvMs: 0 }] },
+    { version: 1, provider: 'HEALTHKIT', days: [{ date: '2026-09-14', hrvMs: '61' }] }]) {
+    assert.throws(() => validateHeartDaysResult(bad, 'HEALTHKIT', windows), /INVALID/, JSON.stringify(bad));
+  }
 });

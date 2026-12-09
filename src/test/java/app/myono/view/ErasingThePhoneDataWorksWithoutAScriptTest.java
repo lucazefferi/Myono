@@ -43,7 +43,7 @@ class ErasingThePhoneDataWorksWithoutAScriptTest {
                 .doesNotContainPattern("<dialog[^>]*\\sopen[\\s=>]");
         assertThat(sheet).as("con un modulo vero").contains("action=\"/connections/phone/erase\"")
                 .contains("method=\"post\"").contains("data-send-once")
-                .as("e la frase dice le notti").contains("passi, notti e allenamenti");
+                .as("e la frase dice le notti e il battito").contains("passi, notti, battito a riposo, HRV e allenamenti");
     }
 
     @Test
@@ -93,7 +93,7 @@ class ErasingThePhoneDataWorksWithoutAScriptTest {
         assertThat((Map<String, Object>) result.getFlashMap()).containsEntry("healthErased", true);
         String page = AccountPages.connections(server.get(Map.of("healthErased", true)));
         assertThat(TemplatePages.element(page, "data-arrive-here"))
-                .contains("Passi, notti e allenamenti importati eliminati");
+                .contains("Passi, notti, battito a riposo, HRV e allenamenti importati eliminati");
     }
 
     @Test

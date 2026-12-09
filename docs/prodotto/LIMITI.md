@@ -284,7 +284,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Cambi di fuso orario all'ora, per atleta | | `TimeZoneController.PER_HOUR = 20` | 20 |
 | Cancellazioni dei dati del telefono al minuto, per atleta | | `ConnectionsController.ERASURES_PER_MINUTE = 5` | 5 |
 | Account eliminati dalla pagina «Utenti» all'ora, per admin (22/11) | con l'email riscritta; una conferma sbagliata non conta, e oltre il limite non si tocca niente | `AdminUsers.DELETIONS_PER_HOUR = 10` | 10 |
-| Richieste della Salute al minuto, per atleta | consenso, passi, sonno | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
+| Richieste della Salute al minuto, per atleta | consenso, passi, sonno, e dal 09/12 il battito a riposo e la HRV | `HealthRequestFilter.HEALTH_PER_MINUTE = 12` | 12 |
 | Lotti di allenamenti dal telefono al minuto, per atleta | dal 05/12 anche il battito di un allenamento (`/api/health/series`), che pesa come un lotto | `HealthRequestFilter.WORKOUTS_PER_MINUTE = 6` | 6 |
 | Richieste della Salute al minuto in memoria, per atleta (14/11) | il secchio davanti a quello del database, che scrive una riga anche quando rifiuta: il doppio, perché il database conta per minuto di calendario | `HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE = 24`, `HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE = 12` | 24 / 12 |
 | Letture dei grafici di un allenamento al minuto, per atleta (14/11) | ogni lettura sono fino a nove query sui campioni | `TelemetryRestController.READS_PER_MINUTE = 60` | 60 |

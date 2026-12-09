@@ -2332,7 +2332,8 @@ funzionali e tecnici, con sicurezza, prestazioni e production ready, li scrive C
   3. il ricalcolo all'apertura dell'app al mattino, invece che di notte. Di notte sarebbe una chiamata per atleta: con mille
      atleti, metà del tetto della piattaforma (2000 al giorno).
 - **Secondo blocco**: l'HRV e la frequenza a riposo nel plugin del telefono, e le notifiche push. Tutte e due chiedono una nuova
-  versione dell'app negli store, e le notifiche anche l'informativa. Intervals.icu (CTL, ATL, TSB) viene per ultimo.
+  versione dell'app negli store, e le notifiche anche l'informativa. **Fatti tutti e due** (le notifiche il 28/11; HRV e battito a
+  riposo il 09/12, solo al coach: nella condizione aspettano le soglie di Davide, `docs/DECISIONI.md` 2026-12-09 (5)). Intervals.icu (CTL, ATL, TSB) viene per ultimo.
 - **Cambiato rispetto al documento**: il testo libero **propone**, non azzera da solo. Decide Java, il modello racconta, e nel
   calendario niente cambia senza il tocco dell'atleta.
 - **Aspetta**: le soglie di Davide (sonno, HRV, stress: quanto carico togliere); Luca su ogni notte o all'apertura dell'app.

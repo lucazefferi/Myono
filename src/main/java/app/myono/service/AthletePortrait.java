@@ -75,6 +75,18 @@ public class AthletePortrait {
     private final DashboardService dashboard;
     private final WeightLogService weights;
     private final HealthSleepService sleep;
+
+    /** Resting heart rate and HRV of each day (09/12); null in the tests that build the service by hand. */
+    private HealthHeartService heartReadings;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHeartReadings(HealthHeartService heartReadings) {
+        this.heartReadings = heartReadings;
+    }
+
+    private java.util.List<app.myono.dto.HealthHeartView> heartForThePrompt(java.util.UUID userId) {
+        return heartReadings == null ? java.util.List.of() : heartReadings.forThePrompt(userId);
+    }
     private final HealthStepsService steps;
     private final DailyCheckInService checkIns;
     private final TrainingPlanService plans;
@@ -160,7 +172,8 @@ public class AthletePortrait {
 
         // 7. Weight, measured recovery, check-up over four weeks.
         WeightTrendPrompt.appendTo(text, weights.trendFor(userId));
-        RecoveryFacts.appendTo(text, sleep.forThePrompt(userId), steps.forThePrompt(userId), today);
+        RecoveryFacts.appendTo(text, sleep.forThePrompt(userId), steps.forThePrompt(userId), heartForThePrompt(userId),
+                today);
         appendCheckUps(text, userId);
         // Le analisi, quando l'atleta le manda al coach (25/10): una ferritina bassa cambia il carico di un piano.
         labs.appendTo(text, userId, today);

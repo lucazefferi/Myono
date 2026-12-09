@@ -3150,6 +3150,19 @@ sheet must list «Metabolismo basale» and «Calorie totali bruciate», and the 
 on an iPhone, give or take what the two phones measure. A denied calorie permission is not an error: the steps still arrive.
 `docs/DECISIONI.md` 2026-10-20 (2).
 
+**Resting heart rate and HRV (2026-12-09, migration V278) need a new app, and the Swift and Kotlin have not been compiled
+here.** The server side works on deploy, and the installed apps do not have `readHeartDays`: the page does not ask
+for it, but «I tuoi consensi» offers the new switch to everybody, and with it on an installed app says «Battito: 0» until the
+new one arrives. V278 creates `health_heart_days` (empty, no backfill) and widens the two `CHECK`s of
+`health_consents.scope` and `phone_reads_off.what`; it runs alone at start-up, with the usual `lock_timeout`. Nothing to
+configure: the nightly purge (`app.health.heart-purge-cron`, default 03:27) keeps twelve months like steps and sleep. Before
+publishing the app: (1) the `mobile` workflow compiles both sides; (2) Play Console: the Health Connect data declaration must
+add **resting heart rate** and **heart rate variability**, or the release is rejected; App Store: nothing new to declare
+(HealthKit is already on, and the permission text names the two values); (3) on an iPhone with an Apple Watch and on an
+Android with a watch that writes to Health Connect, «Sincronizza» must ask for the two new types once (the first time, in the
+same sheet as the others), and Sincronizzazioni must say «Battito: N» (the days read). The privacy notice is 1.42: shown, nobody has
+to sign again. `docs/DECISIONI.md` 2026-12-09 (5).
+
 **The GPS of a run with the screen locked (lot 5, 2026-10-15) needs a new app, and the Swift has not been compiled.**
 Nothing on the server changes and nothing needs configuring: the installed apps keep the page's GPS (screen on) until the
 new one is installed. Before publishing it: (1) the `mobile` workflow compiles both sides (the Kotlin compiled here against

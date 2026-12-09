@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Le cinque cose che Myono prende dal telefono, ognuna con il suo interruttore sulla pagina «I tuoi consensi» (23/10).
+ * Le sei cose che Myono prende dal telefono (dal 09/12 anche il battito a riposo e la HRV, {@link #HEART}), ognuna con il suo interruttore sulla pagina «I tuoi consensi» (23/10).
  *
  * <p>Spenta, quella lettura si ferma, e quello che è già arrivato resta (Luca: «Ferma solo la lettura»). Lo spento sta in
  * {@code phone_reads_off} (V172), una riga per lettura; il consenso resta in {@code health_consents}, con la sua data, e
@@ -17,6 +17,7 @@ public enum PhoneRead {
     STEPS("steps", "passi", "steps", "steps"),
     ENERGY("energy", "calorie", "energy", "flame"),
     SLEEP("sleep", "sonno", "sleep", "moon"),
+    HEART("heart", "battito", "heart", "heart"),
     WORKOUTS("workouts", "allenamenti", "workouts", "pulse"),
     LOCATION("location", "gps", null, "pin");
 

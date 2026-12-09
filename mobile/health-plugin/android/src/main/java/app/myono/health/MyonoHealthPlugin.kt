@@ -33,7 +33,9 @@ import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseLap
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.PowerRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsCadenceRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -87,13 +89,15 @@ class MyonoHealthPlugin : Plugin() {
         const val MAX_HEART_POINTS = 3_600
         /** Un tetto ai battiti letti per un allenamento: un'ultra al secondo ci sta. */
         const val MAX_HEART_SAMPLES = 100_000
+        /** A ceiling on the HRV records read for one day: a watch writes a few dozen. */
+        const val MAX_HRV_RECORDS = 5_000
         /**
          * Le marche che si riconoscono dal nome del pacchetto, in quest'ordine: le stesse chiavi di DeviceBrand sul server,
          * del plugin iOS e di health-sync.js (TheBrandsAreOneListTest). Il nome del pacchetto resta qui.
          */
         val BRAND_MARKS = listOf("garmin", "suunto", "polar", "coros", "wahoo", "strava", "zwift")
     }
-    private enum class ReadKind { STEPS, ENERGY, SLEEP, WORKOUTS, HEART_RATE, GRANT }
+    private enum class ReadKind { STEPS, ENERGY, SLEEP, WORKOUTS, HEART_RATE, HEART_DAYS, GRANT }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepPermissions = setOf(HealthPermission.getReadPermission(StepsRecord::class))
@@ -109,6 +113,11 @@ class MyonoHealthPlugin : Plugin() {
     private val sleepPermissions = setOf(HealthPermission.getReadPermission(SleepSessionRecord::class))
     /** Il battito di un allenamento (05/12): lo stesso permesso che gli allenamenti chiedono gia', nessuna schermata nuova. */
     private val heartRatePermissions = setOf(HealthPermission.getReadPermission(HeartRateRecord::class))
+    /** Resting heart rate and HRV of each day (09/12): Health Connect's HRV is RMSSD. */
+    private val heartDayPermissions = setOf(
+        HealthPermission.getReadPermission(RestingHeartRateRecord::class),
+        HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class)
+    )
     private val workoutPermissions = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
         HealthPermission.getReadPermission(DistanceRecord::class),
@@ -213,7 +222,7 @@ class MyonoHealthPlugin : Plugin() {
             // e' il motivo per cui e' un campo in piu' e non un cambio.
             call.resolve(JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
                 .put("available", status == HealthConnectClient.SDK_AVAILABLE)
-                .put("reads", JSArray().apply { put("steps"); put("energy"); put("sleep"); put("workouts"); put("heartRate") })
+                .put("reads", JSArray().apply { put("steps"); put("energy"); put("sleep"); put("workouts"); put("heartRate"); put("heart") })
                 .put("canOpenSettings", true)
                 .put("runTracking", true)
                 .put("updateRequired", status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED))
@@ -993,6 +1002,13 @@ class MyonoHealthPlugin : Plugin() {
         beginRead(call, ReadKind.HEART_RATE, heartRatePermissions)
     }
 
+    /** Resting heart rate and HRV of each day (09/12), on the server's calendar days. */
+    @PluginMethod
+    fun readHeartDays(call: PluginCall) {
+        try { windows(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
+        beginRead(call, ReadKind.HEART_DAYS, heartDayPermissions)
+    }
+
     private fun beginRead(call: PluginCall, kind: ReadKind, requested: Set<String>) {
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
@@ -1024,12 +1040,13 @@ class MyonoHealthPlugin : Plugin() {
         val ask = try { call.getArray("ask")?.toList<Any>()?.filterIsInstance<String>() } catch (_: Exception) { null }
             ?: return emptySet()
         return buildSet {
-            ask.take(4).forEach { one ->
+            ask.take(6).forEach { one ->
                 when (one) {
                     "steps" -> addAll(stepPermissions)
                     "energy" -> addAll(dayEnergyPermissions)
                     "sleep" -> addAll(sleepPermissions)
                     "workouts" -> addAll(workoutPermissions)
+                    "heart" -> addAll(heartDayPermissions)
                 }
             }
         }
@@ -1086,6 +1103,8 @@ class MyonoHealthPlugin : Plugin() {
             ReadKind.SLEEP -> if (granted.containsAll(sleepPermissions)) readSleepNow(call)
                 else cancel("PERMISSION")
             ReadKind.HEART_RATE -> if (granted.containsAll(heartRatePermissions)) readHeartRateNow(call)
+                else cancel("PERMISSION")
+            ReadKind.HEART_DAYS -> if (granted.any { it in heartDayPermissions }) readHeartDaysNow(call, granted)
                 else cancel("PERMISSION")
             ReadKind.WORKOUTS -> {
                 val required = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
@@ -1203,6 +1222,71 @@ class MyonoHealthPlugin : Plugin() {
               catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
               catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
         }
+    }
+
+    /**
+     * Resting heart rate and HRV of each day: the platform's average for the resting rate, and the HRV records averaged here
+     * (Health Connect has no aggregate for them), read a page at a time up to [MAX_HRV_RECORDS]. Only what was granted; a
+     * value out of the server's bounds stays out.
+     */
+    private fun readHeartDaysNow(call: PluginCall, granted: Set<String>) {
+        readJob = scope.launch {
+            try {
+                val plan = windows(call)
+                val rows = withTimeout(30_000) {
+                    withContext(Dispatchers.IO) {
+                        val client = HealthConnectClient.getOrCreate(context)
+                        val resting = HealthPermission.getReadPermission(RestingHeartRateRecord::class) in granted
+                        val hrv = HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class) in granted
+                        val result = JSArray()
+                        for (window in plan) {
+                            val range = TimeRangeFilter.between(window.start, window.end)
+                            val day = JSObject().put("date", window.date)
+                            var any = false
+                            if (resting) {
+                                client.aggregate(AggregateRequest(setOf(RestingHeartRateRecord.BPM_AVG), range))[
+                                    RestingHeartRateRecord.BPM_AVG]
+                                    ?.takeIf { it in 25L..130L }
+                                    ?.let { day.put("restingBpm", it.toInt()); any = true }
+                            }
+                            if (hrv) {
+                                averageRmssd(client, range)?.takeIf { it.isFinite() && it in 1.0..300.0 }
+                                    ?.let { day.put("hrvMs", Math.round(it).toInt()); any = true }
+                            }
+                            if (any) result.put(day)
+                        }
+                        result
+                    }
+                }
+                finish(call, JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
+                    .put("days", rows))
+            } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
+              catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
+              catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
+              catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
+        }
+    }
+
+    private suspend fun averageRmssd(client: HealthConnectClient, range: TimeRangeFilter): Double? {
+        var total = 0.0
+        var count = 0
+        var read = 0
+        var pageToken: String? = null
+        do {
+            val response = client.readRecords(ReadRecordsRequest(
+                recordType = HeartRateVariabilityRmssdRecord::class,
+                timeRangeFilter = range,
+                pageSize = 500,
+                pageToken = pageToken
+            ))
+            for (record in response.records) {
+                val value = record.heartRateVariabilityMillis
+                if (value.isFinite() && value > 0) { total += value; count++ }
+            }
+            read += response.records.size
+            pageToken = response.pageToken
+        } while (pageToken != null && response.records.isNotEmpty() && read < MAX_HRV_RECORDS)
+        return if (count > 0) total / count else null
     }
 
     /**

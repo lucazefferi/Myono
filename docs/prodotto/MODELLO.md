@@ -1066,7 +1066,10 @@ minuti»; DECISIONI 2026-11-13 (25)), gli obiettivi, le abitudini (al più 20) e
 il check-up delle ultime 48 ore, il cibo di oggi, la tendenza del peso (con la distanza dall'obiettivo già calcolata
 dal server, dal 04/10: «2.0 kg to lose to reach it»), sonno e passi della settimana (dal 23/11 la notte appena passata che il
 telefono non ha ancora mandato è detta «not received», e l'ultima misurata ha il suo nome, «the night before last», con il
-divieto di farla passare per stanotte: il buongiorno delle 8 la scambiava, `RecoveryFacts`; DECISIONI 2026-11-23 (3)),
+divieto di farla passare per stanotte: il buongiorno delle 8 la scambiava, `RecoveryFacts`; DECISIONI 2026-11-23 (3); dal 09/12
+anche il battito a riposo e la HRV dell'ultimo giorno letto, ognuno con la media dell'atleta sugli ultimi sette giorni, la HRV
+con il nome della misura (SDNN dall'iPhone, RMSSD da Android), e l'istruzione di leggerli solo contro la sua media, mai un
+giorno da solo e mai contro altri, `RecoveryFacts.HEART_INSTRUCTIONS` nell'impronta dei riquadri; DECISIONI 2026-12-09 (5)),
 le ultime cinque sedute (dal 04/10 con ogni cifra dei grafici: frequenza media e massima, passo, cadenza,
 potenza, dislivello), otto settimane di volume e ventisei settimane di chilometri in una riga, la
 settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:

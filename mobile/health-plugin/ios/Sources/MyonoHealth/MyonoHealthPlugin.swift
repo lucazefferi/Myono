@@ -22,6 +22,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "readEnergy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readHeartRate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readHeartDays", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenOn", returnType: CAPPluginReturnPromise),
@@ -564,7 +565,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             // sui metodi: e' il motivo per cui la lista e' un campo in piu' e non un cambio.
             call.resolve(["version": 1, "provider": "HEALTHKIT",
                           "available": HKHealthStore.isHealthDataAvailable(),
-                          "reads": ["steps", "energy", "sleep", "workouts", "heartRate"],
+                          "reads": ["steps", "energy", "sleep", "workouts", "heartRate", "heart"],
                           "canOpenSettings": true, "runTracking": true])
         }
     }
@@ -589,6 +590,11 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// con le altre (`begin`: una per volta), e solo di quelli che il server ha chiesto.
     @objc func readHeartRate(_ call: CAPPluginCall) {
         DispatchQueue.main.async { self.startHeartRateRead(call) }
+    }
+
+    /// Resting heart rate and HRV of each day (09/12): the day's average of each, on the server's calendar days.
+    @objc func readHeartDays(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.startHeartDayRead(call) }
     }
 
     /// Chiede il permesso e basta: nessun dato attraversa il ponte, quindi nessuna conferma nostra.
@@ -724,7 +730,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// manda l'elenco, e si chiede la lettura sola.
     private func askedTypes(_ call: CAPPluginCall, own: Set<HKObjectType>) -> Set<HKObjectType> {
         var result = own
-        for one in (call.getArray("ask", String.self) ?? []).prefix(4) {
+        for one in (call.getArray("ask", String.self) ?? []).prefix(6) {
             switch one {
             case "steps":
                 if let steps = HKQuantityType.quantityType(forIdentifier: .stepCount) { result.insert(steps) }
@@ -734,6 +740,8 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { result.insert(sleep) }
             case "workouts":
                 result.formUnion(workoutTypes())
+            case "heart":
+                result.formUnion(heartDayTypes())
             default:
                 break
             }
@@ -1349,6 +1357,85 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
              .crossTraining, .highIntensityIntervalTraining: return "STRENGTH"
         default: return "TRAINING"
         }
+    }
+
+    // MARK: - Il battito a riposo e la HRV
+
+    /// The two daily types: HealthKit's HRV is SDNN, which is why the server keeps it apart from Health Connect's RMSSD.
+    private func heartDayTypes() -> Set<HKObjectType> {
+        var result: Set<HKObjectType> = []
+        if let resting = HKQuantityType.quantityType(forIdentifier: .restingHeartRate) { result.insert(resting) }
+        if let hrv = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN) { result.insert(hrv) }
+        return result
+    }
+
+    private func startHeartDayRead(_ call: CAPPluginCall) {
+        guard let plan = windows(call),
+              let resting = HKQuantityType.quantityType(forIdentifier: .restingHeartRate),
+              let hrv = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
+            else { call.reject("Invalid read window", "INVALID"); return }
+        let asked = askedTypes(call, own: [resting, hrv])
+        // The closure is passed by name, not trailing: see the note in startStepRead.
+        guard begin(call,
+                    confirmed: { [weak self] in
+            self?.store.requestAuthorization(toShare: [], read: asked) { [weak self] completed, error in
+                DispatchQueue.main.async {
+                    guard let self = self, self.pending === call else { return }
+                    guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
+                    self.readNextHeartDay(plan, index: 0, resting: resting, hrv: hrv, rows: [], call: call)
+                }
+            }
+        }) else { return }
+    }
+
+    /// One day at a time, two aggregate averages each: no sample crosses the bridge. A value out of the server's bounds
+    /// stays out, the other value of the day stays in.
+    private func readNextHeartDay(_ windows: [Window], index: Int, resting: HKQuantityType, hrv: HKQuantityType,
+                                  rows: [JSObject], call: CAPPluginCall) {
+        guard pending === call else { return }
+        guard trusted(bridge?.webView?.url) else { cancelRead("ORIGIN"); return }
+        guard index < windows.count else {
+            finish(call, ["version": 1, "provider": "HEALTHKIT", "days": rows])
+            return
+        }
+        let window = windows[index]
+        let perMinute = HKUnit.count().unitDivided(by: .minute())
+        dayAverage(resting, unit: perMinute, window: window, call: call) { [weak self] bpm in
+            self?.dayAverage(hrv, unit: .secondUnit(with: .milli), window: window, call: call) { [weak self] ms in
+                guard let self = self else { return }
+                var next = rows
+                var row = JSObject()
+                if let bpm = bpm, bpm >= 25, bpm <= 130 { row["restingBpm"] = Int(bpm.rounded()) }
+                if let ms = ms, ms >= 1, ms <= 300 { row["hrvMs"] = Int(ms.rounded()) }
+                if row["restingBpm"] != nil || row["hrvMs"] != nil {
+                    row["date"] = window.date
+                    next.append(row)
+                }
+                self.readNextHeartDay(windows, index: index + 1, resting: resting, hrv: hrv, rows: next, call: call)
+            }
+        }
+    }
+
+    /// The average of a quantity over a window, nil when the day has none (HealthKit may say so with errorNoData).
+    private func dayAverage(_ type: HKQuantityType, unit: HKUnit, window: Window, call: CAPPluginCall,
+                            then: @escaping (Double?) -> Void) {
+        let predicate = HKQuery.predicateForSamples(withStart: window.start, end: window.end,
+                                                    options: .strictStartDate)
+        let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate,
+                                      options: .discreteAverage) { [weak self] _, statistics, error in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                if let failure = error as NSError?, failure.domain == HKErrorDomain,
+                   failure.code == HKError.Code.errorNoData.rawValue {
+                    then(nil); return
+                }
+                guard error == nil else { self.cancelRead("READ_FAILED"); return }
+                let value = statistics?.averageQuantity()?.doubleValue(for: unit)
+                then(value.flatMap { $0.isFinite ? $0 : nil })
+            }
+        }
+        queries.append(query)
+        store.execute(query)
     }
 
     private func finish(_ call: CAPPluginCall, _ result: JSObject) {
