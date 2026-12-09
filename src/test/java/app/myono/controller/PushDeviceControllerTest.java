@@ -110,8 +110,6 @@ class PushDeviceControllerTest {
     @Test
     @DisplayName("il telefono che non dà il suo codice lo dice: 204 per un motivo dell'elenco, 400 per il resto, e non registra niente")
     void thePhoneSaysWhyItGaveNoCode() throws Exception {
-        // 08/12, dal Motorola di Luca: tre volte la pagina ha chiesto il codice e il server non ha ricevuto niente, senza
-        // una riga nel registro. Il motivo arriva ora qui, e si scrive.
         for (String code : PushDeviceController.REFUSALS) {
             assertThat(controller.refused(sent(ANDROID, "{\"code\":\"" + code + "\"}")).getStatusCode().value())
                     .as(code).isEqualTo(204);

@@ -942,7 +942,8 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
 - **La pagina** (`app.js`): con l'interruttore acceso registra il telefono a `POST /api/notifiche/dispositivo` una volta al
   giorno, segnato solo a registrazione finita; la pagina d'accesso cancella il segno, così chi entra registra subito; a «Esci» manda il codice nel modulo, e il server lo cancella. Aperta la chat, toglie le notifiche di Myono.
   **Un rifiuto del telefono** (08/12) va al server con il motivo, `POST /api/notifiche/rifiuto`, e il registro lo scrive
-  («Push not registered on the phone»); la pagina riprova alla pagina dopo, e al secondo rifiuto si ferma fino a domani. Un
+  («Push not registered on the phone»); la pagina riprova al prossimo caricamento intero (aprire l'app), e al secondo rifiuto si
+  ferma fino a domani. Il telefono zitto per mezzo minuto è solo un avviso (`TIMEOUT`), non un tentativo. Un
   giro alla volta (DECISIONI 2026-12-09 (2)).
 - **Quando parte** (08/12): quando il messaggio nasce. I messaggi di Java del coach (`CoachNudges`) nascevano all'apertura
   della Home o della chat, e la notifica con loro; ora li scrive anche il server, ogni dieci minuti dalle 8 alle 22

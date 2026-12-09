@@ -59835,10 +59835,11 @@ diversi.
 2. Un rifiuto del telefono va al server con il suo motivo, `POST /api/notifiche/rifiuto` con `{code}`, e il registro scrive
    `Push not registered on the phone: platform=… code=… user=…`. I motivi sono un elenco (`PushDeviceController.REFUSALS`):
    quelli del pezzo nativo (`DENIED`, `UNAVAILABLE`, `FAILED`, `BUSY`, `ORIGIN`), le notifiche spente nelle impostazioni del
-   telefono (`SETTINGS`), un sì senza codice (`EMPTY`), nessuna risposta dal telefono in trenta secondi (`TIMEOUT`), il resto
-   (`OTHER`). Lettore severo, al più dieci all'ora per atleta, mai un codice del telefono nel registro; fuori dall'elenco o
+   telefono (`SETTINGS`), un sì senza codice (`EMPTY`), il telefono zitto per trenta secondi (`TIMEOUT`, solo un avviso:
+   non è un tentativo, e la risposta che arriva dopo conta lei; sull'iPhone anche Apple zitta per dieci), il resto (`OTHER`). Lettore severo, al più dieci all'ora per atleta, mai un codice del telefono nel registro; fuori dall'elenco o
    dal browser è un 400. **E due tentativi al giorno** (Luca: *«Perché non alziamo a due tentativi?»*): al primo rifiuto la
-   pagina riprova alla pagina dopo, al secondo si ferma fino a domani; la pagina d'accesso e «Esci» rimettono a zero anche i
+   pagina riprova al prossimo caricamento intero (aprire l'app; non il passaggio fra Home, Calendario e Chat, che non
+   ricarica), al secondo si ferma fino a domani; la pagina d'accesso e «Esci» rimettono a zero anche i
    tentativi. Un giro alla volta: «I tuoi consensi» con l'interruttore appena acceso lo chiamava due volte insieme, e due
    rifiuti nello stesso istante si sarebbero presi tutti e due i tentativi. Questa parte va con il deploy.
 
@@ -59851,3 +59852,9 @@ log»*), poi si corregge quello.
 un telefono finto - il motivo al server, il giorno finito solo al secondo rifiuto, `SETTINGS`, `EMPTY` e `OTHER`, la
 registrazione che azzera i tentativi, un giro solo dai consensi (rosse con il codice di prima). `PushDeviceControllerTest`:
 204 per ogni motivo dell'elenco, 400 per un motivo fuori elenco, un campo in più o il browser, 429 oltre il tetto.
+
+**Dalla revisione indipendente.** Il mezzo minuto contava anche le due richieste al server e chiudeva il giro: una rete lenta
+si prendeva un tentativo (contro la regola «la rete caduta non conta»), e con la finestra del permesso aperta più a lungo il
+«no» vero si perdeva. Ora conta solo il tempo del telefono, ed è un avviso. E il `TIMEOUT` dell'iPhone arrivava come `OTHER`.
+Su Android `SETTINGS` compare anche dopo un «Non consentire» toccato una volta, non solo con le notifiche spente a mano: il
+pezzo nativo risponde «negato» senza chiedere di nuovo.

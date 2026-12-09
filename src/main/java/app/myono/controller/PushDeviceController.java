@@ -46,14 +46,12 @@ public class PushDeviceController {
     /** Il corpo, al più: un codice di Google arriva a qualche centinaio di caratteri. */
     static final int MOST_BYTES = 8 * 1024;
     static final long REGISTRATIONS_PER_HOUR = 10;
-    /** I motivi che la pagina può mandare: due tentativi al giorno, e qualche pagina in più per chi esce e rientra. */
+    /** Two tries a day per phone, with room for signing out and in again. */
     static final long REFUSALS_PER_HOUR = 10;
 
     /**
-     * Perché il telefono non ha dato il suo codice (08/12): i rifiuti del pezzo nativo ({@code DENIED}, {@code UNAVAILABLE},
-     * {@code FAILED}, {@code BUSY}, {@code ORIGIN}), le notifiche spente nelle impostazioni del telefono ({@code SETTINGS}),
-     * un sì senza codice ({@code EMPTY}), nessuna risposta dopo mezzo minuto ({@code TIMEOUT}), e il resto ({@code OTHER}).
-     * Si scrive nel registro solo una parola di questo elenco: il resto è un 400.
+     * Why a phone gave the page no code: the native rejections, notifications off in the phone's settings, a yes without
+     * a code, the phone silent for 30 seconds, anything else. Only these words reach the log.
      */
     static final Set<String> REFUSALS = Set.of("DENIED", "UNAVAILABLE", "FAILED", "BUSY", "ORIGIN", "SETTINGS", "EMPTY",
             "TIMEOUT", "OTHER");
@@ -70,7 +68,7 @@ public class PushDeviceController {
     record Leaving(String token) {
     }
 
-    /** Il telefono che non ha dato il codice: il perché, e nient'altro. */
+    /** A phone that gave no code: the reason, and nothing else. */
     record Refusal(String code) {
     }
 
@@ -128,11 +126,9 @@ public class PushDeviceController {
     }
 
     /**
-     * Il telefono che non ha dato il suo codice dice perché, e il registro lo scrive (08/12): fino ad allora il rifiuto
-     * restava nella pagina, e dal registro si vedeva solo una pagina che chiedeva lo stato e poi niente - tre volte, sul
-     * Motorola di Luca, senza poter dire se fosse il permesso, Firebase o altro. Non cambia niente: 204 per un motivo
-     * dell'elenco ({@link #REFUSALS}), 400 per il resto o dal browser, 429 oltre il tetto. Il registro ha la piattaforma,
-     * il motivo e l'atleta, mai un codice del telefono.
+     * Logs why a phone gave no code (08/12): until then a refusal stayed in the page and left no line to read. Changes
+     * nothing: 204 for a reason in {@link #REFUSALS}, 400 for anything else or from the browser, 429 over the cap. The
+     * log holds the platform, the reason and the athlete, never a device code.
      */
     @PostMapping("/api/notifiche/rifiuto")
     @ResponseBody
