@@ -28,8 +28,8 @@ import app.myono.service.UserService;
  *
  * <p>Era stata disegnata il 20/10 e approvata, e poi persa: al «Push su main» era partito un altro ramo. Rifatta dal mock
  * approvato, con le risposte di Luca: spegnere ferma solo la lettura (i dati arrivati restano, li cancella «Elimina
- * i dati importati»), e la pagina si apre solo da Sincronizzazioni («Gli switch solo su sincronizzazioni non da i tuoi
- * dati»).
+ * i dati importati»), e la pagina si apre da Sincronizzazioni («Gli switch solo su sincronizzazioni non da i tuoi
+ * dati») e, dal 09/12, dal pop-up della novità sulla Home.
  */
 @Controller
 public class ConsentsController {
@@ -63,7 +63,8 @@ public class ConsentsController {
     }
 
     /**
-     * La pagina. Indietro torna alla carta Salute di Sincronizzazioni, l'unico posto da cui si apre.
+     * The page. Back goes to the Salute card of Sincronizzazioni; opened with the Home's news pending, it marks the news
+     * seen, says it this once and goes back to the Home (09/12).
      *
      * <p>{@code ?consenso=passi} la disegna con il pop-up di quella lettura aperto: è dove porta l'interruttore di una
      * lettura mai concessa senza script (25/10); con lo script il tocco lo apre sulla pagina. Così anche {@code analisi} e
