@@ -261,3 +261,9 @@ test('native: the notifications are cleared only with the app in front', () => {
   const ios = body(swift, '@objc func clearNotifications', '@objc func');
   assert.match(ios, /if UIApplication\.shared\.applicationState == \.active \{\s*UNUserNotificationCenter\.current\(\)\.removeAllDeliveredNotifications\(\)/);
 });
+
+test('native: the chat stops being on screen as soon as the app is not active', () => {
+  assert.match(kotlin, /override fun handleOnPause\(\) \{[^}]*CoachMessagingService\.chatOnScreen = false \}/);
+  const ios = body(swift, 'private func chatOnScreen() -> Bool', '\n    }\n');
+  assert.match(ios, /^[^\n]*\n\s*guard UIApplication\.shared\.applicationState == \.active else \{ return false \}/);
+});

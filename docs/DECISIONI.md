@@ -59869,7 +59869,10 @@ di Myono, compresa quella appena arrivata, venti millisecondi dopo. La 2026-12-0
 sulla chat» detto con l'app dietro), non questa. Lo stesso sull'iPhone, dove `removeAllDeliveredNotifications()` toglie tutto.
 
 **Cosa fa adesso.** Le notifiche si tolgono solo con l'app davanti: su Android con l'attività `RESUMED`, sull'iPhone con
-l'app `active`; con l'app dietro la richiesta risponde e non toglie niente. E la pagina non dice «chat» e non chiede di
+l'app `active`; con l'app dietro la richiesta risponde e non toglie niente. Dalla revisione indipendente, due strade
+vicine: su Android «chat sullo schermo» si spegneva solo alla fermata e non alla pausa, e una risposta arrivata in quel mezzo si
+buttava; sull'iPhone la notifica taceva sulla chat anche con l'app non attiva (nel selettore delle app, verso Home), e non
+finiva nemmeno nel centro notifiche. Ora tutte e due guardano l'app attiva. E la pagina non dice «chat» e non chiede di
 togliere quando il documento è nascosto (`visibilityState`): questa metà arriva con il deploy, le altre due con le app nuove
 (workflow `mobile` da `main`, Android e TestFlight).
 

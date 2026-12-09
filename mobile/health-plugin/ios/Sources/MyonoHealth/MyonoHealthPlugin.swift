@@ -201,8 +201,10 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    /// Se la chat è sullo schermo: lì la notifica tace, il messaggio si vede già.
+    /// Whether the chat is on screen, where the notification stays quiet. Only with the app active: in the app switcher
+    /// or on the way to Home an empty answer left the reply's notification nowhere (09/12).
     private func chatOnScreen() -> Bool {
+        guard UIApplication.shared.applicationState == .active else { return false }
         guard let url = bridge?.webView?.url, trusted(url) else { return false }
         return url.path == "/chat" || url.path.hasPrefix("/chat/")
     }
