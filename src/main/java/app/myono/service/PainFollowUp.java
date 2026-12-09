@@ -122,8 +122,8 @@ public class PainFollowUp {
     }
 
     /**
-     * I dolori aperti dell'atleta, letti una volta per la home: servono a {@link #dueFor} e alla riga della scheda di
-     * oggi ({@code WorkoutSessionService.painOfPlan}), che prima li rileggeva nei giorni di palestra (06/10).
+     * I dolori aperti dell'atleta, letti una volta per la home: servono a {@link #dueFor}, alle zone di riserva e ai
+     * commenti dei riquadri.
      */
     @Transactional(readOnly = true)
     public List<PainReport> open(UUID userId) {

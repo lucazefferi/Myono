@@ -332,14 +332,8 @@
          "alimentazione" "piano di allenamento"») stavano fuori dalle carte, bianchi. Dal 02/11 non ce n'e' piu' nessuno: o
          sono il titolo dentro la loro carta («Piano di allenamento», «Attività recenti»), o non ci sono («In programma»,
          «Alimentazione»). Gli stacchi che davano restano: --stacco-sezione. */-->
-    <!--/* Il dolore (lotto 2, 06/10): la scheda di oggi carica dove fa male. Sopra «Piano di allenamento» e le sue carte in programma (fino al 06/12 sopra la carta «In programma») e non fra
-         gli avvisi in cima alla pagina - Luca, sulle catture: «non mi piacciono molto gli avvisi lì in alto [...] oppure
-         sopra il titolo in programma». Solo finché la seduta è da fare (DashboardController); i chili li propone
-         l'allenamento, sopra ogni esercizio. */-->
-    <p class="alert alert-notice home-pain" role="status" th:if="${painGymToday != null and gymToday != null}"
-       th:text="#{home.pain(${gymToday.planName()}, ${painGymToday.where()}, ${painGymToday.fewNames()})}">
-        Today's plan loads where it hurts.
-    </p>
+    <!--/* La riga del dolore sulla scheda di oggi (lotto 2, 06/10) stava qui fino al 09/12: ripeteva la carta «Attenzione alla
+         scheda di oggi» appena sopra (Luca: «Elimina questo messaggio che è di troppo ora»). */-->
     <!--/* «Come va?» (lotto 3, 06/10) stava qui, sopra «In programma». Dal 14/10 sta in «Oggi», al posto di «Myono dice»:
          readiness-hero :: hero. */-->
     <!--/* I DOMS e le sedute aggiunte dopo un dolore stavano qui, due righe con «Proponimelo in chat»: dal 31/10 sono righe

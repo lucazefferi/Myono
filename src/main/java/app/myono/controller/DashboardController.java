@@ -710,10 +710,8 @@ public class DashboardController {
         model.addAttribute("showPlan", showPlan);
         // Which session put it there, so the card can name the day rather than merely appearing.
         model.addAttribute("gymToday", gymToday);
-        // Il dolore e la scheda di oggi (lotto 2, 06/10): quali esercizi caricano dove fa male, finché la seduta è da
-        // fare. Senza un dolore aperto non legge niente: i dolori li legge «Come va?», sopra (prima dei consigli), una volta per tutte e due. Lo disegna la home sopra il titolo «In
-        // programma», non fra gli avvisi in cima: Luca, sulle catture, «non mi piacciono molto gli avvisi lì in alto».
-        // Il nome della scheda lo porta gymToday.
+        // La riga del dolore sulla scheda di oggi (lotto 2, 06/10 - 09/12) non c'è più: ripeteva la carta «Attenzione alla
+        // scheda di oggi» appena sopra (Luca, 09/12: «Elimina questo messaggio che è di troppo ora»).
         // «Come va?» (lotto 3, 06/10) e i dolori aperti sono letti sopra, prima dei consigli del coach (14/10).
         // E i DOMS del check-up su una seduta di oggi o di domani fuori dalla palestra: la riga, e la proposta in chat.
         model.addAttribute("domsLine", painFollowUp.domsLine(user.id(), athlete.now(),
@@ -722,10 +720,6 @@ public class DashboardController {
         // proposta in chat. Nessuna lettura senza un dolore da 3 in su.
         model.addAttribute("painAdded", painFollowUp.addedFor(user.id(), openPains, athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
-        model.addAttribute("painGymToday", gymToday == null || gymToday.planId() == null
-                || gymToday.status() != app.myono.model.PlannedStatus.PLANNED ? null
-                : workouts.painOfPlan(user.id(), gymToday.planId(), openPains,
-                        org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
 
         // Whether the athlete has chosen any goal at all. It used to decide which areas of the home
         // were switched on - ticking "bodybuilding" drew the gym card, an empty weight group hid the

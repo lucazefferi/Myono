@@ -641,6 +641,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-07 (2) — Sette nomi della scheda «Ipertrofia» diventano sinonimi del catalogo, e le righe già salvate si collegano una volta
 - 2026-12-08 (3) — «Registra un allenamento»: la disciplina con le tessere, ovunque si sceglie, e la palestra è la scheda fatta («Carica la scheda che hai fatto» quando non c'è)
 - 2026-12-08 (5) — Nel calendario del mese la casella di un giorno con un allenamento apre quell'allenamento
+- 2026-12-09 (1) — Sulla home la riga del dolore sulla scheda di oggi è tolta: la dice la carta «Attenzione alla scheda di oggi»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -31313,7 +31314,8 @@ sapeva che quella scheda caricava il ginocchio che gli faceva male.
 **Cosa si vede.** Dove, l'ha deciso Luca sulle catture: *«non mi piacciono molto gli avvisi lì in alto, nella seconda
 lo metterei sotto il tasto esegui, nella home [...] sopra il titolo in programma»*. La prima versione era un avviso fra
 quelli in cima alla home, e una riga in cima alla scheda, sopra il titolo.
-- **Sulla home**, nel giorno di palestra e finché la seduta è da fare, una riga sopra il titolo «In programma», cioè
+- **Sulla home** (tolta il 09/12, sezione 2026-12-09 (1): la dice la carta «Attenzione alla scheda di oggi»), nel giorno di
+  palestra e finché la seduta è da fare, una riga sopra il titolo «In programma», cioè
   subito sopra la carta della palestra di oggi: «La scheda di oggi, «Gambe A», carica dove ti fa male (ginocchio, lato
   destro, 5 su 10). Quando apri l'allenamento ti dico come alleggerire gli esercizi che caricano la zona (Squat,
   Affondi bulgari, Leg press…).» I primi tre nomi, come l'avviso delle gambe pesanti (`HeavyLegs.firstNames`, uno per
@@ -59790,3 +59792,20 @@ sul database vero: spostata, aggiunta e tolta su richiesta e rimesse, una propos
 mano dopo che resta dov'è (rossa con «chiesta» sempre vera), e un pacchetto con una parte cambiata dopo che non torna a metà
 (rosso con `noRollbackFor = NotUndone.class`). `TheSecondCheckStopsWhatTheRulesMissTest.aDoneChangeIsSaidWhenTheTurnBreaks`: il
 «Fatto» salvato anche quando il salvataggio della risposta cade (rossa senza il ramo nel `catch`).
+
+## 2026-12-09 (1) — Sulla home la riga del dolore sulla scheda di oggi è tolta: la dice la carta «Attenzione alla scheda di oggi»
+
+**Cosa era.** Dal 06/10 (lotto 2) la home, nel giorno di palestra con un dolore aperto, scriveva una riga rosa sopra il piano:
+«La scheda di oggi, «Forza», carica dove ti fa male (gluteo, lato destro, 3 su 10; polpaccio, lato destro, 3 su 10). Quando
+apri l'allenamento ti dico come alleggerire gli esercizi che caricano la zona (…)». Poi è arrivata la carta «Attenzione alla
+scheda di oggi», con «Va bene», che dice la stessa cosa subito sopra. Luca, con la cattura e la riga barrata: *«Elimina questo
+messaggio che è di troppo ora»*.
+
+**Cosa fa adesso.** La riga non c'è più: tolti il paragrafo della home, l'attributo `painGymToday` di `DashboardController`, la
+chiave `home.pain` nelle due lingue e la forma di `WorkoutSessionService.painOfPlan` che la leggeva con i dolori della home. Resta
+la carta, e resta la riga sulla pagina della scheda (`plan.pain`), dove la carta non c'è.
+
+**Prove.** `TheHomeBannersAreLitTest.aPainAndTodaysPlan` (la home non chiede più la scheda per il dolore, guardato per nome del
+metodo e non per firma) e `ThePlanSaysWhereItHurtsTest.theHomeLeavesItToTheCard` (con ogni forma di `painOfPlan` che dice il dolore,
+la pagina non scrive la riga): rosse tutte e due sul codice di prima. Le prove di prima su questa riga, riscritte con una firma
+sola, erano verdi anche sul codice di prima.
