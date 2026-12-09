@@ -13421,12 +13421,11 @@ document.addEventListener('toggle', function (event) {
   'use strict';
   var DONE_KEY = 'myono-push-day';
   var TOKEN_KEY = 'myono-push-token';
-  // I tentativi di oggi dopo un rifiuto del telefono, «2026-12-08:1»; al secondo il giorno è finito.
   var TRIES_KEY = 'myono-push-tries';
   var TRIES_A_DAY = 2;
   var REPLY_MS = 30000;
-  // I codici con cui il pezzo nativo rifiuta; il resto arriva al server come OTHER (PushDeviceController.REFUSALS).
-  var PHONE_CODES = ['DENIED', 'UNAVAILABLE', 'FAILED', 'BUSY', 'ORIGIN'];
+  // The native rejection codes; anything else reaches the server as OTHER (PushDeviceController.REFUSALS).
+  var PHONE_CODES = ['DENIED', 'UNAVAILABLE', 'FAILED', 'BUSY', 'ORIGIN', 'TIMEOUT'];
   var registering = false;
 
   function plugin() {
@@ -13459,18 +13458,14 @@ document.addEventListener('toggle', function (event) {
   }
 
   /**
-   * Il permesso, il codice, la registrazione: al più una volta al giorno, o subito con force (l'interruttore acceso).
+   * Permission, code, registration: once a day, or at once with force (the switch just turned on).
    *
-   * Il giorno si segna solo quando la cosa è finita davvero - il telefono registrato, l'interruttore spento, due rifiuti
-   * del telefono - mai prima di chiedere: segnato in partenza, la pagina d'accesso (che carica questo script, senza
-   * sessione) lo consumava, e il telefono non si registrava fino al giorno dopo (revisione del 28/11). E solo con un atleta
-   * entrato: la pagina d'accesso invece lo cancella, così chi entra dopo, anche un altro atleta sullo stesso telefono,
-   * registra subito il telefono a sé (la riga passa a lui) e i messaggi di prima non arrivano più sulla sua schermata di blocco.
-   *
-   * Dal 08/12 un rifiuto del telefono ha due tentativi, e il suo motivo va al server: al primo la pagina riprova alla
-   * pagina dopo, al secondo si ferma fino a domani. Fino ad allora il primo rifiuto fermava il giorno senza dire niente a
-   * nessuno, e sul Motorola di Luca tre giri finiti così non hanno lasciato una riga nel registro. Un giro alla volta: due
-   * insieme (i consensi lo chiamano con force e poi senza) si sarebbero presi tutti e due i tentativi.
+   * The day is marked only when it is really over: the phone registered, the switch off, or the second refusal of the
+   * day. Marked earlier, the sign-in page used it up (28/11); the sign-in page clears it instead, so whoever signs in
+   * takes the phone at once. A refusal with a code is a try and its reason goes to the server (08/12); a network error
+   * is not, and the next full page load tries again. A phone silent for 30 seconds is only reported as TIMEOUT: the
+   * permission dialog may stay open longer, and the answer that comes later is the one that counts. One round at a
+   * time, or the consent page's two calls would spend both tries on one refusal.
    */
   function registerThePhone(force) {
     var native = plugin();
@@ -13483,11 +13478,12 @@ document.addEventListener('toggle', function (event) {
     if (registering || (!force && read(DONE_KEY) === today())) return;
     registering = true;
     var settled = false;
+    var timer = null;
     var finish = function (refusal) {
       if (settled) return null;
       settled = true;
       registering = false;
-      window.clearTimeout(timer);
+      if (timer) window.clearTimeout(timer);
       if (refusal) refusedOnThePhone(refusal);
       return null;
     };
@@ -13496,13 +13492,12 @@ document.addEventListener('toggle', function (event) {
       write(TRIES_KEY, null);
       return finish(null);
     };
-    // Un telefono che non risponde affatto non chiude il giro: dopo mezzo minuto lo si dice, e la pagina dopo riprova.
-    var timer = window.setTimeout(function () { finish('TIMEOUT'); }, REPLY_MS);
     fetch('/api/notifiche', { headers: { Accept: 'application/json' }, credentials: 'same-origin', redirect: 'manual' })
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (state) {
         if (!state) return null;
         if (state.on !== true) return done();
+        timer = window.setTimeout(function () { if (!settled) tellTheServer('TIMEOUT'); }, REPLY_MS);
         return native.notificationStatus().then(function (status) {
           if (!status) return { refusal: 'OTHER' };
           if (status.state === 'denied') return { refusal: 'SETTINGS' };
@@ -13519,16 +13514,15 @@ document.addEventListener('toggle', function (event) {
           body: JSON.stringify({ platform: device.platform, token: device.token })
         }).then(function (response) { return response.ok || response.status === 409 ? done() : finish(null); });
       })
-      // Un rifiuto del telefono (negato, Firebase non configurato) ha un codice, e conta come un tentativo; la rete caduta
-      // no, si riprova alla pagina dopo. Nessuna frase: l'app funziona come prima.
       .catch(function (refused) {
         if (!refused || !refused.code) return finish(null);
         return finish(PHONE_CODES.indexOf(refused.code) >= 0 ? refused.code : 'OTHER');
       });
   }
 
-  /** Un rifiuto del telefono: il motivo al server, che lo scrive nel registro, e un tentativo in meno per oggi. */
+  /** A refusal on the phone: the reason to the server, and one try fewer for today. */
   function refusedOnThePhone(code) {
+    tellTheServer(code);
     var tries = read(TRIES_KEY) || '';
     var count = tries.indexOf(today() + ':') === 0 ? parseInt(tries.slice(11), 10) || 0 : 0;
     count += 1;
@@ -13538,6 +13532,10 @@ document.addEventListener('toggle', function (event) {
     } else {
       write(TRIES_KEY, today() + ':' + count);
     }
+  }
+
+  /** Sends the reason to the server's log; the answer changes nothing. */
+  function tellTheServer(code) {
     fetch('/api/notifiche/rifiuto', {
       method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', redirect: 'manual',
       body: JSON.stringify({ code: code })

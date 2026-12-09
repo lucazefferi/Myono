@@ -107,10 +107,7 @@ test('the page asks the server first, registers with the session, and gives the 
   assert.match(page, /status\.state === 'denied'/);
 });
 
-/*
- * Il modulo della pagina che registra il telefono, fatto girare con un telefono finto (08/12): il pezzo di app.js fra
- * DONE_KEY e la sua chiusura, in un contesto con window, document, localStorage e fetch scritti qui.
- */
+/* The page module that registers the phone, run for real with a fake phone, window, document, storage and fetch. */
 const phoneModule = (() => {
   const from = page.lastIndexOf('(function () {', page.indexOf("var DONE_KEY = 'myono-push-day'"));
   const to = page.indexOf('\n})();', from);
@@ -128,12 +125,13 @@ function storage() {
   };
 }
 
+/* Loads a page with the module; the phone's 30 seconds pass in 5 ms. */
 async function openAPage(localStorage, { phone, signedIn = true, consentsJustOn = false, switchOn = true }) {
   const sent = [];
   const window = {
     Capacitor: { isNativePlatform: () => true, Plugins: { MyonoHealth: phone } },
     localStorage, location: { pathname: '/dashboard' },
-    setTimeout, clearTimeout, addEventListener() {},
+    setTimeout: (run, ms) => setTimeout(run, ms >= 30000 ? 5 : ms), clearTimeout, addEventListener() {},
   };
   const section = consentsJustOn ? {
     hidden: true,
@@ -171,8 +169,6 @@ const giving = {
 };
 
 test('page: a refusal on the phone is told to the server, and the day ends only at the second', async () => {
-  // 08/12, dal Motorola di Luca: tre giri finiti con un rifiuto del telefono, nessuna riga nel registro, e il primo
-  // rifiuto fermava il giorno. Ora il motivo va al server, e la pagina dopo riprova una volta.
   const memory = storage();
   const first = await openAPage(memory, { phone: refusing('FAILED') });
   assert.deepEqual(first.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code: 'FAILED' }]);
@@ -210,8 +206,6 @@ test('page: the phone registered ends the day and the tries; the switch off ends
 });
 
 test('page: one round at a time, and the sign-in page clears the day and the tries', async () => {
-  // «I tuoi consensi» con l'interruttore appena acceso lo chiama con force e poi senza: due giri insieme si prendevano
-  // tutti e due i tentativi con un rifiuto solo.
   const memory = storage();
   const sent = await openAPage(memory, { phone: refusing('FAILED'), consentsJustOn: true });
   assert.equal(sent.filter((r) => r.url === '/api/notifiche').length, 1);
@@ -221,4 +215,25 @@ test('page: one round at a time, and the sign-in page clears the day and the tri
   assert.deepEqual(await openAPage(memory, { phone: giving, signedIn: false }), []);
   assert.equal(memory.getItem('myono-push-day'), null);
   assert.equal(memory.getItem('myono-push-tries'), null);
+});
+
+test('page: a phone that does not answer is told as TIMEOUT, and it is not a try; the answer that comes later counts', async () => {
+  const silent = storage();
+  const never = { enableNotifications: () => new Promise(() => {}), notificationStatus: () => Promise.resolve({ state: 'granted' }) };
+  const sent = await openAPage(silent, { phone: never });
+  assert.deepEqual(sent.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code: 'TIMEOUT' }]);
+  assert.equal(silent.getItem('myono-push-tries'), null, 'not a try');
+  assert.equal(silent.getItem('myono-push-day'), null);
+
+  const late = storage();
+  const slowNo = {
+    enableNotifications: () => new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('no'), { code: 'DENIED' })), 15)),
+    notificationStatus: () => Promise.resolve({ state: 'granted' }),
+  };
+  const both = await openAPage(late, { phone: slowNo });
+  assert.deepEqual(both.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code: 'TIMEOUT' }, { code: 'DENIED' }]);
+  assert.equal(late.getItem('myono-push-tries'), `${today}:1`);
+
+  const apple = await openAPage(storage(), { phone: refusing('TIMEOUT') });
+  assert.deepEqual(apple.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code: 'TIMEOUT' }]);
 });

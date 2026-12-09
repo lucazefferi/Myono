@@ -143,8 +143,12 @@ scan da capo. Chi porta una voce a `CORRETTO` - o a `NON CORREGGO` con il perch�
 anche lei - aggiorna nello stesso commit le due righe del memo fra i marcatori `scan-memo` - *«aggiornalo nel caso qualcosa cambi»* - e se se ne dimentica
 `TheScanMemoIsCurrentTest` va rossa e stampa le righe giuste.
 
-**Comment the functions, and keep it simple.** Comments here explain *why*, and usually name the
-failure that produced the code. That is the house style; match it. **E il commento segue il codice**:
+**Comment the functions, and keep it simple.** Comments explain *why*, and usually name the failure
+that produced the code. **Dal 09/12 sono in inglese, sopra la classe o il metodo, e corti** (Luca: *«i commenti sempre in
+inglese e solo sempre sopra la classe o al metodo, commenti non troppo lunghi a meno che non sia di vitale importanza, nei
+metodi solo se strettamente necessario»*): dentro un metodo solo quello senza cui la riga si sbaglia. Un commento nuovo o
+toccato segue la regola; i vecchi si riscrivono quando si tocca il loro codice, non di passaggio. I documenti restano in
+italiano. **E il commento segue il codice**:
 chi cambia quello che un metodo fa corregge nello stesso commit il suo javadoc e ogni commento che lo
 descrive - *«documentare il codice e aggiornare la Java doc obsoleta, sono due regole»* (24/09). Il
 23/09 erano 58 i commenti che dicevano il falso (S-084 dello scan).

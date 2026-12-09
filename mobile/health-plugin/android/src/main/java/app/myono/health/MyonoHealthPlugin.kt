@@ -677,12 +677,9 @@ class MyonoHealthPlugin : Plugin() {
     }
 
     /**
-     * La pagina dice se e' la chat (27/11): Home, Calendario e Chat cambiano senza ricaricare, e il servizio che riceve i
-     * messaggi non vede la pagina. Con la chat sullo schermo la notifica tace; un si' da una pagina non fidata non conta.
-     *
-     * <p>E un si' conta solo con l'app davanti (08/12): premuto Home con la chat aperta, la pagina resta viva qualche
-     * secondo, la risposta del coach arriva in quei secondi, lo scambio ridiceva «chat» sopra il «non più» di handleOnStop,
-     * e la notifica di quella risposta si buttava. Tornando davanti lo rimette handleOnResume, dall'indirizzo.
+     * The page says whether the chat is on screen, so its notifications stay quiet. A yes counts only from the trusted
+     * page and only while the app is in front: after Home the page lives a few seconds more, and a reply swapped in then
+     * said yes again and dropped its own notification (08/12). handleOnResume sets it back from the address.
      */
     @PluginMethod
     fun chatShown(call: PluginCall) {
