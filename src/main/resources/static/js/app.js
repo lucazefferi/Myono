@@ -13421,6 +13421,13 @@ document.addEventListener('toggle', function (event) {
   'use strict';
   var DONE_KEY = 'myono-push-day';
   var TOKEN_KEY = 'myono-push-token';
+  // I tentativi di oggi dopo un rifiuto del telefono, «2026-12-08:1»; al secondo il giorno è finito.
+  var TRIES_KEY = 'myono-push-tries';
+  var TRIES_A_DAY = 2;
+  var REPLY_MS = 30000;
+  // I codici con cui il pezzo nativo rifiuta; il resto arriva al server come OTHER (PushDeviceController.REFUSALS).
+  var PHONE_CODES = ['DENIED', 'UNAVAILABLE', 'FAILED', 'BUSY', 'ORIGIN'];
+  var registering = false;
 
   function plugin() {
     var capacitor = window.Capacitor;
@@ -13454,42 +13461,87 @@ document.addEventListener('toggle', function (event) {
   /**
    * Il permesso, il codice, la registrazione: al più una volta al giorno, o subito con force (l'interruttore acceso).
    *
-   * Il giorno si segna solo quando la cosa è finita davvero - il telefono registrato, l'interruttore spento, il permesso
-   * negato - mai prima di chiedere: segnato in partenza, la pagina d'accesso (che carica questo script, senza sessione) lo
-   * consumava, e il telefono non si registrava fino al giorno dopo (revisione del 28/11). E solo con un atleta entrato: la
-   * pagina d'accesso invece lo cancella, così chi entra dopo, anche un altro atleta sullo stesso telefono, registra subito
-   * il telefono a sé (la riga passa a lui) e i messaggi di prima non arrivano più sulla sua schermata di blocco.
+   * Il giorno si segna solo quando la cosa è finita davvero - il telefono registrato, l'interruttore spento, due rifiuti
+   * del telefono - mai prima di chiedere: segnato in partenza, la pagina d'accesso (che carica questo script, senza
+   * sessione) lo consumava, e il telefono non si registrava fino al giorno dopo (revisione del 28/11). E solo con un atleta
+   * entrato: la pagina d'accesso invece lo cancella, così chi entra dopo, anche un altro atleta sullo stesso telefono,
+   * registra subito il telefono a sé (la riga passa a lui) e i messaggi di prima non arrivano più sulla sua schermata di blocco.
+   *
+   * Dal 08/12 un rifiuto del telefono ha due tentativi, e il suo motivo va al server: al primo la pagina riprova alla
+   * pagina dopo, al secondo si ferma fino a domani. Fino ad allora il primo rifiuto fermava il giorno senza dire niente a
+   * nessuno, e sul Motorola di Luca tre giri finiti così non hanno lasciato una riga nel registro. Un giro alla volta: due
+   * insieme (i consensi lo chiamano con force e poi senza) si sarebbero presi tutti e due i tentativi.
    */
   function registerThePhone(force) {
     var native = plugin();
     if (!native || !document.querySelector('meta[name="_csrf"]')) return;
     if (!document.body || !document.body.hasAttribute('data-zone')) {
       write(DONE_KEY, null);
+      write(TRIES_KEY, null);
       return;
     }
-    if (!force && read(DONE_KEY) === today()) return;
-    var done = function () { write(DONE_KEY, today()); return null; };
+    if (registering || (!force && read(DONE_KEY) === today())) return;
+    registering = true;
+    var settled = false;
+    var finish = function (refusal) {
+      if (settled) return null;
+      settled = true;
+      registering = false;
+      window.clearTimeout(timer);
+      if (refusal) refusedOnThePhone(refusal);
+      return null;
+    };
+    var done = function () {
+      write(DONE_KEY, today());
+      write(TRIES_KEY, null);
+      return finish(null);
+    };
+    // Un telefono che non risponde affatto non chiude il giro: dopo mezzo minuto lo si dice, e la pagina dopo riprova.
+    var timer = window.setTimeout(function () { finish('TIMEOUT'); }, REPLY_MS);
     fetch('/api/notifiche', { headers: { Accept: 'application/json' }, credentials: 'same-origin', redirect: 'manual' })
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (state) {
         if (!state) return null;
         if (state.on !== true) return done();
         return native.notificationStatus().then(function (status) {
-          if (!status || status.state === 'denied') return done();
+          if (!status) return { refusal: 'OTHER' };
+          if (status.state === 'denied') return { refusal: 'SETTINGS' };
           return native.enableNotifications();
         });
       })
       .then(function (device) {
-        if (!device || !device.token || !device.platform) return null;
+        if (device && device.refusal) return finish(device.refusal);
+        if (!device) return finish(null);
+        if (!device.token || !device.platform) return finish('EMPTY');
         write(TOKEN_KEY, device.token);
         return fetch('/api/notifiche/dispositivo', {
           method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', redirect: 'manual',
           body: JSON.stringify({ platform: device.platform, token: device.token })
-        }).then(function (response) { if (response.ok || response.status === 409) done(); });
+        }).then(function (response) { return response.ok || response.status === 409 ? done() : finish(null); });
       })
-      // Un rifiuto del telefono (negato, Firebase non configurato) ha un codice e si riprova domani; la rete caduta no, si
-      // riprova alla pagina dopo. Nessuna frase: l'app funziona come prima.
-      .catch(function (refused) { if (refused && refused.code) done(); });
+      // Un rifiuto del telefono (negato, Firebase non configurato) ha un codice, e conta come un tentativo; la rete caduta
+      // no, si riprova alla pagina dopo. Nessuna frase: l'app funziona come prima.
+      .catch(function (refused) {
+        if (!refused || !refused.code) return finish(null);
+        return finish(PHONE_CODES.indexOf(refused.code) >= 0 ? refused.code : 'OTHER');
+      });
+  }
+
+  /** Un rifiuto del telefono: il motivo al server, che lo scrive nel registro, e un tentativo in meno per oggi. */
+  function refusedOnThePhone(code) {
+    var tries = read(TRIES_KEY) || '';
+    var count = tries.indexOf(today() + ':') === 0 ? parseInt(tries.slice(11), 10) || 0 : 0;
+    count += 1;
+    if (count >= TRIES_A_DAY) {
+      write(DONE_KEY, today());
+      write(TRIES_KEY, null);
+    } else {
+      write(TRIES_KEY, today() + ':' + count);
+    }
+    fetch('/api/notifiche/rifiuto', {
+      method: 'POST', headers: csrfHeaders(), credentials: 'same-origin', redirect: 'manual',
+      body: JSON.stringify({ code: code })
+    }).catch(function () {});
   }
 
   /** La chat sullo schermo: via le notifiche di Myono, e Android tace finché resta lì. */
@@ -13514,6 +13566,7 @@ document.addEventListener('toggle', function (event) {
     form.appendChild(field);
     write(TOKEN_KEY, null);
     write(DONE_KEY, null);
+    write(TRIES_KEY, null);
   }, true);
 
   function onPage() {

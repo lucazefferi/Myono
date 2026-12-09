@@ -78,6 +78,15 @@ test('Android: the notification is silent with the chat on screen, and the tap o
   assert.match(open, /path\("\/chat"\)/);
 });
 
+test('Android: the page says the chat is on screen only while the app is in front', () => {
+  // 08/12, dal telefono di Luca: scritto al coach e premuto Home, la risposta arrivava alla pagina ancora viva in
+  // sottofondo, lo scambio ridiceva «chat» sopra il «non più» di handleOnStop, e la notifica di quella risposta si buttava.
+  const shown = body(kotlin, 'fun chatShown(call: PluginCall)', '@PluginMethod');
+  assert.match(shown, /lifecycle\.currentState\.isAtLeast\(Lifecycle\.State\.RESUMED\)/);
+  assert.match(kotlin, /import androidx\.lifecycle\.Lifecycle/);
+  assert.match(kotlin, /override fun handleOnStop\(\) \{ CoachMessagingService\.chatOnScreen = false \}/);
+});
+
 test('Android: the Firebase values come from the workflow only, each with its shape, all four or none', () => {
   const firebase = body(prepare, 'async function configureAndroidFirebase(env)', '\n}\n');
   for (const name of ['MYONO_FCM_APP_ID', 'MYONO_FCM_SENDER_ID', 'MYONO_FCM_PROJECT_ID', 'MYONO_FCM_API_KEY']) {
@@ -98,14 +107,118 @@ test('the page asks the server first, registers with the session, and gives the 
   assert.match(page, /status\.state === 'denied'/);
 });
 
-test('page: the day is marked only after the phone is done, and the sign-in page clears it', () => {
-  // Revisione del 28/11: segnato prima della richiesta, la pagina d'accesso consumava il giorno e il telefono non si
-  // registrava fino a domani; e un altro atleta sullo stesso telefono non si prendeva la riga.
-  const register = body(page, 'function registerThePhone(force)', '\n  }\n');
-  const firstFetch = register.indexOf('fetch(');
-  assert.ok(firstFetch > 0);
-  assert.doesNotMatch(register.slice(0, firstFetch), /write\(DONE_KEY, today\(\)\);\s*fetch/, 'not marked before asking');
-  assert.match(register, /var done = function \(\) \{ write\(DONE_KEY, today\(\)\)/);
-  assert.match(register, /hasAttribute\('data-zone'\)\) \{\s*write\(DONE_KEY, null\);\s*return;/);
-  assert.match(register, /response\.ok \|\| response\.status === 409\) done\(\)/);
+/*
+ * Il modulo della pagina che registra il telefono, fatto girare con un telefono finto (08/12): il pezzo di app.js fra
+ * DONE_KEY e la sua chiusura, in un contesto con window, document, localStorage e fetch scritti qui.
+ */
+const phoneModule = (() => {
+  const from = page.lastIndexOf('(function () {', page.indexOf("var DONE_KEY = 'myono-push-day'"));
+  const to = page.indexOf('\n})();', from);
+  assert.ok(from >= 0 && to > from);
+  return page.slice(from, to + '\n})();'.length);
+})();
+
+function storage() {
+  const values = new Map();
+  return {
+    values,
+    getItem: (key) => (values.has(key) ? values.get(key) : null),
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key),
+  };
+}
+
+async function openAPage(localStorage, { phone, signedIn = true, consentsJustOn = false, switchOn = true }) {
+  const sent = [];
+  const window = {
+    Capacitor: { isNativePlatform: () => true, Plugins: { MyonoHealth: phone } },
+    localStorage, location: { pathname: '/dashboard' },
+    setTimeout, clearTimeout, addEventListener() {},
+  };
+  const section = consentsJustOn ? {
+    hidden: true,
+    querySelector: (selector) => (selector === '.consent-now' || selector === '[aria-checked="true"]' ? {} : null),
+  } : null;
+  const document = {
+    readyState: 'complete',
+    body: { hasAttribute: (name) => name === 'data-zone' && signedIn },
+    addEventListener() {},
+    querySelector(selector) {
+      if (selector === 'meta[name="_csrf"]') return { content: 'token' };
+      if (selector === 'meta[name="_csrf_header"]') return { content: 'X-CSRF-TOKEN' };
+      if (selector === '[data-push-section]') return section;
+      return null;
+    },
+  };
+  const fetch = (url, options = {}) => {
+    sent.push({ url, method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null });
+    if (url === '/api/notifiche') return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ on: switchOn }) });
+    return Promise.resolve({ ok: true, status: 204 });
+  };
+  new Function('window', 'document', 'fetch', 'HTMLFormElement', phoneModule)(window, document, fetch, class {});
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  return sent;
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const refusing = (code) => ({
+  enableNotifications: () => Promise.reject(Object.assign(new Error(code), { code })),
+  notificationStatus: () => Promise.resolve({ state: 'granted' }),
+});
+const giving = {
+  enableNotifications: () => Promise.resolve({ platform: 'FCM', token: 't'.repeat(140) }),
+  notificationStatus: () => Promise.resolve({ state: 'granted' }),
+};
+
+test('page: a refusal on the phone is told to the server, and the day ends only at the second', async () => {
+  // 08/12, dal Motorola di Luca: tre giri finiti con un rifiuto del telefono, nessuna riga nel registro, e il primo
+  // rifiuto fermava il giorno. Ora il motivo va al server, e la pagina dopo riprova una volta.
+  const memory = storage();
+  const first = await openAPage(memory, { phone: refusing('FAILED') });
+  assert.deepEqual(first.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code: 'FAILED' }]);
+  assert.notEqual(memory.getItem('myono-push-day'), today, 'one refusal does not end the day');
+  assert.equal(memory.getItem('myono-push-tries'), `${today}:1`);
+
+  const second = await openAPage(memory, { phone: refusing('UNAVAILABLE') });
+  assert.deepEqual(second.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code: 'UNAVAILABLE' }]);
+  assert.equal(memory.getItem('myono-push-day'), today, 'the second does');
+
+  assert.deepEqual(await openAPage(memory, { phone: refusing('FAILED') }), [], 'and the day after it, nothing is asked');
+});
+
+test('page: the reasons the page finds itself are told too, and a code it does not know is OTHER', async () => {
+  const off = { enableNotifications: () => Promise.reject(new Error('x')), notificationStatus: () => Promise.resolve({ state: 'denied' }) };
+  const empty = { enableNotifications: () => Promise.resolve({ platform: 'FCM' }), notificationStatus: () => Promise.resolve({ state: 'granted' }) };
+  for (const [phone, code] of [[off, 'SETTINGS'], [empty, 'EMPTY'], [refusing('SOMETHING_NEW'), 'OTHER']]) {
+    const sent = await openAPage(storage(), { phone });
+    assert.deepEqual(sent.filter((r) => r.url === '/api/notifiche/rifiuto').map((r) => r.body), [{ code }], code);
+  }
+});
+
+test('page: the phone registered ends the day and the tries; the switch off ends it without a word', async () => {
+  const memory = storage();
+  await openAPage(memory, { phone: refusing('FAILED') });
+  const sent = await openAPage(memory, { phone: giving });
+  assert.deepEqual(sent.map((r) => r.url), ['/api/notifiche', '/api/notifiche/dispositivo']);
+  assert.equal(memory.getItem('myono-push-day'), today);
+  assert.equal(memory.getItem('myono-push-tries'), null);
+
+  const off = storage();
+  const quiet = await openAPage(off, { phone: refusing('FAILED'), switchOn: false });
+  assert.deepEqual(quiet.map((r) => r.url), ['/api/notifiche']);
+  assert.equal(off.getItem('myono-push-day'), today);
+});
+
+test('page: one round at a time, and the sign-in page clears the day and the tries', async () => {
+  // «I tuoi consensi» con l'interruttore appena acceso lo chiama con force e poi senza: due giri insieme si prendevano
+  // tutti e due i tentativi con un rifiuto solo.
+  const memory = storage();
+  const sent = await openAPage(memory, { phone: refusing('FAILED'), consentsJustOn: true });
+  assert.equal(sent.filter((r) => r.url === '/api/notifiche').length, 1);
+  assert.equal(memory.getItem('myono-push-tries'), `${today}:1`);
+
+  memory.setItem('myono-push-day', today);
+  assert.deepEqual(await openAPage(memory, { phone: giving, signedIn: false }), []);
+  assert.equal(memory.getItem('myono-push-day'), null);
+  assert.equal(memory.getItem('myono-push-tries'), null);
 });

@@ -941,11 +941,15 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   telefono), `clearNotifications`, e su Android `chatShown({on})`. Tutti rispondono solo alla pagina fidata.
 - **La pagina** (`app.js`): con l'interruttore acceso registra il telefono a `POST /api/notifiche/dispositivo` una volta al
   giorno, segnato solo a registrazione finita; la pagina d'accesso cancella il segno, così chi entra registra subito; a «Esci» manda il codice nel modulo, e il server lo cancella. Aperta la chat, toglie le notifiche di Myono.
+  **Un rifiuto del telefono** (08/12) va al server con il motivo, `POST /api/notifiche/rifiuto`, e il registro lo scrive
+  («Push not registered on the phone»); la pagina riprova alla pagina dopo, e al secondo rifiuto si ferma fino a domani. Un
+  giro alla volta (DECISIONI 2026-12-09 (2)).
 - **Quando parte** (08/12): quando il messaggio nasce. I messaggi di Java del coach (`CoachNudges`) nascevano all'apertura
   della Home o della chat, e la notifica con loro; ora li scrive anche il server, ogni dieci minuti dalle 8 alle 22
   dell'atleta e dopo il buongiorno, per chi ha un telefono con le notifiche ed è attivo (`CoachNudgeRound`; DECISIONI 2026-12-08 (2)).
 - **Chi tace con la chat aperta è il telefono**: su iPhone il plugin guarda l'indirizzo della WebView, su Android la pagina glielo
-  dice. Il tocco apre sempre `/chat` del sito fidato, mai un indirizzo della notifica.
+  dice, e dall'08/12 il suo «sì» conta solo con l'app davanti: premuto Home dalla chat, la risposta che arrivava in quei secondi
+  si buttava. Il tocco apre sempre `/chat` del sito fidato, mai un indirizzo della notifica.
 - **iPhone**: `prepare.mjs` aggiunge ad `AppDelegate.swift` il passaggio del codice di Apple al plugin, e `aps-environment` alle
   entitlements solo con `MYONO_IOS_PUSH=true` (serve il profilo rifatto dopo la capacità Push). **E la firma di TestFlight**
   (`publish-testflight`), che riscrive i permessi, aggiunge `aps-environment` con la stessa variabile e controlla profilo e app
@@ -954,7 +958,7 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   `google-services.json`: `prepare.mjs` scrive `res/values/firebase.xml` dai quattro `MYONO_FCM_*` del workflow, tutti o nessuno.
   Il messaggio arriva come dati e la notifica la costruisce `CoachMessagingService`, sul canale «Messaggi di Myono»; dal 13 il
   permesso `POST_NOTIFICATIONS`. Un telefono senza Google Play Services non riceve niente.
-- **Non provato su un telefono vero**: mancano le chiavi (`OPERAZIONI.md` §6.3bis). Le prove: `tests/push-native.test.mjs` e,
+- **Provato su Android l'08/12** (un Motorola, con l'app chiusa); le chiavi stanno in `OPERAZIONI.md` §6.3bis. Le prove: `tests/push-native.test.mjs` e,
   nel server, `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest` (`docs/DECISIONI.md` 2026-11-28 (2)).
 
 ## Release gates and known limits
