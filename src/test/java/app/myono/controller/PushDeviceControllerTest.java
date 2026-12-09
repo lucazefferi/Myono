@@ -106,4 +106,29 @@ class PushDeviceControllerTest {
                 new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap()))
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
     }
+
+    @Test
+    @DisplayName("il telefono che non dà il suo codice lo dice: 204 per un motivo dell'elenco, 400 per il resto, e non registra niente")
+    void thePhoneSaysWhyItGaveNoCode() throws Exception {
+        // 08/12, dal Motorola di Luca: tre volte la pagina ha chiesto il codice e il server non ha ricevuto niente, senza
+        // una riga nel registro. Il motivo arriva ora qui, e si scrive.
+        for (String code : PushDeviceController.REFUSALS) {
+            assertThat(controller.refused(sent(ANDROID, "{\"code\":\"" + code + "\"}")).getStatusCode().value())
+                    .as(code).isEqualTo(204);
+        }
+        assertThat(controller.refused(sent(ANDROID, "{\"code\":\"<script>\"}")).getStatusCode().value())
+                .as("un motivo fuori elenco").isEqualTo(400);
+        assertThat(controller.refused(sent(ANDROID, "{\"code\":\"DENIED\",\"token\":\"x\"}")).getStatusCode().value())
+                .as("un campo in più").isEqualTo(400);
+        assertThat(controller.refused(sent("Mozilla/5.0 (Linux; Android 15) Chrome", "{\"code\":\"DENIED\"}"))
+                .getStatusCode().value()).as("il browser, non l'app").isEqualTo(400);
+        verify(devices, never()).register(any(), any(), anyString());
+    }
+
+    @Test
+    @DisplayName("i motivi hanno il loro tetto: oltre, 429 senza leggere il corpo")
+    void theRefusalsHaveACap() throws Exception {
+        when(limits.tryConsumeFor(eq(ATHLETE), eq("push-refused"), anyLong(), any(Duration.class))).thenReturn(false);
+        assertThat(controller.refused(sent(ANDROID, "{\"code\":\"DENIED\"}")).getStatusCode().value()).isEqualTo(429);
+    }
 }

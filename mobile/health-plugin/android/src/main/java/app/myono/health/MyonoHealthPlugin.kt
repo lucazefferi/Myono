@@ -20,6 +20,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.aggregate.AggregateMetric
@@ -678,12 +679,17 @@ class MyonoHealthPlugin : Plugin() {
     /**
      * La pagina dice se e' la chat (27/11): Home, Calendario e Chat cambiano senza ricaricare, e il servizio che riceve i
      * messaggi non vede la pagina. Con la chat sullo schermo la notifica tace; un si' da una pagina non fidata non conta.
+     *
+     * <p>E un si' conta solo con l'app davanti (08/12): premuto Home con la chat aperta, la pagina resta viva qualche
+     * secondo, la risposta del coach arriva in quei secondi, lo scambio ridiceva «chat» sopra il «non più» di handleOnStop,
+     * e la notifica di quella risposta si buttava. Tornando davanti lo rimette handleOnResume, dall'indirizzo.
      */
     @PluginMethod
     fun chatShown(call: PluginCall) {
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
-            CoachMessagingService.chatOnScreen = call.getBoolean("on") == true
+            CoachMessagingService.chatOnScreen = call.getBoolean("on") == true &&
+                activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             call.resolve()
         }
     }

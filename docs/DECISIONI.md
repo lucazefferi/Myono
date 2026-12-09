@@ -1171,6 +1171,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
 - 2026-12-05 (9) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
 - 2026-12-08 (2) — Le notifiche dei messaggi del coach partono all'ora del messaggio, non all'apertura dell'app
+- 2026-12-09 (2) — Android: la notifica di una risposta arrivata subito dopo Home non si butta più, e il telefono che non si registra dice perché
 
 ### Sicurezza, dati e produzione
 
@@ -59809,3 +59810,44 @@ la carta, e resta la riga sulla pagina della scheda (`plan.pain`), dove la carta
 metodo e non per firma) e `ThePlanSaysWhereItHurtsTest.theHomeLeavesItToTheCard` (con ogni forma di `painOfPlan` che dice il dolore,
 la pagina non scrive la riga): rosse tutte e due sul codice di prima. Le prove di prima su questa riga, riscritte con una firma
 sola, erano verdi anche sul codice di prima.
+## 2026-12-09 (2) — Android: la notifica di una risposta arrivata subito dopo Home non si butta più, e il telefono che non si registra dice perché
+
+**Cosa non andava.** La prima prova vera delle notifiche Android, l'08/12 sera sul Motorola di Luca: *«Nulla non arriva»*.
+Il registro diceva il contrario: la notifica partiva, e Google la accettava (`Push platform=FCM outcome=SENT`). Due difetti
+diversi.
+
+1. **La risposta del coach si buttava proprio quando serve.** Scrivi al coach, premi Home, aspetti la risposta: il pezzo
+   Android segna «chat non sullo schermo» (`handleOnStop`), ma la pagina resta viva qualche secondo, la risposta arriva in
+   quei secondi, lo scambio della chat chiama `chatShown({on: true})` (su `htmx:afterSwap`) e il segno torna «chat aperta» con
+   l'app dietro. La notifica arriva nello stesso istante e `CoachMessagingService` la scarta (`if (chatOnScreen) return`). Con
+   l'app chiusa del tutto e il messaggio scritto dal computer arrivava: era questo, e solo su Android (sull'iPhone il segno lo
+   tiene il pezzo nativo, dall'indirizzo della WebView).
+2. **Il telefono che non si registrava non lo diceva a nessuno.** Spento e riacceso l'interruttore, tre volte (00:23, 00:24,
+   00:30) la pagina ha chiesto lo stato al server e poi niente: nessun `POST /api/notifiche/dispositivo`. Un rifiuto del
+   pezzo nativo restava nella pagina, che segnava il giorno come fatto e non ci riprovava fino a domani. Il perché non si
+   è potuto dire: nel registro non c'era una riga.
+
+**Cosa fa adesso.**
+
+1. `chatShown` vale «sì» solo con l'app davanti (`Lifecycle.State.RESUMED`): con l'app dietro un sì della pagina non conta,
+   e tornando davanti lo rimette `handleOnResume` dall'indirizzo. **Arriva con l'app nuova** (il workflow `mobile` da
+   `main`): un deploy del server non lo cambia.
+2. Un rifiuto del telefono va al server con il suo motivo, `POST /api/notifiche/rifiuto` con `{code}`, e il registro scrive
+   `Push not registered on the phone: platform=… code=… user=…`. I motivi sono un elenco (`PushDeviceController.REFUSALS`):
+   quelli del pezzo nativo (`DENIED`, `UNAVAILABLE`, `FAILED`, `BUSY`, `ORIGIN`), le notifiche spente nelle impostazioni del
+   telefono (`SETTINGS`), un sì senza codice (`EMPTY`), nessuna risposta dal telefono in trenta secondi (`TIMEOUT`), il resto
+   (`OTHER`). Lettore severo, al più dieci all'ora per atleta, mai un codice del telefono nel registro; fuori dall'elenco o
+   dal browser è un 400. **E due tentativi al giorno** (Luca: *«Perché non alziamo a due tentativi?»*): al primo rifiuto la
+   pagina riprova alla pagina dopo, al secondo si ferma fino a domani; la pagina d'accesso e «Esci» rimettono a zero anche i
+   tentativi. Un giro alla volta: «I tuoi consensi» con l'interruttore appena acceso lo chiamava due volte insieme, e due
+   rifiuti nello stesso istante si sarebbero presi tutti e due i tentativi. Questa parte va con il deploy.
+
+**Cosa non si fa, per ora.** Spegnere l'interruttore cancella ancora i telefoni, e riaccenderlo chiede ancora al telefono il
+suo codice (2026-11-28 (2)): la pausa al posto della cancellazione è stata proposta e non decisa. «I tuoi consensi» non dice
+ancora che questo telefono non è registrato. Prima si legge nel registro il motivo vero dei rifiuti (Luca: *«metti solo
+log»*), poi si corregge quello.
+
+**Prove.** `mobile/tests/push-native.test.mjs`: il pezzo nativo chiede l'app davanti; e il modulo della pagina gira davvero, con
+un telefono finto - il motivo al server, il giorno finito solo al secondo rifiuto, `SETTINGS`, `EMPTY` e `OTHER`, la
+registrazione che azzera i tentativi, un giro solo dai consensi (rosse con il codice di prima). `PushDeviceControllerTest`:
+204 per ogni motivo dell'elenco, 400 per un motivo fuori elenco, un campo in più o il browser, 429 oltre il tetto.

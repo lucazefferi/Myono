@@ -3,9 +3,12 @@ package app.myono.controller;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -38,9 +41,22 @@ import tools.jackson.databind.json.JsonMapper;
 @Controller
 public class PushDeviceController {
 
+    private static final Logger log = LoggerFactory.getLogger(PushDeviceController.class);
+
     /** Il corpo, al più: un codice di Google arriva a qualche centinaio di caratteri. */
     static final int MOST_BYTES = 8 * 1024;
     static final long REGISTRATIONS_PER_HOUR = 10;
+    /** I motivi che la pagina può mandare: due tentativi al giorno, e qualche pagina in più per chi esce e rientra. */
+    static final long REFUSALS_PER_HOUR = 10;
+
+    /**
+     * Perché il telefono non ha dato il suo codice (08/12): i rifiuti del pezzo nativo ({@code DENIED}, {@code UNAVAILABLE},
+     * {@code FAILED}, {@code BUSY}, {@code ORIGIN}), le notifiche spente nelle impostazioni del telefono ({@code SETTINGS}),
+     * un sì senza codice ({@code EMPTY}), nessuna risposta dopo mezzo minuto ({@code TIMEOUT}), e il resto ({@code OTHER}).
+     * Si scrive nel registro solo una parola di questo elenco: il resto è un 400.
+     */
+    static final Set<String> REFUSALS = Set.of("DENIED", "UNAVAILABLE", "FAILED", "BUSY", "ORIGIN", "SETTINGS", "EMPTY",
+            "TIMEOUT", "OTHER");
 
     /** Il codice di Apple è esadecimale; quello di Google lettere, cifre e pochi segni. */
     static final Pattern APNS_TOKEN = Pattern.compile("[0-9a-f]{64,200}");
@@ -54,6 +70,10 @@ public class PushDeviceController {
     record Leaving(String token) {
     }
 
+    /** Il telefono che non ha dato il codice: il perché, e nient'altro. */
+    record Refusal(String code) {
+    }
+
     private static final JsonMapper STRICT = JsonMapper.builder()
             .enable(tools.jackson.core.StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES,
@@ -63,6 +83,7 @@ public class PushDeviceController {
             .build();
     static final ObjectReader REGISTRATION = STRICT.readerFor(Registration.class);
     static final ObjectReader LEAVING = STRICT.readerFor(Leaving.class);
+    static final ObjectReader REFUSAL = STRICT.readerFor(Refusal.class);
 
     private final PushDevices devices;
     private final CurrentUserProvider currentUser;
@@ -103,6 +124,30 @@ public class PushDeviceController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "OFF"));
         }
         devices.register(userId, sent.platform(), sent.token());
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Il telefono che non ha dato il suo codice dice perché, e il registro lo scrive (08/12): fino ad allora il rifiuto
+     * restava nella pagina, e dal registro si vedeva solo una pagina che chiedeva lo stato e poi niente - tre volte, sul
+     * Motorola di Luca, senza poter dire se fosse il permesso, Firebase o altro. Non cambia niente: 204 per un motivo
+     * dell'elenco ({@link #REFUSALS}), 400 per il resto o dal browser, 429 oltre il tetto. Il registro ha la piattaforma,
+     * il motivo e l'atleta, mai un codice del telefono.
+     */
+    @PostMapping("/api/notifiche/rifiuto")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> refused(HttpServletRequest request) throws IOException {
+        UUID userId = currentUser.get().id();
+        if (!limits.tryConsumeFor(userId, "push-refused", REFUSALS_PER_HOUR, Duration.ofHours(1))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", "3600")
+                    .body(Map.of("code", "LIMIT"));
+        }
+        Refusal sent = read(request, REFUSAL, Refusal.class);
+        PushPlatform platform = platformOf(AppOpenInterceptor.deviceOf(request));
+        if (sent == null || sent.code() == null || !REFUSALS.contains(sent.code()) || platform == null) {
+            return ResponseEntity.badRequest().body(Map.of("code", "INVALID"));
+        }
+        log.info("Push not registered on the phone: platform={} code={} user={}", platform, sent.code(), userId);
         return ResponseEntity.noContent().build();
     }
 
