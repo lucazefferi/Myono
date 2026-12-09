@@ -4469,7 +4469,12 @@ informativo senza vendor lock-in.
   > fornitore lo dice, e le due non si confrontano. Arrivano al coach nel blocco del recupero misurato, ognuno con la media
   > dell'atleta, **e non nella condizione**: quanto pesano lo deciderà Davide. Si cancellano con «Elimina i dati importati»,
   > con il reset e con l'account, e dopo dodici mesi come passi e sonno. Serve la versione nuova dell'app; «Accendi tutti»
-  > dell'ingresso li comprende. Informativa 1.42 (`docs/DECISIONI.md`, 2026-12-09 (5)).
+  > dell'ingresso li comprende. Informativa 1.42. **E hanno il loro andamento**, come passi e sonno: `/salute/battito` e
+  > `/salute/hrv`, dalle pastiglie in cima a quelle pagine (cinque, con l'icona sopra la parola), con l'ultimo giorno in cima, le
+  > tre medie, la curva e l'elenco; oggi conta. La HRV della curva è solo del telefono che ha mandato l'ultima, e la differenza
+  > sul giorno prima non ha colore. Sulla Home non hanno una casella (`docs/DECISIONI.md`, 2026-12-09 (5)).
+  > **[v4.754] (2026-12-09)** Sotto i passi e il sonno della Home c'è la sola data: «del giorno» e «notte del» sono tolti
+  > (`docs/DECISIONI.md`, 2026-12-09 (6)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

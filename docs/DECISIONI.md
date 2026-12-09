@@ -1104,6 +1104,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-04 (20) — La scheda di palestra salvata è una bozza fino a «Salva modifiche», come quelle a blocchi
 - 2026-12-08 (4) — Il menu laterale ridisegnato: le voci in tessere, la testata col gradiente
 - 2026-12-08 (6) — La revisione di accessibilità: bersagli a 44, «Vai al contenuto», nomi alle barre; lo zoom resta bloccato
+- 2026-12-09 (6) — Sotto passi e sonno, sulla Home, la sola data: «del giorno» e «notte del» sono tolti
 
 ### Mobile e integrazioni
 
@@ -59931,8 +59932,20 @@ chi scrive piani e schede: il valore dell'ultimo giorno e la media dell'atleta s
 l'istruzione di leggerli solo contro la sua media, una tendenza di più giorni e mai un giorno da solo, e mai contro i valori di
 altri (`RecoveryFacts.HEART_INSTRUCTIONS`, nell'impronta dei riquadri). **Nella condizione no, di proposito**: quanto carico
 toglie un battito alto o una HRV bassa è una regola di allenamento, e la decide Davide (le soglie di SETTIMANA-ADATTIVA, fase E);
-un numero scelto qui sarebbe la stessa scelta presa senza di lui. **E non c'è una pagina che li mostra**: Sincronizzazioni dice
-quanti giorni sono arrivati, e basta; un grafico come quelli di passi e sonno è un lavoro a parte, da decidere.
+un numero scelto qui sarebbe la stessa scelta presa senza di lui.
+
+**Lo storico, come passi e sonno** (Luca, lo stesso giorno: *«Deve esserci anche lo storico hrv e battito a riposo allora»*):
+`/salute/battito` e `/salute/hrv`, due numeri in più di `PhoneFigure`, con le stesse medie, la stessa curva e lo stesso
+elenco. In cima l'ultimo giorno arrivato con la sua data, oggi compreso: è la media del giorno che il telefono ha già fatto, e
+le medie contano anche oggi, come il sonno. **La HRV della curva è di un fornitore solo**, quello della lettura più recente
+(la query lo sceglie): una curva con SDNN e RMSSD mescolati sarebbero due scale lette come una. La differenza sul giorno o
+sulla settimana prima **non ha colore** (`judgesDirection`, `.trend-delta.is-plain`): un battito più basso in arancione
+sembrerebbe un allarme, e un giorno solo è rumore - la stessa regola del coach. Le linee: battito rosso, HRV viola, fissi in
+ogni tavolozza come gli altri. **Le pastiglie in cima sono cinque, con l'icona sopra la parola**: in fila, a 360, «Calorie» e
+«Battito» uscivano dalla pastiglia. **Sulla Home niente, per ora**: due caselle sotto passi e sonno schiacciavano «Bruciate
+oggi» (la colonna è alta quanto l'anello), e una fila sotto la carta a Luca non è piaciuta (*«Non mi piacciono i mock della
+home»*); le pagine si aprono dalle pastiglie di passi e sonno. `ThePhoneTrendCountsEachDayOnceIT.theHeartKeepsOneProvider`,
+`ThePhoneTrendPageRendersTest.heartRenders`.
 
 **Serve la versione nuova dell'app.** I telefoni di prima non hanno `readHeartDays`: la pagina lo vede dall'elenco `reads` del
 ponte e non lo chiede, quindi non cambia niente per loro. Il battito è l'ultimo dell'elenco `ask`, perché le app di prima
@@ -59944,3 +59957,11 @@ deve elencare i due tipi nuovi (`OPERAZIONI.md` §9bis). Il testo del permesso d
 `TheCoachKnowsHowTheySleptTest.theHeartIsSaidWithItsAverage`, `AnInvalidHealthUploadIsRefusedNotBrokenTest
 .anImpossibleHeartValueIsARefusal` e, sul telefono, `protocol.test.mjs` e `native-projects.test.mjs`. Il Swift e il Kotlin sono
 scritti senza compilatore qui: li compila il flusso `mobile` prima della pubblicazione.
+
+## 2026-12-09 (6) — Sotto passi e sonno, sulla Home, la sola data: «del giorno» e «notte del» sono tolti
+
+Luca, 09/12: *«Intanto togliamo "del giorno" "media del" "notte del" da tutte le pastiglie»*. Dal 30/09 le caselle di passi e
+sonno avevano due righe sotto il numero, la parola e la data (*«card passi deve dire "oggi / data"»*, poi *«metti "del giorno /
+data"»*), perché le due caselle fossero alte uguale. Resta la data, su tutte e due: dice di che giorno è il numero, e un numero
+di ieri non passa per oggi. «media del» era solo nei mock del battito, mai nell'app. Le due chiavi sono tolte dai pacchetti
+(`StepsOnTheHomeDoNotNeedTrainingTest.anOlderDayReadsAsItsDate`).

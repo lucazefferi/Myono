@@ -13787,6 +13787,8 @@ h3.session-exercise-name {
   white-space: nowrap;
 }
 .trend-delta.is-down { color: var(--warn); }
+/* Il cuore (09/12): la differenza senza un giudizio, nel colore del testo. */
+.trend-delta.is-plain { color: var(--ink); }
 
 /* La voce che apre il foglio: parola a sinistra, freccia a destra, una riga sopra a staccarla
    dalle serie. Si legge come una voce di menu, che e' quello che fa.
@@ -13986,14 +13988,18 @@ h3.session-exercise-name {
 .tile-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tile.has-history .tile-explain { position: relative; z-index: 2; }
 
-/* Le tre pastiglie: tutta la riga, una per numero; quella della pagina piena nell'accento. */
+/* Le pastiglie: tutta la riga, una per numero; quella della pagina piena nell'accento. Dal 09/12 sono cinque, con
+   l'icona sopra la parola: in fila, a 360, «Calorie» e «Battito» uscivano dalla pastiglia. */
 .phone-figures { display: flex; gap: 8px; margin: 0 0 16px; }
 .phone-figures .phone-figure {
   flex: 1 1 0;
+  flex-direction: column;
   min-width: 0;
   margin: 0;
-  padding: 8px 4px;
+  padding: 8px 0;
   gap: 4px;
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--ink);
   text-decoration: none;
 }
@@ -14162,14 +14168,19 @@ h3.session-exercise-name {
 /* La linea di ogni numero ha il suo colore, fisso in ogni tavolozza (23/10: «Calorie linea grafici arancione, passi
    verde, sonno blu»): e' l'eccezione scritta all'accento, come il semaforo della corsa dal vivo - tre numeri che si
    riconoscono dal colore non lo cambiano col tema. Nel tema chiaro un tono piu' scuro, o il blu e il verde su bianco
-   non si leggono. La linea e i pallini; il resto della pagina resta nell'accento. */
+   non si leggono. La linea e i pallini; il resto della pagina resta nell'accento. Dal 09/12 il battito a riposo rosso e
+   la HRV viola. */
 .phone-history { --phone-line: var(--accent); }
 .phone-history.is-calorie { --phone-line: #ff8a1c; }
 .phone-history.is-passi { --phone-line: #2fd170; }
 .phone-history.is-sonno { --phone-line: #4fa8ff; }
+.phone-history.is-battito { --phone-line: #ff4d5e; }
+.phone-history.is-hrv { --phone-line: #b07cff; }
 :root[data-theme="light"] .phone-history.is-calorie { --phone-line: #d96a00; }
 :root[data-theme="light"] .phone-history.is-passi { --phone-line: #138a43; }
 :root[data-theme="light"] .phone-history.is-sonno { --phone-line: #1f6fd1; }
+:root[data-theme="light"] .phone-history.is-battito { --phone-line: #d11f35; }
+:root[data-theme="light"] .phone-history.is-hrv { --phone-line: #7a3fd6; }
 .phone-trend .trend-line { stroke: var(--phone-line); }
 .phone-trend .trend-dot { stroke: var(--phone-line); }
 .phone-trend .trend-dot.is-last { fill: var(--phone-line); }
@@ -18681,8 +18692,8 @@ label.error-page-menu {
 /* Passi e sonno alti uguale, affiancati (Luca, 28/09): la fila si allinea alla piu' alta, e la data sotto
    il numero e' solo la data, come nel sonno («letti dal telefono, 27/09» andava su due righe). */
 .condition-numbers .tiles > .tile-small { align-self: stretch; }
-/* Passi e sonno con due righe sotto il numero, la parola e la data, e il testo a meta' della schedina: la stessa aria sopra e
-   sotto (Luca, 30/09: «c'entra il testo nella card con bordi uguali sopra e sotto»). */
+/* Passi e sonno con la data sotto il numero (la parola sopra la data, dal 30/09, tolta il 09/12), e il testo a meta' della
+   schedina: la stessa aria sopra e sotto (Luca, 30/09: «c'entra il testo nella card con bordi uguali sopra e sotto»). */
 .condition-numbers .tile-small { display: flex; flex-direction: column; justify-content: center; }
 .condition-numbers .tile-small .tile-hint-line { display: block; white-space: nowrap; }
 /* Passi o sonno da solo prende la fila, anche con la carta «Oggi» sotto (06/12). */

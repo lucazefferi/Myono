@@ -58,6 +58,12 @@ class ThePhoneTrendCountsEachDayOnceIT extends DatabaseIntegrationTestBase {
                 VALUES (?, ?, ?, 'Europe/Rome', ?, ?)""", athlete, provider, day, minutes, Timestamp.from(observed));
     }
 
+    private void heart(UUID athlete, String provider, LocalDate day, Integer bpm, Integer hrv, Instant observed) {
+        jdbc.update("""
+                INSERT INTO health_heart_days (user_id, provider, day, time_zone, resting_bpm, hrv_ms, observed_at)
+                VALUES (?, ?, ?, 'Europe/Rome', ?, ?, ?)""", athlete, provider, day, bpm, hrv, Timestamp.from(observed));
+    }
+
     private static int whole(BigDecimal value) {
         return value.setScale(0, java.math.RoundingMode.HALF_UP).intValue();
     }
@@ -138,5 +144,41 @@ class ThePhoneTrendCountsEachDayOnceIT extends DatabaseIntegrationTestBase {
         assertThat(history.averages(ItUsers.insert(jdbc, "andamento-vuoto"), PhoneFigure.SLEEP,
                 TODAY.minusMonths(12), TODAY, TODAY.minusDays(7), TODAY.minusDays(30)))
                 .as("nessuna notte, nessuna media").isEmpty();
+    }
+
+    /** The HRV of two phones on one curve would mix SDNN and RMSSD: only the provider of the latest reading counts. */
+    @Test
+    @DisplayName("cuore: il battito una volta al giorno, oggi dentro; la HRV solo dal telefono dell'ultima")
+    void theHeartKeepsOneProvider() {
+        UUID athlete = ItUsers.insert(jdbc, "andamento-cuore");
+        UUID other = ItUsers.insert(jdbc, "andamento-cuore-altro");
+        Instant early = Instant.parse("2026-10-22T06:00:00Z");
+        Instant later = Instant.parse("2026-10-22T09:00:00Z");
+        heart(athlete, "HEALTH_CONNECT", LocalDate.parse("2026-10-20"), 60, 90, early);
+        heart(athlete, "HEALTHKIT", LocalDate.parse("2026-10-20"), 50, 40, later);
+        heart(athlete, "HEALTH_CONNECT", LocalDate.parse("2026-10-21"), 56, 95, later);
+        heart(athlete, "HEALTHKIT", TODAY, 52, 44, later);
+        heart(athlete, "HEALTHKIT", LocalDate.parse("2026-10-22"), 54, null, later);
+        heart(other, "HEALTHKIT", TODAY, 99, 200, later);
+
+        LocalDate until = TODAY.plusDays(1);
+        LocalDate since = until.minusMonths(12);
+        List<Point> resting = history.points(athlete, PhoneFigure.RESTING, since, until, Unit.DAY);
+        assertThat(resting).extracting(point -> whole(point.value()))
+                .as("un giorno una volta, la lettura più recente, oggi compreso").containsExactly(50, 56, 54, 52);
+
+        List<Point> hrv = history.points(athlete, PhoneFigure.HRV, since, until, Unit.DAY);
+        assertThat(hrv).extracting(Point::from).as("solo l'iPhone, che ha mandato l'ultima; il 22 senza HRV")
+                .containsExactly(LocalDate.parse("2026-10-20"), TODAY);
+        assertThat(hrv).extracting(point -> whole(point.value())).containsExactly(40, 44);
+        assertThat(whole(history.averages(athlete, PhoneFigure.HRV, since, until, until.minusDays(7),
+                until.minusDays(30)).orElseThrow().all())).isEqualTo(42);
+
+        Point last = history.lastDay(athlete, PhoneFigure.RESTING, since, until).orElseThrow();
+        assertThat(last.from()).isEqualTo(TODAY);
+        assertThat(whole(last.value())).isEqualTo(52);
+        assertThat(history.lastDay(other, PhoneFigure.HRV, since, until).map(point -> whole(point.value())))
+                .contains(200);
+        assertThat(history.lastDay(UUID.randomUUID(), PhoneFigure.HRV, since, until)).isEmpty();
     }
 }
