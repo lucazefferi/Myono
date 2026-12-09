@@ -64,6 +64,17 @@ public class NativeAppAdvice {
         return downloadUrl;
     }
 
+    /**
+     * Which health store this page can point at: {@code "android"} (Health Connect) or {@code "ios"} (Apple Health) inside the
+     * app, {@code "web"} in a browser, where both are named (09/12, the heart news).
+     */
+    public static String storeOf(String userAgent) {
+        if (!isNative(userAgent)) {
+            return "web";
+        }
+        return userAgent.contains("Android") ? "android" : "ios";
+    }
+
     /** Package-private so a test can ask the question without building a request. */
     public static boolean isNative(String userAgent) {
         return userAgent != null && CONTAINER.matcher(userAgent).find();

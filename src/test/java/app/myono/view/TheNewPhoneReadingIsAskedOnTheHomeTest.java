@@ -41,8 +41,37 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
         assertThat(sheet.group(1)).contains("data-sheet-autoopen").contains("data-sheet-locked").contains("open");
         assertThat(sheet.group(2)).contains("Ora leggiamo anche battito a riposo e HRV").contains("per tutti")
                 .contains("un orologio, un bracciale o un anello")
+                .as("nel browser tutte e due le sorgenti")
+                .contains("collegalo a Salute di Apple su iPhone o a Health Connect su Android")
                 .contains("href=\"/consensi\"").contains("Scegli i consensi")
                 .doesNotContain("data-sheet-close").doesNotContain("orb-x");
+    }
+
+    @Test
+    @DisplayName("nell'app la sola sorgente del suo telefono: Salute di Apple su iPhone, Health Connect su Android")
+    void theAppNamesItsOwnStore() throws Exception {
+        assertThat(app.myono.controller.NativeAppAdvice.storeOf(
+                "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) MyonoApp/12")).isEqualTo("ios");
+        assertThat(app.myono.controller.NativeAppAdvice.storeOf("Mozilla/5.0 (Linux; Android 15) wv MyonoApp/12"))
+                .isEqualTo("android");
+        assertThat(app.myono.controller.NativeAppAdvice.storeOf("Mozilla/5.0 (Linux; Android 15) Chrome/140"))
+                .as("Chrome su Android è la web app").isEqualTo("web");
+
+        HomePages home = new HomePages();
+        when(home.users.hasNewPhoneReadsToSee(BodyPages.ATHLETE)).thenReturn(true);
+        for (String store : new String[] {"ios", "android"}) {
+            var model = home.model(Map.of());
+            model.addAttribute("phoneNewsStore", store);
+            model.addAttribute("today", BodyPages.NOW.today());
+            model.addAttribute("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+            model.addAttribute("nativeApp", true);
+            String page = TheHomeRendersWholeTest.renderMain("dashboard/index", model);
+            if (store.equals("ios")) {
+                assertThat(page).contains("collegalo a Salute di Apple.").doesNotContain("Health Connect");
+            } else {
+                assertThat(page).contains("collegalo a Health Connect.").doesNotContain("Salute di Apple");
+            }
+        }
     }
 
     @Test

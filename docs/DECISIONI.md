@@ -59989,7 +59989,10 @@ nell'ingresso dal rilascio del battito (v1.25.83), perché la riga l'aveva già 
 e tutti quelli già dentro la rivedono, senza una colonna nuova.
 
 **Come si forza.** Sulla Home un pop-up (`#novita-letture`, la classe di «Conferma») che si apre da solo, **senza X**, con Escape
-fermato (`data-sheet-locked`, in `app.js`): «Novità», cosa si legge, perché, e un comando solo, «Scegli i consensi». Torna a ogni
+fermato (`data-sheet-locked`, in `app.js`): «Novità», cosa si legge, perché, con che cosa (*«se hai un orologio, un bracciale o un anello che rileva questi dati,
+collegalo a…»*), e un comando solo, «Scegli i consensi». **Nell'app la sorgente è quella del suo telefono** - Salute di Apple
+sull'iPhone, Health Connect su Android - e solo la web app le nomina tutte e due (Luca: *«non deve mostrare il messaggio doppio
+alle build»*); lo decide il server dallo User-Agent (`NativeAppAdvice.storeOf`), come il resto delle pagine dell'app. Torna a ogni
 Home finché in «I tuoi consensi» - con la frase in cima che dice della riga nuova - non si tocca **«Fatto»** in fondo alla pagina
 (`POST /consensi/novita`), che torna alla Home. La scelta è quella che dicono gli interruttori: il battito si può accendere o
 lasciare spento, e «Fatto» non accende niente. **Non è un cancello su ogni pagina**, di proposito: l'app si apre sulla Home e
