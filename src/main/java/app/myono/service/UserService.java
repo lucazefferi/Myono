@@ -210,10 +210,10 @@ public class UserService {
         return users.findById(userId).map(UserAccount::hasNewPhoneReadsToSee).orElse(false);
     }
 
-    /** «Fatto» under «I tuoi consensi»: the news sheet stops opening on the home. */
+    /** «I tuoi consensi» opened: the news sheet stops opening on the home. True if the athlete had it. */
     @Transactional
-    public void seeThePhoneReads(UUID userId) {
-        users.findById(userId).ifPresent(UserAccount::seeThePhoneReads);
+    public boolean seeThePhoneReads(UUID userId) {
+        return users.findById(userId).map(UserAccount::seeThePhoneReads).orElse(false);
     }
 
     /** Looks up an account for sign-in. Case-insensitive, matching the unique index on the table. */

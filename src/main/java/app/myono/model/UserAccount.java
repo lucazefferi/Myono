@@ -642,15 +642,19 @@ public class UserAccount {
 
     /**
      * True for an athlete past the setup who chose the consents before the newest phone reading existed: the home holds
-     * the news sheet until «Fatto» on «I tuoi consensi» (09/12).
+     * the news sheet until «I tuoi consensi» is opened (09/12).
      */
     public boolean hasNewPhoneReadsToSee() {
         return onboardingDoneAt != null && phoneReadsSeen < PHONE_READS_NOW;
     }
 
-    /** «Fatto» under the consents: the athlete has seen every phone reading there is now. */
-    public void seeThePhoneReads() {
+    /** «I tuoi consensi» opened: the athlete has seen every phone reading there is now. True if it was news. */
+    public boolean seeThePhoneReads() {
+        if (!hasNewPhoneReadsToSee()) {
+            return false;
+        }
         phoneReadsSeen = PHONE_READS_NOW;
+        return true;
     }
 
     /** Opens it again, for an athlete who asks to be walked through a second time. */

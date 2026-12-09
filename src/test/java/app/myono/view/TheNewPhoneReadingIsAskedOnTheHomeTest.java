@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
 import java.time.Instant;
 import java.util.Map;
@@ -24,7 +24,7 @@ import app.myono.service.LabService;
 /**
  * The news of resting heart rate and HRV (09/12, Luca: «forza obbligatoriamente la scelta dei consensi per chi ha già fatto il
  * primo accesso, chi fa per la prima volta accesso all'app non vede messaggio»): a pop-up on the home that does not close and
- * leads to «I tuoi consensi», whose «Fatto» ends it; and only for an athlete past the setup who chose before the reading existed.
+ * leads to «I tuoi consensi», whose opening ends it; and only for an athlete past the setup who chose before the reading existed.
  */
 class TheNewPhoneReadingIsAskedOnTheHomeTest {
 
@@ -84,25 +84,29 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
     }
 
     @Test
-    @DisplayName("«Fatto» segna la novità vista e torna alla Home")
-    void doneEndsIt() throws Exception {
+    @DisplayName("aprire «I tuoi consensi» segna la novità vista, e la pagina la dice quella volta, con «Indietro» verso la Home")
+    void openingTheConsentsEndsIt() throws Exception {
         HomePages home = new HomePages();
+        when(home.users.seeThePhoneReads(BodyPages.ATHLETE)).thenReturn(true);
         ConsentsController controller = new ConsentsController(mock(app.myono.service.HealthConsentService.class),
                 home.users, home.currentUser, mock(LabService.class));
         MockMvcBuilders.standaloneSetup(controller).build()
-                .perform(post("/consensi/novita")).andExpect(redirectedUrl("/dashboard"));
+                .perform(get("/consensi"))
+                .andExpect(model().attribute("phoneReadsNews", true))
+                .andExpect(model().attribute("back", "/dashboard"));
         verify(home.users).seeThePhoneReads(BodyPages.ATHLETE);
     }
 
     @Test
-    @DisplayName("chi ha chiuso l'ingresso prima la vede, chi sceglie nell'ingresso o tocca «Fatto» no")
+    @DisplayName("chi ha chiuso l'ingresso prima la vede, chi sceglie nell'ingresso o apre i consensi no")
     void whoSeesIt() {
         UserAccount before = new UserAccount(UUID.randomUUID(), "prima@example.com", "x", "Prima", Instant.now());
         assertThat(before.hasNewPhoneReadsToSee()).as("ingresso ancora aperto").isFalse();
         before.markOnboardingDone();
         assertThat(before.hasNewPhoneReadsToSee()).as("ingresso chiuso prima del battito").isTrue();
-        before.seeThePhoneReads();
-        assertThat(before.hasNewPhoneReadsToSee()).as("dopo «Fatto»").isFalse();
+        assertThat(before.seeThePhoneReads()).as("la prima apertura dei consensi").isTrue();
+        assertThat(before.hasNewPhoneReadsToSee()).as("dopo i consensi").isFalse();
+        assertThat(before.seeThePhoneReads()).as("la seconda non è più una novità").isFalse();
 
         UserAccount newcomer = new UserAccount(UUID.randomUUID(), "nuovo@example.com", "x", "Nuovo", Instant.now());
         newcomer.choosePhoneReads(Instant.now());
