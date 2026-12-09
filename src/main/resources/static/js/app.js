@@ -371,11 +371,17 @@ window.myonoSchermoAcceso = (function () {
     }
   }
 
-  // A sheet that must be answered (data-sheet-locked, the news of a new phone reading): Escape does not close it. The
-  // cancel event does not bubble, hence the capture phase on the document.
+  // A sheet that must be answered (data-sheet-locked): Escape and Back do not close it. Chromium honours the cancel's
+  // preventDefault only once per user activation, so a sheet closed anyway opens again. Capture: neither event bubbles.
   document.addEventListener('cancel', function (event) {
     var target = event.target;
     if (target && target.matches && target.matches('dialog[data-sheet-locked]')) event.preventDefault();
+  }, true);
+  document.addEventListener('close', function (event) {
+    var target = event.target;
+    if (target && target.matches && target.matches('dialog[data-sheet-locked]') && target.isConnected) {
+      target.showModal();
+    }
   }, true);
 
   if (document.readyState === 'loading') {

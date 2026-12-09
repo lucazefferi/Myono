@@ -244,7 +244,7 @@ frecce** di `fragments/adapted-week :: rows`, ovunque compaia (F6): in chat dai 
 In home le proposte stanno nella carta «Myono propone» della sezione «Oggi»; una proposta nuova è una riga lì, non un avviso
 suo.
 **E una novità che va scelta per forza è un pop-up che non si chiude** (09/12, la lettura del battito): `confirm-dialog` con
-`data-sheet-autoopen` e `data-sheet-locked` (Escape fermato in `app.js`), senza X, con un comando solo verso la pagina dove si
+`data-sheet-autoopen` e `data-sheet-locked` (Escape fermato in `app.js`, e se Chrome lo chiude lo stesso si riapre), senza X, con un comando solo verso la pagina dove si
 sceglie, che la chiude con il suo «Fatto». Una novità che si può rimandare resta una carta sotto «Oggi», come i referti.
 **E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*): un avviso
 nuovo della home va dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`

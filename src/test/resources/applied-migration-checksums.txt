@@ -279,4 +279,4 @@ V275__a_card_says_it_was_imported.sql 1194317677
 V276__the_names_of_an_imported_sheet_link_once.sql -1808545164
 V277__a_change_asked_for_is_done_and_undone.sql 669849598
 V278__resting_heart_and_hrv_from_the_phone.sql -291420739
-V279__the_phone_reads_an_athlete_has_seen.sql 206264213
+V279__the_phone_reads_an_athlete_has_seen.sql -230657421
