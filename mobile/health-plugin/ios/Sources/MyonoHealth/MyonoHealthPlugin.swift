@@ -188,12 +188,15 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    /// Toglie le notifiche di Myono dal centro notifiche: la chat è aperta, e i messaggi sono lì.
+    /// Clears Myono's notifications when the chat is open, only with the app active: a reply swapped into the page
+    /// after Home cleared its own notification as it arrived (09/12).
     @objc func clearNotifications(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard self.trusted(self.bridge?.webView?.url) else { call.reject("Origin refused", "ORIGIN"); return }
-            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
-            UIApplication.shared.applicationIconBadgeNumber = 0
+            if UIApplication.shared.applicationState == .active {
+                UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+                UIApplication.shared.applicationIconBadgeNumber = 0
+            }
             call.resolve()
         }
     }

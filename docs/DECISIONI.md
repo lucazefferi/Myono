@@ -1172,6 +1172,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (9) — Nell'app il video della cartolina lo monta il telefono: i fotogrammi, la qualità e l'audio del video, con la cartolina sopra
 - 2026-12-08 (2) — Le notifiche dei messaggi del coach partono all'ora del messaggio, non all'apertura dell'app
 - 2026-12-09 (2) — Android: la notifica di una risposta arrivata subito dopo Home non si butta più, e il telefono che non si registra dice perché
+- 2026-12-09 (3) — La notifica della risposta la cancellava la pagina stessa: si toglie solo con l'app davanti, su Android e su iPhone
 
 ### Sicurezza, dati e produzione
 
@@ -59858,3 +59859,23 @@ si prendeva un tentativo (contro la regola «la rete caduta non conta»), e con 
 «no» vero si perdeva. Ora conta solo il tempo del telefono, ed è un avviso. E il `TIMEOUT` dell'iPhone arrivava come `OTHER`.
 Su Android `SETTINGS` compare anche dopo un «Non consentire» toccato una volta, non solo con le notifiche spente a mano: il
 pezzo nativo risponde «negato» senza chiedere di nuovo.
+
+## 2026-12-09 (3) — La notifica della risposta la cancellava la pagina stessa: si toglie solo con l'app davanti, su Android e su iPhone
+
+**Cosa non andava.** Con l'app nuova della 2026-12-09 (2), Luca: *«Non va»*. Il registro, alle 00:34:22: la risposta del coach
+salvata, la notifica mandata e accettata da Google (`SENT`) alle .44, e la risposta arrivata alla pagina alle .46. Lo scambio
+della chat chiama `chatOnScreen()`, e quella, sulla chat, chiede al pezzo nativo `clearNotifications()`: via tutte le notifiche
+di Myono, compresa quella appena arrivata, venti millisecondi dopo. La 2026-12-09 (2) aveva tolto metà del difetto (il «sono
+sulla chat» detto con l'app dietro), non questa. Lo stesso sull'iPhone, dove `removeAllDeliveredNotifications()` toglie tutto.
+
+**Cosa fa adesso.** Le notifiche si tolgono solo con l'app davanti: su Android con l'attività `RESUMED`, sull'iPhone con
+l'app `active`; con l'app dietro la richiesta risponde e non toglie niente. E la pagina non dice «chat» e non chiede di
+togliere quando il documento è nascosto (`visibilityState`): questa metà arriva con il deploy, le altre due con le app nuove
+(workflow `mobile` da `main`, Android e TestFlight).
+
+**Cosa non si fa.** Tornando nell'app sulla chat le notifiche restano nel centro notifiche finché la pagina non cambia o non si
+scambia: si tolgono al primo messaggio, non al ritorno. Il ritorno le toglierebbe con un ascolto in più sul pezzo nativo, e
+il caso costa poco.
+
+**Prove.** `mobile/tests/push-native.test.mjs`: la pagina sulla chat, vista, dice «chat» e chiede di togliere; nascosta, dice
+«non chat» e non chiede niente (rossa senza la correzione); e i due pezzi nativi tolgono solo con l'app davanti.

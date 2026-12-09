@@ -666,12 +666,17 @@ class MyonoHealthPlugin : Plugin() {
         }
     }
 
-    /** Toglie le notifiche di Myono: la chat e' aperta, e i messaggi sono li'. */
+    /**
+     * Clears Myono's notifications when the chat is open, only with the app in front: after Home the reply swapped into
+     * the page cleared its own notification a few milliseconds after it arrived (09/12).
+     */
     @PluginMethod
     fun clearNotifications(call: PluginCall) {
         activity.runOnUiThread {
             if (!trustedPage()) { call.reject("Origin refused", "ORIGIN"); return@runOnUiThread }
-            androidx.core.app.NotificationManagerCompat.from(context).cancelAll()
+            if (activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                androidx.core.app.NotificationManagerCompat.from(context).cancelAll()
+            }
             call.resolve()
         }
     }
