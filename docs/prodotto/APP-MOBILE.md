@@ -395,8 +395,9 @@ Si prepara nella scheda *App Store* della stessa app, con la build già passata 
 - **le schermate**: iPhone da 6,9" (1320 × 2868) e, perché l'app gira anche sull'iPad, iPad da 13" (2064 × 2752);
 - **la descrizione**, le parole chiave, la categoria (*Salute e fitness*), l'indirizzo di assistenza e quello
   dell'informativa;
-- **la privacy dell'app** (*App Privacy*): i dati raccolti e perché - salute e fitness (letti da Salute), dati di contatto
-  (l'email), contenuti dell'utente (le foto, lette e buttate) -, legati all'account, mai per pubblicità né per tracciare;
+- **la privacy dell'app** (*App Privacy*): i dati raccolti e perché - salute e fitness (letti da Salute: passi, calorie
+  attive e a riposo, sonno, battito a riposo e HRV dal 09/12, allenamenti), dati di contatto (l'email), contenuti dell'utente
+  (le foto, lette e buttate) -, legati all'account, per le funzioni dell'app, mai per pubblicità né per tracciare;
 - **la classificazione per età**, il prezzo (gratuito), e l'account dimostrativo con una nota che dice cosa fa
   l'integrazione con Salute.
 
@@ -428,7 +429,10 @@ Si prepara nella scheda *App Store* della stessa app, con la build già passata 
    l'indirizzo dell'informativa.
 6. **I moduli della Play Console**: la classificazione dei contenuti; il pubblico (adulti); la **sicurezza dei dati** (le
    stesse risposte della privacy di Apple); l'accesso all'app (l'account dimostrativo); la **dichiarazione dei permessi di
-   Health Connect** (ogni permesso di lettura chiesto, con il perché: senza approvazione l'app non può leggerli); il
+   Health Connect** (ogni permesso di lettura chiesto, con il perché: senza approvazione l'app non può leggerli - passi,
+   calorie attive e totali e metabolismo basale, sonno, allenamenti con distanza, battito, potenza, cadenza e dislivello, e dal 09/12 battito a
+   riposo e variabilità del battito, `READ_RESTING_HEART_RATE` e `READ_HEART_RATE_VARIABILITY`: il perché è lo stesso, il
+   coach li usa per i consigli); il
    **servizio in primo piano per la posizione** (la corsa), con un breve video che lo mostra; e la dichiarazione delle app
    di salute.
 7. **I test**: *Test interno* (fino a 100 persone, subito), poi *Test chiuso* con i 12 tester per 14 giorni, poi la richiesta
