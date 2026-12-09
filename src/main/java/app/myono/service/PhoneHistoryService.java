@@ -3,6 +3,7 @@ package app.myono.service;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +17,7 @@ import app.myono.model.PhoneFigure;
 import app.myono.repository.PhoneHistoryRepository;
 
 /**
- * L'andamento di calorie, passi e sonno dal telefono: le medie e la curva della loro pagina (23/10).
+ * L'andamento di calorie, passi, sonno, battito a riposo e HRV dal telefono: le medie e la curva della loro pagina (23/10).
  *
  * <p>Da dove a dove: dalla prima lettura che si tiene ({@link HealthStepsService#KEPT_FOR}, dodici mesi) a ieri per
  * passi e calorie - la giornata di oggi non è finita, e un giorno a metà abbasserebbe ogni media alle dieci del mattino
@@ -79,8 +80,20 @@ public class PhoneHistoryService {
                 .orElseGet(() -> PhoneHistoryView.empty(figure, range));
     }
 
-    /** Il giorno dopo l'ultimo che conta: oggi per passi e calorie (escluso), domani per il sonno (stanotte inclusa). */
+    /** The latest day the phone sent for a heart figure, today's included: the value at the top of its page. */
+    public Optional<Point> lastDay(UUID userId, PhoneFigure figure, AthleteNow now) {
+        if (!enabled) {
+            return Optional.empty();
+        }
+        LocalDate until = until(figure, now);
+        return repository.lastDay(userId, figure, until.minus(HealthStepsService.KEPT_FOR), until);
+    }
+
+    /**
+     * Il giorno dopo l'ultimo che conta: oggi per passi e calorie (escluso), domani per il sonno e il cuore (stanotte e
+     * oggi incluse: una notte finita, e la media del giorno che il telefono ha già calcolato).
+     */
     static LocalDate until(PhoneFigure figure, AthleteNow now) {
-        return figure == PhoneFigure.SLEEP ? now.today().plusDays(1) : AthleteClock.dayOfEatingAt(now.moment());
+        return figure.countsToday() ? now.today().plusDays(1) : AthleteClock.dayOfEatingAt(now.moment());
     }
 }

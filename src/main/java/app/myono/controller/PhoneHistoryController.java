@@ -22,7 +22,8 @@ import app.myono.service.HealthStepsService;
 import app.myono.service.PhoneHistoryService;
 
 /**
- * L'andamento di calorie, passi e sonno: la pagina che si apre toccando la loro casella della home (23/10).
+ * L'andamento di calorie, passi, sonno, battito a riposo e HRV: la pagina che si apre toccando la loro casella della home
+ * (23/10; il cuore dal 09/12, dalle pastiglie).
  *
  * <p>In cima il numero di oggi, lo stesso della casella e letto allo stesso modo (il giorno che comincia alle 04:00,
  * l'ultima notte, la giornata bruciata di {@link DailyEnergyService}); poi le medie e la curva di
@@ -49,8 +50,9 @@ public class PhoneHistoryController {
     }
 
     /**
-     * {@code /salute/calorie}, {@code /salute/passi}, {@code /salute/sonno}; un'altra parola è una pagina che non c'è. Il
-     * periodo della curva è {@code ?vista=s|m|all}, i sette giorni senza o con una parola che non conosce.
+     * {@code /salute/calorie}, {@code /salute/passi}, {@code /salute/sonno}, {@code /salute/battito}, {@code /salute/hrv};
+     * un'altra parola è una pagina che non c'è. Il periodo della curva è {@code ?vista=s|m|all}, i sette giorni senza o con
+     * una parola che non conosce.
      */
     @GetMapping("/salute/{figure}")
     public String page(@PathVariable("figure") String slug,
@@ -75,6 +77,7 @@ public class PhoneHistoryController {
                 DailyEnergy today = energy.today(userId, athlete.profile().orElse(null));
                 model.addAttribute("energy", today.wholeDay() ? today : null);
             }
+            case RESTING, HRV -> model.addAttribute("lastHeart", history.lastDay(userId, figure, now).orElse(null));
         }
         model.addAttribute("today", now.today());
         return "health/history";

@@ -122,6 +122,26 @@ class ThePhoneTrendPageRendersTest {
     }
 
     @Test
+    @DisplayName("battito a riposo e HRV: l'ultimo giorno in cima, con la sua unità e la sua pastiglia accesa")
+    void heartRenders() {
+        String resting = page(PhoneFigure.RESTING, history(PhoneFigure.RESTING, 54, 51),
+                model -> model.setVariable("lastHeart", new Point(TODAY, 1, BigDecimal.valueOf(52), null)));
+        assertThat(resting).contains("class=\"app-shell phone-history is-battito\"").contains("Ultimo giorno")
+                .contains(">52<").contains(">bpm<").contains("Il 23/10.")
+                .containsPattern("href=\"/salute/battito\\?vista=all\"\\s+aria-current=\"page\"")
+                .contains("href=\"/salute/hrv?vista=all\"")
+                .as("sul cuore la differenza non ha colore").contains("class=\"trend-delta is-plain\"")
+                .doesNotContain("is-down");
+        assertThat(resting.strip()).endsWith("</main>");
+
+        String hrv = page(PhoneFigure.HRV, history(PhoneFigure.HRV, 44, 48), model -> model.setVariable("lastHeart", null));
+        assertThat(hrv).contains("is-hrv").contains(">ms</span>")
+                .contains("Il telefono non ha ancora mandato la HRV.")
+                .contains("dal telefono che ha mandato l&#39;ultima").doesNotContain("Il 23/10.");
+        assertThat(hrv.strip()).endsWith("</main>");
+    }
+
+    @Test
     @DisplayName("senza letture la pagina dice come si riempie, e porta dove si collega il telefono")
     void emptyRenders() {
         String html = page(PhoneFigure.SLEEP, PhoneHistoryView.empty(PhoneFigure.SLEEP, Range.WEEK),

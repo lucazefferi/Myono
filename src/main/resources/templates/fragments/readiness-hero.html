@@ -565,11 +565,10 @@
         <span class="tile-value">
             <b data-countup th:text="${todaySteps.steps()}">8432</b>
         </span>
-        <!--/* Due righe sempre, come il sonno (Luca, 30/09: «card passi deve dire "oggi / data" [...] cosi' hanno entrambe due
-             righe sotto», e poi «metti "del giorno / data"»): la stessa parola per ogni giorno, e la data dice quale. */-->
+        <!--/* La sola data, come il sonno (09/12, Luca: «togliamo "del giorno" [...] "notte del" da tutte le pastiglie»; dal 30/09
+             c'era la parola sopra la data): la data dice di che giorno è il numero. */-->
         <span class="tile-foot">
             <span class="tile-hint">
-                <span class="tile-hint-line" th:text="#{dashboard.steps.day}">of the day</span>
                 <span class="tile-hint-line" th:text="${todaySteps.dayLabel()}">20/09</span>
             </span>
         </span>
@@ -630,7 +629,6 @@
         <span class="tile-foot">
             <span class="tile-hint" th:if="${behind}" th:text="#{dashboard.sleep.behind}">refresh your apps</span>
             <span class="tile-hint" th:unless="${behind}">
-                <span class="tile-hint-line" th:text="#{dashboard.sleep.night}">night of</span>
                 <span class="tile-hint-line" th:text="${lastNight.dayLabel()}">20/09</span>
             </span>
         </span>

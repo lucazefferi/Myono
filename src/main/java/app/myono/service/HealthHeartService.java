@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Resting heart rate and HRV from the phone (09/12, phase E of SETTIMANA-ADATTIVA). Written under their own consent and
- * switch like the sleep; they reach the coach's health block, not the condition (no page shows them yet): how they move
+ * switch like the sleep; they reach the coach's health block and their history pages, not the condition: how they move
  * the condition is Davide's to decide, with numbers.
  */
 @Service

@@ -73,7 +73,7 @@ class TheHomeSaysWhatHasNotArrivedTest {
     @DisplayName("tutto di oggi: la notte con la sua data, e nessuna riga")
     void everythingArrived() {
         String page = hero(steps(4200), night(TODAY), new DailyEnergy(232, false, 353));
-        assertThat(page).contains(">5h 10m<").contains(">notte del<").doesNotContain("is-behind")
+        assertThat(page).contains(">5h 10m<").contains(">27/10<").doesNotContain("is-behind")
                 .doesNotContain("phone-behind").doesNotContain("refresha le app");
     }
 

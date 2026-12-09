@@ -31,10 +31,11 @@ class EachPhoneFigureHasItsLineColourTest {
     }
 
     @Test
-    @DisplayName("calorie arancione, passi verde, sonno blu: la linea, i pallini e l'ultimo pieno")
+    @DisplayName("calorie arancione, passi verde, sonno blu, battito rosso, HRV viola: la linea, i pallini e l'ultimo pieno")
     void eachFigureHasItsColour() throws IOException {
         Cascade css = Cascade.app();
-        Map<String, String> colours = Map.of("calorie", "#ff8a1c", "passi", "#2fd170", "sonno", "#4fa8ff");
+        Map<String, String> colours = Map.of("calorie", "#ff8a1c", "passi", "#2fd170", "sonno", "#4fa8ff",
+                "battito", "#ff4d5e", "hrv", "#b07cff");
         colours.forEach((figure, colour) -> {
             List<El> main = Cascade.chain("html", "body", "main.app-shell.phone-history.is-" + figure);
             assertThat(value(css, main, "--phone-line")).as(figure).isEqualTo(colour);

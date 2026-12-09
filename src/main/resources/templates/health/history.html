@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  L'andamento di calorie, passi e sonno dal telefono (23/10): la pagina che si apre toccando la loro casella della home.
+  L'andamento di calorie, passi, sonno, battito a riposo e HRV dal telefono (23/10; il cuore dal 09/12): la pagina che si apre toccando la loro casella della home.
 
   Chiesto con la cattura delle tre caselle: «deve portare a una pagina che mostra andamento nel tempo da prima
   sincronizzazione [...] Andamento tendenziale come trend carichi palestra, stesso stile dei grafici e deve anche dare la
@@ -25,13 +25,12 @@
         <h1 class="page-title" th:text="#{${figure.messageKey('title')}}">Steps</h1>
     </header>
 
-    <!--/* Le tre pagine, una pastiglia ciascuna: collegamenti, quindi funzionano senza script. */-->
+    <!--/* Le pagine, una pastiglia ciascuna: collegamenti, quindi funzionano senza script. */-->
     <nav class="phone-figures" th:attr="aria-label=#{phone.history.figures}">
         <a th:each="choice : ${figures}" class="programme-pill phone-figure"
            th:href="@{/salute/{slug}(slug=${choice.slug()}, vista=${range.code()})}"
            th:attr="aria-current=${choice == figure} ? 'page' : null">
-            <span th:replace="~{fragments/icons :: icon(${choice.name() == 'CALORIES'} ? 'load'
-                              : (${choice.name() == 'STEPS'} ? 'sport-walking' : 'moon'))}"></span>
+            <span th:replace="~{fragments/icons :: icon(${choice.icon()})}"></span>
             <span th:text="#{${choice.messageKey('short')}}">Steps</span>
         </a>
     </nav>
@@ -77,6 +76,20 @@
                    th:text="${lastNight != null} ? #{phone.history.sleep.night(${lastNight.dayLabel()})}
                             : #{phone.history.sleep.none}">The night of 23/10.</p>
             </th:block>
+            <!--/* Battito a riposo e HRV (09/12): l'ultimo giorno arrivato, con la sua data; è la media del giorno che il telefono
+                 ha già calcolato, quindi oggi c'è anche a metà giornata. */-->
+            <th:block th:case="*">
+                <div class="phone-today-row">
+                    <p class="phone-eyebrow" th:text="#{phone.history.heart.last}">Last day</p>
+                    <p class="phone-now" th:if="${lastHeart != null}">
+                        <span class="phone-now-value" data-countup="thousands" th:text="${history.label(lastHeart.value(), #locale)}">52</span>
+                        <span class="phone-now-unit" th:text="#{${figure.messageKey('unit')}}">bpm</span>
+                    </p>
+                </div>
+                <p class="muted phone-now-sub"
+                   th:text="${lastHeart != null} ? #{phone.history.heart.day(${history.shortDay(lastHeart.from())})}
+                            : #{${figure.messageKey('none')}}">The day of 09/12.</p>
+            </th:block>
         </th:block>
     </section>
 
@@ -106,8 +119,12 @@
         <p class="trend-head">
             <span class="trend-now" th:data-countup="${history.isSleep()} ? 'hm' : 'thousands'"
                   th:text="${history.label(history.latest().value(), #locale)}">8,607</span>
-            <span class="trend-delta" th:if="${history.isUp()}" th:text="${history.deltaLabel(#locale)}">+1,475</span>
-            <span class="trend-delta is-down" th:if="${history.isDown()}" th:text="${history.deltaLabel(#locale)}">-200</span>
+            <!--/* Sul cuore la differenza non ha colore (09/12): un battito più basso non è un allarme, e un giorno è rumore. */-->
+            <span class="trend-delta" th:if="${history.isUp()}" th:classappend="${!history.judgesDirection()} ? 'is-plain'"
+                  th:text="${history.deltaLabel(#locale)}">+1,475</span>
+            <span class="trend-delta" th:if="${history.isDown()}"
+                  th:classappend="${history.judgesDirection()} ? 'is-down' : 'is-plain'"
+                  th:text="${history.deltaLabel(#locale)}">-200</span>
             <span class="trend-since"
                   th:text="#{${'phone.history.vs.' + history.unit().sql()}}">on the week before</span>
         </p>

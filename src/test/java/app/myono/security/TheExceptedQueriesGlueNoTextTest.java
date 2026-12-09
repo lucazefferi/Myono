@@ -101,6 +101,10 @@ class TheExceptedQueriesGlueNoTextTest {
                     + "java.time.LocalDate,java.time.LocalDate,java.time.LocalDate,java.time.LocalDate)",
                     jdbc -> new PhoneHistoryRepository(jdbc).averages(ATHLETE, figure, SINCE, UNTIL, WEEK, MONTH),
                     List.of(ATHLETE, SINCE, UNTIL, WEEK, MONTH)));
+            calls.add(new Call("PhoneHistoryRepository.lastDay(java.util.UUID,app.myono.model.PhoneFigure,"
+                    + "java.time.LocalDate,java.time.LocalDate)",
+                    jdbc -> new PhoneHistoryRepository(jdbc).lastDay(ATHLETE, figure, SINCE, UNTIL),
+                    List.of(ATHLETE, SINCE, UNTIL)));
             for (Unit unit : Unit.values()) {
                 calls.add(new Call("PhoneHistoryRepository.points(java.util.UUID,app.myono.model.PhoneFigure,"
                         + "java.time.LocalDate,java.time.LocalDate,app.myono.dto.PhoneHistoryView$Unit)",

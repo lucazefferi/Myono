@@ -35,7 +35,8 @@ public class PhoneHistoryRepository {
     /**
      * I giorni letti fra {@code since} e il giorno prima di {@code until}, uno per giorno: {@code day}, il numero
      * {@code v} e, per le calorie, le attive {@code a}. Tre parametri, in quest'ordine: l'atleta, {@code since},
-     * {@code until}.
+     * {@code until}. The HRV keeps only the provider that sent the latest one: SDNN and RMSSD
+     * on one curve would be two scales read as one.
      */
     private static String days(PhoneFigure figure) {
         return switch (figure) {
@@ -55,7 +56,27 @@ public class PhoneHistoryRepository {
                       FROM health_sleep_nights
                      WHERE user_id = ? AND day >= ? AND day < ?
                      ORDER BY day, observed_at DESC""";
+            case RESTING -> """
+                    SELECT DISTINCT ON (day) day, resting_bpm AS v, NULL::int AS a
+                      FROM health_heart_days
+                     WHERE user_id = ? AND day >= ? AND day < ? AND resting_bpm IS NOT NULL
+                     ORDER BY day, observed_at DESC""";
+            case HRV -> """
+                    SELECT DISTINCT ON (day) h.day, h.hrv_ms AS v, NULL::int AS a
+                      FROM health_heart_days h
+                     WHERE h.user_id = ? AND h.day >= ? AND h.day < ? AND h.hrv_ms IS NOT NULL
+                       AND h.provider = (SELECT last.provider FROM health_heart_days last
+                                          WHERE last.user_id = h.user_id AND last.hrv_ms IS NOT NULL
+                                          ORDER BY last.day DESC, last.observed_at DESC LIMIT 1)
+                     ORDER BY h.day, h.observed_at DESC""";
         };
+    }
+
+    /** The latest day read in the window, with its value, or empty. Same three parameters as the curve. */
+    public Optional<Point> lastDay(UUID userId, PhoneFigure figure, LocalDate since, LocalDate until) {
+        return jdbc.query("WITH d AS (" + days(figure) + ")\nSELECT day, v FROM d ORDER BY day DESC LIMIT 1",
+                (row, index) -> new Point(row.getObject("day", LocalDate.class), 1, row.getBigDecimal("v"), null),
+                userId, since, until).stream().findFirst();
     }
 
     /**

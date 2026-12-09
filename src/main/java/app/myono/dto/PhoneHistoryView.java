@@ -168,6 +168,11 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
         return DateTimeFormatter.ofPattern("dd/MM").format(averages.first());
     }
 
+    /** A day, short: «09/12». */
+    public String shortDay(LocalDate day) {
+        return DateTimeFormatter.ofPattern("dd/MM").format(day);
+    }
+
     // ---------- la testa della curva ----------
 
     public Point latest() {
@@ -189,6 +194,11 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
 
     public boolean isDown() {
         return delta() < 0;
+    }
+
+    /** Whether the change is coloured good or bad: not on the heart, where the direction is no verdict and one day is noise. */
+    public boolean judgesDirection() {
+        return figure != PhoneFigure.RESTING && figure != PhoneFigure.HRV;
     }
 
     /** «+1.475», «−3 min»: il segno meno vero, non il trattino. */
@@ -274,6 +284,8 @@ public record PhoneHistoryView(PhoneFigure figure, Averages averages, List<Point
             case STEPS -> 1000;
             case CALORIES -> 200;
             case SLEEP -> 60;
+            case RESTING -> 10;
+            case HRV -> 20;
         };
         if (high - low < least) {
             double middle = (low + high) / 2;

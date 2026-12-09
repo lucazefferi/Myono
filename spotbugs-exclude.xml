@@ -103,6 +103,11 @@
   </Match>
   <Match>
     <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    <Class name="app.myono.repository.PhoneHistoryRepository"/>
+    <Method name="lastDay" params="java.util.UUID,app.myono.model.PhoneFigure,java.time.LocalDate,java.time.LocalDate" returns="java.util.Optional"/>
+  </Match>
+  <Match>
+    <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
     <Class name="app.myono.repository.NutritionHistoryRepository"/>
     <Method name="points" params="java.util.UUID,java.time.LocalDate,java.time.LocalDate,app.myono.dto.PhoneHistoryView$Unit" returns="java.util.List"/>
   </Match>
