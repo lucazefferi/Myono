@@ -642,6 +642,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (3) — «Registra un allenamento»: la disciplina con le tessere, ovunque si sceglie, e la palestra è la scheda fatta («Carica la scheda che hai fatto» quando non c'è)
 - 2026-12-08 (5) — Nel calendario del mese la casella di un giorno con un allenamento apre quell'allenamento
 - 2026-12-09 (1) — Sulla home la riga del dolore sulla scheda di oggi è tolta: la dice la carta «Attenzione alla scheda di oggi»
+- 2026-12-09 (4) — La presa per trascinare righe resta solo nella creazione: la scheda salvata si riordina con «Riordina»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -59882,3 +59883,20 @@ il caso costa poco.
 
 **Prove.** `mobile/tests/push-native.test.mjs`: la pagina sulla chat, vista, dice «chat» e chiede di togliere; nascosta, dice
 «non chat» e non chiede niente (rossa senza la correzione); e i due pezzi nativi tolgono solo con l'app davanti.
+
+## 2026-12-09 (4) — La presa per trascinare righe resta solo nella creazione: la scheda salvata si riordina con «Riordina»
+
+**Cosa era.** Dal 04/12 (sezione 2026-12-04 (14)) la scheda salvata usa lo stesso editor della creazione, e ogni sua riga
+(esercizi della palestra e blocchi) aveva la presa a sinistra per trascinarla. Sulla stessa pagina c'è già «Riordina», la vista
+fatta per cambiare l'ordine. Luca, con la cattura di una scheda di palestra e le prese cerchiate: *«Le schede spostabili devono
+essere solo nella sezione di creazione e modifica schede»*.
+
+**Cosa fa adesso.** La presa c'è solo mentre si crea una scheda (la creazione guidata della palestra e «Nuova scheda» degli altri
+sport), anche sulla riga di un esercizio o di un blocco aggiunto lì. Sulla scheda salvata, palestra e blocchi, la pagina include
+l'editor con `rowsStill=true`: niente presa, nemmeno sulle righe aggiunte con «+ Aggiungi esercizio», e l'elenco porta
+`data-rows-still`, con cui il foglio di stile toglie lo spazio che la presa teneva davanti al nome. L'ordine lì si cambia con
+«Riordina», com'era prima del 04/12.
+
+**Prove.** `TheRowsAreDraggedTest.onlyTheCreationHasTheGrip` (la scheda a blocchi e quella di palestra salvate senza presa, la
+creazione con la presa anche nello stampo) e `theGripAndTheLiftedRow` (il rientro tolto, dalla cascata): rosse sul codice di
+prima. Guardata a 390 punti in Bento e in Galassia.

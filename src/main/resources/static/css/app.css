@@ -22454,11 +22454,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .gym-revise .gym-revise-label { margin: 0; }
 .gym-revise textarea { width: 100%; }
 .gym-revise .gym-revise-send { align-self: stretch; justify-content: center; }
-/* ---------- Trascinare blocchi ed esercizi mentre si scrive una scheda (04/12) ----------
-   Luca: «metti ovunque la logica di trascinare blocchi per spostarli durante la creazione e modifica». La presa
-   ([data-row-grip], la stessa di «Riordina») sta a sinistra nel sommario di ogni riga degli elenchi della creazione e della
-   scheda a blocchi salvata, alta quanto la riga; fuori da quegli elenchi, con una riga sola, e senza script non c'è. Il
-   gesto è in app.js («Trascinare i blocchi e gli esercizi»). */
+/* ---------- Dragging blocks and exercises while a plan is written (04/12) ----------
+   The grip ([data-row-grip], the one «Riordina» has) sits on the left of every row summary in the creation lists, as tall as the
+   row. Not with one row, without script, or on a saved plan ([data-rows-still], 09/12). The gesture is in app.js. */
 .plan-row-grip { display: none; }
 :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary > .plan-row-grip {
   display: flex;
@@ -22479,6 +22477,14 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details:only-child > .plan-create-exercise-summary { padding-left: 16px; }
 :is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:only-child:not([open]) > .plan-create-exercise-summary {
+  padding-left: 0;
+}
+/* A saved plan has no grip: rows move with «Riordina» (Luca, 09/12: «Le schede spostabili devono essere solo nella sezione di
+   creazione e modifica schede»). The gap the grip kept goes with it. */
+:is([data-plan-create-block-list], [data-plan-create-exercise-list])[data-rows-still] > details > .plan-create-exercise-summary {
+  padding-left: 16px;
+}
+:is([data-plan-create-block-list], [data-plan-create-exercise-list])[data-rows-still].is-glance > details:not([open]) > .plan-create-exercise-summary {
   padding-left: 0;
 }
 @media (scripting: none) {

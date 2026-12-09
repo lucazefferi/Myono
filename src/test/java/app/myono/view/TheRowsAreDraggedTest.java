@@ -31,17 +31,35 @@ class TheRowsAreDraggedTest {
         return won == null ? null : won.value();
     }
 
+    /**
+     * The grip is for writing a plan, not for reading one: a saved plan moves its rows with «Riordina» (Luca, 09/12: «Le schede
+     * spostabili devono essere solo nella sezione di creazione e modifica schede»). Until then every saved block and exercise
+     * had one.
+     */
     @Test
-    @DisplayName("ogni blocco della scheda salvata ha la presa, e anche lo stampo di un blocco nuovo")
-    void everyBlockHasItsGrip() {
+    @DisplayName("la scheda salvata non ha la presa, né sui blocchi né sugli esercizi; la creazione sì, anche lo stampo")
+    void onlyTheCreationHasTheGrip() {
         var run = new app.myono.dto.TrainingPlanView(UUID.randomUUID(), "Ripetute", null, List.of(), 0,
                 app.myono.model.SportType.RUNNING, List.of(
                         app.myono.dto.UniformBlocks.view(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WARMUP,
                                 1, 2000, null, null, null, null),
                         app.myono.dto.UniformBlocks.view(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK,
                                 4, 1000, null, null, 90, null)));
-        String page = AScheduleOfEverySportTest.blocksPage(new GymPages.Server(), run, java.util.Map.of());
-        assertThat(page.split("data-row-grip", -1)).as("due blocchi e lo stampo").hasSize(4);
+        String savedBlocks = AScheduleOfEverySportTest.blocksPage(new GymPages.Server(), run, java.util.Map.of());
+        assertThat(savedBlocks).contains("data-plan-create-block-list").doesNotContain("data-row-grip")
+                .contains("data-rows-still=\"still\"");
+
+        String savedGym = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
+        assertThat(savedGym).contains("data-plan-create-exercise-list").doesNotContain("data-row-grip")
+                .contains("data-rows-still=\"still\"");
+
+        java.util.Map<String, Object> runModel = new java.util.HashMap<>();
+        new GymPages.Server().newPlan("RUNNING", runModel);
+        String creation = TemplatePages.main("plan/new", runModel);
+        assertThat(creation).contains("data-plan-create-block-list").contains("data-row-grip")
+                .doesNotContain("data-rows-still");
+        String stencil = TemplatePages.element(creation, "data-plan-create-block-template");
+        assertThat(stencil).as("un blocco nuovo nasce con la presa").contains("data-row-grip");
     }
 
     @Test
@@ -69,6 +87,10 @@ class TheRowsAreDraggedTest {
                 .isEqualTo("flex");
         assertThat(winner("display", "div.plan-read", card, "summary.plan-create-exercise-summary",
                 "span.plan-grip.plan-row-grip")).as("fuori dagli elenchi da scrivere").isEqualTo("none");
+        assertThat(winner("padding-left", list + "[data-rows-still]", card + "[open]", "summary.plan-create-exercise-summary"))
+                .as("sulla scheda salvata il posto della presa non resta vuoto").isEqualTo("16px");
+        assertThat(winner("padding-left", list + "[data-rows-still]", card, "summary.plan-create-exercise-summary"))
+                .isEqualTo("0");
         assertThat(winner("background", list, card + ".is-dragging"))
                 .as("la regola delle righe strette toglie il fondo; la riga in aria lo riprende").isEqualTo("var(--surface)");
     }

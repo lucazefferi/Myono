@@ -221,7 +221,7 @@
         <form id="palestra" class="plan-create-wizard plan-gym-draft" data-plan-create-wizard data-draft method="post"
               th:unless="${reordering == true}" th:action="@{'/plans/' + ${plan.id()} + '/gym'}"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
-              th:with="gymDraft=${gymTyped != null} ? ${gymTyped} : ${plan.gymDraft()}, draft=${gymDraft.draft()}, draftIds=${gymDraft.ids()}, draftSetIds=${gymDraft.setIds()}"
+              th:with="gymDraft=${gymTyped != null} ? ${gymTyped} : ${plan.gymDraft()}, draft=${gymDraft.draft()}, draftIds=${gymDraft.ids()}, draftSetIds=${gymDraft.setIds()}, rowsStill=true"
               th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
                        data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}">

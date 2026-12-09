@@ -321,7 +321,8 @@
 <th:block th:fragment="exerciseEditor">
         <!--/* Le righe strette (04/12, Luca: «E scheda palestra a righe strette»): una riga per esercizio, un esercizio aperto alla
              volta (app.js, wireAccordion); aperto da sé solo quando è uno. */-->
-        <div class="plan-create-exercise-list is-glance" data-plan-create-exercise-list>
+        <div class="plan-create-exercise-list is-glance" data-plan-create-exercise-list
+             th:attr="data-rows-still=${rowsStill} ? 'still' : null">
             <!--/* th:each sul <details> e non su un blocco che lo include: th:replace vale 100 e
                  th:each 200, quindi su uno stesso tag il frammento entrerebbe prima che la variabile
                  del ciclo esista. Qui non c'è nessuna inclusione, ma la forma resta quella sicura. */-->
@@ -329,8 +330,9 @@
                      th:each="ex, exRow : ${draft.exercises()}"
                      th:attr="open=${exRow.size == 1 or exRow.index == draftOpen} ? 'open' : null">
                 <summary class="plan-create-exercise-summary has-thumb">
-                    <!--/* La presa per trascinare la carta (04/12, app.js «Trascinare i blocchi e gli esercizi»). */-->
-                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true"></span>
+                    <!--/* Drag grip (04/12, app.js «Trascinare i blocchi e gli esercizi»). Not on a saved plan, which has «Riordina»
+                         (rowsStill, Luca 09/12). */-->
+                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true" th:unless="${rowsStill}"></span>
                     <!--/* La miniatura (26/10, Luca: «Le miniature devono stare anche in creazione scheda»): quella
                          dell'esercizio che la carta ha adesso. Il nome si cambia qui senza passare dal server, quindi
                          quando cambia la chiede app.js («La miniatura di una carta in creazione»), e la mette nel
@@ -500,8 +502,9 @@
         <template data-plan-create-exercise-template>
             <details class="plan-create-exercise-card" data-plan-create-exercise-row>
                 <summary class="plan-create-exercise-summary has-thumb">
-                    <!--/* La presa per trascinare la carta (04/12, app.js «Trascinare i blocchi e gli esercizi»). */-->
-                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true"></span>
+                    <!--/* Drag grip (04/12, app.js «Trascinare i blocchi e gli esercizi»). Not on a saved plan, which has «Riordina»
+                         (rowsStill, Luca 09/12). */-->
+                    <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true" th:unless="${rowsStill}"></span>
                     <!--/* Una carta nuova parte senza esercizio: il manubrio, finche' il nome non ne sceglie uno. */-->
                     <span class="exercise-thumb-slot" data-exercise-thumb>
                         <th:block th:replace="~{fragments/exercise-photo :: thumb(null)}"></th:block>
