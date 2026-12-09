@@ -371,6 +371,13 @@ window.myonoSchermoAcceso = (function () {
     }
   }
 
+  // A sheet that must be answered (data-sheet-locked, the news of a new phone reading): Escape does not close it. The
+  // cancel event does not bubble, hence the capture phase on the document.
+  document.addEventListener('cancel', function (event) {
+    var target = event.target;
+    if (target && target.matches && target.matches('dialog[data-sheet-locked]')) event.preventDefault();
+  }, true);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', apriQuelloMarcato);
   } else {

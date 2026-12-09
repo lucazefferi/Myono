@@ -30,6 +30,11 @@
         <p class="muted" th:text="#{consents.intro}">What Myono may read from your phone and use.</p>
     </header>
 
+    <!--/* Una lettura nuova del telefono (09/12, V279): chi ha chiuso l'ingresso prima arriva qui dal foglio della Home, che non
+         si chiude finché non tocca «Fatto» in fondo alla pagina. */-->
+    <p class="alert alert-notice consents-news" role="status" th:if="${phoneReadsNews == true}"
+       th:text="#{consents.news.notice}">New: resting heart rate and HRV. Choose, then tap Done.</p>
+
     <section id="consensi-telefono" th:fragment="phone">
         <h2 class="page-section-h consents-h" th:text="#{consents.phone}">From the phone</h2>
         <div class="card profile-rows">
@@ -260,6 +265,10 @@
             </li>
         </ul>
     </div>
+
+    <form method="post" class="consents-news-done" th:if="${phoneReadsNews == true}" th:action="@{/consensi/novita}" data-send-once>
+        <button class="btn btn-primary btn-block" type="submit" th:text="#{consents.news.done}">Done</button>
+    </form>
 </main>
 </body>
 </html>

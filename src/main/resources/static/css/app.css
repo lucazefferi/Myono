@@ -11902,6 +11902,16 @@ body.is-dragging-session * {
 }
 .confirm-dialog::backdrop { background: rgba(0, 0, 0, .55); }
 
+/* The news of a new phone reading on the home (09/12): a pop-up that opens by itself and does not close. With the script it
+   waits to be modal, so it never shows for a frame in the page. */
+.phone-news-h { margin: 0 0 8px; font-size: 20px; line-height: 1.25; }
+.phone-news-p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+.phone-news .btn-block { margin: 8px 0 8px; }
+@media (scripting: enabled) {
+  .phone-news[open]:not(:modal) { display: none; }
+}
+.consents-news-done { margin: 24px 0 0; }
+
 .confirm-form { padding: 24px 24px 16px; }
 
 .confirm-question {

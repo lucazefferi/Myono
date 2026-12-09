@@ -175,6 +175,12 @@ public class UserAccount {
     public static final String POLICY_VERSION = "1.42";
 
     /**
+     * The set of phone readings the application has (V279): 1 until 09/12, 2 with resting heart rate and HRV. Raise it
+     * with a new reading, and everybody past the setup is asked again on the home.
+     */
+    public static final short PHONE_READS_NOW = 2;
+
+    /**
      * La versione dell'informativa accettata alla registrazione, con il consenso di
      * {@link #healthConsentAt} (scan S-034). Vuota per gli account nati prima del 25/09/2026, quando
      * la versione non si salvava.
@@ -225,6 +231,10 @@ public class UserAccount {
      */
     @Column(name = "phone_reads_chosen_at")
     private Instant phoneReadsChosenAt;
+
+    /** Which set of phone readings the athlete saw when choosing the consents (V279); see {@link #PHONE_READS_NOW}. */
+    @Column(name = "phone_reads_seen", nullable = false)
+    private short phoneReadsSeen;
 
     /**
      * The three answers taken before anything is written for this athlete. See {@code AthleteIntake}
@@ -627,6 +637,20 @@ public class UserAccount {
         if (phoneReadsChosenAt == null) {
             phoneReadsChosenAt = when;
         }
+        phoneReadsSeen = PHONE_READS_NOW;
+    }
+
+    /**
+     * True for an athlete past the setup who chose the consents before the newest phone reading existed: the home holds
+     * the news sheet until «Fatto» on «I tuoi consensi» (09/12).
+     */
+    public boolean hasNewPhoneReadsToSee() {
+        return onboardingDoneAt != null && phoneReadsSeen < PHONE_READS_NOW;
+    }
+
+    /** «Fatto» under the consents: the athlete has seen every phone reading there is now. */
+    public void seeThePhoneReads() {
+        phoneReadsSeen = PHONE_READS_NOW;
     }
 
     /** Opens it again, for an athlete who asks to be walked through a second time. */
