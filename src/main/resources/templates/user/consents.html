@@ -30,8 +30,7 @@
         <p class="muted" th:text="#{consents.intro}">What Myono may read from your phone and use.</p>
     </header>
 
-    <!--/* Una lettura nuova del telefono (09/12, V279): chi ha chiuso l'ingresso prima arriva qui dal foglio della Home, che non
-         si chiude finché non tocca «Fatto» in fondo alla pagina. */-->
+    <!--/* A new phone reading (09/12, V279): the Home pop-up sends the athlete here until «Fatto» at the foot. */-->
     <p class="alert alert-notice consents-news" role="status" th:if="${phoneReadsNews == true}"
        th:text="#{consents.news.notice}">New: resting heart rate and HRV. Choose, then tap Done.</p>
 

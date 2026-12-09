@@ -59989,7 +59989,7 @@ nell'ingresso dal rilascio del battito (v1.25.83), perché la riga l'aveva già 
 e tutti quelli già dentro la rivedono, senza una colonna nuova.
 
 **Come si forza.** Sulla Home un pop-up (`#novita-letture`, la classe di «Conferma») che si apre da solo, **senza X**, con Escape
-fermato (`data-sheet-locked`, in `app.js`): «Novità», cosa si legge, perché, con che cosa (*«se hai un orologio, un bracciale o un anello che rileva questi dati,
+fermato (`data-sheet-locked`, in `app.js`; Chrome rispetta il fermo una volta sola, e se il pop-up si chiude lo stesso si riapre): «Novità», cosa si legge, perché, con che cosa (*«se hai un orologio, un bracciale o un anello che rileva questi dati,
 collegalo a…»*), e un comando solo, «Scegli i consensi». **Nell'app la sorgente è quella del suo telefono** - Salute di Apple
 sull'iPhone, Health Connect su Android - e solo la web app le nomina tutte e due (Luca: *«non deve mostrare il messaggio doppio
 alle build»*); lo decide il server dallo User-Agent (`NativeAppAdvice.storeOf`), come il resto delle pagine dell'app. Torna a ogni

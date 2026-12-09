@@ -301,8 +301,6 @@ public class DashboardController {
         model.addAttribute("reportNotice", welcomeCard == null && medicalReports != null
                 && medicalReports.noticeDue(user.id()));
         model.addAttribute("planNudge", welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
-        // A new phone reading (09/12, V279): the sheet that does not close until «Fatto» on «I tuoi consensi». Only for an
-        // athlete past the setup; the setup asks the newcomer with every reading already there.
         boolean phoneReadsNews = users.hasNewPhoneReadsToSee(user.id());
         model.addAttribute("phoneReadsNews", phoneReadsNews);
         if (phoneReadsNews) {

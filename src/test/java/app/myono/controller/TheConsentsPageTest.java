@@ -105,13 +105,6 @@ class TheConsentsPageTest {
                 .hasSize(4);
     }
 
-    /**
-     * L'interruttore di una lettura mai concessa si tocca come gli altri (25/10, Luca: <i>«L'interruttore deve essere sempre
-     * attivabile e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»</i>), e il pop-up chiede
-     * quella lettura sola (<i>«Ogni interruttore deve chiedere permesso solo di quello che riguarda se stesso»</i>). Con lo
-     * script il tocco lo apre sulla pagina; senza, l'indirizzo lo fa disegnare aperto dal server. Quello che aspetta i passi
-     * resta fermo: si accende riaccendendo i passi.
-     */
     @Test
     @DisplayName("con la novità del battito da vedere, la frase in cima e «Fatto» in fondo; senza, nessuno dei due")
     void theNewsSaysDoneAtTheFoot() {
@@ -124,6 +117,13 @@ class TheConsentsPageTest {
         assertThat(without).doesNotContain("consensi/novita").doesNotContain("Battito a riposo e HRV»");
     }
 
+    /**
+     * L'interruttore di una lettura mai concessa si tocca come gli altri (25/10, Luca: <i>«L'interruttore deve essere sempre
+     * attivabile e disattivabile. Se uno lo sta attivando per la prima volta, gli mostri il pop-up»</i>), e il pop-up chiede
+     * quella lettura sola (<i>«Ogni interruttore deve chiedere permesso solo di quello che riguarda se stesso»</i>). Con lo
+     * script il tocco lo apre sulla pagina; senza, l'indirizzo lo fa disegnare aperto dal server. Quello che aspetta i passi
+     * resta fermo: si accende riaccendendo i passi.
+     */
     @Test
     @DisplayName("una lettura mai concessa: l'interruttore apre il suo pop-up, che chiede solo lei")
     void aNeverGivenSwitchAsksForItsOwnConsent() {

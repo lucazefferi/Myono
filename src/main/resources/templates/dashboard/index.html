@@ -276,19 +276,15 @@
         <button type="submit" class="btn btn-primary nudge-card-go" id="gambe-pesanti-go" th:text="#{dashboard.heavyLegs.ok}">OK</button>
     </form>
 
-    <!--/* UNA LETTURA NUOVA DEL TELEFONO (09/12, Luca: «Metti un messaggio in home che dice che ora prendiamo anche hrv e battito a
-         riposo per tutti, e forza obbligatoriamente la scelta dei consensi per chi ha già fatto il primo accesso»): un pop-up che si
-         apre da solo e non si chiude (data-sheet-locked: niente X, Escape fermato), con un comando solo, verso «I tuoi consensi».
-         Torna a ogni Home finché lì non si tocca «Fatto» (users.phone_reads_seen, V279). Chi entra per la prima volta sceglie
-         nell'ingresso, con la riga nuova già dentro, e non lo vede. */-->
+    <!--/* A new phone reading (09/12, V279): a pop-up that cannot be closed, until «Fatto» on «I tuoi consensi».
+         Newcomers choose in the setup and never see it. */-->
     <dialog class="confirm-dialog phone-news" id="novita-letture" th:if="${phoneReadsNews == true}" open
             data-sheet-autoopen="1" data-sheet-locked aria-labelledby="novita-letture-h">
         <div class="confirm-form">
             <p class="card-eyebrow" th:text="#{dashboard.phoneNews.eyebrow}">News</p>
             <h2 class="phone-news-h" id="novita-letture-h" th:text="#{dashboard.phoneNews.title}">Resting heart rate and HRV, too</h2>
             <p class="phone-news-p" th:text="#{dashboard.phoneNews.text}">Myono can now read your resting heart rate and HRV.</p>
-            <!--/* Nell'app la sola sorgente del suo telefono, nella web app tutte e due (Luca, 09/12: «non deve mostrare il
-                 messaggio doppio alle build»). */-->
+            <!--/* In the app only that phone's own store; the web names both. */-->
             <p class="phone-news-p" th:text="#{${'dashboard.phoneNews.connect.' + (phoneNewsStore ?: 'web')}}">Connect it to Apple Health.</p>
             <p class="phone-news-p muted" th:text="#{dashboard.phoneNews.choose}">Look at your consents before you go on.</p>
             <a class="btn btn-primary btn-block" th:href="@{/consensi}" th:text="#{dashboard.phoneNews.go}">Choose your consents</a>
