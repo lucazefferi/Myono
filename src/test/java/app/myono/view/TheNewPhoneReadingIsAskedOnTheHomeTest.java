@@ -1,0 +1,82 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import app.myono.controller.ConsentsController;
+import app.myono.model.UserAccount;
+import app.myono.service.LabService;
+
+/**
+ * The news of resting heart rate and HRV (09/12, Luca: «forza obbligatoriamente la scelta dei consensi per chi ha già fatto il
+ * primo accesso, chi fa per la prima volta accesso all'app non vede messaggio»): a pop-up on the home that does not close and
+ * leads to «I tuoi consensi», whose «Fatto» ends it; and only for an athlete past the setup who chose before the reading existed.
+ */
+class TheNewPhoneReadingIsAskedOnTheHomeTest {
+
+    @Test
+    @DisplayName("sulla Home un pop-up che si apre da solo, senza X, con un comando solo verso «I tuoi consensi»")
+    void theHomeHoldsTheNews() throws Exception {
+        HomePages home = new HomePages();
+        when(home.users.hasNewPhoneReadsToSee(BodyPages.ATHLETE)).thenReturn(true);
+
+        String page = home.render(Map.of());
+
+        Matcher sheet = Pattern.compile("(?s)<dialog\\b([^>]*\\bid=\"novita-letture\"[^>]*)>(.*?)</dialog>").matcher(page);
+        assertThat(sheet.find()).as("il pop-up").isTrue();
+        assertThat(sheet.group(1)).contains("data-sheet-autoopen").contains("data-sheet-locked").contains("open");
+        assertThat(sheet.group(2)).contains("Ora leggiamo anche battito a riposo e HRV").contains("per tutti")
+                .contains("href=\"/consensi\"").contains("Scegli i consensi")
+                .doesNotContain("data-sheet-close").doesNotContain("orb-x");
+    }
+
+    @Test
+    @DisplayName("senza novità da vedere il pop-up non c'è")
+    void noNewsNoSheet() throws Exception {
+        HomePages home = new HomePages();
+        when(home.users.hasNewPhoneReadsToSee(BodyPages.ATHLETE)).thenReturn(false);
+
+        assertThat(home.render(Map.of())).doesNotContain("novita-letture");
+    }
+
+    @Test
+    @DisplayName("«Fatto» segna la novità vista e torna alla Home")
+    void doneEndsIt() throws Exception {
+        HomePages home = new HomePages();
+        ConsentsController controller = new ConsentsController(mock(app.myono.service.HealthConsentService.class),
+                home.users, home.currentUser, mock(LabService.class));
+        MockMvcBuilders.standaloneSetup(controller).build()
+                .perform(post("/consensi/novita")).andExpect(redirectedUrl("/dashboard"));
+        verify(home.users).seeThePhoneReads(BodyPages.ATHLETE);
+    }
+
+    @Test
+    @DisplayName("chi ha chiuso l'ingresso prima la vede, chi sceglie nell'ingresso o tocca «Fatto» no")
+    void whoSeesIt() {
+        UserAccount before = new UserAccount(UUID.randomUUID(), "prima@example.com", "x", "Prima", Instant.now());
+        assertThat(before.hasNewPhoneReadsToSee()).as("ingresso ancora aperto").isFalse();
+        before.markOnboardingDone();
+        assertThat(before.hasNewPhoneReadsToSee()).as("ingresso chiuso prima del battito").isTrue();
+        before.seeThePhoneReads();
+        assertThat(before.hasNewPhoneReadsToSee()).as("dopo «Fatto»").isFalse();
+
+        UserAccount newcomer = new UserAccount(UUID.randomUUID(), "nuovo@example.com", "x", "Nuovo", Instant.now());
+        newcomer.choosePhoneReads(Instant.now());
+        newcomer.markOnboardingDone();
+        assertThat(newcomer.hasNewPhoneReadsToSee()).as("scelto nell'ingresso, con il battito").isFalse();
+    }
+}

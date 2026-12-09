@@ -1176,6 +1176,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (2) — Android: la notifica di una risposta arrivata subito dopo Home non si butta più, e il telefono che non si registra dice perché
 - 2026-12-09 (3) — La notifica della risposta la cancellava la pagina stessa: si toglie solo con l'app davanti, su Android e su iPhone
 - 2026-12-09 (5) — Il battito a riposo e la HRV di ogni giorno dal telefono: una lettura col suo consenso, al coach con la media dell'atleta, non nella condizione
+- 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, fino a «Fatto» in «I tuoi consensi»
 
 ### Sicurezza, dati e produzione
 
@@ -59973,3 +59974,26 @@ sonno avevano due righe sotto il numero, la parola e la data (*«card passi deve
 data"»*), perché le due caselle fossero alte uguale. Resta la data, su tutte e due: dice di che giorno è il numero, e un numero
 di ieri non passa per oggi. «media del» era solo nei mock del battito, mai nell'app. Le due chiavi sono tolte dai pacchetti
 (`StepsOnTheHomeDoNotNeedTrainingTest.anOlderDayReadsAsItsDate`).
+
+## 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, fino a «Fatto» in «I tuoi consensi»
+
+Luca, 09/12: *«Metti un messaggio in home che dice che ora prendiamo anche hrv e battito a riposo per tutti, e forza
+obbligatoriamente la scelta dei consensi per chi ha già fatto il primo accesso, chi fa per la prima volta accesso all'app non
+vede messaggio e nei consensi da visionare obbligatoriamente metti anche hrv e battiti»*. Fino ad allora la riga nuova c'era in
+«I tuoi consensi» e nel passo dell'ingresso, ma chi era già dentro non lo sapeva.
+
+**Chi lo vede.** `users.phone_reads_seen` (V279) dice quale insieme di letture l'atleta aveva davanti quando ha scelto: 1 fino a
+oggi, 2 con il battito (`UserAccount.PHONE_READS_NOW`). Chi ha chiuso l'ingresso con un numero più basso ha la novità; chi la
+sceglie nell'ingresso prende il numero di adesso (`choosePhoneReads`) e non la vede mai. La migrazione mette 2 a chi ha scelto
+nell'ingresso dal rilascio del battito (v1.25.83), perché la riga l'aveva già davanti. **Una lettura nuova domani alza il numero**,
+e tutti quelli già dentro la rivedono, senza una colonna nuova.
+
+**Come si forza.** Sulla Home un pop-up (`#novita-letture`, la classe di «Conferma») che si apre da solo, **senza X**, con Escape
+fermato (`data-sheet-locked`, in `app.js`): «Novità», cosa si legge, perché, e un comando solo, «Scegli i consensi». Torna a ogni
+Home finché in «I tuoi consensi» - con la frase in cima che dice della riga nuova - non si tocca **«Fatto»** in fondo alla pagina
+(`POST /consensi/novita`), che torna alla Home. La scelta è quella che dicono gli interruttori: il battito si può accendere o
+lasciare spento, e «Fatto» non accende niente. **Non è un cancello su ogni pagina**, di proposito: l'app si apre sulla Home e
+il pop-up la copre tutta; un cancello come quello dell'ingresso avrebbe chiuso anche i collegamenti delle notifiche e le
+pagine aperte durante il rilascio. Senza script il pop-up è un riquadro sopra la Home, con lo stesso comando.
+
+`TheNewPhoneReadingIsAskedOnTheHomeTest` (chi lo vede, il pop-up senza X, «Fatto»), `TheConsentsPageTest.theNewsSaysDoneAtTheFoot`.

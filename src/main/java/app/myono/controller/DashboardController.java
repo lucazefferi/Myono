@@ -301,6 +301,9 @@ public class DashboardController {
         model.addAttribute("reportNotice", welcomeCard == null && medicalReports != null
                 && medicalReports.noticeDue(user.id()));
         model.addAttribute("planNudge", welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
+        // A new phone reading (09/12, V279): the sheet that does not close until «Fatto» on «I tuoi consensi». Only for an
+        // athlete past the setup; the setup asks the newcomer with every reading already there.
+        model.addAttribute("phoneReadsNews", users.hasNewPhoneReadsToSee(user.id()));
         // Un testo del percorso del test cambiato (07/11): una riga dall'indice delle accettazioni, nessuna nota quasi sempre.
         model.addAttribute("agreementChanges", agreements == null ? java.util.List.of() : agreements.changed(user.id()));
         // La data dell'atleta, in cima alla pagina (l'ora c'e' stata fino al 04/11). Chiesta dopo una sera in cui i coach

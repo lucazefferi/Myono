@@ -204,6 +204,18 @@ public class UserService {
         });
     }
 
+    /** Whether the home holds the sheet of a new phone reading for this athlete (09/12, V279). */
+    @Transactional(readOnly = true)
+    public boolean hasNewPhoneReadsToSee(UUID userId) {
+        return users.findById(userId).map(UserAccount::hasNewPhoneReadsToSee).orElse(false);
+    }
+
+    /** «Fatto» under «I tuoi consensi»: the news sheet stops opening on the home. */
+    @Transactional
+    public void seeThePhoneReads(UUID userId) {
+        users.findById(userId).ifPresent(UserAccount::seeThePhoneReads);
+    }
+
     /** Looks up an account for sign-in. Case-insensitive, matching the unique index on the table. */
     @Transactional(readOnly = true)
     public Optional<AuthenticationView> findForAuthentication(String email) {

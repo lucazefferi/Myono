@@ -4475,6 +4475,9 @@ informativo senza vendor lock-in.
   > sul giorno prima non ha colore. Sulla Home non hanno una casella (`docs/DECISIONI.md`, 2026-12-09 (5)).
   > **[v4.754] (2026-12-09)** Sotto i passi e il sonno della Home c'è la sola data: «del giorno» e «notte del» sono tolti
   > (`docs/DECISIONI.md`, 2026-12-09 (6)).
+  > **[v4.755] (2026-12-09)** **Chi era già dentro sceglie per forza la lettura nuova**: sulla Home un pop-up «Novità» senza
+  > X porta a «I tuoi consensi», e si toglie solo con «Fatto» in fondo a quella pagina. Chi entra per la prima volta la sceglie
+  > nell'ingresso e non lo vede (`users.phone_reads_seen`, V279; `docs/DECISIONI.md`, 2026-12-09 (7)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

@@ -113,6 +113,18 @@ class TheConsentsPageTest {
      * resta fermo: si accende riaccendendo i passi.
      */
     @Test
+    @DisplayName("con la novità del battito da vedere, la frase in cima e «Fatto» in fondo; senza, nessuno dei due")
+    void theNewsSaysDoneAtTheFoot() {
+        String withNews = page(Set.of("main"), model -> model.setVariable("phoneReadsNews", true));
+        assertThat(withNews).contains("c&#39;è la riga «Battito a riposo e HRV»")
+                .containsPattern("action=\"/consensi/novita\"[^>]*>\\s*<button[^>]*>Fatto<");
+        assertThat(withNews.indexOf("/consensi/novita")).as("in fondo, dopo «Il tuo account»")
+                .isGreaterThan(withNews.lastIndexOf("/privacy-policy"));
+        String without = page(Set.of("main"), model -> { });
+        assertThat(without).doesNotContain("consensi/novita").doesNotContain("Battito a riposo e HRV»");
+    }
+
+    @Test
     @DisplayName("una lettura mai concessa: l'interruttore apre il suo pop-up, che chiede solo lei")
     void aNeverGivenSwitchAsksForItsOwnConsent() {
         String html = page(Set.of("main"), model -> { });

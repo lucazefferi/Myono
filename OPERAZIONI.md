@@ -3163,6 +3163,12 @@ Android with a watch that writes to Health Connect, «Sincronizza» must ask for
 same sheet as the others), and Sincronizzazioni must say «Battito: N» (the days read). The privacy notice is 1.42: shown, nobody has
 to sign again. `docs/DECISIONI.md` 2026-12-09 (5).
 
+**The heart news on the home (2026-12-09, migration V279).** V279 adds `users.phone_reads_seen` (`SMALLINT NOT NULL DEFAULT
+0`, instant on PostgreSQL) and sets it to 2 for whoever chose the phone reads in the setup since v1.25.83; one `UPDATE` on
+`users`, small. From the deploy on, every athlete past the setup gets a pop-up on the home that does not close until «Fatto»
+in «I tuoi consensi». Nothing to configure. To ask everybody again for a future reading, raise
+`UserAccount.PHONE_READS_NOW` in the release that adds it. `docs/DECISIONI.md` 2026-12-09 (7).
+
 **The GPS of a run with the screen locked (lot 5, 2026-10-15) needs a new app, and the Swift has not been compiled.**
 Nothing on the server changes and nothing needs configuring: the installed apps keep the page's GPS (screen on) until the
 new one is installed. Before publishing it: (1) the `mobile` workflow compiles both sides (the Kotlin compiled here against
